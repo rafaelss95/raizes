@@ -1,4 +1,17 @@
 export const copy = {
+  access: {
+    administratorStays: 'Quem administra o acesso não pode ser removido por aqui.',
+    alreadyAllowed: 'Este e-mail já pode entrar.',
+    changeAccount: 'Entrar com outra conta',
+    invalidEmail: 'Escreva um e-mail válido.',
+    preparation: 'O acesso ao site ainda não foi configurado.',
+    preparationTitle: 'Site em preparação',
+    refused:
+      'Este e-mail não está na lista de acesso do Raízes. Peça a quem administra o acesso para adicionar o seu e-mail, ou entre com outra conta do Google.',
+    refusedTitle: 'Seu e-mail ainda não tem acesso',
+    signIn: 'Entre com a sua conta do Google para ver a árvore da família.',
+    signInTitle: 'Entre para continuar',
+  },
   text: {
     actionAdjust: 'Sugerir ajuste',
     actionApprove: 'Aprovar como está',
@@ -16,7 +29,6 @@ export const copy = {
     messageMissing: 'Escreva o que você quer acrescentar ou corrigir.',
     notFound: 'Não encontrado.',
     pageInPreparation: 'Esta página está em preparação.',
-    pageNotFound: 'Não encontrado',
     siteName: 'Raízes',
     suggestionNotFound: 'Sugestão não encontrada.',
     tooManySubmissions: 'Muitos envios seguidos. Aguarde alguns minutos e tente novamente.',

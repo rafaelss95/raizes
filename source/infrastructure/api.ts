@@ -2,8 +2,16 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { requireAdministrator } from '#source/infrastructure/access';
+import {
+  allowEmail,
+  blockEmail,
+  isAccessAdministrator,
+  listAccessEmails,
+} from '#source/infrastructure/access-emails';
 import { receiveAttachment, sendAttachment } from '#source/infrastructure/attachments';
 import { HttpStatus } from '#source/infrastructure/http-status';
+import { decodedText } from '#source/infrastructure/json-values';
+import { successResponse } from '#source/infrastructure/responses';
 import {
   deleteSuggestion,
   listSuggestions,
@@ -11,6 +19,8 @@ import {
   reviewSuggestion,
 } from '#source/infrastructure/suggestions';
 
+export const ACCESS_EMAILS_PATH = '/api/access-emails';
+const ACCESS_PATH = '/api/access';
 const ATTACHMENTS_PATH = '/api/anexos';
 export const SUGGESTIONS_PATH = '/api/sugestoes';
 const RECORD_PATH_PATTERN = /^(\/api\/(?:anexos|sugestoes))\/([A-Za-z0-9_-]{1,40})$/u;
@@ -19,14 +29,49 @@ export async function handleApiRequest(
   environment: Environment,
   request: Request,
   pathname: string,
+  email: string,
 ): Promise<Response> {
+  const isAdministrator = isAccessAdministrator(environment, email);
   switch (`${request.method} ${pathname}`) {
+    case `GET ${ACCESS_PATH}`:
+      return successResponse({ canManageAccess: isAdministrator });
     case `POST ${ATTACHMENTS_PATH}`:
       return receiveAttachment(environment, request);
     case `POST ${SUGGESTIONS_PATH}`:
       return receiveSuggestion(environment, request);
   }
-  await requireAdministrator(environment, request);
+  if (!isAdministrator) {
+    await requireAdministrator(environment, request);
+    return handleReview(environment, request, pathname);
+  }
+  return pathname.startsWith(ACCESS_EMAILS_PATH)
+    ? handleAccessEmails(environment, request, pathname, email)
+    : handleReview(environment, request, pathname);
+}
+
+function handleAccessEmails(
+  environment: Environment,
+  request: Request,
+  pathname: string,
+  administrator: string,
+): Promise<Response> {
+  const listed = decodedText(pathname.slice(ACCESS_EMAILS_PATH.length + 1)) ?? '';
+  switch (`${request.method} ${String(listed.length > 0)}`) {
+    case 'DELETE true':
+      return blockEmail(environment, listed);
+    case 'GET false':
+      return listAccessEmails(environment);
+    case 'POST false':
+      return allowEmail(environment, request, administrator);
+  }
+  throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
+}
+
+function handleReview(
+  environment: Environment,
+  request: Request,
+  pathname: string,
+): Promise<Response> {
   const [, path = pathname, id = ''] = RECORD_PATH_PATTERN.exec(pathname) ?? [];
   switch (`${request.method} ${path} ${String(id.length > 0)}`) {
     case `DELETE ${SUGGESTIONS_PATH} true`:

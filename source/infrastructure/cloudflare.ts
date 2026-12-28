@@ -1,6 +1,13 @@
+type AssetServer = { fetch: (request: Request) => Promise<Response> };
+
 export type Environment = {
+  ACCESS_ADMINISTRATORS?: string;
+  ACCESS_AUDIENCE?: string;
+  ACCESS_TEAM_DOMAIN?: string;
   ADMIN_TOKEN?: string;
-  PALAVRA_DA_FAMILIA?: string;
+  ASSETS: AssetServer;
+  AUTHENTICATION_MODE?: string;
+  DEVELOPMENT_EMAIL?: string;
   SUGESTOES: KeyValueStore;
 };
 

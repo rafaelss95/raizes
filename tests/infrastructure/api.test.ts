@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { copy } from '#source/copy';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { memoryStore } from '#tests/support/memory-store';
-import { callWorker } from '#tests/support/worker-calls';
+import { callWorker, environmentFor, RELATIVE_EMAIL } from '#tests/support/worker-calls';
 
 test('refuses the administrator routes without the token', async () => {
   const store = memoryStore();
@@ -21,8 +21,8 @@ test('refuses every token while the Worker has none', async () => {
   const store = memoryStore();
   const { default: worker } = await import('#source/infrastructure/worker');
   const response = await worker.fetch(
-    new Request('https://site.test/api/sugestoes', { headers: { authorization: 'Bearer ' } }),
-    { SUGESTOES: store },
+    new Request('http://localhost/api/sugestoes', { headers: { authorization: 'Bearer ' } }),
+    { ...environmentFor(store, RELATIVE_EMAIL), ADMIN_TOKEN: '' },
   );
   expect(response.status).toBe(HttpStatus.UNAUTHORIZED);
 });

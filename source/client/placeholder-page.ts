@@ -25,6 +25,6 @@ export function placeholderPage(): string {
   ].join('\n');
 }
 
-function textElement(tag: string, text: string): string {
+export function textElement(tag: string, text: string): string {
   return `<${tag}>${text}</${tag}>`;
 }

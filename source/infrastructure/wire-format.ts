@@ -1,6 +1,7 @@
 import { copy } from '#source/copy';
 
 export enum KeyPrefix {
+  ACCESS = 'acesso:',
   ATTACHMENT = 'anexo:',
   RATE = 'rl:',
   SUGGESTION = 'sugestao:',

@@ -9,7 +9,7 @@ import type {
 const PAGE_LENGTH = 2;
 
 export function memoryStore(): MemoryStore {
-  const entries = new Map<string, StoredEntry>();
+  const entries = new Map<string, StoredEntry>([['acesso:relative@example.test', { text: '{}' }]]);
   return {
     delete: async (key: string): Promise<void> => {
       await Promise.resolve();

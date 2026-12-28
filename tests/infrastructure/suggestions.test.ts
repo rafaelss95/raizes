@@ -123,7 +123,7 @@ test('refuses a suggestion that misses a part', async () => {
   expect(answers.map(({ response }) => response.status)).toStrictEqual(
     answers.map(() => HttpStatus.BAD_REQUEST),
   );
-  expect(store.entries.size).toBe(0);
+  expect(changedKeys(store)).toStrictEqual([]);
 });
 
 test('refuses the eleventh suggestion of one origin in ten minutes', async () => {
@@ -180,7 +180,7 @@ test('deletes a suggestion with its files', async () => {
     isAdministrator: true,
   });
   expect(body).toStrictEqual({ apagada: id, ok: true });
-  expect([...store.entries.keys()].filter((key) => !key.startsWith('rl:'))).toStrictEqual([]);
+  expect(changedKeys(store)).toStrictEqual([]);
 });
 
 test('answers not found for a suggestion that does not exist', async () => {
@@ -190,3 +190,7 @@ test('answers not found for a suggestion that does not exist', async () => {
   expect(response.status).toBe(HttpStatus.NOT_FOUND);
   expect(valueAt(body, 'erro')).toBe(copy.text.suggestionNotFound);
 });
+
+function changedKeys(store: MemoryStore): ReadonlyArray<string> {
+  return [...store.entries.keys()].filter((key) => !/^(?:acesso|rl):/u.test(key));
+}

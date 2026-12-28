@@ -1,10 +1,14 @@
+import type { Environment } from '#source/infrastructure/cloudflare';
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { valueAt } from '#source/infrastructure/json-values';
 import worker from '#source/infrastructure/worker';
 
 const ADMINISTRATOR_TOKEN = 'test-token';
-const ORIGIN = 'https://site.test';
+const ORIGIN = 'http://localhost';
+export const ADMINISTRATOR_EMAIL = 'owner@example.test';
+export const RELATIVE_EMAIL = 'relative@example.test';
+export const SITE_FILE_TEXT = 'site file';
 
 export async function callWorker(
   store: MemoryStore,
@@ -22,10 +26,21 @@ export async function callWorker(
       method,
       ...(options.body != null && { body: options.body }),
     }),
-    { ADMIN_TOKEN: ADMINISTRATOR_TOKEN, SUGESTOES: store },
+    environmentFor(store, options.email ?? RELATIVE_EMAIL),
   );
   const text = await response.text();
   return { body: jsonOrNull(text), response, text };
+}
+
+export function environmentFor(store: MemoryStore, email: string): Environment {
+  return {
+    ACCESS_ADMINISTRATORS: ADMINISTRATOR_EMAIL,
+    ADMIN_TOKEN: ADMINISTRATOR_TOKEN,
+    ASSETS: { fetch: () => Promise.resolve(new Response(SITE_FILE_TEXT)) },
+    AUTHENTICATION_MODE: 'development',
+    DEVELOPMENT_EMAIL: email,
+    SUGESTOES: store,
+  };
 }
 
 export function sendSuggestion(store: MemoryStore, body: JsonRecord): Promise<WorkerAnswer> {
@@ -55,6 +70,7 @@ function jsonOrNull(text: string): unknown {
 
 export type CallOptions = {
   body?: string;
+  email?: string;
   headers?: Readonly<Record<string, string>>;
   isAdministrator?: boolean;
 };
