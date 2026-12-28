@@ -1,0 +1,192 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { MemoryStore } from '#tests/support/memory-store';
+import { copy, hypothesisPersonText, messageTooLongText } from '#source/copy';
+import { HttpStatus } from '#source/infrastructure/http-status';
+import { valueAt } from '#source/infrastructure/json-values';
+import { memoryStore } from '#tests/support/memory-store';
+import { callWorker, listAt, sendSuggestion, storedRecord } from '#tests/support/worker-calls';
+
+const FIRST_MOMENT = new Date('2026-12-01T10:00:00.000Z');
+const MAXIMUM_MESSAGE_LENGTH = 2000;
+const MAXIMUM_SUGGESTION_COUNT = 10;
+const NOTE = 'note';
+const SUGGESTION_ID_LENGTH = 8;
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: FIRST_MOMENT, toFake: ['Date'] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+async function sentStatuses(
+  store: MemoryStore,
+  count: number,
+  messages: ReadonlyArray<string> = [],
+  sentCount = 0,
+): Promise<ReadonlyArray<number>> {
+  if (sentCount >= count) {
+    return [];
+  }
+  vi.setSystemTime(new Date(FIRST_MOMENT.getTime() + sentCount));
+  const { response } = await sendSuggestion(store, { mensagem: messages[sentCount] ?? NOTE });
+  return [response.status, await sentStatuses(store, count, messages, sentCount + 1)].flat();
+}
+
+test('stores a general suggestion with its defaults', async () => {
+  const store = memoryStore();
+  const { body, response } = await sendSuggestion(store, { mensagem: ` ${NOTE}\u0007 ` });
+  const id = String(valueAt(body, 'id'));
+  expect(response.status).toBe(HttpStatus.SUCCESS);
+  expect(id).toHaveLength(SUGGESTION_ID_LENGTH);
+  expect([...store.entries.keys()]).toContain(`sugestao:${FIRST_MOMENT.toISOString()}:${id}`);
+  expect(storedRecord(store, NOTE)).toStrictEqual({
+    arquivos: [],
+    autor: copy.text.defaultAuthor,
+    criadoEm: FIRST_MOMENT.toISOString(),
+    id,
+    mensagem: NOTE,
+    pessoaId: '',
+    pessoaNome: copy.text.defaultPerson,
+    status: 'pendente',
+    tipo: 'geral',
+  });
+});
+
+test('stores what the form sends about a person and its files', async () => {
+  const store = memoryStore();
+  const fileId = '123e4567-e89b-42d3-a456-426614174000';
+  await sendSuggestion(store, {
+    arquivos: [
+      { id: fileId, nome: 'file.pdf', tamanho: 12, tipo: 'application/pdf' },
+      { id: 'wrong' },
+      { id: fileId, tamanho: '7' },
+    ],
+    autor: 'Author',
+    mensagem: NOTE,
+    pessoaId: 'person-1',
+    pessoaNome: 'Person',
+    tipo: 'pessoa',
+  });
+  expect(storedRecord(store, NOTE)).toMatchObject({
+    arquivos: [
+      { id: fileId, nome: 'file.pdf', tamanho: 12, tipo: 'application/pdf' },
+      { id: fileId, nome: '', tamanho: 7, tipo: '' },
+    ],
+    autor: 'Author',
+    pessoaId: 'person-1',
+    pessoaNome: 'Person',
+    tipo: 'pessoa',
+  });
+});
+
+test('stores the approval of a hypothesis without a message', async () => {
+  const store = memoryStore();
+  await sendSuggestion(store, {
+    acao: 'aprovar',
+    hipoteseId: 'h1',
+    hipoteseTitulo: 'Title',
+    tipo: 'hipotese',
+  });
+  expect(storedRecord(store, 'hipotese')).toMatchObject({
+    acao: 'aprovar',
+    acaoTexto: copy.text.actionApprove,
+    hipoteseId: 'h1',
+    hipoteseTitulo: 'Title',
+    mensagem: copy.text.actionApprove,
+    pessoaNome: hypothesisPersonText('Title'),
+    tipo: 'hipotese',
+  });
+});
+
+test('refuses a suggestion that misses a part', async () => {
+  const store = memoryStore();
+  const answers = await Promise.all([
+    callWorker(store, 'POST', '/api/sugestoes', { body: 'not json' }),
+    sendSuggestion(store, { mensagem: '' }),
+    sendSuggestion(store, { mensagem: 'x'.repeat(MAXIMUM_MESSAGE_LENGTH + 1) }),
+    sendSuggestion(store, { acao: 'other', hipoteseTitulo: 'Title', tipo: 'hipotese' }),
+    sendSuggestion(store, { acao: 'ajuste', tipo: 'hipotese' }),
+    sendSuggestion(store, { acao: 'ajuste', hipoteseTitulo: 'Title', tipo: 'hipotese' }),
+    sendSuggestion(store, { mensagem: NOTE, tipo: ' hipotese ' }),
+  ]);
+  expect(answers.map(({ body }) => valueAt(body, 'erro'))).toStrictEqual([
+    copy.text.invalidSubmission,
+    copy.text.messageMissing,
+    messageTooLongText(MAXIMUM_MESSAGE_LENGTH),
+    copy.text.chooseHypothesisAction,
+    copy.text.hypothesisNotIdentified,
+    copy.text.hypothesisDetailsMissing,
+    copy.text.chooseHypothesisAction,
+  ]);
+  expect(answers.map(({ response }) => response.status)).toStrictEqual(
+    answers.map(() => HttpStatus.BAD_REQUEST),
+  );
+  expect(store.entries.size).toBe(0);
+});
+
+test('refuses the eleventh suggestion of one origin in ten minutes', async () => {
+  const store = memoryStore();
+  const statuses = await sentStatuses(store, MAXIMUM_SUGGESTION_COUNT + 1);
+  expect(statuses.indexOf(HttpStatus.TOO_MANY_REQUESTS)).toBe(MAXIMUM_SUGGESTION_COUNT);
+  expect(statuses.at(0)).toBe(HttpStatus.SUCCESS);
+});
+
+test('lists the suggestions for the administrator, the newest first', async () => {
+  const store = memoryStore();
+  const messages = ['first', 'second', 'third'];
+  await sentStatuses(store, messages.length, messages);
+  store.entries.set('sugestao:broken', { text: 'not json' });
+  store.entries.set('sugestao:empty', { text: '{}' });
+  const { body } = await callWorker(store, 'GET', '/api/sugestoes', { isAdministrator: true });
+  const suggestions = listAt(body, 'sugestoes');
+  const [newest] = suggestions;
+  expect(valueAt(body, 'total')).toBe(messages.length);
+  expect(suggestions.map((suggestion) => valueAt(suggestion, 'mensagem'))).toStrictEqual(
+    messages.toReversed(),
+  );
+  expect(valueAt(newest, 'chave')).toMatch(/^sugestao:2026/u);
+});
+
+test('marks a suggestion as reviewed and keeps the rest of it', async () => {
+  const store = memoryStore();
+  const sent = await sendSuggestion(store, { mensagem: NOTE });
+  const id = String(valueAt(sent.body, 'id'));
+  const reviewed = await callWorker(store, 'PATCH', `/api/sugestoes/${id}`, {
+    isAdministrator: true,
+  });
+  const custom = await callWorker(store, 'PATCH', `/api/sugestoes/${id}`, {
+    body: JSON.stringify({ status: 'done' }),
+    isAdministrator: true,
+  });
+  expect(valueAt(reviewed.body, 'sugestao')).toMatchObject({
+    id,
+    mensagem: NOTE,
+    revisadaEm: FIRST_MOMENT.toISOString(),
+    status: 'revisada',
+  });
+  expect(valueAt(valueAt(custom.body, 'sugestao'), 'status')).toBe('done');
+  expect(valueAt(valueAt(custom.body, 'sugestao'), 'chave')).toBeUndefined();
+});
+
+test('deletes a suggestion with its files', async () => {
+  const store = memoryStore();
+  const fileId = '123e4567-e89b-42d3-a456-426614174000';
+  store.entries.set(`anexo:${fileId}`, { text: 'file' });
+  const sent = await sendSuggestion(store, { arquivos: [{ id: fileId }], mensagem: NOTE });
+  const id = String(valueAt(sent.body, 'id'));
+  const { body } = await callWorker(store, 'DELETE', `/api/sugestoes/${id}`, {
+    isAdministrator: true,
+  });
+  expect(body).toStrictEqual({ apagada: id, ok: true });
+  expect([...store.entries.keys()].filter((key) => !key.startsWith('rl:'))).toStrictEqual([]);
+});
+
+test('answers not found for a suggestion that does not exist', async () => {
+  const { body, response } = await callWorker(memoryStore(), 'DELETE', '/api/sugestoes/missing', {
+    isAdministrator: true,
+  });
+  expect(response.status).toBe(HttpStatus.NOT_FOUND);
+  expect(valueAt(body, 'erro')).toBe(copy.text.suggestionNotFound);
+});

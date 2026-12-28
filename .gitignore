@@ -1,0 +1,12 @@
+*.key
+*.key.b64
+*.log
+.DS_Store
+.dev.vars
+.env
+.env.*
+.vitest/
+.wrangler/
+coverage/
+dist/
+node_modules/

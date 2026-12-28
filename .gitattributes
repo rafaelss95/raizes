@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.ico binary
+*.jpg binary
+*.png binary
+*.webp binary
+data/** filter=git-crypt diff=git-crypt
+source/client/public/documents/** filter=git-crypt diff=git-crypt
+source/client/public/index.html filter=git-crypt diff=git-crypt
+toolkit.secret.json filter=git-crypt diff=git-crypt

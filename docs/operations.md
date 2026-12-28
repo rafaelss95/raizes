@@ -1,0 +1,62 @@
+# Operations
+
+This guide covers local development, the encrypted files, the build, and the Cloudflare Worker that serves the site.
+
+## Local development
+
+1. Install Node 22.23.5, the version in `.node-version`, and pnpm.
+2. Run `pnpm install`. It also writes the Git hooks, so every commit runs `toolkit check`.
+3. Run `pnpm run dev` and open `http://localhost:8787`.
+
+`pnpm run dev` builds the site into `dist` before Wrangler starts. Wrangler serves the site at `/` and runs the Worker for `/api`, with a local copy of Workers KV.
+
+## Encrypted files
+
+The family data stays in this public repository encrypted with [git-crypt](https://github.com/AGWA/git-crypt). `.gitattributes` marks these paths with `filter=git-crypt diff=git-crypt`:
+
+- `data/**`, the tree and the research notes
+- `source/client/public/documents/**`, the pictures of documents
+- `source/client/public/index.html`, the real page
+- `toolkit.secret.json`, what the configuration of the toolkit cannot show
+
+Never commit family data outside those paths. `toolkit encrypted`, part of `pnpm run check`, fails when a file in one of them is committed in plain text. Git encrypts a file only on a machine that has the key, so unlock the repository before the first `git add` of such a file.
+
+The key is the secret `GIT_CRYPT_KEY`, in base64, in the GitHub Actions secrets of the repository and in the build variables of the Worker. Its owner keeps a copy outside the repository, because nothing recovers the files without it. Never write the key in a file of the repository, in a log, or in a message.
+
+To open the files on your machine, use one of these:
+
+- Run `git-crypt unlock <key file>`, which also encrypts what you commit from then on.
+- Set `GIT_CRYPT_KEY` and run `pnpm exec toolkit open`, which only opens the files for a build. Git still sees them as changed, so do not commit after it.
+
+In CI, the setup action runs `toolkit unlock` with the same secret. A pull request from a fork gets no secret, so its files stay encrypted.
+
+## Build
+
+`pnpm run build` copies `source/client/public` into `dist`, the folder that Wrangler publishes. Its `prebuild` step runs `toolkit open`, which opens the encrypted files in a build outside GitHub Actions, such as Workers Builds.
+
+The build fails, and leaves no `dist` behind, in these cases:
+
+- A file of the site is still encrypted, so no unreadable page is published.
+- `_headers`, `robots.txt`, or the page stops telling search engines to stay away.
+- `source/client/public/index.html` does not exist yet. Until the real page is committed, the build can write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
+
+## Worker
+
+The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangler.json` names its entry, `source/infrastructure/worker.ts`, the `dist` folder, and the Workers KV namespace bound as `SUGESTOES`.
+
+| Route                        | Who             | What it does                                   |
+| ---------------------------- | --------------- | ---------------------------------------------- |
+| `DELETE /api/sugestoes/<id>` | Administrator   | Deletes a suggestion and its files             |
+| `GET /api/anexos/<id>`       | Administrator   | Downloads a file sent with a suggestion        |
+| `GET /api/sugestoes`         | Administrator   | Lists the suggestions, the newest first        |
+| `PATCH /api/sugestoes/<id>`  | Administrator   | Changes the status of a suggestion             |
+| `POST /api/anexos`           | Anyone, limited | Stores a photo or a PDF of up to 10 MB         |
+| `POST /api/sugestoes`        | Anyone, limited | Stores a suggestion, at most 10 in ten minutes |
+
+The administrator sends the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` and `PALAVRA_DA_FAMILIA` are secrets of the Worker, set in Cloudflare and never in this repository. The Worker reads only `ADMIN_TOKEN` today.
+
+## Deployment
+
+This repository deploys nothing by itself yet. `pnpm run deploy` runs `wrangler deploy`, which builds first, and it needs `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
+
+After a deploy, `pnpm run build` followed by `pnpm run check:site` compares the published site with `dist`. It checks that the page and every file are the ones of the build, that the page asks search engines to stay away, that the list of suggestions is closed, and that an empty suggestion is refused. It stores nothing. To undo a deploy, run `pnpm exec wrangler rollback`.

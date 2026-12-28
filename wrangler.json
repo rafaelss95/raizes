@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "assets": { "directory": "dist", "run_worker_first": ["/api/*"] },
+  "build": { "command": "pnpm run build" },
+  "compatibility_date": "2026-12-01",
+  "kv_namespaces": [{ "binding": "SUGESTOES", "id": "115a757e67f24eb48f6b2f4dcdee17e3" }],
+  "main": "source/infrastructure/worker.ts",
+  "name": "raizes",
+  "preview_urls": false,
+  "workers_dev": true
+}

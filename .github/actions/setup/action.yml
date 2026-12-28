@@ -1,0 +1,24 @@
+name: Set up Node and the packages
+description: Installs Node from .node-version and the packages of the lockfile with pnpm, and opens the encrypted files when it gets the key.
+
+inputs:
+  git-crypt-key:
+    default: ''
+    description: The git-crypt key in base64
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v6
+      with:
+        cache: pnpm
+        node-version-file: .node-version
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    - if: inputs.git-crypt-key != ''
+      env:
+        GIT_CRYPT_KEY: ${{ inputs.git-crypt-key }}
+      run: pnpm exec toolkit unlock
+      shell: bash
