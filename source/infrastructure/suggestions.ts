@@ -13,6 +13,7 @@ import {
   RateName,
   SuggestionAction,
   suggestionActionOrNull,
+  suggestionKindOrNull,
   SuggestionKind,
   SuggestionStatus,
   wireFields,
@@ -142,11 +143,14 @@ function hypothesisFields(hypothesis: Hypothesis | null): JsonRecord {
 }
 
 function hypothesisFrom(body: JsonRecord): Hypothesis | null {
-  switch (body[wireFields.kind]) {
+  switch (suggestionKindOrNull(cleanText(body[wireFields.kind], KIND_LENGTH))) {
+    case SuggestionKind.GENERAL:
+      return null;
     case SuggestionKind.HYPOTHESIS:
       return hypothesisDetails(body);
+    case null:
+      return null;
   }
-  return null;
 }
 
 function kindFrom(body: JsonRecord, hypothesis: Hypothesis | null): string {

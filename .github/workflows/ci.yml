@@ -44,6 +44,8 @@ jobs:
         with:
           git-crypt-key: ${{ secrets.GIT_CRYPT_KEY }}
       - run: pnpm run build
+        env:
+          PLACEHOLDER_PAGE: allowed
 
   pull-request-title:
     if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
@@ -65,6 +67,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: ./.github/actions/setup
+        with:
+          git-crypt-key: ${{ secrets.GIT_CRYPT_KEY }}
       - run: pnpm run check:repository
 
   secrets:

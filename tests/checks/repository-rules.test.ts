@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { emDashProblems, secretFileProblems } from '#source/checks/repository-rules';
+import { emDashProblems, plainPaths, secretFileProblems } from '#source/checks/repository-rules';
 
 const EM_DASH_CODE_POINT = 0x20_14;
 const EM_DASH = String.fromCodePoint(EM_DASH_CODE_POINT);
@@ -28,5 +28,17 @@ test('reports a key or an environment file by its name or its content', () => {
     '.env.production',
     'folder/git-crypt.key',
     'notes.bin',
+  ]);
+});
+
+test('leaves out the paths that git-crypt protects', () => {
+  const attributes = [
+    ['README.md', 'filter', 'unspecified'],
+    ['data/tree.ged', 'filter', 'git-crypt'],
+    ['source/copy.ts', 'filter', 'unspecified'],
+  ];
+  expect(plainPaths(`${attributes.flat().join('\0')}\0`)).toStrictEqual([
+    'README.md',
+    'source/copy.ts',
   ]);
 });

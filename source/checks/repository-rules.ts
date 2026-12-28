@@ -1,7 +1,9 @@
 import type { SiteFile } from '#source/checks/site-files';
 
+const ATTRIBUTE_PART_COUNT = 3;
 const EM_DASH_CODE_POINT = 0x20_14;
 const EM_DASH = String.fromCodePoint(EM_DASH_CODE_POINT);
+const ENCRYPTED_FILTER = 'git-crypt';
 const SECRET_FILE_PATTERN =
   /(?:^|\/)(?:\.dev\.vars|\.env(?:\..+)?|[^/]+\.(?:key|key\.b64|p12|pem|pfx))$/u;
 const keyHeader = Buffer.from('\0GITCRYPTKEY', 'latin1');
@@ -32,4 +34,17 @@ export function secretFileProblems(files: ReadonlyArray<SiteFile>): ReadonlyArra
     }
   }
   return problems;
+}
+
+export function plainPaths(attributes: string): ReadonlyArray<string> {
+  const parts = attributes.split('\0');
+  const paths: string[] = [];
+  for (let index = 0; index + ATTRIBUTE_PART_COUNT <= parts.length; index += ATTRIBUTE_PART_COUNT) {
+    const [path = '', , filter] = parts.slice(index, index + ATTRIBUTE_PART_COUNT);
+    if (filter === ENCRYPTED_FILTER) {
+      continue;
+    }
+    paths.push(path);
+  }
+  return paths;
 }

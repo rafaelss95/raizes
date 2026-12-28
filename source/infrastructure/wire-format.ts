@@ -37,6 +37,9 @@ export const actionTexts = {
 const suggestionActions = new Map<string, SuggestionAction>(
   Object.values(SuggestionAction).map((action) => [action, action]),
 );
+const suggestionKinds = new Map<string, SuggestionKind>(
+  Object.values(SuggestionKind).map((kind) => [kind, kind]),
+);
 export const wireFields = {
   action: 'acao',
   actionText: 'acaoTexto',
@@ -65,4 +68,8 @@ export const wireFields = {
 
 export function suggestionActionOrNull(text: string): SuggestionAction | null {
   return suggestionActions.get(text) ?? null;
+}
+
+export function suggestionKindOrNull(text: string): SuggestionKind | null {
+  return suggestionKinds.get(text) ?? null;
 }

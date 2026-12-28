@@ -109,6 +109,7 @@ test('refuses a suggestion that misses a part', async () => {
     sendSuggestion(store, { acao: 'other', hipoteseTitulo: 'Title', tipo: 'hipotese' }),
     sendSuggestion(store, { acao: 'ajuste', tipo: 'hipotese' }),
     sendSuggestion(store, { acao: 'ajuste', hipoteseTitulo: 'Title', tipo: 'hipotese' }),
+    sendSuggestion(store, { mensagem: NOTE, tipo: ' hipotese ' }),
   ]);
   expect(answers.map(({ body }) => valueAt(body, 'erro'))).toStrictEqual([
     copy.text.invalidSubmission,
@@ -117,6 +118,7 @@ test('refuses a suggestion that misses a part', async () => {
     copy.text.chooseHypothesisAction,
     copy.text.hypothesisNotIdentified,
     copy.text.hypothesisDetailsMissing,
+    copy.text.chooseHypothesisAction,
   ]);
   expect(answers.map(({ response }) => response.status)).toStrictEqual(
     answers.map(() => HttpStatus.BAD_REQUEST),

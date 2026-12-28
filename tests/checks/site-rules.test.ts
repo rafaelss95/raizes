@@ -1,5 +1,10 @@
 import { expect, test } from 'vitest';
-import { isEncrypted, productionProblems, siteProblems } from '#source/checks/site-rules';
+import {
+  isEncrypted,
+  lockedFileProblems,
+  placeholderProblems,
+  siteProblems,
+} from '#source/checks/site-rules';
 import { placeholderPage } from '#source/client/placeholder-page';
 
 const encryptedContent = Buffer.from('\0GITCRYPT\0secret', 'latin1');
@@ -23,20 +28,20 @@ test('reports each file that stops telling search engines to stay away', () => {
   ]);
 });
 
-test('reports a file that is still encrypted, once', () => {
+test('reports a file that is still encrypted and reads nothing from it', () => {
   const files = [
     ...closedFiles.filter(({ path }) => path !== 'index.html'),
     { content: encryptedContent, path: 'index.html' },
   ];
   expect(isEncrypted(encryptedContent)).toBe(true);
-  expect(siteProblems(files)).toStrictEqual([
+  expect(siteProblems(files)).toStrictEqual([]);
+  expect(lockedFileProblems(files)).toStrictEqual([
     'index.html is still encrypted, open it with the git-crypt key before the build',
   ]);
 });
 
-test('refuses the placeholder page only on the production branch', () => {
-  expect(productionProblems(false, 'main')).toHaveLength(1);
-  expect(productionProblems(true, 'main')).toStrictEqual([]);
-  expect(productionProblems(false, 'feature')).toStrictEqual([]);
-  expect(productionProblems(false, null)).toStrictEqual([]);
+test('refuses the placeholder page unless the build says it is never deployed', () => {
+  expect(placeholderProblems(false, false)).toHaveLength(1);
+  expect(placeholderProblems(false, true)).toStrictEqual([]);
+  expect(placeholderProblems(true, false)).toStrictEqual([]);
 });
