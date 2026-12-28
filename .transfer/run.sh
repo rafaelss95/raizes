@@ -72,7 +72,9 @@ CHECKED=0
 while IFS= read -r -d '' TRACKED; do
   FILTER=$(git check-attr filter -- "$TRACKED" | sed 's/.*: filter: //')
   [ "$FILTER" = "git-crypt" ] || continue
-  HEADER=$(git cat-file blob "HEAD:$TRACKED" | head -c 10 | od -An -tx1 | tr -d ' \n')
+  git cat-file blob "HEAD:$TRACKED" >"$WORK/blob" 2>/dev/null || fail "could not read a committed file"
+  HEADER=$(od -An -tx1 -N10 "$WORK/blob" | tr -d ' \n')
+  rm -f "$WORK/blob"
   [ "$HEADER" = "00474954435259505400" ] || fail "a protected file is not encrypted, nothing was pushed"
   CHECKED=$((CHECKED + 1))
 done < <(git ls-files -z)
