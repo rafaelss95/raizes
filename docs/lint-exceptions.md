@@ -1,0 +1,13 @@
+# Lint exceptions
+
+This table lists the lint rules this repository turns off on top of the [exceptions of the toolkit](https://github.com/rafaelss95/toolkit/blob/main/docs/lint-exceptions.md). Each one sits inside an `overrides` entry of `.oxlintrc.json` that names its files.
+
+Every rule set to `off` has a row in this table, and every row names a rule that is `off`. Remove the row in the same change that turns the rule back on.
+
+<!-- sort:lint-exceptions -->
+
+| Rule         | Reason                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `no-console` | Cloudflare keeps what a Worker writes to the console as its log, so `source/infrastructure/failure-log.ts` writes there and every other file calls it. |
+
+<!-- /sort:lint-exceptions -->

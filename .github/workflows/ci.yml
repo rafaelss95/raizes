@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  all-checks:
+    if: always() && (github.event_name == 'push' || github.event.pull_request.draft == false)
+    needs:
+      - build
+      - pull-request-title
+      - repository
+      - secrets
+      - static
+      - test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'failure')
+        run: exit 1
+
+  build:
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with:
+          git-crypt-key: ${{ secrets.GIT_CRYPT_KEY }}
+      - run: pnpm run build
+
+  pull-request-title:
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: pnpm run check:commit-title
+        env:
+          COMMIT_TITLE: ${{ github.event.pull_request.title }}
+
+  repository:
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: pnpm run check:repository
+
+  secrets:
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    uses: rafaelss95/toolkit/.github/workflows/secrets.yml@main
+
+  static:
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with:
+          git-crypt-key: ${{ secrets.GIT_CRYPT_KEY }}
+      - run: pnpm exec toolkit check
+
+  test:
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with:
+          git-crypt-key: ${{ secrets.GIT_CRYPT_KEY }}
+      - run: pnpm run test

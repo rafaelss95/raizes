@@ -1,0 +1,20 @@
+/*
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex, nofollow
+
+/
+  Cache-Control: public, max-age=300
+  Content-Type: text/html; charset=utf-8
+
+/documents/*
+  Cache-Control: public, max-age=86400
+
+/icons/*
+  Cache-Control: public, max-age=86400
+
+/documents/doc-07.webp
+  Content-Type: image/webp
+
+/documents/doc-07-thumb.webp
+  Content-Type: image/webp
