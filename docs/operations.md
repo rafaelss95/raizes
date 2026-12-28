@@ -38,7 +38,7 @@ The build fails, and leaves no `dist` behind, in these cases:
 
 - A file of the site is still encrypted, so no unreadable page is published.
 - `_headers`, `robots.txt`, or the page stops telling search engines to stay away.
-- `source/client/public/index.html` does not exist yet. Until the real page is committed, the build can write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `pnpm run dev` and the build job of CI set, and a deploy never does.
+- `source/client/public/index.html` does not exist yet. Until the real page is committed, the build can write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
 
 ## Worker
 

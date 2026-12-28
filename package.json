@@ -32,7 +32,7 @@
     "check:repository": "tsx scripts/check-repository.ts",
     "check:site": "tsx scripts/check-published-site.ts",
     "deploy": "wrangler deploy",
-    "dev": "PLACEHOLDER_PAGE=allowed wrangler dev",
+    "dev": "tsx scripts/dev.ts",
     "format": "toolkit format",
     "prebuild": "toolkit open",
     "prepare": "toolkit hooks",
