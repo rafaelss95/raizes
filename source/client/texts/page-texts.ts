@@ -62,7 +62,7 @@ export const pageCopy = {
   modernText: 'Em português de hoje',
   mouseHint: 'Clique com o botão direito para mais opções.',
   name: 'Nome',
-  nameExample: 'Ex.: Ana Souza',
+  nameExample: 'Ex.: Ana Moreira',
   noFilters: 'Não há filtros nesta visualização.',
   opening: 'Abertura',
   plusSign: '+',

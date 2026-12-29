@@ -25,7 +25,7 @@ export const birthdaysCopy = {
   futureDate: 'Essa data ainda não chegou.',
   monthLabel: 'Mês',
   otherSender: 'Digite seu nome',
-  otherSenderExample: 'Ex.: Ana Souza',
+  otherSenderExample: 'Ex.: Ana Moreira',
   save: 'Salvar',
   saving: 'Salvando...',
   senderLabel: 'Seu nome',
