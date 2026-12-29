@@ -121,6 +121,15 @@ test('remembers on the server what was read, and unread again', async () => {
   expect(controlOf('notifications-read-all').hidden).toBe(true);
 });
 
+test('keeps the place in the list when a mark changes', async () => {
+  await start();
+  open();
+  const place = 120;
+  controlOf('notifications-body').scrollTop = place;
+  press('[data-mark="clue"]');
+  expect(controlOf('notifications-body').scrollTop).toBe(place);
+});
+
 test('opens the person of a change and marks it as read', async () => {
   await start();
   open();

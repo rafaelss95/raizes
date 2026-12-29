@@ -113,6 +113,7 @@ test('refuses an e-mail that is wrong, repeated, or sent by a form', async () =>
   };
   const invalid = { error: copy.access.invalidEmail, ok: false };
   await expect(send('nobody')).resolves.toStrictEqual(invalid);
+  await expect(send(`cousin:${RELATIVE_EMAIL}`)).resolves.toStrictEqual(invalid);
   await expect(send(null)).resolves.toStrictEqual(invalid);
   await expect(send(RELATIVE_EMAIL)).resolves.toMatchObject({ error: copy.access.alreadyAllowed });
   await expect(send(NEW_EMAIL, 'text/plain')).resolves.toMatchObject({

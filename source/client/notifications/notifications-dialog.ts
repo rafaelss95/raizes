@@ -56,7 +56,9 @@ function bodyElement(): HTMLElement {
 
 function drawList(): void {
   const body = bodyElement();
+  const { scrollTop } = body;
   body.innerHTML = notificationListHtml(shownNotifications(), screen.shownCount, new Date());
+  body.scrollTop = scrollTop;
   const end = body.querySelector('[data-element="notifications-end"]');
   if (end != null) {
     screen.observer ??= endObserver(body);
