@@ -14,9 +14,8 @@ This guide covers local development, the encrypted files, the build, and the Clo
 
 The family data stays in this public repository encrypted with [git-crypt](https://github.com/AGWA/git-crypt). `.gitattributes` marks these paths with `filter=git-crypt diff=git-crypt`:
 
-- `data/**`, the tree and the research notes
+- `data/**`, the family file that the page reads, the tree, and the research notes
 - `source/client/public/documents/**`, the pictures of documents
-- `source/client/public/index.html`, the real page
 - `toolkit.secret.json`, what the configuration of the toolkit cannot show
 
 Never commit family data outside those paths. `toolkit encrypted`, part of `pnpm run check`, fails when a file in one of them is committed in plain text. Git encrypts a file only on a machine that has the key, so unlock the repository before the first `git add` of such a file.
@@ -32,13 +31,13 @@ In CI, the setup action runs `toolkit unlock` with the same secret. A pull reque
 
 ## Build
 
-`pnpm run build` copies `source/client/public` into `dist`, the folder that Wrangler publishes. Its `prebuild` step runs `toolkit open`, which opens the encrypted files in a build outside GitHub Actions, such as Workers Builds.
+`pnpm run build` runs Vite, which writes into `dist`, the folder that Wrangler publishes. Vite fills `source/client/index.html` with the markup in `source/client/markup`, the texts in `source/client/texts`, and the family in `data/family.json`, and it copies `source/client/public`. Its `prebuild` step runs `toolkit open`, which opens the encrypted files in a build outside GitHub Actions, such as Workers Builds.
 
 The build fails, and leaves no `dist` behind, in these cases:
 
 - A file of the site is still encrypted, so no unreadable page is published.
 - `_headers`, `robots.txt`, or the page stops telling search engines to stay away.
-- `source/client/public/index.html` does not exist yet. Until the real page is committed, the build can write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
+- `data/family.json` is missing or still encrypted. The build can then write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
 
 ## Worker
 
