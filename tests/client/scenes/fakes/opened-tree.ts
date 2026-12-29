@@ -58,8 +58,8 @@ export function treeNames(): FakeElement {
   return controlMatching('#tree-3d .tree-names');
 }
 
-type OpenTreeLook = ChosenPerson & WholePageLook;
-
 type ChosenPerson = { id?: string | null };
+
+type OpenTreeLook = ChosenPerson & WholePageLook;
 
 type TreePlace = { x: number; y: number };

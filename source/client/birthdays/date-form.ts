@@ -1,9 +1,11 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { TypedDate } from '#source/client/birthdays/birth-date';
 import { pageAction } from '#source/client/app/page-actions';
 import { DateField, birthDateProblem, writtenDate } from '#source/client/birthdays/birth-date';
 import { missingDateButtonHtml } from '#source/client/birthdays/birthday-rows';
 import { readToldDates, rememberToldDate } from '#source/client/birthdays/told-dates';
 import { personOf } from '#source/client/family/family-store';
+import { postSuggestion } from '#source/client/forms/submission';
 import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { isMotionReduced } from '#source/client/page/dom';
 import { birthdayMessageText, birthdaysCopy } from '#source/client/texts/birthdays-texts';
@@ -13,7 +15,6 @@ import { SuggestionKind, wireFields } from '#source/infrastructure/wire-format';
 const LETTERS_PATTERN = /\D/gu;
 const SENDER_FORM = 'birthday';
 const STATUS_CLASS = 'suggestion-message';
-const SUGGESTIONS_PATH = '/api/sugestoes';
 const fields = [
   { example: '14', field: DateField.DAY, label: birthdaysCopy.dayLabel, length: 2 },
   { example: '08', field: DateField.MONTH, label: birthdaysCopy.monthLabel, length: 2 },
@@ -120,9 +121,9 @@ function dateInput(form: HTMLFormElement, field: DateField): HTMLInputElement | 
 
 function finish(form: HTMLFormElement, id: string, { day, month, year }: TypedDate): void {
   rememberToldDate(id, {
-    day: Number(day),
-    month: Number(month),
-    year: year.length === 0 ? null : Number(year),
+    day: numberFrom(day),
+    month: numberFrom(month),
+    year: year.length === 0 ? null : numberFrom(year),
   });
   const row = form.closest('.by-date');
   const button = row?.querySelector('[data-by-date]');
@@ -156,16 +157,12 @@ async function saveDate(form: HTMLFormElement, author: string, date: TypedDate):
 
 async function sentDate(id: string, author: string, date: TypedDate): Promise<SuggestionAnswer> {
   const message = birthdayMessageText(writtenDate(date), date.year.length > 0);
-  const response = await fetch(SUGGESTIONS_PATH, {
-    body: JSON.stringify({
-      [wireFields.author]: author,
-      [wireFields.kind]: SuggestionKind.PERSON,
-      [wireFields.message]: message,
-      [wireFields.personId]: id,
-      [wireFields.personName]: personOf(id).name,
-    }),
-    headers: { 'content-type': 'application/json' },
-    method: 'POST',
+  const response = await postSuggestion({
+    [wireFields.author]: author,
+    [wireFields.kind]: SuggestionKind.PERSON,
+    [wireFields.message]: message,
+    [wireFields.personId]: id,
+    [wireFields.personName]: personOf(id).name,
   });
   return answerFrom(await response.text());
 }

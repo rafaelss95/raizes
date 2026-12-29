@@ -52,10 +52,10 @@ export const SAMPLE_MARKUP = `
       <div id="branch-bosque" class="multiselect-option" data-branch="bosque"></div>
     </div>
   </div>
-  <button id="help-reach" class="help-button" data-tip="reach"></button>
-  <div id="tip-reach" hidden></div>
-  <button id="help-branches" class="help-button" data-tip="branches"></button>
-  <div id="tip-branches" hidden></div>
+  <button id="help-reach" class="help-button" data-tooltip="reach"></button>
+  <div id="tooltip-reach" hidden></div>
+  <button id="help-branches" class="help-button" data-tooltip="branches"></button>
+  <div id="tooltip-branches" hidden></div>
   <button id="filters-reset"></button>
   <button id="filters-close"></button>
 </aside>

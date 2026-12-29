@@ -1,3 +1,4 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import { BloodKind, bloodRelation } from '#source/client/family/blood-kinship';
 import { personOf } from '#source/client/family/family-store';
 import { childIds, parentIds, siblingsWithoutParents } from '#source/client/family/relatives';
@@ -24,5 +25,5 @@ export function sortedByAge(ids: ReadonlyArray<string>): ReadonlyArray<string> {
 
 function birthYear(id: string): number {
   const [year] = YEAR_PATTERN.exec(personOf(id).shortBirth) ?? [];
-  return year == null ? Number.MAX_SAFE_INTEGER : Number(year);
+  return year == null ? Number.MAX_SAFE_INTEGER : numberFrom(year);
 }

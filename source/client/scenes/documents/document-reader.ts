@@ -239,7 +239,7 @@ export class DocumentReader {
   }
 }
 
-export function nameAt({ lines }: DocumentPassage, { x, y }: Point): string | null {
+function nameAt({ lines }: DocumentPassage, { x, y }: Point): string | null {
   for (const { box, names = [] } of lines) {
     const { bottom, top } = lineEdgesAt(box, x);
     const name = names.find(({ end, start }) => x > start && x < end);

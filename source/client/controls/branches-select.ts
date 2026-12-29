@@ -25,7 +25,7 @@ export function branchesAfterToggle(
 }
 
 export function chosenBranchesText(
-  branches: ReadonlyArray<{ id: string; name: string }>,
+  branches: ReadonlyArray<NamedBranch>,
   chosen: ReadonlyArray<string>,
 ): string {
   if (chosen.length === branches.length) {
@@ -110,6 +110,9 @@ function moveInList(event: KeyboardEvent): void {
   const options = optionElements();
   const index = options.findIndex((option) => option.matches(':focus'));
   switch (event.key) {
+    case ' ':
+      toggleFocused(event, options[index]);
+      break;
     case 'ArrowDown':
       event.preventDefault();
       options[Math.min(options.length - 1, index + 1)]?.focus();
@@ -118,14 +121,8 @@ function moveInList(event: KeyboardEvent): void {
       event.preventDefault();
       options[Math.max(0, index - 1)]?.focus();
       break;
-    case ' ':
     case 'Enter':
-      if (index !== -1) {
-        event.preventDefault();
-        toggleBranch(options[index] ?? null);
-      }
-      break;
-    default:
+      toggleFocused(event, options[index]);
       break;
   }
 }
@@ -156,3 +153,12 @@ function toggleBranch(option: HTMLElement | null): void {
     viewState.branches = branchesAfterToggle(allBranchIds(), viewState.branches, branch);
   });
 }
+
+function toggleFocused(event: KeyboardEvent, option?: HTMLElement): void {
+  if (option != null) {
+    event.preventDefault();
+    toggleBranch(option);
+  }
+}
+
+type NamedBranch = { id: string; name: string };

@@ -6,15 +6,12 @@ import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { elementOf, escapedHtml, isMotionReduced } from '#source/client/page/dom';
 import { attachmentCopy } from '#source/client/texts/forms-texts';
 import { valueAt } from '#source/infrastructure/json-values';
-import { FILE_NAME_HEADER, wireFields } from '#source/infrastructure/wire-format';
+import { ATTACHMENTS_PATH, FILE_NAME_HEADER, wireFields } from '#source/infrastructure/wire-format';
 
-const ATTACHMENTS_ADDRESS = '/api/anexos';
-const ENTER_TIME_IN_MILLISECONDS = 260;
 const FORM = 'suggestion';
-const LEAVE_TIME_IN_MILLISECONDS = 200;
 const REMOVE_ICON =
   '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.500 7V4h5v3M6.500 7l.9 13h9.200l.9-13M10 11v5M14 11v5"/></svg>';
-const attached: { files: ReadonlyArray<Attachment> } = { files: [] };
+const attached: AttachedFiles = { files: [] };
 
 export function attachmentCount(): number {
   return attached.files.length;
@@ -46,7 +43,7 @@ export async function uploadAttachments(): Promise<AttachmentUpload> {
     }
     const { file } = attachment;
     const content = isImageKind(file.type) ? await smallerPhoto(file) : file;
-    const response = await fetch(ATTACHMENTS_ADDRESS, {
+    const response = await fetch(ATTACHMENTS_PATH, {
       body: content,
       headers: { [FILE_NAME_HEADER]: encodeURIComponent(file.name), 'content-type': content.type },
       method: 'POST',
@@ -82,7 +79,7 @@ function addFile(file: File): void {
         { opacity: 0, transform: 'translateY(-8px)' },
         { opacity: 1, transform: 'none' },
       ],
-      { duration: ENTER_TIME_IN_MILLISECONDS, easing: SMOOTH_EASING },
+      { duration: 260, easing: SMOOTH_EASING },
     );
   }
 }
@@ -121,7 +118,7 @@ async function foldRow(row: HTMLElement): Promise<void> {
       { height: `${String(row.offsetHeight)}px`, opacity: 1 },
       { height: '0px', opacity: 0 },
     ],
-    { duration: LEAVE_TIME_IN_MILLISECONDS, easing: 'ease-in', fill: 'forwards' },
+    { duration: 200, easing: 'ease-in', fill: 'forwards' },
   );
   try {
     await animation.finished;
@@ -159,6 +156,8 @@ function showPhoto(row: HTMLElement, photoAddress: string): void {
   });
   photo.src = photoAddress;
 }
+
+type AttachedFiles = { files: ReadonlyArray<Attachment> };
 
 type Attachment = {
   file: File;

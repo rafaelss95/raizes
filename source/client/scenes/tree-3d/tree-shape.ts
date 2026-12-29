@@ -4,21 +4,21 @@ import type { Curve, Vector } from '#source/client/scenes/tree-3d/vectors';
 import { seededNoise } from '#source/client/motion/seeded-noise';
 import { growAncestors } from '#source/client/scenes/tree-3d/tree-ancestors';
 import { leavesAround } from '#source/client/scenes/tree-3d/tree-leaves';
-import { addLimb, addPerson, UPWARD } from '#source/client/scenes/tree-3d/tree-limbs';
+import { addLimb, addPerson, upward } from '#source/client/scenes/tree-3d/tree-limbs';
 import { TreeSide } from '#source/client/scenes/tree-3d/tree-types';
 import { added, distanceBetween, rotated, scaled } from '#source/client/scenes/tree-3d/vectors';
 
 const CANOPY_CLOSING = 0.8;
 const GROUND_ROOT_COUNT = 9;
-const DOWNWARD: Vector = { x: 0, y: -1, z: 0 };
-const TRUNK_TOP: Vector = { x: 0.06, y: 2.7, z: 0 };
+const downward: Vector = { x: 0, y: -1, z: 0 };
+const trunkTop: Vector = { x: 0.06, y: 2.7, z: 0 };
 
 export function buildTree3D(rootId: string): Tree3D {
   const growth = grownFrom(rootId);
   closeCanopy(growth);
   const { limbs, people, clusters } = growth;
   const topEdge = Math.max(...clusters.map(({ position }) => position.y));
-  const middle = { x: 0, y: TRUNK_TOP.y + (topEdge - TRUNK_TOP.y) * 0.45, z: 0 };
+  const middle = { x: 0, y: trunkTop.y + (topEdge - trunkTop.y) * 0.45, z: 0 };
   const radius = Math.max(...clusters.map(({ position }) => distanceBetween(position, middle)));
   return {
     canopyRadius: radius,
@@ -41,12 +41,12 @@ function addGroundRoot(growth: Growth, index: number): void {
   const outward = { x: Math.cos(angle), y: 0, z: Math.sin(angle) };
   const length = 1.5 + seededNoise(seed, 2) * 1.5;
   const end = scaled(outward, length);
-  const bent = rotated(outward, UPWARD, (seededNoise(seed, 3) - 0.5) * 1.1);
+  const bent = rotated(outward, upward, (seededNoise(seed, 3) - 0.5) * 1.1);
   const root = { isTrunk: true, side: TreeSide.ROOT };
   growth.limbs.push({
     ...root,
     curve: {
-      end: added(end, DOWNWARD, 0.05),
+      end: added(end, downward, 0.05),
       firstControl: { ...scaled(outward, 0.5), y: 0.12 },
       secondControl: { ...added(end, bent, -length * 0.4), y: 0.05 },
       start: { ...scaled(outward, 0.12), y: 0.34 },
@@ -57,12 +57,12 @@ function addGroundRoot(growth: Growth, index: number): void {
     startTime: 0.05,
   });
   const middle = { x: outward.x * length * 0.55, y: 0.03, z: outward.z * length * 0.55 };
-  const aside = rotated(outward, UPWARD, seededNoise(seed, 4) > 0.5 ? 0.8 : -0.8);
+  const aside = rotated(outward, upward, seededNoise(seed, 4) > 0.5 ? 0.8 : -0.8);
   const rootletEnd = added(middle, aside, length * 0.45);
   growth.limbs.push({
     ...root,
     curve: {
-      end: added(rootletEnd, DOWNWARD, 0.06),
+      end: added(rootletEnd, downward, 0.06),
       firstControl: added(middle, outward, 0.25),
       secondControl: added(rootletEnd, aside, -0.2),
       start: middle,
@@ -111,18 +111,18 @@ function grownFrom(rootId: string): Growth {
     startDirection: { x: 0.05, y: 1, z: 0 },
     startRadius: 0.4,
     startTime: 0.5,
-    to: TRUNK_TOP,
+    to: trunkTop,
   });
   const root = addPerson(growth, {
     id: rootId,
     isSmaller: false,
     level: 0,
     path: [],
-    position: TRUNK_TOP,
+    position: trunkTop,
     side: TreeSide.ROOT,
     time: 1.6,
   });
-  growAncestors(growth, { direction: UPWARD, limb: trunk, person: root, radius: 0.25 });
+  growAncestors(growth, { direction: upward, limb: trunk, person: root, radius: 0.25 });
   for (let index = 0; index < GROUND_ROOT_COUNT; index += 1) {
     addGroundRoot(growth, index);
   }

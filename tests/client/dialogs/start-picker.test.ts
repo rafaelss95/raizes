@@ -48,7 +48,7 @@ test('says when nobody has the name', () => {
   openStartPicker();
   controlOf('start-search').value = 'nobody';
   controlOf('start-search').fire('input');
-  expect(controlOf('start-list').textContent).toBe(startPickerCopy.noPerson);
+  expect(controlOf('start-list').textContent).toBe(startPickerCopy.nobodyFound);
 });
 
 test('closes without a choice and shows the hint', () => {

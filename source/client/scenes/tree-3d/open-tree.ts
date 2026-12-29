@@ -53,6 +53,8 @@ export function treeViewer(): HTMLElement {
   return elementOf('tree-3d', HTMLElement);
 }
 
+type Flight = { duration: number; elapsed: number; from: Camera; to: Camera };
+
 export type OpenTree = {
   badges: Map<string, Badge>;
   camera: Camera;
@@ -71,5 +73,3 @@ export type OpenTree = {
   spots: ReadonlyArray<PersonSpot>;
   tree: Tree3D;
 };
-
-type Flight = { duration: number; elapsed: number; from: Camera; to: Camera };

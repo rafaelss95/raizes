@@ -32,7 +32,7 @@ export type DocumentLine = {
   text: string;
 };
 
-export type DocumentName = { end: number; personId: string; start: number };
+type DocumentName = { end: number; personId: string; start: number };
 
 export type DocumentPassage = { box: Box; lines: ReadonlyArray<DocumentLine>; sheet: number };
 
@@ -91,7 +91,7 @@ export type Hypothesis = {
   title: string;
 };
 
-export type MapReference = { name: string; position: readonly [number, number]; scale: number };
+type MapReference = { name: string; position: readonly [number, number]; scale: number };
 
 export type Meeting = { father: string; mother: string; placeId: string; year?: string };
 
@@ -139,7 +139,7 @@ export type Person = {
   spouses: ReadonlyArray<string>;
 };
 
-export type PersonDetail = { label: string; text: string };
+type PersonDetail = { label: string; text: string };
 
 export type PersonLink = { address: string; isInDocuments?: boolean; title: string };
 
@@ -148,8 +148,8 @@ export type PersonPlace = { label: string; place: string };
 export type Place = {
   area?: string;
   fromText: string;
-  insideOf?: string;
   inText: string;
+  insideOf?: string;
   name: string;
   position: readonly [number, number];
   state?: string;
@@ -158,6 +158,6 @@ export type Place = {
 
 export type SourceGroup = { items: ReadonlyArray<SourceItem>; title: string };
 
-export type SourceItem = { detail?: string; text: string };
+type SourceItem = { detail?: string; text: string };
 
 export type SourceLink = { address: string; id: string; site: string; title: string };

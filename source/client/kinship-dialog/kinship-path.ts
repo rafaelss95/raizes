@@ -116,8 +116,8 @@ export type KinshipPath = {
   width: number;
 };
 
+type PathCell = { column: number; lastColumn: number; level: number; step: PathStep };
+
 export type PathPoint = { step: PathStep; x: number; y: number };
 
 type Stroke = { isReversed: boolean; line: string; step: number };
-
-type PathCell = { column: number; lastColumn: number; level: number; step: PathStep };

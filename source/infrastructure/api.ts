@@ -18,12 +18,14 @@ import {
   receiveSuggestion,
   reviewSuggestion,
 } from '#source/infrastructure/suggestions';
+import {
+  ATTACHMENTS_PATH,
+  RECORD_PATH_PATTERN,
+  SUGGESTIONS_PATH,
+} from '#source/infrastructure/wire-format';
 
 export const ACCESS_EMAILS_PATH = '/api/access-emails';
 const ACCESS_PATH = '/api/access';
-const ATTACHMENTS_PATH = '/api/anexos';
-export const SUGGESTIONS_PATH = '/api/sugestoes';
-const RECORD_PATH_PATTERN = /^(\/api\/(?:anexos|sugestoes))\/([A-Za-z0-9_-]{1,40})$/u;
 
 export async function handleApiRequest(
   environment: Environment,

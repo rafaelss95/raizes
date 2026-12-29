@@ -3,7 +3,7 @@ import { closeBranchList } from '#source/client/controls/branches-select';
 import { Countdown } from '#source/client/controls/countdown';
 import { closestElement, isHidden, isInside } from '#source/client/controls/elements';
 import { floatPopup, isInFloatedPopup, returnPopup } from '#source/client/controls/floating-popup';
-import { hideHelpTip } from '#source/client/controls/help-tips';
+import { hideHelpTooltip } from '#source/client/controls/help-tooltips';
 import { selectElements } from '#source/client/controls/select-elements';
 import { optionRows } from '#source/client/controls/select-options';
 import { isMotionReduced, isPhone } from '#source/client/page/dom';
@@ -175,15 +175,14 @@ class SelectMenu {
           : (): void => {
               this.#activate(0);
             };
-      default:
-        return null;
     }
+    return null;
   }
 
   #open(): void {
     const { button, popup, search } = this.#elements;
     closeOtherLists(this);
-    hideHelpTip();
+    hideHelpTooltip();
     if (search != null) {
       search.value = '';
     }
@@ -250,9 +249,10 @@ export function enhanceSelect(select: HTMLSelectElement, isSearchable: boolean):
 export function startSelects(): void {
   document.addEventListener('pointerdown', (event) => {
     for (const menu of menus) {
-      if (!menu.holds(event) && !isInFloatedPopup(event)) {
-        menu.close(false);
+      if (menu.holds(event) || isInFloatedPopup(event)) {
+        continue;
       }
+      menu.close(false);
     }
   });
   document.addEventListener('keydown', (event) => {
@@ -264,17 +264,19 @@ export function startSelects(): void {
 
 export function syncSelects(): void {
   for (const menu of menus) {
-    if (menu.isConnected) {
-      menu.sync();
+    if (!menu.isConnected) {
+      continue;
     }
+    menu.sync();
   }
 }
 
 function closeOtherLists(opened: SelectMenu): void {
   for (const menu of menus) {
-    if (menu !== opened) {
-      menu.close(false);
+    if (menu === opened) {
+      continue;
     }
+    menu.close(false);
   }
   closeBranchList();
 }

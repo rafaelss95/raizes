@@ -5,8 +5,8 @@ import { startDrawerSpace } from '#source/client/controls/drawer-space';
 import { updateFiltersBadge } from '#source/client/controls/filters-badge';
 import { startFilterFields, startFiltersDrawer } from '#source/client/controls/filters-drawer';
 import { startFullScreen } from '#source/client/controls/full-screen';
-import { startHelpTips } from '#source/client/controls/help-tips';
-import { startIconTips } from '#source/client/controls/icon-tips';
+import { startHelpTooltips } from '#source/client/controls/help-tooltips';
+import { startIconTooltips } from '#source/client/controls/icon-tooltips';
 import { startLegendFilters, startLegendPopup } from '#source/client/controls/legend-filters';
 import { startMenu } from '#source/client/controls/menu';
 import {
@@ -83,7 +83,7 @@ function startFilters(): void {
   startViewResize();
   startLegendFilters();
   startBranchesSelect();
-  startHelpTips();
+  startHelpTooltips();
   enhanceSelect(elementOf('reach-select', HTMLSelectElement), false);
   enhanceSelect(elementOf('suggestion-person', HTMLSelectElement), true);
   enhanceSelect(elementOf('hypothesis-action', HTMLSelectElement), false);
@@ -108,7 +108,7 @@ function startSurfaces(): void {
   startFitDialogs();
   startTreeGestures();
   startListDialogs();
-  startIconTips();
+  startIconTooltips();
   startVirtualKeyboard();
   startDiscardConfirmation();
   startTopSearch();

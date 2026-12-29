@@ -16,7 +16,7 @@ export function startAddress(readState: () => void): void {
     visit.openedCount = openedCountIn(state);
     if (visit.isClosing) {
       visit.isClosing = false;
-      replaceAddress();
+      updateAddress();
       return;
     }
     readAddress(readState);

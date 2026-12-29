@@ -36,7 +36,7 @@ export function boundedScale(scale: number): number {
   return clamp(scale, SMALLEST_SCALE, LARGEST_SCALE);
 }
 
-export function bottomReserve(): number {
+function bottomReserve(): number {
   return isPhone() ? 64 : 60;
 }
 

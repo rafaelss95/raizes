@@ -1,5 +1,5 @@
 const SPOUSE_PATTERN = /^(?:ex-)?cônjuge$/u;
-const ARTICLES = [' da ', ' do '];
+const articles = [' da ', ' do '];
 const ARTICLE_LENGTH = ' da'.length;
 export const kinshipDialogCopy = {
   change: 'Trocar',
@@ -29,7 +29,7 @@ export function kinshipSentenceText({
   if (otherName != null) {
     return `${subject} é ${label} de ${otherName}`;
   }
-  const cut = Math.max(...ARTICLES.map((article) => label.lastIndexOf(article)));
+  const cut = Math.max(...articles.map((article) => label.lastIndexOf(article)));
   if (cut === -1) {
     return `${subject} é ${isSubjectFemale ? 'sua' : 'seu'} ${label}`;
   }

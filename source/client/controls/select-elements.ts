@@ -55,6 +55,8 @@ function selectList(label: string | null): HTMLElement {
   return list;
 }
 
+type SelectButton = { element: HTMLButtonElement; text: HTMLElement };
+
 export type SelectElements = {
   button: HTMLButtonElement;
   list: HTMLElement;
@@ -62,5 +64,3 @@ export type SelectElements = {
   search: HTMLInputElement | null;
   text: HTMLElement;
 };
-
-type SelectButton = { element: HTMLButtonElement; text: HTMLElement };

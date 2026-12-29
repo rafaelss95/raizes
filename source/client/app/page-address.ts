@@ -4,7 +4,7 @@ import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { allBranchIds } from '#source/client/family/branches';
 import { family, isKnownPerson } from '#source/client/family/family-store';
 
-export enum AddressKey {
+enum AddressKey {
   BRANCHES = 'branches',
   LEGEND = 'legend',
   PERSON = 'person',
@@ -14,6 +14,7 @@ export enum AddressKey {
 }
 
 const BRANCH_SEPARATOR = ',';
+const DEFAULT_REACH = Reach.DIRECT;
 const legendFilters = new Set(['deceased', 'family', 'green', 'indexed']);
 
 export function addressOf(state: AddressState): string {
@@ -23,7 +24,7 @@ export function addressOf(state: AddressState): string {
     [AddressKey.VIEW, view],
     [AddressKey.PERSON, personId],
     [AddressKey.START, rootId === family().startPersonId ? null : rootId],
-    [AddressKey.REACH, reach === Reach.DIRECT ? null : reach],
+    [AddressKey.REACH, reach === DEFAULT_REACH ? null : reach],
     [AddressKey.BRANCHES, isEveryBranch ? null : branches.join(BRANCH_SEPARATOR)],
     [AddressKey.LEGEND, legendFilter],
   ] as const;
@@ -50,7 +51,7 @@ export function addressState(search: string): AddressState {
     branches: branchesIn(parameters.get(AddressKey.BRANCHES)),
     legendFilter: legend != null && legendFilters.has(legend) ? legend : null,
     personId: isKnownPerson(personId) ? personId : null,
-    reach: Object.values(Reach).find((option) => option === reach) ?? Reach.DIRECT,
+    reach: Object.values(Reach).find((option) => option === reach) ?? DEFAULT_REACH,
     rootId: isKnownPerson(rootId) ? rootId : currentStartPersonId(),
     view: viewIn(parameters.get(AddressKey.VIEW)),
   };

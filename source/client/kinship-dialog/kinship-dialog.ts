@@ -1,3 +1,4 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';
@@ -86,7 +87,7 @@ function animateResult(result: Element): void {
 }
 
 function animateFigure(figure: HTMLElement): void {
-  const delay = timing.figureDelay + Number(figure.dataset.step) * timing.step;
+  const delay = timing.figureDelay + numberFrom(figure.dataset.step) * timing.step;
   figure.animate(
     [
       { opacity: 0, transform: 'scale(.3)' },
@@ -115,7 +116,7 @@ function animateLine(line: SVGPathElement): void {
       { strokeDasharray: '1 1', strokeDashoffset: '0' },
     ],
     {
-      delay: timing.lineDelay + Number(line.dataset.step) * timing.step,
+      delay: timing.lineDelay + numberFrom(line.dataset.step) * timing.step,
       duration: timing.line,
       easing: 'cubic-bezier(.5,0,.3,1)',
       fill: 'backwards',

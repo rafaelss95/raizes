@@ -1,3 +1,4 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Tree3D } from '#source/client/scenes/tree-3d/tree-types';
 import { limbMesh } from '#source/client/scenes/tree-3d/limb-mesh';
 import { shaders } from '#source/client/scenes/tree-3d/shaders';
@@ -8,7 +9,7 @@ export const GLOW_VALUE_COUNT = 8;
 export const GLOW_LIMIT = 700;
 const BYTES_PER_VALUE = 4;
 const SHADER_START = '#version 300 es\nprecision highp float;\n';
-const LEAF_VEIN = { x: 0, y: 0.5, z: -0.03 };
+const leafVein = { x: 0, y: 0.5, z: -0.03 };
 const leafEdges = [
   { x: 0, y: 0, z: 0 },
   { x: -0.25, y: 0.34, z: 0.045 },
@@ -191,9 +192,9 @@ function foliageMesh(graphics: WebGL2RenderingContext, program: Program, { leave
 function leafTriangles(): ReadonlyArray<number> {
   return leafEdges.flatMap((edge, index) => {
     const next = leafEdges[(index + 1) % leafEdges.length] ?? edge;
-    const normal = unit(crossed(added(edge, LEAF_VEIN, -1), added(next, LEAF_VEIN, -1)));
+    const normal = unit(crossed(added(edge, leafVein, -1), added(next, leafVein, -1)));
     const front = normal.z < 0 ? scaled(normal, -1) : normal;
-    return [LEAF_VEIN, edge, next].flatMap((corner) => [valuesOf(corner), valuesOf(front)].flat());
+    return [leafVein, edge, next].flatMap((corner) => [valuesOf(corner), valuesOf(front)].flat());
   });
 }
 
@@ -217,7 +218,9 @@ function uniformLocations(
   graphics: WebGL2RenderingContext,
   program: WebGLProgram,
 ): ReadonlyMap<string, WebGLUniformLocation> {
-  const uniformCount = Number(graphics.getProgramParameter(program, graphics.ACTIVE_UNIFORMS));
+  const uniformCount = numberFrom(
+    String(graphics.getProgramParameter(program, graphics.ACTIVE_UNIFORMS)),
+  );
   const locations = new Map<string, WebGLUniformLocation>();
   for (let index = 0; index < uniformCount; index += 1) {
     const name = graphics.getActiveUniform(program, index)?.name ?? '';
@@ -229,17 +232,6 @@ function uniformLocations(
   return locations;
 }
 
-export type PartName = keyof typeof shaders;
-
-export type TreeGraphics = {
-  graphics: WebGL2RenderingContext;
-  leafCount: number;
-  meshes: Readonly<Record<PartName, Mesh>>;
-  programs: Readonly<Record<PartName, Program>>;
-};
-
-export type UniformValues = Readonly<Record<string, UniformValue>>;
-
 type Mesh = { buffer: WebGLBuffer; vertexArray: WebGLVertexArrayObject; vertexCount: number };
 
 type MeshSource = {
@@ -249,12 +241,23 @@ type MeshSource = {
   vertexArray?: WebGLVertexArrayObject;
 };
 
+export type PartName = keyof typeof shaders;
+
 type Program = { program: WebGLProgram; uniforms: ReadonlyMap<string, WebGLUniformLocation> };
 
 type ShaderSources = { fragment: string; vertex: string };
+
+export type TreeGraphics = {
+  graphics: WebGL2RenderingContext;
+  leafCount: number;
+  meshes: Readonly<Record<PartName, Mesh>>;
+  programs: Readonly<Record<PartName, Program>>;
+};
 
 type UniformValue =
   | Float32Array
   | number
   | readonly [number, number, number]
   | readonly [number, number];
+
+export type UniformValues = Readonly<Record<string, UniformValue>>;

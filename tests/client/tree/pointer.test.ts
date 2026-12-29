@@ -178,3 +178,34 @@ test('lights the family line of the person under the mouse', () => {
   expect(cardOf('mother').style.opacity).toBe('1');
   expect(controlsMatching('#world .card.selected')).toHaveLength(0);
 });
+
+test('lights the person under the mouse right after a drag', () => {
+  finger('pointerdown', 1, 200, 200);
+  finger('pointermove', 1, 240, 170);
+  cardOf('grandfather').fire('mouseover');
+  expect(cardOf('mother').style.opacity).toBe('1');
+  finger('pointerup', 1, 240, 170);
+  cardOf('grandfather').fire('mouseover');
+  expect(cardOf('mother').style.opacity).toBe('0.45');
+});
+
+test('keeps the size when one of three fingers leaves', () => {
+  finger('pointerdown', 1, 100, 100);
+  finger('pointerdown', 2, 200, 100);
+  finger('pointerdown', 3, 600, 100);
+  finger('pointerup', 1, 100, 100);
+  finger('pointermove', 3, 600, 100);
+  expect(viewTransform).toStrictEqual({ scale: 1, ...placeAt(100, 50) });
+  finger('pointerup', 2, 200, 100);
+  finger('pointerup', 3, 600, 100);
+});
+
+test('keeps the panel when a second finger leaves a button over the tree', () => {
+  openWholePage({ isPhone: true });
+  tap(cardOf('father'));
+  pointAt(controlOf('world'));
+  finger('pointerdown', 1, 200, 200);
+  finger('pointerup', 2, 10, 10);
+  expect(viewState.selectedId).toBe('father');
+  finger('pointercancel', 1, 200, 200);
+});

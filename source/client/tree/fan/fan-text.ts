@@ -93,6 +93,15 @@ function curvedLineHtml(
   return `<defs><path id="${id}" d="M ${from.x.toFixed(1)} ${from.y.toFixed(1)} A ${radius} ${radius} 0 0 ${isAbove ? 1 : 0} ${until.x.toFixed(1)} ${until.y.toFixed(1)}"/></defs><text font-size="${size.toFixed(1)}" font-weight="${weight}" fill="${fill}" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${escapedHtml(line)}</textPath></text>`;
 }
 
+type CurvedLine = {
+  distance: number;
+  fill: string;
+  id: string;
+  line: string;
+  size: number;
+  weight: number;
+};
+
 export type FanText = {
   arc: number;
   fill: string;
@@ -100,15 +109,6 @@ export type FanText = {
   name: string;
   sector: FanSector;
   years: string;
-};
-
-type CurvedLine = {
-  fill: string;
-  distance: number;
-  id: string;
-  line: string;
-  size: number;
-  weight: number;
 };
 
 type WrittenLine = { fill: string; line: string; size: number; weight: number; y: number };

@@ -8,7 +8,7 @@ import type {
 } from '#source/client/scenes/opening/opening-types';
 import { ribbonPath } from '#source/client/motion/curves';
 import { easeOut, easeOutBack, smoothStep } from '#source/client/motion/easing';
-import { roundLineEnds, sizedFrame, traceCircle } from '#source/client/scenes/camera/canvas-frame';
+import { sizedFrame, traceCircle } from '#source/client/scenes/camera/canvas-frame';
 import { drawGlow } from '#source/client/scenes/opening/glow';
 import { leafStamp } from '#source/client/scenes/opening/leaf-stamp';
 import { limbColor, nightColors } from '#source/client/scenes/opening/night-colors';
@@ -45,7 +45,7 @@ export function drawOpeningFrame(scene: OpeningScene, time: number, stage: Openi
   drawPeople(painting);
 }
 
-export function grownLimb({ limb }: OpeningNode, growth: number): ReadonlyArray<Point> {
+function grownLimb({ limb }: OpeningNode, growth: number): ReadonlyArray<Point> {
   const end = growth * (limb.length - 1);
   const whole = Math.floor(end);
   const points = limb.slice(0, whole + 1);
@@ -121,7 +121,6 @@ function drawLeaves({ frame, scene, time, view: { placed, zoom } }: Painting): v
 
 function drawLimbs({ frame, scene, time, view }: Painting): void {
   const { context } = frame;
-  roundLineEnds(frame);
   context.lineJoin = 'round';
   for (const node of scene.nodes.toSorted((one, other) => other.level - one.level)) {
     const growth = growthAt(node, time);

@@ -1,7 +1,6 @@
 import type { Person } from '#source/client/family/family-types';
 import { cardCopy } from '#source/client/texts/card-texts';
 
-const BIRTH_PREFIX_PATTERN = /^n\. /u;
 const FULL_DATE_PATTERN = /\d\d\/\d\d\/(\d{4})/u;
 const YEAR_PATTERN = /~?\d{4}/u;
 
@@ -38,7 +37,7 @@ export function shortCardYears(person: Person): string {
 
 function datesOf(person: Person): CardDates {
   return {
-    birth: person.shortBirth.replace(BIRTH_PREFIX_PATTERN, ''),
+    birth: person.shortBirth.replace(cardCopy.birthPrefix, ''),
     death: person.shortDeath ?? '',
   };
 }

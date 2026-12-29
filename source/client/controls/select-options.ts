@@ -18,7 +18,7 @@ export function optionRows(
 function emptyRow(): HTMLElement {
   const row = document.createElement('div');
   row.className = 'select-empty';
-  row.textContent = controlsCopy.noPerson;
+  row.textContent = controlsCopy.nobodyFound;
   return row;
 }
 

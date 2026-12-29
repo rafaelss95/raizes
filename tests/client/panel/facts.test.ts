@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
+import { proofColor } from '#source/client/family/proof-color';
 import {
   FactField,
   birthLabel,
   factHtml,
   parentageHtml,
-  proofColor,
   proofText,
 } from '#source/client/panel/facts';
 import { panelCopy } from '#source/client/texts/panel-texts';

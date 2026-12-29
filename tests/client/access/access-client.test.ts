@@ -8,22 +8,10 @@ import {
 import { accessTexts } from '#source/client/texts/access-texts';
 import { copy } from '#source/copy';
 import { HttpStatus } from '#source/infrastructure/http-status';
-import { memoryStore } from '#tests/support/memory-store';
-import { ADMINISTRATOR_EMAIL, callWorker, RELATIVE_EMAIL } from '#tests/support/worker-calls';
+import { serveWorker } from '#tests/client/access/fakes/served-worker';
+import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
 
 const FRIEND_EMAIL = 'friend+tree@example.test';
-
-function serveWorker(email: string): void {
-  const store = memoryStore();
-  vi.stubGlobal('fetch', async (path: string, options: RequestInit): Promise<Response> => {
-    const { response, text } = await callWorker(store, options.method ?? 'GET', path, {
-      email,
-      headers: Object.fromEntries(new Headers(options.headers)),
-      ...(typeof options.body === 'string' && { body: options.body }),
-    });
-    return new Response(text, { status: response.status });
-  });
-}
 
 function serveAnswer(answer: () => Response): void {
   vi.stubGlobal('fetch', async (): Promise<Response> => {

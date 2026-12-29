@@ -138,6 +138,11 @@ function sharedLabel(ids: ReadonlyArray<string>): string {
   return isShared ? [plural, ...rest].join(WORD_SEPARATOR) : plural;
 }
 
+type Families = {
+  families: ReadonlyMap<string, FamilyMembers>;
+  partners: ReadonlyMap<string, ReadonlyArray<string>>;
+};
+
 export type FamilyGroup = {
   isDirect: boolean;
   origin: string | null;
@@ -146,11 +151,6 @@ export type FamilyGroup = {
   title: string;
 };
 
-export type GroupPerson = { id: string; note: string };
-
-type Families = {
-  families: ReadonlyMap<string, FamilyMembers>;
-  partners: ReadonlyMap<string, ReadonlyArray<string>>;
-};
-
 type FamilyMembers = { childId: string | null; members: string[]; parents: ReadonlyArray<string> };
+
+export type GroupPerson = { id: string; note: string };

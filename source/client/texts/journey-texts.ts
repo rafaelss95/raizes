@@ -17,7 +17,7 @@ export function birthplaceSentence(name: string, inText: string, year: string | 
   return `${name} nasceu ${inText}${yearText(year)}.`;
 }
 
-export function capitalizedText(text: string): string {
+function capitalizedText(text: string): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 

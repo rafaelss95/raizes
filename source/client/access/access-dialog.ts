@@ -6,6 +6,7 @@ import {
   emailListHtml,
   retryHtml,
 } from '#source/client/access/access-markup';
+import { ignoreFailure } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
 import { accessTexts, blockedEmailText, blockEmailText } from '#source/client/texts/access-texts';
 
@@ -71,6 +72,16 @@ function askToRemove(screen: AccessScreen, email: string): void {
   });
 }
 
+async function finishAction(screen: AccessScreen, action: AccessAction): Promise<void> {
+  try {
+    await action(screen);
+  } catch {
+    showStatus(screen, accessTexts.failure, StatusTone.FAILURE);
+  } finally {
+    screen.dialog.removeAttribute('aria-busy');
+  }
+}
+
 function handleListButton(screen: AccessScreen, button: HTMLButtonElement): void {
   const email = button.dataset.accessRemove;
   if (email == null) {
@@ -117,13 +128,7 @@ function run(screen: AccessScreen, text: string, action: AccessAction): void {
   screen.dialog.setAttribute('aria-busy', 'true');
   screen.input.removeAttribute('aria-invalid');
   showStatus(screen, text, StatusTone.NEUTRAL);
-  action(screen)
-    .catch(() => {
-      showStatus(screen, accessTexts.failure, StatusTone.FAILURE);
-    })
-    .finally(() => {
-      screen.dialog.removeAttribute('aria-busy');
-    });
+  finishAction(screen, action).catch(ignoreFailure);
 }
 
 function showEmails(screen: AccessScreen): void {

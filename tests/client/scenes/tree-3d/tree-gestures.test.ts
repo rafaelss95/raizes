@@ -10,7 +10,7 @@ import {
   openTree,
   placeOnTree,
   treeNames,
-} from '#tests/client/scenes/tree-3d/fakes/opened-tree';
+} from '#tests/client/scenes/fakes/opened-tree';
 
 const CLOSING_IN_MILLISECONDS = 300;
 const corner = { x: 5000, y: 5000 };

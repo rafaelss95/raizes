@@ -73,7 +73,7 @@ function drawPeople(): void {
 
 function emptyMessage(): HTMLElement {
   const message = document.createElement('p');
-  message.textContent = startPickerCopy.noPerson;
+  message.textContent = startPickerCopy.nobodyFound;
   return message;
 }
 

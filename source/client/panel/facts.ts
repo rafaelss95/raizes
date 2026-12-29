@@ -1,6 +1,7 @@
 import type { Person } from '#source/client/family/family-types';
 import { Proof } from '#source/client/family/family-types';
-import { cssVariable, escapedHtml } from '#source/client/page/dom';
+import { proofColor } from '#source/client/family/proof-color';
+import { escapedHtml } from '#source/client/page/dom';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 const FACT_WITH_NOTE_PATTERN = /^([^()]+) \((.*)\)$/u;
@@ -35,20 +36,6 @@ export function parentageHtml({ father, mother, proof }: Person): string {
   return father == null && mother == null
     ? ''
     : originHtml(proof, panelCopy.parentage(proofText(proof)));
-}
-
-export function proofColor(proof: Proof): string {
-  switch (proof) {
-    case Proof.CERTIFICATE:
-    case Proof.DOCUMENT:
-      return cssVariable('--success');
-    case Proof.FAMILY:
-      return cssVariable('--text-faint');
-    case Proof.INDEXED:
-      return cssVariable('--warning');
-    case Proof.ORIGINAL:
-      return cssVariable('--success');
-  }
 }
 
 export function proofText(proof: Proof): string {

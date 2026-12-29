@@ -3,7 +3,7 @@ import type { MapCurve } from '#source/client/scenes/journey/map-geometry';
 import type { Glow } from '#source/client/scenes/opening/glow';
 import { smoothStep } from '#source/client/motion/easing';
 import { seededNoise } from '#source/client/motion/seeded-noise';
-import { roundLineEnds } from '#source/client/scenes/camera/canvas-frame';
+import { traceRoundedLine } from '#source/client/scenes/camera/canvas-frame';
 import { originPlaceId } from '#source/client/scenes/journey/journey-people';
 import {
   curveBetween,
@@ -31,7 +31,6 @@ export function strokeTwice(
   { color, opacity, softOpacity, softWidth, width }: DoubleStroke,
 ): void {
   const { context } = frame;
-  roundLineEnds(frame);
   context.strokeStyle = color;
   context.globalAlpha = softOpacity;
   context.lineWidth = softWidth;
@@ -44,16 +43,13 @@ export function strokeTwice(
 
 function drawCurve(painting: JourneyPainting, curve: MapCurve, path: PathLook): void {
   const { ending, frame, placed } = painting;
-  const { context } = frame;
-  const start = placed(curve.start);
-  context.beginPath();
-  context.moveTo(start.x, start.y);
-  for (let index = 1; index <= path.progress * STEP_COUNT; index += 1) {
-    const { x, y } = placed(pointOnCurve(curve, index / STEP_COUNT));
-    context.lineTo(x, y);
+  const points = [placed(curve.start)];
+  for (let index = 1; index < path.progress * STEP_COUNT; index += 1) {
+    points.push(placed(pointOnCurve(curve, index / STEP_COUNT)));
   }
-  const head = placed(pointOnCurve(curve, path.progress));
-  context.lineTo(head.x, head.y);
+  points.push(placed(pointOnCurve(curve, path.progress)));
+  frame.context.beginPath();
+  traceRoundedLine(frame, points);
   strokeTwice(painting, {
     color: path.color,
     opacity: path.isCurrent || ending > 0 ? 0.95 : 0.6,

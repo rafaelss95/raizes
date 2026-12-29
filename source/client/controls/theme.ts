@@ -10,13 +10,12 @@ enum Theme {
 }
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
-const darkValue: string = Theme.DARK;
+const DARK_VALUE: string = Theme.DARK;
 const HALF = 0.5;
-const REVEAL_TIME_IN_MILLISECONDS = 520;
 const themeLabels = {
   [Theme.DARK]: { action: themeCopy.changeToLight, name: themeCopy.light },
   [Theme.LIGHT]: { action: themeCopy.changeToDark, name: themeCopy.dark },
-} satisfies Record<Theme, { action: string; name: string }>;
+} satisfies Record<Theme, ThemeLabel>;
 
 export function startTheme(): void {
   setTheme(initialTheme());
@@ -37,7 +36,7 @@ function changeTheme(): void {
 
 function initialTheme(): Theme {
   const stored = storedText(StorageKey.THEME);
-  const isDark = stored == null ? matchMedia(DARK_QUERY).matches : stored === darkValue;
+  const isDark = stored == null ? matchMedia(DARK_QUERY).matches : stored === DARK_VALUE;
   return isDark ? Theme.DARK : Theme.LIGHT;
 }
 
@@ -55,7 +54,7 @@ async function revealOtherTheme(): Promise<void> {
   document.documentElement.animate(
     { clipPath: [`circle(0px at ${center})`, `circle(${String(radius)}px at ${center})`] },
     {
-      duration: REVEAL_TIME_IN_MILLISECONDS,
+      duration: 520,
       easing: 'cubic-bezier(.4, 0, .2, 1)',
       pseudoElement: '::view-transition-new(root)',
     },
@@ -74,3 +73,5 @@ function setTheme(theme: Theme): void {
 function themeButton(): HTMLElement {
   return elementOf('theme-button', HTMLElement);
 }
+
+type ThemeLabel = { action: string; name: string };

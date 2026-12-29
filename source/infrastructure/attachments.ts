@@ -3,6 +3,11 @@ import type { JsonRecord } from '#source/infrastructure/json-values';
 import { copy, fileTooLargeText } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { requireRate } from '#source/infrastructure/access';
+import {
+  BYTES_IN_A_MEGABYTE,
+  MAXIMUM_ATTACHMENT_COUNT,
+  MAXIMUM_ATTACHMENT_MEGABYTE_COUNT,
+} from '#source/infrastructure/attachment-limits';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { cleanText, decodedText, numberOf, valueAt } from '#source/infrastructure/json-values';
 import { successResponse } from '#source/infrastructure/responses';
@@ -15,11 +20,8 @@ import {
 
 export const ATTACHMENT_ID_LENGTH = 36;
 const ATTACHMENT_ID_PATTERN = /^[0-9a-f-]{36}$/u;
-const BYTES_IN_A_MEGABYTE = 1_048_576;
 const FILE_KIND_LENGTH = 40;
 const FILE_NAME_LENGTH = 120;
-const MAXIMUM_ATTACHMENT_COUNT = 5;
-const MAXIMUM_ATTACHMENT_MEGABYTE_COUNT = 10;
 const MAXIMUM_ATTACHMENT_UPLOAD_COUNT = 30;
 const attachmentKinds = [
   'application/pdf',

@@ -5,7 +5,7 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { addressState } from '#source/client/app/page-address';
 import { highlightView, render } from '#source/client/app/render';
 import { hasChosenStart, loadStartPerson } from '#source/client/app/start-person';
-import { viewState, ViewId } from '#source/client/app/view-state';
+import { viewState } from '#source/client/app/view-state';
 import { startBirthdays } from '#source/client/birthdays/birthdays';
 import { startContextMenu } from '#source/client/context-menu/context-menu';
 import { startControls } from '#source/client/controls/start-controls';
@@ -35,6 +35,7 @@ import {
   startFanView,
 } from '#source/client/views/fan-view';
 import { startGenerationsView } from '#source/client/views/generations-view';
+import { isFamilyView } from '#source/client/views/shown-view';
 import { applyViewLayout, startViewSwitch, switchView } from '#source/client/views/switch-view';
 import { enterView, redrawWithMotion } from '#source/client/views/view-motion';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
@@ -102,7 +103,7 @@ function showAddress(): void {
   const personId = applyAddress();
   applyViewLayout();
   pageAction('syncControls')();
-  if (viewState.view === ViewId.FAMILY) {
+  if (isFamilyView()) {
     setFamilyFocus(viewState.rootId);
   }
   renderPanel();

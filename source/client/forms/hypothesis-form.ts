@@ -16,11 +16,11 @@ import { elementOf } from '#source/client/page/dom';
 import { formCopy, hypothesisCopy } from '#source/client/texts/forms-texts';
 import { SuggestionAction, SuggestionKind, wireFields } from '#source/infrastructure/wire-format';
 
-const approval: string = SuggestionAction.APPROVE;
+const APPROVAL: string = SuggestionAction.APPROVE;
 const FORM = 'hypothesis';
 const ID_PREFIX = 'h';
 const SPACE_PATTERN = /\s+/gu;
-const review: { hypothesis: ReviewedHypothesis | null } = { hypothesis: null };
+const review: Review = { hypothesis: null };
 
 export function startHypothesisForm(): void {
   const rows = [...document.querySelectorAll<HTMLElement>('#hypotheses-modal .row')];
@@ -87,7 +87,7 @@ function hypothesisOf(row: HTMLElement, index: number): ReviewedHypothesis {
 }
 
 function isApproval(): boolean {
-  return actionField().value === approval;
+  return actionField().value === APPROVAL;
 }
 
 function messageField(): HTMLTextAreaElement {
@@ -154,5 +154,7 @@ function syncDetailLabel(): void {
     ? hypothesisCopy.optionalDetails
     : hypothesisCopy.requiredDetails;
 }
+
+type Review = { hypothesis: ReviewedHypothesis | null };
 
 type ReviewedHypothesis = { branch: string; id: string; isInTree: boolean; title: string };

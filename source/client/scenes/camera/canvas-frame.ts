@@ -1,3 +1,4 @@
+import type { Point } from '#source/client/motion/curves';
 import type { ScreenSize } from '#source/client/scenes/camera/camera';
 import { MissingCanvasError } from '#source/errors/missing-canvas-error';
 
@@ -41,10 +42,6 @@ export function prepareCanvas(canvas: HTMLCanvasElement, sharpness: number): Can
   return sizedFrame(canvas, canvasSize(canvas), drawingScale(sharpness));
 }
 
-export function roundLineEnds({ context }: CanvasBrush): void {
-  Object.assign(context, { lineCap: 'round' });
-}
-
 export function sizedFrame(
   canvas: HTMLCanvasElement,
   { height, width }: ScreenSize,
@@ -64,6 +61,19 @@ export function sizedFrame(
 export function traceCircle({ context }: CanvasBrush, { radius, x, y }: Circle): void {
   context.beginPath();
   context.arc(x, y, radius, 0, FULL_TURN_IN_RADIANS);
+}
+
+export function traceRoundedLine({ context }: CanvasBrush, points: ReadonlyArray<Point>): void {
+  const wayBack = points.slice(1, -1).toReversed();
+  Object.assign(context, { lineJoin: 'round' });
+  for (const [index, { x, y }] of [points, wayBack].flat().entries()) {
+    if (index === 0) {
+      context.moveTo(x, y);
+    } else {
+      context.lineTo(x, y);
+    }
+  }
+  context.closePath();
 }
 
 export type CanvasBrush = { context: CanvasRenderingContext2D };

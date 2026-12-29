@@ -130,8 +130,6 @@ function twigTurns(level: number, seed: string): ReadonlyArray<number> {
     : [-0.46 - 0.2 * seededRandom(seed, 2), 0.42 + 0.22 * seededRandom(seed, 3)];
 }
 
-export type Inks = (typeof inkPalettes)['light'];
-
 type Canopy = { inks: Inks; leaves: string[]; limbs: string[]; middle: number; scale: number };
 
 type Ground = { ground: number; middle: number; scale: number };
@@ -145,3 +143,5 @@ type GrowingLimb = {
   x: number;
   y: number;
 };
+
+export type Inks = (typeof inkPalettes)['light'];

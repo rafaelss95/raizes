@@ -80,8 +80,8 @@ type ElementStates = { readonly states: ReadonlySet<string> };
 
 export type SelectableElement = ElementStates & FakeElement;
 
+type SelectorPart = Readonly<Partial<Record<string, string>>>;
+
 type SelectorPaths = ReadonlyArray<ReadonlyArray<SelectorStep>>;
 
 type SelectorStep = ReadonlyArray<SelectorPart>;
-
-type SelectorPart = Readonly<Partial<Record<string, string>>>;

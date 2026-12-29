@@ -60,9 +60,4 @@ export type PlannedStop = {
 
 export type StopCameras = { arrival: Camera; departure: Camera };
 
-export type StopTimes = {
-  arrivalTime: number;
-  departureTime: number;
-  endTime: number;
-  startTime: number;
-};
+type StopTimes = { arrivalTime: number; departureTime: number; endTime: number; startTime: number };

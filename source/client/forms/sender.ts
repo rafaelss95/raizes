@@ -127,7 +127,7 @@ function showOtherName(form: string): void {
 
 function storedSender(): string | null {
   const author = storedText(StorageKey.AUTHOR);
-  return author === '' ? null : author;
+  return author?.length === 0 ? null : author;
 }
 
 function viewerName(): string | null {

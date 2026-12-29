@@ -1,3 +1,4 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { isHidden } from '#source/client/context-menu/hidden';
 import { showPerson } from '#source/client/context-menu/show-person';
@@ -60,7 +61,7 @@ function followScroll(): void {
 function growTree(viewer: HTMLElement): void {
   for (const limb of viewer.querySelectorAll<SVGElement>('.wood [data-level]')) {
     limb.animate([{ opacity: 0 }, { opacity: 1 }], {
-      delay: 120 + Number(limb.dataset.level) * 130,
+      delay: 120 + numberFrom(limb.dataset.level) * 130,
       duration: 300,
       easing: 'ease-out',
       fill: 'backwards',
@@ -75,7 +76,7 @@ function growTree(viewer: HTMLElement): void {
         { opacity: 1, transform: 'none' },
       ],
       {
-        delay: 520 + Number(leaves.dataset.level) * 90 + (index % 9) * 34,
+        delay: 520 + numberFrom(leaves.dataset.level) * 90 + (index % 9) * 34,
         duration: 620,
         easing: SPRING_EASING,
         fill: 'backwards',

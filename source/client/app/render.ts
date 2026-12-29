@@ -5,9 +5,10 @@ import { updateHighlight } from '#source/client/tree/highlight';
 import { renderFamily } from '#source/client/views/family-view';
 import { highlightSector, renderFan } from '#source/client/views/fan-view';
 import { renderGenerations } from '#source/client/views/generations-view';
+import { isFanView } from '#source/client/views/shown-view';
 
 export function highlightView(): void {
-  if (viewState.view === ViewId.FAN) {
+  if (isFanView()) {
     highlightSector();
   } else {
     updateHighlight();
@@ -18,7 +19,6 @@ export function highlightView(): void {
 export function render(shouldRefit: boolean): void {
   switch (viewState.view) {
     case ViewId.CANOPY:
-    case ViewId.LINES:
       renderCanopy(shouldRefit);
       break;
     case ViewId.FAMILY:
@@ -29,6 +29,9 @@ export function render(shouldRefit: boolean): void {
       break;
     case ViewId.GENERATIONS:
       renderGenerations();
+      break;
+    case ViewId.LINES:
+      renderCanopy(shouldRefit);
       break;
   }
   updateAddress();

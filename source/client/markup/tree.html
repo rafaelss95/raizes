@@ -6,7 +6,7 @@
     <div class="controls">
       <p class="filters-empty">{page.noFilters}</p>
       <div class="field tooltip-field reach-field" id="reach-field">
-        <span class="label-row"><span id="reach-label">{page.reach}</span><button aria-describedby="tip-reach" aria-expanded="false" aria-label={page.reachHelp} class="help-button" data-label={page.reachHelp} data-tip="reach" type="button">{page.questionMark}</button></span><div class="rich-tooltip" hidden id="tip-reach" role="tooltip"><p>{page.reachTip}</p><ul><li><b>{page.reachDirectTerm}</b> {page.reachDirectTip}</li><li><b>{page.reachSiblingsTerm}</b> {page.reachSiblingsTip}</li><li><b>{page.reachGreatUnclesTerm}</b> {page.reachGreatUnclesTip}</li><li><b>{page.reachCompleteTerm}</b> {page.reachCompleteTip}</li></ul></div>
+        <span class="label-row"><span id="reach-label">{page.reach}</span><button aria-describedby="tooltip-reach" aria-expanded="false" aria-label={page.reachHelp} class="help-button" data-label={page.reachHelp} data-tooltip="reach" type="button">{page.questionMark}</button></span><div class="rich-tooltip" hidden id="tooltip-reach" role="tooltip"><p>{page.reachTooltip}</p><ul><li><b>{page.reachDirectTerm}</b> {page.reachDirectTooltip}</li><li><b>{page.reachSiblingsTerm}</b> {page.reachSiblingsTooltip}</li><li><b>{page.reachGreatUnclesTerm}</b> {page.reachGreatUnclesTooltip}</li><li><b>{page.reachCompleteTerm}</b> {page.reachCompleteTooltip}</li></ul></div>
         <select aria-labelledby="reach-label" id="reach-select">
           <option selected value="direct">{page.reachDirect}</option>
           <option value="siblings">{page.reachSiblings}</option>
@@ -15,7 +15,7 @@
         </select>
       </div>
       <div class="field multiselect branches-field" id="branches-field">
-        <span class="label-row"><span id="branches-label">{page.branches}</span><button aria-describedby="tip-branches" aria-expanded="false" aria-label={page.branchesHelp} class="help-button" data-label={page.branchesHelp} data-tip="branches" type="button">{page.questionMark}</button></span><div class="rich-tooltip" hidden id="tip-branches" role="tooltip"><p>{page.branchesTip}</p><ul>{family.branchTips}</ul><p class="tooltip-note">{page.branchesSharedTip}</p></div>
+        <span class="label-row"><span id="branches-label">{page.branches}</span><button aria-describedby="tooltip-branches" aria-expanded="false" aria-label={page.branchesHelp} class="help-button" data-label={page.branchesHelp} data-tooltip="branches" type="button">{page.questionMark}</button></span><div class="rich-tooltip" hidden id="tooltip-branches" role="tooltip"><p>{page.branchesTooltip}</p><ul>{family.branchTooltips}</ul><p class="tooltip-note">{page.branchesSharedTooltip}</p></div>
         <button aria-expanded="false" aria-haspopup="listbox" aria-labelledby="branches-label branches-button" class="multiselect-button" id="branches-button" type="button"><span id="branches-text">{page.allBranches}</span><span aria-hidden="true" class="select-chevron"></span></button>
         <div aria-labelledby="branches-label" aria-multiselectable="true" class="multiselect-list" hidden id="branches-list" role="listbox">{family.branchOptions}</div>
       </div>

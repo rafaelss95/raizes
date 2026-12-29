@@ -1,8 +1,8 @@
 export const controlsCopy = {
   allBranches: 'Todos',
+  emptySearch: 'Nenhuma pessoa encontrada',
   filters: 'Filtros',
-  noPerson: 'Nenhuma pessoa encontrada.',
-  noSearchResult: 'Nenhuma pessoa encontrada',
+  nobodyFound: 'Nenhuma pessoa encontrada.',
   personSearch: 'Buscar pessoa',
   personSearchInList: 'Buscar pessoa na lista',
 };

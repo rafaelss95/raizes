@@ -1,0 +1,10 @@
+.journey,
+.opening,
+.tree-3d {
+  color: var(--cream);
+  font-family: var(--font-serif);
+  inset: 0;
+  outline: 0;
+  overflow: hidden;
+  position: fixed;
+}

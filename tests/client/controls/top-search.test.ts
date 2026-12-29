@@ -44,7 +44,7 @@ test('says when nobody is found and hides an empty search', async () => {
   startSampleControls();
   await typeSearch('nobody');
   expect(foundPeople().map(({ textContent }) => textContent)).toStrictEqual([
-    controlsCopy.noSearchResult,
+    controlsCopy.emptySearch,
   ]);
   await typeSearch('');
   expect(controlOf('search-results').hidden).toBe(true);

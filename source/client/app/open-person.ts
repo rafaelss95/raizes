@@ -20,7 +20,6 @@ export function openPerson(id: string): void {
   }
   switch (viewState.view) {
     case ViewId.CANOPY:
-    case ViewId.LINES:
       openInCanopy(id);
       break;
     case ViewId.FAMILY:
@@ -31,6 +30,9 @@ export function openPerson(id: string): void {
       break;
     case ViewId.GENERATIONS:
       openInGenerations(id);
+      break;
+    case ViewId.LINES:
+      openInCanopy(id);
       break;
   }
 }

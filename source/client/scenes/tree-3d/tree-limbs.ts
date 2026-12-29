@@ -17,7 +17,7 @@ import {
 } from '#source/client/scenes/tree-3d/vectors';
 
 export const FULL_TURN = 6.28;
-export const UPWARD: Vector = { x: 0, y: 1, z: 0 };
+export const upward: Vector = { x: 0, y: 1, z: 0 };
 
 export function addDecoration(growth: Growth, twig: Decoration): void {
   const { count, direction, position, radius, seed, side, size, time } = twig;
@@ -119,7 +119,7 @@ export function unplaced(growth: Growth, ids: ReadonlyArray<string>): ReadonlyAr
 
 export function leaning(direction: Vector, { lift, opening }: Lean, aside: Vector): Vector {
   const opened = added(scaled(direction, Math.cos(opening)), aside, Math.sin(opening));
-  return unit(added(opened, UPWARD, lift));
+  return unit(added(opened, upward, lift));
 }
 
 function addChildren(growth: Growth, parent: TreePerson, twig: SideTwig): void {
@@ -183,13 +183,6 @@ function addPartners(
   }
 }
 
-export type Growth = {
-  limbs: Limb[];
-  people: TreePerson[];
-  placedIds: Set<string>;
-  clusters: LeafCluster[];
-};
-
 type Decoration = {
   count: number;
   direction: Vector;
@@ -199,6 +192,13 @@ type Decoration = {
   side: TreeSide;
   size: number;
   time: number;
+};
+
+export type Growth = {
+  clusters: LeafCluster[];
+  limbs: Limb[];
+  people: TreePerson[];
+  placedIds: Set<string>;
 };
 
 type Lean = { lift: number; opening: number };

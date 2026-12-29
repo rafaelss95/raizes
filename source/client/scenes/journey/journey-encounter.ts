@@ -10,7 +10,11 @@ import { branchesOf, branchName } from '#source/client/family/branches';
 import { personOf } from '#source/client/family/family-store';
 import { firstName, initials, splitName } from '#source/client/family/names';
 import { clamp, easeOut, easeOutBack, smoothStep } from '#source/client/motion/easing';
-import { fillCircle, traceCircle } from '#source/client/scenes/camera/canvas-frame';
+import {
+  fillCircle,
+  traceCircle,
+  traceRoundedLine,
+} from '#source/client/scenes/camera/canvas-frame';
 import {
   boldSerifFont,
   LABEL_COLOR,
@@ -54,7 +58,7 @@ export function drawEncounter(
   }
 }
 
-export function sideNotes(sides: ReadonlyArray<MeetingSide>): ReadonlyArray<string> {
+function sideNotes(sides: ReadonlyArray<MeetingSide>): ReadonlyArray<string> {
   const branches = sides.map(({ id }) =>
     joinedText((branchesOf(id) ?? []).map((branch) => branchName(branch))),
   );
@@ -128,6 +132,12 @@ function drawFaceText(
   outlinedText(frame, { color, font, text, x: boundedX, y });
 }
 
+function curvePoints(stepCount: number, pointAt: (share: number) => Point): ReadonlyArray<Point> {
+  return [...Array.from({ length: stepCount + 1 }).keys()].map((index) =>
+    pointAt(index / stepCount),
+  );
+}
+
 function drawTrail(painting: JourneyPainting, encounter: Encounter, face: EncounterFace): void {
   const { context } = painting.frame;
   const { fade, moved, target } = encounter;
@@ -136,21 +146,17 @@ function drawTrail(painting: JourneyPainting, encounter: Encounter, face: Encoun
   }
   context.beginPath();
   if (target == null) {
-    const { start } = face.route;
-    context.moveTo(start.x, start.y);
-    for (let index = 0; index <= LOOSE_STEP_COUNT; index += 1) {
-      const share = index / LOOSE_STEP_COUNT;
+    const points = curvePoints(LOOSE_STEP_COUNT, (share) => {
       const { x, y } = pointOnCurve(face.route, moved * share);
-      context.lineTo(x, y - LIFT_IN_PIXELS * (1 - moved) * share);
-    }
+      return { x, y: y - LIFT_IN_PIXELS * (1 - moved) * share };
+    });
+    traceRoundedLine(painting.frame, points);
   }
   for (const path of face.paths) {
-    const start = painting.placed(path.start);
-    context.moveTo(start.x, start.y);
-    for (let index = 1; index <= MAP_STEP_COUNT; index += 1) {
-      const { x, y } = painting.placed(pointOnCurve(path, (moved * index) / MAP_STEP_COUNT));
-      context.lineTo(x, y);
-    }
+    const points = curvePoints(MAP_STEP_COUNT, (share) =>
+      painting.placed(pointOnCurve(path, moved * share)),
+    );
+    traceRoundedLine(painting.frame, points);
   }
   const strength = target == null ? fade : 1;
   strokeTwice(painting, {

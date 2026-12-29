@@ -6,7 +6,6 @@ import { elementOf, isMotionReduced, isPhone } from '#source/client/page/dom';
 const DRAWER_GAP_IN_PIXELS = 12;
 const MINIMUM_TREE_HEIGHT_IN_PIXELS = 200;
 const SETTLE_TIME_IN_MILLISECONDS = 500;
-const SLIDE_TIME_IN_MILLISECONDS = 300;
 const drawerMoves = { isViewTouched: false, lastMoveAt: Number.NEGATIVE_INFINITY };
 
 export function didDrawerJustMove(): boolean {
@@ -101,7 +100,7 @@ function slideFrom(distance: number): void {
   for (const id of ['views', 'reading-pane']) {
     elementOf(id, HTMLElement).animate(
       [{ transform: `translateX(${String(distance)}px)` }, { transform: 'none' }],
-      { duration: SLIDE_TIME_IN_MILLISECONDS, easing: SMOOTH_EASING },
+      { duration: 300, easing: SMOOTH_EASING },
     );
   }
 }

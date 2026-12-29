@@ -48,6 +48,6 @@ function ancestorRows(rows: ReadonlyArray<FanRow>): ReadonlyArray<FanRow> {
   return isLast || rows.length === MAXIMUM_ROWS ? rows : ancestorRows([...rows, next]);
 }
 
-export type FanLayout = FanContent & FanShape & Layout;
-
 type FanContent = { grandparents: FanRow; measuredSize: string; sectors: ReadonlyArray<FanSector> };
+
+export type FanLayout = FanContent & FanShape & Layout;

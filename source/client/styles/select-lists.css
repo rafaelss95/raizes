@@ -32,15 +32,19 @@
   background-position: calc(100% - 1rem) 50%, calc(100% - 0.6875rem) 50%;
   background-repeat: no-repeat;
   background-size: 0.3125rem 0.3125rem, 0.3125rem 0.3125rem;
-  border: 0.0625rem solid var(--border);
-  border-radius: var(--radius-8);
   color: var(--text);
   cursor: pointer;
+  padding: var(--space-7) var(--space-30) var(--space-7) var(--space-9);
+}
+
+.multiselect-button,
+.select-button {
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-8);
   font-size: var(--font-size-14);
   height: 2.25rem;
   min-height: 2.25rem;
   overflow: hidden;
-  padding: var(--space-7) var(--space-30) var(--space-7) var(--space-9);
   position: relative;
   text-align: start;
   text-overflow: ellipsis;
@@ -177,23 +181,8 @@
 }
 
 .select-button {
-  border: 0.0625rem solid var(--border);
-  border-radius: var(--radius-8);
-  font-size: var(--font-size-14);
-  height: 2.25rem;
-  min-height: 2.25rem;
-  overflow: hidden;
   padding: 0 var(--space-32) 0 var(--space-10);
-  position: relative;
-  text-align: start;
-  text-overflow: ellipsis;
   touch-action: manipulation;
-  white-space: nowrap;
-  width: 100%;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: border-color var(--duration-160) ease, box-shadow var(--duration-160) ease;
-  }
 }
 
 .select-button:disabled {

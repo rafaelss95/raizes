@@ -105,16 +105,18 @@ function dragView({ pointer, view }: Drag, { x, y }: Point): void {
 
 function endGesture(event: PointerEvent): void {
   const isTap = activePointers.size === 1 && !gesture.hasMoved && event.type === 'pointerup';
-  activePointers.delete(event.pointerId);
-  const [remaining] = activePointers.values();
-  if (activePointers.size < 2) {
-    gesture.pinch = null;
+  if (!activePointers.delete(event.pointerId)) {
+    return;
   }
-  if (remaining == null) {
+  const [first, second] = activePointers.values();
+  gesture.pinch = null;
+  if (first == null) {
     gesture.drag = null;
     viewportElement().classList.remove('dragging');
-  } else if (activePointers.size === 1) {
-    gesture.drag = { pointer: remaining, view: { ...viewTransform } };
+  } else if (second == null) {
+    gesture.drag = { pointer: first, view: { ...viewTransform } };
+  } else {
+    startPinch(first, second);
   }
   if (isTap) {
     tapAt({ x: event.clientX, y: event.clientY });
@@ -122,7 +124,8 @@ function endGesture(event: PointerEvent): void {
 }
 
 function hoverPerson(id: string | null): void {
-  if (!isPersonHovered(id) && !gesture.hasMoved) {
+  const isDragging = gesture.hasMoved && activePointers.size > 0;
+  if (!isDragging && !isPersonHovered(id)) {
     setHoveredPerson(id);
     pageAction('updateHighlight')();
   }
@@ -197,10 +200,14 @@ function startGesture({ clientX, clientY, pointerId, target }: PointerEvent): vo
     gesture.drag = { pointer: first, view: { ...viewTransform } };
     gesture.hasMoved = false;
   } else if (first != null && second != null && activePointers.size === 2) {
-    const distance = Math.hypot(first.x - second.x, first.y - second.y);
-    gesture.pinch = { center: middleOf(first, second), distance, view: { ...viewTransform } };
-    cancelDrag();
+    startPinch(first, second);
   }
+}
+
+function startPinch(first: Point, second: Point): void {
+  const distance = Math.hypot(first.x - second.x, first.y - second.y);
+  gesture.pinch = { center: middleOf(first, second), distance, view: { ...viewTransform } };
+  cancelDrag();
 }
 
 function hasCapturedPointer(pointerId: number): boolean {

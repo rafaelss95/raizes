@@ -138,10 +138,10 @@ function startPress(event: PointerEvent, menu: Menu): void {
   }
 }
 
+type Hold = { animation: Animation | null; id: string; timer: ReturnType<typeof setTimeout> };
+
 type Menu = { hide: () => void; isOpen: () => boolean; open: (id: string, point: Place) => void };
 
 type Press = Hold & Place;
-
-type Hold = { animation: Animation | null; id: string; timer: ReturnType<typeof setTimeout> };
 
 type PressState = { press: Press | null; shouldIgnoreClick: boolean };

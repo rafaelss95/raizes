@@ -16,7 +16,7 @@ import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
 const ANCESTOR_COUNT = 4;
-const wholeSentence = `${String(ancestorCountText(ANCESTOR_COUNT))} ${ancestorsSentence(ANCESTOR_COUNT, shareCopy.me)}`;
+const WHOLE_SENTENCE = `${String(ancestorCountText(ANCESTOR_COUNT))} ${ancestorsSentence(ANCESTOR_COUNT, shareCopy.me)}`;
 
 async function openShare(look: WholePageLook = {}): Promise<void> {
   openWholePage(look);
@@ -40,7 +40,7 @@ async function openShareOnNavigator(): Promise<void> {
 test('draws the picture with how many people came before', async () => {
   await openShare();
   expect(controlOf('share-modal').hidden).toBe(false);
-  expect(controlOf('share-image')).toHaveProperty('alt', expect.stringContaining(wholeSentence));
+  expect(controlOf('share-image')).toHaveProperty('alt', expect.stringContaining(WHOLE_SENTENCE));
   expect(controlOf('share-save')).toHaveProperty('download', shareFileName('ana-clara'));
   expect(controlOf('share-send').hidden).toBe(true);
 });
@@ -61,7 +61,7 @@ test('sends the picture where the device can share files', async () => {
   expect(controlOf('share-send').hidden).toBe(false);
   expect(share).toHaveBeenCalledExactlyOnceWith({
     files: [expect.objectContaining({ name: shareFileName('ana-clara') })],
-    text: `${wholeSentence}.`,
+    text: `${WHOLE_SENTENCE}.`,
   });
   expect(controlOf('notice-text').textContent).toBe('');
 });

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { DateField, birthDateProblem, writtenDate } from '#source/client/birthdays/birth-date';
 
-const today = new Date('2026-06-10T00:00');
+const TODAY = new Date('2026-06-10T00:00');
 
 test.each([
   ['', '2', '', DateField.DAY],
@@ -14,7 +14,7 @@ test.each([
   ['29', '2', '2025', DateField.DAY],
   ['11', '6', '2026', DateField.YEAR],
 ])('%s/%s/%s has a problem in the %s', (day, month, year, field) => {
-  expect(birthDateProblem({ day, month, year }, today)?.field).toBe(field);
+  expect(birthDateProblem({ day, month, year }, TODAY)?.field).toBe(field);
 });
 
 test.each([
@@ -22,7 +22,7 @@ test.each([
   ['29', '2', '2024'],
   ['10', '6', '2026'],
 ])('%s/%s/%s is accepted', (day, month, year) => {
-  expect(birthDateProblem({ day, month, year }, today)).toBeNull();
+  expect(birthDateProblem({ day, month, year }, TODAY)).toBeNull();
 });
 
 test('writes the date with two digits and the year only when told', () => {

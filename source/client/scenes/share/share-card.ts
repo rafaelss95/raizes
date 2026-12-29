@@ -1,3 +1,4 @@
+import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import { isViewer } from '#source/client/app/viewer';
 import { firstName } from '#source/client/family/names';
 import { drawOpeningFrame } from '#source/client/scenes/opening/opening-drawing';
@@ -64,7 +65,7 @@ function loadedLogo(): Promise<HTMLImageElement | null> {
     return Promise.resolve(null);
   }
   const viewBox = logo.getAttribute('viewBox') ?? '';
-  const sizes = viewBox.split(' ').map(Number);
+  const sizes = viewBox.split(' ').map((size) => numberOrNull(size) ?? 0);
   const [width = 0, height = 0] = sizes.slice(2);
   const drawing = logo.innerHTML.replaceAll(
     VARIABLE_PATTERN,
@@ -135,8 +136,8 @@ function writeLine(
   context.fillText(text, card.width / 2, y);
 }
 
-export type ShareCard = { canvas: HTMLCanvasElement; sentence: string };
-
 type LineStyle = { color: string; size: number; y: number };
 
 type OpeningPicture = { ancestorCount: number; picture: HTMLCanvasElement };
+
+export type ShareCard = { canvas: HTMLCanvasElement; sentence: string };

@@ -11,7 +11,7 @@ import {
 import { seededNoise } from '#source/client/motion/seeded-noise';
 import {
   FULL_TURN,
-  UPWARD,
+  upward,
   addDecoration,
   addLimb,
   addPerson,
@@ -168,7 +168,7 @@ function addSiblings(growth: Growth, joint: Joint, siblings: ReadonlyArray<strin
     const across = perpendicular(direction, spin + (index * FULL_TURN) / siblings.length);
     const aside = added(across, direction, 0.42);
     addSideLimb(growth, {
-      direction: unit(added(aside, UPWARD, isRoot ? 0.3 : 0.12)),
+      direction: unit(added(aside, upward, isRoot ? 0.3 : 0.12)),
       from,
       id: sibling,
       length: (isRoot ? 1.3 : 0.95) + seededNoise(sibling, 3) * 0.35,

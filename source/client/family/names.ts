@@ -1,12 +1,11 @@
 import type { Person } from '#source/client/family/family-types';
 import { family, personOf } from '#source/client/family/family-store';
-import { cardCopy } from '#source/client/texts/card-texts';
+import { cardCopy, nameParticles } from '#source/client/texts/card-texts';
 
 const DIACRITIC_PATTERN = /\p{Mark}/gu;
 const PARENTHESES_PATTERN = /\(.*?\)/gu;
 const PLACEHOLDER_PATTERN = /^(.*\d)\s*([^(]*?)\s*\(/u;
 const SPACES_PATTERN = /\s+/u;
-const nameParticles = new Set(['da', 'das', 'de', 'do', 'dos']);
 
 export function firstName(id: string): string {
   return splitName(personOf(id)).givenName;
@@ -29,6 +28,10 @@ export function nameWithSurname(id: string): string {
 
 export function normalizedText(text: string): string {
   return text.normalize('NFD').replaceAll(DIACRITIC_PATTERN, '').toLowerCase();
+}
+
+export function searchedNames({ name, registry, searchNames = [] }: Person): ReadonlyArray<string> {
+  return [name, registry ?? [], searchNames].flat();
 }
 
 export function shortPersonName(person: Person): string {
@@ -64,7 +67,3 @@ function withoutParticles(words: ReadonlyArray<string>, start: number): number {
 }
 
 export type SplitName = { givenName: string; surname: string };
-
-export function searchedNames({ name, registry, searchNames = [] }: Person): ReadonlyArray<string> {
-  return [name, registry ?? [], searchNames].flat();
-}

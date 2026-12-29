@@ -5,12 +5,13 @@ export const pageCopy = {
   allBranches: 'Todos',
   approve: 'Aprovar como está',
   attach: 'Anexar arquivo',
-  attachHint: 'Foto ou PDF, até 5 arquivos de 10 MB cada.',
+  attachHint: ({ maximumFileCount, maximumMegabyteCount }: PageValues): string =>
+    `Foto ou PDF, até ${String(maximumFileCount)} arquivos de ${String(maximumMegabyteCount)} MB cada.`,
   birthdays: 'Aniversários',
   branches: 'Ramos',
   branchesHelp: 'Ajuda: Ramos',
-  branchesSharedTip: 'Quem descende de mais de um ramo aparece em todos eles.',
-  branchesTip:
+  branchesSharedTooltip: 'Quem descende de mais de um ramo aparece em todos eles.',
+  branchesTooltip:
     'Cada ramo é uma parte da família. A pessoa entra nele pelos antepassados, não pelo sobrenome:',
   cancel: 'Cancelar',
   canopyView: 'Copa',
@@ -19,7 +20,7 @@ export const pageCopy = {
   clearSearch: 'Limpar busca',
   close: 'Fechar',
   clueTerm: 'Pista:',
-  clueTip: 'ainda não sabemos se é verdade, por isso fica fora da árvore',
+  clueTooltip: 'ainda não sabemos se é verdade, por isso fica fora da árvore',
   copyLink: 'Copiar link',
   darkTheme: 'Tema escuro',
   discard: 'Descartar',
@@ -38,13 +39,14 @@ export const pageCopy = {
   hypothesesHint: 'Toque em uma delas para revisar.',
   hypothesisAction: 'O que fazer com esta hipótese',
   hypothesisDetails: 'Detalhes ou correção (opcional)',
-  hypothesisExample: 'Ex.: Confirmado por uma tia, nasceu no interior por volta de 1915',
+  hypothesisExample: ({ exampleYear }: PageValues): string =>
+    `Ex.: Confirmado por uma tia, nasceu no interior por volta de ${String(exampleYear)}`,
   journey: 'Viagem da família',
   kinship: 'Parentesco',
   labelsHelp: 'Ajuda: etiquetas',
   legend: 'Legenda',
-  legendDashedLine: (year: string): string =>
-    `Linha tracejada: vínculo só da indexação de ${year} (imagem restrita)`,
+  legendDashedLine: ({ indexedYear }: PageValues): string =>
+    `Linha tracejada: vínculo só da indexação de ${indexedYear} (imagem restrita)`,
   legendDeceased: 'Falecido(a)',
   legendDocument:
     'Verde: certidão civil ou imagem original lida (metade cinza: a data veio da família)',
@@ -52,7 +54,8 @@ export const pageCopy = {
   legendFilters: 'Legenda de cores e filtros',
   legendHint:
     'Toque ou clique num item colorido para destacar os cartões correspondentes · toque de novo para limpar',
-  legendIndexed: (year: string): string => `Amarelo: registro indexado (imagem restrita, ${year})`,
+  legendIndexed: ({ indexedYear }: PageValues): string =>
+    `Amarelo: registro indexado (imagem restrita, ${indexedYear})`,
   legendSymbols: 'Legenda dos símbolos',
   legendUnion: 'Casamento / união (cônjuge ou companheiro ao lado)',
   linesView: 'Linhas',
@@ -70,18 +73,18 @@ export const pageCopy = {
   reach: 'Alcance',
   reachComplete: 'Família completa',
   reachCompleteTerm: 'Família completa:',
-  reachCompleteTip: 'inclui também os filhos dos tios-avós',
+  reachCompleteTooltip: 'inclui também os filhos dos tios-avós',
   reachDirect: 'Tronco principal',
   reachDirectTerm: 'Tronco principal:',
-  reachDirectTip: 'só ascendentes e descendentes diretos',
+  reachDirectTooltip: 'só ascendentes e descendentes diretos',
   reachGreatUncles: '+ Parentes de 2º grau',
   reachGreatUnclesTerm: '+ Parentes de 2º grau:',
-  reachGreatUnclesTip: 'inclui os tios-avós, sem os filhos deles',
+  reachGreatUnclesTooltip: 'inclui os tios-avós, sem os filhos deles',
   reachHelp: 'Ajuda: Alcance',
   reachSiblings: '+ Irmãos e tios',
   reachSiblingsTerm: '+ Irmãos e tios:',
-  reachSiblingsTip: 'inclui irmãos, tios e companheiros diretos',
-  reachTip: 'Controla quantos parentes aparecem:',
+  reachSiblingsTooltip: 'inclui irmãos, tios e companheiros diretos',
+  reachTooltip: 'Controla quantos parentes aparecem:',
   rejectHypothesis: 'Descartar (não procede)',
   reset: 'Restaurar',
   reviewAfter: 'conferir. Nada muda na árvore automaticamente.',
@@ -110,9 +113,9 @@ export const pageCopy = {
   switchTheme: 'Alternar tema',
   timeline: 'Linha do tempo',
   toCheckTerm: 'A conferir:',
-  toCheckTip: 'já está na árvore, mas falta ver o documento',
+  toCheckTooltip: 'já está na árvore, mas falta ver o documento',
   touchHint: 'Segure o cartão para mais opções.',
-  tree3D: 'Árvore em 3D',
+  tree3D: ({ dimensionCount }: PageValues): string => `Árvore em ${String(dimensionCount)}D`,
   tree3DHint: 'Arraste para girar. Toque em alguém para voar até lá.',
   treeHint: 'Toque em + para abrir um galho e num cartão para ver a pessoa.',
   undo: 'Desfazer',
@@ -123,4 +126,12 @@ export const pageCopy = {
   yourName: 'Seu nome',
   zoomIn: 'Aumentar zoom',
   zoomOut: 'Diminuir zoom',
+};
+
+export type PageValues = {
+  dimensionCount: number;
+  exampleYear: number;
+  indexedYear: string;
+  maximumFileCount: number;
+  maximumMegabyteCount: number;
 };

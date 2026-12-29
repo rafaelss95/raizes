@@ -1,3 +1,4 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Person } from '#source/client/family/family-types';
 import { family } from '#source/client/family/family-store';
 import { monthNameOf } from '#source/client/texts/birthdays-texts';
@@ -33,12 +34,12 @@ export function upcomingBirthdays(now: Date): ReadonlyArray<UpcomingBirthday> {
       if (person.isDeceased === true || day == null || month == null) {
         return [];
       }
-      const thisYear = new Date(today.getFullYear(), Number(month) - 1, Number(day));
+      const thisYear = new Date(today.getFullYear(), numberFrom(month) - 1, numberFrom(day));
       const date =
         thisYear < today
-          ? new Date(today.getFullYear() + 1, Number(month) - 1, Number(day))
+          ? new Date(today.getFullYear() + 1, numberFrom(month) - 1, numberFrom(day))
           : thisYear;
-      const age = year == null ? null : date.getFullYear() - Number(year);
+      const age = year == null ? null : date.getFullYear() - numberFrom(year);
       return [{ age, date, person, remainingDayCount: daysBetween(today, date) }];
     })
     .toSorted(

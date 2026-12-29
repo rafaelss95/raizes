@@ -1,6 +1,6 @@
 import type { Tree3D } from '#source/client/scenes/tree-3d/tree-types';
 import type { Vector } from '#source/client/scenes/tree-3d/vectors';
-import { UPWARD } from '#source/client/scenes/tree-3d/tree-limbs';
+import { upward } from '#source/client/scenes/tree-3d/tree-limbs';
 import { added, blended, crossed, dotProduct, unit } from '#source/client/scenes/tree-3d/vectors';
 
 const FARTHEST_DEPTH = 70;
@@ -33,7 +33,7 @@ export function cameraView({ distance, rise, target, turn }: Camera, aspect: num
   });
   const eye = { ...place, y: Math.max(LOWEST_EYE, place.y) };
   const front = unit(added(target, eye, -1));
-  const right = unit(crossed(front, UPWARD));
+  const right = unit(crossed(front, upward));
   const up = crossed(right, front);
   const reach = [HALF_VIEW_TANGENT * aspect, HALF_VIEW_TANGENT] as const;
   return {
@@ -107,16 +107,16 @@ function projectionOf({ eye, front, right, up }: Axes, [reachX, reachY]: Reach):
   );
 }
 
+type Axes = { eye: Vector; front: Vector; right: Vector; up: Vector };
+
 export type Camera = { distance: number; rise: number; target: Vector; turn: number };
 
 export type CameraView = Axes & Projection;
 
-export type ScreenPoint = { depth: number; x: number; y: number };
-
-export type Size = { height: number; width: number };
-
-type Axes = { eye: Vector; front: Vector; right: Vector; up: Vector };
-
 type Projection = { projection: Float32Array; reach: Reach };
 
 type Reach = readonly [number, number];
+
+export type ScreenPoint = { depth: number; x: number; y: number };
+
+export type Size = { height: number; width: number };

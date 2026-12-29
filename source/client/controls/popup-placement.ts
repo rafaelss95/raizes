@@ -59,13 +59,11 @@ function verticalPlacement({ button, popup, screen }: PopupSpace): VerticalPlace
   };
 }
 
+export type ButtonPlace = { bottom: number; left: number; top: number };
+
 export type PopupPlacement = { left: number; maximumHeight: number | null; top: number };
 
-export type PopupSpace = {
-  button: { bottom: number; left: number; top: number };
-  popup: Size;
-  screen: Size;
-};
+export type PopupSpace = { button: ButtonPlace; popup: Size; screen: Size };
 
 export type Size = { height: number; width: number };
 

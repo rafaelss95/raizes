@@ -25,11 +25,7 @@ export function drawPeople(painting: Painting): void {
   }
 }
 
-export function namePress(
-  nodes: ReadonlyArray<OpeningNode>,
-  node: OpeningNode,
-  zoom: number,
-): number {
+function namePress(nodes: ReadonlyArray<OpeningNode>, node: OpeningNode, zoom: number): number {
   const letterSize = Math.max(SMALLEST_NAME_IN_PIXELS, 11.5 * zoom);
   const presses = nodes.flatMap((other) => {
     if (other === node || other.level !== node.level) {

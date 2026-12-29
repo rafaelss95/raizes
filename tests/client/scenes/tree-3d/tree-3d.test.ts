@@ -21,11 +21,7 @@ import { controlMatching, controlOf } from '#tests/client/controls/fakes/control
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { GraphicsCheck } from '#tests/client/scenes/fakes/fake-graphics';
-import {
-  openedTree,
-  openGrownTree,
-  openTree,
-} from '#tests/client/scenes/tree-3d/fakes/opened-tree';
+import { openedTree, openGrownTree, openTree } from '#tests/client/scenes/fakes/opened-tree';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const CLOSING_IN_MILLISECONDS = 300;

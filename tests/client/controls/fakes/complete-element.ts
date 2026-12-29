@@ -88,12 +88,12 @@ function reflectHidden(element: AttributedElement): void {
   });
 }
 
-type AttributedElement = AttributeChanges & FakeElement;
-
 type AttributeChanges = {
   hasAttribute: (name: string) => boolean;
   removeAttribute: (name: string) => void;
   toggleAttribute: (name: string, isOn: boolean) => void;
 };
+
+type AttributedElement = AttributeChanges & FakeElement;
 
 type ChangeClass = (name: string) => void;

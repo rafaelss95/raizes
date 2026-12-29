@@ -2,11 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { chooseInTree, flyTo, runTree } from '#source/client/scenes/tree-3d/tree-flight';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
-import {
-  openedTree,
-  openGrownTree,
-  openTree,
-} from '#tests/client/scenes/tree-3d/fakes/opened-tree';
+import { openedTree, openGrownTree, openTree } from '#tests/client/scenes/fakes/opened-tree';
 
 const FLIGHT_IN_MILLISECONDS = 2000;
 const REST_IN_MILLISECONDS = 5500;

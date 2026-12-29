@@ -16,6 +16,7 @@ import {
   fireOnWindow,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
+import { closingPresses } from '#tests/client/controls/fakes/dialog-presses';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const WAY_LENGTH = 3;
@@ -161,12 +162,5 @@ test('closes with its button, outside the content and with Escape', () => {
   controlOf('kinship-body').click();
   pressPageKey('Enter');
   expect(dialog.hidden).toBe(false);
-  controlMatching('#kinship-modal [data-dismiss]').fire('click');
-  expect(dialog.hidden).toBe(true);
-  dialog.hidden = false;
-  dialog.click();
-  expect(dialog.hidden).toBe(true);
-  dialog.hidden = false;
-  pressPageKey('Escape');
-  expect(dialog.hidden).toBe(true);
+  expect(closingPresses('kinship-modal')).toStrictEqual([true, true, true]);
 });

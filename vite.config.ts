@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { familyOrNull } from '#source/client/family/family-file';
 import { pageHtml } from '#source/client/page/page-html';
-import { themeStart } from '#source/client/page/theme-start';
+import { THEME_START } from '#source/client/page/theme-start';
 import { placeholderPage } from '#source/client/placeholder-page';
 
 const CLIENT_FOLDER = fileURLToPath(new URL('source/client', import.meta.url));
@@ -44,7 +44,7 @@ function filledPage(template: string): FilledPage | string {
   ]);
   return {
     html: pageHtml(template, new Map(markup), family),
-    tags: [{ children: themeStart, injectTo: 'head', tag: 'script' }],
+    tags: [{ children: THEME_START, injectTo: 'head', tag: 'script' }],
   };
 }
 

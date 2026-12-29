@@ -19,7 +19,7 @@ export function drawGlow({ context }: CanvasBrush, { size, strength = 1, x, y }:
   context.drawImage(glowImage(), x - size / 2, y - size / 2, size, size);
 }
 
-export function glowImage(): HTMLCanvasElement {
+function glowImage(): HTMLCanvasElement {
   sprite ??= newGlow();
   return sprite;
 }

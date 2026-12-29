@@ -1,6 +1,7 @@
 import type { SiteFile } from '#source/checks/site-files';
 import { HEADERS_PATH } from '#source/checks/site-rules';
-import { ACCESS_EMAILS_PATH, SUGGESTIONS_PATH } from '#source/infrastructure/api';
+import { ACCESS_EMAILS_PATH } from '#source/infrastructure/api';
+import { SUGGESTIONS_PATH } from '#source/infrastructure/wire-format';
 
 const FIRST_CLOSED_STATUS = 300;
 const FIRST_FAILURE_STATUS = 500;

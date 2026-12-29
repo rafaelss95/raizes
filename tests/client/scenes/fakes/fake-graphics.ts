@@ -4,7 +4,7 @@ export enum GraphicsCheck {
   SHADER = 'shader',
 }
 
-const constantPattern = /^[A-Z][\dA-Z_]*$/u;
+const CONSTANT_PATTERN = /^[A-Z][\dA-Z_]*$/u;
 const MISSING_ATTRIBUTE = -1;
 const uniformNames = [
   'uClock',
@@ -38,7 +38,7 @@ export function fakeGraphics(canvas: object, { calls, failingCheck }: GraphicsRe
         if (key in target) {
           return Reflect.get(target, name);
         }
-        return constantPattern.test(key)
+        return CONSTANT_PATTERN.test(key)
           ? key
           : (...values: ReadonlyArray<unknown>): unknown => {
               calls.push(key);

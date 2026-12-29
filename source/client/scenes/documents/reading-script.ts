@@ -193,7 +193,7 @@ type PassageReading = {
   width: number;
 };
 
-export type ReadLine = { lineIndex: number; passageIndex: number; start: Camera };
+type ReadLine = { lineIndex: number; passageIndex: number; start: Camera };
 
 export type ReadingScript = { steps: ReadonlyArray<ReadingStep>; total: number };
 

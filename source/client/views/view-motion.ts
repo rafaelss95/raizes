@@ -1,3 +1,4 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Face, Faces } from '#source/client/views/faces';
 import { pageAction } from '#source/client/app/page-actions';
 import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
@@ -87,17 +88,17 @@ export function revealGenerations(): void {
   }
 }
 
-export function unfoldFan(delayMilliseconds = 0): void {
+function unfoldFan(delayMilliseconds = 0): void {
   for (const slice of worldElement().querySelectorAll<SVGElement>('.fan-slice')) {
     const { angle, ring } = slice.dataset;
     animateFromOrigin(
       slice,
       [
-        { opacity: 0, transform: `rotate(${-Number(angle)}deg) scale(.7)` },
+        { opacity: 0, transform: `rotate(${-numberFrom(angle)}deg) scale(.7)` },
         { offset: 0.3, opacity: 1 },
         { opacity: 1, transform: 'none' },
       ],
-      { delay: delayMilliseconds + Number(ring) * fanDelays.ring, duration: 1050 },
+      { delay: delayMilliseconds + numberFrom(ring) * fanDelays.ring, duration: 1050 },
     );
   }
   const buttons = elementOf('fan-families', HTMLElement).querySelectorAll('button');

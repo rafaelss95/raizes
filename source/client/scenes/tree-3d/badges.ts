@@ -17,7 +17,7 @@ const sideTones = {
   [TreeSide.ROOT]: '#f4ead6',
 } satisfies Record<TreeSide, string>;
 
-export function badgeName(id: string): string {
+function badgeName(id: string): string {
   return isViewer(id)
     ? tree3DCopy.you
     : firstName(id).split(' ').slice(0, 2).join(' ').replace(tree3DCopy.trailingParticle, '');

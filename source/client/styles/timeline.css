@@ -60,10 +60,11 @@
 }
 
 .fact-source {
+  --portraits-space: calc(var(--portraits-width) + var(--space-12) + var(--space-6));
   display: flex;
 
   @media (--one-sided-timeline) {
-    padding: 0 var(--space-6) 0 calc(var(--portraits-width) + var(--space-12) + var(--space-6));
+    padding: 0 var(--space-6) 0 var(--portraits-space);
   }
 }
 
@@ -223,6 +224,7 @@
 }
 
 .timeline-year {
+  --gap: 0rem;
   padding-top: var(--gap);
   position: relative;
 }
@@ -279,7 +281,7 @@
 .timeline-year:nth-child(even) .fact-source {
   @media (--two-sided-timeline) {
     justify-content: end;
-    padding: 0 calc(var(--portraits-width) + var(--space-12) + var(--space-6)) 0 var(--space-6);
+    padding: 0 var(--portraits-space) 0 var(--space-6);
   }
 }
 
@@ -317,7 +319,7 @@
 
 .timeline-year:nth-child(odd) .fact-source {
   @media (--two-sided-timeline) {
-    padding: 0 var(--space-6) 0 calc(var(--portraits-width) + var(--space-12) + var(--space-6));
+    padding: 0 var(--space-6) 0 var(--portraits-space);
   }
 }
 

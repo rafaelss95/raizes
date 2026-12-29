@@ -4,12 +4,10 @@ import { rememberSender } from '#source/client/forms/sender';
 import { elementOf } from '#source/client/page/dom';
 import { formCopy } from '#source/client/texts/forms-texts';
 import { valueAt } from '#source/infrastructure/json-values';
-import { wireFields } from '#source/infrastructure/wire-format';
-
-const SUGGESTIONS_ADDRESS = '/api/sugestoes';
+import { SUGGESTIONS_PATH, wireFields } from '#source/infrastructure/wire-format';
 
 export function postSuggestion(fields: JsonRecord): Promise<Response> {
-  return fetch(SUGGESTIONS_ADDRESS, {
+  return fetch(SUGGESTIONS_PATH, {
     body: JSON.stringify(fields),
     headers: { 'content-type': 'application/json' },
     method: 'POST',

@@ -131,7 +131,25 @@ function visibilityOf(
   );
 }
 
+type Box = { bottom: number; id: string; left: number; right: number; top: number };
+
+type FaceSetting = { isChosen: boolean; screen: Size };
+
+type MeasuredScene = NamedScene & Measures;
+
+type Measures = { cameraDistance: number; detail: number };
+
 export type NamePlace = { isShown: boolean; middle: number; scale: number };
+
+type NamedScene = {
+  camera: Camera;
+  chosen: TreePerson | null;
+  clock: number;
+  growth: number;
+  screen: Size;
+  tree: Tree3D;
+  view: CameraView;
+};
 
 export type PersonSpot = {
   depth: number;
@@ -142,22 +160,4 @@ export type PersonSpot = {
   strength: number;
   x: number;
   y: number;
-};
-
-type Box = { bottom: number; id: string; left: number; right: number; top: number };
-
-type FaceSetting = { isChosen: boolean; screen: Size };
-
-type MeasuredScene = NamedScene & Measures;
-
-type Measures = { cameraDistance: number; detail: number };
-
-type NamedScene = {
-  camera: Camera;
-  chosen: TreePerson | null;
-  clock: number;
-  growth: number;
-  screen: Size;
-  tree: Tree3D;
-  view: CameraView;
 };

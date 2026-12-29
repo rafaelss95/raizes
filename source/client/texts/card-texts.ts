@@ -1,5 +1,6 @@
 export const cardCopy = {
   birth: (date: string): string => `n. ${date}`,
+  birthPrefix: /^n\. /u,
   death: (year: string): string => `† ${year}`,
   deceasedWithBirth: (year: string): string => `† n. ${year}`,
   deceasedWithoutDate: '† Sem data',
@@ -11,3 +12,4 @@ export const cardCopy = {
   toConfirm: ' (a confirmar)',
   withoutDate: 'Sem data',
 };
+export const nameParticles = new Set(['da', 'das', 'de', 'do', 'dos']);

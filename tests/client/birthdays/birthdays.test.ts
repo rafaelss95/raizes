@@ -18,6 +18,7 @@ import {
   controlsMatching,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
+import { closingPresses } from '#tests/client/controls/fakes/dialog-presses';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 const familyWithBirthdayToday = familyWithPerson('father', { shortBirth: 'n. 04/03/1970' });
@@ -83,14 +84,7 @@ test('closes with its button, outside the list and with Escape', () => {
   const dialog = controlOf('birthdays-modal');
   controlOf('birthdays-body').click();
   expect(dialog.hidden).toBe(false);
-  controlMatching('#birthdays-modal [data-dismiss]').fire('click');
-  expect(dialog.hidden).toBe(true);
-  dialog.hidden = false;
-  dialog.click();
-  expect(dialog.hidden).toBe(true);
-  dialog.hidden = false;
   pressPageKey('Enter');
   expect(dialog.hidden).toBe(false);
-  pressPageKey('Escape');
-  expect(dialog.hidden).toBe(true);
+  expect(closingPresses('birthdays-modal')).toStrictEqual([true, true, true]);
 });

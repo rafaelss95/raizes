@@ -1,14 +1,15 @@
 import { pageAction } from '#source/client/app/page-actions';
-import { Reach, ViewId, viewState } from '#source/client/app/view-state';
+import { Reach, viewState } from '#source/client/app/view-state';
 import { releaseView } from '#source/client/controls/drawer-space';
 import { updateFiltersBadge } from '#source/client/controls/filters-badge';
 import { syncLegendButtons } from '#source/client/controls/legend-filters';
 import { allBranchIds } from '#source/client/family/branches';
 import { elementOf } from '#source/client/page/dom';
+import { isFanView } from '#source/client/views/shown-view';
 
 export function changeFilter(change: () => void): void {
   releaseView();
-  if (viewState.view === ViewId.FAN) {
+  if (isFanView()) {
     applyChange(change);
     pageAction('highlightFanFamilies')();
   } else {

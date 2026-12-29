@@ -1,3 +1,4 @@
+import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { AccessEmail } from '#source/client/access/access-client';
 import { escapedHtml } from '#source/client/page/dom';
 import { accessTexts, removeEmailText } from '#source/client/texts/access-texts';
@@ -52,10 +53,10 @@ export function retryHtml(): string {
   return `<button class="access-button" data-tone="secondary" type="button">${accessTexts.retry}</button>`;
 }
 
-function additionHtml({ addedAt, addedBy }: AccessEmail): string {
-  const date = new Date(addedAt ?? '');
-  if (Number.isNaN(date.getTime())) {
-    return '';
+function additionHtml({ addedAt, addedBy }: AccessEmail): string | null {
+  const date = instantOrNull(addedAt);
+  if (date == null) {
+    return null;
   }
   const author = addedBy == null ? '' : ` ${accessTexts.addedBy} ${escapedHtml(addedBy)}`;
   const day = date.toLocaleDateString(SITE_LANGUAGE);
@@ -67,7 +68,7 @@ function emailHtml(entry: AccessEmail): string {
   const action = entry.isAdministrator
     ? `<span class="access-badge">${accessTexts.administrator}</span>`
     : `<button aria-label="${escapedHtml(removeEmailText(entry.email))}" class="access-button" data-access-remove="${email}" data-tone="secondary" type="button">${accessTexts.remove}</button>`;
-  return `<li class="access-entry"><div class="access-person"><span class="access-address">${email}</span>${additionHtml(entry)}</div>${action}</li>`;
+  return `<li class="access-entry"><div class="access-person"><span class="access-address">${email}</span>${additionHtml(entry) ?? ''}</div>${action}</li>`;
 }
 
 function messageHtml(text: string): string {

@@ -2,6 +2,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { openAccessDialog } from '#source/client/access/access-dialog';
 import { accessTexts, blockedEmailText, blockEmailText } from '#source/client/texts/access-texts';
 import { copy } from '#source/copy';
+import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import {
   controlMatching,
   controlOf,
@@ -9,23 +10,10 @@ import {
   showControlsPage,
 } from '#tests/client/controls/fakes/controls-page';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
-import { memoryStore } from '#tests/support/memory-store';
-import { ADMINISTRATOR_EMAIL, callWorker, RELATIVE_EMAIL } from '#tests/support/worker-calls';
+import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
 
 const CONFIRMATION = '[role="alertdialog"]';
 const FRIEND_EMAIL = 'friend@example.test';
-
-function serveWorker(): void {
-  const store = memoryStore();
-  vi.stubGlobal('fetch', async (path: string, options: RequestInit): Promise<Response> => {
-    const { response, text } = await callWorker(store, options.method ?? 'GET', path, {
-      email: ADMINISTRATOR_EMAIL,
-      headers: Object.fromEntries(new Headers(options.headers)),
-      ...(typeof options.body === 'string' && { body: options.body }),
-    });
-    return new Response(text, { status: response.status });
-  });
-}
 
 function serveFailure(): void {
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
@@ -61,7 +49,7 @@ async function openLoadedDialog(): Promise<void> {
 
 beforeEach(() => {
   showControlsPage();
-  serveWorker();
+  serveWorker(ADMINISTRATOR_EMAIL);
 });
 
 test('lists who has access, the administrator first and without a button', async () => {
@@ -129,7 +117,7 @@ test('loads the list again after a failure', async () => {
   await openLoadedDialog();
   expect(statusText()).toBe(accessTexts.failure);
   expect(listText()).toBe(accessTexts.retry);
-  serveWorker();
+  serveWorker(ADMINISTRATOR_EMAIL);
   press('#access-emails button');
   await waitForAnswer();
   expect(listText()).toContain(ADMINISTRATOR_EMAIL);

@@ -1,3 +1,4 @@
+import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import { StorageKey, storeText, storedText } from '#source/client/app/browser-storage';
 
 export function rememberToldDate(id: string, date: ToldDate): void {
@@ -14,10 +15,10 @@ export function toldDatesFrom(text: string | null): ReadonlyMap<string, ToldDate
   const dates = new Map<string, ToldDate>();
   for (const [id, stored] of Object.entries(parsedObject(text))) {
     const values = new Map<string, unknown>(Object.entries(objectOf(stored)));
-    const day = Number(values.get('day'));
-    const month = Number(values.get('month'));
+    const day = numberOrNull(String(values.get('day')));
+    const month = numberOrNull(String(values.get('month')));
     const year = values.get('year');
-    if (Number.isInteger(day) && Number.isInteger(month)) {
+    if (day != null && month != null) {
       dates.set(id, { day, month, year: typeof year === 'number' ? year : null });
     }
   }

@@ -45,6 +45,8 @@ export function skyAt(moment: Date): Sky {
   return twilightHours.has(moment.getHours()) ? skies.twilight : skies.day;
 }
 
+type Color = readonly [number, number, number];
+
 export type Sky = {
   above: Color;
   ambientLight: Color;
@@ -56,5 +58,3 @@ export type Sky = {
   sunDirection: Color;
   warmth: number;
 };
-
-type Color = readonly [number, number, number];

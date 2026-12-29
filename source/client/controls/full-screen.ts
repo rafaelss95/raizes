@@ -6,10 +6,8 @@ import { fullScreenCopy } from '#source/client/texts/controls-texts';
 const ENTER_SCALE = 0.94;
 const FULL_SCREEN_CLASS = 'full-screen';
 const LEAVE_SCALE = 1.05;
-const MOVE_TIME_IN_MILLISECONDS = 420;
 const OPEN_DIALOG_SELECTOR =
   '.suggestion-modal:not([hidden]), #opening:not([hidden]), #document:not([hidden]), #journey:not([hidden])';
-const START_OPACITY = 0.2;
 
 export function startFullScreen(): void {
   for (const button of fullScreenButtons()) {
@@ -71,10 +69,10 @@ function setFullScreen(isEntering: boolean): void {
     const scale = isEntering ? ENTER_SCALE : LEAVE_SCALE;
     document.querySelector('.stage')?.animate(
       [
-        { opacity: START_OPACITY, transform: `scale(${String(scale)})` },
+        { opacity: 0.2, transform: `scale(${String(scale)})` },
         { opacity: 1, transform: 'none' },
       ],
-      { duration: MOVE_TIME_IN_MILLISECONDS, easing: SMOOTH_EASING },
+      { duration: 420, easing: SMOOTH_EASING },
     );
   }
   askBrowser(isEntering).catch(ignoreFailure);

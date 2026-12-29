@@ -1,3 +1,4 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Point } from '#source/client/motion/curves';
 import { bezierPoints, ribbonPath } from '#source/client/motion/curves';
 import { SMOOTH_EASING } from '#source/client/motion/easing';
@@ -61,7 +62,7 @@ export function followTimeline(): void {
     isMotionReduced() || isAtEnd ? root.clientHeight : scrollTop + clientHeight * 0.72;
   root.querySelector('#until-the-end rect')?.setAttribute('height', visibleUntil.toFixed(0));
   for (const mark of root.querySelectorAll<SVGElement>('.mark')) {
-    mark.classList.toggle('seen-mark', Number(mark.dataset.top) - 18 <= visibleUntil);
+    mark.classList.toggle('seen-mark', numberFrom(mark.dataset.top) - 18 <= visibleUntil);
   }
   showYear(currentYearText(scroll));
 }

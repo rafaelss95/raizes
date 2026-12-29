@@ -1,3 +1,4 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { FanLayout } from '#source/client/views/fan-layout';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
@@ -15,7 +16,7 @@ import { drawnFan, setDrawnFan } from '#source/client/views/fan-store';
 const FAMILIES_ID = 'fan-families';
 const FAMILIES_PIXELS = 52;
 const TOP_PIXELS = 8;
-const treeClasses = ['canopy', 'lines', 'far', 'tree-mode'];
+const treeClasses = ['canopy', 'far', 'lines', 'tree-mode'];
 
 export { clearFanFamily, isFanFamilyChosen } from '#source/client/views/fan-families';
 
@@ -43,7 +44,9 @@ export function highlightFanFamilies(): void {
   const isEveryone = litIds.length === grandparents.length;
   const quarters = drawnFan()?.grandparents ?? [];
   for (const slice of worldElement().querySelectorAll<SVGElement>('.fan-slice')) {
-    const ids = (slice.dataset.quarters ?? '').split(' ').map((index) => quarters[Number(index)]);
+    const ids = (slice.dataset.quarters?.split(' ') ?? []).map(
+      (index) => quarters[numberFrom(index)],
+    );
     const isLit = isEveryone || ids.some((id) => id != null && litIds.includes(id));
     slice.classList.toggle('dimmed', !isLit);
   }

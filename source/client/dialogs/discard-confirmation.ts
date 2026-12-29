@@ -4,11 +4,8 @@ import { attachmentCount } from '#source/client/forms/attachments';
 import { elementOf } from '#source/client/page/dom';
 
 const snapshots = new Map<string, string>();
-const pending = { discard: null, focused: null } as {
-  discard: (() => void) | null;
-  focused: Element | null;
-};
-const valueSuffixes = ['sender', 'sender-other', 'person', 'action', 'message'] as const;
+const pending: PendingDiscard = { discard: null, focused: null };
+const valueSuffixes = ['action', 'message', 'person', 'sender', 'sender-other'] as const;
 
 export function confirmDiscard(form: string, onDiscard: () => void): boolean {
   const dialog = confirmDialog();
@@ -89,3 +86,5 @@ function keepEditing(): void {
     pending.focused.focus({ preventScroll: true });
   }
 }
+
+type PendingDiscard = { discard: (() => void) | null; focused: Element | null };

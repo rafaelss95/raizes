@@ -97,8 +97,8 @@ function stubbedActions(): StubbedActions {
   };
 }
 
-export type StubbedActions = { [name in `${StubbedName}`]: Mock<PageActions[name]> };
-
 type SampleLook = ControlsPageLook & VisitedHost;
+
+export type StubbedActions = { [name in `${StubbedName}`]: Mock<PageActions[name]> };
 
 type VisitedHost = { hostname?: string };

@@ -137,7 +137,7 @@ test('searches people by name or kinship', async () => {
   search.fire('keydown', { key: 'ArrowDown' });
   search.fire('keydown', { key: 'Enter' });
   expect(partOf('suggestion-person-field', '.select-empty').textContent).toBe(
-    controlsCopy.noPerson,
+    controlsCopy.nobodyFound,
   );
   Object.assign(search, { value: 'geral' });
   search.fire('input');

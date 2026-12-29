@@ -18,6 +18,8 @@ export type Leaf = {
   time: number;
 };
 
+export type LeafCluster = { position: Vector; radius: number; side: TreeSide; time: number };
+
 export type Limb = {
   curve: Curve;
   endRadius: number;
@@ -27,8 +29,6 @@ export type Limb = {
   startRadius: number;
   startTime: number;
 };
-
-export type LeafCluster = { position: Vector; radius: number; side: TreeSide; time: number };
 
 export type Tree3D = {
   canopyRadius: number;

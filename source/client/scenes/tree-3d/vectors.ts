@@ -1,6 +1,6 @@
 const SIDEWAYS_LIMIT = 0.92;
-const DEPTH_AXIS: Vector = { x: 0, y: 0, z: 1 };
-const WIDTH_AXIS: Vector = { x: 1, y: 0, z: 0 };
+const depthAxis: Vector = { x: 0, y: 0, z: 1 };
+const widthAxis: Vector = { x: 1, y: 0, z: 0 };
 
 export function added(one: Vector, other: Vector, factor = 1): Vector {
   return { x: one.x + other.x * factor, y: one.y + other.y * factor, z: one.z + other.z * factor };
@@ -46,7 +46,7 @@ export function dotProduct(one: Vector, other: Vector): number {
 }
 
 export function perpendicular(direction: Vector, spin: number): Vector {
-  const reference = Math.abs(direction.z) > SIDEWAYS_LIMIT ? WIDTH_AXIS : DEPTH_AXIS;
+  const reference = Math.abs(direction.z) > SIDEWAYS_LIMIT ? widthAxis : depthAxis;
   const across = crossed(reference, direction);
   return rotated(unit(across), direction, spin);
 }

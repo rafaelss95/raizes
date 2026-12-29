@@ -102,6 +102,8 @@ function wholeMarkup(family: Family): string {
 
 type CopyText = (text: string) => Promise<void>;
 
+type PageVisit = { family?: Family; hostname?: string; search?: string };
+
 export type WholePage = {
   copyText: Mock<CopyText>;
   history: FakeHistory;
@@ -109,5 +111,3 @@ export type WholePage = {
 };
 
 export type WholePageLook = ControlsPageLook & PageVisit;
-
-type PageVisit = { family?: Family; hostname?: string; search?: string };

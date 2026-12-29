@@ -57,7 +57,7 @@ test('lists the branches by name and each side in its own place', () => {
     options.indexOf('data-branch="lago"'),
   );
   expect(filled('{family.fatherBranches}|{family.motherBranches}')).toBe('Lago|Bosque');
-  expect(filled('{family.branchTips}')).toContain('<b>Lago:</b> Beto side');
+  expect(filled('{family.branchTooltips}')).toContain('<b>Lago:</b> Beto side');
 });
 
 test('tells a clue from what is still to check', () => {

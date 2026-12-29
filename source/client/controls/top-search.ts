@@ -52,22 +52,17 @@ export function startTopSearch(): void {
 }
 
 function answerSearchKey(event: KeyboardEvent): void {
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    typing.stop();
-    pageAction('runSearch')();
-    const { field } = searchElements();
-    const searchText = field.value.trim();
-    const best = searchText.length === 0 ? null : searchHits(family().people, searchText).at(0);
-    if (best != null) {
-      openResult(best.id);
-    }
-    pageAction('updateFiltersBadge')();
-  } else if (event.key === 'Escape') {
-    hideResults();
-    if (isPhone()) {
-      closePhoneSearch();
-    }
+  switch (event.key) {
+    case 'Enter':
+      event.preventDefault();
+      openBestResult();
+      break;
+    case 'Escape':
+      hideResults();
+      if (isPhone()) {
+        closePhoneSearch();
+      }
+      break;
   }
 }
 
@@ -89,7 +84,7 @@ function closePhoneSearch(): void {
 function emptyResult(): HTMLElement {
   const row = document.createElement('div');
   row.className = 'search-result none';
-  row.textContent = controlsCopy.noSearchResult;
+  row.textContent = controlsCopy.emptySearch;
   return row;
 }
 
@@ -97,6 +92,18 @@ function hideResults(): void {
   const { results } = searchElements();
   results.hidden = true;
   results.replaceChildren();
+}
+
+function openBestResult(): void {
+  typing.stop();
+  pageAction('runSearch')();
+  const { field } = searchElements();
+  const searchText = field.value.trim();
+  const best = searchText.length === 0 ? null : searchHits(family().people, searchText).at(0);
+  if (best != null) {
+    openResult(best.id);
+  }
+  pageAction('updateFiltersBadge')();
 }
 
 function openResult(id: string): void {

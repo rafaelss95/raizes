@@ -135,3 +135,14 @@ test('reads the address again on the back button of the browser', () => {
   select(null);
   expect(history.go).toHaveBeenLastCalledWith(-1);
 });
+
+test('adds an entry for a person who opens before the way back ends', () => {
+  const history = openAddress('?view=canopy');
+  select('father');
+  select(null);
+  select('mother');
+  vi.runAllTimers();
+  expect(history.address.search).toBe('?view=canopy&person=mother');
+  expect(history.state).toStrictEqual({ openedCount: 1 });
+  expect(history).toHaveLength(entryCounts.oneOpened);
+});

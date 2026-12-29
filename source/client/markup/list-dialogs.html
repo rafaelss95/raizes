@@ -11,21 +11,21 @@
       <span class="title-with-help"
         ><h2 id="hypotheses-title">{page.hypotheses}</h2>
         <button
-          aria-describedby="tip-labels"
+          aria-describedby="tooltip-labels"
           aria-expanded="false"
           aria-label="{page.labelsHelp}"
           class="help-button"
           data-label="{page.labelsHelp}"
-          data-tip="labels"
+          data-tooltip="labels"
           type="button"
         >
           {page.questionMark}
         </button></span
       >
-      <div class="rich-tooltip" hidden id="tip-labels" role="tooltip">
+      <div class="rich-tooltip" hidden id="tooltip-labels" role="tooltip">
         <ul>
-          <li><b>{page.toCheckTerm}</b> {page.toCheckTip}</li>
-          <li><b>{page.clueTerm}</b> {page.clueTip}</li>
+          <li><b>{page.toCheckTerm}</b> {page.toCheckTooltip}</li>
+          <li><b>{page.clueTerm}</b> {page.clueTooltip}</li>
         </ul>
       </div>
       <button

@@ -29,7 +29,10 @@ export enum SuggestionStatus {
   REVIEWED = 'revisada',
 }
 
+export const ATTACHMENTS_PATH = '/api/anexos';
 export const FILE_NAME_HEADER = 'x-nome';
+export const RECORD_PATH_PATTERN = /^(\/api\/(?:anexos|sugestoes))\/([A-Za-z0-9_-]{1,40})$/u;
+export const SUGGESTIONS_PATH = '/api/sugestoes';
 export const UNKNOWN_ORIGIN = 'desconhecido';
 export const actionTexts = {
   [SuggestionAction.ADJUST]: copy.text.actionAdjust,

@@ -15,8 +15,8 @@ export function menuPosition(point: Place, menu: Area, screen: Area): MenuPositi
   return { left: `${left}px`, top: `${top}px`, transformOrigin: `${origin.x}px ${origin.y}px` };
 }
 
-export type Place = { x: number; y: number };
-
 type Area = { height: number; width: number };
 
 type MenuPosition = { left: string; top: string; transformOrigin: string };
+
+export type Place = { x: number; y: number };

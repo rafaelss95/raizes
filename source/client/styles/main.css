@@ -28,6 +28,8 @@
 @import '#source/client/styles/panel.css';
 @import '#source/client/styles/research.css';
 @import '#source/client/styles/reset.css';
+@import '#source/client/styles/row-names.css';
+@import '#source/client/styles/scene-base.css';
 @import '#source/client/styles/scenery.css';
 @import '#source/client/styles/search.css';
 @import '#source/client/styles/select-lists.css';

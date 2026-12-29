@@ -1,3 +1,4 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import {
   birthdaysCopy,
   invalidDayText,
@@ -31,11 +32,11 @@ export function birthDateProblem({ day, month, year }: TypedDate, today: Date): 
   if (year.length > 0 && !isBetween(year, YEAR_PATTERN, [EARLIEST_YEAR, today.getFullYear()])) {
     return { field: DateField.YEAR, text: invalidYearText(YEAR_LENGTH) };
   }
-  const yearNumber = year.length === 0 ? LEAP_YEAR : Number(year);
-  if (Number(day) > new Date(yearNumber, Number(month), 0).getDate()) {
-    return { field: DateField.DAY, text: missingDayText(Number(day), Number(month), year) };
+  const yearNumber = year.length === 0 ? LEAP_YEAR : numberFrom(year);
+  if (numberFrom(day) > new Date(yearNumber, numberFrom(month), 0).getDate()) {
+    return { field: DateField.DAY, text: missingDayText(numberFrom(day), numberFrom(month), year) };
   }
-  if (year.length > 0 && new Date(yearNumber, Number(month) - 1, Number(day)) > today) {
+  if (year.length > 0 && new Date(yearNumber, numberFrom(month) - 1, numberFrom(day)) > today) {
     return { field: DateField.YEAR, text: birthdaysCopy.futureDate };
   }
   return null;
@@ -51,7 +52,7 @@ function isBetween(
   pattern: RegExp,
   [first, last]: readonly [number, number],
 ): boolean {
-  return pattern.test(text) && Number(text) >= first && Number(text) <= last;
+  return pattern.test(text) && numberFrom(text) >= first && numberFrom(text) <= last;
 }
 
 export type DateProblem = { field: DateField; text: string };

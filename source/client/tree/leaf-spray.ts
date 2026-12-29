@@ -84,6 +84,8 @@ function leafHtml({ count, index, inks, seed, stem }: Leaf): string {
   return `<use href="#engraving-leaf" transform="translate(${along('x').toFixed(1)} ${along('y').toFixed(1)}) rotate(${(direction * DEGREES_PER_RADIAN).toFixed(0)}) scale(${size.toFixed(2)})" fill="${ink}"/>`;
 }
 
+type Leaf = { count: number; index: number; inks: ReadonlyArray<string>; seed: string; stem: Stem };
+
 export type LeafSpray = {
   angle: number;
   color: string;
@@ -93,7 +95,5 @@ export type LeafSpray = {
   x: number;
   y: number;
 };
-
-type Leaf = { count: number; index: number; inks: ReadonlyArray<string>; seed: string; stem: Stem };
 
 type Stem = { end: Point; middle: Point; start: Point };

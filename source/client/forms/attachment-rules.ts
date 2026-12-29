@@ -5,23 +5,25 @@ import {
   tooManyFilesText,
   wrongFileKindText,
 } from '#source/client/texts/forms-texts';
+import {
+  BYTES_IN_A_MEGABYTE,
+  MAXIMUM_ATTACHMENT_COUNT,
+  MAXIMUM_ATTACHMENT_MEGABYTE_COUNT,
+} from '#source/infrastructure/attachment-limits';
 
 const BYTES_IN_A_KILOBYTE = 1024;
-const BYTES_IN_A_MEGABYTE = 1_048_576;
 const DOCUMENT_KIND = 'application/pdf';
 const IMAGE_KIND_PREFIX = 'image/';
-const MAXIMUM_FILE_COUNT = 5;
-const MAXIMUM_MEGABYTE_COUNT = 10;
 
 export function fileRefusal(file: FileFacts, attachedFileCount: number): string | null {
   if (!isImageKind(file.type) && file.type !== DOCUMENT_KIND) {
     return wrongFileKindText(file.name);
   }
-  if (file.size > MAXIMUM_MEGABYTE_COUNT * BYTES_IN_A_MEGABYTE) {
-    return tooLargeFileText(file.name, MAXIMUM_MEGABYTE_COUNT);
+  if (file.size > MAXIMUM_ATTACHMENT_MEGABYTE_COUNT * BYTES_IN_A_MEGABYTE) {
+    return tooLargeFileText(file.name, MAXIMUM_ATTACHMENT_MEGABYTE_COUNT);
   }
-  return attachedFileCount === MAXIMUM_FILE_COUNT
-    ? tooManyFilesText(file.name, MAXIMUM_FILE_COUNT)
+  return attachedFileCount === MAXIMUM_ATTACHMENT_COUNT
+    ? tooManyFilesText(file.name, MAXIMUM_ATTACHMENT_COUNT)
     : null;
 }
 

@@ -1,3 +1,4 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Person } from '#source/client/family/family-types';
 import { family, personOf } from '#source/client/family/family-store';
 import { isFemale, partnerIds } from '#source/client/family/relatives';
@@ -53,7 +54,7 @@ function cardFactDate(card: string): FactDate | null {
     : {
         ...exactDate,
         isApproximate: cardYear.startsWith('~'),
-        year: Number(cardYear.replace('~', '')),
+        year: numberFrom(cardYear.replace('~', '')),
       };
 }
 
@@ -109,14 +110,20 @@ function writtenFactDate(text: string): FactDate | null {
   const place = placeIn(text);
   const [, day, month, year] = FULL_DATE_PATTERN.exec(text) ?? [];
   if (year != null) {
-    return { ...exactDate, day: Number(day), month: Number(month), place, year: Number(year) };
+    return {
+      ...exactDate,
+      day: numberFrom(day),
+      month: numberFrom(month),
+      place,
+      year: numberFrom(year),
+    };
   }
   const [, monthName = '', monthYear] = MONTH_PATTERN.exec(text) ?? [];
   if (monthYear == null) {
     return null;
   }
   const monthNumber = Object.values<string>(monthNames).indexOf(monthName.toLowerCase()) + 1;
-  return { ...exactDate, month: monthNumber, place, year: Number(monthYear) };
+  return { ...exactDate, month: monthNumber, place, year: numberFrom(monthYear) };
 }
 
 export type Fact = FactSubject & FactDate;

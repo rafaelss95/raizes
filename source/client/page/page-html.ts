@@ -9,6 +9,10 @@ import { FamilySide } from '#source/client/family/family-types';
 import { escapedHtml } from '#source/client/page/dom';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { MissingTextError } from '#source/errors/missing-text-error';
+import {
+  MAXIMUM_ATTACHMENT_COUNT,
+  MAXIMUM_ATTACHMENT_MEGABYTE_COUNT,
+} from '#source/infrastructure/attachment-limits';
 import { SuggestionAction } from '#source/infrastructure/wire-format';
 
 const ATTRIBUTE_PATTERN = /=\{(?<key>[\w.-]+)\}/gu;
@@ -52,9 +56,16 @@ function hypothesisHtml({ badge, bodyHtml, branch, isClue, title }: Hypothesis):
 
 function pageValues(family: Family): ReadonlyMap<string, string> {
   const { branches, hypotheses, sourceGroups, sourceLinks } = family;
+  const values = {
+    dimensionCount: 3,
+    exampleYear: 1915,
+    indexedYear: family.indexedRecordYear,
+    maximumFileCount: MAXIMUM_ATTACHMENT_COUNT,
+    maximumMegabyteCount: MAXIMUM_ATTACHMENT_MEGABYTE_COUNT,
+  };
   const texts = Object.entries(pageCopy).map(([key, text]): readonly [string, string] => [
     `page.${key}`,
-    typeof text === 'string' ? text : text(family.indexedRecordYear),
+    typeof text === 'string' ? text : text(values),
   ]);
   const sorted = branches.toSorted((one, other) => collator.compare(one.name, other.name));
   return new Map([
@@ -62,7 +73,7 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
     ['family.brandLabel', family.brandLabel],
     ['family.branchOptions', sorted.map((branch) => branchOptionHtml(branch)).join('')],
     [
-      'family.branchTips',
+      'family.branchTooltips',
       branches.map(({ explanation, name }) => `<li><b>${name}:</b> ${explanation}</li>`).join(''),
     ],
     ['family.data', JSON.stringify(family).replaceAll('<', String.raw`\u003c`)],
