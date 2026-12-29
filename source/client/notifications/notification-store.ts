@@ -16,6 +16,7 @@ const RECENT_TIME_IN_MILLISECONDS = 90_000;
 const PERSON_TARGET = 'person';
 const state: NotificationState = {
   fromServer: [],
+  lastSave: Promise.resolve(true),
   readIds: new Set(),
   recent: new Map(),
   saving: new Map(),
@@ -95,7 +96,8 @@ async function keepChange(
   for (const id of ids) {
     state.saving.set(id, mark);
   }
-  const isSaved = await save();
+  state.lastSave = saveAfter(state.lastSave, save);
+  const isSaved = await state.lastSave;
   for (const id of ids.filter((savedId) => state.saving.get(savedId) === mark)) {
     state.saving.delete(id);
   }
@@ -119,6 +121,14 @@ function momentOf({ createdAt }: ShownNotification): number {
   return instantOrNull(createdAt)?.getTime() ?? 0;
 }
 
+async function saveAfter(
+  lastSave: Promise<boolean>,
+  save: () => Promise<boolean>,
+): Promise<boolean> {
+  await lastSave;
+  return save();
+}
+
 function targetOf({ documentId, hypothesisId, personId }: FamilyUpdate): NotificationTarget | null {
   if (documentId != null) {
     return { name: WindowName.DOCUMENT, value: documentId };
@@ -130,6 +140,7 @@ function targetOf({ documentId, hypothesisId, personId }: FamilyUpdate): Notific
 
 type NotificationState = {
   fromServer: ReadonlyArray<ServerNotification>;
+  lastSave: Promise<boolean>;
   readIds: ReadonlySet<string>;
   recent: Map<string, RecentMark>;
   saving: Map<string, RecentMark>;

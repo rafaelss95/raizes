@@ -109,10 +109,14 @@ test('marks every notification as read, and lets one go back to unread', async (
 test('ignores a mark older than the last time everything was read', async () => {
   const store = memoryStore();
   await sendJson(store, 'POST', READ_ALL_PATH, { ids: [TREE_CHANGE_ID] });
-  store.entries.set(`notification-mark:${RELATIVE_EMAIL}:${TREE_CHANGE_ID}`, {
-    options: { metadata: { flag: 'unread', markedAt: '2026-11-30T10:00:00.000Z' } },
-    text: '',
-  });
+  storeOldMark(store);
+  await expect(readIdsFor(store, RELATIVE_EMAIL)).resolves.toStrictEqual([TREE_CHANGE_ID]);
+});
+
+test('follows the latest mark, whatever the order of the keys', async () => {
+  const store = memoryStore();
+  await mark(store, TREE_CHANGE_ID, true);
+  storeOldMark(store);
   await expect(readIdsFor(store, RELATIVE_EMAIL)).resolves.toStrictEqual([TREE_CHANGE_ID]);
 });
 
@@ -180,4 +184,11 @@ async function reviewLater(store: MemoryStore, id: string, status: string): Prom
 async function sentId(store: MemoryStore, email: string): Promise<string> {
   const { body } = await sendSuggestion(store, { mensagem: NOTE }, email);
   return String(valueAt(body, 'id'));
+}
+
+function storeOldMark({ entries }: MemoryStore): void {
+  entries.set(`notification-mark:${RELATIVE_EMAIL}:${TREE_CHANGE_ID}`, {
+    options: { metadata: { flag: 'unread', markedAt: '2026-11-30T10:00:00.000Z' } },
+    text: '',
+  });
 }

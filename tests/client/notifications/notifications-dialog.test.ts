@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { expect, test, vi } from 'vitest';
 import type { Family, FamilyUpdate } from '#source/client/family/family-types';
 import type { MemoryStore } from '#tests/support/memory-store';
@@ -55,6 +56,18 @@ function open(): void {
 
 function press(selector: string): void {
   controlMatching(selector).fire('click');
+}
+
+function serveSlowly(): SlowServer {
+  const answers: ((response: Response) => void)[] = [];
+  const request = vi.fn<typeof fetch>(
+    () =>
+      new Promise<Response>((resolve) => {
+        answers.push(resolve);
+      }),
+  );
+  vi.stubGlobal('fetch', request);
+  return { answers, request };
 }
 
 async function start(look: StartLook = {}): Promise<void> {
@@ -153,23 +166,32 @@ test('puts the mark back when the server does not keep it', async () => {
 test('keeps a later mark when an earlier one fails', async () => {
   await start();
   open();
-  const answers: ((response: Response) => void)[] = [];
-  vi.stubGlobal(
-    'fetch',
-    () =>
-      new Promise<Response>((resolve) => {
-        answers.push(resolve);
-      }),
-  );
+  const { answers } = serveSlowly();
   press('[data-mark="clue"]');
   press('[data-mark="parents"]');
-  const [failFirst, saveSecond] = answers;
-  failFirst?.(Response.json({ ok: false }, { status: 500 }));
+  await settledAnswers();
+  answers.shift()?.(Response.json({ ok: false }, { status: 500 }));
   await settledAnswers();
   expect(unreadIds()).toStrictEqual(['record', 'clue', 'plain']);
-  saveSecond?.(Response.json({ ok: true }));
+  answers.shift()?.(Response.json({ ok: true }));
   await settledAnswers();
   expect(unreadIds()).toStrictEqual(['record', 'clue', 'plain']);
+});
+
+test('sends the marks one at a time, so the last choice stays', async () => {
+  await start();
+  open();
+  const { answers, request } = serveSlowly();
+  press('[data-mark="clue"]');
+  press('[data-mark="clue"]');
+  await settledAnswers();
+  expect(request).toHaveBeenCalledOnce();
+  answers.shift()?.(Response.json({ ok: true }));
+  await settledAnswers();
+  expect(request).not.toHaveBeenCalledOnce();
+  answers.shift()?.(Response.json({ ok: true }));
+  await settledAnswers();
+  expect(unreadIds()).toContain('clue');
 });
 
 test('loads the older ones at the end of the list', async () => {
@@ -215,5 +237,7 @@ test('hides from the author their own change', async () => {
   expect(controlOf('notifications-badge').hidden).toBe(true);
   expect(pageAction('openPerson')).toBeDefined();
 });
+
+type SlowServer = { answers: ((response: Response) => void)[]; request: Mock<typeof fetch> };
 
 type StartLook = { email?: string; news?: ReadonlyArray<FamilyUpdate>; store?: MemoryStore };

@@ -72,7 +72,10 @@ function resolvedIds(
   marks: ReadonlyArray<NotificationMark>,
 ): ReadonlySet<string> {
   const readIds = new Set(ids);
-  for (const { id, isRead, markedAt } of marks) {
+  const sortedMarks = marks.toSorted(
+    (one, other) => momentOf(one.markedAt) - momentOf(other.markedAt),
+  );
+  for (const { id, isRead, markedAt } of sortedMarks) {
     if (momentOf(markedAt) < momentOf(readAt)) {
       continue;
     } else if (isRead) {
