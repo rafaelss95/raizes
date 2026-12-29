@@ -4,7 +4,7 @@ import { family, personOf } from '#source/client/family/family-store';
 import { monogramHtml } from '#source/client/family/monogram';
 import { nameWithSurname, shortPersonName } from '#source/client/family/names';
 import { comparePeople, isPersonMatch, personRowHtml } from '#source/client/family/people-list';
-import { kinshipSentence } from '#source/client/kinship-dialog/kinship-sentence';
+import { cousinExplanation, kinshipSentence } from '#source/client/kinship-dialog/kinship-sentence';
 import { escapedHtml } from '#source/client/page/dom';
 import { kinshipDialogCopy } from '#source/client/texts/kinship-dialog-texts';
 
@@ -35,7 +35,9 @@ export function peopleHtml(
 
 export function resultHtml(firstId: string, secondId: string, path: KinshipPath): string {
   const sentence = escapedHtml(kinshipSentence(secondId, firstId));
-  const returnSentence = escapedHtml(kinshipSentence(firstId, secondId));
+  const returnSentence = escapedHtml(
+    cousinExplanation(secondId, firstId) ?? kinshipSentence(firstId, secondId),
+  );
   return `<div class="result" aria-live="polite"><p class="sentence">${sentence}.</p><p class="return-kinship">${returnSentence}.</p>${pathHtml(path)}<button class="button" type="button" data-element="copy-kinship">${kinshipDialogCopy.copyText}</button></div>`;
 }
 

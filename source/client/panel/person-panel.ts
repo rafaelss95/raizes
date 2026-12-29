@@ -7,6 +7,7 @@ import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { findPerson } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
 import { splitName } from '#source/client/family/names';
+import { cousinExplanation } from '#source/client/kinship-dialog/kinship-sentence';
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
 import { detailLineHtml, personDetailsHtml } from '#source/client/panel/person-details';
 import {
@@ -129,7 +130,10 @@ function headHtml(person: Person): string {
   const flower = isBirthday ? inlineFlowerHtml(birthdayFlower) : '';
   const birthday = isBirthday ? birthdayText(person) : '';
   const role = kinshipWithName(viewState.rootId, id);
-  return `<div class="panel-head"><div><div class="panel-name">${mark}${escapedHtml(name)}</div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div></div><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
+  const explanation = cousinExplanation(id, viewState.rootId);
+  const bridge =
+    explanation == null ? '' : `<div class="panel-role">${escapedHtml(explanation)}.</div>`;
+  return `<div class="panel-head"><div><div class="panel-name">${mark}${escapedHtml(name)}</div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
 }
 
 function linksHtml(person: Person): string {

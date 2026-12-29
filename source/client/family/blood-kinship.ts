@@ -4,11 +4,11 @@ import {
   ancestorDepthsWithSiblings,
   byGender,
   descendantDepths,
-  isFemale,
   parentIds,
 } from '#source/client/family/relatives';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 
+const COUSIN_DISTANCE = 2;
 const PARENT_COUNT = 2;
 
 export enum BloodKind {
@@ -16,6 +16,20 @@ export enum BloodKind {
   OTHER = 'other',
   PARENT = 'parent',
   SIBLING = 'sibling',
+}
+
+export function cousinLink(rootId: string, id: string): CousinLink | null {
+  const isDirect = ancestorDepths(rootId).has(id) || descendantDepths(rootId).has(id);
+  const meeting = isDirect ? null : closestMeeting(rootId, id);
+  if (meeting == null || Math.min(meeting.down, meeting.up) < COUSIN_DISTANCE) {
+    return null;
+  }
+  const { ancestorId, down, up } = meeting;
+  return {
+    cousin: ancestorOnPath(id, ancestorId, down - COUSIN_DISTANCE),
+    cousinOfRoot: ancestorOnPath(rootId, ancestorId, up - COUSIN_DISTANCE),
+    degree: cousinDegree(down, up),
+  };
 }
 
 export function bloodKinship(rootId: string, id: string): string | null {
@@ -73,24 +87,14 @@ function closestMeeting(rootId: string, id: string): Meeting | null {
   );
 }
 
-function cousinLabel(rootId: string, id: string, meeting: Meeting): string {
-  const { ancestorId, down, up } = meeting;
-  const degree = Math.min(down, up) - 1;
-  const grade = degree > 1 ? kinshipCopy.grade(degree) : '';
-  const distance = Math.abs(down - up);
-  const cousin = `${byGender(id, kinshipCopy.cousin)}${grade}`;
-  if (distance === 0) {
-    return cousin;
-  }
-  if (up > down) {
-    const elder = ancestorOnPath(rootId, ancestorId, distance);
-    return kinshipCopy.ofPerson(cousin, isFemale(elder), bloodKinship(rootId, elder) ?? '');
-  }
-  const bridge = ancestorOnPath(id, ancestorId, distance);
-  const word = distance > PARENT_COUNT ? null : kinshipCopy.descendants[distance - 1];
-  const bridgeWord = isFemale(bridge) ? kinshipCopy.cousin.feminine : kinshipCopy.cousin.masculine;
-  const label = word == null ? kinshipCopy.farDescendant : byGender(id, word);
-  return `${kinshipCopy.ofPerson(label, isFemale(bridge), bridgeWord)}${grade}`;
+function cousinLabel(id: string, { down, up }: Meeting): string {
+  const degree = cousinDegree(down, up);
+  const cousin = byGender(id, kinshipCopy.cousin);
+  return degree === 1 ? cousin : kinshipCopy.withDegree(cousin, degree);
+}
+
+function cousinDegree(down: number, up: number): number {
+  return down + up - COUSIN_DISTANCE - 1;
 }
 
 function descendantRelation(rootId: string, id: string): BloodRelation | null {
@@ -128,8 +132,10 @@ function sideRelation(rootId: string, id: string): BloodRelation | null {
   if (up === 1) {
     return { kind: BloodKind.OTHER, label: auntLabel(id, kinshipCopy.nephews, down - 1) };
   }
-  return { kind: BloodKind.OTHER, label: cousinLabel(rootId, id, meeting) };
+  return { kind: BloodKind.OTHER, label: cousinLabel(id, meeting) };
 }
+
+export type CousinLink = { cousin: string; cousinOfRoot: string; degree: number };
 
 export type BloodRelation = { kind: BloodKind; label: string };
 

@@ -38,6 +38,21 @@ export function kinshipSentenceText({
   return `${subject} é ${beginning} ${possessive} ${label.slice(beginning.length + 1)}`;
 }
 
+export function cousinExplanationText(explanation: CousinExplanation): string {
+  const { cousin, cousinOfOther, isSubjectViewer, otherName } = explanation;
+  const start = isSubjectViewer ? 'Você é' : 'É';
+  const targetName = cousinOfOther == null ? otherName : cousinOfOther.name;
+  const word = cousinWordText(explanation.word, targetName);
+  const ending = cousinOfOther == null ? '' : elderText(cousinOfOther, otherName);
+  if (cousin == null) {
+    return `${start} ${word}${ending}`;
+  }
+  const { isFemale, kinship, name } = cousin;
+  return name == null
+    ? `${start} ${isFemale ? 'sua' : 'seu'} ${kinship}, e você é ${word}${ending}`
+    : `${start} ${kinship} de ${name}, ${word}${ending}`;
+}
+
 export function kinshipCopyText(sentence: string, steps: ReadonlyArray<string>): string {
   return `${sentence}.\nCaminho: ${steps.join(' > ')}`;
 }
@@ -47,6 +62,34 @@ export function coupleText(first: string, second: string): string {
 }
 
 export const marriedWords = { feminine: 'casada', masculine: 'casado', neutral: 'casado(a)' };
+
+function cousinWordText({ isFemale, text }: CousinWord, name: string | null): string {
+  if (name != null) {
+    return `${text} de ${name}`;
+  }
+  return `${isFemale ? 'sua' : 'seu'} ${text}`;
+}
+
+function elderText({ isFemale, kinship, name }: CousinPerson, otherName: string | null): string {
+  if (name == null) {
+    return `, e você é ${kinship} de ${otherName ?? ''}`;
+  }
+  return otherName == null
+    ? `, ${isFemale ? 'sua' : 'seu'} ${kinship}`
+    : `, ${kinship} de ${otherName}`;
+}
+
+type CousinWord = { isFemale: boolean; text: string };
+
+type CousinPerson = { isFemale: boolean; kinship: string; name: string | null };
+
+type CousinExplanation = {
+  cousin: CousinPerson | null;
+  cousinOfOther: CousinPerson | null;
+  isSubjectViewer: boolean;
+  otherName: string | null;
+  word: CousinWord;
+};
 
 type KinshipSentence = {
   hasUnionEnded: boolean;

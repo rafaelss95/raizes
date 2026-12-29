@@ -39,12 +39,12 @@ test.each([
 
 test.each([
   ['cousin', 'Primo'],
-  ['second-cousin', 'Prima de segundo grau'],
-  ['cousin-of-father', 'Prima do pai'],
-  ['cousin-child', 'Filho do primo'],
-  ['cousin-grandchild', 'Neta do primo'],
-  ['cousin-descendant', 'Descendente do primo'],
-])('names the cousin %s through who is between them', (id, label) => {
+  ['second-cousin', 'Prima de 3º grau'],
+  ['cousin-of-father', 'Prima de 2º grau'],
+  ['cousin-child', 'Primo de 2º grau'],
+  ['cousin-grandchild', 'Prima de 3º grau'],
+  ['cousin-descendant', 'Primo de 4º grau'],
+])('names the cousin %s with one more degree for each generation', (id, label) => {
   expect(bloodKinship('line-1', id)).toBe(label);
 });
 
