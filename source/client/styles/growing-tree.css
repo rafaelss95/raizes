@@ -1,13 +1,3 @@
-.book-modal[data-stage='ready'] .tree-drift {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: tree-drift var(--duration-4400) linear infinite;
-  }
-}
-
-.book-modal[data-stage='ready'] .tree-glow {
-  --glow: 0.3;
-}
-
 .growing-tree {
   height: 100%;
   min-height: 0;
@@ -17,33 +7,11 @@
 
 .tree-crown {
   transform-box: view-box;
-  transform-origin: 50% 86.2%;
+  transform-origin: 50% 99%;
 
   @media (prefers-reduced-motion: no-preference) {
     animation: tree-sway var(--duration-4400) var(--ease-leave) infinite alternate;
   }
-}
-
-.tree-drift {
-  fill: var(--amber);
-  opacity: 0;
-}
-
-.tree-glow {
-  fill: var(--gold);
-  filter: blur(1.5rem);
-  opacity: var(--glow, 0.08);
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: opacity var(--duration-2400) ease;
-  }
-}
-
-.tree-ground {
-  fill: none;
-  stroke: var(--border);
-  stroke-linecap: round;
-  stroke-width: 2;
 }
 
 .tree-leaf {
@@ -79,8 +47,7 @@
   --leaf-tone: var(--amber);
 }
 
-.tree-limb,
-.tree-root {
+.tree-limb {
   fill: none;
   stroke: var(--trunk);
   stroke-dasharray: 1;
@@ -92,44 +59,9 @@
   }
 }
 
-.tree-limb[data-grown='false'],
-.tree-root[data-grown='false'] {
+.tree-limb[data-grown='false'] {
   --undrawn: 1;
   opacity: 0;
-}
-
-.tree-progress {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.5;
-  transform-box: view-box;
-  transform-origin: 8.6% 86.2%;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: transform var(--duration-1200) var(--ease-smooth);
-  }
-}
-
-@keyframes tree-drift {
-  0% {
-    opacity: 0;
-    transform: none;
-  }
-
-  15% {
-    opacity: 0.9;
-  }
-
-  60% {
-    opacity: 0.7;
-    transform: translate(-1.125rem, 4.5rem) rotate(130deg);
-  }
-
-  85%,
-  100% {
-    opacity: 0;
-    transform: translate(0.5rem, 7rem) rotate(230deg);
-  }
 }
 
 @keyframes tree-sway {

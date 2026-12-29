@@ -46,6 +46,9 @@
   --black-32: rgb(0 0 0 / 32%);
   --black-45: rgb(0 0 0 / 45%);
   --black-50: rgb(0 0 0 / 50%);
+  --book-cover: #1d3b2e;
+  --book-foliage: #94bf89;
+  --book-lines: repeating-linear-gradient(transparent 0 0.5rem, rgb(91 70 54 / 22%) 0.5rem 0.5625rem);
   --brick: #c2452d;
   --brick-light: #e88c75;
   --charcoal: #181a1f;

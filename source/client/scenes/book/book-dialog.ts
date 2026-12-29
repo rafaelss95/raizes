@@ -5,9 +5,9 @@ import { ignoreFailure } from '#source/client/controls/elements';
 import { showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { firstName, normalizedText } from '#source/client/family/names';
 import { elementOf } from '#source/client/page/dom';
+import { bookSceneHtml, growBook } from '#source/client/scenes/book/book-scene';
 import { BookPart } from '#source/client/scenes/book/book-types';
-import { growingTreeHtml, growTree } from '#source/client/scenes/book/growing-tree';
-import { bookFileName, bookTexts } from '#source/client/texts/book-texts';
+import { bookFileName, bookTexts, bookTitle } from '#source/client/texts/book-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 enum BookStage {
@@ -30,9 +30,11 @@ const state: BookState = { address: '', file: null, isBusy: false };
 
 function openBook(): void {
   if (!state.isBusy) {
-    forgetBook();
     elementOf('book-choices', HTMLElement).innerHTML = choicesHtml();
-    elementOf('book-tree', HTMLElement).innerHTML = growingTreeHtml();
+    elementOf('book-tree', HTMLElement).innerHTML = bookSceneHtml(
+      bookTitle(firstName(viewState.rootId)),
+    );
+    forgetBook();
   }
   showSheet(sheet);
 }
@@ -157,7 +159,7 @@ function showNote(text: string, isError: boolean): void {
 }
 
 function showProgress(share: number, text: string): void {
-  growTree(elementOf('book-tree', HTMLElement), share);
+  growBook(share);
   elementOf('book-status', HTMLElement).textContent = text;
 }
 

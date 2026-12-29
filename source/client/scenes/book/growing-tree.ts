@@ -8,19 +8,12 @@ const RIGHT_ANGLE = 90;
 const TURN = 0.618;
 const crown = { x: 160, y: 0 };
 const roots = [
-  'M160 214C150 222 128 221 104 232',
-  'M160 214C156 226 143 231 132 243',
-  'M160 214C161 228 160 236 161 248',
-  'M160 214C165 226 178 231 190 243',
-  'M160 214C170 222 194 221 217 232',
+  'M160 213C154 220 141 217 126 225',
+  'M160 213C157 222 151 224 145 231',
+  'M160 213C163 222 169 224 175 231',
+  'M160 213C166 220 179 217 194 225',
 ];
-const drifting = [
-  { delay: 0, x: 92, y: 96 },
-  { delay: 1.3, x: 222, y: 84 },
-  { delay: 2.4, x: 128, y: 70 },
-  { delay: 3.5, x: 196, y: 112 },
-];
-const times = { branches: 0.1, leaves: 0.3, roots: 0.01, step: 0.06, trunk: 0.04 };
+const times = { branches: 0.1, leaves: 0.3, step: 0.06, trunk: 0.04 };
 
 export function growingTreeHtml(): string {
   const limbs = limbsFrom({
@@ -33,21 +26,15 @@ export function growingTreeHtml(): string {
   });
   const leaves = limbs.flatMap((limb) => leavesOf(limb).map((leaf) => leafHtml(leaf)));
   const rootsHtml = roots.map((path) =>
-    strokeHtml('tree-root', path, { from: times.roots, width: 3 }),
+    strokeHtml('tree-limb', path, { from: times.trunk, width: 3.5 }),
   );
-  const falling = drifting.map(
-    ({ delay, x, y }) =>
-      `<g transform="translate(${String(x)} ${String(y)})"><path class="tree-drift" style="animation-delay:${String(delay)}s" d="${LEAF_PATH}"/></g>`,
-  );
-  return `<svg class="growing-tree" viewBox="20 -22 280 276" aria-hidden="true"><ellipse class="tree-glow" cx="160" cy="104" rx="126" ry="92"/><path class="tree-ground" d="M44 216H276"/><path class="tree-progress" d="M44 216H276"/>${rootsHtml.join('')}<g class="tree-crown">${limbs.map((limb) => limbHtml(limb)).join('')}${leaves.join('')}</g>${falling.join('')}</svg>`;
+  const crownHtml = [limbs.map((limb) => limbHtml(limb)), leaves].flat().join('');
+  return `<svg class="growing-tree" viewBox="20 -22 280 240" aria-hidden="true">${rootsHtml.join('')}<g class="tree-crown">${crownHtml}</g></svg>`;
 }
 
 export function growTree(tree: HTMLElement, share: number): void {
   for (const part of tree.querySelectorAll<SVGElement>('[data-from]')) {
     part.dataset.grown = String((numberOrNull(part.dataset.from ?? '') ?? 0) <= share);
-  }
-  for (const line of tree.querySelectorAll<SVGElement>('.tree-progress')) {
-    line.style.transform = `scaleX(${String(share)})`;
   }
 }
 

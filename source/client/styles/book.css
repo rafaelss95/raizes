@@ -93,7 +93,10 @@
 }
 
 .book-tree {
+  display: grid;
   flex: 1;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
   min-height: 0;
   width: 100%;
 }
