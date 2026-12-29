@@ -12,6 +12,7 @@ const ADMINISTRATOR_SEPARATOR = ',';
 const DATE_LENGTH = 40;
 const EMAIL_LENGTH = 254;
 const JSON_TYPE = 'application/json';
+const PERSON_ID_LENGTH = 80;
 
 function accessAdministrators(environment: Environment): ReadonlyArray<string> {
   const emails = new Set<string>();
@@ -38,12 +39,15 @@ export async function isAllowedIn(environment: Environment, email: string): Prom
 }
 
 export async function listAccessEmails(environment: Environment): Promise<Response> {
-  const administrators = accessAdministrators(environment).map((email) => ({
-    addedAt: null,
-    addedBy: null,
-    email,
-    isAdministrator: true,
-  }));
+  const administrators = await Promise.all(
+    accessAdministrators(environment).map(async (email) => ({
+      addedAt: null,
+      addedBy: null,
+      email,
+      isAdministrator: true,
+      personId: await linkedPersonId(environment, email),
+    })),
+  );
   const listed = await listedEmails(environment);
   const others = listed.filter(({ email }) => !isAccessAdministrator(environment, email));
   return successResponse({ emails: [administrators, others].flat() });
@@ -54,32 +58,38 @@ export async function allowEmail(
   request: Request,
   administrator: string,
 ): Promise<Response> {
-  if (!(request.headers.get('content-type') ?? '').startsWith(JSON_TYPE)) {
-    throw new RefusalError(HttpStatus.WRONG_KIND, copy.text.invalidSubmission);
-  }
-  const body = parsedJson(await request.text());
-  const email = normalizedEmail(cleanText(valueAt(body, 'email'), EMAIL_LENGTH + 1));
-  if (email == null) {
-    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.invalidEmail);
-  }
+  const body = await sentBody(request);
+  const email = requiredEmail(cleanText(valueAt(body, 'email'), EMAIL_LENGTH + 1));
   if (await isAllowedIn(environment, email)) {
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.alreadyAllowed);
   }
   const entry = { addedAt: new Date().toISOString(), addedBy: administrator };
   await environment.SUGESTOES.put(`${KeyPrefix.ACCESS}${email}`, JSON.stringify(entry));
-  return successResponse({ email });
+  return successResponse({ email, personId: await storeLink(environment, email, body) });
 }
 
 export async function blockEmail(environment: Environment, text: string): Promise<Response> {
-  const email = normalizedEmail(text);
-  if (email == null) {
-    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.invalidEmail);
-  }
+  const email = requiredEmail(text);
   if (isAccessAdministrator(environment, email)) {
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.administratorStays);
   }
   await environment.SUGESTOES.delete(`${KeyPrefix.ACCESS}${email}`);
+  await environment.SUGESTOES.delete(`${KeyPrefix.ACCESS_PERSON}${email}`);
   return successResponse({ email });
+}
+
+export async function linkPerson(
+  environment: Environment,
+  request: Request,
+  text: string,
+): Promise<Response> {
+  const email = requiredEmail(text);
+  const personId = await storeLink(environment, email, await sentBody(request));
+  return successResponse({ email, personId });
+}
+
+export function linkedPersonId(environment: Environment, email: string): Promise<string | null> {
+  return environment.SUGESTOES.get(`${KeyPrefix.ACCESS_PERSON}${email}`);
 }
 
 async function listedEmails(environment: Environment): Promise<ReadonlyArray<AccessEmail>> {
@@ -95,15 +105,47 @@ async function listedEmails(environment: Environment): Promise<ReadonlyArray<Acc
   } while (cursor != null);
   return Promise.all(
     names.map(async (name) => {
+      const email = name.slice(KeyPrefix.ACCESS.length);
       const entry = parsedJson(await environment.SUGESTOES.get(name));
       return {
         addedAt: cleanText(valueAt(entry, 'addedAt'), DATE_LENGTH),
         addedBy: cleanText(valueAt(entry, 'addedBy'), EMAIL_LENGTH),
-        email: name.slice(KeyPrefix.ACCESS.length),
+        email,
         isAdministrator: false,
+        personId: await linkedPersonId(environment, email),
       };
     }),
   );
+}
+
+function requiredEmail(text: string): string {
+  const email = normalizedEmail(text);
+  if (email == null) {
+    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.invalidEmail);
+  }
+  return email;
+}
+
+async function sentBody(request: Request): Promise<unknown> {
+  if (!(request.headers.get('content-type') ?? '').startsWith(JSON_TYPE)) {
+    throw new RefusalError(HttpStatus.WRONG_KIND, copy.text.invalidSubmission);
+  }
+  return parsedJson(await request.text());
+}
+
+async function storeLink(
+  environment: Environment,
+  email: string,
+  body: unknown,
+): Promise<string | null> {
+  const key = `${KeyPrefix.ACCESS_PERSON}${email}`;
+  const personId = cleanText(valueAt(body, 'personId'), PERSON_ID_LENGTH);
+  if (personId.length === 0) {
+    await environment.SUGESTOES.delete(key);
+    return null;
+  }
+  await environment.SUGESTOES.put(key, personId);
+  return personId;
 }
 
 type AccessEmail = JsonRecord & EmailField;

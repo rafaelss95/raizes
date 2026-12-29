@@ -50,13 +50,13 @@ function applyAddress(): AddressPerson {
   return { hasDetails, personId };
 }
 
-function loadFamily(): void {
+function loadFamily(linkedPersonId: string | null): void {
   const family = familyOrNull(elementOf('family-data', HTMLScriptElement).text);
   if (family == null) {
     throw new UnreadableFamilyError();
   }
   setFamily(family);
-  loadStartPerson(location.hostname);
+  loadStartPerson(location.hostname, linkedPersonId);
 }
 
 function openAddressPerson({ hasDetails, personId }: AddressPerson): void {
@@ -122,8 +122,8 @@ function showAddress(): void {
   openAddressPerson(person);
 }
 
-export function startPage(): void {
-  loadFamily();
+export function startPage(linkedPersonId: string | null = null): void {
+  loadFamily(linkedPersonId);
   registerActions();
   const viewport = viewportElement();
   startFallingLeaves(viewport);

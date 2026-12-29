@@ -48,3 +48,11 @@ test('keeps the name of the last message until it is changed', () => {
   expect(controlOf('suggestion-change-name').hidden).toBe(true);
   expect(FakeElement.focused).toBe(controlOf('suggestion-sender-button'));
 });
+
+test('fills in the linked person instead of the last name of the device', () => {
+  startSampleControls({ linkedPersonId: 'aunt', stored: { [StorageKey.AUTHOR]: 'Iris Campo' } });
+  controlOf('suggestion-button').click();
+  expect(chosenSenderName('suggestion')).toBe('Eva do Bosque');
+  expect(controlOf('suggestion-sender-button').disabled).toBe(false);
+  expect(FakeElement.focused).toBe(controlOf('suggestion-message'));
+});

@@ -127,7 +127,7 @@ export const SAMPLE_MARKUP = `
   <button data-element="confirm-keep"></button><button data-element="confirm-discard"></button>
 </div>
 <div data-element="start-modal" hidden>
-  <p data-element="start-text"></p><input data-element="start-search"/><div data-element="start-list"></div>
+  <p data-element="start-text"></p><div data-element="start-viewer"><p data-element="start-viewer-text"></p><button data-element="start-correction"></button></div><input data-element="start-search"/><div data-element="start-list"></div>
   <button data-element="start-dismiss" data-dismiss></button>
 </div>
 `;

@@ -14,8 +14,8 @@ test('tells only an administrator that the access can be managed', async () => {
   const store = memoryStore();
   const manager = await callWorker(store, 'GET', ACCESS_PATH, administrator);
   const relative = await callWorker(store, 'GET', ACCESS_PATH);
-  expect(manager.body).toStrictEqual({ canManageAccess: true, ok: true });
-  expect(relative.body).toStrictEqual({ canManageAccess: false, ok: true });
+  expect(manager.body).toStrictEqual({ canManageAccess: true, ok: true, personId: null });
+  expect(relative.body).toStrictEqual({ canManageAccess: false, ok: true, personId: null });
 });
 
 test('adds an e-mail, which can enter until it is removed', async () => {
@@ -28,7 +28,7 @@ test('adds an e-mail, which can enter until it is removed', async () => {
   const path = `${EMAILS_PATH}/${encodeURIComponent(NEW_EMAIL)}`;
   const removed = await callWorker(store, 'DELETE', path, administrator);
   const after = await callWorker(store, 'GET', '/', { email: NEW_EMAIL });
-  expect(added.body).toStrictEqual({ email: NEW_EMAIL, ok: true });
+  expect(added.body).toStrictEqual({ email: NEW_EMAIL, ok: true, personId: null });
   expect(list.body).toMatchObject({
     emails: [
       { email: ADMINISTRATOR_EMAIL, isAdministrator: true },
@@ -42,6 +42,53 @@ test('adds an e-mail, which can enter until it is removed', async () => {
     HttpStatus.SUCCESS,
     HttpStatus.FORBIDDEN,
   ]);
+});
+
+test('tells each person only their own link', async () => {
+  const store = memoryStore();
+  const link = async (email: string, personId: string | null): Promise<number> => {
+    const { response } = await callWorker(store, 'PATCH', `${EMAILS_PATH}/${email}`, {
+      ...administrator,
+      body: JSON.stringify({ personId }),
+      headers,
+    });
+    return response.status;
+  };
+  await expect(link(RELATIVE_EMAIL, 'aunt')).resolves.toBe(HttpStatus.SUCCESS);
+  await expect(link(ADMINISTRATOR_EMAIL, 'father')).resolves.toBe(HttpStatus.SUCCESS);
+  const relative = await callWorker(store, 'GET', ACCESS_PATH);
+  const list = await callWorker(store, 'GET', EMAILS_PATH, administrator);
+  expect(relative.body).toStrictEqual({ canManageAccess: false, ok: true, personId: 'aunt' });
+  expect(list.body).toMatchObject({
+    emails: [
+      { email: ADMINISTRATOR_EMAIL, personId: 'father' },
+      { email: RELATIVE_EMAIL, personId: 'aunt' },
+    ],
+  });
+  await link(RELATIVE_EMAIL, null);
+  const unlinked = await callWorker(store, 'GET', ACCESS_PATH);
+  expect(unlinked.body).toMatchObject({ personId: null });
+});
+
+test('forgets the link with the access, and a link alone lets nobody in', async () => {
+  const store = memoryStore();
+  const options = { ...administrator, headers };
+  const path = `${EMAILS_PATH}/${NEW_EMAIL}`;
+  await callWorker(store, 'PATCH', path, { ...options, body: '{"personId":"aunt"}' });
+  const page = await callWorker(store, 'GET', '/', { email: NEW_EMAIL });
+  await callWorker(store, 'DELETE', path, administrator);
+  expect(page.response.status).toBe(HttpStatus.FORBIDDEN);
+  expect([...store.entries.keys()].some((key) => key.includes(NEW_EMAIL))).toBe(false);
+});
+
+test('refuses a link from someone who does not manage the access', async () => {
+  const store = memoryStore();
+  const { response } = await callWorker(store, 'PATCH', `${EMAILS_PATH}/${RELATIVE_EMAIL}`, {
+    body: '{"personId":"aunt"}',
+    headers,
+  });
+  expect(response.status).toBe(HttpStatus.UNAUTHORIZED);
+  expect(store.entries.size).toBe(1);
 });
 
 test('keeps the administrator in with an empty list', async () => {

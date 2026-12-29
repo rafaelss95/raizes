@@ -1,9 +1,17 @@
-import { beforeEach, expect, test, vi } from 'vitest';
+import { assert, beforeEach, expect, test, vi } from 'vitest';
+import { loadAccessEmails, loadLinkedPersonId } from '#source/client/access/access-client';
 import { openAccessDialog } from '#source/client/access/access-dialog';
-import { accessTexts, blockedEmailText, blockEmailText } from '#source/client/texts/access-texts';
+import { setFamily } from '#source/client/family/family-store';
+import {
+  accessTexts,
+  blockedEmailText,
+  blockEmailText,
+  linkedPersonText,
+} from '#source/client/texts/access-texts';
 import { copy } from '#source/copy';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
+import { ControlElement } from '#tests/client/controls/fakes/control-element';
 import {
   controlMatching,
   controlOf,
@@ -11,6 +19,7 @@ import {
   showControlsPage,
 } from '#tests/client/controls/fakes/controls-page';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { sampleFamily } from '#tests/support/sample-family';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
 
 const CONFIRMATION = '[role="alertdialog"]';
@@ -37,6 +46,18 @@ function sendEmail(email: string): void {
   controlOf('access-form').requestSubmit();
 }
 
+function personSelect(email: string): ControlElement {
+  const select = controlMatching(`[data-access-person="${email}"]`);
+  assert(select instanceof ControlElement);
+  return select;
+}
+
+function choosePerson(email: string, personId: string): void {
+  const select = personSelect(email);
+  select.value = personId;
+  select.fire('change');
+}
+
 async function waitForAnswer(): Promise<void> {
   await vi.waitFor(() => {
     expect(controlsMatching('[aria-busy]')).toHaveLength(0);
@@ -50,6 +71,7 @@ async function openLoadedDialog(): Promise<void> {
 
 beforeEach(() => {
   showControlsPage();
+  setFamily(sampleFamily);
   serveWorker(ADMINISTRATOR_EMAIL);
 });
 
@@ -74,6 +96,41 @@ test('adds an e-mail and says so', async () => {
   expect(statusText()).toBe(accessTexts.allowed);
   expect(listText()).toContain(FRIEND_EMAIL);
   expect(controlOf('access-email').value).toBe('');
+});
+
+test('links an e-mail to a person and removes the link', async () => {
+  await openLoadedDialog();
+  choosePerson(ADMINISTRATOR_EMAIL, 'father');
+  await waitForAnswer();
+  expect(statusText()).toBe(linkedPersonText(ADMINISTRATOR_EMAIL, true));
+  await expect(loadLinkedPersonId()).resolves.toBe('father');
+  choosePerson(ADMINISTRATOR_EMAIL, '');
+  await waitForAnswer();
+  expect(statusText()).toBe(linkedPersonText(ADMINISTRATOR_EMAIL, false));
+  await expect(loadLinkedPersonId()).resolves.toBeNull();
+});
+
+test('goes back to the saved person when the change fails or comes too soon', async () => {
+  await openLoadedDialog();
+  choosePerson(RELATIVE_EMAIL, 'aunt');
+  choosePerson(RELATIVE_EMAIL, 'father');
+  expect(personSelect(RELATIVE_EMAIL).value).toBe('');
+  await waitForAnswer();
+  serveFailure();
+  choosePerson(RELATIVE_EMAIL, 'father');
+  await waitForAnswer();
+  expect(personSelect(RELATIVE_EMAIL).value).toBe('aunt');
+  expect(statusText()).toBe(accessTexts.failure);
+});
+
+test('adds an e-mail already linked to a person', async () => {
+  await openLoadedDialog();
+  controlOf('access-person').value = 'aunt';
+  sendEmail(FRIEND_EMAIL);
+  await waitForAnswer();
+  const { emails } = await loadAccessEmails();
+  expect(emails.find(({ email }) => email === FRIEND_EMAIL)).toMatchObject({ personId: 'aunt' });
+  expect(controlOf('access-person').value).toBe('');
 });
 
 test('keeps the text and tells the reason of a refusal', async () => {

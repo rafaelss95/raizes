@@ -1,5 +1,10 @@
 import type { AccessEmail } from '#source/client/access/access-client';
-import { allowEmail, blockEmail, loadAccessEmails } from '#source/client/access/access-client';
+import {
+  allowEmail,
+  blockEmail,
+  linkPerson,
+  loadAccessEmails,
+} from '#source/client/access/access-client';
 import {
   accessDialogHtml,
   confirmationHtml,
@@ -8,7 +13,12 @@ import {
 } from '#source/client/access/access-markup';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
-import { accessTexts, blockedEmailText, blockEmailText } from '#source/client/texts/access-texts';
+import {
+  accessTexts,
+  blockedEmailText,
+  blockEmailText,
+  linkedPersonText,
+} from '#source/client/texts/access-texts';
 
 enum StatusTone {
   FAILURE = 'failure',
@@ -28,6 +38,7 @@ export function openAccessDialog(): void {
     emails: new Map<string, AccessEmail>(),
     input: elementOf('access-email', HTMLInputElement),
     list: elementOf('access-emails', HTMLElement),
+    person: elementOf('access-person', HTMLSelectElement),
     status: elementOf('access-status', HTMLElement),
     title: elementOf('access-title', HTMLElement),
   };
@@ -41,13 +52,19 @@ export function openAccessDialog(): void {
       handleListButton(screen, button);
     }
   });
+  screen.list.addEventListener('change', ({ target }) => {
+    if (target instanceof HTMLSelectElement) {
+      changePerson(screen, { select: target });
+    }
+  });
   run(screen, accessTexts.loading, loadList);
 }
 
 async function addEmail(screen: AccessScreen): Promise<void> {
-  const { emails, input } = screen;
+  const { emails, input, person } = screen;
   const typedText = input.value;
-  const { email, failure } = await allowEmail(typedText);
+  const personId = chosenPersonId(person);
+  const { email, failure } = await allowEmail(typedText, personId);
   if (failure != null) {
     input.setAttribute('aria-invalid', 'true');
     input.focus();
@@ -56,6 +73,7 @@ async function addEmail(screen: AccessScreen): Promise<void> {
   }
   if (input.value === typedText) {
     input.value = '';
+    person.value = '';
   }
   if (emails.size === 0) {
     await loadList(screen);
@@ -64,7 +82,7 @@ async function addEmail(screen: AccessScreen): Promise<void> {
     }
   } else {
     const addedAt = new Date().toISOString();
-    emails.set(email, { addedAt, addedBy: null, email, isAdministrator: false });
+    emails.set(email, { addedAt, addedBy: null, email, isAdministrator: false, personId });
     showEmails(screen);
   }
   showStatus(screen, accessTexts.allowed, StatusTone.SUCCESS);
@@ -80,6 +98,26 @@ function askToRemove(screen: AccessScreen, email: string): void {
       run(screen, accessTexts.saving, () => removeEmail(screen, email));
     }
   });
+}
+
+function changePerson(screen: AccessScreen, change: SelectChange): void {
+  const { select } = change;
+  const entry = screen.emails.get(select.dataset.accessPerson ?? '');
+  if (entry == null) {
+    return;
+  }
+  if (isBusy(screen)) {
+    select.value = entry.personId ?? '';
+    return;
+  }
+  const personId = chosenPersonId(select);
+  run(screen, accessTexts.saving, () =>
+    savePerson(screen, { entry: { ...entry, personId }, select }),
+  );
+}
+
+function chosenPersonId({ value }: HTMLSelectElement): string | null {
+  return value.length === 0 ? null : value;
 }
 
 async function finishAction(screen: AccessScreen, action: AccessAction): Promise<void> {
@@ -141,6 +179,18 @@ function run(screen: AccessScreen, text: string, action: AccessAction): void {
   finishAction(screen, action).catch(ignoreFailure);
 }
 
+async function savePerson(screen: AccessScreen, change: PersonChange): Promise<void> {
+  const { entry, select } = change;
+  const failure = await linkPerson(entry.email, entry.personId);
+  if (failure != null) {
+    select.value = screen.emails.get(entry.email)?.personId ?? '';
+    showStatus(screen, failure, StatusTone.FAILURE);
+    return;
+  }
+  screen.emails.set(entry.email, entry);
+  showStatus(screen, linkedPersonText(entry.email, entry.personId != null), StatusTone.SUCCESS);
+}
+
 function showEmails(screen: AccessScreen): void {
   const sorted = [...screen.emails.values()].toSorted(
     (one, other) =>
@@ -191,11 +241,18 @@ function showStatus(screen: AccessScreen, text: string, tone: StatusTone): void 
 
 type AccessAction = (screen: AccessScreen) => Promise<void>;
 
+type EntryChange = { entry: AccessEmail };
+
+type PersonChange = EntryChange & SelectChange;
+
+type SelectChange = { select: HTMLSelectElement };
+
 type AccessScreen = {
   dialog: HTMLDialogElement;
   emails: Map<string, AccessEmail>;
   input: HTMLInputElement;
   list: HTMLElement;
+  person: HTMLSelectElement;
   status: HTMLElement;
   title: HTMLElement;
 };

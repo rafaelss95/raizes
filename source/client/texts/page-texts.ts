@@ -123,6 +123,7 @@ export const pageCopy = {
   viewAs: 'Ver como',
   watchOpening: 'Rever abertura',
   writeYourName: 'Digite seu nome',
+  wrongViewer: 'Não é você? Corrigir',
   yourName: 'Seu nome',
   zoomIn: 'Aumentar zoom',
   zoomOut: 'Diminuir zoom',

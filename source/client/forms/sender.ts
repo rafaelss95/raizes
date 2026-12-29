@@ -1,9 +1,10 @@
-import type { Person } from '#source/client/family/family-types';
 import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
+import { isViewerLinked } from '#source/client/app/start-person';
+import { currentViewerId } from '#source/client/app/viewer';
 import { closestElement } from '#source/client/controls/elements';
 import { enhanceSelect, syncSelects } from '#source/client/controls/select-menu';
-import { family, findPerson } from '#source/client/family/family-store';
-import { comparePeople } from '#source/client/family/people-list';
+import { findPerson } from '#source/client/family/family-store';
+import { peopleWithAccess } from '#source/client/family/people-list';
 import { elementOf } from '#source/client/page/dom';
 import { senderCopy } from '#source/client/texts/forms-texts';
 
@@ -19,7 +20,9 @@ export function chosenSenderName(form: string): string {
 }
 
 export function firstFieldOf(form: string): HTMLElement {
-  return storedSender() == null ? nameFieldOf(form) : elementOf(`${form}-message`, HTMLElement);
+  return storedSender() == null && !isViewerLinked()
+    ? nameFieldOf(form)
+    : elementOf(`${form}-message`, HTMLElement);
 }
 
 export function focusSenderName(form: string): void {
@@ -39,8 +42,9 @@ export function setUpSender(form: string): void {
 export function startSender(): void {
   document.addEventListener('click', (event) => {
     const button = closestElement(event, '.change-name');
-    if (button != null) {
-      const form = (button.dataset.element ?? '').replace(CHANGE_NAME_SUFFIX, '');
+    const name = button?.dataset.element ?? '';
+    if (name.endsWith(CHANGE_NAME_SUFFIX)) {
+      const form = name.replace(CHANGE_NAME_SUFFIX, '');
       fillSender(form, viewerName(), false);
       focusSenderName(form);
     }
@@ -52,7 +56,7 @@ function buildNameList(form: string): void {
   if (select.dataset.isBuilt != null) {
     return;
   }
-  const options = peopleWhoSend().map(({ id, name }) => new Option(name, id));
+  const options = peopleWithAccess().map(({ id, name }) => new Option(name, id));
   select.replaceChildren(...options, new Option(senderCopy.otherPerson, OTHER_PERSON));
   select.dataset.isBuilt = 'true';
   select.addEventListener('change', () => {
@@ -66,7 +70,7 @@ function buildNameList(form: string): void {
 
 function chooseName(form: string, name: string | null): void {
   const { other, select } = senderFields(form);
-  const person = peopleWhoSend().find((candidate) => candidate.name === name);
+  const person = peopleWithAccess().find((candidate) => candidate.name === name);
   other.value = person == null ? (name ?? '') : '';
   select.value = person?.id ?? OTHER_PERSON;
   showOtherName(form);
@@ -97,13 +101,6 @@ function nameFieldOf(form: string): HTMLElement {
   return select.value === OTHER_PERSON ? other : button;
 }
 
-function peopleWhoSend(): ReadonlyArray<Person> {
-  const people = family().people.filter(
-    ({ isDeceased, isPlaceholder }) => isDeceased !== true && isPlaceholder !== true,
-  );
-  return people.toSorted(comparePeople);
-}
-
 function senderFields(form: string): SenderFields {
   const select = elementOf(`${form}-sender`, HTMLSelectElement);
   return {
@@ -129,13 +126,12 @@ function showOtherName(form: string): void {
 }
 
 function storedSender(): string | null {
-  const author = storedText(StorageKey.AUTHOR);
+  const author = isViewerLinked() ? null : storedText(StorageKey.AUTHOR);
   return author?.length === 0 ? null : author;
 }
 
 function viewerName(): string | null {
-  const id = storedText(StorageKey.VIEWER) ?? storedText(StorageKey.START_PERSON);
-  const viewer = findPerson(id);
+  const viewer = findPerson(currentViewerId());
   return viewer == null || viewer.isPlaceholder === true ? null : viewer.name;
 }
 

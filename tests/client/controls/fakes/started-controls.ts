@@ -39,18 +39,19 @@ enum StubbedName {
 
 export function startSampleControls({
   hostname = 'localhost',
+  linkedPersonId = null,
   ...look
 }: SampleLook = {}): StubbedActions {
   showControlsPage(look);
   setFamily(sampleFamily);
-  resetViewState(hostname);
+  resetViewState(hostname, linkedPersonId);
   const actions = stubbedActions();
   registerPageActions(actions);
   startControls();
   return actions;
 }
 
-function resetViewState(hostname: string): void {
+function resetViewState(hostname: string, linkedPersonId: string | null): void {
   Object.assign(viewState, {
     branches: ['lago', 'bosque'],
     highlight: null,
@@ -61,7 +62,7 @@ function resetViewState(hostname: string): void {
     selectedId: null,
     view: ViewId.CANOPY,
   });
-  loadStartPerson(hostname);
+  loadStartPerson(hostname, linkedPersonId);
 }
 
 function stubbedActions(): StubbedActions {
@@ -101,4 +102,4 @@ type SampleLook = ControlsPageLook & VisitedHost;
 
 export type StubbedActions = { [name in `${StubbedName}`]: Mock<PageActions[name]> };
 
-type VisitedHost = { hostname?: string };
+type VisitedHost = { hostname?: string; linkedPersonId?: string | null };

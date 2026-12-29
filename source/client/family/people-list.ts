@@ -27,6 +27,13 @@ export function isPersonMatch(id: string, searchText: string): boolean {
     .some((text) => normalizedText(`${text} ${role}`).includes(query));
 }
 
+export function peopleWithAccess(): ReadonlyArray<Person> {
+  const people = family().people.filter(
+    ({ isDeceased, isPlaceholder }) => isDeceased !== true && isPlaceholder !== true,
+  );
+  return people.toSorted(comparePeople);
+}
+
 export function personRowHtml(id: string): string {
   const role = roleInList(id);
   const roleHtml = role.length === 0 ? '' : `<small>${escapedHtml(role)}</small>`;

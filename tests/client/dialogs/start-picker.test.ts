@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { viewState } from '#source/client/app/view-state';
 import { openStartPicker } from '#source/client/dialogs/start-picker';
-import { startPickerCopy } from '#source/client/texts/dialogs-texts';
+import { startPickerCopy, viewerText } from '#source/client/texts/dialogs-texts';
 import {
   controlMatching,
   controlOf,
@@ -44,6 +44,28 @@ test('lets a known visitor see the tree from anyone', () => {
   expect(setRootPerson).toHaveBeenCalledExactlyOnceWith('grandfather');
   expect(storedText(StorageKey.VIEWER)).toBe('child');
   expect(viewState.selectedId).toBeNull();
+});
+
+test('lets the visitor correct who they are', () => {
+  startSampleControls({ stored: { [StorageKey.AUTHOR]: 'Iris Campo' } });
+  openStartPicker();
+  expect(controlOf('start-viewer-text').textContent).toBe(viewerText('Ana Clara do Bosque Lago'));
+  controlOf('start-correction').click();
+  expect(controlOf('start-text').textContent).toBe(startPickerCopy.whoAreYou);
+  expect(controlOf('start-viewer').hidden).toBe(true);
+  expect(listedPeople().some((text) => text.includes('Gil Lago'))).toBe(false);
+  controlOf('start-search').value = 'eva';
+  controlOf('start-search').fire('input');
+  controlMatching('[data-element="start-list"] .person-option').fire('click');
+  expect(storedText(StorageKey.VIEWER)).toBe('aunt');
+  expect(storedText(StorageKey.AUTHOR)).toBeNull();
+});
+
+test('leaves the correction of a linked person to who manages the access', () => {
+  startSampleControls({ linkedPersonId: 'aunt' });
+  openStartPicker();
+  expect(controlOf('start-viewer-text').textContent).toBe(viewerText('Eva do Bosque'));
+  expect(controlOf('start-correction').hidden).toBe(true);
 });
 
 test('says when nobody has the name', () => {

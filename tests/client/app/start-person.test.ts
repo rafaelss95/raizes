@@ -3,6 +3,7 @@ import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import {
   currentStartPersonId,
   hasChosenStart,
+  isViewerLinked,
   loadStartPerson,
   storeStartPerson,
 } from '#source/client/app/start-person';
@@ -32,6 +33,32 @@ test('takes the start person of the last visit as the viewer', () => {
   expect(hasChosenStart()).toBe(true);
   expect(currentStartPersonId()).toBe('mother');
   expect(currentViewerId()).toBe('mother');
+});
+
+test('recognizes the linked person on any device', () => {
+  showControlsPage();
+  loadStartPerson(PUBLISHED_HOST, 'father');
+  expect(hasChosenStart()).toBe(true);
+  expect(isViewerLinked()).toBe(true);
+  expect(currentStartPersonId()).toBe('father');
+  expect(currentViewerId()).toBe('father');
+});
+
+test('prefers the link to the viewer of the device and keeps the chosen tree', () => {
+  showControlsPage({
+    stored: { [StorageKey.START_PERSON]: 'aunt', [StorageKey.VIEWER]: 'mother' },
+  });
+  loadStartPerson(PUBLISHED_HOST, 'father');
+  expect(currentStartPersonId()).toBe('aunt');
+  expect(currentViewerId()).toBe('father');
+});
+
+test('ignores a link to a person who left the tree', () => {
+  showControlsPage();
+  loadStartPerson(PUBLISHED_HOST, 'stranger');
+  expect(hasChosenStart()).toBe(false);
+  expect(isViewerLinked()).toBe(false);
+  expect(currentViewerId()).toBeNull();
 });
 
 test('falls back to the family when the stored person left it', () => {

@@ -3,7 +3,9 @@ import {
   allowEmail,
   blockEmail,
   canManageAccess,
+  linkPerson,
   loadAccessEmails,
+  loadLinkedPersonId,
 } from '#source/client/access/access-client';
 import { accessTexts } from '#source/client/texts/access-texts';
 import { copy } from '#source/copy';
@@ -26,7 +28,7 @@ afterEach(() => {
 
 test('adds an e-mail to the list and removes it', async () => {
   serveWorker(ADMINISTRATOR_EMAIL);
-  const added = await allowEmail(` ${FRIEND_EMAIL.toUpperCase()} `);
+  const added = await allowEmail(` ${FRIEND_EMAIL.toUpperCase()} `, 'aunt');
   const during = await loadAccessEmails();
   const removalFailure = await blockEmail(FRIEND_EMAIL);
   const after = await loadAccessEmails();
@@ -34,7 +36,7 @@ test('adds an e-mail to the list and removes it', async () => {
   expect(during.failure).toBeNull();
   expect(during.emails).toMatchObject([
     { addedAt: null, addedBy: null, email: ADMINISTRATOR_EMAIL, isAdministrator: true },
-    { addedBy: ADMINISTRATOR_EMAIL, email: FRIEND_EMAIL, isAdministrator: false },
+    { addedBy: ADMINISTRATOR_EMAIL, email: FRIEND_EMAIL, isAdministrator: false, personId: 'aunt' },
     { addedAt: null, addedBy: null, email: RELATIVE_EMAIL, isAdministrator: false },
   ]);
   expect(removalFailure).toBeNull();
@@ -46,8 +48,8 @@ test('adds an e-mail to the list and removes it', async () => {
 
 test('tells the reason of the server for a refusal', async () => {
   serveWorker(ADMINISTRATOR_EMAIL);
-  const repeated = await allowEmail(RELATIVE_EMAIL);
-  const invalid = await allowEmail('nobody');
+  const repeated = await allowEmail(RELATIVE_EMAIL, null);
+  const invalid = await allowEmail('nobody', null);
   expect(repeated.failure).toBe(copy.access.alreadyAllowed);
   expect(invalid.failure).toBe(copy.access.invalidEmail);
   await expect(blockEmail(ADMINISTRATOR_EMAIL)).resolves.toBe(copy.access.administratorStays);
@@ -59,6 +61,24 @@ test.each([
 ])('says whether $email manages the access', async ({ canManage, email }) => {
   serveWorker(email);
   await expect(canManageAccess()).resolves.toBe(canManage);
+});
+
+test('tells the visitor the person linked to their own e-mail', async () => {
+  serveWorker(ADMINISTRATOR_EMAIL);
+  await expect(loadLinkedPersonId()).resolves.toBeNull();
+  await expect(linkPerson(RELATIVE_EMAIL, 'aunt')).resolves.toBeNull();
+  await expect(loadLinkedPersonId()).resolves.toBeNull();
+  await expect(linkPerson(ADMINISTRATOR_EMAIL, 'father')).resolves.toBeNull();
+  await expect(loadLinkedPersonId()).resolves.toBe('father');
+  await linkPerson(ADMINISTRATOR_EMAIL, null);
+  await expect(loadLinkedPersonId()).resolves.toBeNull();
+});
+
+test('opens the page without a link when the answer does not come', async () => {
+  serveAnswer(() => {
+    throw new TypeError('The network is down.');
+  });
+  await expect(loadLinkedPersonId()).resolves.toBeNull();
 });
 
 test('asks for a new sign-in when the session has ended', async () => {
@@ -94,7 +114,9 @@ test.each([
 test('skips an entry without an e-mail', async () => {
   serveAnswer(() => Response.json({ emails: [null, { email: '' }, { email: FRIEND_EMAIL }] }));
   await expect(loadAccessEmails()).resolves.toStrictEqual({
-    emails: [{ addedAt: null, addedBy: null, email: FRIEND_EMAIL, isAdministrator: false }],
+    emails: [
+      { addedAt: null, addedBy: null, email: FRIEND_EMAIL, isAdministrator: false, personId: null },
+    ],
     failure: null,
   });
 });

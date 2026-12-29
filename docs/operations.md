@@ -66,7 +66,7 @@ The Worker answers nothing, not even a picture, before it checks two things: the
 
 Without `ACCESS_AUDIENCE` or `ACCESS_TEAM_DOMAIN` the site stays closed to everyone. With an empty list, only the administrators enter. `keep_vars` in `wrangler.json` keeps the variables on every deploy.
 
-An administrator opens the menu of the page and chooses the access item to add or remove an e-mail. The list lives in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location. The policy of the Access application still decides who can sign in at all. To let the list alone decide, use the Allow action with the Everyone rule there, and only after this Worker is deployed.
+An administrator opens the menu of the page and chooses the access item to add or remove an e-mail, or to link an e-mail, also their own, to a person of the tree. The list and the links live in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location. Whoever has a link is recognized as that person on any device, and the server tells each visitor only their own link. A link alone lets nobody in. The policy of the Access application still decides who can sign in at all. To let the list alone decide, use the Allow action with the Everyone rule there, and only after this Worker is deployed.
 
 ## Previews
 

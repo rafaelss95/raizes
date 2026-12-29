@@ -1,7 +1,9 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { AccessEmail } from '#source/client/access/access-client';
+import { findPerson } from '#source/client/family/family-store';
+import { peopleWithAccess } from '#source/client/family/people-list';
 import { escapedHtml } from '#source/client/page/dom';
-import { accessTexts, removeEmailText } from '#source/client/texts/access-texts';
+import { accessTexts, personOfEmailText, removeEmailText } from '#source/client/texts/access-texts';
 
 const SITE_LANGUAGE = 'pt-BR';
 
@@ -17,11 +19,13 @@ export function accessDialogHtml(): string {
       <p class="access-note" id="access-note">${accessTexts.note}</p>
       <form class="access-form" data-element="access-form" novalidate>
         <label class="access-label" for="access-email">${accessTexts.email}</label>
+        <input aria-describedby="access-hint access-status" autocapitalize="none" autocomplete="off" class="access-input" data-element="access-email" id="access-email" inputmode="email" maxlength="254" name="email" placeholder="${accessTexts.emailPlaceholder}" spellcheck="false" type="email" />
+        <label class="access-label" for="access-person">${accessTexts.person}</label>
         <div class="access-row">
-          <input aria-describedby="access-hint access-status" autocapitalize="none" autocomplete="off" class="access-input" data-element="access-email" id="access-email" inputmode="email" maxlength="254" name="email" placeholder="${accessTexts.emailPlaceholder}" spellcheck="false" type="email" />
+          <select class="access-input" data-element="access-person" id="access-person">${personOptionsHtml(null)}</select>
           <button class="access-button" data-tone="primary" type="submit">${accessTexts.allow}</button>
         </div>
-        <p class="access-note" id="access-hint">${accessTexts.emailHint} ${accessTexts.allowNote}</p>
+        <p class="access-note" id="access-hint">${accessTexts.emailHint} ${accessTexts.allowNote} ${accessTexts.personNote}</p>
       </form>
       <p aria-live="polite" class="access-status" data-element="access-status" id="access-status"></p>
       <h3 class="access-subtitle" id="access-list-title">${accessTexts.list}</h3>
@@ -68,7 +72,19 @@ function emailHtml(entry: AccessEmail): string {
   const action = entry.isAdministrator
     ? `<span class="access-badge">${accessTexts.administrator}</span>`
     : `<button aria-label="${escapedHtml(removeEmailText(entry.email))}" class="access-button" data-access-remove="${email}" data-tone="secondary" type="button">${accessTexts.remove}</button>`;
-  return `<li class="access-entry"><div class="access-person"><span class="access-address">${email}</span>${additionHtml(entry) ?? ''}</div>${action}</li>`;
+  const person = `<select aria-label="${escapedHtml(personOfEmailText(entry.email))}" class="access-input" data-access-person="${email}">${personOptionsHtml(entry.personId)}</select>`;
+  return `<li class="access-entry"><div class="access-person"><span class="access-address">${email}</span>${additionHtml(entry) ?? ''}${person}</div>${action}</li>`;
+}
+
+function personOptionsHtml(personId: string | null): string {
+  const linked = findPerson(personId);
+  const people = peopleWithAccess();
+  const listed = linked == null || people.includes(linked) ? people : [linked, ...people];
+  const options = listed.map(
+    ({ id, name }) =>
+      `<option${id === personId ? ' selected' : ''} value="${escapedHtml(id)}">${escapedHtml(name)}</option>`,
+  );
+  return `<option value="">${accessTexts.nobody}</option>${options.join('')}`;
 }
 
 function messageHtml(text: string): string {

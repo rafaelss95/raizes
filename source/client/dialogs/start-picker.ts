@@ -1,8 +1,10 @@
 import type { Person } from '#source/client/family/family-types';
+import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
 import {
   currentStartPersonId,
   hasChosenStart,
+  isViewerLinked,
   rememberViewer,
 } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';
@@ -10,16 +12,15 @@ import { currentViewerId } from '#source/client/app/viewer';
 import { isHidden } from '#source/client/controls/elements';
 import { showHint } from '#source/client/controls/messages';
 import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
-import { family } from '#source/client/family/family-store';
+import { family, findPerson } from '#source/client/family/family-store';
 import { comparePeople, isPersonMatch, personRowHtml } from '#source/client/family/people-list';
 import { elementOf } from '#source/client/page/dom';
-import { startPickerCopy } from '#source/client/texts/dialogs-texts';
+import { startPickerCopy, viewerText } from '#source/client/texts/dialogs-texts';
+
+const picker = { isAskingViewer: false };
 
 export function openStartPicker(): void {
-  elementOf('start-text', HTMLElement).textContent =
-    currentViewerId() == null ? startPickerCopy.whoAreYou : startPickerCopy.changePerson;
-  searchField().value = '';
-  drawPeople();
+  askFor(currentViewerId() == null);
   const dialog = startDialog();
   dialog.hidden = false;
   listElement().scrollTop = 0;
@@ -29,6 +30,10 @@ export function openStartPicker(): void {
 export function startStartPicker(): void {
   const dialog = startDialog();
   searchField().addEventListener('input', drawPeople);
+  elementOf('start-correction', HTMLElement).addEventListener('click', () => {
+    askFor(true);
+    dialog.focus({ preventScroll: true });
+  });
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) {
       closeStartPicker();
@@ -44,10 +49,24 @@ export function startStartPicker(): void {
   });
 }
 
+function askFor(isAskingViewer: boolean): void {
+  const viewer = findPerson(currentViewerId());
+  picker.isAskingViewer = isAskingViewer;
+  elementOf('start-text', HTMLElement).textContent = isAskingViewer
+    ? startPickerCopy.whoAreYou
+    : startPickerCopy.changePerson;
+  elementOf('start-viewer', HTMLElement).hidden = isAskingViewer;
+  elementOf('start-correction', HTMLElement).hidden = isViewerLinked();
+  elementOf('start-viewer-text', HTMLElement).textContent = viewerText(viewer?.name ?? '');
+  searchField().value = '';
+  drawPeople();
+}
+
 function choosePerson(id: string): void {
   hideDialog();
-  if (currentViewerId() == null) {
+  if (picker.isAskingViewer) {
     rememberViewer(id);
+    storeText(StorageKey.AUTHOR, null);
   }
   viewState.selectedId = null;
   pageAction('renderPanel')();
@@ -62,12 +81,11 @@ function closeStartPicker(): void {
 }
 
 function drawPeople(): void {
-  const isAnyoneAllowed = currentViewerId() != null;
   const searchText = searchField().value;
   const people = family().people.filter(
     (person) =>
       person.isPlaceholder !== true &&
-      (isAnyoneAllowed || person.isDeceased !== true) &&
+      (!picker.isAskingViewer || person.isDeceased !== true) &&
       isPersonMatch(person.id, searchText),
   );
   const buttons = people.toSorted(comparePeople).map((person) => personButton(person));

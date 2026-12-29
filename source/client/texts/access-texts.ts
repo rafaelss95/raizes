@@ -16,7 +16,10 @@ export const accessTexts = {
   failure: 'Não foi possível concluir agora. Tente novamente em instantes.',
   list: 'E-mails autorizados',
   loading: 'Carregando a lista…',
+  nobody: 'Sem pessoa ligada',
   note: 'Só os e-mails desta lista podem entrar no Raízes.',
+  person: 'Pessoa da árvore (opcional)',
+  personNote: 'Com a pessoa ligada, o site já abre reconhecendo quem entrou.',
   remove: 'Remover',
   retry: 'Tentar novamente',
   saving: 'Salvando…',
@@ -30,6 +33,16 @@ export function blockEmailText(email: string): string {
 
 export function blockedEmailText(email: string): string {
   return `O acesso de ${email} foi removido.`;
+}
+
+export function linkedPersonText(email: string, isLinked: boolean): string {
+  return isLinked
+    ? `Pessoa de ${email} salva. Vale na próxima vez que o site for aberto, em cerca de um minuto.`
+    : `${email} ficou sem pessoa ligada.`;
+}
+
+export function personOfEmailText(email: string): string {
+  return `Pessoa da árvore de ${email}`;
 }
 
 export function removeEmailText(email: string): string {

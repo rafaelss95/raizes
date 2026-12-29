@@ -1,9 +1,11 @@
+import type { JsonRecord } from '#source/infrastructure/json-values';
 import { accessTexts } from '#source/client/texts/access-texts';
 import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
 import { wireFields } from '#source/infrastructure/wire-format';
 
 const ACCESS_PATH = '/api/access';
 const EMAILS_PATH = '/api/access-emails';
+const VISITOR_WAIT_IN_MILLISECONDS = 4000;
 
 export async function canManageAccess(): Promise<boolean> {
   const { body } = await callApi(ACCESS_PATH);
@@ -21,18 +23,24 @@ export async function loadAccessEmails(): Promise<AccessList> {
     : { emails: [], failure: accessTexts.failure };
 }
 
-export async function allowEmail(email: string): Promise<AllowedAnswer> {
-  const { body, failure } = await callApi(EMAILS_PATH, {
-    body: JSON.stringify({ email }),
-    headers: { 'content-type': 'application/json' },
-    method: 'POST',
-  });
+export async function loadLinkedPersonId(): Promise<string | null> {
+  const signal = AbortSignal.timeout(VISITOR_WAIT_IN_MILLISECONDS);
+  const { body } = await callApi(ACCESS_PATH, { signal });
+  return textOrNull(valueAt(body, 'personId'));
+}
+
+export async function allowEmail(email: string, personId: string | null): Promise<AllowedAnswer> {
+  const { body, failure } = await callApi(EMAILS_PATH, jsonOptions('POST', { email, personId }));
   return { email: textOrNull(valueAt(body, 'email')) ?? email, failure };
 }
 
 export async function blockEmail(email: string): Promise<string | null> {
-  const path = `${EMAILS_PATH}/${encodeURIComponent(email)}`;
-  const { failure } = await callApi(path, { method: 'DELETE' });
+  const { failure } = await callApi(emailPath(email), { method: 'DELETE' });
+  return failure;
+}
+
+export async function linkPerson(email: string, personId: string | null): Promise<string | null> {
+  const { failure } = await callApi(emailPath(email), jsonOptions('PATCH', { personId }));
   return failure;
 }
 
@@ -46,6 +54,7 @@ function accessEmails(entry: unknown): ReadonlyArray<AccessEmail> {
           addedBy: textOrNull(valueAt(entry, 'addedBy')),
           email,
           isAdministrator: valueAt(entry, 'isAdministrator') === true,
+          personId: textOrNull(valueAt(entry, 'personId')),
         },
       ];
 }
@@ -68,6 +77,14 @@ async function callApi(path: string, options: RequestInit = {}): Promise<ApiAnsw
   }
 }
 
+function emailPath(email: string): string {
+  return `${EMAILS_PATH}/${encodeURIComponent(email)}`;
+}
+
+function jsonOptions(method: string, body: JsonRecord): RequestInit {
+  return { body: JSON.stringify(body), headers: { 'content-type': 'application/json' }, method };
+}
+
 function textOrNull(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
@@ -77,6 +94,7 @@ export type AccessEmail = {
   addedBy: string | null;
   email: string;
   isAdministrator: boolean;
+  personId: string | null;
 };
 
 type AccessList = { emails: ReadonlyArray<AccessEmail>; failure: string | null };

@@ -6,6 +6,8 @@ import {
   allowEmail,
   blockEmail,
   isAccessAdministrator,
+  linkedPersonId,
+  linkPerson,
   listAccessEmails,
 } from '#source/infrastructure/access-emails';
 import { receiveAttachment, sendAttachment } from '#source/infrastructure/attachments';
@@ -36,7 +38,10 @@ export async function handleApiRequest(
   const isAdministrator = isAccessAdministrator(environment, email);
   switch (`${request.method} ${pathname}`) {
     case `GET ${ACCESS_PATH}`:
-      return successResponse({ canManageAccess: isAdministrator });
+      return successResponse({
+        canManageAccess: isAdministrator,
+        personId: await linkedPersonId(environment, email),
+      });
     case `POST ${ATTACHMENTS_PATH}`:
       return receiveAttachment(environment, request);
     case `POST ${SUGGESTIONS_PATH}`:
@@ -63,6 +68,8 @@ function handleAccessEmails(
       return blockEmail(environment, listed);
     case 'GET false':
       return listAccessEmails(environment);
+    case 'PATCH true':
+      return linkPerson(environment, request, listed);
     case 'POST false':
       return allowEmail(environment, request, administrator);
   }
