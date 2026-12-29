@@ -1,0 +1,158 @@
+import type { BloodRelation } from '#source/client/family/blood-kinship';
+import { isViewer } from '#source/client/app/viewer';
+import { BloodKind, bloodRelation } from '#source/client/family/blood-kinship';
+import { personOf } from '#source/client/family/family-store';
+import { Heading, pathBetween } from '#source/client/family/kinship-path';
+import { firstName } from '#source/client/family/names';
+import {
+  areFormerSpouses,
+  byGender,
+  isFemale,
+  parentIds,
+  partnerIds,
+} from '#source/client/family/relatives';
+import { kinshipCopy } from '#source/client/texts/kinship-texts';
+
+const formerPartnerWords = new Map([
+  [BloodKind.CHILD, kinshipCopy.formerChildInLaw],
+  [BloodKind.SIBLING, kinshipCopy.formerSiblingInLaw],
+]);
+const partnerWords = new Map([
+  [BloodKind.CHILD, kinshipCopy.childInLaw],
+  [BloodKind.PARENT, kinshipCopy.stepparent],
+  [BloodKind.SIBLING, kinshipCopy.siblingInLaw],
+]);
+
+export function kinshipLabel(rootId: string, id: string): string {
+  if (id === rootId) {
+    return isViewer(id) ? kinshipCopy.viewer : kinshipCopy.root;
+  }
+  if (partnerIds(rootId).includes(id)) {
+    return partnerWord(rootId, id);
+  }
+  return bloodRelation(rootId, id)?.label ?? marriageLabel(rootId, id);
+}
+
+export function kinshipWithName(rootId: string, id: string): string {
+  const label = kinshipLabel(rootId, id);
+  const bridge = partnerIds(id).find((partner) => {
+    const ofBridge = kinshipLabel(rootId, partner);
+    return [true, false].some((isOfWoman) =>
+      label.endsWith(kinshipCopy.ofPerson('', isOfWoman, ofBridge)),
+    );
+  });
+  if (bridge == null || parentIds(rootId).includes(bridge)) {
+    return label;
+  }
+  const isLong = kinshipCopy.hasBridge(kinshipLabel(rootId, bridge));
+  return kinshipCopy.withName(label, isLong, firstName(bridge));
+}
+
+function isPartnership(first: string, second: string): boolean {
+  return personOf(first).partner === second || personOf(second).partner === first;
+}
+
+function labelThrough(rootId: string, middle: string, beginning: string | null): string {
+  const rest = partnerIds(rootId).includes(middle)
+    ? partnerKinWord(rootId, middle)
+    : kinshipLabel(rootId, middle);
+  const isVague = rest === kinshipCopy.relative || rest === kinshipCopy.relativeByMarriage;
+  return beginning == null || isVague
+    ? kinshipCopy.relativeByMarriage
+    : kinshipCopy.ofPerson(beginning, isFemale(middle), rest);
+}
+
+function marriageLabel(rootId: string, id: string): string {
+  return (
+    partnerOfRelative(rootId, id) ??
+    stepchildLabel(rootId, id) ??
+    relativeOfPartner(rootId, id) ??
+    relativeByMarriage(rootId, id)
+  );
+}
+
+function partnerKinWord(fromId: string, id: string): string {
+  if (areFormerSpouses(fromId, id)) {
+    return byGender(id, kinshipCopy.formerSpouse);
+  }
+  return byGender(id, isPartnership(fromId, id) ? kinshipCopy.companion : kinshipCopy.spouse);
+}
+
+function partnerOfRelative(rootId: string, id: string): string | null {
+  const relative = partnerIds(id)
+    .map((partner) => ({ partner, relation: bloodRelation(rootId, partner) }))
+    .find(({ relation }) => relation != null);
+  if (relative?.relation == null) {
+    return null;
+  }
+  const { partner, relation } = relative;
+  const words = areFormerSpouses(partner, id) ? formerPartnerWords : partnerWords;
+  const known = words.get(relation.kind);
+  return known == null
+    ? kinshipCopy.ofPerson(partnerKinWord(partner, id), isFemale(partner), relation.label)
+    : byGender(id, known);
+}
+
+function partnerWord(rootId: string, id: string): string {
+  if (areFormerSpouses(rootId, id)) {
+    return kinshipCopy.formerSpouseWord;
+  }
+  return isPartnership(rootId, id) ? byGender(id, kinshipCopy.companion) : kinshipCopy.spouseWord;
+}
+
+function relativeByMarriage(rootId: string, id: string): string {
+  const steps = pathBetween(rootId, id);
+  const cut = steps.findLastIndex((step) => step.heading === Heading.PARTNER);
+  const bridge = steps[cut]?.id;
+  const before = steps[cut - 1]?.id;
+  if (bridge == null || before == null) {
+    return kinshipCopy.relative;
+  }
+  return bridge === id
+    ? labelThrough(rootId, before, partnerKinWord(before, id))
+    : labelThrough(rootId, bridge, bloodRelation(bridge, id)?.label ?? null);
+}
+
+function relativeOfPartner(rootId: string, id: string): string | null {
+  const relative = partnerIds(rootId)
+    .map((partner) => ({ partner, relation: bloodRelation(partner, id) }))
+    .find(({ relation }) => relation != null);
+  if (relative?.relation == null) {
+    return null;
+  }
+  const { partner, relation } = relative;
+  return (
+    relativeOfPartnerWord(id, relation, areFormerSpouses(rootId, partner)) ??
+    kinshipCopy.ofPerson(relation.label, isFemale(partner), partnerKinWord(rootId, partner))
+  );
+}
+
+function relativeOfPartnerWord(
+  id: string,
+  { kind }: BloodRelation,
+  isFormer: boolean,
+): string | null {
+  switch (kind) {
+    case BloodKind.CHILD:
+    case BloodKind.OTHER:
+      return null;
+    case BloodKind.PARENT:
+      return byGender(id, isFormer ? kinshipCopy.formerParentInLaw : kinshipCopy.parentInLaw);
+    case BloodKind.SIBLING:
+      return byGender(id, isFormer ? kinshipCopy.formerSiblingInLaw : kinshipCopy.siblingInLaw);
+  }
+}
+
+function stepchildLabel(rootId: string, id: string): string | null {
+  const word = byGender(id, kinshipCopy.stepchild);
+  for (const partner of parentIds(id).flatMap((parent) => partnerIds(parent))) {
+    if (partner === rootId) {
+      return word;
+    }
+    const relation = bloodRelation(rootId, partner);
+    if (relation != null) {
+      return kinshipCopy.ofPerson(word, isFemale(partner), relation.label);
+    }
+  }
+  return null;
+}

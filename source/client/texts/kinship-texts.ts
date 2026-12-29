@@ -1,0 +1,57 @@
+const BRIDGE_PATTERN = / d[ao] /u;
+const ordinals = ['', 'primeiro', 'segundo', 'terceiro', 'quarto', 'quinto'];
+export const kinshipCopy = {
+  ancestors: [
+    { feminine: 'Mãe', masculine: 'Pai', neutral: 'Pai/Mãe' },
+    { feminine: 'Avó', masculine: 'Avô', neutral: 'Avô/Avó' },
+    { feminine: 'Bisavó', masculine: 'Bisavô', neutral: 'Bisavô/Bisavó' },
+    { feminine: 'Trisavó', masculine: 'Trisavô', neutral: 'Trisavô/Trisavó' },
+    { feminine: 'Tetravó', masculine: 'Tetravô', neutral: 'Tetravô/Tetravó' },
+  ],
+  aunts: [
+    { feminine: 'Tia', masculine: 'Tio', neutral: 'Tio/Tia' },
+    { feminine: 'Tia-avó', masculine: 'Tio-avô', neutral: 'Tio-avô/Tia-avó' },
+    { feminine: 'Tia-bisavó', masculine: 'Tio-bisavô', neutral: 'Tio-bisavô/Tia-bisavó' },
+  ],
+  childInLaw: { feminine: 'Nora', masculine: 'Genro', neutral: 'Genro/Nora' },
+  companion: { feminine: 'Companheira', masculine: 'Companheiro', neutral: 'Companheiro(a)' },
+  cousin: { feminine: 'Prima', masculine: 'Primo', neutral: 'Primo(a)' },
+  descendants: [
+    { feminine: 'Filha', masculine: 'Filho', neutral: 'Filho(a)' },
+    { feminine: 'Neta', masculine: 'Neto', neutral: 'Neto(a)' },
+    { feminine: 'Bisneta', masculine: 'Bisneto', neutral: 'Bisneto(a)' },
+    { feminine: 'Trineta', masculine: 'Trineto', neutral: 'Trineto(a)' },
+    { feminine: 'Tetraneta', masculine: 'Tetraneto', neutral: 'Tetraneto(a)' },
+  ],
+  distantAncestor: (depth: number): string => `Ascendente de ${depth}ª geração`,
+  distantAunt: (word: string, degree: number): string => `${word} de ${degree}º grau`,
+  distantDescendant: (depth: number): string => `Descendente de ${depth}ª geração`,
+  farDescendant: 'Descendente',
+  formerChildInLaw: { feminine: 'Ex-nora', masculine: 'Ex-genro', neutral: 'Ex-genro/Ex-nora' },
+  formerParentInLaw: { feminine: 'Ex-sogra', masculine: 'Ex-sogro', neutral: 'Ex-sogro(a)' },
+  formerSiblingInLaw: { feminine: 'Ex-cunhada', masculine: 'Ex-cunhado', neutral: 'Ex-cunhado(a)' },
+  formerSpouse: { feminine: 'Ex-esposa', masculine: 'Ex-marido', neutral: 'Ex-cônjuge' },
+  formerSpouseWord: 'Ex-cônjuge',
+  grade: (degree: number): string => ` de ${ordinals[degree] ?? `${degree}º`} grau`,
+  halfSibling: { feminine: 'Meia-irmã', masculine: 'Meio-irmão', neutral: 'Meio-irmão(ã)' },
+  hasBridge: (label: string): boolean => BRIDGE_PATTERN.test(label),
+  nephews: [
+    { feminine: 'Sobrinha', masculine: 'Sobrinho', neutral: 'Sobrinho(a)' },
+    { feminine: 'Sobrinha-neta', masculine: 'Sobrinho-neto', neutral: 'Sobrinho(a)-neto(a)' },
+  ],
+  ofPerson: (word: string, isOfWoman: boolean, other: string): string =>
+    `${word} ${isOfWoman ? 'da' : 'do'} ${other.toLowerCase()}`,
+  parentInLaw: { feminine: 'Sogra', masculine: 'Sogro', neutral: 'Sogro(a)' },
+  relative: 'Parente',
+  relativeByMarriage: 'Parente por afinidade',
+  root: 'Base da árvore',
+  sibling: { feminine: 'Irmã', masculine: 'Irmão', neutral: 'Irmão(ã)' },
+  siblingInLaw: { feminine: 'Cunhada', masculine: 'Cunhado', neutral: 'Cunhado(a)' },
+  spouse: { feminine: 'Esposa', masculine: 'Marido', neutral: 'Cônjuge' },
+  spouseWord: 'Cônjuge',
+  stepchild: { feminine: 'Enteada', masculine: 'Enteado', neutral: 'Enteado(a)' },
+  stepparent: { feminine: 'Madrasta', masculine: 'Padrasto', neutral: 'Padrasto/Madrasta' },
+  viewer: 'Você',
+  withName: (label: string, isLong: boolean, name: string): string =>
+    `${label}${isLong ? ',' : ''} ${name}`,
+};

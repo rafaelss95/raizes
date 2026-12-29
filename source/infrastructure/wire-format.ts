@@ -21,6 +21,7 @@ export enum SuggestionAction {
 export enum SuggestionKind {
   GENERAL = 'geral',
   HYPOTHESIS = 'hipotese',
+  PERSON = 'pessoa',
 }
 
 export enum SuggestionStatus {

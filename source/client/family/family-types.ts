@@ -51,6 +51,8 @@ export type Family = {
   description: string;
   documents: ReadonlyArray<FamilyDocument>;
   hypotheses: ReadonlyArray<Hypothesis>;
+  mapAreas: Readonly<Record<string, ReadonlyArray<string>>>;
+  mapReferences: ReadonlyArray<MapReference>;
   meetings: ReadonlyArray<Meeting>;
   people: ReadonlyArray<Person>;
   places: Readonly<Record<string, Place>>;
@@ -87,6 +89,8 @@ export type Hypothesis = {
   isClue: boolean;
   title: string;
 };
+
+export type MapReference = { name: string; position: readonly [number, number]; scale: number };
 
 export type Meeting = { father: string; mother: string; placeId: string; year?: string };
 

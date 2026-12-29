@@ -2,6 +2,8 @@ const BACK_CUBIC = 2.4;
 const BACK_SQUARE = 1.4;
 const CUBE = 3;
 const DOUBLE = 2;
+export const SMOOTH_EASING = 'cubic-bezier(.22,1,.36,1)';
+export const SPRING_EASING = 'cubic-bezier(.34,1.5,.64,1)';
 
 export function clamp(value: number, minimum = 0, maximum = 1): number {
   return Math.max(minimum, Math.min(maximum, value));

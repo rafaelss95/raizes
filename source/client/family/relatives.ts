@@ -81,9 +81,10 @@ function depthsFrom(
   const depths = new Map([[id, 0]]);
   for (const [current, depth] of depths) {
     for (const next of nextIds(current)) {
-      if (!depths.has(next)) {
-        depths.set(next, depth + 1);
+      if (depths.has(next)) {
+        continue;
       }
+      depths.set(next, depth + 1);
     }
   }
   return depths;

@@ -3,7 +3,11 @@
   "ignorePatterns": ["**/.wrangler/**", "**/coverage/**", "**/dist/**", "**/node_modules/**"],
   "overrides": [
     {
-      "files": ["source/client/motion/**/*.ts", "source/client/scenes/**/*.ts"],
+      "files": [
+        "source/client/motion/**/*.ts",
+        "source/client/scenes/**/*.ts",
+        "source/client/tree/**/*.ts"
+      ],
       "rules": { "no-magic-numbers": "off" }
     },
     {

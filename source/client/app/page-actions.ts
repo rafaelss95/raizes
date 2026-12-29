@@ -3,7 +3,7 @@ import { MissingActionError } from '#source/errors/missing-action-error';
 
 const registered: Partial<PageActions> = {};
 
-export function pageAction<Name extends keyof PageActions>(name: Name): PageActions[Name] {
+export function pageAction<T extends keyof PageActions>(name: T): PageActions[T] {
   const action = registered[name];
   if (action == null) {
     throw new MissingActionError(name);
@@ -18,30 +18,53 @@ export function registerPageActions(actions: Partial<PageActions>): void {
 export type NoticeUndo = () => void;
 
 export type PageActions = {
+  cancelDrag: () => void;
+  chosenSenderName: (form: string) => string;
+  clearFanFamily: () => void;
   closeSelects: () => void;
+  closeTimeline: () => void;
   confirmDiscard: (form: string, onDiscard: () => void) => boolean;
+  copyPersonLink: (id: string) => void;
   enhanceSelect: (select: HTMLSelectElement, isSearchable: boolean) => void;
+  enterView: () => void;
+  focusSenderName: (form: string) => void;
+  focusRoot: () => void;
+  frameView: () => void;
+  hasMapMoved: () => boolean;
+  highlightFanFamilies: () => void;
+  isFanFamilyChosen: () => boolean;
+  moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
   openBirthdays: () => void;
   openDocument: (id: string) => void;
   openDocumentList: () => void;
   openJourney: () => void;
   openKinship: (id: string | null) => void;
+  openListDialog: (id: string) => void;
   openPerson: (id: string) => void;
   openShare: () => void;
+  openStartPicker: () => void;
   openSuggestion: (personId: string | null) => void;
   openTimeline: () => void;
-  openTree3D: (id: string) => void;
+  openTree3D: (id: string | null) => void;
+  redrawWithMotion: (change: () => void) => void;
+  rememberSender: (form: string, author: string) => void;
   render: (shouldRefit: boolean) => void;
   renderPanel: () => void;
+  runSearch: () => void;
   selectPerson: (id: string) => void;
   setRootPerson: (id: string) => void;
+  setUpSender: (form: string) => void;
+  showHint: () => void;
   showNotice: (text: string, undo?: NoticeUndo) => void;
   showOpening: (onClose: () => void) => void;
   showToast: (text: string) => void;
-  switchView: (view: ViewId) => void;
+  switchView: (view: ViewId, isFlightSkipped?: boolean) => void;
   syncControls: () => void;
   syncScrollLock: () => void;
   syncSelects: () => void;
   updateFiltersBadge: () => void;
+  updateHighlight: () => void;
   viewAs: (id: string) => void;
+  viewScale: () => number;
+  zoomAt: (factor: number, x: number, y: number) => void;
 };

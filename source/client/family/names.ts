@@ -1,8 +1,11 @@
 import type { Person } from '#source/client/family/family-types';
 import { family, personOf } from '#source/client/family/family-store';
+import { cardCopy } from '#source/client/texts/card-texts';
 
 const DIACRITIC_PATTERN = /\p{Mark}/gu;
+const PARENTHESES_PATTERN = /\(.*?\)/gu;
 const PLACEHOLDER_PATTERN = /^(.*\d)\s*([^(]*?)\s*\(/u;
+const SPACES_PATTERN = /\s+/u;
 const SUFFIX = 'Filho';
 const nameParticles = new Set(['da', 'das', 'de', 'do', 'dos']);
 
@@ -12,7 +15,7 @@ export function firstName(id: string): string {
 
 export function initials(name: string): string {
   const words = name
-    .replaceAll(/\(.*?\)/gu, '')
+    .replaceAll(PARENTHESES_PATTERN, '')
     .split(' ')
     .filter((word) => word.length > 0);
   const first = words.at(0)?.charAt(0) ?? '';
@@ -20,8 +23,21 @@ export function initials(name: string): string {
   return `${first}${last}`.toUpperCase();
 }
 
+export function nameWithSurname(id: string): string {
+  const { givenName, surname } = splitName(personOf(id));
+  return [givenName, surname].filter((part) => part.length > 0).join(' ');
+}
+
 export function normalizedText(text: string): string {
   return text.normalize('NFD').replaceAll(DIACRITIC_PATTERN, '').toLowerCase();
+}
+
+export function shortPersonName(person: Person): string {
+  const { givenName, surname } = splitName(person);
+  if (surname.endsWith(SUFFIX)) {
+    return `${givenName} ${SUFFIX}`;
+  }
+  return person.isPlaceholder === true ? `${givenName}${cardCopy.toConfirm}` : givenName;
 }
 
 export function splitName(person: Person): SplitName {
@@ -29,7 +45,7 @@ export function splitName(person: Person): SplitName {
     const [, givenName = person.name, surname = ''] = PLACEHOLDER_PATTERN.exec(person.name) ?? [];
     return { givenName, surname };
   }
-  const words = person.name.split(/\s+/u);
+  const words = person.name.split(SPACES_PATTERN);
   const surnames = new Set(family().surnames);
   const firstSurname = words.findIndex((word, index) => index > 0 && surnames.has(word));
   if (firstSurname === -1) {

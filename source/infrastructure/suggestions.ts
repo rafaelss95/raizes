@@ -148,6 +148,7 @@ function hypothesisFrom(body: JsonRecord): Hypothesis | null {
       return null;
     case SuggestionKind.HYPOTHESIS:
       return hypothesisDetails(body);
+    case SuggestionKind.PERSON:
     case null:
       return null;
   }

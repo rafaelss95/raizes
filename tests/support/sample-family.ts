@@ -16,7 +16,7 @@ function person(id: string, name: string, changes: Partial<Person> = {}): Person
   };
 }
 
-const samplePeople: ReadonlyArray<Person> = [
+const samplePeople = [
   person('child', 'Ana Clara do Bosque Lago', {
     father: 'father',
     mother: 'mother',
@@ -58,7 +58,7 @@ const samplePeople: ReadonlyArray<Person> = [
     sex: Sex.FEMALE,
     spouses: ['grandfather'],
   }),
-];
+] as const;
 export const sampleFamily: Family = {
   branches: [
     {
@@ -80,6 +80,8 @@ export const sampleFamily: Family = {
   description: 'Sample family',
   documents: [],
   hypotheses: [],
+  mapAreas: {},
+  mapReferences: [],
   meetings: [],
   people: samplePeople,
   places: {},

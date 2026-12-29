@@ -47,5 +47,5 @@ test('splits a name into the given name and the last surname', () => {
     surname: 'Lago Filho',
   });
   expect(firstName('mother')).toBe('Clara');
-  expect(initials('Clara do Bosque')).toBe('CB');
+  expect(initials('Eva do Vale')).toBe('EV');
 });
