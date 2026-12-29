@@ -84,3 +84,11 @@ test('leaves the full screen when the button is pressed before the browser answe
   expect(exitFullscreen).toHaveBeenCalledOnce();
   expect(isFullScreen()).toBe(false);
 });
+
+test('leaves the full screen when the browser left it before it answered', async () => {
+  startSampleControls();
+  Object.assign(pageRoot(), { requestFullscreen: vi.fn<() => Promise<void>>() });
+  controlOf('full-screen-button').click();
+  await passTime(0);
+  expect(isFullScreen()).toBe(false);
+});

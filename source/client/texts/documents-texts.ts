@@ -12,7 +12,7 @@ export const documentTexts = {
   tryAgain: 'Tentar de novo',
 };
 export const possessiveWords = { feminine: 'Sua', masculine: 'Seu', neutral: 'Seu(sua)' };
-export const POSSESSIVE_PLURAL = 'Seus';
+export const possessivePlurals = { feminine: 'Suas', masculine: 'Seus' };
 
 export function isNamedKinship(label: string): boolean {
   return label.length > 0 && !UNNAMED_KINSHIP_PATTERN.test(label);

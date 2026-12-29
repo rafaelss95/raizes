@@ -153,3 +153,18 @@ test('keeps a file added while the others are sent', async () => {
   expect(controlOf('suggestion-message').value).toBe('');
   expect(controlOf('suggestion-modal').hidden).toBe(false);
 });
+
+test('leaves out a file removed while the others are sent', async () => {
+  openForm(true);
+  const request = stubApi(
+    { body: '{"id":"one"}' },
+    { body: '{"id":"two"}' },
+    { body: '{"ok":true}' },
+  );
+  attach(...files);
+  controlOf('suggestion-message').value = 'A story';
+  controlOf('suggestion-form').fire('submit');
+  rows().at(0)?.querySelector('button')?.fire('click');
+  await passTime(0);
+  expect(sentBody(request)).toMatchObject({ [wireFields.files]: [sentFile('two', picture)] });
+});

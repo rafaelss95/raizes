@@ -46,7 +46,7 @@ export function startAttachments(): void {
 export async function uploadAttachments(): Promise<AttachmentUpload> {
   const { files } = attached;
   for (const attachment of files) {
-    if (attachment.sentFile != null) {
+    if (attachment.sentFile != null || attachment.isRemoved) {
       continue;
     }
     const { file } = attachment;
@@ -66,13 +66,14 @@ export async function uploadAttachments(): Promise<AttachmentUpload> {
       [wireFields.size]: content.size,
     };
   }
-  return { files: files.map(({ sentFile }) => sentFile), refusal: null };
+  const kept = files.filter(({ isRemoved }) => !isRemoved);
+  return { files: kept.map(({ sentFile }) => sentFile), refusal: null };
 }
 
 function addFile(file: File): void {
   const row = attachmentRow(file);
   const photoAddress = isImageKind(file.type) ? URL.createObjectURL(file) : null;
-  const attachment: Attachment = { file, photoAddress, row, sentFile: null };
+  const attachment: Attachment = { file, isRemoved: false, photoAddress, row, sentFile: null };
   if (photoAddress != null) {
     showPhoto(row, photoAddress);
   }
@@ -146,6 +147,7 @@ function releasePhoto(photoAddress: string | null): void {
 }
 
 function removeAttachment(attachment: Attachment): void {
+  Object.assign(attachment, { isRemoved: true });
   attached.files = attached.files.filter((other) => other !== attachment);
   releasePhoto(attachment.photoAddress);
   if (isMotionReduced()) {
@@ -169,6 +171,7 @@ type AttachedFiles = { files: ReadonlyArray<Attachment> };
 
 type Attachment = {
   file: File;
+  isRemoved: boolean;
   photoAddress: string | null;
   row: HTMLElement;
   sentFile: JsonRecord | null;

@@ -40,7 +40,7 @@ test('speaks to the viewer about the owner', () => {
 test('joins two owners with the same kinship', () => {
   setViewer('child');
   const shared = { ...sampleDocument, partnerId: 'aunt', personId: 'aunt' };
-  expect(documentOwnerKinship(shared)).toBe('Seus tias');
+  expect(documentOwnerKinship(shared)).toBe('Suas tias');
 });
 
 test('lists the documents', () => {

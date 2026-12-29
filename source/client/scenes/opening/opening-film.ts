@@ -6,6 +6,7 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';
 import { isViewer } from '#source/client/app/viewer';
+import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { drawingScale } from '#source/client/scenes/camera/canvas-frame';
 import {
@@ -55,6 +56,7 @@ export function closeOpening(view: ViewId | null = null): void {
     if (view != null) {
       enterTree(view);
     }
+    returnFocus(opening);
     film.onClose?.();
     return;
   }
@@ -71,6 +73,7 @@ export function closeOpening(view: ViewId | null = null): void {
   afterAnimation(animation, finish).catch(finish);
   setTimeout(() => {
     enterTree(view);
+    returnFocus(opening);
     film.onClose?.();
   }, ARRIVAL_DELAY_IN_MILLISECONDS);
 }
@@ -103,7 +106,7 @@ export function showOpening(onClose: () => void): void {
     mark.hidden = false;
     waitForMark(elements, performance.now());
   }
-  opening.focus({ preventScroll: true });
+  focusDialog(opening);
 }
 
 export function startOpening(): void {

@@ -41,6 +41,9 @@ async function askBrowser(): Promise<void> {
   request.isPending = true;
   try {
     await (isEntering ? document.documentElement.requestFullscreen() : document.exitFullscreen());
+    if (isEntering && document.fullscreenElement == null) {
+      setFullScreen(false);
+    }
   } catch {
     ignoreFailure();
   }

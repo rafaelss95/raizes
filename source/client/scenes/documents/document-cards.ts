@@ -4,7 +4,7 @@ import { isViewer } from '#source/client/app/viewer';
 import { family, personOf } from '#source/client/family/family-store';
 import { kinshipLabel } from '#source/client/family/kinship';
 import { firstName, normalizedText } from '#source/client/family/names';
-import { byGender } from '#source/client/family/relatives';
+import { byGender, isFemale } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
 import {
   documentTexts,
@@ -13,7 +13,7 @@ import {
   ownerText,
   parentsText,
   pluralKinshipText,
-  POSSESSIVE_PLURAL,
+  possessivePlurals,
   possessiveWords,
 } from '#source/client/texts/documents-texts';
 
@@ -42,7 +42,7 @@ export function documentOwnerKinship({ partnerId, personId }: FamilyDocument): s
     return ownerText({
       kinship: pluralKinshipText(partnerKinship),
       ownerName,
-      possessive: POSSESSIVE_PLURAL,
+      possessive: pluralPossessive(personId, partnerId),
     });
   }
   return ownerText({ kinship, ownerName, possessive: byGender(personId, possessiveWords) });
@@ -81,6 +81,11 @@ function cardHtml(familyDocument: FamilyDocument, { height, note }: CardLook): s
 function documentsOf(id: string): ReadonlyArray<FamilyDocument> {
   const { documents } = family();
   return documents.filter(({ people }) => people.includes(id));
+}
+
+function pluralPossessive(personId: string, partnerId = ''): string {
+  const areWomen = isFemale(personId) && isFemale(partnerId);
+  return areWomen ? possessivePlurals.feminine : possessivePlurals.masculine;
 }
 
 type CardLook = { height: number; note: string };
