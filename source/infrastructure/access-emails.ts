@@ -4,7 +4,7 @@ import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { normalizedEmail } from '#source/infrastructure/email';
 import { HttpStatus } from '#source/infrastructure/http-status';
-import { cleanText, parsedJson, valueAt } from '#source/infrastructure/json-values';
+import { cleanText, isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
 import { successResponse } from '#source/infrastructure/responses';
 import { KeyPrefix } from '#source/infrastructure/wire-format';
 
@@ -64,8 +64,9 @@ export async function allowEmail(
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.alreadyAllowed);
   }
   const entry = { addedAt: new Date().toISOString(), addedBy: administrator };
+  const personId = await storeLink(environment, email, valueAt(body, 'personId'));
   await environment.SUGESTOES.put(`${KeyPrefix.ACCESS}${email}`, JSON.stringify(entry));
-  return successResponse({ email, personId: await storeLink(environment, email, body) });
+  return successResponse({ email, personId });
 }
 
 export async function blockEmail(environment: Environment, text: string): Promise<Response> {
@@ -84,7 +85,13 @@ export async function linkPerson(
   text: string,
 ): Promise<Response> {
   const email = requiredEmail(text);
-  const personId = await storeLink(environment, email, await sentBody(request));
+  const body = await sentBody(request);
+  const sentId = valueAt(body, 'personId');
+  const isUnlink = sentId == null && isRecord(body) && 'personId' in body;
+  if (!isUnlink && typeof sentId !== 'string') {
+    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
+  }
+  const personId = await storeLink(environment, email, sentId);
   return successResponse({ email, personId });
 }
 
@@ -127,19 +134,24 @@ function requiredEmail(text: string): string {
 }
 
 async function sentBody(request: Request): Promise<unknown> {
-  if (!(request.headers.get('content-type') ?? '').startsWith(JSON_TYPE)) {
+  const mediaType = (request.headers.get('content-type') ?? '').toLowerCase();
+  if (!mediaType.startsWith(JSON_TYPE)) {
     throw new RefusalError(HttpStatus.WRONG_KIND, copy.text.invalidSubmission);
   }
-  return parsedJson(await request.text());
+  const body = parsedJson(await request.text());
+  if (body == null) {
+    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
+  }
+  return body;
 }
 
 async function storeLink(
   environment: Environment,
   email: string,
-  body: unknown,
+  sentId: unknown,
 ): Promise<string | null> {
   const key = `${KeyPrefix.ACCESS_PERSON}${email}`;
-  const personId = cleanText(valueAt(body, 'personId'), PERSON_ID_LENGTH);
+  const personId = cleanText(sentId, PERSON_ID_LENGTH);
   if (personId.length === 0) {
     await environment.SUGESTOES.delete(key);
     return null;

@@ -10,6 +10,7 @@ import { closeSelects, syncSelects } from '#source/client/controls/select-menu';
 import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { confirmDiscard, rememberFormValues } from '#source/client/dialogs/discard-confirmation';
 import { hideHypotheses, returnToHypotheses } from '#source/client/dialogs/list-dialogs';
+import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
 import { listenToFormDialog } from '#source/client/forms/form-dialog';
 import { showFormError, showFormStatus } from '#source/client/forms/form-status';
 import {
@@ -26,7 +27,7 @@ import { SuggestionAction, SuggestionKind, wireFields } from '#source/infrastruc
 const APPROVAL: string = SuggestionAction.APPROVE;
 const FORM = 'hypothesis';
 const SPACE_PATTERN = /\s+/gu;
-const review: Review = { hypothesis: null };
+const review: Review = { hypothesis: null, isFromList: false };
 
 export function startHypothesisForm(): void {
   const rows = [
@@ -41,8 +42,13 @@ export function startHypothesisForm(): void {
       closeReview();
     }
   };
+  const closeForAddress = (): void => {
+    if (!confirmDiscard(FORM, leaveForAddress)) {
+      leaveForAddress();
+    }
+  };
   registerWindow(WindowName.HYPOTHESIS, {
-    close: closeWithQuestion,
+    close: closeForAddress,
     open: (id) => {
       rows
         .find(({ dataset }) => dataset.hypothesisId === id)
@@ -85,8 +91,16 @@ function closeReview(): void {
   closeSelects();
   reviewDialog().hidden = true;
   closedWindow(WindowName.HYPOTHESIS);
-  returnToHypotheses();
+  if (review.isFromList) {
+    returnToHypotheses();
+  }
+  syncScrollLock();
   returnFocus(reviewDialog());
+}
+
+function leaveForAddress(): void {
+  review.isFromList = false;
+  closeReview();
 }
 
 function hypothesisOf(row: HTMLElement): ReviewedHypothesis {
@@ -112,6 +126,7 @@ function messageField(): HTMLTextAreaElement {
 
 function openReview(hypothesis: ReviewedHypothesis, button: HTMLElement): void {
   review.hypothesis = hypothesis;
+  review.isFromList = !isHidden(elementOf('hypotheses-modal', HTMLElement));
   openedWindow(WindowName.HYPOTHESIS, hypothesis.id);
   hideHypotheses();
   elementOf('hypothesis-branch', HTMLElement).textContent = hypothesis.branch;
@@ -176,6 +191,6 @@ function syncDetailLabel(): void {
     : hypothesisCopy.requiredDetails;
 }
 
-type Review = { hypothesis: ReviewedHypothesis | null };
+type Review = { hypothesis: ReviewedHypothesis | null; isFromList: boolean };
 
 type ReviewedHypothesis = { branch: string; id: string; isInTree: boolean; title: string };

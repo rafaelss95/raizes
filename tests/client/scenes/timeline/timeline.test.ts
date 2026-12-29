@@ -97,6 +97,12 @@ test('keeps the place that only one of the couple tells', () => {
   ]);
 });
 
+test('does not borrow the place of a marriage with another date', () => {
+  setFamily(familyWith('grandmother', { marriage: '07/08/1955, Vila Nova/XX' }));
+  const marriages = collectFacts().filter(({ kind }) => kind === FactKind.MARRIAGE);
+  expect(marriages.map(({ place }) => place)).toStrictEqual(['']);
+});
+
 test('does not choose between two partners', () => {
   setFamily(familyWith('father', { marriage: '05/06/1990' }));
   expect(collectFacts().some(({ year }) => year === 1990)).toBe(false);

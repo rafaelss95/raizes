@@ -106,13 +106,25 @@ function fullestDate(texts: ReadonlyArray<string | undefined>): FactDate | null 
   if (date == null) {
     return null;
   }
-  const withPlace = dates.find(({ place, year }) => place.length > 0 && year === date.year);
-  return { ...date, place: withPlace?.place ?? '' };
+  const withPlace = dates.find((other) => other.place.length > 0 && isSameDate(date, other));
+  return { ...date, place: date.place || (withPlace?.place ?? '') };
 }
 
 function isLaterInTree(id: string, partner: string): boolean {
   const { people } = family();
   return people.find((person) => person.id === id || person.id === partner)?.id === partner;
+}
+
+function isSameDate(one: FactDate, other: FactDate): boolean {
+  return (
+    one.year === other.year &&
+    isSameOrUnknown(one.month, other.month) &&
+    isSameOrUnknown(one.day, other.day)
+  );
+}
+
+function isSameOrUnknown(one: number, other: number): boolean {
+  return one === other || one === 0 || other === 0;
 }
 
 function personFacts(person: Person): ReadonlyArray<Fact> {

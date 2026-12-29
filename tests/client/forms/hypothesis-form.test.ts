@@ -1,4 +1,5 @@
 import { beforeEach, expect, test } from 'vitest';
+import { showWindows, WindowName } from '#source/client/app/open-windows';
 import { formCopy, hypothesisCopy } from '#source/client/texts/forms-texts';
 import {
   controlOf,
@@ -112,4 +113,19 @@ test('leaves alone another review that opened while the last one is sent', async
   await passTime(0);
   expect(controlOf('hypothesis-modal').hidden).toBe(false);
   expect(controlOf('hypothesis-name').textContent).toBe('Born in 1930');
+});
+
+test('goes back to the page when the review did not come from the list', () => {
+  pressPageKey('Escape');
+  showWindows(new Map([[WindowName.HYPOTHESIS, 'outside']]));
+  expect(controlOf('hypothesis-modal').hidden).toBe(false);
+  controlOf('hypothesis-cancel').click();
+  expect(controlOf('hypotheses-modal').hidden).toBe(true);
+});
+
+test('leaves the list closed when the address goes back past it', () => {
+  controlOf('row-outside').click();
+  showWindows(new Map());
+  expect(controlOf('hypothesis-modal').hidden).toBe(true);
+  expect(controlOf('hypotheses-modal').hidden).toBe(true);
 });

@@ -1,6 +1,6 @@
 import type { Camera } from '#source/client/scenes/tree-3d/camera';
 import type { TreePerson } from '#source/client/scenes/tree-3d/tree-types';
-import { openedWindow, WindowName } from '#source/client/app/open-windows';
+import { openedWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
 import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
@@ -18,7 +18,8 @@ const REST_IN_MILLISECONDS = 4500;
 export function chooseInTree(id: string | null): void {
   const opened = currentTree();
   const chosen = opened?.tree.people.find((person) => person.id === id) ?? null;
-  if (opened == null || (id != null && chosen == null)) {
+  const isClosing = !openWindows().has(WindowName.TREE_3D);
+  if (opened == null || isClosing || (id != null && chosen == null)) {
     return;
   }
   opened.chosen = chosen;

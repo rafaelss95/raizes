@@ -6,6 +6,7 @@ import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR, windowsIn } from '#source/client/app/window-address';
 import { allBranchIds } from '#source/client/family/branches';
 import { family, isKnownPerson } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
 
 enum AddressKey {
   BRANCHES = 'branches',
@@ -18,7 +19,8 @@ enum AddressKey {
 }
 
 const DEFAULT_REACH = Reach.DIRECT;
-const legendFilters = new Set(['deceased', 'family', 'green', 'indexed']);
+const INDEXED_FILTER = 'indexed';
+const legendFilters = new Set(['deceased', 'family', 'green', INDEXED_FILTER]);
 
 export function addressOf(state: AddressState): string {
   const { branches, hasDetails, legendFilter, personId, reach, rootId, view, windows } = state;
@@ -43,12 +45,11 @@ export function addressState(search: string): AddressState {
   const parameters = new URLSearchParams(search);
   const rootId = parameters.get(AddressKey.START);
   const personId = parameters.get(AddressKey.PERSON);
-  const legend = parameters.get(AddressKey.LEGEND);
   const reach = parameters.get(AddressKey.REACH);
   return {
     branches: branchesIn(parameters.get(AddressKey.BRANCHES)),
     hasDetails: parameters.has(AddressKey.DETAILS),
-    legendFilter: legend != null && legendFilters.has(legend) ? legend : null,
+    legendFilter: legendIn(parameters.get(AddressKey.LEGEND)),
     personId: isKnownPerson(personId) ? personId : null,
     reach: Object.values(Reach).find((option) => option === reach) ?? DEFAULT_REACH,
     rootId: isKnownPerson(rootId) ? rootId : currentStartPersonId(),
@@ -94,6 +95,12 @@ function encodedValue(value: string): string {
 
 function isUsualStart(rootId: string): boolean {
   return rootId === family().startPersonId && rootId === currentStartPersonId();
+}
+
+function legendIn(text: string | null): string | null {
+  const isInUse =
+    text !== INDEXED_FILTER || family().people.some(({ proof }) => proof === Proof.INDEXED);
+  return text != null && isInUse && legendFilters.has(text) ? text : null;
 }
 
 function viewIn(text: string | null): ViewId {

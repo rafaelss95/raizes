@@ -10,7 +10,10 @@ const valueSuffixes = ['action', 'message', 'person', 'sender', 'sender-other'] 
 export function confirmDiscard(form: string, onDiscard: () => void): boolean {
   const dialog = confirmDialog();
   const snapshot = snapshots.get(form);
-  if (!isHidden(dialog) || snapshot == null || formValues(form) === snapshot) {
+  if (!isHidden(dialog)) {
+    return true;
+  }
+  if (snapshot == null || formValues(form) === snapshot) {
     return false;
   }
   pending.discard = onDiscard;

@@ -44,7 +44,8 @@ function ancestorOnPath(from: string, target: string, distance: number): string 
   const [id = from] =
     [...ancestorDepths(from)].find(
       ([ancestorId, depth]) =>
-        depth === distance && ancestorDepthsWithSiblings(ancestorId).has(target),
+        depth === distance &&
+        ancestorDepthsWithSiblings(ancestorId).get(target) === COUSIN_GENERATION_COUNT,
     ) ?? [];
   return id;
 }

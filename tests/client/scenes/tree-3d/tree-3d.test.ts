@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import { openWindows } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { setFamily } from '#source/client/family/family-store';
 import {
@@ -12,6 +13,7 @@ import {
 import { limbMesh } from '#source/client/scenes/tree-3d/limb-mesh';
 import { skies, skyAt } from '#source/client/scenes/tree-3d/sky';
 import { closeTree3D, isTree3DOpen } from '#source/client/scenes/tree-3d/tree-3d';
+import { chooseInTree } from '#source/client/scenes/tree-3d/tree-flight';
 import { treeLights } from '#source/client/scenes/tree-3d/tree-lights';
 import { personSpots, shownNames } from '#source/client/scenes/tree-3d/tree-names';
 import { buildTree3D, peopleInTree3D } from '#source/client/scenes/tree-3d/tree-shape';
@@ -183,6 +185,18 @@ test('says when the device has no 3D graphics', () => {
   FakeCanvas.failingKind = 'webgl2';
   pageAction('openTree3D')(null);
   expect(controlOf('notice-text').textContent).toBe(deviceLimitText(DIMENSION_COUNT));
+});
+
+test('frees the first tree when it opens at another person', () => {
+  openGrownTree({ id: 'aunt' });
+  pageAction('openTree3D')('father');
+  expect(openedTree().chosen?.id).toBe('father');
+  expect(FakeCanvas.graphics.calls).toContain('loseContext');
+  closeTree3D();
+  chooseInTree(null);
+  expect(openWindows().size).toBe(0);
+  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
+  expect(isTree3DOpen()).toBe(false);
 });
 
 type GrownScene = Parameters<typeof personSpots>[0];

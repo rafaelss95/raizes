@@ -128,3 +128,14 @@ test('surrounds a person without known parents with light', async () => {
   expect(pageElement('opening-number').textContent).toBe('');
   expect(pageElement('opening-end').classList.contains('ready')).toBe(true);
 });
+
+test('stays open when it opens again while it closes', async () => {
+  openPage();
+  closeOpening();
+  await passTime(100);
+  showOpening(onClose);
+  await passTime(1000);
+  expect(pageElement('opening').hidden).toBe(false);
+  expect(openingPersonId()).toBe('child');
+  expect(onClose).not.toHaveBeenCalled();
+});

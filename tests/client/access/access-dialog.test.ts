@@ -116,6 +116,7 @@ test('goes back to the saved person when the change fails or comes too soon', as
   choosePerson(RELATIVE_EMAIL, 'father');
   expect(personSelect(RELATIVE_EMAIL).value).toBe('');
   await waitForAnswer();
+  expect(personSelect(RELATIVE_EMAIL).value).toBe('aunt');
   serveFailure();
   choosePerson(RELATIVE_EMAIL, 'father');
   await waitForAnswer();

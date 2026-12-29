@@ -41,10 +41,11 @@ const PHONE_WIDTH_IN_PIXELS = 720;
 const SEEN_TEXT = 'seen';
 const STILL_TIME_AFTER_ARRIVAL_IN_SECONDS = 3;
 const film: OpeningFilm = {
+  arrivalTimer: 0,
   elapsed: 0,
   footer: null,
-  isLeaving: false,
   lastFrame: 0,
+  leaving: null,
   onClose: null,
   pace: { sharpness: 2, slowFrameCount: 0 },
   request: 0,
@@ -54,7 +55,7 @@ const film: OpeningFilm = {
 export function closeOpening(view: ViewId | null = null): void {
   const elements = openingElements();
   const { opening } = elements;
-  if (!isShown(opening) || film.isLeaving) {
+  if (!isShown(opening) || film.leaving != null) {
     return;
   }
   closedWindow(WindowName.OPENING);
@@ -67,22 +68,26 @@ export function closeOpening(view: ViewId | null = null): void {
     film.onClose?.();
     return;
   }
-  film.isLeaving = true;
   const place = `${String(opening.clientWidth / 2)}px ${String(opening.clientHeight * 0.7)}px`;
   const animation = opening.animate(
     [{ clipPath: `circle(150% at ${place})` }, { clipPath: `circle(0% at ${place})` }],
     { duration: 820, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' },
   );
+  film.leaving = animation;
   const finish = (): void => {
-    finishOpening(elements);
-    animation.cancel();
+    if (film.leaving === animation) {
+      finishOpening(elements);
+      animation.cancel();
+    }
   };
   afterAnimation(animation, finish).catch(finish);
-  setTimeout(() => {
-    enterTree(view);
-    returnFocus(opening);
-    film.onClose?.();
-  }, ARRIVAL_DELAY_IN_MILLISECONDS);
+  film.arrivalTimer = Number(
+    setTimeout(() => {
+      enterTree(view);
+      returnFocus(opening);
+      film.onClose?.();
+    }, ARRIVAL_DELAY_IN_MILLISECONDS),
+  );
 }
 
 export function openingPersonId(): string | null {
@@ -93,6 +98,7 @@ export function showOpening(onClose: () => void): void {
   const elements = openingElements();
   const { canvas, caption, end, enter, extra, mark, opening, sentence } = elements;
   const id = currentStartPersonId();
+  stopLeaving();
   opening.hidden = false;
   openedWindow(WindowName.OPENING);
   film.footer = measuredFooter(elements, id);
@@ -135,7 +141,7 @@ export function startOpening(): void {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       closeOpening();
-    } else if (event.key === 'Tab' && isShown(elements.opening) && !film.isLeaving) {
+    } else if (event.key === 'Tab' && isShown(elements.opening) && film.leaving == null) {
       moveFocusInside(elements.opening, event);
     }
   });
@@ -157,7 +163,7 @@ function finishOpening({ mark, opening }: OpeningElements): void {
   Object.assign(mark, { hidden: true });
   Object.assign(opening, { hidden: true });
   film.scene = null;
-  film.isLeaving = false;
+  film.leaving = null;
 }
 
 function narrate(elements: OpeningElements, scene: OpeningScene, time: number): void {
@@ -225,6 +231,14 @@ function showFrame(elements: OpeningElements, scene: OpeningScene, time: number)
   narrate(elements, scene, time);
 }
 
+function stopLeaving(): void {
+  const { leaving } = film;
+  film.leaving = null;
+  clearTimeout(film.arrivalTimer);
+  cancelAnimationFrame(film.request);
+  leaving?.cancel();
+}
+
 function waitForMark(elements: OpeningElements, beginning: number): void {
   film.request = requestAnimationFrame((now) => {
     if (film.scene == null) {
@@ -258,10 +272,11 @@ function writeCount(number: HTMLElement, count: number | null): void {
 }
 
 type OpeningFilm = {
+  arrivalTimer: number;
   elapsed: number;
   footer: number | null;
-  isLeaving: boolean;
   lastFrame: number;
+  leaving: Animation | null;
   onClose: (() => void) | null;
   pace: FramePace;
   request: number;

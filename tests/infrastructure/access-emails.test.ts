@@ -136,3 +136,20 @@ test('hides the list from everyone else', async () => {
   expect(added.response.status).toBe(HttpStatus.UNAUTHORIZED);
   expect([...store.entries.keys()].some((key) => key.includes(NEW_EMAIL))).toBe(false);
 });
+
+test.each(['{', '{}', '{"personId":7}', 'null'])(
+  'keeps the link when it receives %s',
+  async (body) => {
+    const store = memoryStore();
+    const path = `${EMAILS_PATH}/${RELATIVE_EMAIL}`;
+    await callWorker(store, 'PATCH', path, {
+      ...administrator,
+      body: '{"personId":"aunt"}',
+      headers: { 'content-type': 'Application/JSON' },
+    });
+    const wrong = await callWorker(store, 'PATCH', path, { ...administrator, body, headers });
+    const relative = await callWorker(store, 'GET', ACCESS_PATH);
+    expect(wrong.response.status).toBe(HttpStatus.BAD_REQUEST);
+    expect(relative.body).toMatchObject({ personId: 'aunt' });
+  },
+);

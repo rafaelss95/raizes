@@ -273,6 +273,8 @@ test('ignores a document that does not exist', async () => {
 
 test('closes the list by its button, outside of it and by the keyboard', async () => {
   await openPage();
+  pressKey('Escape');
+  await passTime(500);
   const list = pageElement('documents-modal');
   pageAction('openDocumentList')();
   pageElement('documents-body').fire('click');

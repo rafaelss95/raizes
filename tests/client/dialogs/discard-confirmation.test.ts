@@ -1,4 +1,5 @@
 import { beforeEach, expect, test } from 'vitest';
+import { showWindows } from '#source/client/app/open-windows';
 import { controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
@@ -49,5 +50,13 @@ test('asks with Escape and keeps the text with another', () => {
   expect(controlOf('confirm-modal').hidden).toBe(false);
   pressPageKey('Escape');
   expect(controlOf('confirm-modal').hidden).toBe(true);
+  expect(controlOf('suggestion-modal').hidden).toBe(false);
+});
+
+test('keeps the form open when the address asks to close it again', () => {
+  controlOf('suggestion-message').value = 'A story';
+  showWindows(new Map());
+  showWindows(new Map());
+  expect(controlOf('confirm-modal').hidden).toBe(false);
   expect(controlOf('suggestion-modal').hidden).toBe(false);
 });

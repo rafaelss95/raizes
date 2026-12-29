@@ -72,6 +72,8 @@ export function openAccessDialog(): void {
   run(screen, accessTexts.loading, loadList);
 }
 
+const check = { count: 0 };
+
 export function startAccessDialog(): void {
   registerWindow(WindowName.ACCESS, {
     close: closeAccessDialogs,
@@ -143,6 +145,7 @@ function chosenPersonId({ value }: HTMLSelectElement): string | null {
 }
 
 function closeAccessDialogs(): void {
+  check.count += 1;
   closedWindow(WindowName.ACCESS);
   for (const dialog of document.querySelectorAll<HTMLDialogElement>('.access-dialog')) {
     dialog.close();
@@ -199,7 +202,12 @@ async function removeEmail(screen: AccessScreen, email: string): Promise<void> {
 }
 
 async function openForAdministrator(): Promise<void> {
+  check.count += 1;
+  const { count } = check;
   const isAdministrator = await canManageAccess();
+  if (count !== check.count) {
+    return;
+  }
   if (isAdministrator && openWindows().has(WindowName.ACCESS)) {
     openAccessDialog();
   } else {
@@ -226,6 +234,7 @@ async function savePerson(screen: AccessScreen, change: PersonChange): Promise<v
     return;
   }
   screen.emails.set(entry.email, entry);
+  select.value = entry.personId ?? '';
   showStatus(screen, linkedPersonText(entry.email, entry.personId != null), StatusTone.SUCCESS);
 }
 

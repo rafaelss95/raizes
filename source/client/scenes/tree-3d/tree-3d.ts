@@ -83,8 +83,10 @@ function graphicsFor(tree: Tree3D): TreeGraphics | null {
 
 function openTree3D(id: string | null): void {
   const viewer = treeViewer();
-  opening.focusBefore = document.activeElement;
-  if (opening.closing != null) {
+  if (!viewer.contains(document.activeElement)) {
+    opening.focusBefore = document.activeElement;
+  }
+  if (currentTree() != null || opening.closing != null) {
     releaseTree();
   }
   viewer.hidden = false;

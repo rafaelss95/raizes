@@ -10,6 +10,7 @@ import {
 import { loadStartPerson } from '#source/client/app/start-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -54,7 +55,7 @@ test.each<ChangedAddress>([
   { changes: { reach: Reach.GREAT_UNCLES }, search: '?view=canopy&reach=greatUncles' },
   { changes: { branches: ['lago'] }, search: '?view=canopy&branches=lago' },
   { changes: { hasDetails: true }, search: '?view=canopy&details' },
-  { changes: { legendFilter: 'indexed' }, search: '?view=canopy&legend=indexed' },
+  { changes: { legendFilter: 'family' }, search: '?view=canopy&legend=family' },
 ])('writes and reads $search', ({ changes, search }) => {
   const state = { ...defaults, ...changes };
   expect(addressOf(state)).toBe(search);
@@ -86,6 +87,7 @@ test.each([
   '?reach=everyone',
   '?branches=unknown',
   '?branches=',
+  '?legend=indexed',
   '?legend=red',
   '?other=value',
   '',
@@ -131,6 +133,14 @@ test('has no person to show when the focus is on the start person', () => {
   viewState.focusedId = 'child';
   viewState.view = ViewId.FAMILY;
   expect(shownPersonId()).toBeNull();
+});
+
+test('reads the filter of the indexed records when someone has one', () => {
+  const people = sampleFamily.people.map((person) =>
+    Object.assign(structuredClone(person), { proof: Proof.INDEXED }),
+  );
+  setFamily({ ...sampleFamily, people });
+  expect(addressState('?legend=indexed').legendFilter).toBe('indexed');
 });
 
 type ChangedAddress = { changes: Partial<AddressState>; search: string };
