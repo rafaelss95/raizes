@@ -1,0 +1,97 @@
+#views {
+  background-color: var(--subtle);
+  border-radius: var(--radius-12);
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: var(--space-3);
+  position: relative;
+
+  @media (--desktop) {
+    margin: 0.5rem auto 0;
+    max-width: 38.75rem;
+  }
+
+  @media (--phone) {
+    margin: 0.625rem 0 0;
+  }
+}
+
+#views button {
+  align-items: center;
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-9);
+  color: var(--text-soft);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-12-5);
+  font-weight: 500;
+  gap: var(--space-3);
+  justify-content: center;
+  line-height: var(--line-height-15-pixels);
+  min-height: 3.125rem;
+  padding: var(--space-4) var(--space-2);
+  position: relative;
+  transition: background-color var(--duration-200) ease, box-shadow var(--duration-200) ease, color var(--duration-200) ease;
+}
+
+#views button svg {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-420) var(--ease-spring);
+  }
+}
+
+#views button:active svg,
+#views button[aria-pressed='true']:active svg {
+  transform: scale(0.88);
+}
+
+#views button:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.0625rem;
+}
+
+#views button:hover {
+  @media (hover: hover) {
+    background-color: color-mix(in srgb, var(--surface) 55%, transparent);
+    color: var(--text);
+  }
+}
+
+#views button[aria-pressed='true'] {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#views button[aria-pressed='true'] svg {
+  transform: translateY(-0.0625rem) scale(1.12);
+}
+
+#views button[aria-pressed='true'],
+html[data-theme='dark'] #views button[aria-pressed='true'] {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+#views::before {
+  background-color: var(--surface);
+  border-radius: var(--radius-9);
+  bottom: 0.1875rem;
+  box-shadow: 0 0.0625rem 0.25rem var(--black-16);
+  content: '';
+  left: 0.1875rem;
+  position: absolute;
+  top: 0.1875rem;
+  transform: translateX(calc(var(--chosen-index, 0) * (100% + 0.125rem)));
+  width: calc((100% - 0.875rem) / 5);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-460) var(--ease-soft-spring);
+  }
+}
+
+html[data-theme='dark'] #views::before {
+  background-color: var(--slate);
+}

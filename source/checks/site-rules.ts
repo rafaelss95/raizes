@@ -8,7 +8,7 @@ const ROBOTS_PATH = 'robots.txt';
 const encryptedHeader = Buffer.from('\0GITCRYPT\0', 'latin1');
 const requiredTexts = [
   { path: HEADERS_PATH, text: 'X-Robots-Tag: noindex, nofollow' },
-  { path: PAGE_PATH, text: '<meta name="robots" content="noindex, nofollow"' },
+  { path: PAGE_PATH, text: 'content="noindex, nofollow"' },
   { path: ROBOTS_PATH, text: 'Disallow: /' },
 ] as const;
 
@@ -28,13 +28,13 @@ export function lockedFileProblems(files: ReadonlyArray<SiteFile>): ReadonlyArra
 }
 
 export function placeholderProblems(
-  hasFamilyPage: boolean,
+  hasFamily: boolean,
   isPlaceholderAllowed: boolean,
 ): ReadonlyArray<string> {
-  return hasFamilyPage || isPlaceholderAllowed
+  return hasFamily || isPlaceholderAllowed
     ? []
     : [
-        `${PAGE_PATH} does not exist, so the build would publish the placeholder page. Set ${PLACEHOLDER_VARIABLE}=${PLACEHOLDER_ALLOWED} only for a build that is never deployed`,
+        `The family file is missing or still encrypted, so the build would publish the placeholder page. Set ${PLACEHOLDER_VARIABLE}=${PLACEHOLDER_ALLOWED} only for a build that is never deployed`,
       ];
 }
 

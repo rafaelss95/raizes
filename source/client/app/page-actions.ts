@@ -66,5 +66,5 @@ export type PageActions = {
   updateHighlight: () => void;
   viewAs: (id: string) => void;
   viewScale: () => number;
-  zoomAt: (factor: number, x: number, y: number) => void;
+  zoomAt: (factor: number, x: number, y: number, shouldAnimate?: boolean) => void;
 };

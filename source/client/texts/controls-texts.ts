@@ -1,0 +1,30 @@
+export const controlsCopy = {
+  allBranches: 'Todos',
+  filters: 'Filtros',
+  noPerson: 'Nenhuma pessoa encontrada.',
+  noSearchResult: 'Nenhuma pessoa encontrada',
+  personSearch: 'Buscar pessoa',
+  personSearchInList: 'Buscar pessoa na lista',
+};
+export const fullScreenCopy = { enter: 'Tela cheia', leave: 'Sair da tela cheia' };
+export const menuCopy = { close: 'Fechar menu', open: 'Menu' };
+export const themeCopy = {
+  changeToDark: 'Mudar para tema escuro',
+  changeToLight: 'Mudar para tema claro',
+  dark: 'Tema escuro',
+  light: 'Tema claro',
+};
+
+export function activeFiltersText(filterCount: number): string {
+  if (filterCount === 0) {
+    return controlsCopy.filters;
+  }
+  const filters = filterCount === 1 ? 'filtro ativo' : 'filtros ativos';
+  return `Filtros, ${String(filterCount)} ${filters}`;
+}
+
+export const reachTexts = {
+  viewingAs: (rootName: string, name: string): string =>
+    `Vendo como ${rootName} para mostrar ${name}.`,
+  widened: (name: string): string => `Alcance ampliado para mostrar ${name}.`,
+};

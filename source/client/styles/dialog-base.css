@@ -1,0 +1,111 @@
+#hypotheses-modal,
+#hypothesis-modal,
+#sources-modal,
+#suggestion-modal,
+.list-dialog,
+.suggestion-modal {
+  z-index: var(--layer-suggestion-modal);
+}
+
+.legend-popup,
+.multiselect-list,
+.panel,
+.panel-body,
+.select-list,
+.select-popup,
+.suggestion-box {
+  overscroll-behavior: contain;
+}
+
+.suggestion-box {
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--border);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  overflow: auto;
+
+  @media (--desktop) {
+    border-radius: var(--radius-14);
+    max-height: calc(100dvh - 1.5rem);
+    padding: var(--space-16);
+    width: min(32.5rem, 100%);
+  }
+
+  @media (--phone) {
+    border-radius: var(--radius-16) var(--radius-16) 0 0;
+    max-height: 92dvh;
+    padding: var(--space-12) var(--space-14) calc(var(--space-12) + env(safe-area-inset-bottom));
+    width: 100%;
+  }
+}
+
+.suggestion-box h2 {
+  font-size: var(--font-size-18);
+  margin: 0 0 0.25rem;
+
+  @media (--phone) {
+    margin-bottom: 0.125rem;
+  }
+}
+
+.suggestion-modal {
+  background-color: var(--black-45);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  position: fixed;
+
+  @media (--desktop) {
+    align-items: center;
+    padding: var(--space-12);
+  }
+
+  @media (--phone) {
+    align-items: end;
+    padding: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: display var(--duration-280) allow-discrete, opacity var(--duration-240) ease;
+  }
+}
+
+.suggestion-modal .suggestion-box {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-320) var(--ease-smooth);
+  }
+}
+
+.suggestion-modal:not([hidden]) {
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.suggestion-modal:not([hidden]) .suggestion-box {
+  @media (--phone) {
+    @starting-style {
+      transform: translateY(100%);
+    }
+  }
+
+  @starting-style {
+    transform: translateY(1.125rem) scale(0.96);
+  }
+}
+
+.suggestion-modal[hidden] {
+  display: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.suggestion-modal[hidden] .suggestion-box {
+  @media (--desktop) {
+    transform: translateY(1.125rem) scale(0.96);
+  }
+
+  @media (--phone) {
+    transform: translateY(100%);
+  }
+}

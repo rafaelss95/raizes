@@ -1,0 +1,109 @@
+import type { CountWords } from '#source/client/family/count-words';
+import type { GenderWords } from '#source/client/family/relatives';
+
+const LIST_END = ' e ';
+const PARTICLE_PATTERN = /^(?:da|das|de|do|dos) /u;
+const BIRTH_PREFIX_PATTERN = /^n\. /u;
+const children: readonly [CountWords, CountWords] = [
+  ['filho', 'filhos'],
+  ['filha', 'filhas'],
+];
+const descendantGenerations = [
+  { heading: 'Geração dos filhos', link: 'Filhos' },
+  { heading: 'Geração dos netos', link: 'Netos' },
+  { heading: 'Geração dos bisnetos', link: 'Bisnetos' },
+  { heading: 'Geração dos trinetos', link: 'Trinetos' },
+  { heading: 'Geração dos tetranetos', link: 'Tetranetos' },
+];
+const elderGenerations = [
+  { heading: 'Geração dos pais', link: 'Pais' },
+  { heading: 'Geração dos avós', link: 'Avós' },
+  { heading: 'Geração dos bisavós', link: 'Bisavós' },
+  { heading: 'Geração dos trisavós', link: 'Trisavós' },
+  { heading: 'Geração dos tetravós', link: 'Tetravós' },
+];
+const married: GenderWords = { feminine: 'casada', masculine: 'casado', neutral: 'casado(a)' };
+const pluralWords = new Map([
+  ['Bisneta', 'bisnetas'],
+  ['Bisneto', 'bisnetos'],
+  ['Filha', 'filhas'],
+  ['Filho', 'filhos'],
+  ['Irmã', 'irmãs'],
+  ['Irmão', 'irmãos'],
+  ['Meia-irmã', 'meias-irmãs'],
+  ['Meio-irmão', 'meios-irmãos'],
+  ['Neta', 'netas'],
+  ['Neto', 'netos'],
+  ['Prima', 'primas'],
+  ['Primo', 'primos'],
+  ['Sobrinha', 'sobrinhas'],
+  ['Sobrinha-neta', 'sobrinhas-netas'],
+  ['Sobrinho', 'sobrinhos'],
+  ['Sobrinho-neto', 'sobrinhos-netos'],
+  ['Tia', 'tias'],
+  ['Tia-avó', 'tias-avós'],
+  ['Tia-bisavó', 'tias-bisavós'],
+  ['Tio', 'tios'],
+  ['Tio-avô', 'tios-avós'],
+  ['Tio-bisavô', 'tios-bisavós'],
+]);
+export const viewCopy = {
+  children,
+  companionOf: {
+    feminine: 'Companheira de ',
+    masculine: 'Companheiro de ',
+    neutral: 'Em união com ',
+  },
+  descendantGeneration: (distance: number): GenerationName | null =>
+    descendantGenerations[distance - 1] ?? null,
+  elderGeneration: (distance: number): GenerationName =>
+    elderGenerations[distance - 1] ?? { heading: 'Geração anterior', link: 'Anterior' },
+  fanHint: 'Toque num nome para ver a pessoa ou numa família para filtrar.',
+  fanYears: (years: string): string => years.replace(BIRTH_PREFIX_PATTERN, '').replace('–', ' – '),
+  father: 'Pai',
+  generations: 'Gerações',
+  isOwnerOf: (name: string): string => `${name} é `,
+  joined,
+  married,
+  marriedTo: (word: string): string => `${capitalized(word)} com `,
+  mother: 'Mãe',
+  ofPerson: (word: string, name: string): string => `${word} de ${name}`,
+  parent: { feminine: 'mãe', masculine: 'pai', neutral: 'pai ou mãe' },
+  parents: 'pais',
+  peopleCount: (count: number): string => `${count} ${count === 1 ? 'pessoa' : 'pessoas'}`,
+  pluralWord: (word: string): string | null => pluralWords.get(word) ?? null,
+  rootGeneration: (name: string): GenerationName => ({ heading: `Geração de ${name}`, link: name }),
+  seePerson: 'Ver ficha',
+  sentence: (parts: ReadonlyArray<string>): string =>
+    joined(parts.map((part, index) => (index === 0 ? capitalized(part) : uncapitalized(part)))),
+  siblingPlace: (place: number, count: number): string => `${place} de ${count} irmãos`,
+  suggest: 'Sugerir informação',
+  trail: 'Caminho até aqui',
+  treeHint: 'Toque em + para abrir um galho e num nome para ver a pessoa.',
+  unknownParent: (word: string, name: string): string =>
+    `${word} de ${name} ainda não identificado. Sugerir informação`,
+  viewer: 'Você',
+  viewerGeneration: { heading: 'Sua geração', link: 'Você' },
+  wasMarriedTo: (word: string): string => `Foi ${word} com `,
+  withCompanion: (name: string): string => `com ${name}`,
+  withFormerSpouse: (word: string, name: string): string => `foi ${word} com ${name}`,
+  withSpouse: (word: string, name: string): string => `${word} com ${name}`,
+  withoutParticle: (surname: string): string => surname.replace(PARTICLE_PATTERN, ''),
+  youngerGeneration: { heading: 'Geração seguinte', link: 'Seguinte' },
+};
+
+function capitalized(text: string): string {
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}
+
+function joined(parts: ReadonlyArray<string>): string {
+  return [parts.slice(0, -1).join(', '), parts.at(-1) ?? '']
+    .filter((part) => part.length > 0)
+    .join(LIST_END);
+}
+
+function uncapitalized(text: string): string {
+  return `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
+}
+
+export type GenerationName = { heading: string; link: string };

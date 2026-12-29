@@ -1,0 +1,65 @@
+#reading-full-screen {
+  background-color: var(--surface);
+  bottom: 0.625rem;
+  box-shadow: 0 0.0625rem 0.25rem var(--black-12);
+  position: absolute;
+  right: 0.625rem;
+  z-index: var(--layer-reading-full-screen);
+}
+
+.full-screen #legend-button,
+.full-screen #reading-full-screen,
+.full-screen .zoom-controls {
+  margin-bottom: env(safe-area-inset-bottom);
+}
+
+.full-screen #tab-tree .reading-pane,
+.full-screen #tab-tree .viewport {
+  border: 0;
+  border-radius: 0;
+  height: 100dvh;
+  margin: 0;
+}
+
+.full-screen #views,
+.full-screen body > footer,
+.full-screen body > header {
+  display: none;
+}
+
+.full-screen [data-full-screen] .enter-icon,
+[data-full-screen] .leave-icon {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+.full-screen [data-full-screen] .leave-icon {
+  opacity: 1;
+  transform: none;
+}
+
+.full-screen body {
+  padding: 0;
+}
+
+.full-screen main {
+  max-width: none;
+  padding: 0;
+}
+
+.stage:has(.reading-pane[hidden]) #reading-full-screen {
+  display: none;
+}
+
+[data-full-screen] {
+  display: inline-grid;
+  place-items: center;
+}
+
+[data-full-screen] svg {
+  grid-area: 1 / 1;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-220) ease, transform var(--duration-320) var(--ease-smooth);
+  }
+}

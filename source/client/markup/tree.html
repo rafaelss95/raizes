@@ -1,0 +1,66 @@
+<main>
+  <section id="tab-tree">
+    <div aria-label={page.view} id="views" role="group"><button aria-pressed="false" data-view="canopy" type="button"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="20"><path d="M12 21v-7" /><path d="M7.500 15a4.500 4.500 0 0 1-1-8.800A5.500 5.500 0 0 1 17 6a4.600 4.600 0 0 1-.5 9z" /></svg>{page.canopyView}</button><button aria-pressed="false" data-view="family" type="button"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="20"><circle cx="12" cy="12" r="4" /><circle cx="5" cy="4.500" r="1.800" /><circle cx="19" cy="4.500" r="1.800" /><circle cx="12" cy="21" r="1.600" /><path d="M6.300 6l2.600 3M17.700 6l-2.600 3M12 16v3.300" /></svg>{page.familyView}</button><button aria-pressed="false" data-view="generations" type="button"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="20"><circle cx="5" cy="6" r="1.700" /><circle cx="5" cy="12" r="1.700" /><circle cx="5" cy="18" r="1.700" /><path d="M10 6h10M10 12h10M10 18h10" /></svg>{page.generationsView}</button><button aria-pressed="false" data-view="fan" type="button"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="20"><path d="M2.500 18a9.500 9.500 0 0 1 19 0z" /><path d="M7.500 18a4.500 4.500 0 0 1 9 0M12 13.500v-5M5.300 11.300l3.500 3.500M18.700 11.300l-3.500 3.500" /></svg>{page.fanView}</button><button aria-pressed="false" data-view="lines" type="button"><svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="20"><circle cx="5.500" cy="5" r="2.500" /><circle cx="18.500" cy="5" r="2.500" /><circle cx="12" cy="19" r="2.500" /><path d="M8 5h8M12 5v11.500" /></svg>{page.linesView}</button></div>
+    <div aria-label={page.filters} aria-modal="false" class="filters-drawer" id="filters-drawer" role="dialog">
+    <div class="filters-head"><b>{page.filters}</b><button class="button" id="filters-reset" type="button">{page.reset}</button><button aria-label={page.close} class="button button-icon dialog-close" data-label={page.close} id="filters-close" type="button"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
+    <div class="controls">
+      <p class="no-filters">{page.noFilters}</p>
+      <div class="field tip-field" id="reach-field">
+        <span class="label-row"><span id="reach-label">{page.reach}</span><button aria-describedby="tip-reach" aria-expanded="false" aria-label={page.reachHelp} class="help-button" data-label={page.reachHelp} data-tip="reach" type="button">{page.questionMark}</button></span><div class="rich-tip" hidden id="tip-reach" role="tooltip"><p>{page.reachTip}</p><ul><li><b>{page.reachDirectTerm}</b> {page.reachDirectTip}</li><li><b>{page.reachSiblingsTerm}</b> {page.reachSiblingsTip}</li><li><b>{page.reachGreatUnclesTerm}</b> {page.reachGreatUnclesTip}</li><li><b>{page.reachCompleteTerm}</b> {page.reachCompleteTip}</li></ul></div>
+        <select aria-labelledby="reach-label" id="reach-select">
+          <option selected value="direct">{page.reachDirect}</option>
+          <option value="siblings">{page.reachSiblings}</option>
+          <option value="greatUncles">{page.reachGreatUncles}</option>
+          <option value="complete">{page.reachComplete}</option>
+        </select>
+      </div>
+      <div class="field multiselect" id="branches-field">
+        <span class="label-row"><span id="branches-label">{page.branches}</span><button aria-describedby="tip-branches" aria-expanded="false" aria-label={page.branchesHelp} class="help-button" data-label={page.branchesHelp} data-tip="branches" type="button">{page.questionMark}</button></span><div class="rich-tip" hidden id="tip-branches" role="tooltip"><p>{page.branchesTip}</p><ul>{family.branchTips}</ul><p class="tip-note">{page.branchesSharedTip}</p></div>
+        <button aria-expanded="false" aria-haspopup="listbox" aria-labelledby="branches-label branches-button" class="multiselect-button" id="branches-button" type="button"><span id="branches-text">{page.allBranches}</span><span aria-hidden="true" class="select-chevron"></span></button>
+        <div aria-labelledby="branches-label" aria-multiselectable="true" class="multiselect-list" hidden id="branches-list" role="listbox">{family.branchOptions}</div>
+      </div>
+    </div>
+    </div>
+    <div class="stage">
+      <div class="reading-pane" hidden id="reading-pane"></div>
+      <button aria-label={page.fullScreen} aria-pressed="false" class="button button-icon" data-full-screen data-label={page.fullScreen} id="reading-full-screen" type="button"><svg aria-hidden="true" class="enter-icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewBox="0 0 24 24" width="17"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg><svg aria-hidden="true" class="leave-icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewBox="0 0 24 24" width="17"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg></button>
+      <div class="viewport" id="viewport">
+        <div class="world" id="world"></div>
+        <div id="fan-families"></div>
+        <div class="hint-bubble" id="hint">{page.treeHint} <span class="touch-hint">{page.touchHint}</span><span class="mouse-hint">{page.mouseHint}</span></div>
+        <div class="zoom-controls">
+          <button aria-label={page.centerTree} class="button button-icon" data-label={page.centerTree} id="focus-root-button" type="button"><svg aria-hidden="true" focusable="false" height="17" viewBox="0 0 24 24" width="17"><circle cx="12" cy="12" fill="none" r="6.5" stroke="currentColor" stroke-width="1.8" /><circle cx="12" cy="12" fill="currentColor" r="1.8" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" /></svg></button>
+          <button aria-label={page.zoomOut} class="button button-icon" data-label={page.zoomOut} id="zoom-out" type="button">{page.minusSign}</button>
+          <button aria-label={page.zoomIn} class="button button-icon" data-label={page.zoomIn} id="zoom-in" type="button">{page.plusSign}</button>
+          <button class="button" id="fit-button" type="button">{page.showAll}</button>
+          <button aria-label={page.fullScreen} aria-pressed="false" class="button button-icon" data-full-screen data-label={page.fullScreen} type="button"><svg aria-hidden="true" class="enter-icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewBox="0 0 24 24" width="17"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg><svg aria-hidden="true" class="leave-icon" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" viewBox="0 0 24 24" width="17"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg></button>
+        </div>
+      <div class="legend-popup" id="legend-popup">
+      <div aria-label={page.legendFilters} class="legend-top" role="group">
+        <button aria-pressed="false" class="legend-filter" data-filter="green" type="button"><span class="dot proof-dot-document"></span>{page.legendDocument}</button>
+        <button aria-pressed="false" class="legend-filter" data-filter="indexed" type="button"><span class="dot proof-dot-indexed"></span>{page.legendIndexed}</button>
+        <button aria-pressed="false" class="legend-filter" data-filter="family" type="button"><span class="dot proof-dot-family"></span>{page.legendFamily}</button>
+        <button aria-pressed="false" class="legend-filter legend-filter-deceased" data-filter="deceased" type="button"><svg aria-hidden="true" class="cross" focusable="false" height="11" viewBox="0 0 12 12" width="11"><path d="M6 1v10M2.5 4.2h7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.4" /></svg><span>{page.legendDeceased}</span></button>
+        <span class="legend-hint">{page.legendHint}</span>
+      </div>
+      <div aria-label={page.legendSymbols} class="legend legend-passive" role="note">
+            <span><span class="dot side-dot-father"></span><span>{family.fatherBranches}</span></span>
+            <span><span class="dot side-dot-mother"></span><span>{family.motherBranches}</span></span>
+            <span><span class="dashed-line"></span> {page.legendDashedLine}</span>
+            <span><span class="solid-line"></span> {page.legendUnion}</span>
+          </div>
+      </div>
+        <button aria-controls="legend-popup" aria-expanded="false" class="button" id="legend-button" type="button">{page.legend}</button>
+<div aria-label={page.legendSymbols} class="legend legend-passive" role="note">
+          <span><span class="dot side-dot-father"></span><span>{family.fatherBranches}</span></span>
+          <span><span class="dot side-dot-mother"></span><span>{family.motherBranches}</span></span>
+          <span><span class="dashed-line"></span> {page.legendDashedLine}</span>
+          <span><span class="solid-line"></span> {page.legendUnion}</span>
+        </div>
+      </div>
+    </div>
+      <aside aria-live="polite" class="panel" hidden id="person-panel"></aside>
+    </div>
+  </section>
+</main>
+<footer>{family.updateText}</footer>

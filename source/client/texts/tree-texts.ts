@@ -1,0 +1,26 @@
+import { countedText } from '@rafaelss95/toolkit/counted-text';
+
+const PARTNER_PATTERN =
+  /^(?<partner>Companheir[ao]|Esposa|Ex-esposa|Ex-marido|Marido|Namorad[ao]) .*/u;
+const TOLD_PATTERN = /informad[ao]/iu;
+export const treeCopy = {
+  budLabel: (isOpen: boolean, label: string, name: string): string =>
+    `${isOpen ? 'Fechar' : 'Abrir'} ${label.toLowerCase()} de ${name}`,
+  childCount: (count: number, isOnlyFemale: boolean): string =>
+    isOnlyFemale ? countedText(count, 'filha', 'filhas') : countedText(count, 'filho', 'filhos'),
+  father: 'Pai',
+  isToldByFamily: (text: string): boolean => TOLD_PATTERN.test(text),
+  mixedProof: 'Filiação em documento, data informada pela família',
+  mother: 'Mãe',
+  parents: 'Pais',
+  proofCertificate: 'Certidão civil',
+  proofFamily: 'Informado pela família (sem certidão ainda)',
+  proofIndexed: 'Indexado (imagem restrita)',
+  proofOriginal: 'Imagem original lida',
+  shortPartner: (kinship: string): string => kinship.replace(PARTNER_PATTERN, '$<partner>'),
+  shortRoot: 'Base',
+  siblingCount: (count: number, isOnlyFemale: boolean): string =>
+    isOnlyFemale ? countedText(count, 'irmã', 'irmãs') : countedText(count, 'irmão', 'irmãos'),
+  vacancyLabel: (parent: string, name: string): string =>
+    `${parent} de ${name} ainda não identificado. Sugerir informação`,
+};

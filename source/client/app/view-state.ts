@@ -16,7 +16,6 @@ export enum Reach {
 export const viewState: ViewState = {
   branches: [],
   focusedId: null,
-  highlight: null,
   legendFilter: null,
   query: '',
   reach: Reach.DIRECT,
@@ -28,7 +27,6 @@ export const viewState: ViewState = {
 export type ViewState = {
   branches: ReadonlyArray<string>;
   focusedId: string | null;
-  highlight: string | null;
   legendFilter: string | null;
   query: string;
   reach: Reach;

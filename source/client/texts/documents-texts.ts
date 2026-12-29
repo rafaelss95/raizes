@@ -1,0 +1,53 @@
+const SIGNATURE_PATTERN = /^(?:O )?Vigario/u;
+const UNNAMED_KINSHIP_PATTERN = /^(?:Sem|Parente)/u;
+export const documentTexts = {
+  clue: 'Pista',
+  failure: 'Não consegui abrir a imagem. O texto está logo abaixo.',
+  introduction:
+    'Registros originais dos livros das paróquias e do cartório. Toque em um para ver a página e ler junto.',
+  opening: 'Abrindo o livro…',
+  readAgain: 'Ler de novo',
+  skip: 'Pular leitura',
+  tryAgain: 'Tentar de novo',
+};
+export const possessiveWords = { feminine: 'Sua', masculine: 'Seu', neutral: 'Seu(sua)' };
+export const POSSESSIVE_PLURAL = 'Seus';
+
+export function isNamedKinship(label: string): boolean {
+  return label.length > 0 && !UNNAMED_KINSHIP_PATTERN.test(label);
+}
+
+export function isSignature(line: string): boolean {
+  return SIGNATURE_PATTERN.test(line);
+}
+
+export function originalBookText(year: string): string {
+  return `Ver o livro original, de ${year}`;
+}
+
+export function ownerText({ kinship, ownerName, possessive }: DocumentOwner): string {
+  return ownerName == null
+    ? `${possessive} ${kinship.toLowerCase()}`
+    : `${kinship} de ${ownerName}`;
+}
+
+export function parentsText(ownerName: string | null): string {
+  return ownerName == null ? 'Seus pais' : `Pais de ${ownerName}`;
+}
+
+export function pluralKinshipText(kinship: string): string {
+  return `${kinship}s`;
+}
+
+export function sourceLinkText(host: string): string {
+  return `${sourceSiteText(host)} ↗`;
+}
+
+function sourceSiteText(host: string): string {
+  if (host === 'familysearch.org' || host.endsWith('.familysearch.org')) {
+    return 'FamilySearch';
+  }
+  return host === 'acervo.tjba.jus.br' ? 'Acervo TJBA' : 'Ver fonte';
+}
+
+export type DocumentOwner = { kinship: string; ownerName: string | null; possessive: string };

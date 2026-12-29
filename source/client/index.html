@@ -1,0 +1,41 @@
+<!doctype html>
+<html data-theme="light" lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="noindex, nofollow" name="robots" />
+    <meta content="light dark" name="color-scheme" />
+    <title>{page.siteName}</title>
+    <link href="/icons/favicon-32.png?v=4" rel="icon" sizes="32x32" type="image/png" />
+    <link href="/icons/favicon.svg?v=4" rel="icon" type="image/svg+xml" />
+    <link href="/icons/apple-touch-icon.png?v=4" rel="apple-touch-icon" />
+    <meta content="{family.description}" property="og:description" />
+    <meta
+      content="https://raizes.espacocriativo.workers.dev/icons/share-image.jpg?v=2"
+      property="og:image"
+    />
+    <meta content="630" property="og:image:height" />
+    <meta content="1200" property="og:image:width" />
+    <meta content="pt_BR" property="og:locale" />
+    <meta content="{page.siteName}" property="og:title" />
+    <meta content="website" property="og:type" />
+    <meta content="https://raizes.espacocriativo.workers.dev/" property="og:url" />
+    <meta content="summary_large_image" name="twitter:card" />
+    <meta content="{page.siteName}" name="apple-mobile-web-app-title" />
+    <meta content="#f5f3ee" media="(prefers-color-scheme: light)" name="theme-color" />
+    <meta content="#11151a" media="(prefers-color-scheme: dark)" name="theme-color" />
+    <script>
+      {
+        page.themeStart;
+      }
+    </script>
+  </head>
+  <body>
+    {markup.header} {markup.tree} {markup.list-dialogs} {markup.scenes} {markup.opening}
+    {markup.forms}
+    <script id="family-data" type="application/json">
+      {family.data}
+    </script>
+    <script src="/main.ts" type="module"></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+.canopy:not(.lines) .card.selected {
+  border-color: var(--text);
+  box-shadow: 0 0 0 0.0625rem var(--text);
+}
+
+.canopy:not(.lines) .card.selected:hover {
+  @media (hover: hover) {
+    box-shadow: 0 0 0 0.0625rem var(--text);
+  }
+}
+
+.canopy:not(.lines) .card:hover {
+  @media (hover: hover) {
+    border-color: var(--text-soft);
+    box-shadow: none;
+  }
+}

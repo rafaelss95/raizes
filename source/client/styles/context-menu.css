@@ -1,0 +1,64 @@
+#context-menu {
+  inset: 0;
+  position: fixed;
+  touch-action: none;
+  z-index: var(--layer-context-menu);
+}
+
+#context-menu .menu-item span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#context-menu .menu-item[hidden] {
+  display: none;
+}
+
+#context-menu-list {
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-14);
+  box-shadow: 0 0.75rem 2.25rem var(--black-32);
+  color: var(--text);
+  outline: 0;
+  padding: var(--space-6);
+  position: absolute;
+  width: min(16.5rem, calc(100vw - 1.25rem));
+}
+
+#context-menu-list header {
+  border-bottom: 0.0625rem solid var(--border-soft);
+  display: block;
+  margin-bottom: 0.375rem;
+  padding: var(--space-8) var(--space-12) var(--space-10);
+
+  @media (--phone) {
+    padding-left: var(--space-8);
+    padding-right: var(--space-8);
+  }
+}
+
+#context-menu-name {
+  display: block;
+  font-size: var(--font-size-15);
+  line-height: var(--line-height-19-pixels);
+  text-wrap: balance;
+}
+
+#context-menu-role {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-17-pixels);
+  margin-top: 0.0625rem;
+}
+
+#context-menu.leaving {
+  pointer-events: none;
+}
+
+#context-menu[hidden] {
+  display: none;
+}

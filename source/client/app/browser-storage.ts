@@ -1,13 +1,13 @@
 export enum StorageKey {
-  AUTHOR = 'raizes-autor',
-  BIRTHDAYS = 'raizes-aniversarios',
-  HINT = 'raizes-dica',
-  MENU = 'raizes_menu_visto',
-  OPENING = 'raizes-abertura',
-  START_PERSON = 'raizes-pessoa',
-  THEME = 'arvore-tema',
-  VIEW = 'raizes-vista',
-  VIEWER = 'raizes-eu',
+  AUTHOR = 'raizes-author',
+  BIRTHDAYS = 'raizes-birthdays',
+  HINT = 'raizes-hint',
+  MENU = 'raizes-menu',
+  OPENING = 'raizes-opening',
+  START_PERSON = 'raizes-start-person',
+  THEME = 'raizes-theme',
+  VIEW = 'raizes-view',
+  VIEWER = 'raizes-viewer',
 }
 
 export function storedText(key: string): string | null {

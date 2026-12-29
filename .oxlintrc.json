@@ -3,15 +3,22 @@
   "ignorePatterns": ["**/.wrangler/**", "**/coverage/**", "**/dist/**", "**/node_modules/**"],
   "overrides": [
     {
+      "files": ["source/client/main.ts"],
+      "rules": { "jest/require-hook": "off", "vitest/require-hook": "off" }
+    },
+    {
       "files": [
         "source/client/motion/**/*.ts",
         "source/client/scenes/**/*.ts",
-        "source/client/tree/**/*.ts"
+        "source/client/tree/**/*.ts",
+        "tests/client/scenes/**/*.ts",
+        "tests/client/tree/**/*.ts",
+        "tests/support/scene-family.ts"
       ],
       "rules": { "no-magic-numbers": "off" }
     },
     {
-      "files": ["source/client/**/*.ts"],
+      "files": ["source/client/**/*.ts", "tests/client/scenes/**/*.ts"],
       "rules": { "id-length": ["error", { "exceptions": ["T", "x", "y", "z"] }] }
     },
     { "files": ["source/infrastructure/failure-log.ts"], "rules": { "no-console": "off" } }

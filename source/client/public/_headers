@@ -4,11 +4,14 @@
   X-Robots-Tag: noindex, nofollow
 
 /
-  Cache-Control: public, max-age=300
+  Cache-Control: private, no-cache
   Content-Type: text/html; charset=utf-8
 
+/assets/*
+  Cache-Control: private, max-age=31536000, immutable
+
 /documents/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: private, max-age=86400
 
 /icons/*
   Cache-Control: public, max-age=86400

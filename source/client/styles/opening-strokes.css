@@ -1,0 +1,107 @@
+#opening-mark [data-stroke-index='0'] {
+  --duration: 0.22s;
+  --length: 302;
+  --wait: 0.35s;
+}
+
+#opening-mark [data-stroke-index='1'] {
+  --duration: 0.72s;
+  --length: 924;
+  --wait: 0.57s;
+}
+
+#opening-mark [data-stroke-index='2'] {
+  --duration: 0.37s;
+  --length: 482;
+  --wait: 1.29s;
+}
+
+#opening-mark [data-stroke-index='3'] {
+  --duration: 0.17s;
+  --length: 237;
+  --wait: 1.66s;
+}
+
+#opening-mark [data-stroke-index='4'] {
+  --duration: 0.47s;
+  --length: 601;
+  --wait: 1.82s;
+}
+
+#opening-mark [data-stroke-index='5'] {
+  --duration: 0.23s;
+  --length: 315;
+  --wait: 2.29s;
+}
+
+#opening-mark [data-stroke-index='6'] {
+  --duration: 0.13s;
+  --length: 191;
+  --wait: 2.52s;
+}
+
+#opening-mark [data-stroke-index='7'] {
+  --duration: 0.10s;
+  --length: 158;
+  --wait: 2.65s;
+}
+
+#opening-mark [data-stroke-index='8'] {
+  --duration: 0.08s;
+  --length: 129;
+  --wait: 2.76s;
+}
+
+#opening-mark [data-stroke-index='9'] {
+  --duration: 0.04s;
+  --length: 80;
+  --wait: 2.84s;
+}
+
+#opening-mark [data-stroke-index='10'] {
+  --duration: 0.07s;
+  --length: 122;
+  --wait: 2.88s;
+}
+
+#opening-mark [data-stroke-index='11'] {
+  --duration: 0.45s;
+  --length: 105;
+  --wait: 2.85s;
+}
+
+#opening-mark [data-stroke-index='12'] {
+  --duration: 0.45s;
+  --length: 99;
+  --wait: 2.85s;
+}
+
+#opening-mark [data-stroke-index='13'] {
+  --duration: 0.45s;
+  --length: 96;
+  --wait: 2.85s;
+}
+
+#opening-mark [data-stroke-index='14'] {
+  --duration: 0.45s;
+  --length: 84;
+  --wait: 2.85s;
+}
+
+#opening-mark [data-stroke-index='15'] {
+  --duration: 0.45s;
+  --length: 98;
+  --wait: 2.85s;
+}
+
+#opening-mark [data-stroke-index='16'] {
+  --duration: 0.45s;
+  --length: 85;
+  --wait: 2.85s;
+}
+
+#opening-mark [data-stroke-index='17'] {
+  --duration: 0.45s;
+  --length: 95;
+  --wait: 2.85s;
+}

@@ -1,0 +1,43 @@
+#share-body {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+
+#share-body .suggestion-actions {
+  align-self: stretch;
+}
+
+#share-body p {
+  color: var(--text-soft);
+  font-size: var(--font-size-14-5);
+  text-align: center;
+
+  @media (hover: hover) {
+    display: none;
+  }
+}
+
+#share-image {
+  -webkit-touch-callout: default;
+  border-radius: var(--radius-12);
+  display: block;
+  height: auto;
+  max-height: min(58dvh, 35rem);
+  max-width: 100%;
+  width: auto;
+}
+
+#share-modal {
+  z-index: var(--layer-share-modal);
+}
+
+#share-save {
+  text-decoration: none;
+}
+
+#share-save[hidden],
+#share-send[hidden] {
+  display: none;
+}

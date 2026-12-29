@@ -1,0 +1,139 @@
+#fan-families {
+  display: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-220) ease, visibility var(--duration-220);
+  }
+}
+
+#fan-families [aria-pressed='false'] i {
+  background-color: transparent;
+}
+
+#fan-families button {
+  align-items: end;
+  background-color: color-mix(in srgb, var(--paper) 84%, transparent);
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: row-reverse;
+  font: inherit;
+  gap: var(--space-8);
+  line-height: var(--line-height-14-pixels);
+  min-height: 2.125rem;
+  padding: var(--space-10);
+  pointer-events: auto;
+  position: absolute;
+  right: 0.25rem;
+  top: calc(0.375rem + var(--order) * 2.125rem);
+
+  @media (--smallest-phone) {
+    min-height: 1.75rem;
+    padding: var(--space-7) var(--space-10);
+    top: calc(0.125rem + var(--order) * 1.75rem);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color var(--duration-180) ease, color var(--duration-220) ease, transform var(--duration-180) ease;
+  }
+}
+
+#fan-families button:active {
+  transform: scale(0.96);
+}
+
+#fan-families button:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: -0.1875rem;
+}
+
+#fan-families button:hover {
+  @media (hover: hover) {
+    background-color: var(--subtle);
+  }
+}
+
+#fan-families button[aria-pressed='false'] {
+  color: var(--text-faint);
+}
+
+#fan-families i {
+  background-color: var(--color);
+  border-radius: var(--radius-3);
+  box-shadow: inset 0 0 0 0.125rem var(--color);
+  height: 0.8125rem;
+  transition: background-color var(--duration-220) ease;
+  width: 0.8125rem;
+}
+
+.fan-slice {
+  transition: opacity var(--duration-280) ease;
+}
+
+.fan-slice.dimmed {
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+.sector {
+  cursor: pointer;
+}
+
+.sector path {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: fill-opacity var(--duration-180) ease, stroke var(--duration-180) ease;
+  }
+}
+
+.sector.empty-sector:hover path {
+  @media (hover: hover) {
+    fill-opacity: 0.2;
+  }
+}
+
+.sector.selected path {
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.sector:focus {
+  outline: 0;
+}
+
+.sector:focus-visible path {
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.sector:hover path {
+  @media (hover: hover) {
+    fill-opacity: 1;
+  }
+}
+
+[data-view='fan'] #fan-families {
+  display: block;
+  font-size: var(--font-size-13);
+  pointer-events: none;
+}
+
+[data-view='fan'] .viewport,
+[data-view='lines'] .viewport {
+  background-color: var(--paper);
+  background-image: none;
+}
+
+body:has(#person-panel:not([hidden])) #fan-families {
+  @media (--phone) {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+body:has(#person-panel:not([hidden])) #fan-families button {
+  @media (--phone) {
+    pointer-events: none;
+  }
+}

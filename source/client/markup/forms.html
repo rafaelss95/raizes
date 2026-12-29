@@ -1,0 +1,136 @@
+<div aria-live="polite" class="toast" hidden id="toast" role="status"></div>
+<div class="notice" id="notice" role="status">
+  <span id="notice-text"></span><button hidden id="notice-undo" type="button">{page.undo}</button>
+</div>
+<div
+  aria-labelledby="suggestion-title"
+  aria-modal="true"
+  class="suggestion-modal"
+  hidden
+  id="suggestion-modal"
+  role="dialog"
+>
+  <div class="suggestion-box">
+    <div class="dialog-head modal-head"><h2 id="suggestion-title">{page.suggest}</h2></div>
+    <p class="hint">{page.suggestionHint}</p>
+    <form id="suggestion-form" novalidate>
+      <div class="suggestion-field sender-field">
+        <span id="suggestion-sender-label">{page.yourName}</span
+        ><select aria-labelledby="suggestion-sender-label" id="suggestion-sender"></select>
+      </div>
+      <label class="other-sender" hidden id="suggestion-sender-other-field"
+        >{page.writeYourName}<input
+          autocomplete="name"
+          class="ui-input"
+          id="suggestion-sender-other"
+          maxlength="80"
+          placeholder="{page.nameExample}"
+          type="text"
+      /></label>
+      <div class="suggestion-field">
+        <span id="suggestion-person-label">{page.aboutWhom}</span
+        ><select aria-labelledby="suggestion-person-label" id="suggestion-person"></select>
+      </div>
+      <label
+        >{page.suggestionQuestion}<textarea
+          class="ui-textarea"
+          id="suggestion-message"
+          maxlength="2000"
+          placeholder="{page.suggestionExample}"
+        ></textarea>
+      </label>
+      <div class="attachments">
+        <input
+          accept="image/*,application/pdf"
+          hidden
+          id="suggestion-files"
+          multiple
+          type="file"
+        /><button class="button" id="suggestion-attach" type="button">
+          <svg
+            aria-hidden="true"
+            fill="none"
+            height="17"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.8"
+            viewBox="0 0 24 24"
+            width="17"
+          >
+            <path
+              d="M20 11.500l-8.300 8.300a5 5 0 0 1-7-7l8.800-8.800a3.300 3.300 0 0 1 4.700 4.700l-8.800 8.700a1.600 1.600 0 0 1-2.300-2.300l8-8"
+            /></svg
+          ><span>{page.attach}</span></button
+        ><span class="small">{page.attachHint}</span>
+        <ul id="suggestion-attachments"></ul>
+      </div>
+      <button class="change-name" hidden id="suggestion-change-name" type="button">
+        {page.changeName}
+      </button>
+      <div aria-live="polite" class="suggestion-message" id="suggestion-status" role="status"></div>
+      <div class="suggestion-actions">
+        <button class="button" id="suggestion-cancel" type="button">{page.cancel}</button
+        ><button class="button primary" id="suggestion-send" type="submit">{page.save}</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div
+  aria-labelledby="hypothesis-title"
+  aria-modal="true"
+  class="suggestion-modal"
+  hidden
+  id="hypothesis-modal"
+  role="dialog"
+>
+  <div class="suggestion-box">
+    <div class="dialog-head modal-head"><h2 id="hypothesis-title">{page.reviewHypothesis}</h2></div>
+    <div class="hypothesis-summary" id="hypothesis-summary">
+      <span class="hypothesis-branch" id="hypothesis-branch"></span
+      ><strong id="hypothesis-name"></strong
+      ><span class="hypothesis-meaning" id="hypothesis-meaning"></span>
+    </div>
+    <p class="hint">{page.reviewBefore} {family.reviewerName} {page.reviewAfter}</p>
+    <form id="hypothesis-form" novalidate>
+      <div class="suggestion-field sender-field">
+        <span id="hypothesis-sender-label">{page.yourName}</span
+        ><select aria-labelledby="hypothesis-sender-label" id="hypothesis-sender"></select>
+      </div>
+      <label class="other-sender" hidden id="hypothesis-sender-other-field"
+        >{page.writeYourName}<input
+          autocomplete="name"
+          class="ui-input"
+          id="hypothesis-sender-other"
+          maxlength="80"
+          placeholder="{page.nameExample}"
+          type="text"
+      /></label>
+      <div class="suggestion-field">
+        <span id="hypothesis-action-label">{page.hypothesisAction}</span
+        ><select aria-labelledby="hypothesis-action-label" id="hypothesis-action">
+          <option value="aprovar">{page.approve}</option>
+          <option value="ajuste">{page.adjust}</option>
+          <option value="descartar">{page.rejectHypothesis}</option>
+        </select>
+      </div>
+      <label
+        ><span id="hypothesis-detail-label">{page.hypothesisDetails}</span
+        ><textarea
+          class="ui-textarea"
+          id="hypothesis-message"
+          maxlength="2000"
+          placeholder="{page.hypothesisExample}"
+        ></textarea>
+      </label>
+      <button class="change-name" hidden id="hypothesis-change-name" type="button">
+        {page.changeName}
+      </button>
+      <div aria-live="polite" class="suggestion-message" id="hypothesis-status" role="status"></div>
+      <div class="suggestion-actions">
+        <button class="button" id="hypothesis-cancel" type="button">{page.cancel}</button
+        ><button class="button primary" id="hypothesis-send" type="submit">{page.save}</button>
+      </div>
+    </form>
+  </div>
+</div>

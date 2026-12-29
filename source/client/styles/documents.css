@@ -1,0 +1,84 @@
+#documents-body {
+  display: grid;
+  gap: var(--space-10);
+}
+
+#documents-body p {
+  color: var(--text-soft);
+  line-height: var(--line-height-1-45);
+  margin: 0 0 0.25rem;
+}
+
+.document-card b {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-16);
+  font-weight: 600;
+  line-height: var(--line-height-1-25);
+}
+
+.document-card img {
+  border-radius: var(--radius-7);
+  display: block;
+  flex: none;
+  height: 3.25rem;
+  object-fit: cover;
+  width: 6rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-420) var(--ease-smooth);
+  }
+}
+
+.document-card small {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-1-4);
+  margin-top: 0.125rem;
+}
+
+.document-card,
+.family-dialog .document-card {
+  align-items: center;
+  background-color: var(--plaque);
+  border: 0.0625rem solid var(--border-soft);
+  border-radius: var(--radius-12);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: var(--space-12);
+  min-height: 4rem;
+  overflow: hidden;
+  padding: var(--space-8);
+  text-align: start;
+  width: 100%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color var(--duration-180) ease, border-color var(--duration-180) ease, transform var(--duration-180) ease;
+  }
+}
+
+.document-card:active {
+  transform: scale(0.985);
+}
+
+.document-card:hover {
+  @media (hover: hover) {
+    background-color: var(--subtle);
+    border-color: var(--text-soft);
+  }
+}
+
+.document-card:hover img {
+  @media (hover: hover) {
+    transform: scale(1.05);
+  }
+}
+
+.panel-documents {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0.75rem 0;
+}

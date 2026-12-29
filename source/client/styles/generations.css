@@ -1,0 +1,211 @@
+.family-group {
+  --color: var(--neutral);
+
+  @media (--desktop) {
+    grid-column: span var(--column-count);
+  }
+
+  @media (--phone) {
+    grid-column: span var(--mobile-column-count);
+  }
+}
+
+.family-group > div {
+  display: grid;
+  gap: var(--space-2) var(--space-10);
+
+  @media (--desktop) {
+    grid-template-columns: repeat(var(--column-count), minmax(0, 1fr));
+  }
+
+  @media (--phone) {
+    grid-template-columns: repeat(var(--mobile-column-count), minmax(0, 1fr));
+  }
+}
+
+.family-group h3 {
+  align-items: baseline;
+  color: var(--color);
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-17);
+  font-style: italic;
+  font-weight: 500;
+  gap: 0 var(--space-8);
+  line-height: var(--line-height-1-35);
+  margin: 0 0 0.5rem;
+}
+
+.family-group h3 small {
+  color: var(--text-soft);
+  font-family: var(--font-system);
+  font-size: var(--font-size-13);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.family-group.father {
+  --color: var(--father-side);
+}
+
+.family-group.mother {
+  --color: var(--mother-side);
+}
+
+.family-groups {
+  display: grid;
+  gap: var(--space-24) var(--space-10);
+  margin-top: 1.125rem;
+
+  @media (--desktop) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (--phone) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.generation {
+  padding-top: var(--space-26);
+  scroll-margin-top: 2.5rem;
+}
+
+.generation + .generation {
+  border-top: 0.0625rem solid var(--rule);
+  margin-top: 1.875rem;
+}
+
+.generation h2 {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-25);
+  font-weight: 600;
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-1-15);
+}
+
+.generation header {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+  max-width: none;
+  padding: 0;
+  position: static;
+}
+
+.generation header span {
+  color: var(--text-soft);
+  flex: none;
+  font-size: var(--font-size-13);
+}
+
+.generations {
+  margin: 0 auto;
+  max-width: 61.25rem;
+  padding: 0 var(--space-16) var(--space-40);
+}
+
+.index {
+  background-color: var(--paper);
+  border-bottom: 0.0625rem solid var(--border-soft);
+  display: flex;
+  gap: var(--space-2);
+  justify-content: safe center;
+  overflow-x: auto;
+  padding: 0 var(--space-6);
+  position: sticky;
+  scrollbar-width: none;
+  top: 0;
+  z-index: var(--layer-index);
+}
+
+.index button {
+  color: var(--text-soft);
+  flex: none;
+  font-size: var(--font-size-13-5);
+  min-height: 2.875rem;
+  padding: 0 var(--space-8);
+  position: relative;
+  transition: color var(--duration-180) ease;
+}
+
+.index button::after {
+  background-color: var(--text);
+  bottom: 0;
+  content: '';
+  height: 0.125rem;
+  left: 0.5rem;
+  position: absolute;
+  right: 0.5rem;
+  transform: scaleX(0);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-220) ease;
+  }
+}
+
+.index button:hover {
+  @media (hover: hover) {
+    color: var(--text);
+  }
+}
+
+.index button[aria-current='true'] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.index button[aria-current='true']::after {
+  transform: none;
+}
+
+.index::-webkit-scrollbar {
+  display: none;
+}
+
+.person {
+  align-items: center;
+  border-radius: var(--radius-8);
+  display: flex;
+  gap: var(--space-10);
+  min-height: 3.125rem;
+  min-width: 0;
+  padding: var(--space-4) 0;
+  scroll-margin-top: 7.5rem;
+  text-align: start;
+}
+
+.person .monogram {
+  font-size: var(--font-size-13);
+  height: 2.375rem;
+  width: 2.375rem;
+}
+
+.person b {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-16);
+  font-weight: 400;
+  line-height: var(--line-height-1-2);
+}
+
+.person small {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-12-5);
+  line-height: var(--line-height-1-35);
+}
+
+.person span:last-child {
+  min-width: 0;
+}
+
+.person.direct .monogram {
+  background-color: var(--color);
+  color: var(--paper);
+}
+
+.person.direct b {
+  font-weight: 700;
+}

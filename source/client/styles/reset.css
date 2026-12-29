@@ -1,0 +1,24 @@
+dd,
+dl,
+h2,
+h3,
+ol,
+p,
+ul {
+  margin: 0;
+}
+
+h1 {
+  line-height: var(--line-height-none);
+  margin: 0;
+
+  @media (--desktop) {
+    font-size: var(--font-size-20);
+  }
+
+  @media (--phone) {
+    font-size: var(--font-size-17);
+    padding-right: 0;
+    white-space: nowrap;
+  }
+}

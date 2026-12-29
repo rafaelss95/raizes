@@ -1,0 +1,167 @@
+#kinship-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+
+#kinship-body .person-list {
+  flex: 1;
+  height: auto;
+  min-height: 7.5rem;
+}
+
+#kinship-body .person-option,
+#start-list .person-option,
+.multiselect-option,
+.select-option {
+  align-items: center;
+  border: 0;
+  border-radius: var(--radius-6);
+  display: flex;
+  font-size: var(--font-size-15);
+  gap: var(--space-10);
+  justify-content: space-between;
+  line-height: var(--line-height-1-35);
+  min-height: 3rem;
+  padding: var(--space-7) var(--space-10);
+  text-align: start;
+  white-space: normal;
+}
+
+#kinship-modal .list-box {
+  @media (--desktop) {
+    height: min(45rem, calc(100dvh - 2rem));
+  }
+
+  @media (--phone) {
+    height: 88dvh;
+  }
+}
+
+#kinship-search {
+  flex: none;
+  font-size: var(--font-size-16);
+  min-height: 2.75rem;
+  padding: var(--space-8) var(--space-12);
+}
+
+.choice .monogram {
+  font-size: var(--font-size-17);
+  height: 3.25rem;
+  width: 3.25rem;
+}
+
+.choice b {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-15-5);
+  font-weight: 600;
+  line-height: var(--line-height-1-2);
+  margin-top: 0.5rem;
+}
+
+.choice small {
+  color: var(--text-soft);
+  font-size: var(--font-size-12-5);
+  margin-top: auto;
+  padding-top: var(--space-4);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.1875rem;
+}
+
+.choice.empty .monogram {
+  --color: var(--text-faint);
+  border-style: dashed;
+}
+
+.choice.empty b {
+  color: var(--accent);
+}
+
+.choices {
+  display: grid;
+  gap: var(--space-10);
+  grid-template-columns: 1fr 1fr;
+}
+
+.family-dialog .choice {
+  align-items: center;
+  background-color: var(--plaque);
+  border: 0.0625rem solid var(--plaque-border);
+  border-radius: var(--radius-12);
+  display: flex;
+  flex-direction: column;
+  min-height: 8rem;
+  min-width: 0;
+  padding: var(--space-12) var(--space-8) var(--space-10);
+  text-align: center;
+  transition: border-color var(--duration-180) ease, box-shadow var(--duration-180) ease;
+}
+
+.family-dialog .choice.opened {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.0625rem var(--accent);
+}
+
+.family-dialog .choice:hover:not(.opened) {
+  @media (hover: hover) {
+    border-color: var(--text-soft);
+  }
+}
+
+.kinship-path {
+  margin-bottom: 0.75rem;
+  position: relative;
+}
+
+.kinship-path svg {
+  inset: 0;
+  position: absolute;
+}
+
+.path-person {
+  position: absolute;
+}
+
+.path-person .monogram {
+  font-size: var(--font-size-18);
+  height: 3.5rem;
+  width: 3.5rem;
+}
+
+.path-person b {
+  background-color: var(--paper);
+  font-size: var(--font-size-14);
+  margin-top: 0;
+  padding: var(--space-5) var(--space-5) var(--space-2);
+}
+
+.path-person.endpoint .monogram {
+  background-color: var(--color);
+  color: var(--paper);
+}
+
+.result {
+  text-align: center;
+}
+
+.return-kinship {
+  color: var(--text-soft);
+  font-size: var(--font-size-14-5);
+  line-height: var(--line-height-1-4);
+  margin: 0 auto 1.125rem;
+  max-width: 23.5625rem;
+  text-wrap: balance;
+}
+
+.sentence {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-23);
+  font-weight: 600;
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: var(--line-height-1-25);
+  margin: 0.5rem auto 0.25rem;
+  max-width: 28.75rem;
+  text-wrap: balance;
+}

@@ -1,0 +1,268 @@
+<div
+  aria-labelledby="hypotheses-title"
+  aria-modal="true"
+  class="suggestion-modal list-dialog"
+  hidden
+  id="hypotheses-modal"
+  role="dialog"
+>
+  <div class="suggestion-box list-box">
+    <div class="dialog-head">
+      <span class="title-with-help"
+        ><h2 id="hypotheses-title">{page.hypotheses}</h2>
+        <button
+          aria-describedby="tip-labels"
+          aria-expanded="false"
+          aria-label="{page.labelsHelp}"
+          class="help-button"
+          data-label="{page.labelsHelp}"
+          data-tip="labels"
+          type="button"
+        >
+          {page.questionMark}
+        </button></span
+      >
+      <div class="rich-tip" hidden id="tip-labels" role="tooltip">
+        <ul>
+          <li><b>{page.toCheckTerm}</b> {page.toCheckTip}</li>
+          <li><b>{page.clueTerm}</b> {page.clueTip}</li>
+        </ul>
+      </div>
+      <button
+        aria-label="{page.close}"
+        class="button button-icon dialog-close"
+        data-close="hypotheses-modal"
+        data-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="section dialog-section">
+        <p class="review-hint">{page.hypothesesHint}</p>
+        {family.hypotheses}
+      </div>
+    </div>
+  </div>
+</div>
+<div
+  aria-labelledby="sources-title"
+  aria-modal="true"
+  class="suggestion-modal list-dialog"
+  hidden
+  id="sources-modal"
+  role="dialog"
+>
+  <div class="suggestion-box list-box">
+    <div class="dialog-head">
+      <h2 id="sources-title">{page.sources}</h2>
+      <button
+        aria-label="{page.close}"
+        class="button button-icon dialog-close"
+        data-close="sources-modal"
+        data-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="section dialog-section sources">
+        {family.sourceGroups}
+        <h3>{page.links}</h3>
+        <div class="cards" id="source-links">{family.sourceLinks}</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div
+  aria-describedby="confirm-text"
+  aria-labelledby="confirm-title"
+  aria-modal="true"
+  class="suggestion-modal confirm-dialog"
+  hidden
+  id="confirm-modal"
+  role="alertdialog"
+>
+  <div class="confirm-box">
+    <h2 id="confirm-title">{page.discardTitle}</h2>
+    <p id="confirm-text">{page.discardText}</p>
+    <div class="confirm-actions">
+      <button class="button" id="confirm-keep" type="button">{page.cancel}</button
+      ><button class="button danger" id="confirm-discard" type="button">{page.discard}</button>
+    </div>
+  </div>
+</div>
+<div
+  aria-labelledby="start-title"
+  aria-modal="true"
+  class="suggestion-modal list-dialog"
+  hidden
+  id="start-modal"
+  role="dialog"
+>
+  <div class="suggestion-box list-box">
+    <div class="dialog-head">
+      <h2 id="start-title">{page.viewAs}</h2>
+      <button
+        aria-label="{page.close}"
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <p id="start-text"></p>
+      <input
+        aria-label="{page.searchPerson}"
+        autocomplete="off"
+        id="start-search"
+        placeholder="{page.searchPerson}"
+        type="search"
+      />
+      <div class="person-list" id="start-list"></div>
+    </div>
+  </div>
+</div>
+<div
+  aria-labelledby="birthdays-title"
+  aria-modal="true"
+  class="suggestion-modal list-dialog family-dialog"
+  hidden
+  id="birthdays-modal"
+  role="dialog"
+>
+  <div class="suggestion-box list-box">
+    <div class="dialog-head">
+      <h2 id="birthdays-title">{page.birthdays}</h2>
+      <button
+        aria-label="{page.close}"
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body" id="birthdays-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="kinship-title"
+  aria-modal="true"
+  class="suggestion-modal list-dialog family-dialog"
+  hidden
+  id="kinship-modal"
+  role="dialog"
+>
+  <div class="suggestion-box list-box">
+    <div class="dialog-head">
+      <h2 id="kinship-title">{page.kinship}</h2>
+      <button
+        aria-label="{page.close}"
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body" id="kinship-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="documents-title"
+  aria-modal="true"
+  class="suggestion-modal list-dialog family-dialog"
+  hidden
+  id="documents-modal"
+  role="dialog"
+>
+  <div class="suggestion-box list-box">
+    <div class="dialog-head">
+      <h2 id="documents-title">{page.documents}</h2>
+      <button
+        aria-label="{page.close}"
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body" id="documents-body"></div>
+  </div>
+</div>

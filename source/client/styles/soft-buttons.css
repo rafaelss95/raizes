@@ -1,0 +1,8 @@
+.family-dialog :where(button:not(.button)) {
+  background-color: transparent;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
