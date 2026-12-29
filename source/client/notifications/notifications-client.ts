@@ -9,6 +9,7 @@ export async function loadNotifications(): Promise<LoadedNotifications | null> {
   return failure == null
     ? {
         notifications: listAt(body, 'notifications').flatMap((entry) => notificationsFrom(entry)),
+        now: textAt(body, 'now'),
         readIds: listAt(body, 'readIds').filter((id) => typeof id === 'string'),
       }
     : null;
@@ -48,6 +49,7 @@ function notificationsFrom(entry: unknown): ReadonlyArray<ServerNotification> {
 
 type LoadedNotifications = {
   notifications: ReadonlyArray<ServerNotification>;
+  now: string;
   readIds: ReadonlyArray<string>;
 };
 

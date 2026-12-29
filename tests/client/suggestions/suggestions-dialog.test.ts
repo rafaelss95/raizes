@@ -200,6 +200,18 @@ test('offers to load again after a failure', async () => {
   expect(bodyText()).toContain(MESSAGE);
 });
 
+test('does not show the list of a sender when only the role fails', async () => {
+  const store = await storeWithSuggestion();
+  await openAs(ADMINISTRATOR_EMAIL, store);
+  const failure = Response.json({ error: copy.text.failure }, { status: 500 });
+  const request = vi.fn<typeof fetch>(() => Promise.resolve(failure));
+  vi.stubGlobal('fetch', request);
+  pageAction('openSuggestions')('');
+  await settledAnswers();
+  expect(request).toHaveBeenCalledOnce();
+  expect(bodyText()).toContain(copy.text.failure);
+});
+
 test('shows the files that came with a suggestion', async () => {
   const store = await storeWithSuggestion();
   const answer = {

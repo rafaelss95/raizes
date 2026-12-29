@@ -1,5 +1,5 @@
 import type { ResearchBranch } from '#source/client/research-panel/research-client';
-import { canManageAccess } from '#source/client/access/access-client';
+import { loadRole } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
@@ -93,20 +93,20 @@ function headElement(): HTMLElement {
 async function load(): Promise<void> {
   screen.loadNumber += 1;
   const { loadNumber } = screen;
-  const isAdministrator = await canManageAccess();
-  const { branches, failure } = isAdministrator
+  const role = await loadRole();
+  const { branches, failure } = role.isAdministrator
     ? await loadResearch()
-    : { branches: [], failure: null };
+    : { branches: [], failure: role.failure };
   if (loadNumber !== screen.loadNumber || !isSheetOpen(sheet)) {
     return;
   }
   screen.branches = branches;
-  if (!isAdministrator) {
-    closeSheet(sheet);
-  } else if (failure == null) {
+  if (failure != null) {
+    bodyElement().innerHTML = researchMessageHtml(failure, true);
+  } else if (role.isAdministrator) {
     showBranch(screen.openId);
   } else {
-    bodyElement().innerHTML = researchMessageHtml(failure, true);
+    closeSheet(sheet);
   }
 }
 

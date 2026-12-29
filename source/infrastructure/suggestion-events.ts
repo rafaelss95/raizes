@@ -1,3 +1,4 @@
+import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { cleanText, parsedJson, valueAt } from '#source/infrastructure/json-values';
 import { storedKeys } from '#source/infrastructure/stored-keys';
@@ -46,8 +47,10 @@ export function lastStatus(
 export async function storeSuggestionEvent(
   environment: Environment,
   event: NewSuggestionEvent,
+  earlierEvents: ReadonlyArray<SuggestionEvent>,
 ): Promise<SuggestionEvent> {
-  const createdAt = new Date().toISOString();
+  const lastMoment = instantOrNull(earlierEvents.at(-1)?.createdAt ?? '')?.getTime() ?? 0;
+  const createdAt = new Date(Math.max(Date.now(), lastMoment + 1)).toISOString();
   const stored = { ...event, createdAt, id: crypto.randomUUID() };
   await environment.SUGESTOES.put(
     `${eventPrefix(event.suggestionId)}${createdAt}:${stored.id}`,

@@ -42,7 +42,7 @@ export async function listNotifications(
     .flatMap((stored) => notificationsOf(stored, email, isAdministrator))
     .toSorted((one, other) => other.createdAt.localeCompare(one.createdAt))
     .slice(0, MAXIMUM_NOTIFICATION_COUNT);
-  return successResponse({ notifications, readIds: [...readIds] });
+  return successResponse({ notifications, now: new Date().toISOString(), readIds: [...readIds] });
 }
 
 function eventKindOrNull({ kind }: SuggestionEvent, visitor: Visitor): NotificationKind | null {

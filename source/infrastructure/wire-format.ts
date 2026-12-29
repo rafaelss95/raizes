@@ -4,7 +4,6 @@ export enum KeyPrefix {
   ACCESS = 'acesso:',
   ACCESS_PERSON = 'acesso-pessoa:',
   ATTACHMENT = 'anexo:',
-  NOTIFICATIONS_READ = 'notifications-read:',
   NOTIFICATION_MARK = 'notification-mark:',
   RATE = 'rl:',
   RESEARCH_FIND = 'research-find:',

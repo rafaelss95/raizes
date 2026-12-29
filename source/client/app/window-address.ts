@@ -3,15 +3,16 @@ import { WindowName } from '#source/client/app/open-windows';
 import { family, isKnownPerson } from '#source/client/family/family-store';
 
 const PAIR_LENGTH = 2;
-const SUGGESTION_ID_PATTERN = /^[\w-]{0,40}$/u;
+const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
 export const VALUE_SEPARATOR = ',';
 const names = new Map<string, WindowName>(Object.values(WindowName).map((name) => [name, name]));
 const checks = new Map<WindowName, ValueCheck>([
   [WindowName.DOCUMENT, (value): boolean => family().documents.some(({ id }) => id === value)],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
   [WindowName.KINSHIP, (value): boolean => value.length === 0 || isKinshipPair(value)],
+  [WindowName.RESEARCH, isOptionalId],
   [WindowName.SUGGESTION, isOptionalPerson],
-  [WindowName.SUGGESTIONS, (value): boolean => SUGGESTION_ID_PATTERN.test(value)],
+  [WindowName.SUGGESTIONS, isOptionalId],
   [WindowName.TREE_3D, isOptionalPerson],
 ]);
 
@@ -34,6 +35,10 @@ function isKinshipPair(value: string): boolean {
     new Set(ids).size === ids.length &&
     ids.every((id) => isKnownPerson(id))
   );
+}
+
+function isOptionalId(value: string): boolean {
+  return OPTIONAL_ID_PATTERN.test(value);
 }
 
 function isOptionalPerson(value: string): boolean {

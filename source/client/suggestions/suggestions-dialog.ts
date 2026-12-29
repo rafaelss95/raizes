@@ -1,6 +1,6 @@
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import type { NoteForm } from '#source/client/suggestions/suggestions-markup';
-import { canManageAccess } from '#source/client/access/access-client';
+import { loadRole } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
@@ -157,8 +157,12 @@ function footElement(): HTMLElement {
 }
 
 async function load(loadNumber: number): Promise<void> {
-  const isReviewer = await canManageAccess();
-  const { failure, suggestions } = await loadSuggestions(isReviewer);
+  const role = await loadRole();
+  const isReviewer = role.isAdministrator;
+  const { failure, suggestions } =
+    role.failure == null
+      ? await loadSuggestions(isReviewer)
+      : { failure: role.failure, suggestions: [] };
   if (loadNumber !== screen.loadNumber || !isSheetOpen(sheet)) {
     return;
   }

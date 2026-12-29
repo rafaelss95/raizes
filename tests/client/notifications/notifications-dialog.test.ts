@@ -131,6 +131,7 @@ test('opens the person of a change and marks it as read', async () => {
   expect(unreadIds()).not.toContain('parents');
   press('[data-open-notification="parents"]');
   expect(controlsMatching('[data-open-notification="plain"]')).toHaveLength(0);
+  await settledAnswers();
 });
 
 test('takes the administrator to a new suggestion', async () => {
@@ -190,6 +191,25 @@ test('sends each mark at once, and the last choice stays whatever answer comes f
   answers.pop()?.(Response.json({ ok: true }));
   await settledAnswers();
   expect(unreadIds()).toContain('clue');
+});
+
+test('counts the moment of a choice by the clock of the server', async () => {
+  await start();
+  const serverTime = Date.now();
+  clock.time += HOUR_IN_MILLISECONDS;
+  vi.stubGlobal('fetch', () =>
+    Promise.resolve(Response.json({ now: new Date(serverTime).toISOString(), ok: true })),
+  );
+  vi.setSystemTime(clock.time);
+  open();
+  await settledAnswers();
+  const { answers, request } = serveSlowly();
+  press('[data-mark="clue"]');
+  const moment = new Date(serverTime).toISOString();
+  const bodies = request.mock.calls.map(([, options]) => options?.body);
+  expect(bodies).toStrictEqual([JSON.stringify({ id: 'clue', isRead: true, markedAt: moment })]);
+  answers.pop()?.(Response.json({ ok: true }));
+  await settledAnswers();
 });
 
 test('loads the older ones at the end of the list', async () => {

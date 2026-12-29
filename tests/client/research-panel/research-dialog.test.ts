@@ -67,6 +67,18 @@ test('closes for whoever is not an administrator', async () => {
   expect(controlOf('research-modal').hidden).toBe(true);
 });
 
+test('offers to try again when the role of the visitor does not come', async () => {
+  await openAs(ADMINISTRATOR_EMAIL);
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
+  pageAction('openResearch')('');
+  await settledAnswers();
+  expect(controlOf('research-modal').hidden).toBe(false);
+  serveWorker(ADMINISTRATOR_EMAIL);
+  press('[data-retry]');
+  await settledAnswers();
+  expect(controlsMatching('[data-branch-id]')).toHaveLength(1);
+});
+
 test('lists the branches by what is left to do', async () => {
   await openAs(ADMINISTRATOR_EMAIL);
   expect(controlsMatching('[data-branch-id]')).toHaveLength(1);

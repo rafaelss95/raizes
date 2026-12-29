@@ -7,8 +7,8 @@ const EMAILS_PATH = '/api/access-emails';
 const VISITOR_WAIT_IN_MILLISECONDS = 4000;
 
 export async function canManageAccess(): Promise<boolean> {
-  const { body } = await callApi(ACCESS_PATH);
-  return valueAt(body, 'canManageAccess') === true;
+  const { isAdministrator } = await loadRole();
+  return isAdministrator;
 }
 
 export async function loadAccessEmails(): Promise<AccessList> {
@@ -26,6 +26,11 @@ export async function loadLinkedPersonId(): Promise<string | null> {
   const signal = AbortSignal.timeout(VISITOR_WAIT_IN_MILLISECONDS);
   const { body } = await callApi(ACCESS_PATH, { signal });
   return textOrNull(valueAt(body, 'personId'));
+}
+
+export async function loadRole(): Promise<RoleAnswer> {
+  const { body, failure } = await callApi(ACCESS_PATH);
+  return { failure, isAdministrator: valueAt(body, 'canManageAccess') === true };
 }
 
 export async function allowEmail(email: string, personId: string | null): Promise<AllowedAnswer> {
@@ -73,3 +78,5 @@ export type AccessEmail = {
 type AccessList = { emails: ReadonlyArray<AccessEmail>; failure: string | null };
 
 type AllowedAnswer = { email: string; failure: string | null };
+
+type RoleAnswer = { failure: string | null; isAdministrator: boolean };

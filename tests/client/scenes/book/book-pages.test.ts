@@ -109,6 +109,20 @@ test.each([
   expect(pages).toHaveLength(2);
 });
 
+test.each([
+  { isKept: false, modernText: 'Gil read it.' },
+  { isKept: true, modernText: 'Gil Lago Filho read it.' },
+])('keeps "$modernText" when a name is shared: $isKept', async ({ isKept, modernText }) => {
+  const documents = [{ ...sampleDocument, modernText, passages: [], people: [] }];
+  const family = bookFamily({ documents });
+  const people = family.people.flatMap((person) => [
+    person,
+    { ...person, id: `${person.id}-namesake`, name: 'Gil do Bosque' },
+  ]);
+  const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), { ...family, people });
+  expect(pages.join('\n').includes(modernText)).toBe(isKept);
+});
+
 test('writes the original and the current text of a document without the marks', async () => {
   const pages = await writtenPages(new Set([BookPart.DOCUMENTS]));
   expect(pages).toHaveLength(5);

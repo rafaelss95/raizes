@@ -15,7 +15,9 @@ const DETAIL_SEPARATOR = ': ';
 const RECENT_TIME_IN_MILLISECONDS = 90_000;
 const PERSON_TARGET = 'person';
 const state: NotificationState = {
+  clockDifference: 0,
   fromServer: [],
+  lastMoment: 0,
   markCount: 0,
   readIds: new Set(),
   recent: new Map(),
@@ -36,6 +38,8 @@ export async function refreshNotifications(): Promise<boolean> {
   if (loaded == null) {
     return false;
   }
+  const serverTime = instantOrNull(loaded.now)?.getTime();
+  state.clockDifference = serverTime == null ? 0 : serverTime - Date.now();
   state.fromServer = loaded.notifications;
   state.readIds = new Set(loaded.readIds);
   return true;
@@ -101,7 +105,7 @@ async function keepChange(
   for (const id of ids) {
     state.saving.set(id, mark);
   }
-  const isSaved = await save(new Date().toISOString());
+  const isSaved = await save(nextMoment());
   for (const id of ids.filter((savedId) => state.saving.get(savedId) === mark)) {
     state.saving.delete(id);
   }
@@ -126,6 +130,11 @@ function momentOf({ createdAt }: ShownNotification): number {
   return instantOrNull(createdAt)?.getTime() ?? 0;
 }
 
+function nextMoment(): string {
+  state.lastMoment = Math.max(Date.now() + state.clockDifference, state.lastMoment + 1);
+  return new Date(state.lastMoment).toISOString();
+}
+
 function targetOf({ documentId, hypothesisId, personId }: FamilyUpdate): NotificationTarget | null {
   if (documentId != null) {
     return { name: WindowName.DOCUMENT, value: documentId };
@@ -138,7 +147,9 @@ function targetOf({ documentId, hypothesisId, personId }: FamilyUpdate): Notific
 type Mark = { isRead: boolean; order: number };
 
 type NotificationState = {
+  clockDifference: number;
   fromServer: ReadonlyArray<ServerNotification>;
+  lastMoment: number;
   markCount: number;
   readIds: ReadonlySet<string>;
   recent: Map<string, SavedMark>;

@@ -72,7 +72,7 @@ The bell shows two kinds of news:
 
 Workers KV has no transactions, and the last write to a key wins. So two people never write the same key: each answer is a new key, `suggestion-event:<suggestion>:<moment>:<id>`, the last event gives the status, and each read mark is a new key of one e-mail, one moment, and one notification, where the latest choice counts, even when it arrives first.
 
-Marking all as read rewrites only the key of that e-mail, and deletes the marks from before that moment. This keeps every change without a Durable Object or a database.
+Marking all as read is also a new key, with everything read until that moment, and it deletes the older keys it replaces. The page counts the moment of each choice by the clock of the server. This keeps every change without a Durable Object or a database.
 
 The page asks for news when it opens, when the visitor opens the bell or comes back to the page after a minute, and every five minutes. A change takes up to about a minute to reach every location.
 

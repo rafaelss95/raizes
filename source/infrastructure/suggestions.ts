@@ -130,7 +130,11 @@ export async function reviewSuggestion(
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.questionMissing);
   }
   const stored = await foundSuggestion(environment, id);
-  const event = await storeSuggestionEvent(environment, { email, kind, message, suggestionId: id });
+  const event = await storeSuggestionEvent(
+    environment,
+    { email, kind, message, suggestionId: id },
+    stored.events,
+  );
   const events = [...stored.events, event];
   return successResponse({ [wireFields.suggestion]: withEvents({ ...stored, events }) });
 }

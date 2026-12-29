@@ -13,6 +13,8 @@ beforeEach(() => {
 
 test.each([
   ['?documents', 'documents:'],
+  ['?research', 'research:'],
+  ['?research=north-side', 'research:north-side'],
   ['?suggestion', 'suggestion:'],
   ['?suggestion=aunt', 'suggestion:aunt'],
   ['?tree-3d=aunt', 'tree-3d:aunt'],
@@ -29,6 +31,7 @@ test.each([
   '?document',
   '?document=stranger',
   '?hypothesis=stranger',
+  '?research=<b>north</b>',
   '?suggestion=stranger',
   '?suggestion=%E0%A4%A',
   '?tree-3d=<b>aunt</b>',

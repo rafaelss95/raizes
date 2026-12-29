@@ -53,12 +53,11 @@ export async function replyToQuestion(
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.replyNotExpected);
   }
   await requireRate(environment, request, RateName.REPLY, MAXIMUM_REPLY_COUNT);
-  const event = await storeSuggestionEvent(environment, {
-    email,
-    kind: SuggestionEventKind.REPLY,
-    message,
-    suggestionId: id,
-  });
+  const event = await storeSuggestionEvent(
+    environment,
+    { email, kind: SuggestionEventKind.REPLY, message, suggestionId: id },
+    stored.events,
+  );
   const events = [...stored.events, event];
   return successResponse({ [wireFields.suggestion]: shownToSender({ ...stored, events }) });
 }

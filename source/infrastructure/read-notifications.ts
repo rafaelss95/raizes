@@ -1,5 +1,5 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
-import type { Environment } from '#source/infrastructure/cloudflare';
+import type { Environment, StoredKey } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { HttpStatus } from '#source/infrastructure/http-status';
@@ -9,9 +9,9 @@ import { sentBody } from '#source/infrastructure/sent-body';
 import { storedKeys } from '#source/infrastructure/stored-keys';
 import { KeyPrefix } from '#source/infrastructure/wire-format';
 
+const ALL_FLAG = 'all';
 const DATE_LENGTH = 40;
 const ID_PATTERN = /^[\w-]{1,60}$/u;
-const LONGEST_DELAY_IN_MILLISECONDS = 60_000;
 const MAXIMUM_ID_COUNT = 3000;
 const READ_FLAG = 'read';
 const UNREAD_FLAG = 'unread';
@@ -23,17 +23,16 @@ export async function markAllNotifications(
 ): Promise<Response> {
   const body = await sentBody(request);
   const sentIds = notificationIds(valueAt(body, 'ids'));
-  const chosenAt = chosenMoment(body);
-  const { marks, readAll } = await storedMarks(environment, email);
-  const readAt = momentOf(readAll.readAt) > momentOf(chosenAt) ? readAll.readAt : chosenAt;
-  const earlierMarks = marks.filter(({ markedAt }) => momentOf(markedAt) <= momentOf(readAt));
-  const readIds = new Set([[...resolvedIds(readAll, earlierMarks)], sentIds].flat());
-  const ids = [...readIds].slice(-MAXIMUM_ID_COUNT);
+  const markedAt = chosenMoment(body);
+  const choices = await storedChoices(environment, email);
+  const earlier = choices.filter((choice) => momentOf(choice.markedAt) <= momentOf(markedAt));
+  const ids = [...new Set([[...resolvedIds(earlier)], sentIds].flat())].slice(-MAXIMUM_ID_COUNT);
   await environment.SUGESTOES.put(
-    `${KeyPrefix.NOTIFICATIONS_READ}${email}`,
-    JSON.stringify({ ids, readAt }),
+    `${KeyPrefix.NOTIFICATION_MARK}${email}:${markedAt}:${crypto.randomUUID()}`,
+    JSON.stringify(ids),
+    { metadata: { flag: ALL_FLAG, markedAt } },
   );
-  await Promise.all(earlierMarks.map(({ key }) => environment.SUGESTOES.delete(key)));
+  await Promise.all(earlier.map(({ key }) => environment.SUGESTOES.delete(key)));
   return successResponse({ readIds: ids });
 }
 
@@ -59,16 +58,14 @@ export async function readNotificationIds(
   environment: Environment,
   email: string,
 ): Promise<ReadonlySet<string>> {
-  const { marks, readAll } = await storedMarks(environment, email);
-  return resolvedIds(readAll, marks);
+  return resolvedIds(await storedChoices(environment, email));
 }
 
 function chosenMoment(body: unknown): string {
   const now = Date.now();
   const sentText = cleanText(valueAt(body, 'markedAt'), DATE_LENGTH);
   const sentAt = instantOrNull(sentText)?.getTime() ?? now;
-  const moment = Math.min(now, Math.max(sentAt, now - LONGEST_DELAY_IN_MILLISECONDS));
-  return new Date(moment).toISOString();
+  return new Date(Math.min(now, sentAt)).toISOString();
 }
 
 function notificationIds(value: unknown): ReadonlyArray<string> {
@@ -78,21 +75,18 @@ function notificationIds(value: unknown): ReadonlyArray<string> {
     .filter((id): id is string => typeof id === 'string' && ID_PATTERN.test(id));
 }
 
-function resolvedIds(
-  { ids, readAt }: ReadAll,
-  marks: ReadonlyArray<NotificationMark>,
-): ReadonlySet<string> {
-  const readIds = new Set(ids);
-  const sortedMarks = marks.toSorted(
+function resolvedIds(choices: ReadonlyArray<StoredChoice>): ReadonlySet<string> {
+  const readIds = new Set<string>();
+  const sortedChoices = choices.toSorted(
     (one, other) => momentOf(one.markedAt) - momentOf(other.markedAt),
   );
-  for (const { id, isRead, markedAt } of sortedMarks) {
-    if (momentOf(markedAt) < momentOf(readAt)) {
-      continue;
-    } else if (isRead) {
-      readIds.add(id);
-    } else {
-      readIds.delete(id);
+  for (const { ids, isRead } of sortedChoices) {
+    for (const id of ids) {
+      if (isRead) {
+        readIds.add(id);
+      } else {
+        readIds.delete(id);
+      }
     }
   }
   return readIds;
@@ -102,29 +96,29 @@ function momentOf(text: string): number {
   return instantOrNull(text)?.getTime() ?? 0;
 }
 
-async function storedMarks(environment: Environment, email: string): Promise<StoredMarks> {
-  const prefix = `${KeyPrefix.NOTIFICATION_MARK}${email}:`;
-  const [keys, readAllText] = await Promise.all([
-    storedKeys(environment, prefix),
-    environment.SUGESTOES.get(`${KeyPrefix.NOTIFICATIONS_READ}${email}`),
-  ]);
-  const readAll = parsedJson(readAllText);
+async function storedChoice(
+  environment: Environment,
+  { metadata, name }: StoredKey,
+): Promise<StoredChoice> {
+  const flag = valueAt(metadata, 'flag');
   return {
-    marks: keys.map(({ metadata, name }) => ({
-      id: name.split(':').at(-1) ?? '',
-      isRead: valueAt(metadata, 'flag') === READ_FLAG,
-      key: name,
-      markedAt: cleanText(valueAt(metadata, 'markedAt'), DATE_LENGTH),
-    })),
-    readAll: {
-      ids: notificationIds(valueAt(readAll, 'ids')),
-      readAt: cleanText(valueAt(readAll, 'readAt'), DATE_LENGTH),
-    },
+    ids: notificationIds(
+      flag === ALL_FLAG
+        ? parsedJson(await environment.SUGESTOES.get(name))
+        : [name.split(':').at(-1)],
+    ),
+    isRead: flag !== UNREAD_FLAG,
+    key: name,
+    markedAt: cleanText(valueAt(metadata, 'markedAt'), DATE_LENGTH),
   };
 }
 
-type NotificationMark = { id: string; isRead: boolean; key: string; markedAt: string };
+async function storedChoices(
+  environment: Environment,
+  email: string,
+): Promise<ReadonlyArray<StoredChoice>> {
+  const keys = await storedKeys(environment, `${KeyPrefix.NOTIFICATION_MARK}${email}:`);
+  return Promise.all(keys.map((key) => storedChoice(environment, key)));
+}
 
-type ReadAll = { ids: ReadonlyArray<string>; readAt: string };
-
-type StoredMarks = { marks: ReadonlyArray<NotificationMark>; readAll: ReadAll };
+type StoredChoice = { ids: ReadonlyArray<string>; isRead: boolean; key: string; markedAt: string };
