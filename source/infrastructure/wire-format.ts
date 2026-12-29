@@ -69,6 +69,9 @@ export const actionTexts = {
   [SuggestionAction.APPROVE]: copy.text.actionApprove,
   [SuggestionAction.DISCARD]: copy.text.actionDiscard,
 } satisfies Record<SuggestionAction, string>;
+const notificationKinds = new Map<string, NotificationKind>(
+  Object.values(NotificationKind).map((kind) => [kind, kind]),
+);
 const suggestionActions = new Map<string, SuggestionAction>(
   Object.values(SuggestionAction).map((action) => [action, action]),
 );
@@ -107,6 +110,10 @@ export const wireFields = {
   suggestions: 'sugestoes',
   total: 'total',
 } as const;
+
+export function notificationKindOrNull(text: string): NotificationKind | null {
+  return notificationKinds.get(text) ?? null;
+}
 
 export function suggestionActionOrNull(text: string): SuggestionAction | null {
   return suggestionActions.get(text) ?? null;

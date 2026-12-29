@@ -23,7 +23,6 @@ export const accessTexts = {
   remove: 'Remover',
   retry: 'Tentar novamente',
   saving: 'Salvando…',
-  sessionEnded: 'A sua sessão terminou. Atualize a página e entre de novo.',
   title: 'Acesso ao sistema',
 };
 

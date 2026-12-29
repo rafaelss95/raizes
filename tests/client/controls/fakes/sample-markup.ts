@@ -5,18 +5,21 @@ export const SAMPLE_MARKUP = `
   </div>
   <button data-element="search-toggle"></button>
   <div data-element="search-results" hidden></div>
+  <button data-element="notifications-button"><span data-element="notifications-badge" hidden></span></button>
   <button data-element="theme-button"></button>
   <button data-element="filters-button"><span data-element="filters-badge" hidden></span></button>
   <button data-element="menu-button" class="news"></button>
   <nav data-element="menu">
     <button class="menu-item" data-opens="access" hidden data-element="access-item"></button>
     <button class="menu-item" data-opens="birthdays"></button>
+    <button class="menu-item" data-opens="book"></button>
     <button class="menu-item" data-opens="documents"></button>
     <button class="menu-item" data-opens="journey"></button>
     <button class="menu-item" data-opens="kinship"></button>
     <button class="menu-item" data-opens="opening"></button>
     <button class="menu-item" data-opens="share"></button>
     <button class="menu-item" data-opens="start"></button>
+    <button class="menu-item" data-opens="suggestions"><span data-element="suggestions-item-text"></span></button>
     <button class="menu-item" data-opens="timeline"></button>
     <button class="menu-item" data-opens="tree3D"></button>
     <button class="menu-item" data-opens="sources-button"></button>
@@ -129,5 +132,22 @@ export const SAMPLE_MARKUP = `
 <div data-element="start-modal" hidden>
   <p data-element="start-text"></p><div data-element="start-viewer"><p data-element="start-viewer-text"></p><button data-element="start-correction"></button></div><input data-element="start-search"/><div data-element="start-list"></div>
   <button data-element="start-dismiss" data-dismiss></button>
+</div>
+<div data-element="notifications-modal" class="suggestion-modal" hidden>
+  <button data-element="notifications-read-all" hidden></button>
+  <button data-element="notifications-close" data-dismiss></button>
+  <div data-element="notifications-body" class="dialog-body"></div>
+</div>
+<div data-element="suggestions-modal" class="suggestion-modal" hidden>
+  <div data-element="suggestions-head"></div>
+  <button data-element="suggestions-close" data-dismiss></button>
+  <div data-element="suggestions-body" class="dialog-body"></div>
+  <div data-element="suggestions-foot"></div>
+</div>
+<div data-element="book-modal" class="suggestion-modal" hidden>
+  <button data-element="book-close" data-dismiss></button>
+  <div data-element="book-body" class="dialog-body"></div>
+  <p data-element="book-status"></p>
+  <button data-element="book-create"></button><a data-element="book-save" hidden></a><button data-element="book-send" hidden></button>
 </div>
 `;

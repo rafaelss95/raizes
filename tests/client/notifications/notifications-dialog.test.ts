@@ -1,0 +1,196 @@
+import { expect, test, vi } from 'vitest';
+import type { Family, FamilyUpdate } from '#source/client/family/family-types';
+import type { MemoryStore } from '#tests/support/memory-store';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { setViewer } from '#source/client/app/viewer';
+import { setFamily } from '#source/client/family/family-store';
+import { startNotifications } from '#source/client/notifications/notifications-dialog';
+import { startSuggestions } from '#source/client/suggestions/suggestions-dialog';
+import {
+  bellText,
+  notificationsTexts,
+  notificationTitle,
+} from '#source/client/texts/notifications-texts';
+import { NotificationKind } from '#source/infrastructure/wire-format';
+import { serveWorker } from '#tests/client/access/fakes/served-worker';
+import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
+import { showAddress } from '#tests/client/app/fakes/fake-history';
+import {
+  controlMatching,
+  controlOf,
+  controlsMatching,
+  pageRoot,
+  showControlsPage,
+} from '#tests/client/controls/fakes/controls-page';
+import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
+import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { memoryStore } from '#tests/support/memory-store';
+import { sampleFamily } from '#tests/support/sample-family';
+import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendSuggestion } from '#tests/support/worker-calls';
+
+const CREATED_AT = '2026-03-01T12:00:00Z';
+const FIVE_MINUTES = 300_000;
+const HOUR_IN_MILLISECONDS = 3_600_000;
+const NEWS_COUNT = 45;
+const PAGE_LENGTH = 30;
+const clock = { time: Date.parse('2026-03-05T00:00:00Z') };
+const actions = {
+  openPerson: vi.fn<(id: string) => void>(),
+  showToast: vi.fn<(text: string) => void>(),
+};
+const updates = [
+  { createdAt: CREATED_AT, documentId: 'book', id: 'record', title: 'A new record' },
+  { createdAt: CREATED_AT, hypothesisId: 'inside', id: 'clue', title: 'A new clue' },
+  { createdAt: CREATED_AT, detail: 'Two names', id: 'parents', personId: 'aunt', title: 'Parents' },
+  { createdAt: 'soon', id: 'plain', title: 'A new look' },
+];
+
+function familyWith(news: ReadonlyArray<FamilyUpdate>): Family {
+  return { ...sampleFamily, updates: news };
+}
+
+function open(): void {
+  controlOf('notifications-button').click();
+}
+
+function press(selector: string): void {
+  controlMatching(selector).fire('click');
+}
+
+async function start(look: StartLook = {}): Promise<void> {
+  const { email = RELATIVE_EMAIL, news = updates, store = memoryStore() } = look;
+  showControlsPage();
+  clock.time += HOUR_IN_MILLISECONDS;
+  vi.setSystemTime(clock.time);
+  showAddress('');
+  setFamily(familyWith(news));
+  setViewer(null);
+  serveWorker(email, store);
+  registerPageActions(actions);
+  startSuggestions();
+  startNotifications();
+  await settledAnswers();
+}
+
+function unreadIds(): ReadonlyArray<string> {
+  return controlsMatching('.notification[data-read="false"] [data-mark]').flatMap(
+    ({ dataset }) => dataset.mark ?? [],
+  );
+}
+
+test('counts the news on the bell and lists them, the newest first', async () => {
+  await start();
+  expect(controlOf('notifications-badge').textContent).toBe(String(updates.length));
+  expect(controlOf('notifications-button').dataset.label).toBe(bellText(updates.length));
+  open();
+  expect(controlOf('notifications-modal').hidden).toBe(false);
+  expect(unreadIds()).toStrictEqual(['record', 'clue', 'parents', 'plain']);
+});
+
+test('remembers on the server what was read, and unread again', async () => {
+  const store = memoryStore();
+  await start({ store });
+  open();
+  press('[data-mark="clue"]');
+  expect(unreadIds()).toStrictEqual(['record', 'parents', 'plain']);
+  expect(FakeElement.focused?.dataset.mark).toBe('clue');
+  await settledAnswers();
+  await start({ store });
+  open();
+  expect(unreadIds()).toStrictEqual(['record', 'parents', 'plain']);
+  press('[data-mark="clue"]');
+  await settledAnswers();
+  expect(unreadIds()).toHaveLength(updates.length);
+  press('[data-element="notifications-read-all"]');
+  await settledAnswers();
+  expect(unreadIds()).toHaveLength(0);
+  expect(controlOf('notifications-badge').hidden).toBe(true);
+  expect(controlOf('notifications-read-all').hidden).toBe(true);
+});
+
+test('opens the person of a change and marks it as read', async () => {
+  await start();
+  open();
+  press('[data-open-notification="parents"]');
+  expect(actions.openPerson).toHaveBeenCalledExactlyOnceWith('aunt');
+  expect(controlOf('notifications-modal').hidden).toBe(true);
+  open();
+  expect(unreadIds()).not.toContain('parents');
+  press('[data-open-notification="parents"]');
+  expect(controlsMatching('[data-open-notification="plain"]')).toHaveLength(0);
+});
+
+test('takes the administrator to a new suggestion', async () => {
+  const store = memoryStore();
+  await sendSuggestion(store, {
+    acao: 'informacao',
+    autor: 'Eva',
+    mensagem: 'A new photo.',
+    pessoaId: 'aunt',
+    pessoaNome: 'Eva do Bosque',
+    tipo: 'pessoa',
+  });
+  await start({ email: ADMINISTRATOR_EMAIL, news: [], store });
+  open();
+  expect(controlOf('notifications-body').textContent).toContain(
+    notificationTitle(NotificationKind.SUGGESTION, 'Eva'),
+  );
+  press('[data-open-notification]');
+  await settledAnswers();
+  expect(controlOf('suggestions-body').textContent).toContain('A new photo.');
+});
+
+test('puts the mark back when the server does not keep it', async () => {
+  await start();
+  open();
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
+  press('[data-mark="clue"]');
+  await settledAnswers();
+  expect(unreadIds()).toContain('clue');
+  expect(actions.showToast).toHaveBeenCalledExactlyOnceWith(notificationsTexts.readFailure);
+});
+
+test('loads the older ones at the end of the list', async () => {
+  const news = [...Array.from({ length: NEWS_COUNT }).keys()].map((index) => ({
+    createdAt: CREATED_AT,
+    id: `news-${String(index)}`,
+    title: `News ${String(index)}`,
+  }));
+  await start({ news });
+  open();
+  expect(controlsMatching('.notification')).toHaveLength(PAGE_LENGTH);
+  FakeAppearanceObserver.last()?.appear(false);
+  expect(controlsMatching('.notification')).toHaveLength(PAGE_LENGTH);
+  FakeAppearanceObserver.last()?.appear(true);
+  expect(controlsMatching('.notification')).toHaveLength(NEWS_COUNT);
+});
+
+test('asks for news again with time and when the page comes back', async () => {
+  await start({ news: [] });
+  open();
+  expect(controlOf('notifications-body').textContent).toContain(notificationsTexts.empty);
+  const request = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ ok: true })));
+  vi.stubGlobal('fetch', request);
+  pageRoot().fire('visibilitychange');
+  expect(request).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(FIVE_MINUTES);
+  expect(request).toHaveBeenCalledOnce();
+  Object.assign(document, { visibilityState: 'hidden' });
+  await vi.advanceTimersByTimeAsync(FIVE_MINUTES);
+  expect(request).toHaveBeenCalledOnce();
+  Object.assign(document, { visibilityState: 'visible' });
+  pageRoot().fire('visibilitychange');
+  expect(request).not.toHaveBeenCalledOnce();
+});
+
+test('hides from the author their own change', async () => {
+  const change = { authorId: 'child', createdAt: CREATED_AT, id: 'own', title: 'My change' };
+  await start({ news: [change] });
+  expect(controlOf('notifications-badge').hidden).toBe(false);
+  setViewer('child');
+  await vi.advanceTimersByTimeAsync(FIVE_MINUTES);
+  expect(controlOf('notifications-badge').hidden).toBe(true);
+  expect(pageAction('openPerson')).toBeDefined();
+});
+
+type StartLook = { email?: string; news?: ReadonlyArray<FamilyUpdate>; store?: MemoryStore };

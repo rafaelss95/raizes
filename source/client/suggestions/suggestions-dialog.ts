@@ -1,0 +1,300 @@
+import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
+import type { NoteForm } from '#source/client/suggestions/suggestions-markup';
+import { canManageAccess } from '#source/client/access/access-client';
+import { WindowName } from '#source/client/app/open-windows';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { ignoreFailure } from '#source/client/controls/elements';
+import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
+import { elementOf } from '#source/client/page/dom';
+import {
+  answerSuggestion,
+  loadSuggestions,
+  replyToSuggestion,
+} from '#source/client/suggestions/suggestions-client';
+import {
+  backTitleHtml,
+  detailHtml,
+  listHtml,
+  loadingHtml,
+  noteFormHtml,
+  retryHtml,
+  reviewActionsHtml,
+  SuggestionTab,
+  tabOf,
+  tabsHtml,
+  titleHtml,
+} from '#source/client/suggestions/suggestions-markup';
+import { doneText, suggestionsTexts } from '#source/client/texts/suggestions-texts';
+import { SuggestionStatus, suggestionStatusOrNull } from '#source/infrastructure/wire-format';
+
+const sheet = { element: 'suggestions-modal', name: WindowName.SUGGESTIONS };
+const suggestionTabs = new Map<string, SuggestionTab>(
+  Object.values(SuggestionTab).map((tab) => [tab, tab]),
+);
+const noteForms = new Map<SuggestionStatus, NoteForm>([
+  [
+    SuggestionStatus.APPROVED,
+    {
+      button: suggestionsTexts.confirmApproval,
+      canCancel: true,
+      example: suggestionsTexts.approveExample,
+      hint: suggestionsTexts.approveHint,
+      isDanger: false,
+      label: suggestionsTexts.approveNote,
+    },
+  ],
+  [
+    SuggestionStatus.REFUSED,
+    {
+      button: suggestionsTexts.confirmRefusal,
+      canCancel: true,
+      example: suggestionsTexts.refuseExample,
+      hint: suggestionsTexts.refuseHint,
+      isDanger: true,
+      label: suggestionsTexts.refuseNote,
+    },
+  ],
+  [
+    SuggestionStatus.WAITING,
+    {
+      button: suggestionsTexts.confirmQuestion,
+      canCancel: true,
+      example: suggestionsTexts.askExample,
+      hint: suggestionsTexts.askHint,
+      isDanger: false,
+      label: suggestionsTexts.askNote,
+    },
+  ],
+]);
+const screen: SuggestionsScreen = {
+  answer: null,
+  isBusy: false,
+  isReviewer: false,
+  loadNumber: 0,
+  openId: '',
+  suggestions: [],
+  tab: SuggestionTab.TO_REVIEW,
+};
+
+function openSuggestions(id = ''): void {
+  screen.answer = null;
+  screen.openId = id;
+  screen.tab = SuggestionTab.TO_REVIEW;
+  screen.loadNumber += 1;
+  showSheet(sheet, id);
+  writeHead();
+  bodyElement().innerHTML = loadingHtml();
+  footElement().replaceChildren();
+  load(screen.loadNumber).catch(ignoreFailure);
+}
+
+export function showReviewer(isReviewer: boolean): void {
+  screen.isReviewer = isReviewer;
+  elementOf('suggestions-item-text', HTMLElement).textContent = isReviewer
+    ? suggestionsTexts.received
+    : suggestionsTexts.sent;
+}
+
+export function startSuggestions(): void {
+  const dialog = elementOf(sheet.element, HTMLElement);
+  registerPageActions({ openSuggestions });
+  startSheet(sheet, openSuggestions);
+  dialog.addEventListener('click', ({ target }) => {
+    const button = target instanceof Element ? target.closest('button') : null;
+    if (button != null) {
+      pressButton(button);
+    }
+  });
+  dialog.addEventListener('submit', (event) => {
+    event.preventDefault();
+    send().catch(ignoreFailure);
+  });
+}
+
+function bodyElement(): HTMLElement {
+  return elementOf('suggestions-body', HTMLElement);
+}
+
+function chooseAnswer(status: SuggestionStatus): void {
+  const form = noteForms.get(status);
+  if (form == null) {
+    change(() => answerSuggestion(screen.openId, status, ''), doneText(status)).catch(
+      ignoreFailure,
+    );
+    return;
+  }
+  screen.answer = status;
+  footElement().innerHTML = noteFormHtml(form);
+  noteElement().focus({ preventScroll: true });
+}
+
+async function change(action: SuggestionChange, sentText: string): Promise<void> {
+  if (screen.isBusy) {
+    return;
+  }
+  screen.isBusy = true;
+  const { openId } = screen;
+  const { failure, suggestion } = await action();
+  screen.isBusy = false;
+  if (suggestion == null) {
+    showFailure(failure ?? '');
+    return;
+  }
+  screen.suggestions = screen.suggestions.map((other) =>
+    other.id === suggestion.id ? { ...suggestion, hasSender: other.hasSender } : other,
+  );
+  pageAction('showToast')(sentText);
+  if (isSheetOpen(sheet) && screen.openId === openId) {
+    screen.answer = null;
+    showList();
+  }
+}
+
+function footElement(): HTMLElement {
+  return elementOf('suggestions-foot', HTMLElement);
+}
+
+async function load(loadNumber: number): Promise<void> {
+  const isReviewer = await canManageAccess();
+  const { failure, suggestions } = await loadSuggestions(isReviewer);
+  if (loadNumber !== screen.loadNumber || !isSheetOpen(sheet)) {
+    return;
+  }
+  Object.assign(screen, { isReviewer, suggestions });
+  if (failure != null) {
+    bodyElement().innerHTML = retryHtml(failure);
+    return;
+  }
+  const opened = openedSuggestion();
+  if (opened == null) {
+    showList();
+  } else {
+    screen.tab = tabOf(opened);
+    showDetail(opened);
+  }
+}
+
+function isWaiting(status: SuggestionStatus | null): boolean {
+  return status === SuggestionStatus.WAITING;
+}
+
+function noteElement(): HTMLTextAreaElement {
+  return elementOf('suggestion-note', HTMLTextAreaElement);
+}
+
+function noteHintElement(): HTMLElement {
+  return elementOf('suggestion-note-hint', HTMLElement);
+}
+
+function openedSuggestion(): FamilySuggestion | null {
+  return screen.suggestions.find(({ id }) => id === screen.openId) ?? null;
+}
+
+function pressButton({ dataset }: HTMLButtonElement): void {
+  const status = suggestionStatusOrNull(dataset.statusAction ?? '');
+  const tab = suggestionTabs.get(dataset.tab ?? '');
+  const { openPerson, suggestion } = dataset;
+  if (status != null) {
+    chooseAnswer(status);
+  } else if (tab != null) {
+    screen.tab = tab;
+    showList();
+  } else if (suggestion != null) {
+    showSuggestion(suggestion);
+  } else if (openPerson != null) {
+    closeSheet(sheet);
+    pageAction('openPerson')(openPerson);
+  } else if (dataset.back != null) {
+    showList();
+  } else if (dataset.cancel != null) {
+    showSuggestion(screen.openId);
+  } else if (dataset.retry != null) {
+    openSuggestions(screen.openId);
+  }
+}
+
+async function send(): Promise<void> {
+  const note = noteElement().value.trim();
+  const { answer, openId } = screen;
+  if (note.length === 0 && (answer == null || isWaiting(answer))) {
+    showFailure(suggestionsTexts.textMissing);
+    noteElement().focus({ preventScroll: true });
+    return;
+  }
+  noteHintElement().textContent = suggestionsTexts.saving;
+  await (answer == null
+    ? change(() => replyToSuggestion(openId, note), suggestionsTexts.replySent)
+    : change(() => answerSuggestion(openId, answer, note), doneText(answer)));
+}
+
+function showDetail(suggestion: FamilySuggestion): void {
+  const { isReviewer } = screen;
+  writeHead();
+  bodyElement().innerHTML = detailHtml(suggestion, isReviewer);
+  footElement().innerHTML = isReviewer ? reviewActionsHtml(suggestion) : replyFormHtml(suggestion);
+}
+
+function showFailure(failure: string): void {
+  const hint = footElement().querySelector('[data-element="suggestion-note-hint"]');
+  if (hint == null) {
+    pageAction('showToast')(failure);
+  } else {
+    hint.textContent = failure;
+    hint.classList.add('error');
+  }
+}
+
+function showList(): void {
+  const { isReviewer, suggestions, tab } = screen;
+  screen.openId = '';
+  showSheet(sheet);
+  writeHead();
+  const shown = isReviewer
+    ? suggestions.filter((suggestion) => tabOf(suggestion) === tab)
+    : suggestions;
+  const tabs = isReviewer ? tabsHtml(suggestions, tab) : '';
+  bodyElement().innerHTML = `${tabs}${listHtml(shown, isReviewer, new Date())}`;
+  footElement().replaceChildren();
+}
+
+function showSuggestion(id: string): void {
+  screen.answer = null;
+  screen.openId = id;
+  const suggestion = openedSuggestion();
+  if (suggestion == null) {
+    showList();
+    return;
+  }
+  showSheet(sheet, id);
+  showDetail(suggestion);
+}
+
+function replyFormHtml({ status }: FamilySuggestion): string {
+  const form = {
+    button: suggestionsTexts.reply,
+    canCancel: false,
+    example: suggestionsTexts.replyExample,
+    hint: '',
+    isDanger: false,
+    label: suggestionsTexts.replyNote,
+  };
+  return isWaiting(status) ? noteFormHtml(form) : '';
+}
+
+function writeHead(): void {
+  const { isReviewer, openId } = screen;
+  elementOf('suggestions-head', HTMLElement).innerHTML =
+    openId.length === 0 ? titleHtml(isReviewer) : backTitleHtml();
+}
+
+type SuggestionChange = () => ReturnType<typeof answerSuggestion>;
+
+type SuggestionsScreen = {
+  answer: SuggestionStatus | null;
+  isBusy: boolean;
+  isReviewer: boolean;
+  loadNumber: number;
+  openId: string;
+  suggestions: ReadonlyArray<FamilySuggestion>;
+  tab: SuggestionTab;
+};

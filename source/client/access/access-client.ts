@@ -1,7 +1,6 @@
-import type { JsonRecord } from '#source/infrastructure/json-values';
+import { callApi, jsonOptions, textOrNull } from '#source/client/app/api-client';
 import { accessTexts } from '#source/client/texts/access-texts';
-import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
-import { wireFields } from '#source/infrastructure/wire-format';
+import { valueAt } from '#source/infrastructure/json-values';
 
 const ACCESS_PATH = '/api/access';
 const EMAILS_PATH = '/api/access-emails';
@@ -59,34 +58,8 @@ function accessEmails(entry: unknown): ReadonlyArray<AccessEmail> {
       ];
 }
 
-async function callApi(path: string, options: RequestInit = {}): Promise<ApiAnswer> {
-  try {
-    const response = await fetch(path, { ...options, redirect: 'manual' });
-    if (response.type === 'opaqueredirect') {
-      return { body: null, failure: accessTexts.sessionEnded };
-    }
-    const body = parsedJson(await response.text());
-    return response.ok && isRecord(body)
-      ? { body, failure: null }
-      : {
-          body: null,
-          failure: textOrNull(valueAt(body, wireFields.failure)) ?? accessTexts.failure,
-        };
-  } catch {
-    return { body: null, failure: accessTexts.failure };
-  }
-}
-
 function emailPath(email: string): string {
   return `${EMAILS_PATH}/${encodeURIComponent(email)}`;
-}
-
-function jsonOptions(method: string, body: JsonRecord): RequestInit {
-  return { body: JSON.stringify(body), headers: { 'content-type': 'application/json' }, method };
-}
-
-function textOrNull(value: unknown): string | null {
-  return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
 export type AccessEmail = {
@@ -100,5 +73,3 @@ export type AccessEmail = {
 type AccessList = { emails: ReadonlyArray<AccessEmail>; failure: string | null };
 
 type AllowedAnswer = { email: string; failure: string | null };
-
-type ApiAnswer = { body: unknown; failure: string | null };

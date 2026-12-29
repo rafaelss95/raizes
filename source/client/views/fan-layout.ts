@@ -39,7 +39,7 @@ export function sizeText({ height, width }: TreeArea): string {
   return `${Math.round(width)}x${Math.round(height)}`;
 }
 
-function ancestorRows(rows: ReadonlyArray<FanRow>): ReadonlyArray<FanRow> {
+export function ancestorRows(rows: ReadonlyArray<FanRow>): ReadonlyArray<FanRow> {
   const next = (rows.at(-1) ?? []).flatMap((id) => {
     const child = id == null ? null : personOf(id);
     return [child?.father ?? null, child?.mother ?? null];

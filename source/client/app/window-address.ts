@@ -3,6 +3,7 @@ import { WindowName } from '#source/client/app/open-windows';
 import { family, isKnownPerson } from '#source/client/family/family-store';
 
 const PAIR_LENGTH = 2;
+const SUGGESTION_ID_PATTERN = /^[\w-]{0,40}$/u;
 export const VALUE_SEPARATOR = ',';
 const names = new Map<string, WindowName>(Object.values(WindowName).map((name) => [name, name]));
 const checks = new Map<WindowName, ValueCheck>([
@@ -10,6 +11,7 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
   [WindowName.KINSHIP, (value): boolean => value.length === 0 || isKinshipPair(value)],
   [WindowName.SUGGESTION, isOptionalPerson],
+  [WindowName.SUGGESTIONS, (value): boolean => SUGGESTION_ID_PATTERN.test(value)],
   [WindowName.TREE_3D, isOptionalPerson],
 ]);
 

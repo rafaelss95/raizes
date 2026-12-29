@@ -35,6 +35,7 @@ export type PageActions = {
   isFanFamilyChosen: () => boolean;
   moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
   openBirthdays: () => void;
+  openBook: () => void;
   openDocument: (id: string) => void;
   openDocumentList: () => void;
   openJourney: () => void;
@@ -44,6 +45,7 @@ export type PageActions = {
   openShare: () => void;
   openStartPicker: () => void;
   openSuggestion: (personId: string | null) => void;
+  openSuggestions: (id?: string) => void;
   openTimeline: () => void;
   openTree3D: (id: string | null) => void;
   redrawWithMotion: (change: () => void) => void;

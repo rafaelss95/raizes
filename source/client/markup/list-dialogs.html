@@ -288,3 +288,122 @@
     <div class="dialog-body documents-body" data-element="documents-body"></div>
   </div>
 </div>
+<div
+  aria-labelledby="notifications-title"
+  aria-modal="true"
+  class="family-dialog list-dialog notifications-modal suggestion-modal"
+  data-element="notifications-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="notifications-title">{page.notifications}</h2>
+      <button class="read-all" data-element="notifications-read-all" hidden type="button">
+        {page.markAllRead}
+      </button>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body" data-element="notifications-body"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-dialog list-dialog suggestion-modal suggestions-modal"
+  data-element="suggestions-modal"
+  data-page-aria-label="{page.suggestions}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <div class="suggestions-head" data-element="suggestions-head"></div>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="dialog-body" data-element="suggestions-body"></div>
+    <div class="suggestions-foot" data-element="suggestions-foot"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="book-title"
+  aria-modal="true"
+  class="book-modal family-dialog list-dialog suggestion-modal"
+  data-element="book-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="book-title">{page.book}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body" data-element="book-body"></div>
+    <div class="sheet-foot">
+      <p aria-live="polite" class="hint" data-element="book-status"></p>
+      <button class="button primary" data-element="book-create" type="button">
+        {page.createBook}</button
+      ><a class="button primary" data-element="book-save" hidden>{page.saveBook}</a
+      ><button class="button" data-element="book-send" hidden type="button">{page.sendBook}</button>
+    </div>
+  </div>
+</div>

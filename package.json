@@ -3,6 +3,7 @@
     "@rafaelss95/toolkit": "github:rafaelss95/toolkit#8e0ac0892c7bc082372a8e499e81d8f8e61d5246",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",
+    "pdf-lib": "1.17.1",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vite": "8.4.6",

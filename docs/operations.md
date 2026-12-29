@@ -43,20 +43,42 @@ The build fails, and leaves no `dist` behind, in these cases:
 
 The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangler.json` names its entry, `source/infrastructure/worker.ts`, the `dist` folder, and the Workers KV namespace bound as `SUGESTOES`.
 
-| Route                        | Who                | What it does                                   |
-| ---------------------------- | ------------------ | ---------------------------------------------- |
-| `DELETE /api/sugestoes/<id>` | Administrator      | Deletes a suggestion and its files             |
-| `GET /api/anexos/<id>`       | Administrator      | Downloads a file sent with a suggestion        |
-| `GET /api/sugestoes`         | Administrator      | Lists the suggestions, the newest first        |
-| `PATCH /api/sugestoes/<id>`  | Administrator      | Changes the status of a suggestion             |
-| `POST /api/anexos`           | Signed in, limited | Stores a photo or a PDF of up to 10 MB         |
-| `POST /api/sugestoes`        | Signed in, limited | Stores a suggestion, at most 10 in ten minutes |
+| Route                              | Who                | What it does                                              |
+| ---------------------------------- | ------------------ | --------------------------------------------------------- |
+| `DELETE /api/sugestoes/<id>`       | Administrator      | Deletes a suggestion, its answers, and its files          |
+| `GET /api/anexos/<id>`             | Administrator      | Downloads a file sent with a suggestion                   |
+| `GET /api/notifications`           | Signed in          | Lists the notifications of the visitor and which are read |
+| `GET /api/own-suggestions`         | Signed in          | Lists what the visitor sent, with the answers             |
+| `GET /api/sugestoes`               | Administrator      | Lists the suggestions, the newest first                   |
+| `PATCH /api/sugestoes/<id>`        | Administrator      | Answers a suggestion, or asks who sent it                 |
+| `POST /api/anexos`                 | Signed in, limited | Stores a photo or a PDF of up to 10 MB                    |
+| `POST /api/notifications/read`     | Signed in          | Marks a notification as read or unread                    |
+| `POST /api/notifications/read-all` | Signed in          | Marks the listed notifications as read                    |
+| `POST /api/own-suggestions/<id>`   | Signed in, limited | Replies to the question about a suggestion                |
+| `POST /api/sugestoes`              | Signed in, limited | Stores a suggestion, at most 10 in ten minutes            |
 
-The administrator sends the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
+An administrator is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
+
+## Suggestions and notifications
+
+An administrator reviews the suggestions in the page, and whoever sent one follows it there. An answer never changes the tree, because the family data is encrypted in this repository and enters the site with the build. An approved suggestion waits until someone changes `data/family.json`, and then the administrator marks it as added.
+
+The bell shows two kinds of news:
+
+- What changed in the tree, from the optional `updates` list of `data/family.json`. Each update has an `id`, a `createdAt`, and a `title`, and may have a `detail`, a `personId`, a `documentId`, or a `hypothesisId` to open, and the `authorId` of the person who should not see it as news.
+- Suggestions, answers, questions, and replies, which the Worker reads from Workers KV. Nobody is notified of what they did.
+
+Workers KV has no transactions, and the last write to a key wins. So two people never write the same key: each answer is a new key, `suggestion-event:<suggestion>:<moment>:<id>`, the last event gives the status, and each read mark is a key of one e-mail and one notification. Marking all as read rewrites only the key of that e-mail. This keeps every change without a Durable Object or a database.
+
+The page asks for news when it opens, when the visitor opens the bell or comes back to the page after a minute, and every five minutes. A change takes up to about a minute to reach every location.
+
+## Book
+
+The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The PDF leaves the protection of the sign-in, so whoever is not marked with `isDeceased` appears only by name. A note, a fact, or a document that mentions someone alive stays out. `source/client/scenes/book/book-privacy.ts` holds these rules.
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `suggestion`, and `tree-3d`. The others have none, such as `documents` and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `documents`, `notifications`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
 The page takes an unknown name or value out of the address without a new entry in the history, and opens as if it was not there. A visit to a path that does not exist goes to the first page. A missing picture or API path still answers with an error.
 

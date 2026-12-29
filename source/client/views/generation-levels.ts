@@ -11,7 +11,7 @@ export function visibleLevels(): ReadonlyMap<string, number> {
   return new Map([...generationLevels(viewState.rootId)].filter(([id]) => isInBranches(id)));
 }
 
-function generationLevels(rootId: string): ReadonlyMap<string, number> {
+export function generationLevels(rootId: string): ReadonlyMap<string, number> {
   const levels = new Map([[rootId, 0]]);
   for (const [id, level] of levels) {
     const neighbors = [

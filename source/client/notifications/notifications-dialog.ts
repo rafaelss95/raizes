@@ -1,0 +1,160 @@
+import type { NotificationTarget } from '#source/client/notifications/notification-store';
+import { showWindow, WindowName } from '#source/client/app/open-windows';
+import { pageAction } from '#source/client/app/page-actions';
+import { ignoreFailure } from '#source/client/controls/elements';
+import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
+import {
+  markAllRead,
+  markRead,
+  refreshNotifications,
+  shownNotifications,
+  unreadCount,
+} from '#source/client/notifications/notification-store';
+import { notificationListHtml } from '#source/client/notifications/notifications-markup';
+import { elementOf } from '#source/client/page/dom';
+import {
+  bellText,
+  notificationsTexts,
+  unreadBadgeText,
+} from '#source/client/texts/notifications-texts';
+
+const PAGE_LENGTH = 30;
+const REFRESH_TIME_IN_MILLISECONDS = 300_000;
+const RETURN_TIME_IN_MILLISECONDS = 60_000;
+const sheet = { element: 'notifications-modal', name: WindowName.NOTIFICATIONS };
+const screen: NotificationsScreen = { observer: null, refreshedAt: 0, shownCount: PAGE_LENGTH };
+
+export function startNotifications(): void {
+  startSheet(sheet, openNotifications);
+  elementOf('notifications-button', HTMLElement).addEventListener('click', openNotifications);
+  elementOf('notifications-read-all', HTMLElement).addEventListener('click', () => {
+    keep(markAllRead()).catch(ignoreFailure);
+  });
+  bodyElement().addEventListener('click', ({ target }) => {
+    const button = target instanceof Element ? target.closest('button') : null;
+    if (button != null) {
+      pressButton(button);
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (isPageShown() && Date.now() - screen.refreshedAt >= RETURN_TIME_IN_MILLISECONDS) {
+      refresh().catch(ignoreFailure);
+    }
+  });
+  setInterval(() => {
+    if (isPageShown()) {
+      refresh().catch(ignoreFailure);
+    }
+  }, REFRESH_TIME_IN_MILLISECONDS);
+  showBell();
+  refresh().catch(ignoreFailure);
+}
+
+function bodyElement(): HTMLElement {
+  return elementOf('notifications-body', HTMLElement);
+}
+
+function drawList(): void {
+  const body = bodyElement();
+  body.innerHTML = notificationListHtml(shownNotifications(), screen.shownCount, new Date());
+  const end = body.querySelector('[data-element="notifications-end"]');
+  if (end != null) {
+    screen.observer ??= endObserver(body);
+    screen.observer.observe(end);
+  }
+}
+
+function endObserver(root: HTMLElement): IntersectionObserver {
+  return new IntersectionObserver(
+    (appearances) => {
+      if (appearances.some(({ isIntersecting }) => isIntersecting)) {
+        screen.shownCount += PAGE_LENGTH;
+        drawList();
+      }
+    },
+    { root },
+  );
+}
+
+function isPageShown(): boolean {
+  return document.visibilityState !== 'hidden';
+}
+
+async function keep(change: Promise<boolean>): Promise<void> {
+  showChanges();
+  const isSaved = await change;
+  if (!isSaved) {
+    showChanges();
+    pageAction('showToast')(notificationsTexts.readFailure);
+  }
+}
+
+function openNotifications(): void {
+  screen.shownCount = PAGE_LENGTH;
+  drawList();
+  showSheet(sheet);
+  refresh().catch(ignoreFailure);
+}
+
+function openTarget({ name, value }: NotificationTarget): void {
+  closeSheet(sheet);
+  if (name === 'person') {
+    pageAction('openPerson')(value);
+  } else {
+    showWindow(name, value);
+  }
+}
+
+function pressButton({ dataset }: HTMLButtonElement): void {
+  const { mark, openNotification } = dataset;
+  const pressed = shownNotifications().find(({ id }) => id === (mark ?? openNotification));
+  if (pressed == null) {
+    return;
+  }
+  const { id, isRead, target } = pressed;
+  if (mark != null) {
+    keep(markRead(id, !isRead)).catch(ignoreFailure);
+    bodyElement()
+      .querySelector<HTMLElement>(`[data-mark="${CSS.escape(id)}"]`)
+      ?.focus({ preventScroll: true });
+    return;
+  }
+  if (!isRead) {
+    keep(markRead(id, true)).catch(ignoreFailure);
+  }
+  if (target != null) {
+    openTarget(target);
+  }
+}
+
+async function refresh(): Promise<void> {
+  screen.refreshedAt = Date.now();
+  const isLoaded = await refreshNotifications();
+  if (isLoaded) {
+    showChanges();
+  }
+}
+
+function showBell(): void {
+  const count = unreadCount();
+  const badge = elementOf('notifications-badge', HTMLElement);
+  const button = elementOf('notifications-button', HTMLElement);
+  badge.hidden = count === 0;
+  badge.textContent = unreadBadgeText(count);
+  button.dataset.label = bellText(count);
+  button.setAttribute('aria-label', bellText(count));
+  elementOf('notifications-read-all', HTMLElement).hidden = count === 0;
+}
+
+function showChanges(): void {
+  showBell();
+  if (isSheetOpen(sheet)) {
+    drawList();
+  }
+}
+
+type NotificationsScreen = {
+  observer: IntersectionObserver | null;
+  refreshedAt: number;
+  shownCount: number;
+};
