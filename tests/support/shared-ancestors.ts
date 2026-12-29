@@ -11,6 +11,11 @@ const parentsByPerson = new Map([
   ['third-brother', ['elder', 'elder-wife']],
   ['late-uncle', ['late-elder', 'late-wife']],
 ]);
+const parentsOfSisters = new Map([
+  ...parentsByPerson,
+  ['second-wife', ['old-father', 'old-mother']],
+  ['sister', ['old-father', 'old-mother']],
+]);
 const parentsAcrossUnions = new Map([
   ['child', ['father', 'mother']],
   ['father', ['elder', 'first-wife']],
@@ -29,6 +34,35 @@ export function familyWithDistantHalfSibling(): Family {
     ['half-sibling', ['elder', 'later-wife']],
   ]);
   return familyFrom(parents, new Map([['elder', ['elder-wife', 'later-wife']]]));
+}
+
+export function familyWithMarriedCollaterals(): Family {
+  const parents = new Map([...parentsOfSisters, ['cousin', ['third-brother', 'sister']]]);
+  return familyFrom(parents, spousesOf(['third-brother', 'sister']));
+}
+
+export function familyWithMarriedCousins(): Family {
+  const parents = new Map([
+    ...parentsByPerson,
+    ['cousin', ['third-brother', 'third-wife']],
+    ['daughter', ['child', 'cousin']],
+  ]);
+  return familyFrom(parents, spousesOf(['child', 'cousin'], ['third-brother', 'third-wife']));
+}
+
+export function familyWithRelatedHalfSibling(): Family {
+  const parents = new Map([
+    ...parentsOfSisters,
+    ['father', ['elder', 'elder-wife']],
+    ['half-sibling', ['elder', 'sister']],
+  ]);
+  return familyFrom(
+    parents,
+    new Map([
+      ['elder', ['elder-wife', 'sister']],
+      ['sister', ['elder']],
+    ]),
+  );
 }
 
 export function familyWithUnevenLines(): Family {
@@ -66,6 +100,15 @@ function familyFrom(parents: PeopleById, spouses: PeopleById = new Map()): Famil
     };
   });
   return { ...sampleFamily, branches: [], people };
+}
+
+function spousesOf(...couples: ReadonlyArray<readonly [string, string]>): PeopleById {
+  return new Map(
+    couples.flatMap(([one, other]) => [
+      [one, [other]],
+      [other, [one]],
+    ]),
+  );
 }
 
 type PeopleById = ReadonlyMap<string, ReadonlyArray<string>>;

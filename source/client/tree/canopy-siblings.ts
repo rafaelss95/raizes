@@ -1,12 +1,12 @@
-import type { PlacedScope } from '#source/client/tree/ancestor-hosts';
 import type { CanopyItem } from '#source/client/tree/canopy-types';
+import type { LayoutScope } from '#source/client/tree/placed-once';
 import { parentIds } from '#source/client/family/relatives';
-import { siblingsBeside } from '#source/client/tree/ancestor-hosts';
 import { familyItems, personCluster } from '#source/client/tree/canopy-descendants';
 import { isColliding, isPerson, moveItems, placedPerson } from '#source/client/tree/canopy-items';
 import { cardSize, itemGaps, levelTop } from '#source/client/tree/canopy-measures';
 import { isWithoutFamily, shownChildren, shownPartners } from '#source/client/tree/canopy-scope';
 import { PersonRole } from '#source/client/tree/canopy-types';
+import { claimedPartners } from '#source/client/tree/placed-once';
 
 const LARGEST_SIBLING_ROW = 6;
 const MOST_TURNS = 400;
@@ -18,11 +18,11 @@ export enum BlockSide {
 }
 
 export function addSiblings(
-  scope: PlacedScope,
+  scope: LayoutScope,
   block: CanopyBlock,
   { direction, id, level, parents }: SiblingPlace,
 ): void {
-  const siblings = siblingsBeside(scope, id);
+  const siblings = scope.siblingRows.get(id) ?? [];
   const halfSiblings = siblings.filter((sibling) => isOfOtherUnion(scope, parents, sibling));
   const wholeSiblings = siblings
     .filter((sibling) => !halfSiblings.includes(sibling))
@@ -69,7 +69,7 @@ export function spreadUnits({ fixed, ...sides }: CanopyBlock, side: BlockSide): 
 }
 
 function addHalfSibling(
-  scope: PlacedScope,
+  scope: LayoutScope,
   block: CanopyBlock,
   { halfSibling, id, level, order, parents }: HalfSiblingPlace,
 ): void {
@@ -94,9 +94,8 @@ function addHalfSibling(
     level,
     order: ORDER_BEFORE_SIBLINGS + order,
   });
-  const isPlaced = itemsOf(block).some((item) => isPerson(item) && item.id === other);
-  if (!isPlaced && !scope.hosts.has(other)) {
-    const place = { id: other, level: level + 1, role: PersonRole.PARTNER, x: 0 };
+  for (const partner of claimedPartners(scope, [other])) {
+    const place = { id: partner, level: level + 1, role: PersonRole.PARTNER, x: 0 };
     units.push({
       anchorId: anchor == null ? id : common,
       gap: itemGaps.couple,
@@ -108,7 +107,7 @@ function addHalfSibling(
 }
 
 function isOfOtherUnion(
-  scope: PlacedScope,
+  scope: LayoutScope,
   parents: ReadonlyArray<string>,
   sibling: string,
 ): boolean {
@@ -143,7 +142,7 @@ function isPushedOutward(
 }
 
 function wholeSiblingUnits(
-  scope: PlacedScope,
+  scope: LayoutScope,
   { direction, id, level, siblings }: WholeSiblings,
 ): ReadonlyArray<SideUnit> {
   const role = PersonRole.COLLATERAL;

@@ -1,5 +1,5 @@
-import type { PlacedScope } from '#source/client/tree/ancestor-hosts';
 import type { CanopyItem, PersonCluster } from '#source/client/tree/canopy-types';
+import type { LayoutScope } from '#source/client/tree/placed-once';
 import {
   clearanceBetween,
   isPerson,
@@ -14,14 +14,15 @@ import {
   shownPartners,
 } from '#source/client/tree/canopy-scope';
 import { ItemKind, LimbKind, PersonRole } from '#source/client/tree/canopy-types';
+import { claimedPartners, claimedRelatives, isFree } from '#source/client/tree/placed-once';
 
 const LARGEST_LOOSE_FAMILY = 4;
 
-export function familyItems(scope: PlacedScope, unit: FamilyUnit): ReadonlyArray<CanopyItem> {
+export function familyItems(scope: LayoutScope, unit: FamilyUnit): ReadonlyArray<CanopyItem> {
   const { direction, drop = 0, id, level, role } = unit;
   const isDescendant = role === PersonRole.DESCENDANT;
   const y = levelTop(level) + drop;
-  const besidePartners = shownPartners(scope, id).filter((partner) => !scope.hosts.has(partner));
+  const besidePartners = claimedPartners(scope, shownPartners(scope, id));
   const partners = besidePartners.map((partner, index) =>
     placedPerson(
       {
@@ -35,7 +36,7 @@ export function familyItems(scope: PlacedScope, unit: FamilyUnit): ReadonlyArray
   );
   const couple = [placedPerson({ id, level, role, x: 0 }, { y }), ...partners];
   const isOpen =
-    shownChildren(scope, id).some((child) => !scope.hosts.has(child)) &&
+    shownChildren(scope, id).some((child) => isFree(scope, child)) &&
     isLimbOpen(scope, LimbKind.CHILDREN, id, isDescendant ? -1 : level + 1);
   const childRole = isDescendant ? PersonRole.DESCENDANT : PersonRole.GRANDCHILD;
   return isOpen
@@ -44,10 +45,10 @@ export function familyItems(scope: PlacedScope, unit: FamilyUnit): ReadonlyArray
 }
 
 export function generationBelow(
-  scope: PlacedScope,
+  scope: LayoutScope,
   { drop, id, level, role }: Generation,
 ): ReadonlyArray<CanopyItem> {
-  const children = shownChildren(scope, id).filter((child) => !scope.hosts.has(child));
+  const children = claimedRelatives(scope, shownChildren(scope, id));
   const isLargeFamily = children.length > LARGEST_LOOSE_FAMILY;
   if (isLargeFamily && children.every((child) => isWithoutFamily(scope, child))) {
     return personCluster({ ids: children, ownerId: id, role, y: levelTop(level - 1) + drop });

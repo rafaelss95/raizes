@@ -1,22 +1,31 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import type { Family } from '#source/client/family/family-types';
 import type { CanopyLayout, Limb, PlacedPerson } from '#source/client/tree/canopy-types';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
 import { budKey, chosenBuds } from '#source/client/tree/canopy-store';
-import { LimbKind } from '#source/client/tree/canopy-types';
+import { LimbKind, PersonRole } from '#source/client/tree/canopy-types';
 import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
 import {
   familyAcrossUnions,
   familyOfCousins,
   familyWithDistantHalfSibling,
+  familyWithMarriedCollaterals,
+  familyWithMarriedCousins,
   familyWithMarriedUncle,
+  familyWithRelatedHalfSibling,
   familyWithUnevenLines,
 } from '#tests/support/shared-ancestors';
 
 const BROTHER_COUNT = 3;
 const page = { documentElement: { dataset: { theme: 'light' } } };
 const views = [ViewId.CANOPY, ViewId.LINES];
+const crossedFamilies = [
+  { family: familyWithMarriedCollaterals, name: 'two married collaterals' },
+  { family: familyWithMarriedCousins, name: 'two married cousins' },
+  { family: familyWithRelatedHalfSibling, name: 'a half-sibling of two lines' },
+];
 
 function wholeLayout(): CanopyLayout {
   return canopyLayout('child', Reach.COMPLETE, []);
@@ -42,6 +51,10 @@ function overlapsOf(people: ReadonlyArray<PlacedPerson>): ReadonlyArray<PlacedPe
           Math.abs(one.y - other.y) < one.height,
       ),
   );
+}
+
+function relativesIn({ people }: Family): ReadonlyArray<string> {
+  return people.flatMap(({ id }) => (id.startsWith('late-') ? [] : [id]));
 }
 
 function topOf(id: string): number {
@@ -153,4 +166,29 @@ test.each(views)('ties a half-sibling to both of their own parents in the view "
   expect(new Set(personIds).size).toBe(personIds.length);
   expect(childrenTiedTo('first-wife')).toContain('half-sibling');
   expect(childrenTiedTo('second-husband')).toContain('half-sibling');
+});
+
+test.each(
+  crossedFamilies.flatMap(({ family, name }) => views.map((view) => ({ family, name, view }))),
+)('draws each person once with $name in the view "$view"', ({ family, view }) => {
+  const crossed = family();
+  setFamily(crossed);
+  viewState.view = view;
+  const { personIds, placedPeople } = wholeLayout();
+  const everyone = relativesIn(crossed);
+  expect(personIds.toSorted()).toStrictEqual(everyone.toSorted());
+  expect(overlapsOf(placedPeople)).toStrictEqual([]);
+});
+
+test('keeps the spouse and the children beside the person at the center', () => {
+  setFamily(familyWithMarriedCousins());
+  const { placedPeople } = wholeLayout();
+  const roles = new Map(placedPeople.map(({ id, role }) => [id, role]));
+  expect(roles.get('cousin')).toBe(PersonRole.PARTNER);
+  expect(roles.get('daughter')).toBe(PersonRole.DESCENDANT);
+});
+
+test('ties a half-sibling to a parent drawn on another line', () => {
+  setFamily(familyWithRelatedHalfSibling());
+  expect(childrenTiedTo('sister')).toContain('half-sibling');
 });

@@ -21,6 +21,7 @@ import { itemsOf } from '#source/client/tree/canopy-siblings';
 import { forgetBudsOfOtherFilters } from '#source/client/tree/canopy-store';
 import { CanopySide, ItemKind, PersonRole } from '#source/client/tree/canopy-types';
 import { LayoutMode } from '#source/client/tree/layout-types';
+import { itemsPlacedOnce } from '#source/client/tree/placed-once';
 
 const FOLIAGE_MARGIN_IN_PIXELS = 70;
 const FURTHEST_RELATIVE = 8;
@@ -33,9 +34,8 @@ export function canopyLayout(
   forgetBudsOfOtherFilters([rootId, reach, branches.join(',')].join('|'));
   const filters = { branches, reach, rootId };
   const scope = { ...filters, hosts: ancestorHosts(filters) };
-  const items = itemsOf(
-    relativesBlock(scope, { direction: -1, id: rootId, level: 0, role: PersonRole.ROOT }),
-  );
+  const climb = { direction: -1, id: rootId, level: 0, role: PersonRole.ROOT };
+  const items = itemsPlacedOnce(scope, (places) => itemsOf(relativesBlock(places, climb)));
   const placedPeople = items.filter((item) => isPerson(item));
   const placedById = new Map(placedPeople.map((placed) => [placed.id, placed]));
   setSides(scope, placedPeople, placedById);
