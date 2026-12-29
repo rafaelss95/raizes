@@ -3,7 +3,7 @@ import type { CanopyBlock } from '#source/client/tree/canopy-siblings';
 import type { CanopyItem, Ground, Vacancy } from '#source/client/tree/canopy-types';
 import { personOf } from '#source/client/family/family-store';
 import { siblingsWithoutParents } from '#source/client/family/relatives';
-import { hasEmptyPlaces } from '#source/client/tree/ancestor-hosts';
+import { hasEmptyPlaces, openParents } from '#source/client/tree/ancestor-hosts';
 import { generationBelow } from '#source/client/tree/canopy-descendants';
 import {
   clearanceBetween,
@@ -44,7 +44,8 @@ export function relativesBlock(scope: PlacedScope, climb: Climb): CanopyBlock {
   if (level === 0) {
     block.fixed.push(...itemsAroundRoot(scope, id));
   }
-  const hasSiblings = places.length > 0 || siblingsWithoutParents(id).length > 0;
+  const hasSiblings =
+    openParents(scope, id, level).length > 0 || siblingsWithoutParents(id).length > 0;
   if (hasSiblings && isLimbOpen(scope, LimbKind.SIBLINGS, id, level)) {
     const parents = places.flatMap((place) => place.id ?? []);
     addSiblings(scope, block, { direction, id, level, parents });

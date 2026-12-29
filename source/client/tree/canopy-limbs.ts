@@ -209,7 +209,7 @@ function parentLimbs(
   const base = { isFork: false, isUnderground: false, parentId: parent.id };
   const toSiblings = siblingsFromAfar(scope, placed, parents, items).flatMap((sibling) => {
     const ofSibling = placedParents(sibling.id, placedById);
-    return ofSibling.some((other) => other.role === PersonRole.PARTNER)
+    return ofSibling.some((other) => !parents.includes(other))
       ? forkLimbs(sibling, ofSibling, Math.max(5, thickness * 0.4))
       : [sideLimb(start, sibling, { ...base, childId: sibling.id }, sideWidth)];
   });

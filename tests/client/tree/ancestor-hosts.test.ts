@@ -7,6 +7,7 @@ import { budKey, chosenBuds } from '#source/client/tree/canopy-store';
 import { LimbKind } from '#source/client/tree/canopy-types';
 import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
 import {
+  familyAcrossUnions,
   familyOfCousins,
   familyWithMarriedUncle,
   familyWithUnevenLines,
@@ -86,4 +87,43 @@ test('draws the lines of both sides to the shared ancestor, with dashes for an i
   expect(ofElder?.every((path) => path.includes('stroke-dasharray="3 6"'))).toBe(true);
   expect(ofWife).toHaveLength(BROTHER_COUNT - 1);
   expect(ofWife?.some((path) => path.includes('stroke-dasharray'))).toBe(false);
+});
+
+test.each(views)('keeps a shared sibling beside the nearer relative in the view "%s"', (view) => {
+  setFamily(familyWithUnevenLines());
+  viewState.view = view;
+  const { buds, personIds, positions } = canopyLayout('child', Reach.SIBLINGS, []);
+  const ofUncle = buds.filter((bud) => bud.reach.has('third-brother'));
+  expect(personIds.filter((id) => id === 'third-brother')).toHaveLength(1);
+  expect(positions.get('third-brother')?.y).toBe(positions.get('father')?.y);
+  expect(ofUncle.map((bud) => bud.key)).toStrictEqual([budKey(LimbKind.SIBLINGS, 'father')]);
+});
+
+test('closes and opens the shared sibling in the same bud', () => {
+  setFamily(familyWithUnevenLines());
+  const key = budKey(LimbKind.SIBLINGS, 'father');
+  canopyLayout('child', Reach.SIBLINGS, []);
+  chosenBuds().set(key, false);
+  const closed = canopyLayout('child', Reach.SIBLINGS, []);
+  expect(closed.personIds).not.toContain('third-brother');
+  expect(closed.buds.find((bud) => bud.reach.has('third-brother'))?.key).toBe(key);
+  chosenBuds().set(key, true);
+  expect(canopyLayout('child', Reach.SIBLINGS, []).personIds).toContain('third-brother');
+});
+
+test('leaves the shared sibling with the host when nobody opens siblings at first', () => {
+  setFamily(familyWithUnevenLines());
+  const { buds, personIds } = canopyLayout('child', Reach.DIRECT, []);
+  const ofUncle = buds.filter((bud) => bud.reach.has('third-brother'));
+  expect(personIds).not.toContain('third-brother');
+  expect(ofUncle.map((bud) => bud.isOpen)).toStrictEqual([false]);
+});
+
+test.each(views)('ties a half-sibling to both of their own parents in the view "%s"', (view) => {
+  setFamily(familyAcrossUnions());
+  viewState.view = view;
+  const { personIds } = wholeLayout();
+  expect(new Set(personIds).size).toBe(personIds.length);
+  expect(childrenTiedTo('first-wife')).toContain('half-sibling');
+  expect(childrenTiedTo('second-husband')).toContain('half-sibling');
 });

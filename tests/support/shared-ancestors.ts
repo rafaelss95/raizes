@@ -11,9 +11,12 @@ const parentsByPerson = new Map([
   ['third-brother', ['elder', 'elder-wife']],
   ['late-uncle', ['late-elder', 'late-wife']],
 ]);
-const everyone = new Set(
-  [[...parentsByPerson.keys()], [...parentsByPerson.values()].flat()].flat(),
-);
+const parentsAcrossUnions = new Map([
+  ['child', ['father', 'mother']],
+  ['father', ['elder', 'first-wife']],
+  ['mother', ['elder', 'second-husband']],
+  ['half-sibling', ['first-wife', 'second-husband']],
+]);
 
 export function familyOfCousins(): Family {
   return familyFrom(parentsByPerson);
@@ -21,6 +24,10 @@ export function familyOfCousins(): Family {
 
 export function familyWithUnevenLines(): Family {
   return familyFrom(new Map([...parentsByPerson, ['father', ['elder', 'elder-wife']]]));
+}
+
+export function familyAcrossUnions(): Family {
+  return familyFrom(parentsAcrossUnions);
 }
 
 export function familyWithMarriedUncle(): Family {
@@ -32,6 +39,7 @@ export function familyWithMarriedUncle(): Family {
 }
 
 function familyFrom(parents: PeopleById, spouses: PeopleById = new Map()): Family {
+  const everyone = new Set([[...parents.keys()], [...parents.values()].flat()].flat());
   const people = [...everyone].map((id): Person => {
     const [father = '', mother = ''] = parents.get(id) ?? [];
     return {

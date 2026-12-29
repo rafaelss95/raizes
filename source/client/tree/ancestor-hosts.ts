@@ -4,6 +4,7 @@ import { openGenerationCount, isLinesView } from '#source/client/tree/canopy-mea
 import {
   hasAllBranches,
   isLimbOpen,
+  opensSiblingsAtFirst,
   shownParents,
   shownSiblings,
 } from '#source/client/tree/canopy-scope';
@@ -32,12 +33,17 @@ export function hasEmptyPlaces(scope: CanopyScope, level: number): boolean {
   return isLinesView() && hasAllBranches(scope) && level + 1 < openGenerationCount();
 }
 
+export function openParents(scope: CanopyScope, id: string, level: number): ReadonlyArray<string> {
+  if (hasEmptyPlaces(scope, level)) {
+    return parentIds(id);
+  }
+  return isLimbOpen(scope, LimbKind.PARENTS, id, level) ? shownParents(scope, id) : [];
+}
+
 export function siblingsBeside(scope: PlacedScope, id: string): ReadonlyArray<string> {
-  const { hosts } = scope;
-  return shownSiblings(scope, id).filter((sibling) => {
-    const [host] = parentIds(sibling).flatMap((parent) => hosts.get(parent) ?? []);
-    return !hosts.has(sibling) && (host == null || host.childId === id);
-  });
+  return shownSiblings(scope, id).filter(
+    (sibling) => !scope.hosts.has(sibling) && (siblingNeighbor(scope, sibling) ?? id) === id,
+  );
 }
 
 function childrenBeforeParents(rootId: string): ReadonlyArray<string> {
@@ -57,11 +63,26 @@ function childrenBeforeParents(rootId: string): ReadonlyArray<string> {
   return parentsFirst.toReversed();
 }
 
-function openParents(scope: CanopyScope, id: string, level: number): ReadonlyArray<string> {
-  if (hasEmptyPlaces(scope, level)) {
-    return parentIds(id);
+function siblingNeighbor(scope: PlacedScope, sibling: string): string | null {
+  const { hosts, rootId } = scope;
+  const parents = parentIds(sibling);
+  const [host] = parents.flatMap((parent) => hosts.get(parent) ?? []);
+  if (host == null) {
+    return null;
   }
-  return isLimbOpen(scope, LimbKind.PARENTS, id, level) ? shownParents(scope, id) : [];
+  const { childId, level } = host;
+  if (opensSiblingsAtFirst(scope, level - 1)) {
+    return childId;
+  }
+  const relatives = [rootId, ...hosts.keys()];
+  const neighbor = relatives.find((id) => {
+    const levelOfRelative = hosts.get(id)?.level ?? 0;
+    return (
+      opensSiblingsAtFirst(scope, levelOfRelative) &&
+      openParents(scope, id, levelOfRelative).some((parent) => parents.includes(parent))
+    );
+  });
+  return neighbor ?? childId;
 }
 
 type AncestorHost = { childId: string; level: number };

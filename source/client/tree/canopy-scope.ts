@@ -29,6 +29,10 @@ export function isWithoutFamily(scope: CanopyScope, id: string): boolean {
   return shownChildren(scope, id).length === 0 && shownPartners(scope, id).length === 0;
 }
 
+export function opensSiblingsAtFirst({ reach }: CanopyScope, level: number): boolean {
+  return level <= lastSiblingLevels[reach];
+}
+
 export function shownChildren(scope: CanopyScope, id: string): ReadonlyArray<string> {
   return childIds(id).filter((child) => isShown(scope, child));
 }
@@ -61,12 +65,8 @@ export function sideRelativeCount(scope: CanopyScope, id: string): number {
   return count;
 }
 
-function isLimbOpenAtFirst(
-  { reach, rootId }: CanopyScope,
-  kind: LimbKind,
-  id: string,
-  level: number,
-): boolean {
+function isLimbOpenAtFirst(scope: CanopyScope, kind: LimbKind, id: string, level: number): boolean {
+  const { reach, rootId } = scope;
   const isComplete = reach === Reach.COMPLETE;
   switch (kind) {
     case LimbKind.CHILDREN:
@@ -74,7 +74,7 @@ function isLimbOpenAtFirst(
     case LimbKind.PARENTS:
       return isComplete || level + 1 < openGenerationCount();
     case LimbKind.SIBLINGS:
-      return level <= lastSiblingLevels[reach];
+      return opensSiblingsAtFirst(scope, level);
   }
 }
 
