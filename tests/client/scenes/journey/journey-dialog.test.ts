@@ -27,7 +27,8 @@ const mapReferences = [
 
 function lastScale(): number {
   const { calls } = pageCanvas('journey');
-  return Number(calls.findLast(({ name }) => name === 'scale')?.values[0]);
+  const { values: [scale] = [] } = calls.findLast(({ name }) => name === 'scale') ?? {};
+  return Number(scale);
 }
 
 function openPage(rootId: string, options: FakePageLook = {}): void {

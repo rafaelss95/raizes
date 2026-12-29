@@ -22,10 +22,6 @@ export class FakeAppearanceObserver {
     this.#onChange([...this.observed].map((target) => ({ isIntersecting, target })));
   }
 
-  disconnect(): void {
-    this.observed.clear();
-  }
-
   observe(element: FakeElement): void {
     this.observed.add(element);
   }

@@ -56,7 +56,7 @@ export function toggleFanFamily(id: string): void {
   const toggledFamily = isByBranch ? grandparents.filter((other) => isSameBranch(other, id)) : [id];
   const toggled = litIds.includes(id)
     ? litIds.filter((other) => !toggledFamily.includes(other))
-    : [...new Set([...litIds, ...toggledFamily])];
+    : [...new Set([litIds, toggledFamily].flat())];
   const next = toggled.length > 0 ? toggled : grandparents;
   const isEveryone = next.length === grandparents.length;
   if (isByBranch) {

@@ -255,8 +255,8 @@ test('keeps the focus inside while it is open', () => {
   expect(FakeElement.focused).toBe(controlOf('timeline-tell'));
 });
 
-function pressTab(shiftKey: boolean): void {
-  controlOf('timeline').fire('keydown', { key: 'Tab', shiftKey });
+function pressTab(isBackward: boolean): void {
+  controlOf('timeline').fire('keydown', { key: 'Tab', shiftKey: isBackward });
 }
 
 function familyWith(id: string, changed: Partial<Person>): Family {

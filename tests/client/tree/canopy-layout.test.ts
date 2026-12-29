@@ -13,8 +13,7 @@ import { LimbKind } from '#source/client/tree/canopy-types';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const allBranches = ['lago', 'bosque'];
-const CHAIN_LENGTH = 24;
-const chainIds = [...Array.from({ length: CHAIN_LENGTH }).keys()].map((index) => `chain-${index}`);
+const chainIds = [...Array.from({ length: 24 }).keys()].map((index) => `chain-${index}`);
 const partners = ['companion', 'neighbor', 'traveler'];
 
 function isOver(one: PlacedPerson, other: PlacedPerson): boolean {
@@ -134,8 +133,9 @@ test('tells a couple that is not married', () => {
 test('gives each partner of the start person a place of their own', () => {
   setFamily(familyWithPartners(partners));
   const { placedPeople } = canopyLayout('child', Reach.DIRECT, allBranches);
-  const lefts = placedPeople.filter(({ id }) => partners.includes(id)).map((placed) => placed.x);
-  expect(lefts).toHaveLength(partners.length);
+  const places = new Map(placedPeople.map((placed) => [placed.id, placed.x]));
+  const lefts = partners.map((id) => places.get(id));
+  expect(lefts).not.toContain(undefined);
   expect(new Set(lefts).size).toBe(partners.length);
 });
 

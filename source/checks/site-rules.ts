@@ -7,10 +7,10 @@ export const PLACEHOLDER_VARIABLE = 'PLACEHOLDER_PAGE';
 const ROBOTS_PATH = 'robots.txt';
 const encryptedHeader = Buffer.from('\0GITCRYPT\0', 'latin1');
 const META_PATTERN = /<meta\b[^>]*>/gu;
-const NO_INDEX_TEXT = 'content="noindex, nofollow"';
+const ROBOTS_RULE_TEXT = 'content="noindex, nofollow"';
 const requiredTexts = [
   { path: HEADERS_PATH, text: 'X-Robots-Tag: noindex, nofollow' },
-  { path: PAGE_PATH, text: NO_INDEX_TEXT },
+  { path: PAGE_PATH, text: ROBOTS_RULE_TEXT },
   { path: ROBOTS_PATH, text: 'Disallow: /' },
 ] as const;
 
