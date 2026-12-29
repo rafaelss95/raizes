@@ -1,5 +1,7 @@
 import { isMotionReduced } from '#source/client/page/dom';
 
+const CONTROL_SELECTOR = 'a, button';
+
 export async function afterAnimation(animation: Animation, onEnd: () => void): Promise<void> {
   try {
     await animation.finished;
@@ -39,8 +41,23 @@ export function isShown(element: HTMLElement): boolean {
   return element.hidden === false;
 }
 
+export function moveFocusInside(dialog: HTMLElement, event: KeyboardEvent): void {
+  const controls = [...dialog.querySelectorAll<HTMLElement>(CONTROL_SELECTOR)].filter((control) =>
+    isReachable(control),
+  );
+  const focused = focusedElement();
+  const index = focused == null ? -1 : controls.indexOf(focused);
+  const nextIndex = event.shiftKey ? Math.max(index, 0) - 1 : (index + 1) % controls.length;
+  event.preventDefault();
+  (controls.at(nextIndex) ?? dialog).focus();
+}
+
 export function returnFocus(element: HTMLElement | null): void {
   if (element?.isConnected === true) {
     element.focus({ preventScroll: true });
   }
+}
+
+function isReachable(element: HTMLElement): boolean {
+  return element.closest('[hidden]') == null && getComputedStyle(element).visibility !== 'hidden';
 }

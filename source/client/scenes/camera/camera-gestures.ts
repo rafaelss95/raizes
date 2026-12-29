@@ -10,10 +10,10 @@ const WHEEL_SPEED = 0.0022;
 
 export function addCameraGestures(canvas: HTMLCanvasElement, scene: GestureScene): void {
   const fingers = new Map<number, Point>();
-  let reach = 0;
+  let isMoving = false;
   canvas.addEventListener('pointerdown', (event) => {
     if (fingers.size === 0) {
-      reach = 0;
+      isMoving = false;
     }
     fingers.set(event.pointerId, pointOf(canvas, event));
     capturePointer(canvas, event.pointerId);
@@ -24,8 +24,8 @@ export function addCameraGestures(canvas: HTMLCanvasElement, scene: GestureScene
       return;
     }
     const now = pointOf(canvas, event);
-    reach += distanceBetween(now, before);
-    if (reach < TAP_REACH_IN_PIXELS) {
+    isMoving ||= distanceBetween(now, before) >= TAP_REACH_IN_PIXELS;
+    if (!isMoving) {
       return;
     }
     const other = otherFinger(fingers, event.pointerId);
@@ -35,7 +35,7 @@ export function addCameraGestures(canvas: HTMLCanvasElement, scene: GestureScene
   canvas.addEventListener('pointerup', (event) => {
     const point = fingers.get(event.pointerId);
     fingers.delete(event.pointerId);
-    if (point != null && reach < TAP_REACH_IN_PIXELS && fingers.size === 0) {
+    if (point != null && !isMoving && fingers.size === 0) {
       scene.tap(point);
     }
   });
@@ -114,10 +114,6 @@ function enlarge(canvas: HTMLCanvasElement, scene: GestureScene, { factor, point
   }
 }
 
-function middleOf(first: Point, second: Point): Point {
-  return { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 };
-}
-
 function moveCamera(
   canvas: HTMLCanvasElement,
   scene: GestureScene,
@@ -127,7 +123,7 @@ function moveCamera(
     const distance = distanceBetween(now, other);
     if (distance > CLOSEST_FINGERS_IN_PIXELS) {
       const factor = distanceBetween(before, other) / distance;
-      enlarge(canvas, scene, { factor, point: middleOf(now, other) });
+      enlarge(canvas, scene, { factor, point: other });
     }
     return;
   }

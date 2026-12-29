@@ -5,13 +5,14 @@ import { isHidden } from '#source/client/context-menu/hidden';
 import { firstName, normalizedText } from '#source/client/family/names';
 import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { moveFocusInside } from '#source/client/scenes/camera/dialog-motion';
 import { openingPersonId } from '#source/client/scenes/opening/opening-film';
 import { drawnShareCard } from '#source/client/scenes/share/share-card';
 import { shareCopy, shareFileName, shareImageAlt } from '#source/client/texts/share-texts';
 
 const IMAGE_TYPE = 'image/png';
 const SPACE_PATTERN = /\s+/gu;
-const state: ShareState = { file: null, focusBeforeOpening: null, sentence: '' };
+const state: ShareState = { file: null, focusBeforeOpening: null, requestNumber: 0, sentence: '' };
 
 export function startShare(): void {
   const dialog = shareDialog();
@@ -29,6 +30,9 @@ export function startShare(): void {
       if (event.key === 'Escape' && !isHidden(dialog)) {
         event.stopImmediatePropagation();
         closeShare();
+      } else if (event.key === 'Tab' && !isHidden(dialog)) {
+        event.stopImmediatePropagation();
+        moveFocusInside(dialog, event);
       }
     },
     true,
@@ -61,8 +65,12 @@ function openShare(): void {
   const { activeElement } = document;
   state.focusBeforeOpening = activeElement instanceof HTMLElement ? activeElement : null;
   const id = openingPersonId() ?? viewState.rootId;
-  showCardOf(id).catch(() => {
-    pageAction('showNotice')(shareCopy.drawingFailure);
+  state.requestNumber += 1;
+  const { requestNumber } = state;
+  showCardOf(id, requestNumber).catch(() => {
+    if (requestNumber === state.requestNumber) {
+      pageAction('showNotice')(shareCopy.drawingFailure);
+    }
   });
 }
 
@@ -107,6 +115,7 @@ function showCard({ canvas, sentence }: ShareCard, name: string, picture: Blob |
   saveButton.download = name;
   arrangeButtons();
   shareDialog().hidden = false;
+  saveButton.focus({ preventScroll: true });
   if (!isMotionReduced()) {
     image.animate(
       [
@@ -118,9 +127,17 @@ function showCard({ canvas, sentence }: ShareCard, name: string, picture: Blob |
   }
 }
 
-async function showCardOf(id: string): Promise<void> {
+async function showCardOf(id: string, requestNumber: number): Promise<void> {
   const card = await drawnShareCard(id);
-  showCard(card, fileName(id), await pictureOf(card.canvas));
+  const picture = await pictureOf(card.canvas);
+  if (requestNumber === state.requestNumber) {
+    showCard(card, fileName(id), picture);
+  }
 }
 
-type ShareState = { file: File | null; focusBeforeOpening: HTMLElement | null; sentence: string };
+type ShareState = {
+  file: File | null;
+  focusBeforeOpening: HTMLElement | null;
+  requestNumber: number;
+  sentence: string;
+};

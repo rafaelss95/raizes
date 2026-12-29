@@ -8,7 +8,11 @@ import { ViewId, viewState } from '#source/client/app/view-state';
 import { isViewer } from '#source/client/app/viewer';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { drawingScale } from '#source/client/scenes/camera/canvas-frame';
-import { afterAnimation, isShown } from '#source/client/scenes/camera/dialog-motion';
+import {
+  afterAnimation,
+  isShown,
+  moveFocusInside,
+} from '#source/client/scenes/camera/dialog-motion';
 import { adjustedPace, filmSeconds } from '#source/client/scenes/camera/frame-pace';
 import {
   clearAnimatedText,
@@ -114,6 +118,8 @@ export function startOpening(): void {
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       closeOpening();
+    } else if (event.key === 'Tab' && isShown(elements.opening) && !film.isLeaving) {
+      moveFocusInside(elements.opening, event);
     }
   });
   new ResizeObserver(() => {

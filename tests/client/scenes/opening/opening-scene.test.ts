@@ -1,7 +1,8 @@
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
 import { limbColor, SceneSide } from '#source/client/scenes/opening/night-colors';
+import { openingDurations } from '#source/client/scenes/opening/opening-durations';
 import { openingNarration } from '#source/client/scenes/opening/opening-narration';
 import { placedAncestors } from '#source/client/scenes/opening/opening-placement';
 import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
@@ -20,13 +21,20 @@ import {
   unknownAncestorsText,
 } from '#source/client/texts/opening-texts';
 import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
+import { wideFamily } from '#tests/support/wide-family';
 
+const QUIET_DAY = '2026-03-04T12:00:00';
 const stage = { footer: 200, height: 800, top: 58, width: 1000 } as const;
 
 beforeEach(() => {
+  vi.useFakeTimers({ now: new Date(QUIET_DAY), toFake: ['Date'] });
   vi.stubGlobal('document', { createElement: () => ({ getContext: (): null => null }) });
   setFamily(sceneFamily);
   setViewer(null);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 test('places the father side on the left and the mother side on the right', () => {
@@ -115,6 +123,30 @@ test('greets the viewer and names each generation', () => {
   const first = Number(second?.appearsAt);
   expect(openingNarration(scene, first).extra).toBe('seus pais');
   expect(openingNarration(scene, first).sentence).toBe(ancestorCountText(2, openingTexts.you));
+});
+
+test('says that one person came while only one appeared', () => {
+  const scene = buildOpeningScene('child', stage);
+  const father = scene.nodes.find(({ id }) => id === 'father');
+  const { ancestorCount, sentence } = openingNarration(scene, Number(father?.appearsAt));
+  expect(ancestorCount).toBe(1);
+  expect(sentence).toBe(ancestorCountText(1, 'Ana Clara'));
+});
+
+test('counts once an ancestor of both sides', () => {
+  setFamily(familyWithPerson('mother', { father: 'grandfather', mother: 'grandmother' }));
+  const scene = buildOpeningScene('child', stage);
+  expect(scene.nodes).toHaveLength(7);
+  const end = openingNarration(scene, scene.arrival + 2);
+  expect(end.ancestorCount).toBe(4);
+  expect(end.sentence).toBe(ancestorCountText(4, 'Ana Clara'));
+});
+
+test('shows every face of a crowded generation before the end', () => {
+  setFamily(wideFamily);
+  const { arrival, nodes } = buildOpeningScene('great-grandchild', stage);
+  const latest = Math.max(...nodes.map(({ appearsAt }) => appearsAt));
+  expect(latest + openingDurations.reveal).toBeLessThan(arrival);
 });
 
 test('counts the descendants of a person without known parents', () => {

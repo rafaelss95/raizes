@@ -41,6 +41,7 @@ const pageIds = [
   { id: 'opening-skip', parentId: 'opening' },
   { id: 'document-original', parentId: 'document-text' },
 ] as const;
+const START_TIME = '2026-03-04T12:00:00';
 const root = new FakeElement('html');
 
 export async function passTime(milliseconds: number): Promise<void> {
@@ -126,9 +127,11 @@ function startClock(): void {
   vi.stubGlobal('requestAnimationFrame', vi.fn<() => number>());
   vi.stubGlobal('cancelAnimationFrame', vi.fn<() => void>());
   vi.useFakeTimers({
+    now: new Date(START_TIME),
     toFake: [
       'cancelAnimationFrame',
       'clearTimeout',
+      'Date',
       'performance',
       'requestAnimationFrame',
       'setTimeout',

@@ -28,11 +28,12 @@ const levelHeights = [0, 146, 256, 356, 448, 534, 616] as const;
 export function buildOpeningScene(id: string, stage: StageSpace): OpeningScene {
   const people = placedAncestors(id);
   const depth = Math.max(...people.map(({ level }) => level));
-  const nodes = openingNodes(people, stretchOf(people, depth, stage));
   const grownAt = grownTime(depth);
   const light = grownAt + 0.25;
+  const arrival = depth === 0 ? grownAt : light + depth * openingDurations.descent;
+  const nodes = openingNodes(people, stretchOf(people, depth, stage), arrival);
   return {
-    arrival: depth === 0 ? grownAt : light + depth * openingDurations.descent,
+    arrival,
     boxes: [...Array.from({ length: depth + 1 }).keys()].map((level) => levelBox(nodes, level)),
     depth,
     descendantCount: descendantDepths(id).size - 1,
@@ -96,6 +97,7 @@ function newPollen(): ReadonlyArray<Pollen> {
 function openingNodes(
   people: ReadonlyArray<PlacedPerson>,
   stretch: Point,
+  arrival: number,
 ): ReadonlyArray<OpeningNode> {
   const points = people.map(({ id, level, x }) => {
     const sway = level === 0 ? 0 : (seededNoise(id, 5) - 0.5) * 18;
@@ -106,9 +108,14 @@ function openingNodes(
     const child = childIndex == null ? null : (points[childIndex] ?? null);
     const birthTime =
       level === 0 ? 0.5 : openingDurations.beginning + (level - 1) * openingDurations.generation;
-    const before = points.filter((point) => point.level === level && point.x < x).length;
-    const faceTime =
-      birthTime + openingDurations.generation * 0.66 + before * FACE_DELAY_IN_SECONDS;
+    const generation = points.filter((point) => point.level === level);
+    const before = generation.filter((point) => point.x < x).length;
+    const firstFaceTime = birthTime + openingDurations.generation * 0.66;
+    const delay = Math.min(
+      FACE_DELAY_IN_SECONDS,
+      (arrival - openingDurations.reveal - firstFaceTime) / generation.length,
+    );
+    const faceTime = firstFaceTime + before * delay;
     return {
       appearsAt: level === 0 ? birthTime : faceTime,
       birthTime,

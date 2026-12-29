@@ -16,7 +16,8 @@ export function drawPageTurn({ context }: CanvasBrush, { from, progress, to }: P
   const angle = turned * Math.PI;
   const isFrontShown = Math.cos(angle) > 0;
   const leaf = turningLeaf(isFrontShown ? front : back, isFrontShown, angle);
-  const axis = onSheet(front.sheet, front.sheet.spine);
+  const { sheet } = isFrontShown ? front : back;
+  const axis = onSheet(sheet, sheet.spine);
   const { height, shade, top, width } = leaf;
   Object.assign(context, { fillStyle: shadow(0.42 * shade) });
   context.fillRect(axis - (isFrontShown ? 0 : width), top, width, height);

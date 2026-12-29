@@ -23,6 +23,7 @@ const MAP_BOTTOM_IN_PIXELS = 236;
 const MAP_TOP_IN_PIXELS = 70;
 const NARROW_WIDTH_IN_PIXELS = 700;
 const NEAR_KILOMETERS = 120;
+const SETTLING_IN_SECONDS = 1.35;
 
 export function framePlaces(
   placeIds: ReadonlyArray<string>,
@@ -52,6 +53,10 @@ export function journeyCamera(scene: JourneyScene, cameras: JourneyCameras, time
     if (time < stop.departureTime) {
       const share = (time - stop.startTime + 0.5) / (stop.departureTime - stop.startTime + 0.1);
       return interpolateCamera(previous, departure, smoothStep(share));
+    }
+    if (stop.isAlreadyThere && time < stop.endTime) {
+      const share = (time - stop.startTime) / SETTLING_IN_SECONDS;
+      return interpolateCamera(previous, arrival, smoothStep(share));
     }
     if (time < stop.endTime) {
       return travelCamera(stop, { arrival, departure }, { time, usable });
@@ -158,7 +163,7 @@ function travelCamera(
       smoothStep((time - departureTime + 0.2) / 1.1),
     ),
     arrival,
-    smoothStep((time - arrivalTime + 0.55) / 1.35),
+    smoothStep((time - arrivalTime + 0.55) / SETTLING_IN_SECONDS),
   );
 }
 

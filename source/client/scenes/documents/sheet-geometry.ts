@@ -1,5 +1,9 @@
-import type { DocumentLine, DocumentSheet } from '#source/client/family/family-types';
+import type { Box, DocumentLine, DocumentSheet } from '#source/client/family/family-types';
 import { MissingSheetError } from '#source/errors/missing-sheet-error';
+
+export function boxOnSheet(sheet: DocumentSheet, [startX, startY, endX, endY]: Box): Box {
+  return [onSheet(sheet, startX), startY, onSheet(sheet, endX), endY];
+}
 
 export function lineEdgesAt(
   [startX, startTop, startBottom, endX, endTop, endBottom]: LineBox,

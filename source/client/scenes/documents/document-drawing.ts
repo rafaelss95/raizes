@@ -87,9 +87,7 @@ function drawLine(
 
 function drawPassage(brush: CanvasBrush, reading: DocumentReading, sheet: DocumentSheet): void {
   const { familyDocument, script, step, time } = reading;
-  const passageIndex = familyDocument.passages.findIndex(
-    (passage) => passage.sheet === step.sheetIndex,
-  );
+  const { passageIndex } = step;
   const passage = familyDocument.passages[passageIndex];
   if (passage == null) {
     return;

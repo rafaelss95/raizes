@@ -27,6 +27,7 @@ export function startDocuments(): void {
   const dialog: DocumentDialog = {
     elements,
     focusBefore: null,
+    openingNumber: 0,
     reader: new DocumentReader(elements),
   };
   const open = (id: string): void => {
@@ -143,7 +144,8 @@ async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
   }
   const { elements, reader } = dialog;
   const { skip, status, text, viewer } = elements;
-  Object.assign(dialog, { focusBefore: focusedElement() });
+  const openingNumber = dialog.openingNumber + 1;
+  Object.assign(dialog, { focusBefore: focusedElement(), openingNumber });
   writeDocument(familyDocument);
   viewer.classList.remove('finished');
   skip.textContent = documentTexts.skip;
@@ -154,7 +156,7 @@ async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
   reader.open(familyDocument);
   fadeIn(viewer, 320);
   const images = await loadedPictures(familyDocument.sheets);
-  if (reader.familyDocument !== familyDocument) {
+  if (reader.familyDocument == null || dialog.openingNumber !== openingNumber) {
     return;
   }
   if (images == null) {
@@ -195,5 +197,6 @@ function showPerson(dialog: DocumentDialog, id: string): void {
 type DocumentDialog = {
   elements: DocumentElements;
   focusBefore: HTMLElement | null;
+  openingNumber: number;
   reader: DocumentReader;
 };
