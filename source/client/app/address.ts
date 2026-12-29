@@ -1,3 +1,4 @@
+import type { WindowName } from '#source/client/app/open-windows';
 import { openWindows, watchWindows } from '#source/client/app/open-windows';
 import { addressState, shownAddress, shownPersonId } from '#source/client/app/page-address';
 
@@ -24,7 +25,7 @@ export function startAddress(readState: () => void): void {
     visit.isReading = true;
     readState();
     visit.isReading = false;
-    if (newWindow() == null) {
+    if (newWindows().length === 0) {
       replaceAddress();
     } else {
       updateAddress();
@@ -38,15 +39,29 @@ export function updateAddress(): void {
   }
   const lastOpen = visit.layers.findLastIndex((layer) => isLayerOpen(layer));
   const closedCount = visit.layers.length - 1 - lastOpen;
-  const layer = newWindow() ?? newPerson();
+  const windows = newWindows();
   if (closedCount > 0) {
     visit.isClosing = true;
     history.go(-closedCount);
-  } else if (layer == null) {
-    replaceAddress();
+  } else if (windows.length > 0) {
+    addWindows(windows);
+  } else if (isNewPerson()) {
+    addLayer(PERSON_LAYER, shownAddress());
   } else {
-    visit.layers = [...visit.layers, layer];
-    history.pushState({ layers: visit.layers }, '', shownAddress());
+    replaceAddress();
+  }
+}
+
+function addLayer(layer: string, address: string): void {
+  visit.layers = [...visit.layers, layer];
+  history.pushState({ layers: visit.layers }, '', address);
+}
+
+function addWindows(names: ReadonlyArray<WindowName>): void {
+  for (const [index, name] of names.entries()) {
+    const later = new Set(names.slice(index + 1));
+    const windows = [...openWindows()].filter(([opened]) => !later.has(opened));
+    addLayer(name, shownAddress(new Map(windows)));
   }
 }
 
@@ -54,6 +69,11 @@ function isLayerOpen(layer: string): boolean {
   return layer === PERSON_LAYER
     ? shownPersonId() != null
     : new Set<string>(openWindows().keys()).has(layer);
+}
+
+function isNewPerson(): boolean {
+  const personId = shownPersonId();
+  return personId != null && personId !== addressState(location.search).personId;
 }
 
 function layersIn(state: unknown): ReadonlyArray<string> {
@@ -65,16 +85,9 @@ function layersIn(state: unknown): ReadonlyArray<string> {
     : [];
 }
 
-function newPerson(): string | null {
-  const personId = shownPersonId();
-  return personId == null || personId === addressState(location.search).personId
-    ? null
-    : PERSON_LAYER;
-}
-
-function newWindow(): string | null {
+function newWindows(): ReadonlyArray<WindowName> {
   const { windows } = addressState(location.search);
-  return [...openWindows().keys()].find((name) => !windows.has(name)) ?? null;
+  return [...openWindows().keys()].filter((name) => !windows.has(name));
 }
 
 function replaceAddress(): void {

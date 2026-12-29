@@ -197,3 +197,18 @@ test('keeps in the address a window that stays open after the way back', () => {
   vi.runAllTimers();
   expect(history.address.search).toBe('?view=canopy');
 });
+
+test('adds one entry for each window opened before the way back ends', () => {
+  const history = openAddress('?view=canopy');
+  select('father');
+  select(null);
+  openedWindow(WindowName.FILTERS);
+  openedWindow(WindowName.SEARCH);
+  vi.runAllTimers();
+  expect(history.address.search).toBe('?view=canopy&filters&search');
+  expect(history.state).toStrictEqual({ layers: ['filters', 'search'] });
+  closedWindow(WindowName.SEARCH);
+  vi.runAllTimers();
+  expect(history.address.search).toBe('?view=canopy&filters');
+  expect(history.state).toStrictEqual({ layers: ['filters'] });
+});

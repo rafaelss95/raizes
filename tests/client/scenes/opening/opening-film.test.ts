@@ -139,3 +139,13 @@ test('stays open when it opens again while it closes', async () => {
   expect(openingPersonId()).toBe('child');
   expect(onClose).not.toHaveBeenCalled();
 });
+
+test('keeps the mark when it opens again while the last mark fades', async () => {
+  openPage();
+  await passTime(3600);
+  closeOpening();
+  await passTime(100);
+  showOpening(onClose);
+  await passTime(1000);
+  expect(pageElement('opening-mark').hidden).toBe(false);
+});

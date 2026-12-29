@@ -46,6 +46,7 @@ const film: OpeningFilm = {
   footer: null,
   lastFrame: 0,
   leaving: null,
+  markTimer: 0,
   onClose: null,
   pace: { sharpness: 2, slowFrameCount: 0 },
   request: 0,
@@ -235,6 +236,7 @@ function stopLeaving(): void {
   const { leaving } = film;
   film.leaving = null;
   clearTimeout(film.arrivalTimer);
+  clearTimeout(film.markTimer);
   cancelAnimationFrame(film.request);
   leaving?.cancel();
 }
@@ -249,9 +251,11 @@ function waitForMark(elements: OpeningElements, beginning: number): void {
       return;
     }
     const { mark } = elements;
-    setTimeout(() => {
-      mark.hidden = true;
-    }, MARK_FADE_IN_MILLISECONDS);
+    film.markTimer = Number(
+      setTimeout(() => {
+        mark.hidden = true;
+      }, MARK_FADE_IN_MILLISECONDS),
+    );
     film.lastFrame = now;
     runOpening(elements, now);
   });
@@ -277,6 +281,7 @@ type OpeningFilm = {
   footer: number | null;
   lastFrame: number;
   leaving: Animation | null;
+  markTimer: number;
   onClose: (() => void) | null;
   pace: FramePace;
   request: number;
