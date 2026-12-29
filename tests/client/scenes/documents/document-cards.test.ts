@@ -9,7 +9,7 @@ import {
   ownerAndYear,
   personDocumentsHtml,
 } from '#source/client/scenes/documents/document-cards';
-import { oldTextHtml, sourceHost } from '#source/client/scenes/documents/document-page';
+import { oldTextHtml } from '#source/client/scenes/documents/document-page';
 import { documentTexts, originalBookText, parentsText } from '#source/client/texts/documents-texts';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
@@ -72,9 +72,4 @@ test('writes the old text with its people', () => {
   expect(html).toContain('data-person="grandfather">Gil</a> &amp; line</span><span');
   expect(html).toContain('Second line</span> ');
   expect(html).toContain('<br><span class="old-line" data-line="0" data-passage="1">');
-});
-
-test('reads the host of a source', () => {
-  expect(sourceHost(sampleDocument.address)).toBe('www.familysearch.org');
-  expect(sourceHost('nothing')).toBe('');
 });

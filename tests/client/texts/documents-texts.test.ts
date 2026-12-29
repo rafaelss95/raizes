@@ -13,9 +13,10 @@ test('describes a document', () => {
   expect(isNamedKinship('')).toBe(false);
   expect(isSignature('O Vigario Sample')).toBe(true);
   expect(ownerText({ kinship: 'Avó', ownerName: null, possessive: 'Sua' })).toBe('Sua avó');
-  expect(sourceLinkText('www.familysearch.org')).toBe('FamilySearch ↗');
-  expect(sourceLinkText('acervo.tjba.jus.br')).toBe('Acervo TJBA ↗');
-  expect(sourceLinkText('example.com')).toBe('Ver fonte ↗');
+  expect(sourceLinkText('https://www.familysearch.org/page')).toBe('FamilySearch ↗');
+  expect(sourceLinkText('https://acervo.tjba.jus.br/page')).toBe('Acervo TJBA ↗');
+  expect(sourceLinkText('https://example.com/page')).toBe('Ver fonte ↗');
+  expect(sourceLinkText('documents/page.webp')).toBe('Ver fonte ↗');
 });
 
 test.each([

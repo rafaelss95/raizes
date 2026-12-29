@@ -140,7 +140,7 @@ function headHtml(person: Person): string {
 function linksHtml(person: Person): string {
   const links = linksWithoutDocument(person).map(
     ({ address, title }) =>
-      `<a href="${escapedHtml(address)}" target="_blank" rel="noopener">${escapedHtml(title)}<span class="site">${sourceLinkText(new URL(address).host)}</span></a>`,
+      `<a href="${escapedHtml(address)}" target="_blank" rel="noopener">${escapedHtml(title)}<span class="site">${sourceLinkText(address)}</span></a>`,
   );
   const heading = (person.sources ?? []).length === 0 ? detailLineHtml(panelCopy.source, '') : '';
   return links.length === 0 ? '' : `${heading}<div class="links">${links.join('')}</div>`;

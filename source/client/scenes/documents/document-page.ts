@@ -61,10 +61,6 @@ export function oldTextHtml({ passages }: FamilyDocument): string {
   return lines.join('');
 }
 
-export function sourceHost(address: string): string {
-  return URL.canParse(address) ? new URL(address).hostname.toLowerCase() : '';
-}
-
 export function writeDocument(familyDocument: FamilyDocument): void {
   const title = elementOf('document-title', HTMLElement);
   title.textContent = familyDocument.title;
@@ -83,7 +79,7 @@ export function writeDocument(familyDocument: FamilyDocument): void {
   elementOf('document-location', HTMLElement).textContent = `${familyDocument.location}.`;
   const link = elementOf('document-link', HTMLAnchorElement);
   link.href = familyDocument.address;
-  link.textContent = sourceLinkText(sourceHost(familyDocument.address));
+  link.textContent = sourceLinkText(familyDocument.address);
 }
 
 function lineHtml({ text }: DocumentLine, { lineIndex, passageIndex }: LinePlace): string {

@@ -40,8 +40,12 @@ export function pluralKinshipText(kinship: string): string {
   return kinship.replace(FIRST_WORD_PATTERN, (word) => `${word}s`);
 }
 
-export function sourceLinkText(host: string): string {
-  return `${sourceSiteText(host)} ↗`;
+export function sourceLinkText(address: string): string {
+  return `${sourceSiteText(sourceHost(address))} ↗`;
+}
+
+function sourceHost(address: string): string {
+  return URL.canParse(address) ? new URL(address).hostname.toLowerCase() : '';
 }
 
 function sourceSiteText(host: string): string {
