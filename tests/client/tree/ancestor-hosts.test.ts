@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import type { CanopyLayout } from '#source/client/tree/canopy-types';
+import type { CanopyLayout, Limb, PlacedPerson } from '#source/client/tree/canopy-types';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
@@ -9,6 +9,7 @@ import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
 import {
   familyAcrossUnions,
   familyOfCousins,
+  familyWithDistantHalfSibling,
   familyWithMarriedUncle,
   familyWithUnevenLines,
 } from '#tests/support/shared-ancestors';
@@ -24,6 +25,22 @@ function wholeLayout(): CanopyLayout {
 function childrenTiedTo(parent: string): ReadonlyArray<string> {
   return wholeLayout().limbs.flatMap(({ childId, isFork, parentId }) =>
     isFork && parentId === parent && childId !== parent ? [childId] : [],
+  );
+}
+
+function forksOf(limbs: ReadonlyArray<Limb>, id: string): ReadonlyArray<Limb> {
+  return limbs.filter(({ childId, isFork }) => isFork && childId === id);
+}
+
+function overlapsOf(people: ReadonlyArray<PlacedPerson>): ReadonlyArray<PlacedPerson> {
+  return people.filter((one, index) =>
+    people
+      .slice(index + 1)
+      .some(
+        (other) =>
+          Math.abs(one.x - other.x) < (one.width + other.width) / 2 &&
+          Math.abs(one.y - other.y) < one.height,
+      ),
   );
 }
 
@@ -109,6 +126,16 @@ test('closes and opens the shared sibling in the same bud', () => {
   expect(closed.buds.find((bud) => bud.reach.has('third-brother'))?.key).toBe(key);
   chosenBuds().set(key, true);
   expect(canopyLayout('child', Reach.SIBLINGS, []).personIds).toContain('third-brother');
+});
+
+test.each(views)('draws the other parent of a distant half-sibling in the view "%s"', (view) => {
+  setFamily(familyWithDistantHalfSibling());
+  viewState.view = view;
+  const { limbs, personIds, placedPeople } = canopyLayout('child', Reach.SIBLINGS, []);
+  const forks = forksOf(limbs, 'half-sibling');
+  expect(new Set(personIds).size).toBe(personIds.length);
+  expect(forks.map((fork) => fork.parentId)).toStrictEqual(['half-sibling', 'elder', 'later-wife']);
+  expect(overlapsOf(placedPeople)).toStrictEqual([]);
 });
 
 test('leaves the shared sibling with the host when nobody opens siblings at first', () => {

@@ -44,10 +44,9 @@ export function relativesBlock(scope: PlacedScope, climb: Climb): CanopyBlock {
   if (level === 0) {
     block.fixed.push(...itemsAroundRoot(scope, id));
   }
-  const hasSiblings =
-    openParents(scope, id, level).length > 0 || siblingsWithoutParents(id).length > 0;
+  const parents = openParents(scope, id, level);
+  const hasSiblings = parents.length > 0 || siblingsWithoutParents(id).length > 0;
   if (hasSiblings && isLimbOpen(scope, LimbKind.SIBLINGS, id, level)) {
-    const parents = places.flatMap((place) => place.id ?? []);
     addSiblings(scope, block, { direction, id, level, parents });
   }
   return {

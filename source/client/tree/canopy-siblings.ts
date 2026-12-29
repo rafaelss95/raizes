@@ -98,7 +98,7 @@ function addHalfSibling(
   if (!isPlaced && !scope.hosts.has(other)) {
     const place = { id: other, level: level + 1, role: PersonRole.PARTNER, x: 0 };
     units.push({
-      anchorId: common,
+      anchorId: anchor == null ? id : common,
       gap: itemGaps.couple,
       items: [placedPerson(place, { ownerId: common })],
       level: level + 1,

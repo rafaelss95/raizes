@@ -22,6 +22,15 @@ export function familyOfCousins(): Family {
   return familyFrom(parentsByPerson);
 }
 
+export function familyWithDistantHalfSibling(): Family {
+  const parents = new Map([
+    ...parentsByPerson,
+    ['father', ['elder', 'elder-wife']],
+    ['half-sibling', ['elder', 'later-wife']],
+  ]);
+  return familyFrom(parents, new Map([['elder', ['elder-wife', 'later-wife']]]));
+}
+
 export function familyWithUnevenLines(): Family {
   return familyFrom(new Map([...parentsByPerson, ['father', ['elder', 'elder-wife']]]));
 }
