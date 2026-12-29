@@ -1,12 +1,10 @@
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import { fileRefusal, fileSizeText, isImageKind } from '#source/client/forms/attachment-rules';
+import { uploadFile } from '#source/client/forms/file-upload';
 import { showFormError, showFormStatus } from '#source/client/forms/form-status';
-import { smallerPhoto } from '#source/client/forms/photo';
 import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { elementOf, escapedHtml, isMotionReduced } from '#source/client/page/dom';
 import { attachmentCopy } from '#source/client/texts/forms-texts';
-import { valueAt } from '#source/infrastructure/json-values';
-import { ATTACHMENTS_PATH, FILE_NAME_HEADER, wireFields } from '#source/infrastructure/wire-format';
 
 const FORM = 'suggestion';
 const REMOVE_ICON =
@@ -53,22 +51,11 @@ export async function uploadAttachments(): Promise<AttachmentUpload> {
     if (attachment.sentFile != null || attachment.isRemoved) {
       continue;
     }
-    const { file } = attachment;
-    const content = isImageKind(file.type) ? await smallerPhoto(file) : file;
-    const response = await fetch(ATTACHMENTS_PATH, {
-      body: content,
-      headers: { [FILE_NAME_HEADER]: encodeURIComponent(file.name), 'content-type': content.type },
-      method: 'POST',
-    });
-    if (!response.ok) {
-      return { files: [], refusal: response };
+    const { refusal, sentFile } = await uploadFile(attachment.file);
+    if (refusal != null) {
+      return { files: [], refusal };
     }
-    attachment.sentFile = {
-      [wireFields.id]: valueAt(await response.json(), wireFields.id),
-      [wireFields.kind]: content.type,
-      [wireFields.name]: file.name,
-      [wireFields.size]: content.size,
-    };
+    attachment.sentFile = sentFile;
   }
   const kept = files.filter(({ isRemoved }) => !isRemoved);
   return { files: kept.map(({ sentFile }) => sentFile), refusal: null };

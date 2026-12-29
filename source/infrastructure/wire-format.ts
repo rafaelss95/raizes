@@ -7,6 +7,7 @@ export enum KeyPrefix {
   NOTIFICATIONS_READ = 'notifications-read:',
   NOTIFICATION_MARK = 'notification-mark:',
   RATE = 'rl:',
+  RESEARCH_FIND = 'research-find:',
   SUGGESTION = 'sugestao:',
   SUGGESTION_EVENT = 'suggestion-event:',
 }
@@ -61,7 +62,8 @@ export const FILE_NAME_HEADER = 'x-nome';
 export const NOTIFICATIONS_PATH = '/api/notifications';
 export const OWN_SUGGESTIONS_PATH = '/api/own-suggestions';
 export const RECORD_PATH_PATTERN =
-  /^(\/api\/(?:anexos|own-suggestions|sugestoes))\/([A-Za-z0-9_-]{1,40})$/u;
+  /^(\/api\/(?:anexos|own-suggestions|research|sugestoes))\/([A-Za-z0-9_-]{1,40})$/u;
+export const RESEARCH_PATH = '/api/research';
 export const SUGGESTIONS_PATH = '/api/sugestoes';
 export const UNKNOWN_ORIGIN = 'desconhecido';
 export const actionTexts = {

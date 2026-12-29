@@ -16,7 +16,7 @@ const RECENT_TIME_IN_MILLISECONDS = 90_000;
 const PERSON_TARGET = 'person';
 const state: NotificationState = {
   fromServer: [],
-  lastSave: Promise.resolve(true),
+  markCount: 0,
   readIds: new Set(),
   recent: new Map(),
   saving: new Map(),
@@ -24,11 +24,11 @@ const state: NotificationState = {
 
 export function markAllRead(): Promise<boolean> {
   const ids = shownNotifications().map(({ id }) => id);
-  return keepChange(ids, true, () => saveAllRead(ids));
+  return keepChange(ids, true, (markedAt) => saveAllRead(ids, markedAt));
 }
 
 export function markRead(id: string, isNowRead: boolean): Promise<boolean> {
-  return keepChange([id], isNowRead, () => saveRead(id, isNowRead));
+  return keepChange([id], isNowRead, (markedAt) => saveRead(id, isNowRead, markedAt));
 }
 
 export async function refreshNotifications(): Promise<boolean> {
@@ -82,22 +82,26 @@ function isRead(id: string): boolean {
     return saving.isRead;
   }
   const recent = state.recent.get(id);
-  return recent != null && Date.now() - recent.markedAt < RECENT_TIME_IN_MILLISECONDS
+  return recent != null && Date.now() - recent.savedAt < RECENT_TIME_IN_MILLISECONDS
     ? recent.isRead
     : state.readIds.has(id);
+}
+
+function isLatest(id: string, { order }: Mark): boolean {
+  return order > (state.recent.get(id)?.order ?? 0);
 }
 
 async function keepChange(
   ids: ReadonlyArray<string>,
   isNowRead: boolean,
-  save: () => Promise<boolean>,
+  save: (markedAt: string) => Promise<boolean>,
 ): Promise<boolean> {
-  const mark = { isRead: isNowRead, markedAt: Date.now() };
+  state.markCount += 1;
+  const mark = { isRead: isNowRead, order: state.markCount };
   for (const id of ids) {
     state.saving.set(id, mark);
   }
-  state.lastSave = saveAfter(state.lastSave, save);
-  const isSaved = await state.lastSave;
+  const isSaved = await save(new Date().toISOString());
   for (const id of ids.filter((savedId) => state.saving.get(savedId) === mark)) {
     state.saving.delete(id);
   }
@@ -105,8 +109,9 @@ async function keepChange(
     return false;
   }
   const readIds = new Set(state.readIds);
-  for (const id of ids) {
-    state.recent.set(id, mark);
+  const savedAt = Date.now();
+  for (const id of ids.filter((savedId) => isLatest(savedId, mark))) {
+    state.recent.set(id, { ...mark, savedAt });
     if (isNowRead) {
       readIds.add(id);
     } else {
@@ -121,14 +126,6 @@ function momentOf({ createdAt }: ShownNotification): number {
   return instantOrNull(createdAt)?.getTime() ?? 0;
 }
 
-async function saveAfter(
-  lastSave: Promise<boolean>,
-  save: () => Promise<boolean>,
-): Promise<boolean> {
-  await lastSave;
-  return save();
-}
-
 function targetOf({ documentId, hypothesisId, personId }: FamilyUpdate): NotificationTarget | null {
   if (documentId != null) {
     return { name: WindowName.DOCUMENT, value: documentId };
@@ -138,17 +135,19 @@ function targetOf({ documentId, hypothesisId, personId }: FamilyUpdate): Notific
   return personId == null ? null : { name: PERSON_TARGET, value: personId };
 }
 
+type Mark = { isRead: boolean; order: number };
+
 type NotificationState = {
   fromServer: ReadonlyArray<ServerNotification>;
-  lastSave: Promise<boolean>;
+  markCount: number;
   readIds: ReadonlySet<string>;
-  recent: Map<string, RecentMark>;
-  saving: Map<string, RecentMark>;
+  recent: Map<string, SavedMark>;
+  saving: Map<string, Mark>;
 };
 
 export type NotificationTarget = { name: WindowName | typeof PERSON_TARGET; value: string };
 
-type RecentMark = { isRead: boolean; markedAt: number };
+type SavedMark = { isRead: boolean; order: number; savedAt: number };
 
 export type ShownNotification = {
   createdAt: string;

@@ -58,16 +58,6 @@
   flex: 1;
 }
 
-.dates-modal .list-box {
-  @media (--desktop) {
-    height: min(45rem, calc(100dvh - 2rem));
-  }
-
-  @media (--phone) {
-    height: 88dvh;
-  }
-}
-
 .family-dialog .memory {
   background-color: var(--subtle);
   border: 0;

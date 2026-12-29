@@ -4,7 +4,13 @@ import { canManageAccess } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
+import {
+  closeSheet,
+  isSheetOpen,
+  listenToSheet,
+  showSheet,
+  startSheet,
+} from '#source/client/dialogs/sheet';
 import { elementOf } from '#source/client/page/dom';
 import {
   answerSuggestion,
@@ -96,19 +102,9 @@ export function showReviewer(isReviewer: boolean): void {
 }
 
 export function startSuggestions(): void {
-  const dialog = elementOf(sheet.element, HTMLElement);
   registerPageActions({ openSuggestions });
   startSheet(sheet, openSuggestions);
-  dialog.addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
-    if (button != null) {
-      pressButton(button);
-    }
-  });
-  dialog.addEventListener('submit', (event) => {
-    event.preventDefault();
-    send().catch(ignoreFailure);
-  });
+  listenToSheet(sheet, pressButton, send);
 }
 
 function bodyElement(): HTMLElement {

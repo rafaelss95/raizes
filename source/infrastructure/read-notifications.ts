@@ -11,6 +11,7 @@ import { KeyPrefix } from '#source/infrastructure/wire-format';
 
 const DATE_LENGTH = 40;
 const ID_PATTERN = /^[\w-]{1,60}$/u;
+const LONGEST_DELAY_IN_MILLISECONDS = 60_000;
 const MAXIMUM_ID_COUNT = 3000;
 const READ_FLAG = 'read';
 const UNREAD_FLAG = 'unread';
@@ -20,9 +21,11 @@ export async function markAllNotifications(
   request: Request,
   email: string,
 ): Promise<Response> {
-  const sentIds = notificationIds(valueAt(await sentBody(request), 'ids'));
-  const readAt = new Date().toISOString();
+  const body = await sentBody(request);
+  const sentIds = notificationIds(valueAt(body, 'ids'));
+  const chosenAt = chosenMoment(body);
   const { marks, readAll } = await storedMarks(environment, email);
+  const readAt = momentOf(readAll.readAt) > momentOf(chosenAt) ? readAll.readAt : chosenAt;
   const earlierMarks = marks.filter(({ markedAt }) => momentOf(markedAt) <= momentOf(readAt));
   const readIds = new Set([[...resolvedIds(readAll, earlierMarks)], sentIds].flat());
   const ids = [...readIds].slice(-MAXIMUM_ID_COUNT);
@@ -45,7 +48,7 @@ export async function markNotification(
   if (id == null || typeof isRead !== 'boolean') {
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
   }
-  const markedAt = new Date().toISOString();
+  const markedAt = chosenMoment(body);
   const metadata = { flag: isRead ? READ_FLAG : UNREAD_FLAG, markedAt };
   const key = `${KeyPrefix.NOTIFICATION_MARK}${email}:${markedAt}:${id}`;
   await environment.SUGESTOES.put(key, '', { metadata });
@@ -58,6 +61,14 @@ export async function readNotificationIds(
 ): Promise<ReadonlySet<string>> {
   const { marks, readAll } = await storedMarks(environment, email);
   return resolvedIds(readAll, marks);
+}
+
+function chosenMoment(body: unknown): string {
+  const now = Date.now();
+  const sentText = cleanText(valueAt(body, 'markedAt'), DATE_LENGTH);
+  const sentAt = instantOrNull(sentText)?.getTime() ?? now;
+  const moment = Math.min(now, Math.max(sentAt, now - LONGEST_DELAY_IN_MILLISECONDS));
+  return new Date(moment).toISOString();
 }
 
 function notificationIds(value: unknown): ReadonlyArray<string> {

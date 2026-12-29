@@ -2,6 +2,8 @@ import type { NotificationKind } from '#source/infrastructure/wire-format';
 import { callApi, jsonOptions, listAt, textAt } from '#source/client/app/api-client';
 import { NOTIFICATIONS_PATH, notificationKindOrNull } from '#source/infrastructure/wire-format';
 
+const MAXIMUM_LASTING_COUNT = 500;
+
 export async function loadNotifications(): Promise<LoadedNotifications | null> {
   const { body, failure } = await callApi(NOTIFICATIONS_PATH);
   return failure == null
@@ -12,14 +14,18 @@ export async function loadNotifications(): Promise<LoadedNotifications | null> {
     : null;
 }
 
-export async function saveAllRead(ids: ReadonlyArray<string>): Promise<boolean> {
-  const { failure } = await callApi(`${NOTIFICATIONS_PATH}/read-all`, jsonOptions('POST', { ids }));
+export async function saveAllRead(ids: ReadonlyArray<string>, markedAt: string): Promise<boolean> {
+  const options = jsonOptions('POST', { ids, markedAt });
+  const { failure } = await callApi(`${NOTIFICATIONS_PATH}/read-all`, {
+    ...options,
+    keepalive: ids.length <= MAXIMUM_LASTING_COUNT,
+  });
   return failure == null;
 }
 
-export async function saveRead(id: string, isRead: boolean): Promise<boolean> {
-  const options = jsonOptions('POST', { id, isRead });
-  const { failure } = await callApi(`${NOTIFICATIONS_PATH}/read`, options);
+export async function saveRead(id: string, isRead: boolean, markedAt: string): Promise<boolean> {
+  const options = jsonOptions('POST', { id, isRead, markedAt });
+  const { failure } = await callApi(`${NOTIFICATIONS_PATH}/read`, { ...options, keepalive: true });
   return failure == null;
 }
 

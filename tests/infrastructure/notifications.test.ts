@@ -120,6 +120,37 @@ test('follows the latest mark, whatever the order of the keys', async () => {
   await expect(readIdsFor(store, RELATIVE_EMAIL)).resolves.toStrictEqual([TREE_CHANGE_ID]);
 });
 
+test('orders the marks by the moment of the choice, not by their arrival', async () => {
+  const store = memoryStore();
+  const earlier = new Date(Date.now() - 1).toISOString();
+  await mark(store, TREE_CHANGE_ID, true);
+  await sendJson(store, 'POST', READ_PATH, {
+    id: TREE_CHANGE_ID,
+    isRead: false,
+    markedAt: earlier,
+  });
+  await expect(readIdsFor(store, RELATIVE_EMAIL)).resolves.toStrictEqual([TREE_CHANGE_ID]);
+  await sendJson(store, 'POST', READ_ALL_PATH, { ids: ['other'] });
+  await sendJson(store, 'POST', READ_ALL_PATH, { ids: ['late'], markedAt: earlier });
+  await expect(readIdsFor(store, RELATIVE_EMAIL)).resolves.toStrictEqual([
+    TREE_CHANGE_ID,
+    'other',
+    'late',
+  ]);
+});
+
+test('does not trust a clock ahead of the server', async () => {
+  const store = memoryStore();
+  await sendJson(store, 'POST', READ_PATH, {
+    id: TREE_CHANGE_ID,
+    isRead: true,
+    markedAt: '2030-01-01T00:00:00.000Z',
+  });
+  vi.setSystemTime(Date.now() + 1);
+  await mark(store, TREE_CHANGE_ID, false);
+  await expect(readIdsFor(store, RELATIVE_EMAIL)).resolves.toStrictEqual([]);
+});
+
 test('keeps a mark made while everything is being marked as read', async () => {
   const store = memoryStore();
   await mark(store, TREE_CHANGE_ID, true);

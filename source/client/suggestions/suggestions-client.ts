@@ -53,7 +53,7 @@ function eventsFrom(entry: unknown): ReadonlyArray<ShownEvent> {
       ];
 }
 
-function fileFrom(entry: unknown): SentFile {
+export function fileFrom(entry: unknown): SentFile {
   return {
     byteCount: numberOf(valueAt(entry, wireFields.size)),
     id: textAt(entry, wireFields.id),

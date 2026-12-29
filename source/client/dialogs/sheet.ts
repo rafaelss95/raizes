@@ -1,6 +1,6 @@
 import type { WindowName } from '#source/client/app/open-windows';
 import { closedWindow, openedWindow, registerWindow } from '#source/client/app/open-windows';
-import { isHidden } from '#source/client/controls/elements';
+import { ignoreFailure, isHidden } from '#source/client/controls/elements';
 import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
 import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
@@ -19,6 +19,24 @@ export function closeSheet({ element, name }: Sheet): void {
 
 export function isSheetOpen({ element }: Sheet): boolean {
   return !isHidden(elementOf(element, HTMLElement));
+}
+
+export function listenToSheet(
+  { element }: Sheet,
+  onPress: (button: HTMLButtonElement) => void,
+  onSubmit: () => Promise<void>,
+): void {
+  const dialog = elementOf(element, HTMLElement);
+  dialog.addEventListener('click', ({ target }) => {
+    const button = target instanceof Element ? target.closest('button') : null;
+    if (button != null) {
+      onPress(button);
+    }
+  });
+  dialog.addEventListener('submit', (event) => {
+    event.preventDefault();
+    onSubmit().catch(ignoreFailure);
+  });
 }
 
 export function showSheet(sheet: Sheet, value = ''): void {

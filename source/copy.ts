@@ -32,6 +32,8 @@ export const copy = {
     questionMissing: 'Escreva a pergunta.',
     replyMissing: 'Escreva a resposta.',
     replyNotExpected: 'Esta sugestão não está esperando resposta.',
+    researchBranchNotFound: 'Ramo não encontrado.',
+    researchFindMissing: 'Anexe a imagem ou escreva onde achou.',
     siteName: 'Raízes',
     suggestionNotFound: 'Sugestão não encontrada.',
     tooManySubmissions: 'Muitos envios seguidos. Aguarde alguns minutos e tente novamente.',

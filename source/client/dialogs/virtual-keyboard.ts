@@ -8,6 +8,7 @@ const OPEN_CLASS = 'keyboard-open';
 const formDialogIds = [
   'dates-modal',
   'hypothesis-modal',
+  'research-modal',
   'suggestion-modal',
   'suggestions-modal',
 ] as const;

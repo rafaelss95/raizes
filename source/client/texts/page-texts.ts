@@ -90,6 +90,7 @@ export const pageCopy = {
   reachSiblingsTooltip: 'inclui irmãos, tios e companheiros diretos',
   reachTooltip: 'Controla quantos parentes aparecem:',
   rejectHypothesis: 'Descartar (não procede)',
+  researchPanel: 'Painel da pesquisa',
   reset: 'Restaurar',
   reviewAfter: 'conferir. Nada muda na árvore automaticamente.',
   reviewBefore: 'Sua revisão vai para o',

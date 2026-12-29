@@ -178,18 +178,16 @@ test('keeps a later mark when an earlier one fails', async () => {
   expect(unreadIds()).toStrictEqual(['record', 'clue', 'plain']);
 });
 
-test('sends the marks one at a time, so the last choice stays', async () => {
+test('sends each mark at once, and the last choice stays whatever answer comes first', async () => {
   await start();
   open();
   const { answers, request } = serveSlowly();
   press('[data-mark="clue"]');
   press('[data-mark="clue"]');
+  expect(request.mock.calls.map(([, options]) => options?.keepalive)).toStrictEqual([true, true]);
+  answers.pop()?.(Response.json({ ok: true }));
   await settledAnswers();
-  expect(request).toHaveBeenCalledOnce();
-  answers.shift()?.(Response.json({ ok: true }));
-  await settledAnswers();
-  expect(request).not.toHaveBeenCalledOnce();
-  answers.shift()?.(Response.json({ ok: true }));
+  answers.pop()?.(Response.json({ ok: true }));
   await settledAnswers();
   expect(unreadIds()).toContain('clue');
 });

@@ -185,7 +185,7 @@
 <div
   aria-labelledby="dates-title"
   aria-modal="true"
-  class="dates-modal family-dialog list-dialog suggestion-modal"
+  class="dates-modal family-dialog list-dialog steady-modal suggestion-modal"
   data-element="dates-modal"
   hidden
   role="dialog"
@@ -221,7 +221,7 @@
 <div
   aria-labelledby="kinship-title"
   aria-modal="true"
-  class="family-dialog kinship-modal list-dialog suggestion-modal"
+  class="family-dialog kinship-modal list-dialog steady-modal suggestion-modal"
   data-element="kinship-modal"
   hidden
   role="dialog"
@@ -330,7 +330,44 @@
 </div>
 <div
   aria-modal="true"
-  class="family-dialog list-dialog suggestion-modal suggestions-modal"
+  class="family-dialog list-dialog research-modal steady-modal suggestion-modal"
+  data-element="research-modal"
+  data-page-aria-label="{page.researchPanel}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <div class="suggestions-head" data-element="research-head"></div>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="dialog-body" data-element="research-body"></div>
+    <div class="suggestions-foot" data-element="research-foot"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
   data-element="suggestions-modal"
   data-page-aria-label="{page.suggestions}"
   hidden

@@ -11,6 +11,7 @@ export enum WindowName {
   KINSHIP = 'kinship',
   NOTIFICATIONS = 'notifications',
   OPENING = 'opening',
+  RESEARCH = 'research',
   SEARCH = 'search',
   SHARE = 'share',
   SOURCES = 'sources',

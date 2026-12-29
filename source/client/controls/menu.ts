@@ -53,6 +53,12 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'research',
+    (): void => {
+      pageAction('openResearch')();
+    },
+  ],
+  [
     'share',
     (): void => {
       pageAction('openShare')();
@@ -143,5 +149,6 @@ function setMenuOpen(isOpen: boolean): void {
 async function showAccessItem(): Promise<void> {
   const isAdministrator = await canManageAccess();
   elementOf('access-item', HTMLElement).hidden = !isAdministrator;
+  elementOf('research-item', HTMLElement).hidden = !isAdministrator;
   showReviewer(isAdministrator);
 }

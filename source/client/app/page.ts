@@ -19,6 +19,7 @@ import { startNotifications } from '#source/client/notifications/notifications-d
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import { renderPanel, selectPerson, startPersonPanel } from '#source/client/panel/person-panel';
+import { startResearch } from '#source/client/research-panel/research-dialog';
 import { startBook } from '#source/client/scenes/book/book-dialog';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
 import { startJourney } from '#source/client/scenes/journey/journey-dialog';
@@ -153,6 +154,7 @@ export function startPage(linkedPersonId: string | null = null): void {
   startKinshipDialog();
   startDates();
   startBook();
+  startResearch();
   startNotifications();
   startSuggestions();
   startOpening();

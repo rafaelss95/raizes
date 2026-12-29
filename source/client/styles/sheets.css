@@ -74,3 +74,12 @@
   text-align: center;
 }
 
+.steady-modal .list-box {
+  @media (--desktop) {
+    height: min(45rem, calc(100dvh - 2rem));
+  }
+
+  @media (--phone) {
+    height: 88dvh;
+  }
+}

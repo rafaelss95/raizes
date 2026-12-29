@@ -26,9 +26,9 @@ export enum SuggestionTab {
   WAITING = 'waiting',
 }
 
-const BACK_ICON =
+export const BACK_ICON =
   '<svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M15 5l-7 7 7 7"/></svg>';
-const CLIP_ICON =
+export const CLIP_ICON =
   '<svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="15"><path d="M20 11.500l-8.300 8.300a5 5 0 0 1-7-7l8.800-8.800a3.300 3.300 0 0 1 4.700 4.700l-8.800 8.700a1.600 1.600 0 0 1-2.300-2.300l8-8"/></svg>';
 const NOTE_LENGTH = 1000;
 const tabByStatus = {
@@ -183,7 +183,7 @@ function factLines(person: Person): ReadonlyArray<string> {
   );
 }
 
-function fileHtml(file: SentFile): string {
+export function fileHtml(file: SentFile): string {
   const { id, kind, name } = file;
   const address = `${ATTACHMENTS_PATH}/${encodeURIComponent(id)}`;
   const picture = isImageKind(kind) ? `<img alt="" loading="lazy" src="${address}" />` : '';

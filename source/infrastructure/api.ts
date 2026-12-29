@@ -16,6 +16,7 @@ import { decodedText } from '#source/infrastructure/json-values';
 import { listNotifications } from '#source/infrastructure/notifications';
 import { listOwnSuggestions, replyToQuestion } from '#source/infrastructure/own-suggestions';
 import { markAllNotifications, markNotification } from '#source/infrastructure/read-notifications';
+import { listResearch, receiveFind } from '#source/infrastructure/research';
 import { successResponse } from '#source/infrastructure/responses';
 import {
   deleteSuggestion,
@@ -28,6 +29,7 @@ import {
   NOTIFICATIONS_PATH,
   OWN_SUGGESTIONS_PATH,
   RECORD_PATH_PATTERN,
+  RESEARCH_PATH,
   SUGGESTIONS_PATH,
 } from '#source/infrastructure/wire-format';
 
@@ -138,10 +140,14 @@ function handleReview(
       return deleteSuggestion(environment, id);
     case `GET ${ATTACHMENTS_PATH} true`:
       return sendAttachment(environment, id);
+    case `GET ${RESEARCH_PATH} false`:
+      return listResearch(environment);
     case `GET ${SUGGESTIONS_PATH} false`:
       return listSuggestions(environment, email);
     case `PATCH ${SUGGESTIONS_PATH} true`:
       return reviewSuggestion(environment, request, id, email);
+    case `POST ${RESEARCH_PATH} true`:
+      return receiveFind(environment, request, id, email);
   }
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }

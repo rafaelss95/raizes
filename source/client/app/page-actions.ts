@@ -42,6 +42,7 @@ export type PageActions = {
   openKinship: (id: string | null) => void;
   openListDialog: (id: string) => void;
   openPerson: (id: string) => void;
+  openResearch: (id?: string) => void;
   openShare: () => void;
   openStartPicker: () => void;
   openSuggestion: (personId: string | null) => void;
