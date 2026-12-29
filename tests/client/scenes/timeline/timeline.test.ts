@@ -1,12 +1,16 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import type { Person } from '#source/client/family/family-types';
+import type { Family, Person } from '#source/client/family/family-types';
 import type { FactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
 import { isNight } from '#source/client/scenes/timeline/fireflies';
-import { collectFacts, readFactDate } from '#source/client/scenes/timeline/timeline-facts';
+import {
+  collectFacts,
+  FactKind,
+  readFactDate,
+} from '#source/client/scenes/timeline/timeline-facts';
 import { timelineHtml } from '#source/client/scenes/timeline/timeline-rows';
 import { timelineCopy } from '#source/client/texts/timeline-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
@@ -44,6 +48,8 @@ test.each([
   ['02/03/2001, Vila Nova/XX', '', '2/3/2001 Vila Nova/XX'],
   ['março/1930', '', '0/3/1930 '],
   ['', '~1932', '0/0/~1932 '],
+  ['', 'n. 01/02/1930', '1/2/1930 '],
+  ['', '~01/02/1930', '0/0/1930 '],
   ['desconhecida', '', 'none'],
 ])('reads the date %s %s', (text, card, expected) => {
   expect(writtenFact(readFactDate(text, card))).toBe(expected);
@@ -64,6 +70,28 @@ test('puts the facts in order, with the marriage only once', () => {
 test('counts the age at death', () => {
   const ages = collectFacts().map(({ age }) => age);
   expect(ages.join('')).toBe('69');
+});
+
+test('keeps the month of a birth written in words', () => {
+  setFamily(familyWith('grandfather', { birth: 'março/1930', shortBirth: '~1930' }));
+  const births = collectFacts().filter(({ kind }) => kind === FactKind.BIRTH);
+  expect(births.map((birth) => writtenFact(birth))).toContain('0/3/1930 ');
+});
+
+test.each([
+  ['the wife does not tell it', { marriage: '' }],
+  ['the wife tells it with the place', { marriage: '05/06/1955, Vila Nova/XX' }],
+])('tells a marriage once when %s', (_title, changed) => {
+  setFamily(familyWith('grandmother', changed));
+  const marriages = collectFacts().filter(({ kind }) => kind === FactKind.MARRIAGE);
+  expect(marriages.map(({ people: couple }) => couple)).toStrictEqual([
+    ['grandfather', 'grandmother'],
+  ]);
+});
+
+test('does not choose between two partners', () => {
+  setFamily(familyWith('father', { marriage: '05/06/1990' }));
+  expect(collectFacts().some(({ year }) => year === 1990)).toBe(false);
 });
 
 test('writes the years, the long gaps and the undated people', () => {
@@ -176,7 +204,7 @@ test('closes with Escape and returns the focus', () => {
   pressPageKey('Escape');
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
   expect(controlOf('timeline').hidden).toBe(true);
-  expect(FakeElement.focused?.dataset.opens).toBe('timeline');
+  expect(FakeElement.focused).toBe(controlOf('menu-button'));
   pageAction('closeTimeline')();
   controlOf('timeline-scroll').fire('scroll');
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
@@ -196,6 +224,46 @@ test('uses the ink of the dark theme and lights the fireflies at night', () => {
   vi.advanceTimersByTime(60_000);
   expect(pageRoot().classList.contains('night')).toBe(true);
 });
+
+test('stays open when it opens again before it closes', () => {
+  openTimeline(NARROW_WIDTH_IN_PIXELS);
+  pressPageKey('Escape');
+  pressPageKey('Escape');
+  pageAction('openTimeline')();
+  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
+  expect(controlOf('timeline').hidden).toBe(false);
+  expect(controlsMatching('[data-element="timeline-years"] .fact').length).toBeGreaterThan(0);
+});
+
+test('returns the focus to who opened it outside the menu', () => {
+  openWholePage();
+  controlOf('zoom-in').focus();
+  pageAction('openTimeline')();
+  pageAction('closeTimeline')();
+  expect(FakeElement.focused).toBe(controlOf('zoom-in'));
+});
+
+test('keeps the focus inside while it is open', () => {
+  openTimeline(NARROW_WIDTH_IN_PIXELS);
+  pressTab(false);
+  expect(FakeElement.focused).toBe(controlOf('timeline'));
+  pressTab(true);
+  expect(FakeElement.focused).toBe(controlOf('timeline-tell'));
+  pressTab(false);
+  expect(FakeElement.focused).toBe(controlOf('timeline-close'));
+  pressTab(true);
+  expect(FakeElement.focused).toBe(controlOf('timeline-tell'));
+});
+
+function pressTab(shiftKey: boolean): void {
+  controlOf('timeline').fire('keydown', { key: 'Tab', shiftKey });
+}
+
+function familyWith(id: string, changed: Partial<Person>): Family {
+  const people = datedPeople();
+  Object.assign(people.find((person) => person.id === id) ?? {}, changed);
+  return { ...sampleFamily, people };
+}
 
 function openTimeline(width: number, isMotionReduced = false): void {
   openWholePage({ family: { ...sampleFamily, people: datedPeople() }, isMotionReduced });

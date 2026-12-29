@@ -66,10 +66,14 @@ function shortestPath(first: string, second: string): ReadonlyArray<PathStep> {
       if (reached.has(step.id)) {
         continue;
       }
-      reached.set(step.id, [...steps, step]);
+      const path = [...steps, step];
+      if (step.id === second) {
+        return withSharedParents(path);
+      }
+      reached.set(step.id, path);
     }
   }
-  return withSharedParents(reached.get(second) ?? []);
+  return [];
 }
 
 function withSharedParents(steps: ReadonlyArray<PathStep>): ReadonlyArray<PathStep> {

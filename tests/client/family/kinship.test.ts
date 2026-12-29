@@ -133,6 +133,7 @@ test('keeps the words of a person who is still to be confirmed', () => {
 test.each([
   ['Ana Clara do Bosque', 'AB'],
   ['Ana (Aninha)', 'A'],
+  ['𠮷 Lago', '𠮷L'],
   ['', ''],
 ])('takes the initials of "%s"', (name, expected) => {
   expect(initials(name)).toBe(expected);

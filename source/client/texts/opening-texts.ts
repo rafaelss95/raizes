@@ -1,6 +1,5 @@
 import { countForm } from '@rafaelss95/toolkit/counted-text';
 
-const LARGEST_NAMED_LEVEL = 6;
 export enum Greeting {
   BIRTHDAY = 'birthday',
   NAME = 'name',
@@ -26,8 +25,8 @@ export function descendantCountText(count: number): string {
 
 export function enteredGenerationText(generation: EnteredGeneration): string {
   const { count, isWomenOnly, isYou, level } = generation;
-  const words = ancestorWords[Math.min(level, LARGEST_NAMED_LEVEL) - 1];
-  const [one = '', many = ''] = (isWomenOnly ? words?.feminine : words?.masculine) ?? [];
+  const words = ancestorWords[level - 1] ?? distantAncestorWords(level);
+  const [one = '', many = ''] = isWomenOnly ? words.feminine : words.masculine;
   const word = countForm(count, one, many);
   const article = countForm(
     count,
@@ -55,12 +54,19 @@ export function unknownAncestorsText(who: string): string {
   return `Ainda falta descobrir quem veio antes de ${who}`;
 }
 
+function distantAncestorWords(level: number): AncestorWords {
+  const words = [`ascendente de ${level}ª geração`, `ascendentes de ${level}ª geração`];
+  return { feminine: words, masculine: words };
+}
+
 function possessiveText(isWomenOnly: boolean, isYou: boolean): string {
   if (isYou) {
     return isWomenOnly ? 'sua' : 'seu';
   }
   return isWomenOnly ? 'a' : 'o';
 }
+
+type AncestorWords = { feminine: ReadonlyArray<string>; masculine: ReadonlyArray<string> };
 
 export type EnteredGeneration = {
   count: number;

@@ -4,7 +4,7 @@ These rules apply to every change in this repository, on top of the [coding stan
 
 ## Language
 
-Write code, file and folder names, test titles, docs, commits, and logs in American English. Only the text a visitor reads is in Brazilian Portuguese, and it lives in `source/copy.ts`.
+Write code, file and folder names, test titles, docs, commits, and logs in American English. Only the text a visitor reads is in Brazilian Portuguese, and it lives in two places: `source/copy.ts` holds the texts of the Worker, and `source/client/texts` holds the texts of the site.
 
 The published Worker already answers at `/api/anexos` and `/api/sugestoes`, and the suggestions in Workers KV already carry Portuguese field names. Those names are a contract with the page and with the stored records, so they stay as they are. `source/infrastructure/wire-format.ts` is the only file that spells them, and the rest of the code reads them from there under English names.
 

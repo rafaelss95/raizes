@@ -18,7 +18,10 @@ export function coupleHtml(names: ReadonlyArray<string>): string {
 }
 
 export function diedText(age: number | null): string {
-  return age == null ? 'faleceu' : `faleceu, aos ${age} anos`;
+  if (age == null) {
+    return 'faleceu';
+  }
+  return age === 1 ? `faleceu, com ${age} ano` : `faleceu, aos ${age} anos`;
 }
 
 export function factDateText(day: number, month: number): string {

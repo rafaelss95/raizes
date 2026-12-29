@@ -40,6 +40,7 @@ export function flyTo(destination: Partial<Camera>, duration: number): void {
   opened.spinSpeed = 0;
   if (isMotionReduced()) {
     opened.camera = to;
+    drawTree();
     return;
   }
   opened.flight = { duration, elapsed: 0, from: opened.camera, to };

@@ -87,7 +87,7 @@ export function toldDateText({ day, month, year }: ToldDate): string {
 }
 
 export function turningAgeText(age: number): string {
-  return `faz ${age} anos`;
+  return age === 1 ? `faz ${age} ano` : `faz ${age} anos`;
 }
 
 function capitalized(text: string): string {

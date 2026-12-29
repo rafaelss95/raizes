@@ -29,7 +29,9 @@ test('ignores a person that the tree does not have', () => {
 
 test('arrives at once for who prefers less motion', () => {
   openTree({ isMotionReduced: true });
+  const { spots } = openedTree();
   chooseInTree('father');
+  expect(openedTree().spots).not.toStrictEqual(spots);
   expect(openedTree().flight).toBeNull();
   expect(openedTree().camera.distance).toBe(5);
 });

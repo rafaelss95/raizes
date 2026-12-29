@@ -11,6 +11,7 @@ import {
   toldDateText,
 } from '#source/client/texts/birthdays-texts';
 import { HttpStatus } from '#source/infrastructure/http-status';
+import { SuggestionKind, SUGGESTIONS_PATH, wireFields } from '#source/infrastructure/wire-format';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlMatching, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 import { sentBody } from '#tests/client/forms/fakes/stubbed-api';
@@ -20,8 +21,8 @@ import { familyWithPerson } from '#tests/support/scene-family';
 const ANSWER_IN_MILLISECONDS = 1;
 const FOLDING_IN_MILLISECONDS = 300;
 const FORM = '[data-element="birthdays-body"] .date-form';
+const SAVE = `${FORM} [type="submit"]`;
 const STATUS = `${FORM} [role="status"]`;
-const SUGGESTIONS_PATH = '/api/sugestoes';
 const last = { day: 31, month: 12 };
 const toldDate = { day: 9, month: 2, year: null };
 
@@ -107,15 +108,15 @@ test('asks for the name of who sends the date', async () => {
 
 test('sends the date and shows it on the list', async () => {
   const request = openForm();
-  request.mockResolvedValueOnce(Response.json({ ok: true }));
+  request.mockResolvedValueOnce(Response.json({ [wireFields.isSuccessful]: true }));
   await send('09', '02', '1970');
   expect(sentPaths(request).at(-1)).toBe(SUGGESTIONS_PATH);
   expect(sentBody(request)).toStrictEqual({
-    autor: 'Ana',
-    mensagem: birthdayMessageText('09/02/1970', true),
-    pessoaId: 'father',
-    pessoaNome: 'Beto Lago',
-    tipo: 'pessoa',
+    [wireFields.author]: 'Ana',
+    [wireFields.kind]: SuggestionKind.PERSON,
+    [wireFields.message]: birthdayMessageText('09/02/1970', true),
+    [wireFields.personId]: 'father',
+    [wireFields.personName]: 'Beto Lago',
   });
   expect(controlMatching('[data-by-date="father"]').textContent).toContain(
     toldDateText({ ...toldDate, year: 1970 }),
@@ -132,7 +133,7 @@ test('fills the form with the date already told', async () => {
   });
   expect(controlMatching(`${FORM} [name="day"]`)).toHaveProperty('value', '9');
   expect(controlMatching(`${FORM} [name="year"]`)).toHaveProperty('value', '');
-  request.mockResolvedValueOnce(Response.json({ ok: true }));
+  request.mockResolvedValueOnce(Response.json({ [wireFields.isSuccessful]: true }));
   await send('15', '02');
   expect(storedText(StorageKey.BIRTHDAYS)).toBe(
     JSON.stringify({ father: { ...toldDate, day: 15 } }),
@@ -143,7 +144,7 @@ test('fills the form with the date already told', async () => {
 test.each([
   {
     answer: (): Response =>
-      Response.json({ error: 'Too many' }, { status: HttpStatus.TOO_MANY_REQUESTS }),
+      Response.json({ [wireFields.failure]: 'Too many' }, { status: HttpStatus.TOO_MANY_REQUESTS }),
     problem: 'Too many',
   },
   { answer: (): Response => new Response('<html>'), problem: birthdaysCopy.failure },
@@ -162,5 +163,40 @@ test.each([
   await send('09', '02');
   expect(controlMatching(STATUS).textContent).toBe(problem);
   expect(openedPeople()).toStrictEqual(['father']);
+  expect(controlMatching(SAVE)).toHaveProperty('disabled', false);
   expect(readToldDates().size).toBe(0);
+});
+
+test('sends a date only once while the answer does not come', async () => {
+  const request = openForm();
+  const { promise } = Promise.withResolvers<Response>();
+  request.mockReturnValueOnce(promise);
+  await send('09', '02');
+  expect(controlMatching(SAVE)).toHaveProperty('disabled', true);
+  await send('09', '02');
+  expect(sentPaths(request).filter((path) => path === SUGGESTIONS_PATH)).toHaveLength(1);
+});
+
+test('keeps an accepted date after the visitor closes its form', async () => {
+  const request = openForm({ isMotionReduced: true });
+  const { promise, resolve } = Promise.withResolvers<Response>();
+  request.mockReturnValueOnce(promise);
+  await send('09', '02');
+  controlMatching(`${FORM} [data-cancel]`).fire('click');
+  resolve(Response.json({ [wireFields.isSuccessful]: true }));
+  await vi.advanceTimersByTimeAsync(ANSWER_IN_MILLISECONDS);
+  expect(readToldDates().get('father')).toStrictEqual(toldDate);
+  expect(storedText(StorageKey.AUTHOR)).toBe('Ana');
+  expect(controlMatching('[data-by-date="father"]').textContent).toContain(toldDateText(toldDate));
+});
+
+test('keeps an accepted date after the list is written again', async () => {
+  const request = openForm({ isMotionReduced: true });
+  const { promise, resolve } = Promise.withResolvers<Response>();
+  request.mockReturnValueOnce(promise);
+  await send('09', '02');
+  controlMatching(FORM).closest('.by-date')?.replaceChildren('');
+  resolve(Response.json({ [wireFields.isSuccessful]: true }));
+  await vi.advanceTimersByTimeAsync(ANSWER_IN_MILLISECONDS);
+  expect(readToldDates().get('father')).toStrictEqual(toldDate);
 });

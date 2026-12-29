@@ -6,6 +6,7 @@ import {
   tooManyFilesText,
   wrongFileKindText,
 } from '#source/client/texts/forms-texts';
+import { ATTACHMENTS_PATH, FILE_NAME_HEADER, wireFields } from '#source/infrastructure/wire-format';
 import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { sentBody, stubApi } from '#tests/client/forms/fakes/stubbed-api';
@@ -25,6 +26,15 @@ function attach(...chosen: ReadonlyArray<File>): void {
 function openForm(isMotionReduced = false): void {
   startSampleControls({ isMotionReduced });
   controlOf('suggestion-button').click();
+}
+
+function sentFile(id: string, { name, size, type }: File): object {
+  return {
+    [wireFields.id]: id,
+    [wireFields.name]: name,
+    [wireFields.size]: size,
+    [wireFields.kind]: type,
+  };
 }
 
 function rows(): ReadonlyArray<FakeElement> {
@@ -92,17 +102,14 @@ test('sends the files before a suggestion without text', async () => {
   );
   attach(...files);
   await send();
-  expect(request).toHaveBeenNthCalledWith(files.length, '/api/anexos', {
+  expect(request).toHaveBeenNthCalledWith(files.length, ATTACHMENTS_PATH, {
     body: picture,
-    headers: { 'content-type': 'image/png', 'x-nome': 'my%20picture.png' },
+    headers: { [FILE_NAME_HEADER]: 'my%20picture.png', 'content-type': 'image/png' },
     method: 'POST',
   });
   expect(sentBody(request)).toMatchObject({
-    arquivos: [
-      { id: 'one', nome: 'paper.pdf', tamanho: 5, tipo: 'application/pdf' },
-      { id: 'two', nome: 'my picture.png', tamanho: 7, tipo: 'image/png' },
-    ],
-    mensagem: attachedFilesText(files.length),
+    [wireFields.files]: [sentFile('one', paper), sentFile('two', picture)],
+    [wireFields.message]: attachedFilesText(files.length),
   });
   expect(rows()).toHaveLength(0);
 });

@@ -39,7 +39,7 @@ void main() {
     vec2 i=floor(g);
     float a=randomValue(i);
     vec2 o=vec2(randomValue(i+3.),randomValue(i+7.))*.7+.15;
-    float p=smoothstep(.10,.0,length((fract(g)-o)*vec2(sqrt(max(.05,1.-d.y*d.y)),1.)));
+    float p=1.-smoothstep(.0,.10,length((fract(g)-o)*vec2(sqrt(max(.05,1.-d.y*d.y)),1.)));
     c+=vec3(.85,.92,1.)*p*step(.80,a)*(.35+.65*randomValue(i+11.))*(.65+.35*sin(uClock*(1.+a*2.)+a*40.))*uStars*smoothstep(-.02,.2,h);
   }
   c+=(randomValue(gl_FragCoord.xy)-.5)/255.;
@@ -92,7 +92,7 @@ mat3 spinMatrix(vec3 a) {
   return mat3(cy,0.,-sy,0.,1.,0.,sy,0.,cy)*mat3(1.,0.,0.,0.,cx,sx,0.,-sx,cx)*mat3(cz,sz,0.,-sz,cz,0.,0.,0.,1.);
 }
 void main() {
-  float q=(uGrowth-iTiming.x)/.7,g=q<=0.?0.:q>=1.?1.:1.+2.4*pow(q-1.,3.)+1.4*pow(q-1.,2.);
+  float q=(uGrowth-iTiming.x)/.7,k=q-1.,g=q<=0.?0.:q>=1.?1.:1.+2.4*k*k*k+1.4*k*k;
   float b=sin(uClock*2.3+iTiming.z*7.)*.16+sin(uClock*1.1+iTiming.z*3.)*.12;
   mat3 m=spinMatrix(iSpin+vec3(b*.4,b,b*.5));
   vec3 p=iPosition+m*(aLocal*iTiming.y*g)+windOffset(iPosition,iTiming.w);
@@ -111,7 +111,7 @@ in vec4 vColor;
 out vec4 fragmentColor;
 void main() {
   float d=length(gl_PointCoord-.5)*2.;
-  float a=pow(max(0.,1.-d),2.2)+smoothstep(.22,.0,d)*.8;
+  float a=pow(max(0.,1.-d),2.2)+(1.-smoothstep(.0,.22,d))*.8;
   fragmentColor=vec4(vColor.rgb*a*vColor.a,1.);
 }
 `,
@@ -140,7 +140,7 @@ void main() {
   float r=length(vPosition.xz);
   float n=noiseValue(vPosition.xz*2.2)*.5+noiseValue(vPosition.xz*7.)*.3+noiseValue(vPosition.xz*23.)*.2;
   vec3 c=uGround*(.72+.6*n);
-  c*=1.-uShade*smoothstep(5.2,.3,r)*(.72+.28*noiseValue(vPosition.xz*1.6))*uGrown;
+  c*=1.-uShade*(1.-smoothstep(.3,5.2,r))*(.72+.28*noiseValue(vPosition.xz*1.6))*uGrown;
   c+=vec3(1.,.66,.30)*uWarmth*.30*uGrown/(1.+r*r*.32);
   c=mix(c,uSkyBottom,smoothstep(5.,24.,r));
   fragmentColor=vec4(c,1.);

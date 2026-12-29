@@ -16,8 +16,8 @@ export function initials(name: string): string {
     .replaceAll(PARENTHESES_PATTERN, '')
     .split(' ')
     .filter((word) => word.length > 0);
-  const first = words.at(0)?.charAt(0) ?? '';
-  const last = words.length > 1 ? (words.at(-1)?.charAt(0) ?? '') : '';
+  const first = firstCharacter(words.at(0));
+  const last = words.length > 1 ? firstCharacter(words.at(-1)) : '';
   return `${first}${last}`.toUpperCase();
 }
 
@@ -60,6 +60,11 @@ export function splitName(person: Person): SplitName {
     givenName: words.slice(0, start).join(' '),
     surname: words.slice(Math.max(end, start)).join(' '),
   };
+}
+
+function firstCharacter(word = ''): string {
+  const [character = ''] = word;
+  return character;
 }
 
 function withoutParticles(words: ReadonlyArray<string>, start: number): number {

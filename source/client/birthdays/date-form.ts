@@ -1,5 +1,7 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { TypedDate } from '#source/client/birthdays/birth-date';
+import type { ToldDate } from '#source/client/birthdays/told-dates';
+import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
 import { DateField, birthDateProblem, writtenDate } from '#source/client/birthdays/birth-date';
 import { missingDateButtonHtml } from '#source/client/birthdays/birthday-rows';
@@ -68,6 +70,10 @@ export function openDateForm(list: HTMLElement, id: string): void {
 }
 
 export function sendDate(form: HTMLFormElement): void {
+  const button = form.querySelector<HTMLButtonElement>('[type="submit"]');
+  if (button?.disabled === true) {
+    return;
+  }
   const date = typedDate(form);
   const problem = birthDateProblem(date, new Date());
   if (problem != null) {
@@ -81,8 +87,10 @@ export function sendDate(form: HTMLFormElement): void {
     pageAction('focusSenderName')(SENDER_FORM);
     return;
   }
+  button?.toggleAttribute('disabled', true);
   showStatus(form, birthdaysCopy.saving, STATUS_CLASS);
   saveDate(form, author, date).catch(() => {
+    button?.toggleAttribute('disabled', false);
     showProblem(form, birthdaysCopy.connectionFailure);
   });
 }
@@ -120,16 +128,10 @@ function dateInput(form: HTMLFormElement, field: DateField): HTMLInputElement | 
   return form.querySelector<HTMLInputElement>(`.date-fields [name="${field}"]`);
 }
 
-function finish(form: HTMLFormElement, id: string, { day, month, year }: TypedDate): void {
-  rememberToldDate(id, {
-    day: numberFrom(day),
-    month: numberFrom(month),
-    year: year.length === 0 ? null : numberFrom(year),
-  });
-  const row = form.closest('.by-date');
-  const button = row?.querySelector('[data-by-date]');
-  button?.insertAdjacentHTML('beforebegin', missingDateButtonHtml(id));
-  button?.remove();
+function finish(form: HTMLFormElement, row: Element | null, id: string): void {
+  if (row != null) {
+    refreshRow(row, id);
+  }
   closeDateForm(form);
   if (!isMotionReduced()) {
     row
@@ -145,13 +147,32 @@ function finish(form: HTMLFormElement, id: string, { day, month, year }: TypedDa
   }
 }
 
+function refreshRow(row: Element, id: string): void {
+  const button = row.querySelector('[data-by-date]');
+  const isExpanded = button?.getAttribute('aria-expanded') ?? 'false';
+  button?.insertAdjacentHTML('beforebegin', missingDateButtonHtml(id));
+  button?.remove();
+  row.querySelector('[data-by-date]')?.setAttribute('aria-expanded', isExpanded);
+}
+
+function rememberAuthor(form: HTMLFormElement, author: string): void {
+  if (document.body.contains(form)) {
+    pageAction('rememberSender')(SENDER_FORM, author);
+  } else {
+    storeText(StorageKey.AUTHOR, author);
+  }
+}
+
 async function saveDate(form: HTMLFormElement, author: string, date: TypedDate): Promise<void> {
   const id = form.dataset.person ?? '';
+  const row = form.closest('.by-date');
   const answer = await sentDate(id, author, date);
   if (answer.isAccepted) {
-    pageAction('rememberSender')(SENDER_FORM, author);
-    finish(form, id, date);
+    rememberToldDate(id, toldDateFrom(date));
+    rememberAuthor(form, author);
+    finish(form, row, id);
   } else {
+    form.querySelector('[type="submit"]')?.toggleAttribute('disabled', false);
     showProblem(form, answer.problem ?? birthdaysCopy.failure);
   }
 }
@@ -187,6 +208,14 @@ function showStatus(form: HTMLFormElement, text: string, className: string): voi
     status.textContent = text;
     status.className = className;
   }
+}
+
+function toldDateFrom({ day, month, year }: TypedDate): ToldDate {
+  return {
+    day: numberFrom(day),
+    month: numberFrom(month),
+    year: year.length === 0 ? null : numberFrom(year),
+  };
 }
 
 function typedDate(form: HTMLFormElement): TypedDate {

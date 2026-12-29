@@ -157,6 +157,19 @@ test('frees the canvas and returns the focus when it closes', () => {
   expect(isTree3DOpen()).toBe(false);
 });
 
+test('stays open when it opens again before it closes', () => {
+  openGrownTree();
+  closeTree3D();
+  closeTree3D();
+  pageAction('openTree3D')(null);
+  const opened = openedTree();
+  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
+  expect(isTree3DOpen()).toBe(true);
+  expect(openedTree()).toBe(opened);
+  const { calls } = FakeCanvas.graphics;
+  expect(calls.filter((call) => call === 'loseContext')).toHaveLength(1);
+});
+
 test.each(Object.values(GraphicsCheck))('says when the device fails to %s', (failingCheck) => {
   openWholePage();
   FakeCanvas.graphics.failingCheck = failingCheck;
