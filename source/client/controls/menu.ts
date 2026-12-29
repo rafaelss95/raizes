@@ -15,9 +15,9 @@ const OPEN_CLASS = 'open-state';
 const openers = new Map<string, () => void>([
   ['access', openAccessDialog],
   [
-    'birthdays',
+    'dates',
     (): void => {
-      pageAction('openBirthdays')();
+      pageAction('openDates')();
     },
   ],
   [

@@ -118,6 +118,7 @@ export type Origin = {
 
 export type Person = {
   baptism?: string;
+  baptismProof?: Proof;
   birth?: string;
   birthProof?: Proof;
   children: ReadonlyArray<string>;
@@ -134,6 +135,7 @@ export type Person = {
   isPlaceholder?: boolean;
   links: ReadonlyArray<PersonLink>;
   marriage?: string;
+  marriageProof?: Proof;
   mother?: string;
   name: string;
   notes: ReadonlyArray<string>;

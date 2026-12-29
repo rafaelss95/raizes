@@ -11,7 +11,7 @@ export const SAMPLE_MARKUP = `
   <button data-element="menu-button" class="news"></button>
   <nav data-element="menu">
     <button class="menu-item" data-opens="access" hidden data-element="access-item"></button>
-    <button class="menu-item" data-opens="birthdays"></button>
+    <button class="menu-item" data-opens="dates"></button>
     <button class="menu-item" data-opens="book"></button>
     <button class="menu-item" data-opens="documents"></button>
     <button class="menu-item" data-opens="journey"></button>
@@ -70,7 +70,7 @@ export const SAMPLE_MARKUP = `
 <button data-element="hypotheses-button"></button>
 <button data-element="sources-button"></button>
 <div data-element="document" hidden></div>
-<div data-element="birthdays-modal" hidden></div>
+<div data-element="dates-modal" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>
   <div data-element="suggestion-box" class="suggestion-box">
     <form data-element="suggestion-form">

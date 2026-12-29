@@ -20,18 +20,6 @@
   }
 }
 
-.birthdays-body [data-go-to-person],
-.kinship-body [data-go-to-person],
-.person-panel [data-go-to],
-.reading-pane [data-focus],
-.reading-pane [data-person-row],
-.timeline [data-person],
-.world [data-id] {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-  user-select: none;
-}
-
 .by-date {
   border-bottom: 0.0625rem solid var(--border-soft);
 }
@@ -52,6 +40,18 @@
 
 .date-form input {
   min-width: 0;
+}
+
+.dates-body [data-go-to-person],
+.kinship-body [data-go-to-person],
+.person-panel [data-go-to],
+.reading-pane [data-focus],
+.reading-pane [data-person-row],
+.timeline [data-person],
+.world [data-id] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .day {

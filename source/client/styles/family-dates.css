@@ -1,0 +1,129 @@
+.birthday .monogram.couple {
+  font-size: var(--font-size-11);
+}
+
+.birthday[data-trust='probable'] .monogram {
+  border-style: dashed;
+}
+
+.date-filters {
+  display: grid;
+  flex: none;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16) var(--space-8);
+}
+
+.date-kinds {
+  display: grid;
+  gap: var(--space-6);
+
+  @media (--desktop) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  @media (--phone) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.date-kinds button {
+  background-color: var(--date-kind-background, transparent);
+  border: 0.0625rem solid var(--date-kind-border, var(--border));
+  border-radius: var(--radius-pill);
+  color: var(--date-kind-color, var(--text-soft));
+  cursor: pointer;
+  font-size: var(--font-size-14);
+  min-height: 2.5rem;
+  padding: 0 var(--space-8);
+}
+
+.date-kinds button:active {
+  transform: scale(0.96);
+}
+
+.date-kinds button[aria-pressed='true'] {
+  --date-kind-background: var(--subtle);
+  --date-kind-border: var(--accent);
+  --date-kind-color: var(--accent);
+}
+
+.date-trust {
+  color: var(--warning);
+  display: block;
+  font-size: var(--font-size-13);
+  font-weight: 600;
+}
+
+.dates-body {
+  flex: 1;
+}
+
+.dates-modal .list-box {
+  @media (--desktop) {
+    height: min(45rem, calc(100dvh - 2rem));
+  }
+
+  @media (--phone) {
+    height: 88dvh;
+  }
+}
+
+.family-dialog .memory {
+  background-color: var(--subtle);
+  border: 0;
+  border-radius: var(--radius-12);
+  display: block;
+  padding: var(--space-14) var(--space-16);
+  text-align: start;
+  width: 100%;
+}
+
+.memories {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.memory b {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-17);
+  font-weight: 600;
+  line-height: var(--line-height-1-35);
+}
+
+.memory em,
+.memory small {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-14);
+  font-style: normal;
+  line-height: var(--line-height-1-4);
+}
+
+.quiet > p {
+  color: var(--text-soft);
+  font-size: var(--font-size-15);
+  line-height: var(--line-height-1-45);
+  padding-bottom: var(--space-14);
+  text-align: center;
+}
+
+.sprig {
+  display: block;
+  fill: var(--foliage);
+  height: 3.5rem;
+  margin-inline: auto;
+  padding-bottom: var(--space-8);
+  width: 10.75rem;
+}
+
+.sprig-branch {
+  fill: none;
+  stroke: var(--trunk);
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.today > div + .memories {
+  padding-top: var(--space-18);
+}

@@ -19,7 +19,7 @@ test.each([
   ['?kinship', 'kinship:'],
   ['?kinship=child', 'kinship:child'],
   ['?kinship=child,aunt', 'kinship:child,aunt'],
-  ['?birthdays=&birthdays=x', 'birthdays:'],
+  ['?dates=&dates=x', 'dates:'],
 ])('reads the window of %s', (search, opened) => {
   expect(openIn(search)).toStrictEqual([opened]);
 });

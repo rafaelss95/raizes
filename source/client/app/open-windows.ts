@@ -1,7 +1,7 @@
 export enum WindowName {
   ACCESS = 'access',
-  BIRTHDAYS = 'birthdays',
   BOOK = 'book',
+  DATES = 'dates',
   DOCUMENT = 'document',
   DOCUMENTS = 'documents',
   FILTERS = 'filters',

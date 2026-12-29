@@ -7,7 +7,6 @@ export const pageCopy = {
   attach: 'Anexar arquivo',
   attachHint: ({ maximumFileCount, maximumMegabyteCount }: PageValues): string =>
     `Foto ou PDF, até ${String(maximumFileCount)} arquivos de ${String(maximumMegabyteCount)} MB cada.`,
-  birthdays: 'Aniversários',
   book: 'Livro da família',
   branches: 'Ramos',
   branchesHelp: 'Ajuda: Ramos',
@@ -25,6 +24,7 @@ export const pageCopy = {
   copyLink: 'Copiar link',
   createBook: 'Criar PDF',
   darkTheme: 'Tema escuro',
+  dates: 'Datas da família',
   discard: 'Descartar',
   discardText:
     'Tem certeza que deseja descartar as alterações? As informações preenchidas ainda não foram enviadas e serão perdidas.',

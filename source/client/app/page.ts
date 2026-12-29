@@ -7,10 +7,10 @@ import { addressOf, addressState, shownAddress } from '#source/client/app/page-a
 import { highlightView, render } from '#source/client/app/render';
 import { hasChosenStart, loadStartPerson } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';
-import { startBirthdays } from '#source/client/birthdays/birthdays';
 import { startContextMenu } from '#source/client/context-menu/context-menu';
 import { startControls } from '#source/client/controls/start-controls';
 import { isScrollLocked } from '#source/client/dialogs/scroll-lock';
+import { startDates } from '#source/client/family-dates/dates-dialog';
 import { familyOrNull } from '#source/client/family/family-file';
 import { setFamily } from '#source/client/family/family-store';
 import { startKinshipDialog } from '#source/client/kinship-dialog/kinship-dialog';
@@ -151,7 +151,7 @@ export function startPage(linkedPersonId: string | null = null): void {
   startPointer({ isScrollLocked });
   startPersonPanel();
   startKinshipDialog();
-  startBirthdays();
+  startDates();
   startBook();
   startNotifications();
   startSuggestions();
