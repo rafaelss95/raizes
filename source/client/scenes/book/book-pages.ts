@@ -9,6 +9,7 @@ import { ancestorDepths } from '#source/client/family/relatives';
 import { proofText } from '#source/client/panel/facts';
 import { writeBranches } from '#source/client/scenes/book/book-branches';
 import { writeColumns } from '#source/client/scenes/book/book-columns';
+import { bookPeople, originalText, plainLine } from '#source/client/scenes/book/book-content';
 import {
   bookProofColor,
   bookYears,
@@ -16,14 +17,6 @@ import {
   personFacts,
 } from '#source/client/scenes/book/book-people';
 import { jpegOf, loadedSource } from '#source/client/scenes/book/book-pictures';
-import {
-  bookPeople,
-  deceasedPeople,
-  originalText,
-  plainLine,
-  printableDocuments,
-  printableTexts,
-} from '#source/client/scenes/book/book-privacy';
 import { writeBookFan, writeBookTree } from '#source/client/scenes/book/book-tree';
 import {
   bookColors,
@@ -86,10 +79,10 @@ export async function createdBook(
   return writer.finish(bookTitle(firstName(rootId)));
 }
 
-function sortedDeceased(rootId: string): ReadonlyArray<Person> {
+function sortedPeople(rootId: string): ReadonlyArray<Person> {
   const depths = ancestorDepths(rootId);
   const depthOf = ({ id }: Person): number => depths.get(id) ?? Number.MAX_SAFE_INTEGER;
-  return deceasedPeople().toSorted(
+  return bookPeople().toSorted(
     (one, other) =>
       depthOf(one) - depthOf(other) || one.name.localeCompare(other.name, SITE_LANGUAGE),
   );
@@ -170,7 +163,7 @@ async function writeDocument({ writer }: Book, familyDocument: FamilyDocument): 
 }
 
 async function writeDocuments(book: Book, showProgress: ShowProgress): Promise<void> {
-  const documents = printableDocuments();
+  const { documents } = family();
   for (const [index, familyDocument] of documents.entries()) {
     if (index === 0) {
       book.contents.push({ pageNumber: book.writer.pageNumber + 1, title: bookTexts.documents });
@@ -236,7 +229,7 @@ function writeIntroduction({ writer }: Book): number {
   writer.startPage();
   writer.write(bookTexts.howToRead, textStyles.heading);
   writer.skip(6);
-  writer.write(bookIntroduction(bookPeople().length, deceasedPeople().length), textStyles.body);
+  writer.write(bookIntroduction(bookPeople().length), textStyles.body);
   writer.skip(14);
   writer.write(bookTexts.legend, textStyles.section);
   for (const proof of legendProofs) {
@@ -247,7 +240,6 @@ function writeIntroduction({ writer }: Book): number {
     });
   }
   writer.skip(14);
-  writer.write(bookTexts.livingNote, textStyles.caption);
   const today = new Date().toLocaleDateString(SITE_LANGUAGE, { dateStyle: 'long' });
   writer.write(createdOnText(today), textStyles.caption);
   writer.skip(18);
@@ -285,7 +277,7 @@ function writeLife(writer: BookWriter, person: Person): void {
 
 function writePeople(book: Book): void {
   const { rootId } = book;
-  for (const [index, person] of sortedDeceased(rootId).entries()) {
+  for (const [index, person] of sortedPeople(rootId).entries()) {
     if (index === 0) {
       startSection(book, bookTexts.people);
     }
@@ -331,7 +323,7 @@ function writePerson({ rootId, writer }: Book, person: Person): void {
     writer.skip(4);
   }
   writeLife(writer, person);
-  writeText(writer, bookTexts.notes, printableTexts(notes));
+  writeText(writer, bookTexts.notes, notes);
 }
 
 function kinshipOf(rootId: string, id: string): string {

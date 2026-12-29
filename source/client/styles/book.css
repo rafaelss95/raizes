@@ -1,8 +1,3 @@
-.book-again {
-  min-height: 2.75rem;
-  text-decoration: underline;
-}
-
 .book-choice > span {
   color: var(--text);
   padding: var(--space-8) 0;
@@ -60,8 +55,7 @@
 }
 
 .book-modal:not([data-stage='choices']) .book-choices,
-.book-modal[data-stage='choices'] .book-stage,
-.book-modal[data-stage='writing'] .book-again {
+.book-modal[data-stage='choices'] .book-stage {
   opacity: 0;
   visibility: hidden;
 }
@@ -70,6 +64,7 @@
   color: var(--note-color, var(--text-soft));
   font-size: var(--font-size-14);
   line-height: var(--line-height-1-45);
+  min-height: calc(2lh + 2 * var(--space-12));
   padding: var(--space-12) 0;
 }
 

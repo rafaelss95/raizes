@@ -9,10 +9,10 @@ import { BookPart } from '#source/client/scenes/book/book-types';
 import {
   bookTexts,
   bookTitle,
-  childBornText,
   treeTitle,
   writingDocumentText,
 } from '#source/client/texts/book-texts';
+import { panelCopy } from '#source/client/texts/panel-texts';
 import { MissingCanvasError } from '#source/errors/missing-canvas-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
@@ -42,7 +42,6 @@ const changes = new Map<string, Partial<Person>>([
     'grandmother',
     { isDeceased: true, proof: Proof.BOOK, shortBirth: 'n. 1932', shortDeath: '2001' },
   ],
-  ['mother', { isPlaceholder: true }],
 ]);
 const showProgress = vi.fn<(share: number, text: string) => Promise<void>>(() => Promise.resolve());
 
@@ -59,6 +58,7 @@ async function writtenPages(
   setViewer(null);
   FakeCanvas.picture = tinyJpeg();
   vi.stubGlobal('Image', FakeImage);
+  vi.stubGlobal('setTimeout', queueMicrotask);
   return pageTexts(await createdBook(parts, showProgress));
 }
 
@@ -86,7 +86,7 @@ test('writes the cover, the tree, the people, the documents, and the index', asy
   ]);
 });
 
-test('tells the life of who died', async () => {
+test('tells the life of a person', async () => {
   const pages = await writtenPages(new Set([BookPart.PEOPLE]));
   const text = pages.slice(2).join('\n');
   expect(text).toContain('Gil Lago Filho');
@@ -94,7 +94,7 @@ test('tells the life of who died', async () => {
   expect(text).toContain('Old church');
   expect(text).toContain('69 anos');
   expect(text).toContain('He built the pier ? alone.');
-  expect(text).not.toContain(childBornText('Beto'));
+  expect(text).toContain(bookTexts.dies);
 });
 
 test('shows the proof of each fact', async () => {
@@ -113,42 +113,19 @@ test('shows the proof of each fact', async () => {
   expect(proofs.get(bookTexts.marriage)).toBe(Proof.INDEXED);
 });
 
-test('writes only the name of who is alive', async () => {
+test('writes the dates, the sheet, and the notes of who is alive', async () => {
   const pages = await writtenPages();
   const text = pages.join('\n');
-  expect(text).toContain('Ana Clara do Bosque Lago');
-  expect(text).not.toContain('2001,');
-  expect(text).not.toContain('1980');
-  expect(text).not.toContain('Fabio saw it.');
-  expect(text).toContain('Helena keeps his watch.');
-  expect(text).not.toContain('Clara do Bosque\n');
+  expect(text).toContain('02/03/2001, Porto');
+  expect(text).toContain('05/06/1980, Porto');
+  expect(text).toContain('Fabio saw it.');
+  expect(text).toContain(panelCopy.formerSpouse);
 });
 
-test.each([
-  { change: { personId: 'child' }, reason: 'belongs to someone alive' },
-  { change: { people: ['aunt'] }, reason: 'lists someone alive' },
-  { change: { modernText: 'With [Eva|aunt].' }, reason: 'marks someone alive' },
-  { change: { modernText: 'Fabio Serra read it.' }, reason: 'names someone alive' },
-  { change: { modernText: 'Nina Lago read it.' }, reason: 'has another name of someone alive' },
-  { change: { modernText: 'Then Lulu read it.' }, reason: 'has a nickname of someone alive' },
-])('leaves out a document that $reason', async ({ change }) => {
-  const documents = [{ ...sampleDocument, ...change }];
+test('writes a document of who is alive', async () => {
+  const documents = [{ ...sampleDocument, modernText: 'With [Eva|aunt].', personId: 'child' }];
   const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), bookFamily({ documents }));
-  expect(pages).toHaveLength(2);
-});
-
-test.each([
-  { isKept: false, modernText: 'Gil read it.' },
-  { isKept: true, modernText: 'Gil Lago Filho read it.' },
-])('keeps "$modernText" when a name is shared: $isKept', async ({ isKept, modernText }) => {
-  const documents = [{ ...sampleDocument, modernText, passages: [], people: [] }];
-  const family = bookFamily({ documents });
-  const people = family.people.flatMap((person) => [
-    person,
-    { ...person, id: `${person.id}-namesake`, name: 'Gil do Bosque' },
-  ]);
-  const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), { ...family, people });
-  expect(pages.join('\n').includes(modernText)).toBe(isKept);
+  expect(pages.at(-1)).toContain('With Eva.');
 });
 
 test('writes the original and the current text of a document without the marks', async () => {

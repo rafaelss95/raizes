@@ -31,7 +31,7 @@ const choices = [
   { hint: bookTexts.documentsHint, label: bookTexts.documents, part: BookPart.DOCUMENTS },
   { hint: '', label: bookTexts.index, part: BookPart.INDEX },
 ];
-const state: BookState = { address: '', file: null, isBusy: false };
+const state: BookState = { address: '', isBusy: false };
 
 function openBook(): void {
   if (!state.isBusy) {
@@ -50,23 +50,9 @@ export function startBook(): void {
   elementOf('book-create', HTMLElement).addEventListener('click', () => {
     createBook().catch(ignoreFailure);
   });
-  elementOf('book-send', HTMLElement).addEventListener('click', () => {
-    sendBook().catch(() => {
-      offerDownload();
-    });
-  });
-  elementOf('book-again', HTMLElement).addEventListener('click', () => {
-    forgetBook();
-    showNote(bookTexts.privacy, false);
-    elementOf('book-create', HTMLElement).focus();
-  });
   elementOf('book-choices', HTMLElement).addEventListener('change', () => {
-    showNote(bookTexts.privacy, false);
+    showNote('', false);
   });
-}
-
-function canShareFile(file: File): boolean {
-  return 'canShare' in navigator && navigator.canShare({ files: [file] });
 }
 
 function choicesHtml(): string {
@@ -74,7 +60,7 @@ function choicesHtml(): string {
     const hintHtml = hint.length === 0 ? '' : `<small>${hint}</small>`;
     return `<label class="book-choice"><span>${label}${hintHtml}</span><input type="checkbox" checked value="${part}"/></label>`;
   });
-  return `${labels.join('')}<p aria-live="polite" class="book-note" data-element="book-note">${bookTexts.privacy}</p>`;
+  return `${labels.join('')}<p aria-live="polite" class="book-note" data-element="book-note"></p>`;
 }
 
 function chosenParts(): ReadonlySet<BookPart> {
@@ -111,32 +97,11 @@ async function createBook(): Promise<void> {
 
 function forgetBook(): void {
   URL.revokeObjectURL(state.address);
-  Object.assign(state, { address: '', file: null });
+  state.address = '';
   elementOf('book-create', HTMLElement).hidden = false;
   elementOf('book-save', HTMLElement).hidden = true;
-  elementOf('book-send', HTMLElement).hidden = true;
   showStage(BookStage.CHOICES);
   showProgress(0, '');
-}
-
-async function sendBook(): Promise<void> {
-  if (state.file == null) {
-    return;
-  }
-  try {
-    await navigator.share({ files: [state.file] });
-  } catch (error) {
-    const isGivenUp = error instanceof DOMException && error.name === 'AbortError';
-    if (!isGivenUp) {
-      throw error;
-    }
-  }
-}
-
-function offerDownload(): void {
-  elementOf('book-save', HTMLElement).hidden = false;
-  elementOf('book-send', HTMLElement).hidden = true;
-  showProgress(1, bookTexts.shareFailure);
 }
 
 function setBusy(isBusy: boolean): void {
@@ -147,15 +112,12 @@ function setBusy(isBusy: boolean): void {
 }
 
 function showBook(file: File): void {
-  const canShare = canShareFile(file);
   const saveLink = elementOf('book-save', HTMLAnchorElement);
-  state.file = file;
   state.address = URL.createObjectURL(file);
   saveLink.href = state.address;
   saveLink.download = file.name;
-  saveLink.hidden = canShare;
+  saveLink.hidden = false;
   elementOf('book-create', HTMLElement).hidden = true;
-  elementOf('book-send', HTMLElement).hidden = !canShare;
   showStage(BookStage.READY);
   showProgress(1, bookTexts.ready);
 }
@@ -182,4 +144,4 @@ function showStage(stage: BookStage): void {
   elementOf(sheet.element, HTMLElement).dataset.stage = stage;
 }
 
-type BookState = { address: string; file: File | null; isBusy: boolean };
+type BookState = { address: string; isBusy: boolean };

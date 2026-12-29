@@ -94,7 +94,7 @@ What an administrator finds is a new key, `research-find:<branch>:<moment>:<id>`
 
 ## Book
 
-The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The PDF leaves the protection of the sign-in, so whoever is not marked with `isDeceased` appears only by name. A note, a fact, or a document that mentions someone alive stays out. `source/client/scenes/book/book-privacy.ts` holds these rules.
+The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.
 
 ## Addresses
 

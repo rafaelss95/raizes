@@ -8,7 +8,7 @@ export const bookTexts = {
   contents: 'Neste volume',
   creating: 'Criando o livro…',
   death: 'Óbito',
-  dies: 'Morre',
+  dies: 'Falece',
   documentNow: 'Em português de hoje',
   documentOriginal: 'No original',
   documents: 'Documentos originais',
@@ -21,21 +21,17 @@ export const bookTexts = {
   index: 'Índice de nomes',
   legend: 'De onde vem cada informação',
   life: 'Linha da vida',
-  livingNote:
-    'Quem está vivo aparece só com o nome, sem data nem lugar. Notas e documentos que citam alguém vivo ficaram de fora, porque um livro sai da proteção do login.',
   marriage: 'Casamento',
   marries: 'Casa-se',
   notes: 'Notas',
   parents: 'Pais',
   people: 'Fichas das pessoas',
-  peopleHint: 'Datas, locais, vida e notas de quem já morreu',
+  peopleHint: 'Datas, locais, vida e notas de cada um',
   preparing: 'Preparando o livro…',
   preparingPeople: 'Escrevendo as fichas das pessoas…',
   preparingTree: 'Desenhando a árvore da família…',
-  privacy: 'Quem está vivo aparece só com o nome, sem datas.',
   ready: 'O livro está pronto.',
   registry: 'Registro',
-  shareFailure: 'Não deu para abrir o compartilhamento aqui. Use "Baixar PDF".',
   sources: 'Fontes',
   spouse: 'Cônjuge',
   tree: 'Árvore e gerações',
@@ -59,8 +55,8 @@ export function bookFileName(name: string): string {
   return `raizes-livro-${name}.pdf`;
 }
 
-export function bookIntroduction(personCount: number, sheetCount: number): string {
-  return `Este livro reúne o que a família sabe hoje sobre ${String(personCount)} pessoas. ${String(sheetCount)} delas já morreram e podem ter ficha própria. O site Raízes continua sendo atualizado, então uma edição nova pode trazer mais.`;
+export function bookIntroduction(personCount: number): string {
+  return `Este livro reúne o que a família sabe hoje sobre ${String(personCount)} pessoas. O site Raízes continua sendo atualizado, então uma edição nova pode trazer mais.`;
 }
 
 export function bookTitle(name: string): string {

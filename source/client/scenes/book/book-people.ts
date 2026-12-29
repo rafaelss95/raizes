@@ -1,18 +1,19 @@
 import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import type { Person } from '#source/client/family/family-types';
 import { cardYears } from '#source/client/family/card-dates';
-import { findPerson, personOf } from '#source/client/family/family-store';
+import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { firstName } from '#source/client/family/names';
-import { childIds, parentIds, partnerIds } from '#source/client/family/relatives';
+import { areFormerSpouses, childIds, parentIds, partnerIds } from '#source/client/family/relatives';
 import { birthLabel } from '#source/client/panel/facts';
-import { isDeceased, printableTexts } from '#source/client/scenes/book/book-privacy';
 import { bookColors } from '#source/client/scenes/book/book-types';
 import { ageText, bookTexts, childBornText } from '#source/client/texts/book-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
+import { panelCopy } from '#source/client/texts/panel-texts';
 
 const NAME_SEPARATOR = ', ';
 const START_YEAR_PATTERN = /^(?:\d\d\/\d\d\/)?(\d{4})/u;
+const withoutDates = new Set([cardCopy.deceasedWithoutDate, cardCopy.withoutDate]);
 
 export function bookProofColor(proof: Proof): string {
   switch (proof) {
@@ -31,18 +32,15 @@ export function bookProofColor(proof: Proof): string {
 }
 
 export function bookYears(person: Person): string | null {
-  if (!isDeceased(person)) {
-    return null;
-  }
   const years = cardYears(person);
-  return years === cardCopy.deceasedWithoutDate ? null : years;
+  return withoutDates.has(years) ? null : years;
 }
 
 export function lifeEvents(person: Person): ReadonlyArray<LifeEvent> {
   const birthYear = startYear(person.shortBirth.replace(cardCopy.birthPrefix, ''));
   const events = [
     { text: bookTexts.born, year: birthYear },
-    { text: bookTexts.marries, year: startYear(marriageOf(person)) },
+    { text: bookTexts.marries, year: startYear(person.marriage ?? '') },
     childIds(person.id).flatMap((id) => childBirth(id)),
     { text: bookTexts.dies, year: startYear(person.shortDeath ?? '') },
   ].flat();
@@ -58,21 +56,18 @@ export function lifeEvents(person: Person): ReadonlyArray<LifeEvent> {
 }
 
 export function personFacts(person: Person): ReadonlyArray<PersonFact> {
-  const { baptism = '', details = [], proof } = person;
+  const { baptism = '', details = [], marriage = '', proof } = person;
   const { baptismProof, deathProof, marriageProof } = person;
   const { registry = '', shortDeath = '' } = person;
   const facts = [
     { label: bookTexts.registry, proof, text: registry },
     birthFact(person),
     { label: bookTexts.baptism, proof: baptismProof ?? proof, text: baptism },
-    { label: bookTexts.marriage, proof: marriageProof ?? proof, text: marriageOf(person) },
+    { label: bookTexts.marriage, proof: marriageProof ?? proof, text: marriage },
     { label: bookTexts.death, proof: deathProof ?? proof, text: person.death ?? shortDeath },
     details.map(({ label, text }) => ({ label, proof, text })),
   ].flat();
-  return [
-    facts.filter(({ text }) => printableTexts([text]).length > 0),
-    relativeFacts(person),
-  ].flat();
+  return [facts, relativeFacts(person)].flat().filter(({ text }) => text.length > 0);
 }
 
 function birthFact(person: Person): PersonFact {
@@ -84,11 +79,7 @@ function birthFact(person: Person): PersonFact {
 function childBirth(id: string): ReadonlyArray<DatedText> {
   const child = personOf(id);
   const year = startYear(child.shortBirth.replace(cardCopy.birthPrefix, ''));
-  return isDeceased(child) ? [{ text: childBornText(firstName(id)), year }] : [];
-}
-
-function marriageOf({ id, marriage = '' }: Person): string {
-  return partnerIds(id).every((partner) => isDeceased(findPerson(partner))) ? marriage : '';
+  return [{ text: childBornText(firstName(id)), year }];
 }
 
 function namesOf(ids: ReadonlyArray<string>): string {
@@ -100,11 +91,15 @@ function namesOf(ids: ReadonlyArray<string>): string {
 }
 
 function relativeFacts({ id, parentageProof, proof }: Person): ReadonlyArray<PersonFact> {
+  const partners = partnerIds(id);
+  const former = partners.filter((partner) => areFormerSpouses(id, partner));
+  const current = partners.filter((partner) => !former.includes(partner));
   return [
     { label: bookTexts.parents, proof: parentageProof ?? proof, text: namesOf(parentIds(id)) },
-    { label: bookTexts.spouse, proof, text: namesOf(partnerIds(id)) },
+    { label: bookTexts.spouse, proof, text: namesOf(current) },
+    { label: panelCopy.formerSpouse, proof, text: namesOf(former) },
     { label: bookTexts.children, proof, text: namesOf(childIds(id)) },
-  ].filter(({ text }) => text.length > 0);
+  ];
 }
 
 function startYear(text: string): number | null {
