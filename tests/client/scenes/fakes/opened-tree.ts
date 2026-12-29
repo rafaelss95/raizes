@@ -12,6 +12,11 @@ import { controlMatching, controlOf } from '#tests/client/controls/fakes/control
 const FRAME_IN_MILLISECONDS = 16;
 const SPARE_GROWTH_IN_SECONDS = 2;
 
+export function drawOneFrame(): void {
+  vi.stubGlobal('requestAnimationFrame', vi.fn<() => number>());
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+}
+
 export function fingerOnTree(
   type: string,
   { x, y }: TreePlace,
