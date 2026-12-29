@@ -44,6 +44,14 @@ async function send(day: string, month: string, year = ''): Promise<void> {
   await vi.advanceTimersByTimeAsync(ANSWER_IN_MILLISECONDS);
 }
 
+async function sendWithoutAnswer(): Promise<(response: Response) => void> {
+  const request = openForm({ isMotionReduced: true });
+  const { promise, resolve } = Promise.withResolvers<Response>();
+  request.mockReturnValueOnce(promise);
+  await send('09', '02');
+  return resolve;
+}
+
 function sentPaths(request: Mock<typeof fetch>): ReadonlyArray<unknown> {
   return request.mock.calls.map(([path]) => path);
 }
@@ -178,10 +186,7 @@ test('sends a date only once while the answer does not come', async () => {
 });
 
 test('keeps an accepted date after the visitor closes its form', async () => {
-  const request = openForm({ isMotionReduced: true });
-  const { promise, resolve } = Promise.withResolvers<Response>();
-  request.mockReturnValueOnce(promise);
-  await send('09', '02');
+  const resolve = await sendWithoutAnswer();
   controlMatching(`${FORM} [data-cancel]`).fire('click');
   resolve(Response.json({ [wireFields.isSuccessful]: true }));
   await vi.advanceTimersByTimeAsync(ANSWER_IN_MILLISECONDS);
@@ -191,10 +196,7 @@ test('keeps an accepted date after the visitor closes its form', async () => {
 });
 
 test('keeps an accepted date after the list is written again', async () => {
-  const request = openForm({ isMotionReduced: true });
-  const { promise, resolve } = Promise.withResolvers<Response>();
-  request.mockReturnValueOnce(promise);
-  await send('09', '02');
+  const resolve = await sendWithoutAnswer();
   controlMatching(FORM).closest('.by-date')?.replaceChildren('');
   resolve(Response.json({ [wireFields.isSuccessful]: true }));
   await vi.advanceTimersByTimeAsync(ANSWER_IN_MILLISECONDS);

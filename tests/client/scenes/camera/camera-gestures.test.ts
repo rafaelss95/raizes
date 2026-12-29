@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { expect, test, vi } from 'vitest';
 import type { Point } from '#source/client/motion/curves';
 import type { Camera } from '#source/client/scenes/camera/camera';
@@ -12,6 +13,20 @@ import { canvasOf } from '#source/client/scenes/camera/canvas-frame';
 import { pageCanvas, showFakePage } from '#tests/client/scenes/fakes/fake-page';
 
 const limits = { box: [0, 0, 100, 100], maximumWidth: 200, minimumWidth: 10 } as const;
+
+function startGestures(): StartedGestures {
+  showFakePage();
+  const canvas = pageCanvas('journey');
+  const change = vi.fn<(camera: Camera) => void>();
+  const tap = vi.fn<(point: Point) => void>();
+  addCameraGestures(canvasOf(elementOf('journey', HTMLElement)), {
+    camera: () => ({ middle: 300, width: 100, x: 50, y: 50 }),
+    change,
+    limits: () => limits,
+    tap,
+  });
+  return { canvas, change, tap };
+}
 
 test('keeps the camera inside its limits', () => {
   expect(boundedCamera({ width: 500, x: -5, y: 120 }, limits)).toStrictEqual({
@@ -38,17 +53,7 @@ test('enlarges around the finger', () => {
 });
 
 test('tells a tap from a drag', () => {
-  showFakePage();
-  const canvas = pageCanvas('journey');
-  const change = vi.fn<(camera: Camera) => void>();
-  const tap = vi.fn<(point: Point) => void>();
-  const camera = { middle: 300, width: 100, x: 50, y: 50 };
-  addCameraGestures(canvasOf(elementOf('journey', HTMLElement)), {
-    camera: () => camera,
-    change,
-    limits: () => limits,
-    tap,
-  });
+  const { canvas, change, tap } = startGestures();
   canvas.fire('pointermove', { clientX: 1, clientY: 1, pointerId: 1 });
   canvas.fire('pointerdown', { clientX: 10, clientY: 10, pointerId: -1 });
   canvas.fire('pointermove', { clientX: 12, clientY: 10, pointerId: -1 });
@@ -63,16 +68,7 @@ test('tells a tap from a drag', () => {
 });
 
 test('keeps a tap that trembles less than a drag', () => {
-  showFakePage();
-  const canvas = pageCanvas('journey');
-  const change = vi.fn<(camera: Camera) => void>();
-  const tap = vi.fn<(point: Point) => void>();
-  addCameraGestures(canvasOf(elementOf('journey', HTMLElement)), {
-    camera: () => ({ middle: 300, width: 100, x: 50, y: 50 }),
-    change,
-    limits: () => limits,
-    tap,
-  });
+  const { canvas, change, tap } = startGestures();
   canvas.fire('pointerdown', { clientX: 100, clientY: 0, pointerId: 1 });
   for (const clientX of [101, 102, 103, 104]) {
     canvas.fire('pointermove', { clientX, clientY: 0, pointerId: 1 });
@@ -83,15 +79,7 @@ test('keeps a tap that trembles less than a drag', () => {
 });
 
 test('enlarges with two fingers', () => {
-  showFakePage();
-  const canvas = pageCanvas('journey');
-  const change = vi.fn<(camera: Camera) => void>();
-  addCameraGestures(canvasOf(elementOf('journey', HTMLElement)), {
-    camera: () => ({ middle: 300, width: 100, x: 50, y: 50 }),
-    change,
-    limits: () => limits,
-    tap: vi.fn<(point: Point) => void>(),
-  });
+  const { canvas, change } = startGestures();
   canvas.fire('pointerdown', { clientX: 400, clientY: 300, pointerId: 1 });
   canvas.fire('pointerdown', { clientX: 500, clientY: 300, pointerId: 2 });
   canvas.fire('pointermove', { clientX: 600, clientY: 300, pointerId: 2 });
@@ -100,3 +88,9 @@ test('enlarges with two fingers', () => {
   canvas.fire('pointercancel', { pointerId: 2 });
   expect(change).toHaveBeenCalledOnce();
 });
+
+type StartedGestures = {
+  canvas: ReturnType<typeof pageCanvas>;
+  change: Mock<(camera: Camera) => void>;
+  tap: Mock<(point: Point) => void>;
+};
