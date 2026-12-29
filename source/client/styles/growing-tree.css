@@ -1,75 +1,104 @@
 .growing-tree {
   height: 100%;
-  min-height: 0;
-  overflow: visible;
+  position: relative;
   width: 100%;
 }
 
-.tree-crown {
-  transform-box: view-box;
-  transform-origin: 50% 99%;
+.tree-bunch {
+  transform-origin: 50% 70%;
+  will-change: opacity, transform;
 
   @media (prefers-reduced-motion: no-preference) {
-    animation: tree-sway var(--duration-4400) var(--ease-leave) infinite alternate;
+    transition: opacity var(--duration-1200) ease, transform var(--duration-2000) var(--ease-smooth);
   }
+}
+
+.tree-bunch,
+.tree-leaves,
+.tree-limbs {
+  height: 100%;
+  left: 0;
+  overflow: visible;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+
+.tree-bunch[data-grown='false'] {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+.tree-grain {
+  fill: none;
+  opacity: 0.55;
+  stroke: var(--bark-dark);
+  stroke-linecap: round;
+  stroke-width: 5;
 }
 
 .tree-leaf {
-  fill: var(--leaf-tone, var(--foliage));
+  fill: var(--leaf-tone, var(--leaf-green));
+  transform: scale(1.3);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.tree-leaf[data-tone='deep'] {
+  --leaf-tone: color-mix(in srgb, var(--leaf-green) 80%, var(--black));
+}
+
+.tree-leaf[data-tone='golden'] {
+  --leaf-tone: var(--leaf-gold);
+}
+
+.tree-leaf[data-tone='light'] {
+  --leaf-tone: color-mix(in srgb, var(--leaf-green) 72%, var(--gold));
+}
+
+.tree-leaves {
+  transform-origin: 50% 90%;
 
   @media (prefers-reduced-motion: no-preference) {
-    transition: opacity var(--duration-300) ease, transform var(--duration-900) var(--ease-spring);
+    animation: tree-sway var(--duration-5000) ease-in-out var(--sway-wait, 0s) infinite alternate;
   }
 }
 
-.tree-leaf[data-grown='false'] {
-  opacity: 0;
-  transform: scale(0) rotate(-60deg);
+.tree-leaves[data-layer='back'] {
+  --leaf-gold: #8d6f2f;
+  --leaf-green: #285a3b;
+  --sway-wait: calc(-1 * var(--duration-2400));
 }
 
-.tree-leaf[data-side='father'][data-tone='deep'] {
-  --leaf-tone: color-mix(in srgb, var(--foliage) 78%, var(--black));
+.tree-leaves[data-layer='front'] {
+  --leaf-gold: #d9a441;
+  --leaf-green: #4b8f5c;
 }
 
-.tree-leaf[data-side='father'][data-tone='light'] {
-  --leaf-tone: color-mix(in srgb, var(--foliage) 78%, var(--gold));
+.tree-leaves[data-layer='middle'] {
+  --leaf-gold: #b58a38;
+  --leaf-green: #37764a;
+  --sway-wait: calc(-1 * var(--duration-1200));
 }
 
-.tree-leaf[data-side='mother'][data-tone='deep'] {
-  --leaf-tone: color-mix(in srgb, var(--amber) 74%, var(--trunk));
+.tree-light {
+  fill: var(--bark-light);
 }
 
-.tree-leaf[data-side='mother'][data-tone='light'] {
-  --leaf-tone: color-mix(in srgb, var(--amber) 68%, var(--foliage));
+.tree-shade {
+  fill: var(--bark-dark);
 }
 
-.tree-leaf[data-side='mother'][data-tone='plain'] {
-  --leaf-tone: var(--amber);
-}
-
-.tree-limb {
-  fill: none;
-  stroke: var(--trunk);
-  stroke-dasharray: 1;
-  stroke-dashoffset: var(--undrawn, 0);
-  stroke-linecap: round;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: stroke-dashoffset var(--duration-1200) var(--ease-leave);
-  }
-}
-
-.tree-limb[data-grown='false'] {
-  --undrawn: 1;
-  opacity: 0;
+.tree-wood {
+  fill: var(--bark);
 }
 
 @keyframes tree-sway {
   from {
-    transform: rotate(-0.8deg);
+    transform: rotate(-0.6deg);
   }
 
   to {
-    transform: rotate(0.8deg);
+    transform: rotate(0.6deg);
   }
 }

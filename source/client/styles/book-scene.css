@@ -1,38 +1,35 @@
-.book-back,
-.book-cover,
-.book-front,
-.book-inside,
-.book-leaf {
-  bottom: 0;
+.book-board {
+  background-color: var(--book-cover);
+  border-radius: var(--board-corners, 0 var(--radius-4) var(--radius-4) 0);
+  box-shadow: 0 0 0 0.1875rem var(--book-cover);
+  left: 0;
+  transform: translateZ(calc(-1 * var(--book-depth) - var(--board-lift, 0rem))) rotateY(var(--board-side, 0deg));
+}
+
+.book-board,
+.book-edge,
+.book-half,
+.book-leaf,
+.book-page {
   position: absolute;
+}
+
+.book-board,
+.book-half,
+.book-leaf,
+.book-page {
+  bottom: 0;
   top: 0;
   width: 5.25rem;
 }
 
-.book-back,
-.book-inside {
-  box-shadow: 0 0 0 0.1875rem var(--book-cover);
-}
-
-.book-back,
-.book-inside,
-.book-leaf {
-  background-color: var(--cream);
-  background-image: var(--book-lines);
-  border-radius: var(--page-corners, 0 var(--radius-4) var(--radius-4) 0);
-}
-
-.book-back,
-.book-leaf {
-  left: 50%;
-}
-
 .book-cover {
+  --board-corners: 0 var(--radius-4) var(--radius-4) 0;
+  --board-lift: 0.03125rem;
+  --board-side: 180deg;
   align-content: end;
   backface-visibility: hidden;
-  background-color: var(--book-cover);
-  border-radius: 0 var(--radius-6) var(--radius-6) 0;
-  box-shadow: 0 0 0 0.1875rem var(--book-cover), inset 0 0 0 0.0625rem var(--gold);
+  background-image: var(--book-cover-shine);
   color: var(--gold);
   display: grid;
   font-family: var(--font-serif);
@@ -40,44 +37,80 @@
   gap: var(--space-4);
   grid-template-rows: minmax(0, 1fr) auto;
   line-height: var(--line-height-1-15);
+  outline: 0.0625rem solid var(--gold);
+  outline-offset: -0.25rem;
   padding: var(--space-8) var(--space-6);
-  transform: rotateY(180deg);
+  text-align: center;
 }
 
-.book-cover .growing-tree {
+.book-cover svg {
   --foliage: var(--book-foliage);
   --trunk: var(--gold);
+  height: 100%;
+  min-height: 0;
+  width: 100%;
 }
 
-.book-cover,
-.book-front,
-.book-inside {
+.book-edge {
+  background-color: var(--book-edge);
+}
+
+.book-edge[data-edge='near'] {
+  background-image: var(--book-edge-near);
+  height: var(--book-depth);
   left: 0;
+  top: 100%;
+  transform: rotateX(-90deg);
+  transform-origin: 50% 0;
+  width: 100%;
 }
 
-.book-front {
-  transform: rotateY(var(--book-opening, 180deg));
+.book-edge[data-edge='outer'] {
+  background-image: var(--book-edge-outer);
+  bottom: 0;
+  left: var(--edge-left, 100%);
+  top: 0;
+  transform: rotateY(var(--edge-turn, 90deg));
+  transform-origin: var(--edge-origin, 0) 50%;
+  width: var(--book-depth);
+}
+
+.book-half {
+  left: var(--half-left, 50%);
+  transform: rotateY(var(--half-turn, 0deg));
   transform-origin: 100% 50%;
   transform-style: preserve-3d;
+}
 
+.book-half,
+.book-shadow,
+.book-volume {
   @media (prefers-reduced-motion: no-preference) {
-    transition: transform var(--duration-1200) var(--ease-leave) var(--book-wait, 0s);
+    transition: transform var(--duration-2000) var(--ease-leave) var(--book-wait, 0s);
   }
 }
 
-.book-inside {
-  --page-corners: var(--radius-4) 0 0 var(--radius-4);
-  backface-visibility: hidden;
+.book-half[data-half='front'] {
+  --board-corners: var(--radius-4) 0 0 var(--radius-4);
+  --edge-left: calc(-1 * var(--book-depth));
+  --edge-origin: 100%;
+  --edge-turn: -90deg;
+  --half-left: 0;
+  --half-turn: var(--book-opening, 180deg);
+  --page-fold: var(--book-fold-left);
 }
 
 .book-leaf {
+  left: 50%;
   transform: translateZ(0.0625rem);
   transform-origin: 0 50%;
+  transform-style: preserve-3d;
   visibility: var(--leaf-shown, hidden);
 }
 
-.book-leaf[data-turn='second'] {
-  --leaf-wait: calc(var(--duration-1200) + var(--duration-500));
+.book-leaf > .book-strip {
+  --strip-fold: var(--book-fold-strip);
+  --strip-left: 0;
 }
 
 .book-modal[data-stage='ready'] .book-scene {
@@ -88,15 +121,29 @@
   --leaf-shown: visible;
 
   @media (prefers-reduced-motion: no-preference) {
-    animation: book-leaf-turn var(--duration-3500) var(--ease-leave) var(--leaf-wait, var(--duration-1200)) infinite;
+    animation: book-leaf-turn var(--duration-4400) linear var(--duration-1200) infinite;
   }
 }
 
 .book-modal[data-stage='writing'] .book-scene {
   --book-opening: 0deg;
-  --book-pose: translateY(0) rotateX(60deg) scale(1.1);
+  --book-pose: translateY(0) rotateX(58deg) scale(1.25);
   --book-standing: translateY(0);
   --book-visible: 1;
+  --shadow-pose: scale(1.5, 1);
+  --tree-reveal: circle(160% at 50% 96%);
+}
+
+.book-modal[data-stage='writing'] .book-strip {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: book-strip-bend var(--duration-4400) linear var(--duration-1200) infinite;
+  }
+}
+
+.book-page {
+  background-color: var(--cream);
+  background-image: var(--page-fold, var(--book-fold-right)), var(--book-lines);
+  left: 0;
 }
 
 .book-progress {
@@ -119,6 +166,7 @@
 }
 
 .book-scene {
+  --book-depth: 0.5rem;
   height: 100%;
   min-height: 0;
   perspective: 40rem;
@@ -126,42 +174,86 @@
   width: 17rem;
 }
 
+.book-shadow {
+  background-image: var(--book-shadow);
+  bottom: -0.25rem;
+  height: 1.75rem;
+  left: calc(50% - 5rem);
+  position: absolute;
+  transform: var(--shadow-pose, scale(1));
+  width: 10rem;
+}
+
 .book-standing {
-  bottom: 2.625rem;
+  bottom: 2rem;
+  clip-path: var(--tree-reveal, circle(0% at 50% 96%));
   left: 50%;
   opacity: var(--book-visible, 0);
   position: absolute;
-  top: 0;
-  transform: translateX(-50%) var(--book-standing, translateY(-1rem) scale(0.36));
-  transform-origin: 50% 60%;
+  top: -0.75rem;
+  transform: translateX(-50%) var(--book-standing, translateY(0) scale(0.4));
+  transform-origin: 50% 90%;
   width: 14rem;
 
   @media (prefers-reduced-motion: no-preference) {
-    transition: opacity var(--duration-600) ease calc(var(--book-wait, 0s) + var(--duration-500)), transform var(--duration-900) var(--ease-leave) calc(var(--book-wait, 0s) + var(--duration-200));
+    transition: clip-path var(--duration-2400) var(--ease-leave) var(--duration-1200), opacity var(--duration-900) ease calc(var(--book-wait, 0s) + var(--duration-300)), transform var(--duration-1200) var(--ease-leave) var(--book-wait, 0s);
   }
+}
+
+.book-strip {
+  background-color: var(--cream);
+  background-image: var(--strip-fold, var(--book-fold-none)), var(--book-lines);
+  bottom: 0;
+  left: var(--strip-left, 100%);
+  position: absolute;
+  top: 0;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  width: 0.875rem;
+}
+
+.book-strip > .book-strip {
+  --strip-fold: var(--book-fold-none);
+  --strip-left: 100%;
 }
 
 .book-volume {
-  bottom: -0.5rem;
+  bottom: 0;
   height: 7rem;
   left: calc(50% - 5.25rem);
   position: absolute;
-  transform: var(--book-pose, translate(-3.4rem, -2.125rem) rotateX(0deg) scale(1.3));
+  transform: var(--book-pose, translate(-3.4rem, -2.125rem) rotateY(-24deg) scale(1.25));
   transform-style: preserve-3d;
   width: 10.5rem;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: transform var(--duration-1200) var(--ease-leave) var(--book-wait, 0s);
-  }
 }
 
 @keyframes book-leaf-turn {
-  0% {
+  0%,
+  60% {
+    animation-timing-function: var(--ease-leave);
     transform: translateZ(0.0625rem) rotateY(0deg);
   }
 
-  40%,
+  98%,
   100% {
     transform: translateZ(0.0625rem) rotateY(-180deg);
+  }
+}
+
+@keyframes book-strip-bend {
+  0%,
+  60% {
+    animation-timing-function: ease-in-out;
+    transform: rotateY(0deg);
+  }
+
+  76% {
+    animation-timing-function: ease-in-out;
+    transform: rotateY(9deg);
+  }
+
+  98%,
+  100% {
+    transform: rotateY(0deg);
   }
 }

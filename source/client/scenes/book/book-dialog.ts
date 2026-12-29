@@ -5,7 +5,12 @@ import { ignoreFailure } from '#source/client/controls/elements';
 import { showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { firstName, normalizedText } from '#source/client/family/names';
 import { elementOf } from '#source/client/page/dom';
-import { bookSceneHtml, growBook } from '#source/client/scenes/book/book-scene';
+import {
+  bookSceneHtml,
+  growBook,
+  openedBook,
+  settledBook,
+} from '#source/client/scenes/book/book-scene';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import { bookFileName, bookTexts, bookTitle } from '#source/client/texts/book-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
@@ -87,10 +92,13 @@ async function createBook(): Promise<void> {
   setBusy(true);
   showStage(BookStage.WRITING);
   showProgress(0, bookTexts.preparing);
+  const opened = openedBook();
   try {
     const { createdBook } = await import('#source/client/scenes/book/book-pages');
     const name = normalizedText(firstName(viewState.rootId)).replaceAll(SPACE_PATTERN, '-');
     const bytes = await createdBook(parts, showStep);
+    await opened;
+    await settledBook();
     showBook(new File([new Uint8Array(bytes)], bookFileName(name), { type: PDF_TYPE }));
   } catch {
     showStage(BookStage.CHOICES);
