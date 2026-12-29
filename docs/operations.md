@@ -52,7 +52,21 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `POST /api/anexos`           | Signed in, limited | Stores a photo or a PDF of up to 10 MB         |
 | `POST /api/sugestoes`        | Signed in, limited | Stores a suggestion, at most 10 in ten minutes |
 
-The administrator sends the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` and `PALAVRA_DA_FAMILIA` are secrets of the Worker, set in Cloudflare and never in this repository. The Worker reads only `ADMIN_TOKEN` today.
+The administrator sends the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
+
+## Access
+
+The Worker answers nothing, not even a picture, before it checks two things: the token that Cloudflare Access sends with each request, and whether the e-mail in that token may enter. These variables of the Worker, set in Cloudflare, turn it on:
+
+| Variable                | Value                                                                 |
+| ----------------------- | --------------------------------------------------------------------- |
+| `ACCESS_ADMINISTRATORS` | The e-mail of each person who manages the access, separated by commas |
+| `ACCESS_AUDIENCE`       | The AUD tag of the Access application that covers the Worker          |
+| `ACCESS_TEAM_DOMAIN`    | The team domain, with `https://`                                      |
+
+Without `ACCESS_AUDIENCE` or `ACCESS_TEAM_DOMAIN` the site stays closed to everyone. With an empty list, only the administrators enter. `keep_vars` in `wrangler.json` keeps the variables on every deploy.
+
+An administrator opens the menu of the page and chooses the access item to add or remove an e-mail. The list lives in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location. The policy of the Access application still decides who can sign in at all. To let the list alone decide, use the Allow action with the Everyone rule there, and only after this Worker is deployed.
 
 ## Deployment
 
