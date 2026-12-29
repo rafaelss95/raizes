@@ -279,12 +279,6 @@ function showStatus(screen: AccessScreen, text: string, tone: StatusTone): void 
 
 type AccessAction = (screen: AccessScreen) => Promise<void>;
 
-type EntryChange = { entry: AccessEmail };
-
-type PersonChange = EntryChange & SelectChange;
-
-type SelectChange = { select: HTMLSelectElement };
-
 type AccessScreen = {
   dialog: HTMLDialogElement;
   emails: Map<string, AccessEmail>;
@@ -294,3 +288,9 @@ type AccessScreen = {
   status: HTMLElement;
   title: HTMLElement;
 };
+
+type EntryChange = { entry: AccessEmail };
+
+type PersonChange = EntryChange & SelectChange;
+
+type SelectChange = { select: HTMLSelectElement };

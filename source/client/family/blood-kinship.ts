@@ -8,7 +8,7 @@ import {
 } from '#source/client/family/relatives';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 
-const COUSIN_DISTANCE = 2;
+const COUSIN_GENERATION_COUNT = 2;
 const PARENT_COUNT = 2;
 
 export enum BloodKind {
@@ -21,13 +21,13 @@ export enum BloodKind {
 export function cousinLink(rootId: string, id: string): CousinLink | null {
   const isDirect = ancestorDepths(rootId).has(id) || descendantDepths(rootId).has(id);
   const meeting = isDirect ? null : closestMeeting(rootId, id);
-  if (meeting == null || Math.min(meeting.down, meeting.up) < COUSIN_DISTANCE) {
+  if (meeting == null || Math.min(meeting.down, meeting.up) < COUSIN_GENERATION_COUNT) {
     return null;
   }
   const { ancestorId, down, up } = meeting;
   return {
-    cousin: ancestorOnPath(id, ancestorId, down - COUSIN_DISTANCE),
-    cousinOfRoot: ancestorOnPath(rootId, ancestorId, up - COUSIN_DISTANCE),
+    cousin: ancestorOnPath(id, ancestorId, down - COUSIN_GENERATION_COUNT),
+    cousinOfRoot: ancestorOnPath(rootId, ancestorId, up - COUSIN_GENERATION_COUNT),
     degree: cousinDegree(down, up),
   };
 }
@@ -94,7 +94,7 @@ function cousinLabel(id: string, { down, up }: Meeting): string {
 }
 
 function cousinDegree(down: number, up: number): number {
-  return down + up - COUSIN_DISTANCE - 1;
+  return down + up - COUSIN_GENERATION_COUNT - 1;
 }
 
 function descendantRelation(rootId: string, id: string): BloodRelation | null {
@@ -135,8 +135,8 @@ function sideRelation(rootId: string, id: string): BloodRelation | null {
   return { kind: BloodKind.OTHER, label: cousinLabel(id, meeting) };
 }
 
-export type CousinLink = { cousin: string; cousinOfRoot: string; degree: number };
-
 export type BloodRelation = { kind: BloodKind; label: string };
+
+export type CousinLink = { cousin: string; cousinOfRoot: string; degree: number };
 
 type Meeting = { ancestorId: string; down: number; up: number };

@@ -2,7 +2,7 @@
   fill: var(--leaf-tone, var(--gold));
 
   @media (prefers-reduced-motion: no-preference) {
-    animation: branch-leaf-live var(--duration-4400) ease-in var(--leaf-delay) infinite backwards var(--branch-play, running);
+    animation: branch-leaf-live var(--duration-4400) ease-in var(--leaf-delay) infinite backwards var(--branch-play);
   }
 }
 
@@ -72,7 +72,7 @@
   stroke-width: 2.5;
 
   @media (prefers-reduced-motion: no-preference) {
-    animation: branch-stem-draw var(--duration-4400) var(--ease-smooth) infinite var(--branch-play, running);
+    animation: branch-stem-draw var(--duration-4400) var(--ease-smooth) infinite var(--branch-play);
   }
 }
 
@@ -99,6 +99,10 @@
 .document:not([data-picture='broken']) .missing-picture,
 .document[data-picture='broken'] .loading-branch {
   display: none;
+}
+
+.document:not([data-picture='ready']) .document-wait {
+  --branch-play: running;
 }
 
 .document[data-picture='loading'] .document-wait {

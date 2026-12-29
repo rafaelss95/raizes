@@ -20,8 +20,10 @@ export function startThumbnails(): void {
 export function waitForPicture(element: HTMLElement): void {
   setPictureState(element, PictureState.WAITING);
   setTimeout(() => {
-    if (element.dataset.picture === PictureState.WAITING) {
-      setPictureState(element, PictureState.LOADING);
+    switch (element.dataset.picture ?? '') {
+      case PictureState.WAITING:
+        setPictureState(element, PictureState.LOADING);
+        break;
     }
   }, QUICK_LOADING_IN_MILLISECONDS);
 }

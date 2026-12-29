@@ -46,14 +46,16 @@ export function registerWindow(name: WindowName, route: WindowRoute): void {
 
 export function showWindows(wanted: OpenWindows): void {
   for (const name of [...opened.keys()].toReversed()) {
-    if (!wanted.has(name)) {
-      routes.get(name)?.close();
+    if (wanted.has(name)) {
+      continue;
     }
+    routes.get(name)?.close();
   }
   for (const [name, value] of wanted) {
-    if (opened.get(name) !== value) {
-      routes.get(name)?.open(value);
+    if (opened.get(name) === value) {
+      continue;
     }
+    routes.get(name)?.open(value);
   }
 }
 

@@ -79,10 +79,6 @@ function elderText({ isFemale, kinship, name }: CousinPerson, otherName: string 
     : `, ${kinship} de ${otherName}`;
 }
 
-type CousinWord = { isFemale: boolean; text: string };
-
-type CousinPerson = { isFemale: boolean; kinship: string; name: string | null };
-
 type CousinExplanation = {
   cousin: CousinPerson | null;
   cousinOfOther: CousinPerson | null;
@@ -90,6 +86,10 @@ type CousinExplanation = {
   otherName: string | null;
   word: CousinWord;
 };
+
+type CousinPerson = { isFemale: boolean; kinship: string; name: string | null };
+
+type CousinWord = { isFemale: boolean; text: string };
 
 type KinshipSentence = {
   hasUnionEnded: boolean;
