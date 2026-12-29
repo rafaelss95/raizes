@@ -51,7 +51,7 @@
   padding: var(--dialog-body-top, var(--space-4)) var(--space-16) var(--space-16);
 }
 
-.dialog-body [href]:not(.button) {
+.dialog-body [href]:not(.button, .picture-shape) {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 0.125rem;

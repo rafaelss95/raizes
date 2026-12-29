@@ -20,6 +20,12 @@ import {
   writeDocument,
 } from '#source/client/scenes/documents/document-page';
 import { DocumentReader } from '#source/client/scenes/documents/document-reader';
+import {
+  PictureState,
+  setPictureState,
+  startThumbnails,
+  waitForPicture,
+} from '#source/client/scenes/documents/picture-state';
 import { loadedPictures } from '#source/client/scenes/documents/sheet-pictures';
 import { documentTexts } from '#source/client/texts/documents-texts';
 
@@ -39,6 +45,7 @@ export function startDocuments(): void {
   registerPageActions({ openDocument: open, openDocumentList });
   listenToViewer(dialog, open);
   listenToCards(open);
+  startThumbnails();
 }
 
 function closeDocument(dialog: DocumentDialog): void {
@@ -160,6 +167,7 @@ async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
   viewer.classList.remove('finished');
   skip.textContent = documentTexts.skip;
   status.textContent = documentTexts.opening;
+  waitForPicture(viewer);
   viewer.hidden = false;
   viewer.focus({ preventScroll: true });
   text.scrollTop = 0;
@@ -174,6 +182,7 @@ async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
     return;
   }
   status.textContent = '';
+  setPictureState(viewer, PictureState.READY);
   reader.start(images);
 }
 
@@ -186,6 +195,7 @@ function showFailure({ skip, status, viewer }: DocumentElements): void {
   Object.assign(status, { textContent: documentTexts.failure });
   Object.assign(skip, { textContent: documentTexts.tryAgain });
   viewer.classList.add('finished');
+  setPictureState(viewer, PictureState.BROKEN);
 }
 
 function showPerson(dialog: DocumentDialog, id: string): void {

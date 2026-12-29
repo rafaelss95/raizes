@@ -6,6 +6,7 @@ import { kinshipLabel } from '#source/client/family/kinship';
 import { firstName, normalizedText } from '#source/client/family/names';
 import { byGender, isFemale } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
+import { PictureState } from '#source/client/scenes/documents/picture-state';
 import {
   documentTexts,
   isNamedKinship,
@@ -73,7 +74,7 @@ function cardHtml(familyDocument: FamilyDocument, { height, note }: CardLook): s
     isClue === true
       ? ` <span class="badge-slot"><span class="badge warning">${documentTexts.clue}</span></span>`
       : '';
-  const picture = `<img class="document-thumbnail" src="${thumbnail}" alt="" width="96" height="${String(height)}" loading="lazy">`;
+  const picture = `<span class="document-thumbnail" data-picture="${PictureState.LOADING}"><svg aria-hidden="true" class="thumbnail-leaf" viewBox="0 -6 16 12"><use class="picture-shape" href="#leaf-shape"/></svg><svg aria-hidden="true" class="missing-picture" viewBox="0 0 24 24"><use class="picture-shape" href="#missing-picture-shape"/></svg><img src="${thumbnail}" alt="" width="96" height="${String(height)}" loading="lazy"></span>`;
   const text = `<span><b>${escapedHtml(title)}${badge}</b><small>${escapedHtml(note)}</small></span>`;
   return `<button class="document-card" type="button" data-document="${id}">${picture}${text}</button>`;
 }

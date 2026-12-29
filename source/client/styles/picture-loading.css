@@ -1,0 +1,185 @@
+.branch-leaf {
+  fill: var(--leaf-tone, var(--gold));
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: branch-leaf-live var(--duration-4400) ease-in var(--leaf-delay) infinite backwards var(--branch-play, running);
+  }
+}
+
+.branch-leaf[data-tone='deep'] {
+  --leaf-tone: var(--amber);
+}
+
+.branch-leaf[data-tone='light'] {
+  --leaf-tone: var(--gold-white);
+}
+
+.branch-leaf[data-turn='1'] {
+  --leaf-delay: 0.12s;
+  --leaf-drift: -1.375rem;
+}
+
+.branch-leaf[data-turn='2'] {
+  --leaf-delay: 0.24s;
+  --leaf-drift: 0.875rem;
+}
+
+.branch-leaf[data-turn='3'] {
+  --leaf-delay: 0.36s;
+  --leaf-drift: -0.625rem;
+}
+
+.branch-leaf[data-turn='4'] {
+  --leaf-delay: 0.48s;
+  --leaf-drift: 1.625rem;
+}
+
+.branch-leaf[data-turn='5'] {
+  --leaf-delay: 0.60s;
+  --leaf-drift: -1.125rem;
+}
+
+.branch-leaf[data-turn='6'] {
+  --leaf-delay: 0.72s;
+  --leaf-drift: 1.25rem;
+}
+
+.branch-leaf[data-turn='7'] {
+  --leaf-delay: 0.84s;
+  --leaf-drift: -1.625rem;
+}
+
+.branch-leaf[data-turn='8'] {
+  --leaf-delay: 0.96s;
+  --leaf-drift: 0.75rem;
+}
+
+.branch-leaf[data-turn='9'] {
+  --leaf-delay: 1.08s;
+  --leaf-drift: -0.875rem;
+}
+
+.branch-leaf[data-turn='10'] {
+  --leaf-delay: 1.20s;
+  --leaf-drift: 1.5rem;
+}
+
+.branch-stem {
+  fill: none;
+  stroke: var(--gold);
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: branch-stem-draw var(--duration-4400) var(--ease-smooth) infinite var(--branch-play, running);
+  }
+}
+
+.document-thumbnail:not([data-picture='broken']) .missing-picture {
+  display: none;
+}
+
+.document-wait {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  inset: 0;
+  justify-content: center;
+  padding: var(--space-20);
+  pointer-events: none;
+  position: absolute;
+}
+
+.document-wait .missing-picture {
+  color: var(--parchment-dim);
+}
+
+.document:not([data-picture='broken']) .missing-picture,
+.document[data-picture='broken'] .loading-branch {
+  display: none;
+}
+
+.document[data-picture='loading'] .document-wait {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: picture-wait-enter var(--duration-300) ease;
+  }
+}
+
+.document[data-picture='loading'] canvas,
+.document[data-picture='waiting'] :is(canvas, .document-wait) {
+  opacity: 0;
+}
+
+.document[data-picture='ready'] .document-wait {
+  --branch-play: paused;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.document[data-picture='ready'] :is(canvas, .document-wait) {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-420) ease, visibility var(--duration-420);
+  }
+}
+
+.loading-branch {
+  max-height: 60%;
+  overflow: visible;
+  width: min(15rem, 62%);
+}
+
+.missing-picture {
+  fill: none;
+  height: 1.5rem;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  width: 1.5rem;
+}
+
+@keyframes branch-leaf-live {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  12%,
+  52% {
+    animation-timing-function: ease-in;
+    opacity: 1;
+    transform: none;
+  }
+
+  72%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--leaf-drift), 4.875rem) rotate(140deg);
+  }
+}
+
+@keyframes branch-stem-draw {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+
+  34%,
+  86% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes picture-wait-enter {
+  from {
+    opacity: 0;
+  }
+}

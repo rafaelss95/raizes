@@ -26,6 +26,7 @@
   --text: #1f2328;
   --text-faint: #8b949e;
   --text-soft: #57606a;
+  --thumbnail-shine: rgb(255 255 255 / 80%);
   --trunk: #8a5a24;
   --view-marker: var(--surface);
   --warning: #bf8700;
@@ -306,6 +307,7 @@
   --text: #e6edf3;
   --text-faint: #6e7681;
   --text-soft: #a7b1bc;
+  --thumbnail-shine: rgb(255 255 255 / 14%);
   --trunk: #f2c86e;
   --view-marker: var(--slate);
   --warning: #d29922;

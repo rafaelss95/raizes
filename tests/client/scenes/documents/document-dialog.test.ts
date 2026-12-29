@@ -5,6 +5,7 @@ import { ViewId, viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
+import { PictureState } from '#source/client/scenes/documents/picture-state';
 import { documentTexts } from '#source/client/texts/documents-texts';
 import { MissingElementError } from '#source/errors/missing-element-error';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
@@ -57,6 +58,10 @@ function lastDrawing(name: string): ReadonlyArray<unknown> | undefined {
   return pageCanvas('document').calls.findLast((call) => call.name === name)?.values;
 }
 
+function pictureState(): string | undefined {
+  return pageElement('document').dataset.picture;
+}
+
 function lines(): ReadonlyArray<FakeElement> {
   return pageElement('document-text').querySelectorAll('.old-line');
 }
@@ -79,6 +84,7 @@ test('reads the document to the end and reads it again', async () => {
   await openPage();
   expect(pageElement('document-title').textContent).toBe('Sample book');
   expect(pageElement('document-skip').textContent).toBe(documentTexts.skip);
+  expect(pictureState()).toBe(PictureState.READY);
   await passTime(4000);
   const [firstLine] = lines();
   expect(firstLine?.classList.contains('reading')).toBe(true);
@@ -169,9 +175,11 @@ test('tells when a picture does not open and tries again', async () => {
   setFamily({ ...sceneFamily, documents: [{ ...namedDocument, isClue: true, sheets }] });
   await openPage();
   expect(pageElement('document-status').textContent).toBe(documentTexts.failure);
+  expect(pictureState()).toBe(PictureState.BROKEN);
   expect(pageElement('document-title').children).toHaveLength(1);
   pageElement('document-skip').fire('click');
   expect(pageElement('document-status').textContent).toBe(documentTexts.opening);
+  expect(pictureState()).toBe(PictureState.WAITING);
   pressKey('Escape');
   await passTime(500);
   expect(pageElement('document').hidden).toBe(true);
