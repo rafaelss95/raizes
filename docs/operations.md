@@ -68,6 +68,10 @@ Without `ACCESS_AUDIENCE` or `ACCESS_TEAM_DOMAIN` the site stays closed to every
 
 An administrator opens the menu of the page and chooses the access item to add or remove an e-mail. The list lives in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location. The policy of the Access application still decides who can sign in at all. To let the list alone decide, use the Allow action with the Everyone rule there, and only after this Worker is deployed.
 
+## Previews
+
+Workers Builds runs `wrangler preview` for each branch other than `main`. The `previews` block of `wrangler.json` gives the previews their own KV namespace, so they never write in the one of the site. Previews do not inherit the variables of the site. Without `ACCESS_AUDIENCE` and `ACCESS_TEAM_DOMAIN`, a preview answers every request, also for pictures, with the closed page.
+
 ## Deployment
 
 This repository deploys nothing by itself yet. `pnpm run deploy` runs `wrangler deploy`, which builds first, and it needs `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.

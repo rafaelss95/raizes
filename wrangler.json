@@ -7,6 +7,9 @@
   "kv_namespaces": [{ "binding": "SUGESTOES", "id": "115a757e67f24eb48f6b2f4dcdee17e3" }],
   "main": "source/infrastructure/worker.ts",
   "name": "raizes",
-  "preview_urls": false,
+  "preview_urls": true,
+  "previews": {
+    "kv_namespaces": [{ "binding": "SUGESTOES", "id": "218e66117e844857b9f04bb7c1563db9" }]
+  },
   "workers_dev": true
 }
