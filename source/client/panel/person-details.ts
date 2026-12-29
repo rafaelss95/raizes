@@ -14,7 +14,7 @@ import { panelCopy } from '#source/client/texts/panel-texts';
 const COUNT_PATTERN = /^\d+ /u;
 const MAP_ADDRESS = 'https://www.google.com/maps/search/?api=1&query=';
 const MAP_PIN =
-  '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.500-5.600 6.500-10.800a6.500 6.500 0 0 0-13 0C5.500 15.400 12 21 12 21z"/><circle cx="12" cy="10.200" r="2.300"/></svg>';
+  '<svg class="place-pin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.500-5.600 6.500-10.800a6.500 6.500 0 0 0-13 0C5.500 15.400 12 21 12 21z"/><circle cx="12" cy="10.200" r="2.300"/></svg>';
 
 export function detailLineHtml(label: string, valueHtml: string): string {
   return `<div class="detail-line"><div class="detail-label">${escapedHtml(label)}</div><div class="detail-value">${valueHtml}</div></div>`;
@@ -112,7 +112,12 @@ function placeHtml({ label, place }: PersonPlace): string {
 function placeLines(places: ReadonlyArray<PersonPlace>): ReadonlyArray<string> {
   return places.length === 0
     ? []
-    : [detailLineHtml(panelCopy.places, places.map((place) => placeHtml(place)).join(''))];
+    : [
+        detailLineHtml(
+          panelCopy.places,
+          `<div class="places">${places.map((place) => placeHtml(place)).join('')}</div>`,
+        ),
+      ];
 }
 
 function relativeLine(

@@ -12,16 +12,16 @@ The published Worker already answers at `/api/anexos` and `/api/sugestoes`, and 
 
 The repository is public and its history is permanent. These rules come before any other.
 
-- Family data enters the repository only in a path that `.gitattributes` marks with `filter=git-crypt`. That covers the tree, the research notes, the real page, and the pictures of documents.
+- Family data enters the repository only in a path that `.gitattributes` marks with `filter=git-crypt`. That covers the tree, the research notes, and the pictures of documents.
 - No name of a person appears in a file name, a folder name, a test, a commit, or a pull request. The pictures of documents are named `doc-01.webp`, `doc-01-thumb.webp`, and so on.
-- No document of a living person, and no identity document, enters the site or the repository.
+- No document of a living person enters the site or the repository unless that person asks for it, and then the numbers that identify them are covered in the picture. No identity document enters the site or the repository.
 - No key, token, password, `.env`, or `.dev.vars` is committed.
 - The site stays out of search engines. `_headers` sends `X-Robots-Tag: noindex, nofollow`, `robots.txt` disallows everything, and the page carries the same `robots` meta tag.
 - No text in the repository uses an em dash.
 
 ## Structure
 
-- `data` holds the tree and the research notes, encrypted.
+- `data` holds the family file that the page reads, the tree, and the research notes, encrypted.
 - `docs` holds these guides.
 - `scripts` holds the programs that the scripts of `package.json` run, in TypeScript, through `tsx`.
 - `source/checks` holds the rules behind those programs, so they have types and tests.

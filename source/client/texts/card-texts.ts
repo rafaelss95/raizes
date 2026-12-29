@@ -3,6 +3,7 @@ export const cardCopy = {
   death: (year: string): string => `† ${year}`,
   deceasedWithBirth: (year: string): string => `† n. ${year}`,
   deceasedWithoutDate: '† Sem data',
+  juniorSuffix: 'Filho',
   lifespan: (birthYear: string, deathYear: string): string => `${birthYear} – ${deathYear}`,
   shortDeceasedWithoutDate: '† sem data',
   shortLifespan: (birthYear: string, deathYear: string): string => `${birthYear}–${deathYear}`,

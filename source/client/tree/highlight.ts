@@ -3,7 +3,7 @@ import type { Layout } from '#source/client/tree/layout-types';
 import { viewState } from '#source/client/app/view-state';
 import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
-import { normalizedText } from '#source/client/family/names';
+import { normalizedText, searchedNames } from '#source/client/family/names';
 import { worldElement } from '#source/client/page/areas';
 import { cssVariable } from '#source/client/page/dom';
 import { currentCanopy } from '#source/client/tree/canopy-store';
@@ -56,10 +56,12 @@ function isDocumented(proof: Proof): boolean {
   return proof === Proof.CERTIFICATE || proof === Proof.ORIGINAL;
 }
 
-function isFoundBy(query: string, { name, notes, registry = '' }: Person): boolean {
+function isFoundBy(query: string, person: Person): boolean {
   return (
     query.length > 0 &&
-    [[name, registry], notes].flat().some((text) => normalizedText(text).includes(query))
+    [searchedNames(person), person.notes]
+      .flat()
+      .some((text) => normalizedText(text).includes(query))
   );
 }
 

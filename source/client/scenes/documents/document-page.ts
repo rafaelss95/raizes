@@ -72,7 +72,10 @@ export function writeDocument(familyDocument: FamilyDocument): void {
     const badge = document.createElement('span');
     badge.className = 'badge warning';
     badge.textContent = documentTexts.clue;
-    title.append(badge);
+    const slot = document.createElement('span');
+    slot.className = 'badge-slot';
+    slot.append(badge);
+    title.append(slot);
   }
   elementOf('document-people', HTMLElement).textContent = ownerAndYear(familyDocument);
   elementOf('document-original', HTMLElement).innerHTML = oldTextHtml(familyDocument);

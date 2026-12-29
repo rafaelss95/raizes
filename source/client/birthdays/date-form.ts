@@ -8,6 +8,7 @@ import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { isMotionReduced } from '#source/client/page/dom';
 import { birthdayMessageText, birthdaysCopy } from '#source/client/texts/birthdays-texts';
 import { parsedJson, valueAt } from '#source/infrastructure/json-values';
+import { SuggestionKind, wireFields } from '#source/infrastructure/wire-format';
 
 const LETTERS_PATTERN = /\D/gu;
 const SENDER_FORM = 'birthday';
@@ -157,11 +158,11 @@ async function sentDate(id: string, author: string, date: TypedDate): Promise<Su
   const message = birthdayMessageText(writtenDate(date), date.year.length > 0);
   const response = await fetch(SUGGESTIONS_PATH, {
     body: JSON.stringify({
-      autor: author,
-      mensagem: message,
-      pessoaId: id,
-      pessoaNome: personOf(id).name,
-      tipo: 'pessoa',
+      [wireFields.author]: author,
+      [wireFields.kind]: SuggestionKind.PERSON,
+      [wireFields.message]: message,
+      [wireFields.personId]: id,
+      [wireFields.personName]: personOf(id).name,
     }),
     headers: { 'content-type': 'application/json' },
     method: 'POST',
@@ -171,9 +172,9 @@ async function sentDate(id: string, author: string, date: TypedDate): Promise<Su
 
 function answerFrom(text: string): SuggestionAnswer {
   const answer = parsedJson(text);
-  const problem = valueAt(answer, 'erro');
+  const problem = valueAt(answer, wireFields.failure);
   return {
-    isAccepted: valueAt(answer, 'ok') === true,
+    isAccepted: valueAt(answer, wireFields.isSuccessful) === true,
     problem: typeof problem === 'string' ? problem : null,
   };
 }

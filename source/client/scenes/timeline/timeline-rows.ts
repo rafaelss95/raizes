@@ -73,7 +73,7 @@ function factHtml(fact: Fact, before: Fact | null): string {
   const bookButton =
     book == null
       ? ''
-      : `<button class="fact-book" type="button" data-book="${book.id}">${timelineCopy.originalBook}</button>`;
+      : `<div class="fact-source"><button class="fact-book" type="button" data-book="${book.id}">${timelineCopy.originalBook}</button></div>`;
   const portraits = fact.people.map((personId) => monogramHtml(personId)).join('');
   return `<li class="fact ${fact.kind}${viewerClass}" data-family-side="${familySide(id) ?? 'root'}">${sameDay}<button class="fact-person" type="button" data-person="${id}"><span class="portraits">${portraits}</span><span class="fact-text"><span>${sentenceHtml(fact)}</span><small>${detailHtml(fact)}</small></span></button>${bookButton}</li>`;
 }

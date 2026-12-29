@@ -41,7 +41,7 @@ export function resultHtml(firstId: string, secondId: string, path: KinshipPath)
 
 export function searchHtml(people: string): string {
   const { search } = kinshipDialogCopy;
-  return `<input id="kinship-search" type="search" placeholder="${search}" aria-label="${search}" autocomplete="off"><div class="person-list">${people}</div>`;
+  return `<input class="kinship-search" id="kinship-search" type="search" placeholder="${search}" aria-label="${search}" autocomplete="off"><div class="person-list">${people}</div>`;
 }
 
 export function slotHtml(slot: Slot, id: string | null, isOpen: boolean): string {

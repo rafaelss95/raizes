@@ -14,7 +14,7 @@ import {
   personDocumentsHtml,
 } from '#source/client/scenes/documents/document-cards';
 import { panelCopy } from '#source/client/texts/panel-texts';
-import { flowerHtml } from '#source/client/tree/flower';
+import { inlineFlowerHtml } from '#source/client/tree/flower';
 import { centerAbovePanel, restoreViewAfterPanel } from '#source/client/tree/viewport';
 
 const BIRTH_YEAR_PATTERN = /\d{2}\/\d{2}\/(?<year>\d{4})/u;
@@ -23,7 +23,7 @@ const CLOSE_ICON =
   '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const CLOSE_MILLISECONDS = 280;
 const HIDDEN = 'hidden';
-const birthdayFlower = { moment: 100, size: 17, x: '0', y: '0' };
+const birthdayFlower = { moment: 100, size: 17 };
 
 export function closePanel(): void {
   const panel = panelElement();
@@ -125,10 +125,10 @@ function headHtml(person: Person): string {
   const { id, isDeceased, name } = person;
   const mark = isDeceased === true ? panelCopy.deceasedMark : '';
   const isBirthday = isBirthdayToday(id);
-  const flower = isBirthday ? flowerHtml(birthdayFlower) : '';
+  const flower = isBirthday ? inlineFlowerHtml(birthdayFlower) : '';
   const birthday = isBirthday ? birthdayText(person) : '';
   const role = kinshipWithName(viewState.rootId, id);
-  return `<div class="panel-head"><div><div class="panel-name">${mark}${escapedHtml(name)}</div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div></div><button class="button" type="button" id="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
+  return `<div class="panel-head"><div><div class="panel-name">${mark}${escapedHtml(name)}</div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div></div><button class="button close-panel" type="button" id="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
 }
 
 function linksHtml(person: Person): string {

@@ -5,18 +5,17 @@ import type {
   SourceGroup,
   SourceLink,
 } from '#source/client/family/family-types';
-import { StorageKey } from '#source/client/app/browser-storage';
 import { FamilySide } from '#source/client/family/family-types';
 import { escapedHtml } from '#source/client/page/dom';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { MissingTextError } from '#source/errors/missing-text-error';
+import { SuggestionAction } from '#source/infrastructure/wire-format';
 
 const ATTRIBUTE_PATTERN = /=\{(?<key>[\w.-]+)\}/gu;
 const BRANCH_SEPARATOR = ' / ';
 const collator = new Intl.Collator('pt-BR');
 const MARKUP_PATTERN = /\{markup\.(?<name>[\w-]+)\}/gu;
-const themeStart = `(() => { let theme = null; try { theme = localStorage.getItem('${StorageKey.THEME}'); } catch {} const isDark = theme == null ? matchMedia('(prefers-color-scheme: dark)').matches : theme === 'dark'; document.documentElement.dataset.theme = isDark ? 'dark' : 'light'; })();`;
-const TEXT_PATTERN = /\{(?<key>(?:family|page)\.[\w-]+)\}/gu;
+const TEXT_PATTERN = /\{(?<key>(?:family|page|wire)\.[\w-]+)\}/gu;
 
 export function pageHtml(
   template: string,
@@ -48,7 +47,7 @@ function branchOptionHtml({ id, name }: Branch): string {
 
 function hypothesisHtml({ badge, bodyHtml, branch, isClue, title }: Hypothesis): string {
   const badgeClass = isClue ? 'badge warning' : 'badge';
-  return `<div class="row"><div class="lead">${branch}</div><div><div class="row-title">${title}<span class="${badgeClass}">${badge}</span></div>${bodyHtml}</div></div>`;
+  return `<div class="row"><div class="lead">${branch}</div><div><div class="row-title">${title}<span class="badge-corner"><span class="${badgeClass}">${badge}</span></span></div>${bodyHtml}</div></div>`;
 }
 
 function pageValues(family: Family): ReadonlyMap<string, string> {
@@ -75,7 +74,9 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
     ['family.sourceGroups', sourceGroups.map((group) => sourceGroupHtml(group)).join('')],
     ['family.sourceLinks', sourceLinks.map((link) => sourceLinkHtml(link)).join('')],
     ['family.updateText', family.updateText],
-    ['page.themeStart', themeStart],
+    ['wire.adjust', SuggestionAction.ADJUST],
+    ['wire.approve', SuggestionAction.APPROVE],
+    ['wire.discard', SuggestionAction.DISCARD],
   ]);
 }
 
@@ -88,5 +89,5 @@ function sourceGroupHtml({ items, title }: SourceGroup): string {
 }
 
 function sourceLinkHtml({ address, site, title }: SourceLink): string {
-  return `<a href="${escapedHtml(address)}" rel="noopener" target="_blank">${escapedHtml(title)}<span class="site">${escapedHtml(site)}</span></a>`;
+  return `<a class="source-link" href="${escapedHtml(address)}" rel="noopener" target="_blank">${escapedHtml(title)}<span class="site">${escapedHtml(site)}</span></a>`;
 }

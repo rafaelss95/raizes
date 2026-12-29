@@ -1,13 +1,13 @@
 import type { Person } from '#source/client/family/family-types';
-import { normalizedText } from '#source/client/family/names';
+import { normalizedText, searchedNames } from '#source/client/family/names';
 
 export function searchHits(
   people: ReadonlyArray<Person>,
   searchText: string,
 ): ReadonlyArray<Person> {
   const query = normalizedText(searchText);
-  const named = people.filter(({ name, registry }) =>
-    [name, registry ?? ''].some((text) => normalizedText(text).includes(query)),
+  const named = people.filter((person) =>
+    searchedNames(person).some((text) => normalizedText(text).includes(query)),
   );
   const hits =
     named.length > 0

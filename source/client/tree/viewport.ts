@@ -27,7 +27,7 @@ const framing: Framing = { beforePanel: null, frameFan: null };
 export function applyViewTransform(shouldAnimate: boolean): void {
   const { scale, x, y } = viewTransform;
   const world = worldElement();
-  world.classList.toggle('no-animation', !shouldAnimate);
+  world.classList.toggle('still', !shouldAnimate);
   world.classList.toggle('far', isCanopyView() && scale < FAR_SCALE);
   world.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
 }

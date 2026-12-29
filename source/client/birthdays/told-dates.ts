@@ -14,9 +14,9 @@ export function toldDatesFrom(text: string | null): ReadonlyMap<string, ToldDate
   const dates = new Map<string, ToldDate>();
   for (const [id, stored] of Object.entries(parsedObject(text))) {
     const values = new Map<string, unknown>(Object.entries(objectOf(stored)));
-    const day = Number(values.get('day') ?? values.get('dia'));
-    const month = Number(values.get('month') ?? values.get('mes'));
-    const year = values.get('year') ?? values.get('ano');
+    const day = Number(values.get('day'));
+    const month = Number(values.get('month'));
+    const year = values.get('year');
     if (Number.isInteger(day) && Number.isInteger(month)) {
       dates.set(id, { day, month, year: typeof year === 'number' ? year : null });
     }

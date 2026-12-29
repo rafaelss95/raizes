@@ -18,7 +18,7 @@ import { isRootRole } from '#source/client/tree/canopy-items';
 import { isLinesView, isMiniLevel } from '#source/client/tree/canopy-measures';
 import { CanopySide, PersonRole } from '#source/client/tree/canopy-types';
 import { cardDotHtml } from '#source/client/tree/card-dot';
-import { bloomHtml, flowerHtml } from '#source/client/tree/flower';
+import { bloomHtml, flowerHtml, inlineFlowerHtml } from '#source/client/tree/flower';
 
 const LONGEST_KINSHIP_LENGTH = 12;
 const MINI_FLAG = ' mini';
@@ -28,9 +28,7 @@ const START_FLAG = ' start-person';
 export function budHtml(bud: Bud, positions: ReadonlyMap<string, LayoutPosition>): string {
   const { isMini, isOpen, key, label, ownerId, x, y } = bud;
   const name = escapedHtml(firstName(ownerId));
-  const flower = isBudInBloom(bud, positions)
-    ? flowerHtml({ moment: 400, size: 15, x: '0', y: '0' })
-    : '';
+  const flower = isBudInBloom(bud, positions) ? inlineFlowerHtml({ moment: 400, size: 15 }) : '';
   return `<button class="bud${isOpen ? ' open-state' : ''}${isMini ? MINI_FLAG : ''}" type="button" data-bud="${key}" aria-expanded="${isOpen}" aria-label="${treeCopy.budLabel(isOpen, label, name)}" style="left:${x}px;top:${y}px"><span aria-hidden="true">${isOpen ? '−' : '+'}</span>${isMini ? '' : label}${flower}</button>`;
 }
 
@@ -75,8 +73,7 @@ function fullNameHtml({ givenName, surname }: SplitName): string {
   });
   const twoLineWidth = Math.min(...lineWidths).toFixed(2);
   const textWidth = Math.max(...words.map((word) => widthInLetters(word))).toFixed(2);
-  const letterCount = Math.max(...words.map((word) => word.length));
-  return `<div class="given-name" style="--two-line-width:${twoLineWidth};--text-width:${textWidth};--letter-count:${letterCount}">${escapedHtml(givenName)}</div>${surnameHtml(surname)}`;
+  return `<div class="given-name" style="--two-line-width:${twoLineWidth};--text-width:${textWidth}">${escapedHtml(givenName)}</div>${surnameHtml(surname)}`;
 }
 
 function markupSide(role: PersonRole): PersonRole {
@@ -86,14 +83,14 @@ function markupSide(role: PersonRole): PersonRole {
 
 function plaqueHtml(
   person: Person,
-  { role, side }: PlacedPerson,
+  { role }: PlacedPerson,
   attributes: string,
   kinship: string,
 ): string {
   const isLong = kinship.length > LONGEST_KINSHIP_LENGTH;
   const kinshipText = isLong ? treeCopy.shortPartner(kinship) : kinship;
   const flags = `${isRootRole(role) ? START_FLAG : ''}${person.isPlaceholder === true ? ' placeholder' : ''}`;
-  return `<div class="card plaque${flags}" ${attributes}><div class="avatar" style="background:${sideColor(side)}">${escapedHtml(initials(person.name))}</div><div class="kinship" style="--text-width:${widthInLetters(kinshipText).toFixed(2)}">${escapedHtml(kinshipText)}</div>${fullNameHtml(splitName(person))}<div class="years">${cardDotHtml(person)}<span>${escapedHtml(cardYears(person))}</span></div>${bloomHtml(person.id)}</div>`;
+  return `<div class="card plaque${flags}" ${attributes}><div class="avatar">${escapedHtml(initials(person.name))}</div><div class="kinship" style="--text-width:${widthInLetters(kinshipText).toFixed(2)}">${escapedHtml(kinshipText)}</div>${fullNameHtml(splitName(person))}<div class="years">${cardDotHtml(person)}<span>${escapedHtml(cardYears(person))}</span></div>${bloomHtml(person.id)}</div>`;
 }
 
 function pointHtml(

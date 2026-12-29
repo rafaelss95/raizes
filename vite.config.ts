@@ -1,10 +1,11 @@
-import type { Plugin } from 'vite';
+import type { HtmlTagDescriptor, Plugin } from 'vite';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { familyOrNull } from '#source/client/family/family-file';
 import { pageHtml } from '#source/client/page/page-html';
+import { themeStart } from '#source/client/page/theme-start';
 import { placeholderPage } from '#source/client/placeholder-page';
 
 const CLIENT_FOLDER = fileURLToPath(new URL('source/client', import.meta.url));
@@ -32,7 +33,7 @@ function familyPage(): Plugin {
   return { name: 'family-page', transformIndexHtml: { handler: filledPage, order: 'pre' } };
 }
 
-function filledPage(template: string): string {
+function filledPage(template: string): FilledPage | string {
   const family = existsSync(FAMILY_FILE) ? familyOrNull(readFileSync(FAMILY_FILE, 'utf8')) : null;
   if (family == null) {
     return placeholderPage();
@@ -41,5 +42,10 @@ function filledPage(template: string): string {
     basename(file, extname(file)),
     readFileSync(join(MARKUP_FOLDER, file), 'utf8'),
   ]);
-  return pageHtml(template, new Map(markup), family);
+  return {
+    html: pageHtml(template, new Map(markup), family),
+    tags: [{ children: themeStart, injectTo: 'head', tag: 'script' }],
+  };
 }
+
+type FilledPage = { readonly html: string; readonly tags: HtmlTagDescriptor[] };

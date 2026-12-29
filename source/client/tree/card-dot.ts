@@ -11,8 +11,8 @@ export function cardDotHtml(person: Person): string {
   ].includes(true);
   const isRead = proof === Proof.CERTIFICATE || proof === Proof.ORIGINAL;
   return isRead && isByFamily
-    ? `<span class="dot mixed" title="${treeCopy.mixedProof}"></span>`
-    : `<span class="dot" title="${escapedHtml(proofTitle(proof))}" style="background:${proofColor(proof)}"></span>`;
+    ? `<span class="fact-dot mixed" title="${treeCopy.mixedProof}"></span>`
+    : `<span class="fact-dot" title="${escapedHtml(proofTitle(proof))}" style="background:${proofColor(proof)}"></span>`;
 }
 
 function isDateToldByFamily({ proof }: Person, text = '', dateProof?: Proof): boolean {

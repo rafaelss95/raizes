@@ -3,7 +3,7 @@ import { currentStartPersonId, storeStartPerson } from '#source/client/app/start
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { allBranchIds, branchesOf } from '#source/client/family/branches';
 import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
-import { firstName, normalizedText } from '#source/client/family/names';
+import { firstName, normalizedText, searchedNames } from '#source/client/family/names';
 import { isCanopyView, isReadingView, readingPane } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import { selectPerson } from '#source/client/panel/person-panel';
@@ -144,10 +144,7 @@ function personMatching(query: string): string | null {
   }
   const { people } = family();
   const isIn = (text: string): boolean => normalizedText(text).includes(query);
-  const named = people.find(
-    ({ name, registry = '', searchNames = [] }) =>
-      isIn(name) || isIn(registry) || searchNames.some((other) => isIn(other)),
-  );
+  const named = people.find((person) => searchedNames(person).some((name) => isIn(name)));
   return (named ?? people.find(({ notes }) => notes.some((note) => isIn(note))))?.id ?? null;
 }
 

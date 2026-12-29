@@ -11,7 +11,6 @@ const FLOATING_CLASS = 'floating-popup';
 const floatingProperties = [
   'bottom',
   'left',
-  'margin-top',
   'max-height',
   'max-width',
   'min-width',
@@ -93,7 +92,6 @@ function placePopup(popup: HTMLElement, button: HTMLElement): void {
   const width = pixels(floatingWidth(bounds.width, innerWidth, isSearchable));
   setProperties(popup, {
     bottom: 'auto',
-    'margin-top': '0',
     'max-height': '',
     'max-width': pixels(maximumFloatingWidth(innerWidth)),
     'min-width': width,

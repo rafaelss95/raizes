@@ -36,7 +36,7 @@ export function peopleInTree3D(rootId: string): ReadonlySet<string> {
 }
 
 function addGroundRoot(growth: Growth, index: number): void {
-  const seed = `raizdochao${index}`;
+  const seed = `ground-root${index}`;
   const angle = index * 0.698 + seededNoise(seed, 1) * 0.4;
   const outward = { x: Math.cos(angle), y: 0, z: Math.sin(angle) };
   const length = 1.5 + seededNoise(seed, 2) * 1.5;

@@ -88,8 +88,8 @@ function siblingsHtml(id: string): string {
     figureHtml(sibling, `neighbor distance-${distance}`, halfSiblingLabel(id, sibling));
   const classes = [
     'siblings',
-    before.length > 0 ? 'has-before' : '',
-    after.length > 0 ? 'has-after' : '',
+    before.length > 0 ? 'some-before' : '',
+    after.length > 0 ? 'some-after' : '',
     place > 1 ? 'more-before' : '',
     following > 1 ? 'more-after' : '',
     place > MANY_NEIGHBORS ? 'many-before' : '',

@@ -75,7 +75,8 @@ export function writePlace(
   const people = scene.onMap.get(placeId) ?? scene.places.get(placeId) ?? [];
   const { dataset } = sentence;
   dataset.text = placeId;
-  Object.assign(sentence, { innerHTML: people.map((id) => personButtonHtml(id)).join('') });
+  const buttons = people.map((id) => personButtonHtml(id)).join('');
+  Object.assign(sentence, { innerHTML: `<div class="journey-people">${buttons}</div>` });
 }
 
 function personButtonHtml(id: string): string {

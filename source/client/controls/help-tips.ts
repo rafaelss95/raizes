@@ -90,7 +90,6 @@ function placeOpenTip(): void {
   const { style } = tipOf(opened.button);
   style.bottom = 'auto';
   style.left = '0px';
-  style.margin = '0';
   style.maxHeight = '';
   style.overflowY = '';
   style.position = 'fixed';

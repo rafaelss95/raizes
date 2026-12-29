@@ -10,7 +10,7 @@ const iconTip = { button: null, element: null } as {
 
 export function startIconTips(): void {
   const element = document.createElement('div');
-  element.className = 'icon-tip';
+  element.className = 'icon-tooltip';
   element.hidden = true;
   element.setAttribute('role', 'tooltip');
   document.body.append(element);

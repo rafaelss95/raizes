@@ -6,7 +6,6 @@ const DIACRITIC_PATTERN = /\p{Mark}/gu;
 const PARENTHESES_PATTERN = /\(.*?\)/gu;
 const PLACEHOLDER_PATTERN = /^(.*\d)\s*([^(]*?)\s*\(/u;
 const SPACES_PATTERN = /\s+/u;
-const SUFFIX = 'Filho';
 const nameParticles = new Set(['da', 'das', 'de', 'do', 'dos']);
 
 export function firstName(id: string): string {
@@ -34,8 +33,8 @@ export function normalizedText(text: string): string {
 
 export function shortPersonName(person: Person): string {
   const { givenName, surname } = splitName(person);
-  if (surname.endsWith(SUFFIX)) {
-    return `${givenName} ${SUFFIX}`;
+  if (surname.endsWith(cardCopy.juniorSuffix)) {
+    return `${givenName} ${cardCopy.juniorSuffix}`;
   }
   return person.isPlaceholder === true ? `${givenName}${cardCopy.toConfirm}` : givenName;
 }
@@ -52,7 +51,7 @@ export function splitName(person: Person): SplitName {
     return { givenName: person.name, surname: '' };
   }
   const start = withoutParticles(words, firstSurname);
-  const last = words.at(-1) === SUFFIX ? words.length - 1 - 1 : words.length - 1;
+  const last = words.at(-1) === cardCopy.juniorSuffix ? words.length - 1 - 1 : words.length - 1;
   const end = nameParticles.has(words[last - 1] ?? '') ? last - 1 : last;
   return {
     givenName: words.slice(0, start).join(' '),
@@ -65,3 +64,7 @@ function withoutParticles(words: ReadonlyArray<string>, start: number): number {
 }
 
 export type SplitName = { givenName: string; surname: string };
+
+export function searchedNames({ name, registry, searchNames = [] }: Person): ReadonlyArray<string> {
+  return [name, registry ?? [], searchNames].flat();
+}

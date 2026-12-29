@@ -45,7 +45,7 @@ function actionField(): HTMLSelectElement {
 
 function addReviewButton(row: HTMLElement, hypothesis: ReviewedHypothesis): void {
   const title = row.querySelector('.row-title');
-  const badge = title?.querySelector('.badge');
+  const badge = title?.querySelector('.badge-corner');
   if (title == null || badge == null) {
     return;
   }
@@ -76,7 +76,7 @@ function closeReview(): void {
 function hypothesisOf(row: HTMLElement, index: number): ReviewedHypothesis {
   const title = row.querySelector('.row-title')?.cloneNode(true);
   if (title instanceof Element) {
-    title.querySelector('.badge')?.remove();
+    title.querySelector('.badge-corner')?.remove();
   }
   return {
     branch: row.querySelector('.lead')?.textContent.trim() ?? '',

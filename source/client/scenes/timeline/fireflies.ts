@@ -9,6 +9,7 @@ export function isNight(moment: Date): boolean {
 
 export function startFireflies(viewport: Element): void {
   const backdrop = document.createElement('div');
+  backdrop.className = 'fireflies';
   backdrop.id = 'fireflies';
   backdrop.innerHTML = Array.from({ length: 16 }, (_empty, index) => fireflyHtml(index)).join('');
   viewport.prepend(backdrop);
@@ -17,7 +18,7 @@ export function startFireflies(viewport: Element): void {
 }
 
 function fireflyHtml(index: number): string {
-  const noise = (position: number): number => seededNoise(`vagalume${index}`, position);
+  const noise = (position: number): number => seededNoise(`firefly${index}`, position);
   const drift = (position: number): string => `${Math.round((noise(position) - 0.5) * 150)}px`;
   const styles = [
     `--drift-a:${drift(1)}`,

@@ -30,12 +30,13 @@ export function dropLeaves(target: Element, leafCount: number): void {
 
 export function startFallingLeaves(viewport: Element): void {
   const background = document.createElement('div');
+  background.className = 'falling-leaves';
   background.id = 'falling-leaves';
   background.innerHTML = [...Array.from({ length: 9 }).keys()]
     .map((index) => {
-      const delay = (-seededNoise('folha', index) * 22).toFixed(1);
-      const drift = Math.round((seededNoise('desvio', index) - 0.5) * 180);
-      const duration = (15 + seededNoise('tempo', index) * 11).toFixed(1);
+      const delay = (-seededNoise('leaf', index) * 22).toFixed(1);
+      const drift = Math.round((seededNoise('drift', index) - 0.5) * 180);
+      const duration = (15 + seededNoise('duration', index) * 11).toFixed(1);
       const side = index % 2 === 0 ? 'father' : 'mother';
       return `<span style="--delay:${delay}s;--drift:${drift}px;--duration:${duration}s;--left:${4 + index * 11}%;color:var(--monogram-${side})">${LEAF_SVG}</span>`;
     })
@@ -44,8 +45,8 @@ export function startFallingLeaves(viewport: Element): void {
 }
 
 function dropLeaf(leaf: Element, index: number, height: number): void {
-  const drift = (seededNoise('lado', index) - 0.5) * 160;
-  const angle = 240 + seededNoise('giro', index) * 520;
+  const drift = (seededNoise('side', index) - 0.5) * 160;
+  const angle = 240 + seededNoise('spin', index) * 520;
   leaf.animate(
     [
       { opacity: 0, transform: 'translate(0, -30px) rotate(0)' },
@@ -54,8 +55,8 @@ function dropLeaf(leaf: Element, index: number, height: number): void {
       { opacity: 0, transform: `translate(${drift}px, ${height}px) rotate(${angle}deg)` },
     ],
     {
-      delay: seededNoise('quando', index) * 1500,
-      duration: 2600 + seededNoise('tempo', index) * 1600,
+      delay: seededNoise('start', index) * 1500,
+      duration: 2600 + seededNoise('duration', index) * 1600,
       easing: 'cubic-bezier(.3,.1,.6,1)',
       fill: 'both',
     },

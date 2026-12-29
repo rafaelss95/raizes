@@ -48,7 +48,7 @@ export const wireFields = {
   author: 'autor',
   createdAt: 'criadoEm',
   deleted: 'apagada',
-  failure: 'erro',
+  failure: 'error',
   files: 'arquivos',
   hypothesisId: 'hipoteseId',
   hypothesisTitle: 'hipoteseTitulo',

@@ -72,5 +72,5 @@ function factSource(person: Person, field: FactField): Proof | null {
 }
 
 function originHtml(proof: Proof, text: string): string {
-  return `<div class="origin"><span class="dot" style="background:${proofColor(proof)}"></span><span>${escapedHtml(text)}</span></div>`;
+  return `<div class="origin"><span class="fact-dot" style="background:${proofColor(proof)}"></span><span>${escapedHtml(text)}</span></div>`;
 }

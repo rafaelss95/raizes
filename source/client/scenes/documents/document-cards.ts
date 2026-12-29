@@ -69,8 +69,11 @@ export function personDocumentsHtml(id: string): string {
 
 function cardHtml(familyDocument: FamilyDocument, { height, note }: CardLook): string {
   const { id, isClue, thumbnail, title } = familyDocument;
-  const badge = isClue === true ? ` <span class="badge warning">${documentTexts.clue}</span>` : '';
-  const picture = `<img src="${thumbnail}" alt="" width="96" height="${String(height)}" loading="lazy">`;
+  const badge =
+    isClue === true
+      ? ` <span class="badge-slot"><span class="badge warning">${documentTexts.clue}</span></span>`
+      : '';
+  const picture = `<img class="document-thumbnail" src="${thumbnail}" alt="" width="96" height="${String(height)}" loading="lazy">`;
   const text = `<span><b>${escapedHtml(title)}${badge}</b><small>${escapedHtml(note)}</small></span>`;
   return `<button class="document-card" type="button" data-document="${id}">${picture}${text}</button>`;
 }

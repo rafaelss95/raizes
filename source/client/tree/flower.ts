@@ -24,10 +24,21 @@ export function bloomHtml(id: string): string {
 }
 
 export function flowerHtml({ moment, size, x, y }: Flower): string {
+  const place = `--moment:${moment}ms;--size:${size}px;--position-x:${x};--position-y:${y}`;
+  return `<i class="flower" style="${place}" aria-hidden="true">${drawingHtml()}</i>`;
+}
+
+export function inlineFlowerHtml({ moment, size }: InlineFlower): string {
+  return `<i class="flower inline" style="--moment:${moment}ms;--size:${size}px" aria-hidden="true">${drawingHtml()}</i>`;
+}
+
+function drawingHtml(): string {
   const petals = petalAngles
     .map((angle) => `<path transform="rotate(${angle})" d="${PETAL_PATH}"/>`)
     .join('');
-  return `<i class="flower" style="--moment:${moment}ms;--size:${size}px;--position-x:${x};--position-y:${y}" aria-hidden="true"><svg viewBox="-8 -8 16 16">${petals}<circle r="1.900"/></svg></i>`;
+  return `<svg viewBox="-8 -8 16 16">${petals}<circle r="1.900"/></svg>`;
 }
 
 export type Flower = { moment: number; size: number; x: string; y: string };
+
+type InlineFlower = { moment: number; size: number };
