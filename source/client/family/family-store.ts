@@ -1,0 +1,33 @@
+import type { Family, Person } from '#source/client/family/family-types';
+import { MissingFamilyError } from '#source/errors/missing-family-error';
+
+let loadedFamily: Family | null = null;
+let peopleById: ReadonlyMap<string, Person> | null = null;
+
+export function family(): Family {
+  if (loadedFamily == null) {
+    throw new MissingFamilyError('The family is read before it is set');
+  }
+  return loadedFamily;
+}
+
+export function findPerson(id: string | null | undefined): Person | null {
+  return id == null ? null : (peopleById?.get(id) ?? null);
+}
+
+export function isKnownPerson(id: string | null | undefined): id is string {
+  return findPerson(id) != null;
+}
+
+export function personOf(id: string): Person {
+  const person = findPerson(id);
+  if (person == null) {
+    throw new MissingFamilyError('The family has no person with this identifier');
+  }
+  return person;
+}
+
+export function setFamily(loaded: Family): void {
+  loadedFamily = loaded;
+  peopleById = new Map(loaded.people.map((person) => [person.id, person]));
+}

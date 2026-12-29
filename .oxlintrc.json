@@ -2,6 +2,14 @@
   "extends": ["./node_modules/@rafaelss95/toolkit/.oxlintrc.json"],
   "ignorePatterns": ["**/.wrangler/**", "**/coverage/**", "**/dist/**", "**/node_modules/**"],
   "overrides": [
+    {
+      "files": ["source/client/motion/**/*.ts", "source/client/scenes/**/*.ts"],
+      "rules": { "no-magic-numbers": "off" }
+    },
+    {
+      "files": ["source/client/**/*.ts"],
+      "rules": { "id-length": ["error", { "exceptions": ["T", "x", "y", "z"] }] }
+    },
     { "files": ["source/infrastructure/failure-log.ts"], "rules": { "no-console": "off" } }
   ]
 }

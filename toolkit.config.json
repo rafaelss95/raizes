@@ -1,1 +1,6 @@
-{ "copyFile": "source/copy.ts", "styleFolders": ["source/client"] }
+{
+  "browserStorageFile": "source/client/app/browser-storage.ts",
+  "copyFile": "source/copy.ts",
+  "copyFolders": ["source/client/texts"],
+  "styleFolders": ["source/client"]
+}

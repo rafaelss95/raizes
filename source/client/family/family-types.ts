@@ -1,0 +1,157 @@
+export enum Proof {
+  CERTIFICATE = 'certificate',
+  DOCUMENT = 'document',
+  FAMILY = 'family',
+  INDEXED = 'indexed',
+  ORIGINAL = 'original',
+}
+
+export enum Sex {
+  FEMALE = 'female',
+  MALE = 'male',
+}
+
+export enum FamilySide {
+  FATHER = 'father',
+  MOTHER = 'mother',
+}
+
+export type Box = readonly [number, number, number, number];
+
+export type Branch = {
+  basePeople: ReadonlyArray<string>;
+  explanation: string;
+  id: string;
+  name: string;
+  side: FamilySide;
+};
+
+export type DocumentLine = {
+  box: readonly [number, number, number, number, number, number];
+  names?: ReadonlyArray<DocumentName>;
+  text: string;
+};
+
+export type DocumentName = { end: number; personId: string; start: number };
+
+export type DocumentPassage = { box: Box; lines: ReadonlyArray<DocumentLine>; sheet: number };
+
+export type DocumentSheet = {
+  file: string;
+  height: number;
+  offset: number;
+  page: Box;
+  spine: number;
+  width: number;
+};
+
+export type Family = {
+  branches: ReadonlyArray<Branch>;
+  brandLabel: string;
+  description: string;
+  documents: ReadonlyArray<FamilyDocument>;
+  hypotheses: ReadonlyArray<Hypothesis>;
+  meetings: ReadonlyArray<Meeting>;
+  people: ReadonlyArray<Person>;
+  places: Readonly<Record<string, Place>>;
+  reviewerName: string;
+  sourceGroups: ReadonlyArray<SourceGroup>;
+  sourceLinks: ReadonlyArray<SourceLink>;
+  startPersonId: string;
+  surnames: ReadonlyArray<string>;
+  updateText: string;
+};
+
+export type FamilyDocument = {
+  address: string;
+  id: string;
+  isClue?: boolean;
+  kind: string;
+  location: string;
+  modernText: string;
+  partnerId?: string;
+  passages: ReadonlyArray<DocumentPassage>;
+  people: ReadonlyArray<string>;
+  personId: string;
+  sheets: ReadonlyArray<DocumentSheet>;
+  thumbnail: string;
+  title: string;
+  year: string;
+};
+
+export type Hypothesis = {
+  badge: string;
+  bodyHtml: string;
+  branch: string;
+  id: string;
+  isClue: boolean;
+  title: string;
+};
+
+export type Meeting = { father: string; mother: string; placeId: string; year?: string };
+
+export type Origin = {
+  isBirthplace?: boolean;
+  isHome?: boolean;
+  placeId: string;
+  sentence?: string;
+  year?: string;
+};
+
+export type Person = {
+  baptism?: string;
+  birth?: string;
+  birthProof?: Proof;
+  children: ReadonlyArray<string>;
+  death?: string;
+  deathProof?: Proof;
+  details?: ReadonlyArray<PersonDetail>;
+  father?: string;
+  formerSpouses?: ReadonlyArray<string>;
+  generation: number;
+  id: string;
+  isCollateral?: boolean;
+  isDeceased?: boolean;
+  isMotherUndisclosed?: boolean;
+  isPlaceholder?: boolean;
+  links: ReadonlyArray<PersonLink>;
+  marriage?: string;
+  mother?: string;
+  name: string;
+  notes: ReadonlyArray<string>;
+  origin?: Origin;
+  partner?: string;
+  place?: string;
+  places?: ReadonlyArray<PersonPlace>;
+  proof: Proof;
+  registry?: string;
+  sex?: Sex;
+  shortBirth: string;
+  shortDeath?: string;
+  siblings?: ReadonlyArray<string>;
+  sources?: ReadonlyArray<string>;
+  spouses: ReadonlyArray<string>;
+};
+
+export type PersonDetail = { label: string; text: string };
+
+export type PersonLink = { address: string; isInDocuments?: boolean; title: string };
+
+export type PersonPlace = { label: string; place: string };
+
+export type Place = {
+  area?: string;
+  fromText: string;
+  insideOf?: string;
+  inText: string;
+  name: string;
+  position: readonly [number, number];
+  state?: string;
+  toText?: string;
+};
+
+export type SourceGroup = { items: ReadonlyArray<SourceItem>; title: string };
+
+export type SourceItem = { detail?: string; text: string };
+
+export type SourceLink = { address: string; id: string; site: string; title: string };

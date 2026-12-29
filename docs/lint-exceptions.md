@@ -6,8 +6,9 @@ Every rule set to `off` has a row in this table, and every row names a rule that
 
 <!-- sort:lint-exceptions -->
 
-| Rule         | Reason                                                                                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `no-console` | Cloudflare keeps what a Worker writes to the console as its log, so `source/infrastructure/failure-log.ts` writes there and every other file calls it. |
+| Rule               | Reason                                                                                                                                                                |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `no-console`       | Cloudflare keeps what a Worker writes to the console as its log, so `source/infrastructure/failure-log.ts` writes there and every other file calls it.                |
+| `no-magic-numbers` | The drawings in `source/client/motion` and `source/client/scenes` are made of coordinates, sizes, and durations, and a name for each one would only repeat its value. |
 
 <!-- /sort:lint-exceptions -->
