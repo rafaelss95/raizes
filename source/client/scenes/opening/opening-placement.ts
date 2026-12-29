@@ -8,6 +8,10 @@ const LETTER_PIXELS = 7.1;
 const NAME_GAP_IN_PIXELS = 5;
 const SPACING = 54;
 
+export function distinctPersonCount(people: ReadonlyArray<Pick<PlacedPerson, 'id'>>): number {
+  return new Set(people.map(({ id }) => id)).size;
+}
+
 export function parentSide(id: string, parentId: string): SceneSide {
   return personOf(id).father === parentId ? SceneSide.FATHER : SceneSide.MOTHER;
 }

@@ -25,6 +25,11 @@ const mapReferences = [
   { name: 'Longe', position: [70, 100], scale: 1 },
 ] as const;
 
+function lastScale(): number {
+  const { calls } = pageCanvas('journey');
+  return Number(calls.findLast(({ name }) => name === 'scale')?.values[0]);
+}
+
 function openPage(rootId: string, options: FakePageLook = {}): void {
   showFakePage(options);
   registerPageActions({ openPerson, openSuggestion });
@@ -113,11 +118,44 @@ test('moves the map with the finger only after the end', async () => {
   expect(pageElement('journey-title').textContent).toBe('Vale');
   pageElement('journey-skip').fire('click');
   await passTime(3000);
+  const scaleBefore = lastScale();
   canvas.calls.length = 0;
   canvas.fire('wheel', { clientX: 500, clientY: 300, deltaY: -100 });
   await passTime(100);
   const [first, ...others] = canvas.calls.filter(({ name }) => name === 'scale');
+  expect(lastScale()).toBeGreaterThan(scaleBefore);
   expect(others.at(-1)?.values).toStrictEqual(first?.values);
+});
+
+test('adds up the moves of the map made before the next frame', async () => {
+  openPage('child');
+  pageElement('journey-skip').fire('click');
+  await passTime(5000);
+  const canvas = pageCanvas('journey');
+  const scaleAfter = async (steps: ReadonlyArray<number>): Promise<number> => {
+    for (const deltaY of steps) {
+      canvas.fire('wheel', { clientX: 500, clientY: 300, deltaY });
+    }
+    await passTime(100);
+    return lastScale();
+  };
+  const once = await scaleAfter([-100]);
+  await scaleAfter([100]);
+  await expect(scaleAfter([-50, -50])).resolves.toBeCloseTo(once);
+});
+
+test('draws the still map again after a change of size', () => {
+  openPage('child', { isMotionReduced: true });
+  const canvas = pageCanvas('journey');
+  canvas.clientWidth = 500;
+  canvas.calls.length = 0;
+  canvas.fire('resize');
+  expect(canvas.width).toBe(1000);
+  expect(textsOn(canvas)).toContain(journeyTexts.ocean);
+  pressKey('Escape');
+  canvas.calls.length = 0;
+  canvas.fire('resize');
+  expect(canvas.calls).toStrictEqual([]);
 });
 
 test('asks for the missing place', async () => {

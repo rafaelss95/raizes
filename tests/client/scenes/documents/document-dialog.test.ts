@@ -7,6 +7,8 @@ import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
 import { documentTexts } from '#source/client/texts/documents-texts';
+import { MissingElementError } from '#source/errors/missing-element-error';
+import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 import {
   pageCanvas,
   pageElement,
@@ -19,6 +21,9 @@ import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 const openPerson = vi.fn<(id: string) => void>();
 const selectPerson = vi.fn<(id: string) => void>();
 const namedDocument = structuredClone(sampleDocument);
+const SECOND_SHEET_START = 1000;
+const SHEET_PLACE_INDEX = 5;
+const FINGER_START = 500;
 
 function nameLines(): void {
   const names = [{ end: 500, personId: 'grandfather', start: 100 }];
@@ -37,6 +42,19 @@ async function openPage(options: FakePageLook = {}): Promise<void> {
   startDocuments();
   pageAction('openDocument')('book');
   await passTime(1);
+}
+
+function drag(steps: ReadonlyArray<number>): void {
+  const canvas = pageCanvas('document');
+  canvas.fire('pointerdown', { clientX: FINGER_START, clientY: 300, pointerId: 1 });
+  for (const clientX of steps) {
+    canvas.fire('pointermove', { clientX, clientY: 300, pointerId: 1 });
+  }
+  canvas.fire('pointerup', { pointerId: 1 });
+}
+
+function lastDrawing(name: string): ReadonlyArray<unknown> | undefined {
+  return pageCanvas('document').calls.findLast((call) => call.name === name)?.values;
 }
 
 function lines(): ReadonlyArray<FakeElement> {
@@ -157,6 +175,82 @@ test('tells when a picture does not open and tries again', async () => {
   pressKey('Escape');
   await passTime(500);
   expect(pageElement('document').hidden).toBe(true);
+});
+
+test('ignores the pictures of an earlier opening', async () => {
+  await openPage();
+  pageElement('document-close').fire('click');
+  await passTime(500);
+  const older = Promise.withResolvers<undefined>();
+  vi.spyOn(FakeImage.prototype, 'decode').mockReturnValueOnce(older.promise);
+  pageAction('openDocument')('book');
+  pressKey('Escape');
+  pageAction('openDocument')('book');
+  await passTime(1);
+  expect(pageElement('document-status').textContent).toBe('');
+  older.reject(new MissingElementError('picture'));
+  await passTime(1);
+  expect(pageElement('document-status').textContent).toBe('');
+  expect(pageElement('document-skip').textContent).toBe(documentTexts.skip);
+});
+
+test('adds up the moves made before the next frame', async () => {
+  await openPage({ isMotionReduced: true });
+  await passTime(1000);
+  drag([FINGER_START - 40]);
+  await passTime(100);
+  const once = lastDrawing('translate');
+  drag([FINGER_START + 40]);
+  await passTime(100);
+  expect(lastDrawing('translate')).not.toStrictEqual(once);
+  drag([FINGER_START - 20, FINGER_START - 40]);
+  await passTime(100);
+  expect(lastDrawing('translate')).toStrictEqual(once);
+});
+
+test('keeps the page on the screen when a finger moves it', async () => {
+  await openPage();
+  await passTime(1000);
+  const last = lines().at(-1);
+  last?.fire('click');
+  await passTime(500);
+  drag([FINGER_START - 10]);
+  await passTime(100);
+  expect(pageElement('document').classList.contains('finished')).toBe(true);
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(SECOND_SHEET_START);
+  last?.fire('click');
+  await passTime(1000);
+  expect(pageElement('document').classList.contains('finished')).toBe(true);
+  pageElement('document-skip').fire('click');
+  await passTime(1000);
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(0);
+});
+
+test('finds a name in every passage of the page', async () => {
+  const [passage] = namedDocument.passages;
+  expect.assert(passage != null);
+  const empty = { ...passage, lines: [] };
+  setFamily({ ...sceneFamily, documents: [{ ...namedDocument, passages: [empty, passage] }] });
+  await openPage({ isMotionReduced: true });
+  await passTime(1000);
+  const canvas = pageCanvas('document');
+  for (let clientY = 0; clientY < canvas.clientHeight; clientY += 5) {
+    canvas.fire('pointerdown', { clientX: 300, clientY, pointerId: 1 });
+    canvas.fire('pointerup', { pointerId: 1 });
+  }
+  expect(openPerson).toHaveBeenCalledExactlyOnceWith('grandfather');
+});
+
+test('lights the passage that is read on a page with two', async () => {
+  const [first] = namedDocument.passages;
+  expect.assert(first != null);
+  const second = { ...first, box: [100, 700, 900, 900] } as const;
+  setFamily({ ...sceneFamily, documents: [{ ...namedDocument, passages: [first, second] }] });
+  await openPage();
+  await passTime(1000);
+  lines().at(-1)?.fire('click');
+  await passTime(500);
+  expect(lastDrawing('roundRect')).toStrictEqual([100, 700, 800, 200, expect.any(Number)]);
 });
 
 test('ignores a document that does not exist', async () => {

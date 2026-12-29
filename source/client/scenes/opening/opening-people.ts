@@ -4,6 +4,7 @@ import { widthInLetters } from '#source/client/page/text-width';
 import { fillCircle } from '#source/client/scenes/camera/canvas-frame';
 import { boldSerifFont, LABEL_COLOR } from '#source/client/scenes/camera/canvas-text';
 import { nightColors, sideColors } from '#source/client/scenes/opening/night-colors';
+import { openingDurations } from '#source/client/scenes/opening/opening-durations';
 import { endingAt, litnessAt } from '#source/client/scenes/opening/opening-view';
 
 const NAME_OUTLINE_COLOR = 'rgba(16,30,25,.78)';
@@ -15,7 +16,7 @@ export function drawPeople(painting: Painting): void {
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   for (const node of painting.scene.nodes.toSorted((one, other) => other.level - one.level)) {
-    const size = easeOutBack((painting.time - node.appearsAt) / 0.6);
+    const size = easeOutBack((painting.time - node.appearsAt) / openingDurations.reveal);
     if (painting.time < node.appearsAt || size <= 0) {
       continue;
     }

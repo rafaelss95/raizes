@@ -96,6 +96,9 @@ function listenToCanvas({ elements, film }: JourneyDialog): void {
       }
     },
   });
+  new ResizeObserver(() => {
+    film.measure();
+  }).observe(elements.canvas);
 }
 
 function openJourney(dialog: JourneyDialog): void {

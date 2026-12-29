@@ -92,8 +92,15 @@ export class JourneyFilm {
     };
   }
 
+  measure(): void {
+    this.#showStill();
+  }
+
   moveTo(camera: Camera): void {
     if (this.hasArrived) {
+      if (this.#camera != null) {
+        this.#camera = { ...camera, middle: this.#camera.middle };
+      }
       this.#flight = null;
       this.#freeCamera = camera;
       this.#showStill();

@@ -1,10 +1,18 @@
-import type { DocumentPassage, FamilyDocument } from '#source/client/family/family-types';
+import type {
+  DocumentPassage,
+  DocumentSheet,
+  FamilyDocument,
+} from '#source/client/family/family-types';
 import type { Point } from '#source/client/motion/curves';
 import type { Camera, CameraFlight, PlacedCamera } from '#source/client/scenes/camera/camera';
 import type { CameraLimits } from '#source/client/scenes/camera/camera-gestures';
 import type { FramePace } from '#source/client/scenes/camera/frame-pace';
 import type { DocumentElements } from '#source/client/scenes/documents/document-page';
-import type { LinePlace, ReadingScript } from '#source/client/scenes/documents/reading-script';
+import type {
+  LinePlace,
+  ReadingScript,
+  ReadingStep,
+} from '#source/client/scenes/documents/reading-script';
 import type { LineBox } from '#source/client/scenes/documents/sheet-geometry';
 import { isMotionReduced } from '#source/client/page/dom';
 import { fitToScreen } from '#source/client/scenes/camera/camera';
@@ -22,7 +30,12 @@ import {
   lineStep,
   stepAt,
 } from '#source/client/scenes/documents/reading-script';
-import { lineEdgesAt, onSheet, sheetAt } from '#source/client/scenes/documents/sheet-geometry';
+import {
+  boxOnSheet,
+  lineEdgesAt,
+  onSheet,
+  sheetAt,
+} from '#source/client/scenes/documents/sheet-geometry';
 
 const FLIGHT_IN_MILLISECONDS = 650;
 const NAME_MARGIN_IN_PIXELS = 8;
@@ -39,6 +52,7 @@ export class DocumentReader {
   #lastFrame = 0;
   #pace: FramePace = { sharpness: 2, slowFrameCount: 0 };
   #request = 0;
+  #restingPlace: RestingPlace | null = null;
   #script: ReadingScript | null = null;
 
   constructor(elements: DocumentElements) {
@@ -76,24 +90,26 @@ export class DocumentReader {
     if (passage == null || line == null || step == null) {
       return;
     }
-    if (this.isFinished && passage.sheet === 0) {
+    if (this.isFinished && passage.sheet === this.#shownStep()?.sheetIndex) {
+      this.#restingPlace = { passageIndex, sheetIndex: passage.sheet };
       this.#flyTo(this.#lineView(passage, line.box));
       return;
     }
     this.#elapsed = step.startTime;
     this.#flight = null;
     this.#freeCamera = null;
+    this.#restingPlace = null;
     this.#wake();
   }
 
   limits(): CameraLimits | null {
-    const [sheet] = this.#familyDocument?.sheets ?? [];
+    const sheet = this.#shownSheet();
     if (sheet == null) {
       return null;
     }
     const screen = canvasSize(this.#elements.canvas);
     return {
-      box: sheet.page,
+      box: boxOnSheet(sheet, sheet.page),
       maximumWidth: fitToScreen(sheet.page, screen, 1.25).width,
       minimumWidth: 260,
     };
@@ -111,6 +127,13 @@ export class DocumentReader {
     if (this.#script == null) {
       return;
     }
+    const step = this.#shownStep();
+    if (step != null) {
+      this.#restingPlace = { passageIndex: step.passageIndex, sheetIndex: step.targetSheet };
+    }
+    if (this.#camera != null) {
+      this.#camera = { ...camera, middle: this.#camera.middle };
+    }
     this.#elapsed = Math.max(this.#elapsed, this.#script.total);
     this.#flight = null;
     this.#freeCamera = camera;
@@ -123,28 +146,33 @@ export class DocumentReader {
     this.#familyDocument = familyDocument;
     this.#flight = null;
     this.#freeCamera = null;
+    this.#restingPlace = null;
     this.#script = null;
     const { height, width } = prepareCanvas(canvas, this.#pace.sharpness);
     canvasContext(canvas).clearRect(0, 0, width, height);
   }
 
   personAt(point: Point): string | null {
-    const [sheet] = this.#familyDocument?.sheets ?? [];
-    const [passage] = this.#familyDocument?.passages ?? [];
-    if (this.#camera == null || sheet == null || passage == null) {
+    const sheet = this.#shownSheet();
+    if (this.#camera == null || sheet == null) {
       return null;
     }
     const { clientWidth } = this.#elements.canvas;
     const scale = clientWidth / this.#camera.width;
     const x = this.#camera.x + (point.x - clientWidth / 2) / scale - sheet.offset;
     const y = this.#camera.y + (point.y - this.#camera.middle) / scale;
-    return nameAt(passage, { x, y });
+    const { passages = [], sheets = [] } = this.#familyDocument ?? {};
+    const lines = passages.flatMap((passage) =>
+      sheets[passage.sheet] === sheet ? passage.lines : [],
+    );
+    return nameAt(lines, { x, y });
   }
 
   readAgain(): void {
     this.#elapsed = 0;
     this.#flight = null;
     this.#freeCamera = null;
+    this.#restingPlace = null;
     this.#elements.text.scrollTo({ top: 0 });
     this.#wake();
   }
@@ -192,7 +220,7 @@ export class DocumentReader {
     this.#lastFrame = now;
     this.#pace = adjustedPace(this.#pace, elapsed);
     this.#advance(elapsed);
-    const step = stepAt(script, this.#elapsed);
+    const step = this.#shownStep();
     if (step == null) {
       return;
     }
@@ -231,6 +259,20 @@ export class DocumentReader {
     });
   }
 
+  #shownSheet(): DocumentSheet | null {
+    const sheets = this.#familyDocument?.sheets ?? [];
+    return sheets[this.#shownStep()?.targetSheet ?? 0] ?? null;
+  }
+
+  #shownStep(): ReadingStep | null {
+    const step = this.#script == null ? null : stepAt(this.#script, this.#elapsed);
+    if (step == null || this.#restingPlace == null) {
+      return step;
+    }
+    const { passageIndex, sheetIndex } = this.#restingPlace;
+    return { ...step, passageIndex, sheetIndex, targetSheet: sheetIndex };
+  }
+
   #wake(): void {
     if (this.#request === 0 && this.#familyDocument != null) {
       this.#lastFrame = performance.now();
@@ -239,7 +281,7 @@ export class DocumentReader {
   }
 }
 
-function nameAt({ lines }: DocumentPassage, { x, y }: Point): string | null {
+function nameAt(lines: DocumentPassage['lines'], { x, y }: Point): string | null {
   for (const { box, names = [] } of lines) {
     const { bottom, top } = lineEdgesAt(box, x);
     const name = names.find(({ end, start }) => x > start && x < end);
@@ -249,3 +291,5 @@ function nameAt({ lines }: DocumentPassage, { x, y }: Point): string | null {
   }
   return null;
 }
+
+type RestingPlace = { passageIndex: number; sheetIndex: number };

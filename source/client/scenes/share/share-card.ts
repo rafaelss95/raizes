@@ -2,6 +2,7 @@ import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import { isViewer } from '#source/client/app/viewer';
 import { firstName } from '#source/client/family/names';
 import { drawOpeningFrame } from '#source/client/scenes/opening/opening-drawing';
+import { distinctPersonCount } from '#source/client/scenes/opening/opening-placement';
 import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
 import { ancestorCountText, ancestorsSentence, shareCopy } from '#source/client/texts/share-texts';
 
@@ -89,7 +90,7 @@ function openingPicture(id: string): OpeningPicture {
   const stage = { ...card, canvas: picture };
   const scene = buildOpeningScene(id, stage);
   drawOpeningFrame(scene, scene.arrival + SETTLED_TIME, stage);
-  return { ancestorCount: scene.nodes.length - 1, picture };
+  return { ancestorCount: distinctPersonCount(scene.nodes) - 1, picture };
 }
 
 function paintBackground(context: CanvasRenderingContext2D): void {

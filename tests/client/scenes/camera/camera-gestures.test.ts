@@ -62,6 +62,26 @@ test('tells a tap from a drag', () => {
   expect(change).toHaveBeenCalledExactlyOnceWith({ width: 100, x: 40, y: 50 });
 });
 
+test('keeps a tap that trembles less than a drag', () => {
+  showFakePage();
+  const canvas = pageCanvas('journey');
+  const change = vi.fn<(camera: Camera) => void>();
+  const tap = vi.fn<(point: Point) => void>();
+  addCameraGestures(canvasOf(elementOf('journey', HTMLElement)), {
+    camera: () => ({ middle: 300, width: 100, x: 50, y: 50 }),
+    change,
+    limits: () => limits,
+    tap,
+  });
+  canvas.fire('pointerdown', { clientX: 100, clientY: 0, pointerId: 1 });
+  for (const clientX of [101, 102, 103, 104]) {
+    canvas.fire('pointermove', { clientX, clientY: 0, pointerId: 1 });
+  }
+  canvas.fire('pointerup', { pointerId: 1 });
+  expect(tap).toHaveBeenCalledExactlyOnceWith({ x: 100, y: 0 });
+  expect(change).not.toHaveBeenCalled();
+});
+
 test('enlarges with two fingers', () => {
   showFakePage();
   const canvas = pageCanvas('journey');
@@ -75,7 +95,7 @@ test('enlarges with two fingers', () => {
   canvas.fire('pointerdown', { clientX: 400, clientY: 300, pointerId: 1 });
   canvas.fire('pointerdown', { clientX: 500, clientY: 300, pointerId: 2 });
   canvas.fire('pointermove', { clientX: 600, clientY: 300, pointerId: 2 });
-  expect(change).toHaveBeenCalledExactlyOnceWith({ width: 50, x: 50, y: 50 });
+  expect(change).toHaveBeenCalledExactlyOnceWith({ width: 50, x: 45, y: 50 });
   canvas.fire('pointermove', { clientX: 400, clientY: 300, pointerId: 2 });
   canvas.fire('pointercancel', { pointerId: 2 });
   expect(change).toHaveBeenCalledOnce();

@@ -17,6 +17,7 @@ import {
 import { MissingFamilyError } from '#source/errors/missing-family-error';
 import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
 
+const INSTANT_IN_SECONDS = 0.001;
 const screen = { height: 800, width: 1000 } as const;
 
 beforeEach(() => {
@@ -106,6 +107,17 @@ test('closes in on the place of each arrival', () => {
     const camera = journeyCamera(scene, cameras, stop.endTime - 0.001);
     expect(camera.x).toBeCloseTo(Number(cameras.stops[index]?.arrival.x));
   }
+});
+
+test('moves without a jump to a person who is already there', () => {
+  const scene = buildJourney('child');
+  const cameras = journeyCameras(scene, screen, 0);
+  const last = scene.stops.at(-1);
+  expect.assert(last?.isAlreadyThere === true);
+  const before = journeyCamera(scene, cameras, last.startTime - INSTANT_IN_SECONDS);
+  const after = journeyCamera(scene, cameras, last.startTime + INSTANT_IN_SECONDS);
+  expect(before.width).not.toBeCloseTo(Number(cameras.stops.at(-1)?.arrival.width));
+  expect(after.width).toBeCloseTo(before.width);
 });
 
 test('shows the ocean when no place is known', () => {

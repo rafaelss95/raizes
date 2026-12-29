@@ -1,5 +1,4 @@
 import type {
-  Box,
   DocumentLine,
   DocumentPassage,
   DocumentSheet,
@@ -8,7 +7,12 @@ import type {
 import type { Camera, ScreenSize } from '#source/client/scenes/camera/camera';
 import { clamp, smoothStep } from '#source/client/motion/easing';
 import { fitToScreen, interpolateCamera } from '#source/client/scenes/camera/camera';
-import { lineEdgesAt, onSheet, sheetAt } from '#source/client/scenes/documents/sheet-geometry';
+import {
+  boxOnSheet,
+  lineEdgesAt,
+  onSheet,
+  sheetAt,
+} from '#source/client/scenes/documents/sheet-geometry';
 
 const LINE_ARRIVAL_SHARE = 0.26;
 const MARK_PATTERN = /\|\w+/gu;
@@ -27,19 +31,26 @@ export function buildReadingScript(
   screen: ScreenSize,
 ): ReadingScript {
   const pageCamera = (index: number): Camera => sheetCamera(sheetAt(sheets, index), screen);
-  const plans: StepPlan[] = [{ camera: pageCamera(0), kind: StepKind.ARRIVE, seconds: 1.5 }];
+  const homePassageIndex = passages.findIndex(({ sheet }) => sheet === 0);
+  const plans: StepPlan[] = [
+    { camera: pageCamera(0), kind: StepKind.ARRIVE, passageIndex: homePassageIndex, seconds: 1.5 },
+  ];
   let sheetIndex = 0;
   for (const [passageIndex, passage] of passages.entries()) {
-    plans.push(...turnPlans(sheetIndex, passage.sheet, pageCamera(passage.sheet)));
+    plans.push(
+      ...turnPlans(sheetIndex, passage.sheet, { camera: pageCamera(passage.sheet), passageIndex }),
+    );
     sheetIndex = passage.sheet;
     const reading = passageReading(passage, sheetAt(sheets, sheetIndex), screen);
     plans.push(...passagePlans(reading, passage, passageIndex));
   }
-  plans.push(...turnPlans(sheetIndex, 0, pageCamera(0)));
+  plans.push(
+    ...turnPlans(sheetIndex, 0, { camera: pageCamera(0), passageIndex: homePassageIndex }),
+  );
   const [first] = passages;
   const camera =
     first == null ? pageCamera(0) : passageCamera(first, sheetAt(sheets, first.sheet), screen);
-  plans.push({ camera, kind: StepKind.PULL_BACK, seconds: 1.5 });
+  plans.push({ camera, kind: StepKind.PULL_BACK, passageIndex: homePassageIndex, seconds: 1.5 });
   return timedScript(plans);
 }
 
@@ -118,12 +129,8 @@ function onPaper(camera: Camera, { page }: DocumentSheet, { height, width }: Scr
   return highest < lowest ? { ...camera, y: clamp(camera.y, highest, lowest) } : camera;
 }
 
-function onSheetBox(sheet: DocumentSheet, [startX, startY, endX, endY]: Box): Box {
-  return [onSheet(sheet, startX), startY, onSheet(sheet, endX), endY];
-}
-
 function passageCamera({ box }: DocumentPassage, sheet: DocumentSheet, screen: ScreenSize): Camera {
-  return onPaper(fitToScreen(onSheetBox(sheet, box), screen, 1.06), sheet, screen);
+  return onPaper(fitToScreen(boxOnSheet(sheet, box), screen, 1.06), sheet, screen);
 }
 
 function passageReading(
@@ -131,7 +138,7 @@ function passageReading(
   sheet: DocumentSheet,
   screen: ScreenSize,
 ): PassageReading {
-  const [startX, , endX] = onSheetBox(sheet, passage.box);
+  const [startX, , endX] = boxOnSheet(sheet, passage.box);
   const share = screen.width < PHONE_WIDTH_IN_PIXELS ? 0.62 : 1.06;
   const width = Math.min(passageCamera(passage, sheet, screen).width, (endX - startX) * share);
   return { endX, screen, sheet, startX, width };
@@ -146,16 +153,17 @@ function passagePlans(
     camera: lineCamera(reading, line, 1),
     kind: StepKind.LINE,
     line: { lineIndex, passageIndex, start: lineCamera(reading, line, 0) },
+    passageIndex,
     seconds: lineSeconds(line),
   }));
   const [first] = plans;
   return first == null
     ? []
-    : [{ camera: first.line.start, kind: StepKind.APPROACH, seconds: 1.7 }, ...plans];
+    : [{ camera: first.line.start, kind: StepKind.APPROACH, passageIndex, seconds: 1.7 }, ...plans];
 }
 
 function sheetCamera(sheet: DocumentSheet, screen: ScreenSize): Camera {
-  return fitToScreen(onSheetBox(sheet, sheet.page), screen, 1.04);
+  return fitToScreen(boxOnSheet(sheet, sheet.page), screen, 1.04);
 }
 
 function stepShare({ endTime, startTime }: ReadingStep, time: number): number {
@@ -168,10 +176,11 @@ function timedScript(plans: ReadonlyArray<StepPlan>): ReadingScript {
   let startCamera = first?.camera ?? { width: 1, x: 0, y: 0 };
   let sheetIndex = 0;
   let total = 0;
-  for (const { camera, kind, line = null, seconds, targetSheet = sheetIndex } of plans) {
+  for (const { line = null, seconds, targetSheet = sheetIndex, ...plan } of plans) {
+    const { camera } = plan;
     const endTime = total + seconds;
     const start = { sheetIndex, startCamera, startTime: total };
-    steps.push({ ...start, camera, endTime, kind, line, targetSheet });
+    steps.push({ ...plan, ...start, endTime, line, targetSheet });
     sheetIndex = targetSheet;
     startCamera = camera;
     total = endTime;
@@ -179,8 +188,10 @@ function timedScript(plans: ReadonlyArray<StepPlan>): ReadingScript {
   return { steps, total };
 }
 
-function turnPlans(from: number, targetSheet: number, camera: Camera): ReadonlyArray<StepPlan> {
-  return from === targetSheet ? [] : [{ camera, kind: StepKind.TURN, seconds: 2.3, targetSheet }];
+function turnPlans(from: number, targetSheet: number, target: TurnTarget): ReadonlyArray<StepPlan> {
+  return from === targetSheet
+    ? []
+    : [{ ...target, kind: StepKind.TURN, seconds: 2.3, targetSheet }];
 }
 
 export type LinePlace = { lineIndex: number; passageIndex: number };
@@ -202,6 +213,7 @@ export type ReadingStep = {
   endTime: number;
   kind: StepKind;
   line: ReadLine | null;
+  passageIndex: number;
   sheetIndex: number;
   startCamera: Camera;
   startTime: number;
@@ -212,6 +224,9 @@ type StepPlan = {
   camera: Camera;
   kind: StepKind;
   line?: ReadingStep['line'];
+  passageIndex: number;
   seconds: number;
   targetSheet?: number;
 };
+
+type TurnTarget = { camera: Camera; passageIndex: number };

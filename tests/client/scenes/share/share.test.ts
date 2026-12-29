@@ -1,5 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
+import { pageAction } from '#source/client/app/page-actions';
+import { viewState } from '#source/client/app/view-state';
 import {
   ancestorCountText,
   ancestorsSentence,
@@ -107,6 +109,59 @@ test('closes and returns the focus to the button that opened it', async () => {
   await openShareOnNavigator();
   controlOf('share-modal').click();
   expect(controlOf('share-modal').hidden).toBe(true);
+});
+
+test('keeps the keyboard inside the card', async () => {
+  await openShare();
+  const save = controlOf('share-save');
+  const close = controlMatching('[data-element="share-modal"] [data-dismiss]');
+  pressPageKey('Tab');
+  expect(FakeElement.focused).toBe(close);
+  save.fire('keydown', { key: 'Tab', shiftKey: true });
+  expect(FakeElement.focused).toBe(save);
+});
+
+test('keeps the keyboard in the opening and in the card above it', async () => {
+  openWholePage({ isMotionReduced: true });
+  pageAction('showOpening')(vi.fn<() => void>());
+  const skip = controlOf('opening-skip');
+  skip.fire('keydown', { key: 'Tab', shiftKey: true });
+  expect(FakeElement.focused).toBe(skip);
+  pressPageKey('Tab');
+  expect(FakeElement.focused).toBe(controlOf('opening-share'));
+  controlOf('opening-share').click();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(FakeElement.focused).toBe(controlOf('share-save'));
+  pressPageKey('Tab');
+  expect(FakeElement.focused?.closest('[data-element="share-modal"]')).not.toBeNull();
+  pressPageKey('Escape');
+  expect(FakeElement.focused).toBe(controlOf('opening-share'));
+  controlOf('opening-end').hidden = true;
+  pressPageKey('Tab');
+  expect(FakeElement.focused).toBe(skip);
+  skip.click();
+  pressPageKey('Tab');
+  expect(FakeElement.focused).toBe(skip);
+});
+
+test('shows only the last card that was asked for', async () => {
+  openWholePage();
+  const waiting: BlobCallback[] = [];
+  const drawing = vi.spyOn(FakeCanvas.prototype, 'toBlob');
+  drawing.mockImplementation((receive) => {
+    waiting.push(receive);
+  });
+  await openShareOnNavigator();
+  viewState.rootId = 'companion';
+  await openShareOnNavigator();
+  viewState.rootId = 'child';
+  drawing.mockRestore();
+  const [older, newer] = waiting;
+  newer?.(FakeCanvas.picture);
+  await vi.advanceTimersByTimeAsync(1);
+  older?.(FakeCanvas.picture);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(controlOf('share-save')).toHaveProperty('download', shareFileName('fabio'));
 });
 
 type Share = (content: ShareData) => Promise<void>;

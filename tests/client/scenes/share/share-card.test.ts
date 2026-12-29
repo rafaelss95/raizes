@@ -6,6 +6,7 @@ import { MissingElementError } from '#source/errors/missing-element-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlMatching } from '#tests/client/controls/fakes/controls-page';
 import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
+import { familyWithPerson } from '#tests/support/scene-family';
 
 async function cardTexts(id: string): Promise<ReadonlyArray<string>> {
   const { canvas } = await drawnShareCard(id);
@@ -21,6 +22,13 @@ test('writes the count and the sentence over the picture', async () => {
   await expect(cardTexts('child')).resolves.toStrictEqual(['4', ancestorsSentence(4, 'Ana Clara')]);
   const { sentence } = await drawnShareCard('child');
   expect(sentence).toBe(`4 ${ancestorsSentence(4, 'Ana Clara')}`);
+});
+
+test('counts once an ancestor of both sides', async () => {
+  const changes = { father: 'grandfather', mother: 'grandmother' };
+  openWholePage({ family: familyWithPerson('mother', changes) });
+  setViewer(null);
+  await expect(cardTexts('child')).resolves.toContain('4');
 });
 
 test('writes only the sentence for who has no known ancestor', async () => {
