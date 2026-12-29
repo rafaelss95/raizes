@@ -1,0 +1,275 @@
+import type { Point } from '#source/client/motion/curves';
+import type { CanopyScope } from '#source/client/tree/canopy-scope';
+import type { Limb, PersonCluster, PlacedPerson } from '#source/client/tree/canopy-types';
+import type { LayoutEdge } from '#source/client/tree/layout-types';
+import { parentIds, siblingsWithoutParents } from '#source/client/family/relatives';
+import { bezierPoints } from '#source/client/motion/curves';
+import { isDirectRole } from '#source/client/tree/canopy-items';
+import { cardSize, groundHeight } from '#source/client/tree/canopy-measures';
+import { isLimbOpen, shownChildren } from '#source/client/tree/canopy-scope';
+import { LimbKind, PersonRole } from '#source/client/tree/canopy-types';
+
+const CURVE_STEPS = 22;
+const LOOSE_LIMB_WIDTH_IN_PIXELS = 5;
+
+export function canopyEdges(
+  placedPeople: ReadonlyArray<PlacedPerson>,
+  placedById: ReadonlyMap<string, PlacedPerson>,
+): ReadonlyArray<LayoutEdge> {
+  const toParents = placedPeople.flatMap(({ id, role }) =>
+    placedParents(id, placedById).map((parent) => ({
+      child: id,
+      isCollateral: !isDirectRole(role),
+      parent: parent.id,
+    })),
+  );
+  const toSiblings = placedPeople.flatMap((placed) =>
+    isDirectRole(placed.role)
+      ? looseSiblings(placed, placedPeople).map((sibling) => ({
+          child: sibling.id,
+          isCollateral: true,
+          parent: placed.id,
+        }))
+      : [],
+  );
+  return [toParents, toSiblings].flat();
+}
+
+export function canopyLimbs(scope: CanopyScope, items: CanopyItems): ReadonlyArray<Limb> {
+  const above = items.placedPeople.flatMap((placed) =>
+    isDirectRole(placed.role)
+      ? [looseSiblingLimbs(placed, items), parentLimbs(scope, placed, items)].flat()
+      : [],
+  );
+  const below = items.placedPeople.flatMap((placed) => childLimbs(scope, placed, items));
+  return [above, below].flat();
+}
+
+function childLimbs(
+  scope: CanopyScope,
+  placed: PlacedPerson,
+  { boxes, placedById }: CanopyItems,
+): ReadonlyArray<Limb> {
+  const { id, role, x, y } = placed;
+  const isRoot = role === PersonRole.ROOT;
+  if (role === PersonRole.PARTNER || (isDirectRole(role) && !isRoot)) {
+    return [];
+  }
+  const start = { x, y: (isRoot ? cardSize.height + groundHeight() : y + cardSize.height) - 4 };
+  const base: LimbBase = {
+    isFork: false,
+    isUnderground: isRoot || role === PersonRole.DESCENDANT,
+    parentId: id,
+  };
+  const box = boxes.find((cluster) => cluster.ownerId === id && cluster.y > y + 20);
+  if (box != null) {
+    const middle = { x: (start.x + box.x) / 2, y: (start.y + box.y) / 2 };
+    const points = [start, middle, { x: box.x, y: box.y + 6 }];
+    const [childId = id] = box.ids;
+    const width = isRoot ? 16 : 6;
+    return [{ ...base, childId, endWidth: 4, points, startWidth: width }];
+  }
+  return limbsToChildren(start, childrenFromAfar(scope, placed, placedById), base, isRoot);
+}
+
+function childrenFromAfar(
+  scope: CanopyScope,
+  { id, x }: PlacedPerson,
+  placedById: ReadonlyMap<string, PlacedPerson>,
+): ReadonlyArray<PlacedPerson> {
+  return shownChildren(scope, id)
+    .flatMap((child) => {
+      const placed = placedById.get(child);
+      const isLoose = placed == null || placed.isLeaf || !isBelow(placed.role);
+      return isLoose ? [] : [placed];
+    })
+    .toSorted((one, other) => Math.abs(other.x - x) - Math.abs(one.x - x));
+}
+
+function forkLimbs(
+  { id, x, y }: PlacedPerson,
+  parents: ReadonlyArray<PlacedPerson>,
+  thickness: number,
+): ReadonlyArray<Limb> {
+  const base = y - 28;
+  const middle = base - 22;
+  const fork = { childId: id, isFork: true, isUnderground: false };
+  return [
+    {
+      ...fork,
+      endWidth: thickness * 0.92,
+      parentId: id,
+      points: [
+        { x, y: y + 8 },
+        { x, y: y - 12 },
+        { x, y: base - 2 },
+      ],
+      startWidth: thickness,
+    },
+    ...parents.map((parent) => ({
+      ...fork,
+      endWidth: Math.max(3, thickness * 0.6),
+      parentId: parent.id,
+      points: bezierPoints(
+        [
+          { x, y: base + 2 },
+          { x, y: middle },
+          { x: parent.x, y: middle },
+          { x: parent.x, y: parent.y + parent.height - 4 },
+        ],
+        CURVE_STEPS,
+      ),
+      startWidth: thickness * 0.9,
+    })),
+  ];
+}
+
+function isBelow(role: PersonRole): boolean {
+  return role === PersonRole.DESCENDANT || role === PersonRole.GRANDCHILD;
+}
+
+function limbsToChildren(
+  start: Point,
+  children: ReadonlyArray<PlacedPerson>,
+  base: LimbBase,
+  isRoot: boolean,
+): ReadonlyArray<Limb> {
+  const { x } = start;
+  const [onlyChild] = children;
+  if (onlyChild != null && children.length === 1 && Math.abs(onlyChild.x - x) < 2) {
+    const middle = { x, y: (start.y + onlyChild.y) / 2 };
+    const points = [start, middle, { x: onlyChild.x, y: onlyChild.y + 6 }];
+    const width = isRoot ? 16 : 6;
+    return [{ ...base, childId: onlyChild.id, endWidth: 4, points, startWidth: width }];
+  }
+  return children.flatMap((child) => {
+    const link = { ...base, childId: child.id };
+    const fork = { x, y: child.y - 22 };
+    const points = [start, { x, y: (start.y + fork.y) / 2 }, fork];
+    return [
+      { ...link, endWidth: 5, points, startWidth: isRoot ? 14 : 6 },
+      sideLimb(fork, child, link, isRoot ? 10 : 5),
+    ];
+  });
+}
+
+function looseSiblingLimbs(
+  placed: PlacedPerson,
+  { placedPeople }: CanopyItems,
+): ReadonlyArray<Limb> {
+  const siblings = looseSiblings(placed, placedPeople);
+  if (siblings.length === 0) {
+    return [];
+  }
+  const { id, x, y } = placed;
+  const start = { x, y: y - 20 };
+  const base = { isFork: false, isUnderground: false, parentId: id };
+  const points = [{ x, y: y + 8 }, { x, y: y - 8 }, start];
+  return [
+    {
+      ...base,
+      childId: id,
+      endWidth: LOOSE_LIMB_WIDTH_IN_PIXELS,
+      points,
+      startWidth: LOOSE_LIMB_WIDTH_IN_PIXELS,
+    },
+    ...siblings.map((sibling) =>
+      sideLimb(start, sibling, { ...base, childId: sibling.id }, LOOSE_LIMB_WIDTH_IN_PIXELS),
+    ),
+  ];
+}
+
+function looseSiblings(
+  { id, level }: PlacedPerson,
+  placedPeople: ReadonlyArray<PlacedPerson>,
+): ReadonlyArray<PlacedPerson> {
+  const siblings = siblingsWithoutParents(id);
+  return placedPeople.filter(
+    (other) =>
+      other.role === PersonRole.COLLATERAL && other.level === level && siblings.includes(other.id),
+  );
+}
+
+function parentLimbs(
+  scope: CanopyScope,
+  placed: PlacedPerson,
+  items: CanopyItems,
+): ReadonlyArray<Limb> {
+  const { boxes, placedById } = items;
+  const { id, level, x, y } = placed;
+  const parents = placedParents(id, placedById);
+  const [parent] = parents;
+  if (parent == null || !isLimbOpen(scope, LimbKind.PARENTS, id, level)) {
+    return [];
+  }
+  const start = { x, y: y - 20 };
+  const thickness = Math.max(4, 22 * 0.66 ** level);
+  const sideWidth = Math.max(4, thickness * 0.42);
+  const base = { isFork: false, isUnderground: false, parentId: parent.id };
+  const toSiblings = siblingsFromAfar(placed, parents, items).flatMap((sibling) => {
+    const ofSibling = placedParents(sibling.id, placedById);
+    return ofSibling.some((other) => other.role === PersonRole.PARTNER)
+      ? forkLimbs(sibling, ofSibling, Math.max(5, thickness * 0.4))
+      : [sideLimb(start, sibling, { ...base, childId: sibling.id }, sideWidth)];
+  });
+  const toBoxes = boxes.flatMap((box) => {
+    const isOfSiblings = box.ids.some((one) => placedById.get(one)?.role === PersonRole.COLLATERAL);
+    return box.ownerId === id && isOfSiblings
+      ? [sideLimb(start, box, { ...base, childId: id }, sideWidth)]
+      : [];
+  });
+  return [toSiblings, toBoxes, forkLimbs(placed, parents, thickness)].flat();
+}
+
+function placedParents(
+  id: string,
+  placedById: ReadonlyMap<string, PlacedPerson>,
+): ReadonlyArray<PlacedPerson> {
+  return parentIds(id).flatMap((parent) => placedById.get(parent) ?? []);
+}
+
+function siblingsFromAfar(
+  { id, level, x }: PlacedPerson,
+  parents: ReadonlyArray<PlacedPerson>,
+  { placedPeople }: CanopyItems,
+): ReadonlyArray<PlacedPerson> {
+  const isSibling = (other: PlacedPerson): boolean =>
+    other.id !== id &&
+    parentIds(other.id).some((one) => parents.some((parent) => parent.id === one));
+  return placedPeople
+    .filter(
+      (other) =>
+        other.role === PersonRole.COLLATERAL &&
+        !other.isLeaf &&
+        other.level === level &&
+        isSibling(other),
+    )
+    .toSorted((one, other) => Math.abs(other.x - x) - Math.abs(one.x - x));
+}
+
+function sideLimb(start: Point, target: Point, link: LimbLink, thickness: number): Limb {
+  const direction = target.x < start.x ? -1 : 1;
+  const radius = Math.min(18, Math.abs(target.x - start.x));
+  const end = { x: target.x, y: target.y + 6 };
+  const turn = { x: target.x - direction * radius, y: start.y };
+  const curve = bezierPoints(
+    [turn, { x: target.x - direction * 4, y: start.y }, { x: target.x, y: start.y + 3 }, end],
+    CURVE_STEPS,
+  );
+  return {
+    ...link,
+    endWidth: Math.max(2.4, thickness * 0.55),
+    points: radius < 2 ? [start, end] : [start, turn, ...curve.slice(1)],
+    startWidth: thickness,
+  };
+}
+
+export type CanopyItems = {
+  boxes: ReadonlyArray<PersonCluster>;
+  placedById: ReadonlyMap<string, PlacedPerson>;
+  placedPeople: ReadonlyArray<PlacedPerson>;
+};
+
+type LimbBase = { isFork: boolean; isUnderground: boolean; parentId: string };
+
+type LimbLink = { childId: string; isFork: boolean; isUnderground: boolean; parentId: string };

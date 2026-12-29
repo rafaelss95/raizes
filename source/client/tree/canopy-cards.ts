@@ -1,0 +1,133 @@
+import type { Person } from '#source/client/family/family-types';
+import type { SplitName } from '#source/client/family/names';
+import type { Bud, PlacedPerson, Vacancy } from '#source/client/tree/canopy-types';
+import type { LayoutPosition } from '#source/client/tree/layout-types';
+import { viewState } from '#source/client/app/view-state';
+import { isBirthdayToday } from '#source/client/family/birthday-today';
+import { cardYears, shortCardYears } from '#source/client/family/card-dates';
+import { personOf } from '#source/client/family/family-store';
+import { kinshipLabel } from '#source/client/family/kinship';
+import { firstName, initials, splitName } from '#source/client/family/names';
+import { cssVariable, escapedHtml } from '#source/client/page/dom';
+import { widthInLetters } from '#source/client/page/text-width';
+import { cardCopy } from '#source/client/texts/card-texts';
+import { kinshipCopy } from '#source/client/texts/kinship-texts';
+import { treeCopy } from '#source/client/texts/tree-texts';
+import { isBudInBloom } from '#source/client/tree/canopy-buds';
+import { isRootRole } from '#source/client/tree/canopy-items';
+import { isLinesView, isMiniLevel } from '#source/client/tree/canopy-measures';
+import { CanopySide, PersonRole } from '#source/client/tree/canopy-types';
+import { cardDotHtml } from '#source/client/tree/card-dot';
+import { bloomHtml, flowerHtml } from '#source/client/tree/flower';
+
+const LONGEST_KINSHIP_LENGTH = 12;
+const MINI_FLAG = ' mini';
+const NEUTRAL_COLOR = '#57606a';
+const START_FLAG = ' start-person';
+
+export function budHtml(bud: Bud, positions: ReadonlyMap<string, LayoutPosition>): string {
+  const { isMini, isOpen, key, label, ownerId, x, y } = bud;
+  const name = escapedHtml(firstName(ownerId));
+  const flower = isBudInBloom(bud, positions)
+    ? flowerHtml({ moment: 400, size: 15, x: '0', y: '0' })
+    : '';
+  return `<button class="bud${isOpen ? ' open-state' : ''}${isMini ? MINI_FLAG : ''}" type="button" data-bud="${key}" aria-expanded="${isOpen}" aria-label="${treeCopy.budLabel(isOpen, label, name)}" style="left:${x}px;top:${y}px"><span aria-hidden="true">${isOpen ? '−' : '+'}</span>${isMini ? '' : label}${flower}</button>`;
+}
+
+export function cardHtml(placed: PlacedPerson): string {
+  const person = personOf(placed.id);
+  const { rootId } = viewState;
+  const label = kinshipLabel(rootId, placed.id);
+  const kinship = label === kinshipCopy.root ? treeCopy.shortRoot : label;
+  const name = escapedHtml(person.name);
+  const attributes = `role="button" tabindex="0" data-id="${person.id}" data-side="${markupSide(placed.role)}" data-family-side="${placed.side}" aria-label="${name}, ${escapedHtml(kinship)}" title="${name}" style="left:${placed.x - placed.width / 2}px;top:${placed.y}px"`;
+  return isLinesView()
+    ? pointHtml(person, placed, attributes)
+    : plaqueHtml(person, placed, attributes, kinship);
+}
+
+export function vacancyHtml({ childId, height, isFather, level, width, x, y }: Vacancy): string {
+  const parent = isFather ? treeCopy.father : treeCopy.mother;
+  const label = treeCopy.vacancyLabel(parent, escapedHtml(personOf(childId).name));
+  return `<button class="vacancy${isMiniLevel(level) ? MINI_FLAG : ''}" type="button" data-suggest="${childId}" aria-label="${label}" style="left:${x - width / 2}px;top:${y}px;width:${width}px;height:${height}px"><span>?</span></button>`;
+}
+
+function flowersHtml(id: string, isMini: boolean): string | null {
+  if (!isBirthdayToday(id)) {
+    return null;
+  }
+  const first = flowerHtml({ moment: 300, size: isMini ? 13 : 20, x: '84%', y: '14%' });
+  const others = [
+    flowerHtml({ moment: 420, size: 13, x: '100%', y: '38%' }),
+    flowerHtml({ moment: 520, size: 12, x: '60%', y: '-3%' }),
+  ];
+  return isMini ? first : [first, others].flat().join('');
+}
+
+function fullNameHtml({ givenName, surname }: SplitName): string {
+  const words = givenName.split(' ');
+  const lineWidths = [...words.keys()].map((index) => {
+    const rest = words.slice(index + 1);
+    return Math.max(
+      widthInLetters(words.slice(0, index + 1).join(' ')),
+      rest.length > 0 ? widthInLetters(rest.join(' ')) : 0,
+    );
+  });
+  const twoLineWidth = Math.min(...lineWidths).toFixed(2);
+  const textWidth = Math.max(...words.map((word) => widthInLetters(word))).toFixed(2);
+  const letterCount = Math.max(...words.map((word) => word.length));
+  return `<div class="given-name" style="--two-line-width:${twoLineWidth};--text-width:${textWidth};--letter-count:${letterCount}">${escapedHtml(givenName)}</div>${surnameHtml(surname)}`;
+}
+
+function markupSide(role: PersonRole): PersonRole {
+  const isGrandchild = role === PersonRole.GRANDCHILD;
+  return isGrandchild ? PersonRole.COLLATERAL : role;
+}
+
+function plaqueHtml(
+  person: Person,
+  { role, side }: PlacedPerson,
+  attributes: string,
+  kinship: string,
+): string {
+  const isLong = kinship.length > LONGEST_KINSHIP_LENGTH;
+  const kinshipText = isLong ? treeCopy.shortPartner(kinship) : kinship;
+  const flags = `${isRootRole(role) ? START_FLAG : ''}${person.isPlaceholder === true ? ' placeholder' : ''}`;
+  return `<div class="card plaque${flags}" ${attributes}><div class="avatar" style="background:${sideColor(side)}">${escapedHtml(initials(person.name))}</div><div class="kinship" style="--text-width:${widthInLetters(kinshipText).toFixed(2)}">${escapedHtml(kinshipText)}</div>${fullNameHtml(splitName(person))}<div class="years">${cardDotHtml(person)}<span>${escapedHtml(cardYears(person))}</span></div>${bloomHtml(person.id)}</div>`;
+}
+
+function pointHtml(
+  person: Person,
+  { level, role, side }: PlacedPerson,
+  attributes: string,
+): string {
+  const { givenName, surname } = splitName(person);
+  const isMini = isMiniLevel(level);
+  const isRoot = isRootRole(role);
+  const [firstWord = ''] = givenName.split(' ');
+  const flags = `${isMini ? MINI_FLAG : ''}${isRoot ? START_FLAG : ''}`;
+  const lastSurname = isMini ? (surname.split(' ').at(-1) ?? '') : surname;
+  const years = isMini ? pointYears(person) : cardYears(person);
+  return `<div class="card point${flags}" ${attributes}><div class="avatar" style="--color:${isRoot ? 'var(--text)' : sideColor(side)}">${escapedHtml(initials(person.name))}${flowersHtml(person.id, isMini) ?? ''}</div><div class="given-name">${escapedHtml(firstWord)}</div>${surnameHtml(lastSurname)}<div class="years">${escapedHtml(years)}</div></div>`;
+}
+
+function pointYears(person: Person): string {
+  const years = shortCardYears(person);
+  return years === cardCopy.shortDeceasedWithoutDate ? cardCopy.shortWithoutDate : years;
+}
+
+function sideColor(side: CanopySide): string {
+  switch (side) {
+    case CanopySide.FATHER:
+      return cssVariable('--father-side');
+    case CanopySide.MOTHER:
+      return cssVariable('--mother-side');
+    case CanopySide.ROOT:
+      return NEUTRAL_COLOR;
+  }
+}
+
+function surnameHtml(surname: string): string {
+  const width = Math.max(1, widthInLetters(surname)).toFixed(2);
+  return `<div class="surname" style="--text-width:${width}">${escapedHtml(surname)}</div>`;
+}

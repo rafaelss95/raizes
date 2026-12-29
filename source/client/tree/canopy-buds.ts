@@ -1,0 +1,135 @@
+import type { CanopyScope } from '#source/client/tree/canopy-scope';
+import type { Bud, PlacedPerson } from '#source/client/tree/canopy-types';
+import { isBirthdayToday } from '#source/client/family/birthday-today';
+import { personOf } from '#source/client/family/family-store';
+import {
+  ancestorDepths,
+  childIds,
+  isFemale,
+  parentIds,
+  partnerIds,
+} from '#source/client/family/relatives';
+import { treeCopy } from '#source/client/texts/tree-texts';
+import { isDirectRole, isRootRole } from '#source/client/tree/canopy-items';
+import {
+  cardSize,
+  groundHeight,
+  isMiniLevel,
+  openGenerationCount,
+} from '#source/client/tree/canopy-measures';
+import {
+  isLimbOpen,
+  shownChildren,
+  shownParents,
+  shownSiblings,
+} from '#source/client/tree/canopy-scope';
+import { budKey } from '#source/client/tree/canopy-store';
+import { LimbKind, PersonRole } from '#source/client/tree/canopy-types';
+
+export function canopyBuds(
+  scope: CanopyScope,
+  placedPeople: ReadonlyArray<PlacedPerson>,
+  placedById: ReadonlyMap<string, PlacedPerson>,
+): ReadonlyArray<Bud> {
+  return placedPeople.flatMap((placed) =>
+    [
+      isDirectRole(placed.role) ? budAbove(scope, placed) : [],
+      budBelow(scope, placed, placedById),
+    ].flat(),
+  );
+}
+
+export function isBudInBloom(
+  { isOpen, key, reach }: Bud,
+  positions: ReadonlyMap<string, unknown>,
+): boolean {
+  if (isOpen || key.startsWith(LimbKind.PARENTS)) {
+    return false;
+  }
+  const people = [...reach].flatMap((id) => [[id], parentIds(id)].flat());
+  return people.some((id) => !positions.has(id) && isBirthdayToday(id));
+}
+
+function budAbove(scope: CanopyScope, { id, level, x, y }: PlacedPerson): ReadonlyArray<Bud> {
+  const parents = shownParents(scope, id);
+  const siblings = shownSiblings(scope, id);
+  const areParentsOpen = isLimbOpen(scope, LimbKind.PARENTS, id, level);
+  const place = { ownerId: id, x, y: y - 20 };
+  const parentsBud = {
+    ...place,
+    isMini: isMiniLevel(level),
+    key: budKey(LimbKind.PARENTS, id),
+    label: parentsLabel(id, parents),
+  };
+  if (parents.length > 0 && !areParentsOpen) {
+    const ancestors = [...ancestorDepths(id).keys()].filter((ancestor) => ancestor !== id);
+    return [{ ...parentsBud, isOpen: false, reach: relativesBelow(ancestors) }];
+  }
+  if (siblings.length > 0) {
+    return [
+      {
+        ...place,
+        isMini: false,
+        isOpen: isLimbOpen(scope, LimbKind.SIBLINGS, id, level),
+        key: budKey(LimbKind.SIBLINGS, id),
+        label: treeCopy.siblingCount(
+          siblings.length,
+          siblings.every((sibling) => isFemale(sibling)),
+        ),
+        reach: relativesBelow(siblings),
+      },
+    ];
+  }
+  const canClose = parents.length > 0 && level + 1 >= openGenerationCount();
+  return canClose ? [{ ...parentsBud, isOpen: true, reach: new Set() }] : [];
+}
+
+function budBelow(
+  scope: CanopyScope,
+  { id, role, x, y }: PlacedPerson,
+  placedById: ReadonlyMap<string, PlacedPerson>,
+): ReadonlyArray<Bud> {
+  const children = shownChildren(scope, id);
+  if (!canShowChildren(role) || children.length === 0) {
+    return [];
+  }
+  const offset = isRootRole(role) ? groundHeight() / 2 : 12;
+  return [
+    {
+      isMini: false,
+      isOpen: children.some((child) => placedById.has(child)),
+      key: budKey(LimbKind.CHILDREN, id),
+      label: treeCopy.childCount(
+        children.length,
+        children.every((child) => isFemale(child)),
+      ),
+      ownerId: id,
+      reach: relativesBelow(children),
+      x,
+      y: y + cardSize.height + offset,
+    },
+  ];
+}
+
+function canShowChildren(role: PersonRole): boolean {
+  const isAncestor = isDirectRole(role) && !isRootRole(role);
+  return !isAncestor && role !== PersonRole.PARTNER;
+}
+
+function parentsLabel(id: string, parents: ReadonlyArray<string>): string {
+  const [first] = parents;
+  if (parents.length === 2) {
+    return treeCopy.parents;
+  }
+  return first === personOf(id).father ? treeCopy.father : treeCopy.mother;
+}
+
+function relativesBelow(ids: ReadonlyArray<string>): ReadonlySet<string> {
+  const reached = new Set(ids);
+  for (const id of reached) {
+    for (const relative of [childIds(id), partnerIds(id)].flat()) {
+      reached.add(relative);
+    }
+  }
+  return reached;
+}

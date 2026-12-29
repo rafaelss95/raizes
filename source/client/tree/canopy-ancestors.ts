@@ -1,0 +1,200 @@
+import type { CanopyScope } from '#source/client/tree/canopy-scope';
+import type { CanopyBlock } from '#source/client/tree/canopy-siblings';
+import type { CanopyItem, Ground, Vacancy } from '#source/client/tree/canopy-types';
+import { personOf } from '#source/client/family/family-store';
+import { siblingsWithoutParents } from '#source/client/family/relatives';
+import { generationBelow } from '#source/client/tree/canopy-descendants';
+import {
+  clearanceBetween,
+  isRootRole,
+  moveItems,
+  placedPerson,
+} from '#source/client/tree/canopy-items';
+import {
+  cardSize,
+  groundHeight,
+  isLinesView,
+  isMiniLevel,
+  itemGaps,
+  levelGap,
+  levelTop,
+  miniCardSize,
+  openGenerationCount,
+} from '#source/client/tree/canopy-measures';
+import {
+  hasAllBranches,
+  isLimbOpen,
+  shownChildren,
+  shownParents,
+  shownPartners,
+  sideRelativeCount,
+} from '#source/client/tree/canopy-scope';
+import {
+  addSiblings,
+  BlockSide,
+  itemsOf,
+  itemsOfUnits,
+  spreadUnits,
+} from '#source/client/tree/canopy-siblings';
+import { ItemKind, LimbKind, PersonRole } from '#source/client/tree/canopy-types';
+
+export function relativesBlock(scope: CanopyScope, climb: Climb): CanopyBlock {
+  const { direction, id, level, role } = climb;
+  const places = parentPlaces(scope, id, level);
+  const block = parentsBlock(scope, climb, places);
+  block.fixed.push(placedPerson({ id, level, role, x: 0 }));
+  if (level === 0) {
+    block.fixed.push(...itemsAroundRoot(scope, id));
+  }
+  const hasSiblings = places.length > 0 || siblingsWithoutParents(id).length > 0;
+  if (hasSiblings && isLimbOpen(scope, LimbKind.SIBLINGS, id, level)) {
+    const parents = places.flatMap((place) => place.id ?? []);
+    addSiblings(scope, block, { direction, id, level, parents });
+  }
+  return {
+    fixed: block.fixed,
+    left: spreadUnits(block, BlockSide.LEFT),
+    right: spreadUnits(block, BlockSide.RIGHT),
+  };
+}
+
+function coupleBlock(
+  scope: CanopyScope,
+  climb: Climb,
+  [firstPlace, secondPlace]: readonly [ParentPlace, ParentPlace],
+): CanopyBlock {
+  const first = placeBlock(scope, { ...climb, direction: -1 }, firstPlace);
+  const second = placeBlock(scope, { ...climb, direction: 1 }, secondPlace);
+  const isMini = isMiniLevel(climb.level + 1);
+  const coupleGap = isMini ? 2 : itemGaps.couple;
+  const firstItem = first.fixed.find((item) => isItemOfPlace(item, firstPlace));
+  const secondItem = second.fixed.find((item) => isItemOfPlace(item, secondPlace));
+  const closest = ((firstItem?.width ?? 0) + (secondItem?.width ?? 0)) / 2 + coupleGap;
+  const distance = clearanceBetween(itemsOf(first), itemsOf(second), closest, (left, right) => {
+    if (left === firstItem && right === secondItem) {
+      return coupleGap;
+    }
+    return isMiniItem(left) && isMiniItem(right) ? 0 : itemGaps.card;
+  });
+  moveItems(itemsOf(second), distance);
+  moveItems([itemsOf(first), itemsOf(second)].flat(), -distance / 2);
+  return {
+    fixed: [first.fixed, itemsOfUnits(first.right), itemsOfUnits(second.left), second.fixed].flat(),
+    left: first.left,
+    right: second.right,
+  };
+}
+
+function isItemOfPlace(item: CanopyItem, { childId, id, isFather }: ParentPlace): boolean {
+  switch (item.kind) {
+    case ItemKind.CLUSTER:
+    case ItemKind.GROUND:
+      return false;
+    case ItemKind.PERSON:
+      return item.id === id;
+    case ItemKind.VACANCY:
+      return id == null && item.childId === childId && item.isFather === isFather;
+  }
+}
+
+function isMiniItem(item: CanopyItem): boolean {
+  return 'level' in item && isMiniLevel(item.level);
+}
+
+function itemsAroundRoot(scope: CanopyScope, id: string): ReadonlyArray<CanopyItem> {
+  const partners = shownPartners(scope, id).map((partner, index) => {
+    const x = (index % 2 === 0 ? 1 : -1) * (cardSize.width + itemGaps.couple);
+    return placedPerson({ id: partner, level: 0, role: PersonRole.PARTNER, x }, { ownerId: id });
+  });
+  const ground: Ground = {
+    height: groundHeight() + 30,
+    kind: ItemKind.GROUND,
+    width: 200,
+    x: 0,
+    y: cardSize.height,
+  };
+  const isOpen = shownChildren(scope, id).length > 0 && isLimbOpen(scope, LimbKind.CHILDREN, id, 0);
+  const drop = groundHeight() + 46 - levelGap();
+  const role = PersonRole.DESCENDANT;
+  return [
+    partners,
+    ground,
+    isOpen ? generationBelow(scope, { drop, id, level: 0, role }) : [],
+  ].flat();
+}
+
+function parentPlaces(scope: CanopyScope, id: string, level: number): ReadonlyArray<ParentPlace> {
+  const { father, mother } = personOf(id);
+  if (isLinesView() && hasAllBranches(scope) && level + 1 < openGenerationCount()) {
+    return [
+      { childId: id, id: father ?? null, isFather: true },
+      { childId: id, id: mother ?? null, isFather: false },
+    ];
+  }
+  const parents = isLimbOpen(scope, LimbKind.PARENTS, id, level) ? shownParents(scope, id) : [];
+  return parents.map((parent) => ({ childId: id, id: parent, isFather: parent === father }));
+}
+
+function parentsBlock(
+  scope: CanopyScope,
+  climb: Climb,
+  [first, second]: ReadonlyArray<ParentPlace>,
+): CanopyBlock {
+  if (first == null) {
+    return { fixed: [], left: [], right: [] };
+  }
+  if (second == null) {
+    const direction = isRootRole(climb.role) ? 1 : climb.direction;
+    return placeBlock(scope, { ...climb, direction }, first);
+  }
+  return coupleBlock(
+    scope,
+    climb,
+    shouldSwap(scope, climb, [first, second]) ? [second, first] : [first, second],
+  );
+}
+
+function placeBlock(
+  scope: CanopyScope,
+  { direction, level, role }: Climb,
+  { childId, id, isFather }: ParentPlace,
+): CanopyBlock {
+  const parentLevel = level + 1;
+  const parentRole = isFather ? PersonRole.FATHER : PersonRole.MOTHER;
+  if (id != null) {
+    return relativesBlock(scope, {
+      direction,
+      id,
+      level: parentLevel,
+      role: isRootRole(role) ? parentRole : role,
+    });
+  }
+  const isMini = isMiniLevel(parentLevel);
+  const vacancy: Vacancy = {
+    childId,
+    height: isMini ? miniCardSize.height : cardSize.height,
+    isFather,
+    kind: ItemKind.VACANCY,
+    level: parentLevel,
+    width: isMini ? miniCardSize.width : cardSize.width,
+    x: 0,
+    y: levelTop(parentLevel),
+  };
+  return { fixed: [vacancy], left: [], right: [] };
+}
+
+function shouldSwap(
+  scope: CanopyScope,
+  { direction, role }: Climb,
+  [first, second]: readonly [ParentPlace, ParentPlace],
+): boolean {
+  if (isRootRole(role) || first.id == null || second.id == null) {
+    return false;
+  }
+  const difference = sideRelativeCount(scope, first.id) - sideRelativeCount(scope, second.id);
+  return direction > 0 ? difference > 0 : difference < 0;
+}
+
+type Climb = { direction: number; id: string; level: number; role: PersonRole };
+
+type ParentPlace = { childId: string; id: string | null; isFather: boolean };

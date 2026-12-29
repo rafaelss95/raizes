@@ -51,6 +51,7 @@ export type Family = {
   description: string;
   documents: ReadonlyArray<FamilyDocument>;
   hypotheses: ReadonlyArray<Hypothesis>;
+  indexedRecordYear: string;
   mapAreas: Readonly<Record<string, ReadonlyArray<string>>>;
   mapReferences: ReadonlyArray<MapReference>;
   meetings: ReadonlyArray<Meeting>;
@@ -129,6 +130,7 @@ export type Person = {
   places?: ReadonlyArray<PersonPlace>;
   proof: Proof;
   registry?: string;
+  searchNames?: ReadonlyArray<string>;
   sex?: Sex;
   shortBirth: string;
   shortDeath?: string;

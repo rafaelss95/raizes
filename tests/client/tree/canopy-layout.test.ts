@@ -1,0 +1,95 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+import { Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { setFamily } from '#source/client/family/family-store';
+import { treeCopy } from '#source/client/texts/tree-texts';
+import { growTo, isPersonInCanopy } from '#source/client/tree/canopy';
+import { canopyLayout } from '#source/client/tree/canopy-layout';
+import { budKey, chosenBuds } from '#source/client/tree/canopy-store';
+import { LimbKind } from '#source/client/tree/canopy-types';
+import { sampleFamily } from '#tests/support/sample-family';
+
+const allBranches = ['lago', 'bosque'];
+
+beforeEach(() => {
+  vi.stubGlobal('innerHeight', 950);
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  setFamily(sampleFamily);
+  viewState.branches = allBranches;
+  viewState.reach = Reach.DIRECT;
+  viewState.rootId = 'child';
+  viewState.view = ViewId.CANOPY;
+  chosenBuds().clear();
+});
+
+test('puts the parents above the start person, the father on the left', () => {
+  const layout = canopyLayout('child', Reach.DIRECT, allBranches);
+  const places = ['grandfather', 'father', 'child', 'mother'].flatMap(
+    (id) => layout.positions.get(id) ?? [],
+  );
+  expect(new Set(layout.personIds)).toStrictEqual(
+    new Set(['child', 'father', 'grandfather', 'grandmother', 'mother']),
+  );
+  const lefts = places.slice(1).map((place) => place.x);
+  expect(places).toHaveLength(4);
+  expect(lefts).toStrictEqual(lefts.toSorted((one, other) => one - other));
+  const tops = new Set(places.map((place) => place.y));
+  expect([...tops]).toStrictEqual([...tops].toSorted((one, other) => one - other));
+});
+
+test('keeps every card inside the world, without one over the other', () => {
+  const layout = canopyLayout('child', Reach.COMPLETE, allBranches);
+  const { placedPeople, worldHeight, worldWidth } = layout;
+  const overlaps = placedPeople.filter((one, index) =>
+    placedPeople
+      .slice(index + 1)
+      .some(
+        (other) =>
+          Math.abs(one.x - other.x) < (one.width + other.width) / 2 &&
+          Math.abs(one.y - other.y) < one.height,
+      ),
+  );
+  expect(overlaps).toStrictEqual([]);
+  const isInside = placedPeople.every((placed) => {
+    const isInsideAcross = placed.x > 0 && placed.x < worldWidth;
+    return isInsideAcross && placed.y > 0 && placed.y < worldHeight;
+  });
+  expect(isInside).toBe(true);
+  expect(new Set(layout.personIds)).toContain('half');
+});
+
+test('counts the closed siblings in a bud and grows to one of them', () => {
+  const { buds } = canopyLayout('child', Reach.DIRECT, allBranches);
+  const siblings = buds.find((bud) => bud.key === budKey(LimbKind.SIBLINGS, 'child'));
+  expect(siblings?.isOpen).toBe(false);
+  expect(siblings?.label).toBe(treeCopy.siblingCount(1, false));
+  expect(isPersonInCanopy('half')).toBe(false);
+  expect(growTo('half')).toBe(true);
+  expect(isPersonInCanopy('half')).toBe(true);
+});
+
+test('forgets the opened buds when the filters change', () => {
+  canopyLayout('child', Reach.DIRECT, allBranches);
+  chosenBuds().set(budKey(LimbKind.PARENTS, 'child'), false);
+  expect(canopyLayout('child', Reach.DIRECT, allBranches).personIds).toStrictEqual(['child']);
+  canopyLayout('child', Reach.SIBLINGS, allBranches);
+  expect(canopyLayout('child', Reach.DIRECT, allBranches).personIds).toContain('father');
+});
+
+test('hides who is outside the chosen branches', () => {
+  const { personIds } = canopyLayout('child', Reach.COMPLETE, ['bosque']);
+  expect(personIds).toContain('mother');
+  expect(personIds).not.toContain('grandfather');
+});
+
+test('shows a missing parent as an empty place in the lines', () => {
+  viewState.view = ViewId.LINES;
+  const { vacancies } = canopyLayout('child', Reach.DIRECT, allBranches);
+  const ofMother = vacancies.filter((vacancy) => vacancy.childId === 'mother');
+  const sides = ofMother.map((vacancy) => vacancy.isFather);
+  expect(sides).toStrictEqual([true, false]);
+});
+
+test('tells a couple that is not married', () => {
+  const { unions } = canopyLayout('aunt', Reach.COMPLETE, allBranches);
+  expect(unions).toContainEqual({ firstId: 'aunt', isPartnership: true, secondId: 'companion' });
+});
