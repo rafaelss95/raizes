@@ -24,6 +24,8 @@ function isDateToldByFamily({ proof }: Person, text = '', dateProof?: Proof): bo
 
 function proofTitle(proof: Proof): string {
   switch (proof) {
+    case Proof.BOOK:
+      return treeCopy.proofBook;
     case Proof.CERTIFICATE:
       return treeCopy.proofCertificate;
     case Proof.DOCUMENT:

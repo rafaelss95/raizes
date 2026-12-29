@@ -1,4 +1,5 @@
 export enum Proof {
+  BOOK = 'book',
   CERTIFICATE = 'certificate',
   DOCUMENT = 'document',
   FAMILY = 'family',
@@ -125,6 +126,7 @@ export type Person = {
   name: string;
   notes: ReadonlyArray<string>;
   origin?: Origin;
+  parentageProof?: Proof;
   partner?: string;
   place?: string;
   places?: ReadonlyArray<PersonPlace>;

@@ -32,14 +32,16 @@ export function factHtml(person: Person, field: FactField): string {
   return `${escapedHtml(fact)}${origin}`;
 }
 
-export function parentageHtml({ father, mother, proof }: Person): string {
+export function parentageHtml({ father, mother, parentageProof, proof }: Person): string {
   return father == null && mother == null
     ? ''
-    : originHtml(proof, panelCopy.parentage(proofText(proof)));
+    : originHtml(parentageProof ?? proof, panelCopy.parentage(proofText(parentageProof ?? proof)));
 }
 
 export function proofText(proof: Proof): string {
   switch (proof) {
+    case Proof.BOOK:
+      return panelCopy.proofBook;
     case Proof.CERTIFICATE:
       return panelCopy.proofCertificate;
     case Proof.DOCUMENT:

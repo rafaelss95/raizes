@@ -123,6 +123,7 @@ test('writes every other fact of a person', () => {
   expect(html).toContain(panelCopy.sources);
   expect(html).toContain('query=Vila%20%26%20Lago"');
   expect(html).toContain('<a href="https://example.com/a?b&amp;c"');
+  expect(html).toContain('<span class="site">Ver fonte ↗</span>');
   expect(panelHtml(changedFamily('aunt', { sources: ['Caderno'] }))).toContain(
     `<div class="detail-label">${panelCopy.source}</div>`,
   );

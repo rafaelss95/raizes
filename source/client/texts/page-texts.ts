@@ -50,7 +50,7 @@ export const pageCopy = {
   legendDeceased: 'Falecido(a)',
   legendDocument:
     'Verde: certidão civil ou imagem original lida (metade cinza: a data veio da família)',
-  legendFamily: 'Cinza: informado pela família (sem certidão ainda)',
+  legendFamily: 'Cinza: informado pela família ou por livro (sem certidão ainda)',
   legendFilters: 'Legenda de cores e filtros',
   legendHint:
     'Toque ou clique num item colorido para destacar os cartões correspondentes · toque de novo para limpar',

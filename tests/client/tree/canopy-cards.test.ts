@@ -35,6 +35,7 @@ test.each([
 
 test.each([
   { proof: Proof.CERTIFICATE, title: treeCopy.proofCertificate },
+  { proof: Proof.BOOK, title: treeCopy.proofBook },
   { proof: Proof.ORIGINAL, title: treeCopy.proofOriginal },
 ])('tells that $proof proves the dates too', ({ proof, title }) => {
   expect(dotTitle({ birthProof: proof, deathProof: proof, proof })).toBe(title);

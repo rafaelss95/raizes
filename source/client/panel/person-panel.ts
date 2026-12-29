@@ -14,6 +14,7 @@ import {
   linksWithoutDocument,
   personDocumentsHtml,
 } from '#source/client/scenes/documents/document-cards';
+import { sourceLinkText } from '#source/client/texts/documents-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { inlineFlowerHtml } from '#source/client/tree/flower';
 import { centerAbovePanel, restoreViewAfterPanel } from '#source/client/tree/viewport';
@@ -139,7 +140,7 @@ function headHtml(person: Person): string {
 function linksHtml(person: Person): string {
   const links = linksWithoutDocument(person).map(
     ({ address, title }) =>
-      `<a href="${escapedHtml(address)}" target="_blank" rel="noopener">${escapedHtml(title)}<span class="site">${panelCopy.linkSite}</span></a>`,
+      `<a href="${escapedHtml(address)}" target="_blank" rel="noopener">${escapedHtml(title)}<span class="site">${sourceLinkText(new URL(address).host)}</span></a>`,
   );
   const heading = (person.sources ?? []).length === 0 ? detailLineHtml(panelCopy.source, '') : '';
   return links.length === 0 ? '' : `${heading}<div class="links">${links.join('')}</div>`;

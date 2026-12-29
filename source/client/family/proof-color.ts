@@ -3,6 +3,8 @@ import { cssVariable } from '#source/client/page/dom';
 
 export function proofColor(proof: Proof): string {
   switch (proof) {
+    case Proof.BOOK:
+      return cssVariable('--text-faint');
     case Proof.CERTIFICATE:
       return cssVariable('--success');
     case Proof.DOCUMENT:

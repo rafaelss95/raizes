@@ -58,9 +58,13 @@ test('keeps a text with a second note whole', () => {
 test('says how the parents are known only when there is one', () => {
   expect(parentageHtml(personOf('companion'))).toBe('');
   expect(parentageHtml(personOf('child'))).toContain('Filiação: informado pela família');
+  expect(parentageHtml({ ...personOf('child'), parentageProof: Proof.BOOK })).toContain(
+    'Filiação: livro de genealogia',
+  );
 });
 
 test.each([
+  [Proof.BOOK, '--text-faint', panelCopy.proofBook],
   [Proof.CERTIFICATE, '--success', panelCopy.proofCertificate],
   [Proof.DOCUMENT, '--text-faint', panelCopy.proofFamily],
   [Proof.FAMILY, '--text-faint', panelCopy.proofFamily],

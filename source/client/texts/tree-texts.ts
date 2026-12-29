@@ -13,6 +13,7 @@ export const treeCopy = {
   mixedProof: 'Filiação em documento, data informada pela família',
   mother: 'Mãe',
   parents: 'Pais',
+  proofBook: 'Livro de genealogia (sem documento ainda)',
   proofCertificate: 'Certidão civil',
   proofFamily: 'Informado pela família (sem certidão ainda)',
   proofIndexed: 'Indexado (imagem restrita)',
