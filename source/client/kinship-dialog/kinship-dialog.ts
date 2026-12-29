@@ -1,0 +1,229 @@
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { currentStartPersonId } from '#source/client/app/start-person';
+import { ViewId, viewState } from '#source/client/app/view-state';
+import { isHidden } from '#source/client/context-menu/hidden';
+import { pathBetween } from '#source/client/family/kinship-path';
+import {
+  Slot,
+  peopleHtml,
+  resultHtml,
+  searchHtml,
+  slotHtml,
+} from '#source/client/kinship-dialog/kinship-html';
+import { kinshipPath } from '#source/client/kinship-dialog/kinship-path';
+import { copiedKinship } from '#source/client/kinship-dialog/kinship-sentence';
+import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
+import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { kinshipDialogCopy } from '#source/client/texts/kinship-dialog-texts';
+
+const SIDE_PADDING_IN_PIXELS = 32;
+const timing = {
+  figure: 480,
+  figureDelay: 200,
+  glow: 900,
+  glowDelay: 300,
+  line: 380,
+  lineDelay: 280,
+  sentence: 480,
+  sentenceStep: 90,
+  step: 260,
+};
+const pair: KinshipPair = { choosing: null, first: null, second: null };
+
+export function startKinshipDialog(): void {
+  const dialog = kinshipDialog();
+  const body = kinshipBody();
+  registerPageActions({ openKinship });
+  body.addEventListener('input', ({ target }) => {
+    const people = body.querySelector('.person-list');
+    if (target instanceof HTMLInputElement && people != null) {
+      people.innerHTML = peopleToChoose(target.value);
+    }
+  });
+  body.addEventListener('click', onBodyClick);
+  dialog.addEventListener('click', ({ target }) => {
+    if (target instanceof Element && (target === dialog || target.closest('[data-dismiss]'))) {
+      closeKinship();
+    }
+  });
+  document.addEventListener('keydown', ({ key }) => {
+    if (key === 'Escape') {
+      closeKinship();
+    }
+  });
+  addEventListener('resize', () => {
+    if (!isHidden(dialog) && pair.choosing == null) {
+      renderKinship();
+    }
+  });
+}
+
+export function closeKinship(): void {
+  kinshipDialog().hidden = true;
+}
+
+function animateResult(result: Element): void {
+  for (const [index, element] of result.querySelectorAll('.sentence, .return-kinship').entries()) {
+    element.animate(
+      [
+        { opacity: 0, transform: 'translateY(12px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      {
+        delay: index * timing.sentenceStep,
+        duration: timing.sentence,
+        easing: SMOOTH_EASING,
+        fill: 'backwards',
+      },
+    );
+  }
+  for (const line of result.querySelectorAll<SVGPathElement>('path[data-step]')) {
+    animateLine(line);
+  }
+  for (const figure of result.querySelectorAll<HTMLElement>('.path-person')) {
+    animateFigure(figure);
+  }
+}
+
+function animateFigure(figure: HTMLElement): void {
+  const delay = timing.figureDelay + Number(figure.dataset.step) * timing.step;
+  figure.animate(
+    [
+      { opacity: 0, transform: 'scale(.3)' },
+      { opacity: 1, transform: 'none' },
+    ],
+    { delay, duration: timing.figure, easing: SPRING_EASING, fill: 'backwards' },
+  );
+  if (figure.classList.contains('endpoint')) {
+    figure
+      .querySelector('.monogram')
+      ?.animate(
+        [
+          { boxShadow: '0 0 0 0 color-mix(in srgb, var(--color) 60%, transparent)' },
+          { boxShadow: '0 0 0 20px transparent' },
+        ],
+        { delay: delay + timing.glowDelay, duration: timing.glow, easing: 'ease-out' },
+      );
+  }
+}
+
+function animateLine(line: SVGPathElement): void {
+  line.setAttribute('pathLength', '1');
+  line.animate(
+    [
+      { strokeDasharray: '1 1', strokeDashoffset: line.dataset.reversed === 'true' ? '-1' : '1' },
+      { strokeDasharray: '1 1', strokeDashoffset: '0' },
+    ],
+    {
+      delay: timing.lineDelay + Number(line.dataset.step) * timing.step,
+      duration: timing.line,
+      easing: 'cubic-bezier(.5,0,.3,1)',
+      fill: 'backwards',
+    },
+  );
+}
+
+function choosePerson(id: string): void {
+  if (pair.choosing != null) {
+    pair[pair.choosing] = id;
+  }
+  pair.choosing = emptySlot();
+  renderKinship();
+}
+
+function chooseSlot(slot: Slot): void {
+  const isClosing = pair.choosing === slot && emptySlot() == null;
+  pair.choosing = isClosing ? null : slot;
+  renderKinship();
+}
+
+function copyKinship(): void {
+  if (pair.first == null || pair.second == null) {
+    return;
+  }
+  copySentence(copiedKinship(pair.first, pair.second)).catch(() => {
+    pageAction('showNotice')(kinshipDialogCopy.copyFailure);
+  });
+}
+
+async function copySentence(sentence: string): Promise<void> {
+  await navigator.clipboard.writeText(sentence);
+  pageAction('showNotice')(kinshipDialogCopy.copied);
+}
+
+function emptySlot(): Slot | null {
+  if (pair.first == null) {
+    return Slot.FIRST;
+  }
+  return pair.second == null ? Slot.SECOND : null;
+}
+
+function kinshipBody(): HTMLElement {
+  return elementOf('kinship-body', HTMLElement);
+}
+
+function kinshipDialog(): HTMLElement {
+  return elementOf('kinship-modal', HTMLElement);
+}
+
+function onBodyClick({ target }: Event): void {
+  const button = target instanceof Element ? target.closest('button') : null;
+  const slot = Object.values(Slot).find((name) => name === button?.dataset.choose);
+  const { goToPerson, person } = button?.dataset ?? {};
+  if (slot != null) {
+    chooseSlot(slot);
+  } else if (person != null) {
+    choosePerson(person);
+  } else if (goToPerson != null) {
+    closeKinship();
+    pageAction('openPerson')(goToPerson);
+  } else if (button?.id === 'copy-kinship') {
+    copyKinship();
+  }
+}
+
+function openKinship(id: string | null): void {
+  const isInFamily = viewState.view === ViewId.FAMILY;
+  const familyId = isInFamily ? viewState.focusedId : null;
+  const personInView = id ?? viewState.selectedId ?? familyId;
+  pair.first = currentStartPersonId();
+  pair.second = personInView === pair.first ? null : personInView;
+  pair.choosing = emptySlot();
+  kinshipDialog().hidden = false;
+  renderKinship();
+}
+
+function peopleToChoose(search: string): string {
+  const { choosing } = pair;
+  const isFirst = choosing === Slot.FIRST;
+  const other = isFirst ? pair.second : pair.first;
+  return peopleHtml(search, other, choosing == null ? null : pair[choosing]);
+}
+
+function renderKinship(): void {
+  const body = kinshipBody();
+  const slots = Object.values(Slot).map((slot) =>
+    slotHtml(slot, pair[slot], pair.choosing === slot),
+  );
+  body.innerHTML = `<div class="choices">${slots.join('')}</div>${restHtml(body.clientWidth) ?? ''}`;
+  body.scrollTop = 0;
+  const result = body.querySelector('.result');
+  if (result != null && !isMotionReduced()) {
+    animateResult(result);
+  }
+}
+
+function restHtml(width: number): string | null {
+  if (pair.choosing != null) {
+    return searchHtml(peopleToChoose(''));
+  }
+  if (pair.first == null || pair.second == null) {
+    return null;
+  }
+  const steps = pathBetween(pair.first, pair.second);
+  return resultHtml(pair.first, pair.second, kinshipPath(steps, width - SIDE_PADDING_IN_PIXELS));
+}
+
+type Chosen = { choosing: Slot | null };
+
+type KinshipPair = Chosen & Record<Slot, string | null>;

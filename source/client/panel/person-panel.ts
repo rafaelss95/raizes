@@ -1,0 +1,145 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
+import type { Person } from '#source/client/family/family-types';
+import { updateAddress } from '#source/client/app/address';
+import { pageAction } from '#source/client/app/page-actions';
+import { viewState } from '#source/client/app/view-state';
+import { isBirthdayToday } from '#source/client/family/birthday-today';
+import { findPerson } from '#source/client/family/family-store';
+import { kinshipWithName } from '#source/client/family/kinship';
+import { splitName } from '#source/client/family/names';
+import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
+import { detailLineHtml, personDetailsHtml } from '#source/client/panel/person-details';
+import {
+  linksWithoutDocument,
+  personDocumentsHtml,
+} from '#source/client/scenes/documents/document-cards';
+import { panelCopy } from '#source/client/texts/panel-texts';
+import { flowerHtml } from '#source/client/tree/flower';
+import { centerAbovePanel, restoreViewAfterPanel } from '#source/client/tree/viewport';
+
+const BIRTH_YEAR_PATTERN = /\d{2}\/\d{2}\/(?<year>\d{4})/u;
+const CENTER_DELAY_IN_MILLISECONDS = 30;
+const CLOSE_ICON =
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const CLOSE_MILLISECONDS = 280;
+const HIDDEN = 'hidden';
+const birthdayFlower = { moment: 100, size: 17, x: '0', y: '0' };
+
+export function closePanel(): void {
+  const panel = panelElement();
+  restoreViewAfterPanel();
+  panel.hidden = true;
+  setTimeout(() => {
+    clearClosedPanel();
+  }, CLOSE_MILLISECONDS);
+}
+
+export function panelHtml(person: Person): string {
+  return `${headHtml(person)}<div class="panel-body">${personDocumentsHtml(person.id)}${personDetailsHtml(person)}</div>${linksHtml(person)}${actionsHtml(person)}`;
+}
+
+export function renderPanel(): void {
+  const person = findPerson(viewState.selectedId);
+  if (person == null) {
+    closePanel();
+  } else {
+    const panel = panelElement();
+    panel.innerHTML = panelHtml(person);
+    panel.hidden = false;
+  }
+  updateAddress();
+}
+
+export function selectPerson(id: string): void {
+  viewState.selectedId = id;
+  renderPanel();
+  pageAction('updateHighlight')();
+  if (isPhone()) {
+    setTimeout(() => {
+      centerAbovePanel(id);
+    }, CENTER_DELAY_IN_MILLISECONDS);
+  }
+}
+
+export function startPersonPanel(): void {
+  panelElement().addEventListener('click', ({ target }) => {
+    if (target instanceof Element) {
+      answerClick(target);
+    }
+  });
+}
+
+function actionsHtml(person: Person): string {
+  const viewButton =
+    person.id === viewState.rootId
+      ? ''
+      : `<button class="button primary" type="button" id="view-from-here">${escapedHtml(panelCopy.viewAs(splitName(person).givenName))}</button>`;
+  return `<div class="panel-actions"><button class="button" type="button" id="suggest-from-panel">${panelCopy.suggest}</button><button class="button" type="button" id="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
+}
+
+function answerButton(id: string, selectedId: string): void {
+  switch (id) {
+    case 'copy-link':
+      pageAction('copyPersonLink')(selectedId);
+      break;
+    case 'suggest-from-panel':
+      pageAction('openSuggestion')(selectedId);
+      break;
+    case 'view-from-here':
+      pageAction('viewAs')(selectedId);
+      break;
+  }
+}
+
+function answerClick(target: Element): void {
+  const documentId = target.closest<HTMLElement>('[data-document]')?.dataset.document;
+  const relativeId = target.closest<HTMLElement>('[data-go-to]')?.dataset.goTo;
+  if (target.closest('#close-panel') != null) {
+    viewState.selectedId = null;
+    renderPanel();
+    pageAction('updateHighlight')();
+  } else if (documentId != null) {
+    pageAction('openDocument')(documentId);
+  } else if (relativeId != null) {
+    pageAction('openPerson')(relativeId);
+  } else if (viewState.selectedId != null) {
+    answerButton(target.id, viewState.selectedId);
+  }
+}
+
+function birthdayText({ shortBirth }: Person): string {
+  const year = BIRTH_YEAR_PATTERN.exec(shortBirth)?.groups?.year;
+  return year == null
+    ? panelCopy.birthdayToday
+    : panelCopy.ageToday(new Date().getFullYear() - numberFrom(year));
+}
+
+function clearClosedPanel(): void {
+  const panel = panelElement();
+  if (panel.hasAttribute(HIDDEN)) {
+    panel.innerHTML = '';
+  }
+}
+
+function headHtml(person: Person): string {
+  const { id, isDeceased, name } = person;
+  const mark = isDeceased === true ? panelCopy.deceasedMark : '';
+  const isBirthday = isBirthdayToday(id);
+  const flower = isBirthday ? flowerHtml(birthdayFlower) : '';
+  const birthday = isBirthday ? birthdayText(person) : '';
+  const role = kinshipWithName(viewState.rootId, id);
+  return `<div class="panel-head"><div><div class="panel-name">${mark}${escapedHtml(name)}</div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div></div><button class="button" type="button" id="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
+}
+
+function linksHtml(person: Person): string {
+  const links = linksWithoutDocument(person).map(
+    ({ address, title }) =>
+      `<a href="${escapedHtml(address)}" target="_blank" rel="noopener">${escapedHtml(title)}<span class="site">${panelCopy.linkSite}</span></a>`,
+  );
+  const heading = (person.sources ?? []).length === 0 ? detailLineHtml(panelCopy.source, '') : '';
+  return links.length === 0 ? '' : `${heading}<div class="links">${links.join('')}</div>`;
+}
+
+function panelElement(): HTMLElement {
+  return elementOf('person-panel', HTMLElement);
+}

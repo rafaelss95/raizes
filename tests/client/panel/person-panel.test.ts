@@ -1,0 +1,218 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { Person } from '#source/client/family/family-types';
+import { registerPageActions } from '#source/client/app/page-actions';
+import { viewState } from '#source/client/app/view-state';
+import { setViewer } from '#source/client/app/viewer';
+import { setFamily } from '#source/client/family/family-store';
+import {
+  closePanel,
+  panelHtml,
+  renderPanel,
+  selectPerson,
+  startPersonPanel,
+} from '#source/client/panel/person-panel';
+import { panelCopy } from '#source/client/texts/panel-texts';
+import { sampleFamily } from '#tests/support/sample-family';
+
+const EXPECTED_AGE = 25;
+const CLOSE_MILLISECONDS = 280;
+
+class FakeElement extends EventTarget {
+  readonly classList = { toggle: vi.fn<() => boolean>() };
+  readonly dataset: Record<string, string> = {};
+  readonly style = { transform: '' };
+  hidden = true;
+  id = '';
+  innerHTML = '';
+  matched = '';
+
+  closest(selector: string): FakeElement | null {
+    return selector === this.matched ? this : null;
+  }
+
+  hasAttribute(name: string): boolean {
+    return name === 'hidden' && this.hidden;
+  }
+}
+
+function changedFamily(id: string, changes: Partial<Person>): Person {
+  const people = sampleFamily.people.map((person) =>
+    person.id === id ? { ...person, ...changes } : person,
+  );
+  setFamily({ ...sampleFamily, people });
+  const changed = people.find((person) => person.id === id);
+  if (changed == null) {
+    throw new RangeError(id);
+  }
+  return changed;
+}
+
+function press(panel: FakeElement, target: Partial<FakeElement>): void {
+  const event = new Event('click');
+  Object.defineProperty(event, 'target', { value: Object.assign(new FakeElement(), target) });
+  panel.dispatchEvent(event);
+}
+
+function openPage(isNarrow: boolean): FakeElement {
+  const panel = new FakeElement();
+  const world = new FakeElement();
+  vi.stubGlobal('CSS', { escape: (text: string) => text });
+  vi.stubGlobal('Element', FakeElement);
+  vi.stubGlobal('HTMLElement', FakeElement);
+  vi.stubGlobal('document', {
+    documentElement: null,
+    querySelector: (selector: string) => (selector === '#world' ? world : panel),
+  });
+  vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (name: string): string => name }));
+  vi.stubGlobal('history', {
+    go: vi.fn<() => void>(),
+    pushState: vi.fn<() => void>(),
+    replaceState: vi.fn<() => void>(),
+  });
+  vi.stubGlobal('location', { origin: 'https://example.com', pathname: '/' });
+  vi.stubGlobal('matchMedia', () => ({ matches: isNarrow }));
+  return panel;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  setFamily(sampleFamily);
+  setViewer(null);
+  Object.assign(viewState, { rootId: 'child', selectedId: null });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+test('writes the family of a person', () => {
+  openPage(false);
+  const html = panelHtml(changedFamily('father', { partner: 'aunt' }));
+  expect(html).toContain('<div class="panel-role">Pai</div>');
+  expect(html).toContain('data-go-to="grandfather">Gil Lago Filho</button>');
+  expect(html).toContain('<div class="detail-label">Filhos</div>');
+  expect(html).toContain(`<div class="detail-label">${panelCopy.spouse}</div>`);
+  expect(html).toContain(`<div class="detail-label">${panelCopy.formerSpouse}</div>`);
+  expect(html).toContain(`<div class="detail-label">${panelCopy.companion.feminine}</div>`);
+  expect(html).toContain(panelCopy.viewAs('Beto'));
+});
+
+test('leaves out the button of the person the tree already starts from', () => {
+  openPage(false);
+  const html = panelHtml(changedFamily('child', {}));
+  expect(html).not.toContain('view-from-here');
+  expect(html).toContain('<div class="detail-label">Irmão</div>');
+});
+
+test('writes every other fact of a person', () => {
+  openPage(false);
+  const html = panelHtml(
+    changedFamily('mother', {
+      baptism: 'Capela',
+      details: [{ label: 'Ofício', text: 'Costura' }],
+      isMotherUndisclosed: true,
+      links: [{ address: 'https://example.com/a?b&c', title: 'Livro <1>' }],
+      notes: ['Primeira', 'Segunda'],
+      places: [{ label: 'Casa', place: 'Vila & Lago' }],
+      sources: ['Caderno', 'Livro'],
+    }),
+  );
+  expect(html).toContain(panelCopy.undisclosedMother);
+  expect(html).toContain('<div class="detail-label">Irmã</div>');
+  expect(html).toContain('<div class="detail-label"></div><div class="detail-value">Segunda</div>');
+  expect(html).toContain(panelCopy.sources);
+  expect(html).toContain('query=Vila%20%26%20Lago"');
+  expect(html).toContain('<a href="https://example.com/a?b&amp;c"');
+  expect(panelHtml(changedFamily('aunt', { sources: ['Caderno'] }))).toContain(
+    `<div class="detail-label">${panelCopy.source}</div>`,
+  );
+});
+
+test('tells what is unknown about a person', () => {
+  openPage(false);
+  const html = panelHtml(changedFamily('grandmother', { isDeceased: true }));
+  expect(html).toContain(`${panelCopy.deceasedMark}Helena`);
+  expect(html).toContain(panelCopy.unknownDeath);
+  expect(html).toContain(panelCopy.unknownBirth);
+  expect(html).toContain(panelCopy.unidentifiedFather);
+  expect(html).toContain(panelCopy.unidentifiedMother);
+});
+
+test('celebrates a birthday', () => {
+  openPage(false);
+  vi.setSystemTime('2026-03-02T12:00');
+  expect(panelHtml(changedFamily('child', {}))).toContain(panelCopy.ageToday(EXPECTED_AGE));
+  expect(panelHtml(changedFamily('child', { shortBirth: 'n. 02/03' }))).toContain(
+    panelCopy.birthdayToday,
+  );
+});
+
+test('opens on a person and closes with the view it found', () => {
+  const panel = openPage(true);
+  const updateHighlight = vi.fn<() => void>();
+  registerPageActions({ updateHighlight });
+  selectPerson('father');
+  vi.runAllTimers();
+  expect(panel.hidden).toBe(false);
+  expect(panel.innerHTML).toContain('Beto Lago');
+  closePanel();
+  expect(panel.hidden).toBe(true);
+  vi.advanceTimersByTime(CLOSE_MILLISECONDS);
+  expect(panel.innerHTML).toBe('');
+  expect(updateHighlight).toHaveBeenCalledOnce();
+});
+
+test('keeps the text of a panel that opens again while it closes', () => {
+  const panel = openPage(false);
+  viewState.selectedId = 'mother';
+  renderPanel();
+  closePanel();
+  renderPanel();
+  vi.runAllTimers();
+  expect(panel.innerHTML).toContain('Clara do Bosque');
+});
+
+test('answers each control of the panel', () => {
+  const panel = openPage(false);
+  const calls: string[] = [];
+  registerPageActions({
+    copyPersonLink: (id) => {
+      calls.push(`copy ${id}`);
+    },
+    openDocument: (id) => {
+      calls.push(`document ${id}`);
+    },
+    openPerson: (id) => {
+      calls.push(`person ${id}`);
+    },
+    openSuggestion: (id) => {
+      calls.push(`suggest ${String(id)}`);
+    },
+    updateHighlight: () => {
+      calls.push('highlight');
+    },
+    viewAs: (id) => {
+      calls.push(`view ${id}`);
+    },
+  });
+  startPersonPanel();
+  viewState.selectedId = 'mother';
+  press(panel, { dataset: { document: 'book' }, matched: '[data-document]' });
+  press(panel, { dataset: { goTo: 'aunt' }, matched: '[data-go-to]' });
+  press(panel, { id: 'suggest-from-panel' });
+  press(panel, { id: 'copy-link' });
+  press(panel, { id: 'view-from-here' });
+  press(panel, { id: 'world' });
+  press(panel, { matched: '#close-panel' });
+  press(panel, { id: 'copy-link' });
+  expect(calls).toStrictEqual([
+    'document book',
+    'person aunt',
+    'suggest mother',
+    'copy mother',
+    'view mother',
+    'highlight',
+  ]);
+  expect(viewState.selectedId).toBeNull();
+});

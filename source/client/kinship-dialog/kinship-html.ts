@@ -1,0 +1,87 @@
+import type { KinshipPath, PathPoint } from '#source/client/kinship-dialog/kinship-path';
+import { isViewer } from '#source/client/app/viewer';
+import { family, personOf } from '#source/client/family/family-store';
+import { monogramHtml } from '#source/client/family/monogram';
+import { nameWithSurname, shortPersonName } from '#source/client/family/names';
+import { comparePeople, isPersonMatch, personRowHtml } from '#source/client/family/people-list';
+import { kinshipSentence } from '#source/client/kinship-dialog/kinship-sentence';
+import { escapedHtml } from '#source/client/page/dom';
+import { kinshipDialogCopy } from '#source/client/texts/kinship-dialog-texts';
+
+const FIGURE_TOP = 28;
+const HALF = 0.5;
+
+export enum Slot {
+  FIRST = 'first',
+  SECOND = 'second',
+}
+
+export function peopleHtml(
+  search: string,
+  hiddenId: string | null,
+  chosenId: string | null,
+): string {
+  const rows = family()
+    .people.toSorted(comparePeople)
+    .flatMap(({ id }) =>
+      id !== hiddenId && isPersonMatch(id, search)
+        ? [
+            `<button class="person-option" type="button" data-person="${id}"${id === chosenId ? ' aria-current="true"' : ''}>${personRowHtml(id)}</button>`,
+          ]
+        : [],
+    );
+  return rows.length === 0 ? `<p>${kinshipDialogCopy.nobodyFound}</p>` : rows.join('');
+}
+
+export function resultHtml(firstId: string, secondId: string, path: KinshipPath): string {
+  const sentence = escapedHtml(kinshipSentence(secondId, firstId));
+  const returnSentence = escapedHtml(kinshipSentence(firstId, secondId));
+  return `<div class="result" aria-live="polite"><p class="sentence">${sentence}.</p><p class="return-kinship">${returnSentence}.</p>${pathHtml(path)}<button class="button" type="button" id="copy-kinship">${kinshipDialogCopy.copyText}</button></div>`;
+}
+
+export function searchHtml(people: string): string {
+  const { search } = kinshipDialogCopy;
+  return `<input id="kinship-search" type="search" placeholder="${search}" aria-label="${search}" autocomplete="off"><div class="person-list">${people}</div>`;
+}
+
+export function slotHtml(slot: Slot, id: string | null, isOpen: boolean): string {
+  const start = `<button class="choice${isOpen ? ' opened' : ''}${id == null ? ' empty' : ''}" type="button" data-choose="${slot}" aria-expanded="${isOpen}">`;
+  if (id == null) {
+    return `${start}<span class="monogram" aria-hidden="true">${kinshipDialogCopy.unknownPerson}</span><b>${kinshipDialogCopy.choosePerson}</b></button>`;
+  }
+  const name = isViewer(id) ? kinshipDialogCopy.you : nameWithSurname(id);
+  return `${start}${monogramHtml(id)}<b>${escapedHtml(name)}</b><small>${kinshipDialogCopy.change}</small></button>`;
+}
+
+function figureHtml(id: string, { left, step, top, width }: Figure, isEndpoint: boolean): string {
+  const person = personOf(id);
+  const name = isViewer(id) ? kinshipDialogCopy.you : shortPersonName(person);
+  return `<button class="figure path-person ${isEndpoint ? 'endpoint' : ''}" data-step="${step}" type="button" data-go-to-person="${id}" title="${escapedHtml(person.name)}" style="left:${left}px;top:${top}px;width:${width}px">${monogramHtml(id)}<b>${escapedHtml(name)}</b></button>`;
+}
+
+function figuresHtml(point: PathPoint, index: number, { points, stepX }: KinshipPath): string {
+  const { id, spouse } = point.step;
+  const figure = {
+    left: point.x - stepX * HALF,
+    step: index,
+    top: point.y - FIGURE_TOP,
+    width: stepX,
+  };
+  if (spouse == null) {
+    return figureHtml(id, figure, index === 0 || index === points.length - 1);
+  }
+  return `${figureHtml(id, { ...figure, left: point.x - stepX }, false)}${figureHtml(spouse, { ...figure, left: point.x }, false)}`;
+}
+
+function pathHtml(path: KinshipPath): string {
+  const width = String(path.width);
+  const strokes = path.strokes.map(
+    ({ isReversed, line, step }) =>
+      `<path data-reversed="${isReversed}" data-step="${step}" d="${line}" fill="none" stroke="var(--rule)" stroke-width="1.4" stroke-linejoin="round"/>`,
+  );
+  const figures = path.points.map((point, index) => figuresHtml(point, index, path));
+  const height = String(path.height);
+  return `<div class="kinship-path" style="height:${height}px"><svg width="${width}" height="${height}" aria-hidden="true">${strokes.join('')}</svg>${figures.join('')}</div>`;
+}
+
+type Figure = { left: number; step: number; top: number; width: number };
