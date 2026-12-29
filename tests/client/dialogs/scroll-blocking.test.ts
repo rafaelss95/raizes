@@ -1,5 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import type { ControlElement } from '#tests/client/controls/fakes/control-element';
+import { selectPerson } from '#source/client/panel/person-panel';
+import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
@@ -67,5 +69,30 @@ test('starts from the first move when the touch began before the dialog', () => 
     didBlock(controlOf('suggestion-message'), 'touchmove', touchAt({ clientX: 100, clientY: 80 })),
   ).toBe(false);
 });
+
+test('goes on with the form when a field inside it reached its end', () => {
+  startSampleControls();
+  openScrollableForm();
+  const field = controlOf('suggestion-message');
+  Object.assign(field.style, { overflowY: 'auto' });
+  Object.assign(field, { clientHeight: 100, scrollHeight: 500, scrollTop: 400 });
+  expect(didBlock(field, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(false);
+  Object.assign(controlOf('suggestion-box'), { scrollTop: 600 });
+  expect(didBlock(field, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(true);
+});
+
+test.each(['birthdays-body', 'document-text', 'kinship-body', 'start-list', 'timeline-scroll'])(
+  'scrolls %s over the open panel of a phone',
+  (id) => {
+    openWholePage({ isPhone: true });
+    selectPerson('father');
+    controlOf('person-panel').fire('mutation');
+    const area = controlOf(id);
+    Object.assign(area.style, { overflowY: 'auto' });
+    Object.assign(area, { clientHeight: 300, scrollHeight: 900 });
+    expect(didBlock(area, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(false);
+    expect(didBlock(controlOf('world'), 'wheel', { deltaX: 0, deltaY: 10 })).toBe(true);
+  },
+);
 
 type TouchPoint = { clientX: number; clientY: number };

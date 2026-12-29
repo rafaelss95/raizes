@@ -9,6 +9,7 @@ import { viewState } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
 import { isHidden } from '#source/client/controls/elements';
 import { showHint } from '#source/client/controls/messages';
+import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { family } from '#source/client/family/family-store';
 import { comparePeople, isPersonMatch, personRowHtml } from '#source/client/family/people-list';
 import { elementOf } from '#source/client/page/dom';
@@ -19,8 +20,10 @@ export function openStartPicker(): void {
     currentViewerId() == null ? startPickerCopy.whoAreYou : startPickerCopy.changePerson;
   searchField().value = '';
   drawPeople();
-  startDialog().hidden = false;
+  const dialog = startDialog();
+  dialog.hidden = false;
   listElement().scrollTop = 0;
+  focusDialog(dialog);
 }
 
 export function startStartPicker(): void {
@@ -42,7 +45,7 @@ export function startStartPicker(): void {
 }
 
 function choosePerson(id: string): void {
-  startDialog().hidden = true;
+  hideDialog();
   if (currentViewerId() == null) {
     rememberViewer(id);
   }
@@ -54,7 +57,7 @@ function choosePerson(id: string): void {
 }
 
 function closeStartPicker(): void {
-  startDialog().hidden = true;
+  hideDialog();
   showHint();
 }
 
@@ -75,6 +78,12 @@ function emptyMessage(): HTMLElement {
   const message = document.createElement('p');
   message.textContent = startPickerCopy.nobodyFound;
   return message;
+}
+
+function hideDialog(): void {
+  const dialog = startDialog();
+  dialog.hidden = true;
+  returnFocus(dialog);
 }
 
 function listElement(): HTMLElement {

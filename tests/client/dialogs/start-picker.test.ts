@@ -10,6 +10,7 @@ import {
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
+import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
 function listedPeople(): ReadonlyArray<string> {
   return controlsMatching('[data-element="start-list"] .person-option').map(
@@ -68,4 +69,14 @@ test('closes without a choice and shows the hint', () => {
   openStartPicker();
   pressPageKey('Escape');
   expect(dialog.hidden).toBe(true);
+});
+
+test('moves the focus into the dialog and gives it back', () => {
+  startSampleControls();
+  const opener = controlOf('filters-button');
+  opener.focus();
+  openStartPicker();
+  expect(FakeElement.focused).toBe(controlOf('start-modal'));
+  controlOf('start-dismiss').click();
+  expect(FakeElement.focused).toBe(opener);
 });

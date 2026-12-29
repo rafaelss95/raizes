@@ -7,6 +7,7 @@ import {
 } from '#source/client/page/areas';
 import { currentLayout, viewTransform } from '#source/client/tree/layout-store';
 import { centerOf } from '#source/client/views/center';
+import { drawnFan } from '#source/client/views/fan-store';
 import { isFanView } from '#source/client/views/shown-view';
 
 const EDGE_PIXELS = 20;
@@ -64,13 +65,20 @@ function sectorFaces(area: DOMRect): ReadonlyArray<IdentifiedFace> {
   const sectors = worldElement().querySelectorAll<SVGElement>('.sector[data-id]');
   return [...sectors].flatMap((element): ReadonlyArray<IdentifiedFace> => {
     const id = element.dataset.id ?? '';
-    const position = currentLayout()?.positions.get(id);
+    const position = sectorOf(element) ?? currentLayout()?.positions.get(id);
     if (position == null) {
       return [];
     }
     const place = { x: area.left + x + position.x * scale, y: area.top + y + position.y * scale };
     return [[id, { diameter: 30, element, ...place }]];
   });
+}
+
+function sectorOf(element: SVGElement): Point | undefined {
+  const { index, ring } = element.closest<SVGElement>('.fan-slice')?.dataset ?? {};
+  return drawnFan()?.sectors.find(
+    (sector) => String(sector.index) === index && String(sector.ring) === ring,
+  );
 }
 
 export type Face = { diameter: number; element: HTMLElement | SVGElement; x: number; y: number };

@@ -3,6 +3,7 @@ import type { Layout } from '#source/client/tree/layout-types';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { selectPerson } from '#source/client/panel/person-panel';
+import { miniCardSize } from '#source/client/tree/canopy-measures';
 import { currentLayout, viewTransform } from '#source/client/tree/layout-store';
 import {
   centerAbovePanel,
@@ -18,6 +19,7 @@ import {
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
 import { placeAt } from '#tests/client/scenes/fakes/place';
+import { wideFamily } from '#tests/support/wide-family';
 
 const PANEL_DELAY_IN_MILLISECONDS = 30;
 const start = { scale: 0.5, ...placeAt(7, 9) };
@@ -53,7 +55,9 @@ test('writes the place of the tree, with less detail from afar', () => {
   const world = controlOf('world');
   expect(world.style.transform).toBe('translate(10px,10px) scale(0.5)');
   expect(world.classList.contains('far')).toBe(true);
-  expect(world.classList.contains('no-animation')).toBe(false);
+  expect(world.classList.contains('still')).toBe(false);
+  moveView(0, 0, false);
+  expect(world.classList.contains('still')).toBe(true);
   focusOnPerson('father');
   expect(world.classList.contains('far')).toBe(false);
   expect(viewScale()).toBe(0.9);
@@ -160,6 +164,13 @@ test('moves the fan only when the panel hides the person', () => {
   Object.assign(viewTransform, placeAt(5000, 0));
   centerAbovePanel('father');
   expect(viewTransform.x).toBeLessThan(1000);
+});
+
+test('puts a small card of the lines in the middle of the screen', () => {
+  openWholePage({ family: wideFamily, search: '?view=lines' });
+  focusOnPerson('line-8');
+  const { top } = screenPlaceOf('line-8');
+  expect(top + (miniCardSize.height / 2) * viewTransform.scale).toBeCloseTo(300);
 });
 
 type ScreenPlace = { left: number; top: number };

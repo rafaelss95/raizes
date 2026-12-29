@@ -1,5 +1,6 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { FanLayout } from '#source/client/views/fan-layout';
+import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { treeArea } from '#source/client/controls/drawer-space';
@@ -94,6 +95,7 @@ export function startFanView(): void {
     pageAction('syncControls')();
     highlightFanFamilies();
     pageAction('updateFiltersBadge')();
+    updateAddress();
   });
 }
 

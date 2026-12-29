@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { viewState, ViewId } from '#source/client/app/view-state';
+import { viewTransform } from '#source/client/tree/layout-store';
 import { switchView } from '#source/client/views/switch-view';
 import { captureFaces, enterView, redrawWithMotion } from '#source/client/views/view-motion';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
@@ -9,8 +10,11 @@ import {
   controlOf,
   controlsMatching,
 } from '#tests/client/controls/fakes/controls-page';
+import { placeAt } from '#tests/client/scenes/fakes/place';
+import { familyWithPerson } from '#tests/support/scene-family';
 
 const FLIGHT_IN_MILLISECONDS = 1090;
+const SHIFT_IN_PIXELS = 500;
 
 function ghosts(): ReadonlyArray<FakeElement> {
   return controlsMatching('.ghosts .ghost');
@@ -81,4 +85,13 @@ test('draws a change of the filters with motion', () => {
   });
   expect(personIdsIn('[data-element="world"] .card')).not.toContain('grandfather');
   expect(ghosts().map(({ textContent }) => textContent)).toContain('AL');
+});
+
+test('takes the face of an ancestor of both sides from the sector on the screen', () => {
+  openWholePage({
+    family: familyWithPerson('mother', { father: 'grandfather' }),
+    search: '?view=fan',
+  });
+  Object.assign(viewTransform, placeAt(viewTransform.x + SHIFT_IN_PIXELS, viewTransform.y));
+  expect(captureFaces().get('grandfather')?.x).toBeGreaterThan(SHIFT_IN_PIXELS);
 });

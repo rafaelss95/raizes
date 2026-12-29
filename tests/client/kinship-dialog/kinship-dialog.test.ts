@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { WholePage, WholePageLook } from '#tests/client/app/fakes/whole-page';
+import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
@@ -17,6 +18,7 @@ import {
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
 import { closingPresses } from '#tests/client/controls/fakes/dialog-presses';
+import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const WAY_LENGTH = 3;
@@ -169,4 +171,19 @@ test('closes with its button, outside the content and with Escape', () => {
   pressPageKey('Enter');
   expect(dialog.hidden).toBe(false);
   expect(closingPresses('kinship-modal')).toStrictEqual([true, true, true]);
+});
+
+test('keeps the focus inside the dialog until it closes', () => {
+  openWholePage();
+  const opener = controlOf('filters-button');
+  opener.focus();
+  pageAction('openKinship')(null);
+  expect(FakeElement.focused).toBe(controlOf('kinship-modal'));
+  press('[data-person="grandfather"]');
+  expect(FakeElement.focused?.dataset.choose).toBe(Slot.SECOND);
+  press(`[data-choose="${Slot.FIRST}"]`);
+  expect(FakeElement.focused?.dataset.choose).toBe(Slot.FIRST);
+  expect(FakeElement.focused?.getAttribute('aria-expanded')).toBe('true');
+  pressPageKey('Escape');
+  expect(FakeElement.focused).toBe(opener);
 });

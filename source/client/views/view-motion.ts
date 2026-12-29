@@ -17,6 +17,7 @@ const FLIGHT_MILLISECONDS = 240;
 const appearance = { delay: 180, step: 35 };
 const fanDelays = { button: 90, families: 620, ring: 55 };
 const reveal = { maximum: 420, step: 42 };
+let groupObserver: IntersectionObserver | null = null;
 
 export { captureFaces } from '#source/client/views/faces';
 
@@ -67,6 +68,8 @@ export function redrawWithMotion(change: () => void): void {
 }
 
 export function revealGenerations(): void {
+  groupObserver?.disconnect();
+  groupObserver = null;
   if (isMotionReduced()) {
     return;
   }
@@ -86,6 +89,7 @@ export function revealGenerations(): void {
   for (const group of pane.querySelectorAll('.family-group')) {
     observer.observe(group);
   }
+  groupObserver = observer;
 }
 
 function unfoldFan(delayMilliseconds = 0): void {

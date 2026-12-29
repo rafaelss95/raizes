@@ -9,7 +9,7 @@ import {
 import { isScrollLocked } from '#source/client/dialogs/scroll-lock';
 
 const SCROLL_ROOT_SELECTOR =
-  '[data-element="filters-drawer"], [data-element="suggestion-modal"] .suggestion-box, [data-element="hypothesis-modal"] .suggestion-box, [data-element="hypotheses-modal"] .list-box, [data-element="sources-modal"] .list-box, [data-element="person-panel"], .select-popup, .legend-popup';
+  '[data-element="filters-drawer"], [data-element="suggestion-modal"] .suggestion-box, [data-element="hypothesis-modal"] .suggestion-box, .list-box, [data-element="person-panel"], [data-element="timeline-scroll"], [data-element="document-text"], .context-menu-list, .menu-list, .select-popup, .legend-popup';
 const blockingOptions = { capture: true, passive: false };
 let lastTouch: ScrollDistance | null = null;
 
@@ -46,9 +46,7 @@ function areaOf(element: Element, axis: ScrollAxis): ScrollArea {
 
 function blockOutsideScroll(event: Event, distance: ScrollDistance): void {
   const axis = scrollAxis(distance);
-  const area = scrollableArea(event, axis);
-  const length = lengthOn(axis, distance);
-  if (event.cancelable && (area == null || isPastEdge(length, area))) {
+  if (event.cancelable && !hasRoomToScroll(event, axis, lengthOn(axis, distance))) {
     event.preventDefault();
   }
 }
@@ -68,6 +66,22 @@ function blockTouch(event: TouchEvent): void {
     vertical: start.vertical - touch.clientY,
   });
   lastTouch = pointOf(touch);
+}
+
+function hasRoomToScroll(event: Event, axis: ScrollAxis, length: number): boolean {
+  const root = closestElement(event, SCROLL_ROOT_SELECTOR);
+  if (root == null) {
+    return false;
+  }
+  let element = event.target instanceof Element ? event.target : null;
+  while (element != null) {
+    const area = areaOf(element, axis);
+    if (isScrollable(overflowOf(element, axis), area) && !isPastEdge(length, area)) {
+      return true;
+    }
+    element = element === root ? null : element.parentElement;
+  }
+  return false;
 }
 
 function lengthOn(axis: ScrollAxis, distance: ScrollDistance): number {
@@ -96,20 +110,4 @@ function pointOf({ clientX, clientY }: Touch): ScrollDistance {
 function rememberTouch(event: TouchEvent): void {
   const touch = event.touches.item(0);
   lastTouch = isScrollLocked() && touch != null ? pointOf(touch) : null;
-}
-
-function scrollableArea(event: Event, axis: ScrollAxis): ScrollArea | null {
-  const root = closestElement(event, SCROLL_ROOT_SELECTOR);
-  if (root == null) {
-    return null;
-  }
-  let element = event.target instanceof Element ? event.target : null;
-  while (element != null) {
-    const area = areaOf(element, axis);
-    if (isScrollable(overflowOf(element, axis), area)) {
-      return area;
-    }
-    element = element === root ? null : element.parentElement;
-  }
-  return null;
 }

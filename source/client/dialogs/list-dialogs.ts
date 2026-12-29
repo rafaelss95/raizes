@@ -1,4 +1,5 @@
 import { isHidden } from '#source/client/controls/elements';
+import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
 import { elementOf } from '#source/client/page/dom';
 
@@ -16,6 +17,7 @@ export function openListDialog(id: string): void {
   dialog.hidden = false;
   dialog.querySelector('.dialog-body')?.scrollTo(0, 0);
   syncScrollLock();
+  focusDialog(dialog, openers.get(id));
 }
 
 export function returnToHypotheses(): void {
@@ -55,7 +57,7 @@ function closeListDialog(id: string): void {
   }
   dialog.hidden = true;
   syncScrollLock();
-  openers.get(id)?.focus({ preventScroll: true });
+  returnFocus(dialog);
 }
 
 function listenToOpener(buttonId: string, dialogId: string): void {

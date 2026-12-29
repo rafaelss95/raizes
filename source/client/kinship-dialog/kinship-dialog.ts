@@ -3,6 +3,7 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';
 import { isHidden } from '#source/client/context-menu/hidden';
+import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { pathBetween } from '#source/client/family/kinship-path';
 import {
   Slot,
@@ -60,7 +61,12 @@ export function startKinshipDialog(): void {
 }
 
 export function closeKinship(): void {
-  kinshipDialog().hidden = true;
+  const dialog = kinshipDialog();
+  if (isHidden(dialog)) {
+    return;
+  }
+  dialog.hidden = true;
+  returnFocus(dialog);
 }
 
 function animateResult(result: Element): void {
@@ -125,17 +131,21 @@ function animateLine(line: SVGPathElement): void {
 }
 
 function choosePerson(id: string): void {
-  if (pair.choosing != null) {
-    pair[pair.choosing] = id;
+  const { choosing } = pair;
+  if (choosing == null) {
+    return;
   }
+  pair[choosing] = id;
   pair.choosing = emptySlot();
   renderKinship();
+  focusSlot(pair.choosing ?? choosing);
 }
 
 function chooseSlot(slot: Slot): void {
   const isClosing = pair.choosing === slot && emptySlot() == null;
   pair.choosing = isClosing ? null : slot;
   renderKinship();
+  focusSlot(slot);
 }
 
 function copyKinship(): void {
@@ -157,6 +167,12 @@ function emptySlot(): Slot | null {
     return Slot.FIRST;
   }
   return pair.second == null ? Slot.SECOND : null;
+}
+
+function focusSlot(slot: Slot): void {
+  kinshipBody()
+    .querySelector<HTMLElement>(`[data-choose="${slot}"]`)
+    ?.focus({ preventScroll: true });
 }
 
 function kinshipBody(): HTMLElement {
@@ -190,8 +206,10 @@ function openKinship(id: string | null): void {
   pair.first = currentStartPersonId();
   pair.second = personInView === pair.first ? null : personInView;
   pair.choosing = emptySlot();
-  kinshipDialog().hidden = false;
+  const dialog = kinshipDialog();
+  dialog.hidden = false;
   renderKinship();
+  focusDialog(dialog);
 }
 
 function peopleToChoose(search: string): string {

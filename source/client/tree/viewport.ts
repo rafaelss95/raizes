@@ -12,7 +12,6 @@ import {
 } from '#source/client/page/areas';
 import { elementOf, isPhone } from '#source/client/page/dom';
 import { canopyFrame } from '#source/client/tree/canopy-framing';
-import { cardSize } from '#source/client/tree/canopy-measures';
 import { currentCanopy } from '#source/client/tree/canopy-store';
 import { currentLayout, viewTransform } from '#source/client/tree/layout-store';
 import { LayoutMode } from '#source/client/tree/layout-types';
@@ -47,7 +46,7 @@ export function centerAbovePanel(id: string): void {
     return;
   }
   const bounds = viewportElement().getBoundingClientRect();
-  const center = centerOf(layout, position);
+  const center = centerOf(id, position);
   const { scale, x } = viewTransform;
   const onScreen = x + center.x * scale;
   const isStill = layout.mode === LayoutMode.FAN && onScreen > 50 && onScreen < bounds.width - 50;
@@ -92,7 +91,7 @@ export function focusOnPerson(id: string): void {
     return;
   }
   const { height, width } = viewportElement().getBoundingClientRect();
-  const center = centerOf(layout, position);
+  const center = centerOf(id, position);
   const scale = Math.max(viewTransform.scale, 0.9);
   showView({ scale, x: width / 2 - center.x * scale, y: height / 2 - center.y * scale }, true);
 }
@@ -194,9 +193,9 @@ function adjustView(changes: Partial<ViewTransform>): void {
   }
 }
 
-function centerOf({ mode }: Layout, { x, y }: Point): Point {
-  const isCanopy = mode === LayoutMode.CANOPY;
-  return isCanopy ? { x: x + cardSize.width / 2, y: y + cardSize.height / 2 } : { x, y };
+function centerOf(id: string, { x, y }: Point): Point {
+  const placed = currentCanopy()?.placedPeople.findLast((person) => person.id === id);
+  return placed == null ? { x, y } : { x: placed.x, y: placed.y + placed.height / 2 };
 }
 
 function heightAbovePanel({ height, top }: DOMRect): number {

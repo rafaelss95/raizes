@@ -248,6 +248,9 @@ function tapAt({ x, y }: Point): void {
 }
 
 function zoomByWheel({ clientX, clientY, ctrlKey, deltaY }: WheelEvent): void {
+  if (deltaY === 0) {
+    return;
+  }
   const { left, top } = viewportElement().getBoundingClientRect();
   const step = ctrlKey ? 0.06 : 0.1;
   zoomAt(deltaY < 0 ? 1 + step : 1 - step, clientX - left, clientY - top);

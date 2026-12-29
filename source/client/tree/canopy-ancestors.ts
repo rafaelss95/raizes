@@ -103,7 +103,8 @@ function isMiniItem(item: CanopyItem): boolean {
 
 function itemsAroundRoot(scope: CanopyScope, id: string): ReadonlyArray<CanopyItem> {
   const partners = shownPartners(scope, id).map((partner, index) => {
-    const x = (index % 2 === 0 ? 1 : -1) * (cardSize.width + itemGaps.couple);
+    const place = Math.floor(index / 2) + 1;
+    const x = (index % 2 === 0 ? 1 : -1) * place * (cardSize.width + itemGaps.couple);
     return placedPerson({ id: partner, level: 0, role: PersonRole.PARTNER, x }, { ownerId: id });
   });
   const ground: Ground = {

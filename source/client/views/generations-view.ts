@@ -34,6 +34,8 @@ export function setGenerationsPerson(id: string | null): void {
 
 export function startGenerationsView(): void {
   const pane = readingPane();
+  pane.addEventListener('keydown', forgetLevel);
+  pane.addEventListener('pointerdown', forgetLevel);
   pane.addEventListener('touchstart', forgetLevel, { passive: true });
   pane.addEventListener('wheel', forgetLevel, { passive: true });
   pane.addEventListener('scroll', markGeneration, { passive: true });

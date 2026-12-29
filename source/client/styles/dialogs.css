@@ -115,6 +115,8 @@
 }
 
 .list-dialog {
+  outline: 0;
+
   @media (--phone) {
     align-items: end;
     padding: 0;

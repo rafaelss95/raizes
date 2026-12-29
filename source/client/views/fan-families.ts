@@ -53,7 +53,10 @@ export function isFanFamilyChosen(): boolean {
 
 export function toggleFanFamily(id: string): void {
   const { grandparents, isByBranch, litIds } = fanFamilies();
-  const toggled = litIds.includes(id) ? litIds.filter((other) => other !== id) : [...litIds, id];
+  const toggledFamily = isByBranch ? grandparents.filter((other) => isSameBranch(other, id)) : [id];
+  const toggled = litIds.includes(id)
+    ? litIds.filter((other) => !toggledFamily.includes(other))
+    : [...new Set([...litIds, ...toggledFamily])];
   const next = toggled.length > 0 ? toggled : grandparents;
   const isEveryone = next.length === grandparents.length;
   if (isByBranch) {
@@ -76,6 +79,11 @@ function familyName(id: string): string {
   const { givenName, surname } = splitName(personOf(id));
   const names = [branch == null ? '' : branchName(branch), viewCopy.withoutParticle(surname)];
   return names.find((name) => name.length > 0) ?? givenName;
+}
+
+function isSameBranch(first: string, second: string): boolean {
+  const branches = basePersonBranches(second);
+  return basePersonBranches(first).some((branch) => branches.includes(branch));
 }
 
 export type FanFamilies = {

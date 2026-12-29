@@ -8,6 +8,9 @@ import {
 export function trailTo(rootId: string, id: string): ReadonlyArray<string> {
   const trails = new Map<string, ReadonlyArray<string>>([[rootId, [rootId]]]);
   for (const [current, trail] of trails) {
+    if (trails.has(id)) {
+      break;
+    }
     const neighbors = [
       parentIds(current),
       partnerIds(current),

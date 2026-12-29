@@ -48,7 +48,7 @@ footer {
 }
 
 html {
-  @media (--desktop) {
+  @media (--desktop) and (--fits-tree) {
     --page-overflow: hidden;
   }
 

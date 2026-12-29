@@ -99,7 +99,7 @@ function sliceHtml(layout: FanLayout, sector: FanSector): string {
   const angle = ((startAngle - layout.startAngle) * 180) / Math.PI;
   const content =
     id == null ? emptySectorHtml(layout, sector) : personSectorHtml(layout, sector, id);
-  return `<g class="fan-slice" data-quarters="${quarters}" data-angle="${angle.toFixed(1)}" data-ring="${ring}" data-origin="${layout.center.x} ${layout.center.y}">${content}</g>`;
+  return `<g class="fan-slice" data-quarters="${quarters}" data-angle="${angle.toFixed(1)}" data-ring="${ring}" data-index="${index}" data-origin="${layout.center.x} ${layout.center.y}">${content}</g>`;
 }
 
 function yearsOf(id: string): string {

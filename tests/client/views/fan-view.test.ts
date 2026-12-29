@@ -123,3 +123,21 @@ test('draws six generations of ancestors with their names and years', () => {
   expect(shown).toContain('line-127');
   expect(controlMatching('[data-element="world"] textPath').textContent).not.toBe('');
 });
+
+test('writes the branches of the chosen family in the address', () => {
+  const { history } = openWholePage({ family: branchByGrandparent, search: '?view=fan' });
+  toggleFamily('grandmother');
+  expect(history.address.searchParams.get('branches')).toBe('lago');
+  toggleFamily('grandmother');
+  expect(history.address.searchParams.has('branches')).toBe(false);
+});
+
+test('turns a couple that began one branch on and off together', () => {
+  openWholePage({ family: wideFamily, search: '?view=fan' });
+  toggleFamily('line-4');
+  expect(viewState.branches).toStrictEqual(['duna']);
+  expect(litFamilies()).toStrictEqual(['line-6', 'line-7']);
+  toggleFamily('line-5');
+  expect(viewState.branches).toStrictEqual(['rocha', 'duna']);
+  expect(litFamilies()).toStrictEqual(['line-4', 'line-5', 'line-6', 'line-7']);
+});

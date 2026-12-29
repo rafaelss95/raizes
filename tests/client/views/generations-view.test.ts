@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { pageAction } from '#source/client/app/page-actions';
 import { ViewId } from '#source/client/app/view-state';
 import { selectPerson } from '#source/client/panel/person-panel';
 import { switchView } from '#source/client/views/switch-view';
@@ -39,13 +40,13 @@ function sections(): ReadonlyArray<FakeElement> {
   return controlsMatching('[data-element="reading-pane"] .generation');
 }
 
-function scrollTo(top: number): void {
+function scrollTo(top: number, gesture = 'wheel'): void {
   const pane = controlOf('reading-pane');
   Object.assign(pane, { clientHeight: 600, scrollHeight: 5000, scrollTop: top });
   for (const [index, section] of sections().entries()) {
     section.bounds = { ...section.bounds, top: index * SECTION_HEIGHT_IN_PIXELS - top };
   }
-  pane.fire('wheel');
+  pane.fire(gesture);
   pane.fire('scroll');
 }
 
@@ -112,4 +113,24 @@ test('gathers the brothers and the cousins of each generation by family', () => 
   expect(sisters.closest('.generation')?.textContent).toContain('filhas de Alma');
   expect(cousin.closest('.generation')).toBe(start.closest('.generation'));
   expect(cousin.closest('.generation')?.textContent).toContain('Primo');
+});
+
+test.each(['keydown', 'pointerdown'])(
+  'follows a scroll that begins with %s after a link',
+  (gesture) => {
+    const [first] = levels();
+    controlMatching(`[data-element="reading-pane"] [data-generation-link="${lastLevel()}"]`).fire(
+      'click',
+    );
+    scrollTo(0, gesture);
+    expect(currentLevels()).toStrictEqual([first]);
+  },
+);
+
+test('stops waiting for the families of the page before', () => {
+  const observer = FakeAppearanceObserver.last();
+  expect(observer?.observed.size).toBeGreaterThan(0);
+  pageAction('render')(true);
+  expect(FakeAppearanceObserver.last()).not.toBe(observer);
+  expect(observer?.observed.size).toBe(0);
 });

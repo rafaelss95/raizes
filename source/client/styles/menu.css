@@ -101,6 +101,9 @@
   border: 0.0625rem solid var(--border);
   border-radius: var(--radius-12);
   box-shadow: 0 0.5rem 1.75rem var(--black-20);
+  max-height: calc(100dvh - 4.25rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-6);
   position: absolute;
   right: 0;

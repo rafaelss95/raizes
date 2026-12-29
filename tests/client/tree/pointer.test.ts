@@ -211,3 +211,8 @@ test('keeps the panel when a second finger leaves a button over the tree', () =>
   expect(viewState.selectedId).toBe('father');
   finger('pointercancel', 1, 200, 200);
 });
+
+test('keeps the size when the wheel only goes sideways', () => {
+  controlOf('viewport').fire('wheel', { clientX: 100, clientY: 50, deltaX: 10, deltaY: 0 });
+  expect(viewTransform).toStrictEqual({ scale: 1, ...placeAt(100, 50) });
+});

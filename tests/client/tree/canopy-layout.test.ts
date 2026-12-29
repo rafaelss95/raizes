@@ -1,8 +1,10 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import type { Family, Person } from '#source/client/family/family-types';
 import type { CanopyLayout, PlacedPerson } from '#source/client/tree/canopy-types';
 import type { LayoutPosition } from '#source/client/tree/layout-types';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { growTo, isPersonInCanopy } from '#source/client/tree/canopy';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
@@ -11,6 +13,9 @@ import { LimbKind } from '#source/client/tree/canopy-types';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const allBranches = ['lago', 'bosque'];
+const CHAIN_LENGTH = 24;
+const chainIds = [...Array.from({ length: CHAIN_LENGTH }).keys()].map((index) => `chain-${index}`);
+const partners = ['companion', 'neighbor', 'traveler'];
 
 function isOver(one: PlacedPerson, other: PlacedPerson): boolean {
   const isOverAcross = Math.abs(one.x - other.x) < (one.width + other.width) / 2;
@@ -22,6 +27,31 @@ function placesOf(
   ids: ReadonlyArray<string>,
 ): ReadonlyArray<LayoutPosition> {
   return ids.flatMap((id) => positions.get(id) ?? []);
+}
+
+function chainFamily(): Family {
+  const people = chainIds.map((id, index) => stranger(id, { father: chainIds[index + 1] ?? '' }));
+  return { ...sampleFamily, branches: [], people };
+}
+
+function familyWithPartners(spouses: ReadonlyArray<string>): Family {
+  const people = [stranger('child', { spouses }), ...spouses.map((id) => stranger(id))];
+  return { ...sampleFamily, branches: [], people };
+}
+
+function stranger(id: string, changes: Partial<Person> = {}): Person {
+  return {
+    children: [],
+    generation: 1,
+    id,
+    links: [],
+    name: 'Ana Lago',
+    notes: [],
+    proof: Proof.FAMILY,
+    shortBirth: '',
+    spouses: [],
+    ...changes,
+  };
 }
 
 beforeEach(() => {
@@ -99,4 +129,22 @@ test('shows a missing parent as an empty place in the lines', () => {
 test('tells a couple that is not married', () => {
   const { unions } = canopyLayout('aunt', Reach.COMPLETE, allBranches);
   expect(unions).toContainEqual({ firstId: 'aunt', isPartnership: true, secondId: 'companion' });
+});
+
+test('gives each partner of the start person a place of their own', () => {
+  setFamily(familyWithPartners(partners));
+  const { placedPeople } = canopyLayout('child', Reach.DIRECT, allBranches);
+  const lefts = placedPeople.filter(({ id }) => partners.includes(id)).map((placed) => placed.x);
+  expect(lefts).toHaveLength(partners.length);
+  expect(new Set(lefts).size).toBe(partners.length);
+});
+
+test('knows whether the last turn of growing reached the person', () => {
+  setFamily(chainFamily());
+  viewState.rootId = 'chain-0';
+  const answers = chainIds.map((id) => {
+    chosenBuds().clear();
+    return growTo(id) === isPersonInCanopy(id);
+  });
+  expect(answers).not.toContain(false);
 });

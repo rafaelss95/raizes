@@ -118,7 +118,6 @@
 .search-result.best-result,
 .search-result:focus-visible {
   --search-result-background: var(--subtle);
-  outline: 0;
 }
 
 .search-result.none {
@@ -128,6 +127,11 @@
 
 .search-result:active:not(.none) {
   transform: scale(0.99);
+}
+
+.search-result:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: -0.125rem;
 }
 
 .search-result:hover:not(.best-result, :focus-visible) {

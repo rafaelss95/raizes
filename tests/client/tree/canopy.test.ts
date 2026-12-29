@@ -2,7 +2,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { growTo, isPersonInCanopy, renderCanopy, toggleBud } from '#source/client/tree/canopy';
-import { chosenBuds } from '#source/client/tree/canopy-store';
+import { chosenBuds, currentCanopy } from '#source/client/tree/canopy-store';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import {
@@ -16,6 +16,11 @@ import { wideFamily } from '#tests/support/wide-family';
 
 const FRAME_IN_MILLISECONDS = 20;
 const SIBLINGS_BUD = 'siblings:child';
+
+function screenLeftOf(id: string): number {
+  const left = currentCanopy()?.positions.get(id)?.x ?? Number.NaN;
+  return viewTransform.x + left * viewTransform.scale;
+}
 
 beforeEach(() => {
   openWholePage();
@@ -107,4 +112,21 @@ test('puts the cards on a phone inside its width', () => {
   openWholePage({ family: wideFamily, isPhone: true, search: '?reach=siblings' });
   expect(personIdsIn('[data-element="world"] .card')).toContain('brother');
   expect(viewTransform.scale).toBeGreaterThanOrEqual(0.84);
+});
+
+test('forgets the frame of a bud that closes before it comes', () => {
+  Object.assign(viewTransform, { scale: 1, ...placeAt(9999, 0) });
+  toggleBud(SIBLINGS_BUD);
+  toggleBud(SIBLINGS_BUD);
+  const closed = { ...viewTransform };
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(viewTransform).toStrictEqual(closed);
+});
+
+test('keeps the owner of a bud still between the small cards of the lines', () => {
+  openWholePage({ family: wideFamily, search: '?view=lines' });
+  const before = screenLeftOf('line-8');
+  toggleBud('parents:line-8');
+  expect(isPersonInCanopy('line-16')).toBe(true);
+  expect(screenLeftOf('line-8')).toBeCloseTo(before);
 });

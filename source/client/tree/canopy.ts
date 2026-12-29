@@ -47,7 +47,7 @@ export function growTo(id: string): boolean {
     }
     chosenBuds().set(bud.key, true);
   }
-  return false;
+  return isPersonInCanopy(id);
 }
 
 export function isPersonInCanopy(id: string): boolean {
@@ -175,7 +175,7 @@ function redrawAround(ownerId: string, before: CanopyLayout): void {
   const oldPlaces = placesOf(before);
   const places = placesOf(layout);
   const oldOrigin = oldPlaces.get(ownerId);
-  const origin = layout.positions.get(ownerId);
+  const origin = places.get(ownerId);
   const owner = layout.placedPeople.find((placed) => placed.id === ownerId);
   if (oldOrigin == null || origin == null || owner == null) {
     return;
@@ -190,7 +190,9 @@ function redrawAround(ownerId: string, before: CanopyLayout): void {
   const added = layout.placedPeople.filter((placed) => !oldPlaces.has(placed.id));
   if (added.length > 0) {
     requestAnimationFrame(() => {
-      showItems(added, owner);
+      if (currentCanopy() === layout) {
+        showItems(added, owner);
+      }
     });
   }
 }
