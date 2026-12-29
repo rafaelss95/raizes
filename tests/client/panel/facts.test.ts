@@ -62,7 +62,7 @@ test('says how the parents are known only when there is one', () => {
 
 test.each([
   [Proof.CERTIFICATE, '--success', panelCopy.proofCertificate],
-  [Proof.DOCUMENT, '--success', panelCopy.proofFamily],
+  [Proof.DOCUMENT, '--text-faint', panelCopy.proofFamily],
   [Proof.FAMILY, '--text-faint', panelCopy.proofFamily],
   [Proof.INDEXED, '--warning', panelCopy.proofIndexed],
   [Proof.ORIGINAL, '--success', panelCopy.proofOriginal],

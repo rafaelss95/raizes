@@ -1,4 +1,4 @@
-import type { CanopyScope } from '#source/client/tree/canopy-scope';
+import type { PlacedScope } from '#source/client/tree/ancestor-hosts';
 import type { Bud, PlacedPerson } from '#source/client/tree/canopy-types';
 import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { personOf } from '#source/client/family/family-store';
@@ -10,6 +10,7 @@ import {
   partnerIds,
 } from '#source/client/family/relatives';
 import { treeCopy } from '#source/client/texts/tree-texts';
+import { siblingsBeside } from '#source/client/tree/ancestor-hosts';
 import { isDirectRole, isRootRole } from '#source/client/tree/canopy-items';
 import {
   cardSize,
@@ -17,17 +18,12 @@ import {
   isMiniLevel,
   openGenerationCount,
 } from '#source/client/tree/canopy-measures';
-import {
-  isLimbOpen,
-  shownChildren,
-  shownParents,
-  shownSiblings,
-} from '#source/client/tree/canopy-scope';
+import { isLimbOpen, shownChildren, shownParents } from '#source/client/tree/canopy-scope';
 import { budKey } from '#source/client/tree/canopy-store';
 import { LimbKind, PersonRole } from '#source/client/tree/canopy-types';
 
 export function canopyBuds(
-  scope: CanopyScope,
+  scope: PlacedScope,
   placedPeople: ReadonlyArray<PlacedPerson>,
   placedById: ReadonlyMap<string, PlacedPerson>,
 ): ReadonlyArray<Bud> {
@@ -50,9 +46,9 @@ export function isBudInBloom(
   return people.some((id) => !positions.has(id) && isBirthdayToday(id));
 }
 
-function budAbove(scope: CanopyScope, { id, level, x, y }: PlacedPerson): ReadonlyArray<Bud> {
+function budAbove(scope: PlacedScope, { id, level, x, y }: PlacedPerson): ReadonlyArray<Bud> {
   const parents = shownParents(scope, id);
-  const siblings = shownSiblings(scope, id);
+  const siblings = siblingsBeside(scope, id);
   const areParentsOpen = isLimbOpen(scope, LimbKind.PARENTS, id, level);
   const place = { ownerId: id, x, y: y - 20 };
   const parentsBud = {
@@ -85,7 +81,7 @@ function budAbove(scope: CanopyScope, { id, level, x, y }: PlacedPerson): Readon
 }
 
 function budBelow(
-  scope: CanopyScope,
+  scope: PlacedScope,
   { id, role, x, y }: PlacedPerson,
   placedById: ReadonlyMap<string, PlacedPerson>,
 ): ReadonlyArray<Bud> {

@@ -1,9 +1,10 @@
 import type { Point } from '#source/client/motion/curves';
-import type { CanopyScope } from '#source/client/tree/canopy-scope';
+import type { PlacedScope } from '#source/client/tree/ancestor-hosts';
 import type { Limb, PersonCluster, PlacedPerson } from '#source/client/tree/canopy-types';
 import type { LayoutEdge } from '#source/client/tree/layout-types';
 import { parentIds, siblingsWithoutParents } from '#source/client/family/relatives';
 import { bezierPoints } from '#source/client/motion/curves';
+import { siblingsBeside } from '#source/client/tree/ancestor-hosts';
 import { isDirectRole } from '#source/client/tree/canopy-items';
 import { cardSize, groundHeight } from '#source/client/tree/canopy-measures';
 import { isLimbOpen, shownChildren } from '#source/client/tree/canopy-scope';
@@ -35,7 +36,7 @@ export function canopyEdges(
   return [toParents, toSiblings].flat();
 }
 
-export function canopyLimbs(scope: CanopyScope, items: CanopyItems): ReadonlyArray<Limb> {
+export function canopyLimbs(scope: PlacedScope, items: CanopyItems): ReadonlyArray<Limb> {
   const above = items.placedPeople.flatMap((placed) =>
     isDirectRole(placed.role)
       ? [looseSiblingLimbs(placed, items), parentLimbs(scope, placed, items)].flat()
@@ -46,7 +47,7 @@ export function canopyLimbs(scope: CanopyScope, items: CanopyItems): ReadonlyArr
 }
 
 function childLimbs(
-  scope: CanopyScope,
+  scope: PlacedScope,
   placed: PlacedPerson,
   { boxes, placedById }: CanopyItems,
 ): ReadonlyArray<Limb> {
@@ -73,7 +74,7 @@ function childLimbs(
 }
 
 function childrenFromAfar(
-  scope: CanopyScope,
+  scope: PlacedScope,
   { id, x }: PlacedPerson,
   placedById: ReadonlyMap<string, PlacedPerson>,
 ): ReadonlyArray<PlacedPerson> {
@@ -191,7 +192,7 @@ function looseSiblings(
 }
 
 function parentLimbs(
-  scope: CanopyScope,
+  scope: PlacedScope,
   placed: PlacedPerson,
   items: CanopyItems,
 ): ReadonlyArray<Limb> {
@@ -206,7 +207,7 @@ function parentLimbs(
   const thickness = Math.max(4, 22 * 0.66 ** level);
   const sideWidth = Math.max(4, thickness * 0.42);
   const base = { isFork: false, isUnderground: false, parentId: parent.id };
-  const toSiblings = siblingsFromAfar(placed, parents, items).flatMap((sibling) => {
+  const toSiblings = siblingsFromAfar(scope, placed, parents, items).flatMap((sibling) => {
     const ofSibling = placedParents(sibling.id, placedById);
     return ofSibling.some((other) => other.role === PersonRole.PARTNER)
       ? forkLimbs(sibling, ofSibling, Math.max(5, thickness * 0.4))
@@ -229,12 +230,14 @@ function placedParents(
 }
 
 function siblingsFromAfar(
+  scope: PlacedScope,
   { id, level, x }: PlacedPerson,
   parents: ReadonlyArray<PlacedPerson>,
   { placedPeople }: CanopyItems,
 ): ReadonlyArray<PlacedPerson> {
+  const beside = siblingsBeside(scope, id);
   const isSibling = (other: PlacedPerson): boolean =>
-    other.id !== id &&
+    beside.includes(other.id) &&
     parentIds(other.id).some((one) => parents.some((parent) => parent.id === one));
   return placedPeople
     .filter(

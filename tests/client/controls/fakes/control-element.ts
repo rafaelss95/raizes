@@ -91,6 +91,9 @@ export class ControlElement extends FakeElement {
   }
 
   override set innerHTML(markup: string) {
+    for (const child of this.children.toReversed()) {
+      detach(child);
+    }
     this.textContent = '';
     fillFromMarkup(this, markup, ControlElement.create);
   }

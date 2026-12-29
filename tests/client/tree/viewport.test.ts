@@ -3,7 +3,7 @@ import type { Layout } from '#source/client/tree/layout-types';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { selectPerson } from '#source/client/panel/person-panel';
-import { miniCardSize } from '#source/client/tree/canopy-measures';
+import { cardSize, miniCardSize } from '#source/client/tree/canopy-measures';
 import { currentLayout, viewTransform } from '#source/client/tree/layout-store';
 import {
   centerAbovePanel,
@@ -72,6 +72,17 @@ test('puts a person in the middle of the screen', () => {
   expect(left).toBeLessThan(500);
   expect(top).toBeGreaterThan(0);
   expect(top).toBeLessThan(600);
+});
+
+test.each([
+  { middle: 175, width: 730 },
+  { middle: 640, width: 1280 },
+])('leaves the person clear of the panel in $width pixels', ({ middle, width }) => {
+  Object.assign(controlOf('viewport').bounds, { width });
+  Object.assign(controlOf('person-panel'), { hidden: false, offsetWidth: 370 });
+  focusOnPerson('father');
+  const { left } = screenPlaceOf('father');
+  expect(left + (cardSize.width / 2) * viewTransform.scale).toBeCloseTo(middle);
 });
 
 test('fits the whole tree inside the screen', () => {

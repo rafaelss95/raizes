@@ -2,6 +2,7 @@ import type { Mock } from 'vitest';
 import { expect, test, vi } from 'vitest';
 import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { pageAction } from '#source/client/app/page-actions';
 import { readToldDates } from '#source/client/birthdays/told-dates';
 import {
   birthdayMessageText,
@@ -201,4 +202,12 @@ test('keeps an accepted date after the list is written again', async () => {
   resolve(Response.json({ [wireFields.isSuccessful]: true }));
   await vi.advanceTimersByTimeAsync(ANSWER_IN_MILLISECONDS);
   expect(readToldDates().get('father')).toStrictEqual(toldDate);
+});
+
+test('shows an accepted date on the list that opened in the meantime', async () => {
+  const resolve = await sendWithoutAnswer();
+  pageAction('openBirthdays')();
+  resolve(Response.json({ [wireFields.isSuccessful]: true }));
+  await vi.advanceTimersByTimeAsync(ANSWER_IN_MILLISECONDS);
+  expect(controlMatching('[data-by-date="father"]').textContent).toContain(toldDateText(toldDate));
 });

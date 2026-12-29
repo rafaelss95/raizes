@@ -59,6 +59,9 @@ async function addEmail(screen: AccessScreen): Promise<void> {
   }
   if (emails.size === 0) {
     await loadList(screen);
+    if (emails.size === 0) {
+      return;
+    }
   } else {
     const addedAt = new Date().toISOString();
     emails.set(email, { addedAt, addedBy: null, email, isAdministrator: false });

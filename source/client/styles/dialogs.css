@@ -125,5 +125,4 @@
 
 .modal-head {
   padding: 0 0 var(--space-8);
-  width: calc(100% + 0.375rem);
 }

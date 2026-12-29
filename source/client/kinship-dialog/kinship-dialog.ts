@@ -3,6 +3,7 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';
 import { isHidden } from '#source/client/context-menu/hidden';
+import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
 import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { pathBetween } from '#source/client/family/kinship-path';
 import {
@@ -43,16 +44,7 @@ export function startKinshipDialog(): void {
     }
   });
   body.addEventListener('click', onBodyClick);
-  dialog.addEventListener('click', ({ target }) => {
-    if (target instanceof Element && (target === dialog || target.closest('[data-dismiss]'))) {
-      closeKinship();
-    }
-  });
-  document.addEventListener('keydown', ({ key }) => {
-    if (key === 'Escape') {
-      closeKinship();
-    }
-  });
+  startDismissal(dialog, closeKinship);
   addEventListener('resize', () => {
     if (!isHidden(dialog) && pair.choosing == null) {
       renderKinship();

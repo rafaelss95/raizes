@@ -89,6 +89,14 @@ test.each([
   ]);
 });
 
+test('keeps the place that only one of the couple tells', () => {
+  setFamily(familyWith('grandmother', { marriage: '05/06/1955, Vila Nova/XX' }));
+  const marriages = collectFacts().filter(({ kind }) => kind === FactKind.MARRIAGE);
+  expect(marriages.map((marriage) => writtenFact(marriage))).toStrictEqual([
+    '5/6/1955 Vila Nova/XX',
+  ]);
+});
+
 test('does not choose between two partners', () => {
   setFamily(familyWith('father', { marriage: '05/06/1990' }));
   expect(collectFacts().some(({ year }) => year === 1990)).toBe(false);

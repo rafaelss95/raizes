@@ -30,7 +30,7 @@ export function startContextMenu(): void {
   addEventListener('resize', hideMenu);
 }
 
-function closeMenu(shouldReturnFocus: boolean): void {
+function closeMenu(): void {
   const element = menu();
   if (isHidden(element) || element.classList.contains('leaving')) {
     return;
@@ -54,7 +54,11 @@ function closeMenu(shouldReturnFocus: boolean): void {
       }
     });
   }
-  if (shouldReturnFocus && state.focusBeforeOpening?.isConnected === true) {
+  const { activeElement } = document;
+  if (activeElement instanceof HTMLElement) {
+    activeElement.blur();
+  }
+  if (state.focusBeforeOpening?.isConnected === true) {
     state.focusBeforeOpening.focus({ preventScroll: true });
   }
 }
@@ -105,7 +109,7 @@ function onKeyDown(event: KeyboardEvent): void {
   event.preventDefault();
   event.stopImmediatePropagation();
   if (isClosing) {
-    closeMenu(true);
+    closeMenu();
   } else {
     items[next ?? 0]?.focus();
   }
@@ -116,10 +120,10 @@ function onMenuClick({ target }: Event): void {
     target instanceof Element ? target.closest<HTMLElement>('[data-action]')?.dataset.action : null;
   const action = Object.values(PersonAction).find((candidate) => candidate === name);
   if (action != null && state.personId != null) {
-    closeMenu(false);
+    closeMenu();
     runPersonAction(action, state.personId);
   } else if (target === menu()) {
-    closeMenu(true);
+    closeMenu();
   }
 }
 

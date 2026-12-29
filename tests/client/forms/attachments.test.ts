@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { attachedFileNames } from '#source/client/forms/attachments';
 import {
   attachedFilesText,
   formCopy,
@@ -167,4 +168,14 @@ test('leaves out a file removed while the others are sent', async () => {
   rows().at(0)?.querySelector('button')?.fire('click');
   await passTime(0);
   expect(sentBody(request)).toMatchObject({ [wireFields.files]: [sentFile('two', picture)] });
+});
+
+test('knows a changed attachment even when the amount is the same', () => {
+  openForm(true);
+  attach(paper);
+  const before = attachedFileNames();
+  rows().at(0)?.querySelector('button')?.fire('click');
+  attach(picture);
+  expect(attachedFileNames()).toHaveLength(before.length);
+  expect(attachedFileNames()).not.toStrictEqual(before);
 });

@@ -129,8 +129,11 @@ function dateInput(form: HTMLFormElement, field: DateField): HTMLInputElement | 
 }
 
 function finish(form: HTMLFormElement, row: Element | null, id: string): void {
-  if (row != null) {
-    refreshRow(row, id);
+  const button =
+    document.querySelector(`[data-by-date="${CSS.escape(id)}"]`) ??
+    row?.querySelector('[data-by-date]');
+  if (button != null) {
+    refreshButton(button, id);
   }
   closeDateForm(form);
   if (!isMotionReduced()) {
@@ -147,12 +150,11 @@ function finish(form: HTMLFormElement, row: Element | null, id: string): void {
   }
 }
 
-function refreshRow(row: Element, id: string): void {
-  const button = row.querySelector('[data-by-date]');
-  const isExpanded = button?.getAttribute('aria-expanded') ?? 'false';
-  button?.insertAdjacentHTML('beforebegin', missingDateButtonHtml(id));
-  button?.remove();
-  row.querySelector('[data-by-date]')?.setAttribute('aria-expanded', isExpanded);
+function refreshButton(button: Element, id: string): void {
+  const isExpanded = button.getAttribute('aria-expanded') ?? 'false';
+  button.insertAdjacentHTML('beforebegin', missingDateButtonHtml(id));
+  button.previousElementSibling?.setAttribute('aria-expanded', isExpanded);
+  button.remove();
 }
 
 function rememberAuthor(form: HTMLFormElement, author: string): void {

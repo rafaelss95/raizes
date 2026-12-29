@@ -8,6 +8,7 @@ import {
   sendDate,
 } from '#source/client/birthdays/date-form';
 import { upcomingBirthdays } from '#source/client/birthdays/upcoming-birthdays';
+import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
 import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { dropLeaves } from '#source/client/motion/falling-leaves';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
@@ -34,16 +35,7 @@ export function startBirthdays(): void {
       sendDate(event.target);
     }
   });
-  dialog.addEventListener('click', ({ target }) => {
-    if (target instanceof Element && (target === dialog || target.closest('[data-dismiss]'))) {
-      closeBirthdays();
-    }
-  });
-  document.addEventListener('keydown', ({ key }) => {
-    if (key === 'Escape') {
-      closeBirthdays();
-    }
-  });
+  startDismissal(dialog, closeBirthdays);
   announceToday(new Date());
 }
 

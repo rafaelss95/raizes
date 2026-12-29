@@ -1,6 +1,6 @@
 import { isHidden } from '#source/client/controls/elements';
 import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
-import { attachmentCount } from '#source/client/forms/attachments';
+import { attachedFileNames } from '#source/client/forms/attachments';
 import { elementOf } from '#source/client/page/dom';
 
 const snapshots = new Map<string, string>();
@@ -26,7 +26,7 @@ export function formValues(form: string): string {
     const field = document.querySelector(`[data-element="${form}-${suffix}"]`);
     return isValueField(field) ? field.value : '';
   });
-  return JSON.stringify([...values, attachmentCount()]);
+  return JSON.stringify([...values, attachedFileNames()]);
 }
 
 export function rememberFormValues(form: string): void {

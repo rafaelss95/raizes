@@ -41,6 +41,10 @@ export function canopyDrawingHtml(layout: CanopyLayout): string {
     .join('');
 }
 
+export function isUncertainLink(parentId: string, childId: string): boolean {
+  return parentId !== childId && findPerson(parentId)?.proof === Proof.INDEXED;
+}
+
 export function unionEnds(
   { firstId, secondId }: Union,
   placedById: ReadonlyMap<string, PlacedPerson>,
@@ -58,7 +62,7 @@ function limbHtml(
   placedById: ReadonlyMap<string, PlacedPerson>,
   { limb: color }: InkPalette,
 ): string {
-  const isUncertain = parentId !== childId && findPerson(parentId)?.proof === Proof.INDEXED;
+  const isUncertain = isUncertainLink(parentId, childId);
   const line = points.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`);
   const [start = ''] = line;
   const ribbon = ribbonPath(

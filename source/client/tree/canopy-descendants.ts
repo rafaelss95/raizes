@@ -1,4 +1,4 @@
-import type { CanopyScope } from '#source/client/tree/canopy-scope';
+import type { PlacedScope } from '#source/client/tree/ancestor-hosts';
 import type { CanopyItem, PersonCluster } from '#source/client/tree/canopy-types';
 import {
   clearanceBetween,
@@ -17,11 +17,12 @@ import { ItemKind, LimbKind, PersonRole } from '#source/client/tree/canopy-types
 
 const LARGEST_LOOSE_FAMILY = 4;
 
-export function familyItems(scope: CanopyScope, unit: FamilyUnit): ReadonlyArray<CanopyItem> {
+export function familyItems(scope: PlacedScope, unit: FamilyUnit): ReadonlyArray<CanopyItem> {
   const { direction, drop = 0, id, level, role } = unit;
   const isDescendant = role === PersonRole.DESCENDANT;
   const y = levelTop(level) + drop;
-  const partners = shownPartners(scope, id).map((partner, index) =>
+  const besidePartners = shownPartners(scope, id).filter((partner) => !scope.hosts.has(partner));
+  const partners = besidePartners.map((partner, index) =>
     placedPerson(
       {
         id: partner,
@@ -34,7 +35,7 @@ export function familyItems(scope: CanopyScope, unit: FamilyUnit): ReadonlyArray
   );
   const couple = [placedPerson({ id, level, role, x: 0 }, { y }), ...partners];
   const isOpen =
-    shownChildren(scope, id).length > 0 &&
+    shownChildren(scope, id).some((child) => !scope.hosts.has(child)) &&
     isLimbOpen(scope, LimbKind.CHILDREN, id, isDescendant ? -1 : level + 1);
   const childRole = isDescendant ? PersonRole.DESCENDANT : PersonRole.GRANDCHILD;
   return isOpen
@@ -43,10 +44,10 @@ export function familyItems(scope: CanopyScope, unit: FamilyUnit): ReadonlyArray
 }
 
 export function generationBelow(
-  scope: CanopyScope,
+  scope: PlacedScope,
   { drop, id, level, role }: Generation,
 ): ReadonlyArray<CanopyItem> {
-  const children = shownChildren(scope, id);
+  const children = shownChildren(scope, id).filter((child) => !scope.hosts.has(child));
   const isLargeFamily = children.length > LARGEST_LOOSE_FAMILY;
   if (isLargeFamily && children.every((child) => isWithoutFamily(scope, child))) {
     return personCluster({ ids: children, ownerId: id, role, y: levelTop(level - 1) + drop });

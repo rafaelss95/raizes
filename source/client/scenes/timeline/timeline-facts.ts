@@ -86,7 +86,8 @@ function marriageFacts(person: Person): ReadonlyArray<Fact> {
     return [];
   }
   const couple = isFemale(id) ? [partner, id] : [id, partner];
-  return factOf(FactKind.MARRIAGE, readFactDate(marriage), couple);
+  const ofPartner = isToldByBoth ? personOf(partner).marriage : '';
+  return factOf(FactKind.MARRIAGE, fullestDate([marriage, ofPartner]), couple);
 }
 
 function marriedPartner({ id, marriage }: Person): string | null {
@@ -96,6 +97,17 @@ function marriedPartner({ id, marriage }: Person): string | null {
   const partners = partnerIds(id);
   const [onlyPartner = null] = partners.length === 1 ? partners : [];
   return partners.find((partner) => personOf(partner).marriage === marriage) ?? onlyPartner;
+}
+
+function fullestDate(texts: ReadonlyArray<string | undefined>): FactDate | null {
+  const dates = texts.flatMap((text) => readFactDate(text) ?? []);
+  const [first = null] = dates;
+  const date = dates.find(({ day }) => day > 0) ?? first;
+  if (date == null) {
+    return null;
+  }
+  const withPlace = dates.find(({ place, year }) => place.length > 0 && year === date.year);
+  return { ...date, place: withPlace?.place ?? '' };
 }
 
 function isLaterInTree(id: string, partner: string): boolean {

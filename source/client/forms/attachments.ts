@@ -13,6 +13,10 @@ const REMOVE_ICON =
   '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.500 7V4h5v3M6.500 7l.9 13h9.200l.9-13M10 11v5M14 11v5"/></svg>';
 const attached: AttachedFiles = { files: [] };
 
+export function attachedFileNames(): ReadonlyArray<string> {
+  return attached.files.map(({ file }) => `${file.name}:${String(file.size)}`);
+}
+
 export function attachmentCount(): number {
   return attached.files.length;
 }

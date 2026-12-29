@@ -106,6 +106,11 @@ function growLimbs(
     );
   }
   for (const element of strokes) {
+    if (element.hasAttribute('stroke-dasharray')) {
+      const timing = { delay: delayOf(levelOf(element)), duration: 560 };
+      element.animate([{ opacity: 0 }, {}], { ...timing, easing: 'ease-out', fill: 'backwards' });
+      continue;
+    }
     element.setAttribute('pathLength', '1');
     element.animate(
       [

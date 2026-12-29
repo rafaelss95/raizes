@@ -1,6 +1,7 @@
 import type { DocumentElements } from '#source/client/scenes/documents/document-page';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ViewId, viewState } from '#source/client/app/view-state';
+import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
 import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { addCameraGestures } from '#source/client/scenes/camera/camera-gestures';
@@ -55,8 +56,16 @@ function closeDocument(dialog: DocumentDialog): void {
   returnFocus(focusBefore);
 }
 
+function closeDocumentList(): void {
+  documentList().hidden = true;
+}
+
+function documentList(): HTMLElement {
+  return elementOf('documents-modal', HTMLElement);
+}
+
 function listenToCards(open: (id: string) => void): void {
-  const list = elementOf('documents-modal', HTMLElement);
+  const list = documentList();
   const openCard = (event: MouseEvent): boolean => {
     const id = closestElement(event, '[data-document]')?.dataset.document;
     if (id == null) {
@@ -70,9 +79,10 @@ function listenToCards(open: (id: string) => void): void {
   });
   list.addEventListener('click', (event) => {
     if (openCard(event)) {
-      list.hidden = true;
+      closeDocumentList();
     }
   });
+  startDismissal(list, closeDocumentList);
 }
 
 function listenToSheet(dialog: DocumentDialog): void {
@@ -169,7 +179,7 @@ async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
 
 function openDocumentList(): void {
   elementOf('documents-body', HTMLElement).innerHTML = documentListHtml();
-  elementOf('documents-modal', HTMLElement).hidden = false;
+  documentList().hidden = false;
 }
 
 function showFailure({ skip, status, viewer }: DocumentElements): void {

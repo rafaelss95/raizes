@@ -1,5 +1,5 @@
 import type { Reach } from '#source/client/app/view-state';
-import type { CanopyScope } from '#source/client/tree/canopy-scope';
+import type { PlacedScope } from '#source/client/tree/ancestor-hosts';
 import type {
   CanopyItem,
   CanopyLayout,
@@ -10,6 +10,7 @@ import type {
 } from '#source/client/tree/canopy-types';
 import { personOf } from '#source/client/family/family-store';
 import { parentIds, partnerIds, siblingsWithoutParents } from '#source/client/family/relatives';
+import { ancestorHosts } from '#source/client/tree/ancestor-hosts';
 import { relativesBlock } from '#source/client/tree/canopy-ancestors';
 import { canopyBuds } from '#source/client/tree/canopy-buds';
 import { isPerson, isRootRole, moveItems } from '#source/client/tree/canopy-items';
@@ -30,7 +31,8 @@ export function canopyLayout(
   branches: ReadonlyArray<string>,
 ): CanopyLayout {
   forgetBudsOfOtherFilters([rootId, reach, branches.join(',')].join('|'));
-  const scope = { branches, reach, rootId };
+  const filters = { branches, reach, rootId };
+  const scope = { ...filters, hosts: ancestorHosts(filters) };
   const items = itemsOf(
     relativesBlock(scope, { direction: -1, id: rootId, level: 0, role: PersonRole.ROOT }),
   );
@@ -91,7 +93,7 @@ function hasFoliage(
 }
 
 function setSides(
-  scope: CanopyScope,
+  scope: PlacedScope,
   placedPeople: ReadonlyArray<PlacedPerson>,
   placedById: ReadonlyMap<string, PlacedPerson>,
 ): void {

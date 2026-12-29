@@ -1,7 +1,7 @@
 import type { CanopyLayout, PlacedPerson, Union, Vacancy } from '#source/client/tree/canopy-types';
 import type { LineInks } from '#source/client/tree/tree-ink';
 import { parentIds } from '#source/client/family/relatives';
-import { unionEnds } from '#source/client/tree/canopy-drawing';
+import { isUncertainLink, unionEnds } from '#source/client/tree/canopy-drawing';
 import { cardSize, isMiniLevel } from '#source/client/tree/canopy-measures';
 import { ItemKind, PersonRole } from '#source/client/tree/canopy-types';
 import { currentLineInks } from '#source/client/tree/tree-ink';
@@ -73,7 +73,7 @@ function parentLinesHtml(
   const middle = (first.x + second.x) / 2;
   const corner = `V ${child.y - 40} H ${x} V ${top}`;
   const end = Math.abs(middle - x) < 1 ? `V ${top}` : corner;
-  const isBlocked = isBetween(layout, [first, second]);
+  const isBlocked = first.level !== second.level || isBetween(layout, [first, second]);
   return [first, second]
     .map((parent) => {
       const direction = parent === first ? 1 : -1;
@@ -106,7 +106,8 @@ function radiusOf(avatar: Avatar): number {
 }
 
 function strokeHtml({ childId, level, line, parentId }: Stroke, { line: color }: LineInks): string {
-  return `<path data-stroke data-tree-level="${level}" d="${line}" data-parent="${parentId}" data-child="${childId}" data-color="${color}" data-collateral="0" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const dashes = isUncertainLink(parentId, childId) ? ' stroke-dasharray="3 6"' : '';
+  return `<path data-stroke data-tree-level="${level}" d="${line}" data-parent="${parentId}" data-child="${childId}" data-color="${color}" data-collateral="0" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${dashes}/>`;
 }
 
 function unionHtml(

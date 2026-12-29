@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { viewState } from '#source/client/app/view-state';
+import { closeKinship } from '#source/client/kinship-dialog/kinship-dialog';
 import { viewAsText } from '#source/client/texts/context-menu-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
@@ -130,4 +131,15 @@ test('answers its keys before the page behind it', () => {
   openMenuOn('father');
   pressMenuKey('ArrowDown');
   expect(onKeyDown).not.toHaveBeenCalled();
+});
+
+test('returns the focus to the page before an action opens a dialog', () => {
+  openWholePage();
+  controlOf('zoom-in').focus();
+  openMenuOn('father');
+  pressMenuKey('ArrowDown');
+  controlMatching('[data-element="context-menu-list"] [data-action="kinship"]').fire('click');
+  expect(PageElement.focused).toBe(controlOf('kinship-modal'));
+  closeKinship();
+  expect(PageElement.focused).toBe(controlOf('zoom-in'));
 });

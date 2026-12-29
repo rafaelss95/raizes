@@ -1,8 +1,9 @@
-import type { CanopyScope } from '#source/client/tree/canopy-scope';
+import type { PlacedScope } from '#source/client/tree/ancestor-hosts';
 import type { CanopyBlock } from '#source/client/tree/canopy-siblings';
 import type { CanopyItem, Ground, Vacancy } from '#source/client/tree/canopy-types';
 import { personOf } from '#source/client/family/family-store';
 import { siblingsWithoutParents } from '#source/client/family/relatives';
+import { hasEmptyPlaces } from '#source/client/tree/ancestor-hosts';
 import { generationBelow } from '#source/client/tree/canopy-descendants';
 import {
   clearanceBetween,
@@ -13,16 +14,13 @@ import {
 import {
   cardSize,
   groundHeight,
-  isLinesView,
   isMiniLevel,
   itemGaps,
   levelGap,
   levelTop,
   miniCardSize,
-  openGenerationCount,
 } from '#source/client/tree/canopy-measures';
 import {
-  hasAllBranches,
   isLimbOpen,
   shownChildren,
   shownParents,
@@ -38,7 +36,7 @@ import {
 } from '#source/client/tree/canopy-siblings';
 import { ItemKind, LimbKind, PersonRole } from '#source/client/tree/canopy-types';
 
-export function relativesBlock(scope: CanopyScope, climb: Climb): CanopyBlock {
+export function relativesBlock(scope: PlacedScope, climb: Climb): CanopyBlock {
   const { direction, id, level, role } = climb;
   const places = parentPlaces(scope, id, level);
   const block = parentsBlock(scope, climb, places);
@@ -59,7 +57,7 @@ export function relativesBlock(scope: CanopyScope, climb: Climb): CanopyBlock {
 }
 
 function coupleBlock(
-  scope: CanopyScope,
+  scope: PlacedScope,
   climb: Climb,
   [firstPlace, secondPlace]: readonly [ParentPlace, ParentPlace],
 ): CanopyBlock {
@@ -101,7 +99,7 @@ function isMiniItem(item: CanopyItem): boolean {
   return 'level' in item && isMiniLevel(item.level);
 }
 
-function itemsAroundRoot(scope: CanopyScope, id: string): ReadonlyArray<CanopyItem> {
+function itemsAroundRoot(scope: PlacedScope, id: string): ReadonlyArray<CanopyItem> {
   const partners = shownPartners(scope, id).map((partner, index) => {
     const place = Math.floor(index / 2) + 1;
     const x = (index % 2 === 0 ? 1 : -1) * place * (cardSize.width + itemGaps.couple);
@@ -124,20 +122,24 @@ function itemsAroundRoot(scope: CanopyScope, id: string): ReadonlyArray<CanopyIt
   ].flat();
 }
 
-function parentPlaces(scope: CanopyScope, id: string, level: number): ReadonlyArray<ParentPlace> {
+function parentPlaces(scope: PlacedScope, id: string, level: number): ReadonlyArray<ParentPlace> {
   const { father, mother } = personOf(id);
-  if (isLinesView() && hasAllBranches(scope) && level + 1 < openGenerationCount()) {
+  const isHere = (parent: string | null): boolean =>
+    parent == null || scope.hosts.get(parent)?.childId === id;
+  if (hasEmptyPlaces(scope, level)) {
     return [
       { childId: id, id: father ?? null, isFather: true },
       { childId: id, id: mother ?? null, isFather: false },
-    ];
+    ].filter((place) => isHere(place.id));
   }
   const parents = isLimbOpen(scope, LimbKind.PARENTS, id, level) ? shownParents(scope, id) : [];
-  return parents.map((parent) => ({ childId: id, id: parent, isFather: parent === father }));
+  return parents.flatMap((parent) =>
+    isHere(parent) ? [{ childId: id, id: parent, isFather: parent === father }] : [],
+  );
 }
 
 function parentsBlock(
-  scope: CanopyScope,
+  scope: PlacedScope,
   climb: Climb,
   [first, second]: ReadonlyArray<ParentPlace>,
 ): CanopyBlock {
@@ -156,7 +158,7 @@ function parentsBlock(
 }
 
 function placeBlock(
-  scope: CanopyScope,
+  scope: PlacedScope,
   { direction, level, role }: Climb,
   { childId, id, isFather }: ParentPlace,
 ): CanopyBlock {
@@ -185,7 +187,7 @@ function placeBlock(
 }
 
 function shouldSwap(
-  scope: CanopyScope,
+  scope: PlacedScope,
   { direction, role }: Climb,
   [first, second]: readonly [ParentPlace, ParentPlace],
 ): boolean {

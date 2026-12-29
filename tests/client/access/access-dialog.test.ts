@@ -2,6 +2,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { openAccessDialog } from '#source/client/access/access-dialog';
 import { accessTexts, blockedEmailText, blockEmailText } from '#source/client/texts/access-texts';
 import { copy } from '#source/copy';
+import { HttpStatus } from '#source/infrastructure/http-status';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import {
   controlMatching,
@@ -104,6 +105,18 @@ test('loads the whole list after an addition when it had failed to load', async 
   expect(listText()).toContain(ADMINISTRATOR_EMAIL);
   expect(listText()).toContain(FRIEND_EMAIL);
   expect(statusText()).toBe(accessTexts.allowed);
+});
+
+test('keeps the failure when the list does not load after an addition', async () => {
+  serveFailure();
+  await openLoadedDialog();
+  const refused = new Response('', { status: HttpStatus.FORBIDDEN });
+  const request = vi.fn<typeof fetch>().mockResolvedValue(refused);
+  vi.stubGlobal('fetch', request.mockResolvedValueOnce(new Response('{}')));
+  sendEmail(FRIEND_EMAIL);
+  await waitForAnswer();
+  expect(statusText()).not.toBe(accessTexts.allowed);
+  expect(listText()).toBe(accessTexts.retry);
 });
 
 test('removes an e-mail only after the confirmation', async () => {

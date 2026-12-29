@@ -1,0 +1,89 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+import type { CanopyLayout } from '#source/client/tree/canopy-types';
+import { Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { setFamily } from '#source/client/family/family-store';
+import { canopyLayout } from '#source/client/tree/canopy-layout';
+import { budKey, chosenBuds } from '#source/client/tree/canopy-store';
+import { LimbKind } from '#source/client/tree/canopy-types';
+import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
+import {
+  familyOfCousins,
+  familyWithMarriedUncle,
+  familyWithUnevenLines,
+} from '#tests/support/shared-ancestors';
+
+const BROTHER_COUNT = 3;
+const page = { documentElement: { dataset: { theme: 'light' } } };
+const views = [ViewId.CANOPY, ViewId.LINES];
+
+function wholeLayout(): CanopyLayout {
+  return canopyLayout('child', Reach.COMPLETE, []);
+}
+
+function childrenTiedTo(parent: string): ReadonlyArray<string> {
+  return wholeLayout().limbs.flatMap(({ childId, isFork, parentId }) =>
+    isFork && parentId === parent && childId !== parent ? [childId] : [],
+  );
+}
+
+function topOf(id: string): number {
+  return wholeLayout().positions.get(id)?.y ?? 0;
+}
+
+beforeEach(() => {
+  vi.stubGlobal('document', page);
+  vi.stubGlobal('innerHeight', 950);
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  setFamily(familyOfCousins());
+  viewState.branches = [];
+  viewState.rootId = 'child';
+  viewState.view = ViewId.CANOPY;
+  chosenBuds().clear();
+});
+
+test.each(views)('draws a shared ancestor and their children once in the view "%s"', (view) => {
+  viewState.view = view;
+  const { personIds } = wholeLayout();
+  expect(personIds.toSorted()).toStrictEqual([...new Set(personIds)].toSorted());
+  expect(personIds).toContain('third-brother');
+  expect(personIds).toContain('elder-wife');
+});
+
+test('ties the shared ancestor to the child of each side', () => {
+  expect(childrenTiedTo('elder').toSorted()).toStrictEqual(['first-brother', 'second-brother']);
+});
+
+test('puts who is in two generations above the children of both', () => {
+  setFamily(familyWithUnevenLines());
+  const { personIds } = wholeLayout();
+  expect(new Set(personIds).size).toBe(personIds.length);
+  expect(topOf('elder')).toBeLessThan(topOf('second-brother'));
+  expect(topOf('second-brother')).toBeLessThan(topOf('father'));
+  expect(childrenTiedTo('elder').toSorted()).toStrictEqual(['father', 'second-brother']);
+});
+
+test('keeps an ancestor out of the place of a spouse of another relative', () => {
+  setFamily(familyWithMarriedUncle());
+  const { personIds } = wholeLayout();
+  expect(personIds.filter((id) => id === 'mother')).toHaveLength(1);
+  expect(personIds).toContain('third-brother');
+});
+
+test('counts the siblings of the shared line in only one bud', () => {
+  const keys = wholeLayout().buds.map((bud) => bud.key);
+  expect(keys.filter((key) => key.endsWith('-brother'))).toStrictEqual([
+    budKey(LimbKind.SIBLINGS, 'first-brother'),
+  ]);
+});
+
+test('draws the lines of both sides to the shared ancestor, with dashes for an index', () => {
+  viewState.view = ViewId.LINES;
+  const html = linesDrawingHtml(wholeLayout());
+  const [ofElder, ofWife] = ['elder', 'elder-wife'].map((id) =>
+    html.split('/>').filter((path) => path.includes(`data-parent="${id}"`)),
+  );
+  expect(ofElder).toHaveLength(BROTHER_COUNT);
+  expect(ofElder?.every((path) => path.includes('stroke-dasharray="3 6"'))).toBe(true);
+  expect(ofWife).toHaveLength(BROTHER_COUNT - 1);
+  expect(ofWife?.some((path) => path.includes('stroke-dasharray'))).toBe(false);
+});

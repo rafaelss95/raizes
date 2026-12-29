@@ -4,8 +4,8 @@ import { cssVariable } from '#source/client/page/dom';
 export function proofColor(proof: Proof): string {
   switch (proof) {
     case Proof.CERTIFICATE:
-    case Proof.DOCUMENT:
       return cssVariable('--success');
+    case Proof.DOCUMENT:
     case Proof.FAMILY:
       return cssVariable('--text-faint');
     case Proof.INDEXED:

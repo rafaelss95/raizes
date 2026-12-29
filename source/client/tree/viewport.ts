@@ -12,6 +12,7 @@ import {
 } from '#source/client/page/areas';
 import { elementOf, isPhone } from '#source/client/page/dom';
 import { canopyFrame } from '#source/client/tree/canopy-framing';
+import { cardSize } from '#source/client/tree/canopy-measures';
 import { currentCanopy } from '#source/client/tree/canopy-store';
 import { currentLayout, viewTransform } from '#source/client/tree/layout-store';
 import { LayoutMode } from '#source/client/tree/layout-types';
@@ -19,6 +20,7 @@ import { LayoutMode } from '#source/client/tree/layout-types';
 const FAR_SCALE = 0.6;
 const LARGEST_SCALE = 2.5;
 const PANEL_DELAY_IN_MILLISECONDS = 30;
+const PANEL_MARGIN_IN_PIXELS = 10;
 const SMALLEST_SCALE = 0.04;
 const SMALLEST_VISIBLE_HEIGHT_IN_PIXELS = 40;
 const framing: Framing = { beforePanel: null, frameFan: null };
@@ -93,7 +95,8 @@ export function focusOnPerson(id: string): void {
   const { height, width } = viewportElement().getBoundingClientRect();
   const center = centerOf(id, position);
   const scale = Math.max(viewTransform.scale, 0.9);
-  showView({ scale, x: width / 2 - center.x * scale, y: height / 2 - center.y * scale }, true);
+  const middle = middleBesidePanel(width, (cardSize.width / 2) * scale);
+  showView({ scale, x: middle - center.x * scale, y: height / 2 - center.y * scale }, true);
 }
 
 export function focusRoot(): void {
@@ -218,6 +221,17 @@ function isUntouchedSincePanel(): boolean {
   }
   const { scale, x, y } = beforePanel.during;
   return viewTransform.scale === scale && viewTransform.x === x && viewTransform.y === y;
+}
+
+function middleBesidePanel(width: number, halfCard: number): number {
+  const panel = personPanel();
+  const middle = width / 2;
+  if (isPhone() || panel.hasAttribute('hidden')) {
+    return middle;
+  }
+  const freeWidth = width - panel.offsetWidth - PANEL_MARGIN_IN_PIXELS;
+  const isHidingCard = freeWidth > 0 && middle + halfCard > freeWidth;
+  return isHidingCard ? freeWidth / 2 : middle;
 }
 
 function personPanel(): HTMLElement {
