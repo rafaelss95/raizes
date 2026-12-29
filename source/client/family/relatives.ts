@@ -13,7 +13,8 @@ export function ancestorDepthsWithSiblings(id: string): ReadonlyMap<string, numb
     const siblings = siblingsWithoutParents(ancestorId);
     if (siblings.length > 0) {
       const names = [ancestorId, ...siblings].toSorted().join('+');
-      depths.set(`${UNKNOWN_PARENTS_PREFIX}${names}`, depth + 1);
+      const parents = `${UNKNOWN_PARENTS_PREFIX}${names}`;
+      depths.set(parents, Math.min(depths.get(parents) ?? Infinity, depth + 1));
     }
   }
   return depths;

@@ -23,19 +23,26 @@ import { deviceLimitText } from '#source/client/texts/tree-3d-texts';
 const DIMENSION_COUNT = 3;
 const HINT_LEAD_IN_SECONDS = 0.4;
 const SECOND_IN_MILLISECONDS = 1000;
-const opening: Opening = { focusBefore: null, hintTimer: 0 };
+const opening: Opening = { closing: null, focusBefore: null, hintTimer: 0 };
 
 export function closeTree3D(): void {
   const viewer = treeViewer();
-  if (!isTreeShown()) {
+  if (!isTreeShown() || opening.closing != null) {
     return;
   }
   if (isMotionReduced()) {
     releaseTree();
   } else {
-    viewer
-      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in' })
-      .addEventListener('finish', releaseTree);
+    const closing = viewer.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 260,
+      easing: 'ease-in',
+    });
+    opening.closing = closing;
+    closing.addEventListener('finish', () => {
+      if (opening.closing === closing) {
+        releaseTree();
+      }
+    });
   }
   const { focusBefore } = opening;
   if (focusBefore instanceof HTMLElement && focusBefore.isConnected) {
@@ -64,6 +71,9 @@ function graphicsFor(tree: Tree3D): TreeGraphics | null {
 function openTree3D(id: string | null): void {
   const viewer = treeViewer();
   opening.focusBefore = document.activeElement;
+  if (opening.closing != null) {
+    releaseTree();
+  }
   viewer.hidden = false;
   const tree = buildTree3D(viewState.rootId);
   const graphics = graphicsFor(tree);
@@ -93,6 +103,7 @@ function openTree3D(id: string | null): void {
 function releaseTree(): void {
   const viewer = treeViewer();
   const opened = currentTree();
+  opening.closing = null;
   clearTimeout(opening.hintTimer);
   if (opened != null) {
     cancelAnimationFrame(opened.request);
@@ -134,10 +145,11 @@ function showStill(tree: Tree3D, id: string | null): void {
     opened.camera = { ...wholeView(tree, treeScreen()), turn: 0 };
   }
   showHint();
-  if (id != null) {
+  if (id == null) {
+    drawTree();
+  } else {
     chooseInTree(id);
   }
-  drawTree();
 }
 
 function startFrames(): void {
@@ -147,4 +159,4 @@ function startFrames(): void {
   }
 }
 
-type Opening = { focusBefore: Element | null; hintTimer: number };
+type Opening = { closing: Animation | null; focusBefore: Element | null; hintTimer: number };

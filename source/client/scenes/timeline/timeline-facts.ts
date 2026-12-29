@@ -4,8 +4,8 @@ import { family, personOf } from '#source/client/family/family-store';
 import { isFemale, partnerIds } from '#source/client/family/relatives';
 import { monthNames } from '#source/client/texts/birthdays-texts';
 
+const CARD_DATE_PATTERN = /(?<![~\d])\d\d\/\d\d\/\d{4}/u;
 const CARD_YEAR_PATTERN = /~?\d{4}/u;
-const DIGIT_START_PATTERN = /^\d/u;
 const FULL_DATE_PATTERN = /^(\d\d)\/(\d\d)\/(\d{4})/u;
 const MONTH_PATTERN = /^([A-Za-zç]+)\/(\d{4})/u;
 const MONTH_START_PATTERN = /^\D+\/\d{4}/u;
@@ -48,6 +48,10 @@ function ageBetween(birth: FactDate | null, death: FactDate): number | null {
 }
 
 function cardFactDate(card: string): FactDate | null {
+  const [cardDate] = CARD_DATE_PATTERN.exec(card) ?? [];
+  if (cardDate != null) {
+    return writtenFactDate(cardDate);
+  }
   const [cardYear] = CARD_YEAR_PATTERN.exec(card) ?? [];
   return cardYear == null
     ? null
@@ -73,15 +77,25 @@ function factOf(
 
 function marriageFacts(person: Person): ReadonlyArray<Fact> {
   const { id, marriage } = person;
-  if (marriage == null) {
+  const partner = marriedPartner(person);
+  if (partner == null) {
     return [];
   }
-  const partner = partnerIds(id).find((candidate) => personOf(candidate).marriage === marriage);
-  if (partner == null || isLaterInTree(id, partner)) {
+  const isToldByBoth = marriedPartner(personOf(partner)) === id;
+  if (isToldByBoth && isLaterInTree(id, partner)) {
     return [];
   }
   const couple = isFemale(id) ? [partner, id] : [id, partner];
   return factOf(FactKind.MARRIAGE, readFactDate(marriage), couple);
+}
+
+function marriedPartner({ id, marriage }: Person): string | null {
+  if (readFactDate(marriage) == null) {
+    return null;
+  }
+  const partners = partnerIds(id);
+  const [onlyPartner = null] = partners.length === 1 ? partners : [];
+  return partners.find((partner) => personOf(partner).marriage === marriage) ?? onlyPartner;
 }
 
 function isLaterInTree(id: string, partner: string): boolean {
@@ -90,8 +104,8 @@ function isLaterInTree(id: string, partner: string): boolean {
 }
 
 function personFacts(person: Person): ReadonlyArray<Fact> {
-  const { baptism, birth = '', death, id, shortBirth, shortDeath } = person;
-  const birthDate = readFactDate(DIGIT_START_PATTERN.test(birth) ? birth : '', shortBirth);
+  const { baptism, birth, death, id, shortBirth, shortDeath } = person;
+  const birthDate = readFactDate(birth, shortBirth);
   const deathDate = readFactDate(death, shortDeath);
   const age = deathDate == null ? null : ageBetween(birthDate, deathDate);
   return [

@@ -14,7 +14,12 @@ import {
 import { timelineHtml } from '#source/client/scenes/timeline/timeline-rows';
 
 const RESIZE_TOLERANCE = 1;
-const state: TimelineState = { focusBeforeOpening: null, observer: null, request: null };
+const state: TimelineState = {
+  closing: null,
+  focusBeforeOpening: null,
+  observer: null,
+  request: null,
+};
 
 export function startTimeline(): void {
   registerPageActions({ closeTimeline, openTimeline });
@@ -27,16 +32,23 @@ export function startTimeline(): void {
 
 function closeTimeline(): void {
   const viewer = timelineViewer();
-  if (isHidden(viewer)) {
+  if (isHidden(viewer) || state.closing != null) {
     return;
   }
   stopObserving();
   if (isMotionReduced()) {
     emptyTimeline();
   } else {
-    viewer
-      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-in' })
-      .addEventListener('finish', emptyTimeline);
+    const closing = viewer.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 240,
+      easing: 'ease-in',
+    });
+    state.closing = closing;
+    closing.addEventListener('finish', () => {
+      if (state.closing === closing) {
+        emptyTimeline();
+      }
+    });
   }
   if (state.focusBeforeOpening?.isConnected === true) {
     state.focusBeforeOpening.focus({ preventScroll: true });
@@ -44,6 +56,7 @@ function closeTimeline(): void {
 }
 
 function emptyTimeline(): void {
+  state.closing = null;
   timelineViewer().hidden = true;
   timelineYears().textContent = '';
   timelineRoot().textContent = '';
@@ -85,6 +98,19 @@ function growTree(viewer: HTMLElement): void {
   }
 }
 
+function keepFocusInside(event: KeyboardEvent): void {
+  const viewer = timelineViewer();
+  const buttons = [...viewer.querySelectorAll('button')];
+  const [first] = buttons;
+  const last = buttons.at(-1);
+  const { activeElement } = document;
+  const isAtStart = activeElement === viewer || activeElement === first;
+  if (event.shiftKey ? isAtStart : activeElement === last) {
+    event.preventDefault();
+    (event.shiftKey ? last : first)?.focus();
+  }
+}
+
 function observeRows(rows: ReadonlyArray<Element>): void {
   const observer = new IntersectionObserver(
     (entries) => {
@@ -106,9 +132,17 @@ function observeRows(rows: ReadonlyArray<Element>): void {
 
 function onKeyDown(event: KeyboardEvent): void {
   const isDocumentOpen = !isHidden(elementOf('document', HTMLElement));
-  if (event.key === 'Escape' && !isHidden(timelineViewer()) && !isDocumentOpen) {
-    event.stopImmediatePropagation();
-    closeTimeline();
+  if (isHidden(timelineViewer()) || isDocumentOpen) {
+    return;
+  }
+  switch (event.key) {
+    case 'Escape':
+      event.stopImmediatePropagation();
+      closeTimeline();
+      break;
+    case 'Tab':
+      keepFocusInside(event);
+      break;
   }
 }
 
@@ -131,8 +165,8 @@ function onYearsClick({ target }: Event): void {
 
 function openTimeline(): void {
   const viewer = timelineViewer();
-  const { activeElement } = document;
-  state.focusBeforeOpening = activeElement instanceof HTMLElement ? activeElement : null;
+  state.closing = null;
+  state.focusBeforeOpening = visibleOpener();
   timelineYears().innerHTML = timelineHtml();
   viewer.hidden = false;
   timelineScroll().scrollTop = 0;
@@ -171,7 +205,16 @@ function timelineViewer(): HTMLElement {
   return elementOf('timeline', HTMLElement);
 }
 
+function visibleOpener(): HTMLElement | null {
+  const { activeElement } = document;
+  if (activeElement?.closest('.menu-item') != null) {
+    return elementOf('menu-button', HTMLElement);
+  }
+  return activeElement instanceof HTMLElement ? activeElement : null;
+}
+
 type TimelineState = {
+  closing: Animation | null;
   focusBeforeOpening: HTMLElement | null;
   observer: IntersectionObserver | null;
   request: number | null;

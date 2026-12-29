@@ -99,7 +99,6 @@ function choose(id: string | null): void {
     opened.lastMovedAt = performance.now();
   }
   chooseInTree(id);
-  redrawStill();
 }
 
 function distanceOfFingers(): number {
@@ -121,7 +120,6 @@ function onKeyDown(event: KeyboardEvent, closeTree: () => void): void {
     closeTree();
   } else {
     chooseInTree(null);
-    redrawStill();
   }
 }
 

@@ -11,6 +11,7 @@ import {
   partnerIds,
 } from '#source/client/family/relatives';
 import { sampleFamily } from '#tests/support/sample-family';
+import { familyWithPerson } from '#tests/support/scene-family';
 
 beforeEach(() => {
   setFamily(sampleFamily);
@@ -35,6 +36,14 @@ test('counts the generations up and down', () => {
   expect(descendantDepths('grandfather').get('child')).toBe(
     ancestorDepths('child').get('grandfather'),
   );
+  expect(ancestorDepthsWithSiblings('child').get('parents of aunt+mother')).toBe(
+    ancestorDepths('child').get('grandfather'),
+  );
+});
+
+test('keeps the shortest way to parents that nobody knows', () => {
+  setFamily(familyWithPerson('father', { mother: 'aunt' }));
+  expect(ancestorDepths('child').get('aunt')).toBe(ancestorDepths('child').get('grandfather'));
   expect(ancestorDepthsWithSiblings('child').get('parents of aunt+mother')).toBe(
     ancestorDepths('child').get('grandfather'),
   );
