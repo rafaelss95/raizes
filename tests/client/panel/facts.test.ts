@@ -40,7 +40,7 @@ test('shows where a fact comes from', () => {
     '02/03/2001<div class="origin">Caderno &lt;1&gt;</div>',
   );
   expect(factHtml({ ...person, birthProof: Proof.INDEXED }, FactField.BIRTH)).toBe(
-    '02/03/2001<div class="origin"><span class="dot" style="background:--warning"></span><span>Caderno &lt;1&gt;</span></div>',
+    '02/03/2001<div class="origin"><span class="fact-dot" style="background:--warning"></span><span>Caderno &lt;1&gt;</span></div>',
   );
   expect(factHtml({ ...person, birth: '02/03/2001' }, FactField.BIRTH)).toBe('02/03/2001');
   expect(factHtml({ ...person, death: 'Informada em 1999' }, FactField.DEATH)).toContain(

@@ -3,6 +3,7 @@ import type { ControlElement } from '#tests/client/controls/fakes/control-elemen
 import { Reach, viewState } from '#source/client/app/view-state';
 import { controlsCopy } from '#source/client/texts/controls-texts';
 import {
+  controlMatching,
   controlOf,
   controlsMatching,
   pressPageKey,
@@ -14,7 +15,7 @@ import { passTime } from '#tests/client/scenes/fakes/fake-page';
 const CLOSING_TIME = 190;
 const FRAME_TIME = 20;
 const LAST_OPTION_SCROLL = 70;
-const OPTION_HEIGHT = 40;
+const OPTION_HEIGHT_IN_PIXELS = 40;
 
 function partOf(field: string, part: string): FakeElement {
   return controlOf(field).querySelector(part) ?? new FakeElement();
@@ -39,7 +40,7 @@ test('opens the options and chooses one', async () => {
   const button = await openReach();
   expect(popup.hidden).toBe(false);
   expect(button.getAttribute('aria-expanded')).toBe('true');
-  controlsMatching('#reach-field .select-option')[1]?.fire('click');
+  controlMatching('#reach-field .select-option[data-value="siblings"]').fire('click');
   expect(viewState.reach).toBe(Reach.SIBLINGS);
   expect(button.title).toBe('Siblings');
   expect(FakeElement.focused).toBe(button);
@@ -101,7 +102,10 @@ test('scrolls the list to the active option', async () => {
   await openReach();
   list.clientHeight = 50;
   for (const [index, option] of controlsMatching('#reach-field .select-option').entries()) {
-    Object.assign(option, { offsetHeight: OPTION_HEIGHT, offsetTop: OPTION_HEIGHT * index });
+    Object.assign(option, {
+      offsetHeight: OPTION_HEIGHT_IN_PIXELS,
+      offsetTop: OPTION_HEIGHT_IN_PIXELS * index,
+    });
   }
   list.fire('keydown', { key: 'End' });
   expect(list.scrollTop).toBe(LAST_OPTION_SCROLL);

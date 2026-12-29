@@ -5,8 +5,4 @@ export class FakeOption extends ControlElement {
     super('option', new Map([['value', value]]));
     this.textContent = text;
   }
-
-  get text(): string {
-    return this.textContent;
-  }
 }

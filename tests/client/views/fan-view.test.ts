@@ -1,0 +1,123 @@
+import { expect, test } from 'vitest';
+import type { Family } from '#source/client/family/family-types';
+import { viewState } from '#source/client/app/view-state';
+import { FamilySide } from '#source/client/family/family-types';
+import { viewTransform } from '#source/client/tree/layout-store';
+import {
+  clearFanFamily,
+  frameFan,
+  highlightFanFamilies,
+  isFanFamilyChosen,
+  renderFan,
+} from '#source/client/views/fan-view';
+import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import {
+  controlMatching,
+  controlOf,
+  controlsMatching,
+} from '#tests/client/controls/fakes/controls-page';
+import { placeAt } from '#tests/client/scenes/fakes/place';
+import { sceneFamily } from '#tests/support/scene-family';
+import { wideFamily } from '#tests/support/wide-family';
+
+const MOVED_IN_PIXELS = 9;
+const PAIR = 2;
+const movedPlace = { left: 3, top: 4 };
+const branchByGrandparent: Family = {
+  ...sceneFamily,
+  branches: [
+    {
+      basePeople: ['grandfather'],
+      explanation: '',
+      id: 'lago',
+      name: 'Lago',
+      side: FamilySide.FATHER,
+    },
+    {
+      basePeople: ['grandmother'],
+      explanation: '',
+      id: 'serra',
+      name: 'Serra',
+      side: FamilySide.FATHER,
+    },
+  ],
+};
+
+function litFamilies(): ReadonlyArray<string | undefined> {
+  return controlsMatching('#fan-families [aria-pressed="true"]').map(
+    ({ dataset }) => dataset.grandparent,
+  );
+}
+
+function toggleFamily(id: string): void {
+  controlMatching(`#fan-families [data-grandparent="${id}"]`).fire('click');
+}
+
+test('draws the ancestors around the start person', () => {
+  openWholePage({ search: '?view=fan' });
+  expect(controlsMatching('#world .sector[data-id]').map(({ dataset }) => dataset.id)).toContain(
+    'grandmother',
+  );
+  expect(controlsMatching('#world [data-suggest="mother"]')).toHaveLength(PAIR);
+  expect(controlOf('world').style.width).toMatch(/px$/u);
+});
+
+test('lights the family of one grandparent at a time', () => {
+  openWholePage({ search: '?view=fan' });
+  expect(litFamilies()).toStrictEqual(['grandfather', 'grandmother']);
+  expect(isFanFamilyChosen()).toBe(false);
+  toggleFamily('grandmother');
+  expect(litFamilies()).toStrictEqual(['grandfather']);
+  expect(isFanFamilyChosen()).toBe(true);
+  expect(controlsMatching('#world .fan-slice.dimmed').length).toBeGreaterThan(0);
+  clearFanFamily();
+  highlightFanFamilies();
+  expect(litFamilies()).toHaveLength(PAIR);
+  controlOf('fan-families').click();
+  expect(litFamilies()).toHaveLength(PAIR);
+});
+
+test('filters by branch when each grandparent began one', () => {
+  openWholePage({ family: branchByGrandparent, search: '?view=fan' });
+  toggleFamily('grandmother');
+  expect(viewState.branches).toStrictEqual(['lago']);
+  expect(litFamilies()).toStrictEqual(['grandfather']);
+  expect(isFanFamilyChosen()).toBe(false);
+  toggleFamily('grandfather');
+  expect(viewState.branches).toStrictEqual(['lago', 'serra']);
+});
+
+test('has no chosen family outside the fan', () => {
+  openWholePage();
+  expect(isFanFamilyChosen()).toBe(false);
+});
+
+test('draws the fan again when the screen changes its size', () => {
+  openWholePage({ search: '?view=fan' });
+  Object.assign(controlOf('viewport').bounds, { bottom: 900, height: 900, width: 500 });
+  const before = controlOf('world').style.height;
+  frameFan();
+  expect(controlOf('world').style.height).not.toBe(before);
+  expect(viewTransform).toMatchObject({ scale: 1, ...placeAt(0, viewTransform.y) });
+  Object.assign(controlOf('viewport').bounds, { width: 0 });
+  Object.assign(viewTransform, placeAt(MOVED_IN_PIXELS, 0));
+  frameFan();
+  expect(viewTransform.x).toBe(MOVED_IN_PIXELS);
+});
+
+test('keeps the place of the fan when it does not have to refit', () => {
+  openWholePage({ search: '?view=fan' });
+  Object.assign(viewTransform, { scale: 2, ...placeAt(movedPlace.left, movedPlace.top) });
+  renderFan(false);
+  expect(controlOf('world').style.transform).toBe(
+    `translate(${movedPlace.left}px,${movedPlace.top}px) scale(2)`,
+  );
+});
+
+test('draws six generations of ancestors with their names and years', () => {
+  openWholePage({ family: wideFamily, search: '?view=fan' });
+  const shown = controlsMatching('#world .sector[data-id]').map(({ dataset }) => dataset.id);
+  expect(shown).toContain('line-2');
+  expect(shown).toContain('line-127');
+  expect(controlMatching('#world textPath').textContent).not.toBe('');
+});

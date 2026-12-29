@@ -91,7 +91,7 @@ test.each([
   },
   {
     answer: (): Response => {
-      throw new TypeError('offline');
+      throw new TypeError('The network is down.');
     },
     name: 'no connection',
   },

@@ -1,4 +1,5 @@
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
+import type { WholePage, WholePageLook } from '#tests/client/app/fakes/whole-page';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
@@ -7,9 +8,36 @@ import { Slot, peopleHtml, resultHtml, slotHtml } from '#source/client/kinship-d
 import { kinshipPath } from '#source/client/kinship-dialog/kinship-path';
 import { copiedKinship, kinshipSentence } from '#source/client/kinship-dialog/kinship-sentence';
 import { kinshipDialogCopy } from '#source/client/texts/kinship-dialog-texts';
+import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import {
+  controlMatching,
+  controlOf,
+  controlsMatching,
+  fireOnWindow,
+  pressPageKey,
+} from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
 
+const WAY_LENGTH = 3;
 const WIDTH_IN_PIXELS = 320;
+
+function chosenPeople(): ReadonlyArray<string> {
+  return controlsMatching('#kinship-body [data-choose] b').map(({ textContent }) => textContent);
+}
+
+function listedPeople(): ReadonlyArray<string | undefined> {
+  return controlsMatching('#kinship-body [data-person]').map(({ dataset }) => dataset.person);
+}
+
+function openKinship(look: WholePageLook = {}): WholePage {
+  const page = openWholePage(look);
+  controlMatching('#menu [data-opens="kinship"]').fire('click');
+  return page;
+}
+
+function press(selector: string): void {
+  controlMatching(`#kinship-body ${selector}`).fire('click');
+}
 
 beforeEach(() => {
   setFamily(sampleFamily);
@@ -61,4 +89,84 @@ test('lists the people that match, except the other side', () => {
 test('invites to choose when the side is empty', () => {
   expect(slotHtml(Slot.SECOND, null, true)).toContain(kinshipDialogCopy.choosePerson);
   expect(slotHtml(Slot.FIRST, 'child', false)).toContain('aria-expanded="false"');
+});
+
+test('asks for the second person and draws the way between them', () => {
+  openKinship();
+  expect(listedPeople()).not.toContain('child');
+  press('[data-person="grandfather"]');
+  expect(controlMatching('#kinship-body .sentence').textContent).toBe(
+    `${kinshipSentence('grandfather', 'child')}.`,
+  );
+  expect(controlsMatching('#kinship-body [data-go-to-person]')).toHaveLength(WAY_LENGTH);
+  for (const line of controlsMatching('#kinship-body path[data-step]')) {
+    expect(line.getAttribute('pathLength')).toBe('1');
+  }
+});
+
+test('draws the result without motion for who prefers less of it', () => {
+  openKinship({ isMotionReduced: true, search: '?person=aunt' });
+  expect(controlMatching('#kinship-body .sentence').animate).not.toHaveBeenCalled();
+});
+
+test('filters the list while the visitor types', () => {
+  openKinship();
+  Object.assign(controlOf('kinship-search'), { value: 'gil' });
+  controlOf('kinship-search').fire('input');
+  expect(listedPeople()).toStrictEqual(['grandfather']);
+});
+
+test('changes one side and keeps the other', () => {
+  openKinship({ search: '?view=family&person=aunt' });
+  const [first, second] = chosenPeople();
+  press(`[data-choose="${Slot.FIRST}"]`);
+  press(`[data-choose="${Slot.FIRST}"]`);
+  expect(listedPeople()).toHaveLength(0);
+  press(`[data-choose="${Slot.SECOND}"]`);
+  press('[data-person="half"]');
+  const [sameFirst, otherSecond] = chosenPeople();
+  expect(sameFirst).toBe(first);
+  expect(otherSecond).not.toBe(second);
+});
+
+test('copies the sentence, or says that it cannot', async () => {
+  const { copyText } = openKinship({ search: '?person=aunt' });
+  press('#copy-kinship');
+  await vi.advanceTimersByTimeAsync(1);
+  expect(copyText).toHaveBeenCalledExactlyOnceWith(copiedKinship('child', 'aunt'));
+  expect(controlOf('notice-text').textContent).toBe(kinshipDialogCopy.copied);
+  copyText.mockRejectedValueOnce(new TypeError('The browser refused the copy.'));
+  press('#copy-kinship');
+  await vi.advanceTimersByTimeAsync(1);
+  expect(controlOf('notice-text').textContent).toBe(kinshipDialogCopy.copyFailure);
+});
+
+test('opens a person of the way', () => {
+  openKinship({ search: '?person=grandfather' });
+  press('[data-go-to-person="father"]');
+  expect(controlOf('kinship-modal').hidden).toBe(true);
+  expect(viewState.selectedId).toBe('father');
+});
+
+test('draws the way again when the window changes its size', () => {
+  openKinship({ search: '?person=grandfather' });
+  const before = controlMatching('#kinship-body .result');
+  fireOnWindow('resize');
+  expect(controlMatching('#kinship-body .result')).not.toBe(before);
+});
+
+test('closes with its button, outside the content and with Escape', () => {
+  openKinship();
+  const dialog = controlOf('kinship-modal');
+  controlOf('kinship-body').click();
+  pressPageKey('Enter');
+  expect(dialog.hidden).toBe(false);
+  controlMatching('#kinship-modal [data-dismiss]').fire('click');
+  expect(dialog.hidden).toBe(true);
+  dialog.hidden = false;
+  dialog.click();
+  expect(dialog.hidden).toBe(true);
+  dialog.hidden = false;
+  pressPageKey('Escape');
+  expect(dialog.hidden).toBe(true);
 });

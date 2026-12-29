@@ -2,8 +2,8 @@ import { expect, test } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { menuCopy } from '#source/client/texts/controls-texts';
 import {
+  controlMatching,
   controlOf,
-  controlsMatching,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
@@ -14,7 +14,7 @@ function isMenuOpen(): boolean {
 }
 
 function openItem(name: string): void {
-  controlsMatching(`[data-opens="${name}"]`)[0]?.fire('click');
+  controlMatching(`[data-opens="${name}"]`).fire('click');
 }
 
 test('opens the menu and marks its news as seen', () => {

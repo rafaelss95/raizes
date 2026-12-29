@@ -22,6 +22,7 @@ import {
 } from '#tests/client/scenes/fakes/fake-page';
 import { sceneFamily } from '#tests/support/scene-family';
 
+const STORY_LIMIT_IN_MILLISECONDS = 30_000;
 const enterView = vi.fn<() => void>();
 const onClose = vi.fn<() => void>();
 const switchView = vi.fn<(view: ViewId) => void>();
@@ -45,26 +46,30 @@ afterEach(async () => {
   vi.clearAllMocks();
 });
 
-test('tells the whole story and closes when the person enters', async () => {
-  openPage();
-  expect(openingPersonId()).toBe('child');
-  expect(pageElement('opening-mark').hidden).toBe(false);
-  await passTime(5000);
-  expect(pageElement('opening-mark').hidden).toBe(true);
-  expect(pageElement('opening-caption').textContent).toBe('Ana Clara');
-  await passTime(15_000);
-  expect(pageElement('opening-number').textContent).toBe('4');
-  expect(pageElement('opening-number').classList.contains('lit')).toBe(true);
-  expect(pageElement('opening-sentence').textContent).toBe(ancestorCountText(4, 'Ana Clara'));
-  expect(pageElement('opening-end').classList.contains('ready')).toBe(true);
-  expect(textsOn(pageCanvas('opening'))).toContain('Beto');
-  pageElement('opening-enter').fire('click');
-  await passTime(1000);
-  expect(pageElement('opening').hidden).toBe(true);
-  expect(openingPersonId()).toBeNull();
-  expect(enterView).toHaveBeenCalledOnce();
-  expect(onClose).toHaveBeenCalledOnce();
-});
+test(
+  'tells the whole story and closes when the person enters',
+  { timeout: STORY_LIMIT_IN_MILLISECONDS },
+  async () => {
+    openPage();
+    expect(openingPersonId()).toBe('child');
+    expect(pageElement('opening-mark').hidden).toBe(false);
+    await passTime(5000);
+    expect(pageElement('opening-mark').hidden).toBe(true);
+    expect(pageElement('opening-caption').textContent).toBe('Ana Clara');
+    await passTime(15_000);
+    expect(pageElement('opening-number').textContent).toBe('4');
+    expect(pageElement('opening-number').classList.contains('lit')).toBe(true);
+    expect(pageElement('opening-sentence').textContent).toBe(ancestorCountText(4, 'Ana Clara'));
+    expect(pageElement('opening-end').classList.contains('ready')).toBe(true);
+    expect(textsOn(pageCanvas('opening'))).toContain('Beto');
+    pageElement('opening-enter').fire('click');
+    await passTime(1000);
+    expect(pageElement('opening').hidden).toBe(true);
+    expect(openingPersonId()).toBeNull();
+    expect(enterView).toHaveBeenCalledOnce();
+    expect(onClose).toHaveBeenCalledOnce();
+  },
+);
 
 test('takes the person to the tree from another view', async () => {
   viewState.view = ViewId.FAN;

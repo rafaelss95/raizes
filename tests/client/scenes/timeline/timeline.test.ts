@@ -1,6 +1,7 @@
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import type { FactDate } from '#source/client/scenes/timeline/timeline-facts';
+import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
@@ -8,8 +9,22 @@ import { isNight } from '#source/client/scenes/timeline/fireflies';
 import { collectFacts, readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { timelineHtml } from '#source/client/scenes/timeline/timeline-rows';
 import { timelineCopy } from '#source/client/texts/timeline-texts';
+import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import {
+  controlMatching,
+  controlOf,
+  controlsMatching,
+  pageRoot,
+  pressPageKey,
+} from '#tests/client/controls/fakes/controls-page';
+import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
+import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { sampleFamily } from '#tests/support/sample-family';
 
+const CLOSING_IN_MILLISECONDS = 280;
+const FRAME_IN_MILLISECONDS = 20;
+const NARROW_WIDTH_IN_PIXELS = 400;
+const WIDE_WIDTH_IN_PIXELS = 1200;
 const changes = new Map<string, Partial<Person>>([
   ['child', { birth: '02/03/2001, Vila Nova/XX' }],
   [
@@ -20,10 +35,7 @@ const changes = new Map<string, Partial<Person>>([
 ]);
 
 beforeEach(() => {
-  const people = sampleFamily.people.map((person) =>
-    structuredClone({ ...person, ...changes.get(person.id) }),
-  );
-  setFamily({ ...sampleFamily, people });
+  setFamily({ ...sampleFamily, people: datedPeople() });
   setViewer(null);
   viewState.rootId = 'child';
 });
@@ -74,6 +86,126 @@ test.each([
 ])('at %s the night is %s', (hour, expected) => {
   expect(isNight(new Date(`2026-01-01T${hour}`))).toBe(expected);
 });
+
+test('opens the line of the family and grows its tree', () => {
+  openTimeline(WIDE_WIDTH_IN_PIXELS);
+  expect(controlOf('timeline').hidden).toBe(false);
+  expect(FakeElement.focused).toBe(controlOf('timeline'));
+  expect(controlOf('timeline-root').getAttribute('width')).toBe(String(WIDE_WIDTH_IN_PIXELS));
+  expect(controlsMatching('#timeline-root .mark')).toHaveLength(
+    controlsMatching('#timeline-years .fact').length,
+  );
+  expect(controlMatching('#timeline-tree .foliage').animate).toHaveBeenCalledOnce();
+});
+
+test('reveals the rows that come into the screen', () => {
+  openTimeline(NARROW_WIDTH_IN_PIXELS);
+  const observer = FakeAppearanceObserver.last();
+  observer?.appear(false);
+  expect(controlsMatching('#timeline-years .seen')).toHaveLength(0);
+  observer?.appear(true);
+  expect(controlsMatching('#timeline-years .fact.seen')).toHaveLength(
+    controlsMatching('#timeline-years .fact').length,
+  );
+  expect(observer?.observed.size).toBe(0);
+});
+
+test('shows everything at once for who prefers less motion', () => {
+  openTimeline(NARROW_WIDTH_IN_PIXELS, true);
+  expect(controlsMatching('#timeline-years .fact.seen').length).toBeGreaterThan(0);
+  pageAction('closeTimeline')();
+  expect(controlOf('timeline').hidden).toBe(true);
+  expect(controlOf('timeline-years').textContent).toBe('');
+});
+
+test('tells the year that the visitor reaches', () => {
+  openTimeline(NARROW_WIDTH_IN_PIXELS);
+  for (const [index, year] of controlsMatching('#timeline-years .timeline-year').entries()) {
+    year.bounds = { ...year.bounds, top: index * 500 };
+  }
+  const scroll = controlOf('timeline-scroll');
+  Object.assign(scroll, { clientHeight: 600, scrollHeight: 9000, scrollTop: 0 });
+  scroll.fire('scroll');
+  scroll.fire('scroll');
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  const first = controlOf('timeline-current-year').textContent;
+  for (const year of controlsMatching('#timeline-years .timeline-year')) {
+    year.bounds = { ...year.bounds, top: -100 };
+  }
+  scroll.fire('scroll');
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(controlOf('timeline-current-year').textContent).not.toBe(first);
+});
+
+test('draws again only when the page changes its width', () => {
+  openTimeline(NARROW_WIDTH_IN_PIXELS);
+  const drawing = controlMatching('#timeline-root .mark');
+  Object.assign(controlOf('timeline-root'), { clientWidth: NARROW_WIDTH_IN_PIXELS });
+  controlOf('timeline-scroll').fire('resize');
+  expect(controlMatching('#timeline-root .mark')).toBe(drawing);
+  Object.assign(controlOf('timeline-page'), { clientWidth: WIDE_WIDTH_IN_PIXELS });
+  controlOf('timeline-scroll').fire('resize');
+  expect(controlMatching('#timeline-root .mark')).not.toBe(drawing);
+});
+
+test('goes from a fact to its person', () => {
+  openTimeline(NARROW_WIDTH_IN_PIXELS);
+  controlMatching('#timeline-years [data-person="grandfather"]').fire('click');
+  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
+  expect(controlOf('timeline').hidden).toBe(true);
+  expect(viewState.selectedId).toBe('grandfather');
+});
+
+test('goes from the end of the line to a suggestion', () => {
+  openTimeline(NARROW_WIDTH_IN_PIXELS);
+  controlOf('timeline-years').click();
+  expect(controlOf('suggestion-modal').hidden).toBe(true);
+  controlOf('timeline-tell').click();
+  expect(controlOf('suggestion-modal').hidden).toBe(false);
+});
+
+test('closes with Escape and returns the focus', () => {
+  openTimeline(NARROW_WIDTH_IN_PIXELS);
+  controlOf('document').hidden = false;
+  pressPageKey('Escape');
+  controlOf('document').hidden = true;
+  pressPageKey('Enter');
+  expect(FakeElement.focused).toBe(controlOf('timeline'));
+  pressPageKey('Escape');
+  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
+  expect(controlOf('timeline').hidden).toBe(true);
+  expect(FakeElement.focused?.dataset.opens).toBe('timeline');
+  pageAction('closeTimeline')();
+  controlOf('timeline-scroll').fire('scroll');
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(controlOf('timeline-root').textContent).toBe('');
+});
+
+test('uses the ink of the dark theme and lights the fireflies at night', () => {
+  openTimeline(NARROW_WIDTH_IN_PIXELS);
+  const light = controlMatching('#timeline-tree .wood').getAttribute('fill');
+  expect(pageRoot().classList.contains('night')).toBe(false);
+  pageRoot().dataset.theme = 'dark';
+  pageAction('openTimeline')();
+  expect(controlMatching('#timeline-tree .wood').getAttribute('fill')).not.toBe(light);
+  vi.setSystemTime('2026-03-04T22:00');
+  vi.advanceTimersByTime(60_000);
+  expect(pageRoot().classList.contains('night')).toBe(true);
+});
+
+function openTimeline(width: number, isMotionReduced = false): void {
+  openWholePage({ family: { ...sampleFamily, people: datedPeople() }, isMotionReduced });
+  Object.assign(controlOf('timeline-page'), { clientWidth: width });
+  const button = controlMatching('#menu [data-opens="timeline"]');
+  button.focus();
+  button.fire('click');
+}
+
+function datedPeople(): ReadonlyArray<Person> {
+  return sampleFamily.people.map((person) =>
+    structuredClone({ ...person, ...changes.get(person.id) }),
+  );
+}
 
 function writtenFact(date: FactDate | null): string {
   if (date == null) {

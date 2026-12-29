@@ -37,5 +37,5 @@ test('answers an unknown route of the administrator with not found', async () =>
   expect(answers.map(({ response }) => response.status)).toStrictEqual(
     answers.map(() => HttpStatus.NOT_FOUND),
   );
-  expect(answers.at(0)?.body).toStrictEqual({ erro: copy.text.notFound, ok: false });
+  expect(answers.at(0)?.body).toStrictEqual({ error: copy.text.notFound, ok: false });
 });

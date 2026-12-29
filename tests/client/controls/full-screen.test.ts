@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import { fullScreenCopy } from '#source/client/texts/controls-texts';
 import {
+  controlMatching,
   controlOf,
-  controlsMatching,
   pageRoot,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
@@ -28,7 +28,7 @@ test('fills the screen and leaves it with the button', async () => {
   expect(isFullScreen()).toBe(true);
   expect(button.ariaLabel).toBe(fullScreenCopy.leave);
   expect(requestFullscreen).toHaveBeenCalledOnce();
-  expect(controlsMatching('.stage')[0]?.animate).toHaveBeenCalledOnce();
+  expect(controlMatching('.stage').animate).toHaveBeenCalledOnce();
   button.click();
   expect(isFullScreen()).toBe(false);
   expect(button.ariaLabel).toBe(fullScreenCopy.enter);
@@ -41,12 +41,14 @@ test('works in a browser that refuses or lacks full screen', async () => {
   expect(isFullScreen()).toBe(true);
   controlOf('full-screen-button').click();
   Object.assign(pageRoot(), {
-    requestFullscreen: vi.fn<() => Promise<void>>().mockRejectedValue(new TypeError('refused')),
+    requestFullscreen: vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValue(new TypeError('The browser refused.')),
   });
   controlOf('full-screen-button').click();
   await passTime(0);
   expect(isFullScreen()).toBe(true);
-  expect(controlsMatching('.stage')[0]?.animate).not.toHaveBeenCalled();
+  expect(controlMatching('.stage').animate).not.toHaveBeenCalled();
 });
 
 test('follows the browser and leaves with Escape when nothing else is open', () => {

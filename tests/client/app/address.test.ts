@@ -1,0 +1,137 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { FakeHistory } from '#tests/client/app/fakes/fake-history';
+import { readAddress, startAddress, updateAddress } from '#source/client/app/address';
+import { addressState } from '#source/client/app/page-address';
+import { Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { setFamily } from '#source/client/family/family-store';
+import { showAddress } from '#tests/client/app/fakes/fake-history';
+import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
+import { sampleFamily } from '#tests/support/sample-family';
+
+const BACK_OVER_BOTH = -2;
+const entryCounts = { oneOpened: 2, twoOpened: 3 };
+const readState = vi.fn<() => void>();
+
+function openAddress(search: string): FakeHistory {
+  showControlsPage();
+  const history = showAddress(search);
+  startAddress(readState);
+  return history;
+}
+
+function select(id: string | null): void {
+  viewState.selectedId = id;
+  updateAddress();
+}
+
+beforeEach(() => {
+  setFamily(sampleFamily);
+  readState.mockReset();
+  Object.assign(viewState, {
+    branches: ['lago', 'bosque'],
+    focusedId: null,
+    legendFilter: null,
+    reach: Reach.DIRECT,
+    rootId: 'child',
+    selectedId: null,
+    view: ViewId.CANOPY,
+  });
+});
+
+afterEach(() => {
+  vi.runAllTimers();
+});
+
+test('adds an entry to the history when a person opens', () => {
+  const history = openAddress('?view=canopy');
+  select('father');
+  expect(history.pushState).toHaveBeenCalledExactlyOnceWith(
+    { openedCount: 1 },
+    '',
+    '?view=canopy&person=father',
+  );
+  select('mother');
+  expect(history.state).toStrictEqual({ openedCount: 2 });
+  expect(history.address.search).toBe('?view=canopy&person=mother');
+});
+
+test('goes back over every opened person when the panel closes', () => {
+  const history = openAddress('?view=canopy');
+  select('father');
+  select('mother');
+  select(null);
+  expect(history.go).toHaveBeenCalledExactlyOnceWith(BACK_OVER_BOTH);
+  select(null);
+  expect(history.go).toHaveBeenCalledOnce();
+  vi.runAllTimers();
+  expect(history.address.search).toBe('?view=canopy');
+  expect(readState).not.toHaveBeenCalled();
+  select('aunt');
+  expect(history.state).toStrictEqual({ openedCount: 1 });
+});
+
+test('writes the filters changed before the way back ends', () => {
+  const history = openAddress('?view=canopy');
+  select('father');
+  viewState.reach = Reach.COMPLETE;
+  select(null);
+  vi.runAllTimers();
+  expect(history.address.search).toBe('?view=canopy&reach=complete');
+  expect(history).toHaveLength(entryCounts.oneOpened);
+});
+
+test('replaces the entry when only a filter changes', () => {
+  const history = openAddress('?view=canopy');
+  viewState.view = ViewId.FAN;
+  viewState.legendFilter = 'deceased';
+  updateAddress();
+  expect(history.address.search).toBe('?view=fan&legend=deceased');
+  updateAddress();
+  expect(history.replaceState).toHaveBeenCalledOnce();
+  expect(history.pushState).not.toHaveBeenCalled();
+});
+
+test('replaces the entry when a visit that began on a person closes it', () => {
+  const history = openAddress('?view=canopy&person=father');
+  viewState.selectedId = 'father';
+  updateAddress();
+  select(null);
+  expect(history.go).not.toHaveBeenCalled();
+  expect(history.address.search).toBe('?view=canopy');
+});
+
+test('leaves the history as it is while it reads the address', () => {
+  const history = openAddress('?view=canopy&person=father');
+  readAddress(() => {
+    select('father');
+    select('mother');
+    select(null);
+    select('father');
+    expect(history.replaceState).not.toHaveBeenCalled();
+  });
+  expect(history.pushState).not.toHaveBeenCalled();
+  expect(history.go).not.toHaveBeenCalled();
+  expect(history.replaceState).not.toHaveBeenCalled();
+});
+
+test('corrects an address with unknown values after the reading', () => {
+  const history = openAddress('?view=canopy&person=stranger');
+  readAddress(readState);
+  expect(history.address.search).toBe('?view=canopy');
+  expect(history).toHaveLength(1);
+});
+
+test('reads the address again on the back button of the browser', () => {
+  const history = openAddress('?view=canopy');
+  select('father');
+  select('mother');
+  readState.mockImplementation(() => {
+    viewState.selectedId = addressState(history.address.search).personId;
+  });
+  history.go(-1);
+  vi.runAllTimers();
+  expect(viewState.selectedId).toBe('father');
+  expect(history).toHaveLength(entryCounts.twoOpened);
+  select(null);
+  expect(history.go).toHaveBeenLastCalledWith(-1);
+});

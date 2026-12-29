@@ -67,8 +67,8 @@ test('asks for the name and the message before it sends', async () => {
 });
 
 test.each([
-  { answers: [{ body: '{"erro":"Try later"}', status: 429 }], text: 'Try later' },
-  { answers: [{ body: '{"erro":""}', status: 500 }], text: formCopy.failure },
+  { answers: [{ body: '{"error":"Try later"}', status: 429 }], text: 'Try later' },
+  { answers: [{ body: '{"error":""}', status: 500 }], text: formCopy.failure },
   { answers: [{ body: 'not json', status: 502 }], text: formCopy.failure },
   { answers: [{ body: SENT, status: 500 }], text: formCopy.failure },
   { answers: [], text: formCopy.offline },

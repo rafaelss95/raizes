@@ -22,7 +22,7 @@ function openScrollableForm(): ControlElement {
   return box;
 }
 
-function touchAt(point: { clientX: number; clientY: number }): Readonly<Record<string, unknown>> {
+function touchAt(point: TouchPoint): Readonly<Record<string, unknown>> {
   return { touches: { item: () => point, length: 1 } };
 }
 
@@ -67,3 +67,5 @@ test('starts from the first move when the touch began before the dialog', () => 
     didBlock(controlOf('suggestion-message'), 'touchmove', touchAt({ clientX: 100, clientY: 80 })),
   ).toBe(false);
 });
+
+type TouchPoint = { clientX: number; clientY: number };

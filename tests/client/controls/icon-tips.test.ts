@@ -13,8 +13,8 @@ beforeEach(() => {
   startSampleControls();
 });
 
-function iconTipFacts(): ReadonlyArray<{ isHidden: boolean; text: string }> {
-  return controlsMatching('.icon-tip').map(({ hidden, textContent }) => ({
+function iconTipFacts(): ReadonlyArray<IconFacts> {
+  return controlsMatching('.icon-tooltip').map(({ hidden, textContent }) => ({
     isHidden: hidden,
     text: textContent,
   }));
@@ -72,3 +72,5 @@ test('explains a locked field with a click', () => {
   field.click();
   expect(iconTipFacts()).toStrictEqual([{ isHidden: false, text: menuCopy.open }]);
 });
+
+type IconFacts = { isHidden: boolean; text: string };

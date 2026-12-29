@@ -65,7 +65,7 @@ test('refuses a file of another kind, an empty one, and one over the limit', asy
     HttpStatus.BAD_REQUEST,
     HttpStatus.TOO_LARGE,
   ]);
-  expect(answers.map(({ body }) => valueAt(body, 'erro'))).toStrictEqual([
+  expect(answers.map(({ body }) => valueAt(body, 'error'))).toStrictEqual([
     copy.text.wrongFileKind,
     copy.text.emptyFile,
     fileTooLargeText(MAXIMUM_MEGABYTE_COUNT),
@@ -77,5 +77,5 @@ test('answers not found for a file that does not exist', async () => {
     isAdministrator: true,
   });
   expect(response.status).toBe(HttpStatus.NOT_FOUND);
-  expect(valueAt(body, 'erro')).toBe(copy.text.fileNotFound);
+  expect(valueAt(body, 'error')).toBe(copy.text.fileNotFound);
 });

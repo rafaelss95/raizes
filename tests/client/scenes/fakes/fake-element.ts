@@ -1,4 +1,6 @@
 import { vi } from 'vitest';
+import type { FakeTiming } from '#tests/client/scenes/fakes/fake-animation';
+import { FakeAnimation } from '#tests/client/scenes/fakes/fake-animation';
 
 const ATTRIBUTE_PATTERN = /([\w-]+)="([^"]*)"/gu;
 const DATA_PREFIX = 'data-';
@@ -20,10 +22,7 @@ export class FakeElement {
   scrollTop = 0;
   scrollWidth = 100;
   textContent = '';
-  readonly animate = vi.fn<(frames: unknown) => FakeAnimation>(() => ({
-    cancel: vi.fn<() => void>(),
-    finished: Promise.resolve(),
-  }));
+  readonly animate = vi.fn<FakeAnimate>((_frames, options = {}) => new FakeAnimation(options));
   readonly attributes: Map<string, string>;
   readonly children: FakeElement[] = [];
   readonly classList: FakeClassList;
@@ -162,7 +161,7 @@ function newClassList(text: string): FakeClassList {
   };
 }
 
-type FakeAnimation = { cancel: () => void; finished: Promise<void> };
+type FakeAnimate = (frames: unknown, options?: FakeTiming) => FakeAnimation;
 
 type FakeBounds = { bottom: number; left: number; top: number };
 

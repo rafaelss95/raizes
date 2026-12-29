@@ -111,7 +111,7 @@ test('refuses a suggestion that misses a part', async () => {
     sendSuggestion(store, { acao: 'ajuste', hipoteseTitulo: 'Title', tipo: 'hipotese' }),
     sendSuggestion(store, { mensagem: NOTE, tipo: ' hipotese ' }),
   ]);
-  expect(answers.map(({ body }) => valueAt(body, 'erro'))).toStrictEqual([
+  expect(answers.map(({ body }) => valueAt(body, 'error'))).toStrictEqual([
     copy.text.invalidSubmission,
     copy.text.messageMissing,
     messageTooLongText(MAXIMUM_MESSAGE_LENGTH),
@@ -188,7 +188,7 @@ test('answers not found for a suggestion that does not exist', async () => {
     isAdministrator: true,
   });
   expect(response.status).toBe(HttpStatus.NOT_FOUND);
-  expect(valueAt(body, 'erro')).toBe(copy.text.suggestionNotFound);
+  expect(valueAt(body, 'error')).toBe(copy.text.suggestionNotFound);
 });
 
 function changedKeys(store: MemoryStore): ReadonlyArray<string> {

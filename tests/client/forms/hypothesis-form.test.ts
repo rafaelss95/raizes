@@ -41,7 +41,7 @@ test('opens the review of a hypothesis from its row', () => {
 test('turns the title of each hypothesis into a button', () => {
   const buttons = controlsMatching('.hypothesis-button');
   expect(buttons).toHaveLength(HYPOTHESIS_COUNT);
-  buttons[1]?.fire('click');
+  buttons.at(1)?.fire('click');
   expect(controlOf('hypothesis-name').textContent).toBe('Born in 1930');
   expect(controlOf('hypothesis-meaning').textContent).toBe(hypothesisCopy.insideTree);
 });

@@ -38,7 +38,7 @@ test('refuses the API to a person outside the list', async () => {
     email: STRANGER_EMAIL,
   });
   expect(response.status).toBe(HttpStatus.FORBIDDEN);
-  expect(body).toStrictEqual({ erro: copy.access.refusedTitle, ok: false });
+  expect(body).toStrictEqual({ error: copy.access.refusedTitle, ok: false });
 });
 
 test('stays closed while the access settings are missing or incomplete', async () => {
@@ -87,7 +87,7 @@ test('ignores the development sign-in away from this machine', async () => {
 test('answers a refusal with its status and its text', async () => {
   const { body, response } = await callWorker(memoryStore(), 'GET', '/api/sugestoes');
   expect(response.status).toBe(HttpStatus.UNAUTHORIZED);
-  expect(body).toStrictEqual({ erro: copy.text.unauthorized, ok: false });
+  expect(body).toStrictEqual({ error: copy.text.unauthorized, ok: false });
   expect(response.headers.get('cache-control')).toBe('no-store');
 });
 
@@ -104,7 +104,7 @@ test('logs a failure of the store and answers without its details', async () => 
   const page = await worker.fetch(new Request(PAGE_ADDRESS), environment);
   expect(answer.status).toBe(HttpStatus.FAILURE);
   expect(page.status).toBe(HttpStatus.OUT_OF_SERVICE);
-  await expect(answer.json()).resolves.toStrictEqual({ erro: copy.text.failure, ok: false });
+  await expect(answer.json()).resolves.toStrictEqual({ error: copy.text.failure, ok: false });
   expect(log).toHaveBeenCalledWith(failure);
   log.mockRestore();
 });

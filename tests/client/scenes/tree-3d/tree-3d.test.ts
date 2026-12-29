@@ -1,4 +1,5 @@
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { pageAction } from '#source/client/app/page-actions';
 import { setFamily } from '#source/client/family/family-store';
 import {
   cameraBetween,
@@ -10,16 +11,31 @@ import {
 } from '#source/client/scenes/tree-3d/camera';
 import { limbMesh } from '#source/client/scenes/tree-3d/limb-mesh';
 import { skies, skyAt } from '#source/client/scenes/tree-3d/sky';
+import { closeTree3D, isTree3DOpen } from '#source/client/scenes/tree-3d/tree-3d';
 import { treeLights } from '#source/client/scenes/tree-3d/tree-lights';
 import { personSpots, shownNames } from '#source/client/scenes/tree-3d/tree-names';
 import { buildTree3D, peopleInTree3D } from '#source/client/scenes/tree-3d/tree-shape';
+import { deviceLimitText } from '#source/client/texts/tree-3d-texts';
+import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import { controlMatching, controlOf } from '#tests/client/controls/fakes/controls-page';
+import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
+import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { GraphicsCheck } from '#tests/client/scenes/fakes/fake-graphics';
+import {
+  openedTree,
+  openGrownTree,
+  openTree,
+} from '#tests/client/scenes/tree-3d/fakes/opened-tree';
 import { sampleFamily } from '#tests/support/sample-family';
 
+const CLOSING_IN_MILLISECONDS = 300;
 const CORNER_VALUE_COUNT = 12;
+const DIMENSION_COUNT = 3;
 const GROWN_SPARE = 2;
 const HALF = 0.5;
 const HALF_NAME_IN_PIXELS = 40;
 const LIGHT_VALUE_COUNT = 8;
+const SECOND_IN_MILLISECONDS = 1000;
 const THREE_QUARTERS = 1.5;
 const screen = { height: 800, width: 1200 };
 
@@ -102,6 +118,62 @@ test('lights the fireflies only when it is dark', () => {
 test('changes the sky with the hour', () => {
   expect(skyAt(new Date('2026-01-01T12:00'))).toBe(skies.day);
   expect(skyAt(new Date('2026-01-01T23:00'))).not.toBe(skies.day);
+});
+
+test('grows the tree and shows how to move it at the end', () => {
+  openTree();
+  expect(isTree3DOpen()).toBe(true);
+  expect(controlOf('tree-3d').classList.contains('daytime')).toBe(true);
+  expect(controlOf('tree-3d-hint').classList.contains('visible')).toBe(false);
+  vi.advanceTimersByTime(openedTree().tree.growthEnd * SECOND_IN_MILLISECONDS);
+  expect(controlOf('tree-3d-hint').classList.contains('visible')).toBe(true);
+  expect(FakeCanvas.graphics.calls).toContain('drawArraysInstanced');
+});
+
+test('opens on a person with the tree already grown', () => {
+  const { chosen, growth, tree } = openTree({ id: 'father' });
+  expect(chosen?.id).toBe('father');
+  expect(growth).toBe(tree.growthEnd);
+});
+
+test('opens on the whole tree for who is not on it', () => {
+  expect(openTree({ id: 'stranger' }).chosen).toBeNull();
+});
+
+test('draws the grown tree once for who prefers less motion', () => {
+  const { request, spots } = openTree({ id: 'father', isMotionReduced: true });
+  expect(spots.length).toBeGreaterThan(0);
+  expect(request).toBe(0);
+  expect(controlOf('tree-3d-caption').hidden).toBe(false);
+  closeTree3D();
+  expect(isTree3DOpen()).toBe(false);
+});
+
+test('frees the canvas and returns the focus when it closes', () => {
+  openGrownTree();
+  const canvas = controlMatching('#tree-3d .tree-scene');
+  closeTree3D();
+  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
+  expect(FakeCanvas.graphics.calls).toContain('loseContext');
+  expect(controlMatching('#tree-3d .tree-scene')).not.toBe(canvas);
+  expect(FakeElement.focused).toBe(controlOf('zoom-in'));
+  closeTree3D();
+  expect(isTree3DOpen()).toBe(false);
+});
+
+test.each(Object.values(GraphicsCheck))('says when the device fails to %s', (failingCheck) => {
+  openWholePage();
+  FakeCanvas.graphics.failingCheck = failingCheck;
+  pageAction('openTree3D')(null);
+  expect(isTree3DOpen()).toBe(false);
+  expect(controlOf('notice-text').textContent).toBe(deviceLimitText(DIMENSION_COUNT));
+});
+
+test('says when the device has no 3D graphics', () => {
+  openWholePage();
+  FakeCanvas.failingKind = 'webgl2';
+  pageAction('openTree3D')(null);
+  expect(controlOf('notice-text').textContent).toBe(deviceLimitText(DIMENSION_COUNT));
 });
 
 type GrownScene = Parameters<typeof personSpots>[0];

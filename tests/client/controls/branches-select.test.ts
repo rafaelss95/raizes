@@ -1,11 +1,19 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
+import { viewState } from '#source/client/app/view-state';
 import { branchesAfterToggle, chosenBranchesText } from '#source/client/controls/branches-select';
 import { freeTreeHeight } from '#source/client/controls/drawer-space';
 import { dayKey } from '#source/client/controls/menu';
 import { isDoubleTap } from '#source/client/controls/tree-gestures';
 import { activeFiltersText, controlsCopy } from '#source/client/texts/controls-texts';
+import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import {
+  controlMatching,
+  controlOf,
+  pressPageKey,
+} from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
 
+const CLOSING_IN_MILLISECONDS = 300;
 const allBranches = ['lago', 'bosque'];
 
 test.each([
@@ -48,4 +56,52 @@ test.each([
   { ending: '2 filtros ativos', filterCount: 2 },
 ])('says how many filters are on', ({ ending, filterCount }) => {
   expect(activeFiltersText(filterCount).endsWith(ending)).toBe(true);
+});
+
+test('opens the list of branches and closes it with a press outside', () => {
+  openWholePage();
+  const button = controlOf('branches-button');
+  button.click();
+  expect(controlOf('branches-list').hidden).toBe(false);
+  expect(button.getAttribute('aria-expanded')).toBe('true');
+  controlOf('viewport').fire('pointerdown');
+  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
+  expect(controlOf('branches-list').hidden).toBe(true);
+  expect(button.getAttribute('aria-expanded')).toBe('false');
+  button.click();
+  button.click();
+  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
+  expect(controlOf('branches-list').hidden).toBe(true);
+});
+
+test('takes a branch off the tree and puts it back', () => {
+  openWholePage();
+  const option = controlMatching('[data-branch="lago"]');
+  option.fire('click');
+  expect(viewState.branches).toStrictEqual(['bosque']);
+  expect(option.getAttribute('aria-selected')).toBe('false');
+  expect(controlOf('branches-text').textContent).toBe('Bosque');
+  option.fire('click');
+  expect(viewState.branches).toHaveLength(allBranches.length);
+  expect(controlOf('branches-text').textContent).toBe(controlsCopy.allBranches);
+});
+
+test('moves through the list with the keyboard and closes it with Escape', () => {
+  openWholePage();
+  const button = controlOf('branches-button');
+  const list = controlOf('branches-list');
+  button.fire('keydown', { key: 'ArrowDown' });
+  expect(list.hidden).toBe(false);
+  expect(controlMatching('[data-branch]:focus').dataset.branch).toBe('bosque');
+  list.fire('keydown', { key: 'ArrowDown' });
+  expect(controlMatching('[data-branch]:focus').dataset.branch).toBe('lago');
+  list.fire('keydown', { key: 'Enter' });
+  expect(viewState.branches).toStrictEqual(['bosque']);
+  list.fire('keydown', { key: 'ArrowUp' });
+  expect(controlMatching('[data-branch]:focus').dataset.branch).toBe('bosque');
+  list.fire('keydown', { key: 'a' });
+  pressPageKey('Escape');
+  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
+  expect(list.hidden).toBe(true);
+  expect(button.matches(':focus')).toBe(true);
 });

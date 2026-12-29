@@ -1,13 +1,18 @@
 import { vi } from 'vitest';
 import type { FakeListener } from '#tests/client/scenes/fakes/fake-element';
+import { completeElement } from '#tests/client/controls/fakes/complete-element';
+import { fillFromMarkup } from '#tests/client/controls/fakes/page-markup';
 import { isSelectorMatch } from '#tests/client/controls/fakes/selector-match';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
+const TEXT_TAG = '#text';
 const stoppedEvents = new WeakSet<object>();
 
 export class ControlElement extends FakeElement {
+  static create: ElementMaker = (tag, attributes) => new ControlElement(tag, attributes);
   override bounds = { bottom: 0, height: 0, left: 0, right: 0, top: 0, width: 0 };
   files: ReadonlyArray<File> = [];
+  offsetLeft = 0;
   offsetWidth = 0;
   scrollHeight = 0;
   title = '';
@@ -23,10 +28,7 @@ export class ControlElement extends FakeElement {
     super(tag, attributes);
     this.#className = attributes.get('class') ?? '';
     this.#value = attributes.get('value') ?? '';
-    reflectHidden(this);
-    gatherText(this);
-    completeClassList(this);
-    completeStyle(this.style);
+    completeElement(this);
   }
 
   get ariaLabel(): string | null {
@@ -35,6 +37,10 @@ export class ControlElement extends FakeElement {
 
   get ariaSelected(): string | null {
     return this.getAttribute('aria-selected');
+  }
+
+  get childElementCount(): number {
+    return this.elements.length;
   }
 
   get childNodes(): ReadonlyArray<FakeElement> {
@@ -63,12 +69,38 @@ export class ControlElement extends FakeElement {
     this.toggleAttribute('disabled', isDisabled);
   }
 
+  get elements(): ReadonlyArray<FakeElement> {
+    return this.children.filter((child) => child.tag !== TEXT_TAG);
+  }
+
+  get form(): FakeElement | null {
+    return this.closest('form');
+  }
+
   get id(): string {
     return this.getAttribute('id') ?? '';
   }
 
   set id(id: string) {
     this.setAttribute('id', id);
+  }
+
+  override get innerHTML(): string {
+    return this.textContent;
+  }
+
+  override set innerHTML(markup: string) {
+    this.textContent = '';
+    fillFromMarkup(this, markup, ControlElement.create);
+  }
+
+  get maxLength(): number {
+    return Number(this.getAttribute('maxlength') ?? -1);
+  }
+
+  get nextElementSibling(): FakeElement | null {
+    const siblings = this.parent instanceof ControlElement ? this.parent.elements : [];
+    return siblings[siblings.indexOf(this) + 1] ?? null;
   }
 
   get nextSibling(): FakeElement | null {
@@ -82,6 +114,10 @@ export class ControlElement extends FakeElement {
 
   get parentNode(): FakeElement | null {
     return this.parent;
+  }
+
+  get text(): string {
+    return this.textContent;
   }
 
   get value(): string {
@@ -127,13 +163,18 @@ export class ControlElement extends FakeElement {
   }
 
   cloneNode(): ControlElement {
-    const copy = new ControlElement(this.tag, this.attributes);
+    const copy = ControlElement.create(this.tag, this.attributes);
     const copies = this.children.flatMap((child) =>
       child instanceof ControlElement ? [child.cloneNode()] : [],
     );
-    copy.append(...copies);
     copy.textContent = copies.length === 0 ? this.textContent : '';
+    copy.append(...copies);
     return copy;
+  }
+
+  close(): void {
+    this.removeAttribute('open');
+    this.fire('close');
   }
 
   contains(element: FakeElement | null): boolean {
@@ -165,6 +206,24 @@ export class ControlElement extends FakeElement {
     element.placeIn(this, next);
   }
 
+  insertAdjacentHTML(place: string, markup: string): void {
+    const holder = new ControlElement(this.tag);
+    fillFromMarkup(holder, markup, ControlElement.create);
+    const { nextSibling, parent } = this;
+    const [first = null] = this.children;
+    const places = new Map<string, readonly [FakeElement | null, FakeElement | null]>([
+      ['afterbegin', [this, first]],
+      ['afterend', [parent, nextSibling]],
+      ['beforebegin', [parent, this]],
+      ['beforeend', [this, null]],
+    ]);
+    const [target, next] = places.get(place) ?? [this, null];
+    const added = holder.children.filter((child) => child instanceof ControlElement);
+    for (const child of added) {
+      child.placeIn(target, next);
+    }
+  }
+
   override matches(selector: string): boolean {
     return isSelectorMatch(this, selector);
   }
@@ -175,6 +234,13 @@ export class ControlElement extends FakeElement {
     const index = next == null ? siblings.length : siblings.indexOf(next);
     siblings.splice(index, 0, this);
     this.parent = parent;
+  }
+
+  prepend(...elements: ReadonlyArray<ControlElement>): void {
+    const [first = null] = this.children;
+    for (const element of elements) {
+      element.placeIn(this, first);
+    }
   }
 
   override receive(type: string, event: object): void {
@@ -192,9 +258,21 @@ export class ControlElement extends FakeElement {
   }
 
   override replaceChildren(...elements: ReadonlyArray<FakeElement | string>): void {
-    this.children.length = 0;
     this.textContent = '';
-    this.append(...elements.filter((element) => element instanceof FakeElement));
+    this.append(...elements.map((element) => nodeOf(element)));
+  }
+
+  replaceWith(element: ControlElement): void {
+    this.before(element);
+    this.remove();
+  }
+
+  requestSubmit(): void {
+    this.fire('submit');
+  }
+
+  showModal(): void {
+    this.setAttribute('open', '');
   }
 
   toggleAttribute(name: string, isOn: boolean): void {
@@ -210,36 +288,12 @@ export class ControlElement extends FakeElement {
       this.parent.#capture(type, event);
     }
     for (const capture of this.#captures) {
-      if (capture.type === type && !stoppedEvents.has(event)) {
-        capture.listener(event);
+      if (capture.type !== type || stoppedEvents.has(event)) {
+        continue;
       }
+      capture.listener(event);
     }
   }
-}
-
-function completeClassList({ classList }: ControlElement): void {
-  const { add, contains, remove } = classList;
-  Object.assign(classList, {
-    toggle: (name: string, isOn = !contains(name)): boolean => {
-      (isOn ? add : remove)(name);
-      return isOn;
-    },
-  });
-}
-
-function completeStyle(style: Record<string, string>): void {
-  Object.defineProperties(style, {
-    removeProperty: {
-      value: (name: string): void => {
-        Reflect.deleteProperty(style, name);
-      },
-    },
-    setProperty: {
-      value: (name: string, value: string): void => {
-        Object.assign(style, { [name]: value });
-      },
-    },
-  });
 }
 
 function detach(element: FakeElement): void {
@@ -250,23 +304,13 @@ function detach(element: FakeElement): void {
   Object.assign(element, { parent: null });
 }
 
-function gatherText(element: ControlElement): void {
-  let ownText = '';
-  Object.defineProperty(element, 'textContent', {
-    get: () => [ownText, ...element.children.map(({ textContent }) => textContent)].join(''),
-    set: (text: string | null) => {
-      ownText = text ?? '';
-    },
-  });
-}
-
-function reflectHidden(element: ControlElement): void {
-  Object.defineProperty(element, 'hidden', {
-    get: () => element.hasAttribute('hidden'),
-    set: (isHidden: boolean) => {
-      element.toggleAttribute('hidden', isHidden);
-    },
-  });
+function nodeOf(content: FakeElement | string): FakeElement {
+  if (content instanceof FakeElement) {
+    return content;
+  }
+  const node = new ControlElement(TEXT_TAG);
+  node.textContent = content;
+  return node;
 }
 
 function stopEvent(this: object): void {
@@ -275,4 +319,11 @@ function stopEvent(this: object): void {
 
 type CaptureListener = { listener: FakeListener; type: string };
 
-export type ListenerOptions = boolean | { capture?: boolean };
+export type ElementMaker = (
+  tag: string,
+  attributes?: ReadonlyMap<string, string>,
+) => ControlElement;
+
+export type ListenerOptions = boolean | ListenerPhase;
+
+type ListenerPhase = { capture?: boolean };

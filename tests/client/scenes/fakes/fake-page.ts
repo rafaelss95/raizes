@@ -116,7 +116,7 @@ function fillPage(width: number): void {
   }
   for (const id of ['document', 'journey', 'opening']) {
     const canvas = new FakeCanvas('canvas');
-    canvas.bounds = { bottom: 600, left: 0, top: 0 };
+    canvas.bounds = { ...canvas.bounds, bottom: 600, top: 0 };
     canvas.clientWidth = width;
     pageElement(id).append(canvas);
   }

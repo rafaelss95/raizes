@@ -13,7 +13,7 @@ import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
 const ENTER_COUNT = 2;
-const TYPING_PAUSE = 250;
+const TYPING_PAUSE_IN_MILLISECONDS = 250;
 
 function foundPeople(): ReadonlyArray<FakeElement> {
   return controlsMatching('#search-results .search-result');
@@ -22,7 +22,7 @@ function foundPeople(): ReadonlyArray<FakeElement> {
 async function typeSearch(text: string): Promise<void> {
   controlOf('search').value = text;
   controlOf('search').fire('input');
-  await passTime(TYPING_PAUSE);
+  await passTime(TYPING_PAUSE_IN_MILLISECONDS);
 }
 
 test('lists people while typing and opens the chosen one', async () => {

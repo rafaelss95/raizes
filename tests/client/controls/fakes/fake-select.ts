@@ -12,7 +12,7 @@ export class FakeSelect extends ControlElement {
     return this.children.filter((child) => child instanceof FakeOption);
   }
 
-  get selectedOptions(): { item: () => FakeOption | null } {
+  get selectedOptions(): ChosenOptions {
     return { item: () => this.options.find(({ value }) => value === this.value) ?? null };
   }
 
@@ -28,3 +28,5 @@ export class FakeSelect extends ControlElement {
     this.#chosen = value;
   }
 }
+
+type ChosenOptions = { item: () => FakeOption | null };

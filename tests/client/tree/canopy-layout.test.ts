@@ -1,4 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import type { CanopyLayout, PlacedPerson } from '#source/client/tree/canopy-types';
+import type { LayoutPosition } from '#source/client/tree/layout-types';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { treeCopy } from '#source/client/texts/tree-texts';
@@ -9,6 +11,18 @@ import { LimbKind } from '#source/client/tree/canopy-types';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const allBranches = ['lago', 'bosque'];
+
+function isOver(one: PlacedPerson, other: PlacedPerson): boolean {
+  const isOverAcross = Math.abs(one.x - other.x) < (one.width + other.width) / 2;
+  return isOverAcross && Math.abs(one.y - other.y) < one.height;
+}
+
+function placesOf(
+  { positions }: CanopyLayout,
+  ids: ReadonlyArray<string>,
+): ReadonlyArray<LayoutPosition> {
+  return ids.flatMap((id) => positions.get(id) ?? []);
+}
 
 beforeEach(() => {
   vi.stubGlobal('innerHeight', 950);
@@ -23,9 +37,7 @@ beforeEach(() => {
 
 test('puts the parents above the start person, the father on the left', () => {
   const layout = canopyLayout('child', Reach.DIRECT, allBranches);
-  const places = ['grandfather', 'father', 'child', 'mother'].flatMap(
-    (id) => layout.positions.get(id) ?? [],
-  );
+  const places = placesOf(layout, ['grandfather', 'father', 'child', 'mother']);
   expect(new Set(layout.personIds)).toStrictEqual(
     new Set(['child', 'father', 'grandfather', 'grandmother', 'mother']),
   );
@@ -40,20 +52,15 @@ test('keeps every card inside the world, without one over the other', () => {
   const layout = canopyLayout('child', Reach.COMPLETE, allBranches);
   const { placedPeople, worldHeight, worldWidth } = layout;
   const overlaps = placedPeople.filter((one, index) =>
-    placedPeople
-      .slice(index + 1)
-      .some(
-        (other) =>
-          Math.abs(one.x - other.x) < (one.width + other.width) / 2 &&
-          Math.abs(one.y - other.y) < one.height,
-      ),
+    placedPeople.slice(index + 1).some((other) => isOver(one, other)),
   );
   expect(overlaps).toStrictEqual([]);
-  const isInside = placedPeople.every((placed) => {
-    const isInsideAcross = placed.x > 0 && placed.x < worldWidth;
-    return isInsideAcross && placed.y > 0 && placed.y < worldHeight;
-  });
-  expect(isInside).toBe(true);
+  const lefts = placedPeople.map((placed) => placed.x);
+  const tops = placedPeople.map((placed) => placed.y);
+  expect(Math.min(...lefts)).toBeGreaterThan(0);
+  expect(Math.max(...lefts)).toBeLessThan(worldWidth);
+  expect(Math.min(...tops)).toBeGreaterThan(0);
+  expect(Math.max(...tops)).toBeLessThan(worldHeight);
   expect(new Set(layout.personIds)).toContain('half');
 });
 

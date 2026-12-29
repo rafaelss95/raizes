@@ -49,8 +49,8 @@ test('lists each file once', () => {
   attach(...files);
   attach(paper);
   expect(rows()).toHaveLength(files.length);
-  expect(rows()[0]?.textContent).toContain('paper.pdf');
-  expect(rows()[0]?.animate).toHaveBeenCalledOnce();
+  expect(rows().at(0)?.textContent).toContain('paper.pdf');
+  expect(rows().at(0)?.animate).toHaveBeenCalledOnce();
   expect(controlOf('suggestion-files').value).toBe('');
 });
 
@@ -74,10 +74,10 @@ test.each([{ isMotionReduced: false }, { isMotionReduced: true }])(
     openForm(isMotionReduced);
     const revoke = vi.spyOn(URL, 'revokeObjectURL');
     attach(picture, paper);
-    rows()[0]?.querySelector('button')?.fire('click');
+    rows().at(0)?.querySelector('button')?.fire('click');
     await passTime(0);
     expect(rows()).toHaveLength(1);
-    expect(rows()[0]?.textContent).toContain('paper.pdf');
+    expect(rows().at(0)?.textContent).toContain('paper.pdf');
     expect(revoke).toHaveBeenCalledOnce();
     revoke.mockRestore();
   },
@@ -111,7 +111,7 @@ test('sends again only the file that failed', async () => {
   openForm();
   const request = stubApi(
     { body: '{"id":"one"}' },
-    { body: '{"erro":"Too big"}', status: 413 },
+    { body: '{"error":"Too big"}', status: 413 },
     { body: '{"id":"two"}' },
     { body: '{"ok":true}' },
   );

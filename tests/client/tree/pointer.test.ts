@@ -1,0 +1,180 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { viewState } from '#source/client/app/view-state';
+import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
+import { viewTransform } from '#source/client/tree/layout-store';
+import { hasMapMoved } from '#source/client/tree/pointer';
+import { openWholePage, personIdsIn, tap } from '#tests/client/app/fakes/whole-page';
+import {
+  controlMatching,
+  controlOf,
+  controlsMatching,
+  pointAt,
+} from '#tests/client/controls/fakes/controls-page';
+import { FakeElement as PageElement } from '#tests/client/scenes/fakes/fake-element';
+import { placeAt } from '#tests/client/scenes/fakes/place';
+
+function finger(type: string, pointerId: number, left: number, top: number): void {
+  const event = { button: 0, buttons: 1, clientX: left, clientY: top, pointerId, type };
+  controlOf('viewport').fire(type, event);
+}
+
+function cardOf(id: string): FakeElement {
+  return controlMatching(`#world .card[data-id="${id}"]`);
+}
+
+beforeEach(() => {
+  openWholePage();
+  tap(controlOf('world'));
+  Object.assign(viewTransform, { scale: 1, ...placeAt(100, 50) });
+});
+
+test('drags the tree with one finger', () => {
+  pointAt(null);
+  finger('pointerdown', 1, 200, 200);
+  finger('pointermove', 1, 202, 201);
+  expect(hasMapMoved()).toBe(false);
+  finger('pointermove', 1, 240, 170);
+  expect(viewTransform).toStrictEqual({ scale: 1, ...placeAt(140, 20) });
+  expect(controlOf('viewport').classList.contains('dragging')).toBe(true);
+  finger('pointerup', 1, 240, 170);
+  expect(controlOf('viewport').classList.contains('dragging')).toBe(false);
+  finger('pointermove', 1, 400, 400);
+  expect(viewTransform.x).toBe(140);
+  expect(viewState.selectedId).toBeNull();
+});
+
+test('zooms around the middle of two fingers and goes on with the one that stays', () => {
+  finger('pointerdown', 1, 100, 100);
+  finger('pointerdown', 2, 200, 100);
+  finger('pointermove', 2, 300, 100);
+  expect(viewTransform).toStrictEqual({ scale: 2, ...placeAt(100, 0) });
+  finger('pointerup', 2, 300, 100);
+  finger('pointermove', 1, 110, 120);
+  expect(viewTransform).toStrictEqual({ scale: 2, ...placeAt(110, 20) });
+  finger('pointercancel', 1, 110, 120);
+  expect(viewState.selectedId).toBeNull();
+});
+
+test('keeps the size while two fingers are on the same point', () => {
+  finger('pointerdown', 1, 100, 100);
+  finger('pointerdown', 2, 100, 100);
+  finger('pointermove', 2, 300, 100);
+  expect(viewTransform.scale).toBe(1);
+  finger('pointerup', 1, 100, 100);
+  finger('pointerup', 2, 100, 100);
+});
+
+test('ignores the right button and the buttons over the tree', () => {
+  controlOf('viewport').fire('pointerdown', { button: 2, clientX: 0, clientY: 0, pointerId: 1 });
+  finger('pointermove', 1, 90, 90);
+  controlOf('zoom-in').fire('pointerdown', { button: 0, clientX: 0, clientY: 0, pointerId: 1 });
+  finger('pointermove', 1, 90, 90);
+  expect(viewTransform.x).toBe(100);
+});
+
+test('zooms with the wheel around the pointer', () => {
+  controlOf('viewport').fire('wheel', { clientX: 100, clientY: 50, deltaY: -1 });
+  expect(viewTransform).toStrictEqual({ scale: 1.1, ...placeAt(100, 50) });
+  controlOf('viewport').fire('wheel', { clientX: 0, clientY: 0, ctrlKey: true, deltaY: 1 });
+  expect(viewTransform.scale).toBeCloseTo(1.1 * 0.94);
+});
+
+test('zooms with the buttons and stops at the limits', () => {
+  controlOf('zoom-in').click();
+  expect(viewTransform.scale).toBe(1.25);
+  controlOf('zoom-out').click();
+  expect(viewTransform.scale).toBe(1);
+  for (let turn = 0; turn < 20; turn += 1) {
+    controlOf('zoom-out').click();
+  }
+  expect(viewTransform.scale).toBe(0.04);
+});
+
+test('stays still under an open dialog', () => {
+  const preventDefault = vi.fn<() => void>();
+  controlOf('sources-modal').hidden = false;
+  syncScrollLock();
+  controlOf('viewport').fire('wheel', { clientX: 0, clientY: 0, deltaY: -1, preventDefault });
+  controlOf('viewport').fire('pointerdown', { button: 0, cancelable: false, pointerId: 1 });
+  controlOf('viewport').fire('pointerdown', { button: 0, pointerId: 1, preventDefault });
+  finger('pointermove', 1, 90, 90);
+  expect(viewTransform).toStrictEqual({ scale: 1, ...placeAt(100, 50) });
+  expect(preventDefault).toHaveBeenCalledWith();
+});
+
+test('selects a person with a tap and ignores the click that follows it', () => {
+  const preventDefault = vi.fn<() => void>();
+  tap(cardOf('father'));
+  expect(viewState.selectedId).toBe('father');
+  tap(cardOf('mother'));
+  controlOf('close-panel').fire('click', { clientX: 12, clientY: 10, preventDefault });
+  expect(preventDefault).not.toHaveBeenCalled();
+});
+
+test('swallows the click that a tap leaves on the panel', () => {
+  const preventDefault = vi.fn<() => void>();
+  const card = cardOf('father');
+  pointAt(card);
+  finger('pointerdown', 1, 10, 10);
+  finger('pointerup', 1, 10, 10);
+  controlOf('close-panel').fire('click', { clientX: 12, clientY: 10, preventDefault });
+  expect(preventDefault).toHaveBeenCalledOnce();
+  expect(viewState.selectedId).toBe('father');
+  controlOf('close-panel').fire('click', { clientX: 12, clientY: 10 });
+  expect(viewState.selectedId).toBeNull();
+});
+
+test('opens the siblings with a tap on their bud', () => {
+  tap(controlMatching('#world [data-bud="siblings:child"]'));
+  expect(personIdsIn('#world .card')).toContain('half');
+});
+
+test('asks for the missing parent with a tap on the empty place', () => {
+  openWholePage({ search: '?view=lines' });
+  tap(controlMatching('#world [data-suggest="mother"]'));
+  expect(controlOf('suggestion-modal').hidden).toBe(true);
+  vi.advanceTimersByTime(100);
+  expect(controlOf('suggestion-modal').hidden).toBe(false);
+  expect(controlOf('suggestion-person').value).toBe('mother');
+});
+
+test('closes the panel with a tap on the empty tree only on a phone', () => {
+  tap(cardOf('father'));
+  tap(controlOf('world'));
+  expect(viewState.selectedId).toBe('father');
+  openWholePage({ isPhone: true });
+  tap(cardOf('father'));
+  tap(controlOf('world'));
+  expect(viewState.selectedId).toBeNull();
+  expect(controlOf('person-panel').hidden).toBe(true);
+});
+
+test.each([
+  { key: 'Enter', selected: 'father' },
+  { key: ' ', selected: 'father' },
+  { key: 'a', selected: null },
+])('answers the key "$key" on a card', ({ key, selected }) => {
+  cardOf('father').fire('keydown', { key });
+  expect(viewState.selectedId).toBe(selected);
+});
+
+test('opens a bud and an empty place with the keyboard', () => {
+  controlMatching('#world [data-bud="siblings:child"]').fire('keydown', { key: 'Enter' });
+  expect(personIdsIn('#world .card')).toContain('half');
+  expect(PageElement.focused?.dataset.bud).toBe('siblings:child');
+  controlOf('viewport').fire('keydown', { key: 'Enter' });
+  openWholePage({ search: '?view=lines' });
+  controlMatching('#world [data-suggest="mother"]').fire('keydown', { key: ' ' });
+  expect(controlOf('suggestion-modal').hidden).toBe(false);
+});
+
+test('lights the family line of the person under the mouse', () => {
+  cardOf('grandfather').fire('mouseover');
+  expect(cardOf('mother').style.opacity).toBe('0.45');
+  expect(cardOf('father').style.opacity).toBe('1');
+  controlOf('viewport').fire('mouseleave');
+  controlOf('viewport').fire('mouseleave');
+  expect(cardOf('mother').style.opacity).toBe('1');
+  expect(controlsMatching('#world .card.selected')).toHaveLength(0);
+});

@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { photoScale, smallerPhoto } from '#source/client/forms/photo';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 
-const LARGE_WIDTH = 4000;
+const LARGE_WIDTH_IN_PIXELS = 4000;
 const photo = new File(['photo'], 'photo.png', { type: 'image/png' });
 const smaller = new Blob(['small'], { type: 'image/jpeg' });
 
@@ -33,7 +33,7 @@ test.each([
 });
 
 test('draws a large photo again in a smaller size', async () => {
-  const canvas = showPhotoOf(LARGE_WIDTH, smaller);
+  const canvas = showPhotoOf(LARGE_WIDTH_IN_PIXELS, smaller);
   await expect(smallerPhoto(photo)).resolves.toBe(smaller);
   expect(canvas).toMatchObject({ height: 500, width: 2000 });
 });

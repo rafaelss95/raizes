@@ -1,23 +1,41 @@
-import { vi } from 'vitest';
+import type { GraphicsRecord } from '#tests/client/scenes/fakes/fake-graphics';
 import { MissingElementError } from '#source/errors/missing-element-error';
-import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { ControlElement } from '#tests/client/controls/fakes/control-element';
+import { fakeGraphics } from '#tests/client/scenes/fakes/fake-graphics';
 
 const LETTER_PIXELS = 8;
+const PICTURE_ADDRESS = 'data:image/png;base64,';
 
-export class FakeCanvas extends FakeElement {
+export class FakeCanvas extends ControlElement {
+  static failingKind: string | null = null;
+  static graphics: GraphicsRecord = { calls: [], failingCheck: null };
+  static picture: Blob | null = new Blob(['picture']);
+  override bounds = { bottom: 700, height: 200, left: 0, right: 0, top: 500, width: 0 };
   readonly calls: CanvasCall[] = [];
+  override clientHeight = 600;
   height = 150;
   width = 300;
   readonly #context = recordingContext(this.calls);
 
-  getContext(): object | null {
-    return this.#context;
+  getContext(kind = '2d'): object | null {
+    if (kind === FakeCanvas.failingKind) {
+      return null;
+    }
+    return kind === '2d' ? this.#context : fakeGraphics(this, FakeCanvas.graphics);
   }
 
   setPointerCapture(pointerId: number): void {
     if (pointerId < 0) {
       throw new MissingElementError('pointer');
     }
+  }
+
+  toBlob(receive: (picture: Blob | null) => void): void {
+    receive(FakeCanvas.picture);
+  }
+
+  toDataURL(): string {
+    return PICTURE_ADDRESS;
   }
 }
 
@@ -36,7 +54,7 @@ function recordingContext(calls: CanvasCall[]): object {
           const [first] = values;
           const text = String(first);
           calls.push({ name: String(name), text, values });
-          return { addColorStop: vi.fn<() => void>(), width: text.length * LETTER_PIXELS };
+          return { addColorStop: (): number => calls.length, width: text.length * LETTER_PIXELS };
         }),
       set: (_target, name, value): boolean => {
         state.set(name, value);

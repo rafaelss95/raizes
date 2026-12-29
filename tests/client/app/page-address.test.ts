@@ -1,0 +1,125 @@
+import { beforeEach, expect, test } from 'vitest';
+import type { AddressState } from '#source/client/app/page-address';
+import { StorageKey } from '#source/client/app/browser-storage';
+import {
+  addressOf,
+  addressState,
+  personAddress,
+  shownPersonId,
+} from '#source/client/app/page-address';
+import { loadStartPerson } from '#source/client/app/start-person';
+import { Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { setFamily } from '#source/client/family/family-store';
+import { showAddress } from '#tests/client/app/fakes/fake-history';
+import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
+import { sampleFamily } from '#tests/support/sample-family';
+
+const allBranches = ['lago', 'bosque'];
+const defaults: AddressState = {
+  branches: allBranches,
+  legendFilter: null,
+  personId: null,
+  reach: Reach.DIRECT,
+  rootId: 'child',
+  view: ViewId.CANOPY,
+};
+
+function openAddress(stored: Readonly<Record<string, string>> = {}): void {
+  showControlsPage({ stored });
+  showAddress('');
+  loadStartPerson('localhost');
+}
+
+beforeEach(() => {
+  setFamily(sampleFamily);
+  openAddress();
+  Object.assign(viewState, {
+    focusedId: null,
+    rootId: 'child',
+    selectedId: null,
+    view: ViewId.CANOPY,
+  });
+});
+
+test('writes only the view when everything else is the default', () => {
+  expect(addressOf(defaults)).toBe('?view=canopy');
+});
+
+test.each<ChangedAddress>([
+  { changes: { view: ViewId.FAN }, search: '?view=fan' },
+  { changes: { personId: 'aunt' }, search: '?view=canopy&person=aunt' },
+  { changes: { rootId: 'father' }, search: '?view=canopy&start=father' },
+  { changes: { reach: Reach.GREAT_UNCLES }, search: '?view=canopy&reach=greatUncles' },
+  { changes: { branches: ['lago'] }, search: '?view=canopy&branches=lago' },
+  { changes: { legendFilter: 'indexed' }, search: '?view=canopy&legend=indexed' },
+])('writes and reads $search', ({ changes, search }) => {
+  const state = { ...defaults, ...changes };
+  expect(addressOf(state)).toBe(search);
+  expect(addressState(search)).toStrictEqual(state);
+});
+
+test('keeps every value in a round trip', () => {
+  const state: AddressState = {
+    branches: ['bosque'],
+    legendFilter: 'deceased',
+    personId: 'grandmother',
+    reach: Reach.COMPLETE,
+    rootId: 'mother',
+    view: ViewId.GENERATIONS,
+  };
+  expect(addressState(addressOf(state))).toStrictEqual(state);
+});
+
+test('escapes what an address does not accept', () => {
+  expect(addressOf({ ...defaults, personId: 'a&b c' })).toBe('?view=canopy&person=a%26b%20c');
+});
+
+test.each([
+  '?view=spiral',
+  '?person=stranger',
+  '?start=stranger',
+  '?reach=everyone',
+  '?branches=unknown',
+  '?branches=',
+  '?legend=red',
+  '?other=value',
+  '',
+])('ignores the unknown value of "%s"', (search) => {
+  expect(addressState(search)).toStrictEqual(defaults);
+});
+
+test('keeps the known branches, in the order of the family', () => {
+  expect(addressState('?branches=unknown,lago').branches).toStrictEqual(['lago']);
+  expect(addressState('?branches=bosque,lago').branches).toStrictEqual(allBranches);
+});
+
+test('starts from the view and the person of the last visit', () => {
+  openAddress({ [StorageKey.START_PERSON]: 'mother', [StorageKey.VIEW]: 'lines' });
+  expect(addressState('')).toStrictEqual({ ...defaults, rootId: 'mother', view: ViewId.LINES });
+  expect(addressState('?view=family&start=father')).toStrictEqual({
+    ...defaults,
+    rootId: 'father',
+    view: ViewId.FAMILY,
+  });
+});
+
+test('writes the whole address of a person', () => {
+  expect(personAddress('aunt')).toBe('https://tree.example.test/?person=aunt');
+});
+
+test('shows the selected person before the one in focus', () => {
+  viewState.focusedId = 'father';
+  expect(shownPersonId()).toBeNull();
+  viewState.view = ViewId.FAMILY;
+  expect(shownPersonId()).toBe('father');
+  viewState.selectedId = 'aunt';
+  expect(shownPersonId()).toBe('aunt');
+});
+
+test('has no person to show when the focus is on the start person', () => {
+  viewState.focusedId = 'child';
+  viewState.view = ViewId.FAMILY;
+  expect(shownPersonId()).toBeNull();
+});
+
+type ChangedAddress = { changes: Partial<AddressState>; search: string };

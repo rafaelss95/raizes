@@ -82,7 +82,7 @@ test('lights one family of the grandparents at a time', () => {
 
 test('names each family by its branch or by its surname', () => {
   const html = fanFamiliesHtml(['grandfather', null, 'grandmother']);
-  expect(html).toContain('--order:0"><i></i>Lago</button>');
-  expect(html).toContain('--order:1"><i></i>Lago</button>');
+  expect(html).toContain('--order:0">Lago<i></i></button>');
+  expect(html).toContain('--order:1">Lago<i></i></button>');
   expect(fanLayout('child').grandparents).toHaveLength(GRANDPARENT_COUNT);
 });

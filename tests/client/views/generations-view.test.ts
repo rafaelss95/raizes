@@ -1,0 +1,115 @@
+import { beforeEach, expect, test } from 'vitest';
+import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { ViewId } from '#source/client/app/view-state';
+import { selectPerson } from '#source/client/panel/person-panel';
+import { switchView } from '#source/client/views/switch-view';
+import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import {
+  controlMatching,
+  controlOf,
+  controlsMatching,
+} from '#tests/client/controls/fakes/controls-page';
+import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
+import { FakeElement as PageElement } from '#tests/client/scenes/fakes/fake-element';
+import { wideFamily } from '#tests/support/wide-family';
+
+const PANE_END_IN_PIXELS = 4400;
+const SECTION_HEIGHT_IN_PIXELS = 400;
+
+function currentLevels(): ReadonlyArray<string | undefined> {
+  return controlsMatching('#reading-pane .index [aria-current="true"]').map(
+    ({ dataset }) => dataset.generationLink,
+  );
+}
+
+function firstPersonIn(observer: FakeAppearanceObserver | null): FakeElement {
+  const [group] = observer?.observed ?? [];
+  return group?.querySelector('.person') ?? new PageElement();
+}
+
+function lastLevel(): string {
+  return levels().at(-1) ?? '';
+}
+
+function levels(): ReadonlyArray<string> {
+  return sections().flatMap(({ dataset }) => dataset.level ?? []);
+}
+
+function sections(): ReadonlyArray<FakeElement> {
+  return controlsMatching('#reading-pane .generation');
+}
+
+function scrollTo(top: number): void {
+  const pane = controlOf('reading-pane');
+  Object.assign(pane, { clientHeight: 600, scrollHeight: 5000, scrollTop: top });
+  for (const [index, section] of sections().entries()) {
+    section.bounds = { ...section.bounds, top: index * SECTION_HEIGHT_IN_PIXELS - top };
+  }
+  pane.fire('wheel');
+  pane.fire('scroll');
+}
+
+beforeEach(() => {
+  openWholePage({ search: '?view=generations' });
+});
+
+test('begins on the generation of the start person', () => {
+  const line = controlMatching('#reading-pane [data-person-row="child"]');
+  expect(currentLevels()).toStrictEqual([line.closest('.generation')?.dataset.level]);
+});
+
+test('marks the generation that the visitor reaches', () => {
+  const [first, second] = levels();
+  scrollTo(0);
+  expect(currentLevels()).toStrictEqual([first]);
+  scrollTo(SECTION_HEIGHT_IN_PIXELS);
+  expect(currentLevels()).toStrictEqual([second]);
+  scrollTo(PANE_END_IN_PIXELS);
+  expect(currentLevels()).toStrictEqual([levels().at(-1)]);
+});
+
+test('goes to the generation of a link', () => {
+  const last = lastLevel();
+  controlMatching(`#reading-pane [data-generation-link="${last}"]`).fire('click');
+  expect(currentLevels()).toStrictEqual([last]);
+  const section = sections().at(-1);
+  expect(section).toHaveProperty('scrollIntoView.mock.lastCall', [
+    { behavior: 'smooth', block: 'start' },
+  ]);
+  openWholePage({ isMotionReduced: true, search: '?view=generations' });
+  controlMatching(`#reading-pane [data-generation-link="${last}"]`).fire('click');
+  expect(sections().at(-1)).toHaveProperty('scrollIntoView.mock.lastCall', [
+    { behavior: 'auto', block: 'start' },
+  ]);
+});
+
+test('reveals each family when it comes into the screen', () => {
+  const observer = FakeAppearanceObserver.last();
+  const person = firstPersonIn(observer);
+  observer?.appear(false);
+  expect(person.animate).not.toHaveBeenCalled();
+  observer?.appear(true);
+  expect(person.animate).toHaveBeenCalledOnce();
+  expect(observer?.observed.size).toBe(0);
+});
+
+test('begins on the person that was open in the other view', () => {
+  openWholePage();
+  selectPerson('grandfather');
+  switchView(ViewId.GENERATIONS);
+  const line = controlMatching('#reading-pane [data-person-row="grandfather"]');
+  expect(currentLevels()).toStrictEqual([line.closest('.generation')?.dataset.level]);
+  controlMatching('#views [data-view="canopy"]').fire('click');
+  controlOf('reading-pane').fire('scroll');
+  expect(currentLevels()).toHaveLength(1);
+});
+
+test('gathers the brothers and the cousins of each generation by family', () => {
+  openWholePage({ family: wideFamily, search: '?view=generations' });
+  const sisters = controlMatching('#reading-pane [data-person-row="one"]');
+  const cousin = controlMatching('#reading-pane [data-person-row="cousin"]');
+  const start = controlMatching('#reading-pane [data-person-row="line-1"]');
+  expect(sisters.closest('.generation')?.textContent).toContain('filhas de Alma');
+  expect(cousin.closest('.generation')).toBe(start.closest('.generation'));
+  expect(cousin.closest('.generation')?.textContent).toContain('Primo');
+});

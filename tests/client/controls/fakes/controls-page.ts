@@ -6,17 +6,31 @@ import { ControlElement } from '#tests/client/controls/fakes/control-element';
 import { FakeMutationObserver } from '#tests/client/controls/fakes/fake-mutation-observer';
 import { FakeOption } from '#tests/client/controls/fakes/fake-option';
 import { FakePhoto } from '#tests/client/controls/fakes/fake-photo';
-import { fillFromMarkup, newElement } from '#tests/client/controls/fakes/page-markup';
+import { newElement } from '#tests/client/controls/fakes/new-element';
 import { SAMPLE_MARKUP } from '#tests/client/controls/fakes/sample-markup';
+import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { FakePath } from '#tests/client/scenes/fakes/fake-path';
 import { FakeResizeObserver } from '#tests/client/scenes/fakes/fake-resize-observer';
 
+const fakedTimers = [
+  'cancelAnimationFrame',
+  'clearInterval',
+  'clearTimeout',
+  'Date',
+  'performance',
+  'requestAnimationFrame',
+  'setInterval',
+  'setTimeout',
+] as const;
 const MOTION_QUERY = '(prefers-reduced-motion: no-preference)';
 const PHONE_QUERY = '(max-width: 720px)';
 const START_TIME = '2026-03-04T12:00:00';
+const vectorKind = kindOf('circle', 'g', 'path', 'svg');
 const page: SamplePage = {
   body: new ControlElement('body'),
+  pointed: null,
   root: new ControlElement('html'),
   screen: new ControlElement('screen'),
   surface: new ControlElement('window'),
@@ -47,12 +61,16 @@ export function fireOnScreen(type: string, size: ScreenSize): void {
   page.screen.fire(type);
 }
 
-export function fireOnWindow(type: string): void {
-  page.surface.fire(type);
+export function fireOnWindow(type: string, details: Readonly<Record<string, unknown>> = {}): void {
+  page.surface.fire(type, details);
 }
 
 export function pageRoot(): ControlElement {
   return page.root;
+}
+
+export function pointAt(element: FakeElement | null): void {
+  page.pointed = element;
 }
 
 export function pressPageKey(key: string): void {
@@ -60,27 +78,35 @@ export function pressPageKey(key: string): void {
 }
 
 export function showControlsPage(look: ControlsPageLook = {}): void {
-  buildPage();
+  stubFrames();
+  buildPage(look.markup ?? SAMPLE_MARKUP);
   const globals = {
     CSS: { escape: (text: string): string => text },
     Element: FakeElement,
     HTMLElement: FakeElement,
     Image: FakePhoto,
+    IntersectionObserver: FakeAppearanceObserver,
     MutationObserver: FakeMutationObserver,
     Node: FakeElement,
     Option: FakeOption,
+    Path2D: FakePath,
     ResizeObserver: FakeResizeObserver,
+    SVGElement: vectorKind,
+    SVGSVGElement: kindOf('svg'),
     addEventListener: (type: string, listener: FakeListener, options?: ListenerOptions): void => {
       page.surface.addEventListener(type, listener, options);
     },
-    cancelAnimationFrame: vi.fn<() => void>(),
+    devicePixelRatio: 2,
     document: fakeDocument(),
-    getComputedStyle: ({ style }: FakeElement): object => style,
+    getComputedStyle: ({ style }: FakeElement): object => ({
+      ...style,
+      fontSize: '30px',
+      getPropertyValue: (name: string): string => name,
+    }),
     innerHeight: 600,
     innerWidth: 1000,
     localStorage: fakeStorage(look.stored ?? {}),
     matchMedia: (query: string): object => ({ matches: isQueryMatch(query, look) }),
-    requestAnimationFrame: vi.fn<() => number>(),
     scrollTo: vi.fn<() => void>(),
     scrollY: 40,
     visualViewport: look.hasVisualViewport === false ? null : page.screen,
@@ -89,16 +115,18 @@ export function showControlsPage(look: ControlsPageLook = {}): void {
   for (const [name, value] of Object.entries(globals)) {
     vi.stubGlobal(name, value);
   }
-  vi.useFakeTimers({ now: new Date(START_TIME) });
+  vi.useFakeTimers({ now: new Date(START_TIME), toFake: [...fakedTimers] });
 }
 
-function buildPage(): void {
+function buildPage(markup: string): void {
+  ControlElement.create = newElement;
+  page.pointed = null;
   page.body = new ControlElement('body');
   page.root = new ControlElement('html');
   page.screen = new ControlElement('screen');
   page.surface = new ControlElement('window');
   page.root.append(page.body);
-  fillFromMarkup(page.body, SAMPLE_MARKUP);
+  page.body.innerHTML = markup;
   FakeElement.focused = null;
 }
 
@@ -112,9 +140,9 @@ function fakeDocument(): object {
       root.addEventListener(type, listener, options);
     },
     body,
-    createElement: (tag: string): FakeElement =>
-      tag === 'canvas' ? new FakeCanvas(tag) : newElement(tag),
+    createElement: (tag: string): FakeElement => newElement(tag),
     documentElement: root,
+    elementFromPoint: (): FakeElement | null => page.pointed,
     fullscreenElement: null,
     querySelector: (selector: string): FakeElement | null => root.querySelector(selector),
     querySelectorAll: (selector: string): ReadonlyArray<FakeElement> =>
@@ -137,9 +165,13 @@ function fakeStorage(stored: Readonly<Record<string, string>>): object {
 
 function fieldKinds(): Readonly<Record<string, object>> {
   return {
+    HTMLAnchorElement: kindOf('a'),
     HTMLButtonElement: kindOf('button'),
+    HTMLCanvasElement: FakeCanvas,
     HTMLFormElement: kindOf('form'),
+    HTMLImageElement: kindOf('img'),
     HTMLInputElement: kindOf('input'),
+    HTMLScriptElement: kindOf('script'),
     HTMLSelectElement: kindOf('select'),
     HTMLTextAreaElement: kindOf('textarea'),
   };
@@ -151,16 +183,21 @@ function isQueryMatch(query: string, look: ControlsPageLook): boolean {
       return look.isMotionReduced !== true;
     case PHONE_QUERY:
       return look.isPhone === true;
-    default:
-      return look.isDark === true;
   }
+  return look.isDark === true;
 }
 
-function kindOf(tag: string): object {
+function kindOf(...tags: ReadonlyArray<string>): object {
   return {
     [Symbol.hasInstance]: (element: unknown): boolean =>
-      element instanceof FakeElement && element.tag === tag,
+      element instanceof FakeElement && tags.includes(element.tag),
   };
+}
+
+function stubFrames(): void {
+  vi.stubGlobal('requestAnimationFrame', vi.fn<() => number>());
+  vi.stubGlobal('cancelAnimationFrame', vi.fn<() => void>());
+  vi.useRealTimers();
 }
 
 export type ControlsPageLook = {
@@ -168,11 +205,13 @@ export type ControlsPageLook = {
   isDark?: boolean;
   isMotionReduced?: boolean;
   isPhone?: boolean;
+  markup?: string;
   stored?: Readonly<Record<string, string>>;
 };
 
 type SamplePage = {
   body: ControlElement;
+  pointed: FakeElement | null;
   root: ControlElement;
   screen: ControlElement;
   surface: ControlElement;

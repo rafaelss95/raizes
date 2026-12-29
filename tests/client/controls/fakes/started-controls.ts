@@ -10,6 +10,33 @@ import { setFamily } from '#source/client/family/family-store';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
 
+enum StubbedName {
+  CLEAR_FAN_FAMILY = 'clearFanFamily',
+  FOCUS_ROOT = 'focusRoot',
+  FRAME_VIEW = 'frameView',
+  HAS_MAP_MOVED = 'hasMapMoved',
+  HIGHLIGHT_FAN_FAMILIES = 'highlightFanFamilies',
+  IS_FAN_FAMILY_CHOSEN = 'isFanFamilyChosen',
+  MOVE_VIEW = 'moveView',
+  OPEN_BIRTHDAYS = 'openBirthdays',
+  OPEN_DOCUMENT_LIST = 'openDocumentList',
+  OPEN_JOURNEY = 'openJourney',
+  OPEN_KINSHIP = 'openKinship',
+  OPEN_PERSON = 'openPerson',
+  OPEN_SHARE = 'openShare',
+  OPEN_TIMELINE = 'openTimeline',
+  OPEN_TREE_3D = 'openTree3D',
+  REDRAW_WITH_MOTION = 'redrawWithMotion',
+  RENDER = 'render',
+  RENDER_PANEL = 'renderPanel',
+  RUN_SEARCH = 'runSearch',
+  SET_ROOT_PERSON = 'setRootPerson',
+  SHOW_OPENING = 'showOpening',
+  UPDATE_HIGHLIGHT = 'updateHighlight',
+  VIEW_SCALE = 'viewScale',
+  ZOOM_AT = 'zoomAt',
+}
+
 export function startSampleControls({
   hostname = 'localhost',
   ...look
@@ -70,32 +97,8 @@ function stubbedActions(): StubbedActions {
   };
 }
 
-export type StubbedActions = { [name in StubbedName]: Mock<PageActions[name]> };
+export type StubbedActions = { [name in `${StubbedName}`]: Mock<PageActions[name]> };
 
-type StubbedName =
-  | 'clearFanFamily'
-  | 'focusRoot'
-  | 'frameView'
-  | 'hasMapMoved'
-  | 'highlightFanFamilies'
-  | 'isFanFamilyChosen'
-  | 'moveView'
-  | 'openBirthdays'
-  | 'openDocumentList'
-  | 'openJourney'
-  | 'openKinship'
-  | 'openPerson'
-  | 'openShare'
-  | 'openTimeline'
-  | 'openTree3D'
-  | 'redrawWithMotion'
-  | 'render'
-  | 'renderPanel'
-  | 'runSearch'
-  | 'setRootPerson'
-  | 'showOpening'
-  | 'updateHighlight'
-  | 'viewScale'
-  | 'zoomAt';
+type SampleLook = ControlsPageLook & VisitedHost;
 
-type SampleLook = ControlsPageLook & { hostname?: string };
+type VisitedHost = { hostname?: string };

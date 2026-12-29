@@ -51,7 +51,7 @@ test('keeps the administrator in with an empty list', async () => {
   const path = `${EMAILS_PATH}/${ADMINISTRATOR_EMAIL}`;
   const removal = await callWorker(store, 'DELETE', path, administrator);
   expect(page.response.status).toBe(HttpStatus.SUCCESS);
-  expect(removal.body).toStrictEqual({ erro: copy.access.administratorStays, ok: false });
+  expect(removal.body).toStrictEqual({ error: copy.access.administratorStays, ok: false });
 });
 
 test('refuses an e-mail that is wrong, repeated, or sent by a form', async () => {
@@ -64,12 +64,12 @@ test('refuses an e-mail that is wrong, repeated, or sent by a form', async () =>
     });
     return body;
   };
-  const invalid = { erro: copy.access.invalidEmail, ok: false };
+  const invalid = { error: copy.access.invalidEmail, ok: false };
   await expect(send('nobody')).resolves.toStrictEqual(invalid);
   await expect(send(null)).resolves.toStrictEqual(invalid);
-  await expect(send(RELATIVE_EMAIL)).resolves.toMatchObject({ erro: copy.access.alreadyAllowed });
+  await expect(send(RELATIVE_EMAIL)).resolves.toMatchObject({ error: copy.access.alreadyAllowed });
   await expect(send(NEW_EMAIL, 'text/plain')).resolves.toMatchObject({
-    erro: copy.text.invalidSubmission,
+    error: copy.text.invalidSubmission,
   });
   const removal = await callWorker(store, 'DELETE', `${EMAILS_PATH}/%`, administrator);
   const wrongMethod = await callWorker(store, 'PATCH', EMAILS_PATH, administrator);

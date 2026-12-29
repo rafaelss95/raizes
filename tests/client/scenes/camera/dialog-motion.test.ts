@@ -7,6 +7,7 @@ import {
   returnFocus,
 } from '#source/client/scenes/camera/dialog-motion';
 import { MissingElementError } from '#source/errors/missing-element-error';
+import { FakeAnimation } from '#tests/client/scenes/fakes/fake-animation';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { pageElement, passTime, showFakePage } from '#tests/client/scenes/fakes/fake-page';
 
@@ -20,10 +21,9 @@ test('ends a fade once and forgets an interrupted one', async () => {
   fadeOut(viewer, 100, onEnd);
   await passTime(1);
   expect(onEnd).toHaveBeenCalledOnce();
-  pageElement('journey').animate.mockReturnValueOnce({
-    cancel: vi.fn<() => void>(),
-    finished: Promise.reject(new MissingElementError('journey')),
-  });
+  const finished = Promise.reject(new MissingElementError('journey'));
+  const interrupted = Object.assign(new FakeAnimation({}), { finished });
+  pageElement('journey').animate.mockReturnValueOnce(interrupted);
   fadeOut(viewer, 100, onEnd);
   await passTime(1);
   expect(onEnd).toHaveBeenCalledOnce();

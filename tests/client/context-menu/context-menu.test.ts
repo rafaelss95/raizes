@@ -1,0 +1,114 @@
+import { expect, test, vi } from 'vitest';
+import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { viewState } from '#source/client/app/view-state';
+import { viewAsText } from '#source/client/texts/context-menu-texts';
+import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import {
+  controlMatching,
+  controlOf,
+  controlsMatching,
+  fireOnWindow,
+  pointAt,
+} from '#tests/client/controls/fakes/controls-page';
+import { FakeElement as PageElement } from '#tests/client/scenes/fakes/fake-element';
+
+const ACTION_COUNT = 6;
+const CLOSING_IN_MILLISECONDS = 190;
+
+function cardOf(id: string): FakeElement {
+  return controlMatching(`#world [data-id="${id}"]`);
+}
+
+function chosenAction(): string | undefined {
+  return PageElement.focused?.dataset.action;
+}
+
+function openMenuOn(id: string): void {
+  const card = cardOf(id);
+  pointAt(card);
+  card.fire('contextmenu', { button: 2, clientX: 50, clientY: 60 });
+}
+
+function pressMenuKey(key: string): void {
+  controlOf('context-menu-list').fire('keydown', { key });
+}
+
+function shownActions(): ReadonlyArray<string> {
+  return controlsMatching('#context-menu-list [data-action]:not([hidden])').flatMap(
+    ({ dataset }) => dataset.action ?? [],
+  );
+}
+
+test('opens on a person with what can be done with them', () => {
+  openWholePage();
+  openMenuOn('father');
+  expect(controlOf('context-menu').hidden).toBe(false);
+  expect(controlOf('context-menu-name').textContent).toBe('Beto Lago');
+  expect(controlOf('context-menu-role').textContent).toBe('Pai');
+  expect(controlOf('context-menu-list').textContent).toContain(viewAsText('Beto'));
+  expect(shownActions()).toHaveLength(ACTION_COUNT);
+  expect(PageElement.focused).toBe(controlOf('context-menu-list'));
+});
+
+test('leaves out what does not make sense for the start person', () => {
+  openWholePage();
+  openMenuOn('child');
+  expect(shownActions()).toStrictEqual(['tree3D', 'link', 'suggest', 'person']);
+});
+
+test('moves between the actions with the keyboard', () => {
+  openWholePage();
+  openMenuOn('father');
+  pressMenuKey('ArrowDown');
+  expect(chosenAction()).toBe('tree3D');
+  pressMenuKey('ArrowUp');
+  expect(chosenAction()).toBe('person');
+  pressMenuKey('ArrowUp');
+  expect(chosenAction()).toBe('viewAs');
+  pressMenuKey('Home');
+  expect(chosenAction()).toBe('tree3D');
+  pressMenuKey('End');
+  pressMenuKey('a');
+  expect(chosenAction()).toBe('person');
+  pressMenuKey('ArrowDown');
+  expect(chosenAction()).toBe('tree3D');
+});
+
+test.each(['Escape', 'Tab'])('closes with %s and returns the focus', (key) => {
+  openWholePage();
+  controlOf('zoom-in').focus();
+  openMenuOn('father');
+  pressMenuKey(key);
+  pressMenuKey(key);
+  expect(PageElement.focused).toBe(controlOf('zoom-in'));
+  expect(controlOf('context-menu').hidden).toBe(false);
+  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
+  expect(controlOf('context-menu').hidden).toBe(true);
+  pressMenuKey(key);
+  expect(controlOf('context-menu').hidden).toBe(true);
+});
+
+test('closes at once outside the menu for who prefers less motion', () => {
+  openWholePage({ isMotionReduced: true });
+  openMenuOn('father');
+  controlOf('context-menu-name').click();
+  expect(controlOf('context-menu').hidden).toBe(false);
+  controlOf('context-menu').click();
+  expect(controlOf('context-menu').hidden).toBe(true);
+});
+
+test('runs the chosen action and closes', () => {
+  openWholePage();
+  openMenuOn('father');
+  controlMatching('#context-menu-list [data-action="viewAs"]').fire('click');
+  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
+  expect(viewState.rootId).toBe('father');
+  expect(controlOf('context-menu').hidden).toBe(true);
+});
+
+test('closes when the window changes its size', () => {
+  openWholePage();
+  openMenuOn('father');
+  fireOnWindow('resize');
+  expect(controlOf('context-menu').hidden).toBe(true);
+});

@@ -7,7 +7,7 @@ import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
 function skipReveal(change: () => void): object {
   change();
-  return { ready: Promise.reject(new TypeError('skipped')) };
+  return { ready: Promise.reject(new TypeError('The reveal was skipped.')) };
 }
 
 test.each([

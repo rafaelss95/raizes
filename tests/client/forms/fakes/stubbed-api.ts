@@ -2,7 +2,8 @@ import type { Mock } from 'vitest';
 import { vi } from 'vitest';
 
 export function sentBody(request: ApiRequest): unknown {
-  const body = request.mock.lastCall?.[1]?.body;
+  const [, options] = request.mock.lastCall ?? [];
+  const body = options?.body;
   return typeof body === 'string' ? (JSON.parse(body) as unknown) : body;
 }
 
@@ -11,7 +12,7 @@ export function stubApi(...answers: ReadonlyArray<ApiAnswer>): ApiRequest {
   for (const { body, status = 200 } of answers) {
     request.mockResolvedValueOnce(new Response(body, { status }));
   }
-  request.mockRejectedValue(new TypeError('offline'));
+  request.mockRejectedValue(new TypeError('The network is down.'));
   vi.stubGlobal('fetch', request);
   return request;
 }

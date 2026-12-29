@@ -4,7 +4,7 @@ import { controlOf, fireOnWindow, pressPageKey } from '#tests/client/controls/fa
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
-const HIDE_DELAY = 150;
+const HIDING_IN_MILLISECONDS = 150;
 
 beforeEach(() => {
   startSampleControls();
@@ -30,14 +30,14 @@ test('shows a tip only while the pointer is over it', async () => {
   expect(tip.hidden).toBe(false);
   tip.states.add('hover');
   button.fire('mouseleave');
-  await passTime(HIDE_DELAY);
+  await passTime(HIDING_IN_MILLISECONDS);
   expect(tip.hidden).toBe(false);
   tip.fire('mouseleave');
   expect(tip.hidden).toBe(true);
   tip.states.delete('hover');
   button.fire('mouseenter');
   button.fire('mouseleave');
-  await passTime(HIDE_DELAY);
+  await passTime(HIDING_IN_MILLISECONDS);
   expect(tip.hidden).toBe(true);
 });
 
