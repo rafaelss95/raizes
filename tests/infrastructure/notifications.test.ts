@@ -147,8 +147,8 @@ test('orders the marks by the moment of the choice, not by their arrival', async
   await sendJson(store, 'POST', READ_ALL_PATH, { ids: ['late'], markedAt: earlier });
   await expect(readIdsFor(store, RELATIVE_EMAIL)).resolves.toStrictEqual([
     'late',
-    TREE_CHANGE_ID,
     'other',
+    TREE_CHANGE_ID,
   ]);
 });
 
@@ -171,6 +171,25 @@ test('keeps both when two devices mark everything as read at once', async () => 
   ]);
   const readIds = await readIdsFor(store, RELATIVE_EMAIL);
   expect(new Set(readIds)).toStrictEqual(new Set([TREE_CHANGE_ID, 'other']));
+});
+
+test('keeps a single choice made in the same moment as reading everything', async () => {
+  const store = memoryStore();
+  await mark(store, TREE_CHANGE_ID, false);
+  await sendJson(store, 'POST', READ_ALL_PATH, { ids: [TREE_CHANGE_ID, 'other'] });
+  await expect(readIdsFor(store, RELATIVE_EMAIL)).resolves.toStrictEqual(['other']);
+});
+
+test('keeps the order of choices a little ahead of the server', async () => {
+  const store = memoryStore();
+  const choices = [
+    { isRead: true, markedAt: new Date(Date.now() + 1).toISOString() },
+    { isRead: false, markedAt: new Date().toISOString() },
+  ];
+  for (const choice of choices) {
+    await sendJson(store, 'POST', READ_PATH, { id: TREE_CHANGE_ID, ...choice });
+  }
+  await expect(readIdsFor(store, RELATIVE_EMAIL)).resolves.toStrictEqual([TREE_CHANGE_ID]);
 });
 
 test('does not trust a clock ahead of the server', async () => {

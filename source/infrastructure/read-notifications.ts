@@ -9,6 +9,7 @@ import { sentBody } from '#source/infrastructure/sent-body';
 import { storedKeys } from '#source/infrastructure/stored-keys';
 import { KeyPrefix } from '#source/infrastructure/wire-format';
 
+const ACCEPTED_LEAD_IN_MILLISECONDS = 60_000;
 const ALL_FLAG = 'all';
 const DATE_LENGTH = 40;
 const ID_PATTERN = /^[\w-]{1,60}$/u;
@@ -25,7 +26,7 @@ export async function markAllNotifications(
   const sentIds = notificationIds(valueAt(body, 'ids'));
   const markedAt = chosenMoment(body);
   const choices = await storedChoices(environment, email);
-  const earlier = choices.filter((choice) => momentOf(choice.markedAt) <= momentOf(markedAt));
+  const earlier = choices.filter((choice) => momentOf(choice.markedAt) < momentOf(markedAt));
   const ids = [...new Set([[...resolvedIds(earlier)], sentIds].flat())].slice(-MAXIMUM_ID_COUNT);
   await environment.SUGESTOES.put(
     `${KeyPrefix.NOTIFICATION_MARK}${email}:${markedAt}:${crypto.randomUUID()}`,
@@ -65,7 +66,8 @@ function chosenMoment(body: unknown): string {
   const now = Date.now();
   const sentText = cleanText(valueAt(body, 'markedAt'), DATE_LENGTH);
   const sentAt = instantOrNull(sentText)?.getTime() ?? now;
-  return new Date(Math.min(now, sentAt)).toISOString();
+  const isTooFarAhead = sentAt - now > ACCEPTED_LEAD_IN_MILLISECONDS;
+  return new Date(isTooFarAhead ? now : sentAt).toISOString();
 }
 
 function notificationIds(value: unknown): ReadonlyArray<string> {
@@ -78,7 +80,9 @@ function notificationIds(value: unknown): ReadonlyArray<string> {
 function resolvedIds(choices: ReadonlyArray<StoredChoice>): ReadonlySet<string> {
   const readIds = new Set<string>();
   const sortedChoices = choices.toSorted(
-    (one, other) => momentOf(one.markedAt) - momentOf(other.markedAt),
+    (one, other) =>
+      momentOf(one.markedAt) - momentOf(other.markedAt) ||
+      Number(other.isForAll) - Number(one.isForAll),
   );
   for (const { ids, isRead } of sortedChoices) {
     for (const id of ids) {
@@ -107,6 +111,7 @@ async function storedChoice(
         ? parsedJson(await environment.SUGESTOES.get(name))
         : [name.split(':').at(-1)],
     ),
+    isForAll: flag === ALL_FLAG,
     isRead: flag !== UNREAD_FLAG,
     key: name,
     markedAt: cleanText(valueAt(metadata, 'markedAt'), DATE_LENGTH),
@@ -121,4 +126,10 @@ async function storedChoices(
   return Promise.all(keys.map((key) => storedChoice(environment, key)));
 }
 
-type StoredChoice = { ids: ReadonlyArray<string>; isRead: boolean; key: string; markedAt: string };
+type StoredChoice = {
+  ids: ReadonlyArray<string>;
+  isForAll: boolean;
+  isRead: boolean;
+  key: string;
+  markedAt: string;
+};
