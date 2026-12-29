@@ -23,7 +23,12 @@ import { controlMatching, controlOf } from '#tests/client/controls/fakes/control
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { GraphicsCheck } from '#tests/client/scenes/fakes/fake-graphics';
-import { openedTree, openGrownTree, openTree } from '#tests/client/scenes/fakes/opened-tree';
+import {
+  drawOneFrame,
+  openedTree,
+  openGrownTree,
+  openTree,
+} from '#tests/client/scenes/fakes/opened-tree';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const CLOSING_IN_MILLISECONDS = 300;
@@ -123,6 +128,7 @@ test('grows the tree and shows how to move it at the end', () => {
   expect(isTree3DOpen()).toBe(true);
   expect(controlOf('tree-3d').classList.contains('daytime')).toBe(true);
   expect(controlOf('tree-3d-hint').classList.contains('visible')).toBe(false);
+  drawOneFrame();
   vi.advanceTimersByTime(openedTree().tree.growthEnd * SECOND_IN_MILLISECONDS);
   expect(controlOf('tree-3d-hint').classList.contains('visible')).toBe(true);
   expect(FakeCanvas.graphics.calls).toContain('drawArraysInstanced');
