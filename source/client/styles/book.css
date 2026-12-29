@@ -1,3 +1,8 @@
+.book-again {
+  min-height: 2.75rem;
+  text-decoration: underline;
+}
+
 .book-choice > span {
   color: var(--text);
   padding: var(--space-8) 0;
@@ -40,11 +45,57 @@
   font-size: var(--font-size-13);
 }
 
+.book-choices,
+.book-stage {
+  grid-area: 1 / 1;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-420) ease, visibility var(--duration-420);
+  }
+}
+
+.book-modal .dialog-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.book-modal:not([data-stage='choices']) .book-choices,
+.book-modal[data-stage='choices'] .book-stage,
+.book-modal[data-stage='writing'] .book-again {
+  opacity: 0;
+  visibility: hidden;
+}
+
 .book-note {
-  color: var(--text-soft);
+  color: var(--note-color, var(--text-soft));
   font-size: var(--font-size-14);
   line-height: var(--line-height-1-45);
   padding: var(--space-12) 0;
+}
+
+.book-note[data-error='true'] {
+  --note-color: var(--error);
+}
+
+.book-stage {
+  align-items: center;
+  contain: size;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
+.book-status {
+  color: var(--text);
+  font-size: var(--font-size-15);
+  font-variant-numeric: tabular-nums;
+  padding-top: var(--space-8);
+}
+
+.book-tree {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
 }
 
 .suggestion-box .book-choice {

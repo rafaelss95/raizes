@@ -6,8 +6,17 @@ import { showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { firstName, normalizedText } from '#source/client/family/names';
 import { elementOf } from '#source/client/page/dom';
 import { BookPart } from '#source/client/scenes/book/book-types';
+import { growingTreeHtml, growTree } from '#source/client/scenes/book/growing-tree';
 import { bookFileName, bookTexts } from '#source/client/texts/book-texts';
+import { pageCopy } from '#source/client/texts/page-texts';
 
+enum BookStage {
+  CHOICES = 'choices',
+  READY = 'ready',
+  WRITING = 'writing',
+}
+
+const FRAME_IN_MILLISECONDS = 16;
 const PDF_TYPE = 'application/pdf';
 const sheet = { element: 'book-modal', name: WindowName.BOOK };
 const SPACE_PATTERN = /\s+/gu;
@@ -22,7 +31,8 @@ const state: BookState = { address: '', file: null, isBusy: false };
 function openBook(): void {
   if (!state.isBusy) {
     forgetBook();
-    elementOf('book-body', HTMLElement).innerHTML = choicesHtml();
+    elementOf('book-choices', HTMLElement).innerHTML = choicesHtml();
+    elementOf('book-tree', HTMLElement).innerHTML = growingTreeHtml();
   }
   showSheet(sheet);
 }
@@ -35,10 +45,16 @@ export function startBook(): void {
   });
   elementOf('book-send', HTMLElement).addEventListener('click', () => {
     sendBook().catch(() => {
-      showStatus(bookTexts.shareFailure);
+      offerDownload();
     });
   });
-  elementOf('book-body', HTMLElement).addEventListener('change', forgetBook);
+  elementOf('book-again', HTMLElement).addEventListener('click', () => {
+    forgetBook();
+    elementOf('book-create', HTMLElement).focus();
+  });
+  elementOf('book-choices', HTMLElement).addEventListener('change', () => {
+    showNote(bookTexts.privacy, false);
+  });
 }
 
 function canShareFile(file: File): boolean {
@@ -50,11 +66,11 @@ function choicesHtml(): string {
     const hintHtml = hint.length === 0 ? '' : `<small>${hint}</small>`;
     return `<label class="book-choice"><span>${label}${hintHtml}</span><input type="checkbox" checked value="${part}"/></label>`;
   });
-  return `${labels.join('')}<p class="book-note">${bookTexts.privacy}</p>`;
+  return `${labels.join('')}<p aria-live="polite" class="book-note" data-element="book-note">${bookTexts.privacy}</p>`;
 }
 
 function chosenParts(): ReadonlySet<BookPart> {
-  const boxes = elementOf('book-body', HTMLElement).querySelectorAll<HTMLInputElement>('input');
+  const boxes = elementOf('book-choices', HTMLElement).querySelectorAll<HTMLInputElement>('input');
   const chosen = new Set([...boxes].flatMap(({ checked, value }) => (checked ? [value] : [])));
   return new Set(Object.values(BookPart).filter((part) => chosen.has(part)));
 }
@@ -62,18 +78,21 @@ function chosenParts(): ReadonlySet<BookPart> {
 async function createBook(): Promise<void> {
   const parts = chosenParts();
   if (parts.size === 0) {
-    showStatus(bookTexts.chooseSomething);
+    showNote(bookTexts.chooseSomething, true);
     return;
   }
   setBusy(true);
-  showStatus(bookTexts.preparing);
+  showStage(BookStage.WRITING);
+  showProgress(0, bookTexts.preparing);
   try {
     const { createdBook } = await import('#source/client/scenes/book/book-pages');
     const name = normalizedText(firstName(viewState.rootId)).replaceAll(SPACE_PATTERN, '-');
-    const bytes = await createdBook(parts, showStatus);
+    const bytes = await createdBook(parts, showStep);
     showBook(new File([new Uint8Array(bytes)], bookFileName(name), { type: PDF_TYPE }));
   } catch {
-    showStatus(bookTexts.failure);
+    showStage(BookStage.CHOICES);
+    showProgress(0, '');
+    showNote(bookTexts.failure, true);
   } finally {
     setBusy(false);
   }
@@ -85,7 +104,8 @@ function forgetBook(): void {
   elementOf('book-create', HTMLElement).hidden = false;
   elementOf('book-save', HTMLElement).hidden = true;
   elementOf('book-send', HTMLElement).hidden = true;
-  showStatus('');
+  showStage(BookStage.CHOICES);
+  showProgress(0, '');
 }
 
 async function sendBook(): Promise<void> {
@@ -102,29 +122,53 @@ async function sendBook(): Promise<void> {
   }
 }
 
+function offerDownload(): void {
+  elementOf('book-save', HTMLElement).hidden = false;
+  elementOf('book-send', HTMLElement).hidden = true;
+  showProgress(1, bookTexts.shareFailure);
+}
+
 function setBusy(isBusy: boolean): void {
   state.isBusy = isBusy;
   const button = elementOf('book-create', HTMLButtonElement);
   button.disabled = isBusy;
-  for (const box of elementOf('book-body', HTMLElement).querySelectorAll('input')) {
-    box.disabled = isBusy;
-  }
+  button.textContent = isBusy ? bookTexts.creating : pageCopy.createBook;
 }
 
 function showBook(file: File): void {
+  const canShare = canShareFile(file);
   const saveLink = elementOf('book-save', HTMLAnchorElement);
   state.file = file;
   state.address = URL.createObjectURL(file);
   saveLink.href = state.address;
   saveLink.download = file.name;
-  saveLink.hidden = false;
+  saveLink.hidden = canShare;
   elementOf('book-create', HTMLElement).hidden = true;
-  elementOf('book-send', HTMLElement).hidden = !canShareFile(file);
-  showStatus(bookTexts.ready);
+  elementOf('book-send', HTMLElement).hidden = !canShare;
+  showStage(BookStage.READY);
+  showProgress(1, bookTexts.ready);
 }
 
-function showStatus(text: string): void {
+function showNote(text: string, isError: boolean): void {
+  const note = elementOf('book-note', HTMLElement);
+  note.textContent = text;
+  note.dataset.error = String(isError);
+}
+
+function showProgress(share: number, text: string): void {
+  growTree(elementOf('book-tree', HTMLElement), share);
   elementOf('book-status', HTMLElement).textContent = text;
+}
+
+function showStep(share: number, text: string): Promise<void> {
+  showProgress(share, text);
+  return new Promise((resolve) => {
+    setTimeout(resolve, FRAME_IN_MILLISECONDS);
+  });
+}
+
+function showStage(stage: BookStage): void {
+  elementOf(sheet.element, HTMLElement).dataset.stage = stage;
 }
 
 type BookState = { address: string; file: File | null; isBusy: boolean };

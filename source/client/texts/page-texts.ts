@@ -8,6 +8,7 @@ export const pageCopy = {
   attachHint: ({ maximumFileCount, maximumMegabyteCount }: PageValues): string =>
     `Foto ou PDF, até ${String(maximumFileCount)} arquivos de ${String(maximumMegabyteCount)} MB cada.`,
   book: 'Livro da família',
+  bookAgain: 'Escolher outras partes',
   branches: 'Ramos',
   branchesHelp: 'Ajuda: Ramos',
   branchesSharedTooltip: 'Quem descende de mais de um ramo aparece em todos eles.',
@@ -101,7 +102,7 @@ export const pageCopy = {
   searchName: 'Buscar nome',
   searchPerson: 'Buscar pessoa',
   searchResults: 'Resultados da busca',
-  sendBook: 'Enviar',
+  sendBook: 'Salvar ou enviar',
   sentSuggestions: 'Sugestões enviadas',
   share: 'Compartilhar',
   shareHint: 'Toque e segure a imagem para salvar ou enviar.',

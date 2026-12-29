@@ -1,9 +1,10 @@
 import type { Point } from '#source/client/motion/curves';
 import type { TextStyle } from '#source/client/scenes/book/book-types';
 import type { BookWriter } from '#source/client/scenes/book/book-writer';
-import type { FanSector, FanShape } from '#source/client/tree/fan/fan-geometry';
+import type { FanRow, FanSector, FanShape } from '#source/client/tree/fan/fan-geometry';
 import { findPerson } from '#source/client/family/family-store';
 import { firstName, initials } from '#source/client/family/names';
+import { parentIds } from '#source/client/family/relatives';
 import { bezierPoints, ribbonPath } from '#source/client/motion/curves';
 import { seededNoise } from '#source/client/motion/seeded-noise';
 import { bookYears } from '#source/client/scenes/book/book-people';
@@ -14,6 +15,7 @@ import {
   TextAlign,
   textStyles,
 } from '#source/client/scenes/book/book-types';
+import { continuedText } from '#source/client/texts/book-texts';
 import { lightFanColors, ringOpacity } from '#source/client/tree/fan/fan-colors';
 import {
   fanShape,
@@ -35,7 +37,8 @@ const LIMB_STEP_COUNT = 24;
 const MINIMUM_OPACITY_OF_LIGHT_TEXT = 0.7;
 const TREE_ROW_COUNT = 4;
 const TREE_SIDE = 14;
-const treeTops = [478, 356, 232, 108] as const;
+const summitLabel = { ...textStyles.caption, color: bookColors.accent, size: 6.5 };
+const trunk = { ground: 44, height: 56 };
 const treeColors = { father: '#64836e', mother: '#c98f57', trunk: '#5b4636' };
 
 export function writeBookFan(writer: BookWriter, rootId: string): number {
@@ -61,25 +64,52 @@ export function writeBookFan(writer: BookWriter, rootId: string): number {
   return center.y;
 }
 
-export function writeBookTree(writer: BookWriter, rootId: string): void {
-  const rows = ancestorRows([[rootId]]).slice(0, TREE_ROW_COUNT);
+export function bookTreeHeight(rootId: string, step: number): number {
+  return (treeRows(rootId).length - 1) * step + card.height + trunk.height;
+}
+
+export function writeBookTree(
+  writer: BookWriter,
+  { color, rootId, step, top }: BookTree,
+): ReadonlyArray<TreeSummit> {
+  const rows = treeRows(rootId);
   const places = rows.flatMap((row, level) =>
-    row.flatMap((id, index) =>
-      id != null && isShown(id) ? [{ id, index, level, ...cardPoint(level, index) }] : [],
-    ),
+    row.flatMap((id, index) => {
+      const spot = { index, level, rowCount: rows.length, step, top };
+      const own = color ?? sideColor(level, index);
+      return id != null && isShown(id) ? [{ ...spot, color: own, id, ...cardPoint(spot) }] : [];
+    }),
   );
-  writeTrunk(writer);
+  writeTrunk(writer, top + (rows.length - 1) * step);
   for (const place of places) {
     writeLimb(writer, place);
   }
   for (const place of places) {
     writeCard(writer, place);
   }
+  const { pageNumber } = writer;
+  return places.flatMap(({ color: own, id, level, x, y }) => {
+    const isSummit = level === TREE_ROW_COUNT - 1 && parentIds(id).some((one) => isShown(one));
+    return isSummit ? [{ color: own, id, pageNumber, x, y }] : [];
+  });
 }
 
-function cardPoint(level: number, index: number): Point {
+export function writeSummitPage(
+  writer: BookWriter,
+  { pageNumber, x, y }: TreeSummit,
+  branchPage: number,
+): void {
+  const place = { align: TextAlign.CENTER, width: card.width, x: x - card.width / 2 };
+  const text = continuedText(branchPage);
+  writer.lineOnPage(pageNumber, { place, style: summitLabel, text, y: y - 4 });
+}
+
+function cardPoint({ index, level, rowCount, step, top }: TreeSpot): Point {
   const width = pageSize.width - TREE_SIDE * 2;
-  return { x: TREE_SIDE + (width * (index + 0.5)) / 2 ** level, y: treeTops[level] ?? 0 };
+  return {
+    x: TREE_SIDE + (width * (index + 0.5)) / 2 ** level,
+    y: top + (rowCount - 1 - level) * step,
+  };
 }
 
 function fittedStyle(writer: BookWriter, text: string, width: number, color: string): TextStyle {
@@ -129,12 +159,11 @@ function sideColor(level: number, index: number): string {
   return index < 2 ** (level - 1) ? treeColors.father : treeColors.mother;
 }
 
-function writeCard(writer: BookWriter, { id, index, level, x, y }: TreePlace): void {
+function writeCard(writer: BookWriter, { color, id, x, y }: TreePlace): void {
   const person = findPerson(id);
   if (person == null) {
     return;
   }
-  const color = sideColor(level, index);
   const place = {
     align: TextAlign.CENTER,
     width: card.width - card.side * 2,
@@ -160,11 +189,12 @@ function writeCard(writer: BookWriter, { id, index, level, x, y }: TreePlace): v
   writer.mention(id);
 }
 
-function writeLimb(writer: BookWriter, { id, index, level, x, y }: TreePlace): void {
+function writeLimb(writer: BookWriter, place: TreePlace): void {
+  const { color, id, index, level, x, y } = place;
   if (level === 0) {
     return;
   }
-  const child = cardPoint(level - 1, Math.floor(index / 2));
+  const child = cardPoint({ ...place, index: Math.floor(index / 2), level: level - 1 });
   const start = { x, y: y + card.height };
   const middle = (start.y + child.y) / 2;
   const points = bezierPoints(
@@ -177,9 +207,7 @@ function writeLimb(writer: BookWriter, { id, index, level, x, y }: TreePlace): v
     const point = points[3 + leafIndex * 2] ?? start;
     const turn = leafIndex % 2 === 0 ? 0.4 : Math.PI - 0.4;
     const angle = -turn + (seededNoise(id, leafIndex) - 0.5);
-    writer.path(leafPath(point, angle, 9 + seededNoise(id, leafIndex + 20) * 5), {
-      fill: sideColor(level, index),
-    });
+    writer.path(leafPath(point, angle, 9 + seededNoise(id, leafIndex + 20) * 5), { fill: color });
   }
 }
 
@@ -212,11 +240,15 @@ function writeSector(writer: BookWriter, sector: FanSector, shape: FanShape): vo
   writer.mention(person.id);
 }
 
-function writeTrunk(writer: BookWriter): void {
+function treeRows(rootId: string): ReadonlyArray<FanRow> {
+  const rows = ancestorRows([[rootId]]).slice(0, TREE_ROW_COUNT);
+  return rows.filter((row) => row.some((id) => isShown(id)));
+}
+
+function writeTrunk(writer: BookWriter, cardTop: number): void {
   const x = pageSize.width / 2;
-  const [cardTop] = treeTops;
   const start = { x, y: cardTop + card.height };
-  const ground = start.y + 44;
+  const ground = start.y + trunk.ground;
   writer.path(
     ribbonPath(
       bezierPoints([start, start, { x, y: ground }, { x, y: ground }], LIMB_STEP_COUNT),
@@ -235,8 +267,16 @@ function writeTrunk(writer: BookWriter): void {
   }
 }
 
+type BookTree = { color?: string; rootId: string; step: number; top: number };
+
 type SectorArc = { end: number; inner: number; outer: number; start: number };
 
-type TreePlace = Point & TreeSpot;
+type TreePage = { pageNumber: number };
 
-type TreeSpot = { id: string; index: number; level: number };
+type TreePerson = { color: string; id: string };
+
+type TreePlace = Point & TreePerson & TreeSpot;
+
+type TreeSpot = { index: number; level: number; rowCount: number; step: number; top: number };
+
+export type TreeSummit = Point & TreePerson & TreePage;

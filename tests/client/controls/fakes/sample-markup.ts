@@ -153,8 +153,10 @@ export const SAMPLE_MARKUP = `
 </div>
 <div data-element="book-modal" class="suggestion-modal" hidden>
   <button data-element="book-close" data-dismiss></button>
-  <div data-element="book-body" class="dialog-body"></div>
+  <div data-element="book-choices"></div>
+  <div data-element="book-tree"></div>
   <p data-element="book-status"></p>
+  <button data-element="book-again"></button>
   <button data-element="book-create"></button><a data-element="book-save" hidden></a><button data-element="book-send" hidden></button>
 </div>
 `;

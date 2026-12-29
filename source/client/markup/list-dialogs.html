@@ -435,13 +435,21 @@
         </svg>
       </button>
     </div>
-    <div class="dialog-body" data-element="book-body"></div>
+    <div class="dialog-body" data-element="book-body">
+      <div class="book-choices" data-element="book-choices"></div>
+      <div class="book-stage">
+        <div class="book-tree" data-element="book-tree"></div>
+        <p aria-live="polite" class="book-status" data-element="book-status"></p>
+        <button class="book-again" data-element="book-again" type="button">{page.bookAgain}</button>
+      </div>
+    </div>
     <div class="sheet-foot">
-      <p aria-live="polite" class="hint" data-element="book-status"></p>
       <button class="button primary" data-element="book-create" type="button">
         {page.createBook}</button
       ><a class="button primary" data-element="book-save" hidden>{page.saveBook}</a
-      ><button class="button" data-element="book-send" hidden type="button">{page.sendBook}</button>
+      ><button class="button primary" data-element="book-send" hidden type="button">
+        {page.sendBook}
+      </button>
     </div>
   </div>
 </div>

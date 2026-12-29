@@ -44,7 +44,7 @@ const changes = new Map<string, Partial<Person>>([
   ],
   ['mother', { isPlaceholder: true }],
 ]);
-const showProgress = vi.fn<(text: string) => void>();
+const showProgress = vi.fn<(share: number, text: string) => Promise<void>>(() => Promise.resolve());
 
 function bookFamily(more: Partial<Family> = {}): Family {
   const people = sceneFamily.people.map((person) => ({ ...person, ...changes.get(person.id) }));
@@ -75,7 +75,15 @@ test('writes the cover, the tree, the people, the documents, and the index', asy
   expect(tree).toContain(treeTitle('Ana Clara'));
   expect(generations).toContain(bookTexts.generationsTitle);
   expect(pages.at(-1)).toContain(bookTexts.index);
-  expect(showProgress).toHaveBeenCalledExactlyOnceWith(writingDocumentText(1, 1));
+  const shares = showProgress.mock.calls.map(([share]) => share);
+  expect(shares).toStrictEqual(shares.toSorted((one, other) => one - other));
+  expect(showProgress.mock.calls.map(([, text]) => text)).toStrictEqual([
+    bookTexts.preparing,
+    bookTexts.preparingTree,
+    bookTexts.preparingPeople,
+    writingDocumentText(1, 1),
+    bookTexts.finishing,
+  ]);
 });
 
 test('tells the life of who died', async () => {
