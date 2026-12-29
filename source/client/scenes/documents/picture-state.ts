@@ -8,6 +8,8 @@ export enum PictureState {
   WAITING = 'waiting',
 }
 
+const WAITING_TEXT: string = PictureState.WAITING;
+
 export function setPictureState(element: HTMLElement, state: PictureState): void {
   Object.assign(element.dataset, { picture: state });
 }
@@ -20,10 +22,8 @@ export function startThumbnails(): void {
 export function waitForPicture(element: HTMLElement): void {
   setPictureState(element, PictureState.WAITING);
   setTimeout(() => {
-    switch (element.dataset.picture ?? '') {
-      case PictureState.WAITING:
-        setPictureState(element, PictureState.LOADING);
-        break;
+    if (element.dataset.picture === WAITING_TEXT) {
+      setPictureState(element, PictureState.LOADING);
     }
   }, QUICK_LOADING_IN_MILLISECONDS);
 }
