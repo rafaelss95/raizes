@@ -10,6 +10,9 @@ import { refusalPage } from '#source/infrastructure/refusal-page';
 import { failureResponse } from '#source/infrastructure/responses';
 
 const API_PREFIX = '/api/';
+const HOME_PATH = '/';
+const LOST_STATUS: number = HttpStatus.NOT_FOUND;
+const PAGE_TYPE = 'text/html';
 const worker = {
   fetch: async (request: Request, environment: Environment): Promise<Response> => {
     const { pathname } = new URL(request.url);
@@ -18,7 +21,7 @@ const worker = {
       const email = await allowedVisitor(environment, request);
       return isApi
         ? await handleApiRequest(environment, request, pathname, email)
-        : await environment.ASSETS.fetch(request);
+        : await sitePage(environment, request, pathname);
     } catch (error) {
       if (error instanceof RefusalError) {
         return isApi ? failureResponse(error.message, error.status) : refusalPage(error.status);
@@ -43,6 +46,22 @@ async function allowedVisitor(environment: Environment, request: Request): Promi
     throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.refusedTitle);
   }
   return email;
+}
+
+function isNavigation({ headers, method }: Request): boolean {
+  return method === 'GET' && (headers.get('accept') ?? '').includes(PAGE_TYPE);
+}
+
+async function sitePage(
+  environment: Environment,
+  request: Request,
+  pathname: string,
+): Promise<Response> {
+  const response = await environment.ASSETS.fetch(request);
+  const isLost = response.status === LOST_STATUS && pathname !== HOME_PATH;
+  return isLost && isNavigation(request)
+    ? new Response(null, { headers: { location: HOME_PATH }, status: HttpStatus.REDIRECT })
+    : response;
 }
 
 export default worker;

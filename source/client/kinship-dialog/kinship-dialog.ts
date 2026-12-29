@@ -1,7 +1,14 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
+import {
+  closedWindow,
+  openedWindow,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';
+import { VALUE_SEPARATOR } from '#source/client/app/window-address';
 import { isHidden } from '#source/client/context-menu/hidden';
 import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
 import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
@@ -37,6 +44,7 @@ export function startKinshipDialog(): void {
   const dialog = kinshipDialog();
   const body = kinshipBody();
   registerPageActions({ openKinship });
+  registerWindow(WindowName.KINSHIP, { close: closeKinship, open: openPair });
   body.addEventListener('input', ({ target }) => {
     const people = body.querySelector('.person-list');
     if (target instanceof HTMLInputElement && people != null) {
@@ -58,6 +66,7 @@ export function closeKinship(): void {
     return;
   }
   dialog.hidden = true;
+  closedWindow(WindowName.KINSHIP);
   returnFocus(dialog);
 }
 
@@ -195,8 +204,21 @@ function openKinship(id: string | null): void {
   const isInFamily = viewState.view === ViewId.FAMILY;
   const familyId = isInFamily ? viewState.focusedId : null;
   const personInView = id ?? viewState.selectedId ?? familyId;
-  pair.first = currentStartPersonId();
-  pair.second = personInView === pair.first ? null : personInView;
+  const first = currentStartPersonId();
+  showKinship(first, personInView === first ? null : personInView);
+}
+
+function openPair(value: string): void {
+  const [first = '', second] = value.split(VALUE_SEPARATOR);
+  if (first.length === 0) {
+    openKinship(null);
+  } else {
+    showKinship(first, second ?? null);
+  }
+}
+
+function showKinship(first: string, second: string | null): void {
+  Object.assign(pair, { first, second });
   pair.choosing = emptySlot();
   const dialog = kinshipDialog();
   dialog.hidden = false;
@@ -212,6 +234,8 @@ function peopleToChoose(search: string): string {
 }
 
 function renderKinship(): void {
+  const chosen = [pair.first, pair.second].filter((id) => id != null);
+  openedWindow(WindowName.KINSHIP, chosen.join(VALUE_SEPARATOR));
   const body = kinshipBody();
   const slots = Object.values(Slot).map((slot) =>
     slotHtml(slot, pair[slot], pair.choosing === slot),

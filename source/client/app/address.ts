@@ -1,12 +1,8 @@
-import {
-  addressOf,
-  addressState,
-  hasFamilyDetails,
-  shownPersonId,
-} from '#source/client/app/page-address';
-import { viewState } from '#source/client/app/view-state';
+import { openWindows, watchWindows } from '#source/client/app/open-windows';
+import { addressState, shownAddress, shownPersonId } from '#source/client/app/page-address';
 
-const visit: Visit = { isClosing: false, isReading: false, openedCount: 0 };
+const PERSON_LAYER = 'person';
+const visit: Visit = { isClosing: false, isReading: false, layers: [] };
 
 export function readAddress(readState: () => void): void {
   visit.isReading = true;
@@ -16,15 +12,23 @@ export function readAddress(readState: () => void): void {
 }
 
 export function startAddress(readState: () => void): void {
-  visit.openedCount = openedCountIn(history.state);
+  visit.layers = layersIn(history.state);
+  watchWindows(updateAddress);
   addEventListener('popstate', ({ state }) => {
-    visit.openedCount = openedCountIn(state);
+    visit.layers = layersIn(state);
     if (visit.isClosing) {
       visit.isClosing = false;
       updateAddress();
       return;
     }
-    readAddress(readState);
+    visit.isReading = true;
+    readState();
+    visit.isReading = false;
+    if (newWindow() == null) {
+      replaceAddress();
+    } else {
+      updateAddress();
+    }
   });
 }
 
@@ -32,38 +36,52 @@ export function updateAddress(): void {
   if (visit.isReading || visit.isClosing) {
     return;
   }
-  const personId = shownPersonId();
-  if (personId === addressState(location.search).personId) {
-    replaceAddress();
-  } else if (personId != null) {
-    visit.openedCount += 1;
-    history.pushState({ openedCount: visit.openedCount }, '', currentAddress());
-  } else if (visit.openedCount > 0) {
+  const lastOpen = visit.layers.findLastIndex((layer) => isLayerOpen(layer));
+  const closedCount = visit.layers.length - 1 - lastOpen;
+  const layer = newWindow() ?? newPerson();
+  if (closedCount > 0) {
     visit.isClosing = true;
-    history.go(-visit.openedCount);
-  } else {
+    history.go(-closedCount);
+  } else if (layer == null) {
     replaceAddress();
+  } else {
+    visit.layers = [...visit.layers, layer];
+    history.pushState({ layers: visit.layers }, '', shownAddress());
   }
 }
 
-function currentAddress(): string {
-  return addressOf({ ...viewState, hasDetails: hasFamilyDetails(), personId: shownPersonId() });
+function isLayerOpen(layer: string): boolean {
+  return layer === PERSON_LAYER
+    ? shownPersonId() != null
+    : new Set<string>(openWindows().keys()).has(layer);
 }
 
-function openedCountIn(state: unknown): number {
+function layersIn(state: unknown): ReadonlyArray<string> {
   return typeof state === 'object' &&
     state != null &&
-    'openedCount' in state &&
-    typeof state.openedCount === 'number'
-    ? state.openedCount
-    : 0;
+    'layers' in state &&
+    Array.isArray(state.layers)
+    ? state.layers.map(String)
+    : [];
+}
+
+function newPerson(): string | null {
+  const personId = shownPersonId();
+  return personId == null || personId === addressState(location.search).personId
+    ? null
+    : PERSON_LAYER;
+}
+
+function newWindow(): string | null {
+  const { windows } = addressState(location.search);
+  return [...openWindows().keys()].find((name) => !windows.has(name)) ?? null;
 }
 
 function replaceAddress(): void {
-  const address = currentAddress();
+  const address = shownAddress();
   if (address !== location.search) {
-    history.replaceState({ openedCount: visit.openedCount }, '', address);
+    history.replaceState({ layers: visit.layers }, '', address);
   }
 }
 
-type Visit = { isClosing: boolean; isReading: boolean; openedCount: number };
+type Visit = { isClosing: boolean; isReading: boolean; layers: ReadonlyArray<string> };

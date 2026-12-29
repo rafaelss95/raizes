@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { FakeHistory } from '#tests/client/app/fakes/fake-history';
 import { readAddress, startAddress, updateAddress } from '#source/client/app/address';
+import { closedWindow, openedWindow, WindowName } from '#source/client/app/open-windows';
 import { addressState } from '#source/client/app/page-address';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
+import { sceneFamily } from '#tests/support/scene-family';
 
 const BACK_OVER_BOTH = -2;
 const entryCounts = { oneOpened: 2, twoOpened: 3 };
@@ -47,12 +49,12 @@ test('adds an entry to the history when a person opens', () => {
   const history = openAddress('?view=canopy');
   select('father');
   expect(history.pushState).toHaveBeenCalledExactlyOnceWith(
-    { openedCount: 1 },
+    { layers: ['person'] },
     '',
     '?view=canopy&person=father',
   );
   select('mother');
-  expect(history.state).toStrictEqual({ openedCount: 2 });
+  expect(history.state).toStrictEqual({ layers: ['person', 'person'] });
   expect(history.address.search).toBe('?view=canopy&person=mother');
 });
 
@@ -68,7 +70,7 @@ test('goes back over every opened person when the panel closes', () => {
   expect(history.address.search).toBe('?view=canopy');
   expect(readState).not.toHaveBeenCalled();
   select('aunt');
-  expect(history.state).toStrictEqual({ openedCount: 1 });
+  expect(history.state).toStrictEqual({ layers: ['person'] });
 });
 
 test('writes the filters changed before the way back ends', () => {
@@ -144,6 +146,54 @@ test('adds an entry for a person who opens before the way back ends', () => {
   select('mother');
   vi.runAllTimers();
   expect(history.address.search).toBe('?view=canopy&person=mother');
-  expect(history.state).toStrictEqual({ openedCount: 1 });
+  expect(history.state).toStrictEqual({ layers: ['person'] });
   expect(history).toHaveLength(entryCounts.oneOpened);
+});
+
+test('goes back when a window closes and keeps the person below it', () => {
+  const history = openAddress('?view=canopy');
+  select('father');
+  openedWindow(WindowName.KINSHIP, 'child,father');
+  expect(history.address.search).toBe('?view=canopy&person=father&kinship=child,father');
+  openedWindow(WindowName.KINSHIP, 'child,aunt');
+  expect(history.address.search).toBe('?view=canopy&person=father&kinship=child,aunt');
+  expect(history).toHaveLength(entryCounts.twoOpened);
+  closedWindow(WindowName.KINSHIP);
+  vi.runAllTimers();
+  expect(history.address.search).toBe('?view=canopy&person=father');
+  expect(history.state).toStrictEqual({ layers: ['person'] });
+});
+
+test('leaves a list below the document opened from it', () => {
+  setFamily(sceneFamily);
+  const history = openAddress('?view=canopy');
+  openedWindow(WindowName.DOCUMENTS);
+  openedWindow(WindowName.DOCUMENT, 'book');
+  closedWindow(WindowName.DOCUMENTS);
+  closedWindow(WindowName.DOCUMENT);
+  expect(history.go).toHaveBeenCalledExactlyOnceWith(BACK_OVER_BOTH);
+  vi.runAllTimers();
+  expect(history.address.search).toBe('?view=canopy');
+});
+
+test('takes out a window of the address that a visit began on', () => {
+  const history = openAddress('?view=canopy&timeline');
+  readAddress(() => {
+    openedWindow(WindowName.TIMELINE);
+  });
+  closedWindow(WindowName.TIMELINE);
+  expect(history.go).not.toHaveBeenCalled();
+  expect(history.address.search).toBe('?view=canopy');
+});
+
+test('keeps in the address a window that stays open after the way back', () => {
+  const history = openAddress('?view=canopy');
+  openedWindow(WindowName.SUGGESTION, 'aunt');
+  history.go(-1);
+  vi.runAllTimers();
+  expect(readState).toHaveBeenCalledOnce();
+  expect(history.address.search).toBe('?view=canopy&suggestion=aunt');
+  closedWindow(WindowName.SUGGESTION);
+  vi.runAllTimers();
+  expect(history.address.search).toBe('?view=canopy');
 });

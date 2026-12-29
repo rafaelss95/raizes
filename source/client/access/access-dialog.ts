@@ -2,6 +2,7 @@ import type { AccessEmail } from '#source/client/access/access-client';
 import {
   allowEmail,
   blockEmail,
+  canManageAccess,
   linkPerson,
   loadAccessEmails,
 } from '#source/client/access/access-client';
@@ -11,6 +12,13 @@ import {
   emailListHtml,
   retryHtml,
 } from '#source/client/access/access-markup';
+import {
+  closedWindow,
+  openedWindow,
+  openWindows,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
 import {
@@ -33,6 +41,10 @@ export function openAccessDialog(): void {
     return;
   }
   const dialog = shownDialog(accessDialogHtml(), 'access-title', 'access-note');
+  openedWindow(WindowName.ACCESS);
+  dialog.addEventListener('close', () => {
+    closedWindow(WindowName.ACCESS);
+  });
   const screen = {
     dialog,
     emails: new Map<string, AccessEmail>(),
@@ -58,6 +70,16 @@ export function openAccessDialog(): void {
     }
   });
   run(screen, accessTexts.loading, loadList);
+}
+
+export function startAccessDialog(): void {
+  registerWindow(WindowName.ACCESS, {
+    close: closeAccessDialogs,
+    open: () => {
+      openedWindow(WindowName.ACCESS);
+      openForAdministrator().catch(ignoreFailure);
+    },
+  });
 }
 
 async function addEmail(screen: AccessScreen): Promise<void> {
@@ -120,6 +142,13 @@ function chosenPersonId({ value }: HTMLSelectElement): string | null {
   return value.length === 0 ? null : value;
 }
 
+function closeAccessDialogs(): void {
+  closedWindow(WindowName.ACCESS);
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('.access-dialog')) {
+    dialog.close();
+  }
+}
+
 async function finishAction(screen: AccessScreen, action: AccessAction): Promise<void> {
   try {
     await action(screen);
@@ -167,6 +196,15 @@ async function removeEmail(screen: AccessScreen, email: string): Promise<void> {
   showEmails(screen);
   showStatus(screen, blockedEmailText(email), StatusTone.SUCCESS);
   screen.title.focus();
+}
+
+async function openForAdministrator(): Promise<void> {
+  const isAdministrator = await canManageAccess();
+  if (isAdministrator && openWindows().has(WindowName.ACCESS)) {
+    openAccessDialog();
+  } else {
+    closedWindow(WindowName.ACCESS);
+  }
 }
 
 function run(screen: AccessScreen, text: string, action: AccessAction): void {

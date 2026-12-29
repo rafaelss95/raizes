@@ -1,3 +1,9 @@
+import {
+  closedWindow,
+  openedWindow,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { Reach, viewState } from '#source/client/app/view-state';
 import { closeBranchList } from '#source/client/controls/branches-select';
 import { isDrawerOpen, makeRoomForDrawer } from '#source/client/controls/drawer-space';
@@ -24,6 +30,14 @@ export function startFilterFields(): void {
 
 export function startFiltersDrawer(): void {
   const button = elementOf('filters-button', HTMLElement);
+  registerWindow(WindowName.FILTERS, {
+    close: () => {
+      setDrawerOpen(false);
+    },
+    open: () => {
+      setDrawerOpen(true);
+    },
+  });
   button.addEventListener('click', () => {
     setDrawerOpen(!isDrawerOpen());
   });
@@ -60,5 +74,10 @@ function setDrawerOpen(isOpen: boolean): void {
   }
   if (didChange) {
     makeRoomForDrawer();
+  }
+  if (isOpen) {
+    openedWindow(WindowName.FILTERS);
+  } else {
+    closedWindow(WindowName.FILTERS);
   }
 }

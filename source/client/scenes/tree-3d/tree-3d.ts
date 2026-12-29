@@ -1,5 +1,11 @@
 import type { TreeGraphics } from '#source/client/scenes/tree-3d/graphics';
 import type { Tree3D } from '#source/client/scenes/tree-3d/tree-types';
+import {
+  closedWindow,
+  openedWindow,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
@@ -30,6 +36,7 @@ export function closeTree3D(): void {
   if (!isTreeShown() || opening.closing != null) {
     return;
   }
+  closedWindow(WindowName.TREE_3D);
   if (isMotionReduced()) {
     releaseTree();
   } else {
@@ -56,6 +63,12 @@ export function isTree3DOpen(): boolean {
 
 export function startTree3D(): void {
   registerPageActions({ openTree3D });
+  registerWindow(WindowName.TREE_3D, {
+    close: closeTree3D,
+    open: (id) => {
+      openTree3D(id);
+    },
+  });
   startTreeGestures(closeTree3D);
 }
 
@@ -83,6 +96,7 @@ function openTree3D(id: string | null): void {
     return;
   }
   rememberTree(tree, graphics);
+  openedWindow(WindowName.TREE_3D);
   viewer.classList.toggle('daytime', skyAt(new Date()) === skies.day);
   elementOf('tree-3d-caption', HTMLElement).hidden = true;
   hideHint();

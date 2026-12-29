@@ -1,0 +1,69 @@
+export enum WindowName {
+  ACCESS = 'access',
+  BIRTHDAYS = 'birthdays',
+  DOCUMENT = 'document',
+  DOCUMENTS = 'documents',
+  FILTERS = 'filters',
+  HYPOTHESES = 'hypotheses',
+  HYPOTHESIS = 'hypothesis',
+  JOURNEY = 'journey',
+  KINSHIP = 'kinship',
+  OPENING = 'opening',
+  SEARCH = 'search',
+  SHARE = 'share',
+  SOURCES = 'sources',
+  SUGGESTION = 'suggestion',
+  TIMELINE = 'timeline',
+  TREE_3D = 'tree-3d',
+  VIEW_AS = 'view-as',
+}
+
+const opened = new Map<WindowName, string>();
+const routes = new Map<WindowName, WindowRoute>();
+const watching: Watching = { onChange: null };
+
+export function closedWindow(name: WindowName): void {
+  if (opened.delete(name)) {
+    watching.onChange?.();
+  }
+}
+
+export function openedWindow(name: WindowName, value = ''): void {
+  if (opened.get(name) === value) {
+    return;
+  }
+  opened.set(name, value);
+  watching.onChange?.();
+}
+
+export function openWindows(): OpenWindows {
+  return opened;
+}
+
+export function registerWindow(name: WindowName, route: WindowRoute): void {
+  routes.set(name, route);
+}
+
+export function showWindows(wanted: OpenWindows): void {
+  for (const name of [...opened.keys()].toReversed()) {
+    if (!wanted.has(name)) {
+      routes.get(name)?.close();
+    }
+  }
+  for (const [name, value] of wanted) {
+    if (opened.get(name) !== value) {
+      routes.get(name)?.open(value);
+    }
+  }
+}
+
+export function watchWindows(onChange: () => void): void {
+  opened.clear();
+  watching.onChange = onChange;
+}
+
+export type OpenWindows = ReadonlyMap<WindowName, string>;
+
+type Watching = { onChange: (() => void) | null };
+
+type WindowRoute = { close: () => void; open: (value: string) => void };

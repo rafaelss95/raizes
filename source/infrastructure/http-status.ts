@@ -4,6 +4,7 @@ export enum HttpStatus {
   FORBIDDEN = 403,
   NOT_FOUND = 404,
   OUT_OF_SERVICE = 503,
+  REDIRECT = 302,
   SUCCESS = 200,
   TOO_LARGE = 413,
   TOO_MANY_REQUESTS = 429,

@@ -32,6 +32,24 @@ test('keeps every file of the site from a person outside the list', async () => 
   }
 });
 
+test('sends the visit of a page that does not exist to the first page', async () => {
+  const lost: Environment = {
+    ...environmentFor(memoryStore(), RELATIVE_EMAIL),
+    ASSETS: { fetch: () => Promise.resolve(new Response(null, { status: HttpStatus.NOT_FOUND })) },
+  };
+  const visit = (path: string, accept: string): Promise<Response> =>
+    worker.fetch(new Request(new URL(path, PAGE_ADDRESS), { headers: { accept } }), lost);
+  const page = await visit('/family/album?view=fan', 'text/html,*/*;q=0.8');
+  const home = await visit('/', 'text/html');
+  const picture = await visit('/documents/doc-99.webp', 'image/webp,*/*;q=0.8');
+  const api = await visit('/api/nothing', 'text/html');
+  expect(page.status).toBe(HttpStatus.REDIRECT);
+  expect(page.headers.get('location')).toBe('/');
+  expect(home.status).toBe(HttpStatus.NOT_FOUND);
+  expect(picture.status).toBe(HttpStatus.NOT_FOUND);
+  expect(api.status).toBe(HttpStatus.UNAUTHORIZED);
+});
+
 test('refuses the API to a person outside the list', async () => {
   const { body, response } = await callWorker(memoryStore(), 'POST', '/api/sugestoes', {
     body: '{}',

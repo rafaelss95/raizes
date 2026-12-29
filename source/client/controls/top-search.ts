@@ -1,4 +1,10 @@
 import type { Person } from '#source/client/family/family-types';
+import {
+  closedWindow,
+  openedWindow,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { Countdown } from '#source/client/controls/countdown';
@@ -44,12 +50,13 @@ export function startTopSearch(): void {
     }
   });
   toggle.addEventListener('click', () => {
-    const isOpen = wrap.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(isOpen));
-    if (isOpen) {
-      field.focus({ preventScroll: true });
+    if (wrap.classList.contains('open')) {
+      closePhoneSearch();
+    } else {
+      openPhoneSearch();
     }
   });
+  registerWindow(WindowName.SEARCH, { close: closePhoneSearch, open: openPhoneSearch });
 }
 
 function answerSearchKey(event: KeyboardEvent): void {
@@ -80,6 +87,7 @@ function closePhoneSearch(): void {
   wrap.classList.remove('open');
   toggle.setAttribute('aria-expanded', 'false');
   hideResults();
+  closedWindow(WindowName.SEARCH);
 }
 
 function emptyResult(): HTMLElement {
@@ -106,6 +114,17 @@ function openBestResult(): void {
     openResult(best.id);
   }
   pageAction('updateFiltersBadge')();
+}
+
+function openPhoneSearch(): void {
+  if (!isPhone()) {
+    return;
+  }
+  const { field, toggle, wrap } = searchElements();
+  wrap.classList.add('open');
+  toggle.setAttribute('aria-expanded', 'true');
+  openedWindow(WindowName.SEARCH);
+  field.focus({ preventScroll: true });
 }
 
 function openResult(id: string): void {

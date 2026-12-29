@@ -23,6 +23,7 @@ const defaults: AddressState = {
   reach: Reach.DIRECT,
   rootId: 'child',
   view: ViewId.CANOPY,
+  windows: new Map(),
 };
 
 function openAddress(stored: Readonly<Record<string, string>> = {}): void {
@@ -52,7 +53,7 @@ test.each<ChangedAddress>([
   { changes: { rootId: 'father' }, search: '?view=canopy&start=father' },
   { changes: { reach: Reach.GREAT_UNCLES }, search: '?view=canopy&reach=greatUncles' },
   { changes: { branches: ['lago'] }, search: '?view=canopy&branches=lago' },
-  { changes: { hasDetails: true }, search: '?view=canopy&details=open' },
+  { changes: { hasDetails: true }, search: '?view=canopy&details' },
   { changes: { legendFilter: 'indexed' }, search: '?view=canopy&legend=indexed' },
 ])('writes and reads $search', ({ changes, search }) => {
   const state = { ...defaults, ...changes };
@@ -69,6 +70,7 @@ test('keeps every value in a round trip', () => {
     reach: Reach.COMPLETE,
     rootId: 'mother',
     view: ViewId.GENERATIONS,
+    windows: new Map(),
   };
   expect(addressState(addressOf(state))).toStrictEqual(state);
 });

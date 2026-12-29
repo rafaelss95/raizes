@@ -1,4 +1,8 @@
-import { canManageAccess, openAccessDialog } from '#source/client/access/access-dialog';
+import {
+  canManageAccess,
+  openAccessDialog,
+  startAccessDialog,
+} from '#source/client/access/access-dialog';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
 import { ignoreFailure, isInside } from '#source/client/controls/elements';
@@ -97,6 +101,7 @@ export function startMenu(): void {
       openItem(item.dataset.opens ?? '');
     });
   }
+  startAccessDialog();
   showAccessItem().catch(ignoreFailure);
 }
 

@@ -1,4 +1,10 @@
 import type { JourneyElements } from '#source/client/scenes/journey/journey-page';
+import {
+  closedWindow,
+  openedWindow,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { elementOf } from '#source/client/page/dom';
@@ -22,10 +28,15 @@ const SUGGESTION_DELAY_IN_MILLISECONDS = 80;
 export function startJourney(): void {
   const elements = journeyElements();
   const dialog: JourneyDialog = { elements, film: new JourneyFilm(elements), focusBefore: null };
-  registerPageActions({
-    openJourney: () => {
-      openJourney(dialog);
+  const open = (): void => {
+    openJourney(dialog);
+  };
+  registerPageActions({ openJourney: open });
+  registerWindow(WindowName.JOURNEY, {
+    close: () => {
+      closeJourney(dialog);
     },
+    open,
   });
   listenToCanvas(dialog);
   listenToButtons(dialog);
@@ -37,6 +48,7 @@ function closeJourney({ elements, film, focusBefore }: JourneyDialog): void {
     return;
   }
   film.close();
+  closedWindow(WindowName.JOURNEY);
   fadeOut(viewer, 260, () => {
     if (!film.isOpen) {
       viewer.hidden = true;
@@ -113,6 +125,7 @@ function openJourney(dialog: JourneyDialog): void {
   viewer.classList.remove('arrived');
   skip.textContent = journeyTexts.skip;
   viewer.hidden = false;
+  openedWindow(WindowName.JOURNEY);
   viewer.focus({ preventScroll: true });
   film.open(scene);
   fadeIn(viewer, 420);

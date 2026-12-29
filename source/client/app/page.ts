@@ -1,8 +1,9 @@
 import { readAddress, startAddress } from '#source/client/app/address';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { openPerson, runSearch, setRootPerson } from '#source/client/app/open-person';
+import { showWindows } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
-import { addressState } from '#source/client/app/page-address';
+import { addressOf, addressState, shownAddress } from '#source/client/app/page-address';
 import { highlightView, render } from '#source/client/app/render';
 import { hasChosenStart, loadStartPerson } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';
@@ -43,8 +44,10 @@ import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 const FIRST_FRAME_DELAY_IN_MILLISECONDS = 50;
 
 function applyAddress(): AddressPerson {
-  const { hasDetails, personId, ...state } = addressState(location.search);
-  Object.assign(viewState, state);
+  const { branches, hasDetails, legendFilter, personId, reach, rootId, view } = addressState(
+    location.search,
+  );
+  Object.assign(viewState, { branches, legendFilter, reach, rootId, view });
   viewState.focusedId = null;
   viewState.selectedId = null;
   return { hasDetails, personId };
@@ -70,8 +73,10 @@ function openAddressPerson({ hasDetails, personId }: AddressPerson): void {
 }
 
 function openFirstScreen(person: AddressPerson): void {
-  if (person.personId != null) {
+  const { windows } = addressState(location.search);
+  if (person.personId != null || windows.size > 0) {
     openAddressPerson(person);
+    showWindows(windows);
   } else if (!hasChosenStart()) {
     pageAction('openStartPicker')();
   } else if (storedText(StorageKey.OPENING) == null) {
@@ -110,6 +115,14 @@ function registerActions(): void {
 }
 
 function showAddress(): void {
+  const address = addressState(location.search);
+  if (addressOf({ ...address, windows: new Map() }) !== shownAddress(new Map())) {
+    showPlace();
+  }
+  showWindows(address.windows);
+}
+
+function showPlace(): void {
   const person = applyAddress();
   applyViewLayout();
   pageAction('syncControls')();

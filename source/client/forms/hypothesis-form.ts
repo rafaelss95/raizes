@@ -1,3 +1,9 @@
+import {
+  closedWindow,
+  openedWindow,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { closestElement, isHidden } from '#source/client/controls/elements';
 import { showToast } from '#source/client/controls/messages';
 import { closeSelects, syncSelects } from '#source/client/controls/select-menu';
@@ -30,15 +36,21 @@ export function startHypothesisForm(): void {
     addReviewButton(row, hypothesisOf(row));
   }
   actionField().addEventListener('change', syncDetailLabel);
-  listenToFormDialog({
-    closeWithQuestion: () => {
-      if (!confirmDiscard(FORM, closeReview)) {
-        closeReview();
-      }
+  const closeWithQuestion = (): void => {
+    if (!confirmDiscard(FORM, closeReview)) {
+      closeReview();
+    }
+  };
+  registerWindow(WindowName.HYPOTHESIS, {
+    close: closeWithQuestion,
+    open: (id) => {
+      rows
+        .find(({ dataset }) => dataset.hypothesisId === id)
+        ?.querySelector<HTMLElement>('.hypothesis-button')
+        ?.click();
     },
-    form: FORM,
-    submit: submitReview,
   });
+  listenToFormDialog({ closeWithQuestion, form: FORM, submit: submitReview });
 }
 
 function actionField(): HTMLSelectElement {
@@ -72,6 +84,7 @@ function addReviewButton(row: HTMLElement, hypothesis: ReviewedHypothesis): void
 function closeReview(): void {
   closeSelects();
   reviewDialog().hidden = true;
+  closedWindow(WindowName.HYPOTHESIS);
   returnToHypotheses();
   returnFocus(reviewDialog());
 }
@@ -99,6 +112,7 @@ function messageField(): HTMLTextAreaElement {
 
 function openReview(hypothesis: ReviewedHypothesis, button: HTMLElement): void {
   review.hypothesis = hypothesis;
+  openedWindow(WindowName.HYPOTHESIS, hypothesis.id);
   hideHypotheses();
   elementOf('hypothesis-branch', HTMLElement).textContent = hypothesis.branch;
   elementOf('hypothesis-meaning', HTMLElement).textContent = hypothesis.isInTree

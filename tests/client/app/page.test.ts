@@ -49,7 +49,7 @@ test('counts the filters of an address without a person', () => {
 });
 
 test('opens the details of a person in the family view again', () => {
-  const search = '?view=family&person=aunt&details=open';
+  const search = '?view=family&person=aunt&details';
   const { history } = openWholePage({ search });
   expect(viewState).toMatchObject({ focusedId: 'aunt', selectedId: 'aunt' });
   expect(controlOf('person-panel').hidden).toBe(false);
@@ -88,6 +88,50 @@ test('follows the back button to the person and the view before', () => {
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(viewState.focusedId).toBe('child');
   expect(history).toHaveLength(ENTRY_COUNT);
+});
+
+test.each([
+  ['birthdays', 'birthdays-modal'],
+  ['document=book', 'document'],
+  ['documents', 'documents-modal'],
+  ['hypotheses', 'hypotheses-modal'],
+  ['journey', 'journey'],
+  ['kinship=child,aunt', 'kinship-modal'],
+  ['opening', 'opening'],
+  ['sources', 'sources-modal'],
+  ['suggestion=aunt', 'suggestion-modal'],
+  ['timeline', 'timeline'],
+  ['view-as', 'start-modal'],
+])('opens the window of ?%s and leaves it with the back button', async (parameter, id) => {
+  const { history } = openWholePage();
+  history.pushState({ layers: [parameter.replace(/=.*/u, '')] }, '', `?view=canopy&${parameter}`);
+  history.go(0);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(controlOf(id).hidden).toBe(false);
+  expect(history.address.search).toBe(`?view=canopy&${parameter}`);
+  history.go(-1);
+  await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
+  expect(controlOf(id).hidden).toBe(true);
+  expect(history.address.search).toBe('?view=canopy');
+});
+
+test('opens a visit on the window of its address, above the person', () => {
+  const { history } = openWholePage({ search: '?view=canopy&person=aunt&documents' });
+  expect(controlOf('documents-modal').hidden).toBe(false);
+  expect(controlOf('person-panel').hidden).toBe(false);
+  expect(history.address.search).toBe('?view=canopy&person=aunt&documents');
+  controlOf('documents-modal').click();
+  expect(history.address.search).toBe('?view=canopy&person=aunt');
+  expect(history).toHaveLength(1);
+});
+
+test('starts as usual for an address with wrong values and corrects it', () => {
+  const search = '?view=fan&person=stranger&document=stranger&kinship=child,child&other=1';
+  const { history } = openWholePage({ search });
+  expect(history.address.search).toBe('?view=fan');
+  expect(history).toHaveLength(1);
+  expect(controlOf('person-panel').hidden).toBe(true);
+  expect(controlOf('document').hidden).toBe(true);
 });
 
 test('refuses a page without its family', () => {

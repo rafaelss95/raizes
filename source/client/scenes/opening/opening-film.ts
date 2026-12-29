@@ -2,6 +2,12 @@ import type { FramePace } from '#source/client/scenes/camera/frame-pace';
 import type { OpeningElements } from '#source/client/scenes/opening/opening-elements';
 import type { OpeningScene, OpeningStage } from '#source/client/scenes/opening/opening-types';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
+import {
+  closedWindow,
+  openedWindow,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';
@@ -51,6 +57,7 @@ export function closeOpening(view: ViewId | null = null): void {
   if (!isShown(opening) || film.isLeaving) {
     return;
   }
+  closedWindow(WindowName.OPENING);
   if (isMotionReduced()) {
     finishOpening(elements);
     if (view != null) {
@@ -87,6 +94,7 @@ export function showOpening(onClose: () => void): void {
   const { canvas, caption, end, enter, extra, mark, opening, sentence } = elements;
   const id = currentStartPersonId();
   opening.hidden = false;
+  openedWindow(WindowName.OPENING);
   film.footer = measuredFooter(elements, id);
   enter.textContent = isViewer(id) ? openingTexts.enterOwn : openingTexts.enter;
   const scene = buildOpeningScene(id, openingStage(elements));
@@ -112,6 +120,12 @@ export function showOpening(onClose: () => void): void {
 export function startOpening(): void {
   const elements = openingElements();
   registerPageActions({ showOpening });
+  registerWindow(WindowName.OPENING, {
+    close: closeOpening,
+    open: () => {
+      showOpening(pageAction('showHint'));
+    },
+  });
   elementOf('opening-skip', HTMLElement).addEventListener('click', () => {
     closeOpening();
   });

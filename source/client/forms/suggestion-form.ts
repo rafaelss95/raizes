@@ -1,4 +1,10 @@
 import type { JsonRecord } from '#source/infrastructure/json-values';
+import {
+  closedWindow,
+  openedWindow,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { showToast } from '#source/client/controls/messages';
 import { closeSelects, syncSelects } from '#source/client/controls/select-menu';
 import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
@@ -35,6 +41,7 @@ export function openSuggestion(personId: string | null): void {
   showFormStatus(FORM, null);
   elementOf('suggestion-send', HTMLButtonElement).disabled = false;
   suggestionDialog().hidden = false;
+  openedWindow(WindowName.SUGGESTION, personField().value);
   focusDialog(suggestionDialog());
   firstFieldOf(FORM).focus({ preventScroll: true });
   rememberFormValues(FORM);
@@ -50,20 +57,22 @@ export function startSuggestionForm(): void {
   elementOf('suggestion-button', HTMLElement).addEventListener('click', () => {
     openSuggestion(null);
   });
-  listenToFormDialog({
-    closeWithQuestion: () => {
-      if (!confirmDiscard(FORM, closeSuggestion)) {
-        closeSuggestion();
-      }
-    },
-    form: FORM,
-    submit: submitSuggestion,
+  personField().addEventListener('change', () => {
+    openedWindow(WindowName.SUGGESTION, personField().value);
   });
+  const closeWithQuestion = (): void => {
+    if (!confirmDiscard(FORM, closeSuggestion)) {
+      closeSuggestion();
+    }
+  };
+  registerWindow(WindowName.SUGGESTION, { close: closeWithQuestion, open: openSuggestion });
+  listenToFormDialog({ closeWithQuestion, form: FORM, submit: submitSuggestion });
 }
 
 function closeSuggestion(): void {
   closeSelects();
   suggestionDialog().hidden = true;
+  closedWindow(WindowName.SUGGESTION);
   returnFocus(suggestionDialog());
 }
 

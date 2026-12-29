@@ -1,4 +1,10 @@
 import type { DocumentElements } from '#source/client/scenes/documents/document-page';
+import {
+  closedWindow,
+  openedWindow,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ViewId, viewState } from '#source/client/app/view-state';
 import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
@@ -43,6 +49,13 @@ export function startDocuments(): void {
     });
   };
   registerPageActions({ openDocument: open, openDocumentList });
+  registerWindow(WindowName.DOCUMENT, {
+    close: () => {
+      closeDocument(dialog);
+    },
+    open,
+  });
+  registerWindow(WindowName.DOCUMENTS, { close: closeDocumentList, open: openDocumentList });
   listenToViewer(dialog, open);
   listenToCards(open);
   startThumbnails();
@@ -55,6 +68,7 @@ function closeDocument(dialog: DocumentDialog): void {
     return;
   }
   reader.close();
+  closedWindow(WindowName.DOCUMENT);
   fadeOut(viewer, 240, () => {
     if (reader.familyDocument == null) {
       viewer.hidden = true;
@@ -65,6 +79,7 @@ function closeDocument(dialog: DocumentDialog): void {
 
 function closeDocumentList(): void {
   documentList().hidden = true;
+  closedWindow(WindowName.DOCUMENTS);
 }
 
 function documentList(): HTMLElement {
@@ -169,6 +184,7 @@ async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
   status.textContent = documentTexts.opening;
   waitForPicture(viewer);
   viewer.hidden = false;
+  openedWindow(WindowName.DOCUMENT, id);
   viewer.focus({ preventScroll: true });
   text.scrollTop = 0;
   reader.open(familyDocument);
@@ -189,6 +205,7 @@ async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
 function openDocumentList(): void {
   elementOf('documents-body', HTMLElement).innerHTML = documentListHtml();
   documentList().hidden = false;
+  openedWindow(WindowName.DOCUMENTS);
 }
 
 function showFailure({ skip, status, viewer }: DocumentElements): void {

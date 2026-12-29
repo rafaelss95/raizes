@@ -1,0 +1,45 @@
+import type { OpenWindows } from '#source/client/app/open-windows';
+import { WindowName } from '#source/client/app/open-windows';
+import { family, isKnownPerson } from '#source/client/family/family-store';
+
+const PAIR_LENGTH = 2;
+export const VALUE_SEPARATOR = ',';
+const names = new Map<string, WindowName>(Object.values(WindowName).map((name) => [name, name]));
+const checks = new Map<WindowName, ValueCheck>([
+  [WindowName.DOCUMENT, (value): boolean => family().documents.some(({ id }) => id === value)],
+  [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
+  [WindowName.KINSHIP, (value): boolean => value.length === 0 || isKinshipPair(value)],
+  [WindowName.SUGGESTION, isOptionalPerson],
+  [WindowName.TREE_3D, isOptionalPerson],
+]);
+
+export function windowsIn(parameters: URLSearchParams): OpenWindows {
+  const windows = new Map<WindowName, string>();
+  for (const key of new Set(parameters.keys())) {
+    const name = names.get(key);
+    const value = parameters.get(key) ?? '';
+    if (name != null && isWindowValue(name, value)) {
+      windows.set(name, value);
+    }
+  }
+  return windows;
+}
+
+function isKinshipPair(value: string): boolean {
+  const ids = value.split(VALUE_SEPARATOR);
+  return (
+    ids.length <= PAIR_LENGTH &&
+    new Set(ids).size === ids.length &&
+    ids.every((id) => isKnownPerson(id))
+  );
+}
+
+function isOptionalPerson(value: string): boolean {
+  return value.length === 0 || isKnownPerson(value);
+}
+
+function isWindowValue(name: WindowName, value: string): boolean {
+  return checks.get(name)?.(value) ?? value.length === 0;
+}
+
+type ValueCheck = (value: string) => boolean;

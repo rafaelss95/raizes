@@ -54,6 +54,12 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 
 The administrator sends the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
 
+## Addresses
+
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `suggestion`, and `tree-3d`. The others have none, such as `documents` and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
+
+The page takes an unknown name or value out of the address without a new entry in the history, and opens as if it was not there. A visit to a path that does not exist goes to the first page. A missing picture or API path still answers with an error.
+
 ## Access
 
 The Worker answers nothing, not even a picture, before it checks two things: the token that Cloudflare Access sends with each request, and whether the e-mail in that token may enter. These variables of the Worker, set in Cloudflare, turn it on:

@@ -1,5 +1,11 @@
 import type { Person } from '#source/client/family/family-types';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
+import {
+  closedWindow,
+  openedWindow,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import {
   currentStartPersonId,
@@ -23,12 +29,14 @@ export function openStartPicker(): void {
   askFor(currentViewerId() == null);
   const dialog = startDialog();
   dialog.hidden = false;
+  openedWindow(WindowName.VIEW_AS);
   listElement().scrollTop = 0;
   focusDialog(dialog);
 }
 
 export function startStartPicker(): void {
   const dialog = startDialog();
+  registerWindow(WindowName.VIEW_AS, { close: closeStartPicker, open: openStartPicker });
   searchField().addEventListener('input', drawPeople);
   elementOf('start-correction', HTMLElement).addEventListener('click', () => {
     askFor(true);
@@ -101,6 +109,7 @@ function emptyMessage(): HTMLElement {
 function hideDialog(): void {
   const dialog = startDialog();
   dialog.hidden = true;
+  closedWindow(WindowName.VIEW_AS);
   returnFocus(dialog);
 }
 

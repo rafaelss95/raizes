@@ -1,4 +1,10 @@
 import type { ShareCard } from '#source/client/scenes/share/share-card';
+import {
+  closedWindow,
+  openedWindow,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { isHidden } from '#source/client/context-menu/hidden';
@@ -17,6 +23,7 @@ const state: ShareState = { file: null, focusBeforeOpening: null, requestNumber:
 export function startShare(): void {
   const dialog = shareDialog();
   registerPageActions({ openShare });
+  registerWindow(WindowName.SHARE, { close: closeShare, open: openShare });
   elementOf('share-send', HTMLElement).addEventListener('click', sendImage);
   elementOf('opening-share', HTMLElement).addEventListener('click', openShare);
   dialog.addEventListener('click', ({ target }) => {
@@ -52,6 +59,8 @@ function canShareFile(file: File): boolean {
 
 function closeShare(): void {
   shareDialog().hidden = true;
+  state.requestNumber += 1;
+  closedWindow(WindowName.SHARE);
   if (state.focusBeforeOpening?.isConnected === true) {
     state.focusBeforeOpening.focus({ preventScroll: true });
   }
@@ -67,8 +76,10 @@ function openShare(): void {
   const id = openingPersonId() ?? viewState.rootId;
   state.requestNumber += 1;
   const { requestNumber } = state;
+  openedWindow(WindowName.SHARE);
   showCardOf(id, requestNumber).catch(() => {
     if (requestNumber === state.requestNumber) {
+      closedWindow(WindowName.SHARE);
       pageAction('showNotice')(shareCopy.drawingFailure);
     }
   });

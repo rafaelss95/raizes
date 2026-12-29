@@ -1,4 +1,10 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
+import {
+  closedWindow,
+  openedWindow,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { isHidden } from '#source/client/context-menu/hidden';
 import { showPerson } from '#source/client/context-menu/show-person';
@@ -23,6 +29,7 @@ const state: TimelineState = {
 
 export function startTimeline(): void {
   registerPageActions({ closeTimeline, openTimeline });
+  registerWindow(WindowName.TIMELINE, { close: closeTimeline, open: openTimeline });
   timelineScroll().addEventListener('scroll', followScroll, { passive: true });
   elementOf('timeline-close', HTMLElement).addEventListener('click', closeTimeline);
   timelineYears().addEventListener('click', onYearsClick);
@@ -35,6 +42,7 @@ function closeTimeline(): void {
   if (isHidden(viewer) || state.closing != null) {
     return;
   }
+  closedWindow(WindowName.TIMELINE);
   stopObserving();
   if (isMotionReduced()) {
     emptyTimeline();
@@ -169,6 +177,7 @@ function openTimeline(): void {
   state.focusBeforeOpening = visibleOpener();
   timelineYears().innerHTML = timelineHtml();
   viewer.hidden = false;
+  openedWindow(WindowName.TIMELINE);
   timelineScroll().scrollTop = 0;
   drawTimeline();
   viewer.focus({ preventScroll: true });

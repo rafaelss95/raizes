@@ -1,5 +1,6 @@
 import type { Camera } from '#source/client/scenes/tree-3d/camera';
 import type { TreePerson } from '#source/client/scenes/tree-3d/tree-types';
+import { openedWindow, WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
 import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
@@ -21,6 +22,7 @@ export function chooseInTree(id: string | null): void {
     return;
   }
   opened.chosen = chosen;
+  openedWindow(WindowName.TREE_3D, chosen?.id);
   hideHint();
   elementOf('tree-3d-caption', HTMLElement).hidden = chosen == null;
   if (chosen == null) {

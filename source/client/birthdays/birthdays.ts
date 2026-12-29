@@ -1,4 +1,10 @@
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import {
+  closedWindow,
+  openedWindow,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { birthdaysHtml } from '#source/client/birthdays/birthday-rows';
 import {
@@ -23,6 +29,7 @@ export function startBirthdays(): void {
   const dialog = birthdaysDialog();
   const list = birthdaysList();
   registerPageActions({ openBirthdays });
+  registerWindow(WindowName.BIRTHDAYS, { close: closeBirthdays, open: openBirthdays });
   list.addEventListener('click', onListClick);
   list.addEventListener('input', ({ target }) => {
     if (target instanceof HTMLInputElement && target.closest('.date-fields') != null) {
@@ -41,6 +48,7 @@ export function startBirthdays(): void {
 
 export function closeBirthdays(): void {
   birthdaysDialog().hidden = true;
+  closedWindow(WindowName.BIRTHDAYS);
 }
 
 export function dayKey(date: Date): string {
@@ -87,6 +95,7 @@ function openBirthdays(): void {
   const dialog = birthdaysDialog();
   const list = birthdaysList();
   dialog.hidden = false;
+  openedWindow(WindowName.BIRTHDAYS);
   list.innerHTML = birthdaysHtml(new Date());
   list.scrollTop = 0;
   if (isMotionReduced()) {

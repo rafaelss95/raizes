@@ -1,0 +1,45 @@
+import { beforeEach, expect, test } from 'vitest';
+import { windowsIn } from '#source/client/app/window-address';
+import { setFamily } from '#source/client/family/family-store';
+import { sceneFamily } from '#tests/support/scene-family';
+
+function openIn(search: string): ReadonlyArray<string> {
+  return [...windowsIn(new URLSearchParams(search))].map(([name, value]) => `${name}:${value}`);
+}
+
+beforeEach(() => {
+  setFamily(sceneFamily);
+});
+
+test.each([
+  ['?documents', 'documents:'],
+  ['?suggestion', 'suggestion:'],
+  ['?suggestion=aunt', 'suggestion:aunt'],
+  ['?tree-3d=aunt', 'tree-3d:aunt'],
+  ['?kinship', 'kinship:'],
+  ['?kinship=child', 'kinship:child'],
+  ['?kinship=child,aunt', 'kinship:child,aunt'],
+  ['?birthdays=&birthdays=x', 'birthdays:'],
+])('reads the window of %s', (search, opened) => {
+  expect(openIn(search)).toStrictEqual([opened]);
+});
+
+test.each([
+  '?timeline=open',
+  '?document',
+  '?document=stranger',
+  '?hypothesis=stranger',
+  '?suggestion=stranger',
+  '?suggestion=%E0%A4%A',
+  '?tree-3d=<b>aunt</b>',
+  '?kinship=stranger',
+  '?kinship=child,stranger',
+  '?kinship=child,child',
+  '?kinship=child,aunt,father',
+  '?kinship=child,',
+  '?dialog=documents',
+  '?Documents',
+  '?=documents',
+])('opens nothing for %s', (search) => {
+  expect(openIn(search)).toStrictEqual([]);
+});
