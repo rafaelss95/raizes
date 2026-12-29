@@ -11,6 +11,7 @@ import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
 import {
   foundSuggestion,
+  isSentBy,
   storedSuggestions,
   withEvents,
 } from '#source/infrastructure/stored-suggestions';
@@ -62,11 +63,15 @@ export async function deleteSuggestion(environment: Environment, id: string): Pr
   return successResponse({ [wireFields.deleted]: id });
 }
 
-export async function listSuggestions(environment: Environment): Promise<Response> {
+export async function listSuggestions(environment: Environment, email: string): Promise<Response> {
   const stored = await storedSuggestions(environment);
   const suggestions: JsonRecord[] = [];
   for (const entry of stored) {
-    suggestions.push({ [wireFields.key]: entry.key, ...withEvents(entry) });
+    suggestions.push({
+      [wireFields.isOwn]: isSentBy(entry, email),
+      [wireFields.key]: entry.key,
+      ...withEvents(entry),
+    });
   }
   return successResponse({
     [wireFields.suggestions]: suggestions,

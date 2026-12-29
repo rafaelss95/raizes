@@ -1,7 +1,7 @@
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
-import { requireAdministrator } from '#source/infrastructure/access';
+import { hasAdministratorToken, requireAdministrator } from '#source/infrastructure/access';
 import {
   allowEmail,
   blockEmail,
@@ -89,7 +89,7 @@ function handleAccessEmails(
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
 
-function handleNotifications(
+async function handleNotifications(
   environment: Environment,
   request: Request,
   pathname: string,
@@ -97,7 +97,12 @@ function handleNotifications(
 ): Promise<Response> {
   switch (`${request.method} ${pathname}`) {
     case `GET ${NOTIFICATIONS_PATH}`:
-      return listNotifications(environment, email, isAccessAdministrator(environment, email));
+      return listNotifications(
+        environment,
+        email,
+        isAccessAdministrator(environment, email) ||
+          (await hasAdministratorToken(environment, request)),
+      );
     case `POST ${READ_ALL_PATH}`:
       return markAllNotifications(environment, request, email);
     case `POST ${READ_PATH}`:
@@ -134,7 +139,7 @@ function handleReview(
     case `GET ${ATTACHMENTS_PATH} true`:
       return sendAttachment(environment, id);
     case `GET ${SUGGESTIONS_PATH} false`:
-      return listSuggestions(environment);
+      return listSuggestions(environment, email);
     case `PATCH ${SUGGESTIONS_PATH} true`:
       return reviewSuggestion(environment, request, id, email);
   }

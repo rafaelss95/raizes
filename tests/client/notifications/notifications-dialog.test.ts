@@ -150,6 +150,28 @@ test('puts the mark back when the server does not keep it', async () => {
   expect(actions.showToast).toHaveBeenCalledExactlyOnceWith(notificationsTexts.readFailure);
 });
 
+test('keeps a later mark when an earlier one fails', async () => {
+  await start();
+  open();
+  const answers: ((response: Response) => void)[] = [];
+  vi.stubGlobal(
+    'fetch',
+    () =>
+      new Promise<Response>((resolve) => {
+        answers.push(resolve);
+      }),
+  );
+  press('[data-mark="clue"]');
+  press('[data-mark="parents"]');
+  const [failFirst, saveSecond] = answers;
+  failFirst?.(Response.json({ ok: false }, { status: 500 }));
+  await settledAnswers();
+  expect(unreadIds()).toStrictEqual(['record', 'clue', 'plain']);
+  saveSecond?.(Response.json({ ok: true }));
+  await settledAnswers();
+  expect(unreadIds()).toStrictEqual(['record', 'clue', 'plain']);
+});
+
 test('loads the older ones at the end of the list', async () => {
   const news = [...Array.from({ length: NEWS_COUNT }).keys()].map((index) => ({
     createdAt: CREATED_AT,
@@ -189,6 +211,7 @@ test('hides from the author their own change', async () => {
   expect(controlOf('notifications-badge').hidden).toBe(false);
   setViewer('child');
   await vi.advanceTimersByTimeAsync(FIVE_MINUTES);
+  await settledAnswers();
   expect(controlOf('notifications-badge').hidden).toBe(true);
   expect(pageAction('openPerson')).toBeDefined();
 });

@@ -137,14 +137,20 @@ async function change(action: SuggestionChange, sentText: string): Promise<void>
   const { failure, suggestion } = await action();
   screen.isBusy = false;
   if (suggestion == null) {
-    showFailure(failure ?? '');
+    if (screen.openId === openId) {
+      showFailure(failure ?? '');
+    } else {
+      pageAction('showToast')(failure ?? '');
+    }
     return;
   }
   screen.suggestions = screen.suggestions.map((other) =>
-    other.id === suggestion.id ? { ...suggestion, hasSender: other.hasSender } : other,
+    other.id === suggestion.id
+      ? { ...suggestion, hasSender: other.hasSender, isOwn: other.isOwn }
+      : other,
   );
   pageAction('showToast')(sentText);
-  if (isSheetOpen(sheet) && screen.openId === openId) {
+  if (isSheetOpen(sheet) && [openId, ''].includes(screen.openId)) {
     screen.answer = null;
     showList();
   }
@@ -204,12 +210,20 @@ function pressButton({ dataset }: HTMLButtonElement): void {
   } else if (openPerson != null) {
     closeSheet(sheet);
     pageAction('openPerson')(openPerson);
-  } else if (dataset.back != null) {
+  } else if (dataset.back == null) {
+    pressOpenedButton(dataset);
+  } else {
     showList();
-  } else if (dataset.cancel != null) {
+  }
+}
+
+function pressOpenedButton(dataset: DOMStringMap): void {
+  if (dataset.cancel != null) {
     showSuggestion(screen.openId);
   } else if (dataset.retry != null) {
     openSuggestions(screen.openId);
+  } else if (dataset.reply != null) {
+    showReplyForm(true);
   }
 }
 
@@ -231,7 +245,13 @@ function showDetail(suggestion: FamilySuggestion): void {
   const { isReviewer } = screen;
   writeHead();
   bodyElement().innerHTML = detailHtml(suggestion, isReviewer);
-  footElement().innerHTML = isReviewer ? reviewActionsHtml(suggestion) : replyFormHtml(suggestion);
+  if (isReviewer) {
+    footElement().innerHTML = reviewActionsHtml(suggestion);
+  } else if (isWaiting(suggestion.status)) {
+    showReplyForm(false);
+  } else {
+    footElement().replaceChildren();
+  }
 }
 
 function showFailure(failure: string): void {
@@ -257,6 +277,20 @@ function showList(): void {
   footElement().replaceChildren();
 }
 
+function showReplyForm(canCancel: boolean): void {
+  footElement().innerHTML = noteFormHtml({
+    button: suggestionsTexts.reply,
+    canCancel,
+    example: suggestionsTexts.replyExample,
+    hint: '',
+    isDanger: false,
+    label: suggestionsTexts.replyNote,
+  });
+  if (canCancel) {
+    noteElement().focus({ preventScroll: true });
+  }
+}
+
 function showSuggestion(id: string): void {
   screen.answer = null;
   screen.openId = id;
@@ -267,18 +301,6 @@ function showSuggestion(id: string): void {
   }
   showSheet(sheet, id);
   showDetail(suggestion);
-}
-
-function replyFormHtml({ status }: FamilySuggestion): string {
-  const form = {
-    button: suggestionsTexts.reply,
-    canCancel: false,
-    example: suggestionsTexts.replyExample,
-    hint: '',
-    isDanger: false,
-    label: suggestionsTexts.replyNote,
-  };
-  return isWaiting(status) ? noteFormHtml(form) : '';
 }
 
 function writeHead(): void {

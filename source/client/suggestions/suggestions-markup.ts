@@ -109,8 +109,9 @@ export function retryHtml(failure: string): string {
   return `<div class="sheet-message"><p>${escapedHtml(failure)}</p><button class="button" data-retry type="button">${suggestionsTexts.retry}</button></div>`;
 }
 
-export function reviewActionsHtml({ hasSender, status }: FamilySuggestion): string {
+export function reviewActionsHtml({ hasSender, isOwn, status }: FamilySuggestion): string {
   const reopen = actionHtml(SuggestionStatus.PENDING, suggestionsTexts.reopen);
+  const replyButton = `<button class="button" data-reply type="button">${suggestionsTexts.replyOwn}</button>`;
   const review = [
     hasSender ? '' : `<p class="hint">${suggestionsTexts.unknownSender}</p>`,
     actionHtml(SuggestionStatus.APPROVED, suggestionsTexts.approve, true),
@@ -130,7 +131,7 @@ export function reviewActionsHtml({ hasSender, status }: FamilySuggestion): stri
     case SuggestionStatus.REVIEWED:
       return footHtml(reopen);
     case SuggestionStatus.WAITING:
-      return footHtml(review);
+      return footHtml(isOwn ? `${replyButton}${review}` : review);
   }
 }
 

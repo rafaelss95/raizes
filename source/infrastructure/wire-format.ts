@@ -96,6 +96,7 @@ export const wireFields = {
   hypothesisId: 'hipoteseId',
   hypothesisTitle: 'hipoteseTitulo',
   id: 'id',
+  isOwn: 'propria',
   isSuccessful: 'ok',
   key: 'chave',
   kind: 'tipo',

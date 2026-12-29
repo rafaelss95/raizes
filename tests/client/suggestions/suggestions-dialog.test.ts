@@ -129,6 +129,46 @@ test('goes back from the note, from the suggestion, and to the person', async ()
   expect(controlOf('suggestions-modal').hidden).toBe(true);
 });
 
+test('lets an administrator reply to a question about their own suggestion', async () => {
+  const store = memoryStore();
+  await sendSuggestion(store, suggestion, ADMINISTRATOR_EMAIL);
+  await openAs(ADMINISTRATOR_EMAIL, store);
+  press('[data-suggestion]');
+  expect(controlsMatching('[data-reply]')).toHaveLength(0);
+  press(`[data-status-action="${SuggestionStatus.WAITING}"]`);
+  await send('Which island?');
+  press('[data-tab="waiting"]');
+  press('[data-suggestion]');
+  press('[data-reply]');
+  expect(FakeElement.focused).toBe(controlOf('suggestion-note'));
+  await send('The green one.');
+  expect(actions.showToast).toHaveBeenLastCalledWith(suggestionsTexts.replySent);
+});
+
+test('updates the list when the answer arrives after going back', async () => {
+  await openAs(ADMINISTRATOR_EMAIL, await storeWithSuggestion());
+  press('[data-suggestion]');
+  press(`[data-status-action="${SuggestionStatus.REFUSED}"]`);
+  controlOf('suggestion-note-form').requestSubmit();
+  press('[data-back]');
+  expect(controlsMatching('[data-suggestion]')).toHaveLength(1);
+  await settledAnswers();
+  expect(bodyText()).toContain(suggestionsTexts.empty);
+});
+
+test('tells about a failure after going back', async () => {
+  await openAs(ADMINISTRATOR_EMAIL, await storeWithSuggestion());
+  press('[data-suggestion]');
+  press(`[data-status-action="${SuggestionStatus.REFUSED}"]`);
+  vi.stubGlobal('fetch', () =>
+    Promise.resolve(Response.json({ error: copy.text.failure }, { status: 500 })),
+  );
+  controlOf('suggestion-note-form').requestSubmit();
+  press('[data-back]');
+  await settledAnswers();
+  expect(actions.showToast).toHaveBeenLastCalledWith(copy.text.failure);
+});
+
 test('opens the suggestion of the address, about something outside the tree', async () => {
   const changes = { pessoaId: '', pessoaNome: 'Old house' };
   const store = await storeWithSuggestion(changes);

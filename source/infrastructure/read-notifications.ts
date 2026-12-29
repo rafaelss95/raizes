@@ -21,15 +21,16 @@ export async function markAllNotifications(
   email: string,
 ): Promise<Response> {
   const sentIds = notificationIds(valueAt(await sentBody(request), 'ids'));
-  const { marks, readAll } = await storedMarks(environment, email);
-  const readIds = new Set([[...resolvedIds(readAll, marks)], sentIds].flat());
-  const ids = [...readIds].slice(-MAXIMUM_ID_COUNT);
   const readAt = new Date().toISOString();
+  const { marks, readAll } = await storedMarks(environment, email);
+  const earlierMarks = marks.filter(({ markedAt }) => momentOf(markedAt) <= momentOf(readAt));
+  const readIds = new Set([[...resolvedIds(readAll, earlierMarks)], sentIds].flat());
+  const ids = [...readIds].slice(-MAXIMUM_ID_COUNT);
   await environment.SUGESTOES.put(
     `${KeyPrefix.NOTIFICATIONS_READ}${email}`,
     JSON.stringify({ ids, readAt }),
   );
-  await Promise.all(marks.map(({ key }) => environment.SUGESTOES.delete(key)));
+  await Promise.all(earlierMarks.map(({ key }) => environment.SUGESTOES.delete(key)));
   return successResponse({ readIds: ids });
 }
 
@@ -44,8 +45,10 @@ export async function markNotification(
   if (id == null || typeof isRead !== 'boolean') {
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
   }
-  const metadata = { flag: isRead ? READ_FLAG : UNREAD_FLAG, markedAt: new Date().toISOString() };
-  await environment.SUGESTOES.put(`${KeyPrefix.NOTIFICATION_MARK}${email}:${id}`, '', { metadata });
+  const markedAt = new Date().toISOString();
+  const metadata = { flag: isRead ? READ_FLAG : UNREAD_FLAG, markedAt };
+  const key = `${KeyPrefix.NOTIFICATION_MARK}${email}:${markedAt}:${id}`;
+  await environment.SUGESTOES.put(key, '', { metadata });
   return successResponse({ id, isRead });
 }
 
@@ -94,7 +97,7 @@ async function storedMarks(environment: Environment, email: string): Promise<Sto
   const readAll = parsedJson(readAllText);
   return {
     marks: keys.map(({ metadata, name }) => ({
-      id: name.slice(prefix.length),
+      id: name.split(':').at(-1) ?? '',
       isRead: valueAt(metadata, 'flag') === READ_FLAG,
       key: name,
       markedAt: cleanText(valueAt(metadata, 'markedAt'), DATE_LENGTH),

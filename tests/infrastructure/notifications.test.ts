@@ -116,6 +116,28 @@ test('ignores a mark older than the last time everything was read', async () => 
   await expect(readIdsFor(store, RELATIVE_EMAIL)).resolves.toStrictEqual([TREE_CHANGE_ID]);
 });
 
+test('keeps a mark made while everything is being marked as read', async () => {
+  const store = memoryStore();
+  await mark(store, TREE_CHANGE_ID, true);
+  vi.setSystemTime(Date.now() + 1);
+  const { put } = store;
+  vi.spyOn(store, 'put').mockImplementationOnce(async (...entry) => {
+    vi.setSystemTime(Date.now() + 1);
+    await mark(store, TREE_CHANGE_ID, false);
+    vi.setSystemTime(Date.now() + 1);
+    await put(...entry);
+  });
+  await sendJson(store, 'POST', READ_ALL_PATH, { ids: [TREE_CHANGE_ID, 'other'] });
+  await expect(readIdsFor(store, RELATIVE_EMAIL)).resolves.toStrictEqual(['other']);
+});
+
+test('shows the news of an administrator to who has the token', async () => {
+  const store = memoryStore();
+  await sentId(store, ADMINISTRATOR_EMAIL);
+  const { body } = await callWorker(store, 'GET', NOTIFICATIONS_PATH, { isAdministrator: true });
+  expect(listAt(body, 'notifications')).toHaveLength(1);
+});
+
 test('refuses a mark without a valid notification and an unknown path', async () => {
   const store = memoryStore();
   const answers = await Promise.all([

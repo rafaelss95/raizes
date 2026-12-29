@@ -39,6 +39,7 @@ export const suggestionsTexts = {
   reply: 'Enviar resposta',
   replyExample: 'Conte o que você sabe. Se não souber, pode dizer isso também.',
   replyNote: 'Sua resposta',
+  replyOwn: 'Responder',
   replySent: 'Resposta enviada.',
   retry: 'Tentar novamente',
   saving: 'Salvando…',

@@ -68,7 +68,7 @@ The bell shows two kinds of news:
 - What changed in the tree, from the optional `updates` list of `data/family.json`. Each update has an `id`, a `createdAt`, and a `title`, and may have a `detail`, a `personId`, a `documentId`, or a `hypothesisId` to open, and the `authorId` of the person who should not see it as news.
 - Suggestions, answers, questions, and replies, which the Worker reads from Workers KV. Nobody is notified of what they did.
 
-Workers KV has no transactions, and the last write to a key wins. So two people never write the same key: each answer is a new key, `suggestion-event:<suggestion>:<moment>:<id>`, the last event gives the status, and each read mark is a key of one e-mail and one notification. Marking all as read rewrites only the key of that e-mail. This keeps every change without a Durable Object or a database.
+Workers KV has no transactions, and the last write to a key wins. So two people never write the same key: each answer is a new key, `suggestion-event:<suggestion>:<moment>:<id>`, the last event gives the status, and each read mark is a new key of one e-mail, one moment, and one notification, where the latest counts. Marking all as read rewrites only the key of that e-mail, and deletes the marks from before that moment. This keeps every change without a Durable Object or a database.
 
 The page asks for news when it opens, when the visitor opens the bell or comes back to the page after a minute, and every five minutes. A change takes up to about a minute to reach every location.
 

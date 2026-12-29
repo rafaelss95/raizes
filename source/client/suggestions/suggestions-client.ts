@@ -71,6 +71,7 @@ function suggestionFrom(entry: unknown): FamilySuggestion {
     files: listAt(entry, wireFields.files).map((file) => fileFrom(file)),
     hasSender: textAt(entry, wireFields.senderEmail).length > 0,
     id: textAt(entry, wireFields.id),
+    isOwn: valueAt(entry, wireFields.isOwn) === true,
     message: textAt(entry, wireFields.message),
     personId: textAt(entry, wireFields.personId),
     status: suggestionStatusOrNull(textAt(entry, wireFields.status)) ?? SuggestionStatus.PENDING,
@@ -88,6 +89,7 @@ export type FamilySuggestion = {
   files: ReadonlyArray<SentFile>;
   hasSender: boolean;
   id: string;
+  isOwn: boolean;
   message: string;
   personId: string;
   status: SuggestionStatus;
