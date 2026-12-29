@@ -14,27 +14,38 @@ import {
 } from '#source/client/scenes/book/book-types';
 import { branchTitle } from '#source/client/texts/book-texts';
 
-const branch = { heading: 32, step: 110 };
+const branch = { gap: 14, step: 110 };
+const titleStyle = { ...textStyles.section, size: 16 };
 
-export function writeBranches(writer: BookWriter, summits: ReadonlyArray<TreeSummit>): void {
+export function writeBranches(
+  writer: BookWriter,
+  summits: ReadonlyArray<TreeSummit>,
+  pages = new Map<string, number>(),
+): void {
   for (const summit of summits) {
-    writeBranch(writer, summit);
+    const page = pages.get(summit.id);
+    if (page == null) {
+      writeBranch(writer, summit, pages);
+    } else {
+      writeSummitPage(writer, summit, page);
+    }
   }
 }
 
-function writeBranch(writer: BookWriter, summit: TreeSummit): void {
+function writeBranch(writer: BookWriter, summit: TreeSummit, pages: Map<string, number>): void {
   const { color, id } = summit;
-  const height = branch.heading + bookTreeHeight(id, branch.step);
+  const title = branchTitle(personOf(id).name);
+  const lines = writer.wrapped(title, titleStyle, CONTENT_WIDTH_IN_POINTS);
+  const heading = lines.length * titleStyle.lineHeight + branch.gap;
+  const height = heading + bookTreeHeight(id, branch.step);
   writer.room(height);
+  pages.set(id, writer.pageNumber);
   writeSummitPage(writer, summit, writer.pageNumber);
   const { top } = writer;
-  writer.write(
-    branchTitle(personOf(id).name),
-    { ...textStyles.section, size: 16 },
-    { align: TextAlign.CENTER, width: CONTENT_WIDTH_IN_POINTS, x: pageSize.side },
-  );
-  const tree = { color, rootId: id, step: branch.step, top: top + branch.heading };
+  const centered = { align: TextAlign.CENTER, width: CONTENT_WIDTH_IN_POINTS, x: pageSize.side };
+  writer.write(title, titleStyle, centered);
+  const tree = { color, rootId: id, step: branch.step, top: top + heading };
   const older = writeBookTree(writer, tree);
   writer.moveTo(top + height);
-  writeBranches(writer, older);
+  writeBranches(writer, older, pages);
 }

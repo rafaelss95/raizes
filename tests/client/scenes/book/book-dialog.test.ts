@@ -83,6 +83,10 @@ test('tells when the book fails', async () => {
     expect(noteText()).toBe(bookTexts.failure);
   });
   expect(controlOf('book-create')).toHaveProperty('disabled', false);
+  FakeCanvas.picture = tinyJpeg();
+  await createIndex();
+  controlOf('book-again').click();
+  expect(noteText()).toBe(bookTexts.privacy);
 });
 
 test.each([

@@ -4,7 +4,7 @@ import type { BookWriter } from '#source/client/scenes/book/book-writer';
 import type { FanRow, FanSector, FanShape } from '#source/client/tree/fan/fan-geometry';
 import { findPerson } from '#source/client/family/family-store';
 import { firstName, initials } from '#source/client/family/names';
-import { parentIds } from '#source/client/family/relatives';
+import { ancestorDepths } from '#source/client/family/relatives';
 import { bezierPoints, ribbonPath } from '#source/client/motion/curves';
 import { seededNoise } from '#source/client/motion/seeded-noise';
 import { bookYears } from '#source/client/scenes/book/book-people';
@@ -89,7 +89,7 @@ export function writeBookTree(
   }
   const { pageNumber } = writer;
   return places.flatMap(({ color: own, id, level, x, y }) => {
-    const isSummit = level === TREE_ROW_COUNT - 1 && parentIds(id).some((one) => isShown(one));
+    const isSummit = level === TREE_ROW_COUNT - 1 && hasShownAncestors(id);
     return isSummit ? [{ color: own, id, pageNumber, x, y }] : [];
   });
 }
@@ -118,6 +118,10 @@ function fittedStyle(writer: BookWriter, text: string, width: number, color: str
     width / writer.widthOf(text, { font: BookFont.BOLD, size: fan.textSize }),
   );
   return { color, font: BookFont.BOLD, lineHeight: fan.textSize, size: fan.textSize * fitting };
+}
+
+function hasShownAncestors(id: string): boolean {
+  return [...ancestorDepths(id).keys()].some((ancestor) => ancestor !== id && isShown(ancestor));
 }
 
 function isShown(id: string | null): boolean {
@@ -242,7 +246,7 @@ function writeSector(writer: BookWriter, sector: FanSector, shape: FanShape): vo
 
 function treeRows(rootId: string): ReadonlyArray<FanRow> {
   const rows = ancestorRows([[rootId]]).slice(0, TREE_ROW_COUNT);
-  return rows.filter((row) => row.some((id) => isShown(id)));
+  return rows.slice(0, rows.findLastIndex((row) => row.some((id) => isShown(id))) + 1);
 }
 
 function writeTrunk(writer: BookWriter, cardTop: number): void {

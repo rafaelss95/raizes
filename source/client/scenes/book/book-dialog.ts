@@ -50,6 +50,7 @@ export function startBook(): void {
   });
   elementOf('book-again', HTMLElement).addEventListener('click', () => {
     forgetBook();
+    showNote(bookTexts.privacy, false);
     elementOf('book-create', HTMLElement).focus();
   });
   elementOf('book-choices', HTMLElement).addEventListener('change', () => {

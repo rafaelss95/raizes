@@ -30,16 +30,42 @@ function elder(index: number): Person {
   };
 }
 
-test('draws every older generation, one branch at a time', async () => {
-  openWholePage({ family: { ...sceneFamily, people: [sceneFamily.people, elders].flat() } });
+async function writtenTree(people: ReadonlyArray<Person>): Promise<WrittenTree> {
+  openWholePage({ family: { ...sceneFamily, people: [sceneFamily.people, people].flat() } });
   const writer = await createdWriter();
   const summits = writeBookTree(writer, { rootId: 'elder-0', step: 122, top: 112 });
   writer.startPage();
   writeBranches(writer, summits);
-  expect(elders.filter(({ id }) => writer.pagesOf(id).length === 0)).toStrictEqual([]);
-  const [tree, first, second] = await pageTexts(await writer.finish('Sample'));
+  const missing = people.filter(({ id }) => writer.pagesOf(id).length === 0);
+  const pages = await pageTexts(await writer.finish('Sample'));
+  return { missing: missing.map(({ id }) => id), pages };
+}
+
+test('draws every older generation, one branch at a time', async () => {
+  const { missing, pages } = await writtenTree(elders);
+  const [tree, first, second] = pages;
+  expect(missing).toStrictEqual([]);
   expect(tree).toContain(continuedText(2));
   expect(first).toContain(branchTitle('Elder3 Lago'));
   expect(first).toContain(continuedText(3));
   expect(second).toContain(branchTitle('Elder6 Lago'));
 });
+
+test.each(['elder-1', 'elder-2', 'elder-4'])(
+  'draws the generations above the unknown "%s"',
+  async (unknown) => {
+    const people = elders.map((person) => ({ ...person, isPlaceholder: person.id === unknown }));
+    const { missing } = await writtenTree(people);
+    expect(missing).toStrictEqual([unknown]);
+  },
+);
+
+test('draws a branch once when the parents go around in a circle', async () => {
+  const oldest = { ...elder(LINE_LENGTH - 1), father: 'elder-0' };
+  const people = [elders.slice(0, -1), oldest].flat();
+  const { missing, pages } = await writtenTree(people);
+  expect(missing).toStrictEqual([]);
+  expect(pages.length).toBeLessThan(LINE_LENGTH + 2);
+});
+
+type WrittenTree = { missing: ReadonlyArray<string>; pages: ReadonlyArray<string> };
