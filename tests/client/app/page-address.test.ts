@@ -17,6 +17,7 @@ import { sampleFamily } from '#tests/support/sample-family';
 const allBranches = ['lago', 'bosque'];
 const defaults: AddressState = {
   branches: allBranches,
+  hasDetails: false,
   legendFilter: null,
   personId: null,
   reach: Reach.DIRECT,
@@ -51,6 +52,7 @@ test.each<ChangedAddress>([
   { changes: { rootId: 'father' }, search: '?view=canopy&start=father' },
   { changes: { reach: Reach.GREAT_UNCLES }, search: '?view=canopy&reach=greatUncles' },
   { changes: { branches: ['lago'] }, search: '?view=canopy&branches=lago' },
+  { changes: { hasDetails: true }, search: '?view=canopy&details=open' },
   { changes: { legendFilter: 'indexed' }, search: '?view=canopy&legend=indexed' },
 ])('writes and reads $search', ({ changes, search }) => {
   const state = { ...defaults, ...changes };
@@ -61,6 +63,7 @@ test.each<ChangedAddress>([
 test('keeps every value in a round trip', () => {
   const state: AddressState = {
     branches: ['bosque'],
+    hasDetails: true,
     legendFilter: 'deceased',
     personId: 'grandmother',
     reach: Reach.COMPLETE,

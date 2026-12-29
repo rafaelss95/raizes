@@ -34,8 +34,20 @@ test('opens on the person and the filters of the address', () => {
     selectedId: 'aunt',
   });
   expect(controlOf('person-panel').textContent).toContain('Eva do Bosque');
+  const legendFilter = controlMatching('.legend-filter[data-filter="family"]');
+  expect(legendFilter.getAttribute('aria-pressed')).toBe('true');
   expect(history.address.search).toBe(search);
   expect(history).toHaveLength(1);
+});
+
+test('opens the details of a person in the family view again', () => {
+  const search = '?view=family&person=aunt&details=open';
+  const { history } = openWholePage({ search });
+  expect(viewState).toMatchObject({ focusedId: 'aunt', selectedId: 'aunt' });
+  expect(controlOf('person-panel').hidden).toBe(false);
+  expect(history.address.search).toBe(search);
+  controlOf('close-panel').click();
+  expect(history.address.search).toBe('?view=family&person=aunt');
 });
 
 test('asks a new visitor of the published site who they are', () => {

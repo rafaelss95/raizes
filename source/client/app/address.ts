@@ -1,4 +1,9 @@
-import { addressOf, addressState, shownPersonId } from '#source/client/app/page-address';
+import {
+  addressOf,
+  addressState,
+  hasFamilyDetails,
+  shownPersonId,
+} from '#source/client/app/page-address';
 import { viewState } from '#source/client/app/view-state';
 
 const visit: Visit = { isClosing: false, isReading: false, openedCount: 0 };
@@ -42,7 +47,7 @@ export function updateAddress(): void {
 }
 
 function currentAddress(): string {
-  return addressOf({ ...viewState, personId: shownPersonId() });
+  return addressOf({ ...viewState, hasDetails: hasFamilyDetails(), personId: shownPersonId() });
 }
 
 function openedCountIn(state: unknown): number {

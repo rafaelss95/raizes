@@ -133,7 +133,7 @@ test('fills the form with the date already told', async () => {
   expect(controlMatching(`${FORM} [name="day"]`)).toHaveProperty('value', '9');
   expect(controlMatching(`${FORM} [name="year"]`)).toHaveProperty('value', '');
   request.mockResolvedValueOnce(Response.json({ ok: true }));
-  await send('15', '08');
+  await send('15', '02');
   expect(storedText(StorageKey.BIRTHDAYS)).toBe(
     JSON.stringify({ father: { ...toldDate, day: 15 } }),
   );

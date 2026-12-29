@@ -25,13 +25,13 @@
     <div class="actions">
       <a class="scene-button" data-element="document-link" rel="noopener" target="_blank"
         >{page.familySearch}</a
-      ><button class="scene-button main-action" data-element="document-skip" type="button">
+      ><button class="main-action scene-button" data-element="document-skip" type="button">
         {page.skipReading}
       </button>
     </div>
   </section>
   <button
-    class="scene-button round"
+    class="round scene-button"
     data-element="document-close"
     data-label="{page.close}"
     data-page-aria-label="{page.close}"
@@ -60,10 +60,10 @@
     ></div>
     <div class="journey-places" data-element="journey-places"></div>
   </div>
-  <button class="scene-button journey-skip" data-element="journey-skip" type="button">
+  <button class="journey-skip scene-button" data-element="journey-skip" type="button">
     {page.skip}</button
   ><button
-    class="scene-button round"
+    class="round scene-button"
     data-element="journey-close"
     data-label="{page.close}"
     data-page-aria-label="{page.close}"
@@ -75,12 +75,12 @@
 <div
   aria-labelledby="share-title"
   aria-modal="true"
-  class="suggestion-modal list-dialog family-dialog share-modal"
+  class="family-dialog list-dialog share-modal suggestion-modal"
   data-element="share-modal"
   hidden
   role="dialog"
 >
-  <div class="suggestion-box list-box">
+  <div class="list-box suggestion-box">
     <div class="dialog-head">
       <h2 id="share-title">{page.share}</h2>
       <button
@@ -179,13 +179,13 @@
     ><span class="tree-3d-role" data-element="tree-3d-role"></span>
     <div>
       <button class="scene-button" data-element="tree-3d-all" type="button">{page.showAll}</button
-      ><button class="scene-button main-action" data-element="tree-3d-person" type="button">
+      ><button class="main-action scene-button" data-element="tree-3d-person" type="button">
         {page.showPerson}
       </button>
     </div>
   </div>
   <button
-    class="scene-button round tree-3d-close"
+    class="round scene-button tree-3d-close"
     data-element="tree-3d-close"
     data-label="{page.close}"
     data-page-aria-label="{page.close}"

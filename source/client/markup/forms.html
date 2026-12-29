@@ -6,16 +6,16 @@
 <div
   aria-labelledby="suggestion-title"
   aria-modal="true"
-  class="suggestion-modal suggestion-form-dialog"
+  class="suggestion-form-dialog suggestion-modal"
   data-element="suggestion-modal"
   hidden
   role="dialog"
 >
-  <div class="suggestion-box form-box">
+  <div class="form-box suggestion-box">
     <div class="dialog-head modal-head"><h2 id="suggestion-title">{page.suggest}</h2></div>
     <p class="hint">{page.suggestionHint}</p>
     <form data-element="suggestion-form" novalidate>
-      <div class="suggestion-field sender-field">
+      <div class="sender-field suggestion-field">
         <span id="suggestion-sender-label">{page.yourName}</span
         ><select
           aria-labelledby="suggestion-sender-label"
@@ -99,12 +99,12 @@
 <div
   aria-labelledby="hypothesis-title"
   aria-modal="true"
-  class="suggestion-modal hypothesis-modal"
+  class="hypothesis-modal suggestion-modal"
   data-element="hypothesis-modal"
   hidden
   role="dialog"
 >
-  <div class="suggestion-box form-box">
+  <div class="form-box suggestion-box">
     <div class="dialog-head modal-head"><h2 id="hypothesis-title">{page.reviewHypothesis}</h2></div>
     <div class="hypothesis-summary" data-element="hypothesis-summary">
       <span class="hypothesis-branch" data-element="hypothesis-branch"></span
@@ -113,7 +113,7 @@
     </div>
     <p class="hint">{page.reviewBefore} {family.reviewerName} {page.reviewAfter}</p>
     <form data-element="hypothesis-form" novalidate>
-      <div class="suggestion-field sender-field">
+      <div class="sender-field suggestion-field">
         <span id="hypothesis-sender-label">{page.yourName}</span
         ><select
           aria-labelledby="hypothesis-sender-label"

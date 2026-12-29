@@ -1,13 +1,13 @@
 <div
   aria-labelledby="hypotheses-title"
   aria-modal="true"
-  class="suggestion-modal list-dialog hypotheses-modal"
+  class="hypotheses-modal list-dialog suggestion-modal"
   data-element="hypotheses-modal"
   hidden
   id="hypotheses-modal"
   role="dialog"
 >
-  <div class="suggestion-box list-box">
+  <div class="list-box suggestion-box">
     <div class="dialog-head">
       <span class="title-with-help"
         ><h2 id="hypotheses-title">{page.hypotheses}</h2>
@@ -57,7 +57,7 @@
       </button>
     </div>
     <div class="dialog-body">
-      <div class="section dialog-section">
+      <div class="dialog-section section">
         <p class="review-hint">{page.hypothesesHint}</p>
         {family.hypotheses}
       </div>
@@ -67,13 +67,13 @@
 <div
   aria-labelledby="sources-title"
   aria-modal="true"
-  class="suggestion-modal list-dialog sources-modal"
+  class="list-dialog sources-modal suggestion-modal"
   data-element="sources-modal"
   hidden
   id="sources-modal"
   role="dialog"
 >
-  <div class="suggestion-box list-box">
+  <div class="list-box suggestion-box">
     <div class="dialog-head">
       <h2 id="sources-title">{page.sources}</h2>
       <button
@@ -98,7 +98,7 @@
       </button>
     </div>
     <div class="dialog-body">
-      <div class="section dialog-section sources">
+      <div class="dialog-section section sources">
         {family.sourceGroups}
         <h3>{page.links}</h3>
         <div class="cards" data-element="source-links">{family.sourceLinks}</div>
@@ -110,7 +110,7 @@
   aria-describedby="confirm-text"
   aria-labelledby="confirm-title"
   aria-modal="true"
-  class="suggestion-modal confirm-dialog confirm-modal"
+  class="confirm-dialog confirm-modal suggestion-modal"
   data-element="confirm-modal"
   hidden
   role="alertdialog"
@@ -129,12 +129,12 @@
 <div
   aria-labelledby="start-title"
   aria-modal="true"
-  class="suggestion-modal list-dialog start-modal"
+  class="list-dialog start-modal suggestion-modal"
   data-element="start-modal"
   hidden
   role="dialog"
 >
-  <div class="suggestion-box list-box">
+  <div class="list-box suggestion-box">
     <div class="dialog-head">
       <h2 id="start-title">{page.viewAs}</h2>
       <button
@@ -176,12 +176,12 @@
 <div
   aria-labelledby="birthdays-title"
   aria-modal="true"
-  class="suggestion-modal list-dialog family-dialog"
+  class="family-dialog list-dialog suggestion-modal"
   data-element="birthdays-modal"
   hidden
   role="dialog"
 >
-  <div class="suggestion-box list-box">
+  <div class="list-box suggestion-box">
     <div class="dialog-head">
       <h2 id="birthdays-title">{page.birthdays}</h2>
       <button
@@ -205,18 +205,18 @@
         </svg>
       </button>
     </div>
-    <div class="dialog-body birthdays-body" data-element="birthdays-body"></div>
+    <div class="birthdays-body dialog-body" data-element="birthdays-body"></div>
   </div>
 </div>
 <div
   aria-labelledby="kinship-title"
   aria-modal="true"
-  class="suggestion-modal list-dialog family-dialog kinship-modal"
+  class="family-dialog kinship-modal list-dialog suggestion-modal"
   data-element="kinship-modal"
   hidden
   role="dialog"
 >
-  <div class="suggestion-box list-box">
+  <div class="list-box suggestion-box">
     <div class="dialog-head">
       <h2 id="kinship-title">{page.kinship}</h2>
       <button
@@ -246,12 +246,12 @@
 <div
   aria-labelledby="documents-title"
   aria-modal="true"
-  class="suggestion-modal list-dialog family-dialog"
+  class="family-dialog list-dialog suggestion-modal"
   data-element="documents-modal"
   hidden
   role="dialog"
 >
-  <div class="suggestion-box list-box">
+  <div class="list-box suggestion-box">
     <div class="dialog-head">
       <h2 id="documents-title">{page.documents}</h2>
       <button

@@ -7,7 +7,11 @@ import { startFilterFields, startFiltersDrawer } from '#source/client/controls/f
 import { startFullScreen } from '#source/client/controls/full-screen';
 import { startHelpTooltips } from '#source/client/controls/help-tooltips';
 import { startIconTooltips } from '#source/client/controls/icon-tooltips';
-import { startLegendFilters, startLegendPopup } from '#source/client/controls/legend-filters';
+import {
+  startLegendFilters,
+  startLegendPopup,
+  syncLegendButtons,
+} from '#source/client/controls/legend-filters';
 import { startMenu } from '#source/client/controls/menu';
 import {
   showHint,
@@ -120,6 +124,7 @@ function startSurfaces(): void {
 }
 
 function syncControls(): void {
+  syncLegendButtons();
   elementOf('reach-select', HTMLSelectElement).value = viewState.reach;
   syncBranches();
   syncSelects();

@@ -42,12 +42,12 @@ import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 
 const FIRST_FRAME_DELAY_IN_MILLISECONDS = 50;
 
-function applyAddress(): string | null {
-  const { personId, ...state } = addressState(location.search);
+function applyAddress(): AddressPerson {
+  const { hasDetails, personId, ...state } = addressState(location.search);
   Object.assign(viewState, state);
   viewState.focusedId = null;
   viewState.selectedId = null;
-  return personId;
+  return { hasDetails, personId };
 }
 
 function loadFamily(): void {
@@ -59,9 +59,19 @@ function loadFamily(): void {
   loadStartPerson(location.hostname);
 }
 
-function openFirstScreen(personId: string | null): void {
-  if (personId != null) {
-    openPerson(personId);
+function openAddressPerson({ hasDetails, personId }: AddressPerson): void {
+  if (personId == null) {
+    return;
+  }
+  openPerson(personId);
+  if (hasDetails && isFamilyView()) {
+    selectPerson(personId);
+  }
+}
+
+function openFirstScreen(person: AddressPerson): void {
+  if (person.personId != null) {
+    openAddressPerson(person);
   } else if (!hasChosenStart()) {
     pageAction('openStartPicker')();
   } else if (storedText(StorageKey.OPENING) == null) {
@@ -100,7 +110,7 @@ function registerActions(): void {
 }
 
 function showAddress(): void {
-  const personId = applyAddress();
+  const person = applyAddress();
   applyViewLayout();
   pageAction('syncControls')();
   if (isFamilyView()) {
@@ -109,9 +119,7 @@ function showAddress(): void {
   renderPanel();
   render(true);
   pageAction('updateFiltersBadge')();
-  if (personId != null) {
-    openPerson(personId);
-  }
+  openAddressPerson(person);
 }
 
 export function startPage(): void {
@@ -136,7 +144,7 @@ export function startPage(): void {
   startShare();
   startTree3D();
   startContextMenu();
-  const personId = applyAddress();
+  const person = applyAddress();
   startControls();
   startAddress(showAddress);
   readAddress(() => {
@@ -144,6 +152,8 @@ export function startPage(): void {
     pageAction('syncControls')();
     render(true);
     setTimeout(frameView, FIRST_FRAME_DELAY_IN_MILLISECONDS);
-    openFirstScreen(personId);
+    openFirstScreen(person);
   });
 }
+
+type AddressPerson = { hasDetails: boolean; personId: string | null };

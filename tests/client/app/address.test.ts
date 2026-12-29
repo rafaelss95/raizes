@@ -30,6 +30,7 @@ beforeEach(() => {
   Object.assign(viewState, {
     branches: ['lago', 'bosque'],
     focusedId: null,
+    hasDetails: false,
     legendFilter: null,
     reach: Reach.DIRECT,
     rootId: 'child',
