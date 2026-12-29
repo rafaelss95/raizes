@@ -36,8 +36,16 @@ test('opens on the person and the filters of the address', () => {
   expect(controlOf('person-panel').textContent).toContain('Eva do Bosque');
   const legendFilter = controlMatching('.legend-filter[data-filter="family"]');
   expect(legendFilter.getAttribute('aria-pressed')).toBe('true');
+  expect(controlOf('filters-badge').hidden).toBe(false);
+  expect(controlOf('filters-badge').textContent).toBe('3');
   expect(history.address.search).toBe(search);
   expect(history).toHaveLength(1);
+});
+
+test('counts the filters of an address without a person', () => {
+  openWholePage({ search: '?view=canopy&reach=complete&branches=bosque' });
+  expect(controlOf('filters-badge').hidden).toBe(false);
+  expect(controlOf('filters-badge').textContent).toBe('2');
 });
 
 test('opens the details of a person in the family view again', () => {

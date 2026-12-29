@@ -1,9 +1,10 @@
 import { pageAction } from '#source/client/app/page-actions';
 import { currentStartPersonId, storeStartPerson } from '#source/client/app/start-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { searchHits } from '#source/client/controls/search-hits';
 import { allBranchIds, branchesOf } from '#source/client/family/branches';
 import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
-import { firstName, normalizedText, searchedNames } from '#source/client/family/names';
+import { firstName } from '#source/client/family/names';
 import { isCanopyView, isReadingView, readingPane } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import { selectPerson } from '#source/client/panel/person-panel';
@@ -39,7 +40,8 @@ export function openPerson(id: string): void {
 
 export function runSearch(): void {
   viewState.query = elementOf('search', HTMLInputElement).value;
-  const found = personMatching(normalizedText(viewState.query.trim()));
+  const searchText = viewState.query.trim();
+  const found = searchText.length === 0 ? null : searchHits(family().people, searchText).at(0)?.id;
   if (found == null) {
     pageAction('render')(false);
     return;
@@ -138,16 +140,6 @@ function offerReturn(id: string, before: ViewBefore): void {
     pageAction('renderPanel')();
     redrawControls(true);
   });
-}
-
-function personMatching(query: string): string | null {
-  if (query.length === 0) {
-    return null;
-  }
-  const { people } = family();
-  const isIn = (text: string): boolean => normalizedText(text).includes(query);
-  const named = people.find((person) => searchedNames(person).some((name) => isIn(name)));
-  return (named ?? people.find(({ notes }) => notes.some((note) => isIn(note))))?.id ?? null;
 }
 
 function redrawControls(shouldRefit: boolean): void {

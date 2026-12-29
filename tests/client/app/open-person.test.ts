@@ -23,6 +23,12 @@ test.each(Object.values(ViewId))('ignores a stranger in the view %s', (view) => 
   expect(controlOf('person-panel').hidden).toBe(true);
 });
 
+test('finds first the person whose name starts with the text', () => {
+  openWholePage();
+  search('clara');
+  expect(viewState.selectedId).toBe('mother');
+});
+
 test('grows the branch that hides a person', () => {
   openWholePage();
   expect(personIdsIn('[data-element="world"] .card')).not.toContain('half');

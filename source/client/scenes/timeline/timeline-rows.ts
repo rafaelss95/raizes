@@ -3,6 +3,7 @@ import type { Fact } from '#source/client/scenes/timeline/timeline-facts';
 import { isViewer } from '#source/client/app/viewer';
 import { familySide } from '#source/client/family/family-side';
 import { family } from '#source/client/family/family-store';
+import { groupedBy } from '#source/client/family/grouped';
 import { monogramHtml } from '#source/client/family/monogram';
 import { nameWithSurname } from '#source/client/family/names';
 import { roleInList } from '#source/client/family/people-list';
@@ -25,7 +26,7 @@ export const NOW = 'now';
 
 export function timelineHtml(): string {
   const facts = collectFacts();
-  const years = [...Map.groupBy(facts, ({ year }) => year)];
+  const years = [...groupedBy(facts, ({ year }) => year)];
   const allYears = years.map(([year]) => year);
   const datedPeople = new Set(facts.flatMap(({ people }) => people));
   const rows = years.map(([year, factsOfYear], index) =>

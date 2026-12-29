@@ -1,6 +1,8 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Person } from '#source/client/family/family-types';
+import { birthdayInYear } from '#source/client/family/birthday-today';
 import { family } from '#source/client/family/family-store';
+import { groupedBy } from '#source/client/family/grouped';
 import { monthNameOf } from '#source/client/texts/birthdays-texts';
 
 const BIRTHDAY_PATTERN = /(?:^|\D)(\d{2})\/(\d{2})(?!\d)(?:\/(\d{4}))?/u;
@@ -34,11 +36,10 @@ export function upcomingBirthdays(now: Date): ReadonlyArray<UpcomingBirthday> {
       if (person.isDeceased === true || day == null || month == null) {
         return [];
       }
-      const thisYear = new Date(today.getFullYear(), numberFrom(month) - 1, numberFrom(day));
-      const date =
-        thisYear < today
-          ? new Date(today.getFullYear() + 1, numberFrom(month) - 1, numberFrom(day))
-          : thisYear;
+      const birthdayOf = (inYear: number): Date =>
+        birthdayInYear(inYear, numberFrom(month), numberFrom(day));
+      const thisYear = birthdayOf(today.getFullYear());
+      const date = thisYear < today ? birthdayOf(today.getFullYear() + 1) : thisYear;
       const age = year == null ? null : date.getFullYear() - numberFrom(year);
       return [{ age, date, person, remainingDayCount: daysBetween(today, date) }];
     })
@@ -52,7 +53,7 @@ export function upcomingBirthdays(now: Date): ReadonlyArray<UpcomingBirthday> {
 export function birthdaysByMonth(
   birthdays: ReadonlyArray<UpcomingBirthday>,
 ): ReadonlyArray<ReadonlyArray<UpcomingBirthday>> {
-  const months = Map.groupBy(
+  const months = groupedBy(
     birthdays,
     ({ date }) => `${monthNameOf(date.getMonth() + 1)} ${date.getFullYear()}`,
   );

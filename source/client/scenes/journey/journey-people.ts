@@ -1,6 +1,7 @@
 import type { Origin } from '#source/client/family/family-types';
 import type { PeopleByPlace } from '#source/client/scenes/journey/journey-types';
 import { findPerson } from '#source/client/family/family-store';
+import { groupedBy } from '#source/client/family/grouped';
 import { ancestorDepths, parentIds } from '#source/client/family/relatives';
 import {
   isSamePlaceOrState,
@@ -78,7 +79,7 @@ export function originPlaceIds(ids: ReadonlyArray<string>): ReadonlyArray<string
 }
 
 export function peopleByPlace(ids: ReadonlyArray<string>): PeopleByPlace {
-  return Map.groupBy(ids, (id) => originPlaceId(id));
+  return groupedBy(ids, (id) => originPlaceId(id));
 }
 
 export function sortedByLine(
