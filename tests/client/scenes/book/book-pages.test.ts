@@ -4,7 +4,7 @@ import { setViewer } from '#source/client/app/viewer';
 import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { createdBook } from '#source/client/scenes/book/book-pages';
-import { personFacts } from '#source/client/scenes/book/book-people';
+import { lifeEvents, personFacts } from '#source/client/scenes/book/book-people';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import {
   bookTexts,
@@ -18,7 +18,7 @@ import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 import { pageTexts } from '#tests/client/scenes/fakes/pdf-pages';
-import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
+import { familyWithPerson, sampleDocument, sceneFamily } from '#tests/support/scene-family';
 import { tinyJpeg } from '#tests/support/tiny-jpeg';
 
 const every = new Set(Object.values(BookPart));
@@ -120,6 +120,13 @@ test('writes the dates, the sheet, and the notes of who is alive', async () => {
   expect(text).toContain('05/06/1980, Porto');
   expect(text).toContain('Fabio saw it.');
   expect(text).toContain(panelCopy.formerSpouse);
+});
+
+test('keeps a child without a confirmed name out of the life line', () => {
+  const placeholder = { isPlaceholder: true, shortBirth: 'n. 2001' };
+  openWholePage({ family: familyWithPerson('child', placeholder) });
+  const years = lifeEvents(personOf('father')).map(({ year }) => year);
+  expect(years).not.toContain(2001);
 });
 
 test('writes a document of who is alive', async () => {

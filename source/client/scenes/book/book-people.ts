@@ -77,9 +77,9 @@ function birthFact(person: Person): PersonFact {
 }
 
 function childBirth(id: string): ReadonlyArray<DatedText> {
-  const child = personOf(id);
-  const year = startYear(child.shortBirth.replace(cardCopy.birthPrefix, ''));
-  return [{ text: childBornText(firstName(id)), year }];
+  const { isPlaceholder, shortBirth } = personOf(id);
+  const year = startYear(shortBirth.replace(cardCopy.birthPrefix, ''));
+  return isPlaceholder === true ? [] : [{ text: childBornText(firstName(id)), year }];
 }
 
 function namesOf(ids: ReadonlyArray<string>): string {
