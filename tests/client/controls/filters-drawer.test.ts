@@ -2,6 +2,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { freeTreeHeight, releaseView, treeArea } from '#source/client/controls/drawer-space';
 import { activeFiltersText } from '#source/client/texts/controls-texts';
+import { showAddress } from '#tests/client/app/fakes/fake-history';
 import {
   controlOf,
   fireOnWindow,
@@ -10,6 +11,8 @@ import {
 } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+
+const CHANGE_COUNT = 3;
 
 beforeEach(releaseView);
 
@@ -125,9 +128,33 @@ test('changes the reach and restores every filter', () => {
 
 test('highlights the fan instead of drawing it again', () => {
   const actions = startSampleControls();
+  const history = showAddress('?view=fan');
   viewState.view = ViewId.FAN;
   chooseReach('unknown');
   expect(viewState.reach).toBe(Reach.DIRECT);
-  expect(actions.highlightFanFamilies).toHaveBeenCalledOnce();
+  chooseReach(Reach.SIBLINGS);
+  expect(history.address.search).toBe('?view=fan&reach=siblings');
+  controlOf('filters-reset').click();
+  expect(history.address.search).toBe('?view=fan');
+  expect(actions.updateHighlight).toHaveBeenCalledTimes(CHANGE_COUNT);
+  expect(actions.highlightFanFamilies).toHaveBeenCalledTimes(CHANGE_COUNT);
   expect(actions.redrawWithMotion).not.toHaveBeenCalled();
+});
+
+test('closes an open list before the filters, and returns the focus', () => {
+  startSampleControls();
+  const drawer = controlOf('filters-drawer');
+  controlOf('filters-button').click();
+  controlOf('branches-button').click();
+  pressPageKey('Escape');
+  expect(drawer.classList.contains('open')).toBe(true);
+  expect(FakeElement.focused).toBe(controlOf('branches-button'));
+  controlOf('branches-button').click();
+  controlOf('filters-close').click();
+  expect(controlOf('branches-button').getAttribute('aria-expanded')).toBe('false');
+  controlOf('branches-list').hidden = true;
+  controlOf('filters-button').click();
+  pressPageKey('Escape');
+  expect(drawer.classList.contains('open')).toBe(false);
+  expect(FakeElement.focused).toBe(controlOf('filters-button'));
 });

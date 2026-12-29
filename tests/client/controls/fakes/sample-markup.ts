@@ -86,13 +86,13 @@ export const SAMPLE_MARKUP = `
 </div>
 <div data-element="hypotheses-modal" class="suggestion-modal" hidden>
   <div class="list-box dialog-body">
-    <div data-element="row-outside" class="row">
+    <div data-element="row-outside" class="row" data-hypothesis-id="outside">
       <p class="lead"> Lago </p>
       <h3 data-element="title-outside" class="row-title">Is Gil
         a cousin?<span class="badge-corner"><b class="badge warning">Outside</b></span></h3>
       <a data-element="row-link"></a>
     </div>
-    <div data-element="row-inside" class="row">
+    <div data-element="row-inside" class="row" data-hypothesis-id="inside">
       <h3 class="row-title">Born in 1930<span class="badge-corner"><b class="badge">Inside</b></span></h3>
     </div>
     <div data-element="row-plain" class="row"></div>

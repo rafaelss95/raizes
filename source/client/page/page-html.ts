@@ -51,9 +51,9 @@ function branchOptionHtml({ id, name }: Branch): string {
   return `<div aria-selected="true" class="multiselect-option" data-branch="${id}" role="option" tabindex="-1"><span>${name}</span><span aria-hidden="true" class="multiselect-check">✓</span></div>`;
 }
 
-function hypothesisHtml({ badge, bodyHtml, branch, isClue, title }: Hypothesis): string {
+function hypothesisHtml({ badge, bodyHtml, branch, id, isClue, title }: Hypothesis): string {
   const badgeClass = isClue ? 'badge warning' : 'badge';
-  return `<div class="row"><div class="lead">${branch}</div><div><div class="row-title">${title}<span class="badge-corner"><span class="${badgeClass}">${badge}</span></span></div>${bodyHtml}</div></div>`;
+  return `<div class="row" data-hypothesis-id="${id}"><div class="lead">${branch}</div><div><div class="row-title">${title}<span class="badge-corner"><span class="${badgeClass}">${badge}</span></span></div>${bodyHtml}</div></div>`;
 }
 
 function pageValues(family: Family): ReadonlyMap<string, string> {

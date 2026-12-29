@@ -50,3 +50,9 @@ test('keeps a photo that the browser cannot read', async () => {
   vi.stubGlobal('createImageBitmap', vi.fn<() => Promise<never>>().mockRejectedValue(photo));
   await expect(smallerPhoto(photo)).resolves.toBe(photo);
 });
+
+test('keeps the photo when the browser has no canvas to draw on', async () => {
+  const canvas = showPhotoOf(LARGE_WIDTH_IN_PIXELS, smaller);
+  Object.assign(canvas, { getContext: () => null });
+  await expect(smallerPhoto(photo)).resolves.toBe(photo);
+});

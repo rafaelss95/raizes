@@ -21,6 +21,7 @@ export function startHeaderSize(): void {
 export function startTopSearch(): void {
   const { clear, field, results, toggle, wrap } = searchElements();
   field.addEventListener('input', () => {
+    clear.hidden = field.value.length === 0;
     viewState.query = field.value;
     pageAction('updateHighlight')();
     typing.restart(runTopSearch, TYPING_PAUSE_IN_MILLISECONDS);
@@ -90,6 +91,7 @@ function emptyResult(): HTMLElement {
 
 function hideResults(): void {
   const { results } = searchElements();
+  typing.stop();
   results.hidden = true;
   results.replaceChildren();
 }
@@ -141,9 +143,8 @@ function publishHeaderBottom(): void {
 }
 
 function runTopSearch(): void {
-  const { clear, field, results } = searchElements();
+  const { field, results } = searchElements();
   const searchText = field.value.trim();
-  clear.hidden = field.value.length === 0;
   viewState.query = field.value;
   if (searchText.length === 0) {
     hideResults();

@@ -20,13 +20,13 @@ import { currentTree } from '#source/client/scenes/tree-3d/open-tree';
 import { peopleInTree3D } from '#source/client/scenes/tree-3d/tree-shape';
 import { viewAsText } from '#source/client/texts/context-menu-texts';
 
-const state: MenuState = { focusBeforeOpening: null, personId: null };
+const state: MenuState = { closing: null, focusBeforeOpening: null, personId: null };
 
 export function startContextMenu(): void {
   registerPageActions({ copyPersonLink, viewAs });
   startLongPress({ hide: hideMenu, isOpen: isMenuOpen, open: openMenu });
   menu().addEventListener('click', onMenuClick);
-  document.addEventListener('keydown', onKeyDown, true);
+  addEventListener('keydown', onKeyDown, true);
   addEventListener('resize', hideMenu);
 }
 
@@ -46,10 +46,12 @@ function closeMenu(shouldReturnFocus: boolean): void {
       ],
       { duration: 150, easing: 'ease-in', fill: 'forwards' },
     );
+    state.closing = closing;
     closing.addEventListener('finish', () => {
-      hideMenu();
-      element.classList.remove('leaving');
-      closing.cancel();
+      if (state.closing === closing) {
+        hideMenu();
+        stopClosing();
+      }
     });
   }
   if (shouldReturnFocus && state.focusBeforeOpening?.isConnected === true) {
@@ -127,6 +129,7 @@ function openMenu(id: string, point: Place): void {
   if (!isMenuOpen()) {
     state.focusBeforeOpening = activeElement instanceof HTMLElement ? activeElement : null;
   }
+  stopClosing();
   state.personId = id;
   writeMenu(id);
   menu().hidden = false;
@@ -151,6 +154,13 @@ function showItem(action: PersonAction, isShown: boolean): void {
   }
 }
 
+function stopClosing(): void {
+  const { closing } = state;
+  state.closing = null;
+  menu().classList.remove('leaving');
+  closing?.cancel();
+}
+
 function writeMenu(id: string): void {
   const { rootId } = viewState;
   elementOf('context-menu-name', HTMLElement).textContent = personOf(id).name;
@@ -167,4 +177,8 @@ function writeMenu(id: string): void {
   );
 }
 
-type MenuState = { focusBeforeOpening: HTMLElement | null; personId: string | null };
+type MenuState = {
+  closing: Animation | null;
+  focusBeforeOpening: HTMLElement | null;
+  personId: string | null;
+};

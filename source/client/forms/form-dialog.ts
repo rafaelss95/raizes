@@ -14,6 +14,7 @@ export function listenToFormDialog({ closeWithQuestion, form, submit }: FormDial
   document.addEventListener('keydown', (event) => {
     const isListOpen = document.querySelector(OPEN_LIST_SELECTOR) != null;
     if (event.key === 'Escape' && !isHidden(dialog) && !isListOpen) {
+      event.stopImmediatePropagation();
       closeWithQuestion();
     }
   });

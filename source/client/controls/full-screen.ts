@@ -8,6 +8,7 @@ const FULL_SCREEN_CLASS = 'full-screen';
 const LEAVE_SCALE = 1.05;
 const OPEN_DIALOG_SELECTOR =
   '.suggestion-modal:not([hidden]), [data-element="opening"]:not([hidden]), [data-element="document"]:not([hidden]), [data-element="journey"]:not([hidden])';
+const request = { isPending: false };
 
 export function startFullScreen(): void {
   for (const button of fullScreenButtons()) {
@@ -16,7 +17,7 @@ export function startFullScreen(): void {
     });
   }
   document.addEventListener('fullscreenchange', () => {
-    if (document.fullscreenElement == null) {
+    if (document.fullscreenElement == null && !request.isPending) {
       setFullScreen(false);
     }
   });
@@ -27,15 +28,25 @@ export function startFullScreen(): void {
   });
 }
 
-async function askBrowser(isEntering: boolean): Promise<void> {
+async function askBrowser(): Promise<void> {
   const isActive = document.fullscreenElement != null;
-  if (isEntering === isActive || !('requestFullscreen' in document.documentElement)) {
+  const isEntering = isFullScreen();
+  if (
+    request.isPending ||
+    isEntering === isActive ||
+    !('requestFullscreen' in document.documentElement)
+  ) {
     return;
   }
+  request.isPending = true;
   try {
     await (isEntering ? document.documentElement.requestFullscreen() : document.exitFullscreen());
   } catch {
     ignoreFailure();
+  }
+  request.isPending = false;
+  if (isFullScreen() !== isEntering) {
+    await askBrowser();
   }
 }
 
@@ -75,5 +86,5 @@ function setFullScreen(isEntering: boolean): void {
       { duration: 420, easing: SMOOTH_EASING },
     );
   }
-  askBrowser(isEntering).catch(ignoreFailure);
+  askBrowser().catch(ignoreFailure);
 }

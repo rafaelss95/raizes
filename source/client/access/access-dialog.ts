@@ -46,17 +46,24 @@ export function openAccessDialog(): void {
 
 async function addEmail(screen: AccessScreen): Promise<void> {
   const { emails, input } = screen;
-  const { email, failure } = await allowEmail(input.value);
+  const typedText = input.value;
+  const { email, failure } = await allowEmail(typedText);
   if (failure != null) {
     input.setAttribute('aria-invalid', 'true');
     input.focus();
     showStatus(screen, failure, StatusTone.FAILURE);
     return;
   }
-  const addedAt = new Date().toISOString();
-  emails.set(email, { addedAt, addedBy: null, email, isAdministrator: false });
-  input.value = '';
-  showEmails(screen);
+  if (input.value === typedText) {
+    input.value = '';
+  }
+  if (emails.size === 0) {
+    await loadList(screen);
+  } else {
+    const addedAt = new Date().toISOString();
+    emails.set(email, { addedAt, addedBy: null, email, isAdministrator: false });
+    showEmails(screen);
+  }
   showStatus(screen, accessTexts.allowed, StatusTone.SUCCESS);
 }
 

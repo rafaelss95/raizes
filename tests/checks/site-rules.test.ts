@@ -28,6 +28,17 @@ test('reports each file that stops telling search engines to stay away', () => {
   ]);
 });
 
+test.each([
+  { page: '<meta content="noindex, nofollow" name="robots" />', problemCount: 0 },
+  { page: '<meta name="robots"><meta content="noindex, nofollow" name="other">', problemCount: 1 },
+])('finds $problemCount problems in $page', ({ page, problemCount }) => {
+  const files = [
+    ...closedFiles.filter(({ path }) => path !== 'index.html'),
+    { content: Buffer.from(page), path: 'index.html' },
+  ];
+  expect(siteProblems(files)).toHaveLength(problemCount);
+});
+
 test('reports a file that is still encrypted and reads nothing from it', () => {
   const files = [
     ...closedFiles.filter(({ path }) => path !== 'index.html'),

@@ -117,8 +117,10 @@ function openInGenerations(id: string): void {
     branches != null && !branches.some((branch) => viewState.branches.includes(branch));
   if (isOutside) {
     viewState.branches = allBranchIds();
+    redrawControls(false);
+  } else {
+    pageAction('render')(false);
   }
-  pageAction('render')(false);
   selectPerson(id);
   readingPane()
     .querySelector(`[data-person-row="${CSS.escape(id)}"]`)

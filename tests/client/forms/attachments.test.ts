@@ -138,3 +138,18 @@ test('keeps the files when there is no connection', async () => {
   expect(controlOf('suggestion-status').textContent).toBe(formCopy.offline);
   expect(rows()).toHaveLength(1);
 });
+
+test('keeps a file added while the others are sent', async () => {
+  openForm();
+  const request = stubApi({ body: '{"id":"one"}' }, { body: '{"ok":true}' });
+  attach(paper);
+  controlOf('suggestion-message').value = 'A story';
+  controlOf('suggestion-form').fire('submit');
+  attach(picture);
+  await passTime(0);
+  expect(sentBody(request)).toMatchObject({ [wireFields.files]: [sentFile('one', paper)] });
+  expect(rows()).toHaveLength(1);
+  expect(rows().at(0)?.textContent).toContain('my picture.png');
+  expect(controlOf('suggestion-message').value).toBe('');
+  expect(controlOf('suggestion-modal').hidden).toBe(false);
+});

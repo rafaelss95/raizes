@@ -116,3 +116,13 @@ test('publishes where the header ends', () => {
   fireOnWindow('resize');
   expect(pageRoot().style['--header-bottom']).toBe('64px');
 });
+
+test('does not open the results after Escape', async () => {
+  startSampleControls();
+  controlOf('search').value = 'lago';
+  controlOf('search').fire('input');
+  controlOf('search').fire('keydown', { key: 'Escape' });
+  await passTime(TYPING_PAUSE_IN_MILLISECONDS);
+  expect(controlOf('search-results').hidden).toBe(true);
+  expect(controlOf('search-clear').hidden).toBe(false);
+});

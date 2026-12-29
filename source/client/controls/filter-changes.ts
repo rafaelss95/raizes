@@ -1,3 +1,4 @@
+import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState } from '#source/client/app/view-state';
 import { releaseView } from '#source/client/controls/drawer-space';
@@ -12,6 +13,8 @@ export function changeFilter(change: () => void): void {
   if (isFanView()) {
     applyChange(change);
     pageAction('highlightFanFamilies')();
+    pageAction('updateHighlight')();
+    updateAddress();
   } else {
     pageAction('redrawWithMotion')(() => {
       applyChange(change);

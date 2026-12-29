@@ -1,6 +1,7 @@
-import { closestElement } from '#source/client/controls/elements';
+import { closestElement, isHidden } from '#source/client/controls/elements';
 import { showToast } from '#source/client/controls/messages';
 import { closeSelects, syncSelects } from '#source/client/controls/select-menu';
+import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { confirmDiscard, rememberFormValues } from '#source/client/dialogs/discard-confirmation';
 import { hideHypotheses, returnToHypotheses } from '#source/client/dialogs/list-dialogs';
 import { listenToFormDialog } from '#source/client/forms/form-dialog';
@@ -18,7 +19,6 @@ import { SuggestionAction, SuggestionKind, wireFields } from '#source/infrastruc
 
 const APPROVAL: string = SuggestionAction.APPROVE;
 const FORM = 'hypothesis';
-const ID_PREFIX = 'h';
 const SPACE_PATTERN = /\s+/gu;
 const review: Review = { hypothesis: null };
 
@@ -26,8 +26,8 @@ export function startHypothesisForm(): void {
   const rows = [
     ...document.querySelectorAll<HTMLElement>('[data-element="hypotheses-modal"] .row'),
   ];
-  for (const [index, row] of rows.entries()) {
-    addReviewButton(row, hypothesisOf(row, index));
+  for (const row of rows) {
+    addReviewButton(row, hypothesisOf(row));
   }
   actionField().addEventListener('change', syncDetailLabel);
   listenToFormDialog({
@@ -60,7 +60,7 @@ function addReviewButton(row: HTMLElement, hypothesis: ReviewedHypothesis): void
   badge.before(button);
   row.classList.add('hypothesis');
   button.addEventListener('click', () => {
-    openReview(hypothesis);
+    openReview(hypothesis, button);
   });
   row.addEventListener('click', (event) => {
     if (closestElement(event, 'a, button, details') == null) {
@@ -73,16 +73,17 @@ function closeReview(): void {
   closeSelects();
   reviewDialog().hidden = true;
   returnToHypotheses();
+  returnFocus(reviewDialog());
 }
 
-function hypothesisOf(row: HTMLElement, index: number): ReviewedHypothesis {
+function hypothesisOf(row: HTMLElement): ReviewedHypothesis {
   const title = row.querySelector('.row-title')?.cloneNode(true);
   if (title instanceof Element) {
     title.querySelector('.badge-corner')?.remove();
   }
   return {
     branch: row.querySelector('.lead')?.textContent.trim() ?? '',
-    id: `${ID_PREFIX}${String(index + 1)}`,
+    id: row.dataset.hypothesisId ?? '',
     isInTree: row.querySelector('.badge.warning') == null,
     title: (title?.textContent ?? '').replaceAll(SPACE_PATTERN, ' ').trim(),
   };
@@ -96,7 +97,7 @@ function messageField(): HTMLTextAreaElement {
   return elementOf('hypothesis-message', HTMLTextAreaElement);
 }
 
-function openReview(hypothesis: ReviewedHypothesis): void {
+function openReview(hypothesis: ReviewedHypothesis, button: HTMLElement): void {
   review.hypothesis = hypothesis;
   hideHypotheses();
   elementOf('hypothesis-branch', HTMLElement).textContent = hypothesis.branch;
@@ -112,6 +113,7 @@ function openReview(hypothesis: ReviewedHypothesis): void {
   showFormStatus(FORM, null);
   elementOf('hypothesis-send', HTMLButtonElement).disabled = false;
   reviewDialog().hidden = false;
+  focusDialog(reviewDialog(), button);
   firstFieldOf(FORM).focus({ preventScroll: true });
   rememberFormValues(FORM);
 }
@@ -123,6 +125,7 @@ function reviewDialog(): HTMLElement {
 async function submitReview(): Promise<void> {
   const author = chosenSenderName(FORM);
   const message = messageField().value.trim();
+  const { hypothesis } = review;
   if (author.length === 0) {
     showFormError(FORM, formCopy.nameMissing);
     focusSenderName(FORM);
@@ -135,16 +138,18 @@ async function submitReview(): Promise<void> {
   await submitForm({
     author,
     form: FORM,
-    onSent: () => {
-      closeReview();
+    onSent: (hasNewDraft) => {
+      if (!hasNewDraft && review.hypothesis === hypothesis && !isHidden(reviewDialog())) {
+        closeReview();
+      }
       showToast(hypothesisCopy.sent);
     },
     send: () =>
       postSuggestion({
         [wireFields.action]: actionField().value,
         [wireFields.author]: author,
-        [wireFields.hypothesisId]: review.hypothesis?.id,
-        [wireFields.hypothesisTitle]: review.hypothesis?.title,
+        [wireFields.hypothesisId]: hypothesis?.id,
+        [wireFields.hypothesisTitle]: hypothesis?.title,
         [wireFields.kind]: SuggestionKind.HYPOTHESIS,
         [wireFields.message]: message,
       }),

@@ -25,6 +25,13 @@ export function clearAttachments(): void {
   attached.files = [];
 }
 
+export function clearSentAttachments(): void {
+  const { files } = attached;
+  attached.files = files.filter(({ sentFile }) => sentFile != null);
+  clearAttachments();
+  attached.files = files.filter(({ sentFile }) => sentFile == null);
+}
+
 export function startAttachments(): void {
   const field = elementOf('suggestion-files', HTMLInputElement);
   elementOf('suggestion-attach', HTMLElement).addEventListener('click', () => {
@@ -37,7 +44,8 @@ export function startAttachments(): void {
 }
 
 export async function uploadAttachments(): Promise<AttachmentUpload> {
-  for (const attachment of attached.files) {
+  const { files } = attached;
+  for (const attachment of files) {
     if (attachment.sentFile != null) {
       continue;
     }
@@ -58,7 +66,7 @@ export async function uploadAttachments(): Promise<AttachmentUpload> {
       [wireFields.size]: content.size,
     };
   }
-  return { files: attached.files.map(({ sentFile }) => sentFile), refusal: null };
+  return { files: files.map(({ sentFile }) => sentFile), refusal: null };
 }
 
 function addFile(file: File): void {

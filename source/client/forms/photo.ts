@@ -19,7 +19,11 @@ function jpegOf(photo: ImageBitmap, scale: number): Promise<Blob | null> {
   const canvas = document.createElement('canvas');
   canvas.height = Math.round(photo.height * scale);
   canvas.width = Math.round(photo.width * scale);
-  canvas.getContext('2d')?.drawImage(photo, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext('2d');
+  if (context == null) {
+    return Promise.resolve(null);
+  }
+  context.drawImage(photo, 0, 0, canvas.width, canvas.height);
   return new Promise((resolve) => {
     canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY);
   });

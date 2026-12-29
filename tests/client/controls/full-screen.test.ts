@@ -64,3 +64,23 @@ test('follows the browser and leaves with Escape when nothing else is open', () 
   controlOf('world').fire('fullscreenchange');
   expect(isFullScreen()).toBe(false);
 });
+
+test('leaves the full screen when the button is pressed before the browser answers', async () => {
+  startSampleControls();
+  const requestFullscreen = vi.fn<() => Promise<void>>(async () => {
+    await Promise.resolve();
+    Object.assign(document, { fullscreenElement: pageRoot() });
+  });
+  const exitFullscreen = vi.fn<() => Promise<void>>(async () => {
+    await Promise.resolve();
+    Object.assign(document, { fullscreenElement: null });
+  });
+  Object.assign(pageRoot(), { requestFullscreen });
+  Object.assign(document, { exitFullscreen });
+  controlOf('full-screen-button').click();
+  controlOf('full-screen-button').click();
+  await passTime(0);
+  expect(requestFullscreen).toHaveBeenCalledOnce();
+  expect(exitFullscreen).toHaveBeenCalledOnce();
+  expect(isFullScreen()).toBe(false);
+});

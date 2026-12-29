@@ -8,7 +8,7 @@ import { menuCopy } from '#source/client/texts/controls-texts';
 const DATE_PART_LENGTH = 2;
 const OPEN_CLASS = 'open-state';
 const openers = new Map<string, () => void>([
-  ['access', openAccess],
+  ['access', openAccessDialog],
   [
     'birthdays',
     (): void => {
@@ -93,15 +93,11 @@ export function startMenu(): void {
   for (const item of menu.querySelectorAll<HTMLElement>('.menu-item')) {
     item.addEventListener('click', () => {
       setMenuOpen(false);
+      button.focus({ preventScroll: true });
       openItem(item.dataset.opens ?? '');
     });
   }
   showAccessItem().catch(ignoreFailure);
-}
-
-function openAccess(): void {
-  elementOf('menu-button', HTMLElement).focus();
-  openAccessDialog();
 }
 
 function openItem(name: string): void {

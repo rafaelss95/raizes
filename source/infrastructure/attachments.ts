@@ -5,6 +5,7 @@ import { RefusalError } from '#source/errors/refusal-error';
 import { requireRate } from '#source/infrastructure/access';
 import {
   BYTES_IN_A_MEGABYTE,
+  isAttachmentKind,
   MAXIMUM_ATTACHMENT_COUNT,
   MAXIMUM_ATTACHMENT_MEGABYTE_COUNT,
 } from '#source/infrastructure/attachment-limits';
@@ -23,15 +24,6 @@ const ATTACHMENT_ID_PATTERN = /^[0-9a-f-]{36}$/u;
 const FILE_KIND_LENGTH = 40;
 const FILE_NAME_LENGTH = 120;
 const MAXIMUM_ATTACHMENT_UPLOAD_COUNT = 30;
-const attachmentKinds = [
-  'application/pdf',
-  'image/gif',
-  'image/heic',
-  'image/heif',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-] as const;
 
 export function attachmentsFrom(files: unknown): ReadonlyArray<JsonRecord> {
   if (!Array.isArray(files)) {
@@ -60,7 +52,7 @@ export async function receiveAttachment(
   const size = numberOf(request.headers.get('content-length'));
   const [kind = ''] = (request.headers.get('content-type') ?? '').split(';');
   const fileKind = kind.toLowerCase();
-  if (!attachmentKinds.some((allowedKind) => allowedKind === fileKind)) {
+  if (!isAttachmentKind(fileKind)) {
     throw new RefusalError(HttpStatus.WRONG_KIND, copy.text.wrongFileKind);
   }
   if (size === 0 || request.body == null) {

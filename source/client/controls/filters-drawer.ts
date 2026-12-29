@@ -1,10 +1,12 @@
 import { Reach, viewState } from '#source/client/app/view-state';
+import { closeBranchList } from '#source/client/controls/branches-select';
 import { isDrawerOpen, makeRoomForDrawer } from '#source/client/controls/drawer-space';
 import { isHidden } from '#source/client/controls/elements';
 import { changeFilter, resetFilters } from '#source/client/controls/filter-changes';
 import { closeSelects } from '#source/client/controls/select-menu';
 import { elementOf, isPhone } from '#source/client/page/dom';
 
+const OPEN_LIST_SELECTOR = '.floating-popup:not([hidden])';
 const reaches = new Map<string, Reach>(Object.values(Reach).map((reach) => [reach, reach]));
 
 export function startFilterFields(): void {
@@ -30,10 +32,19 @@ export function startFiltersDrawer(): void {
     button.focus();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && isHidden(elementOf('person-panel', HTMLElement))) {
+    if (event.key === 'Escape' && canCloseWithEscape()) {
       setDrawerOpen(false);
+      button.focus();
     }
   });
+}
+
+function canCloseWithEscape(): boolean {
+  return (
+    isDrawerOpen() &&
+    isHidden(elementOf('person-panel', HTMLElement)) &&
+    document.querySelector(OPEN_LIST_SELECTOR) == null
+  );
 }
 
 function setDrawerOpen(isOpen: boolean): void {
@@ -45,6 +56,7 @@ function setDrawerOpen(isOpen: boolean): void {
   elementOf('filters-button', HTMLElement).setAttribute('aria-expanded', String(isOpen));
   if (!isOpen) {
     closeSelects();
+    closeBranchList();
   }
   if (didChange) {
     makeRoomForDrawer();

@@ -104,7 +104,7 @@ test('closes and returns the focus to the button that opened it', async () => {
   controlOf('share-body').focus();
   pressPageKey('Escape');
   expect(controlOf('share-modal').hidden).toBe(true);
-  expect(FakeElement.focused?.dataset.opens).toBe('share');
+  expect(FakeElement.focused).toBe(controlOf('menu-button'));
   pressPageKey('Escape');
   await openShareOnNavigator();
   controlOf('share-modal').click();

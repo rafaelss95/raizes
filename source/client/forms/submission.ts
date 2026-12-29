@@ -1,4 +1,6 @@
 import type { JsonRecord } from '#source/infrastructure/json-values';
+import { StorageKey, storeText } from '#source/client/app/browser-storage';
+import { formValues } from '#source/client/dialogs/discard-confirmation';
 import { showFormError, showFormStatus } from '#source/client/forms/form-status';
 import { rememberSender } from '#source/client/forms/sender';
 import { elementOf } from '#source/client/page/dom';
@@ -16,6 +18,9 @@ export function postSuggestion(fields: JsonRecord): Promise<Response> {
 
 export async function submitForm({ author, form, onSent, send }: Submission): Promise<void> {
   const button = elementOf(`${form}-send`, HTMLButtonElement);
+  const field = elementOf(`${form}-message`, HTMLTextAreaElement);
+  const sentText = field.value;
+  const sentValues = formValues(form);
   button.disabled = true;
   showFormStatus(form, formCopy.saving);
   try {
@@ -23,13 +28,18 @@ export async function submitForm({ author, form, onSent, send }: Submission): Pr
     const body = await jsonBody(response);
     button.disabled = false;
     const isSuccessful = valueAt(body, wireFields.isSuccessful) === true;
-    if (isSuccessful) {
+    const hasNewDraft = formValues(form) !== sentValues;
+    if (isSuccessful && hasNewDraft) {
+      storeText(StorageKey.AUTHOR, author);
+    } else if (isSuccessful) {
       rememberSender(form, author);
     }
     if (isSuccessful && response.ok) {
       showFormStatus(form, null);
-      elementOf(`${form}-message`, HTMLTextAreaElement).value = '';
-      onSent();
+      if (field.value === sentText) {
+        field.value = '';
+      }
+      onSent(hasNewDraft);
     } else {
       showFormError(form, failureText(body));
     }
@@ -55,6 +65,6 @@ async function jsonBody(response: Response): Promise<unknown> {
 type Submission = {
   author: string;
   form: string;
-  onSent: () => void;
+  onSent: (hasNewDraft: boolean) => void;
   send: () => Promise<Response>;
 };

@@ -21,6 +21,7 @@ test('accepts photos and documents up to the limits', () => {
 
 test('says why a file is left out', () => {
   expect(fileRefusal({ ...photo, type: 'text/plain' }, 0)).toBe(wrongFileKindText(photo.name));
+  expect(fileRefusal({ ...photo, type: 'image/svg+xml' }, 0)).toBe(wrongFileKindText(photo.name));
   expect(fileRefusal({ ...photo, size: MAXIMUM_BYTE_COUNT + 1 }, 0)).toBe(
     tooLargeFileText(photo.name, MAXIMUM_MEGABYTE_COUNT),
   );

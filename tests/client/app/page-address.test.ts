@@ -106,6 +106,12 @@ test('starts from the view and the person of the last visit', () => {
   });
 });
 
+test('writes the first person of the family when the last visit began on another', () => {
+  openAddress({ [StorageKey.START_PERSON]: 'mother' });
+  expect(addressOf(defaults)).toBe('?view=canopy&start=child');
+  expect(addressState(addressOf(defaults)).rootId).toBe('child');
+});
+
 test('writes the whole address of a person', () => {
   expect(personAddress('aunt')).toBe('https://tree.example.test/?person=aunt');
 });

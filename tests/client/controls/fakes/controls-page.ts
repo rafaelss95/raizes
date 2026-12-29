@@ -125,6 +125,7 @@ function buildPage(markup: string): void {
   page.root = new ControlElement('html');
   page.screen = new ControlElement('screen');
   page.surface = new ControlElement('window');
+  page.surface.append(page.root);
   page.root.append(page.body);
   page.body.innerHTML = markup;
   FakeElement.focused = null;

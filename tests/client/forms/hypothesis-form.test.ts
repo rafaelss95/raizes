@@ -7,6 +7,7 @@ import {
 } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { sentBody, stubApi } from '#tests/client/forms/fakes/stubbed-api';
+import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
 const HYPOTHESIS_COUNT = 2;
@@ -59,7 +60,7 @@ test('sends an approval without details', async () => {
   expect(sentBody(request)).toStrictEqual({
     acao: 'aprovar',
     autor: 'Ana Clara do Bosque Lago',
-    hipoteseId: 'h1',
+    hipoteseId: 'outside',
     hipoteseTitulo: 'Is Gil a cousin?',
     mensagem: '',
     tipo: 'hipotese',
@@ -92,4 +93,23 @@ test('returns to the list and asks before it discards', () => {
   controlOf('confirm-discard').click();
   expect(controlOf('hypothesis-modal').hidden).toBe(true);
   expect(controlOf('hypotheses-modal').hidden).toBe(false);
+});
+
+test('closes with Escape back to the list and to its button', () => {
+  controlOf('row-outside').click();
+  pressPageKey('Escape');
+  expect(controlOf('hypothesis-modal').hidden).toBe(true);
+  expect(controlOf('hypotheses-modal').hidden).toBe(false);
+  expect(FakeElement.focused).toBe(controlsMatching('.hypothesis-button').at(0));
+});
+
+test('leaves alone another review that opened while the last one is sent', async () => {
+  stubApi({ body: '{"ok":true}' });
+  controlOf('row-outside').click();
+  controlOf('hypothesis-form').fire('submit');
+  controlOf('hypothesis-cancel').click();
+  controlOf('row-inside').click();
+  await passTime(0);
+  expect(controlOf('hypothesis-modal').hidden).toBe(false);
+  expect(controlOf('hypothesis-name').textContent).toBe('Born in 1930');
 });

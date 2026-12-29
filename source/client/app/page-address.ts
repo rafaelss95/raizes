@@ -26,7 +26,7 @@ export function addressOf(state: AddressState): string {
     [AddressKey.VIEW, view],
     [AddressKey.PERSON, personId],
     [AddressKey.DETAILS, hasDetails ? OPEN_DETAILS : null],
-    [AddressKey.START, rootId === family().startPersonId ? null : rootId],
+    [AddressKey.START, isUsualStart(rootId) ? null : rootId],
     [AddressKey.REACH, reach === DEFAULT_REACH ? null : reach],
     [AddressKey.BRANCHES, isEveryBranch ? null : branches.join(BRANCH_SEPARATOR)],
     [AddressKey.LEGEND, legendFilter],
@@ -82,6 +82,10 @@ function branchesIn(text: string | null): ReadonlyArray<string> {
   const chosen = text == null ? [] : text.split(BRANCH_SEPARATOR);
   const branches = known.filter((id) => chosen.includes(id));
   return branches.length === 0 ? known : branches;
+}
+
+function isUsualStart(rootId: string): boolean {
+  return rootId === family().startPersonId && rootId === currentStartPersonId();
 }
 
 function viewIn(text: string | null): ViewId {

@@ -6,6 +6,7 @@ import { isSelectorMatch } from '#tests/client/controls/fakes/selector-match';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
 const TEXT_TAG = '#text';
+const endedEvents = new WeakSet<object>();
 const stoppedEvents = new WeakSet<object>();
 
 export class ControlElement extends FakeElement {
@@ -136,7 +137,11 @@ export class ControlElement extends FakeElement {
     if (options === true || (typeof options === 'object' && options.capture === true)) {
       this.#captures.push({ listener, type });
     } else {
-      super.addEventListener(type, listener);
+      super.addEventListener(type, (event) => {
+        if (typeof event !== 'object' || event == null || !endedEvents.has(event)) {
+          listener(event);
+        }
+      });
     }
   }
 
@@ -189,7 +194,7 @@ export class ControlElement extends FakeElement {
     const event = {
       cancelable: true,
       preventDefault: vi.fn<() => void>(),
-      stopImmediatePropagation: stopEvent,
+      stopImmediatePropagation: endEvent,
       stopPropagation: stopEvent,
       target: this,
       ...details,
@@ -302,6 +307,11 @@ function detach(element: FakeElement): void {
     siblings.splice(siblings.indexOf(element), 1);
   }
   Object.assign(element, { parent: null });
+}
+
+function endEvent(this: object): void {
+  endedEvents.add(this);
+  stoppedEvents.add(this);
 }
 
 function nodeOf(content: FakeElement | string): FakeElement {

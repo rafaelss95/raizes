@@ -21,6 +21,14 @@ export function confirmDiscard(form: string, onDiscard: () => void): boolean {
   return true;
 }
 
+export function formValues(form: string): string {
+  const values = valueSuffixes.map((suffix) => {
+    const field = document.querySelector(`[data-element="${form}-${suffix}"]`);
+    return isValueField(field) ? field.value : '';
+  });
+  return JSON.stringify([...values, attachmentCount()]);
+}
+
 export function rememberFormValues(form: string): void {
   snapshots.set(form, formValues(form));
 }
@@ -59,14 +67,6 @@ function discardForm(): void {
     elementOf(id, HTMLTextAreaElement).value = '';
   }
   syncScrollLock();
-}
-
-function formValues(form: string): string {
-  const values = valueSuffixes.map((suffix) => {
-    const field = document.querySelector(`[data-element="${form}-${suffix}"]`);
-    return isValueField(field) ? field.value : '';
-  });
-  return JSON.stringify([...values, attachmentCount()]);
 }
 
 function isValueField(

@@ -156,3 +156,26 @@ test('keeps one list open at a time', async () => {
   expect(partOf('reach-field', '.select-popup').hidden).toBe(true);
   expect(partOf('suggestion-person-field', '.select-popup').hidden).toBe(false);
 });
+
+test('moves and chooses while the focus stays on the button', async () => {
+  startSampleControls();
+  const button = await openReach();
+  const popup = partOf('reach-field', '.select-popup');
+  button.fire('keydown', { key: 'Enter' });
+  expect(viewState.reach).toBe(Reach.DIRECT);
+  for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'Enter']) {
+    button.fire('keydown', { key });
+  }
+  expect(viewState.reach).toBe(Reach.SIBLINGS);
+  await passTime(CLOSING_TIME);
+  expect(popup.hidden).toBe(true);
+});
+
+test('stays open when it opens again before it finishes closing', async () => {
+  startSampleControls();
+  const button = await openReach();
+  button.click();
+  await openReach();
+  await passTime(CLOSING_TIME);
+  expect(partOf('reach-field', '.select-popup').hidden).toBe(false);
+});

@@ -86,6 +86,26 @@ test('keeps the text and tells the reason of a refusal', async () => {
   expect(FakeElement.focused).toBe(input);
 });
 
+test('keeps what is typed while an e-mail is saved', async () => {
+  await openLoadedDialog();
+  sendEmail(FRIEND_EMAIL);
+  controlOf('access-email').value = 'another';
+  await waitForAnswer();
+  expect(listText()).toContain(FRIEND_EMAIL);
+  expect(controlOf('access-email').value).toBe('another');
+});
+
+test('loads the whole list after an addition when it had failed to load', async () => {
+  serveFailure();
+  await openLoadedDialog();
+  serveWorker(ADMINISTRATOR_EMAIL);
+  sendEmail(FRIEND_EMAIL);
+  await waitForAnswer();
+  expect(listText()).toContain(ADMINISTRATOR_EMAIL);
+  expect(listText()).toContain(FRIEND_EMAIL);
+  expect(statusText()).toBe(accessTexts.allowed);
+});
+
 test('removes an e-mail only after the confirmation', async () => {
   await openLoadedDialog();
   press(`[data-access-remove="${RELATIVE_EMAIL}"]`);

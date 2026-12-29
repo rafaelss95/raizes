@@ -13,6 +13,7 @@ const HALF = 0.5;
 const SCREEN_EDGE_IN_PIXELS = 12;
 const SEARCH_FOCUS_DELAY_IN_MILLISECONDS = 30;
 const menus: SelectMenu[] = [];
+const startKeys = new Set(['ArrowDown', 'ArrowUp', 'Enter']);
 
 class SelectMenu {
   readonly #closing = new Countdown();
@@ -82,6 +83,15 @@ class SelectMenu {
     }
   }
 
+  #answerButtonKey(event: KeyboardEvent): void {
+    const hasStarted = this.#activeIndex >= 0 || !startKeys.has(event.key);
+    if (this.#isOpen() && hasStarted) {
+      this.#navigate(event);
+    } else {
+      this.#openFromKey(event);
+    }
+  }
+
   #choose(value: string): void {
     this.close(true);
     if (this.#select.value !== value) {
@@ -113,7 +123,7 @@ class SelectMenu {
       }
     });
     button.addEventListener('keydown', (event) => {
-      this.#openFromKey(event);
+      this.#answerButtonKey(event);
     });
     popup.addEventListener('keydown', (event) => {
       this.#navigate(event);
@@ -181,6 +191,7 @@ class SelectMenu {
 
   #open(): void {
     const { button, popup, search } = this.#elements;
+    this.#closing.stop();
     closeOtherLists(this);
     hideHelpTooltip();
     if (search != null) {

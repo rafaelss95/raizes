@@ -19,13 +19,11 @@ export function chosenSenderName(form: string): string {
 }
 
 export function firstFieldOf(form: string): HTMLElement {
-  return elementOf(`${form}-${storedSender() == null ? 'sender' : 'message'}`, HTMLElement);
+  return storedSender() == null ? nameFieldOf(form) : elementOf(`${form}-message`, HTMLElement);
 }
 
 export function focusSenderName(form: string): void {
-  const { button, other, select } = senderFields(form);
-  const field = select.value === OTHER_PERSON ? other : button;
-  field.focus({ preventScroll: true });
+  nameFieldOf(form).focus({ preventScroll: true });
 }
 
 export function rememberSender(form: string, author: string): void {
@@ -92,6 +90,11 @@ function lockSender(form: string, isLocked: boolean): void {
     area.classList.toggle(LOCKED_CLASS, isLocked);
     setOrRemove(area, 'data-label', isLocked);
   }
+}
+
+function nameFieldOf(form: string): HTMLElement {
+  const { button, other, select } = senderFields(form);
+  return select.value === OTHER_PERSON ? other : button;
 }
 
 function peopleWhoSend(): ReadonlyArray<Person> {

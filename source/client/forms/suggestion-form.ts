@@ -1,12 +1,14 @@
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import { showToast } from '#source/client/controls/messages';
 import { closeSelects, syncSelects } from '#source/client/controls/select-menu';
+import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { confirmDiscard, rememberFormValues } from '#source/client/dialogs/discard-confirmation';
 import { family, findPerson, isKnownPerson } from '#source/client/family/family-store';
 import { comparePeople } from '#source/client/family/people-list';
 import {
   attachmentCount,
   clearAttachments,
+  clearSentAttachments,
   uploadAttachments,
 } from '#source/client/forms/attachments';
 import { listenToFormDialog } from '#source/client/forms/form-dialog';
@@ -33,6 +35,7 @@ export function openSuggestion(personId: string | null): void {
   showFormStatus(FORM, null);
   elementOf('suggestion-send', HTMLButtonElement).disabled = false;
   suggestionDialog().hidden = false;
+  focusDialog(suggestionDialog());
   firstFieldOf(FORM).focus({ preventScroll: true });
   rememberFormValues(FORM);
 }
@@ -61,6 +64,7 @@ export function startSuggestionForm(): void {
 function closeSuggestion(): void {
   closeSelects();
   suggestionDialog().hidden = true;
+  returnFocus(suggestionDialog());
 }
 
 function messageField(): HTMLTextAreaElement {
@@ -94,9 +98,11 @@ async function submitSuggestion(): Promise<void> {
   await submitForm({
     author,
     form: FORM,
-    onSent: () => {
-      clearAttachments();
-      closeSuggestion();
+    onSent: (hasNewDraft) => {
+      clearSentAttachments();
+      if (!hasNewDraft) {
+        closeSuggestion();
+      }
       showToast(suggestionCopy.sent);
     },
     send: () =>

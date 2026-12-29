@@ -1,6 +1,5 @@
 import { elementOf } from '#source/client/page/dom';
 
-const MENU_SELECTOR = '[data-element="menu"]';
 const openers = new WeakMap<HTMLElement, HTMLElement>();
 
 export function focusDialog(dialog: HTMLElement, button: HTMLElement | null = null): void {
@@ -19,8 +18,7 @@ function openerOf(button: HTMLElement | null): HTMLElement | null {
   const { activeElement } = document;
   if (!(activeElement instanceof HTMLElement)) {
     return button;
-  } else if (activeElement.closest(MENU_SELECTOR) != null) {
-    return elementOf('menu-button', HTMLElement);
   }
-  return button ?? activeElement;
+  const isFromMenu = activeElement === elementOf('menu-button', HTMLElement);
+  return isFromMenu ? activeElement : (button ?? activeElement);
 }

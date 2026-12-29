@@ -103,3 +103,25 @@ test('closes with a click outside but not inside', () => {
   controlOf('suggestion-modal').click();
   expect(controlOf('suggestion-modal').hidden).toBe(true);
 });
+
+test('keeps a message written while the last one is sent', async () => {
+  startSampleControls();
+  stubApi({ body: SENT });
+  controlOf('suggestion-button').click();
+  controlOf('suggestion-message').value = 'A story';
+  controlOf('suggestion-form').fire('submit');
+  controlOf('suggestion-message').value = 'Another story';
+  await passTime(0);
+  expect(controlOf('suggestion-message').value).toBe('Another story');
+  expect(controlOf('suggestion-modal').hidden).toBe(false);
+  expect(controlOf('toast').textContent).toBe(suggestionCopy.sent);
+});
+
+test('returns the focus to what opened it', () => {
+  startSampleControls();
+  controlOf('theme-button').focus();
+  openSuggestion(null);
+  expect(FakeElement.focused).toBe(controlOf('suggestion-sender-button'));
+  controlOf('suggestion-cancel').click();
+  expect(FakeElement.focused).toBe(controlOf('theme-button'));
+});

@@ -112,3 +112,22 @@ test('closes when the window changes its size', () => {
   fireOnWindow('resize');
   expect(controlOf('context-menu').hidden).toBe(true);
 });
+
+test('stays open when it opens again while it closes', () => {
+  openWholePage();
+  openMenuOn('father');
+  pressMenuKey('Escape');
+  openMenuOn('mother');
+  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
+  expect(controlOf('context-menu').hidden).toBe(false);
+  expect(controlOf('context-menu').classList.contains('leaving')).toBe(false);
+});
+
+test('answers its keys before the page behind it', () => {
+  openWholePage();
+  const onKeyDown = vi.fn<() => void>();
+  document.addEventListener('keydown', onKeyDown, true);
+  openMenuOn('father');
+  pressMenuKey('ArrowDown');
+  expect(onKeyDown).not.toHaveBeenCalled();
+});
