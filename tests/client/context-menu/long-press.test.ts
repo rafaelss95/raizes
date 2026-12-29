@@ -14,7 +14,7 @@ const IGNORED_COUNT = 2;
 const HOLD_IN_MILLISECONDS = 460;
 
 function cardOf(id: string): FakeElement {
-  return controlMatching(`#world [data-id="${id}"]`);
+  return controlMatching(`[data-element="world"] [data-id="${id}"]`);
 }
 
 function isMenuOpen(): boolean {
@@ -49,10 +49,12 @@ test('opens the menu after a long touch and ignores the click that ends it', () 
   expect(isMenuOpen()).toBe(true);
   expect(vibrate).toHaveBeenCalledOnce();
   card.fire('contextmenu', { clientX: 50, clientY: 60, preventDefault });
-  controlMatching('#context-menu-list [data-action="viewAs"]').fire('click', { preventDefault });
+  controlMatching('[data-element="context-menu-list"] [data-action="viewAs"]').fire('click', {
+    preventDefault,
+  });
   expect(preventDefault).toHaveBeenCalledTimes(IGNORED_COUNT);
   expect(viewState.rootId).toBe('child');
-  controlMatching('#context-menu-list [data-action="viewAs"]').fire('click');
+  controlMatching('[data-element="context-menu-list"] [data-action="viewAs"]').fire('click');
   expect(viewState.rootId).toBe('father');
 });
 

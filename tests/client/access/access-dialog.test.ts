@@ -94,7 +94,7 @@ test('removes an e-mail only after the confirmation', async () => {
   expect(controlsMatching(CONFIRMATION)).toHaveLength(0);
   expect(listText()).toContain(RELATIVE_EMAIL);
   press(`[data-access-remove="${RELATIVE_EMAIL}"]`);
-  press('#access-confirm');
+  press('[data-element="access-confirm"]');
   await waitForAnswer();
   expect(statusText()).toBe(blockedEmailText(RELATIVE_EMAIL));
   expect(listText()).not.toContain(RELATIVE_EMAIL);
@@ -104,7 +104,7 @@ test('keeps the e-mail when the removal fails', async () => {
   await openLoadedDialog();
   press(`[data-access-remove="${RELATIVE_EMAIL}"]`);
   serveFailure();
-  press('#access-confirm');
+  press('[data-element="access-confirm"]');
   press(`[data-access-remove="${RELATIVE_EMAIL}"]`);
   expect(controlsMatching(CONFIRMATION)).toHaveLength(0);
   await waitForAnswer();
@@ -118,7 +118,7 @@ test('loads the list again after a failure', async () => {
   expect(statusText()).toBe(accessTexts.failure);
   expect(listText()).toBe(accessTexts.retry);
   serveWorker(ADMINISTRATOR_EMAIL);
-  press('#access-emails button');
+  press('[data-element="access-emails"] button');
   await waitForAnswer();
   expect(listText()).toContain(ADMINISTRATOR_EMAIL);
 });

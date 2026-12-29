@@ -1,6 +1,6 @@
 export class MissingElementError extends Error {
-  constructor(id: string) {
-    super(`The page has no element for ${id}.`);
+  constructor(name: string) {
+    super(`The page has no element for ${name}.`);
     this.name = 'MissingElementError';
   }
 }

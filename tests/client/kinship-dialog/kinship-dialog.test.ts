@@ -23,21 +23,25 @@ const WAY_LENGTH = 3;
 const WIDTH_IN_PIXELS = 320;
 
 function chosenPeople(): ReadonlyArray<string> {
-  return controlsMatching('#kinship-body [data-choose] b').map(({ textContent }) => textContent);
+  return controlsMatching('[data-element="kinship-body"] [data-choose] b').map(
+    ({ textContent }) => textContent,
+  );
 }
 
 function listedPeople(): ReadonlyArray<string | undefined> {
-  return controlsMatching('#kinship-body [data-person]').map(({ dataset }) => dataset.person);
+  return controlsMatching('[data-element="kinship-body"] [data-person]').map(
+    ({ dataset }) => dataset.person,
+  );
 }
 
 function openKinship(look: WholePageLook = {}): WholePage {
   const page = openWholePage(look);
-  controlMatching('#menu [data-opens="kinship"]').fire('click');
+  controlMatching('[data-element="menu"] [data-opens="kinship"]').fire('click');
   return page;
 }
 
 function press(selector: string): void {
-  controlMatching(`#kinship-body ${selector}`).fire('click');
+  controlMatching(`[data-element="kinship-body"] ${selector}`).fire('click');
 }
 
 beforeEach(() => {
@@ -96,18 +100,20 @@ test('asks for the second person and draws the way between them', () => {
   openKinship();
   expect(listedPeople()).not.toContain('child');
   press('[data-person="grandfather"]');
-  expect(controlMatching('#kinship-body .sentence').textContent).toBe(
+  expect(controlMatching('[data-element="kinship-body"] .sentence').textContent).toBe(
     `${kinshipSentence('grandfather', 'child')}.`,
   );
-  expect(controlsMatching('#kinship-body [data-go-to-person]')).toHaveLength(WAY_LENGTH);
-  for (const line of controlsMatching('#kinship-body path[data-step]')) {
+  expect(controlsMatching('[data-element="kinship-body"] [data-go-to-person]')).toHaveLength(
+    WAY_LENGTH,
+  );
+  for (const line of controlsMatching('[data-element="kinship-body"] path[data-step]')) {
     expect(line.getAttribute('pathLength')).toBe('1');
   }
 });
 
 test('draws the result without motion for who prefers less of it', () => {
   openKinship({ isMotionReduced: true, search: '?person=aunt' });
-  expect(controlMatching('#kinship-body .sentence').animate).not.toHaveBeenCalled();
+  expect(controlMatching('[data-element="kinship-body"] .sentence').animate).not.toHaveBeenCalled();
 });
 
 test('filters the list while the visitor types', () => {
@@ -132,12 +138,12 @@ test('changes one side and keeps the other', () => {
 
 test('copies the sentence, or says that it cannot', async () => {
   const { copyText } = openKinship({ search: '?person=aunt' });
-  press('#copy-kinship');
+  press('[data-element="copy-kinship"]');
   await vi.advanceTimersByTimeAsync(1);
   expect(copyText).toHaveBeenCalledExactlyOnceWith(copiedKinship('child', 'aunt'));
   expect(controlOf('notice-text').textContent).toBe(kinshipDialogCopy.copied);
   copyText.mockRejectedValueOnce(new TypeError('The browser refused the copy.'));
-  press('#copy-kinship');
+  press('[data-element="copy-kinship"]');
   await vi.advanceTimersByTimeAsync(1);
   expect(controlOf('notice-text').textContent).toBe(kinshipDialogCopy.copyFailure);
 });
@@ -151,9 +157,9 @@ test('opens a person of the way', () => {
 
 test('draws the way again when the window changes its size', () => {
   openKinship({ search: '?person=grandfather' });
-  const before = controlMatching('#kinship-body .result');
+  const before = controlMatching('[data-element="kinship-body"] .result');
   fireOnWindow('resize');
-  expect(controlMatching('#kinship-body .result')).not.toBe(before);
+  expect(controlMatching('[data-element="kinship-body"] .result')).not.toBe(before);
 });
 
 test('closes with its button, outside the content and with Escape', () => {

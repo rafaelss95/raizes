@@ -28,19 +28,21 @@ const wait = { days: 2, months: 1 };
 
 function openBirthdays(look: WholePageLook = {}): void {
   openWholePage(look);
-  controlMatching('#menu [data-opens="birthdays"]').fire('click');
+  controlMatching('[data-element="menu"] [data-opens="birthdays"]').fire('click');
 }
 
 test('lists the birthdays from today on', () => {
   openBirthdays({ family: familyWithBirthdayToday });
-  const headings = controlsMatching('#birthdays-body h3').map(({ textContent }) => textContent);
+  const headings = controlsMatching('[data-element="birthdays-body"] h3').map(
+    ({ textContent }) => textContent,
+  );
   expect(headings).toStrictEqual([
     todayTitleText(today.day, today.month),
     monthTitleText(today.month, today.nextYear),
     birthdaysCopy.withoutDate,
   ]);
   expect(controlOf('birthdays-body').textContent).toContain(turningAgeText(today.age));
-  expect(controlsMatching('#birthdays-modal .leaf-shower')).toHaveLength(1);
+  expect(controlsMatching('[data-element="birthdays-modal"] .leaf-shower')).toHaveLength(1);
 });
 
 test('counts how long until a birthday this year', () => {
@@ -55,7 +57,7 @@ test('counts how long until a birthday this year', () => {
   const row = controlMatching('[data-go-to-person="father"]');
   const times = row.querySelectorAll('.remaining-time span').map(({ textContent }) => textContent);
   expect(times).toStrictEqual(timeUntilTexts(wait.months, wait.days));
-  expect(controlsMatching('#birthdays-modal .leaf-shower')).toHaveLength(0);
+  expect(controlsMatching('[data-element="birthdays-modal"] .leaf-shower')).toHaveLength(0);
 });
 
 test('announces a birthday of today once a day', () => {
@@ -74,7 +76,7 @@ test('writes the key of a day', () => {
 
 test('goes to the person of a birthday', () => {
   openBirthdays();
-  controlMatching('#birthdays-body [data-go-to-person="child"] b').fire('click');
+  controlMatching('[data-element="birthdays-body"] [data-go-to-person="child"] b').fire('click');
   expect(controlOf('birthdays-modal').hidden).toBe(true);
   expect(viewState.selectedId).toBe('child');
 });

@@ -15,10 +15,11 @@ import {
 } from '#source/infrastructure/attachment-limits';
 import { SuggestionAction } from '#source/infrastructure/wire-format';
 
-const ATTRIBUTE_PATTERN = /=\{(?<key>[\w.-]+)\}/gu;
+const ATTRIBUTE_PATTERN = /="?\{(?<key>[\w.-]+)\}"?/gu;
 const BRANCH_SEPARATOR = ' / ';
 const collator = new Intl.Collator('pt-BR');
 const MARKUP_PATTERN = /\{markup\.(?<name>[\w-]+)\}/gu;
+const PAGE_ATTRIBUTE_PATTERN = /\sdata-page-(?=[\w-]+=)/gu;
 const TEXT_PATTERN = /\{(?<key>(?:family|page|wire)\.[\w-]+)\}/gu;
 
 export function pageHtml(
@@ -36,6 +37,7 @@ export function pageHtml(
   };
   return template
     .replaceAll(MARKUP_PATTERN, (match, name: string) => markup.get(name) ?? match)
+    .replaceAll(PAGE_ATTRIBUTE_PATTERN, ' ')
     .replaceAll(ATTRIBUTE_PATTERN, (match, key: string) => `="${escapedHtml(valueOf(key))}"`)
     .replaceAll(TEXT_PATTERN, (match, key: string) => valueOf(key));
 }

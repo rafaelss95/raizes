@@ -56,7 +56,7 @@ export function pageCanvas(id: string): FakeCanvas {
 }
 
 export function pageElement(id: string): FakeElement {
-  const element = root.querySelector(`#${id}`);
+  const element = root.querySelector(`[data-element="${id}"]`);
   if (element == null) {
     throw new MissingElementError(id);
   }
@@ -110,9 +110,9 @@ function fakeDocument(): object {
 function fillPage(width: number): void {
   root.reset();
   for (const { id, parentId } of pageIds) {
-    const element = new FakeElement('div', new Map([['id', id]]));
+    const element = new FakeElement('div', new Map([['data-element', id]]));
     element.clientWidth = width;
-    (root.querySelector(`#${parentId}`) ?? root).append(element);
+    (root.querySelector(`[data-element="${parentId}"]`) ?? root).append(element);
   }
   for (const id of ['document', 'journey', 'opening']) {
     const canvas = new FakeCanvas('canvas');

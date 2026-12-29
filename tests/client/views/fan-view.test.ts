@@ -44,21 +44,21 @@ const branchByGrandparent: Family = {
 };
 
 function litFamilies(): ReadonlyArray<string | undefined> {
-  return controlsMatching('#fan-families [aria-pressed="true"]').map(
+  return controlsMatching('[data-element="fan-families"] [aria-pressed="true"]').map(
     ({ dataset }) => dataset.grandparent,
   );
 }
 
 function toggleFamily(id: string): void {
-  controlMatching(`#fan-families [data-grandparent="${id}"]`).fire('click');
+  controlMatching(`[data-element="fan-families"] [data-grandparent="${id}"]`).fire('click');
 }
 
 test('draws the ancestors around the start person', () => {
   openWholePage({ search: '?view=fan' });
-  expect(controlsMatching('#world .sector[data-id]').map(({ dataset }) => dataset.id)).toContain(
-    'grandmother',
-  );
-  expect(controlsMatching('#world [data-suggest="mother"]')).toHaveLength(PAIR);
+  expect(
+    controlsMatching('[data-element="world"] .sector[data-id]').map(({ dataset }) => dataset.id),
+  ).toContain('grandmother');
+  expect(controlsMatching('[data-element="world"] [data-suggest="mother"]')).toHaveLength(PAIR);
   expect(controlOf('world').style.width).toMatch(/px$/u);
 });
 
@@ -69,7 +69,7 @@ test('lights the family of one grandparent at a time', () => {
   toggleFamily('grandmother');
   expect(litFamilies()).toStrictEqual(['grandfather']);
   expect(isFanFamilyChosen()).toBe(true);
-  expect(controlsMatching('#world .fan-slice.dimmed').length).toBeGreaterThan(0);
+  expect(controlsMatching('[data-element="world"] .fan-slice.dimmed').length).toBeGreaterThan(0);
   clearFanFamily();
   highlightFanFamilies();
   expect(litFamilies()).toHaveLength(PAIR);
@@ -116,8 +116,10 @@ test('keeps the place of the fan when it does not have to refit', () => {
 
 test('draws six generations of ancestors with their names and years', () => {
   openWholePage({ family: wideFamily, search: '?view=fan' });
-  const shown = controlsMatching('#world .sector[data-id]').map(({ dataset }) => dataset.id);
+  const shown = controlsMatching('[data-element="world"] .sector[data-id]').map(
+    ({ dataset }) => dataset.id,
+  );
   expect(shown).toContain('line-2');
   expect(shown).toContain('line-127');
-  expect(controlMatching('#world textPath').textContent).not.toBe('');
+  expect(controlMatching('[data-element="world"] textPath').textContent).not.toBe('');
 });

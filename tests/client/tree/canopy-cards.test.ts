@@ -13,12 +13,14 @@ function dotTitle(changes: Partial<Person>): string {
 
 test('writes the name, the years and the kinship on a card', () => {
   openWholePage();
-  const card = controlMatching('#world [data-id="grandfather"]');
+  const card = controlMatching('[data-element="world"] [data-id="grandfather"]');
   expect(card.textContent).toContain('Lago');
   expect(card.textContent).toContain('1930');
   expect(card.getAttribute('aria-label')).toContain('Gil Lago Filho');
   openWholePage({ search: '?start=father' });
-  expect(controlMatching('#world [data-id="father"]').textContent).toContain(treeCopy.shortRoot);
+  expect(controlMatching('[data-element="world"] [data-id="father"]').textContent).toContain(
+    treeCopy.shortRoot,
+  );
 });
 
 test.each([

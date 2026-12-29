@@ -37,7 +37,7 @@ const page: SamplePage = {
 };
 
 export function controlOf(id: string): ControlElement {
-  const element = controlMatching(`#${id}`);
+  const element = controlMatching(`[data-element="${id}"]`);
   if (!(element instanceof ControlElement)) {
     throw new MissingElementError(id);
   }

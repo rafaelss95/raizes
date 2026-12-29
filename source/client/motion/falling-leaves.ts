@@ -31,7 +31,7 @@ export function dropLeaves(target: Element, leafCount: number): void {
 export function startFallingLeaves(viewport: Element): void {
   const background = document.createElement('div');
   background.className = 'falling-leaves';
-  background.id = 'falling-leaves';
+  background.dataset.element = 'falling-leaves';
   background.innerHTML = [...Array.from({ length: 9 }).keys()]
     .map((index) => {
       const delay = (-seededNoise('leaf', index) * 22).toFixed(1);

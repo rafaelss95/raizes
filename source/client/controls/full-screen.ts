@@ -7,7 +7,7 @@ const ENTER_SCALE = 0.94;
 const FULL_SCREEN_CLASS = 'full-screen';
 const LEAVE_SCALE = 1.05;
 const OPEN_DIALOG_SELECTOR =
-  '.suggestion-modal:not([hidden]), #opening:not([hidden]), #document:not([hidden]), #journey:not([hidden])';
+  '.suggestion-modal:not([hidden]), [data-element="opening"]:not([hidden]), [data-element="document"]:not([hidden]), [data-element="journey"]:not([hidden])';
 
 export function startFullScreen(): void {
   for (const button of fullScreenButtons()) {

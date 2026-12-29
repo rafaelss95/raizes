@@ -22,7 +22,6 @@ class FakeElement extends EventTarget {
   readonly dataset: Record<string, string> = {};
   readonly style = { transform: '' };
   hidden = true;
-  id = '';
   innerHTML = '';
   matched = '';
 
@@ -61,7 +60,7 @@ function openPage(isNarrow: boolean): FakeElement {
   vi.stubGlobal('HTMLElement', FakeElement);
   vi.stubGlobal('document', {
     documentElement: null,
-    querySelector: (selector: string) => (selector === '#world' ? world : panel),
+    querySelector: (selector: string) => (selector === '[data-element="world"]' ? world : panel),
   });
   vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (name: string): string => name }));
   vi.stubGlobal('history', {
@@ -200,12 +199,12 @@ test('answers each control of the panel', () => {
   viewState.selectedId = 'mother';
   press(panel, { dataset: { document: 'book' }, matched: '[data-document]' });
   press(panel, { dataset: { goTo: 'aunt' }, matched: '[data-go-to]' });
-  press(panel, { id: 'suggest-from-panel' });
-  press(panel, { id: 'copy-link' });
-  press(panel, { id: 'view-from-here' });
-  press(panel, { id: 'world' });
-  press(panel, { matched: '#close-panel' });
-  press(panel, { id: 'copy-link' });
+  press(panel, { dataset: { element: 'suggest-from-panel' }, matched: '[data-element]' });
+  press(panel, { dataset: { element: 'copy-link' }, matched: '[data-element]' });
+  press(panel, { dataset: { element: 'view-from-here' }, matched: '[data-element]' });
+  press(panel, { dataset: { element: 'world' }, matched: '[data-element]' });
+  press(panel, { matched: '[data-element="close-panel"]' });
+  press(panel, { dataset: { element: 'copy-link' }, matched: '[data-element]' });
   expect(calls).toStrictEqual([
     'document book',
     'person aunt',

@@ -1,10 +1,10 @@
 <header>
   <div>
-    <h1 aria-label="{family.brandLabel}">
+    <h1 data-page-aria-label="{family.brandLabel}">
       <span
-        aria-label="{family.brandLabel}"
         class="brand"
         data-label="{family.brandLabel}"
+        data-page-aria-label="{family.brandLabel}"
         role="img"
         tabindex="0"
         ><svg aria-hidden="true" class="header-logo" focusable="false" viewBox="-4 10 2491 1010">
@@ -678,19 +678,20 @@
     aria-controls="filters-drawer"
     aria-expanded="false"
     class="button filters-button"
-    id="filters-button"
+    data-element="filters-button"
     type="button"
   >
-    {page.filters}<span class="filters-badge" hidden id="filters-badge"></span>
+    {page.filters}<span class="filters-badge" data-element="filters-badge" hidden></span>
   </button>
   <div class="header-actions">
-    <div class="header-search" id="header-search">
+    <div class="header-search" data-element="header-search">
       <button
         aria-controls="search"
         aria-expanded="false"
-        aria-label="{page.searchName}"
         class="button icon-button search-button"
+        data-element="search-toggle"
         data-label="{page.searchName}"
+        data-page-aria-label="{page.searchName}"
         id="search-toggle"
         type="button"
       >
@@ -724,37 +725,38 @@
           <circle cx="10.5" cy="10.5" r="6.5" />
           <path d="M15.3 15.3L20.5 20.5" /></svg
         ><input
-          aria-label="{page.searchName}"
+          aria-labelledby="search-toggle"
           autocomplete="off"
           class="ui-input"
-          enterkeyhint="search"
+          data-element="search"
+          data-page-enterkeyhint="search"
+          data-page-placeholder="{page.name}"
           id="search"
-          placeholder="{page.name}"
           type="search"
         /><button
-          aria-label="{page.clearSearch}"
           class="search-clear"
+          data-element="search-clear"
           data-label="{page.clearSearch}"
+          data-page-aria-label="{page.clearSearch}"
           hidden
-          id="search-clear"
           type="button"
         >
           ×
         </button></span
       >
       <div
-        aria-label="{page.searchResults}"
         class="search-results"
+        data-element="search-results"
+        data-page-aria-label="{page.searchResults}"
         hidden
-        id="search-results"
         role="listbox"
       ></div>
     </div>
     <button
-      aria-label="{page.switchTheme}"
       class="button icon-button theme-button"
+      data-element="theme-button"
       data-label="{page.darkTheme}"
-      id="theme-button"
+      data-page-aria-label="{page.switchTheme}"
       type="button"
     >
       <svg
@@ -788,10 +790,10 @@
       </svg>
     </button>
     <button
-      aria-label="{page.suggest}"
       class="button icon-button suggestion-button"
+      data-element="suggestion-button"
       data-label="{page.suggest}"
-      id="suggestion-button"
+      data-page-aria-label="{page.suggest}"
       type="button"
     >
       <svg
@@ -810,10 +812,10 @@
     <button
       aria-controls="hypotheses-modal"
       aria-haspopup="dialog"
-      aria-label="{page.hypotheses}"
       class="button icon-button hypotheses-button"
+      data-element="hypotheses-button"
       data-label="{page.hypotheses}"
-      id="hypotheses-button"
+      data-page-aria-label="{page.hypotheses}"
       type="button"
     >
       <svg
@@ -836,10 +838,10 @@
     <button
       aria-controls="sources-modal"
       aria-haspopup="dialog"
-      aria-label="{page.sources}"
       class="button icon-button sources-button"
+      data-element="sources-button"
       data-label="{page.sources}"
-      id="sources-button"
+      data-page-aria-label="{page.sources}"
       type="button"
     >
       <svg
@@ -859,14 +861,14 @@
         <path d="M12 6.5V20" />
       </svg>
     </button>
-    <div class="menu" id="menu">
+    <div class="menu" data-element="menu">
       <button
         aria-controls="menu-list"
         aria-expanded="false"
-        aria-label="{page.menu}"
         class="button icon-button menu-button"
+        data-element="menu-button"
         data-label="{page.menu}"
-        id="menu-button"
+        data-page-aria-label="{page.menu}"
         type="button"
       >
         <svg
@@ -902,7 +904,8 @@
               d="M4 11h16v9H4zM4 15c2 1.500 3.300 1.500 5.300 0s3.400-1.500 5.400 0 3.300 1.500 5.300 0M8 11V8M12 11V8M16 11V8"
             />
             <path d="M8 5.200v.1M12 5.200v.1M16 5.200v.1" /></svg
-          ><span>{page.birthdays}</span><span class="menu-today" id="menu-today"></span></button
+          ><span>{page.birthdays}</span
+          ><span class="menu-today" data-element="menu-today"></span></button
         ><button class="menu-item" data-opens="tree3D" type="button">
           <svg
             aria-hidden="true"
@@ -1078,7 +1081,13 @@
             <circle cx="18" cy="5" r="2.700" />
             <path d="M8.700 19h8.300a3.500 3.500 0 0 0 0-7H7a3.500 3.500 0 0 1 0-7h8.300" /></svg
           ><span>{page.journey}</span></button
-        ><button class="menu-item" data-opens="access" hidden id="access-item" type="button">
+        ><button
+          class="menu-item"
+          data-element="access-item"
+          data-opens="access"
+          hidden
+          type="button"
+        >
           <svg
             aria-hidden="true"
             fill="none"

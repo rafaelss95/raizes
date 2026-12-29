@@ -29,7 +29,7 @@ test('floats over an open drawer and goes back to its place', async () => {
 
 test('scrolls only the options of a tall select', () => {
   startSampleControls();
-  const popup = controlMatching('#reach-field .select-popup');
+  const popup = controlMatching('[data-element="reach-field"] .select-popup');
   Object.assign(popup, { offsetHeight: 900, scrollHeight: 900 });
   controlOf('filters-button').click();
   controlOf('reach-select-button').bounds = lowButton;

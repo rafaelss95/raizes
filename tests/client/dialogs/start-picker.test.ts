@@ -12,7 +12,9 @@ import {
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
 function listedPeople(): ReadonlyArray<string> {
-  return controlsMatching('#start-list .person-option').map(({ textContent }) => textContent);
+  return controlsMatching('[data-element="start-list"] .person-option').map(
+    ({ textContent }) => textContent,
+  );
 }
 
 test('asks a new visitor who they are', () => {
@@ -21,7 +23,7 @@ test('asks a new visitor who they are', () => {
   expect(controlOf('start-modal').hidden).toBe(false);
   expect(controlOf('start-text').textContent).toBe(startPickerCopy.whoAreYou);
   expect(listedPeople().some((text) => text.includes('Gil Lago'))).toBe(false);
-  controlMatching('#start-list .person-option').fire('click');
+  controlMatching('[data-element="start-list"] .person-option').fire('click');
   expect(controlOf('start-modal').hidden).toBe(true);
   expect(storedText(StorageKey.VIEWER)).toBe('child');
   expect(setRootPerson).toHaveBeenCalledExactlyOnceWith('child');
@@ -37,7 +39,7 @@ test('lets a known visitor see the tree from anyone', () => {
   controlOf('start-search').value = 'gil';
   controlOf('start-search').fire('input');
   expect(listedPeople()).toHaveLength(1);
-  controlMatching('#start-list .person-option').fire('click');
+  controlMatching('[data-element="start-list"] .person-option').fire('click');
   expect(setRootPerson).toHaveBeenCalledExactlyOnceWith('grandfather');
   expect(storedText(StorageKey.VIEWER)).toBe('child');
   expect(viewState.selectedId).toBeNull();

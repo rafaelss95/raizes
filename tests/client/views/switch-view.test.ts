@@ -12,7 +12,9 @@ import {
 } from '#tests/client/controls/fakes/controls-page';
 
 function pressedView(): ReadonlyArray<string | undefined> {
-  return controlsMatching('#views [aria-pressed="true"]').map(({ dataset }) => dataset.view);
+  return controlsMatching('[data-element="views"] [aria-pressed="true"]').map(
+    ({ dataset }) => dataset.view,
+  );
 }
 
 test.each([
@@ -22,7 +24,7 @@ test.each([
   { isReading: true, view: ViewId.GENERATIONS },
 ])('changes to the view $view and remembers it', ({ isReading, view }) => {
   const { history } = openWholePage();
-  controlMatching(`#views [data-view="${view}"]`).fire('click');
+  controlMatching(`[data-element="views"] [data-view="${view}"]`).fire('click');
   expect(pressedView()).toStrictEqual([view]);
   expect(controlOf('reading-pane').hidden).toBe(!isReading);
   expect(controlOf('viewport').hidden).toBe(isReading);
@@ -53,24 +55,24 @@ test('takes the open person to the next view and closes the panel', () => {
   switchView(ViewId.FAMILY);
   expect(viewState.selectedId).toBeNull();
   expect(controlOf('person-panel').hidden).toBe(true);
-  expect(controlMatching('#reading-pane h2').textContent).toBe('Gil Lago Filho');
+  expect(controlMatching('[data-element="reading-pane"] h2').textContent).toBe('Gil Lago Filho');
   switchView(ViewId.GENERATIONS);
-  expect(controlsMatching('#reading-pane .generation').length).toBeGreaterThan(1);
+  expect(controlsMatching('[data-element="reading-pane"] .generation').length).toBeGreaterThan(1);
 });
 
 test('grows the tree to the person in focus in the family', () => {
   openWholePage({ search: '?view=family&person=half' });
   switchView(ViewId.CANOPY);
-  expect(personIdsIn('#world .card')).toContain('half');
+  expect(personIdsIn('[data-element="world"] .card')).toContain('half');
 });
 
 test('answers each kind of link of the reading views', () => {
   openWholePage({ search: '?view=family' });
-  controlMatching('#reading-pane [data-focus="mother"]').fire('click');
+  controlMatching('[data-element="reading-pane"] [data-focus="mother"]').fire('click');
   expect(viewState.focusedId).toBe('mother');
-  controlMatching('#reading-pane [data-suggest="mother"]').fire('click');
+  controlMatching('[data-element="reading-pane"] [data-suggest="mother"]').fire('click');
   expect(controlOf('suggestion-person').value).toBe('mother');
-  controlMatching('#reading-pane [data-person-row="mother"]').fire('click');
+  controlMatching('[data-element="reading-pane"] [data-person-row="mother"]').fire('click');
   expect(viewState.selectedId).toBe('mother');
   controlOf('reading-pane').click();
   expect(viewState.selectedId).toBe('mother');

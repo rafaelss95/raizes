@@ -22,7 +22,7 @@ function partOf(field: string, part: string): FakeElement {
 }
 
 function personOptions(): ReadonlyArray<string> {
-  return controlsMatching('#suggestion-person-field .select-option').map(
+  return controlsMatching('[data-element="suggestion-person-field"] .select-option').map(
     ({ dataset }) => dataset.value ?? '',
   );
 }
@@ -40,7 +40,9 @@ test('opens the options and chooses one', async () => {
   const button = await openReach();
   expect(popup.hidden).toBe(false);
   expect(button.getAttribute('aria-expanded')).toBe('true');
-  controlMatching('#reach-field .select-option[data-value="siblings"]').fire('click');
+  controlMatching('[data-element="reach-field"] .select-option[data-value="siblings"]').fire(
+    'click',
+  );
   expect(viewState.reach).toBe(Reach.SIBLINGS);
   expect(button.title).toBe('Siblings');
   expect(FakeElement.focused).toBe(button);
@@ -101,7 +103,9 @@ test('scrolls the list to the active option', async () => {
   const list = partOf('reach-field', '.select-list');
   await openReach();
   list.clientHeight = 50;
-  for (const [index, option] of controlsMatching('#reach-field .select-option').entries()) {
+  for (const [index, option] of controlsMatching(
+    '[data-element="reach-field"] .select-option',
+  ).entries()) {
     Object.assign(option, {
       offsetHeight: OPTION_HEIGHT_IN_PIXELS,
       offsetTop: OPTION_HEIGHT_IN_PIXELS * index,

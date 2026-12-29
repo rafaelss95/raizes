@@ -25,9 +25,9 @@ test.each(Object.values(ViewId))('ignores a stranger in the view %s', (view) => 
 
 test('grows the branch that hides a person', () => {
   openWholePage();
-  expect(personIdsIn('#world .card')).not.toContain('half');
+  expect(personIdsIn('[data-element="world"] .card')).not.toContain('half');
   openPerson('half');
-  expect(personIdsIn('#world .card.selected')).toStrictEqual(['half']);
+  expect(personIdsIn('[data-element="world"] .card.selected')).toStrictEqual(['half']);
   expect(controlOf('person-panel').textContent).toContain('Caio Vale Lago');
   expect(viewState.reach).toBe(Reach.DIRECT);
 });
@@ -36,11 +36,11 @@ test('shows again the branches that hide a person and offers the way back', () =
   openWholePage({ search: '?branches=bosque' });
   openPerson('grandfather');
   expect(viewState.branches).toStrictEqual(['lago', 'bosque']);
-  expect(personIdsIn('#world .card.selected')).toStrictEqual(['grandfather']);
+  expect(personIdsIn('[data-element="world"] .card.selected')).toStrictEqual(['grandfather']);
   expect(controlOf('notice-text').textContent).toBe(reachTexts.widened('Gil Lago Filho'));
   controlOf('notice-undo').click();
   expect(viewState).toMatchObject({ branches: ['bosque'], selectedId: null });
-  expect(personIdsIn('#world .card')).not.toContain('grandfather');
+  expect(personIdsIn('[data-element="world"] .card')).not.toContain('grandfather');
 });
 
 test('changes the start person to reach someone from another family', () => {
@@ -59,16 +59,16 @@ test('changes the start person to reach someone from another family', () => {
 test('opens a person on the fan, and one that the fan does not draw', () => {
   openWholePage({ search: '?view=fan' });
   openPerson('grandmother');
-  expect(personIdsIn('#world .sector.selected')).toStrictEqual(['grandmother']);
+  expect(personIdsIn('[data-element="world"] .sector.selected')).toStrictEqual(['grandmother']);
   openPerson('aunt');
   expect(controlOf('person-panel').textContent).toContain('Eva do Bosque');
-  expect(controlsMatching('#world .sector.selected')).toHaveLength(0);
+  expect(controlsMatching('[data-element="world"] .sector.selected')).toHaveLength(0);
 });
 
 test('brings the family of a person to the middle', () => {
   openWholePage({ search: '?view=family' });
   openPerson('grandfather');
-  expect(controlMatching('#reading-pane h2').textContent).toBe('Gil Lago Filho');
+  expect(controlMatching('[data-element="reading-pane"] h2').textContent).toBe('Gil Lago Filho');
 });
 
 test('goes to the line of a person in the generations', () => {
@@ -105,7 +105,7 @@ test('widens the tree to show who the search finds', () => {
   });
   search('Caio');
   expect(viewState).toMatchObject({ reach: Reach.COMPLETE, selectedId: 'half' });
-  expect(personIdsIn('#world .card.selected')).toStrictEqual(['half']);
+  expect(personIdsIn('[data-element="world"] .card.selected')).toStrictEqual(['half']);
 });
 
 test('finds a person without changing the filters of a view for reading', () => {
@@ -117,12 +117,14 @@ test('finds a person without changing the filters of a view for reading', () => 
 test('keeps the new start person and draws the tree from them', () => {
   openWholePage();
   setRootPerson('father');
-  expect(controlMatching('#world [data-id="father"]').textContent).toContain(treeCopy.shortRoot);
+  expect(controlMatching('[data-element="world"] [data-id="father"]').textContent).toContain(
+    treeCopy.shortRoot,
+  );
   expect(storedText(StorageKey.START_PERSON)).toBe('father');
 });
 
 test('puts the new start person in the middle of the family', () => {
   openWholePage({ search: '?view=family&person=grandfather' });
   setRootPerson('mother');
-  expect(controlMatching('#reading-pane h2').textContent).toBe('Clara do Bosque');
+  expect(controlMatching('[data-element="reading-pane"] h2').textContent).toBe('Clara do Bosque');
 });

@@ -43,14 +43,14 @@ The build fails, and leaves no `dist` behind, in these cases:
 
 The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangler.json` names its entry, `source/infrastructure/worker.ts`, the `dist` folder, and the Workers KV namespace bound as `SUGESTOES`.
 
-| Route                        | Who             | What it does                                   |
-| ---------------------------- | --------------- | ---------------------------------------------- |
-| `DELETE /api/sugestoes/<id>` | Administrator   | Deletes a suggestion and its files             |
-| `GET /api/anexos/<id>`       | Administrator   | Downloads a file sent with a suggestion        |
-| `GET /api/sugestoes`         | Administrator   | Lists the suggestions, the newest first        |
-| `PATCH /api/sugestoes/<id>`  | Administrator   | Changes the status of a suggestion             |
-| `POST /api/anexos`           | Anyone, limited | Stores a photo or a PDF of up to 10 MB         |
-| `POST /api/sugestoes`        | Anyone, limited | Stores a suggestion, at most 10 in ten minutes |
+| Route                        | Who                | What it does                                   |
+| ---------------------------- | ------------------ | ---------------------------------------------- |
+| `DELETE /api/sugestoes/<id>` | Administrator      | Deletes a suggestion and its files             |
+| `GET /api/anexos/<id>`       | Administrator      | Downloads a file sent with a suggestion        |
+| `GET /api/sugestoes`         | Administrator      | Lists the suggestions, the newest first        |
+| `PATCH /api/sugestoes/<id>`  | Administrator      | Changes the status of a suggestion             |
+| `POST /api/anexos`           | Signed in, limited | Stores a photo or a PDF of up to 10 MB         |
+| `POST /api/sugestoes`        | Signed in, limited | Stores a suggestion, at most 10 in ten minutes |
 
 The administrator sends the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` and `PALAVRA_DA_FAMILIA` are secrets of the Worker, set in Cloudflare and never in this repository. The Worker reads only `ADMIN_TOKEN` today.
 

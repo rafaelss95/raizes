@@ -9,23 +9,23 @@ export function accessDialogHtml(): string {
   return `
     <div class="access-content">
       <div class="access-head">
-        <h2 autofocus class="access-title" id="access-title" tabindex="-1">${accessTexts.title}</h2>
+        <h2 autofocus class="access-title" data-element="access-title" id="access-title" tabindex="-1">${accessTexts.title}</h2>
         <button aria-label="${accessTexts.close}" class="access-button" data-access-close data-shape="square" data-tone="secondary" type="button">
           <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
       <p class="access-note" id="access-note">${accessTexts.note}</p>
-      <form class="access-form" id="access-form" novalidate>
+      <form class="access-form" data-element="access-form" novalidate>
         <label class="access-label" for="access-email">${accessTexts.email}</label>
         <div class="access-row">
-          <input aria-describedby="access-hint access-status" autocapitalize="none" autocomplete="off" class="access-input" id="access-email" inputmode="email" maxlength="254" name="email" placeholder="${accessTexts.emailPlaceholder}" spellcheck="false" type="email" />
+          <input aria-describedby="access-hint access-status" autocapitalize="none" autocomplete="off" class="access-input" data-element="access-email" id="access-email" inputmode="email" maxlength="254" name="email" placeholder="${accessTexts.emailPlaceholder}" spellcheck="false" type="email" />
           <button class="access-button" data-tone="primary" type="submit">${accessTexts.allow}</button>
         </div>
         <p class="access-note" id="access-hint">${accessTexts.emailHint} ${accessTexts.allowNote}</p>
       </form>
-      <p aria-live="polite" class="access-status" id="access-status"></p>
+      <p aria-live="polite" class="access-status" data-element="access-status" id="access-status"></p>
       <h3 class="access-subtitle" id="access-list-title">${accessTexts.list}</h3>
-      <div id="access-emails">${messageHtml(accessTexts.loading)}</div>
+      <div data-element="access-emails">${messageHtml(accessTexts.loading)}</div>
     </div>`;
 }
 
@@ -36,7 +36,7 @@ export function confirmationHtml(text: string): string {
       <p class="access-note" id="access-confirm-text">${escapedHtml(text)}</p>
       <div class="access-actions">
         <button autofocus class="access-button" data-access-close data-tone="secondary" type="button">${accessTexts.cancel}</button>
-        <button class="access-button" data-tone="danger" id="access-confirm" type="button">${accessTexts.confirm}</button>
+        <button class="access-button" data-tone="danger" data-element="access-confirm" type="button">${accessTexts.confirm}</button>
       </div>
     </div>`;
 }

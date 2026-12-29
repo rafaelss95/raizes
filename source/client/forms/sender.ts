@@ -42,7 +42,7 @@ export function startSender(): void {
   document.addEventListener('click', (event) => {
     const button = closestElement(event, '.change-name');
     if (button != null) {
-      const form = button.id.replace(CHANGE_NAME_SUFFIX, '');
+      const form = (button.dataset.element ?? '').replace(CHANGE_NAME_SUFFIX, '');
       fillSender(form, viewerName(), false);
       focusSenderName(form);
     }

@@ -2,7 +2,7 @@ import { controlsCopy } from '#source/client/texts/controls-texts';
 
 export function selectElements(select: HTMLSelectElement, isSearchable: boolean): SelectElements {
   const label = select.getAttribute('aria-labelledby');
-  const button = selectButton(select.id, label);
+  const button = selectButton(select.dataset.element ?? select.id, label);
   const list = selectList(label);
   const popup = document.createElement('div');
   popup.className = 'select-popup';
@@ -26,10 +26,11 @@ function searchField(): HTMLInputElement {
   return search;
 }
 
-function selectButton(selectId: string, label: string | null): SelectButton {
+function selectButton(selectName: string, label: string | null): SelectButton {
   const element = document.createElement('button');
   element.className = 'select-button';
-  element.id = `${selectId}-button`;
+  element.dataset.element = `${selectName}-button`;
+  element.id = `${selectName}-button`;
   element.type = 'button';
   element.setAttribute('aria-expanded', 'false');
   element.setAttribute('aria-haspopup', 'listbox');

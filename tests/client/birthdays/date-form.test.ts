@@ -19,18 +19,18 @@ import { familyWithPerson } from '#tests/support/scene-family';
 
 const ANSWER_IN_MILLISECONDS = 1;
 const FOLDING_IN_MILLISECONDS = 300;
-const FORM = '#birthdays-body .date-form';
+const FORM = '[data-element="birthdays-body"] .date-form';
 const STATUS = `${FORM} [role="status"]`;
 const SUGGESTIONS_PATH = '/api/sugestoes';
 const last = { day: 31, month: 12 };
-const toldDate = { day: 14, month: 8, year: null };
+const toldDate = { day: 9, month: 2, year: null };
 
 function openForm(look: WholePageLook = {}): Mock<typeof fetch> {
   const { request } = openWholePage({
     ...look,
     stored: { [StorageKey.AUTHOR]: 'Ana', ...look.stored },
   });
-  controlMatching('#menu [data-opens="birthdays"]').fire('click');
+  controlMatching('[data-element="menu"] [data-opens="birthdays"]').fire('click');
   controlMatching('[data-by-date="father"]').fire('click');
   return request;
 }
@@ -79,14 +79,14 @@ test('keeps only digits and goes to the next field', () => {
   day.fire('input');
   expect(day).toHaveProperty('value', '1');
   expect(FakeElement.focused).toBe(day);
-  Object.assign(day, { value: '14' });
+  Object.assign(day, { value: '09' });
   day.fire('input');
   expect(FakeElement.focused).toBe(controlMatching(`${FORM} [name="month"]`));
 });
 
 test.each([
   { day: '32', field: 'day', month: '08', problem: invalidDayText(1, last.day) },
-  { day: '14', field: 'month', month: '13', problem: invalidMonthText(1, last.month) },
+  { day: '09', field: 'month', month: '13', problem: invalidMonthText(1, last.month) },
 ])('points at the field "$field" with a mistake', async ({ day, field, month, problem }) => {
   const request = openForm();
   await send(day, month);
@@ -100,7 +100,7 @@ test('asks for the name of who sends the date', async () => {
     family: familyWithPerson('child', { isPlaceholder: true }),
     stored: { [StorageKey.AUTHOR]: '' },
   });
-  await send('14', '08');
+  await send('09', '02');
   expect(controlMatching(STATUS).textContent).toBe(birthdaysCopy.senderMissing);
   expect(sentPaths(request)).not.toContain(SUGGESTIONS_PATH);
 });
@@ -108,11 +108,11 @@ test('asks for the name of who sends the date', async () => {
 test('sends the date and shows it on the list', async () => {
   const request = openForm();
   request.mockResolvedValueOnce(Response.json({ ok: true }));
-  await send('14', '08', '1970');
+  await send('09', '02', '1970');
   expect(sentPaths(request).at(-1)).toBe(SUGGESTIONS_PATH);
   expect(sentBody(request)).toStrictEqual({
     autor: 'Ana',
-    mensagem: birthdayMessageText('14/08/1970', true),
+    mensagem: birthdayMessageText('09/02/1970', true),
     pessoaId: 'father',
     pessoaNome: 'Beto Lago',
     tipo: 'pessoa',
@@ -130,7 +130,7 @@ test('fills the form with the date already told', async () => {
     isMotionReduced: true,
     stored: { [StorageKey.BIRTHDAYS]: JSON.stringify({ father: toldDate }) },
   });
-  expect(controlMatching(`${FORM} [name="day"]`)).toHaveProperty('value', '14');
+  expect(controlMatching(`${FORM} [name="day"]`)).toHaveProperty('value', '9');
   expect(controlMatching(`${FORM} [name="year"]`)).toHaveProperty('value', '');
   request.mockResolvedValueOnce(Response.json({ ok: true }));
   await send('15', '08');
@@ -159,7 +159,7 @@ test.each([
     await Promise.resolve();
     return answer();
   });
-  await send('14', '08');
+  await send('09', '02');
   expect(controlMatching(STATUS).textContent).toBe(problem);
   expect(openedPeople()).toStrictEqual(['father']);
   expect(readToldDates().size).toBe(0);

@@ -1,52 +1,65 @@
-<div aria-live="polite" class="toast" hidden id="toast" role="status"></div>
-<div class="notice" id="notice" role="status">
-  <span id="notice-text"></span><button hidden id="notice-undo" type="button">{page.undo}</button>
+<div aria-live="polite" class="toast" data-element="toast" hidden role="status"></div>
+<div class="notice" data-element="notice" role="status">
+  <span data-element="notice-text"></span
+  ><button data-element="notice-undo" hidden type="button">{page.undo}</button>
 </div>
 <div
   aria-labelledby="suggestion-title"
   aria-modal="true"
   class="suggestion-modal suggestion-form-dialog"
+  data-element="suggestion-modal"
   hidden
-  id="suggestion-modal"
   role="dialog"
 >
   <div class="suggestion-box form-box">
     <div class="dialog-head modal-head"><h2 id="suggestion-title">{page.suggest}</h2></div>
     <p class="hint">{page.suggestionHint}</p>
-    <form id="suggestion-form" novalidate>
+    <form data-element="suggestion-form" novalidate>
       <div class="suggestion-field sender-field">
         <span id="suggestion-sender-label">{page.yourName}</span
-        ><select aria-labelledby="suggestion-sender-label" id="suggestion-sender"></select>
+        ><select
+          aria-labelledby="suggestion-sender-label"
+          data-element="suggestion-sender"
+        ></select>
       </div>
-      <label class="other-sender" hidden id="suggestion-sender-other-field"
+      <label class="other-sender" data-element="suggestion-sender-other-field" hidden
         >{page.writeYourName}<input
           autocomplete="name"
           class="ui-input"
-          id="suggestion-sender-other"
+          data-element="suggestion-sender-other"
+          data-page-placeholder="{page.nameExample}"
           maxlength="80"
-          placeholder="{page.nameExample}"
           type="text"
       /></label>
       <div class="suggestion-field">
         <span id="suggestion-person-label">{page.aboutWhom}</span
-        ><select aria-labelledby="suggestion-person-label" id="suggestion-person"></select>
+        ><select
+          aria-labelledby="suggestion-person-label"
+          data-element="suggestion-person"
+        ></select>
       </div>
       <label
         >{page.suggestionQuestion}<textarea
           class="ui-textarea"
-          id="suggestion-message"
+          data-element="suggestion-message"
+          data-page-placeholder="{page.suggestionExample}"
           maxlength="2000"
-          placeholder="{page.suggestionExample}"
         ></textarea>
       </label>
       <div class="attachments">
         <input
           accept="image/*,application/pdf"
+          aria-labelledby="suggestion-attach"
+          data-element="suggestion-files"
           hidden
-          id="suggestion-files"
           multiple
           type="file"
-        /><button class="button suggestion-attach" id="suggestion-attach" type="button">
+        /><button
+          class="button suggestion-attach"
+          data-element="suggestion-attach"
+          id="suggestion-attach"
+          type="button"
+        >
           <svg
             aria-hidden="true"
             fill="none"
@@ -63,15 +76,22 @@
             /></svg
           ><span>{page.attach}</span></button
         ><span class="small">{page.attachHint}</span>
-        <ul id="suggestion-attachments"></ul>
+        <ul data-element="suggestion-attachments"></ul>
       </div>
-      <button class="change-name" hidden id="suggestion-change-name" type="button">
+      <button class="change-name" data-element="suggestion-change-name" hidden type="button">
         {page.changeName}
       </button>
-      <div aria-live="polite" class="suggestion-message" id="suggestion-status" role="status"></div>
+      <div
+        aria-live="polite"
+        class="suggestion-message"
+        data-element="suggestion-status"
+        role="status"
+      ></div>
       <div class="suggestion-actions">
-        <button class="button" id="suggestion-cancel" type="button">{page.cancel}</button
-        ><button class="button primary" id="suggestion-send" type="submit">{page.save}</button>
+        <button class="button" data-element="suggestion-cancel" type="button">{page.cancel}</button
+        ><button class="button primary" data-element="suggestion-send" type="submit">
+          {page.save}
+        </button>
       </div>
     </form>
   </div>
@@ -80,56 +100,66 @@
   aria-labelledby="hypothesis-title"
   aria-modal="true"
   class="suggestion-modal hypothesis-modal"
+  data-element="hypothesis-modal"
   hidden
-  id="hypothesis-modal"
   role="dialog"
 >
   <div class="suggestion-box form-box">
     <div class="dialog-head modal-head"><h2 id="hypothesis-title">{page.reviewHypothesis}</h2></div>
-    <div class="hypothesis-summary" id="hypothesis-summary">
-      <span class="hypothesis-branch" id="hypothesis-branch"></span
-      ><strong id="hypothesis-name"></strong
-      ><span class="hypothesis-meaning" id="hypothesis-meaning"></span>
+    <div class="hypothesis-summary" data-element="hypothesis-summary">
+      <span class="hypothesis-branch" data-element="hypothesis-branch"></span
+      ><strong data-element="hypothesis-name"></strong
+      ><span class="hypothesis-meaning" data-element="hypothesis-meaning"></span>
     </div>
     <p class="hint">{page.reviewBefore} {family.reviewerName} {page.reviewAfter}</p>
-    <form id="hypothesis-form" novalidate>
+    <form data-element="hypothesis-form" novalidate>
       <div class="suggestion-field sender-field">
         <span id="hypothesis-sender-label">{page.yourName}</span
-        ><select aria-labelledby="hypothesis-sender-label" id="hypothesis-sender"></select>
+        ><select
+          aria-labelledby="hypothesis-sender-label"
+          data-element="hypothesis-sender"
+        ></select>
       </div>
-      <label class="other-sender" hidden id="hypothesis-sender-other-field"
+      <label class="other-sender" data-element="hypothesis-sender-other-field" hidden
         >{page.writeYourName}<input
           autocomplete="name"
           class="ui-input"
-          id="hypothesis-sender-other"
+          data-element="hypothesis-sender-other"
+          data-page-placeholder="{page.nameExample}"
           maxlength="80"
-          placeholder="{page.nameExample}"
           type="text"
       /></label>
       <div class="suggestion-field">
         <span id="hypothesis-action-label">{page.hypothesisAction}</span
-        ><select aria-labelledby="hypothesis-action-label" id="hypothesis-action">
-          <option value="{wire.approve}">{page.approve}</option>
-          <option value="{wire.adjust}">{page.adjust}</option>
-          <option value="{wire.discard}">{page.rejectHypothesis}</option>
+        ><select aria-labelledby="hypothesis-action-label" data-element="hypothesis-action">
+          <option data-page-value="{wire.approve}">{page.approve}</option>
+          <option data-page-value="{wire.adjust}">{page.adjust}</option>
+          <option data-page-value="{wire.discard}">{page.rejectHypothesis}</option>
         </select>
       </div>
       <label
-        ><span id="hypothesis-detail-label">{page.hypothesisDetails}</span
+        ><span data-element="hypothesis-detail-label">{page.hypothesisDetails}</span
         ><textarea
           class="ui-textarea"
-          id="hypothesis-message"
+          data-element="hypothesis-message"
+          data-page-placeholder="{page.hypothesisExample}"
           maxlength="2000"
-          placeholder="{page.hypothesisExample}"
         ></textarea>
       </label>
-      <button class="change-name" hidden id="hypothesis-change-name" type="button">
+      <button class="change-name" data-element="hypothesis-change-name" hidden type="button">
         {page.changeName}
       </button>
-      <div aria-live="polite" class="suggestion-message" id="hypothesis-status" role="status"></div>
+      <div
+        aria-live="polite"
+        class="suggestion-message"
+        data-element="hypothesis-status"
+        role="status"
+      ></div>
       <div class="suggestion-actions">
-        <button class="button" id="hypothesis-cancel" type="button">{page.cancel}</button
-        ><button class="button primary" id="hypothesis-send" type="submit">{page.save}</button>
+        <button class="button" data-element="hypothesis-cancel" type="button">{page.cancel}</button
+        ><button class="button primary" data-element="hypothesis-send" type="submit">
+          {page.save}
+        </button>
       </div>
     </form>
   </div>

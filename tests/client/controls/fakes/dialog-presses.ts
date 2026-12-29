@@ -8,7 +8,7 @@ export function closingPresses(dialogId: string): ReadonlyArray<boolean> {
   const dialog = controlOf(dialogId);
   const presses = [
     (): void => {
-      controlMatching(`#${dialogId} [data-dismiss]`).fire('click');
+      controlMatching(`[data-element="${dialogId}"] [data-dismiss]`).fire('click');
     },
     (): void => {
       dialog.click();

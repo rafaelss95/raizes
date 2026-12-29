@@ -23,7 +23,9 @@ const SPACE_PATTERN = /\s+/gu;
 const review: Review = { hypothesis: null };
 
 export function startHypothesisForm(): void {
-  const rows = [...document.querySelectorAll<HTMLElement>('#hypotheses-modal .row')];
+  const rows = [
+    ...document.querySelectorAll<HTMLElement>('[data-element="hypotheses-modal"] .row'),
+  ];
   for (const [index, row] of rows.entries()) {
     addReviewButton(row, hypothesisOf(row, index));
   }
