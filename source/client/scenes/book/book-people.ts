@@ -58,26 +58,27 @@ export function lifeEvents(person: Person): ReadonlyArray<LifeEvent> {
 }
 
 export function personFacts(person: Person): ReadonlyArray<PersonFact> {
-  const { baptism = '', birthProof, deathProof, details = [], id, parentageProof, proof } = person;
-  const { registry = '', shortBirth, shortDeath = '' } = person;
-  const birth = person.birth ?? shortBirth.replace(cardCopy.birthPrefix, '');
+  const { baptism = '', details = [], proof } = person;
+  const { baptismProof, deathProof, marriageProof } = person;
+  const { registry = '', shortDeath = '' } = person;
   const facts = [
     { label: bookTexts.registry, proof, text: registry },
-    { label: birthLabel(person), proof: birthProof ?? proof, text: birth },
-    { label: bookTexts.baptism, proof, text: baptism },
-    { label: bookTexts.marriage, proof, text: marriageOf(person) },
+    birthFact(person),
+    { label: bookTexts.baptism, proof: baptismProof ?? proof, text: baptism },
+    { label: bookTexts.marriage, proof: marriageProof ?? proof, text: marriageOf(person) },
     { label: bookTexts.death, proof: deathProof ?? proof, text: person.death ?? shortDeath },
     details.map(({ label, text }) => ({ label, proof, text })),
   ].flat();
-  const relatives = [
-    { label: bookTexts.parents, proof: parentageProof ?? proof, text: namesOf(parentIds(id)) },
-    { label: bookTexts.spouse, proof, text: namesOf(partnerIds(id)) },
-    { label: bookTexts.children, proof, text: namesOf(childIds(id)) },
-  ];
   return [
     facts.filter(({ text }) => printableTexts([text]).length > 0),
-    relatives.filter(({ text }) => text.length > 0),
+    relativeFacts(person),
   ].flat();
+}
+
+function birthFact(person: Person): PersonFact {
+  const { birthProof, proof, shortBirth } = person;
+  const text = person.birth ?? shortBirth.replace(cardCopy.birthPrefix, '');
+  return { label: birthLabel(person), proof: birthProof ?? proof, text };
 }
 
 function childBirth(id: string): ReadonlyArray<DatedText> {
@@ -96,6 +97,14 @@ function namesOf(ids: ReadonlyArray<string>): string {
     return isPlaceholder === true ? [] : [name];
   });
   return names.join(NAME_SEPARATOR);
+}
+
+function relativeFacts({ id, parentageProof, proof }: Person): ReadonlyArray<PersonFact> {
+  return [
+    { label: bookTexts.parents, proof: parentageProof ?? proof, text: namesOf(parentIds(id)) },
+    { label: bookTexts.spouse, proof, text: namesOf(partnerIds(id)) },
+    { label: bookTexts.children, proof, text: namesOf(childIds(id)) },
+  ].filter(({ text }) => text.length > 0);
 }
 
 function startYear(text: string): number | null {

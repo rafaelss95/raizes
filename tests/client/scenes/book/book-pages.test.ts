@@ -1,8 +1,10 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { Family, Person } from '#source/client/family/family-types';
 import { setViewer } from '#source/client/app/viewer';
+import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { createdBook } from '#source/client/scenes/book/book-pages';
+import { personFacts } from '#source/client/scenes/book/book-people';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import {
   bookTexts,
@@ -21,7 +23,7 @@ import { tinyJpeg } from '#tests/support/tiny-jpeg';
 
 const every = new Set(Object.values(BookPart));
 const changes = new Map<string, Partial<Person>>([
-  ['aunt', { birth: '05/06/1980, Porto' }],
+  ['aunt', { birth: '05/06/1980, Porto', searchNames: ['Nina Lago', 'Lulu'] }],
   ['child', { birth: '02/03/2001, Porto' }],
   [
     'grandfather',
@@ -87,6 +89,22 @@ test('tells the life of who died', async () => {
   expect(text).not.toContain(childBornText('Beto'));
 });
 
+test('shows the proof of each fact', async () => {
+  changes.set('grandmother', {
+    baptism: '1932, Old church',
+    baptismProof: Proof.ORIGINAL,
+    isDeceased: true,
+    marriage: '05/05/1950, Vale',
+    marriageProof: Proof.INDEXED,
+    proof: Proof.BOOK,
+  });
+  await writtenPages();
+  const facts = personFacts(personOf('grandmother'));
+  const proofs = new Map(facts.map(({ label, proof }) => [label, proof]));
+  expect(proofs.get(bookTexts.baptism)).toBe(Proof.ORIGINAL);
+  expect(proofs.get(bookTexts.marriage)).toBe(Proof.INDEXED);
+});
+
 test('writes only the name of who is alive', async () => {
   const pages = await writtenPages();
   const text = pages.join('\n');
@@ -103,6 +121,8 @@ test.each([
   { change: { people: ['aunt'] }, reason: 'lists someone alive' },
   { change: { modernText: 'With [Eva|aunt].' }, reason: 'marks someone alive' },
   { change: { modernText: 'Fabio Serra read it.' }, reason: 'names someone alive' },
+  { change: { modernText: 'Nina Lago read it.' }, reason: 'has another name of someone alive' },
+  { change: { modernText: 'Then Lulu read it.' }, reason: 'has a nickname of someone alive' },
 ])('leaves out a document that $reason', async ({ change }) => {
   const documents = [{ ...sampleDocument, ...change }];
   const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), bookFamily({ documents }));

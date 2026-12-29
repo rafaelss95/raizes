@@ -70,13 +70,14 @@ function livingMentionPatterns(): MentionPatterns {
   return {
     deceased: namesPattern(deceasedNames, 'gu'),
     given: namesPattern(
-      living.map(({ id }) => firstName(id)),
+      living.flatMap((person) => [firstName(person.id), shortNames(person)].flat()),
       'u',
     ),
     whole: namesPattern(
-      living.flatMap(({ name }) =>
-        wholeNames([name, name.split(' ').slice(0, SHORT_NAME_WORD_COUNT).join(' ')]),
-      ),
+      living.flatMap((person) => {
+        const shortName = person.name.split(' ').slice(0, SHORT_NAME_WORD_COUNT).join(' ');
+        return wholeNames([searchedNames(person), shortName].flat());
+      }),
       'u',
     ),
   };
@@ -93,6 +94,10 @@ function namesPattern(names: ReadonlyArray<string>, flags: string): RegExp {
   return choices.length === 0
     ? new RegExp(NOTHING, flags)
     : new RegExp(`(?<!${LETTER})(?:${choices.join('|')})(?!${LETTER})`, flags);
+}
+
+function shortNames(person: Person): ReadonlyArray<string> {
+  return searchedNames(person).filter((name) => name.length > 0 && !name.includes(' '));
 }
 
 function wholeNames(names: ReadonlyArray<string>): ReadonlyArray<string> {
