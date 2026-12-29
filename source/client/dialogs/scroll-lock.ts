@@ -12,9 +12,11 @@ const lockProperties = {
 const lockingDialogIds = [
   'book-modal',
   'confirm-modal',
+  'dates-modal',
   'hypotheses-modal',
   'hypothesis-modal',
   'notifications-modal',
+  'research-modal',
   'sources-modal',
   'suggestion-modal',
   'suggestions-modal',
