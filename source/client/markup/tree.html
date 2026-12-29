@@ -348,7 +348,13 @@
               <span class="dot proof-dot-document"></span
               ><span class="legend-filter-text">{page.legendDocument}</span>
             </button>
-            <button aria-pressed="false" class="legend-filter" data-filter="indexed" type="button">
+            <button
+              aria-pressed="false"
+              class="legend-filter legend-indexed"
+              data-filter="indexed"
+              data-in-use="{family.hasIndexedPeople}"
+              type="button"
+            >
               <span class="dot proof-dot-indexed"></span
               ><span class="legend-filter-text">{page.legendIndexed}</span>
             </button>
@@ -392,7 +398,9 @@
             <span class="legend-side"
               ><span class="dot side-dot-mother"></span><span>{family.motherBranches}</span></span
             >
-            <span><span class="dashed-line"></span> {page.legendDashedLine}</span>
+            <span class="legend-indexed" data-in-use="{family.hasIndexedPeople}"
+              ><span class="dashed-line"></span> {page.legendDashedLine}</span
+            >
             <span><span class="solid-line"></span> {page.legendUnion}</span>
           </div>
         </div>

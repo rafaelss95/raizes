@@ -6,6 +6,7 @@ export const kinshipCopy = {
     { feminine: 'Bisavó', masculine: 'Bisavô', neutral: 'Bisavô/Bisavó' },
     { feminine: 'Trisavó', masculine: 'Trisavô', neutral: 'Trisavô/Trisavó' },
     { feminine: 'Tetravó', masculine: 'Tetravô', neutral: 'Tetravô/Tetravó' },
+    { feminine: 'Pentavó', masculine: 'Pentavô', neutral: 'Pentavô/Pentavó' },
   ],
   aunts: [
     { feminine: 'Tia', masculine: 'Tio', neutral: 'Tio/Tia' },
@@ -21,6 +22,7 @@ export const kinshipCopy = {
     { feminine: 'Bisneta', masculine: 'Bisneto', neutral: 'Bisneto(a)' },
     { feminine: 'Trineta', masculine: 'Trineto', neutral: 'Trineto(a)' },
     { feminine: 'Tetraneta', masculine: 'Tetraneto', neutral: 'Tetraneto(a)' },
+    { feminine: 'Pentaneta', masculine: 'Pentaneto', neutral: 'Pentaneto(a)' },
   ],
   distantAncestor: (depth: number): string => `Ascendente de ${depth}ª geração`,
   distantAunt: (word: string, degree: number): string => `${word} de ${degree}º grau`,

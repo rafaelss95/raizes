@@ -11,16 +11,21 @@ test.each([
   ['line-2', 'Pai'],
   ['line-9', 'Bisavó'],
   ['line-32', 'Tetravô'],
-  ['line-64', 'Ascendente de 6ª geração'],
+  ['line-64', 'Pentavô'],
 ])('names the ancestor %s', (id, label) => {
   expect(bloodKinship('line-1', id)).toBe(label);
+});
+
+test('names an ancestor beyond the known words by the generation', () => {
+  expect(bloodKinship('first-child', 'line-64')).toBe('Ascendente de 7ª geração');
 });
 
 test.each([
   ['first-child', 'Filha'],
   ['grandchild', 'Neto'],
   ['fourth-below', 'Tetraneta'],
-  ['fifth-below', 'Descendente de 6ª geração'],
+  ['fifth-below', 'Pentaneta'],
+  ['sixth-below', 'Descendente de 7ª geração'],
 ])('names the descendant %s', (id, label) => {
   expect(bloodKinship('line-1', id)).toBe(label);
 });

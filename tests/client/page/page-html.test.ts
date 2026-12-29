@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
 import { familyOrNull } from '#source/client/family/family-file';
+import { Proof } from '#source/client/family/family-types';
 import { pageHtml } from '#source/client/page/page-html';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { MissingTextError } from '#source/errors/missing-text-error';
@@ -44,6 +45,20 @@ test('gives an element of the page the attributes written for it', () => {
   expect(filled('<img data-page-alt="{family.description}" data-page-title="Lago" />')).toBe(
     '<img alt="The &quot;Lago&quot; &amp; others" title="Lago" />',
   );
+});
+
+test.each([
+  { isInUse: 'false', proof: Proof.FAMILY },
+  { isInUse: 'true', proof: Proof.INDEXED },
+])('tells whether anyone has the proof $proof as an indexed record', ({ isInUse, proof }) => {
+  const people = sampleFamily.people.map((person) =>
+    Object.assign(structuredClone(person), { proof }),
+  );
+  const html = pageHtml('<p data-in-use={family.hasIndexedPeople}></p>', new Map(), {
+    ...family,
+    people,
+  });
+  expect(html).toBe(`<p data-in-use="${isInUse}"></p>`);
 });
 
 test('stops at a text that does not exist', () => {

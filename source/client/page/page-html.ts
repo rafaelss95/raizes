@@ -5,7 +5,7 @@ import type {
   SourceGroup,
   SourceLink,
 } from '#source/client/family/family-types';
-import { FamilySide } from '#source/client/family/family-types';
+import { FamilySide, Proof } from '#source/client/family/family-types';
 import { escapedHtml } from '#source/client/page/dom';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { MissingTextError } from '#source/errors/missing-text-error';
@@ -81,6 +81,10 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
     ['family.data', JSON.stringify(family).replaceAll('<', String.raw`\u003c`)],
     ['family.description', family.description],
     ['family.fatherBranches', branchNames(branches, FamilySide.FATHER)],
+    [
+      'family.hasIndexedPeople',
+      String(family.people.some((person) => person.proof === Proof.INDEXED)),
+    ],
     ['family.hypotheses', hypotheses.map((hypothesis) => hypothesisHtml(hypothesis)).join('')],
     ['family.motherBranches', branchNames(branches, FamilySide.MOTHER)],
     ['family.reviewerName', family.reviewerName],

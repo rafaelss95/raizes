@@ -2,6 +2,7 @@ import type { Mock } from 'vitest';
 import { vi } from 'vitest';
 import type { PageActions } from '#source/client/app/page-actions';
 import type { ControlsPageLook } from '#tests/client/controls/fakes/controls-page';
+import { watchWindows } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { loadStartPerson } from '#source/client/app/start-person';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
@@ -45,6 +46,7 @@ export function startSampleControls({
   showControlsPage(look);
   setFamily(sampleFamily);
   resetViewState(hostname, linkedPersonId);
+  watchWindows(vi.fn<() => void>());
   const actions = stubbedActions();
   registerPageActions(actions);
   startControls();

@@ -94,6 +94,10 @@
   display: none;
 }
 
+.legend-indexed[data-in-use='false'] {
+  display: none;
+}
+
 .legend-passive {
   pointer-events: none;
 }

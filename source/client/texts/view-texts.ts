@@ -14,6 +14,7 @@ const descendantGenerations = [
   { heading: 'Geração dos bisnetos', link: 'Bisnetos' },
   { heading: 'Geração dos trinetos', link: 'Trinetos' },
   { heading: 'Geração dos tetranetos', link: 'Tetranetos' },
+  { heading: 'Geração dos pentanetos', link: 'Pentanetos' },
 ];
 const elderGenerations = [
   { heading: 'Geração dos pais', link: 'Pais' },
@@ -21,6 +22,7 @@ const elderGenerations = [
   { heading: 'Geração dos bisavós', link: 'Bisavós' },
   { heading: 'Geração dos trisavós', link: 'Trisavós' },
   { heading: 'Geração dos tetravós', link: 'Tetravós' },
+  { heading: 'Geração dos pentavós', link: 'Pentavós' },
 ];
 const married: GenderWords = { feminine: 'casada', masculine: 'casado', neutral: 'casado(a)' };
 const pluralWords = new Map([
