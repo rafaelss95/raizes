@@ -1,0 +1,117 @@
+import type { Person } from '#source/client/family/family-types';
+import { viewState } from '#source/client/app/view-state';
+import { cardYears } from '#source/client/family/card-dates';
+import { countWithWord } from '#source/client/family/count-words';
+import { personOf } from '#source/client/family/family-store';
+import { FamilySide } from '#source/client/family/family-types';
+import { kinshipLabel } from '#source/client/family/kinship';
+import { monogramHtml } from '#source/client/family/monogram';
+import { nameWithSurname, shortPersonName } from '#source/client/family/names';
+import { areFormerSpouses, childIds, partnerIds } from '#source/client/family/relatives';
+import { escapedHtml } from '#source/client/page/dom';
+import { viewCopy } from '#source/client/texts/view-texts';
+import { trailTo } from '#source/client/views/family-trail';
+import { halfSiblingLabel, siblingGroup, sortedByAge } from '#source/client/views/siblings';
+import { unionText } from '#source/client/views/union-words';
+
+const MANY_NEIGHBORS = 3;
+const NEIGHBORS_BESIDE = 3;
+const ROW_CHILDREN = 4;
+
+export function portraitHtml(id: string): string {
+  const person = personOf(id);
+  return `<div class="portrait">${trailHtml(id) ?? ''}<div class="parents">${parentHtml(person, FamilySide.FATHER)}${parentHtml(person, FamilySide.MOTHER)}</div>${siblingsHtml(id)}${centerHtml(person)}${childrenHtml(id) ?? ''}</div>`;
+}
+
+function centerHtml(person: Person): string {
+  const facts = [cardYears(person), person.place ?? ''].filter((fact) => fact.length > 0);
+  return `<article class="center"><em>${escapedHtml(kinshipLabel(viewState.rootId, person.id))}</em><h2>${escapedHtml(person.name)}</h2><span class="when">${escapedHtml(facts.join(' · '))}</span>${partnersHtml(person.id)}<button class="see-person" type="button" data-person-row="${person.id}">${viewCopy.seePerson}</button></article>`;
+}
+
+function childrenHtml(id: string): string | null {
+  const children = sortedByAge(childIds(id));
+  if (children.length === 0) {
+    return null;
+  }
+  const isInRow = children.length <= ROW_CHILDREN;
+  const count = escapedHtml(countWithWord(children, ...viewCopy.children));
+  const figures = children.map((child) => figureHtml(child, 'child', kinshipOf(child)));
+  return `<div class="children ${isInRow ? 'in-row' : 'in-grid'}">${isInRow ? '' : `<h3>${count}</h3>`}<div>${figures.join('')}</div></div>`;
+}
+
+function figureHtml(id: string, className: string, note: string): string {
+  const person = personOf(id);
+  const noteHtml = note.length === 0 ? '' : `<em>${escapedHtml(note)}</em>`;
+  return `<button class="figure ${className}" type="button" data-focus="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<b>${escapedHtml(shortPersonName(person))}</b>${noteHtml}<small>${escapedHtml(cardYears(person))}</small></button>`;
+}
+
+function kinshipOf(id: string): string {
+  return kinshipLabel(viewState.rootId, id);
+}
+
+function parentHtml(person: Person, side: FamilySide): string {
+  const parentId = person[side];
+  return parentId == null
+    ? vacancyHtml(person.id, viewCopy[side])
+    : figureHtml(parentId, side, kinshipOf(parentId));
+}
+
+function partnersHtml(id: string): string {
+  const partners = partnerIds(id).toSorted(
+    (one, other) => Number(areFormerSpouses(id, one)) - Number(areFormerSpouses(id, other)),
+  );
+  return partners
+    .map(
+      (partner) =>
+        `<p class="partner-line">${unionText(id, partner)}<button type="button" data-focus="${partner}" title="${escapedHtml(personOf(partner).name)}">${escapedHtml(nameWithSurname(partner))}</button></p>`,
+    )
+    .join('');
+}
+
+function pointsHtml(place: number, count: number): string | null {
+  if (count === 1) {
+    return null;
+  }
+  const points = [...Array.from({ length: count }).keys()].map(
+    (index) => `<i${index === place ? ' class="here"' : ''}></i>`,
+  );
+  return `<div class="points" aria-label="${viewCopy.siblingPlace(place + 1, count)}">${points.join('')}</div>`;
+}
+
+function siblingsHtml(id: string): string {
+  const siblings = siblingGroup(id);
+  const place = siblings.indexOf(id);
+  const before = siblings.slice(Math.max(0, place - NEIGHBORS_BESIDE), place);
+  const after = siblings.slice(place + 1, place + 1 + NEIGHBORS_BESIDE);
+  const following = siblings.length - place - 1;
+  const neighborHtml = (sibling: string, distance: number): string =>
+    figureHtml(sibling, `neighbor distance-${distance}`, halfSiblingLabel(id, sibling));
+  const classes = [
+    'siblings',
+    before.length > 0 ? 'has-before' : '',
+    after.length > 0 ? 'has-after' : '',
+    place > 1 ? 'more-before' : '',
+    following > 1 ? 'more-after' : '',
+    place > MANY_NEIGHBORS ? 'many-before' : '',
+    following > MANY_NEIGHBORS ? 'many-after' : '',
+  ].filter((className) => className.length > 0);
+  return `<div class="${classes.join(' ')}" style="--before-count:${before.length};--after-count:${after.length}"><div class="side before">${before.map((sibling, index) => neighborHtml(sibling, before.length - index)).join('')}</div><div class="middle">${monogramHtml(id, 'larger')}${pointsHtml(place, siblings.length) ?? ''}</div><div class="side after">${after.map((sibling, index) => neighborHtml(sibling, index + 1)).join('')}</div></div>`;
+}
+
+function trailHtml(id: string): string | null {
+  const steps = trailTo(viewState.rootId, id);
+  if (steps.length === 1) {
+    return null;
+  }
+  const links = steps.map((step, index) => {
+    const label = escapedHtml(kinshipOf(step));
+    return index === steps.length - 1
+      ? `<b aria-current="true">${label}</b>`
+      : `<button type="button" data-focus="${step}">${label}</button><span aria-hidden="true">&rsaquo;</span>`;
+  });
+  return `<nav class="trail" aria-label="${viewCopy.trail}">${links.join('')}</nav>`;
+}
+
+function vacancyHtml(id: string, word: string): string {
+  return `<button class="figure empty" type="button" data-suggest="${id}"><span class="monogram" aria-hidden="true">?</span><b>${word}</b><em>${viewCopy.suggest}</em></button>`;
+}

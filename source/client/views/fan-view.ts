@@ -1,0 +1,108 @@
+import type { FanLayout } from '#source/client/views/fan-layout';
+import { pageAction } from '#source/client/app/page-actions';
+import { viewState } from '#source/client/app/view-state';
+import { treeArea } from '#source/client/controls/drawer-space';
+import { worldElement } from '#source/client/page/areas';
+import { elementOf } from '#source/client/page/dom';
+import { fanSvg } from '#source/client/tree/fan/fan-drawing';
+import { viewTransform } from '#source/client/tree/layout-store';
+import { applyViewTransform, setFanFrame } from '#source/client/tree/viewport';
+import { HALF } from '#source/client/views/center';
+import { fanFamilies, fanFamiliesHtml, toggleFanFamily } from '#source/client/views/fan-families';
+import { fanLayout, sizeText } from '#source/client/views/fan-layout';
+import { drawnFan, setDrawnFan } from '#source/client/views/fan-store';
+
+const FAMILIES_ID = 'fan-families';
+const FAMILIES_PIXELS = 52;
+const TOP_PIXELS = 8;
+const treeClasses = ['canopy', 'lines', 'far', 'tree-mode'];
+
+export { clearFanFamily, isFanFamilyChosen } from '#source/client/views/fan-families';
+
+export function frameFan(): void {
+  const { height, width } = treeArea();
+  const fan = drawnFan();
+  if (width === 0 || fan == null) {
+    return;
+  }
+  if (fan.measuredSize !== sizeText(treeArea())) {
+    renderFan(true);
+    return;
+  }
+  const { isUpright, worldHeight, worldWidth } = fan;
+  viewTransform.scale = 1;
+  viewTransform.x = isUpright ? 0 : (width - worldWidth) * HALF;
+  viewTransform.y = isUpright
+    ? (height - worldHeight) * HALF
+    : Math.max(TOP_PIXELS, (height - FAMILIES_PIXELS - worldHeight) * HALF);
+  applyViewTransform(true);
+}
+
+export function highlightFanFamilies(): void {
+  const { grandparents, litIds } = fanFamilies();
+  const isEveryone = litIds.length === grandparents.length;
+  const quarters = drawnFan()?.grandparents ?? [];
+  for (const slice of worldElement().querySelectorAll<SVGElement>('.fan-slice')) {
+    const ids = (slice.dataset.quarters ?? '').split(' ').map((index) => quarters[Number(index)]);
+    const isLit = isEveryone || ids.some((id) => id != null && litIds.includes(id));
+    slice.classList.toggle('dimmed', !isLit);
+  }
+  for (const button of familiesElement().querySelectorAll('button')) {
+    const { grandparent } = button.dataset;
+    const isPressed = grandparent != null && litIds.includes(grandparent);
+    button.setAttribute('aria-pressed', String(isPressed));
+  }
+}
+
+export function highlightSector(): void {
+  for (const sector of worldElement().querySelectorAll<SVGElement>('.sector')) {
+    const { id } = sector.dataset;
+    const isSelected = id != null && id === viewState.selectedId;
+    sector.classList.toggle('selected', isSelected);
+    if (isSelected) {
+      const slice = sector.closest('.fan-slice') ?? sector;
+      slice.parentNode?.append(slice);
+    }
+  }
+}
+
+export function renderFan(shouldRefit: boolean): void {
+  const layout = fanLayout(viewState.rootId);
+  setDrawnFan(layout);
+  drawFan(layout);
+  highlightFanFamilies();
+  highlightSector();
+  if (shouldRefit) {
+    frameFan();
+  } else {
+    applyViewTransform(false);
+  }
+}
+
+export function startFanView(): void {
+  setFanFrame(frameFan);
+  familiesElement().addEventListener('click', ({ target }) => {
+    const button = target instanceof Element ? target.closest('button') : null;
+    const grandparent = button?.dataset.grandparent;
+    if (grandparent == null) {
+      return;
+    }
+    toggleFanFamily(grandparent);
+    pageAction('syncControls')();
+    highlightFanFamilies();
+    pageAction('updateFiltersBadge')();
+  });
+}
+
+function drawFan(layout: FanLayout): void {
+  const world = worldElement();
+  world.classList.remove(...treeClasses);
+  world.style.width = `${layout.worldWidth}px`;
+  world.style.height = `${layout.worldHeight}px`;
+  world.innerHTML = fanSvg(layout);
+  familiesElement().innerHTML = fanFamiliesHtml(layout.grandparents);
+}
+
+function familiesElement(): HTMLElement {
+  return elementOf(FAMILIES_ID, HTMLElement);
+}

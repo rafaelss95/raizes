@@ -1,0 +1,87 @@
+import { viewState } from '#source/client/app/view-state';
+import { allBranchIds, branchesOf, branchName } from '#source/client/family/branches';
+import { family, personOf } from '#source/client/family/family-store';
+import { splitName } from '#source/client/family/names';
+import { escapedHtml } from '#source/client/page/dom';
+import { viewCopy } from '#source/client/texts/view-texts';
+import { grandparentColor } from '#source/client/tree/fan/fan-colors';
+import { drawnFan } from '#source/client/views/fan-store';
+import { isFanView } from '#source/client/views/shown-view';
+
+const lit: LitFamilies = { grandparents: [] };
+
+export function clearFanFamily(): void {
+  lit.grandparents = [];
+}
+
+export function fanFamilies(): FanFamilies {
+  const grandparents = (drawnFan()?.grandparents ?? []).filter((id) => id != null);
+  const isByBranch =
+    grandparents.length > 0 && grandparents.every((id) => basePersonBranches(id).length > 0);
+  const chosen = grandparents.filter((id) => lit.grandparents.includes(id));
+  const candidates = isByBranch || chosen.length === 0 ? grandparents : chosen;
+  const { branches } = viewState;
+  const isComplete = branches.length === allBranchIds().length;
+  const litIds = candidates.filter((id) => {
+    const own = isByBranch ? basePersonBranches(id) : (branchesOf(id) ?? []);
+    return isComplete || own.some((branch) => branches.includes(branch));
+  });
+  return { grandparents, isByBranch, litIds };
+}
+
+export function fanFamiliesHtml(grandparents: ReadonlyArray<string | null>): string {
+  let order = 0;
+  return grandparents
+    .map((id, index) => {
+      if (id == null) {
+        return null;
+      }
+      const button = `<button type="button" data-grandparent="${id}" style="--color:${grandparentColor(index)};--order:${order}"><i></i>${escapedHtml(familyName(id))}</button>`;
+      order += 1;
+      return button;
+    })
+    .join('');
+}
+
+export function isFanFamilyChosen(): boolean {
+  if (!isFanView() || drawnFan() == null) {
+    return false;
+  }
+  const { grandparents, isByBranch } = fanFamilies();
+  return !isByBranch && grandparents.some((id) => lit.grandparents.includes(id));
+}
+
+export function toggleFanFamily(id: string): void {
+  const { grandparents, isByBranch, litIds } = fanFamilies();
+  const toggled = litIds.includes(id) ? litIds.filter((other) => other !== id) : [...litIds, id];
+  const next = toggled.length > 0 ? toggled : grandparents;
+  const isEveryone = next.length === grandparents.length;
+  if (isByBranch) {
+    viewState.branches = allBranchIds().filter(
+      (branch) => isEveryone || next.some((other) => basePersonBranches(other).includes(branch)),
+    );
+    return;
+  }
+  lit.grandparents = isEveryone ? [] : next;
+  viewState.branches = allBranchIds();
+}
+
+function basePersonBranches(id: string): ReadonlyArray<string> {
+  const { branches } = family();
+  return branches.flatMap((branch) => (branch.basePeople.includes(id) ? [branch.id] : []));
+}
+
+function familyName(id: string): string {
+  const [branch] = basePersonBranches(id);
+  const { givenName, surname } = splitName(personOf(id));
+  const names = [branch == null ? '' : branchName(branch), viewCopy.withoutParticle(surname)];
+  return names.find((name) => name.length > 0) ?? givenName;
+}
+
+export type FanFamilies = {
+  grandparents: ReadonlyArray<string>;
+  isByBranch: boolean;
+  litIds: ReadonlyArray<string>;
+};
+
+type LitFamilies = { grandparents: ReadonlyArray<string> };
