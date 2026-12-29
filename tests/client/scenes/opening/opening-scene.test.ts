@@ -1,0 +1,126 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+import { setViewer } from '#source/client/app/viewer';
+import { setFamily } from '#source/client/family/family-store';
+import { limbColor, SceneSide } from '#source/client/scenes/opening/night-colors';
+import { openingNarration } from '#source/client/scenes/opening/opening-narration';
+import { placedAncestors } from '#source/client/scenes/opening/opening-placement';
+import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
+import {
+  endingAt,
+  litnessAt,
+  openingGlowOpacity,
+  openingView,
+} from '#source/client/scenes/opening/opening-view';
+import {
+  ancestorCountText,
+  descendantCountText,
+  Greeting,
+  greetingText,
+  openingTexts,
+  unknownAncestorsText,
+} from '#source/client/texts/opening-texts';
+import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
+
+const stage = { footer: 200, height: 800, top: 58, width: 1000 } as const;
+
+beforeEach(() => {
+  vi.stubGlobal('document', { createElement: () => ({ getContext: (): null => null }) });
+  setFamily(sceneFamily);
+  setViewer(null);
+});
+
+test('places the father side on the left and the mother side on the right', () => {
+  const people = placedAncestors('child');
+  expect(people.map(({ id }) => id)).toStrictEqual([
+    'child',
+    'father',
+    'grandfather',
+    'grandmother',
+    'mother',
+  ]);
+  const [child, father] = people;
+  expect(child?.side).toBe(SceneSide.ROOT);
+  expect(father?.x).toBeLessThan(0);
+  expect(people.at(-1)?.x).toBeGreaterThan(0);
+  expect(child?.endCount).toBe(3);
+});
+
+test('leans a lone parent to its side', () => {
+  setFamily(familyWithPerson('child', { mother: '' }));
+  const [, father] = placedAncestors('child');
+  expect(father?.x).toBe(-16);
+  setFamily(familyWithPerson('child', { father: '' }));
+  const [, mother] = placedAncestors('child');
+  expect(mother?.x).toBe(16);
+});
+
+test('builds the tree generation by generation', () => {
+  const scene = buildOpeningScene('child', stage);
+  expect(scene.depth).toBe(2);
+  expect(scene.boxes).toHaveLength(3);
+  expect(scene.nodes.filter(({ limb }) => limb.length > 0)).toHaveLength(4);
+  expect(scene.leaves.length).toBeGreaterThan(100);
+  expect(scene.arrival).toBeGreaterThan(scene.light);
+  expect(buildOpeningScene('child', stage)).toStrictEqual(scene);
+});
+
+test('surrounds a person without known parents with leaves', () => {
+  const scene = buildOpeningScene('grandfather', stage);
+  expect(scene.depth).toBe(0);
+  expect(scene.leaves).toHaveLength(64);
+  expect(scene.descendantCount).toBe(3);
+  expect(litnessAt(scene, 0, 99)).toBe(0);
+});
+
+test('keeps the whole tree on the screen', () => {
+  const scene = buildOpeningScene('child', stage);
+  const { placed } = openingView(scene, scene.arrival, stage);
+  for (const node of scene.nodes) {
+    const { x, y } = placed(node);
+    expect(x).toBeGreaterThan(0);
+    expect(x).toBeLessThan(stage.width);
+    expect(y).toBeGreaterThan(stage.top);
+    expect(y).toBeLessThan(stage.height - stage.footer);
+  }
+});
+
+test('lights the tree at the end', () => {
+  const scene = buildOpeningScene('child', stage);
+  expect(endingAt(scene, 0)).toBe(0);
+  expect(endingAt(scene, scene.arrival + 1)).toBe(1);
+  expect(openingGlowOpacity(scene, scene.arrival + 3)).toBeCloseTo(1);
+  expect(litnessAt(scene, 0, scene.arrival + 1)).toBe(1);
+  expect(limbColor(0)).toBe('rgb(150,118,88)');
+  expect(limbColor(1)).toBe('rgb(236,200,140)');
+});
+
+test('tells the story from the greeting to the end', () => {
+  const scene = buildOpeningScene('child', stage);
+  expect(openingNarration(scene, 0).caption).toBe('');
+  const greeting = openingNarration(scene, 0.7);
+  expect(greeting.caption).toBe(greetingText('Ana Clara', Greeting.NAME));
+  expect(greeting.isTelling).toBe(false);
+  const end = openingNarration(scene, scene.arrival + 2);
+  expect(end.ancestorCount).toBe(4);
+  expect(end.sentence).toBe(ancestorCountText(4, 'Ana Clara'));
+  expect(end.isReady).toBe(true);
+  expect(end.extra).toBe('');
+});
+
+test('greets the viewer and names each generation', () => {
+  setViewer('child');
+  const scene = buildOpeningScene('child', stage);
+  expect(openingNarration(scene, 0.7).caption).toBe(greetingText('Ana Clara', Greeting.VIEWER));
+  const second = scene.nodes.find(({ id }) => id === 'mother');
+  const first = Number(second?.appearsAt);
+  expect(openingNarration(scene, first).extra).toBe('seus pais');
+  expect(openingNarration(scene, first).sentence).toBe(ancestorCountText(2, openingTexts.you));
+});
+
+test('counts the descendants of a person without known parents', () => {
+  const scene = buildOpeningScene('grandfather', stage);
+  const end = openingNarration(scene, scene.arrival + 2);
+  expect(end.ancestorCount).toBeNull();
+  expect(end.sentence).toBe(unknownAncestorsText('Gil'));
+  expect(end.extra).toBe(descendantCountText(3));
+});

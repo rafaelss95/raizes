@@ -1,0 +1,177 @@
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { isHidden } from '#source/client/context-menu/hidden';
+import { showPerson } from '#source/client/context-menu/show-person';
+import { SPRING_EASING } from '#source/client/motion/easing';
+import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import {
+  drawTimeline,
+  followTimeline,
+  timelineRoot,
+  timelineScroll,
+  timelineYears,
+} from '#source/client/scenes/timeline/timeline-root';
+import { timelineHtml } from '#source/client/scenes/timeline/timeline-rows';
+
+const RESIZE_TOLERANCE = 1;
+const state: TimelineState = { focusBeforeOpening: null, observer: null, request: null };
+
+export function startTimeline(): void {
+  registerPageActions({ closeTimeline, openTimeline });
+  timelineScroll().addEventListener('scroll', followScroll, { passive: true });
+  elementOf('timeline-close', HTMLElement).addEventListener('click', closeTimeline);
+  timelineYears().addEventListener('click', onYearsClick);
+  document.addEventListener('keydown', onKeyDown, true);
+  new ResizeObserver(redrawResized).observe(timelineScroll());
+}
+
+function closeTimeline(): void {
+  const viewer = timelineViewer();
+  if (isHidden(viewer)) {
+    return;
+  }
+  stopObserving();
+  if (isMotionReduced()) {
+    emptyTimeline();
+  } else {
+    viewer
+      .animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease-in' })
+      .addEventListener('finish', emptyTimeline);
+  }
+  if (state.focusBeforeOpening?.isConnected === true) {
+    state.focusBeforeOpening.focus({ preventScroll: true });
+  }
+}
+
+function emptyTimeline(): void {
+  timelineViewer().hidden = true;
+  timelineYears().textContent = '';
+  timelineRoot().textContent = '';
+}
+
+function followScroll(): void {
+  state.request ??= requestAnimationFrame(() => {
+    state.request = null;
+    if (!isHidden(timelineViewer())) {
+      followTimeline();
+    }
+  });
+}
+
+function growTree(viewer: HTMLElement): void {
+  for (const limb of viewer.querySelectorAll<SVGElement>('.wood [data-level]')) {
+    limb.animate([{ opacity: 0 }, { opacity: 1 }], {
+      delay: 120 + Number(limb.dataset.level) * 130,
+      duration: 300,
+      easing: 'ease-out',
+      fill: 'backwards',
+    });
+  }
+  for (const [index, leaves] of [...viewer.querySelectorAll<SVGElement>('.foliage')].entries()) {
+    const [x = '0', y = '0'] = leaves.dataset.origin?.split(' ') ?? [];
+    leaves.style.transformOrigin = `${x}px ${y}px`;
+    leaves.animate(
+      [
+        { opacity: 0, transform: 'scale(.2)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      {
+        delay: 520 + Number(leaves.dataset.level) * 90 + (index % 9) * 34,
+        duration: 620,
+        easing: SPRING_EASING,
+        fill: 'backwards',
+      },
+    );
+  }
+}
+
+function observeRows(rows: ReadonlyArray<Element>): void {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) {
+          continue;
+        }
+        target.classList.add('seen');
+        observer.unobserve(target);
+      }
+    },
+    { root: timelineScroll(), rootMargin: '0px 0px -18% 0px' },
+  );
+  for (const row of rows) {
+    observer.observe(row);
+  }
+  state.observer = observer;
+}
+
+function onKeyDown(event: KeyboardEvent): void {
+  const isDocumentOpen = !isHidden(elementOf('document', HTMLElement));
+  if (event.key === 'Escape' && !isHidden(timelineViewer()) && !isDocumentOpen) {
+    event.stopImmediatePropagation();
+    closeTimeline();
+  }
+}
+
+function onYearsClick({ target }: Event): void {
+  if (!(target instanceof Element)) {
+    return;
+  }
+  const documentId = target.closest<HTMLElement>('[data-book]')?.dataset.book;
+  const personId = target.closest<HTMLElement>('[data-person]')?.dataset.person;
+  if (documentId != null) {
+    pageAction('openDocument')(documentId);
+  } else if (personId != null) {
+    closeTimeline();
+    showPerson(personId);
+  } else if (target.id === 'timeline-tell') {
+    closeTimeline();
+    pageAction('openSuggestion')(null);
+  }
+}
+
+function openTimeline(): void {
+  const viewer = timelineViewer();
+  const { activeElement } = document;
+  state.focusBeforeOpening = activeElement instanceof HTMLElement ? activeElement : null;
+  timelineYears().innerHTML = timelineHtml();
+  viewer.hidden = false;
+  timelineScroll().scrollTop = 0;
+  drawTimeline();
+  viewer.focus({ preventScroll: true });
+  const rows = [...timelineYears().querySelectorAll('.fact, h3, .years-passed, .timeline-end')];
+  stopObserving();
+  if (isMotionReduced()) {
+    for (const row of rows) {
+      row.classList.add('seen');
+    }
+    return;
+  }
+  observeRows(rows);
+  viewer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
+  growTree(viewer);
+}
+
+function redrawResized(): void {
+  const root = timelineRoot();
+  const { clientWidth } = elementOf('timeline-page', HTMLElement);
+  const isDrawn = !isHidden(timelineViewer()) && root.childElementCount > 0;
+  if (isDrawn && Math.abs(root.clientWidth - clientWidth) > RESIZE_TOLERANCE) {
+    drawTimeline();
+  }
+}
+
+function stopObserving(): void {
+  for (const row of timelineYears().querySelectorAll('*')) {
+    state.observer?.unobserve(row);
+  }
+  state.observer = null;
+}
+
+function timelineViewer(): HTMLElement {
+  return elementOf('timeline', HTMLElement);
+}
+
+type TimelineState = {
+  focusBeforeOpening: HTMLElement | null;
+  observer: IntersectionObserver | null;
+  request: number | null;
+};

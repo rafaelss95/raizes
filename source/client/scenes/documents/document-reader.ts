@@ -1,0 +1,251 @@
+import type { DocumentPassage, FamilyDocument } from '#source/client/family/family-types';
+import type { Point } from '#source/client/motion/curves';
+import type { Camera, CameraFlight, PlacedCamera } from '#source/client/scenes/camera/camera';
+import type { CameraLimits } from '#source/client/scenes/camera/camera-gestures';
+import type { FramePace } from '#source/client/scenes/camera/frame-pace';
+import type { DocumentElements } from '#source/client/scenes/documents/document-page';
+import type { LinePlace, ReadingScript } from '#source/client/scenes/documents/reading-script';
+import type { LineBox } from '#source/client/scenes/documents/sheet-geometry';
+import { isMotionReduced } from '#source/client/page/dom';
+import { fitToScreen } from '#source/client/scenes/camera/camera';
+import { advancedFlight } from '#source/client/scenes/camera/camera-flight';
+import {
+  canvasContext,
+  canvasSize,
+  prepareCanvas,
+} from '#source/client/scenes/camera/canvas-frame';
+import { adjustedPace, filmSeconds } from '#source/client/scenes/camera/frame-pace';
+import { drawDocument } from '#source/client/scenes/documents/document-drawing';
+import { followText } from '#source/client/scenes/documents/document-page';
+import {
+  buildReadingScript,
+  lineStep,
+  stepAt,
+} from '#source/client/scenes/documents/reading-script';
+import { lineEdgesAt, onSheet, sheetAt } from '#source/client/scenes/documents/sheet-geometry';
+
+const FLIGHT_IN_MILLISECONDS = 650;
+const NAME_MARGIN_IN_PIXELS = 8;
+const PHONE_WIDTH_IN_PIXELS = 600;
+
+export class DocumentReader {
+  readonly #elements: DocumentElements;
+  #camera: PlacedCamera | null = null;
+  #elapsed = 0;
+  #familyDocument: FamilyDocument | null = null;
+  #flight: CameraFlight | null = null;
+  #freeCamera: Camera | null = null;
+  #images: ReadonlyArray<HTMLImageElement> | null = null;
+  #lastFrame = 0;
+  #pace: FramePace = { sharpness: 2, slowFrameCount: 0 };
+  #request = 0;
+  #script: ReadingScript | null = null;
+
+  constructor(elements: DocumentElements) {
+    this.#elements = elements;
+  }
+
+  get camera(): PlacedCamera | null {
+    return this.#camera;
+  }
+
+  get familyDocument(): FamilyDocument | null {
+    return this.#familyDocument;
+  }
+
+  get isFinished(): boolean {
+    return this.#script != null && this.#elapsed >= this.#script.total;
+  }
+
+  get isReady(): boolean {
+    return this.#script != null;
+  }
+
+  close(): void {
+    cancelAnimationFrame(this.#request);
+    this.#familyDocument = null;
+    this.#images = null;
+    this.#request = 0;
+    this.#script = null;
+  }
+
+  goToLine({ lineIndex, passageIndex }: LinePlace): void {
+    const passage = this.#familyDocument?.passages[passageIndex];
+    const line = passage?.lines[lineIndex];
+    const step = this.#script == null ? null : lineStep(this.#script, { lineIndex, passageIndex });
+    if (passage == null || line == null || step == null) {
+      return;
+    }
+    if (this.isFinished && passage.sheet === 0) {
+      this.#flyTo(this.#lineView(passage, line.box));
+      return;
+    }
+    this.#elapsed = step.startTime;
+    this.#flight = null;
+    this.#freeCamera = null;
+    this.#wake();
+  }
+
+  limits(): CameraLimits | null {
+    const [sheet] = this.#familyDocument?.sheets ?? [];
+    if (sheet == null) {
+      return null;
+    }
+    const screen = canvasSize(this.#elements.canvas);
+    return {
+      box: sheet.page,
+      maximumWidth: fitToScreen(sheet.page, screen, 1.25).width,
+      minimumWidth: 260,
+    };
+  }
+
+  measure(): void {
+    if (this.#familyDocument != null && this.#images != null) {
+      const screen = canvasSize(this.#elements.canvas);
+      this.#script = buildReadingScript(this.#familyDocument, screen);
+      this.#wake();
+    }
+  }
+
+  moveTo(camera: Camera): void {
+    if (this.#script == null) {
+      return;
+    }
+    this.#elapsed = Math.max(this.#elapsed, this.#script.total);
+    this.#flight = null;
+    this.#freeCamera = camera;
+    this.#wake();
+  }
+
+  open(familyDocument: FamilyDocument): void {
+    const { canvas } = this.#elements;
+    this.#elapsed = 0;
+    this.#familyDocument = familyDocument;
+    this.#flight = null;
+    this.#freeCamera = null;
+    this.#script = null;
+    const { height, width } = prepareCanvas(canvas, this.#pace.sharpness);
+    canvasContext(canvas).clearRect(0, 0, width, height);
+  }
+
+  personAt(point: Point): string | null {
+    const [sheet] = this.#familyDocument?.sheets ?? [];
+    const [passage] = this.#familyDocument?.passages ?? [];
+    if (this.#camera == null || sheet == null || passage == null) {
+      return null;
+    }
+    const { clientWidth } = this.#elements.canvas;
+    const scale = clientWidth / this.#camera.width;
+    const x = this.#camera.x + (point.x - clientWidth / 2) / scale - sheet.offset;
+    const y = this.#camera.y + (point.y - this.#camera.middle) / scale;
+    return nameAt(passage, { x, y });
+  }
+
+  readAgain(): void {
+    this.#elapsed = 0;
+    this.#flight = null;
+    this.#freeCamera = null;
+    this.#elements.text.scrollTo({ top: 0 });
+    this.#wake();
+  }
+
+  skip(): void {
+    const target = this.#script?.steps.at(-1)?.camera;
+    if (this.#script != null && !this.isFinished) {
+      this.#elapsed = this.#script.total;
+      this.#freeCamera = this.#camera;
+      if (target != null) {
+        this.#flyTo(target);
+      }
+    }
+    this.#wake();
+  }
+
+  start(images: ReadonlyArray<HTMLImageElement>): void {
+    this.#images = images;
+    this.measure();
+    if (isMotionReduced()) {
+      this.#elapsed = this.#script?.total ?? 0;
+    }
+  }
+
+  #advance(elapsed: number): void {
+    if (!this.isFinished) {
+      this.#elapsed += filmSeconds(elapsed);
+    }
+    if (this.#flight != null) {
+      const { camera, flight } = advancedFlight(this.#flight, elapsed, FLIGHT_IN_MILLISECONDS);
+      this.#flight = flight;
+      this.#freeCamera = camera;
+    }
+  }
+
+  #draw(now: number): void {
+    const familyDocument = this.#familyDocument;
+    const images = this.#images;
+    const script = this.#script;
+    this.#request = 0;
+    if (familyDocument == null || images == null || script == null) {
+      return;
+    }
+    const elapsed = now - this.#lastFrame;
+    this.#lastFrame = now;
+    this.#pace = adjustedPace(this.#pace, elapsed);
+    this.#advance(elapsed);
+    const step = stepAt(script, this.#elapsed);
+    if (step == null) {
+      return;
+    }
+    this.#camera = drawDocument(
+      this.#elements.canvas,
+      { familyDocument, freeCamera: this.#freeCamera, images, script, step, time: this.#elapsed },
+      this.#pace.sharpness,
+    );
+    followText(this.#elements, script, this.#elapsed);
+    if (!this.isFinished || this.#flight != null) {
+      this.#requestFrame();
+    }
+  }
+
+  #flyTo(to: Camera): void {
+    if (this.#camera != null) {
+      this.#flight = { from: this.#camera, progress: 0, to };
+      this.#wake();
+    }
+  }
+
+  #lineView(passage: DocumentPassage, box: LineBox): Camera {
+    const [startX, startTop, , endX, , endBottom] = box;
+    const sheet = sheetAt(this.#familyDocument?.sheets ?? [], passage.sheet);
+    const isNarrow = this.#elements.canvas.clientWidth < PHONE_WIDTH_IN_PIXELS;
+    return {
+      width: (endX - startX) * (isNarrow ? 0.6 : 1.05),
+      x: onSheet(sheet, isNarrow ? startX + (endX - startX) * 0.3 : (startX + endX) / 2),
+      y: (startTop + endBottom) / 2,
+    };
+  }
+
+  #requestFrame(): void {
+    this.#request = requestAnimationFrame((now) => {
+      this.#draw(now);
+    });
+  }
+
+  #wake(): void {
+    if (this.#request === 0 && this.#familyDocument != null) {
+      this.#lastFrame = performance.now();
+      this.#requestFrame();
+    }
+  }
+}
+
+export function nameAt({ lines }: DocumentPassage, { x, y }: Point): string | null {
+  for (const { box, names = [] } of lines) {
+    const { bottom, top } = lineEdgesAt(box, x);
+    const name = names.find(({ end, start }) => x > start && x < end);
+    if (name != null && y > top - NAME_MARGIN_IN_PIXELS && y < bottom + NAME_MARGIN_IN_PIXELS) {
+      return name.personId;
+    }
+  }
+  return null;
+}

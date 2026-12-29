@@ -1,0 +1,199 @@
+import type { DocumentElements } from '#source/client/scenes/documents/document-page';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { ViewId, viewState } from '#source/client/app/view-state';
+import { family } from '#source/client/family/family-store';
+import { elementOf } from '#source/client/page/dom';
+import { addCameraGestures } from '#source/client/scenes/camera/camera-gestures';
+import {
+  fadeIn,
+  fadeOut,
+  closestElement,
+  focusedElement,
+  isShown,
+  returnFocus,
+} from '#source/client/scenes/camera/dialog-motion';
+import { documentListHtml } from '#source/client/scenes/documents/document-cards';
+import {
+  documentElements,
+  linePlaceOf,
+  writeDocument,
+} from '#source/client/scenes/documents/document-page';
+import { DocumentReader } from '#source/client/scenes/documents/document-reader';
+import { loadedPictures } from '#source/client/scenes/documents/sheet-pictures';
+import { documentTexts } from '#source/client/texts/documents-texts';
+
+export function startDocuments(): void {
+  const elements = documentElements();
+  const dialog: DocumentDialog = {
+    elements,
+    focusBefore: null,
+    reader: new DocumentReader(elements),
+  };
+  const open = (id: string): void => {
+    openDocument(dialog, id).catch(() => {
+      showFailure(elements);
+    });
+  };
+  registerPageActions({ openDocument: open, openDocumentList });
+  listenToViewer(dialog, open);
+  listenToCards(open);
+}
+
+function closeDocument(dialog: DocumentDialog): void {
+  const { elements, focusBefore, reader } = dialog;
+  const { viewer } = elements;
+  if (!isShown(viewer) || reader.familyDocument == null) {
+    return;
+  }
+  reader.close();
+  fadeOut(viewer, 240, () => {
+    if (reader.familyDocument == null) {
+      viewer.hidden = true;
+    }
+  });
+  returnFocus(focusBefore);
+}
+
+function listenToCards(open: (id: string) => void): void {
+  const list = elementOf('documents-modal', HTMLElement);
+  const openCard = (event: MouseEvent): boolean => {
+    const id = closestElement(event, '[data-document]')?.dataset.document;
+    if (id == null) {
+      return false;
+    }
+    open(id);
+    return true;
+  };
+  elementOf('person-panel', HTMLElement).addEventListener('click', (event) => {
+    openCard(event);
+  });
+  list.addEventListener('click', (event) => {
+    if (openCard(event)) {
+      list.hidden = true;
+    }
+  });
+}
+
+function listenToSheet(dialog: DocumentDialog): void {
+  const { elements, reader } = dialog;
+  const { canvas } = elements;
+  addCameraGestures(canvas, {
+    camera: () => reader.camera,
+    change: (camera) => {
+      reader.moveTo(camera);
+    },
+    limits: () => reader.limits(),
+    tap: (point) => {
+      const personId = reader.isFinished ? reader.personAt(point) : null;
+      if (personId != null) {
+        showPerson(dialog, personId);
+      } else if (reader.isReady && !reader.isFinished) {
+        reader.skip();
+      }
+    },
+  });
+  new ResizeObserver(() => {
+    reader.measure();
+  }).observe(canvas);
+}
+
+function listenToViewer(dialog: DocumentDialog, open: (id: string) => void): void {
+  const { elements, reader } = dialog;
+  const { skip, text, viewer } = elements;
+  listenToSheet(dialog);
+  elementOf('document-close', HTMLElement).addEventListener('click', () => {
+    closeDocument(dialog);
+  });
+  skip.addEventListener('click', () => {
+    if (!reader.isReady && reader.familyDocument != null) {
+      open(reader.familyDocument.id);
+    } else if (reader.isFinished) {
+      reader.readAgain();
+    } else {
+      reader.skip();
+    }
+  });
+  text.addEventListener('click', (event) => {
+    const personId = closestElement(event, '[data-person]')?.dataset.person;
+    const line = closestElement(event, '.old-line');
+    if (personId != null) {
+      event.preventDefault();
+      showPerson(dialog, personId);
+    } else if (line != null) {
+      reader.goToLine(linePlaceOf(line));
+    }
+  });
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && isShown(viewer)) {
+        event.stopImmediatePropagation();
+        closeDocument(dialog);
+      }
+    },
+    true,
+  );
+}
+
+async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
+  const { documents } = family();
+  const familyDocument = documents.find((candidate) => candidate.id === id);
+  if (familyDocument == null) {
+    return;
+  }
+  const { elements, reader } = dialog;
+  const { skip, status, text, viewer } = elements;
+  Object.assign(dialog, { focusBefore: focusedElement() });
+  writeDocument(familyDocument);
+  viewer.classList.remove('finished');
+  skip.textContent = documentTexts.skip;
+  status.textContent = documentTexts.opening;
+  viewer.hidden = false;
+  viewer.focus({ preventScroll: true });
+  text.scrollTop = 0;
+  reader.open(familyDocument);
+  fadeIn(viewer, 320);
+  const images = await loadedPictures(familyDocument.sheets);
+  if (reader.familyDocument !== familyDocument) {
+    return;
+  }
+  if (images == null) {
+    showFailure(elements);
+    return;
+  }
+  status.textContent = '';
+  reader.start(images);
+}
+
+function openDocumentList(): void {
+  elementOf('documents-body', HTMLElement).innerHTML = documentListHtml();
+  elementOf('documents-modal', HTMLElement).hidden = false;
+}
+
+function showFailure({ skip, status, viewer }: DocumentElements): void {
+  Object.assign(status, { textContent: documentTexts.failure });
+  Object.assign(skip, { textContent: documentTexts.tryAgain });
+  viewer.classList.add('finished');
+}
+
+function showPerson(dialog: DocumentDialog, id: string): void {
+  closeDocument(dialog);
+  pageAction('openPerson')(id);
+  switch (viewState.view) {
+    case ViewId.CANOPY:
+    case ViewId.FAMILY:
+    case ViewId.FAN:
+      break;
+    case ViewId.GENERATIONS:
+      pageAction('selectPerson')(id);
+      break;
+    case ViewId.LINES:
+      break;
+  }
+}
+
+type DocumentDialog = {
+  elements: DocumentElements;
+  focusBefore: HTMLElement | null;
+  reader: DocumentReader;
+};

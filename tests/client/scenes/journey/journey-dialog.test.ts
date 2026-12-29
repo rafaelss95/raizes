@@ -1,0 +1,165 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import type { FakePageLook } from '#tests/client/scenes/fakes/fake-page';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { viewState } from '#source/client/app/view-state';
+import { setViewer } from '#source/client/app/viewer';
+import { setFamily } from '#source/client/family/family-store';
+import { startJourney } from '#source/client/scenes/journey/journey-dialog';
+import { buildJourney } from '#source/client/scenes/journey/journey-scene';
+import { journeyTexts } from '#source/client/texts/journey-texts';
+import { textsOn } from '#tests/client/scenes/fakes/fake-canvas';
+import {
+  pageCanvas,
+  pageElement,
+  passTime,
+  pressKey,
+  showFakePage,
+} from '#tests/client/scenes/fakes/fake-page';
+import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
+
+const openPerson = vi.fn<(id: string) => void>();
+const openSuggestion = vi.fn<(id: string | null) => void>();
+const mapReferences = [
+  { name: 'Farol', position: [-9, -37], scale: 1 },
+  { name: 'Longe', position: [70, 100], scale: 1 },
+] as const;
+
+function openPage(rootId: string, options: FakePageLook = {}): void {
+  showFakePage(options);
+  registerPageActions({ openPerson, openSuggestion });
+  viewState.rootId = rootId;
+  startJourney();
+  pageAction('openJourney')();
+}
+
+function placeButton(placeId: string): FakeElement | undefined {
+  return pageElement('journey-places').children.find(({ dataset }) => dataset.place === placeId);
+}
+
+beforeEach(() => {
+  setFamily({ ...sceneFamily, mapReferences });
+  setViewer(null);
+});
+
+afterEach(async () => {
+  pressKey('Escape');
+  await passTime(500);
+  vi.clearAllMocks();
+});
+
+test('travels to the end and starts again', async () => {
+  openPage('child');
+  const scene = buildJourney('child');
+  await passTime(3000);
+  expect(pageElement('journey-title').textContent).toBe('Vale');
+  expect(pageElement('journey-skip').textContent).toBe(journeyTexts.skip);
+  await passTime(30_000);
+  expect(pageElement('journey-title').textContent).toBe(scene.ending.title);
+  expect(pageElement('journey-skip').textContent).toBe(journeyTexts.watchAgain);
+  const texts = textsOn(pageCanvas('journey'));
+  expect(texts).toStrictEqual(expect.arrayContaining(['Ilha', 'Gil', 'Beto', 'Clara', 'Farol']));
+  expect(texts).not.toContain('Longe');
+  pageElement('journey-skip').fire('click');
+  await passTime(3000);
+  expect(pageElement('journey-title').textContent).toBe('Vale');
+});
+
+test('skips to the end', async () => {
+  openPage('child');
+  pageElement('journey-skip').fire('click');
+  await passTime(1000);
+  expect(pageElement('journey').classList.contains('arrived')).toBe(true);
+});
+
+test('chooses a place, leaves it, and opens one of its people', async () => {
+  openPage('child');
+  pageElement('journey-skip').fire('click');
+  await passTime(3000);
+  placeButton('valley')?.fire('click');
+  await passTime(2000);
+  expect(placeButton('valley')?.getAttribute('aria-pressed')).toBe('true');
+  expect(pageElement('journey-title').textContent).toBe('Vale, Praia');
+  placeButton('valley')?.fire('click');
+  await passTime(2000);
+  expect(placeButton('valley')?.getAttribute('aria-pressed')).toBe('false');
+  placeButton('island')?.fire('click');
+  pageElement('journey-sentence').querySelector('[data-person]')?.fire('click');
+  await passTime(1000);
+  expect(openPerson).toHaveBeenCalledWith('grandfather');
+  expect(pageElement('journey').hidden).toBe(true);
+});
+
+test('chooses the place under the finger', () => {
+  openPage('grandmother', { isMotionReduced: true });
+  const canvas = pageCanvas('journey');
+  canvas.fire('pointerdown', { clientX: 5, clientY: 5, pointerId: 1 });
+  canvas.fire('pointerup', { pointerId: 1 });
+  expect(placeButton('valley')?.getAttribute('aria-pressed')).toBe('false');
+  const pin = canvas.calls.findLast(({ text }) => text === 'Vale');
+  expect.assert(pin != null);
+  const [, clientX, clientY] = pin.values;
+  canvas.fire('pointerdown', { clientX, clientY, pointerId: 1 });
+  canvas.fire('pointerup', { pointerId: 1 });
+  expect(placeButton('valley')?.getAttribute('aria-pressed')).toBe('true');
+});
+
+test('moves the map with the finger only after the end', async () => {
+  openPage('child');
+  await passTime(100);
+  const canvas = pageCanvas('journey');
+  canvas.fire('wheel', { clientX: 500, clientY: 300, deltaY: -100 });
+  await passTime(3000);
+  expect(pageElement('journey-title').textContent).toBe('Vale');
+  pageElement('journey-skip').fire('click');
+  await passTime(3000);
+  canvas.calls.length = 0;
+  canvas.fire('wheel', { clientX: 500, clientY: 300, deltaY: -100 });
+  await passTime(100);
+  const [first, ...others] = canvas.calls.filter(({ name }) => name === 'scale');
+  expect(others.at(-1)?.values).toStrictEqual(first?.values);
+});
+
+test('asks for the missing place', async () => {
+  openPage('half', { isMotionReduced: true });
+  pageElement('journey-places').querySelector('[data-tell]')?.fire('click');
+  await passTime(100);
+  expect(openSuggestion).toHaveBeenCalledWith('half');
+});
+
+test('stays open when the click hits nothing', () => {
+  openPage('child', { isMotionReduced: true });
+  pageElement('journey-text').fire('click');
+  pageElement('journey').fire('click');
+  expect(pageElement('journey').hidden).toBe(false);
+  pageElement('journey-close').fire('click');
+  expect(pageElement('journey').hidden).toBe(true);
+  pageElement('journey-close').fire('click');
+  pageElement('journey-skip').fire('click');
+  expect(pageElement('journey').hidden).toBe(true);
+});
+
+test('shows the encounter without a known place', async () => {
+  setFamily({ ...sceneFamily, meetings: [] });
+  openPage('child');
+  await passTime(12_000);
+  expect(textsOn(pageCanvas('journey'))).toStrictEqual(expect.arrayContaining(['Beto', 'Clara']));
+});
+
+test('lights the state of a person', async () => {
+  const family = familyWithPerson('grandfather', { origin: { placeId: 'shore' } });
+  setFamily({ ...family, mapReferences: [] });
+  openPage('child');
+  await passTime(3000);
+  expect(pageCanvas('journey').calls.map(({ name }) => name)).toContain('setLineDash');
+});
+
+test('shows an empty map when no place is known', async () => {
+  openPage('mother');
+  await passTime(1000);
+  expect(pageElement('journey-title').textContent).toBe(buildJourney('mother').ending.title);
+  expect(textsOn(pageCanvas('journey'))).toContain(journeyTexts.ocean);
+  pageElement('journey-skip').fire('click');
+  await passTime(1000);
+  expect(pageElement('journey').classList.contains('arrived')).toBe(true);
+});

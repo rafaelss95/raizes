@@ -1,0 +1,76 @@
+import type { OpeningScene } from '#source/client/scenes/opening/opening-types';
+import { isViewer } from '#source/client/app/viewer';
+import { isBirthdayToday } from '#source/client/family/birthday-today';
+import { firstName } from '#source/client/family/names';
+import { isFemale } from '#source/client/family/relatives';
+import {
+  ancestorCountText,
+  descendantCountText,
+  enteredGenerationText,
+  Greeting,
+  greetingText,
+  openingTexts,
+  unknownAncestorsText,
+} from '#source/client/texts/opening-texts';
+
+export function openingNarration(scene: OpeningScene, time: number): OpeningNarration {
+  const appeared = scene.nodes.filter((node) => node.level > 0 && time >= node.appearsAt);
+  const level = Math.max(0, ...appeared.map((node) => node.level));
+  const isFinished = time >= scene.arrival + 0.1;
+  const isTelling = level > 0 || isFinished;
+  const isGrowing = scene.depth > 0 && time < scene.arrival;
+  return {
+    ancestorCount: scene.depth === 0 ? null : appeared.length,
+    caption: time > 0.6 && !isTelling ? greetingFor(scene.id) : '',
+    extra: isGrowing ? generationText(scene, level) : descendantText(scene, time),
+    isFinished,
+    isGrowing,
+    isReady: time > scene.arrival + 1,
+    isTelling,
+    sentence: sentenceText(scene, level),
+  };
+}
+
+export function whoText(id: string): string {
+  return isViewer(id) ? openingTexts.you : firstName(id);
+}
+
+function descendantText({ arrival, descendantCount }: OpeningScene, time: number): string {
+  return time > arrival + 0.8 && descendantCount > 0 ? descendantCountText(descendantCount) : '';
+}
+
+function generationText({ id, nodes }: OpeningScene, level: number): string {
+  const generation = nodes.filter((node) => node.level === level);
+  return enteredGenerationText({
+    count: generation.length,
+    isWomenOnly: generation.every((node) => isFemale(node.id)),
+    isYou: isViewer(id),
+    level,
+  });
+}
+
+function greetingFor(id: string): string {
+  if (isBirthdayToday(id)) {
+    return greetingText(firstName(id), Greeting.BIRTHDAY);
+  }
+  return greetingText(firstName(id), isViewer(id) ? Greeting.VIEWER : Greeting.NAME);
+}
+
+function sentenceText({ depth, id, nodes }: OpeningScene, level: number): string {
+  if (depth === 0) {
+    return unknownAncestorsText(whoText(id));
+  }
+  const ancestors = nodes.filter((node) => node.level > 0 && node.level <= level);
+  return ancestorCountText(ancestors.length, whoText(id));
+}
+
+export type OpeningNarration = {
+  ancestorCount: number | null;
+  caption: string;
+  extra: string;
+  isFinished: boolean;
+  isGrowing: boolean;
+  isReady: boolean;
+  isTelling: boolean;
+  sentence: string;
+};

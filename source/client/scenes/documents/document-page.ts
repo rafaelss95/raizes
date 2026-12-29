@@ -1,0 +1,107 @@
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
+import type { DocumentLine, FamilyDocument } from '#source/client/family/family-types';
+import type { LinePlace, ReadingScript } from '#source/client/scenes/documents/reading-script';
+import { personAddress } from '#source/client/app/page-address';
+import { elementOf, escapedHtml, isMotionReduced } from '#source/client/page/dom';
+import { canvasOf } from '#source/client/scenes/camera/canvas-frame';
+import { ownerAndYear } from '#source/client/scenes/documents/document-cards';
+import { lineProgress } from '#source/client/scenes/documents/reading-script';
+import { documentTexts, isSignature, sourceLinkText } from '#source/client/texts/documents-texts';
+
+const JOINED_LINE_PATTERN = /[~-]$/u;
+const JOINING_MARK_PATTERN = /~$/u;
+const PERSON_PATTERN = /\[([^|\]]+)\|(\w+)\]/gu;
+
+export function documentElements(): DocumentElements {
+  const viewer = elementOf('document', HTMLElement);
+  return {
+    canvas: canvasOf(viewer),
+    end: elementOf('document-end', HTMLElement),
+    skip: elementOf('document-skip', HTMLElement),
+    status: elementOf('document-status', HTMLElement),
+    text: elementOf('document-text', HTMLElement),
+    viewer,
+  };
+}
+
+export function followText(
+  { end, skip, text, viewer }: DocumentElements,
+  script: ReadingScript,
+  time: number,
+): void {
+  const behavior = isMotionReduced() ? 'auto' : 'smooth';
+  for (const element of text.querySelectorAll<HTMLElement>('.old-line')) {
+    const progress = lineProgress(script, linePlaceOf(element), time);
+    const isReading = progress > 0 && progress < 1;
+    if (isReading && !element.classList.contains('reading')) {
+      text.scrollTo({ behavior, top: element.offsetTop - text.clientHeight * 0.4 });
+    }
+    element.classList.toggle('line-read', progress > 0);
+    element.classList.toggle('reading', isReading);
+  }
+  const isFinished = time >= script.total;
+  if (isFinished === viewer.classList.contains('finished')) {
+    return;
+  }
+  viewer.classList.toggle('finished', isFinished);
+  Object.assign(skip, { textContent: isFinished ? documentTexts.readAgain : documentTexts.skip });
+  if (isFinished) {
+    text.scrollTo({ behavior, top: end.offsetTop - 12 });
+  }
+}
+
+export function linePlaceOf({ dataset }: HTMLElement): LinePlace {
+  return { lineIndex: numberFrom(dataset.line), passageIndex: numberFrom(dataset.passage) };
+}
+
+export function oldTextHtml({ passages }: FamilyDocument): string {
+  const lines = passages.flatMap((passage, passageIndex) =>
+    passage.lines.map((line, lineIndex) => lineHtml(line, { lineIndex, passageIndex })),
+  );
+  return lines.join('');
+}
+
+export function sourceHost(address: string): string {
+  return URL.canParse(address) ? new URL(address).hostname.toLowerCase() : '';
+}
+
+export function writeDocument(familyDocument: FamilyDocument): void {
+  const title = elementOf('document-title', HTMLElement);
+  title.textContent = familyDocument.title;
+  if (familyDocument.isClue === true) {
+    const badge = document.createElement('span');
+    badge.className = 'badge warning';
+    badge.textContent = documentTexts.clue;
+    title.append(badge);
+  }
+  elementOf('document-people', HTMLElement).textContent = ownerAndYear(familyDocument);
+  elementOf('document-original', HTMLElement).innerHTML = oldTextHtml(familyDocument);
+  elementOf('document-modern', HTMLElement).textContent = familyDocument.modernText;
+  elementOf('document-location', HTMLElement).textContent = `${familyDocument.location}.`;
+  const link = elementOf('document-link', HTMLAnchorElement);
+  link.href = familyDocument.address;
+  link.textContent = sourceLinkText(sourceHost(familyDocument.address));
+}
+
+function lineHtml({ text }: DocumentLine, { lineIndex, passageIndex }: LinePlace): string {
+  const lineBreak = isSignature(text) ? '<br>' : '';
+  const gap = JOINED_LINE_PATTERN.test(text) ? '' : ' ';
+  const content = escapedHtml(text)
+    .replaceAll(
+      PERSON_PATTERN,
+      (_match, name: string, id: string) =>
+        `<a href="${escapedHtml(personAddress(id))}" data-person="${id}">${name}</a>`,
+    )
+    .replace(JOINING_MARK_PATTERN, '');
+  const place = `data-line="${String(lineIndex)}" data-passage="${String(passageIndex)}"`;
+  return `${lineBreak}<span class="old-line" ${place}>${content}</span>${gap}`;
+}
+
+export type DocumentElements = {
+  canvas: HTMLCanvasElement;
+  end: HTMLElement;
+  skip: HTMLElement;
+  status: HTMLElement;
+  text: HTMLElement;
+  viewer: HTMLElement;
+};

@@ -1,0 +1,139 @@
+import { vi } from 'vitest';
+import type { FakeListener } from '#tests/client/scenes/fakes/fake-element';
+import { MissingElementError } from '#source/errors/missing-element-error';
+import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
+import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
+import { FakePath } from '#tests/client/scenes/fakes/fake-path';
+import { FakeResizeObserver } from '#tests/client/scenes/fakes/fake-resize-observer';
+
+const pageIds = [
+  { id: 'document', parentId: '' },
+  { id: 'documents-modal', parentId: '' },
+  { id: 'journey', parentId: '' },
+  { id: 'opening', parentId: '' },
+  { id: 'person-panel', parentId: '' },
+  { id: 'document-close', parentId: 'document' },
+  { id: 'document-end', parentId: 'document' },
+  { id: 'document-link', parentId: 'document' },
+  { id: 'document-location', parentId: 'document' },
+  { id: 'document-modern', parentId: 'document' },
+  { id: 'document-people', parentId: 'document' },
+  { id: 'document-skip', parentId: 'document' },
+  { id: 'document-status', parentId: 'document' },
+  { id: 'document-text', parentId: 'document' },
+  { id: 'document-title', parentId: 'document' },
+  { id: 'documents-body', parentId: 'documents-modal' },
+  { id: 'journey-close', parentId: 'journey' },
+  { id: 'journey-places', parentId: 'journey' },
+  { id: 'journey-sentence', parentId: 'journey' },
+  { id: 'journey-skip', parentId: 'journey' },
+  { id: 'journey-text', parentId: 'journey' },
+  { id: 'journey-title', parentId: 'journey' },
+  { id: 'opening-caption', parentId: 'opening' },
+  { id: 'opening-end', parentId: 'opening' },
+  { id: 'opening-enter', parentId: 'opening' },
+  { id: 'opening-extra', parentId: 'opening' },
+  { id: 'opening-glow', parentId: 'opening' },
+  { id: 'opening-mark', parentId: 'opening' },
+  { id: 'opening-number', parentId: 'opening' },
+  { id: 'opening-sentence', parentId: 'opening' },
+  { id: 'opening-skip', parentId: 'opening' },
+  { id: 'document-original', parentId: 'document-text' },
+] as const;
+const root = new FakeElement('html');
+
+export async function passTime(milliseconds: number): Promise<void> {
+  await vi.advanceTimersByTimeAsync(milliseconds);
+}
+
+export function pageCanvas(id: string): FakeCanvas {
+  const canvas = pageElement(id).querySelector('canvas');
+  if (!(canvas instanceof FakeCanvas)) {
+    throw new MissingElementError(id);
+  }
+  return canvas;
+}
+
+export function pageElement(id: string): FakeElement {
+  const element = root.querySelector(`#${id}`);
+  if (element == null) {
+    throw new MissingElementError(id);
+  }
+  return element;
+}
+
+export function pressKey(key: string): void {
+  root.fire('keydown', { key });
+}
+
+export function showFakePage({ isMotionReduced = false, width = 1000 }: FakePageLook = {}): void {
+  fillPage(width);
+  const globals = {
+    CSS: { escape: (text: string): string => text },
+    Element: FakeElement,
+    HTMLAnchorElement: FakeElement,
+    HTMLCanvasElement: FakeCanvas,
+    HTMLElement: FakeElement,
+    Image: FakeImage,
+    Path2D: FakePath,
+    ResizeObserver: FakeResizeObserver,
+    devicePixelRatio: 2,
+    document: fakeDocument(),
+    getComputedStyle: (): object => ({ fontSize: '30px' }),
+    innerHeight: 600,
+    innerWidth: width,
+    localStorage: { getItem: (): null => null, setItem: vi.fn<() => void>() },
+    location: new URL('https://example.com/'),
+    matchMedia: (): object => ({ matches: !isMotionReduced }),
+  };
+  for (const [name, value] of Object.entries(globals)) {
+    vi.stubGlobal(name, value);
+  }
+  startClock();
+}
+
+function fakeDocument(): object {
+  return {
+    get activeElement(): FakeElement | null {
+      return FakeElement.focused;
+    },
+    addEventListener: (type: string, listener: FakeListener): void => {
+      root.addEventListener(type, listener);
+    },
+    createElement: (tag: string): FakeElement =>
+      tag === 'canvas' ? new FakeCanvas(tag) : new FakeElement(tag),
+    querySelector: (selector: string): FakeElement | null => root.querySelector(selector),
+  };
+}
+
+function fillPage(width: number): void {
+  root.reset();
+  for (const { id, parentId } of pageIds) {
+    const element = new FakeElement('div', new Map([['id', id]]));
+    element.clientWidth = width;
+    (root.querySelector(`#${parentId}`) ?? root).append(element);
+  }
+  for (const id of ['document', 'journey', 'opening']) {
+    const canvas = new FakeCanvas('canvas');
+    canvas.bounds = { bottom: 600, left: 0, top: 0 };
+    canvas.clientWidth = width;
+    pageElement(id).append(canvas);
+  }
+}
+
+function startClock(): void {
+  vi.stubGlobal('requestAnimationFrame', vi.fn<() => number>());
+  vi.stubGlobal('cancelAnimationFrame', vi.fn<() => void>());
+  vi.useFakeTimers({
+    toFake: [
+      'cancelAnimationFrame',
+      'clearTimeout',
+      'performance',
+      'requestAnimationFrame',
+      'setTimeout',
+    ],
+  });
+}
+
+export type FakePageLook = { isMotionReduced?: boolean; width?: number };
