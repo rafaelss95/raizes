@@ -128,6 +128,7 @@ test('keeps the place in the list when a mark changes', async () => {
   controlOf('notifications-body').scrollTop = place;
   press('[data-mark="clue"]');
   expect(controlOf('notifications-body').scrollTop).toBe(place);
+  await settledAnswers();
 });
 
 test('opens the person of a change and marks it as read', async () => {

@@ -51,7 +51,6 @@ export class FakeElement {
   }
 
   set innerHTML(html: string) {
-    this.scrollTop = 0;
     this.children.length = 0;
     for (const [, tag, text = ''] of html.matchAll(TAG_PATTERN)) {
       const attributes = new Map<string, string>();
