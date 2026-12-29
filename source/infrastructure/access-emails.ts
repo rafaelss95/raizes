@@ -88,7 +88,8 @@ export async function linkPerson(
   const body = await sentBody(request);
   const sentId = valueAt(body, 'personId');
   const isUnlink = sentId == null && isRecord(body) && 'personId' in body;
-  if (!isUnlink && typeof sentId !== 'string') {
+  const isPersonId = typeof sentId === 'string' && cleanText(sentId, PERSON_ID_LENGTH).length > 0;
+  if (!isUnlink && !isPersonId) {
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
   }
   const personId = await storeLink(environment, email, sentId);

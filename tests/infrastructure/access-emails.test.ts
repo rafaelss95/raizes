@@ -137,7 +137,7 @@ test('hides the list from everyone else', async () => {
   expect([...store.entries.keys()].some((key) => key.includes(NEW_EMAIL))).toBe(false);
 });
 
-test.each(['{', '{}', '{"personId":7}', 'null'])(
+test.each(['{', '{}', '{"personId":7}', '{"personId":""}', '{"personId":" "}', 'null'])(
   'keeps the link when it receives %s',
   async (body) => {
     const store = memoryStore();
