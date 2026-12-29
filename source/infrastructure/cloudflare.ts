@@ -25,6 +25,6 @@ export type ListOptions = { cursor?: string; prefix: string };
 
 export type PutOptions = { expirationTtl?: number; metadata?: Readonly<Record<string, string>> };
 
-type StoredKey = { name: string };
+export type StoredKey = { metadata?: unknown; name: string };
 
 export type StoredStream = { metadata: unknown; value: ReadableStream | null };

@@ -4,12 +4,25 @@ export enum KeyPrefix {
   ACCESS = 'acesso:',
   ACCESS_PERSON = 'acesso-pessoa:',
   ATTACHMENT = 'anexo:',
+  NOTIFICATIONS_READ = 'notifications-read:',
+  NOTIFICATION_MARK = 'notification-mark:',
   RATE = 'rl:',
   SUGGESTION = 'sugestao:',
+  SUGGESTION_EVENT = 'suggestion-event:',
+}
+
+export enum NotificationKind {
+  ADDED = 'added',
+  APPROVED = 'approved',
+  QUESTION = 'question',
+  REFUSED = 'refused',
+  REPLY = 'reply',
+  SUGGESTION = 'suggestion',
 }
 
 export enum RateName {
   ATTACHMENT = 'anexo',
+  REPLY = 'reply',
   SUGGESTION = 'sugestao',
 }
 
@@ -19,6 +32,15 @@ export enum SuggestionAction {
   DISCARD = 'descartar',
 }
 
+export enum SuggestionEventKind {
+  ADDED = 'added',
+  APPROVED = 'approved',
+  QUESTION = 'question',
+  REFUSED = 'refused',
+  REOPENED = 'reopened',
+  REPLY = 'reply',
+}
+
 export enum SuggestionKind {
   GENERAL = 'geral',
   HYPOTHESIS = 'hipotese',
@@ -26,13 +48,20 @@ export enum SuggestionKind {
 }
 
 export enum SuggestionStatus {
+  ADDED = 'incluida',
+  APPROVED = 'aprovada',
   PENDING = 'pendente',
+  REFUSED = 'recusada',
   REVIEWED = 'revisada',
+  WAITING = 'aguardando',
 }
 
 export const ATTACHMENTS_PATH = '/api/anexos';
 export const FILE_NAME_HEADER = 'x-nome';
-export const RECORD_PATH_PATTERN = /^(\/api\/(?:anexos|sugestoes))\/([A-Za-z0-9_-]{1,40})$/u;
+export const NOTIFICATIONS_PATH = '/api/notifications';
+export const OWN_SUGGESTIONS_PATH = '/api/own-suggestions';
+export const RECORD_PATH_PATTERN =
+  /^(\/api\/(?:anexos|own-suggestions|sugestoes))\/([A-Za-z0-9_-]{1,40})$/u;
 export const SUGGESTIONS_PATH = '/api/sugestoes';
 export const UNKNOWN_ORIGIN = 'desconhecido';
 export const actionTexts = {
@@ -43,8 +72,14 @@ export const actionTexts = {
 const suggestionActions = new Map<string, SuggestionAction>(
   Object.values(SuggestionAction).map((action) => [action, action]),
 );
+const suggestionEventKinds = new Map<string, SuggestionEventKind>(
+  Object.values(SuggestionEventKind).map((kind) => [kind, kind]),
+);
 const suggestionKinds = new Map<string, SuggestionKind>(
   Object.values(SuggestionKind).map((kind) => [kind, kind]),
+);
+const suggestionStatuses = new Map<string, SuggestionStatus>(
+  Object.values(SuggestionStatus).map((status) => [status, status]),
 );
 export const wireFields = {
   action: 'acao',
@@ -52,6 +87,7 @@ export const wireFields = {
   author: 'autor',
   createdAt: 'criadoEm',
   deleted: 'apagada',
+  events: 'andamento',
   failure: 'error',
   files: 'arquivos',
   hypothesisId: 'hipoteseId',
@@ -64,7 +100,7 @@ export const wireFields = {
   name: 'nome',
   personId: 'pessoaId',
   personName: 'pessoaNome',
-  reviewedAt: 'revisadaEm',
+  senderEmail: 'remetente',
   size: 'tamanho',
   status: 'status',
   suggestion: 'sugestao',
@@ -76,6 +112,14 @@ export function suggestionActionOrNull(text: string): SuggestionAction | null {
   return suggestionActions.get(text) ?? null;
 }
 
+export function suggestionEventKindOrNull(text: string): SuggestionEventKind | null {
+  return suggestionEventKinds.get(text) ?? null;
+}
+
 export function suggestionKindOrNull(text: string): SuggestionKind | null {
   return suggestionKinds.get(text) ?? null;
+}
+
+export function suggestionStatusOrNull(text: string): SuggestionStatus | null {
+  return suggestionStatuses.get(text) ?? null;
 }

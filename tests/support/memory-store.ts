@@ -31,7 +31,10 @@ export function memoryStore(): MemoryStore {
       await Promise.resolve();
       const names = [...entries.keys()].filter((key) => key.startsWith(prefix)).toSorted();
       const start = cursor == null ? 0 : names.indexOf(cursor) + 1;
-      const keys = names.slice(start, start + PAGE_LENGTH).map((name) => ({ name }));
+      const keys = names.slice(start, start + PAGE_LENGTH).map((name) => {
+        const metadata = entries.get(name)?.options?.metadata;
+        return metadata == null ? { name } : { metadata, name };
+      });
       const last = keys.at(-1)?.name;
       return start + PAGE_LENGTH >= names.length || last == null
         ? { keys, list_complete: true }

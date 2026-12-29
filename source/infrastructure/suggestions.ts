@@ -5,17 +5,30 @@ import { RefusalError } from '#source/errors/refusal-error';
 import { requireRate } from '#source/infrastructure/access';
 import { ATTACHMENT_ID_LENGTH, attachmentsFrom } from '#source/infrastructure/attachments';
 import { HttpStatus } from '#source/infrastructure/http-status';
-import { cleanText, isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
+import { cleanText, isRecord, valueAt } from '#source/infrastructure/json-values';
+import { noteFrom } from '#source/infrastructure/own-suggestions';
 import { successResponse } from '#source/infrastructure/responses';
+import { sentBody } from '#source/infrastructure/sent-body';
+import {
+  foundSuggestion,
+  storedSuggestions,
+  withEvents,
+} from '#source/infrastructure/stored-suggestions';
+import {
+  deleteSuggestionEvents,
+  storeSuggestionEvent,
+} from '#source/infrastructure/suggestion-events';
 import {
   actionTexts,
   KeyPrefix,
   RateName,
   SuggestionAction,
   suggestionActionOrNull,
+  SuggestionEventKind,
   suggestionKindOrNull,
   SuggestionKind,
   SuggestionStatus,
+  suggestionStatusOrNull,
   wireFields,
 } from '#source/infrastructure/wire-format';
 
@@ -45,14 +58,15 @@ export async function deleteSuggestion(environment: Environment, id: string): Pr
     keys.push(`${KeyPrefix.ATTACHMENT}${attachmentId}`);
   }
   await Promise.all(keys.map((storedKey) => environment.SUGESTOES.delete(storedKey)));
+  await deleteSuggestionEvents(environment, id);
   return successResponse({ [wireFields.deleted]: id });
 }
 
 export async function listSuggestions(environment: Environment): Promise<Response> {
   const stored = await storedSuggestions(environment);
   const suggestions: JsonRecord[] = [];
-  for (const { key, suggestion } of stored) {
-    suggestions.push({ [wireFields.key]: key, ...suggestion });
+  for (const entry of stored) {
+    suggestions.push({ [wireFields.key]: entry.key, ...withEvents(entry) });
   }
   return successResponse({
     [wireFields.suggestions]: suggestions,
@@ -63,6 +77,7 @@ export async function listSuggestions(environment: Environment): Promise<Respons
 export async function receiveSuggestion(
   environment: Environment,
   request: Request,
+  email: string,
 ): Promise<Response> {
   const body = await requestBody(request);
   if (!isRecord(body)) {
@@ -82,6 +97,7 @@ export async function receiveSuggestion(
     [wireFields.message]: message,
     [wireFields.personId]: cleanText(body[wireFields.personId], PERSON_ID_LENGTH),
     [wireFields.personName]: personNameFrom(body, hypothesis),
+    [wireFields.senderEmail]: email,
     [wireFields.status]: SuggestionStatus.PENDING,
     [wireFields.kind]: kindFrom(body, hypothesis),
     ...hypothesisFields(hypothesis),
@@ -97,26 +113,38 @@ export async function reviewSuggestion(
   environment: Environment,
   request: Request,
   id: string,
+  email: string,
 ): Promise<Response> {
-  const { key, suggestion } = await foundSuggestion(environment, id);
-  const body = await requestBody(request);
-  const reviewed = {
-    ...suggestion,
-    [wireFields.reviewedAt]: new Date().toISOString(),
-    [wireFields.status]:
-      cleanText(valueAt(body, wireFields.status), STATUS_LENGTH) || SuggestionStatus.REVIEWED,
-  };
-  await environment.SUGESTOES.put(key, JSON.stringify(reviewed));
-  return successResponse({ [wireFields.suggestion]: reviewed });
+  const body = await sentBody(request);
+  const status = suggestionStatusOrNull(cleanText(valueAt(body, wireFields.status), STATUS_LENGTH));
+  const kind = status == null ? null : eventKindOrNull(status);
+  const message = noteFrom(body);
+  if (kind == null) {
+    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
+  } else if (kind === SuggestionEventKind.QUESTION && message.length === 0) {
+    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.questionMissing);
+  }
+  const stored = await foundSuggestion(environment, id);
+  const event = await storeSuggestionEvent(environment, { email, kind, message, suggestionId: id });
+  const events = [...stored.events, event];
+  return successResponse({ [wireFields.suggestion]: withEvents({ ...stored, events }) });
 }
 
-async function foundSuggestion(environment: Environment, id: string): Promise<StoredSuggestion> {
-  const suggestions = await storedSuggestions(environment);
-  const found = suggestions.find(({ suggestion }) => suggestion[wireFields.id] === id);
-  if (found == null) {
-    throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.suggestionNotFound);
+function eventKindOrNull(status: SuggestionStatus): SuggestionEventKind | null {
+  switch (status) {
+    case SuggestionStatus.ADDED:
+      return SuggestionEventKind.ADDED;
+    case SuggestionStatus.APPROVED:
+      return SuggestionEventKind.APPROVED;
+    case SuggestionStatus.PENDING:
+      return SuggestionEventKind.REOPENED;
+    case SuggestionStatus.REFUSED:
+      return SuggestionEventKind.REFUSED;
+    case SuggestionStatus.REVIEWED:
+      return null;
+    case SuggestionStatus.WAITING:
+      return SuggestionEventKind.QUESTION;
   }
-  return found;
 }
 
 function hypothesisDetails(body: JsonRecord): Hypothesis {
@@ -189,41 +217,4 @@ async function requestBody(request: Request): Promise<unknown> {
   }
 }
 
-async function storedKeys(
-  environment: Environment,
-  cursor: string | null = null,
-): Promise<ReadonlyArray<string>> {
-  const page = await environment.SUGESTOES.list({
-    prefix: KeyPrefix.SUGGESTION,
-    ...(cursor != null && { cursor }),
-  });
-  const keys = page.keys.map(({ name }) => name);
-  const nextCursor = page.list_complete ? null : (page.cursor ?? null);
-  return nextCursor == null ? keys : [keys, await storedKeys(environment, nextCursor)].flat();
-}
-
-async function storedSuggestion(environment: Environment, key: string): Promise<StoredRecord> {
-  return { key, suggestion: parsedJson(await environment.SUGESTOES.get(key)) };
-}
-
-async function storedSuggestions(
-  environment: Environment,
-): Promise<ReadonlyArray<StoredSuggestion>> {
-  const keys = await storedKeys(environment);
-  const records = await Promise.all(keys.map((key) => storedSuggestion(environment, key)));
-  return records
-    .flatMap(({ key, suggestion }) =>
-      isRecord(suggestion) && Boolean(suggestion[wireFields.id]) ? [{ key, suggestion }] : [],
-    )
-    .toSorted((one, other) =>
-      String(other.suggestion[wireFields.createdAt]).localeCompare(
-        String(one.suggestion[wireFields.createdAt]),
-      ),
-    );
-}
-
 type Hypothesis = { action: SuggestionAction; id: string; title: string };
-
-type StoredRecord = { key: string; suggestion: unknown };
-
-type StoredSuggestion = { key: string; suggestion: JsonRecord };
