@@ -73,12 +73,12 @@ function actionsHtml(person: Person): string {
   const viewButton =
     person.id === viewState.rootId
       ? ''
-      : `<button class="button primary" type="button" id="view-from-here">${escapedHtml(panelCopy.viewAs(splitName(person).givenName))}</button>`;
-  return `<div class="panel-actions"><button class="button" type="button" id="suggest-from-panel">${panelCopy.suggest}</button><button class="button" type="button" id="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
+      : `<button class="button primary" type="button" data-element="view-from-here">${escapedHtml(panelCopy.viewAs(splitName(person).givenName))}</button>`;
+  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel">${panelCopy.suggest}</button><button class="button" type="button" data-element="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
 }
 
-function answerButton(id: string, selectedId: string): void {
-  switch (id) {
+function answerButton(name: string, selectedId: string): void {
+  switch (name) {
     case 'copy-link':
       pageAction('copyPersonLink')(selectedId);
       break;
@@ -94,7 +94,7 @@ function answerButton(id: string, selectedId: string): void {
 function answerClick(target: Element): void {
   const documentId = target.closest<HTMLElement>('[data-document]')?.dataset.document;
   const relativeId = target.closest<HTMLElement>('[data-go-to]')?.dataset.goTo;
-  if (target.closest('#close-panel') != null) {
+  if (target.closest('[data-element="close-panel"]') != null) {
     viewState.selectedId = null;
     renderPanel();
     pageAction('updateHighlight')();
@@ -103,7 +103,8 @@ function answerClick(target: Element): void {
   } else if (relativeId != null) {
     pageAction('openPerson')(relativeId);
   } else if (viewState.selectedId != null) {
-    answerButton(target.id, viewState.selectedId);
+    const name = target.closest<HTMLElement>('[data-element]')?.dataset.element ?? '';
+    answerButton(name, viewState.selectedId);
   }
 }
 
@@ -128,7 +129,7 @@ function headHtml(person: Person): string {
   const flower = isBirthday ? inlineFlowerHtml(birthdayFlower) : '';
   const birthday = isBirthday ? birthdayText(person) : '';
   const role = kinshipWithName(viewState.rootId, id);
-  return `<div class="panel-head"><div><div class="panel-name">${mark}${escapedHtml(name)}</div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div></div><button class="button close-panel" type="button" id="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
+  return `<div class="panel-head"><div><div class="panel-name">${mark}${escapedHtml(name)}</div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div></div><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
 }
 
 function linksHtml(person: Person): string {

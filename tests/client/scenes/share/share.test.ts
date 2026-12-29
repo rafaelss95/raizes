@@ -20,8 +20,8 @@ const wholeSentence = `${String(ancestorCountText(ANCESTOR_COUNT))} ${ancestorsS
 
 async function openShare(look: WholePageLook = {}): Promise<void> {
   openWholePage(look);
-  controlMatching('#menu [data-opens="share"]').focus();
-  controlMatching('#menu [data-opens="share"]').fire('click');
+  controlMatching('[data-element="menu"] [data-opens="share"]').focus();
+  controlMatching('[data-element="menu"] [data-opens="share"]').fire('click');
   await vi.advanceTimersByTimeAsync(1);
 }
 
@@ -33,7 +33,7 @@ async function sendImage(share: Share): Promise<void> {
 }
 
 async function openShareOnNavigator(): Promise<void> {
-  controlMatching('#menu [data-opens="share"]').fire('click');
+  controlMatching('[data-element="menu"] [data-opens="share"]').fire('click');
   await vi.advanceTimersByTimeAsync(1);
 }
 

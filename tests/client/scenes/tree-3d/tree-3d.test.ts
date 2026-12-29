@@ -151,11 +151,11 @@ test('draws the grown tree once for who prefers less motion', () => {
 
 test('frees the canvas and returns the focus when it closes', () => {
   openGrownTree();
-  const canvas = controlMatching('#tree-3d .tree-scene');
+  const canvas = controlMatching('[data-element="tree-3d"] .tree-scene');
   closeTree3D();
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
   expect(FakeCanvas.graphics.calls).toContain('loseContext');
-  expect(controlMatching('#tree-3d .tree-scene')).not.toBe(canvas);
+  expect(controlMatching('[data-element="tree-3d"] .tree-scene')).not.toBe(canvas);
   expect(FakeElement.focused).toBe(controlOf('zoom-in'));
   closeTree3D();
   expect(isTree3DOpen()).toBe(false);

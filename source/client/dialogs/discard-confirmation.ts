@@ -66,7 +66,7 @@ function discardForm(): void {
 
 function formValues(form: string): string {
   const values = valueSuffixes.map((suffix) => {
-    const field = document.querySelector(`#${form}-${suffix}`);
+    const field = document.querySelector(`[data-element="${form}-${suffix}"]`);
     return isValueField(field) ? field.value : '';
   });
   return JSON.stringify([...values, attachmentCount()]);

@@ -79,7 +79,7 @@ function factHtml(fact: Fact, before: Fact | null): string {
 }
 
 function nowHtml(undatedCount: number): string {
-  return `<li class="timeline-year now" data-year="${NOW}" style="--gap:${NOW_GAP_IN_PIXELS}px"><h3>${timelineCopy.today}</h3><div class="timeline-end"><p>${withoutYearText(undatedCount)}</p><button class="button primary" type="button" id="timeline-tell">${timelineCopy.suggest}</button></div></li>`;
+  return `<li class="timeline-year now" data-year="${NOW}" style="--gap:${NOW_GAP_IN_PIXELS}px"><h3>${timelineCopy.today}</h3><div class="timeline-end"><p>${withoutYearText(undatedCount)}</p><button class="button primary" type="button" data-element="timeline-tell">${timelineCopy.suggest}</button></div></li>`;
 }
 
 function sentenceHtml({ age, kind, people }: Fact): string {

@@ -16,7 +16,7 @@ const ACTION_COUNT = 6;
 const CLOSING_IN_MILLISECONDS = 190;
 
 function cardOf(id: string): FakeElement {
-  return controlMatching(`#world [data-id="${id}"]`);
+  return controlMatching(`[data-element="world"] [data-id="${id}"]`);
 }
 
 function chosenAction(): string | undefined {
@@ -34,7 +34,7 @@ function pressMenuKey(key: string): void {
 }
 
 function shownActions(): ReadonlyArray<string> {
-  return controlsMatching('#context-menu-list [data-action]:not([hidden])').flatMap(
+  return controlsMatching('[data-element="context-menu-list"] [data-action]:not([hidden])').flatMap(
     ({ dataset }) => dataset.action ?? [],
   );
 }
@@ -100,7 +100,7 @@ test('closes at once outside the menu for who prefers less motion', () => {
 test('runs the chosen action and closes', () => {
   openWholePage();
   openMenuOn('father');
-  controlMatching('#context-menu-list [data-action="viewAs"]').fire('click');
+  controlMatching('[data-element="context-menu-list"] [data-action="viewAs"]').fire('click');
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
   expect(viewState.rootId).toBe('father');
   expect(controlOf('context-menu').hidden).toBe(true);

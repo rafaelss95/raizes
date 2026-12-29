@@ -40,6 +40,12 @@ test('escapes a text only inside an attribute', () => {
   );
 });
 
+test('gives an element of the page the attributes written for it', () => {
+  expect(filled('<img data-page-alt="{family.description}" data-page-title="Lago" />')).toBe(
+    '<img alt="The &quot;Lago&quot; &amp; others" title="Lago" />',
+  );
+});
+
 test('stops at a text that does not exist', () => {
   expect(() => filled('{page.absent}')).toThrow(MissingTextError);
 });

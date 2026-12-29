@@ -25,7 +25,9 @@ export function startFitDialogs(): void {
 }
 
 function fitDialogs(): void {
-  for (const dialog of document.querySelectorAll('#filters-drawer, .suggestion-box')) {
+  for (const dialog of document.querySelectorAll(
+    '[data-element="filters-drawer"], .suggestion-box',
+  )) {
     const isFitting = dialog.scrollHeight <= dialog.clientHeight + HEIGHT_TOLERANCE_IN_PIXELS;
     dialog.classList.toggle(FIT_CLASS, isFitting);
   }

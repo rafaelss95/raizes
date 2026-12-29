@@ -18,7 +18,7 @@ const PUBLISHED_HOST = 'tree.example.test';
 
 test('draws the tree of the start person', () => {
   const { history } = openWholePage();
-  expect(personIdsIn('#world .card')).toContain('grandfather');
+  expect(personIdsIn('[data-element="world"] .card')).toContain('grandfather');
   expect(history.address.search).toBe('?view=canopy');
   expect(history.pushState).not.toHaveBeenCalled();
   expect(controlOf('person-panel').hidden).toBe(true);
@@ -55,11 +55,11 @@ test('tells the story of the family on the first visit', () => {
 
 test('follows the back button to the person and the view before', () => {
   const { history } = openWholePage();
-  controlMatching('#views [data-view="family"]').fire('click');
+  controlMatching('[data-element="views"] [data-view="family"]').fire('click');
   expect(viewState.view).toBe(ViewId.FAMILY);
-  controlMatching('#reading-pane [data-focus="father"]').fire('click');
+  controlMatching('[data-element="reading-pane"] [data-focus="father"]').fire('click');
   expect(history.address.search).toBe('?view=family&person=father');
-  controlMatching('#reading-pane [data-focus="grandfather"]').fire('click');
+  controlMatching('[data-element="reading-pane"] [data-focus="grandfather"]').fire('click');
   expect(history.address.search).toBe('?view=family&person=grandfather');
   history.go(-1);
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
@@ -74,5 +74,5 @@ test('refuses a page without its family', () => {
   const family = structuredClone(sceneFamily);
   Reflect.deleteProperty(family, 'documents');
   expect(() => openWholePage({ family })).toThrow(UnreadableFamilyError);
-  expect(controlsMatching('#world .card')).toHaveLength(0);
+  expect(controlsMatching('[data-element="world"] .card')).toHaveLength(0);
 });

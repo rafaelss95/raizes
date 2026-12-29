@@ -9,7 +9,7 @@ import {
 import { isScrollLocked } from '#source/client/dialogs/scroll-lock';
 
 const SCROLL_ROOT_SELECTOR =
-  '#filters-drawer, #suggestion-modal .suggestion-box, #hypothesis-modal .suggestion-box, #hypotheses-modal .list-box, #sources-modal .list-box, #person-panel, .select-popup, .legend-popup';
+  '[data-element="filters-drawer"], [data-element="suggestion-modal"] .suggestion-box, [data-element="hypothesis-modal"] .suggestion-box, [data-element="hypotheses-modal"] .list-box, [data-element="sources-modal"] .list-box, [data-element="person-panel"], .select-popup, .legend-popup';
 const blockingOptions = { capture: true, passive: false };
 let lastTouch: ScrollDistance | null = null;
 

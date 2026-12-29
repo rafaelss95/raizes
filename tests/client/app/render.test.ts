@@ -5,11 +5,11 @@ import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 
 test.each([
-  { selector: '#world .card', view: ViewId.CANOPY },
-  { selector: '#world .card', view: ViewId.LINES },
-  { selector: '#world .sector', view: ViewId.FAN },
-  { selector: '#reading-pane .portrait', view: ViewId.FAMILY },
-  { selector: '#reading-pane .generation', view: ViewId.GENERATIONS },
+  { selector: '[data-element="world"] .card', view: ViewId.CANOPY },
+  { selector: '[data-element="world"] .card', view: ViewId.LINES },
+  { selector: '[data-element="world"] .sector', view: ViewId.FAN },
+  { selector: '[data-element="reading-pane"] .portrait', view: ViewId.FAMILY },
+  { selector: '[data-element="reading-pane"] .generation', view: ViewId.GENERATIONS },
 ])('draws the view $view and writes it in the address', ({ selector, view }) => {
   const { history } = openWholePage();
   controlOf('world').textContent = '';
@@ -20,8 +20,8 @@ test.each([
 });
 
 test.each([
-  { search: '?view=canopy', selector: '#world .card.selected' },
-  { search: '?view=fan', selector: '#world .sector.selected' },
+  { search: '?view=canopy', selector: '[data-element="world"] .card.selected' },
+  { search: '?view=fan', selector: '[data-element="world"] .sector.selected' },
 ])('marks the selected person with $search', ({ search, selector }) => {
   const { history } = openWholePage({ search });
   viewState.selectedId = 'father';

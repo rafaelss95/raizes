@@ -3,14 +3,15 @@ import { namesCanvas } from '#source/client/scenes/tree-3d/draw-tree';
 import { personAtTreePoint } from '#source/client/scenes/tree-3d/tree-gestures';
 
 const personPlaces = [
-  { key: 'id', selector: '#world [data-id]' },
-  { key: 'focus', selector: '#reading-pane [data-focus]' },
-  { key: 'personRow', selector: '#reading-pane [data-person-row]' },
-  { key: 'goTo', selector: '#person-panel [data-go-to]' },
-  { key: 'person', selector: '#timeline [data-person]' },
+  { key: 'id', selector: '[data-element="world"] [data-id]' },
+  { key: 'focus', selector: '[data-element="reading-pane"] [data-focus]' },
+  { key: 'personRow', selector: '[data-element="reading-pane"] [data-person-row]' },
+  { key: 'goTo', selector: '[data-element="person-panel"] [data-go-to]' },
+  { key: 'person', selector: '[data-element="timeline"] [data-person]' },
   {
     key: 'goToPerson',
-    selector: '#birthdays-body [data-go-to-person], #kinship-body [data-go-to-person]',
+    selector:
+      '[data-element="birthdays-body"] [data-go-to-person], [data-element="kinship-body"] [data-go-to-person]',
   },
 ];
 

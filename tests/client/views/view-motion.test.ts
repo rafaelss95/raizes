@@ -42,7 +42,7 @@ test('flies from the fan to the tree', () => {
 
 test('leaves out the faces outside the screen', () => {
   openWholePage();
-  const picture = controlMatching('#world [data-id="father"] .avatar');
+  const picture = controlMatching('[data-element="world"] [data-id="father"] .avatar');
   picture.bounds = { ...picture.bounds, top: 5000 };
   const faces = captureFaces();
   expect(faces.has('father')).toBe(false);
@@ -54,14 +54,18 @@ test('leaves out the faces outside the screen', () => {
 test('unfolds the fan when no face flies', () => {
   openWholePage({ search: '?view=fan' });
   enterView();
-  expect(controlMatching('#world .fan-slice').animate.mock.lastCall).toBeDefined();
-  expect(controlMatching('#fan-families button').animate.mock.lastCall).toBeDefined();
+  expect(controlMatching('[data-element="world"] .fan-slice').animate.mock.lastCall).toBeDefined();
+  expect(
+    controlMatching('[data-element="fan-families"] button').animate.mock.lastCall,
+  ).toBeDefined();
 });
 
 test('reveals the family when no face flies', () => {
   openWholePage({ search: '?view=family' });
   enterView();
-  expect(controlMatching('#reading-pane .portrait').classList.contains('entering')).toBe(true);
+  expect(
+    controlMatching('[data-element="reading-pane"] .portrait').classList.contains('entering'),
+  ).toBe(true);
 });
 
 test('changes the view at once for who prefers less motion', () => {
@@ -75,6 +79,6 @@ test('draws a change of the filters with motion', () => {
   redrawWithMotion(() => {
     viewState.branches = ['bosque'];
   });
-  expect(personIdsIn('#world .card')).not.toContain('grandfather');
+  expect(personIdsIn('[data-element="world"] .card')).not.toContain('grandfather');
   expect(ghosts().map(({ textContent }) => textContent)).toContain('AL');
 });

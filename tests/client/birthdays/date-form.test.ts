@@ -19,7 +19,7 @@ import { familyWithPerson } from '#tests/support/scene-family';
 
 const ANSWER_IN_MILLISECONDS = 1;
 const FOLDING_IN_MILLISECONDS = 300;
-const FORM = '#birthdays-body .date-form';
+const FORM = '[data-element="birthdays-body"] .date-form';
 const STATUS = `${FORM} [role="status"]`;
 const SUGGESTIONS_PATH = '/api/sugestoes';
 const last = { day: 31, month: 12 };
@@ -30,7 +30,7 @@ function openForm(look: WholePageLook = {}): Mock<typeof fetch> {
     ...look,
     stored: { [StorageKey.AUTHOR]: 'Ana', ...look.stored },
   });
-  controlMatching('#menu [data-opens="birthdays"]').fire('click');
+  controlMatching('[data-element="menu"] [data-opens="birthdays"]').fire('click');
   controlMatching('[data-by-date="father"]').fire('click');
   return request;
 }

@@ -22,16 +22,16 @@ beforeEach(() => {
 });
 
 test('opens and closes a bud around its owner', () => {
-  const before = personIdsIn('#world .card');
+  const before = personIdsIn('[data-element="world"] .card');
   toggleBud(SIBLINGS_BUD);
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
-  expect(personIdsIn('#world .card')).toContain('half');
+  expect(personIdsIn('[data-element="world"] .card')).toContain('half');
   expect(controlMatching(`[data-bud="${SIBLINGS_BUD}"]`).getAttribute('aria-expanded')).toBe(
     'true',
   );
   expect(controlMatching('[data-id="half"]').animate).toHaveBeenCalledOnce();
   toggleBud(SIBLINGS_BUD);
-  expect(personIdsIn('#world .card')).toStrictEqual(before);
+  expect(personIdsIn('[data-element="world"] .card')).toStrictEqual(before);
 });
 
 test('closes the panel when a bud opens', () => {
@@ -43,9 +43,9 @@ test('closes the panel when a bud opens', () => {
 });
 
 test('ignores a bud that is not on the tree', () => {
-  const before = personIdsIn('#world .card');
+  const before = personIdsIn('[data-element="world"] .card');
   toggleBud('siblings:stranger');
-  expect(personIdsIn('#world .card')).toStrictEqual(before);
+  expect(personIdsIn('[data-element="world"] .card')).toStrictEqual(before);
 });
 
 test('opens a bud without motion for who prefers less of it', () => {
@@ -85,19 +85,19 @@ test('writes the flowers of a birthday on the card and on the bud', () => {
 
 test.each(['canopy', 'lines'])('grows the whole of a wide family in the %s', (view) => {
   openWholePage({ family: wideFamily, search: `?view=${view}&reach=complete` });
-  const shown = personIdsIn('#world .card');
+  const shown = personIdsIn('[data-element="world"] .card');
   expect(shown).toContain('cousin-descendant');
   expect(shown).toContain('sixth-below');
   expect(shown).toContain('line-64');
   expect(new Set(shown).size).toBe(shown.length);
-  for (const card of controlsMatching('#world .card')) {
+  for (const card of controlsMatching('[data-element="world"] .card')) {
     expect(card.animate).toHaveBeenCalledOnce();
   }
 });
 
 test('leaves out the relatives of a branch that is turned off', () => {
   openWholePage({ family: wideFamily, search: '?reach=complete&branches=duna' });
-  const shown = personIdsIn('#world .card');
+  const shown = personIdsIn('[data-element="world"] .card');
   expect(shown).toContain('line-7');
   expect(shown).not.toContain('aunt');
   expect(shown).not.toContain('line-2');
@@ -105,6 +105,6 @@ test('leaves out the relatives of a branch that is turned off', () => {
 
 test('puts the cards on a phone inside its width', () => {
   openWholePage({ family: wideFamily, isPhone: true, search: '?reach=siblings' });
-  expect(personIdsIn('#world .card')).toContain('brother');
+  expect(personIdsIn('[data-element="world"] .card')).toContain('brother');
   expect(viewTransform.scale).toBeGreaterThanOrEqual(0.84);
 });

@@ -2,6 +2,7 @@
   aria-labelledby="hypotheses-title"
   aria-modal="true"
   class="suggestion-modal list-dialog hypotheses-modal"
+  data-element="hypotheses-modal"
   hidden
   id="hypotheses-modal"
   role="dialog"
@@ -13,26 +14,26 @@
         <button
           aria-describedby="tip-labels"
           aria-expanded="false"
-          aria-label="{page.labelsHelp}"
           class="help-button"
           data-label="{page.labelsHelp}"
+          data-page-aria-label="{page.labelsHelp}"
           data-tip="labels"
           type="button"
         >
           {page.questionMark}
         </button></span
       >
-      <div class="rich-tooltip" hidden id="tip-labels" role="tooltip">
+      <div class="rich-tooltip" data-element="tip-labels" hidden id="tip-labels" role="tooltip">
         <ul>
           <li><b>{page.toCheckTerm}</b> {page.toCheckTip}</li>
           <li><b>{page.clueTerm}</b> {page.clueTip}</li>
         </ul>
       </div>
       <button
-        aria-label="{page.close}"
         class="button button-icon dialog-close"
         data-close="hypotheses-modal"
         data-label="{page.close}"
+        data-page-aria-label="{page.close}"
         type="button"
       >
         <svg
@@ -61,6 +62,7 @@
   aria-labelledby="sources-title"
   aria-modal="true"
   class="suggestion-modal list-dialog sources-modal"
+  data-element="sources-modal"
   hidden
   id="sources-modal"
   role="dialog"
@@ -69,10 +71,10 @@
     <div class="dialog-head">
       <h2 id="sources-title">{page.sources}</h2>
       <button
-        aria-label="{page.close}"
         class="button button-icon dialog-close"
         data-close="sources-modal"
         data-label="{page.close}"
+        data-page-aria-label="{page.close}"
         type="button"
       >
         <svg
@@ -93,7 +95,7 @@
       <div class="section dialog-section sources">
         {family.sourceGroups}
         <h3>{page.links}</h3>
-        <div class="cards" id="source-links">{family.sourceLinks}</div>
+        <div class="cards" data-element="source-links">{family.sourceLinks}</div>
       </div>
     </div>
   </div>
@@ -103,16 +105,18 @@
   aria-labelledby="confirm-title"
   aria-modal="true"
   class="suggestion-modal confirm-dialog confirm-modal"
+  data-element="confirm-modal"
   hidden
-  id="confirm-modal"
   role="alertdialog"
 >
   <div class="confirm-box">
     <h2 id="confirm-title">{page.discardTitle}</h2>
     <p id="confirm-text">{page.discardText}</p>
     <div class="confirm-actions">
-      <button class="button" id="confirm-keep" type="button">{page.cancel}</button
-      ><button class="button danger" id="confirm-discard" type="button">{page.discard}</button>
+      <button class="button" data-element="confirm-keep" type="button">{page.cancel}</button
+      ><button class="button danger" data-element="confirm-discard" type="button">
+        {page.discard}
+      </button>
     </div>
   </div>
 </div>
@@ -120,18 +124,18 @@
   aria-labelledby="start-title"
   aria-modal="true"
   class="suggestion-modal list-dialog start-modal"
+  data-element="start-modal"
   hidden
-  id="start-modal"
   role="dialog"
 >
   <div class="suggestion-box list-box">
     <div class="dialog-head">
       <h2 id="start-title">{page.viewAs}</h2>
       <button
-        aria-label="{page.close}"
         class="button button-icon dialog-close"
         data-dismiss
         data-label="{page.close}"
+        data-page-aria-label="{page.close}"
         type="button"
       >
         <svg
@@ -149,16 +153,17 @@
       </button>
     </div>
     <div class="dialog-body">
-      <p id="start-text"></p>
+      <p data-element="start-text"></p>
       <input
-        aria-label="{page.searchPerson}"
+        aria-labelledby="start-search-label"
         autocomplete="off"
         class="start-search"
-        id="start-search"
-        placeholder="{page.searchPerson}"
+        data-element="start-search"
+        data-page-placeholder="{page.searchPerson}"
         type="search"
       />
-      <div class="person-list start-list" id="start-list"></div>
+      <div class="person-list start-list" data-element="start-list"></div>
+      <span hidden id="start-search-label">{page.searchPerson}</span>
     </div>
   </div>
 </div>
@@ -166,18 +171,18 @@
   aria-labelledby="birthdays-title"
   aria-modal="true"
   class="suggestion-modal list-dialog family-dialog"
+  data-element="birthdays-modal"
   hidden
-  id="birthdays-modal"
   role="dialog"
 >
   <div class="suggestion-box list-box">
     <div class="dialog-head">
       <h2 id="birthdays-title">{page.birthdays}</h2>
       <button
-        aria-label="{page.close}"
         class="button button-icon dialog-close"
         data-dismiss
         data-label="{page.close}"
+        data-page-aria-label="{page.close}"
         type="button"
       >
         <svg
@@ -194,25 +199,25 @@
         </svg>
       </button>
     </div>
-    <div class="dialog-body birthdays-body" id="birthdays-body"></div>
+    <div class="dialog-body birthdays-body" data-element="birthdays-body"></div>
   </div>
 </div>
 <div
   aria-labelledby="kinship-title"
   aria-modal="true"
   class="suggestion-modal list-dialog family-dialog kinship-modal"
+  data-element="kinship-modal"
   hidden
-  id="kinship-modal"
   role="dialog"
 >
   <div class="suggestion-box list-box">
     <div class="dialog-head">
       <h2 id="kinship-title">{page.kinship}</h2>
       <button
-        aria-label="{page.close}"
         class="button button-icon dialog-close"
         data-dismiss
         data-label="{page.close}"
+        data-page-aria-label="{page.close}"
         type="button"
       >
         <svg
@@ -229,25 +234,25 @@
         </svg>
       </button>
     </div>
-    <div class="dialog-body kinship-body" id="kinship-body"></div>
+    <div class="dialog-body kinship-body" data-element="kinship-body"></div>
   </div>
 </div>
 <div
   aria-labelledby="documents-title"
   aria-modal="true"
   class="suggestion-modal list-dialog family-dialog"
+  data-element="documents-modal"
   hidden
-  id="documents-modal"
   role="dialog"
 >
   <div class="suggestion-box list-box">
     <div class="dialog-head">
       <h2 id="documents-title">{page.documents}</h2>
       <button
-        aria-label="{page.close}"
         class="button button-icon dialog-close"
         data-dismiss
         data-label="{page.close}"
+        data-page-aria-label="{page.close}"
         type="button"
       >
         <svg
@@ -264,6 +269,6 @@
         </svg>
       </button>
     </div>
-    <div class="dialog-body documents-body" id="documents-body"></div>
+    <div class="dialog-body documents-body" data-element="documents-body"></div>
   </div>
 </div>

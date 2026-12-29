@@ -26,10 +26,12 @@ test('drops no leaf for who prefers less motion', () => {
 });
 
 test('keeps the same leaves falling behind the tree', () => {
-  const leaves = controlsMatching('#falling-leaves span').map(({ attributes }) => attributes);
+  const leaves = controlsMatching('[data-element="falling-leaves"] span').map(
+    ({ attributes }) => attributes,
+  );
   openWholePage();
   expect(leaves.length).toBeGreaterThan(0);
   expect(
-    controlsMatching('#falling-leaves span').map(({ attributes }) => attributes),
+    controlsMatching('[data-element="falling-leaves"] span').map(({ attributes }) => attributes),
   ).toStrictEqual(leaves);
 });

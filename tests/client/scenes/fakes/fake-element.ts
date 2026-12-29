@@ -3,6 +3,7 @@ import type { FakeTiming } from '#tests/client/scenes/fakes/fake-animation';
 import { FakeAnimation } from '#tests/client/scenes/fakes/fake-animation';
 
 const ATTRIBUTE_PATTERN = /([\w-]+)="([^"]*)"/gu;
+const ATTRIBUTE_SELECTOR_PATTERN = /^\[(?<name>[\w-]+)(?:="(?<value>[^"]*)")?\]$/u;
 const DATA_PREFIX = 'data-';
 const EVERY_TAG_PATTERN = /<[^>]*>/gu;
 const TAG_PATTERN = /<([a-z]\w*)([^>]*)>/gu;
@@ -96,15 +97,15 @@ export class FakeElement {
 
   matches(selector: string): boolean {
     const name = selector.slice(1);
-    if (selector.startsWith('#')) {
-      return this.attributes.get('id') === name;
-    }
     if (selector.startsWith('.')) {
       return this.classList.contains(name);
     }
-    return selector.startsWith('[')
-      ? this.attributes.has(name.replace(']', ''))
-      : this.tag === selector;
+    const attribute = ATTRIBUTE_SELECTOR_PATTERN.exec(selector)?.groups;
+    if (attribute == null) {
+      return this.tag === selector;
+    }
+    const value = this.attributes.get(attribute.name ?? '');
+    return value != null && (attribute.value ?? value) === value;
   }
 
   querySelector(selector: string): FakeElement | null {

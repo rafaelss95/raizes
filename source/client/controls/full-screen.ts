@@ -8,7 +8,7 @@ const FULL_SCREEN_CLASS = 'full-screen';
 const LEAVE_SCALE = 1.05;
 const MOVE_TIME_IN_MILLISECONDS = 420;
 const OPEN_DIALOG_SELECTOR =
-  '.suggestion-modal:not([hidden]), #opening:not([hidden]), #document:not([hidden]), #journey:not([hidden])';
+  '.suggestion-modal:not([hidden]), [data-element="opening"]:not([hidden]), [data-element="document"]:not([hidden]), [data-element="journey"]:not([hidden])';
 const START_OPACITY = 0.2;
 
 export function startFullScreen(): void {

@@ -16,12 +16,12 @@ export function cssVariable(name: string): string {
 }
 
 export function elementOf<T extends Element>(
-  id: string,
+  name: string,
   kind: abstract new (...parameters: never) => T,
 ): T {
-  const element = document.querySelector(`#${CSS.escape(id)}`);
+  const element = document.querySelector(`[data-element="${CSS.escape(name)}"]`);
   if (!(element instanceof kind)) {
-    throw new MissingElementError(id);
+    throw new MissingElementError(name);
   }
   return element;
 }

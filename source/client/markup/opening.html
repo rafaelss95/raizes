@@ -1,16 +1,16 @@
 <div
-  aria-label="{page.opening}"
   aria-modal="true"
-  hidden
   class="opening"
-  id="opening"
+  data-element="opening"
+  data-page-aria-label="{page.opening}"
+  hidden
   role="dialog"
   tabindex="-1"
 >
-  <div class="opening-glow" id="opening-glow"></div>
+  <div class="opening-glow" data-element="opening-glow"></div>
   <canvas aria-hidden="true"></canvas>
-  <div hidden class="opening-mark" id="opening-mark">
-    <svg aria-label="{page.siteName}" role="img" viewBox="-72 10 944 1190">
+  <div class="opening-mark" data-element="opening-mark" hidden>
+    <svg data-page-aria-label="{page.siteName}" role="img" viewBox="-72 10 944 1190">
       <defs>
         <mask
           height="500"
@@ -450,15 +450,17 @@
       </g>
     </svg>
   </div>
-  <p aria-live="polite" data-text="" class="opening-caption" id="opening-caption"></p>
-  <div hidden class="opening-end" id="opening-end">
-    <strong class="opening-number" id="opening-number"></strong>
-    <p data-text="" class="opening-sentence" id="opening-sentence"></p>
-    <p data-text="" class="opening-extra" id="opening-extra"></p>
-    <div class="opening-actions" id="opening-actions">
-      <button class="opening-share" id="opening-share" type="button">{page.share}</button
-      ><button class="opening-enter" id="opening-enter" type="button">{page.showMyTree}</button>
+  <p aria-live="polite" class="opening-caption" data-element="opening-caption" data-text=""></p>
+  <div class="opening-end" data-element="opening-end" hidden>
+    <strong class="opening-number" data-element="opening-number"></strong>
+    <p class="opening-sentence" data-element="opening-sentence" data-text=""></p>
+    <p class="opening-extra" data-element="opening-extra" data-text=""></p>
+    <div class="opening-actions" data-element="opening-actions">
+      <button class="opening-share" data-element="opening-share" type="button">{page.share}</button
+      ><button class="opening-enter" data-element="opening-enter" type="button">
+        {page.showMyTree}
+      </button>
     </div>
   </div>
-  <button class="opening-skip" id="opening-skip" type="button">{page.skip}</button>
+  <button class="opening-skip" data-element="opening-skip" type="button">{page.skip}</button>
 </div>

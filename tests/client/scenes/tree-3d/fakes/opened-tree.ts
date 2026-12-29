@@ -55,7 +55,7 @@ export function placeOnTree(id: string): TreePlace {
 }
 
 export function treeNames(): FakeElement {
-  return controlMatching('#tree-3d .tree-names');
+  return controlMatching('[data-element="tree-3d"] .tree-names');
 }
 
 type OpenTreeLook = ChosenPerson & WholePageLook;

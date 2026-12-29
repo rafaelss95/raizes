@@ -15,21 +15,21 @@ function elementAt(selector: string): Element | null {
 
 test('finds the person of each part of the page', () => {
   openWholePage();
-  expect(personAt('#world [data-id="father"] .avatar')).toBe('father');
+  expect(personAt('[data-element="world"] [data-id="father"] .avatar')).toBe('father');
   selectPerson('father');
-  expect(personAt('#person-panel [data-go-to="grandfather"]')).toBe('grandfather');
-  controlMatching('#menu [data-opens="birthdays"]').fire('click');
-  expect(personAt('#birthdays-body [data-go-to-person="child"]')).toBe('child');
+  expect(personAt('[data-element="person-panel"] [data-go-to="grandfather"]')).toBe('grandfather');
+  controlMatching('[data-element="menu"] [data-opens="birthdays"]').fire('click');
+  expect(personAt('[data-element="birthdays-body"] [data-go-to-person="child"]')).toBe('child');
   openWholePage({ search: '?view=family' });
-  expect(personAt('#reading-pane [data-focus="mother"]')).toBe('mother');
-  expect(personAt('#reading-pane [data-person-row="child"]')).toBe('child');
+  expect(personAt('[data-element="reading-pane"] [data-focus="mother"]')).toBe('mother');
+  expect(personAt('[data-element="reading-pane"] [data-person-row="child"]')).toBe('child');
 });
 
 test('finds no one outside the people', () => {
   openWholePage();
-  expect(personAt('#zoom-in')).toBeNull();
+  expect(personAt('[data-element="zoom-in"]')).toBeNull();
   expect(personAtPoint(null, 0, 0)).toBeNull();
-  expect(personAt('#tree-3d .tree-names')).toBeNull();
+  expect(personAt('[data-element="tree-3d"] .tree-names')).toBeNull();
   controlOf('world').innerHTML = '<div data-id="stranger"></div>';
-  expect(personAt('#world [data-id="stranger"]')).toBeNull();
+  expect(personAt('[data-element="world"] [data-id="stranger"]')).toBeNull();
 });

@@ -28,7 +28,7 @@ function openForm(isMotionReduced = false): void {
 }
 
 function rows(): ReadonlyArray<FakeElement> {
-  return controlsMatching('#suggestion-attachments li');
+  return controlsMatching('[data-element="suggestion-attachments"] li');
 }
 
 async function send(): Promise<void> {

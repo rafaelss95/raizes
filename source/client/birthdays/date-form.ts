@@ -55,7 +55,8 @@ export function openDateForm(list: HTMLElement, id: string): void {
     if (openedForm.dataset.person === id) {
       return;
     }
-    for (const element of openedForm.querySelectorAll('[id]')) {
+    for (const element of openedForm.querySelectorAll<HTMLElement>('[data-element]')) {
+      delete element.dataset.element;
       element.removeAttribute('id');
     }
   }
@@ -108,8 +109,8 @@ function dateFormHtml(id: string): string {
       `<label>${label}<input class="ui-input" name="${field}" type="text" inputmode="numeric" maxlength="${length}" placeholder="${example}" autocomplete="off" value="${toldDate?.[field] ?? ''}"></label>`,
   );
   return `<form class="date-form" data-person="${id}" novalidate><div class="date-fields">${inputs.join('')}</div>
-    <div class="sender-fields"><div class="suggestion-field sender-field"><span id="birthday-sender-label">${birthdaysCopy.senderLabel}</span><select id="birthday-sender" aria-labelledby="birthday-sender-label"></select></div><label class="other-sender" id="birthday-sender-other-field" hidden>${birthdaysCopy.otherSender}<input class="ui-input" id="birthday-sender-other" type="text" maxlength="80" placeholder="${birthdaysCopy.otherSenderExample}" autocomplete="name"></label></div>
-    <button class="change-name" type="button" id="birthday-change-name" hidden>${birthdaysCopy.changeName}</button>
+    <div class="sender-fields"><div class="suggestion-field sender-field"><span id="birthday-sender-label">${birthdaysCopy.senderLabel}</span><select data-element="birthday-sender" aria-labelledby="birthday-sender-label"></select></div><label class="other-sender" data-element="birthday-sender-other-field" hidden>${birthdaysCopy.otherSender}<input class="ui-input" data-element="birthday-sender-other" type="text" maxlength="80" placeholder="${birthdaysCopy.otherSenderExample}" autocomplete="name"></label></div>
+    <button class="change-name" type="button" data-element="birthday-change-name" hidden>${birthdaysCopy.changeName}</button>
     <div class="suggestion-message" role="status" aria-live="polite"></div>
     <div class="suggestion-actions"><button class="button" type="button" data-cancel>${birthdaysCopy.cancel}</button><button class="button primary" type="submit">${birthdaysCopy.save}</button></div></form>`;
 }

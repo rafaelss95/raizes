@@ -67,7 +67,7 @@ function rootGeneration(): GenerationName {
 
 function sectionHtml({ ids, level, name }: Generation, direct: ReadonlySet<string>): string {
   const groups = familyGroups(ids, direct).map((group) => groupHtml(group, direct));
-  return `<section class="generation" id="generation-${level}" data-level="${level}"><header><h2>${escapedHtml(name.heading)}</h2><span>${viewCopy.peopleCount(ids.length)}</span></header><div class="family-groups">${groups.join('')}</div></section>`;
+  return `<section class="generation" data-element="generation-${level}" data-level="${level}"><header><h2>${escapedHtml(name.heading)}</h2><span>${viewCopy.peopleCount(ids.length)}</span></header><div class="family-groups">${groups.join('')}</div></section>`;
 }
 
 type Generation = { ids: ReadonlyArray<string>; level: number; name: GenerationName };

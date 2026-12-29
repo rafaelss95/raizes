@@ -10,7 +10,7 @@ export function isNight(moment: Date): boolean {
 export function startFireflies(viewport: Element): void {
   const backdrop = document.createElement('div');
   backdrop.className = 'fireflies';
-  backdrop.id = 'fireflies';
+  backdrop.dataset.element = 'fireflies';
   backdrop.innerHTML = Array.from({ length: 16 }, (_empty, index) => fireflyHtml(index)).join('');
   viewport.prepend(backdrop);
   showByHour();

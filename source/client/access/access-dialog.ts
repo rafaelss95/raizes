@@ -64,7 +64,7 @@ function askToRemove(screen: AccessScreen, email: string): void {
   const confirmation = shownDialog(html, 'access-confirm-title', 'access-confirm-text');
   confirmation.setAttribute('role', 'alertdialog');
   confirmation.addEventListener('click', ({ target }) => {
-    if (target instanceof Element && target.closest('#access-confirm') != null) {
+    if (target instanceof Element && target.closest('[data-element="access-confirm"]') != null) {
       confirmation.close();
       run(screen, accessTexts.saving, () => removeEmail(screen, email));
     }

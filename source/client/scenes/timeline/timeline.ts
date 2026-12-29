@@ -122,7 +122,7 @@ function onYearsClick({ target }: Event): void {
   } else if (personId != null) {
     closeTimeline();
     showPerson(personId);
-  } else if (target.id === 'timeline-tell') {
+  } else if (target.matches('[data-element="timeline-tell"]')) {
     closeTimeline();
     pageAction('openSuggestion')(null);
   }

@@ -177,7 +177,7 @@ function onBodyClick({ target }: Event): void {
   } else if (goToPerson != null) {
     closeKinship();
     pageAction('openPerson')(goToPerson);
-  } else if (button?.id === 'copy-kinship') {
+  } else if (button?.dataset.element === 'copy-kinship') {
     copyKinship();
   }
 }

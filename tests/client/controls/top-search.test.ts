@@ -16,7 +16,7 @@ const ENTER_COUNT = 2;
 const TYPING_PAUSE_IN_MILLISECONDS = 250;
 
 function foundPeople(): ReadonlyArray<FakeElement> {
-  return controlsMatching('#search-results .search-result');
+  return controlsMatching('[data-element="search-results"] .search-result');
 }
 
 async function typeSearch(text: string): Promise<void> {
