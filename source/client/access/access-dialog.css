@@ -1,0 +1,265 @@
+@import '#source/client/access/reset.css';
+@import '#source/client/access/scroll-lock.css';
+
+.access-actions {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: 1fr 1fr;
+}
+
+.access-address {
+  font-size: var(--font-size-14);
+  overflow-wrap: anywhere;
+}
+
+.access-badge {
+  background-color: var(--subtle);
+  border-radius: var(--radius-8);
+  color: var(--accent);
+  flex: none;
+  font-size: var(--font-size-12);
+  padding: var(--space-4) var(--space-8);
+}
+
+.access-button {
+  align-items: center;
+  border: 0.0625rem solid var(--access-line);
+  border-radius: var(--radius-8);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font-size: var(--font-size-13);
+  justify-content: center;
+  min-height: 2.5rem;
+}
+
+.access-button:active {
+  transform: scale(0.97);
+}
+
+.access-button:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.125rem;
+}
+
+.access-button:hover {
+  @media (hover: hover) {
+    filter: brightness(1.08);
+  }
+}
+
+.access-button:not([data-shape='square']) {
+  padding: var(--space-8) var(--space-12);
+}
+
+.access-button[data-shape='square'] {
+  padding: 0;
+  width: 2.5rem;
+}
+
+.access-button[data-tone='danger'] {
+  --access-line: var(--access-danger);
+  background-color: var(--access-danger);
+  color: var(--access-on-danger);
+}
+
+.access-button[data-tone='primary'] {
+  --access-line: var(--accent);
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.access-button[data-tone='secondary'] {
+  --access-line: var(--border);
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+.access-content {
+  display: grid;
+  gap: var(--space-12);
+  max-height: calc(100dvh - 1.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-16);
+}
+
+.access-detail {
+  color: var(--text-soft);
+  font-size: var(--font-size-12);
+  overflow-wrap: anywhere;
+}
+
+.access-dialog {
+  --access-shade: rgb(0 0 0 / 45%);
+  --font-size-12: 0.75rem;
+  --font-size-13: 0.8125rem;
+  --font-size-14: 0.875rem;
+  --font-size-16: 1rem;
+  --font-size-18: 1.125rem;
+  --line-height-normal: 1.45;
+  --radius-8: 0.5rem;
+  --radius-14: 0.875rem;
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-14);
+  box-shadow: var(--shadow);
+  box-sizing: border-box;
+  color: var(--text);
+  max-height: none;
+  max-width: none;
+  overflow: hidden;
+  padding: 0;
+}
+
+.access-dialog::backdrop {
+  background-color: var(--access-shade);
+}
+
+.access-dialog:not([role='alertdialog']) {
+  width: min(32.5rem, 100% - 1.5rem);
+}
+
+.access-dialog[aria-busy='true'] {
+  cursor: progress;
+}
+
+.access-dialog[role='alertdialog'] {
+  width: min(25rem, 100% - 1.5rem);
+}
+
+.access-entry {
+  align-items: center;
+  display: flex;
+  gap: var(--space-12);
+  justify-content: space-between;
+  min-height: 3.5rem;
+  padding: var(--space-8) var(--space-12);
+}
+
+.access-entry:not(:first-child) {
+  border-top: 0.0625rem solid var(--border-soft);
+}
+
+.access-form {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.access-head {
+  align-items: center;
+  display: flex;
+  gap: var(--space-12);
+  justify-content: space-between;
+}
+
+.access-input {
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--access-line);
+  border-radius: var(--radius-8);
+  box-sizing: border-box;
+  color: var(--text);
+  flex: 1;
+  font-size: var(--font-size-16);
+  min-height: 2.5rem;
+  min-width: min(14rem, 100%);
+  padding: var(--space-8) var(--space-12);
+}
+
+.access-input::placeholder {
+  color: var(--text-soft);
+  opacity: 1;
+}
+
+.access-input:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.125rem;
+}
+
+.access-input:not([aria-invalid='true']) {
+  --access-line: var(--border);
+}
+
+.access-input[aria-invalid='true'] {
+  --access-line: var(--access-failure);
+}
+
+.access-label {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+}
+
+.access-list {
+  border: 0.0625rem solid var(--border-soft);
+  border-radius: var(--radius-8);
+  list-style: none;
+  padding: 0;
+}
+
+.access-note {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-normal);
+  overflow-wrap: anywhere;
+}
+
+.access-person {
+  display: grid;
+  flex: 1;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.access-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.access-status {
+  color: var(--access-status);
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-normal);
+  overflow-wrap: anywhere;
+}
+
+.access-status:empty {
+  display: none;
+}
+
+.access-status:not([data-tone='failure'], [data-tone='success']) {
+  --access-status: var(--text-soft);
+}
+
+.access-status[data-tone='failure'] {
+  --access-status: var(--access-failure);
+}
+
+.access-status[data-tone='success'] {
+  --access-status: var(--success);
+}
+
+.access-subtitle {
+  font-size: var(--font-size-14);
+}
+
+.access-title {
+  font-size: var(--font-size-18);
+  outline: 0;
+}
+
+:not([data-theme='dark']):root .access-dialog {
+  --access-danger: #c2452d;
+  --access-failure: #b3382a;
+  --access-on-danger: #fff;
+}
+
+:root[data-theme='dark'] .access-dialog {
+  --access-danger: #e88c75;
+  --access-failure: #ff7b72;
+  --access-on-danger: #181a1f;
+}
