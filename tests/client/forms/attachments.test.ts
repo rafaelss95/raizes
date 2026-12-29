@@ -1,0 +1,133 @@
+import { expect, test, vi } from 'vitest';
+import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import {
+  attachedFilesText,
+  formCopy,
+  tooManyFilesText,
+  wrongFileKindText,
+} from '#source/client/texts/forms-texts';
+import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
+import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
+import { sentBody, stubApi } from '#tests/client/forms/fakes/stubbed-api';
+import { passTime } from '#tests/client/scenes/fakes/fake-page';
+
+const MAXIMUM_FILE_COUNT = 5;
+const REQUEST_COUNT = 4;
+const paper = new File(['paper'], 'paper.pdf', { type: 'application/pdf' });
+const picture = new File(['picture'], 'my picture.png', { type: 'image/png' });
+const files = [paper, picture] as const;
+
+function attach(...chosen: ReadonlyArray<File>): void {
+  controlOf('suggestion-files').files = chosen;
+  controlOf('suggestion-files').fire('change');
+}
+
+function openForm(isMotionReduced = false): void {
+  startSampleControls({ isMotionReduced });
+  controlOf('suggestion-button').click();
+}
+
+function rows(): ReadonlyArray<FakeElement> {
+  return controlsMatching('#suggestion-attachments li');
+}
+
+async function send(): Promise<void> {
+  controlOf('suggestion-form').fire('submit');
+  await passTime(0);
+}
+
+test('opens the file chooser', () => {
+  openForm();
+  const onChoose = vi.fn<() => void>();
+  controlOf('suggestion-files').addEventListener('click', onChoose);
+  controlOf('suggestion-attach').click();
+  expect(onChoose).toHaveBeenCalledOnce();
+});
+
+test('lists each file once', () => {
+  openForm();
+  attach(...files);
+  attach(paper);
+  expect(rows()).toHaveLength(files.length);
+  expect(rows()[0]?.textContent).toContain('paper.pdf');
+  expect(rows()[0]?.animate).toHaveBeenCalledOnce();
+  expect(controlOf('suggestion-files').value).toBe('');
+});
+
+test('explains the files that it refuses', () => {
+  openForm();
+  attach(new File(['text'], 'notes.txt', { type: 'text/plain' }));
+  expect(controlOf('suggestion-status').textContent).toBe(wrongFileKindText('notes.txt'));
+  const papers = ['1', '2', '3', '4', '5', '6'].map(
+    (name) => new File([name], name, { type: 'application/pdf' }),
+  );
+  attach(...papers);
+  expect(rows()).toHaveLength(MAXIMUM_FILE_COUNT);
+  expect(controlOf('suggestion-status').textContent).toBe(
+    tooManyFilesText('6', MAXIMUM_FILE_COUNT),
+  );
+});
+
+test.each([{ isMotionReduced: false }, { isMotionReduced: true }])(
+  'removes a file from the list',
+  async ({ isMotionReduced }) => {
+    openForm(isMotionReduced);
+    const revoke = vi.spyOn(URL, 'revokeObjectURL');
+    attach(picture, paper);
+    rows()[0]?.querySelector('button')?.fire('click');
+    await passTime(0);
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]?.textContent).toContain('paper.pdf');
+    expect(revoke).toHaveBeenCalledOnce();
+    revoke.mockRestore();
+  },
+);
+
+test('sends the files before a suggestion without text', async () => {
+  openForm();
+  const request = stubApi(
+    { body: '{"id":"one"}' },
+    { body: '{"id":"two"}' },
+    { body: '{"ok":true}' },
+  );
+  attach(...files);
+  await send();
+  expect(request).toHaveBeenNthCalledWith(files.length, '/api/anexos', {
+    body: picture,
+    headers: { 'content-type': 'image/png', 'x-nome': 'my%20picture.png' },
+    method: 'POST',
+  });
+  expect(sentBody(request)).toMatchObject({
+    arquivos: [
+      { id: 'one', nome: 'paper.pdf', tamanho: 5, tipo: 'application/pdf' },
+      { id: 'two', nome: 'my picture.png', tamanho: 7, tipo: 'image/png' },
+    ],
+    mensagem: attachedFilesText(files.length),
+  });
+  expect(rows()).toHaveLength(0);
+});
+
+test('sends again only the file that failed', async () => {
+  openForm();
+  const request = stubApi(
+    { body: '{"id":"one"}' },
+    { body: '{"erro":"Too big"}', status: 413 },
+    { body: '{"id":"two"}' },
+    { body: '{"ok":true}' },
+  );
+  attach(...files);
+  await send();
+  expect(controlOf('suggestion-status').textContent).toBe('Too big');
+  await send();
+  expect(request).toHaveBeenCalledTimes(REQUEST_COUNT);
+  expect(controlOf('suggestion-modal').hidden).toBe(true);
+});
+
+test('keeps the files when there is no connection', async () => {
+  openForm();
+  stubApi();
+  attach(paper);
+  await send();
+  expect(controlOf('suggestion-status').textContent).toBe(formCopy.offline);
+  expect(rows()).toHaveLength(1);
+});

@@ -1,0 +1,69 @@
+import { expect, test } from 'vitest';
+import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { menuCopy } from '#source/client/texts/controls-texts';
+import {
+  controlOf,
+  controlsMatching,
+  pressPageKey,
+} from '#tests/client/controls/fakes/controls-page';
+import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
+import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+
+function isMenuOpen(): boolean {
+  return controlOf('menu').classList.contains('open-state');
+}
+
+function openItem(name: string): void {
+  controlsMatching(`[data-opens="${name}"]`)[0]?.fire('click');
+}
+
+test('opens the menu and marks its news as seen', () => {
+  startSampleControls();
+  const button = controlOf('menu-button');
+  button.click();
+  expect(isMenuOpen()).toBe(true);
+  expect(button.ariaLabel).toBe(menuCopy.close);
+  expect(button.classList.contains('news')).toBe(false);
+  expect(storedText(StorageKey.MENU)).toBe('2026-03-04');
+  button.click();
+  expect(isMenuOpen()).toBe(false);
+  expect(button.ariaLabel).toBe(menuCopy.open);
+});
+
+test('closes with Escape or a press outside', () => {
+  startSampleControls();
+  controlOf('menu-button').click();
+  controlOf('menu').fire('pointerdown');
+  expect(isMenuOpen()).toBe(true);
+  pressPageKey('Escape');
+  expect(isMenuOpen()).toBe(false);
+  expect(FakeElement.focused).toBe(controlOf('menu-button'));
+  controlOf('menu-button').click();
+  controlOf('world').fire('pointerdown');
+  expect(isMenuOpen()).toBe(false);
+});
+
+test.each([
+  { action: 'openBirthdays', item: 'birthdays' },
+  { action: 'openDocumentList', item: 'documents' },
+  { action: 'openJourney', item: 'journey' },
+  { action: 'openKinship', item: 'kinship' },
+  { action: 'showOpening', item: 'opening' },
+  { action: 'openShare', item: 'share' },
+  { action: 'openTimeline', item: 'timeline' },
+  { action: 'openTree3D', item: 'tree3D' },
+] as const)('opens $item from the menu', ({ action, item }) => {
+  const actions = startSampleControls();
+  controlOf('menu-button').click();
+  openItem(item);
+  expect(isMenuOpen()).toBe(false);
+  expect(actions[action]).toHaveBeenCalledOnce();
+});
+
+test('opens the dialogs that belong to this page', () => {
+  startSampleControls();
+  openItem('start');
+  expect(controlOf('start-modal').hidden).toBe(false);
+  openItem('sources-button');
+  expect(controlOf('sources-modal').hidden).toBe(false);
+});

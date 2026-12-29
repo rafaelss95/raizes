@@ -1,0 +1,91 @@
+import { isHidden } from '#source/client/controls/elements';
+import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
+import { attachmentCount } from '#source/client/forms/attachments';
+import { elementOf } from '#source/client/page/dom';
+
+const snapshots = new Map<string, string>();
+const pending = { discard: null, focused: null } as {
+  discard: (() => void) | null;
+  focused: Element | null;
+};
+const valueSuffixes = ['sender', 'sender-other', 'person', 'action', 'message'] as const;
+
+export function confirmDiscard(form: string, onDiscard: () => void): boolean {
+  const dialog = confirmDialog();
+  const snapshot = snapshots.get(form);
+  if (!isHidden(dialog) || snapshot == null || formValues(form) === snapshot) {
+    return false;
+  }
+  pending.discard = onDiscard;
+  pending.focused = document.activeElement;
+  dialog.hidden = false;
+  elementOf('confirm-keep', HTMLElement).focus({ preventScroll: true });
+  syncScrollLock();
+  return true;
+}
+
+export function rememberFormValues(form: string): void {
+  snapshots.set(form, formValues(form));
+}
+
+export function startDiscardConfirmation(): void {
+  const dialog = confirmDialog();
+  elementOf('confirm-discard', HTMLElement).addEventListener('click', discardForm);
+  elementOf('confirm-keep', HTMLElement).addEventListener('click', keepEditing);
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) {
+      keepEditing();
+    }
+  });
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && !isHidden(dialog)) {
+        event.stopImmediatePropagation();
+        keepEditing();
+      }
+    },
+    true,
+  );
+}
+
+function confirmDialog(): HTMLElement {
+  return elementOf('confirm-modal', HTMLElement);
+}
+
+function discardForm(): void {
+  const { discard } = pending;
+  confirmDialog().hidden = true;
+  pending.discard = null;
+  discard?.();
+  for (const id of ['suggestion-message', 'hypothesis-message']) {
+    elementOf(id, HTMLTextAreaElement).value = '';
+  }
+  syncScrollLock();
+}
+
+function formValues(form: string): string {
+  const values = valueSuffixes.map((suffix) => {
+    const field = document.querySelector(`#${form}-${suffix}`);
+    return isValueField(field) ? field.value : '';
+  });
+  return JSON.stringify([...values, attachmentCount()]);
+}
+
+function isValueField(
+  field: Element | null,
+): field is HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement {
+  return (
+    field instanceof HTMLInputElement ||
+    field instanceof HTMLSelectElement ||
+    field instanceof HTMLTextAreaElement
+  );
+}
+
+function keepEditing(): void {
+  confirmDialog().hidden = true;
+  pending.discard = null;
+  if (pending.focused instanceof HTMLElement) {
+    pending.focused.focus({ preventScroll: true });
+  }
+}

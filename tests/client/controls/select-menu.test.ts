@@ -1,0 +1,150 @@
+import { expect, test } from 'vitest';
+import type { ControlElement } from '#tests/client/controls/fakes/control-element';
+import { Reach, viewState } from '#source/client/app/view-state';
+import { controlsCopy } from '#source/client/texts/controls-texts';
+import {
+  controlOf,
+  controlsMatching,
+  pressPageKey,
+} from '#tests/client/controls/fakes/controls-page';
+import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
+import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { passTime } from '#tests/client/scenes/fakes/fake-page';
+
+const CLOSING_TIME = 190;
+const FRAME_TIME = 20;
+const LAST_OPTION_SCROLL = 70;
+const OPTION_HEIGHT = 40;
+
+function partOf(field: string, part: string): FakeElement {
+  return controlOf(field).querySelector(part) ?? new FakeElement();
+}
+
+function personOptions(): ReadonlyArray<string> {
+  return controlsMatching('#suggestion-person-field .select-option').map(
+    ({ dataset }) => dataset.value ?? '',
+  );
+}
+
+async function openReach(): Promise<ControlElement> {
+  const button = controlOf('reach-select-button');
+  button.click();
+  await passTime(FRAME_TIME);
+  return button;
+}
+
+test('opens the options and chooses one', async () => {
+  startSampleControls();
+  const popup = partOf('reach-field', '.select-popup');
+  const button = await openReach();
+  expect(popup.hidden).toBe(false);
+  expect(button.getAttribute('aria-expanded')).toBe('true');
+  controlsMatching('#reach-field .select-option')[1]?.fire('click');
+  expect(viewState.reach).toBe(Reach.SIBLINGS);
+  expect(button.title).toBe('Siblings');
+  expect(FakeElement.focused).toBe(button);
+  await passTime(CLOSING_TIME);
+  expect(popup.hidden).toBe(true);
+});
+
+test('closes with the button, Escape or a press outside', async () => {
+  startSampleControls({ isMotionReduced: true });
+  const popup = partOf('reach-field', '.select-popup');
+  const button = await openReach();
+  popup.fire('pointerdown');
+  popup.fire('click');
+  expect(popup.classList.contains('open')).toBe(true);
+  button.click();
+  await passTime(0);
+  expect(popup.hidden).toBe(true);
+  await openReach();
+  controlOf('world').fire('pointerdown');
+  await passTime(0);
+  expect(popup.hidden).toBe(true);
+  await openReach();
+  pressPageKey('Escape');
+  await passTime(0);
+  expect(popup.hidden).toBe(true);
+});
+
+test('moves through the options with the keyboard', async () => {
+  startSampleControls();
+  const button = controlOf('reach-select-button');
+  const list = partOf('reach-field', '.select-list');
+  button.fire('keydown', { key: 'a' });
+  expect(partOf('reach-field', '.select-popup').hidden).toBe(true);
+  button.fire('keydown', { key: 'ArrowDown' });
+  await passTime(FRAME_TIME);
+  for (const key of ['ArrowDown', 'End', 'ArrowUp', 'Home', 'a', 'ArrowDown', 'Enter']) {
+    list.fire('keydown', { key });
+  }
+  expect(viewState.reach).toBe(Reach.SIBLINGS);
+  button.fire('keydown', { key: 'ArrowUp' });
+  list.fire('keydown', { key: 'Enter' });
+  expect(viewState.reach).toBe(Reach.SIBLINGS);
+});
+
+test('leaves the list with Tab or Escape', async () => {
+  startSampleControls();
+  const popup = partOf('reach-field', '.select-popup');
+  for (const key of ['Tab', 'Escape']) {
+    await openReach();
+    popup.fire('keydown', { key });
+    await passTime(CLOSING_TIME);
+    expect(popup.hidden).toBe(true);
+  }
+});
+
+test('scrolls the list to the active option', async () => {
+  startSampleControls();
+  const list = partOf('reach-field', '.select-list');
+  await openReach();
+  list.clientHeight = 50;
+  for (const [index, option] of controlsMatching('#reach-field .select-option').entries()) {
+    Object.assign(option, { offsetHeight: OPTION_HEIGHT, offsetTop: OPTION_HEIGHT * index });
+  }
+  list.fire('keydown', { key: 'End' });
+  expect(list.scrollTop).toBe(LAST_OPTION_SCROLL);
+  list.fire('keydown', { key: 'Home' });
+  expect(list.scrollTop).toBe(0);
+});
+
+test('aligns to the right a list that would leave the screen', async () => {
+  startSampleControls();
+  const popup = partOf('reach-field', '.select-popup');
+  Object.assign(popup, { bounds: { right: 1200 } });
+  await openReach();
+  expect(popup.classList.contains('right')).toBe(true);
+});
+
+test('searches people by name or kinship', async () => {
+  startSampleControls();
+  controlOf('suggestion-person-button').click();
+  await passTime(FRAME_TIME + FRAME_TIME);
+  const search = partOf('suggestion-person-field', '.select-search');
+  expect(FakeElement.focused).toBe(search);
+  Object.assign(search, { value: 'beto' });
+  search.fire('input');
+  expect(personOptions()).toStrictEqual(['father']);
+  search.fire('keydown', { key: 'Home' });
+  search.fire('keydown', { key: 'End' });
+  Object.assign(search, { value: 'nobody' });
+  search.fire('input');
+  search.fire('keydown', { key: 'ArrowDown' });
+  search.fire('keydown', { key: 'Enter' });
+  expect(partOf('suggestion-person-field', '.select-empty').textContent).toBe(
+    controlsCopy.noPerson,
+  );
+  Object.assign(search, { value: 'geral' });
+  search.fire('input');
+  expect(personOptions()).toStrictEqual(['']);
+});
+
+test('keeps one list open at a time', async () => {
+  startSampleControls({ isPhone: true });
+  await openReach();
+  controlOf('suggestion-person-button').click();
+  await passTime(CLOSING_TIME);
+  expect(partOf('reach-field', '.select-popup').hidden).toBe(true);
+  expect(partOf('suggestion-person-field', '.select-popup').hidden).toBe(false);
+});

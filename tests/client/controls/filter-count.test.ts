@@ -1,0 +1,38 @@
+import { expect, test } from 'vitest';
+import type { ActiveFilters } from '#source/client/controls/filter-count';
+import { Reach, ViewId } from '#source/client/app/view-state';
+import { activeFilterCount } from '#source/client/controls/filter-count';
+
+const BRANCH_COUNT = 4;
+const noFilters: ActiveFilters = {
+  branchCount: BRANCH_COUNT,
+  chosenBranchCount: BRANCH_COUNT,
+  hasLegendFilter: false,
+  isFanFamilyChosen: false,
+  reach: Reach.DIRECT,
+  view: ViewId.CANOPY,
+};
+
+test('counts nothing when every filter keeps its first value', () => {
+  expect(activeFilterCount(noFilters)).toBe(0);
+});
+
+test('counts the reach only in the canopy and the lines', () => {
+  const filters = { ...noFilters, reach: Reach.COMPLETE };
+  expect(activeFilterCount(filters)).toBe(1);
+  expect(activeFilterCount({ ...filters, view: ViewId.LINES })).toBe(1);
+  expect(activeFilterCount({ ...filters, view: ViewId.FAN })).toBe(0);
+});
+
+test('ignores the branches in the family view', () => {
+  const filters = { ...noFilters, chosenBranchCount: 1 };
+  expect(activeFilterCount(filters)).toBe(1);
+  expect(activeFilterCount({ ...filters, view: ViewId.FAMILY })).toBe(0);
+});
+
+test.each([{ count: 2, hasLegendFilter: true, isFanFamilyChosen: true }])(
+  'adds the legend and the family of the fan',
+  ({ count, ...filters }) => {
+    expect(activeFilterCount({ ...noFilters, ...filters })).toBe(count);
+  },
+);

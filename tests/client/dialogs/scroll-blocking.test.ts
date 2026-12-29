@@ -1,0 +1,69 @@
+import { expect, test, vi } from 'vitest';
+import type { ControlElement } from '#tests/client/controls/fakes/control-element';
+import { controlOf } from '#tests/client/controls/fakes/controls-page';
+import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
+
+function didBlock(
+  element: ControlElement,
+  type: string,
+  details: Readonly<Record<string, unknown>>,
+): boolean {
+  const preventDefault = vi.fn<() => void>();
+  element.fire(type, { ...details, preventDefault });
+  return preventDefault.mock.calls.length > 0;
+}
+
+function openScrollableForm(): ControlElement {
+  controlOf('suggestion-button').click();
+  controlOf('suggestion-modal').fire('mutation');
+  const box = controlOf('suggestion-box');
+  Object.assign(box.style, { overflowX: 'auto', overflowY: 'auto' });
+  Object.assign(box, { clientHeight: 300, clientWidth: 300, scrollHeight: 900, scrollWidth: 900 });
+  return box;
+}
+
+function touchAt(point: { clientX: number; clientY: number }): Readonly<Record<string, unknown>> {
+  return { touches: { item: () => point, length: 1 } };
+}
+
+test('lets everything scroll while no dialog is open', () => {
+  startSampleControls();
+  const world = controlOf('world');
+  expect(didBlock(world, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(false);
+  world.fire('touchstart', touchAt({ clientX: 0, clientY: 0 }));
+  expect(didBlock(world, 'touchmove', touchAt({ clientX: 0, clientY: 10 }))).toBe(false);
+});
+
+test('scrolls only inside an open dialog', () => {
+  startSampleControls();
+  const box = openScrollableForm();
+  const field = controlOf('suggestion-message');
+  expect(didBlock(controlOf('world'), 'wheel', { deltaX: 0, deltaY: 10 })).toBe(true);
+  expect(didBlock(field, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(false);
+  expect(didBlock(field, 'wheel', { deltaX: 10, deltaY: 0 })).toBe(false);
+  expect(didBlock(field, 'wheel', { deltaX: 0, deltaY: -10 })).toBe(true);
+  expect(didBlock(field, 'wheel', { cancelable: false, deltaX: 0, deltaY: -10 })).toBe(false);
+  Object.assign(box.style, { overflowY: 'visible' });
+  expect(didBlock(field, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(true);
+});
+
+test('follows the finger inside an open dialog', () => {
+  startSampleControls();
+  openScrollableForm();
+  const field = controlOf('suggestion-message');
+  field.fire('touchstart', touchAt({ clientX: 100, clientY: 100 }));
+  expect(didBlock(field, 'touchmove', touchAt({ clientX: 100, clientY: 80 }))).toBe(false);
+  expect(didBlock(field, 'touchmove', touchAt({ clientX: 100, clientY: 95 }))).toBe(true);
+  expect(didBlock(field, 'touchmove', touchAt({ clientX: 60, clientY: 95 }))).toBe(false);
+  const pinch = { touches: { item: (): object => ({ clientX: 0, clientY: 0 }), length: 2 } };
+  expect(didBlock(field, 'touchmove', pinch)).toBe(true);
+});
+
+test('starts from the first move when the touch began before the dialog', () => {
+  startSampleControls();
+  controlOf('world').fire('touchstart', { touches: { item: (): null => null, length: 0 } });
+  openScrollableForm();
+  expect(
+    didBlock(controlOf('suggestion-message'), 'touchmove', touchAt({ clientX: 100, clientY: 80 })),
+  ).toBe(false);
+});

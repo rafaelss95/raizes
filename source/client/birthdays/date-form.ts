@@ -1,0 +1,218 @@
+import type { TypedDate } from '#source/client/birthdays/birth-date';
+import { pageAction } from '#source/client/app/page-actions';
+import { DateField, birthDateProblem, writtenDate } from '#source/client/birthdays/birth-date';
+import { missingDateButtonHtml } from '#source/client/birthdays/birthday-rows';
+import { readToldDates, rememberToldDate } from '#source/client/birthdays/told-dates';
+import { personOf } from '#source/client/family/family-store';
+import { SMOOTH_EASING } from '#source/client/motion/easing';
+import { isMotionReduced } from '#source/client/page/dom';
+import { birthdayMessageText, birthdaysCopy } from '#source/client/texts/birthdays-texts';
+import { parsedJson, valueAt } from '#source/infrastructure/json-values';
+
+const LETTERS_PATTERN = /\D/gu;
+const SENDER_FORM = 'birthday';
+const STATUS_CLASS = 'suggestion-message';
+const SUGGESTIONS_PATH = '/api/sugestoes';
+const fields = [
+  { example: '14', field: DateField.DAY, label: birthdaysCopy.dayLabel, length: 2 },
+  { example: '08', field: DateField.MONTH, label: birthdaysCopy.monthLabel, length: 2 },
+  { example: '1960', field: DateField.YEAR, label: birthdaysCopy.yearLabel, length: 4 },
+];
+
+export function closeDateForm(form: HTMLFormElement): void {
+  form.closest('.by-date')?.querySelector('[data-by-date]')?.setAttribute('aria-expanded', 'false');
+  if (isMotionReduced()) {
+    form.remove();
+    return;
+  }
+  form.style.setProperty('overflow', 'hidden');
+  form
+    .animate(
+      [
+        { height: `${form.offsetHeight}px`, opacity: 1 },
+        { height: '0px', opacity: 0 },
+      ],
+      { duration: 240, easing: 'ease-in-out', fill: 'forwards' },
+    )
+    .addEventListener('finish', () => {
+      form.remove();
+    });
+}
+
+export function keepDigits(field: HTMLInputElement): void {
+  const digits = field.value.replaceAll(LETTERS_PATTERN, '');
+  Object.assign(field, { value: digits });
+  if (digits.length === field.maxLength) {
+    field.closest('label')?.nextElementSibling?.querySelector('input')?.focus();
+  }
+}
+
+export function openDateForm(list: HTMLElement, id: string): void {
+  const openedForm = list.querySelector<HTMLFormElement>('.date-form');
+  if (openedForm != null) {
+    closeDateForm(openedForm);
+    if (openedForm.dataset.person === id) {
+      return;
+    }
+    for (const element of openedForm.querySelectorAll('[id]')) {
+      element.removeAttribute('id');
+    }
+  }
+  const row = list.querySelector(`[data-by-date="${CSS.escape(id)}"]`)?.closest('.by-date');
+  if (row != null) {
+    addDateForm(row, id);
+  }
+}
+
+export function sendDate(form: HTMLFormElement): void {
+  const date = typedDate(form);
+  const problem = birthDateProblem(date, new Date());
+  if (problem != null) {
+    showProblem(form, problem.text);
+    dateInput(form, problem.field)?.focus();
+    return;
+  }
+  const author = pageAction('chosenSenderName')(SENDER_FORM);
+  if (author.length === 0) {
+    showProblem(form, birthdaysCopy.senderMissing);
+    pageAction('focusSenderName')(SENDER_FORM);
+    return;
+  }
+  showStatus(form, birthdaysCopy.saving, STATUS_CLASS);
+  saveDate(form, author, date).catch(() => {
+    showProblem(form, birthdaysCopy.connectionFailure);
+  });
+}
+
+function addDateForm(row: Element, id: string): void {
+  row.insertAdjacentHTML('beforeend', dateFormHtml(id));
+  row.querySelector('[data-by-date]')?.setAttribute('aria-expanded', 'true');
+  pageAction('setUpSender')(SENDER_FORM);
+  const form = row.querySelector<HTMLFormElement>('.date-form:last-child');
+  if (form == null) {
+    return;
+  }
+  dateInput(form, DateField.DAY)?.focus({ preventScroll: true });
+  if (isMotionReduced()) {
+    row.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+  } else {
+    unfold(form);
+  }
+}
+
+function dateFormHtml(id: string): string {
+  const toldDate = readToldDates().get(id);
+  const inputs = fields.map(
+    ({ example, field, label, length }) =>
+      `<label>${label}<input class="ui-input" name="${field}" type="text" inputmode="numeric" maxlength="${length}" placeholder="${example}" autocomplete="off" value="${toldDate?.[field] ?? ''}"></label>`,
+  );
+  return `<form class="date-form" data-person="${id}" novalidate><div class="date-fields">${inputs.join('')}</div>
+    <div class="sender-fields"><div class="suggestion-field sender-field"><span id="birthday-sender-label">${birthdaysCopy.senderLabel}</span><select id="birthday-sender" aria-labelledby="birthday-sender-label"></select></div><label class="other-sender" id="birthday-sender-other-field" hidden>${birthdaysCopy.otherSender}<input class="ui-input" id="birthday-sender-other" type="text" maxlength="80" placeholder="${birthdaysCopy.otherSenderExample}" autocomplete="name"></label></div>
+    <button class="change-name" type="button" id="birthday-change-name" hidden>${birthdaysCopy.changeName}</button>
+    <div class="suggestion-message" role="status" aria-live="polite"></div>
+    <div class="suggestion-actions"><button class="button" type="button" data-cancel>${birthdaysCopy.cancel}</button><button class="button primary" type="submit">${birthdaysCopy.save}</button></div></form>`;
+}
+
+function dateInput(form: HTMLFormElement, field: DateField): HTMLInputElement | null {
+  return form.querySelector<HTMLInputElement>(`.date-fields [name="${field}"]`);
+}
+
+function finish(form: HTMLFormElement, id: string, { day, month, year }: TypedDate): void {
+  rememberToldDate(id, {
+    day: Number(day),
+    month: Number(month),
+    year: year.length === 0 ? null : Number(year),
+  });
+  const row = form.closest('.by-date');
+  const button = row?.querySelector('[data-by-date]');
+  button?.insertAdjacentHTML('beforebegin', missingDateButtonHtml(id));
+  button?.remove();
+  closeDateForm(form);
+  if (!isMotionReduced()) {
+    row
+      ?.querySelector('.day')
+      ?.animate(
+        [
+          { transform: 'scale(.4)' },
+          { offset: 0.6, transform: 'scale(1.25)' },
+          { transform: 'none' },
+        ],
+        { duration: 480, easing: SMOOTH_EASING },
+      );
+  }
+}
+
+async function saveDate(form: HTMLFormElement, author: string, date: TypedDate): Promise<void> {
+  const id = form.dataset.person ?? '';
+  const answer = await sentDate(id, author, date);
+  if (answer.isAccepted) {
+    pageAction('rememberSender')(SENDER_FORM, author);
+    finish(form, id, date);
+  } else {
+    showProblem(form, answer.problem ?? birthdaysCopy.failure);
+  }
+}
+
+async function sentDate(id: string, author: string, date: TypedDate): Promise<SuggestionAnswer> {
+  const message = birthdayMessageText(writtenDate(date), date.year.length > 0);
+  const response = await fetch(SUGGESTIONS_PATH, {
+    body: JSON.stringify({
+      autor: author,
+      mensagem: message,
+      pessoaId: id,
+      pessoaNome: personOf(id).name,
+      tipo: 'pessoa',
+    }),
+    headers: { 'content-type': 'application/json' },
+    method: 'POST',
+  });
+  return answerFrom(await response.text());
+}
+
+function answerFrom(text: string): SuggestionAnswer {
+  const answer = parsedJson(text);
+  const problem = valueAt(answer, 'erro');
+  return {
+    isAccepted: valueAt(answer, 'ok') === true,
+    problem: typeof problem === 'string' ? problem : null,
+  };
+}
+
+function showProblem(form: HTMLFormElement, text: string): void {
+  showStatus(form, text, `${STATUS_CLASS} error`);
+}
+
+function showStatus(form: HTMLFormElement, text: string, className: string): void {
+  const status = form.querySelector(`.${STATUS_CLASS}`);
+  if (status != null) {
+    status.textContent = text;
+    status.className = className;
+  }
+}
+
+function typedDate(form: HTMLFormElement): TypedDate {
+  const valueOf = (field: DateField): string => dateInput(form, field)?.value.trim() ?? '';
+  return {
+    [DateField.DAY]: valueOf(DateField.DAY),
+    [DateField.MONTH]: valueOf(DateField.MONTH),
+    [DateField.YEAR]: valueOf(DateField.YEAR),
+  };
+}
+
+function unfold(form: HTMLFormElement): void {
+  form.style.setProperty('overflow', 'hidden');
+  form
+    .animate(
+      [
+        { height: '0px', opacity: 0 },
+        { height: `${form.offsetHeight}px`, opacity: 1 },
+      ],
+      { duration: 300, easing: SMOOTH_EASING },
+    )
+    .addEventListener('finish', () => {
+      form.style.removeProperty('overflow');
+      form.closest('.by-date')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+}
+
+type SuggestionAnswer = { isAccepted: boolean; problem: string | null };

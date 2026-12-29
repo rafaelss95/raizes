@@ -1,0 +1,53 @@
+import { beforeEach, expect, test } from 'vitest';
+import { controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
+import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
+import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+
+beforeEach(() => {
+  startSampleControls();
+  controlOf('suggestion-button').click();
+});
+
+function writeAndCancel(): void {
+  controlOf('suggestion-message').value = 'A story';
+  controlOf('suggestion-message').focus();
+  controlOf('suggestion-cancel').click();
+}
+
+test('closes an untouched form without asking', () => {
+  controlOf('suggestion-cancel').click();
+  expect(controlOf('confirm-modal').hidden).toBe(true);
+  expect(controlOf('suggestion-modal').hidden).toBe(true);
+});
+
+test('asks before it discards what was written', () => {
+  writeAndCancel();
+  expect(controlOf('confirm-modal').hidden).toBe(false);
+  expect(controlOf('suggestion-modal').hidden).toBe(false);
+  expect(FakeElement.focused).toBe(controlOf('confirm-keep'));
+  controlOf('confirm-discard').click();
+  expect(controlOf('confirm-modal').hidden).toBe(true);
+  expect(controlOf('suggestion-modal').hidden).toBe(true);
+  expect(controlOf('suggestion-message').value).toBe('');
+});
+
+test('keeps what was written with the button or a click outside', () => {
+  writeAndCancel();
+  controlOf('confirm-keep').click();
+  expect(controlOf('confirm-modal').hidden).toBe(true);
+  expect(controlOf('suggestion-message').value).toBe('A story');
+  expect(FakeElement.focused).toBe(controlOf('suggestion-message'));
+  writeAndCancel();
+  controlOf('confirm-modal').click();
+  expect(controlOf('confirm-modal').hidden).toBe(true);
+  expect(controlOf('suggestion-modal').hidden).toBe(false);
+});
+
+test('asks with Escape and keeps the text with another', () => {
+  controlOf('suggestion-message').value = 'A story';
+  pressPageKey('Escape');
+  expect(controlOf('confirm-modal').hidden).toBe(false);
+  pressPageKey('Escape');
+  expect(controlOf('confirm-modal').hidden).toBe(true);
+  expect(controlOf('suggestion-modal').hidden).toBe(false);
+});
