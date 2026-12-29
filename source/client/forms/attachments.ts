@@ -11,10 +11,10 @@ import { ATTACHMENTS_PATH, FILE_NAME_HEADER, wireFields } from '#source/infrastr
 const FORM = 'suggestion';
 const REMOVE_ICON =
   '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.500 7V4h5v3M6.500 7l.9 13h9.200l.9-13M10 11v5M14 11v5"/></svg>';
-const attached: AttachedFiles = { files: [] };
+const attached: AttachedFiles = { addedCount: 0, files: [] };
 
-export function attachedFileNames(): ReadonlyArray<string> {
-  return attached.files.map(({ file }) => `${file.name}:${String(file.size)}`);
+export function attachedFileIds(): ReadonlyArray<number> {
+  return attached.files.map(({ id }) => id);
 }
 
 export function attachmentCount(): number {
@@ -77,7 +77,15 @@ export async function uploadAttachments(): Promise<AttachmentUpload> {
 function addFile(file: File): void {
   const row = attachmentRow(file);
   const photoAddress = isImageKind(file.type) ? URL.createObjectURL(file) : null;
-  const attachment: Attachment = { file, isRemoved: false, photoAddress, row, sentFile: null };
+  attached.addedCount += 1;
+  const attachment: Attachment = {
+    file,
+    id: attached.addedCount,
+    isRemoved: false,
+    photoAddress,
+    row,
+    sentFile: null,
+  };
   if (photoAddress != null) {
     showPhoto(row, photoAddress);
   }
@@ -171,10 +179,11 @@ function showPhoto(row: HTMLElement, photoAddress: string): void {
   photo.src = photoAddress;
 }
 
-type AttachedFiles = { files: ReadonlyArray<Attachment> };
+type AttachedFiles = { addedCount: number; files: ReadonlyArray<Attachment> };
 
 type Attachment = {
   file: File;
+  id: number;
   isRemoved: boolean;
   photoAddress: string | null;
   row: HTMLElement;

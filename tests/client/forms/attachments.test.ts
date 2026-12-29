@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
-import { attachedFileNames } from '#source/client/forms/attachments';
+import { attachedFileIds } from '#source/client/forms/attachments';
 import {
   attachedFilesText,
   formCopy,
@@ -15,6 +15,7 @@ import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
 const MAXIMUM_FILE_COUNT = 5;
 const REQUEST_COUNT = 4;
+const SENDING_IN_MILLISECONDS = 1000;
 const paper = new File(['paper'], 'paper.pdf', { type: 'application/pdf' });
 const picture = new File(['picture'], 'my picture.png', { type: 'image/png' });
 const files = [paper, picture] as const;
@@ -173,9 +174,21 @@ test('leaves out a file removed while the others are sent', async () => {
 test('knows a changed attachment even when the amount is the same', () => {
   openForm(true);
   attach(paper);
-  const before = attachedFileNames();
+  const before = attachedFileIds();
   rows().at(0)?.querySelector('button')?.fire('click');
   attach(picture);
-  expect(attachedFileNames()).toHaveLength(before.length);
-  expect(attachedFileNames()).not.toStrictEqual(before);
+  expect(attachedFileIds()).toHaveLength(before.length);
+  expect(attachedFileIds()).not.toStrictEqual(before);
+});
+
+test('keeps a file swapped for another of the same name and size while it sends', async () => {
+  openForm();
+  stubApi({ body: '{"ok":true,"id":"first"}' }, { body: '{"ok":true}' });
+  attach(new File(['one'], 'paper.pdf', { type: 'application/pdf' }));
+  controlOf('suggestion-form').fire('submit');
+  rows().at(0)?.querySelector('button')?.fire('click');
+  attach(new File(['two'], 'paper.pdf', { type: 'application/pdf' }));
+  await passTime(SENDING_IN_MILLISECONDS);
+  expect(controlOf('suggestion-modal').hidden).toBe(false);
+  expect(attachedFileIds()).toHaveLength(1);
 });

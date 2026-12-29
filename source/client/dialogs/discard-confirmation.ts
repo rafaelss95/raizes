@@ -1,6 +1,6 @@
 import { isHidden } from '#source/client/controls/elements';
 import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
-import { attachedFileNames } from '#source/client/forms/attachments';
+import { attachedFileIds } from '#source/client/forms/attachments';
 import { elementOf } from '#source/client/page/dom';
 
 const snapshots = new Map<string, string>();
@@ -10,11 +10,11 @@ const valueSuffixes = ['action', 'message', 'person', 'sender', 'sender-other'] 
 export function confirmDiscard(form: string, onDiscard: () => void): boolean {
   const dialog = confirmDialog();
   const snapshot = snapshots.get(form);
-  if (!isHidden(dialog)) {
-    return true;
-  }
   if (snapshot == null || formValues(form) === snapshot) {
     return false;
+  }
+  if (!isHidden(dialog)) {
+    return true;
   }
   pending.discard = onDiscard;
   pending.focused = document.activeElement;
@@ -29,7 +29,7 @@ export function formValues(form: string): string {
     const field = document.querySelector(`[data-element="${form}-${suffix}"]`);
     return isValueField(field) ? field.value : '';
   });
-  return JSON.stringify([...values, attachedFileNames()]);
+  return JSON.stringify([...values, attachedFileIds()]);
 }
 
 export function rememberFormValues(form: string): void {
