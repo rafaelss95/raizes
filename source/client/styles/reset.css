@@ -1,5 +1,7 @@
+body,
 dd,
 dl,
+h1,
 h2,
 h3,
 ol,
@@ -10,7 +12,6 @@ ul {
 
 h1 {
   line-height: var(--line-height-none);
-  margin: 0;
 
   @media (--desktop) {
     font-size: var(--font-size-20);

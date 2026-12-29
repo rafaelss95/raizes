@@ -1,112 +1,115 @@
-.canopy.lines .card.point {
-  background-color: transparent;
+.canopy.lines .bud {
+  border: 0.09375rem solid var(--accent);
+  font-weight: 600;
+}
+
+.canopy.lines .bud.mini {
+  height: 1.5rem;
+}
+
+.canopy.lines .bud.open-state {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.canopy.lines .bud:not(.mini) {
+  height: 1.75rem;
+}
+
+.canopy.lines .bud:not(.open-state) {
+  background-color: var(--paper);
+  color: var(--accent);
+}
+
+.point {
   border: 0;
   border-radius: var(--radius-12);
-  box-shadow: none;
-  padding: var(--space-4) var(--space-2);
 }
 
-.canopy.lines .card.point .avatar {
-  background-color: var(--paper);
-  border: 0.125rem solid var(--color);
-  color: var(--color);
-  font-size: var(--font-size-17);
-  height: 3.5rem;
+.point .avatar {
+  border: var(--point-edge-width) solid var(--color);
+  font-weight: 600;
   transition: background-color var(--duration-180) ease, color var(--duration-180) ease;
-  width: 3.5rem;
 }
 
-.canopy.lines .card.point .given-name {
-  font-size: var(--font-size-14);
+.point .given-name {
   font-weight: 650;
-  line-height: var(--line-height-17-pixels);
-  margin-top: 0.25rem;
   white-space: nowrap;
 }
 
-.canopy.lines .card.point .surname {
-  font-size: var(--font-size-12);
-  line-height: var(--line-height-15-pixels);
-}
-
-.canopy.lines .card.point .years {
-  font-size: var(--font-size-11-5);
-  line-height: var(--line-height-15-pixels);
-  margin-top: 0;
-}
-
-.canopy.lines .card.point.mini {
+.point.mini {
+  --avatar-font-size: var(--font-size-12);
+  --avatar-size: 2.375rem;
+  --point-edge-width: 0.1rem;
   height: 5.375rem;
   padding: var(--space-1) 0 0;
   width: 2.8125rem;
 }
 
-.canopy.lines .card.point.mini .avatar {
-  border-width: 0.1rem;
-  font-size: var(--font-size-12);
-  height: 2.375rem;
-  width: 2.375rem;
-}
-
-.canopy.lines .card.point.mini .given-name {
+.point.mini .given-name {
   font-size: var(--font-size-10-8);
   letter-spacing: var(--letter-spacing-tight);
   line-height: var(--line-height-14-pixels);
-  margin-top: 0.1875rem;
-  max-width: none;
-  overflow: visible;
+  padding-top: var(--space-3);
   text-shadow: 0 0 0.125rem var(--paper), 0 0 0.125rem var(--paper), 0 0 0.1875rem var(--paper), 0 0 0.1875rem var(--paper);
 }
 
-.canopy.lines .card.point.mini .surname {
+.point.mini .surname {
   font-size: min(var(--font-size-10), calc(var(--font-size-44) / var(--text-width)));
   line-height: var(--line-height-12-pixels);
-  max-width: none;
-  overflow: visible;
 }
 
-.canopy.lines .card.point.mini .years {
+.point.mini .years {
   font-size: var(--font-size-9-4);
   letter-spacing: var(--letter-spacing-tight);
   line-height: var(--line-height-12-pixels);
 }
 
-.canopy.lines .card.point.selected:hover .avatar {
-  @media (hover: hover) {
-    background-color: var(--color);
-  }
-}
-
-.canopy.lines .card.point:hover .avatar {
-  @media (hover: hover) {
-    background-color: color-mix(in srgb, var(--color) 14%, var(--paper));
-  }
-}
-
-.canopy.lines .card.selected .avatar {
+.point.selected .avatar {
   background-color: var(--color);
   color: var(--paper);
 }
 
-.canopy.lines .card.start-person .avatar {
-  height: 3.875rem;
-  margin-top: -0.1875rem;
-  width: 3.875rem;
+.point.start-person {
+  --avatar-size: 3.875rem;
+  padding: var(--space-1) var(--space-2) var(--space-4);
 }
 
-.canopy.lines.far .avatar {
-  font-size: var(--font-size-22);
+.point:hover .avatar {
+  @media (hover: hover) {
+    --avatar-tint: color-mix(in srgb, var(--color) 14%, var(--paper));
+  }
 }
 
-.lines .bud {
-  background-color: var(--paper);
-  border: 0.09375rem solid var(--accent);
-  color: var(--accent);
+.point:not(.mini) {
+  --avatar-font-size: var(--font-size-17);
+  --point-edge-width: 0.125rem;
 }
 
-.lines .bud.open-state {
-  background-color: var(--accent);
-  color: var(--accent-foreground);
+.point:not(.mini) .given-name {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-17-pixels);
+  padding-top: var(--space-4);
+}
+
+.point:not(.mini) .surname {
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-15-pixels);
+}
+
+.point:not(.mini) .years {
+  font-size: var(--font-size-11-5);
+  line-height: var(--line-height-15-pixels);
+}
+
+.point:not(.mini, .start-person) {
+  --avatar-size: 3.5rem;
+  padding: var(--space-4) var(--space-2);
+}
+
+.point:not(.selected) .avatar {
+  background-color: var(--avatar-tint, var(--paper));
+  color: var(--color);
 }
 
 .vacancy {
@@ -116,26 +119,22 @@
   cursor: pointer;
   display: flex;
   justify-content: center;
-  padding: var(--space-4) 0 0;
   position: absolute;
 }
 
 .vacancy span {
   align-items: center;
-  border: 0.09375rem dashed var(--text-faint);
+  border: 0.09375rem dashed var(--vacancy-ink, var(--text-faint));
   border-radius: 50%;
-  color: var(--text-soft);
+  color: var(--vacancy-ink, var(--text-soft));
   display: flex;
-  font-size: var(--font-size-15);
   font-weight: 600;
-  height: 3.5rem;
   justify-content: center;
   transition: border-color var(--duration-180) ease, color var(--duration-180) ease;
-  width: 3.5rem;
 }
 
 .vacancy.mini {
-  padding-top: var(--space-1);
+  padding: var(--space-1) 0 0;
 }
 
 .vacancy.mini span {
@@ -144,9 +143,22 @@
   width: 2.375rem;
 }
 
-.vacancy:hover span {
+.vacancy:active {
+  opacity: 0.8;
+}
+
+.vacancy:hover {
   @media (hover: hover) {
-    border-color: var(--accent);
-    color: var(--accent);
+    --vacancy-ink: var(--accent);
   }
+}
+
+.vacancy:not(.mini) {
+  padding: var(--space-4) 0 0;
+}
+
+.vacancy:not(.mini) span {
+  font-size: var(--font-size-15);
+  height: 3.5rem;
+  width: 3.5rem;
 }

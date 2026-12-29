@@ -1,12 +1,15 @@
-#falling-leaves {
-  display: none;
+.falling-leaves {
+  display: var(--falling-leaves-display, none);
   inset: 0;
   overflow: hidden;
   pointer-events: none;
   position: absolute;
 }
 
-#falling-leaves span {
+.falling-leaves span {
+  --delay: 0s;
+  --drift: 0rem;
+  --left: 0;
   left: var(--left);
   opacity: 0.34;
   position: absolute;
@@ -18,23 +21,23 @@
   }
 }
 
-#falling-leaves svg,
+.falling-leaves svg,
 .leaf-shower svg {
   display: block;
   fill: currentcolor;
 }
 
-#fireflies {
-  display: none;
+.fireflies {
+  display: var(--fireflies-display, none);
   inset: 0;
   overflow: hidden;
   pointer-events: none;
   position: absolute;
 }
 
-#fireflies i {
+.fireflies i {
   background-color: transparent;
-  background-image: radial-gradient(circle, var(--firefly-core) 0 12%, var(--firefly-halo-85) 22%, var(--firefly-edge-28) 46%, transparent 70%);
+  background-image: var(--firefly-glow);
   border-radius: 50%;
   display: block;
   height: 1.125rem;
@@ -49,7 +52,16 @@
   }
 }
 
-#fireflies span {
+.fireflies span {
+  --blink: 3s;
+  --drift-a: 0;
+  --drift-b: 0;
+  --drift-c: 0;
+  --drift-d: 0;
+  --flight: 20s;
+  --moment: 0s;
+  --position-x: 0;
+  --position-y: 0;
   left: var(--position-x);
   position: absolute;
   top: var(--position-y);
@@ -73,22 +85,18 @@
   top: 0;
 }
 
-.night #falling-leaves span:nth-child(even) {
+.night .falling-leaves span:nth-child(even) {
   display: none;
 }
 
-.night [data-view='canopy'] #fireflies {
-  display: block;
+.night [data-view='canopy'] {
+  --fireflies-display: block;
 }
 
-[data-view='canopy'] #falling-leaves {
+[data-view='canopy'] {
   @media (prefers-reduced-motion: no-preference) {
-    display: block;
+    --falling-leaves-display: block;
   }
-}
-
-html:not([data-theme='dark']) #fireflies i {
-  background-image: radial-gradient(circle, var(--firefly-day) 0 14%, var(--firefly-day-halo-60) 24%, var(--firefly-day-edge-25) 48%, transparent 70%);
 }
 
 @keyframes firefly-blink {

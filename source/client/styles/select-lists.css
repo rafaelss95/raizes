@@ -1,9 +1,22 @@
+.floating-popup .select-search {
+  background-color: var(--background);
+  border-radius: var(--radius-7);
+  font-size: var(--font-size-14);
+  min-height: 2.125rem;
+  padding: var(--space-6) var(--space-9);
+}
+
+.floating-popup .select-search:focus {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: -0.0625rem;
+}
+
 .floating-popup,
 .header-search.open .search-box,
 .header-search.open .search-results,
-.icon-tip,
+.icon-tooltip,
 .multiselect-list,
-.rich-tip,
+.rich-tooltip,
 .search-results,
 .select-popup {
   z-index: var(--layer-select-popup);
@@ -23,7 +36,6 @@
   border-radius: var(--radius-8);
   color: var(--text);
   cursor: pointer;
-  font: inherit;
   font-size: var(--font-size-14);
   height: 2.25rem;
   min-height: 2.25rem;
@@ -40,22 +52,9 @@
   }
 }
 
-.multiselect-button .select-chevron,
-.select-button .select-chevron {
-  border-bottom: 0.125rem solid var(--text-soft);
-  border-right: 0.125rem solid var(--text-soft);
-  height: 0.5rem;
-  margin-top: -0.25rem;
-  pointer-events: none;
-  position: absolute;
-  right: 0.75rem;
-  top: 50%;
-  transform: rotate(45deg);
-  width: 0.5rem;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: transform var(--duration-200) var(--ease-smooth);
-  }
+.multiselect-button:active,
+.select-button:active:not(:disabled) {
+  transform: scale(0.99);
 }
 
 .multiselect-button:focus-visible {
@@ -63,16 +62,22 @@
   outline-offset: 0.0625rem;
 }
 
-.multiselect-button:hover,
-.select-button:hover {
+.multiselect-button:hover:not([aria-expanded='true']),
+.select-button:hover:not([aria-expanded='true']) {
   @media (hover: hover) {
     border-color: var(--accent);
   }
 }
 
+.multiselect-button:not([aria-expanded='true']) .select-chevron,
+.select-button:not([aria-expanded='true']) .select-chevron {
+  top: calc(50% - 0.25rem);
+  transform: rotate(45deg);
+}
+
 .multiselect-button[aria-expanded='true'] .select-chevron,
 .select-button[aria-expanded='true'] .select-chevron {
-  margin-top: 0;
+  top: 50%;
   transform: rotate(-135deg);
 }
 
@@ -82,21 +87,34 @@
   box-shadow: 0 0 0 0.125rem color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
+.multiselect-check {
+  font-weight: 700;
+}
+
 .multiselect-list {
   background-color: var(--surface);
   border: 0.0625rem solid var(--border);
   border-radius: var(--radius-8);
   box-shadow: 0 0.375rem 1.125rem var(--black-16);
   left: 0;
-  margin-top: 0.25rem;
   min-width: 10rem;
-  opacity: 0;
   padding: var(--space-4);
   position: absolute;
   right: 0;
-  top: 100%;
-  transform: translateY(-0.375rem) scale(0.98);
+  top: calc(100% + 0.25rem);
   transform-origin: top left;
+}
+
+.multiselect-list.open {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-180) ease, transform var(--duration-200) var(--ease-smooth);
+  }
+}
+
+.multiselect-list:not(.open) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-0.375rem) scale(0.98);
   visibility: hidden;
 
   @media (prefers-reduced-motion: no-preference) {
@@ -104,31 +122,14 @@
   }
 }
 
-.multiselect-list.open {
-  opacity: 1;
-  transform: none;
-  visibility: visible;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: opacity var(--duration-180) ease, transform var(--duration-200) var(--ease-smooth);
-  }
-}
-
-.multiselect-list[hidden] {
-  display: block;
-  opacity: 0;
-  pointer-events: none;
-}
-
 .multiselect-option {
-  color: var(--text);
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.multiselect-option .multiselect-check {
-  font-weight: 700;
-  visibility: hidden;
+.multiselect-option:active,
+.select-option:active {
+  transform: scale(0.99);
 }
 
 .multiselect-option:focus-visible {
@@ -136,11 +137,21 @@
   outline: 0;
 }
 
-.multiselect-option:hover {
+.multiselect-option:hover:not(:focus-visible) {
   @media (hover: hover) {
     background-color: var(--subtle);
-    outline: 0;
   }
+}
+
+.multiselect-option:not([aria-selected='true']) .multiselect-check,
+.person-option:not([aria-current='true']) .multiselect-check,
+.select-option:not([aria-selected='true']) .multiselect-check {
+  visibility: hidden;
+}
+
+.multiselect-option:not([aria-selected='true']),
+.select-option:not([aria-selected='true']) {
+  color: var(--text);
 }
 
 .multiselect-option[aria-selected='true'] {
@@ -148,7 +159,9 @@
   font-weight: 600;
 }
 
-.multiselect-option[aria-selected='true'] .multiselect-check {
+.multiselect-option[aria-selected='true'] .multiselect-check,
+.person-option[aria-current='true'] .multiselect-check,
+.select-option[aria-selected='true'] .multiselect-check {
   visibility: visible;
 }
 
@@ -163,22 +176,9 @@
   width: 0.0625rem;
 }
 
-.person-option .multiselect-check {
-  font-weight: 700;
-  visibility: hidden;
-}
-
-.person-option[aria-current='true'] .multiselect-check {
-  visibility: visible;
-}
-
 .select-button {
-  background-color: var(--surface);
   border: 0.0625rem solid var(--border);
   border-radius: var(--radius-8);
-  color: var(--text);
-  cursor: pointer;
-  font: inherit;
   font-size: var(--font-size-14);
   height: 2.25rem;
   min-height: 2.25rem;
@@ -213,6 +213,26 @@
   outline-offset: 0.0625rem;
 }
 
+.select-button:not(:disabled) {
+  background-color: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.select-chevron {
+  border-bottom: 0.125rem solid var(--text-soft);
+  border-right: 0.125rem solid var(--text-soft);
+  height: 0.5rem;
+  pointer-events: none;
+  position: absolute;
+  right: 0.75rem;
+  width: 0.5rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-200) var(--ease-smooth);
+  }
+}
+
 .select-empty {
   color: var(--text-faint);
   font-size: var(--font-size-13);
@@ -225,21 +245,15 @@
 }
 
 .select-option {
-  color: var(--text);
   cursor: pointer;
   touch-action: manipulation;
-}
-
-.select-option .multiselect-check {
-  font-weight: 700;
-  visibility: hidden;
 }
 
 .select-option.active-option {
   background-color: var(--subtle);
 }
 
-.select-option:hover {
+.select-option:hover:not(.active-option) {
   @media (hover: hover) {
     background-color: var(--subtle);
   }
@@ -250,37 +264,21 @@
   font-weight: 600;
 }
 
-.select-option[aria-selected='true'] .multiselect-check {
-  visibility: visible;
-}
-
 .select-popup {
   background-color: var(--surface);
   border: 0.0625rem solid var(--border);
   border-radius: var(--radius-10);
   box-shadow: 0 0.625rem 1.75rem var(--black-18);
-  left: 0;
-  margin-top: 0.25rem;
   max-width: min(26.25rem, calc(100vw - 1.5rem));
   min-width: 100%;
-  opacity: 0;
   padding: var(--space-4);
-  pointer-events: none;
   position: absolute;
-  top: 100%;
-  transform: translateY(-0.375rem) scale(0.98);
-  transform-origin: top left;
+  top: calc(100% + 0.25rem);
   width: max-content;
 
   @media (prefers-reduced-motion: no-preference) {
     transition: opacity var(--duration-180) ease, transform var(--duration-200) var(--ease-smooth);
   }
-}
-
-.select-popup.open {
-  opacity: 1;
-  pointer-events: auto;
-  transform: none;
 }
 
 .select-popup.right {
@@ -289,46 +287,28 @@
   transform-origin: top right;
 }
 
-.select-popup[hidden] {
-  display: none;
+.select-popup:not(.open) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-0.375rem) scale(0.98);
+}
+
+.select-popup:not(.right) {
+  left: 0;
+  transform-origin: top left;
+}
+
+.select-popup:not([hidden]) {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .select-search {
-  background-color: var(--background);
   border: 0.0625rem solid var(--border);
-  border-radius: var(--radius-7);
   color: var(--text);
   display: block;
-  font: inherit;
+  position: relative;
+  top: 0.125rem;
   width: 100%;
-  font-size: var(--font-size-14);
-  margin: 0.125rem 0 0.25rem;
-  min-height: 2.125rem;
-  padding: var(--space-6) var(--space-9);
-}
-
-.select-search:focus {
-  outline: 0.125rem solid var(--accent);
-  outline-offset: -0.0625rem;
-}
-
-.suggestion-box .select-button:not(:disabled) {
-  background-color: var(--surface);
-}
-
-.suggestion-box select:not(.native-select) {
-  background-color: var(--background);
-  border: 0.0625rem solid var(--border);
-  border-radius: var(--radius-9);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--font-size-16);
-  min-height: 2.75rem;
-  padding: var(--space-10) var(--space-11);
-  width: 100%;
-
-  @media (--short-screen) {
-    min-height: 2.5rem;
-    padding: var(--space-8) var(--space-10);
-  }
 }

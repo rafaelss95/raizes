@@ -2,23 +2,24 @@
   aria-labelledby="document-title"
   aria-modal="true"
   hidden
+  class="document"
   id="document"
   role="dialog"
   tabindex="-1"
 >
   <div class="table">
     <canvas aria-label="{page.documentPage}" role="img"></canvas>
-    <p id="document-status" role="status"></p>
+    <p class="document-status" id="document-status" role="status"></p>
   </div>
   <section class="text-sheet">
-    <div id="document-text">
+    <div class="document-text" id="document-text">
       <h2 id="document-title"></h2>
-      <p id="document-people"></p>
-      <p id="document-original" lang="pt"></p>
-      <div id="document-end">
+      <p class="document-people" id="document-people"></p>
+      <p class="document-original" id="document-original" lang="pt"></p>
+      <div class="document-end" id="document-end">
         <h3>{page.modernText}</h3>
         <p id="document-modern"></p>
-        <p id="document-location"></p>
+        <p class="document-location" id="document-location"></p>
       </div>
     </div>
     <div class="actions">
@@ -39,14 +40,22 @@
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
   </button>
 </div>
-<div aria-label="{page.journey}" aria-modal="true" hidden id="journey" role="dialog" tabindex="-1">
+<div
+  aria-label="{page.journey}"
+  aria-modal="true"
+  hidden
+  class="journey"
+  id="journey"
+  role="dialog"
+  tabindex="-1"
+>
   <canvas aria-hidden="true"></canvas>
-  <div id="journey-text">
-    <h2 aria-live="polite" data-text="" id="journey-title"></h2>
-    <div aria-live="polite" data-text="" id="journey-sentence"></div>
-    <div id="journey-places"></div>
+  <div class="journey-text" id="journey-text">
+    <h2 aria-live="polite" data-text="" class="journey-title" id="journey-title"></h2>
+    <div aria-live="polite" data-text="" class="journey-sentence" id="journey-sentence"></div>
+    <div class="journey-places" id="journey-places"></div>
   </div>
-  <button class="scene-button" id="journey-skip" type="button">{page.skip}</button
+  <button class="scene-button journey-skip" id="journey-skip" type="button">{page.skip}</button
   ><button
     aria-label="{page.close}"
     class="scene-button round"
@@ -60,7 +69,7 @@
 <div
   aria-labelledby="share-title"
   aria-modal="true"
-  class="suggestion-modal list-dialog family-dialog"
+  class="suggestion-modal list-dialog family-dialog share-modal"
   hidden
   id="share-modal"
   role="dialog"
@@ -89,12 +98,14 @@
         </svg>
       </button>
     </div>
-    <div class="dialog-body" id="share-body">
-      <img alt="" height="1350" id="share-image" width="1080" />
+    <div class="dialog-body share-body" id="share-body">
+      <img alt="" height="1350" class="share-image" id="share-image" width="1080" />
       <p>{page.shareHint}</p>
       <div class="suggestion-actions">
-        <a class="button" id="share-save">{page.saveImage}</a
-        ><button class="button primary" id="share-send" type="button">{page.share}</button>
+        <a class="button share-save" id="share-save">{page.saveImage}</a
+        ><button class="button primary share-send" id="share-send" type="button">
+          {page.share}
+        </button>
       </div>
     </div>
   </div>
@@ -103,13 +114,14 @@
   aria-labelledby="timeline-title"
   aria-modal="true"
   hidden
+  class="timeline"
   id="timeline"
   role="dialog"
   tabindex="-1"
 >
   <div class="timeline-top">
     <h2 id="timeline-title">{page.timeline}</h2>
-    <span aria-hidden="true" id="timeline-current-year"></span
+    <span aria-hidden="true" class="timeline-current-year" id="timeline-current-year"></span
     ><button
       aria-label="{page.close}"
       class="button button-icon dialog-close"
@@ -131,11 +143,11 @@
       </svg>
     </button>
   </div>
-  <div id="timeline-scroll">
-    <div id="timeline-page">
-      <svg aria-hidden="true" id="timeline-root"></svg>
-      <div id="timeline-tree"></div>
-      <ol id="timeline-years"></ol>
+  <div class="timeline-scroll" id="timeline-scroll">
+    <div class="timeline-page" id="timeline-page">
+      <svg aria-hidden="true" class="timeline-root" id="timeline-root"></svg>
+      <div class="timeline-tree" id="timeline-tree"></div>
+      <ol class="timeline-years" id="timeline-years"></ol>
     </div>
   </div>
 </div>
@@ -143,16 +155,18 @@
   aria-labelledby="tree-3d-title"
   aria-modal="true"
   hidden
+  class="tree-3d"
   id="tree-3d"
   role="dialog"
   tabindex="-1"
 >
   <canvas aria-hidden="true" class="tree-scene"></canvas
   ><canvas aria-hidden="true" class="tree-names"></canvas>
-  <h2 id="tree-3d-title">{page.tree3D}</h2>
-  <p id="tree-3d-hint">{page.tree3DHint}</p>
-  <div hidden id="tree-3d-caption">
-    <b id="tree-3d-name"></b><span id="tree-3d-role"></span>
+  <h2 class="tree-3d-title" id="tree-3d-title">{page.tree3D}</h2>
+  <p class="tree-3d-hint" id="tree-3d-hint">{page.tree3DHint}</p>
+  <div hidden class="tree-3d-caption" id="tree-3d-caption">
+    <b class="tree-3d-name" id="tree-3d-name"></b
+    ><span class="tree-3d-role" id="tree-3d-role"></span>
     <div>
       <button class="scene-button" id="tree-3d-all" type="button">{page.showAll}</button
       ><button class="scene-button main-action" id="tree-3d-person" type="button">
@@ -162,7 +176,7 @@
   </div>
   <button
     aria-label="{page.close}"
-    class="scene-button round"
+    class="scene-button round tree-3d-close"
     data-label="{page.close}"
     id="tree-3d-close"
     type="button"
@@ -170,9 +184,18 @@
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
   </button>
 </div>
-<div hidden id="context-menu">
-  <div aria-labelledby="context-menu-name" id="context-menu-list" role="menu" tabindex="-1">
-    <header><b id="context-menu-name"></b><span id="context-menu-role"></span></header>
+<div hidden class="context-menu" id="context-menu">
+  <div
+    aria-labelledby="context-menu-name"
+    class="context-menu-list"
+    id="context-menu-list"
+    role="menu"
+    tabindex="-1"
+  >
+    <header>
+      <b class="context-menu-name" id="context-menu-name"></b
+      ><span class="context-menu-role" id="context-menu-role"></span>
+    </header>
     <button class="menu-item" data-action="tree3D" role="menuitem" type="button">
       <svg
         aria-hidden="true"

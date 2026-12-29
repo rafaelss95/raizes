@@ -1,8 +1,14 @@
+@custom-media --above-smallest-phone (width > 21.875rem);
+@custom-media --above-tablet (width > 62.5rem);
 @custom-media --desktop (width > 45rem);
+@custom-media --one-sided-timeline (width < 47.5rem);
 @custom-media --phone (width <= 45rem);
 @custom-media --short-screen (height <= 43.75rem);
 @custom-media --side-by-side-document (width >= 53.75rem);
 @custom-media --small-phone (width < 22.5rem);
 @custom-media --smallest-phone (width <= 21.875rem);
+@custom-media --stacked-document (width < 53.75rem);
 @custom-media --tablet (width <= 62.5rem);
+@custom-media --tall-screen (height > 43.75rem);
 @custom-media --two-sided-timeline (width >= 47.5rem);
+@custom-media --wider-than-small-phone (width >= 22.5rem);

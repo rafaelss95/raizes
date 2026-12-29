@@ -1,4 +1,4 @@
-#tree-3d {
+.tree-3d {
   background-color: var(--night);
   color: var(--cream);
   font-family: var(--font-serif);
@@ -9,23 +9,26 @@
   z-index: var(--layer-tree-3d);
 }
 
-#tree-3d .tree-names {
+.tree-3d .tree-names {
   -webkit-user-select: none;
-  cursor: grab;
   touch-action: none;
   user-select: none;
 }
 
-#tree-3d .tree-names:active {
+.tree-3d .tree-names:active {
   cursor: grabbing;
 }
 
-#tree-3d button:focus-visible {
+.tree-3d .tree-names:not(:active) {
+  cursor: grab;
+}
+
+.tree-3d button:focus-visible {
   outline: 0.125rem solid var(--cream);
   outline-offset: 0.1875rem;
 }
 
-#tree-3d canvas {
+.tree-3d canvas {
   display: block;
   height: 100%;
   inset: 0;
@@ -33,7 +36,7 @@
   width: 100%;
 }
 
-#tree-3d-caption {
+.tree-3d-caption {
   background-color: var(--dusk-panel-82);
   border: 0.0625rem solid var(--cream-20);
   border-radius: var(--radius-18);
@@ -47,50 +50,47 @@
   width: calc(100% - 2rem);
 }
 
-#tree-3d-caption .scene-button {
+.tree-3d-caption .scene-button {
   flex: 1;
 }
 
-#tree-3d-caption div {
+.tree-3d-caption div {
   display: flex;
   gap: var(--space-10);
   justify-content: center;
 }
 
-#tree-3d-caption[hidden] {
+.tree-3d-caption[hidden] {
   display: none;
 }
 
-#tree-3d-close,
-#tree-3d-title {
+.tree-3d-close,
+.tree-3d-title {
   z-index: var(--layer-tree-3d-close);
 }
 
-#tree-3d-hint {
+.tree-3d-hint {
   bottom: calc(1.625rem + env(safe-area-inset-bottom));
   font-size: var(--font-size-17);
   left: 1.25rem;
   line-height: var(--line-height-1-35);
-  opacity: 0;
   pointer-events: none;
   position: absolute;
   right: 1.25rem;
   text-align: center;
-  text-shadow: 0 0.0625rem 0.625rem var(--dusk-shadow-70);
   text-wrap: balance;
-  transform: translateY(0.5rem);
 
   @media (prefers-reduced-motion: no-preference) {
     transition: opacity var(--duration-600) ease, transform var(--duration-600) var(--ease-smooth);
   }
 }
 
-#tree-3d-hint.visible {
-  opacity: 1;
-  transform: none;
+.tree-3d-hint:not(.visible) {
+  opacity: 0;
+  transform: translateY(0.5rem);
 }
 
-#tree-3d-name {
+.tree-3d-name {
   display: block;
   font-size: var(--font-size-22);
   font-weight: 600;
@@ -98,39 +98,35 @@
   text-wrap: balance;
 }
 
-#tree-3d-role {
+.tree-3d-role {
   display: block;
   font-size: var(--font-size-16);
   font-style: italic;
-  margin: 0.1875rem 0 0.75rem;
   opacity: 0.84;
+  padding: var(--space-3) 0 var(--space-12);
 }
 
-#tree-3d-title {
+.tree-3d-title {
   font-size: var(--font-size-21);
   font-weight: 600;
   left: 1.125rem;
   line-height: var(--line-height-44-pixels);
   pointer-events: none;
   position: absolute;
-  text-shadow: 0 0.0625rem 0.625rem var(--dusk-shadow-55);
   top: calc(0.75rem + env(safe-area-inset-top));
 }
 
-#tree-3d.daytime #tree-3d-hint,
-#tree-3d.daytime #tree-3d-title {
+.tree-3d.daytime .tree-3d-hint,
+.tree-3d.daytime .tree-3d-title {
   color: var(--moss);
   text-shadow: 0 0.0625rem 0.625rem var(--daylight-80);
 }
 
-#tree-3d.daytime::after {
-  background-color: transparent;
+.tree-3d.daytime::after {
   background-image: linear-gradient(var(--mist-82), transparent);
 }
 
-#tree-3d::after {
-  background-color: transparent;
-  background-image: linear-gradient(var(--dusk-62), transparent);
+.tree-3d::after {
   content: '';
   height: calc(5.25rem + env(safe-area-inset-top));
   left: 0;
@@ -140,10 +136,22 @@
   top: 0;
 }
 
-#tree-3d[hidden] {
+.tree-3d:not(.daytime) .tree-3d-hint {
+  text-shadow: 0 0.0625rem 0.625rem var(--dusk-shadow-70);
+}
+
+.tree-3d:not(.daytime) .tree-3d-title {
+  text-shadow: 0 0.0625rem 0.625rem var(--dusk-shadow-55);
+}
+
+.tree-3d:not(.daytime)::after {
+  background-image: linear-gradient(var(--dusk-62), transparent);
+}
+
+.tree-3d[hidden] {
   display: none;
 }
 
-html:has(#tree-3d:not([hidden])) {
+html:has(.tree-3d:not([hidden])) {
   overflow: hidden;
 }

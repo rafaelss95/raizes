@@ -1,4 +1,4 @@
-#journey {
+.journey {
   --monogram-father: #a6cdb2;
   --monogram-mother: #e6b58c;
   --paper: #14241e;
@@ -13,42 +13,56 @@
   z-index: var(--layer-journey);
 }
 
-#journey canvas {
-  cursor: grab;
+.journey canvas {
   display: block;
   height: 100%;
   touch-action: none;
   width: 100%;
 }
 
-#journey-places {
+.journey canvas:active {
+  cursor: grabbing;
+}
+
+.journey canvas:not(:active) {
+  cursor: grab;
+}
+
+.journey-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  justify-content: center;
+  padding: var(--space-2) var(--space-3) 0;
+}
+
+.journey-places {
   display: flex;
   gap: var(--space-8);
-  justify-content: safe center;
-  margin: 0.5rem -1.25rem 0;
-  max-height: 0;
-  opacity: 0;
   overflow-x: auto;
   padding: 0 var(--space-20);
+  pointer-events: auto;
   scrollbar-width: none;
-  transform: translateY(0.625rem);
-  visibility: hidden;
 
   @media (prefers-reduced-motion: no-preference) {
     transition: max-height var(--duration-400) ease, opacity var(--duration-500) ease, transform var(--duration-500) var(--ease-smooth), visibility var(--duration-500);
   }
+
+  @supports (justify-content: safe center) {
+    justify-content: safe center;
+  }
 }
 
-#journey-places .tell-place {
+.journey-places .tell-place {
   border-style: dashed;
 }
 
-#journey-places button {
+.journey-places button {
   align-items: center;
-  background-color: var(--cream-8);
-  border: 0.0625rem solid var(--cream-26);
+  background-color: var(--place-hover-fill, var(--place-fill, var(--cream-8)));
+  border: 0.0625rem solid var(--place-hover-border, var(--place-border, var(--cream-26)));
   border-radius: var(--radius-pill);
-  color: var(--cream);
+  color: var(--place-ink, var(--cream));
   cursor: pointer;
   display: inline-flex;
   flex: none;
@@ -59,53 +73,62 @@
   transition: background-color var(--duration-200) ease, border-color var(--duration-200) ease, color var(--duration-200) ease;
 }
 
-#journey-places button:hover:not([aria-pressed='true']) {
+.journey-places button:active {
+  transform: scale(0.97);
+}
+
+.journey-places button:hover:not([aria-pressed='true']) {
   @media (hover: hover) {
-    background-color: var(--cream-18);
-    border-color: var(--cream-60);
+    --place-hover-border: var(--cream-60);
+    --place-hover-fill: var(--cream-18);
   }
 }
 
-#journey-places button[aria-pressed='true'] {
-  background-color: var(--gold);
-  border-color: var(--gold);
-  color: var(--pine);
+.journey-places button[aria-pressed='true'] {
+  --place-border: var(--gold);
+  --place-fill: var(--gold);
+  --place-ink: var(--pine);
 }
 
-#journey-places button[aria-pressed='true']:hover {
+.journey-places button[aria-pressed='true']:hover {
   @media (hover: hover) {
-    background-color: var(--gold-light);
+    --place-hover-fill: var(--gold-light);
   }
 }
 
-#journey-places small {
+.journey-places small {
   font-size: var(--font-size-12-5);
   opacity: 0.72;
 }
 
-#journey-places::-webkit-scrollbar {
+.journey-places::-webkit-scrollbar {
   display: none;
 }
 
-#journey-sentence {
+.journey-sentence {
   line-height: var(--line-height-1-42);
-  margin: 0.375rem auto 0;
-  text-wrap: pretty;
+  margin-inline: auto;
+  padding: var(--space-6) 0 var(--space-8);
+  pointer-events: auto;
 
   @media (--desktop) {
     font-size: var(--font-size-19);
-    max-width: 38rem;
-    min-height: 3.8rem;
+    max-width: min(38rem, 100% - 2.5rem);
+    min-height: 4.675rem;
   }
 
   @media (--phone) {
     font-size: var(--font-size-17);
-    max-width: 34rem;
-    min-height: 4.56875rem;
+    max-width: min(34rem, 100% - 2.5rem);
+    min-height: 5.44375rem;
+  }
+
+  @supports (text-wrap: pretty) {
+    text-wrap: pretty;
   }
 }
 
-#journey-sentence .monogram {
+.journey-sentence .monogram {
   border-color: var(--gold);
   color: var(--gold);
   font-size: var(--font-size-13);
@@ -113,78 +136,80 @@
   width: 2.375rem;
 }
 
-#journey-sentence button {
+.journey-sentence button {
   align-items: center;
-  background-color: transparent;
+  background-color: var(--journey-person-fill, transparent);
   border: 0;
   border-radius: var(--radius-12);
   color: inherit;
   cursor: pointer;
   display: inline-flex;
   flex-direction: column;
-  font: inherit;
   font-size: var(--font-size-14-5);
   gap: var(--space-4);
-  margin: 0.125rem 0.1875rem 0;
   min-width: 3.875rem;
   padding: var(--space-4) var(--space-4) var(--space-6);
   transition: background-color var(--duration-180) ease;
-  vertical-align: top;
 }
 
-#journey-sentence button:hover {
+.journey-sentence button:active {
+  transform: scale(0.97);
+}
+
+.journey-sentence button:hover {
   @media (hover: hover) {
-    background-color: var(--cream-12);
+    --journey-person-fill: var(--cream-12);
   }
 }
 
-#journey-skip {
+.journey-skip {
   left: 0.875rem;
   position: absolute;
   top: calc(0.75rem + env(safe-area-inset-top));
   z-index: var(--layer-journey-skip);
 }
 
-#journey-text {
+.journey-text {
   background-color: transparent;
   background-image: linear-gradient(transparent, var(--lagoon-night-90) 26%);
   bottom: 0;
   left: 0;
-  padding: var(--space-44) var(--space-20) calc(var(--space-16) + env(safe-area-inset-bottom));
+  padding: var(--space-44) 0 calc(var(--space-16) + env(safe-area-inset-bottom));
   pointer-events: none;
   position: absolute;
   right: 0;
   text-align: center;
 }
 
-#journey-text > * {
-  pointer-events: auto;
-}
-
-#journey-title {
+.journey-title {
   font-weight: 600;
   line-height: var(--line-height-1-12);
-  margin: 0 auto;
+  margin-inline: auto;
+  pointer-events: auto;
   text-wrap: balance;
 
   @media (--desktop) {
     font-size: var(--font-size-34);
-    max-width: 42.5rem;
+    max-width: min(42.5rem, 100% - 2.5rem);
   }
 
   @media (--phone) {
     font-size: var(--font-size-27);
-    max-width: 33.75rem;
+    max-width: min(33.75rem, 100% - 2.5rem);
   }
 }
 
-#journey.arrived #journey-places {
+.journey.arrived .journey-places {
   max-height: 3.75rem;
-  opacity: 1;
-  transform: none;
-  visibility: visible;
 }
 
-html:has(#opening:not([hidden]), #document:not([hidden]), #journey:not([hidden])) {
+.journey:not(.arrived) .journey-places {
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(0.625rem);
+  visibility: hidden;
+}
+
+html:has(.opening:not([hidden]), .document:not([hidden]), .journey:not([hidden])) {
   overflow: hidden;
 }

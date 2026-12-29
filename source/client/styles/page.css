@@ -4,16 +4,13 @@
   box-sizing: border-box;
 }
 
-.scroll-locked,
-.scroll-locked body {
-  overflow: hidden;
-  overscroll-behavior: none;
+.scroll-locked {
+  --page-overflow: hidden;
 }
 
-::view-transition-new(root),
-::view-transition-old(root) {
-  animation: none;
-  mix-blend-mode: normal;
+.scroll-locked,
+.scroll-locked body {
+  overscroll-behavior: none;
 }
 
 body,
@@ -22,18 +19,17 @@ html {
   background-color: var(--background);
   color: var(--text);
   font-family: var(--font-system);
-  margin: 0;
+  overflow: var(--page-overflow, visible);
   padding: 0;
 
   @media (--desktop) {
     height: 100dvh;
-    overflow: hidden;
   }
 }
 
 footer {
   color: var(--text-faint);
-  margin: 0 auto;
+  margin-inline: auto;
   max-width: 87.5rem;
 
   @media (--desktop) {
@@ -52,11 +48,31 @@ footer {
 }
 
 html {
-  scrollbar-gutter: stable;
+  @media (--desktop) {
+    --page-overflow: hidden;
+  }
+
+  @supports (scrollbar-gutter: stable) {
+    scrollbar-gutter: stable;
+  }
+
+  @supports selector(::view-transition-new(root)) {
+    &::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+  }
+
+  @supports selector(::view-transition-old(root)) {
+    &::view-transition-old(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+  }
 }
 
 main {
-  margin: 0 auto;
+  margin-inline: auto;
   max-width: 87.5rem;
 
   @media (--desktop) {

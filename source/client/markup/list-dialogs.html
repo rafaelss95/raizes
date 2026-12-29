@@ -1,7 +1,7 @@
 <div
   aria-labelledby="hypotheses-title"
   aria-modal="true"
-  class="suggestion-modal list-dialog"
+  class="suggestion-modal list-dialog hypotheses-modal"
   hidden
   id="hypotheses-modal"
   role="dialog"
@@ -22,7 +22,7 @@
           {page.questionMark}
         </button></span
       >
-      <div class="rich-tip" hidden id="tip-labels" role="tooltip">
+      <div class="rich-tooltip" hidden id="tip-labels" role="tooltip">
         <ul>
           <li><b>{page.toCheckTerm}</b> {page.toCheckTip}</li>
           <li><b>{page.clueTerm}</b> {page.clueTip}</li>
@@ -60,7 +60,7 @@
 <div
   aria-labelledby="sources-title"
   aria-modal="true"
-  class="suggestion-modal list-dialog"
+  class="suggestion-modal list-dialog sources-modal"
   hidden
   id="sources-modal"
   role="dialog"
@@ -102,7 +102,7 @@
   aria-describedby="confirm-text"
   aria-labelledby="confirm-title"
   aria-modal="true"
-  class="suggestion-modal confirm-dialog"
+  class="suggestion-modal confirm-dialog confirm-modal"
   hidden
   id="confirm-modal"
   role="alertdialog"
@@ -119,7 +119,7 @@
 <div
   aria-labelledby="start-title"
   aria-modal="true"
-  class="suggestion-modal list-dialog"
+  class="suggestion-modal list-dialog start-modal"
   hidden
   id="start-modal"
   role="dialog"
@@ -153,11 +153,12 @@
       <input
         aria-label="{page.searchPerson}"
         autocomplete="off"
+        class="start-search"
         id="start-search"
         placeholder="{page.searchPerson}"
         type="search"
       />
-      <div class="person-list" id="start-list"></div>
+      <div class="person-list start-list" id="start-list"></div>
     </div>
   </div>
 </div>
@@ -193,13 +194,13 @@
         </svg>
       </button>
     </div>
-    <div class="dialog-body" id="birthdays-body"></div>
+    <div class="dialog-body birthdays-body" id="birthdays-body"></div>
   </div>
 </div>
 <div
   aria-labelledby="kinship-title"
   aria-modal="true"
-  class="suggestion-modal list-dialog family-dialog"
+  class="suggestion-modal list-dialog family-dialog kinship-modal"
   hidden
   id="kinship-modal"
   role="dialog"
@@ -228,7 +229,7 @@
         </svg>
       </button>
     </div>
-    <div class="dialog-body" id="kinship-body"></div>
+    <div class="dialog-body kinship-body" id="kinship-body"></div>
   </div>
 </div>
 <div
@@ -263,6 +264,6 @@
         </svg>
       </button>
     </div>
-    <div class="dialog-body" id="documents-body"></div>
+    <div class="dialog-body documents-body" id="documents-body"></div>
   </div>
 </div>

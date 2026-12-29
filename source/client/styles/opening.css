@@ -1,4 +1,4 @@
-#opening {
+.opening {
   background-color: transparent;
   background-image: linear-gradient(var(--night), var(--forest) 70%, var(--forest-light));
   color: var(--cream);
@@ -10,33 +10,34 @@
   z-index: var(--layer-opening);
 }
 
-#opening button:focus-visible {
+.opening button:focus-visible {
   outline: 0.125rem solid var(--cream);
   outline-offset: 0.1875rem;
 }
 
-#opening canvas {
+.opening canvas {
   display: block;
   height: 100%;
   position: relative;
   width: 100%;
 }
 
-#opening-actions {
+.opening-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-10);
+  gap: var(--space-18) var(--space-10);
   justify-content: center;
+  padding-top: var(--space-8);
 }
 
-#opening-actions button {
+.opening-actions button {
   @media (--small-phone) {
     font-size: var(--font-size-15);
     padding: 0 var(--space-16);
   }
 }
 
-#opening-caption {
+.opening-caption {
   bottom: calc(5.25rem + env(safe-area-inset-bottom));
   font-weight: 600;
   left: 1.25rem;
@@ -55,7 +56,7 @@
   }
 }
 
-#opening-end {
+.opening-end {
   bottom: calc(1.625rem + env(safe-area-inset-bottom));
   left: 1.25rem;
   position: absolute;
@@ -63,81 +64,76 @@
   text-align: center;
 }
 
-#opening-end.ready #opening-enter {
-  opacity: 1;
-  transform: none;
-  visibility: visible;
+.opening-end:not(.ready) .opening-enter,
+.opening-end:not(.ready) .opening-share {
+  opacity: 0;
+  transform: translateY(0.75rem);
+  visibility: hidden;
 }
 
-#opening-end.ready #opening-share {
-  opacity: 1;
-  transform: none;
-  visibility: visible;
-}
-
-#opening-end[hidden],
-#opening[hidden] {
+.opening-end[hidden],
+.opening[hidden] {
   display: none;
 }
 
-#opening-enter {
-  background-color: var(--gold);
+.opening-enter {
+  background-color: var(--opening-enter-fill, var(--gold));
   border: 0;
   border-radius: var(--radius-pill);
   color: var(--pine);
   cursor: pointer;
   font: 600 var(--font-size-16)/1 var(--font-system);
-  margin-top: 0.5rem;
   min-height: 3rem;
-  opacity: 0;
   padding: 0 var(--space-26);
-  transform: translateY(0.75rem);
-  visibility: hidden;
 
   @media (prefers-reduced-motion: no-preference) {
     transition: background-color var(--duration-200) ease, opacity var(--duration-500) ease, transform var(--duration-500) var(--ease-smooth), visibility var(--duration-500);
   }
 }
 
-#opening-enter:hover {
+.opening-enter:active {
+  scale: 0.97;
+}
+
+.opening-enter:hover {
   @media (hover: hover) {
-    background-color: var(--gold-light);
+    --opening-enter-fill: var(--gold-light);
   }
 }
 
-#opening-extra {
-  font-size: var(--font-size-16);
+.opening-extra {
   font-style: italic;
   line-height: var(--line-height-1-3);
-  margin: 0.1875rem 0 0;
-  min-height: 1.625rem;
+  min-height: 1.8125rem;
+  padding-top: var(--space-3);
+}
+
+.opening-extra.countdown {
+  color: var(--gold);
+  font-size: var(--font-size-19);
+}
+
+.opening-extra:not(.countdown) {
+  font-size: var(--font-size-16);
   opacity: 0.84;
 }
 
-#opening-extra.countdown {
-  color: var(--gold);
-  font-size: var(--font-size-19);
-  opacity: 1;
-}
-
-#opening-glow {
+.opening-glow {
   background-color: transparent;
   background-image: radial-gradient(closest-side, var(--lamp-27), var(--lamp-deep-10) 45%, transparent);
   height: 130dvh;
-  left: 50%;
-  margin: -65dvh 0 0 -65dvh;
+  left: calc(50% - 65dvh);
   opacity: 0;
   pointer-events: none;
   position: absolute;
-  top: 58%;
+  top: calc(58% - 65dvh);
   width: 130dvh;
   will-change: opacity;
 }
 
-#opening-mark {
+.opening-mark {
   --foliage: #94bf89;
   --trunk: #f2c86e;
-  display: grid;
   inset: 0;
   place-items: center;
   pointer-events: none;
@@ -148,13 +144,13 @@
   }
 }
 
-#opening-mark .pen-stroke {
+.opening-mark .pen-stroke {
   @media (prefers-reduced-motion: no-preference) {
     animation: pen-write var(--duration) linear var(--wait) both;
   }
 }
 
-#opening-mark svg {
+.opening-mark svg {
   display: block;
   height: min(66dvh, 35rem);
   max-width: 84vw;
@@ -164,26 +160,24 @@
   }
 }
 
-#opening-mark[hidden] {
-  display: none;
+.opening-mark:not([hidden]) {
+  display: grid;
 }
 
-#opening-number {
-  color: var(--gold);
-  display: block;
+.opening-number {
   font-variant-numeric: lining-nums tabular-nums;
   font-weight: 600;
   line-height: var(--line-height-0-95);
-  text-shadow: 0 0 0 var(--gold-0);
+  padding-bottom: var(--space-4);
 
   @media (--desktop) {
     font-size: var(--font-size-72);
-    min-height: 4.5rem;
+    min-height: 4.75rem;
   }
 
   @media (--phone) {
     font-size: var(--font-size-58);
-    min-height: 3.625rem;
+    min-height: 3.875rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -191,19 +185,28 @@
   }
 }
 
-#opening-number.lit {
+.opening-number.lit {
   color: var(--gold-pale);
   text-shadow: 0 0 1.625rem var(--glow-75);
 }
 
-#opening-number:empty {
+.opening-number:empty {
   display: none;
 }
 
-#opening-sentence {
+.opening-number:not(.lit) {
+  color: var(--gold);
+  text-shadow: 0 0 0 var(--gold-0);
+}
+
+.opening-number:not(:empty) {
+  display: block;
+}
+
+.opening-sentence {
   font-weight: 600;
   line-height: var(--line-height-1-2);
-  margin: 0.25rem auto 0;
+  margin-inline: auto;
   text-wrap: balance;
 
   @media (--desktop) {
@@ -211,7 +214,7 @@
     max-width: 31.5rem;
   }
 
-  @media (--phone) {
+  @media (--phone) and (--wider-than-small-phone) {
     font-size: var(--font-size-23);
     max-width: 25.875rem;
   }
@@ -222,39 +225,35 @@
   }
 }
 
-#opening-share {
-  background-color: var(--pine-50);
-  border: 0.0625rem solid var(--cream-34);
+.opening-share {
+  background-color: var(--opening-share-fill, var(--pine-50));
+  border: 0.0625rem solid var(--opening-share-border, var(--cream-34));
   border-radius: var(--radius-pill);
   color: var(--cream);
   cursor: pointer;
   font: 500 var(--font-size-16)/1 var(--font-system);
-  margin-top: 0.5rem;
   min-height: 3rem;
-  opacity: 0;
   padding: 0 var(--space-20);
-  transform: translateY(0.75rem);
-  visibility: hidden;
 
   @media (prefers-reduced-motion: no-preference) {
     transition: background-color var(--duration-200) ease, border-color var(--duration-200) ease, opacity var(--duration-500) ease, transform var(--duration-500) var(--ease-smooth), visibility var(--duration-500);
   }
 }
 
-#opening-share:active {
-  transform: scale(0.97);
+.opening-share:active {
+  scale: 0.97;
 }
 
-#opening-share:hover {
+.opening-share:hover {
   @media (hover: hover) {
-    background-color: var(--cream-14);
-    border-color: var(--cream-70);
+    --opening-share-border: var(--cream-70);
+    --opening-share-fill: var(--cream-14);
   }
 }
 
-#opening-skip {
-  background-color: var(--pine-50);
-  border: 0.0625rem solid var(--cream-34);
+.opening-skip {
+  background-color: var(--opening-skip-fill, var(--pine-50));
+  border: 0.0625rem solid var(--opening-skip-border, var(--cream-34));
   border-radius: var(--radius-pill);
   color: var(--cream);
   cursor: pointer;
@@ -267,10 +266,14 @@
   transition: background-color var(--duration-200) ease, border-color var(--duration-200) ease, opacity var(--duration-300) ease;
 }
 
-#opening-skip:hover {
+.opening-skip:active {
+  scale: 0.97;
+}
+
+.opening-skip:hover {
   @media (hover: hover) {
-    background-color: var(--cream-14);
-    border-color: var(--cream-70);
+    --opening-skip-border: var(--cream-70);
+    --opening-skip-fill: var(--cream-14);
   }
 }
 

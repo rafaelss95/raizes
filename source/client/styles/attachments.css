@@ -1,11 +1,3 @@
-#suggestion-attach {
-  align-items: end;
-  display: inline-flex;
-  gap: var(--space-8);
-  line-height: var(--line-height-17-pixels);
-  padding: var(--space-10) var(--space-14);
-}
-
 .attachment-name {
   flex: 1;
   font-size: var(--font-size-14);
@@ -27,12 +19,19 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8) var(--space-12);
-  margin-top: 0.625rem;
+  padding-top: var(--space-10);
+}
+
+.attachments .suggestion-attach {
+  align-items: end;
+  display: inline-flex;
+  gap: var(--space-8);
+  line-height: var(--line-height-17-pixels);
+  padding: var(--space-10) var(--space-14);
 }
 
 .attachments li {
   align-items: center;
-  border-top: 0.0625rem solid var(--border-soft);
   display: flex;
   gap: var(--space-10);
   overflow: hidden;
@@ -49,8 +48,8 @@
   width: 2.25rem;
 }
 
-.attachments li:first-child {
-  border-top: 0;
+.attachments li:not(:first-child) {
+  border-top: 0.0625rem solid var(--border-soft);
 }
 
 .attachments ul {

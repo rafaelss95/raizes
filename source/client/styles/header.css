@@ -1,23 +1,4 @@
-#theme-button {
-  display: inline-grid;
-
-  @media (--phone) {
-    font-size: var(--font-size-15);
-  }
-}
-
-#theme-button svg {
-  display: block;
-  grid-area: 1 / 1;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: opacity var(--duration-260) ease, transform var(--duration-420) var(--ease-smooth);
-  }
-}
-
 .brand {
-  --foliage: #3f7d50;
-  --trunk: #8a5a24;
   align-items: center;
   cursor: default;
   display: inline-flex;
@@ -39,7 +20,6 @@
   display: flex;
   flex: none;
   gap: var(--space-6);
-  margin-left: 0;
   order: 2;
 
   @media (--phone) {
@@ -49,10 +29,6 @@
 
 .header-actions .button {
   white-space: nowrap;
-
-  @media (--phone) {
-    font-size: var(--font-size-12-5);
-  }
 }
 
 .header-actions .button:not(.icon-button) {
@@ -62,11 +38,22 @@
   }
 }
 
+.header-actions .button:not(.theme-button) {
+  @media (--phone) {
+    font-size: var(--font-size-12-5);
+  }
+}
+
+.header-actions .hypotheses-button,
+.header-actions .sources-button,
+.header-actions .suggestion-button {
+  display: none;
+}
+
 .header-logo {
   display: block;
   flex: none;
   height: 2.75rem;
-  margin: -0.25rem 0;
   width: 6.78125rem;
 }
 
@@ -83,41 +70,50 @@
   }
 }
 
+.theme-button {
+  display: inline-grid;
+
+  @media (--phone) {
+    font-size: var(--font-size-15);
+  }
+}
+
+.theme-button svg {
+  display: block;
+  grid-area: 1 / 1;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-260) ease, transform var(--duration-420) var(--ease-smooth);
+  }
+}
+
 header {
   align-items: center;
   display: flex;
   gap: var(--space-8);
   justify-content: start;
-  margin: 0 auto;
+  margin-inline: auto;
   max-width: 87.5rem;
-  padding: var(--space-10) var(--space-16) 0;
   position: relative;
   z-index: var(--layer-header);
 
   @media (--desktop) {
-    padding-left: var(--space-12);
-    padding-right: var(--space-12);
+    padding: var(--space-10) var(--space-12) 0;
   }
 
   @media (--phone) {
     flex-wrap: nowrap;
-    padding-left: var(--space-8);
-    padding-right: var(--space-8);
+    padding: var(--space-10) var(--space-8) 0;
   }
 }
 
 header > div:first-child {
-  flex: none;
+  flex: 1 0 auto;
   min-width: 0;
 }
 
-html:not([data-theme='dark']) #theme-button .icon-sun,
-html[data-theme='dark'] #theme-button .icon-moon {
+html:not([data-theme='dark']) .theme-button .icon-sun,
+html[data-theme='dark'] .theme-button .icon-moon {
   opacity: 0;
   transform: rotate(-90deg) scale(0.4);
-}
-
-html[data-theme='dark'] .brand {
-  --foliage: #94bf89;
-  --trunk: #f2c86e;
 }

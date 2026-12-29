@@ -677,7 +677,7 @@
   <button
     aria-controls="filters-drawer"
     aria-expanded="false"
-    class="button"
+    class="button filters-button"
     id="filters-button"
     type="button"
   >
@@ -752,7 +752,7 @@
     </div>
     <button
       aria-label="{page.switchTheme}"
-      class="button icon-button"
+      class="button icon-button theme-button"
       data-label="{page.darkTheme}"
       id="theme-button"
       type="button"
@@ -789,7 +789,7 @@
     </button>
     <button
       aria-label="{page.suggest}"
-      class="button icon-button"
+      class="button icon-button suggestion-button"
       data-label="{page.suggest}"
       id="suggestion-button"
       type="button"
@@ -811,7 +811,7 @@
       aria-controls="hypotheses-modal"
       aria-haspopup="dialog"
       aria-label="{page.hypotheses}"
-      class="button icon-button"
+      class="button icon-button hypotheses-button"
       data-label="{page.hypotheses}"
       id="hypotheses-button"
       type="button"
@@ -837,7 +837,7 @@
       aria-controls="sources-modal"
       aria-haspopup="dialog"
       aria-label="{page.sources}"
-      class="button icon-button"
+      class="button icon-button sources-button"
       data-label="{page.sources}"
       id="sources-button"
       type="button"
@@ -864,7 +864,7 @@
         aria-controls="menu-list"
         aria-expanded="false"
         aria-label="{page.menu}"
-        class="button icon-button"
+        class="button icon-button menu-button"
         data-label="{page.menu}"
         id="menu-button"
         type="button"
@@ -902,7 +902,7 @@
               d="M4 11h16v9H4zM4 15c2 1.500 3.300 1.500 5.300 0s3.400-1.500 5.400 0 3.300 1.500 5.300 0M8 11V8M12 11V8M16 11V8"
             />
             <path d="M8 5.200v.1M12 5.200v.1M16 5.200v.1" /></svg
-          ><span>{page.birthdays}</span><span id="menu-today"></span></button
+          ><span>{page.birthdays}</span><span class="menu-today" id="menu-today"></span></button
         ><button class="menu-item" data-opens="tree3D" type="button">
           <svg
             aria-hidden="true"

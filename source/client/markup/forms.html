@@ -5,12 +5,12 @@
 <div
   aria-labelledby="suggestion-title"
   aria-modal="true"
-  class="suggestion-modal"
+  class="suggestion-modal suggestion-form-dialog"
   hidden
   id="suggestion-modal"
   role="dialog"
 >
-  <div class="suggestion-box">
+  <div class="suggestion-box form-box">
     <div class="dialog-head modal-head"><h2 id="suggestion-title">{page.suggest}</h2></div>
     <p class="hint">{page.suggestionHint}</p>
     <form id="suggestion-form" novalidate>
@@ -46,7 +46,7 @@
           id="suggestion-files"
           multiple
           type="file"
-        /><button class="button" id="suggestion-attach" type="button">
+        /><button class="button suggestion-attach" id="suggestion-attach" type="button">
           <svg
             aria-hidden="true"
             fill="none"
@@ -79,12 +79,12 @@
 <div
   aria-labelledby="hypothesis-title"
   aria-modal="true"
-  class="suggestion-modal"
+  class="suggestion-modal hypothesis-modal"
   hidden
   id="hypothesis-modal"
   role="dialog"
 >
-  <div class="suggestion-box">
+  <div class="suggestion-box form-box">
     <div class="dialog-head modal-head"><h2 id="hypothesis-title">{page.reviewHypothesis}</h2></div>
     <div class="hypothesis-summary" id="hypothesis-summary">
       <span class="hypothesis-branch" id="hypothesis-branch"></span
@@ -109,9 +109,9 @@
       <div class="suggestion-field">
         <span id="hypothesis-action-label">{page.hypothesisAction}</span
         ><select aria-labelledby="hypothesis-action-label" id="hypothesis-action">
-          <option value="aprovar">{page.approve}</option>
-          <option value="ajuste">{page.adjust}</option>
-          <option value="descartar">{page.rejectHypothesis}</option>
+          <option value="{wire.approve}">{page.approve}</option>
+          <option value="{wire.adjust}">{page.adjust}</option>
+          <option value="{wire.discard}">{page.rejectHypothesis}</option>
         </select>
       </div>
       <label

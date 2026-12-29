@@ -1,17 +1,14 @@
-.canopy:not(.lines) .card.selected {
-  border-color: var(--text);
-  box-shadow: 0 0 0 0.0625rem var(--text);
+.plaque.selected {
+  --plaque-ring: 0 0 0 0.0625rem var(--text);
 }
 
-.canopy:not(.lines) .card.selected:hover {
-  @media (hover: hover) {
-    box-shadow: 0 0 0 0.0625rem var(--text);
-  }
+.plaque.selected:not(.start-person) {
+  --plaque-edge: var(--text);
 }
 
-.canopy:not(.lines) .card:hover {
+.plaque:hover {
   @media (hover: hover) {
-    border-color: var(--text-soft);
-    box-shadow: none;
+    --plaque-hover-edge: var(--text-soft);
+    --plaque-hover-ring: none;
   }
 }

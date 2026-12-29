@@ -1,31 +1,3 @@
-#start-modal .dialog-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  padding-top: var(--space-12);
-}
-
-#start-modal .list-box {
-  width: min(27.5rem, 100%);
-}
-
-#start-modal p {
-  color: var(--text-soft);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-1-45);
-}
-
-#start-search {
-  background-color: var(--surface);
-  border: 0.0625rem solid var(--border);
-  border-radius: var(--radius-8);
-  color: var(--text);
-  font-size: var(--font-size-16);
-  min-height: 2.75rem;
-  padding: var(--space-8) var(--space-12);
-  width: 100%;
-}
-
 .person-list {
   display: flex;
   flex-direction: column;
@@ -34,10 +6,9 @@
 }
 
 .person-option {
-  background-color: transparent;
+  background-color: var(--person-option-background, transparent);
   border: 0;
   border-bottom: 0.0625rem solid var(--border-soft);
-  color: var(--text);
   cursor: pointer;
   flex: none;
   font-size: var(--font-size-15);
@@ -56,20 +27,51 @@
   display: block;
   font-size: var(--font-size-12-5);
   font-weight: 400;
-  margin-top: 0.0625rem;
+  padding-top: var(--space-1);
+}
+
+.person-option:active {
+  transform: scale(0.99);
 }
 
 .person-option:focus-visible {
-  background-color: var(--subtle);
+  --person-option-background: var(--subtle);
 }
 
-.person-option:hover {
+.person-option:hover:not(:focus-visible) {
   @media (hover: hover) {
-    background-color: var(--subtle);
+    --person-option-background: var(--subtle);
   }
+}
+
+.person-option:not([aria-current='true']) {
+  color: var(--text);
 }
 
 .person-option[aria-current='true'] {
   color: var(--accent);
   font-weight: 700;
+}
+
+.start-modal .dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-top: var(--space-12);
+}
+
+.start-modal .list-box {
+  width: min(27.5rem, 100%);
+}
+
+.start-modal p {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-45);
+}
+
+.start-search {
+  font-size: var(--font-size-16);
+  min-height: 2.75rem;
+  padding: var(--space-8) var(--space-12);
 }

@@ -1,8 +1,3 @@
-#confirm-modal,
-.confirm-dialog {
-  z-index: var(--layer-confirm-modal);
-}
-
 .confirm-actions {
   display: grid;
   gap: var(--space-10);
@@ -28,14 +23,14 @@
 
 .confirm-box h2 {
   font-size: var(--font-size-17);
-  margin: 0 0 0.375rem;
+  padding-bottom: var(--space-6);
 }
 
 .confirm-box p {
   color: var(--text-soft);
   font-size: var(--font-size-13-5);
   line-height: var(--line-height-1-45);
-  margin: 0 0 1rem;
+  padding-bottom: var(--space-16);
 }
 
 .confirm-dialog {
@@ -44,14 +39,19 @@
   padding: var(--space-16);
 }
 
+.confirm-modal,
+.confirm-dialog {
+  z-index: var(--layer-confirm-modal);
+}
+
 .dialog-body {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-4) var(--space-16) var(--space-16);
+  padding: var(--dialog-body-top, var(--space-4)) var(--space-16) var(--space-16);
 }
 
-.dialog-body a:not(.button) {
+.dialog-body [href]:not(.button) {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 0.125rem;
@@ -78,23 +78,13 @@
 
 .dialog-head h2 {
   font-size: var(--font-size-17);
-  margin: 0;
-}
-
-.dialog-section {
-  background-color: transparent;
-  border: 0;
-  margin: 0;
-  padding: 0;
 }
 
 .family-dialog {
+  --dialog-body-top: var(--space-16);
   --father-side: var(--monogram-father);
+  --list-box-width: min(35rem, 100%);
   --mother-side: var(--monogram-mother);
-}
-
-.family-dialog .dialog-body {
-  padding: var(--space-16);
 }
 
 .family-dialog .dialog-body button:focus-visible {
@@ -105,7 +95,6 @@
 .family-dialog .list-box {
   background-color: var(--paper);
   position: relative;
-  width: min(35rem, 100%);
 }
 
 .list-box {
@@ -116,13 +105,12 @@
 
   @media (--desktop) {
     max-height: calc(100dvh - 2rem);
-    width: min(47.5rem, 100%);
+    width: var(--list-box-width, min(47.5rem, 100%));
   }
 
   @media (--phone) {
-    border-radius: var(--radius-16) var(--radius-16) 0 0;
     max-height: 88dvh;
-    width: 100%;
+    width: var(--list-box-width, 100%);
   }
 }
 
@@ -134,6 +122,6 @@
 }
 
 .modal-head {
-  margin: -0.25rem -0.375rem 0.375rem 0;
   padding: 0 0 var(--space-8);
+  width: calc(100% + 0.375rem);
 }

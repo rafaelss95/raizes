@@ -23,10 +23,6 @@
   left: 50%;
   line-height: var(--line-height-1-35);
   max-width: calc(100% - 1.5rem);
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 0.5rem);
-  visibility: hidden;
   width: max-content;
 
   @media (prefers-reduced-motion: no-preference) {
@@ -34,14 +30,24 @@
   }
 }
 
-.hint-bubble.visible,
-.notice.visible {
-  opacity: 1;
-  transform: translate(-50%, 0);
-  visibility: visible;
+.hint-bubble,
+.notice:not(.visible) {
+  pointer-events: none;
 }
 
-.icon-tip {
+.hint-bubble.visible,
+.notice.visible {
+  transform: translate(-50%, 0);
+}
+
+.hint-bubble:not(.visible),
+.notice:not(.visible) {
+  opacity: 0;
+  transform: translate(-50%, 0.5rem);
+  visibility: hidden;
+}
+
+.icon-tooltip {
   background-color: var(--text);
   border-radius: var(--radius-7);
   box-shadow: 0 0.25rem 0.75rem var(--black-18);
@@ -59,22 +65,20 @@
   }
 }
 
-.icon-tip:not([hidden]) {
-  @starting-style {
-    opacity: 0;
+.icon-tooltip:not([hidden]) {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fade-icon-tooltip var(--duration-160) ease;
   }
 }
 
-.icon-tip[hidden] {
+.icon-tooltip[hidden] {
   display: none;
   opacity: 0;
 }
 
 .mouse-hint {
-  display: none;
-
-  @media (hover: hover) and (pointer: fine) {
-    display: inline;
+  @media not all and (hover: hover) and (pointer: fine) {
+    display: none;
   }
 }
 
@@ -103,6 +107,10 @@
   transition: opacity var(--duration-160) ease;
 }
 
+.notice button:active {
+  transform: scale(0.97);
+}
+
 .notice button:hover {
   @media (hover: hover) {
     opacity: 0.75;
@@ -111,10 +119,6 @@
 
 .notice button[hidden] {
   display: none;
-}
-
-.notice.visible {
-  pointer-events: auto;
 }
 
 .toast {
@@ -129,12 +133,9 @@
   left: 50%;
   line-height: var(--line-height-1-35);
   max-width: calc(100% - 2rem);
-  opacity: 0;
   padding: var(--space-12) var(--space-18);
-  pointer-events: none;
   position: fixed;
   text-align: center;
-  transform: translate(-50%, 0.625rem);
   z-index: var(--layer-toast);
 
   @media (prefers-reduced-motion: no-preference) {
@@ -143,9 +144,17 @@
 }
 
 .toast.visible {
-  opacity: 1;
-  pointer-events: auto;
   transform: translate(-50%, 0);
+}
+
+.toast:active {
+  scale: 0.98;
+}
+
+.toast:not(.visible) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0.625rem);
 }
 
 .toast[hidden] {
@@ -155,5 +164,11 @@
 .touch-hint {
   @media (hover: hover) and (pointer: fine) {
     display: none;
+  }
+}
+
+@keyframes fade-icon-tooltip {
+  from {
+    opacity: 0;
   }
 }

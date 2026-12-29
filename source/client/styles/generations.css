@@ -1,5 +1,6 @@
 .family-group {
-  --color: var(--neutral);
+  --column-count: 1;
+  --mobile-column-count: 1;
 
   @media (--desktop) {
     grid-column: span var(--column-count);
@@ -34,7 +35,7 @@
   font-weight: 500;
   gap: 0 var(--space-8);
   line-height: var(--line-height-1-35);
-  margin: 0 0 0.5rem;
+  padding-bottom: var(--space-8);
 }
 
 .family-group h3 small {
@@ -53,10 +54,14 @@
   --color: var(--mother-side);
 }
 
+.family-group:not(.father, .mother) {
+  --color: var(--neutral);
+}
+
 .family-groups {
   display: grid;
   gap: var(--space-24) var(--space-10);
-  margin-top: 1.125rem;
+  padding-top: var(--space-18);
 
   @media (--desktop) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -74,7 +79,6 @@
 
 .generation + .generation {
   border-top: 0.0625rem solid var(--rule);
-  margin-top: 1.875rem;
 }
 
 .generation h2 {
@@ -101,7 +105,10 @@
 }
 
 .generations {
-  margin: 0 auto;
+  display: grid;
+  gap: var(--space-30);
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline: auto;
   max-width: 61.25rem;
   padding: 0 var(--space-16) var(--space-40);
 }
@@ -111,17 +118,20 @@
   border-bottom: 0.0625rem solid var(--border-soft);
   display: flex;
   gap: var(--space-2);
-  justify-content: safe center;
   overflow-x: auto;
   padding: 0 var(--space-6);
   position: sticky;
   scrollbar-width: none;
   top: 0;
   z-index: var(--layer-index);
+
+  @supports (justify-content: safe center) {
+    justify-content: safe center;
+  }
 }
 
 .index button {
-  color: var(--text-soft);
+  color: var(--index-ink, var(--text-soft));
   flex: none;
   font-size: var(--font-size-13-5);
   min-height: 2.875rem;
@@ -138,26 +148,25 @@
   left: 0.5rem;
   position: absolute;
   right: 0.5rem;
-  transform: scaleX(0);
 
   @media (prefers-reduced-motion: no-preference) {
     transition: transform var(--duration-220) ease;
   }
 }
 
-.index button:hover {
+.index button:hover:not([aria-current='true']) {
   @media (hover: hover) {
-    color: var(--text);
+    --index-ink: var(--text);
   }
 }
 
-.index button[aria-current='true'] {
-  color: var(--text);
-  font-weight: 600;
+.index button:not([aria-current='true'])::after {
+  transform: scaleX(0);
 }
 
-.index button[aria-current='true']::after {
-  transform: none;
+.index button[aria-current='true'] {
+  --index-ink: var(--text);
+  font-weight: 600;
 }
 
 .index::-webkit-scrollbar {
@@ -186,7 +195,6 @@
   display: block;
   font-family: var(--font-serif);
   font-size: var(--font-size-16);
-  font-weight: 400;
   line-height: var(--line-height-1-2);
 }
 
@@ -208,4 +216,8 @@
 
 .person.direct b {
   font-weight: 700;
+}
+
+.person:not(.direct) b {
+  font-weight: 400;
 }

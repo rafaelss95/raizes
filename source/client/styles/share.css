@@ -1,15 +1,15 @@
-#share-body {
+.share-body {
   align-items: center;
   display: flex;
   flex-direction: column;
   gap: var(--space-14);
 }
 
-#share-body .suggestion-actions {
+.share-body .suggestion-actions {
   align-self: stretch;
 }
 
-#share-body p {
+.share-body p {
   color: var(--text-soft);
   font-size: var(--font-size-14-5);
   text-align: center;
@@ -19,7 +19,7 @@
   }
 }
 
-#share-image {
+.share-image {
   -webkit-touch-callout: default;
   border-radius: var(--radius-12);
   display: block;
@@ -29,15 +29,15 @@
   width: auto;
 }
 
-#share-modal {
+.share-modal {
   z-index: var(--layer-share-modal);
 }
 
-#share-save {
+.share-save {
   text-decoration: none;
 }
 
-#share-save[hidden],
-#share-send[hidden] {
+.share-save[hidden],
+.share-send[hidden] {
   display: none;
 }

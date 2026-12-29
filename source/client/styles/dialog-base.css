@@ -1,7 +1,29 @@
-#hypotheses-modal,
-#hypothesis-modal,
-#sources-modal,
-#suggestion-modal,
+.form-box {
+  @media (--desktop) {
+    max-height: calc(100dvh - 1.5rem);
+    padding: var(--space-12) var(--space-16) var(--space-16);
+    width: min(32.5rem, 100%);
+  }
+
+  @media (--phone) {
+    max-height: 92dvh;
+    padding: var(--space-8) var(--space-14) calc(var(--space-12) + env(safe-area-inset-bottom));
+    width: 100%;
+  }
+}
+
+.form-box.fits-screen {
+  overflow: auto hidden;
+}
+
+.form-box:not(.fits-screen) {
+  overflow: auto;
+}
+
+.hypotheses-modal,
+.hypothesis-modal,
+.sources-modal,
+.suggestion-form-dialog,
 .list-dialog,
 .suggestion-modal {
   z-index: var(--layer-suggestion-modal);
@@ -22,35 +44,18 @@
   border: 0.0625rem solid var(--border);
   box-shadow: var(--shadow);
   color: var(--text);
-  overflow: auto;
 
   @media (--desktop) {
     border-radius: var(--radius-14);
-    max-height: calc(100dvh - 1.5rem);
-    padding: var(--space-16);
-    width: min(32.5rem, 100%);
   }
 
   @media (--phone) {
     border-radius: var(--radius-16) var(--radius-16) 0 0;
-    max-height: 92dvh;
-    padding: var(--space-12) var(--space-14) calc(var(--space-12) + env(safe-area-inset-bottom));
-    width: 100%;
-  }
-}
-
-.suggestion-box h2 {
-  font-size: var(--font-size-18);
-  margin: 0 0 0.25rem;
-
-  @media (--phone) {
-    margin-bottom: 0.125rem;
   }
 }
 
 .suggestion-modal {
   background-color: var(--black-45);
-  display: flex;
   inset: 0;
   justify-content: center;
   position: fixed;
@@ -77,25 +82,24 @@
 }
 
 .suggestion-modal:not([hidden]) {
-  @starting-style {
-    opacity: 0;
+  display: flex;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fade-dialog var(--duration-240) ease;
   }
 }
 
 .suggestion-modal:not([hidden]) .suggestion-box {
-  @media (--phone) {
-    @starting-style {
-      transform: translateY(100%);
-    }
+  @media (--desktop) and (prefers-reduced-motion: no-preference) {
+    animation: dialog-rise var(--duration-320) var(--ease-smooth);
   }
 
-  @starting-style {
-    transform: translateY(1.125rem) scale(0.96);
+  @media (--phone) and (prefers-reduced-motion: no-preference) {
+    animation: sheet-rise var(--duration-320) var(--ease-smooth);
   }
 }
 
 .suggestion-modal[hidden] {
-  display: none;
   opacity: 0;
   pointer-events: none;
 }
@@ -106,6 +110,24 @@
   }
 
   @media (--phone) {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes dialog-rise {
+  from {
+    transform: translateY(1.125rem) scale(0.96);
+  }
+}
+
+@keyframes fade-dialog {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-rise {
+  from {
     transform: translateY(100%);
   }
 }

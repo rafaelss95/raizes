@@ -4,19 +4,17 @@
   position: absolute;
 }
 
-.bud .flower {
-  margin: 0 -0.125rem 0 0.0625rem;
-  position: static;
+.bud .flower.inline {
+  left: 0.0625rem;
 }
 
 .flower {
+  --moment: 0ms;
+  --size: 1rem;
   --sway-start: calc(var(--moment) + var(--duration-900));
   height: var(--size);
-  left: var(--position-x);
-  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
   pointer-events: none;
-  position: absolute;
-  top: var(--position-y);
+  transform-origin: calc(var(--size) / 2) 50%;
   width: var(--size);
 
   @media (prefers-reduced-motion: no-preference) {
@@ -41,20 +39,31 @@
   width: 100%;
 }
 
+.flower.inline {
+  @media (prefers-reduced-motion: no-preference) {
+    position: relative;
+  }
+}
+
+.flower:not(.inline) {
+  --position-x: 0;
+  --position-y: 0;
+  left: var(--position-x);
+  position: absolute;
+  top: var(--position-y);
+  translate: -50% -50%;
+}
+
 .monogram:has( > .flower) {
   overflow: visible;
   position: relative;
 }
 
 .panel-role .flower {
+  box-sizing: content-box;
   display: inline-block;
-  margin: 0 0.3125rem 0 0;
-  position: static;
+  padding-right: var(--space-5);
   vertical-align: -0.1875rem;
-}
-
-html:not([data-theme='dark']) .flower path {
-  fill: var(--pollen-deep);
 }
 
 @keyframes flower-bloom {
