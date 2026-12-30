@@ -36,7 +36,7 @@ export function guestFamily(family: Family): Family {
     living.livingIds.has(person.id)
       ? livingPerson(person)
       : deceasedPerson(
-          withOpenLinks(person, closedAddresses),
+          withOpenMarriages(withOpenLinks(person, closedAddresses), documents),
           living,
           isPrivate,
           person.generation > EARLIEST_PRIVATE_GENERATION ? isPrivate : isPrivateStory,
@@ -99,6 +99,7 @@ function deceasedPerson(
   return {
     ...livingPerson(person),
     ...openTexts(person, isPrivate),
+    ...(!hasLivingPartner && openMarriages(person, isPrivateStory)),
     ...(marriage != null && { marriage }),
     ...openProofs(person, marriage != null),
     ...openRelatives(person, livingIds),
@@ -241,6 +242,15 @@ function openHypotheses(
   });
 }
 
+function openMarriages({ marriages = [] }: Person, isPrivate: TextCheck): Partial<Person> {
+  const texts = marriages.flatMap(({ date, end, name, note, otherChildren = [], place }) =>
+    [date, end, name, note, otherChildren, place].flat(),
+  );
+  return marriages.length === 0 || texts.some((text) => text != null && isPrivate(text))
+    ? {}
+    : { marriages };
+}
+
 function openOrigin(
   { isBirthplace, isHome, placeId, sentence, year }: Origin,
   isPrivate: TextCheck,
@@ -327,6 +337,19 @@ function usedPlaces(
 function withOpenLinks(person: Person, closedAddresses: ReadonlySet<string>): Person {
   const links = person.links.filter(({ address }) => !closedAddresses.has(pageOf(address)));
   return { ...person, links };
+}
+
+function withOpenMarriages(person: Person, documents: ReadonlyArray<FamilyDocument>): Person {
+  const { marriages = [] } = person;
+  if (marriages.length === 0) {
+    return person;
+  }
+  const openIds = new Set(documents.map(({ id }) => id));
+  const open = marriages.map((marriage) => {
+    const documentIds = (marriage.documentIds ?? []).filter((id) => openIds.has(id));
+    return Object.assign(structuredClone(marriage), { documentIds });
+  });
+  return { ...person, marriages: open };
 }
 
 type LivingPeople = { livingIds: ReadonlySet<string>; partnersOfLiving: ReadonlySet<string> };

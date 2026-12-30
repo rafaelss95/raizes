@@ -30,6 +30,7 @@ export const exportTexts = {
   isOccupation: (label: string): boolean => label.startsWith('Profiss'),
   modernText: 'Em português de hoje',
   otherPlace: 'Também neste lugar',
+  partnerName: 'Casamento com quem não tem ficha na árvore',
   partners: 'União, não casamento.',
   placeholderName: 'O nome ainda está por confirmar.',
   probable: 'provável',

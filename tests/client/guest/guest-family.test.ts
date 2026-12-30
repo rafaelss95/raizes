@@ -187,6 +187,39 @@ test('hides the marriage of the dead whom only the living partner names', () => 
   expect(guestPerson('grandfather', changes, widowlessFamily)?.marriage).toBe('1952');
 });
 
+const marriages = [
+  {
+    date: '1948',
+    documentIds: ['marriage', 'closed'],
+    end: 'She died in 1949',
+    name: 'Zilda Lago',
+  },
+  { end: 'He died in 1999', partnerId: 'grandmother' },
+];
+
+test('hides every marriage of the dead while a partner is alive', () => {
+  expect(guestPerson('grandfather', { marriages })).not.toHaveProperty('marriages');
+  expect(guestPerson('aunt', { marriages })).not.toHaveProperty('marriages');
+});
+
+test('shows the marriages of the dead with only the open documents', () => {
+  const family = {
+    ...withPerson('grandfather', { marriages, spouses: [] }, widowlessFamily),
+    documents: [sampleDocument({}), sampleDocument({ id: 'closed', personId: 'aunt' })],
+  };
+  const grandfather = guestFamily(family).people.find(({ id }) => id === 'grandfather');
+  expect(grandfather?.marriages?.map(({ documentIds }) => documentIds)).toStrictEqual([
+    ['marriage'],
+    [],
+  ]);
+});
+
+test('hides the marriages when one of them names someone alive', () => {
+  const named = [{ name: 'Zilda Lago', note: 'Told by Beto' }];
+  const changes = { marriages: named, spouses: [] };
+  expect(guestPerson('grandfather', changes, widowlessFamily)).not.toHaveProperty('marriages');
+});
+
 test('keeps on the map only the places that the guest reads about', () => {
   const place = { fromText: '', inText: '', name: 'North', position: [0, 0] } as const;
   const places = { east: { ...place, name: 'East' }, north: place };

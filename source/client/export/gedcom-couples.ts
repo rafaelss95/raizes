@@ -1,15 +1,25 @@
 import type { GedcomNode } from '#source/client/export/gedcom-lines';
 import type { SourceList } from '#source/client/export/gedcom-sources';
-import type { Person, Proof } from '#source/client/family/family-types';
+import type { MarriageRecord } from '#source/client/family/family-types';
+import type { NamedRecord } from '#source/client/family/marriages';
+import type { ToldMarriage } from '#source/client/family/told-marriages';
+import { gedcomDate } from '#source/client/export/gedcom-dates';
 import { eventNodes } from '#source/client/export/gedcom-facts';
-import { gedcomPointer, gedcomRecord, gedcomText } from '#source/client/export/gedcom-lines';
+import {
+  gedcomNode,
+  gedcomPointer,
+  gedcomRecord,
+  gedcomText,
+} from '#source/client/export/gedcom-lines';
 import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
-import { LifeFact } from '#source/client/family/family-types';
+import { Proof } from '#source/client/family/family-types';
+import { recordsWithoutPage } from '#source/client/family/marriages';
 import { areFormerSpouses, isFemale, parentIds, partnerIds } from '#source/client/family/relatives';
-import { exportTexts } from '#source/client/texts/export-texts';
+import { toldMarriageOf } from '#source/client/family/told-marriages';
+import { certaintyText, exportTexts, labeledText } from '#source/client/texts/export-texts';
+import { endLine, marriageListTexts } from '#source/client/texts/marriage-list-texts';
 
 const KEY_SEPARATOR = ' ';
-const marriageFacts = [LifeFact.MARRIAGE, LifeFact.LATER_MARRIAGE] as const;
 
 export function coupleRecord(
   couple: Couple,
@@ -21,7 +31,7 @@ export function coupleRecord(
     const pointer = personIds.get(personId ?? '');
     return pointer == null ? [] : [gedcomPointer(tag, pointer)];
   };
-  const told = marriageOf(couple);
+  const told = couple.record == null ? marriageOf(couple) : null;
   const partners = partnersOf(couple);
   return gedcomRecord(
     'FAM',
@@ -31,7 +41,8 @@ export function coupleRecord(
       pointerTo('WIFE', wifeId),
       childIds.flatMap((childId) => pointerTo('CHIL', childId)),
       told == null ? [] : eventNodes({ ...told, owners: partners, tag: 'MARR' }, sources),
-      coupleNotes(partners).map((note) => gedcomText('NOTE', note)),
+      couple.record == null ? [] : recordNodes(couple.record, sources),
+      [coupleNotes(partners), recordNotes(couple)].flat().map((note) => gedcomText('NOTE', note)),
     ].flat(),
   );
 }
@@ -41,7 +52,7 @@ export function couplesOfFamily(): ReadonlyArray<Couple> {
   const coupleOf = (husbandId: string | null, wifeId: string | null): MutableCouple => {
     const key = [husbandId ?? '', wifeId ?? ''].toSorted().join(KEY_SEPARATOR);
     const id = `F${String(couples.size + 1)}`;
-    const couple = couples.get(key) ?? { childIds: [], husbandId, id, wifeId };
+    const couple = couples.get(key) ?? { childIds: [], husbandId, id, record: null, wifeId };
     couples.set(key, couple);
     return couple;
   };
@@ -59,34 +70,25 @@ export function couplesOfFamily(): ReadonlyArray<Couple> {
       coupleOf(husbandId, wifeId);
     }
   }
-  return [...couples.values()];
+  const known = [...couples.values()];
+  const others = people.flatMap((person) =>
+    recordsWithoutPage(person).map((record) => ({ person, record })),
+  );
+  return [
+    known,
+    others.map(({ person: { id }, record }, index) => ({
+      childIds: [],
+      husbandId: isFemale(id) ? null : id,
+      id: `F${String(known.length + index + 1)}`,
+      record,
+      wifeId: isFemale(id) ? id : null,
+    })),
+  ].flat();
 }
 
 export function marriageOf(couple: Couple): ToldMarriage | null {
-  const [first, second] = partnersOf(couple).map((id) => ({ id, told: toldMarriages(id) }));
-  if (first == null || second == null) {
-    return null;
-  }
-  const shared = first.told.find(({ text }) => second.told.some((other) => other.text === text));
-  const [own = null] = [first, second].flatMap(({ id, told }) =>
-    partnerIds(id).length === 1 ? told : [],
-  );
-  return shared ?? own;
-}
-
-export function toldMarriages(id: string): ReadonlyArray<ToldMarriage> {
-  const person = personOf(id);
-  const { details = [], marriage, marriageProof = null } = person;
-  const written =
-    marriage == null
-      ? []
-      : [{ fact: LifeFact.MARRIAGE, person, proof: marriageProof, text: marriage }];
-  const told = marriageFacts.flatMap((fact) =>
-    details.flatMap((detail) =>
-      detail.fact === fact ? [{ fact, person, proof: null, text: detail.text }] : [],
-    ),
-  );
-  return [written, told].flat();
+  const [one, other] = partnersOf(couple);
+  return one == null || other == null ? null : toldMarriageOf(one, other);
 }
 
 function coupleNotes([one, other]: ReadonlyArray<string>): ReadonlyArray<string> {
@@ -104,6 +106,43 @@ function knownId(id: string | undefined): string | null {
   return isKnownPerson(id) ? id : null;
 }
 
+function recordNodes(record: NamedRecord, sources: SourceList): ReadonlyArray<GedcomNode> {
+  const { date = '', documentIds = [], place, proof = null } = record;
+  const isProbable = proof === Proof.PROBABLE;
+  const { documents } = family();
+  const cited = documents.filter(({ id }) => documentIds.includes(id));
+  const children = [
+    date.length === 0 ? [] : gedcomNode('DATE', gedcomDate({ card: date, isProbable, text: date })),
+    place == null ? [] : gedcomNode('PLAC', place),
+    cited.map((document) => sources.documentCitation(document, proof)),
+    gedcomText('NOTE', certaintyText(proof)),
+  ].flat();
+  return [gedcomNode('MARR', '', children)];
+}
+
+function recordNotes(couple: Couple): ReadonlyArray<string> {
+  const { record } = couple;
+  if (record != null) {
+    return [`${labeledText(exportTexts.partnerName, record.name)}.`, writtenNotes(record)].flat();
+  }
+  const partners = partnersOf(couple);
+  return partners.flatMap((id) =>
+    (personOf(id).marriages ?? []).flatMap((own) =>
+      partners.includes(own.partnerId ?? '') ? writtenNotes(own) : [],
+    ),
+  );
+}
+
+function writtenNotes({ end, note, otherChildren = [] }: MarriageRecord): ReadonlyArray<string> {
+  return [
+    end == null ? [] : endLine(end),
+    note ?? [],
+    otherChildren.length === 0
+      ? []
+      : labeledText(marriageListTexts.otherChildren, otherChildren.join('; ')),
+  ].flat();
+}
+
 function partnersOf({ husbandId, wifeId }: Couple): ReadonlyArray<string> {
   return [husbandId ?? [], wifeId ?? []].flat();
 }
@@ -112,6 +151,7 @@ export type Couple = {
   childIds: ReadonlyArray<string>;
   husbandId: string | null;
   id: string;
+  record: NamedRecord | null;
   wifeId: string | null;
 };
 
@@ -119,7 +159,6 @@ type MutableCouple = {
   childIds: string[];
   husbandId: string | null;
   id: string;
+  record: null;
   wifeId: string | null;
 };
-
-type ToldMarriage = { fact: LifeFact; person: Person; proof: Proof | null; text: string };

@@ -2,13 +2,15 @@ import type { Sentences } from '#source/client/stories/person-sentences';
 import type { StoryFact } from '#source/client/stories/story-facts';
 import type { StoryVoice } from '#source/client/stories/story-voice';
 import { isGuest, personOf } from '#source/client/family/family-store';
-import { LifeFact } from '#source/client/family/family-types';
+import { LifeFact, Proof } from '#source/client/family/family-types';
 import { firmLevel, LinkLevel, parentageLevel } from '#source/client/family/link-level';
+import { recordsWithoutPage } from '#source/client/family/marriages';
 import { byGender, childIds, partnerIds } from '#source/client/family/relatives';
 import { adverbOf, asideOf, whereText } from '#source/client/stories/life-sentences';
 import { ageAt, factOf, occupationsOf } from '#source/client/stories/story-facts';
 import { fullName, shortName, shortNames, subjectOf } from '#source/client/stories/story-names';
 import { nextOf } from '#source/client/stories/story-voice';
+import { otherMarriagesText, otherMarriageText } from '#source/client/texts/marriage-list-texts';
 import { marriagePhrases, settledText } from '#source/client/texts/marriage-texts';
 import { listedText, storiesTexts, whenText } from '#source/client/texts/stories-texts';
 
@@ -65,6 +67,13 @@ export function laterMarriageSentences(id: string, voice: StoryVoice): Sentences
   return fact == null
     ? []
     : [storiesTexts.laterMarriage(shortName(id), whereText(fact, voice), whenText(fact.moment))];
+}
+
+export function otherMarriageSentences(id: string): Sentences {
+  const marriages = recordsWithoutPage(personOf(id)).map(({ date = '', name, proof }) =>
+    otherMarriageText(name, whenText(date), proof === Proof.PROBABLE),
+  );
+  return marriages.length === 0 ? [] : [otherMarriagesText(shortName(id), marriages)];
 }
 
 export function coupleMarriage(id: string, partnerId: string): CoupleMarriage | null {

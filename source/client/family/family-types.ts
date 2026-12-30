@@ -118,6 +118,19 @@ export type Hypothesis = {
 
 type MapReference = { name: string; position: readonly [number, number]; scale: number };
 
+export type MarriageRecord = {
+  date?: string;
+  documentIds?: ReadonlyArray<string>;
+  end?: string;
+  isChildless?: boolean;
+  name?: string;
+  note?: string;
+  otherChildren?: ReadonlyArray<string>;
+  partnerId?: string;
+  place?: string;
+  proof?: Proof;
+};
+
 export type Meeting = { father: string; mother: string; placeId: string; year?: string };
 
 export type Origin = {
@@ -148,6 +161,7 @@ export type Person = {
   links: ReadonlyArray<PersonLink>;
   marriage?: string;
   marriageProof?: Proof;
+  marriages?: ReadonlyArray<MarriageRecord>;
   mother?: string;
   name: string;
   notes: ReadonlyArray<string>;

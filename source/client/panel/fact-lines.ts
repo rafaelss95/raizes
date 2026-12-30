@@ -18,15 +18,19 @@ const toldFacts: ReadonlySet<LifeFact> = new Set([
   LifeFact.MARRIAGE,
 ]);
 
-export function factLines(person: Person): ReadonlyArray<string> {
+export function factLines(person: Person, hasMarriages = true): ReadonlyArray<string> {
   const { baptism, marriage, registry } = person;
   return [
     registry == null ? [] : [detailLineHtml(panelCopy.registry, escapedHtml(registry))],
     birthLine(person),
     citationLine(person),
     writtenLines(person, LifeFact.BAPTISM, panelCopy.baptism, baptism),
-    writtenLines(person, LifeFact.MARRIAGE, panelCopy.marriage, marriage),
-    toldLines(person, LifeFact.LATER_MARRIAGE, panelCopy.laterMarriage),
+    hasMarriages
+      ? [
+          writtenLines(person, LifeFact.MARRIAGE, panelCopy.marriage, marriage),
+          toldLines(person, LifeFact.LATER_MARRIAGE, panelCopy.laterMarriage),
+        ].flat()
+      : [],
     deathLines(person),
     toldLines(person, LifeFact.BURIAL, panelCopy.burial),
   ].flat();

@@ -9,6 +9,7 @@ import {
   coupleMarriage,
   laterMarriageSentences,
   marriageSentence,
+  otherMarriageSentences,
 } from '#source/client/stories/couple-sentences';
 import { deathSentence, deathSentences } from '#source/client/stories/life-sentences';
 import { introduction, livesOf, partnerSentences } from '#source/client/stories/person-sentences';
@@ -73,6 +74,7 @@ function firstSentences(generation: Generation): Sentences {
     marriage == null ? [] : marriageSentence(marriage, voice),
     ownLineSentences(couplePartner, voice),
     partnerId == null ? [] : childrenSentences(id, partnerId, isAlone, voice),
+    here.flatMap((each) => otherMarriageSentences(each)),
     laterMarriageSentences(id, voice),
     deathSentences(here, voice),
   ].flat();
@@ -104,7 +106,7 @@ function nextSentences(generation: Generation): Sentences {
   const context = { isFirstInCountry: isFirst, marriageYear: marriage?.year ?? '' };
   const start = introduction(id, voice, context);
   if (partnerId == null) {
-    const later = laterMarriageSentences(id, voice);
+    const later = [otherMarriageSentences(id), laterMarriageSentences(id, voice)].flat();
     const name = later.length === 0 ? '' : undefined;
     return [start, later, deathSentence(id, voice, name) ?? []].flat();
   }
@@ -119,6 +121,7 @@ function nextSentences(generation: Generation): Sentences {
   return [
     start,
     family,
+    otherMarriageSentences(id),
     laterMarriageSentences(id, voice),
     deathSentences([id, isPartnerHere ? partnerId : []].flat(), voice),
   ].flat();
@@ -136,7 +139,7 @@ function partnerLife(generation: Generation): Sentences {
     return [];
   }
   return isToldHere(generation)
-    ? partnerSentences(partnerId, voice)
+    ? [partnerSentences(partnerId, voice), otherMarriageSentences(partnerId)].flat()
     : ownLineSentences(partnerId, voice);
 }
 

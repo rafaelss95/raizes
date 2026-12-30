@@ -126,6 +126,23 @@
   }
 }
 
+.marriage-document {
+  background-color: transparent;
+  border: 0;
+  color: var(--accent);
+  cursor: pointer;
+  display: block;
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-1-45);
+  padding: var(--space-6) 0;
+  text-align: start;
+  text-decoration: underline;
+}
+
+.marriage-document:active {
+  transform: scale(0.97);
+}
+
 .origin {
   --fact-dot-size: 0.5rem;
   align-items: center;

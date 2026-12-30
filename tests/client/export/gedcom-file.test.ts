@@ -166,6 +166,34 @@ test('writes each couple once, with the children and the marriage', () => {
   expect(recordOf(couples, exportTexts.partners)).toContain('1 HUSB @I7@\n1 WIFE @I6@');
 });
 
+test('writes the marriage with someone who has no page', () => {
+  const marriages = [
+    {
+      date: '1948',
+      documentIds: ['book'],
+      end: 'She died in 1949.',
+      name: 'Zilda Lago',
+      note: 'Only in a book.',
+      otherChildren: ['Yara'],
+      place: 'Porto',
+      proof: Proof.PROBABLE,
+    },
+    { end: 'He died first.', partnerId: 'grandmother' },
+  ];
+  const records = recordsWith({
+    grandfather: { marriages },
+    mother: { marriages: [{ name: 'Z' }] },
+  });
+  const record = recordOf(records, 'Zilda Lago');
+  expect(record).toContain('1 HUSB');
+  expect(record).not.toContain('1 WIFE');
+  expect(record).toContain('1 MARR\n2 DATE INT 1948 (provável)\n2 PLAC Porto\n2 SOUR');
+  expect(record).toContain('1 NOTE Como terminou: she died in 1949.');
+  expect(record).toContain('1 NOTE Também nos documentos: Yara');
+  expect(recordOf(records, 'he died first.')).toContain('1 WIFE');
+  expect(recordOf(records, `${exportTexts.partnerName}: Z.`)).toContain('1 WIFE');
+});
+
 test('keeps in a note a marriage that belongs to no known couple', () => {
   const text = '07/08/1960, Vale';
   const details = [{ fact: LifeFact.LATER_MARRIAGE, label: 'Casamento', text }];
