@@ -8,6 +8,7 @@ export const confidenceTexts = {
   birthSourcesOf: (name: string): ReadonlyArray<string> =>
     ['nascimento', 'batismo'].map((record) => `${record} de ${name}`.toLowerCase()),
   childOf,
+  documentReason: 'Há documento que cita os pais',
   guestPath: 'Só conta os elos entre pessoas falecidas.',
   heading: 'Filiação',
   isAboutParents: (note: string): boolean => PARENTS_NOTE_PATTERN.test(note),

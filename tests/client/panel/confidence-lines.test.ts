@@ -44,6 +44,14 @@ test('explains the level with the birth of the person, or with the proof alone',
   expect(linesOf('child')).toContain(panelCopy.proofOriginal);
 });
 
+test('does not take the record of a longer name as the one of the person', () => {
+  const sources = ['Certidão de nascimento de Beto Lago Filho (Vila)'];
+  setFamily(familyWith({ father: { parentageProof: Proof.DOCUMENT, sources } }));
+  expect(linesOf('father')).toContain('<b>Documento</b>');
+  expect(linesOf('father')).toContain(confidenceTexts.documentReason);
+  expect(linesOf('father')).not.toContain('Beto Lago Filho (Vila)');
+});
+
 test('lists the weak links on the way to the viewer', () => {
   setFamily(familyWith({ child: proven }));
   const html = linesOf('grandfather');

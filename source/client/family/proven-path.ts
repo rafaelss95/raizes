@@ -1,5 +1,7 @@
-import { isWeakLink } from '#source/client/family/link-level';
+import { isWeakLink, parentageLevel } from '#source/client/family/link-level';
 import { parentIds } from '#source/client/family/relatives';
+
+const climbStart: Climb = { knownCount: 0, links: [], weakCount: 0 };
 
 export function provenPath(fromId: string, toId: string): ReadonlyArray<PathLink> | null {
   const fromClimbs = bestClimbs(fromId);
@@ -9,6 +11,7 @@ export function provenPath(fromId: string, toId: string): ReadonlyArray<PathLink
       ? []
       : [
           {
+            knownCount: up.knownCount + down.knownCount,
             links: [up.links, down.links.toReversed()].flat(),
             weakCount: up.weakCount + down.weakCount,
           },
@@ -22,12 +25,13 @@ export function provenPath(fromId: string, toId: string): ReadonlyArray<PathLink
 }
 
 function bestClimbs(id: string): ReadonlyMap<string, Climb> {
-  const best = new Map<string, Climb>([[id, { links: [], weakCount: 0 }]]);
+  const best = new Map<string, Climb>([[id, climbStart]]);
   const pending = [id];
   for (const childId of pending) {
-    const { links, weakCount } = best.get(childId) ?? { links: [], weakCount: 0 };
+    const { knownCount, links, weakCount } = best.get(childId) ?? climbStart;
     for (const parentId of parentIds(childId)) {
       const climb = {
+        knownCount: knownCount + Number(parentageLevel(childId) != null),
         links: [...links, { childId, parentId }],
         weakCount: weakCount + Number(isWeakLink(childId)),
       };
@@ -41,12 +45,17 @@ function bestClimbs(id: string): ReadonlyMap<string, Climb> {
 }
 
 function isBetter(climb: Climb, other: Climb | null): boolean {
-  if (other == null || climb.weakCount !== other.weakCount) {
-    return other == null || climb.weakCount < other.weakCount;
+  if (other == null) {
+    return true;
   }
-  return climb.links.length < other.links.length;
+  const differences = [
+    climb.weakCount - other.weakCount,
+    climb.knownCount - other.knownCount,
+    climb.links.length - other.links.length,
+  ];
+  return (differences.find((difference) => difference !== 0) ?? 0) < 0;
 }
 
-type Climb = { links: ReadonlyArray<PathLink>; weakCount: number };
+type Climb = { knownCount: number; links: ReadonlyArray<PathLink>; weakCount: number };
 
 export type PathLink = { childId: string; parentId: string };

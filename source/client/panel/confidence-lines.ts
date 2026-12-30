@@ -3,6 +3,7 @@ import type { PathLink } from '#source/client/family/proven-path';
 import { viewState } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
 import { isGuest, isKnownPerson, personOf } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
 import { isWeakLink, LinkLevel, parentageLevel } from '#source/client/family/link-level';
 import { firstName } from '#source/client/family/names';
 import { provenPath } from '#source/client/family/proven-path';
@@ -12,6 +13,8 @@ import { detailLineHtml } from '#source/client/panel/detail-line';
 import { proofText } from '#source/client/panel/facts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 
+const NAME_GOES_ON_PATTERN = /^\s*\p{L}/u;
+
 export function confidenceLines(person: Person): ReadonlyArray<string> {
   return [parentageLines(person), pathLines(person.id)].flat();
 }
@@ -19,6 +22,11 @@ export function confidenceLines(person: Person): ReadonlyArray<string> {
 export function notesOutsideParentage(person: Person): ReadonlyArray<string> {
   const told = parentageLevel(person.id) == null ? null : parentsNote(person);
   return person.notes.filter((note) => note !== told);
+}
+
+function isRecordOf(source: string, record: string): boolean {
+  const [, ...rest] = source.toLowerCase().split(record);
+  return rest.length > 0 && !NAME_GOES_ON_PATTERN.test(rest.join(record));
 }
 
 function levelHtml(id: string, level: LinkLevel): string {
@@ -33,6 +41,21 @@ function parentageLines(person: Person): ReadonlyArray<string> {
   }
   const reason = `<div class="link-reason">${escapedHtml(reasonOf(person))}</div>`;
   return [detailLineHtml(confidenceTexts.heading, `${levelHtml(person.id, level)}${reason}`)];
+}
+
+function parentageProofText(proof: Proof): string {
+  switch (proof) {
+    case Proof.BOOK:
+    case Proof.CERTIFICATE:
+      return proofText(proof);
+    case Proof.DOCUMENT:
+      return confidenceTexts.documentReason;
+    case Proof.FAMILY:
+    case Proof.INDEXED:
+    case Proof.ORIGINAL:
+    case Proof.PROBABLE:
+      return proofText(proof);
+  }
 }
 
 function parentsNote({ notes }: Person): string | null {
@@ -67,11 +90,9 @@ function reasonOf(person: Person): string {
   const { name, parentageProof, proof, sources = [] } = person;
   const records = confidenceTexts.birthSourcesOf(name);
   const note = parentsNote(person);
-  const ownRecord = sources.find((source) =>
-    records.some((record) => source.toLowerCase().includes(record)),
-  );
+  const ownRecord = sources.find((source) => records.some((record) => isRecordOf(source, record)));
   return note == null
-    ? (ownRecord ?? proofText(parentageProof ?? proof))
+    ? (ownRecord ?? parentageProofText(parentageProof ?? proof))
     : confidenceTexts.withoutRepeatedLevel(note);
 }
 

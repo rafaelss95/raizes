@@ -48,6 +48,21 @@ test('takes the best proven of two paths, even when it is the longer one', () =>
   ]);
 });
 
+test('counts for a guest only the links the guest can see', () => {
+  const uneven = familyWithUnevenLines();
+  const people = uneven.people.map((person) => ({
+    ...person,
+    ...proven,
+    isDeceased: person.id === 'father',
+  }));
+  setFamily({ ...uneven, isGuest: true, people });
+  expect(provenPath('child', 'elder')?.map(({ childId }) => childId)).toStrictEqual([
+    'child',
+    'mother',
+    'second-brother',
+  ]);
+});
+
 test('joins cousins at the ancestor they share', () => {
   setFamily(familyOfCousins());
   expect(provenPath('first-brother', 'third-brother')).toStrictEqual([
