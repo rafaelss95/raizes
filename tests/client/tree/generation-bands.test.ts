@@ -38,7 +38,7 @@ test('names the generations below the start person', () => {
 });
 
 test('counts the people of a group in the generation of their row', () => {
-  openWholePage({ family: wideFamily, search: '?reach=complete' });
+  openWholePage({ family: wideFamily, search: '?reach=complete&branches=duna' });
   expect(bandTexts()).toHaveLength(new Set(rowLevels()).size);
 });
 

@@ -4,6 +4,7 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
+import { LifeFact } from '#source/client/family/family-types';
 import {
   closePanel,
   panelHtml,
@@ -226,4 +227,13 @@ test('answers each control of the panel', () => {
     'highlight',
   ]);
   expect(viewState.selectedId).toBeNull();
+});
+
+test('writes once a marriage that only a detail tells', () => {
+  openPage(false);
+  const text = 'Married in 1950';
+  const details = [{ fact: LifeFact.MARRIAGE, label: 'Marriage', text }];
+  const html = panelHtml(changedFamily('father', { details, marriage: 'Married in 1940' }));
+  expect(html).toContain(text);
+  expect(html.indexOf(text)).toBe(html.lastIndexOf(text));
 });

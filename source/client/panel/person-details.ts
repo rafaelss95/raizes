@@ -13,6 +13,7 @@ import {
   partnerIds,
   siblingsWithoutParents,
 } from '#source/client/family/relatives';
+import { detailsOutsideMarriages } from '#source/client/family/told-marriages';
 import { escapedHtml } from '#source/client/page/dom';
 import { chipsHtml } from '#source/client/panel/chips';
 import { confidenceLines, notesOutsideParentage } from '#source/client/panel/confidence-lines';
@@ -48,7 +49,7 @@ export function personDetailsHtml(person: Person): string {
       (person.sources ?? []).length > 1 ? panelCopy.sources : panelCopy.source,
       person.sources ?? [],
     ),
-    (person.details ?? []).flatMap((detail) =>
+    detailsOutsideMarriages(person, marriages.length > 0).flatMap((detail) =>
       isToldInFact(person, detail) ? [] : [detailLineHtml(detail.label, escapedHtml(detail.text))],
     ),
     placeLines(person),

@@ -1,4 +1,4 @@
-import type { Person, Proof } from '#source/client/family/family-types';
+import type { Person, PersonDetail, Proof } from '#source/client/family/family-types';
 import { personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { partnerIds } from '#source/client/family/relatives';
@@ -14,6 +14,15 @@ export function toldMarriageOf(one: string, other: string): ToldMarriage | null 
     partnerIds(other).length === 1 ? ofOther : [],
   ].flat();
   return shared ?? own;
+}
+
+export function detailsOutsideMarriages(
+  { details = [] }: Person,
+  hasList: boolean,
+): ReadonlyArray<PersonDetail> {
+  return hasList
+    ? details.filter(({ fact }) => !marriageFacts.some((marriageFact) => marriageFact === fact))
+    : details;
 }
 
 export function toldMarriages(id: string): ReadonlyArray<ToldMarriage> {

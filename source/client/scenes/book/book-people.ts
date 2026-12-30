@@ -3,7 +3,7 @@ import type { Person } from '#source/client/family/family-types';
 import type { Marriage } from '#source/client/family/marriages';
 import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
-import { LifeFact, Proof } from '#source/client/family/family-types';
+import { Proof } from '#source/client/family/family-types';
 import { isWeakLinkBetween, LinkLevel, parentageLevel } from '#source/client/family/link-level';
 import {
   childrenOutsideMarriages,
@@ -13,6 +13,7 @@ import {
 import { firstName } from '#source/client/family/names';
 import { partnerGroups } from '#source/client/family/partner-groups';
 import { areFormerSpouses, childIds, parentIds, partnerIds } from '#source/client/family/relatives';
+import { detailsOutsideMarriages } from '#source/client/family/told-marriages';
 import { birthLabel } from '#source/client/panel/facts';
 import { bookColors } from '#source/client/scenes/book/book-types';
 import {
@@ -25,7 +26,6 @@ import { cardCopy } from '#source/client/texts/card-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { marriageText } from '#source/client/texts/marriage-list-texts';
 
-const marriageFacts = new Set<LifeFact | undefined>([LifeFact.LATER_MARRIAGE, LifeFact.MARRIAGE]);
 const NAME_SEPARATOR = ', ';
 const START_YEAR_PATTERN = /^(?:\d\d\/\d\d\/)?(\d{4})/u;
 const withoutDates = new Set([cardCopy.deceasedWithoutDate, cardCopy.withoutDate]);
@@ -73,7 +73,7 @@ export function lifeEvents(person: Person): ReadonlyArray<LifeEvent> {
 }
 
 export function personFacts(person: Person): ReadonlyArray<PersonFact> {
-  const { baptism = '', details = [], proof } = person;
+  const { baptism = '', proof } = person;
   const marriages = marriagesOf(person);
   const isListed = marriages.length > 0;
   const { baptismProof, deathProof } = person;
@@ -89,9 +89,7 @@ export function personFacts(person: Person): ReadonlyArray<PersonFact> {
       text: told.text,
     })),
     { label: bookTexts.death, proof: deathProof ?? proof, text: person.death ?? shortDeath },
-    details.flatMap(({ fact, label, text }) =>
-      isListed && marriageFacts.has(fact) ? [] : [{ label, proof, text }],
-    ),
+    detailsOutsideMarriages(person, isListed).map(({ label, text }) => ({ label, proof, text })),
   ].flat();
   return [facts, relativeFacts(person)].flat().filter(({ text }) => text.length > 0);
 }
