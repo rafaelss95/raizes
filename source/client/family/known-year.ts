@@ -31,18 +31,18 @@ export function oldestMention(person: Person): Mention | null {
 function citationsOf({ documents, people }: Family): ReadonlyMap<string, Mention> {
   const citations = new Map<string, Mention>();
   const add = (id: string, mention: Mention): void => {
+    const [year] = YEAR_PATTERN.exec(mention.year) ?? [];
     const known = citations.get(id);
-    if (known == null || numberFrom(mention.year) < numberFrom(known.year)) {
-      citations.set(id, mention);
+    if (year != null && (known == null || numberFrom(year) < numberFrom(known.year))) {
+      citations.set(id, { ...mention, year });
     }
   };
   for (const document of documents) {
-    const [year] = YEAR_PATTERN.exec(document.year) ?? [];
-    if (document.isClue === true || year == null) {
+    if (document.isClue === true) {
       continue;
     }
     for (const id of [document.people, document.ownerIds].flat()) {
-      add(id, { title: document.title, year });
+      add(id, { title: document.title, year: document.year });
     }
   }
   for (const { id, mentions = [] } of people) {

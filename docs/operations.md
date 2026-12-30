@@ -255,6 +255,21 @@ The file never tells a weak fact as a proven one:
 
 Other spellings from `searchNames` go in a note and not as names, because some of them are in no document. Whoever is alive is marked as `confidential`. A guest has neither the item in the menu nor the window.
 
+## Drive copy
+
+The site is the only place to edit, and a folder of Google Drive receives a copy. After each push to `main`, `.github/workflows/drive-copy.yml` runs `pnpm run copy:drive`, which turns the documents of `data/family.json` into PDFs with their real names and writes the index as a Google Doc. The logs are public, so they have only counts.
+
+- The name is the year, the word for a hypothesis when the document is only a clue, and the title. The parts of one inventory become one PDF.
+- Only a new or changed document is sent. A renamed one keeps its file and its link.
+- Nothing is deleted. A document that leaves the site stays in the folder, and the index no longer lists it.
+- The tree goes last, as the GEDCOM file `data/tree.ged`. An older deployment refuses it, and the workflow fails after the documents and the index are saved.
+- The index and the tree are written again each time, so an edit made in Drive is lost.
+- What an administrator changes in the page does not reach the copy until it enters `data/family.json`.
+
+`source/drive-copy/receiver.gs` is the other side, an Apps Script project of the Google account that owns the folder, with `source/drive-copy/appsscript.json` as its manifest. Its only permission is `drive.file`, so it reaches the files that it created and nothing else in that Drive. A change in either file needs a new version of the deployment there.
+
+The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actions. Whoever has it can write in that folder, so treat it as a password. To stop the copy, archive the deployment or delete the secret. Without the secret the workflow sends nothing and passes.
+
 ## Addresses
 
 The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `dates`, `export`, `history`, `notifications`, and `timeline`.
