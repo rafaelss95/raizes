@@ -52,13 +52,16 @@ const defaultMessages = {
 
 export async function deleteSuggestion(environment: Environment, id: string): Promise<Response> {
   const { key, suggestion } = await foundSuggestion(environment, id);
-  const files = valueAt(suggestion, wireFields.files);
-  const keys = [key];
-  for (const file of Array.isArray(files) ? (files as ReadonlyArray<unknown>) : []) {
-    const attachmentId = cleanText(valueAt(file, wireFields.id), ATTACHMENT_ID_LENGTH);
-    keys.push(`${KeyPrefix.ATTACHMENT}${attachmentId}`);
-  }
-  await Promise.all(keys.map((storedKey) => environment.SUGESTOES.delete(storedKey)));
+  const stored = await storedSuggestions(environment);
+  const usedElsewhere = new Set(
+    stored.flatMap((other) => (other.key === key ? [] : attachmentIdsOf(other.suggestion))),
+  );
+  const attachmentKeys = attachmentIdsOf(suggestion).flatMap((attachmentId) =>
+    usedElsewhere.has(attachmentId) ? [] : [`${KeyPrefix.ATTACHMENT}${attachmentId}`],
+  );
+  await Promise.all(
+    [key, ...attachmentKeys].map((storedKey) => environment.SUGESTOES.delete(storedKey)),
+  );
   await deleteSuggestionEvents(environment, id);
   return successResponse({ [wireFields.deleted]: id });
 }
@@ -137,6 +140,13 @@ export async function reviewSuggestion(
   );
   const events = [...stored.events, event];
   return successResponse({ [wireFields.suggestion]: withEvents({ ...stored, events }) });
+}
+
+function attachmentIdsOf(suggestion: JsonRecord): ReadonlyArray<string> {
+  const files = valueAt(suggestion, wireFields.files);
+  return (Array.isArray(files) ? (files as ReadonlyArray<unknown>) : []).map((file) =>
+    cleanText(valueAt(file, wireFields.id), ATTACHMENT_ID_LENGTH),
+  );
 }
 
 function eventKindOrNull(status: SuggestionStatus): SuggestionEventKind | null {

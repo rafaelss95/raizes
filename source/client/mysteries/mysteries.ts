@@ -52,14 +52,20 @@ export function mysteries(): ReadonlyArray<Mystery> {
 }
 
 export function mysteryFor(id: string): Mystery | null {
-  const { people } = family();
+  const { hypotheses, people } = family();
   const found = mysteries().find((mystery) => mystery.id === id);
-  const person =
-    findPerson(id) ?? people.find(({ researchIds = [] }) => researchIds.includes(id)) ?? null;
-  if (found != null || person == null || !isSearched(person)) {
-    return found ?? null;
+  if (found != null) {
+    return found;
   }
-  return mysteryOf(person);
+  const linkedIds = hypotheses.find((hypothesis) => hypothesis.id === id)?.personIds ?? [];
+  const person = [
+    findPerson(id) ?? [],
+    people.filter(({ researchIds = [] }) => researchIds.includes(id)),
+    linkedIds.flatMap((linkedId) => findPerson(linkedId) ?? []),
+  ]
+    .flat()
+    .find((candidate) => isSearched(candidate));
+  return person == null ? null : mysteryOf(person);
 }
 
 function depthIn(depths: ReadonlyMap<string, number>, { id }: Mystery): number {

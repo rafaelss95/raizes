@@ -160,6 +160,15 @@ test('hides where the dead lived and married while a partner is alive', () => {
   expect(guestPerson('aunt', { places: ownPlaces })).not.toHaveProperty('places');
 });
 
+test('keeps an ended marriage of the dead only when nobody in it is alive', () => {
+  const changes = { formerSpouses: ['grandfather', 'aunt'], isMotherUndisclosed: true };
+  expect(guestPerson('grandfather', changes)).toMatchObject({
+    formerSpouses: ['grandfather'],
+    isMotherUndisclosed: true,
+  });
+  expect(guestPerson('aunt', changes)).not.toHaveProperty('formerSpouses');
+});
+
 test('leaves out the sources, the updates, and who reviews the tree', () => {
   const family = guestFamily({
     ...sampleFamily,

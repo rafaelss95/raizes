@@ -120,6 +120,13 @@ test.each([
   },
 );
 
+test('takes a baptism as the record of a birth that both offices kept', () => {
+  const child = { birth: '01/02/1905, Vila/SP', isDeceased: true };
+  const documents = [{ ...sampleDocument, kind: mysteriesTexts.baptism, personId: 'father' }];
+  setFamily({ ...mysteryFamily({ father: '', mother: '' }, child), documents });
+  expect(routesOf('grandfather').join(' ')).not.toContain(RecordKind.CHILD_BIRTH);
+});
+
 test('widens a year of death that is not exact', () => {
   show({ shortDeath: '~1950' });
   expect(routesOf('grandfather').join(' ')).toContain('1948-1952');
@@ -157,6 +164,10 @@ test('keeps every hypothesis, with its person or alone', () => {
   expect(mysteryFor('alone')?.question).toBe('Who was Rui?');
   expect(mysteryFor('father')).toBeNull();
   expect(mysteryFor('stranger')).toBeNull();
+});
+
+test('finds the person that a hypothesis was tied to later', () => {
+  expect(mysteryFor('tied')?.id).toBe('grandfather');
 });
 
 test('finds the person of an older research name', () => {

@@ -98,6 +98,7 @@ function deceasedPerson(
     ...openTexts(person, isPrivate),
     ...(marriage != null && { marriage }),
     ...openProofs(person, marriage != null),
+    ...openRelatives(person, livingIds),
     ...(origin != null && { origin: openOrigin(origin, isPrivate) }),
     ...(searchNames != null && { searchNames }),
     details: details.filter(
@@ -247,6 +248,18 @@ function openProofs(person: Person, hasMarriage: boolean): Partial<Person> {
     ...(deathProof != null && { deathProof }),
     ...(hasMarriage && marriageProof != null && { marriageProof }),
     ...(parentageProof != null && { parentageProof }),
+  };
+}
+
+function openRelatives(
+  { formerSpouses, isMotherUndisclosed }: Person,
+  livingIds: ReadonlySet<string>,
+): Partial<Person> {
+  return {
+    ...(formerSpouses != null && {
+      formerSpouses: formerSpouses.filter((id) => !livingIds.has(id)),
+    }),
+    ...(isMotherUndisclosed != null && { isMotherUndisclosed }),
   };
 }
 

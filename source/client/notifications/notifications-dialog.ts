@@ -26,16 +26,19 @@ const screen: NotificationsScreen = { observer: null, refreshedAt: 0, shownCount
 
 export function startNotifications(): void {
   startSheet(sheet, openNotifications);
+  elementOf(sheet.element, HTMLElement).addEventListener('close', () => {
+    showExpanded(false);
+  });
   elementOf('notifications-button', HTMLElement).addEventListener('click', () => {
     if (isSheetOpen(sheet)) {
-      closePanel();
+      closeSheet(sheet);
     } else {
       openNotifications();
     }
   });
   document.addEventListener('pointerdown', (event) => {
     if (!isInside(elementOf('bell', HTMLElement), event)) {
-      closePanel();
+      closeSheet(sheet);
     }
   });
   elementOf('notifications-read-all', HTMLElement).addEventListener('click', () => {
@@ -63,11 +66,6 @@ export function startNotifications(): void {
 
 function bodyElement(): HTMLElement {
   return elementOf('notifications-body', HTMLElement);
-}
-
-function closePanel(): void {
-  closeSheet(sheet);
-  showExpanded(false);
 }
 
 function drawList(): void {
@@ -116,7 +114,7 @@ function openNotifications(): void {
 }
 
 function openTarget({ name, value }: NotificationTarget): void {
-  closePanel();
+  closeSheet(sheet);
   if (name === 'person') {
     pageAction('openPerson')(value);
   } else {

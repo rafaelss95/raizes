@@ -38,7 +38,7 @@ const state: BookState = { address: '', film: null, isBusy: false, written: null
 
 function openBook(): void {
   if (state.written?.rootId === viewState.rootId) {
-    showWrittenBook(true);
+    showWrittenBook(state.written.text, true);
   } else if (!state.isBusy) {
     elementOf('book-choices', HTMLElement).innerHTML = choicesHtml();
     forgetBook();
@@ -90,8 +90,10 @@ async function createBook(): Promise<void> {
     return;
   }
   const written = { parts: [...parts].join(' '), rootId: viewState.rootId };
-  if (state.written?.parts === written.parts && state.written.rootId === written.rootId) {
-    showWrittenBook(true);
+  const { written: earlier } = state;
+  const isSameBook = earlier?.parts === written.parts && earlier.rootId === written.rootId;
+  if (isSameBook && earlier.isComplete) {
+    showWrittenBook(earlier.text, true);
     return;
   }
   forgetBook();
@@ -110,8 +112,9 @@ async function createBook(): Promise<void> {
     const file = new File([new Uint8Array(bytes)], bookFileName(name), { type: PDF_TYPE });
     showLastPhrase(bookTexts.closing);
     await waitForClosedBook();
-    keepBook(file, readyText(missingSheetCount));
-    state.written = missingSheetCount === 0 ? written : null;
+    const text = readyText(missingSheetCount);
+    keepBook(file, text);
+    state.written = { ...written, isComplete: missingSheetCount === 0, text };
   } catch {
     forgetBook();
     showNote(bookTexts.failure, true);
@@ -133,8 +136,7 @@ function keepBook(file: File, text: string): void {
   state.address = URL.createObjectURL(file);
   saveLink.href = state.address;
   saveLink.download = file.name;
-  showWrittenBook(false);
-  showStatus(text);
+  showWrittenBook(text, false);
 }
 
 function setBusy(isBusy: boolean): void {
@@ -188,11 +190,11 @@ function showStage(stage: BookStage): void {
   elementOf(sheet.element, HTMLElement).dataset.stage = stage;
 }
 
-function showWrittenBook(isReturning: boolean): void {
+function showWrittenBook(text: string, isReturning: boolean): void {
   showButtons(isReturning ? ['book-again', 'book-save'] : ['book-save']);
   showStage(BookStage.READY);
   showProgress(1);
-  showStatus(bookTexts.ready);
+  showStatus(text);
 }
 
 type BookState = {
@@ -202,4 +204,4 @@ type BookState = {
   written: WrittenBook | null;
 };
 
-type WrittenBook = { parts: string; rootId: string };
+type WrittenBook = { isComplete: boolean; parts: string; rootId: string; text: string };
