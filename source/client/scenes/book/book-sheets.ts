@@ -14,7 +14,7 @@ export async function writeSheet(
   { location, title }: FamilyDocument,
 ): Promise<boolean> {
   const source = await loadedSource(file);
-  const bytes = source == null ? null : await sheetPicture(source);
+  const bytes = source == null ? null : await pictureOrNull(source);
   writer.startPage(bookColors.soot, bookColors.cream);
   if (bytes == null) {
     writer.moveTo(area.height / 2);
@@ -26,6 +26,14 @@ export async function writeSheet(
   writer.write(title, { ...textStyles.section, color: bookColors.cream });
   writer.write(location, { ...textStyles.caption, color: bookColors.rule });
   return bytes != null;
+}
+
+async function pictureOrNull(source: HTMLImageElement): Promise<ArrayBuffer | null> {
+  try {
+    return await sheetPicture(source);
+  } catch {
+    return null;
+  }
 }
 
 function sheetPicture(source: HTMLImageElement): Promise<ArrayBuffer> {
