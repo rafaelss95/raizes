@@ -44,7 +44,6 @@ export const bookTexts = {
 export const sampleTexts = {
   cover: 'Capa',
   documents: 'Documentos',
-  fan: 'Leque',
   index: 'Índice',
   people: 'Fichas',
   tree: 'Árvore',

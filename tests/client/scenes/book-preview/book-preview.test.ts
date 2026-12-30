@@ -8,6 +8,7 @@ import { choicesHtml } from '#source/client/scenes/book/book-choices';
 import { bookOrder, BookPart } from '#source/client/scenes/book/book-types';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
+import { FakeAnimation } from '#tests/client/scenes/fakes/fake-animation';
 
 const everyPart = new Set(bookOrder);
 const area = { bottom: 260, height: 260, left: 0, right: 358, top: 0, width: 358 };
@@ -20,6 +21,22 @@ function openPreview(isMotionReduced = false): OpenedPreview {
   controlOf('book-film').bounds = area;
   const enlarge = vi.fn<(enlarged: EnlargedTile) => void>();
   return { enlarge, preview: new BookPreview('child', enlarge) };
+}
+
+function flightsOf(tile: FakeElement | undefined): ReadonlyArray<FakeAnimation | undefined> {
+  const results = tile?.animate.mock.results ?? [];
+  return results.map(({ value }) => animationFrom(value));
+}
+
+function animationFrom(value: unknown): FakeAnimation | undefined {
+  return value instanceof FakeAnimation ? value : undefined;
+}
+
+function transformsOf(tile: FakeElement | undefined): ReadonlyArray<string> {
+  const [frames] = tile?.animate.mock.lastCall ?? [];
+  return [...JSON.stringify(frames).matchAll(/"transform":"([^"]*)"/gu)].map(
+    ([, text = '']) => text,
+  );
 }
 
 function placeOf(tile: FakeElement | undefined): string {
@@ -47,15 +64,15 @@ test('puts every page in its place without motion at first', () => {
 test('takes the pages of a part to its row and brings the others together', () => {
   const { preview } = openPreview();
   preview.show(everyPart);
-  const document = tilesOf(BookPart.DOCUMENTS).at(0);
-  const before = placeOf(document);
+  const story = tilesOf(BookPart.STORIES).at(0);
+  const before = placeOf(story);
   preview.show(withoutPeople);
   for (const tile of tilesOf(BookPart.PEOPLE)) {
     expect(placeOf(tile)).toContain('scale(0.125)');
     expect(tile).toHaveProperty('disabled', true);
     expect(tile.animate).toHaveBeenCalledOnce();
   }
-  expect(placeOf(document)).not.toBe(before);
+  expect(placeOf(story)).not.toBe(before);
 });
 
 test('brings the pages back to the same places', () => {
@@ -66,6 +83,52 @@ test('brings the pages back to the same places', () => {
   preview.show(everyPart);
   expect(tiles().map((tile) => placeOf(tile))).toStrictEqual(before);
   expect(tilesOf(BookPart.PEOPLE).at(0)).toHaveProperty('disabled', false);
+});
+
+test('goes on from where each page is when the choice changes on the way', () => {
+  const { preview } = openPreview();
+  preview.show(everyPart);
+  const [person] = tilesOf(BookPart.PEOPLE);
+  const home = placeOf(person);
+  preview.show(withoutPeople);
+  const away = placeOf(person);
+  const [flight] = flightsOf(person);
+  flight?.moveTo(1000, 300);
+  preview.show(everyPart);
+  const [, back] = flightsOf(person);
+  const transforms = transformsOf(person);
+  expect(flight?.cancel).toHaveBeenCalledOnce();
+  expect(back?.startTime).toBe(1300);
+  expect([home, away]).not.toContain(transforms.at(0));
+  expect(person?.animate).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({ delay: 0 }),
+  );
+  expect(transforms.at(-1)).toBe(home);
+});
+
+test('ends at the last choice after many quick touches', () => {
+  const { preview } = openPreview();
+  preview.show(everyPart);
+  const before = tiles().map((tile) => placeOf(tile));
+  for (let touch = 0; touch < 4; touch += 1) {
+    preview.show(withoutPeople);
+    preview.show(everyPart);
+  }
+  expect(tiles().map((tile) => placeOf(tile))).toStrictEqual(before);
+  for (const tile of tilesOf(BookPart.PEOPLE)) {
+    const [art] = tile.children;
+    expect(art?.animate).toHaveBeenCalledOnce();
+  }
+});
+
+test('names every part once under its pages', () => {
+  const { preview } = openPreview();
+  preview.show(withoutPeople);
+  const labels = controlsMatching('.part-label');
+  expect(labels.map(({ dataset }) => dataset.shown)).toStrictEqual(
+    bookOrder.map((part) => String(part !== BookPart.PEOPLE)),
+  );
 });
 
 test('changes the places at once when the person prefers less motion', () => {

@@ -1,3 +1,10 @@
+.legend-button,
+.limbs-button {
+  @media (--smallest-phone) {
+    padding-inline: var(--space-5);
+  }
+}
+
 .reading-pane {
   --father-side: var(--monogram-father);
   --mother-side: var(--monogram-mother);
@@ -107,7 +114,7 @@
 
 .zoom-in,
 .zoom-out {
-  @media (--smallest-phone) {
+  @media (--narrow-phone) {
     display: none;
   }
 }
@@ -131,4 +138,8 @@
   cursor: pointer;
   font: inherit;
   padding: 0;
+}
+
+[data-view='fan'] .limbs-button {
+  display: none;
 }

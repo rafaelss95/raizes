@@ -19,51 +19,21 @@ export enum SampleName {
 }
 
 export const samples = [
-  {
-    label: sampleTexts.cover,
-    name: SampleName.COVER,
-    part: BookPart.TREE,
-    title: sampleTexts.cover,
-  },
-  { label: sampleTexts.tree, name: SampleName.TREE, part: BookPart.TREE, title: sampleTexts.tree },
-  { label: sampleTexts.fan, name: SampleName.FAN, part: BookPart.TREE, title: bookTexts.fanTitle },
-  {
-    label: storiesTexts.title,
-    name: SampleName.STORY,
-    part: BookPart.STORIES,
-    title: storiesTexts.title,
-  },
-  { label: '', name: SampleName.SECOND_STORY, part: BookPart.STORIES, title: storiesTexts.title },
-  {
-    label: sampleTexts.people,
-    name: SampleName.PERSON,
-    part: BookPart.PEOPLE,
-    title: bookTexts.people,
-  },
-  { label: '', name: SampleName.PARENT, part: BookPart.PEOPLE, title: bookTexts.people },
-  {
-    label: sampleTexts.documents,
-    name: SampleName.DOCUMENT,
-    part: BookPart.DOCUMENTS,
-    title: bookTexts.documents,
-  },
-  {
-    label: '',
-    name: SampleName.TRANSCRIPTION,
-    part: BookPart.DOCUMENTS,
-    title: bookTexts.documents,
-  },
-  {
-    label: sampleTexts.index,
-    name: SampleName.INDEX,
-    part: BookPart.INDEX,
-    title: bookTexts.index,
-  },
+  { name: SampleName.COVER, part: BookPart.TREE, title: sampleTexts.cover },
+  { name: SampleName.TREE, part: BookPart.TREE, title: sampleTexts.tree },
+  { name: SampleName.FAN, part: BookPart.TREE, title: bookTexts.fanTitle },
+  { name: SampleName.STORY, part: BookPart.STORIES, title: storiesTexts.title },
+  { name: SampleName.SECOND_STORY, part: BookPart.STORIES, title: storiesTexts.title },
+  { name: SampleName.PERSON, part: BookPart.PEOPLE, title: bookTexts.people },
+  { name: SampleName.PARENT, part: BookPart.PEOPLE, title: bookTexts.people },
+  { name: SampleName.DOCUMENT, part: BookPart.DOCUMENTS, title: bookTexts.documents },
+  { name: SampleName.TRANSCRIPTION, part: BookPart.DOCUMENTS, title: bookTexts.documents },
+  { name: SampleName.INDEX, part: BookPart.INDEX, title: bookTexts.index },
 ] as const;
 const pageFinders = new Map<SampleName, PageFinder>([
   [SampleName.COVER, (): number => 1],
   [SampleName.FAN, (_start, { fanPage }): number => fanPage],
-  [SampleName.PARENT, personPage],
+  [SampleName.PARENT, parentPage],
   [SampleName.SECOND_STORY, (start, { branchPages: [, second] }): number => second ?? start],
   [SampleName.TRANSCRIPTION, (start): number => start + firstSheetCount()],
 ]);
@@ -84,10 +54,12 @@ function firstSheetCount(): number {
   return first?.sheets.length ?? 0;
 }
 
-function personPage(start: number, { pagesOf, rootId }: SampledBook): number {
-  return pagesOf(sampleParentId(rootId)).find((page) => page >= start) ?? start;
+function parentPage(start: number, { pagesOf, rootId, starts }: SampledBook): number {
+  const end = Math.min(...[...starts.values()].filter((page) => page > start));
+  const pages = pagesOf(sampleParentId(rootId));
+  return pages.find((page) => page > start && page < end) ?? start + 1;
 }
 
 type PageFinder = (start: number, book: SampledBook) => number;
 
-export type Sample = { label: string; name: SampleName; part: BookPart; title: string };
+export type Sample = { name: SampleName; part: BookPart; title: string };

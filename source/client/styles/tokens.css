@@ -56,6 +56,7 @@
   --black-50: rgb(0 0 0 / 50%);
   --book-floor: #070f0c;
   --book-night: linear-gradient(#152a22, #070f0c);
+  --book-paper: #f3e5c4;
   --brick: #c2452d;
   --brick-light: #e88c75;
   --charcoal: #181a1f;
@@ -186,7 +187,6 @@
   --layer-leaf-shower: 4;
   --layer-legend-button: 4;
   --layer-legend-popup: 5;
-  --layer-limb-buttons: 3;
   --layer-map-chosen-pin: 1;
   --layer-map-sheet: 2;
   --layer-menu-list: 72;

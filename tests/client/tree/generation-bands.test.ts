@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { currentCanopy } from '#source/client/tree/canopy-store';
+import { generationColumnWidth } from '#source/client/tree/generation-bands';
 import { showView } from '#source/client/tree/viewport';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
@@ -51,6 +52,19 @@ test('follows the tree and names fewer generations from afar', () => {
   expect(labels.classList.contains('still')).toBe(true);
   showView({ scale: 0.05, ...placeAt(10, 30) }, true);
   expect(labels.classList.contains('dense')).toBe(true);
-  expect(labels.classList.contains('distant')).toBe(true);
   expect(labels.classList.contains('still')).toBe(false);
+});
+
+test('keeps the names in a column of their own and the years for a close look', () => {
+  openWholePage();
+  const { classList, style } = controlOf('generation-labels');
+  showView({ scale: 1, ...placeAt(10, 30) }, false);
+  expect(classList.contains('upright')).toBe(true);
+  expect(classList.contains('with-years')).toBe(true);
+  expect(style['--column-width']).toBe(String(generationColumnWidth(1)));
+  showView({ scale: 0.2, ...placeAt(10, 30) }, false);
+  expect(classList.contains('upright')).toBe(false);
+  expect(classList.contains('with-years')).toBe(false);
+  expect(style['--column-width']).toBe(String(generationColumnWidth(0.2)));
+  expect(generationColumnWidth(0.2)).toBeGreaterThan(generationColumnWidth(1));
 });

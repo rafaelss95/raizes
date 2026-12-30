@@ -130,10 +130,11 @@ The window, the filters, and the list keep their size and place with every filte
 
 The views that draw the tree with cards or lines share these parts. None of them writes anything in the address.
 
-- A band behind each generation has its name and the years of birth of the people drawn in it, or of baptism when the birth has no year. Without a year, the band has only the name.
+- A band behind each generation has its name in a column of its own, so no text covers a card. Up close, the column is narrow and also has the years of birth of the people drawn in the band, or of baptism when the birth has no year. From afar it has only the names, and the whole tree fits beside it.
 - A small map of the tree shows which part is on the screen, and a press on it goes there. On a phone it appears while the tree moves and leaves shortly after. It never appears while the whole tree fits on the screen.
-- Two buttons open and close every limb. Closing stops at the generations that are always open. The button that shows everything changes only the zoom.
-- A flag on the card tells the country of birth and, in Brazil, the state. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag. A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`.
+- One button opens every limb, and closes them once they are all open. Closing stops at the generations that are always open. The button that frames the tree changes only the zoom. On a narrow phone the zoom buttons leave, because two fingers do the same.
+- A flag on the card tells the state of birth in Brazil, or the country. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag.
+- A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend lists the flags of the people in the tree.
 
 A guest receives no place of anyone alive, so no flag either.
 
@@ -176,9 +177,11 @@ A line follows the father, or the mother when the father is unknown, from the ol
 
 The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, stories, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.
 
-The first screen shows the pages of the book in order, drawn in `source/client/scenes/book-preview`. The pages of a part that leaves go to its row, and the others come together. The cover, the tree, and the generations always enter, so no book is empty. A touch on a page opens it large. A new `BookPart` needs its place in `bookOrder`, its name in `book-choices.ts`, and its pages in `samples.ts` and `sample-art.ts`.
+The first screen shows the pages of the book in order, drawn in `source/client/scenes/book-preview`. The pages of a part that leaves go to its row, and the others come together. The cover, the tree, and the generations always enter, so no book is empty.
 
-`BookWriter` lays out the pages and hands each stroke to a press. `PdfPress` writes the PDF, and `SamplePress` keeps the strokes to draw a page on a canvas. Both measure the text in the same way, so the page counts and the large pages of the first screen are the ones of the PDF, without creating it.
+A line joins the pages of a part above its name and its page count. A touch on a page opens it large. A touch on a choice in the middle of a move starts from where each page is, with the speed it has, and goes to the last choice. A new `BookPart` needs its place in `bookOrder`, its names in `book-choices.ts` and `part-label.ts`, and its pages in `samples.ts`.
+
+`BookWriter` lays out the pages and hands each stroke to a press. `PdfPress` writes the PDF, and `SamplePress` keeps the strokes to draw a page on a canvas. Both measure the text in the same way, so the page counts and the pages of the first screen, small and large, are the ones of the PDF, without creating it. The leather cover comes from `cover-sheet.ts` in all of them.
 
 ## Home screen app
 
@@ -256,7 +259,7 @@ The Worker keeps one record for each e-mail in Workers KV (`access-visit:`), wit
 
 ### What only an administrator sees
 
-A badge with a lock marks each screen, or part of one, that the server gives only to an administrator, and a lock marks its item in the menu. `adminBadgeTexts` in `source/client/texts/access-texts.ts` holds the text, which changes when there is more than one administrator. Put the badge only where the Worker refuses the others.
+A badge with a lock marks each screen, or part of one, that the server gives only to an administrator, and one group at the end of the menu holds what opens them. The page adds that group only after the server says that the person is an administrator, so the page that anyone else receives does not have it. `adminBadgeTexts` in `source/client/texts/access-texts.ts` holds the text, which changes when there is more than one administrator. Put the badge only where the Worker refuses the others.
 
 ### What a guest receives
 

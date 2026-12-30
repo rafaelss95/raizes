@@ -29,6 +29,7 @@
 }
 
 .page-viewer-paper {
+  aspect-ratio: 482 / 680;
   box-shadow: 0 0.5rem 1.5rem var(--black-50);
   position: relative;
   transform-origin: 0 0;
@@ -41,14 +42,6 @@
   inset: 0;
   position: absolute;
   width: 100%;
-}
-
-.page-viewer-paper:not([data-sample='cover']) {
-  aspect-ratio: 482 / 680;
-}
-
-.page-viewer-paper[data-sample='cover'] {
-  aspect-ratio: 172 / 250;
 }
 
 .page-viewer-slide {

@@ -2,6 +2,7 @@
 @custom-media --above-tablet (width > 62.5rem);
 @custom-media --desktop (width > 45rem);
 @custom-media --fits-tree (height >= 32rem);
+@custom-media --narrow-phone (width < 26.25rem);
 @custom-media --one-sided-timeline (width < 47.5rem);
 @custom-media --phone (width <= 45rem);
 @custom-media --short-screen (height <= 43.75rem);

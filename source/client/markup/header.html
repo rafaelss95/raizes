@@ -918,7 +918,7 @@
           <path d="M4 17h16" />
         </svg>
       </button>
-      <div class="menu-list" id="menu-list">
+      <div class="menu-list" data-element="menu-list" id="menu-list">
         <div class="menu-group" role="group">
           <button class="menu-item" data-family-only data-opens="book" type="button">
             <svg
@@ -1115,8 +1115,7 @@
               <path
                 d="M5.500 5h13L21 13v5a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 18v-5z"
               /></svg
-            ><span data-element="suggestions-item-text">{page.sentSuggestions}</span
-            ><span class="menu-mark" data-admin-mark="lock"></span>
+            ><span data-element="suggestions-item-text">{page.sentSuggestions}</span>
           </button>
           <button class="menu-item" data-opens="share" type="button">
             <svg
@@ -1183,50 +1182,6 @@
               <circle cx="12" cy="12" r="9.200" />
               <path d="M10 8.300l6 3.700-6 3.700z" /></svg
             ><span>{page.watchOpening}</span>
-          </button>
-          <button
-            class="menu-item"
-            data-element="history-item"
-            data-opens="history"
-            hidden
-            type="button"
-          >
-            <svg
-              aria-hidden="true"
-              fill="none"
-              height="19"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.8"
-              viewBox="0 0 24 24"
-              width="19"
-            >
-              <path
-                d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 1.800"
-              /></svg
-            ><span>{page.treeHistory}</span><span class="menu-mark" data-admin-mark="lock"></span>
-          </button>
-          <button
-            class="menu-item"
-            data-element="access-item"
-            data-opens="access"
-            hidden
-            type="button"
-          >
-            <svg
-              aria-hidden="true"
-              fill="none"
-              height="19"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.8"
-              viewBox="0 0 24 24"
-              width="19"
-            >
-              <path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3" /></svg
-            ><span>{page.access}</span><span class="menu-mark" data-admin-mark="lock"></span>
           </button>
         </div>
       </div>

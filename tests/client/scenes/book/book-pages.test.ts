@@ -7,13 +7,7 @@ import { Proof } from '#source/client/family/family-types';
 import { createdBook } from '#source/client/scenes/book/book-pages';
 import { lifeEvents, personFacts } from '#source/client/scenes/book/book-people';
 import { BookPart } from '#source/client/scenes/book/book-types';
-import {
-  bookTexts,
-  bookTitle,
-  documentPhrase,
-  readyText,
-  treeTitle,
-} from '#source/client/texts/book-texts';
+import { bookTexts, documentPhrase, readyText, treeTitle } from '#source/client/texts/book-texts';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { MissingCanvasError } from '#source/errors/missing-canvas-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
@@ -77,7 +71,7 @@ beforeEach(() => {
 test('writes the cover, the tree, the people, the documents, and the index', async () => {
   const pages = await writtenPages();
   const [cover, introduction, tree, generations] = pages;
-  expect(cover).toContain(bookTitle('Ana Clara'));
+  expect(cover).toBe('');
   expect(introduction).toContain(bookTexts.howToRead);
   expect(introduction).toContain(bookTexts.documents);
   expect(tree).toContain(treeTitle('Ana Clara'));

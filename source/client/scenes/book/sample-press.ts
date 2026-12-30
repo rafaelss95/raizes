@@ -2,7 +2,7 @@ import type { PDFDocument } from 'pdf-lib';
 import { PDFDocument as PortableDocument } from 'pdf-lib';
 import type { BookPress, BookSurface } from '#source/client/scenes/book/book-press';
 import type { TypeMetrics } from '#source/client/scenes/book/type-metrics';
-import { pageSize } from '#source/client/scenes/book/book-types';
+import { bookColors, pageSize } from '#source/client/scenes/book/book-types';
 import { SamplePage } from '#source/client/scenes/book/sample-page';
 import { typeMetricsOf } from '#source/client/scenes/book/type-metrics';
 
@@ -17,7 +17,7 @@ export class SamplePress implements BookPress {
   }
 
   addPage(background: string): BookSurface {
-    const page = new SamplePage();
+    const page = new SamplePage(background === bookColors.paper);
     page.rectangle({ ...pageSize, x: 0, y: 0 }, { fill: background });
     this.pages.push(page);
     return page;

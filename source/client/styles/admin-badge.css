@@ -28,14 +28,6 @@
   min-width: 0;
 }
 
-.menu-item > span:has(+ .menu-mark) {
-  flex: 1;
-}
-
-.menu-mark {
-  align-self: center;
-}
-
 .question-mark {
   padding-top: var(--space-16);
 }

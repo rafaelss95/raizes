@@ -10,10 +10,12 @@ export const treeCopy = {
     `${isOpen ? 'Fechar' : 'Abrir'} ${label.toLowerCase()} de ${name}`,
   childCount: (count: number, isOnlyFemale: boolean): string =>
     isOnlyFemale ? countedText(count, 'filha', 'filhas') : countedText(count, 'filho', 'filhos'),
+  closeLimbs: 'Fechar ramos',
   father: 'Pai',
   isToldByFamily: (text: string): boolean => TOLD_PATTERN.test(text),
   mixedProof: 'Filiação em documento, data informada pela família',
   mother: 'Mãe',
+  openLimbs: 'Abrir ramos',
   parents: 'Pais',
   proofBook: 'Livro de genealogia (sem documento ainda)',
   proofCertificate: 'Certidão civil',

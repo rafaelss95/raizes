@@ -1,16 +1,18 @@
 import type { SampledBook } from '#source/client/scenes/book/book-pages';
 import type { BookPart } from '#source/client/scenes/book/book-types';
 import { bookOrder } from '#source/client/scenes/book/book-types';
+import { SupersededError } from '#source/errors/superseded-error';
 
 const LONGEST_WORK_IN_MILLISECONDS = 12;
 
 export async function measuredBook(
   parts: ReadonlySet<BookPart>,
   rootId: string,
+  isWanted: () => boolean = () => true,
 ): Promise<SampledBook | null> {
   try {
     const { sampledBook } = await import('#source/client/scenes/book/book-pages');
-    return await sampledBook(parts, restNow(), rootId);
+    return await sampledBook(parts, restWhile(isWanted), rootId);
   } catch {
     return null;
   }
@@ -27,9 +29,12 @@ export function partCounts({ pages, starts }: SampledBook): ReadonlyMap<BookPart
   );
 }
 
-function restNow(): () => Promise<void> {
+function restWhile(isWanted: () => boolean): () => Promise<void> {
   let start = performance.now();
   return async () => {
+    if (!isWanted()) {
+      throw new SupersededError('The choices of the book changed');
+    }
     if (performance.now() - start < LONGEST_WORK_IN_MILLISECONDS) {
       return;
     }

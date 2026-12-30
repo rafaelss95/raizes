@@ -8,6 +8,7 @@ import { ancestorDepths } from '#source/client/family/relatives';
 import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
 import { isCanopyView, worldElement } from '#source/client/page/areas';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { treeCopy } from '#source/client/texts/tree-texts';
 import { budHtml, cardHtml, vacancyHtml } from '#source/client/tree/canopy-cards';
 import { canopyDrawingHtml } from '#source/client/tree/canopy-drawing';
 import { frameWithItems } from '#source/client/tree/canopy-framing';
@@ -20,7 +21,12 @@ import {
   setCurrentCanopy,
 } from '#source/client/tree/canopy-store';
 import { LimbKind } from '#source/client/tree/canopy-types';
-import { drawGenerationBands, startGenerationBands } from '#source/client/tree/generation-bands';
+import { originsHtml } from '#source/client/tree/card-flag';
+import {
+  drawGenerationBands,
+  generationColumnWidth,
+  startGenerationBands,
+} from '#source/client/tree/generation-bands';
 import { drawnKeys, growCanopy } from '#source/client/tree/grow-canopy';
 import { updateHighlight } from '#source/client/tree/highlight';
 import { viewTransform } from '#source/client/tree/layout-store';
@@ -69,8 +75,7 @@ export function renderCanopy(shouldRefit: boolean): void {
 
 export function startCanopy(): void {
   elementOf('fit-button', HTMLElement).addEventListener('click', showAll);
-  elementOf('open-limbs', HTMLElement).addEventListener('click', openEveryLimb);
-  elementOf('close-limbs', HTMLElement).addEventListener('click', closeEveryLimb);
+  elementOf('limbs-button', HTMLElement).addEventListener('click', toggleEveryLimb);
   startGenerationBands();
   startMinimap();
 }
@@ -141,6 +146,10 @@ function animateChange(
   }
 }
 
+function areLimbsOpen({ buds }: CanopyLayout): boolean {
+  return buds.length > 0 && buds.every(({ isOpen }) => isOpen);
+}
+
 function closeEveryLimb(): void {
   const depths = ancestorDepths(viewState.rootId);
   const lastOpenDepth = openGenerationCount() - 1;
@@ -185,8 +194,11 @@ function drawCanopy(): CanopyLayout {
   updateHighlight();
   drawGenerationBands(layout);
   drawMinimap(layout);
-  elementOf('open-limbs', HTMLButtonElement).disabled = buds.every(({ isOpen }) => isOpen);
-  elementOf('close-limbs', HTMLButtonElement).disabled = !buds.some(({ isOpen }) => isOpen);
+  elementOf('limbs-button', HTMLButtonElement).disabled = buds.length === 0;
+  elementOf('limbs-button', HTMLElement).textContent = areLimbsOpen(layout)
+    ? treeCopy.closeLimbs
+    : treeCopy.openLimbs;
+  elementOf('legend-origins', HTMLElement).innerHTML = originsHtml(family().people);
   return layout;
 }
 
@@ -268,5 +280,22 @@ function showAll(): void {
 }
 
 function showItems(added: ReadonlyArray<PlacedPerson>, owner: PlacedPerson): void {
-  showView(frameWithItems([...added, owner], owner, treeArea(), viewTransform), true);
+  const area = treeArea();
+  const column = generationColumnWidth(viewTransform.scale);
+  const next = frameWithItems(
+    [...added, owner],
+    owner,
+    { ...area, width: area.width - column },
+    { ...viewTransform, x: viewTransform.x - column },
+  );
+  showView({ ...next, x: next.x + column }, true);
+}
+
+function toggleEveryLimb(): void {
+  const layout = currentCanopy();
+  if (layout != null && areLimbsOpen(layout)) {
+    closeEveryLimb();
+  } else {
+    openEveryLimb();
+  }
 }

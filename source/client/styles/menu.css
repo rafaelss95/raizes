@@ -63,6 +63,15 @@
   display: none;
 }
 
+.menu-heading {
+  padding: var(--space-6) var(--space-12) var(--space-4);
+}
+
+.menu-heading .admin-badge {
+  background-color: transparent;
+  padding: 0;
+}
+
 .menu-item {
   align-items: end;
   background-color: var(--menu-item-background, transparent);
