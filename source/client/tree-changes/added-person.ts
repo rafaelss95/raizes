@@ -30,9 +30,7 @@ function asChildOf(
 ): Placed {
   const parents = family.people.filter((person) => parentIds.includes(person.id));
   const [first] = parents;
-  const woman = parents.find(({ sex }) => sex === Sex.FEMALE);
-  const father = parents.find((parent) => parent !== woman);
-  const mother = woman ?? parents.find((parent) => parent !== father);
+  const { father, mother } = parentRoles(family, parents);
   return {
     changes: new Map(parents.map((parent) => [parent.id, { children: [...parent.children, id] }])),
     generation: (first?.generation ?? 0) - 1,
@@ -119,6 +117,20 @@ function newPerson(
   );
 }
 
+function parentRoles({ people }: Family, parents: ReadonlyArray<Person>): Parents {
+  const knownMother = parents.find(
+    ({ id, sex }) =>
+      sex === Sex.FEMALE || (sex == null && people.some((person) => person.mother === id)),
+  );
+  const others = parents.filter((parent) => parent !== knownMother);
+  const father =
+    others.find(
+      ({ id, sex }) =>
+        sex === Sex.MALE || (sex == null && people.some((person) => person.father === id)),
+    ) ?? others.at(0);
+  return { father, mother: knownMother ?? others.find((parent) => parent !== father) };
+}
+
 function placedPerson(family: Family, relative: Person, addition: Addition): Placed | null {
   const { otherParentId, person, relation } = addition;
   const shared = { generation: relative.generation, isCollateral: true };
@@ -146,5 +158,7 @@ function placedPerson(family: Family, relative: Person, addition: Addition): Pla
 }
 
 type Changes = { changes: ReadonlyMap<string, Partial<Person>> };
+
+type Parents = { father: Person | undefined; mother: Person | undefined };
 
 type Placed = Changes & Partial<Person> & Pick<Person, 'generation'>;

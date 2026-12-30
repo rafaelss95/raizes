@@ -121,9 +121,12 @@ test('finds again a change that the shared list lost', async () => {
   for (const [key, entry] of older) {
     store.entries.set(key, entry);
   }
-  await expect(shownIds(store)).resolves.toStrictEqual([FIRST_ID]);
-  await callWorker(store, 'GET', HISTORY_PATH, { email: ADMINISTRATOR_EMAIL });
+  const list = vi.fn<MemoryStore['list']>().mockRejectedValue(new TypeError('Limit reached.'));
+  const limitedStore = { ...store, list };
+  await expect(shownIds(limitedStore)).resolves.toStrictEqual([FIRST_ID]);
   await expect(shownIds(store)).resolves.toStrictEqual([FIRST_ID, SECOND_ID]);
+  await callWorker(store, 'GET', HISTORY_PATH, { email: ADMINISTRATOR_EMAIL });
+  await expect(shownIds(limitedStore)).resolves.toStrictEqual([FIRST_ID, SECOND_ID]);
 });
 
 test('waits and writes the shared list again when it changes too fast', async () => {

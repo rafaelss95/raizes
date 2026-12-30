@@ -21,16 +21,25 @@ const sheet = {
   spine: 0,
   width: 10,
 };
+const widowlessFamily = withPerson('grandmother', { spouses: [] });
 
-function withPerson(id: string, changes: Partial<Person>): typeof sampleFamily {
-  const people = sampleFamily.people.map((person) =>
+function withPerson(
+  id: string,
+  changes: Partial<Person>,
+  family = sampleFamily,
+): typeof sampleFamily {
+  const people = family.people.map((person) =>
     person.id === id ? { ...person, ...changes } : person,
   );
   return { ...sampleFamily, people };
 }
 
-function guestPerson(id: string, changes: Partial<Person>): Person | undefined {
-  return guestFamily(withPerson(id, changes)).people.find((person) => person.id === id);
+function guestPerson(
+  id: string,
+  changes: Partial<Person>,
+  family = sampleFamily,
+): Person | undefined {
+  return guestFamily(withPerson(id, changes, family)).people.find((person) => person.id === id);
 }
 
 function sampleDocument(changes: Partial<FamilyDocument>): FamilyDocument {
@@ -154,10 +163,16 @@ test('hides where the dead lived and married while a partner is alive', () => {
   const withLivingPartner = guestPerson('grandfather', changes);
   expect(withLivingPartner?.places).toStrictEqual(ownPlaces);
   expect(withLivingPartner?.details).toStrictEqual([{ label: 'Job', text: 'baker' }]);
-  const alone = guestPerson('grandfather', { ...changes, spouses: [] });
+  const alone = guestPerson('grandfather', { ...changes, spouses: [] }, widowlessFamily);
   expect(alone?.places).toStrictEqual(changes.places);
   expect(alone?.details).toStrictEqual(changes.details);
   expect(guestPerson('aunt', { places: ownPlaces })).not.toHaveProperty('places');
+});
+
+test('hides the marriage of the dead whom only the living partner names', () => {
+  const changes = { marriage: '1952', spouses: [] };
+  expect(guestPerson('grandfather', changes)).not.toHaveProperty('marriage');
+  expect(guestPerson('grandfather', changes, widowlessFamily)?.marriage).toBe('1952');
 });
 
 test('keeps on the map only the places that the guest reads about', () => {
@@ -167,7 +182,7 @@ test('keeps on the map only the places that the guest reads about', () => {
     ['aunt', { places: [{ label: 'Home', place: 'East' }] }],
     ['grandfather', { places: [{ label: 'Home', place: 'North' }], spouses: [] }],
   ]);
-  const people = sampleFamily.people.map((person) =>
+  const people = widowlessFamily.people.map((person) =>
     Object.assign(structuredClone(person), homes.get(person.id)),
   );
   expect(Object.keys(guestFamily({ ...sampleFamily, people, places }).places)).toStrictEqual([

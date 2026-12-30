@@ -11,7 +11,7 @@ import { emptyFact } from '#source/client/tree-changes/person-facts';
 import { writtenDateOrNull } from '#source/client/tree-changes/written-date';
 
 const EDGE_PATTERN = /^[\s,;:]+|[\s,;:]+$/gu;
-const NOTE_PATTERN = /^(?<fact>[^(]*)\((?<note>.*)\)$/su;
+const OPENING_PATTERN = /\(/gu;
 const PART_SEPARATOR = ', ';
 
 export function factFrom(
@@ -50,7 +50,7 @@ export function readFact({ card, place, proof, text }: FactValue): WrittenFact {
   if (text.length === 0) {
     return cardFact(card, place, proof);
   }
-  const { fact = text, note = '' } = NOTE_PATTERN.exec(text)?.groups ?? {};
+  const { fact, note } = splitSource(text);
   const shownPlace = writtenPlace(place, fact);
   const places = shownPlace.length === 0 ? [] : [fullPlaceText(shownPlace)];
   const withoutPlace = textWithoutPlaces(fact.trim(), places);
@@ -89,6 +89,10 @@ function cardOf(field: FactField, date: string): string {
   return cards[field];
 }
 
+function isBalanced(text: string): boolean {
+  return text.split('(').length === text.split(')').length;
+}
+
 function newDateOrNull(date: string, today: Date): WrittenDate | null {
   return date.length === 0 ? { card: '', text: '' } : writtenDateOrNull(date, today);
 }
@@ -112,6 +116,18 @@ function partsOf({ date, details, place, proof, source }: WrittenFact): string {
   return JSON.stringify([date, details, place, proof, source]);
 }
 
+function sourceStart(text: string): number {
+  const starts = [...text.matchAll(OPENING_PATTERN)].map(({ index }) => index);
+  return starts.findLast((start) => isBalanced(text.slice(start))) ?? starts.at(0) ?? -1;
+}
+
+function splitSource(text: string): SplitFact {
+  const start = text.endsWith(')') ? sourceStart(text) : -1;
+  return start === -1
+    ? { fact: text, note: '' }
+    : { fact: text.slice(0, start), note: text.slice(start + 1, -1) };
+}
+
 function startDate(text: string): string {
   const [date = ''] = dateWords.startPattern.exec(text) ?? [];
   return date;
@@ -120,6 +136,8 @@ function startDate(text: string): string {
 function writtenPlace(place: string, fact: string): string {
   return place.length === 0 ? placeIn(fact) : shortPlaceText(place);
 }
+
+type SplitFact = { fact: string; note: string };
 
 type WritingContext = { before: FactValue | null; defaultSource: string; today: Date };
 

@@ -2,10 +2,10 @@ import type { Person } from '#source/client/family/family-types';
 import type { AddedPerson, PersonFacts } from '#source/client/tree-changes/change-types';
 import type { EditContext } from '#source/client/tree-changes/edit-context';
 import type { Option } from '#source/client/tree-changes/edit-fields';
-import type { FormAnswer } from '#source/client/tree-changes/form-answer';
+import type { FormAnswer, FormProblem } from '#source/client/tree-changes/form-answer';
 import { isKnownPerson, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
-import { partnerIds } from '#source/client/family/relatives';
+import { childIds, partnerIds } from '#source/client/family/relatives';
 import { elementOf } from '#source/client/page/dom';
 import { relationNames, treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { ChangeKind, FactField, Relation } from '#source/client/tree-changes/change-types';
@@ -20,6 +20,7 @@ import {
   readNotes,
   readProof,
   readSex,
+  readText,
   selectHtml,
   sexFieldHtml,
 } from '#source/client/tree-changes/edit-fields';
@@ -28,6 +29,7 @@ import { relationOrNull } from '#source/client/tree-changes/read-change';
 import { readFacts, readName } from '#source/client/tree-changes/read-facts';
 import { readFact } from '#source/client/tree-changes/written-facts';
 
+const ADDED_ID_FIELD = 'edit-added-id';
 const parentRelations = new Set([Relation.FATHER, Relation.MOTHER]);
 const RELATION_FIELD = 'edit-relation';
 const shownFields = [FactField.BIRTH, FactField.DEATH];
@@ -46,11 +48,12 @@ export function readRelativeForm({ person, suggestion }: EditContext, today: Dat
     suggestion,
     today,
   });
-  const problem = nameProblem ?? factProblem;
+  const place = placeInFamily();
+  const problem = nameProblem ?? factProblem ?? parentProblem(person, place);
   return (
     problem ?? {
       change: {
-        ...placeInFamily(),
+        ...place,
         kind: ChangeKind.ADDITION,
         person: readPerson(name, facts),
         relativeId: person.id,
@@ -67,6 +70,7 @@ export function relativeFormHtml({ person, suggestion }: EditContext): string {
   const [onlyPartnerId = ''] = onlyPartner ?? [];
   const facts = shownFields.map((field) => factFieldsHtml(field, readFact(emptyFact), false));
   return [
+    `<input data-element="${ADDED_ID_FIELD}" type="hidden" value="added-${crypto.randomUUID()}" />`,
     selectHtml({
       chosen: Relation.CHILD,
       label: treeChangesTexts.relation,
@@ -125,6 +129,16 @@ function openRelations({ father, mother }: Person): ReadonlyArray<Relation> {
   ].flat();
 }
 
+function parentProblem(
+  { id, sex }: Person,
+  { otherParentId, relation }: FamilyPlace,
+): FormProblem | null {
+  const isRoleKnown = sex != null || otherParentId != null || childIds(id).length > 0;
+  return relation !== Relation.CHILD || isRoleKnown
+    ? null
+    : { change: null, field: null, problem: treeChangesTexts.parentSexMissing };
+}
+
 function placeInFamily(): FamilyPlace {
   const relation = chosenRelation();
   const { value } = elementOf('edit-other-parent', HTMLSelectElement);
@@ -139,7 +153,7 @@ function readPerson(name: string, facts: PersonFacts): AddedPerson {
   const relation = chosenRelation();
   return {
     facts,
-    id: `added-${crypto.randomUUID()}`,
+    id: readText(ADDED_ID_FIELD),
     isDeceased: readChecked('edit-deceased') || (facts.death?.text ?? '').length > 0,
     name,
     notes: readNotes(),

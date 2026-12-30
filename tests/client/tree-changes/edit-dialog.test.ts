@@ -36,6 +36,17 @@ function choose(name: string, value: string): void {
   field.fire('change');
 }
 
+async function failTwice(): Promise<ReadonlySet<unknown>> {
+  const sent: unknown[] = [];
+  vi.stubGlobal('fetch', (_path: string, { body }: RequestInit) => {
+    sent.push(body);
+    return Promise.resolve(Response.json({ error: copy.text.failure }, { status: 500 }));
+  });
+  await send();
+  await send();
+  return new Set(sent);
+}
+
 async function open(id: string, email = ADMINISTRATOR_EMAIL): Promise<void> {
   start(email, memoryStore());
   pageAction('openEdit')(id);
@@ -125,18 +136,32 @@ test('keeps the form when the server fails, and sends the same change again', as
   pageAction('openEdit')('grandfather');
   await settledAnswers();
   write('edit-name', 'Gil');
-  const sent: unknown[] = [];
-  vi.stubGlobal('fetch', (_path: string, { body }: RequestInit) => {
-    sent.push(body);
-    return Promise.resolve(Response.json({ error: copy.text.failure }, { status: 500 }));
-  });
-  await send();
-  await send();
+  await expect(failTwice()).resolves.toHaveProperty('size', 1);
   expect(statusText()).toBe(copy.text.failure);
-  expect(new Set(sent).size).toBe(1);
   serveWorker(ADMINISTRATOR_EMAIL, store);
   await send();
   expect(findPerson('grandfather')?.name).toBe('Gil');
+});
+
+test('sends the same relative again after a failure', async () => {
+  await open('grandfather');
+  press('[data-tab="relative"]');
+  write('edit-name', 'Nico Lago');
+  await expect(failTwice()).resolves.toHaveProperty('size', 1);
+  expect(statusText()).toBe(copy.text.failure);
+});
+
+test('asks for the sex of a parent who has no other child', async () => {
+  await open('companion');
+  write('edit-sex', '');
+  await send();
+  pageAction('openEdit')('companion');
+  await settledAnswers();
+  press('[data-tab="relative"]');
+  write('edit-name', 'Nico Lago');
+  write('edit-other-parent', '');
+  await send();
+  expect(statusText()).toBe(treeChangesTexts.parentSexMissing);
 });
 
 test('adds a relative and shows only the fields of the relation', async () => {

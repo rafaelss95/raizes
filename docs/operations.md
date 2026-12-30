@@ -88,7 +88,7 @@ The page asks for news when it opens, when the visitor opens the bell or comes b
 `data/family.json` stays the base of the tree. What an administrator changes in the page is a list of changes in Workers KV, and the page applies them over the built family when it opens. So a change shows up without a build, nothing about the family enters this repository, and every part of the page reads the changed family: the views, the map, the questions, the bell, and the book.
 
 - A change edits a person, adds a relative, or takes a hypothesis out of the list. Undoing one and putting it back are new changes, so the history keeps every step, with who made it and when.
-- Each change is a new key, `tree-change:<id>`, that is never written again. The key `tree-changes` holds all of them for a quick read. Each save and each visit to the history rebuild it from the separate keys, so two saves at the same time lose nothing.
+- Each change is a new key, `tree-change:<id>`, that is never written again. The key `tree-changes` holds all of them for a quick read. Each read adds the separate keys that it lacks, and each save and each visit to the history rebuild it, so two saves at the same time lose nothing.
 - An edit also keeps the value that `data/family.json` had at that moment. When the file has another value later, the file wins and that part of the edit stops counting.
 - A guest never receives the list. The Worker applies the changes, reduces the family with `source/client/guest/guest-family.ts`, and keeps that page in `guest-family:<digest>` for 30 days. When it cannot do so, it answers with an error instead of the whole family.
 

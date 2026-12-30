@@ -32,6 +32,29 @@ test('adds a child to a single parent', () => {
   expect(personOf(id)?.father).toBeUndefined();
 });
 
+test.each([
+  { expected: { mother: 'stepmother' }, otherParentId: null, relativeId: 'stepmother' },
+  {
+    expected: { father: 'father', mother: 'companion' },
+    otherParentId: 'father',
+    relativeId: 'companion',
+  },
+  {
+    expected: { father: 'companion', mother: 'mother' },
+    otherParentId: 'mother',
+    relativeId: 'companion',
+  },
+])('finds the role of $relativeId, whose sex nobody told', ({ expected, ...parents }) => {
+  const people = sampleFamily.people.map(({ sex: _sex, ...person }) => person);
+  const personOf = added(addition(Relation.CHILD, parents), { ...sampleFamily, people });
+  expect(personOf(id)).toMatchObject(expected);
+});
+
+test('keeps both parents of the same sex', () => {
+  const change = addition(Relation.CHILD, { otherParentId: 'father', relativeId: 'grandfather' });
+  expect(added(change)(id)).toMatchObject({ father: 'father', mother: 'grandfather' });
+});
+
 test('adds a parent only where there is none', () => {
   const mother = added(addition(Relation.MOTHER));
   expect(mother(id)).toMatchObject({ children: ['grandfather'], generation: 4, sex: Sex.FEMALE });

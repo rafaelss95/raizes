@@ -29,21 +29,21 @@ export function guestFamily(family: Family): Family {
   const isPrivate = privateTextCheck(family);
   const namesStranger = strangerCheck(family);
   const isPrivateStory = (text: string): boolean => isPrivate(text) || namesStranger(text);
-  const livingIds = new Set(livingPeople(family.people).map(({ id }) => id));
-  const documents = openDocumentsOf(family, livingIds, isPrivate);
+  const living = livingOf(family);
+  const documents = openDocumentsOf(family, living.livingIds, isPrivate);
   const closedAddresses = closedAddressesOf(family, documents);
   const people = family.people.map((person) =>
-    livingIds.has(person.id)
+    living.livingIds.has(person.id)
       ? livingPerson(person)
       : deceasedPerson(
           withOpenLinks(person, closedAddresses),
-          livingIds,
+          living,
           isPrivate,
           person.generation > EARLIEST_PRIVATE_GENERATION ? isPrivate : isPrivateStory,
         ),
   );
   const meetings = family.meetings.filter(
-    ({ father, mother }) => !livingIds.has(father) && !livingIds.has(mother),
+    ({ father, mother }) => !living.livingIds.has(father) && !living.livingIds.has(mother),
   );
   const placeIds = [
     people.map(({ origin }) => origin?.placeId),
@@ -88,14 +88,13 @@ function closedAddressesOf(
 
 function deceasedPerson(
   person: Person,
-  livingIds: ReadonlySet<string>,
+  { livingIds, partnersOfLiving }: LivingPeople,
   isPrivate: TextCheck,
   isPrivateStory: TextCheck,
 ): Person {
   const { details = [], notes, origin, places = [], searchNames, sources = [] } = person;
-  const hasLivingPartner = [person.partner, person.formerSpouses, person.spouses]
-    .flat()
-    .some((id) => id != null && livingIds.has(id));
+  const hasLivingPartner =
+    partnersOfLiving.has(person.id) || partnersOf(person).some((id) => livingIds.has(id));
   const marriage = hasLivingPartner ? undefined : openText(person.marriage, isPrivate);
   return {
     ...livingPerson(person),
@@ -178,6 +177,14 @@ function livingPerson(person: Person): Person {
     ...(partner != null && { partner }),
     ...(sex != null && { sex }),
     ...(siblings != null && { siblings }),
+  };
+}
+
+function livingOf({ people }: Family): LivingPeople {
+  const living = livingPeople(people);
+  return {
+    livingIds: new Set(living.map(({ id }) => id)),
+    partnersOfLiving: new Set(living.flatMap((person) => partnersOf(person))),
   };
 }
 
@@ -295,6 +302,10 @@ function pageOf(address: string): string {
   return page;
 }
 
+function partnersOf({ formerSpouses = [], partner, spouses }: Person): ReadonlyArray<string> {
+  return [formerSpouses, spouses, partner ?? []].flat();
+}
+
 function usedPlaces(
   places: Readonly<Record<string, Place>>,
   usedIds: ReadonlyArray<string | undefined>,
@@ -314,3 +325,5 @@ function withOpenLinks(person: Person, closedAddresses: ReadonlySet<string>): Pe
   const links = person.links.filter(({ address }) => !closedAddresses.has(pageOf(address)));
   return { ...person, links };
 }
+
+type LivingPeople = { livingIds: ReadonlySet<string>; partnersOfLiving: ReadonlySet<string> };

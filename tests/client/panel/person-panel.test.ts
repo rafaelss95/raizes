@@ -87,6 +87,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+test('shows a companion that only the other person names', () => {
+  openPage(false);
+  const html = panelHtml(changedFamily('companion', {}));
+  expect(html).toContain(`<div class="detail-label">${kinshipCopy.companion.feminine}</div>`);
+  expect(html).toContain('data-go-to="aunt"');
+});
+
 test('writes the family of a person', () => {
   openPage(false);
   const html = panelHtml(changedFamily('father', { partner: 'aunt' }));

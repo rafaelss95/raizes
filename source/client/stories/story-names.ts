@@ -13,6 +13,17 @@ export function fullNames(ids: ReadonlyArray<string>): string {
   return listedText(ids.map((id) => fullName(id)));
 }
 
+export function placedNames(text: string): PlacedNames {
+  let removed = 0;
+  const names = [...text.matchAll(NAME_PATTERN)].map((match) => {
+    const [marked, id = '', name = ''] = match;
+    const start = match.index - removed;
+    removed += marked.length - name.length;
+    return { id, start };
+  });
+  return { names, plain: replacedNames(text, (_id, name) => name) };
+}
+
 export function replacedNames(text: string, replace: (id: string, name: string) => string): string {
   return text.replaceAll(NAME_PATTERN, (_match, id: string, name: string) => replace(id, name));
 }
@@ -33,3 +44,7 @@ export function subjectOf(id: string): string {
 function named(id: string, name: string): string {
   return `[[${id}|${name}]]`;
 }
+
+export type PlacedName = { id: string; start: number };
+
+type PlacedNames = { names: ReadonlyArray<PlacedName>; plain: string };

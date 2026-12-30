@@ -139,7 +139,11 @@ function notesWith(
   { notes: { added, removed } }: PersonEdit,
 ): ReadonlyArray<string> {
   const kept = notes.filter((note) => !removed.includes(note));
-  return [kept, added.filter((note) => !kept.includes(note))].flat();
+  const written = added.filter((note, index) => {
+    const replaced = removed[index];
+    return !kept.includes(note) && (replaced == null || notes.includes(replaced));
+  });
+  return [kept, written].flat();
 }
 
 function openFacts({ base, values }: PersonEdit, now: PersonValues): PersonFacts {

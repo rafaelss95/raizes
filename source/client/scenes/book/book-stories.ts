@@ -1,6 +1,7 @@
 import type { TextStyle } from '#source/client/scenes/book/book-types';
 import type { BookWriter } from '#source/client/scenes/book/book-writer';
 import type { StoryPart } from '#source/client/stories/branch-story';
+import type { PlacedName } from '#source/client/stories/story-names';
 import { family } from '#source/client/family/family-store';
 import {
   bookColors,
@@ -8,7 +9,7 @@ import {
   textStyles,
 } from '#source/client/scenes/book/book-types';
 import { branchStory } from '#source/client/stories/branch-story';
-import { replacedNames } from '#source/client/stories/story-names';
+import { placedNames } from '#source/client/stories/story-names';
 import { storiesTexts } from '#source/client/texts/stories-texts';
 
 const LEAST_ROOM_FOR_PART = 90;
@@ -40,16 +41,7 @@ function mentionNames(writer: BookWriter, names: ReadonlyArray<PlacedName>, line
 }
 
 function writeNamed(writer: BookWriter, text: string, style: TextStyle): void {
-  const names: PlacedName[] = [];
-  const plain = replacedNames(text, (id, name) => {
-    names.push({ id, name, start: 0 });
-    return name;
-  });
-  let searched = 0;
-  for (const placed of names) {
-    placed.start = plain.indexOf(placed.name, searched);
-    searched = placed.start + placed.name.length;
-  }
+  const { names, plain } = placedNames(text);
   writer.room(style.lineHeight * 2);
   let start = 0;
   for (const line of writer.wrapped(plain, style, CONTENT_WIDTH_IN_POINTS)) {
@@ -81,5 +73,3 @@ function writePart(writer: BookWriter, part: StoryPart): void {
 }
 
 type LineRange = { end: number; start: number };
-
-type PlacedName = { id: string; name: string; start: number };

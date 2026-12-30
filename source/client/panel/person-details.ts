@@ -1,10 +1,11 @@
 import type { Person } from '#source/client/family/family-types';
 import { countWithWord } from '#source/client/family/count-words';
-import { isGuest, isKnownPerson, personOf } from '#source/client/family/family-store';
+import { isGuest, personOf } from '#source/client/family/family-store';
 import { partnerGroups } from '#source/client/family/partner-groups';
 import {
   areFormerSpouses,
   parentIds,
+  partnerIds,
   siblingsWithoutParents,
 } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
@@ -73,7 +74,9 @@ function parentLines(person: Person): ReadonlyArray<string> {
 function partnerLines({ id, partner, spouses }: Person): ReadonlyArray<string> {
   const former = spouses.filter((spouse) => areFormerSpouses(id, spouse));
   const current = spouses.filter((spouse) => !former.includes(spouse));
-  const companions = isKnownPerson(partner) ? [partner] : [];
+  const companions = partnerIds(id).filter(
+    (other) => other === partner || personOf(other).partner === id,
+  );
   return [
     [current, former].flatMap((ids) =>
       partnerGroups(id, ids).map((group) => detailLineHtml(group.label, chipsHtml(group.ids))),

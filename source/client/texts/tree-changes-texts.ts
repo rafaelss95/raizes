@@ -63,6 +63,8 @@ export const treeChangesTexts = {
   notes: 'Notas',
   notesHint: 'Deixe uma linha em branco entre uma nota e outra.',
   otherParent: 'Outro responsável',
+  parentSexMissing:
+    'Antes, escolha o sexo desta pessoa na aba de dados, para sabermos se é o pai ou a mãe.',
   parentage: 'Como sabemos quem são os pais',
   parentageHint: 'Vale para o pai e para a mãe desta pessoa.',
   personMissing: 'Escolha a pessoa.',

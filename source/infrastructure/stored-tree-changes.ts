@@ -13,7 +13,12 @@ const SAME_KEY_WAIT_IN_MILLISECONDS = 1100;
 export async function activeTreeChanges(
   environment: Environment,
 ): Promise<ReadonlyArray<ActiveEntry>> {
-  return activeEntries(await knownTreeEntries(environment));
+  const known = await knownTreeEntries(environment);
+  try {
+    return activeEntries(await withStoredEntries(environment, known));
+  } catch {
+    return activeEntries(known);
+  }
 }
 
 export async function allTreeEntries(environment: Environment): Promise<ReadonlyArray<TreeEntry>> {
