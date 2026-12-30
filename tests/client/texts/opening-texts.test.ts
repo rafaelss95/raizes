@@ -14,13 +14,11 @@ test.each([
   [{ count: 1, isWomenOnly: true, isYou: false, level: 2 }, 'incluindo a avó'],
   [{ count: 4, isWomenOnly: false, isYou: false, level: 3 }, 'incluindo os 4 bisavós'],
   [{ count: 3, isWomenOnly: false, isYou: true, level: 6 }, 'incluindo seus 3 pentavós'],
+  [{ count: 1, isWomenOnly: true, isYou: true, level: 7 }, 'incluindo sua hexavó'],
+  [{ count: 2, isWomenOnly: false, isYou: true, level: 8 }, 'incluindo seus 2 heptavós'],
   [
-    { count: 1, isWomenOnly: true, isYou: true, level: 7 },
-    'incluindo sua ascendente de 7ª geração',
-  ],
-  [
-    { count: 3, isWomenOnly: false, isYou: true, level: 9 },
-    'incluindo seus 3 ascendentes de 9ª geração',
+    { count: 3, isWomenOnly: false, isYou: true, level: 10 },
+    'incluindo seus 3 ascendentes de 10ª geração',
   ],
 ])('names the generation %o', (generation, text) => {
   expect(enteredGenerationText(generation)).toBe(text);

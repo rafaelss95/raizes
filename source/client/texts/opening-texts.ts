@@ -12,6 +12,9 @@ const ancestorWords = [
   { feminine: ['trisavó', 'trisavós'], masculine: ['trisavô', 'trisavós'] },
   { feminine: ['tetravó', 'tetravós'], masculine: ['tetravô', 'tetravós'] },
   { feminine: ['pentavó', 'pentavós'], masculine: ['pentavô', 'pentavós'] },
+  { feminine: ['hexavó', 'hexavós'], masculine: ['hexavô', 'hexavós'] },
+  { feminine: ['heptavó', 'heptavós'], masculine: ['heptavô', 'heptavós'] },
+  { feminine: ['octavó', 'octavós'], masculine: ['octavô', 'octavós'] },
 ] as const;
 export const openingTexts = { enter: 'Ver a árvore', enterOwn: 'Ver minha árvore', you: 'você' };
 
