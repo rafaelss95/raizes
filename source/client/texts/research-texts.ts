@@ -1,7 +1,7 @@
 const SENTENCE_END_PATTERN = /[.!?]$/u;
 export const researchTexts = {
   attach: 'Escolher foto ou PDF',
-  back: 'Painel da pesquisa',
+  back: 'O que falta descobrir',
   botTitle: 'Texto para o bot',
   cancel: 'Cancelar',
   checked: 'Conferido',
@@ -9,7 +9,6 @@ export const researchTexts = {
   copied: 'Copiado. Agora é só colar no bot.',
   copy: 'Copiar para o bot',
   copyFailed: 'Não deu para copiar. O texto está selecionado.',
-  empty: 'Nenhum ramo aqui.',
   findHint: 'A árvore não muda na hora. O registro é conferido e entra na próxima publicação.',
   findMissing: 'Anexe a imagem ou escreva onde achou.',
   found: 'Já achei',
@@ -19,6 +18,12 @@ export const researchTexts = {
   loading: 'Carregando os ramos…',
   missing: 'Falta',
   nextRecord: 'Próximo registro',
+  nonePaused: 'Nenhum ramo parado.',
+  nonePausedHint: 'Se as pistas de um ramo acabarem, ele espera aqui até surgir uma nova.',
+  noneSent: 'Nada enviado ainda.',
+  noneSentHint: 'Quando você achar um registro, toque em Já achei e ele aparece aqui.',
+  noneToSearch: 'Nenhum registro para buscar.',
+  noneToSearchHint: 'Quando faltar um documento, ele aparece aqui com o lugar onde procurar.',
   noteExample: (book: number, sheet: number): string => `Ex.: livro ${book}, folha ${sheet}`,
   noteLabel: 'Link, livro e folha (opcional)',
   nothingYet: 'Nada anotado.',
@@ -26,6 +31,7 @@ export const researchTexts = {
   proven: 'Provado',
   retry: 'Tentar de novo',
   saved: 'Guardado',
+  seeSearches: 'Ver o que buscar',
   send: 'Enviar',
   sending: 'Enviando…',
   sent: 'Guardado. Agora falta conferir.',
@@ -35,7 +41,7 @@ export const researchTexts = {
   tabSent: 'Enviados',
   tabToSearch: 'Para buscar',
   tabsLabel: 'Situação dos ramos',
-  title: 'Painel da pesquisa',
+  title: 'O que falta descobrir',
   waitingCheck: 'Esperando conferência',
 };
 

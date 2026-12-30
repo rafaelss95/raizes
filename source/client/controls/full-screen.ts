@@ -7,7 +7,7 @@ const ENTER_SCALE = 0.94;
 const FULL_SCREEN_CLASS = 'full-screen';
 const LEAVE_SCALE = 1.05;
 const OPEN_DIALOG_SELECTOR =
-  '.suggestion-modal:not([hidden]), [data-element="opening"]:not([hidden]), [data-element="document"]:not([hidden]), [data-element="journey"]:not([hidden])';
+  '.suggestion-modal:not([hidden]), [data-element="notifications-panel"]:not([hidden]), [data-element="opening"]:not([hidden]), [data-element="document"]:not([hidden]), [data-element="journey"]:not([hidden])';
 const request = { isPending: false };
 
 export function startFullScreen(): void {

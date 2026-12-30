@@ -2,6 +2,7 @@ import type { UpcomingBirthday } from '#source/client/birthdays/upcoming-birthda
 import type { DateRow } from '#source/client/family-dates/date-rows';
 import type { DateFilter, FamilyDates, Memory } from '#source/client/family-dates/family-dates';
 import { withoutBirthdayHtml } from '#source/client/birthdays/birthday-rows';
+import { emptyListHtml, EmptyDrawing } from '#source/client/dialogs/empty-list';
 import {
   birthdayNote,
   dateRows,
@@ -16,7 +17,6 @@ import {
   isOfToday,
   knownKinds,
 } from '#source/client/family-dates/family-dates';
-import { sprigHtml } from '#source/client/family-dates/sprig';
 import { monogramHtml } from '#source/client/family/monogram';
 import { nameWithSurname } from '#source/client/family/names';
 import { roleInList } from '#source/client/family/people-list';
@@ -123,8 +123,12 @@ function nextHtml({ date, name, note, personId, timeUntil, trust }: DateRow): st
 
 function quietTodayHtml(now: Date, { group, kind }: DateFilter, next: DateRow | null): string {
   const absence = absenceText(group, kind);
-  const nextOne = next == null ? '' : `<br>${datesCopy.nextOne}`;
-  return `<section class="quiet today">${todayHeadingHtml(now)}${sprigHtml()}<p>${absence}${nextOne}</p>${next == null ? '' : `<article class="memories">${nextHtml(next)}</article>`}</section>`;
+  const empty = emptyListHtml({
+    drawing: EmptyDrawing.CALENDAR,
+    hint: next == null ? datesCopy.noneRecorded : datesCopy.nextOne,
+    title: absence,
+  });
+  return `<section class="quiet today">${todayHeadingHtml(now)}${empty}${next == null ? '' : `<article class="memories">${nextHtml(next)}</article>`}</section>`;
 }
 
 function todayHeadingHtml(now: Date): string {
@@ -136,7 +140,7 @@ function todayHtml(now: Date, { birthdays, memories }: FamilyDates): string {
     isOfToday(birthday) ? [figureHtml(birthday)] : [],
   );
   const cards = memories.flatMap((memory) => (isOfToday(memory) ? [memoryHtml(memory, now)] : []));
-  const figuresHtml = figures.length === 0 ? '' : `<div>${figures.join('')}</div>`;
+  const figuresHtml = figures.length === 0 ? '' : `<div class="figures">${figures.join('')}</div>`;
   return `<section class="today">${todayHeadingHtml(now)}${figuresHtml}<article class="memories">${cards.join('')}</article></section>`;
 }
 

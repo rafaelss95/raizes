@@ -1,9 +1,11 @@
+import type { EmptyList } from '#source/client/dialogs/empty-list';
 import type { Person } from '#source/client/family/family-types';
 import type {
   FamilySuggestion,
   SentFile,
   ShownEvent,
 } from '#source/client/suggestions/suggestions-client';
+import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { findPerson, personOf } from '#source/client/family/family-store';
 import { initials } from '#source/client/family/names';
 import { parentIds } from '#source/client/family/relatives';
@@ -44,6 +46,29 @@ const tabTexts = {
   [SuggestionTab.TO_REVIEW]: suggestionsTexts.tabToReview,
   [SuggestionTab.WAITING]: suggestionsTexts.tabWaiting,
 } satisfies Record<SuggestionTab, string>;
+const emptyLists = {
+  [SuggestionTab.RESOLVED]: {
+    drawing: EmptyDrawing.CHECK,
+    hint: suggestionsTexts.noneResolvedHint,
+    title: suggestionsTexts.noneResolved,
+  },
+  [SuggestionTab.TO_REVIEW]: {
+    drawing: EmptyDrawing.LETTER,
+    hint: suggestionsTexts.noneNewHint,
+    title: suggestionsTexts.noneNew,
+  },
+  [SuggestionTab.WAITING]: {
+    drawing: EmptyDrawing.QUESTION,
+    hint: suggestionsTexts.noneWaitingHint,
+    title: suggestionsTexts.noneWaiting,
+  },
+} satisfies Record<SuggestionTab, EmptyList>;
+const ownEmptyList = {
+  action: `<button class="button" data-suggest type="button">${suggestionsTexts.suggest}</button>`,
+  drawing: EmptyDrawing.LETTER,
+  hint: suggestionsTexts.emptyOwnHint,
+  title: suggestionsTexts.emptyOwn,
+};
 const shownTabs = [SuggestionTab.TO_REVIEW, SuggestionTab.WAITING, SuggestionTab.RESOLVED];
 
 export function backTitleHtml(): string {
@@ -75,13 +100,13 @@ export function detailHtml(suggestion: FamilySuggestion, isReviewer: boolean): s
 
 export function listHtml(
   suggestions: ReadonlyArray<FamilySuggestion>,
-  isReviewer: boolean,
+  reviewedTab: SuggestionTab | null,
   now: Date,
 ): string {
-  const { empty, emptyHint, emptyOwn, emptyOwnHint } = suggestionsTexts;
   if (suggestions.length === 0) {
-    return messageHtml(isReviewer ? empty : emptyOwn, isReviewer ? emptyHint : emptyOwnHint);
+    return emptyListHtml(reviewedTab == null ? ownEmptyList : emptyLists[reviewedTab]);
   }
+  const isReviewer = reviewedTab != null;
   const rows = suggestions.map((suggestion) => rowHtml(suggestion, isReviewer, now));
   return `<ul class="suggestion-rows">${rows.join('')}</ul>`;
 }
@@ -197,10 +222,6 @@ function fileNameHtml({ byteCount, name }: SentFile): string {
 
 function footHtml(html: string): string {
   return `<div class="sheet-foot">${html}</div>`;
-}
-
-function messageHtml(text: string, hint: string): string {
-  return `<div class="sheet-message"><p>${text}</p><p>${hint}</p></div>`;
 }
 
 function rowHtml(suggestion: FamilySuggestion, isReviewer: boolean, now: Date): string {

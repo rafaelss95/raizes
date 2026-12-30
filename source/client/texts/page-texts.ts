@@ -7,7 +7,7 @@ export const pageCopy = {
   attach: 'Anexar arquivo',
   attachHint: ({ maximumFileCount, maximumMegabyteCount }: PageValues): string =>
     `Foto ou PDF, até ${String(maximumFileCount)} arquivos de ${String(maximumMegabyteCount)} MB cada.`,
-  book: 'Livro da família',
+  book: 'Livro',
   branches: 'Ramos',
   branchesHelp: 'Ajuda: Ramos',
   branchesSharedTooltip: 'Quem descende de mais de um ramo aparece em todos eles.',
@@ -22,9 +22,10 @@ export const pageCopy = {
   clueTerm: 'Pista:',
   clueTooltip: 'ainda não sabemos se é verdade, por isso fica fora da árvore',
   copyLink: 'Copiar link',
+  createAnotherBook: 'Criar outro livro',
   createBook: 'Criar PDF',
   darkTheme: 'Tema escuro',
-  dates: 'Datas da família',
+  dates: 'Datas',
   discard: 'Descartar',
   discardText:
     'Tem certeza que deseja descartar as alterações? As informações preenchidas ainda não foram enviadas e serão perdidas.',
@@ -42,7 +43,7 @@ export const pageCopy = {
   hypothesisDetails: 'Detalhes ou correção (opcional)',
   hypothesisExample: ({ exampleYear }: PageValues): string =>
     `Ex.: Confirmado por uma tia, nasceu no interior por volta de ${String(exampleYear)}`,
-  journey: 'Viagem da família',
+  journey: 'Viagem',
   kinship: 'Parentesco',
   labelsHelp: 'Ajuda: etiquetas',
   legend: 'Legenda',
@@ -88,7 +89,7 @@ export const pageCopy = {
   reachSiblingsTooltip: 'inclui irmãos, tios e companheiros diretos',
   reachTooltip: 'Controla quantos parentes aparecem:',
   rejectHypothesis: 'Descartar (não procede)',
-  researchPanel: 'Painel da pesquisa',
+  researchPanel: 'O que falta descobrir',
   reset: 'Restaurar',
   reviewAfter: 'conferir. Nada muda na árvore automaticamente.',
   reviewBefore: 'Sua revisão vai para o',

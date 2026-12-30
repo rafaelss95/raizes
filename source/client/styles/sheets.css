@@ -74,6 +74,19 @@
   text-align: center;
 }
 
+.sheet-tabs {
+  flex: none;
+  padding: var(--space-12) var(--space-16) var(--space-8);
+}
+
+.sheet-tabs:empty {
+  display: none;
+}
+
+.sheet-tabs:not(:empty) + .dialog-body {
+  --dialog-body-top: 0;
+}
+
 .steady-modal .list-box {
   @media (--desktop) {
     height: min(45rem, calc(100dvh - 2rem));

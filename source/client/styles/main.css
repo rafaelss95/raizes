@@ -11,6 +11,7 @@
 @import '#source/client/styles/dialogs.css';
 @import '#source/client/styles/document-reader.css';
 @import '#source/client/styles/documents.css';
+@import '#source/client/styles/empty-list.css';
 @import '#source/client/styles/family-dates.css';
 @import '#source/client/styles/family.css';
 @import '#source/client/styles/fan.css';

@@ -92,7 +92,7 @@ test('asks who sent a suggestion, reads the answer, and approves it', async () =
   expect(controlOf('suggestion-note-hint').textContent).toBe(suggestionsTexts.textMissing);
   await send('Which island?');
   expect(actions.showToast).toHaveBeenLastCalledWith(doneText(SuggestionStatus.WAITING));
-  expect(bodyText()).toContain(suggestionsTexts.empty);
+  expect(bodyText()).toContain(suggestionsTexts.noneNew);
   await openAs(RELATIVE_EMAIL, store);
   expect(controlOf('suggestions-head').textContent).toBe(suggestionsTexts.sent);
   expect(bodyText()).toContain(statusText(SuggestionStatus.WAITING, false));
@@ -153,7 +153,7 @@ test('updates the list when the answer arrives after going back', async () => {
   press('[data-back]');
   expect(controlsMatching('[data-suggestion]')).toHaveLength(1);
   await settledAnswers();
-  expect(bodyText()).toContain(suggestionsTexts.empty);
+  expect(bodyText()).toContain(suggestionsTexts.noneNew);
 });
 
 test('tells about a failure after going back', async () => {

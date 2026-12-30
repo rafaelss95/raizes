@@ -67,6 +67,17 @@ test('closes for whoever is not an administrator', async () => {
   expect(controlOf('research-modal').hidden).toBe(true);
 });
 
+test('stays closed after the close button, in the list and in a branch', async () => {
+  await openAs(ADMINISTRATOR_EMAIL);
+  press('[data-element="research-close"]');
+  await settledAnswers();
+  expect(controlOf('research-modal').hidden).toBe(true);
+  pageAction('openResearch')(SEARCHED_BRANCH_ID);
+  press('[data-element="research-close"]');
+  await settledAnswers();
+  expect(controlOf('research-modal').hidden).toBe(true);
+});
+
 test('offers to try again when the role of the visitor does not come', async () => {
   await openAs(ADMINISTRATOR_EMAIL);
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
@@ -83,7 +94,7 @@ test('lists the branches by what is left to do', async () => {
   await openAs(ADMINISTRATOR_EMAIL);
   expect(controlsMatching('[data-branch-id]')).toHaveLength(1);
   press(`[data-tab="${ResearchTab.SENT}"]`);
-  expect(bodyText()).toContain(researchTexts.empty);
+  expect(bodyText()).toContain(researchTexts.noneSent);
   press(`[data-tab="${ResearchTab.PAUSED}"]`);
   press(`[data-branch-id="${PAUSED_BRANCH_ID}"]`);
   expect(bodyText()).toContain(researchTexts.situation);

@@ -16,6 +16,7 @@ import { loadResearch, sendFind } from '#source/client/research-panel/research-c
 import {
   branchActionsHtml,
   branchesHtml,
+  branchTabsHtml,
   branchHtml,
   branchTitleHtml,
   findFormHtml,
@@ -40,6 +41,7 @@ function openResearch(id = ''): void {
   Object.assign(screen, { files: [], openId: id, tab: ResearchTab.TO_SEARCH });
   showSheet(sheet, id);
   headElement().innerHTML = panelTitleHtml();
+  tabsElement().replaceChildren();
   bodyElement().innerHTML = researchMessageHtml(researchTexts.loading, false);
   footElement().replaceChildren();
   load().catch(ignoreFailure);
@@ -117,8 +119,9 @@ function openedBranch(): ResearchBranch | null {
 function pressBranchButton({ dataset }: HTMLButtonElement): void {
   const branch = openedBranch();
   if (branch == null) {
-    showBranches();
-  } else if (dataset.copy != null) {
+    return;
+  }
+  if (dataset.copy != null) {
     copyRequest(branch).catch(ignoreFailure);
   } else if (dataset.found != null) {
     screen.files = [];
@@ -134,6 +137,7 @@ function pressButton(button: HTMLButtonElement): void {
   if (chosen != null) {
     screen.tab = chosen;
     showBranches();
+    tabsElement().querySelector<HTMLElement>(`[data-tab="${chosen}"]`)?.focus();
   } else if (branchId != null) {
     showBranch(branchId);
   } else if (back != null) {
@@ -178,6 +182,7 @@ function showBranch(id: string): void {
   screen.tab = tabOfBranch(branch);
   showSheet(sheet, id);
   headElement().innerHTML = branchTitleHtml(branch);
+  tabsElement().replaceChildren();
   bodyElement().innerHTML = branchHtml(branch);
   footElement().innerHTML = branchActionsHtml(branch);
 }
@@ -186,8 +191,13 @@ function showBranches(): void {
   screen.openId = '';
   showSheet(sheet);
   headElement().innerHTML = panelTitleHtml();
+  tabsElement().innerHTML = branchTabsHtml(screen.branches, screen.tab);
   bodyElement().innerHTML = branchesHtml(screen.branches, screen.tab);
   footElement().replaceChildren();
+}
+
+function tabsElement(): HTMLElement {
+  return elementOf('research-tabs', HTMLElement);
 }
 
 function showHint(text: string, isError: boolean): void {

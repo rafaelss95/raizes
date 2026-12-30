@@ -1,4 +1,6 @@
+import type { EmptyList } from '#source/client/dialogs/empty-list';
 import type { ResearchBranch, ResearchFind } from '#source/client/research-panel/research-client';
+import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { familySideColor } from '#source/client/family/family-side';
 import { findPerson } from '#source/client/family/family-store';
 import { initials } from '#source/client/family/names';
@@ -28,6 +30,26 @@ const tabTexts = {
   [ResearchTab.SENT]: researchTexts.tabSent,
   [ResearchTab.TO_SEARCH]: researchTexts.tabToSearch,
 } satisfies Record<ResearchTab, string>;
+const SEARCH_ACTION = `<button class="button" data-tab="${ResearchTab.TO_SEARCH}" type="button">${researchTexts.seeSearches}</button>`;
+const emptyLists = {
+  [ResearchTab.PAUSED]: {
+    action: SEARCH_ACTION,
+    drawing: EmptyDrawing.LEAF,
+    hint: researchTexts.nonePausedHint,
+    title: researchTexts.nonePaused,
+  },
+  [ResearchTab.SENT]: {
+    action: SEARCH_ACTION,
+    drawing: EmptyDrawing.LETTER,
+    hint: researchTexts.noneSentHint,
+    title: researchTexts.noneSent,
+  },
+  [ResearchTab.TO_SEARCH]: {
+    drawing: EmptyDrawing.LENS,
+    hint: researchTexts.noneToSearchHint,
+    title: researchTexts.noneToSearch,
+  },
+} satisfies Record<ResearchTab, EmptyList>;
 
 export function branchActionsHtml(branch: ResearchBranch): string {
   const isSent = tabOfBranch(branch) === ResearchTab.SENT;
@@ -67,19 +89,24 @@ export function branchTitleHtml({ name }: ResearchBranch): string {
   return `<button aria-label="${researchTexts.back}" class="suggestions-back" data-back type="button">${BACK_ICON}${escapedHtml(name)}</button>`;
 }
 
-export function branchesHtml(branches: ReadonlyArray<ResearchBranch>, chosen: ResearchTab): string {
+export function branchTabsHtml(
+  branches: ReadonlyArray<ResearchBranch>,
+  chosen: ResearchTab,
+): string {
   const buttons = shownTabs.map((tab) => {
     const count = branches.filter((branch) => tabOfBranch(branch) === tab).length;
     return `<button aria-pressed="${String(tab === chosen)}" data-tab="${tab}" type="button">${tabTexts[tab]} ${String(count)}</button>`;
   });
+  return `<div aria-label="${researchTexts.tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>`;
+}
+
+export function branchesHtml(branches: ReadonlyArray<ResearchBranch>, chosen: ResearchTab): string {
   const rows = branches.flatMap((branch) =>
     tabOfBranch(branch) === chosen ? [rowHtml(branch, chosen)] : [],
   );
-  const list =
-    rows.length === 0
-      ? `<p class="sheet-message">${researchTexts.empty}</p>`
-      : `<ul class="suggestion-rows">${rows.join('')}</ul>`;
-  return `<div aria-label="${researchTexts.tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>${list}`;
+  return rows.length === 0
+    ? emptyListHtml(emptyLists[chosen])
+    : `<ul class="suggestion-rows">${rows.join('')}</ul>`;
 }
 
 export function findFormHtml(): string {

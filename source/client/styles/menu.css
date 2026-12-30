@@ -54,6 +54,15 @@
   transform: translateY(-0.3125rem) rotate(-45deg);
 }
 
+.menu-group + .menu-group {
+  border-top: 0.0625rem solid var(--border-soft);
+  padding-top: var(--space-6);
+}
+
+.menu-group:not(:has(> .menu-item:not([hidden]))) {
+  display: none;
+}
+
 .menu-item {
   align-items: end;
   background-color: var(--menu-item-background, transparent);
@@ -101,6 +110,8 @@
   border: 0.0625rem solid var(--border);
   border-radius: var(--radius-12);
   box-shadow: 0 0.5rem 1.75rem var(--black-20);
+  display: grid;
+  gap: var(--space-6);
   max-height: calc(100dvh - 4.25rem);
   overflow-y: auto;
   overscroll-behavior: contain;

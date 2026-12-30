@@ -40,6 +40,11 @@
   font-size: var(--font-size-13);
 }
 
+.book-choices {
+  place-self: center;
+  width: min(32rem, 100%);
+}
+
 .book-choices,
 .book-stage {
   grid-area: 1 / 1;
@@ -49,9 +54,36 @@
   }
 }
 
+.book-modal .button[disabled] {
+  --button-background: transparent;
+  border-color: transparent;
+  color: var(--text-soft);
+  cursor: default;
+  font-weight: 400;
+  pointer-events: none;
+}
+
 .book-modal .dialog-body {
   display: grid;
+  flex: 1;
   grid-template-columns: minmax(0, 1fr);
+}
+
+.book-modal .list-box {
+  @media (--desktop) {
+    height: min(50rem, calc(100dvh - 2rem));
+  }
+
+  @media (--phone) {
+    height: 92dvh;
+    max-height: 92dvh;
+  }
+}
+
+.book-modal.family-dialog {
+  @media (--desktop) {
+    --list-box-width: min(60rem, 100%);
+  }
 }
 
 .book-modal:not([data-stage='choices']) .book-choices,
@@ -117,6 +149,10 @@
   justify-items: center;
   min-height: 0;
   width: 100%;
+}
+
+.sheet-foot .book-again:not([hidden]) ~ .button.primary {
+  grid-column: auto;
 }
 
 .suggestion-box .book-choice {

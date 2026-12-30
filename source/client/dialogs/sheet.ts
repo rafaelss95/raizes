@@ -29,7 +29,7 @@ export function listenToSheet(
   const dialog = elementOf(element, HTMLElement);
   dialog.addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest('button') : null;
-    if (button != null) {
+    if (button != null && !button.matches('[data-dismiss]')) {
       onPress(button);
     }
   });

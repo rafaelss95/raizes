@@ -93,30 +93,6 @@
   line-height: var(--line-height-1-4);
 }
 
-.quiet > p {
-  color: var(--text-soft);
-  font-size: var(--font-size-15);
-  line-height: var(--line-height-1-45);
-  padding-bottom: var(--space-14);
-  text-align: center;
-}
-
-.sprig {
-  display: block;
-  fill: var(--foliage);
-  height: 3.5rem;
-  margin-inline: auto;
-  padding-bottom: var(--space-8);
-  width: 10.75rem;
-}
-
-.sprig-branch {
-  fill: none;
-  stroke: var(--trunk);
-  stroke-linecap: round;
-  stroke-width: 1.8;
-}
-
-.today > div + .memories {
+.today > .figures + .memories {
   padding-top: var(--space-18);
 }

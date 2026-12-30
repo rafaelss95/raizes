@@ -1,5 +1,6 @@
 import type { ShownNotification } from '#source/client/notifications/notification-store';
 import { WindowName } from '#source/client/app/open-windows';
+import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { escapedHtml } from '#source/client/page/dom';
 import { shortMomentText } from '#source/client/texts/moment-texts';
 import { notificationsTexts, readButtonText } from '#source/client/texts/notifications-texts';
@@ -26,7 +27,11 @@ export function notificationListHtml(
   now: Date,
 ): string {
   if (notifications.length === 0) {
-    return `<div class="sheet-message"><p>${notificationsTexts.empty}</p><p>${notificationsTexts.emptyHint}</p></div>`;
+    return emptyListHtml({
+      drawing: EmptyDrawing.BELL,
+      hint: notificationsTexts.emptyHint,
+      title: notificationsTexts.empty,
+    });
   }
   const items = notifications
     .slice(0, shownCount)

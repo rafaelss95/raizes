@@ -176,7 +176,7 @@
   }
 }
 
-.today > div {
+.today > .figures {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-18) var(--space-12);

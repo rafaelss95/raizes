@@ -10,8 +10,8 @@ const leaves = [
   'translate(-14 29) rotate(150) scale(.95)',
 ];
 
-export function sprigHtml(): string {
+export function sprigHtml(drawing: string): string {
   const drawn = leaves.map((place) => `<path transform="${place}" d="${LEAF_PATH}"/>`).join('');
   const half = `<path class="sprig-branch" d="${BRANCH_PATH}"/>${drawn}`;
-  return `<svg class="sprig" viewBox="-86 -6 172 48" aria-hidden="true">${half}<g transform="scale(-1 1)">${half}</g></svg>`;
+  return `<svg aria-hidden="true" class="sprig" viewBox="-86 -26 172 68">${half}<g transform="scale(-1 1)">${half}</g><g class="sprig-drawing" transform="translate(0 -3) scale(1.7)">${drawing}</g></svg>`;
 }
