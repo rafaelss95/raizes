@@ -153,6 +153,7 @@ export type Person = {
   father?: string;
   formerSpouses?: ReadonlyArray<string>;
   generation: number;
+  hasClosedMarriages?: boolean;
   id: string;
   isCollateral?: boolean;
   isDeceased?: boolean;

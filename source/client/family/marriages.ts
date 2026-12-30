@@ -5,12 +5,13 @@ import type {
   Person,
   PersonPlace,
 } from '#source/client/family/family-types';
+import type { ToldMarriage } from '#source/client/family/told-marriages';
 import { family, isGuest, personOf } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { partnerKinWord } from '#source/client/family/kinship';
 import { firstName } from '#source/client/family/names';
 import { areFormerSpouses, childIds, partnerIds } from '#source/client/family/relatives';
-import { toldMarriageOf } from '#source/client/family/told-marriages';
+import { toldMarriageOf, toldMarriages } from '#source/client/family/told-marriages';
 import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { marriageListTexts, withYear } from '#source/client/texts/marriage-list-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -28,7 +29,7 @@ export function childrenOutsideMarriages(
 }
 
 export function marriagesOf(person: Person): ReadonlyArray<Marriage> {
-  const { id, marriages = [] } = person;
+  const { hasClosedMarriages = false, id, marriages = [] } = person;
   const partners = partnerIds(id);
   const partnerMarriages = partners.map((partnerId) => {
     const record = marriages.find((each) => each.partnerId === partnerId);
@@ -45,9 +46,17 @@ export function marriagesOf(person: Person): ReadonlyArray<Marriage> {
     untold.filter(({ partnerId }) => isFormer(id, partnerId)),
     untold.filter(({ partnerId }) => !isFormer(id, partnerId)),
   ].flat();
-  return all.length < LEAST_COUNT || isClosedToGuest([id, ...partners])
+  return hasClosedMarriages || all.length < LEAST_COUNT || isClosedToGuest([id, ...partners])
     ? []
     : withLabels(inOrder(all));
+}
+
+export function marriagesOutsideList(
+  { id }: Person,
+  marriages: ReadonlyArray<Marriage>,
+): ReadonlyArray<ToldMarriage> {
+  const listed = new Set(marriages.map(({ text }) => text));
+  return marriages.length === 0 ? [] : toldMarriages(id).filter(({ text }) => !listed.has(text));
 }
 
 export function recordsWithoutPage({ marriages = [] }: Person): ReadonlyArray<NamedRecord> {

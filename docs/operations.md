@@ -148,7 +148,7 @@ Someone with more than one marriage has them all in the person sheet, in order, 
 
 Without an `end`, the site tells a separation from `formerSpouses` and a death only when the dates say who died first. The marriages follow their years when every year is known, and the order of the file when one is missing.
 
-A guest gets no `marriages` of someone who is alive or whose partner is alive, and none when a text of the list names someone alive. `source/client/guest/guest-family.ts` cuts them on the server.
+A guest gets no `marriages` of someone who is alive or whose partner is alive, and none when a text of the list names someone alive. `source/client/guest/guest-family.ts` cuts them on the server, and `hasClosedMarriages` keeps the page from building the list from the partners that are left.
 
 ## Link confidence
 

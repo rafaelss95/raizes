@@ -1,7 +1,11 @@
 import type { Person } from '#source/client/family/family-types';
 import { countWithWord } from '#source/client/family/count-words';
 import { isGuest, personOf } from '#source/client/family/family-store';
-import { childrenOutsideMarriages, marriagesOf } from '#source/client/family/marriages';
+import {
+  childrenOutsideMarriages,
+  marriagesOf,
+  marriagesOutsideList,
+} from '#source/client/family/marriages';
 import { partnerGroups } from '#source/client/family/partner-groups';
 import {
   areFormerSpouses,
@@ -34,6 +38,9 @@ export function personDetailsHtml(person: Person): string {
           toConfirmLines(person),
         ].flat(),
     marriages.length === 0 ? partnerLines(person) : marriageLines(marriages),
+    marriagesOutsideList(person, marriages).map(({ text }) =>
+      detailLineHtml(panelCopy.marriage, escapedHtml(text)),
+    ),
     relativeLine(children, panelCopy.sonWords, panelCopy.daughterWords),
     relativeLine(siblingIds(person.id), panelCopy.siblingWords, panelCopy.sisterWords),
     textLines(panelCopy.notes, notesOutsideParentage(person)),

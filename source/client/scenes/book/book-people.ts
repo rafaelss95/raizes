@@ -5,7 +5,11 @@ import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { parentageLevel } from '#source/client/family/link-level';
-import { childrenOutsideMarriages, marriagesOf } from '#source/client/family/marriages';
+import {
+  childrenOutsideMarriages,
+  marriagesOf,
+  marriagesOutsideList,
+} from '#source/client/family/marriages';
 import { firstName } from '#source/client/family/names';
 import { partnerGroups } from '#source/client/family/partner-groups';
 import { areFormerSpouses, childIds, parentIds, partnerIds } from '#source/client/family/relatives';
@@ -70,7 +74,8 @@ export function lifeEvents(person: Person): ReadonlyArray<LifeEvent> {
 
 export function personFacts(person: Person): ReadonlyArray<PersonFact> {
   const { baptism = '', details = [], proof } = person;
-  const isListed = marriagesOf(person).length > 0;
+  const marriages = marriagesOf(person);
+  const isListed = marriages.length > 0;
   const { baptismProof, deathProof } = person;
   const { registry = '', shortDeath = '' } = person;
   const facts = [
@@ -78,6 +83,11 @@ export function personFacts(person: Person): ReadonlyArray<PersonFact> {
     birthFact(person),
     { label: bookTexts.baptism, proof: baptismProof ?? proof, text: baptism },
     isListed ? [] : singleMarriageFact(person),
+    marriagesOutsideList(person, marriages).map((told) => ({
+      label: bookTexts.marriage,
+      proof: told.proof ?? proof,
+      text: told.text,
+    })),
     { label: bookTexts.death, proof: deathProof ?? proof, text: person.death ?? shortDeath },
     details.flatMap(({ fact, label, text }) =>
       isListed && marriageFacts.has(fact) ? [] : [{ label, proof, text }],

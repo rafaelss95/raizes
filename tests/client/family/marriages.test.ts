@@ -5,6 +5,7 @@ import { LifeFact, Proof } from '#source/client/family/family-types';
 import {
   childrenOutsideMarriages,
   marriagesOf,
+  marriagesOutsideList,
   recordsWithoutPage,
 } from '#source/client/family/marriages';
 import { marriageListTexts, withoutChildrenText } from '#source/client/texts/marriage-list-texts';
@@ -180,4 +181,26 @@ test('tells a guest nothing about a marriage with someone alive', () => {
     ),
   );
   expect(marriagesOf(personOf('grandfather'))).not.toStrictEqual([]);
+});
+
+test('builds no list for a guest when the server closed the marriages', () => {
+  const dead = { isDeceased: true };
+  const everyone = { child: dead, father: dead, half: dead, mother: dead, stepmother: dead };
+  setFamily(familyWith(everyone, { isGuest: true }));
+  expect(marriagesOf(personOf('father'))).not.toStrictEqual([]);
+  const father = { ...dead, hasClosedMarriages: true };
+  setFamily(familyWith({ ...everyone, father }, { isGuest: true }));
+  expect(marriagesOf(personOf('father'))).toStrictEqual([]);
+});
+
+test('keeps a marriage of the file that matches no partner', () => {
+  const text = '1970, Porto/SP';
+  const details = [{ fact: LifeFact.LATER_MARRIAGE, label: 'Later marriage', text }];
+  setFamily(familyWith({ father: { details } }));
+  const father = personOf('father');
+  expect(marriagesOutsideList(father, marriagesOf(father))).toMatchObject([{ text }]);
+  expect(marriagesOutsideList(father, [])).toStrictEqual([]);
+  setFamily(familyWith({ father: { details }, stepmother: { details } }));
+  const shared = personOf('father');
+  expect(marriagesOutsideList(shared, marriagesOf(shared))).toStrictEqual([]);
 });

@@ -12,6 +12,7 @@ import { knownPlace } from '#source/client/family/known-places';
 import { openDocuments } from '#source/client/guest/open-documents';
 import { livingPeople, privateTextCheck, strangerCheck } from '#source/client/guest/private-texts';
 
+const closedMarriages = { hasClosedMarriages: true };
 const ANCHOR_PATTERN = /\s*<a [^>]*href="([^"]*)"[^>]*>[^<]*<\/a>/gu;
 const EARLIEST_PRIVATE_GENERATION = 3;
 const ASIDE_PATTERN = /\s*\([^()]*\)/gu;
@@ -99,7 +100,7 @@ function deceasedPerson(
   return {
     ...livingPerson(person),
     ...openTexts(person, isPrivate),
-    ...(!hasLivingPartner && openMarriages(person, isPrivateStory)),
+    ...(hasLivingPartner ? closedMarriages : openMarriages(person, isPrivateStory)),
     ...(marriage != null && { marriage }),
     ...openProofs(person, marriage != null),
     ...openRelatives(person, livingIds),
@@ -246,9 +247,10 @@ function openMarriages({ marriages = [] }: Person, isPrivate: TextCheck): Partia
   const texts = marriages.flatMap(({ date, end, name, note, otherChildren = [], place }) =>
     [date, end, name, note, otherChildren, place].flat(),
   );
-  return marriages.length === 0 || texts.some((text) => text != null && isPrivate(text))
-    ? {}
-    : { marriages };
+  if (marriages.length === 0) {
+    return {};
+  }
+  return texts.some((text) => text != null && isPrivate(text)) ? closedMarriages : { marriages };
 }
 
 function openOrigin(
@@ -315,8 +317,10 @@ function pageOf(address: string): string {
   return page;
 }
 
-function partnersOf({ formerSpouses = [], partner, spouses }: Person): ReadonlyArray<string> {
-  return [formerSpouses, spouses, partner ?? []].flat();
+function partnersOf(person: Person): ReadonlyArray<string> {
+  const { formerSpouses = [], marriages = [], partner, spouses } = person;
+  const inMarriages = marriages.flatMap(({ partnerId }) => partnerId ?? []);
+  return [formerSpouses, spouses, partner ?? [], inMarriages].flat();
 }
 
 function usedPlaces(
