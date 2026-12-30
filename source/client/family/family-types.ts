@@ -1,3 +1,12 @@
+export enum LifeFact {
+  BAPTISM = 'baptism',
+  BIRTH = 'birth',
+  BURIAL = 'burial',
+  DEATH = 'death',
+  LATER_MARRIAGE = 'later-marriage',
+  MARRIAGE = 'marriage',
+}
+
 export enum Proof {
   BOOK = 'book',
   CERTIFICATE = 'certificate',
@@ -5,6 +14,7 @@ export enum Proof {
   FAMILY = 'family',
   INDEXED = 'indexed',
   ORIGINAL = 'original',
+  PROBABLE = 'probable',
 }
 
 export enum Sex {
@@ -102,6 +112,7 @@ export type Hypothesis = {
   branch: string;
   id: string;
   isClue: boolean;
+  personIds?: ReadonlyArray<string>;
   title: string;
 };
 
@@ -147,6 +158,7 @@ export type Person = {
   places?: ReadonlyArray<PersonPlace>;
   proof: Proof;
   registry?: string;
+  researchIds?: ReadonlyArray<string>;
   searchNames?: ReadonlyArray<string>;
   sex?: Sex;
   shortBirth: string;
@@ -156,11 +168,11 @@ export type Person = {
   spouses: ReadonlyArray<string>;
 };
 
-type PersonDetail = { label: string; text: string };
+export type PersonDetail = { fact?: LifeFact; label: string; text: string };
 
 export type PersonLink = { address: string; isInDocuments?: boolean; title: string };
 
-export type PersonPlace = { label: string; place: string };
+export type PersonPlace = { fact?: LifeFact; isProbable?: boolean; label: string; place: string };
 
 export type Place = {
   area?: string;
@@ -169,6 +181,7 @@ export type Place = {
   insideOf?: string;
   name: string;
   position: readonly [number, number];
+  records?: string;
   state?: string;
   toText?: string;
 };

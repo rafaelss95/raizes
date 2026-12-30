@@ -6,10 +6,11 @@ import { viewState } from '#source/client/app/view-state';
 import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { findPerson } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
-import { splitName } from '#source/client/family/names';
+import { firstName } from '#source/client/family/names';
 import { cousinExplanation } from '#source/client/kinship-dialog/kinship-sentence';
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
-import { detailLineHtml, personDetailsHtml } from '#source/client/panel/person-details';
+import { detailLineHtml } from '#source/client/panel/detail-line';
+import { personDetailsHtml } from '#source/client/panel/person-details';
 import {
   linksWithoutDocument,
   personDocumentsHtml,
@@ -24,6 +25,8 @@ const CENTER_DELAY_IN_MILLISECONDS = 30;
 const CLOSE_ICON =
   '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const CLOSE_MILLISECONDS = 280;
+const DECEASED_ICON =
+  '<svg class="deceased-icon" viewBox="0 0 12 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1.5v15M1.5 6.2h9"/></svg>';
 const HIDDEN = 'hidden';
 const birthdayFlower = { moment: 100, size: 17 };
 
@@ -37,7 +40,7 @@ export function closePanel(): void {
 }
 
 export function panelHtml(person: Person): string {
-  return `${headHtml(person)}<div class="panel-body">${personDocumentsHtml(person.id)}${personDetailsHtml(person)}</div>${linksHtml(person)}${actionsHtml(person)}`;
+  return `${headHtml(person)}<div class="panel-body">${personDocumentsHtml(person.id)}${personDetailsHtml(person)}${linksHtml(person)}</div>${actionsHtml(person)}`;
 }
 
 export function renderPanel(): void {
@@ -47,6 +50,7 @@ export function renderPanel(): void {
   } else {
     const panel = panelElement();
     panel.innerHTML = panelHtml(person);
+    panel.setAttribute('aria-label', panelCopy.sheetOf(person.name));
     panel.hidden = false;
   }
   updateAddress();
@@ -75,8 +79,8 @@ function actionsHtml(person: Person): string {
   const viewButton =
     person.id === viewState.rootId
       ? ''
-      : `<button class="button primary" type="button" data-element="view-from-here">${escapedHtml(panelCopy.viewAs(splitName(person).givenName))}</button>`;
-  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel" data-family-only>${panelCopy.suggest}</button><button class="button" type="button" data-element="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
+      : `<button class="button primary" type="button" data-element="view-from-here">${escapedHtml(panelCopy.viewAs(firstName(person.id)))}</button>`;
+  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel" data-family-only aria-label="${panelCopy.suggest}">${panelCopy.shortSuggest}</button><button class="button" type="button" data-element="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
 }
 
 function answerButton(name: string, selectedId: string): void {
@@ -126,7 +130,7 @@ function clearClosedPanel(): void {
 
 function headHtml(person: Person): string {
   const { id, isDeceased, name } = person;
-  const mark = isDeceased === true ? panelCopy.deceasedMark : '';
+  const mark = isDeceased === true ? DECEASED_ICON : '';
   const isBirthday = isBirthdayToday(id);
   const flower = isBirthday ? inlineFlowerHtml(birthdayFlower) : '';
   const birthday = isBirthday ? birthdayText(person) : '';
@@ -134,7 +138,7 @@ function headHtml(person: Person): string {
   const explanation = cousinExplanation(id, viewState.rootId);
   const bridge =
     explanation == null ? '' : `<div class="panel-role">${escapedHtml(explanation)}.</div>`;
-  return `<div class="panel-head"><div><div class="panel-name">${mark}${escapedHtml(name)}</div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
+  return `<div class="panel-head"><div><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
 }
 
 function linksHtml(person: Person): string {

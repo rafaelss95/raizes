@@ -11,6 +11,7 @@ import {
   selectPerson,
   startPersonPanel,
 } from '#source/client/panel/person-panel';
+import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -20,6 +21,7 @@ const CLOSE_MILLISECONDS = 280;
 class FakeElement extends EventTarget {
   readonly classList = { toggle: vi.fn<() => boolean>() };
   readonly dataset: Record<string, string> = {};
+  readonly setAttribute = vi.fn<(name: string, value: string) => void>();
   readonly style = { transform: '' };
   hidden = true;
   innerHTML = '';
@@ -91,9 +93,9 @@ test('writes the family of a person', () => {
   expect(html).toContain('<div class="panel-role">Pai</div>');
   expect(html).toContain('data-go-to="grandfather">Gil Lago Filho</button>');
   expect(html).toContain('<div class="detail-label">Filhos</div>');
-  expect(html).toContain(`<div class="detail-label">${panelCopy.spouse}</div>`);
-  expect(html).toContain(`<div class="detail-label">${panelCopy.formerSpouse}</div>`);
-  expect(html).toContain(`<div class="detail-label">${panelCopy.companion.feminine}</div>`);
+  expect(html).toContain(`<div class="detail-label">${kinshipCopy.spouse.feminine}</div>`);
+  expect(html).toContain(`<div class="detail-label">${kinshipCopy.formerSpouse.feminine}</div>`);
+  expect(html).toContain(`<div class="detail-label">${kinshipCopy.companion.feminine}</div>`);
   expect(html).toContain(panelCopy.viewAs('Beto'));
 });
 
@@ -132,7 +134,7 @@ test('writes every other fact of a person', () => {
 test('tells what is unknown about a person', () => {
   openPage(false);
   const html = panelHtml(changedFamily('grandmother', { isDeceased: true }));
-  expect(html).toContain(`${panelCopy.deceasedMark}Helena`);
+  expect(html).toContain('</svg><span>Helena');
   expect(html).toContain(panelCopy.unknownDeath);
   expect(html).toContain(panelCopy.unknownBirth);
   expect(html).toContain(panelCopy.unidentifiedFather);

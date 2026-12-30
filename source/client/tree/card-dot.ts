@@ -35,5 +35,7 @@ function proofTitle(proof: Proof): string {
       return treeCopy.proofIndexed;
     case Proof.ORIGINAL:
       return treeCopy.proofOriginal;
+    case Proof.PROBABLE:
+      return treeCopy.proofProbable;
   }
 }

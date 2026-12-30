@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { FamilyDocument, Person } from '#source/client/family/family-types';
+import { LifeFact } from '#source/client/family/family-types';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -112,7 +113,7 @@ test.each(documentCases)('shows $count documents $name', ({ count, document }) =
   expect(guestFamily(family).documents).toHaveLength(count);
 });
 
-test('hides the way to a closed document, and the places of a marriage with someone alive', () => {
+test('hides the way to a closed document', () => {
   const closed = 'https://example.test/ark:/61903/3:1:AAA-1';
   const { hypotheses, people, sourceLinks } = guestFamily({
     ...withPerson('grandfather', {
@@ -120,7 +121,6 @@ test('hides the way to a closed document, and the places of a marriage with some
         { address: `${closed}?cc=1`, title: 'Record' },
         { address: 'https://example.test/open', title: 'Page' },
       ],
-      places: [{ label: 'Marriage', place: 'North' }],
     }),
     documents: [sampleDocument({ address: closed, id: 'closed', personId: 'aunt' })],
     hypotheses: [{ ...clue, bodyHtml: `Gil. <a class="x" href="${closed}">Record</a>` }],
@@ -128,9 +128,36 @@ test('hides the way to a closed document, and the places of a marriage with some
   });
   const grandfather = people.find(({ id }) => id === 'grandfather');
   expect(grandfather?.links.map(({ title }) => title)).toStrictEqual(['Page']);
-  expect(grandfather?.places).toStrictEqual([]);
   expect(hypotheses.map(({ bodyHtml }) => bodyHtml)).toStrictEqual(['Gil.']);
   expect(sourceLinks).toStrictEqual([]);
+});
+
+test('hides where the dead lived and married while a partner is alive', () => {
+  const ownPlaces = [
+    { fact: LifeFact.BIRTH, label: 'Birth', place: 'North' },
+    { fact: LifeFact.BAPTISM, label: 'Baptism', place: 'North' },
+    { fact: LifeFact.DEATH, label: 'Death', place: 'South' },
+    { fact: LifeFact.BURIAL, label: 'Burial', place: 'South' },
+  ];
+  const sharedPlaces = [
+    { fact: LifeFact.MARRIAGE, label: 'Marriage', place: 'East' },
+    { fact: LifeFact.LATER_MARRIAGE, label: 'Marriage', place: 'East' },
+    { label: 'Home', place: 'East' },
+  ];
+  const changes = {
+    details: [
+      { fact: LifeFact.LATER_MARRIAGE, label: 'Marriage', text: '1960' },
+      { label: 'Job', text: 'baker' },
+    ],
+    places: [ownPlaces, sharedPlaces].flat(),
+  };
+  const withLivingPartner = guestPerson('grandfather', changes);
+  expect(withLivingPartner?.places).toStrictEqual(ownPlaces);
+  expect(withLivingPartner?.details).toStrictEqual([{ label: 'Job', text: 'baker' }]);
+  const alone = guestPerson('grandfather', { ...changes, spouses: [] });
+  expect(alone?.places).toStrictEqual(changes.places);
+  expect(alone?.details).toStrictEqual(changes.details);
+  expect(guestPerson('aunt', { places: ownPlaces })).not.toHaveProperty('places');
 });
 
 test('leaves out the sources, the updates, and who reviews the tree', () => {

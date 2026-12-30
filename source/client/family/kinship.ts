@@ -28,7 +28,7 @@ export function kinshipLabel(rootId: string, id: string): string {
     return isViewer(id) ? kinshipCopy.viewer : kinshipCopy.root;
   }
   if (partnerIds(rootId).includes(id)) {
-    return partnerWord(rootId, id);
+    return partnerKinWord(rootId, id);
   }
   return bloodRelation(rootId, id)?.label ?? marriageLabel(rootId, id);
 }
@@ -71,7 +71,7 @@ function marriageLabel(rootId: string, id: string): string {
   );
 }
 
-function partnerKinWord(fromId: string, id: string): string {
+export function partnerKinWord(fromId: string, id: string): string {
   if (areFormerSpouses(fromId, id)) {
     return byGender(id, kinshipCopy.formerSpouse);
   }
@@ -91,13 +91,6 @@ function partnerOfRelative(rootId: string, id: string): string | null {
   return known == null
     ? kinshipCopy.ofPerson(partnerKinWord(partner, id), isFemale(partner), relation.label)
     : byGender(id, known);
-}
-
-function partnerWord(rootId: string, id: string): string {
-  if (areFormerSpouses(rootId, id)) {
-    return kinshipCopy.formerSpouseWord;
-  }
-  return isPartnership(rootId, id) ? byGender(id, kinshipCopy.companion) : kinshipCopy.spouseWord;
 }
 
 function relativeByMarriage(rootId: string, id: string): string {

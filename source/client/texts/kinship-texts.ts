@@ -51,7 +51,6 @@ export const kinshipCopy = {
   formerParentInLaw: { feminine: 'Ex-sogra', masculine: 'Ex-sogro', neutral: 'Ex-sogro(a)' },
   formerSiblingInLaw: { feminine: 'Ex-cunhada', masculine: 'Ex-cunhado', neutral: 'Ex-cunhado(a)' },
   formerSpouse: { feminine: 'Ex-esposa', masculine: 'Ex-marido', neutral: 'Ex-cônjuge' },
-  formerSpouseWord: 'Ex-cônjuge',
   halfSibling: { feminine: 'Meia-irmã', masculine: 'Meio-irmão', neutral: 'Meio-irmão(ã)' },
   hasBridge: (label: string): boolean => BRIDGE_PATTERN.test(label),
   nephews: [
@@ -67,7 +66,6 @@ export const kinshipCopy = {
   sibling: { feminine: 'Irmã', masculine: 'Irmão', neutral: 'Irmão(ã)' },
   siblingInLaw: { feminine: 'Cunhada', masculine: 'Cunhado', neutral: 'Cunhado(a)' },
   spouse: { feminine: 'Esposa', masculine: 'Marido', neutral: 'Cônjuge' },
-  spouseWord: 'Cônjuge',
   stepchild: { feminine: 'Enteada', masculine: 'Enteado', neutral: 'Enteado(a)' },
   stepparent: { feminine: 'Madrasta', masculine: 'Padrasto', neutral: 'Padrasto/Madrasta' },
   viewer: 'Você',
