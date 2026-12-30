@@ -20,6 +20,7 @@ import { KeyPrefix } from '#source/infrastructure/wire-format';
 const ADMINISTRATOR_SEPARATOR = ',';
 const DATE_LENGTH = 40;
 const EMAIL_LENGTH = 254;
+const UNREADABLE_TERM = '1970-01-01T00:00:00.000Z';
 const PERSON_ID_LENGTH = 80;
 
 function accessAdministrators(environment: Environment): ReadonlyArray<string> {
@@ -166,12 +167,12 @@ async function listedEmails(environment: Environment): Promise<ReadonlyArray<Acc
       const email = name.slice(KeyPrefix.ACCESS.length);
       const text = await environment.SUGESTOES.get(name);
       const entry = parsedJson(text);
-      const { expiresAt, kind } = storedAccess(text);
+      const { expiresAt, hasEnded, kind } = storedAccess(text);
       return {
         addedAt: cleanText(valueAt(entry, 'addedAt'), DATE_LENGTH),
         addedBy: cleanText(valueAt(entry, 'addedBy'), EMAIL_LENGTH),
         email,
-        expiresAt,
+        expiresAt: hasEnded ? (expiresAt ?? UNREADABLE_TERM) : expiresAt,
         isAdministrator: false,
         kind,
         personId: await linkedPersonId(environment, email),

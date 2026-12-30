@@ -176,3 +176,16 @@ test.each(['{', '{}', '{"personId":7}', '{"personId":""}', '{"personId":" "}', '
     expect(relative.body).toMatchObject({ personId: 'aunt' });
   },
 );
+
+test('shows as ended an access with a term that cannot be read', async () => {
+  const store = memoryStore();
+  store.entries.set(`acesso:${NEW_EMAIL}`, {
+    text: JSON.stringify({ expiresAt: 'someday', kind: AccessKind.GUEST }),
+  });
+  const visit = await callWorker(store, 'GET', '/', { email: NEW_EMAIL });
+  const list = await callWorker(store, 'GET', EMAILS_PATH, administrator);
+  expect(visit.response.status).toBe(HttpStatus.FORBIDDEN);
+  expect(list.body).toMatchObject({
+    emails: [{}, { email: NEW_EMAIL, expiresAt: '1970-01-01T00:00:00.000Z' }, {}],
+  });
+});
