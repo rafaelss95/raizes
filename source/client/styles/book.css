@@ -1,6 +1,16 @@
+.book-choice > em {
+  align-items: center;
+  color: var(--text-soft);
+  display: flex;
+  font-size: var(--font-size-13);
+  font-style: normal;
+  gap: var(--space-6);
+}
+
 .book-choice > span {
   color: var(--text);
-  padding: var(--space-8) 0;
+  flex: 1;
+  line-height: var(--line-height-1-25);
 }
 
 .book-choice input {
@@ -36,15 +46,18 @@
 
 .book-choice small {
   color: var(--text-soft);
+  display: block;
   font-size: var(--font-size-13);
+  min-height: 1lh;
+}
 
-  @media (--desktop) {
-    display: block;
-  }
-
-  @media (--phone) {
-    display: none;
-  }
+.book-choice svg {
+  fill: none;
+  height: 0.9375rem;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-width: 2.2;
+  width: 0.9375rem;
 }
 
 .book-choices {
@@ -53,13 +66,25 @@
   grid-template-rows: minmax(10rem, 1fr) auto;
   justify-self: center;
   min-height: 0;
+  position: relative;
   width: min(32rem, 100%);
+  z-index: var(--layer-book-choices);
 }
 
 .book-choices,
 .book-stage {
   grid-area: 1 / 1;
+}
 
+.book-desk {
+  background-image: var(--book-night);
+  border-radius: var(--radius-12);
+  font-family: var(--font-serif);
+}
+
+.book-desk,
+.book-rows,
+.book-stage {
   @media (prefers-reduced-motion: no-preference) {
     transition: opacity var(--duration-420) ease, visibility var(--duration-420);
   }
@@ -97,7 +122,13 @@
   }
 }
 
-.book-modal:not([data-stage='choices']) .book-choices,
+.book-modal:not([data-stage='choices']) .book-choices {
+  pointer-events: none;
+}
+
+.book-modal:not([data-stage='choices']) .book-desk,
+.book-modal:not([data-stage='choices']) .book-rows,
+.book-modal:not([data-stage='choices'], [data-stage='gathering']) .page-tiles,
 .book-modal[data-stage='choices'] .book-stage {
   opacity: 0;
   visibility: hidden;
@@ -132,6 +163,12 @@
   --phrase-opacity: 1;
 }
 
+.book-slot {
+  flex: none;
+  height: 2.25rem;
+  width: 3.25rem;
+}
+
 .book-stage {
   align-items: center;
   contain: size;
@@ -150,6 +187,14 @@
 
 .book-status > p {
   grid-area: 1 / 1;
+}
+
+.book-total {
+  color: var(--text-soft);
+  flex: 1;
+  font-size: var(--font-size-15);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
 }
 
 .book-tree {
@@ -173,8 +218,7 @@
   display: flex;
   flex-direction: row;
   font-size: var(--font-size-15);
-  gap: var(--space-16);
-  justify-content: space-between;
+  gap: var(--space-12);
   min-height: 3rem;
   padding-top: 0;
 }

@@ -1,10 +1,10 @@
 export const bookTexts = {
+  alwaysEnters: 'Sempre entra',
   baptism: 'Batismo',
   born: 'Nasce',
   branches: 'Os ramos mais antigos',
   children: 'Filhos',
   choices: 'O que entra',
-  chooseSomething: 'Escolha ao menos uma parte.',
   closing: 'Fechando o livro…',
   clue: 'Pista, ainda sem prova.',
   contents: 'Neste volume',
@@ -14,7 +14,7 @@ export const bookTexts = {
   documentNow: 'Em português de hoje',
   documentOriginal: 'No original',
   documents: 'Documentos originais',
-  documentsHint: 'Imagem, texto original e português de hoje',
+  enlarge: 'Toque em uma página para ver maior.',
   failure: 'Não deu para criar o livro agora. Tente novamente.',
   fanTitle: 'As gerações em leque',
   generationsTitle: 'As gerações',
@@ -29,7 +29,6 @@ export const bookTexts = {
   numberingPages: 'Numerando as páginas…',
   parents: 'Pais',
   people: 'Fichas das pessoas',
-  peopleHint: 'Datas, locais, vida e notas de cada um',
   preparingCover: 'Preparando a capa…',
   preparingIndex: 'Montando o índice de nomes…',
   preparingPeople: 'Escrevendo a história de cada um…',
@@ -39,10 +38,16 @@ export const bookTexts = {
   registry: 'Registro',
   sewing: 'Costurando as folhas…',
   sources: 'Fontes',
-  storiesHint: 'De onde veio e por onde passou cada ramo',
-  tree: 'Árvore e gerações',
-  treeHint: 'O desenho da árvore e dos ramos, o leque e a lista de cada geração',
+  tree: 'Capa, árvore e gerações',
   treeSides: 'De um lado, a família do pai. Do outro, a da mãe.',
+};
+export const sampleTexts = {
+  cover: 'Capa',
+  documents: 'Documentos',
+  fan: 'Leque',
+  index: 'Índice',
+  people: 'Fichas',
+  tree: 'Árvore',
 };
 const documentPhrases = [
   'Reunindo os documentos antigos…',
@@ -90,6 +95,19 @@ export function createdOnText(day: string): string {
 
 export function documentPhrase(share: number): string {
   return documentPhrases[Math.floor(share * documentPhrases.length)] ?? bookTexts.documents;
+}
+
+export function enlargeText(name: string): string {
+  return `Ver maior: ${name}`;
+}
+
+export function pageCountText(count: number, isInside = true): string {
+  const pages = `${String(count)} ${count === 1 ? 'página' : 'páginas'}`;
+  return isInside ? pages : `${pages} fora do livro`;
+}
+
+export function samplePlaceText(place: number, count: number): string {
+  return `Amostra ${String(place)} de ${String(count)}`;
 }
 
 export function readyText(missingSheetCount: number): string {

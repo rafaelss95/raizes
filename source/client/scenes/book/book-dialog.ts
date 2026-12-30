@@ -1,4 +1,5 @@
 import type { Family } from '#source/client/family/family-types';
+import type { SampledBook } from '#source/client/scenes/book/book-pages';
 import { WindowName } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
@@ -6,12 +7,23 @@ import { ignoreFailure } from '#source/client/controls/elements';
 import { showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { family } from '#source/client/family/family-store';
 import { firstName, normalizedText } from '#source/client/family/names';
-import { elementOf } from '#source/client/page/dom';
+import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { BookFilm } from '#source/client/scenes/book-film/book-film';
 import { filmNames } from '#source/client/scenes/book-film/film-names';
+import { measuredBook } from '#source/client/scenes/book-preview/book-count';
 import { BookPreview } from '#source/client/scenes/book-preview/book-preview';
+import {
+  closePageViewer,
+  openPageViewer,
+  startPageViewer,
+} from '#source/client/scenes/book-preview/page-viewer';
+import {
+  choicesHtml,
+  chosenParts,
+  forgetCounts,
+  showCounts,
+} from '#source/client/scenes/book/book-choices';
 import { hidePhrases, showLastPhrase, showPhrase } from '#source/client/scenes/book/book-phrases';
-import { BookPart } from '#source/client/scenes/book/book-types';
 import {
   bookFileName,
   bookTexts,
@@ -19,10 +31,10 @@ import {
   readyText,
 } from '#source/client/texts/book-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
-import { storiesTexts } from '#source/client/texts/stories-texts';
 
 enum BookStage {
   CHOICES = 'choices',
+  GATHERING = 'gathering',
   READY = 'ready',
   WRITING = 'writing',
 }
@@ -32,35 +44,37 @@ const LONGEST_CLOSING_IN_MILLISECONDS = 12_000;
 const PDF_TYPE = 'application/pdf';
 const sheet = { element: 'book-modal', name: WindowName.BOOK };
 const SPACE_PATTERN = /\s+/gu;
-const choices = [
-  { hint: bookTexts.treeHint, label: bookTexts.tree, part: BookPart.TREE },
-  { hint: bookTexts.storiesHint, label: storiesTexts.title, part: BookPart.STORIES },
-  { hint: bookTexts.peopleHint, label: bookTexts.people, part: BookPart.PEOPLE },
-  { hint: bookTexts.documentsHint, label: bookTexts.documents, part: BookPart.DOCUMENTS },
-  { hint: '', label: bookTexts.index, part: BookPart.INDEX },
-];
-const state: BookState = { address: '', film: null, isBusy: false, preview: null, written: null };
+const state: BookState = {
+  address: '',
+  film: null,
+  isBusy: false,
+  measure: Promise.resolve(null),
+  preview: null,
+  written: null,
+};
 
 function openBook(): void {
   if (state.written?.rootId === viewState.rootId && state.written.family === family()) {
     showWrittenBook(state.written.text, true);
   } else if (!state.isBusy) {
     elementOf('book-choices', HTMLElement).innerHTML = choicesHtml();
+    forgetCounts();
     forgetBook();
   }
+  closePageViewer();
   showSheet(sheet);
-  state.preview?.stop();
-  state.preview = new BookPreview(elementOf('book-cover', HTMLCanvasElement), {
-    rootId: viewState.rootId,
-    titleLines: bookTitleLines(firstName(viewState.rootId)),
+  state.preview = new BookPreview(viewState.rootId, (enlarged) => {
+    openPageViewer(enlarged, state.measure);
   });
   state.preview.show(chosenParts());
+  measure().catch(ignoreFailure);
 }
 
 export function startBook(): void {
   state.written = null;
   registerPageActions({ openBook });
   startSheet(sheet, openBook);
+  startPageViewer();
   elementOf('book-create', HTMLElement).addEventListener('click', () => {
     createBook().catch(ignoreFailure);
   });
@@ -69,23 +83,11 @@ export function startBook(): void {
     elementOf(sheet.element, HTMLElement).focus({ preventScroll: true });
   });
   elementOf('book-choices', HTMLElement).addEventListener('change', () => {
-    showNote('', false);
+    showNote(bookTexts.enlarge, false);
     state.preview?.show(chosenParts());
+    showCounts();
+    measure().catch(ignoreFailure);
   });
-}
-
-function choicesHtml(): string {
-  const labels = choices.map(({ hint, label, part }) => {
-    const hintHtml = hint.length === 0 ? '' : `<small>${hint}</small>`;
-    return `<label class="book-choice"><span>${label}${hintHtml}</span><input type="checkbox" checked value="${part}"/></label>`;
-  });
-  return `<canvas aria-hidden="true" class="book-cover" data-element="book-cover"></canvas><div>${labels.join('')}<p aria-live="polite" class="book-note" data-element="book-note"></p></div>`;
-}
-
-function chosenParts(): ReadonlySet<BookPart> {
-  const boxes = elementOf('book-choices', HTMLElement).querySelectorAll<HTMLInputElement>('input');
-  const chosen = new Set([...boxes].flatMap(({ checked, value }) => (checked ? [value] : [])));
-  return new Set(Object.values(BookPart).filter((part) => chosen.has(part)));
 }
 
 async function waitForClosedBook(): Promise<void> {
@@ -97,10 +99,6 @@ async function waitForClosedBook(): Promise<void> {
 
 async function createBook(): Promise<void> {
   const parts = chosenParts();
-  if (parts.size === 0) {
-    showNote(bookTexts.chooseSomething, true);
-    return;
-  }
   const written = { family: family(), parts: [...parts].join(' '), rootId: viewState.rootId };
   const { written: earlier } = state;
   const isSameBook =
@@ -112,12 +110,19 @@ async function createBook(): Promise<void> {
     return;
   }
   forgetBook();
-  state.preview?.show(new Set());
   setBusy(true);
+  const film = elementOf('book-film', HTMLCanvasElement);
+  Object.assign(film, { height: 0, width: 0 });
+  showStage(BookStage.GATHERING);
+  elementOf('book-body', HTMLElement).scrollTo({
+    behavior: isMotionReduced() ? 'auto' : 'smooth',
+    top: 0,
+  });
+  await state.preview?.gather(film);
   showStage(BookStage.WRITING);
   showProgress(0);
   showPhrase(bookTexts.preparingCover);
-  state.film = new BookFilm(elementOf('book-film', HTMLCanvasElement), {
+  state.film = new BookFilm(film, {
     names: filmNames(written.rootId),
     titleLines: bookTitleLines(firstName(written.rootId)),
   });
@@ -155,6 +160,15 @@ function keepBook(file: File, text: string): void {
   showWrittenBook(text, false);
 }
 
+async function measure(): Promise<void> {
+  const measured = measuredBook(chosenParts(), viewState.rootId);
+  state.measure = measured;
+  const book = await measured;
+  if (state.measure === measured) {
+    showCounts(book);
+  }
+}
+
 function setBusy(isBusy: boolean): void {
   state.isBusy = isBusy;
   const button = elementOf('book-create', HTMLButtonElement);
@@ -169,10 +183,10 @@ function showButtons(shown: ReadonlyArray<string>): void {
 }
 
 function showChoices(): void {
-  state.preview?.show(chosenParts());
+  state.preview?.restore();
   showButtons(['book-create']);
   showStage(BookStage.CHOICES);
-  showNote('', false);
+  showNote(bookTexts.enlarge, false);
   showProgress(0);
   showStatus('');
 }
@@ -218,6 +232,7 @@ type BookState = {
   address: string;
   film: BookFilm | null;
   isBusy: boolean;
+  measure: Promise<SampledBook | null>;
   preview: BookPreview | null;
   written: WrittenBook | null;
 };

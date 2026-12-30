@@ -30,6 +30,13 @@ test('takes one note in the place of another as a rewrite', () => {
   });
 });
 
+test('keeps every text written over two equal notes', () => {
+  const equalNotes = [OLD_BOAT, OLD_BOAT];
+  const texts = ['He had a red boat', 'He had a blue boat'];
+  expect(notesWith(equalNotes, noteChanges(equalNotes, texts))).toStrictEqual(texts);
+  expect(notesWith(equalNotes, noteChanges(equalNotes, ['Sailor']))).toStrictEqual(['Sailor']);
+});
+
 test('writes the changes in the notes, each one once', () => {
   const changes = noteChanges(oldNotes, writtenNotes);
   const newNotes = [

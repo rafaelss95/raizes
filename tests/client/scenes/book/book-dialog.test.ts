@@ -3,7 +3,14 @@ import { WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { createdBook } from '#source/client/scenes/book/book-pages';
-import { bookFileName, bookTexts, readyText } from '#source/client/texts/book-texts';
+import { bookOrder } from '#source/client/scenes/book/book-types';
+import {
+  bookFileName,
+  bookTexts,
+  pageCountText,
+  readyText,
+  sampleTexts,
+} from '#source/client/texts/book-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
@@ -25,6 +32,14 @@ async function createIndex(): Promise<void> {
   });
 }
 
+function everyPageCount(): number {
+  let total = 0;
+  for (const part of bookOrder) {
+    total += pageCountOf(part);
+  }
+  return total;
+}
+
 function noteText(): string {
   return controlOf('book-note').textContent;
 }
@@ -36,6 +51,11 @@ function open(): void {
     run();
   });
   pageAction('openBook')();
+}
+
+function pageCountOf(part: string): number {
+  const [count] = controlOf(`book-count-${part}`).textContent.split(' ');
+  return Number(count);
 }
 
 function statusText(): string {
@@ -52,7 +72,7 @@ function shownShare(): string {
 
 async function writeAgain(): Promise<void> {
   controlOf('book-create').click();
-  expect(stage()).toBe('writing');
+  expect(stage()).toBe('gathering');
   await vi.waitFor(() => {
     expect(stage()).toBe('ready');
   });
@@ -108,13 +128,30 @@ test('writes the book again when the person changed behind the choices', async (
   expect(controlOf('book-save').href).not.toBe(href);
 });
 
-test('asks for at least one part', () => {
+test('counts the pages of each part and of the whole book', async () => {
   open();
+  await vi.waitFor(() => {
+    expect(controlOf('book-total').textContent).toBe(pageCountText(everyPageCount()));
+  });
+  const whole = everyPageCount();
   chooseOnly(null);
-  controlOf('book-create').click();
-  expect(noteText()).toBe(bookTexts.chooseSomething);
   controlOf('book-choices').fire('change');
-  expect(noteText()).toBe('');
+  expect(controlOf('book-count-people').textContent).toBe(
+    pageCountText(pageCountOf('people'), false),
+  );
+  expect(controlOf('book-total').textContent).toBe(controlOf('book-count-tree').textContent);
+  expect(everyPageCount()).toBe(whole);
+});
+
+test('enlarges a page of the book and goes back', async () => {
+  open();
+  const [, tree] = controlsMatching('.page-tile');
+  tree?.fire('click');
+  expect(controlOf('page-viewer').hidden).toBe(false);
+  expect(controlOf('page-viewer-title').textContent).toBe(sampleTexts.tree);
+  pageAction('openBook')();
+  expect(controlOf('page-viewer').hidden).toBe(true);
+  await Promise.resolve();
 });
 
 test('tells when the book fails', async () => {
@@ -131,7 +168,7 @@ test('tells when the book fails', async () => {
   FakeCanvas.picture = tinyJpeg();
   await createIndex();
   pageAction('openBook')();
-  expect(noteText()).toBe('');
+  expect(noteText()).toBe(bookTexts.enlarge);
 });
 
 test('keeps a book without some images until the reader asks for another', async () => {

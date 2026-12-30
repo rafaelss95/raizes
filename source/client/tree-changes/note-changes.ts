@@ -10,7 +10,8 @@ export function noteChanges(
   const added = new Set(writtenNotes.filter((note) => !oldNotes.includes(note)));
   const edited: EditedNote[] = [];
   const removed: string[] = [];
-  for (const note of oldNotes.filter((other) => !writtenNotes.includes(other))) {
+  const gone = new Set(oldNotes.filter((note) => !writtenNotes.includes(note)));
+  for (const note of gone) {
     const after = closestNote(note, [...added]);
     if (after == null) {
       removed.push(note);
