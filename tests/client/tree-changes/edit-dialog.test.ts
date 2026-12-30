@@ -140,6 +140,18 @@ test('asks why the parents are probable, and drops the reason when a proof enter
   expect(findPerson('father')).toMatchObject({ notes: [], parentageProof: Proof.DOCUMENT });
 });
 
+test('keeps another note about the parents', async () => {
+  await open('father');
+  choose('edit-parentage', Proof.PROBABLE);
+  write('edit-doubt-reason', 'Só um indício.');
+  write('edit-notes', 'Os pais moravam no Porto.');
+  await send();
+  expect(findPerson('father')?.notes).toStrictEqual([
+    'Os pais são prováveis. Só um indício.',
+    'Os pais moravam no Porto.',
+  ]);
+});
+
 test('asks why a date is probable', async () => {
   await open('grandfather');
   write('edit-marriage-date', '1952');

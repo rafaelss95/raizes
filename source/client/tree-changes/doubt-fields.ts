@@ -43,7 +43,7 @@ export function readNotesWithDoubt(person: Person | null): NotesAnswer {
   const known = person == null ? null : parentsNote(person);
   const isSame = JSON.stringify(writtenDoubt(known)) === JSON.stringify(doubt);
   const note = isSame && known != null ? known : confidenceTexts.doubtNote(doubt);
-  const others = notes.filter((other) => !confidenceTexts.isAboutParents(other));
+  const others = notes.filter((other) => other !== known);
   return { notes: [note, ...others], problem: null };
 }
 

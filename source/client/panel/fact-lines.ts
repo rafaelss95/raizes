@@ -59,7 +59,7 @@ function birthLine(person: Person): string {
 
 function citationLine(person: Person): ReadonlyArray<string> {
   const { document = null } = firstCitation(person.id) ?? {};
-  const isDated = person.shortBirth.length > 0 || person.shortDeath != null;
+  const isDated = person.shortBirth.length > 0 || (person.shortDeath ?? '').length > 0;
   const isCited = !isDated && knownYear(person)?.kind === YearKind.CITED;
   return document == null || !isCited
     ? []
