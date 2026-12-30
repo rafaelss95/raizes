@@ -1,10 +1,6 @@
 import { beforeEach, expect, test } from 'vitest';
-import { showWindows } from '#source/client/app/open-windows';
-import {
-  controlOf,
-  controlsMatching,
-  pressPageKey,
-} from '#tests/client/controls/fakes/controls-page';
+import { showWindows, WindowName } from '#source/client/app/open-windows';
+import { controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
@@ -67,8 +63,7 @@ test('keeps the form open when the address asks to close it again', () => {
 
 test('closes an untouched form while it asks about another', () => {
   controlOf('suggestion-cancel').click();
-  const [review] = controlsMatching('.hypothesis-button');
-  review?.fire('click');
+  showWindows(new Map([[WindowName.HYPOTHESIS, 'outside']]));
   controlOf('suggestion-button').click();
   controlOf('suggestion-message').value = 'A story';
   expect(controlOf('hypothesis-modal').hidden).toBe(false);

@@ -1,6 +1,6 @@
 import { readAddress, startAddress } from '#source/client/app/address';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
-import { openPerson, runSearch, setRootPerson } from '#source/client/app/open-person';
+import { openPerson, setRootPerson } from '#source/client/app/open-person';
 import { showWindows } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { addressOf, addressState, shownAddress } from '#source/client/app/page-address';
@@ -17,11 +17,11 @@ import { familyOrNull } from '#source/client/family/family-file';
 import { isGuest, setFamily } from '#source/client/family/family-store';
 import { startKinshipDialog } from '#source/client/kinship-dialog/kinship-dialog';
 import { startFallingLeaves } from '#source/client/motion/falling-leaves';
+import { startMysteries } from '#source/client/mysteries/mysteries-dialog';
 import { startNotifications } from '#source/client/notifications/notifications-dialog';
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import { renderPanel, selectPerson, startPersonPanel } from '#source/client/panel/person-panel';
-import { startResearch } from '#source/client/research-panel/research-dialog';
 import { startBook } from '#source/client/scenes/book/book-dialog';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
 import { startJourney } from '#source/client/scenes/journey/journey-dialog';
@@ -127,7 +127,6 @@ function registerActions(): void {
     redrawWithMotion,
     render,
     renderPanel,
-    runSearch,
     selectPerson,
     setRootPerson,
     switchView,
@@ -173,7 +172,7 @@ export function startPage(linkedPersonId: string | null = null): void {
   startKinshipDialog();
   startDates();
   startBook();
-  startResearch();
+  startMysteries();
   if (!isGuest()) {
     startNotifications();
   }

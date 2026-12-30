@@ -89,6 +89,7 @@ function openSuggestions(id = ''): void {
   screen.loadNumber += 1;
   showSheet(sheet, id);
   writeHead();
+  tabsElement().replaceChildren();
   bodyElement().innerHTML = loadingHtml();
   footElement().replaceChildren();
   load(screen.loadNumber).catch(ignoreFailure);
@@ -205,6 +206,7 @@ function pressButton({ dataset }: HTMLButtonElement): void {
   } else if (tab != null) {
     screen.tab = tab;
     showList();
+    tabsElement().querySelector<HTMLElement>(`[data-tab="${tab}"]`)?.focus();
   } else if (suggestion != null) {
     showSuggestion(suggestion);
   } else if (openPerson != null) {
@@ -224,6 +226,9 @@ function pressOpenedButton(dataset: DOMStringMap): void {
     openSuggestions(screen.openId);
   } else if (dataset.reply != null) {
     showReplyForm(true);
+  } else if (dataset.suggest != null) {
+    closeSheet(sheet);
+    pageAction('openSuggestion')(null);
   }
 }
 
@@ -244,6 +249,7 @@ async function send(): Promise<void> {
 function showDetail(suggestion: FamilySuggestion): void {
   const { isReviewer } = screen;
   writeHead();
+  tabsElement().replaceChildren();
   bodyElement().innerHTML = detailHtml(suggestion, isReviewer);
   if (isReviewer) {
     footElement().innerHTML = reviewActionsHtml(suggestion);
@@ -272,8 +278,8 @@ function showList(): void {
   const shown = isReviewer
     ? suggestions.filter((suggestion) => tabOf(suggestion) === tab)
     : suggestions;
-  const tabs = isReviewer ? tabsHtml(suggestions, tab) : '';
-  bodyElement().innerHTML = `${tabs}${listHtml(shown, isReviewer, new Date())}`;
+  tabsElement().innerHTML = isReviewer ? tabsHtml(suggestions, tab) : '';
+  bodyElement().innerHTML = listHtml(shown, isReviewer ? tab : null, new Date());
   footElement().replaceChildren();
 }
 
@@ -301,6 +307,10 @@ function showSuggestion(id: string): void {
   }
   showSheet(sheet, id);
   showDetail(suggestion);
+}
+
+function tabsElement(): HTMLElement {
+  return elementOf('suggestions-tabs', HTMLElement);
 }
 
 function writeHead(): void {

@@ -38,7 +38,6 @@ export const bookTexts = {
   registry: 'Registro',
   sewing: 'Costurando as folhas…',
   sources: 'Fontes',
-  spouse: 'Cônjuge',
   tree: 'Árvore e gerações',
   treeHint: 'O desenho da árvore e dos ramos, o leque e a lista de cada geração',
   treeSides: 'De um lado, a família do pai. Do outro, a da mãe.',

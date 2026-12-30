@@ -11,6 +11,7 @@
 @import '#source/client/styles/dialogs.css';
 @import '#source/client/styles/document-reader.css';
 @import '#source/client/styles/documents.css';
+@import '#source/client/styles/empty-list.css';
 @import '#source/client/styles/family-dates.css';
 @import '#source/client/styles/family.css';
 @import '#source/client/styles/fan.css';
@@ -25,6 +26,7 @@
 @import '#source/client/styles/legend.css';
 @import '#source/client/styles/lines.css';
 @import '#source/client/styles/menu.css';
+@import '#source/client/styles/mysteries.css';
 @import '#source/client/styles/notices.css';
 @import '#source/client/styles/notifications.css';
 @import '#source/client/styles/opening-strokes.css';
@@ -32,7 +34,6 @@
 @import '#source/client/styles/page.css';
 @import '#source/client/styles/panel.css';
 @import '#source/client/styles/picture-loading.css';
-@import '#source/client/styles/research-panel.css';
 @import '#source/client/styles/research.css';
 @import '#source/client/styles/reset.css';
 @import '#source/client/styles/row-names.css';

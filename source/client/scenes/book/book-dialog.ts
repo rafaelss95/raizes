@@ -34,10 +34,12 @@ const choices = [
   { hint: bookTexts.documentsHint, label: bookTexts.documents, part: BookPart.DOCUMENTS },
   { hint: '', label: bookTexts.index, part: BookPart.INDEX },
 ];
-const state: BookState = { address: '', film: null, isBusy: false };
+const state: BookState = { address: '', film: null, isBusy: false, written: null };
 
 function openBook(): void {
-  if (!state.isBusy) {
+  if (state.written?.rootId === viewState.rootId) {
+    showWrittenBook(true);
+  } else if (!state.isBusy) {
     elementOf('book-choices', HTMLElement).innerHTML = choicesHtml();
     forgetBook();
   }
@@ -45,10 +47,15 @@ function openBook(): void {
 }
 
 export function startBook(): void {
+  state.written = null;
   registerPageActions({ openBook });
   startSheet(sheet, openBook);
   elementOf('book-create', HTMLElement).addEventListener('click', () => {
     createBook().catch(ignoreFailure);
+  });
+  elementOf('book-again', HTMLElement).addEventListener('click', () => {
+    showChoices();
+    elementOf(sheet.element, HTMLElement).focus({ preventScroll: true });
   });
   elementOf('book-choices', HTMLElement).addEventListener('change', () => {
     showNote('', false);
@@ -82,22 +89,29 @@ async function createBook(): Promise<void> {
     showNote(bookTexts.chooseSomething, true);
     return;
   }
+  const written = { parts: [...parts].join(' '), rootId: viewState.rootId };
+  if (state.written?.parts === written.parts && state.written.rootId === written.rootId) {
+    showWrittenBook(true);
+    return;
+  }
+  forgetBook();
   setBusy(true);
   showStage(BookStage.WRITING);
   showProgress(0);
   showPhrase(bookTexts.preparingCover);
   state.film = new BookFilm(elementOf('book-film', HTMLCanvasElement), {
-    names: filmNames(viewState.rootId),
-    titleLines: bookTitleLines(firstName(viewState.rootId)),
+    names: filmNames(written.rootId),
+    titleLines: bookTitleLines(firstName(written.rootId)),
   });
   try {
     const { createdBook } = await import('#source/client/scenes/book/book-pages');
-    const name = normalizedText(firstName(viewState.rootId)).replaceAll(SPACE_PATTERN, '-');
-    const { bytes, missingSheetCount } = await createdBook(parts, showStep);
+    const name = normalizedText(firstName(written.rootId)).replaceAll(SPACE_PATTERN, '-');
+    const { bytes, missingSheetCount } = await createdBook(parts, showStep, written.rootId);
     const file = new File([new Uint8Array(bytes)], bookFileName(name), { type: PDF_TYPE });
     showLastPhrase(bookTexts.closing);
     await waitForClosedBook();
-    showBook(file, readyText(missingSheetCount));
+    keepBook(file, readyText(missingSheetCount));
+    state.written = missingSheetCount === 0 ? written : null;
   } catch {
     forgetBook();
     showNote(bookTexts.failure, true);
@@ -110,12 +124,17 @@ function forgetBook(): void {
   state.film?.stop();
   state.film = null;
   URL.revokeObjectURL(state.address);
-  state.address = '';
-  elementOf('book-create', HTMLElement).hidden = false;
-  elementOf('book-save', HTMLElement).hidden = true;
-  showStage(BookStage.CHOICES);
-  showProgress(0);
-  showStatus('');
+  Object.assign(state, { address: '', written: null });
+  showChoices();
+}
+
+function keepBook(file: File, text: string): void {
+  const saveLink = elementOf('book-save', HTMLAnchorElement);
+  state.address = URL.createObjectURL(file);
+  saveLink.href = state.address;
+  saveLink.download = file.name;
+  showWrittenBook(false);
+  showStatus(text);
 }
 
 function setBusy(isBusy: boolean): void {
@@ -125,16 +144,18 @@ function setBusy(isBusy: boolean): void {
   button.textContent = isBusy ? bookTexts.creating : pageCopy.createBook;
 }
 
-function showBook(file: File, text: string): void {
-  const saveLink = elementOf('book-save', HTMLAnchorElement);
-  state.address = URL.createObjectURL(file);
-  saveLink.href = state.address;
-  saveLink.download = file.name;
-  saveLink.hidden = false;
-  elementOf('book-create', HTMLElement).hidden = true;
-  showStage(BookStage.READY);
-  showProgress(1);
-  showStatus(text);
+function showButtons(shown: ReadonlyArray<string>): void {
+  for (const name of ['book-again', 'book-create', 'book-save']) {
+    elementOf(name, HTMLElement).hidden = !shown.includes(name);
+  }
+}
+
+function showChoices(): void {
+  showButtons(['book-create']);
+  showStage(BookStage.CHOICES);
+  showNote('', false);
+  showProgress(0);
+  showStatus('');
 }
 
 function showNote(text: string, isError: boolean): void {
@@ -167,4 +188,18 @@ function showStage(stage: BookStage): void {
   elementOf(sheet.element, HTMLElement).dataset.stage = stage;
 }
 
-type BookState = { address: string; film: BookFilm | null; isBusy: boolean };
+function showWrittenBook(isReturning: boolean): void {
+  showButtons(isReturning ? ['book-again', 'book-save'] : ['book-save']);
+  showStage(BookStage.READY);
+  showProgress(1);
+  showStatus(bookTexts.ready);
+}
+
+type BookState = {
+  address: string;
+  film: BookFilm | null;
+  isBusy: boolean;
+  written: WrittenBook | null;
+};
+
+type WrittenBook = { parts: string; rootId: string };

@@ -1,4 +1,4 @@
-import type { Branch, Family, Hypothesis } from '#source/client/family/family-types';
+import type { Branch, Family } from '#source/client/family/family-types';
 import { FamilySide, Proof } from '#source/client/family/family-types';
 import { escapedHtml } from '#source/client/page/dom';
 import { pageCopy } from '#source/client/texts/page-texts';
@@ -46,13 +46,8 @@ function branchOptionHtml({ id, name }: Branch): string {
   return `<div aria-selected="true" class="multiselect-option" data-branch="${id}" role="option" tabindex="-1"><span>${name}</span><span aria-hidden="true" class="multiselect-check">✓</span></div>`;
 }
 
-function hypothesisHtml({ badge, bodyHtml, branch, id, isClue, title }: Hypothesis): string {
-  const badgeClass = isClue ? 'badge warning' : 'badge';
-  return `<div class="row" data-hypothesis-id="${id}"><div class="lead">${branch}</div><div><div class="row-title">${title}<span class="badge-corner"><span class="${badgeClass}">${badge}</span></span></div>${bodyHtml}</div></div>`;
-}
-
 function pageValues(family: Family): ReadonlyMap<string, string> {
-  const { branches, hypotheses } = family;
+  const { branches } = family;
   const values = {
     dimensionCount: 3,
     exampleYear: 1915,
@@ -81,7 +76,6 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
       'family.hasIndexedPeople',
       String(family.people.some((person) => person.proof === Proof.INDEXED)),
     ],
-    ['family.hypotheses', hypotheses.map((hypothesis) => hypothesisHtml(hypothesis)).join('')],
     ['family.motherBranches', branchNames(branches, FamilySide.MOTHER)],
     ['family.reviewerName', family.reviewerName],
     ['family.updateText', family.updateText],

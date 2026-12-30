@@ -13,6 +13,7 @@ import { mix } from '#source/client/scenes/book-film/sheets';
 import { canvasSize, drawingScale, sizedFrame } from '#source/client/scenes/camera/canvas-frame';
 
 const FILM_END = 2.6;
+const LARGEST_ZOOM = 2.2;
 const LONGEST_FRAME = 0.1;
 const REST_SHARE = 1.8;
 const WHOLE_GROWTH = 0.994;
@@ -38,13 +39,14 @@ export class BookFilm {
 
   constructor(canvas: HTMLCanvasElement, { names, titleLines }: FilmLook) {
     const { fontFamily } = getComputedStyle(canvas);
-    const scale = Math.min(this.#scale * 1.15, 3);
+    this.#size = canvasSize(canvas);
+    const { open } = zoomsFor(this.#size);
+    const scale = Math.min(this.#scale * Math.max(1, open) * 1.15, 3);
     const pageScale = Math.min(scale, 2.4);
     const tree = brandTree();
     this.#canvas = canvas;
     this.#cover = new CoverFace({ fontFamily, scale, titleLines }, tree);
     this.#pages = new PageWindow(tree, new PageNames(names, fontFamily, pageScale), pageScale);
-    this.#size = canvasSize(canvas);
     if (this.#isStill) {
       this.#drawStill();
     } else {
@@ -154,17 +156,12 @@ export class BookFilm {
   }
 }
 
-function poseAt({ height, width }: ScreenSize, openness: number, swing: number): BookPose {
-  const widest = Math.min(
-    1.05,
-    (width - 12) / (bookPage.width * 2 + 7),
-    (height - 24) / bookPage.height,
-  );
-  const closed = Math.min(1, (height - 44) / bookPage.height);
+function poseAt(size: ScreenSize, openness: number, swing: number): BookPose {
+  const { closed, open } = zoomsFor(size);
   const turn = Math.sin(openness * Math.PI);
-  const zoom = mix(closed, widest, openness) * (1 - 0.26 * turn);
+  const zoom = mix(closed, open, openness) * (1 - 0.26 * turn);
   return {
-    base: height / 2 + 123 * zoom + 22 * turn,
+    base: size.height / 2 + 123 * zoom + 22 * turn,
     openness,
     pitch: mix(0.12, 0.2, openness),
     shift: mix(-bookPage.width / 2, 0, openness),
@@ -172,5 +169,16 @@ function poseAt({ height, width }: ScreenSize, openness: number, swing: number):
     zoom,
   };
 }
+
+function zoomsFor({ height, width }: ScreenSize): BookZooms {
+  const open = Math.min(
+    LARGEST_ZOOM,
+    (width - 12) / (bookPage.width * 2 + 7),
+    (height - 24) / (bookPage.height * 1.1),
+  );
+  return { closed: Math.min(open * 1.3, (height - 44) / (bookPage.height * 1.05)), open };
+}
+
+type BookZooms = { closed: number; open: number };
 
 export type FilmLook = { names: ReadonlyArray<FilmName>; titleLines: ReadonlyArray<string> };

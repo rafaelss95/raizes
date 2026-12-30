@@ -14,6 +14,7 @@ export function createdCovers(look: CoverLook, tree: BrandTree): Covers {
   const bare = leatherSheet(look);
   const finished = leatherSheet(look);
   const { context } = finished;
+  engraveTitle(context, look);
   engrave(context, () => {
     context.translate(emblemArea.x, emblemArea.y);
     context.scale(emblemArea.width / TREE_SIDE, emblemArea.height / TREE_SIDE);
@@ -39,7 +40,21 @@ function engrave(context: CanvasRenderingContext2D, draw: () => void): void {
   }
 }
 
-function leatherSheet({ fontFamily, scale, titleLines }: CoverLook): Sheet {
+function engraveTitle(
+  context: CanvasRenderingContext2D,
+  { fontFamily, titleLines }: CoverLook,
+): void {
+  const { height, width } = bookPage;
+  engrave(context, () => {
+    const font = `600 ${String(width * 0.098)}px ${fontFamily}`;
+    Object.assign(context, { font, textAlign: 'center' });
+    for (const [index, line] of titleLines.entries()) {
+      context.fillText(line, width / 2 + 4.5, lineBases[index] ?? height, width - 42);
+    }
+  });
+}
+
+function leatherSheet({ scale }: CoverLook): Sheet {
   const { height, width } = bookPage;
   const sheet = blankSheet(bookPage, scale);
   const { context } = sheet;
@@ -58,13 +73,6 @@ function leatherSheet({ fontFamily, scale, titleLines }: CoverLook): Sheet {
     context.strokeRect(17, 8, width - 25, height - 16);
     context.lineWidth = 0.5;
     context.strokeRect(20, 11, width - 31, height - 22);
-  });
-  engrave(context, () => {
-    context.textAlign = 'center';
-    context.font = `600 ${String(width * 0.098)}px ${fontFamily}`;
-    for (const [index, line] of titleLines.entries()) {
-      context.fillText(line, width / 2 + 4.5, lineBases[index] ?? height, width - 42);
-    }
   });
   return sheet;
 }

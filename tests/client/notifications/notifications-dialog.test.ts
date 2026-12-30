@@ -96,8 +96,26 @@ test('counts the news on the bell and lists them, the newest first', async () =>
   expect(controlOf('notifications-badge').textContent).toBe(String(updates.length));
   expect(controlOf('notifications-button').dataset.label).toBe(bellText(updates.length));
   open();
-  expect(controlOf('notifications-modal').hidden).toBe(false);
+  expect(controlOf('notifications-panel').hidden).toBe(false);
   expect(unreadIds()).toStrictEqual(['record', 'clue', 'parents', 'plain']);
+});
+
+test('drops the panel from the bell and folds it from the bell, outside, or Escape', async () => {
+  await start();
+  const panel = controlOf('notifications-panel');
+  open();
+  expect(controlOf('notifications-button').getAttribute('aria-expanded')).toBe('true');
+  controlOf('notifications-body').fire('pointerdown');
+  expect(panel.hidden).toBe(false);
+  open();
+  expect(panel.hidden).toBe(true);
+  expect(controlOf('notifications-button').getAttribute('aria-expanded')).toBe('false');
+  open();
+  controlOf('menu-button').fire('pointerdown');
+  expect(panel.hidden).toBe(true);
+  open();
+  pageRoot().fire('keydown', { key: 'Escape' });
+  expect(panel.hidden).toBe(true);
 });
 
 test('remembers on the server what was read, and unread again', async () => {
@@ -136,7 +154,7 @@ test('opens the person of a change and marks it as read', async () => {
   open();
   press('[data-open-notification="parents"]');
   expect(actions.openPerson).toHaveBeenCalledExactlyOnceWith('aunt');
-  expect(controlOf('notifications-modal').hidden).toBe(true);
+  expect(controlOf('notifications-panel').hidden).toBe(true);
   open();
   expect(unreadIds()).not.toContain('parents');
   press('[data-open-notification="parents"]');

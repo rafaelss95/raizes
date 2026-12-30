@@ -8,6 +8,7 @@ export const datesCopy = {
   inMemory: 'Em memória',
   kindsLabel: 'Tipos de data dos antepassados',
   nextOne: 'A próxima vem aí:',
+  noneRecorded: 'Quando um documento trouxer uma data assim, ela aparece aqui.',
 };
 export const groupNames = {
   [DateGroup.ALL]: 'Tudo',

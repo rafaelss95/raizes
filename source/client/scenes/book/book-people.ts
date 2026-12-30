@@ -4,12 +4,12 @@ import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { firstName } from '#source/client/family/names';
+import { partnerGroups } from '#source/client/family/partner-groups';
 import { areFormerSpouses, childIds, parentIds, partnerIds } from '#source/client/family/relatives';
 import { birthLabel } from '#source/client/panel/facts';
 import { bookColors } from '#source/client/scenes/book/book-types';
 import { ageText, bookTexts, childBornText } from '#source/client/texts/book-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
-import { panelCopy } from '#source/client/texts/panel-texts';
 
 const NAME_SEPARATOR = ', ';
 const START_YEAR_PATTERN = /^(?:\d\d\/\d\d\/)?(\d{4})/u;
@@ -28,6 +28,8 @@ export function bookProofColor(proof: Proof): string {
       return bookColors.warning;
     case Proof.ORIGINAL:
       return bookColors.success;
+    case Proof.PROBABLE:
+      return bookColors.warning;
   }
 }
 
@@ -96,10 +98,11 @@ function relativeFacts({ id, parentageProof, proof }: Person): ReadonlyArray<Per
   const current = partners.filter((partner) => !former.includes(partner));
   return [
     { label: bookTexts.parents, proof: parentageProof ?? proof, text: namesOf(parentIds(id)) },
-    { label: bookTexts.spouse, proof, text: namesOf(current) },
-    { label: panelCopy.formerSpouse, proof, text: namesOf(former) },
+    [current, former].flatMap((group) =>
+      partnerGroups(id, group).map(({ ids, label }) => ({ label, proof, text: namesOf(ids) })),
+    ),
     { label: bookTexts.children, proof, text: namesOf(childIds(id)) },
-  ];
+  ].flat();
 }
 
 function startYear(text: string): number | null {

@@ -1,7 +1,7 @@
 import type { NotificationTarget } from '#source/client/notifications/notification-store';
 import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
-import { ignoreFailure } from '#source/client/controls/elements';
+import { ignoreFailure, isInside } from '#source/client/controls/elements';
 import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import {
   markAllRead,
@@ -21,12 +21,23 @@ import {
 const PAGE_LENGTH = 30;
 const REFRESH_TIME_IN_MILLISECONDS = 300_000;
 const RETURN_TIME_IN_MILLISECONDS = 60_000;
-const sheet = { element: 'notifications-modal', name: WindowName.NOTIFICATIONS };
+const sheet = { element: 'notifications-panel', name: WindowName.NOTIFICATIONS };
 const screen: NotificationsScreen = { observer: null, refreshedAt: 0, shownCount: PAGE_LENGTH };
 
 export function startNotifications(): void {
   startSheet(sheet, openNotifications);
-  elementOf('notifications-button', HTMLElement).addEventListener('click', openNotifications);
+  elementOf('notifications-button', HTMLElement).addEventListener('click', () => {
+    if (isSheetOpen(sheet)) {
+      closePanel();
+    } else {
+      openNotifications();
+    }
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!isInside(elementOf('bell', HTMLElement), event)) {
+      closePanel();
+    }
+  });
   elementOf('notifications-read-all', HTMLElement).addEventListener('click', () => {
     keep(markAllRead()).catch(ignoreFailure);
   });
@@ -52,6 +63,11 @@ export function startNotifications(): void {
 
 function bodyElement(): HTMLElement {
   return elementOf('notifications-body', HTMLElement);
+}
+
+function closePanel(): void {
+  closeSheet(sheet);
+  showExpanded(false);
 }
 
 function drawList(): void {
@@ -95,11 +111,12 @@ function openNotifications(): void {
   screen.shownCount = PAGE_LENGTH;
   drawList();
   showSheet(sheet);
+  showExpanded(true);
   refresh().catch(ignoreFailure);
 }
 
 function openTarget({ name, value }: NotificationTarget): void {
-  closeSheet(sheet);
+  closePanel();
   if (name === 'person') {
     pageAction('openPerson')(value);
   } else {
@@ -146,6 +163,10 @@ function showBell(): void {
   button.dataset.label = bellText(count);
   button.setAttribute('aria-label', bellText(count));
   elementOf('notifications-read-all', HTMLElement).hidden = count === 0;
+}
+
+function showExpanded(isOpen: boolean): void {
+  elementOf('notifications-button', HTMLElement).setAttribute('aria-expanded', String(isOpen));
 }
 
 function showChanges(): void {

@@ -2,8 +2,7 @@ import type { Mock } from 'vitest';
 import { vi } from 'vitest';
 
 export function sentBody(request: ApiRequest): unknown {
-  const [, options] = request.mock.lastCall ?? [];
-  const body = options?.body;
+  const body = request.mock.calls.flatMap(([, options]) => options?.body ?? []).at(-1);
   return typeof body === 'string' ? (JSON.parse(body) as unknown) : body;
 }
 

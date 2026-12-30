@@ -14,7 +14,7 @@ This guide covers local development, the encrypted files, the build, and the Clo
 
 The family data stays in this public repository encrypted with [git-crypt](https://github.com/AGWA/git-crypt). `.gitattributes` marks these paths with `filter=git-crypt diff=git-crypt`:
 
-- `data/**`, the family file that the page reads, the research panel that only the Worker reads, the tree, and the research notes
+- `data/**`, the family file that the page reads, the tree, and the research notes
 - `source/client/public/documents/**`, the pictures of documents
 - `toolkit.secret.json`, what the configuration of the toolkit cannot show
 
@@ -49,14 +49,14 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `GET /api/anexos/<id>`             | Administrator      | Downloads a file sent with a suggestion                   |
 | `GET /api/notifications`           | Signed in          | Lists the notifications of the visitor and which are read |
 | `GET /api/own-suggestions`         | Signed in          | Lists what the visitor sent, with the answers             |
-| `GET /api/research`                | Administrator      | Lists the research branches and what was found            |
+| `GET /api/research`                | Administrator      | Lists what was found and waits for the tree               |
 | `GET /api/sugestoes`               | Administrator      | Lists the suggestions, the newest first                   |
 | `PATCH /api/sugestoes/<id>`        | Administrator      | Answers a suggestion, or asks who sent it                 |
 | `POST /api/anexos`                 | Signed in, limited | Stores a photo or a PDF of up to 10 MB                    |
 | `POST /api/notifications/read`     | Signed in          | Marks a notification as read or unread                    |
 | `POST /api/notifications/read-all` | Signed in          | Marks the listed notifications as read                    |
 | `POST /api/own-suggestions/<id>`   | Signed in, limited | Replies to the question about a suggestion                |
-| `POST /api/research/<branch>`      | Administrator      | Stores what was found for a branch of the research        |
+| `POST /api/research/<mystery>`     | Administrator      | Stores what was found for a mystery                       |
 | `POST /api/sugestoes`              | Signed in, limited | Stores a suggestion, at most 10 in ten minutes            |
 
 An administrator is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
@@ -84,13 +84,19 @@ A date is proven when `baptismProof`, `birthProof`, `deathProof`, or `marriagePr
 
 The window, the filters, and the list keep their size and place with every filter, so nothing moves under the finger.
 
-## Research panel
+## Mysteries
 
-Only an administrator sees the research panel. Its branches live in `data/research-panel.txt`, a JSON text that the build puts in the Worker and never in the page, because everyone who signs in receives `data/family.json`. `GET /api/research` answers only an administrator.
+The window `?mysteries` lists what the family still wants to find. Nobody writes that list: `source/client/mysteries` reads the tree and asks one question for each person who has died and has no parents, date, or place, or whose link has no proof. A question leaves the list when `data/family.json` gets the proof. People who are alive never enter. A hypothesis about nobody in the list is an item of its own.
 
-Each branch has an `id`, a `name`, a `personId`, and the texts `consulted`, `known`, `missing`, `names`, `probable`, `proven`, `reason`, `record`, and `where`. With `isWaiting`, the branch has no clue to follow.
+The places to search are suggestions that come from the places and the years of the family. These optional fields of `data/family.json` improve them:
 
-What an administrator finds is a new key, `research-find:<branch>:<moment>:<id>`, and never changes the tree by itself. When the next publication reads a find, write its moment or a later one in `checkedAt`. When the find is in the tree, write it in `addedAt`, and the branch goes back to the search with its new record.
+- `personIds` of a hypothesis, the people it is about
+- `records` of a place, the collections that a source confirms for it
+- `researchIds` of a person, the older names under which finds about them were stored
+
+The whole family sees the questions, what is known, and the hypotheses. Only an administrator sees the prompt for the agent and the finds, and `/api/research` answers only an administrator. The page builds the prompt from what the person already receives, so it holds nothing secret.
+
+What an administrator finds is a new key, `research-find:<mystery>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry about that person: with their `personId`, a `documentId` of theirs or of their partner, or a `hypothesisId` about them.
 
 ## Book
 
@@ -98,7 +104,7 @@ The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, 
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `research`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `mysteries`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
 The old name `documents` still opens `sources`, which holds the pictures of documents, the references without a picture, and the links.
 

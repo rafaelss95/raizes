@@ -2,8 +2,8 @@ import { NotificationKind } from '#source/infrastructure/wire-format';
 
 const MAXIMUM_BADGE_COUNT = 99;
 export const notificationsTexts = {
-  empty: 'Nenhuma notificação por enquanto.',
-  emptyHint: 'O que mudar na árvore e as respostas às suas sugestões aparecem aqui.',
+  empty: 'Nenhuma notificação ainda.',
+  emptyHint: 'As novidades da árvore e as respostas às suas sugestões aparecem aqui.',
   loading: 'Carregando…',
   readFailure: 'Não foi possível salvar agora. Tente novamente em instantes.',
 };

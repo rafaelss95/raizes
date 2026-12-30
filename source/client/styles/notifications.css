@@ -1,3 +1,9 @@
+.bell {
+  @media (--desktop) {
+    position: relative;
+  }
+}
+
 .family-dialog .notification-link {
   background-color: transparent;
   border: 0;
@@ -112,4 +118,49 @@
 .notifications {
   list-style: none;
   padding: 0;
+}
+
+.notifications-panel {
+  background-color: var(--paper);
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-14);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  flex-direction: column;
+  max-height: min(38rem, calc(100dvh - 4.75rem));
+  outline: 0;
+  overflow: hidden;
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  transform-origin: top right;
+  z-index: var(--layer-menu-list);
+
+  @media (--desktop) {
+    right: 0;
+    width: 26rem;
+  }
+
+  @media (--phone) {
+    left: var(--space-8);
+    right: var(--space-8);
+  }
+}
+
+.notifications-panel .dialog-body {
+  flex: 1;
+}
+
+.notifications-panel:not([hidden]) {
+  display: flex;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: panel-drop var(--duration-240) var(--ease-smooth);
+  }
+}
+
+@keyframes panel-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem) scale(0.98);
+  }
 }
