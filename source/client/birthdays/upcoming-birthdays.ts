@@ -2,8 +2,6 @@ import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Person } from '#source/client/family/family-types';
 import { birthdayInYear } from '#source/client/family/birthday-today';
 import { family } from '#source/client/family/family-store';
-import { groupedBy } from '#source/client/family/grouped';
-import { monthNameOf } from '#source/client/texts/birthdays-texts';
 
 const BIRTHDAY_PATTERN = /(?:^|\D)(\d{2})\/(\d{2})(?!\d)(?:\/(\d{4}))?/u;
 const DAY_IN_MILLISECONDS = 86_400_000;
@@ -18,6 +16,13 @@ export function monthsAndDaysUntil(today: Date, date: Date): MonthsAndDays {
   const monthCount =
     afterMonths(today, calendarMonthCount) > date ? calendarMonthCount - 1 : calendarMonthCount;
   return { dayCount: daysBetween(afterMonths(today, monthCount), date), monthCount };
+}
+
+export function nextAnniversary(now: Date, { day, month }: CalendarDay): Anniversary {
+  const today = startOfDay(now);
+  const thisYear = birthdayInYear(today.getFullYear(), month, day);
+  const date = thisYear < today ? birthdayInYear(today.getFullYear() + 1, month, day) : thisYear;
+  return { date, remainingDayCount: daysBetween(today, date) };
 }
 
 export function peopleWithoutBirthday(): ReadonlyArray<Person> {
@@ -36,28 +41,18 @@ export function upcomingBirthdays(now: Date): ReadonlyArray<UpcomingBirthday> {
       if (person.isDeceased === true || day == null || month == null) {
         return [];
       }
-      const birthdayOf = (inYear: number): Date =>
-        birthdayInYear(inYear, numberFrom(month), numberFrom(day));
-      const thisYear = birthdayOf(today.getFullYear());
-      const date = thisYear < today ? birthdayOf(today.getFullYear() + 1) : thisYear;
-      const age = year == null ? null : date.getFullYear() - numberFrom(year);
-      return [{ age, date, person, remainingDayCount: daysBetween(today, date) }];
+      const anniversary = nextAnniversary(today, {
+        day: numberFrom(day),
+        month: numberFrom(month),
+      });
+      const age = year == null ? null : anniversary.date.getFullYear() - numberFrom(year);
+      return [{ ...anniversary, age, person }];
     })
     .toSorted(
       (one, other) =>
         one.remainingDayCount - other.remainingDayCount ||
         one.person.name.localeCompare(other.person.name, PAGE_LANGUAGE),
     );
-}
-
-export function birthdaysByMonth(
-  birthdays: ReadonlyArray<UpcomingBirthday>,
-): ReadonlyArray<ReadonlyArray<UpcomingBirthday>> {
-  const months = groupedBy(
-    birthdays,
-    ({ date }) => `${monthNameOf(date.getMonth() + 1)} ${date.getFullYear()}`,
-  );
-  return [...months.values()];
 }
 
 function afterMonths(date: Date, monthCount: number): Date {
@@ -77,11 +72,12 @@ function hasBirthday(person: Person): boolean {
   return BIRTHDAY_PATTERN.test(person.shortBirth);
 }
 
+export type Anniversary = { date: Date; remainingDayCount: number };
+
+type BirthdayPerson = { age: number | null; person: Person };
+
+type CalendarDay = { day: number; month: number };
+
 export type MonthsAndDays = { dayCount: number; monthCount: number };
 
-export type UpcomingBirthday = {
-  age: number | null;
-  date: Date;
-  person: Person;
-  remainingDayCount: number;
-};
+export type UpcomingBirthday = Anniversary & BirthdayPerson;

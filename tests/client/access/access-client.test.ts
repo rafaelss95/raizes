@@ -8,6 +8,7 @@ import {
   loadLinkedPersonId,
 } from '#source/client/access/access-client';
 import { accessTexts } from '#source/client/texts/access-texts';
+import { apiTexts } from '#source/client/texts/api-texts';
 import { copy } from '#source/copy';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
@@ -85,7 +86,7 @@ test('asks for a new sign-in when the session has ended', async () => {
   serveAnswer(() => Object.defineProperty(Response.error(), 'type', { value: 'opaqueredirect' }));
   await expect(loadAccessEmails()).resolves.toStrictEqual({
     emails: [],
-    failure: accessTexts.sessionEnded,
+    failure: apiTexts.sessionEnded,
   });
   await expect(canManageAccess()).resolves.toBe(false);
 });

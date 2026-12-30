@@ -6,12 +6,13 @@ import { normalizedEmail } from '#source/infrastructure/email';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { cleanText, isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
 import { successResponse } from '#source/infrastructure/responses';
+import { sentBody } from '#source/infrastructure/sent-body';
+import { storedKeys } from '#source/infrastructure/stored-keys';
 import { KeyPrefix } from '#source/infrastructure/wire-format';
 
 const ADMINISTRATOR_SEPARATOR = ',';
 const DATE_LENGTH = 40;
 const EMAIL_LENGTH = 254;
-const JSON_TYPE = 'application/json';
 const PERSON_ID_LENGTH = 80;
 
 function accessAdministrators(environment: Environment): ReadonlyArray<string> {
@@ -101,18 +102,9 @@ export function linkedPersonId(environment: Environment, email: string): Promise
 }
 
 async function listedEmails(environment: Environment): Promise<ReadonlyArray<AccessEmail>> {
-  const names: string[] = [];
-  let cursor: string | null = null;
-  do {
-    const page = await environment.SUGESTOES.list({
-      prefix: KeyPrefix.ACCESS,
-      ...(cursor != null && { cursor }),
-    });
-    names.push(...page.keys.map(({ name }) => name));
-    cursor = page.list_complete ? null : (page.cursor ?? null);
-  } while (cursor != null);
+  const keys = await storedKeys(environment, KeyPrefix.ACCESS);
   return Promise.all(
-    names.map(async (name) => {
+    keys.map(async ({ name }) => {
       const email = name.slice(KeyPrefix.ACCESS.length);
       const entry = parsedJson(await environment.SUGESTOES.get(name));
       return {
@@ -132,18 +124,6 @@ function requiredEmail(text: string): string {
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.invalidEmail);
   }
   return email;
-}
-
-async function sentBody(request: Request): Promise<unknown> {
-  const mediaType = (request.headers.get('content-type') ?? '').toLowerCase();
-  if (!mediaType.startsWith(JSON_TYPE)) {
-    throw new RefusalError(HttpStatus.WRONG_KIND, copy.text.invalidSubmission);
-  }
-  const body = parsedJson(await request.text());
-  if (body == null) {
-    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
-  }
-  return body;
 }
 
 async function storeLink(

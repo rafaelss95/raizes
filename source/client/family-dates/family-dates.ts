@@ -1,0 +1,124 @@
+import type { Anniversary, UpcomingBirthday } from '#source/client/birthdays/upcoming-birthdays';
+import type { Person } from '#source/client/family/family-types';
+import type { Fact } from '#source/client/scenes/timeline/timeline-facts';
+import { nextAnniversary, upcomingBirthdays } from '#source/client/birthdays/upcoming-birthdays';
+import { personOf } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
+import { collectFacts, FactKind } from '#source/client/scenes/timeline/timeline-facts';
+import { panelCopy } from '#source/client/texts/panel-texts';
+
+export enum DateGroup {
+  ALL = 'all',
+  ANCESTORS = 'ancestors',
+  BIRTHDAYS = 'birthdays',
+}
+
+export enum DateTrust {
+  PROBABLE = 'probable',
+  PROVEN = 'proven',
+  TOLD = 'told',
+}
+
+export const everyDate: DateFilter = { group: DateGroup.ALL, kind: null };
+const documentProofs: ReadonlySet<Proof> = new Set([
+  Proof.CERTIFICATE,
+  Proof.DOCUMENT,
+  Proof.ORIGINAL,
+]);
+
+export function chosenGroup(group: DateGroup): DateFilter {
+  return { group, kind: null };
+}
+
+export function chosenKind(filter: DateFilter, kind: FactKind): DateFilter {
+  return { group: DateGroup.ANCESTORS, kind: filter.kind === kind ? null : kind };
+}
+
+export function datesOf(now: Date, { group, kind }: DateFilter): FamilyDates {
+  const hasBirthdays = group !== DateGroup.ANCESTORS;
+  const hasMemories = group !== DateGroup.BIRTHDAYS;
+  const memories = hasMemories ? upcomingMemories(now) : [];
+  return {
+    birthdays: hasBirthdays ? upcomingBirthdays(now) : [],
+    memories: memories.filter((memory) => kind == null || memory.kind === kind),
+  };
+}
+
+export function isOfToday({ remainingDayCount }: Anniversary): boolean {
+  return remainingDayCount === 0;
+}
+
+export function knownKinds(now: Date): ReadonlySet<FactKind> {
+  return new Set(upcomingMemories(now).map(({ kind }) => kind));
+}
+
+export function todayCount(now: Date): number {
+  const { birthdays, memories } = datesOf(now, everyDate);
+  const celebrated = memories.filter(
+    ({ kind, trust }) => kind !== FactKind.DEATH && trust === DateTrust.PROVEN,
+  );
+  return [birthdays, celebrated].flat().filter((date) => isOfToday(date)).length;
+}
+
+function dateTrust({ kind, people }: Fact): DateTrust {
+  const facts = people.map((id) => writtenFact(personOf(id), kind));
+  if (facts.some(({ proof }) => proof != null && documentProofs.has(proof))) {
+    return DateTrust.PROVEN;
+  }
+  return facts.some(({ text = '' }) => panelCopy.isToldByFamily(text))
+    ? DateTrust.TOLD
+    : DateTrust.PROBABLE;
+}
+
+function hasFullDate({ day, isApproximate, month }: Fact): boolean {
+  return day > 0 && month > 0 && !isApproximate;
+}
+
+function isOfAncestor({ people }: Fact): boolean {
+  return people.some((id) => personOf(id).isDeceased === true);
+}
+
+function memoryOf(fact: Fact, { date, remainingDayCount }: Anniversary): Memory {
+  const { kind, people, place, year } = fact;
+  return { date, kind, people, place, remainingDayCount, trust: dateTrust(fact), year };
+}
+
+function upcomingMemories(now: Date): ReadonlyArray<Memory> {
+  return collectFacts()
+    .flatMap((fact) =>
+      hasFullDate(fact) && isOfAncestor(fact) ? [memoryOf(fact, nextAnniversary(now, fact))] : [],
+    )
+    .toSorted((one, other) => one.remainingDayCount - other.remainingDayCount);
+}
+
+function writtenFact(person: Person, kind: FactKind): WrittenFact {
+  switch (kind) {
+    case FactKind.BAPTISM:
+      return { proof: person.baptismProof, text: person.baptism };
+    case FactKind.BIRTH:
+      return { proof: person.birthProof, text: person.birth };
+    case FactKind.DEATH:
+      return { proof: person.deathProof, text: person.death };
+    case FactKind.MARRIAGE:
+      return { proof: person.marriageProof, text: person.marriage };
+  }
+}
+
+export type DateFilter = { group: DateGroup; kind: FactKind | null };
+
+export type FamilyDates = {
+  birthdays: ReadonlyArray<UpcomingBirthday>;
+  memories: ReadonlyArray<Memory>;
+};
+
+export type Memory = Anniversary & MemoryFact;
+
+type MemoryFact = {
+  kind: FactKind;
+  people: ReadonlyArray<string>;
+  place: string;
+  trust: DateTrust;
+  year: number;
+};
+
+type WrittenFact = { proof: Proof | undefined; text: string | undefined };

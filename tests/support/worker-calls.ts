@@ -43,11 +43,29 @@ export function environmentFor(store: MemoryStore, email: string): Environment {
   };
 }
 
-export function sendSuggestion(store: MemoryStore, body: JsonRecord): Promise<WorkerAnswer> {
-  return callWorker(store, 'POST', '/api/sugestoes', {
+export function review(store: MemoryStore, id: string, body: JsonRecord): Promise<WorkerAnswer> {
+  return sendJson(store, 'PATCH', `/api/sugestoes/${id}`, { ...body, email: ADMINISTRATOR_EMAIL });
+}
+
+export function sendJson(
+  store: MemoryStore,
+  method: string,
+  path: string,
+  { email = RELATIVE_EMAIL, ...body }: JsonMessage,
+): Promise<WorkerAnswer> {
+  return callWorker(store, method, path, {
     body: JSON.stringify(body),
+    email,
     headers: { 'content-type': 'application/json' },
   });
+}
+
+export function sendSuggestion(
+  store: MemoryStore,
+  body: JsonRecord,
+  email: string = RELATIVE_EMAIL,
+): Promise<WorkerAnswer> {
+  return sendJson(store, 'POST', '/api/sugestoes', { ...body, email });
 }
 
 export function listAt(value: unknown, key: string): ReadonlyArray<unknown> {
@@ -74,5 +92,9 @@ export type CallOptions = {
   headers?: Readonly<Record<string, string>>;
   isAdministrator?: boolean;
 };
+
+type JsonMessage = JsonRecord & MessageSender;
+
+type MessageSender = { email?: string };
 
 export type WorkerAnswer = { body: unknown; response: Response; text: string };

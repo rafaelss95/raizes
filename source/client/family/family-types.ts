@@ -64,6 +64,7 @@ export type Family = {
   startPersonId: string;
   surnames: ReadonlyArray<string>;
   updateText: string;
+  updates?: ReadonlyArray<FamilyUpdate>;
 };
 
 export type FamilyDocument = {
@@ -81,6 +82,17 @@ export type FamilyDocument = {
   thumbnail: string;
   title: string;
   year: string;
+};
+
+export type FamilyUpdate = {
+  authorId?: string;
+  createdAt: string;
+  detail?: string;
+  documentId?: string;
+  hypothesisId?: string;
+  id: string;
+  personId?: string;
+  title: string;
 };
 
 export type Hypothesis = {
@@ -106,6 +118,7 @@ export type Origin = {
 
 export type Person = {
   baptism?: string;
+  baptismProof?: Proof;
   birth?: string;
   birthProof?: Proof;
   children: ReadonlyArray<string>;
@@ -122,6 +135,7 @@ export type Person = {
   isPlaceholder?: boolean;
   links: ReadonlyArray<PersonLink>;
   marriage?: string;
+  marriageProof?: Proof;
   mother?: string;
   name: string;
   notes: ReadonlyArray<string>;

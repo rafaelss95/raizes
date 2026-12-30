@@ -94,6 +94,7 @@ export class ControlElement extends FakeElement {
     for (const child of this.children.toReversed()) {
       detach(child);
     }
+    this.scrollTop = 0;
     this.textContent = '';
     fillFromMarkup(this, markup, ControlElement.create);
   }

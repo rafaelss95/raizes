@@ -11,6 +11,7 @@
     "noImplicitReturns": true,
     "noUncheckedIndexedAccess": true,
     "paths": {
+      "#data/*": ["./data/*"],
       "#scripts/*": ["./scripts/*"],
       "#source/*": ["./source/*"],
       "#tests/*": ["./tests/*"]

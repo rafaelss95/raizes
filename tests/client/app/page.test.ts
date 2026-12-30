@@ -91,7 +91,7 @@ test('follows the back button to the person and the view before', () => {
 });
 
 test.each([
-  ['birthdays', 'birthdays-modal'],
+  ['dates', 'dates-modal'],
   ['document=book', 'document'],
   ['documents', 'documents-modal'],
   ['hypotheses', 'hypotheses-modal'],

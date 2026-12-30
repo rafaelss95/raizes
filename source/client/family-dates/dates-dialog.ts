@@ -1,3 +1,4 @@
+import type { DateFilter } from '#source/client/family-dates/family-dates';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import {
   closedWindow,
@@ -6,30 +7,38 @@ import {
   WindowName,
 } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
-import { birthdaysHtml } from '#source/client/birthdays/birthday-rows';
 import {
   closeDateForm,
   keepDigits,
   openDateForm,
   sendDate,
 } from '#source/client/birthdays/date-form';
-import { upcomingBirthdays } from '#source/client/birthdays/upcoming-birthdays';
 import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
+import { dateFiltersHtml, datesHtml } from '#source/client/family-dates/dates-html';
+import {
+  chosenGroup,
+  chosenKind,
+  DateGroup,
+  everyDate,
+  todayCount,
+} from '#source/client/family-dates/family-dates';
 import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { dropLeaves } from '#source/client/motion/falling-leaves';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { todayCountText } from '#source/client/texts/birthdays-texts';
 
 const LAST_ENTRANCE_IN_MILLISECONDS = 520;
 const LEAF_COUNT = 42;
 const PART_LENGTH = 2;
 const STEP_IN_MILLISECONDS = 45;
+const shown: ShownDates = { filter: everyDate };
 
-export function startBirthdays(): void {
-  const dialog = birthdaysDialog();
-  const list = birthdaysList();
-  registerPageActions({ openBirthdays });
-  registerWindow(WindowName.BIRTHDAYS, { close: closeBirthdays, open: openBirthdays });
+export function startDates(): void {
+  const dialog = datesDialog();
+  const list = datesList();
+  registerPageActions({ openDates });
+  registerWindow(WindowName.DATES, { close: closeDates, open: openDates });
   list.addEventListener('click', onListClick);
   list.addEventListener('input', ({ target }) => {
     if (target instanceof HTMLInputElement && target.closest('.date-fields') != null) {
@@ -42,13 +51,14 @@ export function startBirthdays(): void {
       sendDate(event.target);
     }
   });
-  startDismissal(dialog, closeBirthdays);
+  datesFilters().addEventListener('click', onFilterClick);
+  startDismissal(dialog, closeDates);
   announceToday(new Date());
 }
 
-export function closeBirthdays(): void {
-  birthdaysDialog().hidden = true;
-  closedWindow(WindowName.BIRTHDAYS);
+export function closeDates(): void {
+  datesDialog().hidden = true;
+  closedWindow(WindowName.DATES);
 }
 
 export function dayKey(date: Date): string {
@@ -58,23 +68,39 @@ export function dayKey(date: Date): string {
 }
 
 function announceToday(now: Date): void {
-  const birthdays = upcomingBirthdays(now);
-  const todayCount = birthdays.filter(({ remainingDayCount }) => remainingDayCount === 0).length;
-  if (todayCount === 0) {
+  const count = todayCount(now);
+  if (count === 0) {
     return;
   }
-  elementOf('menu-today', HTMLElement).textContent = todayCountText(todayCount);
+  elementOf('menu-today', HTMLElement).textContent = todayCountText(count);
   if (storedText(StorageKey.MENU) !== dayKey(now)) {
     elementOf('menu-button', HTMLElement).classList.add('news');
   }
 }
 
-function birthdaysDialog(): HTMLElement {
-  return elementOf('birthdays-modal', HTMLElement);
+function datesDialog(): HTMLElement {
+  return elementOf('dates-modal', HTMLElement);
 }
 
-function birthdaysList(): HTMLElement {
-  return elementOf('birthdays-body', HTMLElement);
+function datesFilters(): HTMLElement {
+  return elementOf('dates-filters', HTMLElement);
+}
+
+function datesList(): HTMLElement {
+  return elementOf('dates-body', HTMLElement);
+}
+
+function onFilterClick({ target }: Event): void {
+  const button = target instanceof Element ? target.closest('button') : null;
+  const group = Object.values(DateGroup).find((each) => each === button?.dataset.dateGroup);
+  const kind = Object.values(FactKind).find((each) => each === button?.dataset.dateKind);
+  if (group != null) {
+    showDates(chosenGroup(group));
+    datesFilters().querySelector<HTMLElement>(`[data-date-group="${group}"]`)?.focus();
+  } else if (kind != null) {
+    showDates(chosenKind(shown.filter, kind));
+    datesFilters().querySelector<HTMLElement>(`[data-date-kind="${kind}"]`)?.focus();
+  }
 }
 
 function onListClick({ target }: Event): void {
@@ -82,27 +108,26 @@ function onListClick({ target }: Event): void {
   const personId = button?.dataset.goToPerson;
   const missingId = button?.dataset.byDate;
   if (personId != null) {
-    closeBirthdays();
+    closeDates();
     pageAction('openPerson')(personId);
   } else if (missingId != null) {
-    openDateForm(birthdaysList(), missingId);
+    openDateForm(datesList(), missingId);
   } else if (button?.dataset.cancel != null && button.form != null) {
     closeDateForm(button.form);
   }
 }
 
-function openBirthdays(): void {
-  const dialog = birthdaysDialog();
-  const list = birthdaysList();
+function openDates(): void {
+  const dialog = datesDialog();
+  const list = datesList();
   dialog.hidden = false;
-  openedWindow(WindowName.BIRTHDAYS);
-  list.innerHTML = birthdaysHtml(new Date());
-  list.scrollTop = 0;
+  openedWindow(WindowName.DATES);
+  showDates(everyDate);
   if (isMotionReduced()) {
     return;
   }
   for (const [index, element] of list
-    .querySelectorAll('.today .figure, .month h3, .birthday')
+    .querySelectorAll('.today .figure, .memory, .month h3, .birthday')
     .entries()) {
     element.animate(
       [
@@ -118,7 +143,17 @@ function openBirthdays(): void {
     );
   }
   const box = dialog.querySelector<HTMLElement>('.list-box');
-  if (box != null && list.querySelector('.today') != null) {
+  if (box != null && list.querySelector('.figure') != null) {
     dropLeaves(box, LEAF_COUNT);
   }
 }
+
+function showDates(filter: DateFilter): void {
+  const now = new Date();
+  shown.filter = filter;
+  datesFilters().innerHTML = dateFiltersHtml(now, filter);
+  datesList().innerHTML = datesHtml(now, filter);
+  datesList().scrollTop = 0;
+}
+
+type ShownDates = { filter: DateFilter };

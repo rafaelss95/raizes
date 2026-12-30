@@ -1,15 +1,14 @@
-import type { JsonRecord } from '#source/infrastructure/json-values';
+import { callApi, jsonOptions, textOrNull } from '#source/client/app/api-client';
 import { accessTexts } from '#source/client/texts/access-texts';
-import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
-import { wireFields } from '#source/infrastructure/wire-format';
+import { valueAt } from '#source/infrastructure/json-values';
 
 const ACCESS_PATH = '/api/access';
 const EMAILS_PATH = '/api/access-emails';
 const VISITOR_WAIT_IN_MILLISECONDS = 4000;
 
 export async function canManageAccess(): Promise<boolean> {
-  const { body } = await callApi(ACCESS_PATH);
-  return valueAt(body, 'canManageAccess') === true;
+  const { isAdministrator } = await loadRole();
+  return isAdministrator;
 }
 
 export async function loadAccessEmails(): Promise<AccessList> {
@@ -27,6 +26,11 @@ export async function loadLinkedPersonId(): Promise<string | null> {
   const signal = AbortSignal.timeout(VISITOR_WAIT_IN_MILLISECONDS);
   const { body } = await callApi(ACCESS_PATH, { signal });
   return textOrNull(valueAt(body, 'personId'));
+}
+
+export async function loadRole(): Promise<RoleAnswer> {
+  const { body, failure } = await callApi(ACCESS_PATH);
+  return { failure, isAdministrator: valueAt(body, 'canManageAccess') === true };
 }
 
 export async function allowEmail(email: string, personId: string | null): Promise<AllowedAnswer> {
@@ -59,34 +63,8 @@ function accessEmails(entry: unknown): ReadonlyArray<AccessEmail> {
       ];
 }
 
-async function callApi(path: string, options: RequestInit = {}): Promise<ApiAnswer> {
-  try {
-    const response = await fetch(path, { ...options, redirect: 'manual' });
-    if (response.type === 'opaqueredirect') {
-      return { body: null, failure: accessTexts.sessionEnded };
-    }
-    const body = parsedJson(await response.text());
-    return response.ok && isRecord(body)
-      ? { body, failure: null }
-      : {
-          body: null,
-          failure: textOrNull(valueAt(body, wireFields.failure)) ?? accessTexts.failure,
-        };
-  } catch {
-    return { body: null, failure: accessTexts.failure };
-  }
-}
-
 function emailPath(email: string): string {
   return `${EMAILS_PATH}/${encodeURIComponent(email)}`;
-}
-
-function jsonOptions(method: string, body: JsonRecord): RequestInit {
-  return { body: JSON.stringify(body), headers: { 'content-type': 'application/json' }, method };
-}
-
-function textOrNull(value: unknown): string | null {
-  return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
 export type AccessEmail = {
@@ -101,4 +79,4 @@ type AccessList = { emails: ReadonlyArray<AccessEmail>; failure: string | null }
 
 type AllowedAnswer = { email: string; failure: string | null };
 
-type ApiAnswer = { body: unknown; failure: string | null };
+type RoleAnswer = { failure: string | null; isAdministrator: boolean };

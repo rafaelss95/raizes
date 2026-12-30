@@ -14,7 +14,7 @@ This guide covers local development, the encrypted files, the build, and the Clo
 
 The family data stays in this public repository encrypted with [git-crypt](https://github.com/AGWA/git-crypt). `.gitattributes` marks these paths with `filter=git-crypt diff=git-crypt`:
 
-- `data/**`, the family file that the page reads, the tree, and the research notes
+- `data/**`, the family file that the page reads, the research panel that only the Worker reads, the tree, and the research notes
 - `source/client/public/documents/**`, the pictures of documents
 - `toolkit.secret.json`, what the configuration of the toolkit cannot show
 
@@ -43,20 +43,62 @@ The build fails, and leaves no `dist` behind, in these cases:
 
 The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangler.json` names its entry, `source/infrastructure/worker.ts`, the `dist` folder, and the Workers KV namespace bound as `SUGESTOES`.
 
-| Route                        | Who                | What it does                                   |
-| ---------------------------- | ------------------ | ---------------------------------------------- |
-| `DELETE /api/sugestoes/<id>` | Administrator      | Deletes a suggestion and its files             |
-| `GET /api/anexos/<id>`       | Administrator      | Downloads a file sent with a suggestion        |
-| `GET /api/sugestoes`         | Administrator      | Lists the suggestions, the newest first        |
-| `PATCH /api/sugestoes/<id>`  | Administrator      | Changes the status of a suggestion             |
-| `POST /api/anexos`           | Signed in, limited | Stores a photo or a PDF of up to 10 MB         |
-| `POST /api/sugestoes`        | Signed in, limited | Stores a suggestion, at most 10 in ten minutes |
+| Route                              | Who                | What it does                                              |
+| ---------------------------------- | ------------------ | --------------------------------------------------------- |
+| `DELETE /api/sugestoes/<id>`       | Administrator      | Deletes a suggestion, its answers, and its files          |
+| `GET /api/anexos/<id>`             | Administrator      | Downloads a file sent with a suggestion                   |
+| `GET /api/notifications`           | Signed in          | Lists the notifications of the visitor and which are read |
+| `GET /api/own-suggestions`         | Signed in          | Lists what the visitor sent, with the answers             |
+| `GET /api/research`                | Administrator      | Lists the research branches and what was found            |
+| `GET /api/sugestoes`               | Administrator      | Lists the suggestions, the newest first                   |
+| `PATCH /api/sugestoes/<id>`        | Administrator      | Answers a suggestion, or asks who sent it                 |
+| `POST /api/anexos`                 | Signed in, limited | Stores a photo or a PDF of up to 10 MB                    |
+| `POST /api/notifications/read`     | Signed in          | Marks a notification as read or unread                    |
+| `POST /api/notifications/read-all` | Signed in          | Marks the listed notifications as read                    |
+| `POST /api/own-suggestions/<id>`   | Signed in, limited | Replies to the question about a suggestion                |
+| `POST /api/research/<branch>`      | Administrator      | Stores what was found for a branch of the research        |
+| `POST /api/sugestoes`              | Signed in, limited | Stores a suggestion, at most 10 in ten minutes            |
 
-The administrator sends the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
+An administrator is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
+
+## Suggestions and notifications
+
+An administrator reviews the suggestions in the page, and whoever sent one follows it there. An answer never changes the tree, because the family data is encrypted in this repository and enters the site with the build. An approved suggestion waits until someone changes `data/family.json`, and then the administrator marks it as added.
+
+The bell shows two kinds of news:
+
+- What changed in the tree, from the optional `updates` list of `data/family.json`. Each update has an `id`, a `createdAt`, and a `title`, and may have a `detail`, a `personId`, a `documentId`, or a `hypothesisId` to open, and the `authorId` of the person who should not see it as news.
+- Suggestions, answers, questions, and replies, which the Worker reads from Workers KV. Nobody is notified of what they did.
+
+Workers KV has no transactions, and the last write to a key wins. So two people never write the same key: each answer is a new key, `suggestion-event:<suggestion>:<moment>:<id>`, the last event gives the status, and each read mark is a new key of one e-mail, one moment, and one notification, where the latest choice counts, even when it arrives first.
+
+Marking all as read is also a new key, with everything read until that moment, and it deletes the older keys it replaces. The page counts the moment of each choice by the clock of the server. This keeps every change without a Durable Object or a database.
+
+The page asks for news when it opens, when the visitor opens the bell or comes back to the page after a minute, and every five minutes. A change takes up to about a minute to reach every location.
+
+## Family dates
+
+The dates window joins the birthdays of whoever is alive with the births, marriages, baptisms, and deaths of the ancestors, which `timeline-facts.ts` reads from the people of the tree. Only a full date enters.
+
+A date is proven when `baptismProof`, `birthProof`, `deathProof`, or `marriageProof` is `certificate`, `document`, or `original`. Any other date shows a mark and never counts as a date of today. The menu counts the birthdays and the proven dates of today, without the deaths, and the bell never tells a date.
+
+The window, the filters, and the list keep their size and place with every filter, so nothing moves under the finger.
+
+## Research panel
+
+Only an administrator sees the research panel. Its branches live in `data/research-panel.txt`, a JSON text that the build puts in the Worker and never in the page, because everyone who signs in receives `data/family.json`. `GET /api/research` answers only an administrator.
+
+Each branch has an `id`, a `name`, a `personId`, and the texts `consulted`, `known`, `missing`, `names`, `probable`, `proven`, `reason`, `record`, and `where`. With `isWaiting`, the branch has no clue to follow.
+
+What an administrator finds is a new key, `research-find:<branch>:<moment>:<id>`, and never changes the tree by itself. When the next publication reads a find, write its moment or a later one in `checkedAt`. When the find is in the tree, write it in `addedAt`, and the branch goes back to the search with its new record.
+
+## Book
+
+The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `suggestion`, and `tree-3d`. The others have none, such as `documents` and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `research`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `documents`, `notifications`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
 The page takes an unknown name or value out of the address without a new entry in the history, and opens as if it was not there. A visit to a path that does not exist goes to the first page. A missing picture or API path still answers with an error.
 
