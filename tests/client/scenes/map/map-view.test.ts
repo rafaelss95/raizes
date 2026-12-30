@@ -17,6 +17,7 @@ import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
 import { mapFamily } from '#tests/support/map-family';
 
 const LONG_ENOUGH = 3000;
+const NAME_STEP = 20;
 const PIN_PATTERN = /translate\((?<x>[\d.-]+)px, (?<y>[\d.-]+)px\)/u;
 
 function canvas(): FakeCanvas {
@@ -39,6 +40,10 @@ function pinLabels(): ReadonlyArray<string> {
 function pinPlace(pin: FakeElement): Point {
   const { x, y } = PIN_PATTERN.exec(pin.style.transform ?? '')?.groups ?? {};
   return { x: Number(x), y: Number(y) };
+}
+
+function pixelsIn(length = ''): number {
+  return Number(length.replace('px', ''));
 }
 
 function press(selector: string): void {
@@ -212,6 +217,16 @@ test('comes closer with the buttons and with two taps', () => {
   canvas().fire('wheel', { clientX: 500, clientY: 800, deltaY: 100 });
   vi.advanceTimersByTime(LONG_ENOUGH);
   expect(controlsMatching('.map-pin').length).toBeGreaterThan(0);
+});
+
+test('opens a place by a tap on its name', () => {
+  openMap('&era=since-1951');
+  const [pin] = controlsMatching('.map-pin');
+  expect.assert(pin != null);
+  const name = controlMatching('.map-pin .map-pin-name');
+  const { x, y } = pinPlace(pin);
+  tapAt({ x: x + pixelsIn(name.style.left) + NAME_STEP, y: y + pixelsIn(name.style.top) + 2 });
+  expect(controlOf('map-sheet').classList.contains('open')).toBe(true);
 });
 
 test('does not repeat the name of a place that is its own region', () => {

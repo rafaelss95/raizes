@@ -1,3 +1,4 @@
+import type { Point } from '#source/client/motion/curves';
 import type { CanvasFrame } from '#source/client/scenes/camera/canvas-frame';
 import type { PlaceGroup } from '#source/client/scenes/map/map-types';
 import { elementOf } from '#source/client/page/dom';
@@ -7,7 +8,16 @@ import { mapCopy } from '#source/client/texts/map-texts';
 
 const EDGE_IN_PIXELS = 4;
 const NAME_HEIGHT_IN_PIXELS = 18;
+const nameBounds = new Map<string, Bounds>();
 const pins = new Map<string, HTMLButtonElement>();
+
+export function pinWithNameAt({ x, y }: Point): string | null {
+  const [found = null] =
+    [...nameBounds].find(
+      ([, { bottom, left, right, top }]) => x >= left && x <= right && y >= top && y <= bottom,
+    ) ?? [];
+  return found;
+}
 
 export function placePins(
   frame: CanvasFrame,
@@ -23,6 +33,7 @@ export function placePins(
   }));
   const { context } = frame;
   context.font = boldSerifFont(13.5);
+  nameBounds.clear();
   for (const group of groups) {
     const pin = pins.get(group.key) ?? newPin(group.key);
     if (pin.parentElement !== layer) {
@@ -31,6 +42,7 @@ export function placePins(
     const name = namePlace(frame, group, { ...look, taken });
     if (name != null) {
       taken.push(name.bounds);
+      nameBounds.set(group.key, name.bounds);
     }
     dressPin(pin, group, { name, ...look });
   }

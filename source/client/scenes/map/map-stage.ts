@@ -18,7 +18,7 @@ import { chosenPersonId, chosenPlaceId } from '#source/client/scenes/map/map-cho
 import { drawLand, drawNames, drawScale } from '#source/client/scenes/map/map-drawing';
 import { groupPlaces } from '#source/client/scenes/map/map-groups';
 import { personPlaces, travelLegs, travelStops } from '#source/client/scenes/map/map-people';
-import { placePins } from '#source/client/scenes/map/map-pins';
+import { pinWithNameAt, placePins } from '#source/client/scenes/map/map-pins';
 import { drawRoutes, mapRoutes } from '#source/client/scenes/map/map-routes';
 
 const CLOSE_INSET_IN_PIXELS = 44;
@@ -89,7 +89,7 @@ export function groupAt({ x, y }: Point): PlaceGroup | null {
   return nearest != null &&
     distanceTo(nearest) <= Math.max(TAP_REACH_IN_PIXELS, nearest.diameter / 2 + 4)
     ? nearest
-    : null;
+    : groupWithKey(pinWithNameAt({ x, y }) ?? undefined);
 }
 
 export function groupWithKey(key: string | undefined): PlaceGroup | null {
