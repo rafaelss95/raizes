@@ -116,9 +116,10 @@ async function keepChange(
   for (const id of ids) {
     state.saving.set(id, mark);
   }
-  const isClockKnown =
-    state.clockDifference != null || (await (state.loading ?? refreshNotifications()));
-  const isSaved = isClockKnown && (await save(nextMoment()));
+  if (state.clockDifference == null) {
+    await (state.loading ?? refreshNotifications());
+  }
+  const isSaved = state.clockDifference != null && (await save(nextMoment()));
   for (const id of ids.filter((savedId) => state.saving.get(savedId) === mark)) {
     state.saving.delete(id);
   }

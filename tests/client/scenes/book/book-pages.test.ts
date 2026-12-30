@@ -64,6 +64,11 @@ async function writtenPages(
   return pageTexts(bytes);
 }
 
+function loseTheCanvasOnDocuments(_share: number, text: string): Promise<void> {
+  FakeCanvas.picture = text === documentPhrase(0) ? null : tinyJpeg();
+  return Promise.resolve();
+}
+
 beforeEach(() => {
   showProgress.mockClear();
 });
@@ -187,6 +192,12 @@ test('goes on without an image that does not open', async () => {
   expect(pages.at(-1)).toContain('Sample text');
   const book = await createdBook(new Set([BookPart.DOCUMENTS]), showProgress);
   expect(book.missingSheetCount).toBe(1);
+});
+
+test('goes on when an image opens but cannot be drawn', async () => {
+  await writtenPages(new Set([BookPart.INDEX]));
+  const book = await createdBook(new Set([BookPart.DOCUMENTS]), loseTheCanvasOnDocuments);
+  expect(book.missingSheetCount).toBe(sampleDocument.sheets.length);
 });
 
 test('breaks a word longer than the line', async () => {
