@@ -11,3 +11,7 @@ export function isFanView(): boolean {
 export function isGenerationsView(): boolean {
   return viewState.view === ViewId.GENERATIONS;
 }
+
+export function isMapView(): boolean {
+  return viewState.view === ViewId.MAP;
+}

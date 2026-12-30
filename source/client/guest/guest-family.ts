@@ -8,6 +8,7 @@ import type {
 } from '#source/client/family/family-types';
 import type { TextCheck } from '#source/client/guest/private-texts';
 import { LifeFact, Proof } from '#source/client/family/family-types';
+import { knownPlace } from '#source/client/family/known-places';
 import { openDocuments } from '#source/client/guest/open-documents';
 import { livingPeople, privateTextCheck, strangerCheck } from '#source/client/guest/private-texts';
 
@@ -47,6 +48,9 @@ export function guestFamily(family: Family): Family {
   const placeIds = [
     people.map(({ origin }) => origin?.placeId),
     meetings.map(({ placeId }) => placeId),
+    people.flatMap(({ places = [] }) =>
+      places.map(({ place }) => knownPlace(family.places, place)?.placeId),
+    ),
   ].flat();
   return {
     branches: family.branches,

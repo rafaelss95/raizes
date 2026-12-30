@@ -1,5 +1,6 @@
 import { updateAddress } from '#source/client/app/address';
 import { viewState, ViewId } from '#source/client/app/view-state';
+import { renderMap } from '#source/client/scenes/map/map-view';
 import { renderCanopy } from '#source/client/tree/canopy';
 import { updateHighlight } from '#source/client/tree/highlight';
 import { renderFamily } from '#source/client/views/family-view';
@@ -32,6 +33,9 @@ export function render(shouldRefit: boolean): void {
       break;
     case ViewId.LINES:
       renderCanopy(shouldRefit);
+      break;
+    case ViewId.MAP:
+      renderMap();
       break;
   }
   updateAddress();

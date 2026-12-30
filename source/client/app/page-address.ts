@@ -1,8 +1,9 @@
 import type { OpenWindows } from '#source/client/app/open-windows';
+import type { MapSheet } from '#source/client/app/view-state';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { openWindows } from '#source/client/app/open-windows';
 import { currentStartPersonId } from '#source/client/app/start-person';
-import { Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { MapEra, MapSheetKind, Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR, windowsIn } from '#source/client/app/window-address';
 import { allBranchIds } from '#source/client/family/branches';
 import { family, isKnownPerson } from '#source/client/family/family-store';
@@ -11,6 +12,7 @@ import { Proof } from '#source/client/family/family-types';
 enum AddressKey {
   BRANCHES = 'branches',
   DETAILS = 'details',
+  ERA = 'era',
   LEGEND = 'legend',
   PERSON = 'person',
   REACH = 'reach',
@@ -23,8 +25,11 @@ const INDEXED_FILTER = 'indexed';
 const legendFilters = new Set(['deceased', 'family', 'green', INDEXED_FILTER]);
 
 export function addressOf(state: AddressState): string {
-  const { branches, hasDetails, legendFilter, personId, reach, rootId, view, windows } = state;
+  const { branches, hasDetails, legendFilter, mapEra, mapSheet } = state;
+  const { personId, reach, rootId, view, windows } = state;
+  const isMap = view === ViewId.MAP;
   const isEveryBranch = branches.length === allBranchIds().length;
+  const addressedSheet = isMap && mapSheet != null ? [[mapSheet.kind, mapSheet.id] as const] : [];
   const entries = [
     [AddressKey.VIEW, view],
     [AddressKey.PERSON, personId],
@@ -33,11 +38,14 @@ export function addressOf(state: AddressState): string {
     [AddressKey.REACH, reach === DEFAULT_REACH ? null : reach],
     [AddressKey.BRANCHES, isEveryBranch ? null : branches.join(VALUE_SEPARATOR)],
     [AddressKey.LEGEND, legendFilter],
-    ...windows,
+    [AddressKey.ERA, isMap && mapEra !== MapEra.ALL ? mapEra : null],
+    ...addressedSheet,
   ] as const;
-  const parameters = entries.flatMap(([key, value]) =>
-    value == null ? [] : [value.length === 0 ? key : `${key}=${encodedValue(value)}`],
-  );
+  const parameters = [entries, [...windows]]
+    .flat()
+    .flatMap(([key, value]) =>
+      value == null ? [] : [value.length === 0 ? key : `${key}=${encodedValue(value)}`],
+    );
   return `?${parameters.join('&')}`;
 }
 
@@ -46,14 +54,19 @@ export function addressState(search: string): AddressState {
   const rootId = parameters.get(AddressKey.START);
   const personId = parameters.get(AddressKey.PERSON);
   const reach = parameters.get(AddressKey.REACH);
+  const era = parameters.get(AddressKey.ERA);
+  const view = viewIn(parameters.get(AddressKey.VIEW));
+  const isMap = view === ViewId.MAP;
   return {
     branches: branchesIn(parameters.get(AddressKey.BRANCHES)),
     hasDetails: parameters.has(AddressKey.DETAILS),
     legendFilter: legendIn(parameters.get(AddressKey.LEGEND)),
+    mapEra: Object.values(MapEra).find((option) => isMap && option === era) ?? MapEra.ALL,
+    mapSheet: isMap ? mapSheetIn(parameters) : null,
     personId: isKnownPerson(personId) ? personId : null,
     reach: Object.values(Reach).find((option) => option === reach) ?? DEFAULT_REACH,
     rootId: isKnownPerson(rootId) ? rootId : currentStartPersonId(),
-    view: viewIn(parameters.get(AddressKey.VIEW)),
+    view,
     windows: windowsIn(parameters),
   };
 }
@@ -103,6 +116,27 @@ function legendIn(text: string | null): string | null {
   return text != null && isInUse && legendFilters.has(text) ? text : null;
 }
 
+function isMapSheet({ id, kind }: MapSheet): boolean {
+  switch (kind) {
+    case MapSheetKind.OFF_MAP:
+      return id.length === 0;
+    case MapSheetKind.PLACE:
+      return Object.hasOwn(family().places, id);
+    case MapSheetKind.PLACES:
+      return id.length === 0;
+    case MapSheetKind.ROUTE:
+      return isKnownPerson(id);
+  }
+}
+
+function mapSheetIn(parameters: URLSearchParams): MapSheet | null {
+  const sheets = Object.values(MapSheetKind).flatMap((kind) => {
+    const id = parameters.get(kind);
+    return id == null ? [] : [{ id, kind }];
+  });
+  return sheets.find((sheet) => isMapSheet(sheet)) ?? null;
+}
+
 function viewIn(text: string | null): ViewId {
   const views = Object.values(ViewId);
   return (
@@ -116,6 +150,8 @@ export type AddressState = {
   branches: ReadonlyArray<string>;
   hasDetails: boolean;
   legendFilter: string | null;
+  mapEra: MapEra;
+  mapSheet: MapSheet | null;
   personId: string | null;
   reach: Reach;
   rootId: string;

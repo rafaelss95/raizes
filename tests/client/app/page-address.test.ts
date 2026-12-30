@@ -8,18 +8,21 @@ import {
   shownPersonId,
 } from '#source/client/app/page-address';
 import { loadStartPerson } from '#source/client/app/start-person';
-import { Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { MapEra, MapSheetKind, Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
+import { sceneFamily } from '#tests/support/scene-family';
 
 const allBranches = ['lago', 'bosque'];
 const defaults: AddressState = {
   branches: allBranches,
   hasDetails: false,
   legendFilter: null,
+  mapEra: MapEra.ALL,
+  mapSheet: null,
   personId: null,
   reach: Reach.DIRECT,
   rootId: 'child',
@@ -62,11 +65,33 @@ test.each<ChangedAddress>([
   expect(addressState(search)).toStrictEqual(state);
 });
 
+test.each<ChangedAddress>([
+  { changes: { mapEra: MapEra.OLDEST }, search: '?view=map&era=until-1800' },
+  {
+    changes: { mapSheet: { id: 'harbor', kind: MapSheetKind.PLACE } },
+    search: '?view=map&place=harbor',
+  },
+  { changes: { mapSheet: { id: '', kind: MapSheetKind.PLACES } }, search: '?view=map&places' },
+  { changes: { mapSheet: { id: '', kind: MapSheetKind.OFF_MAP } }, search: '?view=map&off-map' },
+  {
+    changes: { mapSheet: { id: 'aunt', kind: MapSheetKind.ROUTE } },
+    search: '?view=map&route=aunt',
+  },
+])('writes and reads $search of the map', ({ changes, search }) => {
+  setFamily(sceneFamily);
+  const state = { ...defaults, view: ViewId.MAP, ...changes };
+  expect(addressOf(state)).toBe(search);
+  expect(addressState(search)).toStrictEqual(state);
+  expect(addressOf({ ...state, view: ViewId.FAN })).toBe('?view=fan');
+});
+
 test('keeps every value in a round trip', () => {
   const state: AddressState = {
     branches: ['bosque'],
     hasDetails: true,
     legendFilter: 'deceased',
+    mapEra: MapEra.ALL,
+    mapSheet: null,
     personId: 'grandmother',
     reach: Reach.COMPLETE,
     rootId: 'mother',
@@ -82,6 +107,8 @@ test('escapes what an address does not accept', () => {
 
 test.each([
   '?view=spiral',
+  '?era=until-1800',
+  '?places',
   '?person=stranger',
   '?start=stranger',
   '?reach=everyone',
@@ -93,6 +120,16 @@ test.each([
   '',
 ])('ignores the unknown value of "%s"', (search) => {
   expect(addressState(search)).toStrictEqual(defaults);
+});
+
+test.each([
+  '?view=map&era=yesterday',
+  '?view=map&place=nowhere',
+  '?view=map&place=constructor',
+  '?view=map&places=2',
+  '?view=map&route=stranger',
+])('ignores the unknown value of "%s" on the map', (search) => {
+  expect(addressState(search)).toStrictEqual({ ...defaults, view: ViewId.MAP });
 });
 
 test('keeps the known branches, in the order of the family', () => {
