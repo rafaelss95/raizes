@@ -153,6 +153,8 @@ export const SAMPLE_MARKUP = `
   <button data-element="history-close" data-dismiss></button>
   <div data-element="history-body" class="dialog-body"></div>
 </div>
+<div data-element="people-modal" class="suggestion-modal" hidden></div>
+<div data-element="photo-modal" class="suggestion-modal" hidden></div>
 <div data-element="questions-modal" class="suggestion-modal" hidden>
   <div data-element="questions-head"></div>
   <button data-element="questions-close" data-dismiss></button>

@@ -150,6 +150,7 @@ export type Person = {
   death?: string;
   deathProof?: Proof;
   details?: ReadonlyArray<PersonDetail>;
+  familyParent?: string;
   father?: string;
   formerSpouses?: ReadonlyArray<string>;
   generation: number;

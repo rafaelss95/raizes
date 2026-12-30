@@ -1,0 +1,61 @@
+.people-count {
+  align-items: center;
+  display: flex;
+  font-size: var(--font-size-14);
+  justify-content: space-between;
+  min-height: 2rem;
+}
+
+.people-count button {
+  color: var(--accent);
+  cursor: pointer;
+  min-height: 2rem;
+  padding: 0 var(--space-4);
+}
+
+.people-count button:active {
+  opacity: 0.7;
+}
+
+.people-count p {
+  color: var(--text-soft);
+}
+
+.people-filters {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.people-filters .select-button {
+  border: 0.0625rem solid var(--people-filter-border, var(--border));
+  height: 2.75rem;
+  padding: 0 var(--space-30) 0 var(--space-12);
+}
+
+.people-filters [data-filtered='true'] {
+  --people-filter-border: var(--accent);
+}
+
+.people-modal {
+  --dialog-body-top: var(--space-8);
+}
+
+.people-modal .dialog-body {
+  flex: auto;
+}
+
+.people-row {
+  --monogram-font-size: var(--font-size-15);
+  --monogram-size: 2.75rem;
+  align-items: center;
+  color: var(--text);
+}
+
+.people-tools {
+  border-bottom: 0.0625rem solid var(--border-soft);
+  display: grid;
+  flex: none;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16) var(--space-4);
+}

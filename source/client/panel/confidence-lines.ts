@@ -5,10 +5,16 @@ import { currentViewerId } from '#source/client/app/viewer';
 import { isGuest, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { linkDoubt, parentsNote } from '#source/client/family/link-doubt';
-import { isWeakLink, LinkLevel, parentageLevel } from '#source/client/family/link-level';
+import {
+  isWeakLinkBetween,
+  LinkLevel,
+  parentageLevel,
+  parentLevel,
+} from '#source/client/family/link-level';
+import { parentSide } from '#source/client/family/link-words';
 import { firstName } from '#source/client/family/names';
 import { provenPath } from '#source/client/family/proven-path';
-import { byGender } from '#source/client/family/relatives';
+import { byGender, parentIds } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { proofText } from '#source/client/panel/facts';
@@ -30,9 +36,24 @@ function isRecordOf(source: string, record: string): boolean {
   return rest.length > 0 && !NAME_GOES_ON_PATTERN.test(rest.join(record));
 }
 
-function levelHtml(id: string, level: LinkLevel): string {
-  const line = isWeakLink(id) ? 'dashed-line' : 'solid-line';
-  return `<div class="link-level"><span class="${line}" aria-hidden="true"></span><b>${confidenceTexts.levels[level]}</b></div>`;
+function levelHtml(isProbable: boolean, words: string): string {
+  const line = isProbable ? 'dashed-line' : 'solid-line';
+  return `<div class="link-level"><span class="${line}" aria-hidden="true"></span><b>${words}</b></div>`;
+}
+
+function levelsHtml(person: Person, level: LinkLevel): string {
+  const { familyParent, id } = person;
+  if (familyParent == null || level !== LinkLevel.PROBABLE) {
+    return levelHtml(level === LinkLevel.PROBABLE, confidenceTexts.levels[level]);
+  }
+  return parentIds(id)
+    .map((parentId) => {
+      const own = parentLevel(parentId, id) ?? level;
+      const words = confidenceTexts.levels[own];
+      const line = confidenceTexts.parentLevel(parentSide(id, parentId), words);
+      return levelHtml(own === LinkLevel.PROBABLE, line);
+    })
+    .join('');
 }
 
 function parentageLines(person: Person): ReadonlyArray<string> {
@@ -48,7 +69,7 @@ function parentageLines(person: Person): ReadonlyArray<string> {
           reasonHtml(confidenceTexts.why, doubt.reason),
           doubt.missing.length === 0 ? '' : reasonHtml(confidenceTexts.missing, doubt.missing),
         ].join('');
-  return [detailLineHtml(confidenceTexts.heading, `${levelHtml(person.id, level)}${reasons}`)];
+  return [detailLineHtml(confidenceTexts.heading, `${levelsHtml(person, level)}${reasons}`)];
 }
 
 function parentageProofText(proof: Proof): string {
@@ -80,9 +101,9 @@ function pathLines(id: string): ReadonlyArray<string> {
     startId === viewerId
       ? confidenceTexts.pathToViewer
       : confidenceTexts.pathTo(firstName(startId));
-  const weak = links.filter(({ childId }) => isWeakLink(childId));
+  const weak = links.filter(({ childId, parentId }) => isWeakLinkBetween(parentId, childId));
   const familyCount = links.filter(
-    ({ childId }) => parentageLevel(childId) === LinkLevel.FAMILY,
+    ({ childId, parentId }) => parentLevel(parentId, childId) === LinkLevel.FAMILY,
   ).length;
   const count =
     weak.length === 0

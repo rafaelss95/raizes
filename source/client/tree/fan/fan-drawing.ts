@@ -5,7 +5,7 @@ import { isViewer } from '#source/client/app/viewer';
 import { shortCardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { kinshipLabel } from '#source/client/family/kinship';
-import { isWeakLink } from '#source/client/family/link-level';
+import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { weakLinkWords } from '#source/client/family/link-words';
 import { firstName } from '#source/client/family/names';
 import { escapedHtml } from '#source/client/page/dom';
@@ -109,7 +109,7 @@ function sliceHtml(layout: FanLayout, sector: FanSector): string {
 
 function weakLinkHtml(layout: FanLayout, sector: FanSector): string | null {
   const { childId, endAngle, id, ring, startAngle } = sector;
-  if (id == null || childId == null || !isWeakLink(childId)) {
+  if (id == null || childId == null || !isWeakLinkBetween(id, childId)) {
     return null;
   }
   const distance = (layout.radius[ring - 1] ?? 0) + EDGE_GAP_IN_PIXELS;

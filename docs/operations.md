@@ -45,11 +45,14 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 
 | Route                              | Who                | What it does                                              |
 | ---------------------------------- | ------------------ | --------------------------------------------------------- |
+| `DELETE /api/person-photos/<id>`   | That person        | Removes the photo of a person                             |
 | `DELETE /api/sugestoes/<id>`       | Administrator      | Deletes a suggestion, its answers, and its files          |
 | `GET /api/anexos/<id>`             | Administrator      | Downloads a file sent with a suggestion                   |
 | `GET /api/email-news`              | Signed in          | Says whether the e-mail summary is available and on       |
 | `GET /api/notifications`           | Signed in          | Lists the notifications of the visitor and which are read |
 | `GET /api/own-suggestions`         | Signed in          | Lists what the visitor sent, with the answers             |
+| `GET /api/person-photos`           | Family             | Lists who has a photo, with the version of each one       |
+| `GET /api/person-photos/<id>`      | Family             | Sends the photo of a person                               |
 | `GET /api/research`                | Administrator      | Lists what was found and waits for the tree               |
 | `GET /api/sugestoes`               | Administrator      | Lists the suggestions, the newest first                   |
 | `GET /api/tree-changes`            | Signed in          | Lists the changes that are in the tree                    |
@@ -65,6 +68,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `POST /api/research/<question>`    | Administrator      | Stores what was found for a question                      |
 | `POST /api/sugestoes`              | Signed in, limited | Stores a suggestion, at most 10 in ten minutes            |
 | `POST /api/tree-changes`           | Administrator      | Changes the tree, also from an approved suggestion        |
+| `PUT /api/person-photos/<id>`      | That person        | Stores the photo of a person, at most 40 in ten minutes   |
 
 An administrator is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
 
@@ -160,6 +164,8 @@ The person sheet, the tree, and the fan say how sure each link between a person 
 
 The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. In a probable link, that note tells why and ends with what is missing, after `Falta:`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
 
+When the family confirms only one of two parents, `familyParent` has the id of that parent: the link to the other one stays probable, and only that link gets a dashed line.
+
 The sheet also lists what is still to confirm about a person: a date, a full name, or the name before marriage. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt. The way to the visitor follows the links with the fewest probable ones and lists those. A dashed line and a small label mark every probable link, and the legend explains them. Screen readers hear the level too.
 
 A guest does not see the level of a link whose child is alive.
@@ -198,6 +204,20 @@ A line joins the pages of a part above its name and its page count. A touch on a
 
 `BookWriter` lays out the pages and hands each stroke to a press. `PdfPress` writes the PDF, and `SamplePress` keeps the strokes to draw a page on a canvas. Both measure the text in the same way, so the page counts and the pages of the first screen, small and large, are the ones of the PDF, without creating it. The leather cover comes from `cover-sheet.ts` in all of them.
 
+## People
+
+The window `?people` lists everyone in the tree by name. Its value holds the filters, separated by commas: a branch, `living` or `deceased`, a level of `LinkLevel`, and `no-date`, `no-document`, or `no-photo`. A guest does not have the filter of what is missing. What a person types in the search does not go into the address.
+
+## Photos of people
+
+Each person has at most one photo, and `?photo=<person>` shows or changes it. The Worker accepts a photo, or its removal, only from the e-mail linked to that person in the access window, or from an administrator. An e-mail without a link changes no photo. The page hides the buttons, but the Worker decides.
+
+The device crops the photo and sends a JPEG of 640 by 640 pixels. The Worker refuses anything else, or more than 400 kB, and takes out the segments that may tell where and when it was taken.
+
+The photo stays in Workers KV as `person-photo:<person>`, and never in this repository. Its metadata holds a version, which is part of the address, so the browser keeps a photo for a week and still shows a new one at once.
+
+A guest receives no photo, not even of who died: the Worker answers 403 to the list and to each photo. The initials stay under the photo, and appear when there is none or when it does not load. The book, the shared picture, and the 3D tree use only the initials.
+
 ## Home screen app
 
 The page opens as an app from the home screen of a phone. The build writes `manifest.webmanifest`, and the page asks for it with credentials, because Cloudflare Access answers any other request with the sign-in page.
@@ -228,7 +248,9 @@ Other spellings from `searchNames` go in a note and not as names, because some o
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `dates`, `export`, `history`, `notifications`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `dates`, `export`, `history`, `notifications`, and `timeline`.
+
+`source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
 The map writes what it shows under names of its own: `era` for the years, `place` for one place, `route` for the path of one person, and `places` and `off-map` for its two lists. A place needs an entry in `places` of `data/family.json`, with its position, before the map can show it. A city that has none leaves its events off the map.
 
@@ -285,6 +307,7 @@ The build writes two pages: `dist/index.html` for the family and `dist/guest/ind
 The Worker gives a guest only the second page, the scripts, styles, and icons, and the pictures of documents that `source/client/guest/open-documents.ts` lists. Every other file answers 404, and every route of the API but `GET /api/access` answers 403.
 
 - Someone alive appears with the name and the place in the tree, and nothing else.
+- Nobody appears with a photo, alive or not.
 - A text about someone who died is left out when it names someone alive, a person outside the tree in a recent generation, or a personal number.
 - A document appears only when its picture was reviewed and listed, and nobody alive is in it. A new document stays hidden from guests until someone reads the whole picture and adds its id to the list.
 

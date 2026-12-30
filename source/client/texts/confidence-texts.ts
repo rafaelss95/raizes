@@ -1,4 +1,5 @@
 import type { GenderWords } from '#source/client/family/relatives';
+import { FamilySide } from '#source/client/family/family-types';
 import { LinkLevel } from '#source/client/family/link-level';
 
 const DOUBT_PATTERN = /^(?<reason>.*?)(?:\s*\bFalta:? (?<missing>.+))?$/su;
@@ -6,6 +7,10 @@ const END_PATTERN = /[.!?]$/u;
 const PARENTS_NOTE_PATTERN = /^Os pais\b/u;
 const REPEATED_LEVEL_PATTERN = /^Os pais(?: del[ae])? são prováveis\. /u;
 const childOf: GenderWords = { feminine: 'filha', masculine: 'filho', neutral: 'filho(a)' };
+const parentWords = {
+  [FamilySide.FATHER]: { link: 'parentesco com o pai', name: 'Pai' },
+  [FamilySide.MOTHER]: { link: 'parentesco com a mãe', name: 'Mãe' },
+} satisfies Record<FamilySide, ParentWords>;
 export const confidenceTexts = {
   birthSourcesOf: (name: string): ReadonlyArray<string> =>
     ['nascimento', 'batismo'].map((record) => `${record} de ${name}`.toLowerCase()),
@@ -41,7 +46,11 @@ export const confidenceTexts = {
   linkBetween: (child: string, word: string, parent: string): string =>
     `${child}, ${word} de ${parent}`,
   missing: 'Falta',
+  parentLevel: (side: FamilySide, level: string): string =>
+    `${parentWords[side].name}: ${level.toLowerCase()}`,
   parentage: (level: string): string => `parentesco: ${level.toLowerCase()}`,
+  parentageOf: (side: FamilySide, level: string): string =>
+    `${parentWords[side].link}: ${level.toLowerCase()}`,
   pathTo: (name: string): string => `Caminho até ${name}`,
   pathToViewer: 'Caminho até você',
   provenPath: (documentCount: number, familyCount: number): string => {
@@ -67,3 +76,5 @@ function asSentence(text: string): string {
 }
 
 export type Doubt = { missing: string; reason: string };
+
+type ParentWords = { link: string; name: string };

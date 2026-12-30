@@ -13,6 +13,8 @@ export enum WindowName {
   KINSHIP = 'kinship',
   NOTIFICATIONS = 'notifications',
   OPENING = 'opening',
+  PEOPLE = 'people',
+  PHOTO = 'photo',
   QUESTIONS = 'questions',
   SEARCH = 'search',
   SHARE = 'share',

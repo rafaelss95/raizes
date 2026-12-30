@@ -7,9 +7,14 @@ export function familyProblems({ people }: Family): ReadonlyArray<string> {
     const place = `Person ${String(index + 1)} of the family data`;
     return [
       hasUnexplainedParents(person) ? `${place} has probable parents without a reason` : [],
+      hasStrangeParent(person) ? `${place} has a family parent who is no parent` : [],
       hasUnexplainedPlace(person) ? `${place} has a probable place without a reason` : [],
     ].flat();
   });
+}
+
+function hasStrangeParent({ familyParent, father, mother }: Person): boolean {
+  return familyParent != null && ![father, mother].includes(familyParent);
 }
 
 function hasUnexplainedParents(person: Person): boolean {

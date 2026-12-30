@@ -6,6 +6,7 @@ import {
   isWeakLinkBetween,
   LinkLevel,
   parentageLevel,
+  parentLevel,
 } from '#source/client/family/link-level';
 import { weakLinkWords } from '#source/client/family/link-words';
 import { familyWith } from '#tests/support/linked-family';
@@ -45,6 +46,14 @@ test('marks only the link of a child to a parent', () => {
   expect(isWeakLinkBetween('father', 'child')).toBe(true);
   expect(isWeakLinkBetween('child', 'child')).toBe(false);
   expect(isWeakLinkBetween('mother', 'aunt')).toBe(false);
+});
+
+test('keeps the parent the family confirms apart from the probable one', () => {
+  setFamily(familyWith({ child: { familyParent: 'mother', parentageProof: Proof.PROBABLE } }));
+  expect(parentLevel('mother', 'child')).toBe(LinkLevel.FAMILY);
+  expect(isWeakLinkBetween('mother', 'child')).toBe(false);
+  expect(isWeakLinkBetween('father', 'child')).toBe(true);
+  expect(weakLinkWords('child')).toBe('parentesco com o pai: provável');
 });
 
 test('tells a guest nothing about the link of someone alive', () => {

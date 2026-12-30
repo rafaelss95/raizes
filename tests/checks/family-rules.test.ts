@@ -17,6 +17,13 @@ test('refuses probable parents and places without a reason, and names nobody', (
   ]);
 });
 
+test('refuses a confirmed parent who is not a parent', () => {
+  expect(problemsWith({ familyParent: 'aunt' })).toStrictEqual([
+    'Person 1 of the family data has a family parent who is no parent',
+  ]);
+  expect(problemsWith({ familyParent: 'mother' })).toStrictEqual([]);
+});
+
 test('takes what tells its reason', () => {
   const notes = ['Os pais são prováveis. Só um indício.'];
   const places = [{ ...place, reason: 'Só um indício.' }];

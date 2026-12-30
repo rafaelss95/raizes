@@ -131,6 +131,97 @@
   </div>
 </div>
 <div
+  aria-labelledby="people-title"
+  aria-modal="true"
+  class="family-dialog list-dialog people-modal steady-modal suggestion-modal"
+  data-element="people-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="people-title">{page.people}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="people-tools">
+      <input
+        aria-labelledby="people-search-label"
+        autocomplete="off"
+        class="start-search"
+        data-element="people-search"
+        data-page-placeholder="{page.peopleSearch}"
+        type="search"
+      />
+      <span hidden id="people-search-label">{page.peopleSearch}</span>
+      <div class="people-filters" data-element="people-filters"></div>
+      <div class="people-count">
+        <p aria-live="polite" data-element="people-count"></p>
+        <button data-clear-filters data-element="people-clear" hidden type="button">
+          {page.mapClear}
+        </button>
+      </div>
+    </div>
+    <div class="dialog-body people-body" data-element="people-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="photo-title"
+  aria-modal="true"
+  class="family-dialog list-dialog photo-modal suggestion-modal"
+  data-element="photo-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="photo-title">{page.photo}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body photo-body" data-element="photo-body"></div>
+    <div data-element="photo-foot"></div>
+  </div>
+</div>
+<div
   aria-describedby="confirm-text"
   aria-labelledby="confirm-title"
   aria-modal="true"

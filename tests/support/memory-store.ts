@@ -25,7 +25,10 @@ export function memoryStore(): MemoryStore {
       const entry = entries.get(key);
       return entry == null
         ? { metadata: null, value: null }
-        : { metadata: entry.options?.metadata ?? null, value: new Response(entry.text).body };
+        : {
+            metadata: entry.options?.metadata ?? null,
+            value: new Response(entry.bytes ?? entry.text).body,
+          };
     },
     list: async ({ cursor, prefix }: ListOptions): Promise<KeyPage> => {
       await Promise.resolve();
@@ -42,11 +45,12 @@ export function memoryStore(): MemoryStore {
     },
     put: async (
       key: string,
-      value: ReadableStream | string,
+      value: ArrayBuffer | ReadableStream | string,
       options?: PutOptions,
     ): Promise<void> => {
-      const text = typeof value === 'string' ? value : await new Response(value).text();
-      entries.set(key, options == null ? { text } : { options, text });
+      const bytes = await new Response(value).arrayBuffer();
+      const text = new TextDecoder().decode(bytes);
+      entries.set(key, options == null ? { text } : { bytes, options, text });
     },
   };
 }
@@ -55,4 +59,4 @@ type MemoryEntries = { entries: Map<string, StoredEntry> };
 
 export type MemoryStore = KeyValueStore & MemoryEntries;
 
-type StoredEntry = { options?: PutOptions; text: string };
+type StoredEntry = { bytes?: ArrayBuffer; options?: PutOptions; text: string };

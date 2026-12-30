@@ -17,7 +17,7 @@ export function isWeakLink(childId: string): boolean {
 }
 
 export function isWeakLinkBetween(parentId: string, childId: string): boolean {
-  return parentIds(childId).includes(parentId) && isWeakLink(childId);
+  return parentLevel(parentId, childId) === LinkLevel.PROBABLE;
 }
 
 export function parentageLevel(id: string): LinkLevel | null {
@@ -26,6 +26,15 @@ export function parentageLevel(id: string): LinkLevel | null {
   return person == null || isClosed || parentIds(id).length === 0
     ? null
     : levelOf(person.parentageProof ?? person.proof);
+}
+
+export function parentLevel(parentId: string, childId: string): LinkLevel | null {
+  const level = parentageLevel(childId);
+  if (level == null || !parentIds(childId).includes(parentId)) {
+    return null;
+  }
+  const isToldByFamily = findPerson(childId)?.familyParent === parentId;
+  return level === LinkLevel.PROBABLE && isToldByFamily ? LinkLevel.FAMILY : level;
 }
 
 export function levelOf(proof: Proof): LinkLevel {

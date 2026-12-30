@@ -9,6 +9,7 @@ export enum KeyPrefix {
   EMAIL_NEWS_TOLD = 'email-news-told:',
   GUEST_FAMILY = 'guest-family:',
   NOTIFICATION_MARK = 'notification-mark:',
+  PERSON_PHOTO = 'person-photo:',
   RATE = 'rl:',
   RESEARCH_FIND = 'research-find:',
   SUGGESTION = 'sugestao:',
@@ -28,6 +29,7 @@ export enum NotificationKind {
 export enum RateName {
   ATTACHMENT = 'anexo',
   EMAIL_NEWS = 'email-news',
+  PERSON_PHOTO = 'person-photo',
   REPLY = 'reply',
   SUGGESTION = 'sugestao',
 }
@@ -67,6 +69,7 @@ export const EMAIL_NEWS_PATH = '/api/email-news';
 export const FILE_NAME_HEADER = 'x-nome';
 export const NOTIFICATIONS_PATH = '/api/notifications';
 export const OWN_SUGGESTIONS_PATH = '/api/own-suggestions';
+export const PERSON_PHOTOS_PATH = '/api/person-photos';
 export const RECORD_PATH_PATTERN =
   /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
 export const RESEARCH_PATH = '/api/research';

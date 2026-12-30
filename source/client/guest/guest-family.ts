@@ -267,11 +267,13 @@ function openOrigin(
 }
 
 function openProofs(person: Person, hasMarriage: boolean): Partial<Person> {
-  const { baptismProof, birthProof, deathProof, marriageProof, parentageProof } = person;
+  const { baptismProof, birthProof, deathProof, marriageProof, familyParent, parentageProof } =
+    person;
   return {
     ...(baptismProof != null && { baptismProof }),
     ...(birthProof != null && { birthProof }),
     ...(deathProof != null && { deathProof }),
+    ...(familyParent != null && { familyParent }),
     ...(hasMarriage && marriageProof != null && { marriageProof }),
     ...(parentageProof != null && { parentageProof }),
   };

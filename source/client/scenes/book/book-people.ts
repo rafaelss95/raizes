@@ -4,7 +4,7 @@ import type { Marriage } from '#source/client/family/marriages';
 import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
-import { parentageLevel } from '#source/client/family/link-level';
+import { isWeakLinkBetween, LinkLevel, parentageLevel } from '#source/client/family/link-level';
 import {
   childrenOutsideMarriages,
   marriagesOf,
@@ -138,6 +138,16 @@ function namesOf(ids: ReadonlyArray<string>): string {
 function parentsText(id: string): string {
   const names = namesOf(parentIds(id));
   const level = parentageLevel(id);
+  if (level === LinkLevel.PROBABLE && personOf(id).familyParent != null) {
+    const words = confidenceTexts.levels[level];
+    return parentIds(id)
+      .map((parentId) =>
+        isWeakLinkBetween(parentId, id)
+          ? parentsWithLevel(namesOf([parentId]), words)
+          : namesOf([parentId]),
+      )
+      .join(NAME_SEPARATOR);
+  }
   return names.length === 0 || level == null
     ? names
     : parentsWithLevel(names, confidenceTexts.levels[level]);

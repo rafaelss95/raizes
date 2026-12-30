@@ -105,3 +105,13 @@ test('counts for a guest only the links between who has died', () => {
   expect(html).not.toContain('data-go-to="child"');
   expect(linesOf('child')).toBe('');
 });
+
+test('tells apart a probable father from a mother the family confirms', () => {
+  setFamily(familyWith({ child: { ...probable, familyParent: 'mother' } }));
+  viewState.rootId = 'mother';
+  setViewer('mother');
+  const html = linesOf('child');
+  expect(html).toContain('<b>Pai: provável</b>');
+  expect(html).toContain('<b>Mãe: confirmado pela família</b>');
+  expect(html).toContain('O elo está confirmado pela família.');
+});

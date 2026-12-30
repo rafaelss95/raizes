@@ -37,6 +37,7 @@ const areaIds = ['reading-pane', 'viewport'];
 export function openWholePage({
   family = sceneFamily,
   hostname = 'localhost',
+  linkedPersonId = null,
   search = '',
   stored = { [StorageKey.OPENING]: 'seen' },
   ...look
@@ -66,7 +67,7 @@ export function openWholePage({
   }
   forgetBudsOfOtherFilters('');
   forgetTree();
-  startPage();
+  startPage(linkedPersonId);
   vi.advanceTimersByTime(FIRST_FRAMES_IN_MILLISECONDS);
   return { copyText, history, request };
 }
@@ -102,7 +103,12 @@ function wholeMarkup(family: Family): string {
 
 type CopyText = (text: string) => Promise<void>;
 
-type PageVisit = { family?: Family; hostname?: string; search?: string };
+type PageVisit = {
+  family?: Family;
+  hostname?: string;
+  linkedPersonId?: string | null;
+  search?: string;
+};
 
 export type WholePage = {
   copyText: Mock<CopyText>;
