@@ -170,7 +170,8 @@ export class BookWriter {
     return text.split('\n').flatMap((paragraph) => {
       const lines: string[] = [];
       let line = '';
-      for (const word of paragraph.split(' ')) {
+      const words = paragraph.split(' ').flatMap((word) => this.#pieces(word, style, width));
+      for (const word of words) {
         const longer = line.length === 0 ? word : `${line} ${word}`;
         if (line.length > 0 && this.widthOf(longer, style) > width) {
           lines.push(line);
@@ -212,6 +213,22 @@ export class BookWriter {
       this.startPage();
     }
     return this.#pages.at(-1)?.page ?? this.document.addPage();
+  }
+
+  #pieces(word: string, style: TextStyle, width: number): ReadonlyArray<string> {
+    if (this.widthOf(word, style) <= width) {
+      return [word];
+    }
+    const pieces: string[] = [];
+    let piece = '';
+    for (const character of word) {
+      if (piece.length > 0 && this.widthOf(piece + character, style) > width) {
+        pieces.push(piece);
+        piece = '';
+      }
+      piece += character;
+    }
+    return [pieces, piece].flat();
   }
 
   #printable(text: string, font: BookFont): string {

@@ -156,6 +156,8 @@ export const SAMPLE_MARKUP = `
   <div data-element="book-choices"></div>
   <div data-element="book-tree"></div>
   <p data-element="book-status"></p>
+  <p data-element="book-phrase-first"></p>
+  <p data-element="book-phrase-second"></p>
   <button data-element="book-create"></button><a data-element="book-save" hidden></a>
 </div>
 `;

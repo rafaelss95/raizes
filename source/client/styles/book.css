@@ -60,6 +60,10 @@
   visibility: hidden;
 }
 
+.book-modal:not([data-stage='writing']) .book-phrase {
+  visibility: hidden;
+}
+
 .book-note {
   color: var(--note-color, var(--text-soft));
   font-size: var(--font-size-14);
@@ -72,6 +76,19 @@
   --note-color: var(--error);
 }
 
+.book-phrase {
+  opacity: var(--phrase-opacity, 0);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-200) ease var(--phrase-delay, 0s);
+  }
+}
+
+.book-phrase[data-shown='true'] {
+  --phrase-delay: var(--duration-200);
+  --phrase-opacity: 1;
+}
+
 .book-stage {
   align-items: center;
   contain: size;
@@ -82,9 +99,14 @@
 
 .book-status {
   color: var(--text);
+  display: grid;
   font-size: var(--font-size-15);
-  font-variant-numeric: tabular-nums;
+  min-height: calc(1lh + var(--space-8));
   padding-top: var(--space-8);
+}
+
+.book-status > p {
+  grid-area: 1 / 1;
 }
 
 .book-tree {

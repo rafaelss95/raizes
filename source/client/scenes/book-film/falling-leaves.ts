@@ -13,15 +13,15 @@ export class FallingLeaves {
   #nextFall = 0;
 
   draw(context: CanvasRenderingContext2D, moment: FilmMoment): void {
-    const { age, depth, drain, elapsed, growth, isStill, swing } = moment;
-    if (!isStill && growth > FIRST_GROWTH && drain === 0 && age > this.#nextFall) {
+    const { age, depth, elapsed, growth, isStill, swing } = moment;
+    if (!isStill && growth > FIRST_GROWTH && age > this.#nextFall) {
       this.#drop(age);
     }
     this.#leaves = this.#leaves.flatMap((leaf) => movedLeaf(leaf, elapsed));
     for (const leaf of this.#leaves) {
       const height = leaf.y < leaf.end ? 0.45 + 0.55 * Math.abs(Math.cos(leaf.turn * 0.8)) : 0.5;
       context.save();
-      Object.assign(context, { globalAlpha: leaf.life * (1 - drain) });
+      Object.assign(context, { globalAlpha: leaf.life });
       context.translate(leaf.x - swing * depth * 7, leaf.y);
       context.rotate(Math.sin(leaf.turn) * 0.9);
       context.scale(1, height);

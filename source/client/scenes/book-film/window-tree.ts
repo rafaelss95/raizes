@@ -8,13 +8,7 @@ import { OutlineLayer } from '#source/client/scenes/book-film/outline-layer';
 import { treeFoot } from '#source/client/scenes/book-film/page-art';
 import { SapGrowth } from '#source/client/scenes/book-film/sap-growth';
 import { TREE_SIDE } from '#source/client/scenes/book-film/sap-map';
-import {
-  blankSheet,
-  clearSheet,
-  mix,
-  spreadColors,
-  writeMasked,
-} from '#source/client/scenes/book-film/sheets';
+import { blankSheet, writeMasked } from '#source/client/scenes/book-film/sheets';
 import { createdTreeArt } from '#source/client/scenes/book-film/tree-art';
 
 const FOOT_SHARE = 0.925;
@@ -27,7 +21,6 @@ export class WindowTree {
   readonly #layers: ReadonlyArray<LeafLayer>;
   readonly #outlines: OutlineLayer;
   readonly #wood: PaintedSap;
-  #wholeTree: Sheet | null = null;
 
   constructor(tree: BrandTree, side: number) {
     this.#art = createdTreeArt(tree, side);
@@ -38,7 +31,7 @@ export class WindowTree {
   }
 
   draw(context: CanvasRenderingContext2D, moment: FilmMoment): void {
-    const { depth, drain, growth, swing } = moment;
+    const { depth, growth, swing } = moment;
     if (growth === 0) {
       return;
     }
@@ -54,44 +47,7 @@ export class WindowTree {
       context.drawImage(this.#art.shadow.canvas, left, top, width, width);
       context.restore();
     }
-    if (drain === 0) {
-      this.#drawGrowing(context, moment);
-    } else {
-      this.#drawDraining(context, moment);
-    }
-  }
-
-  #drawDraining(context: CanvasRenderingContext2D, moment: FilmMoment): void {
-    const { drain, hush } = moment;
-    const line = mix(-120, 900, smoothStep(drain));
-    inTree(context, moment, 0, () => {
-      context.beginPath();
-      context.rect(-400, -400, 1600, 460 + line);
-      context.clip();
-      Object.assign(context, { globalAlpha: Math.sin(drain * Math.PI * 0.75) * 0.8 * (1 - hush) });
-      context.drawImage(this.#art.glow.canvas, -112, -112, 1024, 1024);
-      Object.assign(context, { globalAlpha: 1 - hush });
-      drawWhole(context, this.#art.emblem);
-      Object.assign(context, { globalAlpha: hush });
-      drawWhole(context, this.#art.aged);
-    });
-    if (drain < 1) {
-      this.#wholeTree ??= this.#gathered();
-      const { shine } = this.#wood;
-      const { height, width } = shine.canvas;
-      const edge = (line / TREE_SIDE) * height;
-      clearSheet(shine);
-      shine.context.drawImage(this.#wholeTree.canvas, 0, 0);
-      shine.context.globalCompositeOperation = 'destination-in';
-      shine.context.fillStyle = spreadColors(
-        shine.context.createLinearGradient(0, edge - height * 0.07, 0, edge + height * 0.07),
-        ['rgb(0 0 0/0)', '#000'],
-      );
-      shine.context.fillRect(0, 0, width, height);
-      inTree(context, moment, 0, () => {
-        drawWhole(context, shine);
-      });
-    }
+    this.#drawGrowing(context, moment);
   }
 
   #drawGrowing(context: CanvasRenderingContext2D, moment: FilmMoment): void {
@@ -126,23 +82,7 @@ export class WindowTree {
     drawLayer(front, 2);
   }
 
-  #gathered(): Sheet {
-    const { height, width } = this.#ink.shown.canvas;
-    const whole = blankSheet({ height, width });
-    const [back, middle, front] = this.#layers;
-    for (const sheet of [back?.sheet, middle?.sheet, this.#wood.shown, front?.sheet]) {
-      if (sheet == null) {
-        continue;
-      }
-      whole.context.drawImage(sheet.canvas, 0, 0);
-    }
-    return whole;
-  }
-
-  #grow({ drain, elapsed, growth, isStill }: FilmMoment): void {
-    if (drain > 0) {
-      return;
-    }
+  #grow({ elapsed, growth, isStill }: FilmMoment): void {
     this.#isInkTurn = !this.#isInkTurn;
     if (isStill || this.#isInkTurn) {
       paintSap(this.#ink, this.#art.sketch, this.#art.spark, clamp(growth / 0.52));

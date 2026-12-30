@@ -1,4 +1,5 @@
 import type { SplitName } from '#source/client/family/names';
+import type { FilmName } from '#source/client/scenes/book-film/film-names';
 import type { FilmMoment } from '#source/client/scenes/book-film/film-types';
 import { clamp, smoothStep } from '#source/client/motion/easing';
 import { nameTimes } from '#source/client/scenes/book-film/film-names';
@@ -21,18 +22,17 @@ export class PageNames {
   #names: ReadonlyArray<PlacedName>;
   readonly #scale: number;
 
-  constructor(names: ReadonlyArray<SplitName>, fontFamily: string, scale: number) {
-    const skipped = nameTimes.length - names.length;
+  constructor(names: ReadonlyArray<FilmName>, fontFamily: string, scale: number) {
     this.#fontFamily = fontFamily;
-    this.#names = names.map((name, index) => ({ name, share: 0, timeIndex: index + skipped }));
+    this.#names = names.map((name) => ({ ...name, share: 0 }));
     this.#scale = scale;
   }
 
   draw(context: CanvasRenderingContext2D, moment: FilmMoment): void {
-    const { depth, drain, elapsed, growth, swing } = moment;
+    const { depth, elapsed, growth, swing } = moment;
     this.#names = this.#names.map((name) => {
       const { from = 1, until = 0 } = nameTimes[name.timeIndex] ?? {};
-      const isShown = growth >= from && growth < until && drain === 0;
+      const isShown = growth >= from && growth < until;
       const step = (elapsed / FADE_SECONDS) * (isShown ? 1 : -1.3);
       return { ...name, share: clamp(name.share + step) };
     });

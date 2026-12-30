@@ -9,8 +9,8 @@ const LONGEST_FILM_IN_FRAMES = 600;
 const MARKUP = `<svg><g id="brand-tree"><g class="trunk"><path d="M1,2L3,4"/></g><g class="foliage">${'<path d="M300,200L340,260"/>'.repeat(6)}</g></g></svg><canvas data-element="book-film"></canvas>`;
 const look = {
   names: [
-    { givenName: 'Gil', surname: 'Vale' },
-    { givenName: 'Ana', surname: 'Serra' },
+    { name: { givenName: 'Gil', surname: 'Vale' }, timeIndex: 5 },
+    { name: { givenName: 'Ana', surname: 'Serra' }, timeIndex: 6 },
   ],
   titleLines: ['The family', 'of Ana'],
 };
@@ -45,15 +45,16 @@ function writtenTexts(): ReadonlySet<string> {
   return new Set(FakeCanvas.paintedCanvases().flatMap((sheet) => textsOn(sheet)));
 }
 
-test('opens the book, shows the names, and ends once the book is ready', () => {
+test('opens the book, shows the names, and ends once the book is ready', async () => {
   const projector = openFilm(false);
   projector.film.tell(0.3);
   play(projector, 100);
   expect(writtenTexts()).toStrictEqual(new Set(['The family', 'of Ana']));
-  projector.film.tell(1);
+  const ended = projector.film.close();
   expect(play(projector, LONGEST_FILM_IN_FRAMES)).toBeLessThan(LONGEST_FILM_IN_FRAMES);
   expect(writtenTexts()).toContain('Gil');
   expect(writtenTexts()).toContain('Serra');
+  await expect(ended).resolves.toBeUndefined();
 });
 
 test('rests between two frames so the book keeps being written', () => {
@@ -66,11 +67,12 @@ test('rests between two frames so the book keeps being written', () => {
   expect(drawnCount()).toBeGreaterThan(first);
 });
 
-test('shows each step at once when the person prefers less motion', () => {
+test('shows each step at once when the person prefers less motion', async () => {
   const projector = openFilm(true);
   expect(projector.waiting).toHaveLength(0);
-  projector.film.tell(1);
+  projector.film.tell(0.95);
   expect(writtenTexts()).toContain('Ana');
+  await expect(projector.film.close()).resolves.toBeUndefined();
   expect(projector.waiting).toHaveLength(0);
 });
 

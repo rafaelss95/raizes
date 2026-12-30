@@ -7,8 +7,14 @@ import { firstName, normalizedText } from '#source/client/family/names';
 import { elementOf } from '#source/client/page/dom';
 import { BookFilm } from '#source/client/scenes/book-film/book-film';
 import { filmNames } from '#source/client/scenes/book-film/film-names';
+import { hidePhrases, showLastPhrase, showPhrase } from '#source/client/scenes/book/book-phrases';
 import { BookPart } from '#source/client/scenes/book/book-types';
-import { bookFileName, bookTexts, bookTitleLines } from '#source/client/texts/book-texts';
+import {
+  bookFileName,
+  bookTexts,
+  bookTitleLines,
+  readyText,
+} from '#source/client/texts/book-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 enum BookStage {
@@ -18,6 +24,7 @@ enum BookStage {
 }
 
 const FRAME_IN_MILLISECONDS = 16;
+const LONGEST_CLOSING_IN_MILLISECONDS = 12_000;
 const PDF_TYPE = 'application/pdf';
 const sheet = { element: 'book-modal', name: WindowName.BOOK };
 const SPACE_PATTERN = /\s+/gu;
@@ -62,6 +69,13 @@ function chosenParts(): ReadonlySet<BookPart> {
   return new Set(Object.values(BookPart).filter((part) => chosen.has(part)));
 }
 
+async function waitForClosedBook(): Promise<void> {
+  const longestWait = new Promise((resolve) => {
+    setTimeout(resolve, LONGEST_CLOSING_IN_MILLISECONDS);
+  });
+  await Promise.race([state.film?.close(), longestWait]);
+}
+
 async function createBook(): Promise<void> {
   const parts = chosenParts();
   if (parts.size === 0) {
@@ -70,7 +84,8 @@ async function createBook(): Promise<void> {
   }
   setBusy(true);
   showStage(BookStage.WRITING);
-  showProgress(0, bookTexts.preparing);
+  showProgress(0);
+  showPhrase(bookTexts.preparingCover);
   state.film = new BookFilm(elementOf('book-film', HTMLCanvasElement), {
     names: filmNames(viewState.rootId),
     titleLines: bookTitleLines(firstName(viewState.rootId)),
@@ -78,8 +93,11 @@ async function createBook(): Promise<void> {
   try {
     const { createdBook } = await import('#source/client/scenes/book/book-pages');
     const name = normalizedText(firstName(viewState.rootId)).replaceAll(SPACE_PATTERN, '-');
-    const bytes = await createdBook(parts, showStep);
-    showBook(new File([new Uint8Array(bytes)], bookFileName(name), { type: PDF_TYPE }));
+    const { bytes, missingSheetCount } = await createdBook(parts, showStep);
+    const file = new File([new Uint8Array(bytes)], bookFileName(name), { type: PDF_TYPE });
+    showLastPhrase(bookTexts.closing);
+    await waitForClosedBook();
+    showBook(file, readyText(missingSheetCount));
   } catch {
     forgetBook();
     showNote(bookTexts.failure, true);
@@ -96,7 +114,8 @@ function forgetBook(): void {
   elementOf('book-create', HTMLElement).hidden = false;
   elementOf('book-save', HTMLElement).hidden = true;
   showStage(BookStage.CHOICES);
-  showProgress(0, '');
+  showProgress(0);
+  showStatus('');
 }
 
 function setBusy(isBusy: boolean): void {
@@ -106,7 +125,7 @@ function setBusy(isBusy: boolean): void {
   button.textContent = isBusy ? bookTexts.creating : pageCopy.createBook;
 }
 
-function showBook(file: File): void {
+function showBook(file: File, text: string): void {
   const saveLink = elementOf('book-save', HTMLAnchorElement);
   state.address = URL.createObjectURL(file);
   saveLink.href = state.address;
@@ -114,7 +133,8 @@ function showBook(file: File): void {
   saveLink.hidden = false;
   elementOf('book-create', HTMLElement).hidden = true;
   showStage(BookStage.READY);
-  showProgress(1, bookTexts.ready);
+  showProgress(1);
+  showStatus(text);
 }
 
 function showNote(text: string, isError: boolean): void {
@@ -123,14 +143,21 @@ function showNote(text: string, isError: boolean): void {
   note.dataset.error = String(isError);
 }
 
-function showProgress(share: number, text: string): void {
+function showProgress(share: number): void {
   state.film?.tell(share);
-  elementOf('book-progress', HTMLElement).style.transform = `scaleX(${String(share)})`;
+  const bar = elementOf('book-progress', HTMLElement);
+  bar.style.transform = `scaleX(${String(share)})`;
+  bar.setAttribute('aria-valuenow', String(Math.round(share * 100)));
+}
+
+function showStatus(text: string): void {
+  hidePhrases();
   elementOf('book-status', HTMLElement).textContent = text;
 }
 
 function showStep(share: number, text: string): Promise<void> {
-  showProgress(share, text);
+  showProgress(share);
+  showPhrase(text);
   return new Promise((resolve) => {
     setTimeout(resolve, FRAME_IN_MILLISECONDS);
   });

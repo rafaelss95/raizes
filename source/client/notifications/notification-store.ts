@@ -15,9 +15,10 @@ const DETAIL_SEPARATOR = ': ';
 const RECENT_TIME_IN_MILLISECONDS = 90_000;
 const PERSON_TARGET = 'person';
 const state: NotificationState = {
-  clockDifference: 0,
+  clockDifference: null,
   fromServer: [],
   lastMoment: 0,
+  loading: null,
   markCount: 0,
   readIds: new Set(),
   recent: new Map(),
@@ -34,6 +35,16 @@ export function markRead(id: string, isNowRead: boolean): Promise<boolean> {
 }
 
 export async function refreshNotifications(): Promise<boolean> {
+  const loading = loadedFromServer();
+  state.loading = loading;
+  const isLoaded = await loading;
+  if (state.loading === loading) {
+    state.loading = null;
+  }
+  return isLoaded;
+}
+
+async function loadedFromServer(): Promise<boolean> {
   const loaded = await loadNotifications();
   if (loaded == null) {
     return false;
@@ -105,7 +116,9 @@ async function keepChange(
   for (const id of ids) {
     state.saving.set(id, mark);
   }
-  const isSaved = await save(nextMoment());
+  const isClockKnown =
+    state.clockDifference != null || (await (state.loading ?? refreshNotifications()));
+  const isSaved = isClockKnown && (await save(nextMoment()));
   for (const id of ids.filter((savedId) => state.saving.get(savedId) === mark)) {
     state.saving.delete(id);
   }
@@ -131,7 +144,7 @@ function momentOf({ createdAt }: ShownNotification): number {
 }
 
 function nextMoment(): string {
-  state.lastMoment = Math.max(Date.now() + state.clockDifference, state.lastMoment + 1);
+  state.lastMoment = Math.max(Date.now() + (state.clockDifference ?? 0), state.lastMoment + 1);
   return new Date(state.lastMoment).toISOString();
 }
 
@@ -147,9 +160,10 @@ function targetOf({ documentId, hypothesisId, personId }: FamilyUpdate): Notific
 type Mark = { isRead: boolean; order: number };
 
 type NotificationState = {
-  clockDifference: number;
+  clockDifference: number | null;
   fromServer: ReadonlyArray<ServerNotification>;
   lastMoment: number;
+  loading: Promise<boolean> | null;
   markCount: number;
   readIds: ReadonlySet<string>;
   recent: Map<string, SavedMark>;

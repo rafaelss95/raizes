@@ -14,20 +14,20 @@ export const nameTimes = [
   { from: 0.9, spot: 2, until: Infinity },
 ] as const;
 
-export function filmNames(rootId: string): ReadonlyArray<SplitName> {
+export function filmNames(rootId: string): ReadonlyArray<FilmName> {
   const depths = [...ancestorDepths(rootId)].filter(([id]) => personOf(id).isPlaceholder !== true);
   const deepest = Math.max(0, ...depths.map(([, depth]) => depth));
   const last = nameTimes.length - 1;
-  const chosen = new Set<string>();
-  for (const [index] of nameTimes.entries()) {
-    const wanted = Math.round((1 - index / last) * deepest);
+  const chosen = new Map<string, number>();
+  for (const timeIndex of [...nameTimes.keys()].toReversed()) {
+    const wanted = Math.round((1 - timeIndex / last) * deepest);
     const free = depths.filter(([id, depth]) => depth === wanted && !chosen.has(id));
     const [id] = free[Math.floor(Math.random() * free.length)] ?? [];
     if (id != null) {
-      chosen.add(id);
+      chosen.set(id, timeIndex);
     }
   }
-  return [...chosen].map((id) => shownName(id));
+  return [...chosen].map(([id, timeIndex]) => ({ name: shownName(id), timeIndex })).toReversed();
 }
 
 function shownName(id: string): SplitName {
@@ -38,3 +38,5 @@ function shownName(id: string): SplitName {
   const isShort = surname.length > 0 && givenName.length <= LONGEST_GIVEN_NAME;
   return { givenName: isShort ? givenName : first, surname: rest };
 }
+
+export type FilmName = { name: SplitName; timeIndex: number };

@@ -222,6 +222,22 @@ test('counts the moment of a choice by the clock of the server', async () => {
   await settledAnswers();
 });
 
+test('waits for the clock of the server before the first choice', async () => {
+  vi.resetModules();
+  const store = await import('#source/client/notifications/notification-store');
+  const serverTime = Date.now() + HOUR_IN_MILLISECONDS;
+  const { answers, request } = serveSlowly();
+  const saved = store.markRead('clue', true);
+  expect(request).toHaveBeenCalledOnce();
+  answers.pop()?.(Response.json({ now: new Date(serverTime).toISOString(), ok: true }));
+  await settledAnswers();
+  const moment = new Date(serverTime).toISOString();
+  const [, [, options] = []] = request.mock.calls;
+  expect(options?.body).toBe(JSON.stringify({ id: 'clue', isRead: true, markedAt: moment }));
+  answers.pop()?.(Response.json({ ok: true }));
+  await expect(saved).resolves.toBe(true);
+});
+
 test('loads the older ones at the end of the list', async () => {
   const news = [...Array.from({ length: NEWS_COUNT }).keys()].map((index) => ({
     createdAt: CREATED_AT,

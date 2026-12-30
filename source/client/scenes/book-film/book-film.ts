@@ -1,5 +1,5 @@
-import type { SplitName } from '#source/client/family/names';
 import type { BookPose } from '#source/client/scenes/book-film/book-volume';
+import type { FilmName } from '#source/client/scenes/book-film/film-names';
 import type { FilmMoment } from '#source/client/scenes/book-film/film-types';
 import type { ScreenSize } from '#source/client/scenes/camera/camera';
 import { clamp, smoothStep } from '#source/client/motion/easing';
@@ -12,19 +12,18 @@ import { PageWindow } from '#source/client/scenes/book-film/page-window';
 import { mix } from '#source/client/scenes/book-film/sheets';
 import { canvasSize, drawingScale, sizedFrame } from '#source/client/scenes/camera/canvas-frame';
 
-const CLOSING_START = 2.6;
-const FILM_END = 6.6;
+const FILM_END = 2.6;
 const LONGEST_FRAME = 0.1;
 const REST_SHARE = 1.8;
-const SETTLED_AT = 2.5;
 const WHOLE_GROWTH = 0.994;
-const growthSpeeds = { finished: 0.26, writing: 0.13 };
-const seconds = { closing: 2.2, frame: 0.03, hold: 0.7, opening: 2.3, rest: 0.7, still: 10 };
+const growthSpeeds = { finished: 0.4, writing: 0.13 };
+const seconds = { closing: 1.9, frame: 0.03, hold: 0.5, opening: 2.3, rest: 0.7, still: 10 };
 
 export class BookFilm {
   #age = 0;
   readonly #canvas: HTMLCanvasElement;
   readonly #cover: CoverFace;
+  #end: (() => void) | null = null;
   #ending = -seconds.hold;
   #growth = 0;
   readonly #isStill = isMotionReduced();
@@ -53,6 +52,13 @@ export class BookFilm {
     }
   }
 
+  close(): Promise<void> {
+    return new Promise((resolve) => {
+      this.#end = resolve;
+      this.tell(1);
+    });
+  }
+
   stop(): void {
     cancelAnimationFrame(this.#request);
   }
@@ -66,12 +72,12 @@ export class BookFilm {
 
   #draw(elapsed: number): void {
     const opening = clamp((this.#age - seconds.rest) / seconds.opening);
-    const closing = clamp((this.#ending - CLOSING_START) / seconds.closing);
-    const openness = this.#isStill ? 1 : smoothStep(Math.min(opening, 1 - closing));
+    const closing = clamp(this.#ending / seconds.closing);
+    const openness = smoothStep(Math.min(opening, 1 - closing));
     const swing = this.#isStill ? 0 : Math.sin(this.#age * 0.55);
     if (!this.#isSettled) {
       this.#pages.draw(this.#moment(elapsed, swing));
-      this.#isSettled = this.#ending >= SETTLED_AT;
+      this.#isSettled = this.#ending >= 0;
     }
     this.#cover.draw(this.#ending);
     const { context } = sizedFrame(this.#canvas, this.#size, this.#scale);
@@ -83,8 +89,14 @@ export class BookFilm {
   }
 
   #drawStill(): void {
+    const isWhole = this.#share === 1;
+    this.#age = seconds.still;
+    this.#ending = isWhole ? FILM_END : -seconds.hold;
     this.#growth = this.#share;
     this.#draw(seconds.still);
+    if (isWhole) {
+      this.#end?.();
+    }
   }
 
   #grow(elapsed: number): void {
@@ -105,15 +117,11 @@ export class BookFilm {
   }
 
   #moment(elapsed: number, swing: number): FilmMoment {
-    const ending = this.#isStill ? 0 : this.#ending;
-    const hush = smoothStep((ending - 1.1) / 1.4);
     return {
       age: this.#age,
-      depth: smoothStep((this.#growth - 0.3) / 0.26) * (1 - hush),
-      drain: clamp(ending / 1.6),
+      depth: smoothStep((this.#growth - 0.3) / 0.26),
       elapsed,
       growth: this.#growth,
-      hush,
       isStill: this.#isStill,
       swing,
     };
@@ -134,6 +142,8 @@ export class BookFilm {
     this.#draw(elapsed);
     if (this.#ending < FILM_END) {
       this.#wait();
+    } else {
+      this.#end?.();
     }
   }
 
@@ -163,4 +173,4 @@ function poseAt({ height, width }: ScreenSize, openness: number, swing: number):
   };
 }
 
-export type FilmLook = { names: ReadonlyArray<SplitName>; titleLines: ReadonlyArray<string> };
+export type FilmLook = { names: ReadonlyArray<FilmName>; titleLines: ReadonlyArray<string> };

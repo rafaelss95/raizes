@@ -9,8 +9,9 @@ import { BookPart } from '#source/client/scenes/book/book-types';
 import {
   bookTexts,
   bookTitle,
+  documentPhrase,
+  readyText,
   treeTitle,
-  writingDocumentText,
 } from '#source/client/texts/book-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { MissingCanvasError } from '#source/errors/missing-canvas-error';
@@ -59,7 +60,8 @@ async function writtenPages(
   FakeCanvas.picture = tinyJpeg();
   vi.stubGlobal('Image', FakeImage);
   vi.stubGlobal('setTimeout', queueMicrotask);
-  return pageTexts(await createdBook(parts, showProgress));
+  const { bytes } = await createdBook(parts, showProgress);
+  return pageTexts(bytes);
 }
 
 beforeEach(() => {
@@ -78,11 +80,13 @@ test('writes the cover, the tree, the people, the documents, and the index', asy
   const shares = showProgress.mock.calls.map(([share]) => share);
   expect(shares).toStrictEqual(shares.toSorted((one, other) => one - other));
   expect(showProgress.mock.calls.map(([, text]) => text)).toStrictEqual([
-    bookTexts.preparing,
+    bookTexts.preparingCover,
     bookTexts.preparingTree,
     bookTexts.preparingPeople,
-    writingDocumentText(1, 1),
-    bookTexts.finishing,
+    documentPhrase(0),
+    bookTexts.preparingIndex,
+    bookTexts.numberingPages,
+    bookTexts.sewing,
   ]);
 });
 
@@ -159,4 +163,51 @@ test('continues a long note on the next page', async () => {
   changes.set('grandmother', { isDeceased: true, notes });
   const pages = await writtenPages(new Set([BookPart.INDEX, BookPart.PEOPLE]));
   expect(pages.length).toBeGreaterThan(5);
+});
+
+test('mentions in the index the people of a document without images', async () => {
+  const documents = [{ ...sampleDocument, people: ['aunt'], personId: 'child', sheets: [] }];
+  const parts = new Set([BookPart.DOCUMENTS, BookPart.INDEX]);
+  const pages = await writtenPages(parts, bookFamily({ documents }));
+  expect(pages.at(-1)).toContain('Ana Clara do Bosque Lago');
+});
+
+test('goes on without an image that does not open', async () => {
+  const sheet = {
+    file: 'broken.webp',
+    height: 1400,
+    offset: 0,
+    page: [0, 0, 1000, 1400],
+    spine: 0,
+    width: 1000,
+  } as const;
+  const documents = [{ ...sampleDocument, sheets: [sheet] }];
+  const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), bookFamily({ documents }));
+  expect(pages.at(-2)).toContain(bookTexts.missingSheet);
+  expect(pages.at(-1)).toContain('Sample text');
+  const book = await createdBook(new Set([BookPart.DOCUMENTS]), showProgress);
+  expect(book.missingSheetCount).toBe(1);
+});
+
+test('breaks a word longer than the line', async () => {
+  const word = 'x'.repeat(400);
+  const family = familyWithPerson('grandmother', { notes: [word] });
+  const pages = await writtenPages(new Set([BookPart.PEOPLE]), family);
+  const lines = pages.join('\n').split('\n');
+  expect(lines.filter((line) => line.startsWith('xx')).length).toBeGreaterThan(1);
+});
+
+test('keeps a very long name inside its card of the tree', async () => {
+  const name = Array.from({ length: 30 }, (_item, index) => `Zeno${String(index)}`).join(' ');
+  const family = familyWithPerson('grandfather', { name });
+  const pages = await writtenPages(new Set([BookPart.TREE]), family);
+  const tree = pages.at(2);
+  expect(tree).toContain('Zeno0');
+  expect(tree).not.toContain('Zeno29');
+});
+
+test('tells how many images did not open', () => {
+  const texts = [0, 1, 2].map((count) => readyText(count));
+  expect(texts).toContain(bookTexts.ready);
+  expect(new Set(texts).size).toBe(texts.length);
 });

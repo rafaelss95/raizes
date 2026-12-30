@@ -8,7 +8,7 @@ import { addGrain, blankSheet, spreadColors } from '#source/client/scenes/book-f
 const leatherColors = ['#6b3a1c', '#4d2712', '#2f160a'];
 const goldColors = ['#d9a94f', '#fff0bd', '#d9a94f', '#9a6a22', '#d9a94f'];
 const lineBases = [208.59, 228.37];
-export const emblemArea: Area = { height: 130, width: 130, x: 25.25, y: 39.2 };
+const emblemArea: Area = { height: 130, width: 130, x: 25.25, y: 39.2 };
 
 export function createdCovers(look: CoverLook, tree: BrandTree): Covers {
   const bare = leatherSheet(look);

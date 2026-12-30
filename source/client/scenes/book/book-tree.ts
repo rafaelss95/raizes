@@ -25,7 +25,8 @@ import {
 } from '#source/client/tree/fan/fan-geometry';
 import { ancestorRows } from '#source/client/views/fan-layout';
 
-const card = { face: 9, height: 82, radius: 4, side: 3, width: 50 };
+const card = { face: 9, height: 82, nameTop: 35, radius: 4, side: 3, width: 50 };
+const cardNameSizes = [7, 6, 5];
 const fan = {
   area: { height: 300, isCovered: false, left: 0, top: 0, width: 440 },
   left: 21,
@@ -163,6 +164,16 @@ function sideColor(level: number, index: number): string {
   return index < 2 ** (level - 1) ? treeColors.father : treeColors.mother;
 }
 
+function cardName(writer: BookWriter, name: string, width: number): CardName {
+  const names = cardNameSizes.map((size) => {
+    const style = { color: bookColors.ink, font: BookFont.BOLD, lineHeight: size * 1.2, size };
+    const lineCount = Math.floor((card.height - card.nameTop - 11) / style.lineHeight) + 1;
+    const lines = writer.wrapped(name, style, width);
+    return { isWhole: lines.length <= lineCount, lines: lines.slice(0, lineCount), style };
+  });
+  return names.find(({ isWhole }) => isWhole) ?? names.at(-1) ?? { lines: [], style: summitLabel };
+}
+
 function writeCard(writer: BookWriter, { color, id, x, y }: TreePlace): void {
   const person = findPerson(id);
   if (person == null) {
@@ -180,9 +191,9 @@ function writeCard(writer: BookWriter, { color, id, x, y }: TreePlace): void {
   writer.circle(x, y + card.face + 6, card.face, { border: color, fill: bookColors.paper });
   const faceStyle = { ...textStyles.label, color, size: 7 };
   writer.line(initials(person.name), y + card.face + 8.4, faceStyle, place);
-  const nameStyle = { color: bookColors.ink, font: BookFont.BOLD, lineHeight: 8.4, size: 7 };
-  for (const [lineIndex, line] of writer.wrapped(person.name, nameStyle, place.width).entries()) {
-    writer.line(line, y + 35 + lineIndex * nameStyle.lineHeight, nameStyle, place);
+  const { lines, style } = cardName(writer, person.name, place.width);
+  for (const [lineIndex, line] of lines.entries()) {
+    writer.line(line, y + card.nameTop + lineIndex * style.lineHeight, style, place);
   }
   writer.line(
     bookYears(person) ?? '',
@@ -272,6 +283,8 @@ function writeTrunk(writer: BookWriter, cardTop: number): void {
 }
 
 type BookTree = { color?: string; rootId: string; step: number; top: number };
+
+type CardName = { lines: ReadonlyArray<string>; style: TextStyle };
 
 type SectorArc = { end: number; inner: number; outer: number; start: number };
 

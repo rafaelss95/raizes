@@ -16,7 +16,8 @@ import {
   lifeEvents,
   personFacts,
 } from '#source/client/scenes/book/book-people';
-import { jpegOf, loadedSource } from '#source/client/scenes/book/book-pictures';
+import { jpegOf } from '#source/client/scenes/book/book-pictures';
+import { writeSheet } from '#source/client/scenes/book/book-sheets';
 import { writeBookFan, writeBookTree } from '#source/client/scenes/book/book-tree';
 import {
   bookColors,
@@ -34,30 +35,38 @@ import {
   bookTexts,
   bookTitle,
   createdOnText,
+  documentPhrase,
   treeTitle,
-  writingDocumentText,
 } from '#source/client/texts/book-texts';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { generationLevels } from '#source/client/views/generation-levels';
 
 const facts = { label: 86 };
 const legendProofs = [Proof.CERTIFICATE, Proof.INDEXED, Proof.FAMILY] as const;
-const LONGEST_IMAGE_SIDE_IN_PIXELS = 1500;
 const LAST_SHARED_TOP = 340;
 const SETTLED_TIME = 3;
-const shares = { documents: 0.3, finish: 0.94, people: 0.2, start: 0.06, tree: 0.12 };
+const shares = {
+  documents: 0.3,
+  finish: 0.95,
+  index: 0.94,
+  people: 0.2,
+  sewing: 0.96,
+  start: 0.06,
+  tree: 0.12,
+};
 const SITE_LANGUAGE = 'pt-BR';
 const cover = { footer: 210, scale: 3, titleTop: 505, top: 24 };
 
 export async function createdBook(
   parts: ReadonlySet<BookPart>,
   showProgress: ShowProgress,
-): Promise<Uint8Array> {
+): Promise<CreatedBook> {
   const { rootId } = viewState;
   const writer = await createdWriter();
   const contents: BookSection[] = [];
-  await showProgress(shares.start, bookTexts.preparing);
-  const book = { contents, rootId, writer };
+  const missingSheets: string[] = [];
+  await showProgress(shares.start, bookTexts.preparingCover);
+  const book = { contents, missingSheets, rootId, writer };
   await writeCover(book);
   const contentsTop = writeIntroduction(book);
   if (parts.has(BookPart.TREE)) {
@@ -71,12 +80,15 @@ export async function createdBook(
   if (parts.has(BookPart.DOCUMENTS)) {
     await writeDocuments(book, showProgress);
   }
-  await showProgress(shares.finish, bookTexts.finishing);
   if (parts.has(BookPart.INDEX)) {
+    await showProgress(shares.index, bookTexts.preparingIndex);
     writeIndex(book);
   }
+  await showProgress(shares.finish, bookTexts.numberingPages);
   writeContents(book, contentsTop);
-  return writer.finish(bookTitle(firstName(rootId)));
+  await showProgress(shares.sewing, bookTexts.sewing);
+  const bytes = await writer.finish(bookTitle(firstName(rootId)));
+  return { bytes, missingSheetCount: missingSheets.length };
 }
 
 function sortedPeople(rootId: string): ReadonlyArray<Person> {
@@ -134,29 +146,25 @@ async function writeCover({ rootId, writer }: Book): Promise<void> {
   writer.write(surnames, { ...textStyles.body, color: bookColors.cream }, centered);
 }
 
-async function writeDocument({ writer }: Book, familyDocument: FamilyDocument): Promise<void> {
-  const { isClue, location, modernText, people, personId, sheets, title } = familyDocument;
-  const width = pageSize.width - 48;
-  for (const { file } of sheets) {
-    const source = await loadedSource(file);
-    const { naturalHeight, naturalWidth } = source;
-    const scale = Math.min(1, LONGEST_IMAGE_SIDE_IN_PIXELS / Math.max(naturalHeight, naturalWidth));
-    const bytes = await jpegOf(
-      { height: naturalHeight * scale, width: naturalWidth * scale },
-      (context, canvas) => {
-        context.drawImage(source, 0, 0, canvas.width, canvas.height);
-      },
-    );
-    writer.startPage(bookColors.soot, bookColors.cream);
-    await writer.image(bytes, { height: 520, width, x: 24, y: 24 });
-    writer.moveTo(558);
-    writer.write(title, { ...textStyles.section, color: bookColors.cream });
-    writer.write(location, { ...textStyles.caption, color: bookColors.rule });
+async function writeDocument(book: Book, familyDocument: FamilyDocument): Promise<void> {
+  const { missingSheets, writer } = book;
+  const { isClue, modernText, people, personId, sheets, title } = familyDocument;
+  const mentionPeople = (): void => {
     for (const id of new Set([personId, people].flat())) {
       writer.mention(id);
     }
+  };
+  for (const { file } of sheets) {
+    const isShown = await writeSheet(writer, file, familyDocument);
+    if (!isShown) {
+      missingSheets.push(file);
+    }
+    mentionPeople();
   }
   writer.startPage();
+  if (sheets.length === 0) {
+    mentionPeople();
+  }
   writer.write(title, { ...textStyles.heading, lineHeight: 26, size: 20 });
   if (isClue === true) {
     writer.write(bookTexts.clue, textStyles.caption);
@@ -171,9 +179,9 @@ async function writeDocuments(book: Book, showProgress: ShowProgress): Promise<v
     if (index === 0) {
       book.contents.push({ pageNumber: book.writer.pageNumber + 1, title: bookTexts.documents });
     }
-    const share =
-      shares.documents + (shares.finish - shares.documents) * (index / documents.length);
-    await showProgress(share, writingDocumentText(index + 1, documents.length));
+    const written = index / documents.length;
+    const share = shares.documents + (shares.index - shares.documents) * written;
+    await showProgress(share, documentPhrase(written));
     await writeDocument(book, familyDocument);
   }
 }
@@ -363,8 +371,15 @@ function writeTreePages(book: Book): void {
   writeGenerations(writer, rootId);
 }
 
-type Book = { contents: BookSection[]; rootId: string; writer: BookWriter };
+type Book = {
+  contents: BookSection[];
+  missingSheets: string[];
+  rootId: string;
+  writer: BookWriter;
+};
 
 type BookSection = { pageNumber: number; title: string };
+
+export type CreatedBook = { bytes: Uint8Array; missingSheetCount: number };
 
 type ShowProgress = (share: number, text: string) => Promise<void>;

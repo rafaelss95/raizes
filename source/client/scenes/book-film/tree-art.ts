@@ -5,19 +5,13 @@ import { fillEmblem } from '#source/client/scenes/book-film/brand-tree';
 import { TREE_SIDE } from '#source/client/scenes/book-film/sap-map';
 import { blankSheet, spreadColors } from '#source/client/scenes/book-film/sheets';
 
-const GLOW_SIDE = 256;
 const SHADOW_SIDE = 300;
-const agedColors = ['#a06a18', '#7c4c0e', '#b98429', '#7c4c0e', '#a06a18'];
 const barkColors = ['#a8703a', '#7a4a22', '#4a2a12'];
 const brightColors = ['#fff0bd', '#e0ae4e', '#f6d88c', '#c08a30', '#f0cd7e', '#d9a441'];
 
 export function createdTreeArt(tree: BrandTree, side: number): TreeArt {
-  const emblem = emblemSheet(tree, side, brightColors);
   return {
-    aged: emblemSheet(tree, side, agedColors),
-    emblem,
-    glow: glowSheet(emblem),
-    shadow: shadowSheet(tree, emblem),
+    shadow: shadowSheet(tree, emblemSheet(tree, side)),
     sketch: sketchSheet(tree, side),
     spark: sparkSheet(tree, side),
     wood: woodSheet(tree, side),
@@ -46,28 +40,16 @@ function drawGrooves(context: CanvasRenderingContext2D, look: GrooveLook): void 
   }
 }
 
-function emblemSheet(tree: BrandTree, side: number, colors: ReadonlyArray<string>): Sheet {
+function emblemSheet(tree: BrandTree, side: number): Sheet {
   const sheet = treeSheet(side);
   const { context } = sheet;
-  context.fillStyle = goldFill(context, colors);
+  context.fillStyle = goldFill(context);
   fillEmblem(context, tree);
   return sheet;
 }
 
-function glowSheet(emblem: Sheet): Sheet {
-  const sheet = blankSheet({ height: GLOW_SIDE, width: GLOW_SIDE });
-  const { context } = sheet;
-  Object.assign(context, { shadowBlur: 11, shadowColor: 'rgb(255 200 96)', shadowOffsetX: 600 });
-  context.drawImage(emblem.canvas, 28 - 600, 28, 200, 200);
-  context.drawImage(emblem.canvas, 28 - 600, 28, 200, 200);
-  return sheet;
-}
-
-function goldFill(
-  context: CanvasRenderingContext2D,
-  colors: ReadonlyArray<string>,
-): CanvasGradient {
-  return spreadColors(context.createLinearGradient(0, 0, 500, TREE_SIDE), colors);
+function goldFill(context: CanvasRenderingContext2D): CanvasGradient {
+  return spreadColors(context.createLinearGradient(0, 0, 500, TREE_SIDE), brightColors);
 }
 
 function shadowSheet(tree: BrandTree, emblem: Sheet): Sheet {
@@ -87,7 +69,7 @@ function sketchSheet({ limbs }: BrandTree, side: number): Sheet {
   context.fillStyle = 'rgb(46 24 6/.72)';
   context.fill(limbs);
   context.clip(limbs);
-  const gold = goldFill(context, brightColors);
+  const gold = goldFill(context);
   context.strokeStyle = gold;
   context.lineWidth = 11;
   context.stroke(limbs);
@@ -156,12 +138,4 @@ type GrooveLook = {
   widthAt: (index: number) => number;
 };
 
-export type TreeArt = {
-  aged: Sheet;
-  emblem: Sheet;
-  glow: Sheet;
-  shadow: Sheet;
-  sketch: Sheet;
-  spark: Sheet;
-  wood: Sheet;
-};
+export type TreeArt = { shadow: Sheet; sketch: Sheet; spark: Sheet; wood: Sheet };
