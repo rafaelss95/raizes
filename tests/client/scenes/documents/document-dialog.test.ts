@@ -7,7 +7,7 @@ import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
 import { PictureState } from '#source/client/scenes/documents/picture-state';
-import { documentTexts } from '#source/client/texts/documents-texts';
+import { documentTexts, sheetPlaceText } from '#source/client/texts/documents-texts';
 import { MissingElementError } from '#source/errors/missing-element-error';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 import {
@@ -259,6 +259,32 @@ test('lights the passage that is read on a page with two', async () => {
   lines().at(-1)?.fire('click');
   await passTime(500);
   expect(lastDrawing('roundRect')).toStrictEqual([100, 700, 800, 200, expect.any(Number)]);
+});
+
+test('turns the sheets by hand', async () => {
+  await openPage();
+  expect(pageElement('document-sheets').hidden).toBe(true);
+  await passTime(1000);
+  expect(pageElement('document-sheets').hidden).toBe(false);
+  expect(pageElement('document-sheet-place').textContent).toBe(sheetPlaceText(1, 2));
+  pageElement('document-previous-sheet').fire('click');
+  pageElement('document-next-sheet').fire('click');
+  await passTime(100);
+  expect(pageElement('document').classList.contains('finished')).toBe(true);
+  expect(pageElement('document-sheet-place').textContent).toBe(sheetPlaceText(2, 2));
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(SECOND_SHEET_START);
+  pageElement('document-previous-sheet').fire('click');
+  await passTime(100);
+  expect(pageElement('document-sheet-place').textContent).toBe(sheetPlaceText(1, 2));
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(0);
+});
+
+test('hides the buttons that turn a single sheet', async () => {
+  const sheets = namedDocument.sheets.slice(0, 1);
+  setFamily({ ...sceneFamily, documents: [{ ...namedDocument, passages: [], sheets }] });
+  await openPage();
+  await passTime(1000);
+  expect(pageElement('document-sheets').hidden).toBe(true);
 });
 
 test('ignores a document that does not exist', async () => {

@@ -24,10 +24,11 @@ import {
 } from '#source/client/scenes/camera/canvas-frame';
 import { adjustedPace, filmSeconds } from '#source/client/scenes/camera/frame-pace';
 import { drawDocument } from '#source/client/scenes/documents/document-drawing';
-import { followText } from '#source/client/scenes/documents/document-page';
+import { followText, showSheetPlace } from '#source/client/scenes/documents/document-page';
 import {
   buildReadingScript,
   lineStep,
+  sheetCamera,
   stepAt,
 } from '#source/client/scenes/documents/reading-script';
 import {
@@ -75,6 +76,10 @@ export class DocumentReader {
     return this.#script != null;
   }
 
+  get shownSheetIndex(): number {
+    return this.#shownStep()?.targetSheet ?? 0;
+  }
+
   close(): void {
     cancelAnimationFrame(this.#request);
     this.#familyDocument = null;
@@ -99,6 +104,20 @@ export class DocumentReader {
     this.#flight = null;
     this.#freeCamera = null;
     this.#restingPlace = null;
+    this.#wake();
+  }
+
+  goToSheet(sheetIndex: number): void {
+    const { passages = [], sheets = [] } = this.#familyDocument ?? {};
+    const sheet = sheets[sheetIndex];
+    if (this.#script == null || sheet == null) {
+      return;
+    }
+    const passageIndex = passages.findIndex((passage) => passage.sheet === sheetIndex);
+    this.#restingPlace = { passageIndex, sheetIndex };
+    this.#elapsed = Math.max(this.#elapsed, this.#script.total);
+    this.#flight = null;
+    this.#freeCamera = sheetCamera(sheet, canvasSize(this.#elements.canvas));
     this.#wake();
   }
 
@@ -230,6 +249,10 @@ export class DocumentReader {
       this.#pace.sharpness,
     );
     followText(this.#elements, script, this.#elapsed);
+    showSheetPlace(this.#elements, {
+      sheetCount: familyDocument.sheets.length,
+      sheetIndex: this.shownSheetIndex,
+    });
     if (!this.isFinished || this.#flight != null) {
       this.#requestFrame();
     }
@@ -261,7 +284,7 @@ export class DocumentReader {
 
   #shownSheet(): DocumentSheet | null {
     const sheets = this.#familyDocument?.sheets ?? [];
-    return sheets[this.#shownStep()?.targetSheet ?? 0] ?? null;
+    return sheets[this.shownSheetIndex] ?? null;
   }
 
   #shownStep(): ReadingStep | null {

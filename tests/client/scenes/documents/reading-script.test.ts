@@ -74,6 +74,13 @@ test('shows only the page of a document without passages', () => {
   expect(steps.map(({ kind }) => kind)).toStrictEqual([StepKind.ARRIVE, StepKind.PULL_BACK]);
 });
 
+test('ends on the whole first page when the reading starts on another sheet', () => {
+  const passages = sampleDocument.passages.slice(1);
+  const { steps } = buildReadingScript({ ...sampleDocument, passages }, screen);
+  const [first] = steps;
+  expect(steps.at(-1)?.camera).toStrictEqual(first?.camera);
+});
+
 test('places a slanted line on its sheet', () => {
   expect(lineEdgesAt([0, 10, 20, 100, 30, 40], 50)).toStrictEqual({ bottom: 30, top: 20 });
   const { sheets } = sampleDocument;

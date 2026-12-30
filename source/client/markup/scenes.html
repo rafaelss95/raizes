@@ -74,6 +74,27 @@
       </svg>
       <p class="document-status" data-element="document-status" role="status"></p>
     </div>
+    <div class="document-sheets" data-element="document-sheets" hidden>
+      <button
+        class="scene-button sheet-turn"
+        data-element="document-previous-sheet"
+        data-label="{page.previousSheet}"
+        data-page-aria-label="{page.previousSheet}"
+        type="button"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <span aria-live="polite" data-element="document-sheet-place"></span>
+      <button
+        class="scene-button sheet-turn"
+        data-element="document-next-sheet"
+        data-label="{page.nextSheet}"
+        data-page-aria-label="{page.nextSheet}"
+        type="button"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+      </button>
+    </div>
   </div>
   <section class="text-sheet">
     <div class="document-text" data-element="document-text">

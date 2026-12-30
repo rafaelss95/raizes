@@ -82,7 +82,13 @@ function closeDocument(dialog: DocumentDialog): void {
 
 function listenToSheet(dialog: DocumentDialog): void {
   const { elements, reader } = dialog;
-  const { canvas } = elements;
+  const { canvas, nextSheet, previousSheet } = elements;
+  nextSheet.addEventListener('click', () => {
+    reader.goToSheet(reader.shownSheetIndex + 1);
+  });
+  previousSheet.addEventListener('click', () => {
+    reader.goToSheet(reader.shownSheetIndex - 1);
+  });
   addCameraGestures(canvas, {
     camera: () => reader.camera,
     change: (camera) => {
@@ -148,13 +154,14 @@ async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
     return;
   }
   const { elements, reader } = dialog;
-  const { skip, status, text, viewer } = elements;
+  const { sheets, skip, status, text, viewer } = elements;
   const openingNumber = dialog.openingNumber + 1;
   Object.assign(dialog, { focusBefore: focusedElement(), openingNumber });
   writeDocument(familyDocument);
   viewer.classList.remove('finished');
   skip.textContent = documentTexts.skip;
   status.textContent = documentTexts.opening;
+  sheets.hidden = true;
   waitForPicture(viewer);
   viewer.hidden = false;
   openedWindow(WindowName.DOCUMENT, id);
