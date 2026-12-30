@@ -1,5 +1,6 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Person } from '#source/client/family/family-types';
+import { adminLockHtml } from '#source/client/access/admin-badge';
 import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
@@ -80,7 +81,7 @@ function actionsHtml(person: Person): string {
     person.id === viewState.rootId
       ? ''
       : `<button class="button primary" type="button" data-element="view-from-here">${escapedHtml(panelCopy.viewAs(firstName(person.id)))}</button>`;
-  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel" data-family-only aria-label="${panelCopy.suggest}">${panelCopy.shortSuggest}</button><button class="button" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}">${panelCopy.shortEdit}</button><button class="button" type="button" data-element="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
+  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel" data-family-only aria-label="${panelCopy.suggest}">${panelCopy.shortSuggest}</button><button class="button" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}">${panelCopy.shortEdit}<span data-admin-mark="lock">${adminLockHtml()}</span></button><button class="button" type="button" data-element="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
 }
 
 function answerButton(name: string, selectedId: string): void {

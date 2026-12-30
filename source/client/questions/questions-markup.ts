@@ -1,6 +1,7 @@
 import type { Hypothesis } from '#source/client/family/family-types';
 import type { Find } from '#source/client/questions/finds-client';
 import type { Question } from '#source/client/questions/questions';
+import { adminBadgeHtml, adminLockHtml } from '#source/client/access/admin-badge';
 import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { familySideColor } from '#source/client/family/family-side';
 import { findPerson, isGuest } from '#source/client/family/family-store';
@@ -121,9 +122,13 @@ export function questionTabsHtml(chosen: QuestionTab, counts: Record<QuestionTab
     [QuestionTab.OPEN]: questionsTexts.tabOpen,
     [QuestionTab.WAITING]: questionsTexts.tabWaiting,
   } satisfies Record<QuestionTab, string>;
+  const marks = { [QuestionTab.OPEN]: '', [QuestionTab.WAITING]: adminLockHtml() } satisfies Record<
+    QuestionTab,
+    string
+  >;
   const buttons = Object.values(QuestionTab).map(
     (tab) =>
-      `<button aria-pressed="${String(tab === chosen)}" data-tab="${tab}" type="button">${texts[tab]} ${String(counts[tab])}</button>`,
+      `<button aria-pressed="${String(tab === chosen)}" data-tab="${tab}" type="button">${texts[tab]} ${String(counts[tab])}${marks[tab]}</button>`,
   );
   return `<div aria-label="${questionsTexts.tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>`;
 }
@@ -134,7 +139,7 @@ export function questionTitleHtml(): string {
 
 export function privateHtml(question: Question, finds: ReadonlyArray<Find>): string {
   const prompt = `<p class="agent-prompt" data-element="agent-prompt">${escapedHtml(agentPrompt(question))}</p>`;
-  return `${findsHtml(finds)}${sectionHtml(questionsTexts.agentTitle, prompt)}`;
+  return `<div class="question-mark">${adminBadgeHtml()}</div>${findsHtml(finds)}${sectionHtml(questionsTexts.agentTitle, prompt)}`;
 }
 
 export function waitingListHtml(questions: ReadonlyArray<Question>): string {

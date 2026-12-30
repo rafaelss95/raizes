@@ -228,7 +228,9 @@ The Worker answers nothing, not even a picture, before it checks two things: the
 
 Without `ACCESS_AUDIENCE` or `ACCESS_TEAM_DOMAIN` the site stays closed to everyone. With an empty list, only the administrators enter. `keep_vars` in `wrangler.json` keeps the variables on every deploy.
 
-An administrator opens the menu of the page and chooses the access item to add or remove an e-mail, or to link an e-mail, also their own, to a person of the tree. The list and the links live in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location.
+An administrator opens the menu of the page and chooses the access item to add or remove an e-mail, or to link an e-mail to a person of the tree. The list and the links live in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location.
+
+The window opens on the list. `?access=new` shows the form for a new e-mail, and `?access=<id>` shows one person, where the id is the start of the digest of the e-mail, so the address never holds an e-mail. The person of an administrator is chosen once, and the Worker refuses to link it to another e-mail.
 
 Each e-mail enters as family or as a guest. An administrator is always family, and so is an entry without a `kind`. A guest entry may hold `expiresAt`, and the Worker refuses the guest from that instant on. A guest entry with an end that cannot be read is refused too, and so is an entry that is not a JSON object.
 
@@ -236,9 +238,23 @@ A new invitation lasts 1, 3, or 7 days, and the Worker refuses a longer one or o
 
 ### The session of a guest
 
-A guest stays in for two hours after the token of Access was issued (`iat`), whatever `expiresAt` says. After that, the Worker answers every request of the guest with 401, and the page says that the visit ended. The open page asks the Worker again at that moment and when the phone wakes, so nothing stays on the screen. The family keeps the session of Access.
+A guest stays in for two hours after the sign-in, whatever `expiresAt` says. After that, the Worker answers every request of the guest with 401, and the page says that the visit ended. The open page asks the Worker again at that moment and when the phone wakes, so nothing stays on the screen. The family keeps the session of Access.
 
-The button of that page goes through `/cdn-cgi/access/logout`, which ends the global session of Access too. Without that step, Access could issue a new token without a sign-in. Keep the session duration of the Access application equal to or longer than the global session duration of the team, which are both 24 hours by default. With a shorter one, Access renews the token by itself, and the two hours start again.
+The button of that page goes through `/cdn-cgi/access/logout`, which ends the global session of Access too. Without that step, Access could issue a new token without a sign-in.
+
+Access may also renew the token by itself while the global session lasts, so the Worker asks `/cdn-cgi/access/get-identity` of the team when the guest signed in, and counts from there. When Access does not answer, the Worker counts from the token (`iat`). In that case, a session duration of the Access application shorter than the global one of the team lets the two hours start again, so keep it equal or longer. Both are 24 hours by default.
+
+### Who is online
+
+The list shows an administrator whether each invitation was accepted, when it ends, when the session ends, and who is online. Nobody else receives these facts: the Worker refuses the list to the family and to guests. Every administrator in `ACCESS_ADMINISTRATORS` sees them.
+
+An open page calls `GET /api/access` when it opens and every five minutes while it is on the screen.
+
+The Worker keeps one record for each e-mail in Workers KV (`access-visit:`), with the last visit, the sign-in, and the end of the token. There is no history, and no record of what the person opened. A new visit replaces the record at most once every four minutes, so the free plan has room for it. Someone is online when the last visit is less than ten minutes old, and an invitation counts as accepted from the first visit. The record goes away with the access.
+
+### What only an administrator sees
+
+A badge with a lock marks each screen, or part of one, that the server gives only to an administrator, and a lock marks its item in the menu. `adminBadgeTexts` in `source/client/texts/access-texts.ts` holds the text, which changes when there is more than one administrator. Put the badge only where the Worker refuses the others.
 
 ### What a guest receives
 

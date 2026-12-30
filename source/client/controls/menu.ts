@@ -3,6 +3,7 @@ import {
   openAccessDialog,
   startAccessDialog,
 } from '#source/client/access/access-dialog';
+import { showAdminMarks } from '#source/client/access/admin-badge';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
 import { ignoreFailure, isInside } from '#source/client/controls/elements';
@@ -13,7 +14,12 @@ import { menuCopy } from '#source/client/texts/controls-texts';
 const DATE_PART_LENGTH = 2;
 const OPEN_CLASS = 'open-state';
 const openers = new Map<string, () => void>([
-  ['access', openAccessDialog],
+  [
+    'access',
+    (): void => {
+      openAccessDialog();
+    },
+  ],
   [
     'dates',
     (): void => {
@@ -164,4 +170,5 @@ async function showAccessItem(): Promise<void> {
   elementOf('history-item', HTMLElement).hidden = !isAdministrator;
   document.documentElement.toggleAttribute('data-can-edit', isAdministrator);
   showReviewer(isAdministrator);
+  showAdminMarks();
 }

@@ -3,6 +3,7 @@ import { countedText } from '@rafaelss95/toolkit/counted-text';
 export const copy = {
   access: {
     administratorIsFamily: 'Quem administra o acesso entra sempre como família.',
+    administratorPerson: 'Esta pessoa já é quem administra o acesso.',
     administratorStays: 'Quem administra o acesso não pode ser removido por aqui.',
     alreadyAllowed: 'Este e-mail já está na lista.',
     changeAccount: 'Entrar com outra conta',

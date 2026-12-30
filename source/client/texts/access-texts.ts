@@ -1,41 +1,54 @@
+import { countedText } from '@rafaelss95/toolkit/counted-text';
 import { AccessKind } from '#source/infrastructure/access-kind';
 
+const HOURS_IN_DAY = 24;
+const MINUTES_IN_HOUR = 60;
+const MINUTE_IN_MILLISECONDS = 60_000;
 export const accessKindTexts = {
   [AccessKind.FAMILY]: 'Família',
   [AccessKind.GUEST]: 'Visitante',
 } satisfies Record<AccessKind, string>;
 export const accessTexts = {
+  accepted: 'Aceito',
   addedAt: 'Adicionado em',
   addedBy: 'por',
-  administrator: 'Administra',
+  administrator: 'Administrador',
   allow: 'Adicionar e-mail',
   allowed: 'E-mail adicionado. A pessoa já pode entrar.',
+  back: 'Voltar para a lista',
   block: 'Remover acesso',
   cancel: 'Cancelar',
   choosePerson: 'Escolher pessoa',
   close: 'Fechar',
+  closedSession: 'Nenhuma aberta',
   confirm: 'Confirmar',
   email: 'E-mail',
   emailPlaceholder: 'pessoa@exemplo.com',
   emptyList: 'Nenhum e-mail na lista.',
   failure: 'Não foi possível concluir agora. Tente novamente em instantes.',
   familyNote: 'Use o e-mail da conta do Google. A família vê e envia tudo.',
-  guestNote:
-    'Use o e-mail da conta do Google. O visitante vê a árvore e as histórias de quem já faleceu. De quem está vivo, vê só o nome.',
+  invite: 'Convite',
+  inviteEnded: 'Convite vencido',
   kind: 'Perfil',
   list: 'E-mails autorizados',
   loading: 'Carregando a lista…',
   nobody: 'Nenhuma pessoa',
-  note: 'Só os e-mails desta lista podem entrar no Raízes.',
+  online: 'Online agora',
   openTerm: 'Sem prazo',
+  pendingInvite: 'Convite ainda não aceito',
   person: 'Quem é na árvore',
-  personNote:
-    'Escolha em "Quem é na árvore" a pessoa que usa cada e-mail. O site já abre na visão dela e mostra o parentesco de todos com ela.',
-  remove: 'Remover',
+  personNote: 'O site abre na visão desta pessoa e mostra o parentesco de todos com ela.',
   retry: 'Tentar novamente',
   saving: 'Salvando…',
-  term: 'Prazo do visitante',
+  session: 'Sessão',
+  term: 'Prazo do convite',
   title: 'Acesso ao sistema',
+  visit: 'Último acesso',
+  waiting: 'Ainda não aceito',
+};
+export const adminBadgeTexts = {
+  administrators: 'Só administradores veem',
+  soleAdministrator: 'Só você vê',
 };
 
 export function accessChangedText(email: string, kind: AccessKind): string {
@@ -50,14 +63,31 @@ export function blockedEmailText(email: string): string {
   return `O acesso de ${email} foi removido.`;
 }
 
+export function endsInText(milliseconds: number): string {
+  return `Acaba em ${durationText(Math.ceil(milliseconds / MINUTE_IN_MILLISECONDS))}`;
+}
+
+export function guestNoteText(hourCount: number): string {
+  const hours = countedText(hourCount, 'hora', 'horas');
+  return `Use o e-mail da conta do Google. O visitante vê a árvore e as histórias de quem já faleceu. De quem está vivo, vê só o nome. Cada visita dura até ${hours}.`;
+}
+
+export function inviteEndsInText(milliseconds: number): string {
+  return `Convite acaba em ${durationText(Math.ceil(milliseconds / MINUTE_IN_MILLISECONDS))}`;
+}
+
 export function linkedPersonText(email: string, isLinked: boolean): string {
   return isLinked
     ? `O site já sabe quem usa ${email}. Vale na próxima vez que a pessoa abrir o Raízes, em cerca de um minuto.`
     : `${email} ficou sem pessoa escolhida.`;
 }
 
-export function removeEmailText(email: string): string {
-  return `Remover o acesso de ${email}`;
+export function onlineCountText(count: number): string {
+  return countedText(count, 'pessoa online agora', 'pessoas online agora');
+}
+
+export function onlineNoteText(minuteCount: number): string {
+  return `Online é quem usou o site nos últimos ${String(minuteCount)} minutos.`;
 }
 
 export function renewedTermText(dayCount: number, isOne: boolean): string {
@@ -68,6 +98,27 @@ export function savedTermText(day: string, hasEnded: boolean): string {
   return hasEnded ? `Terminou em ${day}` : `Até ${day}`;
 }
 
+export function seenText(milliseconds: number): string {
+  const minutes = Math.floor(milliseconds / MINUTE_IN_MILLISECONDS);
+  return minutes < 1 ? 'Agora mesmo' : `Há ${durationText(minutes)}`;
+}
+
+export function sessionEndsInText(milliseconds: number): string {
+  return `Sessão acaba em ${durationText(Math.ceil(milliseconds / MINUTE_IN_MILLISECONDS))}`;
+}
+
 export function termText(dayCount: number, isOne: boolean): string {
   return `${String(dayCount)} ${isOne ? 'dia' : 'dias'}`;
+}
+
+function durationText(minutes: number): string {
+  const hours = Math.floor(minutes / MINUTES_IN_HOUR);
+  const days = Math.floor(hours / HOURS_IN_DAY);
+  if (days > 0) {
+    const rest = hours % HOURS_IN_DAY;
+    return `${termText(days, days === 1)}${rest === 0 ? '' : ` e ${String(rest)} h`}`;
+  }
+  const rest = minutes % MINUTES_IN_HOUR;
+  const parts = [hours === 0 ? '' : `${String(hours)} h`, rest === 0 ? '' : `${String(rest)} min`];
+  return parts.filter((part) => part.length > 0).join(' ');
 }

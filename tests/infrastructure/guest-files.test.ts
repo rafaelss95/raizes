@@ -76,6 +76,7 @@ test('adds a guest whose access ends by itself', async () => {
   expect(guest.body).toStrictEqual({
     email: GUEST_EMAIL,
     expiresAt: NEXT_WEEK,
+    id: expect.any(String) as unknown,
     kind: AccessKind.GUEST,
     ok: true,
     personId: null,

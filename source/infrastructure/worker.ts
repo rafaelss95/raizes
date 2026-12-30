@@ -11,7 +11,7 @@ import { logFailure } from '#source/infrastructure/failure-log';
 import { guestFile } from '#source/infrastructure/guest-files';
 import { guestSessionSeconds } from '#source/infrastructure/guest-session';
 import { HttpStatus } from '#source/infrastructure/http-status';
-import { isAccessConfigured, signedVisitor } from '#source/infrastructure/identity';
+import { isAccessConfigured, lastSignIn, signedVisitor } from '#source/infrastructure/identity';
 import { refusalPage, sessionEndedPage } from '#source/infrastructure/refusal-page';
 import { failureResponse } from '#source/infrastructure/responses';
 
@@ -53,15 +53,19 @@ async function allowedPerson(environment: Environment, request: Request): Promis
   if (visitor == null) {
     throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
   }
-  const { email, signedInAt } = visitor;
+  const { email, endsAt } = visitor;
   const kind = await accessKindOf(environment, email);
   if (kind == null) {
     throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.refusedTitle);
   }
-  if (isGuestKind(kind) && guestSessionSeconds(signedInAt) === 0) {
+  if (!isGuestKind(kind)) {
+    return { email, endsAt, kind, signedInAt: visitor.signedInAt };
+  }
+  const signedInAt = await lastSignIn(environment, request, visitor);
+  if (guestSessionSeconds(signedInAt) === 0) {
     throw new SessionEndedError();
   }
-  return { email, kind, signedInAt };
+  return { email, endsAt, kind, signedInAt };
 }
 
 function closedPage(error: RefusalError, address: string): Response {

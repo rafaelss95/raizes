@@ -17,12 +17,14 @@ test('tells only an administrator that the access can be managed', async () => {
   const relative = await callWorker(store, 'GET', ACCESS_PATH);
   expect(manager.body).toStrictEqual({
     canManageAccess: true,
+    isSoleAdministrator: true,
     kind: AccessKind.FAMILY,
     ok: true,
     personId: null,
   });
   expect(relative.body).toStrictEqual({
     canManageAccess: false,
+    isSoleAdministrator: false,
     kind: AccessKind.FAMILY,
     ok: true,
     personId: null,
@@ -42,6 +44,7 @@ test('adds an e-mail, which can enter until it is removed', async () => {
   expect(added.body).toStrictEqual({
     email: NEW_EMAIL,
     expiresAt: null,
+    id: expect.stringMatching(/^[\da-f]{12}$/v) as unknown,
     kind: AccessKind.FAMILY,
     ok: true,
     personId: null,
@@ -77,6 +80,7 @@ test('tells each person only their own link', async () => {
   const list = await callWorker(store, 'GET', EMAILS_PATH, administrator);
   expect(relative.body).toStrictEqual({
     canManageAccess: false,
+    isSoleAdministrator: false,
     kind: AccessKind.FAMILY,
     ok: true,
     personId: 'aunt',
@@ -188,4 +192,23 @@ test('shows as ended an access with a term that cannot be read', async () => {
   expect(list.body).toMatchObject({
     emails: [{}, { email: NEW_EMAIL, expiresAt: '1970-01-01T00:00:00.000Z' }, {}],
   });
+});
+
+test('keeps the person of the administrator away from the other e-mails', async () => {
+  const store = memoryStore();
+  const options = { ...administrator, headers };
+  const body = '{"personId":"father"}';
+  await callWorker(store, 'PATCH', `${EMAILS_PATH}/${ADMINISTRATOR_EMAIL}`, { ...options, body });
+  const linked = await callWorker(store, 'PATCH', `${EMAILS_PATH}/${RELATIVE_EMAIL}`, {
+    ...options,
+    body,
+  });
+  const added = await callWorker(store, 'POST', EMAILS_PATH, {
+    ...options,
+    body: JSON.stringify({ email: NEW_EMAIL, kind: AccessKind.FAMILY, personId: 'father' }),
+  });
+  const refusal = { error: copy.access.administratorPerson, ok: false };
+  expect(linked.body).toStrictEqual(refusal);
+  expect(added.body).toStrictEqual(refusal);
+  expect([...store.entries.keys()].some((key) => key.includes(NEW_EMAIL))).toBe(false);
 });

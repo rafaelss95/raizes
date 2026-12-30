@@ -18,6 +18,9 @@ test.each([
   ['?mysteries=gil', 'questions:gil'],
   ['?questions=gil', 'questions:gil'],
   ['?research=north-side', 'questions:north-side'],
+  ['?access', 'access:'],
+  ['?access=new', 'access:new'],
+  ['?access=0123456789ab', 'access:0123456789ab'],
   ['?suggestion', 'suggestion:'],
   ['?suggestion=aunt', 'suggestion:aunt'],
   ['?tree-3d=aunt', 'tree-3d:aunt'],
@@ -47,6 +50,7 @@ test.each([
 
 test.each([
   '?timeline=open',
+  '?access=stranger',
   '?document',
   '?document=stranger',
   '?hypothesis=stranger',

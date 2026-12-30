@@ -24,7 +24,11 @@ const claims = {
   iat: NOW_IN_MILLISECONDS / SECOND_IN_MILLISECONDS,
   iss: settings.teamDomain,
 };
-const owner = { email: 'owner@example.test', signedInAt: NOW_IN_MILLISECONDS };
+const owner = {
+  email: 'owner@example.test',
+  endsAt: NOW_IN_MILLISECONDS + HOUR_IN_SECONDS * SECOND_IN_MILLISECONDS,
+  signedInAt: NOW_IN_MILLISECONDS,
+};
 
 test('accepts a token signed by the team key for the application audience', async () => {
   const keys = await signingKeys();
@@ -44,7 +48,10 @@ test('accepts a token signed by the team key for the application audience', asyn
   await expect(verify(listed)).resolves.toStrictEqual(owner);
   await expect(verify(single)).resolves.toStrictEqual(owner);
   now = LATER_IN_MILLISECONDS;
-  await expect(verify(later)).resolves.toStrictEqual(owner);
+  await expect(verify(later)).resolves.toStrictEqual({
+    ...owner,
+    endsAt: LATER_IN_MILLISECONDS * SECOND_IN_MILLISECONDS,
+  });
   expect(fetched).toStrictEqual([
     'https://partners.cloudflareaccess.com/cdn-cgi/access/certs',
     'https://partners.cloudflareaccess.com/cdn-cgi/access/certs',
