@@ -6,27 +6,28 @@ import {
   textStyles,
 } from '#source/client/scenes/book/book-types';
 
-const columns = { gap: 20 };
+const columns = { gap: 20, inner: 6, longestEnd: 0.45 };
 const COLUMN_WIDTH_IN_POINTS = (CONTENT_WIDTH_IN_POINTS - columns.gap) / 2;
+const LONGEST_END_IN_POINTS = COLUMN_WIDTH_IN_POINTS * columns.longestEnd;
 
 export function writeColumns(writer: BookWriter, entries: ReadonlyArray<ColumnEntry>): void {
   const style = { ...textStyles.body, lineHeight: 15, size: 10 };
   const endStyle = { ...textStyles.label, size: 8.5 };
   for (let index = 0; index < entries.length; index += 2) {
-    const pair = entries
-      .slice(index, index + 2)
-      .map(({ end, id, name }) => ({
-        end,
+    const pair = entries.slice(index, index + 2).map(({ end, id, name }) => {
+      const endWidth = Math.min(writer.widthOf(end, endStyle), LONGEST_END_IN_POINTS);
+      const nameWidth = COLUMN_WIDTH_IN_POINTS - endWidth - columns.inner;
+      return {
+        endLines: writer.wrapped(end, endStyle, LONGEST_END_IN_POINTS),
         id,
-        lines: writer.wrapped(
-          name,
-          style,
-          COLUMN_WIDTH_IN_POINTS - writer.widthOf(end, endStyle) - 6,
-        ),
-      }));
-    const lineCount = Math.max(...pair.map(({ lines }) => lines.length));
+        lines: writer.wrapped(name, style, nameWidth),
+      };
+    });
+    const lineCount = Math.max(
+      ...pair.flatMap(({ endLines, lines }) => [endLines.length, lines.length]),
+    );
     writer.room(lineCount * style.lineHeight);
-    for (const [column, { end, id, lines }] of pair.entries()) {
+    for (const [column, { endLines, id, lines }] of pair.entries()) {
       const place = {
         width: COLUMN_WIDTH_IN_POINTS,
         x: pageSize.side + column * (COLUMN_WIDTH_IN_POINTS + columns.gap),
@@ -34,7 +35,11 @@ export function writeColumns(writer: BookWriter, entries: ReadonlyArray<ColumnEn
       for (const [lineIndex, line] of lines.entries()) {
         writer.line(line, writer.top + style.size + lineIndex * style.lineHeight, style, place);
       }
-      writer.line(end, writer.top + style.size, endStyle, { ...place, align: TextAlign.END });
+      const endPlace = { ...place, align: TextAlign.END };
+      for (const [lineIndex, line] of endLines.entries()) {
+        const y = writer.top + style.size + lineIndex * style.lineHeight;
+        writer.line(line, y, endStyle, endPlace);
+      }
       writer.mention(id);
     }
     writer.skip(lineCount * style.lineHeight);
