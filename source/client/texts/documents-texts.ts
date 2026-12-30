@@ -1,4 +1,4 @@
-const FIRST_WORD_PATTERN = /^\S+/u;
+const FIRST_WORD_PATTERN = /^(?:(?<ordinal>\d+)[ªº] )?(?<word>\S+)/u;
 const SIGNATURE_PATTERN = /^(?:O )?Vigario/u;
 const UNNAMED_KINSHIP_PATTERN = /^(?:Sem|Parente)/u;
 export const documentTexts = {
@@ -37,7 +37,9 @@ export function parentsText(ownerName: string | null): string {
 }
 
 export function pluralKinshipText(kinship: string): string {
-  return kinship.replace(FIRST_WORD_PATTERN, (word) => `${word}s`);
+  const { ordinal, word = '' } = FIRST_WORD_PATTERN.exec(kinship)?.groups ?? {};
+  const plural = ordinal == null ? `${word}s` : `${ordinal}ºs ${word}s`;
+  return kinship.replace(FIRST_WORD_PATTERN, plural);
 }
 
 export function sourceLinkText(address: string): string {

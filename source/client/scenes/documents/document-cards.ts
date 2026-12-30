@@ -39,7 +39,7 @@ export function documentOwnerKinship({ partnerId, personId }: FamilyDocument): s
   }
   const partnerKinship =
     partnerId == null || partnerId === rootId ? '' : kinshipLabel(rootId, partnerId);
-  if (normalizedText(partnerKinship) === normalizedText(kinship)) {
+  if (genderlessText(partnerKinship) === genderlessText(kinship)) {
     return ownerText({
       kinship: pluralKinshipText(partnerKinship),
       ownerName,
@@ -82,6 +82,10 @@ function cardHtml(familyDocument: FamilyDocument, { height, note }: CardLook): s
 function documentsOf(id: string): ReadonlyArray<FamilyDocument> {
   const { documents } = family();
   return documents.filter(({ people }) => people.includes(id));
+}
+
+function genderlessText(kinship: string): string {
+  return normalizedText(kinship).replace('ª', 'º');
 }
 
 function pluralPossessive(personId: string, partnerId = ''): string {
