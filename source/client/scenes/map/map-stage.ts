@@ -82,6 +82,10 @@ export function forgetCamera(): void {
 }
 
 export function groupAt({ x, y }: Point): PlaceGroup | null {
+  const named = groupWithKey(pinWithNameAt({ x, y }) ?? undefined);
+  if (named != null) {
+    return named;
+  }
   const distanceTo = (group: PlaceGroup): number => Math.hypot(group.x - x, group.y - y);
   const [nearest = null] = stage.groups.toSorted(
     (one, other) => distanceTo(one) - distanceTo(other),
@@ -89,7 +93,7 @@ export function groupAt({ x, y }: Point): PlaceGroup | null {
   return nearest != null &&
     distanceTo(nearest) <= Math.max(TAP_REACH_IN_PIXELS, nearest.diameter / 2 + 4)
     ? nearest
-    : groupWithKey(pinWithNameAt({ x, y }) ?? undefined);
+    : null;
 }
 
 export function groupWithKey(key: string | undefined): PlaceGroup | null {
