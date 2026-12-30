@@ -4,7 +4,7 @@ const SEPARATOR = ', ';
 
 export function knownPlace(places: KnownPlaces, text: string): PlaceMatch | null {
   const parts = text.split(SEPARATOR);
-  const matches = Object.entries(places).flatMap(([placeId, { name, state }]) => {
+  const matches = Object.entries(places).flatMap(([placeId, { area, name, state }]) => {
     if (state != null && !parts.includes(state)) {
       return [];
     }
@@ -12,12 +12,21 @@ export function knownPlace(places: KnownPlaces, text: string): PlaceMatch | null
     const index =
       exactIndex === -1 ? parts.findIndex((part) => part.endsWith(` ${name}`)) : exactIndex;
     const detail = parts.slice(0, exactIndex === -1 ? index + 1 : index).join(SEPARATOR);
-    return index === -1 ? [] : [{ detail, index, isExact: exactIndex !== -1, name, placeId }];
+    const match = {
+      detail,
+      index,
+      isArea: area != null,
+      isExact: exactIndex !== -1,
+      name,
+      placeId,
+    };
+    return index === -1 ? [] : [match];
   });
   const [best = null] = matches.toSorted(
     (one, other) =>
-      one.index - other.index ||
+      Number(one.isArea) - Number(other.isArea) ||
       Number(other.isExact) - Number(one.isExact) ||
+      one.index - other.index ||
       other.name.length - one.name.length,
   );
   return best == null ? null : { detail: best.detail, placeId: best.placeId };

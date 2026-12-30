@@ -10,6 +10,7 @@ const places = {
 test.each([
   { detail: '', placeId: 'harbor', text: 'Porto, Brasil' },
   { detail: 'Rua Um', placeId: 'valley', text: 'Rua Um, Vale, Praia, Brasil' },
+  { detail: 'Rua do Porto', placeId: 'valley', text: 'Rua do Porto, Vale, Praia, Brasil' },
   { detail: 'Igreja do Vale', placeId: 'valley', text: 'Igreja do Vale, Praia, Brasil' },
   { detail: '', placeId: 'springs', text: 'Fontes do Vale, Praia, Brasil' },
   {

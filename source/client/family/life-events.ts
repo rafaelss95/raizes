@@ -4,7 +4,6 @@ import { family, findPerson } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { knownPlace } from '#source/client/family/known-places';
 import { shortPersonName } from '#source/client/family/names';
-import { areFormerSpouses } from '#source/client/family/relatives';
 import { lifeCopy } from '#source/client/texts/life-texts';
 
 const MOMENT_PATTERN = /(?<![\d.])(?:\d\d\/\d\d\/|\p{L}+\/)?(?<year>1\d{3}|20\d\d)(?![\d.])/u;
@@ -43,23 +42,27 @@ function childEvents(
     return [];
   }
   const seen = new Set(own.get(person.id)?.map(({ placeId }) => placeId));
-  return person.children.flatMap((childId) => {
+  const events = person.children.flatMap((childId) => {
     const child = findPerson(childId);
-    const otherParentId = child?.father === person.id ? child.mother : child?.father;
-    if (child == null || (otherParentId != null && areFormerSpouses(person.id, otherParentId))) {
+    const source = childOrigin(own.get(childId) ?? []);
+    if (child == null || source == null) {
       return [];
     }
-    const events = own.get(childId) ?? [];
-    const source = childFacts
-      .map((fact) => events.find((event) => event.fact === fact && event.year != null))
-      .find((event) => event != null && family().places[event.placeId]?.area == null);
-    if (source == null || seen.has(source.placeId)) {
-      return [];
-    }
-    seen.add(source.placeId);
     const label = lifeCopy.ofChild(source.label, shortPersonName(child));
     return [{ ...source, detail: '', fact: null, isProbable: true, label }];
   });
+  return events.toSorted(inLifeOrder).filter(({ placeId }) => {
+    const isNew = !seen.has(placeId);
+    seen.add(placeId);
+    return isNew;
+  });
+}
+
+function childOrigin(events: ReadonlyArray<LifeEvent>): LifeEvent | null {
+  const origin = childFacts
+    .map((fact) => events.find((event) => event.fact === fact && event.year != null))
+    .find((event) => event != null && family().places[event.placeId]?.area == null);
+  return origin ?? null;
 }
 
 function eventOf(person: Person, personPlace: PersonPlace): ReadonlyArray<LifeEvent> {

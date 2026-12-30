@@ -103,10 +103,12 @@ export function measureStage(): void {
   if (size.width === 0) {
     return;
   }
-  stage.camera =
-    camera == null || before.width === 0
-      ? firstCamera()
-      : { ...camera, width: (camera.width * size.width) / before.width };
+  if (camera == null || before.width === 0) {
+    stage.flight = null;
+    stage.camera = firstCamera();
+  } else {
+    stage.camera = { ...camera, width: (camera.width * size.width) / before.width };
+  }
   requestPaint();
 }
 

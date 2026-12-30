@@ -90,6 +90,33 @@ test('opens a place, one of its people, and goes back', () => {
   expect(history.address.search).toBe('?view=map');
 });
 
+test('stays on the route when the filters leave the person out of a stop', () => {
+  const { history } = openMap('&era=since-1951&route=grandfather');
+  press('[data-element="map-sheet-list"] [data-place="island"]');
+  expect(title()).toBe('Gil Lago Filho');
+  expect(history.address.search).toBe('?view=map&era=since-1951&route=grandfather');
+  press('[data-element="map-sheet-list"] [data-place="harbor"]');
+  expect(title()).toBe('Porto');
+});
+
+test('forgets a flight that another view interrupted', () => {
+  openMap();
+  const resizeTo = (width: number): void => {
+    Object.assign(canvas(), { clientWidth: width });
+    canvas().fire('resize');
+  };
+  const width = canvas().clientWidth;
+  const first = pinLabels();
+  controlMatching('[data-jump="0"]').fire('click');
+  switchView(ViewId.FAN);
+  resizeTo(0);
+  vi.advanceTimersByTime(LONG_ENOUGH);
+  switchView(ViewId.MAP);
+  resizeTo(width);
+  vi.advanceTimersByTime(LONG_ENOUGH);
+  expect(pinLabels()).toStrictEqual(first);
+});
+
 test('opens the sheet of the person on the route', () => {
   openMap('&route=grandfather');
   press('[data-element="map-see-person"]');

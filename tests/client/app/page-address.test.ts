@@ -107,10 +107,8 @@ test('escapes what an address does not accept', () => {
 
 test.each([
   '?view=spiral',
-  '?era=yesterday',
-  '?place=nowhere',
-  '?places=2',
-  '?route=stranger',
+  '?era=until-1800',
+  '?places',
   '?person=stranger',
   '?start=stranger',
   '?reach=everyone',
@@ -122,6 +120,16 @@ test.each([
   '',
 ])('ignores the unknown value of "%s"', (search) => {
   expect(addressState(search)).toStrictEqual(defaults);
+});
+
+test.each([
+  '?view=map&era=yesterday',
+  '?view=map&place=nowhere',
+  '?view=map&place=constructor',
+  '?view=map&places=2',
+  '?view=map&route=stranger',
+])('ignores the unknown value of "%s" on the map', (search) => {
+  expect(addressState(search)).toStrictEqual({ ...defaults, view: ViewId.MAP });
 });
 
 test('keeps the known branches, in the order of the family', () => {

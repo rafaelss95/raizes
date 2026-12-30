@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest';
-import { setFamily } from '#source/client/family/family-store';
+import { personOf, setFamily } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { birthPlaceCount, lifeEvents } from '#source/client/family/life-events';
 import { mapFamily } from '#tests/support/map-family';
@@ -29,6 +29,21 @@ test('takes the birth of a child as a probable place of a deceased parent', () =
   const deduced = lifeEvents('grandfather').find(({ fact }) => fact == null);
   expect(deduced).toMatchObject({ isProbable: true, label: 'Nascimento de Beto' });
   expect(lifeEvents('father').map(({ placeId }) => placeId)).toStrictEqual(['valley']);
+});
+
+test('takes the oldest child of a city first, also with a former spouse', () => {
+  const uncle = { ...personOf('father'), birth: '07/08/1965', id: 'uncle', name: 'Caio Lago' };
+  const parent = {
+    ...personOf('grandfather'),
+    children: ['father', 'uncle'],
+    formerSpouses: ['grandmother'],
+    id: 'parent',
+  };
+  setFamily({ ...mapFamily, people: [mapFamily.people, uncle, parent].flat() });
+  const deduced = lifeEvents('parent').filter(({ fact }) => fact == null);
+  expect(deduced.map(({ date, placeId }) => [placeId, date])).toStrictEqual([
+    ['valley', '07/08/1965'],
+  ]);
 });
 
 test('reads the year of a home from its label and keeps the undated birth first', () => {

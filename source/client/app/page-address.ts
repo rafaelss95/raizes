@@ -55,16 +55,18 @@ export function addressState(search: string): AddressState {
   const personId = parameters.get(AddressKey.PERSON);
   const reach = parameters.get(AddressKey.REACH);
   const era = parameters.get(AddressKey.ERA);
+  const view = viewIn(parameters.get(AddressKey.VIEW));
+  const isMap = view === ViewId.MAP;
   return {
     branches: branchesIn(parameters.get(AddressKey.BRANCHES)),
     hasDetails: parameters.has(AddressKey.DETAILS),
     legendFilter: legendIn(parameters.get(AddressKey.LEGEND)),
-    mapEra: Object.values(MapEra).find((option) => option === era) ?? MapEra.ALL,
-    mapSheet: mapSheetIn(parameters),
+    mapEra: Object.values(MapEra).find((option) => isMap && option === era) ?? MapEra.ALL,
+    mapSheet: isMap ? mapSheetIn(parameters) : null,
     personId: isKnownPerson(personId) ? personId : null,
     reach: Object.values(Reach).find((option) => option === reach) ?? DEFAULT_REACH,
     rootId: isKnownPerson(rootId) ? rootId : currentStartPersonId(),
-    view: viewIn(parameters.get(AddressKey.VIEW)),
+    view,
     windows: windowsIn(parameters),
   };
 }
@@ -119,7 +121,7 @@ function isMapSheet({ id, kind }: MapSheet): boolean {
     case MapSheetKind.OFF_MAP:
       return id.length === 0;
     case MapSheetKind.PLACE:
-      return family().places[id] != null;
+      return Object.hasOwn(family().places, id);
     case MapSheetKind.PLACES:
       return id.length === 0;
     case MapSheetKind.ROUTE:

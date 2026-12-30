@@ -19,6 +19,7 @@ import {
   eraYears,
   peopleWithoutDate,
   peopleWithoutPlace,
+  personPlaces,
   shownLegs,
   shownPlaces,
 } from '#source/client/scenes/map/map-people';
@@ -92,7 +93,7 @@ export function startMap(): void {
 function chooseGroup({ placeIds }: PlaceGroup): void {
   const [placeId = ''] = placeIds;
   if (placeIds.length === 1) {
-    showSheet({ id: placeId, kind: MapSheetKind.PLACE }, chosenPersonId() != null);
+    showPlace(placeId, chosenPersonId() != null);
     return;
   }
   if (viewState.mapSheet != null && chosenPersonId() == null) {
@@ -184,6 +185,15 @@ function showEarlierSheet(): void {
   }
 }
 
+function showPlace(id: string, isKeepingEarlier: boolean): void {
+  const personId = chosenPersonId();
+  if (personId == null || map.places.get(id)?.visits.has(personId) === true) {
+    showSheet({ id, kind: MapSheetKind.PLACE }, isKeepingEarlier);
+  } else {
+    flyTo([id], placeZoom(id, personPlaces(personId)));
+  }
+}
+
 function showSheet(sheet: MapSheet, isKeepingEarlier = false): void {
   const { mapSheet } = viewState;
   map.earlierSheets =
@@ -252,7 +262,7 @@ function startSheet(): void {
     if (personId != null) {
       showSheet({ id: personId, kind: MapSheetKind.ROUTE }, true);
     } else if (placeId != null) {
-      showSheet({ id: placeId, kind: MapSheetKind.PLACE }, true);
+      showPlace(placeId, true);
     }
   });
   mapElement('map-back').addEventListener('click', showEarlierSheet);
