@@ -6,10 +6,8 @@ import { startPage } from '#source/client/app/page';
 import { watchSessionEnd } from '#source/client/app/session-end';
 import { loadFamilyChanges } from '#source/client/tree-changes/changes-client';
 
-const [{ linkedPersonId, sessionSeconds }, loadedChanges] = await Promise.all([
-  loadVisitor(),
-  loadFamilyChanges(),
-]);
+const visitor = loadVisitor();
+watchSessionEnd(visitor);
+const [{ linkedPersonId }, loadedChanges] = await Promise.all([visitor, loadFamilyChanges()]);
 startPage(linkedPersonId, loadedChanges);
-watchSessionEnd(sessionSeconds);
 startPresence();

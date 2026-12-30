@@ -1,8 +1,8 @@
 import type { TreeChange, TreeEntry } from '#source/client/tree-changes/change-types';
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import { callApi, jsonOptions, listAt } from '#source/client/app/api-client';
+import { isGuestPage } from '#source/client/app/guest-page';
 import { treeEntryOrNull } from '#source/client/tree-changes/read-change';
-import { AccessKind } from '#source/infrastructure/access-kind';
 import {
   TREE_CHANGES_PATH,
   TREE_HISTORY_PATH,
@@ -12,8 +12,7 @@ import {
 const START_WAIT_IN_MILLISECONDS = 4000;
 
 export function loadFamilyChanges(): Promise<LoadedEntries> {
-  const isGuestPage = document.documentElement.dataset.access === AccessKind.GUEST;
-  return isGuestPage ? Promise.resolve({ entries: [], failure: null }) : loadTreeChanges();
+  return isGuestPage() ? Promise.resolve({ entries: [], failure: null }) : loadTreeChanges();
 }
 
 export function loadTreeChanges(): Promise<LoadedEntries> {
