@@ -27,12 +27,13 @@ import {
   readSex,
   sexFieldHtml,
 } from '#source/client/tree-changes/edit-fields';
+import { noteChanges } from '#source/client/tree-changes/note-changes';
 import { factOf } from '#source/client/tree-changes/person-facts';
 import { readFacts, readName } from '#source/client/tree-changes/read-facts';
 import { readFact } from '#source/client/tree-changes/written-facts';
 
 const shownFields = [FactField.BIRTH, FactField.BAPTISM, FactField.MARRIAGE, FactField.DEATH];
-const sameNotes = { added: [], removed: [] };
+const sameNotes = { added: [], edited: [], removed: [] };
 
 export function personFormHtml({ person, suggestion }: EditContext): string {
   const birthday = suggestedBirthday(suggestion);
@@ -69,15 +70,11 @@ export function readPersonForm({ person, suggestion }: EditContext, today: Date)
     return problem;
   }
   const values = { ...changedDetails(person, name), facts };
-  const written = readNotes();
-  const notes = {
-    added: written.filter((note) => !person.notes.includes(note)),
-    removed: person.notes.filter((note) => !written.includes(note)),
-  };
+  const notes = noteChanges(person.notes, readNotes());
   const isChanged =
     Object.keys(values).length > 1 ||
     Object.keys(facts).length > 0 ||
-    notes.added.length + notes.removed.length > 0;
+    Object.values(notes).flat().length > 0;
   return isChanged
     ? { change: editOf(person, values, notes), field: null, problem: null }
     : { change: null, field: null, problem: treeChangesTexts.withoutChanges };

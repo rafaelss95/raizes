@@ -39,7 +39,7 @@ export function addition(relation: Relation, changes: Partial<Addition> = {}): A
 }
 
 export function editOf(personId: string, base: PersonValues, values: PersonValues): Edit {
-  const notes = { added: [], removed: [] };
+  const notes = { added: [], edited: [], removed: [] };
   return { kind: ChangeKind.EDIT, people: [{ base, notes, personId, values }] };
 }
 

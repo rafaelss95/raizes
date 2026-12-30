@@ -17,7 +17,7 @@ import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
 
 const FRIEND_EMAIL = 'friend+tree@example.test';
-const nobody = { linkedPersonId: null, sessionSeconds: null };
+const nobody = { isAnswered: true, linkedPersonId: null, sessionSeconds: null };
 const family = { dayCount: null, kind: AccessKind.FAMILY, personId: null };
 
 function serveAnswer(answer: () => Response): void {
@@ -98,11 +98,16 @@ test('tells the visitor the person linked to their own e-mail', async () => {
   await expect(loadVisitor()).resolves.toStrictEqual(nobody);
 });
 
+test('leaves no time to a visitor who is signed out', async () => {
+  serveAnswer(() => Response.json({}, { status: HttpStatus.UNAUTHORIZED }));
+  await expect(loadVisitor()).resolves.toStrictEqual({ ...nobody, sessionSeconds: 0 });
+});
+
 test('opens the page without a link when the answer does not come', async () => {
   serveAnswer(() => {
     throw new TypeError('The network is down.');
   });
-  await expect(loadVisitor()).resolves.toStrictEqual(nobody);
+  await expect(loadVisitor()).resolves.toStrictEqual({ ...nobody, isAnswered: false });
 });
 
 test('asks for a new sign-in when the session has ended', async () => {

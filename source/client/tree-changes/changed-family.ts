@@ -10,6 +10,7 @@ import type {
 import { changeDetail, changeTitle } from '#source/client/texts/tree-changes-texts';
 import { withAddition } from '#source/client/tree-changes/added-person';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
+import { notesWith } from '#source/client/tree-changes/note-changes';
 import { factOf, personWithFacts } from '#source/client/tree-changes/person-facts';
 import { factFields } from '#source/client/tree-changes/read-change';
 
@@ -98,7 +99,7 @@ function editedPerson(built: Family, person: Person, edit: PersonEdit): Person {
       ...(name != null && { name }),
       ...(shownProof != null && { parentageProof: shownProof }),
       ...(shownSex != null && { sex: shownSex }),
-      notes: notesWith(person.notes, edit),
+      notes: notesWith(person.notes, edit.notes),
     },
     values.facts,
     built.places,
@@ -132,18 +133,6 @@ function familyWithEdit(built: Family, family: Family, { people: edits }: Edit):
 
 function isSame(one: unknown, other: unknown): boolean {
   return JSON.stringify(one) === JSON.stringify(other);
-}
-
-function notesWith(
-  notes: ReadonlyArray<string>,
-  { notes: { added, removed } }: PersonEdit,
-): ReadonlyArray<string> {
-  const kept = notes.filter((note) => !removed.includes(note));
-  const written = added.filter((note, index) => {
-    const replaced = removed[index];
-    return !kept.includes(note) && (replaced == null || notes.includes(replaced));
-  });
-  return [kept, written].flat();
 }
 
 function openFacts({ base, values }: PersonEdit, now: PersonValues): PersonFacts {

@@ -147,7 +147,7 @@ function changedParts({ notes, values }: PersonEdit): ReadonlyArray<string> {
     ),
     isDeceased == null || facts.death != null ? [] : ['falecimento'],
     Object.hasOwn(values, 'parentageProof') ? ['filiação'] : [],
-    notes.added.length + notes.removed.length === 0 ? [] : ['notas'],
+    Object.values(notes).flat().length === 0 ? [] : ['notas'],
   ].flat();
 }
 

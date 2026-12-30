@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { Visitor } from '#source/client/access/access-client';
 import { watchSessionEnd } from '#source/client/app/session-end';
 import { AccessKind } from '#source/infrastructure/access-kind';
 import { HttpStatus } from '#source/infrastructure/http-status';
@@ -17,13 +18,22 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function openPage(sessionSeconds: number | null, access?: AccessKind): Promise<OpenPage> {
+async function openPage(
+  answer: Pick<Visitor, 'sessionSeconds'> | null,
+  access?: AccessKind,
+): Promise<OpenPage> {
   const reload = vi.fn<() => void>();
   const page = Object.assign(new EventTarget(), { documentElement: { dataset: { access } } });
   vi.stubGlobal('document', page);
   vi.stubGlobal('location', { reload });
   vi.stubGlobal('navigator', { onLine: true });
-  watchSessionEnd(Promise.resolve({ linkedPersonId: null, sessionSeconds }));
+  watchSessionEnd(
+    Promise.resolve({
+      isAnswered: answer != null,
+      linkedPersonId: null,
+      sessionSeconds: answer?.sessionSeconds ?? null,
+    }),
+  );
   await vi.advanceTimersByTimeAsync(0);
   return { page, reload };
 }
@@ -33,7 +43,7 @@ function serveSession(body: object, options: ResponseInit = {}): void {
 }
 
 test('asks the server again when the session of a guest ends', async () => {
-  const { reload } = await openPage(HOUR_IN_SECONDS, AccessKind.GUEST);
+  const { reload } = await openPage({ sessionSeconds: HOUR_IN_SECONDS }, AccessKind.GUEST);
   vi.advanceTimersByTime(HOUR_IN_SECONDS * SECOND_IN_MILLISECONDS);
   expect(reload).not.toHaveBeenCalled();
   vi.advanceTimersByTime(SECOND_IN_MILLISECONDS);
@@ -41,7 +51,7 @@ test('asks the server again when the session of a guest ends', async () => {
 });
 
 test('asks the server again when the phone wakes after the end', async () => {
-  const { page, reload } = await openPage(HOUR_IN_SECONDS, AccessKind.GUEST);
+  const { page, reload } = await openPage({ sessionSeconds: HOUR_IN_SECONDS }, AccessKind.GUEST);
   page.dispatchEvent(new Event('visibilitychange'));
   expect(reload).not.toHaveBeenCalled();
   vi.setSystemTime(Date.now() + LONG_WAIT_IN_MILLISECONDS);
@@ -49,29 +59,34 @@ test('asks the server again when the phone wakes after the end', async () => {
   expect(reload).toHaveBeenCalledOnce();
 });
 
-test('leaves the page of the family open', async () => {
-  const { reload } = await openPage(null);
+test.each([
+  { access: AccessKind.FAMILY, answer: null, page: 'the page of the family' },
+  { access: AccessKind.GUEST, answer: { sessionSeconds: null }, page: 'its view as a guest' },
+])('leaves $page open to the family', async ({ access, answer }) => {
+  const { reload } = await openPage(answer, access);
   await vi.advanceTimersByTimeAsync(LONG_WAIT_IN_MILLISECONDS);
   expect(reload).not.toHaveBeenCalled();
 });
 
-test('asks for the time of a guest again when the first answer fails', async () => {
+test('keeps asking for the time of a guest while no answer comes', async () => {
+  const { reload } = await openPage(null, AccessKind.GUEST);
+  serveSession({}, { status: HttpStatus.FAILURE });
+  await vi.advanceTimersByTimeAsync(LONG_WAIT_IN_MILLISECONDS);
+  vi.stubGlobal('navigator', { onLine: false });
+  serveSession({}, { status: HttpStatus.UNAUTHORIZED });
+  await vi.advanceTimersByTimeAsync(RETRY_WAIT_IN_MILLISECONDS);
+  expect(reload).not.toHaveBeenCalled();
+  vi.stubGlobal('navigator', { onLine: true });
+  await vi.advanceTimersByTimeAsync(RETRY_WAIT_IN_MILLISECONDS + SECOND_IN_MILLISECONDS);
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+test('counts the time of a guest from the answer that comes late', async () => {
   const { reload } = await openPage(null, AccessKind.GUEST);
   serveSession({ sessionSeconds: HOUR_IN_SECONDS });
   await vi.advanceTimersByTimeAsync(HOUR_IN_SECONDS * SECOND_IN_MILLISECONDS);
   expect(reload).not.toHaveBeenCalled();
   await vi.advanceTimersByTimeAsync(RETRY_WAIT_IN_MILLISECONDS + SECOND_IN_MILLISECONDS);
-  expect(reload).toHaveBeenCalledOnce();
-});
-
-test('opens the page of a guest again when nothing tells the time, once online', async () => {
-  const { reload } = await openPage(null, AccessKind.GUEST);
-  serveSession({}, { status: HttpStatus.UNAUTHORIZED });
-  vi.stubGlobal('navigator', { onLine: false });
-  await vi.advanceTimersByTimeAsync(RETRY_WAIT_IN_MILLISECONDS);
-  expect(reload).not.toHaveBeenCalled();
-  vi.stubGlobal('navigator', { onLine: true });
-  await vi.advanceTimersByTimeAsync(RETRY_WAIT_IN_MILLISECONDS);
   expect(reload).toHaveBeenCalledOnce();
 });
 

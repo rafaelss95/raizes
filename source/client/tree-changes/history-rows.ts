@@ -62,6 +62,7 @@ function editLines(family: Family, { people }: Edit): ReadonlyArray<HistoryLine>
   return [
     values.map(([name, text]) => ({ after: text, before: before.get(name) ?? '', label: name })),
     edit.notes.removed.map((note) => ({ after: '', before: note, label })),
+    edit.notes.edited.map((note) => ({ ...note, label })),
     edit.notes.added.map((note) => ({ after: note, before: '', label })),
   ].flat();
 }

@@ -66,7 +66,13 @@ export type HypothesisRemoval = {
   title: string;
 };
 
-type NoteChanges = { added: ReadonlyArray<string>; removed: ReadonlyArray<string> };
+export type NoteChanges = {
+  added: ReadonlyArray<string>;
+  edited: ReadonlyArray<NoteEdit>;
+  removed: ReadonlyArray<string>;
+};
+
+type NoteEdit = { after: string; before: string };
 
 export type PersonEdit = {
   base: PersonValues;

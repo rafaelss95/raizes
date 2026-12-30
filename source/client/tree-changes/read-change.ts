@@ -162,6 +162,16 @@ function memberOf<T extends string>(members: ReadonlySet<T>, value: unknown): T 
   return null;
 }
 
+function noteEditsFrom(value: unknown): PersonEdit['notes']['edited'] {
+  return (Array.isArray(value) ? (value as ReadonlyArray<unknown>) : [])
+    .slice(0, MAXIMUM_NOTE_COUNT)
+    .flatMap((edit) => {
+      const after = textAt(edit, 'after', NOTE_LENGTH);
+      const before = textAt(edit, 'before', NOTE_LENGTH);
+      return after.length === 0 || before.length === 0 ? [] : [{ after, before }];
+    });
+}
+
 function notesFrom(value: unknown): ReadonlyArray<string> {
   return (Array.isArray(value) ? (value as ReadonlyArray<unknown>) : [])
     .slice(0, MAXIMUM_NOTE_COUNT)
@@ -177,6 +187,7 @@ function personEditOrNull(value: unknown): PersonEdit | null {
         base: valuesFrom(valueAt(value, 'base')),
         notes: {
           added: notesFrom(valueAt(notes, 'added')),
+          edited: noteEditsFrom(valueAt(notes, 'edited')),
           removed: notesFrom(valueAt(notes, 'removed')),
         },
         personId,

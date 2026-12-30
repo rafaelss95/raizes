@@ -1,0 +1,53 @@
+import type { NoteChanges } from '#source/client/tree-changes/change-types';
+
+const LEAST_SHARED_WORDS = 0.5;
+const SPACE_PATTERN = /\s+/u;
+
+export function noteChanges(
+  oldNotes: ReadonlyArray<string>,
+  writtenNotes: ReadonlyArray<string>,
+): NoteChanges {
+  const added = new Set(writtenNotes.filter((note) => !oldNotes.includes(note)));
+  const edited: EditedNote[] = [];
+  const removed: string[] = [];
+  for (const note of oldNotes.filter((other) => !writtenNotes.includes(other))) {
+    const after = closestNote(note, [...added]);
+    if (after == null) {
+      removed.push(note);
+    } else {
+      added.delete(after);
+      edited.push({ after, before: note });
+    }
+  }
+  return { added: [...added], edited, removed };
+}
+
+export function notesWith(
+  notes: ReadonlyArray<string>,
+  { added, edited, removed }: NoteChanges,
+): ReadonlyArray<string> {
+  const newTexts = new Map(edited.map(({ after, before }) => [before, after]));
+  const kept = notes.flatMap((note) =>
+    removed.includes(note) ? [] : [newTexts.get(note) ?? note],
+  );
+  return [...new Set([kept, added].flat())];
+}
+
+function closestNote(note: string, others: ReadonlyArray<string>): string | null {
+  const [closest = null] = others
+    .flatMap((other) => {
+      const share = sharedWords(note, other);
+      return share < LEAST_SHARED_WORDS ? [] : [{ other, share }];
+    })
+    .toSorted((one, other) => other.share - one.share);
+  return closest?.other ?? null;
+}
+
+function sharedWords(one: string, other: string): number {
+  const words = new Set(one.split(SPACE_PATTERN));
+  const others = new Set(other.split(SPACE_PATTERN));
+  const shared = [...words].filter((word) => others.has(word));
+  return shared.length / Math.max(words.size, others.size);
+}
+
+type EditedNote = NoteChanges['edited'][number];

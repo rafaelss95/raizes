@@ -25,9 +25,10 @@ export async function loadAccessEmails(): Promise<AccessList> {
 
 export async function loadVisitor(): Promise<Visitor> {
   const signal = AbortSignal.timeout(VISITOR_WAIT_IN_MILLISECONDS);
-  const { body } = await callApi(ACCESS_PATH, { signal });
-  const seconds = valueAt(body, 'sessionSeconds');
+  const { body, isSignedOut } = await callApi(ACCESS_PATH, { signal });
+  const seconds = isSignedOut ? 0 : valueAt(body, 'sessionSeconds');
   return {
+    isAnswered: isSignedOut || body != null,
     linkedPersonId: textOrNull(valueAt(body, 'personId')),
     sessionSeconds: typeof seconds === 'number' ? seconds : null,
   };
@@ -104,4 +105,8 @@ export type SentTerm = { dayCount: number | null; kind: AccessKind };
 
 type TermAnswer = { expiresAt: string | null; failure: string | null };
 
-export type Visitor = { linkedPersonId: string | null; sessionSeconds: number | null };
+export type Visitor = {
+  isAnswered: boolean;
+  linkedPersonId: string | null;
+  sessionSeconds: number | null;
+};

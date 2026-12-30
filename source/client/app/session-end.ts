@@ -15,7 +15,7 @@ function askServer(): void {
   location.reload();
 }
 
-async function untilOnline(): Promise<void> {
+async function waitOnline(): Promise<void> {
   do {
     await new Promise((resolve) => {
       setTimeout(resolve, RETRY_WAIT_IN_MILLISECONDS);
@@ -35,16 +35,15 @@ function waitForEnd(sessionSeconds: number): void {
 }
 
 async function watch(visitor: Promise<Visitor>): Promise<void> {
-  const { sessionSeconds } = await visitor;
-  if (sessionSeconds != null) {
-    waitForEnd(sessionSeconds);
-  } else if (isGuestPage()) {
-    await untilOnline();
-    const { sessionSeconds: secondAnswer } = await loadVisitor();
-    if (secondAnswer == null) {
-      askServer();
-    } else {
-      waitForEnd(secondAnswer);
-    }
+  if (!isGuestPage()) {
+    return;
+  }
+  let answer = await visitor;
+  while (!answer.isAnswered) {
+    await waitOnline();
+    answer = await loadVisitor();
+  }
+  if (answer.sessionSeconds != null) {
+    waitForEnd(answer.sessionSeconds);
   }
 }

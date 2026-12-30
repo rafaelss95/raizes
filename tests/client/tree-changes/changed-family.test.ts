@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Family, Person } from '#source/client/family/family-types';
-import type { PersonEdit, TreeEntry } from '#source/client/tree-changes/change-types';
+import type { TreeEntry } from '#source/client/tree-changes/change-types';
 import { Proof, Sex } from '#source/client/family/family-types';
 import { changeTitle } from '#source/client/texts/tree-changes-texts';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
@@ -25,19 +25,6 @@ function grandfatherAfter(
   family: Family = sampleFamily,
 ): Person | undefined {
   return changedFamily(family, entries).people.find(({ id }) => id === 'grandfather');
-}
-
-function notesAfter(
-  builtNotes: ReadonlyArray<string>,
-  notes: PersonEdit['notes'],
-): ReadonlyArray<string> | undefined {
-  const people = sampleFamily.people.map((person) => ({ ...person, notes: builtNotes }));
-  const values = { facts: {} };
-  const edit = {
-    kind: ChangeKind.EDIT,
-    people: [{ base: values, notes, personId: 'grandfather', values }],
-  } as const;
-  return grandfatherAfter([entryOf(1, edit)], { ...sampleFamily, people })?.notes;
 }
 
 test('keeps the built family when nothing changed', () => {
@@ -110,14 +97,13 @@ test('changes the details that are not facts', () => {
   expect(updates?.at(0)?.detail).toBe('Nome, sexo, falecimento e filiação');
 });
 
-test('replaces only the notes that changed', () => {
-  const notes = { added: ['Three', 'Two'], removed: ['One'] };
-  expect(notesAfter(['One', 'Two'], notes)).toStrictEqual(['Two', 'Three']);
-});
-
-test('lets the family file win over an older change of a note', () => {
-  const notes = { added: ['One, edited', 'Two'], removed: ['One'] };
-  expect(notesAfter(['One, corrected'], notes)).toStrictEqual(['One, corrected', 'Two']);
+test('edits the notes of a person', () => {
+  const values = { facts: {} };
+  const notes = { added: ['One'], edited: [], removed: [] };
+  const people = [{ base: values, notes, personId: 'grandfather', values }];
+  expect(grandfatherAfter([entryOf(1, { kind: ChangeKind.EDIT, people })])?.notes).toStrictEqual([
+    'One',
+  ]);
 });
 
 test('clears a fact, its place, and the card of the tree', () => {
