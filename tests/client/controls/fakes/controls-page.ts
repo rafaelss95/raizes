@@ -25,6 +25,7 @@ const fakedTimers = [
   'setTimeout',
 ] as const;
 const MOTION_QUERY = '(prefers-reduced-motion: no-preference)';
+const APP_QUERY = '(display-mode: standalone)';
 const PHONE_QUERY = '(max-width: 720px)';
 const START_TIME = '2026-03-04T12:00:00';
 const vectorKind = kindOf('circle', 'g', 'path', 'svg');
@@ -180,6 +181,8 @@ function fieldKinds(): Readonly<Record<string, object>> {
 
 function isQueryMatch(query: string, look: ControlsPageLook): boolean {
   switch (query) {
+    case APP_QUERY:
+      return look.isInstalled === true;
     case MOTION_QUERY:
       return look.isMotionReduced !== true;
     case PHONE_QUERY:
@@ -204,6 +207,7 @@ function stubFrames(): void {
 export type ControlsPageLook = {
   hasVisualViewport?: boolean;
   isDark?: boolean;
+  isInstalled?: boolean;
   isMotionReduced?: boolean;
   isPhone?: boolean;
   markup?: string;

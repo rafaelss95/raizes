@@ -47,6 +47,11 @@ test('closes the panel when a bud opens', () => {
   expect(controlOf('person-panel').hidden).toBe(true);
 });
 
+test('moves the tag of a link together with its card', () => {
+  toggleBud(SIBLINGS_BUD);
+  expect(controlMatching('[data-link-tag="half"]').animate).toHaveBeenCalledOnce();
+});
+
 test('ignores a bud that is not on the tree', () => {
   const before = personIdsIn('[data-element="world"] .card');
   toggleBud('siblings:stranger');

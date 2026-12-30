@@ -121,7 +121,7 @@ function inLifeOrder(one: LifeEvent, other: LifeEvent): number {
   );
 }
 
-function momentOf(person: Person, fact: LifeFact): Moment {
+export function momentOf(person: Person, fact: LifeFact): Moment {
   for (const text of factTexts(person, fact)) {
     const [beforeAside = ''] = text?.split('(') ?? [];
     const found = MOMENT_PATTERN.exec(beforeAside);
@@ -156,4 +156,4 @@ export type LifeEvent = {
   year: number | null;
 };
 
-type Moment = { text: string; year: string | null };
+export type Moment = { text: string; year: string | null };

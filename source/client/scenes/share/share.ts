@@ -6,6 +6,7 @@ import {
   WindowName,
 } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { canSendFile, sendFile } from '#source/client/app/sent-file';
 import { viewState } from '#source/client/app/view-state';
 import { isHidden } from '#source/client/context-menu/hidden';
 import { firstName, normalizedText } from '#source/client/family/names';
@@ -48,13 +49,9 @@ export function startShare(): void {
 
 function arrangeButtons(): void {
   const saveButton = elementOf('share-save', HTMLElement);
-  const canSend = state.file != null && canShareFile(state.file);
+  const canSend = state.file != null && canSendFile(state.file);
   elementOf('share-send', HTMLElement).hidden = !canSend;
   saveButton.classList.toggle('primary', !canSend);
-}
-
-function canShareFile(file: File): boolean {
-  return 'canShare' in navigator && navigator.canShare({ files: [file] });
 }
 
 function closeShare(): void {
@@ -95,20 +92,9 @@ function sendImage(): void {
   if (state.file == null) {
     return;
   }
-  sendFile(state.file).catch(() => {
+  sendFile(state.file, { text: state.sentence }).catch(() => {
     pageAction('showNotice')(shareCopy.shareFailure);
   });
-}
-
-async function sendFile(file: File): Promise<void> {
-  try {
-    await navigator.share({ files: [file], text: state.sentence });
-  } catch (error) {
-    const isGivenUp = error instanceof DOMException && error.name === 'AbortError';
-    if (!isGivenUp) {
-      throw error;
-    }
-  }
 }
 
 function shareDialog(): HTMLElement {

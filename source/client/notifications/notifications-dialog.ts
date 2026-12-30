@@ -3,6 +3,7 @@ import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { ignoreFailure, isInside } from '#source/client/controls/elements';
 import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
+import { refreshEmailNews, startEmailNews } from '#source/client/notifications/email-news';
 import {
   markAllRead,
   markRead,
@@ -26,6 +27,7 @@ const screen: NotificationsScreen = { observer: null, refreshedAt: 0, shownCount
 
 export function startNotifications(): void {
   startSheet(sheet, openNotifications);
+  startEmailNews();
   elementOf(sheet.element, HTMLElement).addEventListener('close', () => {
     showExpanded(false);
   });
@@ -111,6 +113,7 @@ function openNotifications(): void {
   showSheet(sheet);
   showExpanded(true);
   refresh().catch(ignoreFailure);
+  refreshEmailNews().catch(ignoreFailure);
 }
 
 function openTarget({ name, value }: NotificationTarget): void {

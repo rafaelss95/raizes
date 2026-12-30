@@ -103,7 +103,7 @@
 .tree-3d-title {
   font-size: var(--font-size-21);
   font-weight: 600;
-  left: 1.125rem;
+  left: calc(1.125rem + env(safe-area-inset-left));
   line-height: var(--line-height-44-pixels);
   pointer-events: none;
   position: absolute;

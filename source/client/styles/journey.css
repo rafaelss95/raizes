@@ -157,7 +157,7 @@
 }
 
 .journey-skip {
-  left: 0.875rem;
+  left: calc(0.875rem + env(safe-area-inset-left));
   position: absolute;
   top: calc(0.75rem + env(safe-area-inset-top));
   z-index: var(--layer-journey-skip);

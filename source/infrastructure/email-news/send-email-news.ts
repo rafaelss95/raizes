@@ -1,0 +1,69 @@
+import type { FamilyMember } from '#source/infrastructure/access-emails';
+import type { Environment } from '#source/infrastructure/cloudflare';
+import type { FamilyNews } from '#source/infrastructure/email-news/digest';
+import type { MailSettings } from '#source/infrastructure/email-news/email-news-store';
+import { familyMembers } from '#source/infrastructure/access-emails';
+import { digestFor, digestIds } from '#source/infrastructure/email-news/digest';
+import { digestMessage } from '#source/infrastructure/email-news/digest-message';
+import {
+  isEmailNewsOn,
+  mailSettings,
+  storeToldIds,
+  toldIds,
+} from '#source/infrastructure/email-news/email-news-store';
+import { sendMail } from '#source/infrastructure/email-news/send-mail';
+import { treeNews } from '#source/infrastructure/email-news/tree-news';
+import { logFailure } from '#source/infrastructure/failure-log';
+import { readNotificationIds } from '#source/infrastructure/read-notifications';
+import { storedSuggestions } from '#source/infrastructure/stored-suggestions';
+
+export async function familyNews(environment: Environment): Promise<FamilyNews> {
+  const [suggestions, tree] = await Promise.all([
+    storedSuggestions(environment),
+    treeNews(environment),
+  ]);
+  return { suggestions, tree };
+}
+
+export async function sendEmailNews(environment: Environment): Promise<void> {
+  const settings = mailSettings(environment);
+  if (settings == null) {
+    return;
+  }
+  const [members, news] = await Promise.all([familyMembers(environment), familyNews(environment)]);
+  for (const member of members) {
+    try {
+      await sendTo(environment, settings, member, news);
+    } catch (error) {
+      logFailure(error);
+    }
+  }
+}
+
+async function sendTo(
+  environment: Environment,
+  settings: MailSettings,
+  member: FamilyMember,
+  news: FamilyNews,
+): Promise<void> {
+  const { email } = member;
+  if (!(await isEmailNewsOn(environment, email))) {
+    return;
+  }
+  const [earlierIds, readIds] = await Promise.all([
+    toldIds(environment, email),
+    readNotificationIds(environment, email),
+  ]);
+  const digest = digestFor(member, news, new Set([earlierIds, [...readIds]].flat()));
+  const ids = digestIds(digest);
+  if (ids.length === 0) {
+    return;
+  }
+  const { password, sender, siteAddress } = settings;
+  const message = digestMessage(digest, { isTest: false, recipient: email, sender, siteAddress });
+  await sendMail(message, password);
+  const everything = digestFor(member, news, new Set());
+  const recentIds = new Set(digestIds(everything));
+  const keptIds = earlierIds.filter((id) => recentIds.has(id));
+  await storeToldIds(environment, email, [keptIds, ids].flat());
+}

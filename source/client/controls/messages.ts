@@ -2,6 +2,8 @@ import type { NoticeUndo } from '#source/client/app/page-actions';
 import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
 import { Countdown } from '#source/client/controls/countdown';
 import { elementOf } from '#source/client/page/dom';
+import { apiTexts } from '#source/client/texts/api-texts';
+import { pageCopy } from '#source/client/texts/page-texts';
 
 const HINT_SEEN = 'seen';
 const NOTICE_TIME_IN_MILLISECONDS = 2600;
@@ -22,12 +24,22 @@ export function showHint(): void {
 export function showNotice(text: string, undo?: NoticeUndo): void {
   undoAction = undo ?? null;
   elementOf('notice-text', HTMLElement).textContent = text;
-  elementOf('notice-undo', HTMLElement).hidden = undoAction == null;
+  const undoButton = elementOf('notice-undo', HTMLElement);
+  undoButton.hidden = undoAction == null;
+  undoButton.textContent = pageCopy.undo;
   elementOf('notice', HTMLElement).classList.add(VISIBLE_CLASS);
   noticeCountdown.restart(
     hideNotice,
     undoAction == null ? NOTICE_TIME_IN_MILLISECONDS : NOTICE_WITH_UNDO_TIME_IN_MILLISECONDS,
   );
+}
+
+export function showSessionEnded(): void {
+  showNotice(apiTexts.sessionEnded, () => {
+    location.reload();
+  });
+  elementOf('notice-undo', HTMLElement).textContent = apiTexts.signInAgain;
+  noticeCountdown.stop();
 }
 
 export function showToast(text: string): void {

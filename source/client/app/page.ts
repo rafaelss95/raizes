@@ -12,6 +12,7 @@ import { startContextMenu } from '#source/client/context-menu/context-menu';
 import { hideHelpTooltip } from '#source/client/controls/help-tooltips';
 import { startControls } from '#source/client/controls/start-controls';
 import { isScrollLocked } from '#source/client/dialogs/scroll-lock';
+import { startExport } from '#source/client/export/export-dialog';
 import { startDates } from '#source/client/family-dates/dates-dialog';
 import { familyOrNull } from '#source/client/family/family-file';
 import { isGuest, setFamily } from '#source/client/family/family-store';
@@ -31,6 +32,7 @@ import { startShare } from '#source/client/scenes/share/share';
 import { startFireflies } from '#source/client/scenes/timeline/fireflies';
 import { startTimeline } from '#source/client/scenes/timeline/timeline';
 import { startTree3D } from '#source/client/scenes/tree-3d/tree-3d';
+import { startStories } from '#source/client/stories/stories-dialog';
 import { startSuggestions } from '#source/client/suggestions/suggestions-dialog';
 import { startCanopy } from '#source/client/tree/canopy';
 import { cancelDrag, hasMapMoved, startPointer } from '#source/client/tree/pointer';
@@ -174,7 +176,9 @@ export function startPage(linkedPersonId: string | null = null): void {
   startKinshipDialog();
   startDates();
   startBook();
+  startExport();
   startMysteries();
+  startStories();
   if (!isGuest()) {
     startNotifications();
   }

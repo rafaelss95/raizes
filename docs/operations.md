@@ -47,12 +47,15 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | ---------------------------------- | ------------------ | --------------------------------------------------------- |
 | `DELETE /api/sugestoes/<id>`       | Administrator      | Deletes a suggestion, its answers, and its files          |
 | `GET /api/anexos/<id>`             | Administrator      | Downloads a file sent with a suggestion                   |
+| `GET /api/email-news`              | Signed in          | Says whether the e-mail summary is available and on       |
 | `GET /api/notifications`           | Signed in          | Lists the notifications of the visitor and which are read |
 | `GET /api/own-suggestions`         | Signed in          | Lists what the visitor sent, with the answers             |
 | `GET /api/research`                | Administrator      | Lists what was found and waits for the tree               |
 | `GET /api/sugestoes`               | Administrator      | Lists the suggestions, the newest first                   |
 | `PATCH /api/sugestoes/<id>`        | Administrator      | Answers a suggestion, or asks who sent it                 |
 | `POST /api/anexos`                 | Signed in, limited | Stores a photo or a PDF of up to 10 MB                    |
+| `POST /api/email-news`             | Signed in          | Turns the e-mail summary of the visitor on or off         |
+| `POST /api/email-news/test`        | Administrator      | Sends a test of the summary to that administrator         |
 | `POST /api/notifications/read`     | Signed in          | Marks a notification as read or unread                    |
 | `POST /api/notifications/read-all` | Signed in          | Marks the listed notifications as read                    |
 | `POST /api/own-suggestions/<id>`   | Signed in, limited | Replies to the question about a suggestion                |
@@ -75,6 +78,28 @@ Workers KV has no transactions, and the last write to a key wins. So two people 
 Marking all as read is also a new key, with everything read until that moment, and it deletes the older keys it replaces. The page counts the moment of each choice by the clock of the server. This keeps every change without a Durable Object or a database.
 
 The page asks for news when it opens, when the visitor opens the bell or comes back to the page after a minute, and every five minutes. A change takes up to about a minute to reach every location.
+
+## E-mail summary
+
+Every Sunday at 12:00 UTC, 9 in the morning for the family, the cron trigger of `wrangler.json` runs the `scheduled` handler of the Worker. It sends each relative a summary of what they have not read or been told yet, from the last 30 days, and sends nothing to whoever has no news. Guests never receive it. Previews run no cron trigger.
+
+The summary is off until both of these are set in Cloudflare, and then a row appears in the panel of the bell:
+
+| Name                 | Kind     | Value                                                       |
+| -------------------- | -------- | ----------------------------------------------------------- |
+| `EMAIL_APP_PASSWORD` | Secret   | An app password of the Gmail account that sends the summary |
+| `EMAIL_SENDER`       | Variable | The address of that Gmail account                           |
+
+The site has no domain of its own, and Cloudflare sends e-mail only from a domain of the account. So the Worker signs in to `smtp.gmail.com` on port 465 and sends one letter to each person. An app password opens the whole mailbox, so use an account made only for this. Google cancels the app password when the password of the account changes. To turn the summary off for everyone, delete the secret.
+
+In that row, each person turns their own summary on or off, and every letter links to it. An administrator can also send a test to their own address, which nobody else receives and which counts as told to nobody.
+
+A letter leaves the protection of the sign-in, so it says little:
+
+- The build writes `dist/email-news.json` from the `updates` list, with the title of an update only when it is not about someone alive and names nobody alive or outside the tree. The letter counts the others.
+- Suggestions, answers, and questions are only counted, without a name or a message.
+
+What each person was told is one key, `email-news-told:<email>`, written after the letter is accepted. If one letter fails, the others still go, and that person gets the same news in the next summary. The Workers Free plan allows 50 outside connections in one run, one for each letter.
 
 ## Family dates
 
@@ -113,13 +138,47 @@ The whole family sees the questions, what is known, and the hypotheses. Only an 
 
 What an administrator finds is a new key, `research-find:<mystery>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry about that person: with their `personId`, a `documentId` of theirs or of their partner, or a `hypothesisId` about them.
 
+## Stories
+
+The window `?stories=<branch>` tells each branch in running text. Nobody writes it: `source/client/stories` builds the sentences from the people, dates, places, and occupations of `data/family.json`, so the text changes with the data. The notes of a person do not enter. What is probable, only in a book, or told by the family says so in its sentence, and a part that depends on a link without proof opens with a warning.
+
+A line follows the father, or the mother when the father is unknown, from the oldest name to the person of the branch. A partner whose grandparents are known gets a part of their own.
+
 ## Book
 
 The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.
 
+## Home screen app
+
+The page opens as an app from the home screen of a phone. The build writes `manifest.webmanifest`, and the page asks for it with credentials, because Cloudflare Access answers any other request with the sign-in page.
+
+Safari asks for the icon of the home screen without cookies, so Access would refuse it. The build puts that icon inside the page as a `data:` address, and no file has to be open to visitors.
+
+The app keeps nothing for use without a connection, and it has no service worker. These parts change only inside the app:
+
+- The page covers the whole screen, and `env(safe-area-inset-*)` keeps the buttons away from the edges.
+- A link with `data-file` opens the share sheet with the file, because a download there may leave the person in a viewer without a way back.
+
+When a request finds that the session has ended, a notice offers to sign in again, in the browser too. It loads the page again, and Access asks for the account.
+
+iPhone copies the cookies of Safari when the icon is added. After that the app has its own, so its sign-in ends on its own time.
+
+## Export
+
+The window `?export` offers the tree as a GEDCOM 5.5.1 file, which genealogy programs read. The page writes it on the device of the visitor from the same family as the page, so nothing goes to the server. It has the people, facts, notes, hypotheses, and sources, with the text of the documents and without their pictures.
+
+The file never tells a weak fact as a proven one:
+
+- `QUAY` of each cited source follows the proof: 3 for `certificate`, `document`, and `original`, 2 for `indexed`, 1 for `book`, `family`, and `probable`, and 0 for a document that is only a clue.
+- The date of a probable event is written as interpreted, with the word for probable beside it, and its note says so.
+- `STAT` of the link to the parents is `proven` with a document and `challenged` when it is probable. Many programs skip that tag, so a note of the person gives the level in words.
+- A hypothesis is a note that says it is open, linked to the people it is about.
+
+Other spellings from `searchNames` go in a note and not as names, because some of them are in no document. Whoever is alive is marked as `confidential`. A guest has neither the item in the menu nor the window.
+
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `mysteries`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `mysteries`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `export`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
 The map writes what it shows under names of its own: `era` for the years, `place` for one place, `route` for the path of one person, and `places` and `off-map` for its two lists. A place needs an entry in `places` of `data/family.json`, with its position, before the map can show it. A city that has none leaves its events off the map.
 

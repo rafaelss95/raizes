@@ -21,6 +21,14 @@
 
 .tab-tree {
   position: relative;
+
+  @media (--desktop) {
+    --stage-height: calc(100dvh - 10.75rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  @media (--phone) {
+    --stage-height: calc(100dvh - 7.875rem - env(safe-area-inset-top) - max(var(--space-16), env(safe-area-inset-bottom)));
+  }
 }
 
 .view-field,
@@ -44,15 +52,8 @@
 
 .viewport,
 .reading-pane {
+  height: var(--stage-height);
   min-height: 21.25rem;
-
-  @media (--desktop) {
-    height: calc(100dvh - 10.75rem);
-  }
-
-  @media (--phone) {
-    height: calc(100dvh - 8.875rem);
-  }
 }
 
 .viewport.dragging {

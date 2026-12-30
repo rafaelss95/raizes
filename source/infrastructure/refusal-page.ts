@@ -3,16 +3,20 @@ import { copy } from '#source/copy';
 import { HttpStatus } from '#source/infrastructure/http-status';
 
 const SIGN_OUT_PATH = '/cdn-cgi/access/logout';
+const TRY_AGAIN_LINK = `<a href="/">${copy.access.tryAgain}</a>`;
 const SIGN_OUT_LINK = `<a href="${SIGN_OUT_PATH}">${copy.access.changeAccount}</a>`;
 const refusals = new Map<number, RefusalTexts>([
   [
     HttpStatus.FORBIDDEN,
     { link: SIGN_OUT_LINK, text: copy.access.refused, title: copy.access.refusedTitle },
   ],
-  [HttpStatus.UNAUTHORIZED, { link: '', text: copy.access.signIn, title: copy.access.signInTitle }],
+  [
+    HttpStatus.UNAUTHORIZED,
+    { link: TRY_AGAIN_LINK, text: copy.access.signIn, title: copy.access.signInTitle },
+  ],
 ]);
 const preparation: RefusalTexts = {
-  link: '',
+  link: TRY_AGAIN_LINK,
   text: copy.access.preparation,
   title: copy.access.preparationTitle,
 };

@@ -45,6 +45,7 @@ test('closes with Escape or a press outside', () => {
 
 test.each([
   { action: 'openDates', item: 'dates' },
+  { action: 'openStories', item: 'stories' },
   { action: 'openJourney', item: 'journey' },
   { action: 'openKinship', item: 'kinship' },
   { action: 'showOpening', item: 'opening' },

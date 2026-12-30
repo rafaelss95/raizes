@@ -11,6 +11,7 @@ const lockingDialogIds = [
   'mysteries-modal',
   'search-modal',
   'sources-modal',
+  'stories-modal',
   'suggestion-modal',
   'suggestions-modal',
 ] as const;

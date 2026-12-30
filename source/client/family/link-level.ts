@@ -9,6 +9,10 @@ export enum LinkLevel {
   PROBABLE = 'probable',
 }
 
+export function firmLevel(childId: string): LinkLevel {
+  return parentageLevel(childId) ?? LinkLevel.DOCUMENT;
+}
+
 export function isWeakLink(childId: string): boolean {
   const level = parentageLevel(childId);
   return level != null && level !== LinkLevel.DOCUMENT;
@@ -26,7 +30,7 @@ export function parentageLevel(id: string): LinkLevel | null {
     : levelOf(person.parentageProof ?? person.proof);
 }
 
-function levelOf(proof: Proof): LinkLevel {
+export function levelOf(proof: Proof): LinkLevel {
   switch (proof) {
     case Proof.BOOK:
       return LinkLevel.BOOK;

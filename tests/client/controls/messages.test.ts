@@ -1,13 +1,21 @@
-import { expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
+import { callApi } from '#source/client/app/api-client';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { showHint, showNotice, showToast } from '#source/client/controls/messages';
+import { apiTexts } from '#source/client/texts/api-texts';
+import { pageCopy } from '#source/client/texts/page-texts';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
 const LEAVE_TIME = 260;
+const LONG_TIME = 60_000;
 const NOTICE_TIME = 2600;
 const TOAST_TIME = 4000;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 test('shows a notice for a moment', async () => {
   startSampleControls();
@@ -29,6 +37,24 @@ test('undoes from a notice that stays longer', async () => {
   controlOf('notice-undo').click();
   expect(undo).toHaveBeenCalledOnce();
   expect(controlOf('notice').classList.contains('visible')).toBe(false);
+});
+
+test('keeps the way back to the sign-in until it is used', async () => {
+  startSampleControls();
+  const reload = vi.fn<() => void>();
+  vi.stubGlobal('location', { reload });
+  vi.stubGlobal('fetch', () =>
+    Promise.resolve(Object.defineProperty(Response.error(), 'type', { value: 'opaqueredirect' })),
+  );
+  await callApi('/api/access');
+  await passTime(LONG_TIME);
+  expect(controlOf('notice').classList.contains('visible')).toBe(true);
+  expect(controlOf('notice-text').textContent).toBe(apiTexts.sessionEnded);
+  expect(controlOf('notice-undo').textContent).toBe(apiTexts.signInAgain);
+  controlOf('notice-undo').click();
+  expect(reload).toHaveBeenCalledOnce();
+  showNotice('Changed', reload);
+  expect(controlOf('notice-undo').textContent).toBe(pageCopy.undo);
 });
 
 test('shows a toast that leaves by itself or with a click', async () => {

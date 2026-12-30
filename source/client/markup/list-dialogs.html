@@ -241,6 +241,43 @@
   </div>
 </div>
 <div
+  aria-labelledby="stories-title"
+  aria-modal="true"
+  class="family-dialog list-dialog steady-modal stories-modal suggestion-modal"
+  data-element="stories-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="stories-title">{page.stories}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-tabs" data-element="stories-tabs"></div>
+    <div class="dialog-body" data-element="stories-body"></div>
+  </div>
+</div>
+<div
   aria-labelledby="kinship-title"
   aria-modal="true"
   class="family-dialog kinship-modal list-dialog steady-modal suggestion-modal"
@@ -411,7 +448,51 @@
       </button>
       <button class="button primary" data-element="book-create" type="button">
         {page.createBook}</button
-      ><a class="button primary" data-element="book-save" hidden>{page.saveBook}</a>
+      ><a class="button primary" data-element="book-save" data-file hidden>{page.saveBook}</a>
+    </div>
+  </div>
+</div>
+<div
+  aria-labelledby="export-title"
+  aria-modal="true"
+  class="export-modal family-dialog list-dialog suggestion-modal"
+  data-element="export-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="export-title">{page.exportTree}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <p data-element="export-contents"></p>
+      <p>{page.exportFormat}</p>
+      <p>{page.exportProof}</p>
+      <p>{page.exportLiving}</p>
+    </div>
+    <div class="sheet-foot">
+      <a class="button primary" data-element="export-save">{page.saveExport}</a>
     </div>
   </div>
 </div>
