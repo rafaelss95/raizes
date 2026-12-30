@@ -39,6 +39,10 @@ export class DriveReceiver {
     await this.#answer({ action: 'index', html, name });
   }
 
+  async saveTree(name: string, content: string): Promise<void> {
+    await this.#answer({ action: 'tree', content, name });
+  }
+
   async #answer(request: Readonly<Record<string, string>>): Promise<unknown> {
     const response = await this.#send(this.#address, {
       body: JSON.stringify(request),
@@ -48,7 +52,7 @@ export class DriveReceiver {
     const answer = parsedJson(await response.text());
     if (valueAt(answer, 'isSaved') !== true) {
       throw new DriveRefusedError(
-        `The Drive receiver refused the ${request.action} request with status ${response.status}.`,
+        `The Drive receiver refused the ${request.action} request with status ${response.status}. Its deployment may be older than receiver.gs.`,
       );
     }
     return answer;

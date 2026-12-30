@@ -12,4 +12,5 @@ export const driveCopyTexts = {
   seeOrigin: 'Ver a origem',
   statusHeading: 'Status',
   title: 'Índice e origem dos documentos',
+  treeFile: 'arvore.ged',
 };

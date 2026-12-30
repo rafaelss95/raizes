@@ -262,7 +262,8 @@ The site is the only place to edit, and a folder of Google Drive receives a copy
 - The name is the year, the word for a hypothesis when the document is only a clue, and the title. The parts of one inventory become one PDF.
 - Only a new or changed document is sent. A renamed one keeps its file and its link.
 - Nothing is deleted. A document that leaves the site stays in the folder, and the index no longer lists it.
-- The index is written again each time, so an edit made in Drive is lost.
+- The tree goes last, as the GEDCOM file `data/tree.ged`. An older deployment refuses it, and the workflow fails after the documents and the index are saved.
+- The index and the tree are written again each time, so an edit made in Drive is lost.
 - What an administrator changes in the page does not reach the copy until it enters `data/family.json`.
 
 `source/drive-copy/receiver.gs` is the other side, an Apps Script project of the Google account that owns the folder, with `source/drive-copy/appsscript.json` as its manifest. Its only permission is `drive.file`, so it reaches the files that it created and nothing else in that Drive. A change in either file needs a new version of the deployment there.

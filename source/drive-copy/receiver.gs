@@ -2,11 +2,12 @@ const DOCUMENT_TYPE = 'application/vnd.google-apps.document';
 const FOLDER_NAME = 'Árvore Genealógica';
 const FOLDER_TYPE = 'application/vnd.google-apps.folder';
 const PDF_TYPE = 'application/pdf';
+const TREE_TYPE = 'application/x-gedcom';
 
 function doPost(event) {
   try {
     const request = JSON.parse(event.postData.contents);
-    const actions = { file: saveFile, index: saveIndex, list: listFiles };
+    const actions = { file: saveFile, index: saveIndex, list: listFiles, tree: saveTree };
     return answer({ isSaved: true, ...actions[request.action](request) });
   } catch (error) {
     console.error(error);
@@ -87,6 +88,16 @@ function saveIndex({ html, name }) {
     existing,
     { appProperties: { kind: 'index' }, mimeType: DOCUMENT_TYPE, name: `00 ${name}` },
     Utilities.newBlob(html, 'text/html', name),
+  );
+  return {};
+}
+
+function saveTree({ content, name }) {
+  const [existing] = filesWith('kind', 'tree');
+  save(
+    existing,
+    { appProperties: { kind: 'tree' }, mimeType: TREE_TYPE, name },
+    Utilities.newBlob(content, TREE_TYPE, name),
   );
   return {};
 }
