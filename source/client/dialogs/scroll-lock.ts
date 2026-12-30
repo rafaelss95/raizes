@@ -12,6 +12,8 @@ const lockingDialogIds = [
   'export-modal',
   'history-modal',
   'hypothesis-modal',
+  'people-modal',
+  'photo-modal',
   'questions-modal',
   'search-modal',
   'stories-modal',

@@ -8,7 +8,7 @@ import {
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';
-import { VALUE_SEPARATOR } from '#source/client/app/window-address';
+import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { isHidden } from '#source/client/context-menu/hidden';
 import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
 import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';

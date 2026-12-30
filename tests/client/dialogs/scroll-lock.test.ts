@@ -15,7 +15,7 @@ test('holds the page while a dialog is open and gives its position back', () => 
   expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: 'instant', left: 0, top: 40 });
 });
 
-test.each(['dates-modal', 'questions-modal', 'suggestions-modal'])(
+test.each(['dates-modal', 'people-modal', 'photo-modal', 'questions-modal', 'suggestions-modal'])(
   'holds the page behind "%s"',
   (name) => {
     startSampleControls();

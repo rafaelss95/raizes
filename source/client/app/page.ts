@@ -23,6 +23,8 @@ import { startNotifications } from '#source/client/notifications/notifications-d
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import { renderPanel, selectPerson, startPersonPanel } from '#source/client/panel/person-panel';
+import { startPeople } from '#source/client/people/people-dialog';
+import { startPhoto } from '#source/client/photos/photo-dialog';
 import { startQuestions } from '#source/client/questions/questions-dialog';
 import { startBook } from '#source/client/scenes/book/book-dialog';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
@@ -169,6 +171,8 @@ function showPlace(): void {
 function startFamilyWindows(): void {
   startPersonPanel();
   startKinshipDialog();
+  startPeople();
+  startPhoto();
   startDates();
   startBook();
   startExport();

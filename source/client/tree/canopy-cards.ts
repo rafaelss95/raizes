@@ -12,6 +12,7 @@ import { firstName, initials, splitName } from '#source/client/family/names';
 import { withCrossIcon } from '#source/client/page/cross-icon';
 import { cssVariable, escapedHtml } from '#source/client/page/dom';
 import { widthInLetters } from '#source/client/page/text-width';
+import { photoHtml } from '#source/client/photos/person-photos';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
@@ -97,7 +98,7 @@ function plaqueHtml(
   const kinshipText = isLong ? treeCopy.shortPartner(kinship) : kinship;
   const flags = `${isRootRole(role) ? START_FLAG : ''}${person.isPlaceholder === true ? ' placeholder' : ''}`;
   const years = cardYears(person);
-  return `<div class="card plaque${flags}" ${attributes}>${cardFlagHtml(person) ?? ''}<div class="avatar">${escapedHtml(initials(person.name))}</div><div class="kinship" style="--text-width:${widthInLetters(kinshipText).toFixed(2)}">${escapedHtml(kinshipText)}</div>${fullNameHtml(splitName(person))}<div class="years" style="--text-width:${widthInLetters(years).toFixed(2)}">${cardDotHtml(person)}<span>${withCrossIcon(years)}</span></div>${bloomHtml(person.id)}</div>`;
+  return `<div class="card plaque${flags}" ${attributes}>${cardFlagHtml(person) ?? ''}<div class="avatar">${escapedHtml(initials(person.name))}${photoHtml(person.id)}</div><div class="kinship" style="--text-width:${widthInLetters(kinshipText).toFixed(2)}">${escapedHtml(kinshipText)}</div>${fullNameHtml(splitName(person))}<div class="years" style="--text-width:${widthInLetters(years).toFixed(2)}">${cardDotHtml(person)}<span>${withCrossIcon(years)}</span></div>${bloomHtml(person.id)}</div>`;
 }
 
 function pointHtml(
@@ -112,7 +113,7 @@ function pointHtml(
   const flags = `${isMini ? MINI_FLAG : ''}${isRoot ? START_FLAG : ''}`;
   const lastSurname = isMini ? (surname.split(' ').at(-1) ?? '') : surname;
   const years = isMini ? pointYears(person) : cardYears(person);
-  return `<div class="card point${flags}" ${attributes}>${cardFlagHtml(person) ?? ''}<div class="avatar" style="--color:${isRoot ? 'var(--text)' : sideColor(side)}">${escapedHtml(initials(person.name))}${flowersHtml(person.id, isMini) ?? ''}</div><div class="given-name">${escapedHtml(firstWord)}</div>${surnameHtml(lastSurname)}<div class="years">${withCrossIcon(years)}</div></div>`;
+  return `<div class="card point${flags}" ${attributes}>${cardFlagHtml(person) ?? ''}<div class="avatar" style="--color:${isRoot ? 'var(--text)' : sideColor(side)}">${escapedHtml(initials(person.name))}${photoHtml(person.id)}${flowersHtml(person.id, isMini) ?? ''}</div><div class="given-name">${escapedHtml(firstWord)}</div>${surnameHtml(lastSurname)}<div class="years">${withCrossIcon(years)}</div></div>`;
 }
 
 function pointYears(person: Person): string {

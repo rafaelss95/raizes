@@ -87,7 +87,7 @@ function jsonOrNull(text: string): unknown {
 }
 
 export type CallOptions = {
-  body?: string;
+  body?: ArrayBuffer | string;
   email?: string;
   headers?: Readonly<Record<string, string>>;
   isAdministrator?: boolean;

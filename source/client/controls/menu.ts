@@ -6,6 +6,7 @@ import {
 import { showAdminMarks } from '#source/client/access/admin-badge';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
+import { viewState } from '#source/client/app/view-state';
 import { hideSentSuggestions, showAdminMenu } from '#source/client/controls/admin-menu';
 import { closestElement, ignoreFailure, isInside } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
@@ -63,6 +64,12 @@ const openers = new Map<string, () => void>([
       pageAction('showOpening')(() => {
         setMenuOpen(false);
       });
+    },
+  ],
+  [
+    'people',
+    (): void => {
+      pageAction('openPeople')();
     },
   ],
   [
@@ -173,4 +180,7 @@ async function showAdministration(): Promise<void> {
   document.documentElement.toggleAttribute('data-can-edit', isAdministrator);
   showReviewer(isAdministrator);
   showAdminMarks();
+  if (isAdministrator && viewState.selectedId != null) {
+    pageAction('renderPanel')();
+  }
 }

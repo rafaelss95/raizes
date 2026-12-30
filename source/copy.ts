@@ -52,6 +52,8 @@ export const copy = {
     messageMissing: 'Escreva o que você quer acrescentar ou corrigir.',
     notFound: 'Não encontrado.',
     pageInPreparation: 'Esta página está em preparação.',
+    photoOfAnother: 'Só quem administra o site troca a foto de outra pessoa.',
+    photoTooLarge: 'A foto ficou grande demais. Escolha outra.',
     questionMissing: 'Escreva a pergunta.',
     replyMissing: 'Escreva a resposta.',
     replyNotExpected: 'Esta sugestão não está esperando resposta.',
@@ -62,6 +64,7 @@ export const copy = {
     treeChangeNotFound: 'Mudança não encontrada.',
     unauthorized: 'Não autorizado.',
     wrongFileKind: 'Este arquivo não é foto nem PDF.',
+    wrongPhotoKind: 'Este arquivo não é uma foto que o site consegue guardar.',
   },
 };
 

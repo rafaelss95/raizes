@@ -24,6 +24,7 @@ import { HttpStatus } from '#source/infrastructure/http-status';
 import { decodedText } from '#source/infrastructure/json-values';
 import { listNotifications } from '#source/infrastructure/notifications';
 import { listOwnSuggestions, replyToQuestion } from '#source/infrastructure/own-suggestions';
+import { handlePersonPhotos } from '#source/infrastructure/person-photos';
 import { markAllNotifications, markNotification } from '#source/infrastructure/read-notifications';
 import { listResearch, receiveFind } from '#source/infrastructure/research';
 import { successResponse } from '#source/infrastructure/responses';
@@ -45,6 +46,7 @@ import {
   EMAIL_NEWS_PATH,
   NOTIFICATIONS_PATH,
   OWN_SUGGESTIONS_PATH,
+  PERSON_PHOTOS_PATH,
   RECORD_PATH_PATTERN,
   RESEARCH_PATH,
   SUGGESTIONS_PATH,
@@ -88,16 +90,7 @@ export async function handleApiRequest(
     case `POST ${SUGGESTIONS_PATH}`:
       return receiveSuggestion(environment, request, email);
   }
-  if (pathname.startsWith(EMAIL_NEWS_PATH)) {
-    return handleEmailNews(environment, request, pathname, email);
-  }
-  if (pathname.startsWith(NOTIFICATIONS_PATH)) {
-    return handleNotifications(environment, request, pathname, email);
-  }
-  if (pathname.startsWith(OWN_SUGGESTIONS_PATH)) {
-    return handleOwnSuggestions(environment, request, pathname, email);
-  }
-  return handleAdministration(environment, request, pathname, email);
+  return handleMember(environment, request, pathname, email);
 }
 
 function handleAccessEmails(
@@ -162,6 +155,27 @@ function handleGuest(request: Request, pathname: string, signedInAt: number): Re
     });
   }
   throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.guestRefused);
+}
+
+function handleMember(
+  environment: Environment,
+  request: Request,
+  pathname: string,
+  email: string,
+): Promise<Response> {
+  if (pathname.startsWith(EMAIL_NEWS_PATH)) {
+    return handleEmailNews(environment, request, pathname, email);
+  }
+  if (pathname.startsWith(NOTIFICATIONS_PATH)) {
+    return handleNotifications(environment, request, pathname, email);
+  }
+  if (pathname.startsWith(OWN_SUGGESTIONS_PATH)) {
+    return handleOwnSuggestions(environment, request, pathname, email);
+  }
+  if (pathname.startsWith(PERSON_PHOTOS_PATH)) {
+    return handlePersonPhotos(environment, request, pathname, email);
+  }
+  return handleAdministration(environment, request, pathname, email);
 }
 
 async function handleNotifications(

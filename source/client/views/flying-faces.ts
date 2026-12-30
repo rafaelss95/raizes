@@ -2,6 +2,8 @@ import type { Face, Faces } from '#source/client/views/faces';
 import { familySideColor } from '#source/client/family/family-side';
 import { personOf } from '#source/client/family/family-store';
 import { initials } from '#source/client/family/names';
+import { escapedHtml } from '#source/client/page/dom';
+import { photoHtml } from '#source/client/photos/person-photos';
 import { HALF } from '#source/client/views/center';
 import { captureFaces } from '#source/client/views/faces';
 import { isFanView } from '#source/client/views/shown-view';
@@ -49,7 +51,7 @@ export function flyFaces(before: Faces): number {
 function ghostOf(id: string): HTMLElement {
   const ghost = document.createElement('span');
   ghost.className = 'ghost';
-  ghost.textContent = initials(personOf(id).name);
+  ghost.innerHTML = `${escapedHtml(initials(personOf(id).name))}${photoHtml(id)}`;
   ghost.style.setProperty('--color', familySideColor(id));
   return ghost;
 }
