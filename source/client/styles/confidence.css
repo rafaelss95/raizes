@@ -1,0 +1,86 @@
+.chip.weak-link {
+  align-items: start;
+  flex-direction: column;
+}
+
+.fan-legend {
+  align-items: center;
+  bottom: 3.75rem;
+  color: var(--text-soft);
+  display: var(--fan-legend-display, none);
+  font-size: var(--font-size-12);
+  gap: var(--space-6);
+  line-height: var(--line-height-15-pixels);
+  max-width: 6.75rem;
+  pointer-events: none;
+  position: absolute;
+  right: 0.625rem;
+}
+
+.fan-legend .dashed-line,
+.link-level .dashed-line,
+.link-level .solid-line {
+  flex: none;
+}
+
+.link-level {
+  align-items: center;
+  display: flex;
+  gap: var(--space-8);
+}
+
+.link-level b {
+  font-weight: 600;
+}
+
+.link-note {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-12-5);
+}
+
+.link-note::first-letter {
+  text-transform: uppercase;
+}
+
+.link-reason {
+  color: var(--text-soft);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-17-pixels);
+  padding: var(--space-2) 0;
+}
+
+.spoken {
+  clip-path: inset(50%);
+  height: 0.0625rem;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 0.0625rem;
+}
+
+.weak-link small {
+  color: var(--text-soft);
+  font-size: var(--font-size-11-5);
+}
+
+.weak-link-arc {
+  pointer-events: none;
+}
+
+.weak-parentage.child::before,
+.weak-parentage.parents::after,
+.weak-parentage.parents::before {
+  border-color: var(--text-soft);
+  border-style: dashed;
+}
+
+[data-view='fan'] {
+  --fan-legend-display: flex;
+}
+
+body:has(.person-panel:not([hidden])) .fan-legend {
+  @media (--phone) {
+    visibility: hidden;
+  }
+}

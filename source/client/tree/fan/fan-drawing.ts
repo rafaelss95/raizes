@@ -5,6 +5,8 @@ import { isViewer } from '#source/client/app/viewer';
 import { shortCardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { kinshipLabel } from '#source/client/family/kinship';
+import { isWeakLink } from '#source/client/family/link-level';
+import { weakLinkWords } from '#source/client/family/link-words';
 import { firstName } from '#source/client/family/names';
 import { escapedHtml } from '#source/client/page/dom';
 import { viewCopy } from '#source/client/texts/view-texts';
@@ -18,6 +20,7 @@ import { LAST_CURVED_RING, pointAt } from '#source/client/tree/fan/fan-geometry'
 import { curvedTextHtml, straightTextHtml, writtenText } from '#source/client/tree/fan/fan-text';
 
 const EMPTY_OPACITY = 0.08;
+const EDGE_GAP_IN_PIXELS = 3;
 
 export function fanSvg(layout: FanLayout): string {
   const { worldHeight, worldWidth } = layout;
@@ -48,7 +51,9 @@ function firstWord(id: string): string {
 function personSectorHtml(layout: FanLayout, sector: FanSector, id: string): string {
   const { name } = personOf(id);
   const opacity = ringOpacity(sector.ring);
-  const label = `${name}, ${kinshipLabel(viewState.rootId, id)}`;
+  const label = [name, kinshipLabel(viewState.rootId, id), weakLinkWords(id) ?? []]
+    .flat()
+    .join(', ');
   const text = {
     arc: arcLength(layout, sector),
     fill: textColor(opacity),
@@ -99,7 +104,21 @@ function sliceHtml(layout: FanLayout, sector: FanSector): string {
   const angle = ((startAngle - layout.startAngle) * 180) / Math.PI;
   const content =
     id == null ? emptySectorHtml(layout, sector) : personSectorHtml(layout, sector, id);
-  return `<g class="fan-slice" data-quarters="${quarters}" data-angle="${angle.toFixed(1)}" data-ring="${ring}" data-index="${index}" data-origin="${layout.center.x} ${layout.center.y}">${content}</g>`;
+  return `<g class="fan-slice" data-quarters="${quarters}" data-angle="${angle.toFixed(1)}" data-ring="${ring}" data-index="${index}" data-origin="${layout.center.x} ${layout.center.y}">${content}${weakLinkHtml(layout, sector) ?? ''}</g>`;
+}
+
+function weakLinkHtml(layout: FanLayout, sector: FanSector): string | null {
+  const { childId, endAngle, id, ring, startAngle } = sector;
+  if (id == null || childId == null || !isWeakLink(childId)) {
+    return null;
+  }
+  const distance = (layout.radius[ring - 1] ?? 0) + EDGE_GAP_IN_PIXELS;
+  const [start, end] = [startAngle, endAngle].map((angle) => {
+    const { x, y } = pointAt(layout, distance, angle);
+    return `${x.toFixed(1)} ${y.toFixed(1)}`;
+  });
+  const size = distance.toFixed(1);
+  return `<path class="weak-link-arc" d="M ${start} A ${size} ${size} 0 0 1 ${end}" fill="none" stroke="var(--text)" stroke-dasharray="6 5" stroke-width="2"/>`;
 }
 
 function yearsOf(id: string): string {

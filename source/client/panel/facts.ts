@@ -35,12 +35,6 @@ export function factSource(person: Person, field: LifeFact.BIRTH | LifeFact.DEAT
   return person[`${field}Proof`] ?? (isFromFamily ? Proof.FAMILY : null);
 }
 
-export function parentageHtml({ father, mother, parentageProof, proof }: Person): string {
-  return father == null && mother == null
-    ? ''
-    : originHtml(parentageProof ?? proof, panelCopy.parentage(proofText(parentageProof ?? proof)));
-}
-
 export function proofText(proof: Proof): string {
   switch (proof) {
     case Proof.BOOK:

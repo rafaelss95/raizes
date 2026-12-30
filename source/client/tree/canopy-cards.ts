@@ -7,6 +7,7 @@ import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { cardYears, shortCardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { kinshipLabel } from '#source/client/family/kinship';
+import { weakLinkWords } from '#source/client/family/link-words';
 import { firstName, initials, splitName } from '#source/client/family/names';
 import { cssVariable, escapedHtml } from '#source/client/page/dom';
 import { widthInLetters } from '#source/client/page/text-width';
@@ -38,7 +39,8 @@ export function cardHtml(placed: PlacedPerson): string {
   const label = kinshipLabel(rootId, placed.id);
   const kinship = label === kinshipCopy.root ? treeCopy.shortRoot : label;
   const name = escapedHtml(person.name);
-  const attributes = `role="button" tabindex="0" data-id="${person.id}" data-side="${markupSide(placed.role)}" data-family-side="${placed.side}" aria-label="${name}, ${escapedHtml(kinship)}" title="${name}" style="left:${placed.x - placed.width / 2}px;top:${placed.y}px"`;
+  const spoken = [person.name, kinship, weakLinkWords(person.id) ?? []].flat().join(', ');
+  const attributes = `role="button" tabindex="0" data-id="${person.id}" data-side="${markupSide(placed.role)}" data-family-side="${placed.side}" aria-label="${escapedHtml(spoken)}" title="${name}" style="left:${placed.x - placed.width / 2}px;top:${placed.y}px"`;
   return isLinesView()
     ? pointHtml(person, placed, attributes)
     : plaqueHtml(person, placed, attributes, kinship);

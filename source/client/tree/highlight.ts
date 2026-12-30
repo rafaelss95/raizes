@@ -126,7 +126,8 @@ function paintPath(
   }
   path.setAttribute('fill', color);
   if (isOnPath) {
-    path.parentNode?.append(path);
+    const { nextElementSibling: gaps } = path;
+    path.parentNode?.append(path, ...(gaps?.matches('.limb-gaps') === true ? [gaps] : []));
   }
 }
 

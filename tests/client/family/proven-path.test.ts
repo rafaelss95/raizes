@@ -1,0 +1,57 @@
+import { beforeEach, expect, test } from 'vitest';
+import { setFamily } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
+import { provenPath } from '#source/client/family/proven-path';
+import { familyWith } from '#tests/support/linked-family';
+import { familyOfCousins, familyWithUnevenLines } from '#tests/support/shared-ancestors';
+
+const proven = { proof: Proof.ORIGINAL };
+
+beforeEach(() => {
+  setFamily(familyWith({}));
+});
+
+test('climbs to an ancestor and goes down to a relative', () => {
+  expect(provenPath('child', 'grandfather')).toStrictEqual([
+    { childId: 'child', parentId: 'father' },
+    { childId: 'father', parentId: 'grandfather' },
+  ]);
+  expect(provenPath('child', 'half')).toStrictEqual([
+    { childId: 'child', parentId: 'father' },
+    { childId: 'half', parentId: 'father' },
+  ]);
+  expect(provenPath('child', 'child')).toStrictEqual([]);
+});
+
+test('finds no path to who is not a blood relative', () => {
+  expect(provenPath('child', 'companion')).toBeNull();
+});
+
+test('takes the best proven of two paths, even when it is the longer one', () => {
+  const uneven = familyWithUnevenLines();
+  setFamily(uneven);
+  expect(provenPath('child', 'elder')?.map(({ childId }) => childId)).toStrictEqual([
+    'child',
+    'father',
+  ]);
+  const longer = new Map([
+    ['child', proven],
+    ['mother', proven],
+    ['second-brother', proven],
+  ]);
+  const people = uneven.people.map((person) => ({ ...person, ...longer.get(person.id) }));
+  setFamily({ ...uneven, people });
+  expect(provenPath('child', 'elder')?.map(({ childId }) => childId)).toStrictEqual([
+    'child',
+    'mother',
+    'second-brother',
+  ]);
+});
+
+test('joins cousins at the ancestor they share', () => {
+  setFamily(familyOfCousins());
+  expect(provenPath('first-brother', 'third-brother')).toStrictEqual([
+    { childId: 'first-brother', parentId: 'elder' },
+    { childId: 'third-brother', parentId: 'elder' },
+  ]);
+});

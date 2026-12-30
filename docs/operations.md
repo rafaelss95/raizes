@@ -84,6 +84,19 @@ A date is proven when `baptismProof`, `birthProof`, `deathProof`, or `marriagePr
 
 The window, the filters, and the list keep their size and place with every filter, so nothing moves under the finger.
 
+## Link confidence
+
+The person sheet, the tree, and the fan say how sure each link between a person and their parents is. The level comes from `parentageProof` in `data/family.json`, or from `proof` when the first is missing, so it rises by itself when a proof enters. Nobody writes the level, and there is no percentage:
+
+- A document: `certificate`, `document`, or `original`
+- Probable: `indexed` or `probable`
+- Only in a book: `book`
+- Told by the family: `family`
+
+The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. The way to the visitor follows the links with the fewest weak ones and lists those. A dashed line marks every link without a document, and screen readers hear its level.
+
+A guest does not see the level of a link whose child is alive.
+
 ## Mysteries
 
 The window `?mysteries` lists what the family still wants to find. Nobody writes that list: `source/client/mysteries` reads the tree and asks one question for each person who has died and has no parents, date, or place, or whose link has no proof. A question leaves the list when `data/family.json` gets the proof. People who are alive never enter. A hypothesis about nobody in the list is an item of its own.

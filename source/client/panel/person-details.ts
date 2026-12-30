@@ -8,9 +8,9 @@ import {
   siblingsWithoutParents,
 } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
+import { confidenceLines, notesOutsideParentage } from '#source/client/panel/confidence-lines';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { factLines, isToldInFact } from '#source/client/panel/fact-lines';
-import { parentageHtml } from '#source/client/panel/facts';
 import { placesHtml } from '#source/client/panel/place-lines';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
@@ -20,11 +20,11 @@ export function personDetailsHtml(person: Person): string {
   return [
     isClosedToGuest(person)
       ? knownParentLines(person)
-      : [factLines(person), parentLines(person)].flat(),
+      : [factLines(person), parentLines(person), confidenceLines(person)].flat(),
     partnerLines(person),
     relativeLine(person.children, panelCopy.sonWords, panelCopy.daughterWords),
     relativeLine(siblingIds(person.id), panelCopy.siblingWords, panelCopy.sisterWords),
-    textLines(panelCopy.notes, person.notes),
+    textLines(panelCopy.notes, notesOutsideParentage(person)),
     textLines(
       (person.sources ?? []).length > 1 ? panelCopy.sources : panelCopy.source,
       person.sources ?? [],
@@ -61,16 +61,12 @@ function parentLines(person: Person): ReadonlyArray<string> {
   const { father, isMotherUndisclosed, mother } = person;
   const missingMother =
     isMotherUndisclosed === true ? panelCopy.undisclosedMother : panelCopy.unidentifiedMother;
-  const parentage = parentageHtml(person);
   return [
     detailLineHtml(
       panelCopy.father,
       father == null ? panelCopy.unidentifiedFather : chipsHtml([father]),
     ),
-    detailLineHtml(
-      panelCopy.mother,
-      `${mother == null ? missingMother : chipsHtml([mother])}${parentage}`,
-    ),
+    detailLineHtml(panelCopy.mother, mother == null ? missingMother : chipsHtml([mother])),
   ];
 }
 
