@@ -62,6 +62,11 @@ test('draws the ancestors around the start person', () => {
   expect(controlOf('world').style.width).toMatch(/px$/u);
 });
 
+test('marks with an arc the parents without a document', () => {
+  openWholePage({ search: '?view=fan' });
+  expect(controlsMatching('[data-element="world"] .weak-link-arc').length).toBeGreaterThan(0);
+});
+
 test('lights the family of one grandparent at a time', () => {
   openWholePage({ search: '?view=fan' });
   expect(litFamilies()).toStrictEqual(['grandfather', 'grandmother']);

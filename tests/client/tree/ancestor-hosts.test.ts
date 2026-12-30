@@ -3,6 +3,7 @@ import type { Family } from '#source/client/family/family-types';
 import type { CanopyLayout, Limb, PlacedPerson } from '#source/client/tree/canopy-types';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
 import { budKey, chosenBuds } from '#source/client/tree/canopy-store';
 import { LimbKind, PersonRole } from '#source/client/tree/canopy-types';
@@ -61,6 +62,14 @@ function topOf(id: string): number {
   return wholeLayout().positions.get(id)?.y ?? 0;
 }
 
+function withProofs(family: Family, proofs: ReadonlyMap<string, Proof>): Family {
+  const people = family.people.map((person) => {
+    const { proof = person.proof } = { proof: proofs.get(person.id) };
+    return { ...person, proof };
+  });
+  return { ...family, people };
+}
+
 beforeEach(() => {
   vi.stubGlobal('document', page);
   vi.stubGlobal('innerHeight', 950);
@@ -107,16 +116,18 @@ test('counts the siblings of the shared line in only one bud', () => {
   ]);
 });
 
-test('draws the lines of both sides to the shared ancestor, with dashes for an index', () => {
+test('draws the lines of both sides to the shared ancestor, with dashes without a document', () => {
+  setFamily(withProofs(familyOfCousins(), new Map([['second-brother', Proof.ORIGINAL]])));
   viewState.view = ViewId.LINES;
   const html = linesDrawingHtml(wholeLayout());
   const [ofElder, ofWife] = ['elder', 'elder-wife'].map((id) =>
     html.split('/>').filter((path) => path.includes(`data-parent="${id}"`)),
   );
   expect(ofElder).toHaveLength(BROTHER_COUNT);
-  expect(ofElder?.every((path) => path.includes('stroke-dasharray="3 6"'))).toBe(true);
+  expect(ofElder?.map((path) => path.includes('stroke-dasharray'))).toStrictEqual(
+    ofElder?.map((path) => !path.includes('data-child="second-brother"')),
+  );
   expect(ofWife).toHaveLength(BROTHER_COUNT - 1);
-  expect(ofWife?.some((path) => path.includes('stroke-dasharray'))).toBe(false);
 });
 
 test.each(views)('keeps a shared sibling beside the nearer relative in the view "%s"', (view) => {

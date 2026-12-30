@@ -1,10 +1,12 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
 import { canopyDrawingHtml } from '#source/client/tree/canopy-drawing';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
 import { inkPalettes } from '#source/client/tree/leaf-spray';
 import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
+import { familyWith } from '#tests/support/linked-family';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const allBranches = ['lago', 'bosque'];
@@ -34,4 +36,14 @@ test('draws dashes to the empty places of the lines', () => {
   const html = linesDrawingHtml(canopyLayout('child', Reach.DIRECT, allBranches));
   expect(html).toContain('data-parent="father" data-child="child"');
   expect(html).toContain('stroke-dasharray="3 5"');
+});
+
+test('draws gaps only in the links without a document', () => {
+  const layout = canopyLayout('child', Reach.DIRECT, allBranches);
+  expect(canopyDrawingHtml(layout)).toContain('class="limb-gaps"');
+  expect(linesDrawingHtml(layout)).toContain('stroke-dasharray="9 7"');
+  const proven = { proof: Proof.CERTIFICATE };
+  setFamily(familyWith({ child: proven, father: proven }));
+  expect(canopyDrawingHtml(layout)).not.toContain('class="limb-gaps"');
+  expect(linesDrawingHtml(layout)).not.toContain('stroke-dasharray="9 7"');
 });

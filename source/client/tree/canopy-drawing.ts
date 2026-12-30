@@ -1,7 +1,6 @@
 import type { CanopyLayout, Limb, PlacedPerson, Union } from '#source/client/tree/canopy-types';
 import type { InkPalette } from '#source/client/tree/tree-ink';
-import { findPerson } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
+import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { bezierPoints, ribbonPath } from '#source/client/motion/curves';
 import { foliageHtml } from '#source/client/tree/canopy-foliage';
 import { cardSize } from '#source/client/tree/canopy-measures';
@@ -41,10 +40,6 @@ export function canopyDrawingHtml(layout: CanopyLayout): string {
     .join('');
 }
 
-export function isUncertainLink(parentId: string, childId: string): boolean {
-  return parentId !== childId && findPerson(parentId)?.proof === Proof.INDEXED;
-}
-
 export function unionEnds(
   { firstId, secondId }: Union,
   placedById: ReadonlyMap<string, PlacedPerson>,
@@ -62,7 +57,6 @@ function limbHtml(
   placedById: ReadonlyMap<string, PlacedPerson>,
   { limb: color }: InkPalette,
 ): string {
-  const isUncertain = isUncertainLink(parentId, childId);
   const line = points.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`);
   const [start = ''] = line;
   const ribbon = ribbonPath(
@@ -70,8 +64,8 @@ function limbHtml(
     Math.max(1.8, startWidth * 0.58),
     Math.max(1.4, endWidth * 0.5),
   );
-  const dashes = isUncertain
-    ? `<path d="M ${line.join(' L ')}" fill="none" stroke="var(--paper)" stroke-width="1.4" stroke-dasharray="3 6"/>`
+  const dashes = isWeakLinkBetween(parentId, childId)
+    ? `<path class="limb-gaps" d="M ${line.join(' L ')}" fill="none" stroke="var(--paper)" stroke-width="${Math.max(3, startWidth * 0.58 + 1).toFixed(1)}" stroke-dasharray="4 7"/>`
     : '';
   return `<path class="limb" data-tree-level="${placedById.get(childId)?.level ?? 0}" data-origin="${start}" d="${ribbon}" data-parent="${parentId}" data-child="${childId}" data-color="${color}" data-collateral="0" fill="${color}"/>${dashes}`;
 }

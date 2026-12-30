@@ -33,6 +33,7 @@ export const pageCopy = {
   documentPage: 'Página original do livro',
   familySearch: 'FamilySearch ↗',
   familyView: 'Família',
+  fanLegend: 'Pais sem documento',
   fanView: 'Leque',
   filters: 'Filtros',
   fullScreen: 'Tela cheia',
@@ -48,8 +49,8 @@ export const pageCopy = {
   keyUp: '↑',
   kinship: 'Parentesco',
   legend: 'Legenda',
-  legendDashedLine: ({ indexedYear }: PageValues): string =>
-    `Linha tracejada: vínculo só da indexação de ${indexedYear} (imagem restrita)`,
+  legendDashedLine:
+    'Linha tracejada: pais ainda sem documento (provável, só em livro ou relato da família)',
   legendDeceased: 'Falecido(a)',
   legendDocument:
     'Verde: certidão civil ou imagem original lida (metade cinza: a data veio da família)',

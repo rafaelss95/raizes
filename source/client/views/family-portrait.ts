@@ -5,6 +5,8 @@ import { countWithWord } from '#source/client/family/count-words';
 import { personOf } from '#source/client/family/family-store';
 import { FamilySide } from '#source/client/family/family-types';
 import { kinshipLabel } from '#source/client/family/kinship';
+import { isWeakLink } from '#source/client/family/link-level';
+import { weakLinkWords } from '#source/client/family/link-words';
 import { monogramHtml } from '#source/client/family/monogram';
 import { nameWithSurname, shortPersonName } from '#source/client/family/names';
 import { areFormerSpouses, childIds, partnerIds } from '#source/client/family/relatives';
@@ -17,15 +19,18 @@ import { unionText } from '#source/client/views/union-words';
 const MANY_NEIGHBORS = 3;
 const NEIGHBORS_BESIDE = 3;
 const ROW_CHILDREN = 4;
+const WEAK_FLAG = ' weak-parentage';
 
 export function portraitHtml(id: string): string {
   const person = personOf(id);
-  return `<div class="portrait">${trailHtml(id) ?? ''}<div class="parents">${parentHtml(person, FamilySide.FATHER)}${parentHtml(person, FamilySide.MOTHER)}</div>${siblingsHtml(id)}${centerHtml(person)}${childrenHtml(id) ?? ''}</div>`;
+  return `<div class="portrait">${trailHtml(id) ?? ''}<div class="parents${isWeakLink(id) ? WEAK_FLAG : ''}">${parentHtml(person, FamilySide.FATHER)}${parentHtml(person, FamilySide.MOTHER)}</div>${siblingsHtml(id)}${centerHtml(person)}${childrenHtml(id) ?? ''}</div>`;
 }
 
 function centerHtml(person: Person): string {
   const facts = [cardYears(person), person.place ?? ''].filter((fact) => fact.length > 0);
-  return `<article class="center"><em>${escapedHtml(kinshipLabel(viewState.rootId, person.id))}</em><h2>${escapedHtml(person.name)}</h2><span class="when">${escapedHtml(facts.join(' · '))}</span>${partnersHtml(person.id)}<button class="see-person" type="button" data-person-row="${person.id}">${viewCopy.seePerson}</button></article>`;
+  const words = weakLinkWords(person.id);
+  const link = words == null ? '' : `<span class="link-note">${words}</span>`;
+  return `<article class="center"><em>${escapedHtml(kinshipLabel(viewState.rootId, person.id))}</em><h2>${escapedHtml(person.name)}</h2><span class="when">${escapedHtml(facts.join(' · '))}</span>${link}${partnersHtml(person.id)}<button class="see-person" type="button" data-person-row="${person.id}">${viewCopy.seePerson}</button></article>`;
 }
 
 function childrenHtml(id: string): string | null {
@@ -35,14 +40,18 @@ function childrenHtml(id: string): string | null {
   }
   const isInRow = children.length <= ROW_CHILDREN;
   const count = escapedHtml(countWithWord(children, ...viewCopy.children));
-  const figures = children.map((child) => figureHtml(child, 'child', kinshipOf(child)));
+  const figures = children.map((child) =>
+    figureHtml(child, isWeakLink(child) ? `child${WEAK_FLAG}` : 'child', kinshipOf(child)),
+  );
   return `<div class="children ${isInRow ? 'in-row' : 'in-grid'}">${isInRow ? '' : `<h3>${count}</h3>`}<div>${figures.join('')}</div></div>`;
 }
 
 function figureHtml(id: string, className: string, note: string): string {
   const person = personOf(id);
+  const words = weakLinkWords(id);
+  const spoken = words == null ? '' : `<span class="spoken">, ${words}</span>`;
   const noteHtml = note.length === 0 ? '' : `<em>${escapedHtml(note)}</em>`;
-  return `<button class="figure ${className}" type="button" data-focus="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<b>${escapedHtml(shortPersonName(person))}</b>${noteHtml}<small>${escapedHtml(cardYears(person))}</small></button>`;
+  return `<button class="figure ${className}" type="button" data-focus="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<b>${escapedHtml(shortPersonName(person))}</b>${noteHtml}<small>${escapedHtml(cardYears(person))}</small>${spoken}</button>`;
 }
 
 function kinshipOf(id: string): string {

@@ -3,11 +3,13 @@ import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { countWithWord } from '#source/client/family/count-words';
 import { setFamily } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { portraitHtml } from '#source/client/views/family-portrait';
 import { trailTo } from '#source/client/views/family-trail';
 import { halfSiblingLabel, siblingGroup } from '#source/client/views/siblings';
 import { partnerNote, unionText } from '#source/client/views/union-words';
+import { familyWith } from '#tests/support/linked-family';
 import { sampleFamily } from '#tests/support/sample-family';
 
 beforeEach(() => {
@@ -62,4 +64,14 @@ test('asks for the parents nobody knows yet', () => {
   const html = portraitHtml('companion');
   expect(html.match(/data-suggest="companion"/gu)).toHaveLength(['father', 'mother'].length);
   expect(html).not.toContain('class="points"');
+});
+
+test('marks the parents and the children whose link has no document', () => {
+  const html = portraitHtml('father');
+  expect(html).toContain('class="parents weak-parentage"');
+  expect(html).toContain('class="figure child weak-parentage"');
+  expect(html).toContain('<span class="link-note">filiação: relato da família</span>');
+  const proven = { proof: Proof.ORIGINAL };
+  setFamily(familyWith({ child: proven, father: proven, half: proven }));
+  expect(portraitHtml('father')).not.toContain('weak-parentage');
 });

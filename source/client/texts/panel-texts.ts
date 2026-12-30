@@ -19,7 +19,6 @@ export const panelCopy = {
   mother: 'Mãe',
   notes: 'Notas',
   openInMap: 'Abrir no mapa',
-  parentage: (proof: string): string => `Filiação: ${proof.toLowerCase()}`,
   partnershipNote: '(união, não casamento)',
   placeWithMap: (kind: string, place: string): string => `${kind}: ${place}. Abrir no mapa`,
   places: 'Locais',
