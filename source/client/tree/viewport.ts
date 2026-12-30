@@ -16,6 +16,7 @@ import { cardSize } from '#source/client/tree/canopy-measures';
 import { currentCanopy } from '#source/client/tree/canopy-store';
 import { currentLayout, viewTransform } from '#source/client/tree/layout-store';
 import { LayoutMode } from '#source/client/tree/layout-types';
+import { tellViewMoved } from '#source/client/tree/view-followers';
 import { isMapView } from '#source/client/views/shown-view';
 
 const FAR_SCALE = 0.6;
@@ -32,6 +33,7 @@ export function applyViewTransform(shouldAnimate: boolean): void {
   world.classList.toggle('still', !shouldAnimate);
   world.classList.toggle('far', isCanopyView() && scale < FAR_SCALE);
   world.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
+  tellViewMoved(shouldAnimate);
 }
 
 export function boundedScale(scale: number): number {

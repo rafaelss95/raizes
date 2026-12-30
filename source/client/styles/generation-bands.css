@@ -1,0 +1,82 @@
+.generation-label {
+  --band-top: 0;
+  border-radius: 0 var(--radius-6) var(--radius-6) 0;
+  color: var(--text-soft);
+  left: 0;
+  padding: 0 var(--space-6) 0 var(--space-8);
+  position: absolute;
+  top: 0;
+  transform: translateY(calc(var(--band-top) * var(--view-scale) * 0.0625rem));
+  white-space: nowrap;
+}
+
+.generation-label b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.generation-labels {
+  --view-scale: 1;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: var(--layer-generation-labels);
+}
+
+.generation-labels.dense .generation-label[data-parity='odd'] {
+  display: none;
+}
+
+.generation-labels.distant .generation-label {
+  background-color: color-mix(in srgb, var(--paper) 60%, transparent);
+  font-size: var(--font-size-10);
+  line-height: var(--line-height-14-pixels);
+}
+
+.generation-labels.distant small {
+  font-size: var(--font-size-9-4);
+}
+
+.generation-labels:not(.distant) .generation-label {
+  background-color: color-mix(in srgb, var(--paper) 92%, transparent);
+  font-size: var(--font-size-11-5);
+  line-height: var(--line-height-17-pixels);
+}
+
+.generation-labels:not(.distant) small {
+  font-size: var(--font-size-11);
+}
+
+.generation-labels:not(.still),
+.generation-labels:not(.still) .generation-label,
+.generation-stripes:not(.still),
+.generation-stripes:not(.still) i {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-300) var(--ease-smooth);
+  }
+}
+
+.generation-stripes {
+  --view-scale: 1;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.generation-stripes i {
+  --band-height: 0;
+  --band-top: 0;
+  background-color: color-mix(in srgb, var(--text) 4%, var(--paper));
+  height: 0.0625rem;
+  left: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+  transform: translateY(calc(var(--band-top) * var(--view-scale) * 0.0625rem)) scaleY(calc(var(--band-height) * var(--view-scale)));
+  transform-origin: 0 0;
+}
+
+[data-view='fan'] .generation-labels,
+[data-view='fan'] .generation-stripes {
+  display: none;
+}

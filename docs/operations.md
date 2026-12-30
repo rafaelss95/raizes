@@ -109,6 +109,17 @@ A date is proven when `baptismProof`, `birthProof`, `deathProof`, or `marriagePr
 
 The window, the filters, and the list keep their size and place with every filter, so nothing moves under the finger.
 
+## Finding the way in the tree
+
+The views that draw the tree with cards or lines share these parts. None of them writes anything in the address.
+
+- A band behind each generation has its name and the years of birth of the people drawn in it, or of baptism when the birth has no year. Without a year, the band has only the name.
+- A small map of the tree shows which part is on the screen, and a press on it goes there. On a phone it appears while the tree moves and leaves shortly after. It never appears while the whole tree fits on the screen.
+- Two buttons open and close every limb. Closing stops at the generations that are always open. The button that shows everything changes only the zoom.
+- A flag on the card tells the country of birth and, in Brazil, the state. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag. A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`.
+
+A guest receives no place of anyone alive, so no flag either.
+
 ## Link confidence
 
 The person sheet, the tree, and the fan say how sure each link between a person and their parents is. The level comes from `parentageProof` in `data/family.json`, or from `proof` when the first is missing, so it rises by itself when a proof enters. Nobody writes the level, and there is no percentage:

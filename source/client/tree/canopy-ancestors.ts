@@ -39,8 +39,9 @@ export function relativesBlock(scope: LayoutScope, climb: Climb): CanopyBlock {
   const { direction, id, level, role } = climb;
   const around = level === 0 ? itemsAroundRoot(scope, id) : [];
   const places = parentPlaces(scope, id, level);
-  const block = parentsBlock(scope, climb, places);
-  block.fixed.push(placedPerson({ id, level, role, x: 0 }), ...around);
+  const below = [placedPerson({ id, level, role, x: 0 }), ...around];
+  const block = parentsBlock(scope, { ...climb, below }, places);
+  block.fixed.push(...below);
   const parents = openParents(scope, id, level);
   addSiblings(scope, block, { direction, id, level, parents });
   return {
@@ -52,7 +53,7 @@ export function relativesBlock(scope: LayoutScope, climb: Climb): CanopyBlock {
 
 function coupleBlock(
   scope: LayoutScope,
-  climb: Climb,
+  { below, ...climb }: ClimbOverItems,
   [firstPlace, secondPlace]: readonly [ParentPlace, ParentPlace],
 ): CanopyBlock {
   const first = placeBlock(scope, { ...climb, direction: -1 }, firstPlace);
@@ -62,12 +63,19 @@ function coupleBlock(
   const firstItem = first.fixed.find((item) => isItemOfPlace(item, firstPlace));
   const secondItem = second.fixed.find((item) => isItemOfPlace(item, secondPlace));
   const closest = ((firstItem?.width ?? 0) + (secondItem?.width ?? 0)) / 2 + coupleGap;
-  const distance = clearanceBetween(itemsOf(first), itemsOf(second), closest, (left, right) => {
+  const between = clearanceBetween(itemsOf(first), itemsOf(second), closest, (left, right) => {
     if (left === firstItem && right === secondItem) {
       return coupleGap;
     }
     return isMiniItem(left) && isMiniItem(right) ? 0 : itemGaps.card;
   });
+  const innerLeft = [first.fixed, itemsOfUnits(first.right)].flat();
+  const innerRight = [itemsOfUnits(second.left), second.fixed].flat();
+  const beside = Math.max(
+    clearanceBetween(innerLeft, below, 0, () => itemGaps.card),
+    clearanceBetween(below, innerRight, 0, () => itemGaps.card),
+  );
+  const distance = Math.max(between, beside * 2);
   moveItems(itemsOf(second), distance);
   moveItems([itemsOf(first), itemsOf(second)].flat(), -distance / 2);
   return {
@@ -135,7 +143,7 @@ function parentPlaces(scope: LayoutScope, id: string, level: number): ReadonlyAr
 
 function parentsBlock(
   scope: LayoutScope,
-  climb: Climb,
+  climb: ClimbOverItems,
   [first, second]: ReadonlyArray<ParentPlace>,
 ): CanopyBlock {
   if (first == null) {
@@ -194,5 +202,9 @@ function shouldSwap(
 }
 
 type Climb = { direction: number; id: string; level: number; role: PersonRole };
+
+type ClimbOverItems = Climb & ItemsBelow;
+
+type ItemsBelow = { below: ReadonlyArray<CanopyItem> };
 
 type ParentPlace = { childId: string; id: string | null; isFather: boolean };

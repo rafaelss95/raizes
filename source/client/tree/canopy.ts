@@ -3,6 +3,7 @@ import type { LayoutPosition } from '#source/client/tree/layout-types';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { treeArea } from '#source/client/controls/drawer-space';
+import { family } from '#source/client/family/family-store';
 import { ancestorDepths } from '#source/client/family/relatives';
 import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
 import { isCanopyView, worldElement } from '#source/client/page/areas';
@@ -11,7 +12,7 @@ import { budHtml, cardHtml, vacancyHtml } from '#source/client/tree/canopy-cards
 import { canopyDrawingHtml } from '#source/client/tree/canopy-drawing';
 import { frameWithItems } from '#source/client/tree/canopy-framing';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
-import { isLinesView } from '#source/client/tree/canopy-measures';
+import { isLinesView, openGenerationCount } from '#source/client/tree/canopy-measures';
 import {
   budKey,
   chosenBuds,
@@ -19,12 +20,14 @@ import {
   setCurrentCanopy,
 } from '#source/client/tree/canopy-store';
 import { LimbKind } from '#source/client/tree/canopy-types';
+import { drawGenerationBands, startGenerationBands } from '#source/client/tree/generation-bands';
 import { drawnKeys, growCanopy } from '#source/client/tree/grow-canopy';
 import { updateHighlight } from '#source/client/tree/highlight';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { seededRandom } from '#source/client/tree/leaf-spray';
 import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
 import { linkTagsHtml } from '#source/client/tree/link-tags';
+import { drawMinimap, showMinimap, startMinimap } from '#source/client/tree/minimap';
 import {
   applyViewTransform,
   fitAll,
@@ -66,6 +69,10 @@ export function renderCanopy(shouldRefit: boolean): void {
 
 export function startCanopy(): void {
   elementOf('fit-button', HTMLElement).addEventListener('click', showAll);
+  elementOf('open-limbs', HTMLElement).addEventListener('click', openEveryLimb);
+  elementOf('close-limbs', HTMLElement).addEventListener('click', closeEveryLimb);
+  startGenerationBands();
+  startMinimap();
 }
 
 export function toggleBud(key: string, isByKeyboard = false): void {
@@ -75,10 +82,7 @@ export function toggleBud(key: string, isByKeyboard = false): void {
     return;
   }
   chosenBuds().set(key, !bud.isOpen);
-  if (viewState.selectedId != null) {
-    viewState.selectedId = null;
-    pageAction('renderPanel')();
-  }
+  closePanel();
   redrawAround(bud.ownerId, before);
   if (isByKeyboard) {
     worldElement()
@@ -137,6 +141,27 @@ function animateChange(
   }
 }
 
+function closeEveryLimb(): void {
+  const depths = ancestorDepths(viewState.rootId);
+  const lastOpenDepth = openGenerationCount() - 1;
+  for (const { id } of family().people) {
+    const depth = depths.get(id) ?? lastOpenDepth;
+    chosenBuds().set(budKey(LimbKind.PARENTS, id), depth < lastOpenDepth);
+    chosenBuds().set(budKey(LimbKind.SIBLINGS, id), false);
+    chosenBuds().set(budKey(LimbKind.CHILDREN, id), false);
+  }
+  closePanel();
+  renderCanopy(false);
+  focusRoot();
+}
+
+function closePanel(): void {
+  if (viewState.selectedId != null) {
+    viewState.selectedId = null;
+    pageAction('renderPanel')();
+  }
+}
+
 function drawCanopy(): CanopyLayout {
   const layout = layoutOfView();
   setCurrentCanopy(layout);
@@ -158,11 +183,43 @@ function drawCanopy(): CanopyLayout {
     .flat()
     .join('');
   updateHighlight();
+  drawGenerationBands(layout);
+  drawMinimap(layout);
+  elementOf('open-limbs', HTMLButtonElement).disabled = buds.every(({ isOpen }) => isOpen);
+  elementOf('close-limbs', HTMLButtonElement).disabled = !buds.some(({ isOpen }) => isOpen);
   return layout;
 }
 
 function layoutOfView(): CanopyLayout {
   return canopyLayout(viewState.rootId, viewState.reach, viewState.branches);
+}
+
+function openEveryLimb(): void {
+  const before = currentCanopy();
+  const middle = before == null ? null : personInTheMiddle(before);
+  if (before == null || middle == null) {
+    return;
+  }
+  for (const { id } of family().people) {
+    for (const kind of Object.values(LimbKind)) {
+      chosenBuds().set(budKey(kind, id), true);
+    }
+  }
+  closePanel();
+  redrawAround(middle.id, before, false);
+  showMinimap();
+}
+
+function personInTheMiddle({ placedPeople }: CanopyLayout): PlacedPerson | null {
+  const { height, width } = treeArea();
+  const { scale, x, y } = viewTransform;
+  const middle = { x: (width / 2 - x) / scale, y: (height / 2 - y) / scale };
+  const distanceOf = (placed: PlacedPerson): number =>
+    Math.hypot(placed.x - middle.x, placed.y + placed.height / 2 - middle.y);
+  const [nearest = null] = placedPeople.toSorted(
+    (one, other) => distanceOf(one) - distanceOf(other),
+  );
+  return nearest;
 }
 
 function placesOf({ buds, placedPeople }: CanopyLayout): ReadonlyMap<string, LayoutPosition> {
@@ -174,7 +231,7 @@ function placesOf({ buds, placedPeople }: CanopyLayout): ReadonlyMap<string, Lay
   );
 }
 
-function redrawAround(ownerId: string, before: CanopyLayout): void {
+function redrawAround(ownerId: string, before: CanopyLayout, shouldFrame = true): void {
   const known = drawnKeys();
   const layout = drawCanopy();
   const oldPlaces = placesOf(before);
@@ -193,7 +250,7 @@ function redrawAround(ownerId: string, before: CanopyLayout): void {
     animateChange(oldPlaces, places, origin, shift);
   }
   const added = layout.placedPeople.filter((placed) => !oldPlaces.has(placed.id));
-  if (added.length > 0) {
+  if (shouldFrame && added.length > 0) {
     requestAnimationFrame(() => {
       if (currentCanopy() === layout) {
         showItems(added, owner);
@@ -204,10 +261,6 @@ function redrawAround(ownerId: string, before: CanopyLayout): void {
 
 function showAll(): void {
   if (isCanopyView()) {
-    for (const id of ancestorDepths(viewState.rootId).keys()) {
-      chosenBuds().set(budKey(LimbKind.PARENTS, id), true);
-    }
-    renderCanopy(false);
     fitAll();
   } else {
     focusRoot();
