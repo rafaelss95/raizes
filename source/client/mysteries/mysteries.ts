@@ -53,11 +53,14 @@ export function mysteries(): ReadonlyArray<Mystery> {
 
 export function mysteryFor(id: string): Mystery | null {
   const { hypotheses, people } = family();
-  const found = mysteries().find((mystery) => mystery.id === id);
+  const linkedIds = hypotheses.find((hypothesis) => hypothesis.id === id)?.personIds ?? [];
+  const listed = mysteries();
+  const found =
+    listed.find((mystery) => mystery.id === id) ??
+    listed.find((mystery) => linkedIds.includes(mystery.id));
   if (found != null) {
     return found;
   }
-  const linkedIds = hypotheses.find((hypothesis) => hypothesis.id === id)?.personIds ?? [];
   const person = [
     findPerson(id) ?? [],
     people.filter(({ researchIds = [] }) => researchIds.includes(id)),

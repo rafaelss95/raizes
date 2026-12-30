@@ -168,6 +168,9 @@ test('keeps every hypothesis, with its person or alone', () => {
 
 test('finds the person that a hypothesis was tied to later', () => {
   expect(mysteryFor('tied')?.id).toBe('grandfather');
+  const personIds = ['father', 'elder'];
+  show({}, { hypotheses: [{ ...mysteryHypothesis, id: 'late', personIds }] });
+  expect(mysteryFor('late')?.id).toBe('elder');
 });
 
 test('finds the person of an older research name', () => {

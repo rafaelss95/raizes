@@ -5,6 +5,7 @@
 }
 
 .scroll-locked {
+  --page-gutter: auto;
   --page-overflow: hidden;
 }
 
@@ -53,7 +54,7 @@ html {
   }
 
   @supports (scrollbar-gutter: stable) {
-    scrollbar-gutter: stable;
+    scrollbar-gutter: var(--page-gutter, stable);
   }
 
   @supports selector(::view-transition-new(root)) {

@@ -2,13 +2,7 @@ import { isHidden } from '#source/client/controls/elements';
 import { elementOf, isPhone } from '#source/client/page/dom';
 
 const LOCK_CLASS = 'scroll-locked';
-const lockProperties = {
-  left: '0',
-  overflow: 'hidden',
-  position: 'fixed',
-  right: '0',
-  width: '100%',
-};
+const lockProperties = { left: '0', overflow: 'hidden', position: 'fixed' };
 const lockingDialogIds = [
   'book-modal',
   'confirm-modal',
@@ -55,15 +49,21 @@ function isPageCovered(): boolean {
 }
 
 function lockPage(): void {
-  lockedScrollTop = scrollY;
+  const gutter = `${String(innerWidth - document.body.offsetWidth)}px`;
+  const scrollTop = scrollY;
+  lockedScrollTop = scrollTop;
   document.documentElement.classList.add(LOCK_CLASS);
-  Object.assign(document.body.style, lockProperties, { top: `${String(-scrollY)}px` });
+  Object.assign(document.body.style, lockProperties, {
+    right: gutter,
+    top: `${String(-scrollTop)}px`,
+    width: `calc(100% - ${gutter})`,
+  });
 }
 
 function unlockPage(scrollTop: number): void {
   lockedScrollTop = null;
   document.documentElement.classList.remove(LOCK_CLASS);
-  for (const property of [...Object.keys(lockProperties), 'top']) {
+  for (const property of [...Object.keys(lockProperties), 'right', 'top', 'width']) {
     document.body.style.removeProperty(property);
   }
   scrollTo({ behavior: 'instant', left: 0, top: scrollTop });
