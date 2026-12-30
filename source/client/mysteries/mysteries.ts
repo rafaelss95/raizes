@@ -20,11 +20,14 @@ const sectionOfGap = {
   [GapKind.PARENTS]: MysterySection.PARENTS,
 } satisfies Record<GapKind, MysterySection>;
 
-export function isStillWaiting(personId: string, sentAt: string): boolean {
-  const { updates = [] } = family();
+export function isStillWaiting(mysteryId: string, sentAt: string): boolean {
+  const { hypotheses, updates = [] } = family();
+  const hypothesis = hypotheses.find(({ id }) => id === mysteryId);
+  const subjects = new Set([mysteryId, ...(hypothesis?.personIds ?? [])]);
   return !updates.some(
     (update) =>
-      momentOf(update.createdAt) > momentOf(sentAt) && peopleOfUpdate(update).includes(personId),
+      momentOf(update.createdAt) > momentOf(sentAt) &&
+      subjectsOfUpdate(update).some((id) => subjects.has(id)),
   );
 }
 
@@ -106,19 +109,6 @@ function mysteryOf(person: Person): Mystery {
   };
 }
 
-function peopleOfUpdate({
-  documentId,
-  hypothesisId,
-  personId,
-}: FamilyUpdate): ReadonlyArray<string> {
-  const { documents, hypotheses } = family();
-  return [
-    personId ?? [],
-    documents.flatMap((each) => (each.id === documentId ? [each.personId] : [])),
-    hypotheses.flatMap(({ id, personIds = [] }) => (id === hypothesisId ? personIds : [])),
-  ].flat();
-}
-
 function sectionOf({ id }: Person, gaps: ReadonlyArray<Gap>): MysterySection {
   const { startPersonId } = family();
   if (!ancestorDepths(startPersonId).has(id)) {
@@ -126,6 +116,22 @@ function sectionOf({ id }: Person, gaps: ReadonlyArray<Gap>): MysterySection {
   }
   const [main] = gaps;
   return main == null ? MysterySection.FACTS : sectionOfGap[main.kind];
+}
+
+function subjectsOfUpdate({
+  documentId,
+  hypothesisId,
+  personId,
+}: FamilyUpdate): ReadonlyArray<string> {
+  const { documents, hypotheses } = family();
+  return [
+    hypothesisId ?? [],
+    personId ?? [],
+    documents.flatMap((each) =>
+      each.id === documentId ? [each.personId, each.partnerId ?? []].flat() : [],
+    ),
+    hypotheses.flatMap(({ id, personIds = [] }) => (id === hypothesisId ? personIds : [])),
+  ].flat();
 }
 
 export type Mystery = {

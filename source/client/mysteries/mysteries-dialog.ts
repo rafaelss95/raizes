@@ -35,6 +35,7 @@ const screen: MysteriesScreen = {
   finds: [],
   isAdministrator: false,
   isBusy: false,
+  isRoleKnown: false,
   openId: '',
   tab: MysteryTab.OPEN,
 };
@@ -44,12 +45,20 @@ function openMysteries(id = ''): void {
   showMystery(id);
   if (screen.isAdministrator) {
     refreshFinds().catch(ignoreFailure);
+  } else if (!screen.isRoleKnown && !isGuest()) {
+    loadAdministrator().catch(ignoreFailure);
   }
 }
 
 export function startMysteries(): void {
   const dialog = elementOf(sheet.element, HTMLElement);
-  Object.assign(screen, { failure: null, files: [], finds: [], isAdministrator: false });
+  Object.assign(screen, {
+    failure: null,
+    files: [],
+    finds: [],
+    isAdministrator: false,
+    isRoleKnown: false,
+  });
   registerPageActions({ openMysteries });
   startSheet(sheet, openMysteries);
   listenToSheet(sheet, pressButton, send);
@@ -114,8 +123,8 @@ function listBodyHtml(): string {
 }
 
 async function loadAdministrator(): Promise<void> {
-  const { isAdministrator } = await loadRole();
-  screen.isAdministrator = isAdministrator;
+  const { failure, isAdministrator } = await loadRole();
+  Object.assign(screen, { isAdministrator, isRoleKnown: failure == null });
   if (isAdministrator) {
     await refreshFinds();
   }
@@ -273,6 +282,7 @@ type MysteriesScreen = {
   finds: ReadonlyArray<Find>;
   isAdministrator: boolean;
   isBusy: boolean;
+  isRoleKnown: boolean;
   openId: string;
   tab: MysteryTab;
 };

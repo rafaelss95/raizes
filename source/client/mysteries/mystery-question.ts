@@ -48,7 +48,10 @@ export function mysteryQuestion(
   if (main == null) {
     return mysteriesTexts.anythingElse(name);
   } else if (main.kind === GapKind.PARENTAGE) {
-    return parentageQuestionText(name, byGender(id, childWords), namesOf([father, mother]));
+    const parents = [father, mother];
+    const hasLivingParent = deceasedIds(parents).length < parents.length;
+    const names = hasLivingParent ? '' : namesOf(parents);
+    return parentageQuestionText(name, byGender(id, childWords), names);
   }
   return factQuestionText(main.kind, name, main.isUnproven);
 }

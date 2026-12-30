@@ -85,6 +85,21 @@ test('gives a guest nothing to review', async () => {
   expect(controlsMatching('[data-copy]')).toHaveLength(0);
 });
 
+test('asks again who the reader is after a failure', async () => {
+  showControlsPage();
+  setFamily(mysteryFamily());
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
+  startMysteries();
+  await settledAnswers();
+  pageAction('openMysteries')();
+  await settledAnswers();
+  expect(controlsMatching('[data-tab]')).toHaveLength(0);
+  serveWorker(ADMINISTRATOR_EMAIL);
+  pageAction('openMysteries')();
+  await settledAnswers();
+  expect(controlsMatching('[data-tab]')).not.toHaveLength(0);
+});
+
 test('says when nothing is missing', async () => {
   const family = { ...mysteryFamily(), hypotheses: [], people: [] };
   showControlsPage();

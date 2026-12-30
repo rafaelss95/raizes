@@ -1,5 +1,5 @@
 import type { Person } from '#source/client/family/family-types';
-import { findPerson, isKnownPerson, personOf } from '#source/client/family/family-store';
+import { findPerson, isGuest, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { childIds, partnerIds } from '#source/client/family/relatives';
 import { GapKind } from '#source/client/mysteries/gap-kind';
@@ -40,8 +40,13 @@ function hasCouple({ id }: Person): boolean {
   return partnerIds(id).length > 0 || childIds(id).length > 0;
 }
 
+function hasHiddenMarriage({ id }: Person): boolean {
+  const partners = partnerIds(id);
+  return isGuest() && deceasedIds(partners).length < partners.length;
+}
+
 function marriageGap(person: Person): ReadonlyArray<Gap> {
-  if (!hasCouple(person)) {
+  if (!hasCouple(person) || hasHiddenMarriage(person)) {
     return [];
   }
   const weddings = [person, ...partnerIds(person.id).map((id) => personOf(id))];

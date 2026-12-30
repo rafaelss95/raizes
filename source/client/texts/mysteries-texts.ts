@@ -11,7 +11,6 @@ export const mysteriesTexts = {
   baptism: 'Batismo',
   beforePattern: /^antes de\b[^()]*?(\d{4})/iu,
   birth: 'Nascimento',
-  birthDocument: 'Nascimento',
   cancel: 'Cancelar',
   children: 'Filhos',
   consulted: 'Já consultado',
@@ -77,7 +76,7 @@ export const officeTexts = {
 } satisfies Record<RecordOffice, string>;
 export const recordReasons = {
   [RecordKind.BIRTH]: 'Costuma trazer os pais e, muitas vezes, os avós.',
-  [RecordKind.CHILD_BIRTH]: 'O registro de nascimento de um filho costuma citar os avós dele.',
+  [RecordKind.CHILD_BIRTH]: 'O registro de um filho costuma citar os avós dele.',
   [RecordKind.DEATH]: 'Costuma trazer a idade, a origem e os pais.',
   [RecordKind.MARRIAGE]: 'Costuma trazer a idade, a origem e os pais dos noivos.',
 } satisfies Record<RecordKind, string>;
@@ -123,7 +122,9 @@ export function missingText(gaps: ReadonlyArray<string>): string {
 }
 
 export function parentageQuestionText(name: string, childWord: string, parents: string): string {
-  return `Que documento prova que ${name} é ${childWord} de ${parents}?`;
+  return parents.length === 0
+    ? `Que documento prova quem são os pais de ${name}?`
+    : `Que documento prova que ${name} é ${childWord} de ${parents}?`;
 }
 
 export function periodText({ from, to }: Period, isKnown: boolean): string {
@@ -131,7 +132,8 @@ export function periodText({ from, to }: Period, isKnown: boolean): string {
 }
 
 export function recordText(kind: RecordKind, office: RecordOffice, name: string): string {
-  const isBaptism = kind === RecordKind.BIRTH && office === RecordOffice.CHURCH;
+  const isBirth = kind === RecordKind.BIRTH || kind === RecordKind.CHILD_BIRTH;
+  const isBaptism = isBirth && office === RecordOffice.CHURCH;
   return `${isBaptism ? mysteriesTexts.baptism : recordTitles[kind]} de ${name}`;
 }
 

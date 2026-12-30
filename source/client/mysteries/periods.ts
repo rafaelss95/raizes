@@ -17,7 +17,7 @@ export function birthPeriod(id: string): Period | null {
   const { baptism, birth, shortBirth } = personOf(id);
   const date = readFactDate(birth, shortBirth) ?? readFactDate(baptism);
   if (date != null) {
-    return date.isApproximate ? aroundYear(date.year) : exactPeriod(date.year);
+    return datePeriod(date);
   }
   const [, year] = mysteriesTexts.aroundPattern.exec(birth ?? '') ?? [];
   if (year != null) {
@@ -38,7 +38,7 @@ export function deathPeriod(id: string): Period | null {
   const { death = '', shortDeath } = personOf(id);
   const date = readFactDate(death, shortDeath);
   if (date != null) {
-    return exactPeriod(date.year);
+    return datePeriod(date);
   }
   const children = childPeriods(id);
   const [, limit] = mysteriesTexts.beforePattern.exec(death) ?? [];
@@ -82,16 +82,17 @@ function childPeriods(id: string): ChildYears | null {
       };
 }
 
-function exactPeriod(year: number): Period {
-  return { from: year, to: year };
+function datePeriod({ isApproximate, year }: WrittenYear): Period {
+  return isApproximate ? aroundYear(year) : { from: year, to: year };
 }
 
 function writtenWedding(id: string): Period | null {
-  const years = [id, ...partnerIds(id)].flatMap(
-    (person) => readFactDate(personOf(person).marriage)?.year ?? [],
+  const [date] = [id, ...partnerIds(id)].flatMap(
+    (person) => readFactDate(personOf(person).marriage) ?? [],
   );
-  const [year] = years;
-  return year == null ? null : exactPeriod(year);
+  return date == null ? null : datePeriod(date);
 }
 
 type ChildYears = { earliest: number; first: number; last: number };
+
+type WrittenYear = { isApproximate: boolean; year: number };

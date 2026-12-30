@@ -96,7 +96,7 @@ The places to search are suggestions that come from the places and the years of 
 
 The whole family sees the questions, what is known, and the hypotheses. Only an administrator sees the prompt for the agent and the finds, and `/api/research` answers only an administrator. The page builds the prompt from what the person already receives, so it holds nothing secret.
 
-What an administrator finds is a new key, `research-find:<mystery>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry with the `personId` of that person.
+What an administrator finds is a new key, `research-find:<mystery>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry about that person: with their `personId`, a `documentId` of theirs or of their partner, or a `hypothesisId` about them.
 
 ## Book
 

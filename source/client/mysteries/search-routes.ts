@@ -2,7 +2,7 @@ import type { Gap } from '#source/client/mysteries/gaps';
 import type { Period } from '#source/client/mysteries/period';
 import { family, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
-import { childIds } from '#source/client/family/relatives';
+import { childIds, partnerIds } from '#source/client/family/relatives';
 import { GapKind } from '#source/client/mysteries/gap-kind';
 import { deceasedIds } from '#source/client/mysteries/gaps';
 import { isExact } from '#source/client/mysteries/period';
@@ -16,6 +16,11 @@ const CIVIL_ONLY_YEAR = 1940;
 const LONGEST_PERIOD = 85;
 const MAXIMUM_ROUTE_COUNT = 4;
 const PORTUGUESE_CIVIL_YEAR = 1911;
+const documentKinds = {
+  [RecordOffice.BOTH]: mysteriesTexts.birth,
+  [RecordOffice.CHURCH]: mysteriesTexts.baptism,
+  [RecordOffice.CIVIL]: mysteriesTexts.birth,
+} satisfies Record<RecordOffice, string>;
 const parentRecords = [RecordKind.BIRTH, RecordKind.MARRIAGE, RecordKind.DEATH];
 const recordsOfGap = {
   [GapKind.BIRTH]: [RecordKind.BIRTH, RecordKind.MARRIAGE],
@@ -65,13 +70,9 @@ function childRoutes(id: string): ReadonlyArray<SearchRoute> {
   return deceasedIds(childIds(id)).flatMap((child) => {
     const route = routeOf(child, RecordKind.CHILD_BIRTH);
     const isRead = documents.some(
-      ({ kind, personId }) => personId === child && kind === mysteriesTexts.birthDocument,
+      ({ kind, personId }) => personId === child && kind === documentKinds[route.office],
     );
-    const isUseful =
-      !isRead &&
-      hasExactPeriod(route) &&
-      route.office !== RecordOffice.CHURCH &&
-      route.place.length > 0;
+    const isUseful = !isRead && hasExactPeriod(route) && route.place.length > 0;
     return isUseful ? [route] : [];
   });
 }
@@ -91,7 +92,7 @@ function isSeen(id: string, kind: RecordKind): boolean {
     case RecordKind.DEATH:
       return seenProofs.has(deathProof);
     case RecordKind.MARRIAGE:
-      return seenProofs.has(marriageProof) || childIds(id).length === 0;
+      return seenProofs.has(marriageProof) || [childIds(id), partnerIds(id)].flat().length === 0;
   }
 }
 
