@@ -148,6 +148,8 @@ A line follows the father, or the mother when the father is unknown, from the ol
 
 The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.
 
+The first screen shows a sample of the book, drawn in `source/client/scenes/book-preview`. It opens at each part that enters, leaves out each part that goes, and closes when none is left. A new `BookPart` needs its place in `partOrder`, a color for its tab, and its pages in `sample-pages.ts`.
+
 ## Home screen app
 
 The page opens as an app from the home screen of a phone. The build writes `manifest.webmanifest`, and the page asks for it with credentials, because Cloudflare Access answers any other request with the sign-in page.

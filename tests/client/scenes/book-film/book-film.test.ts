@@ -1,8 +1,10 @@
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
+import type { HeldFrames } from '#tests/client/scenes/fakes/held-frames';
 import { elementOf } from '#source/client/page/dom';
 import { BookFilm } from '#source/client/scenes/book-film/book-film';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
+import { holdFrames } from '#tests/client/scenes/fakes/held-frames';
 
 const FRAME_IN_MILLISECONDS = 100;
 const LONGEST_FILM_IN_FRAMES = 600;
@@ -22,12 +24,9 @@ function drawnCount(): number {
 function openFilm(isMotionReduced: boolean): Projector {
   showControlsPage({ isMotionReduced, markup: MARKUP });
   FakeCanvas.forgetPainted();
-  const waiting: FrameRequestCallback[] = [];
-  vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => waiting.push(run));
-  const cancel = vi.fn<(request: number) => void>();
-  vi.stubGlobal('cancelAnimationFrame', cancel);
+  const frames = holdFrames();
   const film = new BookFilm(elementOf('book-film', HTMLCanvasElement), look);
-  return { cancel, film, waiting };
+  return { ...frames, film };
 }
 
 function play({ waiting }: Projector, frameCount: number): number {
@@ -82,8 +81,6 @@ test('stops when the window starts over', () => {
   expect(cancel).toHaveBeenCalledOnce();
 });
 
-type Projector = {
-  cancel: ReturnType<typeof vi.fn<(request: number) => void>>;
-  film: BookFilm;
-  waiting: FrameRequestCallback[];
-};
+type Projected = { film: BookFilm };
+
+type Projector = HeldFrames & Projected;

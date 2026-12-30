@@ -9,9 +9,13 @@ const FILE_NAME = 'letter.pdf';
 
 async function pressLink(look: LinkLook = {}): Promise<Pressed> {
   const { answer = new Response('letter'), canShare = true, isInstalled = true, name = '' } = look;
+  const { failures = [] } = look;
   openWholePage({ isInstalled });
   const preventDefault = vi.fn<() => void>();
   const share = vi.fn<Share>(() => Promise.resolve());
+  for (const failure of failures) {
+    share.mockRejectedValueOnce(failure);
+  }
   vi.stubGlobal('navigator', { canShare: () => canShare, share });
   vi.stubGlobal('fetch', () => Promise.resolve(answer));
   const link = controlOf('share-save');
@@ -49,7 +53,35 @@ test.each([
   expect(controlOf('notice-text').textContent).toBe(apiTexts.fileFailure);
 });
 
-type LinkLook = { answer?: Response; canShare?: boolean; isInstalled?: boolean; name?: string };
+test('offers the file again when the tap was too long ago', async () => {
+  const failures = [new DOMException('', 'NotAllowedError')];
+  const { share } = await pressLink({ failures });
+  expect(controlOf('notice-text').textContent).toBe(apiTexts.fileReady);
+  expect(controlOf('notice-undo').textContent).toBe(apiTexts.openFile);
+  share.mockClear();
+  controlOf('notice-undo').click();
+  expect(share).toHaveBeenCalledOnce();
+});
+
+test('tells when the device refuses the file', async () => {
+  await pressLink({ failures: [new DOMException('', 'DataError')] });
+  expect(controlOf('notice-text').textContent).toBe(apiTexts.fileFailure);
+});
+
+test('offers to sign in again when the session has ended', async () => {
+  const answer = Object.defineProperty(new Response(''), 'type', { value: 'opaqueredirect' });
+  const { share } = await pressLink({ answer });
+  expect(share).not.toHaveBeenCalled();
+  expect(controlOf('notice-text').textContent).toBe(apiTexts.sessionEnded);
+});
+
+type LinkLook = {
+  answer?: Response;
+  canShare?: boolean;
+  failures?: ReadonlyArray<Error>;
+  isInstalled?: boolean;
+  name?: string;
+};
 
 type Pressed = {
   preventDefault: ReturnType<typeof vi.fn<() => void>>;

@@ -14,7 +14,9 @@ const colors = {
   edgeLine: '#8a6a3b',
   edgeSide: '#b89a65',
 };
-const stripCounts = { cover: 56, page: 20 };
+const LEAF_CURL = 30;
+const stripCounts = { cover: 56, leaf: 26, page: 20 };
+const tabSize = { height: 23, reach: 11, step: 31, top: 214 };
 
 export function drawBook(stage: BookStage, art: BookArt): void {
   const { openness } = stage.pose;
@@ -41,6 +43,38 @@ export function drawBook(stage: BookStage, art: BookArt): void {
     shadeAt: (across) => foldShade(1 - across) + 0.35 * (1 - smoothStep((openness - 0.5) * 2)),
     surface: (across, up) => pageSurface(surface)(1 - across, up),
   });
+}
+
+export function drawLeaf(stage: BookStage, { back, front, lag, turn }: BookLeaf): void {
+  const surface = pageSurface(leafSurface(stage, turn, lag));
+  const dimness = 0.3 * Math.sin(turn * Math.PI);
+  drawPicture(stage, front, {
+    count: stripCounts.leaf,
+    isOneSided: true,
+    shadeAt: (across) => foldShade(across) + dimness,
+    surface,
+  });
+  drawPicture(stage, back, {
+    count: stripCounts.leaf,
+    isOneSided: true,
+    shadeAt: (across) => foldShade(1 - across) + dimness,
+    surface: (across, up) => surface(1 - across, up),
+  });
+}
+
+export function drawTabs(stage: BookStage, tabs: ReadonlyArray<BookTab>): void {
+  const surface = rightSurface(stage);
+  for (const [index, { color, reach }] of tabs.entries()) {
+    if (reach === 0) {
+      continue;
+    }
+    const top = tabSize.top - index * tabSize.step;
+    const low = top - tabSize.height;
+    const side = bookPage.width + tabSize.reach * reach;
+    const inner = [surface(bookPage.width, low, 0), surface(bookPage.width, top, 0)];
+    const outer = [surface(side, top - 2, 0), surface(side, low + 2, 0)];
+    fillShape(stage.context, [inner, outer].flat(), color);
+  }
 }
 
 function archAt({ pose }: BookStage, distance: number): number {
@@ -101,9 +135,9 @@ function drawHalf(stage: BookStage, surface: HalfSurface): void {
 }
 
 function drawPicture({ context }: BookStage, { canvas }: Sheet, look: PictureLook): void {
-  const { count, shadeAt, surface } = look;
+  const { count, isOneSided = false, shadeAt, surface } = look;
   const { height, width } = canvas;
-  const strips = stripCount(count, surface);
+  const strips = isOneSided ? count : stripCount(count, surface);
   const stripWidth = width / strips;
   for (let index = 0; index < strips; index += 1) {
     const start = index / strips;
@@ -113,6 +147,9 @@ function drawPicture({ context }: BookStage, { canvas }: Sheet, look: PictureLoo
     const lowLeft = surface(start, 0);
     const lowRight = surface(end, 0);
     const across = (topRight.x - topLeft.x + lowRight.x - lowLeft.x) / 2;
+    if (isOneSided && across <= 0) {
+      continue;
+    }
     const slope = (topRight.y - topLeft.y + lowRight.y - lowLeft.y) / 2;
     const drawn = Math.min(width - index * stripWidth, stripWidth + overlap(across, stripWidth));
     context.save();
@@ -172,6 +209,20 @@ function foldShade(across: number): number {
   return 0.42 * Math.exp(-across * 11) + 0.05 * across;
 }
 
+function leafSurface(stage: BookStage, turn: number, lag: number): HalfSurface {
+  const angle = turn * Math.PI;
+  return (distance, up) => {
+    const share = distance / bookPage.width;
+    const curl = lag * LEAF_CURL * Math.sin(angle) * share * share;
+    const lift = archAt(stage, distance) * Math.cos(angle) - curl;
+    return placed(stage, {
+      x: distance * Math.cos(angle) - lift * Math.sin(angle),
+      y: up,
+      z: distance * Math.sin(angle) + lift * Math.cos(angle),
+    });
+  };
+}
+
 function leftSurface(stage: BookStage): HalfSurface {
   const turn = stage.pose.openness * Math.PI;
   return (distance, up, outward) => {
@@ -219,6 +270,8 @@ function stripCount(count: number, surface: PictureSurface): number {
 
 export type BookArt = { cover: Sheet; left: Sheet; right: Sheet };
 
+export type BookLeaf = { back: Sheet; front: Sheet; lag: number; turn: number };
+
 export type BookPose = {
   base: number;
   openness: number;
@@ -230,9 +283,16 @@ export type BookPose = {
 
 export type BookStage = { context: CanvasRenderingContext2D; pose: BookPose; size: ScreenSize };
 
+export type BookTab = { color: string; reach: number };
+
 type HalfSurface = (distance: number, up: number, outward: number) => Point;
 
-type PictureLook = { count: number; shadeAt: (across: number) => number; surface: PictureSurface };
+type PictureLook = {
+  count: number;
+  isOneSided?: boolean;
+  shadeAt: (across: number) => number;
+  surface: PictureSurface;
+};
 
 type PictureSurface = (across: number, up: number) => Point;
 

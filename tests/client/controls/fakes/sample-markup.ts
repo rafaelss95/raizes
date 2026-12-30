@@ -86,6 +86,7 @@ export const SAMPLE_MARKUP = `
 <div data-element="document" hidden></div>
 <div data-element="dates-modal" hidden></div>
 <div data-element="stories-modal" hidden></div>
+<div data-element="export-modal" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>
   <div data-element="suggestion-box" class="suggestion-box">
     <form data-element="suggestion-form">
