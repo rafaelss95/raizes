@@ -114,9 +114,9 @@ test.each(['canopy', 'lines'])('opens and closes every limb of the %s', (view) =
 });
 
 test('offers to open the limbs while one of them is closed', () => {
-  openWholePage({ family: wideFamily });
   const button = controlOf('limbs-button');
   button.click();
+  expect(button.textContent).toBe(treeCopy.closeLimbs);
   toggleBud(String(controlMatching('[data-bud]').dataset.bud));
   expect(button.textContent).toBe(treeCopy.openLimbs);
 });
