@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import type { FakePageLook } from '#tests/client/scenes/fakes/fake-page';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ViewId, viewState } from '#source/client/app/view-state';
@@ -8,7 +9,6 @@ import { startDocuments } from '#source/client/scenes/documents/document-dialog'
 import { PictureState } from '#source/client/scenes/documents/picture-state';
 import { documentTexts } from '#source/client/texts/documents-texts';
 import { MissingElementError } from '#source/errors/missing-element-error';
-import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 import {
   pageCanvas,
@@ -271,40 +271,14 @@ test('ignores a document that does not exist', async () => {
   expect(pageElement('document').hidden).toBe(true);
 });
 
-test('closes the list by its button, outside of it and by the keyboard', async () => {
+test('opens a document from the panel', async () => {
   await openPage();
-  pressKey('Escape');
-  await passTime(500);
-  const list = pageElement('documents-modal');
-  pageAction('openDocumentList')();
-  pageElement('documents-body').fire('click');
-  expect(list.hidden).toBe(false);
-  list.append(new FakeElement('button', new Map([['data-dismiss', '']])));
-  list.querySelector('[data-dismiss]')?.fire('click');
-  expect(list.hidden).toBe(true);
-  pageAction('openDocumentList')();
-  list.fire('click');
-  expect(list.hidden).toBe(true);
-  pageAction('openDocumentList')();
-  pressKey('Escape');
-  expect(list.hidden).toBe(true);
-});
-
-test('opens a document from the list and from the panel', async () => {
-  await openPage();
-  pressKey('Escape');
-  await passTime(500);
-  pageAction('openDocumentList')();
-  const list = pageElement('documents-modal');
-  expect(list.hidden).toBe(false);
-  list.querySelector('[data-document]')?.fire('click');
-  await passTime(100);
-  expect(list.hidden).toBe(true);
-  expect(pageElement('document').hidden).toBe(false);
   pressKey('Escape');
   await passTime(500);
   const panel = pageElement('person-panel');
   panel.innerHTML = '<button data-document="book">';
+  panel.fire('click');
+  expect(pageElement('document').hidden).toBe(true);
   panel.querySelector('[data-document]')?.fire('click');
   await passTime(100);
   expect(pageElement('document').hidden).toBe(false);

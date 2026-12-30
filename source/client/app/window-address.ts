@@ -5,7 +5,10 @@ import { family, isKnownPerson } from '#source/client/family/family-store';
 const PAIR_LENGTH = 2;
 const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
 export const VALUE_SEPARATOR = ',';
-const names = new Map<string, WindowName>(Object.values(WindowName).map((name) => [name, name]));
+const names = new Map<string, WindowName>([
+  ['documents', WindowName.SOURCES],
+  ...Object.values(WindowName).map((name) => [name, name] as const),
+]);
 const checks = new Map<WindowName, ValueCheck>([
   [WindowName.DOCUMENT, (value): boolean => family().documents.some(({ id }) => id === value)],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],

@@ -12,7 +12,8 @@ beforeEach(() => {
 });
 
 test.each([
-  ['?documents', 'documents:'],
+  ['?documents', 'sources:'],
+  ['?documents&sources', 'sources:'],
   ['?research', 'research:'],
   ['?research=north-side', 'research:north-side'],
   ['?suggestion', 'suggestion:'],

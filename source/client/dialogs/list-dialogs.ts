@@ -8,6 +8,7 @@ import { isHidden } from '#source/client/controls/elements';
 import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
 import { elementOf } from '#source/client/page/dom';
+import { drawSources } from '#source/client/sources/sources-dialog';
 
 const HYPOTHESES_DIALOG_ID = 'hypotheses-modal';
 const SOURCES_DIALOG_ID = 'sources-modal';
@@ -24,6 +25,9 @@ export function hideHypotheses(): void {
 
 export function openListDialog(id: string): void {
   const dialog = elementOf(id, HTMLElement);
+  if (id === SOURCES_DIALOG_ID) {
+    drawSources();
+  }
   dialog.hidden = false;
   openedWindow(windowNames.get(id) ?? WindowName.HYPOTHESES);
   dialog.querySelector('.dialog-body')?.scrollTo(0, 0);

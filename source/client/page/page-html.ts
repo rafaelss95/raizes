@@ -1,10 +1,4 @@
-import type {
-  Branch,
-  Family,
-  Hypothesis,
-  SourceGroup,
-  SourceLink,
-} from '#source/client/family/family-types';
+import type { Branch, Family, Hypothesis } from '#source/client/family/family-types';
 import { FamilySide, Proof } from '#source/client/family/family-types';
 import { escapedHtml } from '#source/client/page/dom';
 import { pageCopy } from '#source/client/texts/page-texts';
@@ -57,7 +51,7 @@ function hypothesisHtml({ badge, bodyHtml, branch, id, isClue, title }: Hypothes
 }
 
 function pageValues(family: Family): ReadonlyMap<string, string> {
-  const { branches, hypotheses, sourceGroups, sourceLinks } = family;
+  const { branches, hypotheses } = family;
   const values = {
     dimensionCount: 3,
     exampleYear: 1915,
@@ -88,23 +82,9 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
     ['family.hypotheses', hypotheses.map((hypothesis) => hypothesisHtml(hypothesis)).join('')],
     ['family.motherBranches', branchNames(branches, FamilySide.MOTHER)],
     ['family.reviewerName', family.reviewerName],
-    ['family.sourceGroups', sourceGroups.map((group) => sourceGroupHtml(group)).join('')],
-    ['family.sourceLinks', sourceLinks.map((link) => sourceLinkHtml(link)).join('')],
     ['family.updateText', family.updateText],
     ['wire.adjust', SuggestionAction.ADJUST],
     ['wire.approve', SuggestionAction.APPROVE],
     ['wire.discard', SuggestionAction.DISCARD],
   ]);
-}
-
-function sourceGroupHtml({ items, title }: SourceGroup): string {
-  const rows = items.map(({ detail, text }) => {
-    const note = detail == null ? '' : `<small>${detail}</small>`;
-    return `<li>${text}${note}</li>`;
-  });
-  return `<h3>${title}</h3><ul>${rows.join('')}</ul>`;
-}
-
-function sourceLinkHtml({ address, site, title }: SourceLink): string {
-  return `<a class="source-link" href="${escapedHtml(address)}" rel="noopener" target="_blank">${escapedHtml(title)}<span class="site">${escapedHtml(site)}</span></a>`;
 }

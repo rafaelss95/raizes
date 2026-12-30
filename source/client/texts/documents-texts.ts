@@ -4,8 +4,6 @@ const UNNAMED_KINSHIP_PATTERN = /^(?:Sem|Parente)/u;
 export const documentTexts = {
   clue: 'Pista',
   failure: 'Não consegui abrir a imagem. O texto está logo abaixo.',
-  introduction:
-    'Registros originais dos livros das paróquias e do cartório. Toque em um para ver a página e ler junto.',
   opening: 'Abrindo o livro…',
   readAgain: 'Ler de novo',
   skip: 'Pular leitura',

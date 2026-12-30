@@ -1,7 +1,7 @@
 import type { FamilyDocument, Person, PersonLink } from '#source/client/family/family-types';
 import { viewState } from '#source/client/app/view-state';
 import { isViewer } from '#source/client/app/viewer';
-import { family, personOf } from '#source/client/family/family-store';
+import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { kinshipLabel } from '#source/client/family/kinship';
 import { firstName, normalizedText } from '#source/client/family/names';
 import { byGender, isFemale } from '#source/client/family/relatives';
@@ -18,17 +18,13 @@ import {
   possessiveWords,
 } from '#source/client/texts/documents-texts';
 
-export function documentListHtml(): string {
-  const { documents } = family();
-  const cards = documents.map((familyDocument) =>
-    cardHtml(familyDocument, { height: 60, note: ownerAndYear(familyDocument) }),
-  );
-  return `<p>${documentTexts.introduction}</p>${cards.join('')}`;
+export function documentCardHtml(familyDocument: FamilyDocument): string {
+  return cardHtml(familyDocument, { height: 60, note: ownerAndYear(familyDocument) });
 }
 
 export function documentOwnerKinship({ partnerId, personId }: FamilyDocument): string | null {
   const { rootId } = viewState;
-  const kinship = personId === rootId ? '' : kinshipLabel(rootId, personId);
+  const kinship = kinshipText(personId);
   if (!isNamedKinship(kinship)) {
     return null;
   }
@@ -37,8 +33,7 @@ export function documentOwnerKinship({ partnerId, personId }: FamilyDocument): s
   if (partnerId != null && father === personId && mother === partnerId) {
     return parentsText(ownerName);
   }
-  const partnerKinship =
-    partnerId == null || partnerId === rootId ? '' : kinshipLabel(rootId, partnerId);
+  const partnerKinship = kinshipText(partnerId);
   if (genderlessText(partnerKinship) === genderlessText(kinship)) {
     return ownerText({
       kinship: pluralKinshipText(partnerKinship),
@@ -55,10 +50,20 @@ export function linksWithoutDocument(person: Person): ReadonlyArray<PersonLink> 
     : person.links.filter((link) => link.isInDocuments !== true);
 }
 
+export function clueBadgeHtml({ isClue }: FamilyDocument): string {
+  return isClue === true
+    ? ` <span class="badge-slot"><span class="badge warning">${documentTexts.clue}</span></span>`
+    : '';
+}
+
 export function ownerAndYear(familyDocument: FamilyDocument): string {
   return [documentOwnerKinship(familyDocument), familyDocument.year]
     .filter((text) => text != null)
     .join(', ');
+}
+
+export function thumbnailHtml({ thumbnail }: FamilyDocument, height: number): string {
+  return `<span class="document-thumbnail" data-picture="${PictureState.LOADING}"><svg aria-hidden="true" class="thumbnail-leaf" viewBox="0 -6 16 12"><use class="picture-shape" href="#leaf-shape"/></svg><svg aria-hidden="true" class="missing-picture" viewBox="0 0 24 24"><use class="picture-shape" href="#missing-picture-shape"/></svg><img src="${thumbnail}" alt="" width="96" height="${String(height)}" loading="lazy"></span>`;
 }
 
 export function personDocumentsHtml(id: string): string {
@@ -69,13 +74,9 @@ export function personDocumentsHtml(id: string): string {
 }
 
 function cardHtml(familyDocument: FamilyDocument, { height, note }: CardLook): string {
-  const { id, isClue, thumbnail, title } = familyDocument;
-  const badge =
-    isClue === true
-      ? ` <span class="badge-slot"><span class="badge warning">${documentTexts.clue}</span></span>`
-      : '';
-  const picture = `<span class="document-thumbnail" data-picture="${PictureState.LOADING}"><svg aria-hidden="true" class="thumbnail-leaf" viewBox="0 -6 16 12"><use class="picture-shape" href="#leaf-shape"/></svg><svg aria-hidden="true" class="missing-picture" viewBox="0 0 24 24"><use class="picture-shape" href="#missing-picture-shape"/></svg><img src="${thumbnail}" alt="" width="96" height="${String(height)}" loading="lazy"></span>`;
-  const text = `<span><b>${escapedHtml(title)}${badge}</b><small>${escapedHtml(note)}</small></span>`;
+  const { id, title } = familyDocument;
+  const picture = thumbnailHtml(familyDocument, height);
+  const text = `<span><b>${escapedHtml(title)}${clueBadgeHtml(familyDocument)}</b><small>${escapedHtml(note)}</small></span>`;
   return `<button class="document-card" type="button" data-document="${id}">${picture}${text}</button>`;
 }
 
@@ -86,6 +87,11 @@ function documentsOf(id: string): ReadonlyArray<FamilyDocument> {
 
 function genderlessText(kinship: string): string {
   return normalizedText(kinship).replace('ª', 'º');
+}
+
+function kinshipText(id: string | undefined): string {
+  const { rootId } = viewState;
+  return id === rootId || !isKnownPerson(id) ? '' : kinshipLabel(rootId, id);
 }
 
 function pluralPossessive(personId: string, partnerId = ''): string {

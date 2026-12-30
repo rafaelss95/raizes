@@ -37,7 +37,6 @@ export type PageActions = {
   openBook: () => void;
   openDates: () => void;
   openDocument: (id: string) => void;
-  openDocumentList: () => void;
   openJourney: () => void;
   openKinship: (id: string | null) => void;
   openListDialog: (id: string) => void;

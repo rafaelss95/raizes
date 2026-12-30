@@ -172,8 +172,8 @@ export type Place = {
   toText?: string;
 };
 
-export type SourceGroup = { items: ReadonlyArray<SourceItem>; title: string };
+type SourceGroup = { items: ReadonlyArray<SourceItem>; title: string };
 
-type SourceItem = { detail?: string; text: string };
+export type SourceItem = { detail?: string; text: string };
 
 export type SourceLink = { address: string; id: string; site: string; title: string };
