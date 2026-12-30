@@ -8,6 +8,7 @@ export const VALUE_SEPARATOR = ',';
 const familyWindows = new Set([
   WindowName.ACCESS,
   WindowName.BOOK,
+  WindowName.EXPORT,
   WindowName.HYPOTHESIS,
   WindowName.NOTIFICATIONS,
   WindowName.SUGGESTION,

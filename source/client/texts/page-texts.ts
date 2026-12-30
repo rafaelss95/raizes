@@ -31,6 +31,13 @@ export const pageCopy = {
     'Tem certeza que deseja descartar as alterações? As informações preenchidas ainda não foram enviadas e serão perdidas.',
   discardTitle: 'Descartar alterações',
   documentPage: 'Página original do livro',
+  exportFormat:
+    'O arquivo sai no formato GEDCOM, que os programas de genealogia leem. Serve para abrir a árvore em outro lugar e como cópia de segurança dos dados.',
+  exportLiving:
+    'Os dados de quem está vivo vão junto. Pense nisso antes de enviar o arquivo a alguém ou a outro site.',
+  exportProof:
+    'O que é provável, só de livro ou relato da família sai marcado assim, nunca como comprovado.',
+  exportTree: 'Exportar árvore',
   familySearch: 'FamilySearch ↗',
   familyView: 'Família',
   fanLegend: 'Pais sem documento',
@@ -105,6 +112,7 @@ export const pageCopy = {
   reviewHypothesis: 'Revisar hipótese',
   save: 'Salvar',
   saveBook: 'Baixar PDF',
+  saveExport: 'Baixar arquivo',
   saveImage: 'Salvar imagem',
   searchHintClose: 'fechar',
   searchHintMove: 'escolher',

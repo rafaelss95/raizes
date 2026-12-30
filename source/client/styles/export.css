@@ -1,0 +1,7 @@
+.export-modal .dialog-body {
+  color: var(--text);
+  display: grid;
+  font-size: var(--font-size-15);
+  gap: var(--space-12);
+  line-height: var(--line-height-1-45);
+}

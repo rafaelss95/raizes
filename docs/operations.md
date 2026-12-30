@@ -115,9 +115,22 @@ What an administrator finds is a new key, `research-find:<mystery>:<moment>:<id>
 
 The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.
 
+## Export
+
+The window `?export` offers the tree as a GEDCOM 5.5.1 file, which genealogy programs read. The page writes it on the device of the visitor from the same family as the page, so nothing goes to the server. It has the people, facts, notes, hypotheses, and sources, with the text of the documents and without their pictures.
+
+The file never tells a weak fact as a proven one:
+
+- `QUAY` of each cited source follows the proof: 3 for `certificate`, `document`, and `original`, 2 for `indexed`, 1 for `book`, `family`, and `probable`, and 0 for a document that is only a clue.
+- The date of a probable event is written as interpreted, with the word for probable beside it, and its note says so.
+- `STAT` of the link to the parents is `proven` with a document and `challenged` when it is probable. Many programs skip that tag, so a note of the person gives the level in words.
+- A hypothesis is a note that says it is open, linked to the people it is about.
+
+Other spellings from `searchNames` go in a note and not as names, because some of them are in no document. Whoever is alive is marked as `confidential`. A guest has neither the item in the menu nor the window.
+
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `mysteries`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `mysteries`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `export`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
 The map writes what it shows under names of its own: `era` for the years, `place` for one place, `route` for the path of one person, and `places` and `off-map` for its two lists. A place needs an entry in `places` of `data/family.json`, with its position, before the map can show it. A city that has none leaves its events off the map.
 
