@@ -2,15 +2,17 @@ import type { AllowedPerson } from '#source/infrastructure/api';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
+import { SessionEndedError } from '#source/errors/session-ended-error';
 import { accessKindOf } from '#source/infrastructure/access-emails';
 import { isGuestKind } from '#source/infrastructure/access-kind';
 import { handleApiRequest } from '#source/infrastructure/api';
 import { sendEmailNews } from '#source/infrastructure/email-news/send-email-news';
 import { logFailure } from '#source/infrastructure/failure-log';
 import { guestFile } from '#source/infrastructure/guest-files';
+import { guestSessionSeconds } from '#source/infrastructure/guest-session';
 import { HttpStatus } from '#source/infrastructure/http-status';
-import { isAccessConfigured, visitorEmail } from '#source/infrastructure/identity';
-import { refusalPage } from '#source/infrastructure/refusal-page';
+import { isAccessConfigured, signedVisitor } from '#source/infrastructure/identity';
+import { refusalPage, sessionEndedPage } from '#source/infrastructure/refusal-page';
 import { failureResponse } from '#source/infrastructure/responses';
 
 const API_PREFIX = '/api/';
@@ -28,7 +30,9 @@ const worker = {
         : await sitePage(environment, request, pathname, person);
     } catch (error) {
       if (error instanceof RefusalError) {
-        return isApi ? failureResponse(error.message, error.status) : refusalPage(error.status);
+        return isApi
+          ? failureResponse(error.message, error.status)
+          : closedPage(error, request.url);
       }
       logFailure(error);
       return isApi
@@ -45,15 +49,25 @@ async function allowedPerson(environment: Environment, request: Request): Promis
   if (!isAccessConfigured(environment)) {
     throw new RefusalError(HttpStatus.OUT_OF_SERVICE, copy.access.preparation);
   }
-  const email = await visitorEmail(environment, request);
-  if (email == null) {
+  const visitor = await signedVisitor(environment, request);
+  if (visitor == null) {
     throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
   }
+  const { email, signedInAt } = visitor;
   const kind = await accessKindOf(environment, email);
   if (kind == null) {
     throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.refusedTitle);
   }
-  return { email, kind };
+  if (isGuestKind(kind) && guestSessionSeconds(signedInAt) === 0) {
+    throw new SessionEndedError();
+  }
+  return { email, kind, signedInAt };
+}
+
+function closedPage(error: RefusalError, address: string): Response {
+  return error instanceof SessionEndedError
+    ? sessionEndedPage(new URL(HOME_PATH, address))
+    : refusalPage(error.status);
 }
 
 function isNavigation({ headers, method }: Request): boolean {

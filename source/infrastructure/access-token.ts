@@ -22,7 +22,7 @@ export function accessVerifier(
       return null;
     }
     const isSigned = await verifySignature(jwk, parts.signedText, parts.signature);
-    return isSigned ? emailFrom(parts.payload, settings, now()) : null;
+    return isSigned ? visitorFrom(parts.payload, settings, now()) : null;
   };
 }
 
@@ -64,19 +64,21 @@ function readToken(token: string): TokenParts | null {
   };
 }
 
-function emailFrom(
+function visitorFrom(
   payload: Claims,
   settings: AccessSettings,
   nowInMilliseconds: number,
-): string | null {
+): SignedVisitor | null {
   const audience = payload.aud;
   const audiences = Array.isArray(audience) ? audience : [audience];
   const expiry = payload.exp;
-  const { email } = payload;
+  const { email, iat } = payload;
   const isCurrent =
     typeof expiry === 'number' && expiry * SECOND_IN_MILLISECONDS > nowInMilliseconds;
   const isForThisApp = audiences.includes(settings.audience) && payload.iss === settings.teamDomain;
-  return isCurrent && isForThisApp && typeof email === 'string' ? email : null;
+  return isCurrent && isForThisApp && typeof email === 'string'
+    ? { email, signedInAt: typeof iat === 'number' ? iat * SECOND_IN_MILLISECONDS : 0 }
+    : null;
 }
 
 async function verifySignature(
@@ -125,7 +127,7 @@ function decodeBase64Url(encoded: string): Uint8Array<ArrayBuffer> {
 
 export type AccessSettings = { audience: string; teamDomain: string };
 
-export type AccessVerifier = (token: string) => Promise<string | null>;
+export type AccessVerifier = (token: string) => Promise<SignedVisitor | null>;
 
 type Claims = Readonly<Record<string, unknown>>;
 
@@ -136,6 +138,8 @@ export type KeyFetcher = (url: string) => Promise<ReadonlyArray<JsonWebKeyWithId
 type KeyFinder = (keyIdentifier: unknown) => Promise<JsonWebKeyWithIdentifier | null>;
 
 type KeyIdentity = { kid: string };
+
+export type SignedVisitor = { email: string; signedInAt: number };
 
 type TokenParts = {
   keyIdentifier: unknown;

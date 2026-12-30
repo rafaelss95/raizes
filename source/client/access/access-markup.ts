@@ -13,12 +13,12 @@ import {
 } from '#source/client/texts/access-texts';
 import { AccessKind, isGuestKind } from '#source/infrastructure/access-kind';
 
-export const DEFAULT_DAY_COUNT = 7;
+export const DEFAULT_DAY_COUNT = 1;
 export const KEPT_TERM = 'kept';
 const SITE_LANGUAGE = 'pt-BR';
-const DAYS_IN_MONTH = 30;
-const DAYS_IN_QUARTER = 90;
-const dayCounts = [1, DEFAULT_DAY_COUNT, DAYS_IN_MONTH, DAYS_IN_QUARTER] as const;
+const DAYS_IN_LONG_WEEKEND = 3;
+const DAYS_IN_WEEK = 7;
+const dayCounts = [DEFAULT_DAY_COUNT, DAYS_IN_LONG_WEEKEND, DAYS_IN_WEEK] as const;
 
 export function accessDialogHtml(): string {
   return `
@@ -45,7 +45,7 @@ export function accessDialogHtml(): string {
         </div>
         <div class="access-field" data-element="access-term-field" hidden>
           <span class="access-label" id="access-term-label">${accessTexts.term}</span>
-          <div class="access-select"><select aria-labelledby="access-term-label" data-element="access-term">${termOptionsHtml(DEFAULT_DAY_COUNT)}</select></div>
+          <div class="access-select"><select aria-labelledby="access-term-label" data-element="access-term">${termOptionsHtml()}</select></div>
         </div>
         <button class="access-button" data-tone="primary" type="submit">${accessTexts.allow}</button>
         <p class="access-note" data-element="access-hint" id="access-hint">${accessTexts.familyNote}</p>
@@ -118,22 +118,22 @@ function optionHtml(value: string, text: string, isSelected: boolean): string {
 
 function savedTermOptionsHtml(expiresAt: string | null): string {
   const end = instantOrNull(expiresAt);
-  if (end == null) {
-    return termOptionsHtml(null);
-  }
-  const day = end.toLocaleDateString(SITE_LANGUAGE);
-  const saved = optionHtml(KEPT_TERM, savedTermText(day, end.getTime() <= Date.now()), true);
+  const savedText =
+    end == null
+      ? accessTexts.openTerm
+      : savedTermText(end.toLocaleDateString(SITE_LANGUAGE), end.getTime() <= Date.now());
   const options = dayCounts.map((count) =>
     optionHtml(String(count), renewedTermText(count, count === 1), false),
   );
-  return [saved, ...options, optionHtml('', accessTexts.openTerm, false)].join('');
+  return [optionHtml(KEPT_TERM, savedText, true), ...options].join('');
 }
 
-function termOptionsHtml(dayCount: number | null): string {
-  const options = dayCounts.map((count) =>
-    optionHtml(String(count), termText(count, count === 1), count === dayCount),
-  );
-  return [...options, optionHtml('', accessTexts.openTerm, dayCount == null)].join('');
+function termOptionsHtml(): string {
+  return dayCounts
+    .map((count) =>
+      optionHtml(String(count), termText(count, count === 1), count === DEFAULT_DAY_COUNT),
+    )
+    .join('');
 }
 
 function personOptionsHtml(personId: string | null): string {

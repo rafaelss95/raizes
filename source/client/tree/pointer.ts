@@ -7,13 +7,14 @@ import { elementOf, isPhone } from '#source/client/page/dom';
 import { toggleBud } from '#source/client/tree/canopy';
 import { isPersonHovered, setHoveredPerson } from '#source/client/tree/highlight';
 import { viewTransform } from '#source/client/tree/layout-store';
+import { showMinimap } from '#source/client/tree/minimap';
 import { boundedScale, showView, zoomAt, zoomCenter } from '#source/client/tree/viewport';
 
 const DRAG_DISTANCE_IN_PIXELS = 5;
 const GHOST_TAP_DISTANCE_IN_PIXELS = 12;
 const GHOST_TAP_MILLISECONDS = 800;
 const OVERLAY_SELECTOR =
-  '.zoom-controls, .legend, .legend-filter, [data-element="fan-families"], [data-element="legend-button"]';
+  '.zoom-controls, .limb-buttons, .minimap, .legend, .legend-filter, [data-element="fan-families"], [data-element="legend-button"]';
 const PERSON_SELECTOR = '.sector[data-id], .card';
 const SUGGESTION_DELAY_IN_MILLISECONDS = 80;
 const activePointers = new Map<number, Point>();
@@ -66,9 +67,11 @@ export function startPointer({ isScrollLocked }: PointerOptions): void {
   document.addEventListener('click', ignoreGhostTap, true);
   elementOf('zoom-in', HTMLElement).addEventListener('click', () => {
     zoomCenter(1.25);
+    showMinimap();
   });
   elementOf('zoom-out', HTMLElement).addEventListener('click', () => {
     zoomCenter(0.8);
+    showMinimap();
   });
 }
 
@@ -101,6 +104,7 @@ function dragView({ pointer, view }: Drag, { x, y }: Point): void {
   }
   if (gesture.hasMoved) {
     showView({ scale: viewTransform.scale, x: view.x + deltaX, y: view.y + deltaY }, false);
+    showMinimap();
   }
 }
 
@@ -169,6 +173,7 @@ function pinchView({ center, distance, view }: Pinch, first: Point, second: Poin
     },
     false,
   );
+  showMinimap();
 }
 
 function pressFocused(event: KeyboardEvent): void {

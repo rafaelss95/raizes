@@ -23,10 +23,14 @@ export async function loadAccessEmails(): Promise<AccessList> {
     : { emails: [], failure: accessTexts.failure };
 }
 
-export async function loadLinkedPersonId(): Promise<string | null> {
+export async function loadVisitor(): Promise<Visitor> {
   const signal = AbortSignal.timeout(VISITOR_WAIT_IN_MILLISECONDS);
   const { body } = await callApi(ACCESS_PATH, { signal });
-  return textOrNull(valueAt(body, 'personId'));
+  const seconds = valueAt(body, 'sessionSeconds');
+  return {
+    linkedPersonId: textOrNull(valueAt(body, 'personId')),
+    sessionSeconds: typeof seconds === 'number' ? seconds : null,
+  };
 }
 
 export async function loadRole(): Promise<RoleAnswer> {
@@ -99,3 +103,5 @@ type RoleAnswer = { failure: string | null; isAdministrator: boolean };
 export type SentTerm = { dayCount: number | null; kind: AccessKind };
 
 type TermAnswer = { expiresAt: string | null; failure: string | null };
+
+export type Visitor = { linkedPersonId: string | null; sessionSeconds: number | null };

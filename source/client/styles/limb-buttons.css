@@ -1,0 +1,31 @@
+.limb-buttons {
+  display: var(--limb-buttons-display, flex);
+  gap: var(--space-6);
+  position: absolute;
+  z-index: var(--layer-limb-buttons);
+
+  @media (--desktop) {
+    bottom: 0.625rem;
+    left: 6.25rem;
+  }
+
+  @media (--phone) {
+    bottom: 3.375rem;
+    right: 0.625rem;
+  }
+}
+
+.limb-buttons .button {
+  background-color: var(--surface);
+  box-shadow: 0 0.0625rem 0.25rem var(--black-12);
+}
+
+.limb-buttons .button:disabled {
+  border-color: var(--border);
+  color: var(--text-faint);
+  cursor: default;
+}
+
+[data-view='fan'] {
+  --limb-buttons-display: none;
+}

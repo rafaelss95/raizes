@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { AccessKeysError } from '#source/errors/access-keys-error';
 import { HttpStatus } from '#source/infrastructure/http-status';
-import { keyFetcher, visitorEmail } from '#source/infrastructure/identity';
+import { keyFetcher, signedVisitor } from '#source/infrastructure/identity';
 import { signingKeys, signToken } from '#tests/support/access-tokens';
 import { memoryStore } from '#tests/support/memory-store';
 import { environmentFor } from '#tests/support/worker-calls';
@@ -9,6 +9,7 @@ import { environmentFor } from '#tests/support/worker-calls';
 const AUDIENCE = 'raizes-audience';
 const KEYS_ADDRESS = 'https://team.test/cdn-cgi/access/certs';
 const SECOND_IN_MILLISECONDS = 1000;
+const SIGNED_IN_SECOND = 1_790_000_000;
 const TEAM_DOMAIN = 'https://team.test';
 const TOKEN_LIFE_IN_SECONDS = 600;
 
@@ -21,6 +22,7 @@ test('reads the e-mail of a token signed by the team', async () => {
     aud: [AUDIENCE],
     email: 'Relative@Example.test',
     exp: Date.now() / SECOND_IN_MILLISECONDS + TOKEN_LIFE_IN_SECONDS,
+    iat: SIGNED_IN_SECOND,
     iss: TEAM_DOMAIN,
   };
   const token = await signToken(keys, { alg: 'RS256', kid: 'test-key' }, claims);
@@ -30,11 +32,15 @@ test('reads the e-mail of a token signed by the team', async () => {
     ACCESS_TEAM_DOMAIN: TEAM_DOMAIN,
     AUTHENTICATION_MODE: 'access',
   };
+  const relative = {
+    email: 'relative@example.test',
+    signedInAt: SIGNED_IN_SECOND * SECOND_IN_MILLISECONDS,
+  };
   const request = new Request('https://site.test/', {
     headers: { 'cf-access-jwt-assertion': token },
   });
-  await expect(visitorEmail(environment, request)).resolves.toBe('relative@example.test');
-  await expect(visitorEmail(environment, request)).resolves.toBe('relative@example.test');
+  await expect(signedVisitor(environment, request)).resolves.toStrictEqual(relative);
+  await expect(signedVisitor(environment, request)).resolves.toStrictEqual(relative);
   expect(fetched).toHaveBeenCalledOnce();
   fetched.mockRestore();
 });

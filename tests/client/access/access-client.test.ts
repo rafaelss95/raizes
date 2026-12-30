@@ -6,7 +6,7 @@ import {
   changeAccess,
   linkPerson,
   loadAccessEmails,
-  loadLinkedPersonId,
+  loadVisitor,
 } from '#source/client/access/access-client';
 import { accessTexts } from '#source/client/texts/access-texts';
 import { apiTexts } from '#source/client/texts/api-texts';
@@ -17,6 +17,7 @@ import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
 
 const FRIEND_EMAIL = 'friend+tree@example.test';
+const nobody = { linkedPersonId: null, sessionSeconds: null };
 const family = { dayCount: null, kind: AccessKind.FAMILY, personId: null };
 
 function serveAnswer(answer: () => Response): void {
@@ -88,20 +89,20 @@ test.each([
 
 test('tells the visitor the person linked to their own e-mail', async () => {
   serveWorker(ADMINISTRATOR_EMAIL);
-  await expect(loadLinkedPersonId()).resolves.toBeNull();
+  await expect(loadVisitor()).resolves.toStrictEqual(nobody);
   await expect(linkPerson(RELATIVE_EMAIL, 'aunt')).resolves.toBeNull();
-  await expect(loadLinkedPersonId()).resolves.toBeNull();
+  await expect(loadVisitor()).resolves.toStrictEqual(nobody);
   await expect(linkPerson(ADMINISTRATOR_EMAIL, 'father')).resolves.toBeNull();
-  await expect(loadLinkedPersonId()).resolves.toBe('father');
+  await expect(loadVisitor()).resolves.toStrictEqual({ ...nobody, linkedPersonId: 'father' });
   await linkPerson(ADMINISTRATOR_EMAIL, null);
-  await expect(loadLinkedPersonId()).resolves.toBeNull();
+  await expect(loadVisitor()).resolves.toStrictEqual(nobody);
 });
 
 test('opens the page without a link when the answer does not come', async () => {
   serveAnswer(() => {
     throw new TypeError('The network is down.');
   });
-  await expect(loadLinkedPersonId()).resolves.toBeNull();
+  await expect(loadVisitor()).resolves.toStrictEqual(nobody);
 });
 
 test('asks for a new sign-in when the session has ended', async () => {

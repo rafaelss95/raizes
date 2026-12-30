@@ -17,6 +17,7 @@ import {
   sendTestEmail,
   showEmailNews,
 } from '#source/infrastructure/email-news/email-news-routes';
+import { guestSessionSeconds } from '#source/infrastructure/guest-session';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { decodedText } from '#source/infrastructure/json-values';
 import { listNotifications } from '#source/infrastructure/notifications';
@@ -58,10 +59,10 @@ export async function handleApiRequest(
   environment: Environment,
   request: Request,
   pathname: string,
-  { email, kind }: AllowedPerson,
+  { email, kind, signedInAt }: AllowedPerson,
 ): Promise<Response> {
   if (isGuestKind(kind)) {
-    return handleGuest(request, pathname);
+    return handleGuest(request, pathname, signedInAt);
   }
   const isAdministrator = isAccessAdministrator(environment, email);
   switch (`${request.method} ${pathname}`) {
@@ -142,9 +143,14 @@ function handleEmailNews(
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
 
-function handleGuest(request: Request, pathname: string): Response {
+function handleGuest(request: Request, pathname: string, signedInAt: number): Response {
   if (request.method === 'GET' && pathname === ACCESS_PATH) {
-    return successResponse({ canManageAccess: false, kind: AccessKind.GUEST, personId: null });
+    return successResponse({
+      canManageAccess: false,
+      kind: AccessKind.GUEST,
+      personId: null,
+      sessionSeconds: guestSessionSeconds(signedInAt),
+    });
   }
   throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.guestRefused);
 }
@@ -227,6 +233,6 @@ function handleTree(
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
 
-export type AllowedPerson = { email: string; kind: AccessKind };
+export type AllowedPerson = { email: string; kind: AccessKind; signedInAt: number };
 
 type TreeRoute = { email: string; id: string; route: string };

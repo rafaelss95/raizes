@@ -20,6 +20,7 @@ import { isRootRole } from '#source/client/tree/canopy-items';
 import { isLinesView, isMiniLevel } from '#source/client/tree/canopy-measures';
 import { CanopySide, PersonRole } from '#source/client/tree/canopy-types';
 import { cardDotHtml } from '#source/client/tree/card-dot';
+import { cardFlagHtml, spokenOrigin } from '#source/client/tree/card-flag';
 import { bloomHtml, flowerHtml, inlineFlowerHtml } from '#source/client/tree/flower';
 
 const LONGEST_KINSHIP_LENGTH = 12;
@@ -40,7 +41,9 @@ export function cardHtml(placed: PlacedPerson): string {
   const label = kinshipLabel(rootId, placed.id);
   const kinship = label === kinshipCopy.root ? treeCopy.shortRoot : label;
   const name = escapedHtml(person.name);
-  const spoken = [person.name, kinship, weakLinkWords(person.id) ?? []].flat().join(', ');
+  const spoken = [person.name, kinship, spokenOrigin(person) ?? [], weakLinkWords(person.id) ?? []]
+    .flat()
+    .join(', ');
   const attributes = `role="button" tabindex="0" data-id="${person.id}" data-side="${markupSide(placed.role)}" data-family-side="${placed.side}" aria-label="${escapedHtml(spoken)}" title="${name}" style="left:${placed.x - placed.width / 2}px;top:${placed.y}px"`;
   return isLinesView()
     ? pointHtml(person, placed, attributes)
@@ -93,7 +96,7 @@ function plaqueHtml(
   const isLong = kinship.length > LONGEST_KINSHIP_LENGTH;
   const kinshipText = isLong ? treeCopy.shortPartner(kinship) : kinship;
   const flags = `${isRootRole(role) ? START_FLAG : ''}${person.isPlaceholder === true ? ' placeholder' : ''}`;
-  return `<div class="card plaque${flags}" ${attributes}><div class="avatar">${escapedHtml(initials(person.name))}</div><div class="kinship" style="--text-width:${widthInLetters(kinshipText).toFixed(2)}">${escapedHtml(kinshipText)}</div>${fullNameHtml(splitName(person))}<div class="years">${cardDotHtml(person)}<span>${withCrossIcon(cardYears(person))}</span></div>${bloomHtml(person.id)}</div>`;
+  return `<div class="card plaque${flags}" ${attributes}>${cardFlagHtml(person) ?? ''}<div class="avatar">${escapedHtml(initials(person.name))}</div><div class="kinship" style="--text-width:${widthInLetters(kinshipText).toFixed(2)}">${escapedHtml(kinshipText)}</div>${fullNameHtml(splitName(person))}<div class="years">${cardDotHtml(person)}<span>${withCrossIcon(cardYears(person))}</span></div>${bloomHtml(person.id)}</div>`;
 }
 
 function pointHtml(
@@ -108,7 +111,7 @@ function pointHtml(
   const flags = `${isMini ? MINI_FLAG : ''}${isRoot ? START_FLAG : ''}`;
   const lastSurname = isMini ? (surname.split(' ').at(-1) ?? '') : surname;
   const years = isMini ? pointYears(person) : cardYears(person);
-  return `<div class="card point${flags}" ${attributes}><div class="avatar" style="--color:${isRoot ? 'var(--text)' : sideColor(side)}">${escapedHtml(initials(person.name))}${flowersHtml(person.id, isMini) ?? ''}</div><div class="given-name">${escapedHtml(firstWord)}</div>${surnameHtml(lastSurname)}<div class="years">${withCrossIcon(years)}</div></div>`;
+  return `<div class="card point${flags}" ${attributes}>${cardFlagHtml(person) ?? ''}<div class="avatar" style="--color:${isRoot ? 'var(--text)' : sideColor(side)}">${escapedHtml(initials(person.name))}${flowersHtml(person.id, isMini) ?? ''}</div><div class="given-name">${escapedHtml(firstWord)}</div>${surnameHtml(lastSurname)}<div class="years">${withCrossIcon(years)}</div></div>`;
 }
 
 function pointYears(person: Person): string {

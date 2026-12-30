@@ -1,4 +1,6 @@
 .full-screen .legend-button,
+.full-screen .limb-buttons,
+.full-screen .minimap,
 .full-screen .reading-full-screen,
 .full-screen .zoom-controls {
   translate: 0 calc(-1 * env(safe-area-inset-bottom));

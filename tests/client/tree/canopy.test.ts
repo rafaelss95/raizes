@@ -1,9 +1,12 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import type { PlacedPerson } from '#source/client/tree/canopy-types';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { growTo, isPersonInCanopy, renderCanopy, toggleBud } from '#source/client/tree/canopy';
+import { cardSize } from '#source/client/tree/canopy-measures';
 import { chosenBuds, currentCanopy } from '#source/client/tree/canopy-store';
 import { viewTransform } from '#source/client/tree/layout-store';
+import { focusOnPerson } from '#source/client/tree/viewport';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import {
   controlMatching,
@@ -11,10 +14,12 @@ import {
   controlsMatching,
 } from '#tests/client/controls/fakes/controls-page';
 import { placeAt } from '#tests/client/scenes/fakes/place';
+import { familyWithInnerCousins } from '#tests/support/inner-cousins';
 import { familyWithPerson } from '#tests/support/scene-family';
 import { wideFamily } from '#tests/support/wide-family';
 
 const FRAME_IN_MILLISECONDS = 20;
+const CARDS = '[data-element="world"] .card';
 const SIBLINGS_BUD = 'siblings:child';
 
 function screenLeftOf(id: string): number {
@@ -22,21 +27,33 @@ function screenLeftOf(id: string): number {
   return viewTransform.x + left * viewTransform.scale;
 }
 
+function areOverlapping(one: PlacedPerson, other: PlacedPerson): boolean {
+  const isBeside = Math.abs(one.x - other.x) < cardSize.width;
+  return isBeside && Math.abs(one.y - other.y) < cardSize.height;
+}
+
+function overlappingPeople(): ReadonlyArray<string> {
+  const people = (currentCanopy()?.placedPeople ?? []).filter(({ isLeaf }) => !isLeaf);
+  return people.flatMap((one, index) =>
+    people.slice(index + 1).some((other) => areOverlapping(one, other)) ? [one.id] : [],
+  );
+}
+
 beforeEach(() => {
   openWholePage();
 });
 
 test('opens and closes a bud around its owner', () => {
-  const before = personIdsIn('[data-element="world"] .card');
+  const before = personIdsIn(CARDS);
   toggleBud(SIBLINGS_BUD);
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
-  expect(personIdsIn('[data-element="world"] .card')).toContain('half');
+  expect(personIdsIn(CARDS)).toContain('half');
   expect(controlMatching(`[data-bud="${SIBLINGS_BUD}"]`).getAttribute('aria-expanded')).toBe(
     'true',
   );
   expect(controlMatching('[data-id="half"]').animate).toHaveBeenCalledOnce();
   toggleBud(SIBLINGS_BUD);
-  expect(personIdsIn('[data-element="world"] .card')).toStrictEqual(before);
+  expect(personIdsIn(CARDS)).toStrictEqual(before);
 });
 
 test('closes the panel when a bud opens', () => {
@@ -53,9 +70,9 @@ test('moves the tag of a link together with its card', () => {
 });
 
 test('ignores a bud that is not on the tree', () => {
-  const before = personIdsIn('[data-element="world"] .card');
+  const before = personIdsIn(CARDS);
   toggleBud('siblings:stranger');
-  expect(personIdsIn('[data-element="world"] .card')).toStrictEqual(before);
+  expect(personIdsIn(CARDS)).toStrictEqual(before);
 });
 
 test('opens a bud without motion for who prefers less of it', () => {
@@ -64,15 +81,49 @@ test('opens a bud without motion for who prefers less of it', () => {
   expect(controlMatching('[data-id="half"]').animate).not.toHaveBeenCalled();
 });
 
-test('shows every ancestor with one button', () => {
+test('fits what is open without opening the rest', () => {
   chosenBuds().set('parents:father', false);
-  expect(isPersonInCanopy('grandfather')).toBe(false);
+  renderCanopy(false);
   controlOf('fit-button').click();
-  expect(isPersonInCanopy('grandfather')).toBe(true);
+  expect(isPersonInCanopy('grandfather')).toBe(false);
   openWholePage({ search: '?view=fan' });
   Object.assign(viewTransform, placeAt(9999, 0));
   controlOf('fit-button').click();
   expect(viewTransform.x).not.toBe(9999);
+});
+
+test.each(['canopy', 'lines'])('opens and closes every limb of the %s', (view) => {
+  openWholePage({ family: wideFamily, search: `?view=${view}` });
+  const before = new Set(personIdsIn(CARDS));
+  controlOf('open-limbs').click();
+  const opened = personIdsIn(CARDS);
+  expect(opened).toContain('cousin-descendant');
+  expect(opened).toContain('line-64');
+  expect(controlOf('open-limbs')).toHaveProperty('disabled', true);
+  controlOf('close-limbs').click();
+  const closed = personIdsIn(CARDS);
+  expect(closed.length).toBeLessThanOrEqual(before.size);
+  expect(closed).toContain('line-4');
+  expect(closed).not.toContain('line-64');
+  expect(controlOf('close-limbs')).toHaveProperty('disabled', true);
+});
+
+test('keeps who is in the middle of the screen still while every limb opens', () => {
+  openWholePage({ family: wideFamily });
+  viewState.selectedId = 'line-1';
+  focusOnPerson('line-2');
+  const { scale } = viewTransform;
+  const before = screenLeftOf('line-2');
+  controlOf('open-limbs').click();
+  expect(screenLeftOf('line-2')).toBeCloseTo(before);
+  expect(viewTransform.scale).toBe(scale);
+  expect(viewState.selectedId).toBeNull();
+});
+
+test('leaves room around the start person when every relative is open', () => {
+  openWholePage({ family: familyWithInnerCousins, search: '?reach=complete' });
+  expect(personIdsIn(CARDS)).toContain('second-cousin-one');
+  expect(overlappingPeople()).toStrictEqual([]);
 });
 
 test('draws again in the same place when it does not have to refit', () => {
@@ -95,7 +146,7 @@ test('writes the flowers of a birthday on the card and on the bud', () => {
 
 test.each(['canopy', 'lines'])('grows the whole of a wide family in the %s', (view) => {
   openWholePage({ family: wideFamily, search: `?view=${view}&reach=complete` });
-  const shown = personIdsIn('[data-element="world"] .card');
+  const shown = personIdsIn(CARDS);
   expect(shown).toContain('cousin-descendant');
   expect(shown).toContain('sixth-below');
   expect(shown).toContain('line-64');
@@ -107,7 +158,7 @@ test.each(['canopy', 'lines'])('grows the whole of a wide family in the %s', (vi
 
 test('leaves out the relatives of a branch that is turned off', () => {
   openWholePage({ family: wideFamily, search: '?reach=complete&branches=duna' });
-  const shown = personIdsIn('[data-element="world"] .card');
+  const shown = personIdsIn(CARDS);
   expect(shown).toContain('line-7');
   expect(shown).not.toContain('aunt');
   expect(shown).not.toContain('line-2');
@@ -115,7 +166,7 @@ test('leaves out the relatives of a branch that is turned off', () => {
 
 test('puts the cards on a phone inside its width', () => {
   openWholePage({ family: wideFamily, isPhone: true, search: '?reach=siblings' });
-  expect(personIdsIn('[data-element="world"] .card')).toContain('brother');
+  expect(personIdsIn(CARDS)).toContain('brother');
   expect(viewTransform.scale).toBeGreaterThanOrEqual(0.84);
 });
 

@@ -13,6 +13,7 @@ import { fileSizeText, isImageKind } from '#source/client/forms/attachment-rules
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { fullMomentText, shortMomentText } from '#source/client/texts/moment-texts';
+import { listedText } from '#source/client/texts/stories-texts';
 import {
   eventText,
   fileCountText,
@@ -198,7 +199,7 @@ function factLines(person: Person): ReadonlyArray<string> {
   const parents = parentIds(person.id).map((id) => personOf(id).name);
   const facts = [
     [suggestionsTexts.birth, person.birth ?? person.shortBirth],
-    [suggestionsTexts.parents, parents.join(', ')],
+    [suggestionsTexts.parents, listedText(parents)],
     [suggestionsTexts.marriage, person.marriage ?? ''],
     ...(person.isDeceased === true
       ? [[suggestionsTexts.death, person.death ?? person.shortDeath ?? '']]

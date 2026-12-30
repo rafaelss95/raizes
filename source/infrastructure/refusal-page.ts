@@ -1,8 +1,15 @@
 import { textElement } from '#source/client/placeholder-page';
-import { copy } from '#source/copy';
+import { copy, sessionEndedText } from '#source/copy';
+import { GUEST_SESSION_IN_HOURS } from '#source/infrastructure/guest-session';
 import { HttpStatus } from '#source/infrastructure/http-status';
 
 const SIGN_OUT_PATH = '/cdn-cgi/access/logout';
+const PAGE_STYLE = [
+  'body{display:grid;font:1.0625rem/1.5 system-ui,sans-serif;margin:0;min-height:100dvh;place-items:center}',
+  'main{max-width:26rem;padding:1.5rem;text-align:center}',
+  'h1{font-size:1.5rem;line-height:1.25}',
+  'a{background:hsl(141 33% 26%);border-radius:.5rem;color:white;display:block;padding:.75rem 1rem;text-decoration:none}',
+].join('');
 const TRY_AGAIN_LINK = `<a href="/">${copy.access.tryAgain}</a>`;
 const SIGN_OUT_LINK = `<a href="${SIGN_OUT_PATH}">${copy.access.changeAccount}</a>`;
 const refusals = new Map<number, RefusalTexts>([
@@ -22,7 +29,17 @@ const preparation: RefusalTexts = {
 };
 
 export function refusalPage(status: number): Response {
-  const { link, text, title } = refusals.get(status) ?? preparation;
+  return closedPage(refusals.get(status) ?? preparation, status);
+}
+
+export function sessionEndedPage({ href }: URL): Response {
+  const address = `${SIGN_OUT_PATH}?returnTo=${encodeURIComponent(href)}`;
+  const link = `<a href="${address}">${copy.access.signInAgain}</a>`;
+  const text = sessionEndedText(GUEST_SESSION_IN_HOURS);
+  return closedPage({ link, text, title: copy.access.sessionEndedTitle }, HttpStatus.UNAUTHORIZED);
+}
+
+function closedPage({ link, text, title }: RefusalTexts, status: number): Response {
   const page = [
     '<!doctype html>',
     '<html lang="pt-BR">',
@@ -32,6 +49,7 @@ export function refusalPage(status: number): Response {
     '<meta name="robots" content="noindex, nofollow">',
     '<meta name="color-scheme" content="light dark">',
     textElement('title', copy.text.siteName),
+    textElement('style', PAGE_STYLE),
     '</head>',
     '<body>',
     '<main>',

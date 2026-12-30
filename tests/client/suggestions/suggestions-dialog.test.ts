@@ -249,7 +249,7 @@ test('shows the files that came with a suggestion', async () => {
   );
   expect(controlsMatching('.suggestion-file img')).toHaveLength(1);
   expect(controlOf('suggestions-foot').textContent).toContain(suggestionsTexts.unknownSender);
-  expect(bodyText()).toContain('Beto Lago, Clara do Bosque');
+  expect(bodyText()).toContain('Beto Lago e Clara do Bosque');
   vi.stubGlobal('fetch', () =>
     Promise.resolve(Response.json({ error: copy.text.failure }, { status: 500 })),
   );

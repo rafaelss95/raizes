@@ -1,16 +1,16 @@
 import type { GenerationName } from '#source/client/texts/view-texts';
 import type { FamilyGroup, GroupPerson } from '#source/client/views/generation-groups';
 import { viewState } from '#source/client/app/view-state';
-import { isViewer } from '#source/client/app/viewer';
 import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { monogramHtml } from '#source/client/family/monogram';
-import { firstName, shortPersonName } from '#source/client/family/names';
+import { shortPersonName } from '#source/client/family/names';
 import { withCrossIcon } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { directRelatives, familyGroups } from '#source/client/views/generation-groups';
 import { visibleLevels } from '#source/client/views/generation-levels';
+import { generationName } from '#source/client/views/generation-name';
 
 const COLUMNS = 4;
 const PHONE_COLUMNS = 2;
@@ -25,7 +25,7 @@ export function generationsHtml(): string {
       return {
         ids,
         level,
-        name: nameOf(
+        name: generationName(
           level,
           ids.some((id) => direct.has(id)),
         ),
@@ -47,23 +47,10 @@ function groupHtml(group: FamilyGroup, direct: ReadonlySet<string>): string {
   return `<div class="family-group ${side ?? 'root'}" style="--column-count:${columns};--mobile-column-count:${phoneColumns}"><h3>${escapedHtml(title)}${originHtml}</h3><div>${people.map((person) => personHtml(person, direct)).join('')}</div></div>`;
 }
 
-function nameOf(level: number, hasDirectRelatives: boolean): GenerationName {
-  const younger = hasDirectRelatives ? viewCopy.descendantGeneration(-level) : null;
-  if (level < 0) {
-    return younger ?? viewCopy.youngerGeneration;
-  }
-  return level === 0 ? rootGeneration() : viewCopy.elderGeneration(level);
-}
-
 function personHtml({ id, note }: GroupPerson, direct: ReadonlySet<string>): string {
   const person = personOf(id);
   const lines = [cardYears(person), note].filter((line) => line.length > 0);
   return `<button class="person${direct.has(id) ? ' direct' : ''}" type="button" data-person-row="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<span><b>${escapedHtml(shortPersonName(person))}</b>${lines.map((line) => `<small>${withCrossIcon(line)}</small>`).join('')}</span></button>`;
-}
-
-function rootGeneration(): GenerationName {
-  const { rootId } = viewState;
-  return isViewer(rootId) ? viewCopy.viewerGeneration : viewCopy.rootGeneration(firstName(rootId));
 }
 
 function sectionHtml({ ids, level, name }: Generation, direct: ReadonlySet<string>): string {

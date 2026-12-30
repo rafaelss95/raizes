@@ -73,7 +73,7 @@ test('shows the term of a guest in the place of the person', () => {
   const ended = emailListHtml([{ ...guest, expiresAt: '2026-03-04T15:00:00.000Z' }]);
   const running = emailListHtml([{ ...guest, expiresAt: '2999-03-04T15:00:00.000Z' }]);
   expect(open).not.toContain('data-access-person');
-  expect(open).toContain(`<option selected value="">${accessTexts.openTerm}</option>`);
+  expect(open).toContain(`<option selected value="kept">${accessTexts.openTerm}</option>`);
   expect(ended).toContain(savedTermText('04/03/2026', true));
   expect(running).toContain(savedTermText('04/03/2999', false));
 });

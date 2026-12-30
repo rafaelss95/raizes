@@ -2,6 +2,7 @@ import type { Period } from '#source/client/mysteries/period';
 import { GapKind } from '#source/client/mysteries/gap-kind';
 import { MysterySection } from '#source/client/mysteries/mystery-section';
 import { RecordKind, RecordOffice } from '#source/client/mysteries/record-kinds';
+import { listedText } from '#source/client/texts/stories-texts';
 
 export const mysteriesTexts = {
   agentTitle: 'Prompt para o agente',
@@ -120,7 +121,7 @@ export function hypothesisCountText(count: number): string {
 }
 
 export function missingText(gaps: ReadonlyArray<string>): string {
-  return `Falta: ${gaps.join(', ')}`;
+  return `Falta: ${listedText(gaps)}`;
 }
 
 export function parentageQuestionText(name: string, childWord: string, parents: string): string {

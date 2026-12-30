@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, vi } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
@@ -15,6 +17,14 @@ const ENTRY_COUNT = 3;
 const FRAME_IN_MILLISECONDS = 16;
 const OPENING_END_IN_MILLISECONDS = 2000;
 const PUBLISHED_HOST = 'tree.example.test';
+const GUEST_STYLES = readFileSync(
+  new URL('../../../source/client/styles/guest.css', import.meta.url),
+  'utf8',
+);
+
+function openGuestPage(): void {
+  openWholePage({ family: { ...sceneFamily, isGuest: true } });
+}
 
 test('draws the tree of the start person', () => {
   const { history } = openWholePage();
@@ -154,4 +164,36 @@ test('refuses a page without its family', () => {
   Reflect.deleteProperty(family, 'documents');
   expect(() => openWholePage({ family })).toThrow(UnreadableFamilyError);
   expect(controlsMatching('[data-element="world"] .card')).toHaveLength(0);
+});
+
+test.each([
+  '[data-element="notifications-button"]',
+  '[data-element="suggestion-button"]',
+  '[data-element="email-news"]',
+  '[data-opens="book"]',
+  '[data-opens="export"]',
+  '[data-opens="suggestion-button"]',
+  '[data-opens="suggestions"]',
+])('hides %s from a guest', (selector) => {
+  openGuestPage();
+  const control = controlMatching(selector);
+  const holder = control.closest('[data-family-only]');
+  expect(holder).not.toBeNull();
+  expect(GUEST_STYLES).toContain("[data-access='guest'] [data-family-only] {\n  display: none;");
+});
+
+test.each(['access-item', 'history-item'])('never offers %s to a guest', async (name) => {
+  openGuestPage();
+  await Promise.resolve();
+  expect(controlOf(name).hidden).toBe(true);
+});
+
+test.each([
+  ['the book', 'openBook', 'book-modal'],
+  ['the suggestions', 'openSuggestions', 'suggestions-modal'],
+  ['the file of the tree', 'openExport', 'export-modal'],
+] as const)('opens nothing when a guest asks for %s', (_name, action, dialog) => {
+  openGuestPage();
+  pageAction(action)();
+  expect(controlOf(dialog).hidden).toBe(true);
 });

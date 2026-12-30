@@ -7,7 +7,7 @@ export enum AccessKind {
 }
 
 const DAY_IN_MILLISECONDS = 86_400_000;
-const MAXIMUM_DAY_COUNT = 366;
+const MAXIMUM_DAY_COUNT = 7;
 const accessKinds: ReadonlySet<unknown> = new Set(Object.values(AccessKind));
 
 export function accessKindOrNull(value: unknown): AccessKind | null {
@@ -23,7 +23,7 @@ export function sentAccess(body: unknown): SentAccess | null {
   const dayCount = valueAt(body, 'dayCount');
   if (kind == null) {
     return null;
-  } else if (!isGuestKind(kind) || (isRecord(body) && 'dayCount' in body && dayCount == null)) {
+  } else if (!isGuestKind(kind)) {
     return { expiresAt: null, kind };
   }
   return isDayCount(dayCount)

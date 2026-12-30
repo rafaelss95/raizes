@@ -1,5 +1,5 @@
 import { assert, beforeEach, expect, test, vi } from 'vitest';
-import { loadAccessEmails, loadLinkedPersonId } from '#source/client/access/access-client';
+import { loadAccessEmails, loadVisitor } from '#source/client/access/access-client';
 import { openAccessDialog } from '#source/client/access/access-dialog';
 import { setFamily } from '#source/client/family/family-store';
 import {
@@ -105,11 +105,11 @@ test('links an e-mail to a person and removes the link', async () => {
   choosePerson(ADMINISTRATOR_EMAIL, 'father');
   await waitForAnswer();
   expect(statusText()).toBe(linkedPersonText(ADMINISTRATOR_EMAIL, true));
-  await expect(loadLinkedPersonId()).resolves.toBe('father');
+  await expect(loadVisitor()).resolves.toMatchObject({ linkedPersonId: 'father' });
   choosePerson(ADMINISTRATOR_EMAIL, '');
   await waitForAnswer();
   expect(statusText()).toBe(linkedPersonText(ADMINISTRATOR_EMAIL, false));
-  await expect(loadLinkedPersonId()).resolves.toBeNull();
+  await expect(loadVisitor()).resolves.toMatchObject({ linkedPersonId: null });
 });
 
 test('goes back to the saved person when the change fails or comes too soon', async () => {
@@ -166,10 +166,13 @@ test('changes who is family and for how long a guest enters', async () => {
   const term = `[data-access-term="${RELATIVE_EMAIL}"]`;
   choose(term, 'kept');
   expect(controlsMatching('[aria-busy]')).toHaveLength(0);
-  choose(term, '');
+  choose(term, '3');
   await waitForAnswer();
   const { emails } = await loadAccessEmails();
-  expect(emails.at(-1)).toMatchObject({ expiresAt: null, kind: AccessKind.GUEST });
+  expect(emails.at(-1)).toMatchObject({
+    expiresAt: expect.any(String) as unknown,
+    kind: AccessKind.GUEST,
+  });
   serveFailure();
   choose(`[data-access-kind="${RELATIVE_EMAIL}"]`, AccessKind.FAMILY);
   await waitForAnswer();

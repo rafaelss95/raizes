@@ -8,6 +8,7 @@ import { allBranchIds } from '#source/client/family/branches';
 import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { controlsCopy } from '#source/client/texts/controls-texts';
+import { listedText } from '#source/client/texts/stories-texts';
 
 const CLOSE_DELAY_IN_MILLISECONDS = 200;
 const closing = new Countdown();
@@ -32,7 +33,7 @@ export function chosenBranchesText(
     return controlsCopy.allBranches;
   }
   const names = branches.flatMap(({ id, name }) => (chosen.includes(id) ? [name] : []));
-  return names.toSorted().join(', ');
+  return listedText(names.toSorted());
 }
 
 export function closeBranchList(): void {

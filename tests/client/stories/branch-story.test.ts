@@ -66,7 +66,7 @@ test('sums up the branch and warns about the links without proof', () => {
   expect([main?.summary, main?.route, main?.warnings]).toMatchInlineSnapshot(`
     [
       "A árvore traz 9 antepassados de Lucas, em 3 gerações. A data exata mais antiga é de março de 1850.",
-      "Por onde passou: Vila, Porto",
+      "Por onde passou: Vila e Porto",
       [
         "Tudo o que vem antes de Elias Lago depende de um vínculo provável, ainda sem prova: o dos pais dele.",
       ],

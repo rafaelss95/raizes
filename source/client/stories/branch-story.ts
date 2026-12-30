@@ -11,7 +11,7 @@ import { linesOf, mainPeople } from '#source/client/stories/story-lines';
 import { fullName } from '#source/client/stories/story-names';
 import { lineParagraphs } from '#source/client/stories/story-paragraphs';
 import { createdVoice } from '#source/client/stories/story-voice';
-import { storiesTexts, whenText } from '#source/client/texts/stories-texts';
+import { listedText, storiesTexts, whenText } from '#source/client/texts/stories-texts';
 
 const datedFacts = [LifeFact.BIRTH, LifeFact.BAPTISM, LifeFact.MARRIAGE, LifeFact.DEATH];
 
@@ -63,7 +63,7 @@ function routeText({ people }: Line): string {
     const { name } = placeOf(placeId);
     return sure.has(placeId) ? name : storiesTexts.probablePlace(name);
   });
-  return names.length === 0 ? '' : storiesTexts.passedThrough(names.join(', '));
+  return names.length === 0 ? '' : storiesTexts.passedThrough(listedText(names));
 }
 
 function summaryText(id: string): string {

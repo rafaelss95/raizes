@@ -26,7 +26,7 @@ test.each([
 
 test('names the chosen branches in order', () => {
   const branches = [...sampleFamily.branches, { id: 'vale', name: 'Vale' }];
-  expect(chosenBranchesText(branches, allBranches)).toBe('Bosque, Lago');
+  expect(chosenBranchesText(branches, allBranches)).toBe('Bosque e Lago');
   expect(chosenBranchesText(branches, [...allBranches, 'vale'])).toBe(controlsCopy.allBranches);
 });
 

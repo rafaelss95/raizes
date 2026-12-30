@@ -28,13 +28,21 @@ test.each([
   expect(openIn(search)).toStrictEqual([opened]);
 });
 
-test.each(['?access', '?suggestion', '?book', '?export', '?hypothesis', '?suggestions'])(
-  'opens nothing of the family for a guest in %s',
-  (search) => {
-    setFamily({ ...sceneFamily, isGuest: true });
-    expect(openIn(search)).toStrictEqual([]);
-  },
-);
+test.each([
+  '?access',
+  '?suggestion',
+  '?book',
+  '?edit',
+  '?edit=aunt',
+  '?export',
+  '?history',
+  '?hypothesis',
+  '?notifications',
+  '?suggestions',
+])('opens nothing of the family for a guest in %s', (search) => {
+  setFamily({ ...sceneFamily, isGuest: true });
+  expect(openIn(search)).toStrictEqual([]);
+});
 
 test.each([
   '?timeline=open',

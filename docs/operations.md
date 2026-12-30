@@ -126,6 +126,17 @@ A date is proven when `baptismProof`, `birthProof`, `deathProof`, or `marriagePr
 
 The window, the filters, and the list keep their size and place with every filter, so nothing moves under the finger.
 
+## Finding the way in the tree
+
+The views that draw the tree with cards or lines share these parts. None of them writes anything in the address.
+
+- A band behind each generation has its name and the years of birth of the people drawn in it, or of baptism when the birth has no year. Without a year, the band has only the name.
+- A small map of the tree shows which part is on the screen, and a press on it goes there. On a phone it appears while the tree moves and leaves shortly after. It never appears while the whole tree fits on the screen.
+- Two buttons open and close every limb. Closing stops at the generations that are always open. The button that shows everything changes only the zoom.
+- A flag on the card tells the country of birth and, in Brazil, the state. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag. A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`.
+
+A guest receives no place of anyone alive, so no flag either.
+
 ## Link confidence
 
 The person sheet, the tree, and the fan say how sure each link between a person and their parents is. The level comes from `parentageProof` in `data/family.json`, or from `proof` when the first is missing, so it rises by itself when a proof enters. Nobody writes the level, and there is no percentage:
@@ -220,6 +231,14 @@ Without `ACCESS_AUDIENCE` or `ACCESS_TEAM_DOMAIN` the site stays closed to every
 An administrator opens the menu of the page and chooses the access item to add or remove an e-mail, or to link an e-mail, also their own, to a person of the tree. The list and the links live in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location.
 
 Each e-mail enters as family or as a guest. An administrator is always family, and so is an entry without a `kind`. A guest entry may hold `expiresAt`, and the Worker refuses the guest from that instant on. A guest entry with an end that cannot be read is refused too, and so is an entry that is not a JSON object.
+
+A new invitation lasts 1, 3, or 7 days, and the Worker refuses a longer one or one without an end. An older entry keeps its term until an administrator changes it.
+
+### The session of a guest
+
+A guest stays in for two hours after the token of Access was issued (`iat`), whatever `expiresAt` says. After that, the Worker answers every request of the guest with 401, and the page says that the visit ended. The open page asks the Worker again at that moment and when the phone wakes, so nothing stays on the screen. The family keeps the session of Access.
+
+The button of that page goes through `/cdn-cgi/access/logout`, which ends the global session of Access too. Without that step, Access could issue a new token without a sign-in. Keep the session duration of the Access application equal to or longer than the global session duration of the team, which are both 24 hours by default. With a shorter one, Access renews the token by itself, and the two hours start again.
 
 ### What a guest receives
 

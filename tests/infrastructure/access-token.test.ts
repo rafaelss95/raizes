@@ -21,8 +21,10 @@ const claims = {
   aud: [settings.audience],
   email: 'owner@example.test',
   exp: NOW_IN_MILLISECONDS / SECOND_IN_MILLISECONDS + HOUR_IN_SECONDS,
+  iat: NOW_IN_MILLISECONDS / SECOND_IN_MILLISECONDS,
   iss: settings.teamDomain,
 };
+const owner = { email: 'owner@example.test', signedInAt: NOW_IN_MILLISECONDS };
 
 test('accepts a token signed by the team key for the application audience', async () => {
   const keys = await signingKeys();
@@ -39,10 +41,10 @@ test('accepts a token signed by the team key for the application audience', asyn
   const listed = await signToken(keys, header, claims);
   const single = await signToken(keys, header, { ...claims, aud: settings.audience });
   const later = await signToken(keys, header, { ...claims, exp: LATER_IN_MILLISECONDS });
-  await expect(verify(listed)).resolves.toBe('owner@example.test');
-  await expect(verify(single)).resolves.toBe('owner@example.test');
+  await expect(verify(listed)).resolves.toStrictEqual(owner);
+  await expect(verify(single)).resolves.toStrictEqual(owner);
   now = LATER_IN_MILLISECONDS;
-  await expect(verify(later)).resolves.toBe('owner@example.test');
+  await expect(verify(later)).resolves.toStrictEqual(owner);
   expect(fetched).toStrictEqual([
     'https://partners.cloudflareaccess.com/cdn-cgi/access/certs',
     'https://partners.cloudflareaccess.com/cdn-cgi/access/certs',
@@ -63,14 +65,25 @@ test('reads the keys again once when a token names a key it does not know yet', 
     },
     () => now,
   );
-  await expect(verify(await signToken(keys, header, claims))).resolves.toBe('owner@example.test');
+  await expect(verify(await signToken(keys, header, claims))).resolves.toStrictEqual(owner);
   served = [rotated];
   const renamed = await signToken(keys, { ...header, kid: ROTATED_KEY }, claims);
   await expect(verify(renamed)).resolves.toBeNull();
   expect(fetchCount).toBe(1);
   now += REFRESH_WAIT_IN_MILLISECONDS;
-  await expect(verify(renamed)).resolves.toBe('owner@example.test');
+  await expect(verify(renamed)).resolves.toStrictEqual(owner);
   expect(fetchCount).toBe(FETCH_COUNT_AFTER_ROTATION);
+});
+
+test('treats a token without its time as an old one', async () => {
+  const keys = await signingKeys();
+  const verify = accessVerifier(
+    settings,
+    () => Promise.resolve([keys.publicKey]),
+    () => NOW_IN_MILLISECONDS,
+  );
+  const token = await signToken(keys, header, { ...claims, iat: null });
+  await expect(verify(token)).resolves.toStrictEqual({ ...owner, signedInAt: 0 });
 });
 
 test('refuses tokens that are expired, foreign, unsigned, or malformed', async () => {

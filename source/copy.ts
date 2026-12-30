@@ -14,7 +14,9 @@ export const copy = {
     refused:
       'Este e-mail não está na lista de acesso do Raízes. Peça a quem administra o acesso para adicionar o seu e-mail, ou entre com outra conta do Google.',
     refusedTitle: 'Seu e-mail ainda não tem acesso',
+    sessionEndedTitle: 'Sua visita terminou',
     signIn: 'Entre com a sua conta do Google para ver a árvore da família.',
+    signInAgain: 'Entrar de novo',
     signInTitle: 'Entre para continuar',
     tryAgain: 'Tentar de novo',
   },
@@ -61,6 +63,11 @@ export const copy = {
     wrongFileKind: 'Este arquivo não é foto nem PDF.',
   },
 };
+
+export function sessionEndedText(hourCount: number): string {
+  const hours = countedText(hourCount, 'hora', 'horas');
+  return `O acesso de visitante dura ${hours}. Entre de novo com a sua conta do Google para continuar.`;
+}
 
 export function addedSuggestionText(count: number): string {
   return countedText(count, 'sugestão sua entrou na árvore.', 'sugestões suas entraram na árvore.');

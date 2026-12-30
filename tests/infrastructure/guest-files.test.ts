@@ -23,7 +23,8 @@ const wrongAccesses = [
   '{"dayCount":0,"kind":"guest"}',
   '{"dayCount":-1,"kind":"guest"}',
   '{"dayCount":1.5,"kind":"guest"}',
-  '{"dayCount":367,"kind":"guest"}',
+  '{"dayCount":8,"kind":"guest"}',
+  '{"dayCount":null,"kind":"guest"}',
   '{"dayCount":"7","kind":"guest"}',
 ] as const;
 
@@ -133,6 +134,13 @@ test.each([
   ['GET', '/api/research'],
   ['POST', '/api/research/one'],
   ['POST', '/api/access'],
+  ['GET', '/api/email-news'],
+  ['POST', '/api/email-news'],
+  ['POST', '/api/email-news/test'],
+  ['GET', '/api/tree-changes'],
+  ['POST', '/api/tree-changes'],
+  ['PATCH', '/api/tree-changes/one'],
+  ['GET', '/api/tree-history'],
   ['GET', '/api/anything'],
 ])('refuses %s %s to a guest, even with the key of the administrator', async (method, path) => {
   const store = guestStore();
@@ -155,6 +163,7 @@ test('tells a guest only the kind of their own access', async () => {
     kind: AccessKind.GUEST,
     ok: true,
     personId: null,
+    sessionSeconds: 7200,
   });
 });
 
@@ -198,7 +207,7 @@ test('changes the access of an e-mail and forgets the person of a guest', async 
     return response.status;
   };
   await change(RELATIVE_EMAIL, '{"personId":"aunt"}');
-  const guest = '{"dayCount":null,"kind":"guest"}';
+  const guest = '{"dayCount":1,"kind":"guest"}';
   await expect(change(RELATIVE_EMAIL, guest)).resolves.toBe(HttpStatus.SUCCESS);
   expect(store.entries.has(`acesso-pessoa:${RELATIVE_EMAIL}`)).toBe(false);
   await expect(change(RELATIVE_EMAIL, '{"kind":"family"}')).resolves.toBe(HttpStatus.SUCCESS);

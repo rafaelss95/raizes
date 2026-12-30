@@ -2,6 +2,7 @@ import type {
   AccessVerifier,
   JsonWebKeyWithIdentifier,
   KeyFetcher,
+  SignedVisitor,
 } from '#source/infrastructure/access-token';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { AccessKeysError } from '#source/errors/access-keys-error';
@@ -39,21 +40,21 @@ export function keyFetcher(fetcher: typeof fetch): KeyFetcher {
   };
 }
 
-export async function visitorEmail(
+export async function signedVisitor(
   environment: Environment,
   request: Request,
-): Promise<string | null> {
+): Promise<SignedVisitor | null> {
   if (environment.AUTHENTICATION_MODE === DEVELOPMENT_MODE) {
     return localHosts.has(new URL(request.url).hostname)
-      ? normalizedEmail(environment.DEVELOPMENT_EMAIL ?? '')
+      ? visitorOf(environment.DEVELOPMENT_EMAIL ?? '', Date.now())
       : null;
   }
   const token = request.headers.get(ACCESS_HEADER);
   if (token == null || !isAccessConfigured(environment)) {
     return null;
   }
-  const email = await verifierFor(environment)(token);
-  return email == null ? null : normalizedEmail(email);
+  const visitor = await verifierFor(environment)(token);
+  return visitor == null ? null : visitorOf(visitor.email, visitor.signedInAt);
 }
 
 function isIdentifiedKey(key: unknown): key is JsonWebKeyWithIdentifier {
@@ -77,4 +78,9 @@ function verifierFor(environment: Environment): AccessVerifier {
   );
   verifiers.set(key, built);
   return built;
+}
+
+function visitorOf(text: string, signedInAt: number): SignedVisitor | null {
+  const email = normalizedEmail(text);
+  return email == null ? null : { email, signedInAt };
 }
