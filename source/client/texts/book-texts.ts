@@ -62,7 +62,11 @@ export function bookIntroduction(personCount: number): string {
 }
 
 export function bookTitle(name: string): string {
-  return `A família de ${name}`;
+  return bookTitleLines(name).join(' ');
+}
+
+export function bookTitleLines(name: string): ReadonlyArray<string> {
+  return ['A família', `de ${name}`];
 }
 
 export function continuedText(pageNumber: number): string {

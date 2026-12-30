@@ -5,14 +5,10 @@ import { ignoreFailure } from '#source/client/controls/elements';
 import { showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { firstName, normalizedText } from '#source/client/family/names';
 import { elementOf } from '#source/client/page/dom';
-import {
-  bookSceneHtml,
-  growBook,
-  openedBook,
-  settledBook,
-} from '#source/client/scenes/book/book-scene';
+import { BookFilm } from '#source/client/scenes/book-film/book-film';
+import { filmNames } from '#source/client/scenes/book-film/film-names';
 import { BookPart } from '#source/client/scenes/book/book-types';
-import { bookFileName, bookTexts, bookTitle } from '#source/client/texts/book-texts';
+import { bookFileName, bookTexts, bookTitleLines } from '#source/client/texts/book-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 enum BookStage {
@@ -31,14 +27,11 @@ const choices = [
   { hint: bookTexts.documentsHint, label: bookTexts.documents, part: BookPart.DOCUMENTS },
   { hint: '', label: bookTexts.index, part: BookPart.INDEX },
 ];
-const state: BookState = { address: '', isBusy: false };
+const state: BookState = { address: '', film: null, isBusy: false };
 
 function openBook(): void {
   if (!state.isBusy) {
     elementOf('book-choices', HTMLElement).innerHTML = choicesHtml();
-    elementOf('book-tree', HTMLElement).innerHTML = bookSceneHtml(
-      bookTitle(firstName(viewState.rootId)),
-    );
     forgetBook();
   }
   showSheet(sheet);
@@ -78,17 +71,17 @@ async function createBook(): Promise<void> {
   setBusy(true);
   showStage(BookStage.WRITING);
   showProgress(0, bookTexts.preparing);
-  const opened = openedBook();
+  state.film = new BookFilm(elementOf('book-film', HTMLCanvasElement), {
+    names: filmNames(viewState.rootId),
+    titleLines: bookTitleLines(firstName(viewState.rootId)),
+  });
   try {
     const { createdBook } = await import('#source/client/scenes/book/book-pages');
     const name = normalizedText(firstName(viewState.rootId)).replaceAll(SPACE_PATTERN, '-');
     const bytes = await createdBook(parts, showStep);
-    await opened;
-    await settledBook();
     showBook(new File([new Uint8Array(bytes)], bookFileName(name), { type: PDF_TYPE }));
   } catch {
-    showStage(BookStage.CHOICES);
-    showProgress(0, '');
+    forgetBook();
     showNote(bookTexts.failure, true);
   } finally {
     setBusy(false);
@@ -96,6 +89,8 @@ async function createBook(): Promise<void> {
 }
 
 function forgetBook(): void {
+  state.film?.stop();
+  state.film = null;
   URL.revokeObjectURL(state.address);
   state.address = '';
   elementOf('book-create', HTMLElement).hidden = false;
@@ -129,7 +124,8 @@ function showNote(text: string, isError: boolean): void {
 }
 
 function showProgress(share: number, text: string): void {
-  growBook(share);
+  state.film?.tell(share);
+  elementOf('book-progress', HTMLElement).style.transform = `scaleX(${String(share)})`;
   elementOf('book-status', HTMLElement).textContent = text;
 }
 
@@ -144,4 +140,4 @@ function showStage(stage: BookStage): void {
   elementOf(sheet.element, HTMLElement).dataset.stage = stage;
 }
 
-type BookState = { address: string; isBusy: boolean };
+type BookState = { address: string; film: BookFilm | null; isBusy: boolean };

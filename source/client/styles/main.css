@@ -1,6 +1,6 @@
 @import '#source/client/styles/attachments.css';
 @import '#source/client/styles/birthdays.css';
-@import '#source/client/styles/book-scene.css';
+@import '#source/client/styles/book-film.css';
 @import '#source/client/styles/book.css';
 @import '#source/client/styles/breakpoints.css';
 @import '#source/client/styles/canopy.css';
@@ -18,7 +18,6 @@
 @import '#source/client/styles/flowers.css';
 @import '#source/client/styles/full-screen.css';
 @import '#source/client/styles/generations.css';
-@import '#source/client/styles/growing-tree.css';
 @import '#source/client/styles/header.css';
 @import '#source/client/styles/journey.css';
 @import '#source/client/styles/kinship.css';

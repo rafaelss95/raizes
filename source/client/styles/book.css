@@ -90,6 +90,7 @@
 .book-tree {
   display: grid;
   flex: 1;
+  gap: var(--space-12);
   grid-template-rows: minmax(0, 1fr) auto;
   justify-items: center;
   min-height: 0;

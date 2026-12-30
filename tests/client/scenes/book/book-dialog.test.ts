@@ -38,8 +38,8 @@ function statusText(): string {
   return controlOf('book-status').textContent;
 }
 
-function ungrown(): ReadonlyArray<unknown> {
-  return controlsMatching('[data-grown="false"]');
+function shownShare(): string {
+  return controlOf('book-progress').style.transform ?? '';
 }
 
 test('creates the book and offers it to save', async () => {
@@ -50,10 +50,10 @@ test('creates the book and offers it to save', async () => {
   expect(controlOf('book-save').hidden).toBe(false);
   expect(controlOf('book-create').hidden).toBe(true);
   expect(controlOf('book-modal').dataset.stage).toBe('ready');
-  expect(ungrown()).toHaveLength(0);
+  expect(shownShare()).toBe('scaleX(1)');
   pageAction('openBook')();
   expect(controlOf('book-modal').dataset.stage).toBe('choices');
-  expect(ungrown().length).toBeGreaterThan(0);
+  expect(shownShare()).toBe('scaleX(0)');
   expect(controlOf('book-save').hidden).toBe(true);
   expect(controlOf('book-create').hidden).toBe(false);
 });
