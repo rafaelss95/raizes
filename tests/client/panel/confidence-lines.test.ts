@@ -115,3 +115,16 @@ test('tells apart a probable father from a mother the family confirms', () => {
   expect(html).toContain('<b>Mãe: confirmado pela família</b>');
   expect(html).toContain('O elo está confirmado pela família.');
 });
+
+test('tells why a sibling is only probable', () => {
+  const notes = [
+    'O parentesco com Clara é provável. Só um relato. Falta: o nome completo.',
+    'Bordava.',
+  ];
+  setFamily(familyWith({ aunt: { notes, siblingProof: Proof.PROBABLE } }));
+  const html = linesOf('aunt');
+  expect(html).toContain('<b>Com Clara: provável</b>');
+  expect(html).toContain(`<b>${confidenceTexts.why}:</b> Só um relato.<`);
+  expect(html).toContain(`<b>${confidenceTexts.missing}:</b> o nome completo.<`);
+  expect(notesOutsideParentage(personOf('aunt'))).toStrictEqual(['Bordava.']);
+});

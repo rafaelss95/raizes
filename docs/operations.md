@@ -166,6 +166,8 @@ The reason is the note that starts with `Os pais`, then the source of the birth 
 
 When the family confirms only one of two parents, `familyParent` has the id of that parent: the link to the other one stays probable, and only that link gets a dashed line.
 
+Siblings without parents in the file may have `siblingProof`. When it is probable, the link between them is dashed, and a note that starts with `O parentesco com` tells why. The build refuses it without that note.
+
 The sheet also lists what is still to confirm about a person: a date, a full name, or the name before marriage. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt. The way to the visitor follows the links with the fewest probable ones and lists those. A dashed line and a small label mark every probable link, and the legend explains them. Screen readers hear the level too.
 
 A guest does not see the level of a link whose child is alive.

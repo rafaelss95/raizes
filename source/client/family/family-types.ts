@@ -179,6 +179,7 @@ export type Person = {
   sex?: Sex;
   shortBirth: string;
   shortDeath?: string;
+  siblingProof?: Proof;
   siblings?: ReadonlyArray<string>;
   sources?: ReadonlyArray<string>;
   spouses: ReadonlyArray<string>;

@@ -70,6 +70,7 @@ export const FILE_NAME_HEADER = 'x-nome';
 export const NOTIFICATIONS_PATH = '/api/notifications';
 export const OWN_SUGGESTIONS_PATH = '/api/own-suggestions';
 export const PERSON_PHOTOS_PATH = '/api/person-photos';
+export const PHOTO_SIDE_IN_PIXELS = 640;
 export const RECORD_PATH_PATTERN =
   /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
 export const RESEARCH_PATH = '/api/research';

@@ -1,12 +1,14 @@
 import type { Person } from '#source/client/family/family-types';
 import type { PathLink } from '#source/client/family/proven-path';
+import type { Doubt } from '#source/client/texts/confidence-texts';
 import { viewState } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
 import { isGuest, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
-import { linkDoubt, parentsNote } from '#source/client/family/link-doubt';
+import { linkDoubt, parentsNote, siblingNote } from '#source/client/family/link-doubt';
 import {
   isWeakLinkBetween,
+  isWeakSibling,
   LinkLevel,
   parentageLevel,
   parentLevel,
@@ -14,21 +16,30 @@ import {
 import { parentSide } from '#source/client/family/link-words';
 import { firstName } from '#source/client/family/names';
 import { provenPath } from '#source/client/family/proven-path';
-import { byGender, parentIds } from '#source/client/family/relatives';
+import { byGender, parentIds, siblingsWithoutParents } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { proofText } from '#source/client/panel/facts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
+import { listedText } from '#source/client/texts/stories-texts';
 
 const NAME_GOES_ON_PATTERN = /^\s*\p{L}/u;
 
 export function confidenceLines(person: Person): ReadonlyArray<string> {
-  return [parentageLines(person), pathLines(person.id)].flat();
+  return [parentageLines(person), siblingLines(person), pathLines(person.id)].flat();
 }
 
 export function notesOutsideParentage(person: Person): ReadonlyArray<string> {
   const told = parentageLevel(person.id) == null ? null : parentsNote(person);
-  return person.notes.filter((note) => note !== told);
+  const toldOfSiblings = siblingNote(person);
+  return person.notes.filter((note) => note !== told && note !== toldOfSiblings);
+}
+
+function doubtHtml({ missing, reason }: Doubt): string {
+  return [
+    reasonHtml(confidenceTexts.why, reason),
+    missing.length === 0 ? '' : reasonHtml(confidenceTexts.missing, missing),
+  ].join('');
 }
 
 function isRecordOf(source: string, record: string): boolean {
@@ -62,13 +73,7 @@ function parentageLines(person: Person): ReadonlyArray<string> {
     return [];
   }
   const doubt = linkDoubt(person);
-  const reasons =
-    doubt == null
-      ? reasonHtml(null, reasonOf(person))
-      : [
-          reasonHtml(confidenceTexts.why, doubt.reason),
-          doubt.missing.length === 0 ? '' : reasonHtml(confidenceTexts.missing, doubt.missing),
-        ].join('');
+  const reasons = doubt == null ? reasonHtml(null, reasonOf(person)) : doubtHtml(doubt);
   return [detailLineHtml(confidenceTexts.heading, `${levelsHtml(person, level)}${reasons}`)];
 }
 
@@ -126,6 +131,18 @@ function reasonOf(person: Person): string {
   const note = parentsNote(person);
   const ownRecord = sources.find((source) => records.some((record) => isRecordOf(source, record)));
   return note ?? ownRecord ?? parentageProofText(parentageProof ?? proof);
+}
+
+function siblingLines(person: Person): ReadonlyArray<string> {
+  const note = siblingNote(person);
+  const weak = siblingsWithoutParents(person.id).filter((id) => isWeakSibling(person.id, id));
+  if (note == null || weak.length === 0) {
+    return [];
+  }
+  const names = listedText(weak.map((id) => firstName(id)));
+  const words = confidenceTexts.siblingLevel(names, confidenceTexts.levels[LinkLevel.PROBABLE]);
+  const doubt = doubtHtml(confidenceTexts.doubtIn(note));
+  return [detailLineHtml(confidenceTexts.heading, `${levelHtml(true, words)}${doubt}`)];
 }
 
 function weakLinkHtml({ childId, parentId }: PathLink): string {

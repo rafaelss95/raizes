@@ -8,10 +8,10 @@ import {
   movedCrop,
   zoomedCrop,
 } from '#source/client/photos/photo-crop';
+import { PHOTO_SIDE_IN_PIXELS } from '#source/infrastructure/wire-format';
 
 const JPEG_QUALITY = 0.86;
 const KEY_STEP = 0.04;
-const PHOTO_SIDE_IN_PIXELS = 640;
 const WHEEL_RATE = 0.002;
 const keyMoves = new Map<string, Point>([
   ['ArrowDown', { x: 0, y: -KEY_STEP }],

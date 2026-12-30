@@ -1,11 +1,14 @@
 import type { Person } from '#source/client/family/family-types';
 import { countWithWord } from '#source/client/family/count-words';
 import { isGuest, personOf } from '#source/client/family/family-store';
+import { siblingNote } from '#source/client/family/link-doubt';
+import { isWeakSibling, LinkLevel } from '#source/client/family/link-level';
 import {
   childrenOutsideMarriages,
   marriagesOf,
   marriagesOutsideList,
 } from '#source/client/family/marriages';
+import { firstName } from '#source/client/family/names';
 import { partnerGroups } from '#source/client/family/partner-groups';
 import {
   areFormerSpouses,
@@ -22,7 +25,9 @@ import { factLines, isToldInFact } from '#source/client/panel/fact-lines';
 import { marriageLines } from '#source/client/panel/marriage-lines';
 import { placesHtml } from '#source/client/panel/place-lines';
 import { toConfirmLines } from '#source/client/panel/to-confirm';
+import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
+import { listedText } from '#source/client/texts/stories-texts';
 
 const COUNT_PATTERN = /^\d+ /u;
 
@@ -43,7 +48,7 @@ export function personDetailsHtml(person: Person): string {
       detailLineHtml(panelCopy.marriage, escapedHtml(text)),
     ),
     relativeLine(children, panelCopy.sonWords, panelCopy.daughterWords),
-    relativeLine(siblingIds(person.id), panelCopy.siblingWords, panelCopy.sisterWords),
+    siblingLine(person),
     textLines(panelCopy.notes, notesOutsideParentage(person)),
     textLines(
       (person.sources ?? []).length > 1 ? panelCopy.sources : panelCopy.source,
@@ -124,6 +129,21 @@ function siblingIds(id: string): ReadonlyArray<string> {
   const ofParents = parentIds(id).flatMap((parent) => personOf(parent).children);
   const known = [...new Set(ofParents)].filter((child) => child !== id);
   return [known, siblingsWithoutParents(id)].flat();
+}
+
+function siblingLine(person: Person): ReadonlyArray<string> {
+  const ids = siblingIds(person.id);
+  const isTold = siblingNote(person) != null;
+  const weak = ids.filter((sibling) => !isTold && isWeakSibling(person.id, sibling));
+  const lines = relativeLine(ids, panelCopy.siblingWords, panelCopy.sisterWords);
+  const names = listedText(weak.map((sibling) => firstName(sibling)));
+  const words = confidenceTexts.siblingLevel(names, confidenceTexts.levels[LinkLevel.PROBABLE]);
+  return weak.length === 0
+    ? lines
+    : [
+        lines,
+        detailLineHtml('', `<div class="partnership-note">${escapedHtml(words)}</div>`),
+      ].flat();
 }
 
 function textLines(label: string, texts: ReadonlyArray<string>): ReadonlyArray<string> {

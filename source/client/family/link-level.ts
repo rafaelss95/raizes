@@ -17,15 +17,31 @@ export function isWeakLink(childId: string): boolean {
 }
 
 export function isWeakLinkBetween(parentId: string, childId: string): boolean {
-  return parentLevel(parentId, childId) === LinkLevel.PROBABLE;
+  return parentLevel(parentId, childId) === LinkLevel.PROBABLE || isWeakSibling(parentId, childId);
+}
+
+export function isWeakSibling(oneId: string, otherId: string): boolean {
+  const pairs = [
+    [findPerson(oneId), otherId],
+    [findPerson(otherId), oneId],
+  ] as const;
+  return pairs.some(
+    ([person, siblingId]) =>
+      person?.siblingProof != null &&
+      levelOf(person.siblingProof) === LinkLevel.PROBABLE &&
+      person.siblings?.includes(siblingId) === true,
+  );
 }
 
 export function parentageLevel(id: string): LinkLevel | null {
   const person = findPerson(id);
   const isClosed = isGuest() && person?.isDeceased !== true;
-  return person == null || isClosed || parentIds(id).length === 0
-    ? null
-    : levelOf(person.parentageProof ?? person.proof);
+  if (person == null || isClosed || parentIds(id).length === 0) {
+    return null;
+  }
+  const level = levelOf(person.parentageProof ?? person.proof);
+  const isToldByFamily = parentIds(id).every((parentId) => parentId === person.familyParent);
+  return level === LinkLevel.PROBABLE && isToldByFamily ? LinkLevel.FAMILY : level;
 }
 
 export function parentLevel(parentId: string, childId: string): LinkLevel | null {

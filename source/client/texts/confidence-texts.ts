@@ -5,7 +5,9 @@ import { LinkLevel } from '#source/client/family/link-level';
 const DOUBT_PATTERN = /^(?<reason>.*?)(?:\s*\bFalta:? (?<missing>.+))?$/su;
 const END_PATTERN = /[.!?]$/u;
 const PARENTS_NOTE_PATTERN = /^Os pais\b/u;
-const REPEATED_LEVEL_PATTERN = /^Os pais(?: del[ae])? são prováveis\. /u;
+const REPEATED_LEVEL_PATTERN =
+  /^(?:Os pais(?: del[ae])? são prováveis|O parentesco com [^.]+ é provável)\. /u;
+const SIBLING_NOTE_PATTERN = /^O parentesco com\b/u;
 const childOf: GenderWords = { feminine: 'filha', masculine: 'filho', neutral: 'filho(a)' };
 const parentWords = {
   [FamilySide.FATHER]: { link: 'parentesco com o pai', name: 'Pai' },
@@ -38,6 +40,7 @@ export const confidenceTexts = {
     reason: 'Só lemos o índice, que pode ter erro de leitura.',
   },
   isAboutParents: (note: string): boolean => PARENTS_NOTE_PATTERN.test(note),
+  isAboutSiblings: (note: string): boolean => SIBLING_NOTE_PATTERN.test(note),
   levels: {
     [LinkLevel.DOCUMENT]: 'Confirmado por documento',
     [LinkLevel.FAMILY]: 'Confirmado pela família',
@@ -63,6 +66,7 @@ export const confidenceTexts = {
       ? `O elo está confirmado ${means}.`
       : `Os ${count} elos estão confirmados ${means}.`;
   },
+  siblingLevel: (names: string, level: string): string => `Com ${names}: ${level.toLowerCase()}`,
   unexplainedDoubt: { missing: '', reason: 'Há indícios, mas nenhum papel fecha a prova.' },
   weakLink: (level: string, reason: string | null): string =>
     reason == null ? level : `${level}: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`,

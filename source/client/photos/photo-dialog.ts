@@ -125,6 +125,13 @@ function pressButton({ dataset }: HTMLButtonElement): void {
   }
 }
 
+function redrawReopened(openNumber: number, personId: string): void {
+  const isReopened = openNumber !== screen.openNumber && isSheetOpen(sheet);
+  if (isReopened && screen.personId === personId && screen.stage == null) {
+    draw();
+  }
+}
+
 async function remove(): Promise<void> {
   const { openNumber, personId } = screen;
   startSending();
@@ -133,6 +140,7 @@ async function remove(): Promise<void> {
     forgetPhoto(personId);
   }
   showResult(openNumber, failure, photoTexts.removed);
+  redrawReopened(openNumber, personId);
 }
 
 async function save(): Promise<void> {
@@ -148,6 +156,7 @@ async function save(): Promise<void> {
     rememberPhoto(photo);
   }
   showResult(openNumber, failure, photoTexts.saved);
+  redrawReopened(openNumber, personId);
 }
 
 function showResult(openNumber: number, failure: string | null, doneText: string): void {

@@ -3,6 +3,7 @@ import type { Line } from '#source/client/stories/story-lines';
 import type { StoryVoice } from '#source/client/stories/story-voice';
 import { branchName } from '#source/client/family/branches';
 import { personOf } from '#source/client/family/family-store';
+import { isWeakSibling } from '#source/client/family/link-level';
 import { byGender, siblingsWithoutParents } from '#source/client/family/relatives';
 import {
   childrenSentences,
@@ -149,7 +150,9 @@ function siblingsSentence(id: string, siblings: ReadonlyArray<string>): string {
     siblings.length === 1
       ? byGender(onlySibling, storiesTexts.siblingWords)
       : storiesTexts.siblingsWord;
-  return storiesTexts.siblings(shortName(id), word, fullNames(siblings));
+  const isProbable = siblings.some((sibling) => isWeakSibling(id, sibling));
+  const tell = isProbable ? storiesTexts.probableSiblings : storiesTexts.siblings;
+  return tell(shortName(id), word, fullNames(siblings));
 }
 
 function partnerOf({ partnerId, people }: Line, index: number): string | null {

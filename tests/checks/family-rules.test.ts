@@ -24,6 +24,15 @@ test('refuses a confirmed parent who is not a parent', () => {
   expect(problemsWith({ familyParent: 'mother' })).toStrictEqual([]);
 });
 
+test('refuses a probable sibling without a reason', () => {
+  const siblingProof = Proof.PROBABLE;
+  expect(problemsWith({ siblingProof })).toStrictEqual([
+    'Person 1 of the family data has a probable sibling without a reason',
+  ]);
+  const notes = ['O parentesco com Eva é provável. Só um indício.'];
+  expect(problemsWith({ notes, siblingProof })).toStrictEqual([]);
+});
+
 test('takes what tells its reason', () => {
   const notes = ['Os pais são prováveis. Só um indício.'];
   const places = [{ ...place, reason: 'Só um indício.' }];

@@ -56,6 +56,23 @@ test('keeps the parent the family confirms apart from the probable one', () => {
   expect(weakLinkWords('child')).toBe('parentesco com o pai: provável');
 });
 
+test('takes a single parent the family confirms as confirmed', () => {
+  setFamily(
+    familyWith({
+      companion: { familyParent: 'aunt', mother: 'aunt', parentageProof: Proof.PROBABLE },
+    }),
+  );
+  expect(parentageLevel('companion')).toBe(LinkLevel.FAMILY);
+  expect(weakLinkWords('companion')).toBeNull();
+});
+
+test('marks a probable sibling from both sides', () => {
+  setFamily(familyWith({ aunt: { siblingProof: Proof.PROBABLE } }));
+  expect(isWeakLinkBetween('mother', 'aunt')).toBe(true);
+  expect(isWeakLinkBetween('aunt', 'mother')).toBe(true);
+  expect(isWeakLinkBetween('aunt', 'father')).toBe(false);
+});
+
 test('tells a guest nothing about the link of someone alive', () => {
   setFamily({ ...familyWith({ father: { isDeceased: true } }), isGuest: true });
   expect(parentageLevel('child')).toBeNull();

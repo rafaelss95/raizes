@@ -192,6 +192,8 @@ export const storiesTexts = {
   partTitle: (name: string): string => `De onde veio ${name}`,
   passedThrough: (names: string): string => `Por onde passou: ${names}`,
   probablePlace: (name: string): string => `${name} (provável)`,
+  probableSiblings: (name: string, word: string, siblings: string): string =>
+    `Segundo a família, ${name} pode ter tido também ${word}: ${siblings}.`,
   pronouns,
   sameMonth: 'no mesmo mês',
   siblingWords: { feminine: 'uma irmã', masculine: 'um irmão', neutral: 'um irmão ou irmã' },

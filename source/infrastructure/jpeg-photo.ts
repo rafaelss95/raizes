@@ -1,17 +1,28 @@
+import { PHOTO_SIDE_IN_PIXELS } from '#source/infrastructure/wire-format';
+
 const BYTE_BASE_NUMBER = 256;
 const LENGTH_BYTE_COUNT = 2;
+const FRAME_SIDES_START = 5;
 const MARKER_BYTE_COUNT = 2;
 const markers = {
+  baselineFrame: 192,
   comment: 254,
   end: 217,
+  extendedFrame: 193,
   firstApplication: 224,
   lastApplication: 239,
   prefix: 255,
+  progressiveFrame: 194,
   scan: 218,
   start: 216,
 };
 const COLOR_PROFILE_NUMBER = 2;
 const COLOR_TRANSFORM_NUMBER = 14;
+const frameKinds = new Set([
+  markers.baselineFrame,
+  markers.extendedFrame,
+  markers.progressiveFrame,
+]);
 const keptApplications = new Set([
   markers.firstApplication,
   markers.firstApplication + COLOR_PROFILE_NUMBER,
@@ -23,11 +34,15 @@ export function cleanJpeg(bytes: Uint8Array): Uint8Array<ArrayBuffer> | null {
     return null;
   }
   const kept = [bytes.subarray(0, MARKER_BYTE_COUNT)];
+  let hasPhotoSides = false;
   let start = MARKER_BYTE_COUNT;
   while (!hasMarker(bytes, start, markers.scan)) {
     const segment = segmentAt(bytes, start);
     if (segment == null) {
       return null;
+    }
+    if (frameKinds.has(segment.kind)) {
+      hasPhotoSides = isPhotoSized(bytes, start);
     }
     if (!isPrivate(segment.kind)) {
       kept.push(bytes.subarray(start, segment.end));
@@ -35,7 +50,7 @@ export function cleanJpeg(bytes: Uint8Array): Uint8Array<ArrayBuffer> | null {
     start = segment.end;
   }
   kept.push(bytes.subarray(start));
-  return joined(kept);
+  return hasPhotoSides ? joined(kept) : null;
 }
 
 function hasEnd(bytes: Uint8Array): boolean {
@@ -44,6 +59,14 @@ function hasEnd(bytes: Uint8Array): boolean {
 
 function hasMarker(bytes: Uint8Array, start: number, kind: number): boolean {
   return bytes[start] === markers.prefix && bytes[start + 1] === kind;
+}
+
+function isPhotoSized(bytes: Uint8Array, start: number): boolean {
+  const sidesStart = start + FRAME_SIDES_START;
+  const [highHeight = 0, lowHeight = 0, highWidth = 0, lowWidth = 0] = bytes.subarray(sidesStart);
+  const height = highHeight * BYTE_BASE_NUMBER + lowHeight;
+  const width = highWidth * BYTE_BASE_NUMBER + lowWidth;
+  return height === PHOTO_SIDE_IN_PIXELS && width === PHOTO_SIDE_IN_PIXELS;
 }
 
 function isPrivate(kind: number): boolean {

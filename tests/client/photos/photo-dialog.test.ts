@@ -109,6 +109,17 @@ test('puts and removes the photo of the reader', async () => {
   expect(store.entries.has('person-photo:child')).toBe(false);
 });
 
+test('draws a reopened window again when the photo arrives', async () => {
+  await openAs(RELATIVE_EMAIL, 'child');
+  await chooseFile();
+  controlMatching('[data-save]').fire('click');
+  pageAction('openPhoto')('child');
+  expect(controlsMatching('[data-ask-removal]')).toHaveLength(0);
+  await settledAnswers();
+  expect(hasPhoto('child')).toBe(true);
+  expect(controlsMatching('[data-ask-removal]')).toHaveLength(1);
+});
+
 test('opens nothing to change for someone else', async () => {
   await openAs(RELATIVE_EMAIL, 'aunt');
   expect(controlOf('photo-modal').hidden).toBe(true);

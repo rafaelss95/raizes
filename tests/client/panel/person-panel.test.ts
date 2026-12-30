@@ -3,8 +3,8 @@ import type { Person } from '#source/client/family/family-types';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
-import { setFamily } from '#source/client/family/family-store';
-import { LifeFact } from '#source/client/family/family-types';
+import { personOf, setFamily } from '#source/client/family/family-store';
+import { LifeFact, Proof } from '#source/client/family/family-types';
 import {
   closePanel,
   panelHtml,
@@ -236,4 +236,12 @@ test('writes once a marriage that only a detail tells', () => {
   const html = panelHtml(changedFamily('father', { details, marriage: 'Married in 1940' }));
   expect(html).toContain(text);
   expect(html.indexOf(text)).toBe(html.lastIndexOf(text));
+});
+
+test('says that a sibling is only probable, from both sides', () => {
+  openPage(false);
+  const notes = ['O parentesco com Clara é provável. Só um relato.'];
+  const aunt = changedFamily('aunt', { notes, siblingProof: Proof.PROBABLE });
+  expect(panelHtml(aunt)).toContain('Com Clara: provável');
+  expect(panelHtml(personOf('mother'))).toContain('Com Eva: provável');
 });

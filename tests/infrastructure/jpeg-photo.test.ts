@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { cleanJpeg } from '#source/infrastructure/jpeg-photo';
 import {
+  frameOf,
   jpegWith,
   photoJpeg,
   plainJpeg,
@@ -10,6 +11,7 @@ import {
   segmentOfLength,
 } from '#tests/support/photo-jpeg';
 
+const LARGE_SIDE = 20_000;
 const LONG_LENGTH = 100;
 
 test('takes the place and the comments out of a photo and keeps the picture', () => {
@@ -24,6 +26,8 @@ test.each([
   ['a photo without its end', plainJpeg().slice(0, -1)],
   ['a photo without its start', plainJpeg().slice(1)],
   ['a photo without a picture', jpegWith([])],
+  ['a photo of another size', jpegWith([frameOf(LARGE_SIDE), scan])],
+  ['a photo without its size', jpegWith([scan])],
   ['a segment without a length', jpegWith([segmentOfLength(PRIVATE_KIND, 0), scan])],
   ['a segment longer than the file', jpegWith([segmentOfLength(PRIVATE_KIND, LONG_LENGTH), scan])],
 ])('refuses %s', (_name, bytes) => {

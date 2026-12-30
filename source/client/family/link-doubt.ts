@@ -13,6 +13,12 @@ export function parentsNote({ notes }: Person): string | null {
   return notes.find((note) => confidenceTexts.isAboutParents(note)) ?? null;
 }
 
+export function siblingNote({ notes, siblingProof }: Person): string | null {
+  return siblingProof == null
+    ? null
+    : (notes.find((note) => confidenceTexts.isAboutSiblings(note)) ?? null);
+}
+
 function toldDoubt(person: Person): Doubt {
   const note = parentsNote(person);
   const { parentageProof, proof } = person;
