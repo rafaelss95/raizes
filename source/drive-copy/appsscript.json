@@ -1,0 +1,10 @@
+{
+  "dependencies": {
+    "enabledAdvancedServices": [{ "serviceId": "drive", "userSymbol": "Drive", "version": "v3" }]
+  },
+  "exceptionLogging": "STACKDRIVER",
+  "oauthScopes": ["https://www.googleapis.com/auth/drive.file"],
+  "runtimeVersion": "V8",
+  "timeZone": "America/Bahia",
+  "webapp": { "access": "ANYONE_ANONYMOUS", "executeAs": "USER_DEPLOYING" }
+}

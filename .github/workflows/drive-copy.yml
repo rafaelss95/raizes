@@ -1,0 +1,27 @@
+name: Drive copy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: drive-copy
+
+permissions:
+  contents: read
+
+jobs:
+  copy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+        with:
+          git-crypt-key: ${{ secrets.GIT_CRYPT_KEY }}
+      - run: pnpm run copy:drive
+        env:
+          DRIVE_COPY_ADDRESS: ${{ secrets.DRIVE_COPY_ADDRESS }}

@@ -4,7 +4,7 @@ These rules apply to every change in this repository, on top of the [coding stan
 
 ## Language
 
-Write code, file and folder names, test titles, docs, commits, and logs in American English. Only the text a visitor reads is in Brazilian Portuguese, and it lives in two places: `source/copy.ts` holds the texts of the Worker, and `source/client/texts` holds the texts of the site.
+Write code, file and folder names, test titles, docs, commits, and logs in American English. Only the text a visitor reads is in Brazilian Portuguese, and it lives only in these files: `source/copy.ts` holds the texts of the Worker, `source/client/texts` holds the texts of the site, and `source/drive-copy/drive-copy-texts.ts` holds the texts of the copy in Google Drive.
 
 The published Worker already answers at `/api/anexos` and `/api/sugestoes`, and the suggestions in Workers KV already carry Portuguese field names. Those names are a contract with the page and with the stored records, so they stay as they are. `source/infrastructure/wire-format.ts` is the only file that spells them, and the rest of the code reads them from there under English names.
 
@@ -26,6 +26,7 @@ The repository is public and its history is permanent. These rules come before a
 - `scripts` holds the programs that the scripts of `package.json` run, in TypeScript, through `tsx`.
 - `source/checks` holds the rules behind those programs, so they have types and tests.
 - `source/client` holds the site. `source/client/public` is copied as it is into `dist`.
+- `source/drive-copy` holds the copy of the documents to Google Drive, and the Apps Script that receives it.
 - `source/errors` holds the error classes, one in each file.
 - `source/infrastructure` holds the Worker.
 - `tests` mirrors `source`.
