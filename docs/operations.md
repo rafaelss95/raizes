@@ -111,6 +111,12 @@ The whole family sees the questions, what is known, and the hypotheses. Only an 
 
 What an administrator finds is a new key, `research-find:<mystery>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry about that person: with their `personId`, a `documentId` of theirs or of their partner, or a `hypothesisId` about them.
 
+## Stories
+
+The window `?stories=<branch>` tells each branch in running text. Nobody writes it: `source/client/stories` builds the sentences from the people, dates, places, and occupations of `data/family.json`, so the text changes with the data. The notes of a person do not enter. What is probable, only in a book, or told by the family says so in its sentence, and a part that depends on a link without proof opens with a warning.
+
+A line follows the father, or the mother when the father is unknown, from the oldest name to the person of the branch. A partner whose grandparents are known gets a part of their own.
+
 ## Book
 
 The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.

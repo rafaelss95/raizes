@@ -2,6 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 import type { StoryPart } from '#source/client/stories/branch-story';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
+import { guestFamily } from '#source/client/guest/guest-family';
 import { branchStory } from '#source/client/stories/branch-story';
 import { replacedNames } from '#source/client/stories/story-names';
 import { storyFamily, storyFamilyWith } from '#tests/support/story-family';
@@ -99,6 +100,19 @@ test('changes with the data', () => {
   const text = wholeText();
   expect(text).toContain('Elias Lago, filho deles, nasceu');
   expect(text).toContain('Bruno faleceu no Porto em junho de 1920, aos 70 anos.');
+});
+
+test('tells a guest no date of someone alive', () => {
+  const family = storyFamilyWith({
+    heir: { birth: '03/04/1950', birthProof: Proof.CERTIFICATE, marriage: '05/06/1975' },
+    partner: { marriage: '05/06/1975' },
+  });
+  setFamily(family);
+  expect(wholeText()).toMatch(/1950.*1975/u);
+  setFamily(guestFamily(family));
+  expect(wholeText()).toContain('Lucas Lago');
+  expect(wholeText()).not.toMatch(/1950/u);
+  expect(partsOf('lago').at(0)?.paragraphs.at(-1)).not.toContain('1975');
 });
 
 test('tells one name alone when nobody older is known', () => {

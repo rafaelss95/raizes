@@ -1,6 +1,6 @@
 import type { SaidPlaces } from '#source/client/stories/life-sentences';
 import type { Sentences } from '#source/client/stories/person-sentences';
-import { personOf } from '#source/client/family/family-store';
+import { isGuest, personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { firmLevel, LinkLevel, parentageLevel } from '#source/client/family/link-level';
 import { byGender, childIds, partnerIds } from '#source/client/family/relatives';
@@ -61,7 +61,7 @@ export function marriageSentence(id: string, partnerId: string, said: SaidPlaces
   const isShared = own == null || own === ofPartner || isOnlyPartner;
   const marriage = own ?? ofPartner;
   const fact = factOf(own == null ? partnerId : id, LifeFact.MARRIAGE);
-  return marriage == null || !isShared || fact == null
+  return isClosedToGuest([id, partnerId]) || marriage == null || !isShared || fact == null
     ? null
     : storiesTexts.married({
         adverb: adverbOf(fact),
@@ -78,4 +78,8 @@ function childrenOf(parentId: string, partnerId: string): ReadonlyArray<string> 
   return childIds(parentId).filter(
     (id) => ofPartner.has(id) && personOf(id).isPlaceholder !== true,
   );
+}
+
+function isClosedToGuest(couple: ReadonlyArray<string>): boolean {
+  return isGuest() && couple.some((id) => personOf(id).isDeceased !== true);
 }
