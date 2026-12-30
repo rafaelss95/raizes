@@ -26,7 +26,7 @@ export const SAMPLE_MARKUP = `
     <button class="menu-item" data-opens="journey"></button>
     <button class="menu-item" data-opens="kinship"></button>
     <button class="menu-item" data-opens="opening"></button>
-    <button class="menu-item" data-opens="mysteries"></button>
+    <button class="menu-item" data-opens="questions"></button>
     <button class="menu-item" data-opens="share"></button>
     <button class="menu-item" data-opens="start"></button>
     <button class="menu-item" data-opens="suggestions"><span data-element="suggestions-item-text"></span></button>
@@ -155,12 +155,12 @@ export const SAMPLE_MARKUP = `
   <button data-element="history-close" data-dismiss></button>
   <div data-element="history-body" class="dialog-body"></div>
 </div>
-<div data-element="mysteries-modal" class="suggestion-modal" hidden>
-  <div data-element="mysteries-head"></div>
-  <button data-element="mysteries-close" data-dismiss></button>
-  <div data-element="mysteries-tabs"></div>
-  <div data-element="mysteries-body" class="dialog-body"></div>
-  <div data-element="mysteries-foot"></div>
+<div data-element="questions-modal" class="suggestion-modal" hidden>
+  <div data-element="questions-head"></div>
+  <button data-element="questions-close" data-dismiss></button>
+  <div data-element="questions-tabs"></div>
+  <div data-element="questions-body" class="dialog-body"></div>
+  <div data-element="questions-foot"></div>
 </div>
 <div data-element="book-modal" class="suggestion-modal" hidden>
   <button data-element="book-close" data-dismiss></button>

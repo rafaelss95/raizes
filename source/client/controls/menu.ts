@@ -59,9 +59,9 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
-    'mysteries',
+    'questions',
     (): void => {
-      pageAction('openMysteries')();
+      pageAction('openQuestions')();
     },
   ],
   [

@@ -2,21 +2,21 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Family, Hypothesis, Person } from '#source/client/family/family-types';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
-import { agentPrompt } from '#source/client/mysteries/agent-prompt';
-import { GapKind } from '#source/client/mysteries/gap-kind';
-import { isStillWaiting, mysteries, mysteryFor } from '#source/client/mysteries/mysteries';
-import { routeText } from '#source/client/mysteries/mystery-question';
-import { MysterySection } from '#source/client/mysteries/mystery-section';
-import { RecordKind, RecordOffice } from '#source/client/mysteries/record-kinds';
-import { mysteriesTexts, parentageQuestionText } from '#source/client/texts/mysteries-texts';
-import { mysteryFamily, mysteryHypothesis } from '#tests/support/mystery-family';
+import { agentPrompt } from '#source/client/questions/agent-prompt';
+import { GapKind } from '#source/client/questions/gap-kind';
+import { QuestionSection } from '#source/client/questions/question-section';
+import { routeText } from '#source/client/questions/question-title';
+import { isStillWaiting, questions, questionFor } from '#source/client/questions/questions';
+import { RecordKind, RecordOffice } from '#source/client/questions/record-kinds';
+import { questionsTexts, parentageQuestionText } from '#source/client/texts/questions-texts';
+import { questionFamily, questionHypothesis } from '#tests/support/question-family';
 import { sampleDocument } from '#tests/support/scene-family';
 
 const SENT_AT = '2026-01-02T00:00:00Z';
 const LATER = '2026-01-03T00:00:00Z';
 
 beforeEach(() => {
-  setFamily(mysteryFamily());
+  setFamily(questionFamily());
 });
 
 afterEach(() => {
@@ -24,34 +24,34 @@ afterEach(() => {
 });
 
 function show(changes: Partial<Person>, more: Partial<Family> = {}): void {
-  setFamily({ ...mysteryFamily(changes), ...more });
+  setFamily({ ...questionFamily(changes), ...more });
 }
 
 function gapsNow(): ReadonlyArray<string> {
-  return (mysteryFor('grandfather')?.gaps ?? []).map(
+  return (questionFor('grandfather')?.gaps ?? []).map(
     ({ isUnproven, kind }) => `${kind}${isUnproven ? ' unproven' : ''}`,
   );
 }
 
 function routesOf(id: string): ReadonlyArray<string> {
-  return (mysteryFor(id)?.routes ?? []).map((route) => {
+  return (questionFor(id)?.routes ?? []).map((route) => {
     const { from = 0, to = 0 } = route.period ?? {};
     return `${route.kind} ${route.office} ${route.place} ${String(from)}-${String(to)}`;
   });
 }
 
 test('asks only about people who have died, the closest ancestors first', () => {
-  const ids = mysteries().map(({ id }) => id);
+  const ids = questions().map(({ id }) => id);
   expect(ids).toStrictEqual(['grandfather', 'elder', 'cousin', 'alone']);
 });
 
 test('puts each question in its section', () => {
-  const sections = mysteries().map(({ section }) => section);
+  const sections = questions().map(({ section }) => section);
   expect(sections).toStrictEqual([
-    MysterySection.FACTS,
-    MysterySection.PARENTS,
-    MysterySection.UNKNOWN,
-    MysterySection.HYPOTHESES,
+    QuestionSection.FACTS,
+    QuestionSection.PARENTS,
+    QuestionSection.UNKNOWN,
+    QuestionSection.HYPOTHESES,
   ]);
 });
 
@@ -64,8 +64,8 @@ test('lets a question go when the proof enters the tree', () => {
     marriage: '01/02/1925, Porto/SP',
     marriageProof: Proof.CERTIFICATE,
   });
-  expect(mysteries().map(({ id }) => id)).not.toContain('grandfather');
-  expect(mysteryFor('grandfather')?.question).toBe(mysteriesTexts.anythingElse('Gil Lago Filho'));
+  expect(questions().map(({ id }) => id)).not.toContain('grandfather');
+  expect(questionFor('grandfather')?.title).toBe(questionsTexts.anythingElse('Gil Lago Filho'));
 });
 
 test.each([
@@ -105,12 +105,12 @@ test('looks where and when the family lived', () => {
 });
 
 test.each([
-  ['01/02/1905, Vila/SP', RecordOffice.BOTH, mysteriesTexts.birth],
-  ['01/02/1870, Vila/SP', RecordOffice.CHURCH, mysteriesTexts.baptism],
+  ['01/02/1905, Vila/SP', RecordOffice.BOTH, questionsTexts.birth],
+  ['01/02/1870, Vila/SP', RecordOffice.CHURCH, questionsTexts.baptism],
 ])(
   'reads the record of a child born in %s, who may name the grandparents',
   (birth, office, kind) => {
-    const family = mysteryFamily({ father: '', mother: '' }, { birth, isDeceased: true });
+    const family = questionFamily({ father: '', mother: '' }, { birth, isDeceased: true });
     setFamily(family);
     expect(routesOf('grandfather').join(' ')).toContain(
       `${RecordKind.CHILD_BIRTH} ${office} Vila/SP`,
@@ -122,8 +122,8 @@ test.each([
 
 test('takes a baptism as the record of a birth that both offices kept', () => {
   const child = { birth: '01/02/1905, Vila/SP', isDeceased: true };
-  const documents = [{ ...sampleDocument, kind: mysteriesTexts.baptism, personId: 'father' }];
-  setFamily({ ...mysteryFamily({ father: '', mother: '' }, child), documents });
+  const documents = [{ ...sampleDocument, kind: questionsTexts.baptism, personId: 'father' }];
+  setFamily({ ...questionFamily({ father: '', mother: '' }, child), documents });
   expect(routesOf('grandfather').join(' ')).not.toContain(RecordKind.CHILD_BIRTH);
 });
 
@@ -134,24 +134,26 @@ test('widens a year of death that is not exact', () => {
 
 test('does not name a parent who is alive', () => {
   show({ parentageProof: Proof.BOOK });
-  const question = mysteryFor('grandfather')?.question;
-  expect(question).toBe(parentageQuestionText('Gil Lago Filho', '', ''));
+  const title = questionFor('grandfather')?.title;
+  expect(title).toBe(parentageQuestionText('Gil Lago Filho', '', ''));
 });
 
 test('does not ask a guest about a marriage that the page hides', () => {
-  setFamily({ ...mysteryFamily(), isGuest: true });
+  setFamily({ ...questionFamily(), isGuest: true });
   expect(gapsNow()).not.toContain(GapKind.MARRIAGE);
 });
 
 test('knows the known collections of a place, and says when it is a guess', () => {
-  const texts = mysteryFor('elder')?.routes.map((route) => routeText(route));
+  const texts = questionFor('elder')?.routes.map((route) => routeText(route));
   expect(texts?.at(0)?.collections).toBe('Shelf 7');
   expect(texts?.at(0)?.where).toContain('Porto/SP (');
 });
 
 test('uses the wedding when no child tells the time', () => {
   vi.useFakeTimers({ now: new Date(LATER) });
-  setFamily(mysteryFamily({ birth: '', marriage: '01/02/1925, Lisboa, Portugal' }, { father: '' }));
+  setFamily(
+    questionFamily({ birth: '', marriage: '01/02/1925, Lisboa, Portugal' }, { father: '' }),
+  );
   expect(routesOf('grandfather')).toStrictEqual([
     `${RecordKind.MARRIAGE} ${RecordOffice.BOTH} Porto/SP 1925-1925`,
     `${RecordKind.BIRTH} ${RecordOffice.BOTH} Porto/SP 1885-1909`,
@@ -160,21 +162,21 @@ test('uses the wedding when no child tells the time', () => {
 });
 
 test('keeps every hypothesis, with its person or alone', () => {
-  expect(mysteryFor('grandfather')?.hypotheses.map(({ id }) => id)).toStrictEqual(['tied']);
-  expect(mysteryFor('alone')?.question).toBe('Who was Rui?');
-  expect(mysteryFor('father')).toBeNull();
-  expect(mysteryFor('stranger')).toBeNull();
+  expect(questionFor('grandfather')?.hypotheses.map(({ id }) => id)).toStrictEqual(['tied']);
+  expect(questionFor('alone')?.title).toBe('Who was Rui?');
+  expect(questionFor('father')).toBeNull();
+  expect(questionFor('stranger')).toBeNull();
 });
 
 test('finds the person that a hypothesis was tied to later', () => {
-  expect(mysteryFor('tied')?.id).toBe('grandfather');
+  expect(questionFor('tied')?.id).toBe('grandfather');
   const personIds = ['father', 'elder'];
-  show({}, { hypotheses: [{ ...mysteryHypothesis, id: 'late', personIds }] });
-  expect(mysteryFor('late')?.id).toBe('elder');
+  show({}, { hypotheses: [{ ...questionHypothesis, id: 'late', personIds }] });
+  expect(questionFor('late')?.id).toBe('elder');
 });
 
 test('finds the person of an older research name', () => {
-  expect(mysteryFor('old-branch')?.id).toBe('elder');
+  expect(questionFor('old-branch')?.id).toBe('elder');
 });
 
 test.each([
@@ -198,7 +200,7 @@ test.each([
 test.each([{ hypothesisId: 'alone' }, { personId: 'father' }])(
   'lets go what was found for a hypothesis after the news in %o',
   (subject) => {
-    const alone = { ...mysteryHypothesis, id: 'alone', personIds: ['father'] };
+    const alone = { ...questionHypothesis, id: 'alone', personIds: ['father'] };
     const updates = [{ createdAt: LATER, id: 'news', title: 'News', ...subject }];
     show({}, { hypotheses: [alone], updates });
     expect(isStillWaiting('alone', SENT_AT)).toBe(false);
@@ -206,12 +208,12 @@ test.each([{ hypothesisId: 'alone' }, { personId: 'father' }])(
 );
 
 test('writes a whole prompt without anyone who is alive', () => {
-  const secret: Hypothesis = { ...mysteryHypothesis, bodyHtml: 'Beto knows', id: 'secret' };
+  const secret: Hypothesis = { ...questionHypothesis, bodyHtml: 'Beto knows', id: 'secret' };
   show(
     { notes: ['Gil was a baker.', 'Beto told it.'] },
-    { documents: [sampleDocument], hypotheses: [mysteryHypothesis, secret] },
+    { documents: [sampleDocument], hypotheses: [questionHypothesis, secret] },
   );
-  const [prompt] = mysteries().map((mystery) => agentPrompt(mystery));
+  const [prompt] = questions().map((question) => agentPrompt(question));
   expect(prompt).toContain('Gil Lago Filho');
   expect(prompt).toContain('[Clue] Was he a baker? Seen in a list');
   expect(prompt).toContain('- Gil was a baker.');

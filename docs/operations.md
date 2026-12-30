@@ -62,7 +62,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `POST /api/notifications/read`     | Signed in          | Marks a notification as read or unread                    |
 | `POST /api/notifications/read-all` | Signed in          | Marks the listed notifications as read                    |
 | `POST /api/own-suggestions/<id>`   | Signed in, limited | Replies to the question about a suggestion                |
-| `POST /api/research/<mystery>`     | Administrator      | Stores what was found for a mystery                       |
+| `POST /api/research/<question>`    | Administrator      | Stores what was found for a question                      |
 | `POST /api/sugestoes`              | Signed in, limited | Stores a suggestion, at most 10 in ten minutes            |
 | `POST /api/tree-changes`           | Administrator      | Changes the tree, also from an approved suggestion        |
 
@@ -85,7 +85,7 @@ The page asks for news when it opens, when the visitor opens the bell or comes b
 
 ## Tree changes
 
-`data/family.json` stays the base of the tree. What an administrator changes in the page is a list of changes in Workers KV, and the page applies them over the built family when it opens. So a change shows up without a build, nothing about the family enters this repository, and every part of the page reads the changed family: the views, the map, the mysteries, the bell, and the book.
+`data/family.json` stays the base of the tree. What an administrator changes in the page is a list of changes in Workers KV, and the page applies them over the built family when it opens. So a change shows up without a build, nothing about the family enters this repository, and every part of the page reads the changed family: the views, the map, the questions, the bell, and the book.
 
 - A change edits a person, adds a relative, or takes a hypothesis out of the list. Undoing one and putting it back are new changes, so the history keeps every step, with who made it and when.
 - Each change is a new key, `tree-change:<id>`, that is never written again. The key `tree-changes` holds all of them for a quick read. Each save and each visit to the history rebuild it from the separate keys, so two saves at the same time lose nothing.
@@ -150,11 +150,11 @@ The reason is the note that starts with `Os pais`, then the source of the birth 
 
 A guest does not see the level of a link whose child is alive.
 
-## Mysteries
+## Questions
 
-The window `?mysteries` lists what the family still wants to find. Nobody writes that list: `source/client/mysteries` reads the tree and asks one question for each person who has died and has no parents, date, or place, or whose link has no proof. A question leaves the list when `data/family.json` gets the proof. People who are alive never enter. A hypothesis about nobody in the list is an item of its own.
+The window `?questions` lists what the family still wants to find. Nobody writes that list: `source/client/questions` reads the tree and asks one question for each person who has died and has no parents, date, or place, or whose link has no proof. A question leaves the list when `data/family.json` gets the proof. People who are alive never enter. A hypothesis about nobody in the list is an item of its own.
 
-A filter above the list keeps one kind of mystery and goes into the address as the value of the window, such as `?mysteries=parents`. `mystery-section.ts` lists the kinds.
+A filter above the list keeps one kind of question and goes into the address as the value of the window, such as `?questions=parents`. `question-section.ts` lists the kinds.
 
 The places to search are suggestions that come from the places and the years of the family. These optional fields of `data/family.json` improve them:
 
@@ -164,7 +164,7 @@ The places to search are suggestions that come from the places and the years of 
 
 The whole family sees the questions, what is known, and the hypotheses. Only an administrator sees the prompt for the agent and the finds, and `/api/research` answers only an administrator. The page builds the prompt from what the person already receives, so it holds nothing secret.
 
-What an administrator finds is a new key, `research-find:<mystery>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry about that person: with their `personId`, a `documentId` of theirs or of their partner, or a `hypothesisId` about them.
+What an administrator finds is a new key, `research-find:<question>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry about that person: with their `personId`, a `documentId` of theirs or of their partner, or a `hypothesisId` about them.
 
 ## Stories
 
@@ -208,11 +208,11 @@ Other spellings from `searchNames` go in a note and not as names, because some o
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `mysteries`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `export`, `history`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `export`, `history`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
 The map writes what it shows under names of its own: `era` for the years, `place` for one place, `route` for the path of one person, and `places` and `off-map` for its two lists. A place needs an entry in `places` of `data/family.json`, with its position, before the map can show it. A city that has none leaves its events off the map.
 
-The old name `documents` still opens `sources`, which holds the pictures of documents, the references without a picture, and the links.
+The old name `mysteries` still opens `questions`, and `documents` still opens `sources`, which holds the pictures of documents, the references without a picture, and the links.
 
 The page takes an unknown name or value out of the address without a new entry in the history, and opens as if it was not there. A visit to a path that does not exist goes to the first page. A missing picture or API path still answers with an error.
 

@@ -9,7 +9,7 @@ const formDialogIds = [
   'dates-modal',
   'edit-modal',
   'hypothesis-modal',
-  'mysteries-modal',
+  'questions-modal',
   'search-modal',
   'suggestion-modal',
   'suggestions-modal',

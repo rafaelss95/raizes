@@ -1,10 +1,10 @@
-import type { Period } from '#source/client/mysteries/period';
-import { GapKind } from '#source/client/mysteries/gap-kind';
-import { MysterySection } from '#source/client/mysteries/mystery-section';
-import { RecordKind, RecordOffice } from '#source/client/mysteries/record-kinds';
+import type { Period } from '#source/client/questions/period';
+import { GapKind } from '#source/client/questions/gap-kind';
+import { QuestionSection } from '#source/client/questions/question-section';
+import { RecordKind, RecordOffice } from '#source/client/questions/record-kinds';
 import { listedText } from '#source/client/texts/stories-texts';
 
-export const mysteriesTexts = {
+export const questionsTexts = {
   agentTitle: 'Prompt para o agente',
   anythingElse: (name: string): string => `O que mais dá para saber de ${name}?`,
   aroundPattern: /por volta de (\d{4})/iu,
@@ -19,12 +19,12 @@ export const mysteriesTexts = {
   copy: 'Copiar prompt para o agente',
   copyFailed: 'Não deu para copiar. O texto está selecionado.',
   death: 'Falecimento',
-  emptyMysteries: 'Nenhum mistério em aberto.',
-  emptyMysteriesHint:
+  emptyQuestions: 'Nenhuma dúvida em aberto.',
+  emptyQuestionsHint:
     'Quando faltar um pai, uma data ou um documento na árvore, a pergunta aparece aqui sozinha.',
   emptyWaiting: 'Nada esperando conferência.',
   emptyWaitingHint:
-    'Quando você achar um registro, toque em Já achei no mistério e ele aparece aqui.',
+    'Quando você achar um registro, toque em Já achei na dúvida e ele aparece aqui.',
   everyKind: 'Todos os tipos',
   findHint: 'A árvore não muda na hora. O registro é conferido e entra na próxima publicação.',
   findMissing: 'Anexe a imagem ou escreva onde achou.',
@@ -34,7 +34,7 @@ export const mysteriesTexts = {
   hypothesesHint: 'Pista ainda não está na árvore. A conferir já está, mas falta ver o documento.',
   inTree: 'Na árvore',
   inTreeDetail: 'Depois de conferido, na próxima publicação',
-  kindLabel: 'Tipo de mistério',
+  kindLabel: 'Tipo de dúvida',
   known: 'O que já se sabe',
   loading: 'Carregando…',
   marriage: 'Casamento',
@@ -48,15 +48,15 @@ export const mysteriesTexts = {
   portugal: 'Portugal',
   retry: 'Tentar de novo',
   saved: 'Guardado',
-  seeMysteries: 'Ver os mistérios',
+  seeQuestions: 'Ver as dúvidas',
   send: 'Enviar',
   sending: 'Enviando…',
   sent: 'Guardado. Agora falta conferir.',
   sentTitle: 'Você enviou',
   tabOpen: 'Em aberto',
   tabWaiting: 'Aguardando conferência',
-  tabsLabel: 'Situação dos mistérios',
-  title: 'Mistérios',
+  tabsLabel: 'Situação das dúvidas',
+  title: 'Dúvidas',
   waitingCheck: 'Aguardando conferência',
   where: 'Onde procurar',
   whereHint: 'Sugestão feita pelo lugar e pela época. Ainda é preciso conferir se o livro existe.',
@@ -84,13 +84,13 @@ export const recordReasons = {
   [RecordKind.MARRIAGE]: 'Costuma trazer a idade, a origem e os pais dos noivos.',
 } satisfies Record<RecordKind, string>;
 export const sectionTexts = {
-  [MysterySection.FACTS]: 'Datas e documentos',
-  [MysterySection.HYPOTHESES]: 'Outras hipóteses',
-  [MysterySection.UNKNOWN]: 'Ainda sem pista',
-  [MysterySection.PARENTAGE]: 'Ligações a confirmar',
-  [MysterySection.PARENTS]: 'Quem eram os pais',
-  [MysterySection.RELATIVES]: 'Outros parentes',
-} satisfies Record<MysterySection, string>;
+  [QuestionSection.FACTS]: 'Datas e documentos',
+  [QuestionSection.HYPOTHESES]: 'Outras hipóteses',
+  [QuestionSection.UNKNOWN]: 'Ainda sem pista',
+  [QuestionSection.PARENTAGE]: 'Ligações a confirmar',
+  [QuestionSection.PARENTS]: 'Quem eram os pais',
+  [QuestionSection.RELATIVES]: 'Outros parentes',
+} satisfies Record<QuestionSection, string>;
 const factQuestions = {
   [GapKind.BIRTH]: (name: string): string => `Quando e onde ${name} nasceu?`,
   [GapKind.DEATH]: (name: string): string => `Quando e onde ${name} faleceu?`,
@@ -137,7 +137,7 @@ export function periodText({ from, to }: Period, isKnown: boolean): string {
 export function recordText(kind: RecordKind, office: RecordOffice, name: string): string {
   const isBirth = kind === RecordKind.BIRTH || kind === RecordKind.CHILD_BIRTH;
   const isBaptism = isBirth && office === RecordOffice.CHURCH;
-  return `${isBaptism ? mysteriesTexts.baptism : recordTitles[kind]} de ${name}`;
+  return `${isBaptism ? questionsTexts.baptism : recordTitles[kind]} de ${name}`;
 }
 
 export function unprovenText(gap: string): string {

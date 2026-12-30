@@ -52,10 +52,10 @@ export const treeChangesTexts = {
   emptyValue: 'vazio',
   failureAtStart: 'As mudanças mais recentes não carregaram. Atualize a página para ver tudo.',
   history: 'Histórico da árvore',
-  hypothesisClose: 'Tirar a hipótese da lista de Mistérios',
-  hypothesisFailure: 'A ficha mudou, mas a hipótese continua em Mistérios. Tente descartar por lá.',
+  hypothesisClose: 'Tirar a hipótese da lista de Dúvidas',
+  hypothesisFailure: 'A ficha mudou, mas a hipótese continua em Dúvidas. Tente descartar por lá.',
   hypothesisHint:
-    'A hipótese sai da lista de Mistérios. Quem enviou recebe um aviso. Dá para desfazer no Histórico da árvore.',
+    'A hipótese sai da lista de Dúvidas. Quem enviou recebe um aviso. Dá para desfazer no Histórico da árvore.',
   loading: 'Carregando…',
   name: 'Nome completo',
   nameMissing: 'Escreva o nome.',

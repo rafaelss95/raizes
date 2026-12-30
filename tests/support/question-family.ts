@@ -2,7 +2,7 @@ import type { Family, Hypothesis, Person } from '#source/client/family/family-ty
 import { Proof } from '#source/client/family/family-types';
 import { sceneFamily } from '#tests/support/scene-family';
 
-export const mysteryHypothesis: Hypothesis = {
+export const questionHypothesis: Hypothesis = {
   badge: 'Clue',
   bodyHtml: '<p>Seen in <b>a list</b></p>',
   branch: 'Lago',
@@ -31,14 +31,14 @@ const elder: Person = {
 const ancestress: Person = { ...base, id: 'ancestress', isDeceased: false, name: 'Julia Serra' };
 const cousin: Person = { ...base, id: 'cousin', isCollateral: true, name: 'Lia Vale' };
 const alone: Hypothesis = {
-  ...mysteryHypothesis,
+  ...questionHypothesis,
   id: 'alone',
   isClue: false,
   personIds: [],
   title: 'Who was Rui?',
 };
 
-export function mysteryFamily(
+export function questionFamily(
   ofGrandfather: Partial<Person> = {},
   ofFather: Partial<Person> = {},
 ): Family {
@@ -61,7 +61,7 @@ export function mysteryFamily(
   return {
     ...sceneFamily,
     documents: [],
-    hypotheses: [mysteryHypothesis, alone],
+    hypotheses: [questionHypothesis, alone],
     people: [people, elder, ancestress, cousin].flat(),
     places: {
       ...sceneFamily.places,

@@ -19,11 +19,11 @@ import { familyOrNull } from '#source/client/family/family-file';
 import { isGuest } from '#source/client/family/family-store';
 import { startKinshipDialog } from '#source/client/kinship-dialog/kinship-dialog';
 import { startFallingLeaves } from '#source/client/motion/falling-leaves';
-import { startMysteries } from '#source/client/mysteries/mysteries-dialog';
 import { startNotifications } from '#source/client/notifications/notifications-dialog';
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import { renderPanel, selectPerson, startPersonPanel } from '#source/client/panel/person-panel';
+import { startQuestions } from '#source/client/questions/questions-dialog';
 import { startBook } from '#source/client/scenes/book/book-dialog';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
 import { startJourney } from '#source/client/scenes/journey/journey-dialog';
@@ -172,7 +172,7 @@ function startFamilyWindows(): void {
   startDates();
   startBook();
   startExport();
-  startMysteries();
+  startQuestions();
   startStories();
   if (!isGuest()) {
     startNotifications();

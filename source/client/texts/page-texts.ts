@@ -1,6 +1,6 @@
 import { LinkLevel } from '#source/client/family/link-level';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
-import { mysteriesTexts } from '#source/client/texts/mysteries-texts';
+import { questionsTexts } from '#source/client/texts/questions-texts';
 import { storiesTexts } from '#source/client/texts/stories-texts';
 
 export const pageCopy = {
@@ -99,7 +99,6 @@ export const pageCopy = {
   minusSign: '−',
   modernText: 'Em português de hoje',
   mouseHint: 'Clique com o botão direito para mais opções.',
-  mysteries: mysteriesTexts.title,
   nameExample: 'Ex.: Ana Moreira',
   nextSheet: 'Próxima folha',
   noFilters: 'Não há filtros nesta visualização.',
@@ -109,6 +108,7 @@ export const pageCopy = {
   plusSign: '+',
   previousSheet: 'Folha anterior',
   questionMark: '?',
+  questions: questionsTexts.title,
   reach: 'Alcance',
   reachComplete: 'Família completa',
   reachCompleteTerm: 'Família completa:',

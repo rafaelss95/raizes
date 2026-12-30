@@ -1,15 +1,15 @@
-import type { Gap } from '#source/client/mysteries/gaps';
-import type { Period } from '#source/client/mysteries/period';
+import type { Gap } from '#source/client/questions/gaps';
+import type { Period } from '#source/client/questions/period';
 import { family, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { childIds, partnerIds } from '#source/client/family/relatives';
-import { GapKind } from '#source/client/mysteries/gap-kind';
-import { deceasedIds } from '#source/client/mysteries/gaps';
-import { isExact } from '#source/client/mysteries/period';
-import { birthPeriod, deathPeriod, marriagePeriod } from '#source/client/mysteries/periods';
-import { RecordKind, RecordOffice } from '#source/client/mysteries/record-kinds';
+import { GapKind } from '#source/client/questions/gap-kind';
+import { deceasedIds } from '#source/client/questions/gaps';
+import { isExact } from '#source/client/questions/period';
+import { birthPeriod, deathPeriod, marriagePeriod } from '#source/client/questions/periods';
+import { RecordKind, RecordOffice } from '#source/client/questions/record-kinds';
 import { placeIn } from '#source/client/scenes/timeline/timeline-facts';
-import { mysteriesTexts } from '#source/client/texts/mysteries-texts';
+import { questionsTexts } from '#source/client/texts/questions-texts';
 
 const BRAZILIAN_CIVIL_YEAR = 1889;
 const CIVIL_ONLY_YEAR = 1940;
@@ -17,9 +17,9 @@ const LONGEST_PERIOD = 85;
 const MAXIMUM_ROUTE_COUNT = 4;
 const PORTUGUESE_CIVIL_YEAR = 1911;
 const documentKinds = {
-  [RecordOffice.BOTH]: [mysteriesTexts.baptism, mysteriesTexts.birth],
-  [RecordOffice.CHURCH]: [mysteriesTexts.baptism],
-  [RecordOffice.CIVIL]: [mysteriesTexts.birth],
+  [RecordOffice.BOTH]: [questionsTexts.baptism, questionsTexts.birth],
+  [RecordOffice.CHURCH]: [questionsTexts.baptism],
+  [RecordOffice.CIVIL]: [questionsTexts.birth],
 } satisfies Record<RecordOffice, ReadonlyArray<string>>;
 const parentRecords = [RecordKind.BIRTH, RecordKind.MARRIAGE, RecordKind.DEATH];
 const recordsOfGap = {
@@ -98,7 +98,7 @@ function isSeen(id: string, kind: RecordKind): boolean {
 }
 
 function officeOf(place: string, period: Period | null): RecordOffice {
-  const isPortuguese = place.endsWith(mysteriesTexts.portugal);
+  const isPortuguese = place.endsWith(questionsTexts.portugal);
   const civilYear = isPortuguese ? PORTUGUESE_CIVIL_YEAR : BRAZILIAN_CIVIL_YEAR;
   if (period != null && period.to < civilYear) {
     return RecordOffice.CHURCH;
@@ -111,7 +111,7 @@ function firstPlace(places: ReadonlyArray<string>): string {
 }
 
 function plainPlace(text: string): string {
-  return placeIn(text).replace(mysteriesTexts.placeStartPattern, '');
+  return placeIn(text).replace(questionsTexts.placeStartPattern, '');
 }
 
 function recordOf(id: string, kind: RecordKind): RecordTrace {

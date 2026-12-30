@@ -18,15 +18,16 @@ const familyWindows = new Set([
 ]);
 const names = new Map<string, WindowName>([
   ['documents', WindowName.SOURCES],
-  ['hypotheses', WindowName.MYSTERIES],
-  ['research', WindowName.MYSTERIES],
+  ['hypotheses', WindowName.QUESTIONS],
+  ['mysteries', WindowName.QUESTIONS],
+  ['research', WindowName.QUESTIONS],
   ...Object.values(WindowName).map((name) => [name, name] as const),
 ]);
 const checks = new Map<WindowName, ValueCheck>([
   [WindowName.DOCUMENT, (value): boolean => family().documents.some(({ id }) => id === value)],
   [WindowName.EDIT, isOptionalPerson],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
-  [WindowName.MYSTERIES, isOptionalId],
+  [WindowName.QUESTIONS, isOptionalId],
   [WindowName.KINSHIP, (value): boolean => value.length === 0 || isKinshipPair(value)],
   [
     WindowName.STORIES,

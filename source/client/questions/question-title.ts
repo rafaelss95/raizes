@@ -1,25 +1,25 @@
 import type { Person } from '#source/client/family/family-types';
-import type { Gap } from '#source/client/mysteries/gaps';
-import type { SearchRoute } from '#source/client/mysteries/search-routes';
+import type { Gap } from '#source/client/questions/gaps';
+import type { SearchRoute } from '#source/client/questions/search-routes';
 import { personOf } from '#source/client/family/family-store';
 import { byGender, childIds, partnerIds } from '#source/client/family/relatives';
-import { GapKind } from '#source/client/mysteries/gap-kind';
-import { deceasedIds } from '#source/client/mysteries/gaps';
-import { isExact } from '#source/client/mysteries/period';
-import { collectionsAt } from '#source/client/mysteries/search-routes';
+import { GapKind } from '#source/client/questions/gap-kind';
+import { deceasedIds } from '#source/client/questions/gaps';
+import { isExact } from '#source/client/questions/period';
+import { collectionsAt } from '#source/client/questions/search-routes';
 import {
   childWords,
   factQuestionText,
   gapTexts,
   guessedPlaceText,
-  mysteriesTexts,
+  questionsTexts,
   officeTexts,
   parentageQuestionText,
   periodText,
   recordReasons,
   recordText,
   unprovenText,
-} from '#source/client/texts/mysteries-texts';
+} from '#source/client/texts/questions-texts';
 
 const nameList = new Intl.ListFormat('pt-BR');
 
@@ -30,23 +30,23 @@ export function gapText({ isUnproven, kind }: Gap): string {
 export function knownFacts(person: Person): ReadonlyArray<KnownFact> {
   const { baptism = '', birth = '', death = '', father, id, marriage = '', mother } = person;
   return [
-    { label: mysteriesTexts.birth, text: birth },
-    { label: mysteriesTexts.baptism, text: baptism },
-    { label: mysteriesTexts.marriage, text: marriage },
-    { label: mysteriesTexts.death, text: death },
-    { label: mysteriesTexts.parents, text: namesOf([father, mother]) },
-    { label: mysteriesTexts.partner, text: namesOf(partnerIds(id)) },
-    { label: mysteriesTexts.children, text: namesOf(childIds(id)) },
+    { label: questionsTexts.birth, text: birth },
+    { label: questionsTexts.baptism, text: baptism },
+    { label: questionsTexts.marriage, text: marriage },
+    { label: questionsTexts.death, text: death },
+    { label: questionsTexts.parents, text: namesOf([father, mother]) },
+    { label: questionsTexts.partner, text: namesOf(partnerIds(id)) },
+    { label: questionsTexts.children, text: namesOf(childIds(id)) },
   ].filter(({ text }) => text.length > 0);
 }
 
-export function mysteryQuestion(
+export function questionTitle(
   { father, id, mother, name }: Person,
   gaps: ReadonlyArray<Gap>,
 ): string {
   const [main] = gaps;
   if (main == null) {
-    return mysteriesTexts.anythingElse(name);
+    return questionsTexts.anythingElse(name);
   } else if (main.kind === GapKind.PARENTAGE) {
     const parents = [father, mother];
     const hasLivingParent = deceasedIds(parents).length < parents.length;

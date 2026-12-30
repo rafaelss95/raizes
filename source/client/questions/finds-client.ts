@@ -12,7 +12,7 @@ export async function loadFinds(): Promise<LoadedFinds> {
 }
 
 export async function sendFind(
-  mysteryId: string,
+  questionId: string,
   files: ReadonlyArray<File>,
   message: string,
 ): Promise<string | null> {
@@ -27,7 +27,10 @@ export async function sendFind(
       sentFiles.push(sentFile);
     }
     const fields = { [wireFields.files]: sentFiles, [wireFields.message]: message };
-    const { failure } = await callApi(`${RESEARCH_PATH}/${mysteryId}`, jsonOptions('POST', fields));
+    const { failure } = await callApi(
+      `${RESEARCH_PATH}/${questionId}`,
+      jsonOptions('POST', fields),
+    );
     return failure;
   } catch {
     return apiTexts.failure;
@@ -39,7 +42,7 @@ function findFrom(entry: unknown): Find {
     createdAt: textAt(entry, 'createdAt'),
     files: listAt(entry, wireFields.files).map((file) => fileFrom(file)),
     message: textAt(entry, wireFields.message),
-    mysteryId: textAt(entry, 'branchId'),
+    questionId: textAt(entry, 'branchId'),
   };
 }
 
@@ -47,7 +50,7 @@ export type Find = {
   createdAt: string;
   files: ReadonlyArray<SentFile>;
   message: string;
-  mysteryId: string;
+  questionId: string;
 };
 
 type LoadedFinds = { failure: string | null; finds: ReadonlyArray<Find> };

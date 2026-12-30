@@ -17,7 +17,7 @@ const HYPOTHESIS_COUNT = 2;
 
 beforeEach(() => {
   startSampleControls();
-  pageAction('openMysteries')('grandfather');
+  pageAction('openQuestions')('grandfather');
 });
 
 function chooseCorrection(): void {
@@ -36,7 +36,7 @@ async function send(): Promise<void> {
 
 test('opens the review of a hypothesis from its row', () => {
   openRow('outside');
-  expect(controlOf('mysteries-modal').hidden).toBe(true);
+  expect(controlOf('questions-modal').hidden).toBe(true);
   expect(controlOf('hypothesis-modal').hidden).toBe(false);
   expect(controlOf('hypothesis-name').textContent).toBe('Is Gil a cousin?');
   expect(controlOf('hypothesis-branch').textContent).toBe('Lago');
@@ -74,7 +74,7 @@ test('sends an approval without details', async () => {
     tipo: 'hipotese',
   });
   expect(controlOf('hypothesis-modal').hidden).toBe(true);
-  expect(controlOf('mysteries-modal').hidden).toBe(false);
+  expect(controlOf('questions-modal').hidden).toBe(false);
   expect(controlOf('toast').textContent).toBe(hypothesisCopy.sent);
 });
 
@@ -93,21 +93,21 @@ test('asks for the name and the details of a correction', async () => {
 test('returns to the list and asks before it discards', () => {
   openRow('outside');
   controlOf('hypothesis-cancel').click();
-  expect(controlOf('mysteries-modal').hidden).toBe(false);
+  expect(controlOf('questions-modal').hidden).toBe(false);
   openRow('outside');
   controlOf('hypothesis-message').value = 'A story';
   pressPageKey('Escape');
   expect(controlOf('confirm-modal').hidden).toBe(false);
   controlOf('confirm-discard').click();
   expect(controlOf('hypothesis-modal').hidden).toBe(true);
-  expect(controlOf('mysteries-modal').hidden).toBe(false);
+  expect(controlOf('questions-modal').hidden).toBe(false);
 });
 
 test('closes with Escape back to the list and to its button', () => {
   openRow('outside');
   pressPageKey('Escape');
   expect(controlOf('hypothesis-modal').hidden).toBe(true);
-  expect(controlOf('mysteries-modal').hidden).toBe(false);
+  expect(controlOf('questions-modal').hidden).toBe(false);
   expect(FakeElement.focused).toBe(controlsMatching('.hypothesis-button').at(0));
 });
 
@@ -127,12 +127,12 @@ test('goes back to the page when the review did not come from the list', () => {
   showWindows(new Map([[WindowName.HYPOTHESIS, 'outside']]));
   expect(controlOf('hypothesis-modal').hidden).toBe(false);
   controlOf('hypothesis-cancel').click();
-  expect(controlOf('mysteries-modal').hidden).toBe(true);
+  expect(controlOf('questions-modal').hidden).toBe(true);
 });
 
 test('leaves the list closed when the address goes back past it', () => {
   openRow('outside');
   showWindows(new Map());
   expect(controlOf('hypothesis-modal').hidden).toBe(true);
-  expect(controlOf('mysteries-modal').hidden).toBe(true);
+  expect(controlOf('questions-modal').hidden).toBe(true);
 });

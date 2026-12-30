@@ -1,0 +1,239 @@
+import type { Hypothesis } from '#source/client/family/family-types';
+import type { Find } from '#source/client/questions/finds-client';
+import type { Question } from '#source/client/questions/questions';
+import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
+import { familySideColor } from '#source/client/family/family-side';
+import { findPerson, isGuest } from '#source/client/family/family-store';
+import { initials } from '#source/client/family/names';
+import { escapedHtml } from '#source/client/page/dom';
+import { agentPrompt, documentsAbout, documentStem } from '#source/client/questions/agent-prompt';
+import { QuestionSection, questionSections } from '#source/client/questions/question-section';
+import { gapText, knownFacts, routeText } from '#source/client/questions/question-title';
+import { BACK_ICON, CLIP_ICON, fileHtml } from '#source/client/suggestions/suggestions-markup';
+import { fullMomentText } from '#source/client/texts/moment-texts';
+import {
+  hypothesisCountText,
+  missingText,
+  questionsTexts,
+  sectionTexts,
+} from '#source/client/texts/questions-texts';
+
+export enum QuestionTab {
+  OPEN = 'open',
+  WAITING = 'waiting',
+}
+
+const EXAMPLE_BOOK = 7;
+const EXAMPLE_SHEET = 56;
+const MAXIMUM_NOTE_LENGTH = 500;
+const SEE_QUESTIONS_ACTION = `<button class="button" data-tab="${QuestionTab.OPEN}" type="button">${questionsTexts.seeQuestions}</button>`;
+
+export function findFormHtml(): string {
+  return `<form class="sheet-foot" data-element="find-form" novalidate><label class="file-choice">${CLIP_ICON}<span data-element="find-file-names">${questionsTexts.attach}</span><input accept="image/*,application/pdf" data-element="find-files" multiple type="file" /></label><label for="find-note">${questionsTexts.noteLabel}</label><textarea aria-describedby="find-hint" class="ui-textarea" data-element="find-note" id="find-note" maxlength="${String(MAXIMUM_NOTE_LENGTH)}" placeholder="${questionsTexts.noteExample(EXAMPLE_BOOK, EXAMPLE_SHEET)}"></textarea><p aria-live="polite" class="hint" data-element="find-hint" id="find-hint">${questionsTexts.findHint}</p><button class="button" data-cancel type="button">${questionsTexts.cancel}</button><button class="button primary" data-element="find-send" type="submit">${questionsTexts.send}</button></form>`;
+}
+
+export function listTitleHtml(): string {
+  return `<h2>${questionsTexts.title}</h2>`;
+}
+
+export function questionsMessageHtml(text: string, canRetry: boolean): string {
+  const retry = canRetry
+    ? `<button class="button" data-retry type="button">${questionsTexts.retry}</button>`
+    : '';
+  return `<div class="sheet-message"><p>${escapedHtml(text)}</p>${retry}</div>`;
+}
+
+export function questionActionsHtml(finds: ReadonlyArray<Find>): string {
+  const text = finds.length === 0 ? questionsTexts.found : questionsTexts.foundMore;
+  return `<div class="sheet-foot"><button class="button primary" data-copy type="button">${questionsTexts.copy}</button><button class="button" data-found type="button">${text}</button></div>`;
+}
+
+export function questionHtml(question: Question): string {
+  const { gaps, hypotheses, personId, title } = question;
+  const person = findPerson(personId);
+  const facts = person == null ? [] : knownFacts(person);
+  const documents = documentsAbout(personId).map((document) => documentStem(document.title));
+  return [
+    `<h3 class="question-title">${escapedHtml(title)}</h3>`,
+    gaps.length === 0
+      ? ''
+      : `<p class="hint">${escapedHtml(missingText(gaps.map((gap) => gapText(gap))))}</p>`,
+    sectionHtml(
+      questionsTexts.known,
+      facts.length === 0
+        ? ''
+        : `<dl class="question-facts">${facts.map(({ label, text }) => `<div><dt>${label}</dt><dd>${escapedHtml(text)}</dd></div>`).join('')}</dl>`,
+    ),
+    sectionHtml(
+      questionsTexts.hypotheses,
+      hypotheses.length === 0
+        ? ''
+        : `<div>${hypotheses.map((hypothesis) => hypothesisHtml(hypothesis)).join('')}</div><p class="hint">${questionsTexts.hypothesesHint}</p>`,
+    ),
+    personId == null ? '' : sectionHtml(questionsTexts.where, routesHtml(question)),
+    sectionHtml(questionsTexts.notes, textListHtml(person?.notes ?? [])),
+    sectionHtml(questionsTexts.consulted, textListHtml(documents)),
+    '<div data-element="question-private"></div>',
+  ].join('');
+}
+
+export function kindSelectHtml(
+  questions: ReadonlyArray<Question>,
+  chosen: QuestionSection | null,
+): string {
+  const options = questionSections.flatMap((section) => {
+    const count = countIn(questions, section);
+    const text = `${sectionTexts[section]} (${String(count)})`;
+    return count === 0 ? [] : [optionHtml(section, text, section === chosen)];
+  });
+  const everyText = `${questionsTexts.everyKind} (${String(questions.length)})`;
+  return options.length <= 1
+    ? ''
+    : `<div class="question-kind"><select aria-label="${questionsTexts.kindLabel}" data-element="question-kind">${optionHtml('', everyText, chosen == null)}${options.join('')}</select></div>`;
+}
+
+export function questionListHtml(
+  questions: ReadonlyArray<Question>,
+  chosen: QuestionSection | null = null,
+): string {
+  if (questions.length === 0) {
+    return emptyListHtml({
+      drawing: EmptyDrawing.QUESTION,
+      hint: questionsTexts.emptyQuestionsHint,
+      title: questionsTexts.emptyQuestions,
+    });
+  }
+  if (chosen != null) {
+    return rowsHtml(questions.filter(({ section }) => section === chosen));
+  }
+  return questionSections
+    .map((section) => {
+      const listed = questions.filter((question) => question.section === section);
+      return listed.length === 0
+        ? ''
+        : `<section class="question-section"><h3>${sectionTexts[section]} <small>${String(listed.length)}</small></h3>${rowsHtml(listed)}</section>`;
+    })
+    .join('');
+}
+
+export function questionTabsHtml(chosen: QuestionTab, counts: Record<QuestionTab, number>): string {
+  const texts = {
+    [QuestionTab.OPEN]: questionsTexts.tabOpen,
+    [QuestionTab.WAITING]: questionsTexts.tabWaiting,
+  } satisfies Record<QuestionTab, string>;
+  const buttons = Object.values(QuestionTab).map(
+    (tab) =>
+      `<button aria-pressed="${String(tab === chosen)}" data-tab="${tab}" type="button">${texts[tab]} ${String(counts[tab])}</button>`,
+  );
+  return `<div aria-label="${questionsTexts.tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>`;
+}
+
+export function questionTitleHtml(): string {
+  return `<button class="suggestions-back" data-back type="button">${BACK_ICON}${questionsTexts.title}</button>`;
+}
+
+export function privateHtml(question: Question, finds: ReadonlyArray<Find>): string {
+  const prompt = `<p class="agent-prompt" data-element="agent-prompt">${escapedHtml(agentPrompt(question))}</p>`;
+  return `${findsHtml(finds)}${sectionHtml(questionsTexts.agentTitle, prompt)}`;
+}
+
+export function waitingListHtml(questions: ReadonlyArray<Question>): string {
+  if (questions.length === 0) {
+    return emptyListHtml({
+      action: SEE_QUESTIONS_ACTION,
+      drawing: EmptyDrawing.LETTER,
+      hint: questionsTexts.emptyWaitingHint,
+      title: questionsTexts.emptyWaiting,
+    });
+  }
+  const status = `<span class="suggestion-status">${questionsTexts.waitingCheck}</span>`;
+  return `<ul class="suggestion-rows">${questions.map((question) => rowHtml(question, status)).join('')}</ul>`;
+}
+
+function badgeHtml({ badge, isClue }: Hypothesis): string {
+  return `<span class="badge-corner"><span class="${isClue ? 'badge warning' : 'badge'}">${badge}</span></span>`;
+}
+
+function countIn(questions: ReadonlyArray<Question>, section: QuestionSection): number {
+  return questions.filter((question) => question.section === section).length;
+}
+
+function findHtml({ createdAt, files, message }: Find): string {
+  const text = message.length === 0 ? '' : `<p>${escapedHtml(message)}</p>`;
+  return `<li><time datetime="${escapedHtml(createdAt)}">${fullMomentText(createdAt) ?? ''}</time>${text}${files.map((file) => fileHtml(file)).join('')}</li>`;
+}
+
+function findsHtml(finds: ReadonlyArray<Find>): string {
+  const steps = [
+    stepHtml(true, questionsTexts.saved, ''),
+    stepHtml(false, questionsTexts.inTree, questionsTexts.inTreeDetail),
+  ];
+  return sectionHtml(
+    questionsTexts.sentTitle,
+    finds.length === 0
+      ? ''
+      : `<ol class="find-steps">${steps.join('')}</ol><ul class="suggestion-events">${finds.map((find) => findHtml(find)).join('')}</ul>`,
+  );
+}
+
+function hypothesisHtml(hypothesis: Hypothesis): string {
+  const { bodyHtml, id, title } = hypothesis;
+  const [rowClass, titleHtml] = isGuest()
+    ? ['row', `<span>${title}</span>`]
+    : [
+        'row hypothesis',
+        `<button aria-haspopup="dialog" class="hypothesis-button" data-hypothesis-id="${id}" type="button">${title}</button>`,
+      ];
+  return `<div class="${rowClass}"><div><div class="row-title">${titleHtml}${badgeHtml(hypothesis)}</div>${bodyHtml}</div></div>`;
+}
+
+function optionHtml(value: string, text: string, isSelected: boolean): string {
+  return `<option${isSelected ? ' selected' : ''} value="${value}">${text}</option>`;
+}
+
+function rowHtml(question: Question, status: string): string {
+  const { gaps, hypotheses, id, personId, section, title } = question;
+  const person = findPerson(personId);
+  const [, ...others] = gaps;
+  const details = [
+    others.length === 0 ? '' : missingText(others.map((gap) => gapText(gap))),
+    hypotheses.length === 0 || section === QuestionSection.HYPOTHESES
+      ? ''
+      : hypothesisCountText(hypotheses.length),
+  ].filter((text) => text.length > 0);
+  const color = person == null ? 'var(--neutral)' : familySideColor(person.id);
+  const small = details.map((text) => `<small>${escapedHtml(text)}</small>`).join('');
+  return `<li><button class="suggestion-row" data-question-id="${escapedHtml(id)}" type="button"><span aria-hidden="true" class="question-letters" style="--color:${color}">${person == null ? '?' : escapedHtml(initials(person.name))}</span><span><b>${escapedHtml(title)}</b>${small}${status}</span></button></li>`;
+}
+
+function routesHtml(question: Question): string {
+  const routes = question.routes.map((route) => {
+    const { collections, reason, title, where } = routeText(route);
+    const shelf = collections.length === 0 ? '' : `<p>${escapedHtml(collections)}</p>`;
+    return `<li><b>${escapedHtml(title)}</b><p>${escapedHtml(where)}</p>${shelf}<p class="hint">${reason}</p></li>`;
+  });
+  return routes.length === 0
+    ? `<p class="hint">${questionsTexts.withoutClue}</p>`
+    : `<ul class="question-routes">${routes.join('')}</ul><p class="hint">${questionsTexts.whereHint}</p>`;
+}
+
+function rowsHtml(questions: ReadonlyArray<Question>): string {
+  return `<ul class="suggestion-rows">${questions.map((question) => rowHtml(question, '')).join('')}</ul>`;
+}
+
+function sectionHtml(title: string, html: string): string {
+  return html.length === 0
+    ? ''
+    : `<section class="suggestion-section"><h3>${title}</h3>${html}</section>`;
+}
+
+function stepHtml(isDone: boolean, label: string, detail: string): string {
+  const small = detail.length === 0 ? '' : `<small>${detail}</small>`;
+  return `<li data-done="${String(isDone)}"><span>${label}${small}</span></li>`;
+}
+
+function textListHtml(texts: ReadonlyArray<string>): string {
+  return texts.length === 0
+    ? ''
+    : `<ul class="question-texts">${texts.map((text) => `<li>${escapedHtml(text)}</li>`).join('')}</ul>`;
+}

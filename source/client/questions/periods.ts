@@ -1,9 +1,9 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
-import type { Period } from '#source/client/mysteries/period';
+import type { Period } from '#source/client/questions/period';
 import { personOf } from '#source/client/family/family-store';
 import { childIds, partnerIds } from '#source/client/family/relatives';
 import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
-import { mysteriesTexts } from '#source/client/texts/mysteries-texts';
+import { questionsTexts } from '#source/client/texts/questions-texts';
 
 const APPROXIMATE_YEARS = 2;
 const FIRST_CHILD_AGE = 16;
@@ -19,7 +19,7 @@ export function birthPeriod(id: string): Period | null {
   if (date != null) {
     return datePeriod(date);
   }
-  const [, year] = mysteriesTexts.aroundPattern.exec(birth ?? '') ?? [];
+  const [, year] = questionsTexts.aroundPattern.exec(birth ?? '') ?? [];
   if (year != null) {
     return aroundYear(numberFrom(year));
   }
@@ -41,7 +41,7 @@ export function deathPeriod(id: string): Period | null {
     return datePeriod(date);
   }
   const children = childPeriods(id);
-  const [, limit] = mysteriesTexts.beforePattern.exec(death) ?? [];
+  const [, limit] = questionsTexts.beforePattern.exec(death) ?? [];
   if (limit != null) {
     const to = numberFrom(limit);
     return { from: Math.min(to, children?.last ?? to - YEARS_WITHOUT_START), to };

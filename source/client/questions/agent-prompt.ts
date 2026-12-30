@@ -1,20 +1,20 @@
 import type { FamilyDocument, Hypothesis } from '#source/client/family/family-types';
 import type { TextCheck } from '#source/client/guest/private-texts';
-import type { Mystery } from '#source/client/mysteries/mysteries';
+import type { Question } from '#source/client/questions/questions';
 import { family, findPerson, personOf } from '#source/client/family/family-store';
 import { searchedNames } from '#source/client/family/names';
 import { childIds, partnerIds } from '#source/client/family/relatives';
 import { privateTextCheck } from '#source/client/guest/private-texts';
-import { deceasedIds } from '#source/client/mysteries/gaps';
-import { gapText, knownFacts, routeText } from '#source/client/mysteries/mystery-question';
 import { plainHtml } from '#source/client/page/plain-html';
+import { deceasedIds } from '#source/client/questions/gaps';
+import { gapText, knownFacts, routeText } from '#source/client/questions/question-title';
 import { agentPromptText } from '#source/client/texts/agent-prompt-text';
 
 const SENTENCE_END_PATTERN = /[.!?]$/u;
 const SHEET_PATTERN = /, (?:folha|imagem) .*$/u;
 const SITE_START = 'https://';
 
-export function agentPrompt({ gaps, hypotheses, personId, question, routes }: Mystery): string {
+export function agentPrompt({ gaps, hypotheses, personId, routes, title }: Question): string {
   const isPrivate = privateTextCheck(family());
   const person = findPerson(personId);
   return agentPromptText({
@@ -27,11 +27,11 @@ export function agentPrompt({ gaps, hypotheses, personId, question, routes }: My
     missing: gaps.map((gap) => gapText(gap)),
     names: personId == null ? [] : namesToTry(personId),
     notes: openTexts(person?.notes ?? [], isPrivate),
-    question,
+    question: title,
     routes: routes.map((route) => {
-      const { collections, reason, title, where } = routeText(route);
+      const { collections, reason, title: record, where } = routeText(route);
       const shelf = collections.length === 0 ? '' : ` ${collections}.`;
-      return `${title}: ${where}.${shelf} ${reason}`;
+      return `${record}: ${where}.${shelf} ${reason}`;
     }),
   });
 }

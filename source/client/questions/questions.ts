@@ -1,29 +1,29 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { FamilyUpdate, Hypothesis, Person } from '#source/client/family/family-types';
-import type { Gap } from '#source/client/mysteries/gaps';
-import type { SearchRoute } from '#source/client/mysteries/search-routes';
+import type { Gap } from '#source/client/questions/gaps';
+import type { SearchRoute } from '#source/client/questions/search-routes';
 import { family, findPerson } from '#source/client/family/family-store';
 import { ancestorDepths } from '#source/client/family/relatives';
-import { GapKind } from '#source/client/mysteries/gap-kind';
-import { gapsOf } from '#source/client/mysteries/gaps';
-import { mysteryQuestion } from '#source/client/mysteries/mystery-question';
-import { MysterySection } from '#source/client/mysteries/mystery-section';
-import { searchRoutes } from '#source/client/mysteries/search-routes';
+import { GapKind } from '#source/client/questions/gap-kind';
+import { gapsOf } from '#source/client/questions/gaps';
+import { QuestionSection } from '#source/client/questions/question-section';
+import { questionTitle } from '#source/client/questions/question-title';
+import { searchRoutes } from '#source/client/questions/search-routes';
 
 const sectionOfGap = {
-  [GapKind.BIRTH]: MysterySection.FACTS,
-  [GapKind.DEATH]: MysterySection.FACTS,
-  [GapKind.FATHER]: MysterySection.PARENTS,
-  [GapKind.MARRIAGE]: MysterySection.FACTS,
-  [GapKind.MOTHER]: MysterySection.PARENTS,
-  [GapKind.PARENTAGE]: MysterySection.PARENTAGE,
-  [GapKind.PARENTS]: MysterySection.PARENTS,
-} satisfies Record<GapKind, MysterySection>;
+  [GapKind.BIRTH]: QuestionSection.FACTS,
+  [GapKind.DEATH]: QuestionSection.FACTS,
+  [GapKind.FATHER]: QuestionSection.PARENTS,
+  [GapKind.MARRIAGE]: QuestionSection.FACTS,
+  [GapKind.MOTHER]: QuestionSection.PARENTS,
+  [GapKind.PARENTAGE]: QuestionSection.PARENTAGE,
+  [GapKind.PARENTS]: QuestionSection.PARENTS,
+} satisfies Record<GapKind, QuestionSection>;
 
-export function isStillWaiting(mysteryId: string, sentAt: string): boolean {
+export function isStillWaiting(questionId: string, sentAt: string): boolean {
   const { hypotheses, updates = [] } = family();
-  const hypothesis = hypotheses.find(({ id }) => id === mysteryId);
-  const subjects = new Set([mysteryId, ...(hypothesis?.personIds ?? [])]);
+  const hypothesis = hypotheses.find(({ id }) => id === questionId);
+  const subjects = new Set([questionId, ...(hypothesis?.personIds ?? [])]);
   return !updates.some(
     (update) =>
       momentOf(update.createdAt) > momentOf(sentAt) &&
@@ -31,12 +31,12 @@ export function isStillWaiting(mysteryId: string, sentAt: string): boolean {
   );
 }
 
-export function mysteries(): ReadonlyArray<Mystery> {
+export function questions(): ReadonlyArray<Question> {
   const { hypotheses, people, startPersonId } = family();
   const depths = ancestorDepths(startPersonId);
   const ofPeople = people
     .flatMap((person) =>
-      isSearched(person) && gapsOf(person).length > 0 ? [mysteryOf(person)] : [],
+      isSearched(person) && gapsOf(person).length > 0 ? [questionOf(person)] : [],
     )
     .toSorted(
       (one, other) =>
@@ -46,18 +46,18 @@ export function mysteries(): ReadonlyArray<Mystery> {
   const alone = hypotheses.flatMap((hypothesis) =>
     (hypothesis.personIds ?? []).some((id) => answered.has(id))
       ? []
-      : [hypothesisMystery(hypothesis)],
+      : [hypothesisQuestion(hypothesis)],
   );
   return [ofPeople, alone].flat();
 }
 
-export function mysteryFor(id: string): Mystery | null {
+export function questionFor(id: string): Question | null {
   const { hypotheses, people } = family();
   const linkedIds = hypotheses.find((hypothesis) => hypothesis.id === id)?.personIds ?? [];
-  const listed = mysteries();
+  const listed = questions();
   const found =
-    listed.find((mystery) => mystery.id === id) ??
-    listed.find((mystery) => linkedIds.includes(mystery.id));
+    listed.find((question) => question.id === id) ??
+    listed.find((question) => linkedIds.includes(question.id));
   if (found != null) {
     return found;
   }
@@ -68,28 +68,28 @@ export function mysteryFor(id: string): Mystery | null {
   ]
     .flat()
     .find((candidate) => isSearched(candidate));
-  return person == null ? null : mysteryOf(person);
+  return person == null ? null : questionOf(person);
 }
 
-function depthIn(depths: ReadonlyMap<string, number>, { id }: Mystery): number {
+function depthIn(depths: ReadonlyMap<string, number>, { id }: Question): number {
   return depths.get(id) ?? Infinity;
 }
 
-function gapOrder({ gaps }: Mystery): number {
+function gapOrder({ gaps }: Question): number {
   const [main] = gaps;
   return main == null ? 0 : Object.values(GapKind).indexOf(main.kind);
 }
 
-function hypothesisMystery(hypothesis: Hypothesis): Mystery {
+function hypothesisQuestion(hypothesis: Hypothesis): Question {
   const { id, title } = hypothesis;
   return {
     gaps: [],
     hypotheses: [hypothesis],
     id,
     personId: null,
-    question: title,
     routes: [],
-    section: MysterySection.HYPOTHESES,
+    section: QuestionSection.HYPOTHESES,
+    title,
   };
 }
 
@@ -101,7 +101,7 @@ function momentOf(text: string): number {
   return instantOrNull(text)?.getTime() ?? 0;
 }
 
-function mysteryOf(person: Person): Mystery {
+function questionOf(person: Person): Question {
   const { id } = person;
   const gaps = gapsOf(person);
   const hypotheses = family().hypotheses.filter(({ personIds = [] }) => personIds.includes(id));
@@ -112,19 +112,19 @@ function mysteryOf(person: Person): Mystery {
     hypotheses,
     id,
     personId: id,
-    question: mysteryQuestion(person, gaps),
     routes,
-    section: hasClue ? sectionOf(person, gaps) : MysterySection.UNKNOWN,
+    section: hasClue ? sectionOf(person, gaps) : QuestionSection.UNKNOWN,
+    title: questionTitle(person, gaps),
   };
 }
 
-function sectionOf({ id }: Person, gaps: ReadonlyArray<Gap>): MysterySection {
+function sectionOf({ id }: Person, gaps: ReadonlyArray<Gap>): QuestionSection {
   const { startPersonId } = family();
   if (!ancestorDepths(startPersonId).has(id)) {
-    return MysterySection.RELATIVES;
+    return QuestionSection.RELATIVES;
   }
   const [main] = gaps;
-  return main == null ? MysterySection.FACTS : sectionOfGap[main.kind];
+  return main == null ? QuestionSection.FACTS : sectionOfGap[main.kind];
 }
 
 function subjectsOfUpdate({
@@ -143,12 +143,12 @@ function subjectsOfUpdate({
   ].flat();
 }
 
-export type Mystery = {
+export type Question = {
   gaps: ReadonlyArray<Gap>;
   hypotheses: ReadonlyArray<Hypothesis>;
   id: string;
   personId: string | null;
-  question: string;
   routes: ReadonlyArray<SearchRoute>;
-  section: MysterySection;
+  section: QuestionSection;
+  title: string;
 };

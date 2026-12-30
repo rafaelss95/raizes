@@ -8,7 +8,7 @@ import { loadStartPerson } from '#source/client/app/start-person';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { startControls } from '#source/client/controls/start-controls';
 import { setFamily } from '#source/client/family/family-store';
-import { startMysteries } from '#source/client/mysteries/mysteries-dialog';
+import { startQuestions } from '#source/client/questions/questions-dialog';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
 import { sampleHypotheses } from '#tests/support/sample-hypotheses';
@@ -51,7 +51,7 @@ export function startSampleControls({
   const actions = stubbedActions();
   registerPageActions(actions);
   startControls();
-  startMysteries();
+  startQuestions();
   return actions;
 }
 

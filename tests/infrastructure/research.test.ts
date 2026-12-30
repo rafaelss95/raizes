@@ -21,7 +21,7 @@ test('shows the research only to an administrator', async () => {
   expect(listAt(body, 'finds')).toStrictEqual([]);
 });
 
-test('keeps each find of a mystery', async () => {
+test('keeps each find of a question', async () => {
   const store = memoryStore();
   const messages = ['book 7', 'sheet 56'];
   for (const mensagem of messages) {

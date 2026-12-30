@@ -29,17 +29,17 @@ import { SuggestionAction, SuggestionKind, wireFields } from '#source/infrastruc
 
 const APPROVAL: string = SuggestionAction.APPROVE;
 const FORM = 'hypothesis';
-const review: Review = { hypothesis: null, mysteryId: null };
+const review: Review = { hypothesis: null, questionId: null };
 
-export function openHypothesisReview(id: string, mysteryId: string | null = null): void {
+export function openHypothesisReview(id: string, questionId: string | null = null): void {
   const hypothesis = family().hypotheses.find((each) => each.id === id);
   if (hypothesis == null) {
     return;
   }
   const { branch, isClue, title } = hypothesis;
-  Object.assign(review, { hypothesis, mysteryId });
+  Object.assign(review, { hypothesis, questionId });
   openedWindow(WindowName.HYPOTHESIS, id);
-  closeWindow(WindowName.MYSTERIES);
+  closeWindow(WindowName.QUESTIONS);
   elementOf('hypothesis-branch', HTMLElement).textContent = branch;
   elementOf('hypothesis-meaning', HTMLElement).textContent = isClue
     ? hypothesisCopy.outsideTree
@@ -83,11 +83,11 @@ function closeReview(): void {
   reviewDialog().hidden = true;
   closedWindow(WindowName.HYPOTHESIS);
   returnFocus(reviewDialog());
-  if (review.mysteryId != null) {
-    showWindow(WindowName.MYSTERIES, review.mysteryId);
+  if (review.questionId != null) {
+    showWindow(WindowName.QUESTIONS, review.questionId);
     document
       .querySelector<HTMLElement>(
-        `[data-element="mysteries-body"] [data-hypothesis-id="${review.hypothesis?.id ?? ''}"]`,
+        `[data-element="questions-body"] [data-hypothesis-id="${review.hypothesis?.id ?? ''}"]`,
       )
       ?.focus();
   }
@@ -95,7 +95,7 @@ function closeReview(): void {
 }
 
 function leaveForAddress(): void {
-  review.mysteryId = null;
+  review.questionId = null;
   closeReview();
 }
 
@@ -151,4 +151,4 @@ function syncDetailLabel(): void {
     : hypothesisCopy.requiredDetails;
 }
 
-type Review = { hypothesis: Hypothesis | null; mysteryId: string | null };
+type Review = { hypothesis: Hypothesis | null; questionId: string | null };

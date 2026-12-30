@@ -1,6 +1,6 @@
-import type { Find } from '#source/client/mysteries/finds-client';
-import type { Mystery } from '#source/client/mysteries/mysteries';
-import type { MysterySection } from '#source/client/mysteries/mystery-section';
+import type { Find } from '#source/client/questions/finds-client';
+import type { QuestionSection } from '#source/client/questions/question-section';
+import type { Question } from '#source/client/questions/questions';
 import { loadRole } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
@@ -10,29 +10,29 @@ import { isSheetOpen, listenToSheet, showSheet, startSheet } from '#source/clien
 import { isGuest } from '#source/client/family/family-store';
 import { fileRefusal } from '#source/client/forms/attachment-rules';
 import { openHypothesisReview } from '#source/client/forms/hypothesis-form';
-import { agentPrompt } from '#source/client/mysteries/agent-prompt';
-import { loadFinds, sendFind } from '#source/client/mysteries/finds-client';
-import { mysteries, mysteryFor } from '#source/client/mysteries/mysteries';
+import { elementOf } from '#source/client/page/dom';
+import { agentPrompt } from '#source/client/questions/agent-prompt';
+import { loadFinds, sendFind } from '#source/client/questions/finds-client';
+import { questions, questionFor } from '#source/client/questions/questions';
 import {
   findFormHtml,
   kindSelectHtml,
   listTitleHtml,
-  mysteriesMessageHtml,
-  mysteryActionsHtml,
-  mysteryHtml,
-  mysteryListHtml,
-  MysteryTab,
-  mysteryTabsHtml,
-  mysteryTitleHtml,
+  questionsMessageHtml,
+  questionActionsHtml,
+  questionHtml,
+  questionListHtml,
+  QuestionTab,
+  questionTabsHtml,
+  questionTitleHtml,
   privateHtml,
   waitingListHtml,
-} from '#source/client/mysteries/mysteries-markup';
-import { waitingFinds, waitingMysteries } from '#source/client/mysteries/waiting-finds';
-import { elementOf } from '#source/client/page/dom';
-import { mysteriesTexts } from '#source/client/texts/mysteries-texts';
+} from '#source/client/questions/questions-markup';
+import { waitingFinds, waitingQuestions } from '#source/client/questions/waiting-finds';
+import { questionsTexts } from '#source/client/texts/questions-texts';
 
-const sheet = { element: 'mysteries-modal', name: WindowName.MYSTERIES };
-const screen: MysteriesScreen = {
+const sheet = { element: 'questions-modal', name: WindowName.QUESTIONS };
+const screen: QuestionsScreen = {
   failure: null,
   files: [],
   finds: [],
@@ -41,13 +41,13 @@ const screen: MysteriesScreen = {
   isRoleKnown: false,
   kind: null,
   openId: '',
-  tab: MysteryTab.OPEN,
+  tab: QuestionTab.OPEN,
 };
 
-function openMysteries(value = ''): void {
-  screen.tab = MysteryTab.OPEN;
+function openQuestions(value = ''): void {
+  screen.tab = QuestionTab.OPEN;
   screen.kind = kindFrom(value);
-  showMystery(value);
+  showQuestion(value);
   if (screen.isAdministrator) {
     refreshFinds().catch(ignoreFailure);
   } else if (!screen.isRoleKnown && !isGuest()) {
@@ -55,7 +55,7 @@ function openMysteries(value = ''): void {
   }
 }
 
-export function startMysteries(): void {
+export function startQuestions(): void {
   const dialog = elementOf(sheet.element, HTMLElement);
   Object.assign(screen, {
     failure: null,
@@ -64,8 +64,8 @@ export function startMysteries(): void {
     isAdministrator: false,
     isRoleKnown: false,
   });
-  registerPageActions({ openMysteries });
-  startSheet(sheet, openMysteries);
+  registerPageActions({ openQuestions });
+  startSheet(sheet, openQuestions);
   listenToSheet(sheet, pressButton, send);
   dialog.addEventListener('click', ({ target }) => {
     if (target instanceof Element && target.closest('a, button, details') == null) {
@@ -87,7 +87,7 @@ export function startMysteries(): void {
 }
 
 function bodyElement(): HTMLElement {
-  return elementOf('mysteries-body', HTMLElement);
+  return elementOf('questions-body', HTMLElement);
 }
 
 function chooseFiles(files: ReadonlyArray<File>): void {
@@ -96,39 +96,39 @@ function chooseFiles(files: ReadonlyArray<File>): void {
   screen.files = refusals.length === 0 ? files : [];
   elementOf('find-file-names', HTMLElement).textContent =
     screen.files.length === 0
-      ? mysteriesTexts.attach
+      ? questionsTexts.attach
       : screen.files.map(({ name }) => name).join(', ');
-  showHint(firstRefusal ?? mysteriesTexts.findHint, refusals.length > 0);
+  showHint(firstRefusal ?? questionsTexts.findHint, refusals.length > 0);
 }
 
-async function copyPrompt(mystery: Mystery): Promise<void> {
+async function copyPrompt(question: Question): Promise<void> {
   try {
-    await navigator.clipboard.writeText(agentPrompt(mystery));
-    pageAction('showToast')(mysteriesTexts.copied);
+    await navigator.clipboard.writeText(agentPrompt(question));
+    pageAction('showToast')(questionsTexts.copied);
   } catch {
     getSelection()?.selectAllChildren(elementOf('agent-prompt', HTMLElement));
-    pageAction('showToast')(mysteriesTexts.copyFailed);
+    pageAction('showToast')(questionsTexts.copyFailed);
   }
 }
 
 function footElement(): HTMLElement {
-  return elementOf('mysteries-foot', HTMLElement);
+  return elementOf('questions-foot', HTMLElement);
 }
 
 function headElement(): HTMLElement {
-  return elementOf('mysteries-head', HTMLElement);
+  return elementOf('questions-head', HTMLElement);
 }
 
-function kindFrom(value: string): MysterySection | null {
-  const listed = mysteries().map(({ section }) => [section, section] as const);
-  return new Map<string, MysterySection>(listed).get(value) ?? null;
+function kindFrom(value: string): QuestionSection | null {
+  const listed = questions().map(({ section }) => [section, section] as const);
+  return new Map<string, QuestionSection>(listed).get(value) ?? null;
 }
 
 function kindsHtml(): string | null {
   switch (screen.tab) {
-    case MysteryTab.OPEN:
-      return kindSelectHtml(mysteries(), screen.kind);
-    case MysteryTab.WAITING:
+    case QuestionTab.OPEN:
+      return kindSelectHtml(questions(), screen.kind);
+    case QuestionTab.WAITING:
       return null;
   }
 }
@@ -136,12 +136,12 @@ function kindsHtml(): string | null {
 function listBodyHtml(): string {
   const { failure, finds, tab } = screen;
   switch (tab) {
-    case MysteryTab.OPEN:
-      return mysteryListHtml(mysteries(), screen.kind);
-    case MysteryTab.WAITING:
+    case QuestionTab.OPEN:
+      return questionListHtml(questions(), screen.kind);
+    case QuestionTab.WAITING:
       return failure == null
-        ? waitingListHtml(waitingMysteries(finds))
-        : mysteriesMessageHtml(failure, true);
+        ? waitingListHtml(waitingQuestions(finds))
+        : questionsMessageHtml(failure, true);
   }
 }
 
@@ -157,60 +157,60 @@ async function loadAdministrator(): Promise<void> {
 }
 
 function pressButton(button: HTMLButtonElement): void {
-  const { back, hypothesisId, mysteryId, retry, tab } = button.dataset;
-  const chosen = Object.values(MysteryTab).find((each) => each === tab);
+  const { back, hypothesisId, questionId, retry, tab } = button.dataset;
+  const chosen = Object.values(QuestionTab).find((each) => each === tab);
   if (chosen != null) {
     screen.tab = chosen;
     showList();
     tabsElement().querySelector<HTMLElement>(`[data-tab="${chosen}"]`)?.focus();
-  } else if (mysteryId != null) {
-    showMystery(mysteryId);
+  } else if (questionId != null) {
+    showQuestion(questionId);
   } else if (hypothesisId != null) {
     openHypothesisReview(hypothesisId, screen.openId);
   } else if (back != null) {
     showList();
   } else if (retry == null) {
-    pressMysteryButton(button);
+    pressQuestionButton(button);
   } else {
     refreshFinds().catch(ignoreFailure);
   }
 }
 
-function pressMysteryButton({ dataset }: HTMLButtonElement): void {
-  const mystery = mysteryFor(screen.openId);
-  if (mystery == null) {
+function pressQuestionButton({ dataset }: HTMLButtonElement): void {
+  const question = questionFor(screen.openId);
+  if (question == null) {
     return;
   }
   if (dataset.copy != null) {
-    copyPrompt(mystery).catch(ignoreFailure);
+    copyPrompt(question).catch(ignoreFailure);
   } else if (dataset.found != null) {
     screen.files = [];
     footElement().innerHTML = findFormHtml();
   } else if (dataset.cancel != null) {
-    showPrivateParts(mystery);
+    showPrivateParts(question);
   }
 }
 
 async function refreshFinds(): Promise<void> {
   const { failure, finds } = await loadFinds();
   Object.assign(screen, { failure, finds: failure == null ? finds : screen.finds });
-  const mystery = mysteryFor(screen.openId);
+  const question = questionFor(screen.openId);
   if (!isSheetOpen(sheet) || footElement().querySelector('form') != null) {
     return;
   }
-  if (mystery == null) {
+  if (question == null) {
     showTabs();
     refreshWaitingList();
   } else {
-    showPrivateParts(mystery);
+    showPrivateParts(question);
   }
 }
 
 function refreshWaitingList(): void {
   switch (screen.tab) {
-    case MysteryTab.OPEN:
+    case QuestionTab.OPEN:
       break;
-    case MysteryTab.WAITING:
+    case QuestionTab.WAITING:
       showListBody();
   }
 }
@@ -221,15 +221,15 @@ async function send(): Promise<void> {
   if (isBusy) {
     return;
   } else if (files.length === 0 && message.length === 0) {
-    showHint(mysteriesTexts.findMissing, true);
+    showHint(questionsTexts.findMissing, true);
     return;
   }
   screen.isBusy = true;
-  showHint(mysteriesTexts.sending, false);
+  showHint(questionsTexts.sending, false);
   const failure = await sendFind(openId, files, message);
   screen.isBusy = false;
   if (failure == null) {
-    pageAction('showToast')(mysteriesTexts.sent);
+    pageAction('showToast')(questionsTexts.sent);
     if (screen.openId === openId) {
       footElement().replaceChildren();
     }
@@ -262,39 +262,39 @@ function showListBody(): void {
   bodyElement().innerHTML = listBodyHtml();
 }
 
-function showMystery(id: string): void {
-  const mystery = mysteryFor(id);
-  if (mystery == null) {
+function showQuestion(id: string): void {
+  const question = questionFor(id);
+  if (question == null) {
     showList();
     return;
   }
-  screen.openId = mystery.id;
-  showSheet(sheet, mystery.id);
-  headElement().innerHTML = mysteryTitleHtml();
+  screen.openId = question.id;
+  showSheet(sheet, question.id);
+  headElement().innerHTML = questionTitleHtml();
   tabsElement().replaceChildren();
-  bodyElement().innerHTML = mysteryHtml(mystery);
+  bodyElement().innerHTML = questionHtml(question);
   footElement().replaceChildren();
-  showPrivateParts(mystery);
+  showPrivateParts(question);
 }
 
-function showPrivateParts(mystery: Mystery): void {
+function showPrivateParts(question: Question): void {
   const { failure, finds, isAdministrator } = screen;
   if (!isAdministrator) {
     return;
   }
-  const waiting = waitingFinds(mystery.id, finds);
-  const message = failure == null ? '' : mysteriesMessageHtml(failure, true);
-  elementOf('mystery-private', HTMLElement).innerHTML =
-    `${message}${privateHtml(mystery, waiting)}`;
-  footElement().innerHTML = mysteryActionsHtml(waiting);
+  const waiting = waitingFinds(question.id, finds);
+  const message = failure == null ? '' : questionsMessageHtml(failure, true);
+  elementOf('question-private', HTMLElement).innerHTML =
+    `${message}${privateHtml(question, waiting)}`;
+  footElement().innerHTML = questionActionsHtml(waiting);
 }
 
 function showTabs(): void {
   const { isAdministrator, tab } = screen;
   const tabs = isAdministrator
-    ? mysteryTabsHtml(tab, {
-        [MysteryTab.OPEN]: mysteries().length,
-        [MysteryTab.WAITING]: waitingMysteries(screen.finds).length,
+    ? questionTabsHtml(tab, {
+        [QuestionTab.OPEN]: questions().length,
+        [QuestionTab.WAITING]: waitingQuestions(screen.finds).length,
       })
     : '';
   tabsElement().innerHTML = `${tabs}${kindsHtml() ?? ''}`;
@@ -305,17 +305,17 @@ function showTabs(): void {
 }
 
 function tabsElement(): HTMLElement {
-  return elementOf('mysteries-tabs', HTMLElement);
+  return elementOf('questions-tabs', HTMLElement);
 }
 
-type MysteriesScreen = {
+type QuestionsScreen = {
   failure: string | null;
   files: ReadonlyArray<File>;
   finds: ReadonlyArray<Find>;
   isAdministrator: boolean;
   isBusy: boolean;
   isRoleKnown: boolean;
-  kind: MysterySection | null;
+  kind: QuestionSection | null;
   openId: string;
-  tab: MysteryTab;
+  tab: QuestionTab;
 };
