@@ -15,6 +15,8 @@ const ancestorWords = [
   { feminine: ['hexavó', 'hexavós'], masculine: ['hexavô', 'hexavós'] },
   { feminine: ['heptavó', 'heptavós'], masculine: ['heptavô', 'heptavós'] },
   { feminine: ['octavó', 'octavós'], masculine: ['octavô', 'octavós'] },
+  { feminine: ['eneavó', 'eneavós'], masculine: ['eneavô', 'eneavós'] },
+  { feminine: ['decavó', 'decavós'], masculine: ['decavô', 'decavós'] },
 ] as const;
 export const openingTexts = { enter: 'Ver a árvore', enterOwn: 'Ver minha árvore', you: 'você' };
 
@@ -58,8 +60,8 @@ export function unknownAncestorsText(who: string): string {
 }
 
 function distantAncestorWords(level: number): AncestorWords {
-  const words = [`ascendente de ${level}ª geração`, `ascendentes de ${level}ª geração`];
-  return { feminine: words, masculine: words };
+  const many = `avós em ${level - 1}º grau`;
+  return { feminine: [`${level - 1}ª avó`, many], masculine: [`${level - 1}º avô`, many] };
 }
 
 function possessiveText(isWomenOnly: boolean, isYou: boolean): string {

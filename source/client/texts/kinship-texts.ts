@@ -1,3 +1,5 @@
+import type { GenderWords } from '#source/client/family/relatives';
+
 const BRIDGE_PATTERN = / d[aeo] /u;
 export const kinshipCopy = {
   ancestors: [
@@ -10,6 +12,8 @@ export const kinshipCopy = {
     { feminine: 'Hexavó', masculine: 'Hexavô', neutral: 'Hexavô/Hexavó' },
     { feminine: 'Heptavó', masculine: 'Heptavô', neutral: 'Heptavô/Heptavó' },
     { feminine: 'Octavó', masculine: 'Octavô', neutral: 'Octavô/Octavó' },
+    { feminine: 'Eneavó', masculine: 'Eneavô', neutral: 'Eneavô/Eneavó' },
+    { feminine: 'Decavó', masculine: 'Decavô', neutral: 'Decavô/Decavó' },
   ],
   aunts: [
     { feminine: 'Tia', masculine: 'Tio', neutral: 'Tio/Tia' },
@@ -29,10 +33,20 @@ export const kinshipCopy = {
     { feminine: 'Hexaneta', masculine: 'Hexaneto', neutral: 'Hexaneto(a)' },
     { feminine: 'Heptaneta', masculine: 'Heptaneto', neutral: 'Heptaneto(a)' },
     { feminine: 'Octaneta', masculine: 'Octaneto', neutral: 'Octaneto(a)' },
+    { feminine: 'Eneaneta', masculine: 'Eneaneto', neutral: 'Eneaneto(a)' },
+    { feminine: 'Decaneta', masculine: 'Decaneto', neutral: 'Decaneto(a)' },
   ],
-  distantAncestor: (depth: number): string => `Ascendente de ${depth}ª geração`,
+  distantAncestor: (depth: number): GenderWords => ({
+    feminine: `${depth - 1}ª avó`,
+    masculine: `${depth - 1}º avô`,
+    neutral: `${depth - 1}º avô/avó`,
+  }),
   distantAunt: (word: string, degree: number): string => `${word} de ${degree}º grau`,
-  distantDescendant: (depth: number): string => `Descendente de ${depth}ª geração`,
+  distantDescendant: (depth: number): GenderWords => ({
+    feminine: `${depth - 1}ª neta`,
+    masculine: `${depth - 1}º neto`,
+    neutral: `${depth - 1}º neto(a)`,
+  }),
   formerChildInLaw: { feminine: 'Ex-nora', masculine: 'Ex-genro', neutral: 'Ex-genro/Ex-nora' },
   formerParentInLaw: { feminine: 'Ex-sogra', masculine: 'Ex-sogro', neutral: 'Ex-sogro(a)' },
   formerSiblingInLaw: { feminine: 'Ex-cunhada', masculine: 'Ex-cunhado', neutral: 'Ex-cunhado(a)' },
