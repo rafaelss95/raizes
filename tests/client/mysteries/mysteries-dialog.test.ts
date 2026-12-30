@@ -100,6 +100,21 @@ test('asks again who the reader is after a failure', async () => {
   expect(controlsMatching('[data-tab]')).not.toHaveLength(0);
 });
 
+test('keeps the role when an older question about it fails late', async () => {
+  const late = Promise.withResolvers<Response>();
+  showControlsPage();
+  setFamily(mysteryFamily());
+  vi.stubGlobal('fetch', () => late.promise);
+  startMysteries();
+  serveWorker(ADMINISTRATOR_EMAIL);
+  pageAction('openMysteries')();
+  await settledAnswers();
+  late.reject(new TypeError('The network is down.'));
+  await settledAnswers();
+  pageAction('openMysteries')();
+  expect(controlsMatching('[data-tab]')).not.toHaveLength(0);
+});
+
 test('says when nothing is missing', async () => {
   const family = { ...mysteryFamily(), hypotheses: [], people: [] };
   showControlsPage();

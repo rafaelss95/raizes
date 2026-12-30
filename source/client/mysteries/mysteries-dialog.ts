@@ -124,7 +124,10 @@ function listBodyHtml(): string {
 
 async function loadAdministrator(): Promise<void> {
   const { failure, isAdministrator } = await loadRole();
-  Object.assign(screen, { isAdministrator, isRoleKnown: failure == null });
+  if (failure != null) {
+    return;
+  }
+  Object.assign(screen, { isAdministrator, isRoleKnown: true });
   if (isAdministrator) {
     await refreshFinds();
   }
