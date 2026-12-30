@@ -1,11 +1,15 @@
 export const SAMPLE_MARKUP = `
 <header>
-  <div data-element="header-search">
-    <input data-element="search"/><button data-element="search-clear" hidden></button>
+  <button data-element="search-trigger"><kbd data-element="search-shortcut"></kbd></button>
+  <button data-element="search-button"></button>
+  <div data-element="bell">
+    <button data-element="notifications-button"><span data-element="notifications-badge" hidden></span></button>
+    <div data-element="notifications-panel" hidden>
+      <button data-element="notifications-read-all" hidden></button>
+      <button data-element="notifications-close" data-dismiss></button>
+      <div data-element="notifications-body" class="dialog-body"></div>
+    </div>
   </div>
-  <button data-element="search-toggle"></button>
-  <div data-element="search-results" hidden></div>
-  <button data-element="notifications-button"><span data-element="notifications-badge" hidden></span></button>
   <button data-element="theme-button"></button>
   <button data-element="filters-button"><span data-element="filters-badge" hidden></span></button>
   <button data-element="menu-button" class="news"></button>
@@ -16,7 +20,7 @@ export const SAMPLE_MARKUP = `
     <button class="menu-item" data-opens="journey"></button>
     <button class="menu-item" data-opens="kinship"></button>
     <button class="menu-item" data-opens="opening"></button>
-    <button class="menu-item" data-opens="research" hidden data-element="research-item"></button>
+    <button class="menu-item" data-opens="mysteries"></button>
     <button class="menu-item" data-opens="share"></button>
     <button class="menu-item" data-opens="start"></button>
     <button class="menu-item" data-opens="suggestions"><span data-element="suggestions-item-text"></span></button>
@@ -67,8 +71,12 @@ export const SAMPLE_MARKUP = `
 <div data-element="notice"><span data-element="notice-text"></span><button data-element="notice-undo" hidden></button></div>
 <div data-element="toast" hidden></div>
 <button data-element="suggestion-button"></button>
-<button data-element="hypotheses-button"></button>
 <button data-element="sources-button"></button>
+<div data-element="search-modal" hidden>
+  <input data-element="search"/><button data-element="search-clear" hidden></button>
+  <button data-element="search-close" data-dismiss></button>
+  <div data-element="search-results"></div>
+</div>
 <div data-element="document" hidden></div>
 <div data-element="dates-modal" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>
@@ -85,21 +93,6 @@ export const SAMPLE_MARKUP = `
       <button data-element="suggestion-cancel"></button>
       <button data-element="suggestion-send"></button>
     </form>
-  </div>
-</div>
-<div data-element="hypotheses-modal" class="suggestion-modal" hidden>
-  <div class="list-box dialog-body">
-    <div data-element="row-outside" class="row" data-hypothesis-id="outside">
-      <p class="lead"> Lago </p>
-      <h3 data-element="title-outside" class="row-title">Is Gil
-        a cousin?<span class="badge-corner"><b class="badge warning">Outside</b></span></h3>
-      <a data-element="row-link"></a>
-    </div>
-    <div data-element="row-inside" class="row" data-hypothesis-id="inside">
-      <h3 class="row-title">Born in 1930<span class="badge-corner"><b class="badge">Inside</b></span></h3>
-    </div>
-    <div data-element="row-plain" class="row"></div>
-    <button data-element="hypotheses-close" data-close></button>
   </div>
 </div>
 <div data-element="sources-modal" class="suggestion-modal" hidden>
@@ -135,22 +128,19 @@ export const SAMPLE_MARKUP = `
   <p data-element="start-text"></p><div data-element="start-viewer"><p data-element="start-viewer-text"></p><button data-element="start-correction"></button></div><input data-element="start-search"/><div data-element="start-list"></div>
   <button data-element="start-dismiss" data-dismiss></button>
 </div>
-<div data-element="notifications-modal" class="suggestion-modal" hidden>
-  <button data-element="notifications-read-all" hidden></button>
-  <button data-element="notifications-close" data-dismiss></button>
-  <div data-element="notifications-body" class="dialog-body"></div>
-</div>
 <div data-element="suggestions-modal" class="suggestion-modal" hidden>
   <div data-element="suggestions-head"></div>
   <button data-element="suggestions-close" data-dismiss></button>
+  <div data-element="suggestions-tabs"></div>
   <div data-element="suggestions-body" class="dialog-body"></div>
   <div data-element="suggestions-foot"></div>
 </div>
-<div data-element="research-modal" class="suggestion-modal" hidden>
-  <div data-element="research-head"></div>
-  <button data-element="research-close" data-dismiss></button>
-  <div data-element="research-body" class="dialog-body"></div>
-  <div data-element="research-foot"></div>
+<div data-element="mysteries-modal" class="suggestion-modal" hidden>
+  <div data-element="mysteries-head"></div>
+  <button data-element="mysteries-close" data-dismiss></button>
+  <div data-element="mysteries-tabs"></div>
+  <div data-element="mysteries-body" class="dialog-body"></div>
+  <div data-element="mysteries-foot"></div>
 </div>
 <div data-element="book-modal" class="suggestion-modal" hidden>
   <button data-element="book-close" data-dismiss></button>
@@ -159,6 +149,6 @@ export const SAMPLE_MARKUP = `
   <p data-element="book-status"></p>
   <p data-element="book-phrase-first"></p>
   <p data-element="book-phrase-second"></p>
-  <button data-element="book-create"></button><a data-element="book-save" hidden></a>
+  <button data-element="book-again" hidden></button><button data-element="book-create"></button><a data-element="book-save" hidden></a>
 </div>
 `;

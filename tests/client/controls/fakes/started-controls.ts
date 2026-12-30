@@ -8,8 +8,10 @@ import { loadStartPerson } from '#source/client/app/start-person';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { startControls } from '#source/client/controls/start-controls';
 import { setFamily } from '#source/client/family/family-store';
+import { startMysteries } from '#source/client/mysteries/mysteries-dialog';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
+import { sampleHypotheses } from '#tests/support/sample-hypotheses';
 
 enum StubbedName {
   CLEAR_FAN_FAMILY = 'clearFanFamily',
@@ -29,7 +31,6 @@ enum StubbedName {
   REDRAW_WITH_MOTION = 'redrawWithMotion',
   RENDER = 'render',
   RENDER_PANEL = 'renderPanel',
-  RUN_SEARCH = 'runSearch',
   SET_ROOT_PERSON = 'setRootPerson',
   SHOW_OPENING = 'showOpening',
   UPDATE_HIGHLIGHT = 'updateHighlight',
@@ -43,12 +44,13 @@ export function startSampleControls({
   ...look
 }: SampleLook = {}): StubbedActions {
   showControlsPage(look);
-  setFamily(sampleFamily);
+  setFamily({ ...sampleFamily, hypotheses: sampleHypotheses });
   resetViewState(hostname, linkedPersonId);
   watchWindows(vi.fn<() => void>());
   const actions = stubbedActions();
   registerPageActions(actions);
   startControls();
+  startMysteries();
   return actions;
 }
 
@@ -57,7 +59,6 @@ function resetViewState(hostname: string, linkedPersonId: string | null): void {
     branches: ['lago', 'bosque'],
     highlight: null,
     legendFilter: null,
-    query: '',
     reach: Reach.DIRECT,
     rootId: 'child',
     selectedId: null,
@@ -87,7 +88,6 @@ function stubbedActions(): StubbedActions {
     }),
     render: vi.fn<PageActions['render']>(),
     renderPanel: vi.fn<PageActions['renderPanel']>(),
-    runSearch: vi.fn<PageActions['runSearch']>(),
     setRootPerson: vi.fn<PageActions['setRootPerson']>(),
     showOpening: vi.fn<PageActions['showOpening']>((onClose) => {
       onClose();

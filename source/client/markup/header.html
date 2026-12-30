@@ -675,6 +675,29 @@
     <div class="subtitle">{page.subtitle}</div>
   </div>
   <button
+    aria-haspopup="dialog"
+    class="search-trigger"
+    data-element="search-trigger"
+    data-page-aria-label="{page.searchPerson}"
+    type="button"
+  >
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="16"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-width="1.8"
+      viewBox="0 0 24 24"
+      width="16"
+    >
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.3 15.3L20.5 20.5" />
+    </svg>
+    <span>{page.searchPerson}</span>
+    <kbd data-element="search-shortcut"></kbd>
+  </button>
+  <button
     aria-controls="filters-drawer"
     aria-expanded="false"
     class="button filters-button"
@@ -684,15 +707,36 @@
     {page.filters}<span class="filters-badge" data-element="filters-badge" hidden></span>
   </button>
   <div class="header-actions">
-    <div class="header-search" data-element="header-search">
+    <button
+      aria-haspopup="dialog"
+      class="button icon-button search-button"
+      data-element="search-button"
+      data-label="{page.searchPerson}"
+      data-page-aria-label="{page.searchPerson}"
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="19"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-width="1.8"
+        viewBox="0 0 24 24"
+        width="19"
+      >
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M15.3 15.3L20.5 20.5" />
+      </svg>
+    </button>
+    <div class="bell" data-element="bell">
       <button
-        aria-controls="search"
         aria-expanded="false"
-        class="button icon-button search-button"
-        data-element="search-toggle"
-        data-label="{page.searchName}"
-        data-page-aria-label="{page.searchName}"
-        id="search-toggle"
+        class="button icon-button notifications-button"
+        data-element="notifications-button"
+        data-family-only
+        data-label="{page.notifications}"
+        data-page-aria-label="{page.notifications}"
         type="button"
       >
         <svg
@@ -706,80 +750,52 @@
           viewBox="0 0 24 24"
           width="19"
         >
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path d="M15.3 15.3L20.5 20.5" />
-        </svg>
-      </button>
-      <span class="search-box"
-        ><svg
+          <path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10z" />
+          <path d="M10 20a2.200 2.200 0 0 0 4 0" /></svg
+        ><span
           aria-hidden="true"
-          class="search-icon"
-          fill="none"
-          height="16"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-width="1.8"
-          viewBox="0 0 24 24"
-          width="16"
-        >
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path d="M15.3 15.3L20.5 20.5" /></svg
-        ><input
-          aria-labelledby="search-toggle"
-          autocomplete="off"
-          class="ui-input"
-          data-element="search"
-          data-page-enterkeyhint="search"
-          data-page-placeholder="{page.name}"
-          id="search"
-          type="search"
-        /><button
-          class="search-clear"
-          data-element="search-clear"
-          data-label="{page.clearSearch}"
-          data-page-aria-label="{page.clearSearch}"
+          class="notifications-badge"
+          data-element="notifications-badge"
           hidden
-          type="button"
-        >
-          ×
-        </button></span
-      >
+        ></span>
+      </button>
       <div
-        class="search-results"
-        data-element="search-results"
-        data-page-aria-label="{page.searchResults}"
+        aria-labelledby="notifications-title"
+        class="family-dialog notifications-panel"
+        data-element="notifications-panel"
         hidden
-        role="listbox"
-      ></div>
-    </div>
-    <button
-      class="button icon-button notifications-button"
-      data-element="notifications-button"
-      data-family-only
-      data-label="{page.notifications}"
-      data-page-aria-label="{page.notifications}"
-      type="button"
-    >
-      <svg
-        aria-hidden="true"
-        fill="none"
-        height="19"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="1.8"
-        viewBox="0 0 24 24"
-        width="19"
+        role="dialog"
+        tabindex="-1"
       >
-        <path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10z" />
-        <path d="M10 20a2.200 2.200 0 0 0 4 0" /></svg
-      ><span
-        aria-hidden="true"
-        class="notifications-badge"
-        data-element="notifications-badge"
-        hidden
-      ></span>
-    </button>
+        <div class="dialog-head">
+          <h2 id="notifications-title">{page.notifications}</h2>
+          <button class="read-all" data-element="notifications-read-all" hidden type="button">
+            {page.markAllRead}
+          </button>
+          <button
+            class="button button-icon dialog-close"
+            data-dismiss
+            data-label="{page.close}"
+            data-page-aria-label="{page.close}"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="18"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="18"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <div class="dialog-body" data-element="notifications-body"></div>
+      </div>
+    </div>
     <button
       class="button icon-button theme-button"
       data-element="theme-button"
@@ -839,32 +855,6 @@
       </svg>
     </button>
     <button
-      aria-controls="hypotheses-modal"
-      aria-haspopup="dialog"
-      class="button hypotheses-button icon-button"
-      data-element="hypotheses-button"
-      data-label="{page.hypotheses}"
-      data-page-aria-label="{page.hypotheses}"
-      type="button"
-    >
-      <svg
-        aria-hidden="true"
-        fill="none"
-        height="19"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="1.8"
-        viewBox="0 0 24 24"
-        width="19"
-      >
-        <path d="M9 18h6M10 21h4" />
-        <path
-          d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z"
-        />
-      </svg>
-    </button>
-    <button
       aria-controls="sources-modal"
       aria-haspopup="dialog"
       class="button icon-button sources-button"
@@ -917,256 +907,262 @@
         </svg>
       </button>
       <div class="menu-list" id="menu-list">
-        <button class="menu-item" data-opens="dates" type="button">
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
+        <div class="menu-group" role="group">
+          <button class="menu-item" data-family-only data-opens="book" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path
+                d="M5 4.500A1.500 1.500 0 0 1 6.500 3H19v15H6.500A1.500 1.500 0 0 0 5 19.500z"
+              />
+              <path d="M5 19.500A1.500 1.500 0 0 0 6.500 21H19v-3M9 7.500h6" /></svg
+            ><span>{page.book}</span>
+          </button>
+          <button class="menu-item" data-opens="timeline" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path
+                d="M7 3.500h10M7 20.500h10M8 3.500c0 4.800 8 4.600 8 8.500s-8 3.700-8 8.500M16 3.500c0 4.800-8 4.600-8 8.500s8 3.700 8 8.500"
+              /></svg
+            ><span>{page.timeline}</span>
+          </button>
+          <button class="menu-item" data-opens="dates" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path
+                d="M4 11h16v9H4zM4 15c2 1.500 3.300 1.500 5.300 0s3.400-1.500 5.400 0 3.300 1.500 5.300 0M8 11V8M12 11V8M16 11V8"
+              />
+              <path d="M8 5.200v.1M12 5.200v.1M16 5.200v.1" /></svg
+            ><span>{page.dates}</span><span class="menu-today" data-element="menu-today"></span>
+          </button>
+          <button class="menu-item" data-opens="kinship" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path d="M16 20.500v-1.500a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1.500" />
+              <circle cx="9" cy="7.500" r="3.800" />
+              <path
+                d="M22 20.500v-1.500a4 4 0 0 0-3-3.870M16 3.830a3.800 3.800 0 0 1 0 7.350"
+              /></svg
+            ><span>{page.kinship}</span>
+          </button>
+          <button class="menu-item" data-opens="journey" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <circle cx="6" cy="19" r="2.700" />
+              <circle cx="18" cy="5" r="2.700" />
+              <path d="M8.700 19h8.300a3.500 3.500 0 0 0 0-7H7a3.500 3.500 0 0 1 0-7h8.300" /></svg
+            ><span>{page.journey}</span>
+          </button>
+          <button class="menu-item" data-opens="tree3D" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path
+                d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.500"
+              /></svg
+            ><span>{page.tree3D}</span>
+          </button>
+        </div>
+        <div class="menu-group" role="group">
+          <button class="menu-item" data-opens="sources-button" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path
+                d="M12 6.5C10.3 5 7.8 4.5 4 4.8v13.4c3.8-.3 6.3.2 8 1.8 1.7-1.6 4.2-2.1 8-1.8V4.8c-3.8-.3-6.3.2-8 1.7z"
+              />
+              <path d="M12 6.5V20" /></svg
+            ><span>{page.sources}</span>
+          </button>
+          <button class="menu-item" data-opens="mysteries" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path d="M9 18h6M10 21h4" />
+              <path
+                d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z"
+              /></svg
+            ><span>{page.mysteries}</span>
+          </button>
+        </div>
+        <div class="menu-group" role="group">
+          <button class="menu-item" data-family-only data-opens="suggestion-button" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path
+                d="M4 20l1.100-4.300L16.300 4.500a2.200 2.200 0 0 1 3.200 3.200L8.300 18.900z"
+              />
+              <path d="M14.300 6.500l3.200 3.200" /></svg
+            ><span>{page.suggest}</span>
+          </button>
+          <button class="menu-item" data-family-only data-opens="suggestions" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path d="M3 13h5l1.500 3h5l1.500-3h5" />
+              <path
+                d="M5.500 5h13L21 13v5a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 18v-5z"
+              /></svg
+            ><span data-element="suggestions-item-text">{page.sentSuggestions}</span>
+          </button>
+          <button class="menu-item" data-opens="share" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path d="M12 15V4M8 7.500L12 3.500l4 4M6 11.500H5v9h14v-9h-1" /></svg
+            ><span>{page.share}</span>
+          </button>
+        </div>
+        <div class="menu-group" role="group">
+          <button class="menu-item" data-opens="start" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path
+                d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"
+              />
+              <circle cx="12" cy="12" r="2.800" /></svg
+            ><span>{page.viewAs}</span>
+          </button>
+          <button class="menu-item" data-opens="opening" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <circle cx="12" cy="12" r="9.200" />
+              <path d="M10 8.300l6 3.700-6 3.700z" /></svg
+            ><span>{page.watchOpening}</span>
+          </button>
+          <button
+            class="menu-item"
+            data-element="access-item"
+            data-opens="access"
+            hidden
+            type="button"
           >
-            <path
-              d="M4 11h16v9H4zM4 15c2 1.500 3.300 1.500 5.300 0s3.400-1.500 5.400 0 3.300 1.500 5.300 0M8 11V8M12 11V8M16 11V8"
-            />
-            <path d="M8 5.200v.1M12 5.200v.1M16 5.200v.1" /></svg
-          ><span>{page.dates}</span
-          ><span class="menu-today" data-element="menu-today"></span></button
-        ><button class="menu-item" data-opens="tree3D" type="button">
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.500" /></svg
-          ><span>{page.tree3D}</span></button
-        ><button class="menu-item" data-opens="share" type="button">
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <path d="M12 15V4M8 7.500L12 3.500l4 4M6 11.500H5v9h14v-9h-1" /></svg
-          ><span>{page.share}</span></button
-        ><button class="menu-item" data-opens="sources-button" type="button">
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <path
-              d="M12 6.5C10.3 5 7.8 4.5 4 4.8v13.4c3.8-.3 6.3.2 8 1.8 1.7-1.6 4.2-2.1 8-1.8V4.8c-3.8-.3-6.3.2-8 1.7z"
-            />
-            <path d="M12 6.5V20" /></svg
-          ><span>{page.sources}</span></button
-        ><button class="menu-item" data-opens="hypotheses-button" type="button">
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <path d="M9 18h6M10 21h4" />
-            <path
-              d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z"
-            /></svg
-          ><span>{page.hypotheses}</span></button
-        ><button class="menu-item" data-opens="timeline" type="button">
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <path
-              d="M7 3.500h10M7 20.500h10M8 3.500c0 4.800 8 4.600 8 8.500s-8 3.700-8 8.500M16 3.500c0 4.800-8 4.600-8 8.500s8 3.700 8 8.500"
-            /></svg
-          ><span>{page.timeline}</span></button
-        ><button class="menu-item" data-family-only data-opens="book" type="button">
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <path d="M5 4.500A1.500 1.500 0 0 1 6.500 3H19v15H6.500A1.500 1.500 0 0 0 5 19.500z" />
-            <path d="M5 19.500A1.500 1.500 0 0 0 6.500 21H19v-3M9 7.500h6" /></svg
-          ><span>{page.book}</span></button
-        ><button
-          class="menu-item"
-          data-element="research-item"
-          data-opens="research"
-          hidden
-          type="button"
-        >
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <path
-              d="M5 4h14v16H5zM8.500 9l1.200 1.200L12 8M8.500 15l1.200 1.200L12 14M14.500 9.500H16M14.500 15.500H16"
-            /></svg
-          ><span>{page.researchPanel}</span></button
-        ><button class="menu-item" data-opens="kinship" type="button">
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <path d="M16 20.500v-1.500a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1.500" />
-            <circle cx="9" cy="7.500" r="3.800" />
-            <path d="M22 20.500v-1.500a4 4 0 0 0-3-3.870M16 3.830a3.800 3.800 0 0 1 0 7.350" /></svg
-          ><span>{page.kinship}</span></button
-        ><button class="menu-item" data-opens="opening" type="button">
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <circle cx="12" cy="12" r="9.200" />
-            <path d="M10 8.300l6 3.700-6 3.700z" /></svg
-          ><span>{page.watchOpening}</span></button
-        ><button class="menu-item" data-family-only data-opens="suggestion-button" type="button">
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <path d="M4 20l1.100-4.300L16.300 4.500a2.200 2.200 0 0 1 3.200 3.200L8.300 18.900z" />
-            <path d="M14.300 6.500l3.200 3.200" /></svg
-          ><span>{page.suggest}</span></button
-        ><button class="menu-item" data-family-only data-opens="suggestions" type="button">
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <path d="M3 13h5l1.500 3h5l1.500-3h5" />
-            <path
-              d="M5.500 5h13L21 13v5a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 18v-5z"
-            /></svg
-          ><span data-element="suggestions-item-text">{page.sentSuggestions}</span></button
-        ><button class="menu-item" data-opens="start" type="button">
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <path
-              d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"
-            />
-            <circle cx="12" cy="12" r="2.800" /></svg
-          ><span>{page.viewAs}</span></button
-        ><button class="menu-item" data-opens="journey" type="button">
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <circle cx="6" cy="19" r="2.700" />
-            <circle cx="18" cy="5" r="2.700" />
-            <path d="M8.700 19h8.300a3.500 3.500 0 0 0 0-7H7a3.500 3.500 0 0 1 0-7h8.300" /></svg
-          ><span>{page.journey}</span></button
-        ><button
-          class="menu-item"
-          data-element="access-item"
-          data-opens="access"
-          hidden
-          type="button"
-        >
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="19"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="1.8"
-            viewBox="0 0 24 24"
-            width="19"
-          >
-            <path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3" /></svg
-          ><span>{page.access}</span>
-        </button>
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3" /></svg
+            ><span>{page.access}</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>

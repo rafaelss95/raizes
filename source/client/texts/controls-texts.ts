@@ -1,10 +1,12 @@
 export const controlsCopy = {
   allBranches: 'Todos',
   emptySearch: 'Nenhuma pessoa encontrada',
+  emptySearchHint: 'Tente outro nome ou sobrenome.',
   filters: 'Filtros',
   nobodyFound: 'Nenhuma pessoa encontrada.',
   personSearch: 'Buscar pessoa',
   personSearchInList: 'Buscar pessoa na lista',
+  searchShortcut: (isApple: boolean): string => (isApple ? '⌘ K' : 'Ctrl K'),
 };
 export const fullScreenCopy = { enter: 'Tela cheia', leave: 'Sair da tela cheia' };
 export const menuCopy = { close: 'Fechar menu', open: 'Menu' };

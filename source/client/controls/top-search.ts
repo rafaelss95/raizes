@@ -1,23 +1,23 @@
+import type { Sheet } from '#source/client/dialogs/sheet';
 import type { Person } from '#source/client/family/family-types';
-import {
-  closedWindow,
-  openedWindow,
-  registerWindow,
-  WindowName,
-} from '#source/client/app/open-windows';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { Countdown } from '#source/client/controls/countdown';
-import { isInside } from '#source/client/controls/elements';
 import { searchHits } from '#source/client/controls/search-hits';
+import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
+import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { family } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
-import { elementOf, isPhone } from '#source/client/page/dom';
+import { comparePeople } from '#source/client/family/people-list';
+import { elementOf } from '#source/client/page/dom';
 import { controlsCopy } from '#source/client/texts/controls-texts';
 
-const MAXIMUM_RESULT_COUNT = 8;
-const TYPING_PAUSE_IN_MILLISECONDS = 250;
-const typing = new Countdown();
+const APPLE_PATTERN = /Mac|iPad|iPhone/u;
+const EDITABLE_SELECTOR = 'input, select, textarea, [contenteditable]';
+const SHORTCUT_LETTER = 'k';
+const SHORTCUT_SLASH = '/';
+const sheet: Sheet = { element: 'search-modal', name: WindowName.SEARCH };
+const choice = { index: 0 };
 
 export function startHeaderSize(): void {
   publishHeaderBottom();
@@ -25,120 +25,123 @@ export function startHeaderSize(): void {
 }
 
 export function startTopSearch(): void {
-  const { clear, field, results, toggle, wrap } = searchElements();
-  field.addEventListener('input', () => {
-    clear.hidden = field.value.length === 0;
-    viewState.query = field.value;
-    pageAction('updateHighlight')();
-    typing.restart(runTopSearch, TYPING_PAUSE_IN_MILLISECONDS);
-  });
+  const field = searchField();
+  const clear = elementOf('search-clear', HTMLElement);
+  startSheet(sheet, openSearch);
+  for (const name of ['search-button', 'search-trigger']) {
+    elementOf(name, HTMLElement).addEventListener('click', openSearch);
+  }
+  elementOf('search-shortcut', HTMLElement).textContent = controlsCopy.searchShortcut(
+    APPLE_PATTERN.test(navigator.userAgent),
+  );
+  field.addEventListener('input', drawResults);
   field.addEventListener('keydown', answerSearchKey);
   clear.addEventListener('click', () => {
-    clearSearch();
-    viewState.selectedId = null;
-    pageAction('renderPanel')();
-    pageAction('render')(false);
+    field.value = '';
+    drawResults();
     field.focus();
   });
-  document.addEventListener('pointerdown', (event) => {
-    if (isInside(wrap, event) || isInside(results, event)) {
-      return;
-    }
-    hideResults();
-    if (isPhone() && field.value.length === 0) {
-      closePhoneSearch();
+  resultList().addEventListener('click', ({ target }) => {
+    const id = target instanceof Element ? resultId(target.closest('[data-result]')) : null;
+    if (id != null) {
+      openResult(id);
     }
   });
-  toggle.addEventListener('click', () => {
-    if (wrap.classList.contains('open')) {
-      closePhoneSearch();
-    } else {
-      openPhoneSearch();
-    }
-  });
-  registerWindow(WindowName.SEARCH, { close: closePhoneSearch, open: openPhoneSearch });
+  document.addEventListener('keydown', answerShortcut);
 }
 
 function answerSearchKey(event: KeyboardEvent): void {
+  const results = resultButtons();
   switch (event.key) {
-    case 'Enter':
+    case 'ArrowDown':
       event.preventDefault();
-      openBestResult();
+      chooseResult((choice.index + 1) % Math.max(1, results.length));
       break;
-    case 'Escape':
-      hideResults();
-      if (isPhone()) {
-        closePhoneSearch();
+    case 'ArrowUp':
+      event.preventDefault();
+      chooseResult((choice.index - 1 + results.length) % Math.max(1, results.length));
+      break;
+    case 'Enter': {
+      event.preventDefault();
+      const id = resultId(results.at(choice.index) ?? null);
+      if (id != null) {
+        openResult(id);
       }
       break;
+    }
   }
 }
 
-function clearSearch(): void {
-  const { clear, field } = searchElements();
-  clear.hidden = true;
-  field.value = '';
-  viewState.query = '';
-  hideResults();
+function answerShortcut(event: KeyboardEvent): void {
+  const { ctrlKey, key, metaKey, target } = event;
+  const isLetter = (ctrlKey || metaKey) && key.toLowerCase() === SHORTCUT_LETTER;
+  const isTyping = target instanceof Element && target.closest(EDITABLE_SELECTOR) != null;
+  if ((isLetter || (key === SHORTCUT_SLASH && !isTyping)) && openWindows().size === 0) {
+    event.preventDefault();
+    openSearch();
+  }
 }
 
-function closePhoneSearch(): void {
-  const { toggle, wrap } = searchElements();
-  wrap.classList.remove('open');
-  toggle.setAttribute('aria-expanded', 'false');
-  hideResults();
-  closedWindow(WindowName.SEARCH);
+function chooseResult(index: number): void {
+  choice.index = index;
+  const results = resultButtons();
+  for (const [position, result] of results.entries()) {
+    result.setAttribute('aria-selected', String(position === index));
+  }
+  const chosen = results.at(index);
+  searchField().setAttribute('aria-activedescendant', chosen?.id ?? '');
+  chosen?.scrollIntoView({ block: 'nearest' });
 }
 
-function emptyResult(): HTMLElement {
-  const row = document.createElement('div');
-  row.className = 'search-result none';
-  row.textContent = controlsCopy.emptySearch;
-  return row;
-}
-
-function hideResults(): void {
-  const { results } = searchElements();
-  typing.stop();
-  results.hidden = true;
-  results.replaceChildren();
-}
-
-function openBestResult(): void {
-  typing.stop();
-  pageAction('runSearch')();
-  const { field } = searchElements();
+function drawResults(): void {
+  const field = searchField();
   const searchText = field.value.trim();
-  const best = searchText.length === 0 ? null : searchHits(family().people, searchText).at(0);
-  if (best != null) {
-    openResult(best.id);
+  const people = family().people.filter(({ isPlaceholder }) => isPlaceholder !== true);
+  const found =
+    searchText.length === 0 ? people.toSorted(comparePeople) : searchHits(people, searchText);
+  elementOf('search-clear', HTMLElement).hidden = field.value.length === 0;
+  const list = resultList();
+  if (found.length === 0) {
+    list.innerHTML = emptyListHtml({
+      drawing: EmptyDrawing.LENS,
+      hint: controlsCopy.emptySearchHint,
+      title: controlsCopy.emptySearch,
+    });
+  } else {
+    list.replaceChildren(...found.map((person, index) => resultButton(person, index)));
   }
-  pageAction('updateFiltersBadge')();
-}
-
-function openPhoneSearch(): void {
-  if (!isPhone()) {
-    return;
-  }
-  const { field, toggle, wrap } = searchElements();
-  wrap.classList.add('open');
-  toggle.setAttribute('aria-expanded', 'true');
-  openedWindow(WindowName.SEARCH);
-  field.focus({ preventScroll: true });
+  list.scrollTop = 0;
+  chooseResult(0);
 }
 
 function openResult(id: string): void {
-  clearSearch();
-  if (isPhone()) {
-    closePhoneSearch();
-  }
-  searchElements().field.blur();
+  closeSheet(sheet);
   pageAction('openPerson')(id);
+  pageAction('updateFiltersBadge')();
+}
+
+function openSearch(): void {
+  if (isSheetOpen(sheet)) {
+    return;
+  }
+  const field = searchField();
+  field.value = '';
+  showSheet(sheet);
+  drawResults();
+  field.focus({ preventScroll: true });
+}
+
+function publishHeaderBottom(): void {
+  const bottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+  document.documentElement.style.setProperty('--header-bottom', `${String(Math.round(bottom))}px`);
 }
 
 function resultButton({ id, name }: Person, index: number): HTMLElement {
   const button = document.createElement('button');
-  button.className = index === 0 ? 'search-result best-result' : 'search-result';
+  button.className = 'search-result';
+  button.dataset.result = id;
+  button.id = `search-result-${String(index)}`;
+  button.tabIndex = -1;
   button.type = 'button';
   button.setAttribute('role', 'option');
   const nameText = document.createElement('span');
@@ -150,49 +153,21 @@ function resultButton({ id, name }: Person, index: number): HTMLElement {
     kinshipText.textContent = kinship;
     button.append(kinshipText);
   }
-  button.addEventListener('click', () => {
-    openResult(id);
-  });
   return button;
 }
 
-function publishHeaderBottom(): void {
-  const bottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
-  document.documentElement.style.setProperty('--header-bottom', `${String(Math.round(bottom))}px`);
+function resultButtons(): ReadonlyArray<HTMLElement> {
+  return [...resultList().querySelectorAll<HTMLElement>('[data-result]')];
 }
 
-function runTopSearch(): void {
-  const { field, results } = searchElements();
-  const searchText = field.value.trim();
-  viewState.query = field.value;
-  if (searchText.length === 0) {
-    hideResults();
-  } else {
-    const hits = searchHits(family().people, searchText).slice(0, MAXIMUM_RESULT_COUNT);
-    results.replaceChildren(
-      ...(hits.length === 0
-        ? [emptyResult()]
-        : hits.map((person, index) => resultButton(person, index))),
-    );
-    results.hidden = false;
-  }
-  pageAction('updateHighlight')();
+function resultId(result: Element | null): string | null {
+  return result instanceof HTMLElement ? (result.dataset.result ?? null) : null;
 }
 
-function searchElements(): SearchElements {
-  return {
-    clear: elementOf('search-clear', HTMLElement),
-    field: elementOf('search', HTMLInputElement),
-    results: elementOf('search-results', HTMLElement),
-    toggle: elementOf('search-toggle', HTMLElement),
-    wrap: elementOf('header-search', HTMLElement),
-  };
+function resultList(): HTMLElement {
+  return elementOf('search-results', HTMLElement);
 }
 
-type SearchElements = {
-  clear: HTMLElement;
-  field: HTMLInputElement;
-  results: HTMLElement;
-  toggle: HTMLElement;
-  wrap: HTMLElement;
-};
+function searchField(): HTMLInputElement {
+  return elementOf('search', HTMLInputElement);
+}

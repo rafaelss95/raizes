@@ -1,17 +1,15 @@
 import { pageAction } from '#source/client/app/page-actions';
-import { currentStartPersonId, storeStartPerson } from '#source/client/app/start-person';
+import { storeStartPerson } from '#source/client/app/start-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
-import { searchHits } from '#source/client/controls/search-hits';
 import { allBranchIds, branchesOf } from '#source/client/family/branches';
 import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
 import { isCanopyView, isReadingView, readingPane } from '#source/client/page/areas';
-import { elementOf } from '#source/client/page/dom';
 import { selectPerson } from '#source/client/panel/person-panel';
 import { reachTexts } from '#source/client/texts/controls-texts';
 import { growTo, isPersonInCanopy } from '#source/client/tree/canopy';
 import { currentLayout } from '#source/client/tree/layout-store';
-import { focusOnPerson, showSelectedPerson } from '#source/client/tree/viewport';
+import { showSelectedPerson } from '#source/client/tree/viewport';
 import { focusFamily } from '#source/client/views/family-view';
 import { captureFaces, enterView } from '#source/client/views/view-motion';
 
@@ -36,28 +34,6 @@ export function openPerson(id: string): void {
       openInCanopy(id);
       break;
   }
-}
-
-export function runSearch(): void {
-  viewState.query = elementOf('search', HTMLInputElement).value;
-  const searchText = viewState.query.trim();
-  const found = searchText.length === 0 ? null : searchHits(family().people, searchText).at(0)?.id;
-  if (found == null) {
-    pageAction('render')(false);
-    return;
-  }
-  if (!isShown(found)) {
-    viewState.rootId = currentStartPersonId();
-    viewState.branches = allBranchIds();
-    if (personOf(found).isCollateral === true) {
-      viewState.reach = Reach.COMPLETE;
-    }
-  }
-  viewState.selectedId = found;
-  pageAction('syncControls')();
-  pageAction('render')(true);
-  pageAction('renderPanel')();
-  focusOnPerson(found);
 }
 
 export function setRootPerson(id: string): void {

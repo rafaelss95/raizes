@@ -44,7 +44,6 @@
   }
 }
 
-.header-actions .hypotheses-button,
 .header-actions .sources-button,
 .header-actions .suggestion-button {
   display: none;
@@ -54,7 +53,7 @@
   display: block;
   flex: none;
   height: 2.75rem;
-  width: 6.78125rem;
+  width: clamp(4rem, calc(100vw - 16rem), 6.78125rem);
 }
 
 .subtitle {

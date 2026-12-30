@@ -17,7 +17,6 @@ export const viewState: ViewState = {
   branches: [],
   focusedId: null,
   legendFilter: null,
-  query: '',
   reach: Reach.DIRECT,
   rootId: '',
   selectedId: null,
@@ -28,7 +27,6 @@ export type ViewState = {
   branches: ReadonlyArray<string>;
   focusedId: string | null;
   legendFilter: string | null;
-  query: string;
   reach: Reach;
   rootId: string;
   selectedId: string | null;
