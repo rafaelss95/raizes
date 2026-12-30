@@ -21,7 +21,7 @@ import { familyWithPerson } from '#tests/support/scene-family';
 
 const ANSWER_IN_MILLISECONDS = 1;
 const FOLDING_IN_MILLISECONDS = 300;
-const FORM = '[data-element="birthdays-body"] .date-form';
+const FORM = '[data-element="dates-body"] .date-form';
 const SAVE = `${FORM} [type="submit"]`;
 const STATUS = `${FORM} [role="status"]`;
 const last = { day: 31, month: 12 };
@@ -32,7 +32,7 @@ function openForm(look: WholePageLook = {}): Mock<typeof fetch> {
     ...look,
     stored: { [StorageKey.AUTHOR]: 'Ana', ...look.stored },
   });
-  controlMatching('[data-element="menu"] [data-opens="birthdays"]').fire('click');
+  controlMatching('[data-element="menu"] [data-opens="dates"]').fire('click');
   controlMatching('[data-by-date="father"]').fire('click');
   return request;
 }
@@ -206,7 +206,7 @@ test('keeps an accepted date after the list is written again', async () => {
 
 test('shows an accepted date on the list that opened in the meantime', async () => {
   const resolve = await sendWithoutAnswer();
-  pageAction('openBirthdays')();
+  pageAction('openDates')();
   resolve(Response.json({ [wireFields.isSuccessful]: true }));
   await vi.advanceTimersByTimeAsync(ANSWER_IN_MILLISECONDS);
   expect(controlMatching('[data-by-date="father"]').textContent).toContain(toldDateText(toldDate));

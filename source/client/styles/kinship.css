@@ -100,16 +100,6 @@
   white-space: normal;
 }
 
-.kinship-modal .list-box {
-  @media (--desktop) {
-    height: min(45rem, calc(100dvh - 2rem));
-  }
-
-  @media (--phone) {
-    height: 88dvh;
-  }
-}
-
 .kinship-path {
   box-sizing: content-box;
   padding-bottom: var(--space-12);

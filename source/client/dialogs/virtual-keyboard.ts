@@ -5,7 +5,13 @@ const FOCUS_DELAY_IN_MILLISECONDS = 50;
 const MINIMUM_KEYBOARD_HEIGHT_IN_PIXELS = 60;
 const OPENING_TIME_IN_MILLISECONDS = 350;
 const OPEN_CLASS = 'keyboard-open';
-const formDialogIds = ['birthdays-modal', 'hypothesis-modal', 'suggestion-modal'] as const;
+const formDialogIds = [
+  'dates-modal',
+  'hypothesis-modal',
+  'research-modal',
+  'suggestion-modal',
+  'suggestions-modal',
+] as const;
 
 export function startVirtualKeyboard(): void {
   if (visualViewport != null) {

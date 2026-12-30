@@ -7,6 +7,7 @@ import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
 import { ignoreFailure, isInside } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
+import { showReviewer } from '#source/client/suggestions/suggestions-dialog';
 import { menuCopy } from '#source/client/texts/controls-texts';
 
 const DATE_PART_LENGTH = 2;
@@ -14,9 +15,15 @@ const OPEN_CLASS = 'open-state';
 const openers = new Map<string, () => void>([
   ['access', openAccessDialog],
   [
-    'birthdays',
+    'dates',
     (): void => {
-      pageAction('openBirthdays')();
+      pageAction('openDates')();
+    },
+  ],
+  [
+    'book',
+    (): void => {
+      pageAction('openBook')();
     },
   ],
   [
@@ -46,6 +53,12 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'research',
+    (): void => {
+      pageAction('openResearch')();
+    },
+  ],
+  [
     'share',
     (): void => {
       pageAction('openShare')();
@@ -55,6 +68,12 @@ const openers = new Map<string, () => void>([
     'start',
     (): void => {
       pageAction('openStartPicker')();
+    },
+  ],
+  [
+    'suggestions',
+    (): void => {
+      pageAction('openSuggestions')();
     },
   ],
   [
@@ -128,5 +147,8 @@ function setMenuOpen(isOpen: boolean): void {
 }
 
 async function showAccessItem(): Promise<void> {
-  elementOf('access-item', HTMLElement).hidden = !(await canManageAccess());
+  const isAdministrator = await canManageAccess();
+  elementOf('access-item', HTMLElement).hidden = !isAdministrator;
+  elementOf('research-item', HTMLElement).hidden = !isAdministrator;
+  showReviewer(isAdministrator);
 }

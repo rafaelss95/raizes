@@ -1,0 +1,85 @@
+.notifications-badge {
+  align-items: center;
+  background-color: var(--accent);
+  border: 0.125rem solid var(--surface);
+  border-radius: var(--radius-pill);
+  color: var(--accent-foreground);
+  font-size: var(--font-size-11);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  height: 1.25rem;
+  justify-content: center;
+  line-height: var(--line-height-1);
+  min-width: 1.25rem;
+  padding: 0 var(--space-3);
+  position: absolute;
+  right: -0.4375rem;
+  top: -0.4375rem;
+}
+
+.notifications-badge:not([hidden]) {
+  display: flex;
+}
+
+.notifications-button {
+  position: relative;
+}
+
+.sheet-foot {
+  border-top: 0.0625rem solid var(--border-soft);
+  display: grid;
+  flex: none;
+  gap: var(--space-8);
+  grid-template-columns: 1fr 1fr;
+  padding: var(--space-12) var(--space-16) calc(var(--space-12) + env(safe-area-inset-bottom));
+}
+
+.sheet-foot .button {
+  font-size: var(--font-size-15);
+  height: auto;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+.sheet-foot .button.primary:not([type='submit']),
+.sheet-foot .button:only-of-type,
+.sheet-foot .hint,
+.sheet-foot > :only-child,
+.sheet-foot > label,
+.sheet-foot > textarea {
+  grid-column: 1 / -1;
+}
+
+.sheet-foot .button[hidden],
+.sheet-foot .hint:empty {
+  display: none;
+}
+
+.sheet-foot .hint.error {
+  color: var(--error);
+}
+
+.sheet-foot > label {
+  padding: 0;
+}
+
+.sheet-message {
+  color: var(--text-soft);
+  display: grid;
+  font-size: var(--font-size-15);
+  gap: var(--space-12);
+  justify-items: center;
+  line-height: var(--line-height-1-5);
+  padding: var(--space-32) var(--space-16);
+  text-align: center;
+}
+
+.steady-modal .list-box {
+  @media (--desktop) {
+    height: min(45rem, calc(100dvh - 2rem));
+  }
+
+  @media (--phone) {
+    height: 88dvh;
+  }
+}

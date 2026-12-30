@@ -18,17 +18,24 @@ async function digestOf(text: string): Promise<string> {
     .join('');
 }
 
-export async function requireAdministrator(
+export async function hasAdministratorToken(
   environment: Environment,
   request: Request,
-): Promise<void> {
+): Promise<boolean> {
   const sent = request.headers.get('authorization') ?? '';
   const token = environment.ADMIN_TOKEN ?? '';
   const [sentDigest, expectedDigest] = await Promise.all([
     digestOf(sent),
     digestOf(`Bearer ${token}`),
   ]);
-  if (token.length === 0 || sentDigest !== expectedDigest) {
+  return token.length > 0 && sentDigest === expectedDigest;
+}
+
+export async function requireAdministrator(
+  environment: Environment,
+  request: Request,
+): Promise<void> {
+  if (!(await hasAdministratorToken(environment, request))) {
     throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
   }
 }

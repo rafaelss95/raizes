@@ -1,6 +1,7 @@
 export enum WindowName {
   ACCESS = 'access',
-  BIRTHDAYS = 'birthdays',
+  BOOK = 'book',
+  DATES = 'dates',
   DOCUMENT = 'document',
   DOCUMENTS = 'documents',
   FILTERS = 'filters',
@@ -8,11 +9,14 @@ export enum WindowName {
   HYPOTHESIS = 'hypothesis',
   JOURNEY = 'journey',
   KINSHIP = 'kinship',
+  NOTIFICATIONS = 'notifications',
   OPENING = 'opening',
+  RESEARCH = 'research',
   SEARCH = 'search',
   SHARE = 'share',
   SOURCES = 'sources',
   SUGGESTION = 'suggestion',
+  SUGGESTIONS = 'suggestions',
   TIMELINE = 'timeline',
   TREE_3D = 'tree-3d',
   VIEW_AS = 'view-as',
@@ -42,6 +46,10 @@ export function openWindows(): OpenWindows {
 
 export function registerWindow(name: WindowName, route: WindowRoute): void {
   routes.set(name, route);
+}
+
+export function showWindow(name: WindowName, value: string): void {
+  routes.get(name)?.open(value);
 }
 
 export function showWindows(wanted: OpenWindows): void {

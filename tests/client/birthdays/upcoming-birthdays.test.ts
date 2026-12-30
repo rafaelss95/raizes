@@ -1,12 +1,13 @@
 import { beforeEach, expect, test } from 'vitest';
 import { viewState } from '#source/client/app/view-state';
-import { birthdaysHtml } from '#source/client/birthdays/birthday-rows';
-import { dayKey } from '#source/client/birthdays/birthdays';
 import {
   monthsAndDaysUntil,
   peopleWithoutBirthday,
   upcomingBirthdays,
 } from '#source/client/birthdays/upcoming-birthdays';
+import { dayKey } from '#source/client/family-dates/dates-dialog';
+import { datesHtml } from '#source/client/family-dates/dates-html';
+import { everyDate } from '#source/client/family-dates/family-dates';
 import { setFamily } from '#source/client/family/family-store';
 import { birthdaysCopy } from '#source/client/texts/birthdays-texts';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -43,14 +44,14 @@ test.each([
 });
 
 test('writes who celebrates today and the undated people', () => {
-  const html = birthdaysHtml(new Date('2026-03-02T00:00'));
+  const html = datesHtml(new Date('2026-03-02T00:00'), everyDate);
   expect(html).toContain('<section class="today">');
   expect(html).toContain(birthdaysCopy.withoutDate);
   expect(html).not.toContain('null');
 });
 
 test('writes tomorrow for a birthday one day away', () => {
-  expect(birthdaysHtml(new Date('2026-03-01T00:00'))).toContain(birthdaysCopy.tomorrow);
+  expect(datesHtml(new Date('2026-03-01T00:00'), everyDate)).toContain(birthdaysCopy.tomorrow);
 });
 
 test('names a day by year, month and day', () => {

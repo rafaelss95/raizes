@@ -1,7 +1,7 @@
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
-import { requireAdministrator } from '#source/infrastructure/access';
+import { hasAdministratorToken, requireAdministrator } from '#source/infrastructure/access';
 import {
   allowEmail,
   blockEmail,
@@ -13,6 +13,10 @@ import {
 import { receiveAttachment, sendAttachment } from '#source/infrastructure/attachments';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { decodedText } from '#source/infrastructure/json-values';
+import { listNotifications } from '#source/infrastructure/notifications';
+import { listOwnSuggestions, replyToQuestion } from '#source/infrastructure/own-suggestions';
+import { markAllNotifications, markNotification } from '#source/infrastructure/read-notifications';
+import { listResearch, receiveFind } from '#source/infrastructure/research';
 import { successResponse } from '#source/infrastructure/responses';
 import {
   deleteSuggestion,
@@ -22,12 +26,17 @@ import {
 } from '#source/infrastructure/suggestions';
 import {
   ATTACHMENTS_PATH,
+  NOTIFICATIONS_PATH,
+  OWN_SUGGESTIONS_PATH,
   RECORD_PATH_PATTERN,
+  RESEARCH_PATH,
   SUGGESTIONS_PATH,
 } from '#source/infrastructure/wire-format';
 
 export const ACCESS_EMAILS_PATH = '/api/access-emails';
 const ACCESS_PATH = '/api/access';
+const READ_PATH = `${NOTIFICATIONS_PATH}/read`;
+const READ_ALL_PATH = `${NOTIFICATIONS_PATH}/read-all`;
 
 export async function handleApiRequest(
   environment: Environment,
@@ -45,15 +54,21 @@ export async function handleApiRequest(
     case `POST ${ATTACHMENTS_PATH}`:
       return receiveAttachment(environment, request);
     case `POST ${SUGGESTIONS_PATH}`:
-      return receiveSuggestion(environment, request);
+      return receiveSuggestion(environment, request, email);
+  }
+  if (pathname.startsWith(NOTIFICATIONS_PATH)) {
+    return handleNotifications(environment, request, pathname, email);
+  }
+  if (pathname.startsWith(OWN_SUGGESTIONS_PATH)) {
+    return handleOwnSuggestions(environment, request, pathname, email);
   }
   if (!isAdministrator) {
     await requireAdministrator(environment, request);
-    return handleReview(environment, request, pathname);
+    return handleReview(environment, request, pathname, email);
   }
   return pathname.startsWith(ACCESS_EMAILS_PATH)
     ? handleAccessEmails(environment, request, pathname, email)
-    : handleReview(environment, request, pathname);
+    : handleReview(environment, request, pathname, email);
 }
 
 function handleAccessEmails(
@@ -76,10 +91,48 @@ function handleAccessEmails(
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
 
+async function handleNotifications(
+  environment: Environment,
+  request: Request,
+  pathname: string,
+  email: string,
+): Promise<Response> {
+  switch (`${request.method} ${pathname}`) {
+    case `GET ${NOTIFICATIONS_PATH}`:
+      return listNotifications(
+        environment,
+        email,
+        isAccessAdministrator(environment, email) ||
+          (await hasAdministratorToken(environment, request)),
+      );
+    case `POST ${READ_ALL_PATH}`:
+      return markAllNotifications(environment, request, email);
+    case `POST ${READ_PATH}`:
+      return markNotification(environment, request, email);
+  }
+  throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
+}
+
+function handleOwnSuggestions(
+  environment: Environment,
+  request: Request,
+  pathname: string,
+  email: string,
+): Promise<Response> {
+  const id = RECORD_PATH_PATTERN.exec(pathname)?.at(-1);
+  if (request.method === 'GET' && pathname === OWN_SUGGESTIONS_PATH) {
+    return listOwnSuggestions(environment, email);
+  } else if (request.method === 'POST' && id != null) {
+    return replyToQuestion(environment, request, id, email);
+  }
+  throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
+}
+
 function handleReview(
   environment: Environment,
   request: Request,
   pathname: string,
+  email: string,
 ): Promise<Response> {
   const [, path = pathname, id = ''] = RECORD_PATH_PATTERN.exec(pathname) ?? [];
   switch (`${request.method} ${path} ${String(id.length > 0)}`) {
@@ -87,10 +140,14 @@ function handleReview(
       return deleteSuggestion(environment, id);
     case `GET ${ATTACHMENTS_PATH} true`:
       return sendAttachment(environment, id);
+    case `GET ${RESEARCH_PATH} false`:
+      return listResearch(environment);
     case `GET ${SUGGESTIONS_PATH} false`:
-      return listSuggestions(environment);
+      return listSuggestions(environment, email);
     case `PATCH ${SUGGESTIONS_PATH} true`:
-      return reviewSuggestion(environment, request, id);
+      return reviewSuggestion(environment, request, id, email);
+    case `POST ${RESEARCH_PATH} true`:
+      return receiveFind(environment, request, id, email);
   }
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }

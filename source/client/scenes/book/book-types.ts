@@ -1,0 +1,46 @@
+export enum BookPart {
+  DOCUMENTS = 'documents',
+  INDEX = 'index',
+  PEOPLE = 'people',
+  TREE = 'tree',
+}
+
+export enum BookFont {
+  BOLD = 'bold',
+  ITALIC = 'italic',
+  REGULAR = 'regular',
+}
+
+export enum TextAlign {
+  CENTER = 'center',
+  END = 'end',
+  START = 'start',
+}
+
+export const bookColors = {
+  accent: '#2d5a3d',
+  cream: '#f6eedd',
+  faint: '#8b949e',
+  gold: '#f3cf86',
+  ink: '#1f2328',
+  night: '#172a23',
+  paper: '#fcfbf8',
+  rule: '#d9d7d0',
+  soft: '#57606a',
+  soot: '#17120d',
+  success: '#1a7f37',
+  warning: '#bf8700',
+};
+export const pageSize = { bottom: 56, height: 680, side: 50, top: 60, width: 482 };
+export const CONTENT_WIDTH_IN_POINTS = pageSize.width - pageSize.side * 2;
+export const textStyles = {
+  body: { color: bookColors.ink, font: BookFont.REGULAR, lineHeight: 16, size: 11.5 },
+  caption: { color: bookColors.soft, font: BookFont.ITALIC, lineHeight: 13, size: 10 },
+  heading: { color: bookColors.ink, font: BookFont.BOLD, lineHeight: 30, size: 24 },
+  label: { color: bookColors.soft, font: BookFont.REGULAR, lineHeight: 14, size: 10 },
+  section: { color: bookColors.accent, font: BookFont.BOLD, lineHeight: 18, size: 13 },
+} satisfies Record<string, TextStyle>;
+
+export type TextPlace = { align?: TextAlign; width: number; x: number };
+
+export type TextStyle = { color: string; font: BookFont; lineHeight: number; size: number };

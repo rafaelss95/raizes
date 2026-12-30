@@ -1,0 +1,115 @@
+.family-dialog .notification-link {
+  background-color: transparent;
+  border: 0;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.1875rem;
+}
+
+.family-dialog .notification-link:active {
+  opacity: 0.7;
+}
+
+.family-dialog .read-all {
+  background-color: transparent;
+  border: 0;
+  color: var(--accent);
+  cursor: pointer;
+  flex: 1;
+  font-size: var(--font-size-14);
+  font-weight: 600;
+  min-height: 2.25rem;
+  padding: 0;
+  text-align: end;
+}
+
+.family-dialog .read-all:active {
+  opacity: 0.7;
+}
+
+.family-dialog .read-all:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.125rem;
+}
+
+.family-dialog .read-all[hidden] {
+  display: none;
+}
+
+.notification {
+  display: grid;
+  gap: var(--space-12);
+  grid-template-columns: 2.25rem minmax(0, 1fr) 2.75rem;
+  padding: var(--space-10) 0;
+  position: relative;
+}
+
+.notification-icon {
+  align-items: center;
+  background-color: var(--notification-background, var(--paper));
+  border: 0.0625rem solid var(--notification-line, var(--border));
+  border-radius: 50%;
+  color: var(--notification-icon, var(--text-soft));
+  display: flex;
+  height: 2.25rem;
+  justify-content: center;
+  width: 2.25rem;
+}
+
+.notification-link,
+.notification-text b {
+  font-size: var(--font-size-15);
+  font-weight: var(--notification-weight, 400);
+  line-height: var(--line-height-1-35);
+}
+
+.notification-mark {
+  align-self: center;
+  color: var(--notification-color, var(--text-soft));
+  height: 2.75rem;
+  width: 2.75rem;
+}
+
+.notification-text p {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--text-soft);
+  display: -webkit-box;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-4);
+  overflow: hidden;
+  padding-top: var(--space-2);
+}
+
+.notification-text time {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-13);
+  padding-top: var(--space-4);
+}
+
+.notification:not(:last-child)::before {
+  background-color: var(--border);
+  bottom: calc(-1 * var(--space-10));
+  content: '';
+  left: 1.09375rem;
+  position: absolute;
+  top: 2.875rem;
+  width: 0.0625rem;
+}
+
+.notification[data-read='false'] {
+  --notification-background: var(--accent);
+  --notification-color: var(--accent);
+  --notification-icon: var(--accent-foreground);
+  --notification-line: var(--accent);
+  --notification-weight: 600;
+}
+
+.notifications {
+  list-style: none;
+  padding: 0;
+}

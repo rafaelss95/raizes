@@ -1,0 +1,60 @@
+import type { ShownNotification } from '#source/client/notifications/notification-store';
+import { WindowName } from '#source/client/app/open-windows';
+import { escapedHtml } from '#source/client/page/dom';
+import { shortMomentText } from '#source/client/texts/moment-texts';
+import { notificationsTexts, readButtonText } from '#source/client/texts/notifications-texts';
+
+const CHECK_PATH = '<path d="M5 12.500l4.500 4.500L19 7.500"/>';
+const DOCUMENT_PATH = '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>';
+const HYPOTHESIS_PATH =
+  '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.600 10.800c.6.5 1 1.200 1.100 2.200h5c.1-1 .5-1.700 1.100-2.200A6 6 0 0 0 12 3z"/>';
+const PERSON_PATH =
+  '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/>';
+const SUGGESTION_PATH =
+  '<path d="M4 20l1.100-4.300L16.300 4.500a2.200 2.200 0 0 1 3.200 3.200L8.300 18.900z"/><path d="M14.300 6.500l3.200 3.200"/>';
+const UNREAD_PATH =
+  '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3" fill="currentColor"/>';
+const iconPaths = new Map<string, string>([
+  [WindowName.DOCUMENT, DOCUMENT_PATH],
+  [WindowName.HYPOTHESIS, HYPOTHESIS_PATH],
+  [WindowName.SUGGESTIONS, SUGGESTION_PATH],
+]);
+
+export function notificationListHtml(
+  notifications: ReadonlyArray<ShownNotification>,
+  shownCount: number,
+  now: Date,
+): string {
+  if (notifications.length === 0) {
+    return `<div class="sheet-message"><p>${notificationsTexts.empty}</p><p>${notificationsTexts.emptyHint}</p></div>`;
+  }
+  const items = notifications
+    .slice(0, shownCount)
+    .map((notification) => itemHtml(notification, now));
+  const end =
+    notifications.length > shownCount
+      ? `<p class="sheet-message" data-element="notifications-end">${notificationsTexts.loading}</p>`
+      : '';
+  return `<ol class="notifications">${items.join('')}</ol>${end}`;
+}
+
+function iconHtml(path: string): string {
+  return `<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18">${path}</svg>`;
+}
+
+function iconPath({ target }: ShownNotification): string {
+  return (target == null ? null : iconPaths.get(target.name)) ?? PERSON_PATH;
+}
+
+function itemHtml(notification: ShownNotification, now: Date): string {
+  const { createdAt, detail, id, isRead, target, title } = notification;
+  const safeId = escapedHtml(id);
+  const safeTitle = escapedHtml(title);
+  const heading =
+    target == null
+      ? `<b>${safeTitle}</b>`
+      : `<button class="notification-link" data-open-notification="${safeId}" type="button">${safeTitle}</button>`;
+  const text = detail.length === 0 ? '' : `<p>${escapedHtml(detail)}</p>`;
+  const label = escapedHtml(readButtonText(isRead, title));
+  return `<li class="notification" data-read="${String(isRead)}"><span class="notification-icon">${iconHtml(iconPath(notification))}</span><div class="notification-text">${heading}${text}<time datetime="${escapedHtml(createdAt)}">${shortMomentText(createdAt, now)}</time></div><button aria-label="${label}" class="button button-icon notification-mark" data-mark="${safeId}" type="button">${iconHtml(isRead ? UNREAD_PATH : CHECK_PATH)}</button></li>`;
+}

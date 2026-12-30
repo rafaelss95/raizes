@@ -11,7 +11,7 @@ const personPlaces = [
   {
     key: 'goToPerson',
     selector:
-      '[data-element="birthdays-body"] [data-go-to-person], [data-element="kinship-body"] [data-go-to-person]',
+      '[data-element="dates-body"] [data-go-to-person], [data-element="kinship-body"] [data-go-to-person]',
   },
 ];
 

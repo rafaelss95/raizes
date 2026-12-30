@@ -1,0 +1,104 @@
+export const bookTexts = {
+  baptism: 'Batismo',
+  born: 'Nasce',
+  branches: 'Os ramos mais antigos',
+  children: 'Filhos',
+  choices: 'O que entra',
+  chooseSomething: 'Escolha ao menos uma parte.',
+  closing: 'Fechando o livro…',
+  clue: 'Pista, ainda sem prova.',
+  contents: 'Neste volume',
+  creating: 'Criando o livro…',
+  death: 'Óbito',
+  dies: 'Falece',
+  documentNow: 'Em português de hoje',
+  documentOriginal: 'No original',
+  documents: 'Documentos originais',
+  documentsHint: 'Imagem, texto original e português de hoje',
+  failure: 'Não deu para criar o livro agora. Tente novamente.',
+  fanTitle: 'As gerações em leque',
+  generationsTitle: 'As gerações',
+  howToRead: 'Como ler este livro',
+  index: 'Índice de nomes',
+  legend: 'De onde vem cada informação',
+  life: 'Linha da vida',
+  marriage: 'Casamento',
+  marries: 'Casa-se',
+  missingSheet: 'Esta imagem não abriu quando o livro foi criado.',
+  notes: 'Notas',
+  numberingPages: 'Numerando as páginas…',
+  parents: 'Pais',
+  people: 'Fichas das pessoas',
+  peopleHint: 'Datas, locais, vida e notas de cada um',
+  preparingCover: 'Preparando a capa…',
+  preparingIndex: 'Montando o índice de nomes…',
+  preparingPeople: 'Escrevendo a história de cada um…',
+  preparingTree: 'Desenhando os ramos da família…',
+  ready: 'O livro está pronto.',
+  registry: 'Registro',
+  sewing: 'Costurando as folhas…',
+  sources: 'Fontes',
+  spouse: 'Cônjuge',
+  tree: 'Árvore e gerações',
+  treeHint: 'O desenho da árvore e dos ramos, o leque e a lista de cada geração',
+  treeSides: 'De um lado, a família do pai. Do outro, a da mãe.',
+};
+const documentPhrases = [
+  'Reunindo os documentos antigos…',
+  'Abrindo papéis guardados há anos…',
+  'Copiando as letras de antigamente…',
+  'Trazendo tudo para o português de hoje…',
+  'Colocando cada página no lugar…',
+];
+
+export function ageText(age: number): string {
+  return `${String(age)} ${age === 1 ? 'ano' : 'anos'}`;
+}
+
+export function branchTitle(name: string): string {
+  return `O ramo de ${name}`;
+}
+
+export function childBornText(name: string): string {
+  return `Nasce ${name}`;
+}
+
+export function bookFileName(name: string): string {
+  return `raizes-livro-${name}.pdf`;
+}
+
+export function bookIntroduction(personCount: number): string {
+  return `Este livro reúne o que a família sabe hoje sobre ${String(personCount)} pessoas. O site Raízes continua sendo atualizado, então uma edição nova pode trazer mais.`;
+}
+
+export function bookTitle(name: string): string {
+  return bookTitleLines(name).join(' ');
+}
+
+export function bookTitleLines(name: string): ReadonlyArray<string> {
+  return ['A família', `de ${name}`];
+}
+
+export function continuedText(pageNumber: number): string {
+  return `segue na p. ${String(pageNumber)}`;
+}
+
+export function createdOnText(day: string): string {
+  return `Livro criado em ${day}.`;
+}
+
+export function documentPhrase(share: number): string {
+  return documentPhrases[Math.floor(share * documentPhrases.length)] ?? bookTexts.documents;
+}
+
+export function readyText(missingSheetCount: number): string {
+  if (missingSheetCount === 0) {
+    return bookTexts.ready;
+  }
+  const missing = String(missingSheetCount);
+  return `O livro está pronto. Imagens que não abriram: ${missing}.`;
+}
+
+export function treeTitle(name: string): string {
+  return `A árvore de ${name}`;
+}

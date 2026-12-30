@@ -18,8 +18,8 @@ test('finds the person of each part of the page', () => {
   expect(personAt('[data-element="world"] [data-id="father"] .avatar')).toBe('father');
   selectPerson('father');
   expect(personAt('[data-element="person-panel"] [data-go-to="grandfather"]')).toBe('grandfather');
-  controlMatching('[data-element="menu"] [data-opens="birthdays"]').fire('click');
-  expect(personAt('[data-element="birthdays-body"] [data-go-to-person="child"]')).toBe('child');
+  controlMatching('[data-element="menu"] [data-opens="dates"]').fire('click');
+  expect(personAt('[data-element="dates-body"] [data-go-to-person="child"]')).toBe('child');
   openWholePage({ search: '?view=family' });
   expect(personAt('[data-element="reading-pane"] [data-focus="mother"]')).toBe('mother');
   expect(personAt('[data-element="reading-pane"] [data-person-row="child"]')).toBe('child');

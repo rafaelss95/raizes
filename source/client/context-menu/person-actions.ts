@@ -1,8 +1,8 @@
 import { pageAction } from '#source/client/app/page-actions';
 import { personAddress } from '#source/client/app/page-address';
 import { viewState } from '#source/client/app/view-state';
-import { closeBirthdays } from '#source/client/birthdays/birthdays';
 import { showPerson } from '#source/client/context-menu/show-person';
+import { closeDates } from '#source/client/family-dates/dates-dialog';
 import { personOf } from '#source/client/family/family-store';
 import { closeKinship } from '#source/client/kinship-dialog/kinship-dialog';
 import { closeTree3D, isTree3DOpen } from '#source/client/scenes/tree-3d/tree-3d';
@@ -66,7 +66,7 @@ function closeDialogs(): void {
   closeTree3D();
   pageAction('closeTimeline')();
   closeKinship();
-  closeBirthdays();
+  closeDates();
 }
 
 async function copyAddress(address: string): Promise<void> {

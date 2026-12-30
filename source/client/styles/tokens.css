@@ -46,6 +46,7 @@
   --black-32: rgb(0 0 0 / 32%);
   --black-45: rgb(0 0 0 / 45%);
   --black-50: rgb(0 0 0 / 50%);
+  --book-night: linear-gradient(#152a22, #070f0c);
   --brick: #c2452d;
   --brick-light: #e88c75;
   --charcoal: #181a1f;
@@ -85,6 +86,7 @@
   --duration-700: 700ms;
   --duration-820: 820ms;
   --duration-900: 900ms;
+  --duration-1200: 1200ms;
   --duration-2400: 2400ms;
   --duration-3500: 3500ms;
   --duration-4400: 4400ms;

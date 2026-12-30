@@ -1,0 +1,76 @@
+const SENTENCE_END_PATTERN = /[.!?]$/u;
+export const researchTexts = {
+  attach: 'Escolher foto ou PDF',
+  back: 'Painel da pesquisa',
+  botTitle: 'Texto para o bot',
+  cancel: 'Cancelar',
+  checked: 'Conferido',
+  checkedDetail: 'O Claude lê o que você enviou e prepara a mudança',
+  copied: 'Copiado. Agora é só colar no bot.',
+  copy: 'Copiar para o bot',
+  copyFailed: 'Não deu para copiar. O texto está selecionado.',
+  empty: 'Nenhum ramo aqui.',
+  findHint: 'A árvore não muda na hora. O registro é conferido e entra na próxima publicação.',
+  findMissing: 'Anexe a imagem ou escreva onde achou.',
+  found: 'Já achei',
+  foundMore: 'Enviar mais',
+  inTree: 'Na árvore',
+  inTreeDetail: 'Depois da próxima publicação',
+  loading: 'Carregando os ramos…',
+  missing: 'Falta',
+  nextRecord: 'Próximo registro',
+  noteExample: (book: number, sheet: number): string => `Ex.: livro ${book}, folha ${sheet}`,
+  noteLabel: 'Link, livro e folha (opcional)',
+  nothingYet: 'Nada anotado.',
+  probable: 'Provável',
+  proven: 'Provado',
+  retry: 'Tentar de novo',
+  saved: 'Guardado',
+  send: 'Enviar',
+  sending: 'Enviando…',
+  sent: 'Guardado. Agora falta conferir.',
+  sentTitle: 'Você enviou',
+  situation: 'Situação',
+  tabPaused: 'Sem pista',
+  tabSent: 'Enviados',
+  tabToSearch: 'Para buscar',
+  tabsLabel: 'Situação dos ramos',
+  title: 'Painel da pesquisa',
+  waitingCheck: 'Esperando conferência',
+};
+
+export function botRequestText(request: BotRequest): string {
+  const { consulted, known, missing, names, record, where } = request;
+  return `Procure este registro: ${sentence(record)}
+Onde: ${sentence(where)}
+
+Nomes para testar: ${sentence(names)}
+O que já está provado: ${sentence(known)}
+Já consultado: ${sentence(consulted)}
+O que falta descobrir: ${sentence(missing)}
+
+Regras: só consulte, não altere nada no FamilySearch. Não invente. Se ficar em dúvida entre duas pessoas com o mesmo nome, mostre as duas.
+
+Responda com: a imagem, o link, o livro e a folha, o texto copiado como está e o que ele prova. Se não achar, diga quais livros e anos você olhou.`;
+}
+
+export function missingText(missing: string): string {
+  return `Falta: ${missing}`;
+}
+
+export function searchText(record: string): string {
+  return `Buscar: ${record}`;
+}
+
+function sentence(text: string): string {
+  return SENTENCE_END_PATTERN.test(text) ? text : `${text}.`;
+}
+
+type BotRequest = {
+  consulted: string;
+  known: string;
+  missing: string;
+  names: string;
+  record: string;
+  where: string;
+};

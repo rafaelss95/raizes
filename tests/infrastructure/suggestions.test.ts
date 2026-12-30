@@ -4,11 +4,19 @@ import { copy, hypothesisPersonText, messageTooLongText } from '#source/copy';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { valueAt } from '#source/infrastructure/json-values';
 import { memoryStore } from '#tests/support/memory-store';
-import { callWorker, listAt, sendSuggestion, storedRecord } from '#tests/support/worker-calls';
+import {
+  callWorker,
+  listAt,
+  RELATIVE_EMAIL,
+  review,
+  sendSuggestion,
+  storedRecord,
+} from '#tests/support/worker-calls';
 
 const FIRST_MOMENT = new Date('2026-12-01T10:00:00.000Z');
 const MAXIMUM_MESSAGE_LENGTH = 2000;
 const MAXIMUM_SUGGESTION_COUNT = 10;
+const MAXIMUM_NOTE_LENGTH = 1000;
 const NOTE = 'note';
 const SUGGESTION_ID_LENGTH = 8;
 
@@ -49,6 +57,7 @@ test('stores a general suggestion with its defaults', async () => {
     mensagem: NOTE,
     pessoaId: '',
     pessoaNome: copy.text.defaultPerson,
+    remetente: RELATIVE_EMAIL,
     status: 'pendente',
     tipo: 'geral',
   });
@@ -149,25 +158,38 @@ test('lists the suggestions for the administrator, the newest first', async () =
   expect(valueAt(newest, 'chave')).toMatch(/^sugestao:2026/u);
 });
 
-test('marks a suggestion as reviewed and keeps the rest of it', async () => {
+test('keeps each answer to a suggestion and shows the last one as its status', async () => {
   const store = memoryStore();
-  const sent = await sendSuggestion(store, { mensagem: NOTE });
-  const id = String(valueAt(sent.body, 'id'));
-  const reviewed = await callWorker(store, 'PATCH', `/api/sugestoes/${id}`, {
-    isAdministrator: true,
-  });
-  const custom = await callWorker(store, 'PATCH', `/api/sugestoes/${id}`, {
-    body: JSON.stringify({ status: 'done' }),
-    isAdministrator: true,
-  });
-  expect(valueAt(reviewed.body, 'sugestao')).toMatchObject({
-    id,
-    mensagem: NOTE,
-    revisadaEm: FIRST_MOMENT.toISOString(),
-    status: 'revisada',
-  });
-  expect(valueAt(valueAt(custom.body, 'sugestao'), 'status')).toBe('done');
-  expect(valueAt(valueAt(custom.body, 'sugestao'), 'chave')).toBeUndefined();
+  const id = await sentId(store);
+  const statuses = ['aguardando', 'aprovada', 'incluida', 'recusada', 'pendente'];
+  const shown = await reviewedStatuses(store, id, statuses);
+  const { body } = await callWorker(store, 'GET', '/api/sugestoes', { isAdministrator: true });
+  const [listed] = listAt(body, 'sugestoes');
+  expect(shown).toStrictEqual(statuses);
+  expect(listAt(listed, 'andamento').map((event) => valueAt(event, 'kind'))).toStrictEqual([
+    'question',
+    'approved',
+    'added',
+    'refused',
+    'reopened',
+  ]);
+});
+
+test('refuses an answer without a known status or a question without a text', async () => {
+  const store = memoryStore();
+  const id = await sentId(store);
+  const answers = await Promise.all([
+    review(store, id, { status: 'done' }),
+    review(store, id, { status: 'revisada' }),
+    review(store, id, { status: 'aguardando' }),
+    review(store, id, { mensagem: 'x'.repeat(MAXIMUM_NOTE_LENGTH + 1), status: 'aprovada' }),
+  ]);
+  expect(answers.map(({ body }) => valueAt(body, 'error'))).toStrictEqual([
+    copy.text.invalidSubmission,
+    copy.text.invalidSubmission,
+    copy.text.questionMissing,
+    messageTooLongText(MAXIMUM_NOTE_LENGTH),
+  ]);
 });
 
 test('deletes a suggestion with its files', async () => {
@@ -176,6 +198,7 @@ test('deletes a suggestion with its files', async () => {
   store.entries.set(`anexo:${fileId}`, { text: 'file' });
   const sent = await sendSuggestion(store, { arquivos: [{ id: fileId }], mensagem: NOTE });
   const id = String(valueAt(sent.body, 'id'));
+  await review(store, id, { status: 'aprovada' });
   const { body } = await callWorker(store, 'DELETE', `/api/sugestoes/${id}`, {
     isAdministrator: true,
   });
@@ -193,4 +216,24 @@ test('answers not found for a suggestion that does not exist', async () => {
 
 function changedKeys(store: MemoryStore): ReadonlyArray<string> {
   return [...store.entries.keys()].filter((key) => !/^(?:acesso|rl):/u.test(key));
+}
+
+async function reviewedStatuses(
+  store: MemoryStore,
+  id: string,
+  statuses: ReadonlyArray<string>,
+): Promise<ReadonlyArray<unknown>> {
+  const [status, ...others] = statuses;
+  if (status == null) {
+    return [];
+  }
+  vi.setSystemTime(new Date(Date.now() + 1));
+  const { body } = await review(store, id, { mensagem: NOTE, status });
+  const shown = valueAt(valueAt(body, 'sugestao'), 'status');
+  return [shown, ...(await reviewedStatuses(store, id, others))];
+}
+
+async function sentId(store: MemoryStore): Promise<string> {
+  const { body } = await sendSuggestion(store, { mensagem: NOTE });
+  return String(valueAt(body, 'id'));
 }

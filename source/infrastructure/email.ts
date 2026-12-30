@@ -1,4 +1,4 @@
-const EMAIL_PATTERN = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/u;
+const EMAIL_PATTERN = /^[^\s:@,]+@[^\s:@,]+\.[^\s:@,]+$/u;
 const MAXIMUM_EMAIL_LENGTH = 254;
 
 export function normalizedEmail(text: string): string | null {

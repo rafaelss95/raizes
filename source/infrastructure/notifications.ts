@@ -1,0 +1,91 @@
+import type { Environment } from '#source/infrastructure/cloudflare';
+import type { JsonRecord } from '#source/infrastructure/json-values';
+import type { StoredSuggestion } from '#source/infrastructure/stored-suggestions';
+import type { SuggestionEvent } from '#source/infrastructure/suggestion-events';
+import { readNotificationIds } from '#source/infrastructure/read-notifications';
+import { successResponse } from '#source/infrastructure/responses';
+import { isSentBy, storedSuggestions } from '#source/infrastructure/stored-suggestions';
+import {
+  NotificationKind,
+  SuggestionEventKind,
+  wireFields,
+} from '#source/infrastructure/wire-format';
+
+const MAXIMUM_NOTIFICATION_COUNT = 300;
+const kindsForAdministrator = {
+  [SuggestionEventKind.ADDED]: null,
+  [SuggestionEventKind.APPROVED]: null,
+  [SuggestionEventKind.QUESTION]: null,
+  [SuggestionEventKind.REFUSED]: null,
+  [SuggestionEventKind.REOPENED]: null,
+  [SuggestionEventKind.REPLY]: NotificationKind.REPLY,
+} satisfies Record<SuggestionEventKind, NotificationKind | null>;
+const kindsForSender = {
+  [SuggestionEventKind.ADDED]: NotificationKind.ADDED,
+  [SuggestionEventKind.APPROVED]: NotificationKind.APPROVED,
+  [SuggestionEventKind.QUESTION]: NotificationKind.QUESTION,
+  [SuggestionEventKind.REFUSED]: NotificationKind.REFUSED,
+  [SuggestionEventKind.REOPENED]: null,
+  [SuggestionEventKind.REPLY]: null,
+} satisfies Record<SuggestionEventKind, NotificationKind | null>;
+
+export async function listNotifications(
+  environment: Environment,
+  email: string,
+  isAdministrator: boolean,
+): Promise<Response> {
+  const [suggestions, readIds] = await Promise.all([
+    storedSuggestions(environment),
+    readNotificationIds(environment, email),
+  ]);
+  const notifications = suggestions
+    .flatMap((stored) => notificationsOf(stored, email, isAdministrator))
+    .toSorted((one, other) => other.createdAt.localeCompare(one.createdAt))
+    .slice(0, MAXIMUM_NOTIFICATION_COUNT);
+  return successResponse({ notifications, now: new Date().toISOString(), readIds: [...readIds] });
+}
+
+function eventKindOrNull({ kind }: SuggestionEvent, visitor: Visitor): NotificationKind | null {
+  const forAdministrator = visitor.isAdministrator ? kindsForAdministrator[kind] : null;
+  return forAdministrator ?? (visitor.isSender ? kindsForSender[kind] : null);
+}
+
+function notificationsOf(
+  stored: StoredSuggestion,
+  email: string,
+  isAdministrator: boolean,
+): ReadonlyArray<StoredNotification> {
+  const { events, suggestion } = stored;
+  const isSender = isSentBy(stored, email);
+  const shared = {
+    authorName: String(suggestion[wireFields.author]),
+    subject: String(suggestion[wireFields.personName]),
+    suggestionId: String(suggestion[wireFields.id]),
+  };
+  const received =
+    isAdministrator && !isSender
+      ? [
+          {
+            ...shared,
+            createdAt: String(suggestion[wireFields.createdAt]),
+            id: shared.suggestionId,
+            kind: NotificationKind.SUGGESTION,
+            message: String(suggestion[wireFields.message]),
+          },
+        ]
+      : [];
+  const answers = events.flatMap((event) => {
+    const kind = eventKindOrNull(event, { isAdministrator, isSender });
+    const { createdAt, id, message } = event;
+    return kind == null || event.email === email
+      ? []
+      : [{ ...shared, createdAt, id, kind, message }];
+  });
+  return [received, answers].flat();
+}
+
+type NotificationMoment = { createdAt: string };
+
+type StoredNotification = JsonRecord & NotificationMoment;
+
+type Visitor = { isAdministrator: boolean; isSender: boolean };

@@ -10,11 +10,16 @@ const lockProperties = {
   width: '100%',
 };
 const lockingDialogIds = [
+  'book-modal',
   'confirm-modal',
+  'dates-modal',
   'hypotheses-modal',
   'hypothesis-modal',
+  'notifications-modal',
+  'research-modal',
   'sources-modal',
   'suggestion-modal',
+  'suggestions-modal',
 ] as const;
 let lockedScrollTop: number | null = null;
 

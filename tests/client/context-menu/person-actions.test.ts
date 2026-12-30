@@ -14,10 +14,10 @@ test.each([
   { action: PersonAction.TREE_3D, id: 'tree-3d' },
 ])('opens $id with the action $action', ({ action, id }) => {
   openWholePage();
-  controlOf('birthdays-modal').hidden = false;
+  controlOf('dates-modal').hidden = false;
   runPersonAction(action, 'father');
   expect(controlOf(id).hidden).toBe(false);
-  expect(controlOf('birthdays-modal').hidden).toBe(true);
+  expect(controlOf('dates-modal').hidden).toBe(true);
 });
 
 test('selects the person of the generations', () => {
