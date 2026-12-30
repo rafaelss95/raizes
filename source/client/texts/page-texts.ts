@@ -1,8 +1,10 @@
 import { LinkLevel } from '#source/client/family/link-level';
+import { cardCopy } from '#source/client/texts/card-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 import { storiesTexts } from '#source/client/texts/stories-texts';
 
+const { full } = cardCopy;
 export const pageCopy = {
   aboutWhom: 'Sobre quem é',
   access: 'Acesso ao sistema',
@@ -70,6 +72,18 @@ export const pageCopy = {
   legendBands: 'Anos ao lado da geração: nascimentos, às vezes aproximados',
   legendCardHeading: 'Ponto no cartão: de onde vêm os dados da pessoa',
   legendDashedLine: 'Tracejada, com etiqueta: provável, e a ficha diz o motivo',
+  legendDateAlive: 'Está vivo(a)',
+  legendDateAliveSample: ({ exampleYear }: PageValues): string => full.living(String(exampleYear)),
+  legendDateBirth: 'Faleceu, sem data conhecida. O ~ é ano aproximado',
+  legendDateBirthSample: ({ exampleYear }: PageValues): string =>
+    full.lifespan(`~${String(exampleYear)}`, ''),
+  legendDateCited: 'Registro mais antigo que cita a pessoa',
+  legendDateCitedSample: ({ exampleYear }: PageValues): string =>
+    full.citation(cardCopy.citedWords.masculine, String(exampleYear)),
+  legendDateDeath: 'Só a morte tem data',
+  legendDateDeathSample: ({ exampleYear }: PageValues): string =>
+    full.deathOnly(String(exampleYear)),
+  legendDatesHeading: 'Datas no cartão',
   legendDeceased: 'Falecido(a)',
   legendDocument:
     'Verde: certidão civil ou imagem original lida (metade cinza: a data veio da família)',

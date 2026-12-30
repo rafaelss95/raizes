@@ -1,13 +1,13 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
-import type { Family, FamilyDocument, Person } from '#source/client/family/family-types';
+import type { Family, Mention, Person } from '#source/client/family/family-types';
 import { family } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { momentOf } from '#source/client/family/life-events';
 
 const YEAR_PATTERN = /\d{4}/u;
-const citationsByFamily = new WeakMap<Family, ReadonlyMap<string, Citation>>();
+const citationsByFamily = new WeakMap<Family, ReadonlyMap<string, Mention>>();
 
-function firstCitation(personId: string): Citation | null {
+function firstCitation(personId: string): Mention | null {
   const loaded = family();
   const known = citationsByFamily.get(loaded) ?? citationsOf(loaded);
   citationsByFamily.set(loaded, known);
@@ -22,24 +22,32 @@ export function knownYear(person: Person): string | null {
   return years.toSorted((one, other) => numberFrom(one) - numberFrom(other)).at(0) ?? null;
 }
 
-export function oldestMention(person: Person): Citation | null {
+export function oldestMention(person: Person): Mention | null {
   const citation = firstCitation(person.id);
   const isOldest = citation != null && citation.year === knownYear(person);
   return isOldest && !ownYears(person).includes(citation.year) ? citation : null;
 }
 
-function citationsOf({ documents }: Family): ReadonlyMap<string, Citation> {
-  const citations = new Map<string, Citation>();
+function citationsOf({ documents, people }: Family): ReadonlyMap<string, Mention> {
+  const citations = new Map<string, Mention>();
+  const add = (id: string, mention: Mention): void => {
+    const known = citations.get(id);
+    if (known == null || numberFrom(mention.year) < numberFrom(known.year)) {
+      citations.set(id, mention);
+    }
+  };
   for (const document of documents) {
     const [year] = YEAR_PATTERN.exec(document.year) ?? [];
     if (document.isClue === true || year == null) {
       continue;
     }
     for (const id of [document.people, document.ownerIds].flat()) {
-      const known = citations.get(id);
-      if (known == null || numberFrom(year) < numberFrom(known.year)) {
-        citations.set(id, { document, year });
-      }
+      add(id, { title: document.title, year });
+    }
+  }
+  for (const { id, mentions = [] } of people) {
+    for (const mention of mentions) {
+      add(id, mention);
     }
   }
   return citations;
@@ -48,5 +56,3 @@ function citationsOf({ documents }: Family): ReadonlyMap<string, Citation> {
 function ownYears(person: Person): ReadonlyArray<string> {
   return [LifeFact.BAPTISM, LifeFact.MARRIAGE].flatMap((fact) => momentOf(person, fact).year ?? []);
 }
-
-type Citation = { document: FamilyDocument; year: string };

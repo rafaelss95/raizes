@@ -50,8 +50,25 @@ test.each([
 });
 
 test('tells which document has the oldest mention', () => {
-  const person = show({ marriage: '1812' }, [record('1796')]);
-  expect(oldestMention(person)?.document.id).toBe('1796');
+  const person = show({ marriage: '1812' }, [record('1796', { title: 'Will' })]);
+  expect(oldestMention(person)?.title).toBe('Will');
+});
+
+test('counts a record that has no picture on the site', () => {
+  const mentions = [{ title: 'Summary', year: '1693' }];
+  const person = show({ mentions }, [record('1796')]);
+  expect(cardYears(person)).toBe('† Citada em 1693');
+  expect(oldestMention(person)?.title).toBe('Summary');
+});
+
+test('keeps from a guest a mention that names someone alive', () => {
+  const { name } = personOf('child');
+  const mentions = [
+    { title: `Birth of ${name}`, year: '1700' },
+    { title: 'Summary', year: '1750' },
+  ];
+  setFamily(guestFamily(familyWith({ grandmother: { ...undated, mentions } })));
+  expect(cardYears(personOf('grandmother'))).toBe('† Citada em 1750');
 });
 
 test('does not date the living, nor who is only in a clue', () => {

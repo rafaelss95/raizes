@@ -134,6 +134,8 @@ type MapReference = { name: string; position: readonly [number, number]; scale: 
 
 export type Meeting = { father: string; mother: string; placeId: string; year?: string };
 
+export type Mention = { title: string; year: string };
+
 export type Origin = { kind?: OriginKind; placeId: string; sentence?: string; year?: string };
 
 type PartnerInTree = { name?: never; partnerId: string };
@@ -167,6 +169,7 @@ export type Person = {
   links: ReadonlyArray<PersonLink>;
   marriage?: string;
   marriageProof?: Proof;
+  mentions?: ReadonlyArray<Mention>;
   mother?: string;
   name: string;
   notes: ReadonlyArray<string>;
