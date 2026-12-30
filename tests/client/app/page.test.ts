@@ -107,7 +107,7 @@ test.each([
   ['kinship=child,aunt', 'kinship-modal'],
   ['questions', 'questions-modal'],
   ['opening', 'opening'],
-  ['sources', 'sources-modal'],
+  ['archive', 'archive-modal'],
   ['stories=lago', 'stories-modal'],
   ['suggestion=aunt', 'suggestion-modal'],
   ['timeline', 'timeline'],
@@ -127,26 +127,26 @@ test.each([
 
 test('opens a visit on the window of its address, above the person', () => {
   const { history } = openWholePage({ search: '?view=canopy&person=aunt&documents' });
-  expect(controlOf('sources-modal').hidden).toBe(false);
+  expect(controlOf('archive-modal').hidden).toBe(false);
   expect(controlOf('person-panel').hidden).toBe(false);
-  expect(history.address.search).toBe('?view=canopy&person=aunt&sources');
-  controlOf('sources-modal').click();
+  expect(history.address.search).toBe('?view=canopy&person=aunt&archive');
+  controlOf('archive-modal').click();
   expect(history.address.search).toBe('?view=canopy&person=aunt');
   expect(history).toHaveLength(1);
 });
 
-test('returns from a document to the sources that it was opened from', () => {
-  const { history } = openWholePage({ search: '?view=canopy&sources' });
-  controlMatching('[data-element="sources-body"] [data-document="book"]').fire('click');
-  expect(history.address.search).toBe('?view=canopy&sources&document=book');
+test('returns from a document to the archive that it was opened from', () => {
+  const { history } = openWholePage({ search: '?view=canopy&archive' });
+  controlMatching('[data-element="archive-body"] [data-document="book"]').fire('click');
+  expect(history.address.search).toBe('?view=canopy&archive&document=book');
   controlOf('document-close').click();
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
-  expect(history.address.search).toBe('?view=canopy&sources');
-  expect(controlOf('sources-modal').hidden).toBe(false);
-  controlMatching('[data-element="sources-body"] [data-document="book"]').fire('click');
+  expect(history.address.search).toBe('?view=canopy&archive');
+  expect(controlOf('archive-modal').hidden).toBe(false);
+  controlMatching('[data-element="archive-body"] [data-document="book"]').fire('click');
   controlMatching('[data-element="document-original"] [data-person]').fire('click');
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
-  expect(controlOf('sources-modal').hidden).toBe(true);
+  expect(controlOf('archive-modal').hidden).toBe(true);
   expect(history.address.search).toBe('?view=canopy&person=grandfather');
 });
 

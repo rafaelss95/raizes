@@ -3,7 +3,6 @@ import { Proof } from '#source/client/family/family-types';
 import { parentIds } from '#source/client/family/relatives';
 
 export enum LinkLevel {
-  BOOK = 'book',
   DOCUMENT = 'document',
   FAMILY = 'family',
   PROBABLE = 'probable',
@@ -14,8 +13,7 @@ export function firmLevel(childId: string): LinkLevel {
 }
 
 export function isWeakLink(childId: string): boolean {
-  const level = parentageLevel(childId);
-  return level != null && level !== LinkLevel.DOCUMENT;
+  return parentageLevel(childId) === LinkLevel.PROBABLE;
 }
 
 export function isWeakLinkBetween(parentId: string, childId: string): boolean {
@@ -33,7 +31,7 @@ export function parentageLevel(id: string): LinkLevel | null {
 export function levelOf(proof: Proof): LinkLevel {
   switch (proof) {
     case Proof.BOOK:
-      return LinkLevel.BOOK;
+      return LinkLevel.PROBABLE;
     case Proof.CERTIFICATE:
     case Proof.DOCUMENT:
       return LinkLevel.DOCUMENT;

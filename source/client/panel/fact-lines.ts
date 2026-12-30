@@ -1,5 +1,8 @@
 import type { Person, PersonDetail, PersonPlace } from '#source/client/family/family-types';
+import { knownYearText } from '#source/client/family/card-dates';
 import { LifeFact } from '#source/client/family/family-types';
+import { firstCitation, knownYear } from '#source/client/family/known-year';
+import { YearKind } from '#source/client/family/year-kind';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { birthLabel, factHtml, factSource } from '#source/client/panel/facts';
@@ -20,6 +23,7 @@ export function factLines(person: Person): ReadonlyArray<string> {
   return [
     registry == null ? [] : [detailLineHtml(panelCopy.registry, escapedHtml(registry))],
     birthLine(person),
+    citationLine(person),
     writtenLines(person, LifeFact.BAPTISM, panelCopy.baptism, baptism),
     writtenLines(person, LifeFact.MARRIAGE, panelCopy.marriage, marriage),
     toldLines(person, LifeFact.LATER_MARRIAGE, panelCopy.laterMarriage),
@@ -51,6 +55,20 @@ function birthLine(person: Person): string {
   const label = birthLabel(isPlaceAlone ? person : { ...person, birth: text });
   const source = factSource(person, LifeFact.BIRTH);
   return detailLineHtml(label, factHtml({ placesHtml: placesHtml(places, label), source, text }));
+}
+
+function citationLine(person: Person): ReadonlyArray<string> {
+  const { document = null } = firstCitation(person.id) ?? {};
+  const isDated = person.shortBirth.length > 0 || person.shortDeath != null;
+  const isCited = !isDated && knownYear(person)?.kind === YearKind.CITED;
+  return document == null || !isCited
+    ? []
+    : [
+        detailLineHtml(
+          panelCopy.firstMention,
+          `${escapedHtml(knownYearText(person) ?? '')}<div class="origin">${escapedHtml(document.title)}</div>`,
+        ),
+      ];
 }
 
 function deathLines(person: Person): ReadonlyArray<string> {

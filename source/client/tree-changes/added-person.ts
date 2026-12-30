@@ -1,6 +1,7 @@
 import type { Family, Person } from '#source/client/family/family-types';
 import type { AddedPerson, Addition } from '#source/client/tree-changes/change-types';
 import { Proof, Sex } from '#source/client/family/family-types';
+import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { Relation } from '#source/client/tree-changes/change-types';
 import { personWithFacts } from '#source/client/tree-changes/person-facts';
 
@@ -44,7 +45,7 @@ function asChildOf(
 function asParentOf(
   family: Family,
   child: Person,
-  { isCouple, person: { id, parentageProof }, relation }: Addition,
+  { isCouple, person: { id, notes, parentageProof }, relation }: Addition,
 ): Placed | null {
   const isFather = relation === Relation.FATHER;
   if ((isFather ? child.father : child.mother) != null) {
@@ -53,6 +54,7 @@ function asParentOf(
   const partner = family.people.find(
     (person) => person.id === (isFather ? child.mother : child.father),
   );
+  const doubts = notes.filter((note) => confidenceTexts.isAboutParents(note));
   const isPartner = isCouple && partner != null;
   const changes = new Map<string, Partial<Person>>([
     [
@@ -60,6 +62,7 @@ function asParentOf(
       {
         ...(isFather ? { father: id } : { mother: id }),
         ...(parentageProof != null && { parentageProof }),
+        ...withDoubts(child, doubts),
       },
     ],
   ]);
@@ -70,6 +73,7 @@ function asParentOf(
     changes,
     children: [child.id],
     generation: child.generation + 1,
+    notes: notes.filter((note) => !doubts.includes(note)),
     sex: isFather ? Sex.MALE : Sex.FEMALE,
     ...(child.isCollateral === true && { isCollateral: true }),
     ...(isPartner && { spouses: [partner.id] }),
@@ -155,6 +159,11 @@ function placedPerson(family: Family, relative: Person, addition: Addition): Pla
         spouses: [relative.id],
       };
   }
+}
+
+function withDoubts({ notes }: Person, doubts: ReadonlyArray<string>): Partial<Person> {
+  const others = notes.filter((note) => !confidenceTexts.isAboutParents(note));
+  return doubts.length === 0 ? {} : { notes: [doubts, others].flat() };
 }
 
 type Changes = { changes: ReadonlyMap<string, Partial<Person>> };

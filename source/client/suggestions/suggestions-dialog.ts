@@ -106,9 +106,6 @@ function openSuggestions(id = ''): void {
 
 export function showReviewer(isReviewer: boolean): void {
   screen.isReviewer = isReviewer;
-  elementOf('suggestions-item-text', HTMLElement).textContent = isReviewer
-    ? suggestionsTexts.received
-    : suggestionsTexts.sent;
 }
 
 export function startSuggestions(): void {

@@ -13,6 +13,7 @@ import { confidenceLines, notesOutsideParentage } from '#source/client/panel/con
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { factLines, isToldInFact } from '#source/client/panel/fact-lines';
 import { placesHtml } from '#source/client/panel/place-lines';
+import { toConfirmLines } from '#source/client/panel/to-confirm';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 const COUNT_PATTERN = /^\d+ /u;
@@ -21,7 +22,12 @@ export function personDetailsHtml(person: Person): string {
   return [
     isClosedToGuest(person)
       ? knownParentLines(person)
-      : [factLines(person), parentLines(person), confidenceLines(person)].flat(),
+      : [
+          factLines(person),
+          parentLines(person),
+          confidenceLines(person),
+          toConfirmLines(person),
+        ].flat(),
     partnerLines(person),
     relativeLine(person.children, panelCopy.sonWords, panelCopy.daughterWords),
     relativeLine(siblingIds(person.id), panelCopy.siblingWords, panelCopy.sisterWords),

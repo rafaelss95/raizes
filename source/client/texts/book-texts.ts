@@ -92,6 +92,10 @@ export function createdOnText(day: string): string {
   return `Livro criado em ${day}.`;
 }
 
+export function parentsWithLevel(names: string, level: string): string {
+  return `${names} (${level.toLowerCase()})`;
+}
+
 export function documentPhrase(share: number): string {
   return documentPhrases[Math.floor(share * documentPhrases.length)] ?? bookTexts.documents;
 }

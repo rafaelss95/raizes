@@ -5,11 +5,17 @@ import type { FormAnswer } from '#source/client/tree-changes/form-answer';
 import type { WrittenFact } from '#source/client/tree-changes/written-facts';
 import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
+import { parentsNote } from '#source/client/family/link-doubt';
 import { parentIds, partnerIds } from '#source/client/family/relatives';
-import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { parentageProofNames, treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { ChangeKind, FactField } from '#source/client/tree-changes/change-types';
 import { valuesOf } from '#source/client/tree-changes/changed-family';
 import { builtFamily } from '#source/client/tree-changes/changes-store';
+import {
+  doubtFieldsHtml,
+  PARENTAGE_FIELD,
+  readNotesWithDoubt,
+} from '#source/client/tree-changes/doubt-fields';
 import {
   defaultSource,
   suggestedBirthday,
@@ -51,9 +57,9 @@ export function personFormHtml({ person, suggestion }: EditContext): string {
     facts.join(''),
     `<p class="hint">${treeChangesTexts.placeHint}</p>`,
     hasParents
-      ? `${proofFieldHtml('edit-parentage', treeChangesTexts.parentage, shownParentage(person))}<p class="hint">${treeChangesTexts.parentageHint}</p>`
+      ? `${proofFieldHtml(PARENTAGE_FIELD, treeChangesTexts.parentage, shownParentage(person), { names: parentageProofNames })}<p class="hint">${treeChangesTexts.parentageHint}</p>${doubtFieldsHtml(person)}`
       : '',
-    notesHtml([person.notes, suggestedNotes(suggestion)].flat(), treeChangesTexts.notes),
+    notesHtml([shownNotes(person), suggestedNotes(suggestion)].flat(), treeChangesTexts.notes),
   ].join('');
 }
 
@@ -65,12 +71,16 @@ export function readPersonForm({ person, suggestion }: EditContext, today: Date)
     suggestion,
     today,
   });
-  const problem = nameProblem ?? factProblem;
+  const hasParents = parentIds(person.id).length > 0;
+  const { notes: writtenNotes, problem: doubtProblem } = hasParents
+    ? readNotesWithDoubt(person)
+    : { notes: readNotes(), problem: null };
+  const problem = nameProblem ?? factProblem ?? doubtProblem;
   if (problem != null) {
     return problem;
   }
   const values = { ...changedDetails(person, name), facts };
-  const notes = noteChanges(person.notes, readNotes());
+  const notes = noteChanges(person.notes, writtenNotes);
   const isChanged =
     Object.keys(values).length > 1 ||
     Object.keys(facts).length > 0 ||
@@ -86,7 +96,7 @@ function birthdayFact(known: WrittenFact, date: string, source: string): Written
 
 function changedDetails(person: Person, name: string): Omit<PersonValues, 'facts'> {
   const isDeceased = person.isDeceased !== true && readChecked('edit-deceased');
-  const parentage = parentIds(person.id).length === 0 ? null : readProof('edit-parentage');
+  const parentage = parentIds(person.id).length === 0 ? null : readProof(PARENTAGE_FIELD);
   const sex = readSex();
   return {
     ...(isDeceased && { isDeceased }),
@@ -109,6 +119,12 @@ function editOf(person: Person, values: PersonValues, notes: PersonEdit['notes']
 function personEdit({ id }: Person, values: PersonValues, notes: PersonEdit['notes']): PersonEdit {
   const built = builtFamily().people.find((other) => other.id === id) ?? personOf(id);
   return { base: valuesOf(built, values), notes, personId: id, values };
+}
+
+function shownNotes(person: Person): ReadonlyArray<string> {
+  const isDoubtful = parentIds(person.id).length > 0 && shownParentage(person) === Proof.PROBABLE;
+  const doubt = isDoubtful ? parentsNote(person) : null;
+  return person.notes.filter((note) => note !== doubt);
 }
 
 function shownParentage({ parentageProof, proof }: Person): Proof {

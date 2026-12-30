@@ -115,10 +115,13 @@ function deceasedPerson(
       ({ isInDocuments, title }) => isInDocuments !== true && !isPrivate(title),
     ),
     notes: notes.filter((note) => !isPrivateStory(note)),
-    places: places.filter(
-      ({ fact, label, place }) =>
-        (!hasLivingPartner || ownFacts.has(fact)) && !isPrivate(label) && !isPrivate(place),
-    ),
+    places: places.flatMap(({ reason, ...shown }) => {
+      const { fact, label, place } = shown;
+      const isOpen =
+        (!hasLivingPartner || ownFacts.has(fact)) && !isPrivate(label) && !isPrivate(place);
+      const isReasonOpen = reason != null && !isPrivateStory(reason);
+      return isOpen ? [{ ...shown, ...(isReasonOpen && { reason }) }] : [];
+    }),
     proof: person.proof,
     shortBirth: person.shortBirth,
     sources: sources.filter((source) => !isPrivate(source)),

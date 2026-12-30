@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
 import { viewState } from '#source/client/app/view-state';
-import { FamilySide } from '#source/client/family/family-types';
+import { FamilySide, Proof } from '#source/client/family/family-types';
 import { viewTransform } from '#source/client/tree/layout-store';
 import {
   clearFanFamily,
@@ -17,7 +17,7 @@ import {
   controlsMatching,
 } from '#tests/client/controls/fakes/controls-page';
 import { placeAt } from '#tests/client/scenes/fakes/place';
-import { sceneFamily } from '#tests/support/scene-family';
+import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
 import { wideFamily } from '#tests/support/wide-family';
 
 const MOVED_IN_PIXELS = 9;
@@ -62,8 +62,9 @@ test('draws the ancestors around the start person', () => {
   expect(controlOf('world').style.width).toMatch(/px$/u);
 });
 
-test('marks with an arc the parents without a document', () => {
-  openWholePage({ search: '?view=fan' });
+test('marks with an arc the probable parents', () => {
+  const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
+  openWholePage({ family, search: '?view=fan' });
   expect(controlsMatching('[data-element="world"] .weak-link-arc').length).toBeGreaterThan(0);
 });
 

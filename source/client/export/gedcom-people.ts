@@ -194,8 +194,6 @@ function sexTag({ sex }: Person): string {
 
 function statusOf(level: LinkLevel): string | null {
   switch (level) {
-    case LinkLevel.BOOK:
-      return null;
     case LinkLevel.DOCUMENT:
       return 'proven';
     case LinkLevel.FAMILY:

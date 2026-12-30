@@ -96,7 +96,8 @@ function plaqueHtml(
   const isLong = kinship.length > LONGEST_KINSHIP_LENGTH;
   const kinshipText = isLong ? treeCopy.shortPartner(kinship) : kinship;
   const flags = `${isRootRole(role) ? START_FLAG : ''}${person.isPlaceholder === true ? ' placeholder' : ''}`;
-  return `<div class="card plaque${flags}" ${attributes}>${cardFlagHtml(person) ?? ''}<div class="avatar">${escapedHtml(initials(person.name))}</div><div class="kinship" style="--text-width:${widthInLetters(kinshipText).toFixed(2)}">${escapedHtml(kinshipText)}</div>${fullNameHtml(splitName(person))}<div class="years">${cardDotHtml(person)}<span>${withCrossIcon(cardYears(person))}</span></div>${bloomHtml(person.id)}</div>`;
+  const years = cardYears(person);
+  return `<div class="card plaque${flags}" ${attributes}>${cardFlagHtml(person) ?? ''}<div class="avatar">${escapedHtml(initials(person.name))}</div><div class="kinship" style="--text-width:${widthInLetters(kinshipText).toFixed(2)}">${escapedHtml(kinshipText)}</div>${fullNameHtml(splitName(person))}<div class="years" style="--text-width:${widthInLetters(years).toFixed(2)}">${cardDotHtml(person)}<span>${withCrossIcon(years)}</span></div>${bloomHtml(person.id)}</div>`;
 }
 
 function pointHtml(

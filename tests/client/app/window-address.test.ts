@@ -12,8 +12,10 @@ beforeEach(() => {
 });
 
 test.each([
-  ['?documents', 'sources:'],
-  ['?documents&sources', 'sources:'],
+  ['?archive', 'archive:'],
+  ['?documents', 'archive:'],
+  ['?documents&sources', 'archive:'],
+  ['?sources', 'archive:'],
   ['?hypotheses', 'questions:'],
   ['?mysteries=gil', 'questions:gil'],
   ['?questions=gil', 'questions:gil'],

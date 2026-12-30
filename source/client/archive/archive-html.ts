@@ -1,5 +1,6 @@
+import type { DocumentsSource, Source, SourceSection } from '#source/client/archive/source-list';
 import type { SourceItem, SourceLink } from '#source/client/family/family-types';
-import type { DocumentsSource, Source, SourceSection } from '#source/client/sources/source-list';
+import { SourceKind } from '#source/client/archive/source-list';
 import { escapedHtml } from '#source/client/page/dom';
 import {
   clueBadgeHtml,
@@ -7,24 +8,23 @@ import {
   ownerAndYear,
   thumbnailHtml,
 } from '#source/client/scenes/documents/document-cards';
-import { SourceKind } from '#source/client/sources/source-list';
-import { documentCountText, sourcesTexts, titleParts } from '#source/client/texts/sources-texts';
+import { documentCountText, archiveTexts, titleParts } from '#source/client/texts/archive-texts';
 
 const PAGE_HEIGHT_IN_PIXELS = 60;
 
-export function sourcesHtml(sections: ReadonlyArray<SourceSection>): string {
+export function archiveHtml(sections: ReadonlyArray<SourceSection>): string {
   const html = sections.map(({ sources, title }) => {
     const entries = sources.map((source) => `<div data-source>${sourceHtml(source)}</div>`);
     return `<section><h3>${escapedHtml(title)}</h3><div class="links source-entries">${entries.join('')}</div></section>`;
   });
-  const message = sections.length === 0 ? sourcesTexts.nothingYet : sourcesTexts.nothingFound;
+  const message = sections.length === 0 ? archiveTexts.nothingYet : archiveTexts.nothingFound;
   const hasDocuments = sections.some(({ sources }) =>
     sources.some(({ kind }) => kind === SourceKind.DOCUMENTS),
   );
   const introduction = hasDocuments
-    ? `<p class="sources-introduction">${sourcesTexts.introduction}</p>`
+    ? `<p class="archive-introduction">${archiveTexts.introduction}</p>`
     : '';
-  return `${introduction}${html.join('')}<p class="sources-empty" data-element="sources-empty">${message}</p>`;
+  return `${introduction}${html.join('')}<p class="archive-empty" data-element="archive-empty">${message}</p>`;
 }
 
 function documentSetHtml({ documents, main }: DocumentsSource): string {

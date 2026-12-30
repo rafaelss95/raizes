@@ -172,7 +172,13 @@ export type PersonDetail = { fact?: LifeFact; label: string; text: string };
 
 export type PersonLink = { address: string; isInDocuments?: boolean; title: string };
 
-export type PersonPlace = { fact?: LifeFact; isProbable?: boolean; label: string; place: string };
+export type PersonPlace = {
+  fact?: LifeFact;
+  isProbable?: boolean;
+  label: string;
+  place: string;
+  reason?: string;
+};
 
 export type Place = {
   area?: string;

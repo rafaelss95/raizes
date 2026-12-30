@@ -8,11 +8,11 @@ const kindTitles = new Map([
   ['Nascimento', 'Nascimentos'],
   ['Óbito', 'Óbitos'],
 ]);
-export const sourcesTexts = {
+export const archiveTexts = {
   introduction: 'Toque em um documento para ver a página original e ler junto.',
   links: 'Links',
-  nothingFound: 'Nenhuma fonte encontrada. Tente outra palavra ou tire o filtro.',
-  nothingYet: 'Ainda não há fontes para mostrar.',
+  nothingFound: 'Nada encontrado no acervo. Tente outra palavra ou tire o filtro.',
+  nothingYet: 'O acervo ainda está vazio.',
   withoutPicture: 'Sem imagem',
 };
 
@@ -42,7 +42,7 @@ export function titleParts(title: string): TitleParts {
 }
 
 export function sourceCountText(count: number): string {
-  return `${String(count)} ${count === 1 ? 'fonte' : 'fontes'}`;
+  return `${String(count)} ${count === 1 ? 'item' : 'itens'}`;
 }
 
 export type TitleParts = { part: string | null; stem: string };

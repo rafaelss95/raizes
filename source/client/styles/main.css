@@ -1,4 +1,5 @@
 @import '#source/client/styles/admin-badge.css';
+@import '#source/client/styles/archive.css';
 @import '#source/client/styles/attachments.css';
 @import '#source/client/styles/birthdays.css';
 @import '#source/client/styles/book-film.css';
@@ -55,7 +56,6 @@
 @import '#source/client/styles/share.css';
 @import '#source/client/styles/sheets.css';
 @import '#source/client/styles/soft-buttons.css';
-@import '#source/client/styles/sources.css';
 @import '#source/client/styles/start-choice.css';
 @import '#source/client/styles/stories.css';
 @import '#source/client/styles/suggestion.css';

@@ -64,6 +64,16 @@ test('adds a parent only where there is none', () => {
   );
 });
 
+test('keeps in the child why the new parent is probable', () => {
+  const doubt = 'Os pais são prováveis. Só um indício.';
+  const notes = [doubt, 'Morava no Porto.'];
+  const person = { ...addedPerson, notes, parentageProof: Proof.PROBABLE };
+  const personOf = added(addition(Relation.MOTHER, { person }));
+  expect(personOf(id)?.notes).toStrictEqual(['Morava no Porto.']);
+  expect(personOf('grandfather')?.notes.at(0)).toBe(doubt);
+  expect(personOf('grandfather')?.parentageProof).toBe(Proof.PROBABLE);
+});
+
 test('marries the new father to the mother who is already there', () => {
   const first = withAddition(sampleFamily, addition(Relation.MOTHER));
   const father = { ...addedPerson, id: 'added-00000002' };

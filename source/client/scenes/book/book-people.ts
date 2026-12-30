@@ -3,13 +3,20 @@ import type { Person } from '#source/client/family/family-types';
 import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
+import { parentageLevel } from '#source/client/family/link-level';
 import { firstName } from '#source/client/family/names';
 import { partnerGroups } from '#source/client/family/partner-groups';
 import { areFormerSpouses, childIds, parentIds, partnerIds } from '#source/client/family/relatives';
 import { birthLabel } from '#source/client/panel/facts';
 import { bookColors } from '#source/client/scenes/book/book-types';
-import { ageText, bookTexts, childBornText } from '#source/client/texts/book-texts';
+import {
+  ageText,
+  bookTexts,
+  childBornText,
+  parentsWithLevel,
+} from '#source/client/texts/book-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
+import { confidenceTexts } from '#source/client/texts/confidence-texts';
 
 const NAME_SEPARATOR = ', ';
 const START_YEAR_PATTERN = /^(?:\d\d\/\d\d\/)?(\d{4})/u;
@@ -92,12 +99,20 @@ function namesOf(ids: ReadonlyArray<string>): string {
   return names.join(NAME_SEPARATOR);
 }
 
+function parentsText(id: string): string {
+  const names = namesOf(parentIds(id));
+  const level = parentageLevel(id);
+  return names.length === 0 || level == null
+    ? names
+    : parentsWithLevel(names, confidenceTexts.levels[level]);
+}
+
 function relativeFacts({ id, parentageProof, proof }: Person): ReadonlyArray<PersonFact> {
   const partners = partnerIds(id);
   const former = partners.filter((partner) => areFormerSpouses(id, partner));
   const current = partners.filter((partner) => !former.includes(partner));
   return [
-    { label: bookTexts.parents, proof: parentageProof ?? proof, text: namesOf(parentIds(id)) },
+    { label: bookTexts.parents, proof: parentageProof ?? proof, text: parentsText(id) },
     [current, former].flatMap((group) =>
       partnerGroups(id, group).map(({ ids, label }) => ({ label, proof, text: namesOf(ids) })),
     ),

@@ -24,7 +24,7 @@ export function showAdminMarks(): void {
   }
 }
 
-function badgeText(): string {
+export function badgeText(): string {
   return role.isSole ? adminBadgeTexts.soleAdministrator : adminBadgeTexts.administrators;
 }
 

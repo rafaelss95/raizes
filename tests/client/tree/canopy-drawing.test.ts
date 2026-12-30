@@ -38,7 +38,9 @@ test('draws dashes to the empty places of the lines', () => {
   expect(html).toContain('stroke-dasharray="3 5"');
 });
 
-test('draws gaps only in the links without a document', () => {
+test('draws gaps only in the probable links', () => {
+  const probable = { proof: Proof.PROBABLE };
+  setFamily(familyWith({ child: probable, father: probable }));
   const layout = canopyLayout('child', Reach.DIRECT, allBranches);
   expect(canopyDrawingHtml(layout)).toContain('class="limb-gaps"');
   expect(linesDrawingHtml(layout)).toContain('stroke-dasharray="9 7"');

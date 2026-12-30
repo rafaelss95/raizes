@@ -41,31 +41,26 @@ const countWords = [
   'dez',
 ] as const;
 const adverbs = {
-  [LinkLevel.BOOK]: '',
   [LinkLevel.DOCUMENT]: '',
   [LinkLevel.FAMILY]: '',
   [LinkLevel.PROBABLE]: 'provavelmente ',
 } satisfies Record<LinkLevel, string>;
 const likelyWords = {
-  [LinkLevel.BOOK]: '',
   [LinkLevel.DOCUMENT]: '',
   [LinkLevel.FAMILY]: '',
   [LinkLevel.PROBABLE]: 'provável ',
 } satisfies Record<LinkLevel, string>;
 const linkKinds = {
-  [LinkLevel.BOOK]: 'que só está em livro',
-  [LinkLevel.DOCUMENT]: 'documentado',
-  [LinkLevel.FAMILY]: 'contado pela família, ainda sem documento',
+  [LinkLevel.DOCUMENT]: 'confirmado por documento',
+  [LinkLevel.FAMILY]: 'confirmado pela família, ainda sem documento',
   [LinkLevel.PROBABLE]: 'provável, ainda sem prova',
 } satisfies Record<LinkLevel, string>;
 const alsoStarts = {
-  [LinkLevel.BOOK]: 'Um livro acrescenta',
   [LinkLevel.DOCUMENT]: 'Também tiveram',
-  [LinkLevel.FAMILY]: 'A família conta também',
+  [LinkLevel.FAMILY]: 'A família confirma também',
   [LinkLevel.PROBABLE]: 'É provável que também tenham tido',
 } satisfies Record<LinkLevel, string>;
 const asides = {
-  [LinkLevel.BOOK]: ', segundo um livro',
   [LinkLevel.DOCUMENT]: '',
   [LinkLevel.FAMILY]: ', segundo a família',
   [LinkLevel.PROBABLE]: '',

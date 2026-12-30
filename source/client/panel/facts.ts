@@ -42,6 +42,7 @@ export function proofText(proof: Proof): string {
     case Proof.CERTIFICATE:
       return panelCopy.proofCertificate;
     case Proof.DOCUMENT:
+      return panelCopy.proofDocument;
     case Proof.FAMILY:
       return panelCopy.proofFamily;
     case Proof.INDEXED:

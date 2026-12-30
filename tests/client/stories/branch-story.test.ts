@@ -35,7 +35,7 @@ test('tells a line from its oldest couple to the person of the branch', () => {
   expect(main?.paragraphs).toMatchInlineSnapshot(`
     [
       "Esta linha começa com Abel Lago e Alba Vale. Os dois eram naturais da Vila (Longe).",
-      "É com Bruno Lago, filho deles, que esta linha aparece pela primeira vez no Brasil. Ele nasceu na Vila em março de 1850 e foi batizado lá no mesmo mês. Foi capitão. Em abril de 1880 já estava no Porto (Norte). Era lavrador, tinha 30 anos e se casou com Celia Serra, de 20. Celia nasceu em janeiro de 1860. Era provavelmente filha de Dario Serra. Dario era ferreiro. Dario faleceu em fevereiro de 1890, segundo a família. Tiveram Fausto. É provável que também tenham tido: Elias. A família conta também: Gina. Bruno casou-se de novo em fevereiro de 1910. Bruno faleceu no Porto antes de junho de 1920.",
+      "É com Bruno Lago, filho deles, que esta linha aparece pela primeira vez no Brasil. Ele nasceu na Vila em março de 1850 e foi batizado lá no mesmo mês. Foi capitão. Em abril de 1880 já estava no Porto (Norte). Era lavrador, tinha 30 anos e se casou com Celia Serra, de 20. Celia nasceu em janeiro de 1860. Era provavelmente filha de Dario Serra. Dario era ferreiro. Dario faleceu em fevereiro de 1890, segundo a família. Tiveram Fausto. É provável que também tenham tido: Elias. A família confirma também: Gina. Bruno casou-se de novo em fevereiro de 1910. Bruno faleceu no Porto antes de junho de 1920.",
       "Elias Lago, provável filho deles, nasceu provavelmente em maio de 1885. Com Hilda Bosque, foi pai de Lucas. A família de Hilda tem história própria, mais adiante.",
       "A linha segue com Lucas Lago, filho deles. Teve Otto com Nina Vale. Segundo a família, Lucas teve também uma irmã: Marta. É aqui que o ramo Lago encontra o ramo Vale, de Nina Vale.",
     ]
@@ -48,14 +48,14 @@ test('gives the family of a wife its own part', () => {
     {
       "id": "wife",
       "paragraphs": [
-        "O nome mais antigo que a árvore traz nesta linha é Jonas Bosque. Em seguida aparece Igor Bosque, filho dele segundo um livro.",
+        "O nome mais antigo que a árvore traz nesta linha é Jonas Bosque. Em seguida aparece Igor Bosque, provável filho dele.",
         "Filha dele, Hilda Bosque era natural do Porto (Norte), onde foi batizada em agosto de 1890. É aqui que esta linha encontra a de Elias Lago.",
       ],
       "route": "Por onde passou: Porto",
       "summary": "",
       "title": "De onde veio Hilda Bosque",
       "warnings": [
-        "Tudo o que vem antes de Igor Bosque depende de um vínculo que só está em livro: o dos pais dele.",
+        "Tudo o que vem antes de Igor Bosque depende de um vínculo provável, ainda sem prova: o dos pais dele.",
       ],
     }
   `);
@@ -75,16 +75,16 @@ test('sums up the branch and warns about the links without proof', () => {
 });
 
 test('says that a part depends on a weak link below it', () => {
-  setFamily(storyFamilyWith({ heir: { parentageProof: Proof.FAMILY } }));
+  setFamily(storyFamilyWith({ heir: { parentageProof: Proof.PROBABLE } }));
   expect(partsOf('lago').map(({ warnings }) => warnings)).toMatchInlineSnapshot(`
     [
       [
         "Tudo o que vem antes de Elias Lago depende de um vínculo provável, ainda sem prova: o dos pais dele.",
-        "Tudo o que vem antes de Lucas Lago depende de um vínculo contado pela família, ainda sem documento: o dos pais dele.",
+        "Tudo o que vem antes de Lucas Lago depende de um vínculo provável, ainda sem prova: o dos pais dele.",
       ],
       [
-        "Esta parte inteira depende de um vínculo contado pela família, ainda sem documento: o dos pais de Lucas Lago.",
-        "Tudo o que vem antes de Igor Bosque depende de um vínculo que só está em livro: o dos pais dele.",
+        "Esta parte inteira depende de um vínculo provável, ainda sem prova: o dos pais de Lucas Lago.",
+        "Tudo o que vem antes de Igor Bosque depende de um vínculo provável, ainda sem prova: o dos pais dele.",
       ],
     ]
   `);

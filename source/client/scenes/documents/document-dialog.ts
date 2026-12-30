@@ -190,7 +190,7 @@ function showFailure({ skip, status, viewer }: DocumentElements): void {
 }
 
 function showPerson(dialog: DocumentDialog, id: string): void {
-  closeWindow(WindowName.SOURCES);
+  closeWindow(WindowName.ARCHIVE);
   closeDocument(dialog);
   pageAction('openPerson')(id);
   switch (viewState.view) {

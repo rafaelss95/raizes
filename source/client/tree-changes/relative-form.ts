@@ -7,8 +7,17 @@ import { isKnownPerson, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { childIds, partnerIds } from '#source/client/family/relatives';
 import { elementOf } from '#source/client/page/dom';
-import { relationNames, treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import {
+  parentageProofNames,
+  relationNames,
+  treeChangesTexts,
+} from '#source/client/texts/tree-changes-texts';
 import { ChangeKind, FactField, Relation } from '#source/client/tree-changes/change-types';
+import {
+  doubtFieldsHtml,
+  PARENTAGE_FIELD,
+  readNotesWithDoubt,
+} from '#source/client/tree-changes/doubt-fields';
 import { suggestedNotes } from '#source/client/tree-changes/edit-context';
 import {
   checkboxHtml,
@@ -17,7 +26,6 @@ import {
   notesHtml,
   proofFieldHtml,
   readChecked,
-  readNotes,
   readProof,
   readSex,
   readText,
@@ -49,13 +57,14 @@ export function readRelativeForm({ person, suggestion }: EditContext, today: Dat
     today,
   });
   const place = placeInFamily();
-  const problem = nameProblem ?? factProblem ?? parentProblem(person, place);
+  const { notes, problem: doubtProblem } = readNotesWithDoubt(null);
+  const problem = nameProblem ?? factProblem ?? parentProblem(person, place) ?? doubtProblem;
   return (
     problem ?? {
       change: {
         ...place,
         kind: ChangeKind.ADDITION,
-        person: readPerson(name, facts),
+        person: readPerson(name, facts, notes),
         relativeId: person.id,
       },
       field: null,
@@ -94,12 +103,11 @@ export function relativeFormHtml({ person, suggestion }: EditContext): string {
     checkboxHtml('edit-deceased', treeChangesTexts.dead),
     facts.join(''),
     `<p class="hint">${treeChangesTexts.placeHint}</p>`,
-    proofFieldHtml(
-      'edit-parentage',
-      treeChangesTexts.parentage,
-      Proof.FAMILY,
-      relationAttribute(relationsOf.parentage),
-    ),
+    proofFieldHtml(PARENTAGE_FIELD, treeChangesTexts.parentage, Proof.FAMILY, {
+      attributes: relationAttribute(relationsOf.parentage),
+      names: parentageProofNames,
+    }),
+    doubtFieldsHtml(null),
     notesHtml(suggestedNotes(suggestion), treeChangesTexts.notes),
   ].join('');
 }
@@ -149,15 +157,15 @@ function placeInFamily(): FamilyPlace {
   };
 }
 
-function readPerson(name: string, facts: PersonFacts): AddedPerson {
+function readPerson(name: string, facts: PersonFacts, notes: ReadonlyArray<string>): AddedPerson {
   const relation = chosenRelation();
   return {
     facts,
     id: readText(ADDED_ID_FIELD),
     isDeceased: readChecked('edit-deceased') || (facts.death?.text ?? '').length > 0,
     name,
-    notes: readNotes(),
-    parentageProof: relationsOf.parentage.includes(relation) ? readProof('edit-parentage') : null,
+    notes,
+    parentageProof: relationsOf.parentage.includes(relation) ? readProof(PARENTAGE_FIELD) : null,
     sex: parentRelations.has(relation) ? null : readSex(),
   };
 }

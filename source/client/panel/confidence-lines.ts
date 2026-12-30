@@ -4,6 +4,7 @@ import { viewState } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
 import { isGuest, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
+import { linkDoubt, parentsNote } from '#source/client/family/link-doubt';
 import { isWeakLink, LinkLevel, parentageLevel } from '#source/client/family/link-level';
 import { firstName } from '#source/client/family/names';
 import { provenPath } from '#source/client/family/proven-path';
@@ -39,8 +40,15 @@ function parentageLines(person: Person): ReadonlyArray<string> {
   if (level == null) {
     return [];
   }
-  const reason = `<div class="link-reason">${escapedHtml(reasonOf(person))}</div>`;
-  return [detailLineHtml(confidenceTexts.heading, `${levelHtml(person.id, level)}${reason}`)];
+  const doubt = linkDoubt(person);
+  const reasons =
+    doubt == null
+      ? reasonHtml(null, reasonOf(person))
+      : [
+          reasonHtml(confidenceTexts.why, doubt.reason),
+          doubt.missing.length === 0 ? '' : reasonHtml(confidenceTexts.missing, doubt.missing),
+        ].join('');
+  return [detailLineHtml(confidenceTexts.heading, `${levelHtml(person.id, level)}${reasons}`)];
 }
 
 function parentageProofText(proof: Proof): string {
@@ -51,15 +59,12 @@ function parentageProofText(proof: Proof): string {
     case Proof.DOCUMENT:
       return confidenceTexts.documentReason;
     case Proof.FAMILY:
+      return confidenceTexts.familyReason;
     case Proof.INDEXED:
     case Proof.ORIGINAL:
     case Proof.PROBABLE:
       return proofText(proof);
   }
-}
-
-function parentsNote({ notes }: Person): string | null {
-  return notes.find((note) => confidenceTexts.isAboutParents(note)) ?? null;
 }
 
 function pathLines(id: string): ReadonlyArray<string> {
@@ -76,9 +81,12 @@ function pathLines(id: string): ReadonlyArray<string> {
       ? confidenceTexts.pathToViewer
       : confidenceTexts.pathTo(firstName(startId));
   const weak = links.filter(({ childId }) => isWeakLink(childId));
+  const familyCount = links.filter(
+    ({ childId }) => parentageLevel(childId) === LinkLevel.FAMILY,
+  ).length;
   const count =
     weak.length === 0
-      ? confidenceTexts.provenPath(links.length)
+      ? confidenceTexts.provenPath(links.length - familyCount, familyCount)
       : confidenceTexts.weakPath(weak.length, links.length);
   const chips = weak.map((link) => weakLinkHtml(link)).join('');
   const listHtml = weak.length === 0 ? '' : `<div class="chips">${chips}</div>`;
@@ -86,14 +94,17 @@ function pathLines(id: string): ReadonlyArray<string> {
   return [detailLineHtml(label, `<div>${count}</div>${listHtml}${guestHtml}`)];
 }
 
+function reasonHtml(label: string | null, text: string): string {
+  const labelHtml = label == null ? '' : `<b>${label}:</b> `;
+  return `<div class="link-reason">${labelHtml}${escapedHtml(text)}</div>`;
+}
+
 function reasonOf(person: Person): string {
   const { name, parentageProof, proof, sources = [] } = person;
   const records = confidenceTexts.birthSourcesOf(name);
   const note = parentsNote(person);
   const ownRecord = sources.find((source) => records.some((record) => isRecordOf(source, record)));
-  return note == null
-    ? (ownRecord ?? parentageProofText(parentageProof ?? proof))
-    : confidenceTexts.withoutRepeatedLevel(note);
+  return note ?? ownRecord ?? parentageProofText(parentageProof ?? proof);
 }
 
 function weakLinkHtml({ childId, parentId }: PathLink): string {
@@ -103,5 +114,7 @@ function weakLinkHtml({ childId, parentId }: PathLink): string {
     byGender(childId, confidenceTexts.childOf),
     personOf(parentId).name,
   );
-  return `<button class="chip weak-link" type="button" data-go-to="${childId}"><span>${escapedHtml(text)}</span><small>${confidenceTexts.levels[level]}</small></button>`;
+  const reason = linkDoubt(personOf(childId))?.reason ?? null;
+  const words = confidenceTexts.weakLink(confidenceTexts.levels[level], reason);
+  return `<button class="chip weak-link" type="button" data-go-to="${childId}"><span>${escapedHtml(text)}</span><small>${escapedHtml(words)}</small></button>`;
 }

@@ -1,5 +1,6 @@
 export enum WindowName {
   ACCESS = 'access',
+  ARCHIVE = 'archive',
   BOOK = 'book',
   DATES = 'dates',
   DOCUMENT = 'document',
@@ -15,7 +16,6 @@ export enum WindowName {
   QUESTIONS = 'questions',
   SEARCH = 'search',
   SHARE = 'share',
-  SOURCES = 'sources',
   STORIES = 'stories',
   SUGGESTION = 'suggestion',
   SUGGESTIONS = 'suggestions',

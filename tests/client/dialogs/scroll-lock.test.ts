@@ -5,11 +5,11 @@ import { startSampleControls } from '#tests/client/controls/fakes/started-contro
 
 test('holds the page while a dialog is open and gives its position back', () => {
   startSampleControls();
-  controlOf('sources-button').click();
+  controlOf('archive-button').click();
   expect(isScrollLocked()).toBe(true);
   expect(pageRoot().classList.contains('scroll-locked')).toBe(true);
   expect(document.body.style).toMatchObject({ position: 'fixed', top: '-40px' });
-  controlOf('sources-close').click();
+  controlOf('archive-close').click();
   expect(isScrollLocked()).toBe(false);
   expect(document.body.style.position).toBeUndefined();
   expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: 'instant', left: 0, top: 40 });

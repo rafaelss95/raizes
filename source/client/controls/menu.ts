@@ -6,7 +6,7 @@ import {
 import { showAdminMarks } from '#source/client/access/admin-badge';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
-import { showAdminMenu } from '#source/client/controls/admin-menu';
+import { hideSentSuggestions, showAdminMenu } from '#source/client/controls/admin-menu';
 import { closestElement, ignoreFailure, isInside } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
 import { showReviewer } from '#source/client/suggestions/suggestions-dialog';
@@ -141,6 +141,7 @@ export function startMenu(): void {
     }
   });
   startAccessDialog();
+  hideSentSuggestions();
   showAdministration().catch(ignoreFailure);
 }
 

@@ -94,7 +94,7 @@ The page asks for news when it opens, when the visitor opens the bell or comes b
 
 Someone who brings the changes into `data/family.json` keeps the `id` of each person who was added in the page, `added-<uuid>`. The added person in the file then takes the place of the change, and nobody appears twice.
 
-Files sent with a suggestion do not enter the sources on their own. A new city shows up in the person and stays off the map until `places` has its position.
+Files sent with a suggestion do not enter the archive on their own. A new city shows up in the person and stays off the map until `places` has its position.
 
 ## E-mail summary
 
@@ -142,14 +142,17 @@ A guest receives no place of anyone alive, so no flag either.
 
 The person sheet, the tree, and the fan say how sure each link between a person and their parents is. The level comes from `parentageProof` in `data/family.json`, or from `proof` when the first is missing, so it rises by itself when a proof enters. Nobody writes the level, and there is no percentage:
 
-- A document: `certificate`, `document`, or `original`
-- Probable: `indexed` or `probable`
-- Only in a book: `book`
-- Told by the family: `family`
+- Confirmed by a document: `certificate`, `document`, or `original`
+- Confirmed by the family: `family`, for someone a relative knows or knew
+- Probable: `book`, `indexed`, or `probable`
 
-The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. The way to the visitor follows the links with the fewest weak ones and lists those. A dashed line marks every link without a document. In the tree, a small label names its level, and the legend explains the labels. Screen readers hear the level too.
+The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. In a probable link, that note tells why and ends with what is missing, after `Falta:`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
+
+The sheet also lists what is still to confirm about a person: a date, a full name, or the name before marriage. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt. The way to the visitor follows the links with the fewest probable ones and lists those. A dashed line and a small label mark every probable link, and the legend explains them. Screen readers hear the level too.
 
 A guest does not see the level of a link whose child is alive.
+
+A card with no birth or death shows, for someone who has died, the year of the baptism, the first marriage, or the oldest document that names the person, such as "Citado em 1796". `source/client/family/known-year.ts` reads that year, and leaves out the documents that are only a clue. It is not a fact of the life of the person, so the dates, the journey, and the GEDCOM file do not use it.
 
 ## Questions
 
@@ -213,11 +216,11 @@ Other spellings from `searchNames` go in a note and not as names, because some o
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `export`, `history`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `dates`, `export`, `history`, `notifications`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
 The map writes what it shows under names of its own: `era` for the years, `place` for one place, `route` for the path of one person, and `places` and `off-map` for its two lists. A place needs an entry in `places` of `data/family.json`, with its position, before the map can show it. A city that has none leaves its events off the map.
 
-The old name `mysteries` still opens `questions`, and `documents` still opens `sources`, which holds the pictures of documents, the references without a picture, and the links.
+The old name `mysteries` still opens `questions`, and `documents` and `sources` still open `archive`, which holds the pictures of documents, the references without a picture, and the links.
 
 The page takes an unknown name or value out of the address without a new entry in the history, and opens as if it was not there. A visit to a path that does not exist goes to the first page. A missing picture or API path still answers with an error.
 
@@ -259,7 +262,9 @@ The Worker keeps one record for each e-mail in Workers KV (`access-visit:`), wit
 
 ### What only an administrator sees
 
-A badge with a lock marks each screen, or part of one, that the server gives only to an administrator, and one group at the end of the menu holds what opens them. The page adds that group only after the server says that the person is an administrator, so the page that anyone else receives does not have it. `adminBadgeTexts` in `source/client/texts/access-texts.ts` holds the text, which changes when there is more than one administrator. Put the badge only where the Worker refuses the others.
+A badge with a lock marks each screen, or part of one, that the server gives only to an administrator, and the items that open them stay together at the end of the menu, each with a lock.
+
+The page adds them only after the server says that the person is an administrator, so the page that anyone else receives does not have it. `adminBadgeTexts` in `source/client/texts/access-texts.ts` holds the text, which changes when there is more than one administrator. Put the badge only where the Worker refuses the others.
 
 ### What a guest receives
 

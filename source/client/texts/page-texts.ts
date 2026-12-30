@@ -9,6 +9,9 @@ export const pageCopy = {
   adjust: 'Sugerir ajuste',
   allBranches: 'Todos',
   approve: 'Aprovar como está',
+  archive: 'Acervo',
+  archiveFilter: 'Com imagem',
+  archiveSearch: 'Buscar no acervo',
   attach: 'Anexar arquivo',
   attachHint: ({ maximumFileCount, maximumMegabyteCount }: PageValues): string =>
     `Foto ou PDF, até ${String(maximumFileCount)} arquivos de ${String(maximumMegabyteCount)} MB cada.`,
@@ -43,11 +46,11 @@ export const pageCopy = {
   exportLiving:
     'Os dados de quem está vivo vão junto. Pense nisso antes de enviar o arquivo a alguém ou a outro site.',
   exportProof:
-    'O que é provável, só de livro ou relato da família sai marcado assim, nunca como comprovado.',
+    'Cada parentesco sai marcado como está no site: confirmado por documento, confirmado pela família ou provável.',
   exportTree: 'Exportar árvore',
   familySearch: 'FamilySearch ↗',
   familyView: 'Família',
-  fanLegend: 'Pais sem documento',
+  fanLegend: 'Pais ainda por provar',
   fanView: 'Leque',
   filters: 'Filtros',
   frameTree: 'Enquadrar a árvore na tela',
@@ -65,9 +68,8 @@ export const pageCopy = {
   kinship: 'Parentesco',
   legend: 'Legenda',
   legendBands: 'Anos ao lado da geração: nascimentos, às vezes aproximados',
-  legendBook: confidenceTexts.levels[LinkLevel.BOOK],
   legendCardHeading: 'Ponto no cartão: de onde vêm os dados da pessoa',
-  legendDashedLine: 'Tracejada, com etiqueta: ainda sem documento',
+  legendDashedLine: 'Tracejada, com etiqueta: provável, e a ficha diz o motivo',
   legendDeceased: 'Falecido(a)',
   legendDocument:
     'Verde: certidão civil ou imagem original lida (metade cinza: a data veio da família)',
@@ -78,11 +80,10 @@ export const pageCopy = {
     'Toque ou clique num item colorido para destacar os cartões correspondentes · toque de novo para limpar',
   legendIndexed: ({ indexedYear }: PageValues): string =>
     `Amarelo: registro indexado (imagem restrita, ${indexedYear})`,
-  legendLinkHeading: 'Linha até os pais: confiança na filiação',
+  legendLinkHeading: 'Linha até os pais: como sabemos do parentesco',
   legendProbable: confidenceTexts.levels[LinkLevel.PROBABLE],
-  legendSolidLine: 'Cheia: há documento',
+  legendSolidLine: 'Cheia: confirmado por documento ou pela família',
   legendSymbols: 'Legenda dos símbolos',
-  legendTold: confidenceTexts.levels[LinkLevel.FAMILY],
   legendUnion: 'Casal lado a lado: casamento ou união',
   linesView: 'Linhas',
   mapBack: 'Voltar',
@@ -147,9 +148,6 @@ export const pageCopy = {
   siteName: 'Raízes',
   skip: 'Pular',
   skipReading: 'Pular leitura',
-  sources: 'Fontes',
-  sourcesFilter: 'Com imagem',
-  sourcesSearch: 'Buscar nas fontes',
   stories: storiesTexts.title,
   subtitle:
     'Arraste para mover, use a roda do mouse ou a pinça para o zoom e toque num cartão para ver detalhes e fontes.',

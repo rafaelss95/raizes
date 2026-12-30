@@ -4,6 +4,7 @@ import { LifeFact } from '#source/client/family/family-types';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { sampleFamily } from '#tests/support/sample-family';
 
+const ALIVE_NAME = 'Eva do Bosque';
 const OPEN_FILE = '/documents/doc-02.webp';
 const clue = {
   badge: 'Clue',
@@ -167,6 +168,17 @@ test('hides where the dead lived and married while a partner is alive', () => {
   expect(alone?.places).toStrictEqual(changes.places);
   expect(alone?.details).toStrictEqual(changes.details);
   expect(guestPerson('aunt', { places: ownPlaces })).not.toHaveProperty('places');
+});
+
+test('keeps the reason of a probable place, unless it tells about someone alive', () => {
+  const place = { isProbable: true, label: 'Birth', place: 'North' };
+  const places = [
+    { ...place, reason: 'Only a clue.' },
+    { ...place, reason: `${ALIVE_NAME} tells it.` },
+  ];
+  expect(
+    guestPerson('grandfather', { places, spouses: [] }, widowlessFamily)?.places,
+  ).toStrictEqual([{ ...place, reason: 'Only a clue.' }, place]);
 });
 
 test('hides the marriage of the dead whom only the living partner names', () => {

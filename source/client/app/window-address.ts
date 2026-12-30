@@ -18,10 +18,11 @@ const familyWindows = new Set([
   WindowName.SUGGESTIONS,
 ]);
 const names = new Map<string, WindowName>([
-  ['documents', WindowName.SOURCES],
+  ['documents', WindowName.ARCHIVE],
   ['hypotheses', WindowName.QUESTIONS],
   ['mysteries', WindowName.QUESTIONS],
   ['research', WindowName.QUESTIONS],
+  ['sources', WindowName.ARCHIVE],
   ...Object.values(WindowName).map((name) => [name, name] as const),
 ]);
 const checks = new Map<WindowName, ValueCheck>([

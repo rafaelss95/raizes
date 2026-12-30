@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { build } from 'vite';
 import { BUILT_FOLDER, FAMILY_FILE } from '#scripts/site-folders';
+import { familyProblems } from '#source/checks/family-rules';
 import { guestProblems } from '#source/checks/guest-rules';
 import { reportProblems } from '#source/checks/report';
 import { siteFiles } from '#source/checks/site-files';
@@ -21,7 +22,7 @@ const problems = [
   placeholderProblems(family != null, process.env[PLACEHOLDER_VARIABLE] === PLACEHOLDER_ALLOWED),
   lockedFileProblems(builtFiles),
   siteProblems(builtFiles),
-  family == null ? [] : guestProblems(builtFiles, family),
+  family == null ? [] : [guestProblems(builtFiles, family), familyProblems(family)].flat(),
 ].flat();
 if (problems.length > 0) {
   rmSync(BUILT_FOLDER, { force: true, recursive: true });

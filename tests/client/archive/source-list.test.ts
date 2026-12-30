@@ -1,11 +1,11 @@
 import { beforeEach, expect, test } from 'vitest';
+import type { Source } from '#source/client/archive/source-list';
 import type { Family, FamilyDocument } from '#source/client/family/family-types';
-import type { Source } from '#source/client/sources/source-list';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
+import { SourceKind, sourceSections } from '#source/client/archive/source-list';
 import { setFamily } from '#source/client/family/family-store';
-import { SourceKind, sourceSections } from '#source/client/sources/source-list';
-import { kindTitle, sourcesTexts } from '#source/client/texts/sources-texts';
+import { kindTitle, archiveTexts } from '#source/client/texts/archive-texts';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
 const BAPTISM = 'Batismo';
@@ -74,7 +74,7 @@ test('puts a link with the document of the same address and its continuation', (
   ];
   expect(outline({ documents, sourceLinks })).toStrictEqual([
     { entries: [['one', 'same', 'next'], ['two'], ['three']], title: 'Letter' },
-    { entries: [['shared'], ['alone']], title: sourcesTexts.links },
+    { entries: [['shared'], ['alone']], title: archiveTexts.links },
   ]);
 });
 
@@ -90,7 +90,7 @@ test('lists what has no picture after the documents', () => {
         ['Papers', 'Note'],
         ['Voices', 'Story'],
       ],
-      title: sourcesTexts.withoutPicture,
+      title: archiveTexts.withoutPicture,
     },
   ]);
 });

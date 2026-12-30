@@ -3,7 +3,7 @@ import { family, findPerson } from '#source/client/family/family-store';
 import { groupedBy } from '#source/client/family/grouped';
 import { normalizedText } from '#source/client/family/names';
 import { ownerAndYear } from '#source/client/scenes/documents/document-cards';
-import { kindTitle, linkStem, sourcesTexts, titleParts } from '#source/client/texts/sources-texts';
+import { kindTitle, linkStem, archiveTexts, titleParts } from '#source/client/texts/archive-texts';
 
 const collator = new Intl.Collator('pt-BR', { numeric: true });
 const SITE_PREFIX_PATTERN = /^https?:\/\/(?:www\.)?/u;
@@ -37,8 +37,8 @@ export function sourceSections(): ReadonlyArray<SourceSection> {
   );
   const sections: ReadonlyArray<SourceSection> = [
     kindSections(documentSources),
-    { sources: references, title: sourcesTexts.withoutPicture },
-    { sources: links, title: sourcesTexts.links },
+    { sources: references, title: archiveTexts.withoutPicture },
+    { sources: links, title: archiveTexts.links },
   ].flat();
   return sections.filter(({ sources }) => sources.length > 0);
 }

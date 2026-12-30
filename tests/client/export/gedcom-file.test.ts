@@ -71,10 +71,10 @@ test('marks who is alive as confidential', () => {
 });
 
 test.each([
-  [Proof.CERTIFICATE, '2 STAT proven', 'Filiação: documento.'],
-  [Proof.PROBABLE, '2 STAT challenged', 'Filiação: provável.'],
-  [Proof.BOOK, null, 'Filiação: só em livro.'],
-  [Proof.FAMILY, null, 'Filiação: relato da família.'],
+  [Proof.CERTIFICATE, '2 STAT proven', 'Parentesco: confirmado por documento.'],
+  [Proof.PROBABLE, '2 STAT challenged', 'Parentesco: provável.'],
+  [Proof.BOOK, '2 STAT challenged', 'Parentesco: provável.'],
+  [Proof.FAMILY, null, 'Parentesco: confirmado pela família.'],
 ])('says how sure the parents are for %s', (parentageProof, status, note) => {
   const record = recordOf(recordsWith({ child: { parentageProof } }), 'NAME Ana Clara');
   expect(record).toContain(`1 NOTE ${note}`);

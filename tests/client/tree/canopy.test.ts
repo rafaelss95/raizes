@@ -2,6 +2,7 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import type { PlacedPerson } from '#source/client/tree/canopy-types';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { Proof } from '#source/client/family/family-types';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { growTo, isPersonInCanopy, renderCanopy, toggleBud } from '#source/client/tree/canopy';
 import { cardSize } from '#source/client/tree/canopy-measures';
@@ -66,6 +67,7 @@ test('closes the panel when a bud opens', () => {
 });
 
 test('moves the tag of a link together with its card', () => {
+  openWholePage({ family: familyWithPerson('half', { parentageProof: Proof.PROBABLE }) });
   toggleBud(SIBLINGS_BUD);
   expect(controlMatching('[data-link-tag="half"]').animate).toHaveBeenCalledOnce();
 });

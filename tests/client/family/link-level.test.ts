@@ -16,10 +16,10 @@ beforeEach(() => {
 });
 
 test.each([
-  [Proof.BOOK, LinkLevel.BOOK, true],
+  [Proof.BOOK, LinkLevel.PROBABLE, true],
   [Proof.CERTIFICATE, LinkLevel.DOCUMENT, false],
   [Proof.DOCUMENT, LinkLevel.DOCUMENT, false],
-  [Proof.FAMILY, LinkLevel.FAMILY, true],
+  [Proof.FAMILY, LinkLevel.FAMILY, false],
   [Proof.INDEXED, LinkLevel.PROBABLE, true],
   [Proof.ORIGINAL, LinkLevel.DOCUMENT, false],
   [Proof.PROBABLE, LinkLevel.PROBABLE, true],
@@ -32,7 +32,7 @@ test.each([
 test('prefers the proof of the parents to the proof of the person', () => {
   setFamily(familyWith({ child: { parentageProof: Proof.PROBABLE, proof: Proof.ORIGINAL } }));
   expect(parentageLevel('child')).toBe(LinkLevel.PROBABLE);
-  expect(weakLinkWords('child')).toBe('filiação: provável');
+  expect(weakLinkWords('child')).toBe('parentesco: provável');
 });
 
 test('has no level without parents', () => {
@@ -41,6 +41,7 @@ test('has no level without parents', () => {
 });
 
 test('marks only the link of a child to a parent', () => {
+  setFamily(familyWith({ child: { parentageProof: Proof.PROBABLE } }));
   expect(isWeakLinkBetween('father', 'child')).toBe(true);
   expect(isWeakLinkBetween('child', 'child')).toBe(false);
   expect(isWeakLinkBetween('mother', 'aunt')).toBe(false);

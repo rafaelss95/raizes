@@ -1,6 +1,7 @@
 import type { FactField, FactValue, PersonFacts } from '#source/client/tree-changes/change-types';
 import type { EditContext } from '#source/client/tree-changes/edit-context';
 import type { FormProblem } from '#source/client/tree-changes/form-answer';
+import { Proof } from '#source/client/family/family-types';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { defaultSource } from '#source/client/tree-changes/edit-context';
 import { readText, readWrittenFact } from '#source/client/tree-changes/edit-fields';
@@ -20,6 +21,10 @@ export function readFacts({ beforeOf, fields, suggestion, today }: FactsQuestion
     if (fact == null) {
       const problem = treeChangesTexts.dateProblem(exampleDates);
       return { facts, problem: { change: null, field: `edit-${field}-date`, problem } };
+    }
+    if (fact.proof === Proof.PROBABLE && written.details.length === 0) {
+      const problem = treeChangesTexts.likelyDetailsMissing;
+      return { facts, problem: { change: null, field: `edit-${field}-details`, problem } };
     }
     facts[field] = fact;
   }
