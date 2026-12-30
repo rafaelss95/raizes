@@ -77,7 +77,25 @@ export function mysteryHtml(mystery: Mystery): string {
   ].join('');
 }
 
-export function mysteryListHtml(mysteries: ReadonlyArray<Mystery>): string {
+export function kindSelectHtml(
+  mysteries: ReadonlyArray<Mystery>,
+  chosen: MysterySection | null,
+): string {
+  const options = mysterySections.flatMap((section) => {
+    const count = countIn(mysteries, section);
+    const text = `${sectionTexts[section]} (${String(count)})`;
+    return count === 0 ? [] : [optionHtml(section, text, section === chosen)];
+  });
+  const everyText = `${mysteriesTexts.everyKind} (${String(mysteries.length)})`;
+  return options.length <= 1
+    ? ''
+    : `<div class="mystery-kind"><select aria-label="${mysteriesTexts.kindLabel}" data-element="mystery-kind">${optionHtml('', everyText, chosen == null)}${options.join('')}</select></div>`;
+}
+
+export function mysteryListHtml(
+  mysteries: ReadonlyArray<Mystery>,
+  chosen: MysterySection | null = null,
+): string {
   if (mysteries.length === 0) {
     return emptyListHtml({
       drawing: EmptyDrawing.QUESTION,
@@ -85,12 +103,15 @@ export function mysteryListHtml(mysteries: ReadonlyArray<Mystery>): string {
       title: mysteriesTexts.emptyMysteries,
     });
   }
+  if (chosen != null) {
+    return rowsHtml(mysteries.filter(({ section }) => section === chosen));
+  }
   return mysterySections
     .map((section) => {
       const listed = mysteries.filter((mystery) => mystery.section === section);
       return listed.length === 0
         ? ''
-        : `<section class="mystery-section"><h3>${sectionTexts[section]} <small>${String(listed.length)}</small></h3><ul class="suggestion-rows">${listed.map((mystery) => rowHtml(mystery, '')).join('')}</ul></section>`;
+        : `<section class="mystery-section"><h3>${sectionTexts[section]} <small>${String(listed.length)}</small></h3>${rowsHtml(listed)}</section>`;
     })
     .join('');
 }
@@ -133,6 +154,10 @@ function badgeHtml({ badge, isClue }: Hypothesis): string {
   return `<span class="badge-corner"><span class="${isClue ? 'badge warning' : 'badge'}">${badge}</span></span>`;
 }
 
+function countIn(mysteries: ReadonlyArray<Mystery>, section: MysterySection): number {
+  return mysteries.filter((mystery) => mystery.section === section).length;
+}
+
 function findHtml({ createdAt, files, message }: Find): string {
   const text = message.length === 0 ? '' : `<p>${escapedHtml(message)}</p>`;
   return `<li><time datetime="${escapedHtml(createdAt)}">${fullMomentText(createdAt) ?? ''}</time>${text}${files.map((file) => fileHtml(file)).join('')}</li>`;
@@ -162,6 +187,10 @@ function hypothesisHtml(hypothesis: Hypothesis): string {
   return `<div class="${rowClass}"><div><div class="row-title">${titleHtml}${badgeHtml(hypothesis)}</div>${bodyHtml}</div></div>`;
 }
 
+function optionHtml(value: string, text: string, isSelected: boolean): string {
+  return `<option${isSelected ? ' selected' : ''} value="${value}">${text}</option>`;
+}
+
 function rowHtml(mystery: Mystery, status: string): string {
   const { gaps, hypotheses, id, personId, question, section } = mystery;
   const person = findPerson(personId);
@@ -186,6 +215,10 @@ function routesHtml(mystery: Mystery): string {
   return routes.length === 0
     ? `<p class="hint">${mysteriesTexts.withoutClue}</p>`
     : `<ul class="mystery-routes">${routes.join('')}</ul><p class="hint">${mysteriesTexts.whereHint}</p>`;
+}
+
+function rowsHtml(mysteries: ReadonlyArray<Mystery>): string {
+  return `<ul class="suggestion-rows">${mysteries.map((mystery) => rowHtml(mystery, '')).join('')}</ul>`;
 }
 
 function sectionHtml(title: string, html: string): string {

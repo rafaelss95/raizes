@@ -4,6 +4,8 @@ export enum KeyPrefix {
   ACCESS = 'acesso:',
   ACCESS_PERSON = 'acesso-pessoa:',
   ATTACHMENT = 'anexo:',
+  EMAIL_NEWS_CHOICE = 'email-news-choice:',
+  EMAIL_NEWS_TOLD = 'email-news-told:',
   GUEST_FAMILY = 'guest-family:',
   NOTIFICATION_MARK = 'notification-mark:',
   RATE = 'rl:',
@@ -24,6 +26,7 @@ export enum NotificationKind {
 
 export enum RateName {
   ATTACHMENT = 'anexo',
+  EMAIL_NEWS = 'email-news',
   REPLY = 'reply',
   SUGGESTION = 'sugestao',
 }
@@ -59,6 +62,7 @@ export enum SuggestionStatus {
 }
 
 export const ATTACHMENTS_PATH = '/api/anexos';
+export const EMAIL_NEWS_PATH = '/api/email-news';
 export const FILE_NAME_HEADER = 'x-nome';
 export const NOTIFICATIONS_PATH = '/api/notifications';
 export const OWN_SUGGESTIONS_PATH = '/api/own-suggestions';

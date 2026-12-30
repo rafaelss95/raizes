@@ -44,7 +44,7 @@ export function readFactDate(text = '', card = ''): FactDate | null {
   return writtenFactDate(text) ?? cardFactDate(card);
 }
 
-function ageBetween(birth: FactDate | null, death: FactDate): number | null {
+export function ageBetween(birth: FactDate | null, death: FactDate): number | null {
   if (birth == null || birth.day === 0 || death.day === 0) {
     return null;
   }

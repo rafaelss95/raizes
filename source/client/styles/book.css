@@ -41,7 +41,11 @@
 }
 
 .book-choices {
-  place-self: center;
+  display: grid;
+  gap: var(--space-8);
+  grid-template-rows: minmax(10rem, 1fr) auto;
+  justify-self: center;
+  min-height: 0;
   width: min(32rem, 100%);
 }
 

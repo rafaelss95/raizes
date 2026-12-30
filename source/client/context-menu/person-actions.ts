@@ -7,6 +7,7 @@ import { personOf } from '#source/client/family/family-store';
 import { closeKinship } from '#source/client/kinship-dialog/kinship-dialog';
 import { closeTree3D, isTree3DOpen } from '#source/client/scenes/tree-3d/tree-3d';
 import { chooseInTree } from '#source/client/scenes/tree-3d/tree-flight';
+import { closeStories } from '#source/client/stories/stories-dialog';
 import { contextMenuCopy, viewingAsText } from '#source/client/texts/context-menu-texts';
 
 export enum PersonAction {
@@ -67,6 +68,7 @@ function closeDialogs(): void {
   pageAction('closeTimeline')();
   closeKinship();
   closeDates();
+  closeStories();
 }
 
 async function copyAddress(address: string): Promise<void> {

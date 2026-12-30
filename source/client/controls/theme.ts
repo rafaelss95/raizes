@@ -1,7 +1,7 @@
 import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { cssVariable, elementOf, isMotionReduced } from '#source/client/page/dom';
 import { themeCopy } from '#source/client/texts/controls-texts';
 
 enum Theme {
@@ -64,6 +64,9 @@ async function revealOtherTheme(): Promise<void> {
 function setTheme(theme: Theme): void {
   const { action, name } = themeLabels[theme];
   document.documentElement.dataset.theme = theme;
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+    meta.setAttribute('content', cssVariable('--background'));
+  }
   const button = themeButton();
   button.dataset.label = name;
   button.setAttribute('aria-label', action);

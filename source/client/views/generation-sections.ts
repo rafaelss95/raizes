@@ -6,6 +6,7 @@ import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { monogramHtml } from '#source/client/family/monogram';
 import { firstName, shortPersonName } from '#source/client/family/names';
+import { withCrossIcon } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { directRelatives, familyGroups } from '#source/client/views/generation-groups';
@@ -57,7 +58,7 @@ function nameOf(level: number, hasDirectRelatives: boolean): GenerationName {
 function personHtml({ id, note }: GroupPerson, direct: ReadonlySet<string>): string {
   const person = personOf(id);
   const lines = [cardYears(person), note].filter((line) => line.length > 0);
-  return `<button class="person${direct.has(id) ? ' direct' : ''}" type="button" data-person-row="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<span><b>${escapedHtml(shortPersonName(person))}</b>${lines.map((line) => `<small>${escapedHtml(line)}</small>`).join('')}</span></button>`;
+  return `<button class="person${direct.has(id) ? ' direct' : ''}" type="button" data-person-row="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<span><b>${escapedHtml(shortPersonName(person))}</b>${lines.map((line) => `<small>${withCrossIcon(line)}</small>`).join('')}</span></button>`;
 }
 
 function rootGeneration(): GenerationName {

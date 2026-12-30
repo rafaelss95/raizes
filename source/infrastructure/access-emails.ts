@@ -97,6 +97,7 @@ export async function blockEmail(environment: Environment, text: string): Promis
   }
   await environment.SUGESTOES.delete(`${KeyPrefix.ACCESS}${email}`);
   await environment.SUGESTOES.delete(`${KeyPrefix.ACCESS_PERSON}${email}`);
+  await environment.SUGESTOES.delete(`${KeyPrefix.EMAIL_NEWS_TOLD}${email}`);
   return successResponse({ email });
 }
 
@@ -110,6 +111,25 @@ export async function changeEmail(
   return isRecord(body) && 'kind' in body
     ? changeAccess(environment, email, body)
     : linkPerson(environment, email, body);
+}
+
+export async function familyMembers(
+  environment: Environment,
+): Promise<ReadonlyArray<FamilyMember>> {
+  const administrators = accessAdministrators(environment);
+  const listed = await listedEmails(environment);
+  const relatives = listed.flatMap(({ email, kind }) =>
+    isGuestKind(kind) || administrators.includes(email) ? [] : [email],
+  );
+  return Promise.all(
+    [administrators, relatives]
+      .flat()
+      .map(async (email) => ({
+        email,
+        isAdministrator: administrators.includes(email),
+        personId: await linkedPersonId(environment, email),
+      })),
+  );
 }
 
 async function changeAccess(
@@ -212,6 +232,8 @@ async function storeLink(
   return personId;
 }
 
-type AccessEmail = JsonRecord & EmailField;
+type AccessEmail = AccessFields & JsonRecord;
 
-type EmailField = { email: string };
+type AccessFields = { email: string; kind: AccessKind };
+
+export type FamilyMember = { email: string; isAdministrator: boolean; personId: string | null };

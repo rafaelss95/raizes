@@ -9,6 +9,7 @@ const familyWindows = new Set([
   WindowName.ACCESS,
   WindowName.BOOK,
   WindowName.EDIT,
+  WindowName.EXPORT,
   WindowName.HISTORY,
   WindowName.HYPOTHESIS,
   WindowName.NOTIFICATIONS,
@@ -27,6 +28,10 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
   [WindowName.MYSTERIES, isOptionalId],
   [WindowName.KINSHIP, (value): boolean => value.length === 0 || isKinshipPair(value)],
+  [
+    WindowName.STORIES,
+    (value): boolean => value.length === 0 || family().branches.some(({ id }) => id === value),
+  ],
   [WindowName.SUGGESTION, isOptionalPerson],
   [WindowName.SUGGESTIONS, isOptionalId],
   [WindowName.TREE_3D, isOptionalPerson],

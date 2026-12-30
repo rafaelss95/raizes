@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { themeCopy } from '#source/client/texts/controls-texts';
 import { controlOf, pageRoot } from '#tests/client/controls/fakes/controls-page';
+import { newElement } from '#tests/client/controls/fakes/new-element';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
@@ -31,6 +32,15 @@ test('changes the theme and remembers it', () => {
   expect(render).toHaveBeenCalledWith(false);
   button.click();
   expect(pageRoot().dataset.theme).toBe('light');
+});
+
+test('gives the bar of the device the color of the page', () => {
+  startSampleControls();
+  const meta = newElement('meta');
+  meta.setAttribute('name', 'theme-color');
+  pageRoot().append(meta);
+  controlOf('theme-button').click();
+  expect(meta.getAttribute('content')).toBe('--background');
 });
 
 test('reveals the other theme from the button', async () => {

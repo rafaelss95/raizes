@@ -13,6 +13,8 @@ import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { factOf, personWithFacts } from '#source/client/tree-changes/person-facts';
 import { factFields } from '#source/client/tree-changes/read-change';
 
+export const TREE_CHANGE_UPDATE_PREFIX = 'tree-change-';
+
 export function activeEntries(entries: ReadonlyArray<TreeEntry>): ReadonlyArray<ActiveEntry> {
   const undone = undoneIds(entries);
   return inOrder(entries).flatMap((entry) => {
@@ -180,7 +182,7 @@ function updatesOf(
     {
       createdAt,
       detail: changeDetail(change) ?? '',
-      id: `tree-change-${id}`,
+      id: `${TREE_CHANGE_UPDATE_PREFIX}${id}`,
       title: changeTitle(change, name ?? ''),
       ...(authorId != null && { authorId }),
       ...(personId != null && { personId }),

@@ -7,14 +7,12 @@ import { childIds, partnerIds } from '#source/client/family/relatives';
 import { privateTextCheck } from '#source/client/guest/private-texts';
 import { deceasedIds } from '#source/client/mysteries/gaps';
 import { gapText, knownFacts, routeText } from '#source/client/mysteries/mystery-question';
+import { plainHtml } from '#source/client/page/plain-html';
 import { agentPromptText } from '#source/client/texts/agent-prompt-text';
 
-const BLOCK_TAG_PATTERN = /<\/?(?:br|dd|details|div|dl|dt|li|p|summary|ul)\b[^>]*>/gu;
 const SENTENCE_END_PATTERN = /[.!?]$/u;
 const SHEET_PATTERN = /, (?:folha|imagem) .*$/u;
 const SITE_START = 'https://';
-const SPACES_PATTERN = /\s+/gu;
-const TAG_PATTERN = /<[^>]*>/gu;
 
 export function agentPrompt({ gaps, hypotheses, personId, question, routes }: Mystery): string {
   const isPrivate = privateTextCheck(family());
@@ -62,13 +60,8 @@ function documentText({ address, location, title }: FamilyDocument): string {
 }
 
 function hypothesisText({ badge, bodyHtml, title }: Hypothesis): string {
-  const text = bodyHtml
-    .replaceAll(BLOCK_TAG_PATTERN, ' ')
-    .replaceAll(TAG_PATTERN, '')
-    .replaceAll(SPACES_PATTERN, ' ')
-    .trim();
   const heading = SENTENCE_END_PATTERN.test(title) ? title : `${title}.`;
-  return `[${badge}] ${heading} ${text}`;
+  return `[${badge}] ${heading} ${plainHtml(bodyHtml)}`;
 }
 
 function namesToTry(id: string): ReadonlyArray<string> {

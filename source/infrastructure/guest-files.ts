@@ -6,7 +6,7 @@ import { HttpStatus } from '#source/infrastructure/http-status';
 const DOCUMENT_PATTERN = /^\/documents\/(?<id>doc-\d+)(?:-thumb)?\.webp$/u;
 const HOME_PATH = '/';
 const OPEN_FILE_PATTERN =
-  /^\/(?:(?:assets|icons)\/[\w-]+(?:\.[\w-]+)+|apple-touch-icon\.png|favicon\.ico|robots\.txt)$/u;
+  /^\/(?:(?:assets|icons)\/[\w-]+(?:\.[\w-]+)+|apple-touch-icon\.png|favicon\.ico|manifest\.webmanifest|robots\.txt)$/u;
 
 export function guestFile(
   environment: Environment,

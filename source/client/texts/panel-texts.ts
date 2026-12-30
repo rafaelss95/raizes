@@ -43,7 +43,6 @@ export const panelCopy = {
   undisclosedMother: 'Não informada',
   unidentifiedFather: 'Não identificado',
   unidentifiedMother: 'Não identificada',
-  unknownBirth: 'Desconhecido',
-  unknownDeath: 'Data desconhecida',
+  unknownDate: 'Data desconhecida',
   viewAs: (name: string): string => `Ver como ${name}`,
 } as const;

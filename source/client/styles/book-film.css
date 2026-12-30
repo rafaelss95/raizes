@@ -1,3 +1,4 @@
+.book-cover,
 .book-film {
   background-image: var(--book-night);
   border-radius: var(--radius-12);

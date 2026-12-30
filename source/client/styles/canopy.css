@@ -168,6 +168,13 @@
   overflow: hidden;
 }
 
+.cross-icon {
+  display: inline-block;
+  height: 0.52lh;
+  vertical-align: baseline;
+  width: 0.35lh;
+}
+
 .fact-dot {
   border-radius: 50%;
   display: inline-block;

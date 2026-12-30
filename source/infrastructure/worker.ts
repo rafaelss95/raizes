@@ -5,6 +5,7 @@ import { RefusalError } from '#source/errors/refusal-error';
 import { accessKindOf } from '#source/infrastructure/access-emails';
 import { isGuestKind } from '#source/infrastructure/access-kind';
 import { handleApiRequest } from '#source/infrastructure/api';
+import { sendEmailNews } from '#source/infrastructure/email-news/send-email-news';
 import { logFailure } from '#source/infrastructure/failure-log';
 import { guestFile } from '#source/infrastructure/guest-files';
 import { HttpStatus } from '#source/infrastructure/http-status';
@@ -34,6 +35,9 @@ const worker = {
         ? failureResponse(copy.text.failure, HttpStatus.FAILURE)
         : refusalPage(HttpStatus.OUT_OF_SERVICE);
     }
+  },
+  scheduled: async (_event: unknown, environment: Environment): Promise<void> => {
+    await sendEmailNews(environment);
   },
 };
 

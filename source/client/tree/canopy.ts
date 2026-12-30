@@ -24,6 +24,7 @@ import { updateHighlight } from '#source/client/tree/highlight';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { seededRandom } from '#source/client/tree/leaf-spray';
 import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
+import { linkTagsHtml } from '#source/client/tree/link-tags';
 import {
   applyViewTransform,
   fitAll,
@@ -112,8 +113,11 @@ function animateChange(
 ): void {
   const world = worldElement();
   world.querySelector('svg')?.animate([{ opacity: 0.4 }, { opacity: 1 }], moveTiming);
-  for (const element of world.querySelectorAll<HTMLElement>('[data-id], [data-bud]')) {
-    const key = element.dataset.id ?? element.dataset.bud ?? '';
+  for (const element of world.querySelectorAll<HTMLElement>(
+    '[data-id], [data-bud], [data-link-tag]',
+  )) {
+    const { bud, id, linkTag } = element.dataset;
+    const key = id ?? bud ?? linkTag ?? '';
     const place = after.get(key);
     const old = before.get(key);
     if (place == null) {
@@ -148,6 +152,7 @@ function drawCanopy(): CanopyLayout {
     `<svg width="${worldWidth}" height="${worldHeight}" aria-hidden="true">${drawing}</svg>`,
     placedPeople.map((placed) => cardHtml(placed)),
     vacancies.map((vacancy) => vacancyHtml(vacancy)),
+    linkTagsHtml(layout),
     buds.map((bud) => budHtml(bud, positions)),
   ]
     .flat()

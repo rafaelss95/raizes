@@ -1,0 +1,83 @@
+.email-news {
+  align-items: center;
+  border-top: 0.0625rem solid var(--border-soft);
+  flex: none;
+  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-10) var(--space-16) calc(var(--space-10) + env(safe-area-inset-bottom));
+}
+
+.email-news .read-all {
+  text-align: start;
+}
+
+.email-news-choice {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: var(--space-12);
+  min-height: 2.75rem;
+}
+
+.email-news-choice input {
+  appearance: none;
+  background-color: var(--switch-background, var(--border));
+  border-radius: var(--radius-pill);
+  flex: none;
+  height: 1.75rem;
+  padding: var(--space-3);
+  width: 2.875rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color var(--duration-240) var(--ease-smooth);
+  }
+}
+
+.email-news-choice input::before {
+  background-color: var(--surface);
+  border-radius: 50%;
+  content: '';
+  display: block;
+  height: 1.375rem;
+  translate: var(--switch-offset, 0) 0;
+  width: 1.375rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate var(--duration-240) var(--ease-smooth);
+  }
+}
+
+.email-news-choice input:checked {
+  --switch-background: var(--accent);
+  --switch-offset: 1.125rem;
+}
+
+.email-news-choice input:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.125rem;
+}
+
+.email-news-choice:active {
+  opacity: 0.7;
+}
+
+.email-news-text {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.email-news-text b {
+  font-size: var(--font-size-15);
+  font-weight: 600;
+  line-height: var(--line-height-1-35);
+}
+
+.email-news-text small {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-1-35);
+}
+
+.email-news:not([hidden]) {
+  display: grid;
+}

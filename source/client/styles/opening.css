@@ -255,7 +255,7 @@
   min-height: 2.75rem;
   padding: 0 var(--space-18);
   position: absolute;
-  right: 0.875rem;
+  right: calc(0.875rem + env(safe-area-inset-right));
   top: calc(0.75rem + env(safe-area-inset-top));
   transition: background-color var(--duration-200) ease, border-color var(--duration-200) ease, opacity var(--duration-300) ease;
 }

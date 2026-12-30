@@ -27,6 +27,12 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'export',
+    (): void => {
+      pageAction('openExport')();
+    },
+  ],
+  [
     'history',
     (): void => {
       pageAction('openHistory')();
@@ -68,6 +74,12 @@ const openers = new Map<string, () => void>([
     'start',
     (): void => {
       pageAction('openStartPicker')();
+    },
+  ],
+  [
+    'stories',
+    (): void => {
+      pageAction('openStories')();
     },
   ],
   [

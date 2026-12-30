@@ -26,6 +26,7 @@ enum StubbedName {
   OPEN_KINSHIP = 'openKinship',
   OPEN_PERSON = 'openPerson',
   OPEN_SHARE = 'openShare',
+  OPEN_STORIES = 'openStories',
   OPEN_TIMELINE = 'openTimeline',
   OPEN_TREE_3D = 'openTree3D',
   REDRAW_WITH_MOTION = 'redrawWithMotion',
@@ -81,6 +82,7 @@ function stubbedActions(): StubbedActions {
     openKinship: vi.fn<PageActions['openKinship']>(),
     openPerson: vi.fn<PageActions['openPerson']>(),
     openShare: vi.fn<PageActions['openShare']>(),
+    openStories: vi.fn<PageActions['openStories']>(),
     openTimeline: vi.fn<PageActions['openTimeline']>(),
     openTree3D: vi.fn<PageActions['openTree3D']>(),
     redrawWithMotion: vi.fn<PageActions['redrawWithMotion']>((change) => {

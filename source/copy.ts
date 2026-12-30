@@ -1,3 +1,5 @@
+import { countedText } from '@rafaelss95/toolkit/counted-text';
+
 export const copy = {
   access: {
     administratorIsFamily: 'Quem administra o acesso entra sempre como família.',
@@ -14,6 +16,21 @@ export const copy = {
     refusedTitle: 'Seu e-mail ainda não tem acesso',
     signIn: 'Entre com a sua conta do Google para ver a árvore da família.',
     signInTitle: 'Entre para continuar',
+    tryAgain: 'Tentar de novo',
+  },
+  emailNews: {
+    greeting: 'Oi! A árvore da família tem novidades.',
+    open: 'Abrir o Raízes',
+    reason: 'Você recebe este resumo porque faz parte do Raízes. Ele só chega quando há novidade.',
+    sendFailure:
+      'O Gmail não aceitou o envio. Confira o endereço e a senha de app no Cloudflare e tente de novo.',
+    setupMissing: 'O resumo por e-mail ainda não foi ligado.',
+    stop: 'Parar de receber',
+    stopHint: 'Para parar de receber, abra o sino no site e desligue "Resumo por e-mail".',
+    subject: 'Novidades na árvore da família',
+    suggestions: 'Sugestões',
+    test: 'Este é um teste, enviado só para você.',
+    tree: 'Na árvore',
   },
   text: {
     actionAdjust: 'Sugerir ajuste',
@@ -44,6 +61,44 @@ export const copy = {
     wrongFileKind: 'Este arquivo não é foto nem PDF.',
   },
 };
+
+export function addedSuggestionText(count: number): string {
+  return countedText(count, 'sugestão sua entrou na árvore.', 'sugestões suas entraram na árvore.');
+}
+
+export function approvedSuggestionText(count: number): string {
+  return countedText(count, 'sugestão sua foi aprovada.', 'sugestões suas foram aprovadas.');
+}
+
+export function newSuggestionText(count: number): string {
+  return countedText(count, 'sugestão nova para conferir.', 'sugestões novas para conferir.');
+}
+
+export function questionText(count: number): string {
+  return countedText(
+    count,
+    'pergunta para você sobre uma sugestão sua.',
+    'perguntas para você sobre as suas sugestões.',
+  );
+}
+
+export function refusedSuggestionText(count: number): string {
+  return countedText(
+    count,
+    'sugestão sua não entrou na árvore.',
+    'sugestões suas não entraram na árvore.',
+  );
+}
+
+export function replyText(count: number): string {
+  return countedText(count, 'resposta nova a uma pergunta.', 'respostas novas às perguntas.');
+}
+
+export function emailNewsTreeText(hiddenCount: number, titleCount: number): string {
+  return titleCount === 0
+    ? countedText(hiddenCount, 'mudança nova.', 'mudanças novas.')
+    : `E mais ${countedText(hiddenCount, 'mudança.', 'mudanças.')}`;
+}
 
 export function fileTooLargeText(maximumMegabytes: number): string {
   return `O arquivo passa de ${String(maximumMegabytes)} MB.`;

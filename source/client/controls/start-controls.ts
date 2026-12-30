@@ -1,3 +1,5 @@
+import { watchSession } from '#source/client/app/api-client';
+import { startFileLinks } from '#source/client/app/file-links';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { startBranchesSelect, syncBranches } from '#source/client/controls/branches-select';
@@ -16,6 +18,7 @@ import { startMenu } from '#source/client/controls/menu';
 import {
   showHint,
   showNotice,
+  showSessionEnded,
   showToast,
   startHint,
   startNotice,
@@ -120,6 +123,8 @@ function startSurfaces(): void {
   startTopSearch();
   startHeaderSize();
   startNotice();
+  watchSession(showSessionEnded);
+  startFileLinks();
   startHint();
   startMenu();
   startStartPicker();

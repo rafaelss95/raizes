@@ -61,6 +61,17 @@
   flex: auto;
 }
 
+.mysteries-modal .mystery-kind .select-button {
+  border: 0.0625rem solid var(--border);
+  height: 2.75rem;
+  padding: 0 var(--space-30) 0 var(--space-12);
+}
+
+.mysteries-modal .sheet-tabs:not(:empty) {
+  display: grid;
+  gap: var(--space-8);
+}
+
 .mysteries-modal .suggestion-file img {
   max-height: 12rem;
 }
@@ -123,6 +134,25 @@
   position: sticky;
   top: 0;
   z-index: var(--layer-figure);
+}
+
+.mystery-section h3::after {
+  background-image: linear-gradient(var(--paper), transparent);
+  content: '';
+  height: 0.75rem;
+  inset: calc(100% + 0.0625rem) 0 auto;
+  pointer-events: none;
+  position: absolute;
+}
+
+.mystery-section h3::before {
+  background-color: var(--paper);
+  bottom: 100%;
+  content: '';
+  height: 0.5rem;
+  left: 0;
+  position: absolute;
+  right: 0;
 }
 
 .mystery-section small {

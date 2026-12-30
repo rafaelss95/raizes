@@ -38,11 +38,19 @@ export async function listNotifications(
     storedSuggestions(environment),
     readNotificationIds(environment, email),
   ]);
-  const notifications = suggestions
+  const notifications = notificationsFor(suggestions, email, isAdministrator);
+  return successResponse({ notifications, now: new Date().toISOString(), readIds: [...readIds] });
+}
+
+export function notificationsFor(
+  suggestions: ReadonlyArray<StoredSuggestion>,
+  email: string,
+  isAdministrator: boolean,
+): ReadonlyArray<StoredNotification> {
+  return suggestions
     .flatMap((stored) => notificationsOf(stored, email, isAdministrator))
     .toSorted((one, other) => other.createdAt.localeCompare(one.createdAt))
     .slice(0, MAXIMUM_NOTIFICATION_COUNT);
-  return successResponse({ notifications, now: new Date().toISOString(), readIds: [...readIds] });
 }
 
 function eventKindOrNull({ kind }: SuggestionEvent, visitor: Visitor): NotificationKind | null {
@@ -84,8 +92,8 @@ function notificationsOf(
   return [received, answers].flat();
 }
 
-type NotificationMoment = { createdAt: string };
+type NotificationFields = { createdAt: string; id: string; kind: NotificationKind };
 
-type StoredNotification = JsonRecord & NotificationMoment;
+export type StoredNotification = JsonRecord & NotificationFields;
 
 type Visitor = { isAdministrator: boolean; isSender: boolean };

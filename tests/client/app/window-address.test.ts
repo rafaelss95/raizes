@@ -28,7 +28,7 @@ test.each([
   expect(openIn(search)).toStrictEqual([opened]);
 });
 
-test.each(['?access', '?suggestion', '?book', '?hypothesis', '?suggestions'])(
+test.each(['?access', '?suggestion', '?book', '?export', '?hypothesis', '?suggestions'])(
   'opens nothing of the family for a guest in %s',
   (search) => {
     setFamily({ ...sceneFamily, isGuest: true });

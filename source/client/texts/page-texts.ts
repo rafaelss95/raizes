@@ -1,4 +1,7 @@
+import { LinkLevel } from '#source/client/family/link-level';
+import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { mysteriesTexts } from '#source/client/texts/mysteries-texts';
+import { storiesTexts } from '#source/client/texts/stories-texts';
 
 export const pageCopy = {
   aboutWhom: 'Sobre quem é',
@@ -32,6 +35,16 @@ export const pageCopy = {
   discardTitle: 'Descartar alterações',
   documentPage: 'Página original do livro',
   editPerson: 'Editar ficha',
+  emailNews: 'Resumo por e-mail',
+  emailNewsHint: 'Uma vez por semana, só quando há novidade.',
+  emailNewsTest: 'Enviar um teste para mim',
+  exportFormat:
+    'O arquivo sai no formato GEDCOM, que os programas de genealogia leem. Serve para abrir a árvore em outro lugar e como cópia de segurança dos dados.',
+  exportLiving:
+    'Os dados de quem está vivo vão junto. Pense nisso antes de enviar o arquivo a alguém ou a outro site.',
+  exportProof:
+    'O que é provável, só de livro ou relato da família sai marcado assim, nunca como comprovado.',
+  exportTree: 'Exportar árvore',
   familySearch: 'FamilySearch ↗',
   familyView: 'Família',
   fanLegend: 'Pais sem documento',
@@ -50,8 +63,9 @@ export const pageCopy = {
   keyUp: '↑',
   kinship: 'Parentesco',
   legend: 'Legenda',
-  legendDashedLine:
-    'Linha tracejada: pais ainda sem documento (provável, só em livro ou relato da família)',
+  legendBook: confidenceTexts.levels[LinkLevel.BOOK],
+  legendCardHeading: 'Ponto no cartão: de onde vêm os dados da pessoa',
+  legendDashedLine: 'Tracejada, com etiqueta: ainda sem documento',
   legendDeceased: 'Falecido(a)',
   legendDocument:
     'Verde: certidão civil ou imagem original lida (metade cinza: a data veio da família)',
@@ -61,8 +75,12 @@ export const pageCopy = {
     'Toque ou clique num item colorido para destacar os cartões correspondentes · toque de novo para limpar',
   legendIndexed: ({ indexedYear }: PageValues): string =>
     `Amarelo: registro indexado (imagem restrita, ${indexedYear})`,
+  legendLinkHeading: 'Linha até os pais: confiança na filiação',
+  legendProbable: confidenceTexts.levels[LinkLevel.PROBABLE],
+  legendSolidLine: 'Cheia: há documento',
   legendSymbols: 'Legenda dos símbolos',
-  legendUnion: 'Casamento ou união (o casal lado a lado)',
+  legendTold: confidenceTexts.levels[LinkLevel.FAMILY],
+  legendUnion: 'Casal lado a lado: casamento ou união',
   linesView: 'Linhas',
   mapBack: 'Voltar',
   mapBranches: 'Ramo',
@@ -106,6 +124,7 @@ export const pageCopy = {
   reviewHypothesis: 'Revisar hipótese',
   save: 'Salvar',
   saveBook: 'Baixar PDF',
+  saveExport: 'Baixar arquivo',
   saveImage: 'Salvar imagem',
   searchHintClose: 'fechar',
   searchHintMove: 'escolher',
@@ -124,6 +143,7 @@ export const pageCopy = {
   sources: 'Fontes',
   sourcesFilter: 'Com imagem',
   sourcesSearch: 'Buscar nas fontes',
+  stories: storiesTexts.title,
   subtitle:
     'Arraste para mover, use a roda do mouse ou a pinça para o zoom e toque num cartão para ver detalhes e fontes.',
   suggest: 'Sugerir informação',
