@@ -4,6 +4,7 @@ import { personOf, setFamily } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { birthPlaceCount, lifeEvents } from '#source/client/family/life-events';
 import { mapFamily } from '#tests/support/map-family';
+import { formerSpouseOf } from '#tests/support/relationships';
 
 function deducedDoubts(id: string): ReadonlyArray<boolean> {
   return lifeEvents(id).flatMap(({ fact, isProbable }) => (fact == null ? [isProbable] : []));
@@ -57,8 +58,8 @@ test('takes the oldest child of a city first, also with a former spouse', () => 
   const parent = {
     ...personOf('grandfather'),
     children: ['father', 'uncle'],
-    formerSpouses: ['grandmother'],
     id: 'parent',
+    relationships: [formerSpouseOf('grandmother')],
   };
   setFamily({ ...mapFamily, people: [mapFamily.people, uncle, parent].flat() });
   const deduced = lifeEvents('parent').filter(({ fact }) => fact == null);

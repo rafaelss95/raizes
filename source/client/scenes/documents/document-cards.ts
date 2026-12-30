@@ -22,10 +22,11 @@ export function documentCardHtml(familyDocument: FamilyDocument): string {
   return cardHtml(familyDocument, { height: 60, note: ownerAndYear(familyDocument) });
 }
 
-export function documentOwnerKinship({ partnerId, personId }: FamilyDocument): string | null {
+export function documentOwnerKinship({ ownerIds }: FamilyDocument): string | null {
   const { rootId } = viewState;
+  const [personId, partnerId] = ownerIds;
   const kinship = kinshipText(personId);
-  if (!isNamedKinship(kinship)) {
+  if (personId == null || !isNamedKinship(kinship)) {
     return null;
   }
   const ownerName = isViewer(rootId) ? null : firstName(rootId);

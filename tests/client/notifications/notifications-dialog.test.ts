@@ -5,6 +5,7 @@ import type { MemoryStore } from '#tests/support/memory-store';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
+import { SubjectKind } from '#source/client/family/family-types';
 import { startNotifications } from '#source/client/notifications/notifications-dialog';
 import { startSuggestions } from '#source/client/suggestions/suggestions-dialog';
 import {
@@ -44,9 +45,25 @@ const actions = {
   showToast: vi.fn<(text: string) => void>(),
 };
 const updates = [
-  { createdAt: CREATED_AT, documentId: 'book', id: 'record', title: 'A new record' },
-  { createdAt: CREATED_AT, hypothesisId: 'inside', id: 'clue', title: 'A new clue' },
-  { createdAt: CREATED_AT, detail: 'Two names', id: 'parents', personId: 'aunt', title: 'Parents' },
+  {
+    createdAt: CREATED_AT,
+    id: 'record',
+    subject: { id: 'book', kind: SubjectKind.DOCUMENT },
+    title: 'A new record',
+  },
+  {
+    createdAt: CREATED_AT,
+    id: 'clue',
+    subject: { id: 'inside', kind: SubjectKind.HYPOTHESIS },
+    title: 'A new clue',
+  },
+  {
+    createdAt: CREATED_AT,
+    detail: 'Two names',
+    id: 'parents',
+    subject: { id: 'aunt', kind: SubjectKind.PERSON },
+    title: 'Parents',
+  },
   { createdAt: 'soon', id: 'plain', title: 'A new look' },
 ];
 

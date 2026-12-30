@@ -77,8 +77,8 @@ function documentSourcesOf(links: ReadonlyArray<SourceLink>): ReadonlyArray<Docu
 }
 
 function documentText(familyDocument: FamilyDocument): string {
-  const { kind, location, partnerId, people, personId, title } = familyDocument;
-  const names = [people, personId, partnerId].flat().flatMap((id) => {
+  const { kind, location, ownerIds, people, title } = familyDocument;
+  const names = [people, ownerIds].flat().flatMap((id) => {
     const person = findPerson(id);
     return person == null ? [] : [person.name, person.searchNames ?? []].flat();
   });
@@ -124,9 +124,9 @@ function searchedText(source: Source): string {
   }
 }
 
-function setKey({ id, isClue = false, kind, personId, title, year }: FamilyDocument): string {
+function setKey({ id, isClue = false, kind, ownerIds, title, year }: FamilyDocument): string {
   const { part, stem } = titleParts(title);
-  return JSON.stringify(part == null ? [id] : [kind, stem, personId, year, isClue]);
+  return JSON.stringify(part == null ? [id] : [kind, stem, ownerIds.at(0), year, isClue]);
 }
 
 type DocumentSet = { documents: ReadonlyArray<FamilyDocument>; main: FamilyDocument };

@@ -71,7 +71,7 @@ function childRoutes(id: string): ReadonlyArray<SearchRoute> {
     const route = routeOf(child, RecordKind.CHILD_BIRTH);
     const readKinds: ReadonlyArray<string> = documentKinds[route.office];
     const isRead = documents.some(
-      ({ kind, personId }) => personId === child && readKinds.includes(kind),
+      ({ kind, ownerIds }) => ownerIds.includes(child) && readKinds.includes(kind),
     );
     const isUseful = !isRead && hasExactPeriod(route) && route.place.length > 0;
     return isUseful ? [route] : [];

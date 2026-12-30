@@ -1,10 +1,11 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { StoryPart } from '#source/client/stories/branch-story';
 import { setFamily } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
+import { Proof, RelationshipKind } from '#source/client/family/family-types';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { branchStory } from '#source/client/stories/branch-story';
 import { replacedNames } from '#source/client/stories/story-names';
+import { spouseOf } from '#tests/support/relationships';
 import { storyFamily, storyFamilyWith } from '#tests/support/story-family';
 
 beforeEach(() => {
@@ -75,12 +76,13 @@ test('sums up the branch and warns about the links without proof', () => {
 });
 
 test('tells the marriages with who has no page', () => {
-  const zilda = { date: '1870', name: 'Zilda Serra', proof: Proof.PROBABLE };
-  const yara = { date: '02/03/1875', name: 'Yara Serra' };
+  const kind = RelationshipKind.SPOUSE;
+  const zilda = { date: '1870', kind, name: 'Zilda Serra', proof: Proof.PROBABLE };
+  const yara = { date: '02/03/1875', kind, name: 'Yara Serra' };
   setFamily(
     storyFamilyWith({
-      founder: { marriages: [{ name: 'Xenia Vale' }] },
-      traveler: { marriages: [zilda, yara, { partnerId: 'bride' }] },
+      founder: { relationships: [{ kind, name: 'Xenia Vale' }] },
+      traveler: { relationships: [zilda, yara, spouseOf('bride')] },
     }),
   );
   const text = wholeText();

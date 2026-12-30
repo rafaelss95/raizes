@@ -1,16 +1,22 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type {
   FamilyDocument,
-  MarriageRecord,
   Person,
   PersonPlace,
+  Relationship,
+  RelationshipOutsideTree,
 } from '#source/client/family/family-types';
 import type { ToldMarriage } from '#source/client/family/told-marriages';
 import { family, isGuest, personOf } from '#source/client/family/family-store';
-import { LifeFact, Proof } from '#source/client/family/family-types';
+import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
 import { partnerKinWord } from '#source/client/family/kinship';
 import { firstName } from '#source/client/family/names';
-import { areFormerSpouses, childIds, partnerIds } from '#source/client/family/relatives';
+import {
+  areCompanions,
+  areFormerSpouses,
+  childIds,
+  partnerIds,
+} from '#source/client/family/relatives';
 import { toldMarriageOf, toldMarriages } from '#source/client/family/told-marriages';
 import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { marriageListTexts, withYear } from '#source/client/texts/marriage-list-texts';
@@ -29,23 +35,20 @@ export function childrenOutsideMarriages(
 }
 
 export function marriagesOf(person: Person): ReadonlyArray<Marriage> {
-  const { hasClosedMarriages = false, id, marriages = [] } = person;
+  const { hasClosedMarriages = false, id, relationships } = person;
   const partners = partnerIds(id);
-  const partnerMarriages = partners.map((partnerId) => {
-    const record = marriages.find((each) => each.partnerId === partnerId);
-    return partnerMarriage(person, partnerId, record ?? {});
+  const own = relationships.flatMap((relationship) => {
+    if (relationship.name != null) {
+      return [outsideMarriage(relationship)];
+    }
+    const { partnerId } = relationship;
+    return partners.includes(partnerId) ? [partnerMarriage(person, partnerId, relationship)] : [];
   });
-  const told = marriages.flatMap((record) =>
-    record.name == null
-      ? partnerMarriages.filter(({ partnerId }) => partnerId === record.partnerId)
-      : [unlistedMarriage(record, record.name)],
+  const told = new Set(own.map(({ partnerId }) => partnerId));
+  const toldByPartner = partners.flatMap((partnerId) =>
+    told.has(partnerId) ? [] : [partnerMarriage(person, partnerId)],
   );
-  const untold = partnerMarriages.filter((marriage) => !told.includes(marriage));
-  const all = [
-    told,
-    untold.filter(({ partnerId }) => isFormer(id, partnerId)),
-    untold.filter(({ partnerId }) => !isFormer(id, partnerId)),
-  ].flat();
+  const all = [own, toldByPartner].flat();
   return hasClosedMarriages || all.length < LEAST_COUNT || isClosedToGuest([id, ...partners])
     ? []
     : withLabels(inOrder(all));
@@ -59,10 +62,10 @@ export function marriagesOutsideList(
   return marriages.length === 0 ? [] : toldMarriages(id).filter(({ text }) => !listed.has(text));
 }
 
-export function recordsWithoutPage({ marriages = [] }: Person): ReadonlyArray<NamedRecord> {
-  return marriages.flatMap((record) =>
-    record.name == null ? [] : [{ ...record, name: record.name }],
-  );
+export function marriagesOutsideTree({
+  relationships,
+}: Person): ReadonlyArray<RelationshipOutsideTree> {
+  return relationships.filter((relationship) => relationship.name != null);
 }
 
 function deathOf(id: string): KnownDeath | null {
@@ -80,7 +83,7 @@ function documentIdsOf(id: string, partnerId: string): ReadonlyArray<string> {
   const { documents } = family();
   const isOfCouple = (document: FamilyDocument): boolean =>
     document.kind === panelCopy.marriage &&
-    [id, partnerId].every((each) => each === document.personId || each === document.partnerId);
+    [id, partnerId].every((each) => document.ownerIds.includes(each));
   return documents.flatMap((document) => (isOfCouple(document) ? [document.id] : []));
 }
 
@@ -109,19 +112,14 @@ function isClosedToGuest(ids: ReadonlyArray<string>): boolean {
   return isGuest() && ids.some((id) => personOf(id).isDeceased !== true);
 }
 
-function isFormer(id: string, partnerId: string | null): boolean {
-  return partnerId != null && areFormerSpouses(id, partnerId);
-}
-
 function partnerMarriage(
   person: Person,
   partnerId: string,
-  record: MarriageRecord,
+  relationship: Partial<Relationship> = {},
 ): UnlabeledMarriage {
-  const { id, partner } = person;
-  const { documentIds = documentIdsOf(id, partnerId), end = endOf(id, partnerId) } = record;
-  const { isChildless = false, note = null, otherChildren = [] } = record;
-  const { name, partner: otherPartner } = personOf(partnerId);
+  const { id } = person;
+  const { documentIds = documentIdsOf(id, partnerId), end = endOf(id, partnerId) } = relationship;
+  const { isChildless = false, note = null, otherChildren = [] } = relationship;
   const isEnded = areFormerSpouses(id, partnerId);
   const { places, proof, text } = toldMarriage(id, partnerId);
   const ofPartner = new Set(childIds(partnerId));
@@ -130,8 +128,8 @@ function partnerMarriage(
     documentIds,
     end,
     isChildless,
-    isUnion: partner === partnerId || otherPartner === id,
-    name,
+    isUnion: areCompanions(id, partnerId),
+    name: personOf(partnerId).name,
     note,
     otherChildren,
     partnerId,
@@ -155,17 +153,18 @@ function toldMarriage(id: string, partnerId: string): PlacedMarriage {
   return { places, proof, text };
 }
 
-function unlistedMarriage(record: MarriageRecord, name: string): UnlabeledMarriage {
-  const { date = '', documentIds = [], end = marriageListTexts.unknownEnd, place } = record;
-  const { note = null, otherChildren = [], proof = null } = record;
+function outsideMarriage(relationship: RelationshipOutsideTree): UnlabeledMarriage {
+  const { date = '', documentIds = [], end = marriageListTexts.unknownEnd, name } = relationship;
+  const { isChildless = false, kind, note = null, otherChildren = [] } = relationship;
+  const { place, proof = null } = relationship;
   const { marriage: label } = panelCopy;
   const isProbable = proof === Proof.PROBABLE;
   return {
     childIds: [],
     documentIds,
     end,
-    isChildless: record.isChildless === true,
-    isUnion: false,
+    isChildless,
+    isUnion: kind === RelationshipKind.COMPANION,
     name,
     note,
     otherChildren,
@@ -200,10 +199,6 @@ type KnownDeath = { id: string; order: string; text: string };
 type LabeledMarriage = { label: string };
 
 export type Marriage = LabeledMarriage & UnlabeledMarriage;
-
-type NamedMarriage = { name: string };
-
-export type NamedRecord = MarriageRecord & NamedMarriage;
 
 type PlacedMarriage = { places: ReadonlyArray<PersonPlace>; proof: Proof | null; text: string };
 

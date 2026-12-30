@@ -4,6 +4,7 @@ import type { ServerNotification } from '#source/client/notifications/notificati
 import { WindowName } from '#source/client/app/open-windows';
 import { currentViewerId } from '#source/client/app/viewer';
 import { family } from '#source/client/family/family-store';
+import { SubjectKind } from '#source/client/family/family-types';
 import {
   loadNotifications,
   saveAllRead,
@@ -14,6 +15,11 @@ import { notificationTitle } from '#source/client/texts/notifications-texts';
 const DETAIL_SEPARATOR = ': ';
 const RECENT_TIME_IN_MILLISECONDS = 90_000;
 const PERSON_TARGET = 'person';
+const targetNames = {
+  [SubjectKind.DOCUMENT]: WindowName.DOCUMENT,
+  [SubjectKind.HYPOTHESIS]: WindowName.HYPOTHESIS,
+  [SubjectKind.PERSON]: PERSON_TARGET,
+} as const satisfies Record<SubjectKind, NotificationTarget['name']>;
 const state: NotificationState = {
   clockDifference: null,
   fromServer: [],
@@ -157,13 +163,8 @@ function nextMoment(): string {
   return new Date(state.lastMoment).toISOString();
 }
 
-function targetOf({ documentId, hypothesisId, personId }: FamilyUpdate): NotificationTarget | null {
-  if (documentId != null) {
-    return { name: WindowName.DOCUMENT, value: documentId };
-  } else if (hypothesisId != null) {
-    return { name: WindowName.HYPOTHESIS, value: hypothesisId };
-  }
-  return personId == null ? null : { name: PERSON_TARGET, value: personId };
+function targetOf({ subject }: FamilyUpdate): NotificationTarget | null {
+  return subject == null ? null : { name: targetNames[subject.kind], value: subject.id };
 }
 
 type Mark = { isRead: boolean; order: number };

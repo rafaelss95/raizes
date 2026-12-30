@@ -1,5 +1,5 @@
 import { family, findPerson, isKnownPerson, personOf } from '#source/client/family/family-store';
-import { Sex } from '#source/client/family/family-types';
+import { RelationshipKind, Sex } from '#source/client/family/family-types';
 
 const UNKNOWN_PARENTS_PREFIX = 'parents of ';
 
@@ -20,11 +20,12 @@ export function ancestorDepthsWithSiblings(id: string): ReadonlyMap<string, numb
   return depths;
 }
 
+export function areCompanions(first: string, second: string): boolean {
+  return hasRelationship(first, second, RelationshipKind.COMPANION);
+}
+
 export function areFormerSpouses(first: string, second: string): boolean {
-  return (
-    (personOf(first).formerSpouses ?? []).includes(second) ||
-    (personOf(second).formerSpouses ?? []).includes(first)
-  );
+  return hasRelationship(first, second, RelationshipKind.FORMER_SPOUSE);
 }
 
 export function byGender(id: string, words: GenderWords): string {
@@ -63,10 +64,12 @@ export function partnerIds(id: string): ReadonlyArray<string> {
   if (person == null) {
     return [];
   }
-  const own = [...person.spouses, person.partner].filter((partner) => isKnownPerson(partner));
+  const own = person.relationships.flatMap(({ partnerId }) =>
+    isKnownPerson(partnerId) ? [partnerId] : [],
+  );
   const { people } = family();
   const others = people.flatMap((other) =>
-    other.spouses.includes(id) || other.partner === id ? [other.id] : [],
+    other.relationships.some(({ partnerId }) => partnerId === id) ? [other.id] : [],
   );
   return [...new Set([own, others].flat())];
 }
@@ -89,6 +92,12 @@ function depthsFrom(
     }
   }
   return depths;
+}
+
+function hasRelationship(first: string, second: string, kind: RelationshipKind): boolean {
+  const isToldBy = (id: string, partnerId: string): boolean =>
+    personOf(id).relationships.some((own) => own.partnerId === partnerId && own.kind === kind);
+  return isToldBy(first, second) || isToldBy(second, first);
 }
 
 export type GenderWords = { feminine: string; masculine: string; neutral: string };

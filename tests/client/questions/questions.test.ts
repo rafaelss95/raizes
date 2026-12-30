@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Family, Hypothesis, Person } from '#source/client/family/family-types';
 import { setFamily } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
+import { Proof, SubjectKind } from '#source/client/family/family-types';
 import { agentPrompt } from '#source/client/questions/agent-prompt';
 import { GapKind } from '#source/client/questions/gap-kind';
 import { QuestionSection } from '#source/client/questions/question-section';
@@ -115,14 +115,14 @@ test.each([
     expect(routesOf('grandfather').join(' ')).toContain(
       `${RecordKind.CHILD_BIRTH} ${office} Vila/SP`,
     );
-    setFamily({ ...family, documents: [{ ...sampleDocument, kind, personId: 'father' }] });
+    setFamily({ ...family, documents: [{ ...sampleDocument, kind, ownerIds: ['father'] }] });
     expect(routesOf('grandfather').join(' ')).not.toContain(RecordKind.CHILD_BIRTH);
   },
 );
 
 test('takes a baptism as the record of a birth that both offices kept', () => {
   const child = { birth: '01/02/1905, Vila/SP', isDeceased: true };
-  const documents = [{ ...sampleDocument, kind: questionsTexts.baptism, personId: 'father' }];
+  const documents = [{ ...sampleDocument, kind: questionsTexts.baptism, ownerIds: ['father'] }];
   setFamily({ ...questionFamily({ father: '', mother: '' }, child), documents });
   expect(routesOf('grandfather').join(' ')).not.toContain(RecordKind.CHILD_BIRTH);
 });
@@ -180,32 +180,32 @@ test('finds the person of an older research name', () => {
 });
 
 test.each([
-  [{ personId: 'elder' }, false],
-  [{ documentId: 'book' }, true],
-  [{ documentId: 'wedding' }, false],
-  [{ hypothesisId: 'tied' }, true],
+  [{ subject: { id: 'elder', kind: SubjectKind.PERSON } }, false],
+  [{ subject: { id: 'book', kind: SubjectKind.DOCUMENT } }, true],
+  [{ subject: { id: 'wedding', kind: SubjectKind.DOCUMENT } }, false],
+  [{ subject: { id: 'tied', kind: SubjectKind.HYPOTHESIS } }, true],
   [{}, true],
-])('waits until the tree tells the news in %o', (subject, isWaiting) => {
+])('waits until the tree tells the news in %o', (news, isWaiting) => {
   show(
     {},
     {
-      documents: [sampleDocument, { ...sampleDocument, id: 'wedding', partnerId: 'elder' }],
-      updates: [{ createdAt: LATER, id: 'news', title: 'News', ...subject }],
+      documents: [sampleDocument, { ...sampleDocument, id: 'wedding', ownerIds: ['elder'] }],
+      updates: [{ createdAt: LATER, id: 'news', title: 'News', ...news }],
     },
   );
   expect(isStillWaiting('elder', SENT_AT)).toBe(isWaiting);
   expect(isStillWaiting('elder', LATER)).toBe(true);
 });
 
-test.each([{ hypothesisId: 'alone' }, { personId: 'father' }])(
-  'lets go what was found for a hypothesis after the news in %o',
-  (subject) => {
-    const alone = { ...questionHypothesis, id: 'alone', personIds: ['father'] };
-    const updates = [{ createdAt: LATER, id: 'news', title: 'News', ...subject }];
-    show({}, { hypotheses: [alone], updates });
-    expect(isStillWaiting('alone', SENT_AT)).toBe(false);
-  },
-);
+test.each([
+  { subject: { id: 'alone', kind: SubjectKind.HYPOTHESIS } },
+  { subject: { id: 'father', kind: SubjectKind.PERSON } },
+])('lets go what was found for a hypothesis after the news in %o', (news) => {
+  const alone = { ...questionHypothesis, id: 'alone', personIds: ['father'] };
+  const updates = [{ createdAt: LATER, id: 'news', title: 'News', ...news }];
+  show({}, { hypotheses: [alone], updates });
+  expect(isStillWaiting('alone', SENT_AT)).toBe(false);
+});
 
 test('writes a whole prompt without anyone who is alive', () => {
   const secret: Hypothesis = { ...questionHypothesis, bodyHtml: 'Beto knows', id: 'secret' };

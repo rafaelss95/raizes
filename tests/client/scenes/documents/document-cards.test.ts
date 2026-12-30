@@ -33,13 +33,13 @@ test('names the owners of a document', () => {
 test('speaks to the viewer about the owner', () => {
   setViewer('child');
   expect(documentOwnerKinship(sampleDocument)).toBe('Seus avós');
-  const mother = { ...sampleDocument, partnerId: 'stepmother', personId: 'grandmother' };
+  const mother = { ...sampleDocument, ownerIds: ['grandmother', 'stepmother'] };
   expect(documentOwnerKinship(mother)).toBe('Sua avó');
 });
 
 test('joins two owners with the same kinship', () => {
   setViewer('child');
-  const shared = { ...sampleDocument, partnerId: 'aunt', personId: 'aunt' };
+  const shared = { ...sampleDocument, ownerIds: ['aunt', 'aunt'] };
   expect(documentOwnerKinship(shared)).toBe('Suas tias');
 });
 
@@ -51,8 +51,10 @@ test('writes the card of a document', () => {
 });
 
 test('gives no kinship with someone who is not in the family', () => {
-  expect(ownerAndYear({ ...sampleDocument, personId: '' })).toBe('1900');
-  expect(ownerAndYear({ ...sampleDocument, partnerId: 'nobody' })).toBe('Avô de Ana Clara, 1900');
+  expect(ownerAndYear({ ...sampleDocument, ownerIds: [] })).toBe('1900');
+  expect(ownerAndYear({ ...sampleDocument, ownerIds: ['grandfather', 'nobody'] })).toBe(
+    'Avô de Ana Clara, 1900',
+  );
 });
 
 test('shows the documents of a person', () => {

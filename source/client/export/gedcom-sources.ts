@@ -49,8 +49,8 @@ export class SourceList {
   personCitations(person: Person): ReadonlyArray<GedcomNode> {
     const { documents } = family();
     const addresses = new Set(documents.map(({ address }) => address));
-    const isAbout = ({ partnerId, people, personId }: FamilyDocument): boolean =>
-      [people, partnerId, personId].flat().includes(person.id);
+    const isAbout = ({ ownerIds, people }: FamilyDocument): boolean =>
+      [people, ownerIds].flat().includes(person.id);
     return [
       documents.flatMap((document) => (isAbout(document) ? [this.documentCitation(document)] : [])),
       (person.sources ?? []).map((source) =>

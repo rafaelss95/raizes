@@ -1,15 +1,16 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { Family, Person } from '#source/client/family/family-types';
 import { personOf, setFamily } from '#source/client/family/family-store';
-import { LifeFact, Proof } from '#source/client/family/family-types';
+import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
 import {
   childrenOutsideMarriages,
   marriagesOf,
   marriagesOutsideList,
-  recordsWithoutPage,
+  marriagesOutsideTree,
 } from '#source/client/family/marriages';
 import { marriageListTexts, withoutChildrenText } from '#source/client/texts/marriage-list-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
+import { companionOf, spouseOf } from '#tests/support/relationships';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const FIRST_PLACE = 'Vila do Lago, SP, Brasil';
@@ -19,11 +20,13 @@ const unlisted = {
   date: '1948',
   documentIds: ['record'],
   end: 'He was a widower by 1950.',
+  kind: RelationshipKind.SPOUSE,
   name: 'Zulmira Vale',
   otherChildren: ['Yara, married in 1970'],
   place: FIRST_PLACE,
   proof: Proof.PROBABLE,
 };
+const withUnlisted = { relationships: [unlisted, spouseOf('grandmother')] };
 
 beforeEach(() => {
   setFamily(sampleFamily);
@@ -65,7 +68,7 @@ test('puts who has no page in the list, with the doubt about the date', () => {
   const marriage = '05/06/1950, Porto/SP';
   setFamily(
     familyWith({
-      grandfather: { marriage, marriageProof: Proof.ORIGINAL, marriages: [unlisted] },
+      grandfather: { marriage, marriageProof: Proof.ORIGINAL, ...withUnlisted },
       grandmother: { marriage },
     }),
   );
@@ -89,8 +92,8 @@ test('puts who has no page in the list, with the doubt about the date', () => {
 });
 
 test('sorts by year only when every year is known', () => {
-  const later = { date: '01/02/1960', name: 'Zulmira Vale' };
-  const changes = { marriage: '05/06/1950', marriages: [later] };
+  const later = { date: '01/02/1960', kind: RelationshipKind.SPOUSE, name: 'Zulmira Vale' };
+  const changes = { marriage: '05/06/1950', relationships: [later, spouseOf('grandmother')] };
   setFamily(familyWith({ grandfather: changes }));
   expect(marriagesOf(personOf('grandfather')).map(({ year }) => year)).toStrictEqual([
     FIRST_YEAR,
@@ -114,20 +117,26 @@ test.each([
   [{ grandfather: { isDeceased: false } }, null],
 ])('tells how a marriage ended only by what is known: %j', (changes, end) => {
   const { grandfather = {}, ...others }: Readonly<Record<string, Partial<Person>>> = changes;
-  setFamily(familyWith({ ...others, grandfather: { ...grandfather, marriages: [unlisted] } }));
+  setFamily(familyWith({ ...others, grandfather: { ...grandfather, ...withUnlisted } }));
   expect(marriagesOf(personOf('grandfather')).at(-1)?.end).toBe(end);
 });
 
 test('tells no children only when the record says so', () => {
-  const marriages = [{ isChildless: true, name: 'Zulmira Vale' }];
-  setFamily(familyWith({ grandfather: { marriages } }));
+  const unlistedChildless = { ...unlisted, isChildless: true };
+  setFamily(
+    familyWith({ grandfather: { relationships: [unlistedChildless, spouseOf('grandmother')] } }),
+  );
   const marriage = marriagesOf(personOf('grandfather')).find(({ name }) => name === 'Zulmira Vale');
   expect(marriage?.isChildless).toBe(true);
   expect(withoutChildrenText(true)).not.toBe(withoutChildrenText(false));
 });
 
 test('leaves a union without a number', () => {
-  setFamily(familyWith({ father: { partner: 'aunt' } }));
+  setFamily(
+    familyWith({
+      father: { relationships: [...personOf('father').relationships, companionOf('aunt')] },
+    }),
+  );
   expect(marriagesOf(personOf('father')).map(({ label }) => label)).toStrictEqual([
     '1º casamento',
     '2º casamento',
@@ -142,16 +151,20 @@ test('finds the record of a couple', () => {
     kind: panelCopy.marriage,
     location: '',
     modernText: '',
-    partnerId: 'mother',
+    ownerIds: ['father', 'mother'],
     passages: [],
     people: [],
-    personId: 'father',
     sheets: [],
     thumbnail: '',
     title: '',
     year: '',
   };
-  setFamily(familyWith({}, { documents: [record, { ...record, id: 'other', personId: 'aunt' }] }));
+  setFamily(
+    familyWith(
+      {},
+      { documents: [record, { ...record, id: 'other', ownerIds: ['aunt', 'mother'] }] },
+    ),
+  );
   expect(marriagesOf(personOf('father')).map(({ documentIds }) => documentIds)).toStrictEqual([
     ['wedding'],
     [],
@@ -164,21 +177,18 @@ test('keeps the children of no listed marriage', () => {
 });
 
 test('drops the marriage with someone who left the tree', () => {
-  setFamily(familyWith({ grandfather: { marriages: [unlisted, { partnerId: 'gone' }] } }));
+  setFamily(familyWith({ grandfather: { relationships: [unlisted, spouseOf('gone')] } }));
   const partners = marriagesOf(personOf('grandfather')).map(({ partnerId }) => partnerId);
   expect(partners).toStrictEqual([null, 'grandmother']);
-  expect(recordsWithoutPage(personOf('grandfather'))).toStrictEqual([unlisted]);
+  expect(marriagesOutsideTree(personOf('grandfather'))).toStrictEqual([unlisted]);
 });
 
 test('tells a guest nothing about a marriage with someone alive', () => {
-  setFamily(familyWith({ grandfather: { marriages: [unlisted] } }, { isGuest: true }));
+  setFamily(familyWith({ grandfather: withUnlisted }, { isGuest: true }));
   expect(marriagesOf(personOf('grandfather'))).toStrictEqual([]);
   expect(marriagesOf(personOf('father'))).toStrictEqual([]);
   setFamily(
-    familyWith(
-      { grandfather: { marriages: [unlisted] }, grandmother: { isDeceased: true } },
-      { isGuest: true },
-    ),
+    familyWith({ grandfather: withUnlisted, grandmother: { isDeceased: true } }, { isGuest: true }),
   );
   expect(marriagesOf(personOf('grandfather'))).not.toStrictEqual([]);
 });

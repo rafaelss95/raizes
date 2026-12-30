@@ -4,6 +4,7 @@ import type { Addition } from '#source/client/tree-changes/change-types';
 import { Proof, Sex } from '#source/client/family/family-types';
 import { withAddition } from '#source/client/tree-changes/added-person';
 import { Relation } from '#source/client/tree-changes/change-types';
+import { companionOf, spouseOf } from '#tests/support/relationships';
 import { sampleFamily } from '#tests/support/sample-family';
 import { addedPerson, addition, childAddition } from '#tests/support/tree-entries';
 
@@ -79,8 +80,8 @@ test('marries the new father to the mother who is already there', () => {
   const father = { ...addedPerson, id: 'added-00000002' };
   const change = addition(Relation.FATHER, { isCouple: true, person: father });
   const personOf = added(change, first);
-  expect(personOf(father.id)?.spouses).toStrictEqual([id]);
-  expect(personOf(id)?.spouses).toStrictEqual([father.id]);
+  expect(personOf(father.id)?.relationships).toStrictEqual([spouseOf(id)]);
+  expect(personOf(id)?.relationships).toStrictEqual([spouseOf(father.id)]);
 });
 
 test('adds a brother with the same parents, or beside who has none', () => {
@@ -93,12 +94,17 @@ test('adds a brother with the same parents, or beside who has none', () => {
 
 test('adds a spouse and a companion', () => {
   const spouse = added(addition(Relation.SPOUSE, { relativeId: 'half' }));
-  expect(spouse('half')?.spouses).toStrictEqual([id]);
+  expect(spouse('half')?.relationships).toStrictEqual([spouseOf(id)]);
   const companion = added(addition(Relation.COMPANION, { relativeId: 'half' }));
-  expect(companion('half')?.partner).toBe(id);
+  expect(companion('half')?.relationships).toStrictEqual([companionOf(id)]);
   const second = added(addition(Relation.COMPANION, { relativeId: 'aunt' }));
-  expect(second('aunt')?.partner).toBe('companion');
-  expect(second(id)?.partner).toBe('aunt');
+  expect(second('aunt')?.relationships).toStrictEqual([companionOf('companion'), companionOf(id)]);
+  expect(second(id)?.relationships).toStrictEqual([companionOf('aunt')]);
+});
+
+test('puts a new spouse before the companions', () => {
+  const personOf = added(addition(Relation.SPOUSE, { relativeId: 'aunt' }));
+  expect(personOf('aunt')?.relationships).toStrictEqual([spouseOf(id), companionOf('companion')]);
 });
 
 test('leaves the family alone when the relative is gone or the person is there', () => {

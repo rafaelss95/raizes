@@ -52,7 +52,7 @@ test('keeps the pages of one source together and the rest apart', () => {
     documentOf('other-year', { ...pages, title: 'Inventário de Gil, folha 2v', year: '1902' }),
     documentOf('late', { kind: BAPTISM, title: 'Batismo de Gil', year: '1901' }),
     documentOf('early', { kind: BAPTISM, title: 'Batismo de Gil', year: '1901' }),
-    documentOf('first', { kind: BAPTISM, personId: '', title: 'Batismo de Eva', year: '1890' }),
+    documentOf('first', { kind: BAPTISM, ownerIds: [], title: 'Batismo de Eva', year: '1890' }),
   ];
   expect(outline({ documents })).toStrictEqual([
     { entries: [['first'], ['late'], ['early']], title: kindTitle(BAPTISM) },

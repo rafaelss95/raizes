@@ -78,7 +78,7 @@ An administrator reviews the suggestions in the page, and whoever sent one follo
 
 The bell shows two kinds of news:
 
-- What changed in the tree, from the optional `updates` list of `data/family.json`. Each update has an `id`, a `createdAt`, and a `title`, and may have a `detail`, a `personId`, a `documentId`, or a `hypothesisId` to open, and the `authorId` of the person who should not see it as news.
+- What changed in the tree, from the optional `updates` list of `data/family.json`. Each update has an `id`, a `createdAt`, and a `title`, and may have a `detail`, a `subject` to open, and the `authorId` of the person who should not see it as news. The `kind` of a subject is `document`, `hypothesis`, or `person`, and its `id` names which one.
 - Suggestions, answers, questions, and replies, which the Worker reads from Workers KV. Nobody is notified of what they did.
 
 Workers KV has no transactions, and the last write to a key wins. So two people never write the same key: each answer is a new key, `suggestion-event:<suggestion>:<moment>:<id>`, the last event gives the status, and each read mark is a new key of one e-mail, one moment, and one notification, where the latest choice counts, even when it arrives first.
@@ -144,15 +144,20 @@ A guest receives no place of anyone alive, so no flag either.
 
 ## Marriages
 
-Someone with more than one marriage has them all in the person sheet, in order, each with its date, how it ended, and its children. The book, the stories, and the GEDCOM file tell the same. `source/client/family/marriages.ts` builds the list from the partners of the tree, and the optional `marriages` list of a person in `data/family.json` adds what the tree does not know:
+`relationships` of a person in `data/family.json` holds everyone the person had a relationship with, in order. The `kind` of each one is `companion`, `former-spouse`, or `spouse`. The data does not say who is the husband and who is the wife: the page picks the word from `sex` when it writes it, and the GEDCOM file does the same with `HUSB` and `WIFE`. Each one names the other person in one of two ways:
 
-- With a `name`, a marriage with someone who has no page and no card in the tree. It may have a `date`, a `place`, and a `proof`, and a `probable` one says so next to the year.
-- With a `partnerId`, more about the marriage with someone of the tree. The date and the place stay in the page of the couple.
-- Both may have an `end`, a `note`, the `otherChildren` who are not in the tree, `isChildless` when that is known, and the `documentIds` of the records to open.
+- With a `partnerId`, someone of the tree. The date and the place stay in `marriage` of the couple.
+- With a `name`, someone who has no page and no card in the tree. It may have a `date`, a `place`, and a `proof`, and a `probable` one says so next to the year.
 
-Without an `end`, the site tells a separation from `formerSpouses` and a death only when the dates say who died first. The marriages follow their years when every year is known, and the order of the file when one is missing.
+Both may have an `end`, a `note`, the `otherChildren` who are not in the tree, `isChildless` when that is known, and the `documentIds` of the records to open.
 
-A guest gets no `marriages` of someone who is alive or whose partner is alive, and none when a text of the list names someone alive. `source/client/guest/guest-family.ts` cuts them on the server, and `hasClosedMarriages` keeps the page from building the list from the partners that are left.
+Someone with more than one marriage has them all in the person sheet, each with its date, how it ended, and its children. The book, the stories, and the GEDCOM file tell the same. `source/client/family/marriages.ts` builds that list.
+
+Without an `end`, the site tells a separation from `former-spouse` and a death only when the dates say who died first. The marriages follow their years when every year is known, and the order of the file when one is missing.
+
+A guest gets only the `kind` and the `partnerId` of the relationships of someone who is alive or whose partner is alive, and the same when a text of the list names someone alive. A separation from someone alive reaches the guest as `spouse`. `source/client/guest/guest-family.ts` cuts them on the server, and `hasClosedMarriages` keeps the page from building the list from the partners that are left.
+
+`ownerIds` of a document lists the people it is about. A marriage record has both people of the couple, the man first when there is one.
 
 ## Link confidence
 
@@ -188,7 +193,7 @@ The places to search are suggestions that come from the places and the years of 
 
 The whole family sees the questions, what is known, and the hypotheses. Only an administrator sees the prompt for the agent and the finds, and `/api/research` answers only an administrator. The page builds the prompt from what the person already receives, so it holds nothing secret.
 
-What an administrator finds is a new key, `research-find:<question>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry about that person: with their `personId`, a `documentId` of theirs or of their partner, or a `hypothesisId` about them.
+What an administrator finds is a new key, `research-find:<question>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry about that person: whose `subject` is that person, a document that they own, or a hypothesis about them.
 
 ## Stories
 

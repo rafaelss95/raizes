@@ -1,5 +1,6 @@
 import type { Family, Person } from '#source/client/family/family-types';
 import { FamilySide, Proof, Sex } from '#source/client/family/family-types';
+import { spouseOf } from '#tests/support/relationships';
 import { sceneFamily } from '#tests/support/scene-family';
 
 const LINE_LENGTH = 127;
@@ -71,8 +72,8 @@ function ancestor(index: number): Person {
   const father = place * PARENT_COUNT;
   return {
     ...person(`line-${place}`, index),
+    relationships: [spouseOf(place === 1 ? 'spouse' : `line-${partner}`)],
     sex: isMan ? Sex.MALE : Sex.FEMALE,
-    spouses: [place === 1 ? 'spouse' : `line-${partner}`],
     ...(father < LINE_LENGTH && { father: `line-${father}`, mother: `line-${father + 1}` }),
   };
 }
@@ -96,8 +97,8 @@ function person(id: string, index: number): Person {
     name: `${firstName} ${surname}`,
     notes: [],
     proof: Proof.FAMILY,
+    relationships: [],
     shortBirth: '',
-    spouses: [],
   };
 }
 

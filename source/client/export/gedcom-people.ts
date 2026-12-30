@@ -39,7 +39,7 @@ const sexTags: Readonly<Record<Sex, string>> = { [Sex.FEMALE]: 'F', [Sex.MALE]: 
 export function personRecord(person: Person, links: RecordLinks, sources: SourceList): GedcomNode {
   const { id, isDeceased } = person;
   const { couples, hypothesisIds, recordId } = links;
-  const own = couples.filter(({ husbandId, wifeId }) => husbandId === id || wifeId === id);
+  const own = couples.filter(({ partnerIds }) => partnerIds.includes(id));
   const parents = couples.filter(({ childIds }) => childIds.includes(id));
   return gedcomRecord(
     'INDI',

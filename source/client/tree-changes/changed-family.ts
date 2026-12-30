@@ -7,6 +7,7 @@ import type {
   TreeChange,
   TreeEntry,
 } from '#source/client/tree-changes/change-types';
+import { SubjectKind } from '#source/client/family/family-types';
 import { changeDetail, changeTitle } from '#source/client/texts/tree-changes-texts';
 import { withAddition } from '#source/client/tree-changes/added-person';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
@@ -178,7 +179,7 @@ function updatesOf(
       id: `${TREE_CHANGE_UPDATE_PREFIX}${id}`,
       title: changeTitle(change, name ?? ''),
       ...(authorId != null && { authorId }),
-      ...(personId != null && { personId }),
+      ...(personId != null && { subject: { id: personId, kind: SubjectKind.PERSON } }),
     },
   ];
 }

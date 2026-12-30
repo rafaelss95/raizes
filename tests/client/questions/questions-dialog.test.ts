@@ -4,6 +4,7 @@ import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
+import { SubjectKind } from '#source/client/family/family-types';
 import { QuestionSection } from '#source/client/questions/question-section';
 import { startQuestions } from '#source/client/questions/questions-dialog';
 import { QuestionTab } from '#source/client/questions/questions-markup';
@@ -187,7 +188,14 @@ test('keeps what was found under an older name until the tree has it', async () 
   await store.put('research-find:old-branch:1:1', JSON.stringify(find));
   await openAs(ADMINISTRATOR_EMAIL, 'elder', { store });
   expect(bodyText()).toContain('book 7');
-  const updates = [{ createdAt: FUTURE, id: 'news', personId: 'elder', title: 'News' }];
+  const updates = [
+    {
+      createdAt: FUTURE,
+      id: 'news',
+      subject: { id: 'elder', kind: SubjectKind.PERSON },
+      title: 'News',
+    },
+  ];
   await openAs(ADMINISTRATOR_EMAIL, 'elder', { family: { ...questionFamily(), updates }, store });
   expect(bodyText()).not.toContain('book 7');
 });

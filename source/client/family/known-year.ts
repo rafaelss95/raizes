@@ -37,7 +37,7 @@ function citationsOf({ documents }: Family): ReadonlyMap<string, Citation> {
     if (document.isClue === true || year == null) {
       continue;
     }
-    for (const id of [document.people, document.personId, document.partnerId ?? []].flat()) {
+    for (const id of [document.people, document.ownerIds].flat()) {
       const known = citations.get(id);
       if (known == null || numberFrom(year) < numberFrom(known.year)) {
         citations.set(id, { document, year });
