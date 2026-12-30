@@ -89,7 +89,7 @@ The page asks for news when it opens, when the visitor opens the bell or comes b
 
 - A change edits a person, adds a relative, or takes a hypothesis out of the list. Undoing one and putting it back are new changes, so the history keeps every step, with who made it and when.
 - Each change is a new key, `tree-change:<id>`, that is never written again. The key `tree-changes` holds all of them for a quick read. Each read adds the separate keys that it lacks, and each save and each visit to the history rebuild it, so two saves at the same time lose nothing.
-- An edit also keeps the value that `data/family.json` had at that moment. When the file has another value later, the file wins and that part of the edit stops counting. The same holds for each note, and a rewritten note is known by the words that it keeps.
+- An edit also keeps the value that `data/family.json` had at that moment. When the file has another value later, the file wins and that part of the edit stops counting. The same holds for each note. The form knows a rewritten note by the words that it keeps, or because it is the only one that changed.
 - A guest never receives the list. The Worker applies the changes, reduces the family with `source/client/guest/guest-family.ts`, and keeps that page in `guest-family:<digest>` for 30 days. When it cannot do so, it answers with an error instead of the whole family.
 
 Someone who brings the changes into `data/family.json` keeps the `id` of each person who was added in the page, `added-<uuid>`. The added person in the file then takes the place of the change, and nobody appears twice.

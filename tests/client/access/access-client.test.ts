@@ -98,8 +98,11 @@ test('tells the visitor the person linked to their own e-mail', async () => {
   await expect(loadVisitor()).resolves.toStrictEqual(nobody);
 });
 
-test('leaves no time to a visitor who is signed out', async () => {
-  serveAnswer(() => Response.json({}, { status: HttpStatus.UNAUTHORIZED }));
+test.each([
+  { status: HttpStatus.UNAUTHORIZED, visitor: 'signed out' },
+  { status: HttpStatus.FORBIDDEN, visitor: 'no longer in the list' },
+])('leaves no time to a visitor who is $visitor', async ({ status }) => {
+  serveAnswer(() => Response.json({}, { status }));
   await expect(loadVisitor()).resolves.toStrictEqual({ ...nobody, sessionSeconds: 0 });
 });
 

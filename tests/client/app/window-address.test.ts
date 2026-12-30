@@ -20,7 +20,7 @@ test.each([
   ['?research=north-side', 'questions:north-side'],
   ['?access', 'access:'],
   ['?access=new', 'access:new'],
-  ['?access=0123456789ab', 'access:0123456789ab'],
+  ['?access=000000000001', 'access:000000000001'],
   ['?suggestion', 'suggestion:'],
   ['?suggestion=aunt', 'suggestion:aunt'],
   ['?tree-3d=aunt', 'tree-3d:aunt'],

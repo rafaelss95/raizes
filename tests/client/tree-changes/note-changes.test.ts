@@ -22,6 +22,14 @@ test('tells an edited note from a new one, in any order', () => {
   });
 });
 
+test('takes one note in the place of another as a rewrite', () => {
+  expect(noteChanges([OLD_JOB, OLD_BOAT], [OLD_JOB, 'Sailor'])).toStrictEqual({
+    added: [],
+    edited: [{ after: 'Sailor', before: OLD_BOAT }],
+    removed: [],
+  });
+});
+
 test('writes the changes in the notes, each one once', () => {
   const changes = noteChanges(oldNotes, writtenNotes);
   const newNotes = [

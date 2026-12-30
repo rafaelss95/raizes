@@ -19,7 +19,12 @@ export function noteChanges(
       edited.push({ after, before: note });
     }
   }
-  return { added: [...added], edited, removed };
+  const [rewritten, ...otherRemoved] = removed;
+  const [rewriting, ...otherAdded] = added;
+  const isOneRewrite = otherRemoved.length + otherAdded.length === 0;
+  return isOneRewrite && rewritten != null && rewriting != null
+    ? { added: [], edited: [...edited, { after: rewriting, before: rewritten }], removed: [] }
+    : { added: [...added], edited, removed };
 }
 
 export function notesWith(

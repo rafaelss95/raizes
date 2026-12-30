@@ -4,7 +4,7 @@ import { HttpStatus } from '#source/infrastructure/http-status';
 import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
 import { wireFields } from '#source/infrastructure/wire-format';
 
-const SIGNED_OUT_STATUS: number = HttpStatus.UNAUTHORIZED;
+const refusalStatuses = new Set<number>([HttpStatus.FORBIDDEN, HttpStatus.UNAUTHORIZED]);
 const session: SessionWatch = { tellEnded: null };
 
 export function watchSession(listener: () => void): void {
@@ -16,18 +16,18 @@ export async function callApi(path: string, options: RequestInit = {}): Promise<
     const response = await fetch(path, { ...options, redirect: 'manual' });
     if (response.type === 'opaqueredirect') {
       tellSessionEnded();
-      return { body: null, failure: apiTexts.sessionEnded, isSignedOut: true };
+      return { body: null, failure: apiTexts.sessionEnded, isRefused: true };
     }
     const body = parsedJson(await response.text());
     return response.ok && isRecord(body)
-      ? { body, failure: null, isSignedOut: false }
+      ? { body, failure: null, isRefused: false }
       : {
           body: null,
           failure: textOrNull(valueAt(body, wireFields.failure)) ?? apiTexts.failure,
-          isSignedOut: response.status === SIGNED_OUT_STATUS,
+          isRefused: refusalStatuses.has(response.status),
         };
   } catch {
-    return { body: null, failure: apiTexts.failure, isSignedOut: false };
+    return { body: null, failure: apiTexts.failure, isRefused: false };
   }
 }
 
@@ -52,6 +52,6 @@ export function textOrNull(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
 }
 
-export type ApiAnswer = { body: unknown; failure: string | null; isSignedOut: boolean };
+export type ApiAnswer = { body: unknown; failure: string | null; isRefused: boolean };
 
 type SessionWatch = { tellEnded: (() => void) | null };

@@ -26,10 +26,10 @@ export async function loadAccessEmails(): Promise<AccessList> {
 
 export async function loadVisitor(): Promise<Visitor> {
   const signal = AbortSignal.timeout(VISITOR_WAIT_IN_MILLISECONDS);
-  const { body, isSignedOut } = await callApi(ACCESS_PATH, { signal });
-  const seconds = isSignedOut ? 0 : valueAt(body, 'sessionSeconds');
+  const { body, isRefused } = await callApi(ACCESS_PATH, { signal });
+  const seconds = isRefused ? 0 : valueAt(body, 'sessionSeconds');
   return {
-    isAnswered: isSignedOut || body != null,
+    isAnswered: isRefused || body != null,
     linkedPersonId: textOrNull(valueAt(body, 'personId')),
     sessionSeconds: typeof seconds === 'number' ? seconds : null,
   };
