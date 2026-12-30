@@ -55,11 +55,8 @@ function ancestorRelation(rootId: string, id: string): BloodRelation | null {
   if (depth === 0) {
     return null;
   }
-  const words = kinshipCopy.ancestors[depth - 1];
-  return {
-    kind: depth === 1 ? BloodKind.PARENT : BloodKind.OTHER,
-    label: words == null ? kinshipCopy.distantAncestor(depth) : byGender(id, words),
-  };
+  const words = kinshipCopy.ancestors[depth - 1] ?? kinshipCopy.distantAncestor(depth);
+  return { kind: depth === 1 ? BloodKind.PARENT : BloodKind.OTHER, label: byGender(id, words) };
 }
 
 function auntLabel(id: string, words: ReadonlyArray<GenderWords>, degree: number): string {
@@ -103,11 +100,8 @@ function descendantRelation(rootId: string, id: string): BloodRelation | null {
   if (depth === 0) {
     return null;
   }
-  const words = kinshipCopy.descendants[depth - 1];
-  return {
-    kind: depth === 1 ? BloodKind.CHILD : BloodKind.OTHER,
-    label: words == null ? kinshipCopy.distantDescendant(depth) : byGender(id, words),
-  };
+  const words = kinshipCopy.descendants[depth - 1] ?? kinshipCopy.distantDescendant(depth);
+  return { kind: depth === 1 ? BloodKind.CHILD : BloodKind.OTHER, label: byGender(id, words) };
 }
 
 function isHalfSibling(rootId: string, id: string): boolean {

@@ -16,8 +16,22 @@ test.each([
   expect(bloodKinship('line-1', id)).toBe(label);
 });
 
-test('names an ancestor beyond the known words by the generation', () => {
-  expect(bloodKinship('first-child', 'line-64')).toBe('Ascendente de 7ª geração');
+test.each([
+  ['first-child', 'Hexavô'],
+  ['grandchild', 'Heptavô'],
+  ['great-grandchild', 'Octavô'],
+  ['third-below', 'Eneavô'],
+  ['fourth-below', 'Decavô'],
+  ['fifth-below', '11º avô'],
+])('names a distant ancestor of %s', (id, label) => {
+  expect(bloodKinship(id, 'line-64')).toBe(label);
+});
+
+test('names a relative beyond the known words by the number', () => {
+  expect(bloodKinship('sixth-below', 'line-64')).toBe('12º avô');
+  expect(bloodKinship('sixth-below', 'line-65')).toBe('12ª avó');
+  expect(bloodKinship('line-64', 'sixth-below')).toBe('12ª neta');
+  expect(bloodKinship('line-64', 'fourth-below')).toBe('Decaneta');
 });
 
 test.each([
@@ -25,7 +39,7 @@ test.each([
   ['grandchild', 'Neto'],
   ['fourth-below', 'Tetraneta'],
   ['fifth-below', 'Pentaneta'],
-  ['sixth-below', 'Descendente de 7ª geração'],
+  ['sixth-below', 'Hexaneta'],
 ])('names the descendant %s', (id, label) => {
   expect(bloodKinship('line-1', id)).toBe(label);
 });
