@@ -128,7 +128,7 @@ export class BookPreview {
     await Promise.all(
       this.#tiles.map(async (tile) => {
         const page = book.pages[samplePageNumber(tile.sample, book) - 1];
-        if (page != null && !tile.isDrawn && counts.has(tile.sample.part)) {
+        if (page != null && counts.has(tile.sample.part)) {
           await tile.draw(page);
         }
       }),

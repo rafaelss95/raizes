@@ -19,8 +19,8 @@ export class PageTile {
   #cover: HTMLCanvasElement | null = null;
   #flight: Flight | null = null;
   #isBlank = true;
-  #isDrawn = false;
   #lift: Animation | null = null;
+  #page: SamplePage | null = null;
   #place: Place | null = null;
 
   constructor(sample: Sample) {
@@ -40,10 +40,6 @@ export class PageTile {
     element.append(this.art);
   }
 
-  get isDrawn(): boolean {
-    return this.#isDrawn;
-  }
-
   get isMoving(): boolean {
     return this.#flight != null;
   }
@@ -58,10 +54,13 @@ export class PageTile {
   }
 
   async draw(page: SamplePage): Promise<void> {
-    this.#isDrawn = true;
+    this.#page = page;
     const wasBlank = this.#isBlank;
     const canvas = newCanvas({ height: this.art.height, width: this.art.width });
     await page.drawOn(canvas);
+    if (this.#page !== page) {
+      return;
+    }
     this.paint(canvas);
     if (wasBlank && !isMotionReduced()) {
       this.art.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });

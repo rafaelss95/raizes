@@ -108,10 +108,10 @@ function placeBands(shouldAnimate: boolean): void {
   }
   const { scale, y } = viewTransform;
   const shortest = drawn.shortestBand * scale;
-  elementOf('generation-labels', HTMLElement).style.setProperty(
-    '--column-width',
-    String(generationColumnWidth(scale)),
-  );
+  const width = String(generationColumnWidth(scale));
+  for (const name of ['generation-labels', 'minimap']) {
+    elementOf(name, HTMLElement).style.setProperty('--column-width', width);
+  }
   for (const name of bandLayers) {
     const { classList, style } = elementOf(name, HTMLElement);
     classList.toggle('still', !shouldAnimate);

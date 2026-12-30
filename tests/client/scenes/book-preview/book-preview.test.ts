@@ -5,10 +5,12 @@ import { elementOf } from '#source/client/page/dom';
 import { BookPreview } from '#source/client/scenes/book-preview/book-preview';
 import { samples } from '#source/client/scenes/book-preview/samples';
 import { choicesHtml } from '#source/client/scenes/book/book-choices';
+import { sampledBook } from '#source/client/scenes/book/book-pages';
 import { bookOrder, BookPart } from '#source/client/scenes/book/book-types';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 import { FakeAnimation } from '#tests/client/scenes/fakes/fake-animation';
+import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 
 const everyPart = new Set(bookOrder);
 const area = { bottom: 260, height: 260, left: 0, right: 358, top: 0, width: 358 };
@@ -41,6 +43,10 @@ function transformsOf(tile: FakeElement | undefined): ReadonlyArray<string> {
 
 function placeOf(tile: FakeElement | undefined): string {
   return tile?.style.transform ?? '';
+}
+
+function rest(): Promise<void> {
+  return Promise.resolve();
 }
 
 function tiles(): ReadonlyArray<FakeElement> {
@@ -129,6 +135,22 @@ test('names every part once under its pages', () => {
   expect(labels.map(({ dataset }) => dataset.shown)).toStrictEqual(
     bookOrder.map((part) => String(part !== BookPart.PEOPLE)),
   );
+});
+
+test('draws the small pages again when the book is measured again', async () => {
+  const { preview } = openPreview();
+  preview.show(everyPart);
+  vi.stubGlobal('Image', FakeImage);
+  vi.stubGlobal('setTimeout', queueMicrotask);
+  const [first, second] = [
+    await sampledBook(everyPart, rest, 'child'),
+    await sampledBook(withoutPeople, rest, 'child'),
+  ];
+  const drawn = second.pages.map((page) => vi.spyOn(page, 'drawOn'));
+  await preview.tell(first);
+  await preview.tell(second);
+  const drawings = drawn.flatMap(({ mock }) => mock.calls);
+  expect(drawings).toHaveLength(samples.length - tilesOf(BookPart.PEOPLE).length);
 });
 
 test('changes the places at once when the person prefers less motion', () => {

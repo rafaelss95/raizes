@@ -66,5 +66,6 @@ test('keeps the names in a column of their own and the years for a close look', 
   expect(classList.contains('upright')).toBe(false);
   expect(classList.contains('with-years')).toBe(false);
   expect(style['--column-width']).toBe(String(generationColumnWidth(0.2)));
+  expect(controlOf('minimap').style['--column-width']).toBe(style['--column-width']);
   expect(generationColumnWidth(0.2)).toBeGreaterThan(generationColumnWidth(1));
 });
