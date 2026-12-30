@@ -1,0 +1,53 @@
+import { beforeEach, expect, test } from 'vitest';
+import type { Person } from '#source/client/family/family-types';
+import { personOf, setFamily } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
+import { marriagesOf } from '#source/client/family/marriages';
+import { marriageLines } from '#source/client/panel/marriage-lines';
+import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
+
+const TAG_PATTERN = /<[^>]*>/gu;
+const marriages = [
+  {
+    date: '02/03/1948',
+    documentIds: ['book'],
+    end: 'She died in 1949.',
+    name: 'Zilda & Lago',
+    note: 'The name is hard to read.',
+    place: 'Porto, SP, Brasil',
+    proof: Proof.ORIGINAL,
+  },
+  { otherChildren: ['Yara'], partnerId: 'grandmother' },
+];
+const marriagesById: Readonly<Record<string, Partial<Person>>> = { grandfather: { marriages } };
+
+beforeEach(() => {
+  setFamily({
+    ...sceneFamily,
+    documents: [sampleDocument],
+    people: sceneFamily.people.map((person) =>
+      Object.assign(structuredClone(person), marriagesById[person.id]),
+    ),
+  });
+});
+
+function textsOf(html: string): string {
+  return html.replaceAll(TAG_PATTERN, '|').replaceAll(/\|+/gu, '|');
+}
+
+test('writes who has no page as plain text, with the record to open', () => {
+  const [first = ''] = marriageLines(marriagesOf(personOf('grandfather')));
+  expect(textsOf(first)).toBe(
+    '|1º casamento, 1948|Zilda &amp; Lago|02/03/1948|Porto/SP|Como terminou: she died in 1949.|Filhos: nenhum conhecido|The name is hard to read.|Sample book, 1900|',
+  );
+  expect(first).toContain('data-document="book"');
+  expect(first).not.toContain('data-go-to');
+});
+
+test('writes a partner of the tree as a way to the page', () => {
+  const [, second = ''] = marriageLines(marriagesOf(personOf('grandfather')));
+  expect(second).toContain('data-go-to="grandmother"');
+  expect(textsOf(second)).toContain(
+    '|Data não informada|Como terminou: com a morte de Gil, em 03/04/1999.|Filhos:|Beto Lago|Também nos documentos: Yara|',
+  );
+});

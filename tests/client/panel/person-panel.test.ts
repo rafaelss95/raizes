@@ -12,6 +12,7 @@ import {
   startPersonPanel,
 } from '#source/client/panel/person-panel';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
+import { marriageListTexts } from '#source/client/texts/marriage-list-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -99,10 +100,11 @@ test('writes the family of a person', () => {
   const html = panelHtml(changedFamily('father', { partner: 'aunt' }));
   expect(html).toContain('<div class="panel-role">Pai</div>');
   expect(html).toContain('data-go-to="grandfather">Gil Lago Filho</button>');
-  expect(html).toContain('<div class="detail-label">Filhos</div>');
-  expect(html).toContain(`<div class="detail-label">${kinshipCopy.spouse.feminine}</div>`);
-  expect(html).toContain(`<div class="detail-label">${kinshipCopy.formerSpouse.feminine}</div>`);
-  expect(html).toContain(`<div class="detail-label">${kinshipCopy.companion.feminine}</div>`);
+  expect(html).not.toContain('<div class="detail-label">Filhos</div>');
+  expect(html).toContain(`<div class="detail-label">${marriageListTexts.order(1)}</div>`);
+  expect(html).toContain(kinshipCopy.formerSpouse.feminine);
+  expect(html).toContain(`<div class="detail-label">${marriageListTexts.union}</div>`);
+  expect(html).toContain(panelCopy.partnershipNote);
   expect(html).toContain(panelCopy.viewAs('Beto'));
 });
 

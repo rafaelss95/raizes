@@ -138,6 +138,18 @@ The views that draw the tree with cards or lines share these parts. None of them
 
 A guest receives no place of anyone alive, so no flag either.
 
+## Marriages
+
+Someone with more than one marriage has them all in the person sheet, in order, each with its date, how it ended, and its children. The book, the stories, and the GEDCOM file tell the same. `source/client/family/marriages.ts` builds the list from the partners of the tree, and the optional `marriages` list of a person in `data/family.json` adds what the tree does not know:
+
+- With a `name`, a marriage with someone who has no page and no card in the tree. It may have a `date`, a `place`, and a `proof`, and a `probable` one says so next to the year.
+- With a `partnerId`, more about the marriage with someone of the tree. The date and the place stay in the page of the couple.
+- Both may have an `end`, a `note`, the `otherChildren` who are not in the tree, `isChildless` when that is known, and the `documentIds` of the records to open.
+
+Without an `end`, the site tells a separation from `formerSpouses` and a death only when the dates say who died first. The marriages follow their years when every year is known, and the order of the file when one is missing.
+
+A guest gets no `marriages` of someone who is alive or whose partner is alive, and none when a text of the list names someone alive. `source/client/guest/guest-family.ts` cuts them on the server.
+
 ## Link confidence
 
 The person sheet, the tree, and the fan say how sure each link between a person and their parents is. The level comes from `parentageProof` in `data/family.json`, or from `proof` when the first is missing, so it rises by itself when a proof enters. Nobody writes the level, and there is no percentage:

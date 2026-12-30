@@ -1,6 +1,7 @@
 import type { Person } from '#source/client/family/family-types';
 import { countWithWord } from '#source/client/family/count-words';
 import { isGuest, personOf } from '#source/client/family/family-store';
+import { childrenOutsideMarriages, marriagesOf } from '#source/client/family/marriages';
 import { partnerGroups } from '#source/client/family/partner-groups';
 import {
   areFormerSpouses,
@@ -9,9 +10,11 @@ import {
   siblingsWithoutParents,
 } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
+import { chipsHtml } from '#source/client/panel/chips';
 import { confidenceLines, notesOutsideParentage } from '#source/client/panel/confidence-lines';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { factLines, isToldInFact } from '#source/client/panel/fact-lines';
+import { marriageLines } from '#source/client/panel/marriage-lines';
 import { placesHtml } from '#source/client/panel/place-lines';
 import { toConfirmLines } from '#source/client/panel/to-confirm';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -19,17 +22,19 @@ import { panelCopy } from '#source/client/texts/panel-texts';
 const COUNT_PATTERN = /^\d+ /u;
 
 export function personDetailsHtml(person: Person): string {
+  const marriages = marriagesOf(person);
+  const children = childrenOutsideMarriages(person, marriages);
   return [
     isClosedToGuest(person)
       ? knownParentLines(person)
       : [
-          factLines(person),
+          factLines(person, marriages.length === 0),
           parentLines(person),
           confidenceLines(person),
           toConfirmLines(person),
         ].flat(),
-    partnerLines(person),
-    relativeLine(person.children, panelCopy.sonWords, panelCopy.daughterWords),
+    marriages.length === 0 ? partnerLines(person) : marriageLines(marriages),
+    relativeLine(children, panelCopy.sonWords, panelCopy.daughterWords),
     relativeLine(siblingIds(person.id), panelCopy.siblingWords, panelCopy.sisterWords),
     textLines(panelCopy.notes, notesOutsideParentage(person)),
     textLines(
@@ -43,14 +48,6 @@ export function personDetailsHtml(person: Person): string {
   ]
     .flat()
     .join('');
-}
-
-function chipsHtml(ids: ReadonlyArray<string>): string {
-  const chips = ids.map(
-    (id) =>
-      `<button class="chip" type="button" data-go-to="${id}">${escapedHtml(personOf(id).name)}</button>`,
-  );
-  return `<div class="chips">${chips.join('')}</div>`;
 }
 
 function isClosedToGuest({ isDeceased }: Person): boolean {

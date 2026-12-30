@@ -74,6 +74,22 @@ test('sums up the branch and warns about the links without proof', () => {
   `);
 });
 
+test('tells the marriages with who has no page', () => {
+  const zilda = { date: '1870', name: 'Zilda Serra', proof: Proof.PROBABLE };
+  const yara = { date: '02/03/1875', name: 'Yara Serra' };
+  setFamily(
+    storyFamilyWith({
+      founder: { marriages: [{ name: 'Xenia Vale' }] },
+      traveler: { marriages: [zilda, yara, { partnerId: 'bride' }] },
+    }),
+  );
+  const text = wholeText();
+  expect(text).toContain(
+    'Bruno teve outros dois casamentos: com Zilda Serra, em 1870 (provável); com Yara Serra, em março de 1875.',
+  );
+  expect(text).toContain('Abel teve outro casamento: com Xenia Vale.');
+});
+
 test('says that a part depends on a weak link below it', () => {
   setFamily(storyFamilyWith({ heir: { parentageProof: Proof.PROBABLE } }));
   expect(partsOf('lago').map(({ warnings }) => warnings)).toMatchInlineSnapshot(`
