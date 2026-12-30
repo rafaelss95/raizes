@@ -59,6 +59,7 @@
   position: fixed;
   white-space: normal;
   width: max-content;
+  z-index: var(--layer-notice);
 
   @media (prefers-reduced-motion: no-preference) {
     transition: display var(--duration-160) allow-discrete, opacity var(--duration-160) ease;
