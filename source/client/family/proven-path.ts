@@ -1,4 +1,4 @@
-import { isWeakLink, parentageLevel } from '#source/client/family/link-level';
+import { isWeakLinkBetween, parentageLevel } from '#source/client/family/link-level';
 import { parentIds } from '#source/client/family/relatives';
 
 const climbStart: Climb = { knownCount: 0, links: [], weakCount: 0 };
@@ -33,7 +33,7 @@ function bestClimbs(id: string): ReadonlyMap<string, Climb> {
       const climb = {
         knownCount: knownCount + Number(parentageLevel(childId) != null),
         links: [...links, { childId, parentId }],
-        weakCount: weakCount + Number(isWeakLink(childId)),
+        weakCount: weakCount + Number(isWeakLinkBetween(parentId, childId)),
       };
       if (isBetter(climb, best.get(parentId) ?? null)) {
         best.set(parentId, climb);

@@ -14,6 +14,7 @@ import { elementOf, isPhone } from '#source/client/page/dom';
 import { canopyFrame } from '#source/client/tree/canopy-framing';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { currentCanopy } from '#source/client/tree/canopy-store';
+import { generationColumnWidth } from '#source/client/tree/generation-bands';
 import { currentLayout, viewTransform } from '#source/client/tree/layout-store';
 import { LayoutMode } from '#source/client/tree/layout-types';
 import { tellViewMoved } from '#source/client/tree/view-followers';
@@ -77,12 +78,17 @@ export function fitAll(): void {
   const isReading = layout.mode === LayoutMode.READING;
   const reserved = isReading ? 0 : bottomReserve();
   const { worldHeight, worldWidth } = layout;
-  const wholeScale = Math.min((width - 16) / worldWidth, (height - 16 - reserved) / worldHeight);
-  const scale = clamp(wholeScale, SMALLEST_SCALE, 1.1);
+  const scaleBeside = (column: number): number => {
+    const across = (width - 16 - column) / worldWidth;
+    const down = (height - 16 - reserved) / worldHeight;
+    return clamp(Math.min(across, down), SMALLEST_SCALE, 1.1);
+  };
+  const column = generationColumnWidth(scaleBeside(generationColumnWidth(0)));
+  const scale = scaleBeside(column);
   showView(
     {
       scale,
-      x: (width - worldWidth * scale) / 2,
+      x: (width + column - worldWidth * scale) / 2,
       y: (height - reserved - worldHeight * scale) / 2,
     },
     true,
@@ -111,9 +117,11 @@ export function focusRoot(): void {
     framing.frameFan?.();
     return;
   }
-  const frame = canopyFrame(canopy, treeArea());
+  const area = treeArea();
+  const column = generationColumnWidth(LARGEST_SCALE);
+  const frame = canopyFrame(canopy, { ...area, width: area.width - column });
   if (frame != null) {
-    showView(frame, true);
+    showView({ ...frame, x: frame.x + column }, true);
   }
 }
 

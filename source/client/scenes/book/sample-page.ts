@@ -18,8 +18,13 @@ const fontStyles = {
 } satisfies Record<BookFont, string>;
 
 export class SamplePage implements BookSurface {
+  readonly #isTinted: boolean;
   readonly #photos: PlacedPhoto[] = [];
   #strokes: Stroke[] = [];
+
+  constructor(isTinted: boolean) {
+    this.#isTinted = isTinted;
+  }
 
   async drawOn(canvas: HTMLCanvasElement): Promise<void> {
     const context = canvasContext(canvas);
@@ -28,7 +33,7 @@ export class SamplePage implements BookSurface {
     for (const stroke of this.#strokes) {
       stroke(context);
     }
-    if (this.#photos.length === 0) {
+    if (this.#isTinted && this.#photos.length === 0) {
       Object.assign(context, { fillStyle: PAPER_TINT, globalCompositeOperation: 'multiply' });
       context.fillRect(0, 0, pageSize.width, pageSize.height);
       Object.assign(context, { globalCompositeOperation: 'source-over' });

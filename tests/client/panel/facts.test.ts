@@ -56,7 +56,7 @@ test('keeps a text with a second note whole', () => {
 test.each([
   [Proof.BOOK, '--text-faint', panelCopy.proofBook],
   [Proof.CERTIFICATE, '--success', panelCopy.proofCertificate],
-  [Proof.DOCUMENT, '--text-faint', panelCopy.proofFamily],
+  [Proof.DOCUMENT, '--text-faint', panelCopy.proofDocument],
   [Proof.FAMILY, '--text-faint', panelCopy.proofFamily],
   [Proof.INDEXED, '--warning', panelCopy.proofIndexed],
   [Proof.ORIGINAL, '--success', panelCopy.proofOriginal],

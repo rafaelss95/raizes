@@ -1,50 +1,68 @@
 import type { Person } from '#source/client/family/family-types';
 import { countWithWord } from '#source/client/family/count-words';
 import { isGuest, personOf } from '#source/client/family/family-store';
+import { RelationshipKind } from '#source/client/family/family-types';
+import { siblingNote } from '#source/client/family/link-doubt';
+import { isWeakSibling, LinkLevel } from '#source/client/family/link-level';
+import {
+  childrenOutsideMarriages,
+  marriagesOf,
+  marriagesOutsideList,
+} from '#source/client/family/marriages';
+import { firstName } from '#source/client/family/names';
 import { partnerGroups } from '#source/client/family/partner-groups';
 import {
+  areCompanions,
   areFormerSpouses,
   parentIds,
   partnerIds,
   siblingsWithoutParents,
 } from '#source/client/family/relatives';
+import { detailsOutsideMarriages } from '#source/client/family/told-marriages';
 import { escapedHtml } from '#source/client/page/dom';
+import { chipsHtml } from '#source/client/panel/chips';
 import { confidenceLines, notesOutsideParentage } from '#source/client/panel/confidence-lines';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { factLines, isToldInFact } from '#source/client/panel/fact-lines';
+import { marriageLines } from '#source/client/panel/marriage-lines';
 import { placesHtml } from '#source/client/panel/place-lines';
+import { toConfirmLines } from '#source/client/panel/to-confirm';
+import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
+import { listedText } from '#source/client/texts/stories-texts';
 
 const COUNT_PATTERN = /^\d+ /u;
 
 export function personDetailsHtml(person: Person): string {
+  const marriages = marriagesOf(person);
+  const children = childrenOutsideMarriages(person, marriages);
   return [
     isClosedToGuest(person)
       ? knownParentLines(person)
-      : [factLines(person), parentLines(person), confidenceLines(person)].flat(),
-    partnerLines(person),
-    relativeLine(person.children, panelCopy.sonWords, panelCopy.daughterWords),
-    relativeLine(siblingIds(person.id), panelCopy.siblingWords, panelCopy.sisterWords),
+      : [
+          factLines(person, marriages.length === 0),
+          parentLines(person),
+          confidenceLines(person),
+          toConfirmLines(person),
+        ].flat(),
+    marriages.length === 0 ? partnerLines(person) : marriageLines(marriages),
+    marriagesOutsideList(person, marriages).map(({ text }) =>
+      detailLineHtml(panelCopy.marriage, escapedHtml(text)),
+    ),
+    relativeLine(children, panelCopy.sonWords, panelCopy.daughterWords),
+    siblingLine(person),
     textLines(panelCopy.notes, notesOutsideParentage(person)),
     textLines(
       (person.sources ?? []).length > 1 ? panelCopy.sources : panelCopy.source,
       person.sources ?? [],
     ),
-    (person.details ?? []).flatMap((detail) =>
+    detailsOutsideMarriages(person, marriages.length > 0).flatMap((detail) =>
       isToldInFact(person, detail) ? [] : [detailLineHtml(detail.label, escapedHtml(detail.text))],
     ),
     placeLines(person),
   ]
     .flat()
     .join('');
-}
-
-function chipsHtml(ids: ReadonlyArray<string>): string {
-  const chips = ids.map(
-    (id) =>
-      `<button class="chip" type="button" data-go-to="${id}">${escapedHtml(personOf(id).name)}</button>`,
-  );
-  return `<div class="chips">${chips.join('')}</div>`;
 }
 
 function isClosedToGuest({ isDeceased }: Person): boolean {
@@ -71,12 +89,13 @@ function parentLines(person: Person): ReadonlyArray<string> {
   ];
 }
 
-function partnerLines({ id, partner, spouses }: Person): ReadonlyArray<string> {
+function partnerLines({ id, relationships }: Person): ReadonlyArray<string> {
+  const spouses = relationships.flatMap(({ kind, partnerId }) =>
+    partnerId == null || kind === RelationshipKind.COMPANION ? [] : [partnerId],
+  );
   const former = spouses.filter((spouse) => areFormerSpouses(id, spouse));
   const current = spouses.filter((spouse) => !former.includes(spouse));
-  const companions = partnerIds(id).filter(
-    (other) => other === partner || personOf(other).partner === id,
-  );
+  const companions = partnerIds(id).filter((other) => areCompanions(id, other));
   return [
     [current, former].flatMap((ids) =>
       partnerGroups(id, ids).map((group) => detailLineHtml(group.label, chipsHtml(group.ids))),
@@ -113,6 +132,21 @@ function siblingIds(id: string): ReadonlyArray<string> {
   const ofParents = parentIds(id).flatMap((parent) => personOf(parent).children);
   const known = [...new Set(ofParents)].filter((child) => child !== id);
   return [known, siblingsWithoutParents(id)].flat();
+}
+
+function siblingLine(person: Person): ReadonlyArray<string> {
+  const ids = siblingIds(person.id);
+  const isTold = siblingNote(person) != null;
+  const weak = ids.filter((sibling) => !isTold && isWeakSibling(person.id, sibling));
+  const lines = relativeLine(ids, panelCopy.siblingWords, panelCopy.sisterWords);
+  const names = listedText(weak.map((sibling) => firstName(sibling)));
+  const words = confidenceTexts.siblingLevel(names, confidenceTexts.levels[LinkLevel.PROBABLE]);
+  return weak.length === 0
+    ? lines
+    : [
+        lines,
+        detailLineHtml('', `<div class="partnership-note">${escapedHtml(words)}</div>`),
+      ].flat();
 }
 
 function textLines(label: string, texts: ReadonlyArray<string>): ReadonlyArray<string> {

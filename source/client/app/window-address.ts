@@ -1,11 +1,12 @@
 import type { OpenWindows } from '#source/client/app/open-windows';
 import { WindowName } from '#source/client/app/open-windows';
+import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { family, isGuest, isKnownPerson } from '#source/client/family/family-store';
+import { isPeopleFilter } from '#source/client/people/people-filter';
 
 const PAIR_LENGTH = 2;
 const ACCESS_SCREEN_PATTERN = /^(?:|new|[\da-f]{12})$/u;
 const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
-export const VALUE_SEPARATOR = ',';
 const familyWindows = new Set([
   WindowName.ACCESS,
   WindowName.BOOK,
@@ -14,14 +15,16 @@ const familyWindows = new Set([
   WindowName.HISTORY,
   WindowName.HYPOTHESIS,
   WindowName.NOTIFICATIONS,
+  WindowName.PHOTO,
   WindowName.SUGGESTION,
   WindowName.SUGGESTIONS,
 ]);
 const names = new Map<string, WindowName>([
-  ['documents', WindowName.SOURCES],
+  ['documents', WindowName.ARCHIVE],
   ['hypotheses', WindowName.QUESTIONS],
   ['mysteries', WindowName.QUESTIONS],
   ['research', WindowName.QUESTIONS],
+  ['sources', WindowName.ARCHIVE],
   ...Object.values(WindowName).map((name) => [name, name] as const),
 ]);
 const checks = new Map<WindowName, ValueCheck>([
@@ -29,6 +32,8 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.DOCUMENT, (value): boolean => family().documents.some(({ id }) => id === value)],
   [WindowName.EDIT, isOptionalPerson],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
+  [WindowName.PEOPLE, isPeopleFilter],
+  [WindowName.PHOTO, isKnownPerson],
   [WindowName.QUESTIONS, isOptionalId],
   [WindowName.KINSHIP, (value): boolean => value.length === 0 || isKinshipPair(value)],
   [

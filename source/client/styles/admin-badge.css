@@ -14,7 +14,12 @@
   width: fit-content;
 }
 
+.admin-item-label {
+  flex: 1;
+}
+
 .admin-lock {
+  align-self: center;
   color: var(--text-soft);
   display: inline-flex;
   flex: none;
@@ -26,14 +31,6 @@
   flex-wrap: wrap;
   gap: var(--space-4) var(--space-8);
   min-width: 0;
-}
-
-.menu-item > span:has(+ .menu-mark) {
-  flex: 1;
-}
-
-.menu-mark {
-  align-self: center;
 }
 
 .question-mark {

@@ -10,8 +10,8 @@ function personWith(changes: NamedPerson & Partial<Person>): Person {
     links: [],
     notes: [],
     proof: Proof.FAMILY,
+    relationships: [],
     shortBirth: '',
-    spouses: [],
     ...changes,
   };
 }

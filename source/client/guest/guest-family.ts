@@ -5,9 +5,10 @@ import type {
   Origin,
   Person,
   Place,
+  Relationship,
 } from '#source/client/family/family-types';
 import type { TextCheck } from '#source/client/guest/private-texts';
-import { LifeFact, Proof } from '#source/client/family/family-types';
+import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
 import { knownPlace } from '#source/client/family/known-places';
 import { openDocuments } from '#source/client/guest/open-documents';
 import { livingPeople, privateTextCheck, strangerCheck } from '#source/client/guest/private-texts';
@@ -36,7 +37,7 @@ export function guestFamily(family: Family): Family {
     living.livingIds.has(person.id)
       ? livingPerson(person)
       : deceasedPerson(
-          withOpenLinks(person, closedAddresses),
+          withOpenRecords(withOpenLinks(person, closedAddresses), documents),
           living,
           isPrivate,
           person.generation > EARLIEST_PRIVATE_GENERATION ? isPrivate : isPrivateStory,
@@ -76,6 +77,20 @@ export function guestFamily(family: Family): Family {
   };
 }
 
+function bareRelationships(
+  relationships: ReadonlyArray<Relationship>,
+  livingIds: ReadonlySet<string> | null = null,
+): ReadonlyArray<Relationship> {
+  return relationships.flatMap(({ kind, partnerId }) => {
+    if (partnerId == null) {
+      return [];
+    }
+    const isEndShown = livingIds != null && !livingIds.has(partnerId);
+    const isEndHidden = kind === RelationshipKind.FORMER_SPOUSE && !isEndShown;
+    return [{ kind: isEndHidden ? RelationshipKind.SPOUSE : kind, partnerId }];
+  });
+}
+
 function closedAddressesOf(
   { documents }: Family,
   open: ReadonlyArray<FamilyDocument>,
@@ -84,6 +99,13 @@ function closedAddressesOf(
   return new Set(
     documents.flatMap(({ address, id }) => (openIds.has(id) ? [] : [pageOf(address)])),
   );
+}
+
+function closedRelationships(
+  { relationships }: Person,
+  livingIds: ReadonlySet<string>,
+): Partial<Person> {
+  return { hasClosedMarriages: true, relationships: bareRelationships(relationships, livingIds) };
 }
 
 function deceasedPerson(
@@ -99,6 +121,9 @@ function deceasedPerson(
   return {
     ...livingPerson(person),
     ...openTexts(person, isPrivate),
+    ...(hasLivingPartner
+      ? closedRelationships(person, livingIds)
+      : openRelationships(person, isPrivateStory)),
     ...(marriage != null && { marriage }),
     ...openProofs(person, marriage != null),
     ...openRelatives(person, livingIds),
@@ -115,10 +140,13 @@ function deceasedPerson(
       ({ isInDocuments, title }) => isInDocuments !== true && !isPrivate(title),
     ),
     notes: notes.filter((note) => !isPrivateStory(note)),
-    places: places.filter(
-      ({ fact, label, place }) =>
-        (!hasLivingPartner || ownFacts.has(fact)) && !isPrivate(label) && !isPrivate(place),
-    ),
+    places: places.flatMap(({ reason, ...shown }) => {
+      const { fact, label, place } = shown;
+      const isOpen =
+        (!hasLivingPartner || ownFacts.has(fact)) && !isPrivate(label) && !isPrivate(place);
+      const isReasonOpen = reason != null && !isPrivateStory(reason);
+      return isOpen ? [{ ...shown, ...(isReasonOpen && { reason }) }] : [];
+    }),
     proof: person.proof,
     shortBirth: person.shortBirth,
     sources: sources.filter((source) => !isPrivate(source)),
@@ -130,18 +158,8 @@ function isOpenDocument(
   livingIds: ReadonlySet<string>,
   isPrivate: TextCheck,
 ): boolean {
-  const {
-    kind,
-    location,
-    modernText,
-    partnerId,
-    passages,
-    people,
-    personId,
-    sheets,
-    thumbnail,
-    title,
-  } = document;
+  const { kind, location, modernText, ownerIds, passages, people, sheets, thumbnail, title } =
+    document;
   const named = passages.flatMap(({ lines }) =>
     lines.flatMap(({ names = [] }) => names.map((name) => name.personId)),
   );
@@ -152,14 +170,14 @@ function isOpenDocument(
   ].flat();
   return (
     files.every((file) => openDocuments.has(FILE_PATTERN.exec(file)?.groups?.id ?? '')) &&
-    ![[partnerId ?? '', personId], people, named].flat().some((id) => livingIds.has(id)) &&
+    ![ownerIds, people, named].flat().some((id) => livingIds.has(id)) &&
     !texts.some((text) => isPrivate(text))
   );
 }
 
 function livingPerson(person: Person): Person {
   const { children, father, generation, id, isCollateral, isPlaceholder } = person;
-  const { mother, name, partner, sex, siblings, spouses } = person;
+  const { mother, name, relationships, sex, siblings } = person;
   return {
     children,
     generation,
@@ -168,13 +186,12 @@ function livingPerson(person: Person): Person {
     name,
     notes: [],
     proof: Proof.FAMILY,
+    relationships: bareRelationships(relationships),
     shortBirth: '',
-    spouses,
     ...(father != null && { father }),
     ...(isCollateral != null && { isCollateral }),
     ...(isPlaceholder != null && { isPlaceholder }),
     ...(mother != null && { mother }),
-    ...(partner != null && { partner }),
     ...(sex != null && { sex }),
     ...(siblings != null && { siblings }),
   };
@@ -189,23 +206,22 @@ function livingOf({ people }: Family): LivingPeople {
 }
 
 function openDocument(document: FamilyDocument): FamilyDocument {
-  const { address, id, isClue, kind, location, modernText, partnerId } = document;
-  const { passages, people, personId, sheets, thumbnail, title, year } = document;
+  const { address, id, isClue, kind, location, modernText, ownerIds } = document;
+  const { passages, people, sheets, thumbnail, title, year } = document;
   return {
     address,
     id,
     kind,
     location,
     modernText,
+    ownerIds,
     passages,
     people,
-    personId,
     sheets,
     thumbnail,
     title,
     year,
     ...(isClue != null && { isClue }),
-    ...(partnerId != null && { partnerId }),
   };
 }
 
@@ -238,39 +254,48 @@ function openHypotheses(
   });
 }
 
-function openOrigin(
-  { isBirthplace, isHome, placeId, sentence, year }: Origin,
-  isPrivate: TextCheck,
-): Origin {
+function openRelatives(
+  { isMotherUndisclosed, siblingProof, siblings = [] }: Person,
+  livingIds: ReadonlySet<string>,
+): Partial<Person> {
+  const isSiblingAlive = siblings.some((id) => livingIds.has(id));
+  return {
+    ...(isMotherUndisclosed != null && { isMotherUndisclosed }),
+    ...(siblingProof != null && !isSiblingAlive && { siblingProof }),
+  };
+}
+
+function openRelationships(person: Person, isPrivate: TextCheck): Partial<Person> {
+  const { relationships } = person;
+  const texts = relationships.flatMap((relationship) => {
+    const { end, name, note, otherChildren = [] } = relationship;
+    const outside = name == null ? [] : [name, relationship.date, relationship.place];
+    return [end, note, otherChildren, outside].flat();
+  });
+  return texts.some((text) => text != null && isPrivate(text))
+    ? closedRelationships(person, new Set())
+    : { relationships };
+}
+
+function openOrigin({ kind, placeId, sentence, year }: Origin, isPrivate: TextCheck): Origin {
   return {
     placeId,
-    ...(isBirthplace != null && { isBirthplace }),
-    ...(isHome != null && { isHome }),
+    ...(kind != null && { kind }),
     ...(sentence != null && !isPrivate(sentence) && { sentence }),
     ...(year != null && { year }),
   };
 }
 
 function openProofs(person: Person, hasMarriage: boolean): Partial<Person> {
-  const { baptismProof, birthProof, deathProof, marriageProof, parentageProof } = person;
+  const { baptismProof, birthProof, deathProof, marriageProof, familyParent, parentageProof } =
+    person;
   return {
     ...(baptismProof != null && { baptismProof }),
     ...(birthProof != null && { birthProof }),
     ...(deathProof != null && { deathProof }),
+    ...(familyParent != null && { familyParent }),
     ...(hasMarriage && marriageProof != null && { marriageProof }),
     ...(parentageProof != null && { parentageProof }),
-  };
-}
-
-function openRelatives(
-  { formerSpouses, isMotherUndisclosed }: Person,
-  livingIds: ReadonlySet<string>,
-): Partial<Person> {
-  return {
-    ...(formerSpouses != null && {
-      formerSpouses: formerSpouses.filter((id) => !livingIds.has(id)),
-    }),
-    ...(isMotherUndisclosed != null && { isMotherUndisclosed }),
   };
 }
 
@@ -302,8 +327,8 @@ function pageOf(address: string): string {
   return page;
 }
 
-function partnersOf({ formerSpouses = [], partner, spouses }: Person): ReadonlyArray<string> {
-  return [formerSpouses, spouses, partner ?? []].flat();
+function partnersOf({ relationships }: Person): ReadonlyArray<string> {
+  return relationships.flatMap(({ partnerId }) => partnerId ?? []);
 }
 
 function usedPlaces(
@@ -324,6 +349,15 @@ function usedPlaces(
 function withOpenLinks(person: Person, closedAddresses: ReadonlySet<string>): Person {
   const links = person.links.filter(({ address }) => !closedAddresses.has(pageOf(address)));
   return { ...person, links };
+}
+
+function withOpenRecords(person: Person, documents: ReadonlyArray<FamilyDocument>): Person {
+  const openIds = new Set(documents.map(({ id }) => id));
+  const relationships = person.relationships.map((relationship) => {
+    const documentIds = relationship.documentIds?.filter((id) => openIds.has(id));
+    return { ...relationship, ...(documentIds != null && { documentIds }) };
+  });
+  return { ...person, relationships };
 }
 
 type LivingPeople = { livingIds: ReadonlySet<string>; partnersOfLiving: ReadonlySet<string> };

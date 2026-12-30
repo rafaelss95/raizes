@@ -41,31 +41,26 @@ const countWords = [
   'dez',
 ] as const;
 const adverbs = {
-  [LinkLevel.BOOK]: '',
   [LinkLevel.DOCUMENT]: '',
   [LinkLevel.FAMILY]: '',
   [LinkLevel.PROBABLE]: 'provavelmente ',
 } satisfies Record<LinkLevel, string>;
 const likelyWords = {
-  [LinkLevel.BOOK]: '',
   [LinkLevel.DOCUMENT]: '',
   [LinkLevel.FAMILY]: '',
   [LinkLevel.PROBABLE]: 'provável ',
 } satisfies Record<LinkLevel, string>;
 const linkKinds = {
-  [LinkLevel.BOOK]: 'que só está em livro',
-  [LinkLevel.DOCUMENT]: 'documentado',
-  [LinkLevel.FAMILY]: 'contado pela família, ainda sem documento',
+  [LinkLevel.DOCUMENT]: 'confirmado por documento',
+  [LinkLevel.FAMILY]: 'confirmado pela família, ainda sem documento',
   [LinkLevel.PROBABLE]: 'provável, ainda sem prova',
 } satisfies Record<LinkLevel, string>;
 const alsoStarts = {
-  [LinkLevel.BOOK]: 'Um livro acrescenta',
   [LinkLevel.DOCUMENT]: 'Também tiveram',
-  [LinkLevel.FAMILY]: 'A família conta também',
+  [LinkLevel.FAMILY]: 'A família confirma também',
   [LinkLevel.PROBABLE]: 'É provável que também tenham tido',
 } satisfies Record<LinkLevel, string>;
 const asides = {
-  [LinkLevel.BOOK]: ', segundo um livro',
   [LinkLevel.DOCUMENT]: '',
   [LinkLevel.FAMILY]: ', segundo a família',
   [LinkLevel.PROBABLE]: '',
@@ -197,6 +192,8 @@ export const storiesTexts = {
   partTitle: (name: string): string => `De onde veio ${name}`,
   passedThrough: (names: string): string => `Por onde passou: ${names}`,
   probablePlace: (name: string): string => `${name} (provável)`,
+  probableSiblings: (name: string, word: string, siblings: string): string =>
+    `Segundo a família, ${name} pode ter tido também ${word}: ${siblings}.`,
   pronouns,
   sameMonth: 'no mesmo mês',
   siblingWords: { feminine: 'uma irmã', masculine: 'um irmão', neutral: 'um irmão ou irmã' },

@@ -2,24 +2,24 @@ import type { Sentences } from '#source/client/stories/person-sentences';
 import type { StoryFact } from '#source/client/stories/story-facts';
 import type { StoryVoice } from '#source/client/stories/story-voice';
 import { isGuest, personOf } from '#source/client/family/family-store';
-import { LifeFact } from '#source/client/family/family-types';
+import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
 import { firmLevel, LinkLevel, parentageLevel } from '#source/client/family/link-level';
+import { marriagesOutsideTree } from '#source/client/family/marriages';
 import { byGender, childIds, partnerIds } from '#source/client/family/relatives';
 import { adverbOf, asideOf, whereText } from '#source/client/stories/life-sentences';
 import { ageAt, factOf, occupationsOf } from '#source/client/stories/story-facts';
 import { fullName, shortName, shortNames, subjectOf } from '#source/client/stories/story-names';
 import { nextOf } from '#source/client/stories/story-voice';
+import {
+  otherMarriagesText,
+  otherMarriageText,
+  unionsText,
+} from '#source/client/texts/marriage-list-texts';
 import { marriagePhrases, settledText } from '#source/client/texts/marriage-texts';
 import { listedText, storiesTexts, whenText } from '#source/client/texts/stories-texts';
 
 const YEAR_LENGTH = 4;
-const childLevels = [
-  LinkLevel.DOCUMENT,
-  null,
-  LinkLevel.PROBABLE,
-  LinkLevel.BOOK,
-  LinkLevel.FAMILY,
-];
+const childLevels = [LinkLevel.DOCUMENT, null, LinkLevel.PROBABLE, LinkLevel.FAMILY];
 
 export function childrenSentences(
   parentId: string,
@@ -71,6 +71,20 @@ export function laterMarriageSentences(id: string, voice: StoryVoice): Sentences
   return fact == null
     ? []
     : [storiesTexts.laterMarriage(shortName(id), whereText(fact, voice), whenText(fact.moment))];
+}
+
+export function otherMarriageSentences(id: string): Sentences {
+  const told = marriagesOutsideTree(personOf(id)).map(({ date = '', kind, name, proof }) => ({
+    isUnion: kind === RelationshipKind.COMPANION,
+    text: otherMarriageText(name, whenText(date), proof === Proof.PROBABLE),
+  }));
+  const textsOf = (isWanted: boolean): ReadonlyArray<string> =>
+    told.flatMap(({ isUnion, text }) => (isUnion === isWanted ? [text] : []));
+  const [marriages, unions] = [textsOf(false), textsOf(true)];
+  return [
+    marriages.length === 0 ? [] : otherMarriagesText(shortName(id), marriages),
+    unions.length === 0 ? [] : unionsText(shortName(id), unions),
+  ].flat();
 }
 
 export function coupleMarriage(id: string, partnerId: string): CoupleMarriage | null {

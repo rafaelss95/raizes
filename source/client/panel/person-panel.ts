@@ -12,6 +12,7 @@ import { cousinExplanation } from '#source/client/kinship-dialog/kinship-sentenc
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { personDetailsHtml } from '#source/client/panel/person-details';
+import { panelPhotoHtml } from '#source/client/photos/photo-markup';
 import {
   linksWithoutDocument,
   personDocumentsHtml,
@@ -92,6 +93,9 @@ function answerButton(name: string, selectedId: string): void {
     case 'edit-from-panel':
       pageAction('openEdit')(selectedId);
       break;
+    case 'open-photo':
+      pageAction('openPhoto')(selectedId);
+      break;
     case 'suggest-from-panel':
       pageAction('openSuggestion')(selectedId);
       break;
@@ -142,7 +146,7 @@ function headHtml(person: Person): string {
   const explanation = cousinExplanation(id, viewState.rootId);
   const bridge =
     explanation == null ? '' : `<div class="panel-role">${escapedHtml(explanation)}.</div>`;
-  return `<div class="panel-head"><div><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
+  return `<div class="panel-head">${panelPhotoHtml(person)}<div class="panel-title"><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
 }
 
 function linksHtml(person: Person): string {

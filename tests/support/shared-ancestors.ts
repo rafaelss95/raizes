@@ -1,5 +1,6 @@
 import type { Family, Person } from '#source/client/family/family-types';
 import { Proof } from '#source/client/family/family-types';
+import { spouseOf } from '#tests/support/relationships';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const parentsByPerson = new Map([
@@ -95,8 +96,8 @@ function familyFrom(parents: PeopleById, spouses: PeopleById = new Map()): Famil
       name: 'Ana Lago',
       notes: [],
       proof: id === 'elder' ? Proof.INDEXED : Proof.FAMILY,
+      relationships: (spouses.get(id) ?? []).map((spouse) => spouseOf(spouse)),
       shortBirth: '',
-      spouses: spouses.get(id) ?? [],
     };
   });
   return { ...sampleFamily, branches: [], people };

@@ -81,10 +81,11 @@ export function proofFieldHtml(
   name: string,
   label: string,
   chosen: Proof | null,
-  attributes = '',
+  { attributes = '', names = proofNames }: ProofFieldOptions = {},
 ): string {
-  const offered = [...new Set([...offeredProofs, chosen ?? Proof.FAMILY])];
-  const options = offered.map((proof): Option => [proof, proofNames[proof]]);
+  const usual = offeredProofs.filter((proof) => proof in names);
+  const offered = [...new Set([...usual, chosen ?? Proof.FAMILY])];
+  const options = offered.map((proof): Option => [proof, names[proof] ?? proofNames[proof]]);
   return selectHtml({
     attributes,
     chosen: chosen ?? '',
@@ -149,13 +150,15 @@ export function sexFieldHtml(chosen: Sex | null, attributes = ''): string {
   });
 }
 
-function inputHtml({ attributes = '', example = '', label, name, value }: Input): string {
+export function inputHtml({ attributes = '', example = '', label, name, value }: Input): string {
   return `<label>${label}<input autocomplete="off" class="ui-input" data-element="${name}" maxlength="${String(SHORT_TEXT_LENGTH)}" placeholder="${escapedHtml(example)}" type="text" value="${escapedHtml(value)}" ${attributes}/></label>`;
 }
 
 type Input = { attributes?: string; example?: string; label: string; name: string; value: string };
 
 export type Option = readonly [string, string];
+
+type ProofFieldOptions = { attributes?: string; names?: Readonly<Partial<Record<Proof, string>>> };
 
 type Select = {
   attributes?: string;

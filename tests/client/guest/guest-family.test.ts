@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest';
 import type { FamilyDocument, Person } from '#source/client/family/family-types';
-import { LifeFact } from '#source/client/family/family-types';
+import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
 import { guestFamily } from '#source/client/guest/guest-family';
+import { companionOf, formerSpouseOf, spouseOf } from '#tests/support/relationships';
 import { sampleFamily } from '#tests/support/sample-family';
 
+const ALIVE_NAME = 'Eva do Bosque';
 const OPEN_FILE = '/documents/doc-02.webp';
 const clue = {
   badge: 'Clue',
@@ -21,7 +23,7 @@ const sheet = {
   spine: 0,
   width: 10,
 };
-const widowlessFamily = withPerson('grandmother', { spouses: [] });
+const widowlessFamily = withPerson('grandmother', { relationships: [] });
 
 function withPerson(
   id: string,
@@ -49,9 +51,9 @@ function sampleDocument(changes: Partial<FamilyDocument>): FamilyDocument {
     kind: 'Marriage',
     location: 'North',
     modernText: 'Gil got married',
+    ownerIds: ['grandfather'],
     passages: [],
     people: [],
-    personId: 'grandfather',
     sheets: [sheet],
     thumbnail: '/documents/doc-02-thumb.webp',
     title: 'Marriage of Gil',
@@ -77,12 +79,11 @@ test('shows only the name and the place in the tree of the living', () => {
     links: [],
     name: 'Eva do Bosque',
     notes: [],
-    partner: 'companion',
     proof: 'family',
+    relationships: [companionOf('companion')],
     sex: 'female',
     shortBirth: '',
     siblings: ['mother'],
-    spouses: [],
   });
 });
 
@@ -106,9 +107,13 @@ test('keeps the story of the dead without what it tells about the living', () =>
 
 const documentCases = [
   { count: 1, document: {}, name: 'about the dead' },
-  { count: 0, document: { personId: 'aunt' }, name: 'of someone alive' },
+  { count: 0, document: { ownerIds: ['aunt'] }, name: 'of someone alive' },
   { count: 0, document: { people: ['grandfather', 'aunt'] }, name: 'with someone alive' },
-  { count: 0, document: { partnerId: 'grandmother' }, name: 'with a partner who is alive' },
+  {
+    count: 0,
+    document: { ownerIds: ['grandfather', 'grandmother'] },
+    name: 'with a partner who is alive',
+  },
   { count: 0, document: { modernText: 'Declared by Beto' }, name: 'that names someone alive' },
   {
     count: 0,
@@ -131,7 +136,7 @@ test('hides the way to a closed document', () => {
         { address: 'https://example.test/open', title: 'Page' },
       ],
     }),
-    documents: [sampleDocument({ address: closed, id: 'closed', personId: 'aunt' })],
+    documents: [sampleDocument({ address: closed, id: 'closed', ownerIds: ['aunt'] })],
     hypotheses: [{ ...clue, bodyHtml: `Gil. <a class="x" href="${closed}">Record</a>` }],
     sourceLinks: [{ address: closed, id: 'record', site: 'Site', title: 'Record' }],
   });
@@ -163,16 +168,79 @@ test('hides where the dead lived and married while a partner is alive', () => {
   const withLivingPartner = guestPerson('grandfather', changes);
   expect(withLivingPartner?.places).toStrictEqual(ownPlaces);
   expect(withLivingPartner?.details).toStrictEqual([{ label: 'Job', text: 'baker' }]);
-  const alone = guestPerson('grandfather', { ...changes, spouses: [] }, widowlessFamily);
+  const alone = guestPerson('grandfather', { ...changes, relationships: [] }, widowlessFamily);
   expect(alone?.places).toStrictEqual(changes.places);
   expect(alone?.details).toStrictEqual(changes.details);
   expect(guestPerson('aunt', { places: ownPlaces })).not.toHaveProperty('places');
 });
 
+test('keeps the reason of a probable place, unless it tells about someone alive', () => {
+  const place = { isProbable: true, label: 'Birth', place: 'North' };
+  const places = [
+    { ...place, reason: 'Only a clue.' },
+    { ...place, reason: `${ALIVE_NAME} tells it.` },
+  ];
+  expect(
+    guestPerson('grandfather', { places, relationships: [] }, widowlessFamily)?.places,
+  ).toStrictEqual([{ ...place, reason: 'Only a clue.' }, place]);
+});
+
 test('hides the marriage of the dead whom only the living partner names', () => {
-  const changes = { marriage: '1952', spouses: [] };
+  const changes = { marriage: '1952', relationships: [] };
   expect(guestPerson('grandfather', changes)).not.toHaveProperty('marriage');
   expect(guestPerson('grandfather', changes, widowlessFamily)?.marriage).toBe('1952');
+});
+
+const relationships = [
+  {
+    date: '1948',
+    documentIds: ['marriage', 'closed'],
+    end: 'She died in 1949',
+    kind: RelationshipKind.SPOUSE,
+    name: 'Zilda Lago',
+  },
+  { end: 'He died in 1999', kind: RelationshipKind.SPOUSE, partnerId: 'grandmother' },
+];
+
+test('hides every marriage of the dead while a partner is alive', () => {
+  const closed = [spouseOf('grandmother')];
+  expect(guestPerson('grandfather', { relationships })?.relationships).toStrictEqual(closed);
+  expect(guestPerson('aunt', { relationships })?.relationships).toStrictEqual(closed);
+});
+
+test('shows the marriages of the dead with only the open documents', () => {
+  const family = {
+    ...withPerson(
+      'grandfather',
+      { relationships },
+      withPerson('grandmother', { isDeceased: true }),
+    ),
+    documents: [sampleDocument({}), sampleDocument({ id: 'closed', ownerIds: ['aunt'] })],
+  };
+  const grandfather = guestFamily(family).people.find(({ id }) => id === 'grandfather');
+  expect(grandfather?.relationships.map(({ documentIds }) => documentIds)).toStrictEqual([
+    ['marriage'],
+    undefined,
+  ]);
+});
+
+test('hides the marriages when one of them names someone alive', () => {
+  const named = [{ kind: RelationshipKind.SPOUSE, name: 'Zilda Lago', note: 'Told by Beto' }];
+  const changes = { relationships: named };
+  const person = guestPerson('grandfather', changes, widowlessFamily);
+  expect(person?.relationships).toStrictEqual([]);
+  expect(person).toHaveProperty('hasClosedMarriages', true);
+});
+
+test('hides the marriage of the dead with someone alive', () => {
+  const changes = {
+    marriage: '1950',
+    relationships: [{ end: '1960', kind: RelationshipKind.SPOUSE, partnerId: 'aunt' }],
+  };
+  const person = guestPerson('grandfather', changes, widowlessFamily);
+  expect(person?.relationships).toStrictEqual([spouseOf('aunt')]);
+  expect(person).toHaveProperty('hasClosedMarriages', true);
+  expect(person).not.toHaveProperty('marriage');
 });
 
 test('keeps on the map only the places that the guest reads about', () => {
@@ -180,7 +248,7 @@ test('keeps on the map only the places that the guest reads about', () => {
   const places = { east: { ...place, name: 'East' }, north: place };
   const homes = new Map([
     ['aunt', { places: [{ label: 'Home', place: 'East' }] }],
-    ['grandfather', { places: [{ label: 'Home', place: 'North' }], spouses: [] }],
+    ['grandfather', { places: [{ label: 'Home', place: 'North' }], relationships: [] }],
   ]);
   const people = widowlessFamily.people.map((person) =>
     Object.assign(structuredClone(person), homes.get(person.id)),
@@ -191,12 +259,18 @@ test('keeps on the map only the places that the guest reads about', () => {
 });
 
 test('keeps an ended marriage of the dead only when nobody in it is alive', () => {
-  const changes = { formerSpouses: ['grandfather', 'aunt'], isMotherUndisclosed: true };
-  expect(guestPerson('grandfather', changes)).toMatchObject({
-    formerSpouses: ['grandfather'],
+  const changes = {
     isMotherUndisclosed: true,
+    relationships: [formerSpouseOf('grandfather'), formerSpouseOf('aunt')],
+  };
+  expect(guestPerson('grandfather', changes)).toMatchObject({
+    isMotherUndisclosed: true,
+    relationships: [formerSpouseOf('grandfather'), spouseOf('aunt')],
   });
-  expect(guestPerson('aunt', changes)).not.toHaveProperty('formerSpouses');
+  expect(guestPerson('aunt', changes)?.relationships).toStrictEqual([
+    spouseOf('grandfather'),
+    spouseOf('aunt'),
+  ]);
 });
 
 test('leaves out the sources, the updates, and who reviews the tree', () => {
@@ -219,4 +293,16 @@ test('leaves out the sources, the updates, and who reviews the tree', () => {
     updateText: '',
   });
   expect(family.hypotheses.map(({ id }) => id)).toStrictEqual(['open']);
+});
+
+test('tells how sure a sibling is only when nobody there is alive', () => {
+  const siblingProof = Proof.PROBABLE;
+  const deceased = guestPerson(
+    'grandfather',
+    { siblingProof, siblings: ['grandmother'] },
+    withPerson('grandmother', { isDeceased: true }),
+  );
+  expect(deceased).toMatchObject({ siblingProof });
+  const besideLiving = guestPerson('grandfather', { siblingProof, siblings: ['aunt'] });
+  expect(besideLiving).not.toHaveProperty('siblingProof');
 });

@@ -117,6 +117,49 @@ test('changes the name, the sex, and the proof of the parents', async () => {
   expect(findPerson('father')?.sex).toBeUndefined();
 });
 
+test('asks why the parents are probable, and drops the reason when a proof enters', async () => {
+  await open('father');
+  expect(controlOf('edit-doubt').hidden).toBe(true);
+  choose('edit-parentage', Proof.PROBABLE);
+  expect(controlOf('edit-doubt').hidden).toBe(false);
+  await send();
+  expect(statusText()).toBe(treeChangesTexts.doubtReasonMissing);
+  write('edit-doubt-reason', 'Só um indício');
+  write('edit-doubt-missing', 'o batismo');
+  await send();
+  const note = 'Os pais são prováveis. Só um indício. Falta: o batismo.';
+  expect(findPerson('father')).toMatchObject({ notes: [note], parentageProof: Proof.PROBABLE });
+  pageAction('openEdit')('father');
+  await settledAnswers();
+  expect(controlOf('edit-notes').value).toBe('');
+  expect(controlOf('edit-doubt-reason').value).toBe('Só um indício.');
+  await send();
+  expect(statusText()).toBe(treeChangesTexts.withoutChanges);
+  choose('edit-parentage', Proof.DOCUMENT);
+  await send();
+  expect(findPerson('father')).toMatchObject({ notes: [], parentageProof: Proof.DOCUMENT });
+});
+
+test('keeps another note about the parents', async () => {
+  await open('father');
+  choose('edit-parentage', Proof.PROBABLE);
+  write('edit-doubt-reason', 'Só um indício.');
+  write('edit-notes', 'Os pais moravam no Porto.');
+  await send();
+  expect(findPerson('father')?.notes).toStrictEqual([
+    'Os pais são prováveis. Só um indício.',
+    'Os pais moravam no Porto.',
+  ]);
+});
+
+test('asks why a date is probable', async () => {
+  await open('grandfather');
+  write('edit-marriage-date', '1952');
+  write('edit-marriage-proof', Proof.PROBABLE);
+  await send();
+  expect(statusText()).toBe(treeChangesTexts.likelyDetailsMissing);
+});
+
 test('says what is wrong before it sends', async () => {
   await open('grandfather');
   await send();

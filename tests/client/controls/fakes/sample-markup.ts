@@ -17,9 +17,7 @@ export const SAMPLE_MARKUP = `
   <button data-element="theme-button"></button>
   <button data-element="filters-button"><span data-element="filters-badge" hidden></span></button>
   <button data-element="menu-button" class="news"></button>
-  <nav data-element="menu">
-    <button class="menu-item" data-opens="access" hidden data-element="access-item"></button>
-    <button class="menu-item" data-opens="history" hidden data-element="history-item"></button>
+  <nav data-element="menu"><div data-element="menu-list"></div>
     <button class="menu-item" data-opens="dates"></button>
     <button class="menu-item" data-opens="stories"></button>
     <button class="menu-item" data-opens="book"></button>
@@ -29,10 +27,10 @@ export const SAMPLE_MARKUP = `
     <button class="menu-item" data-opens="questions"></button>
     <button class="menu-item" data-opens="share"></button>
     <button class="menu-item" data-opens="start"></button>
-    <button class="menu-item" data-opens="suggestions"><span data-element="suggestions-item-text"></span></button>
+    <button class="menu-item" data-element="sent-suggestions" data-opens="suggestions"><span></span></button>
     <button class="menu-item" data-opens="timeline"></button>
     <button class="menu-item" data-opens="tree3D"></button>
-    <button class="menu-item" data-opens="sources-button"></button>
+    <button class="menu-item" data-opens="archive-button"></button>
     <button class="menu-item"></button>
   </nav>
 </header>
@@ -78,7 +76,7 @@ export const SAMPLE_MARKUP = `
 <div data-element="notice"><span data-element="notice-text"></span><button data-element="notice-undo" hidden></button></div>
 <div data-element="toast" hidden></div>
 <button data-element="suggestion-button"></button>
-<button data-element="sources-button"></button>
+<button data-element="archive-button"></button>
 <div data-element="search-modal" hidden>
   <input data-element="search"/><button data-element="search-clear" hidden></button>
   <button data-element="search-close" data-dismiss></button>
@@ -104,10 +102,10 @@ export const SAMPLE_MARKUP = `
     </form>
   </div>
 </div>
-<div data-element="sources-modal" class="suggestion-modal" hidden>
-  <button data-element="sources-close" data-close></button>
-  <div data-element="sources-tools"><input data-element="sources-search"/><button data-element="sources-picture-filter"></button><p data-element="sources-count"></p></div>
-  <div data-element="sources-body" class="dialog-body"></div>
+<div data-element="archive-modal" class="suggestion-modal" hidden>
+  <button data-element="archive-close" data-close></button>
+  <div data-element="archive-tools"><input data-element="archive-search"/><button data-element="archive-picture-filter"></button><p data-element="archive-count"></p></div>
+  <div data-element="archive-body" class="dialog-body"></div>
 </div>
 <div data-element="hypothesis-modal" class="suggestion-modal" hidden>
   <div class="suggestion-box">
@@ -155,6 +153,8 @@ export const SAMPLE_MARKUP = `
   <button data-element="history-close" data-dismiss></button>
   <div data-element="history-body" class="dialog-body"></div>
 </div>
+<div data-element="people-modal" class="suggestion-modal" hidden></div>
+<div data-element="photo-modal" class="suggestion-modal" hidden></div>
 <div data-element="questions-modal" class="suggestion-modal" hidden>
   <div data-element="questions-head"></div>
   <button data-element="questions-close" data-dismiss></button>

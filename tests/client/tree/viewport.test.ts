@@ -4,6 +4,7 @@ import { pageAction } from '#source/client/app/page-actions';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { selectPerson } from '#source/client/panel/person-panel';
 import { cardSize, miniCardSize } from '#source/client/tree/canopy-measures';
+import { generationColumnWidth } from '#source/client/tree/generation-bands';
 import { currentLayout, viewTransform } from '#source/client/tree/layout-store';
 import {
   centerAbovePanel,
@@ -89,7 +90,10 @@ test('fits the whole tree inside the screen', () => {
   fitAll();
   const { worldHeight, worldWidth } = drawnLayout();
   const { scale } = viewTransform;
-  expect(viewTransform.x * 2 + worldWidth * scale).toBeCloseTo(1000);
+  const column = generationColumnWidth(scale);
+  expect(column).toBeGreaterThan(0);
+  expect(viewTransform.x).toBeGreaterThanOrEqual(column);
+  expect(viewTransform.x * 2 + worldWidth * scale).toBeCloseTo(1000 + column);
   expect(viewTransform.y * 2 + worldHeight * scale).toBeCloseTo(540);
   viewState.view = ViewId.FAMILY;
   openWholePage({ search: '?view=family' });

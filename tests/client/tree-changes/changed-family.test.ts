@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Family, Person } from '#source/client/family/family-types';
 import type { TreeEntry } from '#source/client/tree-changes/change-types';
-import { Proof, Sex } from '#source/client/family/family-types';
+import { Proof, Sex, SubjectKind } from '#source/client/family/family-types';
 import { changeTitle } from '#source/client/texts/tree-changes-texts';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { changedFamily } from '#source/client/tree-changes/changed-family';
@@ -45,7 +45,7 @@ test('writes a new fact on the person and tells the family', () => {
       createdAt: '2026-03-01T12:00:00.000Z',
       detail: 'Nascimento',
       id: 'tree-change-00000001',
-      personId: 'grandfather',
+      subject: { id: 'grandfather', kind: SubjectKind.PERSON },
       title: changeTitle(birthEdit, 'Gil Lago Filho'),
     },
   ]);

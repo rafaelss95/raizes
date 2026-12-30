@@ -13,25 +13,25 @@ beforeEach(() => {
 });
 
 test('opens a list and returns the focus when it closes', () => {
-  const dialog = controlOf('sources-modal');
-  controlOf('sources-button').click();
+  const dialog = controlOf('archive-modal');
+  controlOf('archive-button').click();
   expect(dialog.hidden).toBe(false);
-  controlOf('sources-search').click();
+  controlOf('archive-search').click();
   expect(dialog.hidden).toBe(false);
-  controlOf('sources-close').click();
+  controlOf('archive-close').click();
   expect(dialog.hidden).toBe(true);
-  expect(FakeElement.focused).toBe(controlOf('sources-button'));
+  expect(FakeElement.focused).toBe(controlOf('archive-button'));
 });
 
 test('closes with a click outside or Escape', () => {
-  const dialog = controlOf('sources-modal');
-  controlOf('sources-button').click();
+  const dialog = controlOf('archive-modal');
+  controlOf('archive-button').click();
   dialog.click();
   expect(dialog.hidden).toBe(true);
-  controlOf('sources-button').click();
+  controlOf('archive-button').click();
   showWindows(
     new Map([
-      [WindowName.SOURCES, ''],
+      [WindowName.ARCHIVE, ''],
       [WindowName.HYPOTHESIS, 'outside'],
     ]),
   );
@@ -44,10 +44,10 @@ test('closes with a click outside or Escape', () => {
 });
 
 test('moves the focus into the list and gives it back to the menu', () => {
-  const item = controlMatching('[data-element="menu"] [data-opens="sources-button"]');
+  const item = controlMatching('[data-element="menu"] [data-opens="archive-button"]');
   item.focus();
   item.fire('click');
-  expect(FakeElement.focused).toBe(controlOf('sources-modal'));
-  controlOf('sources-close').click();
+  expect(FakeElement.focused).toBe(controlOf('archive-modal'));
+  controlOf('archive-close').click();
   expect(FakeElement.focused).toBe(controlOf('menu-button'));
 });

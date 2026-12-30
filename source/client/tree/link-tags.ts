@@ -1,5 +1,5 @@
 import type { CanopyLayout } from '#source/client/tree/canopy-types';
-import { isWeakLinkBetween, parentageLevel } from '#source/client/family/link-level';
+import { isWeakLinkBetween, LinkLevel } from '#source/client/family/link-level';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 
 const PIXELS_ABOVE_CARD = 15;
@@ -12,14 +12,13 @@ export function linkTagsHtml({ buds, limbs, placedPeople }: CanopyLayout): strin
     ),
   );
   const tags = placedPeople.flatMap(({ id, x, y }) => {
-    const level = weakChildren.has(id) ? parentageLevel(id) : null;
-    if (level == null) {
+    if (!weakChildren.has(id)) {
       return [];
     }
     const hasBudAbove = buds.some((bud) => bud.ownerId === id && bud.y < y);
     const top = y - (hasBudAbove ? PIXELS_ABOVE_BUD : PIXELS_ABOVE_CARD);
     return [
-      `<span aria-hidden="true" class="link-tag" data-level="${level}" data-link-tag="${id}" style="left:${x}px;top:${top}px">${confidenceTexts.levels[level]}</span>`,
+      `<span aria-hidden="true" class="link-tag" data-level="${LinkLevel.PROBABLE}" data-link-tag="${id}" style="left:${x}px;top:${top}px">${confidenceTexts.levels[LinkLevel.PROBABLE]}</span>`,
     ];
   });
   return tags.join('');

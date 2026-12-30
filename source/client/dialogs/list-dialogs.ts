@@ -4,30 +4,30 @@ import {
   registerWindow,
   WindowName,
 } from '#source/client/app/open-windows';
+import { drawArchive } from '#source/client/archive/archive-dialog';
 import { isHidden } from '#source/client/controls/elements';
 import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
 import { elementOf } from '#source/client/page/dom';
-import { drawSources } from '#source/client/sources/sources-dialog';
 
-const SOURCES_DIALOG_ID = 'sources-modal';
-const windowNames = new Map([[SOURCES_DIALOG_ID, WindowName.SOURCES]]);
+const ARCHIVE_DIALOG_ID = 'archive-modal';
+const windowNames = new Map([[ARCHIVE_DIALOG_ID, WindowName.ARCHIVE]]);
 const openers = new Map<string, HTMLElement>();
 
 export function openListDialog(id: string): void {
   const dialog = elementOf(id, HTMLElement);
-  if (id === SOURCES_DIALOG_ID) {
-    drawSources();
+  if (id === ARCHIVE_DIALOG_ID) {
+    drawArchive();
   }
   dialog.hidden = false;
-  openedWindow(windowNames.get(id) ?? WindowName.SOURCES);
+  openedWindow(windowNames.get(id) ?? WindowName.ARCHIVE);
   dialog.querySelector('.dialog-body')?.scrollTo(0, 0);
   syncScrollLock();
   focusDialog(dialog, openers.get(id));
 }
 
 export function startListDialogs(): void {
-  listenToOpener('sources-button', SOURCES_DIALOG_ID);
+  listenToOpener('archive-button', ARCHIVE_DIALOG_ID);
   for (const [id, name] of windowNames) {
     const dialog = elementOf(id, HTMLElement);
     registerWindow(name, {
@@ -64,7 +64,7 @@ function closeListDialog(id: string): void {
     return;
   }
   dialog.hidden = true;
-  closedWindow(windowNames.get(id) ?? WindowName.SOURCES);
+  closedWindow(windowNames.get(id) ?? WindowName.ARCHIVE);
   syncScrollLock();
   returnFocus(dialog);
 }

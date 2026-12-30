@@ -41,6 +41,7 @@ enum BookStage {
 
 const FRAME_IN_MILLISECONDS = 16;
 const LONGEST_CLOSING_IN_MILLISECONDS = 12_000;
+const QUIET_IN_MILLISECONDS = 900;
 const PDF_TYPE = 'application/pdf';
 const sheet = { element: 'book-modal', name: WindowName.BOOK };
 const SPACE_PATTERN = /\s+/gu;
@@ -50,6 +51,7 @@ const state: BookState = {
   isBusy: false,
   measure: Promise.resolve(null),
   preview: null,
+  token: null,
   written: null,
 };
 
@@ -91,7 +93,7 @@ export function startBook(): void {
     showNote(bookTexts.enlarge, false);
     state.preview?.show(chosenParts());
     showCounts();
-    measure().catch(ignoreFailure);
+    measure(QUIET_IN_MILLISECONDS).catch(ignoreFailure);
   });
 }
 
@@ -165,13 +167,26 @@ function keepBook(file: File, text: string): void {
   showWrittenBook(text, false);
 }
 
-async function measure(): Promise<void> {
-  const measured = measuredBook(chosenParts(), viewState.rootId);
+async function measure(wait = 0): Promise<void> {
+  const token = Symbol('measure');
+  state.token = token;
+  const isWanted = (): boolean => state.token === token;
+  const measured = measuredAfter(wait, isWanted);
   state.measure = measured;
   const book = await measured;
-  if (state.measure === measured) {
+  if (book != null && isWanted()) {
     showCounts(book);
+    await state.preview?.tell(book);
   }
+}
+
+async function measuredAfter(wait: number, isWanted: () => boolean): Promise<SampledBook | null> {
+  if (wait > 0) {
+    await new Promise((resolve) => {
+      setTimeout(resolve, wait);
+    });
+  }
+  return isWanted() ? measuredBook(chosenParts(), viewState.rootId, isWanted) : null;
 }
 
 function setBusy(isBusy: boolean): void {
@@ -239,6 +254,7 @@ type BookState = {
   isBusy: boolean;
   measure: Promise<SampledBook | null>;
   preview: BookPreview | null;
+  token: symbol | null;
   written: WrittenBook | null;
 };
 

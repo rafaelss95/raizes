@@ -3,12 +3,14 @@ import type { Line } from '#source/client/stories/story-lines';
 import type { StoryVoice } from '#source/client/stories/story-voice';
 import { branchName } from '#source/client/family/branches';
 import { personOf } from '#source/client/family/family-store';
+import { isWeakSibling } from '#source/client/family/link-level';
 import { byGender, siblingsWithoutParents } from '#source/client/family/relatives';
 import {
   childrenSentences,
   coupleMarriage,
   laterMarriageSentences,
   marriageSentence,
+  otherMarriageSentences,
 } from '#source/client/stories/couple-sentences';
 import { deathSentence, deathSentences } from '#source/client/stories/life-sentences';
 import { introduction, livesOf, partnerSentences } from '#source/client/stories/person-sentences';
@@ -46,7 +48,7 @@ function endSentences({ id, line, partnerId, voice }: Generation, branchId: stri
   const siblings = siblingsWithoutParents(id);
   const partner = partnerInBranch(id);
   return [
-    siblings.length === 0 ? [] : [siblingsSentence(id, siblings)],
+    siblingsSentences(id, siblings),
     partner == null || partnerId == null
       ? []
       : [
@@ -73,6 +75,7 @@ function firstSentences(generation: Generation): Sentences {
     marriage == null ? [] : marriageSentence(marriage, voice),
     ownLineSentences(couplePartner, voice),
     partnerId == null ? [] : childrenSentences(id, partnerId, isAlone, voice),
+    here.flatMap((each) => otherMarriageSentences(each)),
     laterMarriageSentences(id, voice),
     deathSentences(here, voice),
   ].flat();
@@ -104,7 +107,7 @@ function nextSentences(generation: Generation): Sentences {
   const context = { isFirstInCountry: isFirst, marriageYear: marriage?.year ?? '' };
   const start = introduction(id, voice, context);
   if (partnerId == null) {
-    const later = laterMarriageSentences(id, voice);
+    const later = [otherMarriageSentences(id), laterMarriageSentences(id, voice)].flat();
     const name = later.length === 0 ? '' : undefined;
     return [start, later, deathSentence(id, voice, name) ?? []].flat();
   }
@@ -119,6 +122,7 @@ function nextSentences(generation: Generation): Sentences {
   return [
     start,
     family,
+    otherMarriageSentences(id),
     laterMarriageSentences(id, voice),
     deathSentences([id, isPartnerHere ? partnerId : []].flat(), voice),
   ].flat();
@@ -136,17 +140,28 @@ function partnerLife(generation: Generation): Sentences {
     return [];
   }
   return isToldHere(generation)
-    ? partnerSentences(partnerId, voice)
+    ? [partnerSentences(partnerId, voice), otherMarriageSentences(partnerId)].flat()
     : ownLineSentences(partnerId, voice);
 }
 
-function siblingsSentence(id: string, siblings: ReadonlyArray<string>): string {
+function siblingsSentences(id: string, siblings: ReadonlyArray<string>): Sentences {
+  const weak = siblings.filter((sibling) => isWeakSibling(id, sibling));
+  const firm = siblings.filter((sibling) => !weak.includes(sibling));
+  return [
+    firm.length === 0
+      ? []
+      : [storiesTexts.siblings(shortName(id), siblingsWord(firm), fullNames(firm))],
+    weak.length === 0
+      ? []
+      : [storiesTexts.probableSiblings(shortName(id), siblingsWord(weak), fullNames(weak))],
+  ].flat();
+}
+
+function siblingsWord(siblings: ReadonlyArray<string>): string {
   const [onlySibling = ''] = siblings;
-  const word =
-    siblings.length === 1
-      ? byGender(onlySibling, storiesTexts.siblingWords)
-      : storiesTexts.siblingsWord;
-  return storiesTexts.siblings(shortName(id), word, fullNames(siblings));
+  return siblings.length === 1
+    ? byGender(onlySibling, storiesTexts.siblingWords)
+    : storiesTexts.siblingsWord;
 }
 
 function partnerOf({ partnerId, people }: Line, index: number): string | null {

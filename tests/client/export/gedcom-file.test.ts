@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { Family, FamilyDocument, Person } from '#source/client/family/family-types';
 import { gedcomFile } from '#source/client/export/gedcom-file';
 import { setFamily } from '#source/client/family/family-store';
-import { LifeFact, Proof } from '#source/client/family/family-types';
+import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
 import { exportTexts } from '#source/client/texts/export-texts';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
@@ -40,7 +40,7 @@ function recordsWith(
 }
 
 function documentOf(changes: Partial<FamilyDocument>): FamilyDocument {
-  return { ...sampleDocument, partnerId: '', people: [], ...changes };
+  return { ...sampleDocument, ownerIds: ['grandfather'], people: [], ...changes };
 }
 
 test('starts with the version of the format and ends with the trailer', () => {
@@ -71,10 +71,10 @@ test('marks who is alive as confidential', () => {
 });
 
 test.each([
-  [Proof.CERTIFICATE, '2 STAT proven', 'Filiação: documento.'],
-  [Proof.PROBABLE, '2 STAT challenged', 'Filiação: provável.'],
-  [Proof.BOOK, null, 'Filiação: só em livro.'],
-  [Proof.FAMILY, null, 'Filiação: relato da família.'],
+  [Proof.CERTIFICATE, '2 STAT proven', 'Parentesco: confirmado por documento.'],
+  [Proof.PROBABLE, '2 STAT challenged', 'Parentesco: provável.'],
+  [Proof.BOOK, '2 STAT challenged', 'Parentesco: provável.'],
+  [Proof.FAMILY, null, 'Parentesco: confirmado pela família.'],
 ])('says how sure the parents are for %s', (parentageProof, status, note) => {
   const record = recordOf(recordsWith({ child: { parentageProof } }), 'NAME Ana Clara');
   expect(record).toContain(`1 NOTE ${note}`);
@@ -164,6 +164,49 @@ test('writes each couple once, with the children and the marriage', () => {
   expect(couple).toContain('3 QUAY 3');
   expect(recordOf(couples, exportTexts.formerCouple)).toContain('1 HUSB @I2@\n1 WIFE @I3@');
   expect(recordOf(couples, exportTexts.partners)).toContain('1 HUSB @I7@\n1 WIFE @I6@');
+});
+
+test('writes the marriage with someone who has no page', () => {
+  const kind = RelationshipKind.SPOUSE;
+  const relationships = [
+    {
+      date: '1948',
+      documentIds: ['book'],
+      end: 'She died in 1949.',
+      kind,
+      name: 'Zilda Lago',
+      note: 'Only in a book.',
+      otherChildren: ['Yara'],
+      place: 'Porto',
+      proof: Proof.PROBABLE,
+    },
+    { end: 'He died first.', kind, partnerId: 'grandmother' },
+  ];
+  const records = recordsWith({
+    grandfather: { relationships },
+    mother: { relationships: [{ kind, name: 'Z' }] },
+  });
+  const record = recordOf(records, 'Zilda Lago');
+  expect(record).toContain('1 HUSB');
+  expect(record).not.toContain('1 WIFE');
+  expect(record).toContain('1 MARR\n2 DATE INT 1948 (provável)\n2 PLAC Porto\n2 SOUR');
+  expect(record).toContain('1 NOTE Como terminou: she died in 1949.');
+  expect(record).toContain('1 NOTE Também nos documentos: Yara');
+  expect(recordOf(records, 'he died first.')).toContain('1 WIFE');
+  expect(recordOf(records, `${exportTexts.partnerName}: Z.`)).toContain('1 WIFE');
+});
+
+test('writes a union outside the tree as an event, not as a marriage', () => {
+  const relationships = [
+    { date: '1948', kind: RelationshipKind.COMPANION, name: 'Zilda Lago' },
+    { kind: RelationshipKind.FORMER_SPOUSE, name: 'Yara Lago' },
+  ];
+  const records = recordsWith({ grandfather: { relationships } });
+  const union = recordOf(records, `${exportTexts.outsideUnion}: Zilda Lago.`);
+  expect(union).toContain(`1 EVEN\n2 TYPE ${exportTexts.union}\n2 DATE 1948`);
+  expect(union).toContain(`1 NOTE ${exportTexts.partners}`);
+  expect(union).not.toContain('MARR');
+  expect(recordOf(records, 'Yara Lago')).toContain(`1 NOTE ${exportTexts.formerCouple}`);
 });
 
 test('keeps in a note a marriage that belongs to no known couple', () => {

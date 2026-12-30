@@ -10,6 +10,7 @@ import type { ActiveEntry } from '#source/client/tree-changes/changed-family';
 import {
   changeTitle,
   factNames,
+  parentageProofNames,
   proofNames,
   treeChangesTexts,
 } from '#source/client/texts/tree-changes-texts';
@@ -118,7 +119,10 @@ function shownFact(field: FactField, fact: FactValue): readonly [string, string]
 
 function shownValues(values: PersonValues): ReadonlyMap<string, string> {
   const { facts, isDeceased, name, parentageProof, sex } = values;
-  const parentage = parentageProof == null ? '' : proofNames[parentageProof];
+  const parentage =
+    parentageProof == null
+      ? ''
+      : (parentageProofNames[parentageProof] ?? proofNames[parentageProof]);
   const shown = [
     name == null ? [] : [[treeChangesTexts.name, name] as const],
     Object.hasOwn(values, 'sex')

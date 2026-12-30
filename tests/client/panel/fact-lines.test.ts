@@ -5,6 +5,7 @@ import { LifeFact, Proof } from '#source/client/family/family-types';
 import { factLines, isToldInFact } from '#source/client/panel/fact-lines';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { sampleFamily } from '#tests/support/sample-family';
+import { sampleDocument } from '#tests/support/scene-family';
 
 const LAKE = 'Vila do Lago, SP, Brasil';
 const TAG_PATTERN = /<[^>]*>/gu;
@@ -94,4 +95,12 @@ test('knows which details a fact already tells', () => {
     true,
   );
   expect(isToldInFact(personOf('child'), { label: '', text: '' })).toBe(false);
+});
+
+test('names the document that first names who has no date, even with an empty death', () => {
+  setFamily({ ...sampleFamily, documents: [sampleDocument] });
+  const undated = { ...personOf('grandfather'), shortBirth: '' };
+  const cited = `${panelCopy.firstMention}|Citado em 1900Sample book`;
+  expect(linesOf({ ...undated, shortDeath: '' })).toContain(cited);
+  expect(linesOf({ ...undated, shortDeath: '1850' })).not.toContain(cited);
 });

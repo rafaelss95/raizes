@@ -142,8 +142,8 @@
   color: var(--note-color, var(--text-soft));
   font-size: var(--font-size-14);
   line-height: var(--line-height-1-45);
-  min-height: calc(1lh + var(--space-12));
-  padding-top: var(--space-12);
+  min-height: calc(1lh + var(--space-6));
+  padding-top: var(--space-6);
 }
 
 .book-note[data-error='true'] {
@@ -219,7 +219,7 @@
   flex-direction: row;
   font-size: var(--font-size-15);
   gap: var(--space-12);
-  min-height: 3rem;
+  min-height: 2.5rem;
   padding-top: 0;
 }
 

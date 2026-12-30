@@ -47,6 +47,14 @@ test('finds the page of the parent after a person with many pages', async () => 
   expect(pages[page - 1]).toContain(personOf(sampleParentId(viewState.rootId)).name);
 });
 
+test('shows a second page of the people when the parent is on the first', async () => {
+  const book = await openedBook();
+  const first = samplePageNumber(sampleOf(SampleName.PERSON), book);
+  const documents = samplePageNumber(sampleOf(SampleName.DOCUMENT), book);
+  const together = { ...book, pagesOf: (): ReadonlyArray<number> => [first, documents] };
+  expect(samplePageNumber(sampleOf(SampleName.PARENT), together)).toBe(first + 1);
+});
+
 test('takes a parent that the book has', () => {
   openWholePage({ family: familyWithPerson('father', { isPlaceholder: true }) });
   expect(sampleParentId('child')).toBe('mother');

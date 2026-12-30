@@ -66,11 +66,13 @@ test('asks for the parents nobody knows yet', () => {
   expect(html).not.toContain('class="points"');
 });
 
-test('marks the parents and the children whose link has no document', () => {
+test('marks the parents and the children whose link is probable', () => {
+  const probable = { parentageProof: Proof.PROBABLE };
+  setFamily(familyWith({ child: probable, father: probable }));
   const html = portraitHtml('father');
   expect(html).toContain('class="parents weak-parentage"');
   expect(html).toContain('class="figure child weak-parentage"');
-  expect(html).toContain('<span class="link-note">filiação: relato da família</span>');
+  expect(html).toContain('<span class="link-note">parentesco: provável</span>');
   const proven = { proof: Proof.ORIGINAL };
   setFamily(familyWith({ child: proven, father: proven, half: proven }));
   expect(portraitHtml('father')).not.toContain('weak-parentage');

@@ -12,9 +12,9 @@ import { viewTransform } from '#source/client/tree/layout-store';
 import { followView } from '#source/client/tree/view-followers';
 import { generationName } from '#source/client/views/generation-name';
 
-const FARTHEST_NAMED_SCALE = 0.3;
 const PIXELS_UNDER_CARDS = 12;
-const LEAST_LABEL_STEP_IN_PIXELS = 15;
+const columnWidths = { across: 58, upright: 20 };
+const leastBands = { everyName: 12, upright: 64, years: 118 };
 const bandLayers = ['generation-labels', 'generation-stripes'] as const;
 const drawn = { scale: 0, shortestBand: 0 };
 
@@ -28,15 +28,26 @@ export function drawGenerationBands(layout: CanopyLayout): void {
     )
     .join('');
   elementOf('generation-labels', HTMLElement).innerHTML = bands
-    .map(({ labelTop, level, name, years }) => {
+    .map(({ height, level, name, top, years }) => {
       const period = years == null ? '' : ` <small>${years}</small>`;
-      return `<div class="generation-label" data-parity="${isOdd(level) ? 'odd' : 'even'}" style="--band-top:${labelTop}"><b>${escapedHtml(name)}</b>${period}</div>`;
+      return `<div class="generation-label" data-parity="${isOdd(level) ? 'odd' : 'even'}" style="--band-top:${top};--band-height:${height}"><span>${nameHtml(name)}${period}</span></div>`;
     })
     .join('');
 }
 
+export function generationColumnWidth(scale: number): number {
+  if (currentCanopy() == null) {
+    return 0;
+  }
+  return areNamesUpright(scale) ? columnWidths.upright : columnWidths.across;
+}
+
 export function startGenerationBands(): void {
   followView(placeBands);
+}
+
+function areNamesUpright(scale: number): boolean {
+  return drawn.shortestBand * scale >= leastBands.upright;
 }
 
 function birthYears(ids: ReadonlyArray<string>): string | null {
@@ -69,15 +80,12 @@ function generationBands(layout: CanopyLayout): ReadonlyArray<GenerationBand> {
   return ordered.map((row, index) => {
     const { hasDescendants, ids, level } = row;
     const below = ordered[index + 1];
-    const start = startOf(row);
-    const top = index === 0 ? 0 : start;
+    const top = index === 0 ? 0 : startOf(row);
     const bottom = below == null ? worldHeight : startOf(below);
-    const { heading, link } = generationName(level, hasDescendants);
     return {
       height: bottom - top,
-      labelTop: start,
       level,
-      name: level === 0 || (level < 0 && !hasDescendants) ? heading : link,
+      name: shownName(level, hasDescendants),
       top,
       years: birthYears(ids),
     };
@@ -88,16 +96,28 @@ function isOdd(level: number): boolean {
   return Math.abs(level) % 2 === 1;
 }
 
+function nameHtml({ far, near }: BandName): string {
+  return far === near
+    ? `<b>${escapedHtml(near)}</b>`
+    : `<b class="near-name">${escapedHtml(near)}</b><b class="far-name">${escapedHtml(far)}</b>`;
+}
+
 function placeBands(shouldAnimate: boolean): void {
   if (currentCanopy() == null) {
     return;
   }
   const { scale, y } = viewTransform;
+  const shortest = drawn.shortestBand * scale;
+  const width = String(generationColumnWidth(scale));
+  for (const name of ['generation-labels', 'minimap']) {
+    elementOf(name, HTMLElement).style.setProperty('--column-width', width);
+  }
   for (const name of bandLayers) {
     const { classList, style } = elementOf(name, HTMLElement);
     classList.toggle('still', !shouldAnimate);
-    classList.toggle('dense', drawn.shortestBand * scale < LEAST_LABEL_STEP_IN_PIXELS);
-    classList.toggle('distant', scale < FARTHEST_NAMED_SCALE);
+    classList.toggle('dense', shortest < leastBands.everyName);
+    classList.toggle('upright', areNamesUpright(scale));
+    classList.toggle('with-years', shortest >= leastBands.years);
     if (drawn.scale !== scale) {
       style.setProperty('--view-scale', String(scale));
     }
@@ -106,11 +126,18 @@ function placeBands(shouldAnimate: boolean): void {
   drawn.scale = scale;
 }
 
+function shownName(level: number, hasDescendants: boolean): BandName {
+  const { heading, link } = generationName(level, hasDescendants);
+  const isNamedByHeading = level === 0 || (level < 0 && !hasDescendants);
+  return { far: link, near: isNamedByHeading ? heading : link };
+}
+
+type BandName = { far: string; near: string };
+
 type GenerationBand = {
   height: number;
-  labelTop: number;
   level: number;
-  name: string;
+  name: BandName;
   top: number;
   years: string | null;
 };

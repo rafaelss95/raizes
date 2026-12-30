@@ -19,6 +19,25 @@ const drawings = {
   [Country.SPAIN]:
     '<path fill="#aa151b" d="M0 0h20v14H0z"/><path fill="#f1bf00" d="M0 3.500h20v7H0z"/>',
 } satisfies Record<Country, string>;
+const stateDrawings: ReadonlyMap<string, string> = new Map([
+  [
+    'BA',
+    '<path fill="#fff" d="M0 0h20v14H0z"/><path fill="#d52b1e" d="M0 3.500h20v3.500H0zM0 10.500h20V14H0z"/><path fill="#0038a8" d="M0 0h8.500v7H0z"/><path fill="#fff" d="M4.250 1.200 7 5.900H1.500z"/>',
+  ],
+  ['MG', '<path fill="#fff" d="M0 0h20v14H0z"/><path fill="#d8000f" d="M10 1.800 16 12H4z"/>'],
+  [
+    'PR',
+    '<path fill="#00863f" d="M0 0h20v14H0z"/><path fill="#fff" d="M0 0h5l15 10.500V14h-5L0 3.500z"/><circle cx="10" cy="7" r="3.800" fill="#1b3f94"/><path fill="none" stroke="#fff" stroke-width="1.100" d="M6.500 6.200q3.600-.9 6.800 1.800"/>',
+  ],
+  [
+    'SE',
+    '<path fill="#ffdf00" d="M0 0h20v14H0z"/><path fill="#00923f" d="M0 0h20v3.500H0zM0 7h20v3.500H0z"/><path fill="#28166f" d="M0 0h8.500v7H0z"/><path fill="#fff" d="M4.250 1.300 5.600 3.500 4.250 5.700 2.900 3.500zM1 .8h1.200V2H1zM6.300.8h1.200V2H6.300zM1 5h1.200v1.200H1zM6.300 5h1.200v1.200H6.300z"/>',
+  ],
+  [
+    'SP',
+    '<path fill="#fff" d="M0 0h20v14H0z"/><path d="M0 0h20v2H0zM0 4h20v2H0zM0 8h20v2H0zM0 12h20v2H0z"/><path fill="#d8000f" d="M0 0h9v8H0z"/><circle cx="4.500" cy="4" r="2.700" fill="#fff"/><circle cx="4.500" cy="4" r="1.200" fill="#1b4fa0"/>',
+  ],
+]);
 
 export function cardFlagHtml(person: Person): string | null {
   const origin = birthOrigin(person);
@@ -30,9 +49,24 @@ export function cardFlagHtml(person: Person): string | null {
   return `<span aria-hidden="true" class="card-flag${isProbable ? ' probable' : ''}" title="${escapedHtml(originCopy.sentence(origin))}"><img alt="" src="${pictureOf(origin)}" />${code}</span>`;
 }
 
-function pictureOf({ country, isProbable }: BirthOrigin): string {
+export function originsHtml(people: ReadonlyArray<Person>): string {
+  const names = new Map<string, string>();
+  for (const person of people) {
+    const origin = birthOrigin(person);
+    if (origin != null) {
+      const certain = { ...origin, isProbable: false };
+      names.set(originCopy.shortName(certain), pictureOf(certain));
+    }
+  }
+  return [...names]
+    .toSorted((one, other) => one.join('').localeCompare(other.join('')))
+    .map(([name, picture]) => `<span><img alt="" src="${picture}" />${escapedHtml(name)}</span>`)
+    .join('');
+}
+
+function pictureOf({ country, isProbable, state }: BirthOrigin): string {
   const opacity = isProbable ? PROBABLE_OPACITY : 1;
-  const picture = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 14"><g opacity="${opacity}">${drawings[country]}</g></svg>`;
+  const picture = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 14"><g opacity="${opacity}">${stateDrawings.get(state ?? '') ?? drawings[country]}</g></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(picture)}`;
 }
 

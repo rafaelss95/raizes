@@ -14,6 +14,10 @@ export function adminLockHtml(): string {
     : '';
 }
 
+export function isAdministrator(): boolean {
+  return role.isAdministrator;
+}
+
 export function setAdministratorRole(known: AdministratorRole): void {
   Object.assign(role, known);
 }
@@ -24,7 +28,7 @@ export function showAdminMarks(): void {
   }
 }
 
-function badgeText(): string {
+export function badgeText(): string {
   return role.isSole ? adminBadgeTexts.soleAdministrator : adminBadgeTexts.administrators;
 }
 

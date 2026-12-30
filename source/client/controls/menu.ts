@@ -6,7 +6,9 @@ import {
 import { showAdminMarks } from '#source/client/access/admin-badge';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
-import { ignoreFailure, isInside } from '#source/client/controls/elements';
+import { viewState } from '#source/client/app/view-state';
+import { hideSentSuggestions, showAdminMenu } from '#source/client/controls/admin-menu';
+import { closestElement, ignoreFailure, isInside } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
 import { showReviewer } from '#source/client/suggestions/suggestions-dialog';
 import { menuCopy } from '#source/client/texts/controls-texts';
@@ -62,6 +64,12 @@ const openers = new Map<string, () => void>([
       pageAction('showOpening')(() => {
         setMenuOpen(false);
       });
+    },
+  ],
+  [
+    'people',
+    (): void => {
+      pageAction('openPeople')();
     },
   ],
   [
@@ -131,15 +139,17 @@ export function startMenu(): void {
       button.focus();
     }
   });
-  for (const item of menu.querySelectorAll<HTMLElement>('.menu-item')) {
-    item.addEventListener('click', () => {
+  menu.addEventListener('click', (event) => {
+    const item = closestElement(event, '.menu-item');
+    if (item != null) {
       setMenuOpen(false);
       button.focus({ preventScroll: true });
       openItem(item.dataset.opens ?? '');
-    });
-  }
+    }
+  });
   startAccessDialog();
-  showAccessItem().catch(ignoreFailure);
+  hideSentSuggestions();
+  showAdministration().catch(ignoreFailure);
 }
 
 function openItem(name: string): void {
@@ -164,11 +174,13 @@ function setMenuOpen(isOpen: boolean): void {
   }
 }
 
-async function showAccessItem(): Promise<void> {
+async function showAdministration(): Promise<void> {
   const isAdministrator = await canManageAccess();
-  elementOf('access-item', HTMLElement).hidden = !isAdministrator;
-  elementOf('history-item', HTMLElement).hidden = !isAdministrator;
+  showAdminMenu(isAdministrator);
   document.documentElement.toggleAttribute('data-can-edit', isAdministrator);
   showReviewer(isAdministrator);
   showAdminMarks();
+  if (isAdministrator && viewState.selectedId != null) {
+    pageAction('renderPanel')();
+  }
 }

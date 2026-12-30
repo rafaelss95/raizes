@@ -21,7 +21,11 @@ export type KeyValueStore = {
   get: (key: string) => Promise<string | null>;
   getWithMetadata: (key: string, type: 'stream') => Promise<StoredStream>;
   list: (options: ListOptions) => Promise<KeyPage>;
-  put: (key: string, value: ReadableStream | string, options?: PutOptions) => Promise<void>;
+  put: (
+    key: string,
+    value: ArrayBuffer | ReadableStream | string,
+    options?: PutOptions,
+  ) => Promise<void>;
 };
 
 export type ListOptions = { cursor?: string; prefix: string };

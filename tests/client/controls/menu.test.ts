@@ -64,6 +64,6 @@ test('opens the dialogs that belong to this page', () => {
   startSampleControls();
   openItem('start');
   expect(controlOf('start-modal').hidden).toBe(false);
-  openItem('sources-button');
-  expect(controlOf('sources-modal').hidden).toBe(false);
+  openItem('archive-button');
+  expect(controlOf('archive-modal').hidden).toBe(false);
 });

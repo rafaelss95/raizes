@@ -113,7 +113,7 @@ test.each([
 test('leaves the shortcut alone in a field or under another window', () => {
   startSampleControls();
   field().fire('keydown', { key: '/' });
-  openedWindow(WindowName.SOURCES);
+  openedWindow(WindowName.ARCHIVE);
   controlOf('world').fire('keydown', { ctrlKey: true, key: 'k' });
   expect(controlOf('search-modal').hidden).toBe(true);
 });

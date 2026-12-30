@@ -2,6 +2,8 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import type { PlacedPerson } from '#source/client/tree/canopy-types';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { Proof } from '#source/client/family/family-types';
+import { treeCopy } from '#source/client/texts/tree-texts';
 import { growTo, isPersonInCanopy, renderCanopy, toggleBud } from '#source/client/tree/canopy';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { chosenBuds, currentCanopy } from '#source/client/tree/canopy-store';
@@ -65,6 +67,7 @@ test('closes the panel when a bud opens', () => {
 });
 
 test('moves the tag of a link together with its card', () => {
+  openWholePage({ family: familyWithPerson('half', { parentageProof: Proof.PROBABLE }) });
   toggleBud(SIBLINGS_BUD);
   expect(controlMatching('[data-link-tag="half"]').animate).toHaveBeenCalledOnce();
 });
@@ -95,17 +98,27 @@ test('fits what is open without opening the rest', () => {
 test.each(['canopy', 'lines'])('opens and closes every limb of the %s', (view) => {
   openWholePage({ family: wideFamily, search: `?view=${view}` });
   const before = new Set(personIdsIn(CARDS));
-  controlOf('open-limbs').click();
+  const button = controlOf('limbs-button');
+  expect(button.textContent).toBe(treeCopy.openLimbs);
+  button.click();
   const opened = personIdsIn(CARDS);
   expect(opened).toContain('cousin-descendant');
   expect(opened).toContain('line-64');
-  expect(controlOf('open-limbs')).toHaveProperty('disabled', true);
-  controlOf('close-limbs').click();
+  expect(button.textContent).toBe(treeCopy.closeLimbs);
+  button.click();
   const closed = personIdsIn(CARDS);
   expect(closed.length).toBeLessThanOrEqual(before.size);
   expect(closed).toContain('line-4');
   expect(closed).not.toContain('line-64');
-  expect(controlOf('close-limbs')).toHaveProperty('disabled', true);
+  expect(button.textContent).toBe(treeCopy.openLimbs);
+});
+
+test('offers to open the limbs while one of them is closed', () => {
+  const button = controlOf('limbs-button');
+  button.click();
+  expect(button.textContent).toBe(treeCopy.closeLimbs);
+  toggleBud(String(controlMatching('[data-bud]').dataset.bud));
+  expect(button.textContent).toBe(treeCopy.openLimbs);
 });
 
 test('keeps who is in the middle of the screen still while every limb opens', () => {
@@ -114,7 +127,7 @@ test('keeps who is in the middle of the screen still while every limb opens', ()
   focusOnPerson('line-2');
   const { scale } = viewTransform;
   const before = screenLeftOf('line-2');
-  controlOf('open-limbs').click();
+  controlOf('limbs-button').click();
   expect(screenLeftOf('line-2')).toBeCloseTo(before);
   expect(viewTransform.scale).toBe(scale);
   expect(viewState.selectedId).toBeNull();

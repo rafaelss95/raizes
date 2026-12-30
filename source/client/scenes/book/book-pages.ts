@@ -1,12 +1,13 @@
 import type { FamilyDocument, Person } from '#source/client/family/family-types';
 import type { BookPress } from '#source/client/scenes/book/book-press';
-import type { TextStyle } from '#source/client/scenes/book/book-types';
 import type { SamplePage } from '#source/client/scenes/book/sample-page';
 import { family, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { firstName } from '#source/client/family/names';
 import { ancestorDepths } from '#source/client/family/relatives';
 import { proofText } from '#source/client/panel/facts';
+import { bookPage } from '#source/client/scenes/book-film/book-volume';
+import { coverSheet } from '#source/client/scenes/book-film/cover-sheet';
 import { writeBranches } from '#source/client/scenes/book/book-branches';
 import { writeColumns } from '#source/client/scenes/book/book-columns';
 import { bookPeople, originalText, plainLine } from '#source/client/scenes/book/book-content';
@@ -27,8 +28,6 @@ import { BookWriter } from '#source/client/scenes/book/book-writer';
 import { createdPdfPress } from '#source/client/scenes/book/pdf-press';
 import { writePerson, writeText } from '#source/client/scenes/book/person-pages';
 import { createdSamplePress } from '#source/client/scenes/book/sample-press';
-import { drawOpeningFrame } from '#source/client/scenes/opening/opening-drawing';
-import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
 import {
   bookIntroduction,
   bookTexts,
@@ -42,7 +41,6 @@ import { viewCopy } from '#source/client/texts/view-texts';
 import { generationLevels } from '#source/client/views/generation-levels';
 
 const legendProofs = [Proof.CERTIFICATE, Proof.INDEXED, Proof.FAMILY] as const;
-const SETTLED_TIME = 3;
 const shares = {
   documents: 0.3,
   finish: 0.95,
@@ -54,8 +52,6 @@ const shares = {
   tree: 0.12,
 };
 const SITE_LANGUAGE = 'pt-BR';
-const surnamesText = { sizes: [11.5, 10.5, 9.5, 8.5, 7.5], smallestSize: 6.5 };
-const cover = { footer: 210, scale: 3, titleTop: 505, top: 24 };
 
 export async function createdBook(
   parts: ReadonlySet<BookPart>,
@@ -175,33 +171,18 @@ function writeContents({ contents, writer }: Book, page: number, top: number): v
 async function writeCover({ rootId, writer }: Book): Promise<void> {
   const { height, width } = pageSize;
   const draw = (context: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void => {
-    const picture = document.createElement('canvas');
-    const stage = { ...cover, canvas: picture, height, width };
-    const scene = buildOpeningScene(rootId, stage);
-    drawOpeningFrame(scene, scene.arrival + SETTLED_TIME, stage);
-    Object.assign(context, { fillStyle: bookColors.night });
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    const leather = coverSheet(rootId, canvas.width / bookPage.width).canvas;
+    context.drawImage(leather, 0, 0, canvas.width, canvas.height);
   };
   writer.startPage(bookColors.night, null);
-  await writer.picture({ draw, scale: cover.scale }, { height, width, x: 0, y: 0 });
-  const centered = { align: TextAlign.CENTER, width: CONTENT_WIDTH_IN_POINTS, x: pageSize.side };
-  writer.moveTo(cover.titleTop);
-  writer.write(
-    bookTitle(firstName(rootId)),
-    { ...textStyles.heading, color: bookColors.gold, lineHeight: 36, size: 31 },
-    centered,
-  );
-  writer.skip(14);
-  const surnames = viewCopy.joined(family().surnames);
-  writer.write(surnames, surnamesStyle(writer, surnames), centered);
+  await writer.picture({ draw, scale: 3 }, { height, width, x: 0, y: 0 });
 }
 
 async function writeDocument(book: Book, familyDocument: FamilyDocument): Promise<void> {
   const { missingSheets, writer } = book;
-  const { isClue, modernText, people, personId, sheets, title } = familyDocument;
+  const { isClue, modernText, ownerIds, people, sheets, title } = familyDocument;
   const mentionPeople = (): void => {
-    for (const id of new Set([personId, people].flat())) {
+    for (const id of new Set([ownerIds.slice(0, 1), people].flat())) {
       writer.mention(id);
     }
   };
@@ -292,6 +273,8 @@ function writeIntroduction({ writer }: Book): number {
   writer.write(bookTexts.howToRead, textStyles.heading);
   writer.skip(6);
   writer.write(bookIntroduction(bookPeople().length), textStyles.body);
+  writer.skip(6);
+  writer.write(viewCopy.joined(family().surnames), textStyles.caption);
   writer.skip(14);
   writer.write(bookTexts.legend, textStyles.section);
   for (const proof of legendProofs) {
@@ -307,20 +290,6 @@ function writeIntroduction({ writer }: Book): number {
   writer.skip(18);
   writer.write(bookTexts.contents, textStyles.section);
   return writer.top + 14;
-}
-
-function surnamesStyleOf(size: number): TextStyle {
-  return { ...textStyles.body, color: bookColors.cream, lineHeight: size * 1.3, size };
-}
-
-function surnamesStyle(writer: BookWriter, surnames: string): TextStyle {
-  const free = pageSize.height - pageSize.bottom - writer.top;
-  const fitting = surnamesText.sizes.find((size) => {
-    const style = surnamesStyleOf(size);
-    const lines = writer.wrapped(surnames, style, CONTENT_WIDTH_IN_POINTS);
-    return lines.length * style.lineHeight <= free;
-  });
-  return surnamesStyleOf(fitting ?? surnamesText.smallestSize);
 }
 
 function writePeople(book: Book): void {

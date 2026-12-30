@@ -1,10 +1,13 @@
 import type { Person, PersonDetail, PersonPlace } from '#source/client/family/family-types';
 import { LifeFact } from '#source/client/family/family-types';
+import { oldestMention } from '#source/client/family/known-year';
+import { byGender } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { birthLabel, factHtml, factSource } from '#source/client/panel/facts';
 import { placesHtml } from '#source/client/panel/place-lines';
 import { textWithoutPlaces } from '#source/client/panel/text-without-places';
+import { cardCopy } from '#source/client/texts/card-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 const NOTE_START = '(';
@@ -15,14 +18,19 @@ const toldFacts: ReadonlySet<LifeFact> = new Set([
   LifeFact.MARRIAGE,
 ]);
 
-export function factLines(person: Person): ReadonlyArray<string> {
+export function factLines(person: Person, hasMarriages = true): ReadonlyArray<string> {
   const { baptism, marriage, registry } = person;
   return [
     registry == null ? [] : [detailLineHtml(panelCopy.registry, escapedHtml(registry))],
     birthLine(person),
+    citationLine(person),
     writtenLines(person, LifeFact.BAPTISM, panelCopy.baptism, baptism),
-    writtenLines(person, LifeFact.MARRIAGE, panelCopy.marriage, marriage),
-    toldLines(person, LifeFact.LATER_MARRIAGE, panelCopy.laterMarriage),
+    hasMarriages
+      ? [
+          writtenLines(person, LifeFact.MARRIAGE, panelCopy.marriage, marriage),
+          toldLines(person, LifeFact.LATER_MARRIAGE, panelCopy.laterMarriage),
+        ].flat()
+      : [],
     deathLines(person),
     toldLines(person, LifeFact.BURIAL, panelCopy.burial),
   ].flat();
@@ -51,6 +59,17 @@ function birthLine(person: Person): string {
   const label = birthLabel(isPlaceAlone ? person : { ...person, birth: text });
   const source = factSource(person, LifeFact.BIRTH);
   return detailLineHtml(label, factHtml({ placesHtml: placesHtml(places, label), source, text }));
+}
+
+function citationLine(person: Person): ReadonlyArray<string> {
+  const isDated = person.shortBirth.length > 0 || (person.shortDeath ?? '').length > 0;
+  const mention = isDated ? null : oldestMention(person);
+  if (mention == null) {
+    return [];
+  }
+  const words = cardCopy.citedIn(byGender(person.id, cardCopy.citedWords), mention.year);
+  const source = `<div class="origin">${escapedHtml(mention.document.title)}</div>`;
+  return [detailLineHtml(panelCopy.firstMention, `${escapedHtml(words)}${source}`)];
 }
 
 function deathLines(person: Person): ReadonlyArray<string> {

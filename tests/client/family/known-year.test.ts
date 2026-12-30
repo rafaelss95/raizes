@@ -1,0 +1,69 @@
+import { expect, test } from 'vitest';
+import type { FamilyDocument, Person } from '#source/client/family/family-types';
+import { cardYears, shortCardYears } from '#source/client/family/card-dates';
+import { personOf, setFamily } from '#source/client/family/family-store';
+import { knownYear, oldestMention } from '#source/client/family/known-year';
+import { guestFamily } from '#source/client/guest/guest-family';
+import { cardCopy } from '#source/client/texts/card-texts';
+import { familyWith } from '#tests/support/linked-family';
+
+const undated = { isDeceased: true, shortBirth: '', shortDeath: '' };
+
+function show(changes: Partial<Person>, documents: ReadonlyArray<FamilyDocument>): Person {
+  setFamily({ ...familyWith({ grandmother: { ...undated, ...changes } }), documents });
+  return personOf('grandmother');
+}
+
+function record(year: string, changes: Partial<FamilyDocument> = {}): FamilyDocument {
+  return {
+    address: '',
+    id: year,
+    kind: '',
+    location: '',
+    modernText: '',
+    ownerIds: ['grandfather'],
+    passages: [],
+    people: ['grandmother'],
+    sheets: [],
+    thumbnail: '',
+    title: '',
+    year,
+    ...changes,
+  };
+}
+
+test('tells the year of the oldest document that names who has no date', () => {
+  const person = show({}, [record('1812'), record('1796'), record('1750', { isClue: true })]);
+  expect(knownYear(person)).toBe('1796');
+  expect(cardYears(person)).toBe('† Citada em 1796');
+  expect(shortCardYears(person)).toBe('† cit. 1796');
+});
+
+test.each([
+  { baptism: '01/02/1790' },
+  { marriage: '03/1790, Porto' },
+  { baptism: '1800', marriage: '1790' },
+])('counts the records of %o among the mentions', (changes) => {
+  const person = show(changes, [record('1796')]);
+  expect(cardYears(person)).toBe('† Citada em 1790');
+  expect(oldestMention(person)).toBeNull();
+});
+
+test('tells which document has the oldest mention', () => {
+  const person = show({ marriage: '1812' }, [record('1796')]);
+  expect(oldestMention(person)?.document.id).toBe('1796');
+});
+
+test('does not date the living, nor who is only in a clue', () => {
+  const alive = show({ isDeceased: false }, [record('1796')]);
+  expect(cardYears(alive)).toBe(cardCopy.full.withoutDate);
+  const inClue = show({}, [record('1796', { isClue: true })]);
+  expect(cardYears(inClue)).toBe(cardCopy.full.deceasedWithoutDate);
+});
+
+test('keeps from a guest the year of a closed document', () => {
+  const documents = [record('1796', { people: ['grandmother', 'child'] })];
+  setFamily(guestFamily({ ...familyWith({ grandmother: undated }), documents }));
+  const person = personOf('grandmother');
+  expect(cardYears(person)).toBe(cardCopy.full.deceasedWithoutDate);
+});

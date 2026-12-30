@@ -76,14 +76,13 @@ function eventNote(
 }
 
 function isRecordOf(document: FamilyDocument, { card, fact, owners, text }: LifeEvent): boolean {
-  const { kind, partnerId, personId, year } = document;
+  const { kind, ownerIds, year } = document;
   if (kind !== exportTexts.documentKinds[fact]) {
     return false;
   }
-  const named = new Set([personId, partnerId]);
   const date = yearlyFacts.has(fact) ? readFactDate(text, card) : null;
   const isSameYear = date == null || String(date.year) === year;
-  return isSameYear && owners.every((owner) => named.has(owner));
+  return isSameYear && owners.every((owner) => ownerIds.includes(owner));
 }
 
 export type LifeEvent = {

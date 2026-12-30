@@ -1,0 +1,44 @@
+import { isAdministrator } from '#source/client/access/admin-badge';
+import { isViewerLinked } from '#source/client/app/start-person';
+import { isViewer } from '#source/client/app/viewer';
+import { findPerson, isGuest } from '#source/client/family/family-store';
+import { PERSON_PHOTOS_PATH } from '#source/infrastructure/wire-format';
+
+const versions = new Map<string, string>();
+
+export function canChangePhoto(id: string): boolean {
+  const isPerson = findPerson(id)?.isPlaceholder !== true;
+  return isPerson && !isGuest() && (isAdministrator() || isOwnPhoto(id));
+}
+
+export function forgetPhoto(id: string): void {
+  versions.delete(id);
+}
+
+export function hasPhoto(id: string): boolean {
+  return versions.has(id);
+}
+
+export function isOwnPhoto(id: string): boolean {
+  return isViewerLinked() && isViewer(id);
+}
+
+export function photoHtml(id: string): string {
+  const version = versions.get(id);
+  return version == null
+    ? ''
+    : `<span class="person-photo" style="background-image:url('${PERSON_PHOTOS_PATH}/${encodeURIComponent(id)}?version=${encodeURIComponent(version)}')"></span>`;
+}
+
+export function rememberPhoto({ personId, version }: PersonPhoto): void {
+  versions.set(personId, version);
+}
+
+export function setPhotos(photos: ReadonlyArray<PersonPhoto>): void {
+  versions.clear();
+  for (const photo of photos) {
+    rememberPhoto(photo);
+  }
+}
+
+export type PersonPhoto = { personId: string; version: string };

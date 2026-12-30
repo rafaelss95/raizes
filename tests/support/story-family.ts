@@ -1,6 +1,7 @@
 import type { Family, Person } from '#source/client/family/family-types';
 import { FamilySide, LifeFact, Proof, Sex } from '#source/client/family/family-types';
 import { panelCopy } from '#source/client/texts/panel-texts';
+import { spouseOf } from '#tests/support/relationships';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const NORTH_PORT = 'Porto, Norte, Brasil';
@@ -16,9 +17,9 @@ function ancestor(id: string, name: string, changes: Partial<Person> = {}): Pers
     name,
     notes: [],
     proof: Proof.CERTIFICATE,
+    relationships: [],
     sex: Sex.MALE,
     shortBirth: '',
-    spouses: [],
     ...changes,
   };
 }
@@ -52,7 +53,7 @@ const people = [
       { fact: LifeFact.MARRIAGE, label: 'Casamento', place: NORTH_PORT },
       { fact: LifeFact.DEATH, label: 'Óbito', place: NORTH_PORT },
     ],
-    spouses: ['bride'],
+    relationships: [spouseOf('bride')],
   }),
   ancestor('bride', 'Celia Serra', {
     birth: '01/01/1860',
@@ -60,8 +61,8 @@ const people = [
     father: 'bride-father',
     marriage: '10/04/1880, Porto',
     parentageProof: Proof.PROBABLE,
+    relationships: [spouseOf('traveler')],
     sex: Sex.FEMALE,
-    spouses: ['traveler'],
   }),
   ancestor('bride-father', 'Dario Serra', {
     death: '01/02/1890 (informado por Ana)',
@@ -98,8 +99,8 @@ const people = [
     father: 'son',
     isDeceased: false,
     mother: 'wife',
+    relationships: [spouseOf('partner')],
     siblings: ['sister'],
-    spouses: ['partner'],
   }),
   ancestor('sister', 'Marta', { sex: Sex.FEMALE }),
   ancestor('partner', 'Nina Vale', { sex: Sex.FEMALE }),

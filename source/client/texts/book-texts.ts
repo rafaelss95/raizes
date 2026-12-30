@@ -44,7 +44,6 @@ export const bookTexts = {
 export const sampleTexts = {
   cover: 'Capa',
   documents: 'Documentos',
-  fan: 'Leque',
   index: 'Índice',
   people: 'Fichas',
   tree: 'Árvore',
@@ -91,6 +90,10 @@ export function continuedText(pageNumber: number): string {
 
 export function createdOnText(day: string): string {
   return `Livro criado em ${day}.`;
+}
+
+export function parentsWithLevel(names: string, level: string): string {
+  return `${names} (${level.toLowerCase()})`;
 }
 
 export function documentPhrase(share: number): string {

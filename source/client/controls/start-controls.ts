@@ -2,6 +2,7 @@ import { watchSession } from '#source/client/app/api-client';
 import { startFileLinks } from '#source/client/app/file-links';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { startArchive } from '#source/client/archive/archive-dialog';
 import { startBranchesSelect, syncBranches } from '#source/client/controls/branches-select';
 import { startDrawerSpace } from '#source/client/controls/drawer-space';
 import { updateFiltersBadge } from '#source/client/controls/filters-badge';
@@ -54,7 +55,6 @@ import {
 } from '#source/client/forms/sender';
 import { openSuggestion, startSuggestionForm } from '#source/client/forms/suggestion-form';
 import { elementOf } from '#source/client/page/dom';
-import { startSources } from '#source/client/sources/sources-dialog';
 
 export function startControls(): void {
   registerControlActions();
@@ -116,7 +116,7 @@ function startSurfaces(): void {
   startFitDialogs();
   startTreeGestures();
   startListDialogs();
-  startSources();
+  startArchive();
   startIconTooltips();
   startVirtualKeyboard();
   startDiscardConfirmation();

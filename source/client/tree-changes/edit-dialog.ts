@@ -19,6 +19,7 @@ import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { subjectOf } from '#source/client/tree-changes/changed-family';
 import { loadTreeHistory, sendTreeChange } from '#source/client/tree-changes/changes-client';
 import { showSavedEntries } from '#source/client/tree-changes/changes-store';
+import { PARENTAGE_FIELD, showDoubtFields } from '#source/client/tree-changes/doubt-fields';
 import { suggestedHypothesis } from '#source/client/tree-changes/edit-context';
 import { readChecked } from '#source/client/tree-changes/edit-fields';
 import {
@@ -112,6 +113,9 @@ export function startEdit(): void {
     }
     if (target.dataset.element === 'edit-relation') {
       showRelationFields();
+      showDoubtFields();
+    } else if (target.dataset.element === PARENTAGE_FIELD) {
+      showDoubtFields();
     } else if (target.dataset.element === 'edit-person' && target.value.length > 0) {
       screen.personId = target.value;
       showSheet(sheet, screen.personId);
@@ -192,6 +196,7 @@ function draw(): void {
     case EditTab.RELATIVE:
       drawForm(relativeFormHtml({ person, suggestion }));
       showRelationFields();
+      showDoubtFields();
       break;
   }
 }
@@ -201,6 +206,7 @@ function drawForm(fields: string): void {
   bodyElement().innerHTML = editFormHtml(suggestion, fields);
   footElement().innerHTML = editFootHtml(suggestion, true);
   enhanceSelects();
+  showDoubtFields();
   rememberFormValues(FORM);
 }
 

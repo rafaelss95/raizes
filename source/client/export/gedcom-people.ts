@@ -2,7 +2,7 @@ import type { Couple } from '#source/client/export/gedcom-couples';
 import type { GedcomNode } from '#source/client/export/gedcom-lines';
 import type { SourceList } from '#source/client/export/gedcom-sources';
 import type { Person, PersonDetail, PersonPlace } from '#source/client/family/family-types';
-import { marriageOf, toldMarriages } from '#source/client/export/gedcom-couples';
+import { marriageOf } from '#source/client/export/gedcom-couples';
 import { gedcomDate } from '#source/client/export/gedcom-dates';
 import { detailText, eventNodes } from '#source/client/export/gedcom-facts';
 import {
@@ -17,6 +17,7 @@ import { LifeFact, Sex } from '#source/client/family/family-types';
 import { LinkLevel, parentageLevel } from '#source/client/family/link-level';
 import { splitName } from '#source/client/family/names';
 import { siblingsWithoutParents } from '#source/client/family/relatives';
+import { toldMarriages } from '#source/client/family/told-marriages';
 import { factSource } from '#source/client/panel/facts';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { exportTexts, labeledText, parentageText } from '#source/client/texts/export-texts';
@@ -38,7 +39,7 @@ const sexTags: Readonly<Record<Sex, string>> = { [Sex.FEMALE]: 'F', [Sex.MALE]: 
 export function personRecord(person: Person, links: RecordLinks, sources: SourceList): GedcomNode {
   const { id, isDeceased } = person;
   const { couples, hypothesisIds, recordId } = links;
-  const own = couples.filter(({ husbandId, wifeId }) => husbandId === id || wifeId === id);
+  const own = couples.filter(({ partnerIds }) => partnerIds.includes(id));
   const parents = couples.filter(({ childIds }) => childIds.includes(id));
   return gedcomRecord(
     'INDI',
@@ -194,8 +195,6 @@ function sexTag({ sex }: Person): string {
 
 function statusOf(level: LinkLevel): string | null {
   switch (level) {
-    case LinkLevel.BOOK:
-      return null;
     case LinkLevel.DOCUMENT:
       return 'proven';
     case LinkLevel.FAMILY:

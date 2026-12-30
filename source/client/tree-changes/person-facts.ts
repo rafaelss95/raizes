@@ -1,6 +1,6 @@
 import type { Family, Origin, Person, PersonPlace } from '#source/client/family/family-types';
 import type { FactValue, PersonFacts } from '#source/client/tree-changes/change-types';
-import { LifeFact } from '#source/client/family/family-types';
+import { LifeFact, OriginKind } from '#source/client/family/family-types';
 import { knownPlace } from '#source/client/family/known-places';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { shortPlaceText } from '#source/client/texts/place-texts';
@@ -81,12 +81,12 @@ function homeAfter(
 }
 
 function homeOf(person: Person, fact: FactValue, places: Family['places']): Partial<Person> {
-  const { origin, place } = person;
+  const { place } = person;
   const before = placeOf(person, LifeFact.BIRTH)?.place ?? '';
   if (before === fact.place) {
     return keptHome(person);
   }
-  const newOrigin = origin?.isHome === true ? origin : originOf(fact, places);
+  const newOrigin = keptOrigin(person) ?? originOf(fact, places);
   const wasBirthplace = place == null || place === shortPlaceText(before);
   const newPlace = wasBirthplace ? shortPlaceText(fact.place) : place;
   return {
@@ -99,10 +99,23 @@ function keptHome({ origin, place }: Person): Partial<Person> {
   return { ...(origin != null && { origin }), ...(place != null && { place }) };
 }
 
+function keptOrigin({ origin }: Person): Origin | null {
+  switch (origin?.kind) {
+    case OriginKind.BIRTHPLACE:
+      return null;
+    case OriginKind.HOME:
+      return origin;
+    case undefined:
+      return null;
+  }
+}
+
 function originOf(fact: FactValue, places: Family['places']): Origin | null {
   const placeId = knownPlace(places, fact.place)?.placeId;
   const [year] = YEAR_PATTERN.exec(fact.card) ?? [];
-  return placeId == null ? null : { isBirthplace: true, placeId, ...(year != null && { year }) };
+  return placeId == null
+    ? null
+    : { kind: OriginKind.BIRTHPLACE, placeId, ...(year != null && { year }) };
 }
 
 function personWithFact(

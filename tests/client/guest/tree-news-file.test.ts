@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { FamilyDocument, FamilyUpdate, Hypothesis } from '#source/client/family/family-types';
+import { SubjectKind } from '#source/client/family/family-types';
 import { treeNewsFile } from '#source/client/guest/tree-news-file';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -12,15 +13,15 @@ const livingDocument: FamilyDocument = {
   kind: '',
   location: '',
   modernText: '',
+  ownerIds: ['child'],
   passages: [],
   people: [],
-  personId: 'child',
   sheets: [],
   thumbnail: '',
   title: '',
   year: '',
 };
-const sharedDocument = { ...livingDocument, id: 'shared', people: ['child'], personId: '' };
+const sharedDocument = { ...livingDocument, id: 'shared', ownerIds: [], people: ['child'] };
 const livingHypothesis: Hypothesis = {
   badge: '',
   bodyHtml: '',
@@ -42,7 +43,11 @@ function titleOf(update: Partial<FamilyUpdate>): string {
 }
 
 test('keeps a title that says nothing about the living', () => {
-  const file = titleOf({ detail: 'Ana Clara', personId: 'grandfather', title: OPEN_TITLE });
+  const file = titleOf({
+    detail: 'Ana Clara',
+    subject: { id: 'grandfather', kind: SubjectKind.PERSON },
+    title: OPEN_TITLE,
+  });
   expect(JSON.parse(file)).toStrictEqual([
     { createdAt: CREATED_AT, id: 'news', title: OPEN_TITLE },
   ]);
@@ -52,10 +57,10 @@ test('leaves out a title about someone alive or outside the tree', () => {
   const closedUpdates = [
     { title: 'Novo documento de Ana Clara' },
     { title: 'Novo documento de Zacarias' },
-    { personId: 'child' },
-    { documentId: livingDocument.id },
-    { documentId: sharedDocument.id },
-    { hypothesisId: livingHypothesis.id },
+    { subject: { id: 'child', kind: SubjectKind.PERSON } },
+    { subject: { id: livingDocument.id, kind: SubjectKind.DOCUMENT } },
+    { subject: { id: sharedDocument.id, kind: SubjectKind.DOCUMENT } },
+    { subject: { id: livingHypothesis.id, kind: SubjectKind.HYPOTHESIS } },
   ];
   for (const update of closedUpdates) {
     expect(titleOf(update)).toBe(

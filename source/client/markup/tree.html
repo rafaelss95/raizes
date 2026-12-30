@@ -389,38 +389,6 @@
         <div aria-hidden="true" class="generation-stripes" data-element="generation-stripes"></div>
         <div class="world" data-element="world"></div>
         <div aria-hidden="true" class="generation-labels" data-element="generation-labels"></div>
-        <div class="limb-buttons" data-page-aria-label="{page.limbs}" role="group">
-          <button class="button" data-element="open-limbs" type="button">
-            <svg
-              aria-hidden="true"
-              fill="none"
-              height="14"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="14"
-            >
-              <path d="M7 9l5-5 5 5M7 15l5 5 5-5" /></svg
-            >{page.openLimbs}
-          </button>
-          <button class="button" data-element="close-limbs" type="button">
-            <svg
-              aria-hidden="true"
-              fill="none"
-              height="14"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="14"
-            >
-              <path d="M7 4l5 5 5-5M7 20l5-5 5 5" /></svg
-            >{page.closeLimbs}
-          </button>
-        </div>
         <div aria-hidden="true" class="minimap" data-element="minimap">
           <svg data-element="minimap-tree"></svg>
           <div class="minimap-frame" data-element="minimap-frame"></div>
@@ -434,6 +402,7 @@
           ><span class="mouse-hint">{page.mouseHint}</span>
         </div>
         <div class="zoom-controls">
+          <button class="button limbs-button" data-element="limbs-button" type="button"></button>
           <button
             class="button button-icon"
             data-element="focus-root-button"
@@ -477,7 +446,27 @@
           >
             {page.plusSign}
           </button>
-          <button class="button" data-element="fit-button" type="button">{page.showAll}</button>
+          <button
+            class="button button-icon"
+            data-element="fit-button"
+            data-label="{page.frameTree}"
+            data-page-aria-label="{page.frameTree}"
+            type="button"
+          >
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="17"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.9"
+              viewBox="0 0 24 24"
+              width="17"
+            >
+              <path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3" />
+            </svg>
+          </button>
           <button
             aria-pressed="false"
             class="button button-icon"
@@ -577,14 +566,13 @@
               ><span class="legend-flag"></span
               ><span class="legend-flag probable"></span> {page.legendFlag}</span
             >
+            <span class="legend-origins" data-element="legend-origins"></span>
             <span>{page.legendBands}</span>
             <b class="legend-heading">{page.legendLinkHeading}</b>
             <span><span class="solid-line"></span> {page.legendSolidLine}</span>
             <span><span class="dashed-line"></span> {page.legendDashedLine}</span>
             <span class="legend-tags"
-              ><span class="link-tag" data-level="probable">{page.legendProbable}</span
-              ><span class="link-tag" data-level="book">{page.legendBook}</span
-              ><span class="link-tag" data-level="family">{page.legendTold}</span></span
+              ><span class="link-tag" data-level="probable">{page.legendProbable}</span></span
             >
           </div>
         </div>
