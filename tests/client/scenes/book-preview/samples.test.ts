@@ -47,6 +47,11 @@ test('finds the page of the parent after a person with many pages', async () => 
   expect(pages[page - 1]).toContain(personOf(sampleParentId(viewState.rootId)).name);
 });
 
+test('takes a parent that the book has', () => {
+  openWholePage({ family: familyWithPerson('father', { isPlaceholder: true }) });
+  expect(sampleParentId('child')).toBe('mother');
+});
+
 test('finds the first page of each branch', async () => {
   const book = await openedBook();
   const { branchPages } = book;

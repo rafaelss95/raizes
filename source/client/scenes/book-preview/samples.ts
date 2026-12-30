@@ -1,5 +1,6 @@
 import type { SampledBook } from '#source/client/scenes/book/book-pages';
-import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
+import { family, personOf } from '#source/client/family/family-store';
+import { bookPeople } from '#source/client/scenes/book/book-content';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import { bookTexts, sampleTexts } from '#source/client/texts/book-texts';
 import { storiesTexts } from '#source/client/texts/stories-texts';
@@ -69,7 +70,8 @@ const pageFinders = new Map<SampleName, PageFinder>([
 
 export function sampleParentId(rootId: string): string {
   const { father, mother } = personOf(rootId);
-  return [father, mother].find((id) => isKnownPerson(id)) ?? rootId;
+  const written = new Set(bookPeople().map(({ id }) => id));
+  return [father, mother].find((id) => id != null && written.has(id)) ?? rootId;
 }
 
 export function samplePageNumber({ name, part }: Sample, book: SampledBook): number {
