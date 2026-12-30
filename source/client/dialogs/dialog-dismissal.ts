@@ -4,8 +4,8 @@ export function startDismissal(dialog: HTMLElement, close: () => void): void {
       close();
     }
   });
-  document.addEventListener('keydown', ({ key }) => {
-    if (key === 'Escape') {
+  document.addEventListener('keydown', ({ defaultPrevented: isAnswered, key }) => {
+    if (key === 'Escape' && !isAnswered) {
       close();
     }
   });

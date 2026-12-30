@@ -1,0 +1,372 @@
+import type { Hypothesis } from '#source/client/family/family-types';
+import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
+import type { TreeChange } from '#source/client/tree-changes/change-types';
+import { loadRole } from '#source/client/access/access-client';
+import { registerWindow, WindowName } from '#source/client/app/open-windows';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { ignoreFailure } from '#source/client/controls/elements';
+import { closeSelects, enhanceSelect } from '#source/client/controls/select-menu';
+import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
+import { confirmDiscard, rememberFormValues } from '#source/client/dialogs/discard-confirmation';
+import { closeSheet, isSheetOpen, listenToSheet, showSheet } from '#source/client/dialogs/sheet';
+import { family, findPerson } from '#source/client/family/family-store';
+import { elementOf } from '#source/client/page/dom';
+import { answerSuggestion } from '#source/client/suggestions/suggestions-client';
+import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-markup';
+import { doneText } from '#source/client/texts/suggestions-texts';
+import { changeTitle, treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { ChangeKind } from '#source/client/tree-changes/change-types';
+import { subjectOf } from '#source/client/tree-changes/changed-family';
+import { loadTreeHistory, sendTreeChange } from '#source/client/tree-changes/changes-client';
+import { showSavedEntries } from '#source/client/tree-changes/changes-store';
+import { suggestedHypothesis } from '#source/client/tree-changes/edit-context';
+import { readChecked } from '#source/client/tree-changes/edit-fields';
+import {
+  chooserHtml,
+  editFootHtml,
+  editFormHtml,
+  EditTab,
+  editTabs,
+  editTabsHtml,
+  editTitleHtml,
+} from '#source/client/tree-changes/edit-markup';
+import { changeStatus, historyHtml } from '#source/client/tree-changes/history-list';
+import { personFormHtml, readPersonForm } from '#source/client/tree-changes/person-form';
+import {
+  readRelativeForm,
+  relativeFormHtml,
+  showRelationFields,
+} from '#source/client/tree-changes/relative-form';
+import { SuggestionKind, SuggestionStatus } from '#source/infrastructure/wire-format';
+
+const FORM = 'edit';
+const readers = {
+  [EditTab.DATA]: readPersonForm,
+  [EditTab.HISTORY]: null,
+  [EditTab.RELATIVE]: readRelativeForm,
+} satisfies Record<EditTab, unknown>;
+const searchedSelects = new Set(['edit-person']);
+const sheet = { element: 'edit-modal', name: WindowName.EDIT };
+const screen: EditScreen = {
+  isBusy: false,
+  openNumber: 0,
+  personId: '',
+  sent: { id: '', text: '' },
+  suggestion: null,
+  tab: EditTab.DATA,
+};
+
+function openEdit(personId: string, suggestion: FamilySuggestion | null = null): void {
+  const isKnown = findPerson(personId) != null;
+  const isGeneral = suggestion?.kind === SuggestionKind.GENERAL;
+  Object.assign(screen, {
+    openNumber: screen.openNumber + 1,
+    personId: isKnown ? personId : '',
+    sent: { id: '', text: '' },
+    suggestion,
+    tab: isGeneral ? EditTab.RELATIVE : EditTab.DATA,
+  });
+  showSheet(sheet, screen.personId);
+  if (suggestion == null) {
+    headElement().innerHTML = editTitleHtml(null, null);
+    tabsElement().replaceChildren();
+    bodyElement().innerHTML = loadingHtml();
+    footElement().replaceChildren();
+    openForAdministrator(screen.openNumber).catch(ignoreFailure);
+  } else {
+    draw();
+  }
+}
+
+export async function saveTreeChange(
+  change: TreeChange,
+  { note, suggestionId }: SavedNote,
+): Promise<string | null> {
+  const text = JSON.stringify(change);
+  if (screen.sent.text !== text) {
+    screen.sent = { id: crypto.randomUUID(), text };
+  }
+  const { id } = screen.sent;
+  const { entries, failure } = await sendTreeChange({ change, id, message: note, suggestionId });
+  if (entries == null) {
+    return failure;
+  }
+  screen.sent = { id: '', text: '' };
+  showSavedEntries(entries);
+  const personId = subjectOf(change);
+  const title = changeTitle(change, findPerson(personId)?.name ?? '');
+  pageAction('showNotice')(title, () => {
+    changeStatus(id, true).catch(ignoreFailure);
+  });
+  return null;
+}
+
+export function startEdit(): void {
+  registerPageActions({ openEdit });
+  registerWindow(sheet.name, { close: closeWithQuestion, open: openEdit });
+  startDismissal(elementOf(sheet.element, HTMLElement), closeWithQuestion);
+  listenToSheet(sheet, pressButton, send);
+  elementOf(sheet.element, HTMLElement).addEventListener('change', ({ target }) => {
+    if (!(target instanceof HTMLSelectElement)) {
+      return;
+    }
+    if (target.dataset.element === 'edit-relation') {
+      showRelationFields();
+    } else if (target.dataset.element === 'edit-person' && target.value.length > 0) {
+      screen.personId = target.value;
+      showSheet(sheet, screen.personId);
+      draw();
+    }
+  });
+}
+
+async function approveOnly({ id }: FamilySuggestion): Promise<void> {
+  if (screen.isBusy) {
+    return;
+  }
+  screen.isBusy = true;
+  showStatus(treeChangesTexts.saving, false);
+  const { failure } = await answerSuggestion(id, SuggestionStatus.APPROVED, message());
+  screen.isBusy = false;
+  if (failure == null) {
+    pageAction('showToast')(doneText(SuggestionStatus.APPROVED));
+    closeSheet(sheet);
+    pageAction('openSuggestions')();
+  } else {
+    showStatus(failure, true);
+  }
+}
+
+function bodyElement(): HTMLElement {
+  return elementOf('edit-body', HTMLElement);
+}
+
+function close(): void {
+  closeSelects();
+  closeSheet(sheet);
+}
+
+async function closeHypothesis({ id, title }: Hypothesis): Promise<void> {
+  const { entries } = await sendTreeChange({
+    change: { hypothesisId: id, kind: ChangeKind.HYPOTHESIS, title },
+    id: crypto.randomUUID(),
+    message: '',
+    suggestionId: '',
+  });
+  if (entries == null) {
+    pageAction('showToast')(treeChangesTexts.hypothesisFailure);
+  } else {
+    showSavedEntries(entries);
+  }
+}
+
+function closeWithQuestion(): void {
+  if (isSheetOpen(sheet)) {
+    leave(close);
+  }
+}
+
+function draw(): void {
+  const { personId, suggestion, tab } = screen;
+  const person = findPerson(personId);
+  closeSelects();
+  headElement().innerHTML = editTitleHtml(person?.name ?? null, suggestion);
+  bodyElement().scrollTo(0, 0);
+  if (person == null) {
+    tabsElement().replaceChildren();
+    bodyElement().innerHTML = chooserHtml(suggestion);
+    footElement().innerHTML = editFootHtml(suggestion, false);
+    enhanceSelects();
+    return;
+  }
+  tabsElement().innerHTML = editTabsHtml(tab);
+  switch (tab) {
+    case EditTab.DATA:
+      drawForm(personFormHtml({ person, suggestion }));
+      break;
+    case EditTab.HISTORY:
+      bodyElement().innerHTML = loadingHtml();
+      footElement().replaceChildren();
+      loadHistory(screen.openNumber).catch(ignoreFailure);
+      break;
+    case EditTab.RELATIVE:
+      drawForm(relativeFormHtml({ person, suggestion }));
+      showRelationFields();
+      break;
+  }
+}
+
+function drawForm(fields: string): void {
+  const { suggestion } = screen;
+  bodyElement().innerHTML = editFormHtml(suggestion, fields);
+  footElement().innerHTML = editFootHtml(suggestion, true);
+  enhanceSelects();
+  rememberFormValues(FORM);
+}
+
+function enhanceSelects(): void {
+  for (const select of bodyElement().querySelectorAll('select')) {
+    enhanceSelect(select, searchedSelects.has(select.dataset.element ?? ''));
+  }
+}
+
+function footElement(): HTMLElement {
+  return elementOf('edit-foot', HTMLElement);
+}
+
+function headElement(): HTMLElement {
+  return elementOf('edit-head', HTMLElement);
+}
+
+function isCurrent(openNumber: number, tab: EditTab): boolean {
+  return openNumber === screen.openNumber && screen.tab === tab && isSheetOpen(sheet);
+}
+
+function leave(onLeave: () => void): void {
+  const hasForm = bodyElement().querySelector('form') != null;
+  if (!hasForm || !confirmDiscard(FORM, onLeave)) {
+    onLeave();
+  }
+}
+
+async function loadHistory(openNumber: number): Promise<void> {
+  const { entries, failure } = await loadTreeHistory();
+  if (isCurrent(openNumber, EditTab.HISTORY)) {
+    bodyElement().innerHTML =
+      entries == null ? retryHtml(failure) : historyHtml(entries, screen.personId);
+  }
+}
+
+function message(): string {
+  const field = bodyElement().querySelector<HTMLTextAreaElement>('[data-element="edit-message"]');
+  return field?.value.trim() ?? '';
+}
+
+async function openForAdministrator(openNumber: number): Promise<void> {
+  const { failure, isAdministrator } = await loadRole();
+  if (openNumber !== screen.openNumber || !isSheetOpen(sheet)) {
+    return;
+  }
+  if (failure != null) {
+    bodyElement().innerHTML = retryHtml(failure);
+  } else if (isAdministrator) {
+    draw();
+  } else {
+    closeSheet(sheet);
+  }
+}
+
+function openTab(tab: EditTab): void {
+  if (tab === screen.tab) {
+    return;
+  }
+  leave(() => {
+    screen.tab = tab;
+    draw();
+    tabsElement().querySelector<HTMLElement>(`[data-tab="${tab}"]`)?.focus();
+  });
+}
+
+function pressButton({ dataset }: HTMLButtonElement): void {
+  const { change, isUndone, openPerson, retry } = dataset;
+  const { suggestion } = screen;
+  const tab = editTabs.find((other) => other === dataset.tab);
+  if (tab != null) {
+    openTab(tab);
+  } else if (change != null) {
+    pressHistory(change, isUndone === 'true').catch(ignoreFailure);
+  } else if (openPerson != null) {
+    closeSheet(sheet);
+    pageAction('openPerson')(openPerson);
+  } else if (retry != null) {
+    openEdit(screen.personId, suggestion);
+  } else if (suggestion != null && dataset.approveOnly != null) {
+    approveOnly(suggestion).catch(ignoreFailure);
+  } else if (suggestion != null && dataset.back != null) {
+    leave(() => {
+      close();
+      pageAction('openSuggestions')(suggestion.id);
+    });
+  }
+}
+
+async function pressHistory(id: string, isUndone: boolean): Promise<void> {
+  const { openNumber } = screen;
+  const entries = await changeStatus(id, isUndone);
+  if (entries == null || !isCurrent(openNumber, EditTab.HISTORY)) {
+    return;
+  }
+  if (family().people.some((person) => person.id === screen.personId)) {
+    bodyElement().innerHTML = historyHtml(entries, screen.personId);
+  } else {
+    closeSheet(sheet);
+  }
+}
+
+async function save(change: TreeChange): Promise<void> {
+  const { personId, suggestion } = screen;
+  const hypothesis = suggestedHypothesis(suggestion);
+  const isClosing = hypothesis != null && readChecked('edit-hypothesis');
+  showStatus(treeChangesTexts.saving, false);
+  const saved = { note: message(), suggestionId: suggestion?.id ?? '' };
+  const failure = await saveTreeChange(change, saved);
+  if (failure != null) {
+    showStatus(failure, true);
+    return;
+  }
+  if (isClosing) {
+    await closeHypothesis(hypothesis);
+  }
+  close();
+  pageAction('openPerson')(subjectOf(change) ?? personId);
+}
+
+async function send(): Promise<void> {
+  const { personId, suggestion, tab } = screen;
+  const person = findPerson(personId);
+  const read = readers[tab];
+  if (screen.isBusy || person == null || read == null) {
+    return;
+  }
+  const { change, field, problem } = read({ person, suggestion }, new Date());
+  if (change == null) {
+    showStatus(problem, true);
+    showProblemField(field);
+    return;
+  }
+  screen.isBusy = true;
+  await save(change);
+  screen.isBusy = false;
+}
+
+function showProblemField(name: string | null): void {
+  if (name == null) {
+    return;
+  }
+  const field = elementOf(name, HTMLInputElement);
+  field.closest('details')?.setAttribute('open', '');
+  field.focus();
+}
+
+function showStatus(text: string, isError: boolean): void {
+  const status = elementOf('edit-status', HTMLElement);
+  status.textContent = text;
+  status.classList.toggle('error', isError);
+}
+
+function tabsElement(): HTMLElement {
+  return elementOf('edit-tabs', HTMLElement);
+}
+
+type EditScreen = {
+  isBusy: boolean;
+  openNumber: number;
+  personId: string;
+  sent: SentText;
+  suggestion: FamilySuggestion | null;
+  tab: EditTab;
+};
+
+type SavedNote = { note: string; suggestionId: string };
+
+type SentText = { id: string; text: string };

@@ -1,8 +1,10 @@
+import type { Family } from '#source/client/family/family-types';
 import { WindowName } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { showSheet, startSheet } from '#source/client/dialogs/sheet';
+import { family } from '#source/client/family/family-store';
 import { firstName, normalizedText } from '#source/client/family/names';
 import { elementOf } from '#source/client/page/dom';
 import { BookFilm } from '#source/client/scenes/book-film/book-film';
@@ -37,7 +39,7 @@ const choices = [
 const state: BookState = { address: '', film: null, isBusy: false, written: null };
 
 function openBook(): void {
-  if (state.written?.rootId === viewState.rootId) {
+  if (state.written?.rootId === viewState.rootId && state.written.family === family()) {
     showWrittenBook(state.written.text, true);
   } else if (!state.isBusy) {
     elementOf('book-choices', HTMLElement).innerHTML = choicesHtml();
@@ -89,9 +91,12 @@ async function createBook(): Promise<void> {
     showNote(bookTexts.chooseSomething, true);
     return;
   }
-  const written = { parts: [...parts].join(' '), rootId: viewState.rootId };
+  const written = { family: family(), parts: [...parts].join(' '), rootId: viewState.rootId };
   const { written: earlier } = state;
-  const isSameBook = earlier?.parts === written.parts && earlier.rootId === written.rootId;
+  const isSameBook =
+    earlier?.parts === written.parts &&
+    earlier.rootId === written.rootId &&
+    earlier.family === written.family;
   if (isSameBook && earlier.isComplete) {
     showWrittenBook(earlier.text, true);
     return;
@@ -204,4 +209,10 @@ type BookState = {
   written: WrittenBook | null;
 };
 
-type WrittenBook = { isComplete: boolean; parts: string; rootId: string; text: string };
+type WrittenBook = {
+  family: Family;
+  isComplete: boolean;
+  parts: string;
+  rootId: string;
+  text: string;
+};

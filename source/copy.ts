@@ -39,6 +39,7 @@ export const copy = {
     siteName: 'Raízes',
     suggestionNotFound: 'Sugestão não encontrada.',
     tooManySubmissions: 'Muitos envios seguidos. Aguarde alguns minutos e tente novamente.',
+    treeChangeNotFound: 'Mudança não encontrada.',
     unauthorized: 'Não autorizado.',
     wrongFileKind: 'Este arquivo não é foto nem PDF.',
   },

@@ -1,3 +1,4 @@
+import type { Hypothesis } from '#source/client/family/family-types';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import type { NoteForm } from '#source/client/suggestions/suggestions-markup';
 import { loadRole } from '#source/client/access/access-client';
@@ -11,6 +12,7 @@ import {
   showSheet,
   startSheet,
 } from '#source/client/dialogs/sheet';
+import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import {
   answerSuggestion,
@@ -31,7 +33,14 @@ import {
   titleHtml,
 } from '#source/client/suggestions/suggestions-markup';
 import { doneText, suggestionsTexts } from '#source/client/texts/suggestions-texts';
-import { SuggestionStatus, suggestionStatusOrNull } from '#source/infrastructure/wire-format';
+import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { ChangeKind } from '#source/client/tree-changes/change-types';
+import { saveTreeChange } from '#source/client/tree-changes/edit-dialog';
+import {
+  SuggestionAction,
+  SuggestionStatus,
+  suggestionStatusOrNull,
+} from '#source/infrastructure/wire-format';
 
 const sheet = { element: 'suggestions-modal', name: WindowName.SUGGESTIONS };
 const suggestionTabs = new Map<string, SuggestionTab>(
@@ -44,7 +53,7 @@ const noteForms = new Map<SuggestionStatus, NoteForm>([
       button: suggestionsTexts.confirmApproval,
       canCancel: true,
       example: suggestionsTexts.approveExample,
-      hint: suggestionsTexts.approveHint,
+      hint: treeChangesTexts.hypothesisHint,
       isDanger: false,
       label: suggestionsTexts.approveNote,
     },
@@ -112,7 +121,20 @@ function bodyElement(): HTMLElement {
   return elementOf('suggestions-body', HTMLElement);
 }
 
+function approve(suggestion: FamilySuggestion): void {
+  const { hypothesisId, personId } = suggestion;
+  const people = findHypothesis(hypothesisId)?.personIds ?? [];
+  const [onlyPerson = ''] = people.length === 1 ? people : [];
+  closeSheet(sheet);
+  pageAction('openEdit')(personId || onlyPerson, suggestion);
+}
+
 function chooseAnswer(status: SuggestionStatus): void {
+  const suggestion = openedSuggestion();
+  if (suggestion != null && status === SuggestionStatus.APPROVED && !isDiscard(suggestion)) {
+    approve(suggestion);
+    return;
+  }
   const form = noteForms.get(status);
   if (form == null) {
     change(() => answerSuggestion(screen.openId, status, ''), doneText(status)).catch(
@@ -181,6 +203,33 @@ async function load(loadNumber: number): Promise<void> {
   }
 }
 
+async function discardHypothesis(suggestion: FamilySuggestion, message: string): Promise<void> {
+  if (screen.isBusy) {
+    return;
+  }
+  const { hypothesisId, id } = suggestion;
+  const title = findHypothesis(hypothesisId)?.title ?? '';
+  screen.isBusy = true;
+  const failure = await saveTreeChange(
+    { hypothesisId, kind: ChangeKind.HYPOTHESIS, title },
+    { note: message, suggestionId: id },
+  );
+  screen.isBusy = false;
+  if (failure == null) {
+    openSuggestions();
+  } else {
+    showFailure(failure);
+  }
+}
+
+function findHypothesis(id: string): Hypothesis | null {
+  return family().hypotheses.find((hypothesis) => hypothesis.id === id) ?? null;
+}
+
+function isDiscard({ action, hypothesisId }: FamilySuggestion): boolean {
+  return action === SuggestionAction.DISCARD && findHypothesis(hypothesisId) != null;
+}
+
 function isWaiting(status: SuggestionStatus | null): boolean {
   return status === SuggestionStatus.WAITING;
 }
@@ -241,6 +290,11 @@ async function send(): Promise<void> {
     return;
   }
   noteHintElement().textContent = suggestionsTexts.saving;
+  const suggestion = openedSuggestion();
+  if (answer === SuggestionStatus.APPROVED && suggestion != null) {
+    await discardHypothesis(suggestion, note);
+    return;
+  }
   await (answer == null
     ? change(() => replyToSuggestion(openId, note), suggestionsTexts.replySent)
     : change(() => answerSuggestion(openId, answer, note), doneText(answer)));

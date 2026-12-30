@@ -1,4 +1,4 @@
-.family-dialog :where([type='button']:not(.button)) {
+.family-dialog :where([type='button']:not(.button, .select-button)) {
   background-color: transparent;
   border: 0;
   color: var(--text);

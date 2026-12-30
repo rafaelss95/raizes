@@ -1,10 +1,13 @@
-import type { SuggestionEventKind } from '#source/infrastructure/wire-format';
+import type { SuggestionAction, SuggestionEventKind } from '#source/infrastructure/wire-format';
 import { callApi, jsonOptions, listAt, textAt, textOrNull } from '#source/client/app/api-client';
 import { apiTexts } from '#source/client/texts/api-texts';
 import { numberOf, valueAt } from '#source/infrastructure/json-values';
 import {
   OWN_SUGGESTIONS_PATH,
+  suggestionActionOrNull,
   suggestionEventKindOrNull,
+  SuggestionKind,
+  suggestionKindOrNull,
   SUGGESTIONS_PATH,
   SuggestionStatus,
   suggestionStatusOrNull,
@@ -64,14 +67,17 @@ export function fileFrom(entry: unknown): SentFile {
 
 function suggestionFrom(entry: unknown): FamilySuggestion {
   return {
+    action: suggestionActionOrNull(textAt(entry, wireFields.action)),
     actionText: textOrNull(valueAt(entry, wireFields.actionText)),
     authorName: textAt(entry, wireFields.author),
     createdAt: textAt(entry, wireFields.createdAt),
     events: listAt(entry, wireFields.events).flatMap((event) => eventsFrom(event)),
     files: listAt(entry, wireFields.files).map((file) => fileFrom(file)),
     hasSender: textAt(entry, wireFields.senderEmail).length > 0,
+    hypothesisId: textAt(entry, wireFields.hypothesisId),
     id: textAt(entry, wireFields.id),
     isOwn: valueAt(entry, wireFields.isOwn) === true,
+    kind: suggestionKindOrNull(textAt(entry, wireFields.kind)) ?? SuggestionKind.GENERAL,
     message: textAt(entry, wireFields.message),
     personId: textAt(entry, wireFields.personId),
     status: suggestionStatusOrNull(textAt(entry, wireFields.status)) ?? SuggestionStatus.PENDING,
@@ -82,14 +88,17 @@ function suggestionFrom(entry: unknown): FamilySuggestion {
 type ChangedSuggestion = { failure: string | null; suggestion: FamilySuggestion | null };
 
 export type FamilySuggestion = {
+  action: SuggestionAction | null;
   actionText: string | null;
   authorName: string;
   createdAt: string;
   events: ReadonlyArray<ShownEvent>;
   files: ReadonlyArray<SentFile>;
   hasSender: boolean;
+  hypothesisId: string;
   id: string;
   isOwn: boolean;
+  kind: SuggestionKind;
   message: string;
   personId: string;
   status: SuggestionStatus;

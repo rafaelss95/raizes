@@ -20,6 +20,7 @@ import {
   statusText,
   suggestionsTexts,
 } from '#source/client/texts/suggestions-texts';
+import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { ATTACHMENTS_PATH, SuggestionStatus } from '#source/infrastructure/wire-format';
 
 export enum SuggestionTab {
@@ -148,7 +149,7 @@ export function reviewActionsHtml({ hasSender, isOwn, status }: FamilySuggestion
       return footHtml(reopen);
     case SuggestionStatus.APPROVED:
       return footHtml(
-        `${actionHtml(SuggestionStatus.ADDED, suggestionsTexts.added, true)}${reopen}`,
+        `${actionHtml(SuggestionStatus.APPROVED, treeChangesTexts.add, true)}${actionHtml(SuggestionStatus.ADDED, suggestionsTexts.added)}${reopen}`,
       );
     case SuggestionStatus.PENDING:
       return footHtml(review);

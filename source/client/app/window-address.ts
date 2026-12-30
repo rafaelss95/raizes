@@ -8,6 +8,8 @@ export const VALUE_SEPARATOR = ',';
 const familyWindows = new Set([
   WindowName.ACCESS,
   WindowName.BOOK,
+  WindowName.EDIT,
+  WindowName.HISTORY,
   WindowName.HYPOTHESIS,
   WindowName.NOTIFICATIONS,
   WindowName.SUGGESTION,
@@ -21,6 +23,7 @@ const names = new Map<string, WindowName>([
 ]);
 const checks = new Map<WindowName, ValueCheck>([
   [WindowName.DOCUMENT, (value): boolean => family().documents.some(({ id }) => id === value)],
+  [WindowName.EDIT, isOptionalPerson],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
   [WindowName.MYSTERIES, isOptionalId],
   [WindowName.KINSHIP, (value): boolean => value.length === 0 || isKinshipPair(value)],

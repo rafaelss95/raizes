@@ -29,7 +29,13 @@ export function formValues(form: string): string {
     const field = document.querySelector(`[data-element="${form}-${suffix}"]`);
     return isValueField(field) ? field.value : '';
   });
-  return JSON.stringify([...values, attachedFileIds()]);
+  const container = document.querySelector(`[data-form="${form}"]`);
+  const fields = [...(container?.querySelectorAll('input, select, textarea') ?? [])];
+  const written = fields.map((field) => {
+    const value = isValueField(field) ? field.value : '';
+    return field instanceof HTMLInputElement && field.type === 'checkbox' ? field.checked : value;
+  });
+  return JSON.stringify([values, written, attachedFileIds()].flat());
 }
 
 export function rememberFormValues(form: string): void {

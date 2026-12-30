@@ -27,6 +27,12 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'history',
+    (): void => {
+      pageAction('openHistory')();
+    },
+  ],
+  [
     'journey',
     (): void => {
       pageAction('openJourney')();
@@ -143,5 +149,7 @@ function setMenuOpen(isOpen: boolean): void {
 async function showAccessItem(): Promise<void> {
   const isAdministrator = await canManageAccess();
   elementOf('access-item', HTMLElement).hidden = !isAdministrator;
+  elementOf('history-item', HTMLElement).hidden = !isAdministrator;
+  document.documentElement.toggleAttribute('data-can-edit', isAdministrator);
   showReviewer(isAdministrator);
 }

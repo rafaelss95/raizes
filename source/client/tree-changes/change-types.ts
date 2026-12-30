@@ -1,0 +1,92 @@
+import type { Proof, Sex } from '#source/client/family/family-types';
+
+export enum ChangeKind {
+  ADDITION = 'addition',
+  EDIT = 'edit',
+  HYPOTHESIS = 'hypothesis',
+  REDO = 'redo',
+  UNDO = 'undo',
+}
+
+export enum FactField {
+  BAPTISM = 'baptism',
+  BIRTH = 'birth',
+  DEATH = 'death',
+  MARRIAGE = 'marriage',
+}
+
+export enum Relation {
+  CHILD = 'child',
+  COMPANION = 'companion',
+  FATHER = 'father',
+  MOTHER = 'mother',
+  SIBLING = 'sibling',
+  SPOUSE = 'spouse',
+}
+
+export type AddedPerson = {
+  facts: PersonFacts;
+  id: string;
+  isDeceased: boolean;
+  name: string;
+  notes: ReadonlyArray<string>;
+  parentageProof: Proof | null;
+  sex: Sex | null;
+};
+
+export type Addition = {
+  isCouple: boolean;
+  kind: ChangeKind.ADDITION;
+  otherParentId: string | null;
+  person: AddedPerson;
+  relation: Relation;
+  relativeId: string;
+};
+
+type ChangeAuthor = {
+  authorId: string | null;
+  createdAt: string;
+  email: string;
+  id: string;
+  isOwn: boolean;
+  suggestedBy: string;
+  suggestedByEmail: string;
+  suggestionId: string;
+};
+
+export type Edit = { kind: ChangeKind.EDIT; people: ReadonlyArray<PersonEdit> };
+
+type EntryChange = { change: StatusChange | TreeChange };
+
+export type FactValue = { card: string; place: string; proof: Proof | null; text: string };
+
+export type HypothesisRemoval = {
+  hypothesisId: string;
+  kind: ChangeKind.HYPOTHESIS;
+  title: string;
+};
+
+type NoteChanges = { added: ReadonlyArray<string>; removed: ReadonlyArray<string> };
+
+export type PersonEdit = {
+  base: PersonValues;
+  notes: NoteChanges;
+  personId: string;
+  values: PersonValues;
+};
+
+export type PersonFacts = Readonly<Partial<Record<FactField, FactValue>>>;
+
+export type PersonValues = {
+  facts: PersonFacts;
+  isDeceased?: boolean;
+  name?: string;
+  parentageProof?: Proof | null;
+  sex?: Sex | null;
+};
+
+export type StatusChange = { changeId: string; kind: ChangeKind.REDO | ChangeKind.UNDO };
+
+export type TreeChange = Addition | Edit | HypothesisRemoval;
+
+export type TreeEntry = ChangeAuthor & EntryChange;

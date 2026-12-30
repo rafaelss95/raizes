@@ -4,7 +4,6 @@ export const suggestionsTexts = {
   added: 'Já entrou na árvore',
   approve: 'Aprovar',
   approveExample: 'Ex.: Obrigado! Vou colocar na ficha.',
-  approveHint: 'A sugestão entra na fila de mudanças da árvore. Quem enviou recebe um aviso.',
   approveNote: 'Recado para quem enviou (opcional)',
   ask: 'Pedir informação',
   askExample: 'Ex.: De que ano é a foto? Quem aparece nela?',

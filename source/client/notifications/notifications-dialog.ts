@@ -17,6 +17,7 @@ import {
   notificationsTexts,
   unreadBadgeText,
 } from '#source/client/texts/notifications-texts';
+import { refreshTree } from '#source/client/tree-changes/changes-store';
 
 const PAGE_LENGTH = 30;
 const REFRESH_TIME_IN_MILLISECONDS = 300_000;
@@ -146,8 +147,8 @@ function pressButton({ dataset }: HTMLButtonElement): void {
 
 async function refresh(): Promise<void> {
   screen.refreshedAt = Date.now();
-  const isLoaded = await refreshNotifications();
-  if (isLoaded) {
+  const [isLoaded, isTreeChanged] = await Promise.all([refreshNotifications(), refreshTree()]);
+  if (isLoaded || isTreeChanged) {
     showChanges();
   }
 }

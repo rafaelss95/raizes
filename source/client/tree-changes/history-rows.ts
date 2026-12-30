@@ -1,0 +1,149 @@
+import type { Family } from '#source/client/family/family-types';
+import type {
+  Edit,
+  FactValue,
+  PersonValues,
+  TreeChange,
+  TreeEntry,
+} from '#source/client/tree-changes/change-types';
+import type { ActiveEntry } from '#source/client/tree-changes/changed-family';
+import {
+  changeTitle,
+  factNames,
+  proofNames,
+  treeChangesTexts,
+} from '#source/client/texts/tree-changes-texts';
+import { ChangeKind, FactField } from '#source/client/tree-changes/change-types';
+import {
+  familyWithEntry,
+  inOrder,
+  isTreeChange,
+  subjectOf,
+  undoneIds,
+  valuesOf,
+} from '#source/client/tree-changes/changed-family';
+import { factFields } from '#source/client/tree-changes/read-change';
+
+export function historyRows(
+  built: Family,
+  entries: ReadonlyArray<TreeEntry>,
+  personId: string | null,
+): ReadonlyArray<HistoryRow> {
+  const undone = undoneIds(entries);
+  const rows: HistoryRow[] = [];
+  let family = built;
+  for (const { change, ...author } of inOrder(entries)) {
+    if (!isTreeChange(change)) {
+      continue;
+    }
+    const entry: ActiveEntry = { ...author, change };
+    const isUndone = undone.has(entry.id);
+    if (personId == null || peopleOf(entry).includes(personId)) {
+      rows.push({ ...rowOf(built, family, entry), isUndone });
+    }
+    family = isUndone ? family : familyWithEntry(built, family, entry);
+  }
+  return rows.toReversed();
+}
+
+function authorName({ people }: Family, { authorId, email }: ActiveEntry): string {
+  return people.find(({ id }) => id === authorId)?.name ?? email;
+}
+
+function editLines(family: Family, { people }: Edit): ReadonlyArray<HistoryLine> {
+  const [edit = null] = people;
+  const person = family.people.find(({ id }) => id === edit?.personId);
+  if (edit == null || person == null) {
+    return [];
+  }
+  const label = treeChangesTexts.newNote;
+  const before = shownValues(valuesOf(person, edit.values));
+  const values = [...shownValues(edit.values)];
+  return [
+    values.map(([name, text]) => ({ after: text, before: before.get(name) ?? '', label: name })),
+    edit.notes.removed.map((note) => ({ after: '', before: note, label })),
+    edit.notes.added.map((note) => ({ after: note, before: '', label })),
+  ].flat();
+}
+
+function linesOf(family: Family, change: TreeChange): ReadonlyArray<HistoryLine> {
+  switch (change.kind) {
+    case ChangeKind.ADDITION:
+      return [];
+    case ChangeKind.EDIT:
+      return editLines(family, change);
+    case ChangeKind.HYPOTHESIS:
+      return [{ after: '', before: change.title, label: '' }];
+  }
+}
+
+function nameIn(families: ReadonlyArray<Family>, personId: string | null): string {
+  const people = families.flatMap((family) => family.people);
+  return people.find(({ id }) => id === personId)?.name ?? '';
+}
+
+function peopleOf({ change }: ActiveEntry): ReadonlyArray<string> {
+  switch (change.kind) {
+    case ChangeKind.ADDITION:
+      return [change.person.id, change.relativeId];
+    case ChangeKind.EDIT:
+      return change.people.map(({ personId }) => personId);
+    case ChangeKind.HYPOTHESIS:
+      return [];
+  }
+}
+
+function rowOf(built: Family, family: Family, entry: ActiveEntry): ShownRow {
+  const { change, createdAt, id, suggestedBy } = entry;
+  const personId = subjectOf(change);
+  const name = nameIn([family, familyWithEntry(built, family, entry)], personId);
+  return {
+    authorName: authorName(family, entry),
+    createdAt,
+    id,
+    lines: linesOf(family, change),
+    personId,
+    suggestedBy,
+    title: changeTitle(change, name),
+  };
+}
+
+function shownFact(field: FactField, fact: FactValue): readonly [string, string] {
+  const { card, proof } = fact;
+  const text = fact.text || card;
+  const proofText = text.length === 0 || proof == null ? '' : ` [${proofNames[proof]}]`;
+  return [factNames[field], `${text}${proofText}`];
+}
+
+function shownValues(values: PersonValues): ReadonlyMap<string, string> {
+  const { facts, isDeceased, name, parentageProof, sex } = values;
+  const parentage = parentageProof == null ? '' : proofNames[parentageProof];
+  const shown = [
+    name == null ? [] : [[treeChangesTexts.name, name] as const],
+    Object.hasOwn(values, 'sex')
+      ? [[treeChangesTexts.sex, sex == null ? '' : treeChangesTexts.sexes[sex]] as const]
+      : [],
+    factFields.flatMap((field) => (facts[field] == null ? [] : [shownFact(field, facts[field])])),
+    isDeceased === true ? [[factNames[FactField.DEATH], treeChangesTexts.dead] as const] : [],
+    Object.hasOwn(values, 'parentageProof')
+      ? [[treeChangesTexts.parentage, parentage] as const]
+      : [],
+  ];
+  return new Map(shown.flat());
+}
+
+export type HistoryLine = { after: string; before: string; label: string };
+
+export type HistoryRow = RowState & ShownRow;
+
+type RowState = { isUndone: boolean };
+
+type ShownRow = {
+  authorName: string;
+  createdAt: string;
+  id: string;
+  lines: ReadonlyArray<HistoryLine>;
+  personId: string | null;
+  suggestedBy: string;
+  title: string;
+};

@@ -14,6 +14,8 @@ export const monthNames = [
   'novembro',
   'dezembro',
 ] as const;
+const TOLD_BIRTHDAY_PATTERN =
+  /^Aniversário: (?<date>\d{2}\/\d{2}(?:\/\d{4})?)(?: \(ano não informado\))?\.$/u;
 export const birthdaysCopy = {
   add: 'Adicionar',
   cancel: 'Cancelar',
@@ -100,4 +102,8 @@ function dayCountText(dayCount: number): string {
 
 function monthCountText(monthCount: number): string {
   return monthCount === 1 ? `${monthCount} mês` : `${monthCount} meses`;
+}
+
+export function toldBirthday(message: string): string | null {
+  return TOLD_BIRTHDAY_PATTERN.exec(message.trim())?.groups?.date ?? null;
 }

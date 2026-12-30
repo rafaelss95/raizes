@@ -51,19 +51,23 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `GET /api/own-suggestions`         | Signed in          | Lists what the visitor sent, with the answers             |
 | `GET /api/research`                | Administrator      | Lists what was found and waits for the tree               |
 | `GET /api/sugestoes`               | Administrator      | Lists the suggestions, the newest first                   |
+| `GET /api/tree-changes`            | Signed in          | Lists the changes that are in the tree                    |
+| `GET /api/tree-history`            | Administrator      | Lists every change, also the undone ones                  |
 | `PATCH /api/sugestoes/<id>`        | Administrator      | Answers a suggestion, or asks who sent it                 |
+| `PATCH /api/tree-changes/<id>`     | Administrator      | Undoes a change, or puts it back                          |
 | `POST /api/anexos`                 | Signed in, limited | Stores a photo or a PDF of up to 10 MB                    |
 | `POST /api/notifications/read`     | Signed in          | Marks a notification as read or unread                    |
 | `POST /api/notifications/read-all` | Signed in          | Marks the listed notifications as read                    |
 | `POST /api/own-suggestions/<id>`   | Signed in, limited | Replies to the question about a suggestion                |
 | `POST /api/research/<mystery>`     | Administrator      | Stores what was found for a mystery                       |
 | `POST /api/sugestoes`              | Signed in, limited | Stores a suggestion, at most 10 in ten minutes            |
+| `POST /api/tree-changes`           | Administrator      | Changes the tree, also from an approved suggestion        |
 
 An administrator is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
 
 ## Suggestions and notifications
 
-An administrator reviews the suggestions in the page, and whoever sent one follows it there. An answer never changes the tree, because the family data is encrypted in this repository and enters the site with the build. An approved suggestion waits until someone changes `data/family.json`, and then the administrator marks it as added.
+An administrator reviews the suggestions in the page, and whoever sent one follows it there. Approving one opens the person with the words of the suggestion already in the form, and saving puts the change in the tree and answers the sender. An administrator can also approve without a change. The suggestion then waits, and the administrator puts it in the tree later or marks it as added.
 
 The bell shows two kinds of news:
 
@@ -75,6 +79,19 @@ Workers KV has no transactions, and the last write to a key wins. So two people 
 Marking all as read is also a new key, with everything read until that moment, and it deletes the older keys it replaces. The page counts the moment of each choice by the clock of the server. This keeps every change without a Durable Object or a database.
 
 The page asks for news when it opens, when the visitor opens the bell or comes back to the page after a minute, and every five minutes. A change takes up to about a minute to reach every location.
+
+## Tree changes
+
+`data/family.json` stays the base of the tree. What an administrator changes in the page is a list of changes in Workers KV, and the page applies them over the built family when it opens. So a change shows up without a build, nothing about the family enters this repository, and every part of the page reads the changed family: the views, the map, the mysteries, the bell, and the book.
+
+- A change edits a person, adds a relative, or takes a hypothesis out of the list. Undoing one and putting it back are new changes, so the history keeps every step, with who made it and when.
+- Each change is a new key, `tree-change:<id>`, that is never written again. The key `tree-changes` holds all of them for a quick read. Each save and each visit to the history rebuild it from the separate keys, so two saves at the same time lose nothing.
+- An edit also keeps the value that `data/family.json` had at that moment. When the file has another value later, the file wins and that part of the edit stops counting.
+- A guest never receives the list. The Worker applies the changes, reduces the family with `source/client/guest/guest-family.ts`, and keeps that page in `guest-family:<digest>` for 30 days. When it cannot do so, it answers with an error instead of the whole family.
+
+Someone who brings the changes into `data/family.json` keeps the `id` of each person who was added in the page, `added-<uuid>`. The added person in the file then takes the place of the change, and nobody appears twice.
+
+Files sent with a suggestion do not enter the sources on their own. A new city shows up in the person and stays off the map until `places` has its position.
 
 ## Family dates
 
@@ -117,7 +134,7 @@ The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, 
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `mysteries`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `mysteries`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `history`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
 The map writes what it shows under names of its own: `era` for the years, `place` for one place, `route` for the path of one person, and `places` and `off-map` for its two lists. A place needs an entry in `places` of `data/family.json`, with its position, before the map can show it. A city that has none leaves its events off the map.
 
@@ -143,7 +160,9 @@ Each e-mail enters as family or as a guest. An administrator is always family, a
 
 ### What a guest receives
 
-The build writes two pages: `dist/index.html` for the family and `dist/guest/index.html` for guests, which `source/client/guest/guest-family.ts` reduces before anything is written. The Worker gives a guest only the second page, the scripts, styles, and icons, and the pictures of documents that `source/client/guest/open-documents.ts` lists. Every other file answers 404, and every route of the API but `GET /api/access` answers 403.
+The build writes two pages: `dist/index.html` for the family and `dist/guest/index.html` for guests, which `source/client/guest/guest-family.ts` reduces before anything is written. With changes in the tree, the Worker reduces the changed family in the same way.
+
+The Worker gives a guest only the second page, the scripts, styles, and icons, and the pictures of documents that `source/client/guest/open-documents.ts` lists. Every other file answers 404, and every route of the API but `GET /api/access` answers 403.
 
 - Someone alive appears with the name and the place in the tree, and nothing else.
 - A text about someone who died is left out when it names someone alive, a person outside the tree in a recent generation, or a personal number.

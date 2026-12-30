@@ -11,7 +11,7 @@ const HEXADECIMAL_BASE_NUMBER = 16;
 const RATE_KEY_LENGTH = 24;
 const RATE_WINDOW_IN_MILLISECONDS = 600_000;
 
-async function digestOf(text: string): Promise<string> {
+export async function digestOf(text: string): Promise<string> {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(bytes)]
     .map((byte) => byte.toString(HEXADECIMAL_BASE_NUMBER).padStart(BYTE_TEXT_LENGTH, '0'))
