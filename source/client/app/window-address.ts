@@ -3,6 +3,7 @@ import { WindowName } from '#source/client/app/open-windows';
 import { family, isGuest, isKnownPerson } from '#source/client/family/family-store';
 
 const PAIR_LENGTH = 2;
+const ACCESS_SCREEN_PATTERN = /^(?:|new|[\da-f]{12})$/u;
 const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
 export const VALUE_SEPARATOR = ',';
 const familyWindows = new Set([
@@ -24,6 +25,7 @@ const names = new Map<string, WindowName>([
   ...Object.values(WindowName).map((name) => [name, name] as const),
 ]);
 const checks = new Map<WindowName, ValueCheck>([
+  [WindowName.ACCESS, (value): boolean => ACCESS_SCREEN_PATTERN.test(value)],
   [WindowName.DOCUMENT, (value): boolean => family().documents.some(({ id }) => id === value)],
   [WindowName.EDIT, isOptionalPerson],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],

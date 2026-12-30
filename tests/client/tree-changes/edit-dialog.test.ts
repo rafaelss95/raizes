@@ -75,7 +75,7 @@ function write(name: string, value: string): void {
 
 test('changes the person at once, and takes it back from the notice', async () => {
   await open('grandfather');
-  expect(controlOf('edit-head').textContent).toBe('Gil Lago Filho');
+  expect(controlOf('edit-head').textContent).toContain('Gil Lago Filho');
   write('edit-birth-date', '05/03/1931');
   write('edit-birth-place', 'Porto/SP');
   write('edit-notes', 'One note\n\nAnother note');
@@ -245,7 +245,7 @@ test('asks who a general suggestion is about', async () => {
   await approve({ mensagem: 'A cousin is missing.', tipo: 'geral' });
   expect(controlsMatching('[data-element="edit-form"]')).toHaveLength(0);
   choose('edit-person', 'aunt');
-  expect(controlOf('edit-head').textContent).toBe('Eva do Bosque');
+  expect(controlOf('edit-head').textContent).toContain('Eva do Bosque');
   expect(controlsMatching('[data-element="edit-relation"]')).toHaveLength(1);
 });
 
@@ -265,7 +265,7 @@ test('takes the hypothesis out of the list when its answer enters the tree', asy
     mensagem: 'Yes, he is.',
     tipo: 'hipotese',
   });
-  expect(controlOf('edit-head').textContent).toBe('Gil Lago Filho');
+  expect(controlOf('edit-head').textContent).toContain('Gil Lago Filho');
   write('edit-notes', 'He is.');
   Object.assign(controlOf('edit-hypothesis'), { checked: true });
   await send();

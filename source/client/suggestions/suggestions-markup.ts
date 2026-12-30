@@ -5,6 +5,7 @@ import type {
   SentFile,
   ShownEvent,
 } from '#source/client/suggestions/suggestions-client';
+import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { findPerson, personOf } from '#source/client/family/family-store';
 import { initials } from '#source/client/family/names';
@@ -179,7 +180,7 @@ export function tabsHtml(
 
 export function titleHtml(isReviewer: boolean): string {
   const text = isReviewer ? suggestionsTexts.received : suggestionsTexts.sent;
-  return `<h2 id="suggestions-title">${text}</h2>`;
+  return `<h2 id="suggestions-title">${text}</h2>${isReviewer ? adminBadgeHtml() : ''}`;
 }
 
 function actionHtml(status: SuggestionStatus, text: string, isPrimary = false): string {

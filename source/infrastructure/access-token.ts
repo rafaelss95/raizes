@@ -71,14 +71,16 @@ function visitorFrom(
 ): SignedVisitor | null {
   const audience = payload.aud;
   const audiences = Array.isArray(audience) ? audience : [audience];
-  const expiry = payload.exp;
-  const { email, iat } = payload;
-  const isCurrent =
-    typeof expiry === 'number' && expiry * SECOND_IN_MILLISECONDS > nowInMilliseconds;
+  const { email } = payload;
+  const endsAt = instantFrom(payload.exp);
   const isForThisApp = audiences.includes(settings.audience) && payload.iss === settings.teamDomain;
-  return isCurrent && isForThisApp && typeof email === 'string'
-    ? { email, signedInAt: typeof iat === 'number' ? iat * SECOND_IN_MILLISECONDS : 0 }
+  return endsAt > nowInMilliseconds && isForThisApp && typeof email === 'string'
+    ? { email, endsAt, signedInAt: instantFrom(payload.iat) }
     : null;
+}
+
+export function instantFrom(seconds: unknown): number {
+  return typeof seconds === 'number' ? seconds * SECOND_IN_MILLISECONDS : 0;
 }
 
 async function verifySignature(
@@ -139,7 +141,7 @@ type KeyFinder = (keyIdentifier: unknown) => Promise<JsonWebKeyWithIdentifier | 
 
 type KeyIdentity = { kid: string };
 
-export type SignedVisitor = { email: string; signedInAt: number };
+export type SignedVisitor = { email: string; endsAt: number; signedInAt: number };
 
 type TokenParts = {
   keyIdentifier: unknown;

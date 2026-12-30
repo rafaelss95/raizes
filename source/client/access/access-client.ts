@@ -1,3 +1,4 @@
+import { setAdministratorRole } from '#source/client/access/admin-badge';
 import { callApi, jsonOptions, textOrNull } from '#source/client/app/api-client';
 import { accessTexts } from '#source/client/texts/access-texts';
 import { AccessKind, accessKindOrNull } from '#source/infrastructure/access-kind';
@@ -35,7 +36,14 @@ export async function loadVisitor(): Promise<Visitor> {
 
 export async function loadRole(): Promise<RoleAnswer> {
   const { body, failure } = await callApi(ACCESS_PATH);
-  return { failure, isAdministrator: valueAt(body, 'canManageAccess') === true };
+  const isAdministrator = valueAt(body, 'canManageAccess') === true;
+  if (failure == null) {
+    setAdministratorRole({
+      isAdministrator,
+      isSole: valueAt(body, 'isSoleAdministrator') === true,
+    });
+  }
+  return { failure, isAdministrator };
 }
 
 export async function allowEmail(email: string, access: NewAccess): Promise<AllowedAnswer> {
@@ -69,9 +77,13 @@ function accessEmails(entry: unknown): ReadonlyArray<AccessEmail> {
           addedBy: textOrNull(valueAt(entry, 'addedBy')),
           email,
           expiresAt: textOrNull(valueAt(entry, 'expiresAt')),
+          id: textOrNull(valueAt(entry, 'id')) ?? '',
           isAdministrator: valueAt(entry, 'isAdministrator') === true,
+          isOnline: valueAt(entry, 'isOnline') === true,
           kind: accessKindOrNull(valueAt(entry, 'kind')) ?? AccessKind.FAMILY,
+          lastSeenAt: textOrNull(valueAt(entry, 'lastSeenAt')),
           personId: textOrNull(valueAt(entry, 'personId')),
+          sessionEndsAt: textOrNull(valueAt(entry, 'sessionEndsAt')),
         },
       ];
 }
@@ -85,9 +97,13 @@ export type AccessEmail = {
   addedBy: string | null;
   email: string;
   expiresAt: string | null;
+  id: string;
   isAdministrator: boolean;
+  isOnline: boolean;
   kind: AccessKind;
+  lastSeenAt: string | null;
   personId: string | null;
+  sessionEndsAt: string | null;
 };
 
 type AccessList = { emails: ReadonlyArray<AccessEmail>; failure: string | null };

@@ -1,3 +1,4 @@
+import type { SignedVisitor } from '#source/infrastructure/access-token';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
@@ -7,6 +8,7 @@ import {
   blockEmail,
   changeEmail,
   isAccessAdministrator,
+  isSoleAdministrator,
   linkedPersonId,
   listAccessEmails,
 } from '#source/infrastructure/access-emails';
@@ -37,6 +39,7 @@ import {
   markTreeChange,
   receiveTreeChange,
 } from '#source/infrastructure/tree-changes';
+import { recordVisit } from '#source/infrastructure/visits';
 import {
   ATTACHMENTS_PATH,
   EMAIL_NEWS_PATH,
@@ -59,16 +62,22 @@ export async function handleApiRequest(
   environment: Environment,
   request: Request,
   pathname: string,
-  { email, kind, signedInAt }: AllowedPerson,
+  person: AllowedPerson,
 ): Promise<Response> {
+  const { email, kind, signedInAt } = person;
+  const route = `${request.method} ${pathname}`;
+  if (route === `GET ${ACCESS_PATH}`) {
+    await recordVisit(environment, person);
+  }
   if (isGuestKind(kind)) {
     return handleGuest(request, pathname, signedInAt);
   }
   const isAdministrator = isAccessAdministrator(environment, email);
-  switch (`${request.method} ${pathname}`) {
+  switch (route) {
     case `GET ${ACCESS_PATH}`:
       return successResponse({
         canManageAccess: isAdministrator,
+        isSoleAdministrator: isSoleAdministrator(environment, email),
         kind,
         personId: await linkedPersonId(environment, email),
       });
@@ -233,6 +242,8 @@ function handleTree(
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
 
-export type AllowedPerson = { email: string; kind: AccessKind; signedInAt: number };
+type AccessRole = { kind: AccessKind };
+
+export type AllowedPerson = AccessRole & SignedVisitor;
 
 type TreeRoute = { email: string; id: string; route: string };

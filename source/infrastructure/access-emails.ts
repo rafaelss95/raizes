@@ -1,8 +1,10 @@
-import type { SentAccess } from '#source/infrastructure/access-kind';
+import type { SentAccess, StoredAccess } from '#source/infrastructure/access-kind';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import type { JsonRecord } from '#source/infrastructure/json-values';
+import type { Presence } from '#source/infrastructure/visits';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
+import { digestOf } from '#source/infrastructure/access';
 import {
   AccessKind,
   isGuestKind,
@@ -15,13 +17,16 @@ import { cleanText, isRecord, parsedJson, valueAt } from '#source/infrastructure
 import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
 import { storedKeys } from '#source/infrastructure/stored-keys';
+import { forgetVisit, presenceOf } from '#source/infrastructure/visits';
 import { KeyPrefix } from '#source/infrastructure/wire-format';
 
 const ADMINISTRATOR_SEPARATOR = ',';
 const DATE_LENGTH = 40;
 const EMAIL_LENGTH = 254;
+const ID_LENGTH = 12;
 const UNREADABLE_TERM = '1970-01-01T00:00:00.000Z';
 const PERSON_ID_LENGTH = 80;
+const familyAccess: StoredAccess = { expiresAt: null, hasEnded: false, kind: AccessKind.FAMILY };
 
 function accessAdministrators(environment: Environment): ReadonlyArray<string> {
   const emails = new Set<string>();
@@ -38,6 +43,11 @@ function accessAdministrators(environment: Environment): ReadonlyArray<string> {
 
 export function isAccessAdministrator(environment: Environment, email: string): boolean {
   return accessAdministrators(environment).includes(email);
+}
+
+export function isSoleAdministrator(environment: Environment, email: string): boolean {
+  const [first, second] = accessAdministrators(environment);
+  return first === email && second == null;
 }
 
 export async function accessKindOf(
@@ -57,15 +67,7 @@ export async function accessKindOf(
 
 export async function listAccessEmails(environment: Environment): Promise<Response> {
   const administrators = await Promise.all(
-    accessAdministrators(environment).map(async (email) => ({
-      addedAt: null,
-      addedBy: null,
-      email,
-      expiresAt: null,
-      isAdministrator: true,
-      kind: AccessKind.FAMILY,
-      personId: await linkedPersonId(environment, email),
-    })),
+    accessAdministrators(environment).map((email) => administratorEntry(environment, email)),
   );
   const listed = await listedEmails(environment);
   const others = listed.filter(({ email }) => !isAccessAdministrator(environment, email));
@@ -84,10 +86,11 @@ export async function allowEmail(
   }
   const access = requiredAccess(body);
   const entry = { addedAt: new Date().toISOString(), addedBy: administrator, ...access };
-  const isGuest = isGuestKind(access.kind);
-  const personId = await storeLink(environment, email, isGuest ? null : valueAt(body, 'personId'));
+  const sentId = isGuestKind(access.kind) ? null : valueAt(body, 'personId');
+  await requireFreePerson(environment, email, sentId);
+  const personId = await storeLink(environment, email, sentId);
   await environment.SUGESTOES.put(`${KeyPrefix.ACCESS}${email}`, JSON.stringify(entry));
-  return successResponse({ email, ...access, personId });
+  return successResponse({ email, id: await idFor(email), ...access, personId });
 }
 
 export async function blockEmail(environment: Environment, text: string): Promise<Response> {
@@ -98,6 +101,7 @@ export async function blockEmail(environment: Environment, text: string): Promis
   await environment.SUGESTOES.delete(`${KeyPrefix.ACCESS}${email}`);
   await environment.SUGESTOES.delete(`${KeyPrefix.ACCESS_PERSON}${email}`);
   await environment.SUGESTOES.delete(`${KeyPrefix.EMAIL_NEWS_TOLD}${email}`);
+  await forgetVisit(environment, email);
   return successResponse({ email });
 }
 
@@ -130,6 +134,20 @@ export async function familyMembers(
         personId: await linkedPersonId(environment, email),
       })),
   );
+}
+
+async function administratorEntry(environment: Environment, email: string): Promise<AccessEmail> {
+  return {
+    addedAt: null,
+    addedBy: null,
+    email,
+    expiresAt: null,
+    id: await idFor(email),
+    isAdministrator: true,
+    kind: AccessKind.FAMILY,
+    personId: await linkedPersonId(environment, email),
+    ...(await presenceOf(environment, email, familyAccess)),
+  };
 }
 
 async function changeAccess(
@@ -168,8 +186,14 @@ async function linkPerson(
   if (!isUnlink && !isPersonId) {
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
   }
+  await requireFreePerson(environment, email, sentId);
   const personId = await storeLink(environment, email, sentId);
   return successResponse({ email, personId });
+}
+
+async function idFor(email: string): Promise<string> {
+  const digest = await digestOf(email);
+  return digest.slice(0, ID_LENGTH);
 }
 
 export function linkedPersonId(environment: Environment, email: string): Promise<string | null> {
@@ -180,25 +204,28 @@ async function isListed(environment: Environment, email: string): Promise<boolea
   return (await environment.SUGESTOES.get(`${KeyPrefix.ACCESS}${email}`)) != null;
 }
 
+async function listedEmail(environment: Environment, name: string): Promise<AccessEmail> {
+  const email = name.slice(KeyPrefix.ACCESS.length);
+  const text = await environment.SUGESTOES.get(name);
+  const entry = parsedJson(text);
+  const access = storedAccess(text);
+  const { expiresAt, hasEnded, kind } = access;
+  return {
+    addedAt: cleanText(valueAt(entry, 'addedAt'), DATE_LENGTH),
+    addedBy: cleanText(valueAt(entry, 'addedBy'), EMAIL_LENGTH),
+    email,
+    expiresAt: hasEnded ? (expiresAt ?? UNREADABLE_TERM) : expiresAt,
+    id: await idFor(email),
+    isAdministrator: false,
+    kind,
+    personId: await linkedPersonId(environment, email),
+    ...(await presenceOf(environment, email, access)),
+  };
+}
+
 async function listedEmails(environment: Environment): Promise<ReadonlyArray<AccessEmail>> {
   const keys = await storedKeys(environment, KeyPrefix.ACCESS);
-  return Promise.all(
-    keys.map(async ({ name }) => {
-      const email = name.slice(KeyPrefix.ACCESS.length);
-      const text = await environment.SUGESTOES.get(name);
-      const entry = parsedJson(text);
-      const { expiresAt, hasEnded, kind } = storedAccess(text);
-      return {
-        addedAt: cleanText(valueAt(entry, 'addedAt'), DATE_LENGTH),
-        addedBy: cleanText(valueAt(entry, 'addedBy'), EMAIL_LENGTH),
-        email,
-        expiresAt: hasEnded ? (expiresAt ?? UNREADABLE_TERM) : expiresAt,
-        isAdministrator: false,
-        kind,
-        personId: await linkedPersonId(environment, email),
-      };
-    }),
-  );
+  return Promise.all(keys.map(({ name }) => listedEmail(environment, name)));
 }
 
 function requiredAccess(body: unknown): SentAccess {
@@ -217,6 +244,18 @@ function requiredEmail(text: string): string {
   return email;
 }
 
+async function requireFreePerson(
+  environment: Environment,
+  email: string,
+  sentId: unknown,
+): Promise<void> {
+  const others = accessAdministrators(environment).filter((other) => other !== email);
+  const taken = await Promise.all(others.map((other) => linkedPersonId(environment, other)));
+  if (sentId != null && taken.some((personId) => personId === sentId)) {
+    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.administratorPerson);
+  }
+}
+
 async function storeLink(
   environment: Environment,
   email: string,
@@ -232,7 +271,7 @@ async function storeLink(
   return personId;
 }
 
-type AccessEmail = AccessFields & JsonRecord;
+type AccessEmail = AccessFields & JsonRecord & Presence;
 
 type AccessFields = { email: string; kind: AccessKind };
 

@@ -3,6 +3,7 @@ import { copy } from '#source/copy';
 export enum KeyPrefix {
   ACCESS = 'acesso:',
   ACCESS_PERSON = 'acesso-pessoa:',
+  ACCESS_VISIT = 'access-visit:',
   ATTACHMENT = 'anexo:',
   EMAIL_NEWS_CHOICE = 'email-news-choice:',
   EMAIL_NEWS_TOLD = 'email-news-told:',

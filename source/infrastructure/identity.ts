@@ -6,13 +6,16 @@ import type {
 } from '#source/infrastructure/access-token';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { AccessKeysError } from '#source/errors/access-keys-error';
-import { accessVerifier } from '#source/infrastructure/access-token';
+import { accessVerifier, instantFrom } from '#source/infrastructure/access-token';
 import { normalizedEmail } from '#source/infrastructure/email';
+import { logFailure } from '#source/infrastructure/failure-log';
 import { parsedJson, valueAt } from '#source/infrastructure/json-values';
 
 const ACCESS_HEADER = 'cf-access-jwt-assertion';
 const DEVELOPMENT_MODE = 'development';
+const DEVELOPMENT_SESSION_IN_MILLISECONDS = 86_400_000;
 const KEY_FETCH_TIMEOUT_IN_MILLISECONDS = 5000;
+const knownSignIns = new Map<string, KnownSignIn>();
 const localHosts = new Set(['127.0.0.1', 'localhost']);
 const verifiers = new Map<string, AccessVerifier>();
 
@@ -40,13 +43,35 @@ export function keyFetcher(fetcher: typeof fetch): KeyFetcher {
   };
 }
 
+export async function lastSignIn(
+  environment: Environment,
+  request: Request,
+  { email, signedInAt }: SignedVisitor,
+): Promise<number> {
+  const token = request.headers.get(ACCESS_HEADER);
+  if (token == null || environment.AUTHENTICATION_MODE === DEVELOPMENT_MODE) {
+    return signedInAt;
+  }
+  const known = knownSignIns.get(email);
+  if (known?.token === token) {
+    return known.signedInAt;
+  }
+  const instant = await identityInstant(environment, token);
+  if (instant === 0) {
+    return signedInAt;
+  }
+  const first = Math.min(signedInAt, instant);
+  knownSignIns.set(email, { signedInAt: first, token });
+  return first;
+}
+
 export async function signedVisitor(
   environment: Environment,
   request: Request,
 ): Promise<SignedVisitor | null> {
   if (environment.AUTHENTICATION_MODE === DEVELOPMENT_MODE) {
     return localHosts.has(new URL(request.url).hostname)
-      ? visitorOf(environment.DEVELOPMENT_EMAIL ?? '', Date.now())
+      ? developmentVisitor(environment.DEVELOPMENT_EMAIL ?? '')
       : null;
   }
   const token = request.headers.get(ACCESS_HEADER);
@@ -54,7 +79,30 @@ export async function signedVisitor(
     return null;
   }
   const visitor = await verifierFor(environment)(token);
-  return visitor == null ? null : visitorOf(visitor.email, visitor.signedInAt);
+  const email = normalizedEmail(visitor?.email ?? '');
+  return visitor == null || email == null ? null : { ...visitor, email };
+}
+
+function developmentVisitor(text: string): SignedVisitor | null {
+  const email = normalizedEmail(text);
+  const signedInAt = Date.now();
+  const endsAt = signedInAt + DEVELOPMENT_SESSION_IN_MILLISECONDS;
+  return email == null ? null : { email, endsAt, signedInAt };
+}
+
+async function identityInstant(environment: Environment, token: string): Promise<number> {
+  try {
+    const address = `${environment.ACCESS_TEAM_DOMAIN ?? ''}/cdn-cgi/access/get-identity`;
+    const response = await fetch(address, {
+      headers: { cookie: `CF_Authorization=${token}` },
+      signal: AbortSignal.timeout(KEY_FETCH_TIMEOUT_IN_MILLISECONDS),
+    });
+    const identity = parsedJson(await response.text());
+    return response.ok ? instantFrom(valueAt(identity, 'iat')) : 0;
+  } catch (error) {
+    logFailure(error);
+    return 0;
+  }
 }
 
 function isIdentifiedKey(key: unknown): key is JsonWebKeyWithIdentifier {
@@ -80,7 +128,4 @@ function verifierFor(environment: Environment): AccessVerifier {
   return built;
 }
 
-function visitorOf(text: string, signedInAt: number): SignedVisitor | null {
-  const email = normalizedEmail(text);
-  return email == null ? null : { email, signedInAt };
-}
+type KnownSignIn = { signedInAt: number; token: string };

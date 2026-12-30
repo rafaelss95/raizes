@@ -20,11 +20,11 @@ const TEAM_DOMAIN = 'https://guest-session.test';
 const keys = await signingKeys();
 
 beforeEach(() => {
-  vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ keys: [keys.publicKey] }));
+  vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ keys: [keys.publicKey] })));
 });
 
 afterEach(() => {
-  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 async function visit(email: string, path: string, minutesAgo: number | null): Promise<Response> {

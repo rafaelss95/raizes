@@ -84,7 +84,7 @@ test('asks who sent a suggestion, reads the answer, and approves it', async () =
   const store = await storeWithSuggestion();
   await openAs(ADMINISTRATOR_EMAIL, store);
   expect(bodyText()).toContain(MESSAGE);
-  expect(controlOf('suggestions-head').textContent).toBe(suggestionsTexts.received);
+  expect(controlOf('suggestions-head').textContent).toContain(suggestionsTexts.received);
   press('[data-suggestion]');
   expect(bodyText()).toContain('n. 01/02/1930');
   expect(bodyText()).toContain('03/04/1999');
