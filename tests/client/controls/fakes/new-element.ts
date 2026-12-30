@@ -11,7 +11,7 @@ export function newElement(
     case 'canvas':
       return new FakeCanvas(tag, attributes);
     case 'option':
-      return new FakeOption('', attributes.get('value'));
+      return new FakeOption('', attributes.get('value'), attributes.has('selected'));
     case 'select':
       return new FakeSelect(attributes);
   }

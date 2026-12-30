@@ -13,6 +13,10 @@
 /documents/*
   Cache-Control: private, no-cache
 
+/guest/
+  Cache-Control: private, no-cache
+  Content-Type: text/html; charset=utf-8
+
 /icons/*
   Cache-Control: public, max-age=86400
 

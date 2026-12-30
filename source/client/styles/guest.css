@@ -1,0 +1,7 @@
+:root[data-access='guest'] [data-family-only] {
+  display: none;
+}
+
+:root[data-access='guest'] [data-suggest] {
+  pointer-events: none;
+}

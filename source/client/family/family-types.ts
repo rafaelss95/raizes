@@ -53,6 +53,7 @@ export type Family = {
   documents: ReadonlyArray<FamilyDocument>;
   hypotheses: ReadonlyArray<Hypothesis>;
   indexedRecordYear: string;
+  isGuest?: boolean;
   mapAreas: Readonly<Record<string, ReadonlyArray<string>>>;
   mapReferences: ReadonlyArray<MapReference>;
   meetings: ReadonlyArray<Meeting>;

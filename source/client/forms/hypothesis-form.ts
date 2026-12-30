@@ -11,6 +11,7 @@ import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { confirmDiscard, rememberFormValues } from '#source/client/dialogs/discard-confirmation';
 import { hideHypotheses, returnToHypotheses } from '#source/client/dialogs/list-dialogs';
 import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
+import { isGuest } from '#source/client/family/family-store';
 import { listenToFormDialog } from '#source/client/forms/form-dialog';
 import { showFormError, showFormStatus } from '#source/client/forms/form-status';
 import {
@@ -33,7 +34,7 @@ export function startHypothesisForm(): void {
   const rows = [
     ...document.querySelectorAll<HTMLElement>('[data-element="hypotheses-modal"] .row'),
   ];
-  for (const row of rows) {
+  for (const row of isGuest() ? [] : rows) {
     addReviewButton(row, hypothesisOf(row));
   }
   actionField().addEventListener('change', syncDetailLabel);

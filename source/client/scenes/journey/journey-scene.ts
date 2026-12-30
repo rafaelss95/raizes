@@ -5,6 +5,7 @@ import type {
   PeopleByPlace,
 } from '#source/client/scenes/journey/journey-types';
 import { isViewer } from '#source/client/app/viewer';
+import { isGuest } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
 import {
   hasOrigin,
@@ -28,6 +29,7 @@ import {
   partialEndingSentence,
   partialEndingTitle,
   summarySentence,
+  touchInvitation,
   unknownEndingSentence,
   unknownEndingTitle,
 } from '#source/client/texts/journey-texts';
@@ -91,7 +93,7 @@ function journeyEnding(id: string, lines: JourneyLines, placeCount: number): Jou
   }
   if (!hasOrigin(id)) {
     return {
-      sentence: partialEndingSentence(who),
+      sentence: isGuest() ? touchInvitation() : partialEndingSentence(who),
       title: partialEndingTitle(placeOf(originPlaceId(nearestId))),
     };
   }

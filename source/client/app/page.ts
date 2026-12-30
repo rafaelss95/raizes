@@ -7,12 +7,14 @@ import { addressOf, addressState, shownAddress } from '#source/client/app/page-a
 import { highlightView, render } from '#source/client/app/render';
 import { hasChosenStart, loadStartPerson } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';
+import { setViewer } from '#source/client/app/viewer';
 import { startContextMenu } from '#source/client/context-menu/context-menu';
+import { hideHelpTooltip } from '#source/client/controls/help-tooltips';
 import { startControls } from '#source/client/controls/start-controls';
 import { isScrollLocked } from '#source/client/dialogs/scroll-lock';
 import { startDates } from '#source/client/family-dates/dates-dialog';
 import { familyOrNull } from '#source/client/family/family-file';
-import { setFamily } from '#source/client/family/family-store';
+import { isGuest, setFamily } from '#source/client/family/family-store';
 import { startKinshipDialog } from '#source/client/kinship-dialog/kinship-dialog';
 import { startFallingLeaves } from '#source/client/motion/falling-leaves';
 import { startNotifications } from '#source/client/notifications/notifications-dialog';
@@ -57,6 +59,20 @@ function applyAddress(): AddressPerson {
   return { hasDetails, personId };
 }
 
+function closeFamilyActions(): void {
+  if (isGuest()) {
+    registerPageActions({
+      openBook: ignorePress,
+      openSuggestion: ignorePress,
+      openSuggestions: ignorePress,
+    });
+  }
+}
+
+function ignorePress(): void {
+  hideHelpTooltip();
+}
+
 function loadFamily(linkedPersonId: string | null): void {
   const family = familyOrNull(elementOf('family-data', HTMLScriptElement).text);
   if (family == null) {
@@ -64,6 +80,9 @@ function loadFamily(linkedPersonId: string | null): void {
   }
   setFamily(family);
   loadStartPerson(location.hostname, linkedPersonId);
+  if (isGuest()) {
+    setViewer(null);
+  }
 }
 
 function openAddressPerson({ hasDetails, personId }: AddressPerson): void {
@@ -81,7 +100,7 @@ function openFirstScreen(person: AddressPerson): void {
   if (person.personId != null || windows.size > 0) {
     openAddressPerson(person);
     showWindows(windows);
-  } else if (!hasChosenStart()) {
+  } else if (!hasChosenStart() && !isGuest()) {
     pageAction('openStartPicker')();
   } else if (storedText(StorageKey.OPENING) == null) {
     pageAction('showOpening')(pageAction('showHint'));
@@ -155,7 +174,9 @@ export function startPage(linkedPersonId: string | null = null): void {
   startDates();
   startBook();
   startResearch();
-  startNotifications();
+  if (!isGuest()) {
+    startNotifications();
+  }
   startSuggestions();
   startOpening();
   startDocuments();
@@ -167,6 +188,7 @@ export function startPage(linkedPersonId: string | null = null): void {
   startContextMenu();
   const person = applyAddress();
   startControls();
+  closeFamilyActions();
   startAddress(showAddress);
   readAddress(() => {
     applyViewLayout();

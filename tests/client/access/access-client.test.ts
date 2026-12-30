@@ -3,6 +3,7 @@ import {
   allowEmail,
   blockEmail,
   canManageAccess,
+  changeAccess,
   linkPerson,
   loadAccessEmails,
   loadLinkedPersonId,
@@ -10,11 +11,13 @@ import {
 import { accessTexts } from '#source/client/texts/access-texts';
 import { apiTexts } from '#source/client/texts/api-texts';
 import { copy } from '#source/copy';
+import { AccessKind } from '#source/infrastructure/access-kind';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
 
 const FRIEND_EMAIL = 'friend+tree@example.test';
+const family = { dayCount: null, kind: AccessKind.FAMILY, personId: null };
 
 function serveAnswer(answer: () => Response): void {
   vi.stubGlobal('fetch', async (): Promise<Response> => {
@@ -29,11 +32,17 @@ afterEach(() => {
 
 test('adds an e-mail to the list and removes it', async () => {
   serveWorker(ADMINISTRATOR_EMAIL);
-  const added = await allowEmail(` ${FRIEND_EMAIL.toUpperCase()} `, 'aunt');
+  const added = await allowEmail(` ${FRIEND_EMAIL.toUpperCase()} `, {
+    ...family,
+    personId: 'aunt',
+  });
   const during = await loadAccessEmails();
   const removalFailure = await blockEmail(FRIEND_EMAIL);
   const after = await loadAccessEmails();
-  expect(added).toStrictEqual({ email: FRIEND_EMAIL, failure: null });
+  expect(added).toMatchObject({
+    entry: { email: FRIEND_EMAIL, expiresAt: null, kind: AccessKind.FAMILY, personId: 'aunt' },
+    failure: null,
+  });
   expect(during.failure).toBeNull();
   expect(during.emails).toMatchObject([
     { addedAt: null, addedBy: null, email: ADMINISTRATOR_EMAIL, isAdministrator: true },
@@ -47,10 +56,23 @@ test('adds an e-mail to the list and removes it', async () => {
   ]);
 });
 
+test('turns an e-mail into a guest with a term, and back into family', async () => {
+  serveWorker(ADMINISTRATOR_EMAIL);
+  const guest = await changeAccess(RELATIVE_EMAIL, { dayCount: 7, kind: AccessKind.GUEST });
+  const during = await loadAccessEmails();
+  const relative = await changeAccess(RELATIVE_EMAIL, { dayCount: null, kind: AccessKind.FAMILY });
+  expect(guest.failure).toBeNull();
+  expect(during.emails.at(-1)).toMatchObject({
+    expiresAt: guest.expiresAt,
+    kind: AccessKind.GUEST,
+  });
+  expect(relative).toStrictEqual({ expiresAt: null, failure: null });
+});
+
 test('tells the reason of the server for a refusal', async () => {
   serveWorker(ADMINISTRATOR_EMAIL);
-  const repeated = await allowEmail(RELATIVE_EMAIL, null);
-  const invalid = await allowEmail('nobody', null);
+  const repeated = await allowEmail(RELATIVE_EMAIL, family);
+  const invalid = await allowEmail('nobody', family);
   expect(repeated.failure).toBe(copy.access.alreadyAllowed);
   expect(invalid.failure).toBe(copy.access.invalidEmail);
   await expect(blockEmail(ADMINISTRATOR_EMAIL)).resolves.toBe(copy.access.administratorStays);
@@ -116,7 +138,15 @@ test('skips an entry without an e-mail', async () => {
   serveAnswer(() => Response.json({ emails: [null, { email: '' }, { email: FRIEND_EMAIL }] }));
   await expect(loadAccessEmails()).resolves.toStrictEqual({
     emails: [
-      { addedAt: null, addedBy: null, email: FRIEND_EMAIL, isAdministrator: false, personId: null },
+      {
+        addedAt: null,
+        addedBy: null,
+        email: FRIEND_EMAIL,
+        expiresAt: null,
+        isAdministrator: false,
+        kind: AccessKind.FAMILY,
+        personId: null,
+      },
     ],
     failure: null,
   });

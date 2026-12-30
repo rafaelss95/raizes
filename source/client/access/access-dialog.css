@@ -1,5 +1,16 @@
 @import '#source/client/access/reset.css';
 @import '#source/client/access/scroll-lock.css';
+@import '#source/client/styles/breakpoints.css';
+
+.access-about {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+
+  @media (--phone) {
+    grid-column: 1 / 3;
+  }
+}
 
 .access-actions {
   display: grid;
@@ -13,12 +24,14 @@
 }
 
 .access-badge {
+  align-items: center;
   background-color: var(--subtle);
   border-radius: var(--radius-8);
   color: var(--accent);
-  flex: none;
-  font-size: var(--font-size-12);
-  padding: var(--space-4) var(--space-8);
+  display: flex;
+  font-size: var(--font-size-13);
+  height: 2.5rem;
+  padding: 0 var(--space-10);
 }
 
 .access-button {
@@ -92,6 +105,7 @@
 }
 
 .access-dialog {
+  --access-columns: minmax(0, 1fr) 8.5rem 14rem 8.5rem;
   --access-shade: rgb(0 0 0 / 45%);
   --font-size-12: 0.75rem;
   --font-size-13: 0.8125rem;
@@ -103,6 +117,7 @@
   --radius-14: 0.875rem;
   --space-4: 0.25rem;
   --space-8: 0.5rem;
+  --space-10: 0.625rem;
   --space-12: 0.75rem;
   --space-16: 1rem;
   background-color: var(--surface);
@@ -115,6 +130,14 @@
   max-width: none;
   overflow: hidden;
   padding: 0;
+
+  @media (--desktop) {
+    --access-input-size: var(--font-size-14);
+  }
+
+  @media (--phone) {
+    --access-input-size: var(--font-size-16);
+  }
 }
 
 .access-dialog::backdrop {
@@ -122,7 +145,7 @@
 }
 
 .access-dialog:not([role='alertdialog']) {
-  width: min(32.5rem, 100% - 1.5rem);
+  width: min(56rem, 100% - 1.5rem);
 }
 
 .access-dialog[aria-busy='true'] {
@@ -135,21 +158,69 @@
 
 .access-entry {
   align-items: center;
-  display: flex;
-  gap: var(--space-12);
-  justify-content: space-between;
-  min-height: 3.5rem;
-  padding: var(--space-8) var(--space-12);
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-12) 0;
+
+  @media (--desktop) {
+    grid-template-columns: var(--access-columns);
+  }
+
+  @media (--phone) {
+    grid-template-columns: 8rem minmax(0, 1fr) auto;
+  }
+}
+
+.access-entry > .access-button {
+  @media (--phone) {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+.access-entry:has(.access-badge) [data-wide] {
+  @media (--phone) {
+    grid-column: 1 / -1;
+  }
 }
 
 .access-entry:not(:first-child) {
   border-top: 0.0625rem solid var(--border-soft);
 }
 
+.access-entry:not(:has(.access-badge)) [data-wide] {
+  @media (--phone) {
+    grid-column: 2 / 4;
+    grid-row: 2;
+  }
+}
+
+.access-field {
+  align-content: end;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.access-field:not([hidden]) {
+  display: grid;
+}
+
 .access-form {
+  align-items: end;
   display: grid;
   gap: var(--space-8);
-  grid-template-columns: minmax(0, 1fr);
+
+  @media (--desktop) {
+    grid-template-columns: var(--access-columns);
+  }
+
+  @media (--phone) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.access-form > .access-note {
+  grid-column: 1 / -1;
 }
 
 .access-head {
@@ -165,11 +236,11 @@
   border-radius: var(--radius-8);
   box-sizing: border-box;
   color: var(--text);
-  flex: 1;
-  font-size: var(--font-size-16);
-  min-height: 2.5rem;
-  min-width: min(12rem, 100%);
-  padding: var(--space-8) var(--space-12);
+  font-size: var(--access-input-size);
+  height: 2.5rem;
+  min-width: 0;
+  padding: 0 var(--space-10);
+  width: 100%;
 }
 
 .access-input::placeholder {
@@ -196,8 +267,6 @@
 }
 
 .access-list {
-  border: 0.0625rem solid var(--border-soft);
-  border-radius: var(--radius-8);
   list-style: none;
   padding: 0;
 }
@@ -209,17 +278,13 @@
   overflow-wrap: anywhere;
 }
 
-.access-person {
-  display: grid;
-  flex: 1;
-  gap: var(--space-4);
+.access-select {
   min-width: 0;
+  position: relative;
 }
 
-.access-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
+.access-select .select-button {
+  height: 2.5rem;
 }
 
 .access-status {

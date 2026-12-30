@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { copy } from '#source/copy';
+import { AccessKind } from '#source/infrastructure/access-kind';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { memoryStore } from '#tests/support/memory-store';
 import { ADMINISTRATOR_EMAIL, callWorker, RELATIVE_EMAIL } from '#tests/support/worker-calls';
@@ -14,13 +15,23 @@ test('tells only an administrator that the access can be managed', async () => {
   const store = memoryStore();
   const manager = await callWorker(store, 'GET', ACCESS_PATH, administrator);
   const relative = await callWorker(store, 'GET', ACCESS_PATH);
-  expect(manager.body).toStrictEqual({ canManageAccess: true, ok: true, personId: null });
-  expect(relative.body).toStrictEqual({ canManageAccess: false, ok: true, personId: null });
+  expect(manager.body).toStrictEqual({
+    canManageAccess: true,
+    kind: AccessKind.FAMILY,
+    ok: true,
+    personId: null,
+  });
+  expect(relative.body).toStrictEqual({
+    canManageAccess: false,
+    kind: AccessKind.FAMILY,
+    ok: true,
+    personId: null,
+  });
 });
 
 test('adds an e-mail, which can enter until it is removed', async () => {
   const store = memoryStore();
-  const body = JSON.stringify({ email: ` ${NEW_EMAIL.toUpperCase()} ` });
+  const body = JSON.stringify({ email: ` ${NEW_EMAIL.toUpperCase()} `, kind: AccessKind.FAMILY });
   const before = await callWorker(store, 'GET', '/', { email: NEW_EMAIL });
   const added = await callWorker(store, 'POST', EMAILS_PATH, { ...administrator, body, headers });
   const during = await callWorker(store, 'GET', '/', { email: NEW_EMAIL });
@@ -28,7 +39,13 @@ test('adds an e-mail, which can enter until it is removed', async () => {
   const path = `${EMAILS_PATH}/${encodeURIComponent(NEW_EMAIL)}`;
   const removed = await callWorker(store, 'DELETE', path, administrator);
   const after = await callWorker(store, 'GET', '/', { email: NEW_EMAIL });
-  expect(added.body).toStrictEqual({ email: NEW_EMAIL, ok: true, personId: null });
+  expect(added.body).toStrictEqual({
+    email: NEW_EMAIL,
+    expiresAt: null,
+    kind: AccessKind.FAMILY,
+    ok: true,
+    personId: null,
+  });
   expect(list.body).toMatchObject({
     emails: [
       { email: ADMINISTRATOR_EMAIL, isAdministrator: true },
@@ -58,7 +75,12 @@ test('tells each person only their own link', async () => {
   await expect(link(ADMINISTRATOR_EMAIL, 'father')).resolves.toBe(HttpStatus.SUCCESS);
   const relative = await callWorker(store, 'GET', ACCESS_PATH);
   const list = await callWorker(store, 'GET', EMAILS_PATH, administrator);
-  expect(relative.body).toStrictEqual({ canManageAccess: false, ok: true, personId: 'aunt' });
+  expect(relative.body).toStrictEqual({
+    canManageAccess: false,
+    kind: AccessKind.FAMILY,
+    ok: true,
+    personId: 'aunt',
+  });
   expect(list.body).toMatchObject({
     emails: [
       { email: ADMINISTRATOR_EMAIL, personId: 'father' },

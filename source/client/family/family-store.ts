@@ -15,6 +15,10 @@ export function findPerson(id: string | null | undefined): Person | null {
   return id == null ? null : (peopleById?.get(id) ?? null);
 }
 
+export function isGuest(): boolean {
+  return family().isGuest === true;
+}
+
 export function isKnownPerson(id: string | null | undefined): id is string {
   return findPerson(id) != null;
 }

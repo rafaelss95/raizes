@@ -18,7 +18,7 @@ import { currentViewerId } from '#source/client/app/viewer';
 import { isHidden } from '#source/client/controls/elements';
 import { showHint } from '#source/client/controls/messages';
 import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
-import { family, findPerson } from '#source/client/family/family-store';
+import { family, findPerson, isGuest } from '#source/client/family/family-store';
 import { comparePeople, isPersonMatch, personRowHtml } from '#source/client/family/people-list';
 import { elementOf } from '#source/client/page/dom';
 import { startPickerCopy, viewerText } from '#source/client/texts/dialogs-texts';
@@ -26,7 +26,7 @@ import { startPickerCopy, viewerText } from '#source/client/texts/dialogs-texts'
 const picker = { isAskingViewer: false };
 
 export function openStartPicker(): void {
-  askFor(currentViewerId() == null);
+  askFor(!isGuest() && currentViewerId() == null);
   const dialog = startDialog();
   dialog.hidden = false;
   openedWindow(WindowName.VIEW_AS);
@@ -63,8 +63,8 @@ function askFor(isAskingViewer: boolean): void {
   elementOf('start-text', HTMLElement).textContent = isAskingViewer
     ? startPickerCopy.whoAreYou
     : startPickerCopy.changePerson;
-  elementOf('start-viewer', HTMLElement).hidden = isAskingViewer;
-  elementOf('start-correction', HTMLElement).hidden = isViewerLinked();
+  elementOf('start-viewer', HTMLElement).hidden = isAskingViewer || isGuest();
+  elementOf('start-correction', HTMLElement).hidden = isViewerLinked() || isGuest();
   elementOf('start-viewer-text', HTMLElement).textContent = viewerText(viewer?.name ?? '');
   searchField().value = '';
   drawPeople();

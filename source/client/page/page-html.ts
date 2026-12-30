@@ -3,6 +3,7 @@ import { FamilySide, Proof } from '#source/client/family/family-types';
 import { escapedHtml } from '#source/client/page/dom';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { MissingTextError } from '#source/errors/missing-text-error';
+import { AccessKind } from '#source/infrastructure/access-kind';
 import {
   MAXIMUM_ATTACHMENT_COUNT,
   MAXIMUM_ATTACHMENT_MEGABYTE_COUNT,
@@ -66,6 +67,7 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
   const sorted = branches.toSorted((one, other) => collator.compare(one.name, other.name));
   return new Map([
     ...texts,
+    ['family.access', family.isGuest === true ? AccessKind.GUEST : AccessKind.FAMILY],
     ['family.brandLabel', family.brandLabel],
     ['family.branchOptions', sorted.map((branch) => branchOptionHtml(branch)).join('')],
     [

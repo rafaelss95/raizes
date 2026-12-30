@@ -10,6 +10,7 @@ import { placeholderPage } from '#source/client/placeholder-page';
 const encryptedContent = Buffer.from('\0GITCRYPT\0secret', 'latin1');
 const closedFiles = [
   { content: Buffer.from('/*\n  X-Robots-Tag: noindex, nofollow\n'), path: '_headers' },
+  { content: Buffer.from(placeholderPage()), path: 'guest/index.html' },
   { content: Buffer.from(placeholderPage()), path: 'index.html' },
   { content: Buffer.from('User-agent: *\nDisallow: /\n'), path: 'robots.txt' },
 ];
@@ -22,6 +23,7 @@ test('reports each file that stops telling search engines to stay away', () => {
   const openFiles = closedFiles.map(({ path }) => ({ content: Buffer.from('open'), path }));
   expect(siteProblems(openFiles)).toHaveLength(closedFiles.length);
   expect(siteProblems([])).toStrictEqual([
+    'guest/index.html is missing',
     '_headers is missing',
     'index.html is missing',
     'robots.txt is missing',

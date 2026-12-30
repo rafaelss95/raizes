@@ -5,11 +5,12 @@ import { hasAdministratorToken, requireAdministrator } from '#source/infrastruct
 import {
   allowEmail,
   blockEmail,
+  changeEmail,
   isAccessAdministrator,
   linkedPersonId,
-  linkPerson,
   listAccessEmails,
 } from '#source/infrastructure/access-emails';
+import { AccessKind, isGuestKind } from '#source/infrastructure/access-kind';
 import { receiveAttachment, sendAttachment } from '#source/infrastructure/attachments';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { decodedText } from '#source/infrastructure/json-values';
@@ -42,13 +43,17 @@ export async function handleApiRequest(
   environment: Environment,
   request: Request,
   pathname: string,
-  email: string,
+  { email, kind }: AllowedPerson,
 ): Promise<Response> {
+  if (isGuestKind(kind)) {
+    return handleGuest(request, pathname);
+  }
   const isAdministrator = isAccessAdministrator(environment, email);
   switch (`${request.method} ${pathname}`) {
     case `GET ${ACCESS_PATH}`:
       return successResponse({
         canManageAccess: isAdministrator,
+        kind,
         personId: await linkedPersonId(environment, email),
       });
     case `POST ${ATTACHMENTS_PATH}`:
@@ -84,11 +89,18 @@ function handleAccessEmails(
     case 'GET false':
       return listAccessEmails(environment);
     case 'PATCH true':
-      return linkPerson(environment, request, listed);
+      return changeEmail(environment, request, listed);
     case 'POST false':
       return allowEmail(environment, request, administrator);
   }
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
+}
+
+function handleGuest(request: Request, pathname: string): Response {
+  if (request.method === 'GET' && pathname === ACCESS_PATH) {
+    return successResponse({ canManageAccess: false, kind: AccessKind.GUEST, personId: null });
+  }
+  throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.guestRefused);
 }
 
 async function handleNotifications(
@@ -151,3 +163,5 @@ function handleReview(
   }
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
+
+export type AllowedPerson = { email: string; kind: AccessKind };

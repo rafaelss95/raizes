@@ -119,7 +119,7 @@ function originVerb(count: number, verb: OriginVerb): string {
   }
 }
 
-function touchInvitation(): string {
+export function touchInvitation(): string {
   return 'Toque em um lugar para ver quem passou por ele.';
 }
 

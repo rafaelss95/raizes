@@ -1,7 +1,7 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Person } from '#source/client/family/family-types';
 import { birthdayInYear } from '#source/client/family/birthday-today';
-import { family } from '#source/client/family/family-store';
+import { family, isGuest } from '#source/client/family/family-store';
 
 const BIRTHDAY_PATTERN = /(?:^|\D)(\d{2})\/(\d{2})(?!\d)(?:\/(\d{4}))?/u;
 const DAY_IN_MILLISECONDS = 86_400_000;
@@ -26,7 +26,9 @@ export function nextAnniversary(now: Date, { day, month }: CalendarDay): Anniver
 }
 
 export function peopleWithoutBirthday(): ReadonlyArray<Person> {
-  return family().people.filter((person) => person.isDeceased !== true && !hasBirthday(person));
+  return isGuest()
+    ? []
+    : family().people.filter((person) => person.isDeceased !== true && !hasBirthday(person));
 }
 
 export function startOfDay(moment: Date): Date {

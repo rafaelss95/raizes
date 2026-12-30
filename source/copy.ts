@@ -1,8 +1,11 @@
 export const copy = {
   access: {
+    administratorIsFamily: 'Quem administra o acesso entra sempre como família.',
     administratorStays: 'Quem administra o acesso não pode ser removido por aqui.',
-    alreadyAllowed: 'Este e-mail já pode entrar.',
+    alreadyAllowed: 'Este e-mail já está na lista.',
     changeAccount: 'Entrar com outra conta',
+    goneEmail: 'Este e-mail não está mais na lista.',
+    guestRefused: 'O acesso de visitante não permite isso.',
     invalidEmail: 'Escreva um e-mail válido.',
     preparation: 'O acesso ao site ainda não foi configurado.',
     preparationTitle: 'Site em preparação',

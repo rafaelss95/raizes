@@ -1,9 +1,12 @@
+import type { AllowedPerson } from '#source/infrastructure/api';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
-import { isAllowedIn } from '#source/infrastructure/access-emails';
+import { accessKindOf } from '#source/infrastructure/access-emails';
+import { isGuestKind } from '#source/infrastructure/access-kind';
 import { handleApiRequest } from '#source/infrastructure/api';
 import { logFailure } from '#source/infrastructure/failure-log';
+import { guestFile } from '#source/infrastructure/guest-files';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { isAccessConfigured, visitorEmail } from '#source/infrastructure/identity';
 import { refusalPage } from '#source/infrastructure/refusal-page';
@@ -18,10 +21,10 @@ const worker = {
     const { pathname } = new URL(request.url);
     const isApi = pathname.startsWith(API_PREFIX);
     try {
-      const email = await allowedVisitor(environment, request);
+      const person = await allowedPerson(environment, request);
       return isApi
-        ? await handleApiRequest(environment, request, pathname, email)
-        : await sitePage(environment, request, pathname);
+        ? await handleApiRequest(environment, request, pathname, person)
+        : await sitePage(environment, request, pathname, person);
     } catch (error) {
       if (error instanceof RefusalError) {
         return isApi ? failureResponse(error.message, error.status) : refusalPage(error.status);
@@ -34,7 +37,7 @@ const worker = {
   },
 };
 
-async function allowedVisitor(environment: Environment, request: Request): Promise<string> {
+async function allowedPerson(environment: Environment, request: Request): Promise<AllowedPerson> {
   if (!isAccessConfigured(environment)) {
     throw new RefusalError(HttpStatus.OUT_OF_SERVICE, copy.access.preparation);
   }
@@ -42,10 +45,11 @@ async function allowedVisitor(environment: Environment, request: Request): Promi
   if (email == null) {
     throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
   }
-  if (!(await isAllowedIn(environment, email))) {
+  const kind = await accessKindOf(environment, email);
+  if (kind == null) {
     throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.refusedTitle);
   }
-  return email;
+  return { email, kind };
 }
 
 function isNavigation({ headers, method }: Request): boolean {
@@ -56,8 +60,11 @@ async function sitePage(
   environment: Environment,
   request: Request,
   pathname: string,
+  { kind }: AllowedPerson,
 ): Promise<Response> {
-  const response = await environment.ASSETS.fetch(request);
+  const response = await (isGuestKind(kind)
+    ? guestFile(environment, request, pathname)
+    : environment.ASSETS.fetch(request));
   const isLost = response.status === LOST_STATUS && pathname !== HOME_PATH;
   return isLost && isNavigation(request)
     ? new Response(null, { headers: { location: HOME_PATH }, status: HttpStatus.REDIRECT })
