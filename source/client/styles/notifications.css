@@ -25,11 +25,18 @@
   color: var(--accent);
   cursor: pointer;
   flex: 1;
-  font-size: var(--font-size-14);
   font-weight: 600;
   min-height: 2.25rem;
   padding: 0;
   text-align: end;
+
+  @media (--desktop) {
+    font-size: var(--font-size-14);
+  }
+
+  @media (--phone) {
+    font-size: var(--font-size-12);
+  }
 }
 
 .family-dialog .read-all:active {
