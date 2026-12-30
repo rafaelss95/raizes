@@ -18,19 +18,37 @@ test('names each file with the year, the hypothesis, and the title', () => {
 test('joins the pictures of one inventory in one file', () => {
   const documents = driveDocuments(
     familyWithDocuments([
-      familyDocument('one', 'Inventário de Gil, imagem 3, parte a', { location: 'Caixa 1' }),
-      familyDocument('two', 'Inventário de Gil, imagem 3, parte b', { location: 'Caixa 1' }),
-      familyDocument('three', 'Inventário de Gil, imagem 4', { location: 'Caixa 2' }),
+      familyDocument('probate-image-03-a', 'Inventário de Gil, imagem 3, parte a', {
+        location: 'Caixa 1',
+      }),
+      familyDocument('probate-image-03-b', 'Inventário de Gil, imagem 3, parte b', {
+        location: 'Caixa 1',
+      }),
+      familyDocument('probate-image-04', 'Inventário de Gil, imagem 4', { location: 'Caixa 2' }),
     ]),
   );
   expect(documents).toMatchObject([
     {
       fileName: '1900 Inventário de Gil.pdf',
-      id: 'one',
+      id: 'probate',
       location: 'Caixa 1; Caixa 2',
-      pictures: ['documents/one.webp', 'documents/two.webp', 'documents/three.webp'],
+      pictures: [
+        'documents/probate-image-03-a.webp',
+        'documents/probate-image-03-b.webp',
+        'documents/probate-image-04.webp',
+      ],
     },
   ]);
+});
+
+test('keeps the identifier of an inventory that loses its first picture', () => {
+  const parts = [
+    familyDocument('probate-image-03', 'Inventário de Gil, imagem 3'),
+    familyDocument('probate-image-04', 'Inventário de Gil, imagem 4'),
+  ];
+  const [whole] = driveDocuments(familyWithDocuments(parts));
+  const [shorter] = driveDocuments(familyWithDocuments(parts.slice(1)));
+  expect(shorter?.id).toBe(whole?.id);
 });
 
 test('never gives two files the same name', () => {

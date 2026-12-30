@@ -2,16 +2,17 @@ import type { Family, FamilyDocument } from '#source/client/family/family-types'
 import { driveCopyTexts } from '#source/drive-copy/drive-copy-texts';
 
 const FORBIDDEN_CHARACTERS_PATTERN = /["*/<>?\\|]/gu;
+const PART_ID_PATTERN = /-image-\d+(?:-[a-z])?$/u;
 const PART_PATTERN = /, imagem \d+(?:, parte [a-z])?$/u;
 const REPEATED_SPACE_PATTERN = /\s+/gu;
 
 export function driveDocuments(family: Family): ReadonlyArray<DriveDocument> {
   const groups = new Map<string, [FamilyDocument, ...FamilyDocument[]]>();
   for (const document of family.documents) {
-    const key = `${document.year} ${wholeTitle(document)}`;
-    const group = groups.get(key);
+    const id = wholeId(document);
+    const group = groups.get(id);
     if (group == null) {
-      groups.set(key, [document]);
+      groups.set(id, [document]);
     } else {
       group.push(document);
     }
@@ -32,7 +33,7 @@ function driveDocument(
   return {
     address: first.address,
     fileName: freeName(fileTitle(first.year, title, isClue), usedNames),
-    id: first.id,
+    id: wholeId(first),
     isClue,
     location: [...new Set(group.map((document) => document.location))].join('; '),
     pictures: group.flatMap((document) => document.sheets.map((sheet) => sheet.file)),
@@ -57,6 +58,10 @@ function freeName(title: string, usedNames: Set<string>): string {
   }
   usedNames.add(name);
   return name;
+}
+
+function wholeId({ id }: FamilyDocument): string {
+  return id.replace(PART_ID_PATTERN, '');
 }
 
 function wholeTitle(document: FamilyDocument): string {

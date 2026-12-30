@@ -259,7 +259,7 @@ Other spellings from `searchNames` go in a note and not as names, because some o
 
 The site is the only place to edit, and a folder of Google Drive receives a copy. After each push to `main`, `.github/workflows/drive-copy.yml` runs `pnpm run copy:drive`, which turns the documents of `data/family.json` into PDFs with their real names and writes the index as a Google Doc. The logs are public, so they have only counts.
 
-- The name is the year, the word for a hypothesis when the document is only a clue, and the title. The parts of one inventory become one PDF.
+- The name is the year, the word for a hypothesis when the document is only a clue, and the title. The parts of one inventory, whose identifiers differ only in the end such as `-image-03-a`, become one PDF.
 - Only a new or changed document is sent. A renamed one keeps its file and its link.
 - Nothing is deleted. A document that leaves the site stays in the folder, and the index no longer lists it.
 - The tree goes last, as the GEDCOM file `data/tree.ged`. An older deployment refuses it, and the workflow fails after the documents and the index are saved.
