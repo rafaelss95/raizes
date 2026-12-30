@@ -128,3 +128,10 @@ test('tells why a sibling is only probable', () => {
   expect(html).toContain(`<b>${confidenceTexts.missing}:</b> o nome completo.<`);
   expect(notesOutsideParentage(personOf('aunt'))).toStrictEqual(['Bordava.']);
 });
+
+test('keeps the note about a sibling whose link is not probable', () => {
+  const notes = ['O parentesco com Clara é provável. Só um relato.'];
+  setFamily(familyWith({ aunt: { notes, siblingProof: Proof.DOCUMENT } }));
+  expect(linesOf('aunt')).not.toContain('Com Clara');
+  expect(notesOutsideParentage(personOf('aunt'))).toStrictEqual(notes);
+});

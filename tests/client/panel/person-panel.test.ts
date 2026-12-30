@@ -15,6 +15,7 @@ import {
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { marriageListTexts } from '#source/client/texts/marriage-list-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
+import { companionOf, formerSpouseOf, spouseOf } from '#tests/support/relationships';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const EXPECTED_AGE = 25;
@@ -98,7 +99,11 @@ test('shows a companion that only the other person names', () => {
 
 test('writes the family of a person', () => {
   openPage(false);
-  const html = panelHtml(changedFamily('father', { partner: 'aunt' }));
+  const html = panelHtml(
+    changedFamily('father', {
+      relationships: [formerSpouseOf('mother'), spouseOf('stepmother'), companionOf('aunt')],
+    }),
+  );
   expect(html).toContain('<div class="panel-role">Pai</div>');
   expect(html).toContain('data-go-to="grandfather">Gil Lago Filho</button>');
   expect(html).not.toContain('<div class="detail-label">Filhos</div>');

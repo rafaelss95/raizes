@@ -1,6 +1,7 @@
 import type { Person } from '#source/client/family/family-types';
 import { countWithWord } from '#source/client/family/count-words';
 import { isGuest, personOf } from '#source/client/family/family-store';
+import { RelationshipKind } from '#source/client/family/family-types';
 import { siblingNote } from '#source/client/family/link-doubt';
 import { isWeakSibling, LinkLevel } from '#source/client/family/link-level';
 import {
@@ -11,6 +12,7 @@ import {
 import { firstName } from '#source/client/family/names';
 import { partnerGroups } from '#source/client/family/partner-groups';
 import {
+  areCompanions,
   areFormerSpouses,
   parentIds,
   partnerIds,
@@ -87,12 +89,13 @@ function parentLines(person: Person): ReadonlyArray<string> {
   ];
 }
 
-function partnerLines({ id, partner, spouses }: Person): ReadonlyArray<string> {
+function partnerLines({ id, relationships }: Person): ReadonlyArray<string> {
+  const spouses = relationships.flatMap(({ kind, partnerId }) =>
+    partnerId == null || kind === RelationshipKind.COMPANION ? [] : [partnerId],
+  );
   const former = spouses.filter((spouse) => areFormerSpouses(id, spouse));
   const current = spouses.filter((spouse) => !former.includes(spouse));
-  const companions = partnerIds(id).filter(
-    (other) => other === partner || personOf(other).partner === id,
-  );
+  const companions = partnerIds(id).filter((other) => areCompanions(id, other));
   return [
     [current, former].flatMap((ids) =>
       partnerGroups(id, ids).map((group) => detailLineHtml(group.label, chipsHtml(group.ids))),

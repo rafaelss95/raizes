@@ -4,7 +4,7 @@ import type { StoryVoice } from '#source/client/stories/story-voice';
 import { isGuest, personOf } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { firmLevel, LinkLevel, parentageLevel } from '#source/client/family/link-level';
-import { recordsWithoutPage } from '#source/client/family/marriages';
+import { marriagesOutsideTree } from '#source/client/family/marriages';
 import { byGender, childIds, partnerIds } from '#source/client/family/relatives';
 import { adverbOf, asideOf, whereText } from '#source/client/stories/life-sentences';
 import { ageAt, factOf, occupationsOf } from '#source/client/stories/story-facts';
@@ -70,7 +70,7 @@ export function laterMarriageSentences(id: string, voice: StoryVoice): Sentences
 }
 
 export function otherMarriageSentences(id: string): Sentences {
-  const marriages = recordsWithoutPage(personOf(id)).map(({ date = '', name, proof }) =>
+  const marriages = marriagesOutsideTree(personOf(id)).map(({ date = '', name, proof }) =>
     otherMarriageText(name, whenText(date), proof === Proof.PROBABLE),
   );
   return marriages.length === 0 ? [] : [otherMarriagesText(shortName(id), marriages)];

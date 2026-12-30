@@ -1,6 +1,6 @@
-import type { Family, Person } from '#source/client/family/family-types';
+import type { Family, Person, Relationship } from '#source/client/family/family-types';
 import type { AddedPerson, Addition } from '#source/client/tree-changes/change-types';
-import { Proof, Sex } from '#source/client/family/family-types';
+import { Proof, RelationshipKind, Sex } from '#source/client/family/family-types';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { Relation } from '#source/client/tree-changes/change-types';
 import { personWithFacts } from '#source/client/tree-changes/person-facts';
@@ -67,7 +67,7 @@ function asParentOf(
     ],
   ]);
   if (isPartner) {
-    changes.set(partner.id, { spouses: [...partner.spouses, id] });
+    changes.set(partner.id, withRelationship(partner, id, RelationshipKind.SPOUSE));
   }
   return {
     changes,
@@ -76,7 +76,16 @@ function asParentOf(
     notes: notes.filter((note) => !doubts.includes(note)),
     sex: isFather ? Sex.MALE : Sex.FEMALE,
     ...(child.isCollateral === true && { isCollateral: true }),
-    ...(isPartner && { spouses: [partner.id] }),
+    ...(isPartner && { relationships: [{ kind: RelationshipKind.SPOUSE, partnerId: partner.id }] }),
+  };
+}
+
+function asPartnerOf(relative: Person, { id }: AddedPerson, kind: RelationshipKind): Placed {
+  return {
+    changes: new Map([[relative.id, withRelationship(relative, id, kind)]]),
+    generation: relative.generation,
+    isCollateral: true,
+    relationships: [{ kind, partnerId: relative.id }],
   };
 }
 
@@ -97,6 +106,10 @@ function asSiblingOf(family: Family, relative: Person, person: AddedPerson): Pla
   };
 }
 
+function isCompanion({ kind }: Relationship): boolean {
+  return kind === RelationshipKind.COMPANION;
+}
+
 function newPerson(
   { facts, id, isDeceased, name, notes, sex }: AddedPerson,
   places: Family['places'],
@@ -111,8 +124,8 @@ function newPerson(
       name,
       notes,
       proof: Proof.FAMILY,
+      relationships: [],
       shortBirth: '',
-      spouses: [],
       ...(isDeceased && { isDeceased }),
       ...(sex != null && { sex }),
     },
@@ -137,33 +150,38 @@ function parentRoles({ people }: Family, parents: ReadonlyArray<Person>): Parent
 
 function placedPerson(family: Family, relative: Person, addition: Addition): Placed | null {
   const { otherParentId, person, relation } = addition;
-  const shared = { generation: relative.generation, isCollateral: true };
   switch (relation) {
     case Relation.CHILD:
       return asChildOf(family, [relative.id, otherParentId ?? relative.id], person);
     case Relation.COMPANION:
-      return {
-        ...shared,
-        changes: new Map(relative.partner == null ? [[relative.id, { partner: person.id }]] : []),
-        partner: relative.id,
-      };
+      return asPartnerOf(relative, person, RelationshipKind.COMPANION);
     case Relation.FATHER:
     case Relation.MOTHER:
       return asParentOf(family, relative, addition);
     case Relation.SIBLING:
       return asSiblingOf(family, relative, person);
     case Relation.SPOUSE:
-      return {
-        ...shared,
-        changes: new Map([[relative.id, { spouses: [...relative.spouses, person.id] }]]),
-        spouses: [relative.id],
-      };
+      return asPartnerOf(relative, person, RelationshipKind.SPOUSE);
   }
 }
 
 function withDoubts({ notes }: Person, doubts: ReadonlyArray<string>): Partial<Person> {
   const others = notes.filter((note) => !confidenceTexts.isAboutParents(note));
   return doubts.length === 0 ? {} : { notes: [doubts, others].flat() };
+}
+
+function withRelationship(
+  { relationships }: Person,
+  partnerId: string,
+  kind: RelationshipKind,
+): Partial<Person> {
+  const all = [...relationships, { kind, partnerId }];
+  return {
+    relationships: [
+      all.filter((own) => !isCompanion(own)),
+      all.filter((own) => isCompanion(own)),
+    ].flat(),
+  };
 }
 
 type Changes = { changes: ReadonlyMap<string, Partial<Person>> };

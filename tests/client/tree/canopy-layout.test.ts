@@ -10,6 +10,7 @@ import { growTo, isPersonInCanopy } from '#source/client/tree/canopy';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
 import { budKey, chosenBuds } from '#source/client/tree/canopy-store';
 import { LimbKind } from '#source/client/tree/canopy-types';
+import { spouseOf } from '#tests/support/relationships';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const allBranches = ['lago', 'bosque'];
@@ -34,7 +35,10 @@ function chainFamily(): Family {
 }
 
 function familyWithPartners(spouses: ReadonlyArray<string>): Family {
-  const people = [stranger('child', { spouses }), ...spouses.map((id) => stranger(id))];
+  const people = [
+    stranger('child', { relationships: spouses.map((id) => spouseOf(id)) }),
+    ...spouses.map((id) => stranger(id)),
+  ];
   return { ...sampleFamily, branches: [], people };
 }
 
@@ -47,8 +51,8 @@ function stranger(id: string, changes: Partial<Person> = {}): Person {
     name: 'Ana Lago',
     notes: [],
     proof: Proof.FAMILY,
+    relationships: [],
     shortBirth: '',
-    spouses: [],
     ...changes,
   };
 }

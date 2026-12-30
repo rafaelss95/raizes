@@ -39,9 +39,9 @@ test('shows again the branches that hide a person and offers the way back', () =
 });
 
 test('changes the start person to reach someone from another family', () => {
-  const family = structuredClone(familyWithPerson('companion', { partner: '' }));
+  const family = structuredClone(familyWithPerson('companion', { relationships: [] }));
   for (const aunt of family.people.filter(({ id }) => id === 'aunt')) {
-    Object.assign(aunt, { partner: '' });
+    Object.assign(aunt, { relationships: [] });
   }
   openWholePage({ family, search: '?start=companion' });
   openPerson('father');

@@ -24,9 +24,9 @@ function elder(index: number): Person {
     name: `Elder${String(index)} Lago`,
     notes: [],
     proof: Proof.FAMILY,
+    relationships: [],
     shortBirth: '',
     sources: [],
-    spouses: [],
   };
 }
 

@@ -38,9 +38,8 @@ export function agentPrompt({ gaps, hypotheses, personId, routes, title }: Quest
 
 export function documentsAbout(personId: string | null): ReadonlyArray<FamilyDocument> {
   const titles = new Set<string>();
-  return family().documents.filter(({ partnerId, people, personId: ownerId, title }) => {
-    const isAbout =
-      personId != null && [ownerId, partnerId, ...people].some((id) => id === personId);
+  return family().documents.filter(({ ownerIds, people, title }) => {
+    const isAbout = personId != null && [ownerIds, people].flat().includes(personId);
     const stem = documentStem(title);
     const isNew = isAbout && !titles.has(stem);
     if (isNew) {

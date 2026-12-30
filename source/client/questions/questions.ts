@@ -3,6 +3,7 @@ import type { FamilyUpdate, Hypothesis, Person } from '#source/client/family/fam
 import type { Gap } from '#source/client/questions/gaps';
 import type { SearchRoute } from '#source/client/questions/search-routes';
 import { family, findPerson } from '#source/client/family/family-store';
+import { SubjectKind } from '#source/client/family/family-types';
 import { ancestorDepths } from '#source/client/family/relatives';
 import { GapKind } from '#source/client/questions/gap-kind';
 import { gapsOf } from '#source/client/questions/gaps';
@@ -127,20 +128,18 @@ function sectionOf({ id }: Person, gaps: ReadonlyArray<Gap>): QuestionSection {
   return main == null ? QuestionSection.FACTS : sectionOfGap[main.kind];
 }
 
-function subjectsOfUpdate({
-  documentId,
-  hypothesisId,
-  personId,
-}: FamilyUpdate): ReadonlyArray<string> {
+function subjectsOfUpdate({ subject }: FamilyUpdate): ReadonlyArray<string> {
   const { documents, hypotheses } = family();
-  return [
-    hypothesisId ?? [],
-    personId ?? [],
-    documents.flatMap((each) =>
-      each.id === documentId ? [each.personId, each.partnerId ?? []].flat() : [],
-    ),
-    hypotheses.flatMap(({ id, personIds = [] }) => (id === hypothesisId ? personIds : [])),
-  ].flat();
+  switch (subject?.kind) {
+    case SubjectKind.DOCUMENT:
+      return documents.find(({ id }) => id === subject.id)?.ownerIds ?? [];
+    case SubjectKind.HYPOTHESIS:
+      return [subject.id, hypotheses.find(({ id }) => id === subject.id)?.personIds ?? []].flat();
+    case SubjectKind.PERSON:
+      return [subject.id];
+    case undefined:
+      return [];
+  }
 }
 
 export type Question = {

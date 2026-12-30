@@ -1,9 +1,10 @@
 import type { Family, FamilyDocument, Person } from '#source/client/family/family-types';
+import { OriginKind } from '#source/client/family/family-types';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const origins: Readonly<Record<string, Person['origin']>> = {
-  child: { isHome: true, placeId: 'harbor' },
-  father: { isBirthplace: true, placeId: 'valley', year: '1970' },
+  child: { kind: OriginKind.HOME, placeId: 'harbor' },
+  father: { kind: OriginKind.BIRTHPLACE, placeId: 'valley', year: '1970' },
   grandfather: { placeId: 'island' },
   grandmother: { placeId: 'valley' },
 };
@@ -13,7 +14,7 @@ export const sampleDocument: FamilyDocument = {
   kind: 'Book',
   location: 'Sample shelf',
   modernText: 'Sample text',
-  partnerId: 'grandmother',
+  ownerIds: ['grandfather', 'grandmother'],
   passages: [
     {
       box: [100, 100, 900, 300],
@@ -30,7 +31,6 @@ export const sampleDocument: FamilyDocument = {
     },
   ],
   people: ['grandfather'],
-  personId: 'grandfather',
   sheets: [
     { file: 'one.webp', height: 1400, offset: 0, page: [0, 0, 1000, 1400], spine: 0, width: 1000 },
     {

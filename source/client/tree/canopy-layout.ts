@@ -8,8 +8,12 @@ import type {
   Union,
   Vacancy,
 } from '#source/client/tree/canopy-types';
-import { personOf } from '#source/client/family/family-store';
-import { parentIds, partnerIds, siblingsWithoutParents } from '#source/client/family/relatives';
+import {
+  areCompanions,
+  parentIds,
+  partnerIds,
+  siblingsWithoutParents,
+} from '#source/client/family/relatives';
 import { ancestorHosts } from '#source/client/tree/ancestor-hosts';
 import { relativesBlock } from '#source/client/tree/canopy-ancestors';
 import { canopyBuds } from '#source/client/tree/canopy-buds';
@@ -144,7 +148,7 @@ function unionsOf(
   return placedPeople.flatMap(({ id }) =>
     partnerIds(id).flatMap((partner) => {
       const [firstId] = [id, partner].toSorted();
-      const isPartnership = personOf(id).partner === partner || personOf(partner).partner === id;
+      const isPartnership = areCompanions(id, partner);
       return placedById.has(partner) && firstId === id
         ? [{ firstId: id, isPartnership, secondId: partner }]
         : [];

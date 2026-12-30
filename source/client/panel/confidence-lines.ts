@@ -31,7 +31,7 @@ export function confidenceLines(person: Person): ReadonlyArray<string> {
 
 export function notesOutsideParentage(person: Person): ReadonlyArray<string> {
   const told = parentageLevel(person.id) == null ? null : parentsNote(person);
-  const toldOfSiblings = siblingNote(person);
+  const toldOfSiblings = weakSiblings(person.id).length === 0 ? null : siblingNote(person);
   return person.notes.filter((note) => note !== told && note !== toldOfSiblings);
 }
 
@@ -135,7 +135,7 @@ function reasonOf(person: Person): string {
 
 function siblingLines(person: Person): ReadonlyArray<string> {
   const note = siblingNote(person);
-  const weak = siblingsWithoutParents(person.id).filter((id) => isWeakSibling(person.id, id));
+  const weak = weakSiblings(person.id);
   if (note == null || weak.length === 0) {
     return [];
   }
@@ -155,4 +155,8 @@ function weakLinkHtml({ childId, parentId }: PathLink): string {
   const reason = linkDoubt(personOf(childId))?.reason ?? null;
   const words = confidenceTexts.weakLink(confidenceTexts.levels[level], reason);
   return `<button class="chip weak-link" type="button" data-go-to="${childId}"><span>${escapedHtml(text)}</span><small>${escapedHtml(words)}</small></button>`;
+}
+
+function weakSiblings(id: string): ReadonlyArray<string> {
+  return siblingsWithoutParents(id).filter((siblingId) => isWeakSibling(id, siblingId));
 }

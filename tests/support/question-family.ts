@@ -18,8 +18,8 @@ const base = {
   links: [],
   notes: [],
   proof: Proof.CERTIFICATE,
+  relationships: [],
   shortBirth: '',
-  spouses: [],
 } as const;
 const elder: Person = {
   ...base,

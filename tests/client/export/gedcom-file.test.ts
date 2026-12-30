@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { Family, FamilyDocument, Person } from '#source/client/family/family-types';
 import { gedcomFile } from '#source/client/export/gedcom-file';
 import { setFamily } from '#source/client/family/family-store';
-import { LifeFact, Proof } from '#source/client/family/family-types';
+import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
 import { exportTexts } from '#source/client/texts/export-texts';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
@@ -40,7 +40,7 @@ function recordsWith(
 }
 
 function documentOf(changes: Partial<FamilyDocument>): FamilyDocument {
-  return { ...sampleDocument, partnerId: '', people: [], ...changes };
+  return { ...sampleDocument, ownerIds: ['grandfather'], people: [], ...changes };
 }
 
 test('starts with the version of the format and ends with the trailer', () => {
@@ -167,22 +167,24 @@ test('writes each couple once, with the children and the marriage', () => {
 });
 
 test('writes the marriage with someone who has no page', () => {
-  const marriages = [
+  const kind = RelationshipKind.SPOUSE;
+  const relationships = [
     {
       date: '1948',
       documentIds: ['book'],
       end: 'She died in 1949.',
+      kind,
       name: 'Zilda Lago',
       note: 'Only in a book.',
       otherChildren: ['Yara'],
       place: 'Porto',
       proof: Proof.PROBABLE,
     },
-    { end: 'He died first.', partnerId: 'grandmother' },
+    { end: 'He died first.', kind, partnerId: 'grandmother' },
   ];
   const records = recordsWith({
-    grandfather: { marriages },
-    mother: { marriages: [{ name: 'Z' }] },
+    grandfather: { relationships },
+    mother: { relationships: [{ kind, name: 'Z' }] },
   });
   const record = recordOf(records, 'Zilda Lago');
   expect(record).toContain('1 HUSB');

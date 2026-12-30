@@ -28,7 +28,7 @@ import { marriageText } from '#source/client/texts/marriage-list-texts';
 
 const NAME_SEPARATOR = ', ';
 const START_YEAR_PATTERN = /^(?:\d\d\/\d\d\/)?(\d{4})/u;
-const withoutDates = new Set([cardCopy.deceasedWithoutDate, cardCopy.withoutDate]);
+const withoutDates = new Set([cardCopy.full.deceasedWithoutDate, cardCopy.full.withoutDate]);
 
 export function bookProofColor(proof: Proof): string {
   switch (proof) {

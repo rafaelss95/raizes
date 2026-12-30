@@ -1,6 +1,6 @@
 import type { Person, PersonPlace } from '#source/client/family/family-types';
 import { findPerson } from '#source/client/family/family-store';
-import { LifeFact, Proof, Sex } from '#source/client/family/family-types';
+import { LifeFact, Proof, RelationshipKind, Sex } from '#source/client/family/family-types';
 import { LinkLevel, parentageLevel } from '#source/client/family/link-level';
 import { normalizedText } from '#source/client/family/names';
 import { escapedHtml } from '#source/client/page/dom';
@@ -43,7 +43,9 @@ function isExpected(person: Person, fact: DateFact, isUnproven: boolean): boolea
     case LifeFact.DEATH:
       return person.isDeceased === true;
     case LifeFact.MARRIAGE:
-      return person.spouses.length > 0;
+      return person.relationships.some(
+        ({ kind, partnerId }) => partnerId != null && kind !== RelationshipKind.COMPANION,
+      );
   }
 }
 

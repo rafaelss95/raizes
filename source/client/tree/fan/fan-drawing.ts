@@ -49,7 +49,8 @@ function firstWord(id: string): string {
 }
 
 function personSectorHtml(layout: FanLayout, sector: FanSector, id: string): string {
-  const { name } = personOf(id);
+  const person = personOf(id);
+  const { name } = person;
   const opacity = ringOpacity(sector.ring);
   const label = [name, kinshipLabel(viewState.rootId, id), weakLinkWords(id) ?? []]
     .flat()
@@ -60,7 +61,7 @@ function personSectorHtml(layout: FanLayout, sector: FanSector, id: string): str
     layout,
     name: firstWord(id),
     sector,
-    years: yearsOf(id),
+    years: shortCardYears(person),
   };
   const textHtml = sector.ring <= LAST_CURVED_RING ? curvedTextHtml(text) : straightTextHtml(text);
   return `<g class="sector" role="button" tabindex="0" data-id="${id}" aria-label="${escapedHtml(label)}">${shapeHtml(layout, sector, opacity)}<title>${escapedHtml(name)}</title>${textHtml}</g>`;
@@ -119,12 +120,4 @@ function weakLinkHtml(layout: FanLayout, sector: FanSector): string | null {
   });
   const size = distance.toFixed(1);
   return `<path class="weak-link-arc" d="M ${start} A ${size} ${size} 0 0 1 ${end}" fill="none" stroke="var(--text)" stroke-dasharray="6 5" stroke-width="2"/>`;
-}
-
-function yearsOf(id: string): string {
-  const person = personOf(id);
-  const years = shortCardYears(person);
-  const hasOnlyBirth =
-    person.isDeceased === true && person.shortBirth.length > 0 && person.shortDeath == null;
-  return hasOnlyBirth ? years : viewCopy.fanYears(years);
 }

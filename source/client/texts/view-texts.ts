@@ -3,7 +3,6 @@ import type { GenderWords } from '#source/client/family/relatives';
 
 const LIST_END = ' e ';
 const PARTICLE_PATTERN = /^(?:da|das|de|do|dos) /u;
-const BIRTH_PREFIX_PATTERN = /^n\. /u;
 const children: readonly [CountWords, CountWords] = [
   ['filho', 'filhos'],
   ['filha', 'filhas'],
@@ -71,7 +70,6 @@ export const viewCopy = {
   elderGeneration: (distance: number): GenerationName =>
     elderGenerations[distance - 1] ?? { heading: 'Geração anterior', link: 'Anterior' },
   fanHint: 'Toque num nome para ver a pessoa ou numa família para filtrar.',
-  fanYears: (years: string): string => years.replace(BIRTH_PREFIX_PATTERN, '').replace('–', ' – '),
   father: 'Pai',
   generations: 'Gerações',
   isOwnerOf: (name: string): string => `${name} é `,

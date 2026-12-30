@@ -1,13 +1,13 @@
 import type { Person, PersonDetail, PersonPlace } from '#source/client/family/family-types';
-import { knownYearText } from '#source/client/family/card-dates';
 import { LifeFact } from '#source/client/family/family-types';
-import { firstCitation, knownYear } from '#source/client/family/known-year';
-import { YearKind } from '#source/client/family/year-kind';
+import { oldestMention } from '#source/client/family/known-year';
+import { byGender } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { birthLabel, factHtml, factSource } from '#source/client/panel/facts';
 import { placesHtml } from '#source/client/panel/place-lines';
 import { textWithoutPlaces } from '#source/client/panel/text-without-places';
+import { cardCopy } from '#source/client/texts/card-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 const NOTE_START = '(';
@@ -62,17 +62,14 @@ function birthLine(person: Person): string {
 }
 
 function citationLine(person: Person): ReadonlyArray<string> {
-  const { document = null } = firstCitation(person.id) ?? {};
   const isDated = person.shortBirth.length > 0 || (person.shortDeath ?? '').length > 0;
-  const isCited = !isDated && knownYear(person)?.kind === YearKind.CITED;
-  return document == null || !isCited
-    ? []
-    : [
-        detailLineHtml(
-          panelCopy.firstMention,
-          `${escapedHtml(knownYearText(person) ?? '')}<div class="origin">${escapedHtml(document.title)}</div>`,
-        ),
-      ];
+  const mention = isDated ? null : oldestMention(person);
+  if (mention == null) {
+    return [];
+  }
+  const words = cardCopy.citedIn(byGender(person.id, cardCopy.citedWords), mention.year);
+  const source = `<div class="origin">${escapedHtml(mention.document.title)}</div>`;
+  return [detailLineHtml(panelCopy.firstMention, `${escapedHtml(words)}${source}`)];
 }
 
 function deathLines(person: Person): ReadonlyArray<string> {

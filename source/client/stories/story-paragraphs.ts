@@ -48,7 +48,7 @@ function endSentences({ id, line, partnerId, voice }: Generation, branchId: stri
   const siblings = siblingsWithoutParents(id);
   const partner = partnerInBranch(id);
   return [
-    siblings.length === 0 ? [] : [siblingsSentence(id, siblings)],
+    siblingsSentences(id, siblings),
     partner == null || partnerId == null
       ? []
       : [
@@ -144,15 +144,24 @@ function partnerLife(generation: Generation): Sentences {
     : ownLineSentences(partnerId, voice);
 }
 
-function siblingsSentence(id: string, siblings: ReadonlyArray<string>): string {
+function siblingsSentences(id: string, siblings: ReadonlyArray<string>): Sentences {
+  const weak = siblings.filter((sibling) => isWeakSibling(id, sibling));
+  const firm = siblings.filter((sibling) => !weak.includes(sibling));
+  return [
+    firm.length === 0
+      ? []
+      : [storiesTexts.siblings(shortName(id), siblingsWord(firm), fullNames(firm))],
+    weak.length === 0
+      ? []
+      : [storiesTexts.probableSiblings(shortName(id), siblingsWord(weak), fullNames(weak))],
+  ].flat();
+}
+
+function siblingsWord(siblings: ReadonlyArray<string>): string {
   const [onlySibling = ''] = siblings;
-  const word =
-    siblings.length === 1
-      ? byGender(onlySibling, storiesTexts.siblingWords)
-      : storiesTexts.siblingsWord;
-  const isProbable = siblings.some((sibling) => isWeakSibling(id, sibling));
-  const tell = isProbable ? storiesTexts.probableSiblings : storiesTexts.siblings;
-  return tell(shortName(id), word, fullNames(siblings));
+  return siblings.length === 1
+    ? byGender(onlySibling, storiesTexts.siblingWords)
+    : storiesTexts.siblingsWord;
 }
 
 function partnerOf({ partnerId, people }: Line, index: number): string | null {

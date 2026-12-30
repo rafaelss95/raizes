@@ -180,9 +180,9 @@ async function writeCover({ rootId, writer }: Book): Promise<void> {
 
 async function writeDocument(book: Book, familyDocument: FamilyDocument): Promise<void> {
   const { missingSheets, writer } = book;
-  const { isClue, modernText, people, personId, sheets, title } = familyDocument;
+  const { isClue, modernText, ownerIds, people, sheets, title } = familyDocument;
   const mentionPeople = (): void => {
-    for (const id of new Set([personId, people].flat())) {
+    for (const id of new Set([ownerIds.slice(0, 1), people].flat())) {
       writer.mention(id);
     }
   };

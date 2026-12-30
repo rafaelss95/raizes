@@ -135,13 +135,13 @@ test('keeps a child without a confirmed name out of the life line', () => {
 });
 
 test('writes a document of who is alive', async () => {
-  const documents = [{ ...sampleDocument, modernText: 'With [Eva|aunt].', personId: 'child' }];
+  const documents = [{ ...sampleDocument, modernText: 'With [Eva|aunt].', ownerIds: ['child'] }];
   const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), bookFamily({ documents }));
   expect(pages.at(-1)).toContain('With Eva.');
 });
 
 test('marks a clue that has no owner in the tree', async () => {
-  const documents = [{ ...sampleDocument, isClue: true, people: [], personId: '' }];
+  const documents = [{ ...sampleDocument, isClue: true, ownerIds: [], people: [] }];
   const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), bookFamily({ documents }));
   expect(pages.at(-1)).toContain(bookTexts.clue);
 });
@@ -169,7 +169,7 @@ test('continues a long note on the next page', async () => {
 });
 
 test('mentions in the index the people of a document without images', async () => {
-  const documents = [{ ...sampleDocument, people: ['aunt'], personId: 'child', sheets: [] }];
+  const documents = [{ ...sampleDocument, ownerIds: ['child'], people: ['aunt'], sheets: [] }];
   const parts = new Set([BookPart.DOCUMENTS, BookPart.INDEX]);
   const pages = await writtenPages(parts, bookFamily({ documents }));
   expect(pages.at(-1)).toContain('Ana Clara do Bosque Lago');

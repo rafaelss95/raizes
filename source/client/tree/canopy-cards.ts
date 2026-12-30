@@ -13,7 +13,6 @@ import { withCrossIcon } from '#source/client/page/cross-icon';
 import { cssVariable, escapedHtml } from '#source/client/page/dom';
 import { widthInLetters } from '#source/client/page/text-width';
 import { photoHtml } from '#source/client/photos/person-photos';
-import { cardCopy } from '#source/client/texts/card-texts';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { isBudInBloom } from '#source/client/tree/canopy-buds';
@@ -112,13 +111,8 @@ function pointHtml(
   const [firstWord = ''] = givenName.split(' ');
   const flags = `${isMini ? MINI_FLAG : ''}${isRoot ? START_FLAG : ''}`;
   const lastSurname = isMini ? (surname.split(' ').at(-1) ?? '') : surname;
-  const years = isMini ? pointYears(person) : cardYears(person);
+  const years = isMini ? shortCardYears(person) : cardYears(person);
   return `<div class="card point${flags}" ${attributes}>${cardFlagHtml(person) ?? ''}<div class="avatar" style="--color:${isRoot ? 'var(--text)' : sideColor(side)}">${escapedHtml(initials(person.name))}${photoHtml(person.id)}${flowersHtml(person.id, isMini) ?? ''}</div><div class="given-name">${escapedHtml(firstWord)}</div>${surnameHtml(lastSurname)}<div class="years">${withCrossIcon(years)}</div></div>`;
-}
-
-function pointYears(person: Person): string {
-  const years = shortCardYears(person);
-  return years === cardCopy.shortDeceasedWithoutDate ? cardCopy.shortWithoutDate : years;
 }
 
 function sideColor(side: CanopySide): string {
