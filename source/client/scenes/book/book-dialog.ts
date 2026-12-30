@@ -9,7 +9,7 @@ import { firstName, normalizedText } from '#source/client/family/names';
 import { elementOf } from '#source/client/page/dom';
 import { BookFilm } from '#source/client/scenes/book-film/book-film';
 import { filmNames } from '#source/client/scenes/book-film/film-names';
-import { drawStillCover } from '#source/client/scenes/book-film/still-cover';
+import { BookPreview } from '#source/client/scenes/book-preview/book-preview';
 import { hidePhrases, showLastPhrase, showPhrase } from '#source/client/scenes/book/book-phrases';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import {
@@ -37,7 +37,7 @@ const choices = [
   { hint: bookTexts.documentsHint, label: bookTexts.documents, part: BookPart.DOCUMENTS },
   { hint: '', label: bookTexts.index, part: BookPart.INDEX },
 ];
-const state: BookState = { address: '', film: null, isBusy: false, written: null };
+const state: BookState = { address: '', film: null, isBusy: false, preview: null, written: null };
 
 function openBook(): void {
   if (state.written?.rootId === viewState.rootId && state.written.family === family()) {
@@ -47,10 +47,12 @@ function openBook(): void {
     forgetBook();
   }
   showSheet(sheet);
-  drawStillCover(
-    elementOf('book-cover', HTMLCanvasElement),
-    bookTitleLines(firstName(viewState.rootId)),
-  );
+  state.preview?.stop();
+  state.preview = new BookPreview(elementOf('book-cover', HTMLCanvasElement), {
+    rootId: viewState.rootId,
+    titleLines: bookTitleLines(firstName(viewState.rootId)),
+  });
+  state.preview.show(chosenParts());
 }
 
 export function startBook(): void {
@@ -66,6 +68,7 @@ export function startBook(): void {
   });
   elementOf('book-choices', HTMLElement).addEventListener('change', () => {
     showNote('', false);
+    state.preview?.show(chosenParts());
   });
 }
 
@@ -107,6 +110,7 @@ async function createBook(): Promise<void> {
     return;
   }
   forgetBook();
+  state.preview?.show(new Set());
   setBusy(true);
   showStage(BookStage.WRITING);
   showProgress(0);
@@ -163,6 +167,7 @@ function showButtons(shown: ReadonlyArray<string>): void {
 }
 
 function showChoices(): void {
+  state.preview?.show(chosenParts());
   showButtons(['book-create']);
   showStage(BookStage.CHOICES);
   showNote('', false);
@@ -211,6 +216,7 @@ type BookState = {
   address: string;
   film: BookFilm | null;
   isBusy: boolean;
+  preview: BookPreview | null;
   written: WrittenBook | null;
 };
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { FamilyDocument, FamilyUpdate } from '#source/client/family/family-types';
+import type { FamilyDocument, FamilyUpdate, Hypothesis } from '#source/client/family/family-types';
 import { treeNewsFile } from '#source/client/guest/tree-news-file';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -20,10 +20,25 @@ const livingDocument: FamilyDocument = {
   title: '',
   year: '',
 };
+const sharedDocument = { ...livingDocument, id: 'shared', people: ['child'], personId: '' };
+const livingHypothesis: Hypothesis = {
+  badge: '',
+  bodyHtml: '',
+  branch: '',
+  id: 'guess',
+  isClue: false,
+  personIds: ['child'],
+  title: '',
+};
 
 function titleOf(update: Partial<FamilyUpdate>): string {
   const updates = [{ createdAt: CREATED_AT, id: 'news', title: PLAIN_TITLE, ...update }];
-  return treeNewsFile({ ...sampleFamily, documents: [livingDocument], updates });
+  return treeNewsFile({
+    ...sampleFamily,
+    documents: [livingDocument, sharedDocument],
+    hypotheses: [livingHypothesis],
+    updates,
+  });
 }
 
 test('keeps a title that says nothing about the living', () => {
@@ -39,6 +54,8 @@ test('leaves out a title about someone alive or outside the tree', () => {
     { title: 'Novo documento de Zacarias' },
     { personId: 'child' },
     { documentId: livingDocument.id },
+    { documentId: sharedDocument.id },
+    { hypothesisId: livingHypothesis.id },
   ];
   for (const update of closedUpdates) {
     expect(titleOf(update)).toBe(

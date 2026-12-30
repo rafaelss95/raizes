@@ -36,8 +36,15 @@
 
 .book-choice small {
   color: var(--text-soft);
-  display: block;
   font-size: var(--font-size-13);
+
+  @media (--desktop) {
+    display: block;
+  }
+
+  @media (--phone) {
+    display: none;
+  }
 }
 
 .book-choices {
@@ -104,8 +111,8 @@
   color: var(--note-color, var(--text-soft));
   font-size: var(--font-size-14);
   line-height: var(--line-height-1-45);
-  min-height: calc(2lh + 2 * var(--space-12));
-  padding: var(--space-12) 0;
+  min-height: calc(1lh + var(--space-12));
+  padding-top: var(--space-12);
 }
 
 .book-note[data-error='true'] {

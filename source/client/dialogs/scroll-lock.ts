@@ -8,6 +8,7 @@ const lockingDialogIds = [
   'confirm-modal',
   'dates-modal',
   'edit-modal',
+  'export-modal',
   'history-modal',
   'hypothesis-modal',
   'mysteries-modal',

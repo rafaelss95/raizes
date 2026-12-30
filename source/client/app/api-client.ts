@@ -13,7 +13,7 @@ export async function callApi(path: string, options: RequestInit = {}): Promise<
   try {
     const response = await fetch(path, { ...options, redirect: 'manual' });
     if (response.type === 'opaqueredirect') {
-      session.tellEnded?.();
+      tellSessionEnded();
       return { body: null, failure: apiTexts.sessionEnded };
     }
     const body = parsedJson(await response.text());
@@ -23,6 +23,10 @@ export async function callApi(path: string, options: RequestInit = {}): Promise<
   } catch {
     return { body: null, failure: apiTexts.failure };
   }
+}
+
+export function tellSessionEnded(): void {
+  session.tellEnded?.();
 }
 
 export function jsonOptions(method: string, body: JsonRecord): RequestInit {

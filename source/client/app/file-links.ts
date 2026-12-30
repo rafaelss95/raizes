@@ -1,10 +1,13 @@
+import { tellSessionEnded } from '#source/client/app/api-client';
 import { isInstalledApp } from '#source/client/app/installed-app';
 import { pageAction } from '#source/client/app/page-actions';
 import { canSendFile, sendFile } from '#source/client/app/sent-file';
+import { elementOf } from '#source/client/page/dom';
 import { apiTexts } from '#source/client/texts/api-texts';
 import { UnreadableFileError } from '#source/errors/unreadable-file-error';
 
 const FILE_LINK = 'a[data-file]';
+const TOO_LATE = 'NotAllowedError';
 
 export function startFileLinks(): void {
   document.addEventListener('click', (event) => {
@@ -13,14 +16,16 @@ export function startFileLinks(): void {
       return;
     }
     event.preventDefault();
-    offerFile(link).catch(() => {
-      pageAction('showNotice')(apiTexts.fileFailure);
-    });
+    offerFile(link).catch(tellFailure);
   });
 }
 
 async function offerFile({ dataset, download, href }: HTMLAnchorElement): Promise<void> {
   const response = await fetch(href, { redirect: 'manual' });
+  if (response.type === 'opaqueredirect') {
+    tellSessionEnded();
+    return;
+  }
   if (!response.ok) {
     throw new UnreadableFileError();
   }
@@ -29,5 +34,23 @@ async function offerFile({ dataset, download, href }: HTMLAnchorElement): Promis
   if (!canSendFile(file)) {
     throw new UnreadableFileError();
   }
-  await sendFile(file);
+  try {
+    await sendFile(file);
+  } catch (error) {
+    if (!isTooLate(error)) {
+      throw error;
+    }
+    pageAction('showNotice')(apiTexts.fileReady, () => {
+      sendFile(file).catch(tellFailure);
+    });
+    elementOf('notice-undo', HTMLElement).textContent = apiTexts.openFile;
+  }
+}
+
+function isTooLate(error: unknown): boolean {
+  return error instanceof DOMException && error.name === TOO_LATE;
+}
+
+function tellFailure(): void {
+  pageAction('showNotice')(apiTexts.fileFailure);
 }
