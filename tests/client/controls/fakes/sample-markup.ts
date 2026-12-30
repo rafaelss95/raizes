@@ -8,6 +8,10 @@ export const SAMPLE_MARKUP = `
       <button data-element="notifications-read-all" hidden></button>
       <button data-element="notifications-close" data-dismiss></button>
       <div data-element="notifications-body" class="dialog-body"></div>
+      <div data-element="email-news" hidden>
+        <input data-element="email-news-choice" type="checkbox">
+        <button data-element="email-news-test" hidden></button>
+      </div>
     </div>
   </div>
   <button data-element="theme-button"></button>

@@ -116,6 +116,7 @@
 .index {
   background-color: var(--paper);
   border-bottom: 0.0625rem solid var(--border-soft);
+  box-shadow: 0 -0.5rem 0 var(--paper);
   display: flex;
   gap: var(--space-2);
   overflow-x: auto;

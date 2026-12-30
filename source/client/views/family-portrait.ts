@@ -10,6 +10,7 @@ import { weakLinkWords } from '#source/client/family/link-words';
 import { monogramHtml } from '#source/client/family/monogram';
 import { nameWithSurname, shortPersonName } from '#source/client/family/names';
 import { areFormerSpouses, childIds, partnerIds } from '#source/client/family/relatives';
+import { withCrossIcon } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { trailTo } from '#source/client/views/family-trail';
@@ -30,7 +31,7 @@ function centerHtml(person: Person): string {
   const facts = [cardYears(person), person.place ?? ''].filter((fact) => fact.length > 0);
   const words = weakLinkWords(person.id);
   const link = words == null ? '' : `<span class="link-note">${words}</span>`;
-  return `<article class="center"><em>${escapedHtml(kinshipLabel(viewState.rootId, person.id))}</em><h2>${escapedHtml(person.name)}</h2><span class="when">${escapedHtml(facts.join(' · '))}</span>${link}${partnersHtml(person.id)}<button class="see-person" type="button" data-person-row="${person.id}">${viewCopy.seePerson}</button></article>`;
+  return `<article class="center"><em>${escapedHtml(kinshipLabel(viewState.rootId, person.id))}</em><h2>${escapedHtml(person.name)}</h2><span class="when">${withCrossIcon(facts.join(' · '))}</span>${link}${partnersHtml(person.id)}<button class="see-person" type="button" data-person-row="${person.id}">${viewCopy.seePerson}</button></article>`;
 }
 
 function childrenHtml(id: string): string | null {
@@ -51,7 +52,7 @@ function figureHtml(id: string, className: string, note: string): string {
   const words = weakLinkWords(id);
   const spoken = words == null ? '' : `<span class="spoken">, ${words}</span>`;
   const noteHtml = note.length === 0 ? '' : `<em>${escapedHtml(note)}</em>`;
-  return `<button class="figure ${className}" type="button" data-focus="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<b>${escapedHtml(shortPersonName(person))}</b>${noteHtml}<small>${escapedHtml(cardYears(person))}</small>${spoken}</button>`;
+  return `<button class="figure ${className}" type="button" data-focus="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<b>${escapedHtml(shortPersonName(person))}</b>${noteHtml}<small>${withCrossIcon(cardYears(person))}</small>${spoken}</button>`;
 }
 
 function kinshipOf(id: string): string {

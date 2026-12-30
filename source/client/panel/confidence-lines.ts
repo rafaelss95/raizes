@@ -83,7 +83,7 @@ function pathLines(id: string): ReadonlyArray<string> {
   const chips = weak.map((link) => weakLinkHtml(link)).join('');
   const listHtml = weak.length === 0 ? '' : `<div class="chips">${chips}</div>`;
   const guestHtml = isGuest() ? `<div class="link-reason">${confidenceTexts.guestPath}</div>` : '';
-  return [detailLineHtml(label, `${count}${listHtml}${guestHtml}`)];
+  return [detailLineHtml(label, `<div>${count}</div>${listHtml}${guestHtml}`)];
 }
 
 function reasonOf(person: Person): string {

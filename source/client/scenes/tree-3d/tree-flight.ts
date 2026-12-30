@@ -7,6 +7,7 @@ import { personOf } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
 import { roleInList } from '#source/client/family/people-list';
 import { SMOOTH_EASING, clamp, smoothStep } from '#source/client/motion/easing';
+import { withCrossIcon } from '#source/client/page/cross-icon';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { cameraBetween, nearestAngle, wholeView } from '#source/client/scenes/tree-3d/camera';
 import { drawTree } from '#source/client/scenes/tree-3d/draw-tree';
@@ -118,9 +119,9 @@ function showCaption(id: string): void {
   const role = roleInList(id);
   const kinship = role.length === 0 ? kinshipWithName(viewState.rootId, id) : role;
   elementOf('tree-3d-name', HTMLElement).textContent = person.name;
-  elementOf('tree-3d-role', HTMLElement).textContent = [kinship, cardYears(person)]
-    .filter((part) => part.length > 0)
-    .join(' · ');
+  elementOf('tree-3d-role', HTMLElement).innerHTML = withCrossIcon(
+    [kinship, cardYears(person)].filter((part) => part.length > 0).join(' · '),
+  );
   if (!isMotionReduced()) {
     elementOf('tree-3d-caption', HTMLElement).animate(
       [

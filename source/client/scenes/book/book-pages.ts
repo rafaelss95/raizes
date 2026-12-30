@@ -17,6 +17,7 @@ import {
 } from '#source/client/scenes/book/book-people';
 import { jpegOf } from '#source/client/scenes/book/book-pictures';
 import { writeSheet } from '#source/client/scenes/book/book-sheets';
+import { writeStories } from '#source/client/scenes/book/book-stories';
 import { writeBookFan, writeBookTree } from '#source/client/scenes/book/book-tree';
 import {
   bookColors,
@@ -37,6 +38,7 @@ import {
   documentPhrase,
   treeTitle,
 } from '#source/client/texts/book-texts';
+import { storiesTexts } from '#source/client/texts/stories-texts';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { generationLevels } from '#source/client/views/generation-levels';
 
@@ -51,6 +53,7 @@ const shares = {
   people: 0.2,
   sewing: 0.96,
   start: 0.06,
+  stories: 0.16,
   tree: 0.12,
 };
 const SITE_LANGUAGE = 'pt-BR';
@@ -71,6 +74,11 @@ export async function createdBook(
   if (parts.has(BookPart.TREE)) {
     await showProgress(shares.tree, bookTexts.preparingTree);
     writeTreePages(book);
+  }
+  if (parts.has(BookPart.STORIES)) {
+    await showProgress(shares.stories, bookTexts.preparingStories);
+    startSection(book, storiesTexts.title);
+    writeStories(writer);
   }
   if (parts.has(BookPart.PEOPLE)) {
     await showProgress(shares.people, bookTexts.preparingPeople);

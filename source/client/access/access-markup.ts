@@ -52,6 +52,7 @@ export function accessDialogHtml(): string {
       </form>
       <p aria-live="polite" class="access-status" data-element="access-status" id="access-status"></p>
       <h3 class="access-subtitle" id="access-list-title">${accessTexts.list}</h3>
+      <p class="access-note">${accessTexts.personNote}</p>
       <div data-element="access-emails">${messageHtml(accessTexts.loading)}</div>
     </div>`;
 }
@@ -102,7 +103,7 @@ function emailHtml(entry: AccessEmail, row: string): string {
   const choice = isGuestKind(entry.kind)
     ? `<select aria-labelledby="access-term-label ${address}" data-access-term="${email}" id="access-term-${row}">${savedTermOptionsHtml(entry.expiresAt)}</select>`
     : `<select aria-labelledby="access-person-label ${address}" data-access-person="${email}" id="access-person-${row}">${personOptionsHtml(entry.personId)}</select>`;
-  return `<li class="access-entry"><div class="access-about"><span class="access-address" id="${address}">${email}</span>${additionHtml(entry) ?? ''}</div>${kind}<div class="access-select" data-wide>${choice}</div>${action}</li>`;
+  return `<li class="access-entry"><div class="access-about"><span class="access-address" id="${address}">${email}</span>${additionHtml(entry) ?? ''}</div>${kind}<div class="access-field" data-wide><span aria-hidden="true" class="access-label">${isGuestKind(entry.kind) ? accessTexts.term : accessTexts.person}</span><div class="access-select">${choice}</div></div>${action}</li>`;
 }
 
 function kindOptionsHtml(kind: AccessKind): string {
@@ -140,7 +141,8 @@ function personOptionsHtml(personId: string | null): string {
   const people = peopleWithAccess();
   const listed = linked == null || people.includes(linked) ? people : [linked, ...people];
   const options = listed.map(({ id, name }) => optionHtml(id, name, id === personId));
-  return `<option value="">${accessTexts.nobody}</option>${options.join('')}`;
+  const emptyText = linked == null ? accessTexts.choosePerson : accessTexts.nobody;
+  return `<option value="">${emptyText}</option>${options.join('')}`;
 }
 
 function messageHtml(text: string): string {

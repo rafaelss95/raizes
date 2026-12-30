@@ -71,12 +71,12 @@ test('names a birthplace apart from a known birth date', () => {
 test('keeps what is unknown and what is only probable', () => {
   expect(linesOf({ isDeceased: true, registry: 'Aninha' })).toStrictEqual([
     `${panelCopy.registry}|Aninha`,
-    `${panelCopy.birth}|${panelCopy.unknownBirth}`,
-    `${panelCopy.death}|${panelCopy.unknownDeath}`,
+    `${panelCopy.birth}|${panelCopy.unknownDate}`,
+    `${panelCopy.death}|${panelCopy.unknownDate}`,
   ]);
   const baptism = { fact: LifeFact.BAPTISM, label: panelCopy.baptism, place: LAKE };
   expect(linesOf({ places: [{ ...baptism, isProbable: true }] })).toStrictEqual([
-    `${panelCopy.birth}|${panelCopy.unknownBirth}`,
+    `${panelCopy.birth}|${panelCopy.unknownDate}`,
     `${panelCopy.baptism}|Vila do Lago/SP (provável)`,
   ]);
 });

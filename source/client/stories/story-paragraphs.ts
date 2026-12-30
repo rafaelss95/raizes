@@ -1,25 +1,31 @@
-import type { SaidPlaces } from '#source/client/stories/life-sentences';
 import type { Sentences } from '#source/client/stories/person-sentences';
 import type { Line } from '#source/client/stories/story-lines';
+import type { StoryVoice } from '#source/client/stories/story-voice';
 import { branchName } from '#source/client/family/branches';
 import { personOf } from '#source/client/family/family-store';
 import { byGender, siblingsWithoutParents } from '#source/client/family/relatives';
 import {
   childrenSentences,
+  coupleMarriage,
   laterMarriageSentences,
   marriageSentence,
 } from '#source/client/stories/couple-sentences';
-import { deathSentence } from '#source/client/stories/life-sentences';
+import { deathSentence, deathSentences } from '#source/client/stories/life-sentences';
 import { introduction, livesOf, partnerSentences } from '#source/client/stories/person-sentences';
 import { countriesOf } from '#source/client/stories/story-facts';
 import { hasOwnLine, otherParent, partnerInBranch } from '#source/client/stories/story-lines';
 import { fullName, fullNames, shortName } from '#source/client/stories/story-names';
-import { storiesTexts } from '#source/client/texts/stories-texts';
+import { nextOf } from '#source/client/stories/story-voice';
+import { storiesTexts, tidyText } from '#source/client/texts/stories-texts';
 
-export function lineParagraphs(line: Line, branchId: string): ReadonlyArray<string> {
-  const said: SaidPlaces = new Set();
+export function lineParagraphs(
+  line: Line,
+  branchId: string,
+  voice: StoryVoice,
+): ReadonlyArray<string> {
+  voice.places.clear();
   const [opening = [], ...others] = line.people.map((id, index) => {
-    const generation = { id, index, line, partnerId: partnerOf(line, index), said };
+    const generation = { id, index, line, partnerId: partnerOf(line, index), voice };
     return [
       index === 0 ? firstSentences(generation) : nextSentences(generation),
       index === line.people.length - 1 ? endSentences(generation, branchId) : [],
@@ -28,16 +34,14 @@ export function lineParagraphs(line: Line, branchId: string): ReadonlyArray<stri
   const [second = [], ...rest] = others;
   const paragraphs =
     opening.length === 1 ? [[opening, second].flat(), ...rest] : [opening, second, ...rest];
-  return paragraphs.flatMap((sentences) => (sentences.length === 0 ? [] : [sentences.join(' ')]));
+  return paragraphs.flatMap((sentences) =>
+    sentences.length === 0 ? [] : [tidyText(sentences.join(' '))],
+  );
 }
 
-function deaths(ids: ReadonlyArray<string>, said: SaidPlaces): Sentences {
-  return ids.flatMap((id) => deathSentence(id, said) ?? []);
-}
-
-function endSentences({ id, line, partnerId }: Generation, branchId: string): Sentences {
+function endSentences({ id, line, partnerId, voice }: Generation, branchId: string): Sentences {
   if (line.partnerId != null) {
-    return [storiesTexts.joinsLine(fullName(line.partnerId))];
+    return [nextOf(voice, storiesTexts.joinsLine(fullName(line.partnerId)))];
   }
   const siblings = siblingsWithoutParents(id);
   const partner = partnerInBranch(id);
@@ -56,34 +60,36 @@ function endSentences({ id, line, partnerId }: Generation, branchId: string): Se
 }
 
 function firstSentences(generation: Generation): Sentences {
-  const { id, partnerId, said } = generation;
+  const { id, partnerId, voice } = generation;
   const isPartnerHere = isToldHere(generation);
   const isAlone = generation.line.people.length === 1;
   const couplePartner = isAlone ? null : partnerId;
   const here = [id, isPartnerHere ? (partnerId ?? []) : []].flat();
+  const names = [id, couplePartner ?? []].flat();
+  const marriage = partnerId == null ? null : coupleMarriage(id, partnerId);
   return [
-    storiesTexts.begins(fullNames([id, couplePartner ?? []].flat())),
-    livesOf(here, said),
-    partnerId == null ? [] : (marriageSentence(id, partnerId, said) ?? []),
-    ownLineSentences(couplePartner),
-    partnerId == null ? [] : childrenSentences(id, partnerId, isAlone),
-    laterMarriageSentences(id, said),
-    deaths(here, said),
+    nextOf(voice, storiesTexts.begins(fullNames(names), names.length)),
+    livesOf(here, voice),
+    marriage == null ? [] : marriageSentence(marriage, voice),
+    ownLineSentences(couplePartner, voice),
+    partnerId == null ? [] : childrenSentences(id, partnerId, isAlone, voice),
+    laterMarriageSentences(id, voice),
+    deathSentences(here, voice),
   ].flat();
 }
 
-function firstInCountrySentences({ id, index, line: { people } }: Generation): Sentences {
+function isFirstInCountry({ index, line: { people } }: Generation): boolean {
   const countriesAt = (position: number): ReadonlyArray<string> => {
     const each = people[position];
     return each == null ? [] : countriesOf(personOf(each));
   };
   const parent = countriesAt(index - 1);
   const older = people.slice(0, index).flatMap((_id, position) => countriesAt(position));
-  const isFirst =
+  return (
     parent.length > 0 &&
     !older.includes(storiesTexts.homeCountry) &&
-    countriesAt(index).includes(storiesTexts.homeCountry);
-  return isFirst ? [storiesTexts.firstInCountry(shortName(id))] : [];
+    countriesAt(index).includes(storiesTexts.homeCountry)
+  );
 }
 
 function isToldHere({ id, line, partnerId }: Generation): boolean {
@@ -91,31 +97,47 @@ function isToldHere({ id, line, partnerId }: Generation): boolean {
 }
 
 function nextSentences(generation: Generation): Sentences {
-  const { id, partnerId, said } = generation;
+  const { id, partnerId, voice } = generation;
   const isPartnerHere = isToldHere(generation);
-  const start = [introduction(id, said), firstInCountrySentences(generation)].flat();
+  const isFirst = isFirstInCountry(generation);
+  const marriage = partnerId == null ? null : coupleMarriage(id, partnerId);
+  const context = { isFirstInCountry: isFirst, marriageYear: marriage?.year ?? '' };
+  const start = introduction(id, voice, context);
   if (partnerId == null) {
-    const later = laterMarriageSentences(id, said);
-    const subject = later.length === 0 ? '' : undefined;
-    return [start, later, deathSentence(id, said, subject) ?? []].flat();
+    const later = laterMarriageSentences(id, voice);
+    const name = later.length === 0 ? '' : undefined;
+    return [start, later, deathSentence(id, voice, name) ?? []].flat();
   }
-  const marriage = marriageSentence(id, partnerId, said);
-  const children = childrenSentences(id, partnerId, marriage == null);
-  const partner = isPartnerHere
-    ? partnerSentences(partnerId, said)
-    : ownLineSentences(generation.line.people.at(-1) === id ? null : partnerId);
+  const family =
+    marriage == null
+      ? [childrenSentences(id, partnerId, true, voice), partnerLife(generation)].flat()
+      : [
+          marriageSentence(marriage, voice, isFirst),
+          partnerLife(generation),
+          childrenSentences(id, partnerId, false, voice),
+        ].flat();
   return [
     start,
-    marriage == null ? [children, partner].flat() : [marriage, partner, children].flat(),
-    laterMarriageSentences(id, said),
-    deaths([id, isPartnerHere ? partnerId : []].flat(), said),
+    family,
+    laterMarriageSentences(id, voice),
+    deathSentences([id, isPartnerHere ? partnerId : []].flat(), voice),
   ].flat();
 }
 
-function ownLineSentences(partnerId: string | null): Sentences {
+function ownLineSentences(partnerId: string | null, voice: StoryVoice): Sentences {
   return partnerId == null || !hasOwnLine(partnerId)
     ? []
-    : [storiesTexts.ownPart(shortName(partnerId))];
+    : [nextOf(voice, storiesTexts.ownPart(shortName(partnerId)))];
+}
+
+function partnerLife(generation: Generation): Sentences {
+  const { id, line, partnerId, voice } = generation;
+  if (partnerId == null || line.people.at(-1) === id) {
+    return [];
+  }
+  return isToldHere(generation)
+    ? partnerSentences(partnerId, voice)
+    : ownLineSentences(partnerId, voice);
 }
 
 function siblingsSentence(id: string, siblings: ReadonlyArray<string>): string {
@@ -141,5 +163,5 @@ type Generation = {
   index: number;
   line: Line;
   partnerId: string | null;
-  said: SaidPlaces;
+  voice: StoryVoice;
 };

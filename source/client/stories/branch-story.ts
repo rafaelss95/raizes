@@ -1,4 +1,5 @@
 import type { Line } from '#source/client/stories/story-lines';
+import type { StoryVoice } from '#source/client/stories/story-voice';
 import { family, personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { lifeEvents } from '#source/client/family/life-events';
@@ -9,13 +10,20 @@ import { factOf, placeOf } from '#source/client/stories/story-facts';
 import { linesOf, mainPeople } from '#source/client/stories/story-lines';
 import { fullName } from '#source/client/stories/story-names';
 import { lineParagraphs } from '#source/client/stories/story-paragraphs';
+import { createdVoice } from '#source/client/stories/story-voice';
 import { storiesTexts, whenText } from '#source/client/texts/stories-texts';
 
 const datedFacts = [LifeFact.BIRTH, LifeFact.BAPTISM, LifeFact.MARRIAGE, LifeFact.DEATH];
 
 export function branchStory(branchId: string): ReadonlyArray<StoryPart> {
+  const voice = createdVoice(
+    Math.max(
+      0,
+      family().branches.findIndex(({ id }) => id === branchId),
+    ),
+  );
   return mainPeople(branchId).flatMap((baseId) =>
-    linesOf(baseId).map((line) => partOf(line, branchId)),
+    linesOf(baseId).map((line) => partOf(line, branchId, voice)),
   );
 }
 
@@ -31,12 +39,12 @@ function earliestSentence(ids: ReadonlyArray<string>): string {
   return first == null ? '' : storiesTexts.earliest(whenText(first));
 }
 
-function partOf(line: Line, branchId: string): StoryPart {
+function partOf(line: Line, branchId: string, voice: StoryVoice): StoryPart {
   const id = line.people.at(-1) ?? '';
   const isMain = line.partnerId == null;
   return {
     id,
-    paragraphs: lineParagraphs(line, branchId),
+    paragraphs: lineParagraphs(line, branchId, voice),
     route: routeText(line),
     summary: isMain ? summaryText(id) : '',
     title: isMain ? '' : storiesTexts.partTitle(personOf(id).name),

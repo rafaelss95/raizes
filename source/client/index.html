@@ -8,7 +8,8 @@
     <title>{page.siteName}</title>
     <link href="/icons/favicon-32.png?v=4" rel="icon" sizes="32x32" type="image/png" />
     <link href="/icons/favicon.svg?v=4" rel="icon" type="image/svg+xml" />
-    <link href="/icons/apple-touch-icon.png?v=4" rel="apple-touch-icon" />
+    <link href="/icons/apple-touch-icon.png" rel="apple-touch-icon" />
+    <link crossorigin="use-credentials" href="/manifest.webmanifest" rel="manifest" vite-ignore />
     <meta content="{family.description}" property="og:description" />
     <meta
       content="https://raizes.espacocriativo.workers.dev/icons/share-image.jpg?v=2"
@@ -21,9 +22,12 @@
     <meta content="website" property="og:type" />
     <meta content="https://raizes.espacocriativo.workers.dev/" property="og:url" />
     <meta content="summary_large_image" name="twitter:card" />
+    <meta content="yes" name="apple-mobile-web-app-capable" />
+    <meta content="default" name="apple-mobile-web-app-status-bar-style" />
     <meta content="{page.siteName}" name="apple-mobile-web-app-title" />
-    <meta content="#f5f3ee" media="(prefers-color-scheme: light)" name="theme-color" />
-    <meta content="#11151a" media="(prefers-color-scheme: dark)" name="theme-color" />
+    <meta content="yes" name="mobile-web-app-capable" />
+    <meta content="#f7f6f3" media="(prefers-color-scheme: light)" name="theme-color" />
+    <meta content="#0f1216" media="(prefers-color-scheme: dark)" name="theme-color" />
   </head>
   <body>
     {markup.header} {markup.tree} {markup.list-dialogs} {markup.scenes} {markup.opening}

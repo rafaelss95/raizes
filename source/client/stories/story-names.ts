@@ -1,6 +1,7 @@
 import { personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
-import { listedText } from '#source/client/texts/stories-texts';
+import { byGender } from '#source/client/family/relatives';
+import { listedText, storiesTexts } from '#source/client/texts/stories-texts';
 
 const NAME_PATTERN = /\[\[(?<id>[\w-]+)\|(?<name>[^\]]*)\]\]/gu;
 
@@ -22,6 +23,11 @@ export function shortName(id: string): string {
 
 export function shortNames(ids: ReadonlyArray<string>): string {
   return listedText(ids.map((id) => shortName(id)));
+}
+
+export function subjectOf(id: string): string {
+  const pronoun = byGender(id, storiesTexts.pronouns);
+  return pronoun.length === 0 ? shortName(id) : pronoun;
 }
 
 function named(id: string, name: string): string {

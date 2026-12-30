@@ -79,7 +79,7 @@
     border-top: 0.0625rem solid var(--border-soft);
     box-shadow: 0.625rem 0 1.875rem var(--black-18);
     overflow: hidden;
-    padding: 0;
+    padding: 0 0 env(safe-area-inset-bottom) env(safe-area-inset-left);
     right: auto;
     top: var(--header-bottom, 3.5rem);
     width: min(25rem, 92vw);

@@ -1,9 +1,11 @@
 import type { Find } from '#source/client/mysteries/finds-client';
 import type { Mystery } from '#source/client/mysteries/mysteries';
+import type { MysterySection } from '#source/client/mysteries/mystery-section';
 import { loadRole } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
+import { enhanceSelect } from '#source/client/controls/select-menu';
 import { isSheetOpen, listenToSheet, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { isGuest } from '#source/client/family/family-store';
 import { fileRefusal } from '#source/client/forms/attachment-rules';
@@ -13,6 +15,7 @@ import { loadFinds, sendFind } from '#source/client/mysteries/finds-client';
 import { mysteries, mysteryFor } from '#source/client/mysteries/mysteries';
 import {
   findFormHtml,
+  kindSelectHtml,
   listTitleHtml,
   mysteriesMessageHtml,
   mysteryActionsHtml,
@@ -36,13 +39,15 @@ const screen: MysteriesScreen = {
   isAdministrator: false,
   isBusy: false,
   isRoleKnown: false,
+  kind: null,
   openId: '',
   tab: MysteryTab.OPEN,
 };
 
-function openMysteries(id = ''): void {
+function openMysteries(value = ''): void {
   screen.tab = MysteryTab.OPEN;
-  showMystery(id);
+  screen.kind = kindFrom(value);
+  showMystery(value);
   if (screen.isAdministrator) {
     refreshFinds().catch(ignoreFailure);
   } else if (!screen.isRoleKnown && !isGuest()) {
@@ -68,7 +73,11 @@ export function startMysteries(): void {
     }
   });
   dialog.addEventListener('change', ({ target }) => {
-    if (target instanceof HTMLInputElement && target.files != null) {
+    if (target instanceof HTMLSelectElement) {
+      screen.kind = kindFrom(target.value);
+      showSheet(sheet, screen.kind ?? '');
+      showListBody();
+    } else if (target instanceof HTMLInputElement && target.files != null) {
       chooseFiles([...target.files]);
     }
   });
@@ -110,11 +119,25 @@ function headElement(): HTMLElement {
   return elementOf('mysteries-head', HTMLElement);
 }
 
+function kindFrom(value: string): MysterySection | null {
+  const listed = mysteries().map(({ section }) => [section, section] as const);
+  return new Map<string, MysterySection>(listed).get(value) ?? null;
+}
+
+function kindsHtml(): string | null {
+  switch (screen.tab) {
+    case MysteryTab.OPEN:
+      return kindSelectHtml(mysteries(), screen.kind);
+    case MysteryTab.WAITING:
+      return null;
+  }
+}
+
 function listBodyHtml(): string {
   const { failure, finds, tab } = screen;
   switch (tab) {
     case MysteryTab.OPEN:
-      return mysteryListHtml(mysteries());
+      return mysteryListHtml(mysteries(), screen.kind);
     case MysteryTab.WAITING:
       return failure == null
         ? waitingListHtml(waitingMysteries(finds))
@@ -228,7 +251,7 @@ function showHint(text: string, isError: boolean): void {
 
 function showList(): void {
   screen.openId = '';
-  showSheet(sheet);
+  showSheet(sheet, screen.kind ?? '');
   headElement().innerHTML = listTitleHtml();
   showTabs();
   showListBody();
@@ -267,12 +290,18 @@ function showPrivateParts(mystery: Mystery): void {
 }
 
 function showTabs(): void {
-  tabsElement().innerHTML = screen.isAdministrator
-    ? mysteryTabsHtml(screen.tab, {
+  const { isAdministrator, tab } = screen;
+  const tabs = isAdministrator
+    ? mysteryTabsHtml(tab, {
         [MysteryTab.OPEN]: mysteries().length,
         [MysteryTab.WAITING]: waitingMysteries(screen.finds).length,
       })
     : '';
+  tabsElement().innerHTML = `${tabs}${kindsHtml() ?? ''}`;
+  const select = tabsElement().querySelector('select');
+  if (select != null) {
+    enhanceSelect(select, false);
+  }
 }
 
 function tabsElement(): HTMLElement {
@@ -286,6 +315,7 @@ type MysteriesScreen = {
   isAdministrator: boolean;
   isBusy: boolean;
   isRoleKnown: boolean;
+  kind: MysterySection | null;
   openId: string;
   tab: MysteryTab;
 };

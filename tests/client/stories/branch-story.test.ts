@@ -34,10 +34,10 @@ test('tells a line from its oldest couple to the person of the branch', () => {
   const [main] = partsOf('lago');
   expect(main?.paragraphs).toMatchInlineSnapshot(`
     [
-      "A linha começa com Abel Lago e Alba Vale. Abel e Alba eram naturais da Vila (Longe).",
-      "Bruno Lago, filho deles, nasceu na Vila em março de 1850 e foi batizado lá no mesmo mês. Em 1880 era lavrador. Foi capitão. Nesta linha, Bruno é a primeira pessoa com um lugar registrado no Brasil. Em abril de 1880, aos 30 anos, casou-se no Porto (Norte) com Celia Serra, de 20 anos. Celia nasceu em janeiro de 1860. Era provavelmente filha de Dario Serra. Dario era ferreiro. Dario faleceu em fevereiro de 1890, segundo a família. Tiveram Fausto. É provável que também tenham tido: Elias. A família conta também: Gina. Bruno casou-se de novo em fevereiro de 1910. Bruno faleceu no Porto antes de junho de 1920.",
-      "Elias Lago, provável filho deles, nasceu provavelmente em maio de 1885. Com Hilda Bosque, foi pai de Lucas. A família de Hilda tem história própria, mais abaixo.",
-      "Depois vem Lucas Lago, filho deles. Com Nina Vale, foi pai de Otto. Segundo a família, Lucas teve também uma irmã: Marta. Aqui o ramo Lago se junta ao ramo Vale, de Nina Vale.",
+      "Esta linha começa com Abel Lago e Alba Vale. Os dois eram naturais da Vila (Longe).",
+      "É com Bruno Lago, filho deles, que esta linha aparece pela primeira vez no Brasil. Ele nasceu na Vila em março de 1850 e foi batizado lá no mesmo mês. Foi capitão. Em abril de 1880 já estava no Porto (Norte). Era lavrador, tinha 30 anos e se casou com Celia Serra, de 20. Celia nasceu em janeiro de 1860. Era provavelmente filha de Dario Serra. Dario era ferreiro. Dario faleceu em fevereiro de 1890, segundo a família. Tiveram Fausto. É provável que também tenham tido: Elias. A família conta também: Gina. Bruno casou-se de novo em fevereiro de 1910. Bruno faleceu no Porto antes de junho de 1920.",
+      "Elias Lago, provável filho deles, nasceu provavelmente em maio de 1885. Com Hilda Bosque, foi pai de Lucas. A família de Hilda tem história própria, mais adiante.",
+      "A linha segue com Lucas Lago, filho deles. Teve Otto com Nina Vale. Segundo a família, Lucas teve também uma irmã: Marta. É aqui que o ramo Lago encontra o ramo Vale, de Nina Vale.",
     ]
   `);
 });
@@ -48,8 +48,8 @@ test('gives the family of a wife its own part', () => {
     {
       "id": "wife",
       "paragraphs": [
-        "A linha começa com Jonas Bosque. Depois vem Igor Bosque, filho dele segundo um livro.",
-        "Hilda Bosque, filha dele, era natural do Porto (Norte), onde foi batizada em agosto de 1890. Aqui esta linha se junta à de Elias Lago.",
+        "O nome mais antigo que a árvore traz nesta linha é Jonas Bosque. Em seguida aparece Igor Bosque, filho dele segundo um livro.",
+        "Filha dele, Hilda Bosque era natural do Porto (Norte), onde foi batizada em agosto de 1890. É aqui que esta linha encontra a de Elias Lago.",
       ],
       "route": "Por onde passou: Porto",
       "summary": "",
@@ -99,7 +99,7 @@ test('changes with the data', () => {
   );
   const text = wholeText();
   expect(text).toContain('Elias Lago, filho deles, nasceu');
-  expect(text).toContain('Bruno faleceu no Porto em junho de 1920, aos 70 anos.');
+  expect(text).toContain('Em junho de 1920, aos 70 anos, Bruno faleceu no Porto.');
 });
 
 test('tells a guest no date of someone alive', () => {
@@ -120,7 +120,7 @@ test('tells one name alone when nobody older is known', () => {
     {
       id: 'partner',
       paragraphs: [
-        'A linha começa com Nina Vale. Com Lucas Lago, foi mãe de Otto. Aqui o ramo Vale se junta ao ramo Lago, de Lucas Lago.',
+        'O nome mais antigo que a árvore traz nesta linha é Nina Vale. Teve Otto com Lucas Lago. É aqui que o ramo Vale encontra o ramo Lago, de Lucas Lago.',
       ],
       route: '',
       summary: '',
@@ -129,4 +129,28 @@ test('tells one name alone when nobody older is known', () => {
     },
   ]);
   expect(branchStory('unknown')).toStrictEqual([]);
+});
+
+test('tells the day a couple shares only once', () => {
+  const death = 'Antes de 05/06/1880';
+  setFamily(storyFamilyWith({ founder: { death }, foundress: { death } }));
+  expect(wholeText()).toContain('Abel e Alba faleceram antes de junho de 1880.');
+});
+
+test('tells the wedding of who came from abroad without a work or an age', () => {
+  setFamily(
+    storyFamilyWith({
+      traveler: { birth: '', birthProof: Proof.ORIGINAL, details: [], shortBirth: '' },
+    }),
+  );
+  expect(wholeText()).toContain(
+    'Em abril de 1880 já estava no Porto (Norte). Foi lá que se casou com Celia Serra, de 20 anos.',
+  );
+});
+
+test('says how sure a wedding is', () => {
+  setFamily(storyFamilyWith({ traveler: { marriageProof: Proof.PROBABLE } }));
+  expect(wholeText()).toContain('se casou provavelmente no Porto (Norte) com Celia Serra');
+  setFamily(storyFamilyWith({ traveler: { marriageProof: Proof.FAMILY } }));
+  expect(wholeText()).toContain('de 20 anos, segundo a família.');
 });

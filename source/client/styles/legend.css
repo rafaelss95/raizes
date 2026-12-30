@@ -90,6 +90,13 @@
   box-shadow: 0 0 0 0.125rem var(--background);
 }
 
+.legend-heading {
+  color: var(--text);
+  font-size: var(--font-size-12);
+  font-weight: 600;
+  padding-top: var(--space-4);
+}
+
 .legend-hint {
   display: none;
 }
@@ -137,6 +144,10 @@
 
 .legend-popup:not(.open) {
   display: none;
+}
+
+.legend-tags {
+  flex-wrap: wrap;
 }
 
 .legend-top {

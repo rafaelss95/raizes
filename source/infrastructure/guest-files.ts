@@ -6,7 +6,7 @@ const DOCUMENT_PATTERN = /^\/documents\/(?<id>doc-\d+)(?:-thumb)?\.webp$/u;
 const GUEST_PAGE_PATH = '/guest/';
 const HOME_PATH = '/';
 const OPEN_FILE_PATTERN =
-  /^\/(?:(?:assets|icons)\/[\w-]+(?:\.[\w-]+)+|apple-touch-icon\.png|favicon\.ico|robots\.txt)$/u;
+  /^\/(?:(?:assets|icons)\/[\w-]+(?:\.[\w-]+)+|apple-touch-icon\.png|favicon\.ico|manifest\.webmanifest|robots\.txt)$/u;
 
 export function guestFile(
   environment: Environment,

@@ -2,6 +2,7 @@ export enum BookPart {
   DOCUMENTS = 'documents',
   INDEX = 'index',
   PEOPLE = 'people',
+  STORIES = 'stories',
   TREE = 'tree',
 }
 

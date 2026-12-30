@@ -294,6 +294,7 @@
 
 .access-status {
   background-color: var(--surface);
+  box-shadow: 0 -0.5rem 0 var(--surface);
   color: var(--access-status);
   font-size: var(--font-size-13);
   line-height: var(--line-height-normal);

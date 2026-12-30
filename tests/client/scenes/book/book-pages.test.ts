@@ -88,6 +88,7 @@ test('writes the cover, the tree, the people, the documents, and the index', asy
   expect(showProgress.mock.calls.map(([, text]) => text)).toStrictEqual([
     bookTexts.preparingCover,
     bookTexts.preparingTree,
+    bookTexts.preparingStories,
     bookTexts.preparingPeople,
     documentPhrase(0),
     bookTexts.preparingIndex,

@@ -12,6 +12,11 @@ import {
 } from '#source/infrastructure/access-emails';
 import { AccessKind, isGuestKind } from '#source/infrastructure/access-kind';
 import { receiveAttachment, sendAttachment } from '#source/infrastructure/attachments';
+import {
+  chooseEmailNews,
+  sendTestEmail,
+  showEmailNews,
+} from '#source/infrastructure/email-news/email-news-routes';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { decodedText } from '#source/infrastructure/json-values';
 import { listNotifications } from '#source/infrastructure/notifications';
@@ -27,6 +32,7 @@ import {
 } from '#source/infrastructure/suggestions';
 import {
   ATTACHMENTS_PATH,
+  EMAIL_NEWS_PATH,
   NOTIFICATIONS_PATH,
   OWN_SUGGESTIONS_PATH,
   RECORD_PATH_PATTERN,
@@ -36,6 +42,7 @@ import {
 
 export const ACCESS_EMAILS_PATH = '/api/access-emails';
 const ACCESS_PATH = '/api/access';
+const EMAIL_NEWS_TEST_PATH = `${EMAIL_NEWS_PATH}/test`;
 const READ_PATH = `${NOTIFICATIONS_PATH}/read`;
 const READ_ALL_PATH = `${NOTIFICATIONS_PATH}/read-all`;
 
@@ -60,6 +67,9 @@ export async function handleApiRequest(
       return receiveAttachment(environment, request);
     case `POST ${SUGGESTIONS_PATH}`:
       return receiveSuggestion(environment, request, email);
+  }
+  if (pathname.startsWith(EMAIL_NEWS_PATH)) {
+    return handleEmailNews(environment, request, pathname, email);
   }
   if (pathname.startsWith(NOTIFICATIONS_PATH)) {
     return handleNotifications(environment, request, pathname, email);
@@ -92,6 +102,23 @@ function handleAccessEmails(
       return changeEmail(environment, request, listed);
     case 'POST false':
       return allowEmail(environment, request, administrator);
+  }
+  throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
+}
+
+function handleEmailNews(
+  environment: Environment,
+  request: Request,
+  pathname: string,
+  email: string,
+): Promise<Response> {
+  switch (`${request.method} ${pathname}`) {
+    case `GET ${EMAIL_NEWS_PATH}`:
+      return showEmailNews(environment, email);
+    case `POST ${EMAIL_NEWS_PATH}`:
+      return chooseEmailNews(environment, request, email);
+    case `POST ${EMAIL_NEWS_TEST_PATH}`:
+      return sendTestEmail(environment, request, email);
   }
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }

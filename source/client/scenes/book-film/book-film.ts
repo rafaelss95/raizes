@@ -156,7 +156,7 @@ export class BookFilm {
   }
 }
 
-function poseAt(size: ScreenSize, openness: number, swing: number): BookPose {
+export function poseAt(size: ScreenSize, openness: number, swing: number): BookPose {
   const { closed, open } = zoomsFor(size);
   const turn = Math.sin(openness * Math.PI);
   const zoom = mix(closed, open, openness) * (1 - 0.26 * turn);

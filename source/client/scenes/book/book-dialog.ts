@@ -7,6 +7,7 @@ import { firstName, normalizedText } from '#source/client/family/names';
 import { elementOf } from '#source/client/page/dom';
 import { BookFilm } from '#source/client/scenes/book-film/book-film';
 import { filmNames } from '#source/client/scenes/book-film/film-names';
+import { drawStillCover } from '#source/client/scenes/book-film/still-cover';
 import { hidePhrases, showLastPhrase, showPhrase } from '#source/client/scenes/book/book-phrases';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import {
@@ -16,6 +17,7 @@ import {
   readyText,
 } from '#source/client/texts/book-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
+import { storiesTexts } from '#source/client/texts/stories-texts';
 
 enum BookStage {
   CHOICES = 'choices',
@@ -30,6 +32,7 @@ const sheet = { element: 'book-modal', name: WindowName.BOOK };
 const SPACE_PATTERN = /\s+/gu;
 const choices = [
   { hint: bookTexts.treeHint, label: bookTexts.tree, part: BookPart.TREE },
+  { hint: bookTexts.storiesHint, label: storiesTexts.title, part: BookPart.STORIES },
   { hint: bookTexts.peopleHint, label: bookTexts.people, part: BookPart.PEOPLE },
   { hint: bookTexts.documentsHint, label: bookTexts.documents, part: BookPart.DOCUMENTS },
   { hint: '', label: bookTexts.index, part: BookPart.INDEX },
@@ -44,6 +47,10 @@ function openBook(): void {
     forgetBook();
   }
   showSheet(sheet);
+  drawStillCover(
+    elementOf('book-cover', HTMLCanvasElement),
+    bookTitleLines(firstName(viewState.rootId)),
+  );
 }
 
 export function startBook(): void {
@@ -67,7 +74,7 @@ function choicesHtml(): string {
     const hintHtml = hint.length === 0 ? '' : `<small>${hint}</small>`;
     return `<label class="book-choice"><span>${label}${hintHtml}</span><input type="checkbox" checked value="${part}"/></label>`;
   });
-  return `${labels.join('')}<p aria-live="polite" class="book-note" data-element="book-note"></p>`;
+  return `<canvas aria-hidden="true" class="book-cover" data-element="book-cover"></canvas><div>${labels.join('')}<p aria-live="polite" class="book-note" data-element="book-note"></p></div>`;
 }
 
 function chosenParts(): ReadonlySet<BookPart> {

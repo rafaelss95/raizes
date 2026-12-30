@@ -89,7 +89,7 @@
   gap: var(--space-12);
   padding: var(--space-10) var(--space-14);
   position: fixed;
-  top: 4rem;
+  top: calc(4rem + env(safe-area-inset-top));
   z-index: var(--layer-notice);
 }
 

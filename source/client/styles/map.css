@@ -1,15 +1,8 @@
 .family-map {
   flex-direction: column;
   gap: var(--space-6);
+  height: var(--stage-height);
   min-height: 26rem;
-
-  @media (--desktop) {
-    height: calc(100dvh - 10.75rem);
-  }
-
-  @media (--phone) {
-    height: calc(100dvh - 8.875rem);
-  }
 }
 
 .family-map:not([hidden]) {

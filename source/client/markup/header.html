@@ -794,6 +794,18 @@
           </button>
         </div>
         <div class="dialog-body" data-element="notifications-body"></div>
+        <div class="email-news" data-element="email-news" data-family-only hidden>
+          <label class="email-news-choice">
+            <input data-element="email-news-choice" role="switch" type="checkbox" />
+            <span class="email-news-text">
+              <b>{page.emailNews}</b>
+              <small>{page.emailNewsHint}</small>
+            </span>
+          </label>
+          <button class="read-all" data-element="email-news-test" hidden type="button">
+            {page.emailNewsTest}
+          </button>
+        </div>
       </div>
     </div>
     <button
@@ -1119,6 +1131,21 @@
             >
               <path d="M12 15V4M8 7.500L12 3.500l4 4M6 11.500H5v9h14v-9h-1" /></svg
             ><span>{page.share}</span>
+          </button>
+          <button class="menu-item" data-family-only data-opens="export" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path d="M12 4v11M8 11.500L12 15.500l4-4M5 16v4.500h14V16" /></svg
+            ><span>{page.exportTree}</span>
           </button>
         </div>
         <div class="menu-group" role="group">
