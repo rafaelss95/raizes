@@ -1,0 +1,84 @@
+import { expect, test, vi } from 'vitest';
+import { viewState } from '#source/client/app/view-state';
+import { partCounts } from '#source/client/scenes/book-preview/book-count';
+import { createdBook, sampledBook } from '#source/client/scenes/book/book-pages';
+import { bookOrder, BookPart } from '#source/client/scenes/book/book-types';
+import { createdSamplePress } from '#source/client/scenes/book/sample-press';
+import { bookTexts } from '#source/client/texts/book-texts';
+import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
+import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
+import { pageTexts } from '#tests/client/scenes/fakes/pdf-pages';
+import { familyWithPerson } from '#tests/support/scene-family';
+import { tinyJpeg } from '#tests/support/tiny-jpeg';
+
+function callsOf(canvas: unknown): ReadonlyArray<string> {
+  return canvas instanceof FakeCanvas ? canvas.calls.map(({ name }) => name) : [];
+}
+
+function open(surnames: ReadonlyArray<string> = ['Lago']): void {
+  openWholePage({ family: { ...familyWithPerson('child', {}), surnames: [...surnames] } });
+  FakeCanvas.picture = tinyJpeg();
+  vi.stubGlobal('Image', FakeImage);
+  vi.stubGlobal('setTimeout', queueMicrotask);
+}
+
+function rest(): Promise<void> {
+  return Promise.resolve();
+}
+
+function textsOf(canvas: unknown): ReadonlyArray<string> {
+  return canvas instanceof FakeCanvas ? textsOn(canvas).filter((text) => text.length > 0) : [];
+}
+
+test('has the same pages as the PDF for every choice', async () => {
+  open();
+  for (const parts of [new Set(bookOrder), new Set([BookPart.TREE, BookPart.INDEX])]) {
+    const sample = await sampledBook(parts, rest, viewState.rootId);
+    const { bytes } = await createdBook(parts, rest, viewState.rootId);
+    const pages = await pageTexts(bytes);
+    expect(sample.pages).toHaveLength(pages.length);
+    let total = 0;
+    for (const count of partCounts(sample).values()) {
+      total += count;
+    }
+    expect(total).toBe(pages.length);
+    expect(pages[sample.fanPage - 1]).toContain(bookTexts.generationsTitle);
+  }
+});
+
+test('draws each page on a canvas with the texts of the PDF', async () => {
+  open();
+  const parts = new Set(bookOrder);
+  const { pages } = await sampledBook(parts, rest, viewState.rootId);
+  const { bytes } = await createdBook(parts, rest, viewState.rootId);
+  const written = await pageTexts(bytes);
+  for (const [index, page] of pages.entries()) {
+    const canvas = document.createElement('canvas');
+    await page.drawOn(canvas);
+    expect(textsOf(canvas)).toStrictEqual(
+      written[index]?.split('\n').filter((text) => text.length > 0),
+    );
+  }
+});
+
+test('leaves a photo that does not open out of the page', async () => {
+  open();
+  const press = await createdSamplePress();
+  const page = press.addPage('#000000');
+  await page.photo('broken.webp', { height: 10, width: 10, x: 0, y: 0 });
+  const [sample] = press.pages;
+  const canvas = document.createElement('canvas');
+  await sample?.drawOn(canvas);
+  expect(callsOf(canvas)).toContain('fillRect');
+  expect(callsOf(canvas)).not.toContain('drawImage');
+});
+
+test('keeps many surnames on the cover', async () => {
+  open(Array.from({ length: 30 }, (_item, index) => `Surname${String(index)}`));
+  const { bytes } = await createdBook(new Set([BookPart.TREE]), rest, viewState.rootId);
+  const [cover, introduction] = await pageTexts(bytes);
+  expect(cover).toContain('Surname29');
+  expect(introduction).toContain(bookTexts.howToRead);
+  expect(introduction).toContain(bookTexts.contents);
+});

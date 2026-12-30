@@ -1,33 +1,32 @@
 import type { FamilyDocument, Person } from '#source/client/family/family-types';
-import type { BookWriter } from '#source/client/scenes/book/book-writer';
+import type { BookPress } from '#source/client/scenes/book/book-press';
+import type { TextStyle } from '#source/client/scenes/book/book-types';
+import type { SamplePage } from '#source/client/scenes/book/sample-page';
 import { family, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
-import { kinshipLabel } from '#source/client/family/kinship';
-import { firstName, initials } from '#source/client/family/names';
+import { firstName } from '#source/client/family/names';
 import { ancestorDepths } from '#source/client/family/relatives';
 import { proofText } from '#source/client/panel/facts';
 import { writeBranches } from '#source/client/scenes/book/book-branches';
 import { writeColumns } from '#source/client/scenes/book/book-columns';
 import { bookPeople, originalText, plainLine } from '#source/client/scenes/book/book-content';
-import {
-  bookProofColor,
-  bookYears,
-  lifeEvents,
-  personFacts,
-} from '#source/client/scenes/book/book-people';
-import { jpegOf } from '#source/client/scenes/book/book-pictures';
+import { bookProofColor, bookYears } from '#source/client/scenes/book/book-people';
 import { writeSheet } from '#source/client/scenes/book/book-sheets';
 import { writeStories } from '#source/client/scenes/book/book-stories';
 import { writeBookFan, writeBookTree } from '#source/client/scenes/book/book-tree';
 import {
   bookColors,
+  bookOrder,
   BookPart,
   CONTENT_WIDTH_IN_POINTS,
   pageSize,
   TextAlign,
   textStyles,
 } from '#source/client/scenes/book/book-types';
-import { createdWriter } from '#source/client/scenes/book/book-writer';
+import { BookWriter } from '#source/client/scenes/book/book-writer';
+import { createdPdfPress } from '#source/client/scenes/book/pdf-press';
+import { writePerson, writeText } from '#source/client/scenes/book/person-pages';
+import { createdSamplePress } from '#source/client/scenes/book/sample-press';
 import { drawOpeningFrame } from '#source/client/scenes/opening/opening-drawing';
 import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
 import {
@@ -42,9 +41,7 @@ import { storiesTexts } from '#source/client/texts/stories-texts';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { generationLevels } from '#source/client/views/generation-levels';
 
-const facts = { label: 86 };
 const legendProofs = [Proof.CERTIFICATE, Proof.INDEXED, Proof.FAMILY] as const;
-const LAST_SHARED_TOP = 340;
 const SETTLED_TIME = 3;
 const shares = {
   documents: 0.3,
@@ -57,6 +54,7 @@ const shares = {
   tree: 0.12,
 };
 const SITE_LANGUAGE = 'pt-BR';
+const surnamesText = { sizes: [11.5, 10.5, 9.5, 8.5, 7.5], smallestSize: 6.5 };
 const cover = { footer: 210, scale: 3, titleTop: 505, top: 24 };
 
 export async function createdBook(
@@ -64,38 +62,72 @@ export async function createdBook(
   showProgress: ShowProgress,
   rootId: string,
 ): Promise<CreatedBook> {
-  const writer = await createdWriter();
+  const { bytes, missingSheets } = await writtenBook(await createdPdfPress(), {
+    parts,
+    rootId,
+    showProgress,
+  });
+  return { bytes, missingSheetCount: missingSheets.length };
+}
+
+export async function sampledBook(
+  parts: ReadonlySet<BookPart>,
+  rest: () => Promise<void>,
+  rootId: string,
+): Promise<SampledBook> {
+  const press = await createdSamplePress();
+  const { contents, starts } = await writtenBook(press, { parts, rootId, showProgress: rest });
+  const fan = contents.find(({ title }) => title === bookTexts.generationsTitle);
+  return { fanPage: fan?.pageNumber ?? 1, pages: press.pages, starts };
+}
+
+async function writtenBook(
+  press: BookPress,
+  { parts, rootId, showProgress }: BookOrder,
+): Promise<WrittenBook> {
+  const writer = new BookWriter(press);
   const contents: BookSection[] = [];
   const missingSheets: string[] = [];
+  const starts = new Map<BookPart, number>();
   await showProgress(shares.start, bookTexts.preparingCover);
   const book = { contents, missingSheets, rootId, writer };
   await writeCover(book);
   const contentsTop = writeIntroduction(book);
-  if (parts.has(BookPart.TREE)) {
-    await showProgress(shares.tree, bookTexts.preparingTree);
-    writeTreePages(book);
-  }
-  if (parts.has(BookPart.STORIES)) {
-    await showProgress(shares.stories, bookTexts.preparingStories);
-    startSection(book, storiesTexts.title);
-    writeStories(writer);
-  }
-  if (parts.has(BookPart.PEOPLE)) {
-    await showProgress(shares.people, bookTexts.preparingPeople);
-    writePeople(book);
-  }
-  if (parts.has(BookPart.DOCUMENTS)) {
-    await writeDocuments(book, showProgress);
-  }
-  if (parts.has(BookPart.INDEX)) {
-    await showProgress(shares.index, bookTexts.preparingIndex);
-    writeIndex(book);
+  const contentsPage = writer.pageNumber;
+  for (const part of bookOrder.filter((each) => parts.has(each))) {
+    starts.set(part, writer.pageNumber + 1);
+    await writePart(book, part, showProgress);
   }
   await showProgress(shares.finish, bookTexts.numberingPages);
-  writeContents(book, contentsTop);
+  writeContents(book, contentsPage, contentsTop);
   await showProgress(shares.sewing, bookTexts.sewing);
   const bytes = await writer.finish(bookTitle(firstName(rootId)));
-  return { bytes, missingSheetCount: missingSheets.length };
+  return { bytes, contents, missingSheets, starts };
+}
+
+async function writePart(book: Book, part: BookPart, showProgress: ShowProgress): Promise<void> {
+  switch (part) {
+    case BookPart.DOCUMENTS:
+      await writeDocuments(book, showProgress);
+      break;
+    case BookPart.INDEX:
+      await showProgress(shares.index, bookTexts.preparingIndex);
+      writeIndex(book);
+      break;
+    case BookPart.PEOPLE:
+      await showProgress(shares.people, bookTexts.preparingPeople);
+      writePeople(book);
+      break;
+    case BookPart.STORIES:
+      await showProgress(shares.stories, bookTexts.preparingStories);
+      startSection(book, storiesTexts.title);
+      writeStories(book.writer);
+      break;
+    case BookPart.TREE:
+      await showProgress(shares.tree, bookTexts.preparingTree);
+      writeTreePages(book);
+      break;
+  }
 }
 
 function sortedPeople(rootId: string): ReadonlyArray<Person> {
@@ -112,13 +144,13 @@ function startSection({ contents, writer }: Book, title: string): void {
   contents.push({ pageNumber: writer.pageNumber, title });
 }
 
-function writeContents({ contents, writer }: Book, top: number): void {
+function writeContents({ contents, writer }: Book, page: number, top: number): void {
   const style = textStyles.body;
   for (const [index, { pageNumber, title }] of contents.entries()) {
     const y = top + index * 20;
     const place = { width: CONTENT_WIDTH_IN_POINTS, x: pageSize.side };
-    writer.lineOnPage(2, { place, style, text: title, y });
-    writer.lineOnPage(2, {
+    writer.lineOnPage(page, { place, style, text: title, y });
+    writer.lineOnPage(page, {
       place: { ...place, align: TextAlign.END },
       style,
       text: String(pageNumber),
@@ -129,18 +161,17 @@ function writeContents({ contents, writer }: Book, top: number): void {
 
 async function writeCover({ rootId, writer }: Book): Promise<void> {
   const { height, width } = pageSize;
-  const picture = document.createElement('canvas');
-  const stage = { ...cover, canvas: picture, height, width };
-  const scene = buildOpeningScene(rootId, stage);
-  drawOpeningFrame(scene, scene.arrival + SETTLED_TIME, stage);
-  const size = { height: height * cover.scale, width: width * cover.scale };
-  const bytes = await jpegOf(size, (context, canvas) => {
+  const draw = (context: CanvasRenderingContext2D, canvas: HTMLCanvasElement): void => {
+    const picture = document.createElement('canvas');
+    const stage = { ...cover, canvas: picture, height, width };
+    const scene = buildOpeningScene(rootId, stage);
+    drawOpeningFrame(scene, scene.arrival + SETTLED_TIME, stage);
     Object.assign(context, { fillStyle: bookColors.night });
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.drawImage(picture, 0, 0, canvas.width, canvas.height);
-  });
+  };
   writer.startPage(bookColors.night, null);
-  await writer.image(bytes, { height, width, x: 0, y: 0 });
+  await writer.picture({ draw, scale: cover.scale }, { height, width, x: 0, y: 0 });
   const centered = { align: TextAlign.CENTER, width: CONTENT_WIDTH_IN_POINTS, x: pageSize.side };
   writer.moveTo(cover.titleTop);
   writer.write(
@@ -150,7 +181,7 @@ async function writeCover({ rootId, writer }: Book): Promise<void> {
   );
   writer.skip(14);
   const surnames = viewCopy.joined(family().surnames);
-  writer.write(surnames, { ...textStyles.body, color: bookColors.cream }, centered);
+  writer.write(surnames, surnamesStyle(writer, surnames), centered);
 }
 
 async function writeDocument(book: Book, familyDocument: FamilyDocument): Promise<void> {
@@ -265,32 +296,18 @@ function writeIntroduction({ writer }: Book): number {
   return writer.top + 14;
 }
 
-function writeLife(writer: BookWriter, person: Person): void {
-  const events = lifeEvents(person);
-  if (events.length < 2) {
-    return;
-  }
-  writer.skip(14);
-  writer.room(60);
-  writer.write(bookTexts.life, textStyles.section);
-  const step = 17;
-  for (const [index, { age, text, year }] of events.entries()) {
-    writer.room(step);
-    const y = writer.top + 9;
-    if (index > 0 && writer.top > pageSize.top) {
-      writer.rectangle(
-        { height: step, width: 1.4, x: pageSize.side + 3.3, y: y - step },
-        { fill: bookColors.accent },
-      );
-    }
-    writer.circle(pageSize.side + 4, y, 3, { fill: bookColors.accent });
-    const line = { width: CONTENT_WIDTH_IN_POINTS, x: pageSize.side };
-    const yearStyle = { ...textStyles.section, color: bookColors.ink, size: 10.5 };
-    writer.line(String(year), y + 3.5, yearStyle, { ...line, x: line.x + 18 });
-    writer.line(text, y + 3.5, { ...textStyles.body, size: 10.5 }, { ...line, x: line.x + 56 });
-    writer.line(age, y + 3.5, textStyles.label, { ...line, align: TextAlign.END });
-    writer.skip(step);
-  }
+function surnamesStyleOf(size: number): TextStyle {
+  return { ...textStyles.body, color: bookColors.cream, lineHeight: size * 1.3, size };
+}
+
+function surnamesStyle(writer: BookWriter, surnames: string): TextStyle {
+  const free = pageSize.height - pageSize.bottom - writer.top;
+  const fitting = surnamesText.sizes.find((size) => {
+    const style = surnamesStyleOf(size);
+    const lines = writer.wrapped(surnames, style, CONTENT_WIDTH_IN_POINTS);
+    return lines.length * style.lineHeight <= free;
+  });
+  return surnamesStyleOf(fitting ?? surnamesText.smallestSize);
 }
 
 function writePeople(book: Book): void {
@@ -299,65 +316,7 @@ function writePeople(book: Book): void {
     if (index === 0) {
       startSection(book, bookTexts.people);
     }
-    writePerson(book, person);
-  }
-}
-
-function writePerson({ rootId, writer }: Book, person: Person): void {
-  const { id, name, notes } = person;
-  if (writer.top > LAST_SHARED_TOP) {
-    writer.startPage();
-  } else {
-    writer.skip(36);
-  }
-  const start = writer.top;
-  writer.mention(id);
-  const face = { radius: 28, x: pageSize.side + 28 };
-  writer.circle(face.x, writer.top + face.radius, face.radius, { border: bookColors.accent });
-  const faceStyle = { ...textStyles.heading, color: bookColors.accent, size: 18 };
-  writer.line(initials(name), writer.top + face.radius + 6, faceStyle, {
-    align: TextAlign.CENTER,
-    width: face.radius * 2,
-    x: pageSize.side,
-  });
-  const place = { width: CONTENT_WIDTH_IN_POINTS - 72, x: pageSize.side + 72 };
-  writer.skip(6);
-  writer.write(name, { ...textStyles.heading, lineHeight: 24, size: 20 }, place);
-  const kinship = [kinshipOf(rootId, id), bookYears(person) ?? ''].filter(
-    (text) => text.length > 0,
-  );
-  writer.write(kinship.join(', '), textStyles.caption, place);
-  writer.moveTo(Math.max(writer.top, start + face.radius * 2) + 16);
-  for (const { label, proof, text } of personFacts(person)) {
-    const style = { ...textStyles.body, lineHeight: 14, size: 10.5 };
-    const width = CONTENT_WIDTH_IN_POINTS - facts.label - 16;
-    writer.room(Math.min(3, writer.wrapped(text, style, width).length) * style.lineHeight + 8);
-    writer.rule();
-    writer.skip(4);
-    writer.line(label, writer.top + 10, { ...textStyles.label, size: 9 });
-    const dotX = pageSize.width - pageSize.side - 4;
-    writer.circle(dotX, writer.top + 7, 2.6, { fill: bookProofColor(proof) });
-    writer.write(text, style, { width, x: pageSize.side + facts.label });
-    writer.skip(4);
-  }
-  writeLife(writer, person);
-  writeText(writer, bookTexts.notes, notes);
-}
-
-function kinshipOf(rootId: string, id: string): string {
-  return id === rootId ? '' : viewCopy.ofPerson(kinshipLabel(rootId, id), firstName(rootId));
-}
-
-function writeText(writer: BookWriter, title: string, texts: ReadonlyArray<string>): void {
-  if (texts.every((text) => text.length === 0)) {
-    return;
-  }
-  writer.skip(14);
-  writer.room(50);
-  writer.write(title, textStyles.section);
-  for (const text of texts) {
-    writer.write(text, textStyles.body);
-    writer.skip(5);
+    writePerson(book.writer, rootId, person);
   }
 }
 
@@ -385,8 +344,23 @@ type Book = {
   writer: BookWriter;
 };
 
+type BookOrder = { parts: ReadonlySet<BookPart>; rootId: string; showProgress: ShowProgress };
+
 type BookSection = { pageNumber: number; title: string };
 
 export type CreatedBook = { bytes: Uint8Array; missingSheetCount: number };
 
+export type SampledBook = {
+  fanPage: number;
+  pages: ReadonlyArray<SamplePage>;
+  starts: ReadonlyMap<BookPart, number>;
+};
+
 type ShowProgress = (share: number, text: string) => Promise<void>;
+
+type WrittenBook = {
+  bytes: Uint8Array;
+  contents: ReadonlyArray<BookSection>;
+  missingSheets: ReadonlyArray<string>;
+  starts: ReadonlyMap<BookPart, number>;
+};

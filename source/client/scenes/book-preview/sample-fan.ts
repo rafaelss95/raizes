@@ -3,13 +3,13 @@ import { findPerson } from '#source/client/family/family-store';
 
 const RING_COUNT = 5;
 const branchColors = ['#6f9bc8', '#5f9f72', '#d58a5c', '#b07ab2'];
-const center = { x: 86, y: 176 };
+const center = { x: 86, y: 152 };
 const colors = { empty: 'rgb(51 36 15/.08)', gap: '#f1e3c2', root: '#33240f' };
-const radii = { first: 16, ring: 12 };
+const radii = { first: 17, ring: 12 };
 
 export function drawSampleFan(sheet: Sheet, rootId: string): void {
   const { context } = sheet;
-  Object.assign(context, { lineWidth: 0.7, strokeStyle: colors.gap });
+  Object.assign(context, { lineWidth: 1, strokeStyle: colors.gap });
   let ring = parentsOf([rootId]);
   for (let depth = 1; depth <= RING_COUNT; depth += 1) {
     const inner = radii.first + (depth - 1) * radii.ring;

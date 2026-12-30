@@ -6,6 +6,14 @@ export enum BookPart {
   TREE = 'tree',
 }
 
+export const bookOrder = [
+  BookPart.TREE,
+  BookPart.STORIES,
+  BookPart.PEOPLE,
+  BookPart.DOCUMENTS,
+  BookPart.INDEX,
+];
+
 export enum BookFont {
   BOLD = 'bold',
   ITALIC = 'italic',

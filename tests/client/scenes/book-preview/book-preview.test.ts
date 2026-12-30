@@ -1,113 +1,116 @@
-import { expect, test } from 'vitest';
-import type { HeldFrames } from '#tests/client/scenes/fakes/held-frames';
-import { family } from '#source/client/family/family-store';
+import { expect, test, vi } from 'vitest';
+import type { EnlargedTile } from '#source/client/scenes/book-preview/page-viewer';
+import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { elementOf } from '#source/client/page/dom';
 import { BookPreview } from '#source/client/scenes/book-preview/book-preview';
-import { BookPart } from '#source/client/scenes/book/book-types';
-import { bookTexts } from '#source/client/texts/book-texts';
-import { storiesTexts } from '#source/client/texts/stories-texts';
+import { samples } from '#source/client/scenes/book-preview/samples';
+import { choicesHtml } from '#source/client/scenes/book/book-choices';
+import { bookOrder, BookPart } from '#source/client/scenes/book/book-types';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf } from '#tests/client/controls/fakes/controls-page';
-import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
-import { holdFrames } from '#tests/client/scenes/fakes/held-frames';
+import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 
-const FRAME_IN_MILLISECONDS = 50;
-const LONGEST_TURN_IN_FRAMES = 200;
-const everyPart = new Set(Object.values(BookPart));
+const everyPart = new Set(bookOrder);
+const area = { bottom: 260, height: 260, left: 0, right: 358, top: 0, width: 358 };
+const withoutPeople = new Set(bookOrder.filter((part) => part !== BookPart.PEOPLE));
 
-function openPreview(isMotionReduced = false): Projector {
+function openPreview(isMotionReduced = false): OpenedPreview {
   openWholePage({ isMotionReduced });
-  const frames = holdFrames();
-  controlOf('book-choices').innerHTML = '<canvas data-element="book-cover"></canvas>';
-  FakeCanvas.forgetPainted();
-  const preview = new BookPreview(elementOf('book-cover', HTMLCanvasElement), {
-    rootId: 'child',
-    titleLines: ['The family', 'of Ana'],
-  });
-  return { ...frames, preview };
+  controlOf('book-choices').innerHTML = choicesHtml();
+  controlOf('book-desk').bounds = area;
+  controlOf('book-film').bounds = area;
+  const enlarge = vi.fn<(enlarged: EnlargedTile) => void>();
+  return { enlarge, preview: new BookPreview('child', enlarge) };
 }
 
-function play({ waiting }: Projector): number {
-  for (let frame = 0; frame < LONGEST_TURN_IN_FRAMES; frame += 1) {
-    const run = waiting.shift();
-    if (run == null) {
-      return frame;
-    }
-    run(frame * FRAME_IN_MILLISECONDS);
-  }
-  return LONGEST_TURN_IN_FRAMES;
+function placeOf(tile: FakeElement | undefined): string {
+  return tile?.style.transform ?? '';
 }
 
-function writtenTexts(): ReadonlySet<string> {
-  return new Set(FakeCanvas.paintedCanvases().flatMap((sheet) => textsOn(sheet)));
+function tiles(): ReadonlyArray<FakeElement> {
+  return controlsMatching('.page-tile');
 }
 
-test('opens at the first part and rests', () => {
-  const projector = openPreview();
-  projector.preview.show(everyPart);
-  expect(play(projector)).toBeLessThan(LONGEST_TURN_IN_FRAMES);
-  expect(writtenTexts()).toContain(bookTexts.fanTitle);
-  expect(writtenTexts()).not.toContain(bookTexts.documentNow);
-});
+function tilesOf(part: BookPart): ReadonlyArray<FakeElement> {
+  return tiles().filter((_tile, index) => samples[index]?.part === part);
+}
 
-test('turns to the next part when the open one leaves the book', () => {
-  const projector = openPreview();
-  projector.preview.show(everyPart);
-  play(projector);
-  projector.preview.show(new Set([BookPart.DOCUMENTS, BookPart.INDEX]));
-  expect(play(projector)).toBeLessThan(LONGEST_TURN_IN_FRAMES);
-  expect(writtenTexts()).toContain(bookTexts.documentNow);
-  expect(writtenTexts()).not.toContain(bookTexts.life);
-});
-
-test('turns back to a part that enters the book', () => {
-  const projector = openPreview();
-  projector.preview.show(new Set([BookPart.INDEX]));
-  play(projector);
-  projector.preview.show(new Set([BookPart.INDEX, BookPart.PEOPLE]));
-  play(projector);
-  expect(writtenTexts()).toContain(bookTexts.life);
-  projector.preview.show(new Set([BookPart.PEOPLE]));
-  expect(play(projector)).toBeLessThan(LONGEST_TURN_IN_FRAMES);
-});
-
-test('tells the start of the story of a branch', () => {
-  const projector = openPreview();
-  projector.preview.show(new Set([BookPart.STORIES]));
-  play(projector);
-  expect(writtenTexts()).toContain(storiesTexts.title);
-  for (const { name } of family().branches.slice(0, 2)) {
-    expect(writtenTexts()).toContain(storiesTexts.branchName(name));
-  }
-});
-
-test('closes when nothing is left in it', () => {
-  const projector = openPreview();
-  projector.preview.show(everyPart);
-  play(projector);
-  projector.preview.show(new Set());
-  const frameCount = play(projector);
-  expect(frameCount).toBeGreaterThan(1);
-  expect(frameCount).toBeLessThan(LONGEST_TURN_IN_FRAMES);
-});
-
-test('shows each choice at once when the person prefers less motion', () => {
-  const { preview, waiting } = openPreview(true);
-  preview.show(new Set([BookPart.DOCUMENTS]));
-  expect(writtenTexts()).toContain(bookTexts.documentNow);
-  preview.show(new Set());
-  expect(waiting).toHaveLength(0);
-});
-
-test('stops the motion when another preview takes its place', () => {
-  const { cancel, preview } = openPreview();
-  preview.stop();
-  expect(cancel).not.toHaveBeenCalled();
+test('puts every page in its place without motion at first', () => {
+  const { preview } = openPreview();
   preview.show(everyPart);
-  preview.stop();
-  expect(cancel).toHaveBeenCalledOnce();
+  expect(tiles()).toHaveLength(samples.length);
+  expect(new Set(tiles().map((tile) => placeOf(tile))).size).toBe(samples.length);
+  for (const tile of tiles()) {
+    expect(tile.animate).not.toHaveBeenCalled();
+  }
 });
 
-type Projected = { preview: BookPreview };
+test('takes the pages of a part to its row and brings the others together', () => {
+  const { preview } = openPreview();
+  preview.show(everyPart);
+  const document = tilesOf(BookPart.DOCUMENTS).at(0);
+  const before = placeOf(document);
+  preview.show(withoutPeople);
+  for (const tile of tilesOf(BookPart.PEOPLE)) {
+    expect(placeOf(tile)).toContain('scale(0.125)');
+    expect(tile).toHaveProperty('disabled', true);
+    expect(tile.animate).toHaveBeenCalledOnce();
+  }
+  expect(placeOf(document)).not.toBe(before);
+});
 
-type Projector = HeldFrames & Projected;
+test('brings the pages back to the same places', () => {
+  const { preview } = openPreview();
+  preview.show(everyPart);
+  const before = tiles().map((tile) => placeOf(tile));
+  preview.show(withoutPeople);
+  preview.show(everyPart);
+  expect(tiles().map((tile) => placeOf(tile))).toStrictEqual(before);
+  expect(tilesOf(BookPart.PEOPLE).at(0)).toHaveProperty('disabled', false);
+});
+
+test('changes the places at once when the person prefers less motion', () => {
+  const { preview } = openPreview(true);
+  preview.show(everyPart);
+  preview.show(withoutPeople);
+  for (const tile of tiles()) {
+    expect(tile.animate).not.toHaveBeenCalled();
+  }
+});
+
+test('places the pages again when the window changes its size', () => {
+  const { preview } = openPreview();
+  controlOf('book-desk').fire('resize');
+  preview.show(everyPart);
+  const before = placeOf(tiles().at(0));
+  controlOf('book-desk').bounds = { ...area, height: 500, width: 600 };
+  controlOf('book-desk').fire('resize');
+  expect(placeOf(tiles().at(0))).not.toBe(before);
+});
+
+test('gathers the pages under a bare cover and restores them', async () => {
+  const { preview } = openPreview();
+  preview.show(withoutPeople);
+  const before = tiles().map((tile) => placeOf(tile));
+  await preview.gather(elementOf('book-film', HTMLCanvasElement));
+  expect(placeOf(tiles().at(0))).toContain('rotate(-5.7');
+  expect(tiles().at(0)?.children).toHaveLength(2);
+  expect(tilesOf(BookPart.PEOPLE).at(0)?.dataset.left).toBe('true');
+  preview.restore();
+  expect(tiles().map((tile) => placeOf(tile))).toStrictEqual(before);
+  expect(tiles().at(0)?.children).toHaveLength(1);
+});
+
+test('enlarges a page among the ones in the book', () => {
+  const { enlarge, preview } = openPreview();
+  const [, tree] = samples;
+  preview.show(withoutPeople);
+  tiles().at(1)?.fire('click');
+  const [enlarged] = enlarge.mock.calls.flat();
+  expect(enlarged?.tile.sample).toBe(tree);
+  expect(enlarged?.tiles).toHaveLength(samples.length - tilesOf(BookPart.PEOPLE).length);
+});
+
+type OpenedPreview = {
+  enlarge: ReturnType<typeof vi.fn<(enlarged: EnlargedTile) => void>>;
+  preview: BookPreview;
+};

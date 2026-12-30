@@ -1,6 +1,7 @@
 import type { BookPose } from '#source/client/scenes/book-film/book-volume';
 import type { FilmName } from '#source/client/scenes/book-film/film-names';
 import type { FilmMoment } from '#source/client/scenes/book-film/film-types';
+import type { Area } from '#source/client/scenes/book-film/sheets';
 import type { ScreenSize } from '#source/client/scenes/camera/camera';
 import { clamp, smoothStep } from '#source/client/motion/easing';
 import { isMotionReduced } from '#source/client/page/dom';
@@ -156,7 +157,17 @@ export class BookFilm {
   }
 }
 
-export function poseAt(size: ScreenSize, openness: number, swing: number): BookPose {
+export function closedBookArea({ height, width, x, y }: Area): Area {
+  const { closed } = zoomsFor({ height, width });
+  const size = { height: bookPage.height * closed, width: bookPage.width * closed };
+  return {
+    ...size,
+    x: x + (width - size.width) / 2,
+    y: y + (height - size.height) / 2 - closed * 2,
+  };
+}
+
+function poseAt(size: ScreenSize, openness: number, swing: number): BookPose {
   const { closed, open } = zoomsFor(size);
   const turn = Math.sin(openness * Math.PI);
   const zoom = mix(closed, open, openness) * (1 - 0.26 * turn);

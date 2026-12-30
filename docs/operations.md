@@ -176,7 +176,9 @@ A line follows the father, or the mother when the father is unknown, from the ol
 
 The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, stories, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.
 
-The first screen shows a sample of the book, drawn in `source/client/scenes/book-preview`. It opens at each part that enters, leaves out each part that goes, and closes when none is left. A new `BookPart` needs its place in `partOrder`, a color for its tab, and its pages in `sample-pages.ts`.
+The first screen shows the pages of the book in order, drawn in `source/client/scenes/book-preview`. The pages of a part that leaves go to its row, and the others come together. The cover, the tree, and the generations always enter, so no book is empty. A touch on a page opens it large. A new `BookPart` needs its place in `bookOrder`, its name in `book-choices.ts`, and its pages in `samples.ts` and `sample-art.ts`.
+
+`BookWriter` lays out the pages and hands each stroke to a press. `PdfPress` writes the PDF, and `SamplePress` keeps the strokes to draw a page on a canvas. Both measure the text in the same way, so the page counts and the large pages of the first screen are the ones of the PDF, without creating it.
 
 ## Home screen app
 

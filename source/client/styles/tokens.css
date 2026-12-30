@@ -54,6 +54,7 @@
   --black-28: rgb(0 0 0 / 28%);
   --black-32: rgb(0 0 0 / 32%);
   --black-50: rgb(0 0 0 / 50%);
+  --book-floor: #070f0c;
   --book-night: linear-gradient(#152a22, #070f0c);
   --brick: #c2452d;
   --brick-light: #e88c75;
@@ -169,6 +170,7 @@
   --lamp-27: rgb(255 196 118 / 27%);
   --lamp-deep-10: rgb(255 176 92 / 10%);
   --layer-behind: -1;
+  --layer-book-choices: 1;
   --layer-confirm-modal: 300;
   --layer-context-menu: 430;
   --layer-document: 380;
@@ -191,6 +193,7 @@
   --layer-minimap: 3;
   --layer-notice: 440;
   --layer-opening: 400;
+  --layer-page-viewer: 2;
   --layer-panel: 4;
   --layer-panel-on-phone: 36;
   --layer-reading-full-screen: 4;

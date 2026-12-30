@@ -38,6 +38,8 @@
 @import '#source/client/styles/notifications.css';
 @import '#source/client/styles/opening-strokes.css';
 @import '#source/client/styles/opening.css';
+@import '#source/client/styles/page-tiles.css';
+@import '#source/client/styles/page-viewer.css';
 @import '#source/client/styles/page.css';
 @import '#source/client/styles/panel.css';
 @import '#source/client/styles/picture-loading.css';

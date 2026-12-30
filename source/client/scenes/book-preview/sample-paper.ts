@@ -3,13 +3,13 @@ import { seededNoise } from '#source/client/motion/seeded-noise';
 import { bookPage } from '#source/client/scenes/book-film/book-volume';
 import { addGrain, blankSheet } from '#source/client/scenes/book-film/sheets';
 
-const LINE_STEP = 7;
+const LINE_STEP = 9;
 const storyLine = { gap: 5, size: 8, step: 11 };
 export const pageColors = {
   accent: '#2d5a3d',
   gold: '#b98b3a',
   ink: '#33240f',
-  line: 'rgb(51 36 15/.3)',
+  line: 'rgb(51 36 15/.34)',
   oldPaper: '#cda867',
   paper: '#f1e3c2',
 };
@@ -39,7 +39,7 @@ export class SamplePaper {
     context.fillStyle = pageColors.line;
     for (let index = 0; index < count; index += 1) {
       const share = index === count - 1 ? 0.55 : 0.9 + seededNoise(seed, index) * 0.1;
-      context.fillRect(x, y + index * LINE_STEP, width * share, 2.2);
+      context.fillRect(x, y + index * LINE_STEP, width * share, 3);
     }
   }
 
@@ -60,19 +60,30 @@ export class SamplePaper {
   title(text: string): void {
     const { context } = this.sheet;
     const middle = bookPage.width / 2;
-    this.write(text, { align: 'center', size: 14, weight: 600, x: middle, y: 32 });
+    this.write(text, { align: 'center', size: 18, weight: 600, x: middle, y: 34 });
     context.fillStyle = pageColors.gold;
-    context.fillRect(middle - 18, 40, 36, 1);
+    context.fillRect(middle - 22, 43, 44, 1.6);
   }
 
-  write(text: string, { align = 'start', color, size, weight = 400, x, y }: Writing): void {
+  write(
+    text: string,
+    {
+      align = 'start',
+      color,
+      size,
+      weight = 400,
+      width = bookPage.width - MARGIN_IN_PIXELS * 2,
+      x,
+      y,
+    }: Writing,
+  ): void {
     const { context } = this.sheet;
     Object.assign(context, {
       fillStyle: color ?? pageColors.ink,
       font: `${String(weight)} ${String(size)}px ${this.#fontFamily}`,
       textAlign: align,
     });
-    context.fillText(text, x, y, bookPage.width - MARGIN_IN_PIXELS * 2);
+    context.fillText(text, x, y, width);
   }
 
   #wrapped(text: string): ReadonlyArray<string> {
@@ -101,6 +112,7 @@ type Writing = {
   color?: string;
   size: number;
   weight?: number;
+  width?: number;
   x: number;
   y: number;
 };
