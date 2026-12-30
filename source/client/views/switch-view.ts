@@ -1,7 +1,7 @@
 import { updateAddress } from '#source/client/app/address';
 import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
-import { viewState, ViewId } from '#source/client/app/view-state';
+import { MapSheetKind, viewState, ViewId } from '#source/client/app/view-state';
 import { releaseView } from '#source/client/controls/drawer-space';
 import {
   isCanopyView,
@@ -10,14 +10,27 @@ import {
   viewportElement,
 } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
+import { chosenPersonId } from '#source/client/scenes/map/map-choice';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { growTo } from '#source/client/tree/canopy';
 import { focusFamily, setFamilyFocus } from '#source/client/views/family-view';
 import { setGenerationsPerson } from '#source/client/views/generations-view';
-import { isFamilyView, isFanView, isGenerationsView } from '#source/client/views/shown-view';
+import {
+  isFamilyView,
+  isFanView,
+  isGenerationsView,
+  isMapView,
+} from '#source/client/views/shown-view';
 import { captureFaces, enterView } from '#source/client/views/view-motion';
 
-const viewOrder = [ViewId.CANOPY, ViewId.FAMILY, ViewId.GENERATIONS, ViewId.FAN, ViewId.LINES];
+const viewOrder = [
+  ViewId.CANOPY,
+  ViewId.FAMILY,
+  ViewId.GENERATIONS,
+  ViewId.FAN,
+  ViewId.LINES,
+  ViewId.MAP,
+];
 
 export function applyViewLayout(): void {
   const { view } = viewState;
@@ -26,7 +39,8 @@ export function applyViewLayout(): void {
   elementOf('filters-drawer', HTMLElement).dataset.view = view;
   views.style.setProperty('--chosen-index', String(viewOrder.indexOf(view)));
   readingPane().hidden = !isReadingView();
-  viewportElement().hidden = isReadingView();
+  viewportElement().hidden = isReadingView() || isMapView();
+  elementOf('family-map', HTMLElement).hidden = !isMapView();
   pageAction('updateFiltersBadge')();
   for (const button of views.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.view === view));
@@ -109,12 +123,17 @@ function keepInFocus(personId: string | null): void {
   if (isFamilyView()) {
     setFamilyFocus(personId ?? viewState.rootId);
   }
+  viewState.mapSheet =
+    isMapView() && personId != null ? { id: personId, kind: MapSheetKind.ROUTE } : null;
 }
 
 function personInFocus(): string | null {
   const { focusedId, rootId, selectedId } = viewState;
   if (selectedId != null) {
     return selectedId;
+  }
+  if (isMapView()) {
+    return chosenPersonId();
   }
   return isFamilyView() && focusedId !== rootId ? focusedId : null;
 }

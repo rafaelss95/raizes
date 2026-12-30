@@ -16,6 +16,7 @@ import { cardSize } from '#source/client/tree/canopy-measures';
 import { currentCanopy } from '#source/client/tree/canopy-store';
 import { currentLayout, viewTransform } from '#source/client/tree/layout-store';
 import { LayoutMode } from '#source/client/tree/layout-types';
+import { isMapView } from '#source/client/views/shown-view';
 
 const FAR_SCALE = 0.6;
 const LARGEST_SCALE = 2.5;
@@ -116,7 +117,7 @@ export function focusRoot(): void {
 
 export function frameView(): void {
   const layout = currentLayout();
-  if (layout == null || isReadingView()) {
+  if (layout == null || isReadingView() || isMapView()) {
     return;
   }
   const { selectedId } = viewState;

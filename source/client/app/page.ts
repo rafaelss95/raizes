@@ -25,6 +25,7 @@ import { renderPanel, selectPerson, startPersonPanel } from '#source/client/pane
 import { startBook } from '#source/client/scenes/book/book-dialog';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
 import { startJourney } from '#source/client/scenes/journey/journey-dialog';
+import { startMap } from '#source/client/scenes/map/map-view';
 import { startOpening } from '#source/client/scenes/opening/opening-film';
 import { startShare } from '#source/client/scenes/share/share';
 import { startFireflies } from '#source/client/scenes/timeline/fireflies';
@@ -42,7 +43,7 @@ import {
   startFanView,
 } from '#source/client/views/fan-view';
 import { startGenerationsView } from '#source/client/views/generations-view';
-import { isFamilyView } from '#source/client/views/shown-view';
+import { isFamilyView, isMapView } from '#source/client/views/shown-view';
 import { applyViewLayout, startViewSwitch, switchView } from '#source/client/views/switch-view';
 import { enterView, redrawWithMotion } from '#source/client/views/view-motion';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
@@ -50,10 +51,10 @@ import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 const FIRST_FRAME_DELAY_IN_MILLISECONDS = 50;
 
 function applyAddress(): AddressPerson {
-  const { branches, hasDetails, legendFilter, personId, reach, rootId, view } = addressState(
-    location.search,
-  );
-  Object.assign(viewState, { branches, legendFilter, reach, rootId, view });
+  const address = addressState(location.search);
+  const { branches, hasDetails, legendFilter, mapEra, mapSheet, personId } = address;
+  const { reach, rootId, view } = address;
+  Object.assign(viewState, { branches, legendFilter, mapEra, mapSheet, reach, rootId, view });
   viewState.focusedId = null;
   viewState.selectedId = null;
   return { hasDetails, personId };
@@ -90,7 +91,7 @@ function openAddressPerson({ hasDetails, personId }: AddressPerson): void {
     return;
   }
   openPerson(personId);
-  if (hasDetails && isFamilyView()) {
+  if (isMapView() || (hasDetails && isFamilyView())) {
     selectPerson(personId);
   }
 }
@@ -166,6 +167,7 @@ export function startPage(linkedPersonId: string | null = null): void {
   startFamilyView();
   startGenerationsView();
   startFanView();
+  startMap();
   startViewSwitch();
   startPointer({ isScrollLocked });
   startPersonPanel();
