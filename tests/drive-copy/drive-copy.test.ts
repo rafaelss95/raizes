@@ -45,7 +45,7 @@ test('fills a new folder with the files and the index', async () => {
     '00 Índice e origem dos documentos',
     '1900 Nascimento de Ana.pdf',
     '1900 Óbito de Gil.pdf',
-    'Raízes (cópia do site)',
+    'Árvore Genealógica',
   ]);
   const folder = account.files.find((file) => file.appProperties.kind === 'folder');
   const [, ...others] = account.files.map((file) => file.parents);

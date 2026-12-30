@@ -1,5 +1,5 @@
 const DOCUMENT_TYPE = 'application/vnd.google-apps.document';
-const FOLDER_NAME = 'Raízes (cópia do site)';
+const FOLDER_NAME = 'Árvore Genealógica';
 const FOLDER_TYPE = 'application/vnd.google-apps.folder';
 const PDF_TYPE = 'application/pdf';
 

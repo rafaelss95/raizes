@@ -14,9 +14,9 @@ export function familyDocument(
     kind: 'Batismo',
     location: `Livro de ${id}`,
     modernText: '',
+    ownerIds: [],
     passages: [],
     people: [],
-    personId: '',
     sheets: [
       {
         file: `documents/${id}.webp`,
