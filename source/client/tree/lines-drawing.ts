@@ -1,7 +1,8 @@
 import type { CanopyLayout, PlacedPerson, Union, Vacancy } from '#source/client/tree/canopy-types';
 import type { LineInks } from '#source/client/tree/tree-ink';
+import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { parentIds } from '#source/client/family/relatives';
-import { isUncertainLink, unionEnds } from '#source/client/tree/canopy-drawing';
+import { unionEnds } from '#source/client/tree/canopy-drawing';
 import { cardSize, isMiniLevel } from '#source/client/tree/canopy-measures';
 import { ItemKind, PersonRole } from '#source/client/tree/canopy-types';
 import { currentLineInks } from '#source/client/tree/tree-ink';
@@ -106,7 +107,7 @@ function radiusOf(avatar: Avatar): number {
 }
 
 function strokeHtml({ childId, level, line, parentId }: Stroke, { line: color }: LineInks): string {
-  const dashes = isUncertainLink(parentId, childId) ? ' stroke-dasharray="3 6"' : '';
+  const dashes = isWeakLinkBetween(parentId, childId) ? ' stroke-dasharray="9 7"' : '';
   return `<path data-stroke data-tree-level="${level}" d="${line}" data-parent="${parentId}" data-child="${childId}" data-color="${color}" data-collateral="0" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${dashes}/>`;
 }
 

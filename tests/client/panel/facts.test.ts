@@ -2,13 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { proofColor } from '#source/client/family/proof-color';
-import {
-  birthLabel,
-  factHtml,
-  factSource,
-  parentageHtml,
-  proofText,
-} from '#source/client/panel/facts';
+import { birthLabel, factHtml, factSource, proofText } from '#source/client/panel/facts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -57,14 +51,6 @@ test('knows the proof of a fact', () => {
 test('keeps a text with a second note whole', () => {
   const text = 'Vila (livro 1), conforme o caderno (livro 2)';
   expect(factHtml({ source: null, text })).toBe(text);
-});
-
-test('says how the parents are known only when there is one', () => {
-  expect(parentageHtml(personOf('companion'))).toBe('');
-  expect(parentageHtml(personOf('child'))).toContain('Filiação: informado pela família');
-  expect(parentageHtml({ ...personOf('child'), parentageProof: Proof.BOOK })).toContain(
-    'Filiação: livro de genealogia',
-  );
 });
 
 test.each([

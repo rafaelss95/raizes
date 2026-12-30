@@ -1,0 +1,86 @@
+import type { Person } from '#source/client/family/family-types';
+import type { PathLink } from '#source/client/family/proven-path';
+import { viewState } from '#source/client/app/view-state';
+import { currentViewerId } from '#source/client/app/viewer';
+import { isGuest, isKnownPerson, personOf } from '#source/client/family/family-store';
+import { isWeakLink, LinkLevel, parentageLevel } from '#source/client/family/link-level';
+import { firstName } from '#source/client/family/names';
+import { provenPath } from '#source/client/family/proven-path';
+import { byGender } from '#source/client/family/relatives';
+import { escapedHtml } from '#source/client/page/dom';
+import { detailLineHtml } from '#source/client/panel/detail-line';
+import { proofText } from '#source/client/panel/facts';
+import { confidenceTexts } from '#source/client/texts/confidence-texts';
+
+export function confidenceLines(person: Person): ReadonlyArray<string> {
+  return [parentageLines(person), pathLines(person.id)].flat();
+}
+
+export function notesOutsideParentage(person: Person): ReadonlyArray<string> {
+  const told = parentageLevel(person.id) == null ? null : parentsNote(person);
+  return person.notes.filter((note) => note !== told);
+}
+
+function levelHtml(id: string, level: LinkLevel): string {
+  const line = isWeakLink(id) ? 'dashed-line' : 'solid-line';
+  return `<div class="link-level"><span class="${line}" aria-hidden="true"></span><b>${confidenceTexts.levels[level]}</b></div>`;
+}
+
+function parentageLines(person: Person): ReadonlyArray<string> {
+  const level = parentageLevel(person.id);
+  if (level == null) {
+    return [];
+  }
+  const reason = `<div class="link-reason">${escapedHtml(reasonOf(person))}</div>`;
+  return [detailLineHtml(confidenceTexts.heading, `${levelHtml(person.id, level)}${reason}`)];
+}
+
+function parentsNote({ notes }: Person): string | null {
+  return notes.find((note) => confidenceTexts.isAboutParents(note)) ?? null;
+}
+
+function pathLines(id: string): ReadonlyArray<string> {
+  const viewerId = currentViewerId();
+  const startId = isKnownPerson(viewerId) ? viewerId : viewState.rootId;
+  const links = (provenPath(startId, id) ?? []).filter(
+    ({ childId }) => parentageLevel(childId) != null,
+  );
+  if (links.length === 0) {
+    return [];
+  }
+  const label =
+    startId === viewerId
+      ? confidenceTexts.pathToViewer
+      : confidenceTexts.pathTo(firstName(startId));
+  const weak = links.filter(({ childId }) => isWeakLink(childId));
+  const count =
+    weak.length === 0
+      ? confidenceTexts.provenPath(links.length)
+      : confidenceTexts.weakPath(weak.length, links.length);
+  const chips = weak.map((link) => weakLinkHtml(link)).join('');
+  const listHtml = weak.length === 0 ? '' : `<div class="chips">${chips}</div>`;
+  const guestHtml = isGuest() ? `<div class="link-reason">${confidenceTexts.guestPath}</div>` : '';
+  return [detailLineHtml(label, `${count}${listHtml}${guestHtml}`)];
+}
+
+function reasonOf(person: Person): string {
+  const { name, parentageProof, proof, sources = [] } = person;
+  const records = confidenceTexts.birthSourcesOf(name);
+  const note = parentsNote(person);
+  const ownRecord = sources.find((source) =>
+    records.some((record) => source.toLowerCase().includes(record)),
+  );
+  return note == null
+    ? (ownRecord ?? proofText(parentageProof ?? proof))
+    : confidenceTexts.withoutRepeatedLevel(note);
+}
+
+function weakLinkHtml({ childId, parentId }: PathLink): string {
+  const level = parentageLevel(childId) ?? LinkLevel.PROBABLE;
+  const text = confidenceTexts.linkBetween(
+    personOf(childId).name,
+    byGender(childId, confidenceTexts.childOf),
+    personOf(parentId).name,
+  );
+  return `<button class="chip weak-link" type="button" data-go-to="${childId}"><span>${escapedHtml(text)}</span><small>${confidenceTexts.levels[level]}</small></button>`;
+}

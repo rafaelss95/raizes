@@ -256,6 +256,9 @@
       <div class="viewport" data-element="viewport">
         <div class="world" data-element="world"></div>
         <div class="fan-families" data-element="fan-families"></div>
+        <div class="fan-legend" role="note">
+          <span class="dashed-line"></span><span>{page.fanLegend}</span>
+        </div>
         <div class="hint-bubble" data-element="hint">
           {page.treeHint} <span class="touch-hint">{page.touchHint}</span
           ><span class="mouse-hint">{page.mouseHint}</span>
@@ -398,9 +401,7 @@
             <span class="legend-side"
               ><span class="dot side-dot-mother"></span><span>{family.motherBranches}</span></span
             >
-            <span class="legend-indexed" data-in-use="{family.hasIndexedPeople}"
-              ><span class="dashed-line"></span> {page.legendDashedLine}</span
-            >
+            <span><span class="dashed-line"></span> {page.legendDashedLine}</span>
             <span><span class="solid-line"></span> {page.legendUnion}</span>
           </div>
         </div>

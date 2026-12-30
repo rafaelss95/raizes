@@ -5,6 +5,7 @@
 @import '#source/client/styles/breakpoints.css';
 @import '#source/client/styles/canopy.css';
 @import '#source/client/styles/card-selection.css';
+@import '#source/client/styles/confidence.css';
 @import '#source/client/styles/context-menu.css';
 @import '#source/client/styles/controls.css';
 @import '#source/client/styles/dialog-base.css';
