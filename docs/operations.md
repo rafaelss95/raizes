@@ -115,6 +115,21 @@ What an administrator finds is a new key, `research-find:<mystery>:<moment>:<id>
 
 The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.
 
+## Home screen app
+
+The page opens as an app from the home screen of a phone. The build writes `manifest.webmanifest`, and the page asks for it with credentials, because Cloudflare Access answers any other request with the sign-in page.
+
+Safari asks for the icon of the home screen without cookies, so Access would refuse it. The build puts that icon inside the page as a `data:` address, and no file has to be open to visitors.
+
+The app keeps nothing for use without a connection, and it has no service worker. These parts change only inside the app:
+
+- The page covers the whole screen, and `env(safe-area-inset-*)` keeps the buttons away from the edges.
+- A link with `data-file` opens the share sheet with the file, because a download there may leave the person in a viewer without a way back.
+
+When a request finds that the session has ended, a notice offers to sign in again, in the browser too. It loads the page again, and Access asks for the account.
+
+iPhone copies the cookies of Safari when the icon is added. After that the app has its own, so its sign-in ends on its own time.
+
 ## Addresses
 
 The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `mysteries`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.

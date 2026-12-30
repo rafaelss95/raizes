@@ -5,14 +5,18 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { familyOrNull } from '#source/client/family/family-file';
 import { guestFamily } from '#source/client/guest/guest-family';
+import { APP_START } from '#source/client/page/app-start';
 import { pageHtml } from '#source/client/page/page-html';
 import { THEME_START } from '#source/client/page/theme-start';
+import { MANIFEST_FILE, webManifest } from '#source/client/page/web-manifest';
 import { placeholderPage } from '#source/client/placeholder-page';
 
 const CLIENT_FOLDER = fileURLToPath(new URL('source/client', import.meta.url));
 const FAMILY_FILE = fileURLToPath(new URL('data/family.json', import.meta.url));
 const GUEST_PAGE = join(CLIENT_FOLDER, 'guest/index.html');
+const HOME_ICON_PATH = '/icons/apple-touch-icon.png';
 const MARKUP_FOLDER = join(CLIENT_FOLDER, 'markup');
+const BACKGROUND_PATTERN = /--background: (?<color>#\w+);/u;
 const PAGE = join(CLIENT_FOLDER, 'index.html');
 
 export default defineConfig({
@@ -34,7 +38,17 @@ export default defineConfig({
 });
 
 function familyPage(): Plugin {
-  return { name: 'family-page', transformIndexHtml: { handler: filledPage, order: 'pre' } };
+  return {
+    generateBundle(): void {
+      this.emitFile({
+        fileName: MANIFEST_FILE,
+        source: webManifest(lightBackground()),
+        type: 'asset',
+      });
+    },
+    name: 'family-page',
+    transformIndexHtml: { handler: filledPage, order: 'pre' },
+  };
 }
 
 function filledPage(
@@ -49,14 +63,23 @@ function filledPage(
     basename(file, extname(file)),
     readFileSync(join(MARKUP_FOLDER, file), 'utf8'),
   ]);
+  const homeIcon = readFileSync(join(CLIENT_FOLDER, 'public', HOME_ICON_PATH), 'base64');
   return {
     html: pageHtml(
       readFileSync(PAGE, 'utf8'),
       new Map(markup),
       filename === GUEST_PAGE ? guestFamily(family) : family,
-    ),
-    tags: [{ children: THEME_START, injectTo: 'head', tag: 'script' }],
+    ).replace(HOME_ICON_PATH, `data:image/png;base64,${homeIcon}`),
+    tags: [
+      { children: THEME_START, injectTo: 'head', tag: 'script' },
+      { children: APP_START, injectTo: 'head', tag: 'script' },
+    ],
   };
+}
+
+function lightBackground(): string {
+  const tokens = readFileSync(join(CLIENT_FOLDER, 'styles/tokens.css'), 'utf8');
+  return BACKGROUND_PATTERN.exec(tokens)?.groups?.color ?? '';
 }
 
 type FilledPage = { readonly html: string; readonly tags: HtmlTagDescriptor[] };

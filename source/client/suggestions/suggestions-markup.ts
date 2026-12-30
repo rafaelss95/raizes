@@ -212,7 +212,7 @@ export function fileHtml(file: SentFile): string {
   const { id, kind, name } = file;
   const address = `${ATTACHMENTS_PATH}/${encodeURIComponent(id)}`;
   const picture = isImageKind(kind) ? `<img alt="" loading="lazy" src="${address}" />` : '';
-  return `<a aria-label="${escapedHtml(openFileText(name))}" class="suggestion-file" href="${address}">${picture}${fileNameHtml(file)}</a>`;
+  return `<a aria-label="${escapedHtml(openFileText(name))}" class="suggestion-file" data-file="${escapedHtml(name)}" href="${address}">${picture}${fileNameHtml(file)}</a>`;
 }
 
 function fileNameHtml({ byteCount, name }: SentFile): string {

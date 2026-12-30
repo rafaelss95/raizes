@@ -3,10 +3,17 @@ import { apiTexts } from '#source/client/texts/api-texts';
 import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
 import { wireFields } from '#source/infrastructure/wire-format';
 
+const session: SessionWatch = { tellEnded: null };
+
+export function watchSession(listener: () => void): void {
+  session.tellEnded = listener;
+}
+
 export async function callApi(path: string, options: RequestInit = {}): Promise<ApiAnswer> {
   try {
     const response = await fetch(path, { ...options, redirect: 'manual' });
     if (response.type === 'opaqueredirect') {
+      session.tellEnded?.();
       return { body: null, failure: apiTexts.sessionEnded };
     }
     const body = parsedJson(await response.text());
@@ -36,3 +43,5 @@ export function textOrNull(value: unknown): string | null {
 }
 
 export type ApiAnswer = { body: unknown; failure: string | null };
+
+type SessionWatch = { tellEnded: (() => void) | null };

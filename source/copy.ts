@@ -14,6 +14,7 @@ export const copy = {
     refusedTitle: 'Seu e-mail ainda não tem acesso',
     signIn: 'Entre com a sua conta do Google para ver a árvore da família.',
     signInTitle: 'Entre para continuar',
+    tryAgain: 'Tentar de novo',
   },
   text: {
     actionAdjust: 'Sugerir ajuste',

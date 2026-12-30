@@ -209,7 +209,7 @@
   border-bottom: 0.0625rem solid var(--border-soft);
   display: flex;
   gap: var(--space-12);
-  padding: calc(var(--space-10) + env(safe-area-inset-top)) var(--space-12) var(--space-10) var(--space-18);
+  padding: calc(var(--space-10) + env(safe-area-inset-top)) calc(var(--space-12) + env(safe-area-inset-right)) var(--space-10) calc(var(--space-18) + env(safe-area-inset-left));
 }
 
 .timeline-top h2 {
