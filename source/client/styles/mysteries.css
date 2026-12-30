@@ -65,6 +65,10 @@
   max-height: 12rem;
 }
 
+.mysteries-modal .suggestion-tabs {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
 .mystery-facts div {
   border-bottom: 0.0625rem solid var(--border-soft);
   display: grid;

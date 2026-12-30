@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { Family, Person } from '#source/client/family/family-types';
+import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
@@ -60,7 +61,7 @@ async function writtenPages(
   FakeCanvas.picture = tinyJpeg();
   vi.stubGlobal('Image', FakeImage);
   vi.stubGlobal('setTimeout', queueMicrotask);
-  const { bytes } = await createdBook(parts, showProgress);
+  const { bytes } = await createdBook(parts, showProgress, viewState.rootId);
   return pageTexts(bytes);
 }
 
@@ -160,7 +161,9 @@ test('writes the original and the current text of a document without the marks',
 test('fails when the device draws no picture', async () => {
   openWholePage({ family: bookFamily() });
   FakeCanvas.picture = null;
-  await expect(createdBook(every, showProgress)).rejects.toThrow(MissingCanvasError);
+  await expect(createdBook(every, showProgress, viewState.rootId)).rejects.toThrow(
+    MissingCanvasError,
+  );
 });
 
 test('continues a long note on the next page', async () => {
@@ -190,13 +193,17 @@ test('goes on without an image that does not open', async () => {
   const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), bookFamily({ documents }));
   expect(pages.at(-2)).toContain(bookTexts.missingSheet);
   expect(pages.at(-1)).toContain('Sample text');
-  const book = await createdBook(new Set([BookPart.DOCUMENTS]), showProgress);
+  const book = await createdBook(new Set([BookPart.DOCUMENTS]), showProgress, viewState.rootId);
   expect(book.missingSheetCount).toBe(1);
 });
 
 test('goes on when an image opens but cannot be drawn', async () => {
   await writtenPages(new Set([BookPart.INDEX]));
-  const book = await createdBook(new Set([BookPart.DOCUMENTS]), loseTheCanvasOnDocuments);
+  const book = await createdBook(
+    new Set([BookPart.DOCUMENTS]),
+    loseTheCanvasOnDocuments,
+    viewState.rootId,
+  );
   expect(book.missingSheetCount).toBe(sampleDocument.sheets.length);
 });
 

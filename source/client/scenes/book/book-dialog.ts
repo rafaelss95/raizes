@@ -90,7 +90,7 @@ async function createBook(): Promise<void> {
     return;
   }
   const written = { parts: [...parts].join(' '), rootId: viewState.rootId };
-  if (state.written?.parts === written.parts) {
+  if (state.written?.parts === written.parts && state.written.rootId === written.rootId) {
     showWrittenBook(true);
     return;
   }
@@ -106,7 +106,7 @@ async function createBook(): Promise<void> {
   try {
     const { createdBook } = await import('#source/client/scenes/book/book-pages');
     const name = normalizedText(firstName(written.rootId)).replaceAll(SPACE_PATTERN, '-');
-    const { bytes, missingSheetCount } = await createdBook(parts, showStep);
+    const { bytes, missingSheetCount } = await createdBook(parts, showStep, written.rootId);
     const file = new File([new Uint8Array(bytes)], bookFileName(name), { type: PDF_TYPE });
     showLastPhrase(bookTexts.closing);
     await waitForClosedBook();

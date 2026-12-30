@@ -47,6 +47,14 @@ function shownShare(): string {
   return controlOf('book-progress').style.transform ?? '';
 }
 
+async function writeAgain(): Promise<void> {
+  controlOf('book-create').click();
+  expect(stage()).toBe('writing');
+  await vi.waitFor(() => {
+    expect(stage()).toBe('ready');
+  });
+}
+
 test('creates the book and offers it to save', async () => {
   open();
   expect(controlOf('book-modal').hidden).toBe(false);
@@ -75,11 +83,7 @@ test('shows the same book again until a choice changes', async () => {
   expect(controlOf('book-save').href).toBe(href);
   controlOf('book-again').click();
   chooseOnly('tree');
-  controlOf('book-create').click();
-  expect(stage()).toBe('writing');
-  await vi.waitFor(() => {
-    expect(stage()).toBe('ready');
-  });
+  await writeAgain();
 });
 
 test('starts over when the tree is of another person', async () => {
@@ -88,6 +92,17 @@ test('starts over when the tree is of another person', async () => {
   viewState.rootId = 'aunt';
   pageAction('openBook')();
   expect(stage()).toBe('choices');
+});
+
+test('writes the book again when the person changed behind the choices', async () => {
+  open();
+  await createIndex();
+  pageAction('openBook')();
+  controlOf('book-again').click();
+  const { href } = controlOf('book-save');
+  viewState.rootId = 'aunt';
+  await writeAgain();
+  expect(controlOf('book-save').href).not.toBe(href);
 });
 
 test('asks for at least one part', () => {

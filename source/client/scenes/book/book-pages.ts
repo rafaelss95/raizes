@@ -1,6 +1,5 @@
 import type { FamilyDocument, Person } from '#source/client/family/family-types';
 import type { BookWriter } from '#source/client/scenes/book/book-writer';
-import { viewState } from '#source/client/app/view-state';
 import { family, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { kinshipLabel } from '#source/client/family/kinship';
@@ -60,8 +59,8 @@ const cover = { footer: 210, scale: 3, titleTop: 505, top: 24 };
 export async function createdBook(
   parts: ReadonlySet<BookPart>,
   showProgress: ShowProgress,
+  rootId: string,
 ): Promise<CreatedBook> {
-  const { rootId } = viewState;
   const writer = await createdWriter();
   const contents: BookSection[] = [];
   const missingSheets: string[] = [];
