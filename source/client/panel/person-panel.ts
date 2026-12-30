@@ -76,7 +76,7 @@ function actionsHtml(person: Person): string {
     person.id === viewState.rootId
       ? ''
       : `<button class="button primary" type="button" data-element="view-from-here">${escapedHtml(panelCopy.viewAs(splitName(person).givenName))}</button>`;
-  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel">${panelCopy.suggest}</button><button class="button" type="button" data-element="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
+  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel" data-family-only>${panelCopy.suggest}</button><button class="button" type="button" data-element="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
 }
 
 function answerButton(name: string, selectedId: string): void {

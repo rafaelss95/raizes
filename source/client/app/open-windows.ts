@@ -3,7 +3,6 @@ export enum WindowName {
   BOOK = 'book',
   DATES = 'dates',
   DOCUMENT = 'document',
-  DOCUMENTS = 'documents',
   FILTERS = 'filters',
   HYPOTHESES = 'hypotheses',
   HYPOTHESIS = 'hypothesis',
@@ -30,6 +29,10 @@ export function closedWindow(name: WindowName): void {
   if (opened.delete(name)) {
     watching.onChange?.();
   }
+}
+
+export function closeWindow(name: WindowName): void {
+  routes.get(name)?.close();
 }
 
 export function openedWindow(name: WindowName, value = ''): void {

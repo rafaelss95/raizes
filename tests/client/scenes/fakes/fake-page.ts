@@ -9,7 +9,6 @@ import { FakeResizeObserver } from '#tests/client/scenes/fakes/fake-resize-obser
 
 const pageIds = [
   { id: 'document', parentId: '' },
-  { id: 'documents-modal', parentId: '' },
   { id: 'journey', parentId: '' },
   { id: 'opening', parentId: '' },
   { id: 'person-panel', parentId: '' },
@@ -23,7 +22,6 @@ const pageIds = [
   { id: 'document-status', parentId: 'document' },
   { id: 'document-text', parentId: 'document' },
   { id: 'document-title', parentId: 'document' },
-  { id: 'documents-body', parentId: 'documents-modal' },
   { id: 'journey-close', parentId: 'journey' },
   { id: 'journey-places', parentId: 'journey' },
   { id: 'journey-sentence', parentId: 'journey' },

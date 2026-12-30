@@ -1,11 +1,23 @@
 import type { OpenWindows } from '#source/client/app/open-windows';
 import { WindowName } from '#source/client/app/open-windows';
-import { family, isKnownPerson } from '#source/client/family/family-store';
+import { family, isGuest, isKnownPerson } from '#source/client/family/family-store';
 
 const PAIR_LENGTH = 2;
 const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
 export const VALUE_SEPARATOR = ',';
-const names = new Map<string, WindowName>(Object.values(WindowName).map((name) => [name, name]));
+const familyWindows = new Set([
+  WindowName.ACCESS,
+  WindowName.BOOK,
+  WindowName.HYPOTHESIS,
+  WindowName.NOTIFICATIONS,
+  WindowName.RESEARCH,
+  WindowName.SUGGESTION,
+  WindowName.SUGGESTIONS,
+]);
+const names = new Map<string, WindowName>([
+  ['documents', WindowName.SOURCES],
+  ...Object.values(WindowName).map((name) => [name, name] as const),
+]);
 const checks = new Map<WindowName, ValueCheck>([
   [WindowName.DOCUMENT, (value): boolean => family().documents.some(({ id }) => id === value)],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
@@ -46,7 +58,9 @@ function isOptionalPerson(value: string): boolean {
 }
 
 function isWindowValue(name: WindowName, value: string): boolean {
-  return checks.get(name)?.(value) ?? value.length === 0;
+  return (
+    !(isGuest() && familyWindows.has(name)) && (checks.get(name)?.(value) ?? value.length === 0)
+  );
 }
 
 type ValueCheck = (value: string) => boolean;

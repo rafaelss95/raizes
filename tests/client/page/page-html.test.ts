@@ -87,12 +87,3 @@ test('tells a clue from what is still to check', () => {
   expect(clue).toContain('<p>Body</p>');
   expect(check).not.toContain('badge warning');
 });
-
-test('writes the sources with their details and links', () => {
-  expect(filled('{family.sourceGroups}')).toBe(
-    '<h3>Papers</h3><ul><li>Book<small>1901</small></li><li>Letter</li></ul>',
-  );
-  const link = filled('{family.sourceLinks}');
-  expect(link).toContain('href="https://example.test/?a=1&amp;b=2"');
-  expect(link).toContain('A &lt;b&gt; title');
-});

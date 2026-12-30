@@ -1,21 +1,25 @@
-import type { HtmlTagDescriptor, Plugin } from 'vite';
+import type { HtmlTagDescriptor, IndexHtmlTransformContext, Plugin } from 'vite';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { familyOrNull } from '#source/client/family/family-file';
+import { guestFamily } from '#source/client/guest/guest-family';
 import { pageHtml } from '#source/client/page/page-html';
 import { THEME_START } from '#source/client/page/theme-start';
 import { placeholderPage } from '#source/client/placeholder-page';
 
 const CLIENT_FOLDER = fileURLToPath(new URL('source/client', import.meta.url));
 const FAMILY_FILE = fileURLToPath(new URL('data/family.json', import.meta.url));
+const GUEST_PAGE = join(CLIENT_FOLDER, 'guest/index.html');
 const MARKUP_FOLDER = join(CLIENT_FOLDER, 'markup');
+const PAGE = join(CLIENT_FOLDER, 'index.html');
 
 export default defineConfig({
   build: {
     emptyOutDir: true,
     outDir: fileURLToPath(new URL('dist', import.meta.url)),
+    rolldownOptions: { input: [PAGE, GUEST_PAGE] },
     target: 'safari17',
   },
   css: { lightningcss: { drafts: { customMedia: true } }, transformer: 'lightningcss' },
@@ -33,7 +37,10 @@ function familyPage(): Plugin {
   return { name: 'family-page', transformIndexHtml: { handler: filledPage, order: 'pre' } };
 }
 
-function filledPage(template: string): FilledPage | string {
+function filledPage(
+  _template: string,
+  { filename }: IndexHtmlTransformContext,
+): FilledPage | string {
   const family = existsSync(FAMILY_FILE) ? familyOrNull(readFileSync(FAMILY_FILE, 'utf8')) : null;
   if (family == null) {
     return placeholderPage();
@@ -43,7 +50,11 @@ function filledPage(template: string): FilledPage | string {
     readFileSync(join(MARKUP_FOLDER, file), 'utf8'),
   ]);
   return {
-    html: pageHtml(template, new Map(markup), family),
+    html: pageHtml(
+      readFileSync(PAGE, 'utf8'),
+      new Map(markup),
+      filename === GUEST_PAGE ? guestFamily(family) : family,
+    ),
     tags: [{ children: THEME_START, injectTo: 'head', tag: 'script' }],
   };
 }

@@ -3,12 +3,14 @@ import { loadAccessEmails, loadLinkedPersonId } from '#source/client/access/acce
 import { openAccessDialog } from '#source/client/access/access-dialog';
 import { setFamily } from '#source/client/family/family-store';
 import {
+  accessChangedText,
   accessTexts,
   blockedEmailText,
   blockEmailText,
   linkedPersonText,
 } from '#source/client/texts/access-texts';
 import { copy } from '#source/copy';
+import { AccessKind } from '#source/infrastructure/access-kind';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { ControlElement } from '#tests/client/controls/fakes/control-element';
@@ -132,6 +134,47 @@ test('adds an e-mail already linked to a person', async () => {
   const { emails } = await loadAccessEmails();
   expect(emails.find(({ email }) => email === FRIEND_EMAIL)).toMatchObject({ personId: 'aunt' });
   expect(controlOf('access-person').value).toBe('');
+});
+
+function choose(selector: string, value: string): void {
+  const select = controlMatching(selector);
+  assert(select instanceof ControlElement);
+  select.value = value;
+  select.fire('change');
+}
+
+test('adds a guest with a term, without a person', async () => {
+  await openLoadedDialog();
+  choose('[data-element="access-kind"]', AccessKind.GUEST);
+  expect(controlOf('access-person-field').hidden).toBe(true);
+  expect(controlOf('access-term-field').hidden).toBe(false);
+  expect(controlOf('access-hint').textContent).toBe(accessTexts.guestNote);
+  controlOf('access-term').value = '7';
+  sendEmail(FRIEND_EMAIL);
+  await waitForAnswer();
+  const { emails } = await loadAccessEmails();
+  const guest = emails.find(({ email }) => email === FRIEND_EMAIL);
+  expect(guest).toMatchObject({ kind: AccessKind.GUEST, personId: null });
+  expect(guest?.expiresAt).not.toBeNull();
+});
+
+test('changes who is family and for how long a guest enters', async () => {
+  await openLoadedDialog();
+  choose(`[data-access-kind="${RELATIVE_EMAIL}"]`, AccessKind.GUEST);
+  await waitForAnswer();
+  expect(statusText()).toBe(accessChangedText(RELATIVE_EMAIL, AccessKind.GUEST));
+  const term = `[data-access-term="${RELATIVE_EMAIL}"]`;
+  choose(term, 'kept');
+  expect(controlsMatching('[aria-busy]')).toHaveLength(0);
+  choose(term, '');
+  await waitForAnswer();
+  const { emails } = await loadAccessEmails();
+  expect(emails.at(-1)).toMatchObject({ expiresAt: null, kind: AccessKind.GUEST });
+  serveFailure();
+  choose(`[data-access-kind="${RELATIVE_EMAIL}"]`, AccessKind.FAMILY);
+  await waitForAnswer();
+  expect(statusText()).toBe(accessTexts.failure);
+  expect(controlsMatching(term)).toHaveLength(1);
 });
 
 test('keeps the text and tells the reason of a refusal', async () => {

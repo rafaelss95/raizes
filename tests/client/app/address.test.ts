@@ -164,12 +164,12 @@ test('goes back when a window closes and keeps the person below it', () => {
   expect(history.state).toStrictEqual({ layers: ['person'] });
 });
 
-test('leaves a list below the document opened from it', () => {
+test('leaves a list and the document opened from it in one step', () => {
   setFamily(sceneFamily);
   const history = openAddress('?view=canopy');
-  openedWindow(WindowName.DOCUMENTS);
+  openedWindow(WindowName.SOURCES);
   openedWindow(WindowName.DOCUMENT, 'book');
-  closedWindow(WindowName.DOCUMENTS);
+  closedWindow(WindowName.SOURCES);
   closedWindow(WindowName.DOCUMENT);
   expect(history.go).toHaveBeenCalledExactlyOnceWith(BACK_OVER_BOTH);
   vi.runAllTimers();

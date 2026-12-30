@@ -1,4 +1,5 @@
 .document-card b,
+.source-entries h4,
 .who b {
   display: block;
   font-family: var(--font-serif);

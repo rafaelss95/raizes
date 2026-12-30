@@ -93,7 +93,6 @@ test('follows the back button to the person and the view before', () => {
 test.each([
   ['dates', 'dates-modal'],
   ['document=book', 'document'],
-  ['documents', 'documents-modal'],
   ['hypotheses', 'hypotheses-modal'],
   ['journey', 'journey'],
   ['kinship=child,aunt', 'kinship-modal'],
@@ -117,12 +116,27 @@ test.each([
 
 test('opens a visit on the window of its address, above the person', () => {
   const { history } = openWholePage({ search: '?view=canopy&person=aunt&documents' });
-  expect(controlOf('documents-modal').hidden).toBe(false);
+  expect(controlOf('sources-modal').hidden).toBe(false);
   expect(controlOf('person-panel').hidden).toBe(false);
-  expect(history.address.search).toBe('?view=canopy&person=aunt&documents');
-  controlOf('documents-modal').click();
+  expect(history.address.search).toBe('?view=canopy&person=aunt&sources');
+  controlOf('sources-modal').click();
   expect(history.address.search).toBe('?view=canopy&person=aunt');
   expect(history).toHaveLength(1);
+});
+
+test('returns from a document to the sources that it was opened from', () => {
+  const { history } = openWholePage({ search: '?view=canopy&sources' });
+  controlMatching('[data-element="sources-body"] [data-document="book"]').fire('click');
+  expect(history.address.search).toBe('?view=canopy&sources&document=book');
+  controlOf('document-close').click();
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(history.address.search).toBe('?view=canopy&sources');
+  expect(controlOf('sources-modal').hidden).toBe(false);
+  controlMatching('[data-element="sources-body"] [data-document="book"]').fire('click');
+  controlMatching('[data-element="document-original"] [data-person]').fire('click');
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(controlOf('sources-modal').hidden).toBe(true);
+  expect(history.address.search).toBe('?view=canopy&person=grandfather');
 });
 
 test('starts as usual for an address with wrong values and corrects it', () => {

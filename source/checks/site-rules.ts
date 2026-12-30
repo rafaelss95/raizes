@@ -1,6 +1,7 @@
 import type { SiteFile } from '#source/checks/site-files';
 
 export const HEADERS_PATH = '_headers';
+export const GUEST_PAGE_PATH = 'guest/index.html';
 export const PAGE_PATH = 'index.html';
 export const PLACEHOLDER_ALLOWED = 'allowed';
 export const PLACEHOLDER_VARIABLE = 'PLACEHOLDER_PAGE';
@@ -9,6 +10,7 @@ const encryptedHeader = Buffer.from('\0GITCRYPT\0', 'latin1');
 const META_PATTERN = /<meta\b[^>]*>/gu;
 const ROBOTS_RULE_TEXT = 'content="noindex, nofollow"';
 const requiredTexts = [
+  { path: GUEST_PAGE_PATH, text: ROBOTS_RULE_TEXT },
   { path: HEADERS_PATH, text: 'X-Robots-Tag: noindex, nofollow' },
   { path: PAGE_PATH, text: ROBOTS_RULE_TEXT },
   { path: ROBOTS_PATH, text: 'Disallow: /' },
@@ -55,7 +57,7 @@ export function siteProblems(files: ReadonlyArray<SiteFile>): ReadonlyArray<stri
 
 function hasRule({ content, path }: SiteFile, text: string): boolean {
   const written = content.toString('utf8');
-  if (path !== PAGE_PATH) {
+  if (path !== GUEST_PAGE_PATH && path !== PAGE_PATH) {
     return written.includes(text);
   }
   const tags = [...written.matchAll(META_PATTERN)].map(([tag]) => tag);

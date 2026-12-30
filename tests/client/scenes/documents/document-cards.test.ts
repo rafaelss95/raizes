@@ -3,7 +3,7 @@ import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import {
-  documentListHtml,
+  documentCardHtml,
   documentOwnerKinship,
   linksWithoutDocument,
   ownerAndYear,
@@ -43,13 +43,16 @@ test('joins two owners with the same kinship', () => {
   expect(documentOwnerKinship(shared)).toBe('Suas tias');
 });
 
-test('lists the documents', () => {
-  const list = documentListHtml();
-  expect(list).toContain(documentTexts.introduction);
-  expect(list).toContain('data-document="book"');
-  expect(list).not.toContain(documentTexts.clue);
-  setFamily({ ...sceneFamily, documents: [{ ...sampleDocument, isClue: true }] });
-  expect(documentListHtml()).toContain(documentTexts.clue);
+test('writes the card of a document', () => {
+  const card = documentCardHtml(sampleDocument);
+  expect(card).toContain('data-document="book"');
+  expect(card).not.toContain(documentTexts.clue);
+  expect(documentCardHtml({ ...sampleDocument, isClue: true })).toContain(documentTexts.clue);
+});
+
+test('gives no kinship with someone who is not in the family', () => {
+  expect(ownerAndYear({ ...sampleDocument, personId: '' })).toBe('1900');
+  expect(ownerAndYear({ ...sampleDocument, partnerId: 'nobody' })).toBe('Avô de Ana Clara, 1900');
 });
 
 test('shows the documents of a person', () => {

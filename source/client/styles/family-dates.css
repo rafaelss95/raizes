@@ -26,7 +26,8 @@
   }
 }
 
-.date-kinds button {
+.date-kinds button,
+.sources-tools .filter-chip {
   background-color: var(--date-kind-background, transparent);
   border: 0.0625rem solid var(--date-kind-border, var(--border));
   border-radius: var(--radius-pill);
@@ -37,11 +38,13 @@
   padding: 0 var(--space-8);
 }
 
-.date-kinds button:active {
+.date-kinds button:active,
+.sources-tools .filter-chip:active {
   transform: scale(0.96);
 }
 
-.date-kinds button[aria-pressed='true'] {
+.date-kinds button[aria-pressed='true'],
+.sources-tools .filter-chip[aria-pressed='true'] {
   --date-kind-background: var(--subtle);
   --date-kind-border: var(--accent);
   --date-kind-color: var(--accent);

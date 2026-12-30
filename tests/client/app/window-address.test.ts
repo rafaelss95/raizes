@@ -12,7 +12,8 @@ beforeEach(() => {
 });
 
 test.each([
-  ['?documents', 'documents:'],
+  ['?documents', 'sources:'],
+  ['?documents&sources', 'sources:'],
   ['?research', 'research:'],
   ['?research=north-side', 'research:north-side'],
   ['?suggestion', 'suggestion:'],
@@ -25,6 +26,14 @@ test.each([
 ])('reads the window of %s', (search, opened) => {
   expect(openIn(search)).toStrictEqual([opened]);
 });
+
+test.each(['?access', '?suggestion', '?book', '?research', '?suggestions'])(
+  'opens nothing of the family for a guest in %s',
+  (search) => {
+    setFamily({ ...sceneFamily, isGuest: true });
+    expect(openIn(search)).toStrictEqual([]);
+  },
+);
 
 test.each([
   '?timeline=open',

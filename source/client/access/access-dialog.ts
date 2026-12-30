@@ -1,15 +1,19 @@
-import type { AccessEmail } from '#source/client/access/access-client';
+import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
+import type { AccessEmail, SentTerm } from '#source/client/access/access-client';
 import {
   allowEmail,
   blockEmail,
   canManageAccess,
+  changeAccess,
   linkPerson,
   loadAccessEmails,
 } from '#source/client/access/access-client';
 import {
   accessDialogHtml,
   confirmationHtml,
+  DEFAULT_DAY_COUNT,
   emailListHtml,
+  KEPT_TERM,
   retryHtml,
 } from '#source/client/access/access-markup';
 import {
@@ -20,13 +24,16 @@ import {
   WindowName,
 } from '#source/client/app/open-windows';
 import { ignoreFailure } from '#source/client/controls/elements';
+import { enhanceSelect, syncSelects } from '#source/client/controls/select-menu';
 import { elementOf } from '#source/client/page/dom';
 import {
+  accessChangedText,
   accessTexts,
   blockedEmailText,
   blockEmailText,
   linkedPersonText,
 } from '#source/client/texts/access-texts';
+import { AccessKind, accessKindOrNull, isGuestKind } from '#source/infrastructure/access-kind';
 
 enum StatusTone {
   FAILURE = 'failure',
@@ -49,11 +56,19 @@ export function openAccessDialog(): void {
     dialog,
     emails: new Map<string, AccessEmail>(),
     input: elementOf('access-email', HTMLInputElement),
+    kind: elementOf('access-kind', HTMLSelectElement),
     list: elementOf('access-emails', HTMLElement),
     person: elementOf('access-person', HTMLSelectElement),
     status: elementOf('access-status', HTMLElement),
+    term: elementOf('access-term', HTMLSelectElement),
     title: elementOf('access-title', HTMLElement),
   };
+  enhanceSelect(screen.kind, false);
+  enhanceSelect(screen.person, true);
+  enhanceSelect(screen.term, false);
+  screen.kind.addEventListener('change', () => {
+    showKindFields(screen);
+  });
   elementOf('access-form', HTMLFormElement).addEventListener('submit', (event) => {
     event.preventDefault();
     run(screen, accessTexts.saving, addEmail);
@@ -66,7 +81,7 @@ export function openAccessDialog(): void {
   });
   screen.list.addEventListener('change', ({ target }) => {
     if (target instanceof HTMLSelectElement) {
-      changePerson(screen, { select: target });
+      changeEntry(screen, target);
     }
   });
   run(screen, accessTexts.loading, loadList);
@@ -85,19 +100,24 @@ export function startAccessDialog(): void {
 }
 
 async function addEmail(screen: AccessScreen): Promise<void> {
-  const { emails, input, person } = screen;
+  const { emails, input, kind, person, term } = screen;
   const typedText = input.value;
-  const personId = chosenPersonId(person);
-  const { email, failure } = await allowEmail(typedText, personId);
-  if (failure != null) {
+  const isGuest = isGuestKind(kind.value);
+  const { entry, failure } = await allowEmail(typedText, {
+    dayCount: isGuest ? chosenDayCount(term) : null,
+    kind: isGuest ? AccessKind.GUEST : AccessKind.FAMILY,
+    personId: isGuest ? null : chosenPersonId(person),
+  });
+  if (failure != null || entry == null) {
     input.setAttribute('aria-invalid', 'true');
     input.focus();
-    showStatus(screen, failure, StatusTone.FAILURE);
+    showStatus(screen, failure ?? accessTexts.failure, StatusTone.FAILURE);
     return;
   }
   if (input.value === typedText) {
     input.value = '';
     person.value = '';
+    syncSelects();
   }
   if (emails.size === 0) {
     await loadList(screen);
@@ -106,7 +126,7 @@ async function addEmail(screen: AccessScreen): Promise<void> {
     }
   } else {
     const addedAt = new Date().toISOString();
-    emails.set(email, { addedAt, addedBy: null, email, isAdministrator: false, personId });
+    emails.set(entry.email, { ...entry, addedAt });
     showEmails(screen);
   }
   showStatus(screen, accessTexts.allowed, StatusTone.SUCCESS);
@@ -124,20 +144,49 @@ function askToRemove(screen: AccessScreen, email: string): void {
   });
 }
 
-function changePerson(screen: AccessScreen, change: SelectChange): void {
-  const { select } = change;
-  const entry = screen.emails.get(select.dataset.accessPerson ?? '');
+function changeEntry(screen: AccessScreen, select: HTMLSelectElement): void {
+  const { accessKind, accessPerson, accessTerm } = select.dataset;
+  const email = [accessKind, accessPerson, accessTerm].find((address) => address != null) ?? '';
+  const entry = screen.emails.get(email);
   if (entry == null) {
     return;
   }
   if (isBusy(screen)) {
-    select.value = entry.personId ?? '';
-    return;
+    showEmails(screen);
+  } else if (accessPerson != null) {
+    changePerson(screen, entry, select);
+  } else if (accessKind != null) {
+    const kind = accessKindOrNull(select.value) ?? entry.kind;
+    changeTerm(screen, entry, { dayCount: isGuestKind(kind) ? DEFAULT_DAY_COUNT : null, kind });
+  } else if (select.value !== KEPT_TERM) {
+    changeTerm(screen, entry, { dayCount: chosenDayCount(select), kind: AccessKind.GUEST });
   }
+}
+
+function changePerson(screen: AccessScreen, entry: AccessEmail, select: HTMLSelectElement): void {
   const personId = chosenPersonId(select);
-  run(screen, accessTexts.saving, () =>
-    savePerson(screen, { entry: { ...entry, personId }, select }),
-  );
+  run(screen, accessTexts.saving, () => savePerson(screen, { ...entry, personId }));
+}
+
+function changeTerm(screen: AccessScreen, entry: AccessEmail, access: SentTerm): void {
+  run(screen, accessTexts.saving, async () => {
+    const { expiresAt, failure } = await changeAccess(entry.email, access);
+    if (failure == null) {
+      const { kind } = access;
+      const personId = isGuestKind(kind) ? null : entry.personId;
+      screen.emails.set(entry.email, { ...entry, expiresAt, kind, personId });
+    }
+    showEmails(screen);
+    showStatus(
+      screen,
+      failure ?? accessChangedText(entry.email, access.kind),
+      failure == null ? StatusTone.SUCCESS : StatusTone.FAILURE,
+    );
+  });
+}
+
+function chosenDayCount({ value }: HTMLSelectElement): number | null {
+  return value.length === 0 ? null : numberFrom(value);
 }
 
 function chosenPersonId({ value }: HTMLSelectElement): string | null {
@@ -164,9 +213,9 @@ async function finishAction(screen: AccessScreen, action: AccessAction): Promise
 
 function handleListButton(screen: AccessScreen, button: HTMLButtonElement): void {
   const email = button.dataset.accessRemove;
-  if (email == null) {
+  if (button.dataset.accessRetry != null) {
     run(screen, accessTexts.loading, loadList);
-  } else if (!isBusy(screen)) {
+  } else if (email != null && !isBusy(screen)) {
     askToRemove(screen, email);
   }
 }
@@ -225,16 +274,15 @@ function run(screen: AccessScreen, text: string, action: AccessAction): void {
   finishAction(screen, action).catch(ignoreFailure);
 }
 
-async function savePerson(screen: AccessScreen, change: PersonChange): Promise<void> {
-  const { entry, select } = change;
+async function savePerson(screen: AccessScreen, entry: AccessEmail): Promise<void> {
   const failure = await linkPerson(entry.email, entry.personId);
   if (failure != null) {
-    select.value = screen.emails.get(entry.email)?.personId ?? '';
+    showEmails(screen);
     showStatus(screen, failure, StatusTone.FAILURE);
     return;
   }
   screen.emails.set(entry.email, entry);
-  select.value = entry.personId ?? '';
+  showEmails(screen);
   showStatus(screen, linkedPersonText(entry.email, entry.personId != null), StatusTone.SUCCESS);
 }
 
@@ -244,7 +292,23 @@ function showEmails(screen: AccessScreen): void {
       Number(other.isAdministrator) - Number(one.isAdministrator) ||
       one.email.localeCompare(other.email),
   );
+  const focusedId = document.activeElement?.id ?? '';
   showList(screen, emailListHtml(sorted));
+  for (const select of screen.list.querySelectorAll('select')) {
+    enhanceSelect(select, select.dataset.accessPerson != null);
+  }
+  if (focusedId.length > 0) {
+    screen.list.querySelector<HTMLElement>(`[id="${focusedId}"]`)?.focus();
+  }
+}
+
+function showKindFields({ kind }: AccessScreen): void {
+  const isGuest = isGuestKind(kind.value);
+  elementOf('access-person-field', HTMLElement).hidden = isGuest;
+  elementOf('access-term-field', HTMLElement).hidden = !isGuest;
+  elementOf('access-hint', HTMLElement).textContent = isGuest
+    ? accessTexts.guestNote
+    : accessTexts.familyNote;
 }
 
 function showList({ list }: AccessScreen, html: string): void {
@@ -292,14 +356,10 @@ type AccessScreen = {
   dialog: HTMLDialogElement;
   emails: Map<string, AccessEmail>;
   input: HTMLInputElement;
+  kind: HTMLSelectElement;
   list: HTMLElement;
   person: HTMLSelectElement;
   status: HTMLElement;
+  term: HTMLSelectElement;
   title: HTMLElement;
 };
-
-type EntryChange = { entry: AccessEmail };
-
-type PersonChange = EntryChange & SelectChange;
-
-type SelectChange = { select: HTMLSelectElement };

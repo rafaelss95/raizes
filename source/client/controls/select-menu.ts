@@ -254,6 +254,7 @@ export function closeSelects(): void {
 }
 
 export function enhanceSelect(select: HTMLSelectElement, isSearchable: boolean): void {
+  menus.splice(0, menus.length, ...menus.filter((menu) => menu.isConnected));
   menus.push(new SelectMenu(select, isSearchable));
 }
 

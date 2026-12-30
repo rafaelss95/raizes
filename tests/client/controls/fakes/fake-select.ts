@@ -19,7 +19,7 @@ export class FakeSelect extends ControlElement {
   override get value(): string {
     const chosen =
       this.#chosen == null
-        ? this.options.at(0)
+        ? (this.options.find(({ isSelected }) => isSelected) ?? this.options.at(0))
         : this.options.find((option) => option.value === this.#chosen);
     return chosen?.value ?? '';
   }

@@ -1,7 +1,14 @@
+import type { SentAccess } from '#source/infrastructure/access-kind';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
+import {
+  AccessKind,
+  isGuestKind,
+  sentAccess,
+  storedAccess,
+} from '#source/infrastructure/access-kind';
 import { normalizedEmail } from '#source/infrastructure/email';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { cleanText, isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
@@ -32,11 +39,19 @@ export function isAccessAdministrator(environment: Environment, email: string): 
   return accessAdministrators(environment).includes(email);
 }
 
-export async function isAllowedIn(environment: Environment, email: string): Promise<boolean> {
-  return (
-    isAccessAdministrator(environment, email) ||
-    (await environment.SUGESTOES.get(`${KeyPrefix.ACCESS}${email}`)) != null
-  );
+export async function accessKindOf(
+  environment: Environment,
+  email: string,
+): Promise<AccessKind | null> {
+  if (isAccessAdministrator(environment, email)) {
+    return AccessKind.FAMILY;
+  }
+  const text = await environment.SUGESTOES.get(`${KeyPrefix.ACCESS}${email}`);
+  if (text == null) {
+    return null;
+  }
+  const { hasEnded, kind } = storedAccess(text);
+  return hasEnded ? null : kind;
 }
 
 export async function listAccessEmails(environment: Environment): Promise<Response> {
@@ -45,7 +60,9 @@ export async function listAccessEmails(environment: Environment): Promise<Respon
       addedAt: null,
       addedBy: null,
       email,
+      expiresAt: null,
       isAdministrator: true,
+      kind: AccessKind.FAMILY,
       personId: await linkedPersonId(environment, email),
     })),
   );
@@ -61,13 +78,15 @@ export async function allowEmail(
 ): Promise<Response> {
   const body = await sentBody(request);
   const email = requiredEmail(cleanText(valueAt(body, 'email'), EMAIL_LENGTH + 1));
-  if (await isAllowedIn(environment, email)) {
+  if (isAccessAdministrator(environment, email) || (await isListed(environment, email))) {
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.alreadyAllowed);
   }
-  const entry = { addedAt: new Date().toISOString(), addedBy: administrator };
-  const personId = await storeLink(environment, email, valueAt(body, 'personId'));
+  const access = requiredAccess(body);
+  const entry = { addedAt: new Date().toISOString(), addedBy: administrator, ...access };
+  const isGuest = isGuestKind(access.kind);
+  const personId = await storeLink(environment, email, isGuest ? null : valueAt(body, 'personId'));
   await environment.SUGESTOES.put(`${KeyPrefix.ACCESS}${email}`, JSON.stringify(entry));
-  return successResponse({ email, personId });
+  return successResponse({ email, ...access, personId });
 }
 
 export async function blockEmail(environment: Environment, text: string): Promise<Response> {
@@ -80,13 +99,48 @@ export async function blockEmail(environment: Environment, text: string): Promis
   return successResponse({ email });
 }
 
-export async function linkPerson(
+export async function changeEmail(
   environment: Environment,
   request: Request,
   text: string,
 ): Promise<Response> {
   const email = requiredEmail(text);
   const body = await sentBody(request);
+  return isRecord(body) && 'kind' in body
+    ? changeAccess(environment, email, body)
+    : linkPerson(environment, email, body);
+}
+
+async function changeAccess(
+  environment: Environment,
+  email: string,
+  body: unknown,
+): Promise<Response> {
+  if (isAccessAdministrator(environment, email)) {
+    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.administratorIsFamily);
+  }
+  const access = requiredAccess(body);
+  const key = `${KeyPrefix.ACCESS}${email}`;
+  const text = await environment.SUGESTOES.get(key);
+  if (text == null) {
+    throw new RefusalError(HttpStatus.NOT_FOUND, copy.access.goneEmail);
+  }
+  const entry = parsedJson(text);
+  await environment.SUGESTOES.put(
+    key,
+    JSON.stringify({ ...(isRecord(entry) && entry), ...access }),
+  );
+  if (isGuestKind(access.kind)) {
+    await storeLink(environment, email, null);
+  }
+  return successResponse({ email, ...access });
+}
+
+async function linkPerson(
+  environment: Environment,
+  email: string,
+  body: unknown,
+): Promise<Response> {
   const sentId = valueAt(body, 'personId');
   const isUnlink = sentId == null && isRecord(body) && 'personId' in body;
   const isPersonId = typeof sentId === 'string' && cleanText(sentId, PERSON_ID_LENGTH).length > 0;
@@ -101,21 +155,37 @@ export function linkedPersonId(environment: Environment, email: string): Promise
   return environment.SUGESTOES.get(`${KeyPrefix.ACCESS_PERSON}${email}`);
 }
 
+async function isListed(environment: Environment, email: string): Promise<boolean> {
+  return (await environment.SUGESTOES.get(`${KeyPrefix.ACCESS}${email}`)) != null;
+}
+
 async function listedEmails(environment: Environment): Promise<ReadonlyArray<AccessEmail>> {
   const keys = await storedKeys(environment, KeyPrefix.ACCESS);
   return Promise.all(
     keys.map(async ({ name }) => {
       const email = name.slice(KeyPrefix.ACCESS.length);
-      const entry = parsedJson(await environment.SUGESTOES.get(name));
+      const text = await environment.SUGESTOES.get(name);
+      const entry = parsedJson(text);
+      const { expiresAt, kind } = storedAccess(text);
       return {
         addedAt: cleanText(valueAt(entry, 'addedAt'), DATE_LENGTH),
         addedBy: cleanText(valueAt(entry, 'addedBy'), EMAIL_LENGTH),
         email,
+        expiresAt,
         isAdministrator: false,
+        kind,
         personId: await linkedPersonId(environment, email),
       };
     }),
   );
+}
+
+function requiredAccess(body: unknown): SentAccess {
+  const access = sentAccess(body);
+  if (access == null) {
+    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
+  }
+  return access;
 }
 
 function requiredEmail(text: string): string {

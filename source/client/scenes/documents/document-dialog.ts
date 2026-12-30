@@ -1,13 +1,13 @@
 import type { DocumentElements } from '#source/client/scenes/documents/document-page';
 import {
   closedWindow,
+  closeWindow,
   openedWindow,
   registerWindow,
   WindowName,
 } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ViewId, viewState } from '#source/client/app/view-state';
-import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
 import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { addCameraGestures } from '#source/client/scenes/camera/camera-gestures';
@@ -19,7 +19,6 @@ import {
   isShown,
   returnFocus,
 } from '#source/client/scenes/camera/dialog-motion';
-import { documentListHtml } from '#source/client/scenes/documents/document-cards';
 import {
   documentElements,
   linePlaceOf,
@@ -48,16 +47,20 @@ export function startDocuments(): void {
       showFailure(elements);
     });
   };
-  registerPageActions({ openDocument: open, openDocumentList });
+  registerPageActions({ openDocument: open });
   registerWindow(WindowName.DOCUMENT, {
     close: () => {
       closeDocument(dialog);
     },
     open,
   });
-  registerWindow(WindowName.DOCUMENTS, { close: closeDocumentList, open: openDocumentList });
   listenToViewer(dialog, open);
-  listenToCards(open);
+  elementOf('person-panel', HTMLElement).addEventListener('click', (event) => {
+    const id = closestElement(event, '[data-document]')?.dataset.document;
+    if (id != null) {
+      open(id);
+    }
+  });
   startThumbnails();
 }
 
@@ -75,36 +78,6 @@ function closeDocument(dialog: DocumentDialog): void {
     }
   });
   returnFocus(focusBefore);
-}
-
-function closeDocumentList(): void {
-  documentList().hidden = true;
-  closedWindow(WindowName.DOCUMENTS);
-}
-
-function documentList(): HTMLElement {
-  return elementOf('documents-modal', HTMLElement);
-}
-
-function listenToCards(open: (id: string) => void): void {
-  const list = documentList();
-  const openCard = (event: MouseEvent): boolean => {
-    const id = closestElement(event, '[data-document]')?.dataset.document;
-    if (id == null) {
-      return false;
-    }
-    open(id);
-    return true;
-  };
-  elementOf('person-panel', HTMLElement).addEventListener('click', (event) => {
-    openCard(event);
-  });
-  list.addEventListener('click', (event) => {
-    if (openCard(event)) {
-      closeDocumentList();
-    }
-  });
-  startDismissal(list, closeDocumentList);
 }
 
 function listenToSheet(dialog: DocumentDialog): void {
@@ -202,12 +175,6 @@ async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
   reader.start(images);
 }
 
-function openDocumentList(): void {
-  elementOf('documents-body', HTMLElement).innerHTML = documentListHtml();
-  documentList().hidden = false;
-  openedWindow(WindowName.DOCUMENTS);
-}
-
 function showFailure({ skip, status, viewer }: DocumentElements): void {
   Object.assign(status, { textContent: documentTexts.failure });
   Object.assign(skip, { textContent: documentTexts.tryAgain });
@@ -216,6 +183,7 @@ function showFailure({ skip, status, viewer }: DocumentElements): void {
 }
 
 function showPerson(dialog: DocumentDialog, id: string): void {
+  closeWindow(WindowName.SOURCES);
   closeDocument(dialog);
   pageAction('openPerson')(id);
   switch (viewState.view) {

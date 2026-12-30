@@ -1,5 +1,6 @@
 import { callApi, jsonOptions, textOrNull } from '#source/client/app/api-client';
 import { accessTexts } from '#source/client/texts/access-texts';
+import { AccessKind, accessKindOrNull } from '#source/infrastructure/access-kind';
 import { valueAt } from '#source/infrastructure/json-values';
 
 const ACCESS_PATH = '/api/access';
@@ -33,14 +34,20 @@ export async function loadRole(): Promise<RoleAnswer> {
   return { failure, isAdministrator: valueAt(body, 'canManageAccess') === true };
 }
 
-export async function allowEmail(email: string, personId: string | null): Promise<AllowedAnswer> {
-  const { body, failure } = await callApi(EMAILS_PATH, jsonOptions('POST', { email, personId }));
-  return { email: textOrNull(valueAt(body, 'email')) ?? email, failure };
+export async function allowEmail(email: string, access: NewAccess): Promise<AllowedAnswer> {
+  const { body, failure } = await callApi(EMAILS_PATH, jsonOptions('POST', { email, ...access }));
+  const [entry = null] = accessEmails(body);
+  return { entry, failure: failure ?? (entry == null ? accessTexts.failure : null) };
 }
 
 export async function blockEmail(email: string): Promise<string | null> {
   const { failure } = await callApi(emailPath(email), { method: 'DELETE' });
   return failure;
+}
+
+export async function changeAccess(email: string, access: SentTerm): Promise<TermAnswer> {
+  const { body, failure } = await callApi(emailPath(email), jsonOptions('PATCH', access));
+  return { expiresAt: textOrNull(valueAt(body, 'expiresAt')), failure };
 }
 
 export async function linkPerson(email: string, personId: string | null): Promise<string | null> {
@@ -57,7 +64,9 @@ function accessEmails(entry: unknown): ReadonlyArray<AccessEmail> {
           addedAt: textOrNull(valueAt(entry, 'addedAt')),
           addedBy: textOrNull(valueAt(entry, 'addedBy')),
           email,
+          expiresAt: textOrNull(valueAt(entry, 'expiresAt')),
           isAdministrator: valueAt(entry, 'isAdministrator') === true,
+          kind: accessKindOrNull(valueAt(entry, 'kind')) ?? AccessKind.FAMILY,
           personId: textOrNull(valueAt(entry, 'personId')),
         },
       ];
@@ -71,12 +80,22 @@ export type AccessEmail = {
   addedAt: string | null;
   addedBy: string | null;
   email: string;
+  expiresAt: string | null;
   isAdministrator: boolean;
+  kind: AccessKind;
   personId: string | null;
 };
 
 type AccessList = { emails: ReadonlyArray<AccessEmail>; failure: string | null };
 
-type AllowedAnswer = { email: string; failure: string | null };
+type AllowedAnswer = { entry: AccessEmail | null; failure: string | null };
+
+type LinkedPerson = { personId: string | null };
+
+export type NewAccess = LinkedPerson & SentTerm;
 
 type RoleAnswer = { failure: string | null; isAdministrator: boolean };
+
+export type SentTerm = { dayCount: number | null; kind: AccessKind };
+
+type TermAnswer = { expiresAt: string | null; failure: string | null };

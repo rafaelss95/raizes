@@ -19,34 +19,6 @@
   color: var(--text-soft);
 }
 
-.cards {
-  display: grid;
-  gap: var(--space-6);
-  padding-top: var(--space-4);
-
-  @media (--above-tablet) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  @media (--desktop) and (--tablet) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @media (--phone) {
-    grid-template-columns: 1fr;
-  }
-}
-
-.cards .site {
-  color: var(--text-soft);
-}
-
-.dialog-body .cards .source-link {
-  color: var(--accent);
-  text-decoration: none;
-  transition: border-color var(--duration-180) ease;
-}
-
 .hypothesis .badge-corner {
   display: grid;
   flex: none;
@@ -288,48 +260,4 @@
 
 .source {
   color: var(--text-faint);
-}
-
-.sources h3 {
-  font-size: var(--font-size-15);
-  padding-bottom: var(--space-4);
-}
-
-.sources h3:not(:first-child) {
-  padding-top: var(--space-18);
-}
-
-.sources li {
-  font-size: var(--font-size-14-5);
-  line-height: var(--line-height-1-4);
-  padding: var(--space-9) 0;
-}
-
-.sources li:not(:first-child) {
-  border-top: 0.0625rem solid var(--border-soft);
-}
-
-.sources small {
-  color: var(--text-soft);
-  display: block;
-  font-size: var(--font-size-13);
-}
-
-.sources ul {
-  list-style: none;
-  padding: 0;
-}
-
-.sources-modal .dialog-body {
-  padding-bottom: var(--space-12);
-}
-
-.sources-modal .list-box {
-  @media (--desktop) {
-    width: min(70rem, calc(100vw - 3rem));
-  }
-
-  @media (--phone) {
-    width: 100%;
-  }
 }

@@ -27,12 +27,6 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
-    'documents',
-    (): void => {
-      pageAction('openDocumentList')();
-    },
-  ],
-  [
     'journey',
     (): void => {
       pageAction('openJourney')();

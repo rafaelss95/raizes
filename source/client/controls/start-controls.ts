@@ -51,6 +51,7 @@ import {
 } from '#source/client/forms/sender';
 import { openSuggestion, startSuggestionForm } from '#source/client/forms/suggestion-form';
 import { elementOf } from '#source/client/page/dom';
+import { startSources } from '#source/client/sources/sources-dialog';
 
 export function startControls(): void {
   registerControlActions();
@@ -112,6 +113,7 @@ function startSurfaces(): void {
   startFitDialogs();
   startTreeGestures();
   startListDialogs();
+  startSources();
   startIconTooltips();
   startVirtualKeyboard();
   startDiscardConfirmation();

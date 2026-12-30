@@ -103,17 +103,6 @@
   }
 }
 
-.documents-body {
-  display: grid;
-  gap: var(--space-10);
-}
-
-.documents-body p {
-  color: var(--text-soft);
-  line-height: var(--line-height-1-45);
-  padding-bottom: var(--space-4);
-}
-
 .panel-documents {
   display: grid;
   gap: var(--space-8);

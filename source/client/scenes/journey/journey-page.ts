@@ -56,7 +56,7 @@ export function placeButtonsHtml(scene: JourneyScene): string {
   const tellButton =
     personId == null
       ? ''
-      : `<button type="button" class="tell-place" data-tell="${personId}">${journeyTexts.suggest}</button>`;
+      : `<button type="button" class="tell-place" data-family-only data-tell="${personId}">${journeyTexts.suggest}</button>`;
   const buttons = [...scene.onMap].map(
     ([placeId, people]) =>
       `<button type="button" data-place="${placeId}" aria-pressed="false">${escapedHtml(placeOf(placeId).name)}<small>${String(people.length)}</small></button>`,

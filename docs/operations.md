@@ -98,7 +98,9 @@ The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, 
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `research`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `documents`, `notifications`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `research`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
+
+The old name `documents` still opens `sources`, which holds the pictures of documents, the references without a picture, and the links.
 
 The page takes an unknown name or value out of the address without a new entry in the history, and opens as if it was not there. A visit to a path that does not exist goes to the first page. A missing picture or API path still answers with an error.
 
@@ -115,6 +117,18 @@ The Worker answers nothing, not even a picture, before it checks two things: the
 Without `ACCESS_AUDIENCE` or `ACCESS_TEAM_DOMAIN` the site stays closed to everyone. With an empty list, only the administrators enter. `keep_vars` in `wrangler.json` keeps the variables on every deploy.
 
 An administrator opens the menu of the page and chooses the access item to add or remove an e-mail, or to link an e-mail, also their own, to a person of the tree. The list and the links live in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location.
+
+Each e-mail enters as family or as a guest. An administrator is always family, and so is an entry without a `kind`. A guest entry may hold `expiresAt`, and the Worker refuses the guest from that instant on. A guest entry with an end that cannot be read is refused too, and so is an entry that is not a JSON object.
+
+### What a guest receives
+
+The build writes two pages: `dist/index.html` for the family and `dist/guest/index.html` for guests, which `source/client/guest/guest-family.ts` reduces before anything is written. The Worker gives a guest only the second page, the scripts, styles, and icons, and the pictures of documents that `source/client/guest/open-documents.ts` lists. Every other file answers 404, and every route of the API but `GET /api/access` answers 403.
+
+- Someone alive appears with the name and the place in the tree, and nothing else.
+- A text about someone who died is left out when it names someone alive, a person outside the tree in a recent generation, or a personal number.
+- A document appears only when its picture was reviewed and listed, and nobody alive is in it. A new document stays hidden from guests until someone reads the whole picture and adds its id to the list.
+
+The family can open `/guest/` to see the page of the guests. The build stops when that page is missing or shows a private text.
 
 Whoever has a link is recognized as that person on any device, and the server tells each visitor only their own link. A link alone lets nobody in.
 

@@ -3,29 +3,52 @@ import type { AccessEmail } from '#source/client/access/access-client';
 import { findPerson } from '#source/client/family/family-store';
 import { peopleWithAccess } from '#source/client/family/people-list';
 import { escapedHtml } from '#source/client/page/dom';
-import { accessTexts, personOfEmailText, removeEmailText } from '#source/client/texts/access-texts';
+import {
+  accessKindTexts,
+  accessTexts,
+  removeEmailText,
+  renewedTermText,
+  savedTermText,
+  termText,
+} from '#source/client/texts/access-texts';
+import { AccessKind, isGuestKind } from '#source/infrastructure/access-kind';
 
+export const DEFAULT_DAY_COUNT = 7;
+export const KEPT_TERM = 'kept';
 const SITE_LANGUAGE = 'pt-BR';
+const DAYS_IN_MONTH = 30;
+const DAYS_IN_QUARTER = 90;
+const dayCounts = [1, DEFAULT_DAY_COUNT, DAYS_IN_MONTH, DAYS_IN_QUARTER] as const;
 
 export function accessDialogHtml(): string {
   return `
     <div class="access-content">
       <div class="access-head">
         <h2 autofocus class="access-title" data-element="access-title" id="access-title" tabindex="-1">${accessTexts.title}</h2>
-        <button aria-label="${accessTexts.close}" class="access-button" data-access-close data-shape="square" data-tone="secondary" type="button">
+        <button aria-label="${accessTexts.close}" class="access-button" data-access-close data-label="${accessTexts.close}" data-shape="square" data-tone="secondary" type="button">
           <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
       <p class="access-note" id="access-note">${accessTexts.note}</p>
       <form class="access-form" data-element="access-form" novalidate>
-        <label class="access-label" for="access-email">${accessTexts.email}</label>
-        <input aria-describedby="access-hint access-status" autocapitalize="none" autocomplete="off" class="access-input" data-element="access-email" id="access-email" inputmode="email" maxlength="254" name="email" placeholder="${accessTexts.emailPlaceholder}" spellcheck="false" type="email" />
-        <label class="access-label" for="access-person">${accessTexts.person}</label>
-        <div class="access-row">
-          <select class="access-input" data-element="access-person" id="access-person">${personOptionsHtml(null)}</select>
-          <button class="access-button" data-tone="primary" type="submit">${accessTexts.allow}</button>
+        <div class="access-field">
+          <label class="access-label" for="access-email">${accessTexts.email}</label>
+          <input aria-describedby="access-hint access-status" autocapitalize="none" autocomplete="off" class="access-input" data-element="access-email" id="access-email" inputmode="email" maxlength="254" name="email" placeholder="${accessTexts.emailPlaceholder}" spellcheck="false" type="email" />
         </div>
-        <p class="access-note" id="access-hint">${accessTexts.emailHint} ${accessTexts.allowNote} ${accessTexts.personNote}</p>
+        <div class="access-field">
+          <span class="access-label" id="access-kind-label">${accessTexts.kind}</span>
+          <div class="access-select"><select aria-labelledby="access-kind-label" data-element="access-kind">${kindOptionsHtml(AccessKind.FAMILY)}</select></div>
+        </div>
+        <div class="access-field" data-element="access-person-field">
+          <span class="access-label" id="access-person-label">${accessTexts.person}</span>
+          <div class="access-select"><select aria-labelledby="access-person-label" data-element="access-person">${personOptionsHtml(null)}</select></div>
+        </div>
+        <div class="access-field" data-element="access-term-field" hidden>
+          <span class="access-label" id="access-term-label">${accessTexts.term}</span>
+          <div class="access-select"><select aria-labelledby="access-term-label" data-element="access-term">${termOptionsHtml(DEFAULT_DAY_COUNT)}</select></div>
+        </div>
+        <button class="access-button" data-tone="primary" type="submit">${accessTexts.allow}</button>
+        <p class="access-note" data-element="access-hint" id="access-hint">${accessTexts.familyNote}</p>
       </form>
       <p aria-live="polite" class="access-status" data-element="access-status" id="access-status"></p>
       <h3 class="access-subtitle" id="access-list-title">${accessTexts.list}</h3>
@@ -49,12 +72,12 @@ export function emailListHtml(emails: ReadonlyArray<AccessEmail>): string {
   if (emails.length === 0) {
     return messageHtml(accessTexts.emptyList);
   }
-  const items = emails.map((entry) => emailHtml(entry)).join('');
+  const items = emails.map((entry, index) => emailHtml(entry, String(index))).join('');
   return `<ul aria-labelledby="access-list-title" class="access-list">${items}</ul>`;
 }
 
 export function retryHtml(): string {
-  return `<button class="access-button" data-tone="secondary" type="button">${accessTexts.retry}</button>`;
+  return `<button class="access-button" data-access-retry data-tone="secondary" type="button">${accessTexts.retry}</button>`;
 }
 
 function additionHtml({ addedAt, addedBy }: AccessEmail): string | null {
@@ -67,23 +90,56 @@ function additionHtml({ addedAt, addedBy }: AccessEmail): string | null {
   return `<span class="access-detail">${accessTexts.addedAt} ${day}${author}</span>`;
 }
 
-function emailHtml(entry: AccessEmail): string {
+function emailHtml(entry: AccessEmail, row: string): string {
   const email = escapedHtml(entry.email);
+  const address = `access-address-${row}`;
   const action = entry.isAdministrator
-    ? `<span class="access-badge">${accessTexts.administrator}</span>`
+    ? ''
     : `<button aria-label="${escapedHtml(removeEmailText(entry.email))}" class="access-button" data-access-remove="${email}" data-tone="secondary" type="button">${accessTexts.remove}</button>`;
-  const person = `<select aria-label="${escapedHtml(personOfEmailText(entry.email))}" class="access-input" data-access-person="${email}">${personOptionsHtml(entry.personId)}</select>`;
-  return `<li class="access-entry"><div class="access-person"><span class="access-address">${email}</span>${additionHtml(entry) ?? ''}${person}</div>${action}</li>`;
+  const kind = entry.isAdministrator
+    ? `<span class="access-badge">${accessTexts.administrator}</span>`
+    : `<div class="access-select"><select aria-labelledby="access-kind-label ${address}" data-access-kind="${email}" id="access-kind-${row}">${kindOptionsHtml(entry.kind)}</select></div>`;
+  const choice = isGuestKind(entry.kind)
+    ? `<select aria-labelledby="access-term-label ${address}" data-access-term="${email}" id="access-term-${row}">${savedTermOptionsHtml(entry.expiresAt)}</select>`
+    : `<select aria-labelledby="access-person-label ${address}" data-access-person="${email}" id="access-person-${row}">${personOptionsHtml(entry.personId)}</select>`;
+  return `<li class="access-entry"><div class="access-about"><span class="access-address" id="${address}">${email}</span>${additionHtml(entry) ?? ''}</div>${kind}<div class="access-select" data-wide>${choice}</div>${action}</li>`;
+}
+
+function kindOptionsHtml(kind: AccessKind): string {
+  return [AccessKind.FAMILY, AccessKind.GUEST]
+    .map((value) => optionHtml(value, accessKindTexts[value], value === kind))
+    .join('');
+}
+
+function optionHtml(value: string, text: string, isSelected: boolean): string {
+  return `<option${isSelected ? ' selected' : ''} value="${escapedHtml(value)}">${escapedHtml(text)}</option>`;
+}
+
+function savedTermOptionsHtml(expiresAt: string | null): string {
+  const end = instantOrNull(expiresAt);
+  if (end == null) {
+    return termOptionsHtml(null);
+  }
+  const day = end.toLocaleDateString(SITE_LANGUAGE);
+  const saved = optionHtml(KEPT_TERM, savedTermText(day, end.getTime() <= Date.now()), true);
+  const options = dayCounts.map((count) =>
+    optionHtml(String(count), renewedTermText(count, count === 1), false),
+  );
+  return [saved, ...options, optionHtml('', accessTexts.openTerm, false)].join('');
+}
+
+function termOptionsHtml(dayCount: number | null): string {
+  const options = dayCounts.map((count) =>
+    optionHtml(String(count), termText(count, count === 1), count === dayCount),
+  );
+  return [...options, optionHtml('', accessTexts.openTerm, dayCount == null)].join('');
 }
 
 function personOptionsHtml(personId: string | null): string {
   const linked = findPerson(personId);
   const people = peopleWithAccess();
   const listed = linked == null || people.includes(linked) ? people : [linked, ...people];
-  const options = listed.map(
-    ({ id, name }) =>
-      `<option${id === personId ? ' selected' : ''} value="${escapedHtml(id)}">${escapedHtml(name)}</option>`,
-  );
+  const options = listed.map(({ id, name }) => optionHtml(id, name, id === personId));
   return `<option value="">${accessTexts.nobody}</option>${options.join('')}`;
 }
 

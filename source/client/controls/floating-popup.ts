@@ -27,10 +27,9 @@ export function floatPopup(popup: HTMLElement, button: HTMLElement): void {
     return;
   }
   if (!homes.has(popup)) {
-    homes.set(popup, { next: popup.nextSibling, parent: popup.parentNode });
-  }
-  if (popup.parentNode !== document.body) {
-    document.body.append(popup);
+    const host = button.closest('dialog') ?? document.body;
+    homes.set(popup, { host, next: popup.nextSibling, parent: popup.parentNode });
+    host.append(popup);
   }
   popup.classList.add(FLOATING_CLASS);
   popup.classList.remove('right');
@@ -50,7 +49,7 @@ export function returnPopup(popup: HTMLElement): void {
   for (const property of floatingProperties) {
     popup.style.removeProperty(property);
   }
-  if (popup.parentNode === document.body) {
+  if (popup.parentNode === home.host) {
     const next = home.next?.parentNode === home.parent ? home.next : null;
     home.parent?.insertBefore(popup, next);
   }
@@ -58,6 +57,9 @@ export function returnPopup(popup: HTMLElement): void {
 }
 
 function isInsideOpenSurface(button: HTMLElement): boolean {
+  if (button.closest('dialog') != null) {
+    return true;
+  }
   const drawer = elementOf('filters-drawer', HTMLElement);
   const suggestionDialog = elementOf('suggestion-modal', HTMLElement);
   return (
@@ -115,4 +117,4 @@ function setProperties(popup: HTMLElement, properties: Readonly<Record<string, s
   }
 }
 
-type PopupHome = { next: ChildNode | null; parent: ParentNode | null };
+type PopupHome = { host: HTMLElement; next: ChildNode | null; parent: ParentNode | null };

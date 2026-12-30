@@ -1,6 +1,6 @@
 import type { Person, PersonPlace } from '#source/client/family/family-types';
 import { countWithWord } from '#source/client/family/count-words';
-import { isKnownPerson, personOf } from '#source/client/family/family-store';
+import { isGuest, isKnownPerson, personOf } from '#source/client/family/family-store';
 import {
   areFormerSpouses,
   byGender,
@@ -22,8 +22,9 @@ export function detailLineHtml(label: string, valueHtml: string): string {
 
 export function personDetailsHtml(person: Person): string {
   return [
-    factLines(person),
-    parentLines(person),
+    isClosedToGuest(person)
+      ? knownParentLines(person)
+      : [factLines(person), parentLines(person)].flat(),
     partnerLines(person),
     relativeLine(person.children, panelCopy.sonWords, panelCopy.daughterWords),
     relativeLine(siblingIds(person.id), panelCopy.siblingWords, panelCopy.sisterWords),
@@ -65,6 +66,17 @@ function factLines(person: Person): ReadonlyArray<string> {
     optionalLine(panelCopy.baptism, baptism),
     optionalLine(panelCopy.marriage, marriage),
     deathLines(person),
+  ].flat();
+}
+
+function isClosedToGuest({ isDeceased }: Person): boolean {
+  return isGuest() && isDeceased !== true;
+}
+
+function knownParentLines({ father, mother }: Person): ReadonlyArray<string> {
+  return [
+    father == null ? [] : [detailLineHtml(panelCopy.father, chipsHtml([father]))],
+    mother == null ? [] : [detailLineHtml(panelCopy.mother, chipsHtml([mother]))],
   ].flat();
 }
 
