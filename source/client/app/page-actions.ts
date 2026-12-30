@@ -44,6 +44,7 @@ export type PageActions = {
   openPerson: (id: string) => void;
   openShare: () => void;
   openStartPicker: () => void;
+  openStories: (branchId?: string) => void;
   openSuggestion: (personId: string | null) => void;
   openSuggestions: (id?: string) => void;
   openTimeline: () => void;

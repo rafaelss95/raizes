@@ -31,6 +31,7 @@ import { startShare } from '#source/client/scenes/share/share';
 import { startFireflies } from '#source/client/scenes/timeline/fireflies';
 import { startTimeline } from '#source/client/scenes/timeline/timeline';
 import { startTree3D } from '#source/client/scenes/tree-3d/tree-3d';
+import { startStories } from '#source/client/stories/stories-dialog';
 import { startSuggestions } from '#source/client/suggestions/suggestions-dialog';
 import { startCanopy } from '#source/client/tree/canopy';
 import { cancelDrag, hasMapMoved, startPointer } from '#source/client/tree/pointer';
@@ -175,6 +176,7 @@ export function startPage(linkedPersonId: string | null = null): void {
   startDates();
   startBook();
   startMysteries();
+  startStories();
   if (!isGuest()) {
     startNotifications();
   }

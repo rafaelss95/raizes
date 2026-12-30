@@ -1,4 +1,5 @@
 import { mysteriesTexts } from '#source/client/texts/mysteries-texts';
+import { storiesTexts } from '#source/client/texts/stories-texts';
 
 export const pageCopy = {
   aboutWhom: 'Sobre quem é',
@@ -123,6 +124,7 @@ export const pageCopy = {
   sources: 'Fontes',
   sourcesFilter: 'Com imagem',
   sourcesSearch: 'Buscar nas fontes',
+  stories: storiesTexts.title,
   subtitle:
     'Arraste para mover, use a roda do mouse ou a pinça para o zoom e toque num cartão para ver detalhes e fontes.',
   suggest: 'Sugerir informação',

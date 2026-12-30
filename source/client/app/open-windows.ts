@@ -13,6 +13,7 @@ export enum WindowName {
   SEARCH = 'search',
   SHARE = 'share',
   SOURCES = 'sources',
+  STORIES = 'stories',
   SUGGESTION = 'suggestion',
   SUGGESTIONS = 'suggestions',
   TIMELINE = 'timeline',
