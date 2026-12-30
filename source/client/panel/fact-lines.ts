@@ -43,7 +43,7 @@ function birthLine(person: Person): string {
   const [firstPlace] = places;
   if (birth == null) {
     const label = firstPlace?.label ?? panelCopy.birth;
-    const value = firstPlace == null ? panelCopy.unknownBirth : placesHtml(places, label);
+    const value = firstPlace == null ? panelCopy.unknownDate : placesHtml(places, label);
     return detailLineHtml(label, value);
   }
   const text = textWithoutPlaces(birth, placeNames(person));
@@ -62,7 +62,7 @@ function deathLines(person: Person): ReadonlyArray<string> {
     return [detailLineHtml(panelCopy.death, factHtml({ placesHtml: places, source, text }))];
   }
   return isDeceased === true
-    ? [detailLineHtml(panelCopy.death, `${panelCopy.unknownDeath}${places}`)]
+    ? [detailLineHtml(panelCopy.death, `${panelCopy.unknownDate}${places}`)]
     : [];
 }
 

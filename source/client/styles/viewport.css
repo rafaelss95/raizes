@@ -71,14 +71,14 @@
   will-change: auto;
 }
 
-.world svg {
+.world > svg {
   left: 0;
   overflow: visible;
   position: absolute;
   top: 0;
 }
 
-.world svg path {
+.world > svg path {
   @media (prefers-reduced-motion: no-preference) {
     transition: opacity var(--duration-220) ease;
   }

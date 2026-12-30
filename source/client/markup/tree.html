@@ -479,6 +479,7 @@
         </div>
         <div class="legend-popup" data-element="legend-popup" id="legend-popup">
           <div class="legend-top" data-page-aria-label="{page.legendFilters}" role="group">
+            <b class="legend-heading">{page.legendCardHeading}</b>
             <button aria-pressed="false" class="legend-filter" data-filter="green" type="button">
               <span class="dot proof-dot-document"></span
               ><span class="legend-filter-text">{page.legendDocument}</span>
@@ -533,8 +534,15 @@
             <span class="legend-side"
               ><span class="dot side-dot-mother"></span><span>{family.motherBranches}</span></span
             >
+            <span>{page.legendUnion}</span>
+            <b class="legend-heading">{page.legendLinkHeading}</b>
+            <span><span class="solid-line"></span> {page.legendSolidLine}</span>
             <span><span class="dashed-line"></span> {page.legendDashedLine}</span>
-            <span><span class="solid-line"></span> {page.legendUnion}</span>
+            <span class="legend-tags"
+              ><span class="link-tag" data-level="probable">{page.legendProbable}</span
+              ><span class="link-tag" data-level="book">{page.legendBook}</span
+              ><span class="link-tag" data-level="family">{page.legendTold}</span></span
+            >
           </div>
         </div>
         <button

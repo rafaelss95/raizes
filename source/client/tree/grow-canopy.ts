@@ -77,7 +77,7 @@ function growCards(
   }
   const highestLevel = Math.max(...placedPeople.map((placed) => placed.level));
   const delay = delayOf(Math.min(5, highestLevel)) + 260;
-  for (const element of elementsOf('.bud, .vacancy')) {
+  for (const element of elementsOf('.bud, .link-tag, .vacancy')) {
     element.animate(
       [
         { opacity: 0, transform: 'scale(.4)' },

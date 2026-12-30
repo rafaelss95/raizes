@@ -135,8 +135,8 @@ test('tells what is unknown about a person', () => {
   openPage(false);
   const html = panelHtml(changedFamily('grandmother', { isDeceased: true }));
   expect(html).toContain('</svg><span>Helena');
-  expect(html).toContain(panelCopy.unknownDeath);
-  expect(html).toContain(panelCopy.unknownBirth);
+  expect(html).toContain(panelCopy.unknownDate);
+  expect(html).toContain(panelCopy.unknownDate);
   expect(html).toContain(panelCopy.unidentifiedFather);
   expect(html).toContain(panelCopy.unidentifiedMother);
 });

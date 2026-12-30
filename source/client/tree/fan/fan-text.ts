@@ -1,6 +1,6 @@
 import type { FanSector, FanShape } from '#source/client/tree/fan/fan-geometry';
 import { clamp } from '#source/client/motion/easing';
-import { escapedHtml } from '#source/client/page/dom';
+import { withSerifCross } from '#source/client/page/cross-icon';
 import { pointAt } from '#source/client/tree/fan/fan-geometry';
 
 const curvedSizes = [0, 16, 15, 14];
@@ -73,7 +73,7 @@ export function straightTextHtml({ arc, fill, layout, name, sector, years }: Fan
 }
 
 export function writtenText({ fill, line, size, weight, y }: WrittenLine): string {
-  return `<text y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="${weight}" fill="${fill}" text-anchor="middle">${escapedHtml(line)}</text>`;
+  return `<text y="${y.toFixed(1)}" font-size="${size.toFixed(1)}" font-weight="${weight}" fill="${fill}" text-anchor="middle">${withSerifCross(line)}</text>`;
 }
 
 function readableDegrees({ middleAngle }: FanSector): string {
@@ -90,7 +90,7 @@ function curvedLineHtml(
   const from = pointAt(layout, distance, isAbove ? startAngle : endAngle);
   const until = pointAt(layout, distance, isAbove ? endAngle : startAngle);
   const radius = distance.toFixed(1);
-  return `<defs><path id="${id}" d="M ${from.x.toFixed(1)} ${from.y.toFixed(1)} A ${radius} ${radius} 0 0 ${isAbove ? 1 : 0} ${until.x.toFixed(1)} ${until.y.toFixed(1)}"/></defs><text font-size="${size.toFixed(1)}" font-weight="${weight}" fill="${fill}" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${escapedHtml(line)}</textPath></text>`;
+  return `<defs><path id="${id}" d="M ${from.x.toFixed(1)} ${from.y.toFixed(1)} A ${radius} ${radius} 0 0 ${isAbove ? 1 : 0} ${until.x.toFixed(1)} ${until.y.toFixed(1)}"/></defs><text font-size="${size.toFixed(1)}" font-weight="${weight}" fill="${fill}" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${withSerifCross(line)}</textPath></text>`;
 }
 
 type CurvedLine = {

@@ -3,6 +3,7 @@ import type { Family, Person, PersonPlace } from '#source/client/family/family-t
 import { family, findPerson } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { knownPlace } from '#source/client/family/known-places';
+import { isWeakLink } from '#source/client/family/link-level';
 import { shortPersonName } from '#source/client/family/names';
 import { lifeCopy } from '#source/client/texts/life-texts';
 
@@ -49,7 +50,10 @@ function childEvents(
       return [];
     }
     const label = lifeCopy.ofChild(source.label, shortPersonName(child));
-    return [{ ...source, detail: '', fact: null, isProbable: true, label }];
+    const isCertain =
+      child.mother === person.id && source.fact === LifeFact.BIRTH && !isWeakLink(childId);
+    const isProbable = !isCertain || source.isProbable;
+    return [{ ...source, detail: '', fact: null, isProbable, label }];
   });
   return events.toSorted(inLifeOrder).filter(({ placeId }) => {
     const isNew = !seen.has(placeId);

@@ -1,10 +1,12 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { startMysteries } from '#source/client/mysteries/mysteries-dialog';
 import { MysteryTab } from '#source/client/mysteries/mysteries-markup';
+import { MysterySection } from '#source/client/mysteries/mystery-section';
 import { wrongFileKindText } from '#source/client/texts/forms-texts';
 import { mysteriesTexts, sectionTexts } from '#source/client/texts/mysteries-texts';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
@@ -214,6 +216,26 @@ test('offers to try again when the finds do not come', async () => {
   press('[data-retry]');
   await settledAnswers();
   expect(controlsMatching('[data-retry]')).toHaveLength(0);
+});
+
+test('keeps one kind of mystery and writes it into the address', async () => {
+  await openAs(RELATIVE_EMAIL);
+  const kind = controlOf('mystery-kind');
+  kind.value = MysterySection.HYPOTHESES;
+  kind.fire('change');
+  expect(openWindows().get(WindowName.MYSTERIES)).toBe(MysterySection.HYPOTHESES);
+  expect(controlsMatching('[data-mystery-id]').length).toBeLessThan(MYSTERY_COUNT);
+  expect(bodyText()).not.toContain(sectionTexts.hypotheses);
+  controlMatching('[data-mystery-id]').fire('click');
+  press('[data-back]');
+  expect(openWindows().get(WindowName.MYSTERIES)).toBe(MysterySection.HYPOTHESES);
+});
+
+test('opens one kind from the address and ignores a kind with nothing in it', async () => {
+  await openAs(RELATIVE_EMAIL, MysterySection.PARENTS);
+  expect(controlsMatching('.mystery-section')).toHaveLength(0);
+  await openAs(RELATIVE_EMAIL, 'nothing');
+  expect(controlsMatching('[data-mystery-id]')).toHaveLength(MYSTERY_COUNT);
 });
 
 type MysteriesLook = { family?: Family; store?: ReturnType<typeof memoryStore> };

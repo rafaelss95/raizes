@@ -24,6 +24,7 @@ import { updateHighlight } from '#source/client/tree/highlight';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { seededRandom } from '#source/client/tree/leaf-spray';
 import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
+import { linkTagsHtml } from '#source/client/tree/link-tags';
 import {
   applyViewTransform,
   fitAll,
@@ -148,6 +149,7 @@ function drawCanopy(): CanopyLayout {
     `<svg width="${worldWidth}" height="${worldHeight}" aria-hidden="true">${drawing}</svg>`,
     placedPeople.map((placed) => cardHtml(placed)),
     vacancies.map((vacancy) => vacancyHtml(vacancy)),
+    linkTagsHtml(layout),
     buds.map((bud) => budHtml(bud, positions)),
   ]
     .flat()

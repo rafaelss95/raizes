@@ -24,6 +24,7 @@ export const mysteriesTexts = {
   emptyWaiting: 'Nada esperando conferência.',
   emptyWaitingHint:
     'Quando você achar um registro, toque em Já achei no mistério e ele aparece aqui.',
+  everyKind: 'Todos os tipos',
   findHint: 'A árvore não muda na hora. O registro é conferido e entra na próxima publicação.',
   findMissing: 'Anexe a imagem ou escreva onde achou.',
   found: 'Já achei',
@@ -32,6 +33,7 @@ export const mysteriesTexts = {
   hypothesesHint: 'Pista ainda não está na árvore. A conferir já está, mas falta ver o documento.',
   inTree: 'Na árvore',
   inTreeDetail: 'Depois de conferido, na próxima publicação',
+  kindLabel: 'Tipo de mistério',
   known: 'O que já se sabe',
   loading: 'Carregando…',
   marriage: 'Casamento',

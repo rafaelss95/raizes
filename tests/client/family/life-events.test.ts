@@ -1,8 +1,13 @@
 import { beforeEach, expect, test } from 'vitest';
+import type { Family, Person } from '#source/client/family/family-types';
 import { personOf, setFamily } from '#source/client/family/family-store';
-import { LifeFact } from '#source/client/family/family-types';
+import { LifeFact, Proof } from '#source/client/family/family-types';
 import { birthPlaceCount, lifeEvents } from '#source/client/family/life-events';
 import { mapFamily } from '#tests/support/map-family';
+
+function deducedDoubts(id: string): ReadonlyArray<boolean> {
+  return lifeEvents(id).flatMap(({ fact, isProbable }) => (fact == null ? [isProbable] : []));
+}
 
 beforeEach(() => {
   setFamily(mapFamily);
@@ -29,6 +34,22 @@ test('takes the birth of a child as a probable place of a deceased parent', () =
   const deduced = lifeEvents('grandfather').find(({ fact }) => fact == null);
   expect(deduced).toMatchObject({ isProbable: true, label: 'Nascimento de Beto' });
   expect(lifeEvents('father').map(({ placeId }) => placeId)).toStrictEqual(['valley']);
+});
+
+test('knows that the mother was at the documented birth of a child', () => {
+  const parents = { father: 'father', mother: 'aunt' };
+  const born = { ...personOf('child'), ...parents, proof: Proof.CERTIFICATE };
+  const mother = { ...personOf('aunt'), children: ['child'], isDeceased: true };
+  const late = { ...personOf('father'), isDeceased: true };
+  const withBirth = (child: Person): Family => {
+    const people = [mapFamily.people.filter(({ id }) => id === 'grandfather'), child, mother, late];
+    return { ...mapFamily, people: people.flat() };
+  };
+  setFamily(withBirth(born));
+  expect(deducedDoubts('aunt')).toStrictEqual([false]);
+  expect(deducedDoubts('father')).toStrictEqual([true]);
+  setFamily(withBirth({ ...born, parentageProof: Proof.PROBABLE }));
+  expect(deducedDoubts('aunt')).toStrictEqual([true]);
 });
 
 test('takes the oldest child of a city first, also with a former spouse', () => {

@@ -1,3 +1,7 @@
+.canopy.far .link-tag {
+  display: none;
+}
+
 .chip.weak-link {
   align-items: start;
   flex-direction: column;
@@ -48,6 +52,32 @@
   font-size: var(--font-size-12);
   line-height: var(--line-height-17-pixels);
   padding: var(--space-2) 0;
+}
+
+.link-tag {
+  background-color: var(--paper);
+  border: 0.0625rem dashed var(--tag-ink);
+  border-radius: var(--radius-pill);
+  color: var(--tag-ink);
+  font-size: var(--font-size-10);
+  font-weight: 600;
+  line-height: var(--line-height-14-pixels);
+  padding: 0 var(--space-5);
+  white-space: nowrap;
+}
+
+.link-tag:not([data-level='probable']) {
+  --tag-ink: var(--text-soft);
+}
+
+.link-tag[data-level='probable'] {
+  --tag-ink: var(--map-tag-ink);
+}
+
+.link-tag[data-link-tag] {
+  pointer-events: none;
+  position: absolute;
+  translate: -50% -50%;
 }
 
 .spoken {

@@ -93,13 +93,15 @@ The person sheet, the tree, and the fan say how sure each link between a person 
 - Only in a book: `book`
 - Told by the family: `family`
 
-The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. The way to the visitor follows the links with the fewest weak ones and lists those. A dashed line marks every link without a document, and screen readers hear its level.
+The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. The way to the visitor follows the links with the fewest weak ones and lists those. A dashed line marks every link without a document. In the tree, a small label names its level, and the legend explains the labels. Screen readers hear the level too.
 
 A guest does not see the level of a link whose child is alive.
 
 ## Mysteries
 
 The window `?mysteries` lists what the family still wants to find. Nobody writes that list: `source/client/mysteries` reads the tree and asks one question for each person who has died and has no parents, date, or place, or whose link has no proof. A question leaves the list when `data/family.json` gets the proof. People who are alive never enter. A hypothesis about nobody in the list is an item of its own.
+
+A filter above the list keeps one kind of mystery and goes into the address as the value of the window, such as `?mysteries=parents`. `mystery-section.ts` lists the kinds.
 
 The places to search are suggestions that come from the places and the years of the family. These optional fields of `data/family.json` improve them:
 

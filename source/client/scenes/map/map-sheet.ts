@@ -25,7 +25,8 @@ const ARROW_ICON =
   '<svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="16"><path d="M9 5l7 7-7 7"/></svg>';
 const FAMILY_TAG = ` <span class="map-tag map-tag-family">${mapCopy.familyTold}</span>`;
 const NAME_SEPARATOR = ' · ';
-const PROBABLE_TAG = ` <span class="map-tag">${mapCopy.probable}</span>`;
+const PROBABLE_PLACE_TAG = ` <span class="map-tag">${mapCopy.probablePlace}</span>`;
+const PROBABLY_HERE_NOTE = `<small>${mapCopy.probablyHere}</small>`;
 
 export function sheetContent({ id, kind }: MapSheet, places: ShownPlaces): SheetContent {
   switch (kind) {
@@ -47,10 +48,10 @@ function colorStyle(personIds: Iterable<string>): string {
 function eventHtml(personId: string, event: LifeEvent): string {
   const { detail, fact, isProbable, label } = event;
   const text = [label, momentText(event)].filter((part) => part.length > 0).join(', ');
-  const probable = isProbable ? PROBABLE_TAG : '';
+  const doubt = fact == null ? PROBABLY_HERE_NOTE : PROBABLE_PLACE_TAG;
   const told = isToldByFamily(personId, fact) ? FAMILY_TAG : '';
   const place = detail.length === 0 ? '' : `<small>${escapedHtml(detail)}</small>`;
-  return `<span class="map-event">${escapedHtml(text)}${probable}${told}${place}</span>`;
+  return `<span class="map-event">${escapedHtml(text)}${isProbable ? doubt : ''}${told}${place}</span>`;
 }
 
 function eventsHtml(personId: string, events: ReadonlyArray<LifeEvent>): string {
@@ -137,7 +138,7 @@ function placeContent(placeId: string, places: ShownPlaces): SheetContent {
 function placeRow(placeId: string, places: ShownPlaces): string {
   const { isProbable = false, visits = new Map<string, ReadonlyArray<LifeEvent>>() } =
     places.get(placeId) ?? {};
-  const tag = isProbable ? PROBABLE_TAG : '';
+  const tag = isProbable ? PROBABLE_PLACE_TAG : '';
   const detail = summary([
     regionNote(placeId),
     mapCopy.people(visits.size),

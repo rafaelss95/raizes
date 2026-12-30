@@ -84,7 +84,8 @@ test('opens a place, one of its people, and goes back', () => {
   expect(text).toContain('Nascimento, por volta de 1930');
   expect(text).toContain('Sepultamento, 1999');
   expect(text).toContain(mapCopy.familyTold);
-  expect(text).toContain('provável');
+  expect(text).toContain(mapCopy.probablePlace);
+  expect(text).toContain(mapCopy.probablyHere);
   press('[data-element="map-sheet-list"] [data-place="island"]');
   expect(title()).toBe('Ilha');
   press('[data-element="map-back"]');
