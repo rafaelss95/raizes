@@ -138,6 +138,9 @@
   bottom: 3.5rem;
   box-shadow: 0 0.5rem 1.5rem var(--black-20);
   left: 0.625rem;
+  max-height: calc(100% - 4.125rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-8) var(--space-10);
   pointer-events: auto;
   position: absolute;
@@ -156,6 +159,12 @@
 
 .legend-popup:not(.open) {
   display: none;
+}
+
+.legend-sample {
+  color: var(--text);
+  flex: none;
+  font-weight: 500;
 }
 
 .legend-tags {

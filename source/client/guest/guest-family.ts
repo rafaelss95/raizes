@@ -2,6 +2,7 @@ import type {
   Family,
   FamilyDocument,
   Hypothesis,
+  Mention,
   Origin,
   Person,
   Place,
@@ -139,6 +140,7 @@ function deceasedPerson(
     links: person.links.filter(
       ({ isInDocuments, title }) => isInDocuments !== true && !isPrivate(title),
     ),
+    mentions: openMentions(person, isPrivateStory),
     notes: notes.filter((note) => !isPrivateStory(note)),
     places: places.flatMap(({ reason, ...shown }) => {
       const { fact, label, place } = shown;
@@ -275,6 +277,10 @@ function openRelationships(person: Person, isPrivate: TextCheck): Partial<Person
   return texts.some((text) => text != null && isPrivate(text))
     ? closedRelationships(person, new Set())
     : { relationships };
+}
+
+function openMentions({ mentions = [] }: Person, isPrivate: TextCheck): ReadonlyArray<Mention> {
+  return mentions.filter(({ title }) => !isPrivate(title));
 }
 
 function openOrigin({ kind, placeId, sentence, year }: Origin, isPrivate: TextCheck): Origin {

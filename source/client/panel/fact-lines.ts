@@ -68,7 +68,7 @@ function citationLine(person: Person): ReadonlyArray<string> {
     return [];
   }
   const words = cardCopy.citedIn(byGender(person.id, cardCopy.citedWords), mention.year);
-  const source = `<div class="origin">${escapedHtml(mention.document.title)}</div>`;
+  const source = `<div class="origin">${escapedHtml(mention.title)}</div>`;
   return [detailLineHtml(panelCopy.firstMention, `${escapedHtml(words)}${source}`)];
 }
 
