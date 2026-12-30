@@ -135,6 +135,12 @@ test('writes a document of who is alive', async () => {
   expect(pages.at(-1)).toContain('With Eva.');
 });
 
+test('marks a clue that has no owner in the tree', async () => {
+  const documents = [{ ...sampleDocument, isClue: true, people: [], personId: '' }];
+  const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), bookFamily({ documents }));
+  expect(pages.at(-1)).toContain(bookTexts.clue);
+});
+
 test('writes the original and the current text of a document without the marks', async () => {
   const pages = await writtenPages(new Set([BookPart.DOCUMENTS]));
   expect(pages).toHaveLength(5);

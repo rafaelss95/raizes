@@ -135,7 +135,7 @@ async function writeCover({ rootId, writer }: Book): Promise<void> {
 }
 
 async function writeDocument({ writer }: Book, familyDocument: FamilyDocument): Promise<void> {
-  const { location, modernText, people, personId, sheets, title } = familyDocument;
+  const { isClue, location, modernText, people, personId, sheets, title } = familyDocument;
   const width = pageSize.width - 48;
   for (const { file } of sheets) {
     const source = await loadedSource(file);
@@ -158,6 +158,9 @@ async function writeDocument({ writer }: Book, familyDocument: FamilyDocument): 
   }
   writer.startPage();
   writer.write(title, { ...textStyles.heading, lineHeight: 26, size: 20 });
+  if (isClue === true) {
+    writer.write(bookTexts.clue, textStyles.caption);
+  }
   writeText(writer, bookTexts.documentOriginal, [plainLine(originalText(familyDocument))]);
   writeText(writer, bookTexts.documentNow, [plainLine(modernText)]);
 }

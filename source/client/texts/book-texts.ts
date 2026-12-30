@@ -3,8 +3,10 @@ export const bookTexts = {
   born: 'Nasce',
   branches: 'Os ramos mais antigos',
   children: 'Filhos',
+
   choices: 'O que entra',
   chooseSomething: 'Escolha ao menos uma parte.',
+  clue: 'Pista, ainda sem prova.',
   contents: 'Neste volume',
   creating: 'Criando o livro…',
   death: 'Óbito',
