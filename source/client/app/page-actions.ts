@@ -1,4 +1,5 @@
 import type { ViewId } from '#source/client/app/view-state';
+import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import { MissingActionError } from '#source/errors/missing-action-error';
 
 const registered: Partial<PageActions> = {};
@@ -37,7 +38,9 @@ export type PageActions = {
   openBook: () => void;
   openDates: () => void;
   openDocument: (id: string) => void;
+  openEdit: (personId: string, suggestion?: FamilySuggestion | null) => void;
   openExport: () => void;
+  openHistory: () => void;
   openJourney: () => void;
   openKinship: (id: string | null) => void;
   openListDialog: (id: string) => void;

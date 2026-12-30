@@ -49,7 +49,7 @@ export function buildReadingScript(
   );
   const [first] = passages;
   const camera =
-    first == null ? pageCamera(0) : passageCamera(first, sheetAt(sheets, first.sheet), screen);
+    first?.sheet === 0 ? passageCamera(first, sheetAt(sheets, 0), screen) : pageCamera(0);
   plans.push({ camera, kind: StepKind.PULL_BACK, passageIndex: homePassageIndex, seconds: 1.5 });
   return timedScript(plans);
 }
@@ -67,6 +67,10 @@ export function lineStep(
     steps.find(({ line }) => line?.passageIndex === passageIndex && line.lineIndex === lineIndex) ??
     null
   );
+}
+
+export function sheetCamera(sheet: DocumentSheet, screen: ScreenSize): Camera {
+  return fitToScreen(boxOnSheet(sheet, sheet.page), screen, 1.04);
 }
 
 export function stepAt({ steps }: ReadingScript, time: number): ReadingStep | null {
@@ -160,10 +164,6 @@ function passagePlans(
   return first == null
     ? []
     : [{ camera: first.line.start, kind: StepKind.APPROACH, passageIndex, seconds: 1.7 }, ...plans];
-}
-
-function sheetCamera(sheet: DocumentSheet, screen: ScreenSize): Camera {
-  return fitToScreen(boxOnSheet(sheet, sheet.page), screen, 1.04);
 }
 
 function stepShare({ endTime, startTime }: ReadingStep, time: number): number {

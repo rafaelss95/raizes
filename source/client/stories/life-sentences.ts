@@ -1,14 +1,15 @@
 import type { StoryFact } from '#source/client/stories/story-facts';
+import type { StoryVoice } from '#source/client/stories/story-voice';
 import { personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { firmLevel, LinkLevel } from '#source/client/family/link-level';
 import { byGender, parentIds } from '#source/client/family/relatives';
 import { ageAt, factOf, isNative, placeOf } from '#source/client/stories/story-facts';
-import { shortName } from '#source/client/stories/story-names';
+import { shortName, shortNames } from '#source/client/stories/story-names';
+import { nextOf } from '#source/client/stories/story-voice';
+import { cityText, placeText } from '#source/client/texts/region-texts';
 import {
-  capitalized,
   childOfCouple,
-  fromPlaceText,
   listedText,
   storiesTexts,
   whenText,
@@ -31,38 +32,46 @@ export function childWords(id: string): string {
   return childOfCouple(word, owner, firmLevel(id));
 }
 
-export function deathSentence(
-  id: string,
-  said: SaidPlaces,
-  subject = `${shortName(id)} `,
-): string | null {
+export function deathSentence(id: string, voice: StoryVoice, name = shortName(id)): string | null {
   const death = factOf(id, LifeFact.DEATH);
   if (death == null) {
     return null;
   }
-  const burial = factOf(id, LifeFact.BURIAL);
   const age = ageAt(id, personOf(id).death);
-  const text = storiesTexts.died(
-    adverbOf(death),
-    whereText(death, said),
-    whenText(death.moment),
-    age == null ? '' : storiesTexts.ageOf(age),
+  const where = whereText(death, voice);
+  return nextOf(
+    voice,
+    storiesTexts.died({
+      adverb: adverbOf(death),
+      age: age == null ? '' : storiesTexts.ageOf(age),
+      aside: asideOf(death),
+      buried: burialText(id, death, voice),
+      name,
+      when: whenText(death.moment),
+      where,
+    }),
   );
-  const isElsewhere = burial?.placeId != null && burial.placeId !== death.placeId;
-  const buried = isElsewhere
-    ? storiesTexts.buriedIn(byGender(id, storiesTexts.buried), whereText(burial, said), age != null)
-    : '';
-  const ending = `${buried}${asideOf(death)}`;
-  const verb = subject.length === 0 ? capitalized(text) : text;
-  return `${subject}${verb}${ending}.`;
 }
 
-export function lifeClauses(id: string, said: SaidPlaces): string | null {
+export function deathSentences(
+  ids: ReadonlyArray<string>,
+  voice: StoryVoice,
+): ReadonlyArray<string> {
+  const [first, second] = ids.map((id) => plainDeath(id));
+  if (first == null || second == null || !isSameDeath(first, second)) {
+    return ids.flatMap((id) => deathSentence(id, voice) ?? []);
+  }
+  const where = whereText(first, voice);
+  const when = whenText(first.moment);
+  return [storiesTexts.diedTogether(shortNames(ids), adverbOf(first), where, when)];
+}
+
+export function lifeClauses(id: string, voice: StoryVoice): string | null {
   const birth = factOf(id, LifeFact.BIRTH);
   const baptism = factOf(id, LifeFact.BAPTISM);
-  const clauses = [birth == null ? [] : birthClauses(id, birth, baptism, said)].flat();
+  const clauses = [birth == null ? [] : birthClauses(id, birth, baptism, voice)].flat();
   if (baptism != null) {
-    const clause = baptismClause(id, baptism, birth, said);
+    const clause = baptismClause(id, baptism, birth, voice);
     const [text = ''] = clauses.slice(-1);
     if (clause.isInside) {
       clauses.splice(-1, 1, `${text}, ${clause.text}`);
@@ -73,17 +82,15 @@ export function lifeClauses(id: string, said: SaidPlaces): string | null {
   return clauses.length === 0 ? null : listedText(clauses);
 }
 
-export function placeFrom(placeId: string, country: string, said: SaidPlaces): string {
-  return fromPlaceText(placeOf(placeId).fromText, placeAside(placeId, country, said));
+export function placeFrom(placeId: string, country: string, voice: StoryVoice): string {
+  return placedText(placeOf(placeId).fromText, placeId, country, voice);
 }
 
-export function whereText({ country, placeId }: StoryFact, said: SaidPlaces): string {
-  return placeId == null
-    ? ''
-    : fromPlaceText(placeOf(placeId).inText, placeAside(placeId, country, said));
+export function whereText({ country, placeId }: StoryFact, voice: StoryVoice): string {
+  return placeId == null ? '' : placedText(placeOf(placeId).inText, placeId, country, voice);
 }
 
-function asideOf({ trust }: StoryFact): string {
+export function asideOf({ trust }: StoryFact): string {
   return storiesTexts.asides[trust];
 }
 
@@ -91,13 +98,13 @@ function baptismClause(
   id: string,
   baptism: StoryFact,
   birth: StoryFact | null,
-  said: SaidPlaces,
+  voice: StoryVoice,
 ): BaptismClause {
   const word = byGender(id, storiesTexts.baptized);
   const adverb = adverbOf(baptism);
   const when = whenText(baptism.moment);
   if (baptism.placeId == null || baptism.placeId !== birth?.placeId) {
-    const text = storiesTexts.baptizedIn(word, adverb, whereText(baptism, said), when);
+    const text = storiesTexts.baptizedIn(word, adverb, whereText(baptism, voice), when);
     return { isInside: false, text: `${text}${asideOf(baptism)}` };
   }
   if (isNative(id)) {
@@ -109,22 +116,43 @@ function baptismClause(
   return { isInside: false, text: `${text}${asideOf(baptism)}` };
 }
 
+function burialText(id: string, death: StoryFact, voice: StoryVoice): string {
+  const burial = factOf(id, LifeFact.BURIAL);
+  const hasAge = ageAt(id, personOf(id).death) != null;
+  return burial?.placeId == null || burial.placeId === death.placeId
+    ? ''
+    : storiesTexts.buriedIn(byGender(id, storiesTexts.buried), whereText(burial, voice), hasAge);
+}
+
+function isSameDeath(one: StoryFact, other: StoryFact): boolean {
+  return one.moment === other.moment && one.placeId === other.placeId;
+}
+
+function plainDeath(id: string): StoryFact | null {
+  const death = factOf(id, LifeFact.DEATH);
+  const isPlain =
+    death?.trust === LinkLevel.DOCUMENT &&
+    ageAt(id, personOf(id).death) == null &&
+    factOf(id, LifeFact.BURIAL) == null;
+  return isPlain ? death : null;
+}
+
 function birthClauses(
   id: string,
   birth: StoryFact,
   baptism: StoryFact | null,
-  said: SaidPlaces,
+  voice: StoryVoice,
 ): ReadonlyArray<string> {
   const when = whenText(birth.moment);
   if (!isNative(id) || birth.placeId == null) {
-    const where = whereText(birth, said);
+    const where = whereText(birth, voice);
     return [`${storiesTexts.born(adverbOf(birth), where, when)}${asideOf(birth)}`];
   }
   const isYearInBaptism =
     storiesTexts.isLoose(birth.moment) &&
     baptism?.moment.slice(-YEAR_LENGTH) === birth.moment.slice(-YEAR_LENGTH);
   const isAlive = personOf(id).isDeceased !== true;
-  const from = placeFrom(birth.placeId, birth.country, said);
+  const from = placeFrom(birth.placeId, birth.country, voice);
   const nativeAdverb = birth.isProbablePlace ? storiesTexts.adverbs[LinkLevel.PROBABLE] : '';
   const native = storiesTexts.native(from, nativeAdverb, isAlive);
   return when.length === 0 || isYearInBaptism
@@ -132,15 +160,19 @@ function birthClauses(
     : [`${storiesTexts.born(adverbOf(birth), '', when)}${asideOf(birth)}`, native];
 }
 
-function placeAside(placeId: string, country: string, said: SaidPlaces): string {
-  const isKnown = said.has(placeId);
-  said.add(placeId);
+function placedText(
+  text: string,
+  placeId: string,
+  country: string,
+  { places }: StoryVoice,
+): string {
+  const isKnown = places.has(placeId);
+  places.add(placeId);
   const { name, state } = placeOf(placeId);
   const isAbroad = country !== name && country !== storiesTexts.homeCountry;
-  const aside = state.length === 0 && isAbroad ? country : state;
-  return isKnown ? '' : aside;
+  const region = state.length === 0 && isAbroad ? country : state;
+  const city = cityText(text, name, region);
+  return isKnown || city !== text ? city : placeText(text, region);
 }
 
 type BaptismClause = { isInside: boolean; text: string };
-
-export type SaidPlaces = Set<string>;

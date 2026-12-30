@@ -31,6 +31,12 @@ import {
   reviewSuggestion,
 } from '#source/infrastructure/suggestions';
 import {
+  listTreeChanges,
+  listTreeHistory,
+  markTreeChange,
+  receiveTreeChange,
+} from '#source/infrastructure/tree-changes';
+import {
   ATTACHMENTS_PATH,
   EMAIL_NEWS_PATH,
   NOTIFICATIONS_PATH,
@@ -38,6 +44,8 @@ import {
   RECORD_PATH_PATTERN,
   RESEARCH_PATH,
   SUGGESTIONS_PATH,
+  TREE_CHANGES_PATH,
+  TREE_HISTORY_PATH,
 } from '#source/infrastructure/wire-format';
 
 export const ACCESS_EMAILS_PATH = '/api/access-emails';
@@ -63,6 +71,8 @@ export async function handleApiRequest(
         kind,
         personId: await linkedPersonId(environment, email),
       });
+    case `GET ${TREE_CHANGES_PATH}`:
+      return listTreeChanges(environment, email);
     case `POST ${ATTACHMENTS_PATH}`:
       return receiveAttachment(environment, request);
     case `POST ${SUGGESTIONS_PATH}`:
@@ -77,13 +87,7 @@ export async function handleApiRequest(
   if (pathname.startsWith(OWN_SUGGESTIONS_PATH)) {
     return handleOwnSuggestions(environment, request, pathname, email);
   }
-  if (!isAdministrator) {
-    await requireAdministrator(environment, request);
-    return handleReview(environment, request, pathname, email);
-  }
-  return pathname.startsWith(ACCESS_EMAILS_PATH)
-    ? handleAccessEmails(environment, request, pathname, email)
-    : handleReview(environment, request, pathname, email);
+  return handleAdministration(environment, request, pathname, email);
 }
 
 function handleAccessEmails(
@@ -104,6 +108,21 @@ function handleAccessEmails(
       return allowEmail(environment, request, administrator);
   }
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
+}
+
+async function handleAdministration(
+  environment: Environment,
+  request: Request,
+  pathname: string,
+  email: string,
+): Promise<Response> {
+  if (!isAccessAdministrator(environment, email)) {
+    await requireAdministrator(environment, request);
+    return handleReview(environment, request, pathname, email);
+  }
+  return pathname.startsWith(ACCESS_EMAILS_PATH)
+    ? handleAccessEmails(environment, request, pathname, email)
+    : handleReview(environment, request, pathname, email);
 }
 
 function handleEmailNews(
@@ -174,7 +193,8 @@ function handleReview(
   email: string,
 ): Promise<Response> {
   const [, path = pathname, id = ''] = RECORD_PATH_PATTERN.exec(pathname) ?? [];
-  switch (`${request.method} ${path} ${String(id.length > 0)}`) {
+  const route = `${request.method} ${path} ${String(id.length > 0)}`;
+  switch (route) {
     case `DELETE ${SUGGESTIONS_PATH} true`:
       return deleteSuggestion(environment, id);
     case `GET ${ATTACHMENTS_PATH} true`:
@@ -188,7 +208,25 @@ function handleReview(
     case `POST ${RESEARCH_PATH} true`:
       return receiveFind(environment, request, id, email);
   }
+  return handleTree(environment, request, { email, id, route });
+}
+
+function handleTree(
+  environment: Environment,
+  request: Request,
+  { email, id, route }: TreeRoute,
+): Promise<Response> {
+  switch (route) {
+    case `GET ${TREE_HISTORY_PATH} false`:
+      return listTreeHistory(environment);
+    case `PATCH ${TREE_CHANGES_PATH} true`:
+      return markTreeChange(environment, request, id, email);
+    case `POST ${TREE_CHANGES_PATH} false`:
+      return receiveTreeChange(environment, request, email);
+  }
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
 
 export type AllowedPerson = { email: string; kind: AccessKind };
+
+type TreeRoute = { email: string; id: string; route: string };

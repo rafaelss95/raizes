@@ -10,6 +10,7 @@ import {
   statusText,
   suggestionsTexts,
 } from '#source/client/texts/suggestions-texts';
+import { startEdit } from '#source/client/tree-changes/edit-dialog';
 import { copy } from '#source/copy';
 import { SuggestionEventKind, SuggestionStatus } from '#source/infrastructure/wire-format';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
@@ -53,6 +54,7 @@ async function openAs(email: string, store: MemoryStore, id = ''): Promise<void>
   serveWorker(email, store);
   registerPageActions(actions);
   startSuggestions();
+  startEdit();
   pageAction('openSuggestions')(id);
   expect(bodyText()).toBe(suggestionsTexts.loading);
   await settledAnswers();
@@ -105,7 +107,11 @@ test('asks who sent a suggestion, reads the answer, and approves it', async () =
   press('[data-suggestion]');
   expect(bodyText()).toContain(eventText(SuggestionEventKind.REPLY));
   press(`[data-status-action="${SuggestionStatus.APPROVED}"]`);
-  await send('');
+  expect(controlOf('suggestions-modal').hidden).toBe(true);
+  expect(controlOf('edit-modal').hidden).toBe(false);
+  press('[data-approve-only]');
+  await settledAnswers();
+  expect(actions.showToast).toHaveBeenLastCalledWith(doneText(SuggestionStatus.APPROVED));
   press('[data-tab="resolved"]');
   expect(bodyText()).toContain(statusText(SuggestionStatus.APPROVED, true));
   press('[data-suggestion]');
@@ -247,7 +253,7 @@ test('shows the files that came with a suggestion', async () => {
   vi.stubGlobal('fetch', () =>
     Promise.resolve(Response.json({ error: copy.text.failure }, { status: 500 })),
   );
-  press(`[data-status-action="${SuggestionStatus.APPROVED}"]`);
+  press(`[data-status-action="${SuggestionStatus.REFUSED}"]`);
   await send('');
   expect(controlOf('suggestion-note-hint').textContent).toBe(copy.text.failure);
 });

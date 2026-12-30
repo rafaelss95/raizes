@@ -1,45 +1,57 @@
-import type { SaidPlaces } from '#source/client/stories/life-sentences';
+import type { StoryVoice } from '#source/client/stories/story-voice';
 import { personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { firmLevel, LinkLevel } from '#source/client/family/link-level';
 import { byGender, parentIds } from '#source/client/family/relatives';
 import {
   childWords,
-  deathSentence,
+  deathSentences,
   lifeClauses,
   placeFrom,
 } from '#source/client/stories/life-sentences';
 import { factOf, isNative, occupationsOf } from '#source/client/stories/story-facts';
-import { fullName, fullNames, shortName, shortNames } from '#source/client/stories/story-names';
-import { storiesTexts } from '#source/client/texts/stories-texts';
+import { fullName, fullNames, shortName, subjectOf } from '#source/client/stories/story-names';
+import { nextOf } from '#source/client/stories/story-voice';
+import { capitalized, storiesTexts } from '#source/client/texts/stories-texts';
 
-export function introduction(id: string, said: SaidPlaces): Sentences {
-  const life = lifeClauses(id, said);
+export function introduction(
+  id: string,
+  voice: StoryVoice,
+  { isFirstInCountry, marriageYear }: IntroductionContext,
+): Sentences {
+  const life = lifeClauses(id, voice);
   const child = childWords(id);
-  const first =
+  const name = fullName(id);
+  const subject = subjectOf(id);
+  const occupations = occupationSentences(id, '', marriageYear);
+  if (isFirstInCountry) {
+    const lived = life == null ? [] : [`${capitalized(subject)} ${life}.`];
+    return [storiesTexts.firstInCountry(name, child), lived, occupations].flat();
+  }
+  const options =
     life == null
-      ? storiesTexts.comesNext(fullName(id), child)
-      : `${fullName(id)}, ${child}, ${life}.`;
-  return [first, ...occupationSentences(id)];
+      ? storiesTexts.comesNext(name, child)
+      : storiesTexts.introduced({ child, life, name, subject });
+  return [nextOf(voice, options), ...occupations];
 }
 
-export function livesOf(ids: ReadonlyArray<string>, said: SaidPlaces): Sentences {
-  return sharedOrigin(ids, said) ?? ids.flatMap((id) => lifeSentences(id, said));
+export function livesOf(ids: ReadonlyArray<string>, voice: StoryVoice): Sentences {
+  return sharedOrigin(ids, voice) ?? ids.flatMap((id) => lifeSentences(id, voice));
 }
 
-export function partnerSentences(id: string, said: SaidPlaces): Sentences {
+export function partnerSentences(id: string, voice: StoryVoice): Sentences {
   const parents = parentIds(id);
-  const life = lifeSentences(id, said);
+  const life = lifeSentences(id, voice);
   return [
     life,
     parents.length === 0 ? [] : [parentsSentence(id, parents, life.length > 0)],
-    livesOf(parents, said),
-    parents.flatMap((parent) => deathSentence(parent, said) ?? []),
+    livesOf(parents, voice),
+    deathSentences(parents, voice),
   ].flat();
 }
 
-function lifeSentences(id: string, said: SaidPlaces): Sentences {
-  const life = lifeClauses(id, said);
+function lifeSentences(id: string, voice: StoryVoice): Sentences {
+  const life = lifeClauses(id, voice);
   return life == null
     ? occupationSentences(id, shortName(id))
     : [`${shortName(id)} ${life}.`, ...occupationSentences(id)];
@@ -57,10 +69,11 @@ function nativePlace(id: string): NativePlace | null {
   return isOnlyNative ? { country, placeId } : null;
 }
 
-function occupationSentences(id: string, firstSubject = ''): Sentences {
+function occupationSentences(id: string, firstSubject = '', toldYear = ''): Sentences {
   const person = personOf(id);
   const isAlive = person.isDeceased !== true;
-  return occupationsOf(person).map((occupation, index) =>
+  const untold = occupationsOf(person).filter(({ year }) => year == null || year !== toldYear);
+  return untold.map((occupation, index) =>
     storiesTexts.occupation({ ...occupation, isAlive, subject: index === 0 ? firstSubject : '' }),
   );
 }
@@ -76,15 +89,17 @@ function parentsSentence(
   return storiesTexts.toldAsChild(isIntroduced ? '' : shortName(id), child);
 }
 
-function sharedOrigin(ids: ReadonlyArray<string>, said: SaidPlaces): Sentences | null {
+function sharedOrigin(ids: ReadonlyArray<string>, voice: StoryVoice): Sentences | null {
   const places = ids.flatMap((id) => nativePlace(id) ?? []);
   const [first, second] = places;
   if (first == null || places.length !== ids.length || first.placeId !== second?.placeId) {
     return null;
   }
-  const from = placeFrom(first.placeId, first.country, said);
-  return [storiesTexts.natives(shortNames(ids), from)];
+  const from = placeFrom(first.placeId, first.country, voice);
+  return [storiesTexts.natives(from)];
 }
+
+type IntroductionContext = { isFirstInCountry: boolean; marriageYear: string };
 
 type NativePlace = { country: string; placeId: string };
 

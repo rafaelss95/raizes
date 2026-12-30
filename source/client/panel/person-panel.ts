@@ -80,13 +80,16 @@ function actionsHtml(person: Person): string {
     person.id === viewState.rootId
       ? ''
       : `<button class="button primary" type="button" data-element="view-from-here">${escapedHtml(panelCopy.viewAs(firstName(person.id)))}</button>`;
-  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel" data-family-only aria-label="${panelCopy.suggest}">${panelCopy.shortSuggest}</button><button class="button" type="button" data-element="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
+  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel" data-family-only aria-label="${panelCopy.suggest}">${panelCopy.shortSuggest}</button><button class="button" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}">${panelCopy.shortEdit}</button><button class="button" type="button" data-element="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
 }
 
 function answerButton(name: string, selectedId: string): void {
   switch (name) {
     case 'copy-link':
       pageAction('copyPersonLink')(selectedId);
+      break;
+    case 'edit-from-panel':
+      pageAction('openEdit')(selectedId);
       break;
     case 'suggest-from-panel':
       pageAction('openSuggestion')(selectedId);

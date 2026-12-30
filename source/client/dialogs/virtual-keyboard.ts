@@ -7,6 +7,7 @@ const OPENING_TIME_IN_MILLISECONDS = 350;
 const OPEN_CLASS = 'keyboard-open';
 const formDialogIds = [
   'dates-modal',
+  'edit-modal',
   'hypothesis-modal',
   'mysteries-modal',
   'search-modal',

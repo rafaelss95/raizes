@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest';
 import type { HeldFrames } from '#tests/client/scenes/fakes/held-frames';
+import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { BookPreview } from '#source/client/scenes/book-preview/book-preview';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import { bookTexts } from '#source/client/texts/book-texts';
+import { storiesTexts } from '#source/client/texts/stories-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
 import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
@@ -67,6 +69,16 @@ test('turns back to a part that enters the book', () => {
   expect(writtenTexts()).toContain(bookTexts.life);
   projector.preview.show(new Set([BookPart.PEOPLE]));
   expect(play(projector)).toBeLessThan(LONGEST_TURN_IN_FRAMES);
+});
+
+test('tells the start of the story of a branch', () => {
+  const projector = openPreview();
+  projector.preview.show(new Set([BookPart.STORIES]));
+  play(projector);
+  expect(writtenTexts()).toContain(storiesTexts.title);
+  for (const { name } of family().branches.slice(0, 2)) {
+    expect(writtenTexts()).toContain(storiesTexts.branchName(name));
+  }
 });
 
 test('closes when nothing is left in it', () => {

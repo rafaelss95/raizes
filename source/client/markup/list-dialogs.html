@@ -390,6 +390,80 @@
   </div>
 </div>
 <div
+  aria-modal="true"
+  class="family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
+  data-element="edit-modal"
+  data-page-aria-label="{page.editPerson}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <div class="edit-head" data-element="edit-head"></div>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-tabs" data-element="edit-tabs"></div>
+    <div aria-live="polite" class="dialog-body" data-element="edit-body"></div>
+    <div class="suggestions-foot" data-element="edit-foot"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
+  data-element="history-modal"
+  data-page-aria-label="{page.treeHistory}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2>{page.treeHistory}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="dialog-body" data-element="history-body"></div>
+  </div>
+</div>
+<div
   aria-labelledby="book-title"
   aria-modal="true"
   class="book-modal family-dialog list-dialog suggestion-modal"

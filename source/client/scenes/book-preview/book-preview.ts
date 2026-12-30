@@ -19,9 +19,16 @@ const tabColors = {
   [BookPart.DOCUMENTS]: '#9c4632',
   [BookPart.INDEX]: '#40708f',
   [BookPart.PEOPLE]: '#c08a30',
+  [BookPart.STORIES]: '#75558a',
   [BookPart.TREE]: '#3f7d55',
 } satisfies Record<BookPart, string>;
-const partOrder = [BookPart.TREE, BookPart.PEOPLE, BookPart.DOCUMENTS, BookPart.INDEX];
+const partOrder = [
+  BookPart.TREE,
+  BookPart.STORIES,
+  BookPart.PEOPLE,
+  BookPart.DOCUMENTS,
+  BookPart.INDEX,
+];
 
 export class BookPreview {
   readonly #canvas: HTMLCanvasElement;

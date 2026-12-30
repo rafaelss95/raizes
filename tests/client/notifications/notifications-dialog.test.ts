@@ -12,7 +12,11 @@ import {
   notificationsTexts,
   notificationTitle,
 } from '#source/client/texts/notifications-texts';
-import { NotificationKind } from '#source/infrastructure/wire-format';
+import {
+  NotificationKind,
+  NOTIFICATIONS_PATH,
+  TREE_CHANGES_PATH,
+} from '#source/infrastructure/wire-format';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
@@ -315,13 +319,14 @@ test('asks for news again with time and when the page comes back', async () => {
   pageRoot().fire('visibilitychange');
   expect(request).not.toHaveBeenCalled();
   await vi.advanceTimersByTimeAsync(FIVE_MINUTES);
-  expect(request).toHaveBeenCalledOnce();
+  const paths = request.mock.calls.map(([path]) => path);
+  expect(paths).toStrictEqual([NOTIFICATIONS_PATH, TREE_CHANGES_PATH]);
   Object.assign(document, { visibilityState: 'hidden' });
   await vi.advanceTimersByTimeAsync(FIVE_MINUTES);
-  expect(request).toHaveBeenCalledOnce();
+  expect(request).toHaveBeenCalledTimes(paths.length);
   Object.assign(document, { visibilityState: 'visible' });
   pageRoot().fire('visibilitychange');
-  expect(request).not.toHaveBeenCalledOnce();
+  expect(request.mock.calls.length).toBeGreaterThan(paths.length);
 });
 
 test('hides from the author their own change', async () => {

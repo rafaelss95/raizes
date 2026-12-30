@@ -1,0 +1,128 @@
+import type { Person } from '#source/client/family/family-types';
+import type { Edit, PersonEdit, PersonValues } from '#source/client/tree-changes/change-types';
+import type { EditContext } from '#source/client/tree-changes/edit-context';
+import type { FormAnswer } from '#source/client/tree-changes/form-answer';
+import type { WrittenFact } from '#source/client/tree-changes/written-facts';
+import { personOf } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
+import { parentIds, partnerIds } from '#source/client/family/relatives';
+import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { ChangeKind, FactField } from '#source/client/tree-changes/change-types';
+import { valuesOf } from '#source/client/tree-changes/changed-family';
+import { builtFamily } from '#source/client/tree-changes/changes-store';
+import {
+  defaultSource,
+  suggestedBirthday,
+  suggestedNotes,
+} from '#source/client/tree-changes/edit-context';
+import {
+  checkboxHtml,
+  factFieldsHtml,
+  nameHtml,
+  notesHtml,
+  proofFieldHtml,
+  readChecked,
+  readNotes,
+  readProof,
+  readSex,
+  sexFieldHtml,
+} from '#source/client/tree-changes/edit-fields';
+import { factOf } from '#source/client/tree-changes/person-facts';
+import { readFacts, readName } from '#source/client/tree-changes/read-facts';
+import { readFact } from '#source/client/tree-changes/written-facts';
+
+const shownFields = [FactField.BIRTH, FactField.BAPTISM, FactField.MARRIAGE, FactField.DEATH];
+const sameNotes = { added: [], removed: [] };
+
+export function personFormHtml({ person, suggestion }: EditContext): string {
+  const birthday = suggestedBirthday(suggestion);
+  const facts = shownFields.map((field) => {
+    const known = readFact(factOf(person, field));
+    const isSuggested = field === FactField.BIRTH && birthday != null;
+    const fact = isSuggested ? birthdayFact(known, birthday, defaultSource(suggestion)) : known;
+    return factFieldsHtml(field, fact, isSuggested);
+  });
+  const hasParents = parentIds(person.id).length > 0;
+  return [
+    nameHtml(person.name),
+    sexFieldHtml(person.sex ?? null),
+    person.isDeceased === true ? '' : checkboxHtml('edit-deceased', treeChangesTexts.dead),
+    facts.join(''),
+    `<p class="hint">${treeChangesTexts.placeHint}</p>`,
+    hasParents
+      ? `${proofFieldHtml('edit-parentage', treeChangesTexts.parentage, shownParentage(person))}<p class="hint">${treeChangesTexts.parentageHint}</p>`
+      : '',
+    notesHtml([person.notes, suggestedNotes(suggestion)].flat(), treeChangesTexts.notes),
+  ].join('');
+}
+
+export function readPersonForm({ person, suggestion }: EditContext, today: Date): FormAnswer {
+  const { name, problem: nameProblem } = readName();
+  const { facts, problem: factProblem } = readFacts({
+    beforeOf: (field) => factOf(person, field),
+    fields: shownFields,
+    suggestion,
+    today,
+  });
+  const problem = nameProblem ?? factProblem;
+  if (problem != null) {
+    return problem;
+  }
+  const values = { ...changedDetails(person, name), facts };
+  const written = readNotes();
+  const notes = {
+    added: written.filter((note) => !person.notes.includes(note)),
+    removed: person.notes.filter((note) => !written.includes(note)),
+  };
+  const isChanged =
+    Object.keys(values).length > 1 ||
+    Object.keys(facts).length > 0 ||
+    notes.added.length + notes.removed.length > 0;
+  return isChanged
+    ? { change: editOf(person, values, notes), field: null, problem: null }
+    : { change: null, field: null, problem: treeChangesTexts.withoutChanges };
+}
+
+function birthdayFact(known: WrittenFact, date: string, source: string): WrittenFact {
+  return { ...known, date, proof: Proof.FAMILY, source };
+}
+
+function changedDetails(person: Person, name: string): Omit<PersonValues, 'facts'> {
+  const isDeceased = person.isDeceased !== true && readChecked('edit-deceased');
+  const parentage = parentIds(person.id).length === 0 ? null : readProof('edit-parentage');
+  const sex = readSex();
+  return {
+    ...(isDeceased && { isDeceased }),
+    ...(name !== person.name && { name }),
+    ...(parentage != null && parentage !== shownParentage(person) && { parentageProof: parentage }),
+    ...(sex !== (person.sex ?? null) && { sex }),
+  };
+}
+
+function editOf(person: Person, values: PersonValues, notes: PersonEdit['notes']): Edit {
+  const { marriage } = values.facts;
+  const spouse = marriage == null ? null : spouseOfMarriage(person);
+  const people = [personEdit(person, values, notes)];
+  if (marriage != null && spouse != null) {
+    people.push(personEdit(spouse, { facts: { marriage } }, sameNotes));
+  }
+  return { kind: ChangeKind.EDIT, people };
+}
+
+function personEdit({ id }: Person, values: PersonValues, notes: PersonEdit['notes']): PersonEdit {
+  const built = builtFamily().people.find((other) => other.id === id) ?? personOf(id);
+  return { base: valuesOf(built, values), notes, personId: id, values };
+}
+
+function shownParentage({ parentageProof, proof }: Person): Proof {
+  return parentageProof ?? proof;
+}
+
+function spouseOfMarriage({ id, marriage }: Person): Person | null {
+  const partners = partnerIds(id).map((partner) => personOf(partner));
+  const [only = null] = partners.length === 1 ? partners : [];
+  return (
+    partners.find((partner) => marriage != null && partner.marriage === marriage) ??
+    (only?.marriage == null ? only : null)
+  );
+}

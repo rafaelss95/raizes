@@ -1,3 +1,4 @@
+import type { LoadedEntries } from '#source/client/tree-changes/changes-client';
 import { readAddress, startAddress } from '#source/client/app/address';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { openPerson, setRootPerson } from '#source/client/app/open-person';
@@ -15,7 +16,7 @@ import { isScrollLocked } from '#source/client/dialogs/scroll-lock';
 import { startExport } from '#source/client/export/export-dialog';
 import { startDates } from '#source/client/family-dates/dates-dialog';
 import { familyOrNull } from '#source/client/family/family-file';
-import { isGuest, setFamily } from '#source/client/family/family-store';
+import { isGuest } from '#source/client/family/family-store';
 import { startKinshipDialog } from '#source/client/kinship-dialog/kinship-dialog';
 import { startFallingLeaves } from '#source/client/motion/falling-leaves';
 import { startMysteries } from '#source/client/mysteries/mysteries-dialog';
@@ -34,6 +35,10 @@ import { startTimeline } from '#source/client/scenes/timeline/timeline';
 import { startTree3D } from '#source/client/scenes/tree-3d/tree-3d';
 import { startStories } from '#source/client/stories/stories-dialog';
 import { startSuggestions } from '#source/client/suggestions/suggestions-dialog';
+import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
+import { startEdit } from '#source/client/tree-changes/edit-dialog';
+import { startHistory } from '#source/client/tree-changes/history-dialog';
 import { startCanopy } from '#source/client/tree/canopy';
 import { cancelDrag, hasMapMoved, startPointer } from '#source/client/tree/pointer';
 import { focusRoot, frameView, moveView, viewScale, zoomAt } from '#source/client/tree/viewport';
@@ -50,6 +55,7 @@ import { applyViewLayout, startViewSwitch, switchView } from '#source/client/vie
 import { enterView, redrawWithMotion } from '#source/client/views/view-motion';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 
+const withoutChanges: LoadedEntries = { entries: [], failure: null };
 const FIRST_FRAME_DELAY_IN_MILLISECONDS = 50;
 
 function applyAddress(): AddressPerson {
@@ -76,12 +82,12 @@ function ignorePress(): void {
   hideHelpTooltip();
 }
 
-function loadFamily(linkedPersonId: string | null): void {
+function loadFamily(linkedPersonId: string | null, loaded: LoadedEntries): void {
   const family = familyOrNull(elementOf('family-data', HTMLScriptElement).text);
   if (family == null) {
     throw new UnreadableFamilyError();
   }
-  setFamily(family);
+  setBuiltFamily(family, loaded);
   loadStartPerson(location.hostname, linkedPersonId);
   if (isGuest()) {
     setViewer(null);
@@ -160,18 +166,7 @@ function showPlace(): void {
   openAddressPerson(person);
 }
 
-export function startPage(linkedPersonId: string | null = null): void {
-  loadFamily(linkedPersonId);
-  registerActions();
-  const viewport = viewportElement();
-  startFallingLeaves(viewport);
-  startCanopy();
-  startFamilyView();
-  startGenerationsView();
-  startFanView();
-  startMap();
-  startViewSwitch();
-  startPointer({ isScrollLocked });
+function startFamilyWindows(): void {
   startPersonPanel();
   startKinshipDialog();
   startDates();
@@ -183,6 +178,26 @@ export function startPage(linkedPersonId: string | null = null): void {
     startNotifications();
   }
   startSuggestions();
+  startEdit();
+  startHistory();
+}
+
+export function startPage(
+  linkedPersonId: string | null = null,
+  loaded: LoadedEntries = withoutChanges,
+): void {
+  loadFamily(linkedPersonId, loaded);
+  registerActions();
+  const viewport = viewportElement();
+  startFallingLeaves(viewport);
+  startCanopy();
+  startFamilyView();
+  startGenerationsView();
+  startFanView();
+  startMap();
+  startViewSwitch();
+  startPointer({ isScrollLocked });
+  startFamilyWindows();
   startOpening();
   startDocuments();
   startJourney();
@@ -201,6 +216,9 @@ export function startPage(linkedPersonId: string | null = null): void {
     render(true);
     setTimeout(frameView, FIRST_FRAME_DELAY_IN_MILLISECONDS);
     openFirstScreen(person);
+    if (loaded.entries == null) {
+      pageAction('showToast')(treeChangesTexts.failureAtStart);
+    }
   });
 }
 

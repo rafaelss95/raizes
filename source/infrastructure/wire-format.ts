@@ -6,11 +6,13 @@ export enum KeyPrefix {
   ATTACHMENT = 'anexo:',
   EMAIL_NEWS_CHOICE = 'email-news-choice:',
   EMAIL_NEWS_TOLD = 'email-news-told:',
+  GUEST_FAMILY = 'guest-family:',
   NOTIFICATION_MARK = 'notification-mark:',
   RATE = 'rl:',
   RESEARCH_FIND = 'research-find:',
   SUGGESTION = 'sugestao:',
   SUGGESTION_EVENT = 'suggestion-event:',
+  TREE_CHANGE = 'tree-change:',
 }
 
 export enum NotificationKind {
@@ -65,9 +67,11 @@ export const FILE_NAME_HEADER = 'x-nome';
 export const NOTIFICATIONS_PATH = '/api/notifications';
 export const OWN_SUGGESTIONS_PATH = '/api/own-suggestions';
 export const RECORD_PATH_PATTERN =
-  /^(\/api\/(?:anexos|own-suggestions|research|sugestoes))\/([A-Za-z0-9_-]{1,40})$/u;
+  /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
 export const RESEARCH_PATH = '/api/research';
 export const SUGGESTIONS_PATH = '/api/sugestoes';
+export const TREE_CHANGES_PATH = '/api/tree-changes';
+export const TREE_HISTORY_PATH = '/api/tree-history';
 export const UNKNOWN_ORIGIN = 'desconhecido';
 export const actionTexts = {
   [SuggestionAction.ADJUST]: copy.text.actionAdjust,

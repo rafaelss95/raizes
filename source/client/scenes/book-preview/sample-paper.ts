@@ -4,6 +4,7 @@ import { bookPage } from '#source/client/scenes/book-film/book-volume';
 import { addGrain, blankSheet } from '#source/client/scenes/book-film/sheets';
 
 const LINE_STEP = 7;
+const storyLine = { gap: 5, size: 8, step: 11 };
 export const pageColors = {
   accent: '#2d5a3d',
   gold: '#b98b3a',
@@ -42,6 +43,20 @@ export class SamplePaper {
     }
   }
 
+  paragraphs(texts: ReadonlyArray<string>, top: number): void {
+    let y = top;
+    for (const text of texts) {
+      for (const line of this.#wrapped(text)) {
+        if (y > bookPage.height - MARGIN_IN_PIXELS) {
+          return;
+        }
+        this.write(line, { size: storyLine.size, x: MARGIN_IN_PIXELS, y });
+        y += storyLine.step;
+      }
+      y += storyLine.gap;
+    }
+  }
+
   title(text: string): void {
     const { context } = this.sheet;
     const middle = bookPage.width / 2;
@@ -58,6 +73,24 @@ export class SamplePaper {
       textAlign: align,
     });
     context.fillText(text, x, y, bookPage.width - MARGIN_IN_PIXELS * 2);
+  }
+
+  #wrapped(text: string): ReadonlyArray<string> {
+    const { context } = this.sheet;
+    context.font = `400 ${String(storyLine.size)}px ${this.#fontFamily}`;
+    const lines: string[] = [];
+    let line = '';
+    for (const word of text.split(' ')) {
+      const longer = line.length === 0 ? word : `${line} ${word}`;
+      const isTooWide = context.measureText(longer).width > bookPage.width - MARGIN_IN_PIXELS * 2;
+      if (isTooWide && line.length > 0) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = longer;
+      }
+    }
+    return [...lines, line];
   }
 }
 

@@ -1,3 +1,4 @@
+import type { Branch } from '#source/client/family/family-types';
 import type { Sheet } from '#source/client/scenes/book-film/sheets';
 import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { initials, nameWithSurname } from '#source/client/family/names';
@@ -13,7 +14,10 @@ import {
 } from '#source/client/scenes/book-preview/sample-paper';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import { traceCircle } from '#source/client/scenes/camera/canvas-frame';
+import { branchStory } from '#source/client/stories/branch-story';
+import { replacedNames } from '#source/client/stories/story-names';
 import { bookTexts } from '#source/client/texts/book-texts';
+import { storiesTexts } from '#source/client/texts/stories-texts';
 
 const HANDWRITTEN_LINE_COUNT = 15;
 const NAMES_ON_PAGE = 13;
@@ -36,6 +40,9 @@ export function samplePages(part: BookPart, look: SampleLook): SamplePages {
       drawPerson(right, [father, mother].find((id) => isKnownPerson(id)) ?? look.rootId);
       break;
     }
+    case BookPart.STORIES:
+      drawStories(left, right);
+      break;
     case BookPart.TREE:
       drawTree(left);
       right.title(bookTexts.fanTitle);
@@ -112,6 +119,26 @@ function drawPerson(paper: SamplePaper, id: string): void {
     paper.write(section, heading);
     paper.lines({ count: 4, seed: `${section}-${id}`, y: y + 6 });
   }
+}
+
+function drawStories(left: SamplePaper, right: SamplePaper): void {
+  left.title(storiesTexts.title);
+  const [first, second] = family().branches;
+  if (first != null) {
+    drawStory(left, first, 60);
+  }
+  if (second != null) {
+    drawStory(right, second, 34);
+  }
+}
+
+function drawStory(paper: SamplePaper, { id, name }: Branch, y: number): void {
+  const heading = { color: pageColors.accent, size: 11, weight: 600, x: MARGIN_IN_PIXELS, y };
+  paper.write(storiesTexts.branchName(name), heading);
+  const story = branchStory(id).flatMap(({ paragraphs }) =>
+    paragraphs.map((text) => replacedNames(text, (_id, personName) => personName)),
+  );
+  paper.paragraphs(story, y + 15);
 }
 
 function drawTranscription(paper: SamplePaper): void {

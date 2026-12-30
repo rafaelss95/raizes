@@ -35,6 +35,7 @@ const FORM = 'suggestion';
 export function openSuggestion(personId: string | null): void {
   setUpSender(FORM);
   clearAttachments();
+  fillPeople();
   personField().value = isKnownPerson(personId) ? personId : '';
   syncSelects();
   messageField().value = '';
@@ -48,11 +49,7 @@ export function openSuggestion(personId: string | null): void {
 }
 
 export function startSuggestionForm(): void {
-  const people = [...family().people].toSorted(comparePeople);
-  personField().replaceChildren(
-    new Option(suggestionCopy.generalPerson, ''),
-    ...people.map(({ id, name }) => new Option(name, id)),
-  );
+  fillPeople();
   syncSelects();
   elementOf('suggestion-button', HTMLElement).addEventListener('click', () => {
     openSuggestion(null);
@@ -74,6 +71,14 @@ function closeSuggestion(): void {
   suggestionDialog().hidden = true;
   closedWindow(WindowName.SUGGESTION);
   returnFocus(suggestionDialog());
+}
+
+function fillPeople(): void {
+  const people = [...family().people].toSorted(comparePeople);
+  personField().replaceChildren(
+    new Option(suggestionCopy.generalPerson, ''),
+    ...people.map(({ id, name }) => new Option(name, id)),
+  );
 }
 
 function messageField(): HTMLTextAreaElement {

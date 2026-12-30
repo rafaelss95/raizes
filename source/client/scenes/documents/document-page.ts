@@ -6,7 +6,12 @@ import { elementOf, escapedHtml, isMotionReduced } from '#source/client/page/dom
 import { canvasOf } from '#source/client/scenes/camera/canvas-frame';
 import { ownerAndYear } from '#source/client/scenes/documents/document-cards';
 import { lineProgress } from '#source/client/scenes/documents/reading-script';
-import { documentTexts, isSignature, sourceLinkText } from '#source/client/texts/documents-texts';
+import {
+  documentTexts,
+  isSignature,
+  sheetPlaceText,
+  sourceLinkText,
+} from '#source/client/texts/documents-texts';
 
 const JOINED_LINE_PATTERN = /[~-]$/u;
 const JOINING_MARK_PATTERN = /~$/u;
@@ -17,6 +22,10 @@ export function documentElements(): DocumentElements {
   return {
     canvas: canvasOf(viewer),
     end: elementOf('document-end', HTMLElement),
+    nextSheet: elementOf('document-next-sheet', HTMLElement),
+    previousSheet: elementOf('document-previous-sheet', HTMLElement),
+    sheetPlace: elementOf('document-sheet-place', HTMLElement),
+    sheets: elementOf('document-sheets', HTMLElement),
     skip: elementOf('document-skip', HTMLElement),
     status: elementOf('document-status', HTMLElement),
     text: elementOf('document-text', HTMLElement),
@@ -61,6 +70,20 @@ export function oldTextHtml({ passages }: FamilyDocument): string {
   return lines.join('');
 }
 
+export function showSheetPlace(
+  { nextSheet, previousSheet, sheetPlace, sheets }: DocumentElements,
+  { sheetCount, sheetIndex }: SheetPlace,
+): void {
+  const place = sheetPlaceText(sheetIndex + 1, sheetCount);
+  Object.assign(sheets, { hidden: sheetCount < 2 });
+  if (sheetPlace.textContent === place) {
+    return;
+  }
+  Object.assign(sheetPlace, { textContent: place });
+  Object.assign(nextSheet, { disabled: sheetIndex === sheetCount - 1 });
+  Object.assign(previousSheet, { disabled: sheetIndex === 0 });
+}
+
 export function writeDocument(familyDocument: FamilyDocument): void {
   const title = elementOf('document-title', HTMLElement);
   title.textContent = familyDocument.title;
@@ -99,8 +122,14 @@ function lineHtml({ text }: DocumentLine, { lineIndex, passageIndex }: LinePlace
 export type DocumentElements = {
   canvas: HTMLCanvasElement;
   end: HTMLElement;
+  nextSheet: HTMLElement;
+  previousSheet: HTMLElement;
+  sheetPlace: HTMLElement;
+  sheets: HTMLElement;
   skip: HTMLElement;
   status: HTMLElement;
   text: HTMLElement;
   viewer: HTMLElement;
 };
+
+type SheetPlace = { sheetCount: number; sheetIndex: number };

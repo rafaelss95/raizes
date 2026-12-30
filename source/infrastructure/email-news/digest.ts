@@ -19,7 +19,10 @@ export function digestFor(
       isNews(news),
     ),
     tree: tree.filter(
-      (news) => isNews(news) && (news.authorId == null || news.authorId !== personId),
+      (news) =>
+        isNews(news) &&
+        news.authorEmail !== email &&
+        (news.authorId == null || news.authorId !== personId),
     ),
   };
 }

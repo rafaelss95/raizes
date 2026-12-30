@@ -1,9 +1,12 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { GenderWords } from '#source/client/family/relatives';
+import type { PhraseOptions } from '#source/client/stories/story-voice';
 import { LinkLevel } from '#source/client/family/link-level';
 import { monthNames } from '#source/client/texts/birthdays-texts';
 
+const DOUBLE_PUNCTUATION_PATTERN = /,(?=[,.;:])/gu;
 const IN_PATTERN = /^em /u;
+const IN_START = 'em ';
 const LOOSE_PATTERN = /^(?:antes|por volta) de /u;
 const MOMENT_PATTERN =
   /^(?<start>(?:antes|por volta) de )?(?:(?:\d\d\/(?<month>\d\d)|(?<monthName>\p{L}+))\/)?(?<year>\d{4})$/u;
@@ -20,6 +23,7 @@ const buried: GenderWords = {
   masculine: 'sepultado',
   neutral: 'sepultado(a)',
 };
+const pronouns: GenderWords = { feminine: 'ela', masculine: 'ele', neutral: '' };
 const childWords: GenderWords = { feminine: 'filha', masculine: 'filho', neutral: 'filho(a)' };
 const deceasedOwner: GenderWords = { feminine: 'dela', masculine: 'dele', neutral: 'dele(a)' };
 const foundingParent: GenderWords = { feminine: 'mãe', masculine: 'pai', neutral: 'pai ou mãe' };
@@ -79,7 +83,16 @@ export const storiesTexts = {
     `foi ${adverb}${word}${spaced(where)}${spaced(when)}`,
   baptizedWhere: (word: string, adverb: string, when: string): string =>
     `onde foi ${adverb}${word}${spaced(when)}`,
-  begins: (names: string): string => `A linha começa com ${names}.`,
+  begins: (names: string, count: number): PhraseOptions => ({
+    name: 'begins',
+    texts: [
+      `Esta linha começa com ${names}.`,
+      count === 1
+        ? `O nome mais antigo que a árvore traz nesta linha é ${names}.`
+        : `Os nomes mais antigos que a árvore traz nesta linha são ${names}.`,
+      `O que se sabe desta linha começa com ${names}.`,
+    ],
+  }),
   born: (adverb: string, where: string, when: string): string =>
     `nasceu${spaced(adverb.trim())}${spaced(where)}${spaced(when)}`,
   branchName: (name: string): string => `Ramo ${name}`,
@@ -90,54 +103,101 @@ export const storiesTexts = {
   childOf: (word: string, parents: string, level: LinkLevel): string =>
     `${adverbs[level]}${word} de ${parents}${asides[level]}`,
   childWords,
-  children: ({ count, level, names, partner }: ChildrenDetails): string => {
+  children: ({ count, isWhole, level, names, partner }: ChildrenDetails): PhraseOptions => {
     const verb =
       partner == null ? `${adverbs[level]}tiveram` : `com ${partner}, ${adverbs[level]}teve`;
     const counted =
       count === 1 ? names : `ao menos ${countWords[count] ?? String(count)} filhos: ${names}`;
-    return `${capitalized(verb)} ${counted}${asides[level]}.`;
+    return {
+      name: 'children',
+      texts: [
+        `${capitalized(verb)} ${counted}${asides[level]}.`,
+        isWhole && count > 1 && partner == null
+          ? `A árvore traz ${countWords[count] ?? String(count)} filhos do casal: ${names}.`
+          : [],
+      ].flat(),
+    };
   },
-  comesNext: (name: string, child: string): string => `Depois vem ${name}, ${child}.`,
-  died: (adverb: string, where: string, when: string, age: string): string =>
-    `faleceu${spaced(adverb.trim())}${spaced(where)}${spaced(when)}${age.length === 0 ? '' : `, ${age}`}`,
+  comesNext: (name: string, child: string): PhraseOptions => ({
+    name: 'comesNext',
+    texts: [`A linha segue com ${name}, ${child}.`, `Em seguida aparece ${name}, ${child}.`],
+  }),
+  died: (details: DeathDetails): PhraseOptions => {
+    const { adverb, age, aside, buried: burial, name, when, where } = details;
+    const place = `${spaced(adverb.trim())}${spaced(where)}`;
+    const ending = `${age.length === 0 ? '' : `, ${age}`}${burial}${aside}`;
+    const start = [when, age].filter((part) => part.length > 0).join(', ');
+    const isPlain = [adverb, aside, burial].every((part) => part.length === 0);
+    const canStartWithDate =
+      isPlain && name.length > 0 && where.length > 0 && when.startsWith(IN_START);
+    return {
+      name: 'died',
+      texts: [
+        capitalized(`${name} faleceu${place}${spaced(when)}${ending}.`.trim()),
+        canStartWithDate ? `${capitalized(start)}, ${name} faleceu${place}.` : [],
+      ].flat(),
+    };
+  },
+  diedTogether: (names: string, adverb: string, where: string, when: string): string =>
+    `${names} faleceram${spaced(adverb.trim())}${spaced(where)}${spaced(when)}.`,
   earliest: (when: string): string =>
     `A data exata mais antiga é ${when.replace(IN_PATTERN, 'de ')}.`,
-  firstInCountry: (name: string): string =>
-    `Nesta linha, ${name} é a primeira pessoa com um lugar registrado no Brasil.`,
+  firstInCountry: (name: string, child: string): string =>
+    `É com ${name}, ${child}, que esta linha aparece pela primeira vez no Brasil.`,
   foundingParent,
   hisOrHer: deceasedOwner,
   homeCountry: 'Brasil',
+  introduced: ({ child, life, name, subject }: IntroductionDetails): PhraseOptions => ({
+    name: 'introduced',
+    texts: [
+      `${name}, ${child}, ${life}.`,
+      `${capitalized(child)}, ${name} ${life}.`,
+      `Depois vem ${name}, ${child}. ${capitalized(subject)} ${life}.`,
+    ],
+  }),
   isLoose: (moment: string): boolean => LOOSE_PATTERN.test(moment),
   isNative: (label: string): boolean => NATIVE_PATTERN.test(label),
   isOccupation: (label: string): boolean => OCCUPATION_PATTERN.test(label),
   isRank: (label: string): boolean => RANK_PATTERN.test(label),
   joinsBranch: (own: string, other: string, partner: string): string =>
-    `Aqui o ramo ${own} se junta ao ramo ${other}, de ${partner}.`,
-  joinsLine: (partner: string): string => `Aqui esta linha se junta à de ${partner}.`,
+    `É aqui que o ramo ${own} encontra o ramo ${other}, de ${partner}.`,
+  joinsLine: (partner: string): PhraseOptions => ({
+    name: 'joinsLine',
+    texts: [
+      `É aqui que esta linha encontra a de ${partner}.`,
+      `Daqui em diante, esta história se junta à de ${partner}.`,
+    ],
+  }),
   laterMarriage: (name: string, where: string, when: string): string =>
     `${name} casou-se de novo${spaced(where)}${spaced(when)}.`,
-  married: ({ adverb, age, partner, partnerAge, when, where }: MarriageDetails): string => {
-    const start = [when, age == null ? '' : `aos ${age} anos`].filter((part) => part.length > 0);
-    const ofPartner = partnerAge == null ? '' : `, de ${partnerAge} anos`;
-    const text = `${[...start, 'casou-se'].join(', ')}${spaced(adverb.trim())}${spaced(where)} com ${partner}${ofPartner}.`;
-    return capitalized(text);
-  },
   native: (from: string, adverb: string, isAlive: boolean): string =>
     `${isAlive ? 'é' : 'era'} ${adverb}natural ${from}`,
-  natives: (names: string, from: string): string => `${names} eram naturais ${from}.`,
+  natives: (from: string): string => `Os dois eram naturais ${from}.`,
   occupation: ({ isAlive, isRank, name, subject, year }: OccupationDetails): string => {
     const present = isAlive && year == null ? 'é' : 'era';
     const verb = isRank ? 'foi' : present;
     const start = year == null || isRank ? subject : `em ${year}${spaced(subject)}`;
     return `${capitalized(`${start} ${verb} ${name}`.trim())}.`;
   },
-  ownPart: (name: string): string => `A família de ${name} tem história própria, mais abaixo.`,
-  pair: (parent: string, childName: string, partner: string, level: LinkLevel): string =>
-    `Com ${partner}, foi ${adverbs[level]}${parent} de ${childName}${asides[level]}.`,
+  ownPart: (name: string): PhraseOptions => ({
+    name: 'ownPart',
+    texts: [
+      `A família de ${name} tem história própria, mais adiante.`,
+      `De onde veio ${name} é outra história, contada mais adiante.`,
+    ],
+  }),
+  pair: ({ childName, level, parent, partner }: PairDetails): PhraseOptions => ({
+    name: 'pair',
+    texts: [
+      `Com ${partner}, foi ${adverbs[level]}${parent} de ${childName}${asides[level]}.`,
+      adverbs[level].length > 0 ? [] : `Teve ${childName} com ${partner}${asides[level]}.`,
+    ].flat(),
+  }),
   parentsOfWhole: 'deles',
   partTitle: (name: string): string => `De onde veio ${name}`,
   passedThrough: (names: string): string => `Por onde passou: ${names}`,
   probablePlace: (name: string): string => `${name} (provável)`,
+  pronouns,
   sameMonth: 'no mesmo mês',
   siblingWords: { feminine: 'uma irmã', masculine: 'um irmão', neutral: 'um irmão ou irmã' },
   siblings: (name: string, word: string, siblings: string): string =>
@@ -162,8 +222,8 @@ export function childOfCouple(word: string, owner: string, level: LinkLevel): st
   return `${likelyWords[level]}${word} ${owner}${asides[level].replace(',', '')}`;
 }
 
-export function fromPlaceText(fromText: string, aside: string): string {
-  return `${fromText}${aside.length === 0 ? '' : ` (${aside})`}`;
+export function tidyText(text: string): string {
+  return text.replaceAll(DOUBLE_PUNCTUATION_PATTERN, '');
 }
 
 export function listedText(items: ReadonlyArray<string>): string {
@@ -178,20 +238,29 @@ export function whenText(moment: string): string {
   return year == null ? '' : `${start ?? 'em '}${day ?? ''}`;
 }
 
-function spaced(text: string): string {
+export function spaced(text: string): string {
   return text.length === 0 ? '' : ` ${text}`;
 }
 
-type ChildrenDetails = { count: number; level: LinkLevel; names: string; partner: string | null };
+type ChildrenDetails = {
+  count: number;
+  isWhole: boolean;
+  level: LinkLevel;
+  names: string;
+  partner: string | null;
+};
 
-type MarriageDetails = {
+type DeathDetails = {
   adverb: string;
-  age: number | null;
-  partner: string;
-  partnerAge: number | null;
+  age: string;
+  aside: string;
+  buried: string;
+  name: string;
   when: string;
   where: string;
 };
+
+type IntroductionDetails = { child: string; life: string; name: string; subject: string };
 
 type OccupationDetails = {
   isAlive: boolean;
@@ -200,3 +269,5 @@ type OccupationDetails = {
   subject: string;
   year: string | null;
 };
+
+type PairDetails = { childName: string; level: LinkLevel; parent: string; partner: string };

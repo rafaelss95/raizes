@@ -40,6 +40,10 @@ export function pluralKinshipText(kinship: string): string {
   return kinship.replace(FIRST_WORD_PATTERN, plural);
 }
 
+export function sheetPlaceText(sheetNumber: number, sheetCount: number): string {
+  return `Folha ${String(sheetNumber)} de ${String(sheetCount)}`;
+}
+
 export function sourceLinkText(address: string): string {
   return `${sourceSiteText(sourceHost(address))} ↗`;
 }
