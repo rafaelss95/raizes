@@ -84,8 +84,8 @@ export class BookWriter {
     this.#page().path(data, look);
   }
 
-  photo(file: string, area: ImageArea): Promise<boolean> {
-    return this.#page().photo(file, area);
+  photo(file: string, area: ImageArea, writeMissing: () => void): Promise<boolean> {
+    return this.#page().photo(file, area, writeMissing);
   }
 
   picture(drawing: Drawing, area: ImageArea): Promise<void> {

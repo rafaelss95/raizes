@@ -31,8 +31,10 @@ const slot = { scale: 0.125, spread: 17, turn: 5 };
 export class BookPreview {
   #chosen: ReadonlySet<BookPart> | null = null;
   readonly #desk = elementOf('book-desk', HTMLElement);
+  #isGathered = false;
   readonly #layer = elementOf('page-tiles', HTMLElement);
   readonly #look: SampleLook;
+  readonly #observer: ResizeObserver;
   readonly #tiles: ReadonlyArray<PageTile>;
 
   constructor(rootId: string, onEnlarge: Enlarge) {
@@ -48,14 +50,16 @@ export class BookPreview {
       return tile;
     });
     this.#layer.replaceChildren(...this.#tiles.flatMap(({ element, label }) => [element, label]));
-    new ResizeObserver(() => {
-      if (this.#desk.isConnected && this.#chosen != null) {
+    this.#observer = new ResizeObserver(() => {
+      if (!this.#isGathered && this.#chosen != null) {
         this.#settle(new Set());
       }
-    }).observe(this.#desk);
+    });
+    this.#observer.observe(this.#desk);
   }
 
   async gather(film: HTMLCanvasElement): Promise<void> {
+    this.#isGathered = true;
     const book = closedBookArea(this.#areaOf(film));
     const middle = { x: book.x + book.width / 2, y: book.y + book.height / 2 };
     const scale = (book.height / bookPage.height) * closed.growth;
@@ -63,6 +67,7 @@ export class BookPreview {
     for (const tile of this.#tiles) {
       tile.label.dataset.shown = 'false';
       tile.element.dataset.left = String(!shown.includes(tile));
+      Object.assign(tile.element, { disabled: true });
     }
     await Promise.all(
       shown.map((tile, index) =>
@@ -84,6 +89,7 @@ export class BookPreview {
   }
 
   restore(): void {
+    this.#isGathered = false;
     for (const tile of this.#tiles) {
       tile.element.dataset.left = 'false';
       tile.uncover();
@@ -98,6 +104,10 @@ export class BookPreview {
       before != null && before.has(part) !== parts.has(part) ? [part] : [],
     );
     this.#settle(new Set(changed));
+  }
+
+  stop(): void {
+    this.#observer.unobserve(this.#desk);
   }
 
   #areaOf(element: Element): Area {

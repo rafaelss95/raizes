@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { viewState } from '#source/client/app/view-state';
 import { partCounts } from '#source/client/scenes/book-preview/book-count';
 import { createdBook, sampledBook } from '#source/client/scenes/book/book-pages';
-import { bookOrder, BookPart } from '#source/client/scenes/book/book-types';
+import { BookFont, bookOrder, BookPart } from '#source/client/scenes/book/book-types';
 import { createdSamplePress } from '#source/client/scenes/book/sample-press';
 import { bookTexts } from '#source/client/texts/book-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
@@ -62,16 +62,26 @@ test('draws each page on a canvas with the texts of the PDF', async () => {
   }
 });
 
-test('leaves a photo that does not open out of the page', async () => {
+test('writes the message of the PDF in place of a photo that does not open', async () => {
   open();
   const press = await createdSamplePress();
   const page = press.addPage('#000000');
-  await page.photo('broken.webp', { height: 10, width: 10, x: 0, y: 0 });
+  await page.photo('broken.webp', { height: 10, width: 10, x: 0, y: 0 }, () => {
+    page.text('Missing', {
+      color: '#ffffff',
+      font: BookFont.REGULAR,
+      size: 9,
+      width: 40,
+      x: 0,
+      y: 0,
+    });
+  });
   const [sample] = press.pages;
   const canvas = document.createElement('canvas');
   await sample?.drawOn(canvas);
   expect(callsOf(canvas)).toContain('fillRect');
   expect(callsOf(canvas)).not.toContain('drawImage');
+  expect(textsOf(canvas)).toStrictEqual(['Missing']);
 });
 
 test('keeps many surnames on the cover', async () => {

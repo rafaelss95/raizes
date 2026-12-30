@@ -154,6 +154,19 @@ test('enlarges a page of the book and goes back', async () => {
   await Promise.resolve();
 });
 
+test('keeps the pages when the window opens again while they gather', async () => {
+  open();
+  chooseOnly('index');
+  controlOf('book-create').click();
+  const [cover] = controlsMatching('.page-tile');
+  pageAction('openBook')();
+  expect(controlsMatching('.page-tile').at(0)).toBe(cover);
+  expect(cover).toHaveProperty('disabled', true);
+  await vi.waitFor(() => {
+    expect(stage()).toBe('ready');
+  });
+});
+
 test('tells when the book fails', async () => {
   open();
   FakeCanvas.picture = null;

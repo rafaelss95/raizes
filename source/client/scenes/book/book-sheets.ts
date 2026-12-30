@@ -12,11 +12,10 @@ export async function writeSheet(
   { location, title }: FamilyDocument,
 ): Promise<boolean> {
   writer.startPage(bookColors.soot, bookColors.cream);
-  const isShown = await writer.photo(file, area);
-  if (!isShown) {
+  const isShown = await writer.photo(file, area, () => {
     writer.moveTo(area.height / 2);
     writer.write(bookTexts.missingSheet, { ...textStyles.body, color: bookColors.cream });
-  }
+  });
   writer.moveTo(TITLE_TOP);
   writer.write(title, { ...textStyles.section, color: bookColors.cream });
   writer.write(location, { ...textStyles.caption, color: bookColors.rule });

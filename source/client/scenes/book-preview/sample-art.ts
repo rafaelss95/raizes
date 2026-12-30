@@ -1,6 +1,6 @@
 import type { Branch } from '#source/client/family/family-types';
 import type { Sheet } from '#source/client/scenes/book-film/sheets';
-import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
+import { family, personOf } from '#source/client/family/family-store';
 import { firstName, initials, nameWithSurname } from '#source/client/family/names';
 import { seededNoise } from '#source/client/motion/seeded-noise';
 import { bookPage } from '#source/client/scenes/book-film/book-volume';
@@ -13,7 +13,7 @@ import {
   MARGIN_IN_PIXELS,
   SamplePaper,
 } from '#source/client/scenes/book-preview/sample-paper';
-import { SampleName } from '#source/client/scenes/book-preview/samples';
+import { SampleName, sampleParentId } from '#source/client/scenes/book-preview/samples';
 import { traceCircle } from '#source/client/scenes/camera/canvas-frame';
 import { branchStory } from '#source/client/stories/branch-story';
 import { replacedNames } from '#source/client/stories/story-names';
@@ -104,8 +104,7 @@ function drawOldDocument({ sheet }: SamplePaper): void {
 }
 
 function drawParent(paper: SamplePaper, { rootId }: SampleLook): void {
-  const { father, mother } = personOf(rootId);
-  drawPerson(paper, [father, mother].find((id) => isKnownPerson(id)) ?? rootId);
+  drawPerson(paper, sampleParentId(rootId));
 }
 
 function drawPerson(paper: SamplePaper, id: string): void {

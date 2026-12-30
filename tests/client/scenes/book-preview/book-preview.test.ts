@@ -100,6 +100,28 @@ test('gathers the pages under a bare cover and restores them', async () => {
   expect(tiles().at(0)?.children).toHaveLength(1);
 });
 
+test('leaves the gathered pages alone until they are restored', async () => {
+  const { preview } = openPreview();
+  preview.show(everyPart);
+  await preview.gather(elementOf('book-film', HTMLCanvasElement));
+  const pile = tiles().map((tile) => placeOf(tile));
+  controlOf('book-desk').fire('resize');
+  expect(tiles().map((tile) => placeOf(tile))).toStrictEqual(pile);
+  expect(tiles().at(0)).toHaveProperty('disabled', true);
+  preview.restore();
+  expect(tiles().at(0)).toHaveProperty('disabled', false);
+});
+
+test('stops following the size of the window', () => {
+  const { preview } = openPreview();
+  preview.show(everyPart);
+  const before = placeOf(tiles().at(0));
+  preview.stop();
+  controlOf('book-desk').bounds = { ...area, height: 500, width: 600 };
+  controlOf('book-desk').fire('resize');
+  expect(placeOf(tiles().at(0))).toBe(before);
+});
+
 test('enlarges a page among the ones in the book', () => {
   const { enlarge, preview } = openPreview();
   const [, tree] = samples;

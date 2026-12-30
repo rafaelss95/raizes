@@ -50,10 +50,11 @@ export class PdfSurface implements BookSurface {
     this.#page.drawSvgPath(data, { x: 0, y: pageSize.height, ...shapeOptions(look) });
   }
 
-  async photo(file: string, area: ImageArea): Promise<boolean> {
+  async photo(file: string, area: ImageArea, writeMissing: () => void): Promise<boolean> {
     const source = await loadedSource(file);
     const bytes = source == null ? null : await photoJpeg(source);
     if (bytes == null) {
+      writeMissing();
       return false;
     }
     await this.#place(bytes, area);

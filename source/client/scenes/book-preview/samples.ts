@@ -1,5 +1,5 @@
 import type { SampledBook } from '#source/client/scenes/book/book-pages';
-import { family } from '#source/client/family/family-store';
+import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import { bookTexts, sampleTexts } from '#source/client/texts/book-texts';
 import { storiesTexts } from '#source/client/texts/stories-texts';
@@ -62,10 +62,15 @@ export const samples = [
 const pageFinders = new Map<SampleName, PageFinder>([
   [SampleName.COVER, (): number => 1],
   [SampleName.FAN, (_start, { fanPage }): number => fanPage],
-  [SampleName.PARENT, (start): number => start + 1],
-  [SampleName.SECOND_STORY, (start): number => start + 1],
+  [SampleName.PARENT, personPage],
+  [SampleName.SECOND_STORY, (start, { branchPages: [, second] }): number => second ?? start],
   [SampleName.TRANSCRIPTION, (start): number => start + firstSheetCount()],
 ]);
+
+export function sampleParentId(rootId: string): string {
+  const { father, mother } = personOf(rootId);
+  return [father, mother].find((id) => isKnownPerson(id)) ?? rootId;
+}
 
 export function samplePageNumber({ name, part }: Sample, book: SampledBook): number {
   const start = book.starts.get(part) ?? 1;
@@ -75,6 +80,10 @@ export function samplePageNumber({ name, part }: Sample, book: SampledBook): num
 function firstSheetCount(): number {
   const [first] = family().documents;
   return first?.sheets.length ?? 0;
+}
+
+function personPage(start: number, { pagesOf, rootId }: SampledBook): number {
+  return pagesOf(sampleParentId(rootId)).find((page) => page >= start) ?? start;
 }
 
 type PageFinder = (start: number, book: SampledBook) => number;

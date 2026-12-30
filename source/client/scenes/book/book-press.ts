@@ -16,7 +16,7 @@ export type BookSurface = {
   ellipse: (center: Point, radius: number, look: ShapeLook) => void;
   line: (start: Point, end: Point, color: string) => void;
   path: (data: string, look: ShapeLook) => void;
-  photo: (file: string, area: ImageArea) => Promise<boolean>;
+  photo: (file: string, area: ImageArea, writeMissing: () => void) => Promise<boolean>;
   picture: (drawing: Drawing, area: ImageArea) => Promise<void>;
   rectangle: (area: ImageArea, look: ShapeLook) => void;
   text: (text: string, place: PressedText) => void;

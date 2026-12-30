@@ -54,15 +54,20 @@ const state: BookState = {
 };
 
 function openBook(): void {
+  if (state.isBusy) {
+    showSheet(sheet);
+    return;
+  }
   if (state.written?.rootId === viewState.rootId && state.written.family === family()) {
     showWrittenBook(state.written.text, true);
-  } else if (!state.isBusy) {
+  } else {
     elementOf('book-choices', HTMLElement).innerHTML = choicesHtml();
     forgetCounts();
     forgetBook();
   }
   closePageViewer();
   showSheet(sheet);
+  state.preview?.stop();
   state.preview = new BookPreview(viewState.rootId, (enlarged) => {
     openPageViewer(enlarged, state.measure);
   });

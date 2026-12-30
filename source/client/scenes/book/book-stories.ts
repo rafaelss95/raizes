@@ -16,12 +16,14 @@ const LEAST_ROOM_FOR_PART = 90;
 const branchStyle = { ...textStyles.heading, lineHeight: 26, size: 20 };
 const warningStyle = { ...textStyles.caption, color: bookColors.warning };
 
-export function writeStories(writer: BookWriter): void {
+export function writeStories(writer: BookWriter): ReadonlyArray<number> {
+  const branchPages: number[] = [];
   writer.write(storiesTexts.title, textStyles.heading);
   for (const [index, { id, name }] of family().branches.entries()) {
     if (index > 0) {
       writer.startPage();
     }
+    branchPages.push(writer.pageNumber);
     writer.skip(8);
     writer.write(storiesTexts.branchName(name), branchStyle);
     writer.skip(4);
@@ -29,6 +31,7 @@ export function writeStories(writer: BookWriter): void {
       writePart(writer, part);
     }
   }
+  return branchPages;
 }
 
 function mentionNames(writer: BookWriter, names: ReadonlyArray<PlacedName>, line: LineRange): void {

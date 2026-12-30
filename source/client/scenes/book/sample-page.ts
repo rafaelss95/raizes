@@ -19,7 +19,7 @@ const fontStyles = {
 
 export class SamplePage implements BookSurface {
   readonly #photos: PlacedPhoto[] = [];
-  readonly #strokes: Stroke[] = [];
+  #strokes: Stroke[] = [];
 
   async drawOn(canvas: HTMLCanvasElement): Promise<void> {
     const context = canvasContext(canvas);
@@ -34,10 +34,14 @@ export class SamplePage implements BookSurface {
       Object.assign(context, { globalCompositeOperation: 'source-over' });
     }
     await Promise.all(
-      this.#photos.map(async ({ area, file }) => {
+      this.#photos.map(async ({ area, file, missing }) => {
         const source = await loadedSource(file);
         if (source != null) {
           drawPhoto(context, source, area);
+          return;
+        }
+        for (const stroke of missing) {
+          stroke(context);
         }
       }),
     );
@@ -72,8 +76,13 @@ export class SamplePage implements BookSurface {
     });
   }
 
-  photo(file: string, area: ImageArea): Promise<boolean> {
-    this.#photos.push({ area, file });
+  photo(file: string, area: ImageArea, writeMissing: () => void): Promise<boolean> {
+    const strokes = this.#strokes;
+    const missing: Stroke[] = [];
+    this.#strokes = missing;
+    writeMissing();
+    this.#strokes = strokes;
+    this.#photos.push({ area, file, missing });
     return Promise.resolve(true);
   }
 
@@ -143,6 +152,6 @@ function drawPhoto(
   context.drawImage(source, x + (width - drawn.width) / 2, y, drawn.width, drawn.height);
 }
 
-type PlacedPhoto = { area: ImageArea; file: string };
+type PlacedPhoto = { area: ImageArea; file: string; missing: ReadonlyArray<Stroke> };
 
 type Stroke = (context: CanvasRenderingContext2D) => void;
