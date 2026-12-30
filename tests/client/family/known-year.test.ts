@@ -61,7 +61,18 @@ test('counts a record that has no picture on the site', () => {
   expect(oldestMention(person)?.title).toBe('Summary');
 });
 
+test('reads the year alone from a mention with an approximate year', () => {
+  const mentions = [
+    { title: 'Undated', year: 's/d' },
+    { title: 'Summary', year: 'c. 1693' },
+  ];
+  const person = show({ mentions }, [record('1796')]);
+  expect(knownYear(person)).toBe('1693');
+  expect(oldestMention(person)).toStrictEqual({ title: 'Summary', year: '1693' });
+});
+
 test('keeps from a guest a mention that names someone alive', () => {
+  setFamily(familyWith({}));
   const { name } = personOf('child');
   const mentions = [
     { title: `Birth of ${name}`, year: '1700' },
