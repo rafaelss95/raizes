@@ -106,6 +106,8 @@ The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, 
 
 The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `hypothesis`, `kinship`, `mysteries`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
+The map writes what it shows under names of its own: `era` for the years, `place` for one place, `route` for the path of one person, and `places` and `off-map` for its two lists. A place needs an entry in `places` of `data/family.json`, with its position, before the map can show it. A city that has none leaves its events off the map.
+
 The old name `documents` still opens `sources`, which holds the pictures of documents, the references without a picture, and the links.
 
 The page takes an unknown name or value out of the address without a new entry in the history, and opens as if it was not there. A visit to a path that does not exist goes to the first page. A missing picture or API path still answers with an error.

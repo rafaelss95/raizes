@@ -160,6 +160,21 @@ test('hides where the dead lived and married while a partner is alive', () => {
   expect(guestPerson('aunt', { places: ownPlaces })).not.toHaveProperty('places');
 });
 
+test('keeps on the map only the places that the guest reads about', () => {
+  const place = { fromText: '', inText: '', name: 'North', position: [0, 0] } as const;
+  const places = { east: { ...place, name: 'East' }, north: place };
+  const homes = new Map([
+    ['aunt', { places: [{ label: 'Home', place: 'East' }] }],
+    ['grandfather', { places: [{ label: 'Home', place: 'North' }], spouses: [] }],
+  ]);
+  const people = sampleFamily.people.map((person) =>
+    Object.assign(structuredClone(person), homes.get(person.id)),
+  );
+  expect(Object.keys(guestFamily({ ...sampleFamily, people, places }).places)).toStrictEqual([
+    'north',
+  ]);
+});
+
 test('keeps an ended marriage of the dead only when nobody in it is alive', () => {
   const changes = { formerSpouses: ['grandfather', 'aunt'], isMotherUndisclosed: true };
   expect(guestPerson('grandfather', changes)).toMatchObject({

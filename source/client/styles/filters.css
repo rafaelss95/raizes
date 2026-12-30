@@ -312,12 +312,14 @@
 [data-view='family'] .branches-field,
 [data-view='family'] .reach-field,
 [data-view='fan'] .reach-field,
-[data-view='generations'] .reach-field {
+[data-view='generations'] .reach-field,
+[data-view='map'] .reach-field {
   display: none;
 }
 
 [data-view='fan'] .branches-field,
-[data-view='generations'] .branches-field {
+[data-view='generations'] .branches-field,
+[data-view='map'] .branches-field {
   @media (--phone) {
     grid-column: 1 / -1;
   }

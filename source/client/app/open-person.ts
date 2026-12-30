@@ -6,6 +6,7 @@ import { family, isKnownPerson, personOf } from '#source/client/family/family-st
 import { firstName } from '#source/client/family/names';
 import { isCanopyView, isReadingView, readingPane } from '#source/client/page/areas';
 import { selectPerson } from '#source/client/panel/person-panel';
+import { showRoute } from '#source/client/scenes/map/map-view';
 import { reachTexts } from '#source/client/texts/controls-texts';
 import { growTo, isPersonInCanopy } from '#source/client/tree/canopy';
 import { currentLayout } from '#source/client/tree/layout-store';
@@ -33,6 +34,9 @@ export function openPerson(id: string): void {
     case ViewId.LINES:
       openInCanopy(id);
       break;
+    case ViewId.MAP:
+      openInMap(id);
+      break;
   }
 }
 
@@ -46,6 +50,11 @@ export function setRootPerson(id: string): void {
   pageAction('render')(true);
   pageAction('renderPanel')();
   enterView(faces);
+}
+
+function isOutsideBranches(id: string): boolean {
+  const branches = branchesOf(id);
+  return branches != null && !branches.some((branch) => viewState.branches.includes(branch));
 }
 
 function isShown(id: string): boolean {
@@ -88,10 +97,7 @@ function openInFan(id: string): void {
 }
 
 function openInGenerations(id: string): void {
-  const branches = branchesOf(id);
-  const isOutside =
-    branches != null && !branches.some((branch) => viewState.branches.includes(branch));
-  if (isOutside) {
+  if (isOutsideBranches(id)) {
     viewState.branches = allBranchIds();
     redrawControls(false);
   } else {
@@ -101,6 +107,18 @@ function openInGenerations(id: string): void {
   readingPane()
     .querySelector(`[data-person-row="${CSS.escape(id)}"]`)
     ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function openInMap(id: string): void {
+  if (isOutsideBranches(id)) {
+    viewState.branches = allBranchIds();
+    redrawControls(false);
+  }
+  if (viewState.selectedId != null) {
+    viewState.selectedId = null;
+    pageAction('renderPanel')();
+  }
+  showRoute(id);
 }
 
 function offerReturn(id: string, before: ViewBefore): void {

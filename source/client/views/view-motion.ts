@@ -10,7 +10,7 @@ import { applyViewTransform } from '#source/client/tree/viewport';
 import { centerOf } from '#source/client/views/center';
 import { captureFaces } from '#source/client/views/faces';
 import { flyFaces } from '#source/client/views/flying-faces';
-import { isFamilyView, isFanView } from '#source/client/views/shown-view';
+import { isFamilyView, isFanView, isMapView } from '#source/client/views/shown-view';
 
 const ENTRANCE_MILLISECONDS = 1300;
 const FLIGHT_MILLISECONDS = 240;
@@ -163,7 +163,7 @@ function moveMonogram(monogram: HTMLElement, { diameter, x, y }: Face): void {
 }
 
 function settleDrawing(): void {
-  if (!isReadingView()) {
+  if (!isReadingView() && !isMapView()) {
     applyViewTransform(false);
   }
 }

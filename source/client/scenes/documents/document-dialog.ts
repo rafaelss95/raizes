@@ -195,6 +195,7 @@ function showPerson(dialog: DocumentDialog, id: string): void {
       pageAction('selectPerson')(id);
       break;
     case ViewId.LINES:
+    case ViewId.MAP:
       break;
   }
 }

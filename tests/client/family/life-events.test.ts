@@ -1,0 +1,47 @@
+import { beforeEach, expect, test } from 'vitest';
+import { setFamily } from '#source/client/family/family-store';
+import { LifeFact } from '#source/client/family/family-types';
+import { birthPlaceCount, lifeEvents } from '#source/client/family/life-events';
+import { mapFamily } from '#tests/support/map-family';
+
+beforeEach(() => {
+  setFamily(mapFamily);
+});
+
+test('puts the events of a life in order, with their dates', () => {
+  const events = lifeEvents('grandfather').map(({ date, fact, placeId, year }) => ({
+    date,
+    fact,
+    placeId,
+    year,
+  }));
+  expect(events).toStrictEqual([
+    { date: 'por volta de 1930', fact: LifeFact.BIRTH, placeId: 'island', year: 1930 },
+    { date: '06/07/1955', fact: LifeFact.MARRIAGE, placeId: 'harbor', year: 1955 },
+    { date: '04/05/1960', fact: LifeFact.LATER_MARRIAGE, placeId: 'harbor', year: 1960 },
+    { date: '05/06/1970', fact: null, placeId: 'valley', year: 1970 },
+    { date: 'antes de 03/04/1999', fact: LifeFact.DEATH, placeId: 'harbor', year: 1999 },
+    { date: '', fact: LifeFact.BURIAL, placeId: 'harbor', year: 1999 },
+  ]);
+});
+
+test('takes the birth of a child as a probable place of a deceased parent', () => {
+  const deduced = lifeEvents('grandfather').find(({ fact }) => fact == null);
+  expect(deduced).toMatchObject({ isProbable: true, label: 'Nascimento de Beto' });
+  expect(lifeEvents('father').map(({ placeId }) => placeId)).toStrictEqual(['valley']);
+});
+
+test('reads the year of a home from its label and keeps the undated birth first', () => {
+  const events = lifeEvents('grandmother').map(({ placeId, year }) => [placeId, String(year)]);
+  expect(events).toStrictEqual([
+    ['shore', 'null'],
+    ['valley', '1962'],
+  ]);
+  expect(lifeEvents('child').map(({ year }) => String(year))).toStrictEqual(['2001', 'null']);
+});
+
+test('counts the places of birth', () => {
+  expect(birthPlaceCount('child')).toBe(1);
+  expect(birthPlaceCount('aunt')).toBe(0);
+  expect(lifeEvents('stranger')).toStrictEqual([]);
+});

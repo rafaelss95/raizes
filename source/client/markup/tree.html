@@ -86,7 +86,22 @@
           <circle cx="18.500" cy="5" r="2.500" />
           <circle cx="12" cy="19" r="2.500" />
           <path d="M8 5h8M12 5v11.500" /></svg
-        >{page.linesView}
+        >{page.linesView}</button
+      ><button aria-pressed="false" data-view="map" type="button">
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="20"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.7"
+          viewBox="0 0 24 24"
+          width="20"
+        >
+          <path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z" />
+          <circle cx="12" cy="9.500" r="2.500" /></svg
+        >{page.mapView}
       </button>
     </div>
     <div
@@ -253,6 +268,123 @@
           <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
         </svg>
       </button>
+      <section
+        class="family-map"
+        data-element="family-map"
+        data-page-aria-label="{page.mapView}"
+        hidden
+      >
+        <div class="map-filters">
+          <div
+            class="map-choices"
+            data-element="map-branches"
+            data-page-aria-label="{page.mapBranches}"
+            role="group"
+          ></div>
+          <div
+            class="map-choices"
+            data-element="map-eras"
+            data-page-aria-label="{page.mapEras}"
+            role="group"
+          ></div>
+        </div>
+        <div class="map-area" data-element="map-area">
+          <canvas aria-hidden="true" data-element="map-canvas"></canvas>
+          <div class="map-pins" data-element="map-pins"></div>
+          <div
+            class="map-jumps"
+            data-element="map-jumps"
+            data-page-aria-label="{page.mapJumps}"
+            role="group"
+          ></div>
+          <div class="map-lists">
+            <button class="map-pill" data-element="map-places" type="button"></button>
+            <button class="map-pill" data-element="map-off" type="button"></button>
+          </div>
+          <div class="map-zoom">
+            <button
+              class="button button-icon"
+              data-element="map-zoom-in"
+              data-label="{page.zoomIn}"
+              data-page-aria-label="{page.zoomIn}"
+              type="button"
+            >
+              {page.plusSign}
+            </button>
+            <button
+              class="button button-icon"
+              data-element="map-zoom-out"
+              data-label="{page.zoomOut}"
+              data-page-aria-label="{page.zoomOut}"
+              type="button"
+            >
+              {page.minusSign}
+            </button>
+          </div>
+          <div class="map-empty" data-element="map-empty" hidden>
+            <p>{page.mapEmpty}</p>
+            <button data-element="map-clear" type="button">{page.mapClear}</button>
+          </div>
+          <section
+            aria-labelledby="map-sheet-title"
+            class="map-sheet"
+            data-element="map-sheet"
+            role="dialog"
+          >
+            <div class="map-sheet-head">
+              <button
+                class="map-sheet-button"
+                data-element="map-back"
+                data-label="{page.mapBack}"
+                data-page-aria-label="{page.mapBack}"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="18"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="18"
+                >
+                  <path d="M15 5l-7 7 7 7" />
+                </svg>
+              </button>
+              <div class="map-sheet-names">
+                <h2 data-element="map-sheet-title" id="map-sheet-title" tabindex="-1"></h2>
+                <p data-element="map-sheet-detail"></p>
+              </div>
+              <button class="map-see-person" data-element="map-see-person" type="button">
+                {page.mapSeePerson}
+              </button>
+              <button
+                class="map-sheet-button"
+                data-element="map-close"
+                data-label="{page.close}"
+                data-page-aria-label="{page.close}"
+                type="button"
+              >
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="18"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="18"
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+            <div class="map-sheet-list" data-element="map-sheet-list"></div>
+          </section>
+        </div>
+      </section>
       <div class="viewport" data-element="viewport">
         <div class="world" data-element="world"></div>
         <div class="fan-families" data-element="fan-families"></div>

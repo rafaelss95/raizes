@@ -33,6 +33,7 @@ export const SAMPLE_MARKUP = `
 <div class="stage">
   <div data-element="views"><button data-element="tab-tree"></button></div>
   <div data-element="reading-pane"></div>
+  <div data-element="family-map"></div>
   <div data-element="viewport">
     <div data-element="world"><div data-element="hit-card" class="card legend-hit"></div></div>
     <button data-element="focus-root-button"></button>

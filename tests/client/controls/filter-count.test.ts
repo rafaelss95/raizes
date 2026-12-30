@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { ActiveFilters } from '#source/client/controls/filter-count';
-import { Reach, ViewId } from '#source/client/app/view-state';
+import { MapEra, Reach, ViewId } from '#source/client/app/view-state';
 import { activeFilterCount } from '#source/client/controls/filter-count';
 
 const BRANCH_COUNT = 4;
@@ -9,6 +9,7 @@ const firstFilters: ActiveFilters = {
   chosenBranchCount: BRANCH_COUNT,
   hasLegendFilter: false,
   isFanFamilyChosen: false,
+  mapEra: MapEra.ALL,
   reach: Reach.DIRECT,
   view: ViewId.CANOPY,
 };
@@ -28,6 +29,12 @@ test('ignores the branches in the family view', () => {
   const filters = { ...firstFilters, chosenBranchCount: 1 };
   expect(activeFilterCount(filters)).toBe(1);
   expect(activeFilterCount({ ...filters, view: ViewId.FAMILY })).toBe(0);
+});
+
+test('counts the era only in the map', () => {
+  const filters = { ...firstFilters, mapEra: MapEra.RECENT };
+  expect(activeFilterCount(filters)).toBe(0);
+  expect(activeFilterCount({ ...filters, view: ViewId.MAP })).toBe(1);
 });
 
 test.each([{ count: 2, hasLegendFilter: true, isFanFamilyChosen: true }])(

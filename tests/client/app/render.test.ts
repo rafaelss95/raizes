@@ -9,6 +9,7 @@ test.each([
   { selector: '[data-element="world"] .card', view: ViewId.LINES },
   { selector: '[data-element="world"] .sector', view: ViewId.FAN },
   { selector: '[data-element="reading-pane"] .portrait', view: ViewId.FAMILY },
+  { selector: '[data-element="map-eras"] [data-choice="all"]', view: ViewId.MAP },
   { selector: '[data-element="reading-pane"] .generation', view: ViewId.GENERATIONS },
 ])('draws the view $view and writes it in the address', ({ selector, view }) => {
   const { history } = openWholePage();

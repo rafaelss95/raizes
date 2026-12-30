@@ -6,6 +6,7 @@ import { elementOf, isMotionReduced, isPhone } from '#source/client/page/dom';
 const DRAWER_GAP_IN_PIXELS = 12;
 const MINIMUM_TREE_HEIGHT_IN_PIXELS = 200;
 const SETTLE_TIME_IN_MILLISECONDS = 500;
+const viewsWithoutTree = new Set([ViewId.FAMILY, ViewId.GENERATIONS, ViewId.MAP]);
 const drawerMoves = { isViewTouched: false, lastMoveAt: Number.NEGATIVE_INFINITY };
 
 export function didDrawerJustMove(): boolean {
@@ -29,7 +30,7 @@ export function makeRoomForDrawer(): void {
   const treeLeft = viewport.getBoundingClientRect().left;
   reserveDrawerSpace();
   slideFrom(barLeft - views.getBoundingClientRect().left);
-  if (viewState.view === ViewId.FAMILY || viewState.view === ViewId.GENERATIONS) {
+  if (viewsWithoutTree.has(viewState.view)) {
     return;
   }
   pageAction('moveView')(treeLeft - viewport.getBoundingClientRect().left, 0, false);
@@ -97,7 +98,7 @@ function slideFrom(distance: number): void {
   if (distance === 0 || isMotionReduced()) {
     return;
   }
-  for (const id of ['views', 'reading-pane']) {
+  for (const id of ['views', 'reading-pane', 'family-map']) {
     elementOf(id, HTMLElement).animate(
       [{ transform: `translateX(${String(distance)}px)` }, { transform: 'none' }],
       { duration: 300, easing: SMOOTH_EASING },

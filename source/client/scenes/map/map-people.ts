@@ -1,0 +1,136 @@
+import type { LifeEvent } from '#source/client/family/life-events';
+import type { PlaceVisits, ShownPlaces, TravelLeg } from '#source/client/scenes/map/map-types';
+import { MapEra, viewState } from '#source/client/app/view-state';
+import { branchesOf } from '#source/client/family/branches';
+import { familySide } from '#source/client/family/family-side';
+import { family, isGuest, personOf } from '#source/client/family/family-store';
+import { FamilySide } from '#source/client/family/family-types';
+import { birthPlaceCount, lifeEvents } from '#source/client/family/life-events';
+import { placeOf } from '#source/client/scenes/journey/map-geometry';
+
+const collator = new Intl.Collator('pt-BR');
+export const eraYears = {
+  [MapEra.ALL]: [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY],
+  [MapEra.EARLY_CENTURY]: [1901, 1950],
+  [MapEra.NINETEENTH_CENTURY]: [1801, 1900],
+  [MapEra.OLDEST]: [Number.NEGATIVE_INFINITY, 1800],
+  [MapEra.RECENT]: [1951, Number.POSITIVE_INFINITY],
+} as const satisfies Record<MapEra, readonly [number, number]>;
+
+export function byName(one: string, other: string): number {
+  return collator.compare(personOf(one).name, personOf(other).name);
+}
+
+function peopleInBranches(): ReadonlyArray<string> {
+  return family().people.flatMap(({ id }) => {
+    const branches = branchesOf(id);
+    const isShown =
+      branches == null || branches.some((branch) => viewState.branches.includes(branch));
+    return isShown ? [id] : [];
+  });
+}
+
+export function peopleWithoutDate(): ReadonlyArray<string> {
+  return peopleInBranches()
+    .filter((id) => lifeEvents(id).some(({ year }) => year == null && !isInEra(year)))
+    .toSorted(byName);
+}
+
+export function peopleWithoutPlace(): ReadonlyArray<string> {
+  return peopleInBranches()
+    .filter((id) => lifeEvents(id).length === 0 && (!isGuest() || personOf(id).isDeceased === true))
+    .toSorted(byName);
+}
+
+export function personPlaces(personId: string): ShownPlaces {
+  return placesOf([personId], () => true);
+}
+
+export function shownLegs(): ReadonlyArray<TravelLeg> {
+  return peopleInBranches().flatMap((id) => travelLegs(id).filter(({ year }) => isInEra(year)));
+}
+
+export function shownPlaces(): ShownPlaces {
+  return placesOf(peopleInBranches(), ({ year }) => isInEra(year));
+}
+
+export function sideOf(personIds: Iterable<string>): FamilySide | null {
+  const sides = new Set([...personIds].map((id) => familySide(id)));
+  const [only = null] = sides;
+  return sides.size === 1 ? only : null;
+}
+
+export function sideColor(side: FamilySide | null): string {
+  switch (side) {
+    case FamilySide.FATHER:
+      return '--father-side';
+    case FamilySide.MOTHER:
+      return '--mother-side';
+    case null:
+      return '--neutral';
+  }
+}
+
+export function travelLegs(personId: string): ReadonlyArray<TravelLeg> {
+  const events = birthPlaceCount(personId) > 1 ? [] : lifeEvents(personId);
+  return events.flatMap((arrival, index): ReadonlyArray<TravelLeg> => {
+    const departure = events[index - 1];
+    const isMove =
+      departure != null &&
+      departure.placeId !== arrival.placeId &&
+      placeOf(departure.placeId).area == null &&
+      placeOf(arrival.placeId).area == null;
+    return isMove
+      ? [
+          {
+            from: departure.placeId,
+            isProbable: departure.isProbable || arrival.isProbable,
+            personId,
+            to: arrival.placeId,
+            year: arrival.year,
+          },
+        ]
+      : [];
+  });
+}
+
+export function travelStops(personId: string): ReadonlyArray<TravelStop> {
+  const stops: TravelStop[] = [];
+  for (const event of lifeEvents(personId)) {
+    const last = stops.at(-1);
+    const isStaying = last?.placeId === event.placeId;
+    const events = isStaying ? [last.events, event].flat() : [event];
+    stops.splice(isStaying ? -1 : stops.length, 1, { events, placeId: event.placeId });
+  }
+  return stops;
+}
+
+function isInEra(year: number | null): boolean {
+  const [first, last] = eraYears[viewState.mapEra];
+  return year == null ? first === -last : year >= first && year <= last;
+}
+
+function placesOf(
+  personIds: ReadonlyArray<string>,
+  isShown: (event: LifeEvent) => boolean,
+): ShownPlaces {
+  const places = new Map<string, Map<string, ReadonlyArray<LifeEvent>>>();
+  for (const personId of personIds) {
+    for (const event of lifeEvents(personId)) {
+      if (!isShown(event)) {
+        continue;
+      }
+      const visits = places.get(event.placeId) ?? new Map<string, ReadonlyArray<LifeEvent>>();
+      visits.set(personId, [visits.get(personId) ?? [], event].flat());
+      places.set(event.placeId, visits);
+    }
+  }
+  return new Map(
+    [...places].map(([placeId, visits]): readonly [string, PlaceVisits] => [
+      placeId,
+      { isProbable: [...visits.values()].flat().every(({ isProbable }) => isProbable), visits },
+    ]),
+  );
+}
+
+export type TravelStop = { events: ReadonlyArray<LifeEvent>; placeId: string };
