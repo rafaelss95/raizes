@@ -1,5 +1,5 @@
 import type { Sheet } from '#source/client/scenes/book-film/sheets';
-import { family, personOf } from '#source/client/family/family-store';
+import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { initials, nameWithSurname } from '#source/client/family/names';
 import { seededNoise } from '#source/client/motion/seeded-noise';
 import { bookPage } from '#source/client/scenes/book-film/book-volume';
@@ -33,7 +33,7 @@ export function samplePages(part: BookPart, look: SampleLook): SamplePages {
     case BookPart.PEOPLE: {
       const { father, mother } = personOf(look.rootId);
       drawPerson(left, look.rootId);
-      drawPerson(right, father ?? mother ?? look.rootId);
+      drawPerson(right, [father, mother].find((id) => isKnownPerson(id)) ?? look.rootId);
       break;
     }
     case BookPart.TREE:
