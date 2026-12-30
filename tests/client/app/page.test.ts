@@ -93,9 +93,9 @@ test('follows the back button to the person and the view before', () => {
 test.each([
   ['dates', 'dates-modal'],
   ['document=book', 'document'],
-  ['hypotheses', 'hypotheses-modal'],
   ['journey', 'journey'],
   ['kinship=child,aunt', 'kinship-modal'],
+  ['mysteries', 'mysteries-modal'],
   ['opening', 'opening'],
   ['sources', 'sources-modal'],
   ['suggestion=aunt', 'suggestion-modal'],

@@ -1,6 +1,5 @@
 import type { Environment } from '#source/infrastructure/cloudflare';
 import type { JsonRecord } from '#source/infrastructure/json-values';
-import researchText from '#data/research-panel.txt';
 import { copy, messageTooLongText } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { attachmentsFrom } from '#source/infrastructure/attachments';
@@ -20,7 +19,7 @@ export async function listResearch(environment: Environment): Promise<Response> 
     const find = parsedJson(text);
     return isRecord(find) ? [find] : [];
   });
-  return successResponse({ branches: researchBranches(), finds });
+  return successResponse({ finds });
 }
 
 export async function receiveFind(
@@ -29,9 +28,6 @@ export async function receiveFind(
   branchId: string,
   email: string,
 ): Promise<Response> {
-  if (!researchBranches().some((branch) => valueAt(branch, 'id') === branchId)) {
-    throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.researchBranchNotFound);
-  }
   const body = await sentBody(request);
   const files = attachmentsFrom(valueAt(body, wireFields.files));
   const message = cleanText(valueAt(body, wireFields.message), MAXIMUM_FIND_LENGTH + 1);
@@ -53,9 +49,4 @@ export async function receiveFind(
     JSON.stringify(find),
   );
   return successResponse({ find });
-}
-
-function researchBranches(): ReadonlyArray<unknown> {
-  const branches = valueAt(parsedJson(researchText), 'branches');
-  return Array.isArray(branches) ? (branches as ReadonlyArray<unknown>) : [];
 }

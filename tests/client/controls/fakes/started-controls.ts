@@ -8,8 +8,10 @@ import { loadStartPerson } from '#source/client/app/start-person';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { startControls } from '#source/client/controls/start-controls';
 import { setFamily } from '#source/client/family/family-store';
+import { startMysteries } from '#source/client/mysteries/mysteries-dialog';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
+import { sampleHypotheses } from '#tests/support/sample-hypotheses';
 
 enum StubbedName {
   CLEAR_FAN_FAMILY = 'clearFanFamily',
@@ -43,12 +45,13 @@ export function startSampleControls({
   ...look
 }: SampleLook = {}): StubbedActions {
   showControlsPage(look);
-  setFamily(sampleFamily);
+  setFamily({ ...sampleFamily, hypotheses: sampleHypotheses });
   resetViewState(hostname, linkedPersonId);
   watchWindows(vi.fn<() => void>());
   const actions = stubbedActions();
   registerPageActions(actions);
   startControls();
+  startMysteries();
   return actions;
 }
 

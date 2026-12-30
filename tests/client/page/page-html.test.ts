@@ -12,10 +12,6 @@ const JSON_END = '</script>';
 const family: Family = {
   ...sampleFamily,
   description: 'The "Lago" & others',
-  hypotheses: [
-    { badge: 'A', bodyHtml: '<p>Body</p>', branch: 'Lago', id: 'one', isClue: true, title: 'One' },
-    { badge: 'B', bodyHtml: '', branch: 'Bosque', id: 'two', isClue: false, title: 'Second' },
-  ],
   sourceGroups: [
     { items: [{ detail: '1901', text: 'Book' }, { text: 'Letter' }], title: 'Papers' },
   ],
@@ -79,11 +75,4 @@ test('lists the branches by name and each side in its own place', () => {
   );
   expect(filled('{family.fatherBranches}|{family.motherBranches}')).toBe('Lago|Bosque');
   expect(filled('{family.branchTooltips}')).toContain('<b>Lago:</b> Beto side');
-});
-
-test('tells a clue from what is still to check', () => {
-  const [clue = '', check = ''] = filled('{family.hypotheses}').split('Second');
-  expect(clue).toContain('badge warning');
-  expect(clue).toContain('<p>Body</p>');
-  expect(check).not.toContain('badge warning');
 });

@@ -14,7 +14,6 @@
     "node": ">=22.23.5 <23"
   },
   "imports": {
-    "#data/*": "./data/*",
     "#scripts/*": "./scripts/*",
     "#source/*": "./source/*",
     "#tests/*": "./tests/*"

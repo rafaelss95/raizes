@@ -102,6 +102,7 @@ export type Hypothesis = {
   branch: string;
   id: string;
   isClue: boolean;
+  personIds?: ReadonlyArray<string>;
   title: string;
 };
 
@@ -147,6 +148,7 @@ export type Person = {
   places?: ReadonlyArray<PersonPlace>;
   proof: Proof;
   registry?: string;
+  researchIds?: ReadonlyArray<string>;
   searchNames?: ReadonlyArray<string>;
   sex?: Sex;
   shortBirth: string;
@@ -169,6 +171,7 @@ export type Place = {
   insideOf?: string;
   name: string;
   position: readonly [number, number];
+  records?: string;
   state?: string;
   toText?: string;
 };

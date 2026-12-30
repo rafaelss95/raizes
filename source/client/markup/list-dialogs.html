@@ -1,71 +1,4 @@
 <div
-  aria-labelledby="hypotheses-title"
-  aria-modal="true"
-  class="hypotheses-modal list-dialog suggestion-modal"
-  data-element="hypotheses-modal"
-  hidden
-  id="hypotheses-modal"
-  role="dialog"
-  tabindex="-1"
->
-  <div class="list-box suggestion-box">
-    <div class="dialog-head">
-      <span class="title-with-help"
-        ><h2 id="hypotheses-title">{page.hypotheses}</h2>
-        <button
-          aria-describedby="tooltip-labels"
-          aria-expanded="false"
-          class="help-button"
-          data-label="{page.labelsHelp}"
-          data-page-aria-label="{page.labelsHelp}"
-          data-tooltip="labels"
-          type="button"
-        >
-          {page.questionMark}
-        </button></span
-      >
-      <div
-        class="rich-tooltip"
-        data-element="tooltip-labels"
-        hidden
-        id="tooltip-labels"
-        role="tooltip"
-      >
-        <ul>
-          <li><b>{page.toCheckTerm}</b> {page.toCheckTooltip}</li>
-          <li><b>{page.clueTerm}</b> {page.clueTooltip}</li>
-        </ul>
-      </div>
-      <button
-        class="button button-icon dialog-close"
-        data-close="hypotheses-modal"
-        data-label="{page.close}"
-        data-page-aria-label="{page.close}"
-        type="button"
-      >
-        <svg
-          aria-hidden="true"
-          fill="none"
-          height="18"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-          width="18"
-        >
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-      </button>
-    </div>
-    <div class="dialog-body">
-      <div class="dialog-section section">
-        <p class="review-hint" data-family-only>{page.hypothesesHint}</p>
-        {family.hypotheses}
-      </div>
-    </div>
-  </div>
-</div>
-<div
   aria-labelledby="sources-title"
   aria-modal="true"
   class="family-dialog list-dialog sources-modal steady-modal suggestion-modal"
@@ -270,16 +203,16 @@
 </div>
 <div
   aria-modal="true"
-  class="family-dialog list-dialog research-modal steady-modal suggestion-modal"
-  data-element="research-modal"
-  data-page-aria-label="{page.researchPanel}"
+  class="family-dialog list-dialog mysteries-modal steady-modal suggestion-modal"
+  data-element="mysteries-modal"
+  data-page-aria-label="{page.mysteries}"
   hidden
   role="dialog"
   tabindex="-1"
 >
   <div class="list-box suggestion-box">
     <div class="dialog-head">
-      <div class="suggestions-head" data-element="research-head"></div>
+      <div class="suggestions-head" data-element="mysteries-head"></div>
       <button
         class="button button-icon dialog-close"
         data-dismiss
@@ -301,9 +234,9 @@
         </svg>
       </button>
     </div>
-    <div class="sheet-tabs" data-element="research-tabs"></div>
-    <div aria-live="polite" class="dialog-body" data-element="research-body"></div>
-    <div class="suggestions-foot" data-element="research-foot"></div>
+    <div class="sheet-tabs" data-element="mysteries-tabs"></div>
+    <div aria-live="polite" class="dialog-body" data-element="mysteries-body"></div>
+    <div class="suggestions-foot" data-element="mysteries-foot"></div>
   </div>
 </div>
 <div

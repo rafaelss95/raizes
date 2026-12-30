@@ -17,11 +17,11 @@ import { familyOrNull } from '#source/client/family/family-file';
 import { isGuest, setFamily } from '#source/client/family/family-store';
 import { startKinshipDialog } from '#source/client/kinship-dialog/kinship-dialog';
 import { startFallingLeaves } from '#source/client/motion/falling-leaves';
+import { startMysteries } from '#source/client/mysteries/mysteries-dialog';
 import { startNotifications } from '#source/client/notifications/notifications-dialog';
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import { renderPanel, selectPerson, startPersonPanel } from '#source/client/panel/person-panel';
-import { startResearch } from '#source/client/research-panel/research-dialog';
 import { startBook } from '#source/client/scenes/book/book-dialog';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
 import { startJourney } from '#source/client/scenes/journey/journey-dialog';
@@ -173,7 +173,7 @@ export function startPage(linkedPersonId: string | null = null): void {
   startKinshipDialog();
   startDates();
   startBook();
-  startResearch();
+  startMysteries();
   if (!isGuest()) {
     startNotifications();
   }

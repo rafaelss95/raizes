@@ -10,18 +10,9 @@ import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
 import { elementOf } from '#source/client/page/dom';
 import { drawSources } from '#source/client/sources/sources-dialog';
 
-const HYPOTHESES_DIALOG_ID = 'hypotheses-modal';
 const SOURCES_DIALOG_ID = 'sources-modal';
-const windowNames = new Map([
-  [HYPOTHESES_DIALOG_ID, WindowName.HYPOTHESES],
-  [SOURCES_DIALOG_ID, WindowName.SOURCES],
-]);
+const windowNames = new Map([[SOURCES_DIALOG_ID, WindowName.SOURCES]]);
 const openers = new Map<string, HTMLElement>();
-
-export function hideHypotheses(): void {
-  elementOf(HYPOTHESES_DIALOG_ID, HTMLElement).hidden = true;
-  closedWindow(WindowName.HYPOTHESES);
-}
 
 export function openListDialog(id: string): void {
   const dialog = elementOf(id, HTMLElement);
@@ -29,20 +20,13 @@ export function openListDialog(id: string): void {
     drawSources();
   }
   dialog.hidden = false;
-  openedWindow(windowNames.get(id) ?? WindowName.HYPOTHESES);
+  openedWindow(windowNames.get(id) ?? WindowName.SOURCES);
   dialog.querySelector('.dialog-body')?.scrollTo(0, 0);
   syncScrollLock();
   focusDialog(dialog, openers.get(id));
 }
 
-export function returnToHypotheses(): void {
-  elementOf(HYPOTHESES_DIALOG_ID, HTMLElement).hidden = false;
-  openedWindow(WindowName.HYPOTHESES);
-  syncScrollLock();
-}
-
 export function startListDialogs(): void {
-  listenToOpener('hypotheses-button', HYPOTHESES_DIALOG_ID);
   listenToOpener('sources-button', SOURCES_DIALOG_ID);
   for (const [id, name] of windowNames) {
     const dialog = elementOf(id, HTMLElement);
@@ -80,7 +64,7 @@ function closeListDialog(id: string): void {
     return;
   }
   dialog.hidden = true;
-  closedWindow(windowNames.get(id) ?? WindowName.HYPOTHESES);
+  closedWindow(windowNames.get(id) ?? WindowName.SOURCES);
   syncScrollLock();
   returnFocus(dialog);
 }

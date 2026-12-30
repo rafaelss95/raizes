@@ -35,6 +35,11 @@ export function collectFacts(): ReadonlyArray<Fact> {
     );
 }
 
+export function placeIn(text: string): string {
+  const [, place = ''] = PLACE_PATTERN.exec(text.replace(MONTH_START_PATTERN, '')) ?? [];
+  return place.trim();
+}
+
 export function readFactDate(text = '', card = ''): FactDate | null {
   return writtenFactDate(text) ?? cardFactDate(card);
 }
@@ -137,11 +142,6 @@ function personFacts(person: Person): ReadonlyArray<Fact> {
     factOf(FactKind.BAPTISM, readFactDate(baptism), [id]),
     factOf(FactKind.DEATH, deathDate, [id], age),
   ].flat();
-}
-
-function placeIn(text: string): string {
-  const [, place = ''] = PLACE_PATTERN.exec(text.replace(MONTH_START_PATTERN, '')) ?? [];
-  return place.trim();
 }
 
 function writtenFactDate(text: string): FactDate | null {

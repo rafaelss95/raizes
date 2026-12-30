@@ -1,3 +1,5 @@
+import { mysteriesTexts } from '#source/client/texts/mysteries-texts';
+
 export const pageCopy = {
   aboutWhom: 'Sobre quem é',
   access: 'Acesso ao sistema',
@@ -19,8 +21,6 @@ export const pageCopy = {
   changeName: 'Trocar nome',
   clearSearch: 'Limpar busca',
   close: 'Fechar',
-  clueTerm: 'Pista:',
-  clueTooltip: 'ainda não sabemos se é verdade, por isso fica fora da árvore',
   copyLink: 'Copiar link',
   createAnotherBook: 'Criar outro livro',
   createBook: 'Criar PDF',
@@ -37,15 +37,12 @@ export const pageCopy = {
   filters: 'Filtros',
   fullScreen: 'Tela cheia',
   generationsView: 'Gerações',
-  hypotheses: 'Hipóteses',
-  hypothesesHint: 'Toque em uma delas para revisar.',
   hypothesisAction: 'O que fazer com esta hipótese',
   hypothesisDetails: 'Detalhes ou correção (opcional)',
   hypothesisExample: ({ exampleYear }: PageValues): string =>
     `Ex.: Confirmado por uma tia, nasceu no interior por volta de ${String(exampleYear)}`,
   journey: 'Viagem',
   kinship: 'Parentesco',
-  labelsHelp: 'Ajuda: etiquetas',
   legend: 'Legenda',
   legendDashedLine: ({ indexedYear }: PageValues): string =>
     `Linha tracejada: vínculo só da indexação de ${indexedYear} (imagem restrita)`,
@@ -66,6 +63,7 @@ export const pageCopy = {
   minusSign: '−',
   modernText: 'Em português de hoje',
   mouseHint: 'Clique com o botão direito para mais opções.',
+  mysteries: mysteriesTexts.title,
   name: 'Nome',
   nameExample: 'Ex.: Ana Moreira',
   noFilters: 'Não há filtros nesta visualização.',
@@ -89,7 +87,6 @@ export const pageCopy = {
   reachSiblingsTooltip: 'inclui irmãos, tios e companheiros diretos',
   reachTooltip: 'Controla quantos parentes aparecem:',
   rejectHypothesis: 'Descartar (não procede)',
-  researchPanel: 'O que falta descobrir',
   reset: 'Restaurar',
   reviewAfter: 'conferir. Nada muda na árvore automaticamente.',
   reviewBefore: 'Sua revisão vai para o',
@@ -121,8 +118,6 @@ export const pageCopy = {
   suggestions: 'Sugestões',
   switchTheme: 'Alternar tema',
   timeline: 'Linha do tempo',
-  toCheckTerm: 'A conferir:',
-  toCheckTooltip: 'já está na árvore, mas falta ver o documento',
   touchHint: 'Segure o cartão para mais opções.',
   tree3D: ({ dimensionCount }: PageValues): string => `Árvore em ${String(dimensionCount)}D`,
   tree3DHint: 'Arraste para girar. Toque em alguém para voar até lá.',

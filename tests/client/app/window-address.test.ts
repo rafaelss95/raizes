@@ -14,8 +14,9 @@ beforeEach(() => {
 test.each([
   ['?documents', 'sources:'],
   ['?documents&sources', 'sources:'],
-  ['?research', 'research:'],
-  ['?research=north-side', 'research:north-side'],
+  ['?hypotheses', 'mysteries:'],
+  ['?mysteries=gil', 'mysteries:gil'],
+  ['?research=north-side', 'mysteries:north-side'],
   ['?suggestion', 'suggestion:'],
   ['?suggestion=aunt', 'suggestion:aunt'],
   ['?tree-3d=aunt', 'tree-3d:aunt'],
@@ -27,7 +28,7 @@ test.each([
   expect(openIn(search)).toStrictEqual([opened]);
 });
 
-test.each(['?access', '?suggestion', '?book', '?research', '?suggestions'])(
+test.each(['?access', '?suggestion', '?book', '?hypothesis', '?suggestions'])(
   'opens nothing of the family for a guest in %s',
   (search) => {
     setFamily({ ...sceneFamily, isGuest: true });
@@ -40,7 +41,7 @@ test.each([
   '?document',
   '?document=stranger',
   '?hypothesis=stranger',
-  '?research=<b>north</b>',
+  '?mysteries=<b>north</b>',
   '?suggestion=stranger',
   '?suggestion=%E0%A4%A',
   '?tree-3d=<b>aunt</b>',
