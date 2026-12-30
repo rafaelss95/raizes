@@ -3,6 +3,10 @@ import { defineConfig } from 'vitest/config';
 
 const COVERAGE_MINIMUM_IN_PERCENT = 90;
 const importAliases = [
+  {
+    find: 'cloudflare:sockets',
+    replacement: fileURLToPath(new URL('tests/support/mail-server.ts', import.meta.url)),
+  },
   { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
   { find: /^#tests\//u, replacement: fileURLToPath(new URL('tests/', import.meta.url)) },
 ];

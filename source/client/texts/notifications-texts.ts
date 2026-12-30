@@ -2,6 +2,9 @@ import { NotificationKind } from '#source/infrastructure/wire-format';
 
 const MAXIMUM_BADGE_COUNT = 99;
 export const notificationsTexts = {
+  emailOff: 'Você não recebe mais o resumo por e-mail.',
+  emailOn: 'Você vai receber o resumo por e-mail quando houver novidade.',
+  emailTested: 'Teste enviado para o seu e-mail.',
   empty: 'Nenhuma notificação ainda.',
   emptyHint: 'As novidades da árvore e as respostas às suas sugestões aparecem aqui.',
   loading: 'Carregando…',

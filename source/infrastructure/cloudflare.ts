@@ -8,6 +8,9 @@ export type Environment = {
   ASSETS: AssetServer;
   AUTHENTICATION_MODE?: string;
   DEVELOPMENT_EMAIL?: string;
+  EMAIL_APP_PASSWORD?: string;
+  EMAIL_SENDER?: string;
+  SITE_ADDRESS?: string;
   SUGESTOES: KeyValueStore;
 };
 
