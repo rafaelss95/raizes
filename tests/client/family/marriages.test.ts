@@ -121,6 +121,15 @@ test.each([
   expect(marriagesOf(personOf('grandfather')).at(-1)?.end).toBe(end);
 });
 
+test.each([
+  [RelationshipKind.FORMER_SPOUSE, marriageListTexts.endedBySeparation],
+  [RelationshipKind.SPOUSE, marriageListTexts.unknownEnd],
+])('tells how a marriage with no written end finished outside the tree: %s', (kind, end) => {
+  const outside = { kind, name: 'Zulmira Vale' };
+  setFamily(familyWith({ grandfather: { relationships: [outside, spouseOf('grandmother')] } }));
+  expect(marriagesOf(personOf('grandfather')).at(0)?.end).toBe(end);
+});
+
 test('tells no children only when the record says so', () => {
   const unlistedChildless = { ...unlisted, isChildless: true };
   setFamily(

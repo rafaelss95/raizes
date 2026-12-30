@@ -112,6 +112,11 @@ function isClosedToGuest(ids: ReadonlyArray<string>): boolean {
   return isGuest() && ids.some((id) => personOf(id).isDeceased !== true);
 }
 
+function outsideEnd({ kind }: RelationshipOutsideTree): string {
+  const isSeparated = kind === RelationshipKind.FORMER_SPOUSE;
+  return isSeparated ? marriageListTexts.endedBySeparation : marriageListTexts.unknownEnd;
+}
+
 function partnerMarriage(
   person: Person,
   partnerId: string,
@@ -154,7 +159,7 @@ function toldMarriage(id: string, partnerId: string): PlacedMarriage {
 }
 
 function outsideMarriage(relationship: RelationshipOutsideTree): UnlabeledMarriage {
-  const { date = '', documentIds = [], end = marriageListTexts.unknownEnd, name } = relationship;
+  const { date = '', documentIds = [], end = outsideEnd(relationship), name } = relationship;
   const { isChildless = false, kind, note = null, otherChildren = [] } = relationship;
   const { place, proof = null } = relationship;
   const { marriage: label } = panelCopy;

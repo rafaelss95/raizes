@@ -11,7 +11,7 @@ import {
   gedcomText,
 } from '#source/client/export/gedcom-lines';
 import { family, personOf } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
+import { Proof, RelationshipKind } from '#source/client/family/family-types';
 import { marriagesOutsideTree } from '#source/client/family/marriages';
 import {
   areCompanions,
@@ -107,6 +107,10 @@ function coupleNotes([one, other]: ReadonlyArray<string>): ReadonlyArray<string>
   ].flat();
 }
 
+function isUnion({ kind }: RelationshipOutsideTree): boolean {
+  return kind === RelationshipKind.COMPANION;
+}
+
 function isWoman(id: string): boolean {
   const { people } = family();
   return isFemale(id) || people.some(({ mother }) => mother === id);
@@ -140,7 +144,9 @@ function recordNodes(
     cited.map((document) => sources.documentCitation(document, proof)),
     gedcomText('NOTE', certaintyText(proof)),
   ].flat();
-  return [gedcomNode('MARR', '', children)];
+  return isUnion(record)
+    ? [gedcomNode('EVEN', '', [gedcomNode('TYPE', exportTexts.union), ...children])]
+    : [gedcomNode('MARR', '', children)];
 }
 
 function recordNotes(
@@ -148,7 +154,14 @@ function recordNotes(
   record: Couple['record'],
 ): ReadonlyArray<string> {
   if (record != null) {
-    return [`${labeledText(exportTexts.partnerName, record.name)}.`, writtenNotes(record)].flat();
+    const isFormer = record.kind === RelationshipKind.FORMER_SPOUSE;
+    const label = isUnion(record) ? exportTexts.outsideUnion : exportTexts.partnerName;
+    return [
+      `${labeledText(label, record.name)}.`,
+      isUnion(record) ? exportTexts.partners : [],
+      isFormer ? exportTexts.formerCouple : [],
+      writtenNotes(record),
+    ].flat();
   }
   return partners.flatMap((id) =>
     personOf(id).relationships.flatMap((own) =>

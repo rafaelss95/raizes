@@ -196,6 +196,19 @@ test('writes the marriage with someone who has no page', () => {
   expect(recordOf(records, `${exportTexts.partnerName}: Z.`)).toContain('1 WIFE');
 });
 
+test('writes a union outside the tree as an event, not as a marriage', () => {
+  const relationships = [
+    { date: '1948', kind: RelationshipKind.COMPANION, name: 'Zilda Lago' },
+    { kind: RelationshipKind.FORMER_SPOUSE, name: 'Yara Lago' },
+  ];
+  const records = recordsWith({ grandfather: { relationships } });
+  const union = recordOf(records, `${exportTexts.outsideUnion}: Zilda Lago.`);
+  expect(union).toContain(`1 EVEN\n2 TYPE ${exportTexts.union}\n2 DATE 1948`);
+  expect(union).toContain(`1 NOTE ${exportTexts.partners}`);
+  expect(union).not.toContain('MARR');
+  expect(recordOf(records, 'Yara Lago')).toContain(`1 NOTE ${exportTexts.formerCouple}`);
+});
+
 test('keeps in a note a marriage that belongs to no known couple', () => {
   const text = '07/08/1960, Vale';
   const details = [{ fact: LifeFact.LATER_MARRIAGE, label: 'Casamento', text }];

@@ -30,6 +30,7 @@ export const exportTexts = {
   isOccupation: (label: string): boolean => label.startsWith('Profiss'),
   modernText: 'Em português de hoje',
   otherPlace: 'Também neste lugar',
+  outsideUnion: 'União com quem não tem ficha na árvore',
   partnerName: 'Casamento com quem não tem ficha na árvore',
   partners: 'União, não casamento.',
   placeholderName: 'O nome ainda está por confirmar.',
@@ -40,6 +41,7 @@ export const exportTexts = {
   siblings: 'Irmãos, com pais ainda por confirmar',
   site: 'Raízes',
   undisclosedMother: 'Mãe: não informada.',
+  union: 'União',
   unknownProof: 'sem classificação no site',
 };
 

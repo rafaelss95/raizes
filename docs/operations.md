@@ -177,7 +177,7 @@ The sheet also lists what is still to confirm about a person: a date, a full nam
 
 A guest does not see the level of a link whose child is alive.
 
-The years of a card follow one pattern in every view. Someone alive has the year of the birth, as in "n. 1969". Someone who has died always has a cross before the death, and "?" stands for the year still to be found: "1965 – † 2022", "~1805 – † ?", "? – † 2026".
+The years of a card follow one pattern in every view. Someone alive has the year of the birth and an open dash, as in "1969 –". Someone who has died always has a cross, and a year still to be found stays out: "1965 – † 2022", "~1805 – †", "† 2026".
 
 With neither year, the card shows the oldest baptism, marriage, or document that names the person, such as "† Citado em 1796". `source/client/family/known-year.ts` reads that year, and leaves out the documents that are only a clue. It is not a fact of the life of the person, so the dates, the journey, and the GEDCOM file do not use it.
 

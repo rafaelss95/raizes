@@ -2,7 +2,7 @@ import type { Sentences } from '#source/client/stories/person-sentences';
 import type { StoryFact } from '#source/client/stories/story-facts';
 import type { StoryVoice } from '#source/client/stories/story-voice';
 import { isGuest, personOf } from '#source/client/family/family-store';
-import { LifeFact, Proof } from '#source/client/family/family-types';
+import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
 import { firmLevel, LinkLevel, parentageLevel } from '#source/client/family/link-level';
 import { marriagesOutsideTree } from '#source/client/family/marriages';
 import { byGender, childIds, partnerIds } from '#source/client/family/relatives';
@@ -10,7 +10,11 @@ import { adverbOf, asideOf, whereText } from '#source/client/stories/life-senten
 import { ageAt, factOf, occupationsOf } from '#source/client/stories/story-facts';
 import { fullName, shortName, shortNames, subjectOf } from '#source/client/stories/story-names';
 import { nextOf } from '#source/client/stories/story-voice';
-import { otherMarriagesText, otherMarriageText } from '#source/client/texts/marriage-list-texts';
+import {
+  otherMarriagesText,
+  otherMarriageText,
+  unionsText,
+} from '#source/client/texts/marriage-list-texts';
 import { marriagePhrases, settledText } from '#source/client/texts/marriage-texts';
 import { listedText, storiesTexts, whenText } from '#source/client/texts/stories-texts';
 
@@ -70,10 +74,17 @@ export function laterMarriageSentences(id: string, voice: StoryVoice): Sentences
 }
 
 export function otherMarriageSentences(id: string): Sentences {
-  const marriages = marriagesOutsideTree(personOf(id)).map(({ date = '', name, proof }) =>
-    otherMarriageText(name, whenText(date), proof === Proof.PROBABLE),
-  );
-  return marriages.length === 0 ? [] : [otherMarriagesText(shortName(id), marriages)];
+  const told = marriagesOutsideTree(personOf(id)).map(({ date = '', kind, name, proof }) => ({
+    isUnion: kind === RelationshipKind.COMPANION,
+    text: otherMarriageText(name, whenText(date), proof === Proof.PROBABLE),
+  }));
+  const textsOf = (isWanted: boolean): ReadonlyArray<string> =>
+    told.flatMap(({ isUnion, text }) => (isUnion === isWanted ? [text] : []));
+  const [marriages, unions] = [textsOf(false), textsOf(true)];
+  return [
+    marriages.length === 0 ? [] : otherMarriagesText(shortName(id), marriages),
+    unions.length === 0 ? [] : unionsText(shortName(id), unions),
+  ].flat();
 }
 
 export function coupleMarriage(id: string, partnerId: string): CoupleMarriage | null {

@@ -22,11 +22,13 @@ function yearsIn(person: Person, form: CardForm): string {
   const birthDate = person.shortBirth.replace(cardCopy.birthPrefix, '');
   const birth = yearOf(birthDate);
   if (person.isDeceased !== true) {
-    return birthDate.length === 0 ? form.withoutDate : cardCopy.birth(birth ?? birthDate);
+    return birthDate.length === 0 ? form.withoutDate : form.living(birth ?? birthDate);
   }
   const death = yearOf(person.shortDeath ?? '');
-  if (birth != null || death != null) {
-    return form.lifespan(birth ?? cardCopy.unknownYear, death ?? cardCopy.unknownYear);
+  if (birth != null) {
+    return form.lifespan(birth, death ?? '');
+  } else if (death != null) {
+    return form.deathOnly(death);
   }
   const citation = knownYear(person);
   return citation == null

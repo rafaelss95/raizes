@@ -50,6 +50,11 @@ export function otherMarriageText(name: string, when: string, isProbable: boolea
   return `com ${name}${date}${isProbable ? ` (${marriageListTexts.probable})` : ''}`;
 }
 
+export function unionsText(name: string, unions: ReadonlyArray<string>): string {
+  const start = unions.length === 1 ? 'uma união' : 'mais de uma união';
+  return `${name} teve ${start}, sem casamento: ${unions.join('; ')}.`;
+}
+
 export function withYear(label: string, year: number | null, isProbable: boolean): string {
   const text = year == null ? label : `${label}, ${year}`;
   return year != null && isProbable ? `${text} (${marriageListTexts.probable})` : text;

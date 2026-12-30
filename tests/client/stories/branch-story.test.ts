@@ -92,6 +92,13 @@ test('tells the marriages with who has no page', () => {
   expect(text).toContain('Abel teve outro casamento: com Xenia Vale.');
 });
 
+test('does not call a union a marriage', () => {
+  const union = { kind: RelationshipKind.COMPANION, name: 'Xenia Vale' };
+  setFamily(storyFamilyWith({ founder: { relationships: [union] } }));
+  const text = wholeText();
+  expect(text).toContain('Abel teve uma união, sem casamento: com Xenia Vale.');
+});
+
 test('says that a part depends on a weak link below it', () => {
   setFamily(storyFamilyWith({ heir: { parentageProof: Proof.PROBABLE } }));
   expect(partsOf('lago').map(({ warnings }) => warnings)).toMatchInlineSnapshot(`
