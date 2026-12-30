@@ -1,6 +1,6 @@
 import { readAddress, startAddress } from '#source/client/app/address';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
-import { openPerson, runSearch, setRootPerson } from '#source/client/app/open-person';
+import { openPerson, setRootPerson } from '#source/client/app/open-person';
 import { showWindows } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { addressOf, addressState, shownAddress } from '#source/client/app/page-address';
@@ -127,7 +127,6 @@ function registerActions(): void {
     redrawWithMotion,
     render,
     renderPanel,
-    runSearch,
     selectPerson,
     setRootPerson,
     switchView,

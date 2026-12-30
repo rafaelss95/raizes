@@ -1,10 +1,7 @@
 export const SAMPLE_MARKUP = `
 <header>
-  <div data-element="header-search">
-    <input data-element="search"/><button data-element="search-clear" hidden></button>
-  </div>
-  <button data-element="search-toggle"></button>
-  <div data-element="search-results" hidden></div>
+  <button data-element="search-trigger"><kbd data-element="search-shortcut"></kbd></button>
+  <button data-element="search-button"></button>
   <div data-element="bell">
     <button data-element="notifications-button"><span data-element="notifications-badge" hidden></span></button>
     <div data-element="notifications-panel" hidden>
@@ -75,6 +72,11 @@ export const SAMPLE_MARKUP = `
 <div data-element="toast" hidden></div>
 <button data-element="suggestion-button"></button>
 <button data-element="sources-button"></button>
+<div data-element="search-modal" hidden>
+  <input data-element="search"/><button data-element="search-clear" hidden></button>
+  <button data-element="search-close" data-dismiss></button>
+  <div data-element="search-results"></div>
+</div>
 <div data-element="document" hidden></div>
 <div data-element="dates-modal" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>

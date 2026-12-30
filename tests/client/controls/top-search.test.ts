@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { viewState } from '#source/client/app/view-state';
+import type { ControlElement } from '#tests/client/controls/fakes/control-element';
+import { openedWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { controlsCopy } from '#source/client/texts/controls-texts';
 import {
   controlMatching,
@@ -10,103 +11,111 @@ import {
 } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
-import { passTime } from '#tests/client/scenes/fakes/fake-page';
+import { sampleFamily } from '#tests/support/sample-family';
 
-const ENTER_COUNT = 2;
-const TYPING_PAUSE_IN_MILLISECONDS = 250;
+function chosenId(): string | undefined {
+  return foundPeople().find((result) => result.getAttribute('aria-selected') === 'true')?.dataset
+    .result;
+}
+
+function field(): ControlElement {
+  return controlOf('search');
+}
 
 function foundPeople(): ReadonlyArray<FakeElement> {
   return controlsMatching('[data-element="search-results"] .search-result');
 }
 
-async function typeSearch(text: string): Promise<void> {
-  controlOf('search').value = text;
-  controlOf('search').fire('input');
-  await passTime(TYPING_PAUSE_IN_MILLISECONDS);
+function typeSearch(text: string): void {
+  field().value = text;
+  field().fire('input');
 }
 
-test('lists people while typing and opens the chosen one', async () => {
-  const { openPerson } = startSampleControls();
-  await typeSearch('lago');
-  expect(controlOf('search-results').hidden).toBe(false);
-  expect(controlOf('search-clear').hidden).toBe(false);
-  expect(viewState.query).toBe('lago');
-  const [first, second] = foundPeople();
-  expect(first?.classList.contains('best-result')).toBe(true);
-  expect(second?.classList.contains('best-result')).toBe(false);
-  second?.fire('click');
-  expect(openPerson).toHaveBeenCalledOnce();
-  expect(viewState.query).toBe('');
-  expect(controlOf('search-results').hidden).toBe(true);
-});
-
-test('says when nobody is found and hides an empty search', async () => {
+test.each(['search-button', 'search-trigger'])('opens with everyone listed from %s', (name) => {
   startSampleControls();
-  await typeSearch('nobody');
-  expect(foundPeople().map(({ textContent }) => textContent)).toStrictEqual([
-    controlsCopy.emptySearch,
-  ]);
-  await typeSearch('');
-  expect(controlOf('search-results').hidden).toBe(true);
+  controlOf(name).click();
+  expect(controlOf('search-modal').hidden).toBe(false);
+  expect(openWindows().has(WindowName.SEARCH)).toBe(true);
+  expect(FakeElement.focused).toBe(field());
+  expect(foundPeople()).toHaveLength(sampleFamily.people.length);
   expect(controlOf('search-clear').hidden).toBe(true);
 });
 
-test('opens the best result with Enter', () => {
-  const { openPerson, runSearch } = startSampleControls();
-  const field = controlOf('search');
-  field.fire('keydown', { key: 'Enter' });
+test('lists people while typing and opens the pressed one', () => {
+  const { openPerson } = startSampleControls();
+  controlOf('search-trigger').click();
+  typeSearch('lago');
+  expect(controlOf('search-clear').hidden).toBe(false);
+  const [first, second] = foundPeople();
+  expect(chosenId()).toBe(first?.dataset.result);
+  second?.fire('click');
+  expect(openPerson).toHaveBeenCalledExactlyOnceWith(second?.dataset.result);
+  expect(controlOf('search-modal').hidden).toBe(true);
+});
+
+test('says when nobody is found and opens no one', () => {
+  const { openPerson } = startSampleControls();
+  controlOf('search-trigger').click();
+  typeSearch('nobody');
+  expect(foundPeople()).toHaveLength(0);
+  expect(controlOf('search-results').innerHTML).toContain(controlsCopy.emptySearch);
+  for (const key of ['ArrowDown', 'ArrowUp', 'Enter']) {
+    field().fire('keydown', { key });
+  }
+  controlOf('search-results').fire('click');
   expect(openPerson).not.toHaveBeenCalled();
-  field.value = 'eva';
-  field.fire('keydown', { key: 'Enter' });
-  expect(runSearch).toHaveBeenCalledTimes(ENTER_COUNT);
-  expect(openPerson).toHaveBeenCalledExactlyOnceWith('aunt');
-  expect(field.blur).toHaveBeenCalledOnce();
-});
-
-test('clears the search and the selected person', async () => {
-  const { render } = startSampleControls();
-  await typeSearch('eva');
-  viewState.selectedId = 'aunt';
   controlOf('search-clear').click();
-  expect(viewState).toMatchObject({ query: '', selectedId: null });
-  expect(render).toHaveBeenCalledWith(false);
-  expect(FakeElement.focused).toBe(controlOf('search'));
+  expect(foundPeople()).toHaveLength(sampleFamily.people.length);
 });
 
-test('hides the results with Escape or a press outside', async () => {
+test('chooses with the arrows and opens with Enter', () => {
+  const { openPerson } = startSampleControls();
+  controlOf('search-trigger').click();
+  const ids = foundPeople().map(({ dataset }) => dataset.result);
+  field().fire('keydown', { key: 'ArrowDown' });
+  expect(chosenId()).toBe(ids.at(1));
+  field().fire('keydown', { key: 'ArrowUp' });
+  field().fire('keydown', { key: 'ArrowUp' });
+  expect(chosenId()).toBe(ids.at(-1));
+  expect(field().getAttribute('aria-activedescendant')).toBe(
+    `search-result-${String(ids.length - 1)}`,
+  );
+  field().fire('keydown', { key: 'Enter' });
+  expect(openPerson).toHaveBeenCalledExactlyOnceWith(ids.at(-1));
+});
+
+test('starts again empty and closes with Escape or its button', () => {
   startSampleControls();
-  await typeSearch('eva');
-  controlOf('search').fire('pointerdown');
-  controlOf('search-results').fire('pointerdown');
-  controlOf('search').fire('keydown', { key: 'a' });
-  expect(controlOf('search-results').hidden).toBe(false);
-  controlOf('search').fire('keydown', { key: 'Escape' });
-  expect(controlOf('search-results').hidden).toBe(true);
-  await typeSearch('eva');
-  controlOf('world').fire('pointerdown');
-  expect(controlOf('search-results').hidden).toBe(true);
+  controlOf('search-trigger').click();
+  typeSearch('lago');
+  controlOf('search-close').click();
+  expect(controlOf('search-modal').hidden).toBe(true);
+  controlOf('search-trigger').click();
+  expect(field().value).toBe('');
+  typeSearch('lago');
+  controlOf('search-trigger').click();
+  expect(field().value).toBe('lago');
+  controlOf('world').fire('keydown', { key: 'Escape' });
+  expect(controlOf('search-modal').hidden).toBe(true);
 });
 
-test('opens and closes the search field on a phone', () => {
-  startSampleControls({ isPhone: true });
-  const toggle = controlOf('search-toggle');
-  const field = controlOf('search');
-  const { classList } = controlOf('header-search');
-  toggle.click();
-  expect(classList.contains('open')).toBe(true);
-  expect(FakeElement.focused).toBe(field);
-  toggle.click();
-  expect(toggle.getAttribute('aria-expanded')).toBe('false');
-  toggle.click();
-  controlOf('world').fire('pointerdown');
-  expect(classList.contains('open')).toBe(false);
-  toggle.click();
-  field.fire('keydown', { key: 'Escape' });
-  expect(classList.contains('open')).toBe(false);
-  toggle.click();
-  field.value = 'eva';
-  field.fire('keydown', { key: 'Enter' });
-  expect(classList.contains('open')).toBe(false);
+test.each([
+  { event: { ctrlKey: true, key: 'k' }, isOpen: true },
+  { event: { key: 'K', metaKey: true }, isOpen: true },
+  { event: { key: '/' }, isOpen: true },
+  { event: { key: 'k' }, isOpen: false },
+])('answers the shortcut $event', ({ event, isOpen }) => {
+  startSampleControls();
+  controlOf('world').fire('keydown', event);
+  expect(controlOf('search-modal').hidden).toBe(!isOpen);
+});
+
+test('leaves the shortcut alone in a field or under another window', () => {
+  startSampleControls();
+  field().fire('keydown', { key: '/' });
+  openedWindow(WindowName.SOURCES);
+  controlOf('world').fire('keydown', { ctrlKey: true, key: 'k' });
+  expect(controlOf('search-modal').hidden).toBe(true);
 });
 
 test('publishes where the header ends', () => {
@@ -115,14 +124,4 @@ test('publishes where the header ends', () => {
   Object.assign(controlMatching('header'), { bounds: { bottom: 63.6 } });
   fireOnWindow('resize');
   expect(pageRoot().style['--header-bottom']).toBe('64px');
-});
-
-test('does not open the results after Escape', async () => {
-  startSampleControls();
-  controlOf('search').value = 'lago';
-  controlOf('search').fire('input');
-  controlOf('search').fire('keydown', { key: 'Escape' });
-  await passTime(TYPING_PAUSE_IN_MILLISECONDS);
-  expect(controlOf('search-results').hidden).toBe(true);
-  expect(controlOf('search-clear').hidden).toBe(false);
 });

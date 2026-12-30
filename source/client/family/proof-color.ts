@@ -14,5 +14,7 @@ export function proofColor(proof: Proof): string {
       return cssVariable('--warning');
     case Proof.ORIGINAL:
       return cssVariable('--success');
+    case Proof.PROBABLE:
+      return cssVariable('--warning');
   }
 }

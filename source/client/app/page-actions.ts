@@ -52,7 +52,6 @@ export type PageActions = {
   rememberSender: (form: string, author: string) => void;
   render: (shouldRefit: boolean) => void;
   renderPanel: () => void;
-  runSearch: () => void;
   selectPerson: (id: string) => void;
   setRootPerson: (id: string) => void;
   setUpSender: (form: string) => void;

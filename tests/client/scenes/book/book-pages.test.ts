@@ -14,7 +14,7 @@ import {
   readyText,
   treeTitle,
 } from '#source/client/texts/book-texts';
-import { panelCopy } from '#source/client/texts/panel-texts';
+import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { MissingCanvasError } from '#source/errors/missing-canvas-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
@@ -129,7 +129,7 @@ test('writes the dates, the sheet, and the notes of who is alive', async () => {
   expect(text).toContain('02/03/2001, Porto');
   expect(text).toContain('05/06/1980, Porto');
   expect(text).toContain('Fabio saw it.');
-  expect(text).toContain(panelCopy.formerSpouse);
+  expect(text).toContain(kinshipCopy.formerSpouse.feminine);
 });
 
 test('keeps a child without a confirmed name out of the life line', () => {

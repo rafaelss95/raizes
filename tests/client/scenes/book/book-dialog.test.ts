@@ -2,11 +2,14 @@ import { expect, test, vi } from 'vitest';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { bookFileName, bookTexts } from '#source/client/texts/book-texts';
+import { createdBook } from '#source/client/scenes/book/book-pages';
+import { bookFileName, bookTexts, readyText } from '#source/client/texts/book-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { tinyJpeg } from '#tests/support/tiny-jpeg';
+
+vi.mock(import('#source/client/scenes/book/book-pages'), { spy: true });
 
 function chooseOnly(part: string | null): void {
   for (const box of controlsMatching('[data-element="book-choices"] input')) {
@@ -129,6 +132,20 @@ test('tells when the book fails', async () => {
   await createIndex();
   pageAction('openBook')();
   expect(noteText()).toBe('');
+});
+
+test('keeps a book without some images until the reader asks for another', async () => {
+  const incomplete = { bytes: new Uint8Array(1), missingSheetCount: 1 };
+  vi.mocked(createdBook).mockResolvedValueOnce(incomplete);
+  open();
+  chooseOnly('index');
+  await writeAgain();
+  pageAction('openBook')();
+  expect(stage()).toBe('ready');
+  expect(statusText()).toBe(readyText(1));
+  controlOf('book-again').click();
+  await writeAgain();
+  expect(statusText()).toBe(bookTexts.ready);
 });
 
 test('opens from the address', () => {

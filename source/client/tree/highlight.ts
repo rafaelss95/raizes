@@ -3,7 +3,6 @@ import type { Layout } from '#source/client/tree/layout-types';
 import { viewState } from '#source/client/app/view-state';
 import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
-import { normalizedText, searchedNames } from '#source/client/family/names';
 import { worldElement } from '#source/client/page/areas';
 import { cssVariable } from '#source/client/page/dom';
 import { currentCanopy } from '#source/client/tree/canopy-store';
@@ -45,24 +44,14 @@ export function updateHighlight(): void {
     const isOnPath = lit != null && lit.has(parent) && lit.has(child);
     paintPath(path, isOnPath ? accent : (path.dataset.color ?? ''), isOnPath, lit != null);
   }
-  const query = normalizedText(viewState.query.trim());
   const filters = activeFilters();
   for (const card of worldElement().querySelectorAll<HTMLElement>('.card')) {
-    paintCard(card, lit, query, filters);
+    paintCard(card, lit, filters);
   }
 }
 
 function isDocumented(proof: Proof): boolean {
   return proof === Proof.CERTIFICATE || proof === Proof.ORIGINAL;
-}
-
-function isFoundBy(query: string, person: Person): boolean {
-  return (
-    query.length > 0 &&
-    [searchedNames(person), person.notes]
-      .flat()
-      .some((text) => normalizedText(text).includes(query))
-  );
 }
 
 function linkedPeople(
@@ -101,30 +90,21 @@ function litPeople({ edges, positions }: Layout): ReadonlySet<string> | null {
 function paintCard(
   card: HTMLElement,
   lit: ReadonlySet<string> | null,
-  query: string,
   filters: ReadonlyArray<string>,
 ): void {
   const { id = '', side = null } = card.dataset;
   const person = personOf(id);
-  const isFound = isFoundBy(query, person);
   const isSelected = viewState.selectedId === id;
   const isLegendHit = filters.every((filter) => isLegendMatch(filter, side, person));
-  const opacity = cardOpacity({
-    isFound: isFound || query.length === 0,
-    isLegendHit,
-    isLit: lit == null || lit.has(id),
-  });
+  const opacity = cardOpacity({ isLegendHit, isLit: lit == null || lit.has(id) });
   card.style.setProperty('opacity', String(opacity));
   card.classList.toggle('legend-hit', filters.length > 0 && isLegendHit);
   card.classList.toggle('selected', isSelected);
-  card.classList.toggle('search-match', !isSelected && isFound);
 }
 
-function cardOpacity({ isFound, isLegendHit, isLit }: CardState): number {
+function cardOpacity({ isLegendHit, isLit }: CardState): number {
   if (!isLegendHit) {
     return 0.16;
-  } else if (!isFound) {
-    return 0.3;
   }
   return isLit ? 1 : 0.45;
 }
@@ -150,6 +130,6 @@ function paintPath(
   }
 }
 
-type CardState = { isFound: boolean; isLegendHit: boolean; isLit: boolean };
+type CardState = { isLegendHit: boolean; isLit: boolean };
 
 type LegendTest = (person: Person, side: string | null) => boolean;

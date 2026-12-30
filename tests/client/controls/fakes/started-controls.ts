@@ -31,7 +31,6 @@ enum StubbedName {
   REDRAW_WITH_MOTION = 'redrawWithMotion',
   RENDER = 'render',
   RENDER_PANEL = 'renderPanel',
-  RUN_SEARCH = 'runSearch',
   SET_ROOT_PERSON = 'setRootPerson',
   SHOW_OPENING = 'showOpening',
   UPDATE_HIGHLIGHT = 'updateHighlight',
@@ -60,7 +59,6 @@ function resetViewState(hostname: string, linkedPersonId: string | null): void {
     branches: ['lago', 'bosque'],
     highlight: null,
     legendFilter: null,
-    query: '',
     reach: Reach.DIRECT,
     rootId: 'child',
     selectedId: null,
@@ -90,7 +88,6 @@ function stubbedActions(): StubbedActions {
     }),
     render: vi.fn<PageActions['render']>(),
     renderPanel: vi.fn<PageActions['renderPanel']>(),
-    runSearch: vi.fn<PageActions['runSearch']>(),
     setRootPerson: vi.fn<PageActions['setRootPerson']>(),
     showOpening: vi.fn<PageActions['showOpening']>((onClose) => {
       onClose();

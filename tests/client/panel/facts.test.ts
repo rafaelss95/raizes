@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { personOf, setFamily } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
+import { LifeFact, Proof } from '#source/client/family/family-types';
 import { proofColor } from '#source/client/family/proof-color';
 import {
-  FactField,
   birthLabel,
   factHtml,
+  factSource,
   parentageHtml,
   proofText,
 } from '#source/client/panel/facts';
@@ -35,24 +35,28 @@ test.each([
 });
 
 test('shows where a fact comes from', () => {
-  const person = { ...personOf('child'), birth: '02/03/2001 (caderno <1>)', proof: Proof.DOCUMENT };
-  expect(factHtml(person, FactField.BIRTH)).toBe(
+  const text = '02/03/2001 (caderno <1>)';
+  expect(factHtml({ source: null, text })).toBe(
     '02/03/2001<div class="origin">Caderno &lt;1&gt;</div>',
   );
-  expect(factHtml({ ...person, birthProof: Proof.INDEXED }, FactField.BIRTH)).toBe(
-    '02/03/2001<div class="origin"><span class="fact-dot" style="background:--warning"></span><span>Caderno &lt;1&gt;</span></div>',
+  expect(factHtml({ placesHtml: '<i></i>', source: Proof.INDEXED, text })).toBe(
+    '02/03/2001<i></i><div class="origin"><span class="fact-dot" style="background:--warning"></span><span>Caderno &lt;1&gt;</span></div>',
   );
-  expect(factHtml({ ...person, birth: '02/03/2001' }, FactField.BIRTH)).toBe('02/03/2001');
-  expect(factHtml({ ...person, death: 'Informada em 1999' }, FactField.DEATH)).toContain(
-    panelCopy.proofFamily,
-  );
+  expect(factHtml({ source: null, text: '02/03/2001' })).toBe('02/03/2001');
+  expect(factHtml({ source: Proof.FAMILY, text: '1999' })).toContain(panelCopy.proofFamily);
+  expect(factHtml({ placesHtml: '<i></i>', source: Proof.FAMILY, text: '' })).toBe('<i></i>');
+});
+
+test('knows the proof of a fact', () => {
+  const person = { ...personOf('child'), proof: Proof.DOCUMENT };
+  expect(factSource(person, LifeFact.BIRTH)).toBeNull();
+  expect(factSource({ ...person, birthProof: Proof.INDEXED }, LifeFact.BIRTH)).toBe(Proof.INDEXED);
+  expect(factSource({ ...person, death: 'Informada em 1999' }, LifeFact.DEATH)).toBe(Proof.FAMILY);
 });
 
 test('keeps a text with a second note whole', () => {
   const text = 'Vila (livro 1), conforme o caderno (livro 2)';
-  expect(
-    factHtml({ ...personOf('child'), birth: text, proof: Proof.DOCUMENT }, FactField.BIRTH),
-  ).toBe(text);
+  expect(factHtml({ source: null, text })).toBe(text);
 });
 
 test('says how the parents are known only when there is one', () => {
@@ -70,6 +74,7 @@ test.each([
   [Proof.FAMILY, '--text-faint', panelCopy.proofFamily],
   [Proof.INDEXED, '--warning', panelCopy.proofIndexed],
   [Proof.ORIGINAL, '--success', panelCopy.proofOriginal],
+  [Proof.PROBABLE, '--warning', panelCopy.proofProbable],
 ])('colors and names the proof %s', (proof, color, text) => {
   expect(proofColor(proof)).toBe(color);
   expect(proofText(proof)).toBe(text);

@@ -12,11 +12,8 @@
 }
 
 .floating-popup,
-.header-search.open .search-box,
-.header-search.open .search-results,
 .multiselect-list,
 .rich-tooltip,
-.search-results,
 .select-popup {
   z-index: var(--layer-select-popup);
 }

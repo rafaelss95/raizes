@@ -1,4 +1,4 @@
-import { expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
@@ -32,7 +32,6 @@ async function openAs(email: string, id = '', look: MysteriesLook = {}): Promise
   showControlsPage();
   showAddress('');
   setFamily(family);
-  viewState.rootId = 'child';
   serveWorker(email, store);
   registerPageActions({ showToast });
   startMysteries();
@@ -60,6 +59,10 @@ async function send(note: string): Promise<void> {
   controlOf('find-form').requestSubmit();
   await settledAnswers();
 }
+
+beforeEach(() => {
+  viewState.rootId = 'child';
+});
 
 test('shows the questions to the family without what is private', async () => {
   await openAs(RELATIVE_EMAIL);

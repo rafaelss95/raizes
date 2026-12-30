@@ -116,6 +116,7 @@ test('drops the panel from the bell and folds it from the bell, outside, or Esca
   open();
   pageRoot().fire('keydown', { key: 'Escape' });
   expect(panel.hidden).toBe(true);
+  expect(controlOf('notifications-button').getAttribute('aria-expanded')).toBe('false');
 });
 
 test('remembers on the server what was read, and unread again', async () => {
@@ -254,6 +255,23 @@ test('waits for the clock of the server before the first choice', async () => {
   expect(options?.body).toBe(JSON.stringify({ id: 'clue', isRead: true, markedAt: moment }));
   answers.pop()?.(Response.json({ ok: true }));
   await expect(saved).resolves.toBe(true);
+});
+
+test('keeps the newest list when an older answer comes last', async () => {
+  vi.resetModules();
+  const { setFamily: setFreshFamily } = await import('#source/client/family/family-store');
+  setFreshFamily(familyWith(updates));
+  const store = await import('#source/client/notifications/notification-store');
+  const { answers } = serveSlowly();
+  const loads = [store.refreshNotifications(), store.refreshNotifications()];
+  const [older, newer] = answers.splice(0);
+  const now = new Date().toISOString();
+  newer?.(Response.json({ now, ok: true, readIds: ['clue'] }));
+  await settledAnswers();
+  const unread = store.unreadCount();
+  older?.(Response.json({ now, ok: true, readIds: [] }));
+  await Promise.all(loads);
+  expect(store.unreadCount()).toBe(unread);
 });
 
 test('uses the clock of another load when the last one fails', async () => {

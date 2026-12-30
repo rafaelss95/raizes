@@ -7,7 +7,7 @@ import type {
   Place,
 } from '#source/client/family/family-types';
 import type { TextCheck } from '#source/client/guest/private-texts';
-import { Proof } from '#source/client/family/family-types';
+import { LifeFact, Proof } from '#source/client/family/family-types';
 import { openDocuments } from '#source/client/guest/open-documents';
 import { livingPeople, privateTextCheck, strangerCheck } from '#source/client/guest/private-texts';
 
@@ -16,6 +16,13 @@ const EARLIEST_PRIVATE_GENERATION = 3;
 const ASIDE_PATTERN = /\s*\([^()]*\)/gu;
 const FILE_PATTERN = /\/(?<id>doc-\d+)(?:-thumb)?\.webp$/u;
 const RECORD_PATTERN = /ark:\/61903\/[\w:-]+/u;
+const marriageFacts = new Set<LifeFact | undefined>([LifeFact.LATER_MARRIAGE, LifeFact.MARRIAGE]);
+const ownFacts = new Set<LifeFact | undefined>([
+  LifeFact.BAPTISM,
+  LifeFact.BIRTH,
+  LifeFact.BURIAL,
+  LifeFact.DEATH,
+]);
 
 export function guestFamily(family: Family): Family {
   const isPrivate = privateTextCheck(family);
@@ -91,17 +98,24 @@ function deceasedPerson(
     ...openTexts(person, isPrivate),
     ...(marriage != null && { marriage }),
     ...openProofs(person, marriage != null),
+    ...openRelatives(person, livingIds),
     ...(origin != null && { origin: openOrigin(origin, isPrivate) }),
     ...(searchNames != null && { searchNames }),
-    details: details.filter(({ label, text }) => !isPrivateStory(label) && !isPrivateStory(text)),
+    details: details.filter(
+      ({ fact, label, text }) =>
+        !(hasLivingPartner && marriageFacts.has(fact)) &&
+        !isPrivateStory(label) &&
+        !isPrivateStory(text),
+    ),
     isDeceased: true,
     links: person.links.filter(
       ({ isInDocuments, title }) => isInDocuments !== true && !isPrivate(title),
     ),
     notes: notes.filter((note) => !isPrivateStory(note)),
-    places: hasLivingPartner
-      ? []
-      : places.filter(({ label, place }) => !isPrivate(label) && !isPrivate(place)),
+    places: places.filter(
+      ({ fact, label, place }) =>
+        (!hasLivingPartner || ownFacts.has(fact)) && !isPrivate(label) && !isPrivate(place),
+    ),
     proof: person.proof,
     shortBirth: person.shortBirth,
     sources: sources.filter((source) => !isPrivate(source)),
@@ -234,6 +248,18 @@ function openProofs(person: Person, hasMarriage: boolean): Partial<Person> {
     ...(deathProof != null && { deathProof }),
     ...(hasMarriage && marriageProof != null && { marriageProof }),
     ...(parentageProof != null && { parentageProof }),
+  };
+}
+
+function openRelatives(
+  { formerSpouses, isMotherUndisclosed }: Person,
+  livingIds: ReadonlySet<string>,
+): Partial<Person> {
+  return {
+    ...(formerSpouses != null && {
+      formerSpouses: formerSpouses.filter((id) => !livingIds.has(id)),
+    }),
+    ...(isMotherUndisclosed != null && { isMotherUndisclosed }),
   };
 }
 

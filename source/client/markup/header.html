@@ -675,6 +675,29 @@
     <div class="subtitle">{page.subtitle}</div>
   </div>
   <button
+    aria-haspopup="dialog"
+    class="search-trigger"
+    data-element="search-trigger"
+    data-page-aria-label="{page.searchPerson}"
+    type="button"
+  >
+    <svg
+      aria-hidden="true"
+      fill="none"
+      height="16"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-width="1.8"
+      viewBox="0 0 24 24"
+      width="16"
+    >
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.3 15.3L20.5 20.5" />
+    </svg>
+    <span>{page.searchPerson}</span>
+    <kbd data-element="search-shortcut"></kbd>
+  </button>
+  <button
     aria-controls="filters-drawer"
     aria-expanded="false"
     class="button filters-button"
@@ -684,74 +707,28 @@
     {page.filters}<span class="filters-badge" data-element="filters-badge" hidden></span>
   </button>
   <div class="header-actions">
-    <div class="header-search" data-element="header-search">
-      <button
-        aria-controls="search"
-        aria-expanded="false"
-        class="button icon-button search-button"
-        data-element="search-toggle"
-        data-label="{page.searchName}"
-        data-page-aria-label="{page.searchName}"
-        id="search-toggle"
-        type="button"
+    <button
+      aria-haspopup="dialog"
+      class="button icon-button search-button"
+      data-element="search-button"
+      data-label="{page.searchPerson}"
+      data-page-aria-label="{page.searchPerson}"
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        fill="none"
+        height="19"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-width="1.8"
+        viewBox="0 0 24 24"
+        width="19"
       >
-        <svg
-          aria-hidden="true"
-          fill="none"
-          height="19"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="1.8"
-          viewBox="0 0 24 24"
-          width="19"
-        >
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path d="M15.3 15.3L20.5 20.5" />
-        </svg>
-      </button>
-      <span class="search-box"
-        ><svg
-          aria-hidden="true"
-          class="search-icon"
-          fill="none"
-          height="16"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-width="1.8"
-          viewBox="0 0 24 24"
-          width="16"
-        >
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path d="M15.3 15.3L20.5 20.5" /></svg
-        ><input
-          aria-labelledby="search-toggle"
-          autocomplete="off"
-          class="ui-input"
-          data-element="search"
-          data-page-enterkeyhint="search"
-          data-page-placeholder="{page.name}"
-          id="search"
-          type="search"
-        /><button
-          class="search-clear"
-          data-element="search-clear"
-          data-label="{page.clearSearch}"
-          data-page-aria-label="{page.clearSearch}"
-          hidden
-          type="button"
-        >
-          ×
-        </button></span
-      >
-      <div
-        class="search-results"
-        data-element="search-results"
-        data-page-aria-label="{page.searchResults}"
-        hidden
-        role="listbox"
-      ></div>
-    </div>
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M15.3 15.3L20.5 20.5" />
+      </svg>
+    </button>
     <div class="bell" data-element="bell">
       <button
         aria-expanded="false"

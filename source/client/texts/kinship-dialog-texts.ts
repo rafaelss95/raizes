@@ -1,4 +1,4 @@
-const SPOUSE_PATTERN = /^(?:ex-)?cônjuge$/u;
+const SPOUSE_PATTERN = /^(?:ex-)?(?:cônjuge|esposa|marido)$/u;
 const articles = [' da ', ' do '];
 const ARTICLE_LENGTH = ' da'.length;
 export const kinshipDialogCopy = {

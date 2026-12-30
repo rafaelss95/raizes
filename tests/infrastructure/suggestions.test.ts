@@ -206,6 +206,24 @@ test('deletes a suggestion with its files', async () => {
   expect(changedKeys(store)).toStrictEqual([]);
 });
 
+test('keeps a file that another suggestion still uses', async () => {
+  const store = memoryStore();
+  const fileId = '123e4567-e89b-42d3-a456-426614174000';
+  const fileKey = `anexo:${fileId}`;
+  store.entries.set(fileKey, { text: 'file' });
+  const sent = { arquivos: [{ id: fileId }], mensagem: NOTE };
+  const first = await sendSuggestion(store, sent);
+  const second = await sendSuggestion(store, sent);
+  const remove = (body: unknown): ReturnType<typeof callWorker> =>
+    callWorker(store, 'DELETE', `/api/sugestoes/${String(valueAt(body, 'id'))}`, {
+      isAdministrator: true,
+    });
+  await remove(first.body);
+  expect(store.entries.has(fileKey)).toBe(true);
+  await remove(second.body);
+  expect(store.entries.has(fileKey)).toBe(false);
+});
+
 test('answers not found for a suggestion that does not exist', async () => {
   const { body, response } = await callWorker(memoryStore(), 'DELETE', '/api/sugestoes/missing', {
     isAdministrator: true,

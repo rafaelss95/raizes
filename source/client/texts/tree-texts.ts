@@ -18,6 +18,7 @@ export const treeCopy = {
   proofFamily: 'Informado pela família (sem certidão ainda)',
   proofIndexed: 'Indexado (imagem restrita)',
   proofOriginal: 'Imagem original lida',
+  proofProbable: 'Provável, por indícios',
   shortPartner: (kinship: string): string => kinship.replace(PARTNER_PATTERN, '$<partner>'),
   shortRoot: 'Base',
   siblingCount: (count: number, isOnlyFemale: boolean): string =>

@@ -17,7 +17,9 @@ const PERSON_TARGET = 'person';
 const state: NotificationState = {
   clockDifference: null,
   fromServer: [],
+  lastLoad: 0,
   lastMoment: 0,
+  loadCount: 0,
   loading: null,
   markCount: 0,
   readIds: new Set(),
@@ -45,10 +47,16 @@ export async function refreshNotifications(): Promise<boolean> {
 }
 
 async function loadedFromServer(): Promise<boolean> {
+  state.loadCount += 1;
+  const order = state.loadCount;
   const loaded = await loadNotifications();
   if (loaded == null) {
     return false;
   }
+  if (order < state.lastLoad) {
+    return true;
+  }
+  state.lastLoad = order;
   const serverTime = instantOrNull(loaded.now)?.getTime();
   state.clockDifference = serverTime == null ? 0 : serverTime - Date.now();
   state.fromServer = loaded.notifications;
@@ -163,7 +171,9 @@ type Mark = { isRead: boolean; order: number };
 type NotificationState = {
   clockDifference: number | null;
   fromServer: ReadonlyArray<ServerNotification>;
+  lastLoad: number;
   lastMoment: number;
+  loadCount: number;
   loading: Promise<boolean> | null;
   markCount: number;
   readIds: ReadonlySet<string>;

@@ -17,10 +17,10 @@ const LONGEST_PERIOD = 85;
 const MAXIMUM_ROUTE_COUNT = 4;
 const PORTUGUESE_CIVIL_YEAR = 1911;
 const documentKinds = {
-  [RecordOffice.BOTH]: mysteriesTexts.birth,
-  [RecordOffice.CHURCH]: mysteriesTexts.baptism,
-  [RecordOffice.CIVIL]: mysteriesTexts.birth,
-} satisfies Record<RecordOffice, string>;
+  [RecordOffice.BOTH]: [mysteriesTexts.baptism, mysteriesTexts.birth],
+  [RecordOffice.CHURCH]: [mysteriesTexts.baptism],
+  [RecordOffice.CIVIL]: [mysteriesTexts.birth],
+} satisfies Record<RecordOffice, ReadonlyArray<string>>;
 const parentRecords = [RecordKind.BIRTH, RecordKind.MARRIAGE, RecordKind.DEATH];
 const recordsOfGap = {
   [GapKind.BIRTH]: [RecordKind.BIRTH, RecordKind.MARRIAGE],
@@ -69,8 +69,9 @@ function childRoutes(id: string): ReadonlyArray<SearchRoute> {
   const { documents } = family();
   return deceasedIds(childIds(id)).flatMap((child) => {
     const route = routeOf(child, RecordKind.CHILD_BIRTH);
+    const readKinds: ReadonlyArray<string> = documentKinds[route.office];
     const isRead = documents.some(
-      ({ kind, personId }) => personId === child && kind === documentKinds[route.office],
+      ({ kind, personId }) => personId === child && readKinds.includes(kind),
     );
     const isUseful = !isRead && hasExactPeriod(route) && route.place.length > 0;
     return isUseful ? [route] : [];

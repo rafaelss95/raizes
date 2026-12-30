@@ -11,7 +11,7 @@ import { initials } from '#source/client/family/names';
 import { parentIds } from '#source/client/family/relatives';
 import { fileSizeText, isImageKind } from '#source/client/forms/attachment-rules';
 import { escapedHtml } from '#source/client/page/dom';
-import { detailLineHtml } from '#source/client/panel/person-details';
+import { detailLineHtml } from '#source/client/panel/detail-line';
 import { fullMomentText, shortMomentText } from '#source/client/texts/moment-texts';
 import {
   eventText,

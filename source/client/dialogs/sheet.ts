@@ -15,6 +15,7 @@ export function closeSheet({ element, name }: Sheet): void {
   closedWindow(name);
   syncScrollLock();
   returnFocus(dialog);
+  dialog.dispatchEvent(new Event('close'));
 }
 
 export function isSheetOpen({ element }: Sheet): boolean {
