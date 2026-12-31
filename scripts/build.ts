@@ -2,6 +2,7 @@ import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { build } from 'vite';
 import { BUILT_FOLDER, FAMILY_FILE } from '#scripts/site-folders';
+import { computedFieldProblems } from '#source/checks/computed-field-rules';
 import { familyProblems } from '#source/checks/family-rules';
 import { guestProblems } from '#source/checks/guest-rules';
 import { reportProblems } from '#source/checks/report';
@@ -15,9 +16,10 @@ import {
   siteProblems,
 } from '#source/checks/site-rules';
 import { sizeProblems } from '#source/checks/size-rules';
-import { familyOrNull } from '#source/client/family/family-file';
+import { familyFromFile } from '#source/family-file/computed-family';
 
-const family = existsSync(FAMILY_FILE) ? familyOrNull(readFileSync(FAMILY_FILE, 'utf8')) : null;
+const FAMILY_TEXT = existsSync(FAMILY_FILE) ? readFileSync(FAMILY_FILE, 'utf8') : '';
+const family = familyFromFile(FAMILY_TEXT);
 
 await build({ configFile: 'vite.config.ts' });
 const builtFiles = siteFiles(BUILT_FOLDER);
@@ -28,7 +30,12 @@ const problems = [
   siteProblems(builtFiles),
   family == null
     ? []
-    : [guestProblems(builtFiles, family), familyProblems(family), sizeProblems(builtFiles)].flat(),
+    : [
+        computedFieldProblems(FAMILY_TEXT),
+        guestProblems(builtFiles, family),
+        familyProblems(family),
+        sizeProblems(builtFiles),
+      ].flat(),
 ].flat();
 if (problems.length > 0) {
   rmSync(BUILT_FOLDER, { force: true, recursive: true });

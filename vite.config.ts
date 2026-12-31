@@ -4,7 +4,6 @@ import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import type { Family } from '#source/client/family/family-types';
-import { familyOrNull } from '#source/client/family/family-file';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { treeNewsFile } from '#source/client/guest/tree-news-file';
 import { APP_START } from '#source/client/page/app-start';
@@ -12,6 +11,7 @@ import { pageHtml } from '#source/client/page/page-html';
 import { THEME_START } from '#source/client/page/theme-start';
 import { MANIFEST_FILE, webManifest } from '#source/client/page/web-manifest';
 import { placeholderPage } from '#source/client/placeholder-page';
+import { familyFromFile } from '#source/family-file/computed-family';
 import { TREE_NEWS_FILE } from '#source/infrastructure/email-news/tree-news';
 
 const CLIENT_FOLDER = fileURLToPath(new URL('source/client', import.meta.url));
@@ -79,7 +79,7 @@ function treeNewsPlugin(): Plugin {
 }
 
 function storedFamily(): Family | null {
-  return existsSync(FAMILY_FILE) ? familyOrNull(readFileSync(FAMILY_FILE, 'utf8')) : null;
+  return existsSync(FAMILY_FILE) ? familyFromFile(readFileSync(FAMILY_FILE, 'utf8')) : null;
 }
 
 function filledPage(

@@ -88,7 +88,6 @@ export const sampleFamily: Family = {
   description: 'Sample family',
   documents: [],
   hypotheses: [],
-  indexedRecordYear: '1901',
   mapAreas: {},
   mapReferences: [],
   meetings: [],

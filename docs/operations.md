@@ -38,7 +38,20 @@ The build fails, and leaves no `dist` behind, in these cases:
 - A file of the site is still encrypted, so no unreadable page is published.
 - `_headers`, `robots.txt`, or the page stops telling search engines to stay away.
 - `data/family.json` is missing or still encrypted. The build can then write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
+- `data/family.json` writes a field that the site computes, or has someone with no link to the rest of the tree.
 - The script or the style of the page, or the script of the book, passes its compressed size in `source/checks/size-rules.ts`.
+
+### What the site computes
+
+`data/family.json` holds only what someone read or decided. `source/family-file` computes the rest when the build reads the file, so a new person or document cannot leave it out of date:
+
+- Of a person: `children`, in the order of birth, `generation`, `isCollateral`, and the short dates of the card, `shortBirth` and `shortDeath`. A card shows the year of the baptism with `~` when nothing tells the birth, and only the year of a death that is `indexed` or `probable`.
+- Of a document: `thumbnail`, the small picture of the first sheet. Write it only for another picture.
+- Of a hypothesis: `badge`, and `branch` from its `personIds`. Write `branch` only when it has nobody.
+- Of a branch: `explanation`. Of a place: `fromText` and `inText`. Write these two only when the name takes an article.
+- Of the family: `brandLabel`, `description`, `reviewerName`, and `updateText`, which takes the day of the last item of `updates`.
+
+Siblings without a date of birth keep the order of the list of people. `source/checks/computed-field-rules.ts` refuses a file that writes a computed field.
 
 ### Parts that load later
 
@@ -320,7 +333,7 @@ The site is the only place to edit, and a folder of Google Drive receives a copy
 - The name is the year, the word for a hypothesis when the document is only a clue, and the title. The parts of one inventory, whose identifiers differ only in the end such as `-image-03-a`, become one PDF.
 - Only a new or changed document is sent. A renamed one keeps its file and its link.
 - Nothing is deleted. A document that leaves the site stays in the folder, and the index no longer lists it.
-- The tree goes last, as the GEDCOM file `data/tree.ged`. An older deployment refuses it, and the workflow fails after the documents and the index are saved.
+- The tree goes last, as the GEDCOM file that the page exports, written from `data/family.json`. An older deployment refuses it, and the workflow fails after the documents and the index are saved.
 - The index and the tree are written again each time, so an edit made in Drive is lost.
 - What an administrator changes in the page does not reach the copy until it enters `data/family.json`.
 

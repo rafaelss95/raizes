@@ -55,7 +55,6 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
     dimensionCount: 3,
     exampleDeathYear: 1980,
     exampleYear: 1915,
-    indexedYear: family.indexedRecordYear,
     maximumFileCount: MAXIMUM_ATTACHMENT_COUNT,
     maximumMegabyteCount: MAXIMUM_ATTACHMENT_MEGABYTE_COUNT,
   };
