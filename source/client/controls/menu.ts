@@ -75,6 +75,12 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'proposal',
+    (): void => {
+      pageAction('openProposal')();
+    },
+  ],
+  [
     'questions',
     (): void => {
       pageAction('openQuestions')();

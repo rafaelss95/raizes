@@ -166,6 +166,14 @@ const windowParts = [
     windowName: WindowName.PHOTO,
   },
   {
+    actions: ['openProposal'],
+    load: async (): Promise<StartPart> => {
+      const { startProposal } = await import('#source/client/proposals/proposal-window');
+      return startProposal;
+    },
+    windowName: WindowName.PROPOSAL,
+  },
+  {
     actions: ['openExport'],
     load: async (): Promise<StartPart> => {
       const { startExport } = await import('#source/client/export/export-dialog');

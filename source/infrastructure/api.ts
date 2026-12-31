@@ -19,6 +19,7 @@ import {
   ownerRights,
 } from '#source/infrastructure/administrators';
 import { receiveAttachment } from '#source/infrastructure/attachments';
+import { handleDocumentPictures } from '#source/infrastructure/document-pictures';
 import { changeDocumentLevel, listDocuments } from '#source/infrastructure/documents';
 import {
   chooseEmailNews,
@@ -53,6 +54,7 @@ import { recordVisit } from '#source/infrastructure/visits';
 import {
   ACCESS_PATH,
   ATTACHMENTS_PATH,
+  DOCUMENT_PICTURES_PATH,
   DOCUMENTS_PATH,
   EMAIL_NEWS_PATH,
   NOTIFICATIONS_PATH,
@@ -192,6 +194,9 @@ function handleMember(
   if (request.method === 'PUT' && pathname.startsWith(`${DOCUMENTS_PATH}/`)) {
     const id = pathname.slice(DOCUMENTS_PATH.length + 1);
     return changeDocumentLevel(environment, request, id, email);
+  }
+  if (pathname.startsWith(`${DOCUMENT_PICTURES_PATH}/`)) {
+    return handleDocumentPictures(environment, request, pathname, email);
   }
   if (pathname.startsWith(EMAIL_NEWS_PATH)) {
     return handleEmailNews(environment, request, pathname, email);

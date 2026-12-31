@@ -19,6 +19,7 @@ const familyWindows = new Set([
   WindowName.HYPOTHESIS,
   WindowName.NOTIFICATIONS,
   WindowName.PHOTO,
+  WindowName.PROPOSAL,
   WindowName.SUGGESTION,
   WindowName.SUGGESTIONS,
 ]);

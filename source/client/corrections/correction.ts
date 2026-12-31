@@ -47,7 +47,8 @@ export function startCorrection(): void {
 }
 
 function builtText({ documentId, part }: Corrected): string {
-  const builtDocument = documentIn(builtFamily().documents, documentId);
+  const builtDocument =
+    documentIn(builtFamily().documents, documentId) ?? documentIn(family().documents, documentId);
   return builtDocument == null ? '' : documentText(builtDocument, part).trim();
 }
 

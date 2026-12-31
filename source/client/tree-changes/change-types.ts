@@ -1,8 +1,9 @@
 import type { TextPart } from '#source/client/family/document-text';
-import type { Godparent, Proof, Sex } from '#source/client/family/family-types';
+import type { FamilyDocument, Godparent, Proof, Sex } from '#source/client/family/family-types';
 
 export enum ChangeKind {
   ADDITION = 'addition',
+  DOCUMENT = 'document',
   EDIT = 'edit',
   HYPOTHESIS = 'hypothesis',
   REDO = 'redo',
@@ -56,6 +57,8 @@ type ChangeAuthor = {
   suggestionId: string;
 };
 
+export type DocumentAddition = { document: FamilyDocument; kind: ChangeKind.DOCUMENT };
+
 export type Edit = { kind: ChangeKind.EDIT; people: ReadonlyArray<PersonEdit> };
 
 type EntryChange = { change: StatusChange | TreeChange };
@@ -105,6 +108,6 @@ export type TextCorrection = {
   title: string;
 };
 
-export type TreeChange = Addition | Edit | HypothesisRemoval | TextCorrection;
+export type TreeChange = Addition | DocumentAddition | Edit | HypothesisRemoval | TextCorrection;
 
 export type TreeEntry = ChangeAuthor & EntryChange;

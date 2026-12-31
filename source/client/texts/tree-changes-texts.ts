@@ -116,6 +116,8 @@ export function changeDetail(change: TreeChange): string | null {
   switch (change.kind) {
     case ChangeKind.ADDITION:
       return null;
+    case ChangeKind.DOCUMENT:
+      return change.document.title;
     case ChangeKind.EDIT: {
       const [edit = null] = change.people;
       return edit == null ? null : sentenceOf(changedParts(edit));
@@ -130,6 +132,8 @@ export function changeTitle(change: TreeChange, name: string): string {
   switch (change.kind) {
     case ChangeKind.ADDITION:
       return `${name} entrou na árvore`;
+    case ChangeKind.DOCUMENT:
+      return 'Um documento entrou no Acervo';
     case ChangeKind.EDIT:
       return `A ficha de ${name} mudou`;
     case ChangeKind.HYPOTHESIS:

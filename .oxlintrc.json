@@ -14,6 +14,7 @@
         "tests/client/scenes/**/*.ts",
         "tests/client/tree/**/*.ts",
         "tests/support/map-family.ts",
+        "tests/support/sample-proposal.ts",
         "tests/support/scene-family.ts"
       ],
       "rules": { "no-magic-numbers": "off" }

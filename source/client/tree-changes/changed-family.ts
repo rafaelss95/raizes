@@ -5,6 +5,7 @@ import type {
   UpdateSubject,
 } from '#source/client/family/family-types';
 import type {
+  DocumentAddition,
   Edit,
   PersonEdit,
   PersonFacts,
@@ -63,6 +64,7 @@ export function undoneIds(entries: ReadonlyArray<TreeEntry>): ReadonlySet<string
   for (const { change } of inOrder(entries)) {
     switch (change.kind) {
       case ChangeKind.ADDITION:
+      case ChangeKind.DOCUMENT:
       case ChangeKind.EDIT:
       case ChangeKind.HYPOTHESIS:
         break;
@@ -123,6 +125,8 @@ function familyWithChange(built: Family, family: Family, change: TreeChange): Fa
   switch (change.kind) {
     case ChangeKind.ADDITION:
       return withAddition(family, change);
+    case ChangeKind.DOCUMENT:
+      return familyWithDocument(family, change);
     case ChangeKind.EDIT:
       return familyWithEdit(built, family, change);
     case ChangeKind.HYPOTHESIS: {
@@ -132,6 +136,12 @@ function familyWithChange(built: Family, family: Family, change: TreeChange): Fa
     case ChangeKind.TEXT:
       return familyWithText(built, family, change);
   }
+}
+
+function familyWithDocument(family: Family, { document }: DocumentAddition): Family {
+  return family.documents.some(({ id }) => id === document.id)
+    ? family
+    : { ...family, documents: [...family.documents, document] };
 }
 
 function familyWithEdit(built: Family, family: Family, { people: edits }: Edit): Family {
@@ -148,7 +158,9 @@ function familyWithEdit(built: Family, family: Family, { people: edits }: Edit):
 
 function familyWithText(built: Family, family: Family, correction: TextCorrection): Family {
   const { base, documentId, part, text } = correction;
-  const builtDocument = built.documents.find(({ id }) => id === documentId);
+  const builtDocument = [built, family]
+    .flatMap(({ documents }) => documents)
+    .find(({ id }) => id === documentId);
   if (builtDocument == null || documentText(builtDocument, part).trim() !== base) {
     return family;
   }
@@ -188,6 +200,11 @@ function openValues(edit: PersonEdit, now: PersonValues): PersonValues {
   };
 }
 
+function personSubject(change: TreeChange): UpdateSubject | null {
+  const personId = subjectOf(change);
+  return personId == null ? null : { id: personId, kind: SubjectKind.PERSON };
+}
+
 function updatesOf(
   changed: Family,
   before: Family,
@@ -217,6 +234,8 @@ export function subjectOf(change: TreeChange): string | null {
   switch (change.kind) {
     case ChangeKind.ADDITION:
       return change.person.id;
+    case ChangeKind.DOCUMENT:
+      return null;
     case ChangeKind.EDIT: {
       const [edit = null] = change.people;
       return edit?.personId ?? null;
@@ -230,10 +249,11 @@ export function subjectOf(change: TreeChange): string | null {
 function updateSubjectOf(change: TreeChange): UpdateSubject | null {
   switch (change.kind) {
     case ChangeKind.ADDITION:
-    case ChangeKind.EDIT: {
-      const personId = subjectOf(change);
-      return personId == null ? null : { id: personId, kind: SubjectKind.PERSON };
-    }
+      return personSubject(change);
+    case ChangeKind.DOCUMENT:
+      return { id: change.document.id, kind: SubjectKind.DOCUMENT };
+    case ChangeKind.EDIT:
+      return personSubject(change);
     case ChangeKind.HYPOTHESIS:
       return null;
     case ChangeKind.TEXT:

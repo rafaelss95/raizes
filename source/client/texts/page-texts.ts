@@ -170,6 +170,7 @@ export const pageCopy = {
   reset: 'Restaurar',
   reviewAfter: 'conferir. Nada muda na árvore automaticamente.',
   reviewBefore: 'Sua revisão vai para o',
+  reviewDocument: 'Conferir documento',
   reviewHypothesis: 'Revisar hipótese',
   save: 'Salvar',
   saveBook: 'Baixar PDF',

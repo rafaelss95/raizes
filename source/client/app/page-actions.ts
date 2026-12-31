@@ -51,6 +51,7 @@ export type PageActions = {
   openPeople: (value?: string) => void;
   openPerson: (id: string) => void;
   openPhoto: (personId: string) => void;
+  openProposal: () => void;
   openQuestions: (id?: string) => void;
   openShare: () => void;
   openStartPicker: () => void;

@@ -14,6 +14,10 @@ export function cleanText(value: unknown, maximumLength: number): string {
   return text.trim().slice(0, maximumLength);
 }
 
+export function cleanTextAt(value: unknown, key: string, maximumLength: number): string {
+  return cleanText(valueAt(value, key), maximumLength);
+}
+
 export function decodedText(text: string | null): string | null {
   try {
     return decodeURIComponent(text ?? '');
@@ -24,6 +28,10 @@ export function decodedText(text: string | null): string | null {
 
 export function isRecord(value: unknown): value is JsonRecord {
   return typeof value === 'object' && value != null;
+}
+
+export function listIn(value: unknown): ReadonlyArray<unknown> {
+  return Array.isArray(value) ? (value as ReadonlyArray<unknown>) : [];
 }
 
 export function numberOf(value: unknown): number {

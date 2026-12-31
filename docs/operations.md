@@ -68,35 +68,37 @@ A limit goes up only on purpose, with the reason in the pull request.
 
 The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangler.json` names its entry, `source/infrastructure/worker.ts`, the `dist` folder, and the Workers KV namespace bound as `SUGESTOES`.
 
-| Route                              | Who                | What it does                                              |
-| ---------------------------------- | ------------------ | --------------------------------------------------------- |
-| `DELETE /api/person-photos/<id>`   | That person        | Removes the photo of a person                             |
-| `DELETE /api/sugestoes/<id>`       | Administrator      | Deletes a suggestion, its answers, and its files          |
-| `GET /api/anexos/<id>`             | Administrator      | Downloads a file sent with a suggestion                   |
-| `GET /api/documents`               | Family             | Sends the reserved documents that the visitor may open    |
-| `GET /api/email-news`              | Signed in          | Says whether the e-mail summary is available and on       |
-| `GET /api/notifications`           | Signed in          | Lists the notifications of the visitor and which are read |
-| `GET /api/own-suggestions`         | Signed in          | Lists what the visitor sent, with the answers             |
-| `GET /api/person-photos/<id>`      | Family             | Sends the photo of a person                               |
-| `GET /api/person-photos`           | Family             | Lists who has a photo, with the version of each one       |
-| `GET /api/research`                | Administrator      | Lists what was found and waits for the tree               |
-| `GET /api/sugestoes`               | Administrator      | Lists the suggestions, the newest first                   |
-| `GET /api/tree-changes`            | Signed in          | Lists the changes that are in the tree                    |
-| `GET /api/tree-history`            | Administrator      | Lists every change, also the undone ones                  |
-| `GET /api/updates`                 | Family             | Lists the news about the branches of the visitor          |
-| `PATCH /api/sugestoes/<id>`        | Administrator      | Answers a suggestion, or asks who sent it                 |
-| `PATCH /api/tree-changes/<id>`     | Administrator      | Undoes a change, or puts it back                          |
-| `POST /api/anexos`                 | Signed in, limited | Stores a photo or a PDF of up to 10 MB                    |
-| `POST /api/email-news/test`        | Owner              | Sends a test of the summary to the owner                  |
-| `POST /api/email-news`             | Signed in          | Turns the e-mail summary of the visitor on or off         |
-| `POST /api/notifications/read-all` | Signed in          | Marks the listed notifications as read                    |
-| `POST /api/notifications/read`     | Signed in          | Marks a notification as read or unread                    |
-| `POST /api/own-suggestions/<id>`   | Signed in, limited | Replies to the question about a suggestion                |
-| `POST /api/research/<question>`    | Administrator      | Stores what was found for a question                      |
-| `POST /api/sugestoes`              | Signed in, limited | Stores a suggestion, at most 10 in ten minutes            |
-| `POST /api/tree-changes`           | Administrator      | Changes the tree, also from an approved suggestion        |
-| `PUT /api/documents/<id>`          | Owner              | Reserves a document, or opens it to the family            |
-| `PUT /api/person-photos/<id>`      | That person        | Stores the photo of a person, at most 40 in ten minutes   |
+| Route                                 | Who                | What it does                                              |
+| ------------------------------------- | ------------------ | --------------------------------------------------------- |
+| `DELETE /api/person-photos/<id>`      | That person        | Removes the photo of a person                             |
+| `DELETE /api/sugestoes/<id>`          | Administrator      | Deletes a suggestion, its answers, and its files          |
+| `GET /api/anexos/<id>`                | Administrator      | Downloads a file sent with a suggestion                   |
+| `GET /api/document-pictures/<id>/<n>` | Family             | Sends a sheet of a document that was added in the page    |
+| `GET /api/documents`                  | Family             | Sends the reserved documents that the visitor may open    |
+| `GET /api/email-news`                 | Signed in          | Says whether the e-mail summary is available and on       |
+| `GET /api/notifications`              | Signed in          | Lists the notifications of the visitor and which are read |
+| `GET /api/own-suggestions`            | Signed in          | Lists what the visitor sent, with the answers             |
+| `GET /api/person-photos/<id>`         | Family             | Sends the photo of a person                               |
+| `GET /api/person-photos`              | Family             | Lists who has a photo, with the version of each one       |
+| `GET /api/research`                   | Administrator      | Lists what was found and waits for the tree               |
+| `GET /api/sugestoes`                  | Administrator      | Lists the suggestions, the newest first                   |
+| `GET /api/tree-changes`               | Signed in          | Lists the changes that are in the tree                    |
+| `GET /api/tree-history`               | Administrator      | Lists every change, also the undone ones                  |
+| `GET /api/updates`                    | Family             | Lists the news about the branches of the visitor          |
+| `PATCH /api/sugestoes/<id>`           | Administrator      | Answers a suggestion, or asks who sent it                 |
+| `PATCH /api/tree-changes/<id>`        | Administrator      | Undoes a change, or puts it back                          |
+| `POST /api/anexos`                    | Signed in, limited | Stores a photo or a PDF of up to 10 MB                    |
+| `POST /api/email-news/test`           | Owner              | Sends a test of the summary to the owner                  |
+| `POST /api/email-news`                | Signed in          | Turns the e-mail summary of the visitor on or off         |
+| `POST /api/notifications/read-all`    | Signed in          | Marks the listed notifications as read                    |
+| `POST /api/notifications/read`        | Signed in          | Marks a notification as read or unread                    |
+| `POST /api/own-suggestions/<id>`      | Signed in, limited | Replies to the question about a suggestion                |
+| `POST /api/research/<question>`       | Administrator      | Stores what was found for a question                      |
+| `POST /api/sugestoes`                 | Signed in, limited | Stores a suggestion, at most 10 in ten minutes            |
+| `POST /api/tree-changes`              | Administrator      | Changes the tree, also from an approved suggestion        |
+| `PUT /api/document-pictures/<id>/<n>` | Owner              | Stores that sheet, at most 60 in ten minutes              |
+| `PUT /api/documents/<id>`             | Owner              | Reserves a document, or opens it to the family            |
+| `PUT /api/person-photos/<id>`         | That person        | Stores the photo of a person, at most 40 in ten minutes   |
 
 The owner is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
 
@@ -119,7 +121,7 @@ The page asks for news when it opens, when the visitor opens the bell or comes b
 
 `data/family.json` stays the base of the tree. What an administrator changes in the page is a list of changes in Workers KV, and the page applies them over the built family when it opens. So a change shows up without a build, nothing about the family enters this repository, and every part of the page reads the changed family: the views, the map, the questions, the bell, and the book.
 
-- A change edits a person, adds a relative, or takes a hypothesis out of the list. Undoing one and putting it back are new changes, so the history keeps every step, with who made it and when.
+- A change edits a person, adds a relative, adds a document, or takes a hypothesis out of the list. Only the owner adds a document. Undoing one and putting it back are new changes, so the history keeps every step, with who made it and when.
 - Each change is a new key, `tree-change:<id>`, that is never written again. The key `tree-changes` holds all of them for a quick read. Each read adds the separate keys that it lacks, and each save and each visit to the history rebuild it, so two saves at the same time lose nothing.
 - An edit also keeps the value that `data/family.json` had at that moment. When the file has another value later, the file wins and that part of the edit stops counting. The same holds for each note. The form knows a rewritten note by the words that it keeps, or because it is the only one that changed.
 - A guest never receives the list. The Worker applies the changes, reduces the family with `source/client/guest/guest-family.ts`, and keeps that page in `guest-family:<digest>` for 30 days. When it cannot do so, it answers with an error instead of the whole family.
@@ -127,6 +129,25 @@ The page asks for news when it opens, when the visitor opens the bell or comes b
 Someone who brings the changes into `data/family.json` keeps the `id` of each person who was added in the page, `added-<uuid>`. The added person in the file then takes the place of the change, and nobody appears twice.
 
 Files sent with a suggestion do not enter the archive on their own. A new city shows up in the person and stays off the map until `places` has its position.
+
+### Documents to review
+
+The owner opens "Conferir documento" in the menu (`?proposal`) and chooses a file with a document that was already read. The site calls no reading service: the file is made outside it. Nothing is stored until the owner approves, and a file that breaks a rule below does not open, with the reason on the screen.
+
+| Field      | Content                                                                                              |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| `changes`  | Each one has `change`, in the format of a tree change, the `quote` that proves it, and `isDoubtful`  |
+| `document` | A document in the format of `data/family.json`, with its `record`. The `id` is `added-<hexadecimal>` |
+| `doubts`   | Each one has an `id` and a `question`. The text has `[?<id>]` in the place that could not be read    |
+| `pictures` | One data address for each sheet, WebP or JPEG, at most 8 MB                                          |
+| `version`  | `1`                                                                                                  |
+
+- Each quote and each cited name must be in the transcription, which is how the page finds its place in the picture.
+- A change without `isDoubtful: false` starts unchecked. A change about a new person waits until that person is approved.
+- A doubt without an answer stays as unread in the text and in `unread` of the record. Nothing fills it in.
+- The pictures go first, to `document-picture:<id>/<n>`, and then the document and each change. A failure in the middle keeps what was sent, and trying again repeats nothing.
+- A document starts reserved unless the file says `isReserved: false`. Whoever cannot open it receives it with a lock and without its words, and a guest never receives it.
+- The Drive copy does not have these documents until someone brings them into `data/family.json`, with the same `id`.
 
 ## E-mail summary
 

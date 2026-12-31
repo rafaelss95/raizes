@@ -68,3 +68,11 @@ export const birthEdit = editOf(
   { facts: { birth: newBirth } },
 );
 export const childAddition = addition(Relation.CHILD, { otherParentId: 'grandmother' });
+export const correctionEntry = {
+  base: 'Old words',
+  documentId: 'letter',
+  kind: ChangeKind.TEXT,
+  part: 'summary',
+  text: 'New words',
+  title: 'Letter',
+};

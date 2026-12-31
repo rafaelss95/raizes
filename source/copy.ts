@@ -58,6 +58,7 @@ export const copy = {
     pageInPreparation: 'Esta página está em preparação.',
     photoOfAnother: 'Só quem administra o site troca a foto de outra pessoa.',
     photoTooLarge: 'A foto ficou grande demais. Escolha outra.',
+    pictureTooLarge: 'A imagem do documento ficou grande demais.',
     questionMissing: 'Escreva a pergunta.',
     replyMissing: 'Escreva a resposta.',
     replyNotExpected: 'Esta sugestão não está esperando resposta.',
@@ -70,6 +71,7 @@ export const copy = {
     unauthorized: 'Não autorizado.',
     wrongFileKind: 'Este arquivo não é foto nem PDF.',
     wrongPhotoKind: 'Este arquivo não é uma foto que o site consegue guardar.',
+    wrongPictureKind: 'A imagem do documento precisa ser WebP ou JPEG.',
   },
 };
 

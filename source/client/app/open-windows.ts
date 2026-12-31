@@ -17,6 +17,7 @@ export enum WindowName {
   OPENING = 'opening',
   PEOPLE = 'people',
   PHOTO = 'photo',
+  PROPOSAL = 'proposal',
   QUESTIONS = 'questions',
   SEARCH = 'search',
   SHARE = 'share',
