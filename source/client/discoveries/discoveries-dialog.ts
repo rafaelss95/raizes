@@ -41,7 +41,8 @@ function onClick(event: Event): void {
 
 function openDiscoveries(wanted = ''): void {
   const chosen = shownTab(wanted);
-  showSheet(sheet, wanted);
+  const chosenName: string = chosen;
+  showSheet(sheet, chosenName === wanted ? wanted : '');
   tabsElement().innerHTML = discoveryTabsHtml(chosen);
   elementOf('discoveries-body', HTMLElement).innerHTML = discoveriesHtml(chosen);
 }

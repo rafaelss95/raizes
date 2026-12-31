@@ -54,6 +54,13 @@ test.each([
   expect(pathLevel('aunt')).toBe(level);
 });
 
+test('reads a sibling that only the other one lists, by the weaker proof', () => {
+  showFamily({ aunt: { siblingProof: Proof.FAMILY }, mother: { siblings: [] } });
+  expect(pathLevel('aunt')).toBe(LinkLevel.FAMILY);
+  showFamily({ aunt: { siblingProof: Proof.ORIGINAL }, mother: { siblingProof: Proof.FAMILY } });
+  expect(pathLevel('aunt')).toBe(LinkLevel.FAMILY);
+});
+
 test('starts again when the start person changes', () => {
   showFamily({ father: { proof: Proof.PROBABLE } });
   expect(pathLevel('grandfather')).toBe(LinkLevel.PROBABLE);

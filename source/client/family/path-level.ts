@@ -5,7 +5,6 @@ import { currentViewerId } from '#source/client/app/viewer';
 import { family, findPerson, isGuest, isKnownPerson } from '#source/client/family/family-store';
 import {
   isWeakLinkBetween,
-  isWeakSibling,
   levelOf,
   LinkLevel,
   parentLevel,
@@ -76,19 +75,27 @@ function relativesOf(id: string): ReadonlyArray<Relative> {
       level: linkLevel({ childId: id, parentId }),
     })),
     childIds(id).map((childId) => ({ id: childId, level: linkLevel({ childId, parentId: id }) })),
-    siblingsWithoutParents(id).map((siblingId) => ({
-      id: siblingId,
-      level: siblingLevel(id, siblingId),
-    })),
+    siblingIds(id).map((siblingId) => ({ id: siblingId, level: siblingLevel(id, siblingId) })),
   ].flat();
 }
 
+function siblingIds(id: string): ReadonlyArray<string> {
+  const listing = family().people.filter(({ siblings }) => siblings?.includes(id) === true);
+  return [...new Set([listing.map((person) => person.id), siblingsWithoutParents(id)].flat())];
+}
+
 function siblingLevel(oneId: string, otherId: string): LinkLevel {
-  const proof = findPerson(oneId)?.siblingProof ?? findPerson(otherId)?.siblingProof;
-  if (proof == null) {
-    return LinkLevel.DOCUMENT;
-  }
-  return isWeakSibling(oneId, otherId) ? LinkLevel.PROBABLE : levelOf(proof);
+  const pairs = [
+    [findPerson(oneId), otherId],
+    [findPerson(otherId), oneId],
+  ] as const;
+  return weakestOf(
+    pairs.flatMap(([person, siblingId]) =>
+      person?.siblingProof != null && person.siblings?.includes(siblingId) === true
+        ? [levelOf(person.siblingProof)]
+        : [],
+    ),
+  );
 }
 
 function spreadLevel(levels: Map<string, LinkLevel>, limit: LinkLevel): void {

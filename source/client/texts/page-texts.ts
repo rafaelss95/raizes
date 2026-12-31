@@ -102,7 +102,8 @@ export const pageCopy = {
   legendDateBirthSample: ({ exampleYear }: PageValues): string =>
     full.lifespan(String(exampleYear), ''),
   legendDateCited: 'Papel mais antigo com o nome',
-  legendDateCitedSample: full.citation(cardCopy.citedWords.masculine, '').trim(),
+  legendDateCitedSample: ({ exampleYear }: PageValues): string =>
+    full.citation(cardCopy.citedWords.masculine, String(exampleYear)),
   legendDateDeath: 'Só a morte tem data',
   legendDateDeathSample: ({ exampleDeathYear }: PageValues): string =>
     full.deathOnly(String(exampleDeathYear)),
