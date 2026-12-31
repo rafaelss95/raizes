@@ -14,6 +14,7 @@ import { HttpStatus } from '#source/infrastructure/http-status';
 import { isAccessConfigured, lastSignIn, signedVisitor } from '#source/infrastructure/identity';
 import { refusalPage, sessionEndedPage } from '#source/infrastructure/refusal-page';
 import { failureResponse } from '#source/infrastructure/responses';
+import { pageWithAnswers } from '#source/infrastructure/start-answers';
 
 const API_PREFIX = '/api/';
 const HOME_PATH = '/';
@@ -82,9 +83,13 @@ async function sitePage(
   environment: Environment,
   request: Request,
   pathname: string,
-  { kind }: AllowedPerson,
+  person: AllowedPerson,
 ): Promise<Response> {
-  const response = await (isGuestKind(kind)
+  const isGuest = isGuestKind(person.kind);
+  if (!isGuest && request.method === 'GET' && pathname === HOME_PATH) {
+    return pageWithAnswers(environment, request, person);
+  }
+  const response = await (isGuest
     ? guestFile(environment, request, pathname)
     : environment.ASSETS.fetch(request));
   const isLost = response.status === LOST_STATUS && pathname !== HOME_PATH;

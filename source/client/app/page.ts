@@ -12,6 +12,7 @@ import { setViewer } from '#source/client/app/viewer';
 import { startContextMenu } from '#source/client/context-menu/context-menu';
 import { hideHelpTooltip } from '#source/client/controls/help-tooltips';
 import { startControls } from '#source/client/controls/start-controls';
+import { startEmptyingDialogs } from '#source/client/dialogs/closed-dialogs';
 import { isScrollLocked } from '#source/client/dialogs/scroll-lock';
 import { startDiscoveries } from '#source/client/discoveries/discoveries-dialog';
 import { startExport } from '#source/client/export/export-dialog';
@@ -181,6 +182,7 @@ function startFamilyWindows(): void {
   startQuestions();
   startDiscoveries();
   startStories();
+  startEmptyingDialogs();
   if (!isGuest()) {
     startNotifications();
   }

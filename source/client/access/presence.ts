@@ -1,7 +1,7 @@
 import { callApi } from '#source/client/app/api-client';
 import { ignoreFailure } from '#source/client/controls/elements';
+import { ACCESS_PATH } from '#source/infrastructure/wire-format';
 
-const ACCESS_PATH = '/api/access';
 const BEAT_INTERVAL_IN_MILLISECONDS = 300_000;
 const last = { beatAt: 0 };
 

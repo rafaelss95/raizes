@@ -5,8 +5,11 @@
 }
 
 .scroll-locked {
-  --page-gutter: auto;
-  --page-overflow: hidden;
+  overflow: hidden;
+
+  @supports (scrollbar-gutter: stable) {
+    scrollbar-gutter: initial;
+  }
 }
 
 .scroll-locked,
@@ -24,10 +27,13 @@ html {
   background-color: var(--background);
   color: var(--text);
   font-family: var(--font-system);
-  overflow: var(--page-overflow, visible);
 
   @media (--desktop) {
     height: 100dvh;
+  }
+
+  @media (--desktop) and (--fits-tree) {
+    overflow: hidden;
   }
 }
 
@@ -52,12 +58,8 @@ footer {
 }
 
 html {
-  @media (--desktop) and (--fits-tree) {
-    --page-overflow: hidden;
-  }
-
   @supports (scrollbar-gutter: stable) {
-    scrollbar-gutter: var(--page-gutter, stable);
+    scrollbar-gutter: stable;
   }
 }
 

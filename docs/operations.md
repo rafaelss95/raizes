@@ -150,6 +150,7 @@ The views that draw the tree with cards or lines share these parts. None of them
 - A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend shows one flag, on its example card.
 - `source/client/tree/camera.ts` moves the tree. The zoom stretches what is already drawn, and the tree is drawn sharp again once the fingers stop. `leaf-merging.ts` joins the leaves of a large tree in a few paths, and only the limbs on the screen grow when every limb opens.
 - The inks of the drawing are variables of `tokens.css`, so a change of theme draws nothing again, except the fan. Every transition waits while the theme changes.
+- A window that draws its list on every opening is emptied shortly after it closes, so a closed list does not slow the page. `closed-dialogs.ts` lists these windows. A window that keeps something between two openings, such as the finished book, never goes there.
 
 A guest receives no place of anyone alive, so no flag either.
 
@@ -350,6 +351,14 @@ A guest stays in for two hours after the sign-in, whatever `expiresAt` says. Aft
 The button of that page goes through `/cdn-cgi/access/logout`, which ends the global session of Access too. Without that step, Access could issue a new token without a sign-in.
 
 Access may also renew the token by itself while the global session lasts, so the Worker asks `/cdn-cgi/access/get-identity` of the team when the guest signed in, and counts from there. When Access does not answer, the Worker counts from the token (`iat`). In that case, a session duration of the Access application shorter than the global one of the team lets the two hours start again, so keep it equal or longer. Both are 24 hours by default.
+
+### What the device keeps
+
+The browser keeps a copy of the page, but asks the Worker before each use of it. The Worker checks the access first, and answers 304 only when the page and the changes in the tree are the same. So the family data is not downloaded again on each visit, and a new edit or a new version appears at once.
+
+A refusal empties that copy with `Clear-Site-Data`, so a device that lost its access keeps none after the next visit. Never move the family data to `assets`: those files stay in the device for a year without a question to the Worker, and a guest may read them.
+
+`source/infrastructure/start-answers.ts` writes the answers that the page needs to start at the end of the page of the family: the linked person, the changes in the tree, and the photos. The page uses each one once, and asks the API again when it comes back from the history of the browser. A guest gets no such answers.
 
 ### Who is online
 
