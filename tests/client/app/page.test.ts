@@ -193,6 +193,7 @@ test.each(['access', 'history'])('never offers %s to a guest', async (name) => {
 test.each([
   ['the book', 'openBook', 'book-modal'],
   ['the suggestions', 'openSuggestions', 'suggestions-modal'],
+  ['the calendar', 'openCalendar', 'calendar-modal'],
   ['the file of the tree', 'openExport', 'export-modal'],
 ] as const)('opens nothing when a guest asks for %s', (_name, action, dialog) => {
   openGuestPage();

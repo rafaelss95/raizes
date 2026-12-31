@@ -13,8 +13,10 @@ import {
   openDateForm,
   sendDate,
 } from '#source/client/birthdays/date-form';
+import { isHidden } from '#source/client/controls/elements';
 import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
 import { brazilianDay } from '#source/client/family-dates/brazilian-day';
+import { dateDetailsHtml } from '#source/client/family-dates/date-details';
 import { dateFiltersHtml, datesHtml } from '#source/client/family-dates/dates-html';
 import {
   chosenGroup,
@@ -53,6 +55,9 @@ export function startDates(): void {
     }
   });
   datesFilters().addEventListener('click', onFilterClick);
+  elementOf('dates-calendar', HTMLElement).addEventListener('click', () => {
+    pageAction('openCalendar')();
+  });
   startDismissal(dialog, closeDates);
   announceToday(new Date());
 }
@@ -106,15 +111,18 @@ function onFilterClick({ target }: Event): void {
 
 function onListClick({ target }: Event): void {
   const button = target instanceof Element ? target.closest('button') : null;
-  const personId = button?.dataset.goToPerson;
-  const missingId = button?.dataset.byDate;
-  if (personId != null) {
-    closeDates();
-    pageAction('openPerson')(personId);
-  } else if (missingId != null) {
-    openDateForm(datesList(), missingId);
-  } else if (button?.dataset.cancel != null && button.form != null) {
+  if (button == null) {
+    return;
+  }
+  const { byDate, cancel, date } = button.dataset;
+  if (date != null) {
+    toggleDetails(button, date);
+  } else if (byDate != null) {
+    openDateForm(datesList(), byDate);
+  } else if (cancel != null && button.form != null) {
     closeDateForm(button.form);
+  } else {
+    openFromDetails(button.dataset);
   }
 }
 
@@ -149,12 +157,38 @@ function openDates(): void {
   }
 }
 
+function openFromDetails({ document: documentId, goToPerson }: DOMStringMap): void {
+  if (goToPerson != null) {
+    closeDates();
+    pageAction('openPerson')(goToPerson);
+  } else if (documentId != null) {
+    pageAction('openDocument')(documentId);
+  }
+}
+
 function showDates(filter: DateFilter): void {
   const now = brazilianDay(new Date());
   shown.filter = filter;
   datesFilters().innerHTML = dateFiltersHtml(now, filter);
   datesList().innerHTML = datesHtml(now, filter);
   datesList().scrollTop = 0;
+}
+
+function toggleDetails(button: HTMLElement, key: string): void {
+  const details = button.parentElement?.querySelector<HTMLElement>('.date-details');
+  if (details == null) {
+    return;
+  }
+  const isOpening = isHidden(details);
+  details.innerHTML = isOpening ? dateDetailsHtml(key, brazilianDay(new Date())) : '';
+  details.hidden = !isOpening;
+  button.setAttribute('aria-expanded', String(isOpening));
+  if (isOpening) {
+    button.parentElement?.scrollIntoView({
+      behavior: isMotionReduced() ? 'auto' : 'smooth',
+      block: 'nearest',
+    });
+  }
 }
 
 type ShownDates = { filter: DateFilter };

@@ -4,14 +4,15 @@ import { setAdministratorRole } from '#source/client/access/admin-badge';
 import { WindowName } from '#source/client/app/open-windows';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
+import { dateNotices } from '#source/client/notifications/date-notices';
 import {
   markRead,
   PERSON_TARGET,
   refreshNotifications,
+  setDateNotices,
   shownNotifications,
 } from '#source/client/notifications/notification-store';
 import { notificationListHtml } from '#source/client/notifications/notifications-markup';
-import { dateNoticesTexts } from '#source/client/texts/date-notices-texts';
 import { notificationsTexts } from '#source/client/texts/notifications-texts';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { memoryStore } from '#tests/support/memory-store';
@@ -37,6 +38,7 @@ beforeEach(async () => {
   setFamily({ ...sampleFamily, updates: [update] });
   setOwner(false);
   setViewer('child');
+  setDateNotices(dateNotices);
   serveWorker(RELATIVE_EMAIL);
   await refreshNotifications();
 });
@@ -48,7 +50,7 @@ test('puts the date of today first until the day ends', () => {
     target: { name: PERSON_TARGET, value: 'grandfather' },
   } satisfies Partial<ShownNotification>);
   expect(notificationListHtml(shownNotifications(), 1, new Date())).toContain(
-    dateNoticesTexts.today,
+    notificationsTexts.today,
   );
   vi.setSystemTime(NEXT_DAY);
   expect(ids()).toStrictEqual([update.id]);

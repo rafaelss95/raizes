@@ -4,7 +4,7 @@ import { monthNameOf } from '#source/client/texts/birthdays-texts';
 export const weekSummaryTexts = {
   added: 'Entrou na árvore',
   approved: 'Aprovada, falta colocar na árvore',
-  broken: 'Quebrou no site',
+  broken: 'Quebrou',
   empty: 'Semana tranquila',
   emptyHint: 'Nada entrou na árvore, nada quebrou e ninguém espera a sua resposta.',
   noneAdded: 'Nada entrou na árvore nesta semana.',

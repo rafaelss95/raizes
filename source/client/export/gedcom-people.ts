@@ -1,7 +1,12 @@
 import type { Couple } from '#source/client/export/gedcom-couples';
 import type { GedcomNode } from '#source/client/export/gedcom-lines';
 import type { SourceList } from '#source/client/export/gedcom-sources';
-import type { Person, PersonDetail, PersonPlace } from '#source/client/family/family-types';
+import type {
+  Godparent,
+  Person,
+  PersonDetail,
+  PersonPlace,
+} from '#source/client/family/family-types';
 import { marriageOf } from '#source/client/export/gedcom-couples';
 import { gedcomDate } from '#source/client/export/gedcom-dates';
 import { detailText, eventNodes } from '#source/client/export/gedcom-facts';
@@ -21,6 +26,11 @@ import { toldMarriages } from '#source/client/family/told-marriages';
 import { factSource } from '#source/client/panel/facts';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { exportTexts, labeledText, parentageText } from '#source/client/texts/export-texts';
+import {
+  godparentRemark,
+  godparentTexts,
+  godparentWithRemark,
+} from '#source/client/texts/godparent-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 const ASIDE_PATTERN = /\s*\(.*$/u;
@@ -38,7 +48,7 @@ const sexTags: Readonly<Record<Sex, string>> = { [Sex.FEMALE]: 'F', [Sex.MALE]: 
 
 export function personRecord(person: Person, links: RecordLinks, sources: SourceList): GedcomNode {
   const { id, isDeceased } = person;
-  const { couples, hypothesisIds, recordId } = links;
+  const { couples, hypothesisIds, personIds, recordId } = links;
   const own = couples.filter(({ partnerIds }) => partnerIds.includes(id));
   const parents = couples.filter(({ childIds }) => childIds.includes(id));
   return gedcomRecord(
@@ -53,12 +63,45 @@ export function personRecord(person: Person, links: RecordLinks, sources: Source
       (person.places ?? []).flatMap((place) => homeNodes(place)),
       parents.map((couple) => parentsNode(id, couple)),
       own.map((couple) => gedcomPointer('FAMS', couple.id)),
+      godparentNodes(person, personIds),
       id.length > LONGEST_REFERENCE_LENGTH ? [] : [gedcomNode('REFN', id)],
       notesOf(person, own).map((note) => gedcomText('NOTE', note)),
       hypothesisIds.map((hypothesisId) => gedcomPointer('NOTE', hypothesisId)),
       sources.personCitations(person),
     ].flat(),
   );
+}
+
+function godparentNodes(
+  { godparents = [] }: Person,
+  personIds: ReadonlyMap<string, string>,
+): ReadonlyArray<GedcomNode> {
+  return godparents.flatMap((godparent) => {
+    const recordId = personIds.get(godparent.personId ?? '');
+    if (recordId == null) {
+      return [];
+    }
+    const remark = godparentRemark(godparent);
+    const children = [
+      gedcomNode('RELA', 'Godparent'),
+      remark.length === 0 ? [] : gedcomText('NOTE', remark),
+    ].flat();
+    return [{ ...gedcomPointer('ASSO', recordId), children }];
+  });
+}
+
+function outsiderTexts({ godchildren = [], godparents = [] }: Person): ReadonlyArray<string> {
+  return [
+    outsiderText(godparentTexts.godparents, godparents),
+    outsiderText(godparentTexts.godchildren, godchildren),
+  ].flat();
+}
+
+function outsiderText(label: string, godparents: ReadonlyArray<Godparent>): ReadonlyArray<string> {
+  const names = godparents.flatMap((godparent) =>
+    godparent.name == null ? [] : [godparentWithRemark(godparent.name, godparent)],
+  );
+  return names.length === 0 ? [] : [labeledText(label, names.join('; '))];
 }
 
 function homeNodes({ fact, isProbable, label, place }: PersonPlace): ReadonlyArray<GedcomNode> {
@@ -144,6 +187,7 @@ function notesOf(person: Person, couples: ReadonlyArray<Couple>): ReadonlyArray<
     isMotherUndisclosed === true ? exportTexts.undisclosedMother : [],
     registry == null ? [] : labeledText(panelCopy.registry, registry),
     searchNames.length === 0 ? [] : labeledText(exportTexts.searchNames, searchNames.join('; ')),
+    outsiderTexts(person),
     siblings.length === 0 ? [] : labeledText(exportTexts.siblings, siblings.join('; ')),
     toldMarriages(id).flatMap(({ text }) =>
       written.has(text) ? [] : [labeledText(panelCopy.marriage, text)],
@@ -207,5 +251,6 @@ function statusOf(level: LinkLevel): string | null {
 export type RecordLinks = {
   couples: ReadonlyArray<Couple>;
   hypothesisIds: ReadonlyArray<string>;
+  personIds: ReadonlyMap<string, string>;
   recordId: string;
 };

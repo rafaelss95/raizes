@@ -11,6 +11,7 @@ import {
   worldElement,
 } from '#source/client/page/areas';
 import { elementOf, isPhone } from '#source/client/page/dom';
+import { textScale } from '#source/client/page/text-scale';
 import { moveCamera, settleCamera } from '#source/client/tree/camera';
 import { canopyFrame } from '#source/client/tree/canopy-framing';
 import { cardSize } from '#source/client/tree/canopy-measures';
@@ -80,7 +81,7 @@ export function fitAll(): void {
   const scaleBeside = (column: number): number => {
     const across = (width - 16 - column) / worldWidth;
     const down = (height - 16 - reserved) / worldHeight;
-    return clamp(Math.min(across, down), SMALLEST_SCALE, 1.1);
+    return clamp(Math.min(across, down), SMALLEST_SCALE, 1.1 * textScale());
   };
   const column = generationColumnWidth(scaleBeside(generationColumnWidth(0)));
   const scale = scaleBeside(column);
@@ -102,7 +103,7 @@ export function focusOnPerson(id: string): void {
   }
   const { height, width } = viewportElement().getBoundingClientRect();
   const center = centerOf(id, position);
-  const scale = Math.max(viewTransform.scale, 0.9);
+  const scale = Math.max(viewTransform.scale, 0.9 * textScale());
   const middle = middleBesidePanel(width, (cardSize.width / 2) * scale);
   showView({ scale, x: middle - center.x * scale, y: height / 2 - center.y * scale }, true);
 }
@@ -239,7 +240,7 @@ function centerOf(id: string, { x, y }: Point): Point {
 }
 
 function followTransform(shouldAnimate: boolean): void {
-  const isFar = isCanopyView() && viewTransform.scale < FAR_SCALE;
+  const isFar = isCanopyView() && viewTransform.scale < FAR_SCALE * textScale();
   worldElement().classList.toggle('far', isFar);
   moveCamera(viewTransform, shouldAnimate);
   tellViewMoved(shouldAnimate);
@@ -284,7 +285,7 @@ function personPanel(): HTMLElement {
 
 function readableScale(): number {
   const { width } = viewportElement().getBoundingClientRect();
-  return isCanopyView() ? Math.min(1, (width - 8) / 368) : 0.01;
+  return isCanopyView() ? Math.min(1, (width - 8) / 368) * textScale() : 0.01;
 }
 
 function viewBeforeCentering(): ViewTransform {

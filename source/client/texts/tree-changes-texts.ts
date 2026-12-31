@@ -36,6 +36,7 @@ export const relationNames = {
 } satisfies Record<Relation, string>;
 const correctedTitles = {
   [TextPart.SUMMARY]: 'O resumo de um documento mudou',
+  [TextPart.TODAY]: 'O português de hoje de um documento mudou',
   [TextPart.TRANSCRIPTION]: 'A transcrição de um documento mudou',
 } satisfies Record<TextPart, string>;
 export const treeChangesTexts = {
@@ -160,13 +161,14 @@ export function undoLabel(isUndone: boolean, title: string): string {
 }
 
 function changedParts({ notes, values }: PersonEdit): ReadonlyArray<string> {
-  const { facts, isDeceased, name } = values;
+  const { facts, godparents, isDeceased, name } = values;
   return [
     name == null ? [] : ['nome'],
     Object.hasOwn(values, 'sex') ? ['sexo'] : [],
     Object.values(FactField).flatMap((field) =>
       facts[field] == null ? [] : [factNames[field].toLowerCase()],
     ),
+    godparents == null ? [] : ['padrinhos'],
     isDeceased == null || facts.death != null ? [] : ['falecimento'],
     Object.hasOwn(values, 'parentageProof') ? ['filiação'] : [],
     Object.values(notes).flat().length === 0 ? [] : ['notas'],

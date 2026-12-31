@@ -6,7 +6,7 @@ import { adminBadgeTexts } from '#source/client/texts/access-texts';
 import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
-const ITEM_COUNT = 5;
+const ITEM_COUNT = 6;
 const owner = { isAdministrator: true, isOwner: true };
 
 function adminGroups(): number {
@@ -29,6 +29,7 @@ test('joins what only an administrator sees in one group, with a lock on each it
     'access',
     'history',
     'week-summary',
+    'backups',
     'failures',
   ]);
 });

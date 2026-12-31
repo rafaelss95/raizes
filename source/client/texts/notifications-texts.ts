@@ -9,6 +9,7 @@ export const notificationsTexts = {
   emptyHint: 'As novidades da árvore e as respostas às suas sugestões aparecem aqui.',
   loading: 'Carregando…',
   readFailure: 'Não foi possível salvar agora. Tente novamente em instantes.',
+  today: 'Hoje',
   weekSummary: 'O resumo da semana chegou',
   weekSummaryDetail: 'O que entrou na árvore e o que espera você.',
 };
@@ -25,8 +26,10 @@ export function notificationTitle(kind: NotificationKind, authorName: string): s
       return 'Sua sugestão entrou na árvore';
     case NotificationKind.APPROVED:
       return 'Sua sugestão foi aprovada';
+    case NotificationKind.BACKUP:
+      return 'Falta uma cópia de segurança recente';
     case NotificationKind.FAILURE:
-      return 'Algo quebrou no site';
+      return 'Algo quebrou';
     case NotificationKind.QUESTION:
       return 'Uma pergunta sobre a sua sugestão';
     case NotificationKind.REFUSED:

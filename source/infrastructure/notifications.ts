@@ -5,6 +5,7 @@ import type { JsonRecord } from '#source/infrastructure/json-values';
 import type { StoredSuggestion } from '#source/infrastructure/stored-suggestions';
 import type { SuggestionEvent } from '#source/infrastructure/suggestion-events';
 import { reachesSuggestion } from '#source/infrastructure/administrators';
+import { lateCopyDay } from '#source/infrastructure/backups/late-copy';
 import { treeNews } from '#source/infrastructure/email-news/tree-news';
 import { logFailure } from '#source/infrastructure/failure-log';
 import { isOwner } from '#source/infrastructure/owners';
@@ -43,12 +44,17 @@ export async function listNotifications(
   email: string,
   administrator: Administrator | null,
 ): Promise<Response> {
-  const [suggestions, readIds, failures] = await Promise.all([
+  const [suggestions, readIds, lateDay, failures] = await Promise.all([
     storedSuggestions(environment),
     readNotificationIds(environment, email),
+    administrator?.isOwner === true ? lateCopyDay(environment, new Date()) : null,
     failureNotifications(environment, email),
   ]);
-  const notifications = [failures, notificationsFor(suggestions, email, administrator)].flat();
+  const notifications = [
+    lateDay == null ? [] : [backupNotification(lateDay)],
+    failures,
+    notificationsFor(suggestions, email, administrator),
+  ].flat();
   return successResponse({
     notifications,
     now: new Date().toISOString(),
@@ -66,6 +72,18 @@ export function notificationsFor(
     .flatMap((stored) => notificationsOf(stored, email, administrator))
     .toSorted((one, other) => other.createdAt.localeCompare(one.createdAt))
     .slice(0, MAXIMUM_NOTIFICATION_COUNT);
+}
+
+function backupNotification(day: string): StoredNotification {
+  return {
+    authorName: '',
+    createdAt: `${day}T12:00:00.000Z`,
+    id: `backup-${day}`,
+    kind: NotificationKind.BACKUP,
+    message: '',
+    subject: '',
+    suggestionId: '',
+  };
 }
 
 function eventKindOrNull({ kind }: SuggestionEvent, visitor: Visitor): NotificationKind | null {

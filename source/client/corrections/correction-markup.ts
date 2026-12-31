@@ -1,12 +1,13 @@
 import type { ChangedPart } from '#source/client/corrections/changed-part';
+import type { TextPart } from '#source/client/family/document-text';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { changedPart } from '#source/client/corrections/changed-part';
-import { TextPart } from '#source/client/family/document-text';
 import { escapedHtml } from '#source/client/page/dom';
 import {
   correctionTexts,
   correctionTitle,
+  lineRulesOf,
   suggestedByText,
 } from '#source/client/texts/correction-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
@@ -56,12 +57,8 @@ export function markedHtml({ changed, end, start }: ChangedPart): string {
 }
 
 function lineHintHtml(part: TextPart): string | null {
-  switch (part) {
-    case TextPart.SUMMARY:
-      return null;
-    case TextPart.TRANSCRIPTION:
-      return `<p class="hint">${correctionTexts.linesHint}</p>`;
-  }
+  const rules = lineRulesOf(part);
+  return rules == null ? null : `<p class="hint">${rules.hint}</p>`;
 }
 
 function senderHtml(): string {

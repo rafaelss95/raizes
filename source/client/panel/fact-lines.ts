@@ -5,7 +5,9 @@ import { byGender } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { birthLabel, factHtml, factSource } from '#source/client/panel/facts';
+import { godparentLines } from '#source/client/panel/godparent-lines';
 import { placesHtml } from '#source/client/panel/place-lines';
+import { sourceHtml } from '#source/client/panel/source-links';
 import { textWithoutPlaces } from '#source/client/panel/text-without-places';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -25,6 +27,7 @@ export function factLines(person: Person, hasMarriages = true): ReadonlyArray<st
     birthLine(person),
     citationLine(person),
     writtenLines(person, LifeFact.BAPTISM, panelCopy.baptism, baptism),
+    godparentLines(person),
     hasMarriages
       ? [
           writtenLines(person, LifeFact.MARRIAGE, panelCopy.marriage, marriage),
@@ -57,8 +60,15 @@ function birthLine(person: Person): string {
   const text = textWithoutPlaces(birth, placeNames(person));
   const isPlaceAlone = text.length === 0 || text.startsWith(NOTE_START);
   const label = birthLabel(isPlaceAlone ? person : { ...person, birth: text });
-  const source = factSource(person, LifeFact.BIRTH);
-  return detailLineHtml(label, factHtml({ placesHtml: placesHtml(places, label), source, text }));
+  return detailLineHtml(
+    label,
+    factHtml({
+      placesHtml: placesHtml(places, label),
+      source: factSource(person, LifeFact.BIRTH),
+      sources: sourcesOf(person, LifeFact.BIRTH),
+      text,
+    }),
+  );
 }
 
 function citationLine(person: Person): ReadonlyArray<string> {
@@ -68,7 +78,7 @@ function citationLine(person: Person): ReadonlyArray<string> {
     return [];
   }
   const words = cardCopy.citedIn(byGender(person.id, cardCopy.citedWords), mention.year);
-  const source = `<div class="origin">${escapedHtml(mention.title)}</div>`;
+  const source = `<div class="origin">${sourceHtml(mention.title)}</div>`;
   return [detailLineHtml(panelCopy.firstMention, `${escapedHtml(words)}${source}`)];
 }
 
@@ -76,9 +86,13 @@ function deathLines(person: Person): ReadonlyArray<string> {
   const { death, isDeceased } = person;
   const places = placesHtml(placesOf(person, LifeFact.DEATH), panelCopy.death);
   if (death != null) {
-    const source = factSource(person, LifeFact.DEATH);
-    const text = textWithoutPlaces(death, placeNames(person));
-    return [detailLineHtml(panelCopy.death, factHtml({ placesHtml: places, source, text }))];
+    const html = factHtml({
+      placesHtml: places,
+      source: factSource(person, LifeFact.DEATH),
+      sources: sourcesOf(person, LifeFact.DEATH),
+      text: textWithoutPlaces(death, placeNames(person)),
+    });
+    return [detailLineHtml(panelCopy.death, html)];
   }
   return isDeceased === true
     ? [detailLineHtml(panelCopy.death, `${panelCopy.unknownDate}${places}`)]
@@ -93,6 +107,10 @@ function placesOf({ places = [] }: Person, fact: LifeFact): ReadonlyArray<Person
   return places.filter((place) => place.fact === fact);
 }
 
+function sourcesOf({ factSources }: Person, fact: LifeFact): ReadonlyArray<string> {
+  return factSources?.[fact] ?? [];
+}
+
 function toldLines(person: Person, fact: LifeFact, label: string): ReadonlyArray<string> {
   const details = (person.details ?? []).filter((detail) => detail.fact === fact);
   const places = placesHtml(placesOf(person, fact), label);
@@ -100,7 +118,12 @@ function toldLines(person: Person, fact: LifeFact, label: string): ReadonlyArray
     details.map((detail) => detail.text).join('; '),
     placeNames(person),
   );
-  const html = factHtml({ placesHtml: places, source: null, text });
+  const html = factHtml({
+    placesHtml: places,
+    source: null,
+    sources: sourcesOf(person, fact),
+    text,
+  });
   return html.length === 0 ? [] : [detailLineHtml(label, html)];
 }
 
@@ -114,6 +137,11 @@ function writtenLines(
     return toldLines(person, fact, label);
   }
   const places = placesHtml(placesOf(person, fact), label);
-  const ownText = escapedHtml(textWithoutPlaces(text, placeNames(person)));
-  return [detailLineHtml(label, `${ownText}${places}`)];
+  const sources = sourcesOf(person, fact);
+  const ownText = textWithoutPlaces(text, placeNames(person));
+  const html =
+    sources.length === 0
+      ? `${escapedHtml(ownText)}${places}`
+      : factHtml({ placesHtml: places, source: null, sources, text: ownText });
+  return [detailLineHtml(label, html)];
 }

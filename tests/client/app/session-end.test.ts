@@ -30,6 +30,7 @@ async function openPage(
   watchSessionEnd(
     Promise.resolve({
       isAnswered: answer != null,
+      isNew: false,
       linkedPersonId: null,
       sessionSeconds: answer?.sessionSeconds ?? null,
     }),

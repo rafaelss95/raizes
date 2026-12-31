@@ -42,7 +42,7 @@ The build fails, and leaves no `dist` behind, in these cases:
 
 ### Parts that load later
 
-The first screen loads the tree, the person panel, the search, the filters, the menu, the lists of the header, and the notifications. Every other window, the map, and the menu of the long press are in `source/client/app/page-parts.ts`. Each one is a separate script. The page loads them one after the other, in the background, right after the first screen. A guest skips the windows of the family.
+The first screen loads the tree, the person panel, the search, the filters, the menu, the lists of the header, and the notifications. Every other window, the map, the menu of the long press, and the dates of today in the bell are in `source/client/app/page-parts.ts`. Each one is a separate script. The page loads them one after the other, in the background, right after the first screen. A guest skips the windows of the family.
 
 A tap that comes before the script waits for it, and the page says so when it takes long. An address that opens a window, or the map, loads its script with the first screen. A new window goes in that list, and never as an import of `page.ts`.
 
@@ -74,6 +74,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `DELETE /api/sugestoes/<id>`       | Administrator      | Deletes a suggestion, its answers, and its files          |
 | `DELETE /api/site-failures/<id>`   | Owner              | Takes a failure out of the list                           |
 | `GET /api/anexos/<id>`             | Administrator      | Downloads a file sent with a suggestion                   |
+| `GET /api/backups`                 | Owner              | Lists the backups, the newest first                       |
 | `GET /api/documents`               | Family             | Sends the reserved documents that the visitor may open    |
 | `GET /api/email-news`              | Signed in          | Says whether the e-mail summary is available and on       |
 | `GET /api/notifications`           | Signed in          | Lists the notifications of the visitor and which are read |
@@ -87,9 +88,14 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `GET /api/tree-history`            | Administrator      | Lists every change, also the undone ones                  |
 | `GET /api/updates`                 | Family             | Lists the news about the branches of the visitor          |
 | `GET /api/week-summary`            | Owner              | Sends what happened in the last closed week               |
+| `GET /calendar.ics?token=<token>`  | Whoever has it     | Sends the family dates to a calendar, without a sign-in   |
+| `PATCH /api/calendar-link`         | Family             | Adds who died to the calendar of the visitor, or not      |
 | `PATCH /api/sugestoes/<id>`        | Administrator      | Answers a suggestion, or asks who sent it                 |
 | `PATCH /api/tree-changes/<id>`     | Administrator      | Undoes a change, or puts it back                          |
 | `POST /api/anexos`                 | Signed in, limited | Stores a photo or a PDF of up to 10 MB                    |
+| `POST /api/backups/<name>`         | Owner              | Puts the site back to a backup                            |
+| `POST /api/backups`                | Owner              | Makes a backup now                                        |
+| `POST /api/calendar-link`          | Family             | Sends the calendar link of the visitor, or makes one      |
 | `POST /api/email-news/test`        | Owner              | Sends a test of the summary to the owner                  |
 | `POST /api/email-news`             | Signed in          | Turns the e-mail summary of the visitor on or off         |
 | `POST /api/notifications/read-all` | Signed in          | Marks the listed notifications as read                    |
@@ -136,7 +142,7 @@ Files sent with a suggestion do not enter the archive on their own. A new city s
 
 ## E-mail summary
 
-Every Sunday at 12:00 UTC, 9 in the morning for the family, the cron trigger of `wrangler.json` runs the `scheduled` handler of the Worker. It sends each relative, except the owner, a summary of what they have not read or been told yet, from the last 30 days, and sends nothing to whoever has no news. Guests never receive it. Previews run no cron trigger.
+The cron trigger of `wrangler.json` runs the `scheduled` handler of the Worker three times a day, for the [backups](#backups). The run of Sunday at 12:00 UTC, 9 in the morning for the family, also sends each relative, except the owner, a summary of what they have not read or been told yet, from the last 30 days, and sends nothing to whoever has no news. Guests never receive it. Previews run no cron trigger.
 
 The summary is off until both of these are set in Cloudflare, and then a row appears in the panel of the bell:
 
@@ -155,6 +161,22 @@ A letter leaves the protection of the sign-in, so it says little:
 - Suggestions, answers, and questions are only counted, without a name or a message.
 
 What each person was told is one key, `email-news-told:<email>`, written after the letter is accepted. If one letter fails, the others still go, and that person gets the same news in the next summary. The Workers Free plan allows 50 outside connections in one run, one for each letter.
+
+## Backups
+
+What people do in the site lives only in Workers KV. Each day the Worker copies it to the private R2 bucket bound as `BACKUPS`. The family file, the documents, and their pictures are not in it, because this repository keeps them.
+
+- The cron trigger runs at 6:00, 9:00, and 12:00 UTC. The first run makes the backup of the day, and the others only try again when it is missing. One expression with three hours counts as one cron trigger, and the free plan has few of them for the whole account.
+- `copies/<day>.json` holds the keys, the texts, and the metadata. Photos and attachments go to `files/<month>/`, once in each month, so a month never depends on another one. A backup is written only after all of its files, so an incomplete one never appears in the list.
+- A run copies up to 200 new files and a restore makes up to 250 changes, because the free plan allows 1,000 operations in one run. The next run, or the next press, continues from there.
+- `KEPT_MONTH_COUNT` says how many months before the current one stay. Something deleted in the site stays in the backups until then.
+- `source/infrastructure/backups/key-rules.ts` says what each kind of key is: a text, a file, or something to leave out. The rate limits and the page of the guest pass by themselves, and the last visits stay out so that nobody can build a history of who came when. A new `KeyPrefix` does not compile without a rule there. A value that is not text must be `FILE`.
+
+The owner sees the list in the window `?backups`, makes a backup there at any time, and restores one. A restore puts back what was deleted or changed since then, and deletes what came later. Whoever lost the access since then gets it back. Before it changes anything, the Worker makes a backup of that moment, so a restore can be undone the same way.
+
+When the backup of the day is missing after the last run, the Worker writes to the owner, if the [e-mail summary](#e-mail-summary) is set up. The bell of the owner also shows it. The bell looks at the date of the newest backup, so it tells even when the schedule did not run at all.
+
+The bucket is in the same Cloudflare account as the site, so it does not protect against the loss of that account. Without the bucket, as in the previews, the window says that the backups are not set up, and nothing else changes.
 
 ## Failures of the site
 
@@ -194,6 +216,8 @@ The dates window joins the birthdays of whoever is alive with the births, marria
 
 A date is proven when `baptismProof`, `birthProof`, `deathProof`, or `marriageProof` is `certificate`, `document`, or `original`. Any other date shows a mark and never counts as a date of today. The menu counts the birthdays and the proven dates of today, without the deaths.
 
+A date of today is one sentence with the kinship of the reader, from `date-sentences.ts`, and the bell uses the same one. A touch on any date opens its details in place, from `date-details.ts`: what happened, the age, the place, the parents, and the documents of `factSources`, only when they exist, and then a button for each person. Nothing here goes straight to a person.
+
 The bell tells few dates, so it stays worth opening, and `date-notices.ts` picks them:
 
 - The birthday of whoever is alive.
@@ -203,6 +227,41 @@ The bell tells few dates, so it stays worth opening, and `date-notices.ts` picks
 Each notice carries the kinship of the reader and says when the date is only probable. It reaches the relatives of the same branch and the owner, like the other news, and never a guest. Nothing is stored except the read mark: the notice exists while the day lasts in Brazil, whatever the clock of the device says.
 
 The window, the filters, and the list keep their size and place with every filter, so nothing moves under the finger.
+
+## The tour of the first visit
+
+`source/client/tour` darkens the page and lights one place at a time: the card of the visitor, a relative, and the button that suggests or edits. A visitor whose tree is not their own starts at the search instead, and a guest gets no step about suggestions. Each step names its element in `tour-steps.ts`, and the light follows that element on every frame, so a change of layout needs no change there.
+
+The tour opens by itself once for each e-mail, after the opening film, and never over an address that opens a window or a person. `POST /api/tour` stores that under `tour-seen:` in Workers KV, and the device remembers it too. The menu opens the tour again, and so does `?tour`. Its script and its style load apart from the first screen.
+
+## Calendar
+
+The window `?calendar`, which the dates window opens, puts the birthdays in the calendar of the phone or of the computer. Each relative has one secret link, `/calendar.ics?token=<token>`. The calendar reads it again from time to time, so a new person, a changed date, or a death reaches it without a new subscription. A guest has no link.
+
+The living appear with only the name and the day, and nothing tells the year or the age. Someone alive without a known day stays out. With the choice about who died, the same link also has the births and deaths of the dead that have a full date, with the year and with the same mark as the dates window when no document proves them.
+
+A calendar cannot sign in, so this is the only path that answers without Cloudflare Access. `source/infrastructure/calendar-feed.ts` handles it before everything else:
+
+- The token has 256 random bits. The key in Workers KV, `calendar-link:<digest>`, holds only its digest, and the value holds the token, to show the same link again.
+- Each reading checks that the e-mail of the link still enters as family. Losing the access or becoming a guest also deletes the link, so it does not come back with the access.
+- The owner cancels a link in the access window. It stops in about a minute. That person can make a new one, with another address, while they have access.
+- A wrong, canceled, or missing token gets the same empty 404. A failure gets an empty 503, so the calendar keeps what it has. No answer and no log line of the Worker has the token. Workers Logs hides the value of a parameter whose name contains `token`, so keep that name.
+- The build writes `calendar-family.json` with the people and without notes, documents, and sources, so a reading does not parse the whole family. Nobody can open that file.
+
+Each calendar decides when to read again, and the page says that a change may take a day or more. Google adds a calendar by address only on a computer, and Outlook may take more than 24 hours. The links of Google and Outlook that open with the address filled in are not documented by them.
+
+### Opening the path in Cloudflare
+
+Until this is done, the calendar receives the sign-in page and refuses the link. Do it only after the deploy, because an older Worker has no answer for that path.
+
+1. In the Cloudflare dashboard, open Zero Trust, Access controls, Applications, and edit the application of the site.
+2. In Destinations, under Public path overrides, select Manage public paths.
+3. For the hostname of the site, enter `/calendar.ics`, select Add path pattern, then Apply, and save the application.
+4. In a private window, open `/calendar.ics`, which must give an empty page with 404, and `/`, which must still ask for the sign-in.
+
+Never use a wildcard there. When the application has no such option, because it covers the Worker and not a hostname, create a self-hosted application for the hostname with the path `calendar.ics` and one policy, with the action Bypass and the rule Everyone. A rule for a path wins over the one of the Worker.
+
+An open path also lets anyone spend the daily requests of the free plan. If that happens, remove the pattern.
 
 ## Finding the way in the tree
 
@@ -214,10 +273,23 @@ The views that draw the tree with cards or lines share these parts. None of them
 - A flag on the card tells the state of birth in Brazil, or the country. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag.
 - A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend shows one flag, on its example card.
 - `source/client/tree/camera.ts` moves the tree. The zoom stretches what is already drawn, and the tree is drawn sharp again once the fingers stop. `leaf-merging.ts` joins the leaves of a large tree in a few paths, and only the limbs on the screen grow when every limb opens.
+- The places in the tree are written in `rem`, and the camera divides its zoom by the size of the text of the page, so a larger text keeps every card in proportion and only starts the tree closer.
 - The inks of the drawing are variables of `tokens.css`, so a change of theme draws nothing again, except the fan. Every transition waits while the theme changes.
 - A window that draws its list on every opening is emptied shortly after it closes, so a closed list does not slow the page. `closed-dialogs.ts` lists these windows. A window that keeps something between two openings, such as the finished book, never goes there.
 
 A guest receives no place of anyone alive, so no flag either.
+
+## Search
+
+One field finds people and documents, so nobody has to choose where to look. `source/client/controls/top-search.ts` lists the people, and `source/client/search` lists the documents, in a script that loads after the first screen.
+
+The search reads the transcription, then the text in the Portuguese of today, then the summary, then the title, and shows the first one that has the words.
+
+A word matches from its start, in any case and without accents. Words shorter than three letters do not count, and the others must be within twelve words of each other. `old-spelling.ts` brings the old spelling and the one of today to the same form, such as `baptismo` and `batismo`. A new rule goes there only when it does not join two words of today.
+
+A result opens the reader at the line it found, with the word marked in the text. When the summary has no link to a line, the reader shows the page of the document. The search of the archive uses the same texts.
+
+The search runs on the device, over the family that the server sent. A reserved document arrives without its texts, and the search skips it and leaves it out of the count, also under "Ver como". A guest finds only the documents that a guest receives.
 
 ## Marriages
 
@@ -237,6 +309,24 @@ A guest gets only the `kind` and the `partnerId` of the relationships of someone
 `ownerIds` of a document lists the people it is about. A marriage record has both people of the couple, the man first when there is one.
 
 When someone in the tree told a fact, `birth`, `death`, and `sources` name them as `{person:<id>}`, never with the name. `source/client/family/person-tokens.ts` writes the full name when the file is read, and the build refuses an identifier that is not in the tree. The person sheet turns that name into a link, except when two people have the same full name.
+
+## Sources
+
+A source of the person sheet opens what it names:
+
+- A document of the site is `{document:<id>}` in `sources`. The page writes the title and the year of the document, so the text never differs from it, and opens the document. The build refuses an unknown identifier, two documents with the same title and year, and a source that repeats a title as plain text.
+- A page outside the site is a plain text in `sources`, and `sourcePages` of the family has the same text with its `address`.
+- A text with neither stays a text.
+
+`factSources` of a person has the sources of each date, by the name of the fact, such as `birth` or `baptism`. Each one is the identifier of a document or an address. With one source, the words in parentheses after the date are the link. An edit on the site that changes the text of a fact drops its sources, because they may not tell the new text.
+
+A guest gets the text of a source, but no link to a document or an address that is closed to them.
+
+## Godparents
+
+`godparents` of a person lists their godparents, and `godchildren` lists only the godchildren who are not in the tree: the page finds the others from their `godparents`. Each one has a `personId`, for someone of the tree, or a `name`. It may have a `note` and `isProbable`. Use `personId` only when the record leaves no doubt about who the person is.
+
+The person sheet, the edit form, the book, and the GEDCOM file show them. The GEDCOM file writes `ASSO` with `RELA Godparent` for someone of the tree and a note for the others. A guest gets no godparent who is alive.
 
 ## Icons beside text
 
@@ -292,11 +382,17 @@ A line follows the father, or the mother when the father is unknown, from the ol
 
 ## Discoveries
 
-The window `?discoveries=<tab>` has the tabs `cases`, `records`, and `slavery`, and opens on the records. A tab without content does not appear.
+The window `?discoveries=<tab>` has the tabs `cases`, `records`, `slavery`, and `work`, and opens on the records. A tab without content does not appear.
 
-The page computes the records from the people and the documents of `data/family.json`, in `source/client/discoveries`: the longest life, the most marriages, the youngest marriage, the most common name, the city with the most people, and the oldest birth and document. Only the dead enter a record about one person. `recordRemarks` adds a sentence or a warning to a record while `subjectId` holds it, and leaves with the holder.
+The page computes what the fields of `data/family.json` can tell, in `source/client/discoveries`, so a new person or fact appears by itself. The records are the longest life, the longest marriage, the most marriages, the youngest marriage, the most common name, the city with the most people, and the oldest birth and document.
 
-Everything else is an item of `discoveries`, whose `topic` chooses the tab and the section. The build refuses an item about someone who is alive or not in the tree, one with an unknown document, and a crime or an item about slavery without a person and a document. Only the topic `nickname` may tell of someone alive, and a guest does not receive that item.
+The cases it computes are siblings born on the same day, the widest age gap of a couple, marriages of cousins, births outside Brazil, and the details whose label starts with `Apelido`, `Cargo`, `Formação`, `Posto militar`, or `Profissão`. Only the dead enter, except in the nicknames, which a guest receives only for the dead.
+
+A detail starts with what the card shows: `Capitão (source).`, `Lavrador (source).`, or `Name. Who told it.`, with `, provável` after a nickname that nobody confirmed. A person enters by the highest rank that opens a sentence, in the order of `militaryRanks`.
+
+A document about slavery, prisons, or lawsuits that no item cites appears in a last card of its section, until someone reads it and writes the item. `recordRemarks` adds a sentence or a warning to a record while `subjectId` holds it, and leaves with the holder.
+
+An item of `discoveries` tells what needs the reading of a document, and its `topic` chooses the tab and the section. The build refuses an item about someone who is alive or not in the tree, one with an unknown document, and a crime or an item about slavery without a person and a document.
 
 The topic `crime` also holds arrests and arrest orders, and the text says which one the document tells. Being named in a case, as a victim, a witness, or a party, is not a crime. While there is no item with the topic `crime`, the section says that none was found.
 
@@ -383,7 +479,7 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `dates`, `export`, `failures`, `history`, `notifications`, and `timeline`.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `calendar`, `dates`, `export`, `failures`, `history`, `notifications`, `timeline`, `tour`, and `week-summary`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 

@@ -1,6 +1,6 @@
 import type { NotificationTarget } from '#source/client/notifications/notification-store';
 import { showWindow, WindowName } from '#source/client/app/open-windows';
-import { pageAction } from '#source/client/app/page-actions';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure, isInside } from '#source/client/controls/elements';
 import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { refreshEmailNews, startEmailNews } from '#source/client/notifications/email-news';
@@ -27,6 +27,7 @@ const sheet = { element: 'notifications-panel', name: WindowName.NOTIFICATIONS }
 const screen: NotificationsScreen = { observer: null, refreshedAt: 0, shownCount: PAGE_LENGTH };
 
 export function startNotifications(): void {
+  registerPageActions({ showNews: showChanges });
   startSheet(sheet, openNotifications);
   startEmailNews();
   elementOf(sheet.element, HTMLElement).addEventListener('close', () => {

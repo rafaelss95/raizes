@@ -1,7 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import { measureTextScale } from '#source/client/page/text-scale';
 import { moveCamera, settleCamera } from '#source/client/tree/camera';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf } from '#tests/client/controls/fakes/controls-page';
+import { controlOf, pageRoot } from '#tests/client/controls/fakes/controls-page';
 import { placeAt } from '#tests/client/scenes/fakes/place';
 
 const SETTLED_IN_MILLISECONDS = 600;
@@ -52,5 +53,14 @@ test('draws for the smaller zoom before it moves there', () => {
   moveCamera({ ...place, scale: 0.5 }, true);
   expect(controlOf('camera').classList.contains('still')).toBe(false);
   expect(drawnTransform()).toBe('scale(0.5)');
+  expect(cameraTransform()).toBe('translate(4px,6px) scale(1)');
+});
+
+test('draws the tree at the same size when the text of the page is larger', () => {
+  pageRoot().style.fontSize = '20px';
+  measureTextScale();
+  moveCamera({ ...place, scale: 1 }, false);
+  settleCamera();
+  expect(drawnTransform()).toBe('scale(0.8)');
   expect(cameraTransform()).toBe('translate(4px,6px) scale(1)');
 });

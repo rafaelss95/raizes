@@ -1,7 +1,9 @@
 export enum WindowName {
   ACCESS = 'access',
   ARCHIVE = 'archive',
+  BACKUPS = 'backups',
   BOOK = 'book',
+  CALENDAR = 'calendar',
   CORRECTION = 'correction',
   DATES = 'dates',
   DISCOVERIES = 'discoveries',
@@ -25,6 +27,7 @@ export enum WindowName {
   SUGGESTION = 'suggestion',
   SUGGESTIONS = 'suggestions',
   TIMELINE = 'timeline',
+  TOUR = 'tour',
   TREE_3D = 'tree-3d',
   VIEW_AS = 'view-as',
   WEEK_SUMMARY = 'week-summary',

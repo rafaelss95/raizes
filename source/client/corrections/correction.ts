@@ -1,3 +1,4 @@
+import type { TextPart } from '#source/client/family/document-text';
 import type { FamilyDocument } from '#source/client/family/family-types';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import { canCorrectDocument } from '#source/client/access/edit-right';
@@ -15,18 +16,17 @@ import {
 import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
 import { confirmDiscard, rememberFormValues } from '#source/client/dialogs/discard-confirmation';
 import { closeSheet, isSheetOpen, listenToSheet, showSheet } from '#source/client/dialogs/sheet';
-import {
-  documentText,
-  hasSameLines,
-  TextPart,
-  textPartOrNull,
-} from '#source/client/family/document-text';
+import { documentText, hasSameLines, textPartOrNull } from '#source/client/family/document-text';
 import { family } from '#source/client/family/family-store';
 import { showFormError, showFormStatus } from '#source/client/forms/form-status';
 import { chosenSenderName, focusSenderName, setUpSender } from '#source/client/forms/sender';
 import { postSuggestion, submitForm } from '#source/client/forms/submission';
 import { elementOf } from '#source/client/page/dom';
-import { correctionSubject, correctionTexts } from '#source/client/texts/correction-texts';
+import {
+  correctionSubject,
+  correctionTexts,
+  lineRulesOf,
+} from '#source/client/texts/correction-texts';
 import { formCopy } from '#source/client/texts/forms-texts';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { builtFamily } from '#source/client/tree-changes/changes-store';
@@ -113,9 +113,8 @@ function problemWith({ current, isDirect, part }: Corrected, text: string): stri
   } else if (text === current.trim()) {
     return correctionTexts.textUnchanged;
   }
-  return part === TextPart.TRANSCRIPTION && !hasSameLines(current.trim(), text) && isDirect
-    ? correctionTexts.linesChanged
-    : null;
+  const rules = lineRulesOf(part);
+  return rules != null && isDirect && !hasSameLines(current.trim(), text) ? rules.changed : null;
 }
 
 async function save(corrected: Corrected, text: string): Promise<void> {

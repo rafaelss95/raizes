@@ -13,7 +13,6 @@ import { family } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
 import { scopeOf } from '#source/client/family/person-scope';
 import { updatePeople } from '#source/client/family/update-people';
-import { dateNotices } from '#source/client/notifications/date-notices';
 import {
   loadNotifications,
   saveAllRead,
@@ -32,6 +31,16 @@ export enum NotificationTime {
 const DETAIL_SEPARATOR = ': ';
 const RECENT_TIME_IN_MILLISECONDS = 90_000;
 export const PERSON_TARGET = 'person';
+const serverTargetNames = {
+  [NotificationKind.ADDED]: WindowName.SUGGESTIONS,
+  [NotificationKind.APPROVED]: WindowName.SUGGESTIONS,
+  [NotificationKind.BACKUP]: WindowName.BACKUPS,
+  [NotificationKind.FAILURE]: WindowName.FAILURES,
+  [NotificationKind.QUESTION]: WindowName.SUGGESTIONS,
+  [NotificationKind.REFUSED]: WindowName.SUGGESTIONS,
+  [NotificationKind.REPLY]: WindowName.SUGGESTIONS,
+  [NotificationKind.SUGGESTION]: WindowName.SUGGESTIONS,
+} satisfies Record<NotificationKind, WindowName>;
 const targetNames = {
   [SubjectKind.DOCUMENT]: WindowName.DOCUMENT,
   [SubjectKind.HYPOTHESIS]: WindowName.HYPOTHESIS,
@@ -39,6 +48,7 @@ const targetNames = {
 } as const satisfies Record<SubjectKind, NotificationTarget['name']>;
 const state: NotificationState = {
   clockDifference: null,
+  dateNotices: () => [],
   fromServer: [],
   lastLoad: 0,
   lastMoment: 0,
@@ -89,13 +99,17 @@ async function loadedFromServer(): Promise<boolean> {
   return true;
 }
 
+export function setDateNotices(dateNotices: DateNotices): void {
+  state.dateNotices = dateNotices;
+}
+
 export function shownNotifications(): ReadonlyArray<ShownNotification> {
   const viewerId = currentViewerId();
   const updates = (family().updates ?? []).filter(
     (update) => (update.authorId == null || update.authorId !== viewerId) && isHeardChange(update),
   );
   const now = new Date();
-  const dates = dateNotices(now).filter(({ people }) => isNearViewer(people));
+  const dates = state.dateNotices(now).filter(({ people }) => isNearViewer(people));
   const news = [
     updates.map((update) => fromUpdate(update)),
     state.fromServer.map((notification) => fromSuggestion(notification)),
@@ -133,9 +147,7 @@ function fromSuggestion(notification: ServerNotification): ShownNotification {
     detail,
     id,
     isRead: isRead(id),
-    target: isFailure
-      ? { name: WindowName.FAILURES, value: '' }
-      : { name: WindowName.SUGGESTIONS, value: suggestionId },
+    target: { name: serverTargetNames[kind], value: suggestionId },
     time: NotificationTime.MOMENT,
     title: notificationTitle(kind, authorName),
   };
@@ -245,10 +257,13 @@ export function targetOf({ subject }: FamilyUpdate): NotificationTarget | null {
   return subject == null ? null : { name: targetNames[subject.kind], value: subject.id };
 }
 
+type DateNotices = (now: Date) => ReadonlyArray<DateNotice>;
+
 type Mark = { isRead: boolean; order: number };
 
 type NotificationState = {
   clockDifference: number | null;
+  dateNotices: DateNotices;
   fromServer: ReadonlyArray<ServerNotification>;
   lastLoad: number;
   lastMoment: number;

@@ -7,6 +7,9 @@ import { Proof } from '#source/client/family/family-types';
 import { collectFacts, FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
+const BIRTHDAY_KEY = 'birthday';
+const KEY_SEPARATOR = '-';
+
 export enum DateGroup {
   ALL = 'all',
   ANCESTORS = 'ancestors',
@@ -25,6 +28,16 @@ const documentProofs: ReadonlySet<Proof> = new Set([
   Proof.DOCUMENT,
   Proof.ORIGINAL,
 ]);
+
+export function ancestorFacts(): ReadonlyArray<AncestorFact> {
+  return collectFacts().flatMap((fact) =>
+    hasFullDate(fact) && isOfAncestor(fact) ? [{ ...fact, trust: dateTrust(fact) }] : [],
+  );
+}
+
+export function birthdayKey({ person }: UpcomingBirthday): string {
+  return [BIRTHDAY_KEY, person.id].join(KEY_SEPARATOR);
+}
 
 export function chosenGroup(group: DateGroup): DateFilter {
   return { group, kind: null };
@@ -50,6 +63,10 @@ export function isOfToday({ remainingDayCount }: Anniversary): boolean {
 
 export function knownKinds(now: Date): ReadonlySet<FactKind> {
   return new Set(upcomingMemories(now).map(({ kind }) => kind));
+}
+
+export function memoryKey({ kind, people }: Memory): string {
+  return [kind, ...people].join(KEY_SEPARATOR);
 }
 
 export function todayCount(now: Date): number {
@@ -78,16 +95,14 @@ function isOfAncestor({ people }: Fact): boolean {
   return people.some((id) => personOf(id).isDeceased === true);
 }
 
-function memoryOf(fact: Fact, { date, remainingDayCount }: Anniversary): Memory {
-  const { kind, people, place, year } = fact;
-  return { date, kind, people, place, remainingDayCount, trust: dateTrust(fact), year };
+function memoryOf(fact: AncestorFact, { date, remainingDayCount }: Anniversary): Memory {
+  const { day, kind, month, people, place, trust, year } = fact;
+  return { date, day, kind, month, people, place, remainingDayCount, trust, year };
 }
 
 function upcomingMemories(now: Date): ReadonlyArray<Memory> {
-  return collectFacts()
-    .flatMap((fact) =>
-      hasFullDate(fact) && isOfAncestor(fact) ? [memoryOf(fact, nextAnniversary(now, fact))] : [],
-    )
+  return ancestorFacts()
+    .map((fact) => memoryOf(fact, nextAnniversary(now, fact)))
     .toSorted((one, other) => one.remainingDayCount - other.remainingDayCount);
 }
 
@@ -104,7 +119,11 @@ function writtenFact(person: Person, kind: FactKind): WrittenFact {
   }
 }
 
+export type AncestorFact = Fact & FactTrust;
+
 export type DateFilter = { group: DateGroup; kind: FactKind | null };
+
+type FactTrust = { trust: DateTrust };
 
 export type FamilyDates = {
   birthdays: ReadonlyArray<UpcomingBirthday>;
@@ -114,7 +133,9 @@ export type FamilyDates = {
 export type Memory = Anniversary & MemoryFact;
 
 type MemoryFact = {
+  day: number;
   kind: FactKind;
+  month: number;
   people: ReadonlyArray<string>;
   place: string;
   trust: DateTrust;

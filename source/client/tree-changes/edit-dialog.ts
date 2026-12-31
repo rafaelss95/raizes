@@ -32,6 +32,10 @@ import {
   editTabsHtml,
   editTitleHtml,
 } from '#source/client/tree-changes/edit-markup';
+import {
+  isGodparentField,
+  showGodparentFields,
+} from '#source/client/tree-changes/godparent-fields';
 import { changeStatus, historyHtml } from '#source/client/tree-changes/history-list';
 import { personFormHtml, readPersonForm } from '#source/client/tree-changes/person-form';
 import {
@@ -47,7 +51,6 @@ const readers = {
   [EditTab.HISTORY]: null,
   [EditTab.RELATIVE]: readRelativeForm,
 } satisfies Record<EditTab, unknown>;
-const searchedSelects = new Set(['edit-person']);
 const sheet = { element: 'edit-modal', name: WindowName.EDIT };
 const screen: EditScreen = {
   isBusy: false,
@@ -115,6 +118,8 @@ export function startEdit(): void {
     if (target.dataset.element === 'edit-relation') {
       showRelationFields();
       showDoubtFields();
+    } else if (isGodparentField(target.dataset.element ?? '')) {
+      showGodparentFields();
     } else if (target.dataset.element === PARENTAGE_FIELD) {
       showDoubtFields();
     } else if (target.dataset.element === 'edit-person' && target.value.length > 0) {
@@ -188,6 +193,7 @@ function draw(): void {
   switch (tab) {
     case EditTab.DATA:
       drawForm(personFormHtml({ person, suggestion }));
+      showGodparentFields();
       break;
     case EditTab.HISTORY:
       bodyElement().innerHTML = loadingHtml();
@@ -213,7 +219,8 @@ function drawForm(fields: string): void {
 
 function enhanceSelects(): void {
   for (const select of bodyElement().querySelectorAll('select')) {
-    enhanceSelect(select, searchedSelects.has(select.dataset.element ?? ''));
+    const { element = '' } = select.dataset;
+    enhanceSelect(select, element === 'edit-person' || isGodparentField(element));
   }
 }
 

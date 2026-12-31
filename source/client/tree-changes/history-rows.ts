@@ -8,6 +8,8 @@ import type {
 } from '#source/client/tree-changes/change-types';
 import type { ActiveEntry } from '#source/client/tree-changes/changed-family';
 import { changedExcerpt } from '#source/client/corrections/changed-part';
+import { godparentName } from '#source/client/family/godparents';
+import { godparentTexts } from '#source/client/texts/godparent-texts';
 import {
   changeTitle,
   factNames,
@@ -132,7 +134,7 @@ function shownFact(field: FactField, fact: FactValue): readonly [string, string]
 }
 
 function shownValues(values: PersonValues): ReadonlyMap<string, string> {
-  const { facts, isDeceased, name, parentageProof, sex } = values;
+  const { facts, godparents, isDeceased, name, parentageProof, sex } = values;
   const parentage =
     parentageProof == null
       ? ''
@@ -143,6 +145,14 @@ function shownValues(values: PersonValues): ReadonlyMap<string, string> {
       ? [[treeChangesTexts.sex, sex == null ? '' : treeChangesTexts.sexes[sex]] as const]
       : [],
     factFields.flatMap((field) => (facts[field] == null ? [] : [shownFact(field, facts[field])])),
+    godparents == null
+      ? []
+      : [
+          [
+            godparentTexts.godparents,
+            godparents.map((godparent) => godparentName(godparent)).join(', '),
+          ] as const,
+        ],
     isDeceased === true ? [[factNames[FactField.DEATH], treeChangesTexts.dead] as const] : [],
     Object.hasOwn(values, 'parentageProof')
       ? [[treeChangesTexts.parentage, parentage] as const]

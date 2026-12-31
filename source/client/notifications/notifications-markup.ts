@@ -3,7 +3,6 @@ import { WindowName } from '#source/client/app/open-windows';
 import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { NotificationTime } from '#source/client/notifications/notification-store';
 import { escapedHtml } from '#source/client/page/dom';
-import { dateNoticesTexts } from '#source/client/texts/date-notices-texts';
 import { shortMomentText } from '#source/client/texts/moment-texts';
 import { notificationsTexts, readButtonText } from '#source/client/texts/notifications-texts';
 
@@ -78,7 +77,7 @@ function momentLook(notification: ShownNotification, now: Date): MomentLook {
     case NotificationTime.MOMENT:
       return { moment: shortMomentText(createdAt, now) ?? '', path: iconPath(notification) };
     case NotificationTime.TODAY:
-      return { moment: dateNoticesTexts.today, path: CALENDAR_PATH };
+      return { moment: notificationsTexts.today, path: CALENDAR_PATH };
   }
 }
 

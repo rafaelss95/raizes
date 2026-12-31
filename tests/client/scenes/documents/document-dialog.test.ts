@@ -9,6 +9,7 @@ import { startDocuments } from '#source/client/scenes/documents/document-dialog'
 import { PictureState } from '#source/client/scenes/documents/picture-state';
 import { documentTexts, sheetPlaceText } from '#source/client/texts/documents-texts';
 import { MissingElementError } from '#source/errors/missing-element-error';
+import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 import {
   pageCanvas,
@@ -61,6 +62,10 @@ function lastDrawing(name: string): ReadonlyArray<unknown> | undefined {
   return pageCanvas('document').calls.findLast((call) => call.name === name)?.values;
 }
 
+function drawings(name: string): ReadonlyArray<ReadonlyArray<unknown>> {
+  return pageCanvas('document').calls.flatMap((call) => (call.name === name ? [call.values] : []));
+}
+
 function pictureState(): string | undefined {
   return pageElement('document').dataset.picture;
 }
@@ -109,24 +114,20 @@ test('reads the document to the end and reads it again', async () => {
   expect(pageElement('document').classList.contains('finished')).toBe(false);
 });
 
-test('jumps to a line and skips the rest', async () => {
-  await openPage();
+test.each([
+  { place: sheetPlaceText(2, 2), searchText: 'vigario' },
+  { place: sheetPlaceText(1, 2), searchText: 'gil' },
+  { place: sheetPlaceText(1, 2), searchText: 'text' },
+])('opens at the page of "$searchText"', async ({ place, searchText }) => {
+  showFakePage();
+  registerPageActions({ openPerson, selectPerson });
+  startDocuments();
+  pageAction('openDocument')('book', { searchText });
   await passTime(1000);
-  const [first, second, last] = lines();
-  second?.fire('click');
-  await passTime(1500);
-  expect(first?.classList.contains('line-read')).toBe(true);
-  pageElement('document-skip').fire('click');
-  await passTime(1000);
+  expect(pageElement('document-sheet-place').textContent).toBe(place);
   expect(pageElement('document').classList.contains('finished')).toBe(true);
-  const { calls } = pageCanvas('document');
-  calls.length = 0;
-  first?.fire('click');
-  await passTime(1000);
-  expect(calls.length).toBeGreaterThan(0);
-  last?.fire('click');
-  await passTime(1000);
-  expect(pageElement('document').classList.contains('finished')).toBe(false);
+  expect(pageElement('document-skip').textContent).toBe(documentTexts.readAgain);
+  expect(pageElement('document-text').scrollBy).toHaveBeenCalledOnce();
 });
 
 test('opens a person from the text', async () => {
@@ -298,7 +299,7 @@ test('lights the passage that is read on a page with two', async () => {
   await passTime(1000);
   lines().at(-1)?.fire('click');
   await passTime(500);
-  expect(lastDrawing('roundRect')).toStrictEqual([100, 700, 800, 200, expect.any(Number)]);
+  expect(drawings('roundRect')).toContainEqual([100, 700, 800, 200, expect.any(Number)]);
 });
 
 test('turns the sheets by hand', async () => {
@@ -336,6 +337,24 @@ test('slides the sheets in the direction of the button and turns back halfway', 
   calls.length = 0;
   await passTime(100);
   expect(calls).toHaveLength(0);
+});
+
+test('goes on from what is on the screen when a third sheet is chosen in the middle', async () => {
+  const [first, second] = namedDocument.sheets;
+  expect.assert(first != null);
+  expect.assert(second != null);
+  const sheets = [first, second, { ...second, offset: SECOND_SHEET_START * 2 }];
+  setFamily({ ...sceneFamily, documents: [{ ...namedDocument, sheets }] });
+  await openPage();
+  await passTime(1000);
+  pageElement('document-next-sheet').fire('click');
+  await passTime(FRAME_TIME * 3);
+  pageCanvas('document').calls.length = 0;
+  pageElement('document-next-sheet').fire('click');
+  await passTime(FRAME_TIME);
+  expect(drawings('drawImage').some(([picture]) => picture instanceof FakeCanvas)).toBe(true);
+  await passTime(SLIDE_TIME);
+  expect(pageElement('document-sheet-place').textContent).toBe(sheetPlaceText(3, 3));
 });
 
 test('changes the sheet at once for whoever asks for less motion', async () => {

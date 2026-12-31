@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { viewState } from '#source/client/app/view-state';
+import { setViewer } from '#source/client/app/viewer';
 import { datesHtml } from '#source/client/family-dates/dates-html';
 import {
   chosenGroup,
@@ -15,17 +16,10 @@ import {
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
-import {
-  absenceText,
-  datesCopy,
-  memoryNoteText,
-  onThisDayText,
-  trustText,
-} from '#source/client/texts/dates-texts';
+import { absenceText, datesCopy, trustText } from '#source/client/texts/dates-texts';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 const ancestors = chosenGroup(DateGroup.ANCESTORS);
-const BAPTISM_YEAR = 1931;
 const NOW = new Date('2026-03-04T10:00');
 const spouses = ['grandfather', 'grandmother'];
 
@@ -35,6 +29,7 @@ function setAncestor(changes: Partial<Person>): void {
 
 beforeEach(() => {
   viewState.rootId = 'child';
+  setViewer('child');
   setAncestor({
     baptism: '04/03/1931, Vale/VL',
     baptismProof: Proof.ORIGINAL,
@@ -82,7 +77,8 @@ test('shows only the chosen kind, and all of them when it is pressed again', () 
 
 test('writes the memories of today', () => {
   const html = datesHtml(NOW, ancestors);
-  expect(html).toContain(onThisDayText(BAPTISM_YEAR));
+  expect(html).toContain('Seu avô foi batizado neste dia, há 95 anos');
+  expect(html).toContain('4 de março de 1931, em Vale/VL');
   expect(html).toContain(datesCopy.inMemory);
   expect(html).toContain(trustText(DateTrust.TOLD));
   expect(html).not.toContain('class="figure"');
@@ -92,15 +88,13 @@ test('marks a date of today that no document proves', () => {
   setAncestor({ baptism: '04/03/1931, Vale/VL' });
   const html = datesHtml(NOW, ancestors);
   expect(html).toContain(trustText(DateTrust.PROBABLE));
-  expect(html).toContain(memoryNoteText(FactKind.BAPTISM, BAPTISM_YEAR, 'Vale/VL'));
-  expect(html).not.toContain(onThisDayText(BAPTISM_YEAR));
 });
 
 test('writes the next date once on a day without any', () => {
   const html = datesHtml(NOW, chosenKind(everyDate, FactKind.BIRTH));
   expect(html).toContain(absenceText(DateGroup.ANCESTORS, FactKind.BIRTH));
   expect(html).toContain(datesCopy.nextOne);
-  expect(html.match(/data-go-to-person="grandfather"/gu)).toHaveLength(1);
+  expect(html.match(/data-date-person="grandfather"/gu)).toHaveLength(1);
 });
 
 test('writes a couple with both names', () => {

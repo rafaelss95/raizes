@@ -9,7 +9,7 @@ export const copy = {
     administratorStays: 'Quem administra o acesso não pode ser removido por aqui.',
     alreadyAllowed: 'Este e-mail já está na lista.',
     changeAccount: 'Entrar com outra conta',
-    failure: 'O site não abriu agora. Espere um pouco e tente de novo.',
+    failure: 'O Raízes não abriu agora. Espere um pouco e tente de novo.',
     failureTitle: 'Algo não funcionou',
     goneEmail: 'Este e-mail não está mais na lista.',
     guestRefused: 'O acesso de visitante não permite isso.',
@@ -27,6 +27,17 @@ export const copy = {
     signInTitle: 'Entre para continuar',
     tryAgain: 'Tentar de novo',
   },
+  backups: {
+    failureSubject: 'A cópia de segurança de hoje falhou',
+    failureText:
+      'A cópia de segurança do Raízes não foi feita hoje, depois de três tentativas. O site continua no ar e nada foi apagado. Abra "Cópias de segurança" no menu e toque em "Fazer uma cópia agora".',
+    notFound: 'Esta cópia não existe mais.',
+    open: 'Abrir as cópias de segurança',
+    setupMissing: 'As cópias de segurança ainda não foram ligadas neste endereço.',
+    tooManyFiles:
+      'São muitos arquivos para uma vez só. Uma parte já foi guardada. Toque de novo para continuar.',
+  },
+  calendar: { description: 'Datas da família. Atualiza sozinho.', name: 'Raízes' },
   emailNews: {
     greeting: 'Oi! A árvore da família tem novidades.',
     open: 'Abrir o Raízes',
@@ -75,7 +86,7 @@ export const copy = {
   },
   weekSummary: {
     added: 'Entrou na árvore',
-    broken: 'Quebrou no site',
+    broken: 'Quebrou',
     greeting: 'Oi! Este é o resumo da semana no Raízes.',
     reason:
       'Você recebe este resumo porque administra o Raízes. Ele só chega quando há algo para contar.',
@@ -88,6 +99,18 @@ export const copy = {
 export function sessionEndedText(hourCount: number): string {
   const hours = countedText(hourCount, 'hora', 'horas');
   return `O acesso de visitante dura ${hours}. Entre de novo com a sua conta do Google para continuar.`;
+}
+
+export function birthdayEventText(name: string): string {
+  return `Aniversário de ${name}`;
+}
+
+export function birthMemoryText(name: string, year: number): string {
+  return `${name} nasceu neste dia, em ${String(year)}`;
+}
+
+export function deathMemoryText(name: string, year: number): string {
+  return `Em memória de ${name}, que faleceu neste dia, em ${String(year)}`;
 }
 
 export function addedSuggestionText(count: number): string {
@@ -142,7 +165,7 @@ export function emailNewsTreeText(hiddenCount: number, titleCount: number): stri
 
 export function privateNoticesText(hiddenCount: number, titleCount: number): string {
   return titleCount === 0
-    ? countedText(hiddenCount, 'aviso para ver no site.', 'avisos para ver no site.')
+    ? countedText(hiddenCount, 'aviso para ver no Raízes.', 'avisos para ver no Raízes.')
     : `E mais ${countedText(hiddenCount, 'aviso.', 'avisos.')}`;
 }
 

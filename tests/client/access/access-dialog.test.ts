@@ -9,6 +9,7 @@ import {
   administratorChangedText,
   blockedEmailText,
   blockEmailText,
+  canceledCalendarText,
   guestNoteText,
   linkedPersonText,
 } from '#source/client/texts/access-texts';
@@ -24,8 +25,9 @@ import {
   showControlsPage,
 } from '#tests/client/controls/fakes/controls-page';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { memoryStore } from '#tests/support/memory-store';
 import { sampleFamily } from '#tests/support/sample-family';
-import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
+import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendJson } from '#tests/support/worker-calls';
 
 const CONFIRMATION = '[role="alertdialog"]';
 const FRIEND_EMAIL = 'friend@example.test';
@@ -372,4 +374,27 @@ test('reads the list again by itself while it is on the screen', async () => {
     expect(bodyText()).toContain(FRIEND_EMAIL);
   });
   press('[data-access-close]');
+});
+
+test('cancels the calendar link of a person, after asking', async () => {
+  const store = memoryStore();
+  await sendJson(store, 'POST', '/api/calendar-link', {});
+  serveWorker(ADMINISTRATOR_EMAIL, store);
+  showControlsPage();
+  openAccessDialog();
+  await vi.waitFor(() => {
+    expect(bodyText()).toContain(RELATIVE_EMAIL);
+  });
+  openEntry(ADMINISTRATOR_EMAIL);
+  expect(controlsMatching('[data-access-calendar]')).toHaveLength(0);
+  press('[data-access-back]');
+  openEntry(RELATIVE_EMAIL);
+  press('[data-access-calendar]');
+  expect(controlMatching(CONFIRMATION).textContent).toContain(accessTexts.cancelCalendar);
+  press('[data-element="access-confirm"]');
+  await vi.waitFor(() => {
+    expect(statusText()).toBe(canceledCalendarText(RELATIVE_EMAIL));
+  });
+  expect(controlsMatching('[data-access-calendar]')).toHaveLength(0);
+  expect([...store.entries.keys()].join(' ')).not.toContain('calendar-link:');
 });

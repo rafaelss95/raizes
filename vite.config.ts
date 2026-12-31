@@ -5,6 +5,7 @@ import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import type { Family } from '#source/client/family/family-types';
+import { calendarFamilyFile } from '#source/client/calendar/calendar-family-file';
 import { accessRulesFile } from '#source/client/family/access-rules-file';
 import { familyOrNull } from '#source/client/family/family-file';
 import { lockedDocument } from '#source/client/family/locked-document';
@@ -15,11 +16,13 @@ import { APP_START } from '#source/client/page/app-start';
 import { FAILURE_START } from '#source/client/page/failure-start';
 import { pageHtml } from '#source/client/page/page-html';
 import { pageJson } from '#source/client/page/page-json';
+import { TEXT_SIZE_START } from '#source/client/page/text-size-start';
 import { THEME_START } from '#source/client/page/theme-start';
 import { MANIFEST_FILE, webManifest } from '#source/client/page/web-manifest';
 import { placeholderPage } from '#source/client/placeholder-page';
 import {
   ACCESS_RULES_FILE,
+  CALENDAR_FAMILY_FILE,
   documentTextsFile,
   SITE_VERSION_FILE,
   TREE_NEWS_FILE,
@@ -91,6 +94,11 @@ function accessRulesPlugin(): Plugin {
         source: accessRulesFile(family),
         type: 'asset',
       });
+      this.emitFile({
+        fileName: CALENDAR_FAMILY_FILE,
+        source: calendarFamilyFile(family),
+        type: 'asset',
+      });
       for (const document of family.documents) {
         const texts = { locked: pageJson(lockedDocument(document)), open: pageJson(document) };
         this.emitFile({
@@ -156,6 +164,7 @@ function filledPage(
       .replace(VERSION_MARK, siteVersion()),
     tags: [
       { children: THEME_START, injectTo: 'head', tag: 'script' },
+      { children: TEXT_SIZE_START, injectTo: 'head', tag: 'script' },
       { children: APP_START, injectTo: 'head', tag: 'script' },
       { children: FAILURE_START, injectTo: 'head', tag: 'script' },
     ],

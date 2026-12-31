@@ -9,6 +9,7 @@ import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { startControls } from '#source/client/controls/start-controls';
 import { setFamily } from '#source/client/family/family-store';
 import { startQuestions } from '#source/client/questions/questions-dialog';
+import { startSearchDocuments } from '#source/client/search/search-documents';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
 import { sampleHypotheses } from '#tests/support/sample-hypotheses';
@@ -21,6 +22,7 @@ enum StubbedName {
   HIGHLIGHT_FAN_FAMILIES = 'highlightFanFamilies',
   IS_FAN_FAMILY_CHOSEN = 'isFanFamilyChosen',
   MOVE_VIEW = 'moveView',
+  OPEN_BACKUPS = 'openBackups',
   OPEN_DATES = 'openDates',
   OPEN_DISCOVERIES = 'openDiscoveries',
   OPEN_HISTORY = 'openHistory',
@@ -55,6 +57,7 @@ export function startSampleControls({
   registerPageActions(actions);
   startControls();
   startQuestions();
+  startSearchDocuments();
   return actions;
 }
 
@@ -81,6 +84,7 @@ function stubbedActions(): StubbedActions {
     highlightFanFamilies: vi.fn<PageActions['highlightFanFamilies']>(),
     isFanFamilyChosen: vi.fn<PageActions['isFanFamilyChosen']>(() => false),
     moveView: vi.fn<PageActions['moveView']>(),
+    openBackups: vi.fn<PageActions['openBackups']>(),
     openDates: vi.fn<PageActions['openDates']>(),
     openDiscoveries: vi.fn<PageActions['openDiscoveries']>(),
     openHistory: vi.fn<PageActions['openHistory']>(),

@@ -43,6 +43,6 @@ async function openPage(): Promise<void> {
     loadParts(firstScreenParts(location.search)),
   ]);
   setPhotos(photos);
-  startPage({ documents, linkedPersonId, loaded: loadedChanges, updates });
+  startPage({ documents, linkedPersonId, loaded: loadedChanges, updates, visitor });
   startPresence();
 }

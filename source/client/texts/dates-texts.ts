@@ -4,11 +4,13 @@ import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { monthNameOf } from '#source/client/texts/birthdays-texts';
 
 export const datesCopy = {
+  birthdayVerb: 'faz aniversário',
   groupsLabel: 'Quais datas',
   inMemory: 'Em memória',
   kindsLabel: 'Tipos de data dos antepassados',
   nextOne: 'A próxima vem aí:',
   noneRecorded: 'Quando um documento trouxer uma data assim, ela aparece aqui.',
+  ownBirthday: 'Hoje é o seu aniversário',
 };
 export const groupNames = {
   [DateGroup.ALL]: 'Tudo',
@@ -48,6 +50,12 @@ const kindStarts = {
   [FactKind.DEATH]: 'Faleceu',
   [FactKind.MARRIAGE]: 'Se casaram',
 } satisfies Record<FactKind, string>;
+const memoryLeads = {
+  [FactKind.BAPTISM]: '',
+  [FactKind.BIRTH]: '',
+  [FactKind.DEATH]: datesCopy.inMemory,
+  [FactKind.MARRIAGE]: '',
+} satisfies Record<FactKind, string>;
 const trustNotes = {
   [DateTrust.PROBABLE]: 'Data provável',
   [DateTrust.PROVEN]: '',
@@ -58,21 +66,16 @@ export function absenceText(group: DateGroup, kind: FactKind | null): string {
   return kind == null ? groupAbsences[group] : kindAbsences[kind];
 }
 
-export function agoText(place: string, yearCount: number): string {
-  const ago = `há ${yearCount} ${yearCount === 1 ? 'ano' : 'anos'}`;
-  return place.length === 0 ? `${ago.replace('há', 'Há')}.` : `Em ${place}, ${ago}.`;
-}
-
 export function coupleText(first: string, second: string): string {
   return `${first} e ${second}`;
 }
 
-export function memoryNoteText(kind: FactKind, year: number, place: string): string {
-  return `${kindStarts[kind]} em ${year}${place.length === 0 ? '' : `, ${place}`}`;
+export function memoryLeadText(kind: FactKind): string {
+  return memoryLeads[kind];
 }
 
-export function onThisDayText(year: number): string {
-  return `Neste dia, em ${year}`;
+export function memoryNoteText(kind: FactKind, year: number, place: string): string {
+  return `${kindStarts[kind]} em ${year}${place.length === 0 ? '' : `, ${place}`}`;
 }
 
 export function trustText(trust: DateTrust): string {

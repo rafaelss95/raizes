@@ -2,7 +2,7 @@
   aria-modal="true"
   class="list-dialog search-modal suggestion-modal"
   data-element="search-modal"
-  data-page-aria-label="{page.searchPerson}"
+  data-page-aria-label="{page.searchFamily}"
   hidden
   role="dialog"
   tabindex="-1"
@@ -30,11 +30,11 @@
         autocomplete="off"
         data-element="search"
         data-page-enterkeyhint="go"
-        data-page-placeholder="{page.searchPerson}"
+        data-page-placeholder="{page.searchFamily}"
         role="combobox"
         type="search"
       />
-      <span hidden id="search-label">{page.searchPerson}</span>
+      <span hidden id="search-label">{page.searchFamily}</span>
       <button class="search-clear" data-element="search-clear" hidden type="button">
         {page.clearSearch}
       </button>
@@ -59,13 +59,20 @@
         </svg>
       </button>
     </div>
+    <div class="search-jumps" data-element="search-jumps" hidden>
+      <button class="search-jump" data-element="search-jump-people" type="button"></button>
+      <button class="search-jump" data-element="search-jump-documents" type="button"></button>
+    </div>
     <div
       class="search-results"
       data-element="search-results"
       data-page-aria-label="{page.searchResults}"
       id="search-results"
       role="listbox"
-    ></div>
+    >
+      <div data-element="search-people" role="presentation"></div>
+      <div class="search-documents" data-element="search-documents" role="presentation"></div>
+    </div>
     <div aria-hidden="true" class="search-foot">
       <span><kbd>{page.keyUp}</kbd><kbd>{page.keyDown}</kbd> {page.searchHintMove}</span>
       <span><kbd>{page.keyEnter}</kbd> {page.searchHintOpen}</span>
@@ -329,6 +336,26 @@
     </div>
     <div class="date-filters" data-element="dates-filters"></div>
     <div class="dates-body dialog-body" data-element="dates-body"></div>
+    <div class="dates-foot sheet-foot" data-family-only>
+      <button class="button" data-element="dates-calendar" type="button">
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path
+            d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v4M16 3v4"
+          />
+        </svg>
+        <span>{page.addCalendar}</span>
+      </button>
+    </div>
   </div>
 </div>
 <div
@@ -634,6 +661,45 @@
 <div
   aria-modal="true"
   class="family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
+  data-element="backups-modal"
+  data-page-aria-label="{page.backups}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <div class="marked-head">
+        <h2>{page.backups}</h2>
+        <span data-element="backups-badge"></span>
+      </div>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="dialog-body" data-element="backups-body"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
   data-element="failures-modal"
   data-page-aria-label="{page.failures}"
   hidden
@@ -814,6 +880,65 @@
         </button>
       </div>
     </section>
+  </div>
+</div>
+<div
+  aria-labelledby="calendar-title"
+  aria-modal="true"
+  class="calendar-modal family-dialog list-dialog steady-modal suggestion-modal"
+  data-element="calendar-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="calendar-title">{page.calendar}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-tabs">
+      <div
+        class="suggestion-tabs"
+        data-element="calendar-tabs"
+        data-page-aria-label="{page.calendarDevices}"
+        role="group"
+      ></div>
+    </div>
+    <div class="dialog-body" data-element="calendar-body"></div>
+    <div class="calendar-choice">
+      <label class="switch-choice">
+        <input
+          aria-describedby="calendar-memories-hint"
+          data-element="calendar-memories"
+          disabled
+          role="switch"
+          type="checkbox"
+        />
+        <span class="switch-text">
+          <b>{page.calendarMemories}</b>
+          <small id="calendar-memories-hint">{page.calendarMemoriesHint}</small>
+        </span>
+      </label>
+    </div>
   </div>
 </div>
 <div

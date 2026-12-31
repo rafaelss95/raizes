@@ -19,7 +19,7 @@ test('finds the person of each part of the page', () => {
   selectPerson('father');
   expect(personAt('[data-element="person-panel"] [data-go-to="grandfather"]')).toBe('grandfather');
   controlMatching('[data-element="menu"] [data-opens="dates"]').fire('click');
-  expect(personAt('[data-element="dates-body"] [data-go-to-person="child"]')).toBe('child');
+  expect(personAt('[data-element="dates-body"] [data-date-person="child"]')).toBe('child');
   openWholePage({ search: '?view=family' });
   expect(personAt('[data-element="reading-pane"] [data-focus="mother"]')).toBe('mother');
   expect(personAt('[data-element="reading-pane"] [data-person-row="child"]')).toBe('child');

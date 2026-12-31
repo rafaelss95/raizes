@@ -11,6 +11,7 @@ export enum KeyPrefix {
   ACCESS_VISIT = 'access-visit:',
   ADMINISTRATOR = 'access-administrator:',
   ATTACHMENT = 'anexo:',
+  CALENDAR_LINK = 'calendar-link:',
   EMAIL_NEWS_CHOICE = 'email-news-choice:',
   EMAIL_NEWS_TOLD = 'email-news-told:',
   GUEST_FAMILY = 'guest-family:',
@@ -22,12 +23,14 @@ export enum KeyPrefix {
   SITE_FAILURE_LIMIT = 'site-failure-limit:',
   SUGGESTION = 'sugestao:',
   SUGGESTION_EVENT = 'suggestion-event:',
+  TOUR = 'tour-seen:',
   TREE_CHANGE = 'tree-change:',
 }
 
 export enum NotificationKind {
   ADDED = 'added',
   APPROVED = 'approved',
+  BACKUP = 'backup',
   FAILURE = 'failure',
   QUESTION = 'question',
   REFUSED = 'refused',
@@ -76,6 +79,10 @@ export enum SuggestionStatus {
 
 export const ACCESS_PATH = '/api/access';
 export const ATTACHMENTS_PATH = '/api/anexos';
+export const BACKUPS_PATH = '/api/backups';
+export const CALENDAR_LINK_PATH = '/api/calendar-link';
+export const CALENDAR_PATH = '/calendar.ics';
+export const CALENDAR_TOKEN_NAME = 'token';
 export const DOCUMENTS_PATH = '/api/documents';
 export const EMAIL_NEWS_PATH = '/api/email-news';
 export const FILE_NAME_HEADER = 'x-nome';
@@ -90,6 +97,7 @@ export const SITE_FAILURES_PATH = '/api/site-failures';
 export const START_ANSWERS_ELEMENT = 'start-answers';
 export const START_SCREEN = 'start';
 export const SUGGESTIONS_PATH = '/api/sugestoes';
+export const TOUR_PATH = '/api/tour';
 export const TREE_CHANGES_PATH = '/api/tree-changes';
 export const TREE_HISTORY_PATH = '/api/tree-history';
 export const UPDATES_PATH = '/api/updates';

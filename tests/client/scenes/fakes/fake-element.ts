@@ -6,6 +6,7 @@ const ATTRIBUTE_PATTERN = /([\w-]+)="([^"]*)"/gu;
 const ATTRIBUTE_SELECTOR_PATTERN = /^\[(?<name>[\w-]+)(?:="(?<value>[^"]*)")?\]$/u;
 const DATA_PREFIX = 'data-';
 const EVERY_TAG_PATTERN = /<[^>]*>/gu;
+const HYPHEN_PATTERN = /-[a-z]/gu;
 const TAG_PATTERN = /<([a-z]\w*)([^>]*)>/gu;
 
 export class FakeElement {
@@ -29,6 +30,7 @@ export class FakeElement {
   readonly classList: FakeClassList;
   readonly dataset: Record<string, string> = {};
   readonly getAnimations = vi.fn<() => ReadonlyArray<object>>(() => []);
+  readonly scrollBy = vi.fn<() => void>();
   readonly scrollTo = vi.fn<() => void>();
   readonly style: Record<string, string> = {};
   readonly tag: string;
@@ -42,7 +44,9 @@ export class FakeElement {
       if (!name.startsWith(DATA_PREFIX)) {
         continue;
       }
-      this.dataset[name.slice(DATA_PREFIX.length)] = value;
+      const written = name.slice(DATA_PREFIX.length);
+      this.dataset[written.replaceAll(HYPHEN_PATTERN, (pair) => pair.slice(1).toUpperCase())] =
+        value;
     }
   }
 
@@ -91,6 +95,10 @@ export class FakeElement {
       target: this,
       ...details,
     });
+  }
+
+  contains(other: FakeElement | null): boolean {
+    return other === this || (other?.parent != null && this.contains(other.parent));
   }
 
   focus(): void {
