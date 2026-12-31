@@ -1,6 +1,7 @@
 import type { OpenWindows } from '#source/client/app/open-windows';
 import { WindowName } from '#source/client/app/open-windows';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
+import { isDiscoveryTab } from '#source/client/discoveries/discovery-tabs';
 import { family, isGuest, isKnownPerson } from '#source/client/family/family-store';
 import { isPeopleFilter } from '#source/client/people/people-filter';
 
@@ -29,6 +30,7 @@ const names = new Map<string, WindowName>([
 ]);
 const checks = new Map<WindowName, ValueCheck>([
   [WindowName.ACCESS, (value): boolean => ACCESS_SCREEN_PATTERN.test(value)],
+  [WindowName.DISCOVERIES, isDiscoveryTab],
   [WindowName.DOCUMENT, (value): boolean => family().documents.some(({ id }) => id === value)],
   [WindowName.EDIT, isOptionalPerson],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],

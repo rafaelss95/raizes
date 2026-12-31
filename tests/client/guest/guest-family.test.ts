@@ -1,11 +1,18 @@
 import { expect, test } from 'vitest';
-import type { FamilyDocument, Person } from '#source/client/family/family-types';
-import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
+import type { Discovery, FamilyDocument, Person } from '#source/client/family/family-types';
+import {
+  DiscoveryTopic,
+  LifeFact,
+  Proof,
+  RecordName,
+  RelationshipKind,
+} from '#source/client/family/family-types';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { companionOf, formerSpouseOf, spouseOf } from '#tests/support/relationships';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const ALIVE_NAME = 'Eva do Bosque';
+const ANCIENT_GENERATION = 7;
 const OPEN_FILE = '/documents/doc-02.webp';
 const clue = {
   badge: 'Clue',
@@ -305,4 +312,51 @@ test('tells how sure a sibling is only when nobody there is alive', () => {
   expect(deceased).toMatchObject({ siblingProof });
   const besideLiving = guestPerson('grandfather', { siblingProof, siblings: ['aunt'] });
   expect(besideLiving).not.toHaveProperty('siblingProof');
+});
+
+function guestDiscoveries(changes: Partial<Discovery>, generation = 3): ReadonlyArray<Discovery> {
+  const discovery = {
+    documentIds: ['marriage', 'closed'],
+    id: 'job',
+    label: 'Job',
+    personIds: ['grandfather'],
+    text: 'Gil sold bread',
+    title: 'Gil Lago',
+    topic: DiscoveryTopic.WORK,
+    ...changes,
+  };
+  const family = {
+    ...withPerson('grandfather', { generation }),
+    discoveries: [discovery],
+    documents: [sampleDocument({}), sampleDocument({ id: 'closed', ownerIds: ['aunt'] })],
+  };
+  return guestFamily(family).discoveries ?? [];
+}
+
+test('keeps a discovery about the dead without its closed documents', () => {
+  expect(guestDiscoveries({}).map(({ documentIds }) => documentIds)).toStrictEqual([['marriage']]);
+});
+
+test.each([
+  { changes: { personIds: ['aunt'] }, name: 'about someone alive' },
+  { changes: { text: 'Told by Beto' }, name: 'that names someone alive' },
+  { changes: { text: 'Friend of Zulmira' }, name: 'that names a stranger near the living' },
+])('hides a discovery $name', ({ changes }) => {
+  expect(guestDiscoveries(changes)).toStrictEqual([]);
+});
+
+test('names the people of old documents', () => {
+  expect(guestDiscoveries({ text: 'Friend of Zulmira' }, ANCIENT_GENERATION)).toHaveLength(1);
+});
+
+test('hides a remark that names someone alive', () => {
+  const remark = { record: RecordName.OLDEST_BIRTH, subjectId: 'grandfather' };
+  const { recordRemarks } = guestFamily({
+    ...sampleFamily,
+    recordRemarks: [
+      { ...remark, text: 'Gil sold bread' },
+      { ...remark, warning: 'Told by Beto' },
+    ],
+  });
+  expect(recordRemarks).toStrictEqual([{ ...remark, text: 'Gil sold bread' }]);
 });

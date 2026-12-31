@@ -3,6 +3,7 @@ export enum WindowName {
   ARCHIVE = 'archive',
   BOOK = 'book',
   DATES = 'dates',
+  DISCOVERIES = 'discoveries',
   DOCUMENT = 'document',
   EDIT = 'edit',
   EXPORT = 'export',

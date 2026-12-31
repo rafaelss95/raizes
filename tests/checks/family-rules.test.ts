@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import type { Person } from '#source/client/family/family-types';
+import type { Discovery, Person } from '#source/client/family/family-types';
 import { familyProblems } from '#source/checks/family-rules';
-import { Proof } from '#source/client/family/family-types';
+import { DiscoveryTopic, Proof } from '#source/client/family/family-types';
 import { familyWith } from '#tests/support/linked-family';
 
 const place = { isProbable: true, label: 'Home', place: 'Porto' };
@@ -45,4 +45,32 @@ test('takes what tells its reason', () => {
   const places = [{ ...place, reason: 'Só um indício.' }];
   expect(problemsWith({ notes, parentageProof: Proof.PROBABLE, places })).toStrictEqual([]);
   expect(problemsWith({})).toStrictEqual([]);
+});
+
+function discoveryProblems(changes: Partial<Discovery>): ReadonlyArray<string> {
+  const discovery = {
+    documentIds: [],
+    id: 'job',
+    label: 'Job',
+    personIds: [],
+    text: 'Baked bread',
+    title: 'Baker',
+    topic: DiscoveryTopic.WORK,
+    ...changes,
+  };
+  return familyProblems({ ...familyWith({}), discoveries: [discovery] });
+}
+
+test('refuses a discovery about someone alive or about an unknown document', () => {
+  expect(discoveryProblems({})).toStrictEqual([]);
+  expect(discoveryProblems({ documentIds: ['nowhere'], personIds: ['child'] })).toStrictEqual([
+    'Discovery 1 of the family data is about someone who is not a deceased person of the tree',
+    'Discovery 1 of the family data has an unknown document',
+  ]);
+});
+
+test('refuses a crime without a document', () => {
+  expect(discoveryProblems({ topic: DiscoveryTopic.CRIME })).toStrictEqual([
+    'Discovery 1 of the family data needs a person and a document',
+  ]);
 });

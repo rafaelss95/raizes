@@ -209,6 +209,20 @@ The window `?stories=<branch>` tells each branch in running text. Nobody writes 
 
 A line follows the father, or the mother when the father is unknown, from the oldest name to the person of the branch. A partner whose grandparents are known gets a part of their own.
 
+## Discoveries
+
+The window `?discoveries=<tab>` has the tabs `cases`, `records`, and `slavery`, and opens on the records. A tab without content does not appear.
+
+The page computes the records from the people and the documents of `data/family.json`, in `source/client/discoveries`: the longest life, the most marriages, the youngest marriage, the most common name, the city with the most people, and the oldest birth and document. Only the dead enter a record about one person. `recordRemarks` adds a sentence or a warning to a record while `subjectId` holds it, and leaves with the holder.
+
+Everything else is an item of `discoveries`, whose `topic` chooses the tab and the section. The build refuses an item about someone who is alive or not in the tree, one with an unknown document, and a crime or an item about slavery without a person and a document.
+
+The topic `crime` also holds arrests and arrest orders, and the text says which one the document tells. Being named in a case, as a victim, a witness, or a party, is not a crime. While there is no item with the topic `crime`, the section says that none was found.
+
+A card warns by itself when the way from the viewer to one of its people has a probable link. The number of children is written and not computed, because the tree does not hold every child.
+
+A guest receives only the items whose texts name nobody alive, without the documents that are closed to guests, and does not see the empty section of crimes or the oldest document, which may be closed to them.
+
 ## Book
 
 The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, stories, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.
