@@ -214,7 +214,7 @@ function livingOf({ people }: Family): LivingPeople {
 
 function openDocument(document: FamilyDocument): FamilyDocument {
   const { address, id, isClue, kind, location, modernText, ownerIds } = document;
-  const { passages, people, sheets, thumbnail, title, year } = document;
+  const { passages, people, sheets, summaryLinks, thumbnail, title, year } = document;
   return {
     address,
     id,
@@ -229,6 +229,7 @@ function openDocument(document: FamilyDocument): FamilyDocument {
     title,
     year,
     ...(isClue != null && { isClue }),
+    ...(summaryLinks != null && { summaryLinks }),
   };
 }
 

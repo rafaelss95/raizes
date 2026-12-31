@@ -1,6 +1,6 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
-import { isAdministrator } from '#source/client/access/admin-badge';
+import { canCorrectDocument } from '#source/client/access/edit-right';
 import { openWindows, registerWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
@@ -85,8 +85,8 @@ function openCorrection(value: string, suggestion: FamilySuggestion | null = nul
   }
   const current = documentText(familyDocument, part);
   const { title } = familyDocument;
-  Object.assign(screen, { corrected: { current, documentId, part, title }, suggestion });
-  const isDirect = isAdministrator();
+  const isDirect = canCorrectDocument(familyDocument);
+  Object.assign(screen, { corrected: { current, documentId, isDirect, part, title }, suggestion });
   elementOf('correction-head', HTMLElement).innerHTML = correctionHeadHtml(part);
   elementOf('correction-body', HTMLElement).innerHTML = correctionBodyHtml({
     current,
@@ -107,13 +107,13 @@ function openCorrection(value: string, suggestion: FamilySuggestion | null = nul
   rememberFormValues(FORM);
 }
 
-function problemWith({ current, part }: Corrected, text: string): string | null {
+function problemWith({ current, isDirect, part }: Corrected, text: string): string | null {
   if (text.length === 0) {
     return correctionTexts.textMissing;
   } else if (text === current.trim()) {
     return correctionTexts.textUnchanged;
   }
-  return part === TextPart.TRANSCRIPTION && !hasSameLines(current.trim(), text) && isAdministrator()
+  return part === TextPart.TRANSCRIPTION && !hasSameLines(current.trim(), text) && isDirect
     ? correctionTexts.linesChanged
     : null;
 }
@@ -146,7 +146,7 @@ async function send(): Promise<void> {
     showFormError(FORM, problem ?? '');
     return;
   }
-  await (isAdministrator() ? save(corrected, text) : suggest(corrected, text));
+  await (corrected.isDirect ? save(corrected, text) : suggest(corrected, text));
 }
 
 function showCorrected(documentId: string): void {
@@ -193,7 +193,13 @@ async function suggest({ documentId, part, title }: Corrected, text: string): Pr
   });
 }
 
-type Corrected = { current: string; documentId: string; part: TextPart; title: string };
+type Corrected = {
+  current: string;
+  documentId: string;
+  isDirect: boolean;
+  part: TextPart;
+  title: string;
+};
 
 type CorrectionScreen = {
   corrected: Corrected | null;

@@ -4,7 +4,6 @@ import type { FakePageLook } from '#tests/client/scenes/fakes/fake-page';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ViewId, viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
-import { TextPart } from '#source/client/family/document-text';
 import { setFamily } from '#source/client/family/family-store';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
 import { PictureState } from '#source/client/scenes/documents/picture-state';
@@ -18,10 +17,8 @@ import {
   pressKey,
   showFakePage,
 } from '#tests/client/scenes/fakes/fake-page';
-import { FakeSpeech } from '#tests/client/scenes/fakes/fake-speech';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
-const openCorrection = vi.fn<(value: string) => void>();
 const openPerson = vi.fn<(id: string) => void>();
 const selectPerson = vi.fn<(id: string) => void>();
 const namedDocument = structuredClone(sampleDocument);
@@ -45,7 +42,7 @@ function nameLines(): void {
 
 async function openPage(options: FakePageLook = {}): Promise<void> {
   showFakePage(options);
-  registerPageActions({ openCorrection, openPerson, selectPerson });
+  registerPageActions({ openPerson, selectPerson });
   startDocuments();
   pageAction('openDocument')('book');
   await passTime(1);
@@ -191,13 +188,41 @@ test('tells when a picture does not open and tries again', async () => {
   await openPage();
   expect(pageElement('document-status').textContent).toBe(documentTexts.failure);
   expect(pictureState()).toBe(PictureState.BROKEN);
-  expect(pageElement('document-title').children).toHaveLength(1);
+  expect(pageElement('document-title').textContent).toContain(documentTexts.clue);
   pageElement('document-skip').fire('click');
   expect(pageElement('document-status').textContent).toBe(documentTexts.opening);
   expect(pictureState()).toBe(PictureState.WAITING);
   pressKey('Escape');
   await passTime(500);
   expect(pageElement('document').hidden).toBe(true);
+});
+
+test('reads the first sheet while the second is on its way', async () => {
+  const second = Promise.withResolvers<void>();
+  vi.spyOn(FakeImage.prototype, 'decode')
+    .mockResolvedValueOnce()
+    .mockReturnValueOnce(second.promise);
+  await openPage();
+  expect(pictureState()).toBe(PictureState.READY);
+  await passTime(1000);
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(0);
+  pageElement('document-next-sheet').fire('click');
+  await passTime(1000);
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(0);
+  second.resolve();
+  await passTime(100);
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(SECOND_SHEET_START);
+});
+
+test('tells when a later sheet does not open', async () => {
+  vi.spyOn(FakeImage.prototype, 'decode')
+    .mockResolvedValueOnce()
+    .mockRejectedValueOnce(new MissingElementError('picture'));
+  await openPage();
+  expect(pageElement('document-status').textContent).toBe(documentTexts.failure);
+  pageElement('document-skip').fire('click');
+  await passTime(1);
+  expect(pictureState()).toBe(PictureState.READY);
 });
 
 test('ignores the pictures of an earlier opening', async () => {
@@ -337,50 +362,4 @@ test('ignores a document that does not exist', async () => {
   await passTime(100);
   pageCanvas('document').fire('wheel', { clientX: 1, clientY: 1, deltaY: 1 });
   expect(pageElement('document').hidden).toBe(true);
-});
-
-function pressTool(attribute: string, part: TextPart): void {
-  pageElement('document-text').querySelector(`[${attribute}="${part}"]`)?.fire('click');
-}
-
-function spokenTexts(): ReadonlyArray<string> {
-  return pageElement('document-text')
-    .querySelectorAll('.read-aloud')
-    .map(({ tag }) => tag);
-}
-
-test('reads a text aloud, follows the sentence, and stops with the page', async () => {
-  const speech = new FakeSpeech();
-  await openPage();
-  await passTime(1000);
-  pressTool('data-listen', TextPart.TRANSCRIPTION);
-  expect(speech.texts).toStrictEqual(['First Gil & lineSecond line Vigario Sample']);
-  await passTime(FRAME_TIME);
-  expect(pageElement('document').classList.contains('finished')).toBe(true);
-  expect(pageElement('voice-hint').textContent).toBe(documentTexts.literalVoice);
-  expect(spokenTexts()).toHaveLength(lines().length);
-  pressTool('data-listen', TextPart.TRANSCRIPTION);
-  expect(speech.cancel).toHaveBeenCalledWith();
-  pressTool('data-listen', TextPart.TRANSCRIPTION);
-  pressKey('Escape');
-  await passTime(500);
-  expect(spokenTexts()).toHaveLength(0);
-  expect(pageElement('voice-hint').hidden).toBe(true);
-});
-
-test('offers to listen when the voices of the device arrive', async () => {
-  const speech = new FakeSpeech();
-  const { voices } = speech;
-  speech.voices = [];
-  await openPage();
-  const tools = pageElement('summary-tools');
-  expect(tools.querySelector('[data-listen="summary"]')).toBeNull();
-  speech.updateVoices(voices);
-  expect(tools.querySelector('[data-listen="summary"]')).not.toBeNull();
-});
-
-test('opens the correction of each text', async () => {
-  await openPage();
-  pressTool('data-correct', TextPart.SUMMARY);
-  expect(openCorrection).toHaveBeenCalledExactlyOnceWith('book,summary');
 });

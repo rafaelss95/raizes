@@ -1,18 +1,29 @@
 import type { AllowedPerson } from '#source/infrastructure/api';
 import type { Environment } from '#source/infrastructure/cloudflare';
+import type { DocumentTexts } from '#source/infrastructure/documents';
+import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { digestOf } from '#source/infrastructure/access';
 import { handleApiRequest } from '#source/infrastructure/api';
+import { lockedTexts } from '#source/infrastructure/documents';
 import { logFailure } from '#source/infrastructure/failure-log';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { parsedJson } from '#source/infrastructure/json-values';
 import {
   ACCESS_PATH,
+  DOCUMENTS_PATH,
   PERSON_PHOTOS_PATH,
   START_ANSWERS_ELEMENT,
   TREE_CHANGES_PATH,
+  UPDATES_PATH,
 } from '#source/infrastructure/wire-format';
 
-const startPaths = [ACCESS_PATH, PERSON_PHOTOS_PATH, TREE_CHANGES_PATH] as const;
+const startPaths = [
+  ACCESS_PATH,
+  DOCUMENTS_PATH,
+  PERSON_PHOTOS_PATH,
+  TREE_CHANGES_PATH,
+  UPDATES_PATH,
+] as const;
 const WEAK_MARK = 'W/';
 
 export async function pageWithAnswers(
@@ -20,9 +31,10 @@ export async function pageWithAnswers(
   request: Request,
   person: AllowedPerson,
 ): Promise<Response> {
-  const [built, answers] = await Promise.all([
+  const [built, answers, lockedDocuments] = await Promise.all([
     environment.ASSETS.fetch(new Request(request.url)),
     startAnswers(environment, request, person),
+    lockedTexts(environment, person.email),
   ]);
   const version = built.headers.get('etag');
   if (!built.ok || built.body == null || version == null) {
@@ -38,7 +50,9 @@ export async function pageWithAnswers(
     return new Response(null, { headers, status: HttpStatus.SAME_AS_BEFORE });
   }
   const end = `<script data-element="${START_ANSWERS_ELEMENT}" type="application/json">${answers}</script>`;
-  return new Response(built.body.pipeThrough(endingWith(end)), { headers });
+  return lockedDocuments.length === 0
+    ? new Response(built.body.pipeThrough(endingWith(end)), { headers })
+    : new Response(`${withoutTexts(await built.text(), lockedDocuments)}${end}`, { headers });
 }
 
 function endingWith(text: string): TransformStream<Uint8Array, Uint8Array> {
@@ -47,6 +61,17 @@ function endingWith(text: string): TransformStream<Uint8Array, Uint8Array> {
       controller.enqueue(new TextEncoder().encode(text));
     },
   });
+}
+
+function withoutTexts(html: string, documents: ReadonlyArray<DocumentTexts>): string {
+  let shown = html;
+  for (const { locked, open } of documents) {
+    if (!shown.includes(open)) {
+      throw new UnreadableFamilyError();
+    }
+    shown = shown.replace(open, () => locked);
+  }
+  return shown;
 }
 
 async function answerOf(

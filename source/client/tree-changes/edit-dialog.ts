@@ -2,6 +2,7 @@ import type { Hypothesis } from '#source/client/family/family-types';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import type { TreeChange } from '#source/client/tree-changes/change-types';
 import { loadRole } from '#source/client/access/access-client';
+import { canEditPerson } from '#source/client/access/edit-right';
 import { registerWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
@@ -88,12 +89,12 @@ export async function saveTreeChange(
     screen.sent = { id: crypto.randomUUID(), text };
   }
   const { id } = screen.sent;
-  const { entries, failure } = await sendTreeChange({ change, id, message: note, suggestionId });
-  if (entries == null) {
+  const { active, failure } = await sendTreeChange({ change, id, message: note, suggestionId });
+  if (active == null) {
     return failure;
   }
   screen.sent = { id: '', text: '' };
-  showSavedEntries(entries);
+  showSavedEntries(active);
   const personId = subjectOf(change);
   const title = changeTitle(change, findPerson(personId)?.name ?? '');
   pageAction('showNotice')(title, () => {
@@ -151,16 +152,16 @@ function close(): void {
 }
 
 async function closeHypothesis({ id, title }: Hypothesis): Promise<void> {
-  const { entries } = await sendTreeChange({
+  const { active } = await sendTreeChange({
     change: { hypothesisId: id, kind: ChangeKind.HYPOTHESIS, title },
     id: crypto.randomUUID(),
     message: '',
     suggestionId: '',
   });
-  if (entries == null) {
+  if (active == null) {
     pageAction('showToast')(treeChangesTexts.hypothesisFailure);
   } else {
-    showSavedEntries(entries);
+    showSavedEntries(active);
   }
 }
 
@@ -255,7 +256,7 @@ async function openForAdministrator(openNumber: number): Promise<void> {
   }
   if (failure != null) {
     bodyElement().innerHTML = retryHtml(failure);
-  } else if (isAdministrator) {
+  } else if (isAdministrator && canEditPerson(screen.personId)) {
     draw();
   } else {
     closeSheet(sheet);

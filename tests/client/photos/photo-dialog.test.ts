@@ -39,12 +39,12 @@ class DecodedPhoto extends FakePhoto {
 beforeEach(() => {
   DecodedPhoto.isBroken = false;
   setPhotos([]);
-  setAdministratorRole({ isAdministrator: false, isSole: false });
+  setAdministratorRole({ isAdministrator: false, isOwner: false, isSole: false });
 });
 
 afterEach(() => {
   setPhotos([]);
-  setAdministratorRole({ isAdministrator: false, isSole: false });
+  setAdministratorRole({ isAdministrator: false, isOwner: false, isSole: false });
 });
 
 async function openAs(

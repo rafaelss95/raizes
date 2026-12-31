@@ -1,0 +1,107 @@
+import type { Environment } from '#source/infrastructure/cloudflare';
+import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
+
+export const ACCESS_RULES_FILE = 'access-rules.json';
+export const TREE_NEWS_FILE = 'email-news.json';
+const DOCUMENT_TEXTS_FOLDER = 'document-texts';
+const closedRules: AccessRules = {
+  branchesByPerson: new Map(),
+  documents: [],
+  peopleBySubject: new Map(),
+  updates: [],
+};
+const rulesByAssets = new WeakMap<Environment['ASSETS'], AccessRules>();
+
+export async function accessRules(environment: Environment): Promise<AccessRules> {
+  const { ASSETS } = environment;
+  const known = rulesByAssets.get(ASSETS);
+  if (known != null) {
+    return known;
+  }
+  const text = await builtText(environment, ACCESS_RULES_FILE);
+  const written = parsedJson(text);
+  if (!isRecord(written)) {
+    return closedRules;
+  }
+  const rules = {
+    branchesByPerson: textListsAt(written, 'branchesByPerson'),
+    documents: listAt(written, 'documents').map((entry) => documentRule(entry)),
+    peopleBySubject: textListsAt(written, 'peopleBySubject'),
+    updates: listAt(written, 'updates').map((entry) => {
+      const { documentId, people } = newsSubject(entry);
+      return { documentId, people, update: valueAt(entry, 'update') };
+    }),
+  };
+  rulesByAssets.set(ASSETS, rules);
+  return rules;
+}
+
+export async function builtText(environment: Environment, file: string): Promise<string | null> {
+  const address = new URL(file, environment.SITE_ADDRESS ?? 'http://localhost');
+  const response = await environment.ASSETS.fetch(new Request(address));
+  return response.ok ? response.text() : null;
+}
+
+export function documentTextsFile(id: string): string {
+  return `${DOCUMENT_TEXTS_FOLDER}/${id}.json`;
+}
+
+export function isWorkerFile(pathname: string): boolean {
+  return (
+    [ACCESS_RULES_FILE, TREE_NEWS_FILE].some((file) => pathname === `/${file}`) ||
+    pathname.startsWith(`/${DOCUMENT_TEXTS_FOLDER}/`)
+  );
+}
+
+export function newsSubject(entry: unknown): NewsSubject {
+  const documentId = valueAt(entry, 'documentId');
+  return {
+    documentId: typeof documentId === 'string' ? documentId : null,
+    people: textsOf(valueAt(entry, 'people')),
+  };
+}
+
+function documentRule(entry: unknown): DocumentRule {
+  return {
+    files: textsOf(valueAt(entry, 'files')),
+    id: String(valueAt(entry, 'id')),
+    isReserved: valueAt(entry, 'isReserved') !== false,
+    people: textsOf(valueAt(entry, 'people')),
+  };
+}
+
+function listAt(value: unknown, key: string): ReadonlyArray<unknown> {
+  const list = valueAt(value, key);
+  return Array.isArray(list) ? (list as ReadonlyArray<unknown>) : [];
+}
+
+function textListsAt(value: unknown, key: string): ReadonlyMap<string, ReadonlyArray<string>> {
+  const lists = valueAt(value, key);
+  return new Map(
+    Object.entries(isRecord(lists) ? lists : {}).map(([id, list]) => [id, textsOf(list)]),
+  );
+}
+
+function textsOf(list: unknown): ReadonlyArray<string> {
+  return (Array.isArray(list) ? (list as ReadonlyArray<unknown>) : []).filter(
+    (text) => typeof text === 'string',
+  );
+}
+
+export type AccessRules = {
+  branchesByPerson: ReadonlyMap<string, ReadonlyArray<string>>;
+  documents: ReadonlyArray<DocumentRule>;
+  peopleBySubject: ReadonlyMap<string, ReadonlyArray<string>>;
+  updates: ReadonlyArray<NewsSubject & UpdateText>;
+};
+
+export type DocumentRule = {
+  files: ReadonlyArray<string>;
+  id: string;
+  isReserved: boolean;
+  people: ReadonlyArray<string>;
+};
+
+export type NewsSubject = { documentId: string | null; people: ReadonlyArray<string> };
+
+type UpdateText = { update: unknown };

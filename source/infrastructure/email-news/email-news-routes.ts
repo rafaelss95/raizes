@@ -2,7 +2,8 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { requireRate } from '#source/infrastructure/access';
-import { isAccessAdministrator, linkedPersonId } from '#source/infrastructure/access-emails';
+import { linkedPersonId } from '#source/infrastructure/access-emails';
+import { ownerRights } from '#source/infrastructure/administrators';
 import { digestFor } from '#source/infrastructure/email-news/digest';
 import { digestMessage } from '#source/infrastructure/email-news/digest-message';
 import {
@@ -15,6 +16,7 @@ import { sendMail } from '#source/infrastructure/email-news/send-mail';
 import { logFailure } from '#source/infrastructure/failure-log';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { valueAt } from '#source/infrastructure/json-values';
+import { isOwner } from '#source/infrastructure/owners';
 import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
 import { RateName } from '#source/infrastructure/wire-format';
@@ -39,7 +41,7 @@ export async function sendTestEmail(
   request: Request,
   email: string,
 ): Promise<Response> {
-  if (!isAccessAdministrator(environment, email)) {
+  if (!isOwner(environment, email)) {
     throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
   }
   const settings = mailSettings(environment);
@@ -52,7 +54,8 @@ export async function sendTestEmail(
     linkedPersonId(environment, email),
   ]);
   const { password, sender, siteAddress } = settings;
-  const digest = digestFor({ email, isAdministrator: true, personId }, news, new Set());
+  const owner = { administrator: ownerRights(email), email, hears: (): boolean => true, personId };
+  const digest = digestFor(owner, news, new Set());
   const delivery = { isTest: true, recipient: email, sender, siteAddress };
   try {
     await sendMail(digestMessage(digest, delivery), password);
@@ -66,7 +69,7 @@ export async function sendTestEmail(
 export async function showEmailNews(environment: Environment, email: string): Promise<Response> {
   const isAvailable = mailSettings(environment) != null;
   return successResponse({
-    canTest: isAvailable && isAccessAdministrator(environment, email),
+    canTest: isAvailable && isOwner(environment, email),
     isAvailable,
     isOn: await isEmailNewsOn(environment, email),
   });

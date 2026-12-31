@@ -1,10 +1,12 @@
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest';
 import { allowEmail, loadAccessEmails, loadVisitor } from '#source/client/access/access-client';
 import { openAccessDialog } from '#source/client/access/access-dialog';
-import { setFamily } from '#source/client/family/family-store';
+import { ADMINISTRATOR_CHOICE } from '#source/client/access/access-markup';
+import { personOf, setFamily } from '#source/client/family/family-store';
 import {
   accessChangedText,
   accessTexts,
+  administratorChangedText,
   blockedEmailText,
   blockEmailText,
   guestNoteText,
@@ -224,6 +226,26 @@ test('changes who is family and for how long a guest enters', async () => {
   await waitForAnswer();
   expect(statusText()).toBe(accessTexts.failure);
   expect(controlsMatching('[data-element="access-term"]')).toHaveLength(1);
+});
+
+test('gives and takes the role of administrator', async () => {
+  await openLoadedDialog();
+  openEntry(RELATIVE_EMAIL);
+  choose('access-kind', ADMINISTRATOR_CHOICE);
+  await waitForAnswer();
+  expect(statusText()).toBe(copy.access.administratorNeedsPerson);
+  choosePerson('aunt');
+  await waitForAnswer();
+  choose('access-kind', ADMINISTRATOR_CHOICE);
+  await waitForAnswer();
+  const { name } = personOf('aunt');
+  expect(statusText()).toBe(administratorChangedText(name, true));
+  expect(bodyText()).toContain(accessTexts.administratorNote);
+  choose('access-kind', AccessKind.FAMILY);
+  await waitForAnswer();
+  expect(statusText()).toBe(administratorChangedText(name, false));
+  const { emails } = await loadAccessEmails();
+  expect(emails.at(-1)).toMatchObject({ isAdministrator: false, personId: 'aunt' });
 });
 
 test('keeps the text and tells the reason of a refusal', async () => {

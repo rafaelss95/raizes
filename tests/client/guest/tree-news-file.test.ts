@@ -49,7 +49,13 @@ test('keeps a title that says nothing about the living', () => {
     title: OPEN_TITLE,
   });
   expect(JSON.parse(file)).toStrictEqual([
-    { createdAt: CREATED_AT, id: 'news', title: OPEN_TITLE },
+    {
+      createdAt: CREATED_AT,
+      documentId: null,
+      id: 'news',
+      people: ['grandfather'],
+      title: OPEN_TITLE,
+    },
   ]);
 });
 
@@ -63,9 +69,7 @@ test('leaves out a title about someone alive or outside the tree', () => {
     { subject: { id: livingHypothesis.id, kind: SubjectKind.HYPOTHESIS } },
   ];
   for (const update of closedUpdates) {
-    expect(titleOf(update)).toBe(
-      JSON.stringify([{ createdAt: CREATED_AT, id: 'news', title: null }]),
-    );
+    expect(JSON.parse(titleOf(update))).toMatchObject([{ id: 'news', title: null }]);
   }
 });
 

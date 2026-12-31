@@ -1,11 +1,12 @@
 import type { Marriage } from '#source/client/family/marriages';
-import { family } from '#source/client/family/family-store';
 import { escapedHtml } from '#source/client/page/dom';
 import { chipsHtml } from '#source/client/panel/chips';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { factHtml } from '#source/client/panel/facts';
 import { placesHtml } from '#source/client/panel/place-lines';
 import { textWithoutPlaces } from '#source/client/panel/text-without-places';
+import { lockIconHtml } from '#source/client/scenes/documents/lock-look';
+import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import { labeledText } from '#source/client/texts/export-texts';
 import {
   endLine,
@@ -41,12 +42,12 @@ function dateHtml({ places, text }: Marriage): string {
 }
 
 function documentsHtml({ documentIds }: Marriage): string {
-  const { documents } = family();
+  const documents = shownDocuments();
   const buttons = documentIds.flatMap((documentId) => {
     const document = documents.find(({ id }) => id === documentId);
     return document == null
       ? []
-      : `<button class="marriage-document" type="button" data-document="${documentId}">${escapedHtml(`${document.title}, ${document.year}`)}</button>`;
+      : `<button class="marriage-document" type="button" data-document="${documentId}">${document.isLocked === true ? `${lockIconHtml('lock-drawing')} ` : ''}${escapedHtml(`${document.title}, ${document.year}`)}</button>`;
   });
   return buttons.join('');
 }

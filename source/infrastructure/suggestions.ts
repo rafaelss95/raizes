@@ -1,10 +1,12 @@
+import type { Administrator } from '#source/infrastructure/administrators';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import { textPartOrNull } from '#source/client/family/document-text';
 import { copy, hypothesisPersonText, messageTooLongText } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { requireRate } from '#source/infrastructure/access';
-import { ATTACHMENT_ID_LENGTH, attachmentsFrom } from '#source/infrastructure/attachments';
+import { reachesSuggestion } from '#source/infrastructure/administrators';
+import { attachmentIdsOf, attachmentsFrom } from '#source/infrastructure/attachments';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { cleanText, isRecord, valueAt } from '#source/infrastructure/json-values';
 import { noteFrom } from '#source/infrastructure/own-suggestions';
@@ -53,7 +55,14 @@ const defaultMessages = {
   [SuggestionAction.DISCARD]: null,
 } satisfies Record<SuggestionAction, string | null>;
 
-export async function deleteSuggestion(environment: Environment, id: string): Promise<Response> {
+export async function deleteSuggestion(
+  environment: Environment,
+  id: string,
+  administrator: Administrator,
+): Promise<Response> {
+  if (!administrator.isOwner) {
+    throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.ownerOnly);
+  }
   const { key, suggestion } = await foundSuggestion(environment, id);
   const stored = await storedSuggestions(environment);
   const usedElsewhere = new Set(
@@ -69,12 +78,18 @@ export async function deleteSuggestion(environment: Environment, id: string): Pr
   return successResponse({ [wireFields.deleted]: id });
 }
 
-export async function listSuggestions(environment: Environment, email: string): Promise<Response> {
+export async function listSuggestions(
+  environment: Environment,
+  administrator: Administrator,
+): Promise<Response> {
   const stored = await storedSuggestions(environment);
   const suggestions: JsonRecord[] = [];
   for (const entry of stored) {
+    if (!reachesSuggestion(administrator, entry)) {
+      continue;
+    }
     suggestions.push({
-      [wireFields.isOwn]: isSentBy(entry, email),
+      [wireFields.isOwn]: isSentBy(entry, administrator.email),
       [wireFields.key]: entry.key,
       ...withEvents(entry),
     });
@@ -125,8 +140,9 @@ export async function reviewSuggestion(
   environment: Environment,
   request: Request,
   id: string,
-  email: string,
+  administrator: Administrator,
 ): Promise<Response> {
+  const { email } = administrator;
   const body = await sentBody(request);
   const status = suggestionStatusOrNull(cleanText(valueAt(body, wireFields.status), STATUS_LENGTH));
   const kind = status == null ? null : eventKindOrNull(status);
@@ -137,6 +153,9 @@ export async function reviewSuggestion(
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.questionMissing);
   }
   const stored = await foundSuggestion(environment, id);
+  if (!reachesSuggestion(administrator, stored)) {
+    throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.otherBranch);
+  }
   const event = await storeSuggestionEvent(
     environment,
     { email, kind, message, suggestionId: id },
@@ -144,13 +163,6 @@ export async function reviewSuggestion(
   );
   const events = [...stored.events, event];
   return successResponse({ [wireFields.suggestion]: withEvents({ ...stored, events }) });
-}
-
-function attachmentIdsOf(suggestion: JsonRecord): ReadonlyArray<string> {
-  const files = valueAt(suggestion, wireFields.files);
-  return (Array.isArray(files) ? (files as ReadonlyArray<unknown>) : []).map((file) =>
-    cleanText(valueAt(file, wireFields.id), ATTACHMENT_ID_LENGTH),
-  );
 }
 
 function documentFields(body: JsonRecord): JsonRecord {

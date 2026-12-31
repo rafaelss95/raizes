@@ -8,6 +8,7 @@ import {
   ownerAndYear,
   thumbnailHtml,
 } from '#source/client/scenes/documents/document-cards';
+import { reservedBadgeHtml } from '#source/client/scenes/documents/lock-look';
 import { documentCountText, archiveTexts, titleParts } from '#source/client/texts/archive-texts';
 
 const PAGE_HEIGHT_IN_PIXELS = 60;
@@ -38,7 +39,7 @@ function documentSetHtml({ documents, main }: DocumentsSource): string {
     const picture = thumbnailHtml(familyDocument, PAGE_HEIGHT_IN_PIXELS);
     return `<button class="document-page" type="button" data-document="${id}" aria-label="${escapedHtml(title)}">${picture}<small>${escapedHtml(titleParts(title).part ?? title)}</small></button>`;
   });
-  return `<h4>${escapedHtml(stem)}${clueBadgeHtml(main)}</h4><small class="source-note">${escapedHtml(note)}</small><div class="document-pages">${pages.join('')}</div>`;
+  return `<h4>${escapedHtml(stem)}${clueBadgeHtml(main)}${reservedBadgeHtml(main)}</h4><small class="source-note">${escapedHtml(note)}</small><div class="document-pages">${pages.join('')}</div>`;
 }
 
 function linkHtml({ address, site, title }: SourceLink): string {

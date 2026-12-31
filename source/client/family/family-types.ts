@@ -4,6 +4,7 @@ export enum DiscoveryTopic {
   DISPUTE = 'dispute',
   KIN = 'kin',
   LIFE = 'life',
+  NICKNAME = 'nickname',
   SLAVERY = 'slavery',
   WORK = 'work',
 }
@@ -131,6 +132,8 @@ export type FamilyDocument = {
   address: string;
   id: string;
   isClue?: boolean;
+  isLocked?: boolean;
+  isReserved?: boolean;
   kind: string;
   location: string;
   modernText: string;
@@ -138,6 +141,7 @@ export type FamilyDocument = {
   passages: ReadonlyArray<DocumentPassage>;
   people: ReadonlyArray<string>;
   sheets: ReadonlyArray<DocumentSheet>;
+  summaryLinks?: ReadonlyArray<SummaryLink>;
   thumbnail: string;
   title: string;
   year: string;
@@ -273,5 +277,7 @@ type SourceGroup = { items: ReadonlyArray<SourceItem>; title: string };
 export type SourceItem = { detail?: string; text: string };
 
 export type SourceLink = { address: string; id: string; site: string; title: string };
+
+type SummaryLink = { firstLine: number; lastLine: number; passage: number; text: string };
 
 export type UpdateSubject = { id: string; kind: SubjectKind };

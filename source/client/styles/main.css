@@ -35,6 +35,7 @@
 @import '#source/client/styles/kinship.css';
 @import '#source/client/styles/legend.css';
 @import '#source/client/styles/lines.css';
+@import '#source/client/styles/locked-documents.css';
 @import '#source/client/styles/map.css';
 @import '#source/client/styles/menu.css';
 @import '#source/client/styles/minimap.css';

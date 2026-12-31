@@ -1,17 +1,21 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { StatusChange, TreeEntry } from '#source/client/tree-changes/change-types';
 import type { ActiveEntry } from '#source/client/tree-changes/changed-family';
+import type { Administrator } from '#source/infrastructure/administrators';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import type { StoredSuggestion } from '#source/infrastructure/stored-suggestions';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
-import { undoneIds } from '#source/client/tree-changes/changed-family';
+import { activeEntries, undoneIds } from '#source/client/tree-changes/changed-family';
 import { changeIdOrNull, treeChangeOrNull } from '#source/client/tree-changes/read-change';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { linkedPersonId } from '#source/infrastructure/access-emails';
+import { reachesEntry, reachesSuggestion } from '#source/infrastructure/administrators';
+import { lockedIdsFor } from '#source/infrastructure/documents';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { cleanText, valueAt } from '#source/infrastructure/json-values';
 import { noteFrom } from '#source/infrastructure/own-suggestions';
+import { peopleOfChange } from '#source/infrastructure/people-of-change';
 import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
 import {
@@ -34,7 +38,7 @@ import {
 const SUGGESTION_ID_LENGTH = 40;
 
 export async function listTreeChanges(environment: Environment, email: string): Promise<Response> {
-  const active = await activeTreeChanges(environment);
+  const active = await openEntries(environment, email, await activeTreeChanges(environment));
   return successResponse({ entries: active.map((entry) => entryFor(entry, email)) });
 }
 
@@ -43,16 +47,22 @@ function entryFor(entry: ActiveEntry, email: string): ActiveEntry {
   return { ...entry, email: '', isOwn, suggestedByEmail: '' };
 }
 
-export async function listTreeHistory(environment: Environment): Promise<Response> {
-  return successResponse({ entries: await allTreeEntries(environment) });
+export async function listTreeHistory(
+  environment: Environment,
+  administrator: Administrator,
+): Promise<Response> {
+  const stored = await allTreeEntries(environment);
+  const entries = await openEntries(environment, administrator.email, stored);
+  return successResponse({ entries: historyFor(entries, administrator) });
 }
 
 export async function markTreeChange(
   environment: Environment,
   request: Request,
   id: string,
-  email: string,
+  administrator: Administrator,
 ): Promise<Response> {
+  const { email } = administrator;
   const isUndone = valueAt(await sentBody(request), 'isUndone');
   if (typeof isUndone !== 'boolean') {
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
@@ -61,27 +71,25 @@ export async function markTreeChange(
   const marked = stored.find((entry) => entry.id === id);
   if (marked == null) {
     throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.treeChangeNotFound);
+  } else if (!canMark(marked, stored, administrator)) {
+    throw new RefusalError(HttpStatus.FORBIDDEN, copy.text.treeChangeOfAnother);
   } else if (undoneIds(stored).has(id) === isUndone) {
-    return successResponse({ entries: stored });
+    return savedResponse(environment, stored, administrator);
   }
   const change: StatusChange = { changeId: id, kind: isUndone ? ChangeKind.UNDO : ChangeKind.REDO };
   const last = stored.at(-1)?.createdAt ?? '';
   const entry = await newEntry(environment, crypto.randomUUID(), email, last);
   const entries = await storeTreeEntry(environment, { ...entry, change });
-  const suggestions = marked.suggestionId.length === 0 ? [] : await storedSuggestions(environment);
-  const suggestion = suggestions.find((other) => idOf(other) === marked.suggestionId);
-  if (suggestion != null) {
-    const kind = isUndone ? SuggestionEventKind.REOPENED : SuggestionEventKind.ADDED;
-    await answer(environment, suggestion, { email, kind, message: '' });
-  }
-  return successResponse({ entries });
+  await tellSender(environment, marked, { email, isUndone });
+  return savedResponse(environment, entries, administrator);
 }
 
 export async function receiveTreeChange(
   environment: Environment,
   request: Request,
-  email: string,
+  administrator: Administrator,
 ): Promise<Response> {
+  const { email } = administrator;
   const body = await sentBody(request);
   const change = treeChangeOrNull(valueAt(body, 'change'));
   const id = changeIdOrNull(valueAt(body, 'id'));
@@ -92,6 +100,7 @@ export async function receiveTreeChange(
   }
   const suggestion =
     suggestionId.length === 0 ? null : await foundSuggestion(environment, suggestionId);
+  requireReach(administrator, change, suggestion);
   const stored = await allTreeEntries(environment);
   const isStored = stored.some((entry) => entry.id === id);
   const entries = isStored
@@ -104,7 +113,7 @@ export async function receiveTreeChange(
   if (suggestion != null) {
     await answer(environment, suggestion, { email, kind: SuggestionEventKind.ADDED, message });
   }
-  return successResponse({ entries });
+  return savedResponse(environment, entries, administrator);
 }
 
 async function answer(
@@ -120,6 +129,76 @@ async function answer(
       suggestion.events,
     );
   }
+}
+
+function canMark(
+  marked: TreeEntry,
+  entries: ReadonlyArray<TreeEntry>,
+  { email, isOwner, reaches }: Administrator,
+): boolean {
+  const steps = entries.filter(
+    ({ change }) => 'changeId' in change && change.changeId === marked.id,
+  );
+  const last = steps.at(-1) ?? marked;
+  const isNear = peopleOfChange(marked.change).every((id) => reaches(id));
+  return isOwner || (isNear && marked.email === email && last.email === email);
+}
+
+function historyFor(
+  entries: ReadonlyArray<TreeEntry>,
+  administrator: Administrator,
+): ReadonlyArray<TreeEntry> {
+  const { email, isOwner } = administrator;
+  if (isOwner) {
+    return entries;
+  }
+  const shownIds = new Set(
+    entries.flatMap((entry) => (reachesEntry(administrator, entry) ? [entry.id] : [])),
+  );
+  return entries.flatMap((entry) => {
+    const { change, id } = entry;
+    const isShown = shownIds.has('changeId' in change ? change.changeId : id);
+    return isShown
+      ? [{ ...entry, email: entry.email === email ? email : '', suggestedByEmail: '' }]
+      : [];
+  });
+}
+
+function requireReach(
+  administrator: Administrator,
+  change: TreeEntry['change'],
+  suggestion: StoredSuggestion | null,
+): void {
+  const isNear =
+    peopleOfChange(change).every((personId) => administrator.reaches(personId)) &&
+    (suggestion == null || reachesSuggestion(administrator, suggestion));
+  if (!isNear) {
+    throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.otherBranch);
+  }
+}
+
+async function openEntries<T extends TreeEntry>(
+  environment: Environment,
+  email: string,
+  entries: ReadonlyArray<T>,
+): Promise<ReadonlyArray<T>> {
+  const lockedIds = await lockedIdsFor(environment, email);
+  return entries.filter(
+    ({ change }) => !('documentId' in change && lockedIds.has(change.documentId)),
+  );
+}
+
+async function savedResponse(
+  environment: Environment,
+  stored: ReadonlyArray<TreeEntry>,
+  administrator: Administrator,
+): Promise<Response> {
+  const { email } = administrator;
+  const entries = await openEntries(environment, email, stored);
+  return successResponse({
+    active: activeEntries(entries).map((entry) => entryFor(entry, email)),
+    entries: historyFor(entries, administrator),
+  });
 }
 
 function idOf({ suggestion }: StoredSuggestion): string {
@@ -156,4 +235,19 @@ function sentBy(stored: StoredSuggestion): Partial<TreeEntry> {
   };
 }
 
+async function tellSender(
+  environment: Environment,
+  { suggestionId }: TreeEntry,
+  { email, isUndone }: MarkedBy,
+): Promise<void> {
+  const suggestions = suggestionId.length === 0 ? [] : await storedSuggestions(environment);
+  const suggestion = suggestions.find((other) => idOf(other) === suggestionId);
+  if (suggestion != null) {
+    const kind = isUndone ? SuggestionEventKind.REOPENED : SuggestionEventKind.ADDED;
+    await answer(environment, suggestion, { email, kind, message: '' });
+  }
+}
+
 type Answer = { email: string; kind: SuggestionEventKind; message: string };
+
+type MarkedBy = { email: string; isUndone: boolean };

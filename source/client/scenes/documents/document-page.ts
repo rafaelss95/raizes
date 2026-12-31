@@ -4,7 +4,7 @@ import type { LinePlace, ReadingScript } from '#source/client/scenes/documents/r
 import { personAddress } from '#source/client/app/page-address';
 import { elementOf, escapedHtml, isMotionReduced } from '#source/client/page/dom';
 import { canvasOf } from '#source/client/scenes/camera/canvas-frame';
-import { ownerAndYear } from '#source/client/scenes/documents/document-cards';
+import { clueBadgeHtml, ownerAndYear } from '#source/client/scenes/documents/document-cards';
 import { lineProgress } from '#source/client/scenes/documents/reading-script';
 import {
   documentTexts,
@@ -86,16 +86,7 @@ export function showSheetPlace(
 
 export function writeDocument(familyDocument: FamilyDocument): void {
   const title = elementOf('document-title', HTMLElement);
-  title.textContent = familyDocument.title;
-  if (familyDocument.isClue === true) {
-    const badge = document.createElement('span');
-    badge.className = 'badge warning';
-    badge.textContent = documentTexts.clue;
-    const slot = document.createElement('span');
-    slot.className = 'badge-slot';
-    slot.append(badge);
-    title.append(slot);
-  }
+  title.innerHTML = `${escapedHtml(familyDocument.title)}${clueBadgeHtml(familyDocument)}`;
   elementOf('document-people', HTMLElement).textContent = ownerAndYear(familyDocument);
   elementOf('document-original', HTMLElement).innerHTML = oldTextHtml(familyDocument);
   elementOf('document-location', HTMLElement).textContent = `${familyDocument.location}.`;

@@ -1,7 +1,7 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
 import type { SpokenPhrase } from '#source/client/scenes/documents/reading-voice';
-import { canManageAccess } from '#source/client/access/access-client';
-import { isAdministrator } from '#source/client/access/admin-badge';
+import { loadRole } from '#source/client/access/access-client';
+import { canCorrectDocument } from '#source/client/access/edit-right';
 import { pageAction } from '#source/client/app/page-actions';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { ignoreFailure } from '#source/client/controls/elements';
@@ -77,13 +77,13 @@ export class TextTools {
   }
 
   #drawTools(): void {
+    const familyDocument = this.#familyDocument;
     const hasVoice = deviceVoice() != null;
+    const isDirect = familyDocument != null && canCorrectDocument(familyDocument);
     for (const part of parts) {
       elementOf(`${part}-tools`, HTMLElement).innerHTML = [
         hasVoice ? this.#listenHtml(part) : '',
-        isGuest()
-          ? ''
-          : toolHtml('correct', part, correctText(part, isAdministrator()), PENCIL_SHAPE),
+        isGuest() ? '' : toolHtml('correct', part, correctText(part, isDirect), PENCIL_SHAPE),
       ].join('');
     }
   }
@@ -137,7 +137,11 @@ export class TextTools {
   }
 
   async #nameForRole(): Promise<void> {
-    if (!isGuest() && (await canManageAccess())) {
+    if (isGuest()) {
+      return;
+    }
+    const { isAdministrator } = await loadRole();
+    if (isAdministrator) {
       this.#drawTools();
     }
   }

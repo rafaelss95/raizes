@@ -38,7 +38,7 @@ export function withDocumentText(
 ): FamilyDocument {
   switch (part) {
     case TextPart.SUMMARY:
-      return { ...familyDocument, modernText: text };
+      return withSummary(familyDocument, text);
     case TextPart.TRANSCRIPTION:
       return hasSameLines(documentText(familyDocument, part), text)
         ? withLines(familyDocument, text.split(LINE_SEPARATOR))
@@ -79,6 +79,17 @@ function withLines(familyDocument: FamilyDocument, texts: ReadonlyArray<string>)
 
 function withoutMarks(text: string): string {
   return text.replaceAll(PERSON_PATTERN, '$1');
+}
+
+function withSummary(familyDocument: FamilyDocument, modernText: string): FamilyDocument {
+  const { summaryLinks } = familyDocument;
+  return {
+    ...familyDocument,
+    modernText,
+    ...(summaryLinks != null && {
+      summaryLinks: summaryLinks.filter(({ text }) => modernText.includes(text)),
+    }),
+  };
 }
 
 function writtenLine(line: DocumentLine, text: string): string {

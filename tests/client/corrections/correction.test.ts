@@ -58,7 +58,8 @@ async function send(text: string): Promise<void> {
 function start(email: string, store: MemoryStore): void {
   showTreePage(email, store);
   setBuiltFamily(sceneFamily, { entries: [], failure: null });
-  setAdministratorRole({ isAdministrator: email === ADMINISTRATOR_EMAIL, isSole: true });
+  const isOwner = email === ADMINISTRATOR_EMAIL;
+  setAdministratorRole({ isAdministrator: isOwner, isOwner, isSole: true });
   registerPageActions({ openDocument });
   startDiscardConfirmation();
   startSuggestions();
