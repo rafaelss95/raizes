@@ -5,6 +5,16 @@ export function boxOnSheet(sheet: DocumentSheet, [startX, startY, endX, endY]: B
   return [onSheet(sheet, startX), startY, onSheet(sheet, endX), endY];
 }
 
+export function lineBounds([startX, ...edges]: LineBox): LineBounds {
+  const [startTop, startBottom, endX, endTop, endBottom] = edges;
+  return {
+    endX,
+    endY: Math.max(startBottom, endBottom),
+    startX,
+    startY: Math.min(startTop, endTop),
+  };
+}
+
 export function lineEdgesAt(
   [startX, startTop, startBottom, endX, endTop, endBottom]: LineBox,
   x: number,
@@ -27,6 +37,8 @@ export function sheetAt(sheets: ReadonlyArray<DocumentSheet>, index: number): Do
   }
   return sheet;
 }
+
+export type LineBounds = { endX: number; endY: number; startX: number; startY: number };
 
 export type LineBox = DocumentLine['box'];
 

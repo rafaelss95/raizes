@@ -1,5 +1,5 @@
 import type { TextPart } from '#source/client/family/document-text';
-import type { Proof, Sex } from '#source/client/family/family-types';
+import type { Godparent, Proof, Sex } from '#source/client/family/family-types';
 
 export enum ChangeKind {
   ADDITION = 'addition',
@@ -87,6 +87,7 @@ export type PersonFacts = Readonly<Partial<Record<FactField, FactValue>>>;
 
 export type PersonValues = {
   facts: PersonFacts;
+  godparents?: ReadonlyArray<Godparent>;
   isDeceased?: boolean;
   name?: string;
   parentageProof?: Proof | null;

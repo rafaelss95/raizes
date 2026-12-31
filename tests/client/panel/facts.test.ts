@@ -4,6 +4,7 @@ import { LifeFact, Proof } from '#source/client/family/family-types';
 import { proofColor } from '#source/client/family/proof-color';
 import { birthLabel, factHtml, factSource, proofText } from '#source/client/panel/facts';
 import { panelCopy } from '#source/client/texts/panel-texts';
+import { sampleRecord } from '#tests/support/sample-document';
 import { sampleFamily } from '#tests/support/sample-family';
 
 beforeEach(() => {
@@ -64,4 +65,17 @@ test.each([
 ])('colors and names the proof %s', (proof, color, text) => {
   expect(proofColor(proof)).toBe(color);
   expect(proofText(proof)).toBe(text);
+});
+
+test('opens the record of a fact from the words that tell it', () => {
+  setFamily({ ...sampleFamily, documents: [sampleRecord()] });
+  const link = '<button class="source-link" type="button" data-document="baptism">';
+  const told = { source: null, sources: ['baptism'] };
+  expect(factHtml({ ...told, text: '1901 (batismo)' })).toContain(`${link}Batismo</button>`);
+  expect(factHtml({ ...told, text: '1901' })).toContain(`${link}Baptism of Ana, 1901</button>`);
+  const several = { source: null, sources: ['baptism', 'https://books.test'] };
+  const html = factHtml({ ...several, text: '1901 (batismo e livro)' });
+  expect(html).toContain('<span>Batismo e livro</span>');
+  expect(html).toContain(`${link}Baptism of Ana, 1901</button>`);
+  expect(html).toContain('href="https://books.test"');
 });

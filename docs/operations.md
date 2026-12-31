@@ -192,6 +192,24 @@ A guest gets only the `kind` and the `partnerId` of the relationships of someone
 
 When someone in the tree told a fact, `birth`, `death`, and `sources` name them as `{person:<id>}`, never with the name. `source/client/family/person-tokens.ts` writes the full name when the file is read, and the build refuses an identifier that is not in the tree. The person sheet turns that name into a link, except when two people have the same full name.
 
+## Sources
+
+A source of the person sheet opens what it names:
+
+- A document of the site is `{document:<id>}` in `sources`. The page writes the title and the year of the document, so the text never differs from it, and opens the document. The build refuses an unknown identifier, two documents with the same title and year, and a source that repeats a title as plain text.
+- A page outside the site is a plain text in `sources`, and `sourcePages` of the family has the same text with its `address`.
+- A text with neither stays a text.
+
+`factSources` of a person has the sources of each date, by the name of the fact, such as `birth` or `baptism`. Each one is the identifier of a document or an address. With one source, the words in parentheses after the date are the link. An edit on the site that changes the text of a fact drops its sources, because they may not tell the new text.
+
+A guest gets the text of a source, but no link to a document or an address that is closed to them.
+
+## Godparents
+
+`godparents` of a person lists their godparents, and `godchildren` lists only the godchildren who are not in the tree: the page finds the others from their `godparents`. Each one has a `personId`, for someone of the tree, or a `name`. It may have a `note` and `isProbable`. Use `personId` only when the record leaves no doubt about who the person is.
+
+The person sheet, the edit form, the book, and the GEDCOM file show them. The GEDCOM file writes `ASSO` with `RELA Godparent` for someone of the tree and a note for the others. A guest gets no godparent who is alive.
+
 ## Icons beside text
 
 `source/client/styles/icon-text.css` has the only rule that puts an icon beside a text. It covers every link, button, label, and summary with an icon, and centers both. `source/checks/icon-rules.ts` runs with the repository check. It refuses a style that changes the alignment of one of those elements, or that moves an icon by hand.

@@ -186,7 +186,7 @@ export class ControlElement extends FakeElement {
     this.fire('close');
   }
 
-  contains(element: FakeElement | null): boolean {
+  override contains(element: FakeElement | null): boolean {
     return element != null && (element === this || this.contains(element.parent));
   }
 

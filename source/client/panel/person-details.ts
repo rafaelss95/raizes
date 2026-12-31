@@ -24,9 +24,10 @@ import { chipsHtml } from '#source/client/panel/chips';
 import { confidenceLines, notesOutsideParentage } from '#source/client/panel/confidence-lines';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { factLines, isToldInFact } from '#source/client/panel/fact-lines';
+import { godchildLines } from '#source/client/panel/godparent-lines';
 import { marriageLines } from '#source/client/panel/marriage-lines';
-import { textWithTellersHtml } from '#source/client/panel/people-in-text';
 import { placesHtml } from '#source/client/panel/place-lines';
+import { sourceHtml } from '#source/client/panel/source-links';
 import { toConfirmLines } from '#source/client/panel/to-confirm';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -52,13 +53,14 @@ export function personDetailsHtml(person: Person): string {
     ),
     relativeLine(children, panelCopy.sonWords, panelCopy.daughterWords),
     siblingLine(person),
+    godchildLines(person),
     htmlLines(
       panelCopy.notes,
       notesOutsideParentage(person).map((note) => escapedHtml(note)),
     ),
     htmlLines(
       (person.sources ?? []).length > 1 ? panelCopy.sources : panelCopy.source,
-      (person.sources ?? []).map((source) => textWithTellersHtml(source)),
+      (person.sources ?? []).map((source) => sourceHtml(source)),
     ),
     detailsOutsideMarriages(person, marriages.length > 0).flatMap((detail) =>
       isToldInFact(person, detail) ? [] : [detailLineHtml(detail.label, escapedHtml(detail.text))],

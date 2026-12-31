@@ -4,8 +4,8 @@ import { chipsHtml } from '#source/client/panel/chips';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { factHtml } from '#source/client/panel/facts';
 import { placesHtml } from '#source/client/panel/place-lines';
+import { factSourceHtml } from '#source/client/panel/source-links';
 import { textWithoutPlaces } from '#source/client/panel/text-without-places';
-import { lockIconHtml } from '#source/client/scenes/documents/lock-look';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import { labeledText } from '#source/client/texts/export-texts';
 import {
@@ -45,9 +45,7 @@ function documentsHtml({ documentIds }: Marriage): string {
   const documents = shownDocuments();
   const buttons = documentIds.flatMap((documentId) => {
     const document = documents.find(({ id }) => id === documentId);
-    return document == null
-      ? []
-      : `<button class="marriage-document" type="button" data-document="${documentId}">${document.isLocked === true ? `${lockIconHtml('lock-drawing')} ` : ''}${escapedHtml(`${document.title}, ${document.year}`)}</button>`;
+    return document == null ? [] : `<div>${factSourceHtml(document.id)}</div>`;
   });
   return buttons.join('');
 }
