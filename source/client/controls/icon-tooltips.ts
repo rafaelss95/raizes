@@ -13,6 +13,7 @@ const iconTooltip: IconTooltip = { button: null, element: null, isTouched: false
 export function startIconTooltips(): void {
   const element = document.createElement('div');
   element.className = 'icon-tooltip';
+  element.dataset.part = 'icon-tooltip';
   element.hidden = true;
   element.setAttribute('role', 'tooltip');
   document.body.append(element);

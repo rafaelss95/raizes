@@ -68,7 +68,7 @@ test('leaves out a date without its day', () => {
     shortDeath: '1990',
   });
   expect(knownKinds(NOW).size).toBe(0);
-  expect(datesHtml(NOW, ancestors)).not.toContain('class="memory"');
+  expect(datesHtml(NOW, ancestors)).not.toContain('data-part="memory"');
 });
 
 test('shows only the chosen kind, and all of them when it is pressed again', () => {
@@ -85,7 +85,7 @@ test('writes the memories of today', () => {
   expect(html).toContain(onThisDayText(BAPTISM_YEAR));
   expect(html).toContain(datesCopy.inMemory);
   expect(html).toContain(trustText(DateTrust.TOLD));
-  expect(html).not.toContain('class="figure"');
+  expect(html).not.toContain('data-part="figure"');
 });
 
 test('marks a date of today that no document proves', () => {

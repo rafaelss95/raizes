@@ -24,8 +24,8 @@ function tapTree(id: string | null): void {
 test('finds the person under a point', () => {
   openGrownTree();
   const { x, y } = placeOnTree('child');
-  const canvas = document.querySelector('.tree-names');
-  expect.assert(canvas != null);
+  const canvas = treeNames();
+  expect.assert(canvas instanceof Element);
   expect(personInTree(canvas, x, y)).toBe('child');
   expect(personInTree(canvas, corner.x, corner.y)).toBeNull();
   expect(personInTree(document.body, x, y)).toBeNull();

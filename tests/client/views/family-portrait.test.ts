@@ -46,33 +46,33 @@ test.each([
 
 test('draws the portrait of the start person without a trail', () => {
   const html = portraitHtml('child');
-  expect(html).not.toContain('class="trail"');
+  expect(html).not.toContain(viewCopy.trail);
   expect(html).toContain('--before-count:0;--after-count:1');
-  expect(html).toContain('class="figure neighbor distance-1" type="button" data-focus="half"');
-  expect(html).toContain('<div class="points" aria-label="1 de 2 irmãos">');
-  expect(html).not.toContain('class="children');
+  expect(html).toContain('type="button" data-focus="half"');
+  expect(html).toContain('aria-label="1 de 2 irmãos"');
+  expect(html).not.toContain('data-part="children"');
 });
 
 test('draws the partners who are together before the former ones', () => {
   const html = portraitHtml('father');
   expect(html).toContain('aria-current="true">Pai</b>');
   expect(html.indexOf('Casado com')).toBeLessThan(html.indexOf('Foi casado com'));
-  expect(html).toContain('class="children in-row"');
+  expect(html).toContain('data-part="children"');
+  expect(html).not.toContain('<h3');
 });
 
 test('asks for the parents nobody knows yet', () => {
   const html = portraitHtml('companion');
   expect(html.match(/data-suggest="companion"/gu)).toHaveLength(['father', 'mother'].length);
-  expect(html).not.toContain('class="points"');
+  expect(html).not.toContain('irmãos"');
 });
 
 test('marks the parents and the children whose link is probable', () => {
   const probable = { parentageProof: Proof.PROBABLE };
   setFamily(familyWith({ child: probable, father: probable }));
   const html = portraitHtml('father');
-  expect(html).toContain('class="parents weak-parentage"');
-  expect(html).toContain('class="figure child weak-parentage"');
-  expect(html).toContain('<span class="link-note">parentesco: provável</span>');
+  expect(html).toContain('>parentesco: provável</span>');
+  expect(html).toContain('>, parentesco: provável</span>');
   const proven = { proof: Proof.ORIGINAL };
   setFamily(familyWith({ child: proven, father: proven, half: proven }));
   expect(portraitHtml('father')).not.toContain('weak-parentage');

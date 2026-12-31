@@ -119,5 +119,5 @@ function weakLinkHtml(layout: FanLayout, sector: FanSector): string | null {
     return `${x.toFixed(1)} ${y.toFixed(1)}`;
   });
   const size = distance.toFixed(1);
-  return `<path class="weak-link-arc" d="M ${start} A ${size} ${size} 0 0 1 ${end}" fill="none" stroke="var(--text)" stroke-dasharray="6 5" stroke-width="2"/>`;
+  return `<path class="weak-link-arc" data-part="weak-link-arc" d="M ${start} A ${size} ${size} 0 0 1 ${end}" fill="none" stroke="var(--text)" stroke-dasharray="6 5" stroke-width="2"/>`;
 }

@@ -15,7 +15,8 @@ import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
 import { copy } from '#source/copy';
 import { SuggestionKind, SuggestionStatus } from '#source/infrastructure/wire-format';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
-import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
+import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { press, showTreePage, treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
 import { memoryStore } from '#tests/support/memory-store';
 import { sceneFamily } from '#tests/support/scene-family';
@@ -78,7 +79,7 @@ function problemText(): string {
 test('changes the summary at once for the administrator', async () => {
   await open(ADMINISTRATOR_EMAIL, 'book,summary');
   expect(controlOf('correction-message').textContent).toBe('Sample text');
-  expect(controlsMatching('[data-element="correction-sender"]')).toHaveLength(0);
+  expect(controlsLike({ data: { element: 'correction-sender' } })).toHaveLength(0);
   openedWindow(WindowName.DOCUMENT, 'book');
   await send('Better text');
   expect(summaryText()).toBe('Better text');
@@ -131,16 +132,16 @@ test('shows both texts of a suggestion and changes the text when it is approved'
   start(ADMINISTRATOR_EMAIL, store);
   pageAction('openSuggestions')();
   await settledAnswers();
-  press('[data-suggestion]');
+  press({ data: { suggestion: anyValue } });
   expect(controlOf('suggestions-body').textContent).toContain('Sample text');
   expect(controlOf('suggestions-body').textContent).toContain('Better text');
-  press(`[data-status-action="${SuggestionStatus.APPROVED}"]`);
+  press({ data: { statusAction: SuggestionStatus.APPROVED } });
   expect(controlOf('correction-current').textContent).toBe('Sample text');
   expect(controlOf('correction-message').textContent).toBe('Better text');
   await send('Better text still');
   expect(summaryText()).toBe('Better text still');
   await settledAnswers();
-  press('[data-tab="resolved"]');
+  press({ data: { tab: 'resolved' } });
   expect(controlOf('suggestions-body').textContent).toContain(
     statusText(SuggestionStatus.ADDED, true),
   );

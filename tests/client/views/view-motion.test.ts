@@ -6,11 +6,8 @@ import { captureFaces } from '#source/client/views/faces';
 import { switchView } from '#source/client/views/switch-view';
 import { enterView, redrawWithMotion } from '#source/client/views/view-motion';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
-import {
-  controlMatching,
-  controlOf,
-  controlsMatching,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { placeAt } from '#tests/client/scenes/fakes/place';
 import { familyWithPerson } from '#tests/support/scene-family';
 
@@ -18,7 +15,7 @@ const FLIGHT_IN_MILLISECONDS = 1090;
 const SHIFT_IN_PIXELS = 500;
 
 function ghosts(): ReadonlyArray<FakeElement> {
-  return controlsMatching('.ghosts .ghost');
+  return controlsLike({ inside: { part: 'ghosts' }, part: 'ghost' });
 }
 
 test('flies the faces that both views show', () => {
@@ -47,7 +44,10 @@ test('flies from the fan to the tree', () => {
 
 test('leaves out the faces outside the screen', () => {
   openWholePage();
-  const picture = controlMatching('[data-element="world"] [data-id="father"] .avatar');
+  const picture = controlLike({
+    inside: { data: { id: 'father' }, inside: 'world' },
+    part: 'avatar',
+  });
   picture.bounds = { ...picture.bounds, top: 5000 };
   const faces = captureFaces();
   expect(faces.has('father')).toBe(false);
@@ -59,9 +59,11 @@ test('leaves out the faces outside the screen', () => {
 test('unfolds the fan when no face flies', () => {
   openWholePage({ search: '?view=fan' });
   enterView();
-  expect(controlMatching('[data-element="world"] .fan-slice').animate.mock.lastCall).toBeDefined();
   expect(
-    controlMatching('[data-element="fan-families"] button').animate.mock.lastCall,
+    controlLike({ data: { quarters: anyValue }, inside: 'world' }).animate.mock.lastCall,
+  ).toBeDefined();
+  expect(
+    controlLike({ inside: 'fan-families', role: 'button' }).animate.mock.lastCall,
   ).toBeDefined();
 });
 
@@ -69,7 +71,7 @@ test('reveals the family when no face flies', () => {
   openWholePage({ search: '?view=family' });
   enterView();
   expect(
-    controlMatching('[data-element="reading-pane"] .portrait').classList.contains('entering'),
+    controlLike({ inside: 'reading-pane', part: 'portrait' }).classList.contains('entering'),
   ).toBe(true);
 });
 
@@ -84,7 +86,7 @@ test('draws a change of the filters with motion', () => {
   redrawWithMotion(() => {
     viewState.branches = ['bosque'];
   });
-  expect(personIdsIn('[data-element="world"] .card')).not.toContain('grandfather');
+  expect(personIdsIn({ inside: 'world', part: 'card' })).not.toContain('grandfather');
   expect(ghosts().map(({ textContent }) => textContent)).toContain('AL');
 });
 

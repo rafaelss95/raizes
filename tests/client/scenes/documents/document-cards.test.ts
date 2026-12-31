@@ -76,5 +76,5 @@ test('writes the old text with its people', () => {
   const html = oldTextHtml(sampleDocument);
   expect(html).toContain('data-person="grandfather">Gil</a> &amp; line</span><span');
   expect(html).toContain('Second line</span> ');
-  expect(html).toContain('<br><span class="old-line" data-line="0" data-passage="1">');
+  expect(html).toMatch(/<br><span [^>]*data-line="0" data-passage="1">/u);
 });

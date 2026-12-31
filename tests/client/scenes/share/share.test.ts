@@ -9,11 +9,8 @@ import {
   shareFileName,
 } from '#source/client/texts/share-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import {
-  controlMatching,
-  controlOf,
-  pressPageKey,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
+import { holderLike } from '#tests/client/scenes/fakes/element-look';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
@@ -22,8 +19,8 @@ const WHOLE_SENTENCE = `${String(ancestorCountText(ANCESTOR_COUNT))} ${ancestors
 
 async function openShare(look: WholePageLook = {}): Promise<void> {
   openWholePage(look);
-  controlMatching('[data-element="menu"] [data-opens="share"]').focus();
-  controlMatching('[data-element="menu"] [data-opens="share"]').fire('click');
+  controlLike({ data: { opens: 'share' }, inside: 'menu' }).focus();
+  controlLike({ data: { opens: 'share' }, inside: 'menu' }).fire('click');
   await vi.advanceTimersByTimeAsync(1);
 }
 
@@ -35,7 +32,7 @@ async function sendImage(share: Share): Promise<void> {
 }
 
 async function openShareOnNavigator(): Promise<void> {
-  controlMatching('[data-element="menu"] [data-opens="share"]').fire('click');
+  controlLike({ data: { opens: 'share' }, inside: 'menu' }).fire('click');
   await vi.advanceTimersByTimeAsync(1);
 }
 
@@ -114,7 +111,7 @@ test('closes and returns the focus to the button that opened it', async () => {
 test('keeps the keyboard inside the card', async () => {
   await openShare();
   const save = controlOf('share-save');
-  const close = controlMatching('[data-element="share-modal"] [data-dismiss]');
+  const close = controlLike({ inside: 'share-modal', part: 'close' });
   pressPageKey('Tab');
   expect(FakeElement.focused).toBe(close);
   save.fire('keydown', { key: 'Tab', shiftKey: true });
@@ -133,7 +130,7 @@ test('keeps the keyboard in the opening and in the card above it', async () => {
   await vi.advanceTimersByTimeAsync(1);
   expect(FakeElement.focused).toBe(controlOf('share-save'));
   pressPageKey('Tab');
-  expect(FakeElement.focused?.closest('[data-element="share-modal"]')).not.toBeNull();
+  expect(holderLike({ data: { element: 'share-modal' } }, FakeElement.focused)).not.toBeNull();
   pressPageKey('Escape');
   expect(FakeElement.focused).toBe(controlOf('opening-share'));
   controlOf('opening-end').hidden = true;

@@ -76,7 +76,7 @@ export function datesHtml(now: Date, filter: DateFilter): string {
 }
 
 function cardHtml({ detail, lead, personId, title, trust }: MemoryCard): string {
-  return `<button class="memory" type="button" data-go-to-person="${personId}"><em>${escapedHtml(lead)}</em><b>${escapedHtml(title)}</b><small>${escapedHtml(detail)}</small>${trustHtml(trust)}</button>`;
+  return `<button class="memory" data-part="memory" type="button" data-go-to-person="${personId}"><em>${escapedHtml(lead)}</em><b>${escapedHtml(title)}</b><small>${escapedHtml(detail)}</small>${trustHtml(trust)}</button>`;
 }
 
 function figureHtml(birthday: UpcomingBirthday): string {
@@ -84,7 +84,7 @@ function figureHtml(birthday: UpcomingBirthday): string {
   const name = nameWithSurname(id);
   const note = birthdayNote(birthday);
   const monogram = monogramHtml(id, 'larger');
-  return `<button class="figure" type="button" data-go-to-person="${id}">${monogram}<b class="figure-name">${escapedHtml(name)}</b><em class="figure-note">${escapedHtml(note)}</em></button>`;
+  return `<button class="figure" data-part="figure" type="button" data-go-to-person="${id}">${monogram}<b class="figure-name">${escapedHtml(name)}</b><em class="figure-note">${escapedHtml(note)}</em></button>`;
 }
 
 function memoryHtml({ kind, people, place, trust, year }: Memory, now: Date): string {

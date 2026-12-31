@@ -4,11 +4,8 @@ import { pageAction } from '#source/client/app/page-actions';
 import { samples } from '#source/client/scenes/book-preview/samples';
 import { samplePlaceText } from '#source/client/texts/book-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import {
-  controlOf,
-  controlsMatching,
-  pressPageKey,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlOf, controlsLike, pressPageKey } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement as AnyElement } from '#tests/client/scenes/fakes/fake-element';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
@@ -18,17 +15,17 @@ function openViewer(place: number, isMotionReduced = false): FakeElement | undef
   vi.stubGlobal('Image', FakeImage);
   vi.stubGlobal('setTimeout', queueMicrotask);
   pageAction('openBook')();
-  for (const box of controlsMatching('[data-element="book-choices"] input')) {
+  for (const box of controlsLike({ inside: 'book-choices', tag: 'input' })) {
     Object.assign(box, { checked: true });
   }
   controlOf('book-choices').fire('change');
-  const tile = controlsMatching('.page-tile')[place];
+  const tile = controlsLike({ part: 'page-tile' })[place];
   tile?.fire('click');
   return tile;
 }
 
 function realPages(): ReadonlyArray<FakeElement> {
-  return controlsMatching('[data-large-page]');
+  return controlsLike({ data: { largePage: anyValue } });
 }
 
 function realTexts(): ReadonlyArray<string> {

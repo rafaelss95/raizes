@@ -1,10 +1,6 @@
 import { beforeEach, expect, test } from 'vitest';
 import { showWindows, WindowName } from '#source/client/app/open-windows';
-import {
-  controlMatching,
-  controlOf,
-  pressPageKey,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
@@ -44,7 +40,7 @@ test('closes with a click outside or Escape', () => {
 });
 
 test('moves the focus into the list and gives it back to the menu', () => {
-  const item = controlMatching('[data-element="menu"] [data-opens="archive-button"]');
+  const item = controlLike({ data: { opens: 'archive-button' }, inside: 'menu' });
   item.focus();
   item.fire('click');
   expect(FakeElement.focused).toBe(controlOf('archive-modal'));

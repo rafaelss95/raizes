@@ -5,7 +5,13 @@ import {
   startThumbnails,
   waitForPicture,
 } from '#source/client/scenes/documents/picture-state';
-import { pageElement, passTime, showFakePage } from '#tests/client/scenes/fakes/fake-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
+import {
+  pageElement,
+  pageElementLike,
+  passTime,
+  showFakePage,
+} from '#tests/client/scenes/fakes/fake-page';
 
 test.each([
   { state: PictureState.READY, type: 'load' },
@@ -14,9 +20,10 @@ test.each([
   showFakePage();
   startThumbnails();
   const panel = pageElement('person-panel');
-  panel.innerHTML = '<span class="document-thumbnail">';
-  panel.querySelector('.document-thumbnail')?.fire(type);
-  expect(panel.querySelector('.document-thumbnail')?.dataset.picture).toBe(state);
+  panel.innerHTML = '<span class="document-thumbnail" data-picture="loading">';
+  const thumbnail = pageElementLike({ data: { picture: anyValue }, inside: 'person-panel' });
+  thumbnail.fire(type);
+  expect(thumbnail.dataset.picture).toBe(state);
 });
 
 test('leaves other pictures alone', () => {

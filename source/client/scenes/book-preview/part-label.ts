@@ -30,6 +30,7 @@ export class PartLabel {
     this.#count.className = 'part-label-count';
     this.#line.className = 'part-label-line';
     this.element.className = 'part-label';
+    this.element.dataset.part = 'part-label';
     this.element.setAttribute('aria-hidden', 'true');
     for (const piece of [this.#line, name, this.#count]) {
       this.element.append(piece);

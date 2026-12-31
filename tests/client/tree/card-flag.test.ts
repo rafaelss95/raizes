@@ -2,17 +2,19 @@ import { expect, test } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { LifeFact } from '#source/client/family/family-types';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlMatching, controlsMatching } from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { elementsLike } from '#tests/client/scenes/fakes/element-look';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 function flagOfFather(place: string, isProbable: boolean, view: string): FakeElement {
   const places = [{ fact: LifeFact.BIRTH, isProbable, label: 'Naturalidade', place }];
   openWholePage({ family: familyWithPerson('father', { places }), search: `?view=${view}` });
-  return controlMatching('[data-element="world"] [data-id="father"] .card-flag');
+  return controlLike({ inside: { data: { id: 'father' }, inside: 'world' }, part: 'card-flag' });
 }
 
 function pictureOn(flag: FakeElement): string | null | undefined {
-  return flag.querySelector('img')?.getAttribute('src');
+  const [drawing] = elementsLike({ role: 'img' }, flag);
+  return drawing?.getAttribute('src');
 }
 
 test.each(['canopy', 'lines'])('puts the flag and the state on a card of the %s', (view) => {
@@ -21,7 +23,7 @@ test.each(['canopy', 'lines'])('puts the flag and the state on a card of the %s'
   expect(flag.getAttribute('title')).toBe('Origem: Paraíba, Brasil');
   expect(flag.classList.contains('probable')).toBe(false);
   expect(
-    controlMatching('[data-element="world"] [data-id="father"]').getAttribute('aria-label'),
+    controlLike({ data: { id: 'father' }, inside: 'world' }).getAttribute('aria-label'),
   ).toContain('Origem: Paraíba, Brasil');
 });
 
@@ -34,7 +36,7 @@ test('sets a probable origin apart', () => {
 
 test('leaves out the flag of who has no known origin', () => {
   openWholePage();
-  expect(controlsMatching('[data-element="world"] .card-flag')).toHaveLength(0);
+  expect(controlsLike({ inside: 'world', part: 'card-flag' })).toHaveLength(0);
 });
 
 test.each(['BA', 'GO', 'MG', 'PR', 'RJ', 'SE', 'SP', 'TO'])(

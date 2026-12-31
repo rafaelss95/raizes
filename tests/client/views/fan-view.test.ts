@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
+import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { viewState } from '#source/client/app/view-state';
 import { FamilySide, Proof } from '#source/client/family/family-types';
 import { viewTransform } from '#source/client/tree/layout-store';
@@ -7,14 +8,17 @@ import { clearFanFamily, isFanFamilyChosen } from '#source/client/views/fan-fami
 import { frameFan, highlightFanFamilies, renderFan } from '#source/client/views/fan-view';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
+  markedControls,
 } from '#tests/client/controls/fakes/controls-page';
+import { anyValue, elementsLike } from '#tests/client/scenes/fakes/element-look';
 import { placeAt } from '#tests/client/scenes/fakes/place';
 import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
 import { wideFamily } from '#tests/support/wide-family';
 
+const slice = { data: { quarters: anyValue }, inside: 'world' };
 const MOVED_IN_PIXELS = 9;
 const PAIR = 2;
 const movedPlace = { left: 3, top: 4 };
@@ -38,29 +42,35 @@ const branchByGrandparent: Family = {
   ],
 };
 
+function litSlices(): ReadonlyArray<FakeElement> {
+  return controlsLike(slice).filter(({ classList }) => !classList.contains('dimmed'));
+}
+
 function litFamilies(): ReadonlyArray<string | undefined> {
-  return controlsMatching('[data-element="fan-families"] [aria-pressed="true"]').map(
+  return controlsLike({ attributes: { 'aria-pressed': 'true' }, inside: 'fan-families' }).map(
     ({ dataset }) => dataset.grandparent,
   );
 }
 
 function toggleFamily(id: string): void {
-  controlMatching(`[data-element="fan-families"] [data-grandparent="${id}"]`).fire('click');
+  controlLike({ data: { grandparent: id }, inside: 'fan-families' }).fire('click');
 }
 
 test('draws the ancestors around the start person', () => {
   openWholePage({ search: '?view=fan' });
   expect(
-    controlsMatching('[data-element="world"] .sector[data-id]').map(({ dataset }) => dataset.id),
+    controlsLike({ data: { id: anyValue }, inside: 'world', role: 'button' }).map(
+      ({ dataset }) => dataset.id,
+    ),
   ).toContain('grandmother');
-  expect(controlsMatching('[data-element="world"] [data-suggest="mother"]')).toHaveLength(PAIR);
+  expect(controlsLike({ data: { suggest: 'mother' }, inside: 'world' })).toHaveLength(PAIR);
   expect(controlOf('world').style.width).toMatch(/px$/u);
 });
 
 test('marks with an arc the probable parents', () => {
   const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
   openWholePage({ family, search: '?view=fan' });
-  expect(controlsMatching('[data-element="world"] .weak-link-arc').length).toBeGreaterThan(0);
+  expect(controlsLike({ inside: 'world', part: 'weak-link-arc' }).length).toBeGreaterThan(0);
 });
 
 test('lights the family of one grandparent at a time', () => {
@@ -70,7 +80,7 @@ test('lights the family of one grandparent at a time', () => {
   toggleFamily('grandmother');
   expect(litFamilies()).toStrictEqual(['grandfather']);
   expect(isFanFamilyChosen()).toBe(true);
-  expect(controlsMatching('[data-element="world"] .fan-slice.dimmed').length).toBeGreaterThan(0);
+  expect(markedControls('dimmed', slice).length).toBeGreaterThan(0);
   clearFanFamily();
   highlightFanFamilies();
   expect(litFamilies()).toHaveLength(PAIR);
@@ -118,12 +128,12 @@ test('keeps the place of the fan when it does not have to refit', () => {
 
 test('draws six generations of ancestors with their names and years', () => {
   openWholePage({ family: wideFamily, search: '?view=fan' });
-  const shown = controlsMatching('[data-element="world"] .sector[data-id]').map(
+  const shown = controlsLike({ data: { id: anyValue }, inside: 'world', role: 'button' }).map(
     ({ dataset }) => dataset.id,
   );
   expect(shown).toContain('line-2');
   expect(shown).toContain('line-127');
-  expect(controlMatching('[data-element="world"] textPath').textContent).not.toBe('');
+  expect(controlLike({ inside: 'world', tag: 'textPath' }).textContent).not.toBe('');
 });
 
 test('writes the branches of the chosen family in the address', () => {
@@ -147,6 +157,6 @@ test('turns a couple that began one branch on and off together', () => {
 test('dims who is out of the chosen confirmation', () => {
   const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
   openWholePage({ family, search: '?view=fan&confirmation=probable' });
-  const lit = controlsMatching('[data-element="world"] .fan-slice:not(.dimmed) .sector');
+  const lit = litSlices().flatMap((element) => elementsLike({ role: 'button' }, element));
   expect(lit.map(({ dataset }) => dataset.id)).toStrictEqual(['grandfather', 'grandmother']);
 });

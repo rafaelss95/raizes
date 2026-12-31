@@ -8,7 +8,7 @@ import {
   wrongFileKindText,
 } from '#source/client/texts/forms-texts';
 import { ATTACHMENTS_PATH, FILE_NAME_HEADER, wireFields } from '#source/infrastructure/wire-format';
-import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { sentBody, stubApi } from '#tests/client/forms/fakes/stubbed-api';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
@@ -40,7 +40,11 @@ function sentFile(id: string, { name, size, type }: File): object {
 }
 
 function rows(): ReadonlyArray<FakeElement> {
-  return controlsMatching('[data-element="suggestion-attachments"] li');
+  return controlsLike({ inside: 'suggestion-attachments', role: 'listitem' });
+}
+
+function removeFirstFile(): void {
+  controlLike({ inside: 'suggestion-attachments', role: 'button' }).fire('click');
 }
 
 async function send(): Promise<void> {
@@ -86,7 +90,7 @@ test.each([{ isMotionReduced: false }, { isMotionReduced: true }])(
     openForm(isMotionReduced);
     const revoke = vi.spyOn(URL, 'revokeObjectURL');
     attach(picture, paper);
-    rows().at(0)?.querySelector('button')?.fire('click');
+    removeFirstFile();
     await passTime(0);
     expect(rows()).toHaveLength(1);
     expect(rows().at(0)?.textContent).toContain('paper.pdf');
@@ -166,7 +170,7 @@ test('leaves out a file removed while the others are sent', async () => {
   attach(...files);
   controlOf('suggestion-message').value = 'A story';
   controlOf('suggestion-form').fire('submit');
-  rows().at(0)?.querySelector('button')?.fire('click');
+  removeFirstFile();
   await passTime(0);
   expect(sentBody(request)).toMatchObject({ [wireFields.files]: [sentFile('two', picture)] });
 });
@@ -175,7 +179,7 @@ test('knows a changed attachment even when the amount is the same', () => {
   openForm(true);
   attach(paper);
   const before = attachedFileIds();
-  rows().at(0)?.querySelector('button')?.fire('click');
+  removeFirstFile();
   attach(picture);
   expect(attachedFileIds()).toHaveLength(before.length);
   expect(attachedFileIds()).not.toStrictEqual(before);
@@ -186,7 +190,7 @@ test('keeps a file swapped for another of the same name and size while it sends'
   stubApi({ body: '{"ok":true,"id":"first"}' }, { body: '{"ok":true}' });
   attach(new File(['one'], 'paper.pdf', { type: 'application/pdf' }));
   controlOf('suggestion-form').fire('submit');
-  rows().at(0)?.querySelector('button')?.fire('click');
+  removeFirstFile();
   attach(new File(['two'], 'paper.pdf', { type: 'application/pdf' }));
   await passTime(SENDING_IN_MILLISECONDS);
   expect(controlOf('suggestion-modal').hidden).toBe(false);

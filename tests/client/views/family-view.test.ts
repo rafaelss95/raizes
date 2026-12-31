@@ -5,11 +5,12 @@ import { selectPerson } from '#source/client/panel/person-panel';
 import { focusFamily, renderFamily } from '#source/client/views/family-view';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 
 const ENTRANCE_IN_MILLISECONDS = 1300;
 const swipeEnds = { left: 100, right: 200 };
@@ -71,7 +72,7 @@ test.each([
 test('does not move with a swipe over the trail or with two fingers', () => {
   focusFamily('grandfather');
   const touch = { clientX: 200, clientY: 0 };
-  controlMatching('[data-element="reading-pane"] .trail').fire('touchstart', {
+  controlLike({ inside: 'reading-pane', tag: 'nav' }).fire('touchstart', {
     touches: touchList(touch),
   });
   controlOf('reading-pane').fire('touchend', {
@@ -86,7 +87,7 @@ test('closes the panel and shows the end of the trail of the new focus', () => {
   selectPerson('father');
   focusFamily('grandfather');
   expect(viewState.selectedId).toBeNull();
-  const { scrollLeft, scrollWidth } = controlMatching('[data-element="reading-pane"] .trail');
+  const { scrollLeft, scrollWidth } = controlLike({ inside: 'reading-pane', tag: 'nav' });
   expect(scrollLeft).toBe(scrollWidth);
   focusFamily('stranger');
   expect(viewState.focusedId).toBe('grandfather');
@@ -96,24 +97,26 @@ test('goes back to the start person when it changes', () => {
   focusFamily('grandfather');
   viewState.rootId = 'mother';
   renderFamily();
-  expect(controlMatching('[data-element="reading-pane"] h2').textContent).toBe('Clara do Bosque');
+  expect(controlLike({ inside: 'reading-pane', role: 'heading' }).textContent).toBe(
+    'Clara do Bosque',
+  );
 });
 
 test('moves who was already on the screen and reveals the others', () => {
-  const pictures = '[data-element="reading-pane"] .monogram[data-monogram]';
-  for (const picture of controlsMatching(pictures)) {
+  const pictures = { data: { monogram: anyValue }, inside: 'reading-pane' };
+  for (const picture of controlsLike(pictures)) {
     Object.assign(picture.bounds, { width: 40 });
   }
   focusFamily('father');
   expect(
-    controlMatching('[data-element="reading-pane"] .portrait').classList.contains('entering'),
+    controlLike({ inside: 'reading-pane', part: 'portrait' }).classList.contains('entering'),
   ).toBe(true);
-  for (const picture of controlsMatching(pictures)) {
+  for (const picture of controlsLike(pictures)) {
     expect(picture.animate.mock.lastCall).toBeDefined();
   }
   vi.advanceTimersByTime(ENTRANCE_IN_MILLISECONDS);
   expect(
-    controlMatching('[data-element="reading-pane"] .portrait').classList.contains('entering'),
+    controlLike({ inside: 'reading-pane', part: 'portrait' }).classList.contains('entering'),
   ).toBe(false);
 });
 
@@ -121,6 +124,6 @@ test('changes the focus at once for who prefers less motion', () => {
   openFamily({ isMotionReduced: true });
   focusFamily('father');
   expect(
-    controlMatching('[data-element="reading-pane"] .portrait').classList.contains('entering'),
+    controlLike({ inside: 'reading-pane', part: 'portrait' }).classList.contains('entering'),
   ).toBe(false);
 });

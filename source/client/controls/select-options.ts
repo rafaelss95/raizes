@@ -18,6 +18,7 @@ export function optionRows(
 function emptyRow(): HTMLElement {
   const row = document.createElement('div');
   row.className = 'select-empty';
+  row.dataset.part = 'select-empty';
   row.textContent = controlsCopy.nobodyFound;
   return row;
 }
@@ -34,6 +35,7 @@ function isOptionMatch({ text, value }: HTMLOptionElement, query: string): boole
 function optionRow({ text, value }: HTMLOptionElement, isSelected: boolean): HTMLElement {
   const row = document.createElement('div');
   row.className = 'select-option';
+  row.dataset.part = 'select-option';
   row.dataset.value = value;
   row.setAttribute('aria-selected', String(isSelected));
   row.setAttribute('role', 'option');

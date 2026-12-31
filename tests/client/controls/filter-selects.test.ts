@@ -7,11 +7,8 @@ import { choicesAfterToggle } from '#source/client/controls/multiselect';
 import { isDoubleTap } from '#source/client/controls/tree-gestures';
 import { activeFiltersText, controlsCopy } from '#source/client/texts/controls-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import {
-  controlMatching,
-  controlOf,
-  pressPageKey,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
+import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const CLOSING_IN_MILLISECONDS = 300;
@@ -77,7 +74,7 @@ test('opens the list of branches and closes it with a press outside', () => {
 
 test('takes a branch off the tree and puts it back', () => {
   openWholePage();
-  const option = controlMatching('[data-option="lago"]');
+  const option = controlLike({ data: { option: 'lago' } });
   option.fire('click');
   expect(viewState.branches).toStrictEqual(['bosque']);
   expect(option.getAttribute('aria-selected')).toBe('false');
@@ -93,19 +90,13 @@ test('moves through the list with the keyboard and closes it with Escape', () =>
   const list = controlOf('branches-list');
   button.fire('keydown', { key: 'ArrowDown' });
   expect(list.hidden).toBe(false);
-  expect(controlMatching('[data-element="branches-list"] [data-option]:focus').dataset.option).toBe(
-    'bosque',
-  );
+  expect(FakeElement.focused?.dataset.option).toBe('bosque');
   list.fire('keydown', { key: 'ArrowDown' });
-  expect(controlMatching('[data-element="branches-list"] [data-option]:focus').dataset.option).toBe(
-    'lago',
-  );
+  expect(FakeElement.focused?.dataset.option).toBe('lago');
   list.fire('keydown', { key: 'Enter' });
   expect(viewState.branches).toStrictEqual(['bosque']);
   list.fire('keydown', { key: 'ArrowUp' });
-  expect(controlMatching('[data-element="branches-list"] [data-option]:focus').dataset.option).toBe(
-    'bosque',
-  );
+  expect(FakeElement.focused?.dataset.option).toBe('bosque');
   list.fire('keydown', { key: 'a' });
   pressPageKey('Escape');
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);

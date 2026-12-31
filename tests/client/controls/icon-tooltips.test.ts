@@ -2,11 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 import type { ControlElement } from '#tests/client/controls/fakes/control-element';
 import { showToast } from '#source/client/controls/messages';
 import { menuCopy } from '#source/client/texts/controls-texts';
-import {
-  controlOf,
-  controlsMatching,
-  fireOnWindow,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlOf, controlsLike, fireOnWindow } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
 beforeEach(() => {
@@ -14,7 +10,7 @@ beforeEach(() => {
 });
 
 function iconTooltipFacts(): ReadonlyArray<IconFacts> {
-  return controlsMatching('.icon-tooltip').map(({ hidden, textContent }) => ({
+  return controlsLike({ part: 'icon-tooltip' }).map(({ hidden, textContent }) => ({
     isHidden: hidden,
     text: textContent,
   }));

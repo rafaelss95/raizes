@@ -5,19 +5,20 @@ import { closeKinship } from '#source/client/kinship-dialog/kinship-dialog';
 import { viewAsText } from '#source/client/texts/context-menu-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
   fireOnWindow,
   pointAt,
 } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeElement as PageElement } from '#tests/client/scenes/fakes/fake-element';
 
 const ACTION_COUNT = 6;
 const CLOSING_IN_MILLISECONDS = 190;
 
 function cardOf(id: string): FakeElement {
-  return controlMatching(`[data-element="world"] [data-id="${id}"]`);
+  return controlLike({ data: { id }, inside: 'world' });
 }
 
 function chosenAction(): string | undefined {
@@ -35,8 +36,8 @@ function pressMenuKey(key: string): void {
 }
 
 function shownActions(): ReadonlyArray<string> {
-  return controlsMatching('[data-element="context-menu-list"] [data-action]:not([hidden])').flatMap(
-    ({ dataset }) => dataset.action ?? [],
+  return controlsLike({ data: { action: anyValue }, inside: 'context-menu-list' }).flatMap(
+    ({ dataset, hidden }) => (hidden ? [] : (dataset.action ?? [])),
   );
 }
 
@@ -101,7 +102,7 @@ test('closes at once outside the menu for who prefers less motion', () => {
 test('runs the chosen action and closes', () => {
   openWholePage();
   openMenuOn('father');
-  controlMatching('[data-element="context-menu-list"] [data-action="viewAs"]').fire('click');
+  controlLike({ data: { action: 'viewAs' }, inside: 'context-menu-list' }).fire('click');
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
   expect(viewState.rootId).toBe('father');
   expect(controlOf('context-menu').hidden).toBe(true);
@@ -138,7 +139,7 @@ test('returns the focus to the page before an action opens a dialog', () => {
   controlOf('zoom-in').focus();
   openMenuOn('father');
   pressMenuKey('ArrowDown');
-  controlMatching('[data-element="context-menu-list"] [data-action="kinship"]').fire('click');
+  controlLike({ data: { action: 'kinship' }, inside: 'context-menu-list' }).fire('click');
   expect(PageElement.focused).toBe(controlOf('kinship-modal'));
   closeKinship();
   expect(PageElement.focused).toBe(controlOf('zoom-in'));

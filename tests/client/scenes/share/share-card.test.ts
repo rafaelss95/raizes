@@ -4,7 +4,7 @@ import { drawnShareCard } from '#source/client/scenes/share/share-card';
 import { ancestorsSentence } from '#source/client/texts/share-texts';
 import { MissingElementError } from '#source/errors/missing-element-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlMatching } from '#tests/client/controls/fakes/controls-page';
+import { controlLike } from '#tests/client/controls/fakes/controls-page';
 import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
 import { familyWithPerson } from '#tests/support/scene-family';
 
@@ -38,7 +38,7 @@ test('writes only the sentence for who has no known ancestor', async () => {
 
 test('draws the card without a logo that the page does not have', async () => {
   openWholePage();
-  const logo = controlMatching('.header-logo');
+  const logo = controlLike({ data: { element: 'header-logo' } });
   logo.parent?.children.splice(logo.parent.children.indexOf(logo), 1);
   await expect(cardTexts('companion')).resolves.toHaveLength(1);
 });

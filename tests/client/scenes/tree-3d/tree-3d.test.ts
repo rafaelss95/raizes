@@ -19,7 +19,7 @@ import { personSpots, shownNames } from '#source/client/scenes/tree-3d/tree-name
 import { buildTree3D, peopleInTree3D } from '#source/client/scenes/tree-3d/tree-shape';
 import { deviceLimitText } from '#source/client/texts/tree-3d-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlMatching, controlOf } from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf } from '#tests/client/controls/fakes/controls-page';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { GraphicsCheck } from '#tests/client/scenes/fakes/fake-graphics';
@@ -155,11 +155,11 @@ test('draws the grown tree once for who prefers less motion', () => {
 
 test('frees the canvas and returns the focus when it closes', () => {
   openGrownTree();
-  const canvas = controlMatching('[data-element="tree-3d"] .tree-scene');
+  const canvas = controlLike({ data: { element: 'tree-scene' }, inside: 'tree-3d' });
   closeTree3D();
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
   expect(FakeCanvas.graphics.calls).toContain('loseContext');
-  expect(controlMatching('[data-element="tree-3d"] .tree-scene')).not.toBe(canvas);
+  expect(controlLike({ data: { element: 'tree-scene' }, inside: 'tree-3d' })).not.toBe(canvas);
   expect(FakeElement.focused).toBe(controlOf('zoom-in'));
   closeTree3D();
   expect(isTree3DOpen()).toBe(false);

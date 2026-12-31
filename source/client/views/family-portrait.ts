@@ -24,7 +24,7 @@ const WEAK_FLAG = ' weak-parentage';
 
 export function portraitHtml(id: string): string {
   const person = personOf(id);
-  return `<div class="portrait">${trailHtml(id) ?? ''}<div class="parents${isWeakLink(id) ? WEAK_FLAG : ''}">${parentHtml(person, FamilySide.FATHER)}${parentHtml(person, FamilySide.MOTHER)}</div>${siblingsHtml(id)}${centerHtml(person)}${childrenHtml(id) ?? ''}</div>`;
+  return `<div class="portrait" data-part="portrait">${trailHtml(id) ?? ''}<div class="parents${isWeakLink(id) ? WEAK_FLAG : ''}">${parentHtml(person, FamilySide.FATHER)}${parentHtml(person, FamilySide.MOTHER)}</div>${siblingsHtml(id)}${centerHtml(person)}${childrenHtml(id) ?? ''}</div>`;
 }
 
 function centerHtml(person: Person): string {
@@ -48,7 +48,7 @@ function childrenHtml(id: string): string | null {
       kinshipOf(child),
     ),
   );
-  return `<div class="children ${isInRow ? 'in-row' : 'in-grid'}">${isInRow ? '' : `<h3 class="children-count">${count}</h3>`}<div class="children-figures">${figures.join('')}</div></div>`;
+  return `<div class="children ${isInRow ? 'in-row' : 'in-grid'}" data-part="children">${isInRow ? '' : `<h3 class="children-count">${count}</h3>`}<div class="children-figures">${figures.join('')}</div></div>`;
 }
 
 function figureHtml(id: string, className: string, note: string): string {

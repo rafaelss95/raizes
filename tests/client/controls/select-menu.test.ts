@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest';
 import type { ControlElement } from '#tests/client/controls/fakes/control-element';
+import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import { Reach, viewState } from '#source/client/app/view-state';
 import { controlsCopy } from '#source/client/texts/controls-texts';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
@@ -17,12 +18,12 @@ const FRAME_TIME = 20;
 const LAST_OPTION_SCROLL = 70;
 const OPTION_HEIGHT_IN_PIXELS = 40;
 
-function partOf(field: string, part: string): FakeElement {
-  return controlOf(field).querySelector(part) ?? new FakeElement();
+function partOf(field: string, look: ElementLook): FakeElement {
+  return controlLike({ ...look, inside: field });
 }
 
 function personOptions(): ReadonlyArray<string> {
-  return controlsMatching('[data-element="suggestion-person-field"] .select-option').map(
+  return controlsLike({ inside: 'suggestion-person-field', part: 'select-option' }).map(
     ({ dataset }) => dataset.value ?? '',
   );
 }
@@ -36,11 +37,11 @@ async function openReach(): Promise<ControlElement> {
 
 test('opens the options and chooses one', async () => {
   startSampleControls();
-  const popup = partOf('reach-field', '.select-popup');
+  const popup = partOf('reach-field', { part: 'select-popup' });
   const button = await openReach();
   expect(popup.hidden).toBe(false);
   expect(button.getAttribute('aria-expanded')).toBe('true');
-  controlMatching('[data-element="reach-field"] .select-option[data-value="siblings"]').fire(
+  controlLike({ data: { value: 'siblings' }, inside: 'reach-field', part: 'select-option' }).fire(
     'click',
   );
   expect(viewState.reach).toBe(Reach.SIBLINGS);
@@ -52,7 +53,7 @@ test('opens the options and chooses one', async () => {
 
 test('closes with the button, Escape or a press outside', async () => {
   startSampleControls({ isMotionReduced: true });
-  const popup = partOf('reach-field', '.select-popup');
+  const popup = partOf('reach-field', { part: 'select-popup' });
   const button = await openReach();
   popup.fire('pointerdown');
   popup.fire('click');
@@ -73,9 +74,9 @@ test('closes with the button, Escape or a press outside', async () => {
 test('moves through the options with the keyboard', async () => {
   startSampleControls();
   const button = controlOf('reach-select-button');
-  const list = partOf('reach-field', '.select-list');
+  const list = partOf('reach-field', { role: 'listbox' });
   button.fire('keydown', { key: 'a' });
-  expect(partOf('reach-field', '.select-popup').hidden).toBe(true);
+  expect(partOf('reach-field', { part: 'select-popup' }).hidden).toBe(true);
   button.fire('keydown', { key: 'ArrowDown' });
   await passTime(FRAME_TIME);
   for (const key of ['ArrowDown', 'End', 'ArrowUp', 'Home', 'a', 'ArrowDown', 'Enter']) {
@@ -89,7 +90,7 @@ test('moves through the options with the keyboard', async () => {
 
 test('leaves the list with Tab or Escape', async () => {
   startSampleControls();
-  const popup = partOf('reach-field', '.select-popup');
+  const popup = partOf('reach-field', { part: 'select-popup' });
   for (const key of ['Tab', 'Escape']) {
     await openReach();
     popup.fire('keydown', { key });
@@ -100,12 +101,13 @@ test('leaves the list with Tab or Escape', async () => {
 
 test('scrolls the list to the active option', async () => {
   startSampleControls();
-  const list = partOf('reach-field', '.select-list');
+  const list = partOf('reach-field', { role: 'listbox' });
   await openReach();
   list.clientHeight = 50;
-  for (const [index, option] of controlsMatching(
-    '[data-element="reach-field"] .select-option',
-  ).entries()) {
+  for (const [index, option] of controlsLike({
+    inside: 'reach-field',
+    part: 'select-option',
+  }).entries()) {
     Object.assign(option, {
       offsetHeight: OPTION_HEIGHT_IN_PIXELS,
       offsetTop: OPTION_HEIGHT_IN_PIXELS * index,
@@ -119,7 +121,7 @@ test('scrolls the list to the active option', async () => {
 
 test('aligns to the right a list that would leave the screen', async () => {
   startSampleControls();
-  const popup = partOf('reach-field', '.select-popup');
+  const popup = partOf('reach-field', { part: 'select-popup' });
   Object.assign(popup, { bounds: { right: 1200 } });
   await openReach();
   expect(popup.classList.contains('right')).toBe(true);
@@ -129,7 +131,7 @@ test('searches people by name or kinship', async () => {
   startSampleControls();
   controlOf('suggestion-person-button').click();
   await passTime(FRAME_TIME + FRAME_TIME);
-  const search = partOf('suggestion-person-field', '.select-search');
+  const search = partOf('suggestion-person-field', { tag: 'input' });
   expect(FakeElement.focused).toBe(search);
   Object.assign(search, { value: 'beto' });
   search.fire('input');
@@ -140,7 +142,7 @@ test('searches people by name or kinship', async () => {
   search.fire('input');
   search.fire('keydown', { key: 'ArrowDown' });
   search.fire('keydown', { key: 'Enter' });
-  expect(partOf('suggestion-person-field', '.select-empty').textContent).toBe(
+  expect(partOf('suggestion-person-field', { part: 'select-empty' }).textContent).toBe(
     controlsCopy.nobodyFound,
   );
   Object.assign(search, { value: 'geral' });
@@ -153,14 +155,14 @@ test('keeps one list open at a time', async () => {
   await openReach();
   controlOf('suggestion-person-button').click();
   await passTime(CLOSING_TIME);
-  expect(partOf('reach-field', '.select-popup').hidden).toBe(true);
-  expect(partOf('suggestion-person-field', '.select-popup').hidden).toBe(false);
+  expect(partOf('reach-field', { part: 'select-popup' }).hidden).toBe(true);
+  expect(partOf('suggestion-person-field', { part: 'select-popup' }).hidden).toBe(false);
 });
 
 test('moves and chooses while the focus stays on the button', async () => {
   startSampleControls();
   const button = await openReach();
-  const popup = partOf('reach-field', '.select-popup');
+  const popup = partOf('reach-field', { part: 'select-popup' });
   button.fire('keydown', { key: 'Enter' });
   expect(viewState.reach).toBe(Reach.DIRECT);
   for (const key of ['ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowUp', 'Enter']) {
@@ -177,5 +179,5 @@ test('stays open when it opens again before it finishes closing', async () => {
   button.click();
   await openReach();
   await passTime(CLOSING_TIME);
-  expect(partOf('reach-field', '.select-popup').hidden).toBe(false);
+  expect(partOf('reach-field', { part: 'select-popup' }).hidden).toBe(false);
 });

@@ -20,6 +20,7 @@ export function flyFaces(before: Faces): number {
   }
   const layer = document.createElement('div');
   layer.className = 'ghosts';
+  layer.dataset.part = 'ghosts';
   const flights = [...captureFaces()].flatMap(([id, arrival]) => {
     const departure = before.get(id);
     return departure == null ? [] : [{ arrival, departure, id }];
@@ -51,6 +52,7 @@ export function flyFaces(before: Faces): number {
 function ghostOf(id: string): HTMLElement {
   const ghost = document.createElement('span');
   ghost.className = 'ghost';
+  ghost.dataset.part = 'ghost';
   ghost.innerHTML = `${escapedHtml(initials(personOf(id).name))}${photoHtml(id)}`;
   ghost.style.setProperty('--color', familySideColor(id));
   return ghost;

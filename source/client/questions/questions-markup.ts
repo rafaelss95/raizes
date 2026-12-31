@@ -156,7 +156,7 @@ export function waitingListHtml(questions: ReadonlyArray<Question>): string {
 }
 
 function badgeHtml({ badge, isClue }: Hypothesis): string {
-  return `<span class="badge-corner"><span class="${isClue ? 'badge warning' : 'badge'}">${badge}</span></span>`;
+  return `<span class="badge-corner"><span class="${isClue ? 'badge warning' : 'badge'}" data-part="badge">${badge}</span></span>`;
 }
 
 function countIn(questions: ReadonlyArray<Question>, section: QuestionSection): number {
@@ -189,7 +189,7 @@ function hypothesisHtml(hypothesis: Hypothesis): string {
         'row hypothesis',
         `<button aria-haspopup="dialog" class="hypothesis-button" data-hypothesis-id="${id}" type="button">${title}</button>`,
       ];
-  return `<div class="${rowClass}"><div><div class="row-title">${titleHtml}${badgeHtml(hypothesis)}</div>${bodyHtml}</div></div>`;
+  return `<div class="${rowClass}" data-part="hypothesis"><div><div class="row-title">${titleHtml}${badgeHtml(hypothesis)}</div>${bodyHtml}</div></div>`;
 }
 
 function optionHtml(value: string, text: string, isSelected: boolean): string {

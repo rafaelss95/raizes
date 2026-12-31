@@ -6,11 +6,8 @@ import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
-import {
-  controlMatching,
-  controlOf,
-  controlsMatching,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { anyValue, holderLike } from '#tests/client/scenes/fakes/element-look';
 import { sceneFamily } from '#tests/support/scene-family';
 
 const ENTRY_COUNT = 3;
@@ -28,7 +25,7 @@ function openGuestPage(): void {
 
 test('draws the tree of the start person', () => {
   const { history } = openWholePage();
-  expect(personIdsIn('[data-element="world"] .card')).toContain('grandfather');
+  expect(personIdsIn({ inside: 'world', part: 'card' })).toContain('grandfather');
   expect(history.address.search).toBe('?view=canopy');
   expect(history.pushState).not.toHaveBeenCalled();
   expect(controlOf('person-panel').hidden).toBe(true);
@@ -44,7 +41,7 @@ test('opens on the person and the filters of the address', () => {
     selectedId: 'aunt',
   });
   expect(controlOf('person-panel').textContent).toContain('Eva do Bosque');
-  const legendFilter = controlMatching('.legend-filter[data-filter="family"]');
+  const legendFilter = controlLike({ data: { filter: 'family' } });
   expect(legendFilter.getAttribute('aria-pressed')).toBe('true');
   expect(controlOf('filters-badge').hidden).toBe(false);
   expect(controlOf('filters-badge').textContent).toBe('3');
@@ -85,11 +82,11 @@ test('tells the story of the family on the first visit', () => {
 
 test('follows the back button to the person and the view before', () => {
   const { history } = openWholePage();
-  controlMatching('[data-element="views"] [data-view="family"]').fire('click');
+  controlLike({ data: { view: 'family' }, inside: 'views' }).fire('click');
   expect(viewState.view).toBe(ViewId.FAMILY);
-  controlMatching('[data-element="reading-pane"] [data-focus="father"]').fire('click');
+  controlLike({ data: { focus: 'father' }, inside: 'reading-pane' }).fire('click');
   expect(history.address.search).toBe('?view=family&person=father');
-  controlMatching('[data-element="reading-pane"] [data-focus="grandfather"]').fire('click');
+  controlLike({ data: { focus: 'grandfather' }, inside: 'reading-pane' }).fire('click');
   expect(history.address.search).toBe('?view=family&person=grandfather');
   history.go(-1);
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
@@ -139,14 +136,14 @@ test('opens a visit on the window of its address, above the person', () => {
 
 test('returns from a document to the archive that it was opened from', () => {
   const { history } = openWholePage({ search: '?view=canopy&archive' });
-  controlMatching('[data-element="archive-body"] [data-document="book"]').fire('click');
+  controlLike({ data: { document: 'book' }, inside: 'archive-body' }).fire('click');
   expect(history.address.search).toBe('?view=canopy&archive&document=book');
   controlOf('document-close').click();
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(history.address.search).toBe('?view=canopy&archive');
   expect(controlOf('archive-modal').hidden).toBe(false);
-  controlMatching('[data-element="archive-body"] [data-document="book"]').fire('click');
-  controlMatching('[data-element="document-original"] [data-person]').fire('click');
+  controlLike({ data: { document: 'book' }, inside: 'archive-body' }).fire('click');
+  controlLike({ data: { person: anyValue }, inside: 'document-original' }).fire('click');
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(controlOf('archive-modal').hidden).toBe(true);
   expect(history.address.search).toBe('?view=canopy&person=grandfather');
@@ -165,21 +162,21 @@ test('refuses a page without its family', () => {
   const family = structuredClone(sceneFamily);
   Reflect.deleteProperty(family, 'documents');
   expect(() => openWholePage({ family })).toThrow(UnreadableFamilyError);
-  expect(controlsMatching('[data-element="world"] .card')).toHaveLength(0);
+  expect(controlsLike({ inside: 'world', part: 'card' })).toHaveLength(0);
 });
 
 test.each([
-  '[data-element="notifications-button"]',
-  '[data-element="suggestion-button"]',
-  '[data-element="email-news"]',
-  '[data-opens="book"]',
-  '[data-opens="export"]',
-  '[data-opens="suggestion-button"]',
-  '[data-opens="suggestions"]',
-])('hides %s from a guest', (selector) => {
+  { data: { element: 'notifications-button' } },
+  { data: { element: 'suggestion-button' } },
+  { data: { element: 'email-news' } },
+  { data: { opens: 'book' } },
+  { data: { opens: 'export' } },
+  { data: { opens: 'suggestion-button' } },
+  { data: { opens: 'suggestions' } },
+])('hides %s from a guest', (look) => {
   openGuestPage();
-  const control = controlMatching(selector);
-  const holder = control.closest('[data-family-only]');
+  const control = controlLike(look);
+  const holder = holderLike({ data: { familyOnly: anyValue } }, control);
   expect(holder).not.toBeNull();
   expect(GUEST_STYLES).toContain("[data-access='guest'] [data-family-only] {\n  display: none;");
 });
@@ -187,7 +184,7 @@ test.each([
 test.each(['access', 'history'])('never offers %s to a guest', async (name) => {
   openGuestPage();
   await Promise.resolve();
-  expect(controlsMatching(`[data-opens="${name}"]`)).toHaveLength(0);
+  expect(controlsLike({ data: { opens: name } })).toHaveLength(0);
 });
 
 test.each([

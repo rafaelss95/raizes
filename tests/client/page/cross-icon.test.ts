@@ -4,7 +4,7 @@ import { cardCopy } from '#source/client/texts/card-texts';
 
 test('draws the cross and keeps the text safe', () => {
   const html = withCrossIcon(`${cardCopy.full.deceasedWithoutDate} <b>`);
-  expect(html).toContain('class="cross-icon"');
+  expect(html).toContain('<svg aria-hidden="true"');
   expect(html).not.toContain(cardCopy.cross);
   expect(html).toContain('Sem data &lt;b&gt;');
 });

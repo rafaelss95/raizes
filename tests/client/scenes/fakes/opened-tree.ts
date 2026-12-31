@@ -7,7 +7,7 @@ import { wholeView } from '#source/client/scenes/tree-3d/camera';
 import { currentTree, treeScreen } from '#source/client/scenes/tree-3d/open-tree';
 import { MissingElementError } from '#source/errors/missing-element-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlMatching, controlOf } from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf } from '#tests/client/controls/fakes/controls-page';
 
 const FRAME_IN_MILLISECONDS = 16;
 const SPARE_GROWTH_IN_SECONDS = 2;
@@ -60,7 +60,7 @@ export function placeOnTree(id: string): TreePlace {
 }
 
 export function treeNames(): FakeElement {
-  return controlMatching('[data-element="tree-3d"] .tree-names');
+  return controlLike({ data: { element: 'tree-names' }, inside: 'tree-3d' });
 }
 
 type ChosenPerson = { id?: string | null };

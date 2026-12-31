@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest';
+import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { setAdministratorRole } from '#source/client/access/admin-badge';
 import { textAt } from '#source/client/app/api-client';
@@ -19,11 +20,12 @@ import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
   showControlsPage,
 } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { memoryStore } from '#tests/support/memory-store';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -66,8 +68,8 @@ function bodyText(): string {
   return controlOf('suggestions-body').textContent;
 }
 
-function press(selector: string): void {
-  controlMatching(selector).fire('click');
+function press(look: ElementLook): void {
+  controlLike(look).fire('click');
 }
 
 async function send(text: string): Promise<void> {
@@ -87,10 +89,10 @@ test('asks who sent a suggestion, reads the answer, and approves it', async () =
   await openAs(ADMINISTRATOR_EMAIL, store);
   expect(bodyText()).toContain(MESSAGE);
   expect(controlOf('suggestions-head').textContent).toContain(suggestionsTexts.received);
-  press('[data-suggestion]');
+  press({ data: { suggestion: anyValue } });
   expect(bodyText()).toContain('n. 01/02/1930');
   expect(bodyText()).toContain('03/04/1999');
-  press(`[data-status-action="${SuggestionStatus.WAITING}"]`);
+  press({ data: { statusAction: SuggestionStatus.WAITING } });
   expect(FakeElement.focused).toBe(controlOf('suggestion-note'));
   await send(' ');
   expect(controlOf('suggestion-note-hint').textContent).toBe(suggestionsTexts.textMissing);
@@ -100,39 +102,39 @@ test('asks who sent a suggestion, reads the answer, and approves it', async () =
   await openAs(RELATIVE_EMAIL, store);
   expect(controlOf('suggestions-head').textContent).toBe(suggestionsTexts.sent);
   expect(bodyText()).toContain(statusText(SuggestionStatus.WAITING, false));
-  press('[data-suggestion]');
+  press({ data: { suggestion: anyValue } });
   expect(bodyText()).toContain('Which island?');
-  expect(controlsMatching('[data-cancel]')).toHaveLength(0);
+  expect(controlsLike({ data: { cancel: anyValue } })).toHaveLength(0);
   await send('The green one.');
   expect(actions.showToast).toHaveBeenLastCalledWith(suggestionsTexts.replySent);
   await openAs(ADMINISTRATOR_EMAIL, store);
-  press('[data-suggestion]');
+  press({ data: { suggestion: anyValue } });
   expect(bodyText()).toContain(eventText(SuggestionEventKind.REPLY));
-  press(`[data-status-action="${SuggestionStatus.APPROVED}"]`);
+  press({ data: { statusAction: SuggestionStatus.APPROVED } });
   expect(controlOf('suggestions-modal').hidden).toBe(true);
   expect(controlOf('edit-modal').hidden).toBe(false);
-  press('[data-approve-only]');
+  press({ data: { approveOnly: anyValue } });
   await settledAnswers();
   expect(actions.showToast).toHaveBeenLastCalledWith(doneText(SuggestionStatus.APPROVED));
-  press('[data-tab="resolved"]');
+  press({ data: { tab: 'resolved' } });
   expect(bodyText()).toContain(statusText(SuggestionStatus.APPROVED, true));
-  press('[data-suggestion]');
-  press(`[data-status-action="${SuggestionStatus.ADDED}"]`);
+  press({ data: { suggestion: anyValue } });
+  press({ data: { statusAction: SuggestionStatus.ADDED } });
   await settledAnswers();
   expect(actions.showToast).toHaveBeenLastCalledWith(doneText(SuggestionStatus.ADDED));
 });
 
 test('goes back from the note, from the suggestion, and to the person', async () => {
   await openAs(ADMINISTRATOR_EMAIL, await storeWithSuggestion());
-  press('[data-suggestion]');
-  press(`[data-status-action="${SuggestionStatus.REFUSED}"]`);
-  expect(controlsMatching('[data-element="suggestion-note"]')).toHaveLength(1);
-  press('[data-cancel]');
-  expect(controlsMatching('[data-element="suggestion-note"]')).toHaveLength(0);
-  press('[data-back]');
-  expect(controlsMatching('[data-suggestion]')).toHaveLength(1);
-  press('[data-suggestion]');
-  press('[data-open-person]');
+  press({ data: { suggestion: anyValue } });
+  press({ data: { statusAction: SuggestionStatus.REFUSED } });
+  expect(controlsLike({ data: { element: 'suggestion-note' } })).toHaveLength(1);
+  press({ data: { cancel: anyValue } });
+  expect(controlsLike({ data: { element: 'suggestion-note' } })).toHaveLength(0);
+  press({ data: { back: anyValue } });
+  expect(controlsLike({ data: { suggestion: anyValue } })).toHaveLength(1);
+  press({ data: { suggestion: anyValue } });
+  press({ data: { openPerson: anyValue } });
   expect(actions.openPerson).toHaveBeenCalledExactlyOnceWith('grandfather');
   expect(controlOf('suggestions-modal').hidden).toBe(true);
 });
@@ -141,13 +143,13 @@ test('lets an administrator reply to a question about their own suggestion', asy
   const store = memoryStore();
   await sendSuggestion(store, suggestion, ADMINISTRATOR_EMAIL);
   await openAs(ADMINISTRATOR_EMAIL, store);
-  press('[data-suggestion]');
-  expect(controlsMatching('[data-reply]')).toHaveLength(0);
-  press(`[data-status-action="${SuggestionStatus.WAITING}"]`);
+  press({ data: { suggestion: anyValue } });
+  expect(controlsLike({ data: { reply: anyValue } })).toHaveLength(0);
+  press({ data: { statusAction: SuggestionStatus.WAITING } });
   await send('Which island?');
-  press('[data-tab="waiting"]');
-  press('[data-suggestion]');
-  press('[data-reply]');
+  press({ data: { tab: 'waiting' } });
+  press({ data: { suggestion: anyValue } });
+  press({ data: { reply: anyValue } });
   expect(FakeElement.focused).toBe(controlOf('suggestion-note'));
   await send('The green one.');
   expect(actions.showToast).toHaveBeenLastCalledWith(suggestionsTexts.replySent);
@@ -155,24 +157,24 @@ test('lets an administrator reply to a question about their own suggestion', asy
 
 test('updates the list when the answer arrives after going back', async () => {
   await openAs(ADMINISTRATOR_EMAIL, await storeWithSuggestion());
-  press('[data-suggestion]');
-  press(`[data-status-action="${SuggestionStatus.REFUSED}"]`);
+  press({ data: { suggestion: anyValue } });
+  press({ data: { statusAction: SuggestionStatus.REFUSED } });
   controlOf('suggestion-note-form').requestSubmit();
-  press('[data-back]');
-  expect(controlsMatching('[data-suggestion]')).toHaveLength(1);
+  press({ data: { back: anyValue } });
+  expect(controlsLike({ data: { suggestion: anyValue } })).toHaveLength(1);
   await settledAnswers();
   expect(bodyText()).toContain(suggestionsTexts.noneNew);
 });
 
 test('tells about a failure after going back', async () => {
   await openAs(ADMINISTRATOR_EMAIL, await storeWithSuggestion());
-  press('[data-suggestion]');
-  press(`[data-status-action="${SuggestionStatus.REFUSED}"]`);
+  press({ data: { suggestion: anyValue } });
+  press({ data: { statusAction: SuggestionStatus.REFUSED } });
   vi.stubGlobal('fetch', () =>
     Promise.resolve(Response.json({ error: copy.text.failure }, { status: 500 })),
   );
   controlOf('suggestion-note-form').requestSubmit();
-  press('[data-back]');
+  press({ data: { back: anyValue } });
   await settledAnswers();
   expect(actions.showToast).toHaveBeenLastCalledWith(copy.text.failure);
 });
@@ -184,7 +186,7 @@ test('opens the suggestion of the address, about something outside the tree', as
   await openAs(ADMINISTRATOR_EMAIL, store, id);
   expect(bodyText()).toContain('Old house');
   await openAs(ADMINISTRATOR_EMAIL, store, 'unknown');
-  expect(controlsMatching('[data-suggestion]')).toHaveLength(1);
+  expect(controlsLike({ data: { suggestion: anyValue } })).toHaveLength(1);
 });
 
 test('tells who never sent a suggestion how to do it', async () => {
@@ -196,14 +198,14 @@ test('offers to load again after a failure', async () => {
   const store = await storeWithSuggestion();
   await openAs(ADMINISTRATOR_EMAIL, store);
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
-  press('[data-suggestion]');
-  press(`[data-status-action="${SuggestionStatus.REFUSED}"]`);
+  press({ data: { suggestion: anyValue } });
+  press({ data: { statusAction: SuggestionStatus.REFUSED } });
   await send('No.');
   expect(controlOf('suggestion-note-hint').classList.contains('error')).toBe(true);
   pageAction('openSuggestions')('');
   await settledAnswers();
   serveWorker(ADMINISTRATOR_EMAIL, store);
-  press('[data-retry]');
+  press({ data: { retry: anyValue } });
   await settledAnswers();
   expect(bodyText()).toContain(MESSAGE);
 });
@@ -259,16 +261,16 @@ test('shows the files that came with a suggestion', async () => {
   vi.stubGlobal('fetch', () => Promise.resolve(Response.json(answer)));
   pageAction('openSuggestions')('sent');
   await settledAnswers();
-  expect(controlsMatching('.suggestion-file')).toHaveLength(
+  expect(controlsLike({ data: { file: anyValue } })).toHaveLength(
     answer.sugestoes.flatMap(({ arquivos }) => arquivos).length,
   );
-  expect(controlsMatching('.suggestion-file img')).toHaveLength(1);
+  expect(controlsLike({ inside: { data: { file: anyValue } }, role: 'img' })).toHaveLength(1);
   expect(controlOf('suggestions-foot').textContent).toContain(suggestionsTexts.unknownSender);
   expect(bodyText()).toContain('Beto Lago e Clara do Bosque');
   vi.stubGlobal('fetch', () =>
     Promise.resolve(Response.json({ error: copy.text.failure }, { status: 500 })),
   );
-  press(`[data-status-action="${SuggestionStatus.REFUSED}"]`);
+  press({ data: { statusAction: SuggestionStatus.REFUSED } });
   await send('');
   expect(controlOf('suggestion-note-hint').textContent).toBe(copy.text.failure);
 });

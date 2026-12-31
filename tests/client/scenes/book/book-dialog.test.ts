@@ -14,14 +14,14 @@ import {
 import { lazyPartsTexts } from '#source/client/texts/lazy-parts-texts';
 import { MissingFileError } from '#source/errors/missing-file-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
+import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { tinyJpeg } from '#tests/support/tiny-jpeg';
 
 vi.mock(import('#source/client/scenes/book/book-pages'), { spy: true });
 
 function chooseOnly(part: string | null): void {
-  for (const box of controlsMatching('[data-element="book-choices"] input')) {
+  for (const box of controlsLike({ inside: 'book-choices', tag: 'input' })) {
     Object.assign(box, { checked: box.getAttribute('value') === part });
   }
 }
@@ -147,7 +147,7 @@ test('counts the pages of each part and of the whole book', async () => {
 
 test('enlarges a page of the book and goes back', async () => {
   open();
-  const [, tree] = controlsMatching('.page-tile');
+  const [, tree] = controlsLike({ part: 'page-tile' });
   tree?.fire('click');
   expect(controlOf('page-viewer').hidden).toBe(false);
   expect(controlOf('page-viewer-title').textContent).toBe(sampleTexts.tree);
@@ -160,9 +160,9 @@ test('keeps the pages when the window opens again while they gather', async () =
   open();
   chooseOnly('index');
   controlOf('book-create').click();
-  const [cover] = controlsMatching('.page-tile');
+  const [cover] = controlsLike({ part: 'page-tile' });
   pageAction('openBook')();
-  expect(controlsMatching('.page-tile').at(0)).toBe(cover);
+  expect(controlsLike({ part: 'page-tile' }).at(0)).toBe(cover);
   expect(cover).toHaveProperty('disabled', true);
   await vi.waitFor(() => {
     expect(stage()).toBe('ready');

@@ -71,8 +71,14 @@ export class FakeElement {
     this.children.push(child);
   }
 
+  allMatches(selector: string): ReadonlyArray<FakeElement> {
+    const found: FakeElement[] = [];
+    this.collectMatches(selector, found);
+    return found;
+  }
+
   closest(selector: string): FakeElement | null {
-    return this.matches(selector) ? this : (this.parent?.closest(selector) ?? null);
+    return this.nearestMatch(selector);
   }
 
   collectMatches(selector: string, found: FakeElement[]): void {
@@ -91,6 +97,11 @@ export class FakeElement {
       target: this,
       ...details,
     });
+  }
+
+  firstMatch(selector: string): FakeElement | null {
+    const [element = null] = this.allMatches(selector);
+    return element;
   }
 
   focus(): void {
@@ -118,20 +129,16 @@ export class FakeElement {
     return value != null && (attribute.value ?? value) === value;
   }
 
+  nearestMatch(selector: string): FakeElement | null {
+    return this.matches(selector) ? this : (this.parent?.nearestMatch(selector) ?? null);
+  }
+
   querySelector(selector: string): FakeElement | null {
-    for (const child of this.children) {
-      const found = child.matches(selector) ? child : child.querySelector(selector);
-      if (found != null) {
-        return found;
-      }
-    }
-    return null;
+    return this.firstMatch(selector);
   }
 
   querySelectorAll(selector: string): ReadonlyArray<FakeElement> {
-    const found: FakeElement[] = [];
-    this.collectMatches(selector, found);
-    return found;
+    return this.allMatches(selector);
   }
 
   receive(type: string, event: unknown): void {

@@ -4,14 +4,16 @@ import { peopleTexts } from '#source/client/texts/people-texts';
 import { photoTexts } from '#source/client/texts/photo-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
+  markedControls,
 } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { sceneFamily } from '#tests/support/scene-family';
 
 const PUBLISHED_HOST = 'tree.example.test';
-const LIST = '[data-element="people-body"]';
+const peopleList = { data: { element: 'people-body' } };
 
 afterEach(() => {
   setPhotos([]);
@@ -24,12 +26,14 @@ function choose(name: string, value: string): void {
 }
 
 function listedIds(): ReadonlyArray<string> {
-  return controlsMatching(`${LIST} [data-person]`).flatMap(({ dataset }) => dataset.person ?? []);
+  return controlsLike({ data: { person: anyValue }, inside: peopleList }).flatMap(
+    ({ dataset }) => dataset.person ?? [],
+  );
 }
 
 test('opens everyone from the menu', () => {
   const { history } = openWholePage();
-  controlMatching('[data-opens="people"]').fire('click');
+  controlLike({ data: { opens: 'people' } }).fire('click');
   expect(controlOf('people-modal').hidden).toBe(false);
   expect(listedIds()).toHaveLength(sceneFamily.people.length);
   expect(controlOf('people-count').textContent).toBe(
@@ -53,10 +57,12 @@ test('keeps the filters in the address and clears them all', () => {
 
 test('floats the list of a filter over the window', () => {
   openWholePage({ search: '?view=canopy&people' });
-  controlMatching('[data-element="people-filters"] .select-button').fire('click');
-  const popup = controlMatching('.select-popup.floating-popup');
-  expect(popup.parent?.tag).toBe('body');
-  expect(popup.style.position).toBe('fixed');
+  controlLike({ attributes: { 'aria-haspopup': 'listbox' }, inside: 'people-filters' }).fire(
+    'click',
+  );
+  const [popup] = markedControls('floating-popup', { part: 'select-popup' });
+  expect(popup?.parent?.tag).toBe('body');
+  expect(popup?.style.position).toBe('fixed');
 });
 
 test('searches a name and says when no one is left', () => {
@@ -73,7 +79,7 @@ test('searches a name and says when no one is left', () => {
 
 test('opens the details of the person pressed', () => {
   const { history } = openWholePage({ search: '?view=canopy&people' });
-  controlMatching(`${LIST} [data-person="aunt"]`).fire('click');
+  controlLike({ data: { person: 'aunt' }, inside: peopleList }).fire('click');
   vi.runOnlyPendingTimers();
   expect(controlOf('people-modal').hidden).toBe(true);
   expect(controlOf('person-panel').textContent).toContain('Eva do Bosque');
@@ -88,9 +94,9 @@ test('invites who is linked and has no photo, only in the whole list', () => {
   });
   expect(controlOf('people-body').textContent).toContain(photoTexts.inviteTitle);
   choose('life', 'living');
-  expect(controlsMatching('[data-photo-of]')).toHaveLength(0);
+  expect(controlsLike({ data: { photoOf: anyValue } })).toHaveLength(0);
   controlOf('people-clear').click();
-  controlMatching('[data-photo-of]').fire('click');
+  controlLike({ data: { photoOf: anyValue } }).fire('click');
   vi.runOnlyPendingTimers();
   expect(controlOf('photo-modal').hidden).toBe(false);
 });
@@ -103,6 +109,6 @@ test('gives a guest the list without what is missing and without an invitation',
     search: '?view=canopy&people',
   });
   expect(listedIds()).toHaveLength(sceneFamily.people.length);
-  expect(controlsMatching('[data-element="people-missing"]')).toHaveLength(0);
-  expect(controlsMatching('[data-photo-of]')).toHaveLength(0);
+  expect(controlsLike({ data: { element: 'people-missing' } })).toHaveLength(0);
+  expect(controlsLike({ data: { photoOf: anyValue } })).toHaveLength(0);
 });

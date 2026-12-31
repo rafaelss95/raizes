@@ -207,6 +207,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -289,8 +290,8 @@
   role="dialog"
   tabindex="-1"
 >
-  <canvas aria-hidden="true" class="tree-3d-canvas tree-scene"></canvas
-  ><canvas aria-hidden="true" class="tree-3d-canvas tree-names"></canvas>
+  <canvas aria-hidden="true" class="tree-3d-canvas tree-scene" data-element="tree-scene"></canvas
+  ><canvas aria-hidden="true" class="tree-3d-canvas tree-names" data-element="tree-names"></canvas>
   <h2 class="tree-3d-title" id="tree-3d-title">{page.tree3D}</h2>
   <p class="tree-3d-hint" data-element="tree-3d-hint">{page.tree3DHint}</p>
   <div class="tree-3d-caption" data-element="tree-3d-caption" hidden>

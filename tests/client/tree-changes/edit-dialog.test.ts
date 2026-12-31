@@ -11,7 +11,8 @@ import { exampleDates } from '#source/client/tree-changes/written-date';
 import { copy } from '#source/copy';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
-import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { anyValue, holderLike } from '#tests/client/scenes/fakes/element-look';
 import { press, showTreePage, treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
 import { memoryStore } from '#tests/support/memory-store';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendSuggestion } from '#tests/support/worker-calls';
@@ -25,8 +26,8 @@ async function approve(suggestion: object, store = memoryStore()): Promise<Memor
   start(ADMINISTRATOR_EMAIL, store);
   pageAction('openSuggestions')();
   await settledAnswers();
-  press('[data-suggestion]');
-  press('[data-status-action="aprovada"]');
+  press({ data: { suggestion: anyValue } });
+  press({ data: { statusAction: 'aprovada' } });
   return store;
 }
 
@@ -188,7 +189,7 @@ test('keeps the form when the server fails, and sends the same change again', as
 
 test('sends the same relative again after a failure', async () => {
   await open('grandfather');
-  press('[data-tab="relative"]');
+  press({ data: { tab: 'relative' } });
   write('edit-name', 'Nico Lago');
   await expect(failTwice()).resolves.toHaveProperty('size', 1);
   expect(statusText()).toBe(copy.text.failure);
@@ -200,7 +201,7 @@ test('asks for the sex of a parent who has no other child', async () => {
   await send();
   pageAction('openEdit')('companion');
   await settledAnswers();
-  press('[data-tab="relative"]');
+  press({ data: { tab: 'relative' } });
   write('edit-name', 'Nico Lago');
   write('edit-other-parent', '');
   await send();
@@ -209,8 +210,8 @@ test('asks for the sex of a parent who has no other child', async () => {
 
 test('adds a relative and shows only the fields of the relation', async () => {
   await open('grandfather');
-  press('[data-tab="relative"]');
-  const other = controlOf('edit-other-parent').closest('[data-relations]');
+  press({ data: { tab: 'relative' } });
+  const other = holderLike({ data: { relations: anyValue } }, controlOf('edit-other-parent'));
   expect(other?.hidden).toBe(false);
   choose('edit-relation', 'spouse');
   expect(other?.hidden).toBe(true);
@@ -236,7 +237,7 @@ test('adds a relative and shows only the fields of the relation', async () => {
 test('asks before it leaves what was written', async () => {
   await open('grandfather');
   write('edit-name', 'Gil');
-  press('[data-tab="relative"]');
+  press({ data: { tab: 'relative' } });
   expect(controlOf('confirm-modal').hidden).toBe(false);
   controlOf('confirm-keep').click();
   expect(controlOf('edit-name').value).toBe('Gil');
@@ -251,10 +252,10 @@ test('shows the history of the person, with undo', async () => {
   await send();
   pageAction('openEdit')('grandfather');
   await settledAnswers();
-  press('[data-tab="history"]');
+  press({ data: { tab: 'history' } });
   await settledAnswers();
   expect(controlOf('edit-body').textContent).toContain('Gil Lago Filho');
-  press('[data-change]');
+  press({ data: { change: anyValue } });
   await settledAnswers();
   expect(findPerson('grandfather')?.name).toBe('Gil Lago Filho');
   expect(controlOf('edit-body').textContent).toContain(treeChangesTexts.undone);
@@ -272,7 +273,7 @@ test('offers to load again when the role does not come', async () => {
   pageAction('openEdit')('grandfather');
   await settledAnswers();
   serveWorker(ADMINISTRATOR_EMAIL, store);
-  press('[data-retry]');
+  press({ data: { retry: anyValue } });
   await settledAnswers();
   expect(controlOf('edit-name').value).toBe('Gil Lago Filho');
 });
@@ -286,15 +287,15 @@ test('approves a suggestion with its words already in the notes', async () => {
 
 test('asks who a general suggestion is about', async () => {
   await approve({ mensagem: 'A cousin is missing.', tipo: 'geral' });
-  expect(controlsMatching('[data-element="edit-form"]')).toHaveLength(0);
+  expect(controlsLike({ data: { element: 'edit-form' } })).toHaveLength(0);
   choose('edit-person', 'aunt');
   expect(controlOf('edit-head').textContent).toContain('Eva do Bosque');
-  expect(controlsMatching('[data-element="edit-relation"]')).toHaveLength(1);
+  expect(controlsLike({ data: { element: 'edit-relation' } })).toHaveLength(1);
 });
 
 test('goes back to the suggestion', async () => {
   await approve({ mensagem: 'He was tall.', pessoaId: 'grandfather', tipo: 'pessoa' });
-  controlOf('edit-head').querySelector('[data-back]')?.fire('click');
+  controlLike({ data: { back: anyValue }, inside: 'edit-head' }).fire('click');
   await settledAnswers();
   expect(controlOf('edit-modal').hidden).toBe(true);
   expect(controlOf('suggestions-body').textContent).toContain('He was tall.');

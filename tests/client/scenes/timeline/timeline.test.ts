@@ -17,12 +17,14 @@ import { timelineCopy } from '#source/client/texts/timeline-texts';
 import { treeInks } from '#source/client/tree/tree-ink';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
+  markedControls,
   pageRoot,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -136,27 +138,43 @@ test('opens the line of the family and grows its tree', () => {
   expect(controlOf('timeline').hidden).toBe(false);
   expect(FakeElement.focused).toBe(controlOf('timeline'));
   expect(controlOf('timeline-root').getAttribute('width')).toBe(String(WIDE_WIDTH_IN_PIXELS));
-  expect(controlsMatching('[data-element="timeline-root"] .mark')).toHaveLength(
-    controlsMatching('[data-element="timeline-years"] .fact').length,
+  expect(controlsLike({ data: { top: anyValue }, inside: 'timeline-root' })).toHaveLength(
+    controlsLike({ data: { familySide: anyValue }, inside: 'timeline-years', role: 'listitem' })
+      .length,
   );
-  expect(controlMatching('[data-element="timeline-tree"] .foliage').animate).toHaveBeenCalledOnce();
+  expect(
+    controlLike({ data: { level: anyValue }, inside: 'timeline-tree' }).animate,
+  ).toHaveBeenCalledOnce();
 });
 
 test('reveals the rows that come into the screen', () => {
   openTimeline(NARROW_WIDTH_IN_PIXELS);
   const observer = FakeAppearanceObserver.last();
   observer?.appear(false);
-  expect(controlsMatching('[data-element="timeline-years"] .seen')).toHaveLength(0);
+  expect(markedControls('seen', { inside: 'timeline-years' })).toHaveLength(0);
   observer?.appear(true);
-  expect(controlsMatching('[data-element="timeline-years"] .fact.seen')).toHaveLength(
-    controlsMatching('[data-element="timeline-years"] .fact').length,
+  expect(
+    markedControls('seen', {
+      data: { familySide: anyValue },
+      inside: 'timeline-years',
+      role: 'listitem',
+    }),
+  ).toHaveLength(
+    controlsLike({ data: { familySide: anyValue }, inside: 'timeline-years', role: 'listitem' })
+      .length,
   );
   expect(observer?.observed.size).toBe(0);
 });
 
 test('shows everything at once for who prefers less motion', () => {
   openTimeline(NARROW_WIDTH_IN_PIXELS, true);
-  expect(controlsMatching('[data-element="timeline-years"] .fact.seen').length).toBeGreaterThan(0);
+  expect(
+    markedControls('seen', {
+      data: { familySide: anyValue },
+      inside: 'timeline-years',
+      role: 'listitem',
+    }).length,
+  ).toBeGreaterThan(0);
   closeWindow(WindowName.TIMELINE);
   expect(controlOf('timeline').hidden).toBe(true);
   expect(controlOf('timeline-years').textContent).toBe('');
@@ -164,9 +182,10 @@ test('shows everything at once for who prefers less motion', () => {
 
 test('tells the year that the visitor reaches', () => {
   openTimeline(NARROW_WIDTH_IN_PIXELS);
-  for (const [index, year] of controlsMatching(
-    '[data-element="timeline-years"] .timeline-year',
-  ).entries()) {
+  for (const [index, year] of controlsLike({
+    data: { year: anyValue },
+    inside: 'timeline-years',
+  }).entries()) {
     year.bounds = { ...year.bounds, top: index * 500 };
   }
   const scroll = controlOf('timeline-scroll');
@@ -175,7 +194,7 @@ test('tells the year that the visitor reaches', () => {
   scroll.fire('scroll');
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   const first = controlOf('timeline-current-year').textContent;
-  for (const year of controlsMatching('[data-element="timeline-years"] .timeline-year')) {
+  for (const year of controlsLike({ data: { year: anyValue }, inside: 'timeline-years' })) {
     year.bounds = { ...year.bounds, top: -100 };
   }
   scroll.fire('scroll');
@@ -185,18 +204,18 @@ test('tells the year that the visitor reaches', () => {
 
 test('draws again only when the page changes its width', () => {
   openTimeline(NARROW_WIDTH_IN_PIXELS);
-  const drawing = controlMatching('[data-element="timeline-root"] .mark');
+  const drawing = controlLike({ data: { top: anyValue }, inside: 'timeline-root' });
   Object.assign(controlOf('timeline-root'), { clientWidth: NARROW_WIDTH_IN_PIXELS });
   controlOf('timeline-scroll').fire('resize');
-  expect(controlMatching('[data-element="timeline-root"] .mark')).toBe(drawing);
+  expect(controlLike({ data: { top: anyValue }, inside: 'timeline-root' })).toBe(drawing);
   Object.assign(controlOf('timeline-page'), { clientWidth: WIDE_WIDTH_IN_PIXELS });
   controlOf('timeline-scroll').fire('resize');
-  expect(controlMatching('[data-element="timeline-root"] .mark')).not.toBe(drawing);
+  expect(controlLike({ data: { top: anyValue }, inside: 'timeline-root' })).not.toBe(drawing);
 });
 
 test('goes from a fact to its person', () => {
   openTimeline(NARROW_WIDTH_IN_PIXELS);
-  controlMatching('[data-element="timeline-years"] [data-person="grandfather"]').fire('click');
+  controlLike({ data: { person: 'grandfather' }, inside: 'timeline-years' }).fire('click');
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
   expect(controlOf('timeline').hidden).toBe(true);
   expect(viewState.selectedId).toBe('grandfather');
@@ -229,7 +248,7 @@ test('closes with Escape and returns the focus', () => {
 
 test('uses an ink that follows the theme and lights the fireflies at night', () => {
   openTimeline(NARROW_WIDTH_IN_PIXELS);
-  expect(controlMatching('[data-element="timeline-tree"] .wood').getAttribute('fill')).toBe(
+  expect(controlLike({ inside: 'timeline-tree', part: 'wood' }).getAttribute('fill')).toBe(
     treeInks.limb,
   );
   expect(pageRoot().classList.contains('night')).toBe(false);
@@ -245,7 +264,10 @@ test('stays open when it opens again before it closes', () => {
   pageAction('openTimeline')();
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
   expect(controlOf('timeline').hidden).toBe(false);
-  expect(controlsMatching('[data-element="timeline-years"] .fact').length).toBeGreaterThan(0);
+  expect(
+    controlsLike({ data: { familySide: anyValue }, inside: 'timeline-years', role: 'listitem' })
+      .length,
+  ).toBeGreaterThan(0);
 });
 
 test('returns the focus to who opened it outside the menu', () => {
@@ -281,7 +303,7 @@ function familyWith(id: string, changed: Partial<Person>): Family {
 function openTimeline(width: number, isMotionReduced = false): void {
   openWholePage({ family: { ...sampleFamily, people: datedPeople() }, isMotionReduced });
   Object.assign(controlOf('timeline-page'), { clientWidth: width });
-  const button = controlMatching('[data-element="menu"] [data-opens="timeline"]');
+  const button = controlLike({ data: { opens: 'timeline' }, inside: 'menu' });
   button.focus();
   button.fire('click');
 }

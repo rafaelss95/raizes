@@ -41,6 +41,7 @@ export function showAdminMenu({ isAdministrator, isOwner }: ShownRole): void {
   }
   const group = document.createElement('div');
   group.className = 'menu-group admin-menu';
+  group.dataset.part = 'admin-menu';
   group.setAttribute('aria-label', badgeText());
   group.setAttribute('role', 'group');
   group.innerHTML = items

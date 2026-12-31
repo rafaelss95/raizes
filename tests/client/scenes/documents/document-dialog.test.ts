@@ -9,10 +9,12 @@ import { startDocuments } from '#source/client/scenes/documents/document-dialog'
 import { PictureState } from '#source/client/scenes/documents/picture-state';
 import { documentTexts, sheetPlaceText } from '#source/client/texts/documents-texts';
 import { MissingElementError } from '#source/errors/missing-element-error';
+import { anyValue, elementsLike } from '#tests/client/scenes/fakes/element-look';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 import {
   pageCanvas,
   pageElement,
+  pageElementLike,
   passTime,
   pressKey,
   showFakePage,
@@ -75,7 +77,7 @@ async function slideEdges(frameCount: number): Promise<ReadonlyArray<number>> {
 }
 
 function lines(): ReadonlyArray<FakeElement> {
-  return pageElement('document-text').querySelectorAll('.old-line');
+  return elementsLike({ data: { line: anyValue } }, pageElement('document-text'));
 }
 
 beforeEach(() => {
@@ -132,7 +134,7 @@ test('jumps to a line and skips the rest', async () => {
 test('opens a person from the text', async () => {
   await openPage();
   pageElement('document-text').fire('click');
-  pageElement('document-original').querySelector('[data-person]')?.fire('click');
+  pageElementLike({ data: { person: anyValue }, inside: 'document-original' }).fire('click');
   await passTime(1000);
   expect(openPerson).toHaveBeenCalledWith('grandfather');
   expect(selectPerson).not.toHaveBeenCalled();

@@ -86,7 +86,7 @@ function memoryRow(memory: Memory, now: Date): DateRow {
 
 function rowHtml({ date, name, note, personId, timeUntil, trust, ...row }: DateRow): string {
   const times = timeUntil.map((part) => `<span>${part}</span>`).join(' ');
-  return `<button class="birthday" type="button" data-go-to-person="${personId}" data-trust="${trust}"><span class="day">${date.getDate()}</span>${row.monogramHtml}<span class="who"><b>${escapedHtml(name)}</b><small>${escapedHtml(note)}</small>${trustHtml(trust)}</span><span class="remaining-time">${times}</span></button>`;
+  return `<button class="birthday" type="button" data-go-to-person="${personId}" data-trust="${trust}"><span class="day">${date.getDate()}</span>${row.monogramHtml}<span class="who"><b>${escapedHtml(name)}</b><small>${escapedHtml(note)}</small>${trustHtml(trust)}</span><span class="remaining-time" data-part="remaining-time">${times}</span></button>`;
 }
 
 function timeUntilDate({ date, remainingDayCount }: Anniversary, now: Date): ReadonlyArray<string> {

@@ -4,13 +4,13 @@ import { viewState } from '#source/client/app/view-state';
 import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { hasMapMoved } from '#source/client/tree/pointer';
-import { openWholePage, personIdsIn, tap } from '#tests/client/app/fakes/whole-page';
 import {
-  controlMatching,
-  controlOf,
-  controlsMatching,
-  pointAt,
-} from '#tests/client/controls/fakes/controls-page';
+  markedPersonIds,
+  openWholePage,
+  personIdsIn,
+  tap,
+} from '#tests/client/app/fakes/whole-page';
+import { controlLike, controlOf, pointAt } from '#tests/client/controls/fakes/controls-page';
 import { FakeElement as PageElement } from '#tests/client/scenes/fakes/fake-element';
 import { placeAt } from '#tests/client/scenes/fakes/place';
 
@@ -20,7 +20,7 @@ function finger(type: string, pointerId: number, left: number, top: number): voi
 }
 
 function cardOf(id: string): FakeElement {
-  return controlMatching(`[data-element="world"] .card[data-id="${id}"]`);
+  return controlLike({ data: { id }, inside: 'world', part: 'card' });
 }
 
 beforeEach(() => {
@@ -126,13 +126,13 @@ test('swallows the click that a tap leaves on the panel', () => {
 });
 
 test('opens the siblings with a tap on their bud', () => {
-  tap(controlMatching('[data-element="world"] [data-bud="siblings:child"]'));
-  expect(personIdsIn('[data-element="world"] .card')).toContain('half');
+  tap(controlLike({ data: { bud: 'siblings:child' }, inside: 'world' }));
+  expect(personIdsIn({ inside: 'world', part: 'card' })).toContain('half');
 });
 
 test('asks for the missing parent with a tap on the empty place', () => {
   openWholePage({ search: '?view=lines' });
-  tap(controlMatching('[data-element="world"] [data-suggest="mother"]'));
+  tap(controlLike({ data: { suggest: 'mother' }, inside: 'world' }));
   expect(controlOf('suggestion-modal').hidden).toBe(true);
   vi.advanceTimersByTime(100);
   expect(controlOf('suggestion-modal').hidden).toBe(false);
@@ -160,14 +160,14 @@ test.each([
 });
 
 test('opens a bud and an empty place with the keyboard', () => {
-  controlMatching('[data-element="world"] [data-bud="siblings:child"]').fire('keydown', {
+  controlLike({ data: { bud: 'siblings:child' }, inside: 'world' }).fire('keydown', {
     key: 'Enter',
   });
-  expect(personIdsIn('[data-element="world"] .card')).toContain('half');
+  expect(personIdsIn({ inside: 'world', part: 'card' })).toContain('half');
   expect(PageElement.focused?.dataset.bud).toBe('siblings:child');
   controlOf('viewport').fire('keydown', { key: 'Enter' });
   openWholePage({ search: '?view=lines' });
-  controlMatching('[data-element="world"] [data-suggest="mother"]').fire('keydown', { key: ' ' });
+  controlLike({ data: { suggest: 'mother' }, inside: 'world' }).fire('keydown', { key: ' ' });
   expect(controlOf('suggestion-modal').hidden).toBe(false);
 });
 
@@ -178,7 +178,7 @@ test('lights the family line of the person under the mouse', () => {
   controlOf('viewport').fire('mouseleave');
   controlOf('viewport').fire('mouseleave');
   expect(cardOf('mother').style.opacity).toBe('1');
-  expect(controlsMatching('[data-element="world"] .card.selected')).toHaveLength(0);
+  expect(markedPersonIds('selected', { inside: 'world', part: 'card' })).toHaveLength(0);
 });
 
 test('lights the person under the mouse right after a drag', () => {

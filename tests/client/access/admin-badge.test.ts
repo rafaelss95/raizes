@@ -6,7 +6,8 @@ import {
   showAdminMarks,
 } from '#source/client/access/admin-badge';
 import { adminBadgeTexts } from '#source/client/texts/access-texts';
-import { controlsMatching, showControlsPage } from '#tests/client/controls/fakes/controls-page';
+import { controlsLike, showControlsPage } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 
 beforeEach(() => {
   showControlsPage();
@@ -18,7 +19,7 @@ test('marks nothing for someone who does not manage the site', () => {
   expect(adminBadgeHtml()).toBe('');
   expect(adminLockHtml()).toBe('');
   expect(
-    controlsMatching('[data-admin-mark]')
+    controlsLike({ data: { adminMark: anyValue } })
       .map(({ textContent }) => textContent)
       .join(''),
   ).toBe('');

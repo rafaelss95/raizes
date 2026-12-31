@@ -15,12 +15,13 @@ import {
 } from '#source/client/texts/birthdays-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
 import { closingPresses } from '#tests/client/controls/fakes/dialog-presses';
+import { elementsLike } from '#tests/client/scenes/fakes/element-look';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 const familyWithBirthdayToday = familyWithPerson('father', { shortBirth: 'n. 04/03/1970' });
@@ -32,11 +33,11 @@ const wait = { days: 2, months: 1 };
 
 function openDates(look: WholePageLook = {}): void {
   openWholePage(look);
-  controlMatching('[data-element="menu"] [data-opens="dates"]').fire('click');
+  controlLike({ data: { opens: 'dates' }, inside: 'menu' }).fire('click');
 }
 
 function pressedFilters(): ReadonlyArray<string | undefined> {
-  return controlsMatching('[data-element="dates-filters"] button').flatMap((button) =>
+  return controlsLike({ inside: 'dates-filters', role: 'button' }).flatMap((button) =>
     button.getAttribute('aria-pressed') === 'true'
       ? [button.dataset.dateGroup ?? button.dataset.dateKind]
       : [],
@@ -45,7 +46,7 @@ function pressedFilters(): ReadonlyArray<string | undefined> {
 
 test('lists the birthdays from today on', () => {
   openDates({ family: familyWithBirthdayToday });
-  const headings = controlsMatching('[data-element="dates-body"] h3').map(
+  const headings = controlsLike({ inside: 'dates-body', role: 'heading' }).map(
     ({ textContent }) => textContent,
   );
   expect(headings).toStrictEqual([
@@ -56,22 +57,24 @@ test('lists the birthdays from today on', () => {
     birthdaysCopy.withoutDate,
   ]);
   expect(controlOf('dates-body').textContent).toContain(turningAgeText(today.age));
-  expect(controlsMatching('[data-element="dates-modal"] .leaf-shower')).toHaveLength(1);
+  expect(controlsLike({ inside: 'dates-modal', part: 'leaf-shower' })).toHaveLength(1);
 });
 
 test('counts how long until a birthday this year', () => {
   openDates({ family: familyWithPerson('father', { shortBirth: 'n. 05/03/1970' }) });
-  expect(controlMatching('[data-go-to-person="father"]').textContent).toContain(
+  expect(controlLike({ data: { goToPerson: 'father' } }).textContent).toContain(
     birthdaysCopy.tomorrow,
   );
   openDates({
     family: familyWithPerson('father', { shortBirth: 'n. 06/04/1970' }),
     isMotionReduced: true,
   });
-  const row = controlMatching('[data-go-to-person="father"]');
-  const times = row.querySelectorAll('.remaining-time span').map(({ textContent }) => textContent);
+  const row = controlLike({ data: { goToPerson: 'father' } });
+  const times = elementsLike({ inside: { part: 'remaining-time' }, tag: 'span' }, row).map(
+    ({ textContent }) => textContent,
+  );
   expect(times).toStrictEqual(timeUntilTexts(wait.months, wait.days));
-  expect(controlsMatching('[data-element="dates-modal"] .leaf-shower')).toHaveLength(0);
+  expect(controlsLike({ inside: 'dates-modal', part: 'leaf-shower' })).toHaveLength(0);
 });
 
 test('announces a birthday of today once a day', () => {
@@ -90,7 +93,9 @@ test('writes the key of a day', () => {
 
 test('goes to the person of a birthday', () => {
   openDates();
-  controlMatching('[data-element="dates-body"] [data-go-to-person="child"] b').fire('click');
+  controlLike({ inside: { data: { goToPerson: 'child' }, inside: 'dates-body' }, tag: 'b' }).fire(
+    'click',
+  );
   expect(controlOf('dates-modal').hidden).toBe(true);
   expect(viewState.selectedId).toBe('child');
 });
@@ -100,13 +105,13 @@ test('filters the dates and keeps the pressed filter', () => {
     family: familyWithPerson('grandfather', { baptism: '04/03/1931', isDeceased: true }),
   });
   controlOf('dates-filters').fire('click');
-  controlMatching('[data-date-kind="baptism"]').fire('click');
+  controlLike({ data: { dateKind: 'baptism' } }).fire('click');
   expect(pressedFilters()).toStrictEqual([DateGroup.ANCESTORS, FactKind.BAPTISM]);
-  controlMatching('[data-date-kind="baptism"]').fire('click');
+  controlLike({ data: { dateKind: 'baptism' } }).fire('click');
   expect(pressedFilters()).toStrictEqual([DateGroup.ANCESTORS]);
-  controlMatching(`[data-date-group="${DateGroup.BIRTHDAYS}"]`).fire('click');
+  controlLike({ data: { dateGroup: DateGroup.BIRTHDAYS } }).fire('click');
   expect(pressedFilters()).toStrictEqual([DateGroup.BIRTHDAYS]);
-  expect(controlsMatching('[data-element="dates-body"] .memory')).toHaveLength(1);
+  expect(controlsLike({ inside: 'dates-body', part: 'memory' })).toHaveLength(1);
 });
 
 test('closes with its button, outside the list and with Escape', () => {

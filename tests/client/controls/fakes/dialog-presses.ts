@@ -1,14 +1,10 @@
-import {
-  controlMatching,
-  controlOf,
-  pressPageKey,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
 
 export function closingPresses(dialogId: string): ReadonlyArray<boolean> {
   const dialog = controlOf(dialogId);
   const presses = [
     (): void => {
-      controlMatching(`[data-element="${dialogId}"] [data-dismiss]`).fire('click');
+      controlLike({ inside: dialogId, part: 'close' }).fire('click');
     },
     (): void => {
       dialog.click();

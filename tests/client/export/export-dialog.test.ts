@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { pageAction } from '#source/client/app/page-actions';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlMatching, controlOf } from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf } from '#tests/client/controls/fakes/controls-page';
 import { sceneFamily } from '#tests/support/scene-family';
 
 function textOf([call]: ReadonlyArray<ReadonlyArray<unknown>>): Promise<string> {
@@ -12,7 +12,7 @@ function textOf([call]: ReadonlyArray<ReadonlyArray<unknown>>): Promise<string> 
 test('offers the tree as a file from the menu', async () => {
   openWholePage();
   const createAddress = vi.spyOn(URL, 'createObjectURL');
-  controlMatching('[data-opens="export"]').fire('click');
+  controlLike({ data: { opens: 'export' } }).fire('click');
   expect(controlOf('export-modal').hidden).toBe(false);
   expect(controlOf('export-contents').textContent).toContain(String(sceneFamily.people.length));
   const name: unknown = expect.stringMatching(/^raizes-arvore-\d{4}-\d\d-\d\d\.ged$/u);
