@@ -61,10 +61,16 @@ export const occupationNames: Readonly<Record<string, string>> = {
   modista: 'Modista',
   sapateiro: 'Sapateiro',
 };
+const plainKinds: Readonly<Record<string, string>> = {
+  'Habilitação de genere': 'processo para ser padre',
+  'Lista nominativa': 'lista de moradores',
+  Proclamas: 'edital de casamento',
+};
 export const recordedFactsTexts = {
   bornAround: ({ age, birthYear, document, place }: AroundBirth): string =>
     `Por volta de ${String(birthYear)}${place == null ? '' : `, natural ${place}`} (${document}, com a idade de ${countedText(age, 'ano', 'anos')})`,
-  fromDocument: (kind: string, year: string): string => `${kind.toLowerCase()} de ${year}`,
+  fromDocument: (kind: string, year: string): string =>
+    `${plainKinds[kind] ?? kind.toLowerCase()} de ${year}`,
   isWork: (label: string): boolean => WORK_LABEL_PATTERN.test(label),
   native: (place: string, document: string): string => `Natural ${place} (${document})`,
   parents: (names: ReadonlyArray<string>, date: string | null): string =>
