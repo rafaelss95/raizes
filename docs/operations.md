@@ -40,6 +40,18 @@ The build fails, and leaves no `dist` behind, in these cases:
 - `data/family.json` is missing or still encrypted. The build can then write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
 - The script or the style of the page, or the script of the book, passes its compressed size in `source/checks/size-rules.ts`.
 
+### Parts that load later
+
+The first screen loads the tree, the person panel, the search, the filters, the menu, the lists of the header, and the notifications. Every other window, the map, and the menu of the long press are in `source/client/app/page-parts.ts`. Each one is a separate script. The page loads them one after the other, in the background, right after the first screen. A guest skips the windows of the family.
+
+A tap that comes before the script waits for it, and the page says so when it takes long. An address that opens a window, or the map, loads its script with the first screen. A new window goes in that list, and never as an import of `page.ts`.
+
+A failure shows a notice with a button. The button asks for the script again. When the script is gone because a new version was published, the page opens the new version at the same window. An open page keeps the scripts that it already loaded, so a publication does not affect it.
+
+`main.ts` waits for those scripts, so no other script may import it. `vite.config.ts` keeps it apart from the rest of the first screen for that reason.
+
+The build fails when the scripts of the first screen, together, pass the limit of `source/checks/size-rules.ts`.
+
 ### Speed limits
 
 `pnpm run check:speed` opens the built page in Chrome as a phone with a processor four times slower. It opens every limb, drags and zooms the tree, and changes the theme, more than once. It fails when the best round passes a limit of `source/checks/speed-rules.ts`. The build job of CI runs it, and skips it when the family file is closed.

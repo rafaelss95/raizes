@@ -47,6 +47,14 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.TREE_3D, isOptionalPerson],
 ]);
 
+export function isFamilyWindow(name: WindowName): boolean {
+  return familyWindows.has(name);
+}
+
+export function windowNamesIn(parameters: URLSearchParams): ReadonlyArray<WindowName> {
+  return [...parameters.keys()].flatMap((key) => names.get(key) ?? []);
+}
+
 export function windowsIn(parameters: URLSearchParams): OpenWindows {
   const windows = new Map<WindowName, string>();
   for (const key of new Set(parameters.keys())) {
@@ -77,9 +85,7 @@ function isOptionalPerson(value: string): boolean {
 }
 
 function isWindowValue(name: WindowName, value: string): boolean {
-  return (
-    !(isGuest() && familyWindows.has(name)) && (checks.get(name)?.(value) ?? value.length === 0)
-  );
+  return !(isGuest() && isFamilyWindow(name)) && (checks.get(name)?.(value) ?? value.length === 0);
 }
 
 type ValueCheck = (value: string) => boolean;

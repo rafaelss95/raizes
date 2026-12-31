@@ -2,6 +2,7 @@ import type { Hypothesis } from '#source/client/family/family-types';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import type { NoteForm } from '#source/client/suggestions/suggestions-markup';
 import { loadRole } from '#source/client/access/access-client';
+import { isAdministrator } from '#source/client/access/admin-badge';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
@@ -93,6 +94,7 @@ const screen: SuggestionsScreen = {
 
 function openSuggestions(id = ''): void {
   screen.answer = null;
+  screen.isReviewer = isAdministrator();
   screen.openId = id;
   screen.tab = SuggestionTab.TO_REVIEW;
   screen.loadNumber += 1;
@@ -102,10 +104,6 @@ function openSuggestions(id = ''): void {
   bodyElement().innerHTML = loadingHtml();
   footElement().replaceChildren();
   load(screen.loadNumber).catch(ignoreFailure);
-}
-
-export function showReviewer(isReviewer: boolean): void {
-  screen.isReviewer = isReviewer;
 }
 
 export function startSuggestions(): void {

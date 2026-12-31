@@ -23,7 +23,6 @@ export type PageActions = {
   chosenSenderName: (form: string) => string;
   clearFanFamily: () => void;
   closeSelects: () => void;
-  closeTimeline: () => void;
   confirmDiscard: (form: string, onDiscard: () => void) => boolean;
   copyPersonLink: (id: string) => void;
   enhanceSelect: (select: HTMLSelectElement, isSearchable: boolean) => void;
@@ -35,6 +34,7 @@ export type PageActions = {
   highlightFanFamilies: () => void;
   isFanFamilyChosen: () => boolean;
   moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
+  openAccess: () => void;
   openBook: () => void;
   openDates: () => void;
   openDiscoveries: (tab?: string) => void;
@@ -59,13 +59,15 @@ export type PageActions = {
   redrawWithMotion: (change: () => void) => void;
   rememberSender: (form: string, author: string) => void;
   render: (shouldRefit: boolean) => void;
+  renderMap: () => void;
   renderPanel: () => void;
   selectPerson: (id: string) => void;
   setRootPerson: (id: string) => void;
   setUpSender: (form: string) => void;
   showHint: () => void;
-  showNotice: (text: string, undo?: NoticeUndo) => void;
+  showNotice: (text: string, undo?: NoticeUndo, undoLabel?: string) => void;
   showOpening: (onClose: () => void) => void;
+  showRoute: (id: string) => void;
   showToast: (text: string) => void;
   switchView: (view: ViewId, isFlightSkipped?: boolean) => void;
   syncControls: () => void;

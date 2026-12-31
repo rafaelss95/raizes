@@ -22,12 +22,24 @@ const HOME_ICON_PATH = '/icons/apple-touch-icon.png';
 const MARKUP_FOLDER = join(CLIENT_FOLDER, 'markup');
 const BACKGROUND_PATTERN = /--background: (?<color>#\w+);/u;
 const PAGE = join(CLIENT_FOLDER, 'index.html');
+const START_FILE = join(CLIENT_FOLDER, 'main.ts');
+const PAGE_PATTERN = /\.(?:css|html)$/u;
+const firstScreenGroup = {
+  name: 'first-screen',
+  tags: ['$initial'],
+  test: (id: string): boolean => id !== START_FILE && !PAGE_PATTERN.test(id),
+} as const;
 
 export default defineConfig({
   build: {
     emptyOutDir: true,
     outDir: fileURLToPath(new URL('dist', import.meta.url)),
-    rolldownOptions: { input: [PAGE, GUEST_PAGE] },
+    rolldownOptions: {
+      input: [PAGE, GUEST_PAGE],
+      output: {
+        codeSplitting: { groups: [{ ...firstScreenGroup, tags: [...firstScreenGroup.tags] }] },
+      },
+    },
     target: 'safari17',
   },
   css: { lightningcss: { drafts: { customMedia: true } }, transformer: 'lightningcss' },

@@ -28,7 +28,6 @@ import { DocumentReader } from '#source/client/scenes/documents/document-reader'
 import {
   PictureState,
   setPictureState,
-  startThumbnails,
   waitForPicture,
 } from '#source/client/scenes/documents/picture-state';
 import { loadedPictures } from '#source/client/scenes/documents/sheet-pictures';
@@ -55,13 +54,6 @@ export function startDocuments(): void {
     open,
   });
   listenToViewer(dialog, open);
-  elementOf('person-panel', HTMLElement).addEventListener('click', (event) => {
-    const id = closestElement(event, '[data-document]')?.dataset.document;
-    if (id != null) {
-      open(id);
-    }
-  });
-  startThumbnails();
 }
 
 function closeDocument(dialog: DocumentDialog): void {

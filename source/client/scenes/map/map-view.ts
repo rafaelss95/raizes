@@ -4,7 +4,7 @@ import type { Point } from '#source/client/motion/curves';
 import type { MapRegion } from '#source/client/scenes/map/map-groups';
 import type { PlaceGroup, ShownPlaces } from '#source/client/scenes/map/map-types';
 import { updateAddress } from '#source/client/app/address';
-import { pageAction } from '#source/client/app/page-actions';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { MapEra, MapSheetKind, viewState } from '#source/client/app/view-state';
 import { changeFilter, resetFilters } from '#source/client/controls/filter-changes';
 import { allBranchIds } from '#source/client/family/branches';
@@ -60,7 +60,10 @@ const eraOrder = [
 ];
 const map: MapContent = { earlierSheets: [], lastTap: null, places: new Map(), regions: [] };
 
-export function renderMap(): void {
+function renderMap(): void {
+  if (!isMapView()) {
+    return;
+  }
   applyReadingLayout();
   map.places = shownPlaces();
   map.regions = mapRegions(map.places);
@@ -70,11 +73,12 @@ export function renderMap(): void {
   measureStage();
 }
 
-export function showRoute(id: string): void {
+function showRoute(id: string): void {
   showSheet({ id, kind: MapSheetKind.ROUTE });
 }
 
 export function startMap(): void {
+  registerPageActions({ renderMap, showRoute });
   forgetCamera();
   Object.assign(map, { earlierSheets: [], lastTap: null });
   const branches = family().branches.map(({ id, name }) => choiceHtml(id, name));

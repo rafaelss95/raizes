@@ -7,7 +7,6 @@ import { family, isKnownPerson, personOf } from '#source/client/family/family-st
 import { firstName } from '#source/client/family/names';
 import { isCanopyView, isReadingView, readingPane } from '#source/client/page/areas';
 import { selectPerson } from '#source/client/panel/person-panel';
-import { showRoute } from '#source/client/scenes/map/map-view';
 import { reachTexts } from '#source/client/texts/controls-texts';
 import { growTo, isPersonInCanopy } from '#source/client/tree/canopy';
 import { keptBuds, restoreBuds } from '#source/client/tree/canopy-store';
@@ -128,7 +127,7 @@ function openInMap(id: string): void {
     viewState.selectedId = null;
     pageAction('renderPanel')();
   }
-  showRoute(id);
+  pageAction('showRoute')(id);
 }
 
 function offerReturn(id: string, before: ViewBefore): void {
