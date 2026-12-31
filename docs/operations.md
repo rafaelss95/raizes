@@ -421,7 +421,7 @@ A document about slavery, prisons, or lawsuits that no item cites appears in a l
 
 The build adds what `record` of the documents can tell, in `source/family-file/recorded-discoveries.ts`: the houses with enslaved people and who moved from one to another, the couple with the most children, the priests of the family, and the names that match the feast of the birth. The guests receive these items, and never `record`.
 
-A case that needs an explanation, such as an arrest, a lawsuit, or a raid, is in `matters` of `record`, with its `kind`, a `text`, and the `placeId` and `year` when they are not those of the document. The build adds the name, the age, the place, the year, and the doubt about who the person is.
+A case that needs an explanation, such as an arrest, a lawsuit, or a raid, is in `matters` of `record`, with its `kind`, a `text`, and the `placeId` and `year` when they are not those of the document. The build adds the name, the age, the place, the year, and the doubt about who the person is. A text of the kind `slavery` joins the house whose owner it names in full.
 
 An item of `discoveries` tells what no document or field can hold, such as a nickname that only a book tells. Its `topic` chooses the tab and the section. The build refuses an item about someone who is alive or not in the tree, one with an unknown document, and a crime or an item about slavery without a person and a document.
 

@@ -77,6 +77,24 @@ test('tells what a document says of slavery without a list of names', () => {
   ]);
 });
 
+test('puts a remark only in the house that it names', () => {
+  const people = [
+    householdHead(),
+    enslaved('2', { name: 'Rosa' }),
+    householdHead('3', 'heir'),
+    enslaved('4', { name: 'Davi', of: '3' }),
+  ];
+  const matters = [{ kind: MatterKind.SLAVERY, text: 'A remark about Bruno Lago.' }];
+  const document = { ...householdList('1820', []), record: { facts: [], matters, people } };
+  const accounts = houseDiscoveries(householdOf([document])).map(({ account }) => account);
+  expect(new Set(accounts)).toStrictEqual(
+    new Set([
+      'Em 1820, o nome escrito é Davi. A remark about Bruno Lago.',
+      'Em 1820, o nome escrito é Rosa.',
+    ]),
+  );
+});
+
 test('writes one, two, or more years', () => {
   expect(
     [['1800'], ['1800', '1802'], ['1800', '1802', '1804']].map((years) => yearsSpan(years)),

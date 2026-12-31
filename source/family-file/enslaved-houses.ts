@@ -134,7 +134,7 @@ function entriesOf(
             doubt: doubtOf(owners),
             ownerIds: treeIdsOf(owners, recorded),
             people: group.map((person) => enslavedPerson(person, recorded)),
-            texts,
+            texts: texts.filter((text) => toldIds(text, ownerIds, recorded).length > 0),
           },
         ];
   });
@@ -145,9 +145,7 @@ function entriesOf(
     {
       document,
       doubt: doubtOf(people),
-      ownerIds: treeIdsOf(people, recorded).filter((id) =>
-        texts.some((text) => text.includes(recorded.byId.get(id)?.name ?? '')),
-      ),
+      ownerIds: toldIds(texts.join(' '), treeIdsOf(people, recorded), recorded),
       people: [],
       texts,
     },
@@ -218,6 +216,14 @@ function peopleSentences(
     return group.length === 0 ? [] : [tell(agedNames(group), group.length)];
   });
   return [house.start(year, people.length), ...told];
+}
+
+function toldIds(
+  text: string,
+  ids: ReadonlyArray<string>,
+  { byId }: RecordedFamily,
+): ReadonlyArray<string> {
+  return ids.filter((id) => text.includes(byId.get(id)?.name ?? ''));
 }
 
 export type EnslavedHouse = { entries: ReadonlyArray<HouseEntry>; ownerIds: ReadonlyArray<string> };
