@@ -223,7 +223,7 @@ A line joins the pages of a part above its name and its page count. A touch on a
 
 The window `?people` lists everyone in the tree by name. Its value holds the filters, separated by commas: a branch, `living` or `deceased`, a level of `LinkLevel`, and `no-date`, `no-document`, or `no-photo`. A guest does not have the filter of what is missing. What a person types in the search does not go into the address.
 
-The filter `?confirmation` of the tree uses the same levels, for the link of each person with the parents. The canopy, the lines, and the fan dim who does not match, and the canopy opens the limbs on the way to who does. The generations and the map leave them out. The family view has no filters. Who has no parents in the tree has no level, and for a guest neither do the living.
+The filter `?confirmation` of the tree uses the same levels, for the link of each person with the parents. The canopy, the lines, and the fan dim who does not match, and the canopy opens the limbs on the way to who does. The generations and the map leave them out. The family view has no filters. Who has no parents in the tree takes the level of `siblingProof`, the same that dashes the card. Without that proof there is no level, and for a guest neither do the living.
 
 ## Photos of people
 

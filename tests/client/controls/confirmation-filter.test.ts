@@ -30,6 +30,12 @@ test.each([
   expect(isInConfirmation(id)).toBe(isMatch);
 });
 
+test('uses the link to a sibling when the parents are not in the tree', () => {
+  setFamily(familyWithPerson('grandfather', { siblingProof: Proof.PROBABLE }));
+  viewState.confirmation = LinkLevel.PROBABLE;
+  expect(isInConfirmation('grandfather')).toBe(true);
+});
+
 test.each(Object.values(LinkLevel))('tells a guest no %s link of the living', (level) => {
   setFamily({ ...familyWithPerson('father', { parentageProof: Proof.PROBABLE }), isGuest: true });
   viewState.confirmation = level;
