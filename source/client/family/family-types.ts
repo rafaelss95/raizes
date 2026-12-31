@@ -4,6 +4,7 @@ export enum DiscoveryTopic {
   DISPUTE = 'dispute',
   KIN = 'kin',
   LIFE = 'life',
+  NICKNAME = 'nickname',
   SLAVERY = 'slavery',
   WORK = 'work',
 }

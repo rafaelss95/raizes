@@ -19,6 +19,7 @@ const caseTopics = [
   DiscoveryTopic.WORK,
   DiscoveryTopic.ABROAD,
   DiscoveryTopic.KIN,
+  DiscoveryTopic.NICKNAME,
   DiscoveryTopic.DISPUTE,
   DiscoveryTopic.CRIME,
 ] as const;

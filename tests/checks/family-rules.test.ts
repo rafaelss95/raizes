@@ -81,6 +81,14 @@ test('refuses a discovery about someone alive or about an unknown document', () 
   ]);
 });
 
+test('accepts the nickname of someone alive in the tree', () => {
+  const topic = DiscoveryTopic.NICKNAME;
+  expect(discoveryProblems({ personIds: ['child'], topic })).toStrictEqual([]);
+  expect(discoveryProblems({ personIds: ['nobody'], topic })).toStrictEqual([
+    'Discovery 1 of the family data is about someone who is not a deceased person of the tree',
+  ]);
+});
+
 test('refuses a crime without a document', () => {
   expect(discoveryProblems({ topic: DiscoveryTopic.CRIME })).toStrictEqual([
     'Discovery 1 of the family data needs a person and a document',
