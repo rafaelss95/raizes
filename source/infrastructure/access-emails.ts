@@ -22,6 +22,7 @@ import { isOwner, ownersOf } from '#source/infrastructure/owners';
 import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
 import { storedKeys } from '#source/infrastructure/stored-keys';
+import { tourKey } from '#source/infrastructure/tour';
 import { forgetVisit, presenceOf } from '#source/infrastructure/visits';
 import { KeyPrefix } from '#source/infrastructure/wire-format';
 
@@ -84,6 +85,7 @@ export async function blockEmail(environment: Environment, text: string): Promis
   await environment.SUGESTOES.delete(`${KeyPrefix.ACCESS_PERSON}${email}`);
   await environment.SUGESTOES.delete(`${KeyPrefix.ADMINISTRATOR}${email}`);
   await environment.SUGESTOES.delete(`${KeyPrefix.EMAIL_NEWS_TOLD}${email}`);
+  await environment.SUGESTOES.delete(tourKey(email));
   await forgetVisit(environment, email);
   return successResponse({ email });
 }

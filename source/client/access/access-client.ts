@@ -30,6 +30,7 @@ export async function loadVisitor(): Promise<Visitor> {
   const seconds = isRefused ? 0 : valueAt(body, 'sessionSeconds');
   return {
     isAnswered: isRefused || body != null,
+    isNew: valueAt(body, 'hasSeenTour') === false,
     linkedPersonId: textOrNull(valueAt(body, 'personId')),
     sessionSeconds: typeof seconds === 'number' ? seconds : null,
   };
@@ -135,6 +136,7 @@ type TermAnswer = { expiresAt: string | null; failure: string | null };
 
 export type Visitor = {
   isAnswered: boolean;
+  isNew: boolean;
   linkedPersonId: string | null;
   sessionSeconds: number | null;
 };

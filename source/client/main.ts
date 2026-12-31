@@ -28,6 +28,6 @@ const [{ linkedPersonId }, loadedChanges, photos, documents, updates] = await Pr
   loadParts(firstScreenParts(location.search)),
 ]);
 setPhotos(photos);
-startPage({ documents, linkedPersonId, loaded: loadedChanges, updates });
+startPage({ documents, linkedPersonId, loaded: loadedChanges, updates, visitor });
 startPresence();
 await loadPartsInTurn(isGuestPage() ? guestParts() : pageParts, OTHER_PARTS_DELAY_IN_MILLISECONDS);

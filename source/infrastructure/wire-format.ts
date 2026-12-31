@@ -15,6 +15,7 @@ export enum KeyPrefix {
   RESEARCH_FIND = 'research-find:',
   SUGGESTION = 'sugestao:',
   SUGGESTION_EVENT = 'suggestion-event:',
+  TOUR = 'tour-seen:',
   TREE_CHANGE = 'tree-change:',
 }
 
@@ -80,6 +81,7 @@ export const RECORD_PATH_PATTERN =
 export const RESEARCH_PATH = '/api/research';
 export const START_ANSWERS_ELEMENT = 'start-answers';
 export const SUGGESTIONS_PATH = '/api/sugestoes';
+export const TOUR_PATH = '/api/tour';
 export const TREE_CHANGES_PATH = '/api/tree-changes';
 export const TREE_HISTORY_PATH = '/api/tree-history';
 export const UPDATES_PATH = '/api/updates';

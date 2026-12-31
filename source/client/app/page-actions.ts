@@ -58,6 +58,7 @@ export type PageActions = {
   openSuggestion: (personId: string | null) => void;
   openSuggestions: (id?: string) => void;
   openTimeline: () => void;
+  openTour: () => void;
   openTree3D: (id: string | null) => void;
   redrawWithMotion: (change: () => void) => void;
   rememberSender: (form: string, author: string) => void;

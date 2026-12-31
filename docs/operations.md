@@ -158,6 +158,12 @@ A date is proven when `baptismProof`, `birthProof`, `deathProof`, or `marriagePr
 
 The window, the filters, and the list keep their size and place with every filter, so nothing moves under the finger.
 
+## The tour of the first visit
+
+`source/client/tour` darkens the page and lights one place at a time: the card of the visitor, a relative, and the button that suggests or edits. A visitor whose tree is not their own starts at the search instead, and a guest gets no step about suggestions. Each step names its element in `tour-steps.ts`, and the light follows that element on every frame, so a change of layout needs no change there.
+
+The tour opens by itself once for each e-mail, after the opening film, and never over an address that opens a window or a person. `POST /api/tour` stores that under `tour-seen:` in Workers KV, and the device remembers it too. The menu opens the tour again, and so does `?tour`. Its script and its style load apart from the first screen.
+
 ## Finding the way in the tree
 
 The views that draw the tree with cards or lines share these parts. None of them writes anything in the address.
@@ -337,7 +343,7 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `dates`, `export`, `history`, `notifications`, and `timeline`.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `dates`, `export`, `history`, `notifications`, `timeline`, and `tour`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 

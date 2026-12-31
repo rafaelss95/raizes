@@ -22,6 +22,14 @@ const map: LazyPart = {
 };
 const windowParts = [
   {
+    actions: ['openTour'],
+    load: async (): Promise<StartPart> => {
+      const { startTour } = await import('#source/client/tour/tour');
+      return startTour;
+    },
+    windowName: WindowName.TOUR,
+  },
+  {
     actions: ['openPeople'],
     load: async (): Promise<StartPart> => {
       const { startPeople } = await import('#source/client/people/people-dialog');

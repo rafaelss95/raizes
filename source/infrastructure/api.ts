@@ -43,6 +43,7 @@ import {
   receiveSuggestion,
   reviewSuggestion,
 } from '#source/infrastructure/suggestions';
+import { hasSeenTour, markTour } from '#source/infrastructure/tour';
 import {
   listTreeChanges,
   listTreeHistory,
@@ -61,6 +62,7 @@ import {
   RECORD_PATH_PATTERN,
   RESEARCH_PATH,
   SUGGESTIONS_PATH,
+  TOUR_PATH,
   TREE_CHANGES_PATH,
   TREE_HISTORY_PATH,
   UPDATES_PATH,
@@ -82,8 +84,14 @@ export async function handleApiRequest(
   if (route === `GET ${ACCESS_PATH}`) {
     await recordVisit(environment, person);
   }
+  if (route === `POST ${TOUR_PATH}`) {
+    return markTour(environment, email);
+  }
   if (isGuestKind(kind)) {
-    return handleGuest(request, pathname, signedInAt);
+    return handleGuest(request, pathname, {
+      hasSeenTour: await hasSeenTour(environment, email),
+      sessionSeconds: guestSessionSeconds(signedInAt),
+    });
   }
   switch (route) {
     case `GET ${ACCESS_PATH}`:
@@ -171,13 +179,13 @@ function handleEmailNews(
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
 
-function handleGuest(request: Request, pathname: string, signedInAt: number): Response {
+function handleGuest(request: Request, pathname: string, state: GuestState): Response {
   if (request.method === 'GET' && pathname === ACCESS_PATH) {
     return successResponse({
       canManageAccess: false,
       kind: AccessKind.GUEST,
       personId: null,
-      sessionSeconds: guestSessionSeconds(signedInAt),
+      ...state,
     });
   }
   throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.guestRefused);
@@ -294,6 +302,7 @@ async function showRole(
   const canManageAccess = isOwner(environment, email);
   return successResponse({
     canManageAccess,
+    hasSeenTour: await hasSeenTour(environment, email),
     isAdministrator: canManageAccess || (await isBranchAdministrator(environment, email)),
     isSoleAdministrator: canManageAccess && (await isOwnerAlone(environment)),
     kind,
@@ -304,5 +313,7 @@ async function showRole(
 type AccessRole = { kind: AccessKind };
 
 export type AllowedPerson = AccessRole & SignedVisitor;
+
+type GuestState = { hasSeenTour: boolean; sessionSeconds: number };
 
 type TreeRoute = { administrator: Administrator; id: string; route: string };

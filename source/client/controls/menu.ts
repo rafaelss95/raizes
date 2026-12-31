@@ -111,6 +111,12 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'tour',
+    (): void => {
+      pageAction('openTour')();
+    },
+  ],
+  [
     'tree3D',
     (): void => {
       pageAction('openTree3D')(null);

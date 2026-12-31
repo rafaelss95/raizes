@@ -15,6 +15,14 @@ const noticeCountdown = new Countdown();
 const toastCountdown = new Countdown();
 let undoAction: NoticeUndo | null = null;
 
+export function hideHint(): void {
+  const hint = elementOf('hint', HTMLElement);
+  if (hint.classList.contains(VISIBLE_CLASS)) {
+    hint.classList.remove(VISIBLE_CLASS);
+    storeText(StorageKey.HINT, HINT_SEEN);
+  }
+}
+
 export function showHint(): void {
   if (storedText(StorageKey.HINT) == null) {
     elementOf('hint', HTMLElement).classList.add(VISIBLE_CLASS);
@@ -50,13 +58,7 @@ export function showToast(text: string): void {
 }
 
 export function startHint(): void {
-  const hint = elementOf('hint', HTMLElement);
-  elementOf('viewport', HTMLElement).addEventListener('pointerdown', () => {
-    if (hint.classList.contains(VISIBLE_CLASS)) {
-      hint.classList.remove(VISIBLE_CLASS);
-      storeText(StorageKey.HINT, HINT_SEEN);
-    }
-  });
+  elementOf('viewport', HTMLElement).addEventListener('pointerdown', hideHint);
 }
 
 export function startNotice(): void {

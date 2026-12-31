@@ -24,6 +24,7 @@ export enum WindowName {
   SUGGESTION = 'suggestion',
   SUGGESTIONS = 'suggestions',
   TIMELINE = 'timeline',
+  TOUR = 'tour',
   TREE_3D = 'tree-3d',
   VIEW_AS = 'view-as',
 }
