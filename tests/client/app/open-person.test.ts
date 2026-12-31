@@ -53,7 +53,10 @@ test('changes the start person to reach someone from another family', () => {
 test('keeps the filters when a person has no card on the tree', () => {
   const family = familyWithLooseCompanion();
   openWholePage({ family });
+  openPerson('half');
+  const cardIds = personIdsIn('[data-element="world"] .card');
   openPerson('companion');
+  expect(personIdsIn('[data-element="world"] .card')).toStrictEqual(cardIds);
   expect(viewState).toMatchObject({
     reach: Reach.DIRECT,
     rootId: 'child',
