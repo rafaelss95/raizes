@@ -65,7 +65,6 @@ export function guestFamily(family: Family): Family {
     description: family.description,
     documents,
     hypotheses: openHypotheses(family.hypotheses, closedAddresses, isPrivate),
-    indexedRecordYear: family.indexedRecordYear,
     isGuest: true,
     mapAreas: family.mapAreas,
     mapReferences: family.mapReferences,

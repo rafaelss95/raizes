@@ -1,4 +1,3 @@
-import type { GenderWords } from '#source/client/family/relatives';
 import {
   ancestorDepths,
   ancestorDepthsWithSiblings,
@@ -6,7 +5,12 @@ import {
   descendantDepths,
   parentIds,
 } from '#source/client/family/relatives';
-import { ancestorWords, descendantWords } from '#source/client/texts/generation-words';
+import {
+  ancestorWords,
+  auntWords,
+  descendantWords,
+  nephewWords,
+} from '#source/client/texts/generation-words';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 
 const COUSIN_GENERATION_COUNT = 2;
@@ -60,15 +64,6 @@ function ancestorRelation(rootId: string, id: string): BloodRelation | null {
     kind: depth === 1 ? BloodKind.PARENT : BloodKind.OTHER,
     label: byGender(id, ancestorWords(depth)),
   };
-}
-
-function auntLabel(id: string, words: ReadonlyArray<GenderWords>, degree: number): string {
-  const known = words[degree - 1];
-  const [first] = words;
-  if (known != null || first == null) {
-    return known == null ? '' : byGender(id, known);
-  }
-  return kinshipCopy.distantAunt(byGender(id, first), degree);
 }
 
 function closestMeeting(rootId: string, id: string): Meeting | null {
@@ -127,10 +122,10 @@ function sideRelation(rootId: string, id: string): BloodRelation | null {
     return { kind: BloodKind.SIBLING, label: byGender(id, words) };
   }
   if (down === 1) {
-    return { kind: BloodKind.OTHER, label: auntLabel(id, kinshipCopy.aunts, up - 1) };
+    return { kind: BloodKind.OTHER, label: byGender(id, auntWords(up - 1)) };
   }
   if (up === 1) {
-    return { kind: BloodKind.OTHER, label: auntLabel(id, kinshipCopy.nephews, down - 1) };
+    return { kind: BloodKind.OTHER, label: byGender(id, nephewWords(down - 1)) };
   }
   return { kind: BloodKind.OTHER, label: cousinLabel(id, meeting) };
 }
