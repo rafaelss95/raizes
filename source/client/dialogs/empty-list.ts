@@ -27,7 +27,7 @@ const drawingPaths = {
 } satisfies Record<EmptyDrawing, string>;
 
 export function emptyListHtml({ action = '', drawing, hint, title }: EmptyList): string {
-  return `<div class="empty-list">${sprigHtml(drawingPaths[drawing])}<b>${escapedHtml(title)}</b><p>${escapedHtml(hint)}</p>${action}</div>`;
+  return `<div class="empty-list">${sprigHtml(drawingPaths[drawing])}<b class="empty-title">${escapedHtml(title)}</b><p class="empty-hint">${escapedHtml(hint)}</p>${action}</div>`;
 }
 
 export type EmptyList = { action?: string; drawing: EmptyDrawing; hint: string; title: string };

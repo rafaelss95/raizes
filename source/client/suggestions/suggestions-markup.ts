@@ -36,7 +36,7 @@ export enum SuggestionTab {
 export const BACK_ICON =
   '<svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M15 5l-7 7 7 7"/></svg>';
 export const CLIP_ICON =
-  '<svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="15"><path d="M20 11.500l-8.300 8.300a5 5 0 0 1-7-7l8.800-8.800a3.300 3.300 0 0 1 4.700 4.700l-8.800 8.700a1.600 1.600 0 0 1-2.300-2.300l8-8"/></svg>';
+  '<svg aria-hidden="true" class="clip-icon" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="15"><path d="M20 11.500l-8.300 8.300a5 5 0 0 1-7-7l8.800-8.800a3.300 3.300 0 0 1 4.700 4.700l-8.800 8.700a1.600 1.600 0 0 1-2.300-2.300l8-8"/></svg>';
 const NOTE_LENGTH = 1000;
 const tabByStatus = {
   [SuggestionStatus.ADDED]: SuggestionTab.RESOLVED,
@@ -83,7 +83,7 @@ export function backTitleHtml(): string {
 export function detailHtml(suggestion: FamilySuggestion, isReviewer: boolean): string {
   const { actionText, authorName, createdAt, documentPart, events, files, message, status } =
     suggestion;
-  const author = `<div class="suggestion-author">${avatarHtml(authorName)}<div><b>${escapedHtml(authorName)}</b><small>${fullMomentText(createdAt) ?? ''}</small></div></div>`;
+  const author = `<div class="suggestion-author">${avatarHtml(authorName)}<div><b>${escapedHtml(authorName)}</b><small class="suggestion-moment">${fullMomentText(createdAt) ?? ''}</small></div></div>`;
   const action =
     actionText == null ? '' : `<p class="suggestion-action">${escapedHtml(actionText)}</p>`;
   const sentFiles = files.map((file) => (isReviewer ? fileHtml(file) : fileNameHtml(file)));
@@ -195,8 +195,9 @@ function avatarHtml(name: string): string {
 }
 
 function eventHtml({ createdAt, kind, message }: ShownEvent): string {
-  const text = message.length === 0 ? '' : `<p>${escapedHtml(message)}</p>`;
-  return `<li><b>${eventText(kind)}</b> <time datetime="${escapedHtml(createdAt)}">${fullMomentText(createdAt) ?? ''}</time>${text}</li>`;
+  const text =
+    message.length === 0 ? '' : `<p class="suggestion-event-text">${escapedHtml(message)}</p>`;
+  return `<li class="suggestion-event"><b>${eventText(kind)}</b> <time class="suggestion-event-time" datetime="${escapedHtml(createdAt)}">${fullMomentText(createdAt) ?? ''}</time>${text}</li>`;
 }
 
 function factLines(person: Person): ReadonlyArray<string> {
@@ -217,7 +218,9 @@ function factLines(person: Person): ReadonlyArray<string> {
 export function fileHtml(file: SentFile): string {
   const { id, kind, name } = file;
   const address = `${ATTACHMENTS_PATH}/${encodeURIComponent(id)}`;
-  const picture = isImageKind(kind) ? `<img alt="" loading="lazy" src="${address}" />` : '';
+  const picture = isImageKind(kind)
+    ? `<img alt="" class="suggestion-picture" loading="lazy" src="${address}" />`
+    : '';
   return `<a aria-label="${escapedHtml(openFileText(name))}" class="suggestion-file" data-file="${escapedHtml(name)}" href="${address}">${picture}${fileNameHtml(file)}</a>`;
 }
 
@@ -241,11 +244,11 @@ function rowHtml(suggestion: FamilySuggestion, isReviewer: boolean, now: Date): 
     ? `<span class="suggestion-status" data-status="${status}">${statusText(status, isReviewer)}</span>`
     : '';
   const [title, detail] = isReviewer ? [authorName, subject] : [subject, ''];
-  return `<li><button class="suggestion-row" data-suggestion="${escapedHtml(id)}" type="button">${avatarHtml(title)}<span><b>${escapedHtml(title)}</b>${detail.length === 0 ? '' : `<small>${escapedHtml(detail)}</small>`}<span class="suggestion-extract">${escapedHtml(message)}</span>${clip}${state}</span><time datetime="${escapedHtml(createdAt)}">${shortMomentText(createdAt, now) ?? ''}</time></button></li>`;
+  return `<li class="suggestion-item"><button class="suggestion-row" data-suggestion="${escapedHtml(id)}" type="button">${avatarHtml(title)}<span><b class="suggestion-title">${escapedHtml(title)}</b>${detail.length === 0 ? '' : `<small class="suggestion-detail">${escapedHtml(detail)}</small>`}<span class="suggestion-extract">${escapedHtml(message)}</span>${clip}${state}</span><time class="suggestion-time" datetime="${escapedHtml(createdAt)}">${shortMomentText(createdAt, now) ?? ''}</time></button></li>`;
 }
 
 function sectionHtml(title: string, html: string): string {
-  return `<section class="suggestion-section"><h3>${title}</h3>${html}</section>`;
+  return `<section class="suggestion-section"><h3 class="suggestion-section-title">${title}</h3>${html}</section>`;
 }
 
 function subjectHtml(suggestion: FamilySuggestion): string {

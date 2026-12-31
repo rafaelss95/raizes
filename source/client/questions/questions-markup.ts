@@ -34,7 +34,7 @@ export function backButtonHtml(title: string): string {
 }
 
 export function findFormHtml(): string {
-  return `<form class="sheet-foot" data-element="find-form" novalidate><label class="file-choice">${CLIP_ICON}<span data-element="find-file-names">${questionsTexts.attach}</span><input accept="image/*,application/pdf" data-element="find-files" multiple type="file" /></label><label for="find-note">${questionsTexts.noteLabel}</label><textarea aria-describedby="find-hint" class="ui-textarea" data-element="find-note" id="find-note" maxlength="${String(MAXIMUM_NOTE_LENGTH)}" placeholder="${questionsTexts.noteExample(EXAMPLE_BOOK, EXAMPLE_SHEET)}"></textarea><p aria-live="polite" class="hint" data-element="find-hint" id="find-hint">${questionsTexts.findHint}</p><button class="button" data-cancel type="button">${questionsTexts.cancel}</button><button class="button primary" data-element="find-send" type="submit">${questionsTexts.send}</button></form>`;
+  return `<form class="sheet-foot" data-element="find-form" novalidate><label class="file-choice">${CLIP_ICON}<span data-element="find-file-names">${questionsTexts.attach}</span><input accept="image/*,application/pdf" class="file-choice-input" data-element="find-files" multiple type="file" /></label><label for="find-note">${questionsTexts.noteLabel}</label><textarea aria-describedby="find-hint" class="ui-textarea" data-element="find-note" id="find-note" maxlength="${String(MAXIMUM_NOTE_LENGTH)}" placeholder="${questionsTexts.noteExample(EXAMPLE_BOOK, EXAMPLE_SHEET)}"></textarea><p aria-live="polite" class="hint" data-element="find-hint" id="find-hint">${questionsTexts.findHint}</p><button class="button" data-cancel type="button">${questionsTexts.cancel}</button><button class="button primary" data-element="find-send" type="submit">${questionsTexts.send}</button></form>`;
 }
 
 export function listTitleHtml(): string {
@@ -67,7 +67,7 @@ export function questionHtml(question: Question): string {
       questionsTexts.known,
       facts.length === 0
         ? ''
-        : `<dl class="question-facts">${facts.map(({ label, text }) => `<div><dt>${label}</dt><dd>${escapedHtml(text)}</dd></div>`).join('')}</dl>`,
+        : `<dl class="question-facts">${facts.map(({ label, text }) => `<div class="question-fact"><dt class="question-fact-label">${label}</dt><dd>${escapedHtml(text)}</dd></div>`).join('')}</dl>`,
     ),
     sectionHtml(
       questionsTexts.hypotheses,
@@ -118,7 +118,7 @@ export function questionListHtml(
       const listed = questions.filter((question) => question.section === section);
       return listed.length === 0
         ? ''
-        : `<section class="question-section"><h3>${sectionTexts[section]} <small>${String(listed.length)}</small></h3>${rowsHtml(listed)}</section>`;
+        : `<section class="question-section"><h3 class="question-section-title">${sectionTexts[section]} <small class="question-count">${String(listed.length)}</small></h3>${rowsHtml(listed)}</section>`;
     })
     .join('');
 }
@@ -166,8 +166,9 @@ function countIn(questions: ReadonlyArray<Question>, section: QuestionSection): 
 }
 
 function findHtml({ createdAt, files, message }: Find): string {
-  const text = message.length === 0 ? '' : `<p>${escapedHtml(message)}</p>`;
-  return `<li><time datetime="${escapedHtml(createdAt)}">${fullMomentText(createdAt) ?? ''}</time>${text}${files.map((file) => fileHtml(file)).join('')}</li>`;
+  const text =
+    message.length === 0 ? '' : `<p class="suggestion-event-text">${escapedHtml(message)}</p>`;
+  return `<li class="suggestion-event"><time class="suggestion-event-time" datetime="${escapedHtml(createdAt)}">${fullMomentText(createdAt) ?? ''}</time>${text}${files.map((file) => fileHtml(file)).join('')}</li>`;
 }
 
 function findsHtml(finds: ReadonlyArray<Find>): string {
@@ -209,8 +210,10 @@ function rowHtml(question: Question, status: string): string {
       : hypothesisCountText(hypotheses.length),
   ].filter((text) => text.length > 0);
   const color = person == null ? 'var(--neutral)' : familySideColor(person.id);
-  const small = details.map((text) => `<small>${escapedHtml(text)}</small>`).join('');
-  return `<li><button class="suggestion-row" data-question-id="${escapedHtml(id)}" type="button"><span aria-hidden="true" class="question-letters" style="--color:${color}">${person == null ? '?' : escapedHtml(initials(person.name))}</span><span><b>${escapedHtml(title)}</b>${small}${status}</span></button></li>`;
+  const small = details
+    .map((text) => `<small class="suggestion-detail">${escapedHtml(text)}</small>`)
+    .join('');
+  return `<li class="suggestion-item"><button class="suggestion-row" data-question-id="${escapedHtml(id)}" type="button"><span aria-hidden="true" class="question-letters" style="--color:${color}">${person == null ? '?' : escapedHtml(initials(person.name))}</span><span><b class="suggestion-title">${escapedHtml(title)}</b>${small}${status}</span></button></li>`;
 }
 
 function routesHtml(question: Question, searchHint: string | undefined): string {
@@ -233,16 +236,16 @@ function rowsHtml(questions: ReadonlyArray<Question>): string {
 function sectionHtml(title: string, html: string): string {
   return html.length === 0
     ? ''
-    : `<section class="suggestion-section"><h3>${title}</h3>${html}</section>`;
+    : `<section class="suggestion-section"><h3 class="suggestion-section-title">${title}</h3>${html}</section>`;
 }
 
 function stepHtml(isDone: boolean, label: string, detail: string): string {
-  const small = detail.length === 0 ? '' : `<small>${detail}</small>`;
-  return `<li data-done="${String(isDone)}"><span>${label}${small}</span></li>`;
+  const small = detail.length === 0 ? '' : `<small class="find-step-detail">${detail}</small>`;
+  return `<li class="find-step" data-done="${String(isDone)}"><span>${label}${small}</span></li>`;
 }
 
 function textListHtml(texts: ReadonlyArray<string>): string {
   return texts.length === 0
     ? ''
-    : `<ul class="question-texts">${texts.map((text) => `<li>${escapedHtml(text)}</li>`).join('')}</ul>`;
+    : `<ul class="question-texts">${texts.map((text) => `<li class="question-text">${escapedHtml(text)}</li>`).join('')}</ul>`;
 }

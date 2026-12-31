@@ -43,7 +43,7 @@ function cardHtml(card: DiscoveryCard): string {
   const html = [
     label.length === 0 ? '' : `<em>${escapedHtml(label)}</em>`,
     `<b>${escapedHtml(title)}</b>`,
-    text.length === 0 ? '' : `<small>${escapedHtml(text)}</small>`,
+    text.length === 0 ? '' : `<small class="discovery-text">${escapedHtml(text)}</small>`,
     warningsHtml(card),
     linksHtml(card),
   ];

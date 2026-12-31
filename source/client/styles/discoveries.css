@@ -4,7 +4,7 @@
 }
 
 .discovery .date-trust,
-.discovery small {
+.discovery .discovery-text {
   padding-top: var(--space-4);
 }
 

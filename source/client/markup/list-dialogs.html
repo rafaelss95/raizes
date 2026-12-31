@@ -437,9 +437,9 @@
       </button>
     </div>
     <div class="dialog-body">
-      <p data-element="start-text"></p>
+      <p class="start-text" data-element="start-text"></p>
       <div data-element="start-viewer">
-        <p data-element="start-viewer-text"></p>
+        <p class="start-text" data-element="start-viewer-text"></p>
         <button class="change-name" data-element="start-correction" type="button">
           {page.wrongViewer}
         </button>
@@ -1066,14 +1066,15 @@
       <label class="switch-choice">
         <input
           aria-describedby="calendar-memories-hint"
+          class="switch"
           data-element="calendar-memories"
           disabled
           role="switch"
           type="checkbox"
         />
         <span class="switch-text">
-          <b>{page.calendarMemories}</b>
-          <small id="calendar-memories-hint">{page.calendarMemoriesHint}</small>
+          <b class="switch-title">{page.calendarMemories}</b>
+          <small class="switch-hint" id="calendar-memories-hint">{page.calendarMemoriesHint}</small>
         </span>
       </label>
     </div>

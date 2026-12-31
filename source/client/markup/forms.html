@@ -76,7 +76,7 @@
             /></svg
           ><span>{page.attach}</span></button
         ><span class="small">{page.attachHint}</span>
-        <ul data-element="suggestion-attachments"></ul>
+        <ul class="attachment-list" data-element="suggestion-attachments"></ul>
       </div>
       <button class="change-name" data-element="suggestion-change-name" hidden type="button">
         {page.changeName}
@@ -108,7 +108,7 @@
     <div class="dialog-head modal-head"><h2 id="hypothesis-title">{page.reviewHypothesis}</h2></div>
     <div class="hypothesis-summary" data-element="hypothesis-summary">
       <span class="hypothesis-branch" data-element="hypothesis-branch"></span
-      ><strong data-element="hypothesis-name"></strong
+      ><strong class="hypothesis-name" data-element="hypothesis-name"></strong
       ><span class="hypothesis-meaning" data-element="hypothesis-meaning"></span>
     </div>
     <p class="hint">{page.reviewBefore} {family.reviewerName} {page.reviewAfter}</p>

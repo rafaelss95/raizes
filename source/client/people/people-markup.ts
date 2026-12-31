@@ -51,7 +51,7 @@ export function peopleListHtml(people: ReadonlyArray<Person>, canInvite: boolean
   }
   const sections = [...groupedBy(people, ({ name }) => initialOf(name))].map(
     ([initial, listed]) =>
-      `<section class="question-section"><h3>${escapedHtml(initial)}</h3><ul class="suggestion-rows">${listed.map((person) => rowHtml(person)).join('')}</ul></section>`,
+      `<section class="question-section"><h3 class="question-section-title">${escapedHtml(initial)}</h3><ul class="suggestion-rows">${listed.map((person) => rowHtml(person)).join('')}</ul></section>`,
   );
   return `${canInvite ? invitationHtml() : ''}${sections.join('')}`;
 }
@@ -77,8 +77,9 @@ function optionsOf<T extends string>(
 function rowHtml(person: Person): string {
   const { id, name } = person;
   const role = roleInList(id);
-  const roleHtml = role.length === 0 ? '' : `<small>${escapedHtml(role)}</small>`;
-  return `<li><button class="people-row suggestion-row" data-person="${id}" type="button">${monogramHtml(id)}<span class="who"><b>${escapedHtml(name)}</b>${roleHtml}<small>${withCrossIcon(cardYears(person))}</small></span></button></li>`;
+  const roleHtml =
+    role.length === 0 ? '' : `<small class="suggestion-detail">${escapedHtml(role)}</small>`;
+  return `<li class="suggestion-item"><button class="people-row suggestion-row" data-person="${id}" type="button">${monogramHtml(id)}<span class="who"><b class="suggestion-title">${escapedHtml(name)}</b>${roleHtml}<small class="suggestion-detail">${withCrossIcon(cardYears(person))}</small></span></button></li>`;
 }
 
 function selectHtml(

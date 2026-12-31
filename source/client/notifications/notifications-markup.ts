@@ -59,9 +59,10 @@ function itemHtml(notification: ShownNotification, now: Date): string {
   const safeTitle = escapedHtml(title);
   const heading =
     target == null
-      ? `<b>${safeTitle}</b>`
+      ? `<b class="notification-title">${safeTitle}</b>`
       : `<button class="notification-link" data-open-notification="${safeId}" type="button">${safeTitle}</button>`;
-  const text = detail.length === 0 ? '' : `<p>${escapedHtml(detail)}</p>`;
+  const text =
+    detail.length === 0 ? '' : `<p class="notification-detail">${escapedHtml(detail)}</p>`;
   const label = escapedHtml(readButtonText(isRead, title));
-  return `<li class="notification" data-read="${String(isRead)}"><span class="notification-icon">${iconHtml(iconPath(notification))}</span><div class="notification-text">${heading}${text}<time datetime="${escapedHtml(createdAt)}">${shortMomentText(createdAt, now)}</time></div><button aria-label="${label}" class="button button-icon notification-mark" data-mark="${safeId}" type="button">${iconHtml(isRead ? UNREAD_PATH : CHECK_PATH)}</button></li>`;
+  return `<li class="notification" data-read="${String(isRead)}"><span class="notification-icon">${iconHtml(iconPath(notification))}</span><div class="notification-text">${heading}${text}<time class="notification-time" datetime="${escapedHtml(createdAt)}">${shortMomentText(createdAt, now)}</time></div><button aria-label="${label}" class="button button-icon notification-mark" data-mark="${safeId}" type="button">${iconHtml(isRead ? UNREAD_PATH : CHECK_PATH)}</button></li>`;
 }

@@ -27,11 +27,11 @@ export function checkboxHtml(
   attributes = '',
   isChecked = false,
 ): string {
-  return `<label class="edit-check" ${attributes}><input data-element="${name}" type="checkbox"${isChecked ? ' checked' : ''} /><span>${label}</span></label>`;
+  return `<label class="edit-check" ${attributes}><input class="edit-check-input" data-element="${name}" type="checkbox"${isChecked ? ' checked' : ''} /><span>${label}</span></label>`;
 }
 
 export function detailsHtml({ fieldsHtml, heading, isOpen, shown }: Details): string {
-  return `<details class="edit-fact"${isOpen ? ' open' : ''}><summary><b>${heading}</b><small>${escapedHtml(shown || treeChangesTexts.emptyValue)}</small><svg aria-hidden="true" class="edit-chevron" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M6 9l6 6 6-6"/></svg></summary>${fieldsHtml}</details>`;
+  return `<details class="edit-fact"${isOpen ? ' open' : ''}><summary class="edit-fact-summary"><b>${heading}</b><small class="edit-fact-value">${escapedHtml(shown || treeChangesTexts.emptyValue)}</small><svg aria-hidden="true" class="edit-chevron" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M6 9l6 6 6-6"/></svg></summary>${fieldsHtml}</details>`;
 }
 
 export function factFieldsHtml(field: FactField, fact: WrittenFact, isOpen: boolean): string {

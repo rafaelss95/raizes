@@ -91,8 +91,10 @@ export function editTitleHtml(name: string | null, suggestion: FamilySuggestion 
 function suggestionHtml(suggestion: FamilySuggestion | null): string {
   const files = suggestion?.files ?? [];
   const attachments =
-    files.length === 0 ? '' : `<p class="hint">${treeChangesTexts.attachmentsStay}</p>`;
+    files.length === 0
+      ? ''
+      : `<p class="edit-suggestion-text hint">${treeChangesTexts.attachmentsStay}</p>`;
   return suggestion == null
     ? ''
-    : `<div class="edit-suggestion"><b>${escapedHtml(suggestion.authorName)}</b><p>${escapedHtml(suggestion.message)}</p>${attachments}</div>`;
+    : `<div class="edit-suggestion"><b>${escapedHtml(suggestion.authorName)}</b><p class="edit-suggestion-text">${escapedHtml(suggestion.message)}</p>${attachments}</div>`;
 }

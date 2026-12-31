@@ -26,5 +26,5 @@ function rowHtml(failure: ListedFailure, now: Date): string {
   const id = escapedHtml(failure.id);
   const lines = failureLines(failure).map((line) => `<li>${escapedHtml(line)}</li>`);
   const summary = failureSummary(failure, shortMomentText(failure.lastAt, now) ?? '');
-  return `<li><b>${escapedHtml(screenText(failure.screen))}</b><small>${escapedHtml(summary)}</small><details data-details="${id}"><summary>${failuresTexts.details}</summary><ul>${lines.join('')}</ul></details><div class="failure-foot"><button class="button" data-copy="${id}" type="button">${failuresTexts.copy}</button><button aria-label="${escapedHtml(removeLabel(failure))}" class="button" data-remove="${id}" type="button">${failuresTexts.remove}</button></div></li>`;
+  return `<li class="failure"><b>${escapedHtml(screenText(failure.screen))}</b><small class="failure-summary">${escapedHtml(summary)}</small><details class="failure-details" data-details="${id}"><summary class="failure-toggle">${failuresTexts.details}</summary><ul class="failure-lines">${lines.join('')}</ul></details><div class="failure-foot"><button class="button" data-copy="${id}" type="button">${failuresTexts.copy}</button><button aria-label="${escapedHtml(removeLabel(failure))}" class="button" data-remove="${id}" type="button">${failuresTexts.remove}</button></div></li>`;
 }

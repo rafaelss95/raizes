@@ -63,7 +63,7 @@ function rowHtml(copy: StoredCopy, isAsked: boolean, work: BackupsWork | null): 
   const foot = isAsked
     ? questionHtml(copy, work)
     : `<div class="history-foot"><button aria-label="${escapedHtml(restoreLabel(moment))}" class="button" data-restore="${escapedHtml(copy.name)}"${disabled(work != null)} type="button">${backupsTexts.restore}</button></div>`;
-  return `<li><span class="history-title">${escapedHtml(moment)}</span><small>${backupsTexts.kinds[copy.kind]}</small>${foot}</li>`;
+  return `<li class="history-row"><span class="history-title">${escapedHtml(moment)}</span><small class="history-moment">${backupsTexts.kinds[copy.kind]}</small>${foot}</li>`;
 }
 
 export type BackupsScreen = {

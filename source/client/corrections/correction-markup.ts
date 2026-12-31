@@ -52,7 +52,8 @@ export function correctionHeadHtml(part: TextPart): string {
 }
 
 export function markedHtml({ changed, end, start }: ChangedPart): string {
-  const mark = changed.length === 0 ? '' : `<mark>${escapedHtml(changed)}</mark>`;
+  const mark =
+    changed.length === 0 ? '' : `<mark class="changed-text">${escapedHtml(changed)}</mark>`;
   return `${escapedHtml(start)}${mark}${escapedHtml(end)}`;
 }
 
@@ -66,7 +67,7 @@ function senderHtml(): string {
 }
 
 function textHtml(title: string, part: ChangedPart, attribute = ''): string {
-  return `<section><h3>${title}</h3><p class="correction-text"${attribute}>${markedHtml(part)}</p></section>`;
+  return `<section><h3 class="correction-title">${title}</h3><p class="correction-text"${attribute}>${markedHtml(part)}</p></section>`;
 }
 
 export type ShownCorrection = {

@@ -51,7 +51,7 @@ function isRecordOf(source: string, record: string): boolean {
 
 function levelHtml(isProbable: boolean, words: string): string {
   const line = isProbable ? 'dashed-line' : 'solid-line';
-  return `<div class="link-level"><span class="${line}" aria-hidden="true"></span><b>${words}</b></div>`;
+  return `<div class="link-level"><span class="${line}" aria-hidden="true"></span><b class="link-level-name">${words}</b></div>`;
 }
 
 function levelsHtml(person: Person, level: LinkLevel): string {
@@ -132,7 +132,7 @@ function pathLines(id: string): ReadonlyArray<string> {
 }
 
 function reasonHtml(label: string | null, text: string): string {
-  const labelHtml = label == null ? '' : `<b>${label}:</b> `;
+  const labelHtml = label == null ? '' : `<b class="link-reason-title">${label}:</b> `;
   return `<div class="link-reason">${labelHtml}${escapedHtml(text)}</div>`;
 }
 
@@ -172,7 +172,7 @@ function weakLinkHtml({ childId, parentId }: PathLink): string {
   );
   const reason = linkDoubt(personOf(childId))?.reason ?? null;
   const words = confidenceTexts.weakLink(confidenceTexts.levels[level], reason);
-  return `<button class="chip weak-link" type="button" data-go-to="${childId}"><span>${escapedHtml(text)}</span><small>${escapedHtml(words)}</small></button>`;
+  return `<button class="chip weak-link" type="button" data-go-to="${childId}"><span>${escapedHtml(text)}</span><small class="weak-link-level">${escapedHtml(words)}</small></button>`;
 }
 
 function weakSiblings(id: string): ReadonlyArray<string> {

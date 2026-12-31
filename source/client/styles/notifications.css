@@ -60,6 +60,17 @@
   position: relative;
 }
 
+.notification-detail {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--text-soft);
+  display: -webkit-box;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-4);
+  overflow: hidden;
+  padding-top: var(--space-2);
+}
+
 .notification-icon {
   align-items: center;
   background-color: var(--notification-background, var(--paper));
@@ -72,8 +83,7 @@
   width: 2.25rem;
 }
 
-.notification-link,
-.notification-text b {
+.notification-link,.notification-title {
   font-size: var(--font-size-15);
   font-weight: var(--notification-weight, 400);
   line-height: var(--line-height-1-35);
@@ -86,18 +96,7 @@
   width: 2.75rem;
 }
 
-.notification-text p {
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  color: var(--text-soft);
-  display: -webkit-box;
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-1-4);
-  overflow: hidden;
-  padding-top: var(--space-2);
-}
-
-.notification-text time {
+.notification-time {
   color: var(--text-soft);
   display: block;
   font-size: var(--font-size-13);
