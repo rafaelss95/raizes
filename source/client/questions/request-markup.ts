@@ -23,7 +23,7 @@ export function requestFootHtml(file: RequestFile | null): string {
 }
 
 export function requestHtml({ laterCount, next, waiting }: RequestPlan): string {
-  const later = laterCount === 0 ? '' : `<p class="hint">${laterText(laterCount)}</p>`;
+  const later = laterCount === 0 ? '' : `<p class="hint request-note">${laterText(laterCount)}</p>`;
   const nextHtml =
     next.length === 0
       ? emptyListHtml({
@@ -31,7 +31,7 @@ export function requestHtml({ laterCount, next, waiting }: RequestPlan): string 
           hint: requestTexts.emptyHint,
           title: requestTexts.empty,
         })
-      : `<p class="hint">${requestTexts.hint}</p><section class="question-section"><h3>${requestTexts.next} <small>${String(next.length)}</small></h3><ol class="suggestion-rows">${next.map((item, index) => nextRowHtml(item, index)).join('')}</ol>${later}</section>`;
+      : `<p class="hint request-note">${requestTexts.hint}</p><section class="question-section"><h3>${requestTexts.next} <small>${String(next.length)}</small></h3><ol class="suggestion-rows">${next.map((item, index) => nextRowHtml(item, index)).join('')}</ol>${later}</section>`;
   return `<h3 class="question-title">${requestTexts.title}</h3><div class="question-mark">${adminBadgeHtml(true)}</div>${nextHtml}${waitingHtml(waiting)}`;
 }
 

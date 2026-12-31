@@ -167,6 +167,10 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
 
+.request-note {
+  padding: var(--space-12) 0 var(--space-10);
+}
+
 .request-open {
   display: flex;
   gap: var(--space-8);
