@@ -1,5 +1,5 @@
 import type { PhraseOptions } from '#source/client/stories/story-voice';
-import { capitalized, listedText, spaced } from '#source/client/texts/stories-texts';
+import { capitalized, listedText, spaced } from '#source/client/texts/joined-text';
 
 export function marriagePhrases(details: MarriageDetails): PhraseOptions {
   const { age, aside, occupation, partner, partnerAge, subject, when } = details;

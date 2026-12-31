@@ -1,9 +1,14 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { FamilyUpdate } from '#source/client/family/family-types';
-import type { ServerNotification } from '#source/client/notifications/notifications-client';
+import type { DateNotice } from '#source/client/notifications/date-notices';
+import type {
+  ServerNotification,
+  WeekNews,
+} from '#source/client/notifications/notifications-client';
 import { isOwner } from '#source/client/access/admin-badge';
 import { WindowName } from '#source/client/app/open-windows';
 import { currentViewerId } from '#source/client/app/viewer';
+import { brazilianDayKey } from '#source/client/family-dates/brazilian-day';
 import { family } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
 import { scopeOf } from '#source/client/family/person-scope';
@@ -14,13 +19,18 @@ import {
   saveRead,
 } from '#source/client/notifications/notifications-client';
 import { screenText } from '#source/client/texts/failures-texts';
-import { notificationTitle } from '#source/client/texts/notifications-texts';
+import { notificationsTexts, notificationTitle } from '#source/client/texts/notifications-texts';
 import { TREE_CHANGE_UPDATE_PREFIX } from '#source/client/tree-changes/changed-family';
 import { NotificationKind } from '#source/infrastructure/wire-format';
 
+export enum NotificationTime {
+  MOMENT = 'moment',
+  TODAY = 'today',
+}
+
 const DETAIL_SEPARATOR = ': ';
 const RECENT_TIME_IN_MILLISECONDS = 90_000;
-const PERSON_TARGET = 'person';
+export const PERSON_TARGET = 'person';
 const serverTargetNames = {
   [NotificationKind.ADDED]: WindowName.SUGGESTIONS,
   [NotificationKind.APPROVED]: WindowName.SUGGESTIONS,
@@ -38,6 +48,7 @@ const targetNames = {
 } as const satisfies Record<SubjectKind, NotificationTarget['name']>;
 const state: NotificationState = {
   clockDifference: null,
+  dateNotices: () => [],
   fromServer: [],
   lastLoad: 0,
   lastMoment: 0,
@@ -47,6 +58,7 @@ const state: NotificationState = {
   readIds: new Set(),
   recent: new Map(),
   saving: new Map(),
+  week: null,
 };
 
 export function markAllRead(): Promise<boolean> {
@@ -83,25 +95,45 @@ async function loadedFromServer(): Promise<boolean> {
   state.clockDifference = serverTime == null ? 0 : serverTime - Date.now();
   state.fromServer = loaded.notifications;
   state.readIds = new Set(loaded.readIds);
+  state.week = loaded.week;
   return true;
+}
+
+export function setDateNotices(dateNotices: DateNotices): void {
+  state.dateNotices = dateNotices;
 }
 
 export function shownNotifications(): ReadonlyArray<ShownNotification> {
   const viewerId = currentViewerId();
   const updates = (family().updates ?? []).filter(
-    (update) =>
-      (update.authorId == null || update.authorId !== viewerId) && isHeardChange(update, viewerId),
+    (update) => (update.authorId == null || update.authorId !== viewerId) && isHeardChange(update),
   );
-  return [
+  const now = new Date();
+  const dates = state.dateNotices(now).filter(({ people }) => isNearViewer(people));
+  const news = [
     updates.map((update) => fromUpdate(update)),
     state.fromServer.map((notification) => fromSuggestion(notification)),
+    state.week == null ? [] : [fromWeek(state.week)],
   ]
     .flat()
     .toSorted((one, other) => momentOf(other) - momentOf(one));
+  return [dates.map((notice) => fromDate(notice, now)), news].flat();
 }
 
 export function unreadCount(): number {
   return shownNotifications().filter((notification) => !notification.isRead).length;
+}
+
+function fromDate({ detail, id, people, title }: DateNotice, now: Date): ShownNotification {
+  return {
+    createdAt: brazilianDayKey(now),
+    detail,
+    id,
+    isRead: isRead(id),
+    target: { name: PERSON_TARGET, value: people.at(0) ?? '' },
+    time: NotificationTime.TODAY,
+    title,
+  };
 }
 
 function fromSuggestion(notification: ServerNotification): ShownNotification {
@@ -116,13 +148,34 @@ function fromSuggestion(notification: ServerNotification): ShownNotification {
     id,
     isRead: isRead(id),
     target: { name: serverTargetNames[kind], value: suggestionId },
+    time: NotificationTime.MOMENT,
     title: notificationTitle(kind, authorName),
   };
 }
 
 function fromUpdate(update: FamilyUpdate): ShownNotification {
   const { createdAt, detail = '', id, title } = update;
-  return { createdAt, detail, id, isRead: isRead(id), target: targetOf(update), title };
+  return {
+    createdAt,
+    detail,
+    id,
+    isRead: isRead(id),
+    target: targetOf(update),
+    time: NotificationTime.MOMENT,
+    title,
+  };
+}
+
+function fromWeek({ createdAt, id }: WeekNews): ShownNotification {
+  return {
+    createdAt,
+    detail: notificationsTexts.weekSummaryDetail,
+    id,
+    isRead: isRead(id),
+    target: { name: WindowName.WEEK_SUMMARY, value: '' },
+    time: NotificationTime.MOMENT,
+    title: notificationsTexts.weekSummary,
+  };
 }
 
 function isRead(id: string): boolean {
@@ -136,12 +189,20 @@ function isRead(id: string): boolean {
     : state.readIds.has(id);
 }
 
-function isHeardChange({ id, subject }: FamilyUpdate, viewerId: string | null): boolean {
-  if (!id.startsWith(TREE_CHANGE_UPDATE_PREFIX) || isOwner() || subject == null) {
+function isHeardChange({ id, subject }: FamilyUpdate): boolean {
+  return (
+    !id.startsWith(TREE_CHANGE_UPDATE_PREFIX) ||
+    subject == null ||
+    isNearViewer(updatePeople(family())(subject))
+  );
+}
+
+function isNearViewer(people: ReadonlyArray<string>): boolean {
+  if (isOwner()) {
     return true;
   }
+  const viewerId = currentViewerId();
   const own = new Set(viewerId == null ? [] : scopeOf(viewerId));
-  const people = updatePeople(family())(subject);
   return people.some((personId) => scopeOf(personId).some((branch) => own.has(branch)));
 }
 
@@ -192,14 +253,17 @@ function nextMoment(): string {
   return new Date(state.lastMoment).toISOString();
 }
 
-function targetOf({ subject }: FamilyUpdate): NotificationTarget | null {
+export function targetOf({ subject }: FamilyUpdate): NotificationTarget | null {
   return subject == null ? null : { name: targetNames[subject.kind], value: subject.id };
 }
+
+type DateNotices = (now: Date) => ReadonlyArray<DateNotice>;
 
 type Mark = { isRead: boolean; order: number };
 
 type NotificationState = {
   clockDifference: number | null;
+  dateNotices: DateNotices;
   fromServer: ReadonlyArray<ServerNotification>;
   lastLoad: number;
   lastMoment: number;
@@ -209,6 +273,7 @@ type NotificationState = {
   readIds: ReadonlySet<string>;
   recent: Map<string, SavedMark>;
   saving: Map<string, Mark>;
+  week: WeekNews | null;
 };
 
 export type NotificationTarget = { name: WindowName | typeof PERSON_TARGET; value: string };
@@ -221,5 +286,6 @@ export type ShownNotification = {
   id: string;
   isRead: boolean;
   target: NotificationTarget | null;
+  time: NotificationTime;
   title: string;
 };

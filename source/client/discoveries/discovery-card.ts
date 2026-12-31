@@ -4,7 +4,7 @@ import { family } from '#source/client/family/family-store';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { provenPath } from '#source/client/family/proven-path';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
-import { listedText } from '#source/client/texts/stories-texts';
+import { listedText } from '#source/client/texts/joined-text';
 
 const emptyCard: DiscoveryCard = {
   account: '',

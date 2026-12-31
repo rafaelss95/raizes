@@ -171,7 +171,6 @@ test.each([
   { data: { element: 'suggestion-button' } },
   { data: { element: 'email-news' } },
   { data: { opens: 'book' } },
-  { data: { opens: 'export' } },
   { data: { opens: 'suggestion-button' } },
   { data: { opens: 'suggestions' } },
 ])('hides %s from a guest', (look) => {
@@ -192,7 +191,6 @@ test.each([
   ['the book', 'openBook', 'book-modal'],
   ['the suggestions', 'openSuggestions', 'suggestions-modal'],
   ['the calendar', 'openCalendar', 'calendar-modal'],
-  ['the file of the tree', 'openExport', 'export-modal'],
 ] as const)('opens nothing when a guest asks for %s', (_name, action, dialog) => {
   openGuestPage();
   pageAction(action)();

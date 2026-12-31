@@ -22,11 +22,11 @@ export const SAMPLE_MARKUP = `
     <button class="menu-item" data-opens="discoveries"></button>
     <button class="menu-item" data-opens="stories"></button>
     <button class="menu-item" data-opens="book"></button>
+    <button class="menu-item" data-opens="export"></button>
     <button class="menu-item" data-opens="journey"></button>
     <button class="menu-item" data-opens="kinship"></button>
     <button class="menu-item" data-opens="opening"></button>
     <button class="menu-item" data-opens="questions"></button>
-    <button class="menu-item" data-opens="share"></button>
     <button class="menu-item" data-opens="start"></button>
     <button class="menu-item" data-element="sent-suggestions" data-opens="suggestions"><span></span></button>
     <button class="menu-item" data-opens="timeline"></button>
@@ -116,7 +116,7 @@ export const SAMPLE_MARKUP = `
 </div>
 <div data-element="archive-modal" class="suggestion-modal" hidden>
   <button data-element="archive-close" data-close></button>
-  <div data-element="archive-tools"><input data-element="archive-search"/><button data-element="archive-picture-filter"></button><p data-element="archive-count"></p></div>
+  <div data-element="archive-tools"><input data-element="archive-search"/><button data-element="archive-picture-filter"></button><p data-element="archive-count"></p><button data-element="archive-compare"></button></div>
   <div data-element="archive-body" class="dialog-body"></div>
 </div>
 <div data-element="hypothesis-modal" class="suggestion-modal" hidden>
@@ -177,6 +177,10 @@ export const SAMPLE_MARKUP = `
   <div data-element="edit-tabs"></div>
   <div data-element="edit-body" class="dialog-body"></div>
   <div data-element="edit-foot"></div>
+</div>
+<div data-element="week-summary-modal" class="suggestion-modal" hidden>
+  <button data-element="week-summary-close" data-dismiss></button>
+  <div data-element="week-summary-body" class="dialog-body"></div>
 </div>
 <div data-element="backups-modal" class="suggestion-modal" hidden>
   <button data-element="backups-close" data-dismiss data-part="close"></button>

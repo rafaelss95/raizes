@@ -11,6 +11,7 @@ export const panelCopy = {
   copyLink: 'Copiar link',
   daughterWords: ['filha', 'filhas'],
   death: 'Óbito',
+  dossier: 'Baixar dossiê',
   edit: 'Editar',
   father: 'Pai',
   firstMention: 'Em documento',

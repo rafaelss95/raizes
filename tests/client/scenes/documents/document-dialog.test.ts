@@ -22,6 +22,7 @@ import {
 } from '#tests/client/scenes/fakes/fake-page';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
+const openCompare = vi.fn<(value?: string) => void>();
 const openPerson = vi.fn<(id: string) => void>();
 const selectPerson = vi.fn<(id: string) => void>();
 const namedDocument = structuredClone(sampleDocument);
@@ -45,7 +46,7 @@ function nameLines(): void {
 
 async function openPage(options: FakePageLook = {}): Promise<void> {
   showFakePage(options);
-  registerPageActions({ openPerson, selectPerson });
+  registerPageActions({ openCompare, openPerson, selectPerson });
   startDocuments();
   pageAction('openDocument')('book');
   await passTime(1);
@@ -130,6 +131,19 @@ test.each([
   expect(pageElement('document').classList.contains('finished')).toBe(true);
   expect(pageElement('document-skip').textContent).toBe(documentTexts.readAgain);
   expect(pageElement('document-text').scrollBy).toHaveBeenCalledOnce();
+});
+
+test('compares the open document with another', async () => {
+  await openPage();
+  pageElement('document-compare').fire('click');
+  expect(openCompare).toHaveBeenCalledWith('book');
+  expect(pageElement('document').hidden).toBe(false);
+});
+
+test('does not compare a locked document', async () => {
+  setFamily({ ...sceneFamily, documents: [{ ...namedDocument, isLocked: true }] });
+  await openPage();
+  expect(pageElement('document-compare').hidden).toBe(true);
 });
 
 test('opens a person from the text', async () => {

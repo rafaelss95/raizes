@@ -23,7 +23,7 @@ test('finds the person of each part of the page', () => {
   selectPerson('father');
   expect(personAt({ data: { goTo: 'grandfather' }, inside: 'person-panel' })).toBe('grandfather');
   controlLike({ data: { opens: 'dates' }, inside: 'menu' }).fire('click');
-  expect(personAt({ data: { goToPerson: 'child' }, inside: 'dates-body' })).toBe('child');
+  expect(personAt({ data: { datePerson: 'child' }, inside: 'dates-body' })).toBe('child');
   openWholePage({ search: '?view=family' });
   expect(personAt({ data: { focus: 'mother' }, inside: 'reading-pane' })).toBe('mother');
   expect(personAt({ data: { personRow: 'child' }, inside: 'reading-pane' })).toBe('child');

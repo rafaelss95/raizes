@@ -8,7 +8,7 @@ import { startSampleControls } from '#tests/client/controls/fakes/started-contro
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 
 const adminGroup = { part: 'admin-menu' };
-const ITEM_COUNT = 5;
+const ITEM_COUNT = 6;
 const owner = { isAdministrator: true, isOwner: true };
 
 function adminGroups(): number {
@@ -30,7 +30,7 @@ test('joins what only an administrator sees in one group, with a lock on each it
     controlsLike({ data: { opens: anyValue }, inside: adminGroup }).map(
       ({ dataset }) => dataset.opens,
     ),
-  ).toStrictEqual(['suggestions', 'access', 'history', 'backups', 'failures']);
+  ).toStrictEqual(['suggestions', 'access', 'history', 'week-summary', 'backups', 'failures']);
 });
 
 test('keeps what only the owner opens out of the menu of the other administrators', () => {
@@ -47,6 +47,10 @@ test('opens a window from the group', () => {
     .at(0)
     ?.fire('click');
   expect(actions.openHistory).toHaveBeenCalledOnce();
+  controlsLike({ data: { opens: 'week-summary' } })
+    .at(0)
+    ?.fire('click');
+  expect(actions.openWeekSummary).toHaveBeenCalledOnce();
   expect(controlOf('menu').classList.contains('open-state')).toBe(false);
 });
 

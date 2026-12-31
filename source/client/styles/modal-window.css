@@ -1,0 +1,7 @@
+:has(.modal-window):root {
+  overflow: hidden;
+
+  @supports (scrollbar-gutter: stable) {
+    scrollbar-gutter: initial;
+  }
+}

@@ -95,6 +95,15 @@
   overflow-wrap: anywhere;
 }
 
+.dossier-opener {
+  display: grid;
+  padding-top: var(--space-16);
+}
+
+.dossier-opener .button {
+  height: 2.75rem;
+}
+
 .edit-panel {
   position: relative;
 }

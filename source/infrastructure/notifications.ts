@@ -6,11 +6,14 @@ import type { StoredSuggestion } from '#source/infrastructure/stored-suggestions
 import type { SuggestionEvent } from '#source/infrastructure/suggestion-events';
 import { reachesSuggestion } from '#source/infrastructure/administrators';
 import { lateCopyDay } from '#source/infrastructure/backups/late-copy';
+import { treeNews } from '#source/infrastructure/email-news/tree-news';
+import { logFailure } from '#source/infrastructure/failure-log';
 import { isOwner } from '#source/infrastructure/owners';
 import { readNotificationIds } from '#source/infrastructure/read-notifications';
 import { successResponse } from '#source/infrastructure/responses';
 import { storedFailures } from '#source/infrastructure/stored-failures';
 import { isSentBy, storedSuggestions } from '#source/infrastructure/stored-suggestions';
+import { isEmptySummary, weekSummary } from '#source/infrastructure/week-summary/week-summary';
 import {
   NotificationKind,
   SuggestionEventKind,
@@ -52,7 +55,12 @@ export async function listNotifications(
     failures,
     notificationsFor(suggestions, email, administrator),
   ].flat();
-  return successResponse({ notifications, now: new Date().toISOString(), readIds: [...readIds] });
+  return successResponse({
+    notifications,
+    now: new Date().toISOString(),
+    readIds: [...readIds],
+    weekSummary: isOwner(environment, email) ? await weekNews(environment, suggestions) : null,
+  });
 }
 
 export function notificationsFor(
@@ -137,8 +145,25 @@ function notificationsOf(
   return [received, answers].flat();
 }
 
+async function weekNews(
+  environment: Environment,
+  suggestions: ReadonlyArray<StoredSuggestion>,
+): Promise<WeekNews | null> {
+  try {
+    const tree = await treeNews(environment);
+    const summary = await weekSummary(environment, { suggestions, tree });
+    const { id, week } = summary;
+    return isEmptySummary(summary) ? null : { createdAt: week.end.toISOString(), id };
+  } catch (error) {
+    logFailure(error);
+    return null;
+  }
+}
+
 type NotificationFields = { createdAt: string; id: string; kind: NotificationKind };
 
 export type StoredNotification = JsonRecord & NotificationFields;
 
 type Visitor = { isAdministrator: boolean; isSender: boolean };
+
+type WeekNews = { createdAt: string; id: string };

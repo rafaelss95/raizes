@@ -1,21 +1,16 @@
 import type { Anniversary, UpcomingBirthday } from '#source/client/birthdays/upcoming-birthdays';
 import type { FamilyDates, Memory } from '#source/client/family-dates/family-dates';
-import { monthsAndDaysUntil, startOfDay } from '#source/client/birthdays/upcoming-birthdays';
-import { DateTrust } from '#source/client/family-dates/family-dates';
+import { timeUntilDate } from '#source/client/family-dates/date-times';
+import { birthdayKey, DateTrust, memoryKey } from '#source/client/family-dates/family-dates';
 import { groupedBy } from '#source/client/family/grouped';
 import { monogramHtml } from '#source/client/family/monogram';
 import { firstName, nameWithSurname } from '#source/client/family/names';
 import { roleInList } from '#source/client/family/people-list';
 import { escapedHtml } from '#source/client/page/dom';
-import {
-  birthdaysCopy,
-  monthTitleText,
-  timeUntilTexts,
-  turningAgeText,
-} from '#source/client/texts/birthdays-texts';
+import { monthTitleText, turningAgeText } from '#source/client/texts/birthdays-texts';
 import { coupleText, memoryNoteText, trustText } from '#source/client/texts/dates-texts';
 
-export function birthdayNote({ age, person }: UpcomingBirthday): string {
+function birthdayNote({ age, person }: UpcomingBirthday): string {
   return [roleInList(person.id), age == null ? '' : turningAgeText(age)]
     .filter((part) => part.length > 0)
     .join(', ');
@@ -43,7 +38,11 @@ export function monthsHtml(rows: ReadonlyArray<DateRow>, now: Date): string {
     .join('');
 }
 
-export function peopleNames(people: ReadonlyArray<string>): string {
+export function openedDateHtml({ className, content, key, personId, trust }: OpenedDate): string {
+  return `<div class="date-item"><button class="${className}" data-part="${className}" type="button" data-date="${escapedHtml(key)}" data-date-person="${personId}" data-trust="${trust}" aria-expanded="false">${content}</button><div class="date-details" hidden></div></div>`;
+}
+
+function peopleNames(people: ReadonlyArray<string>): string {
   const [first = '', second] = people.map((id) => nameWithSurname(id));
   return second == null ? first : coupleText(first, second);
 }
@@ -57,6 +56,7 @@ function birthdayRow(birthday: UpcomingBirthday, now: Date): DateRow {
   const { id } = birthday.person;
   return {
     date: birthday.date,
+    key: birthdayKey(birthday),
     monogramHtml: monogramHtml(id),
     name: nameWithSurname(id),
     note: birthdayNote(birthday),
@@ -73,6 +73,7 @@ function memoryRow(memory: Memory, now: Date): DateRow {
   const letters = people.map((id) => firstName(id).charAt(0)).join(' ');
   return {
     date,
+    key: memoryKey(memory),
     monogramHtml:
       partnerId == null ? monogramHtml(personId) : monogramHtml(personId, 'couple', letters),
     name: peopleNames(people),
@@ -84,22 +85,24 @@ function memoryRow(memory: Memory, now: Date): DateRow {
   };
 }
 
-function rowHtml({ date, name, note, personId, timeUntil, trust, ...row }: DateRow): string {
+function rowHtml({ date, key, name, note, personId, timeUntil, trust, ...row }: DateRow): string {
   const times = timeUntil.map((part) => `<span>${part}</span>`).join(' ');
-  return `<button class="birthday" type="button" data-go-to-person="${personId}" data-trust="${trust}"><span class="day">${date.getDate()}</span>${row.monogramHtml}<span class="who"><b>${escapedHtml(name)}</b><small>${escapedHtml(note)}</small>${trustHtml(trust)}</span><span class="remaining-time" data-part="remaining-time">${times}</span></button>`;
-}
-
-function timeUntilDate({ date, remainingDayCount }: Anniversary, now: Date): ReadonlyArray<string> {
-  if (remainingDayCount === 1) {
-    return [birthdaysCopy.tomorrow];
-  }
-  const { dayCount, monthCount } = monthsAndDaysUntil(startOfDay(now), date);
-  return timeUntilTexts(monthCount, dayCount);
+  const content = `<span class="day">${date.getDate()}</span>${row.monogramHtml}<span class="who"><b>${escapedHtml(name)}</b><small>${escapedHtml(note)}</small>${trustHtml(trust)}</span><span class="remaining-time" data-part="remaining-time">${times}</span>`;
+  return openedDateHtml({ className: 'birthday', content, key, personId, trust });
 }
 
 export type DateRow = Anniversary & RowTexts;
 
+type OpenedDate = {
+  className: string;
+  content: string;
+  key: string;
+  personId: string;
+  trust: DateTrust;
+};
+
 type RowTexts = {
+  key: string;
   monogramHtml: string;
   name: string;
   note: string;

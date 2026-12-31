@@ -4,6 +4,7 @@ import { StorageKey } from '#source/client/app/browser-storage';
 import { viewState } from '#source/client/app/view-state';
 import { dayKey } from '#source/client/family-dates/dates-dialog';
 import { DateGroup } from '#source/client/family-dates/family-dates';
+import { LifeFact } from '#source/client/family/family-types';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import {
   birthdaysCopy,
@@ -11,7 +12,6 @@ import {
   timeUntilTexts,
   todayCountText,
   todayTitleText,
-  turningAgeText,
 } from '#source/client/texts/birthdays-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
@@ -21,12 +21,12 @@ import {
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
 import { closingPresses } from '#tests/client/controls/fakes/dialog-presses';
-import { elementsLike } from '#tests/client/scenes/fakes/element-look';
-import { familyWithPerson } from '#tests/support/scene-family';
+import { anyValue, elementsLike } from '#tests/client/scenes/fakes/element-look';
+import { familyWithPerson, sampleDocument } from '#tests/support/scene-family';
 
 const familyWithBirthdayToday = familyWithPerson('father', { shortBirth: 'n. 04/03/1970' });
 const TODAY = '2026-03-04';
-const today = { age: 56, day: 4, month: 3, nextYear: 2027 };
+const today = { day: 4, month: 3, nextYear: 2027 };
 const BIRTH_MONTH = 2;
 const DEATH_MONTH = 4;
 const wait = { days: 2, months: 1 };
@@ -56,20 +56,20 @@ test('lists the birthdays from today on', () => {
     monthTitleText(today.month, today.nextYear),
     birthdaysCopy.withoutDate,
   ]);
-  expect(controlOf('dates-body').textContent).toContain(turningAgeText(today.age));
+  expect(controlOf('dates-body').textContent).toContain('faz 56 anos hoje');
   expect(controlsLike({ inside: 'dates-modal', part: 'leaf-shower' })).toHaveLength(1);
 });
 
 test('counts how long until a birthday this year', () => {
   openDates({ family: familyWithPerson('father', { shortBirth: 'n. 05/03/1970' }) });
-  expect(controlLike({ data: { goToPerson: 'father' } }).textContent).toContain(
+  expect(controlLike({ data: { datePerson: 'father' } }).textContent).toContain(
     birthdaysCopy.tomorrow,
   );
   openDates({
     family: familyWithPerson('father', { shortBirth: 'n. 06/04/1970' }),
     isMotionReduced: true,
   });
-  const row = controlLike({ data: { goToPerson: 'father' } });
+  const row = controlLike({ data: { datePerson: 'father' } });
   const times = elementsLike({ inside: { part: 'remaining-time' }, tag: 'span' }, row).map(
     ({ textContent }) => textContent,
   );
@@ -91,13 +91,31 @@ test('writes the key of a day', () => {
   expect(dayKey(new Date(`${TODAY}T23:59`))).toBe(TODAY);
 });
 
-test('goes to the person of a birthday', () => {
+test('opens the details of a date in its place, and goes to the person from there', () => {
   openDates();
-  controlLike({ inside: { data: { goToPerson: 'child' }, inside: 'dates-body' }, tag: 'b' }).fire(
-    'click',
-  );
+  const row = controlLike({ data: { datePerson: 'child' }, inside: 'dates-body' });
+  row.fire('click');
+  expect(controlOf('dates-modal').hidden).toBe(false);
+  expect(row.getAttribute('aria-expanded')).toBe('true');
+  row.fire('click');
+  expect(row.getAttribute('aria-expanded')).toBe('false');
+  expect(controlsLike({ data: { goToPerson: anyValue }, inside: 'dates-body' })).toHaveLength(0);
+  row.fire('click');
+  controlLike({ data: { goToPerson: 'child' }, inside: 'dates-body' }).fire('click');
   expect(controlOf('dates-modal').hidden).toBe(true);
   expect(viewState.selectedId).toBe('child');
+});
+
+test('opens the document that proves a date', () => {
+  const person = {
+    baptism: '05/03/1931',
+    factSources: { [LifeFact.BAPTISM]: [sampleDocument.id] },
+    isDeceased: true,
+  };
+  openDates({ family: familyWithPerson('grandfather', person) });
+  controlLike({ data: { date: 'baptism-grandfather' } }).fire('click');
+  controlLike({ data: { document: sampleDocument.id }, inside: 'dates-body' }).fire('click');
+  expect(controlOf('document').hidden).toBe(false);
 });
 
 test('filters the dates and keeps the pressed filter', () => {

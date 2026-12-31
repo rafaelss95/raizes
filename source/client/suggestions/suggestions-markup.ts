@@ -15,8 +15,8 @@ import { parentIds } from '#source/client/family/relatives';
 import { fileSizeText, isImageKind } from '#source/client/forms/attachment-rules';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
+import { listedText } from '#source/client/texts/joined-text';
 import { fullMomentText, shortMomentText } from '#source/client/texts/moment-texts';
-import { listedText } from '#source/client/texts/stories-texts';
 import {
   eventText,
   fileCountText,

@@ -30,6 +30,7 @@ export enum DocumentRole {
   PRIEST = 'priest',
   RELATIVE = 'relative',
   RESIDENT = 'resident',
+  SIBLING = 'sibling',
   SPOUSE = 'spouse',
   SUBJECT = 'subject',
   WITNESS = 'witness',
@@ -41,7 +42,19 @@ export enum MaritalStatus {
   WIDOWED = 'widowed',
 }
 
-enum UnreadField {
+export enum MatterKind {
+  ARREST = 'arrest',
+  ARREST_ORDER = 'arrest-order',
+  COMPLAINTS = 'complaints',
+  INHERITANCE = 'inheritance',
+  INQUIRY = 'inquiry',
+  PRIESTHOOD = 'priesthood',
+  RAID = 'raid',
+  SLAVERY = 'slavery',
+  STOPPED_CASE = 'stopped-case',
+}
+
+export enum UnreadField {
   AGE = 'age',
   BIRTHPLACE = 'birthplace',
   MARITAL_STATUS = 'maritalStatus',
@@ -74,8 +87,11 @@ export type DocumentFact = {
   places: ReadonlyArray<PassageLines>;
 };
 
+export type DocumentMatter = { kind: MatterKind; placeId?: string; text: string; year?: string };
+
 export type DocumentRecord = {
   facts: ReadonlyArray<DocumentFact>;
+  matters?: ReadonlyArray<DocumentMatter>;
   people: ReadonlyArray<CitedPerson>;
 };
 

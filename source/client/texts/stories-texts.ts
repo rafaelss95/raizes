@@ -3,6 +3,8 @@ import type { GenderWords } from '#source/client/family/relatives';
 import type { PhraseOptions } from '#source/client/stories/story-voice';
 import { LinkLevel } from '#source/client/family/link-level';
 import { monthNames } from '#source/client/texts/birthdays-texts';
+import { capitalized, spaced } from '#source/client/texts/joined-text';
+import { windowTitles } from '#source/client/texts/window-titles';
 
 const DOUBLE_PUNCTUATION_PATTERN = /,(?=[,.;:])/gu;
 const IN_PATTERN = /^em /u;
@@ -202,7 +204,7 @@ export const storiesTexts = {
   siblingsWord: 'irmãos',
   summary: (name: string, count: number, generationCount: number): string =>
     `A árvore traz ${count} ${count === 1 ? 'antepassado' : 'antepassados'} de ${name}, em ${generationCount} ${generationCount === 1 ? 'geração' : 'gerações'}.`,
-  title: 'Histórias',
+  title: windowTitles.stories,
   toldAsChild: (name: string, child: string): string =>
     `${name.length === 0 ? 'Era' : `${name} era`} ${child}.`,
   weakAbove: (name: string, owner: string, level: LinkLevel): string =>
@@ -210,10 +212,6 @@ export const storiesTexts = {
   weakWhole: (name: string, level: LinkLevel): string =>
     `Esta parte inteira depende de um vínculo ${linkKinds[level]}: o dos pais de ${name}.`,
 };
-
-export function capitalized(text: string): string {
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
-}
 
 export function childOfCouple(word: string, owner: string, level: LinkLevel): string {
   return `${likelyWords[level]}${word} ${owner}${asides[level].replace(',', '')}`;
@@ -223,20 +221,11 @@ export function tidyText(text: string): string {
   return text.replaceAll(DOUBLE_PUNCTUATION_PATTERN, '');
 }
 
-export function listedText(items: ReadonlyArray<string>): string {
-  const last = items.at(-1) ?? '';
-  return items.length <= 1 ? last : `${items.slice(0, -1).join(', ')} e ${last}`;
-}
-
 export function whenText(moment: string): string {
   const { month, monthName, start, year } = MOMENT_PATTERN.exec(moment)?.groups ?? {};
   const name = month == null ? monthName?.toLowerCase() : monthNames[numberFrom(month) - 1];
   const day = name == null ? year : `${name} de ${year ?? ''}`;
   return year == null ? '' : `${start ?? 'em '}${day ?? ''}`;
-}
-
-export function spaced(text: string): string {
-  return text.length === 0 ? '' : ` ${text}`;
 }
 
 type ChildrenDetails = {

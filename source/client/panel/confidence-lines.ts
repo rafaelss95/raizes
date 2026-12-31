@@ -23,7 +23,7 @@ import { detailLineHtml } from '#source/client/panel/detail-line';
 import { proofText } from '#source/client/panel/facts';
 import { sourceHtml } from '#source/client/panel/source-links';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
-import { listedText } from '#source/client/texts/stories-texts';
+import { listedText } from '#source/client/texts/joined-text';
 
 const NAME_GOES_ON_PATTERN = /^\s*\p{L}/u;
 

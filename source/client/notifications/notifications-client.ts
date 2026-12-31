@@ -1,5 +1,6 @@
 import type { NotificationKind } from '#source/infrastructure/wire-format';
 import { callApi, jsonOptions, listAt, textAt } from '#source/client/app/api-client';
+import { valueAt } from '#source/infrastructure/json-values';
 import { NOTIFICATIONS_PATH, notificationKindOrNull } from '#source/infrastructure/wire-format';
 
 const MAXIMUM_LASTING_COUNT = 500;
@@ -11,6 +12,7 @@ export async function loadNotifications(): Promise<LoadedNotifications | null> {
         notifications: listAt(body, 'notifications').flatMap((entry) => notificationsFrom(entry)),
         now: textAt(body, 'now'),
         readIds: listAt(body, 'readIds').filter((id) => typeof id === 'string'),
+        week: weekFrom(valueAt(body, 'weekSummary')),
       }
     : null;
 }
@@ -47,10 +49,16 @@ function notificationsFrom(entry: unknown): ReadonlyArray<ServerNotification> {
       ];
 }
 
+function weekFrom(value: unknown): WeekNews | null {
+  const id = textAt(value, 'id');
+  return id.length === 0 ? null : { createdAt: textAt(value, 'createdAt'), id };
+}
+
 type LoadedNotifications = {
   notifications: ReadonlyArray<ServerNotification>;
   now: string;
   readIds: ReadonlyArray<string>;
+  week: WeekNews | null;
 };
 
 export type ServerNotification = {
@@ -62,3 +70,5 @@ export type ServerNotification = {
   subject: string;
   suggestionId: string;
 };
+
+export type WeekNews = { createdAt: string; id: string };

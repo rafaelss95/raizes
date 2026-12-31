@@ -20,6 +20,7 @@ const pageIds = [
   { id: 'document-link', parentId: 'document' },
   { id: 'document-location', parentId: 'document' },
   { id: 'document-next-sheet', parentId: 'document' },
+  { id: 'document-compare', parentId: 'document' },
   { id: 'document-people', parentId: 'document' },
   { id: 'document-previous-sheet', parentId: 'document' },
   { id: 'document-sheet-place', parentId: 'document' },

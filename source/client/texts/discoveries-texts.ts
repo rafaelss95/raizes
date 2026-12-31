@@ -2,7 +2,8 @@ import type { Person } from '#source/client/family/family-types';
 import { DiscoveryTab } from '#source/client/discoveries/discovery-tabs';
 import { DiscoveryTopic, Sex } from '#source/client/family/family-types';
 import { monthNames } from '#source/client/texts/birthdays-texts';
-import { listedText } from '#source/client/texts/stories-texts';
+import { listedText } from '#source/client/texts/joined-text';
+import { windowTitles } from '#source/client/texts/window-titles';
 
 const topics = {
   [DiscoveryTopic.ABROAD]: 'Quem nasceu fora do Brasil',
@@ -34,14 +35,14 @@ const EARLIER_PATTERN = /^antes, /iu;
 export const discoveriesTexts = {
   ageText: (age: number, isApproximate: boolean): string =>
     `${isApproximate ? 'cerca de ' : ''}${age} anos`,
-  approximateAge: 'Idade aproximada: falta uma data exata',
+  approximateAge: 'A idade é aproximada, porque falta uma data exata',
   approximateBirth: 'Ano aproximado',
-  approximateMarriage: 'Tempo aproximado: falta uma data exata',
-  baptismAgeWarning: 'Idade aproximada: temos a data do batismo, e não a do nascimento',
+  approximateMarriage: 'O tempo é aproximado, porque falta uma data exata',
+  baptismAgeWarning: 'A idade é aproximada, porque temos a data do batismo, e não a do nascimento',
   baptismAges: (age: number): string => `${age} ou ${age + 1} anos`,
-  baptismBirth: 'Ano do batismo: falta a data do nascimento',
-  bookAge: 'Provável: a idade vem só de um livro',
-  bookBirth: 'Provável: o ano vem só de um livro',
+  baptismBirth: 'O ano é o do batismo, porque falta a data do nascimento',
+  bookAge: 'A idade vem só de um livro',
+  bookBirth: 'O ano vem só de um livro',
   cities: (count: number, personCount: number): string =>
     `${personCount} pessoas da família estão ligadas a ${count === 1 ? 'ela' : 'cada uma'}.`,
   crimeAbsence: {
@@ -49,12 +50,12 @@ export const discoveriesTexts = {
     title: 'Até agora, nenhum',
   },
   details: {
-    bookOffice: 'Provável: só um livro conta',
-    bookRank: (names: string): string => `Provável para ${names}: só um livro conta esse posto`,
+    bookOffice: 'Só um livro conta isso',
+    bookRank: (names: string): string => `Só um livro conta o posto de ${names}`,
     explanation: (text: string): string => `${text.slice(0, 1).toUpperCase()}${text.slice(1)}.`,
     nickname: /^Apelidos?$/u,
-    office: /^(?:Cargo|Formação)/u,
-    probableNickname: 'Provável: falta alguém da família confirmar',
+    office: /^(?:Cargo|Formação|Obra)/u,
+    probableNickname: 'Falta alguém da família confirmar',
     profession: /^Profiss/u,
     rank: /^Posto militar/u,
     ranks: militaryRanks,
@@ -72,8 +73,8 @@ export const discoveriesTexts = {
     grandchildren: (names: string): string => `Os dois eram netos de ${names}.`,
     relatives: 'Casamento entre parentes',
     sameDay: 'Irmãos nascidos no mesmo dia',
-    weakAncestry: 'Provável: falta provar uma das ligações entre os dois',
-    weakSiblings: 'Provável: falta provar quem eram os pais',
+    weakAncestry: 'Falta provar uma das ligações entre os dois',
+    weakSiblings: 'Falta provar quem eram os pais',
     weddingAges: (when: string, elder: NamedAge, younger: NamedAge): string => {
       const [elderName, elderAge] = elder;
       const [youngerName, youngerAge] = younger;
@@ -127,9 +128,9 @@ export const discoveriesTexts = {
   peopleLabel: 'Fichas:',
   personLabel: 'Ver a ficha',
   placesSection: 'Nomes e lugares',
-  probableAge: 'Provável: falta confirmar uma das datas',
-  probableBirth: 'Provável: falta confirmar o ano',
-  probableBirthplace: (names: string): string => `Provável para ${names}: falta provar onde nasceu`,
+  probableAge: 'Falta confirmar uma das datas',
+  probableBirth: 'Falta confirmar o ano',
+  probableBirthplace: (names: string): string => `Falta provar onde ${names} nasceu`,
   records: {
     cities: 'Cidade com mais gente da família',
     documentedLife: 'Vida mais longa com as duas datas em documento',
@@ -145,7 +146,7 @@ export const discoveriesTexts = {
     'As listas de moradores e outros papéis da época registram pessoas escravizadas nas casas de antepassados da família. Aqui estão os nomes que ficaram escritos.',
   tabs,
   tabsLabel: 'Assuntos',
-  title: 'Descobertas',
+  title: windowTitles.discoveries,
   titled: (names: string, detail: string): string => `${names}, ${detail}`,
   topics,
   weakKinship: 'Falta um documento que prove o parentesco com a família',

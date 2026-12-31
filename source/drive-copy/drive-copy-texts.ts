@@ -24,6 +24,7 @@ export const documentRoleNames: Readonly<Record<DocumentRole, string>> = {
   [DocumentRole.PRIEST]: 'padre',
   [DocumentRole.RELATIVE]: 'parente',
   [DocumentRole.RESIDENT]: 'morador da casa',
+  [DocumentRole.SIBLING]: 'irmão ou irmã',
   [DocumentRole.SPOUSE]: 'marido ou mulher',
   [DocumentRole.SUBJECT]: 'de quem o documento trata',
   [DocumentRole.WITNESS]: 'testemunha',

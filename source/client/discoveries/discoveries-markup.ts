@@ -66,7 +66,8 @@ function documentLinksHtml(ids: ReadonlyArray<string>): string {
 
 function houseHtml(card: DiscoveryCard): string {
   const { account, label, text, title } = card;
-  return `<section class="story"><h3>${escapedHtml(title)}</h3><p class="story-route">${escapedHtml(label)}</p>${warningsHtml(card)}<p class="story-summary">${escapedHtml(text)}</p><p>${escapedHtml(account)}</p>${linksHtml(card)}</section>`;
+  const paragraphs = account.split('\n').map((part) => `<p>${escapedHtml(part)}</p>`);
+  return `<section class="story"><h3>${escapedHtml(title)}</h3><p class="story-route">${escapedHtml(label)}</p>${warningsHtml(card)}<p class="story-summary">${escapedHtml(text)}</p>${paragraphs.join('')}${linksHtml(card)}</section>`;
 }
 
 function housesHtml(cards: ReadonlyArray<DiscoveryCard>): string {

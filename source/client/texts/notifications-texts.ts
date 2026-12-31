@@ -9,6 +9,9 @@ export const notificationsTexts = {
   emptyHint: 'As novidades da árvore e as respostas às suas sugestões aparecem aqui.',
   loading: 'Carregando…',
   readFailure: 'Não foi possível salvar agora. Tente novamente em instantes.',
+  today: 'Hoje',
+  weekSummary: 'O resumo da semana chegou',
+  weekSummaryDetail: 'O que entrou na árvore e o que espera você.',
 };
 
 export function bellText(unreadCount: number): string {

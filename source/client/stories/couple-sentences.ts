@@ -10,13 +10,14 @@ import { adverbOf, asideOf, whereText } from '#source/client/stories/life-senten
 import { ageAt, factOf, occupationsOf } from '#source/client/stories/story-facts';
 import { fullName, shortName, shortNames, subjectOf } from '#source/client/stories/story-names';
 import { nextOf } from '#source/client/stories/story-voice';
+import { listedText } from '#source/client/texts/joined-text';
 import {
   otherMarriagesText,
   otherMarriageText,
   unionsText,
 } from '#source/client/texts/marriage-list-texts';
 import { marriagePhrases, settledText } from '#source/client/texts/marriage-texts';
-import { listedText, storiesTexts, whenText } from '#source/client/texts/stories-texts';
+import { storiesTexts, whenText } from '#source/client/texts/stories-texts';
 
 const YEAR_LENGTH = 4;
 const childLevels = [LinkLevel.DOCUMENT, null, LinkLevel.PROBABLE, LinkLevel.FAMILY];

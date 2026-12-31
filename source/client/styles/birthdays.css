@@ -42,6 +42,7 @@
   min-width: 0;
 }
 
+.dates-body [data-date-person],
 .dates-body [data-go-to-person],
 .kinship-body [data-go-to-person],
 .person-panel [data-go-to],
@@ -78,11 +79,11 @@
   padding-top: var(--space-24);
 }
 
-.month > .birthday {
+.month > .date-item {
   border-bottom: 0.0625rem solid var(--border-soft);
 }
 
-.month > .birthday:last-child {
+.month > .date-item:last-child {
   border-bottom-color: transparent;
 }
 
@@ -143,14 +144,14 @@
   padding-top: var(--space-20);
 }
 
-.today .figure {
-  flex: 0 1 9.375rem;
-}
-
 .today .figure:hover .monogram.larger {
   @media (hover: hover) {
     opacity: 0.86;
   }
+}
+
+.today .figures .date-item {
+  flex: 0 1 9.375rem;
 }
 
 .today .monogram.larger {

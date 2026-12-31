@@ -5,10 +5,12 @@ export enum WindowName {
   BACKUPS = 'backups',
   BOOK = 'book',
   CALENDAR = 'calendar',
+  COMPARE = 'compare',
   CORRECTION = 'correction',
   DATES = 'dates',
   DISCOVERIES = 'discoveries',
   DOCUMENT = 'document',
+  DOSSIER = 'dossier',
   EDIT = 'edit',
   EXPORT = 'export',
   FAILURES = 'failures',
@@ -23,7 +25,6 @@ export enum WindowName {
   PHOTO = 'photo',
   QUESTIONS = 'questions',
   SEARCH = 'search',
-  SHARE = 'share',
   STORIES = 'stories',
   SUGGESTION = 'suggestion',
   SUGGESTIONS = 'suggestions',
@@ -31,6 +32,7 @@ export enum WindowName {
   TOUR = 'tour',
   TREE_3D = 'tree-3d',
   VIEW_AS = 'view-as',
+  WEEK_SUMMARY = 'week-summary',
 }
 
 const opened = new Map<WindowName, string>();

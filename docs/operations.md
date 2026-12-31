@@ -59,6 +59,7 @@ Siblings without a date of birth keep the order of the list of people. `source/c
 
 - `facts`: what happened, with the date and the place.
 - `people`: everyone the paper cites, with the role, the name as written, and the age, occupation, birthplace, residence, and marital status when the paper says them. `of` is the `id` of the cited person that the role is about: the father of the groom has the `id` of the groom.
+- `matters`: the cases that the paper tells, for the discoveries.
 - `places`: the lines of the transcription that say it.
 - `unread`: what the paper has and nobody could read. Never fill it in.
 
@@ -81,7 +82,7 @@ The index in the Drive lists everyone each document cites, with the role, from t
 
 ### Parts that load later
 
-The first screen loads the tree, the person panel, the search, the filters, the menu, the lists of the header, and the notifications. Every other window, the map, and the menu of the long press are in `source/client/app/page-parts.ts`. Each one is a separate script. The page loads them one after the other, in the background, right after the first screen. A guest skips the windows of the family.
+The first screen loads the tree, the person panel, the search, the filters, the menu, the lists of the header, and the notifications. Every other window, the map, the menu of the long press, and the dates of today in the bell are in `source/client/app/page-parts.ts`. Each one is a separate script. The page loads them one after the other, in the background, right after the first screen. A guest skips the windows of the family.
 
 A tap that comes before the script waits for it, and the page says so when it takes long. An address that opens a window, or the map, loads its script with the first screen. A new window goes in that list, and never as an import of `page.ts`.
 
@@ -126,6 +127,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `GET /api/tree-changes`            | Signed in          | Lists the changes that are in the tree                    |
 | `GET /api/tree-history`            | Administrator      | Lists every change, also the undone ones                  |
 | `GET /api/updates`                 | Family             | Lists the news about the branches of the visitor          |
+| `GET /api/week-summary`            | Owner              | Sends what happened in the last closed week               |
 | `GET /calendar.ics?token=<token>`  | Whoever has it     | Sends the family dates to a calendar, without a sign-in   |
 | `PATCH /api/calendar-link`         | Family             | Adds who died to the calendar of the visitor, or not      |
 | `PATCH /api/sugestoes/<id>`        | Administrator      | Answers a suggestion, or asks who sent it                 |
@@ -152,10 +154,12 @@ The owner is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with t
 
 An administrator reviews the suggestions in the page, and whoever sent one follows it there. Approving one opens the person with the words of the suggestion already in the form, and saving puts the change in the tree and answers the sender. An administrator can also approve without a change. The suggestion then waits, and the administrator puts it in the tree later or marks it as added.
 
-The bell shows two kinds of news:
+The bell shows these kinds of news:
 
 - What changed in the tree, from the optional `updates` list of `data/family.json`. Each update has an `id`, a `createdAt`, and a `title`, and may have a `detail`, a `subject` to open, and the `authorId` of the person who should not see it as news. The `kind` of a subject is `document`, `hypothesis`, or `person`, and its `id` names which one.
 - Suggestions, answers, questions, and replies, which the Worker reads from Workers KV. Nobody is notified of what they did.
+- The dates of today that are worth remembering, which the page reads from the tree. [Family dates](#family-dates) says which ones.
+- For the owner, the summary of the week. [Summary of the week](#summary-of-the-week) says what it holds.
 
 Workers KV has no transactions, and the last write to a key wins. So two people never write the same key: each answer is a new key, `suggestion-event:<suggestion>:<moment>:<id>`, the last event gives the status, and each read mark is a new key of one e-mail, one moment, and one notification, where the latest choice counts, even when it arrives first.
 
@@ -178,7 +182,7 @@ Files sent with a suggestion do not enter the archive on their own. A new city s
 
 ## E-mail summary
 
-The cron trigger of `wrangler.json` runs the `scheduled` handler of the Worker three times a day, for the [backups](#backups). The run of Sunday at 12:00 UTC, 9 in the morning for the family, also sends each relative a summary of what they have not read or been told yet, from the last 30 days, and sends nothing to whoever has no news. Guests never receive it. Previews run no cron trigger.
+The cron trigger of `wrangler.json` runs the `scheduled` handler of the Worker three times a day, for the [backups](#backups). The run of Sunday at 12:00 UTC, 9 in the morning for the family, also sends each relative, except the owner, a summary of what they have not read or been told yet, from the last 30 days, and sends nothing to whoever has no news. Guests never receive it. Previews run no cron trigger.
 
 The summary is off until both of these are set in Cloudflare, and then a row appears in the panel of the bell:
 
@@ -236,11 +240,31 @@ The Workers Free plan allows 1,000 writes in a day, and each report uses two. So
 
 A request that Cloudflare stops before the Worker answers, such as one over the processor limit, does not enter the list. It is in the metrics of the Worker in Cloudflare.
 
+## Summary of the week
+
+The owner has a window with what happened in the week that ended on the last Sunday at 12:00 UTC: the suggestions that wait for them, what broke in the site, what looks strange in the tree, and what entered the tree. It opens from the menu, at `?week-summary`, and the bell tells when a new one is ready. Only the owner receives it, and the Worker refuses anyone else. The part about what looks strange only shows when it has something to tell.
+
+Nothing is stored. `week-summary.ts` counts the week again on each visit from the moments of what is already kept, so the window works without the cron trigger and without e-mail. The suggestions that wait are the exception: the window shows all of them as they are now.
+
+The letter of Sunday to the owner is this same summary, in place of the one for relatives, and it follows the same rules: no name of anyone alive, and only counts for the suggestions. A week with nothing to tell sends no letter and no notice.
+
+`noticeReaders`, in `week-notices.ts`, lists where the warnings of each part come from. A new source is a function that returns notices with `firstAt`, `lastAt`, a `title`, and `isPrivate` when the letter must not carry that title.
+
 ## Family dates
 
 The dates window joins the birthdays of whoever is alive with the births, marriages, baptisms, and deaths of the ancestors, which `timeline-facts.ts` reads from the people of the tree. Only a full date enters.
 
-A date is proven when `baptismProof`, `birthProof`, `deathProof`, or `marriageProof` is `certificate`, `document`, or `original`. Any other date shows a mark and never counts as a date of today. The menu counts the birthdays and the proven dates of today, without the deaths, and the bell never tells a date.
+A date is proven when `baptismProof`, `birthProof`, `deathProof`, or `marriageProof` is `certificate`, `document`, or `original`. Any other date shows a mark and never counts as a date of today. The menu counts the birthdays and the proven dates of today, without the deaths.
+
+A date of today is one sentence with the kinship of the reader, from `date-sentences.ts`, and the bell uses the same one. A touch on any date opens its details in place, from `date-details.ts`: what happened, the age, the place, the parents, and the documents of `factSources`, only when they exist, and then a button for each person. Nothing here goes straight to a person.
+
+The bell tells few dates, so it stays worth opening, and `date-notices.ts` picks them:
+
+- The birthday of whoever is alive.
+- The birth, the marriage, and the death of whoever has died, in the years that end in zero up to 100 and every 50 years after that. A marriage enters only when both have died, and a baptism never does.
+- The first year of a death. Every death is told as a memory, never as a celebration.
+
+Each notice carries the kinship of the reader and says when the date is only probable. It reaches the relatives of the same branch and the owner, like the other news, and never a guest. Nothing is stored except the read mark: the notice exists while the day lasts in Brazil, whatever the clock of the device says.
 
 The window, the filters, and the list keep their size and place with every filter, so nothing moves under the finger.
 
@@ -418,7 +442,11 @@ A detail starts with what the card shows: `Capitão (source).`, `Lavrador (sourc
 
 A document about slavery, prisons, or lawsuits that no item cites appears in a last card of its section, until someone reads it and writes the item. `recordRemarks` adds a sentence or a warning to a record while `subjectId` holds it, and leaves with the holder.
 
-An item of `discoveries` tells what needs the reading of a document, and its `topic` chooses the tab and the section. The build refuses an item about someone who is alive or not in the tree, one with an unknown document, and a crime or an item about slavery without a person and a document.
+The build adds what `record` of the documents can tell, in `source/family-file/recorded-discoveries.ts`: the houses with enslaved people and who moved from one to another, the couple with the most children, the priests of the family, and the names that match the feast of the birth. The guests receive these items, and never `record`.
+
+A case that needs an explanation, such as an arrest, a lawsuit, or a raid, is in `matters` of `record`, with its `kind`, a `text`, and the `placeId` and `year` when they are not those of the document. The build adds the name, the age, the place, the year, and the doubt about who the person is. A text of the kind `slavery` joins the house whose owner it names in full.
+
+An item of `discoveries` tells what no document or field can hold, such as a nickname that only a book tells. Its `topic` chooses the tab and the section. The build refuses an item about someone who is alive or not in the tree, one with an unknown document, and a crime or an item about slavery without a person and a document.
 
 The topic `crime` also holds arrests and arrest orders, and the text says which one the document tells. Being named in a case, as a victim, a witness, or a party, is not a crime. While there is no item with the topic `crime`, the section says that none was found.
 
@@ -435,6 +463,26 @@ The first screen shows the pages of the book in order, drawn in `source/client/s
 A line joins the pages of a part above its name and its page count. A touch on a page opens it large. A touch on a choice in the middle of a move starts from where each page is, with the speed it has, and goes to the last choice. A new `BookPart` needs its place in `bookOrder`, its names in `book-choices.ts` and `part-label.ts`, and its pages in `samples.ts`.
 
 `BookWriter` lays out the pages and hands each stroke to a press. `PdfPress` writes the PDF, and `SamplePress` keeps the strokes to draw a page on a canvas. Both measure the text in the same way, so the page counts and the pages of the first screen, small and large, are the ones of the PDF, without creating it. The leather cover comes from `cover-sheet.ts` in all of them.
+
+## Comparison of documents
+
+The window `?compare` shows a pair of documents together, each with its zoom and its transcription. Its value holds both, separated by a comma. It opens from a disagreement in the sheet of a person, already at the lines that disagree, from the reader, and from the archive. A tall phone stacks the two, and a wide screen puts them side by side.
+
+`source/client/family/disagreements.ts` finds by itself where two documents disagree about the birth, the birthplace, or the death of a person. It reads only `record`, so nobody writes a disagreement by hand:
+
+- A person cited with `isProbable` does not count, because the document may be about someone else.
+- An age counts from the date of the act, with the whole year in which the birth fits. An age told as approximate gets two years more on each side.
+- A place inside the other is not a disagreement.
+
+A locked document cannot be chosen, and its reading stays out of the sheet. A guest receives no `record`, so a guest sees no disagreement.
+
+## Dossier
+
+The window `?dossier` writes, on the device of the visitor, a PDF and a ZIP about one person, about the path from that person to the visitor, or about that person and the ancestors. Its value is the person. The PDF uses the writer of the book and holds the sheets, the level of each link, and the documents with their transcription. The ZIP holds the pictures as they are in the archive.
+
+The PDF of the dossier and the PDF of the book tell where each document came from: its `location` and, when `address` is a web address, its link, in small type under the sheet and in the subject of the file. The ZIP tells the same in a text file. The data has no day of consultation, so no file states one.
+
+Locked documents stay out of both. A guest has neither the button nor the window.
 
 ## People
 
@@ -477,7 +525,22 @@ iPhone copies the cookies of Safari when the icon is added. After that the app h
 
 ## Export
 
-The window `?export` offers the tree as a GEDCOM 5.5.1 file, which genealogy programs read. The page writes it on the device of the visitor from the same family as the page, so nothing goes to the server. It has the people, facts, notes, hypotheses, and sources, with the text of the documents and without their pictures.
+The window `?export` lists the ways to take the tree. Each one opens in the same window, with a value of its own: `file`, `image`, and `print`. The list is `source/client/export/export-options.ts`, and a new way is one more entry there. A guest sees every entry, and those that are only for the family are closed with a lock. The old address `?share` opens the picture.
+
+The page makes each file on the device of the visitor from the same family as the page, so nothing goes to the server.
+
+### Tree to print
+
+`?export=print` draws the tree of who the page starts from in the model that the person chooses: the nearest ancestors, every ancestor in rings, and the whole family. The person also chooses the paper, from A3 to A1, and receives a PDF with 3 mm to cut off on each side. Whoever is alive appears with the name and no date, because a frame hangs where visitors see it. A probable link is a dashed line, with a legend.
+
+- `source/client/scenes/print-tree/` turns each model into plain shapes. The canvas of the preview and the PDF draw the same shapes, so they never differ.
+- Letters are outlines from `letters.json`, taken from EB Garamond, which has the Open Font License. The print shop needs no font.
+- `print-worker.ts` writes the PDF away from the page.
+- The models and the letters load only when the person asks for them.
+
+### File for other programs
+
+`?export=file` offers a GEDCOM 5.5.1 file, which genealogy programs read. It has the people, facts, notes, hypotheses, and sources, with the text of the documents and without their pictures.
 
 The file never tells a weak fact as a proven one:
 
@@ -486,7 +549,7 @@ The file never tells a weak fact as a proven one:
 - `STAT` of the link to the parents is `proven` with a document and `challenged` when it is probable. Many programs skip that tag, so a note of the person gives the level in words.
 - A hypothesis is a note that says it is open, linked to the people it is about.
 
-Other spellings from `searchNames` go in a note and not as names, because some of them are in no document. Whoever is alive is marked as `confidential`. A guest has neither the item in the menu nor the window.
+Other spellings from `searchNames` go in a note and not as names, because some of them are in no document. Whoever is alive is marked as `confidential`. A guest has no such file.
 
 ## Drive copy
 
@@ -505,7 +568,7 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `archive`, `book`, `calendar`, `dates`, `export`, `failures`, `history`, `notifications`, `timeline`, and `tour`.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `compare`, `document`, `dossier`, `edit`, `export`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `archive`, `book`, `calendar`, `dates`, `failures`, `history`, `notifications`, `timeline`, `tour`, and `week-summary`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
@@ -578,7 +641,7 @@ The branches of a person come from the blood. Who only married into the family h
 
 A document whose owner is alive starts reserved, and `isReserved` in the data says otherwise. The owner changes the level in the document itself, and `document-levels` in Workers KV keeps the choice.
 
-The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner and to the people cited in the document. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book and the export leave locked documents out.
+The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner and to the people cited in the document. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book, the export, the comparison, and the dossier leave locked documents out.
 
 `access-rules.json`, `document-texts/`, `email-news.json`, and `site-version.txt` hold what the Worker needs for these decisions, and it answers 404 to anyone who asks for them.
 

@@ -1,5 +1,5 @@
 import { LifeFact } from '#source/client/family/family-types';
-import { capitalized, listedText } from '#source/client/texts/stories-texts';
+import { capitalized, listedText } from '#source/client/texts/joined-text';
 
 const BIRTHDAY_PATTERN = /^Aniversário\b/u;
 const MAIDEN_PATTERN = /\bsolteira\b/iu;

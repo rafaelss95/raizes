@@ -48,7 +48,7 @@ test.each([
   { action: 'openJourney', item: 'journey' },
   { action: 'openKinship', item: 'kinship' },
   { action: 'showOpening', item: 'opening' },
-  { action: 'openShare', item: 'share' },
+  { action: 'openExport', item: 'export' },
   { action: 'openTimeline', item: 'timeline' },
   { action: 'openTree3D', item: 'tree3D' },
 ] as const)('opens $item from the menu', ({ action, item }) => {

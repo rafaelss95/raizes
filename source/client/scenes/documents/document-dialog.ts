@@ -122,8 +122,8 @@ function closeDocument(dialog: DocumentDialog): void {
   returnFocus(focusBefore);
 }
 
-function isCorrecting(): boolean {
-  return openWindows().has(WindowName.CORRECTION);
+function isCovered(): boolean {
+  return openWindows().has(WindowName.CORRECTION) || openWindows().has(WindowName.COMPARE);
 }
 
 function listenToSheet(dialog: DocumentDialog): void {
@@ -157,6 +157,14 @@ function listenToSheet(dialog: DocumentDialog): void {
   }).observe(canvas);
 }
 
+function listenToCompare({ reader, tools }: DocumentDialog): void {
+  elementOf('document-compare', HTMLElement).addEventListener('click', () => {
+    tools.silence();
+    reader.skip();
+    pageAction('openCompare')(reader.familyDocument?.id);
+  });
+}
+
 function listenToViewer(
   dialog: DocumentDialog,
   open: (id: string, opening: DocumentOpening) => void,
@@ -168,6 +176,7 @@ function listenToViewer(
   elementOf('document-close', HTMLElement).addEventListener('click', () => {
     closeDocument(dialog);
   });
+  listenToCompare(dialog);
   skip.addEventListener('click', () => {
     tools.silence();
     if (reader.familyDocument?.isLocked === true) {
@@ -195,7 +204,7 @@ function listenToViewer(
   document.addEventListener(
     'keydown',
     (event) => {
-      if (event.key === 'Escape' && isShown(viewer) && !isCorrecting()) {
+      if (event.key === 'Escape' && isShown(viewer) && !isCovered()) {
         event.stopImmediatePropagation();
         closeDocument(dialog);
       }
@@ -242,6 +251,7 @@ async function openDocument(
   viewer.classList.toggle('locked', familyDocument.isLocked === true);
   const isLocked = familyDocument.isLocked === true;
   skip.hidden = isLocked ? !isLockedOnlyForOther(written) : familyDocument.passages.length === 0;
+  elementOf('document-compare', HTMLElement).hidden = isLocked;
   if (familyDocument.isLocked === true) {
     showLocked(elements, isLockedOnlyForOther(written));
     return;

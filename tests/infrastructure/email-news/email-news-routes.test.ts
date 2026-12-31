@@ -1,4 +1,4 @@
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { HttpStatus } from '#source/infrastructure/http-status';
@@ -23,6 +23,11 @@ const TEST_LIMIT = 5;
 
 beforeEach(() => {
   restartMailServer();
+  vi.useFakeTimers({ now: new Date('2026-12-06T12:00:00.000Z'), toFake: ['Date'] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 function ask(environment: Environment, path = '', method = 'GET'): Promise<Response> {
@@ -48,8 +53,8 @@ test('sends a test only to the administrator who asked, and remembers nothing', 
   expect(letterRecipients()).toStrictEqual([ADMINISTRATOR_EMAIL, ADMINISTRATOR_EMAIL]);
   const [first, second] = letterTexts();
   expect(first).toContain(copy.emailNews.test);
-  expect(first).toContain(copy.emailNews.greeting);
-  expect(second).not.toContain(copy.emailNews.greeting);
+  expect(first).toContain(copy.weekSummary.greeting);
+  expect(second).not.toContain(copy.weekSummary.greeting);
   expect([...store.entries.keys()].join(' ')).not.toContain('email-news-told');
 });
 

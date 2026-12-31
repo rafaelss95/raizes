@@ -1,0 +1,82 @@
+import { beforeEach, expect, test, vi } from 'vitest';
+import type { Family } from '#source/client/family/family-types';
+import type { PrintSheet } from '#source/client/scenes/print-tree/print-types';
+import { setFamily } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
+import { printSheet } from '#source/client/scenes/print-tree/print-sheets';
+import { PrintModel } from '#source/client/scenes/print-tree/print-types';
+import { FakePage } from '#tests/client/scenes/fakes/fake-brand-page';
+import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
+import {
+  familyAcrossUnions,
+  familyOfCousins,
+  familyWithDistantHalfSibling,
+  familyWithMarriedCollaterals,
+  familyWithMarriedCousins,
+  familyWithRelatedHalfSibling,
+  familyWithUnevenLines,
+} from '#tests/support/shared-ancestors';
+import { wideFamily } from '#tests/support/wide-family';
+
+const models = Object.values(PrintModel);
+const families = [
+  { family: sceneFamily, name: 'a small family' },
+  { family: familyOfCousins(), name: 'cousins' },
+  { family: familyWithDistantHalfSibling(), name: 'a distant half sibling' },
+  { family: familyWithMarriedCollaterals(), name: 'married collaterals' },
+  { family: familyWithMarriedCousins(), name: 'married cousins' },
+  { family: familyWithRelatedHalfSibling(), name: 'a related half sibling' },
+  { family: familyWithUnevenLines(), name: 'uneven lines' },
+  { family: familyAcrossUnions(), name: 'parents across unions' },
+];
+
+function drawn(model: PrintModel, family: Family, rootId = family.startPersonId): PrintSheet {
+  setFamily(family);
+  return printSheet(model, rootId);
+}
+
+function dashCount({ shapes }: PrintSheet): number {
+  return shapes.filter(({ dash }) => dash != null).length;
+}
+
+beforeEach(() => {
+  vi.stubGlobal('document', new FakePage());
+});
+
+test.each(families)('draws $name in the three models', ({ family }) => {
+  const sheets = models.map((model) => drawn(model, family));
+  for (const { personCount, shapes, smallestText } of sheets) {
+    expect(shapes.map(({ path }) => path).join(' ')).not.toMatch(/NaN|Infinity|undefined/u);
+    expect(personCount).toBeGreaterThan(0);
+    expect(smallestText).toBeGreaterThan(0);
+  }
+});
+
+test.each(families)('shows everyone of $name in the whole family', ({ family }) => {
+  expect(drawn(PrintModel.FAMILY, family).personCount).toBe(family.people.length);
+});
+
+test('draws a family of many people and generations', () => {
+  const sheet = drawn(PrintModel.RINGS, wideFamily, 'line-1');
+  expect(sheet.personCount).toBeGreaterThan(wideFamily.people.length / 2);
+  expect(drawn(PrintModel.CANOPY, wideFamily, 'line-1').personCount).toBeLessThan(
+    sheet.personCount,
+  );
+});
+
+test.each(models)('draws the same %s every time', (model) => {
+  expect(drawn(model, sceneFamily)).toStrictEqual(drawn(model, sceneFamily));
+});
+
+test.each(models)('draws a dashed line where a parent is probable in %s', (model) => {
+  const probable = familyWithPerson(sceneFamily.startPersonId, { parentageProof: Proof.BOOK });
+  const firm = familyWithPerson(sceneFamily.startPersonId, { parentageProof: Proof.CERTIFICATE });
+  expect(dashCount(drawn(model, probable))).toBeGreaterThan(dashCount(drawn(model, firm)));
+});
+
+test('starts from someone without parents', () => {
+  const people = sceneFamily.people.filter(({ id }) => id === 'companion');
+  const alone = { ...sceneFamily, people, startPersonId: 'companion' };
+  const sheets = models.map((model) => drawn(model, alone));
+  expect(sheets.map(({ personCount }) => personCount)).toStrictEqual([1, 1, 1]);
+});

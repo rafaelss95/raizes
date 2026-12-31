@@ -6,7 +6,7 @@ import { groupedBy } from '#source/client/family/grouped';
 import { knownPlace } from '#source/client/family/known-places';
 import { normalizedText } from '#source/client/family/names';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
-import { listedText } from '#source/client/texts/stories-texts';
+import { listedText } from '#source/client/texts/joined-text';
 
 const LEAST_COUNT = 2;
 const NEXT_NAME_COUNT = 2;

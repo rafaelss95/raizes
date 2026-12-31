@@ -1,17 +1,25 @@
 import type {
   CitedPerson,
   DocumentFact,
+  DocumentMatter,
   DocumentRecord,
   PassageLines,
   WrittenPlace,
 } from '#source/client/family/document-record';
 import type { DocumentPassage, Family } from '#source/client/family/family-types';
-import { DocumentFactKind, DocumentRole } from '#source/client/family/document-record';
+import {
+  DocumentFactKind,
+  DocumentRole,
+  MatterKind,
+  UnreadField,
+} from '#source/client/family/document-record';
 
 const SEPARATOR_PATTERN = /[^\p{L}\p{N}]+/gu;
 const PERSON_PATTERN = /\[([^|\]]+)\|\w+\]/gu;
 const factKinds = new Set<string>(Object.values(DocumentFactKind));
+const matterKinds = new Set<string>(Object.values(MatterKind));
 const roles = new Set<string>(Object.values(DocumentRole));
+const unreadFields = new Set<string>(Object.values(UnreadField));
 
 export function documentRecordProblems({
   documents,
@@ -64,6 +72,17 @@ function matchProblems(
   ].flat();
 }
 
+function matterProblems(
+  { kind, placeId, text }: DocumentMatter,
+  { placeIds }: RecordSources,
+): ReadonlyArray<string> {
+  return [
+    matterKinds.has(kind) ? [] : 'a matter of an unknown kind',
+    placeId == null || placeIds.has(placeId) ? [] : 'a matter at an unknown place',
+    text.length > 0 ? [] : 'a matter without a text',
+  ].flat();
+}
+
 function personProblems(person: CitedPerson, sources: RecordSources): ReadonlyArray<string> {
   const isPlaced = person.places.length > 0 && hasLines(person.places, sources);
   return [
@@ -75,6 +94,9 @@ function personProblems(person: CitedPerson, sources: RecordSources): ReadonlyAr
     hasKnownPlaces([person.birthplace, person.residence], sources)
       ? []
       : 'a cited person at an unknown place',
+    (person.unread ?? []).every((field) => unreadFields.has(field))
+      ? []
+      : 'an unread field that a cited person does not have',
     matchProblems(person, sources),
   ].flat();
 }
@@ -84,7 +106,7 @@ function plainText(text: string): string {
 }
 
 function recordProblems(
-  { facts, people }: DocumentRecord,
+  { facts, matters = [], people }: DocumentRecord,
   sources: RecordSources,
 ): ReadonlyArray<string> {
   const citedIds = new Set(people.map(({ id }) => id));
@@ -94,6 +116,7 @@ function recordProblems(
       ? []
       : 'a role about someone it does not cite',
     facts.flatMap((fact) => factProblems(fact, sources)),
+    matters.flatMap((matter) => matterProblems(matter, sources)),
     people.flatMap((person) => personProblems(person, sources)),
   ].flat();
 }

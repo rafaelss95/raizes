@@ -1,10 +1,13 @@
 import type { ShownNotification } from '#source/client/notifications/notification-store';
 import { WindowName } from '#source/client/app/open-windows';
 import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
+import { NotificationTime } from '#source/client/notifications/notification-store';
 import { escapedHtml } from '#source/client/page/dom';
 import { shortMomentText } from '#source/client/texts/moment-texts';
 import { notificationsTexts, readButtonText } from '#source/client/texts/notifications-texts';
 
+const CALENDAR_PATH =
+  '<rect height="15" rx="2" width="17" x="3.500" y="5"/><path d="M3.500 10h17M8 2.500v4M16 2.500v4"/>';
 const CHECK_PATH = '<path d="M5 12.500l4.500 4.500L19 7.500"/>';
 const DOCUMENT_PATH = '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>';
 const FAILURE_PATH = '<path d="M12 4l9 16H3zM12 10v4.500M12 17.200v.1"/>';
@@ -21,6 +24,7 @@ const iconPaths = new Map<string, string>([
   [WindowName.FAILURES, FAILURE_PATH],
   [WindowName.HYPOTHESIS, HYPOTHESIS_PATH],
   [WindowName.SUGGESTIONS, SUGGESTION_PATH],
+  [WindowName.WEEK_SUMMARY, CALENDAR_PATH],
 ]);
 
 export function notificationListHtml(
@@ -63,6 +67,19 @@ function itemHtml(notification: ShownNotification, now: Date): string {
       : `<button class="notification-link" data-open-notification="${safeId}" type="button">${safeTitle}</button>`;
   const text =
     detail.length === 0 ? '' : `<p class="notification-detail">${escapedHtml(detail)}</p>`;
+  const { moment, path } = momentLook(notification, now);
   const label = escapedHtml(readButtonText(isRead, title));
-  return `<li class="notification" data-read="${String(isRead)}"><span class="notification-icon">${iconHtml(iconPath(notification))}</span><div class="notification-text">${heading}${text}<time class="notification-time" datetime="${escapedHtml(createdAt)}">${shortMomentText(createdAt, now)}</time></div><button aria-label="${label}" class="button button-icon notification-mark" data-mark="${safeId}" type="button">${iconHtml(isRead ? UNREAD_PATH : CHECK_PATH)}</button></li>`;
+  return `<li class="notification" data-read="${String(isRead)}"><span class="notification-icon">${iconHtml(path)}</span><div class="notification-text">${heading}${text}<time class="notification-time" datetime="${escapedHtml(createdAt)}">${moment}</time></div><button aria-label="${label}" class="button button-icon notification-mark" data-mark="${safeId}" type="button">${iconHtml(isRead ? UNREAD_PATH : CHECK_PATH)}</button></li>`;
 }
+
+function momentLook(notification: ShownNotification, now: Date): MomentLook {
+  const { createdAt, time } = notification;
+  switch (time) {
+    case NotificationTime.MOMENT:
+      return { moment: shortMomentText(createdAt, now) ?? '', path: iconPath(notification) };
+    case NotificationTime.TODAY:
+      return { moment: notificationsTexts.today, path: CALENDAR_PATH };
+  }
+}
+
+type MomentLook = { moment: string; path: string };

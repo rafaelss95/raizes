@@ -99,12 +99,6 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
-    'share',
-    (): void => {
-      pageAction('openShare')();
-    },
-  ],
-  [
     'start',
     (): void => {
       pageAction('openStartPicker')();
@@ -138,6 +132,12 @@ const openers = new Map<string, () => void>([
     'tree3D',
     (): void => {
       pageAction('openTree3D')(null);
+    },
+  ],
+  [
+    'week-summary',
+    (): void => {
+      pageAction('openWeekSummary')();
     },
   ],
 ]);

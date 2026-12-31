@@ -9,7 +9,7 @@ import { Multiselect } from '#source/client/controls/multiselect';
 import { allBranchIds } from '#source/client/family/branches';
 import { family } from '#source/client/family/family-store';
 import { confirmationsText, controlsCopy } from '#source/client/texts/controls-texts';
-import { listedText } from '#source/client/texts/stories-texts';
+import { listedText } from '#source/client/texts/joined-text';
 
 const selects = [
   new Multiselect('branches', {

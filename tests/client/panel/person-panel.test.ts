@@ -80,6 +80,7 @@ function openPage(isNarrow: boolean): FakeElement {
 }
 
 beforeEach(() => {
+  registerPageActions({ showDisagreements: vi.fn<(id: string) => void>() });
   vi.useFakeTimers();
   setFamily(sampleFamily);
   setViewer(null);
