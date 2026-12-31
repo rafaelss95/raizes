@@ -14,6 +14,7 @@ import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-
 import { knownPlace } from '#source/client/family/known-places';
 import { openDiscoveries } from '#source/client/guest/open-discoveries';
 import { openDocuments } from '#source/client/guest/open-documents';
+import { openFactSources, openGodparents, openPages } from '#source/client/guest/open-sources';
 import {
   EARLIEST_PRIVATE_GENERATION,
   livingPeople,
@@ -40,24 +41,21 @@ export function guestFamily(family: Family): Family {
   const living = livingOf(family);
   const documents = openDocumentsOf(family, living.livingIds, isPrivate);
   const closedAddresses = closedAddressesOf(family, documents);
-  const people = family.people.map((person) =>
-    living.livingIds.has(person.id)
-      ? livingPerson(person)
-      : deceasedPerson(
-          withOpenRecords(withOpenLinks(person, closedAddresses), documents),
-          living,
-          isPrivate,
-          person.generation > EARLIEST_PRIVATE_GENERATION ? isPrivate : isPrivateStory,
-        ),
-  );
+  const isOpenAddress = (address: string): boolean => !closedAddresses.has(pageOf(address));
+  const people = family.people.map((person) => {
+    if (living.livingIds.has(person.id)) {
+      return livingPerson(person);
+    }
+    const isStoryPrivate =
+      person.generation > EARLIEST_PRIVATE_GENERATION ? isPrivate : isPrivateStory;
+    const open = withOpenRecords(withOpenLinks(person, closedAddresses), documents);
+    return {
+      ...deceasedPerson(open, living, isPrivate, isStoryPrivate),
+      ...openGodparents(person, living.livingIds, isStoryPrivate),
+      ...openFactSources(person, documents, isOpenAddress),
+    };
+  });
   const meetings = openMeetings(family, living);
-  const placeIds = [
-    people.map(({ origin }) => origin?.placeId),
-    meetings.map(({ placeId }) => placeId),
-    people.flatMap(({ places = [] }) =>
-      places.map(({ place }) => knownPlace(family.places, place)?.placeId),
-    ),
-  ].flat();
   return {
     branches: family.branches,
     brandLabel: family.brandLabel,
@@ -70,12 +68,13 @@ export function guestFamily(family: Family): Family {
     mapReferences: family.mapReferences,
     meetings,
     people,
-    places: usedPlaces(family.places, placeIds),
+    places: usedPlaces(family.places, shownPlaceIds(family, people, meetings)),
     reviewerName: '',
     sourceGroups: [],
     sourceLinks: family.sourceLinks.filter(
       ({ address, title }) => !closedAddresses.has(pageOf(address)) && !isPrivate(title),
     ),
+    sourcePages: openPages(family, people, isOpenAddress),
     startPersonId: family.startPersonId,
     surnames: family.surnames,
     updateText: '',
@@ -214,7 +213,7 @@ function livingOf({ people }: Family): LivingPeople {
 
 function openDocument(document: FamilyDocument): FamilyDocument {
   const { address, id, isClue, kind, location, modernText, ownerIds } = document;
-  const { passages, people, sheets, thumbnail, title, year } = document;
+  const { passages, people, sheets, summaryLinks, thumbnail, title, year } = document;
   return {
     address,
     id,
@@ -229,6 +228,7 @@ function openDocument(document: FamilyDocument): FamilyDocument {
     title,
     year,
     ...(isClue != null && { isClue }),
+    ...(summaryLinks != null && { summaryLinks }),
   };
 }
 
@@ -344,6 +344,20 @@ function pageOf(address: string): string {
 
 function partnersOf({ relationships }: Person): ReadonlyArray<string> {
   return relationships.flatMap(({ partnerId }) => partnerId ?? []);
+}
+
+function shownPlaceIds(
+  { places: known }: Family,
+  people: ReadonlyArray<Person>,
+  meetings: ReadonlyArray<Meeting>,
+): ReadonlyArray<string | undefined> {
+  return [
+    people.map(({ origin }) => origin?.placeId),
+    meetings.map(({ placeId }) => placeId),
+    people.flatMap(({ places = [] }) =>
+      places.map(({ place }) => knownPlace(known, place)?.placeId),
+    ),
+  ].flat();
 }
 
 function usedPlaces(

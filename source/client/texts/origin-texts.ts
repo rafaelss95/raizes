@@ -4,6 +4,7 @@ const ORIGIN_LABEL_PATTERN = /origem/iu;
 const PROBABLE_NOTE = ' (provável)';
 const SEPARATOR = ', ';
 export enum Country {
+  ARGENTINA = 'Argentina',
   BRAZIL = 'Brasil',
   FRANCE = 'França',
   GERMANY = 'Alemanha',

@@ -4,6 +4,7 @@ export enum KeyPrefix {
   ACCESS = 'acesso:',
   ACCESS_PERSON = 'acesso-pessoa:',
   ACCESS_VISIT = 'access-visit:',
+  ADMINISTRATOR = 'access-administrator:',
   ATTACHMENT = 'anexo:',
   EMAIL_NEWS_CHOICE = 'email-news-choice:',
   EMAIL_NEWS_TOLD = 'email-news-told:',
@@ -50,6 +51,7 @@ export enum SuggestionEventKind {
 }
 
 export enum SuggestionKind {
+  DOCUMENT = 'documento',
   GENERAL = 'geral',
   HYPOTHESIS = 'hipotese',
   PERSON = 'pessoa',
@@ -64,7 +66,9 @@ export enum SuggestionStatus {
   WAITING = 'aguardando',
 }
 
+export const ACCESS_PATH = '/api/access';
 export const ATTACHMENTS_PATH = '/api/anexos';
+export const DOCUMENTS_PATH = '/api/documents';
 export const EMAIL_NEWS_PATH = '/api/email-news';
 export const FILE_NAME_HEADER = 'x-nome';
 export const NOTIFICATIONS_PATH = '/api/notifications';
@@ -74,9 +78,11 @@ export const PHOTO_SIDE_IN_PIXELS = 640;
 export const RECORD_PATH_PATTERN =
   /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
 export const RESEARCH_PATH = '/api/research';
+export const START_ANSWERS_ELEMENT = 'start-answers';
 export const SUGGESTIONS_PATH = '/api/sugestoes';
 export const TREE_CHANGES_PATH = '/api/tree-changes';
 export const TREE_HISTORY_PATH = '/api/tree-history';
+export const UPDATES_PATH = '/api/updates';
 export const UNKNOWN_ORIGIN = 'desconhecido';
 export const actionTexts = {
   [SuggestionAction.ADJUST]: copy.text.actionAdjust,
@@ -104,6 +110,8 @@ export const wireFields = {
   author: 'autor',
   createdAt: 'criadoEm',
   deleted: 'apagada',
+  documentId: 'documentoId',
+  documentPart: 'documentoTexto',
   events: 'andamento',
   failure: 'error',
   files: 'arquivos',

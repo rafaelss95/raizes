@@ -109,6 +109,11 @@ test('answers a refusal with its status and its text', async () => {
   expect(response.headers.get('cache-control')).toBe('no-store');
 });
 
+test('empties the copy of the page in a device that lost its access', async () => {
+  const { response } = await callWorker(memoryStore(), 'GET', '/', { email: STRANGER_EMAIL });
+  expect(response.headers.get('clear-site-data')).toBe('"cache"');
+});
+
 test('logs a failure of the store and answers without its details', async () => {
   const log = vi.spyOn(console, 'error').mockReturnValue();
   const store = memoryStore();

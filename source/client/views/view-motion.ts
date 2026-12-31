@@ -19,8 +19,6 @@ const fanDelays = { button: 90, families: 620, ring: 55 };
 const reveal = { maximum: 420, step: 42 };
 const watched: WatchedGroups = { groups: [], observer: null };
 
-export { captureFaces } from '#source/client/views/faces';
-
 export function animateFamily(before: Faces): void {
   const monograms = enterPortrait()?.querySelectorAll<HTMLElement>('.monogram[data-monogram]');
   for (const [index, monogram] of (monograms ?? []).entries()) {

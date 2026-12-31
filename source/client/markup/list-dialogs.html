@@ -519,6 +519,43 @@
 </div>
 <div
   aria-modal="true"
+  class="correction-modal family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
+  data-element="correction-modal"
+  data-page-aria-label="{page.correction}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <div class="edit-head" data-element="correction-head"></div>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="dialog-body" data-element="correction-body"></div>
+    <div class="suggestions-foot" data-element="correction-foot"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
   class="family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
   data-element="edit-modal"
   data-page-aria-label="{page.editPerson}"

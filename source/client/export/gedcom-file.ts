@@ -38,6 +38,7 @@ export function gedcomFile(fileName: string, today: Date): string {
         hypothesisIds: theories.flatMap(({ hypothesis, record }) =>
           hypothesis.personIds?.includes(person.id) === true ? [record.id ?? ''] : [],
         ),
+        personIds,
         recordId: personIds.get(person.id) ?? '',
       },
       sources,

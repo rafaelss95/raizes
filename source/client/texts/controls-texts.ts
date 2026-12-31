@@ -35,6 +35,8 @@ export function confirmationsText(levels: ReadonlyArray<LinkLevel>): string {
 }
 
 export const reachTexts = {
+  unplaced: (name: string): string =>
+    `${name} não tem cartão neste modo. Veja em Família ou Gerações.`,
   viewingAs: (rootName: string, name: string): string =>
     `Vendo como ${rootName} para mostrar ${name}.`,
   widened: (name: string): string => `Alcance ampliado para mostrar ${name}.`,

@@ -4,8 +4,8 @@ import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { canopyDrawingHtml } from '#source/client/tree/canopy-drawing';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
-import { inkPalettes } from '#source/client/tree/leaf-spray';
 import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
+import { treeInks } from '#source/client/tree/tree-ink';
 import { familyWith } from '#tests/support/linked-family';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -22,13 +22,12 @@ beforeEach(() => {
   viewState.view = ViewId.CANOPY;
 });
 
-test('draws one path for each limb, with the ink of the theme', () => {
+test('draws one path for each limb, with an ink that follows the theme', () => {
   const layout = canopyLayout('child', Reach.COMPLETE, allBranches);
   const html = canopyDrawingHtml(layout);
   expect(html.match(LIMB_PATTERN)).toHaveLength(layout.limbs.length);
-  expect(html).toContain(inkPalettes.light.limb);
-  page.documentElement.dataset.theme = 'dark';
-  expect(canopyDrawingHtml(layout)).toContain(inkPalettes.dark.limb);
+  expect(html).toContain(treeInks.limb);
+  expect(html).not.toContain('fill="#');
 });
 
 test('draws dashes to the empty places of the lines', () => {

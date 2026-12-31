@@ -64,7 +64,7 @@ function openPage(isNarrow: boolean): FakeElement {
   vi.stubGlobal('Element', FakeElement);
   vi.stubGlobal('HTMLElement', FakeElement);
   vi.stubGlobal('document', {
-    documentElement: null,
+    documentElement: { toggleAttribute: vi.fn<() => void>() },
     querySelector: (selector: string) => (selector === '[data-element="world"]' ? world : panel),
   });
   vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (name: string): string => name }));

@@ -2,6 +2,7 @@ export enum WindowName {
   ACCESS = 'access',
   ARCHIVE = 'archive',
   BOOK = 'book',
+  CORRECTION = 'correction',
   DATES = 'dates',
   DISCOVERIES = 'discoveries',
   DOCUMENT = 'document',

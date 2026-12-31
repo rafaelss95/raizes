@@ -163,7 +163,7 @@ test('leaves room around the start person when every relative is open', () => {
 test('draws again in the same place when it does not have to refit', () => {
   Object.assign(viewTransform, { scale: 1, ...placeAt(5, 5) });
   renderCanopy(false);
-  expect(controlOf('world').style.transform).toBe('translate(5px,5px) scale(1)');
+  expect(controlOf('camera').style.transform).toBe('translate(5px,5px) scale(1)');
 });
 
 test('grows only to who belongs to the tree', () => {

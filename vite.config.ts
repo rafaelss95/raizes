@@ -4,15 +4,23 @@ import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import type { Family } from '#source/client/family/family-types';
+import { accessRulesFile } from '#source/client/family/access-rules-file';
 import { familyOrNull } from '#source/client/family/family-file';
+import { lockedDocument } from '#source/client/family/locked-document';
+import { memberFamily } from '#source/client/family/reserved-documents';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { treeNewsFile } from '#source/client/guest/tree-news-file';
 import { APP_START } from '#source/client/page/app-start';
 import { pageHtml } from '#source/client/page/page-html';
+import { pageJson } from '#source/client/page/page-json';
 import { THEME_START } from '#source/client/page/theme-start';
 import { MANIFEST_FILE, webManifest } from '#source/client/page/web-manifest';
 import { placeholderPage } from '#source/client/placeholder-page';
-import { TREE_NEWS_FILE } from '#source/infrastructure/email-news/tree-news';
+import {
+  ACCESS_RULES_FILE,
+  documentTextsFile,
+  TREE_NEWS_FILE,
+} from '#source/infrastructure/access-rules';
 
 const CLIENT_FOLDER = fileURLToPath(new URL('source/client', import.meta.url));
 const EMPTY_LIST = '[]';
@@ -22,17 +30,29 @@ const HOME_ICON_PATH = '/icons/apple-touch-icon.png';
 const MARKUP_FOLDER = join(CLIENT_FOLDER, 'markup');
 const BACKGROUND_PATTERN = /--background: (?<color>#\w+);/u;
 const PAGE = join(CLIENT_FOLDER, 'index.html');
+const START_FILE = join(CLIENT_FOLDER, 'main.ts');
+const PAGE_PATTERN = /\.(?:css|html)$/u;
+const firstScreenGroup = {
+  name: 'first-screen',
+  tags: ['$initial'],
+  test: (id: string): boolean => id !== START_FILE && !PAGE_PATTERN.test(id),
+} as const;
 
 export default defineConfig({
   build: {
     emptyOutDir: true,
     outDir: fileURLToPath(new URL('dist', import.meta.url)),
-    rolldownOptions: { input: [PAGE, GUEST_PAGE] },
+    rolldownOptions: {
+      input: [PAGE, GUEST_PAGE],
+      output: {
+        codeSplitting: { groups: [{ ...firstScreenGroup, tags: [...firstScreenGroup.tags] }] },
+      },
+    },
     target: 'safari17',
   },
   css: { lightningcss: { drafts: { customMedia: true } }, transformer: 'lightningcss' },
   logLevel: 'warn',
-  plugins: [familyPage(), treeNewsPlugin()],
+  plugins: [familyPage(), treeNewsPlugin(), accessRulesPlugin()],
   resolve: {
     alias: [
       { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
@@ -52,6 +72,31 @@ function familyPage(): Plugin {
     },
     name: 'family-page',
     transformIndexHtml: { handler: filledPage, order: 'pre' },
+  };
+}
+
+function accessRulesPlugin(): Plugin {
+  return {
+    generateBundle(): void {
+      const family = storedFamily();
+      if (family == null) {
+        return;
+      }
+      this.emitFile({
+        fileName: ACCESS_RULES_FILE,
+        source: accessRulesFile(family),
+        type: 'asset',
+      });
+      for (const document of family.documents) {
+        const texts = { locked: pageJson(lockedDocument(document)), open: pageJson(document) };
+        this.emitFile({
+          fileName: documentTextsFile(document.id),
+          source: JSON.stringify(texts),
+          type: 'asset',
+        });
+      }
+    },
+    name: 'access-rules',
   };
 }
 
@@ -87,7 +132,7 @@ function filledPage(
     html: pageHtml(
       readFileSync(PAGE, 'utf8'),
       new Map(markup),
-      filename === GUEST_PAGE ? guestFamily(family) : family,
+      filename === GUEST_PAGE ? guestFamily(family) : memberFamily(family),
     ).replace(HOME_ICON_PATH, `data:image/png;base64,${homeIcon}`),
     tags: [
       { children: THEME_START, injectTo: 'head', tag: 'script' },

@@ -7,13 +7,14 @@ import { family, isKnownPerson, personOf } from '#source/client/family/family-st
 import { firstName } from '#source/client/family/names';
 import { isCanopyView, isReadingView, readingPane } from '#source/client/page/areas';
 import { selectPerson } from '#source/client/panel/person-panel';
-import { showRoute } from '#source/client/scenes/map/map-view';
 import { reachTexts } from '#source/client/texts/controls-texts';
 import { growTo, isPersonInCanopy } from '#source/client/tree/canopy';
+import { keptBuds, restoreBuds } from '#source/client/tree/canopy-store';
 import { currentLayout } from '#source/client/tree/layout-store';
 import { showSelectedPerson } from '#source/client/tree/viewport';
+import { captureFaces } from '#source/client/views/faces';
 import { focusFamily } from '#source/client/views/family-view';
-import { captureFaces, enterView } from '#source/client/views/view-motion';
+import { enterView } from '#source/client/views/view-motion';
 
 export function openPerson(id: string): void {
   if (!isKnownPerson(id)) {
@@ -70,6 +71,7 @@ function isShown(id: string): boolean {
 }
 
 function openInCanopy(id: string): void {
+  const buds = keptBuds();
   if (!isPersonInCanopy(id) && growTo(id)) {
     viewState.selectedId = id;
     pageAction('render')(false);
@@ -80,6 +82,11 @@ function openInCanopy(id: string): void {
   const isWider = !isPersonInCanopy(id);
   if (isWider) {
     widenTo(id);
+  }
+  if (!isPersonInCanopy(id)) {
+    restoreBuds(buds);
+    openWithoutCard(id, before);
+    return;
   }
   viewState.selectedId = id;
   if (isWider) {
@@ -121,7 +128,7 @@ function openInMap(id: string): void {
     viewState.selectedId = null;
     pageAction('renderPanel')();
   }
-  showRoute(id);
+  pageAction('showRoute')(id);
 }
 
 function offerReturn(id: string, before: ViewBefore): void {
@@ -139,6 +146,16 @@ function offerReturn(id: string, before: ViewBefore): void {
     pageAction('renderPanel')();
     redrawControls(true);
   });
+}
+
+function openWithoutCard(id: string, before: ViewBefore): void {
+  viewState.reach = before.reach;
+  viewState.branches = before.branches;
+  storeStartPerson(before.rootId);
+  viewState.selectedId = id;
+  redrawControls(false);
+  showSelection();
+  pageAction('showNotice')(reachTexts.unplaced(personOf(id).name));
 }
 
 function redrawControls(shouldRefit: boolean): void {

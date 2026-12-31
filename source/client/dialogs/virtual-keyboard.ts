@@ -6,6 +6,7 @@ const MINIMUM_KEYBOARD_HEIGHT_IN_PIXELS = 60;
 const OPENING_TIME_IN_MILLISECONDS = 350;
 const OPEN_CLASS = 'keyboard-open';
 const formDialogIds = [
+  'correction-modal',
   'dates-modal',
   'edit-modal',
   'hypothesis-modal',

@@ -1,6 +1,7 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Person } from '#source/client/family/family-types';
 import { adminLockHtml } from '#source/client/access/admin-badge';
+import { showEditRight } from '#source/client/access/edit-right';
 import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
@@ -12,6 +13,7 @@ import { cousinExplanation } from '#source/client/kinship-dialog/kinship-sentenc
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { personDetailsHtml } from '#source/client/panel/person-details';
+import { addressesInSources } from '#source/client/panel/source-links';
 import { panelPhotoHtml } from '#source/client/photos/photo-markup';
 import {
   linksWithoutDocument,
@@ -56,6 +58,7 @@ export function renderPanel(): void {
     panel.innerHTML = panelHtml(person);
     panel.setAttribute('aria-label', panelCopy.sheetOf(person.name));
     panel.hidden = false;
+    showEditRight(person.id);
   }
   updateAddress();
 }
@@ -152,11 +155,14 @@ function headHtml(person: Person): string {
 }
 
 function linksHtml(person: Person): string {
-  const links = linksWithoutDocument(person).map(
-    ({ address, title }) =>
-      `<a href="${escapedHtml(address)}" target="_blank" rel="noopener">${escapedHtml(title)}<span class="site">${sourceLinkText(address)}</span></a>`,
+  const { sources = [] } = person;
+  const shown = addressesInSources(sources);
+  const links = linksWithoutDocument(person).flatMap(({ address, title }) =>
+    shown.has(address)
+      ? []
+      : `<a href="${escapedHtml(address)}" target="_blank" rel="noopener">${escapedHtml(title)}<span class="site">${sourceLinkText(address)}</span></a>`,
   );
-  const heading = (person.sources ?? []).length === 0 ? detailLineHtml(panelCopy.source, '') : '';
+  const heading = sources.length === 0 ? detailLineHtml(panelCopy.source, '') : '';
   return links.length === 0 ? '' : `${heading}<div class="links">${links.join('')}</div>`;
 }
 

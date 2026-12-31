@@ -7,6 +7,7 @@ const lockingDialogIds = [
   'archive-modal',
   'book-modal',
   'confirm-modal',
+  'correction-modal',
   'dates-modal',
   'discoveries-modal',
   'edit-modal',

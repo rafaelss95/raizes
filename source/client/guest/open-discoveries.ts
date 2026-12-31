@@ -16,6 +16,7 @@ export function openDiscoveries(
   const namesStranger = strangerCheck(family);
   const openIds = new Set(documents.map(({ id }) => id));
   const deceased = people.filter(({ isDeceased }) => isDeceased === true);
+  const owners = new Map(family.documents.map(({ id, ownerIds }) => [id, ownerIds]));
   const generations = new Map(deceased.map(({ generation, id }) => [id, generation]));
   const areTextsOpen = (
     personIds: ReadonlyArray<string>,
@@ -39,7 +40,7 @@ export function openDiscoveries(
       return isOpen(discovery) ? [{ ...discovery, documentIds }] : [];
     }),
     recordRemarks: recordRemarks.filter(({ subjectId, text = '', warning = '' }) =>
-      areTextsOpen([subjectId], [text, warning]),
+      areTextsOpen(owners.get(subjectId) ?? [subjectId], [text, warning]),
     ),
   };
 }

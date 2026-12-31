@@ -52,6 +52,11 @@ test('puts a tooltip beside its link, or below it without room', () => {
     left: 156,
     top: 160,
   });
+  const low = { ...button, bottom: 795, top: 775 };
+  expect(besideTooltipPlacement({ button: low, screen, tooltip })).toStrictEqual({
+    left: 156,
+    top: 688,
+  });
   const wide = { ...button, width: 200 };
   expect(besideTooltipPlacement({ button: wide, screen, tooltip })).toStrictEqual({
     left: 50,

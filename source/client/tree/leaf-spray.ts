@@ -24,24 +24,8 @@ const spray = {
   start: 0.22,
   turnSeed: 4,
 };
-export const inkPalettes = {
-  dark: {
-    fatherLeaves: ['#64836e', '#7f9c87', '#4d6a57'],
-    groove: '#6d5d4b',
-    limb: '#a08c74',
-    motherLeaves: ['#9c8258', '#b59a6c', '#7d6743'],
-    neutralLeaves: ['#7b8170', '#949a87', '#62675a'],
-  },
-  light: {
-    fatherLeaves: ['#6f8d78', '#8aa48f', '#54725e'],
-    groove: '#8d7a66',
-    limb: '#5b4a3a',
-    motherLeaves: ['#a98d5f', '#bfa679', '#8f7348'],
-    neutralLeaves: ['#8c927f', '#a3a894', '#747a68'],
-  },
-};
 
-export function leafSprayHtml({ angle, color, inks, length, seed, x, y }: LeafSpray): string {
+export function drawnSpray({ angle, inks, length, seed, x, y }: SprayShape): DrawnSpray {
   const curve = (seededRandom(seed, 1) - spray.half) * spray.curve;
   const end = { x: x + Math.cos(angle) * length, y: y + Math.sin(angle) * length };
   const reach = length * spray.middle;
@@ -49,9 +33,21 @@ export function leafSprayHtml({ angle, color, inks, length, seed, x, y }: LeafSp
   const stem = { end, middle, start: { x, y } };
   const count = Math.max(MINIMUM_LEAVES, Math.round(length / LEAF_SPACING));
   const leaves = [...Array.from({ length: count }).keys()].map((index) =>
-    leafHtml({ count, index: index + 1, inks, seed, stem }),
+    drawnLeaf({ count, index: index + 1, inks, seed, stem }),
   );
-  return `<path d="M ${x.toFixed(1)} ${y.toFixed(1)} Q ${middle.x.toFixed(1)} ${middle.y.toFixed(1)} ${end.x.toFixed(1)} ${end.y.toFixed(1)}" fill="none" stroke="${color}" stroke-width="1.1" stroke-linecap="round"/>${leaves.join('')}`;
+  return {
+    leaves,
+    stemPath: `M ${x.toFixed(1)} ${y.toFixed(1)} Q ${middle.x.toFixed(1)} ${middle.y.toFixed(1)} ${end.x.toFixed(1)} ${end.y.toFixed(1)}`,
+  };
+}
+
+export function leafSprayHtml({ color, ...shape }: LeafSpray): string {
+  const { leaves, stemPath } = drawnSpray(shape);
+  const html = leaves.map(
+    ({ direction, ink, size, x, y }) =>
+      `<use href="#engraving-leaf" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(direction * DEGREES_PER_RADIAN).toFixed(0)}) scale(${size.toFixed(2)})" fill="${ink}"/>`,
+  );
+  return `<path d="${stemPath}" fill="none" stroke="${color}" stroke-width="1.1" stroke-linecap="round"/>${html.join('')}`;
 }
 
 export function seededRandom(text: string, seedIndex: number): number {
@@ -62,7 +58,7 @@ export function seededRandom(text: string, seedIndex: number): number {
   return hash / HASH_LIMIT;
 }
 
-function leafHtml({ count, index, inks, seed, stem }: Leaf): string {
+function drawnLeaf({ count, index, inks, seed, stem }: Leaf): DrawnLeaf {
   const { end, middle, start } = stem;
   const progress = spray.start + ((1 - spray.start) * index) / count;
   const remaining = 1 - progress;
@@ -81,14 +77,21 @@ function leafHtml({ count, index, inks, seed, stem }: Leaf): string {
     (isLast ? spray.lastSize : spray.size - spray.sizeLoss * progress) *
     (spray.sizeStart + spray.sizeSpread * seededRandom(seed, index + spray.sizeSeed));
   const ink = inks[Math.floor(seededRandom(seed, index + spray.inkSeed) * INK_RANGE)] ?? '';
-  return `<use href="#engraving-leaf" transform="translate(${along('x').toFixed(1)} ${along('y').toFixed(1)}) rotate(${(direction * DEGREES_PER_RADIAN).toFixed(0)}) scale(${size.toFixed(2)})" fill="${ink}"/>`;
+  return { direction, ink, size, x: along('x'), y: along('y') };
 }
+
+export type DrawnLeaf = Point & LeafShape;
+
+type DrawnSpray = { leaves: ReadonlyArray<DrawnLeaf>; stemPath: string };
 
 type Leaf = { count: number; index: number; inks: ReadonlyArray<string>; seed: string; stem: Stem };
 
-export type LeafSpray = {
+type LeafShape = { direction: number; ink: string; size: number };
+
+export type LeafSpray = SprayShape & StemColor;
+
+export type SprayShape = {
   angle: number;
-  color: string;
   inks: ReadonlyArray<string>;
   length: number;
   seed: string;
@@ -97,3 +100,5 @@ export type LeafSpray = {
 };
 
 type Stem = { end: Point; middle: Point; start: Point };
+
+type StemColor = { color: string };

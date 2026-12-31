@@ -1,5 +1,6 @@
 import type { SampledBook } from '#source/client/scenes/book/book-pages';
 import type { BookPart } from '#source/client/scenes/book/book-types';
+import { neededFile } from '#source/client/app/lazy-parts';
 import { bookOrder } from '#source/client/scenes/book/book-types';
 import { SupersededError } from '#source/errors/superseded-error';
 
@@ -10,11 +11,14 @@ export async function measuredBook(
   rootId: string,
   isWanted: () => boolean = () => true,
 ): Promise<SampledBook | null> {
+  const { sampledBook } = await neededFile(() => import('#source/client/scenes/book/book-pages'));
   try {
-    const { sampledBook } = await import('#source/client/scenes/book/book-pages');
     return await sampledBook(parts, restWhile(isWanted), rootId);
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof SupersededError) {
+      return null;
+    }
+    throw error;
   }
 }
 

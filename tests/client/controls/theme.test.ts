@@ -1,4 +1,4 @@
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { themeCopy } from '#source/client/texts/controls-texts';
 import { controlOf, pageRoot } from '#tests/client/controls/fakes/controls-page';
@@ -6,10 +6,7 @@ import { newElement } from '#tests/client/controls/fakes/new-element';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
-function skipReveal(change: () => void): object {
-  change();
-  return { ready: Promise.reject(new TypeError('The reveal was skipped.')) };
-}
+const CHANGE_IN_MILLISECONDS = 50;
 
 test.each([
   { isDark: true, stored: {}, theme: 'dark' },
@@ -29,7 +26,7 @@ test('changes the theme and remembers it', () => {
   expect(pageRoot().dataset.theme).toBe('dark');
   expect(button.ariaLabel).toBe(themeCopy.changeToLight);
   expect(storedText(StorageKey.THEME)).toBe('dark');
-  expect(render).toHaveBeenCalledWith(false);
+  expect(render).not.toHaveBeenCalled();
   button.click();
   expect(pageRoot().dataset.theme).toBe('light');
 });
@@ -43,24 +40,10 @@ test('gives the bar of the device the color of the page', () => {
   expect(meta.getAttribute('content')).toBe('--background');
 });
 
-test('reveals the other theme from the button', async () => {
+test('holds every transition only while the theme changes', async () => {
   startSampleControls();
-  const startViewTransition = vi.fn<(change: () => void) => object>((change) => {
-    change();
-    return { ready: Promise.resolve() };
-  });
-  Object.assign(document, { startViewTransition });
   controlOf('theme-button').click();
-  await passTime(0);
-  expect(pageRoot().dataset.theme).toBe('dark');
-  expect(pageRoot().animate).toHaveBeenCalledOnce();
-});
-
-test('changes the theme even when the reveal is skipped', async () => {
-  startSampleControls();
-  Object.assign(document, { startViewTransition: skipReveal });
-  controlOf('theme-button').click();
-  await passTime(0);
-  expect(pageRoot().dataset.theme).toBe('dark');
-  expect(pageRoot().animate).not.toHaveBeenCalled();
+  expect(document.adoptedStyleSheets).toHaveLength(1);
+  await passTime(CHANGE_IN_MILLISECONDS);
+  expect(document.adoptedStyleSheets).toHaveLength(0);
 });

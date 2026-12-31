@@ -1,4 +1,4 @@
-import type { Family } from '#source/client/family/family-types';
+import type { Family, FamilyDocument } from '#source/client/family/family-types';
 import type { TreeEntry } from '#source/client/tree-changes/change-types';
 import type { LoadedEntries } from '#source/client/tree-changes/changes-client';
 import { openWindows, WindowName } from '#source/client/app/open-windows';
@@ -17,6 +17,15 @@ export function builtFamily(): Family {
   return state.built ?? family();
 }
 
+export function changeDocuments(change: DocumentChange): void {
+  const changed = (each: Family): Family => ({
+    ...each,
+    documents: each.documents.map((document) => change(document)),
+  });
+  state.built = changed(builtFamily());
+  setFamily(changed(family()));
+}
+
 export async function refreshTree(): Promise<boolean> {
   if (isGuest() || isSpreading()) {
     return false;
@@ -30,7 +39,7 @@ export async function refreshTree(): Promise<boolean> {
   return true;
 }
 
-export function setBuiltFamily(built: Family, { entries }: LoadedEntries): void {
+export function setBuiltFamily(built: Family, { entries }: KeptEntries): void {
   Object.assign(state, { built, savedAt: 0 });
   keepEntries(entries ?? []);
 }
@@ -73,3 +82,7 @@ function keepEntries(entries: ReadonlyArray<TreeEntry>): void {
 }
 
 type ChangesState = { built: Family | null; savedAt: number; shownIds: string };
+
+type DocumentChange = (document: FamilyDocument) => FamilyDocument;
+
+type KeptEntries = Partial<LoadedEntries> & Pick<LoadedEntries, 'entries'>;

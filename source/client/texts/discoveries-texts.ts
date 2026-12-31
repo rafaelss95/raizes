@@ -9,6 +9,7 @@ const topics = {
   [DiscoveryTopic.DISPUTE]: 'Brigas na Justiça',
   [DiscoveryTopic.KIN]: 'Irmãos e casais',
   [DiscoveryTopic.LIFE]: 'Vidas',
+  [DiscoveryTopic.NICKNAME]: 'Apelidos',
   [DiscoveryTopic.SLAVERY]: 'Escravidão',
   [DiscoveryTopic.WORK]: 'Trabalho',
 } satisfies Record<DiscoveryTopic, string>;

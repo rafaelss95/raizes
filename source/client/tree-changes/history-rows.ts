@@ -7,6 +7,9 @@ import type {
   TreeEntry,
 } from '#source/client/tree-changes/change-types';
 import type { ActiveEntry } from '#source/client/tree-changes/changed-family';
+import { changedExcerpt } from '#source/client/corrections/changed-part';
+import { godparentName } from '#source/client/family/godparents';
+import { godparentTexts } from '#source/client/texts/godparent-texts';
 import {
   changeTitle,
   factNames,
@@ -30,6 +33,12 @@ export function historyRows(
   entries: ReadonlyArray<TreeEntry>,
   personId: string | null,
 ): ReadonlyArray<HistoryRow> {
+  const lastEmails = new Map(
+    inOrder(entries).map(({ change, email, id }) => [
+      isTreeChange(change) ? id : change.changeId,
+      email,
+    ]),
+  );
   const undone = undoneIds(entries);
   const rows: HistoryRow[] = [];
   let family = built;
@@ -40,7 +49,8 @@ export function historyRows(
     const entry: ActiveEntry = { ...author, change };
     const isUndone = undone.has(entry.id);
     if (personId == null || peopleOf(entry).includes(personId)) {
-      rows.push({ ...rowOf(built, family, entry), isUndone });
+      const isOwnStep = entry.email.length > 0 && lastEmails.get(entry.id) === entry.email;
+      rows.push({ ...rowOf(built, family, entry), isOwnStep, isUndone });
     }
     family = isUndone ? family : familyWithEntry(built, family, entry);
   }
@@ -76,6 +86,11 @@ function linesOf(family: Family, change: TreeChange): ReadonlyArray<HistoryLine>
       return editLines(family, change);
     case ChangeKind.HYPOTHESIS:
       return [{ after: '', before: change.title, label: '' }];
+    case ChangeKind.TEXT: {
+      const { base, text, title } = change;
+      const after = changedExcerpt(text, base);
+      return [{ after, before: changedExcerpt(base, text), label: title }];
+    }
   }
 }
 
@@ -91,6 +106,7 @@ function peopleOf({ change }: ActiveEntry): ReadonlyArray<string> {
     case ChangeKind.EDIT:
       return change.people.map(({ personId }) => personId);
     case ChangeKind.HYPOTHESIS:
+    case ChangeKind.TEXT:
       return [];
   }
 }
@@ -118,7 +134,7 @@ function shownFact(field: FactField, fact: FactValue): readonly [string, string]
 }
 
 function shownValues(values: PersonValues): ReadonlyMap<string, string> {
-  const { facts, isDeceased, name, parentageProof, sex } = values;
+  const { facts, godparents, isDeceased, name, parentageProof, sex } = values;
   const parentage =
     parentageProof == null
       ? ''
@@ -129,6 +145,14 @@ function shownValues(values: PersonValues): ReadonlyMap<string, string> {
       ? [[treeChangesTexts.sex, sex == null ? '' : treeChangesTexts.sexes[sex]] as const]
       : [],
     factFields.flatMap((field) => (facts[field] == null ? [] : [shownFact(field, facts[field])])),
+    godparents == null
+      ? []
+      : [
+          [
+            godparentTexts.godparents,
+            godparents.map((godparent) => godparentName(godparent)).join(', '),
+          ] as const,
+        ],
     isDeceased === true ? [[factNames[FactField.DEATH], treeChangesTexts.dead] as const] : [],
     Object.hasOwn(values, 'parentageProof')
       ? [[treeChangesTexts.parentage, parentage] as const]
@@ -141,7 +165,7 @@ export type HistoryLine = { after: string; before: string; label: string };
 
 export type HistoryRow = RowState & ShownRow;
 
-type RowState = { isUndone: boolean };
+type RowState = { isOwnStep: boolean; isUndone: boolean };
 
 type ShownRow = {
   authorName: string;

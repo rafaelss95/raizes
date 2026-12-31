@@ -13,6 +13,7 @@ import {
 import { family, personOf } from '#source/client/family/family-store';
 import { Proof, RelationshipKind } from '#source/client/family/family-types';
 import { marriagesOutsideTree } from '#source/client/family/marriages';
+import { readableDocuments } from '#source/client/family/readable-documents';
 import {
   areCompanions,
   areFormerSpouses,
@@ -136,7 +137,7 @@ function recordNodes(
 ): ReadonlyArray<GedcomNode> {
   const { date = '', documentIds = [], place, proof = null } = record;
   const isProbable = proof === Proof.PROBABLE;
-  const { documents } = family();
+  const documents = readableDocuments();
   const cited = documents.filter(({ id }) => documentIds.includes(id));
   const children = [
     date.length === 0 ? [] : gedcomNode('DATE', gedcomDate({ card: date, isProbable, text: date })),

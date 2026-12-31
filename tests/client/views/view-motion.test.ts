@@ -2,8 +2,9 @@ import { expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { viewTransform } from '#source/client/tree/layout-store';
+import { captureFaces } from '#source/client/views/faces';
 import { switchView } from '#source/client/views/switch-view';
-import { captureFaces, enterView, redrawWithMotion } from '#source/client/views/view-motion';
+import { enterView, redrawWithMotion } from '#source/client/views/view-motion';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import {
   controlMatching,

@@ -1,0 +1,198 @@
+import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
+import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { WindowName } from '#source/client/app/open-windows';
+import { isMapAddress } from '#source/client/app/page-address';
+import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
+
+const contextMenu: LazyPart = {
+  actions: ['copyPersonLink', 'openContextMenu', 'viewAs'],
+  load: async (): Promise<StartPart> => {
+    const { startContextMenu } = await import('#source/client/context-menu/context-menu');
+    return startContextMenu;
+  },
+  windowName: null,
+};
+const map: LazyPart = {
+  actions: ['renderMap', 'showRoute'],
+  load: async (): Promise<StartPart> => {
+    const { startMap } = await import('#source/client/scenes/map/map-view');
+    return startMap;
+  },
+  windowName: null,
+};
+const windowParts = [
+  {
+    actions: ['openPeople'],
+    load: async (): Promise<StartPart> => {
+      const { startPeople } = await import('#source/client/people/people-dialog');
+      return startPeople;
+    },
+    windowName: WindowName.PEOPLE,
+  },
+  {
+    actions: ['openKinship'],
+    load: async (): Promise<StartPart> => {
+      const { startKinshipDialog } = await import('#source/client/kinship-dialog/kinship-dialog');
+      return startKinshipDialog;
+    },
+    windowName: WindowName.KINSHIP,
+  },
+  {
+    actions: ['openDocument'],
+    load: async (): Promise<StartPart> => {
+      const { startDocuments } = await import('#source/client/scenes/documents/document-dialog');
+      return startDocuments;
+    },
+    windowName: WindowName.DOCUMENT,
+  },
+  {
+    actions: ['openCorrection'],
+    load: async (): Promise<StartPart> => {
+      const { startCorrection } = await import('#source/client/corrections/correction');
+      return startCorrection;
+    },
+    windowName: WindowName.CORRECTION,
+  },
+  {
+    actions: ['openDates'],
+    load: async (): Promise<StartPart> => {
+      const { startDates } = await import('#source/client/family-dates/dates-dialog');
+      return startDates;
+    },
+    windowName: WindowName.DATES,
+  },
+  {
+    actions: ['openStories'],
+    load: async (): Promise<StartPart> => {
+      const { startStories } = await import('#source/client/stories/stories-dialog');
+      return startStories;
+    },
+    windowName: WindowName.STORIES,
+  },
+  {
+    actions: ['openDiscoveries'],
+    load: async (): Promise<StartPart> => {
+      const { startDiscoveries } = await import('#source/client/discoveries/discoveries-dialog');
+      return startDiscoveries;
+    },
+    windowName: WindowName.DISCOVERIES,
+  },
+  {
+    actions: ['openQuestions'],
+    load: async (): Promise<StartPart> => {
+      const { startQuestions } = await import('#source/client/questions/questions-dialog');
+      return startQuestions;
+    },
+    windowName: WindowName.QUESTIONS,
+  },
+  {
+    actions: ['openTimeline'],
+    load: async (): Promise<StartPart> => {
+      const { startTimeline } = await import('#source/client/scenes/timeline/timeline');
+      return startTimeline;
+    },
+    windowName: WindowName.TIMELINE,
+  },
+  {
+    actions: ['openTree3D'],
+    load: async (): Promise<StartPart> => {
+      const { startTree3D } = await import('#source/client/scenes/tree-3d/tree-3d');
+      return startTree3D;
+    },
+    windowName: WindowName.TREE_3D,
+  },
+  {
+    actions: ['openJourney'],
+    load: async (): Promise<StartPart> => {
+      const { startJourney } = await import('#source/client/scenes/journey/journey-dialog');
+      return startJourney;
+    },
+    windowName: WindowName.JOURNEY,
+  },
+  {
+    actions: ['showOpening'],
+    load: async (): Promise<StartPart> => {
+      const { startOpening } = await import('#source/client/scenes/opening/opening-film');
+      return startOpening;
+    },
+    windowName: WindowName.OPENING,
+  },
+  {
+    actions: ['openShare'],
+    load: async (): Promise<StartPart> => {
+      const { startShare } = await import('#source/client/scenes/share/share');
+      return startShare;
+    },
+    windowName: WindowName.SHARE,
+  },
+  {
+    actions: ['openBook'],
+    load: async (): Promise<StartPart> => {
+      const { startBook } = await import('#source/client/scenes/book/book-dialog');
+      return startBook;
+    },
+    windowName: WindowName.BOOK,
+  },
+  {
+    actions: ['openSuggestions'],
+    load: async (): Promise<StartPart> => {
+      const { startSuggestions } = await import('#source/client/suggestions/suggestions-dialog');
+      return startSuggestions;
+    },
+    windowName: WindowName.SUGGESTIONS,
+  },
+  {
+    actions: ['openEdit'],
+    load: async (): Promise<StartPart> => {
+      const { startEdit } = await import('#source/client/tree-changes/edit-dialog');
+      return startEdit;
+    },
+    windowName: WindowName.EDIT,
+  },
+  {
+    actions: ['openHistory'],
+    load: async (): Promise<StartPart> => {
+      const { startHistory } = await import('#source/client/tree-changes/history-dialog');
+      return startHistory;
+    },
+    windowName: WindowName.HISTORY,
+  },
+  {
+    actions: ['openPhoto'],
+    load: async (): Promise<StartPart> => {
+      const { startPhoto } = await import('#source/client/photos/photo-dialog');
+      return startPhoto;
+    },
+    windowName: WindowName.PHOTO,
+  },
+  {
+    actions: ['openExport'],
+    load: async (): Promise<StartPart> => {
+      const { startExport } = await import('#source/client/export/export-dialog');
+      return startExport;
+    },
+    windowName: WindowName.EXPORT,
+  },
+  {
+    actions: ['openAccess'],
+    load: async (): Promise<StartPart> => {
+      const { startAccessDialog } = await import('#source/client/access/access-dialog');
+      return startAccessDialog;
+    },
+    windowName: WindowName.ACCESS,
+  },
+] as const satisfies ReadonlyArray<LazyPart>;
+export const pageParts = [contextMenu, map, ...windowParts] as const;
+
+export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
+  const names = new Set<WindowName>(windowNamesIn(new URLSearchParams(search)));
+  if (storedText(StorageKey.OPENING) == null) {
+    names.add(WindowName.OPENING).add(WindowName.SHARE);
+  }
+  const windows = windowParts.filter(({ windowName }) => names.has(windowName));
+  return isMapAddress(search) ? [map, ...windows] : windows;
+}
+
+export function guestParts(): ReadonlyArray<LazyPart> {
+  return [contextMenu, map, ...windowParts.filter(({ windowName }) => !isFamilyWindow(windowName))];
+}

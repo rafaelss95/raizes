@@ -23,8 +23,6 @@ const FAMILIES_PIXELS = 52;
 const TOP_PIXELS = 8;
 const treeClasses = ['canopy', 'far', 'lines', 'tree-mode'];
 
-export { clearFanFamily, isFanFamilyChosen } from '#source/client/views/fan-families';
-
 export function frameFan(): void {
   const { height, width } = treeArea();
   const fan = drawnFan();

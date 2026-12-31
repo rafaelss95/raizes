@@ -24,9 +24,9 @@ test('refuses a confirmed parent who is not a parent', () => {
   expect(problemsWith({ familyParent: 'mother' })).toStrictEqual([]);
 });
 
-test('refuses a text that names a person who is not in the tree', () => {
+test('refuses a text that names a person or a document that does not exist', () => {
   expect(problemsWith({ sources: ['{person:nobody}'] })).toStrictEqual([
-    'The family data names a person who is not in the tree',
+    'The family data names a person or a document that does not exist',
   ]);
   expect(problemsWith({ sources: ['{person:child}'] })).toStrictEqual([]);
 });
@@ -78,6 +78,14 @@ test('refuses a discovery about someone alive or about an unknown document', () 
   expect(discoveryProblems({ documentIds: ['nowhere'], personIds: ['child'] })).toStrictEqual([
     'Discovery 1 of the family data is about someone who is not a deceased person of the tree',
     'Discovery 1 of the family data has an unknown document',
+  ]);
+});
+
+test('accepts the nickname of someone alive in the tree', () => {
+  const topic = DiscoveryTopic.NICKNAME;
+  expect(discoveryProblems({ personIds: ['child'], topic })).toStrictEqual([]);
+  expect(discoveryProblems({ personIds: ['nobody'], topic })).toStrictEqual([
+    'Discovery 1 of the family data is about someone who is not a deceased person of the tree',
   ]);
 });
 

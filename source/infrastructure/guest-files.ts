@@ -1,14 +1,15 @@
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { openDocuments } from '#source/client/guest/open-documents';
+import { documentFileOf } from '#source/infrastructure/document-file';
+import { chosenReservedFiles } from '#source/infrastructure/documents';
 import { guestPage } from '#source/infrastructure/guest-page';
 import { HttpStatus } from '#source/infrastructure/http-status';
 
-const DOCUMENT_PATTERN = /^\/documents\/(?<id>doc-\d+)(?:-thumb)?\.webp$/u;
 const HOME_PATH = '/';
 const OPEN_FILE_PATTERN =
   /^\/(?:(?:assets|icons)\/[\w-]+(?:\.[\w-]+)+|apple-touch-icon\.png|favicon\.ico|manifest\.webmanifest|robots\.txt)$/u;
 
-export function guestFile(
+export async function guestFile(
   environment: Environment,
   request: Request,
   pathname: string,
@@ -16,12 +17,15 @@ export function guestFile(
   if (pathname === HOME_PATH) {
     return guestPage(environment, request);
   }
-  return isOpenToGuests(pathname)
+  const file = documentFileOf(pathname);
+  const reservedFiles = await chosenReservedFiles(environment);
+  const isClosed = file != null && reservedFiles.has(file);
+  return isOpenToGuests(pathname) && !isClosed
     ? environment.ASSETS.fetch(request)
-    : Promise.resolve(new Response(null, { status: HttpStatus.NOT_FOUND }));
+    : new Response(null, { status: HttpStatus.NOT_FOUND });
 }
 
 export function isOpenToGuests(pathname: string): boolean {
-  const documentId = DOCUMENT_PATTERN.exec(pathname)?.groups?.id;
+  const documentId = documentFileOf(pathname);
   return OPEN_FILE_PATTERN.test(pathname) || (documentId != null && openDocuments.has(documentId));
 }

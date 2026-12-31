@@ -5,7 +5,7 @@ import { bezierPoints, ribbonPath } from '#source/client/motion/curves';
 import { foliageHtml } from '#source/client/tree/canopy-foliage';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { PersonRole } from '#source/client/tree/canopy-types';
-import { currentInks } from '#source/client/tree/tree-ink';
+import { treeInks } from '#source/client/tree/tree-ink';
 
 const LEAF_DEFINITION =
   '<defs><g id="engraving-leaf"><path d="M0 0 C 3.500 -4.600 10 -5.200 16 0 C 10 5.200 3.500 4.600 0 0 Z"/><path d="M1 0 H 13.500" fill="none" stroke="var(--paper)" stroke-width=".7" opacity=".7"/></g></defs>';
@@ -19,7 +19,6 @@ const roots = [
 ];
 
 export function canopyDrawingHtml(layout: CanopyLayout): string {
-  const inks = currentInks();
   const placedById = new Map(layout.placedPeople.map((placed) => [placed.id, placed]));
   const boxes = layout.boxes.flatMap(({ height, isFrameless, width, x, y }) =>
     isFrameless
@@ -30,11 +29,11 @@ export function canopyDrawingHtml(layout: CanopyLayout): string {
   );
   return [
     LEAF_DEFINITION,
-    `<g class="leaves">${foliageHtml(layout, placedById, inks)}</g>`,
+    `<g class="leaves">${foliageHtml(layout, placedById, treeInks)}</g>`,
     boxes,
-    trunkHtml(layout, inks),
-    layout.limbs.map((limb) => limbHtml(limb, placedById, inks)),
-    layout.unions.map((union) => unionHtml(union, placedById, inks)),
+    trunkHtml(layout, treeInks),
+    layout.limbs.map((limb) => limbHtml(limb, placedById, treeInks)),
+    layout.unions.map((union) => unionHtml(union, placedById, treeInks)),
   ]
     .flat()
     .join('');

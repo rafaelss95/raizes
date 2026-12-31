@@ -34,3 +34,16 @@ test('refuses an entry without a proper id', () => {
   expect(treeEntryOrNull(entry)).toStrictEqual(entry);
   expect(treeEntryOrNull({ ...entry, id: '../other' })).toBeNull();
 });
+
+test('reads the godparents, and leaves out one without a name', () => {
+  const [edit] = edited;
+  const godparents = [
+    { isProbable: true, note: 'Uncle', personId: 'aunt' },
+    { name: 'Rui' },
+    { note: 'Nobody' },
+  ];
+  const change = { kind: 'edit', people: [{ ...edit, values: { facts: {}, godparents } }] };
+  expect(treeChangeOrNull(change)).toMatchObject({
+    people: [{ values: { godparents: godparents.slice(0, -1) } }],
+  });
+});

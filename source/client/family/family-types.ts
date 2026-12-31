@@ -4,6 +4,7 @@ export enum DiscoveryTopic {
   DISPUTE = 'dispute',
   KIN = 'kin',
   LIFE = 'life',
+  NICKNAME = 'nickname',
   SLAVERY = 'slavery',
   WORK = 'work',
 }
@@ -103,6 +104,8 @@ export type DocumentSheet = {
   width: number;
 };
 
+export type FactSources = Readonly<Partial<Record<LifeFact, ReadonlyArray<string>>>>;
+
 export type Family = {
   branches: ReadonlyArray<Branch>;
   brandLabel: string;
@@ -121,6 +124,7 @@ export type Family = {
   reviewerName: string;
   sourceGroups: ReadonlyArray<SourceGroup>;
   sourceLinks: ReadonlyArray<SourceLink>;
+  sourcePages?: ReadonlyArray<SourcePage>;
   startPersonId: string;
   surnames: ReadonlyArray<string>;
   updateText: string;
@@ -131,6 +135,8 @@ export type FamilyDocument = {
   address: string;
   id: string;
   isClue?: boolean;
+  isLocked?: boolean;
+  isReserved?: boolean;
   kind: string;
   location: string;
   modernText: string;
@@ -138,6 +144,7 @@ export type FamilyDocument = {
   passages: ReadonlyArray<DocumentPassage>;
   people: ReadonlyArray<string>;
   sheets: ReadonlyArray<DocumentSheet>;
+  summaryLinks?: ReadonlyArray<SummaryLink>;
   thumbnail: string;
   title: string;
   year: string;
@@ -151,6 +158,14 @@ export type FamilyUpdate = {
   subject?: UpdateSubject;
   title: string;
 };
+
+export type Godparent = GodparentDetails & (GodparentInTree | GodparentOutsideTree);
+
+type GodparentDetails = { isProbable?: boolean; note?: string };
+
+type GodparentInTree = { name?: never; personId: string };
+
+type GodparentOutsideTree = { name: string; personId?: never };
 
 export type Hypothesis = {
   badge: string;
@@ -189,9 +204,12 @@ export type Person = {
   death?: string;
   deathProof?: Proof;
   details?: ReadonlyArray<PersonDetail>;
+  factSources?: FactSources;
   familyParent?: string;
   father?: string;
   generation: number;
+  godchildren?: ReadonlyArray<Godparent>;
+  godparents?: ReadonlyArray<Godparent>;
   hasClosedMarriages?: boolean;
   id: string;
   isCollateral?: boolean;
@@ -273,5 +291,9 @@ type SourceGroup = { items: ReadonlyArray<SourceItem>; title: string };
 export type SourceItem = { detail?: string; text: string };
 
 export type SourceLink = { address: string; id: string; site: string; title: string };
+
+export type SourcePage = { address: string; text: string };
+
+type SummaryLink = { firstLine: number; lastLine: number; passage: number; text: string };
 
 export type UpdateSubject = { id: string; kind: SubjectKind };

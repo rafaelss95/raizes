@@ -47,7 +47,11 @@ export function besideTooltipPlacement(space: TooltipSpace): TooltipPlacement {
     return iconTooltipPlacement(space);
   }
   const middle = (button.top + button.bottom - tooltip.height) * HALF;
-  return { left: Math.round(left), top: Math.round(middle) };
+  const lowest = screen.height - SCREEN_EDGE_IN_PIXELS - tooltip.height;
+  return {
+    left: Math.round(left),
+    top: Math.round(Math.max(SCREEN_EDGE_IN_PIXELS, Math.min(middle, lowest))),
+  };
 }
 
 export type TooltipPlacement = { left: number; top: number };

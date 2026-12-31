@@ -1,12 +1,19 @@
-import type { Family, FamilyUpdate, Person } from '#source/client/family/family-types';
+import type {
+  Family,
+  FamilyUpdate,
+  Person,
+  UpdateSubject,
+} from '#source/client/family/family-types';
 import type {
   Edit,
   PersonEdit,
   PersonFacts,
   PersonValues,
+  TextCorrection,
   TreeChange,
   TreeEntry,
 } from '#source/client/tree-changes/change-types';
+import { documentText, withDocumentText } from '#source/client/family/document-text';
 import { SubjectKind } from '#source/client/family/family-types';
 import { changeDetail, changeTitle } from '#source/client/texts/tree-changes-texts';
 import { withAddition } from '#source/client/tree-changes/added-person';
@@ -16,6 +23,7 @@ import { factOf, personWithFacts } from '#source/client/tree-changes/person-fact
 import { factFields } from '#source/client/tree-changes/read-change';
 
 export const TREE_CHANGE_UPDATE_PREFIX = 'tree-change-';
+const usualKeys = ['godparents', 'isDeceased', 'name'] as const;
 
 export function activeEntries(entries: ReadonlyArray<TreeEntry>): ReadonlyArray<ActiveEntry> {
   const undone = undoneIds(entries);
@@ -61,6 +69,8 @@ export function undoneIds(entries: ReadonlyArray<TreeEntry>): ReadonlySet<string
       case ChangeKind.REDO:
         undone.delete(change.changeId);
         break;
+      case ChangeKind.TEXT:
+        break;
       case ChangeKind.UNDO:
         undone.add(change.changeId);
         break;
@@ -76,6 +86,7 @@ export function valuesOf(person: Person, wanted: PersonValues): PersonValues {
   const { isDeceased, name } = wanted;
   return {
     facts: Object.fromEntries(facts),
+    ...(wanted.godparents != null && { godparents: person.godparents ?? [] }),
     ...(isDeceased != null && { isDeceased: person.isDeceased === true }),
     ...(name != null && { name: person.name }),
     ...(Object.hasOwn(wanted, 'parentageProof') && {
@@ -89,13 +100,14 @@ function editedPerson(built: Family, person: Person, edit: PersonEdit): Person {
   const builtPerson = built.people.find(({ id }) => id === edit.personId);
   const values =
     builtPerson == null ? edit.values : openValues(edit, valuesOf(builtPerson, edit.values));
-  const { isDeceased, name, parentageProof, sex } = values;
+  const { godparents, isDeceased, name, parentageProof, sex } = values;
   const { parentageProof: oldProof, sex: oldSex, ...others } = person;
   const shownProof = Object.hasOwn(values, 'parentageProof') ? parentageProof : oldProof;
   const shownSex = Object.hasOwn(values, 'sex') ? sex : oldSex;
   return personWithFacts(
     {
       ...others,
+      ...(godparents != null && { godparents }),
       ...(isDeceased === true && { isDeceased }),
       ...(name != null && { name }),
       ...(shownProof != null && { parentageProof: shownProof }),
@@ -117,6 +129,8 @@ function familyWithChange(built: Family, family: Family, change: TreeChange): Fa
       const hypotheses = family.hypotheses.filter(({ id }) => id !== change.hypothesisId);
       return hypotheses.length === family.hypotheses.length ? family : { ...family, hypotheses };
     }
+    case ChangeKind.TEXT:
+      return familyWithText(built, family, change);
   }
 }
 
@@ -130,6 +144,20 @@ function familyWithEdit(built: Family, family: Family, { people: edits }: Edit):
     return edit == null ? person : editedPerson(built, person, edit);
   });
   return { ...family, people };
+}
+
+function familyWithText(built: Family, family: Family, correction: TextCorrection): Family {
+  const { base, documentId, part, text } = correction;
+  const builtDocument = built.documents.find(({ id }) => id === documentId);
+  if (builtDocument == null || documentText(builtDocument, part).trim() !== base) {
+    return family;
+  }
+  const documents = family.documents.map((familyDocument) =>
+    familyDocument.id === documentId
+      ? withDocumentText(familyDocument, part, text)
+      : familyDocument,
+  );
+  return { ...family, documents };
 }
 
 function isSame(one: unknown, other: unknown): boolean {
@@ -148,13 +176,13 @@ function openFacts({ base, values }: PersonEdit, now: PersonValues): PersonFacts
 
 function openValues(edit: PersonEdit, now: PersonValues): PersonValues {
   const { base, values } = edit;
-  const { isDeceased, name, parentageProof, sex } = values;
+  const { parentageProof, sex } = values;
   const isOpen = (key: keyof PersonValues): boolean =>
-    Object.hasOwn(values, key) && base[key] === now[key];
+    Object.hasOwn(values, key) && isSame(base[key], now[key]);
+  const kept = usualKeys.filter((key) => isOpen(key) && values[key] != null);
   return {
     facts: openFacts(edit, now),
-    ...(isOpen('isDeceased') && isDeceased != null && { isDeceased }),
-    ...(isOpen('name') && name != null && { name }),
+    ...Object.fromEntries(kept.map((key) => [key, values[key]])),
     ...(isOpen('parentageProof') && { parentageProof: parentageProof ?? null }),
     ...(isOpen('sex') && { sex: sex ?? null }),
   };
@@ -169,6 +197,7 @@ function updatesOf(
     return [];
   }
   const personId = subjectOf(change);
+  const subject = updateSubjectOf(change);
   const name = [changed, before]
     .flatMap(({ people }) => people.filter((person) => person.id === personId))
     .at(0)?.name;
@@ -179,7 +208,7 @@ function updatesOf(
       id: `${TREE_CHANGE_UPDATE_PREFIX}${id}`,
       title: changeTitle(change, name ?? ''),
       ...(authorId != null && { authorId }),
-      ...(personId != null && { subject: { id: personId, kind: SubjectKind.PERSON } }),
+      ...(subject != null && { subject }),
     },
   ];
 }
@@ -193,7 +222,22 @@ export function subjectOf(change: TreeChange): string | null {
       return edit?.personId ?? null;
     }
     case ChangeKind.HYPOTHESIS:
+    case ChangeKind.TEXT:
       return null;
+  }
+}
+
+function updateSubjectOf(change: TreeChange): UpdateSubject | null {
+  switch (change.kind) {
+    case ChangeKind.ADDITION:
+    case ChangeKind.EDIT: {
+      const personId = subjectOf(change);
+      return personId == null ? null : { id: personId, kind: SubjectKind.PERSON };
+    }
+    case ChangeKind.HYPOTHESIS:
+      return null;
+    case ChangeKind.TEXT:
+      return { id: change.documentId, kind: SubjectKind.DOCUMENT };
   }
 }
 

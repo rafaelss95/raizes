@@ -6,8 +6,10 @@ import type {
   ShownEvent,
 } from '#source/client/suggestions/suggestions-client';
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
+import { comparisonHtml } from '#source/client/corrections/correction-markup';
 import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
-import { findPerson, personOf } from '#source/client/family/family-store';
+import { documentText } from '#source/client/family/document-text';
+import { family, findPerson, personOf } from '#source/client/family/family-store';
 import { initials } from '#source/client/family/names';
 import { parentIds } from '#source/client/family/relatives';
 import { fileSizeText, isImageKind } from '#source/client/forms/attachment-rules';
@@ -79,7 +81,8 @@ export function backTitleHtml(): string {
 }
 
 export function detailHtml(suggestion: FamilySuggestion, isReviewer: boolean): string {
-  const { actionText, authorName, createdAt, events, files, message, status } = suggestion;
+  const { actionText, authorName, createdAt, documentPart, events, files, message, status } =
+    suggestion;
   const author = `<div class="suggestion-author">${avatarHtml(authorName)}<div><b>${escapedHtml(authorName)}</b><small>${fullMomentText(createdAt) ?? ''}</small></div></div>`;
   const action =
     actionText == null ? '' : `<p class="suggestion-action">${escapedHtml(actionText)}</p>`;
@@ -88,7 +91,7 @@ export function detailHtml(suggestion: FamilySuggestion, isReviewer: boolean): s
   return [
     author,
     action,
-    `<p class="suggestion-text">${escapedHtml(message)}</p>`,
+    documentPart == null ? `<p class="suggestion-text">${escapedHtml(message)}</p>` : '',
     files.length === 0 ? '' : sectionHtml(suggestionsTexts.files, sentFiles.join('')),
     events.length === 0
       ? ''
@@ -245,7 +248,13 @@ function sectionHtml(title: string, html: string): string {
   return `<section class="suggestion-section"><h3>${title}</h3>${html}</section>`;
 }
 
-function subjectHtml({ personId, subject }: FamilySuggestion): string {
+function subjectHtml(suggestion: FamilySuggestion): string {
+  const { documentId, documentPart, message, personId, subject } = suggestion;
+  const familyDocument = family().documents.find(({ id }) => id === documentId);
+  if (documentPart != null) {
+    const current = familyDocument == null ? '' : documentText(familyDocument, documentPart);
+    return sectionHtml(escapedHtml(subject), comparisonHtml(current, message));
+  }
   const person = findPerson(personId);
   if (person == null) {
     return sectionHtml(suggestionsTexts.subject, `<p>${escapedHtml(subject)}</p>`);

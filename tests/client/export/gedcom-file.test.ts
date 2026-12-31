@@ -4,6 +4,7 @@ import { gedcomFile } from '#source/client/export/gedcom-file';
 import { setFamily } from '#source/client/family/family-store';
 import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
 import { exportTexts } from '#source/client/texts/export-texts';
+import { godparentTexts } from '#source/client/texts/godparent-texts';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
 const COUPLE_COUNT = 4;
@@ -134,7 +135,7 @@ test('writes a document as a source, with its text', () => {
   const record = recordOf(recordsWith({}), 'TITL Sample book');
   expect(record).toContain('1 PUBL Sample shelf\n2 CONT https://www.familysearch.org/sample');
   expect(record).toContain('1 TEXT First Gil & line-\n2 CONT Second line');
-  expect(record).toContain('1 NOTE Em português de hoje: Sample text');
+  expect(record).toContain('1 NOTE Resumo: Sample text');
 });
 
 test('writes the sources and the links of a person', () => {
@@ -284,4 +285,24 @@ test('writes a hypothesis as an open note of its people', () => {
   expect(recordOf(records, '0 @N1@ NOTE')).toBe(
     '0 @N1@ NOTE Hipótese em aberto, ainda sem prova (Clue): Origin\n1 CONT See the record: https://example.test/one.',
   );
+});
+
+test('points to a godparent of the tree and notes the others', () => {
+  const godparents = [{ note: 'Uncle.', personId: 'aunt' }, { name: 'Rui Porto' }];
+  const record = recordOf(recordsWith({ child: { godparents } }), 'NAME Ana Clara');
+  expect(record).toMatch(/1 ASSO @I\d+@\n2 RELA Godparent\n2 NOTE Uncle\./u);
+  expect(record).toContain(`1 NOTE ${godparentTexts.godparents}: Rui Porto`);
+});
+
+test('cites a document once, and writes the address of a page outside the site', () => {
+  const page = { address: 'https://books.test/2', text: 'Book, page 2' };
+  const documents = [
+    documentOf({ id: 'one', title: 'Record of Gil', year: '1999' }),
+    documentOf({ id: 'two', ownerIds: [], title: 'Record of Nico', year: '1950' }),
+  ];
+  const sources = ['Record of Gil, 1999', 'Record of Nico, 1950', page.text];
+  const records = recordsWith({ grandfather: { sources } }, { documents, sourcePages: [page] });
+  const record = recordOf(records, 'NAME Gil');
+  expect(record.match(/^1 SOUR /gmu)).toHaveLength(sources.length);
+  expect(recordOf(records, `TITL ${page.text}`)).toContain(`1 PUBL ${page.address}`);
 });
