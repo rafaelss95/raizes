@@ -185,6 +185,34 @@ test('tells when a picture does not open and tries again', async () => {
   expect(pageElement('document').hidden).toBe(true);
 });
 
+test('reads the first sheet while the second is on its way', async () => {
+  const second = Promise.withResolvers<void>();
+  vi.spyOn(FakeImage.prototype, 'decode')
+    .mockResolvedValueOnce()
+    .mockReturnValueOnce(second.promise);
+  await openPage();
+  expect(pictureState()).toBe(PictureState.READY);
+  await passTime(1000);
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(0);
+  pageElement('document-next-sheet').fire('click');
+  await passTime(1000);
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(0);
+  second.resolve();
+  await passTime(100);
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(SECOND_SHEET_START);
+});
+
+test('tells when a later sheet does not open', async () => {
+  vi.spyOn(FakeImage.prototype, 'decode')
+    .mockResolvedValueOnce()
+    .mockRejectedValueOnce(new MissingElementError('picture'));
+  await openPage();
+  expect(pageElement('document-status').textContent).toBe(documentTexts.failure);
+  pageElement('document-skip').fire('click');
+  await passTime(1);
+  expect(pictureState()).toBe(PictureState.READY);
+});
+
 test('ignores the pictures of an earlier opening', async () => {
   await openPage();
   pageElement('document-close').fire('click');

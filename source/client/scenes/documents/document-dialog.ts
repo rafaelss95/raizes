@@ -1,4 +1,6 @@
+import type { FamilyDocument } from '#source/client/family/family-types';
 import type { DocumentElements } from '#source/client/scenes/documents/document-page';
+import type { SheetImage } from '#source/client/scenes/documents/sheet-pictures';
 import {
   closedWindow,
   closeWindow,
@@ -30,14 +32,20 @@ import {
   setPictureState,
   waitForPicture,
 } from '#source/client/scenes/documents/picture-state';
-import { loadedPictures } from '#source/client/scenes/documents/sheet-pictures';
+import {
+  loadedPicture,
+  releasePicture,
+  startPictureDecoder,
+} from '#source/client/scenes/documents/sheet-pictures';
 import { documentTexts } from '#source/client/texts/documents-texts';
 
 export function startDocuments(): void {
+  startPictureDecoder();
   const elements = documentElements();
   const dialog: DocumentDialog = {
     elements,
     focusBefore: null,
+    images: [],
     openingNumber: 0,
     reader: new DocumentReader(elements),
   };
@@ -63,6 +71,7 @@ function closeDocument(dialog: DocumentDialog): void {
     return;
   }
   reader.close();
+  releasePictures(dialog);
   closedWindow(WindowName.DOCUMENT);
   fadeOut(viewer, 240, () => {
     if (reader.familyDocument == null) {
@@ -148,6 +157,7 @@ async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
   const { elements, reader } = dialog;
   const { sheets, skip, status, text, viewer } = elements;
   const openingNumber = dialog.openingNumber + 1;
+  releasePictures(dialog);
   Object.assign(dialog, { focusBefore: focusedElement(), openingNumber });
   writeDocument(familyDocument);
   viewer.classList.remove('finished');
@@ -161,17 +171,46 @@ async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
   text.scrollTop = 0;
   reader.open(familyDocument);
   fadeIn(viewer, 320);
-  const images = await loadedPictures(familyDocument.sheets);
-  if (reader.familyDocument == null || dialog.openingNumber !== openingNumber) {
-    return;
+  try {
+    await showSheets(dialog, familyDocument, openingNumber);
+  } catch {
+    if (isStillOpen(dialog, openingNumber)) {
+      reader.open(familyDocument);
+      showFailure(elements);
+    }
   }
-  if (images == null) {
-    showFailure(elements);
-    return;
+}
+
+function isStillOpen({ openingNumber, reader }: DocumentDialog, wantedNumber: number): boolean {
+  return reader.familyDocument != null && openingNumber === wantedNumber;
+}
+
+function releasePictures(dialog: DocumentDialog): void {
+  for (const image of dialog.images) {
+    releasePicture(image);
   }
-  status.textContent = '';
-  setPictureState(viewer, PictureState.READY);
-  reader.start(images);
+  Object.assign(dialog, { images: [] });
+}
+
+async function showSheets(
+  dialog: DocumentDialog,
+  { sheets }: FamilyDocument,
+  openingNumber: number,
+): Promise<void> {
+  const { elements, images, reader } = dialog;
+  for (const [index, { file }] of sheets.entries()) {
+    const image = await loadedPicture(file);
+    if (!isStillOpen(dialog, openingNumber)) {
+      releasePicture(image);
+      return;
+    }
+    images.push(image);
+    if (index === 0) {
+      elements.status.textContent = '';
+      setPictureState(elements.viewer, PictureState.READY);
+      reader.start(images);
+    }
+  }
 }
 
 function showFailure({ skip, status, viewer }: DocumentElements): void {
@@ -202,6 +241,7 @@ function showPerson(dialog: DocumentDialog, id: string): void {
 type DocumentDialog = {
   elements: DocumentElements;
   focusBefore: HTMLElement | null;
+  images: SheetImage[];
   openingNumber: number;
   reader: DocumentReader;
 };

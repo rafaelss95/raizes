@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { viewState } from '#source/client/app/view-state';
+import { holdTree, personInTree } from '#source/client/context-menu/tree-touch';
 import { isTreeShown } from '#source/client/scenes/tree-3d/open-tree';
-import { holdTree, personAtTreePoint } from '#source/client/scenes/tree-3d/tree-gestures';
 import { controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
 import {
   fingerOnTree,
@@ -24,8 +24,11 @@ function tapTree(id: string | null): void {
 test('finds the person under a point', () => {
   openGrownTree();
   const { x, y } = placeOnTree('child');
-  expect(personAtTreePoint(x, y)).toBe('child');
-  expect(personAtTreePoint(corner.x, corner.y)).toBeNull();
+  const canvas = document.querySelector('.tree-names');
+  expect.assert(canvas != null);
+  expect(personInTree(canvas, x, y)).toBe('child');
+  expect(personInTree(canvas, corner.x, corner.y)).toBeNull();
+  expect(personInTree(document.body, x, y)).toBeNull();
 });
 
 test('chooses a person with a tap and forgets them with another', () => {

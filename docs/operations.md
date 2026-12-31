@@ -52,6 +52,10 @@ A failure shows a notice with a button. The button asks for the script again. Wh
 
 The build fails when the scripts of the first screen, together, pass the limit of `source/checks/size-rules.ts`.
 
+### Pictures of a document
+
+`source/client/scenes/documents/picture-worker.ts` decodes the sheets away from the page, because a large sheet decoded in the page stops it. The worker also sends smaller sizes of each sheet, and the reader draws the smallest one that is still sharp. The reading starts with the first sheet, and waits for a later one only if it gets there first. A browser without the worker decodes in the page.
+
 ### Speed limits
 
 `pnpm run check:speed` opens the built page in Chrome as a phone with a processor four times slower. It opens every limb, drags and zooms the tree, and changes the theme, more than once. It fails when the best round passes a limit of `source/checks/speed-rules.ts`. The build job of CI runs it, and skips it when the family file is closed.

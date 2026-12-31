@@ -14,6 +14,7 @@ import type {
   ReadingStep,
 } from '#source/client/scenes/documents/reading-script';
 import type { LineBox } from '#source/client/scenes/documents/sheet-geometry';
+import type { SheetImage } from '#source/client/scenes/documents/sheet-pictures';
 import { isMotionReduced } from '#source/client/page/dom';
 import { fitToScreen } from '#source/client/scenes/camera/camera';
 import { advancedFlight } from '#source/client/scenes/camera/camera-flight';
@@ -49,7 +50,7 @@ export class DocumentReader {
   #familyDocument: FamilyDocument | null = null;
   #flight: CameraFlight | null = null;
   #freeCamera: Camera | null = null;
-  #images: ReadonlyArray<HTMLImageElement> | null = null;
+  #images: ReadonlyArray<SheetImage> | null = null;
   #lastFrame = 0;
   #pace: FramePace = { sharpness: 2, slowFrameCount: 0 };
   #request = 0;
@@ -208,7 +209,7 @@ export class DocumentReader {
     this.#wake();
   }
 
-  start(images: ReadonlyArray<HTMLImageElement>): void {
+  start(images: ReadonlyArray<SheetImage>): void {
     this.#images = images;
     this.measure();
     if (isMotionReduced()) {
@@ -236,11 +237,17 @@ export class DocumentReader {
       return;
     }
     const elapsed = now - this.#lastFrame;
+    const earlierTime = this.#elapsed;
     this.#lastFrame = now;
     this.#pace = adjustedPace(this.#pace, elapsed);
     this.#advance(elapsed);
     const step = this.#shownStep();
     if (step == null) {
+      return;
+    }
+    if (images[step.sheetIndex] == null || images[step.targetSheet] == null) {
+      this.#elapsed = earlierTime;
+      this.#requestFrame();
       return;
     }
     this.#camera = drawDocument(

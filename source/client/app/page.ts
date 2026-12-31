@@ -11,6 +11,7 @@ import { highlightView, render } from '#source/client/app/render';
 import { hasChosenStart, loadStartPerson } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
+import { startLongPress } from '#source/client/context-menu/long-press';
 import { hideHelpTooltip } from '#source/client/controls/help-tooltips';
 import { startControls } from '#source/client/controls/start-controls';
 import { startEmptyingDialogs } from '#source/client/dialogs/closed-dialogs';
@@ -180,6 +181,7 @@ export function startPage(
   startThumbnails();
   startFireflies(viewport);
   const person = applyAddress();
+  startLongPress();
   startControls();
   startParts(pageParts, closeFamilyActions);
   startAddress(showAddress);

@@ -1,6 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import type { Point } from '#source/client/motion/curves';
 import type { FakeAnimation } from '#tests/client/scenes/fakes/fake-animation';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
@@ -9,9 +11,11 @@ import {
   fireOnWindow,
   pointAt,
 } from '#tests/client/controls/fakes/controls-page';
+import { placeAt } from '#tests/client/scenes/fakes/place';
 
 const IGNORED_COUNT = 2;
 const HOLD_IN_MILLISECONDS = 460;
+const finger = { clientX: 50, clientY: 60 };
 
 function cardOf(id: string): FakeElement {
   return controlMatching(`[data-element="world"] [data-id="${id}"]`);
@@ -30,8 +34,7 @@ function lastAnimation({ animate }: FakeElement): FakeAnimation {
 }
 
 function press(element: FakeElement, pointerType = 'touch'): void {
-  const place = { clientX: 50, clientY: 60 };
-  element.fire('pointerdown', { ...place, button: 0, isPrimary: true, pointerId: 1, pointerType });
+  element.fire('pointerdown', { ...finger, button: 0, isPrimary: true, pointerId: 1, pointerType });
 }
 
 beforeEach(() => {
@@ -56,6 +59,17 @@ test('opens the menu after a long touch and ignores the click that ends it', () 
   expect(viewState.rootId).toBe('child');
   controlMatching('[data-element="context-menu-list"] [data-action="viewAs"]').fire('click');
   expect(viewState.rootId).toBe('father');
+});
+
+test('waits for a menu that has not loaded', () => {
+  const openContextMenu = vi.fn<(id: string, point: Point) => void>();
+  registerPageActions({ openContextMenu });
+  press(cardOf('father'));
+  vi.advanceTimersByTime(HOLD_IN_MILLISECONDS);
+  expect(openContextMenu).toHaveBeenCalledExactlyOnceWith(
+    'father',
+    placeAt(finger.clientX, finger.clientY),
+  );
 });
 
 test('does not wait for the mouse or for a touch outside a person', () => {
