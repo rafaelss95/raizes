@@ -34,6 +34,16 @@ export function pathStartId(): string {
   return isKnownPerson(viewerId) ? viewerId : viewState.rootId;
 }
 
+export function linkLevel({ childId, parentId }: PathLink): LinkLevel {
+  return isWeakLinkBetween(parentId, childId)
+    ? LinkLevel.PROBABLE
+    : (parentLevel(parentId, childId) ?? LinkLevel.DOCUMENT);
+}
+
+export function weakestOf(levels: ReadonlyArray<LinkLevel>): LinkLevel {
+  return firmestFirst.findLast((level) => levels.includes(level)) ?? LinkLevel.DOCUMENT;
+}
+
 function isWeaker(one: LinkLevel, other: LinkLevel): boolean {
   return firmestFirst.indexOf(one) > firmestFirst.indexOf(other);
 }
@@ -43,12 +53,6 @@ function levelsFrom(startId: string): ReadonlyMap<string, LinkLevel> {
     known = { family: family(), levels: readLevels(startId), startId };
   }
   return known.levels;
-}
-
-function linkLevel({ childId, parentId }: PathLink): LinkLevel {
-  return isWeakLinkBetween(parentId, childId)
-    ? LinkLevel.PROBABLE
-    : (parentLevel(parentId, childId) ?? LinkLevel.DOCUMENT);
 }
 
 function onlyMarriageProof(person: Person | null): Proof | null {
@@ -128,10 +132,6 @@ function unionLevel(id: string, partnerId: string): LinkLevel {
   return partner == null || levelOf(partner.proof) === LinkLevel.DOCUMENT
     ? LinkLevel.DOCUMENT
     : LinkLevel.FAMILY;
-}
-
-function weakestOf(levels: ReadonlyArray<LinkLevel>): LinkLevel {
-  return firmestFirst.findLast((level) => levels.includes(level)) ?? LinkLevel.DOCUMENT;
 }
 
 type KnownLevels = { family: Family; levels: ReadonlyMap<string, LinkLevel>; startId: string };

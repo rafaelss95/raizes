@@ -8,15 +8,27 @@ import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { enhanceSelect } from '#source/client/controls/select-menu';
-import { isSheetOpen, listenToSheet, showSheet, startSheet } from '#source/client/dialogs/sheet';
+import {
+  closeSheet,
+  isSheetOpen,
+  listenToSheet,
+  showSheet,
+  startSheet,
+} from '#source/client/dialogs/sheet';
 import { isGuest } from '#source/client/family/family-store';
 import { fileRefusal } from '#source/client/forms/attachment-rules';
 import { openHypothesisReview } from '#source/client/forms/hypothesis-form';
 import { elementOf } from '#source/client/page/dom';
 import { agentPrompt } from '#source/client/questions/agent-prompt';
+import {
+  PROOF_VALUE,
+  proofCardHtml,
+  proofHtml,
+} from '#source/client/questions/ancestor-proof-markup';
 import { loadFinds, sendFind } from '#source/client/questions/finds-client';
 import { questions, questionFor } from '#source/client/questions/questions';
 import {
+  backButtonHtml,
   findFormHtml,
   kindSelectHtml,
   listTitleHtml,
@@ -26,12 +38,18 @@ import {
   questionListHtml,
   QuestionTab,
   questionTabsHtml,
-  questionTitleHtml,
   privateHtml,
   waitingListHtml,
 } from '#source/client/questions/questions-markup';
 import { waitingFinds, waitingQuestions } from '#source/client/questions/waiting-finds';
+import { ancestorProofTexts } from '#source/client/texts/ancestor-proof-texts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
+
+enum QuestionsPage {
+  LIST = 'list',
+  PROOF = 'proof',
+  QUESTION = 'question',
+}
 
 const sheet = { element: 'questions-modal', name: WindowName.QUESTIONS };
 const screen: QuestionsScreen = {
@@ -43,13 +61,20 @@ const screen: QuestionsScreen = {
   isRoleKnown: false,
   kind: null,
   openId: '',
+  page: QuestionsPage.LIST,
+  parentPage: QuestionsPage.LIST,
   tab: QuestionTab.OPEN,
 };
 
 function openQuestions(value = ''): void {
   screen.tab = QuestionTab.OPEN;
   screen.kind = kindFrom(value);
-  showQuestion(value);
+  screen.parentPage = QuestionsPage.LIST;
+  if (value === PROOF_VALUE) {
+    showProof();
+  } else {
+    showQuestion(value);
+  }
   if (screen.isAdministrator) {
     refreshFinds().catch(ignoreFailure);
   } else if (!screen.isRoleKnown && !isGuest()) {
@@ -117,6 +142,18 @@ function footElement(): HTMLElement {
   return elementOf('questions-foot', HTMLElement);
 }
 
+function goBack(): void {
+  const { openId, page, parentPage } = screen;
+  if (page === QuestionsPage.QUESTION && parentPage === QuestionsPage.PROOF) {
+    showProof();
+    bodyElement()
+      .querySelector<HTMLElement>(`[data-question-id="${CSS.escape(openId)}"]`)
+      ?.focus();
+  } else {
+    showList();
+  }
+}
+
 function headElement(): HTMLElement {
   return elementOf('questions-head', HTMLElement);
 }
@@ -139,7 +176,7 @@ function listBodyHtml(): string {
   const { failure, finds, tab } = screen;
   switch (tab) {
     case QuestionTab.OPEN:
-      return questionListHtml(questions(), screen.kind);
+      return `${proofCardHtml()}${questionListHtml(questions(), screen.kind)}`;
     case QuestionTab.WAITING:
       return failure == null
         ? waitingListHtml(waitingQuestions(finds))
@@ -158,19 +195,36 @@ async function loadAdministrator(): Promise<void> {
   }
 }
 
+function parentTitle(): string {
+  switch (screen.parentPage) {
+    case QuestionsPage.LIST:
+      return questionsTexts.title;
+    case QuestionsPage.PROOF:
+      return ancestorProofTexts.title;
+    case QuestionsPage.QUESTION:
+      return questionsTexts.title;
+  }
+}
+
 function pressButton(button: HTMLButtonElement): void {
-  const { back, hypothesisId, questionId, retry, tab } = button.dataset;
+  const { back, hypothesisId, personId, proof, questionId, retry, tab } = button.dataset;
   const chosen = Object.values(QuestionTab).find((each) => each === tab);
   if (chosen != null) {
     screen.tab = chosen;
     showList();
     tabsElement().querySelector<HTMLElement>(`[data-tab="${chosen}"]`)?.focus();
   } else if (questionId != null) {
+    screen.parentPage = screen.page;
     showQuestion(questionId);
+  } else if (personId != null) {
+    closeSheet(sheet);
+    pageAction('openPerson')(personId);
+  } else if (proof != null) {
+    showProof();
   } else if (hypothesisId != null) {
     openHypothesisReview(hypothesisId, screen.openId);
   } else if (back != null) {
-    showList();
+    goBack();
   } else if (retry == null) {
     pressQuestionButton(button);
   } else {
@@ -200,11 +254,11 @@ async function refreshFinds(): Promise<void> {
   if (!isSheetOpen(sheet) || footElement().querySelector('form') != null) {
     return;
   }
-  if (question == null) {
+  if (question != null) {
+    showPrivateParts(question);
+  } else if (screen.page === QuestionsPage.LIST) {
     showTabs();
     refreshWaitingList();
-  } else {
-    showPrivateParts(question);
   }
 }
 
@@ -253,6 +307,8 @@ function showHint(text: string, isError: boolean): void {
 
 function showList(): void {
   screen.openId = '';
+  screen.page = QuestionsPage.LIST;
+  screen.parentPage = QuestionsPage.LIST;
   showSheet(sheet, screen.kind ?? '');
   headElement().innerHTML = listTitleHtml();
   showTabs();
@@ -264,6 +320,16 @@ function showListBody(): void {
   bodyElement().innerHTML = listBodyHtml();
 }
 
+function showProof(): void {
+  screen.openId = '';
+  screen.page = QuestionsPage.PROOF;
+  showSheet(sheet, PROOF_VALUE);
+  headElement().innerHTML = backButtonHtml(questionsTexts.title);
+  tabsElement().replaceChildren();
+  bodyElement().innerHTML = proofHtml();
+  footElement().replaceChildren();
+}
+
 function showQuestion(id: string): void {
   const question = questionFor(id);
   if (question == null) {
@@ -271,8 +337,9 @@ function showQuestion(id: string): void {
     return;
   }
   screen.openId = question.id;
+  screen.page = QuestionsPage.QUESTION;
   showSheet(sheet, question.id);
-  headElement().innerHTML = questionTitleHtml();
+  headElement().innerHTML = backButtonHtml(parentTitle());
   tabsElement().replaceChildren();
   bodyElement().innerHTML = questionHtml(question);
   footElement().replaceChildren();
@@ -326,5 +393,7 @@ type QuestionsScreen = {
   isRoleKnown: boolean;
   kind: QuestionSection | null;
   openId: string;
+  page: QuestionsPage;
+  parentPage: QuestionsPage;
   tab: QuestionTab;
 };

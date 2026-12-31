@@ -226,6 +226,14 @@ With neither year, the card shows the oldest baptism, marriage, or document that
 
 The window `?questions` lists what the family still wants to find. Nobody writes that list: `source/client/questions` reads the tree and asks one question for each person who has died and has no parents, date, or place, or whose link has no proof. A question leaves the list when `data/family.json` gets the proof. People who are alive never enter. A hypothesis about nobody in the list is an item of its own.
 
+A card above the list opens `?questions=proof`, which tells how much of the tree has proof, for each generation and for each side. `source/client/family/ancestor-proof.ts` counts it from the data, from the person linked to the email or chosen in "Ver como":
+
+- The total of a generation is every place in it, such as 16 for the parents of the great-grandparents, and not only the people already found.
+- A place takes the weakest link on its own way to the visitor, with the rule of `path-level.ts`. Only a way with a document in every link counts as proven. What the family tells and what is probable have their own parts of the bar.
+- Someone who is an ancestor through two lines fills two places, and each place follows its own way.
+- A line stops at the first person whose parents are unknown or probable. That row leads to the question about that person, and says how many ancestors wait for the same proof.
+- For a guest, a generation with someone alive says only that it is reserved.
+
 A filter above the list keeps one kind of question and goes into the address as the value of the window, such as `?questions=parents`. `question-section.ts` lists the kinds.
 
 The places to search are suggestions that come from the places and the years of the family. These optional fields of `data/family.json` improve them:
