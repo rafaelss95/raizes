@@ -10,36 +10,36 @@ beforeEach(() => {
 test.each([
   ['line-2', 'Pai'],
   ['line-9', 'Bisavó'],
-  ['line-32', 'Tetravô'],
-  ['line-64', 'Pentavô'],
+  ['line-32', 'Tetravô (4º)'],
+  ['line-64', 'Pentavô (5º)'],
 ])('names the ancestor %s', (id, label) => {
   expect(bloodKinship('line-1', id)).toBe(label);
 });
 
 test.each([
-  ['first-child', 'Hexavô'],
-  ['grandchild', 'Heptavô'],
-  ['great-grandchild', 'Octavô'],
-  ['third-below', 'Eneavô'],
-  ['fourth-below', 'Decavô'],
-  ['fifth-below', '11º avô'],
+  ['first-child', 'Hexavô (6º)'],
+  ['grandchild', 'Heptavô (7º)'],
+  ['great-grandchild', 'Octavô (8º)'],
+  ['third-below', 'Eneavô (9º)'],
+  ['fourth-below', 'Decavô (10º)'],
+  ['fifth-below', 'Undecavô (11º)'],
 ])('names a distant ancestor of %s', (id, label) => {
   expect(bloodKinship(id, 'line-64')).toBe(label);
 });
 
-test('names a relative beyond the known words by the number', () => {
-  expect(bloodKinship('sixth-below', 'line-64')).toBe('12º avô');
-  expect(bloodKinship('sixth-below', 'line-65')).toBe('12ª avó');
-  expect(bloodKinship('line-64', 'sixth-below')).toBe('12ª neta');
-  expect(bloodKinship('line-64', 'fourth-below')).toBe('Decaneta');
+test('keeps the number beside the name of a distant relative', () => {
+  expect(bloodKinship('sixth-below', 'line-64')).toBe('Duodecavô (12º)');
+  expect(bloodKinship('sixth-below', 'line-65')).toBe('Duodecavó (12ª)');
+  expect(bloodKinship('line-64', 'sixth-below')).toBe('Duodecaneta (12ª)');
+  expect(bloodKinship('line-64', 'fourth-below')).toBe('Decaneta (10ª)');
 });
 
 test.each([
   ['first-child', 'Filha'],
   ['grandchild', 'Neto'],
-  ['fourth-below', 'Tetraneta'],
-  ['fifth-below', 'Pentaneta'],
-  ['sixth-below', 'Hexaneta'],
+  ['fourth-below', 'Tetraneta (4ª)'],
+  ['fifth-below', 'Pentaneta (5ª)'],
+  ['sixth-below', 'Hexaneta (6ª)'],
 ])('names the descendant %s', (id, label) => {
   expect(bloodKinship('line-1', id)).toBe(label);
 });

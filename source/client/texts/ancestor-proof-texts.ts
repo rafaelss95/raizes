@@ -1,4 +1,5 @@
 import { FamilySide } from '#source/client/family/family-types';
+import { withoutFamiliarNumber } from '#source/client/texts/generation-words';
 import { listedText } from '#source/client/texts/stories-texts';
 import { viewCopy } from '#source/client/texts/view-texts';
 
@@ -65,7 +66,7 @@ export const ancestorProofTexts = {
 };
 
 function generationWord(distance: number): string {
-  return viewCopy.elderGeneration(distance).link.toLowerCase();
+  return withoutFamiliarNumber(viewCopy.elderGeneration(distance).link).toLowerCase();
 }
 
 function reachText(distance: number): string {

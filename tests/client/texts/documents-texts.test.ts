@@ -21,8 +21,8 @@ test('describes a document', () => {
 
 test.each([
   ['Avó', 'Avós'],
-  ['11º avô', '11ºs avôs'],
-  ['11ª avó', '11ºs avós'],
+  ['Undecavô (11º)', 'Undecavôs (11ºs)'],
+  ['20ª avó', '20ºs avós'],
   ['Prima do pai', 'Primas do pai'],
 ])('writes the plural of "%s"', (kinship, plural) => {
   expect(pluralKinshipText(kinship)).toBe(plural);

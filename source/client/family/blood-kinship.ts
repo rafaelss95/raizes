@@ -6,6 +6,7 @@ import {
   descendantDepths,
   parentIds,
 } from '#source/client/family/relatives';
+import { ancestorWords, descendantWords } from '#source/client/texts/generation-words';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 
 const COUSIN_GENERATION_COUNT = 2;
@@ -55,8 +56,10 @@ function ancestorRelation(rootId: string, id: string): BloodRelation | null {
   if (depth === 0) {
     return null;
   }
-  const words = kinshipCopy.ancestors[depth - 1] ?? kinshipCopy.distantAncestor(depth);
-  return { kind: depth === 1 ? BloodKind.PARENT : BloodKind.OTHER, label: byGender(id, words) };
+  return {
+    kind: depth === 1 ? BloodKind.PARENT : BloodKind.OTHER,
+    label: byGender(id, ancestorWords(depth)),
+  };
 }
 
 function auntLabel(id: string, words: ReadonlyArray<GenderWords>, degree: number): string {
@@ -100,8 +103,10 @@ function descendantRelation(rootId: string, id: string): BloodRelation | null {
   if (depth === 0) {
     return null;
   }
-  const words = kinshipCopy.descendants[depth - 1] ?? kinshipCopy.distantDescendant(depth);
-  return { kind: depth === 1 ? BloodKind.CHILD : BloodKind.OTHER, label: byGender(id, words) };
+  return {
+    kind: depth === 1 ? BloodKind.CHILD : BloodKind.OTHER,
+    label: byGender(id, descendantWords(depth)),
+  };
 }
 
 function isHalfSibling(rootId: string, id: string): boolean {

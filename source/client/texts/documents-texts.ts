@@ -1,6 +1,8 @@
 import { TextPart } from '#source/client/family/document-text';
+import { withoutFamiliarNumber } from '#source/client/texts/generation-words';
 
 const FIRST_WORD_PATTERN = /^(?:(?<ordinal>\d+)[ªº] )?(?<word>\S+)/u;
+const NUMBER_END = 'º)';
 const SIGNATURE_PATTERN = /^(?:O )?Vigario/u;
 const UNNAMED_KINSHIP_PATTERN = /^(?:Sem|Parente)/u;
 export const documentTexts = {
@@ -71,8 +73,8 @@ export function originalBookText(year: string): string {
 
 export function ownerText({ kinship, ownerName, possessive }: DocumentOwner): string {
   return ownerName == null
-    ? `${possessive} ${kinship.toLowerCase()}`
-    : `${kinship} de ${ownerName}`;
+    ? `${possessive} ${withoutFamiliarNumber(kinship).toLowerCase()}`
+    : `${withoutFamiliarNumber(kinship)} de ${ownerName}`;
 }
 
 export function parentsText(ownerName: string | null): string {
@@ -86,7 +88,7 @@ export function pauseText(part: TextPart): string {
 export function pluralKinshipText(kinship: string): string {
   const { ordinal, word = '' } = FIRST_WORD_PATTERN.exec(kinship)?.groups ?? {};
   const plural = ordinal == null ? `${word}s` : `${ordinal}ºs ${word}s`;
-  return kinship.replace(FIRST_WORD_PATTERN, plural);
+  return kinship.replace(FIRST_WORD_PATTERN, plural).replace(NUMBER_END, 'ºs)');
 }
 
 export function resumeText(part: TextPart): string {

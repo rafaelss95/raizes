@@ -1,12 +1,18 @@
 import { expect, test } from 'vitest';
 import { viewCopy } from '#source/client/texts/view-texts';
 
-const LAST_NAMED = 11;
-const FAR = 25;
+const GREAT_GREAT_GRANDPARENTS = 4;
 
-test('names every generation, however far it is', () => {
-  expect(viewCopy.elderGeneration(LAST_NAMED + 1).link).toBe('11ºs avós');
-  expect(viewCopy.elderGeneration(FAR).heading).toBe('Geração dos 24ºs avós');
-  expect(viewCopy.descendantGeneration(LAST_NAMED + 1).link).toBe('11ºs netos');
-  expect(viewCopy.descendantGeneration(FAR).heading).toBe('Geração dos 24ºs netos');
+test('names a generation with its number', () => {
+  expect(viewCopy.elderGeneration(1)).toStrictEqual({ heading: 'Geração dos pais', link: 'Pais' });
+  expect(viewCopy.elderGeneration(GREAT_GREAT_GRANDPARENTS)).toStrictEqual({
+    heading: 'Geração dos trisavós (3ºs)',
+    link: 'Trisavós (3ºs)',
+  });
+  expect(viewCopy.descendantGeneration(GREAT_GREAT_GRANDPARENTS).link).toBe('Trinetos (3ºs)');
+});
+
+test('says a familiar name without the number', () => {
+  expect(viewCopy.ofPerson('Trisavó (3ª)', 'Ana')).toBe('Trisavó de Ana');
+  expect(viewCopy.ofPerson('Undecavó (11ª)', 'Ana')).toBe('Undecavó (11ª) de Ana');
 });
