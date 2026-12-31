@@ -1,8 +1,8 @@
 import type { DocumentLine, FamilyDocument } from '#source/client/family/family-types';
+import { isJoinedToNext, joinedText } from '#source/client/scenes/documents/line-joins';
 import { isSignature } from '#source/client/texts/documents-texts';
 
 const EDITOR_MARK_PATTERN = /\[(?:sic|\?|\.{3})\]|\/\//gu;
-const JOINED_PATTERN = /[~-]$/u;
 const LONGEST_PHRASE_IN_LINES = 5;
 const PERSON_PATTERN = /\[([^|\]]+)\|\w+\]/gu;
 const PHRASE_END_PATTERN = /[.;:!?]$/u;
@@ -20,7 +20,7 @@ export function transcribedPhrases({ passages }: FamilyDocument): ReadonlyArray<
   let text = '';
   for (const [index, line] of everyLine.entries()) {
     lineCount += 1;
-    text += spokenLine(line);
+    text += spokenLine(line, everyLine[index + 1]);
     const isLast = index === everyLine.length - 1;
     if (isLast || isPhraseEnd(line) || lineCount === LONGEST_PHRASE_IN_LINES) {
       phrases.push({ firstLine: index + 1 - lineCount, lineCount, text: cleanPhrase(text) });
@@ -39,9 +39,9 @@ function isPhraseEnd({ text }: DocumentLine): boolean {
   return PHRASE_END_PATTERN.test(text) || isSignature(text);
 }
 
-function spokenLine({ text }: DocumentLine): string {
-  const plain = text.replaceAll(PERSON_PATTERN, '$1');
-  return JOINED_PATTERN.test(plain) ? plain.replace(JOINED_PATTERN, '') : `${plain} `;
+function spokenLine(line: DocumentLine, next: DocumentLine | undefined): string {
+  const plain = joinedText(line.text, next).replaceAll(PERSON_PATTERN, '$1');
+  return isJoinedToNext(line) ? plain : `${plain} `;
 }
 
 export type LinePhrase = { firstLine: number; lineCount: number; text: string };

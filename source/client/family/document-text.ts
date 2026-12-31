@@ -1,7 +1,12 @@
-import type { DocumentLine, FamilyDocument } from '#source/client/family/family-types';
+import type {
+  DocumentLine,
+  FamilyDocument,
+  TodaySentence,
+} from '#source/client/family/family-types';
 
 export enum TextPart {
   SUMMARY = 'summary',
+  TODAY = 'today',
   TRANSCRIPTION = 'transcription',
 }
 
@@ -16,6 +21,10 @@ export function documentText(familyDocument: FamilyDocument, part: TextPart): st
   switch (part) {
     case TextPart.SUMMARY:
       return familyDocument.modernText;
+    case TextPart.TODAY:
+      return todaySentences(familyDocument)
+        .map(({ text }) => text)
+        .join(LINE_SEPARATOR);
     case TextPart.TRANSCRIPTION:
       return linesOf(familyDocument)
         .map((line) => shownLine(line))
@@ -39,6 +48,10 @@ export function withDocumentText(
   switch (part) {
     case TextPart.SUMMARY:
       return withSummary(familyDocument, text);
+    case TextPart.TODAY:
+      return hasSameLines(documentText(familyDocument, part), text)
+        ? withToday(familyDocument, text.split(LINE_SEPARATOR))
+        : familyDocument;
     case TextPart.TRANSCRIPTION:
       return hasSameLines(documentText(familyDocument, part), text)
         ? withLines(familyDocument, text.split(LINE_SEPARATOR))
@@ -63,6 +76,10 @@ function newNameOf({ name, start }: NamePlace, line: string, text: string): stri
 function shownLine({ text }: DocumentLine): string {
   const plain = withoutMarks(text);
   return plain.endsWith(JOINING_MARK) ? plain.slice(0, -JOINING_MARK.length) : plain;
+}
+
+function todaySentences({ todayText }: FamilyDocument): ReadonlyArray<TodaySentence> {
+  return todayText?.sentences ?? [];
 }
 
 function withLines(familyDocument: FamilyDocument, texts: ReadonlyArray<string>): FamilyDocument {
@@ -90,6 +107,15 @@ function withSummary(familyDocument: FamilyDocument, modernText: string): Family
       summaryLinks: summaryLinks.filter(({ text }) => modernText.includes(text)),
     }),
   };
+}
+
+function withToday(familyDocument: FamilyDocument, texts: ReadonlyArray<string>): FamilyDocument {
+  const remaining = [...texts];
+  const sentences = todaySentences(familyDocument).map(({ places }) => ({
+    places,
+    text: remaining.shift() ?? '',
+  }));
+  return { ...familyDocument, todayText: { ...familyDocument.todayText, sentences } };
 }
 
 function writtenLine(line: DocumentLine, text: string): string {

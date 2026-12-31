@@ -1,3 +1,4 @@
+import type { Godparent } from '#source/client/family/family-types';
 import type {
   AddedPerson,
   Addition,
@@ -23,6 +24,7 @@ const CARD_LENGTH = 40;
 const FACT_LENGTH = 600;
 const ID_LENGTH = 80;
 const DOCUMENT_TEXT_LENGTH = 6000;
+const MAXIMUM_GODPARENT_COUNT = 8;
 const MAXIMUM_NOTE_COUNT = 40;
 const MAXIMUM_PERSON_COUNT = 4;
 const NAME_LENGTH = 160;
@@ -152,6 +154,24 @@ function factsFrom(value: unknown): PersonFacts {
   );
 }
 
+function godparentsFrom(value: unknown): ReadonlyArray<Godparent> {
+  return (Array.isArray(value) ? (value as ReadonlyArray<unknown>) : [])
+    .slice(0, MAXIMUM_GODPARENT_COUNT)
+    .flatMap((godparent): ReadonlyArray<Godparent> => {
+      const name = textAt(godparent, 'name', NAME_LENGTH);
+      const note = textAt(godparent, 'note', NOTE_LENGTH);
+      const personId = textAt(godparent, 'personId', ID_LENGTH);
+      const details = {
+        ...(valueAt(godparent, 'isProbable') === true && { isProbable: true }),
+        ...(note.length > 0 && { note }),
+      };
+      if (personId.length > 0) {
+        return [{ personId, ...details }];
+      }
+      return name.length === 0 ? [] : [{ name, ...details }];
+    });
+}
+
 function hypothesisOrNull(value: unknown): HypothesisRemoval | null {
   const hypothesisId = textAt(value, 'hypothesisId', ID_LENGTH);
   return hypothesisId.length === 0
@@ -234,6 +254,8 @@ function valuesFrom(value: unknown): PersonValues {
   const isDeceased = valueAt(value, 'isDeceased');
   return {
     facts: factsFrom(valueAt(value, 'facts')),
+    ...(isRecord(value) &&
+      'godparents' in value && { godparents: godparentsFrom(value.godparents) }),
     ...(typeof isDeceased === 'boolean' && { isDeceased }),
     ...(name.length > 0 && { name }),
     ...(isRecord(value) &&

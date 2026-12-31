@@ -2,7 +2,8 @@ import type { Person } from '#source/client/family/family-types';
 import type { PathLink } from '#source/client/family/proven-path';
 import type { Doubt } from '#source/client/texts/confidence-texts';
 import { currentViewerId } from '#source/client/app/viewer';
-import { isGuest, personOf } from '#source/client/family/family-store';
+import { documentLabel } from '#source/client/family/document-label';
+import { family, isGuest, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { linkDoubt, parentsNote, siblingNote } from '#source/client/family/link-doubt';
 import {
@@ -20,6 +21,7 @@ import { byGender, parentIds, siblingsWithoutParents } from '#source/client/fami
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { proofText } from '#source/client/panel/facts';
+import { sourceHtml } from '#source/client/panel/source-links';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { listedText } from '#source/client/texts/stories-texts';
 
@@ -73,8 +75,17 @@ function parentageLines(person: Person): ReadonlyArray<string> {
     return [];
   }
   const doubt = linkDoubt(person);
-  const reasons = doubt == null ? reasonHtml(null, reasonOf(person)) : doubtHtml(doubt);
+  const reasons = doubt == null ? parentageReasonHtml(person) : doubtHtml(doubt);
   return [detailLineHtml(confidenceTexts.heading, `${levelsHtml(person, level)}${reasons}`)];
+}
+
+function parentageReasonHtml(person: Person): string {
+  const { parentageProof, proof } = person;
+  const note = parentsNote(person);
+  const record = note == null ? recordSource(person) : null;
+  return record == null
+    ? reasonHtml(null, note ?? parentageProofText(parentageProof ?? proof))
+    : `<div class="link-reason">${sourceHtml(record)}</div>`;
 }
 
 function parentageProofText(proof: Proof): string {
@@ -125,12 +136,19 @@ function reasonHtml(label: string | null, text: string): string {
   return `<div class="link-reason">${labelHtml}${escapedHtml(text)}</div>`;
 }
 
-function reasonOf(person: Person): string {
-  const { name, parentageProof, proof, sources = [] } = person;
+function recordSource({ id, name, sources = [] }: Person): string | null {
+  const labels = new Set(
+    family().documents.flatMap((document) => {
+      const isOwn = document.ownerIds.includes(id);
+      return isOwn && confidenceTexts.isBirthRecord(document.kind) ? [documentLabel(document)] : [];
+    }),
+  );
   const records = confidenceTexts.birthSourcesOf(name);
-  const note = parentsNote(person);
-  const ownRecord = sources.find((source) => records.some((record) => isRecordOf(source, record)));
-  return note ?? ownRecord ?? parentageProofText(parentageProof ?? proof);
+  return (
+    sources.find((source) => labels.has(source)) ??
+    sources.find((source) => records.some((record) => isRecordOf(source, record))) ??
+    null
+  );
 }
 
 function siblingLines(person: Person): ReadonlyArray<string> {

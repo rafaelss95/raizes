@@ -26,11 +26,7 @@ import {
   showDocumentLevel,
   startDocumentLevel,
 } from '#source/client/scenes/documents/document-level';
-import {
-  documentElements,
-  linePlaceOf,
-  writeDocument,
-} from '#source/client/scenes/documents/document-page';
+import { documentElements, writeDocument } from '#source/client/scenes/documents/document-page';
 import { DocumentReader } from '#source/client/scenes/documents/document-reader';
 import {
   PictureState,
@@ -46,8 +42,18 @@ import {
   isLockedOnlyForOther,
   shownDocument,
 } from '#source/client/scenes/documents/shown-documents';
+import {
+  clearMarkedTexts,
+  markTexts,
+  personPassage,
+  placesOf,
+  pointTexts,
+  selectedElements,
+} from '#source/client/scenes/documents/text-places';
 import { TextTools } from '#source/client/scenes/documents/text-tools';
 import { documentTexts, lockedAsText, lockedTexts } from '#source/client/texts/documents-texts';
+
+const SELECTION_WAIT_IN_MILLISECONDS = 350;
 
 export function startDocuments(): void {
   startPictureDecoder();
@@ -64,8 +70,8 @@ export function startDocuments(): void {
     reader,
     tools,
   };
-  const open = (id: string): void => {
-    openDocument(dialog, id).catch(() => {
+  const open = (id: string, personId = ''): void => {
+    openDocument(dialog, id, { personId }).catch(() => {
       showFailure(elements);
     });
   };
@@ -136,6 +142,7 @@ function listenToSheet(dialog: DocumentDialog): void {
 function listenToViewer(dialog: DocumentDialog, open: (id: string) => void): void {
   const { elements, reader, tools } = dialog;
   const { skip, text, viewer } = elements;
+  listenToPointer(dialog);
   listenToSheet(dialog);
   elementOf('document-close', HTMLElement).addEventListener('click', () => {
     closeDocument(dialog);
@@ -147,6 +154,7 @@ function listenToViewer(dialog: DocumentDialog, open: (id: string) => void): voi
     } else if (!reader.isReady && reader.familyDocument != null) {
       open(reader.familyDocument.id);
     } else if (reader.isFinished) {
+      clearMarkedTexts(text);
       reader.readAgain();
     } else {
       reader.skip();
@@ -154,14 +162,15 @@ function listenToViewer(dialog: DocumentDialog, open: (id: string) => void): voi
   });
   text.addEventListener('click', (event) => {
     const personId = closestElement(event, '[data-person]')?.dataset.person;
-    const line = closestElement(event, '.old-line');
+    const placed = closestElement(event, '[data-places]');
     if (personId != null) {
       event.preventDefault();
       showPerson(dialog, personId);
-    } else if (line != null) {
-      reader.goToLine(linePlaceOf(line));
+    } else if (placed != null && selectedElements(text).length === 0) {
+      showPlacedTexts(dialog, [placed]);
     }
   });
+  listenToSelection(dialog);
   document.addEventListener(
     'keydown',
     (event) => {
@@ -174,8 +183,40 @@ function listenToViewer(dialog: DocumentDialog, open: (id: string) => void): voi
   );
 }
 
+function listenToPointer({ elements, reader }: DocumentDialog): void {
+  const { canvas, text } = elements;
+  canvas.addEventListener('pointermove', ({ buttons, offsetX, offsetY, pointerType }) => {
+    if (pointerType !== 'mouse') {
+      return;
+    }
+    const point = { x: offsetX, y: offsetY };
+    reader.pointAt(buttons === 0 ? point : null);
+    pointTexts(text, reader.isFinished && buttons === 0 ? reader.lineAt(point) : null);
+  });
+  canvas.addEventListener('pointerleave', () => {
+    reader.pointAt(null);
+    pointTexts(text, null);
+  });
+}
+
+function listenToSelection(dialog: DocumentDialog): void {
+  const { text, viewer } = dialog.elements;
+  let changeCount = 0;
+  document.addEventListener('selectionchange', () => {
+    changeCount += 1;
+    const change = changeCount;
+    setTimeout(() => {
+      const isSettled = change === changeCount && isShown(viewer);
+      const selected = isSettled ? selectedElements(text) : [];
+      if (selected.length > 0) {
+        showPlacedTexts(dialog, selected);
+      }
+    }, SELECTION_WAIT_IN_MILLISECONDS);
+  });
+}
+
 function openAsYourself(dialog: DocumentDialog, id: string): void {
-  openDocument(dialog, id, true).catch(() => {
+  openDocument(dialog, id, { isAsYourself: true }).catch(() => {
     showFailure(dialog.elements);
   });
 }
@@ -183,7 +224,7 @@ function openAsYourself(dialog: DocumentDialog, id: string): void {
 async function openDocument(
   dialog: DocumentDialog,
   id: string,
-  isAsYourself = false,
+  { isAsYourself = false, personId = '' }: Opening,
 ): Promise<void> {
   const written = family().documents.find((candidate) => candidate.id === id);
   if (written == null) {
@@ -210,13 +251,15 @@ async function openDocument(
   reader.open(familyDocument);
   fadeIn(viewer, 320);
   viewer.classList.toggle('locked', familyDocument.isLocked === true);
-  skip.hidden = familyDocument.isLocked === true && !isLockedOnlyForOther(written);
+  const isLocked = familyDocument.isLocked === true;
+  skip.hidden = isLocked ? !isLockedOnlyForOther(written) : familyDocument.passages.length === 0;
   if (familyDocument.isLocked === true) {
     showLocked(elements, isLockedOnlyForOther(written));
     return;
   }
   try {
-    await showSheets(dialog, familyDocument, openingNumber);
+    const passageIndex = personPassage(familyDocument, personId);
+    await showSheets(dialog, familyDocument, { openingNumber, passageIndex });
   } catch {
     if (isStillOpen(dialog, openingNumber)) {
       reader.open(familyDocument);
@@ -239,7 +282,7 @@ function releasePictures(dialog: DocumentDialog): void {
 async function showSheets(
   dialog: DocumentDialog,
   { sheets }: FamilyDocument,
-  openingNumber: number,
+  { openingNumber, passageIndex }: SheetsOpening,
 ): Promise<void> {
   const { elements, images, reader } = dialog;
   for (const [index, { file }] of sheets.entries()) {
@@ -253,13 +296,16 @@ async function showSheets(
       elements.status.textContent = '';
       setPictureState(elements.viewer, PictureState.READY);
       reader.start(images);
+      if (passageIndex > 0) {
+        reader.goToPassage(passageIndex);
+      }
     }
   }
 }
 
 function showFailure({ skip, status, viewer }: DocumentElements): void {
   Object.assign(status, { textContent: documentTexts.failure });
-  Object.assign(skip, { textContent: documentTexts.tryAgain });
+  Object.assign(skip, { hidden: false, textContent: documentTexts.tryAgain });
   viewer.classList.add('finished');
   setPictureState(viewer, PictureState.BROKEN);
 }
@@ -272,6 +318,15 @@ function showLocked({ skip, status, viewer }: DocumentElements, isForOther: bool
   Object.assign(skip, { textContent: documentTexts.openAsYourself });
   Object.assign(status, { textContent: '' });
   setPictureState(viewer, PictureState.READY);
+}
+
+function showPlacedTexts(
+  { elements, reader, tools }: DocumentDialog,
+  placed: ReadonlyArray<HTMLElement>,
+): void {
+  tools.silence();
+  markTexts(elements.text, placed);
+  reader.showPlaces(placesOf(placed));
 }
 
 function showPerson(dialog: DocumentDialog, id: string): void {
@@ -300,3 +355,7 @@ type DocumentDialog = {
   reader: DocumentReader;
   tools: TextTools;
 };
+
+type Opening = { isAsYourself?: boolean; personId?: string };
+
+type SheetsOpening = { openingNumber: number; passageIndex: number };

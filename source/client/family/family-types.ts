@@ -104,6 +104,8 @@ export type DocumentSheet = {
   width: number;
 };
 
+export type FactSources = Readonly<Partial<Record<LifeFact, ReadonlyArray<string>>>>;
+
 export type Family = {
   branches: ReadonlyArray<Branch>;
   brandLabel: string;
@@ -122,6 +124,7 @@ export type Family = {
   reviewerName: string;
   sourceGroups: ReadonlyArray<SourceGroup>;
   sourceLinks: ReadonlyArray<SourceLink>;
+  sourcePages?: ReadonlyArray<SourcePage>;
   startPersonId: string;
   surnames: ReadonlyArray<string>;
   updateText: string;
@@ -144,6 +147,7 @@ export type FamilyDocument = {
   summaryLinks?: ReadonlyArray<SummaryLink>;
   thumbnail: string;
   title: string;
+  todayText?: TodayText;
   year: string;
 };
 
@@ -155,6 +159,14 @@ export type FamilyUpdate = {
   subject?: UpdateSubject;
   title: string;
 };
+
+export type Godparent = GodparentDetails & (GodparentInTree | GodparentOutsideTree);
+
+type GodparentDetails = { isProbable?: boolean; note?: string };
+
+type GodparentInTree = { name?: never; personId: string };
+
+type GodparentOutsideTree = { name: string; personId?: never };
 
 export type Hypothesis = {
   badge: string;
@@ -171,6 +183,8 @@ type MapReference = { name: string; position: readonly [number, number]; scale: 
 export type Meeting = { father: string; mother: string; placeId: string; year?: string };
 
 export type Mention = { title: string; year: string };
+
+export type OldWord = { meaning: string; term: string };
 
 export type Origin = { kind?: OriginKind; placeId: string; sentence?: string; year?: string };
 
@@ -193,9 +207,12 @@ export type Person = {
   death?: string;
   deathProof?: Proof;
   details?: ReadonlyArray<PersonDetail>;
+  factSources?: FactSources;
   familyParent?: string;
   father?: string;
   generation: number;
+  godchildren?: ReadonlyArray<Godparent>;
+  godparents?: ReadonlyArray<Godparent>;
   hasClosedMarriages?: boolean;
   id: string;
   isCollateral?: boolean;
@@ -278,6 +295,20 @@ export type SourceItem = { detail?: string; text: string };
 
 export type SourceLink = { address: string; id: string; site: string; title: string };
 
-type SummaryLink = { firstLine: number; lastLine: number; passage: number; text: string };
+export type SourcePage = { address: string; text: string };
+
+export type SummaryLink = TextPlace & WrittenText;
+
+export type TextPlace = { firstLine: number; lastLine: number; passage: number };
+
+export type TodaySentence = { places: ReadonlyArray<TextPlace>; text: string };
+
+export type TodayText = {
+  isPartial?: boolean;
+  sentences: ReadonlyArray<TodaySentence>;
+  terms?: ReadonlyArray<OldWord>;
+};
 
 export type UpdateSubject = { id: string; kind: SubjectKind };
+
+type WrittenText = { text: string };

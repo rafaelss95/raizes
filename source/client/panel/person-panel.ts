@@ -13,6 +13,7 @@ import { cousinExplanation } from '#source/client/kinship-dialog/kinship-sentenc
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { personDetailsHtml } from '#source/client/panel/person-details';
+import { addressesInSources } from '#source/client/panel/source-links';
 import { panelPhotoHtml } from '#source/client/photos/photo-markup';
 import {
   linksWithoutDocument,
@@ -117,7 +118,7 @@ function answerClick(target: Element): void {
     renderPanel();
     pageAction('updateHighlight')();
   } else if (documentId != null) {
-    pageAction('openDocument')(documentId);
+    pageAction('openDocument')(documentId, viewState.selectedId ?? '');
   } else if (relativeId != null) {
     pageAction('openPerson')(relativeId);
   } else if (viewState.selectedId != null) {
@@ -154,11 +155,14 @@ function headHtml(person: Person): string {
 }
 
 function linksHtml(person: Person): string {
-  const links = linksWithoutDocument(person).map(
-    ({ address, title }) =>
-      `<a href="${escapedHtml(address)}" target="_blank" rel="noopener">${escapedHtml(title)}<span class="site">${sourceLinkText(address)}</span></a>`,
+  const { sources = [] } = person;
+  const shown = addressesInSources(sources);
+  const links = linksWithoutDocument(person).flatMap(({ address, title }) =>
+    shown.has(address)
+      ? []
+      : `<a href="${escapedHtml(address)}" target="_blank" rel="noopener">${escapedHtml(title)}<span class="site">${sourceLinkText(address)}</span></a>`,
   );
-  const heading = (person.sources ?? []).length === 0 ? detailLineHtml(panelCopy.source, '') : '';
+  const heading = sources.length === 0 ? detailLineHtml(panelCopy.source, '') : '';
   return links.length === 0 ? '' : `${heading}<div class="links">${links.join('')}</div>`;
 }
 

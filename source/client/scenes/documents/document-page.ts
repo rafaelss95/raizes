@@ -5,7 +5,9 @@ import { personAddress } from '#source/client/app/page-address';
 import { elementOf, escapedHtml, isMotionReduced } from '#source/client/page/dom';
 import { canvasOf } from '#source/client/scenes/camera/canvas-frame';
 import { clueBadgeHtml, ownerAndYear } from '#source/client/scenes/documents/document-cards';
+import { isJoinedToNext, joinedText } from '#source/client/scenes/documents/line-joins';
 import { lineProgress } from '#source/client/scenes/documents/reading-script';
+import { placesAttribute } from '#source/client/scenes/documents/text-places';
 import {
   documentTexts,
   isSignature,
@@ -13,8 +15,6 @@ import {
   sourceLinkText,
 } from '#source/client/texts/documents-texts';
 
-const JOINED_LINE_PATTERN = /[~-]$/u;
-const JOINING_MARK_PATTERN = /~$/u;
 const PERSON_PATTERN = /\[([^|\]]+)\|(\w+)\]/gu;
 
 export function documentElements(): DocumentElements {
@@ -54,18 +54,16 @@ export function followText(
   }
   viewer.classList.toggle('finished', isFinished);
   Object.assign(skip, { textContent: isFinished ? documentTexts.readAgain : documentTexts.skip });
-  if (isFinished && text.querySelector('.read-aloud') == null) {
+  if (isFinished && !isBeingUsed(text)) {
     text.scrollTo({ behavior, top: end.offsetTop - 12 });
   }
 }
 
-export function linePlaceOf({ dataset }: HTMLElement): LinePlace {
-  return { lineIndex: numberFrom(dataset.line), passageIndex: numberFrom(dataset.passage) };
-}
-
 export function oldTextHtml({ passages }: FamilyDocument): string {
   const lines = passages.flatMap((passage, passageIndex) =>
-    passage.lines.map((line, lineIndex) => lineHtml(line, { lineIndex, passageIndex })),
+    passage.lines.map((line, lineIndex) =>
+      lineHtml(line, passage.lines[lineIndex + 1], { lineIndex, passageIndex }),
+    ),
   );
   return lines.join('');
 }
@@ -95,18 +93,31 @@ export function writeDocument(familyDocument: FamilyDocument): void {
   link.textContent = sourceLinkText(familyDocument.address);
 }
 
-function lineHtml({ text }: DocumentLine, { lineIndex, passageIndex }: LinePlace): string {
+function isBeingUsed(text: HTMLElement): boolean {
+  return ['.marked', '.read-aloud', '.showing-today'].some(
+    (selector) => text.querySelector(selector) != null,
+  );
+}
+
+function lineHtml(
+  line: DocumentLine,
+  next: DocumentLine | undefined,
+  { lineIndex, passageIndex }: LinePlace,
+): string {
+  const { text } = line;
   const lineBreak = isSignature(text) ? '<br>' : '';
-  const gap = JOINED_LINE_PATTERN.test(text) ? '' : ' ';
-  const content = escapedHtml(text)
-    .replaceAll(
-      PERSON_PATTERN,
-      (_match, name: string, id: string) =>
-        `<a href="${escapedHtml(personAddress(id))}" data-person="${id}">${name}</a>`,
-    )
-    .replace(JOINING_MARK_PATTERN, '');
-  const place = `data-line="${String(lineIndex)}" data-passage="${String(passageIndex)}"`;
+  const gap = isJoinedToNext(line) ? '' : ' ';
+  const content = escapedHtml(joinedText(text, next)).replaceAll(
+    PERSON_PATTERN,
+    (_match, name: string, id: string) =>
+      `<a href="${escapedHtml(personAddress(id))}" data-person="${id}">${name}</a>`,
+  );
+  const place = `data-line="${String(lineIndex)}" data-passage="${String(passageIndex)}" ${placesAttribute([{ firstLine: lineIndex, lastLine: lineIndex, passage: passageIndex }])}`;
   return `${lineBreak}<span class="old-line" ${place}>${content}</span>${gap}`;
+}
+
+function linePlaceOf({ dataset }: HTMLElement): LinePlace {
+  return { lineIndex: numberFrom(dataset.line), passageIndex: numberFrom(dataset.passage) };
 }
 
 export type DocumentElements = {

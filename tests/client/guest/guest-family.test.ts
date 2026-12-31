@@ -361,3 +361,25 @@ test('hides a remark that names someone alive or a stranger near them', () => {
   });
   expect(recordRemarks).toStrictEqual([{ ...remark, text: 'Gil sold bread' }]);
 });
+
+test('keeps the godparents and the sources a guest may see', () => {
+  const documents = [sampleDocument({}), sampleDocument({ id: 'closed', ownerIds: ['aunt'] })];
+  const page = { address: 'https://books.test/2', text: 'Book' };
+  const family = withPerson('grandfather', {
+    factSources: { birth: ['marriage', 'closed', page.address], death: ['closed'] },
+    generation: ANCIENT_GENERATION,
+    godchildren: [{ name: ALIVE_NAME }],
+    godparents: [{ personId: 'aunt' }, { name: 'Rui Porto' }],
+    sources: ['Book'],
+  });
+  const guest = guestFamily({
+    ...family,
+    documents,
+    sourcePages: [page, { address: 'https://books.test/3', text: 'Unused' }],
+  });
+  const grandfather = guest.people.find(({ id }) => id === 'grandfather');
+  expect(grandfather?.godparents).toStrictEqual([{ name: 'Rui Porto' }]);
+  expect(grandfather?.godchildren).toBeUndefined();
+  expect(grandfather?.factSources).toStrictEqual({ birth: ['marriage', page.address] });
+  expect(guest.sourcePages).toStrictEqual([page]);
+});

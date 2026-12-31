@@ -24,9 +24,9 @@ test('refuses a confirmed parent who is not a parent', () => {
   expect(problemsWith({ familyParent: 'mother' })).toStrictEqual([]);
 });
 
-test('refuses a text that names a person who is not in the tree', () => {
+test('refuses a text that names a person or a document that does not exist', () => {
   expect(problemsWith({ sources: ['{person:nobody}'] })).toStrictEqual([
-    'The family data names a person who is not in the tree',
+    'The family data names a person or a document that does not exist',
   ]);
   expect(problemsWith({ sources: ['{person:child}'] })).toStrictEqual([]);
 });

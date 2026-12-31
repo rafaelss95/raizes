@@ -126,12 +126,27 @@
       <p class="document-people" data-element="document-people"></p>
       <p class="locked-note" data-element="locked-note"></p>
       <div class="document-level" data-element="document-level"></div>
-      <div class="text-heading" data-element="transcription-heading">
-        <h3>{page.transcription}</h3>
+      <h3 class="text-name" data-element="transcription-heading">{page.transcription}</h3>
+      <div
+        class="text-tabs"
+        data-element="text-tabs"
+        data-page-aria-label="{page.textVersions}"
+        role="group"
+      ></div>
+      <div class="text-heading" data-element="text-heading">
+        <p class="place-hint" data-element="place-hint">
+          <svg aria-hidden="true" class="place-hint-icon" viewBox="0 0 24 24">
+            <ellipse cx="12" cy="12" rx="9.500" ry="6" />
+            <path d="M7.500 12h9" /></svg
+          >{page.placeHint}
+        </p>
         <div class="text-tools" data-element="transcription-tools"></div>
+        <div class="text-tools" data-element="today-tools"></div>
       </div>
       <p class="voice-hint" data-element="voice-hint" hidden></p>
       <p class="document-original" data-element="document-original" lang="pt"></p>
+      <div class="document-today" data-element="document-today" hidden></div>
+      <p class="partial-note" data-element="partial-note" hidden>{page.partialText}</p>
       <div class="document-end" data-element="document-end">
         <div class="text-heading">
           <h3>{page.summary}</h3>
