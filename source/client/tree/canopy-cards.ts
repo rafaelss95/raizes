@@ -12,6 +12,7 @@ import { firstName, initials, splitName } from '#source/client/family/names';
 import { isUnproven } from '#source/client/family/path-level';
 import { withCrossIcon } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
+import { inRem } from '#source/client/page/text-scale';
 import { widthInLetters } from '#source/client/page/text-width';
 import { photoHtml } from '#source/client/photos/person-photos';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
@@ -34,7 +35,7 @@ export function budHtml(bud: Bud, positions: ReadonlyMap<string, LayoutPosition>
   const { isMini, isOpen, key, label, ownerId, x, y } = bud;
   const name = escapedHtml(firstName(ownerId));
   const flower = isBudInBloom(bud, positions) ? inlineFlowerHtml({ moment: 400, size: 15 }) : '';
-  return `<button class="bud${isOpen ? ' open-state' : ''}${isMini ? MINI_FLAG : ''}" type="button" data-bud="${key}" aria-expanded="${isOpen}" aria-label="${treeCopy.budLabel(isOpen, label, name)}" style="left:${x}px;top:${y}px"><span aria-hidden="true" class="bud-sign">${isOpen ? '−' : '+'}</span>${isMini ? '' : label}${flower}</button>`;
+  return `<button class="bud${isOpen ? ' open-state' : ''}${isMini ? MINI_FLAG : ''}" type="button" data-bud="${key}" aria-expanded="${isOpen}" aria-label="${treeCopy.budLabel(isOpen, label, name)}" style="left:${inRem(x)};top:${inRem(y)}"><span aria-hidden="true" class="bud-sign">${isOpen ? '−' : '+'}</span>${isMini ? '' : label}${flower}</button>`;
 }
 
 export function cardHtml(placed: PlacedPerson): string {
@@ -46,7 +47,7 @@ export function cardHtml(placed: PlacedPerson): string {
   const spoken = [person.name, kinship, spokenOrigin(person) ?? [], weakLinkWords(person.id) ?? []]
     .flat()
     .join(', ');
-  const attributes = `role="button" tabindex="0" data-id="${person.id}" data-side="${markupSide(placed.role)}" data-family-side="${placed.side}" aria-label="${escapedHtml(spoken)}" title="${name}" style="left:${placed.x - placed.width / 2}px;top:${placed.y}px"`;
+  const attributes = `role="button" tabindex="0" data-id="${person.id}" data-side="${markupSide(placed.role)}" data-family-side="${placed.side}" aria-label="${escapedHtml(spoken)}" title="${name}" style="left:${inRem(placed.x - placed.width / 2)};top:${inRem(placed.y)}"`;
   return isLinesView()
     ? pointHtml(person, placed, attributes)
     : plaqueHtml(person, placed, attributes, kinship);
@@ -55,7 +56,7 @@ export function cardHtml(placed: PlacedPerson): string {
 export function vacancyHtml({ childId, height, isFather, level, width, x, y }: Vacancy): string {
   const parent = isFather ? treeCopy.father : treeCopy.mother;
   const label = treeCopy.vacancyLabel(parent, escapedHtml(personOf(childId).name));
-  return `<button class="vacancy${isMiniLevel(level) ? MINI_FLAG : ''}" type="button" data-suggest="${childId}" aria-label="${label}" style="left:${x - width / 2}px;top:${y}px;width:${width}px;height:${height}px"><span class="vacancy-mark">?</span></button>`;
+  return `<button class="vacancy${isMiniLevel(level) ? MINI_FLAG : ''}" type="button" data-suggest="${childId}" aria-label="${label}" style="left:${inRem(x - width / 2)};top:${inRem(y)};width:${inRem(width)};height:${inRem(height)}"><span class="vacancy-mark">?</span></button>`;
 }
 
 function flowersHtml(id: string, isMini: boolean): string | null {

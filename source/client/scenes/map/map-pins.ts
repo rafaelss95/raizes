@@ -2,6 +2,7 @@ import type { Point } from '#source/client/motion/curves';
 import type { CanvasFrame } from '#source/client/scenes/camera/canvas-frame';
 import type { PlaceGroup } from '#source/client/scenes/map/map-types';
 import { elementOf } from '#source/client/page/dom';
+import { textScale } from '#source/client/page/text-scale';
 import { boldSerifFont } from '#source/client/scenes/camera/canvas-text';
 import { sideColor } from '#source/client/scenes/map/map-people';
 import { mapCopy } from '#source/client/texts/map-texts';
@@ -32,7 +33,7 @@ export function placePins(
     top: y - diameter / 2,
   }));
   const { context } = frame;
-  context.font = boldSerifFont(13.5);
+  context.font = boldSerifFont(13.5 * textScale());
   nameBounds.clear();
   for (const group of groups) {
     const pin = pins.get(group.key) ?? newPin(group.key);
@@ -109,7 +110,7 @@ function namePlace(
     ] as const;
     for (const [deltaX, deltaY] of corners) {
       const bounds = {
-        bottom: y + deltaY + NAME_HEIGHT_IN_PIXELS,
+        bottom: y + deltaY + NAME_HEIGHT_IN_PIXELS * textScale(),
         left: x + deltaX,
         right: x + deltaX + nameWidth,
         top: y + deltaY,

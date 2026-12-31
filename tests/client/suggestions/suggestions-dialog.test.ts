@@ -1,5 +1,4 @@
 import { expect, test, vi } from 'vitest';
-import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { setAdministratorRole } from '#source/client/access/admin-badge';
 import { textAt } from '#source/client/app/api-client';
@@ -20,9 +19,9 @@ import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import {
-  controlLike,
   controlOf,
   controlsLike,
+  press,
   showControlsPage,
 } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
@@ -66,10 +65,6 @@ async function openAs(email: string, store: MemoryStore, id = ''): Promise<void>
 
 function bodyText(): string {
   return controlOf('suggestions-body').textContent;
-}
-
-function press(look: ElementLook): void {
-  controlLike(look).fire('click');
 }
 
 async function send(text: string): Promise<void> {

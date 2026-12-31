@@ -8,16 +8,20 @@ import { startDiscardConfirmation } from '#source/client/dialogs/discard-confirm
 import { TextPart } from '#source/client/family/document-text';
 import { family } from '#source/client/family/family-store';
 import { startSuggestions } from '#source/client/suggestions/suggestions-dialog';
-import { correctionSubject, correctionTexts } from '#source/client/texts/correction-texts';
+import {
+  correctionSubject,
+  correctionTexts,
+  lineRulesOf,
+} from '#source/client/texts/correction-texts';
 import { formCopy } from '#source/client/texts/forms-texts';
 import { statusText } from '#source/client/texts/suggestions-texts';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
 import { copy } from '#source/copy';
 import { SuggestionKind, SuggestionStatus } from '#source/infrastructure/wire-format';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
-import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { controlOf, controlsLike, press } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
-import { press, showTreePage, treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
+import { showTreePage, treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
 import { memoryStore } from '#tests/support/memory-store';
 import { sceneFamily } from '#tests/support/scene-family';
 import {
@@ -94,7 +98,7 @@ test('says what is wrong before it saves', async () => {
   await send(TRANSCRIPTION);
   expect(problemText()).toBe(correctionTexts.textUnchanged);
   await send('Only one line');
-  expect(problemText()).toBe(correctionTexts.linesChanged);
+  expect(problemText()).toBe(lineRulesOf(TextPart.TRANSCRIPTION)?.changed);
   expect(controlOf('correction-modal').hidden).toBe(false);
 });
 

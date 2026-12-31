@@ -17,6 +17,7 @@ test('tells only an administrator that the access can be managed', async () => {
   const relative = await callWorker(store, 'GET', ACCESS_PATH);
   expect(manager.body).toStrictEqual({
     canManageAccess: true,
+    hasSeenTour: false,
     isAdministrator: true,
     isSoleAdministrator: true,
     kind: AccessKind.FAMILY,
@@ -25,6 +26,7 @@ test('tells only an administrator that the access can be managed', async () => {
   });
   expect(relative.body).toStrictEqual({
     canManageAccess: false,
+    hasSeenTour: false,
     isAdministrator: false,
     isSoleAdministrator: false,
     kind: AccessKind.FAMILY,
@@ -82,6 +84,7 @@ test('tells each person only their own link', async () => {
   const list = await callWorker(store, 'GET', EMAILS_PATH, administrator);
   expect(relative.body).toStrictEqual({
     canManageAccess: false,
+    hasSeenTour: false,
     isAdministrator: false,
     isSoleAdministrator: false,
     kind: AccessKind.FAMILY,

@@ -4,6 +4,7 @@ import { family } from '#source/client/family/family-store';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { provenPath } from '#source/client/family/proven-path';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
+import { listedText } from '#source/client/texts/stories-texts';
 
 const emptyCard: DiscoveryCard = {
   account: '',
@@ -38,17 +39,29 @@ function isWeakFrom(fromId: string, personId: string): boolean | null {
 function kinshipWarning(personIds: ReadonlyArray<string>): string | null {
   const viewerId = currentViewerId();
   const { startPersonId } = family();
-  const { weakKinship, weakKinshipWithViewer } = discoveriesTexts;
-  for (const personId of personIds) {
-    const ofViewer = viewerId == null ? null : isWeakFrom(viewerId, personId);
-    if (ofViewer === true) {
-      return weakKinshipWithViewer;
-    }
-    if (ofViewer == null && isWeakFrom(startPersonId, personId) === true) {
-      return weakKinship;
-    }
+  const { weakKinship, weakKinshipOf, weakKinshipWithViewer, weakKinshipWithViewerOf } =
+    discoveriesTexts;
+  const ofViewer = personIds.filter((id) => viewerId != null && isWeakFrom(viewerId, id) === true);
+  if (ofViewer.length > 0) {
+    return ofViewer.length === personIds.length
+      ? weakKinshipWithViewer
+      : weakKinshipWithViewerOf(namesOf(ofViewer));
   }
-  return null;
+  const ofFamily = personIds.filter(
+    (id) =>
+      (viewerId == null || isWeakFrom(viewerId, id) == null) &&
+      isWeakFrom(startPersonId, id) === true,
+  );
+  if (ofFamily.length === 0) {
+    return null;
+  }
+  return ofFamily.length === personIds.length ? weakKinship : weakKinshipOf(namesOf(ofFamily));
+}
+
+function namesOf(personIds: ReadonlyArray<string>): string {
+  const { people } = family();
+  const names = personIds.map((id) => people.find((person) => person.id === id)?.name ?? '');
+  return listedText(names);
 }
 
 export type DiscoveryCard = {

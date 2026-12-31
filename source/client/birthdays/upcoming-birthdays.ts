@@ -8,6 +8,17 @@ const DAY_IN_MILLISECONDS = 86_400_000;
 const MONTHS_IN_YEAR = 12;
 const PAGE_LANGUAGE = 'pt-BR';
 
+export function birthdayOf({ isDeceased, shortBirth }: Person): Birthday | null {
+  const [, day, month, year] = BIRTHDAY_PATTERN.exec(shortBirth) ?? [];
+  return isDeceased === true || day == null || month == null
+    ? null
+    : {
+        day: numberFrom(day),
+        month: numberFrom(month),
+        year: year == null ? null : numberFrom(year),
+      };
+}
+
 export function monthsAndDaysUntil(today: Date, date: Date): MonthsAndDays {
   const calendarMonthCount =
     (date.getFullYear() - today.getFullYear()) * MONTHS_IN_YEAR +
@@ -39,15 +50,13 @@ export function upcomingBirthdays(now: Date): ReadonlyArray<UpcomingBirthday> {
   const today = startOfDay(now);
   return family()
     .people.flatMap((person) => {
-      const [, day, month, year] = BIRTHDAY_PATTERN.exec(person.shortBirth) ?? [];
-      if (person.isDeceased === true || day == null || month == null) {
+      const birthday = birthdayOf(person);
+      if (birthday == null) {
         return [];
       }
-      const anniversary = nextAnniversary(today, {
-        day: numberFrom(day),
-        month: numberFrom(month),
-      });
-      const age = year == null ? null : anniversary.date.getFullYear() - numberFrom(year);
+      const anniversary = nextAnniversary(today, birthday);
+      const { year } = birthday;
+      const age = year == null ? null : anniversary.date.getFullYear() - year;
       return [{ ...anniversary, age, person }];
     })
     .toSorted(
@@ -76,9 +85,13 @@ function hasBirthday(person: Person): boolean {
 
 export type Anniversary = { date: Date; remainingDayCount: number };
 
+type BirthYear = { year: number | null };
+
+type Birthday = BirthYear & CalendarDay;
+
 type BirthdayPerson = { age: number | null; person: Person };
 
-type CalendarDay = { day: number; month: number };
+export type CalendarDay = { day: number; month: number };
 
 export type MonthsAndDays = { dayCount: number; monthCount: number };
 

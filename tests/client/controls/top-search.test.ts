@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { ControlElement } from '#tests/client/controls/fakes/control-element';
 import { openedWindow, openWindows, WindowName } from '#source/client/app/open-windows';
-import { controlsCopy } from '#source/client/texts/controls-texts';
+import { searchTexts } from '#source/client/texts/search-texts';
 import {
   controlOf,
   controlsLike,
@@ -58,7 +58,7 @@ test('says when nobody is found and opens no one', () => {
   controlOf('search-trigger').click();
   typeSearch('nobody');
   expect(foundPeople()).toHaveLength(0);
-  expect(controlOf('search-results').innerHTML).toContain(controlsCopy.emptySearch);
+  expect(controlOf('search-results').innerHTML).toContain(searchTexts.empty);
   for (const key of ['ArrowDown', 'ArrowUp', 'Enter']) {
     field().fire('keydown', { key });
   }

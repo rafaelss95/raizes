@@ -1,5 +1,6 @@
 import type { Family, Origin, Person, PersonPlace } from '#source/client/family/family-types';
 import type { FactValue, PersonFacts } from '#source/client/tree-changes/change-types';
+import { mappedSources } from '#source/client/family/fact-sources';
 import { LifeFact, OriginKind } from '#source/client/family/family-types';
 import { knownPlace } from '#source/client/family/known-places';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -124,15 +125,21 @@ function personWithFact(
   fact: FactValue,
   places: Family['places'],
 ): Person {
-  const { origin: _origin, place: _place, ...others } = person;
+  const { factSources, origin: _origin, place: _place, ...others } = person;
   const { [`${field}Proof` as const]: _proof, [field]: _text, ...withoutFact } = others;
   const { shortDeath, ...withoutCard } = withoutFact;
   const isDeath = field === FactField.DEATH;
+  const isSameText = fact.text === person[field];
   return {
     ...withoutCard,
     ...(!isDeath && shortDeath != null && { shortDeath }),
     ...homeAfter(person, field, fact, places),
     ...cardOf(field, fact),
+    ...(factSources != null && {
+      factSources: mappedSources(factSources, (sources, lifeFact) =>
+        lifeFact === lifeFacts[field] && !isSameText ? [] : sources,
+      ),
+    }),
     ...(fact.text.length > 0 && { [field]: fact.text }),
     ...(fact.proof != null && { [`${field}Proof`]: fact.proof }),
     ...(isDeath && fact.text.length > 0 && { isDeceased: true }),

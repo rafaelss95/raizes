@@ -15,7 +15,7 @@ const MONTH_SPAN = 40;
 const YEAR_SPAN = 20;
 const { records } = discoveriesTexts;
 
-export function birthOf({ baptism, birth, shortBirth }: Person): BirthDate | null {
+function birthOf({ baptism, birth, shortBirth }: Person): BirthDate | null {
   const birthDate = readFactDate(birth, shortBirth);
   const date = birthDate ?? readFactDate(baptism);
   return date == null ? null : { ...date, isFromBaptism: birthDate == null };
@@ -34,6 +34,13 @@ export function longestLifeCards(): ReadonlyArray<DiscoveryCard> {
     longest.length === 0 ? [] : [lifeCard(records.longestLife, longest)],
     isSame || documented.length === 0 ? [] : [lifeCard(records.documentedLife, documented)],
   ].flat();
+}
+
+export function nearestBirthOf(person: Person): BirthDate | null {
+  const birth = birthOf(person);
+  const baptism = readFactDate(person.baptism);
+  const isBaptismCloser = birth?.day === 0 && baptism != null && baptism.year === birth.year;
+  return isBaptismCloser ? { ...baptism, isFromBaptism: true } : birth;
 }
 
 export function oldestBirthCards(): ReadonlyArray<DiscoveryCard> {

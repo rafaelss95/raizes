@@ -4,6 +4,7 @@ import { personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { momentOf } from '#source/client/family/life-events';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
+import { textScale } from '#source/client/page/text-scale';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { levelGap } from '#source/client/tree/canopy-measures';
 import { currentCanopy } from '#source/client/tree/canopy-store';
@@ -41,7 +42,7 @@ export function generationColumnWidth(scale: number): number {
   if (currentCanopy() == null) {
     return 0;
   }
-  return areNamesUpright(scale) ? columnWidths.upright : columnWidths.across;
+  return (areNamesUpright(scale) ? columnWidths.upright : columnWidths.across) * textScale();
 }
 
 export function startGenerationBands(): void {
@@ -49,7 +50,7 @@ export function startGenerationBands(): void {
 }
 
 function areNamesUpright(scale: number): boolean {
-  return drawn.shortestBand * scale >= leastBands.upright;
+  return (drawn.shortestBand * scale) / textScale() >= leastBands.upright;
 }
 
 function birthYears(ids: ReadonlyArray<string>): string | null {
@@ -121,8 +122,8 @@ function placeBands(shouldAnimate: boolean): void {
 }
 
 function sizeBands(scale: number): void {
-  const shortest = drawn.shortestBand * scale;
-  const width = String(generationColumnWidth(scale));
+  const shortest = (drawn.shortestBand * scale) / textScale();
+  const width = String(generationColumnWidth(scale) / textScale());
   for (const name of ['generation-labels', 'minimap']) {
     elementOf(name, HTMLElement).style.setProperty('--column-width', width);
   }
@@ -131,7 +132,7 @@ function sizeBands(scale: number): void {
     classList.toggle('dense', shortest < leastBands.everyName);
     classList.toggle('upright', areNamesUpright(scale));
     classList.toggle('with-years', shortest >= leastBands.years);
-    style.setProperty('--view-scale', String(scale));
+    style.setProperty('--view-scale', String(scale / textScale()));
   }
 }
 

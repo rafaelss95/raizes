@@ -94,6 +94,12 @@ test('shows only the name and the place in the tree of the living', () => {
   });
 });
 
+test('keeps where to look for the dead unless it tells about the living', () => {
+  const searchHint = 'Look in the old books';
+  expect(guestPerson('grandfather', { searchHint })).toMatchObject({ searchHint });
+  expect(guestPerson('grandfather', { searchHint: 'Ask Beto' })).not.toHaveProperty('searchHint');
+});
+
 test('keeps the story of the dead without what it tells about the living', () => {
   const grandfather = guestPerson('grandfather', {
     birth: '01/02/1930',
@@ -339,10 +345,6 @@ test('keeps a discovery about the dead without its closed documents', () => {
 
 test.each([
   { changes: { personIds: ['aunt'] }, name: 'about someone alive' },
-  {
-    changes: { personIds: ['aunt'], topic: DiscoveryTopic.NICKNAME },
-    name: 'with the nickname of someone alive',
-  },
   { changes: { text: 'Told by Beto' }, name: 'that names someone alive' },
   { changes: { text: 'Friend of Zulmira' }, name: 'that names a stranger near the living' },
 ])('hides a discovery $name', ({ changes }) => {
@@ -364,4 +366,26 @@ test('hides a remark that names someone alive or a stranger near them', () => {
     ],
   });
   expect(recordRemarks).toStrictEqual([{ ...remark, text: 'Gil sold bread' }]);
+});
+
+test('keeps the godparents and the sources a guest may see', () => {
+  const documents = [sampleDocument({}), sampleDocument({ id: 'closed', ownerIds: ['aunt'] })];
+  const page = { address: 'https://books.test/2', text: 'Book' };
+  const family = withPerson('grandfather', {
+    factSources: { birth: ['marriage', 'closed', page.address], death: ['closed'] },
+    generation: ANCIENT_GENERATION,
+    godchildren: [{ name: ALIVE_NAME }],
+    godparents: [{ personId: 'aunt' }, { name: 'Rui Porto' }],
+    sources: ['Book'],
+  });
+  const guest = guestFamily({
+    ...family,
+    documents,
+    sourcePages: [page, { address: 'https://books.test/3', text: 'Unused' }],
+  });
+  const grandfather = guest.people.find(({ id }) => id === 'grandfather');
+  expect(grandfather?.godparents).toStrictEqual([{ name: 'Rui Porto' }]);
+  expect(grandfather?.godchildren).toBeUndefined();
+  expect(grandfather?.factSources).toStrictEqual({ birth: ['marriage', page.address] });
+  expect(guest.sourcePages).toStrictEqual([page]);
 });

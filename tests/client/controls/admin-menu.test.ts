@@ -8,7 +8,7 @@ import { startSampleControls } from '#tests/client/controls/fakes/started-contro
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 
 const adminGroup = { part: 'admin-menu' };
-const ITEM_COUNT = 3;
+const ITEM_COUNT = 5;
 const owner = { isAdministrator: true, isOwner: true };
 
 function adminGroups(): number {
@@ -30,10 +30,10 @@ test('joins what only an administrator sees in one group, with a lock on each it
     controlsLike({ data: { opens: anyValue }, inside: adminGroup }).map(
       ({ dataset }) => dataset.opens,
     ),
-  ).toStrictEqual(['suggestions', 'access', 'history']);
+  ).toStrictEqual(['suggestions', 'access', 'history', 'backups', 'failures']);
 });
 
-test('keeps the access to the system out of the menu of the other administrators', () => {
+test('keeps what only the owner opens out of the menu of the other administrators', () => {
   showAdminMenu({ isAdministrator: true, isOwner: false });
   const items = controlsLike({ data: { opens: anyValue }, inside: adminGroup });
   expect(items.map(({ dataset }) => dataset.opens)).toStrictEqual(['suggestions', 'history']);

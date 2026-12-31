@@ -64,7 +64,7 @@ test('draws the ancestors around the start person', () => {
     ),
   ).toContain('grandmother');
   expect(controlsLike({ data: { suggest: 'mother' }, inside: 'world' })).toHaveLength(PAIR);
-  expect(controlOf('world').style.width).toMatch(/px$/u);
+  expect(controlOf('world').style.width).toMatch(/rem$/u);
 });
 
 test('marks with an arc the probable parents', () => {

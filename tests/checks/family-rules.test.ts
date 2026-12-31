@@ -24,9 +24,9 @@ test('refuses a confirmed parent who is not a parent', () => {
   expect(problemsWith({ familyParent: 'mother' })).toStrictEqual([]);
 });
 
-test('refuses a text that names a person who is not in the tree', () => {
+test('refuses a text that names a person or a document that does not exist', () => {
   expect(problemsWith({ sources: ['{person:nobody}'] })).toStrictEqual([
-    'The family data names a person who is not in the tree',
+    'The family data names a person or a document that does not exist',
   ]);
   expect(problemsWith({ sources: ['{person:child}'] })).toStrictEqual([]);
 });
@@ -81,16 +81,29 @@ test('refuses a discovery about someone alive or about an unknown document', () 
   ]);
 });
 
-test('accepts the nickname of someone alive in the tree', () => {
-  const topic = DiscoveryTopic.NICKNAME;
-  expect(discoveryProblems({ personIds: ['child'], topic })).toStrictEqual([]);
-  expect(discoveryProblems({ personIds: ['nobody'], topic })).toStrictEqual([
-    'Discovery 1 of the family data is about someone who is not a deceased person of the tree',
-  ]);
-});
-
 test('refuses a crime without a document', () => {
   expect(discoveryProblems({ topic: DiscoveryTopic.CRIME })).toStrictEqual([
     'Discovery 1 of the family data needs a person and a document',
   ]);
+});
+
+test.each(['Certo: tem batismo.', 'Era padeiro. Falta: o batismo.', 'Em dúvida: o nome.'])(
+  'refuses the label in the text %s',
+  (note) => {
+    const problems = ['The person 1 of the family data has a text with a label'];
+    expect(problemsWith({ notes: [note] })).toStrictEqual(problems);
+    expect(problemsWith({ searchHint: note })).toStrictEqual(problems);
+    expect(problemsWith({ places: [{ ...place, reason: note }] })).toStrictEqual(problems);
+  },
+);
+
+test('takes a colon inside a sentence', () => {
+  const notes = ['Teve dois filhos e deixou escrito: "Sou de Porto." Falta o batismo.'];
+  expect(problemsWith({ notes })).toStrictEqual([]);
+});
+
+test('refuses the label in the account and in the warning of a discovery', () => {
+  const problems = ['The discovery 1 of the family data has a text with a label'];
+  expect(discoveryProblems({ account: 'Padeiros: os dois irmãos' })).toStrictEqual(problems);
+  expect(discoveryProblems({ warning: 'Provável: só um livro diz' })).toStrictEqual(problems);
 });

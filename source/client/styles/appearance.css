@@ -1,0 +1,77 @@
+.appearance-icon {
+  align-items: center;
+  display: flex;
+  height: 2.25rem;
+}
+
+.appearance-letter {
+  font-family: var(--font-serif);
+  font-size: var(--appearance-letter-size, var(--font-size-17));
+  font-weight: 600;
+  line-height: var(--line-height-1);
+}
+
+.appearance-letter[data-size='large'] {
+  --appearance-letter-size: var(--font-size-23);
+}
+
+.appearance-letter[data-size='largest'] {
+  --appearance-letter-size: var(--font-size-30);
+}
+
+.appearance-modal .dialog-body {
+  display: grid;
+  gap: var(--space-20);
+  padding-top: var(--space-16);
+}
+
+.appearance-option {
+  align-items: center;
+  background-color: var(--appearance-fill, transparent);
+  border: 0;
+  border-radius: var(--radius-9);
+  color: var(--appearance-ink, var(--text-soft));
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font-size: min(var(--font-size-14), 4.1vw);
+  gap: var(--space-2);
+  line-height: var(--line-height-19-pixels);
+  min-width: 0;
+  padding: var(--space-8) var(--space-2) var(--space-10);
+}
+
+.appearance-option:active {
+  transform: scale(0.97);
+}
+
+.appearance-option:focus-visible {
+  outline: 0.125rem solid var(--accent);
+}
+
+.appearance-option[aria-pressed='true'] {
+  --appearance-fill: var(--view-marker);
+  --appearance-ink: var(--accent);
+  box-shadow: 0 0.0625rem 0.25rem var(--black-16);
+  font-weight: 700;
+}
+
+.appearance-options {
+  background-color: var(--subtle);
+  border-radius: var(--radius-12);
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: var(--space-3);
+}
+
+.appearance-setting {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.appearance-title {
+  font-size: var(--font-size-15);
+  font-weight: 600;
+  line-height: var(--line-height-1-35);
+}

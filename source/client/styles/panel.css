@@ -120,6 +120,11 @@
   position: absolute;
 }
 
+.godparents {
+  display: grid;
+  gap: var(--space-6);
+}
+
 .links {
   display: flex;
   flex-direction: column;
@@ -149,23 +154,6 @@
   @media (hover: hover) {
     border-color: var(--accent);
   }
-}
-
-.marriage-document {
-  background-color: transparent;
-  border: 0;
-  color: var(--accent);
-  cursor: pointer;
-  display: block;
-  font-size: var(--font-size-12);
-  line-height: var(--line-height-1-45);
-  padding: var(--space-6) 0;
-  text-align: start;
-  text-decoration: underline;
-}
-
-.marriage-document:active {
-  transform: scale(0.97);
 }
 
 .origin {
@@ -366,6 +354,22 @@
   display: grid;
   gap: var(--space-16);
   padding-bottom: var(--space-8);
+}
+
+.source-link {
+  background-color: transparent;
+  border: 0;
+  color: var(--accent);
+  cursor: pointer;
+  display: inline-block;
+  font: inherit;
+  padding: var(--space-4) 0;
+  text-align: start;
+  text-decoration: underline;
+}
+
+.source-link:active {
+  transform: scale(0.97);
 }
 
 @keyframes panel-enter {

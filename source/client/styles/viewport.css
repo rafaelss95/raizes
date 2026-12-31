@@ -47,7 +47,7 @@
   }
 
   @media (--phone) {
-    --stage-height: calc(100dvh - 7.875rem - env(safe-area-inset-top) - max(var(--space-16), env(safe-area-inset-bottom)));
+    --stage-height: calc(100dvh - 7.875rem - var(--second-views-row, 0rem) - env(safe-area-inset-top) - max(var(--space-16), env(safe-area-inset-bottom)));
   }
 }
 

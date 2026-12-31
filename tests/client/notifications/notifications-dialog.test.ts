@@ -1,7 +1,6 @@
 import type { Mock } from 'vitest';
 import { expect, test, vi } from 'vitest';
 import type { Family, FamilyUpdate } from '#source/client/family/family-types';
-import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { setViewer } from '#source/client/app/viewer';
@@ -23,10 +22,10 @@ import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import {
-  controlLike,
   controlOf,
   controlsLike,
   pageRoot,
+  press,
   showControlsPage,
 } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
@@ -75,10 +74,6 @@ function familyWith(news: ReadonlyArray<FamilyUpdate>): Family {
 
 function open(): void {
   controlOf('notifications-button').click();
-}
-
-function press(look: ElementLook): void {
-  controlLike(look).fire('click');
 }
 
 function serveSlowly(): SlowServer {

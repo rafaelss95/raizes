@@ -1,3 +1,4 @@
+import type { Visitor } from '#source/client/access/access-client';
 import type { FamilyUpdate } from '#source/client/family/family-types';
 import type { LoadedDocuments } from '#source/client/scenes/documents/documents-client';
 import type { LoadedEntries } from '#source/client/tree-changes/changes-client';
@@ -29,6 +30,7 @@ import { withLoadedDocuments } from '#source/client/scenes/documents/documents-c
 import { startThumbnails } from '#source/client/scenes/documents/picture-state';
 import { startFireflies } from '#source/client/scenes/timeline/fireflies';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { expectVisitor, welcomeVisitor } from '#source/client/tour/tour-memory';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
 import { startCanopy } from '#source/client/tree/canopy';
 import { cancelDrag, hasMapMoved, startPointer } from '#source/client/tree/pointer';
@@ -70,7 +72,7 @@ function ignorePress(): void {
   hideHelpTooltip();
 }
 
-function loadFamily({ documents, linkedPersonId, loaded, updates }: StartAnswers): void {
+function loadFamily({ documents, linkedPersonId, loaded, updates }: FamilyAnswers): void {
   const family = familyOrNull(elementOf('family-data', HTMLScriptElement).text);
   if (family == null) {
     throw new UnreadableFamilyError();
@@ -100,9 +102,9 @@ function openFirstScreen(person: AddressPerson): void {
   } else if (!hasChosenStart() && !isGuest()) {
     pageAction('openStartPicker')();
   } else if (storedText(StorageKey.OPENING) == null) {
-    pageAction('showOpening')(pageAction('showHint'));
+    pageAction('showOpening')(welcomeVisitor);
   } else {
-    pageAction('showHint')();
+    welcomeVisitor();
     requestAnimationFrame(() => {
       enterView();
     });
@@ -168,7 +170,9 @@ export function startPage(answers: Partial<StartAnswers> = {}): void {
     linkedPersonId = null,
     loaded = withoutChanges,
     updates = [],
+    visitor = null,
   } = answers;
+  expectVisitor(visitor);
   loadFamily({ documents, linkedPersonId, loaded, updates });
   registerActions();
   const viewport = viewportElement();
@@ -201,9 +205,13 @@ export function startPage(answers: Partial<StartAnswers> = {}): void {
 
 type AddressPerson = { hasDetails: boolean; personId: string | null };
 
-type StartAnswers = {
+type ExpectedVisitor = { visitor: Promise<Visitor> | null };
+
+type FamilyAnswers = {
   documents: LoadedDocuments | null;
   linkedPersonId: string | null;
   loaded: LoadedEntries;
   updates: ReadonlyArray<FamilyUpdate>;
 };
+
+type StartAnswers = ExpectedVisitor & FamilyAnswers;

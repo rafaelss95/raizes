@@ -5,9 +5,8 @@ import { firstName } from '#source/client/family/names';
 import { viewCopy } from '#source/client/texts/view-texts';
 
 export function generationName(level: number, hasDirectRelatives: boolean): GenerationName {
-  const younger = hasDirectRelatives ? viewCopy.descendantGeneration(-level) : null;
   if (level < 0) {
-    return younger ?? viewCopy.youngerGeneration;
+    return hasDirectRelatives ? viewCopy.descendantGeneration(-level) : viewCopy.youngerGeneration;
   }
   return level === 0 ? rootGeneration() : viewCopy.elderGeneration(level);
 }

@@ -1,10 +1,13 @@
+import { tellFailure } from '#source/client/site-failures/failure-listener';
+
 export function closestElement(event: Event, selector: string): HTMLElement | null {
   const { target } = event;
   const element = target instanceof Element ? target.closest(selector) : null;
   return element instanceof HTMLElement ? element : null;
 }
 
-export function ignoreFailure(): null {
+export function ignoreFailure(failure: unknown = null): null {
+  tellFailure(failure);
   return null;
 }
 

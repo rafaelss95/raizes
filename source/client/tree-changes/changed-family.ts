@@ -23,6 +23,7 @@ import { factOf, personWithFacts } from '#source/client/tree-changes/person-fact
 import { factFields } from '#source/client/tree-changes/read-change';
 
 export const TREE_CHANGE_UPDATE_PREFIX = 'tree-change-';
+const usualKeys = ['godparents', 'isDeceased', 'name'] as const;
 
 export function activeEntries(entries: ReadonlyArray<TreeEntry>): ReadonlyArray<ActiveEntry> {
   const undone = undoneIds(entries);
@@ -85,6 +86,7 @@ export function valuesOf(person: Person, wanted: PersonValues): PersonValues {
   const { isDeceased, name } = wanted;
   return {
     facts: Object.fromEntries(facts),
+    ...(wanted.godparents != null && { godparents: person.godparents ?? [] }),
     ...(isDeceased != null && { isDeceased: person.isDeceased === true }),
     ...(name != null && { name: person.name }),
     ...(Object.hasOwn(wanted, 'parentageProof') && {
@@ -98,13 +100,14 @@ function editedPerson(built: Family, person: Person, edit: PersonEdit): Person {
   const builtPerson = built.people.find(({ id }) => id === edit.personId);
   const values =
     builtPerson == null ? edit.values : openValues(edit, valuesOf(builtPerson, edit.values));
-  const { isDeceased, name, parentageProof, sex } = values;
+  const { godparents, isDeceased, name, parentageProof, sex } = values;
   const { parentageProof: oldProof, sex: oldSex, ...others } = person;
   const shownProof = Object.hasOwn(values, 'parentageProof') ? parentageProof : oldProof;
   const shownSex = Object.hasOwn(values, 'sex') ? sex : oldSex;
   return personWithFacts(
     {
       ...others,
+      ...(godparents != null && { godparents }),
       ...(isDeceased === true && { isDeceased }),
       ...(name != null && { name }),
       ...(shownProof != null && { parentageProof: shownProof }),
@@ -173,13 +176,13 @@ function openFacts({ base, values }: PersonEdit, now: PersonValues): PersonFacts
 
 function openValues(edit: PersonEdit, now: PersonValues): PersonValues {
   const { base, values } = edit;
-  const { isDeceased, name, parentageProof, sex } = values;
+  const { parentageProof, sex } = values;
   const isOpen = (key: keyof PersonValues): boolean =>
-    Object.hasOwn(values, key) && base[key] === now[key];
+    Object.hasOwn(values, key) && isSame(base[key], now[key]);
+  const kept = usualKeys.filter((key) => isOpen(key) && values[key] != null);
   return {
     facts: openFacts(edit, now),
-    ...(isOpen('isDeceased') && isDeceased != null && { isDeceased }),
-    ...(isOpen('name') && name != null && { name }),
+    ...Object.fromEntries(kept.map((key) => [key, values[key]])),
     ...(isOpen('parentageProof') && { parentageProof: parentageProof ?? null }),
     ...(isOpen('sex') && { sex: sex ?? null }),
   };

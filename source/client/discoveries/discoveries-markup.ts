@@ -12,9 +12,11 @@ export function discoveriesHtml(tab: DiscoveryTab): string {
   switch (tab) {
     case DiscoveryTab.CASES:
     case DiscoveryTab.RECORDS:
-      return sections.map((section) => sectionHtml(section)).join('');
+      return sectionsHtml(sections);
     case DiscoveryTab.SLAVERY:
       return housesHtml(sections.flatMap(({ cards }) => cards));
+    case DiscoveryTab.WORK:
+      return sectionsHtml(sections);
   }
 }
 
@@ -96,6 +98,10 @@ function personLinksHtml(ids: ReadonlyArray<string>): string {
 function sectionHtml({ cards, title }: DiscoverySection): string {
   const html = cards.map((card) => cardHtml(card));
   return `<section class="month"><h3>${escapedHtml(title)}</h3><div class="memories">${html.join('')}</div></section>`;
+}
+
+function sectionsHtml(sections: ReadonlyArray<DiscoverySection>): string {
+  return sections.map((section) => sectionHtml(section)).join('');
 }
 
 function warningsHtml({ warnings }: DiscoveryCard): string {

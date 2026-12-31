@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { vi } from 'vitest';
+import type { Visitor } from '#source/client/access/access-client';
 import type { Family } from '#source/client/family/family-types';
 import type { Point } from '#source/client/motion/curves';
 import type { ControlsPageLook } from '#tests/client/controls/fakes/controls-page';
@@ -45,6 +46,7 @@ export function openWholePage({
   linkedPersonId = null,
   search = '',
   stored = { [StorageKey.OPENING]: 'seen' },
+  visitor = null,
   ...look
 }: WholePageLook = {}): WholePage {
   settlePage();
@@ -72,7 +74,7 @@ export function openWholePage({
   }
   forgetBudsOfOtherFilters('');
   forgetTree();
-  startPage({ linkedPersonId, updates: family.updates ?? [] });
+  startPage({ linkedPersonId, updates: family.updates ?? [], visitor });
   vi.advanceTimersByTime(FIRST_FRAMES_IN_MILLISECONDS);
   return { copyText, history, request };
 }
@@ -117,6 +119,7 @@ type PageVisit = {
   hostname?: string;
   linkedPersonId?: string | null;
   search?: string;
+  visitor?: Promise<Visitor> | null;
 };
 
 export type WholePage = {

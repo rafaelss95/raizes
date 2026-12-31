@@ -81,6 +81,10 @@ export function pointAt(element: FakeElement | null): void {
   page.pointed = element;
 }
 
+export function press(look: ElementLook): void {
+  controlLike(look).fire('click');
+}
+
 export function pressPageKey(key: string): void {
   page.body.fire('keydown', { key });
 }
@@ -106,16 +110,24 @@ export function showControlsPage(look: ControlsPageLook = {}): void {
       page.surface.addEventListener(type, listener, options);
     },
     devicePixelRatio: 2,
+    dispatchEvent: (event: Event): void => {
+      page.surface.dispatchEvent(event);
+    },
     document: fakeDocument(),
-    getComputedStyle: ({ style }: FakeElement): object => ({
+    getComputedStyle: ({ style, tag }: FakeElement): object => ({
       ...style,
-      fontSize: '30px',
+      fontSize: tag === 'html' ? (style.fontSize ?? '16px') : '30px',
       getPropertyValue: (name: string): string => name,
     }),
     innerHeight: 600,
     innerWidth: 1000,
     localStorage: fakeStorage(look.stored ?? {}),
-    matchMedia: (query: string): object => ({ matches: isQueryMatch(query, look) }),
+    matchMedia: (query: string): object => ({
+      addEventListener: (type: string, listener: () => void): void => {
+        page.surface.addEventListener(`${type} ${query}`, listener);
+      },
+      matches: isQueryMatch(query, look),
+    }),
     scrollTo: vi.fn<() => void>(),
     scrollY: 40,
     visualViewport: look.hasVisualViewport === false ? null : page.screen,

@@ -1,14 +1,15 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
-import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
+import { PROOF_VALUE } from '#source/client/questions/ancestor-proof-markup';
 import { QuestionSection } from '#source/client/questions/question-section';
 import { startQuestions } from '#source/client/questions/questions-dialog';
 import { QuestionTab } from '#source/client/questions/questions-markup';
+import { ancestorProofTexts } from '#source/client/texts/ancestor-proof-texts';
 import { wrongFileKindText } from '#source/client/texts/forms-texts';
 import { questionsTexts, sectionTexts } from '#source/client/texts/questions-texts';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
@@ -18,6 +19,7 @@ import {
   controlLike,
   controlOf,
   controlsLike,
+  press,
   showControlsPage,
 } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
@@ -55,10 +57,6 @@ function chooseFiles(...files: ReadonlyArray<File>): void {
   field.fire('change');
 }
 
-function press(look: ElementLook): void {
-  controlLike(look).fire('click');
-}
-
 async function send(note: string): Promise<void> {
   controlOf('find-note').value = note;
   controlOf('find-form').requestSubmit();
@@ -84,6 +82,38 @@ test('shows the questions to the family without what is private', async () => {
   expect(bodyText()).toContain(questionsTexts.withoutClue);
 });
 
+test('shows where the search stopped above the places it works out', async () => {
+  const searchHint = 'The books of Porto.';
+  await openAs(RELATIVE_EMAIL, 'grandfather', { family: questionFamily({ searchHint }) });
+  expect(bodyText()).toContain(searchHint);
+  expect(bodyText()).toContain(questionsTexts.whereHint);
+});
+
+test('shows how far the proof goes and comes back from a line that stops', async () => {
+  await openAs(RELATIVE_EMAIL);
+  press({ data: { proof: anyValue } });
+  expect(openWindows().get(WindowName.QUESTIONS)).toBe(PROOF_VALUE);
+  expect(bodyText()).toContain(ancestorProofTexts.stops);
+  expect(controlOf('questions-head').textContent).toContain(questionsTexts.title);
+  press({ data: { questionId: 'elder' } });
+  expect(controlOf('questions-head').textContent).toContain(ancestorProofTexts.title);
+  press({ data: { back: anyValue } });
+  expect(bodyText()).toContain(ancestorProofTexts.stops);
+  press({ data: { back: anyValue } });
+  expect(controlsLike({ data: { questionId: anyValue } })).toHaveLength(QUESTION_COUNT);
+});
+
+test('opens the proof from the address and the sheet of someone alive from it', async () => {
+  const openPerson = vi.fn<(id: string) => void>();
+  await openAs(ADMINISTRATOR_EMAIL, PROOF_VALUE);
+  registerPageActions({ openPerson });
+  expect(bodyText()).toContain(ancestorProofTexts.stops);
+  expect(controlsLike({ data: { tab: anyValue } })).toHaveLength(0);
+  press({ data: { personId: 'mother' } });
+  expect(openPerson).toHaveBeenCalledWith('mother');
+  expect(controlOf('questions-modal').hidden).toBe(true);
+});
+
 test('gives a guest nothing to review', async () => {
   await openAs(ADMINISTRATOR_EMAIL, 'grandfather', {
     family: { ...questionFamily(), isGuest: true },
@@ -91,6 +121,15 @@ test('gives a guest nothing to review', async () => {
   expect(bodyText()).toContain('Was he a baker?');
   expect(controlsLike({ data: { hypothesisId: anyValue } })).toHaveLength(0);
   expect(controlsLike({ data: { copy: anyValue } })).toHaveLength(0);
+});
+
+test('says to a guest that the proof covers only who has died', async () => {
+  await openAs(ADMINISTRATOR_EMAIL, PROOF_VALUE, {
+    family: { ...questionFamily(), isGuest: true },
+  });
+  expect(bodyText()).toContain(ancestorProofTexts.reserved);
+  expect(bodyText()).toContain('Entre os falecidos');
+  expect(controlsLike({ data: { personId: anyValue } })).toHaveLength(0);
 });
 
 test('asks again who the reader is after a failure', async () => {

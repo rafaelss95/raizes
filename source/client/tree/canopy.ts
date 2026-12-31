@@ -9,6 +9,7 @@ import { ancestorDepths } from '#source/client/family/relatives';
 import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
 import { isCanopyView, worldElement } from '#source/client/page/areas';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { inRem } from '#source/client/page/text-scale';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { budHtml, cardHtml, vacancyHtml } from '#source/client/tree/canopy-cards';
 import { canopyDrawingHtml } from '#source/client/tree/canopy-drawing';
@@ -103,7 +104,7 @@ function animateArrival(element: HTMLElement, place: LayoutPosition, origin: Lay
   const y = (origin.y - place.y) * 0.35;
   element.animate(
     [
-      { opacity: 0, transform: `translate(${x}px, ${y}px) scale(.6)` },
+      { opacity: 0, transform: `translate(${inRem(x)}, ${inRem(y)}) scale(.6)` },
       { opacity: 1, transform: 'none' },
     ],
     {
@@ -144,7 +145,7 @@ function animateMove(element: HTMLElement, start: LayoutPosition, place: LayoutP
   const y = start.y - place.y;
   if (x !== 0 || y !== 0) {
     element.animate(
-      [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }],
+      [{ transform: `translate(${inRem(x)}, ${inRem(y)})` }, { transform: 'none' }],
       moveTiming,
     );
   }
@@ -180,14 +181,14 @@ function drawCanopy(): CanopyLayout {
   setCurrentCanopy(layout);
   const { buds, placedPeople, positions, vacancies, worldHeight, worldWidth } = layout;
   const world = worldElement();
-  world.style.width = `${worldWidth}px`;
-  world.style.height = `${worldHeight}px`;
+  world.style.width = inRem(worldWidth);
+  world.style.height = inRem(worldHeight);
   world.classList.add('canopy');
   world.classList.remove('tree-mode');
   world.classList.toggle('lines', isLinesView());
   const drawing = isLinesView() ? linesDrawingHtml(layout) : canopyDrawingHtml(layout);
   world.innerHTML = [
-    `<svg class="world-drawing" width="${worldWidth}" height="${worldHeight}" aria-hidden="true">${drawing}</svg>`,
+    `<svg class="world-drawing" viewBox="0 0 ${worldWidth} ${worldHeight}" style="width:${inRem(worldWidth)};height:${inRem(worldHeight)}" aria-hidden="true">${drawing}</svg>`,
     placedPeople.map((placed) => cardHtml(placed)),
     vacancies.map((vacancy) => vacancyHtml(vacancy)),
     linkTagsHtml(layout),

@@ -1,0 +1,73 @@
+import { FamilySide } from '#source/client/family/family-types';
+import { listedText } from '#source/client/texts/stories-texts';
+import { viewCopy } from '#source/client/texts/view-texts';
+
+const COMPLETE_PERCENT = 100;
+const HIGHEST_PARTIAL_PERCENT = 99;
+const LOWEST_PERCENT = 1;
+const sideWords = {
+  [FamilySide.FATHER]: 'lado do pai',
+  [FamilySide.MOTHER]: 'lado da mãe',
+} satisfies Record<FamilySide, string>;
+const unknownParentTexts = {
+  [FamilySide.FATHER]: 'Falta descobrir quem era o pai',
+  [FamilySide.MOTHER]: 'Falta descobrir quem era a mãe',
+} satisfies Record<FamilySide, string>;
+export const ancestorProofTexts = {
+  cardTitle: 'O que já está comprovado',
+  complete: (distance: number): string =>
+    distance === 0
+      ? 'Ainda falta comprovar os pais'
+      : `Tudo comprovado até os ${generationWord(distance)}`,
+  completeAmongDeceased: (distance: number): string =>
+    `Entre os falecidos, tudo comprovado até os ${generationWord(distance)}`,
+  completeSides: (father: number, mother: number): string =>
+    father === mother
+      ? ''
+      : `Do ${sideWords[FamilySide.FATHER]}, ${reachText(father)}. Do ${sideWords[FamilySide.MOTHER]}, ${reachText(mother)}.`,
+  counted: (count: number, total: number): string => `${count} de ${total}`,
+  dependents: (count: number): string =>
+    `${count} ${count === 1 ? 'antepassado depende' : 'antepassados dependem'} desta prova`,
+  document: 'Por documento',
+  explanation: (name: string | null): string =>
+    `Comprovado é quem tem documento em cada parentesco do caminho até ${name ?? 'você'}. O total conta todos os lugares da geração, mesmo os que ainda não têm nome.`,
+  family: 'Pela família',
+  generation: (distance: number): string => viewCopy.elderGeneration(distance).link,
+  generationCount: (distance: number, counted: string): string =>
+    `${viewCopy.elderGeneration(distance).link}: ${counted}`,
+  legend: 'Cores das barras',
+  percent: (count: number, total: number): string => {
+    const percent = Math.round((count / total) * COMPLETE_PERCENT);
+    if (count > 0 && percent === 0) {
+      return `menos de ${LOWEST_PERCENT}%`;
+    }
+    return `${count < total ? Math.min(percent, HIGHEST_PARTIAL_PERCENT) : percent}%`;
+  },
+  probable: 'Provável',
+  probableCount: (count: number): string =>
+    count === 0 ? '' : `${count} ${count === 1 ? 'provável' : 'prováveis'}`,
+  repeated: 'Quem aparece em duas linhas, por casamento entre parentes, conta nas duas.',
+  reserved: 'Pessoas vivas, reservado',
+  reservedCount: 'Reservado',
+  sideShort: { [FamilySide.FATHER]: 'Pai', [FamilySide.MOTHER]: 'Mãe' },
+  sides: sideWords,
+  startPerson: 'Você',
+  stops: 'Onde cada linha para',
+  stopsAt: (distance: number): string =>
+    distance === 0 ? 'No começo' : `Nos ${generationWord(distance)}`,
+  stopsHint: 'Do mais perto para o mais longe. Toque para ver o que falta e onde procurar.',
+  title: 'Comprovação',
+  unknown: 'Ainda sem nome',
+  unknownParent: unknownParentTexts,
+  unknownParents: 'Falta descobrir quem eram os pais',
+  unproven: (childWord: string, parents: ReadonlyArray<string>): string =>
+    `Falta provar que é ${childWord} de ${listedText(parents)}`,
+};
+
+function generationWord(distance: number): string {
+  return viewCopy.elderGeneration(distance).link.toLowerCase();
+}
+
+function reachText(distance: number): string {
+  return distance === 0 ? 'falta desde o começo' : `até os ${generationWord(distance)}`;
+}

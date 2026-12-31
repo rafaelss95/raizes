@@ -3,6 +3,7 @@ import type { Point } from '#source/client/motion/curves';
 import { bezierPoints, ribbonPath } from '#source/client/motion/curves';
 import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { textScale } from '#source/client/page/text-scale';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { NOW } from '#source/client/scenes/timeline/timeline-rows';
 import { timelineTreeHtml } from '#source/client/scenes/timeline/timeline-tree';
@@ -35,7 +36,7 @@ export function drawTimeline(): void {
   const ground = treeHeight - 66;
   treeSpace.style.height = `${treeHeight + (isWide ? 40 : 60)}px`;
   const height = page.scrollHeight;
-  const axis = isWide ? width / 2 : NARROW_AXIS;
+  const axis = isWide ? width / 2 : NARROW_AXIS * textScale();
   const lastYear = timelineYears().querySelector('.timeline-year:last-child .year-label');
   const last = lastYear == null ? treeHeight : middleOf(lastYear, page).y;
   const points = rootPoints({ axis, ground, last, middle: width / 2, start: treeHeight + 34 });

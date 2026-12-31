@@ -19,7 +19,10 @@ export const accessTexts = {
   allowed: 'E-mail adicionado. A pessoa já pode entrar.',
   back: 'Voltar para a lista',
   block: 'Remover acesso',
+  calendar: 'Calendário',
+  calendarNote: 'Esta pessoa tem um link secreto que leva as datas da família ao calendário dela.',
   cancel: 'Cancelar',
+  cancelCalendar: 'Cancelar link do calendário',
   choosePerson: 'Escolher pessoa',
   close: 'Fechar',
   closedSession: 'Nenhuma aberta',
@@ -70,6 +73,14 @@ export function blockEmailText(email: string): string {
 
 export function blockedEmailText(email: string): string {
   return `O acesso de ${email} foi removido.`;
+}
+
+export function cancelCalendarText(name: string): string {
+  return `Tem certeza que deseja cancelar o link do calendário de ${name}? As datas param de atualizar e somem quando o calendário buscar de novo. Quem tem acesso ao site pode criar outro link em "Datas".`;
+}
+
+export function canceledCalendarText(name: string): string {
+  return `O link do calendário de ${name} foi cancelado. Vale em cerca de um minuto.`;
 }
 
 export function endsInText(milliseconds: number): string {

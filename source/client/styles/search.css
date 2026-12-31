@@ -1,3 +1,29 @@
+.found-excerpt {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-4);
+  overflow-wrap: anywhere;
+  padding-top: var(--space-5);
+}
+
+.found-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.found-title {
+  display: block;
+  font-weight: 600;
+}
+
+.found-word {
+  background-color: var(--found-word-fill, color-mix(in srgb, var(--accent) 22%, transparent));
+  border-radius: var(--radius-3);
+  color: var(--found-word-ink, var(--text));
+  font-weight: 600;
+}
+
 .search-button {
   @media (--desktop) {
     display: none;
@@ -25,6 +51,10 @@
 
 .search-clear[hidden] {
   display: none;
+}
+
+.search-documents:not(:empty) {
+  padding-top: var(--space-8);
 }
 
 .search-field {
@@ -71,8 +101,42 @@
   padding: var(--space-8) var(--space-12) var(--space-8) var(--space-16);
 }
 
+.search-heading {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+  font-weight: 600;
+  padding: var(--space-8) var(--space-12);
+}
+
 .search-icon {
   flex: none;
+}
+
+.search-jump {
+  background-color: var(--subtle);
+  border: 0;
+  border-radius: var(--radius-9);
+  color: var(--text);
+  cursor: pointer;
+  flex: 1;
+  font-size: var(--font-size-14);
+  min-height: 2.75rem;
+  padding: 0 var(--space-12);
+}
+
+.search-jump:active {
+  transform: scale(0.98);
+}
+
+.search-jumps {
+  border-bottom: 0.0625rem solid var(--border-soft);
+  flex: none;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+}
+
+.search-jumps:not([hidden]) {
+  display: flex;
 }
 
 .search-key {
@@ -125,7 +189,6 @@
   border-radius: var(--radius-9);
   color: var(--text);
   cursor: pointer;
-  display: block;
   font-size: var(--font-size-15);
   line-height: var(--line-height-1-35);
   min-height: 2.75rem;
@@ -141,6 +204,12 @@
   padding-top: var(--space-1);
 }
 
+.search-result.found-document {
+  align-items: start;
+  display: flex;
+  gap: var(--space-12);
+}
+
 .search-result:active {
   transform: scale(0.99);
 }
@@ -149,6 +218,10 @@
   @media (hover: hover) {
     --search-result-background: var(--border-soft);
   }
+}
+
+.search-result:not(.found-document) {
+  display: block;
 }
 
 .search-result[aria-selected='true'] {

@@ -1,10 +1,10 @@
-import { controlLike, controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
+import { controlOf, press, pressPageKey } from '#tests/client/controls/fakes/controls-page';
 
 export function closingPresses(dialogId: string): ReadonlyArray<boolean> {
   const dialog = controlOf(dialogId);
-  const presses = [
+  const closings = [
     (): void => {
-      controlLike({ inside: dialogId, part: 'close' }).fire('click');
+      press({ inside: dialogId, part: 'close' });
     },
     (): void => {
       dialog.click();
@@ -13,9 +13,9 @@ export function closingPresses(dialogId: string): ReadonlyArray<boolean> {
       pressPageKey('Escape');
     },
   ];
-  return presses.map((press) => {
+  return closings.map((close) => {
     dialog.hidden = false;
-    press();
+    close();
     return dialog.hidden;
   });
 }

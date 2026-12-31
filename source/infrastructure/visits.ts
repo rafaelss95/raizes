@@ -3,11 +3,11 @@ import type { StoredAccess } from '#source/infrastructure/access-kind';
 import type { SignedVisitor } from '#source/infrastructure/access-token';
 import type { Environment, KeyValueStore } from '#source/infrastructure/cloudflare';
 import { isGuestKind } from '#source/infrastructure/access-kind';
-import { logFailure } from '#source/infrastructure/failure-log';
 import { guestSessionEnd } from '#source/infrastructure/guest-session';
 import { parsedJson, valueAt } from '#source/infrastructure/json-values';
 import { ONLINE_WINDOW_IN_MINUTES } from '#source/infrastructure/online-window';
-import { KeyPrefix } from '#source/infrastructure/wire-format';
+import { keepServerFailure } from '#source/infrastructure/site-failures';
+import { ACCESS_PATH, KeyPrefix } from '#source/infrastructure/wire-format';
 
 const MINUTE_IN_MILLISECONDS = 60_000;
 const ONLINE_WINDOW_IN_MILLISECONDS = ONLINE_WINDOW_IN_MINUTES * MINUTE_IN_MILLISECONDS;
@@ -58,7 +58,7 @@ export async function recordVisit(
     await environment.SUGESTOES.put(key, JSON.stringify(visit));
   } catch (error) {
     visits.delete(email);
-    logFailure(error);
+    await keepServerFailure(environment, error, ACCESS_PATH);
   }
 }
 

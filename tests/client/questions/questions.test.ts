@@ -210,13 +210,14 @@ test.each([
 test('writes a whole prompt without anyone who is alive', () => {
   const secret: Hypothesis = { ...questionHypothesis, bodyHtml: 'Beto knows', id: 'secret' };
   show(
-    { notes: ['Gil was a baker.', 'Beto told it.'] },
+    { notes: ['Gil was a baker.', 'Beto told it.'], searchHint: 'The books of Porto.' },
     { documents: [sampleDocument], hypotheses: [questionHypothesis, secret] },
   );
   const [prompt] = questions().map((question) => agentPrompt(question));
   expect(prompt).toContain('Gil Lago Filho');
   expect(prompt).toContain('[Clue] Was he a baker? Seen in a list');
   expect(prompt).toContain('- Gil was a baker.');
+  expect(prompt).toContain('- The books of Porto.');
   expect(prompt).toContain('Sample book. Sample shelf. https://www.familysearch.org/sample');
   expect(prompt).not.toContain('Beto');
 });

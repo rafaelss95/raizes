@@ -2,6 +2,7 @@ import type { TreeArea } from '#source/client/controls/drawer-space';
 import type { CanopyItem, CanopyLayout, PlacedPerson } from '#source/client/tree/canopy-types';
 import type { ViewTransform } from '#source/client/tree/layout-store';
 import { isPhone } from '#source/client/page/dom';
+import { textScale } from '#source/client/page/text-scale';
 import { isDirectRole } from '#source/client/tree/canopy-items';
 import { cardSize, isLinesView } from '#source/client/tree/canopy-measures';
 import { PersonRole } from '#source/client/tree/canopy-types';
@@ -22,7 +23,10 @@ export function canopyFrame(layout: CanopyLayout, area: TreeArea): ViewTransform
     (area.width - EDGE_MARGIN_IN_PIXELS) / (right - left),
     (area.height - below - EDGE_MARGIN_IN_PIXELS) / (bottom - top),
   );
-  const scale = Math.min(1.1, Math.max(wholeScale, isPhone() ? 0.84 : 0.8));
+  const scale = Math.min(
+    1.1 * textScale(),
+    Math.max(wholeScale, (isPhone() ? 0.84 : 0.8) * textScale()),
+  );
   const isWhole = (right - left) * scale <= area.width;
   const hasDescendants = placedPeople.some((placed) => placed.role === PersonRole.DESCENDANT);
   const base = hasDescendants ? area.height * 0.55 : area.height - below;
@@ -44,7 +48,7 @@ export function frameWithItems(
   const width = area.width - EDGE_MARGIN_IN_PIXELS * 2;
   const scale = Math.max(
     Math.min(current.scale, width / (right - left), height / (bottom - top)),
-    Math.min(current.scale, isPhone() ? 0.8 : 0.7),
+    Math.min(current.scale, (isPhone() ? 0.8 : 0.7) * textScale()),
   );
   const center = { x: area.width / 2, y: area.height / 2 };
   const x = center.x - ((center.x - current.x) / current.scale) * scale;

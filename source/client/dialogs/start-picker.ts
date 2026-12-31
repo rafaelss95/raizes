@@ -16,12 +16,12 @@ import {
 import { viewState } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
 import { isHidden } from '#source/client/controls/elements';
-import { showHint } from '#source/client/controls/messages';
 import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { family, findPerson, isGuest } from '#source/client/family/family-store';
 import { comparePeople, isPersonMatch, personRowHtml } from '#source/client/family/people-list';
 import { elementOf } from '#source/client/page/dom';
 import { startPickerCopy, viewerText } from '#source/client/texts/dialogs-texts';
+import { welcomeVisitor } from '#source/client/tour/tour-memory';
 
 const picker = { isAskingViewer: false };
 
@@ -80,12 +80,12 @@ function choosePerson(id: string): void {
   pageAction('renderPanel')();
   pageAction('setRootPerson')(id);
   pageAction('updateFiltersBadge')();
-  pageAction('showOpening')(showHint);
+  pageAction('showOpening')(welcomeVisitor);
 }
 
 function closeStartPicker(): void {
   hideDialog();
-  showHint();
+  welcomeVisitor();
 }
 
 function drawPeople(): void {

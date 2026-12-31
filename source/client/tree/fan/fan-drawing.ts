@@ -9,6 +9,7 @@ import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { weakLinkWords } from '#source/client/family/link-words';
 import { firstName } from '#source/client/family/names';
 import { escapedHtml } from '#source/client/page/dom';
+import { inRem } from '#source/client/page/text-scale';
 import { viewCopy } from '#source/client/texts/view-texts';
 import {
   grandparentColor,
@@ -25,7 +26,7 @@ const EDGE_GAP_IN_PIXELS = 3;
 export function fanSvg(layout: FanLayout): string {
   const { worldHeight, worldWidth } = layout;
   const slices = layout.sectors.map((sector) => sliceHtml(layout, sector));
-  return `<svg class="fan-drawing world-drawing" width="${worldWidth}" height="${worldHeight}">${slices.join('')}${rootHtml(layout)}</svg>`;
+  return `<svg class="fan-drawing world-drawing" viewBox="0 0 ${worldWidth} ${worldHeight}" style="width:${inRem(worldWidth)};height:${inRem(worldHeight)}">${slices.join('')}${rootHtml(layout)}</svg>`;
 }
 
 function emptySectorHtml(layout: FanLayout, sector: FanSector): string {

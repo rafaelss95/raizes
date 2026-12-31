@@ -12,8 +12,11 @@ import type {
 import type { TextCheck } from '#source/client/guest/private-texts';
 import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
 import { knownPlace } from '#source/client/family/known-places';
+import { openDocument } from '#source/client/guest/guest-document';
 import { openDiscoveries } from '#source/client/guest/open-discoveries';
 import { openDocuments } from '#source/client/guest/open-documents';
+import { openSearch } from '#source/client/guest/open-search';
+import { openFactSources, openGodparents, openPages } from '#source/client/guest/open-sources';
 import {
   EARLIEST_PRIVATE_GENERATION,
   livingPeople,
@@ -40,24 +43,22 @@ export function guestFamily(family: Family): Family {
   const living = livingOf(family);
   const documents = openDocumentsOf(family, living.livingIds, isPrivate);
   const closedAddresses = closedAddressesOf(family, documents);
-  const people = family.people.map((person) =>
-    living.livingIds.has(person.id)
-      ? livingPerson(person)
-      : deceasedPerson(
-          withOpenRecords(withOpenLinks(person, closedAddresses), documents),
-          living,
-          isPrivate,
-          person.generation > EARLIEST_PRIVATE_GENERATION ? isPrivate : isPrivateStory,
-        ),
-  );
+  const isOpenAddress = (address: string): boolean => !closedAddresses.has(pageOf(address));
+  const people = family.people.map((person) => {
+    if (living.livingIds.has(person.id)) {
+      return livingPerson(person);
+    }
+    const isStoryPrivate =
+      person.generation > EARLIEST_PRIVATE_GENERATION ? isPrivate : isPrivateStory;
+    const open = withOpenRecords(withOpenLinks(person, closedAddresses), documents);
+    return {
+      ...deceasedPerson(open, living, isPrivate, isStoryPrivate),
+      ...openGodparents(person, living.livingIds, isStoryPrivate),
+      ...openFactSources(person, documents, isOpenAddress),
+      ...openSearch(person, isStoryPrivate),
+    };
+  });
   const meetings = openMeetings(family, living);
-  const placeIds = [
-    people.map(({ origin }) => origin?.placeId),
-    meetings.map(({ placeId }) => placeId),
-    people.flatMap(({ places = [] }) =>
-      places.map(({ place }) => knownPlace(family.places, place)?.placeId),
-    ),
-  ].flat();
   return {
     branches: family.branches,
     brandLabel: family.brandLabel,
@@ -70,12 +71,13 @@ export function guestFamily(family: Family): Family {
     mapReferences: family.mapReferences,
     meetings,
     people,
-    places: usedPlaces(family.places, placeIds),
+    places: usedPlaces(family.places, shownPlaceIds(family, people, meetings)),
     reviewerName: '',
     sourceGroups: [],
     sourceLinks: family.sourceLinks.filter(
       ({ address, title }) => !closedAddresses.has(pageOf(address)) && !isPrivate(title),
     ),
+    sourcePages: openPages(family, people, isOpenAddress),
     startPersonId: family.startPersonId,
     surnames: family.surnames,
     updateText: '',
@@ -120,7 +122,7 @@ function deceasedPerson(
   isPrivate: TextCheck,
   isPrivateStory: TextCheck,
 ): Person {
-  const { details = [], notes, origin, places = [], searchNames, sources = [] } = person;
+  const { details = [], notes, origin, places = [], sources = [] } = person;
   const hasLivingPartner =
     partnersOfLiving.has(person.id) || partnersOf(person).some((id) => livingIds.has(id));
   const marriage = hasLivingPartner ? undefined : openText(person.marriage, isPrivate);
@@ -134,7 +136,6 @@ function deceasedPerson(
     ...openProofs(person, marriage != null),
     ...openRelatives(person, livingIds),
     ...(origin != null && { origin: openOrigin(origin, isPrivate) }),
-    ...(searchNames != null && { searchNames }),
     details: details.filter(
       ({ fact, label, text }) =>
         !(hasLivingPartner && marriageFacts.has(fact)) &&
@@ -165,14 +166,26 @@ function isOpenDocument(
   livingIds: ReadonlySet<string>,
   isPrivate: TextCheck,
 ): boolean {
-  const { kind, location, modernText, ownerIds, passages, people, sheets, thumbnail, title } =
-    document;
+  const {
+    kind,
+    location,
+    modernText,
+    ownerIds,
+    passages,
+    people,
+    sheets,
+    thumbnail,
+    title,
+    todayText,
+  } = document;
   const named = passages.flatMap(({ lines }) =>
     lines.flatMap(({ names = [] }) => names.map((name) => name.personId)),
   );
   const files = [thumbnail, ...sheets.map(({ file }) => file)];
   const texts = [
     [kind, location, modernText, title],
+    (todayText?.sentences ?? []).map(({ text }) => text),
+    (todayText?.terms ?? []).map(({ meaning }) => meaning),
     passages.flatMap(({ lines }) => lines.map(({ text }) => text)),
   ].flat();
   return (
@@ -209,27 +222,6 @@ function livingOf({ people }: Family): LivingPeople {
   return {
     livingIds: new Set(living.map(({ id }) => id)),
     partnersOfLiving: new Set(living.flatMap((person) => partnersOf(person))),
-  };
-}
-
-function openDocument(document: FamilyDocument): FamilyDocument {
-  const { address, id, isClue, kind, location, modernText, ownerIds } = document;
-  const { passages, people, sheets, summaryLinks, thumbnail, title, year } = document;
-  return {
-    address,
-    id,
-    kind,
-    location,
-    modernText,
-    ownerIds,
-    passages,
-    people,
-    sheets,
-    thumbnail,
-    title,
-    year,
-    ...(isClue != null && { isClue }),
-    ...(summaryLinks != null && { summaryLinks }),
   };
 }
 
@@ -345,6 +337,20 @@ function pageOf(address: string): string {
 
 function partnersOf({ relationships }: Person): ReadonlyArray<string> {
   return relationships.flatMap(({ partnerId }) => partnerId ?? []);
+}
+
+function shownPlaceIds(
+  { places: known }: Family,
+  people: ReadonlyArray<Person>,
+  meetings: ReadonlyArray<Meeting>,
+): ReadonlyArray<string | undefined> {
+  return [
+    people.map(({ origin }) => origin?.placeId),
+    meetings.map(({ placeId }) => placeId),
+    people.flatMap(({ places = [] }) =>
+      places.map(({ place }) => knownPlace(known, place)?.placeId),
+    ),
+  ].flat();
 }
 
 function usedPlaces(

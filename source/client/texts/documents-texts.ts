@@ -7,6 +7,7 @@ export const documentTexts = {
   clue: 'Pista',
   failure: 'Não consegui abrir a imagem. O texto está logo abaixo.',
   literalVoice: 'A leitura é literal. A voz pode tropeçar nas abreviações do texto antigo.',
+  oldWords: 'Palavras antigas',
   openAsYourself: 'Abrir como você',
   opening: 'Abrindo o livro…',
   readAgain: 'Ler de novo',
@@ -16,6 +17,7 @@ export const documentTexts = {
 };
 const partNames = {
   [TextPart.SUMMARY]: 'o resumo',
+  [TextPart.TODAY]: 'o texto em português de hoje',
   [TextPart.TRANSCRIPTION]: 'a transcrição',
 } satisfies Record<TextPart, string>;
 export const documentLevelTexts = {
@@ -31,6 +33,11 @@ export const documentLevelTexts = {
 export const lockedTexts = {
   note: 'Este documento é reservado. Só abre para as pessoas citadas nele e para o administrador principal.',
 };
+const textTabNames = {
+  [TextPart.SUMMARY]: 'Resumo',
+  [TextPart.TODAY]: 'Português de hoje',
+  [TextPart.TRANSCRIPTION]: 'Português da época',
+} satisfies Record<TextPart, string>;
 export const possessiveWords = { feminine: 'Sua', masculine: 'Seu', neutral: 'Seu(sua)' };
 export const possessivePlurals = { feminine: 'Suas', masculine: 'Seus' };
 
@@ -92,6 +99,10 @@ export function sheetPlaceText(sheetNumber: number, sheetCount: number): string 
 
 export function sourceLinkText(address: string): string {
   return `${sourceSiteText(sourceHost(address))} ↗`;
+}
+
+export function textTabName(part: TextPart): string {
+  return textTabNames[part];
 }
 
 function sourceHost(address: string): string {

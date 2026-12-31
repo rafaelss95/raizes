@@ -33,6 +33,7 @@ import {
   readSex,
   sexFieldHtml,
 } from '#source/client/tree-changes/edit-fields';
+import { godparentFieldsHtml, readGodparents } from '#source/client/tree-changes/godparent-fields';
 import { noteChanges } from '#source/client/tree-changes/note-changes';
 import { factOf } from '#source/client/tree-changes/person-facts';
 import { readFacts, readName } from '#source/client/tree-changes/read-facts';
@@ -55,6 +56,7 @@ export function personFormHtml({ person, suggestion }: EditContext): string {
     sexFieldHtml(person.sex ?? null),
     person.isDeceased === true ? '' : checkboxHtml('edit-deceased', treeChangesTexts.dead),
     facts.join(''),
+    godparentFieldsHtml(person),
     `<p class="hint">${treeChangesTexts.placeHint}</p>`,
     hasParents
       ? `${proofFieldHtml(PARENTAGE_FIELD, treeChangesTexts.parentage, shownParentage(person), { names: parentageProofNames })}<p class="hint">${treeChangesTexts.parentageHint}</p>${doubtFieldsHtml(person)}`
@@ -75,11 +77,16 @@ export function readPersonForm({ person, suggestion }: EditContext, today: Date)
   const { notes: writtenNotes, problem: doubtProblem } = hasParents
     ? readNotesWithDoubt(person)
     : { notes: readNotes(), problem: null };
-  const problem = nameProblem ?? factProblem ?? doubtProblem;
+  const { godparents, problem: godparentProblem } = readGodparents(person);
+  const problem = nameProblem ?? factProblem ?? godparentProblem ?? doubtProblem;
   if (problem != null) {
     return problem;
   }
-  const values = { ...changedDetails(person, name), facts };
+  const values = {
+    ...changedDetails(person, name),
+    ...(godparents != null && { godparents }),
+    facts,
+  };
   const notes = noteChanges(person.notes, writtenNotes);
   const isChanged =
     Object.keys(values).length > 1 ||

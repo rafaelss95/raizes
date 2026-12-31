@@ -3,8 +3,8 @@ import type { Person } from '#source/client/family/family-types';
 import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { closestElement } from '#source/client/controls/elements';
 import { searchHits } from '#source/client/controls/search-hits';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { family } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
@@ -14,6 +14,7 @@ import { controlsCopy } from '#source/client/texts/controls-texts';
 
 const APPLE_PATTERN = /Mac|iPad|iPhone/u;
 const EDITABLE_SELECTOR = 'input, select, textarea, [contenteditable]';
+const RESULT_SELECTOR = '.search-result';
 const SHORTCUT_LETTER = 'k';
 const SHORTCUT_SLASH = '/';
 const sheet: Sheet = { element: 'search-modal', name: WindowName.SEARCH };
@@ -36,13 +37,16 @@ export function startTopSearch(): void {
   );
   field.addEventListener('input', drawResults);
   field.addEventListener('keydown', answerSearchKey);
+  resultList().addEventListener('keydown', answerSearchKey);
   clear.addEventListener('click', () => {
     field.value = '';
     drawResults();
     field.focus();
   });
-  resultList().addEventListener('click', ({ target }) => {
-    const id = target instanceof Element ? resultId(target.closest('[data-result]')) : null;
+  resultList().addEventListener('click', (event) => {
+    const result = closestElement(event, RESULT_SELECTOR);
+    result?.focus({ preventScroll: true });
+    const id = result?.dataset.result;
     if (id != null) {
       openResult(id);
     }
@@ -61,14 +65,10 @@ function answerSearchKey(event: KeyboardEvent): void {
       event.preventDefault();
       chooseResult((choice.index - 1 + results.length) % Math.max(1, results.length));
       break;
-    case 'Enter': {
+    case 'Enter':
       event.preventDefault();
-      const id = resultId(results.at(choice.index) ?? null);
-      if (id != null) {
-        openResult(id);
-      }
+      results.at(choice.index)?.click();
       break;
-    }
   }
 }
 
@@ -100,17 +100,11 @@ function drawResults(): void {
   const found =
     searchText.length === 0 ? people.toSorted(comparePeople) : searchHits(people, searchText);
   elementOf('search-clear', HTMLElement).hidden = field.value.length === 0;
-  const list = resultList();
-  if (found.length === 0) {
-    list.innerHTML = emptyListHtml({
-      drawing: EmptyDrawing.LENS,
-      hint: controlsCopy.emptySearchHint,
-      title: controlsCopy.emptySearch,
-    });
-  } else {
-    list.replaceChildren(...found.map((person, index) => resultButton(person, index)));
-  }
-  list.scrollTop = 0;
+  elementOf('search-people', HTMLElement).replaceChildren(
+    ...found.map((person, index) => resultButton(person, index)),
+  );
+  pageAction('showFoundDocuments')(searchText, found.length);
+  resultList().scrollTop = 0;
   chooseResult(0);
 }
 
@@ -158,11 +152,7 @@ function resultButton({ id, name }: Person, index: number): HTMLElement {
 }
 
 function resultButtons(): ReadonlyArray<HTMLElement> {
-  return [...resultList().querySelectorAll<HTMLElement>('[data-result]')];
-}
-
-function resultId(result: Element | null): string | null {
-  return result instanceof HTMLElement ? (result.dataset.result ?? null) : null;
+  return [...resultList().querySelectorAll<HTMLElement>(RESULT_SELECTOR)];
 }
 
 function resultList(): HTMLElement {

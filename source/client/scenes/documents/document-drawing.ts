@@ -6,12 +6,14 @@ import type {
 } from '#source/client/family/family-types';
 import type { Camera, PlacedCamera } from '#source/client/scenes/camera/camera';
 import type { CanvasBrush } from '#source/client/scenes/camera/canvas-frame';
+import type { PlaceMark } from '#source/client/scenes/documents/place-mark';
 import type { ReadingScript, ReadingStep } from '#source/client/scenes/documents/reading-script';
 import type { SheetPicture } from '#source/client/scenes/documents/sheet-drawing';
 import type { LineBox, LineEdges } from '#source/client/scenes/documents/sheet-geometry';
 import type { SheetImage } from '#source/client/scenes/documents/sheet-pictures';
 import { clamp, smoothStep } from '#source/client/motion/easing';
 import { prepareCanvas } from '#source/client/scenes/camera/canvas-frame';
+import { drawPlaceMark, isMarkedLine } from '#source/client/scenes/documents/place-mark';
 import {
   lineProgress,
   stepCamera,
@@ -46,6 +48,11 @@ export function drawDocument(
   context.scale(scale, scale);
   context.imageSmoothingQuality = 'high';
   drawStep(frame, reading, canvas.width / camera.width);
+  const { familyDocument, mark } = reading;
+  if (mark != null) {
+    const { sheetIndex } = step;
+    drawPlaceMark(frame, { familyDocument, mark, pixel: 1 / scale, sheetIndex });
+  }
   context.restore();
   return { ...camera, middle: height / 2 };
 }
@@ -88,16 +95,18 @@ function drawLine(
 }
 
 function drawPassage(brush: CanvasBrush, reading: DocumentReading, sheet: DocumentSheet): void {
-  const { familyDocument, script, step, time } = reading;
+  const { familyDocument, mark, script, step, time } = reading;
   const { passageIndex } = step;
   const passage = familyDocument.passages[passageIndex];
   if (passage == null) {
     return;
   }
+  const marked = (mark?.places ?? []).filter((place) => place.passage === passageIndex);
   shadeAround(brush, sheet, { focus: focusAt(step, time), passage });
   for (const [lineIndex, line] of passage.lines.entries()) {
     const progress = lineProgress(script, { lineIndex, passageIndex }, time);
-    if (progress > 0) {
+    const isInked = marked.length === 0 || isMarkedLine(marked, passageIndex, lineIndex);
+    if (progress > 0 && isInked) {
       drawLine(brush, sheet, line, progress);
     }
   }
@@ -195,6 +204,7 @@ export type DocumentReading = {
   familyDocument: FamilyDocument;
   freeCamera: Camera | null;
   images: ReadonlyArray<SheetImage>;
+  mark: PlaceMark | null;
   script: ReadingScript;
   step: ReadingStep;
   time: number;

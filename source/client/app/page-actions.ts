@@ -17,6 +17,8 @@ export function registerPageActions(actions: Partial<PageActions>): void {
   Object.assign(registered, actions);
 }
 
+export type DocumentOpening = { personId?: string; searchText?: string };
+
 export type NoticeUndo = () => void;
 
 export type PageActions = {
@@ -36,14 +38,18 @@ export type PageActions = {
   isFanFamilyChosen: () => boolean;
   moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
   openAccess: () => void;
+  openAppearance: () => void;
+  openBackups: () => void;
   openBook: () => void;
+  openCalendar: () => void;
   openContextMenu: (id: string, point: Place) => void;
   openCorrection: (value: string, suggestion?: FamilySuggestion | null) => void;
   openDates: () => void;
   openDiscoveries: (tab?: string) => void;
-  openDocument: (id: string) => void;
+  openDocument: (id: string, opening?: DocumentOpening) => void;
   openEdit: (personId: string, suggestion?: FamilySuggestion | null) => void;
   openExport: () => void;
+  openFailures: () => void;
   openHistory: () => void;
   openJourney: () => void;
   openKinship: (id: string | null) => void;
@@ -58,6 +64,7 @@ export type PageActions = {
   openSuggestion: (personId: string | null) => void;
   openSuggestions: (id?: string) => void;
   openTimeline: () => void;
+  openTour: () => void;
   openTree3D: (id: string | null) => void;
   redrawWithMotion: (change: () => void) => void;
   rememberSender: (form: string, author: string) => void;
@@ -67,6 +74,7 @@ export type PageActions = {
   selectPerson: (id: string) => void;
   setRootPerson: (id: string) => void;
   setUpSender: (form: string) => void;
+  showFoundDocuments: (searchText: string, peopleCount: number) => void;
   showHint: () => void;
   showNotice: (text: string, undo?: NoticeUndo, undoLabel?: string) => void;
   showOpening: (onClose: () => void) => void;

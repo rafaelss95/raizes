@@ -35,6 +35,7 @@ const administrator: AccessEmail = {
   addedBy: null,
   email: 'owner@example.test',
   expiresAt: null,
+  hasCalendarLink: false,
   id: '0a0a0a0a0a0a',
   isAdministrator: true,
   isOnline: false,
@@ -175,7 +176,7 @@ test('says when an e-mail was added, and by whom when it is known', () => {
 test('escapes what people typed', () => {
   const email = `"<img/src='x'>&"@example.test`;
   const entry = { ...guest, addedBy: email, email };
-  const confirmation = confirmationHtml(blockEmailText(email));
+  const confirmation = confirmationHtml(accessTexts.block, blockEmailText(email));
   const html = [
     emailListHtml([entry]),
     entryHtml(entry, nobodyTaken),
