@@ -10,6 +10,7 @@ const headings = [
   driveCopyTexts.documentHeading,
   driveCopyTexts.eventHeading,
   driveCopyTexts.dateHeading,
+  driveCopyTexts.peopleHeading,
   driveCopyTexts.originHeading,
   driveCopyTexts.statusHeading,
 ] as const;
@@ -39,6 +40,7 @@ function indexRow(document: DriveDocument, driveId: string | undefined): string 
     driveId == null ? name : link(`https://drive.google.com/file/d/${driveId}/view`, name),
     escapedHtml(document.title),
     escapedHtml(document.year),
+    escapedHtml(document.people.join('; ')),
     originHtml(document),
     document.isClue ? driveCopyTexts.clue : '',
   ];

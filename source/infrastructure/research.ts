@@ -1,3 +1,4 @@
+import type { Administrator } from '#source/infrastructure/administrators';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import { copy, messageTooLongText } from '#source/copy';
@@ -12,22 +13,34 @@ import { KeyPrefix, wireFields } from '#source/infrastructure/wire-format';
 
 const MAXIMUM_FIND_LENGTH = 500;
 
-export async function listResearch(environment: Environment): Promise<Response> {
+export async function listResearch(
+  environment: Environment,
+  administrator: Administrator,
+): Promise<Response> {
+  return successResponse({ finds: await reachedFinds(environment, administrator) });
+}
+
+export async function reachedFinds(
+  environment: Environment,
+  { reaches }: Administrator,
+): Promise<ReadonlyArray<JsonRecord>> {
   const keys = await storedKeys(environment, KeyPrefix.RESEARCH_FIND);
   const texts = await Promise.all(keys.map(({ name }) => environment.SUGESTOES.get(name)));
-  const finds = texts.flatMap((text) => {
+  return texts.flatMap((text) => {
     const find = parsedJson(text);
-    return isRecord(find) ? [find] : [];
+    return isRecord(find) && reaches(String(find.branchId)) ? [find] : [];
   });
-  return successResponse({ finds });
 }
 
 export async function receiveFind(
   environment: Environment,
   request: Request,
   branchId: string,
-  email: string,
+  { email, reaches }: Administrator,
 ): Promise<Response> {
+  if (!reaches(branchId)) {
+    throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.otherBranch);
+  }
   const body = await sentBody(request);
   const files = attachmentsFrom(valueAt(body, wireFields.files));
   const message = cleanText(valueAt(body, wireFields.message), MAXIMUM_FIND_LENGTH + 1);

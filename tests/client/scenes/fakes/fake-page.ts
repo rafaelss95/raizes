@@ -14,6 +14,7 @@ const pageIds = [
   { id: 'person-panel', parentId: '' },
   { id: 'document-close', parentId: 'document' },
   { id: 'document-end', parentId: 'document' },
+  { id: 'document-level', parentId: 'document' },
   { id: 'document-link', parentId: 'document' },
   { id: 'document-location', parentId: 'document' },
   { id: 'document-next-sheet', parentId: 'document' },
@@ -25,6 +26,7 @@ const pageIds = [
   { id: 'document-status', parentId: 'document' },
   { id: 'document-text', parentId: 'document' },
   { id: 'document-title', parentId: 'document' },
+  { id: 'locked-note', parentId: 'document' },
   { id: 'journey-close', parentId: 'journey' },
   { id: 'journey-places', parentId: 'journey' },
   { id: 'journey-sentence', parentId: 'journey' },
@@ -42,12 +44,18 @@ const pageIds = [
   { id: 'opening-skip', parentId: 'opening' },
   { id: 'document-modern', parentId: 'document-text' },
   { id: 'document-original', parentId: 'document-text' },
+  { id: 'document-today', parentId: 'document-text' },
+  { id: 'partial-note', parentId: 'document-text' },
   { id: 'summary-tools', parentId: 'document-text' },
+  { id: 'text-heading', parentId: 'document-text' },
+  { id: 'text-tabs', parentId: 'document-text' },
+  { id: 'today-tools', parentId: 'document-text' },
   { id: 'transcription-heading', parentId: 'document-text' },
   { id: 'transcription-tools', parentId: 'document-text' },
   { id: 'voice-hint', parentId: 'document-text' },
 ] as const;
 const START_TIME = '2026-03-04T12:00:00';
+export const fakePage: SelectedPage = { selection: null };
 const root = new FakeElement('html');
 
 export async function passTime(milliseconds: number): Promise<void> {
@@ -70,11 +78,16 @@ export function pageElement(id: string): FakeElement {
   return element;
 }
 
+export function firePage(type: string): void {
+  root.fire(type);
+}
+
 export function pressKey(key: string): void {
   root.fire('keydown', { key });
 }
 
 export function showFakePage({ isMotionReduced = false, width = 1000 }: FakePageLook = {}): void {
+  fakePage.selection = null;
   fillPage(width);
   const globals = {
     CSS: { escape: (text: string): string => text },
@@ -110,6 +123,7 @@ function fakeDocument(): object {
     },
     createElement: (tag: string): FakeElement =>
       tag === 'canvas' ? new FakeCanvas(tag) : new FakeElement(tag),
+    getSelection: (): FakeSelection | null => fakePage.selection,
     querySelector: (selector: string): FakeElement | null => root.querySelector(selector),
   };
 }
@@ -146,3 +160,13 @@ function startClock(): void {
 }
 
 export type FakePageLook = { isMotionReduced?: boolean; width?: number };
+
+type FakeSelection = {
+  anchorNode: FakeElement | null;
+  getRangeAt: (index: number) => SelectedRange;
+  isCollapsed: boolean;
+};
+
+type SelectedPage = { selection: FakeSelection | null };
+
+export type SelectedRange = { intersectsNode: (element: FakeElement) => boolean };

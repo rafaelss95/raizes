@@ -1,6 +1,7 @@
 import type { Family, Person } from '#source/client/family/family-types';
 import { discoveryProblems } from '#source/checks/discovery-rules';
 import { documentRecordProblems } from '#source/checks/document-record-rules';
+import { sourceProblems } from '#source/checks/source-rules';
 import { Proof } from '#source/client/family/family-types';
 import { unknownTokens } from '#source/client/family/person-tokens';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
@@ -10,7 +11,7 @@ const MARK_PATTERN = /[^\p{L}]+$/u;
 
 export function familyProblems(family: Family): ReadonlyArray<string> {
   const unknown = unknownTokens(family).map(
-    () => 'The family data names a person who is not in the tree',
+    () => 'The family data names a person or a document that does not exist',
   );
   const givenNames = new Set(family.people.map(({ name }) => firstWord(name)));
   const unexplained = family.people.flatMap((person, index) => {
@@ -23,7 +24,13 @@ export function familyProblems(family: Family): ReadonlyArray<string> {
       repeatsKinship(person, givenNames) ? `${place} has a note that repeats a kinship` : [],
     ].flat();
   });
-  return [unknown, unexplained, discoveryProblems(family), documentRecordProblems(family)].flat();
+  return [
+    unknown,
+    unexplained,
+    discoveryProblems(family),
+    documentRecordProblems(family),
+    sourceProblems(family),
+  ].flat();
 }
 
 function hasStrangeParent({ familyParent, father, mother }: Person): boolean {

@@ -8,7 +8,11 @@ import { startDiscardConfirmation } from '#source/client/dialogs/discard-confirm
 import { TextPart } from '#source/client/family/document-text';
 import { family } from '#source/client/family/family-store';
 import { startSuggestions } from '#source/client/suggestions/suggestions-dialog';
-import { correctionSubject, correctionTexts } from '#source/client/texts/correction-texts';
+import {
+  correctionSubject,
+  correctionTexts,
+  lineRulesOf,
+} from '#source/client/texts/correction-texts';
 import { formCopy } from '#source/client/texts/forms-texts';
 import { statusText } from '#source/client/texts/suggestions-texts';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
@@ -58,7 +62,8 @@ async function send(text: string): Promise<void> {
 function start(email: string, store: MemoryStore): void {
   showTreePage(email, store);
   setBuiltFamily(sceneFamily, { entries: [], failure: null });
-  setAdministratorRole({ isAdministrator: email === ADMINISTRATOR_EMAIL, isSole: true });
+  const isOwner = email === ADMINISTRATOR_EMAIL;
+  setAdministratorRole({ isAdministrator: isOwner, isOwner, isSole: true });
   registerPageActions({ openDocument });
   startDiscardConfirmation();
   startSuggestions();
@@ -92,7 +97,7 @@ test('says what is wrong before it saves', async () => {
   await send(TRANSCRIPTION);
   expect(problemText()).toBe(correctionTexts.textUnchanged);
   await send('Only one line');
-  expect(problemText()).toBe(correctionTexts.linesChanged);
+  expect(problemText()).toBe(lineRulesOf(TextPart.TRANSCRIPTION)?.changed);
   expect(controlOf('correction-modal').hidden).toBe(false);
 });
 

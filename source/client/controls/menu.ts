@@ -1,5 +1,6 @@
 import { loadRole } from '#source/client/access/access-client';
 import { showAdminMarks } from '#source/client/access/admin-badge';
+import { showEditRight } from '#source/client/access/edit-right';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
@@ -175,12 +176,14 @@ function setMenuOpen(isOpen: boolean): void {
 }
 
 async function showAdministration(): Promise<void> {
-  const { failure, isAdministrator } = await loadRole();
+  const role = await loadRole();
+  const { failure, isAdministrator } = role;
   if (failure != null) {
     return;
   }
-  showAdminMenu(isAdministrator);
-  document.documentElement.toggleAttribute('data-can-edit', isAdministrator);
+  showAdminMenu(role);
+  showEditRight(viewState.selectedId);
+  document.documentElement.toggleAttribute('data-is-owner', role.isOwner);
   showAdminMarks();
   if (isAdministrator && viewState.selectedId != null) {
     pageAction('renderPanel')();

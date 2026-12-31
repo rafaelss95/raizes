@@ -1,6 +1,7 @@
 import type { Branch, Family } from '#source/client/family/family-types';
 import { FamilySide, Proof } from '#source/client/family/family-types';
 import { escapedHtml } from '#source/client/page/dom';
+import { pageJson } from '#source/client/page/page-json';
 import { Country } from '#source/client/texts/origin-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { flagPicture } from '#source/client/tree/card-flag';
@@ -72,7 +73,7 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
       'family.branchTooltips',
       branches.map(({ explanation, name }) => `<li><b>${name}:</b> ${explanation}</li>`).join(''),
     ],
-    ['family.data', JSON.stringify(family).replaceAll('<', String.raw`\u003c`)],
+    ['family.data', pageJson(family)],
     ['family.description', family.description],
     ['family.exampleFlag', flagPicture(exampleOrigin)],
     ['family.exampleState', exampleOrigin.state],

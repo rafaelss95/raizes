@@ -1,6 +1,35 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
+import { DocumentRole } from '#source/client/family/document-record';
 
+export const documentRoleNames: Readonly<Record<DocumentRole, string>> = {
+  [DocumentRole.AUTHOR]: 'quem escreveu',
+  [DocumentRole.BAPTIZED]: 'quem foi batizado',
+  [DocumentRole.BRIDE]: 'noiva',
+  [DocumentRole.CHILD]: 'filho ou filha',
+  [DocumentRole.CLERK]: 'escrivão',
+  [DocumentRole.DECEASED]: 'quem faleceu',
+  [DocumentRole.ENSLAVED]: 'pessoa escravizada',
+  [DocumentRole.FATHER]: 'pai',
+  [DocumentRole.GODFATHER]: 'padrinho',
+  [DocumentRole.GODMOTHER]: 'madrinha',
+  [DocumentRole.GRANDFATHER]: 'avô',
+  [DocumentRole.GRANDMOTHER]: 'avó',
+  [DocumentRole.GROOM]: 'noivo',
+  [DocumentRole.HEAD]: 'chefe da casa',
+  [DocumentRole.HEIR]: 'herdeiro ou herdeira',
+  [DocumentRole.INFORMANT]: 'quem declarou',
+  [DocumentRole.MENTIONED]: 'citado no texto',
+  [DocumentRole.MOTHER]: 'mãe',
+  [DocumentRole.NEWBORN]: 'quem nasceu',
+  [DocumentRole.PRIEST]: 'padre',
+  [DocumentRole.RELATIVE]: 'parente',
+  [DocumentRole.RESIDENT]: 'morador da casa',
+  [DocumentRole.SPOUSE]: 'marido ou mulher',
+  [DocumentRole.SUBJECT]: 'de quem o documento trata',
+  [DocumentRole.WITNESS]: 'testemunha',
+};
 export const driveCopyTexts = {
+  cited: (name: string, role: string): string => `${name} (${role})`,
   clue: 'Hipótese',
   clueInName: 'HIPÓTESE',
   dateHeading: 'Ano',
@@ -9,6 +38,7 @@ export const driveCopyTexts = {
   introduction: (documentCount: number, date: string): string =>
     `Última atualização: ${date}. Total: ${countedText(documentCount, 'documento', 'documentos')}. Este índice é gerado a partir do site a cada publicação. O que for escrito aqui se perde na próxima.`,
   originHeading: 'Origem e referência',
+  peopleHeading: 'Quem aparece',
   seeOrigin: 'Ver a origem',
   statusHeading: 'Status',
   title: 'Índice e origem dos documentos',

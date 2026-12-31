@@ -35,7 +35,7 @@ export enum DocumentRole {
   WITNESS = 'witness',
 }
 
-enum MaritalStatus {
+export enum MaritalStatus {
   MARRIED = 'married',
   SINGLE = 'single',
   WIDOWED = 'widowed',

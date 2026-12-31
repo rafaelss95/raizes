@@ -8,22 +8,17 @@ import { notificationsFor } from '#source/infrastructure/notifications';
 const NEWS_AGE_IN_MILLISECONDS = 2_592_000_000;
 
 export function digestFor(
-  { email, isAdministrator, personId }: FamilyMember,
+  { administrator, email, hears, personId }: FamilyMember,
   { suggestions, tree }: FamilyNews,
   knownIds: ReadonlySet<string>,
 ): Digest {
+  const isOwn = ({ authorEmail, authorId }: TreeNews): boolean =>
+    authorEmail === email || (authorId != null && authorId === personId);
   const isNews = ({ createdAt, id }: NewsMoment): boolean =>
     isRecent(createdAt) && !knownIds.has(id);
   return {
-    suggestions: notificationsFor(suggestions, email, isAdministrator).filter((news) =>
-      isNews(news),
-    ),
-    tree: tree.filter(
-      (news) =>
-        isNews(news) &&
-        news.authorEmail !== email &&
-        (news.authorId == null || news.authorId !== personId),
-    ),
+    suggestions: notificationsFor(suggestions, email, administrator).filter((news) => isNews(news)),
+    tree: tree.filter((news) => isNews(news) && hears(news) && !isOwn(news)),
   };
 }
 

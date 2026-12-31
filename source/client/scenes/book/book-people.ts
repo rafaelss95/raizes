@@ -1,9 +1,10 @@
 import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
-import type { Person } from '#source/client/family/family-types';
+import type { Godparent, Person } from '#source/client/family/family-types';
 import type { Marriage } from '#source/client/family/marriages';
 import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
+import { godchildrenOf, godparentName } from '#source/client/family/godparents';
 import { isWeakLinkBetween, LinkLevel, parentageLevel } from '#source/client/family/link-level';
 import {
   childrenOutsideMarriages,
@@ -24,6 +25,7 @@ import {
 } from '#source/client/texts/book-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
+import { godparentTexts, godparentWithRemark } from '#source/client/texts/godparent-texts';
 import { marriageText } from '#source/client/texts/marriage-list-texts';
 
 const NAME_SEPARATOR = ', ';
@@ -82,6 +84,11 @@ export function personFacts(person: Person): ReadonlyArray<PersonFact> {
     { label: bookTexts.registry, proof, text: registry },
     birthFact(person),
     { label: bookTexts.baptism, proof: baptismProof ?? proof, text: baptism },
+    {
+      label: godparentTexts.godparents,
+      proof: baptismProof ?? proof,
+      text: godparentsText(person.godparents ?? []),
+    },
     isListed ? [] : singleMarriageFact(person),
     marriagesOutsideList(person, marriages).map((told) => ({
       label: bookTexts.marriage,
@@ -104,6 +111,12 @@ function childBirth(id: string): ReadonlyArray<DatedText> {
   const { isPlaceholder, shortBirth } = personOf(id);
   const year = startYear(shortBirth.replace(cardCopy.birthPrefix, ''));
   return isPlaceholder === true ? [] : [{ text: childBornText(firstName(id)), year }];
+}
+
+function godparentsText(godparents: ReadonlyArray<Godparent>): string {
+  return godparents
+    .map((godparent) => godparentWithRemark(godparentName(godparent), godparent))
+    .join('; ');
 }
 
 function marriageFact(marriage: Marriage, personProof: Proof): PersonFact {
@@ -167,6 +180,7 @@ function relativeFacts(person: Person): ReadonlyArray<PersonFact> {
           partnerGroups(id, group).map(({ ids, label }) => ({ label, proof, text: namesOf(ids) })),
         ),
     { label: bookTexts.children, proof, text: namesOf(children) },
+    { label: godparentTexts.godchildren, proof, text: godparentsText(godchildrenOf(person)) },
   ].flat();
 }
 

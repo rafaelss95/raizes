@@ -16,7 +16,10 @@ import type {
 } from '#source/family-file/stored-family';
 import { familyOrNull } from '#source/client/family/family-file';
 import { familyFileTexts, fromText, inText } from '#source/client/texts/family-file-texts';
+import { citationsByPerson } from '#source/family-file/citations';
 import { ancestorIds, childrenByParent, generationsFrom } from '#source/family-file/family-links';
+import { withRecordedFacts } from '#source/family-file/recorded-facts';
+import { citedPeople } from '#source/family-file/recorded-people';
 import { storedFamilyOrNull } from '#source/family-file/stored-family';
 import { birthCard, deathCard } from '#source/family-file/written-cards';
 
@@ -51,7 +54,7 @@ export function computedFamily(stored: StoredFamily): Family {
     description: familyFileTexts.description(branchNames),
     documents: documents.map((document) => computedDocument(document)),
     hypotheses: computedHypotheses(hypotheses, stored),
-    people: computedPeople(people, startPersonId),
+    people: computedPeople(recordedPeople(stored), startPersonId),
     places: Object.fromEntries(
       Object.entries(places).map(([id, place]) => [id, computedPlace(place)]),
     ),
@@ -83,7 +86,11 @@ function branchTextOf(
 }
 
 function computedDocument(document: StoredDocument): FamilyDocument {
-  return { ...document, thumbnail: document.thumbnail ?? thumbnailOf(document) };
+  return {
+    ...document,
+    people: citedPeople(document),
+    thumbnail: document.thumbnail ?? thumbnailOf(document),
+  };
 }
 
 function computedHypotheses(
@@ -152,4 +159,11 @@ function peopleBySide({
     reach.set(side, known);
   }
   return reach;
+}
+
+function recordedPeople({ documents, people, places }: StoredFamily): ReadonlyArray<StoredPerson> {
+  const citations = citationsByPerson(documents);
+  return people.map((person) =>
+    withRecordedFacts(person, { citations: citations.get(person.id) ?? [], places }),
+  );
 }

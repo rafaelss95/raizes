@@ -1,0 +1,34 @@
+import type { Family, Person } from '#source/client/family/family-types';
+import { lockedDocument } from '#source/client/family/locked-document';
+import { livingPeople } from '#source/client/guest/private-texts';
+
+export function reservedIdsOf({ documents, people }: Family): ReadonlySet<string> {
+  const livingIds = new Set(livingPeople(people).map(({ id }) => id));
+  return new Set(
+    documents.flatMap(({ id, isReserved, ownerIds }) =>
+      (isReserved ?? ownerIds.some((ownerId) => livingIds.has(ownerId))) ? [id] : [],
+    ),
+  );
+}
+
+export function memberFamily(family: Family): Family {
+  const reservedIds = reservedIdsOf(family);
+  const { documents, people, sourceLinks } = family;
+  const addresses = new Set(
+    documents.flatMap(({ address, id }) => (reservedIds.has(id) ? [address] : [])),
+  );
+  return {
+    ...family,
+    documents: documents.map((document) =>
+      reservedIds.has(document.id) ? lockedDocument(document) : document,
+    ),
+    people: people.map((person) => withoutLinks(person, addresses)),
+    sourceLinks: sourceLinks.filter(({ address }) => !addresses.has(address)),
+    updates: [],
+  };
+}
+
+function withoutLinks(person: Person, addresses: ReadonlySet<string>): Person {
+  const links = person.links.filter(({ address }) => !addresses.has(address));
+  return { ...person, links };
+}

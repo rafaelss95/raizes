@@ -1,13 +1,13 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
 import type { SpokenPhrase } from '#source/client/scenes/documents/reading-voice';
-import { canManageAccess } from '#source/client/access/access-client';
-import { isAdministrator } from '#source/client/access/admin-badge';
+import { loadRole } from '#source/client/access/access-client';
+import { canCorrectDocument } from '#source/client/access/edit-right';
 import { pageAction } from '#source/client/app/page-actions';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { TextPart, textPartOrNull } from '#source/client/family/document-text';
 import { isGuest } from '#source/client/family/family-store';
-import { elementOf, escapedHtml, isMotionReduced } from '#source/client/page/dom';
+import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { closestElement } from '#source/client/scenes/camera/dialog-motion';
 import {
   deviceVoice,
@@ -15,6 +15,8 @@ import {
   watchVoices,
 } from '#source/client/scenes/documents/reading-voice';
 import { sentencesOf, transcribedPhrases } from '#source/client/scenes/documents/spoken-phrases';
+import { sentenceHtml, summaryPlaces } from '#source/client/scenes/documents/text-places';
+import { chooseTextTab, showTextTabs } from '#source/client/scenes/documents/text-tabs';
 import {
   correctText,
   documentTexts,
@@ -36,20 +38,21 @@ const parts = Object.values(TextPart);
 
 export class TextTools {
   #familyDocument: FamilyDocument | null = null;
-  readonly #onListen: () => void;
+  readonly #onUse: () => void;
   #part: TextPart | null = null;
   readonly #text: HTMLElement;
   readonly #voice = new ReadingVoice(() => {
     this.#follow();
   });
 
-  constructor(text: HTMLElement, onListen: () => void) {
-    this.#onListen = onListen;
+  constructor(text: HTMLElement, onUse: () => void) {
+    this.#onUse = onUse;
     this.#text = text;
     text.addEventListener('click', (event) => {
-      const { correct, listen } = closestElement(event, 'button')?.dataset ?? {};
+      const { correct, listen, textTab } = closestElement(event, 'button')?.dataset ?? {};
       this.#correct(textPartOrNull(correct));
       this.#listen(textPartOrNull(listen));
+      this.#choose(textPartOrNull(textTab));
     });
     watchVoices(() => {
       this.#drawTools();
@@ -59,14 +62,24 @@ export class TextTools {
   show(familyDocument: FamilyDocument): void {
     this.silence();
     this.#familyDocument = familyDocument;
-    elementOf('document-modern', HTMLElement).innerHTML = summaryHtml(familyDocument.modernText);
-    elementOf('transcription-heading', HTMLElement).hidden = familyDocument.passages.length === 0;
+    elementOf('document-modern', HTMLElement).innerHTML = summaryHtml(familyDocument);
+    showTextTabs(familyDocument);
     this.#drawTools();
     this.#nameForRole().catch(ignoreFailure);
   }
 
   silence(): void {
     this.#voice.stop();
+  }
+
+  #choose(part: TextPart | null): void {
+    if (part != null) {
+      this.silence();
+      chooseTextTab(part);
+      this.#onUse();
+      const { offsetTop } = elementOf('text-tabs', HTMLElement);
+      this.#text.scrollTo({ behavior: isMotionReduced() ? 'auto' : 'smooth', top: offsetTop - 12 });
+    }
   }
 
   #correct(part: TextPart | null): void {
@@ -77,13 +90,13 @@ export class TextTools {
   }
 
   #drawTools(): void {
+    const familyDocument = this.#familyDocument;
     const hasVoice = deviceVoice() != null;
+    const isDirect = familyDocument != null && canCorrectDocument(familyDocument);
     for (const part of parts) {
       elementOf(`${part}-tools`, HTMLElement).innerHTML = [
         hasVoice ? this.#listenHtml(part) : '',
-        isGuest()
-          ? ''
-          : toolHtml('correct', part, correctText(part, isAdministrator()), PENCIL_SHAPE),
+        isGuest() ? '' : toolHtml('correct', part, correctText(part, isDirect), PENCIL_SHAPE),
       ].join('');
     }
   }
@@ -113,7 +126,7 @@ export class TextTools {
     }
     if (part !== this.#part) {
       this.#part = part;
-      this.#onListen();
+      this.#onUse();
       this.#voice.start(this.#phrasesOf(this.#familyDocument, part));
     } else if (this.#voice.isSpeaking) {
       this.#voice.pause();
@@ -137,7 +150,11 @@ export class TextTools {
   }
 
   async #nameForRole(): Promise<void> {
-    if (!isGuest() && (await canManageAccess())) {
+    if (isGuest()) {
+      return;
+    }
+    const { isAdministrator } = await loadRole();
+    if (isAdministrator) {
       this.#drawTools();
     }
   }
@@ -145,10 +162,9 @@ export class TextTools {
   #phrasesOf(familyDocument: FamilyDocument, part: TextPart): ReadonlyArray<SpokenPhrase> {
     switch (part) {
       case TextPart.SUMMARY:
-        return [...this.#text.querySelectorAll('.summary-sentence')].map((element) => ({
-          elements: [element],
-          text: element.textContent,
-        }));
+        return sentencePhrases('document-modern');
+      case TextPart.TODAY:
+        return sentencePhrases('document-today');
       case TextPart.TRANSCRIPTION: {
         const lines = [...this.#text.querySelectorAll('.old-line')];
         return transcribedPhrases(familyDocument).map(({ firstLine, lineCount, text }) => ({
@@ -191,9 +207,14 @@ function iconHtml(shape: string): string {
   return `<svg aria-hidden="true" viewBox="0 0 24 24">${shape}</svg>`;
 }
 
-function summaryHtml(text: string): string {
-  return sentencesOf(text)
-    .map((sentence) => `<span class="summary-sentence">${escapedHtml(sentence)}</span>`)
+function sentencePhrases(name: string): ReadonlyArray<SpokenPhrase> {
+  const sentences = elementOf(name, HTMLElement).querySelectorAll('.text-sentence');
+  return [...sentences].map((element) => ({ elements: [element], text: element.textContent }));
+}
+
+function summaryHtml({ modernText, summaryLinks = [] }: FamilyDocument): string {
+  return sentencesOf(modernText)
+    .map((sentence) => sentenceHtml(sentence, summaryPlaces(sentence, summaryLinks)))
     .join('');
 }
 

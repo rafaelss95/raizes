@@ -2,6 +2,7 @@ import type { Hypothesis } from '#source/client/family/family-types';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import type { TreeChange } from '#source/client/tree-changes/change-types';
 import { loadRole } from '#source/client/access/access-client';
+import { canEditPerson } from '#source/client/access/edit-right';
 import { registerWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
@@ -31,6 +32,10 @@ import {
   editTabsHtml,
   editTitleHtml,
 } from '#source/client/tree-changes/edit-markup';
+import {
+  isGodparentField,
+  showGodparentFields,
+} from '#source/client/tree-changes/godparent-fields';
 import { changeStatus, historyHtml } from '#source/client/tree-changes/history-list';
 import { personFormHtml, readPersonForm } from '#source/client/tree-changes/person-form';
 import {
@@ -46,7 +51,6 @@ const readers = {
   [EditTab.HISTORY]: null,
   [EditTab.RELATIVE]: readRelativeForm,
 } satisfies Record<EditTab, unknown>;
-const searchedSelects = new Set(['edit-person']);
 const sheet = { element: 'edit-modal', name: WindowName.EDIT };
 const screen: EditScreen = {
   isBusy: false,
@@ -88,12 +92,12 @@ export async function saveTreeChange(
     screen.sent = { id: crypto.randomUUID(), text };
   }
   const { id } = screen.sent;
-  const { entries, failure } = await sendTreeChange({ change, id, message: note, suggestionId });
-  if (entries == null) {
+  const { active, failure } = await sendTreeChange({ change, id, message: note, suggestionId });
+  if (active == null) {
     return failure;
   }
   screen.sent = { id: '', text: '' };
-  showSavedEntries(entries);
+  showSavedEntries(active);
   const personId = subjectOf(change);
   const title = changeTitle(change, findPerson(personId)?.name ?? '');
   pageAction('showNotice')(title, () => {
@@ -114,6 +118,8 @@ export function startEdit(): void {
     if (target.dataset.element === 'edit-relation') {
       showRelationFields();
       showDoubtFields();
+    } else if (isGodparentField(target.dataset.element ?? '')) {
+      showGodparentFields();
     } else if (target.dataset.element === PARENTAGE_FIELD) {
       showDoubtFields();
     } else if (target.dataset.element === 'edit-person' && target.value.length > 0) {
@@ -151,16 +157,16 @@ function close(): void {
 }
 
 async function closeHypothesis({ id, title }: Hypothesis): Promise<void> {
-  const { entries } = await sendTreeChange({
+  const { active } = await sendTreeChange({
     change: { hypothesisId: id, kind: ChangeKind.HYPOTHESIS, title },
     id: crypto.randomUUID(),
     message: '',
     suggestionId: '',
   });
-  if (entries == null) {
+  if (active == null) {
     pageAction('showToast')(treeChangesTexts.hypothesisFailure);
   } else {
-    showSavedEntries(entries);
+    showSavedEntries(active);
   }
 }
 
@@ -187,6 +193,7 @@ function draw(): void {
   switch (tab) {
     case EditTab.DATA:
       drawForm(personFormHtml({ person, suggestion }));
+      showGodparentFields();
       break;
     case EditTab.HISTORY:
       bodyElement().innerHTML = loadingHtml();
@@ -212,7 +219,8 @@ function drawForm(fields: string): void {
 
 function enhanceSelects(): void {
   for (const select of bodyElement().querySelectorAll('select')) {
-    enhanceSelect(select, searchedSelects.has(select.dataset.element ?? ''));
+    const { element = '' } = select.dataset;
+    enhanceSelect(select, element === 'edit-person' || isGodparentField(element));
   }
 }
 
@@ -255,7 +263,7 @@ async function openForAdministrator(openNumber: number): Promise<void> {
   }
   if (failure != null) {
     bodyElement().innerHTML = retryHtml(failure);
-  } else if (isAdministrator) {
+  } else if (isAdministrator && canEditPerson(screen.personId)) {
     draw();
   } else {
     closeSheet(sheet);

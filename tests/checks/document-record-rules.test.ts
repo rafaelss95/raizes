@@ -8,7 +8,9 @@ const child = { id: '1', name: 'Marina Souza', places: [firstLines], role: 'bapt
 
 function problemsWith(record?: object): ReadonlyArray<string> {
   const lines = [{ text: 'baptizei a [Mari-|x]' }, { text: 'na Souza, filha' }];
-  const documents = [{ passages: [{ lines }], record, sheets: [] }];
+  const documents = [
+    { passages: [{ lines }], people: [], record, sheets: [], title: 'Batismo', year: '1901' },
+  ];
   const family = familyFromFile(JSON.stringify({ ...storedFamilyWith({}), documents }));
   return family == null
     ? ['no family']

@@ -19,11 +19,18 @@ import {
   wireFields,
 } from '#source/infrastructure/wire-format';
 
-export const ATTACHMENT_ID_LENGTH = 36;
+const ATTACHMENT_ID_LENGTH = 36;
 const ATTACHMENT_ID_PATTERN = /^[0-9a-f-]{36}$/u;
 const FILE_KIND_LENGTH = 40;
 const FILE_NAME_LENGTH = 120;
 const MAXIMUM_ATTACHMENT_UPLOAD_COUNT = 30;
+
+export function attachmentIdsOf(record: JsonRecord): ReadonlyArray<string> {
+  const files = valueAt(record, wireFields.files);
+  return (Array.isArray(files) ? (files as ReadonlyArray<unknown>) : []).map((file) =>
+    cleanText(valueAt(file, wireFields.id), ATTACHMENT_ID_LENGTH),
+  );
+}
 
 export function attachmentsFrom(files: unknown): ReadonlyArray<JsonRecord> {
   if (!Array.isArray(files)) {

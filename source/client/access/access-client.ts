@@ -9,8 +9,8 @@ const EMAILS_PATH = '/api/access-emails';
 const VISITOR_WAIT_IN_MILLISECONDS = 4000;
 
 export async function canManageAccess(): Promise<boolean> {
-  const { isAdministrator } = await loadRole();
-  return isAdministrator;
+  const { isOwner } = await loadRole();
+  return isOwner;
 }
 
 export async function loadAccessEmails(): Promise<AccessList> {
@@ -37,14 +37,16 @@ export async function loadVisitor(): Promise<Visitor> {
 
 export async function loadRole(): Promise<RoleAnswer> {
   const { body, failure } = await callApi(ACCESS_PATH);
-  const isAdministrator = valueAt(body, 'canManageAccess') === true;
+  const isAdministrator = valueAt(body, 'isAdministrator') === true;
+  const isOwner = valueAt(body, 'canManageAccess') === true;
   if (failure == null) {
     setAdministratorRole({
       isAdministrator,
+      isOwner,
       isSole: valueAt(body, 'isSoleAdministrator') === true,
     });
   }
-  return { failure, isAdministrator };
+  return { failure, isAdministrator, isOwner };
 }
 
 export async function allowEmail(email: string, access: NewAccess): Promise<AllowedAnswer> {
@@ -61,6 +63,14 @@ export async function blockEmail(email: string): Promise<string | null> {
 export async function changeAccess(email: string, access: SentTerm): Promise<TermAnswer> {
   const { body, failure } = await callApi(emailPath(email), jsonOptions('PATCH', access));
   return { expiresAt: textOrNull(valueAt(body, 'expiresAt')), failure };
+}
+
+export async function changeAdministrator(
+  email: string,
+  isAdministrator: boolean,
+): Promise<string | null> {
+  const { failure } = await callApi(emailPath(email), jsonOptions('PATCH', { isAdministrator }));
+  return failure;
 }
 
 export async function linkPerson(email: string, personId: string | null): Promise<string | null> {
@@ -81,6 +91,7 @@ function accessEmails(entry: unknown): ReadonlyArray<AccessEmail> {
           id: textOrNull(valueAt(entry, 'id')) ?? '',
           isAdministrator: valueAt(entry, 'isAdministrator') === true,
           isOnline: valueAt(entry, 'isOnline') === true,
+          isOwner: valueAt(entry, 'isOwner') === true,
           kind: accessKindOrNull(valueAt(entry, 'kind')) ?? AccessKind.FAMILY,
           lastSeenAt: textOrNull(valueAt(entry, 'lastSeenAt')),
           personId: textOrNull(valueAt(entry, 'personId')),
@@ -101,6 +112,7 @@ export type AccessEmail = {
   id: string;
   isAdministrator: boolean;
   isOnline: boolean;
+  isOwner: boolean;
   kind: AccessKind;
   lastSeenAt: string | null;
   personId: string | null;
@@ -115,7 +127,7 @@ type LinkedPerson = { personId: string | null };
 
 export type NewAccess = LinkedPerson & SentTerm;
 
-type RoleAnswer = { failure: string | null; isAdministrator: boolean };
+type RoleAnswer = { failure: string | null; isAdministrator: boolean; isOwner: boolean };
 
 export type SentTerm = { dayCount: number | null; kind: AccessKind };
 

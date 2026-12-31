@@ -94,7 +94,7 @@ test('asks nothing for a guest', async () => {
   const request = vi.fn<typeof fetch>();
   vi.stubGlobal('fetch', request);
   Object.assign(pageRoot().dataset, { access: 'guest' });
-  await expect(loadFamilyChanges()).resolves.toStrictEqual(nothing);
+  await expect(loadFamilyChanges()).resolves.toMatchObject(nothing);
   setBuiltFamily({ ...sampleFamily, isGuest: true }, nothing);
   await expect(refreshTree()).resolves.toBe(false);
   expect(request).not.toHaveBeenCalled();

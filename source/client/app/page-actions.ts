@@ -1,4 +1,5 @@
 import type { ViewId } from '#source/client/app/view-state';
+import type { Place } from '#source/client/context-menu/menu-position';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import { MissingActionError } from '#source/errors/missing-action-error';
 
@@ -36,10 +37,11 @@ export type PageActions = {
   moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
   openAccess: () => void;
   openBook: () => void;
+  openContextMenu: (id: string, point: Place) => void;
   openCorrection: (value: string, suggestion?: FamilySuggestion | null) => void;
   openDates: () => void;
   openDiscoveries: (tab?: string) => void;
-  openDocument: (id: string) => void;
+  openDocument: (id: string, personId?: string) => void;
   openEdit: (personId: string, suggestion?: FamilySuggestion | null) => void;
   openExport: () => void;
   openHistory: () => void;

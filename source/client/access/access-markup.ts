@@ -20,6 +20,7 @@ import {
 import { AccessKind, isGuestKind } from '#source/infrastructure/access-kind';
 import { ONLINE_WINDOW_IN_MINUTES } from '#source/infrastructure/online-window';
 
+export const ADMINISTRATOR_CHOICE = 'administrator';
 export const DEFAULT_DAY_COUNT = 1;
 export const KEPT_TERM = 'kept';
 const SITE_LANGUAGE = 'pt-BR';
@@ -84,8 +85,8 @@ export function emailListHtml(emails: ReadonlyArray<AccessEmail>): string {
     : `<div class="access-summary"><p class="access-presence" data-online="${String(onlineCount > 0)}">${onlineCountText(onlineCount)}</p><p class="access-note">${onlineNoteText(ONLINE_WINDOW_IN_MINUTES)}</p></div><ul aria-label="${accessTexts.list}" class="access-list">${rows}</ul>`;
 }
 
-export function entryFootHtml({ isAdministrator }: AccessEmail): string {
-  return isAdministrator
+export function entryFootHtml({ isOwner }: AccessEmail): string {
+  return isOwner
     ? ''
     : `<button class="access-button" data-access-remove data-tone="secondary" type="button">${accessTexts.block}</button>`;
 }
@@ -115,7 +116,7 @@ export function screenTitleHtml(title: string): string {
 }
 
 export function titleHtml(): string {
-  return `${headingHtml(accessTexts.title)}${adminBadgeHtml()}`;
+  return `${headingHtml(accessTexts.title)}${adminBadgeHtml(true)}`;
 }
 
 function additionHtml({ addedAt, addedBy }: AccessEmail): string | null {
@@ -145,15 +146,17 @@ function detailTexts(entry: AccessEmail): ReadonlyArray<string> {
 }
 
 function entryFieldsHtml(entry: AccessEmail, takenPersonIds: ReadonlySet<string>): string {
-  const { expiresAt, isAdministrator, kind, personId } = entry;
+  const { expiresAt, isAdministrator, isOwner, kind, personId } = entry;
   const person = `${fieldHtml('person', accessTexts.person, personOptionsHtml(personId, takenPersonIds))}<p class="access-note">${accessTexts.personNote}</p>`;
-  if (isAdministrator) {
+  if (isOwner) {
     return findPerson(personId) == null ? person : '';
   }
   const choice = isGuestKind(kind)
     ? fieldHtml('term', accessTexts.term, savedTermOptionsHtml(expiresAt))
     : person;
-  return `${fieldHtml('kind', accessTexts.kind, kindOptionsHtml(kind))}${choice}`;
+  const note = isAdministrator ? `<p class="access-note">${accessTexts.administratorNote}</p>` : '';
+  const chosen = isAdministrator ? ADMINISTRATOR_CHOICE : kind;
+  return `${fieldHtml('kind', accessTexts.kind, kindOptionsHtml(chosen, true))}${note}${choice}`;
 }
 
 function factHtml(name: string, text: string, isOnline = false): string {
@@ -161,15 +164,15 @@ function factHtml(name: string, text: string, isOnline = false): string {
 }
 
 function factsHtml(entry: AccessEmail): string {
-  const { isAdministrator, isOnline, lastSeenAt, sessionEndsAt } = entry;
+  const { isOnline, isOwner, lastSeenAt, sessionEndsAt } = entry;
   const seenAt = instantOrNull(lastSeenAt);
   const sessionLeft = timeLeft(sessionEndsAt) ?? 0;
   const lastVisit = seenAt == null ? '' : seenText(timeSince(seenAt));
   const visit = isOnline ? accessTexts.online : lastVisit;
   return [
     factHtml(accessTexts.email, escapedHtml(entry.email)),
-    isAdministrator
-      ? factHtml(accessTexts.kind, accessTexts.administrator)
+    isOwner
+      ? factHtml(accessTexts.kind, accessTexts.owner)
       : factHtml(accessTexts.invite, inviteText(entry)),
     visit.length === 0 ? '' : factHtml(accessTexts.visit, visit, isOnline),
     factHtml(
@@ -199,10 +202,18 @@ function inviteText({ expiresAt, kind, lastSeenAt }: AccessEmail): string {
   return `${answer}<br />${left > 0 ? endsInText(left) : accessTexts.inviteEnded}`;
 }
 
-function kindOptionsHtml(kind: AccessKind): string {
-  return [AccessKind.FAMILY, AccessKind.GUEST]
-    .map((value) => optionHtml(value, accessKindTexts[value], value === kind))
-    .join('');
+function kindOption(kind: AccessKind): KindOption {
+  return { text: accessKindTexts[kind], value: kind };
+}
+
+function kindOptionsHtml(chosen: string, hasAdministrator = false): string {
+  const administrator = { text: accessTexts.administrator, value: ADMINISTRATOR_CHOICE };
+  const options: ReadonlyArray<KindOption> = [
+    kindOption(AccessKind.FAMILY),
+    hasAdministrator ? administrator : [],
+    kindOption(AccessKind.GUEST),
+  ].flat();
+  return options.map(({ text, value }) => optionHtml(value, text, value === chosen)).join('');
 }
 
 function messageHtml(text: string): string {
@@ -241,10 +252,11 @@ function presenceText({ expiresAt, isOnline, lastSeenAt }: AccessEmail): string 
 }
 
 function rowHtml(entry: AccessEmail): string {
-  const { email, id, isAdministrator, isOnline, kind } = entry;
+  const { email, id, isAdministrator, isOnline, isOwner, kind } = entry;
   const name = nameOf(entry);
   const address = name === email ? '' : `<span class="access-detail">${escapedHtml(email)}</span>`;
-  const kindText = isAdministrator ? accessTexts.administrator : accessKindTexts[kind];
+  const roleText = isOwner ? accessTexts.owner : accessTexts.administrator;
+  const kindText = isAdministrator ? roleText : accessKindTexts[kind];
   const details = detailTexts(entry).map((text) => `<span class="access-detail">${text}</span>`);
   return `<li><button class="access-row" data-access-open="${escapedHtml(id)}" id="access-row-${escapedHtml(id)}" type="button"><span class="access-about"><span class="access-name">${escapedHtml(name)}</span>${address}<span class="access-presence" data-online="${String(isOnline)}">${presenceText(entry)}</span>${details.join('')}</span><span class="access-badge" data-kind="${isAdministrator ? 'administrator' : kind}">${kindText}</span>${FORWARD_ICON}</button></li>`;
 }
@@ -267,3 +279,5 @@ function timeLeft(text: string | null): number | null {
 function timeSince(date: Date): number {
   return Math.max(0, Date.now() - date.getTime());
 }
+
+type KindOption = { text: string; value: string };

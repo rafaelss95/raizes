@@ -12,6 +12,7 @@ import {
 import { withRemark } from '#source/client/discoveries/record-remarks';
 import { family, findPerson, isGuest } from '#source/client/family/family-store';
 import { DiscoveryTopic, RecordName } from '#source/client/family/family-types';
+import { readableDocuments } from '#source/client/family/readable-documents';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 
 const YEAR_PATTERN = /\d{4}/u;
@@ -19,6 +20,7 @@ const caseTopics = [
   DiscoveryTopic.WORK,
   DiscoveryTopic.ABROAD,
   DiscoveryTopic.KIN,
+  DiscoveryTopic.NICKNAME,
   DiscoveryTopic.DISPUTE,
   DiscoveryTopic.CRIME,
 ] as const;
@@ -50,7 +52,7 @@ function isOfDeceased({ ownerIds }: FamilyDocument): boolean {
 }
 
 function oldestDocumentCards(): ReadonlyArray<DiscoveryCard> {
-  const dated = family().documents.flatMap((document) => {
+  const dated = readableDocuments().flatMap((document) => {
     const [year] = YEAR_PATTERN.exec(document.year) ?? [];
     return year == null || !isOfDeceased(document) ? [] : [{ document, year }];
   });

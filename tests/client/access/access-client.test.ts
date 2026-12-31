@@ -155,6 +155,7 @@ test('skips an entry without an e-mail', async () => {
         id: '',
         isAdministrator: false,
         isOnline: false,
+        isOwner: false,
         kind: AccessKind.FAMILY,
         lastSeenAt: null,
         personId: null,
