@@ -84,36 +84,40 @@ export const pageCopy = {
   keyUp: '↑',
   kinship: 'Parentesco',
   legend: 'Legenda',
-  legendBands: 'Anos ao lado da geração: nascimentos, às vezes aproximados',
-  legendCardHeading: 'Ponto no cartão: de onde vêm os dados da pessoa',
-  legendDashedLine: 'Tracejada, na linha e na borda do cartão: provável, e a ficha diz o motivo',
-  legendDateAlive: 'Está vivo(a)',
+  legendBranch: 'Ramo',
+  legendBranchNote: 'pela cor do círculo',
+  legendCardInitials: 'RJ',
+  legendCardKinship: 'Bisavó',
+  legendCardName: 'Rosa',
+  legendCardSurname: 'Jatobá',
+  legendCardYears: ({ exampleDeathYear, exampleYear }: PageValues): string =>
+    full.lifespan(`~${String(exampleYear)}`, String(exampleDeathYear)),
+  legendColorsHeading: 'Ponto e ramo',
+  legendDashedLine: 'Provável, a ficha diz o motivo',
+  legendDateAlive: 'Está vivo',
   legendDateAliveSample: ({ exampleYear }: PageValues): string => full.living(String(exampleYear)),
-  legendDateBirth: 'Faleceu, sem data conhecida. O ~ é ano aproximado',
+  legendDateBirth: 'Faleceu, sem data',
   legendDateBirthSample: ({ exampleYear }: PageValues): string =>
-    full.lifespan(`~${String(exampleYear)}`, ''),
-  legendDateCited: 'Registro mais antigo que cita a pessoa',
-  legendDateCitedSample: ({ exampleYear }: PageValues): string =>
-    full.citation(cardCopy.citedWords.masculine, String(exampleYear)),
+    full.lifespan(String(exampleYear), ''),
+  legendDateCited: 'Papel mais antigo com o nome',
+  legendDateCitedSample: full.citation(cardCopy.citedWords.masculine, '').trim(),
   legendDateDeath: 'Só a morte tem data',
-  legendDateDeathSample: ({ exampleYear }: PageValues): string =>
-    full.deathOnly(String(exampleYear)),
-  legendDatesHeading: 'Datas no cartão',
-  legendDeceased: 'Falecido(a)',
-  legendDocument:
-    'Verde: certidão civil ou imagem original lida (metade cinza: a data veio da família)',
-  legendFamily: 'Cinza: informado pela família ou por livro (sem certidão ainda)',
+  legendDateDeathSample: ({ exampleDeathYear }: PageValues): string =>
+    full.deathOnly(String(exampleDeathYear)),
+  legendDatesHeading: 'Datas',
+  legendDatesNote: '~ é ano aproximado',
+  legendDeceased: 'Faleceu',
+  legendDeceasedSample: cardCopy.cross,
+  legendDocument: 'Dados de certidão ou original',
+  legendFamily: 'Informado pela família ou livro',
   legendFilters: 'Legenda de cores e filtros',
-  legendFlag: 'Bandeira: estado ou país onde nasceu. Tracejada: provável',
-  legendHint:
-    'Toque ou clique num item colorido para destacar os cartões correspondentes · toque de novo para limpar',
-  legendIndexed: ({ indexedYear }: PageValues): string =>
-    `Amarelo: registro indexado (imagem restrita, ${indexedYear})`,
-  legendLinkHeading: 'Linha até os pais: como sabemos do parentesco',
-  legendProbable: confidenceTexts.levels[LinkLevel.PROBABLE],
-  legendSolidLine: 'Cheia: confirmado por documento ou pela família',
-  legendSymbols: 'Legenda dos símbolos',
-  legendUnion: 'Casal lado a lado: casamento ou união',
+  legendFlag: 'Bandeira',
+  legendFlagNote: 'onde nasceu',
+  legendIndexed: ({ indexedYear }: PageValues): string => `Registro indexado, ${indexedYear}`,
+  legendMixed: 'Certidão, com data da família',
+  legendSolidLine: 'Confirmado',
+  legendSource: 'Fonte',
+  legendSourceNote: 'pela cor do ponto',
   linesView: 'Linhas',
   mapBack: 'Voltar',
   mapBranches: 'Ramo',
@@ -208,6 +212,7 @@ export const pageCopy = {
 
 export type PageValues = {
   dimensionCount: number;
+  exampleDeathYear: number;
   exampleYear: number;
   indexedYear: string;
   maximumFileCount: number;

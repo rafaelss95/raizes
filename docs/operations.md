@@ -138,7 +138,7 @@ The views that draw the tree with cards or lines share these parts. None of them
 - A small map of the tree shows which part is on the screen, and a press on it goes there. On a phone it appears while the tree moves and leaves shortly after. It never appears while the whole tree fits on the screen.
 - One button opens every limb, and closes them once they are all open. Closing stops at the generations that are always open. The button that frames the tree changes only the zoom. On a narrow phone the zoom buttons leave, because two fingers do the same.
 - A flag on the card tells the state of birth in Brazil, or the country. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag.
-- A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend lists the flags of the people in the tree.
+- A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend shows one flag, on its example card.
 
 A guest receives no place of anyone alive, so no flag either.
 

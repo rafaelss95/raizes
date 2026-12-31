@@ -21,7 +21,6 @@ import {
   setCurrentCanopy,
 } from '#source/client/tree/canopy-store';
 import { LimbKind } from '#source/client/tree/canopy-types';
-import { originsHtml } from '#source/client/tree/card-flag';
 import {
   drawGenerationBands,
   generationColumnWidth,
@@ -198,7 +197,6 @@ function drawCanopy(): CanopyLayout {
   elementOf('limbs-button', HTMLElement).textContent = areLimbsOpen(layout)
     ? treeCopy.closeLimbs
     : treeCopy.openLimbs;
-  elementOf('legend-origins', HTMLElement).innerHTML = originsHtml(family().people);
   return layout;
 }
 

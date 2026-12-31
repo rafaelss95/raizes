@@ -46,25 +46,10 @@ export function cardFlagHtml(person: Person): string | null {
   }
   const { isProbable, state } = origin;
   const code = state == null ? '' : `<span>${state}</span>`;
-  return `<span aria-hidden="true" class="card-flag${isProbable ? ' probable' : ''}" title="${escapedHtml(originCopy.sentence(origin))}"><img alt="" src="${pictureOf(origin)}" />${code}</span>`;
+  return `<span aria-hidden="true" class="card-flag${isProbable ? ' probable' : ''}" title="${escapedHtml(originCopy.sentence(origin))}"><img alt="" src="${flagPicture(origin)}" />${code}</span>`;
 }
 
-export function originsHtml(people: ReadonlyArray<Person>): string {
-  const names = new Map<string, string>();
-  for (const person of people) {
-    const origin = birthOrigin(person);
-    if (origin != null) {
-      const certain = { ...origin, isProbable: false };
-      names.set(originCopy.shortName(certain), pictureOf(certain));
-    }
-  }
-  return [...names]
-    .toSorted((one, other) => one.join('').localeCompare(other.join('')))
-    .map(([name, picture]) => `<span><img alt="" src="${picture}" />${escapedHtml(name)}</span>`)
-    .join('');
-}
-
-function pictureOf({ country, isProbable, state }: BirthOrigin): string {
+export function flagPicture({ country, isProbable, state }: BirthOrigin): string {
   const opacity = isProbable ? PROBABLE_OPACITY : 1;
   const picture = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 14"><g opacity="${opacity}">${stateDrawings.get(state ?? '') ?? drawings[country]}</g></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(picture)}`;

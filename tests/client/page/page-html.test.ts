@@ -76,3 +76,8 @@ test('lists the branches by name and each side in its own place', () => {
   expect(filled('{family.fatherBranches}|{family.motherBranches}')).toBe('Lago|Bosque');
   expect(filled('{family.branchTooltips}')).toContain('<b>Lago:</b> Beto side');
 });
+
+test('draws a flag with its state on the example card of the legend', () => {
+  expect(filled('{family.exampleFlag}')).toContain('data:image/svg+xml');
+  expect(filled('{family.exampleState}')).toBe('MG');
+});

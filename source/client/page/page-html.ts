@@ -1,7 +1,9 @@
 import type { Branch, Family } from '#source/client/family/family-types';
 import { FamilySide, Proof } from '#source/client/family/family-types';
 import { escapedHtml } from '#source/client/page/dom';
+import { Country } from '#source/client/texts/origin-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
+import { flagPicture } from '#source/client/tree/card-flag';
 import { MissingTextError } from '#source/errors/missing-text-error';
 import { AccessKind } from '#source/infrastructure/access-kind';
 import {
@@ -13,6 +15,7 @@ import { SuggestionAction } from '#source/infrastructure/wire-format';
 const ATTRIBUTE_PATTERN = /="?\{(?<key>[\w.-]+)\}"?/gu;
 const BRANCH_SEPARATOR = ' / ';
 const collator = new Intl.Collator('pt-BR');
+const exampleOrigin = { country: Country.BRAZIL, isProbable: false, state: 'MG' } as const;
 const MARKUP_PATTERN = /\{markup\.(?<name>[\w-]+)\}/gu;
 const PAGE_ATTRIBUTE_PATTERN = /\sdata-page-(?=[\w-]+=)/gu;
 const TEXT_PATTERN = /\{(?<key>(?:family|page|wire)\.[\w-]+)\}/gu;
@@ -50,6 +53,7 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
   const { branches } = family;
   const values = {
     dimensionCount: 3,
+    exampleDeathYear: 1980,
     exampleYear: 1915,
     indexedYear: family.indexedRecordYear,
     maximumFileCount: MAXIMUM_ATTACHMENT_COUNT,
@@ -71,6 +75,8 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
     ],
     ['family.data', JSON.stringify(family).replaceAll('<', String.raw`\u003c`)],
     ['family.description', family.description],
+    ['family.exampleFlag', flagPicture(exampleOrigin)],
+    ['family.exampleState', exampleOrigin.state],
     ['family.fatherBranches', branchNames(branches, FamilySide.FATHER)],
     [
       'family.hasIndexedPeople',

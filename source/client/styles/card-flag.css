@@ -36,20 +36,6 @@
   width: 1rem;
 }
 
-.legend-flag {
-  border-radius: var(--radius-3);
-  height: 0.6875rem;
-  width: 1rem;
-}
-
-.legend-flag.probable {
-  border: 0.0625rem dashed var(--text-soft);
-}
-
-.legend-flag:not(.probable) {
-  background-color: var(--success);
-}
-
 .point.start-person .card-flag {
   width: 0.25rem;
 }
