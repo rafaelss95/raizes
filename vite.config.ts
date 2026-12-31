@@ -19,6 +19,7 @@ import { placeholderPage } from '#source/client/placeholder-page';
 import {
   ACCESS_RULES_FILE,
   documentTextsFile,
+  SEARCHES_FILE,
   TREE_NEWS_FILE,
 } from '#source/infrastructure/access-rules';
 
@@ -52,7 +53,7 @@ export default defineConfig({
   },
   css: { lightningcss: { drafts: { customMedia: true } }, transformer: 'lightningcss' },
   logLevel: 'warn',
-  plugins: [familyPage(), treeNewsPlugin(), accessRulesPlugin()],
+  plugins: [familyPage(), treeNewsPlugin(), accessRulesPlugin(), searchesPlugin()],
   resolve: {
     alias: [
       { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
@@ -108,6 +109,16 @@ function treeNewsPlugin(): Plugin {
       this.emitFile({ fileName: TREE_NEWS_FILE, source, type: 'asset' });
     },
     name: 'tree-news',
+  };
+}
+
+function searchesPlugin(): Plugin {
+  return {
+    generateBundle(): void {
+      const source = JSON.stringify(storedFamily()?.searches ?? []);
+      this.emitFile({ fileName: SEARCHES_FILE, source, type: 'asset' });
+    },
+    name: 'research-searches',
   };
 }
 

@@ -47,6 +47,12 @@ export enum RelationshipKind {
   SPOUSE = 'spouse',
 }
 
+export enum SearchOutcome {
+  ASKED = 'asked',
+  CLUE = 'clue',
+  EMPTY = 'empty',
+}
+
 export enum Sex {
   FEMALE = 'female',
   MALE = 'male',
@@ -69,6 +75,7 @@ export type Branch = {
   basePeople: ReadonlyArray<string>;
   explanation: string;
   id: string;
+  isSearchPriority?: boolean;
   name: string;
   side: FamilySide;
 };
@@ -120,6 +127,7 @@ export type Family = {
   places: Readonly<Record<string, Place>>;
   recordRemarks?: ReadonlyArray<RecordRemark>;
   reviewerName: string;
+  searches?: ReadonlyArray<Search>;
   sourceGroups: ReadonlyArray<SourceGroup>;
   sourceLinks: ReadonlyArray<SourceLink>;
   startPersonId: string;
@@ -217,6 +225,7 @@ export type Person = {
   registry?: string;
   relationships: ReadonlyArray<Relationship>;
   researchIds?: ReadonlyArray<string>;
+  searchHint?: string;
   searchNames?: ReadonlyArray<string>;
   sex?: Sex;
   shortBirth: string;
@@ -271,6 +280,14 @@ type RelationshipDetails = {
 type RelationshipInTree = PartnerInTree & RelationshipDetails;
 
 export type RelationshipOutsideTree = PartnerOutsideTree & RelationshipDetails;
+
+export type Search = {
+  address?: string;
+  createdAt: string;
+  outcome: SearchOutcome;
+  personIds: ReadonlyArray<string>;
+  text: string;
+};
 
 type SourceGroup = { items: ReadonlyArray<SourceItem>; title: string };
 

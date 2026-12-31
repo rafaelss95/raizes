@@ -1,5 +1,6 @@
 import type { Family, Person } from '#source/client/family/family-types';
 import { discoveryProblems } from '#source/checks/discovery-rules';
+import { searchProblems } from '#source/checks/search-rules';
 import { Proof } from '#source/client/family/family-types';
 import { unknownTokens } from '#source/client/family/person-tokens';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
@@ -22,7 +23,12 @@ export function familyProblems(family: Family): ReadonlyArray<string> {
       repeatsKinship(person, givenNames) ? `${place} has a note that repeats a kinship` : [],
     ].flat();
   });
-  return [unknown, unexplained, discoveryProblems(family)].flat();
+  return [
+    unknown,
+    unexplained,
+    discoveryProblems(family),
+    searchProblems(family, family.searches ?? []),
+  ].flat();
 }
 
 function hasStrangeParent({ familyParent, father, mother }: Person): boolean {

@@ -238,6 +238,18 @@ The whole family sees the questions, what is known, and the hypotheses. Only an 
 
 What an administrator finds is a new key, `research-find:<question>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry about that person: whose `subject` is that person, a document that they own, or a hypothesis about them.
 
+The years to search are never wider than what the papers prove. `life-limits.ts` takes the last year in which someone was alive and the first year in which they were already dead from the `record` of each document, the facts, and the notes, such as "Morreu antes de". A sentence with a doubt in it does not count. The prompt also lists each name as every paper writes it, and `spelling-texts.ts` adds the old spellings.
+
+### Research request
+
+The owner opens `?questions=request` and downloads one zip with the questions most worth searching, for an agent that reads the archives. `request-plan.ts` sets the order from the data: a new generation or a link to prove first, then the branch with `isSearchPriority`, then a question with a clue, then the closest ancestor.
+
+The download marks its questions as asked, in `research-requests` of Workers KV. A question comes back when its proof enters the tree without closing it, when a new clue arrives, or when the owner asks for it again. The zip never holds a picture that cites someone alive, nor a word about health.
+
+`searches` of `data/family.json` holds what was asked, each clue, and what was searched without a find, with `outcome` as `asked`, `clue`, or `empty`. The Worker gives that list only to the owner, and the page and the guest never receive it.
+
+`pnpm run import:searches <folder>` rebuilds the list from every JSON file of a folder, so it can run again at any time. The zip carries an empty `buscas.json` in the same format, which the agent fills in and which goes into that folder.
+
 ## Stories
 
 The window `?stories=<branch>` tells each branch in running text. Nobody writes it: `source/client/stories` builds the sentences from the people, dates, places, and occupations of `data/family.json`, so the text changes with the data. The notes of a person do not enter. What is probable, only in a book, or told by the family says so in its sentence, and a part that depends on a link without proof opens with a warning.

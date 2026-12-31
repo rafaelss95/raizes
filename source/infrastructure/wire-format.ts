@@ -35,6 +35,11 @@ export enum RateName {
   SUGGESTION = 'sugestao',
 }
 
+export enum RequestState {
+  ASKED = 'asked',
+  REOPENED = 'reopened',
+}
+
 export enum SuggestionAction {
   ADJUST = 'ajuste',
   APPROVE = 'aprovar',
@@ -78,6 +83,7 @@ export const PHOTO_SIDE_IN_PIXELS = 640;
 export const RECORD_PATH_PATTERN =
   /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
 export const RESEARCH_PATH = '/api/research';
+export const RESEARCH_REQUESTS_PATH = '/api/research-requests';
 export const START_ANSWERS_ELEMENT = 'start-answers';
 export const SUGGESTIONS_PATH = '/api/sugestoes';
 export const TREE_CHANGES_PATH = '/api/tree-changes';
@@ -91,6 +97,9 @@ export const actionTexts = {
 } satisfies Record<SuggestionAction, string>;
 const notificationKinds = new Map<string, NotificationKind>(
   Object.values(NotificationKind).map((kind) => [kind, kind]),
+);
+const requestStates = new Map<string, RequestState>(
+  Object.values(RequestState).map((state) => [state, state]),
 );
 const suggestionActions = new Map<string, SuggestionAction>(
   Object.values(SuggestionAction).map((action) => [action, action]),
@@ -136,6 +145,10 @@ export const wireFields = {
 
 export function notificationKindOrNull(text: string): NotificationKind | null {
   return notificationKinds.get(text) ?? null;
+}
+
+export function requestStateOrNull(text: string): RequestState | null {
+  return requestStates.get(text) ?? null;
 }
 
 export function suggestionActionOrNull(text: string): SuggestionAction | null {

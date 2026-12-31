@@ -10,7 +10,6 @@ export const questionsTexts = {
   aroundPattern: /por volta de (\d{4})/iu,
   attach: 'Escolher foto ou PDF',
   baptism: 'Batismo',
-  beforePattern: /^antes de\b[^()]*?(\d{4})/iu,
   birth: 'Nascimento',
   cancel: 'Cancelar',
   children: 'Filhos',

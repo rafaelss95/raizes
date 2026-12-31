@@ -167,6 +167,37 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
 
+.request-open {
+  display: flex;
+  gap: var(--space-8);
+  justify-content: center;
+}
+
+.request-order {
+  --color: var(--accent);
+}
+
+.request-waiting {
+  align-items: center;
+  display: grid;
+  font-size: var(--font-size-15);
+  gap: var(--space-12);
+  grid-template-columns: minmax(0, 1fr) auto;
+  line-height: var(--line-height-1-3);
+  padding: var(--space-14) 0;
+}
+
+.request-waiting b,
+.request-waiting small {
+  display: block;
+}
+
+.request-waiting small {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-1-4);
+}
+
 .sheet-foot > .file-choice {
   align-items: center;
   border: 0.0625rem dashed var(--border);

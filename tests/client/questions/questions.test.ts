@@ -157,7 +157,7 @@ test('uses the wedding when no child tells the time', () => {
   expect(routesOf('grandfather')).toStrictEqual([
     `${RecordKind.MARRIAGE} ${RecordOffice.BOTH} Porto/SP 1925-1925`,
     `${RecordKind.BIRTH} ${RecordOffice.BOTH} Porto/SP 1885-1909`,
-    `${RecordKind.DEATH} ${RecordOffice.BOTH} Porto/SP 0-0`,
+    `${RecordKind.DEATH} ${RecordOffice.BOTH} Porto/SP 1925-2004`,
   ]);
 });
 
@@ -210,7 +210,7 @@ test.each([
 test('writes a whole prompt without anyone who is alive', () => {
   const secret: Hypothesis = { ...questionHypothesis, bodyHtml: 'Beto knows', id: 'secret' };
   show(
-    { notes: ['Gil was a baker.', 'Beto told it.'] },
+    { notes: ['Gil was a baker.', 'Beto told it.'], searchHint: 'The books of Porto.' },
     { documents: [sampleDocument], hypotheses: [questionHypothesis, secret] },
   );
   const [prompt] = questions().map((question) => agentPrompt(question));
@@ -218,5 +218,6 @@ test('writes a whole prompt without anyone who is alive', () => {
   expect(prompt).toContain('[Clue] Was he a baker? Seen in a list');
   expect(prompt).toContain('- Gil was a baker.');
   expect(prompt).toContain('Sample book. Sample shelf. https://www.familysearch.org/sample');
+  expect(prompt).toContain('- The books of Porto.');
   expect(prompt).not.toContain('Beto');
 });

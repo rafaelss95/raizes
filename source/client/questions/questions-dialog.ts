@@ -30,8 +30,11 @@ import {
   privateHtml,
   waitingListHtml,
 } from '#source/client/questions/questions-markup';
+import { openRequestHtml } from '#source/client/questions/request-markup';
+import { askAgain, REQUEST_VALUE, showRequest } from '#source/client/questions/request-screen';
 import { waitingFinds, waitingQuestions } from '#source/client/questions/waiting-finds';
 import { questionsTexts } from '#source/client/texts/questions-texts';
+import { requestTexts } from '#source/client/texts/request-texts';
 
 const sheet = { element: 'questions-modal', name: WindowName.QUESTIONS };
 const screen: QuestionsScreen = {
@@ -40,6 +43,7 @@ const screen: QuestionsScreen = {
   finds: [],
   isAdministrator: false,
   isBusy: false,
+  isFromRequest: false,
   isRoleKnown: false,
   kind: null,
   openId: '',
@@ -49,11 +53,12 @@ const screen: QuestionsScreen = {
 function openQuestions(value = ''): void {
   screen.tab = QuestionTab.OPEN;
   screen.kind = kindFrom(value);
+  screen.isFromRequest = false;
   showQuestion(value);
   if (screen.isAdministrator) {
     refreshFinds().catch(ignoreFailure);
   } else if (!screen.isRoleKnown && !isGuest()) {
-    loadAdministrator().catch(ignoreFailure);
+    loadAdministrator(value).catch(ignoreFailure);
   }
 }
 
@@ -117,6 +122,14 @@ function footElement(): HTMLElement {
   return elementOf('questions-foot', HTMLElement);
 }
 
+function goBack(): void {
+  if (screen.isFromRequest) {
+    openRequest();
+  } else {
+    showList();
+  }
+}
+
 function headElement(): HTMLElement {
   return elementOf('questions-head', HTMLElement);
 }
@@ -147,15 +160,35 @@ function listBodyHtml(): string {
   }
 }
 
-async function loadAdministrator(): Promise<void> {
+async function loadAdministrator(wanted = ''): Promise<void> {
   const { failure, isAdministrator } = await loadRole();
   if (failure != null) {
     return;
   }
   Object.assign(screen, { isAdministrator, isRoleKnown: true });
+  if (wanted === REQUEST_VALUE && isOwner() && isListShown()) {
+    openRequest();
+  }
   if (isAdministrator) {
     await refreshFinds();
   }
+}
+
+function openRequest(): void {
+  screen.openId = REQUEST_VALUE;
+  screen.isFromRequest = false;
+  showSheet(sheet, REQUEST_VALUE);
+  headElement().innerHTML = questionTitleHtml();
+  tabsElement().replaceChildren();
+  showRequest(isRequestShown).catch(ignoreFailure);
+}
+
+function isListShown(): boolean {
+  return isSheetOpen(sheet) && screen.openId.length === 0;
+}
+
+function isRequestShown(): boolean {
+  return isSheetOpen(sheet) && screen.openId === REQUEST_VALUE;
 }
 
 function pressButton(button: HTMLButtonElement): void {
@@ -166,15 +199,27 @@ function pressButton(button: HTMLButtonElement): void {
     showList();
     tabsElement().querySelector<HTMLElement>(`[data-tab="${chosen}"]`)?.focus();
   } else if (questionId != null) {
+    screen.isFromRequest = isRequestShown();
     showQuestion(questionId);
   } else if (hypothesisId != null) {
     openHypothesisReview(hypothesisId, screen.openId);
   } else if (back != null) {
-    showList();
-  } else if (retry == null) {
-    pressQuestionButton(button);
+    goBack();
+  } else if (retry == null || isRequestShown()) {
+    pressRequestButton(button);
   } else {
     refreshFinds().catch(ignoreFailure);
+  }
+}
+
+function pressRequestButton(button: HTMLButtonElement): void {
+  const { askAgain: askedId, request, retry } = button.dataset;
+  if (askedId != null) {
+    askAgain(askedId, isRequestShown).catch(ignoreFailure);
+  } else if (request == null && retry == null) {
+    pressQuestionButton(button);
+  } else {
+    openRequest();
   }
 }
 
@@ -201,10 +246,17 @@ async function refreshFinds(): Promise<void> {
     return;
   }
   if (question == null) {
-    showTabs();
-    refreshWaitingList();
+    refreshList();
   } else {
     showPrivateParts(question);
+  }
+}
+
+function refreshList(): void {
+  if (isListShown()) {
+    showTabs();
+    showListFoot();
+    refreshWaitingList();
   }
 }
 
@@ -257,7 +309,11 @@ function showList(): void {
   headElement().innerHTML = listTitleHtml();
   showTabs();
   showListBody();
-  footElement().replaceChildren();
+  showListFoot();
+}
+
+function showListFoot(): void {
+  footElement().innerHTML = isOwner() ? openRequestHtml() : '';
 }
 
 function showListBody(): void {
@@ -266,13 +322,18 @@ function showListBody(): void {
 
 function showQuestion(id: string): void {
   const question = questionFor(id);
-  if (question == null) {
+  if (question == null && id === REQUEST_VALUE && isOwner()) {
+    openRequest();
+    return;
+  } else if (question == null) {
     showList();
     return;
   }
   screen.openId = question.id;
   showSheet(sheet, question.id);
-  headElement().innerHTML = questionTitleHtml();
+  headElement().innerHTML = questionTitleHtml(
+    screen.isFromRequest ? requestTexts.title : questionsTexts.title,
+  );
   tabsElement().replaceChildren();
   bodyElement().innerHTML = questionHtml(question);
   footElement().replaceChildren();
@@ -323,6 +384,7 @@ type QuestionsScreen = {
   finds: ReadonlyArray<Find>;
   isAdministrator: boolean;
   isBusy: boolean;
+  isFromRequest: boolean;
   isRoleKnown: boolean;
   kind: QuestionSection | null;
   openId: string;

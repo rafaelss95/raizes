@@ -35,6 +35,7 @@ import { isOwner } from '#source/infrastructure/owners';
 import { handlePersonPhotos } from '#source/infrastructure/person-photos';
 import { markAllNotifications, markNotification } from '#source/infrastructure/read-notifications';
 import { listResearch, receiveFind } from '#source/infrastructure/research';
+import { handleResearchRequests } from '#source/infrastructure/research-requests';
 import { successResponse } from '#source/infrastructure/responses';
 import { sendReviewedFile } from '#source/infrastructure/reviewed-files';
 import {
@@ -60,6 +61,7 @@ import {
   PERSON_PHOTOS_PATH,
   RECORD_PATH_PATTERN,
   RESEARCH_PATH,
+  RESEARCH_REQUESTS_PATH,
   SUGGESTIONS_PATH,
   TREE_CHANGES_PATH,
   TREE_HISTORY_PATH,
@@ -149,6 +151,9 @@ async function handleAdministration(
       throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
     }
     return handleAccessEmails(environment, request, pathname, email);
+  }
+  if (pathname === RESEARCH_REQUESTS_PATH) {
+    return handleResearchRequests(environment, request, email);
   }
   const administrator = await administratorFor(environment, request, email);
   return handleReview(environment, request, pathname, administrator);

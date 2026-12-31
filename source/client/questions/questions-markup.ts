@@ -133,8 +133,8 @@ export function questionTabsHtml(chosen: QuestionTab, counts: Record<QuestionTab
   return `<div aria-label="${questionsTexts.tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>`;
 }
 
-export function questionTitleHtml(): string {
-  return `<button class="suggestions-back" data-back type="button">${BACK_ICON}${questionsTexts.title}</button>`;
+export function questionTitleHtml(title = questionsTexts.title): string {
+  return `<button class="suggestions-back" data-back type="button">${BACK_ICON}${title}</button>`;
 }
 
 export function privateHtml(question: Question, finds: ReadonlyArray<Find>): string {
