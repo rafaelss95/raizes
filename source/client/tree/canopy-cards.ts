@@ -34,7 +34,7 @@ export function budHtml(bud: Bud, positions: ReadonlyMap<string, LayoutPosition>
   const { isMini, isOpen, key, label, ownerId, x, y } = bud;
   const name = escapedHtml(firstName(ownerId));
   const flower = isBudInBloom(bud, positions) ? inlineFlowerHtml({ moment: 400, size: 15 }) : '';
-  return `<button class="bud${isOpen ? ' open-state' : ''}${isMini ? MINI_FLAG : ''}" type="button" data-bud="${key}" aria-expanded="${isOpen}" aria-label="${treeCopy.budLabel(isOpen, label, name)}" style="left:${x}px;top:${y}px"><span aria-hidden="true">${isOpen ? '−' : '+'}</span>${isMini ? '' : label}${flower}</button>`;
+  return `<button class="bud${isOpen ? ' open-state' : ''}${isMini ? MINI_FLAG : ''}" type="button" data-bud="${key}" aria-expanded="${isOpen}" aria-label="${treeCopy.budLabel(isOpen, label, name)}" style="left:${x}px;top:${y}px"><span aria-hidden="true" class="bud-sign">${isOpen ? '−' : '+'}</span>${isMini ? '' : label}${flower}</button>`;
 }
 
 export function cardHtml(placed: PlacedPerson): string {
@@ -55,7 +55,7 @@ export function cardHtml(placed: PlacedPerson): string {
 export function vacancyHtml({ childId, height, isFather, level, width, x, y }: Vacancy): string {
   const parent = isFather ? treeCopy.father : treeCopy.mother;
   const label = treeCopy.vacancyLabel(parent, escapedHtml(personOf(childId).name));
-  return `<button class="vacancy${isMiniLevel(level) ? MINI_FLAG : ''}" type="button" data-suggest="${childId}" aria-label="${label}" style="left:${x - width / 2}px;top:${y}px;width:${width}px;height:${height}px"><span>?</span></button>`;
+  return `<button class="vacancy${isMiniLevel(level) ? MINI_FLAG : ''}" type="button" data-suggest="${childId}" aria-label="${label}" style="left:${x - width / 2}px;top:${y}px;width:${width}px;height:${height}px"><span class="vacancy-mark">?</span></button>`;
 }
 
 function flowersHtml(id: string, isMini: boolean): string | null {

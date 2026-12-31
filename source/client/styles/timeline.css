@@ -33,6 +33,22 @@
   }
 }
 
+.fact-detail {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-13-5);
+  padding-top: var(--space-1);
+}
+
+.fact-detail-part:not(:last-child) {
+  white-space: nowrap;
+}
+
+.fact-name {
+  font-family: var(--font-serif);
+  font-weight: 600;
+}
+
 .fact-person {
   align-items: center;
   background-color: var(--fact-press-fill, var(--fact-hover-fill, transparent));
@@ -76,22 +92,6 @@
   @supports (text-wrap: pretty) {
     text-wrap: pretty;
   }
-}
-
-.fact-text b {
-  font-family: var(--font-serif);
-  font-weight: 600;
-}
-
-.fact-text small {
-  color: var(--text-soft);
-  display: block;
-  font-size: var(--font-size-13-5);
-  padding-top: var(--space-1);
-}
-
-.fact-text small span:not(:last-child) {
-  white-space: nowrap;
 }
 
 .fact.marriage {
@@ -163,10 +163,16 @@
   }
 }
 
-.timeline-end p {
+.timeline-end-text {
   font-size: var(--font-size-16);
   line-height: var(--line-height-1-4);
   padding-bottom: var(--space-12);
+}
+
+.timeline-heading {
+  flex: 1;
+  font-size: var(--font-size-18);
+  font-weight: 700;
 }
 
 .timeline-page {
@@ -183,20 +189,20 @@
   top: 0;
 }
 
-.timeline-root .mark > circle,
-.timeline-root .mark > g {
+.timeline-root .mark > .mark-ground,
+.timeline-root .mark > .mark-drawing {
   @media (prefers-reduced-motion: no-preference) {
     transition: opacity var(--duration-360) ease, transform var(--duration-460) var(--ease-spring);
   }
 }
 
-.timeline-root .mark:not(.seen-mark) > circle,
-.timeline-root .mark:not(.seen-mark) > g {
-  opacity: 0.28;
+.timeline-root .mark:not(.seen-mark) > .mark-drawing {
+  transform: scale(0.6);
 }
 
-.timeline-root .mark:not(.seen-mark) > g {
-  transform: scale(0.6);
+.timeline-root .mark:not(.seen-mark) > .mark-ground,
+.timeline-root .mark:not(.seen-mark) > .mark-drawing {
+  opacity: 0.28;
 }
 
 .timeline-scroll {
@@ -212,13 +218,7 @@
   padding: calc(var(--space-10) + env(safe-area-inset-top)) calc(var(--space-12) + env(safe-area-inset-right)) var(--space-10) calc(var(--space-18) + env(safe-area-inset-left));
 }
 
-.timeline-top h2 {
-  flex: 1;
-  font-size: var(--font-size-18);
-  font-weight: 700;
-}
-
-.timeline-tree svg {
+.timeline-tree-drawing {
   display: block;
   overflow: visible;
 }
@@ -239,29 +239,11 @@
   }
 }
 
-.timeline-year h3 {
-  font-family: var(--font-serif);
-  font-variant-numeric: lining-nums tabular-nums;
-  font-weight: 600;
-  position: absolute;
-
-  @media (--one-sided-timeline) {
-    font-size: var(--font-size-22);
-    left: 0;
-    text-align: end;
-    width: 4rem;
-  }
-
-  @media (--two-sided-timeline) {
-    font-size: var(--font-size-30);
-  }
-}
-
-.timeline-year.now h3 {
+.timeline-year.now .year-label {
   line-height: var(--line-height-30-pixels);
 }
 
-.timeline-year:not(.now) h3 {
+.timeline-year:not(.now) .year-label {
   line-height: var(--line-height-46-pixels);
 }
 
@@ -304,7 +286,7 @@
   }
 }
 
-.timeline-year:nth-child(even) h3 {
+.timeline-year:nth-child(even) .year-label {
   @media (--two-sided-timeline) {
     left: calc(50% + 2.125rem);
     text-align: start;
@@ -335,7 +317,7 @@
   }
 }
 
-.timeline-year:nth-child(odd) h3 {
+.timeline-year:nth-child(odd) .year-label {
   @media (--two-sided-timeline) {
     right: calc(50% + 2.125rem);
     text-align: end;
@@ -344,8 +326,7 @@
 
 .timeline-years .fact,
 .timeline-years .timeline-end,
-.timeline-years .years-passed,
-.timeline-years h3 {
+.timeline-years .years-passed,.year-label {
   opacity: 0;
   transform: translateY(0.875rem);
 
@@ -359,14 +340,31 @@
   transform: none;
 }
 
-.timeline-years,
-.timeline-years ul {
+.timeline-years,.year-facts {
   list-style: none;
   padding: 0;
 }
 
 .timeline:not([hidden]) {
   display: grid;
+}
+
+.year-label {
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 600;
+  position: absolute;
+
+  @media (--one-sided-timeline) {
+    font-size: var(--font-size-22);
+    left: 0;
+    text-align: end;
+    width: 4rem;
+  }
+
+  @media (--two-sided-timeline) {
+    font-size: var(--font-size-30);
+  }
 }
 
 .years-passed {

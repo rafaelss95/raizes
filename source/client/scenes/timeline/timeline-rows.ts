@@ -45,7 +45,7 @@ function detailHtml(fact: Fact): string {
   return parts
     .map((part, index) => {
       const separator = index < parts.length - 1 ? ' ·' : '';
-      return `<span>${escapedHtml(part)}${separator}</span>`;
+      return `<span class="fact-detail-part">${escapedHtml(part)}${separator}</span>`;
     })
     .join(' ');
 }
@@ -76,16 +76,16 @@ function factHtml(fact: Fact, before: Fact | null): string {
       ? ''
       : `<div class="fact-source"><button class="fact-book" type="button" data-book="${book.id}">${timelineCopy.originalBook}</button></div>`;
   const portraits = fact.people.map((personId) => monogramHtml(personId)).join('');
-  return `<li class="fact ${fact.kind}${viewerClass}" data-family-side="${familySide(id) ?? 'root'}">${sameDay}<button class="fact-person" type="button" data-person="${id}"><span class="portraits">${portraits}</span><span class="fact-text"><span>${sentenceHtml(fact)}</span><small>${detailHtml(fact)}</small></span></button>${bookButton}</li>`;
+  return `<li class="fact ${fact.kind}${viewerClass}" data-family-side="${familySide(id) ?? 'root'}">${sameDay}<button class="fact-person" type="button" data-person="${id}"><span class="portraits">${portraits}</span><span class="fact-text"><span>${sentenceHtml(fact)}</span><small class="fact-detail">${detailHtml(fact)}</small></span></button>${bookButton}</li>`;
 }
 
 function nowHtml(undatedCount: number): string {
-  return `<li class="timeline-year now" data-year="${NOW}" style="--gap:${NOW_GAP_IN_PIXELS}px"><h3>${timelineCopy.today}</h3><div class="timeline-end"><p>${withoutYearText(undatedCount)}</p><button class="button primary" type="button" data-element="timeline-tell" data-family-only>${timelineCopy.suggest}</button></div></li>`;
+  return `<li class="timeline-year now" data-year="${NOW}" style="--gap:${NOW_GAP_IN_PIXELS}px"><h3 class="year-label">${timelineCopy.today}</h3><div class="timeline-end"><p class="timeline-end-text">${withoutYearText(undatedCount)}</p><button class="button primary" type="button" data-element="timeline-tell" data-family-only>${timelineCopy.suggest}</button></div></li>`;
 }
 
 function sentenceHtml({ age, kind, people }: Fact): string {
   const [id = ''] = people;
-  const who = `<b>${isViewer(id) ? timelineCopy.you : escapedHtml(nameWithSurname(id))}</b>`;
+  const who = `<b class="fact-name">${isViewer(id) ? timelineCopy.you : escapedHtml(nameWithSurname(id))}</b>`;
   switch (kind) {
     case FactKind.BAPTISM:
       return `${who} ${byGender(id, timelineCopy.baptized)}`;
@@ -104,5 +104,5 @@ function yearHtml(year: number, facts: ReadonlyArray<Fact>, before: number | nul
   const passedHtml =
     passed >= LONG_SILENCE_IN_YEARS ? `<p class="years-passed">${yearsLaterText(passed)}</p>` : '';
   const rows = facts.map((fact, index) => factHtml(fact, facts[index - 1] ?? null));
-  return `<li class="timeline-year" data-year="${year}" style="--gap:${gap}px">${passedHtml}<h3>${year}</h3><ul>${rows.join('')}</ul></li>`;
+  return `<li class="timeline-year" data-year="${year}" style="--gap:${gap}px">${passedHtml}<h3 class="year-label">${year}</h3><ul class="year-facts">${rows.join('')}</ul></li>`;
 }

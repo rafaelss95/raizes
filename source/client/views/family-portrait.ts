@@ -31,7 +31,7 @@ function centerHtml(person: Person): string {
   const facts = [cardYears(person), person.place ?? ''].filter((fact) => fact.length > 0);
   const words = weakLinkWords(person.id);
   const link = words == null ? '' : `<span class="link-note">${words}</span>`;
-  return `<article class="center"><em>${escapedHtml(kinshipLabel(viewState.rootId, person.id))}</em><h2>${escapedHtml(person.name)}</h2><span class="when">${withCrossIcon(facts.join(' · '))}</span>${link}${partnersHtml(person.id)}<button class="see-person" type="button" data-person-row="${person.id}">${viewCopy.seePerson}</button></article>`;
+  return `<article class="center"><em class="center-kinship">${escapedHtml(kinshipLabel(viewState.rootId, person.id))}</em><h2 class="center-name">${escapedHtml(person.name)}</h2><span class="when">${withCrossIcon(facts.join(' · '))}</span>${link}${partnersHtml(person.id)}<button class="see-person" type="button" data-person-row="${person.id}">${viewCopy.seePerson}</button></article>`;
 }
 
 function childrenHtml(id: string): string | null {
@@ -48,15 +48,15 @@ function childrenHtml(id: string): string | null {
       kinshipOf(child),
     ),
   );
-  return `<div class="children ${isInRow ? 'in-row' : 'in-grid'}">${isInRow ? '' : `<h3>${count}</h3>`}<div>${figures.join('')}</div></div>`;
+  return `<div class="children ${isInRow ? 'in-row' : 'in-grid'}">${isInRow ? '' : `<h3 class="children-count">${count}</h3>`}<div class="children-figures">${figures.join('')}</div></div>`;
 }
 
 function figureHtml(id: string, className: string, note: string): string {
   const person = personOf(id);
   const words = weakLinkWords(id);
   const spoken = words == null ? '' : `<span class="spoken">, ${words}</span>`;
-  const noteHtml = note.length === 0 ? '' : `<em>${escapedHtml(note)}</em>`;
-  return `<button class="figure ${className}" type="button" data-focus="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<b>${escapedHtml(shortPersonName(person))}</b>${noteHtml}<small>${withCrossIcon(cardYears(person))}</small>${spoken}</button>`;
+  const noteHtml = note.length === 0 ? '' : `<em class="figure-note">${escapedHtml(note)}</em>`;
+  return `<button class="figure ${className}" type="button" data-focus="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<b class="figure-name">${escapedHtml(shortPersonName(person))}</b>${noteHtml}<small class="figure-years">${withCrossIcon(cardYears(person))}</small>${spoken}</button>`;
 }
 
 function kinshipOf(id: string): string {
@@ -77,7 +77,7 @@ function partnersHtml(id: string): string {
   return partners
     .map(
       (partner) =>
-        `<p class="partner-line">${unionText(id, partner)}<button type="button" data-focus="${partner}" title="${escapedHtml(personOf(partner).name)}">${escapedHtml(nameWithSurname(partner))}</button></p>`,
+        `<p class="partner-line">${unionText(id, partner)}<button class="partner-link" type="button" data-focus="${partner}" title="${escapedHtml(personOf(partner).name)}">${escapedHtml(nameWithSurname(partner))}</button></p>`,
     )
     .join('');
 }
@@ -87,7 +87,7 @@ function pointsHtml(place: number, count: number): string | null {
     return null;
   }
   const points = [...Array.from({ length: count }).keys()].map(
-    (index) => `<i${index === place ? ' class="here"' : ''}></i>`,
+    (index) => `<i class="sibling-dot${index === place ? ' here' : ''}"></i>`,
   );
   return `<div class="points" aria-label="${viewCopy.siblingPlace(place + 1, count)}">${points.join('')}</div>`;
 }
@@ -120,12 +120,12 @@ function trailHtml(id: string): string | null {
   const links = steps.map((step, index) => {
     const label = escapedHtml(kinshipOf(step));
     return index === steps.length - 1
-      ? `<b aria-current="true">${label}</b>`
-      : `<button type="button" data-focus="${step}">${label}</button><span aria-hidden="true">&rsaquo;</span>`;
+      ? `<b class="trail-here" aria-current="true">${label}</b>`
+      : `<button class="trail-step" type="button" data-focus="${step}">${label}</button><span aria-hidden="true">&rsaquo;</span>`;
   });
   return `<nav class="trail" aria-label="${viewCopy.trail}">${links.join('')}</nav>`;
 }
 
 function vacancyHtml(id: string, word: string): string {
-  return `<button class="figure empty" type="button" data-suggest="${id}"><span class="monogram" aria-hidden="true">?</span><b>${word}</b><em>${viewCopy.suggest}</em></button>`;
+  return `<button class="figure empty" type="button" data-suggest="${id}"><span class="monogram" aria-hidden="true">?</span><b class="figure-name">${word}</b><em class="figure-note">${viewCopy.suggest}</em></button>`;
 }

@@ -34,15 +34,15 @@
   padding: var(--space-10) var(--space-12);
 }
 
-.story h3 {
+.story-text {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-17);
+  line-height: var(--line-height-1-62);
+}
+
+.story-title {
   font-family: var(--font-serif);
   font-size: var(--font-size-20);
   font-weight: 600;
   line-height: var(--line-height-1-3);
-}
-
-.story p {
-  font-family: var(--font-serif);
-  font-size: var(--font-size-17);
-  line-height: var(--line-height-1-62);
 }

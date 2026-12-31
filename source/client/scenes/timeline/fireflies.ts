@@ -31,7 +31,7 @@ function fireflyHtml(index: number): string {
     `--position-x:${Math.round(4 + noise(8) * 92)}%`,
     `--position-y:${Math.round(8 + noise(9) * 80)}%`,
   ];
-  return `<span style="${styles.join(';')}"><i></i></span>`;
+  return `<span class="firefly" style="${styles.join(';')}"><i class="firefly-light"></i></span>`;
 }
 
 function showByHour(): void {

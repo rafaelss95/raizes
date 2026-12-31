@@ -126,7 +126,7 @@
   position: absolute;
 }
 
-.vacancy span {
+.vacancy-mark {
   align-items: center;
   border: 0.09375rem dashed var(--vacancy-ink, var(--text-faint));
   border-radius: 50%;
@@ -141,7 +141,7 @@
   padding: var(--space-1) 0 0;
 }
 
-.vacancy.mini span {
+.vacancy.mini .vacancy-mark {
   font-size: var(--font-size-13);
   height: 2.375rem;
   width: 2.375rem;
@@ -161,7 +161,7 @@
   padding: var(--space-4) 0 0;
 }
 
-.vacancy:not(.mini) span {
+.vacancy:not(.mini) .vacancy-mark {
   font-size: var(--font-size-15);
   height: 3.5rem;
   width: 3.5rem;

@@ -14,7 +14,7 @@ export const timelineCopy = {
 };
 
 export function coupleHtml(names: ReadonlyArray<string>): string {
-  return names.map((name) => `<b>${name}</b>`).join(' e ');
+  return names.map((name) => `<b class="fact-name">${name}</b>`).join(' e ');
 }
 
 export function diedText(age: number | null): string {

@@ -104,7 +104,7 @@ function markGeneration(): void {
   }
   const pane = readingPane();
   const level = currentSection(pane)?.dataset.level;
-  for (const link of pane.querySelectorAll<HTMLElement>('.index button')) {
+  for (const link of pane.querySelectorAll<HTMLElement>('.generation-link')) {
     const isHere = level != null && link.dataset.generationLink === level;
     if (isHere && link.getAttribute('aria-current') !== 'true') {
       showLink(link);

@@ -181,7 +181,9 @@ function openTimeline(): void {
   timelineScroll().scrollTop = 0;
   drawTimeline();
   viewer.focus({ preventScroll: true });
-  const rows = [...timelineYears().querySelectorAll('.fact, h3, .years-passed, .timeline-end')];
+  const rows = [
+    ...timelineYears().querySelectorAll('.fact, .year-label, .years-passed, .timeline-end'),
+  ];
   stopObserving();
   if (isMotionReduced()) {
     for (const row of rows) {

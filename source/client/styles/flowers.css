@@ -22,21 +22,21 @@
   }
 }
 
-.flower circle {
+.flower-center {
   fill: var(--stamen);
 }
 
-.flower path {
-  fill: var(--pollen);
-  stroke: var(--paper);
-  stroke-width: 0.7;
-}
-
-.flower svg {
+.flower-drawing {
   display: block;
   height: 100%;
   overflow: visible;
   width: 100%;
+}
+
+.flower-petal {
+  fill: var(--pollen);
+  stroke: var(--paper);
+  stroke-width: 0.7;
 }
 
 .flower.inline {

@@ -116,7 +116,8 @@ async function fill(place: number): Promise<void> {
   if (canvas == null) {
     return;
   }
-  canvas.className = 'page-viewer-real';
+  canvas.className = 'page-viewer-picture';
+  canvas.dataset.largePage = '';
   page.append(canvas);
   if (!isMotionReduced()) {
     canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: durations.appear });
@@ -203,7 +204,7 @@ function slideOf({ art }: PageTile): HTMLElement {
   const slide = document.createElement('div');
   const page = document.createElement('div');
   const canvas = document.createElement('canvas');
-  Object.assign(canvas, { height: art.height, width: art.width });
+  Object.assign(canvas, { className: 'page-viewer-picture', height: art.height, width: art.width });
   canvasContext(canvas).drawImage(art, 0, 0);
   Object.assign(slide, { className: 'page-viewer-slide' });
   Object.assign(page, { className: 'page-viewer-paper' });

@@ -59,8 +59,8 @@ export function cardFlagHtml(person: Person): string | null {
     return null;
   }
   const { isProbable, state } = origin;
-  const code = state == null ? '' : `<span>${state}</span>`;
-  return `<span aria-hidden="true" class="card-flag${isProbable ? ' probable' : ''}" title="${escapedHtml(originCopy.sentence(origin))}"><img alt="" src="${flagPicture(origin)}" />${code}</span>`;
+  const code = state == null ? '' : `<span class="card-flag-state">${state}</span>`;
+  return `<span aria-hidden="true" class="card-flag${isProbable ? ' probable' : ''}" title="${escapedHtml(originCopy.sentence(origin))}"><img alt="" class="card-flag-picture" src="${flagPicture(origin)}" />${code}</span>`;
 }
 
 export function flagPicture({ country, isProbable, state }: BirthOrigin): string {

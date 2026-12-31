@@ -24,13 +24,15 @@ export function drawGenerationBands(layout: CanopyLayout): void {
   drawn.shortestBand = Math.min(...bands.slice(1).map((band) => band.height));
   elementOf('generation-stripes', HTMLElement).innerHTML = bands
     .flatMap(({ height, level, top }) =>
-      isOdd(level) ? [`<i style="--band-top:${top};--band-height:${height}"></i>`] : [],
+      isOdd(level)
+        ? [`<i class="generation-stripe" style="--band-top:${top};--band-height:${height}"></i>`]
+        : [],
     )
     .join('');
   elementOf('generation-labels', HTMLElement).innerHTML = bands
     .map(({ height, level, name, top, years }) => {
-      const period = years == null ? '' : ` <small>${years}</small>`;
-      return `<div class="generation-label" data-parity="${isOdd(level) ? 'odd' : 'even'}" style="--band-top:${top};--band-height:${height}"><span>${nameHtml(name)}${period}</span></div>`;
+      const period = years == null ? '' : ` <small class="generation-years">${years}</small>`;
+      return `<div class="generation-label" data-parity="${isOdd(level) ? 'odd' : 'even'}" style="--band-top:${top};--band-height:${height}"><span class="generation-label-text">${nameHtml(name)}${period}</span></div>`;
     })
     .join('');
 }
@@ -98,8 +100,8 @@ function isOdd(level: number): boolean {
 
 function nameHtml({ far, near }: BandName): string {
   return far === near
-    ? `<b>${escapedHtml(near)}</b>`
-    : `<b class="near-name">${escapedHtml(near)}</b><b class="far-name">${escapedHtml(far)}</b>`;
+    ? `<b class="generation-name">${escapedHtml(near)}</b>`
+    : `<b class="generation-name near-name">${escapedHtml(near)}</b><b class="far-name generation-name">${escapedHtml(far)}</b>`;
 }
 
 function placeBands(shouldAnimate: boolean): void {

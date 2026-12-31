@@ -106,7 +106,7 @@ function unfoldFan(delayMilliseconds = 0): void {
       { delay: delayMilliseconds + numberFrom(ring) * fanDelays.ring, duration: 1050 },
     );
   }
-  const buttons = elementOf('fan-families', HTMLElement).querySelectorAll('button');
+  const buttons = elementOf('fan-families', HTMLElement).querySelectorAll('.fan-family');
   for (const [index, button] of buttons.entries()) {
     button.animate(
       [
@@ -167,7 +167,7 @@ function settleDrawing(): void {
 }
 
 function revealGroup(group: Element): void {
-  for (const [index, element] of group.querySelectorAll('h3, .person').entries()) {
+  for (const [index, element] of group.querySelectorAll('.family-group-title, .person').entries()) {
     element.animate(
       [
         { opacity: 0, transform: 'translateY(18px)' },

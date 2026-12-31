@@ -22,17 +22,7 @@
   width: calc(var(--column-width) * 0.0625rem);
 }
 
-.generation-label b {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.generation-label small {
-  display: var(--years-display, none);
-  font-size: inherit;
-}
-
-.generation-label span {
+.generation-label-text {
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -51,7 +41,7 @@
   z-index: var(--layer-generation-labels);
 }
 
-.generation-labels.dense .generation-label[data-parity='odd'] span {
+.generation-labels.dense .generation-label[data-parity='odd'] .generation-label-text {
   visibility: hidden;
 }
 
@@ -65,7 +55,7 @@
   justify-content: center;
 }
 
-.generation-labels.upright .generation-label span {
+.generation-labels.upright .generation-label-text {
   max-height: 100%;
   rotate: 180deg;
   writing-mode: vertical-rl;
@@ -83,7 +73,7 @@
 
 .generation-labels:not(.still),
 .generation-stripes:not(.still),
-.generation-stripes:not(.still) i {
+.generation-stripes:not(.still) .generation-stripe {
   @media (prefers-reduced-motion: no-preference) {
     transition: transform var(--duration-300) var(--ease-smooth);
   }
@@ -95,15 +85,12 @@
   padding-left: var(--space-6);
 }
 
-.generation-stripes {
-  --view-scale: 1;
-  inset: 0;
-  pointer-events: none;
-  position: absolute;
-  will-change: transform;
+.generation-name {
+  color: var(--text);
+  font-weight: 600;
 }
 
-.generation-stripes i {
+.generation-stripe {
   --band-height: 0;
   --band-top: 0;
   background-color: color-mix(in srgb, var(--text) 4%, var(--paper));
@@ -114,6 +101,19 @@
   top: 0;
   transform: translateY(calc(var(--band-top) * var(--view-scale) * 0.0625rem)) scaleY(calc(var(--band-height) * var(--view-scale)));
   transform-origin: 0 0;
+}
+
+.generation-stripes {
+  --view-scale: 1;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  will-change: transform;
+}
+
+.generation-years {
+  display: var(--years-display, none);
+  font-size: inherit;
 }
 
 .near-name {

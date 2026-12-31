@@ -11,6 +11,7 @@
     <div class="search-head">
       <svg
         aria-hidden="true"
+        class="search-icon"
         fill="none"
         height="19"
         stroke="currentColor"
@@ -28,6 +29,7 @@
         aria-expanded="true"
         aria-labelledby="search-label"
         autocomplete="off"
+        class="search-field"
         data-element="search"
         data-page-enterkeyhint="go"
         data-page-placeholder="{page.searchPerson}"
@@ -67,9 +69,12 @@
       role="listbox"
     ></div>
     <div aria-hidden="true" class="search-foot">
-      <span><kbd>{page.keyUp}</kbd><kbd>{page.keyDown}</kbd> {page.searchHintMove}</span>
-      <span><kbd>{page.keyEnter}</kbd> {page.searchHintOpen}</span>
-      <span><kbd>{page.keyEscape}</kbd> {page.searchHintClose}</span>
+      <span
+        ><kbd class="search-key">{page.keyUp}</kbd
+        ><kbd class="search-key">{page.keyDown}</kbd> {page.searchHintMove}</span
+      >
+      <span><kbd class="search-key">{page.keyEnter}</kbd> {page.searchHintOpen}</span>
+      <span><kbd class="search-key">{page.keyEscape}</kbd> {page.searchHintClose}</span>
     </div>
   </div>
 </div>
@@ -672,6 +677,7 @@
           <canvas aria-hidden="true" class="book-film" data-element="book-film"></canvas>
           <div class="book-progress">
             <i
+              class="book-progress-bar"
               data-element="book-progress"
               data-page-aria-label="{page.book}"
               role="progressbar"
@@ -679,9 +685,17 @@
           </div>
         </div>
         <div class="book-status">
-          <p aria-live="polite" data-element="book-status"></p>
-          <p aria-hidden="true" class="book-phrase" data-element="book-phrase-first"></p>
-          <p aria-hidden="true" class="book-phrase" data-element="book-phrase-second"></p>
+          <p aria-live="polite" class="book-status-line" data-element="book-status"></p>
+          <p
+            aria-hidden="true"
+            class="book-phrase book-status-line"
+            data-element="book-phrase-first"
+          ></p>
+          <p
+            aria-hidden="true"
+            class="book-phrase book-status-line"
+            data-element="book-phrase-second"
+          ></p>
         </div>
       </div>
     </div>
@@ -702,7 +716,7 @@
     >
       <div class="page-viewer-night" data-element="page-viewer-night"></div>
       <div class="page-viewer-bar">
-        <h3 aria-live="polite" data-element="page-viewer-title"></h3>
+        <h3 aria-live="polite" class="page-viewer-title" data-element="page-viewer-title"></h3>
         <button
           class="scene-button sheet-turn"
           data-element="page-viewer-close"
@@ -724,7 +738,7 @@
         >
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
-        <span data-element="page-viewer-place"></span>
+        <span class="page-viewer-place" data-element="page-viewer-place"></span>
         <button
           class="scene-button sheet-turn"
           data-element="page-viewer-next"

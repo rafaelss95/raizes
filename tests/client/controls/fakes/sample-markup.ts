@@ -1,5 +1,5 @@
 export const SAMPLE_MARKUP = `
-<header>
+<header data-element="page-header">
   <button data-element="search-trigger"><kbd data-element="search-shortcut"></kbd></button>
   <button data-element="search-button"></button>
   <div data-element="bell">

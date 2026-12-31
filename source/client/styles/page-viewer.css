@@ -16,11 +16,6 @@
   padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
 }
 
-.page-viewer-bar h3 {
-  color: inherit;
-  font-size: var(--font-size-17);
-}
-
 .page-viewer-night {
   background-color: var(--book-floor);
   inset: 0;
@@ -36,12 +31,17 @@
   width: min(calc(100cqw - 2rem), calc(100cqh * 482 / 680));
 }
 
-.page-viewer-paper > canvas {
+.page-viewer-picture {
   display: block;
   height: 100%;
   inset: 0;
   position: absolute;
   width: 100%;
+}
+
+.page-viewer-place {
+  min-width: 9.5rem;
+  text-align: center;
 }
 
 .page-viewer-slide {
@@ -61,6 +61,11 @@
   scrollbar-width: none;
 }
 
+.page-viewer-title {
+  color: inherit;
+  font-size: var(--font-size-17);
+}
+
 .page-viewer-turns {
   align-items: center;
   display: flex;
@@ -69,11 +74,6 @@
   gap: var(--space-12);
   justify-content: center;
   padding: var(--space-8) var(--space-8) calc(var(--space-8) + env(safe-area-inset-bottom));
-}
-
-.page-viewer-turns > span {
-  min-width: 9.5rem;
-  text-align: center;
 }
 
 .page-viewer:not([hidden]) {

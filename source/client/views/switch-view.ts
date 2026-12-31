@@ -43,7 +43,7 @@ export function applyViewLayout(): void {
   viewportElement().hidden = isReadingView() || isMapView();
   elementOf('family-map', HTMLElement).hidden = !isMapView();
   pageAction('updateFiltersBadge')();
-  for (const button of views.querySelectorAll('button')) {
+  for (const button of views.querySelectorAll<HTMLElement>('.view-button')) {
     button.setAttribute('aria-pressed', String(button.dataset.view === view));
   }
   elementOf('hint', HTMLElement).textContent = isFanView() ? viewCopy.fanHint : viewCopy.treeHint;
@@ -52,7 +52,7 @@ export function applyViewLayout(): void {
 export function startViewSwitch(): void {
   readingPane().addEventListener('click', followReadingClick);
   elementOf('views', HTMLElement).addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+    const button = target instanceof Element ? target.closest<HTMLElement>('.view-button') : null;
     const view = viewOrder.find((id) => id === button?.dataset.view);
     if (view != null) {
       switchView(view);

@@ -1,9 +1,10 @@
-<main>
+<main class="page-main">
   <section class="tab-tree" data-element="tab-tree">
     <div class="views" data-element="views" data-page-aria-label="{page.view}" role="group">
-      <button aria-pressed="false" data-view="canopy" type="button">
+      <button aria-pressed="false" class="view-button" data-view="canopy" type="button">
         <svg
           aria-hidden="true"
+          class="view-icon"
           fill="none"
           height="20"
           stroke="currentColor"
@@ -18,9 +19,10 @@
             d="M7.500 15a4.500 4.500 0 0 1-1-8.800A5.500 5.500 0 0 1 17 6a4.600 4.600 0 0 1-.5 9z"
           /></svg
         >{page.canopyView}</button
-      ><button aria-pressed="false" data-view="family" type="button">
+      ><button aria-pressed="false" class="view-button" data-view="family" type="button">
         <svg
           aria-hidden="true"
+          class="view-icon"
           fill="none"
           height="20"
           stroke="currentColor"
@@ -36,9 +38,10 @@
           <circle cx="12" cy="21" r="1.600" />
           <path d="M6.300 6l2.600 3M17.700 6l-2.600 3M12 16v3.300" /></svg
         >{page.familyView}</button
-      ><button aria-pressed="false" data-view="generations" type="button">
+      ><button aria-pressed="false" class="view-button" data-view="generations" type="button">
         <svg
           aria-hidden="true"
+          class="view-icon"
           fill="none"
           height="20"
           stroke="currentColor"
@@ -53,9 +56,10 @@
           <circle cx="5" cy="18" r="1.700" />
           <path d="M10 6h10M10 12h10M10 18h10" /></svg
         >{page.generationsView}</button
-      ><button aria-pressed="false" data-view="fan" type="button">
+      ><button aria-pressed="false" class="view-button" data-view="fan" type="button">
         <svg
           aria-hidden="true"
+          class="view-icon"
           fill="none"
           height="20"
           stroke="currentColor"
@@ -70,9 +74,10 @@
             d="M7.500 18a4.500 4.500 0 0 1 9 0M12 13.500v-5M5.300 11.300l3.500 3.500M18.700 11.300l-3.500 3.500"
           /></svg
         >{page.fanView}</button
-      ><button aria-pressed="false" data-view="lines" type="button">
+      ><button aria-pressed="false" class="view-button" data-view="lines" type="button">
         <svg
           aria-hidden="true"
+          class="view-icon"
           fill="none"
           height="20"
           stroke="currentColor"
@@ -87,9 +92,10 @@
           <circle cx="12" cy="19" r="2.500" />
           <path d="M8 5h8M12 5v11.500" /></svg
         >{page.linesView}</button
-      ><button aria-pressed="false" data-view="map" type="button">
+      ><button aria-pressed="false" class="view-button" data-view="map" type="button">
         <svg
           aria-hidden="true"
+          class="view-icon"
           fill="none"
           height="20"
           stroke="currentColor"
@@ -324,7 +330,7 @@
       >
         <svg
           aria-hidden="true"
-          class="enter-icon"
+          class="enter-icon full-screen-icon"
           fill="none"
           height="17"
           stroke="currentColor"
@@ -337,7 +343,7 @@
           <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg
         ><svg
           aria-hidden="true"
-          class="leave-icon"
+          class="full-screen-icon leave-icon"
           fill="none"
           height="17"
           stroke="currentColor"
@@ -371,7 +377,7 @@
           ></div>
         </div>
         <div class="map-area" data-element="map-area">
-          <canvas aria-hidden="true" data-element="map-canvas"></canvas>
+          <canvas aria-hidden="true" class="map-canvas" data-element="map-canvas"></canvas>
           <div class="map-pins" data-element="map-pins"></div>
           <div
             class="map-jumps"
@@ -405,7 +411,9 @@
           </div>
           <div class="map-empty" data-element="map-empty" hidden>
             <p>{page.mapEmpty}</p>
-            <button data-element="map-clear" type="button">{page.mapClear}</button>
+            <button class="map-clear" data-element="map-clear" type="button">
+              {page.mapClear}
+            </button>
           </div>
           <section
             aria-labelledby="map-sheet-title"
@@ -436,8 +444,13 @@
                 </svg>
               </button>
               <div class="map-sheet-names">
-                <h2 data-element="map-sheet-title" id="map-sheet-title" tabindex="-1"></h2>
-                <p data-element="map-sheet-detail"></p>
+                <h2
+                  class="map-sheet-title"
+                  data-element="map-sheet-title"
+                  id="map-sheet-title"
+                  tabindex="-1"
+                ></h2>
+                <p class="map-sheet-detail" data-element="map-sheet-detail"></p>
               </div>
               <button class="map-see-person" data-element="map-see-person" type="button">
                 {page.mapSeePerson}
@@ -474,7 +487,7 @@
         </div>
         <div aria-hidden="true" class="generation-labels" data-element="generation-labels"></div>
         <div aria-hidden="true" class="minimap" data-element="minimap">
-          <svg data-element="minimap-tree"></svg>
+          <svg class="minimap-tree" data-element="minimap-tree"></svg>
           <div class="minimap-frame" data-element="minimap-frame"></div>
         </div>
         <div class="fan-families" data-element="fan-families"></div>
@@ -561,7 +574,7 @@
           >
             <svg
               aria-hidden="true"
-              class="enter-icon"
+              class="enter-icon full-screen-icon"
               fill="none"
               height="17"
               stroke="currentColor"
@@ -574,7 +587,7 @@
               <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg
             ><svg
               aria-hidden="true"
-              class="leave-icon"
+              class="full-screen-icon leave-icon"
               fill="none"
               height="17"
               stroke="currentColor"
@@ -597,24 +610,29 @@
         >
           <div class="legend-example">
             <span class="legend-note legend-note-branch"
-              ><b>{page.legendBranch}</b> {page.legendBranchNote}</span
+              ><b class="legend-note-title">{page.legendBranch}</b> {page.legendBranchNote}</span
             >
             <span class="legend-note legend-note-flag"
-              ><b>{page.legendFlag}</b> {page.legendFlagNote}</span
+              ><b class="legend-note-title">{page.legendFlag}</b> {page.legendFlagNote}</span
             >
             <span class="legend-note legend-note-source"
-              ><b>{page.legendSource}</b> {page.legendSourceNote}</span
+              ><b class="legend-note-title">{page.legendSource}</b> {page.legendSourceNote}</span
             >
             <span class="legend-note legend-note-dates"
-              ><b>{page.legendDatesHeading}</b> {page.legendDatesNote}</span
+              ><b class="legend-note-title">{page.legendDatesHeading}</b>
+              {page.legendDatesNote}</span
             >
             <div aria-hidden="true" class="legend-card">
               <span class="legend-card-flag"
-                ><img alt="" data-page-src="{family.exampleFlag}" />{family.exampleState}</span
+                ><img
+                  alt=""
+                  class="legend-card-flag-picture"
+                  data-page-src="{family.exampleFlag}"
+                />{family.exampleState}</span
               >
               <span class="legend-card-initials">{page.legendCardInitials}</span>
               <i>{page.legendCardKinship}</i>
-              <b>{page.legendCardName}</b>
+              <b class="legend-card-name">{page.legendCardName}</b>
               <span>{page.legendCardSurname}</span>
               <span class="legend-card-years"
                 ><span class="fact-dot mixed"></span>{page.legendCardYears}</span
@@ -718,4 +736,4 @@
     <aside aria-live="polite" class="panel person-panel" data-element="person-panel" hidden></aside>
   </section>
 </main>
-<footer>{family.updateText}</footer>
+<footer class="page-footer">{family.updateText}</footer>

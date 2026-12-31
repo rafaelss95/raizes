@@ -117,7 +117,7 @@ function animateArrival(element: HTMLElement, place: LayoutPosition, origin: Lay
 
 function animateChange({ after, area, before, origin, shift }: CanopyChange): void {
   const world = worldElement();
-  world.querySelector('svg')?.animate([{ opacity: 0.4 }, { opacity: 1 }], moveTiming);
+  world.querySelector('.world-drawing')?.animate([{ opacity: 0.4 }, { opacity: 1 }], moveTiming);
   for (const element of world.querySelectorAll<HTMLElement>(
     '[data-id], [data-bud], [data-link-tag]',
   )) {
@@ -187,7 +187,7 @@ function drawCanopy(): CanopyLayout {
   world.classList.toggle('lines', isLinesView());
   const drawing = isLinesView() ? linesDrawingHtml(layout) : canopyDrawingHtml(layout);
   world.innerHTML = [
-    `<svg width="${worldWidth}" height="${worldHeight}" aria-hidden="true">${drawing}</svg>`,
+    `<svg class="world-drawing" width="${worldWidth}" height="${worldHeight}" aria-hidden="true">${drawing}</svg>`,
     placedPeople.map((placed) => cardHtml(placed)),
     vacancies.map((vacancy) => vacancyHtml(vacancy)),
     linkTagsHtml(layout),
