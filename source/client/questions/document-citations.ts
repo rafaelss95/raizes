@@ -19,33 +19,37 @@ const actingRoles = new Set<unknown>([
 ]);
 
 export function citationsOf(personId: string): ReadonlyArray<Citation> {
-  return family().documents.flatMap((document) => {
+  const documents = family().documents.filter(({ isClue }) => isClue !== true);
+  return documents.flatMap((document) => {
     const record: unknown = valueAt(document, 'record');
-    const [year] = yearsOf(document, record).toSorted((one, other) => other - one);
+    const years = yearsOf(document, record);
     return listAt(record, 'people').flatMap((cited) => {
       const match = valueAt(cited, 'match');
-      return year == null ||
+      return years.length === 0 ||
         valueAt(match, 'personId') !== personId ||
         valueAt(match, 'isProbable') === true
         ? []
-        : [citationFrom(cited, year)];
+        : [citationFrom(cited, years)];
     });
   });
 }
 
-function citationFrom(cited: unknown, year: number): Citation {
+function citationFrom(cited: unknown, years: ReadonlyArray<number>): Citation {
   const [age] = AGE_PATTERN.exec(String(valueAt(cited, 'age'))) ?? [];
   return {
     age: numberOrNull(age ?? ''),
+    firstYear: Math.min(...years),
     isDeceased: valueAt(cited, 'isDeceased') === true,
     isPresent: actingRoles.has(valueAt(cited, 'role')) && valueAt(cited, 'isDeceased') !== true,
+    lastYear: Math.max(...years),
     name: String(valueAt(cited, 'name')),
-    year,
   };
 }
 
 function yearsOf({ year }: FamilyDocument, record: unknown): ReadonlyArray<number> {
-  const dates = listAt(record, 'facts').map((fact) => valueAt(fact, 'date'));
+  const facts = listAt(record, 'facts');
+  const acts = facts.filter((fact) => valueAt(fact, 'kind') !== 'birth');
+  const dates = (acts.length === 0 ? facts : acts).map((fact) => valueAt(fact, 'date'));
   const texts = [dates, year].flat().filter((date) => typeof date === 'string');
   return texts.flatMap((date) =>
     (date.match(YEAR_PATTERN) ?? []).map((written) => numberFrom(written)),
@@ -54,8 +58,9 @@ function yearsOf({ year }: FamilyDocument, record: unknown): ReadonlyArray<numbe
 
 export type Citation = {
   age: number | null;
+  firstYear: number;
   isDeceased: boolean;
   isPresent: boolean;
+  lastYear: number;
   name: string;
-  year: number;
 };

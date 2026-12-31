@@ -7,6 +7,7 @@ import { RecordKind } from '#source/client/questions/record-kinds';
 import { questionFamily } from '#tests/support/question-family';
 import { sampleDocument } from '#tests/support/scene-family';
 
+const WEDDING_BIRTH_YEAR = 1890;
 const BIRTH_YEAR = 1888;
 const WIDOWHOOD_YEAR = 1920;
 const untold = { aliveIn: null, birthYears: [], deadBy: null };
@@ -63,6 +64,20 @@ test('ignores a paper that may be about someone else', () => {
     documentWith('', { isDeceased: true, role: 'father' }),
   ]);
   expect(lifeLimits('grandfather').deadBy).toBeNull();
+});
+
+test('takes the wedding, not a later note on the paper, as the time someone was alive', () => {
+  const wedding = documentWith('1930', { age: '40 anos', role: 'groom' });
+  const clue = documentWith('1950', { role: 'witness' });
+  show({}, [
+    { ...wedding, year: '1977' },
+    { ...clue, isClue: true },
+  ]);
+  expect(lifeLimits('grandfather')).toStrictEqual({
+    ...untold,
+    aliveIn: 1930,
+    birthYears: [WEDDING_BIRTH_YEAR],
+  });
 });
 
 test('knows that the partner of a widow has died', () => {

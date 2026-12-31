@@ -24,9 +24,12 @@ export function birthPeriod(id: string): Period | null {
   if (year != null) {
     return aroundYear(numberFrom(year));
   }
-  const [bornIn] = lifeLimits(id).birthYears;
-  if (bornIn != null) {
-    return aroundYear(bornIn);
+  const { birthYears } = lifeLimits(id);
+  if (birthYears.length > 0) {
+    return {
+      from: Math.min(...birthYears) - APPROXIMATE_YEARS,
+      to: Math.max(...birthYears) + APPROXIMATE_YEARS,
+    };
   }
   const children = childPeriods(id);
   if (children != null) {

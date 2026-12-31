@@ -12,9 +12,13 @@ export function lifeLimits(id: string): LifeLimits {
   const writtenYears = [baptism, birth, marriage].flatMap(
     (text) => exactYear(readFactDate(text)) ?? [],
   );
-  const deadYears = citations.flatMap(({ isDeceased, year }) => (isDeceased ? [year] : []));
-  const aliveYears = citations.flatMap(({ isPresent, year }) => (isPresent ? [year] : []));
-  const birthYears = citations.flatMap(({ age, year }) => (age == null ? [] : [year - age]));
+  const deadYears = citations.flatMap(({ isDeceased, lastYear }) => (isDeceased ? [lastYear] : []));
+  const aliveYears = citations.flatMap(({ isPresent, firstYear }) =>
+    isPresent ? [firstYear] : [],
+  );
+  const birthYears = citations.flatMap(({ age, firstYear }) =>
+    age == null ? [] : [firstYear - age],
+  );
   const indexedYears = sources.flatMap((text) => limitTexts.indexedDeath(text, name) ?? []);
   const deadBy = [
     deadYears,
