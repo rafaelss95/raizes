@@ -104,6 +104,11 @@
   font-size: var(--font-size-13-5);
 }
 
+.document-end .text-sentence[data-places] {
+  text-decoration: underline dotted var(--amber) 0.0625rem;
+  text-underline-offset: 0.25rem;
+}
+
 .document-end p {
   font-size: var(--font-size-15-5);
   line-height: var(--line-height-1-5);
@@ -174,6 +179,8 @@
 }
 
 .document-text {
+  --found-word-fill: var(--gold);
+  --found-word-ink: var(--pine);
   flex: 1;
   mask-image: linear-gradient(transparent, var(--black) 1.375rem, var(--black) calc(100% - 1.375rem), transparent);
   min-height: 0;
@@ -195,6 +202,10 @@
   }
 }
 
+.document-today {
+  padding-bottom: var(--space-14);
+}
+
 .document:not(.finished) .document-end {
   opacity: 0;
   transform: translateY(0.625rem);
@@ -203,6 +214,12 @@
 
 .document:not([hidden]) {
   display: grid;
+}
+
+.marked.marked {
+  --line-opacity: 1;
+  background-color: var(--gold-28);
+  border-radius: var(--radius-3);
 }
 
 .old-line {
@@ -235,8 +252,73 @@
   }
 }
 
-.old-line:not(.line-read, .reading) {
+.old-line:not(.line-read, .reading, .marked) {
   --line-opacity: 0.34;
+}
+
+.old-word {
+  color: var(--cream);
+  display: inline;
+  font-weight: 600;
+}
+
+.old-word-meaning {
+  display: inline;
+}
+
+.old-word::after {
+  content: ': ';
+}
+
+.old-words {
+  color: var(--sand);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-5);
+  padding-top: var(--space-12);
+}
+
+.old-words-list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.old-words-title {
+  color: var(--sand-dim);
+  font-size: var(--font-size-13-5);
+  font-weight: 600;
+  padding-bottom: var(--space-4);
+}
+
+.partial-note {
+  color: var(--sand-dim);
+  font-size: var(--font-size-13-5);
+  font-style: italic;
+  padding-bottom: var(--space-14);
+}
+
+.place-hint {
+  align-items: center;
+  color: var(--sand);
+  display: flex;
+  flex: 1;
+  font-size: var(--font-size-13-5);
+  gap: var(--space-8);
+  line-height: var(--line-height-1-4);
+}
+
+.place-hint-icon {
+  fill: none;
+  flex: none;
+  height: 1.375rem;
+  stroke: var(--amber);
+  stroke-linecap: round;
+  stroke-width: 2;
+  width: 1.375rem;
+}
+
+.pointed.pointed {
+  --line-opacity: 1;
+  background-color: var(--gold-16);
 }
 
 .read-aloud.read-aloud {
@@ -341,23 +423,87 @@
   padding: 0 var(--space-18);
 }
 
-.summary-sentence {
-  @media (prefers-reduced-motion: no-preference) {
-    transition: background-color var(--duration-300) ease;
-  }
-}
-
 .text-heading {
   align-items: center;
+  gap: var(--space-8);
   justify-content: space-between;
+  padding-top: var(--space-8);
 }
 
 .text-heading:not([hidden]) {
   display: flex;
 }
 
-.text-tools {
+.text-name:not([hidden]) {
+  padding-bottom: var(--space-4);
+}
+
+.text-sentence {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color var(--duration-300) ease;
+  }
+}
+
+.text-sentence[data-places] {
+  cursor: pointer;
+}
+
+.text-sentence[data-places]:active {
+  filter: brightness(0.92);
+}
+
+.text-sentence[data-places]:hover {
+  @media (hover: hover) {
+    background-color: var(--gold-16);
+  }
+}
+
+.text-tab {
+  background-color: var(--text-tab-fill, transparent);
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--text-tab-ink, var(--sand));
+  cursor: pointer;
+  flex: 1;
+  font-size: var(--font-size-14);
+  font-weight: 600;
+  min-height: 2.5rem;
+  padding: 0 var(--space-8);
+  text-align: center;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color var(--duration-200) ease, color var(--duration-200) ease;
+  }
+}
+
+.text-tab:active {
+  filter: brightness(0.92);
+}
+
+.text-tab[aria-pressed='true'] {
+  --text-tab-fill: var(--gold);
+  --text-tab-ink: var(--pine);
+}
+
+.text-tabs {
+  background-color: var(--ink);
+  border: 0.0625rem solid var(--umber);
+  border-radius: var(--radius-pill);
+  padding: var(--space-3);
+}
+
+.text-tabs:not([hidden]) {
   display: flex;
+}
+
+.text-tools:not([hidden]) {
+  display: flex;
+}
+
+.today-sentences {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-17);
+  line-height: var(--line-height-1-62);
 }
 
 .voice-hint {

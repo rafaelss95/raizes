@@ -7,18 +7,18 @@
   z-index: var(--layer-journey);
 }
 
-.journey canvas {
+.journey-canvas {
   display: block;
   height: 100%;
   touch-action: none;
   width: 100%;
 }
 
-.journey canvas:active {
+.journey-canvas:active {
   cursor: grabbing;
 }
 
-.journey canvas:not(:active) {
+.journey-canvas:not(:active) {
   cursor: grab;
 }
 
@@ -28,6 +28,76 @@
   gap: var(--space-2) var(--space-6);
   justify-content: center;
   padding: var(--space-2) var(--space-3) 0;
+}
+
+.journey-person {
+  align-items: center;
+  background-color: var(--journey-person-fill, transparent);
+  border: 0;
+  border-radius: var(--radius-12);
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  font-size: var(--font-size-14-5);
+  gap: var(--space-4);
+  min-width: 3.875rem;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  transition: background-color var(--duration-180) ease;
+}
+
+.journey-person:active {
+  transform: scale(0.97);
+}
+
+.journey-person:hover {
+  @media (hover: hover) {
+    --journey-person-fill: var(--cream-12);
+  }
+}
+
+.journey-place {
+  align-items: center;
+  background-color: var(--place-hover-fill, var(--place-fill, var(--cream-8)));
+  border: 0.0625rem solid var(--place-hover-border, var(--place-border, var(--cream-26)));
+  border-radius: var(--radius-pill);
+  color: var(--place-ink, var(--cream));
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font: 500 var(--font-size-14)/1 var(--font-system);
+  gap: var(--space-7);
+  min-height: 2.75rem;
+  padding: 0 var(--space-15);
+  transition: background-color var(--duration-200) ease, border-color var(--duration-200) ease, color var(--duration-200) ease;
+}
+
+.journey-place-count {
+  font-size: var(--font-size-12-5);
+  opacity: 0.72;
+}
+
+.journey-place:active {
+  transform: scale(0.97);
+}
+
+.journey-place:hover:not([aria-pressed='true']) {
+  @media (hover: hover) {
+    --place-hover-border: var(--cream-60);
+    --place-hover-fill: var(--cream-18);
+  }
+}
+
+.journey-place[aria-pressed='true'] {
+  --place-border: var(--gold);
+  --place-fill: var(--gold);
+  --place-ink: var(--pine);
+}
+
+.journey-place[aria-pressed='true']:hover {
+  @media (hover: hover) {
+    --place-hover-fill: var(--gold-light);
+  }
 }
 
 .journey-places {
@@ -49,50 +119,6 @@
 
 .journey-places .tell-place {
   border-style: dashed;
-}
-
-.journey-places button {
-  align-items: center;
-  background-color: var(--place-hover-fill, var(--place-fill, var(--cream-8)));
-  border: 0.0625rem solid var(--place-hover-border, var(--place-border, var(--cream-26)));
-  border-radius: var(--radius-pill);
-  color: var(--place-ink, var(--cream));
-  cursor: pointer;
-  display: inline-flex;
-  flex: none;
-  font: 500 var(--font-size-14)/1 var(--font-system);
-  gap: var(--space-7);
-  min-height: 2.75rem;
-  padding: 0 var(--space-15);
-  transition: background-color var(--duration-200) ease, border-color var(--duration-200) ease, color var(--duration-200) ease;
-}
-
-.journey-places button:active {
-  transform: scale(0.97);
-}
-
-.journey-places button:hover:not([aria-pressed='true']) {
-  @media (hover: hover) {
-    --place-hover-border: var(--cream-60);
-    --place-hover-fill: var(--cream-18);
-  }
-}
-
-.journey-places button[aria-pressed='true'] {
-  --place-border: var(--gold);
-  --place-fill: var(--gold);
-  --place-ink: var(--pine);
-}
-
-.journey-places button[aria-pressed='true']:hover {
-  @media (hover: hover) {
-    --place-hover-fill: var(--gold-light);
-  }
-}
-
-.journey-places small {
-  font-size: var(--font-size-12-5);
-  opacity: 0.72;
 }
 
 .journey-places::-webkit-scrollbar {
@@ -128,32 +154,6 @@
   font-size: var(--font-size-13);
   height: 2.375rem;
   width: 2.375rem;
-}
-
-.journey-sentence button {
-  align-items: center;
-  background-color: var(--journey-person-fill, transparent);
-  border: 0;
-  border-radius: var(--radius-12);
-  color: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  flex-direction: column;
-  font-size: var(--font-size-14-5);
-  gap: var(--space-4);
-  min-width: 3.875rem;
-  padding: var(--space-4) var(--space-4) var(--space-6);
-  transition: background-color var(--duration-180) ease;
-}
-
-.journey-sentence button:active {
-  transform: scale(0.97);
-}
-
-.journey-sentence button:hover {
-  @media (hover: hover) {
-    --journey-person-fill: var(--cream-12);
-  }
 }
 
 .journey-skip {

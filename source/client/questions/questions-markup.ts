@@ -29,6 +29,10 @@ const EXAMPLE_SHEET = 56;
 const MAXIMUM_NOTE_LENGTH = 500;
 const SEE_QUESTIONS_ACTION = `<button class="button" data-tab="${QuestionTab.OPEN}" type="button">${questionsTexts.seeQuestions}</button>`;
 
+export function backButtonHtml(title: string): string {
+  return `<button class="suggestions-back" data-back type="button">${BACK_ICON}${title}</button>`;
+}
+
 export function findFormHtml(): string {
   return `<form class="sheet-foot" data-element="find-form" novalidate><label class="file-choice">${CLIP_ICON}<span data-element="find-file-names">${questionsTexts.attach}</span><input accept="image/*,application/pdf" data-element="find-files" multiple type="file" /></label><label for="find-note">${questionsTexts.noteLabel}</label><textarea aria-describedby="find-hint" class="ui-textarea" data-element="find-note" id="find-note" maxlength="${String(MAXIMUM_NOTE_LENGTH)}" placeholder="${questionsTexts.noteExample(EXAMPLE_BOOK, EXAMPLE_SHEET)}"></textarea><p aria-live="polite" class="hint" data-element="find-hint" id="find-hint">${questionsTexts.findHint}</p><button class="button" data-cancel type="button">${questionsTexts.cancel}</button><button class="button primary" data-element="find-send" type="submit">${questionsTexts.send}</button></form>`;
 }
@@ -71,7 +75,9 @@ export function questionHtml(question: Question): string {
         ? ''
         : `<div>${hypotheses.map((hypothesis) => hypothesisHtml(hypothesis)).join('')}</div><p class="hint">${questionsTexts.hypothesesHint}</p>`,
     ),
-    personId == null ? '' : sectionHtml(questionsTexts.where, routesHtml(question)),
+    personId == null
+      ? ''
+      : sectionHtml(questionsTexts.where, routesHtml(question, person?.searchHint)),
     sectionHtml(questionsTexts.notes, textListHtml(person?.notes ?? [])),
     sectionHtml(questionsTexts.consulted, textListHtml(documents)),
     '<div data-element="question-private"></div>',
@@ -131,10 +137,6 @@ export function questionTabsHtml(chosen: QuestionTab, counts: Record<QuestionTab
       `<button aria-pressed="${String(tab === chosen)}" data-tab="${tab}" type="button">${texts[tab]} ${String(counts[tab])}${marks[tab]}</button>`,
   );
   return `<div aria-label="${questionsTexts.tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>`;
-}
-
-export function questionTitleHtml(): string {
-  return `<button class="suggestions-back" data-back type="button">${BACK_ICON}${questionsTexts.title}</button>`;
 }
 
 export function privateHtml(question: Question, finds: ReadonlyArray<Find>): string {
@@ -211,15 +213,17 @@ function rowHtml(question: Question, status: string): string {
   return `<li><button class="suggestion-row" data-question-id="${escapedHtml(id)}" type="button"><span aria-hidden="true" class="question-letters" style="--color:${color}">${person == null ? '?' : escapedHtml(initials(person.name))}</span><span><b>${escapedHtml(title)}</b>${small}${status}</span></button></li>`;
 }
 
-function routesHtml(question: Question): string {
+function routesHtml(question: Question, searchHint: string | undefined): string {
+  const hint = searchHint == null ? '' : `<p>${escapedHtml(searchHint)}</p>`;
   const routes = question.routes.map((route) => {
     const { collections, reason, title, where } = routeText(route);
     const shelf = collections.length === 0 ? '' : `<p>${escapedHtml(collections)}</p>`;
     return `<li><b>${escapedHtml(title)}</b><p>${escapedHtml(where)}</p>${shelf}<p class="hint">${reason}</p></li>`;
   });
-  return routes.length === 0
-    ? `<p class="hint">${questionsTexts.withoutClue}</p>`
-    : `<ul class="question-routes">${routes.join('')}</ul><p class="hint">${questionsTexts.whereHint}</p>`;
+  if (routes.length === 0) {
+    return hint.length > 0 ? hint : `<p class="hint">${questionsTexts.withoutClue}</p>`;
+  }
+  return `${hint}<ul class="question-routes">${routes.join('')}</ul><p class="hint">${questionsTexts.whereHint}</p>`;
 }
 
 function rowsHtml(questions: ReadonlyArray<Question>): string {

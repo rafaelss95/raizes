@@ -61,6 +61,12 @@ export async function blockEmail(email: string): Promise<string | null> {
   return failure;
 }
 
+export async function cancelCalendarLink(email: string): Promise<string | null> {
+  const options = jsonOptions('PATCH', { hasCalendarLink: false });
+  const { failure } = await callApi(emailPath(email), options);
+  return failure;
+}
+
 export async function changeAccess(email: string, access: SentTerm): Promise<TermAnswer> {
   const { body, failure } = await callApi(emailPath(email), jsonOptions('PATCH', access));
   return { expiresAt: textOrNull(valueAt(body, 'expiresAt')), failure };
@@ -89,6 +95,7 @@ function accessEmails(entry: unknown): ReadonlyArray<AccessEmail> {
           addedBy: textOrNull(valueAt(entry, 'addedBy')),
           email,
           expiresAt: textOrNull(valueAt(entry, 'expiresAt')),
+          hasCalendarLink: valueAt(entry, 'hasCalendarLink') === true,
           id: textOrNull(valueAt(entry, 'id')) ?? '',
           isAdministrator: valueAt(entry, 'isAdministrator') === true,
           isOnline: valueAt(entry, 'isOnline') === true,
@@ -110,6 +117,7 @@ export type AccessEmail = {
   addedBy: string | null;
   email: string;
   expiresAt: string | null;
+  hasCalendarLink: boolean;
   id: string;
   isAdministrator: boolean;
   isOnline: boolean;

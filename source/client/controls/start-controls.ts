@@ -3,6 +3,7 @@ import { startFileLinks } from '#source/client/app/file-links';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { startArchive } from '#source/client/archive/archive-dialog';
+import { openAppearance, startAppearance } from '#source/client/controls/appearance-window';
 import { startDrawerSpace } from '#source/client/controls/drawer-space';
 import { startFilterSelects, syncFilterSelects } from '#source/client/controls/filter-selects';
 import { updateFiltersBadge } from '#source/client/controls/filters-badge';
@@ -31,7 +32,6 @@ import {
   startSelects,
   syncSelects,
 } from '#source/client/controls/select-menu';
-import { startTheme } from '#source/client/controls/theme';
 import { startHeaderSize, startTopSearch } from '#source/client/controls/top-search';
 import { startTreeGestures, startViewResize } from '#source/client/controls/tree-gestures';
 import {
@@ -70,6 +70,7 @@ function registerControlActions(): void {
     confirmDiscard,
     enhanceSelect,
     focusSenderName,
+    openAppearance,
     openListDialog,
     openStartPicker,
     openSuggestion,
@@ -87,7 +88,7 @@ function registerControlActions(): void {
 
 function startFilters(): void {
   startFilterFields();
-  startTheme();
+  startAppearance();
   startViewResize();
   startLegendFilters();
   startFilterSelects();

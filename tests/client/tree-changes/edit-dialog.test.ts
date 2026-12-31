@@ -5,6 +5,7 @@ import { startDiscardConfirmation } from '#source/client/dialogs/discard-confirm
 import { family, findPerson } from '#source/client/family/family-store';
 import { Proof, Sex } from '#source/client/family/family-types';
 import { startSuggestions } from '#source/client/suggestions/suggestions-dialog';
+import { godparentTexts } from '#source/client/texts/godparent-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { startEdit } from '#source/client/tree-changes/edit-dialog';
 import { exampleDates } from '#source/client/tree-changes/written-date';
@@ -127,7 +128,7 @@ test('asks why the parents are probable, and drops the reason when a proof enter
   write('edit-doubt-reason', 'Só um indício');
   write('edit-doubt-missing', 'o batismo');
   await send();
-  const note = 'Os pais são prováveis. Só um indício. Falta: o batismo.';
+  const note = 'Os pais são prováveis. Só um indício. Falta o batismo.';
   expect(findPerson('father')).toMatchObject({ notes: [note], parentageProof: Proof.PROBABLE });
   pageAction('openEdit')('father');
   await settledAnswers();
@@ -328,4 +329,26 @@ test('discards a hypothesis without opening the person', async () => {
   await settledAnswers();
   expect(family().hypotheses.map(({ id }) => id)).toStrictEqual(['outside']);
   expect(controlOf('edit-modal').hidden).toBe(true);
+});
+
+test('chooses a godparent of the tree, and writes the name of another', async () => {
+  await open('grandfather');
+  const slot = controlOf('edit-godparent-2-name').closest('[data-godparent]');
+  expect(slot?.hidden).toBe(true);
+  choose('edit-godparent-1', 'aunt');
+  choose('edit-godparent-2', 'outside-tree');
+  expect(slot?.hidden).toBe(false);
+  await send();
+  expect(statusText()).toBe(godparentTexts.nameMissing);
+  write('edit-godparent-2-name', 'Rui Porto');
+  await send();
+  const godparents = [{ personId: 'aunt' }, { name: 'Rui Porto' }];
+  expect(findPerson('grandfather')?.godparents).toStrictEqual(godparents);
+  pageAction('openEdit')('grandfather');
+  await settledAnswers();
+  await send();
+  expect(statusText()).toBe(treeChangesTexts.withoutChanges);
+  choose('edit-godparent-1', '');
+  await send();
+  expect(findPerson('grandfather')?.godparents).toStrictEqual([{ name: 'Rui Porto' }]);
 });

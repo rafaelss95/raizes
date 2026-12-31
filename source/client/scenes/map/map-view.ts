@@ -107,7 +107,7 @@ function chooseGroup({ placeIds }: PlaceGroup): void {
 }
 
 function choiceHtml(value: string, text: string): string {
-  return `<button aria-pressed="false" data-choice="${escapedHtml(value)}" type="button">${escapedHtml(text)}</button>`;
+  return `<button aria-pressed="false" class="map-choice" data-choice="${escapedHtml(value)}" type="button">${escapedHtml(text)}</button>`;
 }
 
 function chosenValue({ target }: Event, name: string): string | null {

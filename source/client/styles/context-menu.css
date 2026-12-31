@@ -5,29 +5,14 @@
   z-index: var(--layer-context-menu);
 }
 
-.context-menu .menu-item span {
+.context-menu .menu-item .menu-item-label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.context-menu-list {
-  background-color: var(--surface);
-  border: 0.0625rem solid var(--border);
-  border-radius: var(--radius-14);
-  box-shadow: 0 0.75rem 2.25rem var(--black-32);
-  color: var(--text);
-  max-height: calc(100dvh - 1.25rem);
-  outline: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: var(--space-6);
-  position: absolute;
-  width: min(16.5rem, calc(100vw - 1.25rem));
-}
-
-.context-menu-list header {
+.context-menu-head {
   display: block;
   padding-bottom: calc(var(--space-16) + 0.0625rem);
   padding-top: var(--space-8);
@@ -44,13 +29,28 @@
   }
 }
 
-.context-menu-list header::after {
+.context-menu-head::after {
   border-bottom: 0.0625rem solid var(--border-soft);
   bottom: 0.375rem;
   content: '';
   left: 0;
   position: absolute;
   right: 0;
+}
+
+.context-menu-list {
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-14);
+  box-shadow: 0 0.75rem 2.25rem var(--black-32);
+  color: var(--text);
+  max-height: calc(100dvh - 1.25rem);
+  outline: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-6);
+  position: absolute;
+  width: min(16.5rem, calc(100vw - 1.25rem));
 }
 
 .context-menu-name {

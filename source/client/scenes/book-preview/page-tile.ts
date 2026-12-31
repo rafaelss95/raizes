@@ -29,6 +29,7 @@ export class PageTile {
       height: Math.round(tilePage.height * scale),
       width: Math.round(tilePage.width * scale),
     });
+    this.art.className = 'page-tile-sheet';
     this.sample = sample;
     const { element } = this;
     Object.assign(element, { className: 'page-tile', type: 'button' });
@@ -45,7 +46,7 @@ export class PageTile {
   }
 
   cover(sheet: HTMLCanvasElement, duration: number): void {
-    sheet.classList.add('page-tile-cover');
+    sheet.classList.add('page-tile-cover', 'page-tile-sheet');
     this.#cover = sheet;
     this.element.append(sheet);
     if (!isMotionReduced()) {

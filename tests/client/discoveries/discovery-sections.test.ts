@@ -9,7 +9,7 @@ import { DiscoveryTopic, Proof } from '#source/client/family/family-types';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { discoveryFamilyWith, discoveryOf, youngestRemark } from '#tests/support/discovery-family';
 
-const { crimeAbsence, records } = discoveriesTexts;
+const { crimeAbsence, records, topics } = discoveriesTexts;
 const bookLives = new Map([['founder', { birthProof: Proof.BOOK }]]);
 
 function cardsIn(tab: DiscoveryTab, changes: Partial<Family> = {}): ReadonlyArray<DiscoveryCard> {
@@ -91,24 +91,43 @@ test('counts the people of each city', () => {
   expect(recordNamed(records.cities)?.title).toBe('Vila');
 });
 
+function crimeTitles(changes: Partial<Family> = {}): ReadonlyArray<string> {
+  setFamily(discoveryFamilyWith(changes));
+  setViewer(null);
+  const crimes = discoverySections(DiscoveryTab.CASES).find(
+    ({ title }) => title === topics[DiscoveryTopic.CRIME],
+  );
+  return crimes?.cards.map(({ title }) => title) ?? [];
+}
+
 test('says that there is no crime until one is documented', () => {
-  expect(cardsIn(DiscoveryTab.CASES).map(({ title }) => title)).toStrictEqual([crimeAbsence.title]);
+  expect(crimeTitles()).toStrictEqual([crimeAbsence.title]);
   const discoveries = [discoveryOf(DiscoveryTopic.CRIME, { documentIds: ['list'] })];
-  expect(cardsIn(DiscoveryTab.CASES, { discoveries }).map(({ title }) => title)).toStrictEqual([
-    'Title of crime',
-  ]);
-  expect(cardsIn(DiscoveryTab.CASES, { isGuest: true })).toStrictEqual([]);
+  expect(crimeTitles({ discoveries })).toStrictEqual(['Title of crime']);
+  expect(crimeTitles({ isGuest: true })).toStrictEqual([]);
 });
 
+function workWarnings(
+  viewerId: string | null,
+  personIds: ReadonlyArray<string>,
+): ReadonlyArray<string> | undefined {
+  setFamily(
+    discoveryFamilyWith({ discoveries: [discoveryOf(DiscoveryTopic.WORK, { personIds })] }),
+  );
+  setViewer(viewerId);
+  const cards = discoverySections(DiscoveryTab.WORK).flatMap((section) => section.cards);
+  return cards.find(({ title }) => title === 'Title of work')?.warnings;
+}
+
 test('warns about a kinship without proof', () => {
-  const discoveries = [discoveryOf(DiscoveryTopic.WORK)];
-  setFamily(discoveryFamilyWith({ discoveries }));
-  setViewer('son');
-  const [section] = discoverySections(DiscoveryTab.CASES);
-  expect(section?.cards.map(({ warnings }) => warnings)).toStrictEqual([
-    [discoveriesTexts.weakKinshipWithViewer],
-  ]);
-  expect(cardsIn(DiscoveryTab.CASES, { discoveries }).at(0)?.warnings).toStrictEqual([
-    discoveriesTexts.weakKinship,
-  ]);
+  const { weakKinship, weakKinshipWithViewer } = discoveriesTexts;
+  expect(workWarnings('son', ['founder'])).toStrictEqual([weakKinshipWithViewer]);
+  expect(workWarnings(null, ['founder'])).toStrictEqual([weakKinship]);
+});
+
+test('names who has a kinship without proof when the others have it', () => {
+  const { weakKinshipOf, weakKinshipWithViewerOf } = discoveriesTexts;
+  const personIds = ['founder', 'son'];
+  expect(workWarnings('son', personIds)).toStrictEqual([weakKinshipWithViewerOf('Abel Lago')]);
+  expect(workWarnings(null, personIds)).toStrictEqual([weakKinshipOf('Abel Lago')]);
 });

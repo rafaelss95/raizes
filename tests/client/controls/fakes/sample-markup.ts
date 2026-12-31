@@ -1,5 +1,5 @@
 export const SAMPLE_MARKUP = `
-<header>
+<header data-element="page-header">
   <button data-element="search-trigger"><kbd data-element="search-shortcut"></kbd></button>
   <button data-element="search-button"></button>
   <div data-element="bell">
@@ -14,10 +14,10 @@ export const SAMPLE_MARKUP = `
       </div>
     </div>
   </div>
-  <button data-element="theme-button"></button>
   <button data-element="filters-button"><span data-element="filters-badge" hidden></span></button>
   <button data-element="menu-button" class="news"></button>
   <nav data-element="menu"><div data-element="menu-list"></div>
+    <button class="menu-item" data-opens="appearance"></button>
     <button class="menu-item" data-opens="dates"></button>
     <button class="menu-item" data-opens="discoveries"></button>
     <button class="menu-item" data-opens="stories"></button>
@@ -89,12 +89,14 @@ export const SAMPLE_MARKUP = `
 <div data-element="search-modal" hidden>
   <input data-element="search"/><button data-element="search-clear" hidden></button>
   <button data-element="search-close" data-dismiss></button>
-  <div data-element="search-results"></div>
+  <div data-element="search-jumps" hidden><button data-element="search-jump-people"></button><button data-element="search-jump-documents"></button></div>
+  <div data-element="search-results"><div data-element="search-people"></div><div data-element="search-documents"></div></div>
 </div>
 <div data-element="document" hidden></div>
 <div data-element="dates-modal" hidden></div>
 <div data-element="discoveries-modal" hidden></div>
 <div data-element="stories-modal" hidden></div>
+<div data-element="calendar-modal" hidden></div>
 <div data-element="export-modal" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>
   <div data-element="suggestion-box" class="suggestion-box">
@@ -141,6 +143,17 @@ export const SAMPLE_MARKUP = `
 <div data-element="confirm-modal" class="suggestion-modal" hidden>
   <button data-element="confirm-keep"></button><button data-element="confirm-discard"></button>
 </div>
+<div data-element="appearance-modal" class="suggestion-modal" hidden>
+  <button data-element="appearance-close" data-dismiss></button>
+  <div class="dialog-body">
+    <button data-element="theme-device"></button>
+    <button data-element="theme-light"></button>
+    <button data-element="theme-dark"></button>
+    <button data-element="text-size-normal"></button>
+    <button data-element="text-size-large"></button>
+    <button data-element="text-size-largest"></button>
+  </div>
+</div>
 <div data-element="start-modal" hidden>
   <p data-element="start-text"></p><div data-element="start-viewer"><p data-element="start-viewer-text"></p><button data-element="start-correction"></button></div><input data-element="start-search"/><div data-element="start-list"></div>
   <button data-element="start-dismiss" data-dismiss></button>
@@ -165,10 +178,20 @@ export const SAMPLE_MARKUP = `
   <div data-element="edit-body" class="dialog-body"></div>
   <div data-element="edit-foot"></div>
 </div>
+<div data-element="backups-modal" class="suggestion-modal" hidden>
+  <button data-element="backups-close" data-dismiss></button>
+  <span data-element="backups-badge"></span>
+  <div data-element="backups-body" class="dialog-body"></div>
+</div>
 <div data-element="history-modal" class="suggestion-modal" hidden>
   <button data-element="history-close" data-dismiss></button>
   <div data-element="history-body" class="dialog-body"></div>
 </div>
+<div data-element="failures-modal" class="suggestion-modal" hidden>
+  <button data-element="failures-close" data-dismiss></button>
+  <div data-element="failures-body" class="dialog-body"></div>
+</div>
+<div data-element="start-failure" hidden></div>
 <div data-element="people-modal" class="suggestion-modal" hidden></div>
 <div data-element="photo-modal" class="suggestion-modal" hidden></div>
 <div data-element="questions-modal" class="suggestion-modal" hidden>

@@ -1,11 +1,15 @@
+import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { Administrator } from '#source/infrastructure/administrators';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import type { StoredSuggestion } from '#source/infrastructure/stored-suggestions';
 import type { SuggestionEvent } from '#source/infrastructure/suggestion-events';
 import { reachesSuggestion } from '#source/infrastructure/administrators';
+import { lateCopyDay } from '#source/infrastructure/backups/late-copy';
+import { isOwner } from '#source/infrastructure/owners';
 import { readNotificationIds } from '#source/infrastructure/read-notifications';
 import { successResponse } from '#source/infrastructure/responses';
+import { storedFailures } from '#source/infrastructure/stored-failures';
 import { isSentBy, storedSuggestions } from '#source/infrastructure/stored-suggestions';
 import {
   NotificationKind,
@@ -14,6 +18,7 @@ import {
 } from '#source/infrastructure/wire-format';
 
 const MAXIMUM_NOTIFICATION_COUNT = 300;
+const MOMENT_BASE_NUMBER = 36;
 const kindsForAdministrator = {
   [SuggestionEventKind.ADDED]: null,
   [SuggestionEventKind.APPROVED]: null,
@@ -36,11 +41,17 @@ export async function listNotifications(
   email: string,
   administrator: Administrator | null,
 ): Promise<Response> {
-  const [suggestions, readIds] = await Promise.all([
+  const [suggestions, readIds, lateDay, failures] = await Promise.all([
     storedSuggestions(environment),
     readNotificationIds(environment, email),
+    administrator?.isOwner === true ? lateCopyDay(environment, new Date()) : null,
+    failureNotifications(environment, email),
   ]);
-  const notifications = notificationsFor(suggestions, email, administrator);
+  const notifications = [
+    lateDay == null ? [] : [backupNotification(lateDay)],
+    failures,
+    notificationsFor(suggestions, email, administrator),
+  ].flat();
   return successResponse({ notifications, now: new Date().toISOString(), readIds: [...readIds] });
 }
 
@@ -55,9 +66,40 @@ export function notificationsFor(
     .slice(0, MAXIMUM_NOTIFICATION_COUNT);
 }
 
+function backupNotification(day: string): StoredNotification {
+  return {
+    authorName: '',
+    createdAt: `${day}T12:00:00.000Z`,
+    id: `backup-${day}`,
+    kind: NotificationKind.BACKUP,
+    message: '',
+    subject: '',
+    suggestionId: '',
+  };
+}
+
 function eventKindOrNull({ kind }: SuggestionEvent, visitor: Visitor): NotificationKind | null {
   const forAdministrator = visitor.isAdministrator ? kindsForAdministrator[kind] : null;
   return forAdministrator ?? (visitor.isSender ? kindsForSender[kind] : null);
+}
+
+async function failureNotifications(
+  environment: Environment,
+  email: string,
+): Promise<ReadonlyArray<StoredNotification>> {
+  if (!isOwner(environment, email)) {
+    return [];
+  }
+  const failures = await storedFailures(environment);
+  return failures.map(({ device, firstAt, id, screen }) => ({
+    authorName: '',
+    createdAt: firstAt,
+    id: `failure-${id}-${(instantOrNull(firstAt)?.getTime() ?? 0).toString(MOMENT_BASE_NUMBER)}`,
+    kind: NotificationKind.FAILURE,
+    message: device,
+    subject: screen,
+    suggestionId: '',
+  }));
 }
 
 function notificationsOf(

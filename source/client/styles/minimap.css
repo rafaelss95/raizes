@@ -26,22 +26,16 @@
   }
 }
 
-.minimap rect[data-family-side='father'] {
+.minimap-card[data-family-side='father'] {
   fill: var(--father-side);
 }
 
-.minimap rect[data-family-side='mother'] {
+.minimap-card[data-family-side='mother'] {
   fill: var(--mother-side);
 }
 
-.minimap rect[data-family-side='root'] {
+.minimap-card[data-family-side='root'] {
   fill: var(--text-soft);
-}
-
-.minimap svg {
-  display: block;
-  height: 100%;
-  width: 100%;
 }
 
 .minimap-frame {
@@ -59,6 +53,12 @@
   @media (prefers-reduced-motion: no-preference) {
     transition: height var(--duration-300) var(--ease-smooth), transform var(--duration-300) var(--ease-smooth), width var(--duration-300) var(--ease-smooth);
   }
+}
+
+.minimap-tree {
+  display: block;
+  height: 100%;
+  width: 100%;
 }
 
 .minimap-trunk {

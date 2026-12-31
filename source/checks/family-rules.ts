@@ -1,7 +1,9 @@
 import type { Family, Person } from '#source/client/family/family-types';
 import { discoveryProblems } from '#source/checks/discovery-rules';
+import { sourceProblems } from '#source/checks/source-rules';
 import { Proof } from '#source/client/family/family-types';
 import { unknownTokens } from '#source/client/family/person-tokens';
+import { plainHtml } from '#source/client/page/plain-html';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { notesTexts } from '#source/client/texts/notes-texts';
 
@@ -9,7 +11,7 @@ const MARK_PATTERN = /[^\p{L}]+$/u;
 
 export function familyProblems(family: Family): ReadonlyArray<string> {
   const unknown = unknownTokens(family).map(
-    () => 'The family data names a person who is not in the tree',
+    () => 'The family data names a person or a document that does not exist',
   );
   const givenNames = new Set(family.people.map(({ name }) => firstWord(name)));
   const unexplained = family.people.flatMap((person, index) => {
@@ -22,7 +24,13 @@ export function familyProblems(family: Family): ReadonlyArray<string> {
       repeatsKinship(person, givenNames) ? `${place} has a note that repeats a kinship` : [],
     ].flat();
   });
-  return [unknown, unexplained, discoveryProblems(family)].flat();
+  return [
+    unknown,
+    unexplained,
+    labeledTexts(family),
+    discoveryProblems(family),
+    sourceProblems(family),
+  ].flat();
 }
 
 function hasStrangeParent({ familyParent, father, mother }: Person): boolean {
@@ -51,6 +59,34 @@ function hasUnexplainedSibling({ notes, siblingProof }: Person): boolean {
 function firstWord(text: string): string {
   const [word = ''] = text.split(' ');
   return word;
+}
+
+function labeledTexts({
+  discoveries = [],
+  documents,
+  hypotheses,
+  people,
+}: Family): ReadonlyArray<string> {
+  const texts = {
+    discovery: discoveries.map(({ account = '', text, warning = '' }) => [account, text, warning]),
+    document: documents.map(({ modernText }) => [modernText]),
+    hypothesis: hypotheses.map(({ bodyHtml }) => [plainHtml(bodyHtml)]),
+    person: people.map(({ notes, places = [], relationships, searchHint = '' }) =>
+      [
+        notes,
+        places.map(({ reason = '' }) => reason),
+        relationships.map(({ note = '' }) => note),
+        searchHint,
+      ].flat(),
+    ),
+  };
+  return Object.entries(texts).flatMap(([subject, all]) =>
+    all.flatMap((written, index) =>
+      written.some((text) => notesTexts.hasLabel(text))
+        ? [`The ${subject} ${String(index + 1)} of the family data has a text with a label`]
+        : [],
+    ),
+  );
 }
 
 function repeatsKinship({ notes }: Person, givenNames: ReadonlySet<string>): boolean {

@@ -24,6 +24,7 @@ import { kinshipPath } from '#source/client/kinship-dialog/kinship-path';
 import { copiedKinship } from '#source/client/kinship-dialog/kinship-sentence';
 import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { textScale } from '#source/client/page/text-scale';
 import { kinshipDialogCopy } from '#source/client/texts/kinship-dialog-texts';
 
 const SIDE_PADDING_IN_PIXELS = 32;
@@ -256,7 +257,11 @@ function restHtml(width: number): string | null {
     return null;
   }
   const steps = pathBetween(pair.first, pair.second);
-  return resultHtml(pair.first, pair.second, kinshipPath(steps, width - SIDE_PADDING_IN_PIXELS));
+  return resultHtml(
+    pair.first,
+    pair.second,
+    kinshipPath(steps, width / textScale() - SIDE_PADDING_IN_PIXELS),
+  );
 }
 
 type Chosen = { choosing: Slot | null };

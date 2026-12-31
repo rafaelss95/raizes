@@ -4,18 +4,6 @@
   z-index: var(--layer-opening);
 }
 
-.opening button:focus-visible {
-  outline: 0.125rem solid var(--cream);
-  outline-offset: 0.1875rem;
-}
-
-.opening canvas {
-  display: block;
-  height: 100%;
-  position: relative;
-  width: 100%;
-}
-
 .opening-actions {
   display: flex;
   flex-wrap: wrap;
@@ -24,11 +12,23 @@
   padding-top: var(--space-8);
 }
 
-.opening-actions button {
+.opening-actions .opening-button {
   @media (--small-phone) {
     font-size: var(--font-size-15);
     padding: 0 var(--space-16);
   }
+}
+
+.opening-button:focus-visible {
+  outline: 0.125rem solid var(--cream);
+  outline-offset: 0.1875rem;
+}
+
+.opening-canvas {
+  display: block;
+  height: 100%;
+  position: relative;
+  width: 100%;
 }
 
 .opening-caption {
@@ -144,7 +144,7 @@
   }
 }
 
-.opening-mark svg {
+.opening-mark-drawing {
   display: block;
   height: min(66dvh, 35rem);
   max-width: 84vw;

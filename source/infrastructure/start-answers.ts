@@ -5,9 +5,9 @@ import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { digestOf } from '#source/infrastructure/access';
 import { handleApiRequest } from '#source/infrastructure/api';
 import { lockedTexts } from '#source/infrastructure/documents';
-import { logFailure } from '#source/infrastructure/failure-log';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { parsedJson } from '#source/infrastructure/json-values';
+import { keepServerFailure } from '#source/infrastructure/site-failures';
 import {
   ACCESS_PATH,
   DOCUMENTS_PATH,
@@ -88,7 +88,7 @@ async function answerOf(
     );
     return response.ok ? [[address.pathname, parsedJson(await response.text())]] : [];
   } catch (error) {
-    logFailure(error);
+    await keepServerFailure(environment, error, address.pathname);
     return [];
   }
 }

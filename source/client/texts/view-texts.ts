@@ -65,10 +65,16 @@ export const viewCopy = {
     masculine: 'Companheiro de ',
     neutral: 'Em união com ',
   },
-  descendantGeneration: (distance: number): GenerationName | null =>
-    descendantGenerations[distance - 1] ?? null,
+  descendantGeneration: (distance: number): GenerationName =>
+    descendantGenerations[distance - 1] ?? {
+      heading: `Geração dos ${distance - 1}ºs netos`,
+      link: `${distance - 1}ºs netos`,
+    },
   elderGeneration: (distance: number): GenerationName =>
-    elderGenerations[distance - 1] ?? { heading: 'Geração anterior', link: 'Anterior' },
+    elderGenerations[distance - 1] ?? {
+      heading: `Geração dos ${distance - 1}ºs avós`,
+      link: `${distance - 1}ºs avós`,
+    },
   emptyHint: 'Tire um dos filtros para ver mais pessoas.',
   fanHint: 'Toque num nome para ver a pessoa ou numa família para filtrar.',
   father: 'Pai',

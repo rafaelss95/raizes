@@ -19,6 +19,8 @@ import {
   ownerRights,
 } from '#source/infrastructure/administrators';
 import { receiveAttachment } from '#source/infrastructure/attachments';
+import { handleBackups } from '#source/infrastructure/backups/backup-routes';
+import { changeCalendarLink, showCalendarLink } from '#source/infrastructure/calendar-routes';
 import { changeDocumentLevel, listDocuments } from '#source/infrastructure/documents';
 import {
   chooseEmailNews,
@@ -37,6 +39,7 @@ import { markAllNotifications, markNotification } from '#source/infrastructure/r
 import { listResearch, receiveFind } from '#source/infrastructure/research';
 import { successResponse } from '#source/infrastructure/responses';
 import { sendReviewedFile } from '#source/infrastructure/reviewed-files';
+import { handleSiteFailures, receiveFailure } from '#source/infrastructure/site-failures';
 import {
   deleteSuggestion,
   listSuggestions,
@@ -54,6 +57,8 @@ import { recordVisit } from '#source/infrastructure/visits';
 import {
   ACCESS_PATH,
   ATTACHMENTS_PATH,
+  BACKUPS_PATH,
+  CALENDAR_LINK_PATH,
   DOCUMENTS_PATH,
   EMAIL_NEWS_PATH,
   NOTIFICATIONS_PATH,
@@ -61,6 +66,7 @@ import {
   PERSON_PHOTOS_PATH,
   RECORD_PATH_PATTERN,
   RESEARCH_PATH,
+  SITE_FAILURES_PATH,
   SUGGESTIONS_PATH,
   TOUR_PATH,
   TREE_CHANGES_PATH,
@@ -84,8 +90,9 @@ export async function handleApiRequest(
   if (route === `GET ${ACCESS_PATH}`) {
     await recordVisit(environment, person);
   }
-  if (route === `POST ${TOUR_PATH}`) {
-    return markTour(environment, email);
+  const answer = await everyoneAnswer(environment, request, route, email);
+  if (answer != null) {
+    return answer;
   }
   if (isGuestKind(kind)) {
     return handleGuest(request, pathname, {
@@ -108,6 +115,21 @@ export async function handleApiRequest(
       return receiveSuggestion(environment, request, email);
   }
   return handleMember(environment, request, pathname, email);
+}
+
+function everyoneAnswer(
+  environment: Environment,
+  request: Request,
+  route: string,
+  email: string,
+): Promise<Response> | null {
+  switch (route) {
+    case `POST ${SITE_FAILURES_PATH}`:
+      return receiveFailure(environment, request);
+    case `POST ${TOUR_PATH}`:
+      return markTour(environment, email);
+  }
+  return null;
 }
 
 async function administratorFor(
@@ -158,8 +180,28 @@ async function handleAdministration(
     }
     return handleAccessEmails(environment, request, pathname, email);
   }
+  if (pathname.startsWith(BACKUPS_PATH)) {
+    if (!isOwner(environment, email)) {
+      throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
+    }
+    return handleBackups(environment, request, pathname);
+  }
   const administrator = await administratorFor(environment, request, email);
   return handleReview(environment, request, pathname, administrator);
+}
+
+function handleCalendarLink(
+  environment: Environment,
+  request: Request,
+  email: string,
+): Promise<Response> {
+  switch (request.method) {
+    case 'PATCH':
+      return changeCalendarLink(environment, request, email);
+    case 'POST':
+      return showCalendarLink(environment, email);
+  }
+  throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
 
 function handleEmailNews(
@@ -201,6 +243,9 @@ function handleMember(
     const id = pathname.slice(DOCUMENTS_PATH.length + 1);
     return changeDocumentLevel(environment, request, id, email);
   }
+  if (pathname === CALENDAR_LINK_PATH) {
+    return handleCalendarLink(environment, request, email);
+  }
   if (pathname.startsWith(EMAIL_NEWS_PATH)) {
     return handleEmailNews(environment, request, pathname, email);
   }
@@ -212,6 +257,9 @@ function handleMember(
   }
   if (pathname.startsWith(PERSON_PHOTOS_PATH)) {
     return handlePersonPhotos(environment, request, pathname, email);
+  }
+  if (pathname.startsWith(SITE_FAILURES_PATH)) {
+    return handleSiteFailures(environment, request, pathname, email);
   }
   return handleAdministration(environment, request, pathname, email);
 }

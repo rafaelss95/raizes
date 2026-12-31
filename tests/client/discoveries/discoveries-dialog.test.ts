@@ -32,9 +32,9 @@ function pressTab(tab: string): void {
 test('opens on the records and changes to another tab', () => {
   const { history } = openDiscoveries();
   expect(controlOf('discoveries-body').textContent).toContain('Abel Lago, 89 anos');
-  pressTab('cases');
+  pressTab('work');
   expect(controlOf('discoveries-body').textContent).toContain('About work');
-  expect(history.address.search).toContain('discoveries=cases');
+  expect(history.address.search).toContain('discoveries=work');
 });
 
 test('shows the written names and each document by its year', () => {
@@ -48,7 +48,11 @@ test('shows the written names and each document by its year', () => {
 test('has no tab without content', () => {
   openDiscoveries([]);
   const tabs = controlsMatching('[data-element="discoveries-tabs"] button');
-  expect(tabs.map(({ dataset }) => dataset.discoveryTab)).toStrictEqual(['records', 'cases']);
+  expect(tabs.map(({ dataset }) => dataset.discoveryTab)).toStrictEqual([
+    'records',
+    'cases',
+    'work',
+  ]);
   const { history } = openWholePage({
     family: discoveryFamilyWith({ discoveries: [] }),
     search: '?discoveries=slavery',

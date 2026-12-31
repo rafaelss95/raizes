@@ -3,6 +3,7 @@ import type { CanopyLayout, PlacedPerson } from '#source/client/tree/canopy-type
 import type { ViewTransform } from '#source/client/tree/layout-store';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
+import { measureTextScale } from '#source/client/page/text-scale';
 import { canopyFrame, frameWithItems } from '#source/client/tree/canopy-framing';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
 import { placeAt } from '#tests/client/scenes/fakes/place';
@@ -20,7 +21,14 @@ function framedSample(): FramedSample {
   return { frame, layout, owner };
 }
 
+function measureRootOf(fontSize: string): void {
+  vi.stubGlobal('document', { documentElement: {} });
+  vi.stubGlobal('getComputedStyle', () => ({ fontSize }));
+  measureTextScale();
+}
+
 beforeEach(() => {
+  measureRootOf('16px');
   vi.stubGlobal('innerHeight', 950);
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
   setFamily(sampleFamily);
@@ -65,6 +73,12 @@ test('makes the tree smaller, up to a limit, for a wide group of new people', ()
 test('does not frame a tree without its start person', () => {
   const { layout } = framedSample();
   expect(canopyFrame({ ...layout, placedPeople: [] }, area)).toBeNull();
+});
+
+test('brings the tree closer when the text of the page is larger', () => {
+  const { frame } = framedSample();
+  measureRootOf('24px');
+  expect(framedSample().frame.scale).toBeGreaterThan(frame.scale);
 });
 
 type FramedSample = { frame: ViewTransform; layout: CanopyLayout; owner: PlacedPerson };

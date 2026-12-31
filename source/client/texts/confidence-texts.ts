@@ -13,6 +13,7 @@ const parentWords = {
   [FamilySide.FATHER]: { link: 'parentesco com o pai', name: 'Pai' },
   [FamilySide.MOTHER]: { link: 'parentesco com a mãe', name: 'Mãe' },
 } satisfies Record<FamilySide, ParentWords>;
+const birthRecordKinds: ReadonlySet<string> = new Set(['Batismo', 'Nascimento']);
 export const confidenceTexts = {
   birthSourcesOf: (name: string): ReadonlyArray<string> =>
     ['nascimento', 'batismo'].map((record) => `${record} de ${name}`.toLowerCase()),
@@ -28,7 +29,7 @@ export const confidenceTexts = {
     [
       'Os pais são prováveis.',
       asSentence(reason),
-      missing.length === 0 ? [] : `Falta: ${asSentence(missing)}`,
+      missing.length === 0 ? [] : `Falta ${asSentence(missing)}`,
     ]
       .flat()
       .join(' '),
@@ -42,6 +43,7 @@ export const confidenceTexts = {
   },
   isAboutParents: (note: string): boolean => PARENTS_NOTE_PATTERN.test(note),
   isAboutSiblings: (note: string): boolean => SIBLING_NOTE_PATTERN.test(note),
+  isBirthRecord: (kind: string): boolean => birthRecordKinds.has(kind),
   levels: {
     [LinkLevel.DOCUMENT]: 'Confirmado por documento',
     [LinkLevel.FAMILY]: 'Confirmado pela família',

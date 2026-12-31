@@ -55,7 +55,7 @@ test('draws the portrait of the start person without a trail', () => {
 
 test('draws the partners who are together before the former ones', () => {
   const html = portraitHtml('father');
-  expect(html).toContain('<b aria-current="true">Pai</b>');
+  expect(html).toContain('aria-current="true">Pai</b>');
   expect(html.indexOf('Casado com')).toBeLessThan(html.indexOf('Foi casado com'));
   expect(html).toContain('class="children in-row"');
 });

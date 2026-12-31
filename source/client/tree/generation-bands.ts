@@ -4,6 +4,7 @@ import { personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { momentOf } from '#source/client/family/life-events';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
+import { textScale } from '#source/client/page/text-scale';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { levelGap } from '#source/client/tree/canopy-measures';
 import { currentCanopy } from '#source/client/tree/canopy-store';
@@ -24,13 +25,15 @@ export function drawGenerationBands(layout: CanopyLayout): void {
   drawn.shortestBand = Math.min(...bands.slice(1).map((band) => band.height));
   elementOf('generation-stripes', HTMLElement).innerHTML = bands
     .flatMap(({ height, level, top }) =>
-      isOdd(level) ? [`<i style="--band-top:${top};--band-height:${height}"></i>`] : [],
+      isOdd(level)
+        ? [`<i class="generation-stripe" style="--band-top:${top};--band-height:${height}"></i>`]
+        : [],
     )
     .join('');
   elementOf('generation-labels', HTMLElement).innerHTML = bands
     .map(({ height, level, name, top, years }) => {
-      const period = years == null ? '' : ` <small>${years}</small>`;
-      return `<div class="generation-label" data-parity="${isOdd(level) ? 'odd' : 'even'}" style="--band-top:${top};--band-height:${height}"><span>${nameHtml(name)}${period}</span></div>`;
+      const period = years == null ? '' : ` <small class="generation-years">${years}</small>`;
+      return `<div class="generation-label" data-parity="${isOdd(level) ? 'odd' : 'even'}" style="--band-top:${top};--band-height:${height}"><span class="generation-label-text">${nameHtml(name)}${period}</span></div>`;
     })
     .join('');
 }
@@ -39,7 +42,7 @@ export function generationColumnWidth(scale: number): number {
   if (currentCanopy() == null) {
     return 0;
   }
-  return areNamesUpright(scale) ? columnWidths.upright : columnWidths.across;
+  return (areNamesUpright(scale) ? columnWidths.upright : columnWidths.across) * textScale();
 }
 
 export function startGenerationBands(): void {
@@ -47,7 +50,7 @@ export function startGenerationBands(): void {
 }
 
 function areNamesUpright(scale: number): boolean {
-  return drawn.shortestBand * scale >= leastBands.upright;
+  return (drawn.shortestBand * scale) / textScale() >= leastBands.upright;
 }
 
 function birthYears(ids: ReadonlyArray<string>): string | null {
@@ -98,8 +101,8 @@ function isOdd(level: number): boolean {
 
 function nameHtml({ far, near }: BandName): string {
   return far === near
-    ? `<b>${escapedHtml(near)}</b>`
-    : `<b class="near-name">${escapedHtml(near)}</b><b class="far-name">${escapedHtml(far)}</b>`;
+    ? `<b class="generation-name">${escapedHtml(near)}</b>`
+    : `<b class="generation-name near-name">${escapedHtml(near)}</b><b class="far-name generation-name">${escapedHtml(far)}</b>`;
 }
 
 function placeBands(shouldAnimate: boolean): void {
@@ -119,8 +122,8 @@ function placeBands(shouldAnimate: boolean): void {
 }
 
 function sizeBands(scale: number): void {
-  const shortest = drawn.shortestBand * scale;
-  const width = String(generationColumnWidth(scale));
+  const shortest = (drawn.shortestBand * scale) / textScale();
+  const width = String(generationColumnWidth(scale) / textScale());
   for (const name of ['generation-labels', 'minimap']) {
     elementOf(name, HTMLElement).style.setProperty('--column-width', width);
   }
@@ -129,7 +132,7 @@ function sizeBands(scale: number): void {
     classList.toggle('dense', shortest < leastBands.everyName);
     classList.toggle('upright', areNamesUpright(scale));
     classList.toggle('with-years', shortest >= leastBands.years);
-    style.setProperty('--view-scale', String(scale));
+    style.setProperty('--view-scale', String(scale / textScale()));
   }
 }
 

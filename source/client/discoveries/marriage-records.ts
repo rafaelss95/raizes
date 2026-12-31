@@ -2,12 +2,12 @@ import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
 import type { Person } from '#source/client/family/family-types';
 import type { FactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { cardOf } from '#source/client/discoveries/discovery-card';
-import { birthOf, deceasedPeople } from '#source/client/discoveries/life-records';
+import { deceasedPeople, nearestBirthOf } from '#source/client/discoveries/life-records';
 import { withRemark } from '#source/client/discoveries/record-remarks';
 import { family, personOf } from '#source/client/family/family-store';
 import { RecordName } from '#source/client/family/family-types';
 import { marriagesOf } from '#source/client/family/marriages';
-import { partnerIds } from '#source/client/family/relatives';
+import { areFormerSpouses, partnerIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
 import { ageBetween, readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
@@ -16,6 +16,50 @@ import { listedText } from '#source/client/texts/stories-texts';
 
 const LEAST_COUNT = 2;
 const { records } = discoveriesTexts;
+
+export function ageAt(person: Person, date: FactDate): string | null {
+  const birth = nearestBirthOf(person);
+  if (birth == null) {
+    return null;
+  }
+  const { isApproximate, isFromBaptism } = birth;
+  const exactAge = isApproximate ? null : ageBetween(birth, date);
+  const isKnown = exactAge != null && !isFromBaptism;
+  return discoveriesTexts.ageText(exactAge ?? date.year - birth.year, !isKnown);
+}
+
+export function deceasedCouples(): ReadonlyArray<Couple> {
+  const seen = new Set<string>();
+  return deceasedPeople().flatMap((person) => {
+    seen.add(person.id);
+    return partnerIds(person.id).flatMap((partnerId) => {
+      const partner = personOf(partnerId);
+      return partner.isDeceased === true && !seen.has(partnerId)
+        ? [[person, partner] as const]
+        : [];
+    });
+  });
+}
+
+export function longestMarriageCards(): ReadonlyArray<DiscoveryCard> {
+  const unions = deceasedCouples().flatMap((couple) => unionOf(couple) ?? []);
+  const [longest] = unions.toSorted((one, other) => other.years - one.years);
+  if (longest == null) {
+    return [];
+  }
+  const { couple, end, isApproximate, start, years } = longest;
+  const [partner, person] = couple;
+  const { ageText, approximateMarriage, marriageSpan, titled } = discoveriesTexts;
+  const card = {
+    documentIds: weddingDocumentIds({ date: start, partner, person }),
+    label: records.longestMarriage,
+    personIds: couple.map(({ id }) => id),
+    text: marriageSpan(start.year, end.person.name, end.date.year),
+    title: titled(listedText(couple.map(({ name }) => name)), ageText(years, isApproximate)),
+    warnings: isApproximate ? [approximateMarriage] : [],
+  };
+  return [cardOf(card)];
+}
 
 export function mostMarriagesCards(): ReadonlyArray<DiscoveryCard> {
   const counted = deceasedPeople().map((person) => ({
@@ -62,21 +106,34 @@ export function youngestMarriageCards(): ReadonlyArray<DiscoveryCard> {
   return [cardOf(withRemark(card, RecordName.YOUNGEST_MARRIAGE, person.id))];
 }
 
-function ageAt(person: Person, date: FactDate): string | null {
-  const birth = birthOf(person);
-  if (birth == null) {
-    return null;
-  }
-  const exactAge = birth.isApproximate || birth.isFromBaptism ? null : ageBetween(birth, date);
-  return discoveriesTexts.ageText(exactAge ?? date.year - birth.year, exactAge == null);
-}
-
 function exactDate(text: string | undefined): FactDate | null {
   const date = readFactDate(text);
   return date == null || date.day === 0 ? null : date;
 }
 
-function weddingDocumentIds({ date, partner, person }: Wedding): ReadonlyArray<string> {
+function unionOf(couple: Couple): Union | null {
+  const [partner, person] = couple;
+  const start = readFactDate(toldMarriageOf(partner.id, person.id)?.text);
+  const deaths = couple.flatMap((spouse) => {
+    const date = readFactDate(spouse.death, spouse.shortDeath);
+    return date == null ? [] : [{ date, person: spouse }];
+  });
+  const [end] = deaths.toSorted((one, other) => one.date.year - other.date.year);
+  if (
+    start == null ||
+    end == null ||
+    deaths.length === 1 ||
+    areFormerSpouses(partner.id, person.id)
+  ) {
+    return null;
+  }
+  const isUncertain = start.isApproximate || end.date.isApproximate;
+  const exactYears = isUncertain ? null : ageBetween(start, end.date);
+  const years = exactYears ?? end.date.year - start.year;
+  return { couple, end, isApproximate: exactYears == null, start, years };
+}
+
+function weddingDocumentIds({ date, partner, person }: WeddingCouple): ReadonlyArray<string> {
   return family().documents.flatMap(({ id, kind, ownerIds, year }) =>
     kind === panelCopy.marriage &&
     year === String(date.year) &&
@@ -100,10 +157,14 @@ function weddingOf(person: Person, partnerId: string): Wedding | null {
     : { age, date, isFromBaptism: birth == null, partner, person };
 }
 
-type Wedding = {
-  age: number;
-  date: FactDate;
-  isFromBaptism: boolean;
-  partner: Person;
-  person: Person;
-};
+export type Couple = readonly [Person, Person];
+
+type Death = { date: FactDate; person: Person };
+
+type Union = { couple: Couple; end: Death; isApproximate: boolean; start: FactDate; years: number };
+
+type Wedding = WeddingAge & WeddingCouple;
+
+type WeddingAge = { age: number; isFromBaptism: boolean };
+
+type WeddingCouple = { date: FactDate; partner: Person; person: Person };

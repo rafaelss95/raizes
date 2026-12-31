@@ -6,6 +6,7 @@ import { nameWithSurname, shortPersonName } from '#source/client/family/names';
 import { comparePeople, isPersonMatch, personRowHtml } from '#source/client/family/people-list';
 import { cousinExplanation, kinshipSentence } from '#source/client/kinship-dialog/kinship-sentence';
 import { escapedHtml } from '#source/client/page/dom';
+import { inRem } from '#source/client/page/text-scale';
 import { kinshipDialogCopy } from '#source/client/texts/kinship-dialog-texts';
 
 const FIGURE_TOP = 28;
@@ -49,16 +50,16 @@ export function searchHtml(people: string): string {
 export function slotHtml(slot: Slot, id: string | null, isOpen: boolean): string {
   const start = `<button class="choice${isOpen ? ' opened' : ''}${id == null ? ' empty' : ''}" type="button" data-choose="${slot}" aria-expanded="${isOpen}">`;
   if (id == null) {
-    return `${start}<span class="monogram" aria-hidden="true">${kinshipDialogCopy.unknownPerson}</span><b>${kinshipDialogCopy.choosePerson}</b></button>`;
+    return `${start}<span class="monogram" aria-hidden="true">${kinshipDialogCopy.unknownPerson}</span><b class="choice-name">${kinshipDialogCopy.choosePerson}</b></button>`;
   }
   const name = isViewer(id) ? kinshipDialogCopy.you : nameWithSurname(id);
-  return `${start}${monogramHtml(id)}<b>${escapedHtml(name)}</b><small>${kinshipDialogCopy.change}</small></button>`;
+  return `${start}${monogramHtml(id)}<b class="choice-name">${escapedHtml(name)}</b><small class="choice-change">${kinshipDialogCopy.change}</small></button>`;
 }
 
 function figureHtml(id: string, { left, step, top, width }: Figure, isEndpoint: boolean): string {
   const person = personOf(id);
   const name = isViewer(id) ? kinshipDialogCopy.you : shortPersonName(person);
-  return `<button class="figure path-person ${isEndpoint ? 'endpoint' : ''}" data-step="${step}" type="button" data-go-to-person="${id}" title="${escapedHtml(person.name)}" style="left:${left}px;top:${top}px;width:${width}px">${monogramHtml(id)}<b>${escapedHtml(name)}</b></button>`;
+  return `<button class="figure path-person ${isEndpoint ? 'endpoint' : ''}" data-step="${step}" type="button" data-go-to-person="${id}" title="${escapedHtml(person.name)}" style="left:${inRem(left)};top:${inRem(top)};width:${inRem(width)}">${monogramHtml(id)}<b class="figure-name">${escapedHtml(name)}</b></button>`;
 }
 
 function figuresHtml(point: PathPoint, index: number, { points, stepX }: KinshipPath): string {
@@ -83,7 +84,7 @@ function pathHtml(path: KinshipPath): string {
   );
   const figures = path.points.map((point, index) => figuresHtml(point, index, path));
   const height = String(path.height);
-  return `<div class="kinship-path" style="height:${height}px"><svg width="${width}" height="${height}" aria-hidden="true">${strokes.join('')}</svg>${figures.join('')}</div>`;
+  return `<div class="kinship-path" style="height:${inRem(path.height)}"><svg class="kinship-path-lines" viewBox="0 0 ${width} ${height}" style="width:${inRem(path.width)};height:${inRem(path.height)}" aria-hidden="true">${strokes.join('')}</svg>${figures.join('')}</div>`;
 }
 
 type Figure = { left: number; step: number; top: number; width: number };

@@ -93,7 +93,7 @@
   z-index: var(--layer-notice);
 }
 
-.notice button {
+.notice-undo {
   background-color: transparent;
   border: 0;
   border-radius: var(--radius-6);
@@ -108,17 +108,17 @@
   transition: opacity var(--duration-160) ease;
 }
 
-.notice button:active {
+.notice-undo:active {
   transform: scale(0.97);
 }
 
-.notice button:hover {
+.notice-undo:hover {
   @media (hover: hover) {
     opacity: 0.75;
   }
 }
 
-.notice button[hidden] {
+.notice-undo[hidden] {
   display: none;
 }
 

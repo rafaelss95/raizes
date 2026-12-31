@@ -20,6 +20,14 @@ const map: LazyPart = {
   },
   windowName: null,
 };
+const searchDocuments: LazyPart = {
+  actions: ['showFoundDocuments'],
+  load: async (): Promise<StartPart> => {
+    const { startSearchDocuments } = await import('#source/client/search/search-documents');
+    return startSearchDocuments;
+  },
+  windowName: null,
+};
 const windowParts = [
   {
     actions: ['openTour'],
@@ -68,6 +76,14 @@ const windowParts = [
       return startDates;
     },
     windowName: WindowName.DATES,
+  },
+  {
+    actions: ['openCalendar'],
+    load: async (): Promise<StartPart> => {
+      const { startCalendar } = await import('#source/client/calendar/calendar-window');
+      return startCalendar;
+    },
+    windowName: WindowName.CALENDAR,
   },
   {
     actions: ['openStories'],
@@ -189,8 +205,24 @@ const windowParts = [
     },
     windowName: WindowName.ACCESS,
   },
+  {
+    actions: ['openBackups'],
+    load: async (): Promise<StartPart> => {
+      const { startBackups } = await import('#source/client/backups/backups-window');
+      return startBackups;
+    },
+    windowName: WindowName.BACKUPS,
+  },
+  {
+    actions: ['openFailures'],
+    load: async (): Promise<StartPart> => {
+      const { startFailures } = await import('#source/client/site-failures/failures-dialog');
+      return startFailures;
+    },
+    windowName: WindowName.FAILURES,
+  },
 ] as const satisfies ReadonlyArray<LazyPart>;
-export const pageParts = [contextMenu, map, ...windowParts] as const;
+export const pageParts = [searchDocuments, contextMenu, map, ...windowParts] as const;
 
 export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
   const names = new Set<WindowName>(windowNamesIn(new URLSearchParams(search)));
@@ -202,5 +234,5 @@ export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
 }
 
 export function guestParts(): ReadonlyArray<LazyPart> {
-  return [contextMenu, map, ...windowParts.filter(({ windowName }) => !isFamilyWindow(windowName))];
+  return pageParts.filter(({ windowName }) => windowName == null || !isFamilyWindow(windowName));
 }

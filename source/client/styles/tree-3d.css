@@ -3,6 +3,11 @@
   z-index: var(--layer-tree-3d);
 }
 
+.tree-3d .scene-button:focus-visible {
+  outline: 0.125rem solid var(--cream);
+  outline-offset: 0.1875rem;
+}
+
 .tree-3d .tree-names {
   -webkit-user-select: none;
   touch-action: none;
@@ -17,12 +22,13 @@
   cursor: grab;
 }
 
-.tree-3d button:focus-visible {
-  outline: 0.125rem solid var(--cream);
-  outline-offset: 0.1875rem;
+.tree-3d-actions {
+  display: flex;
+  gap: var(--space-10);
+  justify-content: center;
 }
 
-.tree-3d canvas {
+.tree-3d-canvas {
   display: block;
   height: 100%;
   inset: 0;
@@ -46,12 +52,6 @@
 
 .tree-3d-caption .scene-button {
   flex: 1;
-}
-
-.tree-3d-caption div {
-  display: flex;
-  gap: var(--space-10);
-  justify-content: center;
 }
 
 .tree-3d-caption[hidden] {

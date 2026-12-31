@@ -5,6 +5,7 @@ import type {
   PutOptions,
   StoredStream,
 } from '#source/infrastructure/cloudflare';
+import type { MemoryBucket } from '#tests/support/memory-bucket';
 
 const PAGE_LENGTH = 2;
 
@@ -16,10 +17,7 @@ export function memoryStore(): MemoryStore {
       entries.delete(key);
     },
     entries,
-    get: async (key: string): Promise<string | null> => {
-      await Promise.resolve();
-      return entries.get(key)?.text ?? null;
-    },
+    get: storedTexts(entries),
     getWithMetadata: async (key: string): Promise<StoredStream> => {
       await Promise.resolve();
       const entry = entries.get(key);
@@ -55,7 +53,21 @@ export function memoryStore(): MemoryStore {
   };
 }
 
-type MemoryEntries = { entries: Map<string, StoredEntry> };
+function storedTexts(entries: ReadonlyMap<string, StoredEntry>): KeyValueStore['get'] {
+  function get(key: string): Promise<string | null>;
+  function get(keys: ReadonlyArray<string>): Promise<ReadonlyMap<string, string | null>>;
+  async function get(
+    keys: ReadonlyArray<string> | string,
+  ): Promise<ReadonlyMap<string, string | null> | string | null> {
+    await Promise.resolve();
+    return typeof keys === 'string'
+      ? (entries.get(keys)?.text ?? null)
+      : new Map(keys.map((key) => [key, entries.get(key)?.text ?? null]));
+  }
+  return get;
+}
+
+type MemoryEntries = { bucket?: MemoryBucket; entries: Map<string, StoredEntry> };
 
 export type MemoryStore = KeyValueStore & MemoryEntries;
 

@@ -1,6 +1,9 @@
+import type { DocumentOpening } from '#source/client/app/page-actions';
 import type { FamilyDocument } from '#source/client/family/family-types';
 import type { DocumentElements } from '#source/client/scenes/documents/document-page';
 import type { SheetImage } from '#source/client/scenes/documents/sheet-pictures';
+import type { DocumentHit } from '#source/client/search/document-hit';
+import type { SearchedWords } from '#source/client/search/found-words';
 import {
   closedWindow,
   closeWindow,
@@ -11,6 +14,7 @@ import {
 } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ViewId, viewState } from '#source/client/app/view-state';
+import { TextPart } from '#source/client/family/document-text';
 import { family, personOf } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { addCameraGestures } from '#source/client/scenes/camera/camera-gestures';
@@ -26,17 +30,19 @@ import {
   showDocumentLevel,
   startDocumentLevel,
 } from '#source/client/scenes/documents/document-level';
-import {
-  documentElements,
-  linePlaceOf,
-  writeDocument,
-} from '#source/client/scenes/documents/document-page';
+import { documentElements, writeDocument } from '#source/client/scenes/documents/document-page';
 import { DocumentReader } from '#source/client/scenes/documents/document-reader';
+import { showFoundText } from '#source/client/scenes/documents/found-text';
 import {
   PictureState,
   setPictureState,
   waitForPicture,
 } from '#source/client/scenes/documents/picture-state';
+import {
+  listenToPointer,
+  listenToSelection,
+  showPlacedTexts,
+} from '#source/client/scenes/documents/place-choice';
 import {
   loadedPicture,
   releasePicture,
@@ -46,8 +52,23 @@ import {
   isLockedOnlyForOther,
   shownDocument,
 } from '#source/client/scenes/documents/shown-documents';
+import {
+  clearMarkedTexts,
+  personPassage,
+  selectedElements,
+} from '#source/client/scenes/documents/text-places';
+import { chooseTextTab } from '#source/client/scenes/documents/text-tabs';
 import { TextTools } from '#source/client/scenes/documents/text-tools';
+import { documentHit, FoundPart } from '#source/client/search/document-hit';
+import { searchedWords } from '#source/client/search/found-words';
 import { documentTexts, lockedAsText, lockedTexts } from '#source/client/texts/documents-texts';
+
+const tabOfPart = {
+  [FoundPart.SUMMARY]: TextPart.TRANSCRIPTION,
+  [FoundPart.TITLE]: TextPart.TRANSCRIPTION,
+  [FoundPart.TODAY]: TextPart.TODAY,
+  [FoundPart.TRANSCRIPTION]: TextPart.TRANSCRIPTION,
+} satisfies Record<FoundPart, TextPart>;
 
 export function startDocuments(): void {
   startPictureDecoder();
@@ -62,10 +83,11 @@ export function startDocuments(): void {
     images: [],
     openingNumber: 0,
     reader,
+    searchText: '',
     tools,
   };
-  const open = (id: string): void => {
-    openDocument(dialog, id).catch(() => {
+  const open = (id: string, opening: DocumentOpening = {}): void => {
+    openDocument(dialog, id, opening).catch(() => {
       showFailure(elements);
     });
   };
@@ -74,7 +96,9 @@ export function startDocuments(): void {
     close: () => {
       closeDocument(dialog);
     },
-    open,
+    open: (id) => {
+      open(id);
+    },
   });
   listenToViewer(dialog, open);
   startDocumentLevel();
@@ -133,9 +157,13 @@ function listenToSheet(dialog: DocumentDialog): void {
   }).observe(canvas);
 }
 
-function listenToViewer(dialog: DocumentDialog, open: (id: string) => void): void {
+function listenToViewer(
+  dialog: DocumentDialog,
+  open: (id: string, opening: DocumentOpening) => void,
+): void {
   const { elements, reader, tools } = dialog;
   const { skip, text, viewer } = elements;
+  listenToPointer(dialog);
   listenToSheet(dialog);
   elementOf('document-close', HTMLElement).addEventListener('click', () => {
     closeDocument(dialog);
@@ -145,8 +173,9 @@ function listenToViewer(dialog: DocumentDialog, open: (id: string) => void): voi
     if (reader.familyDocument?.isLocked === true) {
       openAsYourself(dialog, reader.familyDocument.id);
     } else if (!reader.isReady && reader.familyDocument != null) {
-      open(reader.familyDocument.id);
+      open(reader.familyDocument.id, { searchText: dialog.searchText });
     } else if (reader.isFinished) {
+      clearMarkedTexts(text);
       reader.readAgain();
     } else {
       reader.skip();
@@ -154,14 +183,15 @@ function listenToViewer(dialog: DocumentDialog, open: (id: string) => void): voi
   });
   text.addEventListener('click', (event) => {
     const personId = closestElement(event, '[data-person]')?.dataset.person;
-    const line = closestElement(event, '.old-line');
+    const placed = closestElement(event, '[data-places]');
     if (personId != null) {
       event.preventDefault();
       showPerson(dialog, personId);
-    } else if (line != null) {
-      reader.goToLine(linePlaceOf(line));
+    } else if (placed != null && selectedElements(text).length === 0) {
+      showPlacedTexts(dialog, [placed]);
     }
   });
+  listenToSelection(dialog);
   document.addEventListener(
     'keydown',
     (event) => {
@@ -175,7 +205,7 @@ function listenToViewer(dialog: DocumentDialog, open: (id: string) => void): voi
 }
 
 function openAsYourself(dialog: DocumentDialog, id: string): void {
-  openDocument(dialog, id, true).catch(() => {
+  openDocument(dialog, id, { isAsYourself: true }).catch(() => {
     showFailure(dialog.elements);
   });
 }
@@ -183,7 +213,7 @@ function openAsYourself(dialog: DocumentDialog, id: string): void {
 async function openDocument(
   dialog: DocumentDialog,
   id: string,
-  isAsYourself = false,
+  { isAsYourself = false, personId = '', searchText = '' }: Opening,
 ): Promise<void> {
   const written = family().documents.find((candidate) => candidate.id === id);
   if (written == null) {
@@ -194,7 +224,7 @@ async function openDocument(
   const { sheets, skip, status, text, viewer } = elements;
   const openingNumber = dialog.openingNumber + 1;
   releasePictures(dialog);
-  Object.assign(dialog, { focusBefore: focusedElement(), openingNumber });
+  Object.assign(dialog, { focusBefore: focusedElement(), openingNumber, searchText });
   writeDocument(familyDocument);
   dialog.tools.show(familyDocument);
   showDocumentLevel(familyDocument);
@@ -210,13 +240,15 @@ async function openDocument(
   reader.open(familyDocument);
   fadeIn(viewer, 320);
   viewer.classList.toggle('locked', familyDocument.isLocked === true);
-  skip.hidden = familyDocument.isLocked === true && !isLockedOnlyForOther(written);
+  const isLocked = familyDocument.isLocked === true;
+  skip.hidden = isLocked ? !isLockedOnlyForOther(written) : familyDocument.passages.length === 0;
   if (familyDocument.isLocked === true) {
     showLocked(elements, isLockedOnlyForOther(written));
     return;
   }
   try {
-    await showSheets(dialog, familyDocument, openingNumber);
+    const passageIndex = personPassage(familyDocument, personId);
+    await showSheets(dialog, familyDocument, { openingNumber, passageIndex });
   } catch {
     if (isStillOpen(dialog, openingNumber)) {
       reader.open(familyDocument);
@@ -238,10 +270,14 @@ function releasePictures(dialog: DocumentDialog): void {
 
 async function showSheets(
   dialog: DocumentDialog,
-  { sheets }: FamilyDocument,
-  openingNumber: number,
+  familyDocument: FamilyDocument,
+  { openingNumber, passageIndex }: SheetsOpening,
 ): Promise<void> {
   const { elements, images, reader } = dialog;
+  const { passages, sheets } = familyDocument;
+  const searched = searchedWords(dialog.searchText);
+  const hit = documentHit(familyDocument, searched);
+  const firstSheet = passages[hit?.place?.passageIndex ?? passageIndex]?.sheet ?? 0;
   for (const [index, { file }] of sheets.entries()) {
     const image = await loadedPicture(file);
     if (!isStillOpen(dialog, openingNumber)) {
@@ -249,19 +285,49 @@ async function showSheets(
       return;
     }
     images.push(image);
-    if (index === 0) {
-      elements.status.textContent = '';
-      setPictureState(elements.viewer, PictureState.READY);
-      reader.start(images);
+    if (index !== firstSheet) {
+      continue;
     }
+    elements.status.textContent = '';
+    setPictureState(elements.viewer, PictureState.READY);
+    reader.start(images);
+    if (hit == null) {
+      showPassage(reader, passageIndex);
+    } else {
+      showHit(dialog, hit, searched);
+    }
+  }
+}
+
+function showPassage(reader: DocumentReader, passageIndex: number): void {
+  if (passageIndex > 0) {
+    reader.goToPassage(passageIndex);
   }
 }
 
 function showFailure({ skip, status, viewer }: DocumentElements): void {
   Object.assign(status, { textContent: documentTexts.failure });
-  Object.assign(skip, { textContent: documentTexts.tryAgain });
+  Object.assign(skip, { hidden: false, textContent: documentTexts.tryAgain });
   viewer.classList.add('finished');
   setPictureState(viewer, PictureState.BROKEN);
+}
+
+function showHit(
+  { elements, reader }: DocumentDialog,
+  { part, place }: DocumentHit,
+  searched: SearchedWords,
+): void {
+  const { skip, text, viewer } = elements;
+  viewer.classList.add('finished');
+  Object.assign(skip, { textContent: documentTexts.readAgain });
+  if (place == null) {
+    reader.skip();
+  } else {
+    const { lineIndex, passageIndex } = place;
+    reader.showPlaces([{ firstLine: lineIndex, lastLine: lineIndex, passage: passageIndex }]);
+  }
+  chooseTextTab(tabOfPart[part]);
+  showFoundText(text, searched, part);
 }
 
 function showLocked({ skip, status, viewer }: DocumentElements, isForOther: boolean): void {
@@ -276,6 +342,7 @@ function showLocked({ skip, status, viewer }: DocumentElements, isForOther: bool
 
 function showPerson(dialog: DocumentDialog, id: string): void {
   closeWindow(WindowName.ARCHIVE);
+  closeWindow(WindowName.SEARCH);
   closeDocument(dialog);
   pageAction('openPerson')(id);
   switch (viewState.view) {
@@ -298,5 +365,12 @@ type DocumentDialog = {
   images: SheetImage[];
   openingNumber: number;
   reader: DocumentReader;
+  searchText: string;
   tools: TextTools;
 };
+
+type Opening = DocumentOpening & OwnView;
+
+type OwnView = { isAsYourself?: boolean };
+
+type SheetsOpening = { openingNumber: number; passageIndex: number };

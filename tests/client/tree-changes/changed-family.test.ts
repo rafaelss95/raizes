@@ -151,3 +151,11 @@ test('changes the text of a document while it is the one that was corrected', ()
   const late = changedFamily(sceneFamily, [entryOf(1, { ...correction, base: 'Older text' })]);
   expect(late.documents).toBe(sceneFamily.documents);
 });
+
+test('drops the source of a fact whose text changed', () => {
+  const factSources = { birth: ['record'], death: ['other'] };
+  const people = sampleFamily.people.map((person) => ({ ...person, factSources }));
+  expect(
+    grandfatherAfter([entryOf(1, birthEdit)], { ...sampleFamily, people })?.factSources,
+  ).toStrictEqual({ death: ['other'] });
+});

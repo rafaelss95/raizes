@@ -36,7 +36,7 @@ export function fanFamiliesHtml(grandparents: ReadonlyArray<string | null>): str
       if (id == null) {
         return null;
       }
-      const button = `<button type="button" data-grandparent="${id}" style="--color:${grandparentColor(index)};--order:${order}">${escapedHtml(familyName(id))}<i></i></button>`;
+      const button = `<button class="fan-family" type="button" data-grandparent="${id}" style="--color:${grandparentColor(index)};--order:${order}">${escapedHtml(familyName(id))}<i class="fan-family-mark"></i></button>`;
       order += 1;
       return button;
     })

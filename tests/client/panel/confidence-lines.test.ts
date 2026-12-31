@@ -10,7 +10,7 @@ import { familyWith } from '#tests/support/linked-family';
 
 const LINKS_TO_GRANDFATHER = 2;
 const PARENTS_NOTE =
-  'Os pais dele são prováveis. O livro <1> cita os dois. Falta: o batismo de Beto.';
+  'Os pais dele são prováveis. O livro <1> cita os dois. Falta o batismo de Beto.';
 const probable = { parentageProof: Proof.PROBABLE };
 const proven = { proof: Proof.ORIGINAL };
 
@@ -118,7 +118,7 @@ test('tells apart a probable father from a mother the family confirms', () => {
 
 test('tells why a sibling is only probable', () => {
   const notes = [
-    'O parentesco com Clara é provável. Só um relato. Falta: o nome completo.',
+    'O parentesco com Clara é provável. Só um relato. Falta o nome completo.',
     'Bordava.',
   ];
   setFamily(familyWith({ aunt: { notes, siblingProof: Proof.PROBABLE } }));

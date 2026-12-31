@@ -1,4 +1,5 @@
 import { LinkLevel } from '#source/client/family/link-level';
+import { calendarTexts } from '#source/client/texts/calendar-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
@@ -10,8 +11,10 @@ const { full } = cardCopy;
 export const pageCopy = {
   aboutWhom: 'Sobre quem é',
   access: 'Acesso ao sistema',
+  addCalendar: calendarTexts.add,
   adjust: 'Sugerir ajuste',
   allBranches: 'Todos',
+  appearance: 'Aparência',
   approve: 'Aprovar como está',
   archive: 'Acervo',
   archiveFilter: 'Com imagem',
@@ -19,12 +22,17 @@ export const pageCopy = {
   attach: 'Anexar arquivo',
   attachHint: ({ maximumFileCount, maximumMegabyteCount }: PageValues): string =>
     `Foto ou PDF, até ${String(maximumFileCount)} arquivos de ${String(maximumMegabyteCount)} MB cada.`,
+  backups: 'Cópias de segurança',
   book: 'Livro',
   branches: 'Ramos',
   branchesHelp: 'Ajuda: Ramos',
   branchesSharedTooltip: 'Quem descende de mais de um ramo aparece em todos eles.',
   branchesTooltip:
     'Cada ramo é uma parte da família. A pessoa entra nele pelos antepassados, não pelo sobrenome:',
+  calendar: calendarTexts.title,
+  calendarDevices: calendarTexts.devices,
+  calendarMemories: calendarTexts.memories,
+  calendarMemoriesHint: calendarTexts.memoriesHint,
   cancel: 'Cancelar',
   canopyView: 'Copa',
   centerTree: 'Centralizar a árvore',
@@ -50,7 +58,6 @@ export const pageCopy = {
   correction: 'Corrigir o texto do documento',
   createAnotherBook: 'Criar outro livro',
   createBook: 'Criar PDF',
-  darkTheme: 'Tema escuro',
   dates: 'Datas',
   discard: 'Descartar',
   discardText:
@@ -69,6 +76,7 @@ export const pageCopy = {
   exportProof:
     'Cada parentesco sai marcado como está no site: confirmado por documento, confirmado pela família ou provável.',
   exportTree: 'Exportar árvore',
+  failures: 'Erros',
   familySearch: 'FamilySearch ↗',
   familyView: 'Família',
   fanLegend: 'Pais ainda por provar',
@@ -142,9 +150,11 @@ export const pageCopy = {
   noFilters: 'Não há filtros nesta visualização.',
   notifications: 'Notificações',
   opening: 'Abertura',
+  partialText: 'Aqui está só uma parte do documento.',
   people: 'Pessoas',
   peopleSearch: 'Buscar por nome ou parentesco',
   photo: 'Foto',
+  placeHint: 'Escolha uma frase para ver onde ela está no livro.',
   plusSign: '+',
   previousPage: 'Página anterior',
   previousSheet: 'Folha anterior',
@@ -174,6 +184,7 @@ export const pageCopy = {
   saveBook: 'Baixar PDF',
   saveExport: 'Baixar arquivo',
   saveImage: 'Salvar imagem',
+  searchFamily: 'Buscar pessoa ou documento',
   searchHintClose: 'fechar',
   searchHintMove: 'escolher',
   searchHintOpen: 'abrir',
@@ -188,6 +199,8 @@ export const pageCopy = {
   siteName: 'Raízes',
   skip: 'Pular',
   skipReading: 'Pular leitura',
+  startFailureText: 'O Raízes não abriu direito. Tente de novo.',
+  startFailureTitle: 'Algo não funcionou',
   stories: storiesTexts.title,
   subtitle:
     'Arraste para mover, use a roda do mouse ou a pinça para o zoom e toque num cartão para ver detalhes e fontes.',
@@ -197,7 +210,16 @@ export const pageCopy = {
   suggestionQuestion: 'O que você quer acrescentar ou corrigir?',
   suggestions: 'Sugestões',
   summary: 'Resumo',
-  switchTheme: 'Alternar tema',
+  textSize: 'Tamanho da letra',
+  textSizeLarge: 'Grande',
+  textSizeLargest: 'Maior',
+  textSizeLetter: 'A',
+  textSizeNormal: 'Normal',
+  textVersions: 'Versão do texto',
+  theme: 'Tema',
+  themeDark: 'Escuro',
+  themeDevice: 'Dispositivo',
+  themeLight: 'Claro',
   timeline: 'Linha do tempo',
   touchHint: 'Segure o cartão para mais opções.',
   tour: tourTexts.label,
@@ -206,6 +228,7 @@ export const pageCopy = {
   tree3DHint: 'Arraste para girar. Toque em alguém para voar até lá.',
   treeHint: 'Toque em + para abrir um galho e num cartão para ver a pessoa.',
   treeHistory: 'Histórico da árvore',
+  tryAgain: 'Tentar de novo',
   undo: 'Desfazer',
   view: 'Visualização',
   viewAs: 'Ver como',

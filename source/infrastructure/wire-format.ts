@@ -1,11 +1,17 @@
 import { copy } from '#source/copy';
 
+export enum FailureOrigin {
+  PAGE = 'page',
+  SERVER = 'server',
+}
+
 export enum KeyPrefix {
   ACCESS = 'acesso:',
   ACCESS_PERSON = 'acesso-pessoa:',
   ACCESS_VISIT = 'access-visit:',
   ADMINISTRATOR = 'access-administrator:',
   ATTACHMENT = 'anexo:',
+  CALENDAR_LINK = 'calendar-link:',
   EMAIL_NEWS_CHOICE = 'email-news-choice:',
   EMAIL_NEWS_TOLD = 'email-news-told:',
   GUEST_FAMILY = 'guest-family:',
@@ -13,6 +19,8 @@ export enum KeyPrefix {
   PERSON_PHOTO = 'person-photo:',
   RATE = 'rl:',
   RESEARCH_FIND = 'research-find:',
+  SITE_FAILURE = 'site-failure:',
+  SITE_FAILURE_LIMIT = 'site-failure-limit:',
   SUGGESTION = 'sugestao:',
   SUGGESTION_EVENT = 'suggestion-event:',
   TOUR = 'tour-seen:',
@@ -22,6 +30,8 @@ export enum KeyPrefix {
 export enum NotificationKind {
   ADDED = 'added',
   APPROVED = 'approved',
+  BACKUP = 'backup',
+  FAILURE = 'failure',
   QUESTION = 'question',
   REFUSED = 'refused',
   REPLY = 'reply',
@@ -69,6 +79,10 @@ export enum SuggestionStatus {
 
 export const ACCESS_PATH = '/api/access';
 export const ATTACHMENTS_PATH = '/api/anexos';
+export const BACKUPS_PATH = '/api/backups';
+export const CALENDAR_LINK_PATH = '/api/calendar-link';
+export const CALENDAR_PATH = '/calendar.ics';
+export const CALENDAR_TOKEN_NAME = 'token';
 export const DOCUMENTS_PATH = '/api/documents';
 export const EMAIL_NEWS_PATH = '/api/email-news';
 export const FILE_NAME_HEADER = 'x-nome';
@@ -79,7 +93,9 @@ export const PHOTO_SIDE_IN_PIXELS = 640;
 export const RECORD_PATH_PATTERN =
   /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
 export const RESEARCH_PATH = '/api/research';
+export const SITE_FAILURES_PATH = '/api/site-failures';
 export const START_ANSWERS_ELEMENT = 'start-answers';
+export const START_SCREEN = 'start';
 export const SUGGESTIONS_PATH = '/api/sugestoes';
 export const TOUR_PATH = '/api/tour';
 export const TREE_CHANGES_PATH = '/api/tree-changes';

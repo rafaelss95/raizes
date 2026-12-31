@@ -84,7 +84,7 @@ function figureHtml(birthday: UpcomingBirthday): string {
   const name = nameWithSurname(id);
   const note = birthdayNote(birthday);
   const monogram = monogramHtml(id, 'larger');
-  return `<button class="figure" type="button" data-go-to-person="${id}">${monogram}<b>${escapedHtml(name)}</b><em>${escapedHtml(note)}</em></button>`;
+  return `<button class="figure" type="button" data-go-to-person="${id}">${monogram}<b class="figure-name">${escapedHtml(name)}</b><em class="figure-note">${escapedHtml(note)}</em></button>`;
 }
 
 function memoryHtml({ kind, people, place, trust, year }: Memory, now: Date): string {
