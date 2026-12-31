@@ -1,23 +1,31 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
-import type { FamilyDocument } from '#source/client/family/family-types';
+import { birthplaceCards } from '#source/client/discoveries/birthplace-cards';
+import { nicknameCards, workCards } from '#source/client/discoveries/detail-cards';
 import { cardOf, toldCard } from '#source/client/discoveries/discovery-card';
 import { DiscoveryTab } from '#source/client/discoveries/discovery-tabs';
+import {
+  isOfDeceased,
+  otherCaseCards,
+  otherPrisonCards,
+  otherSlaveryCards,
+} from '#source/client/discoveries/document-cards';
 import { cityCards, nameCards } from '#source/client/discoveries/family-counts';
+import { ageGapCards, cousinCards, sameDayCards } from '#source/client/discoveries/kin-records';
 import { longestLifeCards, oldestBirthCards } from '#source/client/discoveries/life-records';
 import {
+  longestMarriageCards,
   mostMarriagesCards,
   youngestMarriageCards,
 } from '#source/client/discoveries/marriage-records';
 import { withRemark } from '#source/client/discoveries/record-remarks';
-import { family, findPerson, isGuest } from '#source/client/family/family-store';
+import { family, isGuest } from '#source/client/family/family-store';
 import { DiscoveryTopic, RecordName } from '#source/client/family/family-types';
 import { readableDocuments } from '#source/client/family/readable-documents';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 
 const YEAR_PATTERN = /\d{4}/u;
 const caseTopics = [
-  DiscoveryTopic.WORK,
   DiscoveryTopic.ABROAD,
   DiscoveryTopic.KIN,
   DiscoveryTopic.NICKNAME,
@@ -36,19 +44,39 @@ export function discoverySections(tab: DiscoveryTab): ReadonlyArray<DiscoverySec
       return recordSections();
     case DiscoveryTab.SLAVERY:
       return withCards([
-        { cards: toldCards(DiscoveryTopic.SLAVERY), title: topics[DiscoveryTopic.SLAVERY] },
+        {
+          cards: [toldCards(DiscoveryTopic.SLAVERY), otherSlaveryCards()].flat(),
+          title: topics[DiscoveryTopic.SLAVERY],
+        },
+      ]);
+    case DiscoveryTab.WORK:
+      return withCards([
+        {
+          cards: [workCards(), toldCards(DiscoveryTopic.WORK)].flat(),
+          title: topics[DiscoveryTopic.WORK],
+        },
       ]);
   }
 }
 
-function caseCards(topic: DiscoveryTopic): ReadonlyArray<DiscoveryCard> {
-  const cards = toldCards(topic);
-  const shouldTellNone = topic === DiscoveryTopic.CRIME && cards.length === 0 && !isGuest();
-  return shouldTellNone ? [cardOf(discoveriesTexts.crimeAbsence)] : cards;
+function caseCards(topic: CaseTopic): ReadonlyArray<DiscoveryCard> {
+  const told = toldCards(topic);
+  switch (topic) {
+    case DiscoveryTopic.ABROAD:
+      return [birthplaceCards(), told].flat();
+    case DiscoveryTopic.CRIME:
+      return [told.length === 0 ? crimeAbsenceCards() : told, otherPrisonCards()].flat();
+    case DiscoveryTopic.DISPUTE:
+      return [told, otherCaseCards()].flat();
+    case DiscoveryTopic.KIN:
+      return [sameDayCards(), told, ageGapCards(), cousinCards()].flat();
+    case DiscoveryTopic.NICKNAME:
+      return [nicknameCards(), told].flat();
+  }
 }
 
-function isOfDeceased({ ownerIds }: FamilyDocument): boolean {
-  return ownerIds.length > 0 && ownerIds.every((id) => findPerson(id)?.isDeceased === true);
+function crimeAbsenceCards(): ReadonlyArray<DiscoveryCard> {
+  return isGuest() ? [] : [cardOf(discoveriesTexts.crimeAbsence)];
 }
 
 function oldestDocumentCards(): ReadonlyArray<DiscoveryCard> {
@@ -75,6 +103,7 @@ function recordSections(): ReadonlyArray<DiscoverySection> {
   const lives = [
     longestLifeCards(),
     toldCards(DiscoveryTopic.LIFE),
+    longestMarriageCards(),
     mostMarriagesCards(),
     youngestMarriageCards(),
   ].flat();
@@ -95,5 +124,7 @@ function toldCards(topic: DiscoveryTopic): ReadonlyArray<DiscoveryCard> {
 function withCards(sections: ReadonlyArray<DiscoverySection>): ReadonlyArray<DiscoverySection> {
   return sections.filter(({ cards }) => cards.length > 0);
 }
+
+type CaseTopic = (typeof caseTopics)[number];
 
 export type DiscoverySection = { cards: ReadonlyArray<DiscoveryCard>; title: string };

@@ -40,6 +40,28 @@ test('keeps the link of a person and the place of each line', () => {
   ]);
 });
 
+test.each([
+  { text: 'Gilda and [Gil|grandfather]', written: 'Gilda with Gil' },
+  { text: 'Gil and [Gil|grandfather]', written: 'Gil with Gil' },
+])('links the name in its own place in $text', ({ text, written }) => {
+  const [passage] = sampleDocument.passages;
+  expect.assert(passage != null);
+  const lines = passage.lines
+    .slice(0, 1)
+    .map((line) => Object.assign(structuredClone(line), { text }));
+  const shown = { ...sampleDocument, passages: [{ ...passage, lines }] };
+  const { passages } = withDocumentText(shown, TextPart.TRANSCRIPTION, written);
+  expect(passages.flatMap((changed) => changed.lines.map((line) => line.text))).toStrictEqual([
+    text.replace('and', 'with'),
+  ]);
+});
+
+test('keeps the empty lines around the text', () => {
+  const todayText = { sentences: ['', 'One.', ''].map((text) => ({ places: [], text })) };
+  const changed = withDocumentText({ ...sampleDocument, todayText }, TextPart.TODAY, 'Two.');
+  expect(changed.todayText?.sentences.map(({ text }) => text)).toStrictEqual(['', 'Two.', '']);
+});
+
 test('drops the link when the name leaves the line', () => {
   expect(linesAfter('Nobody\nSecond line\nVigario Sample')).toStrictEqual([
     'Nobody~',

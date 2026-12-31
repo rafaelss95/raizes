@@ -31,6 +31,7 @@ import {
   startSelects,
   syncSelects,
 } from '#source/client/controls/select-menu';
+import { startTextSizeChoice } from '#source/client/controls/text-size-choice';
 import { startTheme } from '#source/client/controls/theme';
 import { startHeaderSize, startTopSearch } from '#source/client/controls/top-search';
 import { startTreeGestures, startViewResize } from '#source/client/controls/tree-gestures';
@@ -88,6 +89,7 @@ function registerControlActions(): void {
 function startFilters(): void {
   startFilterFields();
   startTheme();
+  startTextSizeChoice();
   startViewResize();
   startLegendFilters();
   startFilterSelects();

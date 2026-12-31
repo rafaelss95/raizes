@@ -3,21 +3,23 @@
 }
 
 .menu-button path {
+  transform-box: view-box;
+
   @media (prefers-reduced-motion: no-preference) {
     transition: opacity var(--duration-180) ease, transform var(--duration-340) var(--ease-smooth);
   }
 }
 
 .menu-button path:nth-child(1) {
-  transform-origin: 0.75rem 0.4375rem;
+  transform-origin: 50% 29.1667%;
 }
 
 .menu-button path:nth-child(2) {
-  transform-origin: 0.75rem 0.75rem;
+  transform-origin: 50% 50%;
 }
 
 .menu-button path:nth-child(3) {
-  transform-origin: 0.75rem 1.0625rem;
+  transform-origin: 50% 70.8333%;
 }
 
 .menu-button.news {
@@ -42,7 +44,7 @@
 }
 
 .menu-button[aria-expanded='true'] path:nth-child(1) {
-  transform: translateY(0.3125rem) rotate(45deg);
+  transform: translateY(20.8333%) rotate(45deg);
 }
 
 .menu-button[aria-expanded='true'] path:nth-child(2) {
@@ -51,7 +53,7 @@
 }
 
 .menu-button[aria-expanded='true'] path:nth-child(3) {
-  transform: translateY(-0.3125rem) rotate(-45deg);
+  transform: translateY(-20.8333%) rotate(-45deg);
 }
 
 .menu-group + .menu-group {

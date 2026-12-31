@@ -52,6 +52,9 @@ export function startDates(): void {
     }
   });
   datesFilters().addEventListener('click', onFilterClick);
+  elementOf('dates-calendar', HTMLElement).addEventListener('click', () => {
+    pageAction('openCalendar')();
+  });
   startDismissal(dialog, closeDates);
   announceToday(new Date());
 }

@@ -126,6 +126,32 @@
   line-height: var(--line-height-1-4);
 }
 
+.source-entries .source-excerpt {
+  background-color: var(--source-excerpt-fill, transparent);
+  border: 0;
+  border-radius: var(--radius-9);
+  color: var(--text-soft);
+  cursor: pointer;
+  display: block;
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-4);
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+  padding: var(--space-8);
+  text-align: start;
+  width: 100%;
+}
+
+.source-entries .source-excerpt:active {
+  transform: scale(0.99);
+}
+
+.source-entries .source-excerpt:hover {
+  @media (hover: hover) {
+    --source-excerpt-fill: var(--subtle);
+  }
+}
+
 .source-entries .source-links {
   display: grid;
   gap: var(--space-4);

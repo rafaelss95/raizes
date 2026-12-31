@@ -23,6 +23,10 @@ export function notificationTitle(kind: NotificationKind, authorName: string): s
       return 'Sua sugestão entrou na árvore';
     case NotificationKind.APPROVED:
       return 'Sua sugestão foi aprovada';
+    case NotificationKind.BACKUP:
+      return 'Falta uma cópia de segurança recente';
+    case NotificationKind.FAILURE:
+      return 'Algo quebrou';
     case NotificationKind.QUESTION:
       return 'Uma pergunta sobre a sua sugestão';
     case NotificationKind.REFUSED:

@@ -7,17 +7,19 @@ import { accessKindOf } from '#source/infrastructure/access-emails';
 import { isGuestKind } from '#source/infrastructure/access-kind';
 import { isWorkerFile } from '#source/infrastructure/access-rules';
 import { handleApiRequest } from '#source/infrastructure/api';
+import { sendCalendar } from '#source/infrastructure/calendar-feed';
 import { isDocumentFileOpen } from '#source/infrastructure/documents';
-import { sendEmailNews } from '#source/infrastructure/email-news/send-email-news';
-import { logFailure } from '#source/infrastructure/failure-log';
 import { guestFile } from '#source/infrastructure/guest-files';
 import { guestPage } from '#source/infrastructure/guest-page';
 import { guestSessionSeconds } from '#source/infrastructure/guest-session';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { isAccessConfigured, lastSignIn, signedVisitor } from '#source/infrastructure/identity';
-import { refusalPage, sessionEndedPage } from '#source/infrastructure/refusal-page';
+import { failurePage, refusalPage, sessionEndedPage } from '#source/infrastructure/refusal-page';
 import { failureResponse } from '#source/infrastructure/responses';
+import { runSchedule } from '#source/infrastructure/schedule';
+import { keepServerFailure, serverScreen } from '#source/infrastructure/site-failures';
 import { pageWithAnswers } from '#source/infrastructure/start-answers';
+import { CALENDAR_PATH, EMAIL_NEWS_PATH } from '#source/infrastructure/wire-format';
 
 const API_PREFIX = '/api/';
 const GUEST_PATH = '/guest/';
@@ -28,6 +30,9 @@ const PAGE_TYPE = 'text/html';
 const worker = {
   fetch: async (request: Request, environment: Environment): Promise<Response> => {
     const { pathname } = new URL(request.url);
+    if (pathname === CALENDAR_PATH) {
+      return sendCalendar(environment, request);
+    }
     const isApi = pathname.startsWith(API_PREFIX);
     try {
       const person = await allowedPerson(environment, request);
@@ -40,14 +45,16 @@ const worker = {
           ? failureResponse(error.message, error.status)
           : closedPage(error, request.url);
       }
-      logFailure(error);
-      return isApi
-        ? failureResponse(copy.text.failure, HttpStatus.FAILURE)
-        : refusalPage(HttpStatus.OUT_OF_SERVICE);
+      await keepServerFailure(environment, error, serverScreen(pathname));
+      return isApi ? failureResponse(copy.text.failure, HttpStatus.FAILURE) : failurePage();
     }
   },
-  scheduled: async (_event: unknown, environment: Environment): Promise<void> => {
-    await sendEmailNews(environment);
+  scheduled: async ({ scheduledTime }: ScheduledRun, environment: Environment): Promise<void> => {
+    try {
+      await runSchedule(environment, new Date(scheduledTime));
+    } catch (error) {
+      await keepServerFailure(environment, error, EMAIL_NEWS_PATH);
+    }
   },
 };
 
@@ -122,3 +129,5 @@ async function sitePage(
 }
 
 export default worker;
+
+type ScheduledRun = { scheduledTime: number };

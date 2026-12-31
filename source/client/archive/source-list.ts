@@ -1,9 +1,12 @@
 import type { FamilyDocument, SourceItem, SourceLink } from '#source/client/family/family-types';
+import type { DocumentHit } from '#source/client/search/document-hit';
+import type { SearchedWords } from '#source/client/search/found-words';
 import { family, findPerson } from '#source/client/family/family-store';
 import { groupedBy } from '#source/client/family/grouped';
 import { normalizedText } from '#source/client/family/names';
 import { ownerAndYear } from '#source/client/scenes/documents/document-cards';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
+import { documentHit, FoundPart } from '#source/client/search/document-hit';
 import { kindTitle, linkStem, archiveTexts, titleParts } from '#source/client/texts/archive-texts';
 
 const collator = new Intl.Collator('pt-BR', { numeric: true });
@@ -24,6 +27,19 @@ export function isSourceMatch(source: Source, { hasPictureOnly, query }: SourceF
   return normalizedText(query)
     .split(SPACES_PATTERN)
     .every((word) => text.includes(word));
+}
+
+export function sourceHits(source: Source, searched: SearchedWords): ReadonlyArray<SourceHit> {
+  switch (source.kind) {
+    case SourceKind.DOCUMENTS:
+      return source.documents.flatMap((familyDocument) => {
+        const hit = documentHit(familyDocument, searched);
+        return hit == null || hit.part === FoundPart.TITLE ? [] : [{ hit, id: familyDocument.id }];
+      });
+    case SourceKind.LINK:
+    case SourceKind.REFERENCE:
+      return [];
+  }
 }
 
 export function sourceSections(): ReadonlyArray<SourceSection> {
@@ -141,5 +157,7 @@ type ReferenceSource = { group: string; item: SourceItem; kind: SourceKind.REFER
 export type Source = DocumentsSource | LinkSource | ReferenceSource;
 
 type SourceFilter = { hasPictureOnly: boolean; query: string };
+
+export type SourceHit = { hit: DocumentHit; id: string };
 
 export type SourceSection = { sources: ReadonlyArray<Source>; title: string };

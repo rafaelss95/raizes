@@ -19,6 +19,12 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'backups',
+    (): void => {
+      pageAction('openBackups')();
+    },
+  ],
+  [
     'dates',
     (): void => {
       pageAction('openDates')();
@@ -40,6 +46,12 @@ const openers = new Map<string, () => void>([
     'export',
     (): void => {
       pageAction('openExport')();
+    },
+  ],
+  [
+    'failures',
+    (): void => {
+      pageAction('openFailures')();
     },
   ],
   [
@@ -108,6 +120,12 @@ const openers = new Map<string, () => void>([
     'timeline',
     (): void => {
       pageAction('openTimeline')();
+    },
+  ],
+  [
+    'tour',
+    (): void => {
+      pageAction('openTour')();
     },
   ],
   [

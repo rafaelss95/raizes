@@ -17,7 +17,7 @@ import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
 
 const FRIEND_EMAIL = 'friend+tree@example.test';
-const nobody = { isAnswered: true, linkedPersonId: null, sessionSeconds: null };
+const nobody = { isAnswered: true, isNew: true, linkedPersonId: null, sessionSeconds: null };
 const family = { dayCount: null, kind: AccessKind.FAMILY, personId: null };
 
 function serveAnswer(answer: () => Response): void {
@@ -103,14 +103,22 @@ test.each([
   { status: HttpStatus.FORBIDDEN, visitor: 'no longer in the list' },
 ])('leaves no time to a visitor who is $visitor', async ({ status }) => {
   serveAnswer(() => Response.json({}, { status }));
-  await expect(loadVisitor()).resolves.toStrictEqual({ ...nobody, sessionSeconds: 0 });
+  await expect(loadVisitor()).resolves.toStrictEqual({
+    ...nobody,
+    isNew: false,
+    sessionSeconds: 0,
+  });
 });
 
 test('opens the page without a link when the answer does not come', async () => {
   serveAnswer(() => {
     throw new TypeError('The network is down.');
   });
-  await expect(loadVisitor()).resolves.toStrictEqual({ ...nobody, isAnswered: false });
+  await expect(loadVisitor()).resolves.toStrictEqual({
+    ...nobody,
+    isAnswered: false,
+    isNew: false,
+  });
 });
 
 test('asks for a new sign-in when the session has ended', async () => {
@@ -152,6 +160,7 @@ test('skips an entry without an e-mail', async () => {
         addedBy: null,
         email: FRIEND_EMAIL,
         expiresAt: null,
+        hasCalendarLink: false,
         id: '',
         isAdministrator: false,
         isOnline: false,

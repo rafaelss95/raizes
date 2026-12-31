@@ -85,6 +85,16 @@ test.each(['  DRAWER ', 'eva map', 'site title', 'book 1901', 'diary'])(
   },
 );
 
+test('finds a document by its text and shows where', () => {
+  openWholePage({ family, search: SEARCH });
+  search('vigário');
+  expect(visibleCount()).toBe(PICTURED_COUNT);
+  const excerpts = controlsMatching('[data-element="archive-body"] [data-excerpts]');
+  expect(excerpts.map(({ textContent }) => textContent).join('')).toContain('Vigario Sample');
+  search('');
+  expect(excerpts.map(({ textContent }) => textContent).join('')).toBe('');
+});
+
 test('starts over each time it opens', () => {
   openWholePage({ family, search: SEARCH });
   controlOf('archive-picture-filter').click();

@@ -1,14 +1,17 @@
 import { LinkLevel } from '#source/client/family/link-level';
+import { calendarTexts } from '#source/client/texts/calendar-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 import { storiesTexts } from '#source/client/texts/stories-texts';
+import { tourTexts } from '#source/client/texts/tour-texts';
 
 const { full } = cardCopy;
 export const pageCopy = {
   aboutWhom: 'Sobre quem é',
   access: 'Acesso ao sistema',
+  addCalendar: calendarTexts.add,
   adjust: 'Sugerir ajuste',
   allBranches: 'Todos',
   approve: 'Aprovar como está',
@@ -18,12 +21,17 @@ export const pageCopy = {
   attach: 'Anexar arquivo',
   attachHint: ({ maximumFileCount, maximumMegabyteCount }: PageValues): string =>
     `Foto ou PDF, até ${String(maximumFileCount)} arquivos de ${String(maximumMegabyteCount)} MB cada.`,
+  backups: 'Cópias de segurança',
   book: 'Livro',
   branches: 'Ramos',
   branchesHelp: 'Ajuda: Ramos',
   branchesSharedTooltip: 'Quem descende de mais de um ramo aparece em todos eles.',
   branchesTooltip:
     'Cada ramo é uma parte da família. A pessoa entra nele pelos antepassados, não pelo sobrenome:',
+  calendar: calendarTexts.title,
+  calendarDevices: calendarTexts.devices,
+  calendarMemories: calendarTexts.memories,
+  calendarMemoriesHint: calendarTexts.memoriesHint,
   cancel: 'Cancelar',
   canopyView: 'Copa',
   centerTree: 'Centralizar a árvore',
@@ -68,6 +76,7 @@ export const pageCopy = {
   exportProof:
     'Cada parentesco sai marcado como está no site: confirmado por documento, confirmado pela família ou provável.',
   exportTree: 'Exportar árvore',
+  failures: 'Erros',
   familySearch: 'FamilySearch ↗',
   familyView: 'Família',
   fanLegend: 'Pais ainda por provar',
@@ -175,6 +184,7 @@ export const pageCopy = {
   saveBook: 'Baixar PDF',
   saveExport: 'Baixar arquivo',
   saveImage: 'Salvar imagem',
+  searchFamily: 'Buscar pessoa ou documento',
   searchHintClose: 'fechar',
   searchHintMove: 'escolher',
   searchHintOpen: 'abrir',
@@ -189,6 +199,8 @@ export const pageCopy = {
   siteName: 'Raízes',
   skip: 'Pular',
   skipReading: 'Pular leitura',
+  startFailureText: 'O Raízes não abriu direito. Tente de novo.',
+  startFailureTitle: 'Algo não funcionou',
   stories: storiesTexts.title,
   subtitle:
     'Arraste para mover, use a roda do mouse ou a pinça para o zoom e toque num cartão para ver detalhes e fontes.',
@@ -199,14 +211,21 @@ export const pageCopy = {
   suggestions: 'Sugestões',
   summary: 'Resumo',
   switchTheme: 'Alternar tema',
+  textSize: 'Tamanho da letra',
+  textSizeLarge: 'Grande',
+  textSizeLargest: 'Maior',
+  textSizeLetter: 'A',
+  textSizeNormal: 'Normal',
   textVersions: 'Versão do texto',
   timeline: 'Linha do tempo',
   touchHint: 'Segure o cartão para mais opções.',
+  tour: tourTexts.label,
   transcription: 'Transcrição',
   tree3D: ({ dimensionCount }: PageValues): string => `Árvore em ${String(dimensionCount)}D`,
   tree3DHint: 'Arraste para girar. Toque em alguém para voar até lá.',
   treeHint: 'Toque em + para abrir um galho e num cartão para ver a pessoa.',
   treeHistory: 'Histórico da árvore',
+  tryAgain: 'Tentar de novo',
   undo: 'Desfazer',
   view: 'Visualização',
   viewAs: 'Ver como',

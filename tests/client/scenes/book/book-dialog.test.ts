@@ -218,6 +218,22 @@ test('says that the pages did not load and measures them again', async () => {
   expect(noteText()).toBe(bookTexts.enlarge);
 });
 
+test('creates again the book that did not load', async () => {
+  const missing = new MissingFileError('A file of the page is gone.');
+  open();
+  vi.mocked(createdBook).mockRejectedValueOnce(missing);
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
+  controlOf('book-create').click();
+  await vi.waitFor(() => {
+    expect(controlOf('notice-text').textContent).toBe(lazyPartsTexts.failure);
+  });
+  const { length } = vi.mocked(createdBook).mock.calls;
+  controlOf('notice-undo').click();
+  await vi.waitFor(() => {
+    expect(createdBook).toHaveBeenCalledTimes(length + 1);
+  });
+});
+
 test('opens from the address', () => {
   openWholePage({ search: `?${WindowName.BOOK}` });
   expect(controlOf('book-modal').hidden).toBe(false);

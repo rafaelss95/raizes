@@ -6,7 +6,7 @@ import { adminBadgeTexts } from '#source/client/texts/access-texts';
 import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
-const ITEM_COUNT = 3;
+const ITEM_COUNT = 5;
 const owner = { isAdministrator: true, isOwner: true };
 
 function adminGroups(): number {
@@ -28,10 +28,12 @@ test('joins what only an administrator sees in one group, with a lock on each it
     'suggestions',
     'access',
     'history',
+    'backups',
+    'failures',
   ]);
 });
 
-test('keeps the access to the system out of the menu of the other administrators', () => {
+test('keeps what only the owner opens out of the menu of the other administrators', () => {
   showAdminMenu({ isAdministrator: true, isOwner: false });
   const items = controlsMatching('.admin-menu .menu-item');
   expect(items.map(({ dataset }) => dataset.opens)).toStrictEqual(['suggestions', 'history']);

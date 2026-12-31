@@ -15,6 +15,9 @@ export const SAMPLE_MARKUP = `
     </div>
   </div>
   <button data-element="theme-button"></button>
+  <button data-element="text-size-normal"></button>
+  <button data-element="text-size-large"></button>
+  <button data-element="text-size-largest"></button>
   <button data-element="filters-button"><span data-element="filters-badge" hidden></span></button>
   <button data-element="menu-button" class="news"></button>
   <nav data-element="menu"><div data-element="menu-list"></div>
@@ -89,12 +92,14 @@ export const SAMPLE_MARKUP = `
 <div data-element="search-modal" hidden>
   <input data-element="search"/><button data-element="search-clear" hidden></button>
   <button data-element="search-close" data-dismiss></button>
-  <div data-element="search-results"></div>
+  <div data-element="search-jumps" hidden><button data-element="search-jump-people"></button><button data-element="search-jump-documents"></button></div>
+  <div data-element="search-results"><div data-element="search-people"></div><div data-element="search-documents"></div></div>
 </div>
 <div data-element="document" hidden></div>
 <div data-element="dates-modal" hidden></div>
 <div data-element="discoveries-modal" hidden></div>
 <div data-element="stories-modal" hidden></div>
+<div data-element="calendar-modal" hidden></div>
 <div data-element="export-modal" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>
   <div data-element="suggestion-box" class="suggestion-box">
@@ -165,10 +170,20 @@ export const SAMPLE_MARKUP = `
   <div data-element="edit-body" class="dialog-body"></div>
   <div data-element="edit-foot"></div>
 </div>
+<div data-element="backups-modal" class="suggestion-modal" hidden>
+  <button data-element="backups-close" data-dismiss></button>
+  <span data-element="backups-badge"></span>
+  <div data-element="backups-body" class="dialog-body"></div>
+</div>
 <div data-element="history-modal" class="suggestion-modal" hidden>
   <button data-element="history-close" data-dismiss></button>
   <div data-element="history-body" class="dialog-body"></div>
 </div>
+<div data-element="failures-modal" class="suggestion-modal" hidden>
+  <button data-element="failures-close" data-dismiss></button>
+  <div data-element="failures-body" class="dialog-body"></div>
+</div>
+<div data-element="start-failure" hidden></div>
 <div data-element="people-modal" class="suggestion-modal" hidden></div>
 <div data-element="photo-modal" class="suggestion-modal" hidden></div>
 <div data-element="questions-modal" class="suggestion-modal" hidden>

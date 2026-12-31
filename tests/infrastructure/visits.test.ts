@@ -143,10 +143,11 @@ test('does not write again what another place has just written', async () => {
 test('lets the person in when the visit cannot be written', async () => {
   const store = memoryStore();
   const logged = vi.spyOn(console, 'error').mockReturnValue();
-  vi.spyOn(store, 'put').mockRejectedValue(new TypeError('The daily limit was reached.'));
+  const failure = new TypeError('The daily limit was reached.');
+  vi.spyOn(store, 'put').mockRejectedValue(failure);
   const { response } = await callWorker(store, 'GET', ACCESS_PATH);
   expect(response.status).toBe(HttpStatus.SUCCESS);
-  expect(logged).toHaveBeenCalledOnce();
+  expect(logged).toHaveBeenCalledWith(failure);
 });
 
 test('forgets the visit with the access', async () => {

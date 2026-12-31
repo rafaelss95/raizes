@@ -1,0 +1,28 @@
+import { expect, test, vi } from 'vitest';
+import { StorageKey } from '#source/client/app/browser-storage';
+import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import { controlOf } from '#tests/client/controls/fakes/controls-page';
+
+const SETTLED_IN_MILLISECONDS = 100;
+const visitor = { isAnswered: true, isNew: true, linkedPersonId: null, sessionSeconds: null };
+
+test.each([
+  { isNew: true, isOpen: true, search: '', visit: 'the first visit' },
+  { isNew: false, isOpen: false, search: '', visit: 'a visit from another device' },
+  { isNew: true, isOpen: false, search: '?dates', visit: 'a link to a window' },
+  { isNew: true, isOpen: false, search: '?person=aunt', visit: 'a link to a person' },
+])('answers $visit with the tour open: $isOpen', async ({ isNew, isOpen, search }) => {
+  openWholePage({ search, visitor: Promise.resolve({ ...visitor, isNew }) });
+  await vi.advanceTimersByTimeAsync(SETTLED_IN_MILLISECONDS);
+  expect(controlOf('tour').hidden).toBe(!isOpen);
+});
+
+test('keeps the tour closed on a device that saw it', async () => {
+  openWholePage({
+    stored: { [StorageKey.OPENING]: 'seen', [StorageKey.TOUR]: 'seen' },
+    visitor: Promise.resolve(visitor),
+  });
+  await vi.advanceTimersByTimeAsync(SETTLED_IN_MILLISECONDS);
+  expect(controlOf('tour').hidden).toBe(true);
+  expect(controlOf('hint').hidden).toBe(false);
+});

@@ -23,11 +23,20 @@ const refusals = new Map<number, RefusalTexts>([
     { link: TRY_AGAIN_LINK, text: copy.access.signIn, title: copy.access.signInTitle },
   ],
 ]);
+const failure: RefusalTexts = {
+  link: TRY_AGAIN_LINK,
+  text: copy.access.failure,
+  title: copy.access.failureTitle,
+};
 const preparation: RefusalTexts = {
   link: TRY_AGAIN_LINK,
   text: copy.access.preparation,
   title: copy.access.preparationTitle,
 };
+
+export function failurePage(): Response {
+  return closedPage(failure, OUT_OF_SERVICE);
+}
 
 export function refusalPage(status: number): Response {
   return closedPage(refusals.get(status) ?? preparation, status);

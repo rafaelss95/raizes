@@ -31,6 +31,7 @@ const LONG_NEWS_COUNT = 10;
 const OLD_DAY_COUNT = 31;
 const PRIVATE_NOTE = 'A private note';
 const SHOWN_NEWS_COUNT = 7;
+const SUNDAY_NOON = Date.parse('2026-05-03T12:00:00.000Z');
 const both = [ADMINISTRATOR_EMAIL, RELATIVE_EMAIL];
 
 beforeEach(() => {
@@ -44,14 +45,14 @@ function send(store: MemoryStore, changes: Partial<Environment> = {}): Promise<v
 test('sends each relative the news once, on the schedule of the Worker', async () => {
   const store = memoryStore();
   const environment = mailEnvironment(store, RELATIVE_EMAIL);
-  await worker.scheduled(null, environment);
+  await worker.scheduled({ scheduledTime: SUNDAY_NOON }, environment);
   expect(letterRecipients()).toStrictEqual(both);
   for (const text of letterTexts()) {
     expect(text).toContain(OPEN_TITLE);
     expect(text).toContain(emailNewsTreeText(1, 1));
     expect(text).toContain('https://tree.example.test/?notifications');
   }
-  await worker.scheduled(null, environment);
+  await worker.scheduled({ scheduledTime: SUNDAY_NOON }, environment);
   expect(mailServer.letters).toHaveLength(both.length);
 });
 

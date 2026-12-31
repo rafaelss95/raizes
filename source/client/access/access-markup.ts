@@ -65,10 +65,10 @@ export function addFormHtml(takenPersonIds: ReadonlySet<string>): string {
     </form>`;
 }
 
-export function confirmationHtml(text: string): string {
+export function confirmationHtml(title: string, text: string): string {
   return `
     <div class="access-content">
-      <h2 class="access-title" id="access-confirm-title">${accessTexts.block}</h2>
+      <h2 class="access-title" id="access-confirm-title">${title}</h2>
       <p class="access-note" id="access-confirm-text">${escapedHtml(text)}</p>
       <div class="access-actions">
         <button autofocus class="access-button" data-access-close data-tone="secondary" type="button">${accessTexts.cancel}</button>
@@ -92,7 +92,7 @@ export function entryFootHtml({ isOwner }: AccessEmail): string {
 }
 
 export function entryHtml(entry: AccessEmail, takenPersonIds: ReadonlySet<string>): string {
-  return `<dl class="access-facts">${factsHtml(entry)}</dl>${entryFieldsHtml(entry, takenPersonIds)}${additionHtml(entry) ?? ''}`;
+  return `<dl class="access-facts">${factsHtml(entry)}</dl>${entryFieldsHtml(entry, takenPersonIds)}${calendarHtml(entry)}${additionHtml(entry) ?? ''}`;
 }
 
 export function listFootHtml(): string {
@@ -126,6 +126,12 @@ function additionHtml({ addedAt, addedBy }: AccessEmail): string | null {
   }
   const author = addedBy == null ? '' : ` ${accessTexts.addedBy} ${escapedHtml(addedBy)}`;
   return `<p class="access-note">${accessTexts.addedAt} ${dayText(date)}${author}</p>`;
+}
+
+function calendarHtml({ hasCalendarLink }: AccessEmail): string {
+  return hasCalendarLink
+    ? `<div class="access-field"><span class="access-label">${accessTexts.calendar}</span><p class="access-note">${accessTexts.calendarNote}</p><button class="access-button" data-access-calendar data-tone="secondary" type="button">${accessTexts.cancelCalendar}</button></div>`
+    : '';
 }
 
 function dayText(date: Date): string {

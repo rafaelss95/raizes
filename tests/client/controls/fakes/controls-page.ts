@@ -100,10 +100,13 @@ export function showControlsPage(look: ControlsPageLook = {}): void {
       page.surface.addEventListener(type, listener, options);
     },
     devicePixelRatio: 2,
+    dispatchEvent: (event: Event): void => {
+      page.surface.dispatchEvent(event);
+    },
     document: fakeDocument(),
-    getComputedStyle: ({ style }: FakeElement): object => ({
+    getComputedStyle: ({ style, tag }: FakeElement): object => ({
       ...style,
-      fontSize: '30px',
+      fontSize: tag === 'html' ? (style.fontSize ?? '16px') : '30px',
       getPropertyValue: (name: string): string => name,
     }),
     innerHeight: 600,

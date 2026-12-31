@@ -13,9 +13,10 @@ import {
 } from '#source/infrastructure/email-news/email-news-store';
 import { sendMail } from '#source/infrastructure/email-news/send-mail';
 import { treeNews } from '#source/infrastructure/email-news/tree-news';
-import { logFailure } from '#source/infrastructure/failure-log';
 import { readNotificationIds } from '#source/infrastructure/read-notifications';
+import { keepServerFailure } from '#source/infrastructure/site-failures';
 import { storedSuggestions } from '#source/infrastructure/stored-suggestions';
+import { EMAIL_NEWS_PATH } from '#source/infrastructure/wire-format';
 
 export async function familyNews(environment: Environment): Promise<FamilyNews> {
   const [suggestions, tree] = await Promise.all([
@@ -35,7 +36,7 @@ export async function sendEmailNews(environment: Environment): Promise<void> {
     try {
       await sendTo(environment, settings, member, news);
     } catch (error) {
-      logFailure(error);
+      await keepServerFailure(environment, error, EMAIL_NEWS_PATH);
     }
   }
 }
