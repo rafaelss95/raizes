@@ -97,7 +97,7 @@ function documentNodes(document: FamilyDocument): ReadonlyArray<GedcomNode> {
     lines.length === 0 ? [] : [gedcomText('TEXT', lines.join('\n'))],
     modernText.length === 0
       ? []
-      : [gedcomText('NOTE', labeledText(exportTexts.modernText, modernText))],
+      : [gedcomText('NOTE', labeledText(exportTexts.summary, modernText))],
   ].flat();
 }
 

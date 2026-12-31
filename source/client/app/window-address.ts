@@ -2,6 +2,7 @@ import type { OpenWindows } from '#source/client/app/open-windows';
 import { WindowName } from '#source/client/app/open-windows';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { isDiscoveryTab } from '#source/client/discoveries/discovery-tabs';
+import { textPartOrNull } from '#source/client/family/document-text';
 import { family, isGuest, isKnownPerson } from '#source/client/family/family-store';
 import { isPeopleFilter } from '#source/client/people/people-filter';
 
@@ -11,6 +12,7 @@ const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
 const familyWindows = new Set([
   WindowName.ACCESS,
   WindowName.BOOK,
+  WindowName.CORRECTION,
   WindowName.EDIT,
   WindowName.EXPORT,
   WindowName.HISTORY,
@@ -30,8 +32,9 @@ const names = new Map<string, WindowName>([
 ]);
 const checks = new Map<WindowName, ValueCheck>([
   [WindowName.ACCESS, (value): boolean => ACCESS_SCREEN_PATTERN.test(value)],
+  [WindowName.CORRECTION, isDocumentPart],
   [WindowName.DISCOVERIES, isDiscoveryTab],
-  [WindowName.DOCUMENT, (value): boolean => family().documents.some(({ id }) => id === value)],
+  [WindowName.DOCUMENT, isKnownDocument],
   [WindowName.EDIT, isOptionalPerson],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
   [WindowName.PEOPLE, isPeopleFilter],
@@ -67,6 +70,11 @@ export function windowsIn(parameters: URLSearchParams): OpenWindows {
   return windows;
 }
 
+function isDocumentPart(value: string): boolean {
+  const [documentId = '', part = '', ...others] = value.split(VALUE_SEPARATOR);
+  return isKnownDocument(documentId) && textPartOrNull(part) != null && others.length === 0;
+}
+
 function isKinshipPair(value: string): boolean {
   const ids = value.split(VALUE_SEPARATOR);
   return (
@@ -74,6 +82,10 @@ function isKinshipPair(value: string): boolean {
     new Set(ids).size === ids.length &&
     ids.every((id) => isKnownPerson(id))
   );
+}
+
+function isKnownDocument(value: string): boolean {
+  return family().documents.some(({ id }) => id === value);
 }
 
 function isOptionalId(value: string): boolean {

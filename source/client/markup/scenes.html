@@ -100,9 +100,17 @@
     <div class="document-text" data-element="document-text">
       <h2 data-element="document-title" id="document-title"></h2>
       <p class="document-people" data-element="document-people"></p>
+      <div class="text-heading" data-element="transcription-heading">
+        <h3>{page.transcription}</h3>
+        <div class="text-tools" data-element="transcription-tools"></div>
+      </div>
+      <p class="voice-hint" data-element="voice-hint" hidden></p>
       <p class="document-original" data-element="document-original" lang="pt"></p>
       <div class="document-end" data-element="document-end">
-        <h3>{page.modernText}</h3>
+        <div class="text-heading">
+          <h3>{page.summary}</h3>
+          <div class="text-tools" data-element="summary-tools"></div>
+        </div>
         <p data-element="document-modern"></p>
         <p class="document-location" data-element="document-location"></p>
       </div>

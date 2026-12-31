@@ -1,5 +1,7 @@
+import type { TextPart } from '#source/client/family/document-text';
 import type { SuggestionAction, SuggestionEventKind } from '#source/infrastructure/wire-format';
 import { callApi, jsonOptions, listAt, textAt, textOrNull } from '#source/client/app/api-client';
+import { textPartOrNull } from '#source/client/family/document-text';
 import { apiTexts } from '#source/client/texts/api-texts';
 import { numberOf, valueAt } from '#source/infrastructure/json-values';
 import {
@@ -71,6 +73,8 @@ function suggestionFrom(entry: unknown): FamilySuggestion {
     actionText: textOrNull(valueAt(entry, wireFields.actionText)),
     authorName: textAt(entry, wireFields.author),
     createdAt: textAt(entry, wireFields.createdAt),
+    documentId: textAt(entry, wireFields.documentId),
+    documentPart: textPartOrNull(valueAt(entry, wireFields.documentPart)),
     events: listAt(entry, wireFields.events).flatMap((event) => eventsFrom(event)),
     files: listAt(entry, wireFields.files).map((file) => fileFrom(file)),
     hasSender: textAt(entry, wireFields.senderEmail).length > 0,
@@ -92,6 +96,8 @@ export type FamilySuggestion = {
   actionText: string | null;
   authorName: string;
   createdAt: string;
+  documentId: string;
+  documentPart: TextPart | null;
   events: ReadonlyArray<ShownEvent>;
   files: ReadonlyArray<SentFile>;
   hasSender: boolean;

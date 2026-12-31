@@ -12,8 +12,9 @@ import { growTo, isPersonInCanopy } from '#source/client/tree/canopy';
 import { keptBuds, restoreBuds } from '#source/client/tree/canopy-store';
 import { currentLayout } from '#source/client/tree/layout-store';
 import { showSelectedPerson } from '#source/client/tree/viewport';
+import { captureFaces } from '#source/client/views/faces';
 import { focusFamily } from '#source/client/views/family-view';
-import { captureFaces, enterView } from '#source/client/views/view-motion';
+import { enterView } from '#source/client/views/view-motion';
 
 export function openPerson(id: string): void {
   if (!isKnownPerson(id)) {

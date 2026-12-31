@@ -7,6 +7,7 @@ import type {
   TreeEntry,
 } from '#source/client/tree-changes/change-types';
 import type { ActiveEntry } from '#source/client/tree-changes/changed-family';
+import { changedExcerpt } from '#source/client/corrections/changed-part';
 import {
   changeTitle,
   factNames,
@@ -76,6 +77,11 @@ function linesOf(family: Family, change: TreeChange): ReadonlyArray<HistoryLine>
       return editLines(family, change);
     case ChangeKind.HYPOTHESIS:
       return [{ after: '', before: change.title, label: '' }];
+    case ChangeKind.TEXT: {
+      const { base, text, title } = change;
+      const after = changedExcerpt(text, base);
+      return [{ after, before: changedExcerpt(base, text), label: title }];
+    }
   }
 }
 
@@ -91,6 +97,7 @@ function peopleOf({ change }: ActiveEntry): ReadonlyArray<string> {
     case ChangeKind.EDIT:
       return change.people.map(({ personId }) => personId);
     case ChangeKind.HYPOTHESIS:
+    case ChangeKind.TEXT:
       return [];
   }
 }

@@ -3,13 +3,8 @@ import type { Family } from '#source/client/family/family-types';
 import { viewState } from '#source/client/app/view-state';
 import { FamilySide, Proof } from '#source/client/family/family-types';
 import { viewTransform } from '#source/client/tree/layout-store';
-import {
-  clearFanFamily,
-  frameFan,
-  highlightFanFamilies,
-  isFanFamilyChosen,
-  renderFan,
-} from '#source/client/views/fan-view';
+import { clearFanFamily, isFanFamilyChosen } from '#source/client/views/fan-families';
+import { frameFan, highlightFanFamilies, renderFan } from '#source/client/views/fan-view';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
   controlMatching,

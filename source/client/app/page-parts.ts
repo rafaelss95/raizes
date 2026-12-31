@@ -46,6 +46,14 @@ const windowParts = [
     windowName: WindowName.DOCUMENT,
   },
   {
+    actions: ['openCorrection'],
+    load: async (): Promise<StartPart> => {
+      const { startCorrection } = await import('#source/client/corrections/correction');
+      return startCorrection;
+    },
+    windowName: WindowName.CORRECTION,
+  },
+  {
     actions: ['openDates'],
     load: async (): Promise<StartPart> => {
       const { startDates } = await import('#source/client/family-dates/dates-dialog');

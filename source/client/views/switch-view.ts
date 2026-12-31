@@ -13,6 +13,7 @@ import { elementOf } from '#source/client/page/dom';
 import { chosenPersonId } from '#source/client/scenes/map/map-choice';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { growTo } from '#source/client/tree/canopy';
+import { captureFaces } from '#source/client/views/faces';
 import { focusFamily, setFamilyFocus } from '#source/client/views/family-view';
 import { setGenerationsPerson } from '#source/client/views/generations-view';
 import {
@@ -21,7 +22,7 @@ import {
   isGenerationsView,
   isMapView,
 } from '#source/client/views/shown-view';
-import { captureFaces, enterView } from '#source/client/views/view-motion';
+import { enterView } from '#source/client/views/view-motion';
 
 const viewOrder = [
   ViewId.CANOPY,

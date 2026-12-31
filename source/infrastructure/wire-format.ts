@@ -50,6 +50,7 @@ export enum SuggestionEventKind {
 }
 
 export enum SuggestionKind {
+  DOCUMENT = 'documento',
   GENERAL = 'geral',
   HYPOTHESIS = 'hipotese',
   PERSON = 'pessoa',
@@ -106,6 +107,8 @@ export const wireFields = {
   author: 'autor',
   createdAt: 'criadoEm',
   deleted: 'apagada',
+  documentId: 'documentoId',
+  documentPart: 'documentoTexto',
   events: 'andamento',
   failure: 'error',
   files: 'arquivos',

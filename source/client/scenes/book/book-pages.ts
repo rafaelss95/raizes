@@ -202,7 +202,7 @@ async function writeDocument(book: Book, familyDocument: FamilyDocument): Promis
     writer.write(bookTexts.clue, textStyles.caption);
   }
   writeText(writer, bookTexts.documentOriginal, [plainLine(originalText(familyDocument))]);
-  writeText(writer, bookTexts.documentNow, [plainLine(modernText)]);
+  writeText(writer, bookTexts.documentSummary, [plainLine(modernText)]);
 }
 
 async function writeDocuments(book: Book, showProgress: ShowProgress): Promise<void> {

@@ -16,7 +16,6 @@ const pageIds = [
   { id: 'document-end', parentId: 'document' },
   { id: 'document-link', parentId: 'document' },
   { id: 'document-location', parentId: 'document' },
-  { id: 'document-modern', parentId: 'document' },
   { id: 'document-next-sheet', parentId: 'document' },
   { id: 'document-people', parentId: 'document' },
   { id: 'document-previous-sheet', parentId: 'document' },
@@ -41,7 +40,12 @@ const pageIds = [
   { id: 'opening-number', parentId: 'opening' },
   { id: 'opening-sentence', parentId: 'opening' },
   { id: 'opening-skip', parentId: 'opening' },
+  { id: 'document-modern', parentId: 'document-text' },
   { id: 'document-original', parentId: 'document-text' },
+  { id: 'summary-tools', parentId: 'document-text' },
+  { id: 'transcription-heading', parentId: 'document-text' },
+  { id: 'transcription-tools', parentId: 'document-text' },
+  { id: 'voice-hint', parentId: 'document-text' },
 ] as const;
 const START_TIME = '2026-03-04T12:00:00';
 const root = new FakeElement('html');

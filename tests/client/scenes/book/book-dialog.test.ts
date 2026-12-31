@@ -2,7 +2,7 @@ import { expect, test, vi } from 'vitest';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { createdBook } from '#source/client/scenes/book/book-pages';
+import { createdBook, sampledBook } from '#source/client/scenes/book/book-pages';
 import { bookOrder } from '#source/client/scenes/book/book-types';
 import {
   bookFileName,
@@ -11,6 +11,8 @@ import {
   readyText,
   sampleTexts,
 } from '#source/client/texts/book-texts';
+import { lazyPartsTexts } from '#source/client/texts/lazy-parts-texts';
+import { MissingFileError } from '#source/errors/missing-file-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
@@ -196,6 +198,24 @@ test('keeps a book without some images until the reader asks for another', async
   controlOf('book-again').click();
   await writeAgain();
   expect(statusText()).toBe(bookTexts.ready);
+});
+
+test('says that the pages did not load and measures them again', async () => {
+  const missing = new MissingFileError('A file of the page is gone.');
+  vi.mocked(sampledBook).mockRejectedValueOnce(missing);
+  open();
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
+  await vi.waitFor(() => {
+    expect(noteText()).toBe(bookTexts.pagesFailure);
+  });
+  await vi.waitFor(() => {
+    expect(controlOf('notice-text').textContent).toBe(lazyPartsTexts.failure);
+  });
+  controlOf('notice-undo').click();
+  await vi.waitFor(() => {
+    expect(controlOf('book-count-index').textContent).not.toBe('');
+  });
+  expect(noteText()).toBe(bookTexts.enlarge);
 });
 
 test('opens from the address', () => {

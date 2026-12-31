@@ -177,6 +177,9 @@ test('keeps the page while the site is out of reach', async () => {
   serve(() => Promise.resolve(new Response()));
   controlOf('notice-undo').click();
   await passTime(0);
+  expect(noticeText()).toBe(lazyPartsTexts.newVersion);
+  controlOf('notice-undo').click();
+  await passTime(0);
   expect(Reflect.get(location, 'assign')).toHaveBeenCalledExactlyOnceWith('?view=canopy');
 });
 

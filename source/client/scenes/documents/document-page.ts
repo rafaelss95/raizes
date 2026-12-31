@@ -54,7 +54,7 @@ export function followText(
   }
   viewer.classList.toggle('finished', isFinished);
   Object.assign(skip, { textContent: isFinished ? documentTexts.readAgain : documentTexts.skip });
-  if (isFinished) {
+  if (isFinished && text.querySelector('.read-aloud') == null) {
     text.scrollTo({ behavior, top: end.offsetTop - 12 });
   }
 }
@@ -98,7 +98,6 @@ export function writeDocument(familyDocument: FamilyDocument): void {
   }
   elementOf('document-people', HTMLElement).textContent = ownerAndYear(familyDocument);
   elementOf('document-original', HTMLElement).innerHTML = oldTextHtml(familyDocument);
-  elementOf('document-modern', HTMLElement).textContent = familyDocument.modernText;
   elementOf('document-location', HTMLElement).textContent = `${familyDocument.location}.`;
   const link = elementOf('document-link', HTMLAnchorElement);
   link.href = familyDocument.address;

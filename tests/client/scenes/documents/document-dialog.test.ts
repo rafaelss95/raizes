@@ -4,6 +4,7 @@ import type { FakePageLook } from '#tests/client/scenes/fakes/fake-page';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ViewId, viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
+import { TextPart } from '#source/client/family/document-text';
 import { setFamily } from '#source/client/family/family-store';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
 import { PictureState } from '#source/client/scenes/documents/picture-state';
@@ -17,14 +18,19 @@ import {
   pressKey,
   showFakePage,
 } from '#tests/client/scenes/fakes/fake-page';
+import { FakeSpeech } from '#tests/client/scenes/fakes/fake-speech';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
+const openCorrection = vi.fn<(value: string) => void>();
 const openPerson = vi.fn<(id: string) => void>();
 const selectPerson = vi.fn<(id: string) => void>();
 const namedDocument = structuredClone(sampleDocument);
 const SECOND_SHEET_START = 1000;
 const SHEET_PLACE_INDEX = 5;
 const FINGER_START = 500;
+const FRAME_TIME = 32;
+const SLIDE_TIME = 600;
+const WIDTH_IN_PIXELS = 1000;
 
 function nameLines(): void {
   const names = [{ end: 500, personId: 'grandfather', start: 100 }];
@@ -39,7 +45,7 @@ function nameLines(): void {
 
 async function openPage(options: FakePageLook = {}): Promise<void> {
   showFakePage(options);
-  registerPageActions({ openPerson, selectPerson });
+  registerPageActions({ openCorrection, openPerson, selectPerson });
   startDocuments();
   pageAction('openDocument')('book');
   await passTime(1);
@@ -60,6 +66,15 @@ function lastDrawing(name: string): ReadonlyArray<unknown> | undefined {
 
 function pictureState(): string | undefined {
   return pageElement('document').dataset.picture;
+}
+
+async function slideEdges(frameCount: number): Promise<ReadonlyArray<number>> {
+  const { calls } = pageCanvas('document');
+  calls.length = 0;
+  await passTime(FRAME_TIME * frameCount);
+  return calls.flatMap(({ name, values: [left, , width] }) =>
+    name === 'rect' && left === 0 ? [Number(width)] : [],
+  );
 }
 
 function lines(): ReadonlyArray<FakeElement> {
@@ -273,10 +288,37 @@ test('turns the sheets by hand', async () => {
   expect(pageElement('document').classList.contains('finished')).toBe(true);
   expect(pageElement('document-sheet-place').textContent).toBe(sheetPlaceText(2, 2));
   expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(SECOND_SHEET_START);
+  await passTime(SLIDE_TIME);
   pageElement('document-previous-sheet').fire('click');
-  await passTime(100);
+  await passTime(SLIDE_TIME);
   expect(pageElement('document-sheet-place').textContent).toBe(sheetPlaceText(1, 2));
   expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(0);
+});
+
+test('slides the sheets in the direction of the button and turns back halfway', async () => {
+  await openPage();
+  await passTime(1000);
+  pageElement('document-next-sheet').fire('click');
+  const forward = await slideEdges(3);
+  expect(forward).toStrictEqual(forward.toSorted((one, other) => other - one));
+  pageElement('document-previous-sheet').fire('click');
+  const [firstEdge = 0, ...backward] = await slideEdges(3);
+  const step = Math.abs(firstEdge - Number(forward.at(-1)));
+  expect(step).toBeLessThan(WIDTH_IN_PIXELS / 4);
+  expect(backward.at(-1)).toBeGreaterThan(firstEdge);
+  await passTime(SLIDE_TIME);
+  const { calls } = pageCanvas('document');
+  calls.length = 0;
+  await passTime(100);
+  expect(calls).toHaveLength(0);
+});
+
+test('changes the sheet at once for whoever asks for less motion', async () => {
+  await openPage({ isMotionReduced: true });
+  await passTime(1000);
+  pageElement('document-next-sheet').fire('click');
+  await expect(slideEdges(3)).resolves.toStrictEqual([]);
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(SECOND_SHEET_START);
 });
 
 test('hides the buttons that turn a single sheet', async () => {
@@ -295,4 +337,50 @@ test('ignores a document that does not exist', async () => {
   await passTime(100);
   pageCanvas('document').fire('wheel', { clientX: 1, clientY: 1, deltaY: 1 });
   expect(pageElement('document').hidden).toBe(true);
+});
+
+function pressTool(attribute: string, part: TextPart): void {
+  pageElement('document-text').querySelector(`[${attribute}="${part}"]`)?.fire('click');
+}
+
+function spokenTexts(): ReadonlyArray<string> {
+  return pageElement('document-text')
+    .querySelectorAll('.read-aloud')
+    .map(({ tag }) => tag);
+}
+
+test('reads a text aloud, follows the sentence, and stops with the page', async () => {
+  const speech = new FakeSpeech();
+  await openPage();
+  await passTime(1000);
+  pressTool('data-listen', TextPart.TRANSCRIPTION);
+  expect(speech.texts).toStrictEqual(['First Gil & lineSecond line Vigario Sample']);
+  await passTime(FRAME_TIME);
+  expect(pageElement('document').classList.contains('finished')).toBe(true);
+  expect(pageElement('voice-hint').textContent).toBe(documentTexts.literalVoice);
+  expect(spokenTexts()).toHaveLength(lines().length);
+  pressTool('data-listen', TextPart.TRANSCRIPTION);
+  expect(speech.cancel).toHaveBeenCalledWith();
+  pressTool('data-listen', TextPart.TRANSCRIPTION);
+  pressKey('Escape');
+  await passTime(500);
+  expect(spokenTexts()).toHaveLength(0);
+  expect(pageElement('voice-hint').hidden).toBe(true);
+});
+
+test('offers to listen when the voices of the device arrive', async () => {
+  const speech = new FakeSpeech();
+  const { voices } = speech;
+  speech.voices = [];
+  await openPage();
+  const tools = pageElement('summary-tools');
+  expect(tools.querySelector('[data-listen="summary"]')).toBeNull();
+  speech.updateVoices(voices);
+  expect(tools.querySelector('[data-listen="summary"]')).not.toBeNull();
+});
+
+test('opens the correction of each text', async () => {
+  await openPage();
+  pressTool('data-correct', TextPart.SUMMARY);
+  expect(openCorrection).toHaveBeenCalledExactlyOnceWith('book,summary');
 });

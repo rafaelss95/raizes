@@ -1,5 +1,6 @@
 import type { Environment } from '#source/infrastructure/cloudflare';
 import type { JsonRecord } from '#source/infrastructure/json-values';
+import { textPartOrNull } from '#source/client/family/document-text';
 import { copy, hypothesisPersonText, messageTooLongText } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { requireRate } from '#source/infrastructure/access';
@@ -35,9 +36,11 @@ import {
 
 const ACTION_LENGTH = 20;
 const AUTHOR_LENGTH = 80;
+const DOCUMENT_ID_LENGTH = 80;
 const HYPOTHESIS_ID_LENGTH = 40;
 const HYPOTHESIS_TITLE_LENGTH = 300;
 const KIND_LENGTH = 30;
+const MAXIMUM_DOCUMENT_TEXT_LENGTH = 6000;
 const MAXIMUM_MESSAGE_LENGTH = 2000;
 const MAXIMUM_SUGGESTION_COUNT = 10;
 const PERSON_ID_LENGTH = 60;
@@ -109,6 +112,7 @@ export async function receiveSuggestion(
     [wireFields.status]: SuggestionStatus.PENDING,
     [wireFields.kind]: kindFrom(body, hypothesis),
     ...hypothesisFields(hypothesis),
+    ...documentFields(body),
   };
   await environment.SUGESTOES.put(
     `${KeyPrefix.SUGGESTION}${createdAt}:${id}`,
@@ -147,6 +151,18 @@ function attachmentIdsOf(suggestion: JsonRecord): ReadonlyArray<string> {
   return (Array.isArray(files) ? (files as ReadonlyArray<unknown>) : []).map((file) =>
     cleanText(valueAt(file, wireFields.id), ATTACHMENT_ID_LENGTH),
   );
+}
+
+function documentFields(body: JsonRecord): JsonRecord {
+  if (!isAboutDocument(body)) {
+    return {};
+  }
+  const documentId = cleanText(body[wireFields.documentId], DOCUMENT_ID_LENGTH);
+  const part = textPartOrNull(body[wireFields.documentPart]);
+  if (part == null || documentId.length === 0) {
+    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
+  }
+  return { [wireFields.documentId]: documentId, [wireFields.documentPart]: part };
 }
 
 function eventKindOrNull(status: SuggestionStatus): SuggestionEventKind | null {
@@ -190,7 +206,8 @@ function hypothesisFields(hypothesis: Hypothesis | null): JsonRecord {
 }
 
 function hypothesisFrom(body: JsonRecord): Hypothesis | null {
-  switch (suggestionKindOrNull(cleanText(body[wireFields.kind], KIND_LENGTH))) {
+  switch (suggestionKindOf(body)) {
+    case SuggestionKind.DOCUMENT:
     case SuggestionKind.GENERAL:
       return null;
     case SuggestionKind.HYPOTHESIS:
@@ -201,6 +218,10 @@ function hypothesisFrom(body: JsonRecord): Hypothesis | null {
   }
 }
 
+function isAboutDocument(body: JsonRecord): boolean {
+  return suggestionKindOf(body) === SuggestionKind.DOCUMENT;
+}
+
 function kindFrom(body: JsonRecord, hypothesis: Hypothesis | null): string {
   return hypothesis == null
     ? cleanText(body[wireFields.kind], KIND_LENGTH) || SuggestionKind.GENERAL
@@ -209,15 +230,17 @@ function kindFrom(body: JsonRecord, hypothesis: Hypothesis | null): string {
 
 function messageFrom(body: JsonRecord, hypothesis: Hypothesis | null): string {
   const defaultMessage = hypothesis == null ? null : defaultMessages[hypothesis.action];
-  const message =
-    cleanText(body[wireFields.message], MAXIMUM_MESSAGE_LENGTH + 1) || (defaultMessage ?? '');
+  const maximumLength = isAboutDocument(body)
+    ? MAXIMUM_DOCUMENT_TEXT_LENGTH
+    : MAXIMUM_MESSAGE_LENGTH;
+  const message = cleanText(body[wireFields.message], maximumLength + 1) || (defaultMessage ?? '');
   if (message.length === 0) {
     throw new RefusalError(
       HttpStatus.BAD_REQUEST,
       hypothesis == null ? copy.text.messageMissing : copy.text.hypothesisDetailsMissing,
     );
-  } else if (message.length > MAXIMUM_MESSAGE_LENGTH) {
-    throw new RefusalError(HttpStatus.BAD_REQUEST, messageTooLongText(MAXIMUM_MESSAGE_LENGTH));
+  } else if (message.length > maximumLength) {
+    throw new RefusalError(HttpStatus.BAD_REQUEST, messageTooLongText(maximumLength));
   }
   return message;
 }
@@ -234,6 +257,10 @@ async function requestBody(request: Request): Promise<unknown> {
   } catch {
     return null;
   }
+}
+
+function suggestionKindOf(body: JsonRecord): SuggestionKind | null {
+  return suggestionKindOrNull(cleanText(body[wireFields.kind], KIND_LENGTH));
 }
 
 type Hypothesis = { action: SuggestionAction; id: string; title: string };

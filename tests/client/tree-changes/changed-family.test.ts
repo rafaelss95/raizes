@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Family, Person } from '#source/client/family/family-types';
 import type { TreeEntry } from '#source/client/tree-changes/change-types';
+import { TextPart } from '#source/client/family/document-text';
 import { Proof, Sex, SubjectKind } from '#source/client/family/family-types';
 import { changeTitle } from '#source/client/texts/tree-changes-texts';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
@@ -8,6 +9,7 @@ import { changedFamily } from '#source/client/tree-changes/changed-family';
 import { mapFamily } from '#tests/support/map-family';
 import { sampleFamily } from '#tests/support/sample-family';
 import { sampleHypotheses } from '#tests/support/sample-hypotheses';
+import { sceneFamily } from '#tests/support/scene-family';
 import {
   addedPerson,
   birthEdit,
@@ -130,4 +132,22 @@ test('takes a hypothesis out of the list once', () => {
   ]);
   expect(hypotheses.map(({ id }) => id)).toStrictEqual(['inside']);
   expect(updates).toHaveLength(1);
+});
+
+test('changes the text of a document while it is the one that was corrected', () => {
+  const correction = {
+    base: 'Sample text',
+    documentId: 'book',
+    kind: ChangeKind.TEXT,
+    part: TextPart.SUMMARY,
+    text: 'Better text',
+    title: 'Sample book',
+  } as const;
+  const changed = changedFamily(sceneFamily, [entryOf(1, correction)]);
+  expect(changed.documents).toMatchObject([{ modernText: 'Better text' }]);
+  expect(changed.updates).toMatchObject([
+    { detail: 'Sample book', subject: { id: 'book', kind: SubjectKind.DOCUMENT } },
+  ]);
+  const late = changedFamily(sceneFamily, [entryOf(1, { ...correction, base: 'Older text' })]);
+  expect(late.documents).toBe(sceneFamily.documents);
 });

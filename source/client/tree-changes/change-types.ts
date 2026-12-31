@@ -1,3 +1,4 @@
+import type { TextPart } from '#source/client/family/document-text';
 import type { Proof, Sex } from '#source/client/family/family-types';
 
 export enum ChangeKind {
@@ -5,6 +6,7 @@ export enum ChangeKind {
   EDIT = 'edit',
   HYPOTHESIS = 'hypothesis',
   REDO = 'redo',
+  TEXT = 'text',
   UNDO = 'undo',
 }
 
@@ -93,6 +95,15 @@ export type PersonValues = {
 
 export type StatusChange = { changeId: string; kind: ChangeKind.REDO | ChangeKind.UNDO };
 
-export type TreeChange = Addition | Edit | HypothesisRemoval;
+export type TextCorrection = {
+  base: string;
+  documentId: string;
+  kind: ChangeKind.TEXT;
+  part: TextPart;
+  text: string;
+  title: string;
+};
+
+export type TreeChange = Addition | Edit | HypothesisRemoval | TextCorrection;
 
 export type TreeEntry = ChangeAuthor & EntryChange;

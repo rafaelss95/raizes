@@ -3,6 +3,7 @@ import {
   closedWindow,
   closeWindow,
   openedWindow,
+  openWindows,
   registerWindow,
   WindowName,
 } from '#source/client/app/open-windows';
@@ -31,16 +32,16 @@ import {
   waitForPicture,
 } from '#source/client/scenes/documents/picture-state';
 import { loadedPictures } from '#source/client/scenes/documents/sheet-pictures';
+import { TextTools } from '#source/client/scenes/documents/text-tools';
 import { documentTexts } from '#source/client/texts/documents-texts';
 
 export function startDocuments(): void {
   const elements = documentElements();
-  const dialog: DocumentDialog = {
-    elements,
-    focusBefore: null,
-    openingNumber: 0,
-    reader: new DocumentReader(elements),
-  };
+  const reader = new DocumentReader(elements);
+  const tools = new TextTools(elements.text, () => {
+    reader.skip();
+  });
+  const dialog: DocumentDialog = { elements, focusBefore: null, openingNumber: 0, reader, tools };
   const open = (id: string): void => {
     openDocument(dialog, id).catch(() => {
       showFailure(elements);
@@ -57,12 +58,13 @@ export function startDocuments(): void {
 }
 
 function closeDocument(dialog: DocumentDialog): void {
-  const { elements, focusBefore, reader } = dialog;
+  const { elements, focusBefore, reader, tools } = dialog;
   const { viewer } = elements;
   if (!isShown(viewer) || reader.familyDocument == null) {
     return;
   }
   reader.close();
+  tools.silence();
   closedWindow(WindowName.DOCUMENT);
   fadeOut(viewer, 240, () => {
     if (reader.familyDocument == null) {
@@ -72,13 +74,19 @@ function closeDocument(dialog: DocumentDialog): void {
   returnFocus(focusBefore);
 }
 
+function isCorrecting(): boolean {
+  return openWindows().has(WindowName.CORRECTION);
+}
+
 function listenToSheet(dialog: DocumentDialog): void {
-  const { elements, reader } = dialog;
+  const { elements, reader, tools } = dialog;
   const { canvas, nextSheet, previousSheet } = elements;
   nextSheet.addEventListener('click', () => {
+    tools.silence();
     reader.goToSheet(reader.shownSheetIndex + 1);
   });
   previousSheet.addEventListener('click', () => {
+    tools.silence();
     reader.goToSheet(reader.shownSheetIndex - 1);
   });
   addCameraGestures(canvas, {
@@ -102,13 +110,14 @@ function listenToSheet(dialog: DocumentDialog): void {
 }
 
 function listenToViewer(dialog: DocumentDialog, open: (id: string) => void): void {
-  const { elements, reader } = dialog;
+  const { elements, reader, tools } = dialog;
   const { skip, text, viewer } = elements;
   listenToSheet(dialog);
   elementOf('document-close', HTMLElement).addEventListener('click', () => {
     closeDocument(dialog);
   });
   skip.addEventListener('click', () => {
+    tools.silence();
     if (!reader.isReady && reader.familyDocument != null) {
       open(reader.familyDocument.id);
     } else if (reader.isFinished) {
@@ -130,7 +139,7 @@ function listenToViewer(dialog: DocumentDialog, open: (id: string) => void): voi
   document.addEventListener(
     'keydown',
     (event) => {
-      if (event.key === 'Escape' && isShown(viewer)) {
+      if (event.key === 'Escape' && isShown(viewer) && !isCorrecting()) {
         event.stopImmediatePropagation();
         closeDocument(dialog);
       }
@@ -150,6 +159,7 @@ async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
   const openingNumber = dialog.openingNumber + 1;
   Object.assign(dialog, { focusBefore: focusedElement(), openingNumber });
   writeDocument(familyDocument);
+  dialog.tools.show(familyDocument);
   viewer.classList.remove('finished');
   skip.textContent = documentTexts.skip;
   status.textContent = documentTexts.opening;
@@ -204,4 +214,5 @@ type DocumentDialog = {
   focusBefore: HTMLElement | null;
   openingNumber: number;
   reader: DocumentReader;
+  tools: TextTools;
 };

@@ -30,12 +30,8 @@ import { startCanopy } from '#source/client/tree/canopy';
 import { cancelDrag, hasMapMoved, startPointer } from '#source/client/tree/pointer';
 import { focusRoot, frameView, moveView, viewScale, zoomAt } from '#source/client/tree/viewport';
 import { setFamilyFocus, startFamilyView } from '#source/client/views/family-view';
-import {
-  clearFanFamily,
-  highlightFanFamilies,
-  isFanFamilyChosen,
-  startFanView,
-} from '#source/client/views/fan-view';
+import { clearFanFamily, isFanFamilyChosen } from '#source/client/views/fan-families';
+import { highlightFanFamilies, startFanView } from '#source/client/views/fan-view';
 import { startGenerationsView } from '#source/client/views/generations-view';
 import { isFamilyView, isMapView } from '#source/client/views/shown-view';
 import { applyViewLayout, startViewSwitch, switchView } from '#source/client/views/switch-view';

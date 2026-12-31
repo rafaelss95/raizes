@@ -186,8 +186,9 @@
   --lamp-deep-10: rgb(255 176 92 / 10%);
   --layer-behind: -1;
   --layer-book-choices: 1;
-  --layer-confirm-modal: 300;
+  --layer-confirm-modal: 425;
   --layer-context-menu: 430;
+  --layer-correction: 390;
   --layer-document: 380;
   --layer-figure: 1;
   --layer-filters-drawer: 35;
