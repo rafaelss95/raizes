@@ -1,0 +1,86 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { FakePageLook } from '#tests/client/scenes/fakes/fake-page';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { setViewer } from '#source/client/app/viewer';
+import { TextPart } from '#source/client/family/document-text';
+import { setFamily } from '#source/client/family/family-store';
+import { startDocuments } from '#source/client/scenes/documents/document-dialog';
+import { documentTexts } from '#source/client/texts/documents-texts';
+import {
+  pageElement,
+  passTime,
+  pressKey,
+  showFakePage,
+} from '#tests/client/scenes/fakes/fake-page';
+import { FakeSpeech } from '#tests/client/scenes/fakes/fake-speech';
+import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
+
+const FRAME_TIME = 32;
+const openCorrection = vi.fn<(value: string) => void>();
+
+async function openPage(options: FakePageLook = {}): Promise<void> {
+  showFakePage(options);
+  registerPageActions({ openCorrection });
+  startDocuments();
+  pageAction('openDocument')('book');
+  await passTime(1);
+}
+
+beforeEach(() => {
+  setFamily({ ...sceneFamily, documents: [structuredClone(sampleDocument)] });
+  setViewer(null);
+});
+
+afterEach(async () => {
+  pressKey('Escape');
+  await passTime(500);
+  vi.clearAllMocks();
+});
+
+function pressTool(attribute: string, part: TextPart): void {
+  pageElement('document-text').querySelector(`[${attribute}="${part}"]`)?.fire('click');
+}
+
+function spokenTexts(): ReadonlyArray<string> {
+  return pageElement('document-text')
+    .querySelectorAll('.read-aloud')
+    .map(({ tag }) => tag);
+}
+
+test('reads a text aloud, follows the sentence, and stops with the page', async () => {
+  const speech = new FakeSpeech();
+  await openPage();
+  await passTime(1000);
+  pressTool('data-listen', TextPart.TRANSCRIPTION);
+  expect(speech.texts).toStrictEqual(['First Gil & lineSecond line Vigario Sample']);
+  await passTime(FRAME_TIME);
+  expect(pageElement('document').classList.contains('finished')).toBe(true);
+  expect(pageElement('voice-hint').textContent).toBe(documentTexts.literalVoice);
+  expect(spokenTexts()).toHaveLength(
+    pageElement('document-text').querySelectorAll('.old-line').length,
+  );
+  pressTool('data-listen', TextPart.TRANSCRIPTION);
+  expect(speech.cancel).toHaveBeenCalledWith();
+  pressTool('data-listen', TextPart.TRANSCRIPTION);
+  pressKey('Escape');
+  await passTime(500);
+  expect(spokenTexts()).toHaveLength(0);
+  expect(pageElement('voice-hint').hidden).toBe(true);
+});
+
+test('offers to listen when the voices of the device arrive', async () => {
+  const speech = new FakeSpeech();
+  const { voices } = speech;
+  speech.voices = [];
+  await openPage();
+  const tools = pageElement('summary-tools');
+  expect(tools.querySelector('[data-listen="summary"]')).toBeNull();
+  speech.updateVoices(voices);
+  expect(tools.querySelector('[data-listen="summary"]')).not.toBeNull();
+});
+
+test('opens the correction of each text', async () => {
+  await openPage();
+  pressTool('data-correct', TextPart.SUMMARY);
+  expect(openCorrection).toHaveBeenCalledExactlyOnceWith('book,summary');
+});

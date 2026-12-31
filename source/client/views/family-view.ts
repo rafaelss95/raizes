@@ -5,11 +5,12 @@ import { viewState } from '#source/client/app/view-state';
 import { isKnownPerson } from '#source/client/family/family-store';
 import { readingPane } from '#source/client/page/areas';
 import { isMotionReduced } from '#source/client/page/dom';
+import { captureFaces } from '#source/client/views/faces';
 import { portraitHtml } from '#source/client/views/family-portrait';
 import { applyReadingLayout } from '#source/client/views/reading-layout';
 import { isFamilyView } from '#source/client/views/shown-view';
 import { siblingGroup } from '#source/client/views/siblings';
-import { animateFamily, captureFaces } from '#source/client/views/view-motion';
+import { animateFamily } from '#source/client/views/view-motion';
 
 const FIELD_SELECTOR = 'input, textarea, select, [role=dialog]';
 const SWIPE_PIXELS = 56;

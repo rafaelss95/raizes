@@ -3,6 +3,7 @@ import { family, findPerson } from '#source/client/family/family-store';
 import { groupedBy } from '#source/client/family/grouped';
 import { normalizedText } from '#source/client/family/names';
 import { ownerAndYear } from '#source/client/scenes/documents/document-cards';
+import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import { kindTitle, linkStem, archiveTexts, titleParts } from '#source/client/texts/archive-texts';
 
 const collator = new Intl.Collator('pt-BR', { numeric: true });
@@ -48,9 +49,7 @@ function comparableAddress(address: string): string {
 }
 
 function documentSets(): ReadonlyArray<DocumentSet> {
-  const ordered = family().documents.toSorted((one, other) =>
-    collator.compare(one.year, other.year),
-  );
+  const ordered = shownDocuments().toSorted((one, other) => collator.compare(one.year, other.year));
   const groups = [...groupedBy(ordered, (each) => setKey(each)).values()];
   return groups.flatMap((documents) => {
     const [main] = documents;

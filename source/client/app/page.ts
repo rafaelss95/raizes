@@ -1,3 +1,5 @@
+import type { FamilyUpdate } from '#source/client/family/family-types';
+import type { LoadedDocuments } from '#source/client/scenes/documents/documents-client';
 import type { LoadedEntries } from '#source/client/tree-changes/changes-client';
 import { readAddress, startAddress } from '#source/client/app/address';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
@@ -11,6 +13,7 @@ import { highlightView, render } from '#source/client/app/render';
 import { hasChosenStart, loadStartPerson } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
+import { startLongPress } from '#source/client/context-menu/long-press';
 import { hideHelpTooltip } from '#source/client/controls/help-tooltips';
 import { startControls } from '#source/client/controls/start-controls';
 import { startEmptyingDialogs } from '#source/client/dialogs/closed-dialogs';
@@ -22,6 +25,7 @@ import { startNotifications } from '#source/client/notifications/notifications-d
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import { renderPanel, selectPerson, startPersonPanel } from '#source/client/panel/person-panel';
+import { withLoadedDocuments } from '#source/client/scenes/documents/documents-client';
 import { startThumbnails } from '#source/client/scenes/documents/picture-state';
 import { startFireflies } from '#source/client/scenes/timeline/fireflies';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
@@ -30,19 +34,15 @@ import { startCanopy } from '#source/client/tree/canopy';
 import { cancelDrag, hasMapMoved, startPointer } from '#source/client/tree/pointer';
 import { focusRoot, frameView, moveView, viewScale, zoomAt } from '#source/client/tree/viewport';
 import { setFamilyFocus, startFamilyView } from '#source/client/views/family-view';
-import {
-  clearFanFamily,
-  highlightFanFamilies,
-  isFanFamilyChosen,
-  startFanView,
-} from '#source/client/views/fan-view';
+import { clearFanFamily, isFanFamilyChosen } from '#source/client/views/fan-families';
+import { highlightFanFamilies, startFanView } from '#source/client/views/fan-view';
 import { startGenerationsView } from '#source/client/views/generations-view';
 import { isFamilyView, isMapView } from '#source/client/views/shown-view';
 import { applyViewLayout, startViewSwitch, switchView } from '#source/client/views/switch-view';
 import { enterView, redrawWithMotion } from '#source/client/views/view-motion';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 
-const withoutChanges: LoadedEntries = { entries: [], failure: null };
+const withoutChanges: LoadedEntries = { active: [], entries: [], failure: null };
 const FIRST_FRAME_DELAY_IN_MILLISECONDS = 50;
 
 function applyAddress(): AddressPerson {
@@ -70,12 +70,12 @@ function ignorePress(): void {
   hideHelpTooltip();
 }
 
-function loadFamily(linkedPersonId: string | null, loaded: LoadedEntries): void {
+function loadFamily({ documents, linkedPersonId, loaded, updates }: StartAnswers): void {
   const family = familyOrNull(elementOf('family-data', HTMLScriptElement).text);
   if (family == null) {
     throw new UnreadableFamilyError();
   }
-  setBuiltFamily(family, loaded);
+  setBuiltFamily({ ...withLoadedDocuments(family, documents), updates }, loaded);
   loadStartPerson(location.hostname, linkedPersonId);
   if (isGuest()) {
     setViewer(null);
@@ -162,11 +162,14 @@ function startFamilyWindows(): void {
   }
 }
 
-export function startPage(
-  linkedPersonId: string | null = null,
-  loaded: LoadedEntries = withoutChanges,
-): void {
-  loadFamily(linkedPersonId, loaded);
+export function startPage(answers: Partial<StartAnswers> = {}): void {
+  const {
+    documents = null,
+    linkedPersonId = null,
+    loaded = withoutChanges,
+    updates = [],
+  } = answers;
+  loadFamily({ documents, linkedPersonId, loaded, updates });
   registerActions();
   const viewport = viewportElement();
   startFallingLeaves(viewport);
@@ -180,6 +183,7 @@ export function startPage(
   startThumbnails();
   startFireflies(viewport);
   const person = applyAddress();
+  startLongPress();
   startControls();
   startParts(pageParts, closeFamilyActions);
   startAddress(showAddress);
@@ -196,3 +200,10 @@ export function startPage(
 }
 
 type AddressPerson = { hasDetails: boolean; personId: string | null };
+
+type StartAnswers = {
+  documents: LoadedDocuments | null;
+  linkedPersonId: string | null;
+  loaded: LoadedEntries;
+  updates: ReadonlyArray<FamilyUpdate>;
+};

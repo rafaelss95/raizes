@@ -4,15 +4,23 @@ import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import type { Family } from '#source/client/family/family-types';
+import { accessRulesFile } from '#source/client/family/access-rules-file';
 import { familyOrNull } from '#source/client/family/family-file';
+import { lockedDocument } from '#source/client/family/locked-document';
+import { memberFamily } from '#source/client/family/reserved-documents';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { treeNewsFile } from '#source/client/guest/tree-news-file';
 import { APP_START } from '#source/client/page/app-start';
 import { pageHtml } from '#source/client/page/page-html';
+import { pageJson } from '#source/client/page/page-json';
 import { THEME_START } from '#source/client/page/theme-start';
 import { MANIFEST_FILE, webManifest } from '#source/client/page/web-manifest';
 import { placeholderPage } from '#source/client/placeholder-page';
-import { TREE_NEWS_FILE } from '#source/infrastructure/email-news/tree-news';
+import {
+  ACCESS_RULES_FILE,
+  documentTextsFile,
+  TREE_NEWS_FILE,
+} from '#source/infrastructure/access-rules';
 
 const CLIENT_FOLDER = fileURLToPath(new URL('source/client', import.meta.url));
 const EMPTY_LIST = '[]';
@@ -44,7 +52,7 @@ export default defineConfig({
   },
   css: { lightningcss: { drafts: { customMedia: true } }, transformer: 'lightningcss' },
   logLevel: 'warn',
-  plugins: [familyPage(), treeNewsPlugin()],
+  plugins: [familyPage(), treeNewsPlugin(), accessRulesPlugin()],
   resolve: {
     alias: [
       { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
@@ -64,6 +72,31 @@ function familyPage(): Plugin {
     },
     name: 'family-page',
     transformIndexHtml: { handler: filledPage, order: 'pre' },
+  };
+}
+
+function accessRulesPlugin(): Plugin {
+  return {
+    generateBundle(): void {
+      const family = storedFamily();
+      if (family == null) {
+        return;
+      }
+      this.emitFile({
+        fileName: ACCESS_RULES_FILE,
+        source: accessRulesFile(family),
+        type: 'asset',
+      });
+      for (const document of family.documents) {
+        const texts = { locked: pageJson(lockedDocument(document)), open: pageJson(document) };
+        this.emitFile({
+          fileName: documentTextsFile(document.id),
+          source: JSON.stringify(texts),
+          type: 'asset',
+        });
+      }
+    },
+    name: 'access-rules',
   };
 }
 
@@ -99,7 +132,7 @@ function filledPage(
     html: pageHtml(
       readFileSync(PAGE, 'utf8'),
       new Map(markup),
-      filename === GUEST_PAGE ? guestFamily(family) : family,
+      filename === GUEST_PAGE ? guestFamily(family) : memberFamily(family),
     ).replace(HOME_ICON_PATH, `data:image/png;base64,${homeIcon}`),
     tags: [
       { children: THEME_START, injectTo: 'head', tag: 'script' },

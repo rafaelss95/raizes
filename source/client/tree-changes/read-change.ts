@@ -8,9 +8,11 @@ import type {
   PersonFacts,
   PersonValues,
   StatusChange,
+  TextCorrection,
   TreeChange,
   TreeEntry,
 } from '#source/client/tree-changes/change-types';
+import { textPartOrNull } from '#source/client/family/document-text';
 import { Proof, Sex } from '#source/client/family/family-types';
 import { ChangeKind, FactField, Relation } from '#source/client/tree-changes/change-types';
 import { cleanText, isRecord, valueAt } from '#source/infrastructure/json-values';
@@ -20,6 +22,7 @@ const CHANGE_ID_PATTERN = /^[\da-f-]{8,40}$/u;
 const CARD_LENGTH = 40;
 const FACT_LENGTH = 600;
 const ID_LENGTH = 80;
+const DOCUMENT_TEXT_LENGTH = 6000;
 const MAXIMUM_NOTE_COUNT = 40;
 const MAXIMUM_PERSON_COUNT = 4;
 const NAME_LENGTH = 160;
@@ -56,6 +59,9 @@ export function treeChangeOrNull(value: unknown): TreeChange | null {
     case ChangeKind.HYPOTHESIS:
       return hypothesisOrNull(value);
     case ChangeKind.REDO:
+      return null;
+    case ChangeKind.TEXT:
+      return textCorrectionOrNull(value);
     case ChangeKind.UNDO:
     case null:
       return null;
@@ -205,6 +211,22 @@ function statusChangeOrNull(value: unknown): StatusChange | null {
 
 function textAt(value: unknown, key: string, maximumLength: number): string {
   return cleanText(valueAt(value, key), maximumLength);
+}
+
+function textCorrectionOrNull(value: unknown): TextCorrection | null {
+  const documentId = textAt(value, 'documentId', ID_LENGTH);
+  const part = textPartOrNull(valueAt(value, 'part'));
+  const text = textAt(value, 'text', DOCUMENT_TEXT_LENGTH);
+  return part == null || documentId.length === 0 || text.length === 0
+    ? null
+    : {
+        base: textAt(value, 'base', DOCUMENT_TEXT_LENGTH),
+        documentId,
+        kind: ChangeKind.TEXT,
+        part,
+        text,
+        title: textAt(value, 'title', TITLE_LENGTH),
+      };
 }
 
 function valuesFrom(value: unknown): PersonValues {

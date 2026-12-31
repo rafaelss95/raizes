@@ -1,6 +1,5 @@
+import { personInTree } from '#source/client/context-menu/tree-touch';
 import { isKnownPerson } from '#source/client/family/family-store';
-import { namesCanvas } from '#source/client/scenes/tree-3d/draw-tree';
-import { personAtTreePoint } from '#source/client/scenes/tree-3d/tree-gestures';
 
 const personPlaces = [
   { key: 'id', selector: '[data-element="world"] [data-id]' },
@@ -23,9 +22,9 @@ export function personAtPoint(
   if (!(target instanceof Element)) {
     return null;
   }
-  if (target === namesCanvas()) {
-    const id = personAtTreePoint(x, y);
-    return id == null ? null : { element: null, id };
+  const treePersonId = personInTree(target, x, y);
+  if (treePersonId != null) {
+    return { element: null, id: treePersonId };
   }
   for (const { key, selector } of personPlaces) {
     const element = target.closest<HTMLElement | SVGElement>(selector);

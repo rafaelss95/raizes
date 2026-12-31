@@ -31,7 +31,7 @@ The repository is public and its history is permanent. These rules come before a
 - `source/infrastructure` holds the Worker.
 - `tests` mirrors `source`.
 
-Import a project file through a `#` subpath declared in `package.json`. Do not use a relative import. Do not write comments in code.
+Import a project file through a `#` subpath declared in `package.json`. Do not use a relative import. A file does not pass on an export of another one, so each name comes from the file that defines it. Do not write comments in code.
 
 ## Checks
 

@@ -2,6 +2,8 @@ import type { Find } from '#source/client/questions/finds-client';
 import type { QuestionSection } from '#source/client/questions/question-section';
 import type { Question } from '#source/client/questions/questions';
 import { loadRole } from '#source/client/access/access-client';
+import { isOwner } from '#source/client/access/admin-badge';
+import { canEditPerson } from '#source/client/access/edit-right';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
@@ -279,7 +281,8 @@ function showQuestion(id: string): void {
 
 function showPrivateParts(question: Question): void {
   const { failure, finds, isAdministrator } = screen;
-  if (!isAdministrator) {
+  if (!isAdministrator || !canReachQuestion(question)) {
+    footElement().replaceChildren();
     return;
   }
   const waiting = waitingFinds(question.id, finds);
@@ -287,6 +290,12 @@ function showPrivateParts(question: Question): void {
   elementOf('question-private', HTMLElement).innerHTML =
     `${message}${privateHtml(question, waiting)}`;
   footElement().innerHTML = questionActionsHtml(waiting);
+}
+
+function canReachQuestion({ hypotheses, personId }: Question): boolean {
+  const people =
+    personId == null ? hypotheses.flatMap(({ personIds = [] }) => personIds) : [personId];
+  return isOwner() || (people.length > 0 && people.every((id) => canEditPerson(id)));
 }
 
 function showTabs(): void {

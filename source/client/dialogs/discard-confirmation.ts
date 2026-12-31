@@ -24,6 +24,16 @@ export function confirmDiscard(form: string, onDiscard: () => void): boolean {
   return true;
 }
 
+export function confirmOpenForms(onDiscard: () => void): void {
+  const changedForm = [...snapshots.keys()].find((form) => {
+    const modal = document.querySelector<HTMLElement>(`[data-element="${form}-modal"]`);
+    return modal != null && !isHidden(modal) && formValues(form) !== snapshots.get(form);
+  });
+  if (changedForm == null || !confirmDiscard(changedForm, onDiscard)) {
+    onDiscard();
+  }
+}
+
 export function formValues(form: string): string {
   const values = valueSuffixes.map((suffix) => {
     const field = document.querySelector(`[data-element="${form}-${suffix}"]`);

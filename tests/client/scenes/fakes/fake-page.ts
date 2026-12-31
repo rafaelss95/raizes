@@ -14,9 +14,9 @@ const pageIds = [
   { id: 'person-panel', parentId: '' },
   { id: 'document-close', parentId: 'document' },
   { id: 'document-end', parentId: 'document' },
+  { id: 'document-level', parentId: 'document' },
   { id: 'document-link', parentId: 'document' },
   { id: 'document-location', parentId: 'document' },
-  { id: 'document-modern', parentId: 'document' },
   { id: 'document-next-sheet', parentId: 'document' },
   { id: 'document-people', parentId: 'document' },
   { id: 'document-previous-sheet', parentId: 'document' },
@@ -26,6 +26,7 @@ const pageIds = [
   { id: 'document-status', parentId: 'document' },
   { id: 'document-text', parentId: 'document' },
   { id: 'document-title', parentId: 'document' },
+  { id: 'locked-note', parentId: 'document' },
   { id: 'journey-close', parentId: 'journey' },
   { id: 'journey-places', parentId: 'journey' },
   { id: 'journey-sentence', parentId: 'journey' },
@@ -41,7 +42,12 @@ const pageIds = [
   { id: 'opening-number', parentId: 'opening' },
   { id: 'opening-sentence', parentId: 'opening' },
   { id: 'opening-skip', parentId: 'opening' },
+  { id: 'document-modern', parentId: 'document-text' },
   { id: 'document-original', parentId: 'document-text' },
+  { id: 'summary-tools', parentId: 'document-text' },
+  { id: 'transcription-heading', parentId: 'document-text' },
+  { id: 'transcription-tools', parentId: 'document-text' },
+  { id: 'voice-hint', parentId: 'document-text' },
 ] as const;
 const START_TIME = '2026-03-04T12:00:00';
 const root = new FakeElement('html');

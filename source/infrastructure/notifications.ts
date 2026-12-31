@@ -1,7 +1,9 @@
+import type { Administrator } from '#source/infrastructure/administrators';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import type { StoredSuggestion } from '#source/infrastructure/stored-suggestions';
 import type { SuggestionEvent } from '#source/infrastructure/suggestion-events';
+import { reachesSuggestion } from '#source/infrastructure/administrators';
 import { readNotificationIds } from '#source/infrastructure/read-notifications';
 import { successResponse } from '#source/infrastructure/responses';
 import { isSentBy, storedSuggestions } from '#source/infrastructure/stored-suggestions';
@@ -32,23 +34,23 @@ const kindsForSender = {
 export async function listNotifications(
   environment: Environment,
   email: string,
-  isAdministrator: boolean,
+  administrator: Administrator | null,
 ): Promise<Response> {
   const [suggestions, readIds] = await Promise.all([
     storedSuggestions(environment),
     readNotificationIds(environment, email),
   ]);
-  const notifications = notificationsFor(suggestions, email, isAdministrator);
+  const notifications = notificationsFor(suggestions, email, administrator);
   return successResponse({ notifications, now: new Date().toISOString(), readIds: [...readIds] });
 }
 
 export function notificationsFor(
   suggestions: ReadonlyArray<StoredSuggestion>,
   email: string,
-  isAdministrator: boolean,
+  administrator: Administrator | null,
 ): ReadonlyArray<StoredNotification> {
   return suggestions
-    .flatMap((stored) => notificationsOf(stored, email, isAdministrator))
+    .flatMap((stored) => notificationsOf(stored, email, administrator))
     .toSorted((one, other) => other.createdAt.localeCompare(one.createdAt))
     .slice(0, MAXIMUM_NOTIFICATION_COUNT);
 }
@@ -61,9 +63,10 @@ function eventKindOrNull({ kind }: SuggestionEvent, visitor: Visitor): Notificat
 function notificationsOf(
   stored: StoredSuggestion,
   email: string,
-  isAdministrator: boolean,
+  administrator: Administrator | null,
 ): ReadonlyArray<StoredNotification> {
   const { events, suggestion } = stored;
+  const isAdministrator = administrator != null && reachesSuggestion(administrator, stored);
   const isSender = isSentBy(stored, email);
   const shared = {
     authorName: String(suggestion[wireFields.author]),

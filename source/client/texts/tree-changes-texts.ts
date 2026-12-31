@@ -1,4 +1,5 @@
 import type { PersonEdit, TreeChange } from '#source/client/tree-changes/change-types';
+import { TextPart } from '#source/client/family/document-text';
 import { Proof, Sex } from '#source/client/family/family-types';
 import { ChangeKind, FactField, Relation } from '#source/client/tree-changes/change-types';
 
@@ -33,6 +34,10 @@ export const relationNames = {
   [Relation.SIBLING]: 'Irmão ou irmã',
   [Relation.SPOUSE]: 'Marido ou esposa',
 } satisfies Record<Relation, string>;
+const correctedTitles = {
+  [TextPart.SUMMARY]: 'O resumo de um documento mudou',
+  [TextPart.TRANSCRIPTION]: 'A transcrição de um documento mudou',
+} satisfies Record<TextPart, string>;
 export const treeChangesTexts = {
   about: 'De quem é esta informação?',
   aboutHint: 'Para um parente novo, escolha alguém ligado a ele e abra a aba "Parente novo".',
@@ -115,18 +120,21 @@ export function changeDetail(change: TreeChange): string | null {
       return edit == null ? null : sentenceOf(changedParts(edit));
     }
     case ChangeKind.HYPOTHESIS:
+    case ChangeKind.TEXT:
       return change.title;
   }
 }
 
-export function changeTitle({ kind }: TreeChange, name: string): string {
-  switch (kind) {
+export function changeTitle(change: TreeChange, name: string): string {
+  switch (change.kind) {
     case ChangeKind.ADDITION:
       return `${name} entrou na árvore`;
     case ChangeKind.EDIT:
       return `A ficha de ${name} mudou`;
     case ChangeKind.HYPOTHESIS:
       return 'Uma hipótese saiu da lista';
+    case ChangeKind.TEXT:
+      return correctedTitles[change.part];
   }
 }
 

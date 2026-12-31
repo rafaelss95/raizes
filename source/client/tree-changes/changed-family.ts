@@ -1,12 +1,19 @@
-import type { Family, FamilyUpdate, Person } from '#source/client/family/family-types';
+import type {
+  Family,
+  FamilyUpdate,
+  Person,
+  UpdateSubject,
+} from '#source/client/family/family-types';
 import type {
   Edit,
   PersonEdit,
   PersonFacts,
   PersonValues,
+  TextCorrection,
   TreeChange,
   TreeEntry,
 } from '#source/client/tree-changes/change-types';
+import { documentText, withDocumentText } from '#source/client/family/document-text';
 import { SubjectKind } from '#source/client/family/family-types';
 import { changeDetail, changeTitle } from '#source/client/texts/tree-changes-texts';
 import { withAddition } from '#source/client/tree-changes/added-person';
@@ -60,6 +67,8 @@ export function undoneIds(entries: ReadonlyArray<TreeEntry>): ReadonlySet<string
         break;
       case ChangeKind.REDO:
         undone.delete(change.changeId);
+        break;
+      case ChangeKind.TEXT:
         break;
       case ChangeKind.UNDO:
         undone.add(change.changeId);
@@ -117,6 +126,8 @@ function familyWithChange(built: Family, family: Family, change: TreeChange): Fa
       const hypotheses = family.hypotheses.filter(({ id }) => id !== change.hypothesisId);
       return hypotheses.length === family.hypotheses.length ? family : { ...family, hypotheses };
     }
+    case ChangeKind.TEXT:
+      return familyWithText(built, family, change);
   }
 }
 
@@ -130,6 +141,20 @@ function familyWithEdit(built: Family, family: Family, { people: edits }: Edit):
     return edit == null ? person : editedPerson(built, person, edit);
   });
   return { ...family, people };
+}
+
+function familyWithText(built: Family, family: Family, correction: TextCorrection): Family {
+  const { base, documentId, part, text } = correction;
+  const builtDocument = built.documents.find(({ id }) => id === documentId);
+  if (builtDocument == null || documentText(builtDocument, part).trim() !== base) {
+    return family;
+  }
+  const documents = family.documents.map((familyDocument) =>
+    familyDocument.id === documentId
+      ? withDocumentText(familyDocument, part, text)
+      : familyDocument,
+  );
+  return { ...family, documents };
 }
 
 function isSame(one: unknown, other: unknown): boolean {
@@ -169,6 +194,7 @@ function updatesOf(
     return [];
   }
   const personId = subjectOf(change);
+  const subject = updateSubjectOf(change);
   const name = [changed, before]
     .flatMap(({ people }) => people.filter((person) => person.id === personId))
     .at(0)?.name;
@@ -179,7 +205,7 @@ function updatesOf(
       id: `${TREE_CHANGE_UPDATE_PREFIX}${id}`,
       title: changeTitle(change, name ?? ''),
       ...(authorId != null && { authorId }),
-      ...(personId != null && { subject: { id: personId, kind: SubjectKind.PERSON } }),
+      ...(subject != null && { subject }),
     },
   ];
 }
@@ -193,7 +219,22 @@ export function subjectOf(change: TreeChange): string | null {
       return edit?.personId ?? null;
     }
     case ChangeKind.HYPOTHESIS:
+    case ChangeKind.TEXT:
       return null;
+  }
+}
+
+function updateSubjectOf(change: TreeChange): UpdateSubject | null {
+  switch (change.kind) {
+    case ChangeKind.ADDITION:
+    case ChangeKind.EDIT: {
+      const personId = subjectOf(change);
+      return personId == null ? null : { id: personId, kind: SubjectKind.PERSON };
+    }
+    case ChangeKind.HYPOTHESIS:
+      return null;
+    case ChangeKind.TEXT:
+      return { id: change.documentId, kind: SubjectKind.DOCUMENT };
   }
 }
 

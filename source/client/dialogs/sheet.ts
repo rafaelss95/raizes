@@ -24,14 +24,14 @@ export function isSheetOpen({ element }: Sheet): boolean {
 
 export function listenToSheet(
   { element }: Sheet,
-  onPress: (button: HTMLButtonElement) => void,
+  onPress: ((button: HTMLButtonElement) => void) | null,
   onSubmit: () => Promise<void>,
 ): void {
   const dialog = elementOf(element, HTMLElement);
   dialog.addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest('button') : null;
     if (button != null && !button.matches('[data-dismiss]')) {
-      onPress(button);
+      onPress?.(button);
     }
   });
   dialog.addEventListener('submit', (event) => {

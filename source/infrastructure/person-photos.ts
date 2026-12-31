@@ -2,7 +2,8 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { requireRate } from '#source/infrastructure/access';
-import { isAccessAdministrator, linkedPersonId } from '#source/infrastructure/access-emails';
+import { linkedPersonId } from '#source/infrastructure/access-emails';
+import { administratorOf } from '#source/infrastructure/administrators';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { cleanJpeg } from '#source/infrastructure/jpeg-photo';
 import { cleanText, numberOf, valueAt } from '#source/infrastructure/json-values';
@@ -96,9 +97,11 @@ async function requirePhotoRight(
   personId: string,
   email: string,
 ): Promise<void> {
-  const isAllowed =
-    isAccessAdministrator(environment, email) ||
-    (await linkedPersonId(environment, email)) === personId;
+  const [linkedId, administrator] = await Promise.all([
+    linkedPersonId(environment, email),
+    administratorOf(environment, email),
+  ]);
+  const isAllowed = linkedId === personId || administrator?.reaches(personId) === true;
   if (!isAllowed) {
     throw new RefusalError(HttpStatus.FORBIDDEN, copy.text.photoOfAnother);
   }

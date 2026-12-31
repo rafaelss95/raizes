@@ -4,6 +4,7 @@ import type { SamplePage } from '#source/client/scenes/book/sample-page';
 import { family, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { firstName } from '#source/client/family/names';
+import { readableDocuments } from '#source/client/family/readable-documents';
 import { ancestorDepths } from '#source/client/family/relatives';
 import { proofText } from '#source/client/panel/facts';
 import { bookPage } from '#source/client/scenes/book-film/book-volume';
@@ -202,11 +203,11 @@ async function writeDocument(book: Book, familyDocument: FamilyDocument): Promis
     writer.write(bookTexts.clue, textStyles.caption);
   }
   writeText(writer, bookTexts.documentOriginal, [plainLine(originalText(familyDocument))]);
-  writeText(writer, bookTexts.documentNow, [plainLine(modernText)]);
+  writeText(writer, bookTexts.documentSummary, [plainLine(modernText)]);
 }
 
 async function writeDocuments(book: Book, showProgress: ShowProgress): Promise<void> {
-  const { documents } = family();
+  const documents = readableDocuments();
   for (const [index, familyDocument] of documents.entries()) {
     if (index === 0) {
       book.contents.push({ pageNumber: book.writer.pageNumber + 1, title: bookTexts.documents });

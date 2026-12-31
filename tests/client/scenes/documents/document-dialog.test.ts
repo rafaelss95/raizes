@@ -25,6 +25,9 @@ const namedDocument = structuredClone(sampleDocument);
 const SECOND_SHEET_START = 1000;
 const SHEET_PLACE_INDEX = 5;
 const FINGER_START = 500;
+const FRAME_TIME = 32;
+const SLIDE_TIME = 600;
+const WIDTH_IN_PIXELS = 1000;
 
 function nameLines(): void {
   const names = [{ end: 500, personId: 'grandfather', start: 100 }];
@@ -60,6 +63,15 @@ function lastDrawing(name: string): ReadonlyArray<unknown> | undefined {
 
 function pictureState(): string | undefined {
   return pageElement('document').dataset.picture;
+}
+
+async function slideEdges(frameCount: number): Promise<ReadonlyArray<number>> {
+  const { calls } = pageCanvas('document');
+  calls.length = 0;
+  await passTime(FRAME_TIME * frameCount);
+  return calls.flatMap(({ name, values: [left, , width] }) =>
+    name === 'rect' && left === 0 ? [Number(width)] : [],
+  );
 }
 
 function lines(): ReadonlyArray<FakeElement> {
@@ -176,13 +188,41 @@ test('tells when a picture does not open and tries again', async () => {
   await openPage();
   expect(pageElement('document-status').textContent).toBe(documentTexts.failure);
   expect(pictureState()).toBe(PictureState.BROKEN);
-  expect(pageElement('document-title').children).toHaveLength(1);
+  expect(pageElement('document-title').textContent).toContain(documentTexts.clue);
   pageElement('document-skip').fire('click');
   expect(pageElement('document-status').textContent).toBe(documentTexts.opening);
   expect(pictureState()).toBe(PictureState.WAITING);
   pressKey('Escape');
   await passTime(500);
   expect(pageElement('document').hidden).toBe(true);
+});
+
+test('reads the first sheet while the second is on its way', async () => {
+  const second = Promise.withResolvers<void>();
+  vi.spyOn(FakeImage.prototype, 'decode')
+    .mockResolvedValueOnce()
+    .mockReturnValueOnce(second.promise);
+  await openPage();
+  expect(pictureState()).toBe(PictureState.READY);
+  await passTime(1000);
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(0);
+  pageElement('document-next-sheet').fire('click');
+  await passTime(1000);
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(0);
+  second.resolve();
+  await passTime(100);
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(SECOND_SHEET_START);
+});
+
+test('tells when a later sheet does not open', async () => {
+  vi.spyOn(FakeImage.prototype, 'decode')
+    .mockResolvedValueOnce()
+    .mockRejectedValueOnce(new MissingElementError('picture'));
+  await openPage();
+  expect(pageElement('document-status').textContent).toBe(documentTexts.failure);
+  pageElement('document-skip').fire('click');
+  await passTime(1);
+  expect(pictureState()).toBe(PictureState.READY);
 });
 
 test('ignores the pictures of an earlier opening', async () => {
@@ -273,10 +313,37 @@ test('turns the sheets by hand', async () => {
   expect(pageElement('document').classList.contains('finished')).toBe(true);
   expect(pageElement('document-sheet-place').textContent).toBe(sheetPlaceText(2, 2));
   expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(SECOND_SHEET_START);
+  await passTime(SLIDE_TIME);
   pageElement('document-previous-sheet').fire('click');
-  await passTime(100);
+  await passTime(SLIDE_TIME);
   expect(pageElement('document-sheet-place').textContent).toBe(sheetPlaceText(1, 2));
   expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(0);
+});
+
+test('slides the sheets in the direction of the button and turns back halfway', async () => {
+  await openPage();
+  await passTime(1000);
+  pageElement('document-next-sheet').fire('click');
+  const forward = await slideEdges(3);
+  expect(forward).toStrictEqual(forward.toSorted((one, other) => other - one));
+  pageElement('document-previous-sheet').fire('click');
+  const [firstEdge = 0, ...backward] = await slideEdges(3);
+  const step = Math.abs(firstEdge - Number(forward.at(-1)));
+  expect(step).toBeLessThan(WIDTH_IN_PIXELS / 4);
+  expect(backward.at(-1)).toBeGreaterThan(firstEdge);
+  await passTime(SLIDE_TIME);
+  const { calls } = pageCanvas('document');
+  calls.length = 0;
+  await passTime(100);
+  expect(calls).toHaveLength(0);
+});
+
+test('changes the sheet at once for whoever asks for less motion', async () => {
+  await openPage({ isMotionReduced: true });
+  await passTime(1000);
+  pageElement('document-next-sheet').fire('click');
+  await expect(slideEdges(3)).resolves.toStrictEqual([]);
+  expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(SECOND_SHEET_START);
 });
 
 test('hides the buttons that turn a single sheet', async () => {

@@ -1,6 +1,8 @@
 import type { Box, DocumentSheet } from '#source/client/family/family-types';
 import type { CanvasBrush } from '#source/client/scenes/camera/canvas-frame';
+import type { SheetSource } from '#source/client/scenes/documents/sheet-pictures';
 import { onSheet } from '#source/client/scenes/documents/sheet-geometry';
+import { pictureWidth } from '#source/client/scenes/documents/sheet-pictures';
 
 const BEND = 0.05;
 const GROWTH = 0.1;
@@ -31,7 +33,7 @@ export function drawSheet(
   { image, sheet }: SheetPicture,
   [startX, startY, endX, endY]: Box = [0, 0, sheet.width, sheet.height],
 ): void {
-  const factor = image.naturalWidth / sheet.width;
+  const factor = pictureWidth(image) / sheet.width;
   const width = endX - startX;
   const height = endY - startY;
   context.drawImage(
@@ -87,7 +89,7 @@ function turningLeaf(
 ): TurningLeaf {
   const [startX, top, endX, bottom] = sheet.page;
   return {
-    factor: image.naturalWidth / sheet.width,
+    factor: pictureWidth(image) / sheet.width,
     height: bottom - top,
     image,
     isFrontShown,
@@ -101,14 +103,14 @@ function turningLeaf(
 
 export type PageTurn = { from: SheetPicture; progress: number; to: SheetPicture };
 
-export type SheetPicture = { image: HTMLImageElement; index: number; sheet: DocumentSheet };
+export type SheetPicture = { image: SheetSource; index: number; sheet: DocumentSheet };
 
 type Slice = { axis: number; index: number };
 
 type TurningLeaf = {
   factor: number;
   height: number;
-  image: HTMLImageElement;
+  image: SheetSource;
   isFrontShown: boolean;
   openness: number;
   shade: number;

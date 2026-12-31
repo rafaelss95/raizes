@@ -6,6 +6,7 @@ import { isAdministrator } from '#source/client/access/admin-badge';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { ignoreFailure } from '#source/client/controls/elements';
 import {
   closeSheet,
@@ -118,10 +119,14 @@ function bodyElement(): HTMLElement {
 }
 
 function approve(suggestion: FamilySuggestion): void {
-  const { hypothesisId, personId } = suggestion;
+  const { documentId, documentPart, hypothesisId, personId } = suggestion;
   const people = findHypothesis(hypothesisId)?.personIds ?? [];
   const [onlyPerson = ''] = people.length === 1 ? people : [];
   closeSheet(sheet);
+  if (documentPart != null) {
+    pageAction('openCorrection')([documentId, documentPart].join(VALUE_SEPARATOR), suggestion);
+    return;
+  }
   pageAction('openEdit')(personId || onlyPerson, suggestion);
 }
 

@@ -7,8 +7,8 @@ import {
   gedcomText,
 } from '#source/client/export/gedcom-lines';
 import { Quality } from '#source/client/export/source-quality';
-import { family } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
+import { readableDocuments } from '#source/client/family/readable-documents';
 import { plainLine } from '#source/client/scenes/book/book-content';
 import {
   exportTexts,
@@ -25,7 +25,7 @@ export class SourceList {
   readonly #recordByKey = new Map<string, GedcomNode>();
 
   constructor() {
-    for (const document of family().documents) {
+    for (const document of readableDocuments()) {
       this.#keep(document.id, documentNodes(document));
     }
   }
@@ -47,7 +47,7 @@ export class SourceList {
   }
 
   personCitations(person: Person): ReadonlyArray<GedcomNode> {
-    const { documents } = family();
+    const documents = readableDocuments();
     const addresses = new Set(documents.map(({ address }) => address));
     const isAbout = ({ ownerIds, people }: FamilyDocument): boolean =>
       [people, ownerIds].flat().includes(person.id);
@@ -97,7 +97,7 @@ function documentNodes(document: FamilyDocument): ReadonlyArray<GedcomNode> {
     lines.length === 0 ? [] : [gedcomText('TEXT', lines.join('\n'))],
     modernText.length === 0
       ? []
-      : [gedcomText('NOTE', labeledText(exportTexts.modernText, modernText))],
+      : [gedcomText('NOTE', labeledText(exportTexts.summary, modernText))],
   ].flat();
 }
 

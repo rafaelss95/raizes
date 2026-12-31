@@ -152,6 +152,12 @@ export const SAMPLE_MARKUP = `
   <div data-element="suggestions-body" class="dialog-body"></div>
   <div data-element="suggestions-foot"></div>
 </div>
+<div data-element="correction-modal" class="suggestion-modal" hidden>
+  <div data-element="correction-head"></div>
+  <button data-element="correction-close" data-dismiss></button>
+  <div data-element="correction-body" class="dialog-body"></div>
+  <div data-element="correction-foot"></div>
+</div>
 <div data-element="edit-modal" class="suggestion-modal" hidden>
   <div data-element="edit-head"></div>
   <button data-element="edit-close" data-dismiss></button>

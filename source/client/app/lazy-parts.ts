@@ -4,7 +4,9 @@ import { openWindows, registerWindow, showWindow } from '#source/client/app/open
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { shownAddress } from '#source/client/app/page-address';
 import { ignoreFailure } from '#source/client/controls/elements';
+import { confirmOpenForms } from '#source/client/dialogs/discard-confirmation';
 import { lazyPartsTexts } from '#source/client/texts/lazy-parts-texts';
+import { MissingFileError } from '#source/errors/missing-file-error';
 
 const PAUSE_IN_MILLISECONDS = 50;
 const SLOW_LOADING_IN_MILLISECONDS = 400;
@@ -16,6 +18,22 @@ export async function loadParts(parts: ReadonlyArray<LazyPart>): Promise<void> {
   await Promise.allSettled(parts.map((part) => loadPart(part)));
 }
 
+export async function explainMissingFile({ address, onRetry }: MissingFile): Promise<void> {
+  if (await isSiteReachable()) {
+    pageAction('showNotice')(
+      lazyPartsTexts.newVersion,
+      () => {
+        confirmOpenForms(() => {
+          location.assign(address());
+        });
+      },
+      lazyPartsTexts.update,
+    );
+  } else {
+    pageAction('showNotice')(lazyPartsTexts.failure, onRetry, lazyPartsTexts.tryAgain);
+  }
+}
+
 export async function loadPartsInTurn(
   parts: ReadonlyArray<LazyPart>,
   delay: number,
@@ -24,6 +42,14 @@ export async function loadPartsInTurn(
   for (const part of parts) {
     await loadParts([part]);
     await pause(PAUSE_IN_MILLISECONDS);
+  }
+}
+
+export async function neededFile<T>(load: () => Promise<T>): Promise<T> {
+  try {
+    return await load();
+  } catch (error) {
+    throw new MissingFileError('A file of the page did not load', { cause: error });
   }
 }
 
@@ -99,20 +125,6 @@ function registerPlaceholders(part: LazyPart): void {
   }
 }
 
-async function retry(part: LazyPart, request: PartRequest): Promise<void> {
-  try {
-    await loadPart(part);
-  } catch {
-    if (await isSiteReachable()) {
-      location.assign(addressWith(part, request));
-    } else {
-      showFailure(part, request);
-    }
-    return;
-  }
-  request.run();
-}
-
 function addressWith({ windowName }: LazyPart, { value }: PartRequest): string {
   return windowName == null
     ? shownAddress()
@@ -127,7 +139,12 @@ async function runLoaded(part: LazyPart, request: PartRequest): Promise<void> {
   try {
     await loadPart(part);
   } catch {
-    showFailure(part, request);
+    await explainMissingFile({
+      address: () => addressWith(part, request),
+      onRetry: () => {
+        runLoaded(part, request).catch(ignoreFailure);
+      },
+    });
     return;
   } finally {
     clearTimeout(slowLoading);
@@ -137,18 +154,13 @@ async function runLoaded(part: LazyPart, request: PartRequest): Promise<void> {
   }
 }
 
-function showFailure(part: LazyPart, request: PartRequest): void {
-  const tryAgain = (): void => {
-    retry(part, request).catch(ignoreFailure);
-  };
-  pageAction('showNotice')(lazyPartsTexts.failure, tryAgain, lazyPartsTexts.tryAgain);
-}
-
 export type LazyPart = {
   readonly actions: ReadonlyArray<keyof PageActions>;
   readonly load: () => Promise<StartPart>;
   readonly windowName: WindowName | null;
 };
+
+type MissingFile = { address: () => string; onRetry: () => void };
 
 type PageStart = { afterStart: (() => void) | null };
 

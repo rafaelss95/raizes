@@ -70,7 +70,7 @@ export function openWholePage({
   }
   forgetBudsOfOtherFilters('');
   forgetTree();
-  startPage(linkedPersonId);
+  startPage({ linkedPersonId, updates: family.updates ?? [] });
   vi.advanceTimersByTime(FIRST_FRAMES_IN_MILLISECONDS);
   return { copyText, history, request };
 }

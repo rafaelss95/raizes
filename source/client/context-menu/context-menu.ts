@@ -3,7 +3,6 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';
 import { isHidden } from '#source/client/context-menu/hidden';
-import { startLongPress } from '#source/client/context-menu/long-press';
 import { menuPosition } from '#source/client/context-menu/menu-position';
 import {
   PersonAction,
@@ -23,8 +22,7 @@ import { viewAsText } from '#source/client/texts/context-menu-texts';
 const state: MenuState = { closing: null, focusBeforeOpening: null, personId: null };
 
 export function startContextMenu(): void {
-  registerPageActions({ copyPersonLink, viewAs });
-  startLongPress({ hide: hideMenu, isOpen: isMenuOpen, open: openMenu });
+  registerPageActions({ copyPersonLink, openContextMenu: openMenu, viewAs });
   menu().addEventListener('click', onMenuClick);
   addEventListener('keydown', onKeyDown, true);
   addEventListener('resize', hideMenu);

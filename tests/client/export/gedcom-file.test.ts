@@ -134,7 +134,7 @@ test('writes a document as a source, with its text', () => {
   const record = recordOf(recordsWith({}), 'TITL Sample book');
   expect(record).toContain('1 PUBL Sample shelf\n2 CONT https://www.familysearch.org/sample');
   expect(record).toContain('1 TEXT First Gil & line-\n2 CONT Second line');
-  expect(record).toContain('1 NOTE Em português de hoje: Sample text');
+  expect(record).toContain('1 NOTE Resumo: Sample text');
 });
 
 test('writes the sources and the links of a person', () => {

@@ -13,6 +13,8 @@ export const accessTexts = {
   addedAt: 'Adicionado em',
   addedBy: 'por',
   administrator: 'Administrador',
+  administratorNote:
+    'Edita fichas, aprova sugestões e vê o histórico, só nos ramos desta pessoa. Desfaz só o que ela mesma mudou.',
   allow: 'Adicionar e-mail',
   allowed: 'E-mail adicionado. A pessoa já pode entrar.',
   back: 'Voltar para a lista',
@@ -35,6 +37,7 @@ export const accessTexts = {
   nobody: 'Nenhuma pessoa',
   online: 'Online agora',
   openTerm: 'Sem prazo',
+  owner: 'Administrador principal',
   pendingInvite: 'Convite ainda não aceito',
   person: 'Quem é na árvore',
   personNote: 'O site abre na visão desta pessoa e mostra o parentesco de todos com ela.',
@@ -53,6 +56,12 @@ export const adminBadgeTexts = {
 
 export function accessChangedText(email: string, kind: AccessKind): string {
   return `${email} agora entra como ${accessKindTexts[kind].toLowerCase()}. Vale em cerca de um minuto.`;
+}
+
+export function administratorChangedText(name: string, isAdministrator: boolean): string {
+  return isAdministrator
+    ? `${name} agora é administrador dos próprios ramos. Vale em cerca de um minuto.`
+    : `${name} não é mais administrador. Vale em cerca de um minuto.`;
 }
 
 export function blockEmailText(email: string): string {

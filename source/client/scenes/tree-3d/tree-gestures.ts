@@ -1,4 +1,5 @@
 import { showPerson } from '#source/client/context-menu/show-person';
+import { registerTreeTouch } from '#source/client/context-menu/tree-touch';
 import { clamp } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { wholeDistance } from '#source/client/scenes/tree-3d/camera';
@@ -25,11 +26,11 @@ const keyZooms: Readonly<Record<string, number>> = { '+': 0.88, '-': 1.14, '=': 
 const fingers = new Map<number, Finger>();
 const gesture = { fingerDistance: 0, isHeld: false, lastTurnAt: 0, traveled: 0 };
 
-export function holdTree(): void {
+function holdTree(): void {
   gesture.isHeld = true;
 }
 
-export function personAtTreePoint(x: number, y: number): string | null {
+function personAtTreePoint(x: number, y: number): string | null {
   const bounds = namesCanvas()?.getBoundingClientRect();
   if (bounds == null) {
     return null;
@@ -45,6 +46,10 @@ export function personAtTreePoint(x: number, y: number): string | null {
 
 export function startTreeGestures(closeTree: () => void): void {
   const canvas = namesCanvas();
+  registerTreeTouch({
+    hold: holdTree,
+    personAt: (target, x, y) => (target === namesCanvas() ? personAtTreePoint(x, y) : null),
+  });
   canvas?.addEventListener('pointerdown', onPointerDown);
   canvas?.addEventListener('pointermove', onPointerMove);
   canvas?.addEventListener('pointerup', onPointerEnd);

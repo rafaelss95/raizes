@@ -5,7 +5,7 @@ import { isMapAddress } from '#source/client/app/page-address';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const contextMenu: LazyPart = {
-  actions: ['copyPersonLink', 'viewAs'],
+  actions: ['copyPersonLink', 'openContextMenu', 'viewAs'],
   load: async (): Promise<StartPart> => {
     const { startContextMenu } = await import('#source/client/context-menu/context-menu');
     return startContextMenu;
@@ -44,6 +44,14 @@ const windowParts = [
       return startDocuments;
     },
     windowName: WindowName.DOCUMENT,
+  },
+  {
+    actions: ['openCorrection'],
+    load: async (): Promise<StartPart> => {
+      const { startCorrection } = await import('#source/client/corrections/correction');
+      return startCorrection;
+    },
+    windowName: WindowName.CORRECTION,
   },
   {
     actions: ['openDates'],

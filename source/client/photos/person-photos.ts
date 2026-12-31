@@ -1,4 +1,4 @@
-import { isAdministrator } from '#source/client/access/admin-badge';
+import { canEditPerson } from '#source/client/access/edit-right';
 import { isViewerLinked } from '#source/client/app/start-person';
 import { isViewer } from '#source/client/app/viewer';
 import { findPerson, isGuest } from '#source/client/family/family-store';
@@ -8,7 +8,7 @@ const versions = new Map<string, string>();
 
 export function canChangePhoto(id: string): boolean {
   const isPerson = findPerson(id)?.isPlaceholder !== true;
-  return isPerson && !isGuest() && (isAdministrator() || isOwnPhoto(id));
+  return isPerson && !isGuest() && (canEditPerson(id) || isOwnPhoto(id));
 }
 
 export function forgetPhoto(id: string): void {
