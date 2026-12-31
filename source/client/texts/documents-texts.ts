@@ -28,11 +28,12 @@ export const documentLevelTexts = {
   legend: 'Quem pode abrir',
   openToFamily: 'Aberto a toda a família. Vale em cerca de um minuto.',
   reserved: 'Reservado',
-  reservedNote: 'Só você e as pessoas citadas no documento abrem. Os outros veem um cadeado.',
+  reservedNote:
+    'Abrem você, as pessoas citadas nele e quem o perfil de acesso permitir. Os outros veem um cadeado.',
   savedReserved: 'Documento reservado. Vale em cerca de um minuto.',
 };
 export const lockedTexts = {
-  note: 'Este documento é reservado. Só abre para as pessoas citadas nele e para o administrador principal.',
+  note: 'Este documento é reservado. Só abre para as pessoas citadas nele e para quem tem permissão no perfil de acesso.',
 };
 const textTabNames = {
   [TextPart.SUMMARY]: 'Resumo',

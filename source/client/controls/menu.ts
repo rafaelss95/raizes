@@ -1,13 +1,12 @@
 import { loadRole } from '#source/client/access/access-client';
-import { showAdminMarks } from '#source/client/access/admin-badge';
-import { showEditRight } from '#source/client/access/edit-right';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
-import { viewState } from '#source/client/app/view-state';
 import { hideSentSuggestions, showAdminMenu } from '#source/client/controls/admin-menu';
 import { closestElement, ignoreFailure, isInside } from '#source/client/controls/elements';
+import { showRole } from '#source/client/controls/shown-role';
 import { elementOf } from '#source/client/page/dom';
 import { menuCopy } from '#source/client/texts/controls-texts';
+import { hasManagement } from '#source/infrastructure/profile-permissions';
 
 const DATE_PART_LENGTH = 2;
 const OPEN_CLASS = 'open-state';
@@ -200,16 +199,10 @@ function setMenuOpen(isOpen: boolean): void {
 }
 
 async function showAdministration(): Promise<void> {
-  const role = await loadRole();
-  const { failure, isAdministrator } = role;
-  if (failure != null) {
-    return;
-  }
-  showAdminMenu(role);
-  showEditRight(viewState.selectedId);
-  document.documentElement.toggleAttribute('data-is-owner', role.isOwner);
-  showAdminMarks();
-  if (isAdministrator && viewState.selectedId != null) {
-    pageAction('renderPanel')();
+  const { failure, permissions } = await loadRole();
+  if (failure == null && (hasManagement(permissions) || !permissions.canSend)) {
+    showRole();
+  } else if (failure == null) {
+    showAdminMenu();
   }
 }

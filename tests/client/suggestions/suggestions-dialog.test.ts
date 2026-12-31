@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
-import { setAdministratorRole } from '#source/client/access/admin-badge';
+import { setAccessRole } from '#source/client/access/access-role';
 import { textAt } from '#source/client/app/api-client';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
@@ -14,6 +14,7 @@ import {
 } from '#source/client/texts/suggestions-texts';
 import { startEdit } from '#source/client/tree-changes/edit-dialog';
 import { copy } from '#source/copy';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { SuggestionEventKind, SuggestionStatus } from '#source/infrastructure/wire-format';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
@@ -26,6 +27,7 @@ import {
 } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { roleAs } from '#tests/support/access-role';
 import { memoryStore } from '#tests/support/memory-store';
 import { sampleFamily } from '#tests/support/sample-family';
 import {
@@ -208,7 +210,7 @@ test('offers to load again after a failure', async () => {
 test('shows a known administrator the received title while the answer is on the way', async () => {
   const store = await storeWithSuggestion();
   await openAs(ADMINISTRATOR_EMAIL, store);
-  setAdministratorRole({ isAdministrator: false, isOwner: false, isSole: false });
+  setAccessRole(roleAs(AccessProfile.FAMILY));
   storeText(StorageKey.ADMINISTRATOR, 'true');
   pageAction('openSuggestions')('');
   expect(controlOf('suggestions-head').textContent).toBe(suggestionsTexts.received);
@@ -232,8 +234,7 @@ test('does not show the list of a sender when only the role fails', async () => 
 test('shows the files that came with a suggestion', async () => {
   const store = await storeWithSuggestion();
   const answer = {
-    canManageAccess: true,
-    isAdministrator: true,
+    ...roleAs(AccessProfile.OWNER),
     ok: true,
     sugestoes: [
       {

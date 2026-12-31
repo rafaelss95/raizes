@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
 import type { WorkerAnswer } from '#tests/support/worker-calls';
 import { copy } from '#source/copy';
-import { AccessKind } from '#source/infrastructure/access-kind';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { valueAt } from '#source/infrastructure/json-values';
 import { memoryStore } from '#tests/support/memory-store';
@@ -20,7 +20,7 @@ function familyStore(): MemoryStore {
   const store = memoryStore();
   store.entries.set(`acesso-pessoa:${RELATIVE_EMAIL}`, { text: 'aunt' });
   store.entries.set(`acesso:${GUEST_EMAIL}`, {
-    text: JSON.stringify({ expiresAt: null, kind: AccessKind.GUEST }),
+    text: JSON.stringify({ expiresAt: null, profile: AccessProfile.GUEST }),
   });
   store.entries.set(`acesso-pessoa:${GUEST_EMAIL}`, { text: 'aunt' });
   return store;

@@ -4,7 +4,9 @@ import type { MemoryStore } from '#tests/support/memory-store';
 import { TextPart } from '#source/client/family/document-text';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { copy } from '#source/copy';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { HttpStatus } from '#source/infrastructure/http-status';
+import { ReservedReach, startProfiles } from '#source/infrastructure/profile-permissions';
 import { askSite, linkedStore } from '#tests/support/member-site';
 import { memoryStore } from '#tests/support/memory-store';
 import { LOCKED_LETTER, OPEN_LETTER } from '#tests/support/site-assets';
@@ -59,7 +61,11 @@ test('opens a reserved document only for the owner and who is in it', async () =
 });
 
 test('keeps the picture of a reserved document from everyone else', async () => {
-  const closed = [linkedStore('aunt'), linkedStore('aunt', true), memoryStore()];
+  const closed = [
+    linkedStore('aunt'),
+    linkedStore('aunt', AccessProfile.ADMINISTRATOR),
+    memoryStore(),
+  ];
   const statuses = await Promise.all(closed.map((store) => pictureStatus(store, RECORD_PICTURE)));
   expect(new Set(statuses)).toStrictEqual(new Set([HttpStatus.NOT_FOUND]));
   await expect(pictureStatus(linkedStore('child'), RECORD_PICTURE)).resolves.toBe(
@@ -108,7 +114,7 @@ test('closes to guests a document that was reserved later', async () => {
 });
 
 test('lets only the owner change the level', async () => {
-  const store = linkedStore('child', true);
+  const store = linkedStore('child', AccessProfile.ADMINISTRATOR);
   const change = { body: { isReserved: false }, method: 'PUT' };
   const refused = await askSite(store, `${DOCUMENTS_PATH}/record`, change);
   const unknown = await askSite(store, `${DOCUMENTS_PATH}/other`, { ...change, ...owner });
@@ -120,7 +126,7 @@ test('lets only the owner change the level', async () => {
 });
 
 test('keeps the corrected text of a reserved document from who cannot open it', async () => {
-  const store = linkedStore('aunt', true);
+  const store = linkedStore('aunt', AccessProfile.ADMINISTRATOR);
   const entries = [
     { change: correction('record', CLOSED_TEXT), id: '00000001' },
     { change: correction('letter', OPEN_TEXT), id: '00000002' },
@@ -144,7 +150,7 @@ test('keeps the corrected text of a reserved document from who cannot open it', 
 });
 
 test('corrects directly only a document of the own branch', async () => {
-  const store = linkedStore('aunt', true);
+  const store = linkedStore('aunt', AccessProfile.ADMINISTRATOR);
   const save = async (documentId: string, id: string): Promise<number> => {
     const change = correction(documentId, OPEN_TEXT);
     const { response } = await askSite(store, CHANGES_PATH, {
@@ -159,7 +165,7 @@ test('corrects directly only a document of the own branch', async () => {
 });
 
 test('tells the administrator of a branch only the corrections it can open', async () => {
-  const store = linkedStore('aunt', true);
+  const store = linkedStore('aunt', AccessProfile.ADMINISTRATOR);
   for (const documentoId of ['letter', 'record']) {
     await sendSuggestion(
       store,
@@ -177,4 +183,27 @@ test('tells the administrator of a branch only the corrections it can open', asy
   const { text } = await askSite(store, '/api/sugestoes');
   expect(text).toContain('About letter');
   expect(text).not.toContain('About record');
+});
+
+test('opens the reserved documents that the profile reaches', async () => {
+  const store = linkedStore('aunt', AccessProfile.ADMINISTRATOR);
+  await reserveLetter(store);
+  await expect(pictureStatus(store, LETTER_PICTURE)).resolves.toBe(HttpStatus.SUCCESS);
+  await expect(pictureStatus(store, RECORD_PICTURE)).resolves.toBe(HttpStatus.NOT_FOUND);
+  const choose = (reservedReach: ReservedReach): Promise<unknown> =>
+    askSite(store, '/api/access-profiles/administrator', {
+      ...owner,
+      body: { ...startProfiles.administrator, reservedReach },
+      method: 'PUT',
+    });
+  await choose(ReservedReach.CITED);
+  await expect(pictureStatus(store, LETTER_PICTURE)).resolves.toBe(HttpStatus.NOT_FOUND);
+  await choose(ReservedReach.ALL);
+  await expect(pictureStatus(store, RECORD_PICTURE)).resolves.toBe(HttpStatus.SUCCESS);
+  const { body } = await askSite(store, DOCUMENTS_PATH, owner);
+  expect(body).toMatchObject({
+    administratorIds: ['aunt'],
+    administratorReach: ReservedReach.ALL,
+    familyReach: ReservedReach.CITED,
+  });
 });

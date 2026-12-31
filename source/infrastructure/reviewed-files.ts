@@ -2,6 +2,7 @@ import type { Administrator } from '#source/infrastructure/administrators';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 import { reachesSuggestion } from '#source/infrastructure/administrators';
 import { attachmentIdsOf, sendAttachment } from '#source/infrastructure/attachments';
 import { HttpStatus } from '#source/infrastructure/http-status';
@@ -13,7 +14,7 @@ export async function sendReviewedFile(
   id: string,
   administrator: Administrator,
 ): Promise<Response> {
-  if (!administrator.isOwner) {
+  if (!isOwnerProfile(administrator.profile)) {
     const [finds, suggestions] = await Promise.all([
       reachedFinds(environment, administrator),
       storedSuggestions(environment),

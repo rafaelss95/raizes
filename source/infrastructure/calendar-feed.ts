@@ -5,14 +5,14 @@ import { familyOrNull } from '#source/client/family/family-file';
 import { setFamily } from '#source/client/family/family-store';
 import { changedFamily } from '#source/client/tree-changes/changed-family';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
-import { accessKindOf } from '#source/infrastructure/access-emails';
-import { isGuestKind } from '#source/infrastructure/access-kind';
+import { isGuestProfile } from '#source/infrastructure/access-profile';
 import { builtText, CALENDAR_FAMILY_FILE } from '#source/infrastructure/access-rules';
 import { calendarFile } from '#source/infrastructure/calendar-file';
 import { linkWithToken } from '#source/infrastructure/calendar-links';
 import { logFailure } from '#source/infrastructure/failure-log';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { isAccessConfigured } from '#source/infrastructure/identity';
+import { accessProfileOf } from '#source/infrastructure/stored-profiles';
 import { activeTreeChanges } from '#source/infrastructure/stored-tree-changes';
 import { CALENDAR_TOKEN_NAME } from '#source/infrastructure/wire-format';
 
@@ -62,6 +62,6 @@ async function openMemories(environment: Environment, request: Request): Promise
     return null;
   }
   const link = await linkWithToken(environment, token);
-  const kind = link == null ? null : await accessKindOf(environment, link.email);
-  return link == null || kind == null || isGuestKind(kind) ? null : link.hasMemories;
+  const profile = link == null ? null : await accessProfileOf(environment, link.email);
+  return link == null || profile == null || isGuestProfile(profile) ? null : link.hasMemories;
 }

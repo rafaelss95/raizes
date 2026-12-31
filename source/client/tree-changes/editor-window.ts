@@ -23,7 +23,7 @@ export async function drawForEditor(
   draw: () => void,
 ): Promise<void> {
   const { openNumber } = screen;
-  const { failure, isAdministrator } = await loadRole();
+  const { failure } = await loadRole();
   if (openNumber !== screen.openNumber || !isSheetOpen(sheet)) {
     return;
   }
@@ -31,7 +31,7 @@ export async function drawForEditor(
     const body = elementOf(sheet.element, HTMLElement).querySelector('.dialog-body');
     body?.replaceChildren();
     body?.insertAdjacentHTML('afterbegin', retryHtml(failure));
-  } else if (isAdministrator && canEditPerson(screen.personId)) {
+  } else if (canEditPerson(screen.personId)) {
     draw();
   } else {
     closeSheet(sheet);

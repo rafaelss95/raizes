@@ -57,7 +57,7 @@ function tagOf({ headers }: Response): string {
 test('sends the answers that the page needs to start', async () => {
   const response = await visit(memoryStore());
   await expect(answersOf(response)).resolves.toMatchObject({
-    '/api/access': { canManageAccess: false, personId: null },
+    '/api/access': { personId: null, profile: 'family' },
     '/api/person-photos': { photos: [] },
     '/api/tree-changes': { entries: [] },
   });

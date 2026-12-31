@@ -1,4 +1,5 @@
 import type { JsonRecord } from '#source/infrastructure/json-values';
+import { currentPermissions } from '#source/client/access/access-role';
 import {
   closedWindow,
   openedWindow,
@@ -33,6 +34,10 @@ import { SuggestionKind, wireFields } from '#source/infrastructure/wire-format';
 const FORM = 'suggestion';
 
 export function openSuggestion(personId: string | null): void {
+  if (!currentPermissions().canSend) {
+    showToast(suggestionCopy.profileRefusal);
+    return;
+  }
   setUpSender(FORM);
   clearAttachments();
   fillPeople();

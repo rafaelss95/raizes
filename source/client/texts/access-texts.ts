@@ -1,20 +1,19 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
-import { AccessKind } from '#source/infrastructure/access-kind';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 
 const HOURS_IN_DAY = 24;
 const MINUTES_IN_HOUR = 60;
 const MINUTE_IN_MILLISECONDS = 60_000;
-export const accessKindTexts = {
-  [AccessKind.FAMILY]: 'Família',
-  [AccessKind.GUEST]: 'Visitante',
-} satisfies Record<AccessKind, string>;
+export const accessProfileTexts = {
+  [AccessProfile.ADMINISTRATOR]: 'Administrador',
+  [AccessProfile.FAMILY]: 'Família',
+  [AccessProfile.GUEST]: 'Visitante',
+  [AccessProfile.OWNER]: 'Administrador principal',
+} satisfies Record<AccessProfile, string>;
 export const accessTexts = {
   accepted: 'Aceito',
   addedAt: 'Adicionado em',
   addedBy: 'por',
-  administrator: 'Administrador',
-  administratorNote:
-    'Edita fichas, aprova sugestões e vê o histórico, só nos ramos desta pessoa. Desfaz só o que ela mesma mudou.',
   allow: 'Adicionar e-mail',
   allowed: 'E-mail adicionado. A pessoa já pode entrar.',
   back: 'Voltar para a lista',
@@ -34,16 +33,15 @@ export const accessTexts = {
   familyNote: 'Use o e-mail da conta do Google. A família vê e envia tudo.',
   invite: 'Convite',
   inviteEnded: 'Convite vencido',
-  kind: 'Perfil',
   list: 'E-mails autorizados',
   loading: 'Carregando a lista…',
   nobody: 'Nenhuma pessoa',
   online: 'Online agora',
   openTerm: 'Sem prazo',
-  owner: 'Administrador principal',
   pendingInvite: 'Convite ainda não aceito',
   person: 'Quem é na árvore',
   personNote: 'O site abre na visão desta pessoa e mostra o parentesco de todos com ela.',
+  profile: 'Perfil de acesso',
   retry: 'Tentar novamente',
   saving: 'Salvando…',
   session: 'Sessão',
@@ -57,14 +55,8 @@ export const adminBadgeTexts = {
   soleAdministrator: 'Só você vê',
 };
 
-export function accessChangedText(email: string, kind: AccessKind): string {
-  return `${email} agora entra como ${accessKindTexts[kind].toLowerCase()}. Vale em cerca de um minuto.`;
-}
-
-export function administratorChangedText(name: string, isAdministrator: boolean): string {
-  return isAdministrator
-    ? `${name} agora é administrador dos próprios ramos. Vale em cerca de um minuto.`
-    : `${name} não é mais administrador. Vale em cerca de um minuto.`;
+export function accessChangedText(name: string, profile: AccessProfile): string {
+  return `${name} agora entra como ${accessProfileTexts[profile].toLowerCase()}. Vale em cerca de um minuto.`;
 }
 
 export function blockEmailText(email: string): string {

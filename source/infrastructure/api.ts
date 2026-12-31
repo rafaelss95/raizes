@@ -1,23 +1,17 @@
 import type { SignedVisitor } from '#source/infrastructure/access-token';
 import type { Administrator } from '#source/infrastructure/administrators';
 import type { Environment } from '#source/infrastructure/cloudflare';
+import type { SwitchName } from '#source/infrastructure/profile-permissions';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { hasAdministratorToken, requireAdministrator } from '#source/infrastructure/access';
 import {
-  allowEmail,
-  blockEmail,
-  changeEmail,
-  linkedPersonId,
-  listAccessEmails,
-} from '#source/infrastructure/access-emails';
-import { AccessKind, isGuestKind } from '#source/infrastructure/access-kind';
-import {
-  administratorOf,
-  isBranchAdministrator,
-  isOwnerAlone,
-  ownerRights,
-} from '#source/infrastructure/administrators';
+  AccessProfile,
+  isGuestProfile,
+  isOwnerProfile,
+} from '#source/infrastructure/access-profile';
+import { handleAccess, isAccessPath } from '#source/infrastructure/access-routes';
+import { administratorOf, isOwnerAlone, ownerRights } from '#source/infrastructure/administrators';
 import { receiveAttachment } from '#source/infrastructure/attachments';
 import { handleBackups } from '#source/infrastructure/backups/backup-routes';
 import { changeCalendarLink, showCalendarLink } from '#source/infrastructure/calendar-routes';
@@ -30,16 +24,17 @@ import {
 import { listUpdates } from '#source/infrastructure/family-updates';
 import { guestSessionSeconds } from '#source/infrastructure/guest-session';
 import { HttpStatus } from '#source/infrastructure/http-status';
-import { decodedText } from '#source/infrastructure/json-values';
 import { listNotifications } from '#source/infrastructure/notifications';
 import { listOwnSuggestions, replyToQuestion } from '#source/infrastructure/own-suggestions';
 import { isOwner } from '#source/infrastructure/owners';
 import { handlePersonPhotos } from '#source/infrastructure/person-photos';
+import { closedPermissions } from '#source/infrastructure/profile-permissions';
 import { markAllNotifications, markNotification } from '#source/infrastructure/read-notifications';
 import { listResearch, receiveFind } from '#source/infrastructure/research';
 import { successResponse } from '#source/infrastructure/responses';
 import { sendReviewedFile } from '#source/infrastructure/reviewed-files';
 import { handleSiteFailures, receiveFailure } from '#source/infrastructure/site-failures';
+import { linkedPersonId, permissionsOf } from '#source/infrastructure/stored-profiles';
 import {
   deleteSuggestion,
   listSuggestions,
@@ -76,10 +71,16 @@ import {
   WEEK_SUMMARY_PATH,
 } from '#source/infrastructure/wire-format';
 
-export const ACCESS_EMAILS_PATH = '/api/access-emails';
 const EMAIL_NEWS_TEST_PATH = `${EMAIL_NEWS_PATH}/test`;
 const READ_PATH = `${NOTIFICATIONS_PATH}/read`;
 const READ_ALL_PATH = `${NOTIFICATIONS_PATH}/read-all`;
+const routePermissions = new Map<string, SwitchName>([
+  [ATTACHMENTS_PATH, 'canReview'],
+  [RESEARCH_PATH, 'canReview'],
+  [SUGGESTIONS_PATH, 'canReview'],
+  [TREE_CHANGES_PATH, 'canEdit'],
+  [TREE_HISTORY_PATH, 'canSeeHistory'],
+]);
 
 export async function handleApiRequest(
   environment: Environment,
@@ -87,7 +88,7 @@ export async function handleApiRequest(
   pathname: string,
   person: AllowedPerson,
 ): Promise<Response> {
-  const { email, kind, signedInAt } = person;
+  const { email, profile, signedInAt } = person;
   const route = `${request.method} ${pathname}`;
   if (route === `GET ${ACCESS_PATH}`) {
     await recordVisit(environment, person);
@@ -96,7 +97,7 @@ export async function handleApiRequest(
   if (answer != null) {
     return answer;
   }
-  if (isGuestKind(kind)) {
+  if (isGuestProfile(profile)) {
     return handleGuest(request, pathname, {
       hasSeenTour: await hasSeenTour(environment, email),
       sessionSeconds: guestSessionSeconds(signedInAt),
@@ -112,8 +113,10 @@ export async function handleApiRequest(
     case `GET ${UPDATES_PATH}`:
       return listUpdates(environment, email);
     case `POST ${ATTACHMENTS_PATH}`:
+      await requirePermission(environment, email, 'canSend', 'canReview');
       return receiveAttachment(environment, request);
     case `POST ${SUGGESTIONS_PATH}`:
+      await requirePermission(environment, email, 'canSend');
       return receiveSuggestion(environment, request, email);
   }
   return handleMember(environment, request, pathname, email);
@@ -140,7 +143,7 @@ async function administratorFor(
   email: string,
 ): Promise<Administrator> {
   const administrator = await administratorOf(environment, email);
-  if (administrator?.isOwner === true) {
+  if (administrator != null && isOwnerProfile(administrator.profile)) {
     return administrator;
   }
   if (administrator == null || (await hasAdministratorToken(environment, request))) {
@@ -150,37 +153,14 @@ async function administratorFor(
   return administrator;
 }
 
-function handleAccessEmails(
-  environment: Environment,
-  request: Request,
-  pathname: string,
-  owner: string,
-): Promise<Response> {
-  const listed = decodedText(pathname.slice(ACCESS_EMAILS_PATH.length + 1)) ?? '';
-  switch (`${request.method} ${String(listed.length > 0)}`) {
-    case 'DELETE true':
-      return blockEmail(environment, listed);
-    case 'GET false':
-      return listAccessEmails(environment);
-    case 'PATCH true':
-      return changeEmail(environment, request, listed, owner);
-    case 'POST false':
-      return allowEmail(environment, request, owner);
-  }
-  throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
-}
-
 async function handleAdministration(
   environment: Environment,
   request: Request,
   pathname: string,
   email: string,
 ): Promise<Response> {
-  if (pathname.startsWith(ACCESS_EMAILS_PATH)) {
-    if (!isOwner(environment, email)) {
-      throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
-    }
-    return handleAccessEmails(environment, request, pathname, email);
+  if (isAccessPath(pathname)) {
+    return handleAccess(environment, request, pathname, email);
   }
   if (pathname.startsWith(BACKUPS_PATH)) {
     if (!isOwner(environment, email)) {
@@ -229,9 +209,9 @@ function handleEmailNews(
 function handleGuest(request: Request, pathname: string, state: GuestState): Response {
   if (request.method === 'GET' && pathname === ACCESS_PATH) {
     return successResponse({
-      canManageAccess: false,
-      kind: AccessKind.GUEST,
+      permissions: closedPermissions,
       personId: null,
+      profile: AccessProfile.GUEST,
       ...state,
     });
   }
@@ -315,6 +295,7 @@ function handleReview(
 ): Promise<Response> {
   const [, path = pathname, id = ''] = RECORD_PATH_PATTERN.exec(pathname) ?? [];
   const route = `${request.method} ${path} ${String(id.length > 0)}`;
+  requireRoute(path, administrator);
   switch (route) {
     case `DELETE ${SUGGESTIONS_PATH} true`:
       return deleteSuggestion(environment, id, administrator);
@@ -348,22 +329,38 @@ function handleTree(
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
 
+async function requirePermission(
+  environment: Environment,
+  email: string,
+  ...names: ReadonlyArray<SwitchName>
+): Promise<void> {
+  const permissions = await permissionsOf(environment, email);
+  if (!names.some((name) => permissions[name])) {
+    throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.profileRefusal);
+  }
+}
+
+function requireRoute(path: string, { permissions }: Administrator): void {
+  const needed = routePermissions.get(path);
+  if (needed != null && !permissions[needed]) {
+    throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.profileRefusal);
+  }
+}
+
 async function showRole(
   environment: Environment,
-  { email, kind }: AllowedPerson,
+  { email, profile }: AllowedPerson,
 ): Promise<Response> {
-  const canManageAccess = isOwner(environment, email);
   return successResponse({
-    canManageAccess,
     hasSeenTour: await hasSeenTour(environment, email),
-    isAdministrator: canManageAccess || (await isBranchAdministrator(environment, email)),
-    isSoleAdministrator: canManageAccess && (await isOwnerAlone(environment)),
-    kind,
+    isSoleAdministrator: isOwnerProfile(profile) && (await isOwnerAlone(environment)),
+    permissions: await permissionsOf(environment, email),
     personId: await linkedPersonId(environment, email),
+    profile,
   });
 }
 
-type AccessRole = { kind: AccessKind };
+type AccessRole = { profile: AccessProfile };
 
 export type AllowedPerson = AccessRole & SignedVisitor;
 

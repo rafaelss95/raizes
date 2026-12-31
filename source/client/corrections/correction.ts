@@ -89,7 +89,7 @@ function openCorrection(value: string, suggestion: FamilySuggestion | null = nul
   elementOf('correction-head', HTMLElement).innerHTML = correctionHeadHtml(part);
   elementOf('correction-body', HTMLElement).innerHTML = correctionBodyHtml({
     current,
-    isAdministrator: isDirect,
+    isDirect,
     part,
     suggestion,
     text: suggestion?.message ?? current,
