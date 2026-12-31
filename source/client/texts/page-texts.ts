@@ -18,6 +18,7 @@ export const pageCopy = {
   attach: 'Anexar arquivo',
   attachHint: ({ maximumFileCount, maximumMegabyteCount }: PageValues): string =>
     `Foto ou PDF, até ${String(maximumFileCount)} arquivos de ${String(maximumMegabyteCount)} MB cada.`,
+  backups: 'Cópias de segurança',
   book: 'Livro',
   branches: 'Ramos',
   branchesHelp: 'Ajuda: Ramos',

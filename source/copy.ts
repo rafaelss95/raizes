@@ -25,6 +25,16 @@ export const copy = {
     signInTitle: 'Entre para continuar',
     tryAgain: 'Tentar de novo',
   },
+  backups: {
+    failureSubject: 'A cópia de segurança de hoje falhou',
+    failureText:
+      'A cópia de segurança do Raízes não foi feita hoje, depois de três tentativas. O site continua no ar e nada foi apagado. Abra "Cópias de segurança" no menu e toque em "Fazer uma cópia agora".',
+    notFound: 'Esta cópia não existe mais.',
+    open: 'Abrir as cópias de segurança',
+    setupMissing: 'As cópias de segurança ainda não foram ligadas neste endereço.',
+    tooManyFiles:
+      'São muitos arquivos para uma vez só. Uma parte já foi guardada. Toque de novo para continuar.',
+  },
   emailNews: {
     greeting: 'Oi! A árvore da família tem novidades.',
     open: 'Abrir o Raízes',

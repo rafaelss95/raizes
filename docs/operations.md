@@ -73,6 +73,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `DELETE /api/person-photos/<id>`   | That person        | Removes the photo of a person                             |
 | `DELETE /api/sugestoes/<id>`       | Administrator      | Deletes a suggestion, its answers, and its files          |
 | `GET /api/anexos/<id>`             | Administrator      | Downloads a file sent with a suggestion                   |
+| `GET /api/backups`                 | Owner              | Lists the backups, the newest first                       |
 | `GET /api/documents`               | Family             | Sends the reserved documents that the visitor may open    |
 | `GET /api/email-news`              | Signed in          | Says whether the e-mail summary is available and on       |
 | `GET /api/notifications`           | Signed in          | Lists the notifications of the visitor and which are read |
@@ -87,6 +88,8 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `PATCH /api/sugestoes/<id>`        | Administrator      | Answers a suggestion, or asks who sent it                 |
 | `PATCH /api/tree-changes/<id>`     | Administrator      | Undoes a change, or puts it back                          |
 | `POST /api/anexos`                 | Signed in, limited | Stores a photo or a PDF of up to 10 MB                    |
+| `POST /api/backups/<name>`         | Owner              | Puts the site back to a backup                            |
+| `POST /api/backups`                | Owner              | Makes a backup now                                        |
 | `POST /api/email-news/test`        | Owner              | Sends a test of the summary to the owner                  |
 | `POST /api/email-news`             | Signed in          | Turns the e-mail summary of the visitor on or off         |
 | `POST /api/notifications/read-all` | Signed in          | Marks the listed notifications as read                    |
@@ -130,7 +133,7 @@ Files sent with a suggestion do not enter the archive on their own. A new city s
 
 ## E-mail summary
 
-Every Sunday at 12:00 UTC, 9 in the morning for the family, the cron trigger of `wrangler.json` runs the `scheduled` handler of the Worker. It sends each relative a summary of what they have not read or been told yet, from the last 30 days, and sends nothing to whoever has no news. Guests never receive it. Previews run no cron trigger.
+The cron trigger of `wrangler.json` runs the `scheduled` handler of the Worker three times a day, for the [backups](#backups). The run of Sunday at 12:00 UTC, 9 in the morning for the family, also sends each relative a summary of what they have not read or been told yet, from the last 30 days, and sends nothing to whoever has no news. Guests never receive it. Previews run no cron trigger.
 
 The summary is off until both of these are set in Cloudflare, and then a row appears in the panel of the bell:
 
@@ -149,6 +152,22 @@ A letter leaves the protection of the sign-in, so it says little:
 - Suggestions, answers, and questions are only counted, without a name or a message.
 
 What each person was told is one key, `email-news-told:<email>`, written after the letter is accepted. If one letter fails, the others still go, and that person gets the same news in the next summary. The Workers Free plan allows 50 outside connections in one run, one for each letter.
+
+## Backups
+
+What people do in the site lives only in Workers KV. Each day the Worker copies it to the private R2 bucket bound as `BACKUPS`. The family file, the documents, and their pictures are not in it, because this repository keeps them.
+
+- The cron trigger runs at 6:00, 9:00, and 12:00 UTC. The first run makes the backup of the day, and the others only try again when it is missing. One expression with three hours counts as one cron trigger, and the free plan has few of them for the whole account.
+- `copies/<day>.json` holds the keys, the texts, and the metadata. Photos and attachments go to `files/<month>/`, once in each month, so a month never depends on another one. A backup is written only after all of its files, so an incomplete one never appears in the list.
+- A run copies up to 200 new files and a restore makes up to 250 changes, because the free plan allows 1,000 operations in one run. The next run, or the next press, continues from there.
+- `KEPT_MONTH_COUNT` says how many months before the current one stay. Something deleted in the site stays in the backups until then.
+- `source/infrastructure/backups/key-rules.ts` says what each kind of key is: a text, a file, or something to leave out. The rate limits and the page of the guest pass by themselves, and the last visits stay out so that nobody can build a history of who came when. A new `KeyPrefix` does not compile without a rule there. A value that is not text must be `FILE`.
+
+The owner sees the list in the window `?backups`, makes a backup there at any time, and restores one. A restore puts back what was deleted or changed since then, and deletes what came later. Whoever lost the access since then gets it back. Before it changes anything, the Worker makes a backup of that moment, so a restore can be undone the same way.
+
+When the backup of the day is missing after the last run, the Worker writes to the owner, if the [e-mail summary](#e-mail-summary) is set up. The bell of the owner also shows it. The bell looks at the date of the newest backup, so it tells even when the schedule did not run at all.
+
+The bucket is in the same Cloudflare account as the site, so it does not protect against the loss of that account. Without the bucket, as in the previews, the window says that the backups are not set up, and nothing else changes.
 
 ## Family dates
 

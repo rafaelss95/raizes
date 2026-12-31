@@ -21,6 +21,7 @@ test.each([
   ['?questions=gil', 'questions:gil'],
   ['?research=north-side', 'questions:north-side'],
   ['?access', 'access:'],
+  ['?backups', 'backups:'],
   ['?access=new', 'access:new'],
   ['?access=000000000001', 'access:000000000001'],
   ['?suggestion', 'suggestion:'],
@@ -40,6 +41,7 @@ test.each([
 test.each([
   '?access',
   '?suggestion',
+  '?backups',
   '?book',
   '?edit',
   '?edit=aunt',

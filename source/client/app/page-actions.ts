@@ -36,6 +36,7 @@ export type PageActions = {
   isFanFamilyChosen: () => boolean;
   moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
   openAccess: () => void;
+  openBackups: () => void;
   openBook: () => void;
   openContextMenu: (id: string, point: Place) => void;
   openCorrection: (value: string, suggestion?: FamilySuggestion | null) => void;

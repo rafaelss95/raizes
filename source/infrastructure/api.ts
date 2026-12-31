@@ -19,6 +19,7 @@ import {
   ownerRights,
 } from '#source/infrastructure/administrators';
 import { receiveAttachment } from '#source/infrastructure/attachments';
+import { handleBackups } from '#source/infrastructure/backups/backup-routes';
 import { changeDocumentLevel, listDocuments } from '#source/infrastructure/documents';
 import {
   chooseEmailNews,
@@ -53,6 +54,7 @@ import { recordVisit } from '#source/infrastructure/visits';
 import {
   ACCESS_PATH,
   ATTACHMENTS_PATH,
+  BACKUPS_PATH,
   DOCUMENTS_PATH,
   EMAIL_NEWS_PATH,
   NOTIFICATIONS_PATH,
@@ -149,6 +151,12 @@ async function handleAdministration(
       throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
     }
     return handleAccessEmails(environment, request, pathname, email);
+  }
+  if (pathname.startsWith(BACKUPS_PATH)) {
+    if (!isOwner(environment, email)) {
+      throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
+    }
+    return handleBackups(environment, request, pathname);
   }
   const administrator = await administratorFor(environment, request, email);
   return handleReview(environment, request, pathname, administrator);

@@ -5,6 +5,7 @@ const LOCK_CLASS = 'scroll-locked';
 const lockProperties = { left: '0', overflow: 'hidden', position: 'fixed' };
 const lockingDialogIds = [
   'archive-modal',
+  'backups-modal',
   'book-modal',
   'confirm-modal',
   'correction-modal',

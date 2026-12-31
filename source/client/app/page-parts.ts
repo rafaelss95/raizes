@@ -181,6 +181,14 @@ const windowParts = [
     },
     windowName: WindowName.ACCESS,
   },
+  {
+    actions: ['openBackups'],
+    load: async (): Promise<StartPart> => {
+      const { startBackups } = await import('#source/client/backups/backups-window');
+      return startBackups;
+    },
+    windowName: WindowName.BACKUPS,
+  },
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [contextMenu, map, ...windowParts] as const;
 

@@ -15,10 +15,20 @@ import {
 } from '#source/client/notifications/notifications-client';
 import { notificationTitle } from '#source/client/texts/notifications-texts';
 import { TREE_CHANGE_UPDATE_PREFIX } from '#source/client/tree-changes/changed-family';
+import { NotificationKind } from '#source/infrastructure/wire-format';
 
 const DETAIL_SEPARATOR = ': ';
 const RECENT_TIME_IN_MILLISECONDS = 90_000;
 const PERSON_TARGET = 'person';
+const serverTargetNames = {
+  [NotificationKind.ADDED]: WindowName.SUGGESTIONS,
+  [NotificationKind.APPROVED]: WindowName.SUGGESTIONS,
+  [NotificationKind.BACKUP]: WindowName.BACKUPS,
+  [NotificationKind.QUESTION]: WindowName.SUGGESTIONS,
+  [NotificationKind.REFUSED]: WindowName.SUGGESTIONS,
+  [NotificationKind.REPLY]: WindowName.SUGGESTIONS,
+  [NotificationKind.SUGGESTION]: WindowName.SUGGESTIONS,
+} satisfies Record<NotificationKind, WindowName>;
 const targetNames = {
   [SubjectKind.DOCUMENT]: WindowName.DOCUMENT,
   [SubjectKind.HYPOTHESIS]: WindowName.HYPOTHESIS,
@@ -100,7 +110,7 @@ function fromSuggestion(notification: ServerNotification): ShownNotification {
     detail,
     id,
     isRead: isRead(id),
-    target: { name: WindowName.SUGGESTIONS, value: suggestionId },
+    target: { name: serverTargetNames[kind], value: suggestionId },
     title: notificationTitle(kind, authorName),
   };
 }

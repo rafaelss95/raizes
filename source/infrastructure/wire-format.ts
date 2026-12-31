@@ -21,6 +21,7 @@ export enum KeyPrefix {
 export enum NotificationKind {
   ADDED = 'added',
   APPROVED = 'approved',
+  BACKUP = 'backup',
   QUESTION = 'question',
   REFUSED = 'refused',
   REPLY = 'reply',
@@ -68,6 +69,7 @@ export enum SuggestionStatus {
 
 export const ACCESS_PATH = '/api/access';
 export const ATTACHMENTS_PATH = '/api/anexos';
+export const BACKUPS_PATH = '/api/backups';
 export const DOCUMENTS_PATH = '/api/documents';
 export const EMAIL_NEWS_PATH = '/api/email-news';
 export const FILE_NAME_HEADER = 'x-nome';

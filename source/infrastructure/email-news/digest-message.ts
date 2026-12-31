@@ -27,7 +27,7 @@ const suggestionTexts = {
   [NotificationKind.REFUSED]: refusedSuggestionText,
   [NotificationKind.REPLY]: replyText,
   [NotificationKind.SUGGESTION]: newSuggestionText,
-} satisfies Record<NotificationKind, (count: number) => string>;
+} satisfies Record<SuggestionNotificationKind, (count: number) => string>;
 
 export function digestMessage(
   digest: Digest,
@@ -92,9 +92,10 @@ function sectionText({ lines, title }: DigestSection): string {
 }
 
 function suggestionLines(news: ReadonlyArray<StoredNotification>): ReadonlyArray<string> {
-  return Object.values(NotificationKind).flatMap((kind) => {
-    const count = news.filter((entry) => entry.kind === kind).length;
-    return count === 0 ? [] : [suggestionTexts[kind](count)];
+  const kinds: ReadonlyArray<string> = news.map(({ kind }) => kind);
+  return Object.entries(suggestionTexts).flatMap(([kind, textOf]) => {
+    const count = kinds.filter((each) => each === kind).length;
+    return count === 0 ? [] : [textOf(count)];
   });
 }
 
@@ -116,3 +117,5 @@ export type DigestDelivery = {
 };
 
 type DigestSection = { lines: ReadonlyArray<string>; title: string };
+
+type SuggestionNotificationKind = Exclude<NotificationKind, NotificationKind.BACKUP>;
