@@ -19,6 +19,7 @@ import { placeholderPage } from '#source/client/placeholder-page';
 import {
   ACCESS_RULES_FILE,
   documentTextsFile,
+  INQUIRIES_FILE,
   SEARCHES_FILE,
   TREE_NEWS_FILE,
 } from '#source/infrastructure/access-rules';
@@ -115,8 +116,13 @@ function treeNewsPlugin(): Plugin {
 function searchesPlugin(): Plugin {
   return {
     generateBundle(): void {
-      const source = JSON.stringify(storedFamily()?.searches ?? []);
-      this.emitFile({ fileName: SEARCHES_FILE, source, type: 'asset' });
+      const { inquiries = [], searches = [] } = storedFamily() ?? {};
+      for (const [fileName, list] of [
+        [INQUIRIES_FILE, inquiries],
+        [SEARCHES_FILE, searches],
+      ] as const) {
+        this.emitFile({ fileName, source: JSON.stringify(list), type: 'asset' });
+      }
     },
     name: 'research-searches',
   };

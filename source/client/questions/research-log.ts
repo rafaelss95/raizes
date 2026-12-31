@@ -1,6 +1,6 @@
 import type { Search } from '#source/client/family/family-types';
-import { callApi, jsonOptions, listAt, textAt } from '#source/client/app/api-client';
-import { SearchOutcome } from '#source/client/family/family-types';
+import { callApi, jsonOptions, textAt } from '#source/client/app/api-client';
+import { searchesAt } from '#source/client/journal/stored-search';
 import { isRecord, valueAt } from '#source/infrastructure/json-values';
 import {
   RequestState,
@@ -8,19 +8,9 @@ import {
   RESEARCH_REQUESTS_PATH,
 } from '#source/infrastructure/wire-format';
 
-const outcomes = new Map<string, SearchOutcome>(
-  Object.values(SearchOutcome).map((outcome) => [outcome, outcome]),
-);
-
 export async function loadResearchLog(): Promise<ResearchAnswer> {
   const { body, failure } = await callApi(RESEARCH_REQUESTS_PATH);
-  return {
-    failure,
-    log: {
-      requests: requestsIn(body),
-      searches: listAt(body, 'searches').flatMap((entry) => searchFrom(entry)),
-    },
-  };
+  return { failure, log: { requests: requestsIn(body), searches: searchesAt(body) } };
 }
 
 export async function markRequests(
@@ -45,22 +35,6 @@ function requestsIn(body: unknown): ResearchLog['requests'] {
       },
     ]),
   );
-}
-
-function searchFrom(entry: unknown): ReadonlyArray<Search> {
-  const outcome = outcomes.get(textAt(entry, 'outcome'));
-  const address = textAt(entry, 'address');
-  return outcome == null
-    ? []
-    : [
-        {
-          createdAt: textAt(entry, 'createdAt'),
-          outcome,
-          personIds: listAt(entry, 'personIds').map(String),
-          text: textAt(entry, 'text'),
-          ...(address.length > 0 && { address }),
-        },
-      ];
 }
 
 type MarkAnswer = { failure: string | null; requests: ResearchLog['requests'] };

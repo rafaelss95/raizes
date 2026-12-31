@@ -21,9 +21,6 @@ export const questionsTexts = {
   emptyQuestions: 'Nenhuma dúvida em aberto.',
   emptyQuestionsHint:
     'Quando faltar um pai, uma data ou um documento na árvore, a pergunta aparece aqui sozinha.',
-  emptyWaiting: 'Nada esperando conferência.',
-  emptyWaitingHint:
-    'Quando você achar um registro, toque em Já achei na dúvida e ele aparece aqui.',
   everyKind: 'Todos os tipos',
   findHint: 'A árvore não muda na hora. O registro é conferido e entra na próxima publicação.',
   findMissing: 'Anexe a imagem ou escreva onde achou.',
@@ -47,13 +44,11 @@ export const questionsTexts = {
   portugal: 'Portugal',
   retry: 'Tentar de novo',
   saved: 'Guardado',
-  seeQuestions: 'Ver as dúvidas',
   send: 'Enviar',
   sending: 'Enviando…',
   sent: 'Guardado. Agora falta conferir.',
   sentTitle: 'Você enviou',
   tabOpen: 'Em aberto',
-  tabWaiting: 'Aguardando conferência',
   tabsLabel: 'Situação das dúvidas',
   title: 'Dúvidas',
   waitingCheck: 'Aguardando conferência',

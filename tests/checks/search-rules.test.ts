@@ -28,6 +28,7 @@ test.each([
   [{ outcome: 'lost' }, 'has an unknown outcome'],
   [{ createdAt: 'soon' }, 'has no moment'],
   [{ text: '' }, 'has no text'],
+  [{ outcome: SearchOutcome.FOUND, place: 'Livro 1' }, 'has no place or no title'],
   [{ text: 'Morreu de febre.' }, 'speaks of health'],
   [{ personIds: ['nobody'] }, 'is about nobody in the tree'],
   [{ personIds: [] }, 'is about nobody in the tree'],

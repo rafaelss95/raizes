@@ -228,6 +228,13 @@ The window `?questions` lists what the family still wants to find. Nobody writes
 
 A filter above the list keeps one kind of question and goes into the address as the value of the window, such as `?questions=parents`. `question-section.ts` lists the kinds.
 
+Two more tabs hold the work of the research, for the family and never for a guest. `source/client/journal` draws both from two optional lists of `data/family.json`:
+
+- `inquiries`, the requests made to archives and registries. Each one has its `steps` in order, and the last step decides its group: it needs our answer, waits, or is closed. A request without steps is an idea. `contacts` leaves the server only for the owner.
+- `searches`, the diary. An entry says what came out (`outcome`), where (`place`), about whom, and, when known, with which `names` and `years`. The page groups the entries by day and folds those that found nothing.
+
+A question shows the requests and searches about its people. The page asks `/api/research-journal` for both lists, so the built page does not hold them, and only the owner receives what was `asked` of the agent. The values `inquiries` and `journal` of the window open the tabs, and the id of a request opens that request. `inquiry-rules.ts` and `search-rules.ts` stop the build when an entry names somebody outside the tree or has a wrong date.
+
 The places to search are suggestions that come from the places and the years of the family. These optional fields of `data/family.json` improve them:
 
 - `personIds` of a hypothesis, the people it is about
@@ -246,7 +253,7 @@ The owner opens `?questions=request` and downloads one zip with the questions mo
 
 The download marks its questions as asked, in `research-requests` of Workers KV. A question comes back when its proof enters the tree without closing it, when a new clue arrives, or when the owner asks for it again. The zip never holds a picture that cites someone alive, nor a word about health.
 
-`searches` of `data/family.json` holds what was asked, each clue, and what was searched without a find, with `outcome` as `asked`, `clue`, or `empty`. The Worker gives that list only to the owner, and the page and the guest never receive it.
+`searches` of `data/family.json` holds what was asked, each clue, and what was searched without a find, with `outcome` as `asked`, `clue`, `discarded`, `empty`, or `found`. The built page never holds that list. The family reads it in the diary, without what was asked, and the guest never receives it.
 
 `pnpm run import:searches <folder>` rebuilds the list from every JSON file of a folder, so it can run again at any time. The zip carries an empty `buscas.json` in the same format, which the agent fills in and which goes into that folder.
 

@@ -1,5 +1,6 @@
 import type { Family, Person } from '#source/client/family/family-types';
 import { discoveryProblems } from '#source/checks/discovery-rules';
+import { inquiryProblems } from '#source/checks/inquiry-rules';
 import { searchProblems } from '#source/checks/search-rules';
 import { Proof } from '#source/client/family/family-types';
 import { unknownTokens } from '#source/client/family/person-tokens';
@@ -27,6 +28,7 @@ export function familyProblems(family: Family): ReadonlyArray<string> {
     unknown,
     unexplained,
     discoveryProblems(family),
+    inquiryProblems(family),
     searchProblems(family, family.searches ?? []),
   ].flat();
 }

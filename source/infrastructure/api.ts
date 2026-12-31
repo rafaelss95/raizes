@@ -35,6 +35,7 @@ import { isOwner } from '#source/infrastructure/owners';
 import { handlePersonPhotos } from '#source/infrastructure/person-photos';
 import { markAllNotifications, markNotification } from '#source/infrastructure/read-notifications';
 import { listResearch, receiveFind } from '#source/infrastructure/research';
+import { showResearchJournal } from '#source/infrastructure/research-journal';
 import { handleResearchRequests } from '#source/infrastructure/research-requests';
 import { successResponse } from '#source/infrastructure/responses';
 import { sendReviewedFile } from '#source/infrastructure/reviewed-files';
@@ -60,6 +61,7 @@ import {
   OWN_SUGGESTIONS_PATH,
   PERSON_PHOTOS_PATH,
   RECORD_PATH_PATTERN,
+  RESEARCH_JOURNAL_PATH,
   RESEARCH_PATH,
   RESEARCH_REQUESTS_PATH,
   SUGGESTIONS_PATH,
@@ -92,6 +94,8 @@ export async function handleApiRequest(
       return showRole(environment, person);
     case `GET ${DOCUMENTS_PATH}`:
       return listDocuments(environment, email);
+    case `GET ${RESEARCH_JOURNAL_PATH}`:
+      return showResearchJournal(environment, email);
     case `GET ${TREE_CHANGES_PATH}`:
       return listTreeChanges(environment, email);
     case `GET ${UPDATES_PATH}`:
