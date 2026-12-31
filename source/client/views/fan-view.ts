@@ -3,7 +3,10 @@ import type { FanLayout } from '#source/client/views/fan-layout';
 import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { isInConfirmation } from '#source/client/controls/confirmation-filter';
+import {
+  hasConfirmationFilter,
+  isInConfirmation,
+} from '#source/client/controls/confirmation-filter';
 import { treeArea } from '#source/client/controls/drawer-space';
 import { worldElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
@@ -115,5 +118,5 @@ function familiesElement(): HTMLElement {
 
 function isSliceInConfirmation(slice: SVGElement): boolean {
   const id = slice.querySelector<SVGElement>('.sector[data-id]')?.dataset.id;
-  return id == null ? viewState.confirmation == null : isInConfirmation(id);
+  return id == null ? !hasConfirmationFilter() : isInConfirmation(id);
 }

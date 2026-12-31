@@ -1,0 +1,114 @@
+import type { Family } from '#source/client/family/family-types';
+import type { PathLink } from '#source/client/family/proven-path';
+import { viewState } from '#source/client/app/view-state';
+import { currentViewerId } from '#source/client/app/viewer';
+import { family, findPerson, isGuest, isKnownPerson } from '#source/client/family/family-store';
+import {
+  isWeakLinkBetween,
+  isWeakSibling,
+  levelOf,
+  LinkLevel,
+  parentLevel,
+} from '#source/client/family/link-level';
+import { pathsFrom } from '#source/client/family/proven-path';
+import {
+  childIds,
+  parentIds,
+  partnerIds,
+  siblingsWithoutParents,
+} from '#source/client/family/relatives';
+
+const firmestFirst = [LinkLevel.DOCUMENT, LinkLevel.FAMILY, LinkLevel.PROBABLE];
+let known: KnownLevels | null = null;
+
+export function isUnproven(id: string): boolean {
+  return pathLevel(id) === LinkLevel.PROBABLE;
+}
+
+export function pathLevel(id: string): LinkLevel | null {
+  const isClosed = isGuest() && findPerson(id)?.isDeceased !== true;
+  return isClosed ? null : (levelsFrom(pathStartId()).get(id) ?? null);
+}
+
+export function pathStartId(): string {
+  const viewerId = currentViewerId();
+  return isKnownPerson(viewerId) ? viewerId : viewState.rootId;
+}
+
+function isWeaker(one: LinkLevel, other: LinkLevel): boolean {
+  return firmestFirst.indexOf(one) > firmestFirst.indexOf(other);
+}
+
+function levelsFrom(startId: string): ReadonlyMap<string, LinkLevel> {
+  if (known?.family !== family() || known.startId !== startId) {
+    known = { family: family(), levels: readLevels(startId), startId };
+  }
+  return known.levels;
+}
+
+function linkLevel({ childId, parentId }: PathLink): LinkLevel {
+  return isWeakLinkBetween(parentId, childId)
+    ? LinkLevel.PROBABLE
+    : (parentLevel(parentId, childId) ?? LinkLevel.DOCUMENT);
+}
+
+function readLevels(startId: string): ReadonlyMap<string, LinkLevel> {
+  const pathTo = pathsFrom(startId);
+  const levels = new Map<string, LinkLevel>();
+  for (const { id } of family().people) {
+    const path = pathTo(id);
+    if (path == null) {
+      continue;
+    }
+    levels.set(id, weakestOf(path.map((link) => linkLevel(link))));
+  }
+  for (const level of firmestFirst) {
+    spreadLevel(levels, level);
+  }
+  return levels;
+}
+
+function relativesOf(id: string): ReadonlyArray<Relative> {
+  return [
+    partnerIds(id).map((partnerId) => ({ id: partnerId, level: LinkLevel.DOCUMENT })),
+    parentIds(id).map((parentId) => ({
+      id: parentId,
+      level: linkLevel({ childId: id, parentId }),
+    })),
+    childIds(id).map((childId) => ({ id: childId, level: linkLevel({ childId, parentId: id }) })),
+    siblingsWithoutParents(id).map((siblingId) => ({
+      id: siblingId,
+      level: siblingLevel(id, siblingId),
+    })),
+  ].flat();
+}
+
+function siblingLevel(oneId: string, otherId: string): LinkLevel {
+  const proof = findPerson(oneId)?.siblingProof ?? findPerson(otherId)?.siblingProof;
+  if (proof == null) {
+    return LinkLevel.DOCUMENT;
+  }
+  return isWeakSibling(oneId, otherId) ? LinkLevel.PROBABLE : levelOf(proof);
+}
+
+function spreadLevel(levels: Map<string, LinkLevel>, limit: LinkLevel): void {
+  for (const [id, level] of levels) {
+    if (isWeaker(level, limit)) {
+      continue;
+    }
+    for (const relative of relativesOf(id)) {
+      if (levels.has(relative.id) || isWeaker(relative.level, limit)) {
+        continue;
+      }
+      levels.set(relative.id, weakestOf([level, relative.level]));
+    }
+  }
+}
+
+function weakestOf(levels: ReadonlyArray<LinkLevel>): LinkLevel {
+  return firmestFirst.findLast((level) => levels.includes(level)) ?? LinkLevel.DOCUMENT;
+}
+
+type KnownLevels = { family: Family; levels: ReadonlyMap<string, LinkLevel>; startId: string };
+
+type Relative = { id: string; level: LinkLevel };

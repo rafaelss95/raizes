@@ -2,7 +2,8 @@ import type { Person } from '#source/client/family/family-types';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { branchesOf } from '#source/client/family/branches';
 import { family, isGuest } from '#source/client/family/family-store';
-import { kinshipLevel, LinkLevel } from '#source/client/family/link-level';
+import { LinkLevel } from '#source/client/family/link-level';
+import { pathLevel } from '#source/client/family/path-level';
 import { isPersonMatch } from '#source/client/family/people-list';
 import { hasPhoto } from '#source/client/photos/person-photos';
 
@@ -64,7 +65,7 @@ function isInFilter(
   const { id } = person;
   const checks = [
     branch == null || branchesOf(id)?.includes(branch) === true,
-    level == null || kinshipLevel(id) === level,
+    level == null || pathLevel(id) === level,
     life == null || life === lifeOf(person),
     missing == null || isMissing(person, missing, documented),
   ];

@@ -3,8 +3,8 @@ import { startFileLinks } from '#source/client/app/file-links';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { startArchive } from '#source/client/archive/archive-dialog';
-import { startBranchesSelect, syncBranches } from '#source/client/controls/branches-select';
 import { startDrawerSpace } from '#source/client/controls/drawer-space';
+import { startFilterSelects, syncFilterSelects } from '#source/client/controls/filter-selects';
 import { updateFiltersBadge } from '#source/client/controls/filters-badge';
 import { startFilterFields, startFiltersDrawer } from '#source/client/controls/filters-drawer';
 import { startFullScreen } from '#source/client/controls/full-screen';
@@ -56,8 +56,6 @@ import {
 import { openSuggestion, startSuggestionForm } from '#source/client/forms/suggestion-form';
 import { elementOf } from '#source/client/page/dom';
 
-const EVERY_LEVEL = 'all';
-
 export function startControls(): void {
   registerControlActions();
   startFilters();
@@ -92,9 +90,8 @@ function startFilters(): void {
   startTheme();
   startViewResize();
   startLegendFilters();
-  startBranchesSelect();
+  startFilterSelects();
   startHelpTooltips();
-  enhanceSelect(elementOf('confirmation-select', HTMLSelectElement), false);
   enhanceSelect(elementOf('reach-select', HTMLSelectElement), false);
   enhanceSelect(elementOf('suggestion-person', HTMLSelectElement), true);
   enhanceSelect(elementOf('hypothesis-action', HTMLSelectElement), false);
@@ -135,8 +132,7 @@ function startSurfaces(): void {
 
 function syncControls(): void {
   syncLegendButtons();
-  elementOf('confirmation-select', HTMLSelectElement).value = viewState.confirmation ?? EVERY_LEVEL;
   elementOf('reach-select', HTMLSelectElement).value = viewState.reach;
-  syncBranches();
+  syncFilterSelects();
   syncSelects();
 }

@@ -20,7 +20,7 @@ beforeEach(() => {
   setFamily(mapFamily);
   Object.assign(viewState, {
     branches: ['lago', 'bosque'],
-    confirmation: null,
+    confirmations: [],
     mapEra: MapEra.ALL,
     rootId: 'child',
   });
@@ -96,10 +96,14 @@ test('lists who is out of the map, also by branch and by era', () => {
 });
 
 test('gathers only the people of the chosen confirmation', () => {
-  viewState.confirmation = LinkLevel.FAMILY;
+  viewState.confirmations = [LinkLevel.FAMILY];
   const visits = [...shownPlaces().values()].map((place) => place.visits);
   const shown = mapFamily.people.filter(({ id }) => visits.some((people) => people.has(id)));
-  expect(shown.map(({ id }) => id).toSorted()).toStrictEqual(['child', 'father']);
+  expect(shown.map(({ id }) => id).toSorted()).toStrictEqual([
+    'father',
+    'grandfather',
+    'grandmother',
+  ]);
 });
 
 test('tells a guest nothing about the living', () => {

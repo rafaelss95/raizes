@@ -1,7 +1,7 @@
 import { pageAction } from '#source/client/app/page-actions';
 import { storeStartPerson } from '#source/client/app/start-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
-import { isInConfirmation } from '#source/client/controls/confirmation-filter';
+import { everyLevel, isInConfirmation } from '#source/client/controls/confirmation-filter';
 import { allBranchIds, branchesOf } from '#source/client/family/branches';
 import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
@@ -158,7 +158,7 @@ function showWithFilters(id: string): void {
     viewState.branches = allBranchIds();
   }
   if (!isInConfirmation(id)) {
-    viewState.confirmation = null;
+    viewState.confirmations = everyLevel;
   }
   redrawControls(false);
 }

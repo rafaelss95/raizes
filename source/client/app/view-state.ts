@@ -33,7 +33,7 @@ export enum Reach {
 
 export const viewState: ViewState = {
   branches: [],
-  confirmation: null,
+  confirmations: [],
   focusedId: null,
   legendFilter: null,
   mapEra: MapEra.ALL,
@@ -48,7 +48,7 @@ export type MapSheet = { id: string; kind: MapSheetKind };
 
 export type ViewState = {
   branches: ReadonlyArray<string>;
-  confirmation: LinkLevel | null;
+  confirmations: ReadonlyArray<LinkLevel>;
   focusedId: string | null;
   legendFilter: string | null;
   mapEra: MapEra;

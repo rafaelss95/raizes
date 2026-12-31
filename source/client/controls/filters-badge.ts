@@ -1,5 +1,6 @@
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { hasConfirmationFilter } from '#source/client/controls/confirmation-filter';
 import { activeFilterCount } from '#source/client/controls/filter-count';
 import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
@@ -9,7 +10,7 @@ export function updateFiltersBadge(): void {
   const filterCount = activeFilterCount({
     branchCount: family().branches.length,
     chosenBranchCount: viewState.branches.length,
-    hasConfirmation: viewState.confirmation != null,
+    hasConfirmation: hasConfirmationFilter(),
     hasLegendFilter: viewState.legendFilter != null,
     isFanFamilyChosen: pageAction('isFanFamilyChosen')(),
     mapEra: viewState.mapEra,

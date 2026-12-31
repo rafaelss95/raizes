@@ -70,7 +70,7 @@ test('goes to the line of a person in the generations', () => {
   openWholePage({ search: '?view=generations&branches=bosque' });
   openPerson('grandfather');
   expect(viewState.branches).toStrictEqual(['lago', 'bosque']);
-  expect(controlMatching('[data-branch="lago"]').getAttribute('aria-selected')).toBe('true');
+  expect(controlMatching('[data-option="lago"]').getAttribute('aria-selected')).toBe('true');
   expect(controlOf('filters-badge').hidden).toBe(true);
   expect(controlOf('person-panel').textContent).toContain('Gil Lago Filho');
   openPerson('father');

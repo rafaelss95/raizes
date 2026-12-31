@@ -46,7 +46,7 @@ function branchNames(branches: ReadonlyArray<Branch>, side: FamilySide): string 
 }
 
 function branchOptionHtml({ id, name }: Branch): string {
-  return `<div aria-selected="true" class="multiselect-option" data-branch="${id}" role="option" tabindex="-1"><span>${name}</span><span aria-hidden="true" class="multiselect-check">✓</span></div>`;
+  return `<div aria-selected="true" class="multiselect-option" data-option="${id}" role="option" tabindex="-1"><span>${name}</span><span aria-hidden="true" class="multiselect-check">✓</span></div>`;
 }
 
 function pageValues(family: Family): ReadonlyMap<string, string> {

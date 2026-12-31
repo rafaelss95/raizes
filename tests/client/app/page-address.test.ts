@@ -20,7 +20,7 @@ import { sceneFamily } from '#tests/support/scene-family';
 const allBranches = ['lago', 'bosque'];
 const defaults: AddressState = {
   branches: allBranches,
-  confirmation: null,
+  confirmations: Object.values(LinkLevel),
   hasDetails: false,
   legendFilter: null,
   mapEra: MapEra.ALL,
@@ -59,7 +59,10 @@ test.each<ChangedAddress>([
   { changes: { rootId: 'father' }, search: '?view=canopy&start=father' },
   { changes: { reach: Reach.GREAT_UNCLES }, search: '?view=canopy&reach=greatUncles' },
   { changes: { branches: ['lago'] }, search: '?view=canopy&branches=lago' },
-  { changes: { confirmation: LinkLevel.PROBABLE }, search: '?view=canopy&confirmation=probable' },
+  {
+    changes: { confirmations: [LinkLevel.PROBABLE] },
+    search: '?view=canopy&confirmation=probable',
+  },
   { changes: { hasDetails: true }, search: '?view=canopy&details' },
   { changes: { legendFilter: 'family' }, search: '?view=canopy&legend=family' },
 ])('writes and reads $search', ({ changes, search }) => {
@@ -91,7 +94,7 @@ test.each<ChangedAddress>([
 test('keeps every value in a round trip', () => {
   const state: AddressState = {
     branches: ['bosque'],
-    confirmation: LinkLevel.FAMILY,
+    confirmations: [LinkLevel.DOCUMENT, LinkLevel.FAMILY],
     hasDetails: true,
     legendFilter: 'deceased',
     mapEra: MapEra.ALL,

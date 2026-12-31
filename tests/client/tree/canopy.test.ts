@@ -222,13 +222,23 @@ test('keeps the owner of a bud still between the small cards of the lines', () =
 });
 
 test('opens the way to the chosen confirmation and dims the others', () => {
-  const family = familyWithFarAncestor({ parentageProof: Proof.PROBABLE });
+  const changes: Readonly<Record<string, Partial<Person>>> = {
+    [FAR_ANCESTOR]: { father: '', mother: '' },
+    'line-16': { parentageProof: Proof.PROBABLE },
+    'line-33': { father: '', mother: '' },
+  };
+  const people = wideFamily.people.map((person) => ({ ...person, ...changes[person.id] }));
+  const family = { ...wideFamily, people };
   openWholePage({ family });
   expect(isPersonInCanopy(FAR_ANCESTOR)).toBe(false);
   openWholePage({ family, search: '?confirmation=probable' });
-  expect(personIdsIn(`${CARDS}.legend-hit`)).toStrictEqual([FAR_ANCESTOR]);
+  expect(personIdsIn(`${CARDS}.legend-hit`)).toStrictEqual([
+    FAR_ANCESTOR,
+    'line-33',
+    'oldest-aunt',
+  ]);
   expect(controlMatching(`[data-id="${FAR_ANCESTOR}"]`).style.opacity).toBe('1');
-  expect(screenPlaceOf(FAR_ANCESTOR)).toStrictEqual(screenMiddle);
+  expect(isPersonInCanopy(FAR_ANCESTOR)).toBe(true);
 });
 
 test('moves to a hit of the legend only when none is on the screen', () => {

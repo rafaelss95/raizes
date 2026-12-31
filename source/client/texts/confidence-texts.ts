@@ -67,6 +67,11 @@ export const confidenceTexts = {
       ? `O elo está confirmado ${means}.`
       : `Os ${count} elos estão confirmados ${means}.`;
   },
+  shortLevels: {
+    [LinkLevel.DOCUMENT]: 'Por documento',
+    [LinkLevel.FAMILY]: 'Pela família',
+    [LinkLevel.PROBABLE]: 'Provável',
+  },
   siblingLevel: (names: string, level: string): string => `Com ${names}: ${level.toLowerCase()}`,
   unexplainedDoubt: { missing: '', reason: 'Há indícios, mas nenhum papel fecha a prova.' },
   weakLink: (level: string, reason: string | null): string =>

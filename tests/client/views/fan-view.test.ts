@@ -152,5 +152,5 @@ test('dims who is out of the chosen confirmation', () => {
   const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
   openWholePage({ family, search: '?view=fan&confirmation=probable' });
   const lit = controlsMatching('[data-element="world"] .fan-slice:not(.dimmed) .sector');
-  expect(lit.map(({ dataset }) => dataset.id)).toStrictEqual(['father']);
+  expect(lit.map(({ dataset }) => dataset.id)).toStrictEqual(['grandfather', 'grandmother']);
 });

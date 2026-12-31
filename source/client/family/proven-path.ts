@@ -3,8 +3,19 @@ import { parentIds } from '#source/client/family/relatives';
 
 const climbStart: Climb = { knownCount: 0, links: [], weakCount: 0 };
 
-export function provenPath(fromId: string, toId: string): ReadonlyArray<PathLink> | null {
+export function pathsFrom(fromId: string): PathFinder {
   const fromClimbs = bestClimbs(fromId);
+  return (toId) => pathBetween(fromClimbs, toId);
+}
+
+export function provenPath(fromId: string, toId: string): ReadonlyArray<PathLink> | null {
+  return pathsFrom(fromId)(toId);
+}
+
+function pathBetween(
+  fromClimbs: ReadonlyMap<string, Climb>,
+  toId: string,
+): ReadonlyArray<PathLink> | null {
   const joined = [...bestClimbs(toId)].flatMap(([top, down]) => {
     const up = fromClimbs.get(top);
     return up == null
@@ -57,5 +68,7 @@ function isBetter(climb: Climb, other: Climb | null): boolean {
 }
 
 type Climb = { knownCount: number; links: ReadonlyArray<PathLink>; weakCount: number };
+
+type PathFinder = (toId: string) => ReadonlyArray<PathLink> | null;
 
 export type PathLink = { childId: string; parentId: string };

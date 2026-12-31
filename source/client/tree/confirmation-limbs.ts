@@ -1,5 +1,7 @@
-import { viewState } from '#source/client/app/view-state';
-import { isInConfirmation } from '#source/client/controls/confirmation-filter';
+import {
+  hasConfirmationFilter,
+  isInConfirmation,
+} from '#source/client/controls/confirmation-filter';
 import {
   ancestorDepths,
   childIds,
@@ -10,7 +12,7 @@ import {
 import { LimbKind } from '#source/client/tree/canopy-types';
 
 export function leadsToConfirmation(kind: LimbKind, id: string): boolean {
-  if (viewState.confirmation == null) {
+  if (!hasConfirmationFilter()) {
     return false;
   }
   switch (kind) {

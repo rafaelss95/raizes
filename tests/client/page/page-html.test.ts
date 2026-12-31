@@ -70,8 +70,8 @@ test('writes the family so that a script can read it back', () => {
 
 test('lists the branches by name and each side in its own place', () => {
   const options = filled('{family.branchOptions}');
-  expect(options.indexOf('data-branch="bosque"')).toBeLessThan(
-    options.indexOf('data-branch="lago"'),
+  expect(options.indexOf('data-option="bosque"')).toBeLessThan(
+    options.indexOf('data-option="lago"'),
   );
   expect(filled('{family.fatherBranches}|{family.motherBranches}')).toBe('Lago|Bosque');
   expect(filled('{family.branchTooltips}')).toContain('<b>Lago:</b> Beto side');

@@ -60,7 +60,7 @@ export function startSampleControls({
 function resetViewState(hostname: string, linkedPersonId: string | null): void {
   Object.assign(viewState, {
     branches: ['lago', 'bosque'],
-    confirmation: null,
+    confirmations: [],
     highlight: null,
     legendFilter: null,
     reach: Reach.DIRECT,

@@ -227,7 +227,7 @@
             {family.branchOptions}
           </div>
         </div>
-        <div class="confirmation-field field tooltip-field" data-element="confirmation-field">
+        <div class="confirmation-field field multiselect" data-element="confirmation-field">
           <span class="label-row"
             ><span id="confirmation-label">{page.confirmation}</span
             ><button
@@ -257,12 +257,57 @@
             </ul>
             <p class="tooltip-note">{page.confirmationNote}</p>
           </div>
-          <select aria-labelledby="confirmation-label" data-element="confirmation-select">
-            <option data-page-value="all" selected>{page.confirmationAll}</option>
-            <option data-page-value="document">{page.confirmationDocument}</option>
-            <option data-page-value="family">{page.confirmationFamily}</option>
-            <option data-page-value="probable">{page.confirmationProbable}</option>
-          </select>
+          <button
+            aria-expanded="false"
+            aria-haspopup="listbox"
+            aria-labelledby="confirmation-label confirmation-button"
+            class="multiselect-button"
+            data-element="confirmation-button"
+            id="confirmation-button"
+            type="button"
+          >
+            <span data-element="confirmation-text">{page.allBranches}</span
+            ><span aria-hidden="true" class="select-chevron"></span>
+          </button>
+          <div
+            aria-labelledby="confirmation-label"
+            aria-multiselectable="true"
+            class="multiselect-list"
+            data-element="confirmation-list"
+            hidden
+            role="listbox"
+          >
+            <div
+              aria-selected="true"
+              class="multiselect-option"
+              data-option="document"
+              role="option"
+              tabindex="-1"
+            >
+              <span>{page.confirmationDocument}</span
+              ><span aria-hidden="true" class="multiselect-check">{page.check}</span>
+            </div>
+            <div
+              aria-selected="true"
+              class="multiselect-option"
+              data-option="family"
+              role="option"
+              tabindex="-1"
+            >
+              <span>{page.confirmationFamily}</span
+              ><span aria-hidden="true" class="multiselect-check">{page.check}</span>
+            </div>
+            <div
+              aria-selected="true"
+              class="multiselect-option"
+              data-option="probable"
+              role="option"
+              tabindex="-1"
+            >
+              <span>{page.confirmationProbable}</span
+              ><span aria-hidden="true" class="multiselect-check">{page.check}</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>

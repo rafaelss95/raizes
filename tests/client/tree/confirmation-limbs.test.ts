@@ -8,26 +8,29 @@ import { leadsToConfirmation } from '#source/client/tree/confirmation-limbs';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 beforeEach(() => {
-  viewState.confirmation = LinkLevel.PROBABLE;
+  viewState.confirmations = [LinkLevel.PROBABLE];
+  viewState.rootId = 'child';
 });
 
 test('opens no limb without a choice', () => {
   setFamily(familyWithPerson('father', { parentageProof: Proof.PROBABLE }));
-  viewState.confirmation = null;
+  viewState.confirmations = [];
   expect(leadsToConfirmation(LimbKind.PARENTS, 'child')).toBe(false);
 });
 
 test.each([
   [LimbKind.PARENTS, 'child', true],
-  [LimbKind.PARENTS, 'father', false],
-  [LimbKind.CHILDREN, 'grandfather', true],
+  [LimbKind.PARENTS, 'father', true],
+  [LimbKind.PARENTS, 'mother', false],
+  [LimbKind.CHILDREN, 'grandfather', false],
   [LimbKind.SIBLINGS, 'child', false],
-])('follows the limb of %s of %s to a probable father', (kind, id, isOpen) => {
+])('follows the limb of %s of %s to who is past a probable link', (kind, id, isOpen) => {
   setFamily(familyWithPerson('father', { parentageProof: Proof.PROBABLE }));
   expect(leadsToConfirmation(kind, id)).toBe(isOpen);
 });
 
-test('follows the limb of the siblings', () => {
+test('follows the limbs of the siblings and of the children', () => {
   setFamily(familyWithPerson('half', { parentageProof: Proof.PROBABLE }));
   expect(leadsToConfirmation(LimbKind.SIBLINGS, 'child')).toBe(true);
+  expect(leadsToConfirmation(LimbKind.CHILDREN, 'father')).toBe(true);
 });

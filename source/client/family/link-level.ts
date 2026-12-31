@@ -12,10 +12,6 @@ export function firmLevel(childId: string): LinkLevel {
   return parentageLevel(childId) ?? LinkLevel.DOCUMENT;
 }
 
-export function isUnproven(id: string): boolean {
-  return kinshipLevel(id) === LinkLevel.PROBABLE;
-}
-
 export function isWeakLink(childId: string): boolean {
   return parentageLevel(childId) === LinkLevel.PROBABLE;
 }
@@ -35,11 +31,6 @@ export function isWeakSibling(oneId: string, otherId: string): boolean {
       levelOf(person.siblingProof) === LinkLevel.PROBABLE &&
       person.siblings?.includes(siblingId) === true,
   );
-}
-
-export function kinshipLevel(id: string): LinkLevel | null {
-  const siblingProof = findPerson(id)?.siblingProof;
-  return parentageLevel(id) ?? (siblingProof == null ? null : levelOf(siblingProof));
 }
 
 export function parentageLevel(id: string): LinkLevel | null {

@@ -1,3 +1,7 @@
+import type { LinkLevel } from '#source/client/family/link-level';
+import { confidenceTexts } from '#source/client/texts/confidence-texts';
+import { listedText } from '#source/client/texts/stories-texts';
+
 export const controlsCopy = {
   allBranches: 'Todos',
   emptySearch: 'Nenhuma pessoa encontrada',
@@ -23,6 +27,11 @@ export function activeFiltersText(filterCount: number): string {
   }
   const filters = filterCount === 1 ? 'filtro ativo' : 'filtros ativos';
   return `Filtros, ${String(filterCount)} ${filters}`;
+}
+
+export function confirmationsText(levels: ReadonlyArray<LinkLevel>): string {
+  const text = listedText(levels.map((level) => confidenceTexts.shortLevels[level].toLowerCase()));
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }
 
 export const reachTexts = {

@@ -3,6 +3,7 @@ import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { Proof } from '#source/client/family/family-types';
+import { LinkLevel } from '#source/client/family/link-level';
 import { selectPerson } from '#source/client/panel/person-panel';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { switchView } from '#source/client/views/switch-view';
@@ -142,9 +143,12 @@ test('lists only the people of the chosen confirmation', () => {
   const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
   openWholePage({ family, search: '?view=generations&confirmation=probable' });
   const rows = controlsMatching('[data-element="reading-pane"] [data-person-row]');
-  expect(rows.map(({ dataset }) => dataset.personRow)).toStrictEqual(['father']);
+  expect(rows.map(({ dataset }) => dataset.personRow)).toStrictEqual([
+    'grandfather',
+    'grandmother',
+  ]);
   pageAction('openPerson')('child');
-  expect(viewState.confirmation).toBeNull();
+  expect(viewState.confirmations).toHaveLength(Object.values(LinkLevel).length);
 });
 
 test('says that no one has the chosen confirmation', () => {

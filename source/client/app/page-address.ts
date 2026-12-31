@@ -7,7 +7,10 @@ import { currentStartPersonId } from '#source/client/app/start-person';
 import { MapEra, MapSheetKind, Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { windowsIn } from '#source/client/app/window-address';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
-import { confirmationIn } from '#source/client/controls/confirmation-filter';
+import {
+  confirmationsIn,
+  hasConfirmationFilter,
+} from '#source/client/controls/confirmation-filter';
 import { allBranchIds } from '#source/client/family/branches';
 import { family, isKnownPerson } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
@@ -29,7 +32,7 @@ const INDEXED_FILTER = 'indexed';
 const legendFilters = new Set(['deceased', 'family', 'green', INDEXED_FILTER]);
 
 export function addressOf(state: AddressState): string {
-  const { branches, confirmation, hasDetails, legendFilter, mapEra } = state;
+  const { branches, confirmations, hasDetails, legendFilter, mapEra } = state;
   const { mapSheet, personId, reach, rootId, view, windows } = state;
   const isMap = view === ViewId.MAP;
   const isEveryBranch = branches.length === allBranchIds().length;
@@ -41,7 +44,7 @@ export function addressOf(state: AddressState): string {
     [AddressKey.START, isUsualStart(rootId) ? null : rootId],
     [AddressKey.REACH, reach === DEFAULT_REACH ? null : reach],
     [AddressKey.BRANCHES, isEveryBranch ? null : branches.join(VALUE_SEPARATOR)],
-    [AddressKey.CONFIRMATION, confirmation],
+    [AddressKey.CONFIRMATION, confirmationValue(confirmations)],
     [AddressKey.LEGEND, legendFilter],
     [AddressKey.ERA, isMap && mapEra !== MapEra.ALL ? mapEra : null],
     ...addressedSheet,
@@ -64,7 +67,7 @@ export function addressState(search: string): AddressState {
   const isMap = view === ViewId.MAP;
   return {
     branches: branchesIn(parameters.get(AddressKey.BRANCHES)),
-    confirmation: confirmationIn(parameters.get(AddressKey.CONFIRMATION)),
+    confirmations: confirmationsIn(parameters.get(AddressKey.CONFIRMATION)),
     hasDetails: parameters.has(AddressKey.DETAILS),
     legendFilter: legendIn(parameters.get(AddressKey.LEGEND)),
     mapEra: Object.values(MapEra).find((option) => isMap && option === era) ?? MapEra.ALL,
@@ -103,6 +106,10 @@ function branchesIn(text: string | null): ReadonlyArray<string> {
   const chosen = text == null ? [] : text.split(VALUE_SEPARATOR);
   const branches = known.filter((id) => chosen.includes(id));
   return branches.length === 0 ? known : branches;
+}
+
+function confirmationValue(levels: ReadonlyArray<LinkLevel>): string | null {
+  return hasConfirmationFilter(levels) ? levels.join(VALUE_SEPARATOR) : null;
 }
 
 function encodedValue(value: string): string {
@@ -154,7 +161,7 @@ function viewIn(text: string | null): ViewId {
 
 export type AddressState = {
   branches: ReadonlyArray<string>;
-  confirmation: LinkLevel | null;
+  confirmations: ReadonlyArray<LinkLevel>;
   hasDetails: boolean;
   legendFilter: string | null;
   mapEra: MapEra;
