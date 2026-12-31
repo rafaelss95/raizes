@@ -68,7 +68,7 @@ function labeledTexts({
   people,
 }: Family): ReadonlyArray<string> {
   const texts = {
-    discovery: discoveries.map(({ text, warning = '' }) => [text, warning]),
+    discovery: discoveries.map(({ account = '', text, warning = '' }) => [account, text, warning]),
     document: documents.map(({ modernText }) => [modernText]),
     hypothesis: hypotheses.map(({ bodyHtml }) => [plainHtml(bodyHtml)]),
     person: people.map(({ notes, places = [], relationships, searchHint = '' }) =>

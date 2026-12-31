@@ -110,8 +110,8 @@ test('takes a colon inside a sentence', () => {
   expect(problemsWith({ notes })).toStrictEqual([]);
 });
 
-test('refuses the label in the warning of a discovery', () => {
-  expect(discoveryProblems({ warning: 'Provável: só um livro diz' })).toStrictEqual([
-    'The discovery 1 of the family data has a text with a label',
-  ]);
+test('refuses the label in the account and in the warning of a discovery', () => {
+  const problems = ['The discovery 1 of the family data has a text with a label'];
+  expect(discoveryProblems({ account: 'Padeiros: os dois irmãos' })).toStrictEqual(problems);
+  expect(discoveryProblems({ warning: 'Provável: só um livro diz' })).toStrictEqual(problems);
 });
