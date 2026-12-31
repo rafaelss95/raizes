@@ -5,6 +5,11 @@
   padding: var(--space-6) var(--space-6) var(--space-4);
 }
 
+.text-size + .menu-group {
+  border-top: 0.0625rem solid var(--border-soft);
+  padding-top: var(--space-6);
+}
+
 .text-size-letter {
   font-family: var(--font-serif);
   font-size: var(--text-size-letter, var(--font-size-16));
