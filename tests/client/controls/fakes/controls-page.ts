@@ -112,7 +112,12 @@ export function showControlsPage(look: ControlsPageLook = {}): void {
     innerHeight: 600,
     innerWidth: 1000,
     localStorage: fakeStorage(look.stored ?? {}),
-    matchMedia: (query: string): object => ({ matches: isQueryMatch(query, look) }),
+    matchMedia: (query: string): object => ({
+      addEventListener: (type: string, listener: () => void): void => {
+        page.surface.addEventListener(`${type} ${query}`, listener);
+      },
+      matches: isQueryMatch(query, look),
+    }),
     scrollTo: vi.fn<() => void>(),
     scrollY: 40,
     visualViewport: look.hasVisualViewport === false ? null : page.screen,
