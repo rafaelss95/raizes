@@ -31,6 +31,7 @@ enum StubbedName {
   OPEN_STORIES = 'openStories',
   OPEN_TIMELINE = 'openTimeline',
   OPEN_TREE_3D = 'openTree3D',
+  OPEN_WEEK_SUMMARY = 'openWeekSummary',
   REDRAW_WITH_MOTION = 'redrawWithMotion',
   RENDER = 'render',
   RENDER_PANEL = 'renderPanel',
@@ -90,6 +91,7 @@ function stubbedActions(): StubbedActions {
     openStories: vi.fn<PageActions['openStories']>(),
     openTimeline: vi.fn<PageActions['openTimeline']>(),
     openTree3D: vi.fn<PageActions['openTree3D']>(),
+    openWeekSummary: vi.fn<PageActions['openWeekSummary']>(),
     redrawWithMotion: vi.fn<PageActions['redrawWithMotion']>((change) => {
       change();
     }),

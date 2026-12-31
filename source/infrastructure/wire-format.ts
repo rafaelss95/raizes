@@ -93,6 +93,8 @@ export const SUGGESTIONS_PATH = '/api/sugestoes';
 export const TREE_CHANGES_PATH = '/api/tree-changes';
 export const TREE_HISTORY_PATH = '/api/tree-history';
 export const UPDATES_PATH = '/api/updates';
+export const WEEK_SUMMARY_PATH = '/api/week-summary';
+export const WEEK_SUMMARY_SEARCH = '?week-summary';
 export const UNKNOWN_ORIGIN = 'desconhecido';
 export const actionTexts = {
   [SuggestionAction.ADJUST]: copy.text.actionAdjust,

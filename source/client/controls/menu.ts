@@ -122,6 +122,12 @@ const openers = new Map<string, () => void>([
       pageAction('openTree3D')(null);
     },
   ],
+  [
+    'week-summary',
+    (): void => {
+      pageAction('openWeekSummary')();
+    },
+  ],
 ]);
 
 export function dayKey(date: Date): string {

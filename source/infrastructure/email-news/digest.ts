@@ -1,8 +1,8 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { FamilyMember } from '#source/infrastructure/access-emails';
+import type { FamilyNews } from '#source/infrastructure/email-news/family-news';
 import type { TreeNews } from '#source/infrastructure/email-news/tree-news';
 import type { StoredNotification } from '#source/infrastructure/notifications';
-import type { StoredSuggestion } from '#source/infrastructure/stored-suggestions';
 import { notificationsFor } from '#source/infrastructure/notifications';
 
 const NEWS_AGE_IN_MILLISECONDS = 2_592_000_000;
@@ -33,11 +33,6 @@ function isRecent(createdAt: string): boolean {
 
 export type Digest = {
   suggestions: ReadonlyArray<StoredNotification>;
-  tree: ReadonlyArray<TreeNews>;
-};
-
-export type FamilyNews = {
-  suggestions: ReadonlyArray<StoredSuggestion>;
   tree: ReadonlyArray<TreeNews>;
 };
 

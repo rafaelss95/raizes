@@ -51,6 +51,7 @@ import {
   receiveTreeChange,
 } from '#source/infrastructure/tree-changes';
 import { recordVisit } from '#source/infrastructure/visits';
+import { showWeekSummary } from '#source/infrastructure/week-summary/week-summary-route';
 import {
   ACCESS_PATH,
   ATTACHMENTS_PATH,
@@ -66,6 +67,7 @@ import {
   TREE_CHANGES_PATH,
   TREE_HISTORY_PATH,
   UPDATES_PATH,
+  WEEK_SUMMARY_PATH,
 } from '#source/infrastructure/wire-format';
 
 export const ACCESS_EMAILS_PATH = '/api/access-emails';
@@ -197,6 +199,9 @@ function handleMember(
   if (request.method === 'PUT' && pathname.startsWith(`${DOCUMENTS_PATH}/`)) {
     const id = pathname.slice(DOCUMENTS_PATH.length + 1);
     return changeDocumentLevel(environment, request, id, email);
+  }
+  if (request.method === 'GET' && pathname === WEEK_SUMMARY_PATH) {
+    return showWeekSummary(environment, email);
   }
   if (pathname.startsWith(EMAIL_NEWS_PATH)) {
     return handleEmailNews(environment, request, pathname, email);

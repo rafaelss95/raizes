@@ -22,6 +22,7 @@ const familyWindows = new Set([
   WindowName.PHOTO,
   WindowName.SUGGESTION,
   WindowName.SUGGESTIONS,
+  WindowName.WEEK_SUMMARY,
 ]);
 const names = new Map<string, WindowName>([
   ['documents', WindowName.ARCHIVE],

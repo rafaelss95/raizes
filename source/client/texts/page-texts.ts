@@ -212,6 +212,7 @@ export const pageCopy = {
   view: 'Visualização',
   viewAs: 'Ver como',
   watchOpening: 'Rever abertura',
+  weekSummary: 'Resumo da semana',
   writeYourName: 'Digite seu nome',
   wrongViewer: 'Não é você? Corrigir',
   yourName: 'Seu nome',

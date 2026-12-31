@@ -14,6 +14,7 @@ import {
   sendDate,
 } from '#source/client/birthdays/date-form';
 import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
+import { brazilianDay } from '#source/client/family-dates/brazilian-day';
 import { dateFiltersHtml, datesHtml } from '#source/client/family-dates/dates-html';
 import {
   chosenGroup,
@@ -68,7 +69,7 @@ export function dayKey(date: Date): string {
 }
 
 function announceToday(now: Date): void {
-  const count = todayCount(now);
+  const count = todayCount(brazilianDay(now));
   if (count === 0) {
     return;
   }
@@ -149,7 +150,7 @@ function openDates(): void {
 }
 
 function showDates(filter: DateFilter): void {
-  const now = new Date();
+  const now = brazilianDay(new Date());
   shown.filter = filter;
   datesFilters().innerHTML = dateFiltersHtml(now, filter);
   datesList().innerHTML = datesHtml(now, filter);

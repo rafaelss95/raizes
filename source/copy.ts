@@ -73,6 +73,16 @@ export const copy = {
     wrongFileKind: 'Este arquivo não é foto nem PDF.',
     wrongPhotoKind: 'Este arquivo não é uma foto que o site consegue guardar.',
   },
+  weekSummary: {
+    added: 'Entrou na árvore',
+    broken: 'Quebrou no site',
+    greeting: 'Oi! Este é o resumo da semana no Raízes.',
+    reason:
+      'Você recebe este resumo porque administra o Raízes. Ele só chega quando há algo para contar.',
+    strange: 'Parece estranho na árvore',
+    subject: 'Resumo da semana no Raízes',
+    waiting: 'Espera você',
+  },
 };
 
 export function sessionEndedText(hourCount: number): string {
@@ -86,6 +96,18 @@ export function addedSuggestionText(count: number): string {
 
 export function approvedSuggestionText(count: number): string {
   return countedText(count, 'sugestão sua foi aprovada.', 'sugestões suas foram aprovadas.');
+}
+
+export function approvedWaitingText(count: number): string {
+  return countedText(
+    count,
+    'sugestão aprovada ainda fora da árvore.',
+    'sugestões aprovadas ainda fora da árvore.',
+  );
+}
+
+export function brokenNoticeText(screen: string, count: number): string {
+  return `${screen}, ${countedText(count, 'vez', 'vezes')}`;
 }
 
 export function newSuggestionText(count: number): string {
@@ -116,6 +138,12 @@ export function emailNewsTreeText(hiddenCount: number, titleCount: number): stri
   return titleCount === 0
     ? countedText(hiddenCount, 'mudança nova.', 'mudanças novas.')
     : `E mais ${countedText(hiddenCount, 'mudança.', 'mudanças.')}`;
+}
+
+export function privateNoticesText(hiddenCount: number, titleCount: number): string {
+  return titleCount === 0
+    ? countedText(hiddenCount, 'aviso para ver no site.', 'avisos para ver no site.')
+    : `E mais ${countedText(hiddenCount, 'aviso.', 'avisos.')}`;
 }
 
 export function fileTooLargeText(maximumMegabytes: number): string {

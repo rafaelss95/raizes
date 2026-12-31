@@ -158,6 +158,14 @@ const windowParts = [
     windowName: WindowName.HISTORY,
   },
   {
+    actions: ['openWeekSummary'],
+    load: async (): Promise<StartPart> => {
+      const { startWeekSummary } = await import('#source/client/week-summary/week-summary');
+      return startWeekSummary;
+    },
+    windowName: WindowName.WEEK_SUMMARY,
+  },
+  {
     actions: ['openPhoto'],
     load: async (): Promise<StartPart> => {
       const { startPhoto } = await import('#source/client/photos/photo-dialog');

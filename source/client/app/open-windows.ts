@@ -27,6 +27,7 @@ export enum WindowName {
   TIMELINE = 'timeline',
   TREE_3D = 'tree-3d',
   VIEW_AS = 'view-as',
+  WEEK_SUMMARY = 'week-summary',
 }
 
 const opened = new Map<WindowName, string>();

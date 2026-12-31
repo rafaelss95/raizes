@@ -6,7 +6,7 @@ import { adminBadgeTexts } from '#source/client/texts/access-texts';
 import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
-const ITEM_COUNT = 4;
+const ITEM_COUNT = 5;
 const owner = { isAdministrator: true, isOwner: true };
 
 function adminGroups(): number {
@@ -28,6 +28,7 @@ test('joins what only an administrator sees in one group, with a lock on each it
     'suggestions',
     'access',
     'history',
+    'week-summary',
     'failures',
   ]);
 });
@@ -44,6 +45,8 @@ test('opens a window from the group', () => {
   controlOf('menu-button').click();
   controlsMatching('[data-opens="history"]').at(0)?.fire('click');
   expect(actions.openHistory).toHaveBeenCalledOnce();
+  controlsMatching('[data-opens="week-summary"]').at(0)?.fire('click');
+  expect(actions.openWeekSummary).toHaveBeenCalledOnce();
   expect(controlOf('menu').classList.contains('open-state')).toBe(false);
 });
 

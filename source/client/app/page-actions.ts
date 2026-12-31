@@ -60,6 +60,7 @@ export type PageActions = {
   openSuggestions: (id?: string) => void;
   openTimeline: () => void;
   openTree3D: (id: string | null) => void;
+  openWeekSummary: () => void;
   redrawWithMotion: (change: () => void) => void;
   rememberSender: (form: string, author: string) => void;
   render: (shouldRefit: boolean) => void;

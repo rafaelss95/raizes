@@ -4,7 +4,7 @@ import { elementOf } from '#source/client/page/dom';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 
-const ownerItems = new Set(['access', 'failures']);
+const ownerItems = new Set(['access', 'failures', 'week-summary']);
 const SENT_SUGGESTIONS = 'sent-suggestions';
 const items = [
   {
@@ -23,6 +23,12 @@ const items = [
     drawing: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 1.800"/>',
     label: pageCopy.treeHistory,
     opens: 'history',
+  },
+  {
+    drawing:
+      '<rect height="15" rx="2" width="17" x="3.500" y="5"/><path d="M3.500 10h17M8 2.500v4M16 2.500v4M8 15l2.500 2.500L16 13"/>',
+    label: pageCopy.weekSummary,
+    opens: 'week-summary',
   },
   {
     drawing: '<path d="M12 4l9 16H3zM12 10v4.500M12 17.200v.1"/>',

@@ -1,4 +1,4 @@
-import { beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { copy, emailNewsTreeText, newSuggestionText, questionText } from '#source/copy';
@@ -31,10 +31,16 @@ const LONG_NEWS_COUNT = 10;
 const OLD_DAY_COUNT = 31;
 const PRIVATE_NOTE = 'A private note';
 const SHOWN_NEWS_COUNT = 7;
+const SUNDAY_NOON = new Date('2026-12-06T12:00:00.000Z');
 const both = [ADMINISTRATOR_EMAIL, RELATIVE_EMAIL];
 
 beforeEach(() => {
   restartMailServer();
+  vi.useFakeTimers({ now: SUNDAY_NOON, toFake: ['Date'] });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 function send(store: MemoryStore, changes: Partial<Environment> = {}): Promise<void> {
@@ -62,6 +68,7 @@ test('sends only what is new since the last summary', async () => {
   const createdAt = new Date().toISOString();
   const later = [...recentNews(), { createdAt, id: 'later', title: 'Later' }];
   await sendEmailNews(mailEnvironment(store, RELATIVE_EMAIL, later));
+  expect(letterRecipients()).toStrictEqual([RELATIVE_EMAIL]);
   const [text] = letterTexts();
   expect(text).toContain('Later');
   expect(text).not.toContain(OPEN_TITLE);
@@ -134,6 +141,7 @@ test('counts the suggestions without a name or a message', async () => {
   await sendSuggestion(store, { autor: 'Eva', mensagem: PRIVATE_NOTE, pessoaNome: 'Beto Lago' });
   const id = String(valueAt(storedRecord(store, PRIVATE_NOTE), 'id'));
   await review(store, id, { mensagem: PRIVATE_NOTE, status: 'aguardando' });
+  await sendSuggestion(store, { autor: 'Eva', mensagem: 'Another', pessoaNome: 'Beto Lago' });
   await sendEmailNews(mailEnvironment(store, RELATIVE_EMAIL, []));
   const [toAdministrator = '', toRelative = ''] = letterTexts();
   expect(toAdministrator).toContain(newSuggestionText(1));
@@ -144,7 +152,7 @@ test('counts the suggestions without a name or a message', async () => {
   }
 });
 
-test('counts a change made in the page, except for who made it', async () => {
+test('counts a change made in the page, for who made it only in the summary of the week', async () => {
   const store = memoryStore();
   const createdAt = new Date().toISOString();
   const entry = entryOf(1, birthEdit, { createdAt, email: ADMINISTRATOR_EMAIL });
@@ -152,10 +160,14 @@ test('counts a change made in the page, except for who made it', async () => {
   store.entries.set(`acesso-pessoa:${RELATIVE_EMAIL}`, { text: 'father' });
   const environment = { ...mailEnvironment(store, RELATIVE_EMAIL), ASSETS: siteAssets() };
   await sendEmailNews(environment);
-  expect(letterRecipients()).toStrictEqual([RELATIVE_EMAIL]);
-  const [text] = letterTexts();
-  expect(text).toContain(emailNewsTreeText(1, 0));
-  expect(text).not.toContain('1931');
+  expect(letterRecipients()).toStrictEqual(both);
+  const [toOwner, toRelative] = letterTexts();
+  expect(toOwner).toContain(copy.weekSummary.greeting);
+  expect(toRelative).toContain(copy.emailNews.greeting);
+  for (const text of [toOwner, toRelative]) {
+    expect(text).toContain(emailNewsTreeText(1, 0));
+    expect(text).not.toContain('1931');
+  }
 });
 
 test('goes on to the next relative after a refusal, and tries the first again later', async () => {

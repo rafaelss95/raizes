@@ -86,6 +86,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `GET /api/tree-changes`            | Signed in          | Lists the changes that are in the tree                    |
 | `GET /api/tree-history`            | Administrator      | Lists every change, also the undone ones                  |
 | `GET /api/updates`                 | Family             | Lists the news about the branches of the visitor          |
+| `GET /api/week-summary`            | Owner              | Sends what happened in the last closed week               |
 | `PATCH /api/sugestoes/<id>`        | Administrator      | Answers a suggestion, or asks who sent it                 |
 | `PATCH /api/tree-changes/<id>`     | Administrator      | Undoes a change, or puts it back                          |
 | `POST /api/anexos`                 | Signed in, limited | Stores a photo or a PDF of up to 10 MB                    |
@@ -107,10 +108,12 @@ The owner is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with t
 
 An administrator reviews the suggestions in the page, and whoever sent one follows it there. Approving one opens the person with the words of the suggestion already in the form, and saving puts the change in the tree and answers the sender. An administrator can also approve without a change. The suggestion then waits, and the administrator puts it in the tree later or marks it as added.
 
-The bell shows two kinds of news:
+The bell shows these kinds of news:
 
 - What changed in the tree, from the optional `updates` list of `data/family.json`. Each update has an `id`, a `createdAt`, and a `title`, and may have a `detail`, a `subject` to open, and the `authorId` of the person who should not see it as news. The `kind` of a subject is `document`, `hypothesis`, or `person`, and its `id` names which one.
 - Suggestions, answers, questions, and replies, which the Worker reads from Workers KV. Nobody is notified of what they did.
+- The dates of today that are worth remembering, which the page reads from the tree. [Family dates](#family-dates) says which ones.
+- For the owner, the summary of the week. [Summary of the week](#summary-of-the-week) says what it holds.
 
 Workers KV has no transactions, and the last write to a key wins. So two people never write the same key: each answer is a new key, `suggestion-event:<suggestion>:<moment>:<id>`, the last event gives the status, and each read mark is a new key of one e-mail, one moment, and one notification, where the latest choice counts, even when it arrives first.
 
@@ -133,7 +136,7 @@ Files sent with a suggestion do not enter the archive on their own. A new city s
 
 ## E-mail summary
 
-Every Sunday at 12:00 UTC, 9 in the morning for the family, the cron trigger of `wrangler.json` runs the `scheduled` handler of the Worker. It sends each relative a summary of what they have not read or been told yet, from the last 30 days, and sends nothing to whoever has no news. Guests never receive it. Previews run no cron trigger.
+Every Sunday at 12:00 UTC, 9 in the morning for the family, the cron trigger of `wrangler.json` runs the `scheduled` handler of the Worker. It sends each relative, except the owner, a summary of what they have not read or been told yet, from the last 30 days, and sends nothing to whoever has no news. Guests never receive it. Previews run no cron trigger.
 
 The summary is off until both of these are set in Cloudflare, and then a row appears in the panel of the bell:
 
@@ -175,11 +178,29 @@ The Workers Free plan allows 1,000 writes in a day, and each report uses two. So
 
 A request that Cloudflare stops before the Worker answers, such as one over the processor limit, does not enter the list. It is in the metrics of the Worker in Cloudflare.
 
+## Summary of the week
+
+The owner has a window with what happened in the week that ended on the last Sunday at 12:00 UTC: the suggestions that wait for them, what broke in the site, what looks strange in the tree, and what entered the tree. It opens from the menu, at `?week-summary`, and the bell tells when a new one is ready. Only the owner receives it, and the Worker refuses anyone else. The part about what looks strange only shows when it has something to tell.
+
+Nothing is stored. `week-summary.ts` counts the week again on each visit from the moments of what is already kept, so the window works without the cron trigger and without e-mail. The suggestions that wait are the exception: the window shows all of them as they are now.
+
+The letter of Sunday to the owner is this same summary, in place of the one for relatives, and it follows the same rules: no name of anyone alive, and only counts for the suggestions. A week with nothing to tell sends no letter and no notice.
+
+`noticeReaders`, in `week-notices.ts`, lists where the warnings of each part come from. A new source is a function that returns notices with `firstAt`, `lastAt`, a `title`, and `isPrivate` when the letter must not carry that title.
+
 ## Family dates
 
 The dates window joins the birthdays of whoever is alive with the births, marriages, baptisms, and deaths of the ancestors, which `timeline-facts.ts` reads from the people of the tree. Only a full date enters.
 
-A date is proven when `baptismProof`, `birthProof`, `deathProof`, or `marriageProof` is `certificate`, `document`, or `original`. Any other date shows a mark and never counts as a date of today. The menu counts the birthdays and the proven dates of today, without the deaths, and the bell never tells a date.
+A date is proven when `baptismProof`, `birthProof`, `deathProof`, or `marriageProof` is `certificate`, `document`, or `original`. Any other date shows a mark and never counts as a date of today. The menu counts the birthdays and the proven dates of today, without the deaths.
+
+The bell tells few dates, so it stays worth opening, and `date-notices.ts` picks them:
+
+- The birthday of whoever is alive.
+- The birth, the marriage, and the death of whoever has died, in the years that end in zero up to 100 and every 50 years after that. A marriage enters only when both have died, and a baptism never does.
+- The first year of a death. Every death is told as a memory, never as a celebration.
+
+Each notice carries the kinship of the reader and says when the date is only probable. It reaches the relatives of the same branch and the owner, like the other news, and never a guest. Nothing is stored except the read mark: the notice exists while the day lasts in Brazil, whatever the clock of the device says.
 
 The window, the filters, and the list keep their size and place with every filter, so nothing moves under the finger.
 
