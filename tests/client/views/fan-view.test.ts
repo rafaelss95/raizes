@@ -115,9 +115,10 @@ test('keeps the place of the fan when it does not have to refit', () => {
   openWholePage({ search: '?view=fan' });
   Object.assign(viewTransform, { scale: 2, ...placeAt(movedPlace.left, movedPlace.top) });
   renderFan(false);
-  expect(controlOf('world').style.transform).toBe(
-    `translate(${movedPlace.left}px,${movedPlace.top}px) scale(2)`,
+  expect(controlOf('camera').style.transform).toBe(
+    `translate(${movedPlace.left}px,${movedPlace.top}px) scale(1)`,
   );
+  expect(controlOf('world').style.transform).toBe('scale(2)');
 });
 
 test('draws six generations of ancestors with their names and years', () => {

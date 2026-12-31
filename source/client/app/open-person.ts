@@ -81,6 +81,10 @@ function openInCanopy(id: string): void {
   if (isWider) {
     widenTo(id);
   }
+  if (!isPersonInCanopy(id)) {
+    openWithoutCard(id, before);
+    return;
+  }
   viewState.selectedId = id;
   if (isWider) {
     redrawControls(false);
@@ -139,6 +143,16 @@ function offerReturn(id: string, before: ViewBefore): void {
     pageAction('renderPanel')();
     redrawControls(true);
   });
+}
+
+function openWithoutCard(id: string, before: ViewBefore): void {
+  viewState.reach = before.reach;
+  viewState.branches = before.branches;
+  storeStartPerson(before.rootId);
+  viewState.selectedId = id;
+  redrawControls(false);
+  showSelection();
+  pageAction('showNotice')(reachTexts.unplaced(personOf(id).name));
 }
 
 function redrawControls(shouldRefit: boolean): void {

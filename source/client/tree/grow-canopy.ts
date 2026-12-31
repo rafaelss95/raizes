@@ -1,20 +1,27 @@
 import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import type { CanopyLayout } from '#source/client/tree/canopy-types';
+import type { WorldArea } from '#source/client/tree/world-area';
 import { SPRING_EASING } from '#source/client/motion/easing';
 import { seededNoise } from '#source/client/motion/seeded-noise';
 import { worldElement } from '#source/client/page/areas';
 import { animateFromOrigin } from '#source/client/tree/animate-origin';
+import { drawnSprays, MOST_GROWING_SPRAYS } from '#source/client/tree/canopy-foliage';
 import { currentCanopy } from '#source/client/tree/canopy-store';
+import { isInArea } from '#source/client/tree/world-area';
 
 const LEVEL_MILLISECONDS = 230;
 const MOST_LEVELS = 9;
-const MOST_SPRAYS = 260;
 
 export function drawnKeys(): ReadonlySet<string> {
-  return new Set(elementsOf('.limb, .spray, [data-stroke]').map((element) => drawnKey(element)));
+  const limbs = elementsOf('.limb, [data-stroke]').map((element) => drawnKey(element));
+  return new Set([limbs, ...drawnSprays()].flat());
 }
 
-export function growCanopy(delayMilliseconds = 0, known: ReadonlySet<string> | null = null): void {
+export function growCanopy(
+  delayMilliseconds = 0,
+  known: ReadonlySet<string> | null = null,
+  area: WorldArea | null = null,
+): void {
   const canopy = currentCanopy();
   if (canopy == null) {
     return;
@@ -26,8 +33,23 @@ export function growCanopy(delayMilliseconds = 0, known: ReadonlySet<string> | n
   const firstLevel = known == null ? 0 : Math.min(MOST_LEVELS, ...levels);
   const delayOf = (level: number): number =>
     base + Math.max(0, level - firstLevel) * LEVEL_MILLISECONDS;
-  growLimbs(newLimbs, newStrokes, delayOf);
-  growSprays(newElements('.spray', known), base, delayOf);
+  const shown = new Set(
+    canopy.limbs.flatMap(({ childId, parentId, points }) =>
+      isInArea(area, points) ? [`${parentId}>${childId}`] : [],
+    ),
+  );
+  const isShown = (element: HTMLElement | SVGElement): boolean => shown.has(drawnKey(element));
+  growLimbs(
+    newLimbs.filter((limb) => isShown(limb)),
+    newStrokes.filter((stroke) => isShown(stroke)),
+    delayOf,
+  );
+  const newSprays = [...drawnSprays()].filter((seed) => known?.has(seed) !== true);
+  if (newSprays.length > MOST_GROWING_SPRAYS) {
+    revealLeaves(base);
+  } else {
+    growSprays(newElements('.spray', known), delayOf);
+  }
   if (known == null) {
     growTrunk(delayMilliseconds);
     growCards(canopy, delayMilliseconds, delayOf);
@@ -129,19 +151,8 @@ function growLimbs(
 
 function growSprays(
   sprays: ReadonlyArray<HTMLElement | SVGElement>,
-  base: number,
   delayOf: (level: number) => number,
 ): void {
-  if (sprays.length > MOST_SPRAYS) {
-    worldElement()
-      .querySelector('.leaves')
-      ?.animate([{ opacity: 0 }, { opacity: 1 }], {
-        delay: base + 400,
-        duration: 900,
-        fill: 'backwards',
-      });
-    return;
-  }
   for (const element of sprays) {
     const luck = seededNoise(element.dataset.seed ?? '', 7);
     animateFromOrigin(
@@ -178,4 +189,14 @@ function newElements(
   known: ReadonlySet<string> | null,
 ): ReadonlyArray<HTMLElement | SVGElement> {
   return elementsOf(selector).filter((element) => known?.has(drawnKey(element)) !== true);
+}
+
+function revealLeaves(base: number): void {
+  worldElement()
+    .querySelector('.leaves')
+    ?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      delay: base + 400,
+      duration: 900,
+      fill: 'backwards',
+    });
 }

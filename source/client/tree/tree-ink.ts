@@ -1,23 +1,16 @@
-import { inkPalettes } from '#source/client/tree/leaf-spray';
-
-const DARK_THEME = 'dark';
-const lineInks = {
-  dark: { faint: '#5a5147', line: '#a58a6d' },
-  light: { faint: '#cfc7ba', line: '#9b7d5f' },
+export const treeInks = {
+  fatherLeaves: leafInks('father'),
+  groove: 'var(--ink-groove)',
+  limb: 'var(--ink-limb)',
+  motherLeaves: leafInks('mother'),
+  neutralLeaves: leafInks('neutral'),
 };
+export const lineInks = { faint: 'var(--ink-line-faint)', line: 'var(--ink-line)' };
 
-export function currentInks(): InkPalette {
-  return isDarkTheme() ? inkPalettes.dark : inkPalettes.light;
+function leafInks(side: string): ReadonlyArray<string> {
+  return ['middle', 'light', 'deep'].map((tone) => `var(--leaf-${side}-${tone})`);
 }
 
-export function currentLineInks(): LineInks {
-  return isDarkTheme() ? lineInks.dark : lineInks.light;
-}
+export type InkPalette = typeof treeInks;
 
-function isDarkTheme(): boolean {
-  return document.documentElement.dataset.theme === DARK_THEME;
-}
-
-export type InkPalette = typeof inkPalettes.light;
-
-export type LineInks = typeof lineInks.light;
+export type LineInks = typeof lineInks;

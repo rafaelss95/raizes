@@ -6,6 +6,7 @@ import { ControlElement } from '#tests/client/controls/fakes/control-element';
 import { FakeMutationObserver } from '#tests/client/controls/fakes/fake-mutation-observer';
 import { FakeOption } from '#tests/client/controls/fakes/fake-option';
 import { FakePhoto } from '#tests/client/controls/fakes/fake-photo';
+import { FakeStyleSheet } from '#tests/client/controls/fakes/fake-style-sheet';
 import { newElement } from '#tests/client/controls/fakes/new-element';
 import { SAMPLE_MARKUP } from '#tests/client/controls/fakes/sample-markup';
 import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
@@ -83,6 +84,7 @@ export function showControlsPage(look: ControlsPageLook = {}): void {
   buildPage(look.markup ?? SAMPLE_MARKUP);
   const globals = {
     CSS: { escape: (text: string): string => text },
+    CSSStyleSheet: FakeStyleSheet,
     Element: FakeElement,
     HTMLElement: FakeElement,
     Image: FakePhoto,
@@ -141,6 +143,7 @@ function fakeDocument(): object {
     addEventListener: (type: string, listener: FakeListener, options?: ListenerOptions): void => {
       root.addEventListener(type, listener, options);
     },
+    adoptedStyleSheets: [],
     body,
     createElement: (tag: string): FakeElement => newElement(tag),
     documentElement: root,

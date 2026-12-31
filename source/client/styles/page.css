@@ -59,20 +59,6 @@ html {
   @supports (scrollbar-gutter: stable) {
     scrollbar-gutter: var(--page-gutter, stable);
   }
-
-  @supports selector(::view-transition-new(root)) {
-    &::view-transition-new(root) {
-      animation: none;
-      mix-blend-mode: normal;
-    }
-  }
-
-  @supports selector(::view-transition-old(root)) {
-    &::view-transition-old(root) {
-      animation: none;
-      mix-blend-mode: normal;
-    }
-  }
 }
 
 main {

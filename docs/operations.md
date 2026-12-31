@@ -38,6 +38,15 @@ The build fails, and leaves no `dist` behind, in these cases:
 - A file of the site is still encrypted, so no unreadable page is published.
 - `_headers`, `robots.txt`, or the page stops telling search engines to stay away.
 - `data/family.json` is missing or still encrypted. The build can then write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
+- The script or the style of the page, or the script of the book, passes its compressed size in `source/checks/size-rules.ts`.
+
+### Speed limits
+
+`pnpm run check:speed` opens the built page in Chrome as a phone with a processor four times slower. It opens every limb, drags and zooms the tree, and changes the theme, more than once. It fails when the best round passes a limit of `source/checks/speed-rules.ts`. The build job of CI runs it, and skips it when the family file is closed.
+
+The time limits are loose because the machines of CI vary, so the count of page parts for each card is the strictest one. `canopy-foliage.test.ts` holds the parts of the leaves too, with an invented family.
+
+A limit goes up only on purpose, with the reason in the pull request.
 
 ## Worker
 
@@ -139,6 +148,8 @@ The views that draw the tree with cards or lines share these parts. None of them
 - One button opens every limb, and closes them once they are all open. Closing stops at the generations that are always open. The button that frames the tree changes only the zoom. On a narrow phone the zoom buttons leave, because two fingers do the same.
 - A flag on the card tells the state of birth in Brazil, or the country. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag.
 - A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend shows one flag, on its example card.
+- `source/client/tree/camera.ts` moves the tree. The zoom stretches what is already drawn, and the tree is drawn sharp again once the fingers stop. `leaf-merging.ts` joins the leaves of a large tree in a few paths, and only the limbs on the screen grow when every limb opens.
+- The inks of the drawing are variables of `tokens.css`, so a change of theme draws nothing again, except the fan. Every transition waits while the theme changes.
 
 A guest receives no place of anyone alive, so no flag either.
 
@@ -184,6 +195,8 @@ The sheet also lists what is still to confirm about a person: a date, a full nam
 The way to the visitor follows the links with the fewest probable ones and lists those. A dashed line and a small label mark every probable link. A card has a dashed edge when the way to that person passes a probable link, and the legend explains both. Screen readers hear the level too.
 
 A guest does not see the level of a link whose child is alive.
+
+A note tells only what no other field of the sheet shows. The build refuses a note that opens with a kinship to someone in the tree, because the sheet already lists parents, children, siblings, and marriages.
 
 The years of a card follow one pattern in every view. Someone alive has the year of the birth and an open dash, as in "1969 –". Someone who has died always has a cross, and a year still to be found stays out: "1965 – † 2022", "~1805 – †", "† 2026".
 

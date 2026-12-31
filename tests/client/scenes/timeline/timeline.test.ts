@@ -13,6 +13,7 @@ import {
 } from '#source/client/scenes/timeline/timeline-facts';
 import { timelineHtml } from '#source/client/scenes/timeline/timeline-rows';
 import { timelineCopy } from '#source/client/texts/timeline-texts';
+import { treeInks } from '#source/client/tree/tree-ink';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
   controlMatching,
@@ -225,15 +226,12 @@ test('closes with Escape and returns the focus', () => {
   expect(controlOf('timeline-root').textContent).toBe('');
 });
 
-test('uses the ink of the dark theme and lights the fireflies at night', () => {
+test('uses an ink that follows the theme and lights the fireflies at night', () => {
   openTimeline(NARROW_WIDTH_IN_PIXELS);
-  const light = controlMatching('[data-element="timeline-tree"] .wood').getAttribute('fill');
-  expect(pageRoot().classList.contains('night')).toBe(false);
-  pageRoot().dataset.theme = 'dark';
-  pageAction('openTimeline')();
-  expect(controlMatching('[data-element="timeline-tree"] .wood').getAttribute('fill')).not.toBe(
-    light,
+  expect(controlMatching('[data-element="timeline-tree"] .wood').getAttribute('fill')).toBe(
+    treeInks.limb,
   );
+  expect(pageRoot().classList.contains('night')).toBe(false);
   vi.setSystemTime('2026-03-04T22:00');
   vi.advanceTimersByTime(60_000);
   expect(pageRoot().classList.contains('night')).toBe(true);

@@ -2,6 +2,7 @@ import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { FamilyUpdate, Hypothesis, Person } from '#source/client/family/family-types';
 import type { Gap } from '#source/client/questions/gaps';
 import type { SearchRoute } from '#source/client/questions/search-routes';
+import { rememberedByFamily } from '#source/client/family/family-memory';
 import { family, findPerson } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
 import { ancestorDepths } from '#source/client/family/relatives';
@@ -20,19 +21,7 @@ const sectionOfGap = {
   [GapKind.PARENTAGE]: QuestionSection.PARENTAGE,
   [GapKind.PARENTS]: QuestionSection.PARENTS,
 } satisfies Record<GapKind, QuestionSection>;
-
-export function isStillWaiting(questionId: string, sentAt: string): boolean {
-  const { hypotheses, updates = [] } = family();
-  const hypothesis = hypotheses.find(({ id }) => id === questionId);
-  const subjects = new Set([questionId, ...(hypothesis?.personIds ?? [])]);
-  return !updates.some(
-    (update) =>
-      momentOf(update.createdAt) > momentOf(sentAt) &&
-      subjectsOfUpdate(update).some((id) => subjects.has(id)),
-  );
-}
-
-export function questions(): ReadonlyArray<Question> {
+export const questions = rememberedByFamily((): ReadonlyArray<Question> => {
   const { hypotheses, people, startPersonId } = family();
   const depths = ancestorDepths(startPersonId);
   const ofPeople = people
@@ -50,6 +39,17 @@ export function questions(): ReadonlyArray<Question> {
       : [hypothesisQuestion(hypothesis)],
   );
   return [ofPeople, alone].flat();
+});
+
+export function isStillWaiting(questionId: string, sentAt: string): boolean {
+  const { hypotheses, updates = [] } = family();
+  const hypothesis = hypotheses.find(({ id }) => id === questionId);
+  const subjects = new Set([questionId, ...(hypothesis?.personIds ?? [])]);
+  return !updates.some(
+    (update) =>
+      momentOf(update.createdAt) > momentOf(sentAt) &&
+      subjectsOfUpdate(update).some((id) => subjects.has(id)),
+  );
 }
 
 export function questionFor(id: string): Question | null {

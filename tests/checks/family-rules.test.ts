@@ -47,6 +47,18 @@ test('takes what tells its reason', () => {
   expect(problemsWith({})).toStrictEqual([]);
 });
 
+test('refuses a note that opens with a kinship the sheet shows', () => {
+  const name = 'Ana Souza';
+  const problems = ['Person 1 of the family data has a note that repeats a kinship'];
+  expect(problemsWith({ name, notes: ['Pai de Ana. Era padeiro.'] })).toStrictEqual(problems);
+  expect(problemsWith({ name, notes: ['Avó materna de Ana, no batismo.'] })).toStrictEqual(
+    problems,
+  );
+  expect(problemsWith({ name, notes: ['Pai de Zulmira.', 'No batismo de Ana.'] })).toStrictEqual(
+    [],
+  );
+});
+
 function discoveryProblems(changes: Partial<Discovery>): ReadonlyArray<string> {
   const discovery = {
     documentIds: [],

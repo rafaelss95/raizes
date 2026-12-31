@@ -2,23 +2,41 @@ import type { CanopyLayout, Limb, PlacedPerson } from '#source/client/tree/canop
 import type { InkPalette } from '#source/client/tree/tree-ink';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { CanopySide, PersonRole } from '#source/client/tree/canopy-types';
+import { mergedLeavesHtml } from '#source/client/tree/leaf-merging';
 import { leafSprayHtml, seededRandom } from '#source/client/tree/leaf-spray';
 
+export const MOST_GROWING_SPRAYS = 260;
 const SPRAY_SPACING = 34;
+const drawn: DrawnFoliage = { seeds: new Set() };
+
+export function drawnSprays(): ReadonlySet<string> {
+  return drawn.seeds;
+}
 
 export function foliageHtml(
   layout: CanopyLayout,
   placedById: ReadonlyMap<string, PlacedPerson>,
   inks: InkPalette,
 ): string {
-  const alongLimbs = layout.limbs.map((limb) => limbSpraysHtml(limb, placedById, inks));
+  const alongLimbs = layout.limbs.flatMap((limb) => limbSprays(limb, placedById));
   const withParents = new Set(layout.edges.map((edge) => edge.child));
   const crowns = layout.placedPeople.flatMap((placed) =>
     placed.hasFoliage && !placed.isLeaf
-      ? [crownSpraysHtml(placed, layout, !withParents.has(placed.id), inks)]
+      ? crownSprays(placed, layout, !withParents.has(placed.id))
       : [],
   );
-  return [alongLimbs, crowns].flat().join('');
+  const sprays = [alongLimbs, crowns].flat();
+  const before = drawn.seeds;
+  drawn.seeds = new Set(sprays.map(({ seed }) => seed));
+  const added = sprays.filter(({ seed }) => !before.has(seed));
+  const growing = added.length > MOST_GROWING_SPRAYS ? [] : added;
+  const separate = new Set(sprays.length > MOST_GROWING_SPRAYS ? growing : sprays);
+  const still = sprays.flatMap((spray) =>
+    separate.has(spray) ? [] : [{ ...spray, inks: inksOf(spray.side, inks) }],
+  );
+  return [mergedLeavesHtml(still, inks.limb), [...separate].map((spray) => sprayHtml(spray, inks))]
+    .flat()
+    .join('');
 }
 
 function inksOf(side: CanopySide, inks: InkPalette): ReadonlyArray<string> {
@@ -44,19 +62,18 @@ function hasNeighbor(
   });
 }
 
-function limbSpraysHtml(
+function limbSprays(
   { childId, isUnderground, parentId, points }: Limb,
   placedById: ReadonlyMap<string, PlacedPerson>,
-  inks: InkPalette,
-): string | null {
+): ReadonlyArray<Spray> {
   const owner = placedById.get(childId);
   if (owner == null || isUnderground || points.length <= 6) {
-    return null;
+    return [];
   }
   const seed = `${parentId}${childId}`;
   const isOfRoot = owner.role === PersonRole.ROOT;
   const { side } = (isOfRoot ? placedById.get(parentId) : null) ?? owner;
-  const sprays: string[] = [];
+  const sprays: Spray[] = [];
   let distance = 18;
   let direction = seededRandom(seed, 0) > 0.5 ? 1 : -1;
   for (const [index, point] of points.slice(0, -1).entries()) {
@@ -71,21 +88,16 @@ function limbSpraysHtml(
     }
     distance = 0;
     direction = -direction;
-    sprays.push(
-      sprayHtml(
-        {
-          angle: Math.atan2(step.y, step.x) + direction * (0.75 + 0.4 * seededRandom(seed, index)),
-          length: 20 + 16 * seededRandom(`${childId}${parentId}`, index),
-          level: Math.abs(owner.level),
-          seed: `${seed}${index}`,
-          side,
-          ...point,
-        },
-        inks,
-      ),
-    );
+    sprays.push({
+      angle: Math.atan2(step.y, step.x) + direction * (0.75 + 0.4 * seededRandom(seed, index)),
+      length: 20 + 16 * seededRandom(`${childId}${parentId}`, index),
+      level: Math.abs(owner.level),
+      seed: `${seed}${index}`,
+      side,
+      ...point,
+    });
   }
-  return sprays.join('');
+  return sprays;
 }
 
 function sprayHtml({ level, side, ...spray }: Spray, inks: InkPalette): string {
@@ -100,12 +112,11 @@ function crownAngles(isCrown: boolean, hasBud: boolean): ReadonlyArray<number> {
   return hasBud ? [-2.2, -0.95] : [-2.1, -1.57, -1.02];
 }
 
-function crownSpraysHtml(
+function crownSprays(
   placed: PlacedPerson,
   { buds, placedPeople }: CanopyLayout,
   isCrown: boolean,
-  inks: InkPalette,
-): string {
+): ReadonlyArray<Spray> {
   const { id, side, x, y } = placed;
   const isLeftFree = !hasNeighbor(placed, placedPeople, -1);
   const isRightFree = !hasNeighbor(placed, placedPeople, 1);
@@ -135,9 +146,10 @@ function crownSpraysHtml(
   const [lowerLeft, lowerRight] = lower;
   return [upper, isLeftFree ? (lowerLeft ?? []) : [], isRightFree ? (lowerRight ?? []) : []]
     .flat()
-    .map((spray) => sprayHtml(Object.assign(spray, base), inks))
-    .join('');
+    .map((spray) => Object.assign(spray, base));
 }
+
+type DrawnFoliage = { seeds: ReadonlySet<string> };
 
 type Spray = {
   angle: number;

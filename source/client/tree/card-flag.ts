@@ -6,6 +6,8 @@ import { Country, originCopy } from '#source/client/texts/origin-texts';
 
 const PROBABLE_OPACITY = 0.6;
 const drawings = {
+  [Country.ARGENTINA]:
+    '<path fill="#fff" d="M0 0h20v14H0z"/><path fill="#74acdf" d="M0 0h20v4.700H0zM0 9.300h20V14H0z"/><circle cx="10" cy="7" r="1.800" fill="#f6b40e"/>',
   [Country.BRAZIL]:
     '<path fill="#009739" d="M0 0h20v14H0z"/><path fill="#fedd00" d="M10 1.500 18.300 7 10 12.500 1.700 7z"/><circle cx="10" cy="7" r="3" fill="#012169"/>',
   [Country.FRANCE]:
