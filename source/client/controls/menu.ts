@@ -1,4 +1,4 @@
-import { canManageAccess } from '#source/client/access/access-client';
+import { loadRole } from '#source/client/access/access-client';
 import { showAdminMarks } from '#source/client/access/admin-badge';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
@@ -175,7 +175,10 @@ function setMenuOpen(isOpen: boolean): void {
 }
 
 async function showAdministration(): Promise<void> {
-  const isAdministrator = await canManageAccess();
+  const { failure, isAdministrator } = await loadRole();
+  if (failure != null) {
+    return;
+  }
   showAdminMenu(isAdministrator);
   document.documentElement.toggleAttribute('data-can-edit', isAdministrator);
   showAdminMarks();

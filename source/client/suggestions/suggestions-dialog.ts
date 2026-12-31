@@ -3,6 +3,7 @@ import type { FamilySuggestion } from '#source/client/suggestions/suggestions-cl
 import type { NoteForm } from '#source/client/suggestions/suggestions-markup';
 import { loadRole } from '#source/client/access/access-client';
 import { isAdministrator } from '#source/client/access/admin-badge';
+import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
@@ -94,7 +95,7 @@ const screen: SuggestionsScreen = {
 
 function openSuggestions(id = ''): void {
   screen.answer = null;
-  screen.isReviewer = isAdministrator();
+  screen.isReviewer = isAdministrator() || storedText(StorageKey.ADMINISTRATOR) != null;
   screen.openId = id;
   screen.tab = SuggestionTab.TO_REVIEW;
   screen.loadNumber += 1;

@@ -1,6 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
+import { setAdministratorRole } from '#source/client/access/admin-badge';
 import { textAt } from '#source/client/app/api-client';
+import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { setFamily } from '#source/client/family/family-store';
 import { startSuggestions } from '#source/client/suggestions/suggestions-dialog';
@@ -204,6 +206,18 @@ test('offers to load again after a failure', async () => {
   press('[data-retry]');
   await settledAnswers();
   expect(bodyText()).toContain(MESSAGE);
+});
+
+test('shows a known administrator the received title while the answer is on the way', async () => {
+  const store = await storeWithSuggestion();
+  await openAs(ADMINISTRATOR_EMAIL, store);
+  setAdministratorRole({ isAdministrator: false, isSole: false });
+  storeText(StorageKey.ADMINISTRATOR, 'true');
+  pageAction('openSuggestions')('');
+  expect(controlOf('suggestions-head').textContent).toBe(suggestionsTexts.received);
+  storeText(StorageKey.ADMINISTRATOR, null);
+  pageAction('openSuggestions')('');
+  expect(controlOf('suggestions-head').textContent).toBe(suggestionsTexts.sent);
 });
 
 test('does not show the list of a sender when only the role fails', async () => {

@@ -1,4 +1,4 @@
-import type { Family } from '#source/client/family/family-types';
+import type { Family, Person, Proof } from '#source/client/family/family-types';
 import type { PathLink } from '#source/client/family/proven-path';
 import { viewState } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
@@ -51,6 +51,11 @@ function linkLevel({ childId, parentId }: PathLink): LinkLevel {
     : (parentLevel(parentId, childId) ?? LinkLevel.DOCUMENT);
 }
 
+function onlyMarriageProof(person: Person | null): Proof | null {
+  const isOnlyUnion = person != null && person.relationships.length <= 1;
+  return isOnlyUnion ? (person.marriageProof ?? null) : null;
+}
+
 function readLevels(startId: string): ReadonlyMap<string, LinkLevel> {
   const pathTo = pathsFrom(startId);
   const levels = new Map<string, LinkLevel>();
@@ -69,7 +74,7 @@ function readLevels(startId: string): ReadonlyMap<string, LinkLevel> {
 
 function relativesOf(id: string): ReadonlyArray<Relative> {
   return [
-    partnerIds(id).map((partnerId) => ({ id: partnerId, level: LinkLevel.DOCUMENT })),
+    partnerIds(id).map((partnerId) => ({ id: partnerId, level: unionLevel(id, partnerId) })),
     parentIds(id).map((parentId) => ({
       id: parentId,
       level: linkLevel({ childId: id, parentId }),
@@ -112,6 +117,17 @@ function spreadLevel(levels: Map<string, LinkLevel>, limit: LinkLevel): void {
       levels.set(relative.id, weakestOf([level, relative.level]));
     }
   }
+}
+
+function unionLevel(id: string, partnerId: string): LinkLevel {
+  const partner = findPerson(partnerId);
+  const marriageProof = onlyMarriageProof(partner) ?? onlyMarriageProof(findPerson(id));
+  if (marriageProof != null) {
+    return levelOf(marriageProof);
+  }
+  return partner == null || levelOf(partner.proof) === LinkLevel.DOCUMENT
+    ? LinkLevel.DOCUMENT
+    : LinkLevel.FAMILY;
 }
 
 function weakestOf(levels: ReadonlyArray<LinkLevel>): LinkLevel {
