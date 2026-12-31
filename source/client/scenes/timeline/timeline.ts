@@ -28,7 +28,7 @@ const state: TimelineState = {
 };
 
 export function startTimeline(): void {
-  registerPageActions({ closeTimeline, openTimeline });
+  registerPageActions({ openTimeline });
   registerWindow(WindowName.TIMELINE, { close: closeTimeline, open: openTimeline });
   timelineScroll().addEventListener('scroll', followScroll, { passive: true });
   elementOf('timeline-close', HTMLElement).addEventListener('click', closeTimeline);

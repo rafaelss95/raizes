@@ -12,10 +12,6 @@
   white-space: nowrap;
 }
 
-.context-menu .menu-item[hidden] {
-  display: none;
-}
-
 .context-menu-list {
   background-color: var(--surface);
   border: 0.0625rem solid var(--border);

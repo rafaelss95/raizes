@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { Family, Person } from '#source/client/family/family-types';
 import type { FactDate } from '#source/client/scenes/timeline/timeline-facts';
+import { closeWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
@@ -156,7 +157,7 @@ test('reveals the rows that come into the screen', () => {
 test('shows everything at once for who prefers less motion', () => {
   openTimeline(NARROW_WIDTH_IN_PIXELS, true);
   expect(controlsMatching('[data-element="timeline-years"] .fact.seen').length).toBeGreaterThan(0);
-  pageAction('closeTimeline')();
+  closeWindow(WindowName.TIMELINE);
   expect(controlOf('timeline').hidden).toBe(true);
   expect(controlOf('timeline-years').textContent).toBe('');
 });
@@ -220,7 +221,7 @@ test('closes with Escape and returns the focus', () => {
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
   expect(controlOf('timeline').hidden).toBe(true);
   expect(FakeElement.focused).toBe(controlOf('menu-button'));
-  pageAction('closeTimeline')();
+  closeWindow(WindowName.TIMELINE);
   controlOf('timeline-scroll').fire('scroll');
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(controlOf('timeline-root').textContent).toBe('');
@@ -251,7 +252,7 @@ test('returns the focus to who opened it outside the menu', () => {
   openWholePage();
   controlOf('zoom-in').focus();
   pageAction('openTimeline')();
-  pageAction('closeTimeline')();
+  closeWindow(WindowName.TIMELINE);
   expect(FakeElement.focused).toBe(controlOf('zoom-in'));
 });
 

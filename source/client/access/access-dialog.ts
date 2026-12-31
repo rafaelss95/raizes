@@ -40,6 +40,7 @@ import {
   registerWindow,
   WindowName,
 } from '#source/client/app/open-windows';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { closeSelects, enhanceSelect } from '#source/client/controls/select-menu';
 import { elementOf } from '#source/client/page/dom';
@@ -51,8 +52,6 @@ import {
   linkedPersonText,
 } from '#source/client/texts/access-texts';
 import { AccessKind, accessKindOrNull, isGuestKind } from '#source/infrastructure/access-kind';
-
-export { canManageAccess } from '#source/client/access/access-client';
 
 const LIST_SCREEN = '';
 const NEW_SCREEN = 'new';
@@ -102,6 +101,11 @@ export function openAccessDialog(shown = LIST_SCREEN): void {
 }
 
 export function startAccessDialog(): void {
+  registerPageActions({
+    openAccess: () => {
+      openAccessDialog();
+    },
+  });
   registerWindow(WindowName.ACCESS, {
     close: closeAccessDialogs,
     open: (value) => {

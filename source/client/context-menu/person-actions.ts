@@ -1,3 +1,4 @@
+import { closeWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { personAddress } from '#source/client/app/page-address';
 import { viewState } from '#source/client/app/view-state';
@@ -65,7 +66,7 @@ export function viewAs(id: string): void {
 
 function closeDialogs(): void {
   closeTree3D();
-  pageAction('closeTimeline')();
+  closeWindow(WindowName.TIMELINE);
   closeKinship();
   closeDates();
   closeStories();

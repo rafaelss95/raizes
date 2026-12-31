@@ -84,6 +84,10 @@ function hasFamilyDetails(): boolean {
   return viewState.view === ViewId.FAMILY && viewState.selectedId != null;
 }
 
+export function isMapAddress(search: string): boolean {
+  return viewIn(new URLSearchParams(search).get(AddressKey.VIEW)) === ViewId.MAP;
+}
+
 export function personAddress(id: string): string {
   const address = new URL(location.pathname, location.origin);
   address.searchParams.set(AddressKey.PERSON, id);

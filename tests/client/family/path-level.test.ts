@@ -6,6 +6,7 @@ import { Proof } from '#source/client/family/family-types';
 import { LinkLevel } from '#source/client/family/link-level';
 import { isUnproven, pathLevel } from '#source/client/family/path-level';
 import { familyWith } from '#tests/support/linked-family';
+import { formerSpouseOf, spouseOf } from '#tests/support/relationships';
 
 const proven = { proof: Proof.ORIGINAL };
 const unproven = { proof: Proof.PROBABLE };
@@ -73,6 +74,13 @@ test.each([Proof.FAMILY, Proof.PROBABLE])(
     expect(pathLevel('stepmother')).toBe(LinkLevel.FAMILY);
   },
 );
+
+test('leaves out the proof of a marriage that may be another one', () => {
+  const relationships = [formerSpouseOf('aunt'), spouseOf('father')];
+  const stepmother = { marriageProof: Proof.ORIGINAL, proof: Proof.FAMILY, relationships };
+  showFamily({ half: unproven, stepmother });
+  expect(pathLevel('stepmother')).toBe(LinkLevel.FAMILY);
+});
 
 test('reads the marriage that only the partner tells, when it is the only one', () => {
   const told = { marriageProof: Proof.ORIGINAL };

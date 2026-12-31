@@ -1,4 +1,4 @@
-import type { Family } from '#source/client/family/family-types';
+import type { Family, Person, Proof } from '#source/client/family/family-types';
 import type { PathLink } from '#source/client/family/proven-path';
 import { viewState } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
@@ -49,6 +49,11 @@ function linkLevel({ childId, parentId }: PathLink): LinkLevel {
   return isWeakLinkBetween(parentId, childId)
     ? LinkLevel.PROBABLE
     : (parentLevel(parentId, childId) ?? LinkLevel.DOCUMENT);
+}
+
+function onlyMarriageProof(person: Person | null): Proof | null {
+  const isOnlyUnion = person != null && person.relationships.length <= 1;
+  return isOnlyUnion ? (person.marriageProof ?? null) : null;
 }
 
 function readLevels(startId: string): ReadonlyMap<string, LinkLevel> {
@@ -115,10 +120,8 @@ function spreadLevel(levels: Map<string, LinkLevel>, limit: LinkLevel): void {
 }
 
 function unionLevel(id: string, partnerId: string): LinkLevel {
-  const person = findPerson(id);
   const partner = findPerson(partnerId);
-  const isOnlyUnion = person?.relationships.length === 1;
-  const marriageProof = partner?.marriageProof ?? (isOnlyUnion ? person.marriageProof : null);
+  const marriageProof = onlyMarriageProof(partner) ?? onlyMarriageProof(findPerson(id));
   if (marriageProof != null) {
     return levelOf(marriageProof);
   }

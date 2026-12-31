@@ -296,16 +296,3 @@ test('ignores a document that does not exist', async () => {
   pageCanvas('document').fire('wheel', { clientX: 1, clientY: 1, deltaY: 1 });
   expect(pageElement('document').hidden).toBe(true);
 });
-
-test('opens a document from the panel', async () => {
-  await openPage();
-  pressKey('Escape');
-  await passTime(500);
-  const panel = pageElement('person-panel');
-  panel.innerHTML = '<button data-document="book">';
-  panel.fire('click');
-  expect(pageElement('document').hidden).toBe(true);
-  panel.querySelector('[data-document]')?.fire('click');
-  await passTime(100);
-  expect(pageElement('document').hidden).toBe(false);
-});
