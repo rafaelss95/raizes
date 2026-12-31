@@ -11,6 +11,7 @@
   "previews": {
     "kv_namespaces": [{ "binding": "SUGESTOES", "id": "218e66117e844857b9f04bb7c1563db9" }]
   },
+  "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "raizes-backups" }],
   "triggers": { "crons": ["0 6,9,12 * * *"] },
   "vars": { "SITE_ADDRESS": "https://raizes.espacocriativo.workers.dev" },
   "workers_dev": true
