@@ -1,20 +1,7 @@
-import type { GenderWords } from '#source/client/family/relatives';
+import { withoutFamiliarNumber } from '#source/client/texts/generation-words';
 
 const BRIDGE_PATTERN = / d[aeo] /u;
 export const kinshipCopy = {
-  ancestors: [
-    { feminine: 'Mãe', masculine: 'Pai', neutral: 'Pai/Mãe' },
-    { feminine: 'Avó', masculine: 'Avô', neutral: 'Avô/Avó' },
-    { feminine: 'Bisavó', masculine: 'Bisavô', neutral: 'Bisavô/Bisavó' },
-    { feminine: 'Trisavó', masculine: 'Trisavô', neutral: 'Trisavô/Trisavó' },
-    { feminine: 'Tetravó', masculine: 'Tetravô', neutral: 'Tetravô/Tetravó' },
-    { feminine: 'Pentavó', masculine: 'Pentavô', neutral: 'Pentavô/Pentavó' },
-    { feminine: 'Hexavó', masculine: 'Hexavô', neutral: 'Hexavô/Hexavó' },
-    { feminine: 'Heptavó', masculine: 'Heptavô', neutral: 'Heptavô/Heptavó' },
-    { feminine: 'Octavó', masculine: 'Octavô', neutral: 'Octavô/Octavó' },
-    { feminine: 'Eneavó', masculine: 'Eneavô', neutral: 'Eneavô/Eneavó' },
-    { feminine: 'Decavó', masculine: 'Decavô', neutral: 'Decavô/Decavó' },
-  ],
   aunts: [
     { feminine: 'Tia', masculine: 'Tio', neutral: 'Tio/Tia' },
     { feminine: 'Tia-avó', masculine: 'Tio-avô', neutral: 'Tio-avô/Tia-avó' },
@@ -23,30 +10,7 @@ export const kinshipCopy = {
   childInLaw: { feminine: 'Nora', masculine: 'Genro', neutral: 'Genro/Nora' },
   companion: { feminine: 'Companheira', masculine: 'Companheiro', neutral: 'Companheiro(a)' },
   cousin: { feminine: 'Prima', masculine: 'Primo', neutral: 'Primo(a)' },
-  descendants: [
-    { feminine: 'Filha', masculine: 'Filho', neutral: 'Filho(a)' },
-    { feminine: 'Neta', masculine: 'Neto', neutral: 'Neto(a)' },
-    { feminine: 'Bisneta', masculine: 'Bisneto', neutral: 'Bisneto(a)' },
-    { feminine: 'Trineta', masculine: 'Trineto', neutral: 'Trineto(a)' },
-    { feminine: 'Tetraneta', masculine: 'Tetraneto', neutral: 'Tetraneto(a)' },
-    { feminine: 'Pentaneta', masculine: 'Pentaneto', neutral: 'Pentaneto(a)' },
-    { feminine: 'Hexaneta', masculine: 'Hexaneto', neutral: 'Hexaneto(a)' },
-    { feminine: 'Heptaneta', masculine: 'Heptaneto', neutral: 'Heptaneto(a)' },
-    { feminine: 'Octaneta', masculine: 'Octaneto', neutral: 'Octaneto(a)' },
-    { feminine: 'Eneaneta', masculine: 'Eneaneto', neutral: 'Eneaneto(a)' },
-    { feminine: 'Decaneta', masculine: 'Decaneto', neutral: 'Decaneto(a)' },
-  ],
-  distantAncestor: (depth: number): GenderWords => ({
-    feminine: `${depth - 1}ª avó`,
-    masculine: `${depth - 1}º avô`,
-    neutral: `${depth - 1}º avô/avó`,
-  }),
   distantAunt: (word: string, degree: number): string => `${word} de ${degree}º grau`,
-  distantDescendant: (depth: number): GenderWords => ({
-    feminine: `${depth - 1}ª neta`,
-    masculine: `${depth - 1}º neto`,
-    neutral: `${depth - 1}º neto(a)`,
-  }),
   formerChildInLaw: { feminine: 'Ex-nora', masculine: 'Ex-genro', neutral: 'Ex-genro/Ex-nora' },
   formerParentInLaw: { feminine: 'Ex-sogra', masculine: 'Ex-sogro', neutral: 'Ex-sogro(a)' },
   formerSiblingInLaw: { feminine: 'Ex-cunhada', masculine: 'Ex-cunhado', neutral: 'Ex-cunhado(a)' },
@@ -58,7 +22,7 @@ export const kinshipCopy = {
     { feminine: 'Sobrinha-neta', masculine: 'Sobrinho-neto', neutral: 'Sobrinho(a)-neto(a)' },
   ],
   ofPerson: (word: string, isOfWoman: boolean, other: string): string =>
-    `${word} ${isOfWoman ? 'da' : 'do'} ${other.toLowerCase()}`,
+    `${withoutFamiliarNumber(word)} ${isOfWoman ? 'da' : 'do'} ${withoutFamiliarNumber(other).toLowerCase()}`,
   parentInLaw: { feminine: 'Sogra', masculine: 'Sogro', neutral: 'Sogro(a)' },
   relative: 'Parente',
   relativeByMarriage: 'Parente por afinidade',

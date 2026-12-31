@@ -1,3 +1,5 @@
+import { withoutFamiliarNumber } from '#source/client/texts/generation-words';
+
 const SPOUSE_PATTERN = /^(?:ex-)?(?:cônjuge|esposa|marido)$/u;
 const articles = [' da ', ' do '];
 const ARTICLE_LENGTH = ' da'.length;
@@ -22,7 +24,8 @@ export function kinshipSentenceText({
   subjectName,
 }: KinshipSentence): string {
   const subject = subjectName ?? kinshipDialogCopy.you;
-  const label = `${kinship.charAt(0).toLowerCase()}${kinship.slice(1)}`;
+  const written = withoutFamiliarNumber(kinship);
+  const label = `${written.charAt(0).toLowerCase()}${written.slice(1)}`;
   if (SPOUSE_PATTERN.test(label)) {
     return `${subject} ${hasUnionEnded ? 'foi' : 'é'} ${marriedWord} com ${otherName ?? 'você'}`;
   }

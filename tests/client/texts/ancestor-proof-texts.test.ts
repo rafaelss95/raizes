@@ -16,8 +16,8 @@ test.each([
 });
 
 test('names a generation past the last one with a word of its own', () => {
-  expect(ancestorProofTexts.generation(GREAT_GREAT_GRANDPARENTS)).toBe('Trisavós');
-  expect(ancestorProofTexts.generation(PAST_THE_LAST_NAME)).toBe('11ºs avós');
+  expect(ancestorProofTexts.generation(GREAT_GREAT_GRANDPARENTS)).toBe('Trisavós (3ºs)');
+  expect(ancestorProofTexts.generation(PAST_THE_LAST_NAME)).toBe('Undecavós (11ºs)');
 });
 
 test('tells the sides apart only when one is ahead', () => {
