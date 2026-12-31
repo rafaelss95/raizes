@@ -339,10 +339,6 @@ test('keeps a discovery about the dead without its closed documents', () => {
 
 test.each([
   { changes: { personIds: ['aunt'] }, name: 'about someone alive' },
-  {
-    changes: { personIds: ['aunt'], topic: DiscoveryTopic.NICKNAME },
-    name: 'with the nickname of someone alive',
-  },
   { changes: { text: 'Told by Beto' }, name: 'that names someone alive' },
   { changes: { text: 'Friend of Zulmira' }, name: 'that names a stranger near the living' },
 ])('hides a discovery $name', ({ changes }) => {

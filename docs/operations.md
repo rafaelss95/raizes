@@ -246,11 +246,17 @@ A line follows the father, or the mother when the father is unknown, from the ol
 
 ## Discoveries
 
-The window `?discoveries=<tab>` has the tabs `cases`, `records`, and `slavery`, and opens on the records. A tab without content does not appear.
+The window `?discoveries=<tab>` has the tabs `cases`, `records`, `slavery`, and `work`, and opens on the records. A tab without content does not appear.
 
-The page computes the records from the people and the documents of `data/family.json`, in `source/client/discoveries`: the longest life, the most marriages, the youngest marriage, the most common name, the city with the most people, and the oldest birth and document. Only the dead enter a record about one person. `recordRemarks` adds a sentence or a warning to a record while `subjectId` holds it, and leaves with the holder.
+The page computes what the fields of `data/family.json` can tell, in `source/client/discoveries`, so a new person or fact appears by itself. The records are the longest life, the longest marriage, the most marriages, the youngest marriage, the most common name, the city with the most people, and the oldest birth and document.
 
-Everything else is an item of `discoveries`, whose `topic` chooses the tab and the section. The build refuses an item about someone who is alive or not in the tree, one with an unknown document, and a crime or an item about slavery without a person and a document. Only the topic `nickname` may tell of someone alive, and a guest does not receive that item.
+The cases it computes are siblings born on the same day, the widest age gap of a couple, marriages of cousins, births outside Brazil, and the details whose label starts with `Apelido`, `Cargo`, `Formação`, `Posto militar`, or `Profissão`. Only the dead enter, except in the nicknames, which a guest receives only for the dead.
+
+A detail starts with what the card shows: `Capitão (source).`, `Lavrador (source).`, or `Name. Who told it.`, with `, provável` after a nickname that nobody confirmed. A person enters by the highest rank that opens a sentence, in the order of `militaryRanks`.
+
+A document about slavery, prisons, or lawsuits that no item cites appears in a last card of its section, until someone reads it and writes the item. `recordRemarks` adds a sentence or a warning to a record while `subjectId` holds it, and leaves with the holder.
+
+An item of `discoveries` tells what needs the reading of a document, and its `topic` chooses the tab and the section. The build refuses an item about someone who is alive or not in the tree, one with an unknown document, and a crime or an item about slavery without a person and a document.
 
 The topic `crime` also holds arrests and arrest orders, and the text says which one the document tells. Being named in a case, as a victim, a witness, or a party, is not a crime. While there is no item with the topic `crime`, the section says that none was found.
 
