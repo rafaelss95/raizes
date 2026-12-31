@@ -410,6 +410,26 @@ A line joins the pages of a part above its name and its page count. A touch on a
 
 `BookWriter` lays out the pages and hands each stroke to a press. `PdfPress` writes the PDF, and `SamplePress` keeps the strokes to draw a page on a canvas. Both measure the text in the same way, so the page counts and the pages of the first screen, small and large, are the ones of the PDF, without creating it. The leather cover comes from `cover-sheet.ts` in all of them.
 
+## Comparison of documents
+
+The window `?compare` shows a pair of documents together, each with its zoom and its transcription. Its value holds both, separated by a comma. It opens from a disagreement in the sheet of a person, already at the lines that disagree, from the reader, and from the archive. A tall phone stacks the two, and a wide screen puts them side by side.
+
+`source/client/family/disagreements.ts` finds by itself where two documents disagree about the birth, the birthplace, or the death of a person. It reads only `record`, so nobody writes a disagreement by hand:
+
+- A person cited with `isProbable` does not count, because the document may be about someone else.
+- An age counts from the date of the act, with the whole year in which the birth fits. An age told as approximate gets two years more on each side.
+- A place inside the other is not a disagreement.
+
+A locked document cannot be chosen, and its reading stays out of the sheet. A guest receives no `record`, so a guest sees no disagreement.
+
+## Dossier
+
+The window `?dossier` writes, on the device of the visitor, a PDF and a ZIP about one person, about the path from that person to the visitor, or about that person and the ancestors. Its value is the person. The PDF uses the writer of the book and holds the sheets, the level of each link, and the documents with their transcription. The ZIP holds the pictures as they are in the archive.
+
+The PDF of the dossier and the PDF of the book tell where each document came from: its `location` and, when `address` is a web address, its link, in small type under the sheet and in the subject of the file. The ZIP tells the same in a text file. The data has no day of consultation, so no file states one.
+
+Locked documents stay out of both. A guest has neither the button nor the window.
+
 ## People
 
 The window `?people` lists everyone in the tree by name. Its value holds the filters, separated by commas: a branch, `living` or `deceased`, a level of `LinkLevel`, and `no-date`, `no-document`, or `no-photo`. A guest does not have the filter of what is missing. What a person types in the search does not go into the address.
@@ -479,7 +499,7 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `archive`, `book`, `calendar`, `dates`, `export`, `failures`, `history`, `notifications`, `timeline`, and `tour`.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `compare`, `document`, `dossier`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `archive`, `book`, `calendar`, `dates`, `export`, `failures`, `history`, `notifications`, `timeline`, and `tour`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
@@ -552,7 +572,7 @@ The branches of a person come from the blood. Who only married into the family h
 
 A document whose owner is alive starts reserved, and `isReserved` in the data says otherwise. The owner changes the level in the document itself, and `document-levels` in Workers KV keeps the choice.
 
-The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner and to the people cited in the document. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book and the export leave locked documents out.
+The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner and to the people cited in the document. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book, the export, the comparison, and the dossier leave locked documents out.
 
 `access-rules.json`, `document-texts/`, `email-news.json`, and `site-version.txt` hold what the Worker needs for these decisions, and it answers 404 to anyone who asks for them.
 

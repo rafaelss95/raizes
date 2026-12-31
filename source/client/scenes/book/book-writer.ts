@@ -20,6 +20,7 @@ const fullWidth: TextPlace = { width: CONTENT_WIDTH_IN_POINTS, x: pageSize.side 
 
 export class BookWriter {
   readonly #mentions = new Map<string, Set<number>>();
+  readonly #origins = new Set<string>();
   readonly #pages: BookPage[] = [];
   readonly #press: BookPress;
   #top = pageSize.top;
@@ -34,6 +35,10 @@ export class BookWriter {
 
   get top(): number {
     return this.#top;
+  }
+
+  cite(origin: string): void {
+    this.#origins.add(origin);
   }
 
   circle(x: number, y: number, radius: number, look: ShapeLook): void {
@@ -52,7 +57,7 @@ export class BookWriter {
       const x = pageSize.width - pageSize.side - this.widthOf(number, style);
       this.#draw(page, number, { style, x, y: baseline });
     }
-    return this.#press.finish(title);
+    return this.#press.finish(title, [...this.#origins]);
   }
 
   line(text: string, y: number, style: TextStyle, place: TextPlace = fullWidth): void {

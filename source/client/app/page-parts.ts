@@ -12,6 +12,14 @@ const contextMenu: LazyPart = {
   },
   windowName: null,
 };
+const disagreements: LazyPart = {
+  actions: ['showDisagreements'],
+  load: async (): Promise<StartPart> => {
+    const { startDisagreementLines } = await import('#source/client/panel/disagreement-lines');
+    return startDisagreementLines;
+  },
+  windowName: null,
+};
 const map: LazyPart = {
   actions: ['renderMap', 'showRoute'],
   load: async (): Promise<StartPart> => {
@@ -60,6 +68,22 @@ const windowParts = [
       return startDocuments;
     },
     windowName: WindowName.DOCUMENT,
+  },
+  {
+    actions: ['openCompare'],
+    load: async (): Promise<StartPart> => {
+      const { startCompare } = await import('#source/client/scenes/compare/compare-window');
+      return startCompare;
+    },
+    windowName: WindowName.COMPARE,
+  },
+  {
+    actions: ['openDossier'],
+    load: async (): Promise<StartPart> => {
+      const { startDossier } = await import('#source/client/scenes/dossier/dossier-window');
+      return startDossier;
+    },
+    windowName: WindowName.DOSSIER,
   },
   {
     actions: ['openCorrection'],
@@ -222,7 +246,13 @@ const windowParts = [
     windowName: WindowName.FAILURES,
   },
 ] as const satisfies ReadonlyArray<LazyPart>;
-export const pageParts = [searchDocuments, contextMenu, map, ...windowParts] as const;
+export const pageParts = [
+  disagreements,
+  searchDocuments,
+  contextMenu,
+  map,
+  ...windowParts,
+] as const;
 
 export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
   const names = new Set<WindowName>(windowNamesIn(new URLSearchParams(search)));

@@ -47,6 +47,7 @@ export const textStyles = {
   caption: { color: bookColors.soft, font: BookFont.ITALIC, lineHeight: 13, size: 10 },
   heading: { color: bookColors.ink, font: BookFont.BOLD, lineHeight: 30, size: 24 },
   label: { color: bookColors.soft, font: BookFont.REGULAR, lineHeight: 14, size: 10 },
+  origin: { color: bookColors.soft, font: BookFont.REGULAR, lineHeight: 10, size: 7.5 },
   section: { color: bookColors.accent, font: BookFont.BOLD, lineHeight: 18, size: 13 },
 } satisfies Record<string, TextStyle>;
 

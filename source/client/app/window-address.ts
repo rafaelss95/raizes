@@ -15,6 +15,7 @@ const familyWindows = new Set([
   WindowName.BOOK,
   WindowName.CALENDAR,
   WindowName.CORRECTION,
+  WindowName.DOSSIER,
   WindowName.EDIT,
   WindowName.EXPORT,
   WindowName.FAILURES,
@@ -35,9 +36,11 @@ const names = new Map<string, WindowName>([
 ]);
 const checks = new Map<WindowName, ValueCheck>([
   [WindowName.ACCESS, (value): boolean => ACCESS_SCREEN_PATTERN.test(value)],
+  [WindowName.COMPARE, isDocumentPair],
   [WindowName.CORRECTION, isDocumentPart],
   [WindowName.DISCOVERIES, isDiscoveryTab],
   [WindowName.DOCUMENT, isKnownDocument],
+  [WindowName.DOSSIER, isOptionalPerson],
   [WindowName.EDIT, isOptionalPerson],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
   [WindowName.PEOPLE, isPeopleFilter],
@@ -71,6 +74,15 @@ export function windowsIn(parameters: URLSearchParams): OpenWindows {
     }
   }
   return windows;
+}
+
+function isDocumentPair(value: string): boolean {
+  const ids = value.length === 0 ? [] : value.split(VALUE_SEPARATOR);
+  return (
+    ids.length <= PAIR_LENGTH &&
+    new Set(ids).size === ids.length &&
+    ids.every((id) => isKnownDocument(id))
+  );
 }
 
 function isDocumentPart(value: string): boolean {

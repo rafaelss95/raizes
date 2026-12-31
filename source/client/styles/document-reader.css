@@ -1,3 +1,7 @@
+.compare-opener:has(:not([hidden])) {
+  padding-bottom: var(--space-14);
+}
+
 .document {
   --plain-button-fill: transparent;
   --round-button-fill: var(--soot-warm-66);

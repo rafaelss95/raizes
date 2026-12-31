@@ -46,7 +46,7 @@ export function closePanel(): void {
 }
 
 export function panelHtml(person: Person): string {
-  return `${headHtml(person)}<div class="panel-body">${personDocumentsHtml(person.id)}${personDetailsHtml(person)}${linksHtml(person)}</div>${actionsHtml(person)}`;
+  return `${headHtml(person)}<div class="panel-body">${personDocumentsHtml(person.id)}${personDetailsHtml(person)}${linksHtml(person)}${dossierButtonHtml()}</div>${actionsHtml(person)}`;
 }
 
 export function renderPanel(): void {
@@ -59,6 +59,7 @@ export function renderPanel(): void {
     panel.setAttribute('aria-label', panelCopy.sheetOf(person.name));
     panel.hidden = false;
     showEditRight(person.id);
+    pageAction('showDisagreements')(person.id);
   }
   updateAddress();
 }
@@ -98,6 +99,9 @@ function answerButton(name: string, selectedId: string): void {
     case 'edit-from-panel':
       pageAction('openEdit')(selectedId);
       break;
+    case 'open-dossier':
+      pageAction('openDossier')(selectedId);
+      break;
     case 'open-photo':
       pageAction('openPhoto')(selectedId);
       break;
@@ -111,14 +115,14 @@ function answerButton(name: string, selectedId: string): void {
 }
 
 function answerClick(target: Element): void {
-  const documentId = target.closest<HTMLElement>('[data-document]')?.dataset.document;
+  if (openPaper(target)) {
+    return;
+  }
   const relativeId = target.closest<HTMLElement>('[data-go-to]')?.dataset.goTo;
   if (target.closest('[data-element="close-panel"]') != null) {
     viewState.selectedId = null;
     renderPanel();
     pageAction('updateHighlight')();
-  } else if (documentId != null) {
-    pageAction('openDocument')(documentId, { personId: viewState.selectedId ?? '' });
   } else if (relativeId != null) {
     pageAction('openPerson')(relativeId);
   } else if (viewState.selectedId != null) {
@@ -139,6 +143,10 @@ function clearClosedPanel(): void {
   if (panel.hasAttribute(HIDDEN)) {
     panel.innerHTML = '';
   }
+}
+
+function dossierButtonHtml(): string {
+  return `<div class="dossier-opener" data-family-only><button class="button" data-element="open-dossier" type="button">${panelCopy.dossier}</button></div>`;
 }
 
 function headHtml(person: Person): string {
@@ -164,6 +172,17 @@ function linksHtml(person: Person): string {
   );
   const heading = sources.length === 0 ? detailLineHtml(panelCopy.source, '') : '';
   return links.length === 0 ? '' : `${heading}<div class="links">${links.join('')}</div>`;
+}
+
+function openPaper(target: Element): boolean {
+  const pair = target.closest<HTMLElement>('[data-compare]')?.dataset.compare;
+  const documentId = target.closest<HTMLElement>('[data-document]')?.dataset.document;
+  if (pair != null) {
+    pageAction('openCompare')(pair);
+  } else if (documentId != null) {
+    pageAction('openDocument')(documentId, { personId: viewState.selectedId ?? '' });
+  }
+  return (pair ?? documentId) != null;
 }
 
 function panelElement(): HTMLElement {

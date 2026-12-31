@@ -1,6 +1,7 @@
 import { LinkLevel } from '#source/client/family/link-level';
 import { calendarTexts } from '#source/client/texts/calendar-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
+import { compareTexts } from '#source/client/texts/compare-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
@@ -40,6 +41,8 @@ export const pageCopy = {
   check: '✓',
   clearSearch: 'Limpar',
   close: 'Fechar',
+  compareTwo: compareTexts.compare,
+  compareWithOther: compareTexts.compareWithOther,
   confirmation: confidenceTexts.filter,
   confirmationDocument: confidenceTexts.shortLevels[LinkLevel.DOCUMENT],
   confirmationDocumentTerm: 'Por documento:',
