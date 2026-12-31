@@ -30,6 +30,7 @@ export enum WindowName {
   TIMELINE = 'timeline',
   TOUR = 'tour',
   TREE_3D = 'tree-3d',
+  UNLINK = 'unlink',
   VIEW_AS = 'view-as',
 }
 

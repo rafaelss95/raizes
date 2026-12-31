@@ -5,6 +5,7 @@ import type {
   Edit,
   FactValue,
   HypothesisRemoval,
+  LinkRemoval,
   PersonEdit,
   PersonFacts,
   PersonValues,
@@ -25,6 +26,7 @@ const FACT_LENGTH = 600;
 const ID_LENGTH = 80;
 const DOCUMENT_TEXT_LENGTH = 6000;
 const MAXIMUM_GODPARENT_COUNT = 8;
+const MAXIMUM_LINK_COUNT = 8;
 const MAXIMUM_NOTE_COUNT = 40;
 const MAXIMUM_PERSON_COUNT = 4;
 const NAME_LENGTH = 160;
@@ -60,6 +62,8 @@ export function treeChangeOrNull(value: unknown): TreeChange | null {
       return editOrNull(value);
     case ChangeKind.HYPOTHESIS:
       return hypothesisOrNull(value);
+    case ChangeKind.LINK:
+      return linkRemovalOrNull(value);
     case ChangeKind.REDO:
       return null;
     case ChangeKind.TEXT:
@@ -177,6 +181,19 @@ function hypothesisOrNull(value: unknown): HypothesisRemoval | null {
   return hypothesisId.length === 0
     ? null
     : { hypothesisId, kind: ChangeKind.HYPOTHESIS, title: textAt(value, 'title', TITLE_LENGTH) };
+}
+
+function linkRemovalOrNull(value: unknown): LinkRemoval | null {
+  const listed = valueAt(value, 'relativeIds');
+  const relativeIds = (Array.isArray(listed) ? (listed as ReadonlyArray<unknown>) : []).flatMap(
+    (id) => cleanText(id, ID_LENGTH) || [],
+  );
+  const personId = textAt(value, 'personId', ID_LENGTH);
+  const reason = textAt(value, 'reason', FACT_LENGTH);
+  const isWritten = personId.length > 0 && reason.length > 0;
+  return isWritten && relativeIds.length > 0 && relativeIds.length <= MAXIMUM_LINK_COUNT
+    ? { kind: ChangeKind.LINK, personId, reason, relativeIds }
+    : null;
 }
 
 function memberOf<T extends string>(members: ReadonlySet<T>, value: unknown): T | null {

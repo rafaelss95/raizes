@@ -5,6 +5,7 @@ export enum ChangeKind {
   ADDITION = 'addition',
   EDIT = 'edit',
   HYPOTHESIS = 'hypothesis',
+  LINK = 'link',
   REDO = 'redo',
   TEXT = 'text',
   UNDO = 'undo',
@@ -68,6 +69,10 @@ export type HypothesisRemoval = {
   title: string;
 };
 
+export type LinkEnds = { personId: string; relativeIds: ReadonlyArray<string> };
+
+export type LinkRemoval = LinkEnds & RemovalReason;
+
 export type NoteChanges = {
   added: ReadonlyArray<string>;
   edited: ReadonlyArray<NoteEdit>;
@@ -94,6 +99,8 @@ export type PersonValues = {
   sex?: Sex | null;
 };
 
+type RemovalReason = { kind: ChangeKind.LINK; reason: string };
+
 export type StatusChange = { changeId: string; kind: ChangeKind.REDO | ChangeKind.UNDO };
 
 export type TextCorrection = {
@@ -105,6 +112,6 @@ export type TextCorrection = {
   title: string;
 };
 
-export type TreeChange = Addition | Edit | HypothesisRemoval | TextCorrection;
+export type TreeChange = Addition | Edit | HypothesisRemoval | LinkRemoval | TextCorrection;
 
 export type TreeEntry = ChangeAuthor & EntryChange;

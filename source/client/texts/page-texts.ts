@@ -229,6 +229,7 @@ export const pageCopy = {
   treeHistory: 'Histórico da árvore',
   tryAgain: 'Tentar de novo',
   undo: 'Desfazer',
+  unlink: 'Descartar parentesco',
   view: 'Visualização',
   viewAs: 'Ver como',
   watchOpening: 'Rever abertura',

@@ -178,6 +178,11 @@ export const SAMPLE_MARKUP = `
   <div data-element="edit-body" class="dialog-body"></div>
   <div data-element="edit-foot"></div>
 </div>
+<div data-element="unlink-modal" class="suggestion-modal" hidden>
+  <button data-element="unlink-close" data-dismiss></button>
+  <div data-element="unlink-body" class="dialog-body"></div>
+  <div data-element="unlink-foot"></div>
+</div>
 <div data-element="backups-modal" class="suggestion-modal" hidden>
   <button data-element="backups-close" data-dismiss></button>
   <span data-element="backups-badge"></span>

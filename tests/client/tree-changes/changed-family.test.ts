@@ -3,9 +3,10 @@ import type { Family, Person } from '#source/client/family/family-types';
 import type { TreeEntry } from '#source/client/tree-changes/change-types';
 import { TextPart } from '#source/client/family/document-text';
 import { Proof, Sex, SubjectKind } from '#source/client/family/family-types';
-import { changeTitle } from '#source/client/texts/tree-changes-texts';
+import { changeTitle } from '#source/client/texts/tree-news-texts';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { changedFamily } from '#source/client/tree-changes/changed-family';
+import { familyWith } from '#tests/support/linked-family';
 import { mapFamily } from '#tests/support/map-family';
 import { sampleFamily } from '#tests/support/sample-family';
 import { sampleHypotheses } from '#tests/support/sample-hypotheses';
@@ -158,4 +159,41 @@ test('drops the source of a fact whose text changed', () => {
   expect(
     grandfatherAfter([entryOf(1, birthEdit)], { ...sampleFamily, people })?.factSources,
   ).toStrictEqual({ death: ['other'] });
+});
+
+test('takes a probable link out until the family file proves it', () => {
+  const removal = {
+    kind: ChangeKind.LINK,
+    personId: 'father',
+    reason: 'Another baptism',
+    relativeIds: ['grandfather', 'grandmother'],
+  } as const;
+  const entries = [entryOf(1, removal)];
+  const changed = changedFamily(
+    familyWith({ father: { parentageProof: Proof.PROBABLE } }),
+    entries,
+  );
+  expect(changed.people.map(({ id }) => id)).not.toContain('grandfather');
+  expect(changed.updates).toMatchObject([
+    {
+      detail: 'Another baptism',
+      subject: { id: 'father' },
+      title: changeTitle(removal, 'Beto Lago'),
+    },
+  ]);
+  const proven = familyWith({ father: { parentageProof: Proof.DOCUMENT } });
+  expect(changedFamily(proven, entries)).toBe(proven);
+});
+
+test('tells about a relative at the side who left, without a link to the sheet', () => {
+  const removal = {
+    kind: ChangeKind.LINK,
+    personId: 'half',
+    reason: 'Told',
+    relativeIds: ['father', 'stepmother'],
+  } as const;
+  const family = familyWith({ half: { parentageProof: Proof.PROBABLE } });
+  const { updates = [] } = changedFamily(family, [entryOf(1, removal)]);
+  expect(updates).toHaveLength(1);
+  expect(updates.at(0)).not.toHaveProperty('subject');
 });

@@ -105,6 +105,9 @@ function answerButton(name: string, selectedId: string): void {
     case 'suggest-from-panel':
       pageAction('openSuggestion')(selectedId);
       break;
+    case 'unlink-from-panel':
+      pageAction('openUnlink')(selectedId);
+      break;
     case 'view-from-here':
       pageAction('viewAs')(selectedId);
       break;

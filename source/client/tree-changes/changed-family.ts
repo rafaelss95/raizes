@@ -15,9 +15,10 @@ import type {
 } from '#source/client/tree-changes/change-types';
 import { documentText, withDocumentText } from '#source/client/family/document-text';
 import { SubjectKind } from '#source/client/family/family-types';
-import { changeDetail, changeTitle } from '#source/client/texts/tree-changes-texts';
+import { changeDetail, changeTitle } from '#source/client/texts/tree-news-texts';
 import { withAddition } from '#source/client/tree-changes/added-person';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
+import { withLinkRemoval } from '#source/client/tree-changes/link-removal';
 import { notesWith } from '#source/client/tree-changes/note-changes';
 import { factOf, personWithFacts } from '#source/client/tree-changes/person-facts';
 import { factFields } from '#source/client/tree-changes/read-change';
@@ -65,6 +66,7 @@ export function undoneIds(entries: ReadonlyArray<TreeEntry>): ReadonlySet<string
       case ChangeKind.ADDITION:
       case ChangeKind.EDIT:
       case ChangeKind.HYPOTHESIS:
+      case ChangeKind.LINK:
         break;
       case ChangeKind.REDO:
         undone.delete(change.changeId);
@@ -129,6 +131,8 @@ function familyWithChange(built: Family, family: Family, change: TreeChange): Fa
       const hypotheses = family.hypotheses.filter(({ id }) => id !== change.hypothesisId);
       return hypotheses.length === family.hypotheses.length ? family : { ...family, hypotheses };
     }
+    case ChangeKind.LINK:
+      return withLinkRemoval(family, change);
     case ChangeKind.TEXT:
       return familyWithText(built, family, change);
   }
@@ -197,7 +201,8 @@ function updatesOf(
     return [];
   }
   const personId = subjectOf(change);
-  const subject = updateSubjectOf(change);
+  const isShown = personId == null || changed.people.some(({ id: other }) => other === personId);
+  const subject = isShown ? updateSubjectOf(change) : null;
   const name = [changed, before]
     .flatMap(({ people }) => people.filter((person) => person.id === personId))
     .at(0)?.name;
@@ -222,6 +227,9 @@ export function subjectOf(change: TreeChange): string | null {
       return edit?.personId ?? null;
     }
     case ChangeKind.HYPOTHESIS:
+      return null;
+    case ChangeKind.LINK:
+      return change.personId;
     case ChangeKind.TEXT:
       return null;
   }
@@ -236,6 +244,8 @@ function updateSubjectOf(change: TreeChange): UpdateSubject | null {
     }
     case ChangeKind.HYPOTHESIS:
       return null;
+    case ChangeKind.LINK:
+      return { id: change.personId, kind: SubjectKind.PERSON };
     case ChangeKind.TEXT:
       return { id: change.documentId, kind: SubjectKind.DOCUMENT };
   }

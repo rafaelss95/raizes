@@ -2,6 +2,7 @@ import type { Family, Person } from '#source/client/family/family-types';
 import { discoveryProblems } from '#source/checks/discovery-rules';
 import { documentRecordProblems } from '#source/checks/document-record-rules';
 import { sourceProblems } from '#source/checks/source-rules';
+import { loosePeople } from '#source/client/family/family-reach';
 import { Proof } from '#source/client/family/family-types';
 import { unknownTokens } from '#source/client/family/person-tokens';
 import { plainHtml } from '#source/client/page/plain-html';
@@ -25,9 +26,14 @@ export function familyProblems(family: Family): ReadonlyArray<string> {
       repeatsKinship(person, givenNames) ? `${place} has a note that repeats a kinship` : [],
     ].flat();
   });
+  const loose = loosePeople(family).map(
+    ({ id }) =>
+      `Person ${String(family.people.findIndex((person) => person.id === id) + 1)} of the family data has no link to the start person`,
+  );
   return [
     unknown,
     unexplained,
+    loose,
     labeledTexts(family),
     discoveryProblems(family),
     documentRecordProblems(family),

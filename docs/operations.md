@@ -172,6 +172,18 @@ The page asks for news when it opens, when the visitor opens the bell or comes b
 - An edit also keeps the value that `data/family.json` had at that moment. When the file has another value later, the file wins and that part of the edit stops counting. The same holds for each note. The form knows a rewritten note by the words that it keeps, or because it is the only one that changed.
 - A guest never receives the list. The Worker applies the changes, reduces the family with `source/client/guest/guest-family.ts`, and keeps that page in `guest-family:<digest>` for 30 days. When it cannot do so, it answers with an error instead of the whole family.
 
+### Discarding a probable link
+
+`Descartar parentesco` in the person sheet, or `?unlink=<id>`, takes out a probable link to a parent or a sibling. The window shows who would leave before anything changes, and asks for the reason. It is one more change in the list, of the kind `link`, so the history shows it with the reason and undoes it.
+
+- The change keeps only the link: `personId`, `reason`, and `relativeIds`. Nobody is marked. `source/client/family/family-reach.ts` works out who leaves: everyone who had a way to `startPersonId` and lost it.
+- Someone who is still a relative by another line stays. Someone who is only the spouse or the parent of a person who stays also stays, but their own ancestors, siblings, and other spouses leave.
+- `source/client/family/family-without.ts` takes who left out of every list of the family, with the documents, hypotheses, and discoveries that were only about them. So every view, count, and export follows without a check of its own. A godparent who left stays as a written name.
+- The link stops being discarded when `data/family.json` proves it.
+- Written texts, such as a note or a story of someone else that names a person who left, do not change.
+
+The build refuses `data/family.json` when someone in it has no way to `startPersonId`. A discarded link lives only in the changes, so it never causes that.
+
 Someone who brings the changes into `data/family.json` keeps the `id` of each person who was added in the page, `added-<uuid>`. The added person in the file then takes the place of the change, and nobody appears twice.
 
 Files sent with a suggestion do not enter the archive on their own. A new city shows up in the person and stays off the map until `places` has its position.

@@ -76,6 +76,7 @@ export const confidenceTexts = {
   },
   siblingLevel: (names: string, level: string): string => `Com ${names}: ${level.toLowerCase()}`,
   unexplainedDoubt: { missing: '', reason: 'Há indícios, mas nenhum papel fecha a prova.' },
+  unlink: 'Descartar parentesco',
   weakLink: (level: string, reason: string | null): string =>
     reason == null ? level : `${level}: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`,
   weakPath: (weakCount: number, count: number): string =>
