@@ -5,7 +5,6 @@ import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 import { storiesTexts } from '#source/client/texts/stories-texts';
-import { tourTexts } from '#source/client/texts/tour-texts';
 
 const { full } = cardCopy;
 export const pageCopy = {
@@ -126,7 +125,7 @@ export const pageCopy = {
   legendFilters: 'Legenda de cores e filtros',
   legendFlag: 'Bandeira',
   legendFlagNote: 'onde nasceu',
-  legendIndexed: ({ indexedYear }: PageValues): string => `Registro indexado, ${indexedYear}`,
+  legendIndexed: 'Registro indexado',
   legendMixed: 'Certidão, com data da família',
   legendSolidLine: 'Confirmado',
   legendSource: 'Fonte',
@@ -222,7 +221,7 @@ export const pageCopy = {
   themeLight: 'Claro',
   timeline: 'Linha do tempo',
   touchHint: 'Segure o cartão para mais opções.',
-  tour: tourTexts.label,
+  tour: 'Rever tour',
   transcription: 'Transcrição',
   tree3D: ({ dimensionCount }: PageValues): string => `Árvore em ${String(dimensionCount)}D`,
   tree3DHint: 'Arraste para girar. Toque em alguém para voar até lá.',
@@ -244,7 +243,6 @@ export type PageValues = {
   dimensionCount: number;
   exampleDeathYear: number;
   exampleYear: number;
-  indexedYear: string;
   maximumFileCount: number;
   maximumMegabyteCount: number;
 };

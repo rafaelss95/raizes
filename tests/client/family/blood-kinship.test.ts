@@ -48,10 +48,10 @@ test.each([
   ['aunt', 'Tia'],
   ['great-aunt', 'Tia-avó'],
   ['old-uncle', 'Tio-bisavô'],
-  ['oldest-aunt', 'Tia de 4º grau'],
+  ['oldest-aunt', 'Tia-trisavó (3ª)'],
   ['nephew', 'Sobrinho'],
   ['grandniece', 'Sobrinha-neta'],
-  ['far-niece', 'Sobrinha de 3º grau'],
+  ['far-niece', 'Sobrinha-bisneta'],
 ])('names %s by how many generations apart they are', (id, label) => {
   expect(bloodKinship('line-1', id)).toBe(label);
 });

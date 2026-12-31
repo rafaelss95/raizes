@@ -8,7 +8,7 @@ import { viewState } from '#source/client/app/view-state';
 import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { findPerson } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
-import { firstName } from '#source/client/family/names';
+import { firstName, hasOnlyFirstName } from '#source/client/family/names';
 import { cousinExplanation } from '#source/client/kinship-dialog/kinship-sentence';
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
@@ -19,6 +19,7 @@ import {
   linksWithoutDocument,
   personDocumentsHtml,
 } from '#source/client/scenes/documents/document-cards';
+import { cardCopy } from '#source/client/texts/card-texts';
 import { sourceLinkText } from '#source/client/texts/documents-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { inlineFlowerHtml } from '#source/client/tree/flower';
@@ -147,11 +148,14 @@ function headHtml(person: Person): string {
   const isBirthday = isBirthdayToday(id);
   const flower = isBirthday ? inlineFlowerHtml(birthdayFlower) : '';
   const birthday = isBirthday ? birthdayText(person) : '';
+  const missingSurname = hasOnlyFirstName(person)
+    ? `<div class="panel-role" data-part="missing-surname">${cardCopy.missingSurname}</div>`
+    : '';
   const role = kinshipWithName(viewState.rootId, id);
   const explanation = cousinExplanation(id, viewState.rootId);
   const bridge =
     explanation == null ? '' : `<div class="panel-role">${escapedHtml(explanation)}.</div>`;
-  return `<div class="panel-head">${panelPhotoHtml(person)}<div class="panel-title"><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button edit-panel" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}" data-label="${panelCopy.edit}">${EDIT_ICON}<span data-admin-mark="lock" data-icon>${adminLockHtml()}</span></button><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
+  return `<div class="panel-head">${panelPhotoHtml(person)}<div class="panel-title"><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div>${missingSurname}<div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button edit-panel" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}" data-label="${panelCopy.edit}">${EDIT_ICON}<span data-admin-mark="lock" data-icon>${adminLockHtml()}</span></button><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
 }
 
 function linksHtml(person: Person): string {

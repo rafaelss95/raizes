@@ -28,6 +28,7 @@ The repository is public and its history is permanent. These rules come before a
 - `source/client` holds the site. `source/client/public` is copied as it is into `dist`.
 - `source/drive-copy` holds the copy of the documents to Google Drive, and the Apps Script that receives it.
 - `source/errors` holds the error classes, one in each file.
+- `source/family-file` reads `data/family.json` and computes what the file does not write.
 - `source/infrastructure` holds the Worker.
 - `tests` mirrors `source`.
 

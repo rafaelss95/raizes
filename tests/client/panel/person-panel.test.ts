@@ -12,6 +12,7 @@ import {
   selectPerson,
   startPersonPanel,
 } from '#source/client/panel/person-panel';
+import { cardCopy } from '#source/client/texts/card-texts';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { marriageListTexts } from '#source/client/texts/marriage-list-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -154,6 +155,15 @@ test('tells what is unknown about a person', () => {
   expect(html).toContain(panelCopy.unknownDate);
   expect(html).toContain(panelCopy.unidentifiedFather);
   expect(html).toContain(panelCopy.unidentifiedMother);
+});
+
+test('says that no record tells the surname', () => {
+  openPage(false);
+  const html = panelHtml(changedFamily('grandmother', { name: 'Helena' }));
+  expect(html).toContain(cardCopy.missingSurname);
+  expect(panelHtml(changedFamily('grandmother', { name: 'Helena Lago' }))).not.toContain(
+    cardCopy.missingSurname,
+  );
 });
 
 test('celebrates a birthday', () => {

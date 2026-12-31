@@ -1,5 +1,5 @@
 import type { Family, FamilyDocument } from '#source/client/family/family-types';
-import { driveCopyTexts } from '#source/drive-copy/drive-copy-texts';
+import { documentRoleNames, driveCopyTexts } from '#source/drive-copy/drive-copy-texts';
 
 const FORBIDDEN_CHARACTERS_PATTERN = /["*/<>?\\|]/gu;
 const PART_ID_PATTERN = /-image-\d+(?:-[a-z])?$/u;
@@ -23,6 +23,12 @@ export function driveDocuments(family: Family): ReadonlyArray<DriveDocument> {
     .toSorted((one, other) => one.fileName.localeCompare(other.fileName, 'pt-BR'));
 }
 
+function citedNames({ record }: FamilyDocument): ReadonlyArray<string> {
+  return (record?.people ?? []).map(({ name, role }) =>
+    driveCopyTexts.cited(name, documentRoleNames[role]),
+  );
+}
+
 function driveDocument(
   group: readonly [FamilyDocument, ...FamilyDocument[]],
   usedNames: Set<string>,
@@ -36,6 +42,7 @@ function driveDocument(
     id: wholeId(first),
     isClue,
     location: [...new Set(group.map((document) => document.location))].join('; '),
+    people: [...new Set(group.flatMap((document) => citedNames(document)))],
     pictures: group.flatMap((document) => document.sheets.map((sheet) => sheet.file)),
     title,
     year: first.year,
@@ -74,6 +81,7 @@ export type DriveDocument = {
   id: string;
   isClue: boolean;
   location: string;
+  people: ReadonlyArray<string>;
   pictures: ReadonlyArray<string>;
   title: string;
   year: string;

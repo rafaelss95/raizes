@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest';
 import {
   ancestorWords,
+  auntWords,
   descendantWords,
+  nephewWords,
   withoutFamiliarNumber,
 } from '#source/client/texts/generation-words';
 
@@ -18,6 +20,15 @@ test.each([
 ])('names who is $level generations away', ({ ancestor, descendant, level }) => {
   expect(ancestorWords(level).masculine).toBe(ancestor);
   expect(descendantWords(level).feminine).toBe(descendant);
+});
+
+test.each([
+  { aunt: 'Tia', level: 1, nephew: 'Sobrinho' },
+  { aunt: 'Tia-avó', level: 2, nephew: 'Sobrinho-neto' },
+  { aunt: 'Tia-tetravó (4ª)', level: 5, nephew: 'Sobrinho-tetraneto (4º)' },
+])('names the sibling of who is $level generations away', ({ aunt, level, nephew }) => {
+  expect(auntWords(level).feminine).toBe(aunt);
+  expect(nephewWords(level).masculine).toBe(nephew);
 });
 
 test('drops the number of a name that people know', () => {

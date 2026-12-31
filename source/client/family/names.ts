@@ -11,6 +11,10 @@ export function firstName(id: string): string {
   return splitName(personOf(id)).givenName;
 }
 
+export function hasOnlyFirstName({ isPlaceholder, name }: Person): boolean {
+  return isPlaceholder !== true && !SPACES_PATTERN.test(name.trim());
+}
+
 export function initials(name: string): string {
   const words = name
     .replaceAll(PARENTHESES_PATTERN, '')

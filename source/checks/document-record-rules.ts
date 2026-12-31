@@ -1,0 +1,115 @@
+import type {
+  CitedPerson,
+  DocumentFact,
+  DocumentRecord,
+  PassageLines,
+  WrittenPlace,
+} from '#source/client/family/document-record';
+import type { DocumentPassage, Family } from '#source/client/family/family-types';
+import { DocumentFactKind, DocumentRole } from '#source/client/family/document-record';
+
+const SEPARATOR_PATTERN = /[^\p{L}\p{N}]+/gu;
+const PERSON_PATTERN = /\[([^|\]]+)\|\w+\]/gu;
+const factKinds = new Set<string>(Object.values(DocumentFactKind));
+const roles = new Set<string>(Object.values(DocumentRole));
+
+export function documentRecordProblems({
+  documents,
+  people,
+  places,
+}: Family): ReadonlyArray<string> {
+  const personIds = new Set(people.map(({ id }) => id));
+  const placeIds = new Set(Object.keys(places));
+  return documents.flatMap(({ passages, record }, index) =>
+    record == null
+      ? []
+      : recordProblems(record, { passages, personIds, placeIds }).map(
+          (problem) => `Document ${String(index + 1)} of the family data has ${problem}`,
+        ),
+  );
+}
+
+function factProblems(fact: DocumentFact, sources: RecordSources): ReadonlyArray<string> {
+  return [
+    factKinds.has(fact.kind) ? [] : 'a fact of an unknown kind',
+    hasKnownPlaces([fact.place], sources) ? [] : 'a fact at an unknown place',
+    hasLines(fact.places, sources) ? [] : 'a fact without its lines in the transcription',
+  ].flat();
+}
+
+function hasKnownPlaces(
+  places: ReadonlyArray<undefined | WrittenPlace>,
+  { placeIds }: RecordSources,
+): boolean {
+  return places.every((place) => place?.placeId == null || placeIds.has(place.placeId));
+}
+
+function hasLines(places: ReadonlyArray<PassageLines>, { passages }: RecordSources): boolean {
+  return places.every(
+    ({ firstLine, lastLine, passage }) =>
+      firstLine <= lastLine && passages[passage]?.lines[lastLine] != null,
+  );
+}
+
+function matchProblems(
+  { match }: CitedPerson,
+  { personIds }: RecordSources,
+): ReadonlyArray<string> {
+  if (match == null) {
+    return [];
+  }
+  return [
+    personIds.has(match.personId) ? [] : 'a cited person matched to nobody in the tree',
+    match.isProbable === true && match.reason == null ? 'a probable match without a reason' : [],
+  ].flat();
+}
+
+function personProblems(person: CitedPerson, sources: RecordSources): ReadonlyArray<string> {
+  const isPlaced = person.places.length > 0 && hasLines(person.places, sources);
+  return [
+    roles.has(person.role) ? [] : 'a cited person with an unknown role',
+    isPlaced ? [] : 'a cited person without lines in the transcription',
+    isPlaced && !writtenText(person.places, sources).includes(plainText(person.name))
+      ? 'a name that its lines do not have'
+      : [],
+    hasKnownPlaces([person.birthplace, person.residence], sources)
+      ? []
+      : 'a cited person at an unknown place',
+    matchProblems(person, sources),
+  ].flat();
+}
+
+function plainText(text: string): string {
+  return text.replaceAll(PERSON_PATTERN, '$1').replaceAll(SEPARATOR_PATTERN, '').toLowerCase();
+}
+
+function recordProblems(
+  { facts, people }: DocumentRecord,
+  sources: RecordSources,
+): ReadonlyArray<string> {
+  const citedIds = new Set(people.map(({ id }) => id));
+  return [
+    citedIds.size === people.length ? [] : 'two cited people with the same id',
+    [facts, people].flat().every(({ of }) => of == null || citedIds.has(of))
+      ? []
+      : 'a role about someone it does not cite',
+    facts.flatMap((fact) => factProblems(fact, sources)),
+    people.flatMap((person) => personProblems(person, sources)),
+  ].flat();
+}
+
+function writtenText(places: ReadonlyArray<PassageLines>, { passages }: RecordSources): string {
+  return plainText(
+    places
+      .flatMap(({ firstLine, lastLine, passage }) =>
+        (passages[passage]?.lines ?? []).slice(firstLine, lastLine + 1).map(({ text }) => text),
+      )
+      .join(''),
+  );
+}
+
+type RecordSources = {
+  passages: ReadonlyArray<DocumentPassage>;
+  personIds: ReadonlySet<string>;
+  placeIds: ReadonlySet<string>;
+};

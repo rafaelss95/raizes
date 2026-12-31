@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { Proof } from '#source/client/family/family-types';
+import { cardCopy } from '#source/client/texts/card-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlLike, markedControls } from '#tests/client/controls/fakes/controls-page';
@@ -25,6 +26,15 @@ test('writes the name, the years and the kinship on a card', () => {
   expect(controlLike({ data: { id: 'father' }, inside: 'world' }).textContent).toContain(
     treeCopy.shortRoot,
   );
+});
+
+test.each(['canopy', 'lines'])('says that no record tells a surname in %s', (view) => {
+  const search = `?view=${view}&reach=complete`;
+  openWholePage({ family: familyWithPerson('grandfather', { name: 'Gil' }), search });
+  const card = { data: { id: 'grandfather' }, inside: 'world' };
+  expect(controlLike(card).textContent).toContain(cardCopy.missingSurname);
+  openWholePage({ search });
+  expect(controlLike(card).textContent).not.toContain(cardCopy.missingSurname);
 });
 
 test.each(['canopy', 'lines'])('gives a dashed edge past a probable link in %s', (view) => {

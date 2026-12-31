@@ -25,6 +25,7 @@ export const cardCopy = {
   cross: CROSS,
   full,
   juniorSuffix: 'Filho',
+  missingSurname: 'Sobrenome não consta',
   short,
   toConfirm: ' (a confirmar)',
 };

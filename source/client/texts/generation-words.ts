@@ -79,6 +79,28 @@ export function descendantWords(level: number): GenerationWords {
       };
 }
 
+export function auntWords(level: number): GenderWords {
+  const { feminine, masculine, neutral } = ancestorWords(level);
+  return level === 1
+    ? { feminine: 'Tia', masculine: 'Tio', neutral: 'Tio/Tia' }
+    : {
+        feminine: `Tia-${feminine.toLowerCase()}`,
+        masculine: `Tio-${masculine.toLowerCase()}`,
+        neutral: `Tio-${neutral.toLowerCase()}`,
+      };
+}
+
+export function nephewWords(level: number): GenderWords {
+  const { feminine, masculine, neutral } = descendantWords(level);
+  return level === 1
+    ? { feminine: 'Sobrinha', masculine: 'Sobrinho', neutral: 'Sobrinho(a)' }
+    : {
+        feminine: `Sobrinha-${feminine.toLowerCase()}`,
+        masculine: `Sobrinho-${masculine.toLowerCase()}`,
+        neutral: `Sobrinho(a)-${neutral.toLowerCase()}`,
+      };
+}
+
 export function withoutFamiliarNumber(label: string): string {
   const degree = NUMBER_PATTERN.exec(label)?.groups?.degree;
   return degree == null || numberFrom(degree) > LAST_FAMILIAR_DEGREE
