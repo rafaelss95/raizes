@@ -1,0 +1,5 @@
+:where(:has(> svg, > [data-icon])):where(a, button, label, summary) {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-6);
+}

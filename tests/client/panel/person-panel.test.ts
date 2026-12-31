@@ -250,3 +250,11 @@ test('says that a sibling is only probable, from both sides', () => {
   expect(panelHtml(aunt)).toContain('Com Clara: provável');
   expect(panelHtml(personOf('mother'))).toContain('Com Eva: provável');
 });
+
+test('offers the edit beside the close button, by its name', () => {
+  const html = panelHtml(personOf('child'));
+  const head = html.slice(0, html.indexOf('data-element="close-panel"'));
+  expect(head).toContain(
+    `data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}"`,
+  );
+});

@@ -1,3 +1,5 @@
+import type { LinkLevel } from '#source/client/family/link-level';
+
 export enum ViewId {
   CANOPY = 'canopy',
   FAMILY = 'family',
@@ -31,6 +33,7 @@ export enum Reach {
 
 export const viewState: ViewState = {
   branches: [],
+  confirmation: null,
   focusedId: null,
   legendFilter: null,
   mapEra: MapEra.ALL,
@@ -45,6 +48,7 @@ export type MapSheet = { id: string; kind: MapSheetKind };
 
 export type ViewState = {
   branches: ReadonlyArray<string>;
+  confirmation: LinkLevel | null;
   focusedId: string | null;
   legendFilter: string | null;
   mapEra: MapEra;

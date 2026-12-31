@@ -9,6 +9,7 @@ import {
 import { openGenerationCount } from '#source/client/tree/canopy-measures';
 import { budKey, chosenBuds } from '#source/client/tree/canopy-store';
 import { LimbKind } from '#source/client/tree/canopy-types';
+import { leadsToConfirmation } from '#source/client/tree/confirmation-limbs';
 
 const lastSiblingLevels = {
   [Reach.COMPLETE]: Number.POSITIVE_INFINITY,
@@ -65,16 +66,26 @@ export function sideRelativeCount(scope: CanopyScope, id: string): number {
   return count;
 }
 
+function areChildrenOpenAtFirst({ rootId }: CanopyScope, id: string, level: number): boolean {
+  return level < 0 || (level === 0 && id === rootId);
+}
+
 function isLimbOpenAtFirst(scope: CanopyScope, kind: LimbKind, id: string, level: number): boolean {
-  const { reach, rootId } = scope;
+  const { reach } = scope;
   const isComplete = reach === Reach.COMPLETE;
   switch (kind) {
     case LimbKind.CHILDREN:
-      return isComplete || level < 0 || (level === 0 && id === rootId);
+      return (
+        isComplete ||
+        areChildrenOpenAtFirst(scope, id, level) ||
+        leadsToConfirmation(LimbKind.CHILDREN, id)
+      );
     case LimbKind.PARENTS:
-      return isComplete || level + 1 < openGenerationCount();
+      return (
+        isComplete || level + 1 < openGenerationCount() || leadsToConfirmation(LimbKind.PARENTS, id)
+      );
     case LimbKind.SIBLINGS:
-      return opensSiblingsAtFirst(scope, level);
+      return opensSiblingsAtFirst(scope, level) || leadsToConfirmation(LimbKind.SIBLINGS, id);
   }
 }
 

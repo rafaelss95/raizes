@@ -1,6 +1,7 @@
 import { pageAction } from '#source/client/app/page-actions';
 import { storeStartPerson } from '#source/client/app/start-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { isInConfirmation } from '#source/client/controls/confirmation-filter';
 import { allBranchIds, branchesOf } from '#source/client/family/branches';
 import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
@@ -57,6 +58,10 @@ function isOutsideBranches(id: string): boolean {
   return branches != null && !branches.some((branch) => viewState.branches.includes(branch));
 }
 
+function isOutsideFilters(id: string): boolean {
+  return isOutsideBranches(id) || !isInConfirmation(id);
+}
+
 function isShown(id: string): boolean {
   if (isCanopyView()) {
     return isPersonInCanopy(id);
@@ -97,9 +102,8 @@ function openInFan(id: string): void {
 }
 
 function openInGenerations(id: string): void {
-  if (isOutsideBranches(id)) {
-    viewState.branches = allBranchIds();
-    redrawControls(false);
+  if (isOutsideFilters(id)) {
+    showWithFilters(id);
   } else {
     pageAction('render')(false);
   }
@@ -110,9 +114,8 @@ function openInGenerations(id: string): void {
 }
 
 function openInMap(id: string): void {
-  if (isOutsideBranches(id)) {
-    viewState.branches = allBranchIds();
-    redrawControls(false);
+  if (isOutsideFilters(id)) {
+    showWithFilters(id);
   }
   if (viewState.selectedId != null) {
     viewState.selectedId = null;
@@ -148,6 +151,16 @@ function showSelection(): void {
   pageAction('renderPanel')();
   pageAction('updateHighlight')();
   showSelectedPerson();
+}
+
+function showWithFilters(id: string): void {
+  if (isOutsideBranches(id)) {
+    viewState.branches = allBranchIds();
+  }
+  if (!isInConfirmation(id)) {
+    viewState.confirmation = null;
+  }
+  redrawControls(false);
 }
 
 function widenTo(id: string): void {

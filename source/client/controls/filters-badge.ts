@@ -9,6 +9,7 @@ export function updateFiltersBadge(): void {
   const filterCount = activeFilterCount({
     branchCount: family().branches.length,
     chosenBranchCount: viewState.branches.length,
+    hasConfirmation: viewState.confirmation != null,
     hasLegendFilter: viewState.legendFilter != null,
     isFanFamilyChosen: pageAction('isFanFamilyChosen')(),
     mapEra: viewState.mapEra,

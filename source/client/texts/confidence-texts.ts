@@ -33,6 +33,7 @@ export const confidenceTexts = {
       .flat()
       .join(' '),
   familyReason: 'Alguém da família conhece ou conheceu. Só falta o papel.',
+  filter: 'Confirmação',
   guestPath: 'Só conta os elos entre pessoas falecidas.',
   heading: 'Parentesco',
   indexedDoubt: {

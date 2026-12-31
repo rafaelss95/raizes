@@ -11,6 +11,7 @@ import { loadStartPerson } from '#source/client/app/start-person';
 import { MapEra, MapSheetKind, Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
+import { LinkLevel } from '#source/client/family/link-level';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -19,6 +20,7 @@ import { sceneFamily } from '#tests/support/scene-family';
 const allBranches = ['lago', 'bosque'];
 const defaults: AddressState = {
   branches: allBranches,
+  confirmation: null,
   hasDetails: false,
   legendFilter: null,
   mapEra: MapEra.ALL,
@@ -57,6 +59,7 @@ test.each<ChangedAddress>([
   { changes: { rootId: 'father' }, search: '?view=canopy&start=father' },
   { changes: { reach: Reach.GREAT_UNCLES }, search: '?view=canopy&reach=greatUncles' },
   { changes: { branches: ['lago'] }, search: '?view=canopy&branches=lago' },
+  { changes: { confirmation: LinkLevel.PROBABLE }, search: '?view=canopy&confirmation=probable' },
   { changes: { hasDetails: true }, search: '?view=canopy&details' },
   { changes: { legendFilter: 'family' }, search: '?view=canopy&legend=family' },
 ])('writes and reads $search', ({ changes, search }) => {
@@ -88,6 +91,7 @@ test.each<ChangedAddress>([
 test('keeps every value in a round trip', () => {
   const state: AddressState = {
     branches: ['bosque'],
+    confirmation: LinkLevel.FAMILY,
     hasDetails: true,
     legendFilter: 'deceased',
     mapEra: MapEra.ALL,
@@ -115,6 +119,7 @@ test.each([
   '?branches=unknown',
   '?branches=',
   '?legend=indexed',
+  '?confirmation=certain',
   '?legend=red',
   '?other=value',
   '',

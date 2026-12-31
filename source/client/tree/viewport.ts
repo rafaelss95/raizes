@@ -135,6 +135,7 @@ export function frameView(): void {
     showSelectedPerson();
   } else {
     focusRoot();
+    revealHits();
   }
 }
 
@@ -149,6 +150,32 @@ export function restoreViewAfterPanel(): void {
   framing.beforePanel = null;
   if (before != null && isUntouched) {
     showView(before, true);
+  }
+}
+
+export function revealHits(): void {
+  const cards = [...worldElement().querySelectorAll<HTMLElement>('.card.legend-hit')];
+  const ids = new Set(cards.map(({ dataset }) => dataset.id));
+  const { height, width } = treeArea();
+  const { scale, x, y } = viewTransform;
+  const distances = (currentCanopy()?.placedPeople ?? [])
+    .flatMap((placed) =>
+      ids.has(placed.id)
+        ? [
+            {
+              x: width / 2 - x - placed.x * scale,
+              y: height / 2 - y - (placed.y + placed.height / 2) * scale,
+            },
+          ]
+        : [],
+    )
+    .toSorted((one, other) => Math.hypot(one.x, one.y) - Math.hypot(other.x, other.y));
+  const isAnyShown = distances.some(
+    (distance) => Math.abs(distance.x) < width / 2 && Math.abs(distance.y) < height / 2,
+  );
+  const [nearest] = distances;
+  if (nearest != null && !isAnyShown) {
+    moveView(nearest.x, nearest.y, true);
   }
 }
 

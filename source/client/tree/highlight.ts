@@ -1,6 +1,7 @@
 import type { Person } from '#source/client/family/family-types';
 import type { Layout } from '#source/client/tree/layout-types';
 import { viewState } from '#source/client/app/view-state';
+import { isInConfirmation } from '#source/client/controls/confirmation-filter';
 import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { worldElement } from '#source/client/page/areas';
@@ -95,15 +96,17 @@ function paintCard(
   const { id = '', side = null } = card.dataset;
   const person = personOf(id);
   const isSelected = viewState.selectedId === id;
-  const isLegendHit = filters.every((filter) => isLegendMatch(filter, side, person));
-  const opacity = cardOpacity({ isLegendHit, isLit: lit == null || lit.has(id) });
+  const isHit =
+    isInConfirmation(id) && filters.every((filter) => isLegendMatch(filter, side, person));
+  const isFiltered = filters.length > 0 || viewState.confirmation != null;
+  const opacity = cardOpacity({ isHit, isLit: lit == null || lit.has(id) });
   card.style.setProperty('opacity', String(opacity));
-  card.classList.toggle('legend-hit', filters.length > 0 && isLegendHit);
+  card.classList.toggle('legend-hit', isFiltered && isHit);
   card.classList.toggle('selected', isSelected);
 }
 
-function cardOpacity({ isLegendHit, isLit }: CardState): number {
-  if (!isLegendHit) {
+function cardOpacity({ isHit, isLit }: CardState): number {
+  if (!isHit) {
     return 0.16;
   }
   return isLit ? 1 : 0.45;
@@ -131,6 +134,6 @@ function paintPath(
   }
 }
 
-type CardState = { isLegendHit: boolean; isLit: boolean };
+type CardState = { isHit: boolean; isLit: boolean };
 
 type LegendTest = (person: Person, side: string | null) => boolean;

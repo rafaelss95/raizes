@@ -159,6 +159,12 @@ A guest gets only the `kind` and the `partnerId` of the relationships of someone
 
 `ownerIds` of a document lists the people it is about. A marriage record has both people of the couple, the man first when there is one.
 
+When someone in the tree told a fact, `birth`, `death`, and `sources` name them as `{person:<id>}`, never with the name. `source/client/family/person-tokens.ts` writes the full name when the file is read, and the build refuses an identifier that is not in the tree. The person sheet turns that name into a link, except when two people have the same full name.
+
+## Icons beside text
+
+`source/client/styles/icon-text.css` has the only rule that puts an icon beside a text. It covers every link, button, label, and summary with an icon, and centers both. `source/checks/icon-rules.ts` runs with the repository check. It refuses a style that changes the alignment of one of those elements, or that moves an icon by hand.
+
 ## Link confidence
 
 The person sheet, the tree, and the fan say how sure each link between a person and their parents is. The level comes from `parentageProof` in `data/family.json`, or from `proof` when the first is missing, so it rises by itself when a proof enters. Nobody writes the level, and there is no percentage:
@@ -173,7 +179,7 @@ When the family confirms only one of two parents, `familyParent` has the id of t
 
 Siblings without parents in the file may have `siblingProof`. When it is probable, the link between them is dashed, and a note that starts with `O parentesco com` tells why. The build refuses it without that note.
 
-The sheet also lists what is still to confirm about a person: a date, a full name, or the name before marriage. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt. The way to the visitor follows the links with the fewest probable ones and lists those. A dashed line and a small label mark every probable link, and the legend explains them. Screen readers hear the level too.
+The sheet also lists what is still to confirm about a person: a date, a full name, or the name before marriage. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt. The way to the visitor follows the links with the fewest probable ones and lists those. A dashed line and a small label mark every probable link, the card of that person has a dashed edge too, and the legend explains them. Screen readers hear the level too.
 
 A guest does not see the level of a link whose child is alive.
 
@@ -216,6 +222,8 @@ A line joins the pages of a part above its name and its page count. A touch on a
 ## People
 
 The window `?people` lists everyone in the tree by name. Its value holds the filters, separated by commas: a branch, `living` or `deceased`, a level of `LinkLevel`, and `no-date`, `no-document`, or `no-photo`. A guest does not have the filter of what is missing. What a person types in the search does not go into the address.
+
+The filter `?confirmation` of the tree uses the same levels, for the link of each person with the parents. The canopy, the lines, and the fan dim who does not match, and the canopy opens the limbs on the way to who does. The generations and the map leave them out. The family view has no filters. Who has no parents in the tree has no level, and for a guest neither do the living.
 
 ## Photos of people
 

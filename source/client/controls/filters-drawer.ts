@@ -6,6 +6,7 @@ import {
 } from '#source/client/app/open-windows';
 import { Reach, viewState } from '#source/client/app/view-state';
 import { closeBranchList } from '#source/client/controls/branches-select';
+import { confirmationIn } from '#source/client/controls/confirmation-filter';
 import { isDrawerOpen, makeRoomForDrawer } from '#source/client/controls/drawer-space';
 import { isHidden } from '#source/client/controls/elements';
 import { changeFilter, resetFilters } from '#source/client/controls/filter-changes';
@@ -20,6 +21,12 @@ export function startFilterFields(): void {
   select.addEventListener('change', () => {
     changeFilter(() => {
       viewState.reach = reaches.get(select.value) ?? Reach.DIRECT;
+    });
+  });
+  const confirmation = elementOf('confirmation-select', HTMLSelectElement);
+  confirmation.addEventListener('change', () => {
+    changeFilter(() => {
+      viewState.confirmation = confirmationIn(confirmation.value);
     });
   });
   elementOf('filters-reset', HTMLElement).addEventListener('click', () => {

@@ -1,17 +1,20 @@
 import type { OpenWindows } from '#source/client/app/open-windows';
 import type { MapSheet } from '#source/client/app/view-state';
+import type { LinkLevel } from '#source/client/family/link-level';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { openWindows } from '#source/client/app/open-windows';
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { MapEra, MapSheetKind, Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { windowsIn } from '#source/client/app/window-address';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
+import { confirmationIn } from '#source/client/controls/confirmation-filter';
 import { allBranchIds } from '#source/client/family/branches';
 import { family, isKnownPerson } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 
 enum AddressKey {
   BRANCHES = 'branches',
+  CONFIRMATION = 'confirmation',
   DETAILS = 'details',
   ERA = 'era',
   LEGEND = 'legend',
@@ -26,8 +29,8 @@ const INDEXED_FILTER = 'indexed';
 const legendFilters = new Set(['deceased', 'family', 'green', INDEXED_FILTER]);
 
 export function addressOf(state: AddressState): string {
-  const { branches, hasDetails, legendFilter, mapEra, mapSheet } = state;
-  const { personId, reach, rootId, view, windows } = state;
+  const { branches, confirmation, hasDetails, legendFilter, mapEra } = state;
+  const { mapSheet, personId, reach, rootId, view, windows } = state;
   const isMap = view === ViewId.MAP;
   const isEveryBranch = branches.length === allBranchIds().length;
   const addressedSheet = isMap && mapSheet != null ? [[mapSheet.kind, mapSheet.id] as const] : [];
@@ -38,6 +41,7 @@ export function addressOf(state: AddressState): string {
     [AddressKey.START, isUsualStart(rootId) ? null : rootId],
     [AddressKey.REACH, reach === DEFAULT_REACH ? null : reach],
     [AddressKey.BRANCHES, isEveryBranch ? null : branches.join(VALUE_SEPARATOR)],
+    [AddressKey.CONFIRMATION, confirmation],
     [AddressKey.LEGEND, legendFilter],
     [AddressKey.ERA, isMap && mapEra !== MapEra.ALL ? mapEra : null],
     ...addressedSheet,
@@ -60,6 +64,7 @@ export function addressState(search: string): AddressState {
   const isMap = view === ViewId.MAP;
   return {
     branches: branchesIn(parameters.get(AddressKey.BRANCHES)),
+    confirmation: confirmationIn(parameters.get(AddressKey.CONFIRMATION)),
     hasDetails: parameters.has(AddressKey.DETAILS),
     legendFilter: legendIn(parameters.get(AddressKey.LEGEND)),
     mapEra: Object.values(MapEra).find((option) => isMap && option === era) ?? MapEra.ALL,
@@ -149,6 +154,7 @@ function viewIn(text: string | null): ViewId {
 
 export type AddressState = {
   branches: ReadonlyArray<string>;
+  confirmation: LinkLevel | null;
   hasDetails: boolean;
   legendFilter: string | null;
   mapEra: MapEra;

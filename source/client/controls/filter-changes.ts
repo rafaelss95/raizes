@@ -26,6 +26,7 @@ export function resetFilters(): void {
   changeFilter(() => {
     pageAction('clearFanFamily')();
     viewState.branches = allBranchIds();
+    viewState.confirmation = null;
     viewState.legendFilter = null;
     viewState.mapEra = MapEra.ALL;
     viewState.reach = Reach.DIRECT;

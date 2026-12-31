@@ -64,6 +64,14 @@ export const SAMPLE_MARKUP = `
       <div data-element="branch-bosque" class="multiselect-option" data-branch="bosque"></div>
     </div>
   </div>
+  <div data-element="confirmation-field">
+    <select data-element="confirmation-select" aria-labelledby="confirmation-label">
+      <option value="all">All</option>
+      <option value="document">Document</option>
+      <option value="family">Family</option>
+      <option value="probable">Probable</option>
+    </select>
+  </div>
   <button data-element="help-reach" class="help-button" data-tooltip="reach"></button>
   <div data-element="tooltip-reach" hidden></div>
   <button data-element="help-branches" class="help-button" data-tooltip="branches"></button>

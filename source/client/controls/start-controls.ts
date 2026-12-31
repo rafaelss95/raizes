@@ -56,6 +56,8 @@ import {
 import { openSuggestion, startSuggestionForm } from '#source/client/forms/suggestion-form';
 import { elementOf } from '#source/client/page/dom';
 
+const EVERY_LEVEL = 'all';
+
 export function startControls(): void {
   registerControlActions();
   startFilters();
@@ -92,6 +94,7 @@ function startFilters(): void {
   startLegendFilters();
   startBranchesSelect();
   startHelpTooltips();
+  enhanceSelect(elementOf('confirmation-select', HTMLSelectElement), false);
   enhanceSelect(elementOf('reach-select', HTMLSelectElement), false);
   enhanceSelect(elementOf('suggestion-person', HTMLSelectElement), true);
   enhanceSelect(elementOf('hypothesis-action', HTMLSelectElement), false);
@@ -132,6 +135,7 @@ function startSurfaces(): void {
 
 function syncControls(): void {
   syncLegendButtons();
+  elementOf('confirmation-select', HTMLSelectElement).value = viewState.confirmation ?? EVERY_LEVEL;
   elementOf('reach-select', HTMLSelectElement).value = viewState.reach;
   syncBranches();
   syncSelects();

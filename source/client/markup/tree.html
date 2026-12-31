@@ -227,6 +227,43 @@
             {family.branchOptions}
           </div>
         </div>
+        <div class="confirmation-field field tooltip-field" data-element="confirmation-field">
+          <span class="label-row"
+            ><span id="confirmation-label">{page.confirmation}</span
+            ><button
+              aria-describedby="tooltip-confirmation"
+              aria-expanded="false"
+              class="help-button"
+              data-label="{page.confirmationHelp}"
+              data-page-aria-label="{page.confirmationHelp}"
+              data-tooltip="confirmation"
+              type="button"
+            >
+              {page.questionMark}
+            </button></span
+          >
+          <div
+            class="rich-tooltip"
+            data-element="tooltip-confirmation"
+            hidden
+            id="tooltip-confirmation"
+            role="tooltip"
+          >
+            <p>{page.confirmationTooltip}</p>
+            <ul>
+              <li><b>{page.confirmationDocumentTerm}</b> {page.confirmationDocumentTooltip}</li>
+              <li><b>{page.confirmationFamilyTerm}</b> {page.confirmationFamilyTooltip}</li>
+              <li><b>{page.confirmationProbableTerm}</b> {page.confirmationProbableTooltip}</li>
+            </ul>
+            <p class="tooltip-note">{page.confirmationNote}</p>
+          </div>
+          <select aria-labelledby="confirmation-label" data-element="confirmation-select">
+            <option data-page-value="all" selected>{page.confirmationAll}</option>
+            <option data-page-value="document">{page.confirmationDocument}</option>
+            <option data-page-value="family">{page.confirmationFamily}</option>
+            <option data-page-value="probable">{page.confirmationProbable}</option>
+          </select>
+        </div>
       </div>
     </div>
     <div class="stage">

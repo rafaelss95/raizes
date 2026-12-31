@@ -2,6 +2,7 @@ import type { LifeFact, Person } from '#source/client/family/family-types';
 import { Proof } from '#source/client/family/family-types';
 import { proofColor } from '#source/client/family/proof-color';
 import { escapedHtml } from '#source/client/page/dom';
+import { textWithTellersHtml } from '#source/client/panel/people-in-text';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 const FACT_WITH_NOTE_PATTERN = /^([^()]*?) ?\((.*)\)$/u;
@@ -24,7 +25,7 @@ export function factHtml({ placesHtml = '', source, text }: FactContent): string
   const sentence = `${note.charAt(0).toUpperCase()}${note.slice(1)}`;
   const origin =
     source == null
-      ? `<div class="origin">${escapedHtml(sentence)}</div>`
+      ? `<div class="origin"><span>${textWithTellersHtml(sentence)}</span></div>`
       : originHtml(source, sentence);
   return `${escapedHtml(fact)}${placesHtml}${origin}`;
 }
@@ -55,7 +56,7 @@ export function proofText(proof: Proof): string {
 }
 
 function originHtml(proof: Proof, text: string): string {
-  return `<div class="origin"><span class="fact-dot" style="background:${proofColor(proof)}"></span><span>${escapedHtml(text)}</span></div>`;
+  return `<div class="origin"><span class="fact-dot" style="background:${proofColor(proof)}"></span><span>${textWithTellersHtml(text)}</span></div>`;
 }
 
 type FactContent = { placesHtml?: string; source: Proof | null; text: string };

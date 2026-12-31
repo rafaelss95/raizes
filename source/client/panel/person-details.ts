@@ -25,6 +25,7 @@ import { confidenceLines, notesOutsideParentage } from '#source/client/panel/con
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { factLines, isToldInFact } from '#source/client/panel/fact-lines';
 import { marriageLines } from '#source/client/panel/marriage-lines';
+import { textWithTellersHtml } from '#source/client/panel/people-in-text';
 import { placesHtml } from '#source/client/panel/place-lines';
 import { toConfirmLines } from '#source/client/panel/to-confirm';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
@@ -51,10 +52,13 @@ export function personDetailsHtml(person: Person): string {
     ),
     relativeLine(children, panelCopy.sonWords, panelCopy.daughterWords),
     siblingLine(person),
-    textLines(panelCopy.notes, notesOutsideParentage(person)),
-    textLines(
+    htmlLines(
+      panelCopy.notes,
+      notesOutsideParentage(person).map((note) => escapedHtml(note)),
+    ),
+    htmlLines(
       (person.sources ?? []).length > 1 ? panelCopy.sources : panelCopy.source,
-      person.sources ?? [],
+      (person.sources ?? []).map((source) => textWithTellersHtml(source)),
     ),
     detailsOutsideMarriages(person, marriages.length > 0).flatMap((detail) =>
       isToldInFact(person, detail) ? [] : [detailLineHtml(detail.label, escapedHtml(detail.text))],
@@ -149,6 +153,6 @@ function siblingLine(person: Person): ReadonlyArray<string> {
       ].flat();
 }
 
-function textLines(label: string, texts: ReadonlyArray<string>): ReadonlyArray<string> {
-  return texts.map((text, index) => detailLineHtml(index === 0 ? label : '', escapedHtml(text)));
+function htmlLines(label: string, htmls: ReadonlyArray<string>): ReadonlyArray<string> {
+  return htmls.map((html, index) => detailLineHtml(index === 0 ? label : '', html));
 }

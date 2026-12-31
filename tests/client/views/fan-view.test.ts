@@ -147,3 +147,10 @@ test('turns a couple that began one branch on and off together', () => {
   expect(viewState.branches).toStrictEqual(['rocha', 'duna']);
   expect(litFamilies()).toStrictEqual(['line-4', 'line-5', 'line-6', 'line-7']);
 });
+
+test('dims who is out of the chosen confirmation', () => {
+  const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
+  openWholePage({ family, search: '?view=fan&confirmation=probable' });
+  const lit = controlsMatching('[data-element="world"] .fan-slice:not(.dimmed) .sector');
+  expect(lit.map(({ dataset }) => dataset.id)).toStrictEqual(['father']);
+});

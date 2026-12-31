@@ -1,9 +1,13 @@
 import type { Family, Person } from '#source/client/family/family-types';
 import { Proof } from '#source/client/family/family-types';
+import { unknownTokens } from '#source/client/family/person-tokens';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 
-export function familyProblems({ people }: Family): ReadonlyArray<string> {
-  return people.flatMap((person, index) => {
+export function familyProblems(family: Family): ReadonlyArray<string> {
+  const unknown = unknownTokens(family).map(
+    () => 'The family data names a person who is not in the tree',
+  );
+  const unexplained = family.people.flatMap((person, index) => {
     const place = `Person ${String(index + 1)} of the family data`;
     return [
       hasUnexplainedParents(person) ? `${place} has probable parents without a reason` : [],
@@ -12,6 +16,7 @@ export function familyProblems({ people }: Family): ReadonlyArray<string> {
       hasUnexplainedPlace(person) ? `${place} has a probable place without a reason` : [],
     ].flat();
   });
+  return [unknown, unexplained].flat();
 }
 
 function hasStrangeParent({ familyParent, father, mother }: Person): boolean {

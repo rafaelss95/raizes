@@ -62,9 +62,10 @@ const FIRST_FRAME_DELAY_IN_MILLISECONDS = 50;
 
 function applyAddress(): AddressPerson {
   const address = addressState(location.search);
-  const { branches, hasDetails, legendFilter, mapEra, mapSheet, personId } = address;
-  const { reach, rootId, view } = address;
-  Object.assign(viewState, { branches, legendFilter, mapEra, mapSheet, reach, rootId, view });
+  const { branches, confirmation, hasDetails, legendFilter, mapEra } = address;
+  const { mapSheet, personId, reach, rootId, view } = address;
+  Object.assign(viewState, { branches, confirmation, legendFilter, mapEra });
+  Object.assign(viewState, { mapSheet, reach, rootId, view });
   viewState.focusedId = null;
   viewState.selectedId = null;
   return { hasDetails, personId };

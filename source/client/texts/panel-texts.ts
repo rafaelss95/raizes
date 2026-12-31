@@ -34,7 +34,6 @@ export const panelCopy = {
   registry: 'Registro',
   severalPartners: (word: string): string => `${word}s`,
   sheetOf: (name: string): string => `Ficha de ${name}`,
-  shortEdit: 'Editar',
   shortSuggest: 'Sugerir',
   siblingWords: ['irmão', 'irmãos'],
   sisterWords: ['irmã', 'irmãs'],

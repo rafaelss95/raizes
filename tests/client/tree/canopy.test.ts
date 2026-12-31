@@ -1,4 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import type { Family, Person } from '#source/client/family/family-types';
+import type { Point } from '#source/client/motion/curves';
 import type { PlacedPerson } from '#source/client/tree/canopy-types';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
@@ -8,7 +10,7 @@ import { growTo, isPersonInCanopy, renderCanopy, toggleBud } from '#source/clien
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { chosenBuds, currentCanopy } from '#source/client/tree/canopy-store';
 import { viewTransform } from '#source/client/tree/layout-store';
-import { focusOnPerson } from '#source/client/tree/viewport';
+import { focusOnPerson, revealHits } from '#source/client/tree/viewport';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import {
   controlMatching,
@@ -21,12 +23,31 @@ import { familyWithPerson } from '#tests/support/scene-family';
 import { wideFamily } from '#tests/support/wide-family';
 
 const FRAME_IN_MILLISECONDS = 20;
+const FAR_ANCESTOR = 'line-32';
 const CARDS = '[data-element="world"] .card';
+const MOVED_IN_PIXELS = 9;
+const screenMiddle = placeAt(500, 300);
 const SIBLINGS_BUD = 'siblings:child';
 
 function screenLeftOf(id: string): number {
   const left = currentCanopy()?.positions.get(id)?.x ?? Number.NaN;
   return viewTransform.x + left * viewTransform.scale;
+}
+
+function familyWithFarAncestor(changes: Partial<Person>): Family {
+  const people = wideFamily.people.map((person) =>
+    person.id === FAR_ANCESTOR ? { ...person, ...changes } : person,
+  );
+  return { ...wideFamily, people };
+}
+
+function screenPlaceOf(id: string): Point {
+  const placed = currentCanopy()?.placedPeople.find((person) => person.id === id);
+  const middle = (placed?.y ?? Number.NaN) + (placed?.height ?? Number.NaN) / 2;
+  return placeAt(
+    Math.round(viewTransform.x + (placed?.x ?? Number.NaN) * viewTransform.scale),
+    Math.round(viewTransform.y + middle * viewTransform.scale),
+  );
 }
 
 function areOverlapping(one: PlacedPerson, other: PlacedPerson): boolean {
@@ -198,4 +219,24 @@ test('keeps the owner of a bud still between the small cards of the lines', () =
   toggleBud('parents:line-8');
   expect(isPersonInCanopy('line-16')).toBe(true);
   expect(screenLeftOf('line-8')).toBeCloseTo(before);
+});
+
+test('opens the way to the chosen confirmation and dims the others', () => {
+  const family = familyWithFarAncestor({ parentageProof: Proof.PROBABLE });
+  openWholePage({ family });
+  expect(isPersonInCanopy(FAR_ANCESTOR)).toBe(false);
+  openWholePage({ family, search: '?confirmation=probable' });
+  expect(personIdsIn(`${CARDS}.legend-hit`)).toStrictEqual([FAR_ANCESTOR]);
+  expect(controlMatching(`[data-id="${FAR_ANCESTOR}"]`).style.opacity).toBe('1');
+  expect(screenPlaceOf(FAR_ANCESTOR)).toStrictEqual(screenMiddle);
+});
+
+test('moves to a hit of the legend only when none is on the screen', () => {
+  const family = familyWithFarAncestor({ isDeceased: true });
+  openWholePage({ family, search: '?reach=complete' });
+  controlMatching('.legend-filter[data-filter="deceased"]').fire('click');
+  expect(screenPlaceOf(FAR_ANCESTOR)).toStrictEqual(screenMiddle);
+  Object.assign(viewTransform, placeAt(viewTransform.x + MOVED_IN_PIXELS, viewTransform.y));
+  revealHits();
+  expect(screenPlaceOf(FAR_ANCESTOR).x).toBe(screenMiddle.x + MOVED_IN_PIXELS);
 });

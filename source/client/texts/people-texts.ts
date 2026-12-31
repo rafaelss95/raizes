@@ -1,12 +1,13 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
 import { LifeState, MissingPart } from '#source/client/people/people-filter';
+import { confidenceTexts } from '#source/client/texts/confidence-texts';
 
 export const peopleTexts = {
   branches: 'Ramo',
   empty: 'Ninguém com estes filtros',
   emptyHint: 'Tente outro nome ou tire um dos filtros.',
   everyBranch: 'Todos os ramos',
-  everyLevel: 'Confirmação',
+  everyLevel: confidenceTexts.filter,
   everyLife: 'Vivos e falecidos',
   levels: 'Confirmação',
   life: 'Vivos ou falecidos',

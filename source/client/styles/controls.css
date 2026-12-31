@@ -54,7 +54,8 @@
   }
 }
 
-.close-panel {
+.close-panel,
+.edit-panel {
   align-items: center;
   display: inline-flex;
   flex: none;

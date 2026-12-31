@@ -37,6 +37,10 @@
   padding-top: var(--space-16);
 }
 
+[data-admin-mark='lock'] {
+  display: contents;
+}
+
 [data-admin-mark]:empty {
   display: none;
 }

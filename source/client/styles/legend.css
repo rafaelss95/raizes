@@ -22,11 +22,11 @@
 .legend-button {
   align-items: center;
   background-color: var(--surface);
-  bottom: 0.625rem;
+  bottom: 3.25rem;
   box-shadow: 0 0.0625rem 0.25rem var(--black-12);
   display: var(--legend-button-display, inline-flex);
-  left: 0.625rem;
   position: absolute;
+  right: 0.625rem;
   z-index: var(--layer-legend-button);
 }
 
@@ -135,16 +135,16 @@
   background-color: var(--surface);
   border: 0.0625rem solid var(--border);
   border-radius: var(--radius-12);
-  bottom: 3.5rem;
+  bottom: 5.875rem;
   box-shadow: 0 0.5rem 1.5rem var(--black-20);
-  left: 0.625rem;
-  max-height: calc(100% - 4.125rem);
+  max-height: calc(100% - 6.5rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-8) var(--space-10);
   pointer-events: auto;
   position: absolute;
-  transform-origin: bottom left;
+  right: 0.625rem;
+  transform-origin: bottom right;
   width: min(21.25rem, calc(100% - 1.25rem));
   z-index: var(--layer-legend-popup);
 }

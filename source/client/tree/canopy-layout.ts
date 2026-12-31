@@ -8,6 +8,7 @@ import type {
   Union,
   Vacancy,
 } from '#source/client/tree/canopy-types';
+import { viewState } from '#source/client/app/view-state';
 import {
   areCompanions,
   parentIds,
@@ -35,7 +36,7 @@ export function canopyLayout(
   reach: Reach,
   branches: ReadonlyArray<string>,
 ): CanopyLayout {
-  forgetBudsOfOtherFilters([rootId, reach, branches.join(',')].join('|'));
+  forgetBudsOfOtherFilters([rootId, reach, branches.join(','), viewState.confirmation].join('|'));
   const filters = { branches, reach, rootId };
   const scope = { ...filters, hosts: ancestorHosts(filters) };
   const climb = { direction: -1, id: rootId, level: 0, role: PersonRole.ROOT };

@@ -10,7 +10,7 @@ export function adminBadgeHtml(): string {
 
 export function adminLockHtml(): string {
   return role.isAdministrator
-    ? `<span aria-label="${badgeText()}" class="admin-lock" role="img">${LOCK_ICON}</span>`
+    ? `<span aria-label="${badgeText()}" class="admin-lock" data-icon role="img">${LOCK_ICON}</span>`
     : '';
 }
 

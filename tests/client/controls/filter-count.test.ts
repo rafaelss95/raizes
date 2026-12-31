@@ -7,6 +7,7 @@ const BRANCH_COUNT = 4;
 const firstFilters: ActiveFilters = {
   branchCount: BRANCH_COUNT,
   chosenBranchCount: BRANCH_COUNT,
+  hasConfirmation: false,
   hasLegendFilter: false,
   isFanFamilyChosen: false,
   mapEra: MapEra.ALL,
@@ -25,11 +26,14 @@ test('counts the reach only in the canopy and the lines', () => {
   expect(activeFilterCount({ ...filters, view: ViewId.FAN })).toBe(0);
 });
 
-test('ignores the branches in the family view', () => {
-  const filters = { ...firstFilters, chosenBranchCount: 1 };
-  expect(activeFilterCount(filters)).toBe(1);
-  expect(activeFilterCount({ ...filters, view: ViewId.FAMILY })).toBe(0);
-});
+test.each([{ chosenBranchCount: 1 }, { hasConfirmation: true }])(
+  'ignores %o in the family view',
+  (changes) => {
+    const filters = { ...firstFilters, ...changes };
+    expect(activeFilterCount(filters)).toBe(1);
+    expect(activeFilterCount({ ...filters, view: ViewId.FAMILY })).toBe(0);
+  },
+);
 
 test('counts the era only in the map', () => {
   const filters = { ...firstFilters, mapEra: MapEra.RECENT };

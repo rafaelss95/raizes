@@ -31,7 +31,7 @@ test.each([
 test('shows where a fact comes from', () => {
   const text = '02/03/2001 (caderno <1>)';
   expect(factHtml({ source: null, text })).toBe(
-    '02/03/2001<div class="origin">Caderno &lt;1&gt;</div>',
+    '02/03/2001<div class="origin"><span>Caderno &lt;1&gt;</span></div>',
   );
   expect(factHtml({ placesHtml: '<i></i>', source: Proof.INDEXED, text })).toBe(
     '02/03/2001<i></i><div class="origin"><span class="fact-dot" style="background:--warning"></span><span>Caderno &lt;1&gt;</span></div>',

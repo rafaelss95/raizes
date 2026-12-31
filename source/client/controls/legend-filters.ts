@@ -3,8 +3,7 @@ import { viewState } from '#source/client/app/view-state';
 import { closestElement, isInside } from '#source/client/controls/elements';
 import { updateFiltersBadge } from '#source/client/controls/filters-badge';
 import { elementOf } from '#source/client/page/dom';
-
-const HALF = 0.5;
+import { revealHits } from '#source/client/tree/viewport';
 
 export function startLegendFilters(): void {
   document.addEventListener('click', (event) => {
@@ -16,7 +15,7 @@ export function startLegendFilters(): void {
     syncLegendButtons();
     pageAction('updateHighlight')();
     if (viewState.legendFilter != null) {
-      revealLegendHits();
+      revealHits();
     }
     updateFiltersBadge();
   });
@@ -50,29 +49,4 @@ export function syncLegendButtons(): void {
     const isPressed = button.dataset.filter === viewState.legendFilter;
     button.setAttribute('aria-pressed', String(isPressed));
   }
-}
-
-function areOverlapping(one: DOMRect, other: DOMRect): boolean {
-  return (
-    one.right > other.left &&
-    one.left < other.right &&
-    one.bottom > other.top &&
-    one.top < other.bottom
-  );
-}
-
-function revealLegendHits(): void {
-  const view = elementOf('viewport', HTMLElement).getBoundingClientRect();
-  const world = elementOf('world', HTMLElement);
-  const hits = [...world.querySelectorAll('.card.legend-hit')];
-  const bounds = hits.map((card) => card.getBoundingClientRect());
-  const first = bounds.at(0);
-  if (first == null || bounds.some((card) => areOverlapping(card, view))) {
-    return;
-  }
-  pageAction('moveView')(
-    view.left - first.left + (view.width - first.width) * HALF,
-    view.top - first.top + (view.height - first.height) * HALF,
-    true,
-  );
 }

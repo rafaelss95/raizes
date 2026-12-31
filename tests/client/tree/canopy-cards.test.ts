@@ -3,7 +3,7 @@ import type { Person } from '#source/client/family/family-types';
 import { Proof } from '#source/client/family/family-types';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlMatching } from '#tests/client/controls/fakes/controls-page';
+import { controlMatching, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 function dotTitle(changes: Partial<Person>): string {
@@ -21,6 +21,21 @@ test('writes the name, the years and the kinship on a card', () => {
   expect(controlMatching('[data-element="world"] [data-id="father"]').textContent).toContain(
     treeCopy.shortRoot,
   );
+});
+
+test.each(['canopy', 'lines'])('gives a dashed edge only to a probable person in %s', (view) => {
+  const search = `?view=${view}`;
+  const card = '[data-element="world"] [data-id="grandfather"].unproven';
+  openWholePage({
+    family: familyWithPerson('grandfather', { siblingProof: Proof.PROBABLE }),
+    search,
+  });
+  expect(controlsMatching(card)).toHaveLength(1);
+  openWholePage({
+    family: familyWithPerson('grandfather', { siblingProof: Proof.FAMILY }),
+    search,
+  });
+  expect(controlsMatching(card)).toHaveLength(0);
 });
 
 test.each([

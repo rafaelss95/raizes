@@ -2,11 +2,15 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import type { SiteFile } from '#source/checks/site-files';
 import { GUEST_PAGE_FILE, PAGE_FILE, PUBLIC_FOLDER } from '#scripts/site-folders';
+import { iconProblems } from '#source/checks/icon-rules';
 import { reportProblems } from '#source/checks/report';
 import { emDashProblems, plainPaths, secretFileProblems } from '#source/checks/repository-rules';
 import { siteFiles } from '#source/checks/site-files';
 import { GUEST_PAGE_PATH, PAGE_PATH, siteProblems } from '#source/checks/site-rules';
 
+const CLIENT_FOLDER = 'source/client/';
+const MARKUP_PATTERN = /\.(?:html|ts)$/u;
+const STYLE_EXTENSION = '.css';
 const TRACKED_PATHS = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' });
 const ATTRIBUTES = execFileSync('git', ['check-attr', '-z', '--stdin', 'filter'], {
   encoding: 'utf8',
@@ -19,6 +23,9 @@ for (const path of plainPaths(ATTRIBUTES)) {
   }
   plainFiles.push({ content: readFileSync(path), path });
 }
+const clientFiles = plainFiles.filter(({ path }) => path.startsWith(CLIENT_FOLDER));
+const markupFiles = clientFiles.filter(({ path }) => MARKUP_PATTERN.test(path));
+const styleFiles = clientFiles.filter(({ path }) => path.endsWith(STYLE_EXTENSION));
 const pageFiles = [
   siteFiles(PUBLIC_FOLDER),
   { content: readFileSync(PAGE_FILE), path: PAGE_PATH },
@@ -26,5 +33,10 @@ const pageFiles = [
 ].flat();
 
 process.exitCode = reportProblems(
-  [emDashProblems(plainFiles), secretFileProblems(plainFiles), siteProblems(pageFiles)].flat(),
+  [
+    emDashProblems(plainFiles),
+    iconProblems(markupFiles, styleFiles),
+    secretFileProblems(plainFiles),
+    siteProblems(pageFiles),
+  ].flat(),
 );

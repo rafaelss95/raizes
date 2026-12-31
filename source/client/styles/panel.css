@@ -61,7 +61,7 @@
   width: 0.625rem;
 }
 
-.detail-label:has(+ .detail-value > .chips:first-child) {
+.detail-label:has(+ .detail-value > :first-child:is(.chip, .chips)) {
   @media (--desktop) {
     padding-top: var(--space-1);
   }
@@ -93,6 +93,31 @@
   line-height: var(--line-height-22-pixels);
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.edit-panel {
+  position: relative;
+}
+
+.edit-panel .admin-lock {
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--border);
+  border-radius: 50%;
+  padding: var(--space-2);
+  position: absolute;
+  right: -0.25rem;
+  top: -0.375rem;
+}
+
+.edit-panel .admin-lock svg {
+  height: 0.625rem;
+  width: 0.625rem;
+}
+
+.edit-panel::before {
+  content: '';
+  inset: -0.25rem;
+  position: absolute;
 }
 
 .links {
@@ -145,13 +170,21 @@
 
 .origin {
   --fact-dot-size: 0.5rem;
-  align-items: center;
+  align-items: var(--origin-place, center);
   color: var(--text-soft);
   display: flex;
   font-size: var(--font-size-12);
   gap: var(--space-6);
   line-height: var(--line-height-17-pixels);
   padding: var(--space-1) 0 var(--space-2);
+}
+
+.origin .chip {
+  color: var(--text);
+}
+
+.origin:has(.chip) {
+  --origin-place: baseline;
 }
 
 .panel {

@@ -27,7 +27,7 @@
 }
 
 .point .avatar {
-  border: var(--point-edge-width) solid var(--color);
+  border: var(--point-edge-width) var(--point-line, solid) var(--color);
   font-weight: 600;
   transition: background-color var(--duration-180) ease, color var(--duration-180) ease;
 }
@@ -73,6 +73,10 @@
 .point.start-person {
   --avatar-size: 3.875rem;
   padding: var(--space-1) var(--space-2) var(--space-4);
+}
+
+.point.unproven {
+  --point-line: dashed;
 }
 
 .point:hover .avatar {

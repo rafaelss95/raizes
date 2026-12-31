@@ -1,8 +1,10 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { pageAction } from '#source/client/app/page-actions';
-import { ViewId } from '#source/client/app/view-state';
+import { viewState, ViewId } from '#source/client/app/view-state';
+import { Proof } from '#source/client/family/family-types';
 import { selectPerson } from '#source/client/panel/person-panel';
+import { viewCopy } from '#source/client/texts/view-texts';
 import { switchView } from '#source/client/views/switch-view';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
@@ -12,6 +14,7 @@ import {
 } from '#tests/client/controls/fakes/controls-page';
 import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
 import { FakeElement as PageElement } from '#tests/client/scenes/fakes/fake-element';
+import { familyWithPerson } from '#tests/support/scene-family';
 import { wideFamily } from '#tests/support/wide-family';
 
 const PANE_END_IN_PIXELS = 4400;
@@ -133,4 +136,18 @@ test('stops waiting for the families of the page before', () => {
   pageAction('render')(true);
   expect(FakeAppearanceObserver.last()).not.toBe(observer);
   expect(observer?.observed.size).toBe(0);
+});
+
+test('lists only the people of the chosen confirmation', () => {
+  const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
+  openWholePage({ family, search: '?view=generations&confirmation=probable' });
+  const rows = controlsMatching('[data-element="reading-pane"] [data-person-row]');
+  expect(rows.map(({ dataset }) => dataset.personRow)).toStrictEqual(['father']);
+  pageAction('openPerson')('child');
+  expect(viewState.confirmation).toBeNull();
+});
+
+test('says that no one has the chosen confirmation', () => {
+  openWholePage({ search: '?view=generations&confirmation=probable' });
+  expect(controlOf('reading-pane').textContent).toContain(viewCopy.emptyHint);
 });
