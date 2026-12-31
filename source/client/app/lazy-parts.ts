@@ -10,12 +10,21 @@ import { MissingFileError } from '#source/errors/missing-file-error';
 
 const PAUSE_IN_MILLISECONDS = 50;
 const SLOW_LOADING_IN_MILLISECONDS = 400;
+const broken = new Set<LazyPart>();
 const loaded = new Map<LazyPart, StartPart>();
 const page: PageStart = { afterStart: null };
 const waited = new Set<LazyPart>();
 
 export async function loadParts(parts: ReadonlyArray<LazyPart>): Promise<void> {
-  await Promise.allSettled(parts.map((part) => loadPart(part)));
+  await Promise.all(
+    parts.map(async (part) => {
+      try {
+        await loadPart(part);
+      } catch (error) {
+        tellBrokenPart(part, error);
+      }
+    }),
+  );
 }
 
 export async function explainMissingFile({ address, onRetry }: MissingFile): Promise<void> {
@@ -84,9 +93,17 @@ async function loadPart(part: LazyPart): Promise<void> {
     return;
   }
   loaded.set(part, start);
-  if (page.afterStart != null) {
+  if (page.afterStart == null) {
+    return;
+  }
+  try {
     start();
     page.afterStart();
+    broken.delete(part);
+  } catch (error) {
+    broken.add(part);
+    loaded.delete(part);
+    throw error;
   }
 }
 
@@ -138,7 +155,10 @@ async function runLoaded(part: LazyPart, request: PartRequest): Promise<void> {
   }, SLOW_LOADING_IN_MILLISECONDS);
   try {
     await loadPart(part);
-  } catch {
+  } catch (error) {
+    if (tellBrokenPart(part, error)) {
+      return;
+    }
     await explainMissingFile({
       address: () => addressWith(part, request),
       onRetry: () => {
@@ -152,6 +172,14 @@ async function runLoaded(part: LazyPart, request: PartRequest): Promise<void> {
   if (waited.has(part)) {
     request.run();
   }
+}
+
+function tellBrokenPart(part: LazyPart, error: unknown): boolean {
+  const isBroken = broken.has(part);
+  if (isBroken) {
+    ignoreFailure(error);
+  }
+  return isBroken;
 }
 
 export type LazyPart = {

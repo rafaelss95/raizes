@@ -385,7 +385,8 @@ export class DocumentReader {
       return this.#slide;
     }
     const departure = { ...this.#drawn, freeCamera: this.#camera };
-    return startedSlide(departure, sheetIndex, { earlier: this.#slide, shownIndex });
+    const { canvas } = this.#elements;
+    return startedSlide(canvas, { departure, earlier: this.#slide, sheetIndex, shownIndex });
   }
 
   #wake(): void {

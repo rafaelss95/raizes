@@ -9,7 +9,7 @@
   align-self: stretch;
 }
 
-.share-body p {
+.share-hint {
   color: var(--text-soft);
   font-size: var(--font-size-14-5);
   text-align: center;

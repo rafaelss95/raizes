@@ -161,6 +161,7 @@ test('tells a guest only the kind of their own access', async () => {
   const { body } = await callWorker(store, 'GET', '/api/access', { email: GUEST_EMAIL });
   expect(body).toStrictEqual({
     canManageAccess: false,
+    hasSeenTour: false,
     kind: AccessKind.GUEST,
     ok: true,
     personId: null,

@@ -1,5 +1,5 @@
-<header>
-  <div>
+<header class="page-header" data-element="page-header">
+  <div class="page-header-names">
     <h1 data-page-aria-label="{family.brandLabel}">
       <span
         class="brand"
@@ -678,7 +678,7 @@
     aria-haspopup="dialog"
     class="search-trigger"
     data-element="search-trigger"
-    data-page-aria-label="{page.searchPerson}"
+    data-page-aria-label="{page.searchFamily}"
     type="button"
   >
     <svg
@@ -694,8 +694,8 @@
       <circle cx="10.5" cy="10.5" r="6.5" />
       <path d="M15.3 15.3L20.5 20.5" />
     </svg>
-    <span>{page.searchPerson}</span>
-    <kbd data-element="search-shortcut"></kbd>
+    <span class="search-trigger-text">{page.searchFamily}</span>
+    <kbd class="search-key" data-element="search-shortcut"></kbd>
   </button>
   <button
     aria-controls="filters-drawer"
@@ -711,8 +711,8 @@
       aria-haspopup="dialog"
       class="button icon-button search-button"
       data-element="search-button"
-      data-label="{page.searchPerson}"
-      data-page-aria-label="{page.searchPerson}"
+      data-label="{page.searchFamily}"
+      data-page-aria-label="{page.searchFamily}"
       type="button"
     >
       <svg
@@ -795,9 +795,9 @@
         </div>
         <div class="dialog-body" data-element="notifications-body"></div>
         <div class="email-news" data-element="email-news" data-family-only hidden>
-          <label class="email-news-choice">
+          <label class="switch-choice">
             <input data-element="email-news-choice" role="switch" type="checkbox" />
-            <span class="email-news-text">
+            <span class="switch-text">
               <b>{page.emailNews}</b>
               <small>{page.emailNewsHint}</small>
             </span>
@@ -808,43 +808,6 @@
         </div>
       </div>
     </div>
-    <button
-      class="button icon-button theme-button"
-      data-element="theme-button"
-      data-label="{page.darkTheme}"
-      data-page-aria-label="{page.switchTheme}"
-      type="button"
-    >
-      <svg
-        aria-hidden="true"
-        class="icon-moon"
-        fill="none"
-        height="19"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="1.8"
-        viewBox="0 0 24 24"
-        width="19"
-      >
-        <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" /></svg
-      ><svg
-        aria-hidden="true"
-        class="icon-sun"
-        fill="none"
-        height="19"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-width="1.8"
-        viewBox="0 0 24 24"
-        width="19"
-      >
-        <circle cx="12" cy="12" r="4" />
-        <path
-          d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"
-        />
-      </svg>
-    </button>
     <button
       class="button icon-button suggestion-button"
       data-element="suggestion-button"
@@ -913,9 +876,9 @@
           viewBox="0 0 24 24"
           width="19"
         >
-          <path d="M4 7h16" />
-          <path d="M4 12h16" />
-          <path d="M4 17h16" />
+          <path class="menu-line" d="M4 7h16" />
+          <path class="menu-line" d="M4 12h16" />
+          <path class="menu-line" d="M4 17h16" />
         </svg>
       </button>
       <div class="menu-list" data-element="menu-list" id="menu-list">
@@ -923,6 +886,7 @@
           <button class="menu-item" data-family-only data-opens="book" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -941,6 +905,7 @@
           <button class="menu-item" data-opens="stories" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -956,6 +921,7 @@
           <button class="menu-item" data-opens="discoveries" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -973,6 +939,7 @@
           <button class="menu-item" data-opens="timeline" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -990,6 +957,7 @@
           <button class="menu-item" data-opens="dates" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -1008,6 +976,7 @@
           <button class="menu-item" data-opens="kinship" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -1027,6 +996,7 @@
           <button class="menu-item" data-opens="journey" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -1044,6 +1014,7 @@
           <button class="menu-item" data-opens="tree3D" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -1063,6 +1034,7 @@
           <button class="menu-item" data-opens="people" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -1078,6 +1050,7 @@
           <button class="menu-item" data-opens="archive-button" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -1096,6 +1069,7 @@
           <button class="menu-item" data-opens="questions" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -1116,6 +1090,7 @@
           <button class="menu-item" data-family-only data-opens="suggestion-button" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -1140,6 +1115,7 @@
           >
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -1158,6 +1134,7 @@
           <button class="menu-item" data-opens="share" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -1173,6 +1150,7 @@
           <button class="menu-item" data-family-only data-opens="export" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -1190,6 +1168,7 @@
           <button class="menu-item" data-opens="start" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"
@@ -1205,9 +1184,46 @@
               <circle cx="12" cy="12" r="2.800" /></svg
             ><span>{page.viewAs}</span>
           </button>
+          <button class="menu-item" data-opens="appearance" type="button">
+            <svg
+              aria-hidden="true"
+              class="menu-item-icon"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></svg
+            ><span>{page.appearance}</span>
+          </button>
+          <button class="menu-item" data-opens="tour" type="button">
+            <svg
+              aria-hidden="true"
+              class="menu-item-icon"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <circle cx="12" cy="12" r="9.200" />
+              <path
+                d="M9.500 9.500a2.600 2.600 0 1 1 3.700 2.400c-.8.400-1.200.9-1.200 1.800M12 16.800v.1"
+              /></svg
+            ><span>{page.tour}</span>
+          </button>
           <button class="menu-item" data-opens="opening" type="button">
             <svg
               aria-hidden="true"
+              class="menu-item-icon"
               fill="none"
               height="19"
               stroke="currentColor"

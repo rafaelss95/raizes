@@ -11,10 +11,13 @@ const ACCESS_SCREEN_PATTERN = /^(?:|new|[\da-f]{12})$/u;
 const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
 const familyWindows = new Set([
   WindowName.ACCESS,
+  WindowName.BACKUPS,
   WindowName.BOOK,
+  WindowName.CALENDAR,
   WindowName.CORRECTION,
   WindowName.EDIT,
   WindowName.EXPORT,
+  WindowName.FAILURES,
   WindowName.HISTORY,
   WindowName.HYPOTHESIS,
   WindowName.NOTIFICATIONS,

@@ -1,0 +1,8 @@
+.backups-head {
+  display: grid;
+  padding: var(--space-12) 0;
+}
+
+.backups-head .button {
+  min-height: 2.75rem;
+}

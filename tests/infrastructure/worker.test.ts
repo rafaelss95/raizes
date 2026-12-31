@@ -118,10 +118,7 @@ test('logs a failure of the store and answers without its details', async () => 
   const log = vi.spyOn(console, 'error').mockReturnValue();
   const store = memoryStore();
   const failure = new RangeError('The store is away.');
-  store.get = async (): Promise<string | null> => {
-    await Promise.resolve();
-    throw failure;
-  };
+  vi.spyOn(store, 'get').mockRejectedValue(failure);
   const environment = environmentFor(store, RELATIVE_EMAIL);
   const answer = await worker.fetch(new Request(API_ADDRESS), environment);
   const page = await worker.fetch(new Request(PAGE_ADDRESS), environment);

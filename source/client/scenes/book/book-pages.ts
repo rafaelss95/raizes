@@ -251,8 +251,8 @@ function generationHeading(level: number, rootId: string): string {
   if (level === 0) {
     return viewCopy.rootGeneration(firstName(rootId)).heading;
   }
-  const younger = viewCopy.descendantGeneration(-level) ?? viewCopy.youngerGeneration;
-  return (level < 0 ? younger : viewCopy.elderGeneration(level)).heading;
+  return (level < 0 ? viewCopy.descendantGeneration(-level) : viewCopy.elderGeneration(level))
+    .heading;
 }
 
 function writeIndex(book: Book): void {

@@ -148,7 +148,7 @@ async function createBook(): Promise<void> {
     state.written = { ...written, isComplete: missingSheetCount === 0, text };
   } catch (error) {
     forgetBook();
-    await explainFailure(error, bookTexts.failure);
+    await explainFailure(error, { onRetry: createAgain, text: bookTexts.failure });
   } finally {
     setBusy(false);
   }
@@ -163,18 +163,22 @@ async function explainedMeasure(
   } catch (error) {
     if (isWanted()) {
       forgetCounts();
-      await explainFailure(error, bookTexts.pagesFailure);
+      await explainFailure(error, { onRetry: measureAgain, text: bookTexts.pagesFailure });
     }
     return null;
   }
 }
 
-async function explainFailure(error: unknown, text: string): Promise<void> {
+function createAgain(): void {
+  createBook().catch(ignoreFailure);
+}
+
+async function explainFailure(error: unknown, { onRetry, text }: Explained): Promise<void> {
   showNote(text, true);
   if (!(error instanceof MissingFileError)) {
     return;
   }
-  await explainMissingFile({ address: shownAddress, onRetry: measureAgain });
+  await explainMissingFile({ address: shownAddress, onRetry });
 }
 
 function forgetBook(): void {
@@ -295,6 +299,8 @@ type BookState = {
   token: symbol | null;
   written: WrittenBook | null;
 };
+
+type Explained = { onRetry: () => void; text: string };
 
 type WrittenBook = {
   family: Family;

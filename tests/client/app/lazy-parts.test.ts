@@ -10,6 +10,7 @@ import {
 } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { setFamily } from '#source/client/family/family-store';
+import { listenToFailures } from '#source/client/site-failures/failure-listener';
 import { lazyPartsTexts } from '#source/client/texts/lazy-parts-texts';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
@@ -121,6 +122,22 @@ test('loads the other parts one after the other', async () => {
   await passTime(LONG_TIME);
   await loading;
   expect(second.start).toHaveBeenCalledOnce();
+});
+
+test('tells about a part that breaks when it starts, and tries it again', async () => {
+  const tell = vi.fn<(failure: unknown) => void>();
+  listenToFailures(tell);
+  const { openPeople, part, start } = peoplePart();
+  const failure = new TypeError('The part is broken.');
+  start.mockImplementationOnce(() => {
+    throw failure;
+  });
+  startParts([part], vi.fn<() => void>());
+  await loadParts([part]);
+  expect(tell).toHaveBeenCalledExactlyOnceWith(failure);
+  pageAction('openPeople')('lago');
+  await passTime(0);
+  expect(openPeople).toHaveBeenCalledExactlyOnceWith('lago');
 });
 
 test('says that a slow window is on its way', async () => {

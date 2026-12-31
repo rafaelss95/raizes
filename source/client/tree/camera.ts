@@ -1,5 +1,6 @@
 import type { ViewTransform } from '#source/client/tree/layout-store';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { textScale } from '#source/client/page/text-scale';
 
 const MOVE_IN_MILLISECONDS = 340;
 const PAUSE_IN_MILLISECONDS = 160;
@@ -74,7 +75,7 @@ function writeCamera({ scale, x, y }: ViewTransform, isStill: boolean): void {
   const { drawnScale } = state;
   classList.toggle('still', isStill);
   style.transform = `translate(${x}px,${y}px) scale(${scale / drawnScale})`;
-  elementOf('world', HTMLElement).style.transform = `scale(${drawnScale})`;
+  elementOf('world', HTMLElement).style.transform = `scale(${drawnScale / textScale()})`;
 }
 
 type CameraState = {

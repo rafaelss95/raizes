@@ -1,9 +1,15 @@
 import type { SourceSection } from '#source/client/archive/source-list';
 import { pageAction } from '#source/client/app/page-actions';
-import { archiveHtml } from '#source/client/archive/archive-html';
-import { isSourceMatch, SourceKind, sourceSections } from '#source/client/archive/source-list';
+import { archiveHtml, excerptsHtml } from '#source/client/archive/archive-html';
+import {
+  isSourceMatch,
+  sourceHits,
+  SourceKind,
+  sourceSections,
+} from '#source/client/archive/source-list';
 import { closestElement } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
+import { searchedWords } from '#source/client/search/found-words';
 import { sourceCountText } from '#source/client/texts/archive-texts';
 
 const shown: ShownArchive = { hasPictureOnly: false, sections: [] };
@@ -28,7 +34,7 @@ export function startArchive(): void {
   bodyElement().addEventListener('click', (event) => {
     const id = closestElement(event, '[data-document]')?.dataset.document;
     if (id != null) {
-      pageAction('openDocument')(id);
+      pageAction('openDocument')(id, { searchText: searchField().value });
     }
   });
 }
@@ -53,9 +59,16 @@ function searchField(): HTMLInputElement {
 function showMatches(): void {
   const { hasPictureOnly, sections } = shown;
   const filter = { hasPictureOnly, query: searchField().value.trim() };
+  const searched = searchedWords(filter.query);
   const visibleEntries = [...bodyElement().querySelectorAll('section')].map((section, index) => {
     const sources = sections[index]?.sources ?? [];
-    const matches = sources.map((source) => isSourceMatch(source, filter));
+    const hits = sources.map((source) => sourceHits(source, searched));
+    const matches = sources.map(
+      (source, place) => isSourceMatch(source, filter) || (hits[place] ?? []).length > 0,
+    );
+    for (const [place, excerpts] of [...section.querySelectorAll('[data-excerpts]')].entries()) {
+      excerpts.innerHTML = excerptsHtml(hits[place] ?? []);
+    }
     for (const [place, entry] of [...section.querySelectorAll('[data-source]')].entries()) {
       entry.toggleAttribute('hidden', matches[place] !== true);
     }

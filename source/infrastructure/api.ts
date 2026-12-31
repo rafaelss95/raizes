@@ -19,6 +19,8 @@ import {
   ownerRights,
 } from '#source/infrastructure/administrators';
 import { receiveAttachment } from '#source/infrastructure/attachments';
+import { handleBackups } from '#source/infrastructure/backups/backup-routes';
+import { changeCalendarLink, showCalendarLink } from '#source/infrastructure/calendar-routes';
 import { changeDocumentLevel, listDocuments } from '#source/infrastructure/documents';
 import {
   chooseEmailNews,
@@ -37,12 +39,14 @@ import { markAllNotifications, markNotification } from '#source/infrastructure/r
 import { listResearch, receiveFind } from '#source/infrastructure/research';
 import { successResponse } from '#source/infrastructure/responses';
 import { sendReviewedFile } from '#source/infrastructure/reviewed-files';
+import { handleSiteFailures, receiveFailure } from '#source/infrastructure/site-failures';
 import {
   deleteSuggestion,
   listSuggestions,
   receiveSuggestion,
   reviewSuggestion,
 } from '#source/infrastructure/suggestions';
+import { hasSeenTour, markTour } from '#source/infrastructure/tour';
 import {
   listTreeChanges,
   listTreeHistory,
@@ -53,6 +57,8 @@ import { recordVisit } from '#source/infrastructure/visits';
 import {
   ACCESS_PATH,
   ATTACHMENTS_PATH,
+  BACKUPS_PATH,
+  CALENDAR_LINK_PATH,
   DOCUMENTS_PATH,
   EMAIL_NEWS_PATH,
   NOTIFICATIONS_PATH,
@@ -60,7 +66,9 @@ import {
   PERSON_PHOTOS_PATH,
   RECORD_PATH_PATTERN,
   RESEARCH_PATH,
+  SITE_FAILURES_PATH,
   SUGGESTIONS_PATH,
+  TOUR_PATH,
   TREE_CHANGES_PATH,
   TREE_HISTORY_PATH,
   UPDATES_PATH,
@@ -82,8 +90,15 @@ export async function handleApiRequest(
   if (route === `GET ${ACCESS_PATH}`) {
     await recordVisit(environment, person);
   }
+  const answer = await everyoneAnswer(environment, request, route, email);
+  if (answer != null) {
+    return answer;
+  }
   if (isGuestKind(kind)) {
-    return handleGuest(request, pathname, signedInAt);
+    return handleGuest(request, pathname, {
+      hasSeenTour: await hasSeenTour(environment, email),
+      sessionSeconds: guestSessionSeconds(signedInAt),
+    });
   }
   switch (route) {
     case `GET ${ACCESS_PATH}`:
@@ -100,6 +115,21 @@ export async function handleApiRequest(
       return receiveSuggestion(environment, request, email);
   }
   return handleMember(environment, request, pathname, email);
+}
+
+function everyoneAnswer(
+  environment: Environment,
+  request: Request,
+  route: string,
+  email: string,
+): Promise<Response> | null {
+  switch (route) {
+    case `POST ${SITE_FAILURES_PATH}`:
+      return receiveFailure(environment, request);
+    case `POST ${TOUR_PATH}`:
+      return markTour(environment, email);
+  }
+  return null;
 }
 
 async function administratorFor(
@@ -150,8 +180,28 @@ async function handleAdministration(
     }
     return handleAccessEmails(environment, request, pathname, email);
   }
+  if (pathname.startsWith(BACKUPS_PATH)) {
+    if (!isOwner(environment, email)) {
+      throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
+    }
+    return handleBackups(environment, request, pathname);
+  }
   const administrator = await administratorFor(environment, request, email);
   return handleReview(environment, request, pathname, administrator);
+}
+
+function handleCalendarLink(
+  environment: Environment,
+  request: Request,
+  email: string,
+): Promise<Response> {
+  switch (request.method) {
+    case 'PATCH':
+      return changeCalendarLink(environment, request, email);
+    case 'POST':
+      return showCalendarLink(environment, email);
+  }
+  throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
 
 function handleEmailNews(
@@ -171,13 +221,13 @@ function handleEmailNews(
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
 
-function handleGuest(request: Request, pathname: string, signedInAt: number): Response {
+function handleGuest(request: Request, pathname: string, state: GuestState): Response {
   if (request.method === 'GET' && pathname === ACCESS_PATH) {
     return successResponse({
       canManageAccess: false,
       kind: AccessKind.GUEST,
       personId: null,
-      sessionSeconds: guestSessionSeconds(signedInAt),
+      ...state,
     });
   }
   throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.guestRefused);
@@ -193,6 +243,9 @@ function handleMember(
     const id = pathname.slice(DOCUMENTS_PATH.length + 1);
     return changeDocumentLevel(environment, request, id, email);
   }
+  if (pathname === CALENDAR_LINK_PATH) {
+    return handleCalendarLink(environment, request, email);
+  }
   if (pathname.startsWith(EMAIL_NEWS_PATH)) {
     return handleEmailNews(environment, request, pathname, email);
   }
@@ -204,6 +257,9 @@ function handleMember(
   }
   if (pathname.startsWith(PERSON_PHOTOS_PATH)) {
     return handlePersonPhotos(environment, request, pathname, email);
+  }
+  if (pathname.startsWith(SITE_FAILURES_PATH)) {
+    return handleSiteFailures(environment, request, pathname, email);
   }
   return handleAdministration(environment, request, pathname, email);
 }
@@ -294,6 +350,7 @@ async function showRole(
   const canManageAccess = isOwner(environment, email);
   return successResponse({
     canManageAccess,
+    hasSeenTour: await hasSeenTour(environment, email),
     isAdministrator: canManageAccess || (await isBranchAdministrator(environment, email)),
     isSoleAdministrator: canManageAccess && (await isOwnerAlone(environment)),
     kind,
@@ -304,5 +361,7 @@ async function showRole(
 type AccessRole = { kind: AccessKind };
 
 export type AllowedPerson = AccessRole & SignedVisitor;
+
+type GuestState = { hasSeenTour: boolean; sessionSeconds: number };
 
 type TreeRoute = { administrator: Administrator; id: string; route: string };

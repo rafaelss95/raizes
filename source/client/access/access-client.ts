@@ -30,6 +30,7 @@ export async function loadVisitor(): Promise<Visitor> {
   const seconds = isRefused ? 0 : valueAt(body, 'sessionSeconds');
   return {
     isAnswered: isRefused || body != null,
+    isNew: valueAt(body, 'hasSeenTour') === false,
     linkedPersonId: textOrNull(valueAt(body, 'personId')),
     sessionSeconds: typeof seconds === 'number' ? seconds : null,
   };
@@ -57,6 +58,12 @@ export async function allowEmail(email: string, access: NewAccess): Promise<Allo
 
 export async function blockEmail(email: string): Promise<string | null> {
   const { failure } = await callApi(emailPath(email), { method: 'DELETE' });
+  return failure;
+}
+
+export async function cancelCalendarLink(email: string): Promise<string | null> {
+  const options = jsonOptions('PATCH', { hasCalendarLink: false });
+  const { failure } = await callApi(emailPath(email), options);
   return failure;
 }
 
@@ -88,6 +95,7 @@ function accessEmails(entry: unknown): ReadonlyArray<AccessEmail> {
           addedBy: textOrNull(valueAt(entry, 'addedBy')),
           email,
           expiresAt: textOrNull(valueAt(entry, 'expiresAt')),
+          hasCalendarLink: valueAt(entry, 'hasCalendarLink') === true,
           id: textOrNull(valueAt(entry, 'id')) ?? '',
           isAdministrator: valueAt(entry, 'isAdministrator') === true,
           isOnline: valueAt(entry, 'isOnline') === true,
@@ -109,6 +117,7 @@ export type AccessEmail = {
   addedBy: string | null;
   email: string;
   expiresAt: string | null;
+  hasCalendarLink: boolean;
   id: string;
   isAdministrator: boolean;
   isOnline: boolean;
@@ -135,6 +144,7 @@ type TermAnswer = { expiresAt: string | null; failure: string | null };
 
 export type Visitor = {
   isAnswered: boolean;
+  isNew: boolean;
   linkedPersonId: string | null;
   sessionSeconds: number | null;
 };

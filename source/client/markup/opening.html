@@ -8,9 +8,14 @@
   tabindex="-1"
 >
   <div class="opening-glow" data-element="opening-glow"></div>
-  <canvas aria-hidden="true"></canvas>
+  <canvas aria-hidden="true" class="opening-canvas"></canvas>
   <div class="opening-mark" data-element="opening-mark" hidden>
-    <svg data-page-aria-label="{page.siteName}" role="img" viewBox="-72 10 944 1190">
+    <svg
+      class="opening-mark-drawing"
+      data-page-aria-label="{page.siteName}"
+      role="img"
+      viewBox="-72 10 944 1190"
+    >
       <defs>
         <mask
           height="500"
@@ -456,11 +461,14 @@
     <p class="opening-sentence" data-element="opening-sentence" data-text=""></p>
     <p class="opening-extra" data-element="opening-extra" data-text=""></p>
     <div class="opening-actions" data-element="opening-actions">
-      <button class="opening-share" data-element="opening-share" type="button">{page.share}</button
-      ><button class="opening-enter" data-element="opening-enter" type="button">
+      <button class="opening-button opening-share" data-element="opening-share" type="button">
+        {page.share}</button
+      ><button class="opening-button opening-enter" data-element="opening-enter" type="button">
         {page.showMyTree}
       </button>
     </div>
   </div>
-  <button class="opening-skip" data-element="opening-skip" type="button">{page.skip}</button>
+  <button class="opening-button opening-skip" data-element="opening-skip" type="button">
+    {page.skip}
+  </button>
 </div>

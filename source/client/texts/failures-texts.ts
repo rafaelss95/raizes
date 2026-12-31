@@ -1,0 +1,105 @@
+import { countedText } from '@rafaelss95/toolkit/counted-text';
+import type { ListedFailure } from '#source/client/site-failures/failures-client';
+import { WindowName } from '#source/client/app/open-windows';
+import { ViewId } from '#source/client/app/view-state';
+import { fullMomentText } from '#source/client/texts/moment-texts';
+import { pageCopy } from '#source/client/texts/page-texts';
+import { START_SCREEN } from '#source/infrastructure/wire-format';
+
+const LINE_SEPARATOR = '\n';
+const PART_SEPARATOR = ', ';
+const SERVER_PATH_START = '/';
+export const failuresTexts = {
+  copied: 'Detalhes copiados. Cole na conversa com o agente.',
+  copy: 'Copiar para o agente',
+  copyFailed: 'Não deu para copiar. Abra os detalhes e copie o texto.',
+  details: 'Detalhes para corrigir',
+  empty: 'Nenhum erro por aqui.',
+  emptyHint: 'Se algo quebrar no dispositivo de alguém, aparece aqui e no sino.',
+  note: 'Quem estava usando não fica guardado. Cada erro some um mês depois da última vez.',
+  remove: 'Já corrigi',
+  removed: 'Erro tirado da lista. Se voltar a acontecer, você recebe outro aviso.',
+  someDevice: 'Dispositivo não identificado',
+  title: pageCopy.failures,
+};
+const screenNames = new Map<string, string>([
+  [START_SCREEN, 'Não abriu'],
+  [ViewId.CANOPY, pageCopy.canopyView],
+  [ViewId.FAMILY, pageCopy.familyView],
+  [ViewId.FAN, pageCopy.fanView],
+  [ViewId.GENERATIONS, pageCopy.generationsView],
+  [ViewId.LINES, pageCopy.linesView],
+  [ViewId.MAP, pageCopy.mapView],
+  [WindowName.ACCESS, pageCopy.access],
+  [WindowName.APPEARANCE, pageCopy.appearance],
+  [WindowName.ARCHIVE, pageCopy.archive],
+  [WindowName.BACKUPS, pageCopy.backups],
+  [WindowName.BOOK, pageCopy.book],
+  [WindowName.CALENDAR, pageCopy.calendar],
+  [WindowName.CORRECTION, pageCopy.correction],
+  [WindowName.DATES, pageCopy.dates],
+  [WindowName.DISCOVERIES, pageCopy.discoveries],
+  [WindowName.DOCUMENT, 'Documento'],
+  [WindowName.EDIT, 'Editar ficha'],
+  [WindowName.EXPORT, pageCopy.exportTree],
+  [WindowName.FAILURES, failuresTexts.title],
+  [WindowName.FILTERS, pageCopy.filters],
+  [WindowName.HISTORY, pageCopy.treeHistory],
+  [WindowName.HYPOTHESIS, pageCopy.reviewHypothesis],
+  [WindowName.JOURNEY, pageCopy.journey],
+  [WindowName.KINSHIP, pageCopy.kinship],
+  [WindowName.NOTIFICATIONS, pageCopy.notifications],
+  [WindowName.OPENING, pageCopy.opening],
+  [WindowName.PEOPLE, pageCopy.people],
+  [WindowName.PHOTO, pageCopy.photo],
+  [WindowName.QUESTIONS, pageCopy.questions],
+  [WindowName.SEARCH, pageCopy.searchPerson],
+  [WindowName.SHARE, pageCopy.share],
+  [WindowName.STORIES, pageCopy.stories],
+  [WindowName.SUGGESTION, pageCopy.suggest],
+  [WindowName.SUGGESTIONS, pageCopy.suggestions],
+  [WindowName.TIMELINE, pageCopy.timeline],
+  [WindowName.TREE_3D, 'Árvore em três dimensões'],
+  [WindowName.VIEW_AS, pageCopy.viewAs],
+]);
+
+export function agentFailureText(failure: ListedFailure): string {
+  return [
+    'Corrija este erro do Raízes (repositório rafaelss95/raizes).',
+    ...failureLines(failure),
+    'As posições são do arquivo montado naquela versão. Monte a mesma versão para achar o trecho no código.',
+  ].join(LINE_SEPARATOR);
+}
+
+export function failureLines(failure: ListedFailure): ReadonlyArray<string> {
+  const { count, device, firstAt, message, name, places, screen, version } = failure;
+  const error = [name, message].filter((part) => part.length > 0).join(': ');
+  const lines = [
+    ['Erro', error],
+    ['Tela', screenText(screen)],
+    ['Onde no código', places.join(PART_SEPARATOR)],
+    ['Versão', version],
+    ['Dispositivo', device],
+    ['Primeira vez', fullMomentText(firstAt) ?? ''],
+    ['Vezes', String(count)],
+  ] as const;
+  return lines.flatMap(([label, text]) => (text.length === 0 ? [] : [`${label}: ${text}`]));
+}
+
+export function failureSummary({ count, device, screen }: ListedFailure, moment: string): string {
+  const times = countedText(count, 'vez', 'vezes');
+  const isServer = screen.startsWith(SERVER_PATH_START);
+  return [device || (isServer ? '' : failuresTexts.someDevice), times, moment]
+    .filter((part) => part.length > 0)
+    .join(PART_SEPARATOR);
+}
+
+export function removeLabel({ screen }: ListedFailure): string {
+  return `${failuresTexts.remove}: ${screenText(screen)}`;
+}
+
+export function screenText(screen: string): string {
+  return screen.startsWith(SERVER_PATH_START)
+    ? `Servidor (${screen})`
+    : (screenNames.get(screen) ?? pageCopy.siteName);
+}

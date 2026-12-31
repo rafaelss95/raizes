@@ -153,7 +153,7 @@ test('starts at the passage of the person whose sheet opened the document', asyn
   expect.assert(second != null);
   const lines = second.lines.map((line) => ({ ...line, text: 'Second [Rosa|grandmother]' }));
   await openPage({ ...sampleDocument, passages: [first, { ...second, lines, sheet: 0 }] });
-  pageAction('openDocument')('book', 'grandmother');
+  pageAction('openDocument')('book', { personId: 'grandmother' });
   const read = new Set<number>();
   for (let step = 0; step < 30; step += 1) {
     await passTime(200);

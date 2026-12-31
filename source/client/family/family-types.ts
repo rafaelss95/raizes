@@ -236,6 +236,7 @@ export type Person = {
   registry?: string;
   relationships: ReadonlyArray<Relationship>;
   researchIds?: ReadonlyArray<string>;
+  searchHint?: string;
   searchNames?: ReadonlyArray<string>;
   sex?: Sex;
   shortBirth: string;

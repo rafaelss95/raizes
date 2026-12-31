@@ -28,7 +28,7 @@ function openViewer(place: number, isMotionReduced = false): FakeElement | undef
 }
 
 function realPages(): ReadonlyArray<FakeElement> {
-  return controlsMatching('.page-viewer-real');
+  return controlsMatching('[data-large-page]');
 }
 
 function realTexts(): ReadonlyArray<string> {

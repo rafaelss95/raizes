@@ -3,6 +3,7 @@ import type { Point } from '#source/client/motion/curves';
 import { bezierPoints, ribbonPath } from '#source/client/motion/curves';
 import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { textScale } from '#source/client/page/text-scale';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { NOW } from '#source/client/scenes/timeline/timeline-rows';
 import { timelineTreeHtml } from '#source/client/scenes/timeline/timeline-tree';
@@ -35,8 +36,8 @@ export function drawTimeline(): void {
   const ground = treeHeight - 66;
   treeSpace.style.height = `${treeHeight + (isWide ? 40 : 60)}px`;
   const height = page.scrollHeight;
-  const axis = isWide ? width / 2 : NARROW_AXIS;
-  const lastYear = timelineYears().querySelector('.timeline-year:last-child h3');
+  const axis = isWide ? width / 2 : NARROW_AXIS * textScale();
+  const lastYear = timelineYears().querySelector('.timeline-year:last-child .year-label');
   const last = lastYear == null ? treeHeight : middleOf(lastYear, page).y;
   const points = rootPoints({ axis, ground, last, middle: width / 2, start: treeHeight + 34 });
   const facts = [...timelineYears().querySelectorAll<HTMLElement>('.fact')].map((fact) =>
@@ -49,7 +50,7 @@ export function drawTimeline(): void {
   root.setAttribute('width', String(width));
   root.setAttribute('height', String(height));
   root.innerHTML = `<clipPath id="until-the-end"><rect width="${width}" height="0"/></clipPath><g fill="${treeInks.limb}" opacity=".2">${drawing}</g><g clip-path="url(#until-the-end)" fill="${treeInks.limb}">${drawing}</g>${facts.map(({ mark }) => mark).join('')}`;
-  treeSpace.innerHTML = `<svg width="${width}" height="${treeHeight + 60}" aria-hidden="true">${timelineTreeHtml(width, ground, treeInks)}</svg>`;
+  treeSpace.innerHTML = `<svg class="timeline-tree-drawing" width="${width}" height="${treeHeight + 60}" aria-hidden="true">${timelineTreeHtml(width, ground, treeInks)}</svg>`;
   followTimeline();
 }
 
@@ -106,7 +107,7 @@ function factDrawing(fact: HTMLElement, axis: number, page: HTMLElement): FactDr
   const kind = Object.values(FactKind).find((name) => fact.classList.contains(name));
   const color = sideColors.get(fact.dataset.familySide ?? '') ?? 'var(--text)';
   return {
-    mark: `<g class="mark" data-top="${y.toFixed(0)}" transform="translate(${x.toFixed(1)} ${(y - 18).toFixed(1)})" style="color:${color}"><circle r="11" fill="var(--paper)"/><g fill="currentColor">${kind == null ? '' : factMarks[kind]}</g></g>`,
+    mark: `<g class="mark" data-top="${y.toFixed(0)}" transform="translate(${x.toFixed(1)} ${(y - 18).toFixed(1)})" style="color:${color}"><circle class="mark-ground" r="11" fill="var(--paper)"/><g class="mark-drawing" fill="currentColor">${kind == null ? '' : factMarks[kind]}</g></g>`,
     rootlet: `<path d="${ribbonPath(points, 4, 1.2)}"/>`,
   };
 }

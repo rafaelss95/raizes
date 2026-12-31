@@ -118,7 +118,7 @@ function answerClick(target: Element): void {
     renderPanel();
     pageAction('updateHighlight')();
   } else if (documentId != null) {
-    pageAction('openDocument')(documentId, viewState.selectedId ?? '');
+    pageAction('openDocument')(documentId, { personId: viewState.selectedId ?? '' });
   } else if (relativeId != null) {
     pageAction('openPerson')(relativeId);
   } else if (viewState.selectedId != null) {

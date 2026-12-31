@@ -29,7 +29,7 @@ export const confidenceTexts = {
     [
       'Os pais são prováveis.',
       asSentence(reason),
-      missing.length === 0 ? [] : `Falta: ${asSentence(missing)}`,
+      missing.length === 0 ? [] : `Falta ${asSentence(missing)}`,
     ]
       .flat()
       .join(' '),

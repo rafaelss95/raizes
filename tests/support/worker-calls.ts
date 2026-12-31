@@ -38,6 +38,7 @@ export function environmentFor(store: MemoryStore, email: string): Environment {
     ADMIN_TOKEN: ADMINISTRATOR_TOKEN,
     ASSETS: { fetch: () => Promise.resolve(new Response(SITE_FILE_TEXT)) },
     AUTHENTICATION_MODE: 'development',
+    ...(store.bucket != null && { BACKUPS: store.bucket }),
     DEVELOPMENT_EMAIL: email,
     SUGESTOES: store,
   };

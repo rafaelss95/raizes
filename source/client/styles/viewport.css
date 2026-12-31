@@ -47,7 +47,7 @@
   }
 
   @media (--phone) {
-    --stage-height: calc(100dvh - 7.875rem - env(safe-area-inset-top) - max(var(--space-16), env(safe-area-inset-bottom)));
+    --stage-height: calc(100dvh - 7.875rem - var(--second-views-row, 0rem) - env(safe-area-inset-top) - max(var(--space-16), env(safe-area-inset-bottom)));
   }
 }
 
@@ -88,14 +88,14 @@
   transform-origin: 0 0;
 }
 
-.world > svg {
+.world-drawing {
   left: 0;
   overflow: visible;
   position: absolute;
   top: 0;
 }
 
-.world > svg path {
+.world-drawing [data-stroke] {
   @media (prefers-reduced-motion: no-preference) {
     transition: opacity var(--duration-220) ease;
   }

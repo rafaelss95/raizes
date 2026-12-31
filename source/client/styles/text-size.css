@@ -1,0 +1,110 @@
+:not([data-text-size='normal']):root {
+  --second-views-row: 1.875rem;
+}
+
+:not([data-text-size='normal']):root .archive-tools .start-search {
+  @media (--phone) {
+    flex: 0 0 100%;
+  }
+}
+
+:not([data-text-size='normal']):root .controls {
+  @media (--phone) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+:not([data-text-size='normal']):root .fact-text .fact-detail-part:not(:last-child) {
+  white-space: normal;
+}
+
+:not([data-text-size='normal']):root .fact-text,
+:not([data-text-size='normal']):root .memory,
+:not([data-text-size='normal']):root .who {
+  overflow-wrap: anywhere;
+}
+
+:not([data-text-size='normal']):root .header-actions {
+  @media (--phone) {
+    gap: var(--space-4);
+  }
+}
+
+:not([data-text-size='normal']):root .map-choice {
+  @media (--phone) {
+    font-size: min(var(--font-size-12-5), 3.6vw);
+    padding: 0;
+  }
+}
+
+:not([data-text-size='normal']):root .multiselect-button,
+:not([data-text-size='normal']):root .select-button {
+  height: auto;
+  padding-block: var(--space-6);
+  white-space: normal;
+}
+
+:not([data-text-size='normal']):root .people-filters .select-button {
+  min-height: 2.75rem;
+}
+
+:not([data-text-size='normal']):root .person {
+  @media (--phone) {
+    gap: var(--space-6);
+  }
+}
+
+:not([data-text-size='normal']):root .person .monogram {
+  @media (--phone) {
+    height: 2rem;
+    width: 2rem;
+  }
+}
+
+:not([data-text-size='normal']):root .person-name {
+  @media (--phone) {
+    font-size: min(var(--font-size-16), 5vw);
+  }
+}
+
+:not([data-text-size='normal']):root .start-search::placeholder {
+  font-size: min(var(--font-size-16), 4.4vw);
+}
+
+:not([data-text-size='normal']):root .suggestion-tabs button {
+  @media (--phone) {
+    font-size: min(var(--font-size-14), 4.3vw);
+    padding-inline: var(--space-2);
+  }
+}
+
+:not([data-text-size='normal']):root .view-button {
+  @media (--phone) {
+    flex-direction: row;
+    gap: var(--space-6);
+    min-height: 2.375rem;
+  }
+}
+
+:not([data-text-size='normal']):root .views {
+  @media (--phone) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+:not([data-text-size='normal']):root .views::before {
+  @media (--phone) {
+    bottom: auto;
+    height: calc((100% - 0.5rem) / 2);
+    transform: translate(calc(mod(var(--chosen-index, 0), 3) * (100% + 0.125rem)), calc(round(down, var(--chosen-index, 0) / 3, 1) * (100% + 0.125rem)));
+    width: calc((100% - 0.625rem) / 3);
+  }
+}
+
+:root[data-text-size='large'] {
+  font-size: min(115%, 5.55vw);
+}
+
+:root[data-text-size='largest'] {
+  font-size: min(130%, 5.55vw);
+}

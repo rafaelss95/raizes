@@ -6,6 +6,7 @@ import { kinshipLabel } from '#source/client/family/kinship';
 import { pathBetween } from '#source/client/family/kinship-path';
 import { firstName, nameWithSurname, shortPersonName } from '#source/client/family/names';
 import { byGender, isFemale } from '#source/client/family/relatives';
+import { withoutFamiliarNumber } from '#source/client/texts/generation-words';
 import {
   cousinExplanationText,
   kinshipCopyText,
@@ -53,7 +54,7 @@ export function copiedKinship(firstId: string, secondId: string): string {
 function personBetween(personId: string, rootId: string, id: string): PersonBetween {
   return {
     isFemale: isFemale(id),
-    kinship: (bloodKinship(rootId, id) ?? '').toLowerCase(),
+    kinship: withoutFamiliarNumber(bloodKinship(rootId, id) ?? '').toLowerCase(),
     name: isViewer(personId) ? null : shortPersonName(personOf(personId)),
   };
 }

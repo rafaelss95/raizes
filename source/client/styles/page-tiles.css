@@ -14,15 +14,15 @@
   }
 }
 
-.page-tile > canvas {
-  display: block;
-  height: 100%;
-  width: 100%;
-}
-
 .page-tile-cover {
   inset: 0;
   position: absolute;
+}
+
+.page-tile-sheet {
+  display: block;
+  height: 100%;
+  width: 100%;
 }
 
 .page-tile:active:not(:disabled) {
@@ -71,7 +71,18 @@
   }
 }
 
-.part-label i {
+.part-label-count {
+  font-size: var(--font-size-11);
+  opacity: 0.75;
+}
+
+.part-label-count,.part-label-name {
+  display: block;
+  translate: -50%;
+  width: max-content;
+}
+
+.part-label-line {
   background-color: var(--cream);
   height: 0.0625rem;
   left: -3.125rem;
@@ -85,19 +96,7 @@
   }
 }
 
-.part-label small {
-  font-size: var(--font-size-11);
-  opacity: 0.75;
-}
-
-.part-label small,
-.part-label span {
-  display: block;
-  translate: -50%;
-  width: max-content;
-}
-
-.part-label span {
+.part-label-name {
   padding-top: var(--space-5);
 }
 

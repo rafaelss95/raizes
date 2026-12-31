@@ -1,24 +1,30 @@
 import type { HtmlTagDescriptor, IndexHtmlTransformContext, Plugin } from 'vite';
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import type { Family } from '#source/client/family/family-types';
+import { calendarFamilyFile } from '#source/client/calendar/calendar-family-file';
 import { accessRulesFile } from '#source/client/family/access-rules-file';
 import { lockedDocument } from '#source/client/family/locked-document';
 import { memberFamily } from '#source/client/family/reserved-documents';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { treeNewsFile } from '#source/client/guest/tree-news-file';
 import { APP_START } from '#source/client/page/app-start';
+import { FAILURE_START } from '#source/client/page/failure-start';
 import { pageHtml } from '#source/client/page/page-html';
 import { pageJson } from '#source/client/page/page-json';
+import { TEXT_SIZE_START } from '#source/client/page/text-size-start';
 import { THEME_START } from '#source/client/page/theme-start';
 import { MANIFEST_FILE, webManifest } from '#source/client/page/web-manifest';
 import { placeholderPage } from '#source/client/placeholder-page';
 import { familyFromFile } from '#source/family-file/computed-family';
 import {
   ACCESS_RULES_FILE,
+  CALENDAR_FAMILY_FILE,
   documentTextsFile,
+  SITE_VERSION_FILE,
   TREE_NEWS_FILE,
 } from '#source/infrastructure/access-rules';
 
@@ -30,6 +36,7 @@ const HOME_ICON_PATH = '/icons/apple-touch-icon.png';
 const MARKUP_FOLDER = join(CLIENT_FOLDER, 'markup');
 const BACKGROUND_PATTERN = /--background: (?<color>#\w+);/u;
 const PAGE = join(CLIENT_FOLDER, 'index.html');
+const VERSION_MARK = 'site-version';
 const START_FILE = join(CLIENT_FOLDER, 'main.ts');
 const PAGE_PATTERN = /\.(?:css|html)$/u;
 const firstScreenGroup = {
@@ -52,7 +59,7 @@ export default defineConfig({
   },
   css: { lightningcss: { drafts: { customMedia: true } }, transformer: 'lightningcss' },
   logLevel: 'warn',
-  plugins: [familyPage(), treeNewsPlugin(), accessRulesPlugin()],
+  plugins: [familyPage(), siteVersionPlugin(), treeNewsPlugin(), accessRulesPlugin()],
   resolve: {
     alias: [
       { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
@@ -87,6 +94,11 @@ function accessRulesPlugin(): Plugin {
         source: accessRulesFile(family),
         type: 'asset',
       });
+      this.emitFile({
+        fileName: CALENDAR_FAMILY_FILE,
+        source: calendarFamilyFile(family),
+        type: 'asset',
+      });
       for (const document of family.documents) {
         const texts = { locked: pageJson(lockedDocument(document)), open: pageJson(document) };
         this.emitFile({
@@ -108,6 +120,20 @@ function treeNewsPlugin(): Plugin {
       this.emitFile({ fileName: TREE_NEWS_FILE, source, type: 'asset' });
     },
     name: 'tree-news',
+  };
+}
+
+function siteVersion(): string {
+  const { WORKERS_CI_COMMIT_SHA: commit } = process.env;
+  return commit ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+}
+
+function siteVersionPlugin(): Plugin {
+  return {
+    generateBundle(): void {
+      this.emitFile({ fileName: SITE_VERSION_FILE, source: siteVersion(), type: 'asset' });
+    },
+    name: 'site-version',
   };
 }
 
@@ -133,10 +159,14 @@ function filledPage(
       readFileSync(PAGE, 'utf8'),
       new Map(markup),
       filename === GUEST_PAGE ? guestFamily(family) : memberFamily(family),
-    ).replace(HOME_ICON_PATH, `data:image/png;base64,${homeIcon}`),
+    )
+      .replace(HOME_ICON_PATH, `data:image/png;base64,${homeIcon}`)
+      .replace(VERSION_MARK, siteVersion()),
     tags: [
       { children: THEME_START, injectTo: 'head', tag: 'script' },
+      { children: TEXT_SIZE_START, injectTo: 'head', tag: 'script' },
       { children: APP_START, injectTo: 'head', tag: 'script' },
+      { children: FAILURE_START, injectTo: 'head', tag: 'script' },
     ],
   };
 }

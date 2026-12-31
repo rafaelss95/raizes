@@ -4,6 +4,7 @@ import { documentRecordProblems } from '#source/checks/document-record-rules';
 import { sourceProblems } from '#source/checks/source-rules';
 import { Proof } from '#source/client/family/family-types';
 import { unknownTokens } from '#source/client/family/person-tokens';
+import { plainHtml } from '#source/client/page/plain-html';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { notesTexts } from '#source/client/texts/notes-texts';
 
@@ -27,6 +28,7 @@ export function familyProblems(family: Family): ReadonlyArray<string> {
   return [
     unknown,
     unexplained,
+    labeledTexts(family),
     discoveryProblems(family),
     documentRecordProblems(family),
     sourceProblems(family),
@@ -59,6 +61,34 @@ function hasUnexplainedSibling({ notes, siblingProof }: Person): boolean {
 function firstWord(text: string): string {
   const [word = ''] = text.split(' ');
   return word;
+}
+
+function labeledTexts({
+  discoveries = [],
+  documents,
+  hypotheses,
+  people,
+}: Family): ReadonlyArray<string> {
+  const texts = {
+    discovery: discoveries.map(({ account = '', text, warning = '' }) => [account, text, warning]),
+    document: documents.map(({ modernText }) => [modernText]),
+    hypothesis: hypotheses.map(({ bodyHtml }) => [plainHtml(bodyHtml)]),
+    person: people.map(({ notes, places = [], relationships, searchHint = '' }) =>
+      [
+        notes,
+        places.map(({ reason = '' }) => reason),
+        relationships.map(({ note = '' }) => note),
+        searchHint,
+      ].flat(),
+    ),
+  };
+  return Object.entries(texts).flatMap(([subject, all]) =>
+    all.flatMap((written, index) =>
+      written.some((text) => notesTexts.hasLabel(text))
+        ? [`The ${subject} ${String(index + 1)} of the family data has a text with a label`]
+        : [],
+    ),
+  );
 }
 
 function repeatsKinship({ notes }: Person, givenNames: ReadonlySet<string>): boolean {

@@ -1,9 +1,8 @@
 import { expect, test } from 'vitest';
 import type { ControlElement } from '#tests/client/controls/fakes/control-element';
 import { openedWindow, openWindows, WindowName } from '#source/client/app/open-windows';
-import { controlsCopy } from '#source/client/texts/controls-texts';
+import { searchTexts } from '#source/client/texts/search-texts';
 import {
-  controlMatching,
   controlOf,
   controlsMatching,
   fireOnWindow,
@@ -58,7 +57,7 @@ test('says when nobody is found and opens no one', () => {
   controlOf('search-trigger').click();
   typeSearch('nobody');
   expect(foundPeople()).toHaveLength(0);
-  expect(controlOf('search-results').innerHTML).toContain(controlsCopy.emptySearch);
+  expect(controlOf('search-results').innerHTML).toContain(searchTexts.empty);
   for (const key of ['ArrowDown', 'ArrowUp', 'Enter']) {
     field().fire('keydown', { key });
   }
@@ -121,7 +120,7 @@ test('leaves the shortcut alone in a field or under another window', () => {
 test('publishes where the header ends', () => {
   startSampleControls();
   expect(pageRoot().style['--header-bottom']).toBe('0px');
-  Object.assign(controlMatching('header'), { bounds: { bottom: 63.6 } });
+  Object.assign(controlOf('page-header'), { bounds: { bottom: 63.6 } });
   fireOnWindow('resize');
   expect(pageRoot().style['--header-bottom']).toBe('64px');
 });

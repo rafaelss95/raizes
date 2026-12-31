@@ -4,8 +4,6 @@ import { listedText } from '#source/client/texts/stories-texts';
 
 export const controlsCopy = {
   allBranches: 'Todos',
-  emptySearch: 'Nenhuma pessoa encontrada',
-  emptySearchHint: 'Tente outro nome ou sobrenome.',
   filters: 'Filtros',
   nobodyFound: 'Nenhuma pessoa encontrada.',
   personSearch: 'Buscar pessoa',
@@ -14,12 +12,6 @@ export const controlsCopy = {
 };
 export const fullScreenCopy = { enter: 'Tela cheia', leave: 'Sair da tela cheia' };
 export const menuCopy = { close: 'Fechar menu', open: 'Menu' };
-export const themeCopy = {
-  changeToDark: 'Mudar para tema escuro',
-  changeToLight: 'Mudar para tema claro',
-  dark: 'Tema escuro',
-  light: 'Tema claro',
-};
 
 export function activeFiltersText(filterCount: number): string {
   if (filterCount === 0) {

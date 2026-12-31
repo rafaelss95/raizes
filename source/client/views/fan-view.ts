@@ -10,6 +10,7 @@ import {
 import { treeArea } from '#source/client/controls/drawer-space';
 import { worldElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
+import { inRem, textScale } from '#source/client/page/text-scale';
 import { fanSvg } from '#source/client/tree/fan/fan-drawing';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { applyViewTransform, setFanFrame } from '#source/client/tree/viewport';
@@ -38,7 +39,7 @@ export function frameFan(): void {
   viewTransform.x = isUpright ? 0 : (width - worldWidth) * HALF;
   viewTransform.y = isUpright
     ? (height - worldHeight) * HALF
-    : Math.max(TOP_PIXELS, (height - FAMILIES_PIXELS - worldHeight) * HALF);
+    : Math.max(TOP_PIXELS, (height - FAMILIES_PIXELS * textScale() - worldHeight) * HALF);
   applyViewTransform(true);
 }
 
@@ -53,7 +54,7 @@ export function highlightFanFamilies(): void {
     const isLit = isEveryone || ids.some((id) => id != null && litIds.includes(id));
     slice.classList.toggle('dimmed', !isLit || !isSliceInConfirmation(slice));
   }
-  for (const button of familiesElement().querySelectorAll('button')) {
+  for (const button of familiesElement().querySelectorAll<HTMLElement>('.fan-family')) {
     const { grandparent } = button.dataset;
     const isPressed = grandparent != null && litIds.includes(grandparent);
     button.setAttribute('aria-pressed', String(isPressed));
@@ -88,7 +89,7 @@ export function renderFan(shouldRefit: boolean): void {
 export function startFanView(): void {
   setFanFrame(frameFan);
   familiesElement().addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+    const button = target instanceof Element ? target.closest<HTMLElement>('.fan-family') : null;
     const grandparent = button?.dataset.grandparent;
     if (grandparent == null) {
       return;
@@ -104,8 +105,8 @@ export function startFanView(): void {
 function drawFan(layout: FanLayout): void {
   const world = worldElement();
   world.classList.remove(...treeClasses);
-  world.style.width = `${layout.worldWidth}px`;
-  world.style.height = `${layout.worldHeight}px`;
+  world.style.width = inRem(layout.worldWidth);
+  world.style.height = inRem(layout.worldHeight);
   world.innerHTML = fanSvg(layout);
   familiesElement().innerHTML = fanFamiliesHtml(layout.grandparents);
 }
