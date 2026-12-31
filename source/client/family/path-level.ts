@@ -69,7 +69,7 @@ function readLevels(startId: string): ReadonlyMap<string, LinkLevel> {
 
 function relativesOf(id: string): ReadonlyArray<Relative> {
   return [
-    partnerIds(id).map((partnerId) => ({ id: partnerId, level: LinkLevel.DOCUMENT })),
+    partnerIds(id).map((partnerId) => ({ id: partnerId, level: unionLevel(id, partnerId) })),
     parentIds(id).map((parentId) => ({
       id: parentId,
       level: linkLevel({ childId: id, parentId }),
@@ -112,6 +112,19 @@ function spreadLevel(levels: Map<string, LinkLevel>, limit: LinkLevel): void {
       levels.set(relative.id, weakestOf([level, relative.level]));
     }
   }
+}
+
+function unionLevel(id: string, partnerId: string): LinkLevel {
+  const person = findPerson(id);
+  const partner = findPerson(partnerId);
+  const isOnlyUnion = person?.relationships.length === 1;
+  const marriageProof = partner?.marriageProof ?? (isOnlyUnion ? person.marriageProof : null);
+  if (marriageProof != null) {
+    return levelOf(marriageProof);
+  }
+  return partner == null || levelOf(partner.proof) === LinkLevel.DOCUMENT
+    ? LinkLevel.DOCUMENT
+    : LinkLevel.FAMILY;
 }
 
 function weakestOf(levels: ReadonlyArray<LinkLevel>): LinkLevel {

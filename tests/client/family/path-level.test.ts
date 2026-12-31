@@ -8,6 +8,7 @@ import { isUnproven, pathLevel } from '#source/client/family/path-level';
 import { familyWith } from '#tests/support/linked-family';
 
 const proven = { proof: Proof.ORIGINAL };
+const unproven = { proof: Proof.PROBABLE };
 
 function showFamily(changes: Readonly<Record<string, Partial<Person>>> = {}): void {
   setFamily(familyWith({ child: proven, father: proven, half: proven, ...changes }));
@@ -40,9 +41,49 @@ test('goes down to the relatives of an ancestor', () => {
   expect(pathLevel('half')).toBe(LinkLevel.PROBABLE);
 });
 
-test('gives who married into the family the level of the partner', () => {
+test('keeps by document the parent that a child proves', () => {
+  showFamily({ stepmother: { proof: Proof.FAMILY } });
   expect(pathLevel('stepmother')).toBe(LinkLevel.DOCUMENT);
-  showFamily({ child: { proof: Proof.FAMILY } });
+});
+
+test('gives who married into the family the level of the partner', () => {
+  showFamily({ stepmother: proven });
+  expect(pathLevel('stepmother')).toBe(LinkLevel.DOCUMENT);
+  showFamily({ child: { proof: Proof.FAMILY }, stepmother: proven });
+  expect(pathLevel('stepmother')).toBe(LinkLevel.FAMILY);
+});
+
+test('takes the proof of the marriage when it is weaker than the partner', () => {
+  showFamily({
+    half: unproven,
+    stepmother: { marriageProof: Proof.FAMILY, proof: Proof.ORIGINAL },
+  });
+  expect(pathLevel('stepmother')).toBe(LinkLevel.FAMILY);
+  showFamily({
+    half: unproven,
+    stepmother: { marriageProof: Proof.ORIGINAL, proof: Proof.FAMILY },
+  });
+  expect(pathLevel('stepmother')).toBe(LinkLevel.DOCUMENT);
+});
+
+test.each([Proof.FAMILY, Proof.PROBABLE])(
+  'takes a union without a record as told by the family, from the %s proof of the partner',
+  (proof) => {
+    showFamily({ half: unproven, stepmother: { proof } });
+    expect(pathLevel('stepmother')).toBe(LinkLevel.FAMILY);
+  },
+);
+
+test('reads the marriage that only the partner tells, when it is the only one', () => {
+  const told = { marriageProof: Proof.ORIGINAL };
+  const aunt = { ...told, siblingProof: Proof.ORIGINAL };
+  showFamily({ aunt, companion: { proof: Proof.FAMILY } });
+  expect(pathLevel('companion')).toBe(LinkLevel.DOCUMENT);
+  showFamily({
+    father: { ...proven, ...told },
+    half: unproven,
+    stepmother: { proof: Proof.FAMILY },
+  });
   expect(pathLevel('stepmother')).toBe(LinkLevel.FAMILY);
 });
 
