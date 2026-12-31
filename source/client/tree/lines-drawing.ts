@@ -2,9 +2,9 @@ import type { CanopyLayout, PlacedPerson, Union, Vacancy } from '#source/client/
 import type { LineInks } from '#source/client/tree/tree-ink';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { parentIds } from '#source/client/family/relatives';
-import { unionEnds } from '#source/client/tree/canopy-drawing';
-import { cardSize, isMiniLevel } from '#source/client/tree/canopy-measures';
+import { avatarCenterY, isMiniLevel } from '#source/client/tree/canopy-measures';
 import { ItemKind, PersonRole } from '#source/client/tree/canopy-types';
+import { coupleOf } from '#source/client/tree/couples';
 import { lineInks } from '#source/client/tree/tree-ink';
 
 export function linesDrawingHtml(layout: CanopyLayout): string {
@@ -32,15 +32,11 @@ export function linesDrawingHtml(layout: CanopyLayout): string {
   return [boxes, toParents, toOthers, unions].flat().join('');
 }
 
-function centerY({ level, y }: Avatar): number {
-  return y + (isMiniLevel(level) ? 20 : 32);
-}
-
 function isBetween(
   { boxes, placedPeople }: CanopyLayout,
   [first, second]: readonly [Avatar, Avatar],
 ): boolean {
-  const y = centerY(first);
+  const y = avatarCenterY(first);
   return [placedPeople, boxes].flat().some((item) => {
     const isInBand = item.y < y + 60 && item.y + item.height > y;
     const isInside = item.x > first.x && item.x < second.x;
@@ -55,7 +51,7 @@ function parentLinesHtml(
   inks: LineInks,
 ): string | null {
   const { id, x } = child;
-  const top = centerY(child) - radiusOf(child);
+  const top = avatarCenterY(child) - radiusOf(child);
   const known = parentIds(id).flatMap((parent) => placedById.get(parent) ?? []);
   const missing = layout.vacancies.filter((vacancy) => vacancy.childId === id);
   const [first, second] = [known, missing].flat().toSorted((one, other) => one.x - other.x);
@@ -69,7 +65,7 @@ function parentLinesHtml(
       inks,
     );
   }
-  const y = centerY(first);
+  const y = avatarCenterY(first);
   const middle = (first.x + second.x) / 2;
   const corner = `V ${child.y - 40} H ${x} V ${top}`;
   const end = Math.abs(middle - x) < 1 ? `V ${top}` : corner;
@@ -115,15 +111,13 @@ function unionHtml(
   placedById: ReadonlyMap<string, PlacedPerson>,
   { line: color }: LineInks,
 ): string | null {
-  const ends = unionEnds(union, placedById);
-  if (ends == null) {
+  const couple = coupleOf(union, placedById);
+  if (couple == null) {
     return null;
   }
-  const [first, second] = ends;
+  const { first, second } = couple;
   const dashes = union.isPartnership ? ' stroke-dasharray="3 4"' : '';
-  return second.x - first.x < cardSize.width + 40
-    ? `<path data-spouse="${Math.abs(first.level)}" d="M ${first.x + radiusOf(first)} ${centerY(first)} H ${second.x - radiusOf(second)}" stroke="${color}" stroke-width="2"${dashes}/>`
-    : null;
+  return `<path data-spouse="${Math.abs(first.level)}" d="M ${first.x + radiusOf(first)} ${avatarCenterY(first)} H ${second.x - radiusOf(second)}" stroke="${color}" stroke-width="2"${dashes}/>`;
 }
 
 type Avatar = PlacedPerson | Vacancy;

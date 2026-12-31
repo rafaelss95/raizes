@@ -11,6 +11,7 @@ import type {
 import { viewState } from '#source/client/app/view-state';
 import {
   areCompanions,
+  childIds,
   parentIds,
   partnerIds,
   siblingsWithoutParents,
@@ -99,6 +100,10 @@ function hasFoliage(
   return !isBelow && !(role === PersonRole.PARTNER && isBesideRoot);
 }
 
+function otherParents(id: string): ReadonlyArray<string> {
+  return childIds(id).flatMap((child) => parentIds(child).filter((parent) => parent !== id));
+}
+
 function setSides(
   scope: PlacedScope,
   placedPeople: ReadonlyArray<PlacedPerson>,
@@ -149,7 +154,7 @@ function unionsOf(
   placedById: ReadonlyMap<string, PlacedPerson>,
 ): ReadonlyArray<Union> {
   return placedPeople.flatMap(({ id }) =>
-    partnerIds(id).flatMap((partner) => {
+    [...new Set([partnerIds(id), otherParents(id)].flat())].flatMap((partner) => {
       const [firstId] = [id, partner].toSorted();
       const isPartnership = areCompanions(id, partner);
       return placedById.has(partner) && firstId === id
