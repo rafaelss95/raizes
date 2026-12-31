@@ -1,9 +1,11 @@
 import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { build } from 'vite';
 import { BUILT_FOLDER, FAMILY_FILE } from '#scripts/site-folders';
 import { familyProblems } from '#source/checks/family-rules';
 import { guestProblems } from '#source/checks/guest-rules';
 import { reportProblems } from '#source/checks/report';
+import { curlyQuoteProblems } from '#source/checks/repository-rules';
 import { siteFiles } from '#source/checks/site-files';
 import {
   lockedFileProblems,
@@ -19,6 +21,7 @@ const family = existsSync(FAMILY_FILE) ? familyOrNull(readFileSync(FAMILY_FILE, 
 await build({ configFile: 'vite.config.ts' });
 const builtFiles = siteFiles(BUILT_FOLDER);
 const problems = [
+  curlyQuoteProblems(siteFiles(dirname(FAMILY_FILE))),
   placeholderProblems(family != null, process.env[PLACEHOLDER_VARIABLE] === PLACEHOLDER_ALLOWED),
   lockedFileProblems(builtFiles),
   siteProblems(builtFiles),

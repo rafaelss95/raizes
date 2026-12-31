@@ -1,4 +1,5 @@
 import type { Family, Person } from '#source/client/family/family-types';
+import { discoveryProblems } from '#source/checks/discovery-rules';
 import { Proof } from '#source/client/family/family-types';
 import { unknownTokens } from '#source/client/family/person-tokens';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
@@ -16,7 +17,7 @@ export function familyProblems(family: Family): ReadonlyArray<string> {
       hasUnexplainedPlace(person) ? `${place} has a probable place without a reason` : [],
     ].flat();
   });
-  return [unknown, unexplained].flat();
+  return [unknown, unexplained, discoveryProblems(family)].flat();
 }
 
 function hasStrangeParent({ familyParent, father, mother }: Person): boolean {

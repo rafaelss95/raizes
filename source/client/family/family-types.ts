@@ -1,3 +1,13 @@
+export enum DiscoveryTopic {
+  ABROAD = 'abroad',
+  CRIME = 'crime',
+  DISPUTE = 'dispute',
+  KIN = 'kin',
+  LIFE = 'life',
+  SLAVERY = 'slavery',
+  WORK = 'work',
+}
+
 export enum LifeFact {
   BAPTISM = 'baptism',
   BIRTH = 'birth',
@@ -20,6 +30,14 @@ export enum Proof {
   INDEXED = 'indexed',
   ORIGINAL = 'original',
   PROBABLE = 'probable',
+}
+
+export enum RecordName {
+  LONGEST_LIFE = 'longest-life',
+  MOST_MARRIAGES = 'most-marriages',
+  OLDEST_BIRTH = 'oldest-birth',
+  OLDEST_DOCUMENT = 'oldest-document',
+  YOUNGEST_MARRIAGE = 'youngest-marriage',
 }
 
 export enum RelationshipKind {
@@ -54,6 +72,18 @@ export type Branch = {
   side: FamilySide;
 };
 
+export type Discovery = {
+  account?: string;
+  documentIds: ReadonlyArray<string>;
+  id: string;
+  label: string;
+  personIds: ReadonlyArray<string>;
+  text: string;
+  title: string;
+  topic: DiscoveryTopic;
+  warning?: string;
+};
+
 export type DocumentLine = {
   box: readonly [number, number, number, number, number, number];
   names?: ReadonlyArray<DocumentName>;
@@ -77,6 +107,7 @@ export type Family = {
   branches: ReadonlyArray<Branch>;
   brandLabel: string;
   description: string;
+  discoveries?: ReadonlyArray<Discovery>;
   documents: ReadonlyArray<FamilyDocument>;
   hypotheses: ReadonlyArray<Hypothesis>;
   indexedRecordYear: string;
@@ -86,6 +117,7 @@ export type Family = {
   meetings: ReadonlyArray<Meeting>;
   people: ReadonlyArray<Person>;
   places: Readonly<Record<string, Place>>;
+  recordRemarks?: ReadonlyArray<RecordRemark>;
   reviewerName: string;
   sourceGroups: ReadonlyArray<SourceGroup>;
   sourceLinks: ReadonlyArray<SourceLink>;
@@ -212,6 +244,13 @@ export type Place = {
   records?: string;
   state?: string;
   toText?: string;
+};
+
+export type RecordRemark = {
+  record: RecordName;
+  subjectId: string;
+  text?: string;
+  warning?: string;
 };
 
 export type Relationship = RelationshipInTree | RelationshipOutsideTree;

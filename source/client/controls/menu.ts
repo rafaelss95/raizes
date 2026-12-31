@@ -35,6 +35,12 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'discoveries',
+    (): void => {
+      pageAction('openDiscoveries')();
+    },
+  ],
+  [
     'export',
     (): void => {
       pageAction('openExport')();

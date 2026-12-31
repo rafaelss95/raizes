@@ -2,6 +2,7 @@ import type {
   Family,
   FamilyDocument,
   Hypothesis,
+  Meeting,
   Mention,
   Origin,
   Person,
@@ -11,11 +12,16 @@ import type {
 import type { TextCheck } from '#source/client/guest/private-texts';
 import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
 import { knownPlace } from '#source/client/family/known-places';
+import { openDiscoveries } from '#source/client/guest/open-discoveries';
 import { openDocuments } from '#source/client/guest/open-documents';
-import { livingPeople, privateTextCheck, strangerCheck } from '#source/client/guest/private-texts';
+import {
+  EARLIEST_PRIVATE_GENERATION,
+  livingPeople,
+  privateTextCheck,
+  strangerCheck,
+} from '#source/client/guest/private-texts';
 
 const ANCHOR_PATTERN = /\s*<a [^>]*href="([^"]*)"[^>]*>[^<]*<\/a>/gu;
-const EARLIEST_PRIVATE_GENERATION = 3;
 const ASIDE_PATTERN = /\s*\([^()]*\)/gu;
 const FILE_PATTERN = /\/(?<id>doc-\d+)(?:-thumb)?\.webp$/u;
 const RECORD_PATTERN = /ark:\/61903\/[\w:-]+/u;
@@ -44,9 +50,7 @@ export function guestFamily(family: Family): Family {
           person.generation > EARLIEST_PRIVATE_GENERATION ? isPrivate : isPrivateStory,
         ),
   );
-  const meetings = family.meetings.filter(
-    ({ father, mother }) => !living.livingIds.has(father) && !living.livingIds.has(mother),
-  );
+  const meetings = openMeetings(family, living);
   const placeIds = [
     people.map(({ origin }) => origin?.placeId),
     meetings.map(({ placeId }) => placeId),
@@ -75,6 +79,7 @@ export function guestFamily(family: Family): Family {
     startPersonId: family.startPersonId,
     surnames: family.surnames,
     updateText: '',
+    ...openDiscoveries(family, documents, isPrivate),
   };
 }
 
@@ -277,6 +282,10 @@ function openRelationships(person: Person, isPrivate: TextCheck): Partial<Person
   return texts.some((text) => text != null && isPrivate(text))
     ? closedRelationships(person, new Set())
     : { relationships };
+}
+
+function openMeetings({ meetings }: Family, { livingIds }: LivingPeople): ReadonlyArray<Meeting> {
+  return meetings.filter(({ father, mother }) => !livingIds.has(father) && !livingIds.has(mother));
 }
 
 function openMentions({ mentions = [] }: Person, isPrivate: TextCheck): ReadonlyArray<Mention> {

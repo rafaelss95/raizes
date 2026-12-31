@@ -37,6 +37,7 @@ export type PageActions = {
   moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
   openBook: () => void;
   openDates: () => void;
+  openDiscoveries: (tab?: string) => void;
   openDocument: (id: string) => void;
   openEdit: (personId: string, suggestion?: FamilySuggestion | null) => void;
   openExport: () => void;

@@ -1,27 +1,19 @@
 import type { SiteFile } from '#source/checks/site-files';
 
 const ATTRIBUTE_PART_COUNT = 3;
-const EM_DASH_CODE_POINT = 0x20_14;
-const EM_DASH = String.fromCodePoint(EM_DASH_CODE_POINT);
+const CURLY_QUOTE_PATTERN = /[\u2018-\u201E]/u;
+const EM_DASH_PATTERN = /\u2014/u;
 const ENCRYPTED_FILTER = 'git-crypt';
 const SECRET_FILE_PATTERN =
   /(?:^|\/)(?:\.dev\.vars|\.env(?:\..+)?|[^/]+\.(?:key|key\.b64|p12|pem|pfx))$/u;
 const keyHeader = Buffer.from('\0GITCRYPTKEY', 'latin1');
 
+export function curlyQuoteProblems(files: ReadonlyArray<SiteFile>): ReadonlyArray<string> {
+  return linesWith(files, CURLY_QUOTE_PATTERN, 'uses a curly quote, write a straight one');
+}
+
 export function emDashProblems(files: ReadonlyArray<SiteFile>): ReadonlyArray<string> {
-  const problems: string[] = [];
-  for (const { content, path } of files) {
-    if (content.includes(0)) {
-      continue;
-    }
-    for (const [index, line] of content.toString('utf8').split('\n').entries()) {
-      if (!line.includes(EM_DASH)) {
-        continue;
-      }
-      problems.push(`${path}:${String(index + 1)} uses an em dash, write two sentences or a comma`);
-    }
-  }
-  return problems;
+  return linesWith(files, EM_DASH_PATTERN, 'uses an em dash, write two sentences or a comma');
 }
 
 export function secretFileProblems(files: ReadonlyArray<SiteFile>): ReadonlyArray<string> {
@@ -47,4 +39,24 @@ export function plainPaths(attributes: string): ReadonlyArray<string> {
     paths.push(path);
   }
   return paths;
+}
+
+function linesWith(
+  files: ReadonlyArray<SiteFile>,
+  pattern: RegExp,
+  problem: string,
+): ReadonlyArray<string> {
+  const problems: string[] = [];
+  for (const { content, path } of files) {
+    if (content.includes(0)) {
+      continue;
+    }
+    for (const [index, line] of content.toString('utf8').split('\n').entries()) {
+      if (!pattern.test(line)) {
+        continue;
+      }
+      problems.push(`${path}:${String(index + 1)} ${problem}`);
+    }
+  }
+  return problems;
 }

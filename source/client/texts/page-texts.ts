@@ -1,6 +1,7 @@
 import { LinkLevel } from '#source/client/family/link-level';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
+import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 import { storiesTexts } from '#source/client/texts/stories-texts';
 
@@ -53,8 +54,9 @@ export const pageCopy = {
   discardText:
     'Tem certeza que deseja descartar as alterações? As informações preenchidas ainda não foram enviadas e serão perdidas.',
   discardTitle: 'Descartar alterações',
+  discoveries: discoveriesTexts.title,
   documentPage: 'Página original do livro',
-  editPerson: 'Editar ficha',
+  editPerson: 'Editar',
   emailNews: 'Resumo por e-mail',
   emailNewsHint: 'Uma vez por semana, só quando há novidade.',
   emailNewsTest: 'Enviar um teste para mim',

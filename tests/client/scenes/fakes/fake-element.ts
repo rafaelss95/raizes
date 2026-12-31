@@ -75,6 +75,15 @@ export class FakeElement {
     return this.matches(selector) ? this : (this.parent?.closest(selector) ?? null);
   }
 
+  collectMatches(selector: string, found: FakeElement[]): void {
+    for (const child of this.children) {
+      if (child.matches(selector)) {
+        found.push(child);
+      }
+      child.collectMatches(selector, found);
+    }
+  }
+
   fire(type: string, details: Readonly<Record<string, unknown>> = {}): void {
     this.receive(type, {
       preventDefault: vi.fn<() => void>(),
@@ -110,15 +119,19 @@ export class FakeElement {
   }
 
   querySelector(selector: string): FakeElement | null {
-    const [first = null] = this.querySelectorAll(selector);
-    return first;
+    for (const child of this.children) {
+      const found = child.matches(selector) ? child : child.querySelector(selector);
+      if (found != null) {
+        return found;
+      }
+    }
+    return null;
   }
 
   querySelectorAll(selector: string): ReadonlyArray<FakeElement> {
-    return this.children.flatMap((child) => {
-      const inside = child.querySelectorAll(selector);
-      return child.matches(selector) ? [child, inside].flat() : inside;
-    });
+    const found: FakeElement[] = [];
+    this.collectMatches(selector, found);
+    return found;
   }
 
   receive(type: string, event: unknown): void {

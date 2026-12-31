@@ -17,7 +17,7 @@ The repository is public and its history is permanent. These rules come before a
 - No document of a living person enters the site or the repository unless that person asks for it, and then the numbers that identify them are covered in the picture. No identity document enters the site or the repository.
 - No key, token, password, `.env`, or `.dev.vars` is committed.
 - The site stays out of search engines. `_headers` sends `X-Robots-Tag: noindex, nofollow`, `robots.txt` disallows everything, and the page carries the same `robots` meta tag.
-- No text in the repository uses an em dash.
+- No text in the repository uses an em dash or a curly quote. The build refuses a curly quote in the encrypted data too.
 
 ## Structure
 
@@ -37,6 +37,6 @@ Import a project file through a `#` subpath declared in `package.json`. Do not u
 
 `pnpm run check` runs the checks of this repository, which are `check:repository` and the tests, and then `toolkit check`, which runs every check of the [toolkit](https://github.com/rafaelss95/toolkit), `toolkit encrypted` included. Run it before handing off a change.
 
-`pnpm run check:repository` fails when a tracked text file outside the encrypted paths has an em dash, when a tracked file looks like a key or an environment file, and when the site stops telling search engines to stay away.
+`pnpm run check:repository` fails when a tracked text file outside the encrypted paths has an em dash or a curly quote, when a tracked file looks like a key or an environment file, and when the site stops telling search engines to stay away.
 
 CI runs the same checks in parallel jobs, scans the Git history with gitleaks, builds the site, and checks that the title of the pull request is a Conventional Commit. The `all-checks` job fails when any other job fails or is canceled, and it is the one the `main` branch requires before a merge.

@@ -13,6 +13,7 @@ import { startContextMenu } from '#source/client/context-menu/context-menu';
 import { hideHelpTooltip } from '#source/client/controls/help-tooltips';
 import { startControls } from '#source/client/controls/start-controls';
 import { isScrollLocked } from '#source/client/dialogs/scroll-lock';
+import { startDiscoveries } from '#source/client/discoveries/discoveries-dialog';
 import { startExport } from '#source/client/export/export-dialog';
 import { startDates } from '#source/client/family-dates/dates-dialog';
 import { familyOrNull } from '#source/client/family/family-file';
@@ -178,6 +179,7 @@ function startFamilyWindows(): void {
   startBook();
   startExport();
   startQuestions();
+  startDiscoveries();
   startStories();
   if (!isGuest()) {
     startNotifications();

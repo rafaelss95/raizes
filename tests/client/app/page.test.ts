@@ -109,6 +109,7 @@ test.each([
   ['questions', 'questions-modal'],
   ['opening', 'opening'],
   ['archive', 'archive-modal'],
+  ['discoveries=cases', 'discoveries-modal'],
   ['stories=lago', 'stories-modal'],
   ['suggestion=aunt', 'suggestion-modal'],
   ['timeline', 'timeline'],
