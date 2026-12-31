@@ -168,6 +168,7 @@ The views that draw the tree with cards or lines share these parts. None of them
 - A flag on the card tells the state of birth in Brazil, or the country. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag.
 - A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend shows one flag, on its example card.
 - `source/client/tree/camera.ts` moves the tree. The zoom stretches what is already drawn, and the tree is drawn sharp again once the fingers stop. `leaf-merging.ts` joins the leaves of a large tree in a few paths, and only the limbs on the screen grow when every limb opens.
+- The places in the tree are written in `rem`, and the camera divides its zoom by the size of the text of the page, so a larger text keeps every card in proportion and only starts the tree closer.
 - The inks of the drawing are variables of `tokens.css`, so a change of theme draws nothing again, except the fan. Every transition waits while the theme changes.
 - A window that draws its list on every opening is emptied shortly after it closes, so a closed list does not slow the page. `closed-dialogs.ts` lists these windows. A window that keeps something between two openings, such as the finished book, never goes there.
 

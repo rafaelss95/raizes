@@ -54,7 +54,7 @@ test('draws the ancestors around the start person', () => {
     controlsMatching('[data-element="world"] .sector[data-id]').map(({ dataset }) => dataset.id),
   ).toContain('grandmother');
   expect(controlsMatching('[data-element="world"] [data-suggest="mother"]')).toHaveLength(PAIR);
-  expect(controlOf('world').style.width).toMatch(/px$/u);
+  expect(controlOf('world').style.width).toMatch(/rem$/u);
 });
 
 test('marks with an arc the probable parents', () => {

@@ -13,6 +13,7 @@ import { treeNewsFile } from '#source/client/guest/tree-news-file';
 import { APP_START } from '#source/client/page/app-start';
 import { pageHtml } from '#source/client/page/page-html';
 import { pageJson } from '#source/client/page/page-json';
+import { TEXT_SIZE_START } from '#source/client/page/text-size-start';
 import { THEME_START } from '#source/client/page/theme-start';
 import { MANIFEST_FILE, webManifest } from '#source/client/page/web-manifest';
 import { placeholderPage } from '#source/client/placeholder-page';
@@ -136,6 +137,7 @@ function filledPage(
     ).replace(HOME_ICON_PATH, `data:image/png;base64,${homeIcon}`),
     tags: [
       { children: THEME_START, injectTo: 'head', tag: 'script' },
+      { children: TEXT_SIZE_START, injectTo: 'head', tag: 'script' },
       { children: APP_START, injectTo: 'head', tag: 'script' },
     ],
   };
