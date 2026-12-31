@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import type { Family } from '#source/client/family/family-types';
 import { accessRulesFile } from '#source/client/family/access-rules-file';
-import { familyOrNull } from '#source/client/family/family-file';
 import { lockedDocument } from '#source/client/family/locked-document';
 import { memberFamily } from '#source/client/family/reserved-documents';
 import { guestFamily } from '#source/client/guest/guest-family';
@@ -16,6 +15,7 @@ import { pageJson } from '#source/client/page/page-json';
 import { THEME_START } from '#source/client/page/theme-start';
 import { MANIFEST_FILE, webManifest } from '#source/client/page/web-manifest';
 import { placeholderPage } from '#source/client/placeholder-page';
+import { familyFromFile } from '#source/family-file/computed-family';
 import {
   ACCESS_RULES_FILE,
   documentTextsFile,
@@ -112,7 +112,7 @@ function treeNewsPlugin(): Plugin {
 }
 
 function storedFamily(): Family | null {
-  return existsSync(FAMILY_FILE) ? familyOrNull(readFileSync(FAMILY_FILE, 'utf8')) : null;
+  return existsSync(FAMILY_FILE) ? familyFromFile(readFileSync(FAMILY_FILE, 'utf8')) : null;
 }
 
 function filledPage(

@@ -3,13 +3,14 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { FAMILY_FILE, PUBLIC_FOLDER } from '#scripts/site-folders';
 import { reportProblems } from '#source/checks/report';
-import { familyOrNull } from '#source/client/family/family-file';
+import { gedcomFile } from '#source/client/export/gedcom-file';
+import { setFamily } from '#source/client/family/family-store';
 import { copyToDrive } from '#source/drive-copy/drive-copy';
 import { driveCopyTexts } from '#source/drive-copy/drive-copy-texts';
 import { DriveReceiver } from '#source/drive-copy/drive-receiver';
 import { DriveRefusedError } from '#source/errors/drive-refused-error';
+import { familyFromFile } from '#source/family-file/computed-family';
 
-const TREE_FILE = 'data/tree.ged';
 const RECEIVER_ADDRESS = process.env.DRIVE_COPY_ADDRESS ?? '';
 
 function original(path: string): Buffer {
@@ -17,22 +18,24 @@ function original(path: string): Buffer {
 }
 
 async function copyProblems(): Promise<ReadonlyArray<string>> {
-  const family = familyOrNull(readFileSync(FAMILY_FILE, 'utf8'));
+  const family = familyFromFile(readFileSync(FAMILY_FILE, 'utf8'));
   if (family == null) {
     return ['The family file is missing or encrypted, so nothing went to Drive'];
   }
+  setFamily(family);
+  const now = new Date();
   const receiver = new DriveReceiver(RECEIVER_ADDRESS, fetch);
   try {
     const result = await copyToDrive(
       family,
       receiver,
       { jpeg: (path) => sharp(original(path)).jpeg({ quality: 90 }).toBuffer(), original },
-      new Date(),
+      now,
     );
     process.stdout.write(
       `Drive has ${result.documentCount} documents, ${result.sentCount} sent now, ${result.leftCount} no longer in the site\n`,
     );
-    await receiver.saveTree(driveCopyTexts.treeFile, readFileSync(TREE_FILE, 'utf8'));
+    await receiver.saveTree(driveCopyTexts.treeFile, gedcomFile(driveCopyTexts.treeFile, now));
     return [];
   } catch (error) {
     return [

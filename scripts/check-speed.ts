@@ -6,7 +6,7 @@ import { measuredRound } from '#scripts/speed-round';
 import { reportProblems } from '#source/checks/report';
 import { speedReport } from '#source/checks/speed-rules';
 import { StorageKey } from '#source/client/app/browser-storage';
-import { familyOrNull } from '#source/client/family/family-file';
+import { familyFromFile } from '#source/family-file/computed-family';
 
 const ADDRESS = 'http://raizes.test';
 const ROUND_COUNT = 3;
@@ -18,7 +18,7 @@ const phone = {
   isMobile: true,
   viewport: { height: 956, width: 440 },
 } as const;
-if (existsSync(FAMILY_FILE) && familyOrNull(readFileSync(FAMILY_FILE, 'utf8')) != null) {
+if (existsSync(FAMILY_FILE) && familyFromFile(readFileSync(FAMILY_FILE, 'utf8')) != null) {
   const { lines, problems } = speedReport(await measuredRounds());
   process.stdout.write(`${lines.join('\n')}\n`);
   process.exitCode = reportProblems(problems);

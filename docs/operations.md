@@ -38,7 +38,46 @@ The build fails, and leaves no `dist` behind, in these cases:
 - A file of the site is still encrypted, so no unreadable page is published.
 - `_headers`, `robots.txt`, or the page stops telling search engines to stay away.
 - `data/family.json` is missing or still encrypted. The build can then write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
+- `data/family.json` writes a field that the site computes, or has someone with no link to the rest of the tree.
 - The script or the style of the page, or the script of the book, passes its compressed size in `source/checks/size-rules.ts`.
+
+### What the site computes
+
+`data/family.json` holds only what someone read or decided. `source/family-file` computes the rest when the build reads the file, so a new person or document cannot leave it out of date:
+
+- Of a person: `children`, in the order of birth, `generation`, `isCollateral`, and the short dates of the card, `shortBirth` and `shortDeath`. A card shows the year of the baptism with `~` when nothing tells the birth, and only the year of a death that is `indexed` or `probable`.
+- Of a document: `thumbnail`, the small picture of the first sheet. Write it only for another picture.
+- Of a hypothesis: `badge`, and `branch` from its `personIds`. Write `branch` only when it has nobody.
+- Of a branch: `explanation`. Of a place: `fromText` and `inText`. Write these two only when the name takes an article.
+- Of the family: `brandLabel`, `description`, `reviewerName`, and `updateText`, which takes the day of the last item of `updates`.
+
+Siblings without a date of birth keep the order of the list of people. `source/checks/computed-field-rules.ts` refuses a file that writes a computed field.
+
+### What each document says
+
+`record` of a document in `data/family.json` keeps what the paper says, read once. `source/client/family/document-record.ts` has the fields:
+
+- `facts`: what happened, with the date and the place.
+- `people`: everyone the paper cites, with the role, the name as written, and the age, occupation, birthplace, residence, and marital status when the paper says them. `of` is the `id` of the cited person that the role is about: the father of the groom has the `id` of the groom.
+- `places`: the lines of the transcription that say it.
+- `unread`: what the paper has and nobody could read. Never fill it in.
+
+`match` is not on the paper. It says who we concluded the person is in the tree. A probable match needs a `reason`. Leave `match` out when nobody knows.
+
+`source/checks/document-record-rules.ts` refuses a name that is not on its lines, and people, places, or roles that do not exist. Guests do not receive `record`.
+
+`source/family-file/recorded-facts.ts` fills a person from the records that cite them, so nobody copies a paper by hand. What `data/family.json` writes always wins, one field at a time:
+
+- `birth`: around the year that the age gives, from the youngest age, and the birthplace when every paper agrees on it.
+- `death`: before the first paper that says that the person was already dead.
+- `factSources`: the documents that tell each fact.
+- `godparents`, and `godchildren` who are outside the tree.
+- `details`: the occupation, when nobody wrote one and `occupationNames` in `recorded-facts-texts.ts` has today's word for it.
+- `parentageProof`: `document`, when one paper names the person and both parents, and only the family told it before.
+
+A probable match, or a document that is only a clue, counts only when `factSources` of the person already names that document. The result is then `probable`. `people` of a document has everyone that its record matches for certain. Write there only who the paper is about without saying the name.
+
+The index in the Drive lists everyone each document cites, with the role, from the same records.
 
 ### Parts that load later
 
@@ -351,7 +390,7 @@ The site is the only place to edit, and a folder of Google Drive receives a copy
 - The name is the year, the word for a hypothesis when the document is only a clue, and the title. The parts of one inventory, whose identifiers differ only in the end such as `-image-03-a`, become one PDF.
 - Only a new or changed document is sent. A renamed one keeps its file and its link.
 - Nothing is deleted. A document that leaves the site stays in the folder, and the index no longer lists it.
-- The tree goes last, as the GEDCOM file `data/tree.ged`. An older deployment refuses it, and the workflow fails after the documents and the index are saved.
+- The tree goes last, as the GEDCOM file that the page exports, written from `data/family.json`. An older deployment refuses it, and the workflow fails after the documents and the index are saved.
 - The index and the tree are written again each time, so an edit made in Drive is lost.
 - What an administrator changes in the page does not reach the copy until it enters `data/family.json`.
 
