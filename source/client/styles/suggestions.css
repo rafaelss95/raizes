@@ -53,7 +53,8 @@
   white-space: pre-line;
 }
 
-.suggestion-event-time,.suggestion-time {
+.suggestion-event-time,
+.suggestion-time {
   color: var(--text-soft);
   font-size: var(--font-size-13);
 }

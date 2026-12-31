@@ -826,6 +826,46 @@
 <div
   aria-modal="true"
   class="family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
+  data-element="unlink-modal"
+  data-page-aria-label="{page.unlink}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <div class="marked-head">
+        <h2>{page.unlink}</h2>
+        <span data-admin-mark="badge"></span>
+      </div>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="dialog-body" data-element="unlink-body"></div>
+    <div data-element="unlink-foot"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
   data-element="backups-modal"
   data-page-aria-label="{page.backups}"
   hidden
@@ -1031,7 +1071,9 @@
           data-page-aria-label="{page.close}"
           type="button"
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
         </button>
       </div>
       <div class="page-viewer-strip" data-element="page-viewer-strip"></div>
@@ -1043,7 +1085,9 @@
           data-page-aria-label="{page.previousPage}"
           type="button"
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+          <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
         </button>
         <span class="page-viewer-place" data-element="page-viewer-place"></span>
         <button
@@ -1053,7 +1097,9 @@
           data-page-aria-label="{page.nextPage}"
           type="button"
         >
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+          <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
         </button>
       </div>
     </section>

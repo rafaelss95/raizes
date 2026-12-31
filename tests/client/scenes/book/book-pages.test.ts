@@ -124,7 +124,7 @@ test('writes the dates, the sheet, and the notes of who is alive', async () => {
   expect(text).toContain('02/03/2001, Porto');
   expect(text).toContain('05/06/1980, Porto');
   expect(text).toContain('Fabio saw it.');
-  expect(text).toContain(`(${kinshipCopy.formerSpouse.feminine.toLowerCase()})`);
+  expect(text).toContain(`(${kinshipCopy.formerSpouse.feminine})`);
 });
 
 test('keeps a child without a confirmed name out of the life line', () => {

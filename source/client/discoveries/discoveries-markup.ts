@@ -41,9 +41,11 @@ function shownTabs(): ReadonlyArray<DiscoveryTab> {
 function cardHtml(card: DiscoveryCard): string {
   const { label, text, title } = card;
   const html = [
-    label.length === 0 ? '' : `<em>${escapedHtml(label)}</em>`,
-    `<b>${escapedHtml(title)}</b>`,
-    text.length === 0 ? '' : `<small class="discovery-text">${escapedHtml(text)}</small>`,
+    label.length === 0 ? '' : `<em class="memory-lead">${escapedHtml(label)}</em>`,
+    `<b class="memory-title">${escapedHtml(title)}</b>`,
+    text.length === 0
+      ? ''
+      : `<small class="discovery-text memory-detail">${escapedHtml(text)}</small>`,
     warningsHtml(card),
     linksHtml(card),
   ];
@@ -98,7 +100,7 @@ function personLinksHtml(ids: ReadonlyArray<string>): string {
 
 function sectionHtml({ cards, title }: DiscoverySection): string {
   const html = cards.map((card) => cardHtml(card));
-  return `<section class="month"><h3>${escapedHtml(title)}</h3><div class="memories">${html.join('')}</div></section>`;
+  return `<section class="month"><h3 class="month-title">${escapedHtml(title)}</h3><div class="memories">${html.join('')}</div></section>`;
 }
 
 function sectionsHtml(sections: ReadonlyArray<DiscoverySection>): string {

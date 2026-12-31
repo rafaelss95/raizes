@@ -21,10 +21,10 @@ export function weekHtml(period: string, sections: ReadonlyArray<WeekSection>, n
 function rowHtml({ createdAt, detail, target, title }: WeekRow, now: Date): string {
   const time = shortMomentText(createdAt, now) ?? '';
   const notes = [detail, time].filter((note) => note.length > 0);
-  const texts = `<b>${escapedHtml(title)}</b>${notes.map((note) => `<small>${escapedHtml(note)}</small>`).join('')}`;
+  const texts = `<b class="week-row-title">${escapedHtml(title)}</b>${notes.map((note) => `<small class="week-row-detail">${escapedHtml(note)}</small>`).join('')}`;
   return target == null
-    ? `<li class="week-row">${texts}</li>`
-    : `<li><button class="week-row" data-target="${escapedHtml(target.name)}" data-target-value="${escapedHtml(target.value)}" type="button">${texts}</button></li>`;
+    ? `<li class="week-item week-row">${texts}</li>`
+    : `<li class="week-item"><button class="week-row" data-target="${escapedHtml(target.name)}" data-target-value="${escapedHtml(target.value)}" type="button">${texts}</button></li>`;
 }
 
 function rowsHtml(rows: ReadonlyArray<WeekRow>, now: Date): string {
@@ -41,8 +41,8 @@ function sectionHtml({ absence, rows, title }: WeekSection, now: Date): string {
   const more =
     others.length === 0
       ? ''
-      : `<details class="week-others"><summary>${otherRowsText(others.length)}</summary>${rowsHtml(others, now)}</details>`;
-  return `<section class="week-section"><h3>${title}${count}</h3>${content}${more}</section>`;
+      : `<details class="week-others"><summary class="week-others-toggle">${otherRowsText(others.length)}</summary>${rowsHtml(others, now)}</details>`;
+  return `<section class="week-section"><h3 class="week-title">${title}${count}</h3>${content}${more}</section>`;
 }
 
 export type WeekSection = { absence: string; rows: ReadonlyArray<WeekRow>; title: string };

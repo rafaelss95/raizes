@@ -30,6 +30,7 @@ const familyWindows = new Set([
   WindowName.PHOTO,
   WindowName.SUGGESTION,
   WindowName.SUGGESTIONS,
+  WindowName.UNLINK,
   WindowName.WEEK_SUMMARY,
 ]);
 const names = new Map<string, WindowName>([
@@ -62,6 +63,7 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.SUGGESTION, isOptionalPerson],
   [WindowName.SUGGESTIONS, isOptionalId],
   [WindowName.TREE_3D, isOptionalPerson],
+  [WindowName.UNLINK, isKnownPerson],
 ]);
 
 export function isFamilyWindow(name: WindowName): boolean {

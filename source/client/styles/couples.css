@@ -1,0 +1,33 @@
+.canopy.far:not(.lines) .union-rings:not(.mini) {
+  --rings-size: 2rem;
+}
+
+.couple-frame {
+  fill: color-mix(in srgb, var(--union-ink) 14%, var(--paper));
+  stroke: var(--union-ink);
+  stroke-width: 1.5;
+}
+
+.union-rings {
+  background-color: var(--paper);
+  border-radius: 50%;
+  color: var(--union-ink);
+  height: var(--rings-size, 1.5rem);
+  pointer-events: none;
+  position: absolute;
+  translate: -50% -50%;
+  width: var(--rings-size, 1.5rem);
+}
+
+.union-rings-drawing {
+  display: block;
+  fill: none;
+  height: 100%;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  width: 100%;
+}
+
+.union-rings.mini {
+  --rings-size: 0.875rem;
+}

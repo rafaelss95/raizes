@@ -3,7 +3,7 @@ import { monthNameOf } from '#source/client/texts/birthdays-texts';
 export const documentTitlePatterns = { baptism: /^Batismo/u, marriage: /^Casamento/u };
 export const timelineCopy = {
   approximateYear: 'Ano aproximado',
-  baptized: { feminine: 'foi batizada', masculine: 'foi batizado', neutral: 'foi batizado' },
+  baptized: { feminine: 'foi batizada', masculine: 'foi batizado', unknownSex: 'foi batizado' },
   married: 'se casaram',
   originalBook: 'Ver o livro original',
   sameDay: 'No mesmo dia',

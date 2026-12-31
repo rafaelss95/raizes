@@ -107,3 +107,11 @@ test('refuses the label in the account and in the warning of a discovery', () =>
   expect(discoveryProblems({ account: 'Padeiros: os dois irmãos' })).toStrictEqual(problems);
   expect(discoveryProblems({ warning: 'Provável: só um livro diz' })).toStrictEqual(problems);
 });
+
+test('refuses a person without a link to the start person', () => {
+  const family = familyWith({ aunt: { siblings: [] }, mother: { siblings: [] } });
+  expect(familyProblems(family)).toStrictEqual([
+    'Person 6 of the family data has no link to the start person',
+    'Person 7 of the family data has no link to the start person',
+  ]);
+});

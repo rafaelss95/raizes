@@ -14,7 +14,7 @@ import {
   markedHtml,
 } from '#source/client/corrections/correction-markup';
 import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
-import { confirmDiscard, rememberFormValues } from '#source/client/dialogs/discard-confirmation';
+import { rememberFormValues } from '#source/client/dialogs/discard-confirmation';
 import { closeSheet, isSheetOpen, listenToSheet, showSheet } from '#source/client/dialogs/sheet';
 import { documentText, hasSameLines, textPartOrNull } from '#source/client/family/document-text';
 import { family } from '#source/client/family/family-store';
@@ -31,6 +31,7 @@ import { formCopy } from '#source/client/texts/forms-texts';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { builtFamily } from '#source/client/tree-changes/changes-store';
 import { saveTreeChange } from '#source/client/tree-changes/edit-dialog';
+import { closeFormSheet } from '#source/client/tree-changes/editor-window';
 import { SuggestionKind, wireFields } from '#source/infrastructure/wire-format';
 
 const FORM = 'correction';
@@ -57,9 +58,7 @@ function close(): void {
 }
 
 function closeWithQuestion(): void {
-  if (isSheetOpen(sheet) && !confirmDiscard(FORM, close)) {
-    close();
-  }
+  closeFormSheet(sheet, FORM);
 }
 
 function documentIn(documents: ReadonlyArray<FamilyDocument>, id: string): FamilyDocument | null {

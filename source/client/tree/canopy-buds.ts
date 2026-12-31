@@ -13,14 +13,17 @@ import { treeCopy } from '#source/client/texts/tree-texts';
 import { siblingsBeside } from '#source/client/tree/ancestor-hosts';
 import { isDirectRole, isRootRole } from '#source/client/tree/canopy-items';
 import {
-  cardSize,
   groundHeight,
+  isLinesView,
   isMiniLevel,
   openGenerationCount,
 } from '#source/client/tree/canopy-measures';
 import { isLimbOpen, shownChildren, shownParents } from '#source/client/tree/canopy-scope';
 import { budKey } from '#source/client/tree/canopy-store';
 import { LimbKind, PersonRole } from '#source/client/tree/canopy-types';
+import { childrenStartX } from '#source/client/tree/couples';
+
+const GAP_BELOW_RINGS_IN_PIXELS = 31;
 
 export function canopyBuds(
   scope: PlacedScope,
@@ -82,14 +85,18 @@ function budAbove(scope: PlacedScope, { id, level, x, y }: PlacedPerson): Readon
 
 function budBelow(
   scope: PlacedScope,
-  { id, role, x, y }: PlacedPerson,
+  placed: PlacedPerson,
   placedById: ReadonlyMap<string, PlacedPerson>,
 ): ReadonlyArray<Bud> {
+  const { id, role, y } = placed;
   const children = shownChildren(scope, id);
-  if (!canShowChildren(role) || children.length === 0) {
+  const [firstChild] = children;
+  if (!canShowChildren(role) || firstChild == null) {
     return [];
   }
-  const offset = isRootRole(role) ? groundHeight() / 2 : 12;
+  const x = childrenStartX(placed, firstChild, placedById);
+  const gap = x === placed.x || isLinesView() ? 12 : GAP_BELOW_RINGS_IN_PIXELS;
+  const offset = isRootRole(role) ? groundHeight() / 2 : gap;
   return [
     {
       isMini: false,
@@ -102,7 +109,7 @@ function budBelow(
       ownerId: id,
       reach: relativesBelow(children),
       x,
-      y: y + cardSize.height + offset,
+      y: y + placed.height + offset,
     },
   ];
 }

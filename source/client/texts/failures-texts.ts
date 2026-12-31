@@ -59,6 +59,7 @@ const screenNames = new Map<string, string>([
   [WindowName.SUGGESTIONS, pageCopy.suggestions],
   [WindowName.TIMELINE, pageCopy.timeline],
   [WindowName.TREE_3D, 'Árvore em três dimensões'],
+  [WindowName.UNLINK, pageCopy.unlink],
   [WindowName.VIEW_AS, pageCopy.viewAs],
 ]);
 

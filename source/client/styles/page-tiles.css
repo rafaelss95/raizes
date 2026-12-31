@@ -76,7 +76,8 @@
   opacity: 0.75;
 }
 
-.part-label-count,.part-label-name {
+.part-label-count,
+.part-label-name {
   display: block;
   translate: -50%;
   width: max-content;

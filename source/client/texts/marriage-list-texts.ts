@@ -29,7 +29,7 @@ export function marriageText(marriage: WrittenMarriage): string {
   const born = [children, otherChildren].flat().filter((each) => each.length > 0);
   const told = born.length === 0 ? withoutChildrenText(isChildless) : born.join('; ');
   return [
-    `${name}${partnerWord == null ? '' : ` (${partnerWord.toLowerCase()})`}.`,
+    `${name}${partnerWord == null ? '' : ` (${partnerWord})`}.`,
     `${[written, ...untold].join(', ')}.`,
     end == null ? [] : endLine(end),
     note ?? [],

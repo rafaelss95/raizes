@@ -105,15 +105,15 @@
   --branch-play: running;
 }
 
+.document[data-picture='loading'] .document-canvas,
+.document[data-picture='waiting'] :is(.document-canvas, .document-wait) {
+  opacity: 0;
+}
+
 .document[data-picture='loading'] .document-wait {
   @media (prefers-reduced-motion: no-preference) {
     animation: picture-wait-enter var(--duration-300) ease;
   }
-}
-
-.document[data-picture='loading'] canvas,
-.document[data-picture='waiting'] :is(canvas, .document-wait) {
-  opacity: 0;
 }
 
 .document[data-picture='ready'] .document-wait {
@@ -122,7 +122,7 @@
   visibility: hidden;
 }
 
-.document[data-picture='ready'] :is(canvas, .document-wait) {
+.document[data-picture='ready'] :is(.document-canvas, .document-wait) {
   @media (prefers-reduced-motion: no-preference) {
     transition: opacity var(--duration-420) ease, visibility var(--duration-420);
   }

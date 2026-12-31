@@ -30,8 +30,10 @@ const views = [
 export function choiceHtml(familyDocument: FamilyDocument | null): string {
   const title = familyDocument?.title ?? compareTexts.choose;
   const note =
-    familyDocument == null ? '' : `<small>${escapedHtml(ownerAndYear(familyDocument))}</small>`;
-  return `<span><b>${escapedHtml(title)}</b>${note}</span>${iconHtml(CHANGE_SHAPE)}`;
+    familyDocument == null
+      ? ''
+      : `<small class="compare-choice-detail">${escapedHtml(ownerAndYear(familyDocument))}</small>`;
+  return `<span class="compare-choice-text"><b class="compare-choice-title">${escapedHtml(title)}</b>${note}</span>${iconHtml(CHANGE_SHAPE)}`;
 }
 
 export function choiceName(familyDocument: FamilyDocument | null): string {
@@ -41,9 +43,10 @@ export function choiceName(familyDocument: FamilyDocument | null): string {
 export function compareHtml(): string {
   const { close, title } = compareTexts;
   const viewButtons = views.map(
-    ({ text, view }) => `<button data-show-view="${view}" type="button">${text}</button>`,
+    ({ text, view }) =>
+      `<button class="compare-view" data-show-view="${view}" type="button">${text}</button>`,
   );
-  return `<div class="compare-head"><h2 id="${COMPARE_TITLE_ID}">${title}</h2>${roundButtonHtml('data-dismiss', close, CLOSE_SHAPE)}</div><div class="compare-topics" data-element="compare-topics" data-scroll-area hidden></div><div aria-label="${compareTexts.views}" class="compare-views" role="group">${viewButtons.join('')}</div><div class="compare-sides">${sideHtml(0)}${sideHtml(1)}</div><div class="compare-picker" data-element="compare-picker" hidden></div>`;
+  return `<div class="compare-head"><h2 class="compare-title" id="${COMPARE_TITLE_ID}">${title}</h2>${roundButtonHtml('data-dismiss', close, CLOSE_SHAPE)}</div><div class="compare-topics" data-element="compare-topics" data-scroll-area hidden></div><div aria-label="${compareTexts.views}" class="compare-views" role="group">${viewButtons.join('')}</div><div class="compare-sides">${sideHtml(0)}${sideHtml(1)}</div><div class="compare-picker" data-element="compare-picker" hidden></div>`;
 }
 
 export function linesHtml(familyDocument: FamilyDocument): string {
@@ -57,9 +60,9 @@ export function pickerHtml(groups: ReadonlyArray<PickerGroup>): string {
   const { back, choose, chooseSearch, nothingFound } = compareTexts;
   const sections = groups.map(
     ({ documents, title }) =>
-      `<section data-picker-group><h3>${escapedHtml(title)}</h3>${documents.map((each) => documentCardHtml(each)).join('')}</section>`,
+      `<section class="compare-group" data-picker-group><h3 class="compare-group-title">${escapedHtml(title)}</h3>${documents.map((each) => documentCardHtml(each)).join('')}</section>`,
   );
-  return `<div class="compare-head">${roundButtonHtml('data-picker-back', back, BACK_SHAPE)}<h2>${choose}</h2></div><div class="compare-search"><input aria-label="${chooseSearch}" autocomplete="off" class="start-search" data-element="compare-search" placeholder="${chooseSearch}" type="search"></div><p class="compare-note" data-element="compare-note" role="status"></p><div class="compare-list" data-scroll-area>${sections.join('')}<p data-element="compare-nothing" hidden>${nothingFound}</p></div>`;
+  return `<div class="compare-head">${roundButtonHtml('data-picker-back', back, BACK_SHAPE)}<h2 class="compare-title">${choose}</h2></div><div class="compare-search"><input aria-label="${chooseSearch}" autocomplete="off" class="compare-search-field start-search" data-element="compare-search" placeholder="${chooseSearch}" type="search"></div><p class="compare-note" data-element="compare-note" role="status"></p><div class="compare-list" data-scroll-area>${sections.join('')}<p data-element="compare-nothing" hidden>${nothingFound}</p></div>`;
 }
 
 export function topicsHtml(
@@ -71,7 +74,7 @@ export function topicsHtml(
       const { kind, personId } = disagreement;
       const text = `${disagreementTexts.kinds[kind].of} ${firstName(personOf(personId).id)}`;
       const isChosen = disagreement === chosen;
-      return `<button aria-pressed="${String(isChosen)}" data-topic="${String(index)}" type="button">${escapedHtml(text)}</button>`;
+      return `<button aria-pressed="${String(isChosen)}" class="compare-topic" data-topic="${String(index)}" type="button">${escapedHtml(text)}</button>`;
     })
     .join('');
 }
@@ -96,7 +99,7 @@ function sideHtml(side: number): string {
   const zoom = `<div class="compare-zoom">${roundButtonHtml('data-zoom="in"', closer, ENTER_SHAPE)}${roundButtonHtml('data-zoom="out"', farther, LEAVE_SHAPE)}</div>`;
   const sheets = `<div class="compare-sheets" ${part('sheets')} hidden>${roundButtonHtml('data-turn="-1"', previousSheet, BACK_SHAPE)}<span ${part('place')} aria-live="polite"></span>${roundButtonHtml('data-turn="1"', nextSheet, FORWARD_SHAPE)}</div>`;
   const wait = `<button class="compare-wait" ${part('wait')} type="button"><svg aria-hidden="true" class="thumbnail-leaf" viewBox="0 -6 16 12"><use href="#leaf-shape"/></svg><span ${part('status')} role="status"></span></button>`;
-  return `<section class="compare-side" ${part('side')}><button class="compare-choice" ${part('choice')} type="button"></button><p class="compare-says" ${part('says')} hidden><span>${says}</span> <b ${part('reading')}></b></p><div class="compare-table"><canvas ${part('canvas')} role="img"></canvas>${wait}${zoom}${sheets}</div><div class="compare-text" ${part('text')} data-scroll-area lang="pt"></div></section>`;
+  return `<section class="compare-side" ${part('side')}><button class="compare-choice" ${part('choice')} type="button"></button><p class="compare-says" ${part('says')} hidden><span>${says}</span> <b class="compare-reading" ${part('reading')}></b></p><div class="compare-table"><canvas class="compare-canvas" ${part('canvas')} role="img"></canvas>${wait}${zoom}${sheets}</div><div class="compare-text" ${part('text')} data-scroll-area lang="pt"></div></section>`;
 }
 
 export type PickerGroup = { documents: ReadonlyArray<FamilyDocument>; title: string };

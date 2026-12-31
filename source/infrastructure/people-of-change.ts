@@ -9,6 +9,8 @@ export function peopleOfChange(change: TreeEntry['change']): ReadonlyArray<strin
       return change.people.map(({ personId }) => personId);
     case ChangeKind.HYPOTHESIS:
       return [change.hypothesisId];
+    case ChangeKind.LINK:
+      return [change.personId, change.relativeIds].flat();
     case ChangeKind.REDO:
       return [];
     case ChangeKind.TEXT:

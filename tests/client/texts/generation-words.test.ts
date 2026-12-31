@@ -4,8 +4,8 @@ import {
   auntWords,
   descendantWords,
   nephewWords,
-  withoutFamiliarNumber,
 } from '#source/client/texts/generation-words';
+import { kinshipTitle } from '#source/client/texts/kinship-words';
 
 test.each([
   { ancestor: 'Pai', descendant: 'Filha', level: 1 },
@@ -18,8 +18,8 @@ test.each([
   { ancestor: 'Eneadecavô (19º)', descendant: 'Eneadecaneta (19ª)', level: 20 },
   { ancestor: '20º avô', descendant: '20ª neta', level: 21 },
 ])('names who is $level generations away', ({ ancestor, descendant, level }) => {
-  expect(ancestorWords(level).masculine).toBe(ancestor);
-  expect(descendantWords(level).feminine).toBe(descendant);
+  expect(kinshipTitle(ancestorWords(level).masculine)).toBe(ancestor);
+  expect(kinshipTitle(descendantWords(level).feminine)).toBe(descendant);
 });
 
 test.each([
@@ -27,12 +27,6 @@ test.each([
   { aunt: 'Tia-avó', level: 2, nephew: 'Sobrinho-neto' },
   { aunt: 'Tia-tetravó (4ª)', level: 5, nephew: 'Sobrinho-tetraneto (4º)' },
 ])('names the sibling of who is $level generations away', ({ aunt, level, nephew }) => {
-  expect(auntWords(level).feminine).toBe(aunt);
-  expect(nephewWords(level).masculine).toBe(nephew);
-});
-
-test('drops the number of a name that people know', () => {
-  expect(withoutFamiliarNumber('Decavós (10ºs)')).toBe('Decavós');
-  expect(withoutFamiliarNumber('Undecavó (11ª)')).toBe('Undecavó (11ª)');
-  expect(withoutFamiliarNumber('Avó')).toBe('Avó');
+  expect(kinshipTitle(auntWords(level).feminine)).toBe(aunt);
+  expect(kinshipTitle(nephewWords(level).masculine)).toBe(nephew);
 });

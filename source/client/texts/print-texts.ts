@@ -1,6 +1,8 @@
 import type { FamilySide } from '#source/client/family/family-types';
 import type { PaperSize } from '#source/client/scenes/print-tree/print-types';
 import { PrintModel } from '#source/client/scenes/print-tree/print-types';
+import { ancestorWords } from '#source/client/texts/generation-words';
+import { numberedKinship } from '#source/client/texts/kinship-words';
 import { viewCopy } from '#source/client/texts/view-texts';
 
 const DOT = ' · ';
@@ -49,18 +51,13 @@ export const printTexts = {
   unnamedChild: 'Mais um filho ou filha',
   wholeView: 'Ver inteira',
 };
-export function elderText(distance: number): string {
-  const { link } = viewCopy.elderGeneration(distance);
-  return link === viewCopy.elderGeneration(Infinity).link ? `${distance - 1}ºs avós` : link;
-}
-
 export function generationRowText(distance: number, firstName: string): string {
   if (distance === 0) {
     return printTexts.peerGeneration(firstName);
   } else if (distance < 0) {
-    return (viewCopy.descendantGeneration(-distance) ?? viewCopy.youngerGeneration).link;
+    return viewCopy.descendantGeneration(-distance).link;
   }
-  return distance === 1 ? 'Pais e tios' : elderText(distance);
+  return distance === 1 ? 'Pais e tios' : viewCopy.elderGeneration(distance).link;
 }
 
 export function modelText(model: PrintModel): ModelText {
@@ -79,8 +76,8 @@ export function printFileName(model: PrintModel, paper: PaperSize, name: string)
   return `raizes-${models[model].fileWord}-${name}-${paper}.pdf`;
 }
 
-export function ringSentence(firstName: string, lastGeneration: string): string {
-  return `Cada anel é uma geração. No centro, ${firstName}. No último anel, os ${lastGeneration.toLowerCase()}.`;
+export function ringSentence(firstName: string, lastDistance: number): string {
+  return `Cada anel é uma geração. No centro, ${firstName}. No último anel, os ${numberedKinship(ancestorWords(lastDistance).plural)}.`;
 }
 
 type ModelText = { explanation: string; fileWord: string; name: string };

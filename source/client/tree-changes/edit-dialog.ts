@@ -1,8 +1,6 @@
 import type { Hypothesis } from '#source/client/family/family-types';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import type { TreeChange } from '#source/client/tree-changes/change-types';
-import { loadRole } from '#source/client/access/access-client';
-import { canEditPerson } from '#source/client/access/edit-right';
 import { registerWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
@@ -15,7 +13,8 @@ import { elementOf } from '#source/client/page/dom';
 import { answerSuggestion } from '#source/client/suggestions/suggestions-client';
 import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { doneText } from '#source/client/texts/suggestions-texts';
-import { changeTitle, treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { changeTitle } from '#source/client/texts/tree-news-texts';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { subjectOf } from '#source/client/tree-changes/changed-family';
 import { loadTreeHistory, sendTreeChange } from '#source/client/tree-changes/changes-client';
@@ -32,6 +31,7 @@ import {
   editTabsHtml,
   editTitleHtml,
 } from '#source/client/tree-changes/edit-markup';
+import { drawForEditor } from '#source/client/tree-changes/editor-window';
 import {
   isGodparentField,
   showGodparentFields,
@@ -77,7 +77,7 @@ function openEdit(personId: string, suggestion: FamilySuggestion | null = null):
     tabsElement().replaceChildren();
     bodyElement().innerHTML = loadingHtml();
     footElement().replaceChildren();
-    openForAdministrator(screen.openNumber).catch(ignoreFailure);
+    drawForEditor(sheet, screen, draw).catch(ignoreFailure);
   } else {
     draw();
   }
@@ -254,20 +254,6 @@ async function loadHistory(openNumber: number): Promise<void> {
 function message(): string {
   const field = bodyElement().querySelector<HTMLTextAreaElement>('[data-element="edit-message"]');
   return field?.value.trim() ?? '';
-}
-
-async function openForAdministrator(openNumber: number): Promise<void> {
-  const { failure, isAdministrator } = await loadRole();
-  if (openNumber !== screen.openNumber || !isSheetOpen(sheet)) {
-    return;
-  }
-  if (failure != null) {
-    bodyElement().innerHTML = retryHtml(failure);
-  } else if (isAdministrator && canEditPerson(screen.personId)) {
-    draw();
-  } else {
-    closeSheet(sheet);
-  }
 }
 
 function openTab(tab: EditTab): void {

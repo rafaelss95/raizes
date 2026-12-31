@@ -8,7 +8,7 @@
   tabindex="-1"
 >
   <div class="table">
-    <canvas data-page-aria-label="{page.documentPage}" role="img"></canvas>
+    <canvas class="document-canvas" data-page-aria-label="{page.documentPage}" role="img"></canvas>
     <div class="document-wait">
       <svg aria-hidden="true" class="loading-branch" viewBox="0 0 240 180">
         <defs>
@@ -106,7 +106,9 @@
         data-page-aria-label="{page.previousSheet}"
         type="button"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+        <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
       </button>
       <span aria-live="polite" data-element="document-sheet-place"></span>
       <button
@@ -116,13 +118,15 @@
         data-page-aria-label="{page.nextSheet}"
         type="button"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+        <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
       </button>
     </div>
   </div>
   <section class="text-sheet">
     <div class="document-text" data-element="document-text">
-      <h2 data-element="document-title" id="document-title"></h2>
+      <h2 class="document-title" data-element="document-title" id="document-title"></h2>
       <p class="document-people" data-element="document-people"></p>
       <p class="locked-note" data-element="locked-note"></p>
       <div class="compare-opener">
@@ -131,7 +135,9 @@
         </button>
       </div>
       <div class="document-level" data-element="document-level"></div>
-      <h3 class="text-name" data-element="transcription-heading">{page.transcription}</h3>
+      <h3 class="document-heading text-name" data-element="transcription-heading">
+        {page.transcription}
+      </h3>
       <div
         class="text-tabs"
         data-element="text-tabs"
@@ -154,11 +160,11 @@
       <p class="partial-note" data-element="partial-note" hidden>{page.partialText}</p>
       <div class="document-end" data-element="document-end">
         <div class="text-heading">
-          <h3>{page.summary}</h3>
+          <h3 class="document-heading">{page.summary}</h3>
           <div class="text-tools" data-element="summary-tools"></div>
         </div>
-        <p data-element="document-modern"></p>
-        <p class="document-location" data-element="document-location"></p>
+        <p class="document-end-text" data-element="document-modern"></p>
+        <p class="document-end-text document-location" data-element="document-location"></p>
       </div>
     </div>
     <div class="actions">
@@ -176,7 +182,9 @@
     data-page-aria-label="{page.close}"
     type="button"
   >
-    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
   </button>
 </div>
 <div
@@ -208,7 +216,9 @@
     data-page-aria-label="{page.close}"
     type="button"
   >
-    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
   </button>
 </div>
 <div
@@ -286,7 +296,9 @@
     data-page-aria-label="{page.close}"
     type="button"
   >
-    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
   </button>
 </div>
 <div class="context-menu" data-element="context-menu" hidden>

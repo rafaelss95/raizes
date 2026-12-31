@@ -6,6 +6,7 @@ import { family, personOf } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
 import { normalizedText } from '#source/client/family/names';
 import { escapedHtml } from '#source/client/page/dom';
+import { capitalized } from '#source/client/texts/joined-text';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' });
@@ -42,7 +43,7 @@ export function personRowHtml(id: string): string {
 
 export function roleInList(id: string): string {
   if (isViewer(id)) {
-    return kinshipCopy.viewer;
+    return capitalized(kinshipCopy.viewer);
   }
   return hasChosenStart() ? kinshipWithName(viewState.rootId, id) : '';
 }

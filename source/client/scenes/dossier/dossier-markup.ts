@@ -18,7 +18,7 @@ export function choicesHtml(choices: ReadonlyArray<DossierChoice>, chosen: Dossi
     .map(({ documents, people, reach, title }) => {
       const count = dossierCountText(people.length, documents.length);
       const mark = reach === chosen ? ' checked' : '';
-      return `<label class="dossier-reach"><input${mark} name="dossier-reach" type="radio" value="${reach}"><span><b>${escapedHtml(title)}</b><small>${count}</small></span></label>`;
+      return `<label class="dossier-reach"><input${mark} class="dossier-reach-input" name="dossier-reach" type="radio" value="${reach}"><span><b class="dossier-reach-title">${escapedHtml(title)}</b><small class="dossier-reach-detail">${count}</small></span></label>`;
     })
     .join('');
 }
@@ -33,11 +33,11 @@ export function dossierHtml(personId: string): string {
       return `<option${mark} value="${id}">${escapedHtml(name)}</option>`;
     });
   const formats = Object.values(DossierFormat).map((format) => formatHtml(format));
-  return `<div class="dossier-box list-box suggestion-box"><div class="dialog-head"><h2 id="${DOSSIER_TITLE_ID}">${title}</h2><button aria-label="${close}" class="button button-icon dialog-close" data-dismiss type="button">${CLOSE_SHAPE}</button></div><div class="dialog-body" data-scroll-area><div class="dossier-person"><span id="dossier-person-label">${person}</span><div class="dossier-select"><select aria-labelledby="dossier-person-label" data-element="dossier-person" id="dossier-person">${options.join('')}</select></div></div><div class="dossier-reaches"><span id="dossier-reach-label">${reach}</span><div aria-labelledby="dossier-reach-label" data-element="dossier-choices" role="radiogroup"></div></div><div class="dossier-formats">${formats.join('')}</div></div></div>`;
+  return `<div class="dossier-box list-box suggestion-box"><div class="dialog-head"><h2 id="${DOSSIER_TITLE_ID}">${title}</h2><button aria-label="${close}" class="button button-icon dialog-close" data-dismiss type="button">${CLOSE_SHAPE}</button></div><div class="dialog-body" data-scroll-area><div class="dossier-person"><span class="dossier-label" id="dossier-person-label">${person}</span><div class="dossier-select"><select aria-labelledby="dossier-person-label" data-element="dossier-person" id="dossier-person">${options.join('')}</select></div></div><div class="dossier-reaches"><span class="dossier-label" id="dossier-reach-label">${reach}</span><div aria-labelledby="dossier-reach-label" data-element="dossier-choices" role="radiogroup"></div></div><div class="dossier-formats">${formats.join('')}</div></div></div>`;
 }
 
 function formatHtml(format: DossierFormat): string {
   const { create, detail, save, title } = dossierTexts[format];
   const part = (name: string): string => `data-element="dossier-${format}-${name}"`;
-  return `<section class="dossier-format" ${part('card')}><h3>${title}</h3><p>${detail}</p><p class="dossier-status" ${part('status')} role="status"></p><div aria-hidden="true" class="book-progress"><i ${part('progress')}></i></div><button class="${buttonClasses[format]}" data-format="${format}" ${part('create')} type="button">${create}</button><a class="button primary" ${part('save')} data-file hidden>${save}</a></section>`;
+  return `<section class="dossier-format" ${part('card')}><h3 class="dossier-format-title">${title}</h3><p class="dossier-text">${detail}</p><p class="dossier-status dossier-text" ${part('status')} role="status"></p><div aria-hidden="true" class="book-progress"><i ${part('progress')}></i></div><button class="${buttonClasses[format]}" data-format="${format}" ${part('create')} type="button">${create}</button><a class="button primary" ${part('save')} data-file hidden>${save}</a></section>`;
 }

@@ -1,6 +1,6 @@
 import type { Person } from '#source/client/family/family-types';
 import type { BookWriter } from '#source/client/scenes/book/book-writer';
-import { kinshipLabel } from '#source/client/family/kinship';
+import { kinshipOf } from '#source/client/family/kinship';
 import { firstName, initials } from '#source/client/family/names';
 import {
   bookProofColor,
@@ -16,6 +16,8 @@ import {
   textStyles,
 } from '#source/client/scenes/book/book-types';
 import { bookTexts } from '#source/client/texts/book-texts';
+import { capitalized } from '#source/client/texts/joined-text';
+import { kinshipInSentence } from '#source/client/texts/kinship-words';
 import { viewCopy } from '#source/client/texts/view-texts';
 
 const facts = { label: 86 };
@@ -41,7 +43,7 @@ export function writePerson(writer: BookWriter, rootId: string, person: Person):
   const place = { width: CONTENT_WIDTH_IN_POINTS - 72, x: pageSize.side + 72 };
   writer.skip(6);
   writer.write(name, { ...textStyles.heading, lineHeight: 24, size: 20 }, place);
-  const kinship = [kinshipOf(rootId, id), bookYears(person) ?? ''].filter(
+  const kinship = [kinshipText(rootId, id), bookYears(person) ?? ''].filter(
     (text) => text.length > 0,
   );
   writer.write(kinship.join(', '), textStyles.caption, place);
@@ -75,8 +77,9 @@ export function writeText(writer: BookWriter, title: string, texts: ReadonlyArra
   }
 }
 
-function kinshipOf(rootId: string, id: string): string {
-  return id === rootId ? '' : viewCopy.ofPerson(kinshipLabel(rootId, id), firstName(rootId));
+function kinshipText(rootId: string, id: string): string {
+  const kinship = capitalized(kinshipInSentence(kinshipOf(rootId, id)));
+  return id === rootId ? '' : viewCopy.ofPerson(kinship, firstName(rootId));
 }
 
 function writeLife(writer: BookWriter, person: Person): void {

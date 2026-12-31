@@ -24,6 +24,12 @@ const DATE_PART_LENGTH = 2;
 const GRANDPARENT_DEPTH = 2;
 const { kin } = discoveriesTexts;
 
+enum CoupleRelation {
+  DISTANT_COUSINS = 'distant-cousins',
+  FIRST_COUSINS = 'first-cousins',
+  RELATIVES = 'relatives',
+}
+
 export function ageGapCards(): ReadonlyArray<DiscoveryCard> {
   const gaps = deceasedCouples().flatMap((couple) => gapOf(couple) ?? []);
   const [widest] = gaps.toSorted((one, other) => other.years - one.years);
@@ -50,7 +56,7 @@ export function ageGapCards(): ReadonlyArray<DiscoveryCard> {
 
 export function cousinCards(): ReadonlyArray<DiscoveryCard> {
   return deceasedCouples().flatMap((couple) => {
-    const { ancestorIds, areCousins, areGrandchildren } = sharedAncestry(couple);
+    const { ancestorIds, relation } = sharedAncestry(couple);
     if (ancestorIds.length === 0) {
       return [];
     }
@@ -59,11 +65,13 @@ export function cousinCards(): ReadonlyArray<DiscoveryCard> {
       ancestorIds.some((ancestorId) => isWeakPath(id, ancestorId)),
     );
     const ids = couple.map(({ id }) => id);
+    const areFirstCousins = relation === CoupleRelation.FIRST_COUSINS;
+    const areRelatives = relation === CoupleRelation.RELATIVES;
     const card = {
       documentIds: sharedDocumentIds(ids),
-      label: areCousins ? kin.cousins : kin.relatives,
+      label: areRelatives ? kin.relatives : kin.cousins,
       personIds: ids,
-      text: areGrandchildren ? kin.grandchildren(names) : kin.descendants(names),
+      text: areFirstCousins ? kin.grandchildren(names) : kin.descendants(names),
       title: listedText(couple.map(({ name }) => name)),
       warnings: isWeak ? [kin.weakAncestry] : [],
     };
@@ -139,6 +147,15 @@ function orderOf({ day, month, year }: FactDate): number {
   return Date.UTC(year, month, day);
 }
 
+function relationAt(depths: ReadonlyArray<number>): CoupleRelation {
+  if (depths.every((depth) => depth === GRANDPARENT_DEPTH)) {
+    return CoupleRelation.FIRST_COUSINS;
+  }
+  return depths.every((depth) => depth >= GRANDPARENT_DEPTH)
+    ? CoupleRelation.DISTANT_COUSINS
+    : CoupleRelation.RELATIVES;
+}
+
 function sharedAncestry([one, other]: Couple): SharedAncestry {
   const ofOther = ancestorDepths(other.id);
   const shared = [...ancestorDepths(one.id)].flatMap(([id, depth]) => {
@@ -148,11 +165,7 @@ function sharedAncestry([one, other]: Couple): SharedAncestry {
   const closest = Math.min(...shared.map(({ sum }) => sum));
   const nearest = shared.filter(({ sum }) => sum === closest);
   const depths = nearest.flatMap((ancestor) => ancestor.depths);
-  return {
-    ancestorIds: nearest.map(({ id }) => id),
-    areCousins: depths.every((depth) => depth >= GRANDPARENT_DEPTH),
-    areGrandchildren: depths.every((depth) => depth === GRANDPARENT_DEPTH),
-  };
+  return { ancestorIds: nearest.map(({ id }) => id), relation: relationAt(depths) };
 }
 
 function sharedDocumentIds(personIds: ReadonlyArray<string>): ReadonlyArray<string> {
@@ -182,8 +195,4 @@ type AgeGap = {
   younger: Person;
 };
 
-type SharedAncestry = {
-  ancestorIds: ReadonlyArray<string>;
-  areCousins: boolean;
-  areGrandchildren: boolean;
-};
+type SharedAncestry = { ancestorIds: ReadonlyArray<string>; relation: CoupleRelation };

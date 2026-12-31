@@ -9,7 +9,7 @@ import {
 const facts = {
   hasUnionEnded: false,
   isSubjectFemale: true,
-  kinship: 'Avó',
+  kinship: 'avó',
   marriedWord: marriedWords.feminine,
   otherName: 'Ana',
   subjectName: 'Lia',
@@ -19,15 +19,15 @@ test.each([
   { changes: {}, sentence: 'Lia é avó de Ana' },
   { changes: { otherName: null }, sentence: 'Lia é sua avó' },
   {
-    changes: { isSubjectFemale: false, kinship: 'Tio', otherName: null, subjectName: 'Davi' },
+    changes: { isSubjectFemale: false, kinship: 'tio', otherName: null, subjectName: 'Davi' },
     sentence: 'Davi é seu tio',
   },
-  { changes: { kinship: 'Prima do pai', otherName: null }, sentence: 'Lia é prima do seu pai' },
-  { changes: { kinship: 'Filha da prima', otherName: null }, sentence: 'Lia é filha da sua prima' },
-  { changes: { kinship: 'Cônjuge' }, sentence: 'Lia é casada com Ana' },
-  { changes: { kinship: 'Cônjuge', otherName: null }, sentence: 'Lia é casada com você' },
+  { changes: { kinship: 'prima do pai', otherName: null }, sentence: 'Lia é prima do seu pai' },
+  { changes: { kinship: 'filha da prima', otherName: null }, sentence: 'Lia é filha da sua prima' },
+  { changes: { kinship: 'cônjuge' }, sentence: 'Lia é casada com Ana' },
+  { changes: { kinship: 'cônjuge', otherName: null }, sentence: 'Lia é casada com você' },
   {
-    changes: { hasUnionEnded: true, kinship: 'Ex-cônjuge', subjectName: null },
+    changes: { hasUnionEnded: true, kinship: 'ex-cônjuge', subjectName: null },
     sentence: 'Você foi casada com Ana',
   },
 ])('writes "$sentence"', ({ changes, sentence }) => {

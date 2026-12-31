@@ -1,3 +1,4 @@
+import type { Kinship } from '#source/client/texts/kinship-words';
 import {
   ancestorDepths,
   ancestorDepthsWithSiblings,
@@ -12,6 +13,7 @@ import {
   nephewWords,
 } from '#source/client/texts/generation-words';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
+import { kinshipTitle, plainKinship } from '#source/client/texts/kinship-words';
 
 const COUSIN_GENERATION_COUNT = 2;
 const PARENT_COUNT = 2;
@@ -38,7 +40,8 @@ export function cousinLink(rootId: string, id: string): CousinLink | null {
 }
 
 export function bloodKinship(rootId: string, id: string): string | null {
-  return bloodRelation(rootId, id)?.label ?? null;
+  const kinship = bloodRelation(rootId, id)?.kinship;
+  return kinship == null ? null : kinshipTitle(kinship);
 }
 
 export function bloodRelation(rootId: string, id: string): BloodRelation | null {
@@ -62,7 +65,7 @@ function ancestorRelation(rootId: string, id: string): BloodRelation | null {
   }
   return {
     kind: depth === 1 ? BloodKind.PARENT : BloodKind.OTHER,
-    label: byGender(id, ancestorWords(depth)),
+    kinship: byGender(id, ancestorWords(depth)),
   };
 }
 
@@ -100,7 +103,7 @@ function descendantRelation(rootId: string, id: string): BloodRelation | null {
   }
   return {
     kind: depth === 1 ? BloodKind.CHILD : BloodKind.OTHER,
-    label: byGender(id, descendantWords(depth)),
+    kinship: byGender(id, descendantWords(depth)),
   };
 }
 
@@ -119,18 +122,18 @@ function sideRelation(rootId: string, id: string): BloodRelation | null {
   const { down, up } = meeting;
   if (down === 1 && up === 1) {
     const words = isHalfSibling(rootId, id) ? kinshipCopy.halfSibling : kinshipCopy.sibling;
-    return { kind: BloodKind.SIBLING, label: byGender(id, words) };
+    return { kind: BloodKind.SIBLING, kinship: plainKinship(byGender(id, words)) };
   }
   if (down === 1) {
-    return { kind: BloodKind.OTHER, label: byGender(id, auntWords(up - 1)) };
+    return { kind: BloodKind.OTHER, kinship: byGender(id, auntWords(up - 1)) };
   }
   if (up === 1) {
-    return { kind: BloodKind.OTHER, label: byGender(id, nephewWords(down - 1)) };
+    return { kind: BloodKind.OTHER, kinship: byGender(id, nephewWords(down - 1)) };
   }
-  return { kind: BloodKind.OTHER, label: cousinLabel(id, meeting) };
+  return { kind: BloodKind.OTHER, kinship: plainKinship(cousinLabel(id, meeting)) };
 }
 
-export type BloodRelation = { kind: BloodKind; label: string };
+export type BloodRelation = { kind: BloodKind; kinship: Kinship };
 
 export type CousinLink = { cousin: string; cousinOfRoot: string; degree: number };
 

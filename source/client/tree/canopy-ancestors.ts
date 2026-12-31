@@ -3,7 +3,7 @@ import type { CanopyItem, Ground, Vacancy } from '#source/client/tree/canopy-typ
 import type { LayoutScope } from '#source/client/tree/placed-once';
 import { personOf } from '#source/client/family/family-store';
 import { hasEmptyPlaces, openParents } from '#source/client/tree/ancestor-hosts';
-import { generationBelow } from '#source/client/tree/canopy-descendants';
+import { generationBelow, partnerPlace } from '#source/client/tree/canopy-descendants';
 import {
   clearanceBetween,
   isRootRole,
@@ -12,6 +12,7 @@ import {
 } from '#source/client/tree/canopy-items';
 import {
   cardSize,
+  coupleDistance,
   groundHeight,
   isMiniLevel,
   itemGaps,
@@ -59,7 +60,7 @@ function coupleBlock(
   const first = placeBlock(scope, { ...climb, direction: -1 }, firstPlace);
   const second = placeBlock(scope, { ...climb, direction: 1 }, secondPlace);
   const isMini = isMiniLevel(climb.level + 1);
-  const coupleGap = isMini ? 2 : itemGaps.couple;
+  const coupleGap = isMini ? itemGaps.miniCouple : itemGaps.couple;
   const firstItem = first.fixed.find((item) => isItemOfPlace(item, firstPlace));
   const secondItem = second.fixed.find((item) => isItemOfPlace(item, secondPlace));
   const closest = ((firstItem?.width ?? 0) + (secondItem?.width ?? 0)) / 2 + coupleGap;
@@ -67,7 +68,7 @@ function coupleBlock(
     if (left === firstItem && right === secondItem) {
       return coupleGap;
     }
-    return isMiniItem(left) && isMiniItem(right) ? 0 : itemGaps.card;
+    return isMiniItem(left) && isMiniItem(right) ? itemGaps.miniCard : itemGaps.card;
   });
   const innerLeft = [first.fixed, itemsOfUnits(first.right)].flat();
   const innerRight = [itemsOfUnits(second.left), second.fixed].flat();
@@ -104,8 +105,7 @@ function isMiniItem(item: CanopyItem): boolean {
 function itemsAroundRoot(scope: LayoutScope, id: string): ReadonlyArray<CanopyItem> {
   const beside = shownPartners(scope, id).filter((partner) => !scope.hosts.has(partner));
   const partners = beside.map((partner, index) => {
-    const place = Math.floor(index / 2) + 1;
-    const x = (index % 2 === 0 ? 1 : -1) * place * (cardSize.width + itemGaps.couple);
+    const x = partnerPlace(index) * coupleDistance(0);
     return placedPerson({ id: partner, level: 0, role: PersonRole.PARTNER, x }, { ownerId: id });
   });
   const ground: Ground = {

@@ -1,6 +1,12 @@
-import type { CanopyItem, PlacedPerson } from '#source/client/tree/canopy-types';
+import type { CanopyItem, Limb, PlacedPerson } from '#source/client/tree/canopy-types';
 import { cardSize, isMiniLevel, levelTop, miniCardSize } from '#source/client/tree/canopy-measures';
-import { CanopySide, CardSetting, ItemKind, PersonRole } from '#source/client/tree/canopy-types';
+import {
+  CanopySide,
+  CardSetting,
+  ItemKind,
+  LimbPart,
+  PersonRole,
+} from '#source/client/tree/canopy-types';
 
 const COLLISION_TOLERANCE = 0.01;
 const ROW_CLEARANCE = 30;
@@ -63,6 +69,10 @@ export function placedPerson(
 
 export function isDirectRole(role: PersonRole): boolean {
   return isRootRole(role) || role === PersonRole.FATHER || role === PersonRole.MOTHER;
+}
+
+export function isFork({ part }: Limb): boolean {
+  return part === LimbPart.FORK;
 }
 
 export function isGrouped({ setting }: PlacedPerson): boolean {

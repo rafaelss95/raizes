@@ -52,15 +52,8 @@ export function areFormerSpouses(first: string, second: string): boolean {
   return hasRelationship(first, second, RelationshipKind.FORMER_SPOUSE);
 }
 
-export function byGender(id: string, words: GenderWords): string {
-  switch (findPerson(id)?.sex) {
-    case Sex.FEMALE:
-      return words.feminine;
-    case Sex.MALE:
-      return words.masculine;
-    case undefined:
-      return words.neutral;
-  }
+export function byGender<T>(id: string, words: ByGender<T>): T {
+  return wordOfSex(findPerson(id)?.sex, words);
 }
 
 export function childIds(id: string): ReadonlyArray<string> {
@@ -78,6 +71,17 @@ export function parentIds(id: string): ReadonlyArray<string> {
 
 export function siblingsWithoutParents(id: string): ReadonlyArray<string> {
   return (findPerson(id)?.siblings ?? []).filter((sibling) => isKnownPerson(sibling));
+}
+
+export function wordOfSex<T>(sex: Sex | undefined, words: ByGender<T>): T {
+  switch (sex) {
+    case Sex.FEMALE:
+      return words.feminine;
+    case Sex.MALE:
+      return words.masculine;
+    case undefined:
+      return words.unknownSex;
+  }
 }
 
 function depthsFrom(
@@ -102,4 +106,6 @@ function hasRelationship(first: string, second: string, kind: RelationshipKind):
   return isToldBy(first, second) || isToldBy(second, first);
 }
 
-export type GenderWords = { feminine: string; masculine: string; neutral: string };
+export type ByGender<T> = { feminine: T; masculine: T; unknownSex: T };
+
+export type GenderWords = ByGender<string>;

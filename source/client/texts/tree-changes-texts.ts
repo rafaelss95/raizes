@@ -1,15 +1,7 @@
-import type { PersonEdit, TreeChange } from '#source/client/tree-changes/change-types';
-import { TextPart } from '#source/client/family/document-text';
 import { Proof, Sex } from '#source/client/family/family-types';
-import { ChangeKind, FactField, Relation } from '#source/client/tree-changes/change-types';
+import { Relation } from '#source/client/tree-changes/change-types';
 
 const WORD_SEPARATOR = ', ';
-export const factNames = {
-  [FactField.BAPTISM]: 'Batismo',
-  [FactField.BIRTH]: 'Nascimento',
-  [FactField.DEATH]: 'Óbito',
-  [FactField.MARRIAGE]: 'Casamento',
-} satisfies Record<FactField, string>;
 export const proofNames = {
   [Proof.BOOK]: 'Só em livro',
   [Proof.CERTIFICATE]: 'Certidão',
@@ -34,11 +26,6 @@ export const relationNames = {
   [Relation.SIBLING]: 'Irmão ou irmã',
   [Relation.SPOUSE]: 'Marido ou esposa',
 } satisfies Record<Relation, string>;
-const correctedTitles = {
-  [TextPart.SUMMARY]: 'O resumo de um documento mudou',
-  [TextPart.TODAY]: 'O português de hoje de um documento mudou',
-  [TextPart.TRANSCRIPTION]: 'A transcrição de um documento mudou',
-} satisfies Record<TextPart, string>;
 export const treeChangesTexts = {
   about: 'De quem é esta informação?',
   aboutHint: 'Para um parente novo, escolha alguém ligado a ele e abra a aba "Parente novo".',
@@ -68,7 +55,6 @@ export const treeChangesTexts = {
   empty: 'Nenhuma mudança ainda.',
   emptyHint: 'O que você mudar na árvore pelo site aparece aqui, com o botão para desfazer.',
   emptyValue: 'vazio',
-  failureAtStart: 'As mudanças mais recentes não carregaram. Atualize a página para ver tudo.',
   history: 'Histórico da árvore',
   hypothesisClose: 'Tirar a hipótese da lista de Dúvidas',
   hypothesisFailure: 'A ficha mudou, mas a hipótese continua em Dúvidas. Tente descartar por lá.',
@@ -112,33 +98,6 @@ export const treeChangesTexts = {
   withoutChanges: 'Nada mudou ainda.',
 };
 
-export function changeDetail(change: TreeChange): string | null {
-  switch (change.kind) {
-    case ChangeKind.ADDITION:
-      return null;
-    case ChangeKind.EDIT: {
-      const [edit = null] = change.people;
-      return edit == null ? null : sentenceOf(changedParts(edit));
-    }
-    case ChangeKind.HYPOTHESIS:
-    case ChangeKind.TEXT:
-      return change.title;
-  }
-}
-
-export function changeTitle(change: TreeChange, name: string): string {
-  switch (change.kind) {
-    case ChangeKind.ADDITION:
-      return `${name} entrou na árvore`;
-    case ChangeKind.EDIT:
-      return `A ficha de ${name} mudou`;
-    case ChangeKind.HYPOTHESIS:
-      return 'Uma hipótese saiu da lista';
-    case ChangeKind.TEXT:
-      return correctedTitles[change.part];
-  }
-}
-
 export function doneText(isUndone: boolean): string {
   return isUndone ? 'Mudança desfeita.' : 'A mudança voltou para a árvore.';
 }
@@ -158,28 +117,6 @@ export function toldByText(author: string): string {
 
 export function undoLabel(isUndone: boolean, title: string): string {
   return `${isUndone ? treeChangesTexts.redo : treeChangesTexts.undo}: ${title}`;
-}
-
-function changedParts({ notes, values }: PersonEdit): ReadonlyArray<string> {
-  const { facts, godparents, isDeceased, name } = values;
-  return [
-    name == null ? [] : ['nome'],
-    Object.hasOwn(values, 'sex') ? ['sexo'] : [],
-    Object.values(FactField).flatMap((field) =>
-      facts[field] == null ? [] : [factNames[field].toLowerCase()],
-    ),
-    godparents == null ? [] : ['padrinhos'],
-    isDeceased == null || facts.death != null ? [] : ['falecimento'],
-    Object.hasOwn(values, 'parentageProof') ? ['filiação'] : [],
-    Object.values(notes).flat().length === 0 ? [] : ['notas'],
-  ].flat();
-}
-
-function sentenceOf(parts: ReadonlyArray<string>): string {
-  const last = parts.at(-1) ?? '';
-  const others = parts.slice(0, -1).join(WORD_SEPARATOR);
-  const listed = others.length === 0 ? last : `${others} e ${last}`;
-  return `${listed.charAt(0).toUpperCase()}${listed.slice(1)}`;
 }
 
 type ExampleDates = { day: string; month: string; year: string };

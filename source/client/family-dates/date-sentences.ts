@@ -1,9 +1,10 @@
 import type { UpcomingBirthday } from '#source/client/birthdays/upcoming-birthdays';
 import type { Memory } from '#source/client/family-dates/family-dates';
 import type { FactKind } from '#source/client/scenes/timeline/timeline-facts';
+import type { Kinship } from '#source/client/texts/kinship-words';
 import { currentViewerId, isViewer } from '#source/client/app/viewer';
 import { personOf } from '#source/client/family/family-store';
-import { kinshipLabel, kinshipWithName } from '#source/client/family/kinship';
+import { kinshipOf, kinshipWithName } from '#source/client/family/kinship';
 import { nameWithSurname } from '#source/client/family/names';
 import { byGender, isFemale } from '#source/client/family/relatives';
 import {
@@ -18,11 +19,7 @@ import {
 } from '#source/client/texts/date-sentences-texts';
 import { coupleText, datesCopy, memoryVerbs } from '#source/client/texts/dates-texts';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
-
-const looseWords: ReadonlySet<string> = new Set([
-  kinshipCopy.relative,
-  kinshipCopy.relativeByMarriage,
-]);
+import { kinshipTitle } from '#source/client/texts/kinship-words';
 
 export function birthdaySentence({ age, person }: UpcomingBirthday): string {
   const { id } = person;
@@ -63,16 +60,17 @@ export function pastSentence({ day, kind, month, people, year }: PastFact): stri
 function kinOf(id: string): Kin {
   const viewerId = currentViewerId();
   if (viewerId == null) {
-    return { label: '', possessive: null };
+    return { kinship: null, label: '', possessive: null };
   }
+  const kinship = kinshipOf(viewerId, id);
   if (viewerId === id) {
-    return { label: kinshipCopy.viewer, possessive: kinshipCopy.viewer.toLowerCase() };
+    return { kinship, label: kinshipTitle(kinship), possessive: kinshipCopy.viewer };
   }
-  const label = kinshipLabel(viewerId, id);
-  const isLoose = looseWords.has(label) || kinshipCopy.hasBridge(label) || personOf(id).sex == null;
+  const isLoose =
+    !kinshipCopy.isNamed(kinship) || kinshipCopy.hasBridge(kinship) || personOf(id).sex == null;
   return isLoose
-    ? { label: kinshipWithName(viewerId, id), possessive: null }
-    : { label, possessive: possessiveText(isFemale(id), label) };
+    ? { kinship, label: kinshipWithName(viewerId, id), possessive: null }
+    : { kinship, label: kinshipTitle(kinship), possessive: possessiveText(isFemale(id), kinship) };
 }
 
 function subjectOf(people: ReadonlyArray<string>): string {
@@ -81,19 +79,20 @@ function subjectOf(people: ReadonlyArray<string>): string {
   );
   return second == null
     ? wordFor(first)
-    : (coupleKinText(kinOf(first).label, kinOf(second).label) ??
+    : (coupleKinText(kinOf(first).kinship, kinOf(second).kinship) ??
         coupleText(wordFor(first), wordFor(second)));
 }
 
 function verbOf({ kind, people: [first = ''] }: ToldPeople): string {
-  return byGender(first, memoryVerbs[kind]);
+  const verb = memoryVerbs[kind];
+  return typeof verb === 'string' ? verb : byGender(first, verb);
 }
 
 function wordFor(id: string): string {
   return kinOf(id).possessive ?? nameWithSurname(id);
 }
 
-type Kin = { label: string; possessive: string | null };
+type Kin = { kinship: Kinship | null; label: string; possessive: string | null };
 
 type PastDay = { day: number; month: number; year: number | null };
 

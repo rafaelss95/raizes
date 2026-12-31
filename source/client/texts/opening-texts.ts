@@ -1,7 +1,8 @@
 import { countForm } from '@rafaelss95/toolkit/counted-text';
-import { ancestorWords, withoutFamiliarNumber } from '#source/client/texts/generation-words';
+import { ancestorWords } from '#source/client/texts/generation-words';
+import { kinshipInSentence } from '#source/client/texts/kinship-words';
 
-const MOTHERS = 'Mães';
+const MOTHERS = 'mães';
 
 export enum Greeting {
   BIRTHDAY = 'birthday',
@@ -21,9 +22,8 @@ export function descendantCountText(count: number): string {
 export function enteredGenerationText(generation: EnteredGeneration): string {
   const { count, isWomenOnly, isYou, level } = generation;
   const { feminine, masculine, plural } = ancestorWords(level);
-  const many = isWomenOnly && level === 1 ? MOTHERS : plural;
-  const label = countForm(count, isWomenOnly ? feminine : masculine, many);
-  const word = withoutFamiliarNumber(label).toLowerCase();
+  const many = isWomenOnly && level === 1 ? MOTHERS : kinshipInSentence(plural);
+  const word = countForm(count, kinshipInSentence(isWomenOnly ? feminine : masculine), many);
   const article = countForm(
     count,
     possessiveText(isWomenOnly, isYou),

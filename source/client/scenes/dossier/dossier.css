@@ -65,15 +65,9 @@
   display: none;
 }
 
-.dossier-format h3 {
+.dossier-format-title {
   font-size: var(--font-size-16);
   font-weight: 600;
-}
-
-.dossier-format p {
-  color: var(--status-ink, var(--text-soft));
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-1-4);
 }
 
 .dossier-format[data-stage='failed'] .dossier-status {
@@ -93,8 +87,7 @@
   }
 }
 
-.dossier-person > span,
-.dossier-reaches > span {
+.dossier-label {
   color: var(--text-soft);
   font-size: var(--font-size-14);
 }
@@ -105,17 +98,17 @@
   gap: var(--space-8);
 }
 
-.dossier-reach b {
-  font-size: var(--font-size-15);
-  font-weight: 600;
+.dossier-reach-detail {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
 }
 
-.dossier-reach b,
-.dossier-reach small {
+.dossier-reach-detail,
+.dossier-reach-title {
   display: block;
 }
 
-.dossier-reach input {
+.dossier-reach-input {
   appearance: none;
   border: 0.125rem solid var(--reach-border, var(--border));
   border-radius: var(--radius-pill);
@@ -126,7 +119,7 @@
   width: 1.375rem;
 }
 
-.dossier-reach input:checked::before {
+.dossier-reach-input:checked::before {
   background-color: var(--accent);
   border-radius: var(--radius-pill);
   content: '';
@@ -134,14 +127,14 @@
   width: 0.625rem;
 }
 
-.dossier-reach input:focus-visible {
+.dossier-reach-input:focus-visible {
   outline: 0.125rem solid var(--accent);
   outline-offset: 0.125rem;
 }
 
-.dossier-reach small {
-  color: var(--text-soft);
-  font-size: var(--font-size-13);
+.dossier-reach-title {
+  font-size: var(--font-size-15);
+  font-weight: 600;
 }
 
 .dossier-reach:has(:checked) {
@@ -160,4 +153,10 @@
 .dossier-status {
   font-variant-numeric: tabular-nums;
   min-height: 1lh;
+}
+
+.dossier-text {
+  color: var(--status-ink, var(--text-soft));
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-4);
 }

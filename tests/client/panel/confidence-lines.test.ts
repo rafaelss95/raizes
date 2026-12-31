@@ -135,3 +135,10 @@ test('keeps the note about a sibling whose link is not probable', () => {
   expect(linesOf('aunt')).not.toContain('Com Clara');
   expect(notesOutsideParentage(personOf('aunt'))).toStrictEqual(notes);
 });
+
+test('offers to discard only a probable link', () => {
+  setFamily(familyWith({ father: { parentageProof: Proof.PROBABLE } }));
+  expect(linesOf('father')).toContain('data-element="unlink-from-panel"');
+  setFamily(familyWith({ father: { parentageProof: Proof.DOCUMENT } }));
+  expect(linesOf('father')).not.toContain('unlink-from-panel');
+});

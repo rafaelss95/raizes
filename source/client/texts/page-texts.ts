@@ -106,6 +106,7 @@ export const pageCopy = {
   legendCardYears: ({ exampleDeathYear, exampleYear }: PageValues): string =>
     full.lifespan(`~${String(exampleYear)}`, String(exampleDeathYear)),
   legendColorsHeading: 'Ponto e ramo',
+  legendCouple: 'Casal, ou pai e mãe',
   legendDashedLine: 'Provável, a ficha diz o motivo',
   legendDateAlive: 'Está vivo',
   legendDateAliveSample: ({ exampleYear }: PageValues): string => full.living(String(exampleYear)),
@@ -129,6 +130,7 @@ export const pageCopy = {
   legendFlagNote: 'onde nasceu',
   legendIndexed: 'Registro indexado',
   legendMixed: 'Certidão, com data da família',
+  legendSiblings: 'Irmãos, linha por cima',
   legendSolidLine: 'Confirmado',
   legendSource: 'Fonte',
   legendSourceNote: 'pela cor do ponto',
@@ -232,6 +234,7 @@ export const pageCopy = {
   treeHistory: 'Histórico da árvore',
   tryAgain: 'Tentar de novo',
   undo: 'Desfazer',
+  unlink: 'Descartar parentesco',
   view: 'Visualização',
   viewAs: 'Ver como',
   watchOpening: 'Rever abertura',

@@ -2,6 +2,7 @@ import type { Family } from '#source/client/family/family-types';
 import type {
   Edit,
   FactValue,
+  LinkRemoval,
   PersonValues,
   TreeChange,
   TreeEntry,
@@ -10,13 +11,14 @@ import type { ActiveEntry } from '#source/client/tree-changes/changed-family';
 import { changedExcerpt } from '#source/client/corrections/changed-part';
 import { godparentName } from '#source/client/family/godparents';
 import { godparentTexts } from '#source/client/texts/godparent-texts';
+import { listedText } from '#source/client/texts/joined-text';
 import {
-  changeTitle,
-  factNames,
   parentageProofNames,
   proofNames,
   treeChangesTexts,
 } from '#source/client/texts/tree-changes-texts';
+import { changeTitle, factNames } from '#source/client/texts/tree-news-texts';
+import { unlinkTexts } from '#source/client/texts/unlink-texts';
 import { ChangeKind, FactField } from '#source/client/tree-changes/change-types';
 import {
   familyWithEntry,
@@ -26,6 +28,7 @@ import {
   undoneIds,
   valuesOf,
 } from '#source/client/tree-changes/changed-family';
+import { removalOutcome } from '#source/client/tree-changes/link-removal';
 import { factFields } from '#source/client/tree-changes/read-change';
 
 export function historyRows(
@@ -78,6 +81,23 @@ function editLines(family: Family, { people }: Edit): ReadonlyArray<HistoryLine>
   ].flat();
 }
 
+function linkLines(family: Family, removal: LinkRemoval): ReadonlyArray<HistoryLine> {
+  const { leaving } = removalOutcome(family, removal);
+  const lines = [
+    [unlinkTexts.unlinkedFrom, namesIn(family, removal.relativeIds)],
+    [unlinkTexts.reasonOf, removal.reason],
+    [unlinkTexts.leftWith(leaving.length), leaving.map(({ name }) => name).join(', ')],
+  ] as const;
+  return lines.flatMap(([label, text]) =>
+    text.length === 0 ? [] : [{ after: '', before: '', label, text }],
+  );
+}
+
+function namesIn({ people }: Family, ids: ReadonlyArray<string>): string {
+  const names = people.flatMap(({ id, name }) => (ids.includes(id) ? [name] : []));
+  return listedText(names);
+}
+
 function linesOf(family: Family, change: TreeChange): ReadonlyArray<HistoryLine> {
   switch (change.kind) {
     case ChangeKind.ADDITION:
@@ -86,6 +106,8 @@ function linesOf(family: Family, change: TreeChange): ReadonlyArray<HistoryLine>
       return editLines(family, change);
     case ChangeKind.HYPOTHESIS:
       return [{ after: '', before: change.title, label: '' }];
+    case ChangeKind.LINK:
+      return linkLines(family, change);
     case ChangeKind.TEXT: {
       const { base, text, title } = change;
       const after = changedExcerpt(text, base);
@@ -106,6 +128,9 @@ function peopleOf({ change }: ActiveEntry): ReadonlyArray<string> {
     case ChangeKind.EDIT:
       return change.people.map(({ personId }) => personId);
     case ChangeKind.HYPOTHESIS:
+      return [];
+    case ChangeKind.LINK:
+      return [change.personId, change.relativeIds].flat();
     case ChangeKind.TEXT:
       return [];
   }
@@ -161,7 +186,7 @@ function shownValues(values: PersonValues): ReadonlyMap<string, string> {
   return new Map(shown.flat());
 }
 
-export type HistoryLine = { after: string; before: string; label: string };
+export type HistoryLine = { after: string; before: string; label: string; text?: string };
 
 export type HistoryRow = RowState & ShownRow;
 

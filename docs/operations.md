@@ -176,6 +176,18 @@ The page asks for news when it opens, when the visitor opens the bell or comes b
 - An edit also keeps the value that `data/family.json` had at that moment. When the file has another value later, the file wins and that part of the edit stops counting. The same holds for each note. The form knows a rewritten note by the words that it keeps, or because it is the only one that changed.
 - A guest never receives the list. The Worker applies the changes, reduces the family with `source/client/guest/guest-family.ts`, and keeps that page in `guest-family:<digest>` for 30 days. When it cannot do so, it answers with an error instead of the whole family.
 
+### Discarding a probable link
+
+`Descartar parentesco` in the person sheet, or `?unlink=<id>`, takes out a probable link to a parent or a sibling. The window shows who would leave before anything changes, and asks for the reason. It is one more change in the list, of the kind `link`, so the history shows it with the reason and undoes it.
+
+- The change keeps only the link: `personId`, `reason`, and `relativeIds`. Nobody is marked. `source/client/family/family-reach.ts` works out who leaves: everyone who had a way to `startPersonId` and lost it.
+- Someone who is still a relative by another line stays. Someone who is only the spouse or the parent of a person who stays also stays, but their own ancestors, siblings, and other spouses leave.
+- `source/client/family/family-without.ts` takes who left out of every list of the family, with the documents, hypotheses, and discoveries that were only about them. So every view, count, and export follows without a check of its own. A godparent who left stays as a written name.
+- The link stops being discarded when `data/family.json` proves it.
+- Written texts, such as a note or a story of someone else that names a person who left, do not change.
+
+The build refuses `data/family.json` when someone in it has no way to `startPersonId`. A discarded link lives only in the changes, so it never causes that.
+
 Someone who brings the changes into `data/family.json` keeps the `id` of each person who was added in the page, `added-<uuid>`. The added person in the file then takes the place of the change, and nobody appears twice.
 
 Files sent with a suggestion do not enter the archive on their own. A new city shows up in the person and stays off the map until `places` has its position.
@@ -310,6 +322,8 @@ The views that draw the tree with cards or lines share these parts. None of them
 - A band behind each generation has its name in a column of its own, so no text covers a card. Up close, the column is narrow and also has the years of birth of the people drawn in the band, or of baptism when the birth has no year. From afar it has only the names, and the whole tree fits beside it.
 - A small map of the tree shows which part is on the screen, and a press on it goes there. On a phone it appears while the tree moves and leaves shortly after. It never appears while the whole tree fits on the screen.
 - One button opens every limb, and closes them once they are all open. Closing stops at the generations that are always open. The button that frames the tree changes only the zoom. On a narrow phone the zoom buttons leave, because two fingers do the same.
+- A couple stands side by side with a pair of rings, and siblings stand apart, joined by the line above them. In the canopy a frame also holds the couple. `itemGaps` in `canopy-measures.ts` keeps siblings further apart than a couple.
+- When other relatives stand between the couple, the rings go where their branches meet, above the child. `source/client/tree/couples.ts` draws the rings for people with a relationship and for the parents of the same person. The children come down from the rings.
 - A flag on the card tells the state of birth in Brazil, or the country. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag.
 - A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend shows one flag, on its example card.
 - `source/client/tree/camera.ts` moves the tree. The zoom stretches what is already drawn, and the tree is drawn sharp again once the fingers stop. `leaf-merging.ts` joins the leaves of a large tree in a few paths, and only the limbs on the screen grow when every limb opens.

@@ -56,6 +56,14 @@
   padding: 0 var(--space-4);
 }
 
+.map-choice:active,
+.map-clear:active,
+.map-pill:active,
+.map-see-person:active,
+.map-sheet-button:active {
+  transform: scale(0.97);
+}
+
 .map-choice[aria-pressed='true'] {
   --choice-fill: var(--view-marker);
   --choice-ink: var(--accent);
@@ -161,12 +169,6 @@
   min-height: 2.25rem;
   padding: 0 var(--space-10);
   white-space: nowrap;
-}
-
-.map-pill:active,.map-choice:active,.map-clear:active,
-.map-see-person:active,
-.map-sheet-button:active {
-  transform: scale(0.97);
 }
 
 .map-pin {

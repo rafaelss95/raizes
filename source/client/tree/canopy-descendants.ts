@@ -6,7 +6,13 @@ import {
   moveItems,
   placedPerson,
 } from '#source/client/tree/canopy-items';
-import { cardSize, isLinesView, itemGaps, levelTop } from '#source/client/tree/canopy-measures';
+import {
+  cardSize,
+  coupleDistance,
+  isLinesView,
+  itemGaps,
+  levelTop,
+} from '#source/client/tree/canopy-measures';
 import {
   isLimbOpen,
   isWithoutFamily,
@@ -29,7 +35,7 @@ export function familyItems(scope: LayoutScope, unit: FamilyUnit): ReadonlyArray
         id: partner,
         level,
         role: PersonRole.PARTNER,
-        x: direction * (index + 1) * (cardSize.width + itemGaps.couple),
+        x: direction * partnerPlace(index) * coupleDistance(level),
       },
       { ownerId: id, y },
     ),
@@ -39,9 +45,13 @@ export function familyItems(scope: LayoutScope, unit: FamilyUnit): ReadonlyArray
     shownChildren(scope, id).some((child) => isFree(scope, child)) &&
     isLimbOpen(scope, LimbKind.CHILDREN, id, isDescendant ? -1 : level + 1);
   const childRole = isDescendant ? PersonRole.DESCENDANT : PersonRole.GRANDCHILD;
-  return isOpen
-    ? [couple, generationBelow(scope, { drop, id, level, role: childRole })].flat()
-    : couple;
+  if (!isOpen) {
+    return couple;
+  }
+  const below = generationBelow(scope, { drop, id, level, role: childRole });
+  const [onlyPartner] = partners;
+  moveItems(below, partners.length === 1 && onlyPartner != null ? onlyPartner.x / 2 : 0);
+  return [couple, below].flat();
 }
 
 export function generationBelow(
@@ -96,6 +106,11 @@ export function personCluster({ ids, ownerId, role, y }: ClusterPlace): Readonly
     y,
   };
   return [frame, ...leaves];
+}
+
+export function partnerPlace(index: number): number {
+  const distance = Math.floor(index / 2) + 1;
+  return index % 2 === 0 ? distance : -distance;
 }
 
 function clusterColumnCount(personCount: number): number {

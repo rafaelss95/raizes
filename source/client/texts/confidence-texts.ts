@@ -8,7 +8,7 @@ const PARENTS_NOTE_PATTERN = /^Os pais\b/u;
 const REPEATED_LEVEL_PATTERN =
   /^(?:Os pais(?: del[ae])? são prováveis|O parentesco com [^.]+ é provável)\. /u;
 const SIBLING_NOTE_PATTERN = /^O parentesco com\b/u;
-const childOf: GenderWords = { feminine: 'filha', masculine: 'filho', neutral: 'filho(a)' };
+const childOf: GenderWords = { feminine: 'filha', masculine: 'filho', unknownSex: 'filho(a)' };
 const parentWords = {
   [FamilySide.FATHER]: { link: 'parentesco com o pai', name: 'Pai' },
   [FamilySide.MOTHER]: { link: 'parentesco com a mãe', name: 'Mãe' },
@@ -76,6 +76,7 @@ export const confidenceTexts = {
   },
   siblingLevel: (names: string, level: string): string => `Com ${names}: ${level.toLowerCase()}`,
   unexplainedDoubt: { missing: '', reason: 'Há indícios, mas nenhum papel fecha a prova.' },
+  unlink: 'Descartar parentesco',
   weakLink: (level: string, reason: string | null): string =>
     reason == null ? level : `${level}: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`,
   weakPath: (weakCount: number, count: number): string =>

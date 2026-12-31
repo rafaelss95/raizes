@@ -1,9 +1,10 @@
 import type { FamilyDocument, Person, PersonLink } from '#source/client/family/family-types';
+import type { Kinship } from '#source/client/texts/kinship-words';
 import { viewState } from '#source/client/app/view-state';
 import { isViewer } from '#source/client/app/viewer';
 import { isKnownPerson, personOf } from '#source/client/family/family-store';
-import { kinshipLabel } from '#source/client/family/kinship';
-import { firstName, normalizedText } from '#source/client/family/names';
+import { kinshipOf } from '#source/client/family/kinship';
+import { firstName } from '#source/client/family/names';
 import { byGender, isFemale } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
 import { lockedThumbnailHtml, reservedBadgeHtml } from '#source/client/scenes/documents/lock-look';
@@ -11,15 +12,16 @@ import { PictureState } from '#source/client/scenes/documents/picture-state';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import {
   documentTexts,
-  isNamedKinship,
   originalBookText,
   ownerText,
   parentsText,
-  pluralKinshipText,
   possessivePlurals,
   possessiveWords,
   reservedDocumentText,
+  severalKinship,
 } from '#source/client/texts/documents-texts';
+import { kinshipCopy } from '#source/client/texts/kinship-texts';
+import { coupleKinship } from '#source/client/texts/kinship-words';
 
 export function documentCardHtml(familyDocument: FamilyDocument): string {
   return cardHtml(familyDocument, { height: 60, note: ownerAndYear(familyDocument) });
@@ -28,8 +30,8 @@ export function documentCardHtml(familyDocument: FamilyDocument): string {
 export function documentOwnerKinship({ ownerIds }: FamilyDocument): string | null {
   const { rootId } = viewState;
   const [personId, partnerId] = ownerIds;
-  const kinship = kinshipText(personId);
-  if (personId == null || !isNamedKinship(kinship)) {
+  const kinship = ownerKinship(personId);
+  if (personId == null || kinship == null || !kinshipCopy.isNamed(kinship)) {
     return null;
   }
   const ownerName = isViewer(rootId) ? null : firstName(rootId);
@@ -37,15 +39,10 @@ export function documentOwnerKinship({ ownerIds }: FamilyDocument): string | nul
   if (partnerId != null && father === personId && mother === partnerId) {
     return parentsText(ownerName);
   }
-  const partnerKinship = kinshipText(partnerId);
-  if (genderlessText(partnerKinship) === genderlessText(kinship)) {
-    return ownerText({
-      kinship: pluralKinshipText(partnerKinship),
-      ownerName,
-      possessive: pluralPossessive(personId, partnerId),
-    });
-  }
-  return ownerText({ kinship, ownerName, possessive: byGender(personId, possessiveWords) });
+  const several = kinshipOfBoth(kinship, ownerKinship(partnerId));
+  return several == null
+    ? ownerText({ kinship, ownerName, possessive: byGender(personId, possessiveWords) })
+    : ownerText({ kinship: several, ownerName, possessive: pluralPossessive(personId, partnerId) });
 }
 
 export function linksWithoutDocument(person: Person): ReadonlyArray<PersonLink> {
@@ -91,13 +88,16 @@ function documentsOf(id: string): ReadonlyArray<FamilyDocument> {
   return shownDocuments().filter(({ people }) => people.includes(id));
 }
 
-function genderlessText(kinship: string): string {
-  return normalizedText(kinship).replace('ª', 'º');
+function kinshipOfBoth(first: Kinship, second: Kinship | null): Kinship | null {
+  if (second == null) {
+    return null;
+  }
+  return first.word === second.word ? severalKinship(first) : coupleKinship(first, second);
 }
 
-function kinshipText(id: string | undefined): string {
+function ownerKinship(id: string | undefined): Kinship | null {
   const { rootId } = viewState;
-  return id === rootId || !isKnownPerson(id) ? '' : kinshipLabel(rootId, id);
+  return id === rootId || !isKnownPerson(id) ? null : kinshipOf(rootId, id);
 }
 
 function pluralPossessive(personId: string, partnerId = ''): string {

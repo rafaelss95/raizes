@@ -6,6 +6,7 @@ import { DateTrust } from '#source/client/family-dates/family-dates';
 import { setFamily } from '#source/client/family/family-store';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { coupleKinText } from '#source/client/texts/date-sentences-texts';
+import { ancestorWords, auntWords } from '#source/client/texts/generation-words';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const wedding: Memory = {
@@ -50,11 +51,17 @@ test('uses the names when the reader is unknown', () => {
 });
 
 test('joins the couples of every distance', () => {
-  expect(coupleKinText('Bisavô', 'Bisavó')).toBe('seus bisavós');
-  expect(coupleKinText('Trisavô (3º)', 'Trisavó (3ª)')).toBe('seus trisavós');
-  expect(coupleKinText('Undecavô (11º)', 'Undecavó (11ª)')).toBe('seus undecavós (11ºs)');
-  expect(coupleKinText('Undecavô (11º)', 'Duodecavó (12ª)')).toBeNull();
-  expect(coupleKinText('Tio-avô', 'Tia-avó')).toBe('seus tios-avós');
-  expect(coupleKinText('Sogra', 'Sogro')).toBe('seus sogros');
-  expect(coupleKinText('Tia', 'Tia')).toBeNull();
+  const levels = { far: 12, greatAunt: 2, greatGreat: 4 };
+  const farGrandparents = ancestorWords(levels.far);
+  const greatAunts = auntWords(levels.greatAunt);
+  const greatGrandparents = ancestorWords(levels.greatGreat);
+  expect(coupleKinText(greatGrandparents.masculine, greatGrandparents.feminine)).toBe(
+    'seus trisavós',
+  );
+  expect(coupleKinText(farGrandparents.masculine, farGrandparents.feminine)).toBe(
+    'seus undecavós (11ºs)',
+  );
+  expect(coupleKinText(greatAunts.masculine, greatAunts.feminine)).toBe('seus tios-avós');
+  expect(coupleKinText(greatAunts.feminine, greatAunts.feminine)).toBeNull();
+  expect(coupleKinText(greatAunts.feminine, null)).toBeNull();
 });

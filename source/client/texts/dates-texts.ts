@@ -27,12 +27,12 @@ export const memoryVerbs = {
   [FactKind.BAPTISM]: {
     feminine: 'foi batizada',
     masculine: 'foi batizado',
-    neutral: 'foi batizado',
+    unknownSex: 'foi batizado',
   },
-  [FactKind.BIRTH]: { feminine: 'nasceu', masculine: 'nasceu', neutral: 'nasceu' },
-  [FactKind.DEATH]: { feminine: 'faleceu', masculine: 'faleceu', neutral: 'faleceu' },
-  [FactKind.MARRIAGE]: { feminine: 'se casaram', masculine: 'se casaram', neutral: 'se casaram' },
-} satisfies Record<FactKind, GenderWords>;
+  [FactKind.BIRTH]: 'nasceu',
+  [FactKind.DEATH]: 'faleceu',
+  [FactKind.MARRIAGE]: 'se casaram',
+} satisfies Record<FactKind, GenderWords | string>;
 const groupAbsences = {
   [DateGroup.ALL]: 'Nenhuma data da família hoje.',
   [DateGroup.ANCESTORS]: 'Nenhuma data dos antepassados hoje.',
