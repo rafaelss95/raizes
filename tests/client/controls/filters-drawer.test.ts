@@ -2,7 +2,11 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { freeTreeHeight, releaseView, treeArea } from '#source/client/controls/drawer-space';
 import { LinkLevel } from '#source/client/family/link-level';
-import { activeFiltersText } from '#source/client/texts/controls-texts';
+import {
+  activeFiltersText,
+  confirmationsText,
+  controlsCopy,
+} from '#source/client/texts/controls-texts';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import {
   controlOf,
@@ -127,16 +131,18 @@ test('changes the reach and restores every filter', () => {
   expect(FakeElement.focused).toBe(controlOf('filters-close'));
 });
 
-test('changes the confirmation and restores it', () => {
+test('takes one level off the confirmation and restores it', () => {
   startSampleControls();
-  const select = controlOf('confirmation-select');
-  select.value = LinkLevel.PROBABLE;
-  select.fire('change');
-  expect(viewState.confirmation).toBe(LinkLevel.PROBABLE);
+  viewState.confirmations = Object.values(LinkLevel);
+  controlOf('confirmation-probable').click();
+  expect(viewState.confirmations).toStrictEqual([LinkLevel.DOCUMENT, LinkLevel.FAMILY]);
+  expect(controlOf('confirmation-text').textContent).toBe(
+    confirmationsText([LinkLevel.DOCUMENT, LinkLevel.FAMILY]),
+  );
   expect(controlOf('filters-badge').textContent).toBe('1');
   controlOf('filters-reset').click();
-  expect(viewState.confirmation).toBeNull();
-  expect(select.value).toBe('all');
+  expect(viewState.confirmations).toStrictEqual(Object.values(LinkLevel));
+  expect(controlOf('confirmation-text').textContent).toBe(controlsCopy.allBranches);
 });
 
 test('highlights the fan instead of drawing it again', () => {

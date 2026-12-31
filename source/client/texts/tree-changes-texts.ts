@@ -58,7 +58,7 @@ export const treeChangesTexts = {
   doubtReason: 'Por que é provável?',
   doubtReasonExample: 'Ex.: pode ser outra pessoa com o mesmo nome',
   doubtReasonMissing: 'Escreva por que é provável. Uma frase curta basta.',
-  edit: 'Editar ficha',
+  edit: 'Editar',
   empty: 'Nenhuma mudança ainda.',
   emptyHint: 'O que você mudar na árvore pelo site aparece aqui, com o botão para desfazer.',
   emptyValue: 'vazio',

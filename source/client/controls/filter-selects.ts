@@ -1,0 +1,65 @@
+import { viewState } from '#source/client/app/view-state';
+import { VALUE_SEPARATOR } from '#source/client/app/window-values';
+import {
+  confirmationsIn,
+  everyLevel,
+  hasConfirmationFilter,
+} from '#source/client/controls/confirmation-filter';
+import { Multiselect } from '#source/client/controls/multiselect';
+import { allBranchIds } from '#source/client/family/branches';
+import { family } from '#source/client/family/family-store';
+import { confirmationsText, controlsCopy } from '#source/client/texts/controls-texts';
+import { listedText } from '#source/client/texts/stories-texts';
+
+const selects = [
+  new Multiselect('branches', {
+    all: allBranchIds,
+    choose: (branches): void => {
+      viewState.branches = branches;
+    },
+    chosen: (): ReadonlyArray<string> => viewState.branches,
+    text: (): string => chosenBranchesText(family().branches, viewState.branches),
+  }),
+  new Multiselect('confirmation', {
+    all: (): ReadonlyArray<string> => everyLevel,
+    choose: (levels): void => {
+      viewState.confirmations = confirmationsIn(levels.join(VALUE_SEPARATOR));
+    },
+    chosen: (): ReadonlyArray<string> => viewState.confirmations,
+    text: (): string =>
+      hasConfirmationFilter()
+        ? confirmationsText(viewState.confirmations)
+        : controlsCopy.allBranches,
+  }),
+];
+
+export function chosenBranchesText(
+  branches: ReadonlyArray<NamedBranch>,
+  chosen: ReadonlyArray<string>,
+): string {
+  if (chosen.length === branches.length) {
+    return controlsCopy.allBranches;
+  }
+  const names = branches.flatMap(({ id, name }) => (chosen.includes(id) ? [name] : []));
+  return listedText(names.toSorted());
+}
+
+export function closeFilterSelects(): void {
+  for (const select of selects) {
+    select.close();
+  }
+}
+
+export function startFilterSelects(): void {
+  for (const select of selects) {
+    select.start();
+  }
+}
+
+export function syncFilterSelects(): void {
+  for (const select of selects) {
+    select.sync();
+  }
+}
+
+type NamedBranch = { id: string; name: string };

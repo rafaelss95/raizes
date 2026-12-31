@@ -7,11 +7,11 @@ import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { cardYears, shortCardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { kinshipLabel } from '#source/client/family/kinship';
-import { isUnproven } from '#source/client/family/link-level';
 import { weakLinkWords } from '#source/client/family/link-words';
 import { firstName, initials, splitName } from '#source/client/family/names';
+import { isUnproven } from '#source/client/family/path-level';
 import { withCrossIcon } from '#source/client/page/cross-icon';
-import { cssVariable, escapedHtml } from '#source/client/page/dom';
+import { escapedHtml } from '#source/client/page/dom';
 import { widthInLetters } from '#source/client/page/text-width';
 import { photoHtml } from '#source/client/photos/person-photos';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
@@ -120,9 +120,9 @@ function pointHtml(
 function sideColor(side: CanopySide): string {
   switch (side) {
     case CanopySide.FATHER:
-      return cssVariable('--father-side');
+      return 'var(--father-side)';
     case CanopySide.MOTHER:
-      return cssVariable('--mother-side');
+      return 'var(--mother-side)';
     case CanopySide.ROOT:
       return NEUTRAL_COLOR;
   }

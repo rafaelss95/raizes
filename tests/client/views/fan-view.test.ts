@@ -115,9 +115,10 @@ test('keeps the place of the fan when it does not have to refit', () => {
   openWholePage({ search: '?view=fan' });
   Object.assign(viewTransform, { scale: 2, ...placeAt(movedPlace.left, movedPlace.top) });
   renderFan(false);
-  expect(controlOf('world').style.transform).toBe(
-    `translate(${movedPlace.left}px,${movedPlace.top}px) scale(2)`,
+  expect(controlOf('camera').style.transform).toBe(
+    `translate(${movedPlace.left}px,${movedPlace.top}px) scale(1)`,
   );
+  expect(controlOf('world').style.transform).toBe('scale(2)');
 });
 
 test('draws six generations of ancestors with their names and years', () => {
@@ -152,5 +153,5 @@ test('dims who is out of the chosen confirmation', () => {
   const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
   openWholePage({ family, search: '?view=fan&confirmation=probable' });
   const lit = controlsMatching('[data-element="world"] .fan-slice:not(.dimmed) .sector');
-  expect(lit.map(({ dataset }) => dataset.id)).toStrictEqual(['father']);
+  expect(lit.map(({ dataset }) => dataset.id)).toStrictEqual(['grandfather', 'grandmother']);
 });

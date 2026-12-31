@@ -49,6 +49,11 @@ test('has no tab without content', () => {
   openDiscoveries([]);
   const tabs = controlsMatching('[data-element="discoveries-tabs"] button');
   expect(tabs.map(({ dataset }) => dataset.discoveryTab)).toStrictEqual(['records', 'cases']);
+  const { history } = openWholePage({
+    family: discoveryFamilyWith({ discoveries: [] }),
+    search: '?discoveries=slavery',
+  });
+  expect(history.address.search).not.toContain('slavery');
 });
 
 test('opens a person from a card', () => {

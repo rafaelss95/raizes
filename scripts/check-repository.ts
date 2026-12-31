@@ -4,7 +4,12 @@ import type { SiteFile } from '#source/checks/site-files';
 import { GUEST_PAGE_FILE, PAGE_FILE, PUBLIC_FOLDER } from '#scripts/site-folders';
 import { iconProblems } from '#source/checks/icon-rules';
 import { reportProblems } from '#source/checks/report';
-import { emDashProblems, plainPaths, secretFileProblems } from '#source/checks/repository-rules';
+import {
+  curlyQuoteProblems,
+  emDashProblems,
+  plainPaths,
+  secretFileProblems,
+} from '#source/checks/repository-rules';
 import { siteFiles } from '#source/checks/site-files';
 import { GUEST_PAGE_PATH, PAGE_PATH, siteProblems } from '#source/checks/site-rules';
 
@@ -34,6 +39,7 @@ const pageFiles = [
 
 process.exitCode = reportProblems(
   [
+    curlyQuoteProblems(plainFiles),
     emDashProblems(plainFiles),
     iconProblems(markupFiles, styleFiles),
     secretFileProblems(plainFiles),

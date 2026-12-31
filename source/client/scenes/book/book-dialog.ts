@@ -4,7 +4,7 @@ import { WindowName } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { showSheet, startSheet } from '#source/client/dialogs/sheet';
+import { isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { family } from '#source/client/family/family-store';
 import { firstName, normalizedText } from '#source/client/family/names';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
@@ -170,7 +170,7 @@ function keepBook(file: File, text: string): void {
 async function measure(wait = 0): Promise<void> {
   const token = Symbol('measure');
   state.token = token;
-  const isWanted = (): boolean => state.token === token;
+  const isWanted = (): boolean => state.token === token && isSheetOpen(sheet);
   const measured = measuredAfter(wait, isWanted);
   state.measure = measured;
   const book = await measured;

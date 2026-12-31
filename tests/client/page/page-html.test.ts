@@ -70,9 +70,14 @@ test('writes the family so that a script can read it back', () => {
 
 test('lists the branches by name and each side in its own place', () => {
   const options = filled('{family.branchOptions}');
-  expect(options.indexOf('data-branch="bosque"')).toBeLessThan(
-    options.indexOf('data-branch="lago"'),
+  expect(options.indexOf('data-option="bosque"')).toBeLessThan(
+    options.indexOf('data-option="lago"'),
   );
   expect(filled('{family.fatherBranches}|{family.motherBranches}')).toBe('Lago|Bosque');
   expect(filled('{family.branchTooltips}')).toContain('<b>Lago:</b> Beto side');
+});
+
+test('draws a flag with its state on the example card of the legend', () => {
+  expect(filled('{family.exampleFlag}')).toContain('data:image/svg+xml');
+  expect(filled('{family.exampleState}')).toBe('MG');
 });

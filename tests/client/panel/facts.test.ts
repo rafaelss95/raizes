@@ -34,7 +34,7 @@ test('shows where a fact comes from', () => {
     '02/03/2001<div class="origin"><span>Caderno &lt;1&gt;</span></div>',
   );
   expect(factHtml({ placesHtml: '<i></i>', source: Proof.INDEXED, text })).toBe(
-    '02/03/2001<i></i><div class="origin"><span class="fact-dot" style="background:--warning"></span><span>Caderno &lt;1&gt;</span></div>',
+    '02/03/2001<i></i><div class="origin"><span class="fact-dot" style="background:var(--warning)"></span><span>Caderno &lt;1&gt;</span></div>',
   );
   expect(factHtml({ source: null, text: '02/03/2001' })).toBe('02/03/2001');
   expect(factHtml({ source: Proof.FAMILY, text: '1999' })).toContain(panelCopy.proofFamily);
@@ -54,13 +54,13 @@ test('keeps a text with a second note whole', () => {
 });
 
 test.each([
-  [Proof.BOOK, '--text-faint', panelCopy.proofBook],
-  [Proof.CERTIFICATE, '--success', panelCopy.proofCertificate],
-  [Proof.DOCUMENT, '--text-faint', panelCopy.proofDocument],
-  [Proof.FAMILY, '--text-faint', panelCopy.proofFamily],
-  [Proof.INDEXED, '--warning', panelCopy.proofIndexed],
-  [Proof.ORIGINAL, '--success', panelCopy.proofOriginal],
-  [Proof.PROBABLE, '--warning', panelCopy.proofProbable],
+  [Proof.BOOK, 'var(--text-faint)', panelCopy.proofBook],
+  [Proof.CERTIFICATE, 'var(--success)', panelCopy.proofCertificate],
+  [Proof.DOCUMENT, 'var(--text-faint)', panelCopy.proofDocument],
+  [Proof.FAMILY, 'var(--text-faint)', panelCopy.proofFamily],
+  [Proof.INDEXED, 'var(--warning)', panelCopy.proofIndexed],
+  [Proof.ORIGINAL, 'var(--success)', panelCopy.proofOriginal],
+  [Proof.PROBABLE, 'var(--warning)', panelCopy.proofProbable],
 ])('colors and names the proof %s', (proof, color, text) => {
   expect(proofColor(proof)).toBe(color);
   expect(proofText(proof)).toBe(text);

@@ -349,13 +349,14 @@ test('names the people of old documents', () => {
   expect(guestDiscoveries({ text: 'Friend of Zulmira' }, ANCIENT_GENERATION)).toHaveLength(1);
 });
 
-test('hides a remark that names someone alive', () => {
+test('hides a remark that names someone alive or a stranger near them', () => {
   const remark = { record: RecordName.OLDEST_BIRTH, subjectId: 'grandfather' };
   const { recordRemarks } = guestFamily({
     ...sampleFamily,
     recordRemarks: [
       { ...remark, text: 'Gil sold bread' },
       { ...remark, warning: 'Told by Beto' },
+      { ...remark, text: 'Friend of Zulmira' },
     ],
   });
   expect(recordRemarks).toStrictEqual([{ ...remark, text: 'Gil sold bread' }]);

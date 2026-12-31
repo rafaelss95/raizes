@@ -11,7 +11,7 @@ export const panelCopy = {
   copyLink: 'Copiar link',
   daughterWords: ['filha', 'filhas'],
   death: 'Óbito',
-  edit: 'Editar ficha',
+  edit: 'Editar',
   father: 'Pai',
   firstMention: 'Em documento',
   hasLaterNote: (note: string): boolean => note.includes(LATER_NOTE),

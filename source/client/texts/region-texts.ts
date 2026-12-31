@@ -12,6 +12,7 @@ const regions: ReadonlyMap<string, Region> = new Map(
     AM: { inText: 'no Amazonas', name: 'Amazonas' },
     AP: { inText: 'no Amapá', name: 'Amapá' },
     Alemanha: { inText: 'na Alemanha', name: 'Alemanha' },
+    Argentina: { inText: 'na Argentina', name: 'Argentina' },
     BA: { inText: 'na Bahia', name: 'Bahia' },
     CE: { inText: 'no Ceará', name: 'Ceará' },
     DF: { inText: 'no Distrito Federal', name: 'Distrito Federal' },

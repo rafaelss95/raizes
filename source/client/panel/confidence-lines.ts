@@ -1,9 +1,8 @@
 import type { Person } from '#source/client/family/family-types';
 import type { PathLink } from '#source/client/family/proven-path';
 import type { Doubt } from '#source/client/texts/confidence-texts';
-import { viewState } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
-import { isGuest, isKnownPerson, personOf } from '#source/client/family/family-store';
+import { isGuest, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { linkDoubt, parentsNote, siblingNote } from '#source/client/family/link-doubt';
 import {
@@ -15,6 +14,7 @@ import {
 } from '#source/client/family/link-level';
 import { parentSide } from '#source/client/family/link-words';
 import { firstName } from '#source/client/family/names';
+import { pathStartId } from '#source/client/family/path-level';
 import { provenPath } from '#source/client/family/proven-path';
 import { byGender, parentIds, siblingsWithoutParents } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
@@ -95,7 +95,7 @@ function parentageProofText(proof: Proof): string {
 
 function pathLines(id: string): ReadonlyArray<string> {
   const viewerId = currentViewerId();
-  const startId = isKnownPerson(viewerId) ? viewerId : viewState.rootId;
+  const startId = pathStartId();
   const links = (provenPath(startId, id) ?? []).filter(
     ({ childId }) => parentageLevel(childId) != null,
   );

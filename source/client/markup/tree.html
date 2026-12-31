@@ -227,7 +227,7 @@
             {family.branchOptions}
           </div>
         </div>
-        <div class="confirmation-field field tooltip-field" data-element="confirmation-field">
+        <div class="confirmation-field field multiselect" data-element="confirmation-field">
           <span class="label-row"
             ><span id="confirmation-label">{page.confirmation}</span
             ><button
@@ -257,12 +257,57 @@
             </ul>
             <p class="tooltip-note">{page.confirmationNote}</p>
           </div>
-          <select aria-labelledby="confirmation-label" data-element="confirmation-select">
-            <option data-page-value="all" selected>{page.confirmationAll}</option>
-            <option data-page-value="document">{page.confirmationDocument}</option>
-            <option data-page-value="family">{page.confirmationFamily}</option>
-            <option data-page-value="probable">{page.confirmationProbable}</option>
-          </select>
+          <button
+            aria-expanded="false"
+            aria-haspopup="listbox"
+            aria-labelledby="confirmation-label confirmation-button"
+            class="multiselect-button"
+            data-element="confirmation-button"
+            id="confirmation-button"
+            type="button"
+          >
+            <span data-element="confirmation-text">{page.allBranches}</span
+            ><span aria-hidden="true" class="select-chevron"></span>
+          </button>
+          <div
+            aria-labelledby="confirmation-label"
+            aria-multiselectable="true"
+            class="multiselect-list"
+            data-element="confirmation-list"
+            hidden
+            role="listbox"
+          >
+            <div
+              aria-selected="true"
+              class="multiselect-option"
+              data-option="document"
+              role="option"
+              tabindex="-1"
+            >
+              <span>{page.confirmationDocument}</span
+              ><span aria-hidden="true" class="multiselect-check">{page.check}</span>
+            </div>
+            <div
+              aria-selected="true"
+              class="multiselect-option"
+              data-option="family"
+              role="option"
+              tabindex="-1"
+            >
+              <span>{page.confirmationFamily}</span
+              ><span aria-hidden="true" class="multiselect-check">{page.check}</span>
+            </div>
+            <div
+              aria-selected="true"
+              class="multiselect-option"
+              data-option="probable"
+              role="option"
+              tabindex="-1"
+            >
+              <span>{page.confirmationProbable}</span
+              ><span aria-hidden="true" class="multiselect-check">{page.check}</span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -424,7 +469,9 @@
       </section>
       <div class="viewport" data-element="viewport">
         <div aria-hidden="true" class="generation-stripes" data-element="generation-stripes"></div>
-        <div class="world" data-element="world"></div>
+        <div class="camera" data-element="camera">
+          <div class="world" data-element="world"></div>
+        </div>
         <div aria-hidden="true" class="generation-labels" data-element="generation-labels"></div>
         <div aria-hidden="true" class="minimap" data-element="minimap">
           <svg data-element="minimap-tree"></svg>
@@ -541,93 +588,120 @@
             </svg>
           </button>
         </div>
-        <div class="legend-popup" data-element="legend-popup" id="legend-popup">
-          <div class="legend-top" data-page-aria-label="{page.legendFilters}" role="group">
-            <b class="legend-heading">{page.legendCardHeading}</b>
-            <button aria-pressed="false" class="legend-filter" data-filter="green" type="button">
-              <span class="dot proof-dot-document"></span
-              ><span class="legend-filter-text">{page.legendDocument}</span>
-            </button>
+        <div
+          class="legend-popup"
+          data-element="legend-popup"
+          data-page-aria-label="{page.legendFilters}"
+          id="legend-popup"
+          role="group"
+        >
+          <div class="legend-example">
+            <span class="legend-note legend-note-branch"
+              ><b>{page.legendBranch}</b> {page.legendBranchNote}</span
+            >
+            <span class="legend-note legend-note-flag"
+              ><b>{page.legendFlag}</b> {page.legendFlagNote}</span
+            >
+            <span class="legend-note legend-note-source"
+              ><b>{page.legendSource}</b> {page.legendSourceNote}</span
+            >
+            <span class="legend-note legend-note-dates"
+              ><b>{page.legendDatesHeading}</b> {page.legendDatesNote}</span
+            >
+            <div aria-hidden="true" class="legend-card">
+              <span class="legend-card-flag"
+                ><img alt="" data-page-src="{family.exampleFlag}" />{family.exampleState}</span
+              >
+              <span class="legend-card-initials">{page.legendCardInitials}</span>
+              <i>{page.legendCardKinship}</i>
+              <b>{page.legendCardName}</b>
+              <span>{page.legendCardSurname}</span>
+              <span class="legend-card-years"
+                ><span class="fact-dot mixed"></span>{page.legendCardYears}</span
+              >
+            </div>
+          </div>
+          <div class="legend-group">
+            <b class="legend-heading">{page.kinship}</b>
+            <span class="legend-row">
+              <span class="legend-sign"><span class="solid-line"></span></span
+              ><span>{page.legendSolidLine}</span>
+            </span>
+            <span class="legend-row">
+              <span class="legend-sign"><span class="dashed-line"></span></span
+              ><span>{page.legendDashedLine}</span>
+            </span>
+          </div>
+          <div class="legend-group">
+            <b class="legend-heading">{page.legendDatesHeading}</b>
+            <span class="legend-row">
+              <span class="legend-sign">{page.legendDateAliveSample}</span
+              ><span>{page.legendDateAlive}</span>
+            </span>
             <button
               aria-pressed="false"
-              class="legend-filter legend-indexed"
+              class="legend-filter legend-row"
+              data-filter="deceased"
+              type="button"
+            >
+              <span class="legend-sign">{page.legendDeceasedSample}</span
+              ><span>{page.legendDeceased}</span>
+            </button>
+            <span class="legend-row">
+              <span class="legend-sign">{page.legendDateBirthSample}</span
+              ><span>{page.legendDateBirth}</span>
+            </span>
+            <span class="legend-row">
+              <span class="legend-sign">{page.legendDateDeathSample}</span
+              ><span>{page.legendDateDeath}</span>
+            </span>
+            <span class="legend-row">
+              <span class="legend-sign">{page.legendDateCitedSample}</span
+              ><span>{page.legendDateCited}</span>
+            </span>
+          </div>
+          <div class="legend-group">
+            <b class="legend-heading">{page.legendColorsHeading}</b>
+            <button
+              aria-pressed="false"
+              class="legend-filter legend-row"
+              data-filter="green"
+              type="button"
+            >
+              <span class="legend-sign"><span class="dot proof-dot-document"></span></span
+              ><span>{page.legendDocument}</span>
+            </button>
+            <span class="legend-row">
+              <span class="legend-sign"><span class="fact-dot mixed"></span></span
+              ><span>{page.legendMixed}</span>
+            </span>
+            <button
+              aria-pressed="false"
+              class="legend-filter legend-indexed legend-row"
               data-filter="indexed"
               data-in-use="{family.hasIndexedPeople}"
               type="button"
             >
-              <span class="dot proof-dot-indexed"></span
-              ><span class="legend-filter-text">{page.legendIndexed}</span>
-            </button>
-            <button aria-pressed="false" class="legend-filter" data-filter="family" type="button">
-              <span class="dot proof-dot-family"></span
-              ><span class="legend-filter-text">{page.legendFamily}</span>
+              <span class="legend-sign"><span class="dot proof-dot-indexed"></span></span
+              ><span>{page.legendIndexed}</span>
             </button>
             <button
               aria-pressed="false"
-              class="legend-filter legend-filter-deceased"
-              data-filter="deceased"
+              class="legend-filter legend-row"
+              data-filter="family"
               type="button"
             >
-              <svg
-                aria-hidden="true"
-                class="cross"
-                focusable="false"
-                height="11"
-                viewBox="0 0 12 12"
-                width="11"
-              >
-                <path
-                  d="M6 1v10M2.5 4.2h7"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-width="1.4"
-                /></svg
-              ><span class="legend-filter-text">{page.legendDeceased}</span>
+              <span class="legend-sign"><span class="dot proof-dot-family"></span></span
+              ><span>{page.legendFamily}</span>
             </button>
-            <span class="legend-hint">{page.legendHint}</span>
-          </div>
-          <div
-            class="legend legend-passive"
-            data-page-aria-label="{page.legendSymbols}"
-            role="note"
-          >
-            <span class="legend-side"
-              ><span class="dot side-dot-father"></span><span>{family.fatherBranches}</span></span
-            >
-            <span class="legend-side"
-              ><span class="dot side-dot-mother"></span><span>{family.motherBranches}</span></span
-            >
-            <span>{page.legendUnion}</span>
-            <span
-              ><span class="legend-flag"></span
-              ><span class="legend-flag probable"></span> {page.legendFlag}</span
-            >
-            <span class="legend-origins" data-element="legend-origins"></span>
-            <span>{page.legendBands}</span>
-            <b class="legend-heading">{page.legendDatesHeading}</b>
-            <span
-              ><b class="legend-sample">{page.legendDateAliveSample}</b>
-              {page.legendDateAlive}</span
-            >
-            <span
-              ><b class="legend-sample">{page.legendDateBirthSample}</b>
-              {page.legendDateBirth}</span
-            >
-            <span
-              ><b class="legend-sample">{page.legendDateDeathSample}</b>
-              {page.legendDateDeath}</span
-            >
-            <span
-              ><b class="legend-sample">{page.legendDateCitedSample}</b>
-              {page.legendDateCited}</span
-            >
-            <b class="legend-heading">{page.legendLinkHeading}</b>
-            <span><span class="solid-line"></span> {page.legendSolidLine}</span>
-            <span><span class="dashed-line"></span> {page.legendDashedLine}</span>
-            <span class="legend-tags"
-              ><span class="link-tag" data-level="probable">{page.legendProbable}</span></span
-            >
+            <span class="legend-sides">
+              <span class="legend-side"
+                ><span class="dot side-dot-father"></span>{family.fatherBranches}</span
+              >
+              <span class="legend-side"
+                ><span class="dot side-dot-mother"></span>{family.motherBranches}</span
+              >
+            </span>
           </div>
         </div>
         <button

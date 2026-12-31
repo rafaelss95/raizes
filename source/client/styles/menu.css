@@ -105,6 +105,10 @@
   display: flex;
 }
 
+.menu-item[hidden] {
+  display: none;
+}
+
 .menu-list {
   background-color: var(--surface);
   border: 0.0625rem solid var(--border);

@@ -1,13 +1,8 @@
 import { expect, test } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { LifeFact } from '#source/client/family/family-types';
-import { stateNames } from '#source/client/texts/map-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import {
-  controlMatching,
-  controlOf,
-  controlsMatching,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlMatching, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 function flagOfFather(place: string, isProbable: boolean, view: string): FakeElement {
@@ -42,7 +37,7 @@ test('leaves out the flag of who has no known origin', () => {
   expect(controlsMatching('[data-element="world"] .card-flag')).toHaveLength(0);
 });
 
-test.each(['BA', 'MG', 'PR', 'SE', 'SP'])(
+test.each(['BA', 'GO', 'MG', 'PR', 'RJ', 'SE', 'SP', 'TO'])(
   'draws the flag of %s in place of the one of Brazil',
   (state) => {
     const brazil = pictureOn(flagOfFather('Brasil', false, 'canopy'));
@@ -51,10 +46,3 @@ test.each(['BA', 'MG', 'PR', 'SE', 'SP'])(
     expect(flag).not.toBe(pictureOn(flagOfFather('Areia, PB, Brasil', false, 'canopy')));
   },
 );
-
-test('names in the legend each state and country of the tree', () => {
-  flagOfFather('Areia, SP, Brasil', true, 'canopy');
-  const legend = controlOf('legend-origins');
-  expect(legend.textContent).toBe(stateNames.get('SP'));
-  expect(legend.querySelectorAll('img')).toHaveLength(1);
-});

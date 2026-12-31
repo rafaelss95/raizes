@@ -5,7 +5,8 @@ import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { NOW } from '#source/client/scenes/timeline/timeline-rows';
-import { currentInks, timelineTreeHtml } from '#source/client/scenes/timeline/timeline-tree';
+import { timelineTreeHtml } from '#source/client/scenes/timeline/timeline-tree';
+import { treeInks } from '#source/client/tree/tree-ink';
 
 const NARROW_AXIS = 84;
 const WIDE_PAGE = 760;
@@ -32,7 +33,6 @@ export function drawTimeline(): void {
   const isWide = width >= WIDE_PAGE;
   const treeHeight = isWide ? 430 : 350;
   const ground = treeHeight - 66;
-  const inks = currentInks();
   treeSpace.style.height = `${treeHeight + (isWide ? 40 : 60)}px`;
   const height = page.scrollHeight;
   const axis = isWide ? width / 2 : NARROW_AXIS;
@@ -48,8 +48,8 @@ export function drawTimeline(): void {
   root.setAttribute('viewBox', `0 0 ${width} ${height}`);
   root.setAttribute('width', String(width));
   root.setAttribute('height', String(height));
-  root.innerHTML = `<clipPath id="until-the-end"><rect width="${width}" height="0"/></clipPath><g fill="${inks.limb}" opacity=".2">${drawing}</g><g clip-path="url(#until-the-end)" fill="${inks.limb}">${drawing}</g>${facts.map(({ mark }) => mark).join('')}`;
-  treeSpace.innerHTML = `<svg width="${width}" height="${treeHeight + 60}" aria-hidden="true">${timelineTreeHtml(width, ground, inks)}</svg>`;
+  root.innerHTML = `<clipPath id="until-the-end"><rect width="${width}" height="0"/></clipPath><g fill="${treeInks.limb}" opacity=".2">${drawing}</g><g clip-path="url(#until-the-end)" fill="${treeInks.limb}">${drawing}</g>${facts.map(({ mark }) => mark).join('')}`;
+  treeSpace.innerHTML = `<svg width="${width}" height="${treeHeight + 60}" aria-hidden="true">${timelineTreeHtml(width, ground, treeInks)}</svg>`;
   followTimeline();
 }
 

@@ -23,18 +23,12 @@ test('writes the name, the years and the kinship on a card', () => {
   );
 });
 
-test.each(['canopy', 'lines'])('gives a dashed edge only to a probable person in %s', (view) => {
+test.each(['canopy', 'lines'])('gives a dashed edge past a probable link in %s', (view) => {
   const search = `?view=${view}`;
   const card = '[data-element="world"] [data-id="grandfather"].unproven';
-  openWholePage({
-    family: familyWithPerson('grandfather', { siblingProof: Proof.PROBABLE }),
-    search,
-  });
+  openWholePage({ family: familyWithPerson('father', { parentageProof: Proof.PROBABLE }), search });
   expect(controlsMatching(card)).toHaveLength(1);
-  openWholePage({
-    family: familyWithPerson('grandfather', { siblingProof: Proof.FAMILY }),
-    search,
-  });
+  openWholePage({ family: familyWithPerson('father', { parentageProof: Proof.FAMILY }), search });
   expect(controlsMatching(card)).toHaveLength(0);
 });
 

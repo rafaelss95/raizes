@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { PeopleFilter } from '#source/client/people/people-filter';
+import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { LinkLevel } from '#source/client/family/link-level';
 import {
@@ -52,9 +53,11 @@ test('filters by branch, life and what is missing', () => {
   expect(idsWith({ missing: MissingPart.DOCUMENT })).toHaveLength(sampleFamily.people.length);
 });
 
-test('filters by how the parents are known and by the name', () => {
-  expect(idsWith({ level: LinkLevel.FAMILY })).toStrictEqual(['child', 'father', 'half']);
-  expect(idsWith({ level: LinkLevel.DOCUMENT })).toStrictEqual([]);
+test('filters by how the way to each one is known and by the name', () => {
+  viewState.rootId = 'child';
+  expect(idsWith({ level: LinkLevel.DOCUMENT })).toStrictEqual(['child']);
+  expect(idsWith({ level: LinkLevel.FAMILY })).toHaveLength(sampleFamily.people.length - 1);
+  expect(idsWith({ level: LinkLevel.PROBABLE })).toStrictEqual([]);
   expect(idsWith({}, 'eva')).toStrictEqual(['aunt']);
 });
 

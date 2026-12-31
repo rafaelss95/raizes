@@ -10,10 +10,15 @@ import { ageBetween, readFactDate } from '#source/client/scenes/timeline/timelin
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { listedText } from '#source/client/texts/stories-texts';
 
+const MONTH_COUNT = 12;
+const MONTH_SPAN = 40;
+const YEAR_SPAN = 20;
 const { records } = discoveriesTexts;
 
-export function birthOf({ baptism, birth, shortBirth }: Person): FactDate | null {
-  return readFactDate(birth, shortBirth) ?? readFactDate(baptism);
+export function birthOf({ baptism, birth, shortBirth }: Person): BirthDate | null {
+  const birthDate = readFactDate(birth, shortBirth);
+  const date = birthDate ?? readFactDate(baptism);
+  return date == null ? null : { ...date, isFromBaptism: birthDate == null };
 }
 
 export function deceasedPeople(): ReadonlyArray<Person> {
@@ -36,26 +41,34 @@ export function oldestBirthCards(): ReadonlyArray<DiscoveryCard> {
     const date = birthOf(person);
     return date == null ? [] : [{ date, person }];
   });
-  const [oldest] = births.toSorted((one, other) => one.date.year - other.date.year);
-  if (oldest == null) {
+  const holders = oldestOf(births);
+  const [only] = holders.length === 1 ? holders : [];
+  const [first] = holders;
+  if (first == null) {
     return [];
   }
-  const { date, person } = oldest;
-  const place = person.places?.find(({ fact }) => fact === LifeFact.BIRTH)?.place;
+  const people = holders.map(({ person }) => person);
+  const place = only?.person.places?.find(({ fact }) => fact === LifeFact.BIRTH)?.place;
   const card = {
     label: records.oldestBirth,
-    personIds: [person.id],
+    personIds: people.map(({ id }) => id),
     text: place == null ? '' : `${place}.`,
-    title: discoveriesTexts.titled(person.name, String(date.year)),
-    warnings: birthWarnings(person, date),
+    title: discoveriesTexts.titled(
+      listedText(people.map(({ name }) => name)),
+      String(first.date.year),
+    ),
+    warnings: [...new Set(holders.flatMap(({ date, person }) => birthWarnings(person, date)))],
   };
-  return [cardOf(withRemark(card, RecordName.OLDEST_BIRTH, person.id))];
+  return [cardOf(withRemark(card, RecordName.OLDEST_BIRTH, only?.person.id ?? null))];
 }
 
 function birthWarnings(
   { birthProof, proof }: Person,
-  { isApproximate }: FactDate,
+  { isApproximate, isFromBaptism }: BirthDate,
 ): ReadonlyArray<string> {
+  if (isFromBaptism) {
+    return [discoveriesTexts.baptismBirth];
+  }
   const known = birthProof ?? proof;
   const isFromBook = known === Proof.BOOK;
   const isProbable = levelOf(known) === LinkLevel.PROBABLE;
@@ -65,8 +78,20 @@ function birthWarnings(
   return isApproximate ? [discoveriesTexts.approximateBirth] : [];
 }
 
+function firstDay({ day, isFromBaptism, month, year }: BirthDate): number {
+  return isFromBaptism ? dayNumber(year, 0, 0) : dayNumber(year, month, day);
+}
+
+function dayNumber(year: number, month: number, day: number): number {
+  return (year * YEAR_SPAN + month) * MONTH_SPAN + day;
+}
+
 function isDocumented({ isApproximate, proofs }: Life): boolean {
   return !isApproximate && proofs.every((proof) => levelOf(proof) === LinkLevel.DOCUMENT);
+}
+
+function lastDay({ day, month, year }: BirthDate): number {
+  return dayNumber(year, month === 0 ? MONTH_COUNT : month, day === 0 ? MONTH_SPAN - 1 : day);
 }
 
 function lifeCard(label: string, lives: ReadonlyArray<Life>): DiscoveryCard {
@@ -126,6 +151,17 @@ function longestOf(lives: ReadonlyArray<Life>): ReadonlyArray<Life> {
   const longest = Math.max(...lives.map(({ age }) => age));
   return lives.filter(({ age }) => age === longest);
 }
+
+function oldestOf(births: ReadonlyArray<Birth>): ReadonlyArray<Birth> {
+  const limit = Math.min(...births.map(({ date }) => lastDay(date)));
+  return births.filter(({ date }) => firstDay(date) <= limit);
+}
+
+type Birth = { date: BirthDate; person: Person };
+
+type BirthDate = BirthSource & FactDate;
+
+type BirthSource = { isFromBaptism: boolean };
 
 type Life = {
   age: number;

@@ -21,12 +21,12 @@ export function showHint(): void {
   }
 }
 
-export function showNotice(text: string, undo?: NoticeUndo): void {
+export function showNotice(text: string, undo?: NoticeUndo, undoLabel = pageCopy.undo): void {
   undoAction = undo ?? null;
   elementOf('notice-text', HTMLElement).textContent = text;
   const undoButton = elementOf('notice-undo', HTMLElement);
   undoButton.hidden = undoAction == null;
-  undoButton.textContent = pageCopy.undo;
+  undoButton.textContent = undoLabel;
   elementOf('notice', HTMLElement).classList.add(VISIBLE_CLASS);
   noticeCountdown.restart(
     hideNotice,
@@ -35,10 +35,7 @@ export function showNotice(text: string, undo?: NoticeUndo): void {
 }
 
 export function showSessionEnded(): void {
-  showNotice(apiTexts.sessionEnded, () => {
-    location.reload();
-  });
-  elementOf('notice-undo', HTMLElement).textContent = apiTexts.signInAgain;
+  showNotice(apiTexts.sessionEnded, reloadPage, apiTexts.signInAgain);
   noticeCountdown.stop();
 }
 
@@ -75,6 +72,10 @@ export function startToast(): void {
 
 function hideNotice(): void {
   elementOf('notice', HTMLElement).classList.remove(VISIBLE_CLASS);
+}
+
+function reloadPage(): void {
+  location.reload();
 }
 
 function hideToast(): void {

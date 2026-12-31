@@ -8,7 +8,9 @@ import type { Point } from '#source/client/motion/curves';
 import type { ControlsPageLook } from '#tests/client/controls/fakes/controls-page';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { StorageKey } from '#source/client/app/browser-storage';
+import { loadParts } from '#source/client/app/lazy-parts';
 import { startPage } from '#source/client/app/page';
+import { pageParts } from '#source/client/app/page-parts';
 import { pageHtml } from '#source/client/page/page-html';
 import { forgetTree } from '#source/client/scenes/tree-3d/open-tree';
 import { forgetBudsOfOtherFilters } from '#source/client/tree/canopy-store';
@@ -33,6 +35,7 @@ const BODY_PATTERN = /<body>(?<body>.*)<\/body>/su;
 const clientFolder = new URL('../../../../source/client/', import.meta.url);
 const firstPlace = placeAt(TAP_IN_PIXELS, TAP_IN_PIXELS);
 const areaIds = ['reading-pane', 'viewport'];
+await loadParts(pageParts);
 
 export function openWholePage({
   family = sceneFamily,

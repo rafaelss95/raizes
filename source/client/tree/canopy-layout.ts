@@ -36,7 +36,9 @@ export function canopyLayout(
   reach: Reach,
   branches: ReadonlyArray<string>,
 ): CanopyLayout {
-  forgetBudsOfOtherFilters([rootId, reach, branches.join(','), viewState.confirmation].join('|'));
+  forgetBudsOfOtherFilters(
+    [rootId, reach, branches.join(','), viewState.confirmations.join(',')].join('|'),
+  );
   const filters = { branches, reach, rootId };
   const scope = { ...filters, hosts: ancestorHosts(filters) };
   const climb = { direction: -1, id: rootId, level: 0, role: PersonRole.ROOT };

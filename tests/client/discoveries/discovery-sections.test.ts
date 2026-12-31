@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
-import type { Family } from '#source/client/family/family-types';
+import type { Family, Person } from '#source/client/family/family-types';
 import { setViewer } from '#source/client/app/viewer';
 import { discoverySections } from '#source/client/discoveries/discovery-sections';
 import { DiscoveryTab } from '#source/client/discoveries/discovery-tabs';
@@ -65,6 +65,27 @@ test('finds the oldest birth and the oldest document', () => {
     title: 'Page list, 1820',
   });
 });
+
+test.each([
+  { birth: '02/05/1700', holder: 'Abel Lago e Elias Lago', isBaptism: true },
+  { birth: '1700', holder: 'Abel Lago e Elias Lago', isBaptism: true },
+  { birth: '02/05/1699', holder: 'Elias Lago', isBaptism: false },
+  { birth: '02/07/1700', holder: 'Abel Lago', isBaptism: true },
+])(
+  'names who may be the oldest with a birth on $birth and a baptism',
+  ({ birth, holder, isBaptism }) => {
+    const changes: Readonly<Record<string, Partial<Person>>> = {
+      founder: { baptism: '10/06/1700', birth: '', shortBirth: '' },
+      son: { birth, shortBirth: `n. ${birth}` },
+    };
+    const people = discoveryFamilyWith().people.map((person) =>
+      Object.assign(structuredClone(person), changes[person.id]),
+    );
+    const card = recordNamed(records.oldestBirth, { people });
+    expect(card?.title.startsWith(`${holder}, `)).toBe(true);
+    expect(card?.warnings.includes(discoveriesTexts.baptismBirth)).toBe(isBaptism);
+  },
+);
 
 test('counts the people of each city', () => {
   expect(recordNamed(records.cities)?.title).toBe('Vila');

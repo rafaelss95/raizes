@@ -1,8 +1,9 @@
 import { expect, test, vi } from 'vitest';
 import { viewState } from '#source/client/app/view-state';
-import { branchesAfterToggle, chosenBranchesText } from '#source/client/controls/branches-select';
 import { freeTreeHeight } from '#source/client/controls/drawer-space';
+import { chosenBranchesText } from '#source/client/controls/filter-selects';
 import { dayKey } from '#source/client/controls/menu';
+import { choicesAfterToggle } from '#source/client/controls/multiselect';
 import { isDoubleTap } from '#source/client/controls/tree-gestures';
 import { activeFiltersText, controlsCopy } from '#source/client/texts/controls-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
@@ -21,7 +22,7 @@ test.each([
   { after: ['bosque'], before: ['lago', 'bosque'], toggled: 'lago' },
   { after: ['lago', 'bosque'], before: ['lago'], toggled: 'lago' },
 ])('turns $before into $after when $toggled is toggled', ({ after, before, toggled }) => {
-  expect(branchesAfterToggle(allBranches, before, toggled)).toStrictEqual(after);
+  expect(choicesAfterToggle(allBranches, before, toggled)).toStrictEqual(after);
 });
 
 test('names the chosen branches in order', () => {
@@ -76,7 +77,7 @@ test('opens the list of branches and closes it with a press outside', () => {
 
 test('takes a branch off the tree and puts it back', () => {
   openWholePage();
-  const option = controlMatching('[data-branch="lago"]');
+  const option = controlMatching('[data-option="lago"]');
   option.fire('click');
   expect(viewState.branches).toStrictEqual(['bosque']);
   expect(option.getAttribute('aria-selected')).toBe('false');
@@ -92,13 +93,19 @@ test('moves through the list with the keyboard and closes it with Escape', () =>
   const list = controlOf('branches-list');
   button.fire('keydown', { key: 'ArrowDown' });
   expect(list.hidden).toBe(false);
-  expect(controlMatching('[data-branch]:focus').dataset.branch).toBe('bosque');
+  expect(controlMatching('[data-element="branches-list"] [data-option]:focus').dataset.option).toBe(
+    'bosque',
+  );
   list.fire('keydown', { key: 'ArrowDown' });
-  expect(controlMatching('[data-branch]:focus').dataset.branch).toBe('lago');
+  expect(controlMatching('[data-element="branches-list"] [data-option]:focus').dataset.option).toBe(
+    'lago',
+  );
   list.fire('keydown', { key: 'Enter' });
   expect(viewState.branches).toStrictEqual(['bosque']);
   list.fire('keydown', { key: 'ArrowUp' });
-  expect(controlMatching('[data-branch]:focus').dataset.branch).toBe('bosque');
+  expect(controlMatching('[data-element="branches-list"] [data-option]:focus').dataset.option).toBe(
+    'bosque',
+  );
   list.fire('keydown', { key: 'a' });
   pressPageKey('Escape');
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
