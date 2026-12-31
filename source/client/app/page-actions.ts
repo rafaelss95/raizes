@@ -37,6 +37,7 @@ export type PageActions = {
   moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
   openAccess: () => void;
   openBook: () => void;
+  openCalendar: () => void;
   openContextMenu: (id: string, point: Place) => void;
   openCorrection: (value: string, suggestion?: FamilySuggestion | null) => void;
   openDates: () => void;

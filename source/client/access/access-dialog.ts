@@ -3,13 +3,14 @@ import type { AccessEmail, SentTerm } from '#source/client/access/access-client'
 import {
   allowEmail,
   blockEmail,
+  cancelCalendarLink,
   canManageAccess,
   changeAccess,
   changeAdministrator,
   linkPerson,
   loadAccessEmails,
 } from '#source/client/access/access-client';
-import { askToConfirm } from '#source/client/access/access-confirmation';
+import { chosenAccess, chosenPersonId, PERSON_SELECT } from '#source/client/access/access-form';
 import {
   accessDialogHtml,
   addFootHtml,
@@ -36,6 +37,7 @@ import {
   showStatus,
   StatusTone,
 } from '#source/client/access/access-shell';
+import { askAboutEntry } from '#source/client/access/entry-questions';
 import {
   closedWindow,
   openedWindow,
@@ -52,14 +54,13 @@ import {
   accessTexts,
   administratorChangedText,
   blockedEmailText,
-  blockEmailText,
+  canceledCalendarText,
   linkedPersonText,
 } from '#source/client/texts/access-texts';
 import { AccessKind, accessKindOrNull, isGuestKind } from '#source/infrastructure/access-kind';
 
 const LIST_SCREEN = '';
 const NEW_SCREEN = 'new';
-const PERSON_SELECT = 'access-person';
 const REFRESH_INTERVAL_IN_MILLISECONDS = 60_000;
 const check = { count: 0 };
 const opened: OpenedScreen = { screen: null };
@@ -125,14 +126,8 @@ export function startAccessDialog(): void {
 
 async function addEmail(screen: AccessScreen): Promise<void> {
   const input = elementOf('access-email', HTMLInputElement);
-  const { value: kind } = elementOf('access-kind', HTMLSelectElement);
-  const isGuest = isGuestKind(kind);
   input.removeAttribute('aria-invalid');
-  const { entry, failure } = await allowEmail(input.value, {
-    dayCount: isGuest ? numberFrom(elementOf('access-term', HTMLSelectElement).value) : null,
-    kind: isGuest ? AccessKind.GUEST : AccessKind.FAMILY,
-    personId: isGuest ? null : chosenPersonId(elementOf(PERSON_SELECT, HTMLSelectElement)),
-  });
+  const { entry, failure } = await allowEmail(input.value, chosenAccess());
   if (!isOpen(screen)) {
     return;
   } else if (failure != null || entry == null) {
@@ -152,18 +147,26 @@ function changeTerm(screen: AccessScreen, entry: AccessEmail, access: SentTerm):
   run(screen, accessTexts.saving, async () => {
     const { expiresAt, failure } = await changeAccess(entry.email, access);
     const { kind } = access;
-    const personId = isGuestKind(kind) ? null : entry.personId;
     finishChange(
       screen,
       {
         ...entry,
         expiresAt,
+        hasCalendarLink: entry.hasCalendarLink && !isGuestKind(kind),
         isAdministrator: entry.isAdministrator && !isGuestKind(kind),
         kind,
-        personId,
+        personId: isGuestKind(kind) ? null : entry.personId,
       },
       { failure, text: accessChangedText(entry.email, kind) },
     );
+  });
+}
+
+function cancelCalendar(screen: AccessScreen, entry: AccessEmail): void {
+  run(screen, accessTexts.saving, async () => {
+    const failure = await cancelCalendarLink(entry.email);
+    const text = canceledCalendarText(nameOf(entry));
+    finishChange(screen, { ...entry, hasCalendarLink: false }, { failure, text });
   });
 }
 
@@ -193,10 +196,6 @@ function chooseKind(screen: AccessScreen, entry: AccessEmail, value: string): vo
   } else {
     changeTerm(screen, entry, { dayCount: isGuestKind(kind) ? DEFAULT_DAY_COUNT : null, kind });
   }
-}
-
-function chosenPersonId({ value }: HTMLSelectElement): string | null {
-  return value.length === 0 ? null : value;
 }
 
 function closeAccessDialogs(): void {
@@ -310,7 +309,7 @@ async function openForOwner(value: string): Promise<void> {
 }
 
 function pressButton(screen: AccessScreen, dataset: DOMStringMap): void {
-  const { accessAdd, accessBack, accessOpen, accessRemove, accessRetry } = dataset;
+  const { accessAdd, accessBack, accessOpen, accessRetry } = dataset;
   const entry = screen.emails.get(screen.shown);
   if (accessRetry != null) {
     run(screen, accessTexts.loading, loadList);
@@ -320,9 +319,14 @@ function pressButton(screen: AccessScreen, dataset: DOMStringMap): void {
     goTo(screen, LIST_SCREEN);
   } else if (accessOpen != null) {
     goTo(screen, accessOpen);
-  } else if (accessRemove != null && entry != null && !isBusy(screen)) {
-    askToConfirm(blockEmailText(entry.email), () => {
-      run(screen, accessTexts.saving, () => removeEmail(screen, entry));
+  } else if (entry != null && !isBusy(screen)) {
+    askAboutEntry(dataset, entry, {
+      cancelCalendar: () => {
+        cancelCalendar(screen, entry);
+      },
+      remove: () => {
+        run(screen, accessTexts.saving, () => removeEmail(screen, entry));
+      },
     });
   }
 }

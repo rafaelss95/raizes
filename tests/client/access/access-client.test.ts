@@ -152,6 +152,7 @@ test('skips an entry without an e-mail', async () => {
         addedBy: null,
         email: FRIEND_EMAIL,
         expiresAt: null,
+        hasCalendarLink: false,
         id: '',
         isAdministrator: false,
         isOnline: false,

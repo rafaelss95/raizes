@@ -1,4 +1,5 @@
 import { LinkLevel } from '#source/client/family/link-level';
+import { calendarTexts } from '#source/client/texts/calendar-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
@@ -9,6 +10,7 @@ const { full } = cardCopy;
 export const pageCopy = {
   aboutWhom: 'Sobre quem é',
   access: 'Acesso ao sistema',
+  addCalendar: calendarTexts.add,
   adjust: 'Sugerir ajuste',
   allBranches: 'Todos',
   approve: 'Aprovar como está',
@@ -24,6 +26,10 @@ export const pageCopy = {
   branchesSharedTooltip: 'Quem descende de mais de um ramo aparece em todos eles.',
   branchesTooltip:
     'Cada ramo é uma parte da família. A pessoa entra nele pelos antepassados, não pelo sobrenome:',
+  calendar: calendarTexts.title,
+  calendarDevices: calendarTexts.devices,
+  calendarMemories: calendarTexts.memories,
+  calendarMemoriesHint: calendarTexts.memoriesHint,
   cancel: 'Cancelar',
   canopyView: 'Copa',
   centerTree: 'Centralizar a árvore',

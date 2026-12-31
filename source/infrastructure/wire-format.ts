@@ -6,6 +6,7 @@ export enum KeyPrefix {
   ACCESS_VISIT = 'access-visit:',
   ADMINISTRATOR = 'access-administrator:',
   ATTACHMENT = 'anexo:',
+  CALENDAR_LINK = 'calendar-link:',
   EMAIL_NEWS_CHOICE = 'email-news-choice:',
   EMAIL_NEWS_TOLD = 'email-news-told:',
   GUEST_FAMILY = 'guest-family:',
@@ -68,6 +69,9 @@ export enum SuggestionStatus {
 
 export const ACCESS_PATH = '/api/access';
 export const ATTACHMENTS_PATH = '/api/anexos';
+export const CALENDAR_LINK_PATH = '/api/calendar-link';
+export const CALENDAR_PATH = '/calendar.ics';
+export const CALENDAR_TOKEN_NAME = 'token';
 export const DOCUMENTS_PATH = '/api/documents';
 export const EMAIL_NEWS_PATH = '/api/email-news';
 export const FILE_NAME_HEADER = 'x-nome';

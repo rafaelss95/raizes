@@ -25,6 +25,7 @@ export const copy = {
     signInTitle: 'Entre para continuar',
     tryAgain: 'Tentar de novo',
   },
+  calendar: { description: 'Datas da família. Atualiza sozinho.', name: 'Raízes' },
   emailNews: {
     greeting: 'Oi! A árvore da família tem novidades.',
     open: 'Abrir o Raízes',
@@ -76,6 +77,18 @@ export const copy = {
 export function sessionEndedText(hourCount: number): string {
   const hours = countedText(hourCount, 'hora', 'horas');
   return `O acesso de visitante dura ${hours}. Entre de novo com a sua conta do Google para continuar.`;
+}
+
+export function birthdayEventText(name: string): string {
+  return `Aniversário de ${name}`;
+}
+
+export function birthMemoryText(name: string, year: number): string {
+  return `${name} nasceu neste dia, em ${String(year)}`;
+}
+
+export function deathMemoryText(name: string, year: number): string {
+  return `Em memória de ${name}, que faleceu neste dia, em ${String(year)}`;
 }
 
 export function addedSuggestionText(count: number): string {

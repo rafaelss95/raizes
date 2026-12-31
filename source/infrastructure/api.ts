@@ -19,6 +19,7 @@ import {
   ownerRights,
 } from '#source/infrastructure/administrators';
 import { receiveAttachment } from '#source/infrastructure/attachments';
+import { changeCalendarLink, showCalendarLink } from '#source/infrastructure/calendar-routes';
 import { changeDocumentLevel, listDocuments } from '#source/infrastructure/documents';
 import {
   chooseEmailNews,
@@ -53,6 +54,7 @@ import { recordVisit } from '#source/infrastructure/visits';
 import {
   ACCESS_PATH,
   ATTACHMENTS_PATH,
+  CALENDAR_LINK_PATH,
   DOCUMENTS_PATH,
   EMAIL_NEWS_PATH,
   NOTIFICATIONS_PATH,
@@ -154,6 +156,20 @@ async function handleAdministration(
   return handleReview(environment, request, pathname, administrator);
 }
 
+function handleCalendarLink(
+  environment: Environment,
+  request: Request,
+  email: string,
+): Promise<Response> {
+  switch (request.method) {
+    case 'PATCH':
+      return changeCalendarLink(environment, request, email);
+    case 'POST':
+      return showCalendarLink(environment, email);
+  }
+  throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
+}
+
 function handleEmailNews(
   environment: Environment,
   request: Request,
@@ -192,6 +208,9 @@ function handleMember(
   if (request.method === 'PUT' && pathname.startsWith(`${DOCUMENTS_PATH}/`)) {
     const id = pathname.slice(DOCUMENTS_PATH.length + 1);
     return changeDocumentLevel(environment, request, id, email);
+  }
+  if (pathname === CALENDAR_LINK_PATH) {
+    return handleCalendarLink(environment, request, email);
   }
   if (pathname.startsWith(EMAIL_NEWS_PATH)) {
     return handleEmailNews(environment, request, pathname, email);

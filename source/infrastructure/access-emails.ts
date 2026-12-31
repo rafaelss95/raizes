@@ -14,6 +14,7 @@ import {
   storedAccess,
 } from '#source/infrastructure/access-kind';
 import { administratorOf, isBranchAdministrator } from '#source/infrastructure/administrators';
+import { cancelCalendarLinks, emailsWithCalendar } from '#source/infrastructure/calendar-links';
 import { normalizedEmail } from '#source/infrastructure/email';
 import { newsReach } from '#source/infrastructure/family-updates';
 import { HttpStatus } from '#source/infrastructure/http-status';
@@ -48,12 +49,15 @@ export async function accessKindOf(
 }
 
 export async function listAccessEmails(environment: Environment): Promise<Response> {
+  const withCalendar = await emailsWithCalendar(environment);
   const owners = await Promise.all(
     ownersOf(environment).map((email) => ownerEntry(environment, email)),
   );
   const listed = await listedEmails(environment);
   const others = listed.filter(({ email }) => !isOwner(environment, email));
-  return successResponse({ emails: [owners, others].flat() });
+  return successResponse({
+    emails: [owners, others].flat().map((entry) => markedEntry(entry, withCalendar)),
+  });
 }
 
 export async function allowEmail(
@@ -85,6 +89,7 @@ export async function blockEmail(environment: Environment, text: string): Promis
   await environment.SUGESTOES.delete(`${KeyPrefix.ADMINISTRATOR}${email}`);
   await environment.SUGESTOES.delete(`${KeyPrefix.EMAIL_NEWS_TOLD}${email}`);
   await forgetVisit(environment, email);
+  await cancelCalendarLinks(environment, email);
   return successResponse({ email });
 }
 
@@ -98,6 +103,9 @@ export async function changeEmail(
   const body = await sentBody(request);
   if (isRecord(body) && 'isAdministrator' in body) {
     return changeAdministrator(environment, email, { body, owner });
+  } else if (valueAt(body, 'hasCalendarLink') === false) {
+    await cancelCalendarLinks(environment, email);
+    return successResponse({ email, hasCalendarLink: false });
   }
   return isRecord(body) && 'kind' in body
     ? changeAccess(environment, email, body)
@@ -161,6 +169,7 @@ async function changeAccess(
   if (isGuestKind(access.kind)) {
     await storeLink(environment, email, null);
     await environment.SUGESTOES.delete(`${KeyPrefix.ADMINISTRATOR}${email}`);
+    await cancelCalendarLinks(environment, email);
   }
   return successResponse({ email, ...access });
 }
@@ -242,6 +251,10 @@ async function listedEmail(environment: Environment, name: string): Promise<Acce
     personId: await linkedPersonId(environment, email),
     ...(await presenceOf(environment, email, access)),
   };
+}
+
+function markedEntry(entry: AccessEmail, withCalendar: ReadonlySet<unknown>): AccessEmail {
+  return { ...entry, hasCalendarLink: withCalendar.has(entry.email) };
 }
 
 async function listedEmails(environment: Environment): Promise<ReadonlyArray<AccessEmail>> {

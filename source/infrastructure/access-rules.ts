@@ -2,6 +2,7 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
 
 export const ACCESS_RULES_FILE = 'access-rules.json';
+export const CALENDAR_FAMILY_FILE = 'calendar-family.json';
 export const TREE_NEWS_FILE = 'email-news.json';
 const DOCUMENT_TEXTS_FOLDER = 'document-texts';
 const closedRules: AccessRules = {
@@ -48,8 +49,9 @@ export function documentTextsFile(id: string): string {
 
 export function isWorkerFile(pathname: string): boolean {
   return (
-    [ACCESS_RULES_FILE, TREE_NEWS_FILE].some((file) => pathname === `/${file}`) ||
-    pathname.startsWith(`/${DOCUMENT_TEXTS_FOLDER}/`)
+    [ACCESS_RULES_FILE, CALENDAR_FAMILY_FILE, TREE_NEWS_FILE].some(
+      (file) => pathname === `/${file}`,
+    ) || pathname.startsWith(`/${DOCUMENT_TEXTS_FOLDER}/`)
   );
 }
 

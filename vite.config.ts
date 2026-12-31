@@ -4,6 +4,7 @@ import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import type { Family } from '#source/client/family/family-types';
+import { calendarFamilyFile } from '#source/client/calendar/calendar-family-file';
 import { accessRulesFile } from '#source/client/family/access-rules-file';
 import { familyOrNull } from '#source/client/family/family-file';
 import { lockedDocument } from '#source/client/family/locked-document';
@@ -18,6 +19,7 @@ import { MANIFEST_FILE, webManifest } from '#source/client/page/web-manifest';
 import { placeholderPage } from '#source/client/placeholder-page';
 import {
   ACCESS_RULES_FILE,
+  CALENDAR_FAMILY_FILE,
   documentTextsFile,
   TREE_NEWS_FILE,
 } from '#source/infrastructure/access-rules';
@@ -85,6 +87,11 @@ function accessRulesPlugin(): Plugin {
       this.emitFile({
         fileName: ACCESS_RULES_FILE,
         source: accessRulesFile(family),
+        type: 'asset',
+      });
+      this.emitFile({
+        fileName: CALENDAR_FAMILY_FILE,
+        source: calendarFamilyFile(family),
         type: 'asset',
       });
       for (const document of family.documents) {

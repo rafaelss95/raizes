@@ -62,6 +62,14 @@ const windowParts = [
     windowName: WindowName.DATES,
   },
   {
+    actions: ['openCalendar'],
+    load: async (): Promise<StartPart> => {
+      const { startCalendar } = await import('#source/client/calendar/calendar-window');
+      return startCalendar;
+    },
+    windowName: WindowName.CALENDAR,
+  },
+  {
     actions: ['openStories'],
     load: async (): Promise<StartPart> => {
       const { startStories } = await import('#source/client/stories/stories-dialog');

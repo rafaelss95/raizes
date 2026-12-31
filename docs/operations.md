@@ -84,9 +84,12 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `GET /api/tree-changes`            | Signed in          | Lists the changes that are in the tree                    |
 | `GET /api/tree-history`            | Administrator      | Lists every change, also the undone ones                  |
 | `GET /api/updates`                 | Family             | Lists the news about the branches of the visitor          |
+| `GET /calendar.ics?token=<token>`  | Whoever has it     | Sends the family dates to a calendar, without a sign-in   |
+| `PATCH /api/calendar-link`         | Family             | Adds who died to the calendar of the visitor, or not      |
 | `PATCH /api/sugestoes/<id>`        | Administrator      | Answers a suggestion, or asks who sent it                 |
 | `PATCH /api/tree-changes/<id>`     | Administrator      | Undoes a change, or puts it back                          |
 | `POST /api/anexos`                 | Signed in, limited | Stores a photo or a PDF of up to 10 MB                    |
+| `POST /api/calendar-link`          | Family             | Sends the calendar link of the visitor, or makes one      |
 | `POST /api/email-news/test`        | Owner              | Sends a test of the summary to the owner                  |
 | `POST /api/email-news`             | Signed in          | Turns the e-mail summary of the visitor on or off         |
 | `POST /api/notifications/read-all` | Signed in          | Marks the listed notifications as read                    |
@@ -157,6 +160,35 @@ The dates window joins the birthdays of whoever is alive with the births, marria
 A date is proven when `baptismProof`, `birthProof`, `deathProof`, or `marriageProof` is `certificate`, `document`, or `original`. Any other date shows a mark and never counts as a date of today. The menu counts the birthdays and the proven dates of today, without the deaths, and the bell never tells a date.
 
 The window, the filters, and the list keep their size and place with every filter, so nothing moves under the finger.
+
+## Calendar
+
+The window `?calendar`, which the dates window opens, puts the birthdays in the calendar of the phone or of the computer. Each relative has one secret link, `/calendar.ics?token=<token>`. The calendar reads it again from time to time, so a new person, a changed date, or a death reaches it without a new subscription. A guest has no link.
+
+The living appear with only the name and the day, and nothing tells the year or the age. Someone alive without a known day stays out. With the choice about who died, the same link also has the births and deaths of the dead that have a full date, with the year and with the same mark as the dates window when no document proves them.
+
+A calendar cannot sign in, so this is the only path that answers without Cloudflare Access. `source/infrastructure/calendar-feed.ts` handles it before everything else:
+
+- The token has 256 random bits. The key in Workers KV, `calendar-link:<digest>`, holds only its digest, and the value holds the token, to show the same link again.
+- Each reading checks that the e-mail of the link still enters as family. Losing the access or becoming a guest also deletes the link, so it does not come back with the access.
+- The owner cancels a link in the access window. It stops in about a minute. That person can make a new one, with another address, while they have access.
+- A wrong, canceled, or missing token gets the same empty 404. A failure gets an empty 503, so the calendar keeps what it has. No answer and no log line of the Worker has the token. Workers Logs hides the value of a parameter whose name contains `token`, so keep that name.
+- The build writes `calendar-family.json` with the people and without notes, documents, and sources, so a reading does not parse the whole family. Nobody can open that file.
+
+Each calendar decides when to read again, and the page says that a change may take a day or more. Google adds a calendar by address only on a computer, and Outlook may take more than 24 hours. The links of Google and Outlook that open with the address filled in are not documented by them.
+
+### Opening the path in Cloudflare
+
+Until this is done, the calendar receives the sign-in page and refuses the link. Do it only after the deploy, because an older Worker has no answer for that path.
+
+1. In the Cloudflare dashboard, open Zero Trust, Access controls, Applications, and edit the application of the site.
+2. In Destinations, under Public path overrides, select Manage public paths.
+3. For the hostname of the site, enter `/calendar.ics`, select Add path pattern, then Apply, and save the application.
+4. In a private window, open `/calendar.ics`, which must give an empty page with 404, and `/`, which must still ask for the sign-in.
+
+Never use a wildcard there. When the application has no such option, because it covers the Worker and not a hostname, create a self-hosted application for the hostname with the path `calendar.ics` and one policy, with the action Bypass and the rule Everyone. A rule for a path wins over the one of the Worker.
+
+An open path also lets anyone spend the daily requests of the free plan. If that happens, remove the pattern.
 
 ## Finding the way in the tree
 
@@ -337,7 +369,7 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `dates`, `export`, `history`, `notifications`, and `timeline`.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `calendar`, `dates`, `export`, `history`, `notifications`, and `timeline`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 

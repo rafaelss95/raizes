@@ -12,6 +12,7 @@ const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
 const familyWindows = new Set([
   WindowName.ACCESS,
   WindowName.BOOK,
+  WindowName.CALENDAR,
   WindowName.CORRECTION,
   WindowName.EDIT,
   WindowName.EXPORT,
