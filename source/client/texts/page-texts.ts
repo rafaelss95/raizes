@@ -68,7 +68,7 @@ export const pageCopy = {
   exportProof:
     'Cada parentesco sai marcado como está no site: confirmado por documento, confirmado pela família ou provável.',
   exportTree: 'Exportar árvore',
-  failures: 'Erros do site',
+  failures: 'Erros',
   familySearch: 'FamilySearch ↗',
   familyView: 'Família',
   fanLegend: 'Pais ainda por provar',
@@ -188,7 +188,7 @@ export const pageCopy = {
   siteName: 'Raízes',
   skip: 'Pular',
   skipReading: 'Pular leitura',
-  startFailureText: 'O site não abriu direito. Tente de novo.',
+  startFailureText: 'O Raízes não abriu direito. Tente de novo.',
   startFailureTitle: 'Algo não funcionou',
   stories: storiesTexts.title,
   subtitle:

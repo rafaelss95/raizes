@@ -14,16 +14,16 @@ export const failuresTexts = {
   copy: 'Copiar para o agente',
   copyFailed: 'Não deu para copiar. Abra os detalhes e copie o texto.',
   details: 'Detalhes para corrigir',
-  empty: 'Nenhum erro no site.',
+  empty: 'Nenhum erro por aqui.',
   emptyHint: 'Se algo quebrar no dispositivo de alguém, aparece aqui e no sino.',
-  note: 'O site não guarda quem estava usando. Cada erro some um mês depois da última vez.',
+  note: 'Quem estava usando não fica guardado. Cada erro some um mês depois da última vez.',
   remove: 'Já corrigi',
   removed: 'Erro tirado da lista. Se voltar a acontecer, você recebe outro aviso.',
   someDevice: 'Dispositivo não identificado',
   title: pageCopy.failures,
 };
 const screenNames = new Map<string, string>([
-  [START_SCREEN, 'O site não abriu'],
+  [START_SCREEN, 'Não abriu'],
   [ViewId.CANOPY, pageCopy.canopyView],
   [ViewId.FAMILY, pageCopy.familyView],
   [ViewId.FAN, pageCopy.fanView],
@@ -62,7 +62,7 @@ const screenNames = new Map<string, string>([
 
 export function agentFailureText(failure: ListedFailure): string {
   return [
-    'Corrija este erro do site Raízes (repositório rafaelss95/raizes).',
+    'Corrija este erro do Raízes (repositório rafaelss95/raizes).',
     ...failureLines(failure),
     'As posições são do arquivo montado naquela versão. Monte a mesma versão para achar o trecho no código.',
   ].join(LINE_SEPARATOR);
@@ -75,7 +75,7 @@ export function failureLines(failure: ListedFailure): ReadonlyArray<string> {
     ['Erro', error],
     ['Tela', screenText(screen)],
     ['Onde no código', places.join(PART_SEPARATOR)],
-    ['Versão do site', version],
+    ['Versão', version],
     ['Dispositivo', device],
     ['Primeira vez', fullMomentText(firstAt) ?? ''],
     ['Vezes', String(count)],

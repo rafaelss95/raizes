@@ -24,7 +24,7 @@ export function notificationTitle(kind: NotificationKind, authorName: string): s
     case NotificationKind.APPROVED:
       return 'Sua sugestão foi aprovada';
     case NotificationKind.FAILURE:
-      return 'Algo quebrou no site';
+      return 'Algo quebrou';
     case NotificationKind.QUESTION:
       return 'Uma pergunta sobre a sua sugestão';
     case NotificationKind.REFUSED:
