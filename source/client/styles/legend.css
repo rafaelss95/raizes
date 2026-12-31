@@ -40,11 +40,6 @@
   position: relative;
 }
 
-.legend-card b {
-  color: var(--text);
-  font-size: var(--font-size-12);
-}
-
 .legend-card-flag {
   align-items: center;
   display: flex;
@@ -58,7 +53,7 @@
   top: 0.375rem;
 }
 
-.legend-card-flag img {
+.legend-card-flag-picture {
   border-radius: var(--radius-3);
   height: 0.625rem;
   outline: 0.0625rem solid var(--black-20);
@@ -74,6 +69,11 @@
   height: 2.125rem;
   justify-content: center;
   width: 2.125rem;
+}
+
+.legend-card-name {
+  color: var(--text);
+  font-size: var(--font-size-12);
 }
 
 .legend-card-years {
@@ -152,8 +152,7 @@
   padding: 0 var(--space-4);
 }
 
-.legend-heading,
-.legend-note b {
+.legend-heading,.legend-note-title {
   color: var(--text);
   font-weight: 600;
 }
@@ -165,10 +164,6 @@
 .legend-note {
   align-self: center;
   font-size: var(--font-size-12);
-}
-
-.legend-note b {
-  display: block;
 }
 
 .legend-note-branch {
@@ -187,6 +182,10 @@
 .legend-note-source {
   grid-area: source;
   text-align: end;
+}
+
+.legend-note-title {
+  display: block;
 }
 
 .legend-popup {

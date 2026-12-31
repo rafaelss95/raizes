@@ -34,7 +34,7 @@ export function drawMinimap({
       : `<path class="minimap-trunk" d="M${root.x - 20} ${root.y}h40V${groundY}h-40z"/>`;
   const cards = placedPeople.map(
     ({ height, side, width, x, y }) =>
-      `<rect data-family-side="${side}" x="${x - width / 2}" y="${y}" width="${width}" height="${height}"/>`,
+      `<rect class="minimap-card" data-family-side="${side}" x="${x - width / 2}" y="${y}" width="${width}" height="${height}"/>`,
   );
   elementOf('minimap-tree', SVGElement).setAttribute('viewBox', `0 0 ${worldWidth} ${worldHeight}`);
   elementOf('minimap-tree', SVGElement).innerHTML = `${trunk}${cards.join('')}`;

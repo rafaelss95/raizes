@@ -31,6 +31,7 @@ const screenNames = new Map<string, string>([
   [ViewId.LINES, pageCopy.linesView],
   [ViewId.MAP, pageCopy.mapView],
   [WindowName.ACCESS, pageCopy.access],
+  [WindowName.APPEARANCE, pageCopy.appearance],
   [WindowName.ARCHIVE, pageCopy.archive],
   [WindowName.BACKUPS, pageCopy.backups],
   [WindowName.BOOK, pageCopy.book],

@@ -35,9 +35,9 @@ export function inlineFlowerHtml({ moment, size }: InlineFlower): string {
 
 function drawingHtml(): string {
   const petals = petalAngles
-    .map((angle) => `<path transform="rotate(${angle})" d="${PETAL_PATH}"/>`)
+    .map((angle) => `<path class="flower-petal" transform="rotate(${angle})" d="${PETAL_PATH}"/>`)
     .join('');
-  return `<svg viewBox="-8 -8 16 16">${petals}<circle r="1.900"/></svg>`;
+  return `<svg class="flower-drawing" viewBox="-8 -8 16 16">${petals}<circle class="flower-center" r="1.900"/></svg>`;
 }
 
 export type Flower = { moment: number; size: number; x: string; y: string };

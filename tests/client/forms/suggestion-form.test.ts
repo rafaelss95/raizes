@@ -119,9 +119,9 @@ test('keeps a message written while the last one is sent', async () => {
 
 test('returns the focus to what opened it', () => {
   startSampleControls();
-  controlOf('theme-button').focus();
+  controlOf('menu-button').focus();
   openSuggestion(null);
   expect(FakeElement.focused).toBe(controlOf('suggestion-sender-button'));
   controlOf('suggestion-cancel').click();
-  expect(FakeElement.focused).toBe(controlOf('theme-button'));
+  expect(FakeElement.focused).toBe(controlOf('menu-button'));
 });

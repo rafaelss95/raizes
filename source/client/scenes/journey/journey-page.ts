@@ -56,10 +56,10 @@ export function placeButtonsHtml(scene: JourneyScene): string {
   const tellButton =
     personId == null
       ? ''
-      : `<button type="button" class="tell-place" data-family-only data-tell="${personId}">${journeyTexts.suggest}</button>`;
+      : `<button type="button" class="journey-place tell-place" data-family-only data-tell="${personId}">${journeyTexts.suggest}</button>`;
   const buttons = [...scene.onMap].map(
     ([placeId, people]) =>
-      `<button type="button" data-place="${placeId}" aria-pressed="false">${escapedHtml(placeOf(placeId).name)}<small>${String(people.length)}</small></button>`,
+      `<button class="journey-place" type="button" data-place="${placeId}" aria-pressed="false">${escapedHtml(placeOf(placeId).name)}<small class="journey-place-count">${String(people.length)}</small></button>`,
   );
   return `${tellButton}${buttons.join('')}`;
 }
@@ -80,7 +80,7 @@ export function writePlace(
 }
 
 function personButtonHtml(id: string): string {
-  return `<button type="button" data-person="${id}">${monogramHtml(id)}<span>${escapedHtml(firstName(id))}</span></button>`;
+  return `<button class="journey-person" type="button" data-person="${id}">${monogramHtml(id)}<span>${escapedHtml(firstName(id))}</span></button>`;
 }
 
 function personWithoutPlace({ id, isPlaceKnown, stops }: JourneyScene): string | null {

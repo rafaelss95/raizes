@@ -251,7 +251,7 @@ The views that draw the tree with cards or lines share these parts. None of them
 - A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend shows one flag, on its example card.
 - `source/client/tree/camera.ts` moves the tree. The zoom stretches what is already drawn, and the tree is drawn sharp again once the fingers stop. `leaf-merging.ts` joins the leaves of a large tree in a few paths, and only the limbs on the screen grow when every limb opens.
 - The places in the tree are written in `rem`, and the camera divides its zoom by the size of the text of the page, so a larger text keeps every card in proportion and only starts the tree closer.
-- The inks of the drawing are variables of `tokens.css`, so a change of theme draws nothing again, except the fan. Every transition waits while the theme changes.
+- The inks of the drawing are variables of `tokens.css`, so a change of theme draws nothing again, except the fan. Every transition waits while the theme changes. `theme.ts` stores a theme only when a person chooses one in the appearance window, so the page follows the device until then.
 - A window that draws its list on every opening is emptied shortly after it closes, so a closed list does not slow the page. `closed-dialogs.ts` lists these windows. A window that keeps something between two openings, such as the finished book, never goes there.
 
 A guest receives no place of anyone alive, so no flag either.
@@ -317,7 +317,7 @@ The person sheet, the tree, and the fan say how sure each link between a person 
 - Confirmed by the family: `family`, for someone a relative knows or knew
 - Probable: `book`, `indexed`, or `probable`
 
-The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. In a probable link, that note tells why and ends with what is missing, after `Falta:`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
+The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. In a probable link, that note tells why and ends with what is missing, in a sentence that starts with `Falta`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
 
 When the family confirms only one of two parents, `familyParent` has the id of that parent: the link to the other one stays probable, and only that link gets a dashed line.
 
@@ -329,7 +329,9 @@ The way to the visitor follows the links with the fewest probable ones and lists
 
 A guest does not see the level of a link whose child is alive.
 
-A note tells only what no other field of the sheet shows. The build refuses a note that opens with a kinship to someone in the tree, because the sheet already lists parents, children, siblings, and marriages.
+A note tells only what no other field of the sheet shows. The build refuses a note that opens with a kinship to someone in the tree, because the sheet already lists parents, children, siblings, and marriages. It also refuses a label with a colon, such as `Certo:` or `Falta:`, in a note, a reason, a document summary, a hypothesis, or a discovery: a note is made of whole sentences.
+
+Where to look for the next record does not go in the notes. `searchHint` of the person has it, and the window `?questions` and the prompt for the agent show it above the places they work out by themselves.
 
 The years of a card follow one pattern in every view. Someone alive has the year of the birth and an open dash, as in "1969 –". Someone who has died always has a cross, and a year still to be found stays out: "1965 – † 2022", "~1805 – †", "† 2026".
 
@@ -338,6 +340,14 @@ With neither year, the card shows the oldest baptism, marriage, or document that
 ## Questions
 
 The window `?questions` lists what the family still wants to find. Nobody writes that list: `source/client/questions` reads the tree and asks one question for each person who has died and has no parents, date, or place, or whose link has no proof. A question leaves the list when `data/family.json` gets the proof. People who are alive never enter. A hypothesis about nobody in the list is an item of its own.
+
+A card above the list opens `?questions=proof`, which tells how much of the tree has proof, for each generation and for each side. `source/client/family/ancestor-proof.ts` counts it from the data, from the person linked to the email or chosen in "Ver como":
+
+- The total of a generation is every place in it, such as 16 for the parents of the great-grandparents, and not only the people already found.
+- A place takes the weakest link on its own way to the visitor, with the rule of `path-level.ts`. Only a way with a document in every link counts as proven. What the family tells and what is probable have their own parts of the bar.
+- Someone who is an ancestor through two lines fills two places, and each place follows its own way.
+- A line stops at the first person whose parents are unknown or probable. That row leads to the question about that person, and says how many ancestors wait for the same proof.
+- For a guest, a generation with someone alive says only that it is reserved.
 
 A filter above the list keeps one kind of question and goes into the address as the value of the window, such as `?questions=parents`. `question-section.ts` lists the kinds.
 
@@ -456,7 +466,7 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `calendar`, `dates`, `export`, `failures`, `history`, `notifications`, `timeline`, and `tour`.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `archive`, `book`, `calendar`, `dates`, `export`, `failures`, `history`, `notifications`, `timeline`, and `tour`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 

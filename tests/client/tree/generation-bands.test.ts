@@ -34,7 +34,7 @@ test('writes one year once', () => {
 
 test('names the generations below the start person', () => {
   openWholePage({ search: '?start=grandfather' });
-  expect(bandTexts()).toContain(viewCopy.descendantGeneration(1)?.link);
+  expect(bandTexts()).toContain(viewCopy.descendantGeneration(1).link);
 });
 
 test('counts the people of a group in the generation of their row', () => {

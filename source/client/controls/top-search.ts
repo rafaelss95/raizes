@@ -126,7 +126,7 @@ function openSearch(): void {
 }
 
 function publishHeaderBottom(): void {
-  const bottom = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+  const { bottom } = elementOf('page-header', HTMLElement).getBoundingClientRect();
   document.documentElement.style.setProperty('--header-bottom', `${String(Math.round(bottom))}px`);
 }
 
@@ -144,6 +144,7 @@ function resultButton({ id, name }: Person, index: number): HTMLElement {
   const kinship = kinshipWithName(viewState.rootId, id);
   if (kinship.length > 0) {
     const kinshipText = document.createElement('small');
+    kinshipText.className = 'search-result-kinship';
     kinshipText.textContent = kinship;
     button.append(kinshipText);
   }

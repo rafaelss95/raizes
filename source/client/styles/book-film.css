@@ -17,7 +17,7 @@
   width: 10rem;
 }
 
-.book-progress > i {
+.book-progress-bar {
   background-color: var(--accent);
   display: block;
   height: 100%;

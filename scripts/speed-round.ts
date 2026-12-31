@@ -27,7 +27,7 @@ export async function measuredRound(page: Page): Promise<SpeedRound> {
   await page.waitForTimeout(PAUSE_IN_MILLISECONDS);
   const pinch = await frameWhileMoving(page, pinchMotion);
   await page.waitForTimeout(PAUSE_IN_MILLISECONDS);
-  const theme = await longestFrameAfter(page, 'theme-button');
+  const theme = await longestFrameAfter(page, await otherThemeButton(page));
   return { drag, open, parts, pinch, theme };
 }
 
@@ -87,6 +87,12 @@ function longestFrameAfter(page: Page, buttonId: string): Promise<number> {
       return longest;
     },
     [buttonId, PAUSE_IN_MILLISECONDS] as const,
+  );
+}
+
+function otherThemeButton(page: Page): Promise<string> {
+  return page.evaluate(() =>
+    document.documentElement.dataset.theme === 'dark' ? 'theme-light' : 'theme-dark',
   );
 }
 

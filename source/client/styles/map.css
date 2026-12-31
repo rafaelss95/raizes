@@ -22,7 +22,13 @@
   -webkit-user-select: none;
 }
 
-.map-area canvas {
+.map-area:has(.map-sheet.open) .map-jumps {
+  @media (--phone) {
+    --map-jumps-display: none;
+  }
+}
+
+.map-canvas {
   display: block;
   height: 100%;
   inset: 0;
@@ -31,18 +37,30 @@
   width: 100%;
 }
 
-.map-area canvas:active {
+.map-canvas:active {
   cursor: grabbing;
 }
 
-.map-area canvas:not(:active) {
+.map-canvas:not(:active) {
   cursor: grab;
 }
 
-.map-area:has(.map-sheet.open) .map-jumps {
-  @media (--phone) {
-    --map-jumps-display: none;
-  }
+.map-choice {
+  background-color: var(--choice-fill, transparent);
+  border: 0;
+  border-radius: var(--radius-9);
+  color: var(--choice-ink, var(--text-soft));
+  cursor: pointer;
+  font: var(--choice-weight, 500) var(--font-size-12-5)/var(--line-height-1-15) var(--font-system);
+  min-height: 2.25rem;
+  padding: 0 var(--space-4);
+}
+
+.map-choice[aria-pressed='true'] {
+  --choice-fill: var(--view-marker);
+  --choice-ink: var(--accent);
+  --choice-weight: 700;
+  box-shadow: 0 0.0625rem 0.25rem var(--black-16);
 }
 
 .map-choices {
@@ -55,22 +73,13 @@
   padding: var(--space-3);
 }
 
-.map-choices button {
-  background-color: var(--choice-fill, transparent);
+.map-clear {
+  background-color: transparent;
   border: 0;
-  border-radius: var(--radius-9);
-  color: var(--choice-ink, var(--text-soft));
+  color: var(--accent);
   cursor: pointer;
-  font: var(--choice-weight, 500) var(--font-size-12-5)/var(--line-height-1-15) var(--font-system);
-  min-height: 2.25rem;
-  padding: 0 var(--space-4);
-}
-
-.map-choices button[aria-pressed='true'] {
-  --choice-fill: var(--view-marker);
-  --choice-ink: var(--accent);
-  --choice-weight: 700;
-  box-shadow: 0 0.0625rem 0.25rem var(--black-16);
+  font: 700 var(--font-size-14)/1 var(--font-system);
+  min-height: 2.75rem;
 }
 
 .map-dot {
@@ -97,21 +106,12 @@
   text-align: center;
 }
 
-.map-empty button {
-  background-color: transparent;
-  border: 0;
-  color: var(--accent);
-  cursor: pointer;
-  font: 700 var(--font-size-14)/1 var(--font-system);
-  min-height: 2.75rem;
-}
-
 .map-event {
   display: block;
   font-size: var(--font-size-13-5);
 }
 
-.map-event small {
+.map-event-place {
   display: block;
 }
 
@@ -163,9 +163,7 @@
   white-space: nowrap;
 }
 
-.map-pill:active,
-.map-choices button:active,
-.map-empty button:active,
+.map-pill:active,.map-choice:active,.map-clear:active,
 .map-see-person:active,
 .map-sheet-button:active {
   transform: scale(0.97);
@@ -246,17 +244,17 @@
   width: 100%;
 }
 
-.map-row > svg {
+.map-row-arrow {
   color: var(--text-soft);
   flex: none;
 }
 
-.map-row small {
+.map-row-detail {
   color: var(--text-soft);
   font-size: var(--font-size-12-5);
 }
 
-.map-row strong {
+.map-row-name {
   font-weight: 600;
 }
 
@@ -332,6 +330,11 @@
   display: flex;
 }
 
+.map-sheet-detail {
+  color: var(--text-soft);
+  font-size: var(--font-size-12-5);
+}
+
 .map-sheet-head {
   align-items: center;
   border-bottom: 0.0625rem solid var(--border-soft);
@@ -339,6 +342,13 @@
   flex: none;
   gap: var(--space-8);
   padding: var(--space-10) var(--space-10) var(--space-9) var(--space-16);
+}
+
+.map-sheet-heading {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+  font-weight: 600;
+  padding: var(--space-14) 0 var(--space-2);
 }
 
 .map-sheet-list {
@@ -349,33 +359,21 @@
   touch-action: pan-y;
 }
 
-.map-sheet-list > p {
-  color: var(--text-soft);
-  font-size: var(--font-size-14);
-  padding: var(--space-14) 0 var(--space-4);
-}
-
-.map-sheet-list h3 {
-  color: var(--text-soft);
-  font-size: var(--font-size-13);
-  font-weight: 600;
-  padding: var(--space-14) 0 var(--space-2);
-}
-
 .map-sheet-names {
   flex: 1;
   min-width: 0;
 }
 
-.map-sheet-names h2 {
+.map-sheet-note {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+  padding: var(--space-14) 0 var(--space-4);
+}
+
+.map-sheet-title {
   font: 600 var(--font-size-18)/var(--line-height-1-2) var(--font-serif);
   outline: 0;
   overflow-wrap: anywhere;
-}
-
-.map-sheet-names p {
-  color: var(--text-soft);
-  font-size: var(--font-size-12-5);
 }
 
 .map-sheet:not(.open) {

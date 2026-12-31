@@ -1,12 +1,4 @@
-.falling-leaves {
-  display: var(--falling-leaves-display, none);
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  position: absolute;
-}
-
-.falling-leaves span {
+.falling-leaf {
   --delay: 0s;
   --drift: 0rem;
   --left: 0;
@@ -21,10 +13,12 @@
   }
 }
 
-.falling-leaves svg,
-.leaf-shower svg {
-  display: block;
-  fill: currentcolor;
+.falling-leaves {
+  display: var(--falling-leaves-display, none);
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
 }
 
 .fireflies {
@@ -35,24 +29,7 @@
   position: absolute;
 }
 
-.fireflies i {
-  background-color: transparent;
-  background-image: var(--firefly-glow);
-  border-radius: 50%;
-  display: block;
-  height: 1.125rem;
-  width: 1.125rem;
-
-  @media (prefers-reduced-motion: no-preference) {
-    animation: firefly-blink var(--blink) ease-in-out var(--moment) infinite alternate;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    opacity: 0.8;
-  }
-}
-
-.fireflies span {
+.firefly {
   --blink: 3s;
   --drift-a: 0;
   --drift-b: 0;
@@ -72,6 +49,28 @@
   }
 }
 
+.firefly-light {
+  background-color: transparent;
+  background-image: var(--firefly-glow);
+  border-radius: 50%;
+  display: block;
+  height: 1.125rem;
+  width: 1.125rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: firefly-blink var(--blink) ease-in-out var(--moment) infinite alternate;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 0.8;
+  }
+}
+
+.leaf-drawing {
+  display: block;
+  fill: currentcolor;
+}
+
 .leaf-shower {
   inset: 0;
   overflow: hidden;
@@ -80,17 +79,17 @@
   z-index: var(--layer-leaf-shower);
 }
 
-.leaf-shower span {
-  position: absolute;
-  top: 0;
-}
-
-.night .falling-leaves span:nth-child(even) {
+.night .falling-leaf:nth-child(even) {
   display: none;
 }
 
 .night [data-view='canopy'] {
   --fireflies-display: block;
+}
+
+.shower-leaf {
+  position: absolute;
+  top: 0;
 }
 
 [data-view='canopy'] {

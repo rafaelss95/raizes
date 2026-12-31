@@ -61,7 +61,7 @@ export function showAdminMenu({ isAdministrator, isOwner }: ShownRole): void {
 }
 
 function itemHtml({ drawing, label, opens }: AdminItem): string {
-  return `<button class="menu-item" data-opens="${opens}" type="button"><svg aria-hidden="true" fill="none" height="19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="19">${drawing}</svg><span class="admin-item-label">${label}</span>${adminLockHtml(ownerItems.has(opens))}</button>`;
+  return `<button class="menu-item" data-opens="${opens}" type="button"><svg aria-hidden="true" class="menu-item-icon" fill="none" height="19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="19">${drawing}</svg><span class="admin-item-label">${label}</span>${adminLockHtml(ownerItems.has(opens))}</button>`;
 }
 
 type AdminItem = { drawing: string; label: string; opens: string };

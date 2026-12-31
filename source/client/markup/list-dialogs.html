@@ -11,6 +11,7 @@
     <div class="search-head">
       <svg
         aria-hidden="true"
+        class="search-icon"
         fill="none"
         height="19"
         stroke="currentColor"
@@ -28,6 +29,7 @@
         aria-expanded="true"
         aria-labelledby="search-label"
         autocomplete="off"
+        class="search-field"
         data-element="search"
         data-page-enterkeyhint="go"
         data-page-placeholder="{page.searchFamily}"
@@ -74,9 +76,12 @@
       <div class="search-documents" data-element="search-documents" role="presentation"></div>
     </div>
     <div aria-hidden="true" class="search-foot">
-      <span><kbd>{page.keyUp}</kbd><kbd>{page.keyDown}</kbd> {page.searchHintMove}</span>
-      <span><kbd>{page.keyEnter}</kbd> {page.searchHintOpen}</span>
-      <span><kbd>{page.keyEscape}</kbd> {page.searchHintClose}</span>
+      <span
+        ><kbd class="search-key">{page.keyUp}</kbd
+        ><kbd class="search-key">{page.keyDown}</kbd> {page.searchHintMove}</span
+      >
+      <span><kbd class="search-key">{page.keyEnter}</kbd> {page.searchHintOpen}</span>
+      <span><kbd class="search-key">{page.keyEscape}</kbd> {page.searchHintClose}</span>
     </div>
   </div>
 </div>
@@ -245,6 +250,152 @@
       ><button class="button danger" data-element="confirm-discard" type="button">
         {page.discard}
       </button>
+    </div>
+  </div>
+</div>
+<div
+  aria-labelledby="appearance-title"
+  aria-modal="true"
+  class="appearance-modal list-dialog suggestion-modal"
+  data-element="appearance-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="appearance-title">{page.appearance}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div aria-labelledby="theme-title" class="appearance-setting" role="group">
+        <h3 class="appearance-title" id="theme-title">{page.theme}</h3>
+        <div class="appearance-options">
+          <button
+            aria-pressed="false"
+            class="appearance-option"
+            data-element="theme-device"
+            type="button"
+          >
+            <span aria-hidden="true" class="appearance-icon"
+              ><svg
+                aria-hidden="true"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.7"
+                viewBox="0 0 24 24"
+                width="24"
+              >
+                <rect height="18" rx="2.5" width="11" x="6.5" y="3" />
+                <path d="M11 18h2" /></svg></span
+            ><span>{page.themeDevice}</span>
+          </button>
+          <button
+            aria-pressed="false"
+            class="appearance-option"
+            data-element="theme-light"
+            type="button"
+          >
+            <span aria-hidden="true" class="appearance-icon"
+              ><svg
+                aria-hidden="true"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.7"
+                viewBox="0 0 24 24"
+                width="24"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"
+                /></svg></span
+            ><span>{page.themeLight}</span>
+          </button>
+          <button
+            aria-pressed="false"
+            class="appearance-option"
+            data-element="theme-dark"
+            type="button"
+          >
+            <span aria-hidden="true" class="appearance-icon"
+              ><svg
+                aria-hidden="true"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.7"
+                viewBox="0 0 24 24"
+                width="24"
+              >
+                <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" /></svg></span
+            ><span>{page.themeDark}</span>
+          </button>
+        </div>
+      </div>
+      <div aria-labelledby="text-size-title" class="appearance-setting" role="group">
+        <h3 class="appearance-title" id="text-size-title">{page.textSize}</h3>
+        <div class="appearance-options">
+          <button
+            aria-pressed="false"
+            class="appearance-option"
+            data-element="text-size-normal"
+            type="button"
+          >
+            <span aria-hidden="true" class="appearance-icon"
+              ><span class="appearance-letter" data-size="normal">{page.textSizeLetter}</span></span
+            ><span>{page.textSizeNormal}</span>
+          </button>
+          <button
+            aria-pressed="false"
+            class="appearance-option"
+            data-element="text-size-large"
+            type="button"
+          >
+            <span aria-hidden="true" class="appearance-icon"
+              ><span class="appearance-letter" data-size="large">{page.textSizeLetter}</span></span
+            ><span>{page.textSizeLarge}</span>
+          </button>
+          <button
+            aria-pressed="false"
+            class="appearance-option"
+            data-element="text-size-largest"
+            type="button"
+          >
+            <span aria-hidden="true" class="appearance-icon"
+              ><span class="appearance-letter" data-size="largest"
+                >{page.textSizeLetter}</span
+              ></span
+            ><span>{page.textSizeLargest}</span>
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -777,6 +928,7 @@
           <canvas aria-hidden="true" class="book-film" data-element="book-film"></canvas>
           <div class="book-progress">
             <i
+              class="book-progress-bar"
               data-element="book-progress"
               data-page-aria-label="{page.book}"
               role="progressbar"
@@ -784,9 +936,17 @@
           </div>
         </div>
         <div class="book-status">
-          <p aria-live="polite" data-element="book-status"></p>
-          <p aria-hidden="true" class="book-phrase" data-element="book-phrase-first"></p>
-          <p aria-hidden="true" class="book-phrase" data-element="book-phrase-second"></p>
+          <p aria-live="polite" class="book-status-line" data-element="book-status"></p>
+          <p
+            aria-hidden="true"
+            class="book-phrase book-status-line"
+            data-element="book-phrase-first"
+          ></p>
+          <p
+            aria-hidden="true"
+            class="book-phrase book-status-line"
+            data-element="book-phrase-second"
+          ></p>
         </div>
       </div>
     </div>
@@ -807,7 +967,7 @@
     >
       <div class="page-viewer-night" data-element="page-viewer-night"></div>
       <div class="page-viewer-bar">
-        <h3 aria-live="polite" data-element="page-viewer-title"></h3>
+        <h3 aria-live="polite" class="page-viewer-title" data-element="page-viewer-title"></h3>
         <button
           class="scene-button sheet-turn"
           data-element="page-viewer-close"
@@ -829,7 +989,7 @@
         >
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
-        <span data-element="page-viewer-place"></span>
+        <span class="page-viewer-place" data-element="page-viewer-place"></span>
         <button
           class="scene-button sheet-turn"
           data-element="page-viewer-next"

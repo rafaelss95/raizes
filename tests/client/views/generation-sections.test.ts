@@ -48,16 +48,16 @@ test('draws one section for each generation, the oldest first', () => {
   const html = generationsHtml();
   const levels = [...html.matchAll(/data-level="(-?\d)"/gu)].map(([, level]) => level);
   expect(levels).toStrictEqual(['2', '1', '0']);
-  expect(html).toContain('<h2>Geração de Ana Clara</h2><span>2 pessoas</span>');
-  expect(html).toContain('<h3>Base da árvore<small>filha de Beto e Clara</small>');
+  expect(html).toMatch(/>Geração de Ana Clara<\/h2><[^>]*>2 pessoas</u);
+  expect(html).toMatch(/>Base da árvore<small[^>]*>filha de Beto e Clara</u);
 });
 
 test('speaks to the viewer and names the younger generations', () => {
   setViewer('grandfather');
   viewState.rootId = 'grandfather';
   const html = generationsHtml();
-  expect(html).toContain('<h2>Sua geração</h2>');
-  expect(html).toContain('<h2>Geração dos filhos</h2>');
+  expect(html).toContain('>Sua geração</h2>');
+  expect(html).toContain('>Geração dos filhos</h2>');
   viewState.rootId = 'aunt';
-  expect(generationsHtml()).toContain('<h2>Geração seguinte</h2>');
+  expect(generationsHtml()).toContain('>Geração seguinte</h2>');
 });

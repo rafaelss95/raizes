@@ -25,7 +25,10 @@ export class PartLabel {
     this.part = part;
     this.width = Math.max(SMALLEST_WIDTH_IN_PIXELS, labels[part].length * LETTER_WIDTH_IN_PIXELS);
     const name = document.createElement('span');
+    name.className = 'part-label-name';
     name.textContent = labels[part];
+    this.#count.className = 'part-label-count';
+    this.#line.className = 'part-label-line';
     this.element.className = 'part-label';
     this.element.setAttribute('aria-hidden', 'true');
     for (const piece of [this.#line, name, this.#count]) {

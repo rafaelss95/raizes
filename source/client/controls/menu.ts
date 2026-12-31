@@ -19,6 +19,12 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'appearance',
+    (): void => {
+      pageAction('openAppearance')();
+    },
+  ],
+  [
     'backups',
     (): void => {
       pageAction('openBackups')();

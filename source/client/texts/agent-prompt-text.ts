@@ -1,5 +1,6 @@
 export function agentPromptText(prompt: AgentPrompt): string {
-  const { consulted, facts, hypotheses, missing, names, notes, question, routes } = prompt;
+  const { consulted, facts, hypotheses, missing, names, notes, question, routes, searchHints } =
+    prompt;
   return [
     `Você é um pesquisador de genealogia. Objetivo: responder a esta pergunta com documentos.\n${question}`,
     listText('O que falta na árvore:', missing),
@@ -7,8 +8,9 @@ export function agentPromptText(prompt: AgentPrompt): string {
     listText('Hipóteses em aberto, ainda sem prova:', hypotheses),
     listText('Notas da pesquisa:', notes),
     listText('Já consultado, não precisa repetir:', consulted),
+    listText('Onde a pesquisa parou, para procurar primeiro:', searchHints),
     listText(
-      'Onde procurar primeiro. É uma sugestão pelo lugar e pela época, então confirme se o livro existe:',
+      'Onde mais procurar. É uma sugestão pelo lugar e pela época, então confirme se o livro existe:',
       routes,
     ),
     listText('Nomes e grafias para testar, um grupo por pessoa:', names),
@@ -44,4 +46,5 @@ type AgentPrompt = {
   notes: ReadonlyArray<string>;
   question: string;
   routes: ReadonlyArray<string>;
+  searchHints: ReadonlyArray<string>;
 };

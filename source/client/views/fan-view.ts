@@ -54,7 +54,7 @@ export function highlightFanFamilies(): void {
     const isLit = isEveryone || ids.some((id) => id != null && litIds.includes(id));
     slice.classList.toggle('dimmed', !isLit || !isSliceInConfirmation(slice));
   }
-  for (const button of familiesElement().querySelectorAll('button')) {
+  for (const button of familiesElement().querySelectorAll<HTMLElement>('.fan-family')) {
     const { grandparent } = button.dataset;
     const isPressed = grandparent != null && litIds.includes(grandparent);
     button.setAttribute('aria-pressed', String(isPressed));
@@ -89,7 +89,7 @@ export function renderFan(shouldRefit: boolean): void {
 export function startFanView(): void {
   setFanFrame(frameFan);
   familiesElement().addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+    const button = target instanceof Element ? target.closest<HTMLElement>('.fan-family') : null;
     const grandparent = button?.dataset.grandparent;
     if (grandparent == null) {
       return;

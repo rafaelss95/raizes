@@ -128,7 +128,7 @@ test('asks why the parents are probable, and drops the reason when a proof enter
   write('edit-doubt-reason', 'Só um indício');
   write('edit-doubt-missing', 'o batismo');
   await send();
-  const note = 'Os pais são prováveis. Só um indício. Falta: o batismo.';
+  const note = 'Os pais são prováveis. Só um indício. Falta o batismo.';
   expect(findPerson('father')).toMatchObject({ notes: [note], parentageProof: Proof.PROBABLE });
   pageAction('openEdit')('father');
   await settledAnswers();

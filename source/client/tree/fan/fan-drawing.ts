@@ -26,7 +26,7 @@ const EDGE_GAP_IN_PIXELS = 3;
 export function fanSvg(layout: FanLayout): string {
   const { worldHeight, worldWidth } = layout;
   const slices = layout.sectors.map((sector) => sliceHtml(layout, sector));
-  return `<svg class="fan-drawing" viewBox="0 0 ${worldWidth} ${worldHeight}" style="width:${inRem(worldWidth)};height:${inRem(worldHeight)}">${slices.join('')}${rootHtml(layout)}</svg>`;
+  return `<svg class="fan-drawing world-drawing" viewBox="0 0 ${worldWidth} ${worldHeight}" style="width:${inRem(worldWidth)};height:${inRem(worldHeight)}">${slices.join('')}${rootHtml(layout)}</svg>`;
 }
 
 function emptySectorHtml(layout: FanLayout, sector: FanSector): string {
@@ -82,7 +82,7 @@ function rootHtml({ center: { x, y }, isUpright, positions, radius }: FanLayout)
   const label = isViewer(rootId) ? viewCopy.viewer : firstWord(rootId);
   const size = Math.min(14, (inner * (isUpright ? 0.82 : 1.5)) / (label.length * 0.6));
   const position = positions.get(rootId) ?? { x, y };
-  return `<g class="sector" role="button" tabindex="0" data-id="${rootId}" aria-label="${escapedHtml(personOf(rootId).name)}"><path d="${halfDisc}" fill="var(--text)"/><text x="${position.x - (isUpright ? 3 : 0)}" y="${position.y + 5}" font-size="${size}" font-weight="600" fill="var(--background)" text-anchor="middle">${escapedHtml(label)}</text></g>`;
+  return `<g class="sector" role="button" tabindex="0" data-id="${rootId}" aria-label="${escapedHtml(personOf(rootId).name)}"><path class="sector-shape" d="${halfDisc}" fill="var(--text)"/><text x="${position.x - (isUpright ? 3 : 0)}" y="${position.y + 5}" font-size="${size}" font-weight="600" fill="var(--background)" text-anchor="middle">${escapedHtml(label)}</text></g>`;
 }
 
 function shapeHtml(layout: FanLayout, sector: FanSector, opacity: number): string {
@@ -97,7 +97,7 @@ function shapeHtml(layout: FanLayout, sector: FanSector, opacity: number): strin
   const outerSize = outer.toFixed(1);
   const innerSize = inner.toFixed(1);
   const color = ring === 1 ? parentColor(index) : grandparentColor(quarterOf(sector));
-  return `<path d="M ${start} L ${corner(outer, startAngle)} A ${outerSize} ${outerSize} 0 0 1 ${corner(outer, endAngle)} L ${corner(inner, endAngle)} A ${innerSize} ${innerSize} 0 0 0 ${start} Z" fill="${color}" fill-opacity="${opacity}" stroke="var(--paper)" stroke-width="2"/>`;
+  return `<path class="sector-shape" d="M ${start} L ${corner(outer, startAngle)} A ${outerSize} ${outerSize} 0 0 1 ${corner(outer, endAngle)} L ${corner(inner, endAngle)} A ${innerSize} ${innerSize} 0 0 0 ${start} Z" fill="${color}" fill-opacity="${opacity}" stroke="var(--paper)" stroke-width="2"/>`;
 }
 
 function sliceHtml(layout: FanLayout, sector: FanSector): string {

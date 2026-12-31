@@ -22,11 +22,11 @@ import { mapCopy } from '#source/client/texts/map-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 const ARROW_ICON =
-  '<svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="16"><path d="M9 5l7 7-7 7"/></svg>';
+  '<svg aria-hidden="true" class="map-row-arrow" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="16"><path d="M9 5l7 7-7 7"/></svg>';
 const FAMILY_TAG = ` <span class="map-tag map-tag-family">${mapCopy.familyTold}</span>`;
 const NAME_SEPARATOR = ' · ';
 const PROBABLE_PLACE_TAG = ` <span class="map-tag">${mapCopy.probablePlace}</span>`;
-const PROBABLY_HERE_NOTE = `<small>${mapCopy.probablyHere}</small>`;
+const PROBABLY_HERE_NOTE = `<small class="map-row-detail">${mapCopy.probablyHere}</small>`;
 
 export function sheetContent({ id, kind }: MapSheet, places: ShownPlaces): SheetContent {
   switch (kind) {
@@ -50,7 +50,10 @@ function eventHtml(personId: string, event: LifeEvent): string {
   const text = [label, momentText(event)].filter((part) => part.length > 0).join(', ');
   const doubt = fact == null ? PROBABLY_HERE_NOTE : PROBABLE_PLACE_TAG;
   const told = isToldByFamily(personId, fact) ? FAMILY_TAG : '';
-  const place = detail.length === 0 ? '' : `<small>${escapedHtml(detail)}</small>`;
+  const place =
+    detail.length === 0
+      ? ''
+      : `<small class="map-event-place map-row-detail">${escapedHtml(detail)}</small>`;
   return `<span class="map-event">${escapedHtml(text)}${isProbable ? doubt : ''}${told}${place}</span>`;
 }
 
@@ -98,14 +101,17 @@ function offMapContent(): SheetContent {
     ),
   );
   const unknownRows = unknown.map((id) => personRow(id, []));
-  const headingHtml = (text: string): string => (undated.length === 0 ? '' : `<h3>${text}</h3>`);
+  const headingHtml = (text: string): string =>
+    undated.length === 0 ? '' : `<h3 class="map-sheet-heading">${text}</h3>`;
   return {
     detail: mapCopy.withoutKnownPlace(mapCopy.people(unknown.length)),
     html: [
       headingHtml(mapCopy.undatedHeading),
       undatedRows,
       headingHtml(mapCopy.unknownHeading),
-      unknownRows.length === 0 ? `<p>${mapCopy.emptyOffMap}</p>` : unknownRows,
+      unknownRows.length === 0
+        ? `<p class="map-sheet-note">${mapCopy.emptyOffMap}</p>`
+        : unknownRows,
     ]
       .flat()
       .join(''),
@@ -115,7 +121,7 @@ function offMapContent(): SheetContent {
 
 function personRow(personId: string, events: ReadonlyArray<LifeEvent>): string {
   const { name } = personOf(personId);
-  return `<button class="map-row" data-route="${escapedHtml(personId)}" type="button" ${colorStyle([personId])}><span class="map-dot"></span><span class="map-row-text"><strong>${escapedHtml(name)}</strong><small>${escapedHtml(kinshipLabel(viewState.rootId, personId))}</small>${eventsHtml(personId, events)}</span>${ARROW_ICON}</button>`;
+  return `<button class="map-row" data-route="${escapedHtml(personId)}" type="button" ${colorStyle([personId])}><span class="map-dot"></span><span class="map-row-text"><strong class="map-row-name">${escapedHtml(name)}</strong><small class="map-row-detail">${escapedHtml(kinshipLabel(viewState.rootId, personId))}</small>${eventsHtml(personId, events)}</span>${ARROW_ICON}</button>`;
 }
 
 function placeContent(placeId: string, places: ShownPlaces): SheetContent {
@@ -130,7 +136,7 @@ function placeContent(placeId: string, places: ShownPlaces): SheetContent {
     ]),
     html:
       visits.map(({ events, personId }) => personRow(personId, events)).join('') ||
-      `<p>${mapCopy.emptyPlace}</p>`,
+      `<p class="map-sheet-note">${mapCopy.emptyPlace}</p>`,
     title: placeName(placeId),
   };
 }
@@ -144,7 +150,7 @@ function placeRow(placeId: string, places: ShownPlaces): string {
     mapCopy.people(visits.size),
     yearsText([...visits.values()].flat()),
   ]);
-  return `<button class="map-row" data-place="${escapedHtml(placeId)}" type="button" ${colorStyle(visits.keys())}><span class="map-dot"></span><span class="map-row-text"><strong>${escapedHtml(placeName(placeId))}${tag}</strong><small>${escapedHtml(detail)}</small></span>${ARROW_ICON}</button>`;
+  return `<button class="map-row" data-place="${escapedHtml(placeId)}" type="button" ${colorStyle(visits.keys())}><span class="map-dot"></span><span class="map-row-text"><strong class="map-row-name">${escapedHtml(placeName(placeId))}${tag}</strong><small class="map-row-detail">${escapedHtml(detail)}</small></span>${ARROW_ICON}</button>`;
 }
 
 function placesContent(places: ShownPlaces): SheetContent {
@@ -168,18 +174,18 @@ function regionNote(placeId: string): string {
 function routeContent(personId: string): SheetContent {
   const rows = travelStops(personId).map(
     ({ events, placeId }, index) =>
-      `<button class="map-row map-stop" data-place="${escapedHtml(placeId)}" type="button" ${colorStyle([personId])}><span class="map-stop-number">${index + 1}</span><span class="map-row-text"><strong>${escapedHtml(placeName(placeId))}</strong>${stopNoteHtml(regionNote(placeId))}${eventsHtml(personId, events)}</span>${ARROW_ICON}</button>`,
+      `<button class="map-row map-stop" data-place="${escapedHtml(placeId)}" type="button" ${colorStyle([personId])}><span class="map-stop-number">${index + 1}</span><span class="map-row-text"><strong class="map-row-name">${escapedHtml(placeName(placeId))}</strong>${stopNoteHtml(regionNote(placeId))}${eventsHtml(personId, events)}</span>${ARROW_ICON}</button>`,
   );
   const branches = (branchesOf(personId) ?? []).map((branch) => branchName(branch));
   return {
     detail: summary([kinshipLabel(viewState.rootId, personId), mapCopy.joined(branches)]),
-    html: rows.join('') || `<p>${mapCopy.unknownPlace}</p>`,
+    html: rows.join('') || `<p class="map-sheet-note">${mapCopy.unknownPlace}</p>`,
     title: personOf(personId).name,
   };
 }
 
 function stopNoteHtml(note: string): string {
-  return note.length === 0 ? '' : `<small>${escapedHtml(note)}</small>`;
+  return note.length === 0 ? '' : `<small class="map-row-detail">${escapedHtml(note)}</small>`;
 }
 
 function summary(parts: ReadonlyArray<string>): string {

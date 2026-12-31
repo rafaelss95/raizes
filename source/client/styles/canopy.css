@@ -21,7 +21,7 @@
   white-space: nowrap;
 }
 
-.bud span {
+.bud-sign {
   font-size: var(--font-size-15);
   line-height: var(--line-height-1);
 }

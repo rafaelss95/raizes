@@ -7,7 +7,7 @@ export enum StorageKey {
   OPENING = 'raizes-opening',
   START_PERSON = 'raizes-start-person',
   TEXT_SIZE = 'raizes-text-size',
-  THEME = 'raizes-theme',
+  THEME = 'raizes-chosen-theme',
   TOUR = 'raizes-tour',
   VIEW = 'raizes-view',
   VIEWER = 'raizes-viewer',

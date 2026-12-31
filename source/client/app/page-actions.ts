@@ -38,6 +38,7 @@ export type PageActions = {
   isFanFamilyChosen: () => boolean;
   moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
   openAccess: () => void;
+  openAppearance: () => void;
   openBackups: () => void;
   openBook: () => void;
   openCalendar: () => void;
