@@ -37,7 +37,7 @@ test('leaves out the flag of who has no known origin', () => {
   expect(controlsMatching('[data-element="world"] .card-flag')).toHaveLength(0);
 });
 
-test.each(['BA', 'MG', 'PR', 'SE', 'SP'])(
+test.each(['BA', 'GO', 'MG', 'PR', 'RJ', 'SE', 'SP', 'TO'])(
   'draws the flag of %s in place of the one of Brazil',
   (state) => {
     const brazil = pictureOn(flagOfFather('Brasil', false, 'canopy'));

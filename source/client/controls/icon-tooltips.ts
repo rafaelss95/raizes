@@ -1,6 +1,9 @@
 import { closestElement } from '#source/client/controls/elements';
 import { showToast } from '#source/client/controls/messages';
-import { iconTooltipPlacement } from '#source/client/controls/tooltip-placement';
+import {
+  besideTooltipPlacement,
+  iconTooltipPlacement,
+} from '#source/client/controls/tooltip-placement';
 
 const LOCKED_FIELD_SELECTOR = '.stored';
 const TOUCH = 'touch';
@@ -90,7 +93,8 @@ function showIconTooltip(button: HTMLElement): void {
   (button.closest('dialog') ?? document.body).append(element);
   element.textContent = button.dataset.label ?? button.ariaLabel ?? '';
   element.hidden = false;
-  const { left, top } = iconTooltipPlacement({
+  const placement = button.matches('.place') ? besideTooltipPlacement : iconTooltipPlacement;
+  const { left, top } = placement({
     button: button.getBoundingClientRect(),
     screen: { height: innerHeight, width: innerWidth },
     tooltip: { height: element.offsetHeight, width: element.offsetWidth },

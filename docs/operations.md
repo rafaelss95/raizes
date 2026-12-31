@@ -241,7 +241,9 @@ A line joins the pages of a part above its name and its page count. A touch on a
 
 The window `?people` lists everyone in the tree by name. Its value holds the filters, separated by commas: a branch, `living` or `deceased`, a level of `LinkLevel`, and `no-date`, `no-document`, or `no-photo`. A guest does not have the filter of what is missing. What a person types in the search does not go into the address.
 
-The filter `?confirmation` takes one or more of the same levels, as in `?confirmation=document,family`. With every level chosen, nothing is filtered and the address has no value. The level of a person is the weakest link on the way to the visitor, the same way that the sheet shows, and `source/client/family/path-level.ts` works it out. Who came in by marriage takes the level of the partner. For a guest, the living have no level.
+The filter `?confirmation` takes one or more of the same levels, as in `?confirmation=document,family`. With every level chosen, nothing is filtered and the address has no value.
+
+The level of a person is the weakest link on the way to the visitor, the same way that the sheet shows, and `source/client/family/path-level.ts` works it out. Who came in by marriage takes the level of the partner. For a guest, the living have no level, and the links to them stay out of the count: the level then speaks only of the links that the guest can see.
 
 The canopy, the lines, and the fan dim who does not match, and the canopy opens the limbs on the way to who does. The generations and the map leave them out. The family view has no filters. The list of people filters by the same level.
 

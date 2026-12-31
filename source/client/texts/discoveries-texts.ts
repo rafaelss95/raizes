@@ -24,6 +24,7 @@ export const discoveriesTexts = {
   approximateBirth: 'Ano aproximado',
   baptismAgeWarning: 'Idade aproximada: temos a data do batismo, e não a do nascimento',
   baptismAges: (age: number): string => `${age} ou ${age + 1} anos`,
+  baptismBirth: 'Ano do batismo: falta a data do nascimento',
   bookAge: 'Provável: a idade vem só de um livro',
   bookBirth: 'Provável: o ano vem só de um livro',
   cities: (count: number, personCount: number): string =>

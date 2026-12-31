@@ -67,7 +67,7 @@ function ageAt(person: Person, date: FactDate): string | null {
   if (birth == null) {
     return null;
   }
-  const exactAge = birth.isApproximate ? null : ageBetween(birth, date);
+  const exactAge = birth.isApproximate || birth.isFromBaptism ? null : ageBetween(birth, date);
   return discoveriesTexts.ageText(exactAge ?? date.year - birth.year, exactAge == null);
 }
 

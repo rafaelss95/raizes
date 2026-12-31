@@ -10,10 +10,15 @@ import { ageBetween, readFactDate } from '#source/client/scenes/timeline/timelin
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { listedText } from '#source/client/texts/stories-texts';
 
+const MONTH_COUNT = 12;
+const MONTH_SPAN = 40;
+const YEAR_SPAN = 20;
 const { records } = discoveriesTexts;
 
-export function birthOf({ baptism, birth, shortBirth }: Person): FactDate | null {
-  return readFactDate(birth, shortBirth) ?? readFactDate(baptism);
+export function birthOf({ baptism, birth, shortBirth }: Person): BirthDate | null {
+  const birthDate = readFactDate(birth, shortBirth);
+  const date = birthDate ?? readFactDate(baptism);
+  return date == null ? null : { ...date, isFromBaptism: birthDate == null };
 }
 
 export function deceasedPeople(): ReadonlyArray<Person> {
@@ -36,7 +41,7 @@ export function oldestBirthCards(): ReadonlyArray<DiscoveryCard> {
     const date = birthOf(person);
     return date == null ? [] : [{ date, person }];
   });
-  const [oldest] = births.toSorted((one, other) => one.date.year - other.date.year);
+  const [oldest] = births.toSorted((one, other) => dayOrder(one.date) - dayOrder(other.date));
   if (oldest == null) {
     return [];
   }
@@ -54,8 +59,11 @@ export function oldestBirthCards(): ReadonlyArray<DiscoveryCard> {
 
 function birthWarnings(
   { birthProof, proof }: Person,
-  { isApproximate }: FactDate,
+  { isApproximate, isFromBaptism }: BirthDate,
 ): ReadonlyArray<string> {
+  if (isFromBaptism) {
+    return [discoveriesTexts.baptismBirth];
+  }
   const known = birthProof ?? proof;
   const isFromBook = known === Proof.BOOK;
   const isProbable = levelOf(known) === LinkLevel.PROBABLE;
@@ -63,6 +71,11 @@ function birthWarnings(
     return [isFromBook ? discoveriesTexts.bookBirth : discoveriesTexts.probableBirth];
   }
   return isApproximate ? [discoveriesTexts.approximateBirth] : [];
+}
+
+function dayOrder({ day, month, year }: FactDate): number {
+  const knownMonth = month === 0 ? MONTH_COUNT : month - 1;
+  return (year * YEAR_SPAN + knownMonth) * MONTH_SPAN + (day === 0 ? MONTH_SPAN - 1 : day);
 }
 
 function isDocumented({ isApproximate, proofs }: Life): boolean {
@@ -126,6 +139,10 @@ function longestOf(lives: ReadonlyArray<Life>): ReadonlyArray<Life> {
   const longest = Math.max(...lives.map(({ age }) => age));
   return lives.filter(({ age }) => age === longest);
 }
+
+type BirthDate = BirthSource & FactDate;
+
+type BirthSource = { isFromBaptism: boolean };
 
 type Life = {
   age: number;

@@ -24,10 +24,18 @@ const stateDrawings: ReadonlyMap<string, string> = new Map([
     'BA',
     '<path fill="#fff" d="M0 0h20v14H0z"/><path fill="#d52b1e" d="M0 3.500h20v3.500H0zM0 10.500h20V14H0z"/><path fill="#0038a8" d="M0 0h8.500v7H0z"/><path fill="#fff" d="M4.250 1.200 7 5.900H1.500z"/>',
   ],
+  [
+    'GO',
+    '<path fill="#ffdd00" d="M0 0h20v14H0z"/><path fill="#00994d" d="M0 0h20v1.750H0zM0 3.5h20v1.750H0zM0 7h20v1.750H0zM0 10.5h20v1.750H0z"/><path fill="#0a4ea2" d="M0 0h8.500v7H0z"/><path fill="#fff" d="M3.600 2.850h1.300v1.300H3.600zM1 .8h1.300v1.300H1zM6.200.8h1.300v1.300H6.200zM1 4.900h1.300v1.300H1zM6.200 4.900h1.300v1.300H6.200z"/>',
+  ],
   ['MG', '<path fill="#fff" d="M0 0h20v14H0z"/><path fill="#d8000f" d="M10 1.800 16 12H4z"/>'],
   [
     'PR',
     '<path fill="#00863f" d="M0 0h20v14H0z"/><path fill="#fff" d="M0 0h5l15 10.500V14h-5L0 3.500z"/><circle cx="10" cy="7" r="3.800" fill="#1b3f94"/><path fill="none" stroke="#fff" stroke-width="1.100" d="M6.500 6.200q3.600-.9 6.800 1.800"/>',
+  ],
+  [
+    'RJ',
+    '<path fill="#fff" d="M0 0h20v14H0z"/><path fill="#5b9bd5" d="M10 0h10v7H10zM0 7h10v7H0z"/><circle cx="10" cy="7" r="3" fill="#f1c40f"/><circle cx="10" cy="7" r="2" fill="#00853f"/>',
   ],
   [
     'SE',
@@ -36,6 +44,10 @@ const stateDrawings: ReadonlyMap<string, string> = new Map([
   [
     'SP',
     '<path fill="#fff" d="M0 0h20v14H0z"/><path d="M0 0h20v2H0zM0 4h20v2H0zM0 8h20v2H0zM0 12h20v2H0z"/><path fill="#d8000f" d="M0 0h9v8H0z"/><circle cx="4.500" cy="4" r="2.700" fill="#fff"/><circle cx="4.500" cy="4" r="1.200" fill="#1b4fa0"/>',
+  ],
+  [
+    'TO',
+    '<path fill="#fff" d="M0 0h20v14H0z"/><path fill="#003087" d="M0 0h13L0 9.500z"/><path fill="#ffcb00" d="M20 14H7L20 4.500z"/><circle cx="10" cy="7" r="2.400" fill="#f5a800"/>',
   ],
 ]);
 

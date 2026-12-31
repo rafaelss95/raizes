@@ -226,7 +226,7 @@
   align-items: center;
   display: grid;
   gap: var(--space-10);
-  grid-template-columns: 5.25rem 1fr;
+  grid-template-columns: 6.75rem 1fr;
   padding: 0 var(--space-4);
 }
 
