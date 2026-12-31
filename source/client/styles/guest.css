@@ -5,3 +5,7 @@
 :root[data-access='guest'] [data-suggest] {
   pointer-events: none;
 }
+
+:root[data-no-suggestions] :is([data-action='suggest'], [data-element='suggest-from-panel'], [data-element='suggestion-button'], [data-opens='recollection'], [data-opens='suggestion-button'], .vacancy) {
+  display: none;
+}

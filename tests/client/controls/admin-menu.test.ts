@@ -1,15 +1,16 @@
 import { beforeEach, expect, test } from 'vitest';
-import { setAdministratorRole } from '#source/client/access/admin-badge';
+import { setAccessRole } from '#source/client/access/access-role';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
 import { hideSentSuggestions, showAdminMenu } from '#source/client/controls/admin-menu';
 import { adminBadgeTexts } from '#source/client/texts/access-texts';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
+import { roleAs } from '#tests/support/access-role';
 
 const adminGroup = { part: 'admin-menu' };
 const ITEM_COUNT = 8;
-const owner = { isAdministrator: true, isOwner: true };
 
 function adminGroups(): number {
   return controlsLike(adminGroup).length;
@@ -17,11 +18,11 @@ function adminGroups(): number {
 
 beforeEach(() => {
   startSampleControls();
-  setAdministratorRole({ isAdministrator: true, isOwner: true, isSole: true });
+  setAccessRole(roleAs(AccessProfile.OWNER, true));
 });
 
 test('joins what only an administrator sees in one group, with a lock on each item', () => {
-  showAdminMenu(owner);
+  showAdminMenu();
   const [group] = controlsLike(adminGroup);
   expect(group?.getAttribute('aria-label')).toBe(adminBadgeTexts.soleAdministrator);
   expect(controlsLike({ inside: adminGroup, part: 'admin-badge' })).toHaveLength(0);
@@ -43,7 +44,8 @@ test('joins what only an administrator sees in one group, with a lock on each it
 });
 
 test('keeps what only the owner opens out of the menu of the other administrators', () => {
-  showAdminMenu({ isAdministrator: true, isOwner: false });
+  setAccessRole(roleAs(AccessProfile.ADMINISTRATOR));
+  showAdminMenu();
   const items = controlsLike({ data: { opens: anyValue }, inside: adminGroup });
   expect(items.map(({ dataset }) => dataset.opens)).toStrictEqual([
     'suggestions',
@@ -54,7 +56,7 @@ test('keeps what only the owner opens out of the menu of the other administrator
 
 test('opens a window from the group', () => {
   const actions = startSampleControls();
-  showAdminMenu(owner);
+  showAdminMenu();
   controlOf('menu-button').click();
   controlsLike({ data: { opens: 'history' } })
     .at(0)
@@ -68,13 +70,14 @@ test('opens a window from the group', () => {
 });
 
 test('gives no group to anyone else, who keeps the suggestions they sent', () => {
-  showAdminMenu({ isAdministrator: false, isOwner: false });
+  setAccessRole(roleAs(AccessProfile.FAMILY));
+  showAdminMenu();
   expect(adminGroups()).toBe(0);
   expect(controlOf('sent-suggestions').hidden).toBe(false);
 });
 
 test('moves the suggestions once, and hides the old item at once on the next visit', () => {
-  showAdminMenu(owner);
+  showAdminMenu();
   expect(controlOf('sent-suggestions').hidden).toBe(true);
   startSampleControls();
   storeText(StorageKey.ADMINISTRATOR, null);

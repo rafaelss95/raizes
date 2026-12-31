@@ -1,6 +1,7 @@
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import type { MemoryStore } from '#tests/support/memory-store';
 import type { WorkerAnswer } from '#tests/support/worker-calls';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { parsedJson } from '#source/infrastructure/json-values';
 import worker from '#source/infrastructure/worker';
 import { memoryStore } from '#tests/support/memory-store';
@@ -25,12 +26,10 @@ export async function askSite(
   return { body: parsedJson(text), response, text };
 }
 
-export function linkedStore(personId: string, isAdministrator = false): MemoryStore {
+export function linkedStore(personId: string, profile = AccessProfile.FAMILY): MemoryStore {
   const store = memoryStore();
   store.entries.set(`acesso-pessoa:${RELATIVE_EMAIL}`, { text: personId });
-  if (isAdministrator) {
-    store.entries.set(`access-administrator:${RELATIVE_EMAIL}`, { text: '{}' });
-  }
+  store.entries.set(`acesso:${RELATIVE_EMAIL}`, { text: JSON.stringify({ profile }) });
   return store;
 }
 

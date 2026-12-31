@@ -1,21 +1,20 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { AccessEmail, SentTerm } from '#source/client/access/access-client';
+import type { AccessScreen } from '#source/client/access/access-run';
 import {
   allowEmail,
   blockEmail,
   cancelCalendarLink,
-  canManageAccess,
   changeAccess,
-  changeAdministrator,
   linkPerson,
   loadAccessEmails,
+  loadRole,
 } from '#source/client/access/access-client';
 import { chosenAccess, chosenPersonId, PERSON_SELECT } from '#source/client/access/access-form';
 import {
   accessDialogHtml,
   addFootHtml,
   addFormHtml,
-  ADMINISTRATOR_CHOICE,
   DEFAULT_DAY_COUNT,
   emailListHtml,
   entryFootHtml,
@@ -24,20 +23,39 @@ import {
   listFootHtml,
   loadingHtml,
   nameOf,
+  NEW_SCREEN,
   retryHtml,
   screenTitleHtml,
   titleHtml,
 } from '#source/client/access/access-markup';
-import { emailsById, sortedEmails, takenPersonIds } from '#source/client/access/access-order';
+import {
+  emailsById,
+  readersFrom,
+  sortedEmails,
+  takenPersonIds,
+} from '#source/client/access/access-order';
+import {
+  LOG_SCREEN,
+  profileOfScreen,
+  PROFILES_SCREEN,
+} from '#source/client/access/access-profiles';
+import { isBusy, isOpen, opened, run } from '#source/client/access/access-run';
 import {
   bodyElement,
   show,
-  showKindFields,
+  showProfileFields,
   shownDialog,
   showStatus,
   StatusTone,
 } from '#source/client/access/access-shell';
 import { askAboutEntry } from '#source/client/access/entry-questions';
+import {
+  changeDraft,
+  isManagementScreen,
+  managementScreen,
+  previewDraft,
+  saveDraft,
+} from '#source/client/access/management-screens';
 import {
   closedWindow,
   openedWindow,
@@ -49,21 +67,27 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { closeSelects, enhanceSelect } from '#source/client/controls/select-menu';
 import { elementOf } from '#source/client/page/dom';
+import { setReservedReaders } from '#source/client/scenes/documents/reserved-readers';
 import {
   accessChangedText,
   accessTexts,
-  administratorChangedText,
   blockedEmailText,
   canceledCalendarText,
   linkedPersonText,
 } from '#source/client/texts/access-texts';
-import { AccessKind, accessKindOrNull, isGuestKind } from '#source/infrastructure/access-kind';
+import {
+  AccessProfile,
+  givenProfileOrNull,
+  isGuestProfile,
+  isOwnerProfile,
+} from '#source/infrastructure/access-profile';
+import { startProfiles } from '#source/infrastructure/profile-permissions';
 
 const LIST_SCREEN = '';
-const NEW_SCREEN = 'new';
+const PROFILE_SELECT = 'access-profile';
 const REFRESH_INTERVAL_IN_MILLISECONDS = 60_000;
 const check = { count: 0 };
-const opened: OpenedScreen = { screen: null };
+const refreshedScreens = new Set([LIST_SCREEN, LOG_SCREEN]);
 
 export function openAccessDialog(shown = LIST_SCREEN): void {
   if (opened.screen != null) {
@@ -74,6 +98,8 @@ export function openAccessDialog(shown = LIST_SCREEN): void {
     dialog,
     emails: new Map<string, AccessEmail>(),
     isLoaded: false,
+    log: [],
+    profiles: startProfiles,
     shown,
   };
   opened.screen = screen;
@@ -97,7 +123,9 @@ export function openAccessDialog(shown = LIST_SCREEN): void {
     }
   });
   dialog.addEventListener('change', ({ target }) => {
-    if (target instanceof HTMLSelectElement) {
+    if (target instanceof HTMLElement && changeDraft(screen, target)) {
+      draw(screen);
+    } else if (target instanceof HTMLSelectElement) {
       chooseOption(screen, target);
     }
   });
@@ -106,11 +134,7 @@ export function openAccessDialog(shown = LIST_SCREEN): void {
 }
 
 export function startAccessDialog(): void {
-  registerPageActions({
-    openAccess: () => {
-      openAccessDialog();
-    },
-  });
+  registerPageActions({ openAccess: openAccessDialog });
   registerWindow(WindowName.ACCESS, {
     close: closeAccessDialogs,
     open: (value) => {
@@ -146,18 +170,18 @@ async function addEmail(screen: AccessScreen): Promise<void> {
 function changeTerm(screen: AccessScreen, entry: AccessEmail, access: SentTerm): void {
   run(screen, accessTexts.saving, async () => {
     const { expiresAt, failure } = await changeAccess(entry.email, access);
-    const { kind } = access;
+    const { profile } = access;
+    const isGuest = isGuestProfile(profile);
     finishChange(
       screen,
       {
         ...entry,
         expiresAt,
-        hasCalendarLink: entry.hasCalendarLink && !isGuestKind(kind),
-        isAdministrator: entry.isAdministrator && !isGuestKind(kind),
-        kind,
-        personId: isGuestKind(kind) ? null : entry.personId,
+        hasCalendarLink: entry.hasCalendarLink && !isGuest,
+        personId: isGuest ? null : entry.personId,
+        profile,
       },
-      { failure, text: accessChangedText(entry.email, kind) },
+      { failure, text: accessChangedText(nameOf(entry), profile) },
     );
   });
 }
@@ -174,27 +198,25 @@ function chooseOption(screen: AccessScreen, select: HTMLSelectElement): void {
   const { element } = select.dataset;
   const entry = screen.emails.get(screen.shown);
   if (entry == null) {
-    if (element === 'access-kind') {
-      showKindFields(select);
+    if (element === PROFILE_SELECT) {
+      showProfileFields(select);
     }
   } else if (isBusy(screen)) {
     draw(screen);
   } else if (element === PERSON_SELECT) {
     savePerson(screen, { ...entry, personId: chosenPersonId(select) });
-  } else if (element === 'access-kind') {
-    chooseKind(screen, entry, select.value);
+  } else if (element === PROFILE_SELECT) {
+    chooseProfile(screen, entry, select.value);
   } else if (select.value !== KEPT_TERM) {
-    changeTerm(screen, entry, { dayCount: numberFrom(select.value), kind: AccessKind.GUEST });
+    changeTerm(screen, entry, { dayCount: numberFrom(select.value), profile: AccessProfile.GUEST });
   }
 }
 
-function chooseKind(screen: AccessScreen, entry: AccessEmail, value: string): void {
-  const isAdministrator = value === ADMINISTRATOR_CHOICE;
-  const kind = accessKindOrNull(value) ?? entry.kind;
-  if (isAdministrator || (entry.isAdministrator && !isGuestKind(kind))) {
-    saveAdministrator(screen, { ...entry, isAdministrator });
-  } else {
-    changeTerm(screen, entry, { dayCount: isGuestKind(kind) ? DEFAULT_DAY_COUNT : null, kind });
+function chooseProfile(screen: AccessScreen, entry: AccessEmail, value: string): void {
+  const profile = givenProfileOrNull(value);
+  if (profile != null) {
+    const dayCount = isGuestProfile(profile) ? DEFAULT_DAY_COUNT : null;
+    changeTerm(screen, entry, { dayCount, profile });
   }
 }
 
@@ -207,18 +229,22 @@ function closeAccessDialogs(): void {
 }
 
 function draw(screen: AccessScreen): void {
-  const { emails, shown } = screen;
+  const { emails, profiles, shown } = screen;
+  setReservedReaders(readersFrom([...emails.values()], profiles));
+  const management = managementScreen(screen);
   const entry = emails.get(shown);
   const focusedId = document.activeElement?.id ?? '';
   closeSelects();
   if (shown === NEW_SCREEN) {
     show(screenTitleHtml(accessTexts.allow), addFormHtml(takenPersonIds(emails)), addFootHtml());
+  } else if (management != null) {
+    show(management.heading, management.body, management.foot);
   } else if (entry == null) {
     show(titleHtml(), emailListHtml(sortedEmails(emails)), listFootHtml());
   } else {
     show(
       screenTitleHtml(nameOf(entry)),
-      entryHtml(entry, takenPersonIds(emails)),
+      entryHtml(entry, takenPersonIds(emails), profiles),
       entryFootHtml(entry),
     );
   }
@@ -227,18 +253,6 @@ function draw(screen: AccessScreen): void {
   }
   if (focusedId.length > 0) {
     screen.dialog.querySelector<HTMLElement>(`[id="${focusedId}"]`)?.focus();
-  }
-}
-
-async function finishAction(screen: AccessScreen, action: AccessAction): Promise<void> {
-  try {
-    await action(screen);
-  } catch {
-    if (isOpen(screen)) {
-      showStatus(accessTexts.failure, StatusTone.FAILURE);
-    }
-  } finally {
-    screen.dialog.removeAttribute('aria-busy');
   }
 }
 
@@ -260,7 +274,7 @@ function finishChange(
 
 function goTo(screen: AccessScreen, shown: string): void {
   const { shown: left } = screen;
-  const isKnown = shown === NEW_SCREEN || screen.emails.has(shown);
+  const isKnown = shown === NEW_SCREEN || isManagementScreen(shown) || screen.emails.has(shown);
   Object.assign(screen, { shown: isKnown ? shown : LIST_SCREEN });
   openedWindow(WindowName.ACCESS, screen.shown);
   if (!screen.isLoaded) {
@@ -271,18 +285,13 @@ function goTo(screen: AccessScreen, shown: string): void {
   bodyElement().scrollTo(0, 0);
   const row = screen.dialog.querySelector<HTMLElement>(`[id="access-row-${left}"]`);
   (row ?? elementOf('access-title', HTMLElement)).focus();
-}
-
-function isBusy({ dialog }: AccessScreen): boolean {
-  return dialog.hasAttribute('aria-busy');
-}
-
-function isOpen(screen: AccessScreen): boolean {
-  return opened.screen === screen;
+  if (screen.shown === LOG_SCREEN) {
+    refreshList(screen).catch(ignoreFailure);
+  }
 }
 
 async function loadList(screen: AccessScreen): Promise<void> {
-  const { emails, failure } = await loadAccessEmails();
+  const { emails, failure, log, profiles } = await loadAccessEmails();
   if (!isOpen(screen)) {
     return;
   } else if (failure != null) {
@@ -290,18 +299,18 @@ async function loadList(screen: AccessScreen): Promise<void> {
     showStatus(failure, StatusTone.FAILURE);
     return;
   }
-  Object.assign(screen, { emails: emailsById(emails), isLoaded: true });
+  Object.assign(screen, { emails: emailsById(emails), isLoaded: true, log, profiles });
   goTo(screen, screen.shown);
 }
 
 async function openForOwner(value: string): Promise<void> {
   check.count += 1;
   const { count } = check;
-  const isOwner = await canManageAccess();
+  const { failure, profile } = await loadRole();
   if (count !== check.count) {
     return;
   }
-  if (isOwner && openWindows().has(WindowName.ACCESS)) {
+  if (failure == null && isOwnerProfile(profile) && openWindows().has(WindowName.ACCESS)) {
     openAccessDialog(value);
   } else {
     closedWindow(WindowName.ACCESS);
@@ -309,14 +318,12 @@ async function openForOwner(value: string): Promise<void> {
 }
 
 function pressButton(screen: AccessScreen, dataset: DOMStringMap): void {
-  const { accessAdd, accessBack, accessOpen, accessRetry } = dataset;
+  const { accessBack, accessOpen, accessRetry } = dataset;
   const entry = screen.emails.get(screen.shown);
   if (accessRetry != null) {
     run(screen, accessTexts.loading, loadList);
-  } else if (accessAdd != null) {
-    goTo(screen, NEW_SCREEN);
   } else if (accessBack != null) {
-    goTo(screen, LIST_SCREEN);
+    goTo(screen, profileOfScreen(screen.shown) == null ? LIST_SCREEN : PROFILES_SCREEN);
   } else if (accessOpen != null) {
     goTo(screen, accessOpen);
   } else if (entry != null && !isBusy(screen)) {
@@ -328,19 +335,30 @@ function pressButton(screen: AccessScreen, dataset: DOMStringMap): void {
         run(screen, accessTexts.saving, () => removeEmail(screen, entry));
       },
     });
+  } else {
+    pressProfileButton(screen, dataset);
+  }
+}
+
+function pressProfileButton(screen: AccessScreen, dataset: DOMStringMap): void {
+  if (dataset.accessPreview != null) {
+    previewDraft(screen);
+  } else if (dataset.accessSave != null) {
+    saveDraft(screen, () => {
+      draw(screen);
+    });
   }
 }
 
 async function refreshList(screen: AccessScreen): Promise<void> {
-  if (document.hidden || isBusy(screen) || !screen.isLoaded || screen.shown !== LIST_SCREEN) {
+  const isWaiting = (): boolean => isBusy(screen) || !refreshedScreens.has(screen.shown);
+  if (document.hidden || !screen.isLoaded || isWaiting()) {
     return;
   }
-  const { emails, failure } = await loadAccessEmails();
-  if (failure == null && isOpen(screen) && !isBusy(screen)) {
-    Object.assign(screen, { emails: emailsById(emails) });
-    if (screen.shown === LIST_SCREEN) {
-      draw(screen);
-    }
+  const { emails, failure, log } = await loadAccessEmails();
+  if (failure == null && isOpen(screen) && !isWaiting()) {
+    Object.assign(screen, { emails: emailsById(emails), log });
+    draw(screen);
   }
 }
 
@@ -359,42 +377,12 @@ async function removeEmail(screen: AccessScreen, { email, id }: AccessEmail): Pr
   showStatus(blockedEmailText(email), StatusTone.SUCCESS);
 }
 
-function run(screen: AccessScreen, text: string, action: AccessAction): void {
-  if (isBusy(screen)) {
-    return;
-  }
-  screen.dialog.setAttribute('aria-busy', 'true');
-  showStatus(text, StatusTone.NEUTRAL);
-  finishAction(screen, action).catch(ignoreFailure);
-}
-
-function saveAdministrator(screen: AccessScreen, entry: AccessEmail): void {
-  const { email, isAdministrator } = entry;
-  run(screen, accessTexts.saving, async () => {
-    const failure = await changeAdministrator(email, isAdministrator);
-    const text = administratorChangedText(nameOf(entry), isAdministrator);
-    finishChange(screen, entry, { failure, text });
-  });
-}
-
 function savePerson(screen: AccessScreen, entry: AccessEmail): void {
   run(screen, accessTexts.saving, async () => {
     const failure = await linkPerson(entry.email, entry.personId);
     const text = linkedPersonText(entry.email, entry.personId != null);
-    const isAdministrator = entry.isAdministrator && entry.personId != null;
-    finishChange(screen, { ...entry, isAdministrator }, { failure, text });
+    finishChange(screen, entry, { failure, text });
   });
 }
 
-type AccessAction = (screen: AccessScreen) => Promise<void>;
-
-type AccessScreen = {
-  dialog: HTMLDialogElement;
-  emails: Map<string, AccessEmail>;
-  isLoaded: boolean;
-  shown: string;
-};
-
 type ChangeAnswer = { failure: string | null; text: string };
-
-type OpenedScreen = { screen: AccessScreen | null };

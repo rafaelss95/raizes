@@ -1,6 +1,7 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
 import type { SpokenPhrase } from '#source/client/scenes/documents/reading-voice';
 import { loadRole } from '#source/client/access/access-client';
+import { currentPermissions } from '#source/client/access/access-role';
 import { canCorrectDocument } from '#source/client/access/edit-right';
 import { pageAction } from '#source/client/app/page-actions';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
@@ -24,6 +25,7 @@ import {
   pauseText,
   resumeText,
 } from '#source/client/texts/documents-texts';
+import { hasManagement } from '#source/infrastructure/profile-permissions';
 
 const HIGHEST_SHARE = 0.12;
 const LOWEST_SHARE = 0.72;
@@ -96,7 +98,9 @@ export class TextTools {
     for (const part of parts) {
       elementOf(`${part}-tools`, HTMLElement).innerHTML = [
         hasVoice ? this.#listenHtml(part) : '',
-        isGuest() ? '' : toolHtml('correct', part, correctText(part, isDirect), PENCIL_SHAPE),
+        isGuest() || !(isDirect || currentPermissions().canSend)
+          ? ''
+          : toolHtml('correct', part, correctText(part, isDirect), PENCIL_SHAPE),
       ].join('');
     }
   }
@@ -153,8 +157,8 @@ export class TextTools {
     if (isGuest()) {
       return;
     }
-    const { isAdministrator } = await loadRole();
-    if (isAdministrator) {
+    const { permissions } = await loadRole();
+    if (hasManagement(permissions) || !permissions.canSend) {
       this.#drawTools();
     }
   }

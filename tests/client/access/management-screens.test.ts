@@ -1,0 +1,115 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { changeAccess, linkPerson, loadAccessEmails } from '#source/client/access/access-client';
+import { openAccessDialog, startAccessDialog } from '#source/client/access/access-dialog';
+import { currentProfile, setAccessRole } from '#source/client/access/access-role';
+import { viewState } from '#source/client/app/view-state';
+import { accessLogTexts } from '#source/client/texts/access-log-texts';
+import { accessProfileTexts, accessTexts } from '#source/client/texts/access-texts';
+import { previewText, profileTexts, switchTexts } from '#source/client/texts/profile-texts';
+import { AccessProfile } from '#source/infrastructure/access-profile';
+import { ReservedReach, startProfiles } from '#source/infrastructure/profile-permissions';
+import { serveWorker } from '#tests/client/access/fakes/served-worker';
+import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
+import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import {
+  controlLike,
+  controlOf,
+  controlsLike,
+  press,
+} from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
+import { roleAs } from '#tests/support/access-role';
+import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
+
+const FAMILY_SCREEN = 'profile-family';
+const previewBar = { part: 'preview-bar' };
+
+function turn(name: string, isOn: boolean): void {
+  const control = controlLike({ data: { switch: name } });
+  Object.assign(control, { checked: isOn });
+  control.fire('change');
+}
+
+async function open(screen: string): Promise<void> {
+  openAccessDialog(screen);
+  await settledAnswers();
+}
+
+beforeEach(async () => {
+  openWholePage();
+  await settledAnswers();
+  startAccessDialog();
+  serveWorker(ADMINISTRATOR_EMAIL);
+  setAccessRole(roleAs(AccessProfile.OWNER, true));
+});
+
+afterEach(() => {
+  for (const button of controlsLike({ data: { accessClose: anyValue } })) {
+    button.fire('click');
+  }
+});
+
+test('counts the people of each profile and saves what one can do', async () => {
+  await linkPerson(RELATIVE_EMAIL, 'aunt');
+  await open('profiles');
+  const body = controlOf('access-body');
+  expect(body.textContent).toContain(accessProfileTexts[AccessProfile.ADMINISTRATOR]);
+  press({ data: { accessOpen: FAMILY_SCREEN } });
+  expect(body.textContent).toContain('Eva do Bosque');
+  turn('canReview', true);
+  const { value } = controlOf('access-reserved');
+  expect(value).toBe(ReservedReach.CITED);
+  press({ data: { accessSave: anyValue } });
+  await settledAnswers();
+  expect(controlOf('access-status').textContent).toBe(profileTexts.saved);
+  const { profiles } = await loadAccessEmails();
+  expect(profiles.family).toStrictEqual({
+    ...startProfiles.family,
+    canEdit: true,
+    canReview: true,
+  });
+  press({ data: { accessBack: anyValue } });
+  press({ data: { accessBack: anyValue } });
+  press({ data: { accessOpen: 'log' } });
+  await settledAnswers();
+  expect(body.textContent).toContain(switchTexts.canReview.label);
+});
+
+test('says that the log is empty before the first change', async () => {
+  await open('log');
+  expect(controlOf('access-body').textContent).toContain(accessLogTexts.empty);
+});
+
+test('shows the site as a profile before saving it, and comes back to the choices', async () => {
+  await linkPerson(RELATIVE_EMAIL, 'aunt');
+  await changeAccess(RELATIVE_EMAIL, { dayCount: null, profile: AccessProfile.ADMINISTRATOR });
+  await open('profile-administrator');
+  turn('canSeeHistory', false);
+  press({ data: { accessPreview: anyValue } });
+  const [bar] = controlsLike(previewBar);
+  const name = accessProfileTexts[AccessProfile.ADMINISTRATOR];
+  expect(bar?.textContent).toContain(previewText(name, 'Eva do Bosque'));
+  expect(currentProfile()).toBe(AccessProfile.ADMINISTRATOR);
+  expect(viewState.rootId).toBe('aunt');
+  expect(
+    controlsLike({ data: { opens: anyValue }, inside: { part: 'admin-menu' } }).map(
+      ({ dataset }) => dataset.opens,
+    ),
+  ).toStrictEqual(['suggestions']);
+  bar?.querySelector('button')?.fire('click');
+  await settledAnswers();
+  expect(controlsLike(previewBar)).toHaveLength(0);
+  expect(currentProfile()).toBe(AccessProfile.OWNER);
+  expect(viewState.rootId).toBe('child');
+  expect(
+    controlsLike({ attributes: { checked: anyValue }, data: { switch: 'canSeeHistory' } }),
+  ).toHaveLength(0);
+  expect(
+    controlsLike({ attributes: { checked: anyValue }, data: { switch: 'canReview' } }),
+  ).toHaveLength(1);
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
+  press({ data: { accessSave: anyValue } });
+  await settledAnswers();
+  expect(controlOf('access-status').textContent).toBe(accessTexts.failure);
+  turn('canSeeHistory', true);
+});

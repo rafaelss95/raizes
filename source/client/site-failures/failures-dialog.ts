@@ -1,5 +1,5 @@
 import type { ListedFailure } from '#source/client/site-failures/failures-client';
-import { canManageAccess } from '#source/client/access/access-client';
+import { loadRole } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
@@ -9,6 +9,7 @@ import { loadFailures, removeFailure } from '#source/client/site-failures/failur
 import { failuresHtml } from '#source/client/site-failures/failures-markup';
 import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { agentFailureText, failuresTexts } from '#source/client/texts/failures-texts';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 const sheet = { element: 'failures-modal', name: WindowName.FAILURES };
 const screen: FailuresScreen = { failures: [] };
@@ -48,11 +49,11 @@ function drawList(): void {
 }
 
 async function load(): Promise<void> {
-  const [isOwner, { failure, failures }] = await Promise.all([canManageAccess(), loadFailures()]);
+  const [role, { failure, failures }] = await Promise.all([loadRole(), loadFailures()]);
   if (failure == null) {
     screen.failures = failures;
     drawList();
-  } else if (isOwner) {
+  } else if (role.failure == null && isOwnerProfile(role.profile)) {
     bodyElement().innerHTML = retryHtml(failure);
   } else {
     closeSheet(sheet);

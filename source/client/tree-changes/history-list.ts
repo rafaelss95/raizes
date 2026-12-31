@@ -1,6 +1,6 @@
 import type { TreeEntry } from '#source/client/tree-changes/change-types';
 import type { HistoryLine, HistoryRow } from '#source/client/tree-changes/history-rows';
-import { isOwner } from '#source/client/access/admin-badge';
+import { currentProfile } from '#source/client/access/access-role';
 import { pageAction } from '#source/client/app/page-actions';
 import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { isKnownPerson } from '#source/client/family/family-store';
@@ -15,6 +15,7 @@ import {
 import { markTreeChange } from '#source/client/tree-changes/changes-client';
 import { builtFamily, showSavedEntries } from '#source/client/tree-changes/changes-store';
 import { historyRows } from '#source/client/tree-changes/history-rows';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 const work = { isBusy: false };
 
@@ -69,7 +70,7 @@ function rowHtml(row: HistoryRow): string {
       : `<ul class="history-lines">${lines.map((line) => lineHtml(line)).join('')}</ul>`;
   const text = isUndone ? treeChangesTexts.redo : treeChangesTexts.undo;
   const button =
-    isOwner() || isOwnStep
+    isOwnerProfile(currentProfile()) || isOwnStep
       ? `<button aria-label="${escapedHtml(undoLabel(isUndone, title))}" class="button" data-change="${escapedHtml(id)}" data-is-undone="${String(!isUndone)}" type="button">${text}</button>`
       : '';
   return `<li class="history-row"${isUndone ? ' data-undone' : ''}>${titleHtml}<small class="history-moment">${escapedHtml(made)}</small>${list}${state.length + button.length === 0 ? '' : `<div class="history-foot">${state}${button}</div>`}</li>`;

@@ -6,7 +6,7 @@ import type {
   ServerNotification,
   WeekNews,
 } from '#source/client/notifications/notifications-client';
-import { isOwner } from '#source/client/access/admin-badge';
+import { currentProfile } from '#source/client/access/access-role';
 import { WindowName } from '#source/client/app/open-windows';
 import { currentViewerId } from '#source/client/app/viewer';
 import { brazilianDayKey } from '#source/client/family-dates/brazilian-day';
@@ -26,6 +26,7 @@ import {
   treeAlertsText,
 } from '#source/client/texts/notifications-texts';
 import { TREE_CHANGE_UPDATE_PREFIX } from '#source/client/tree-changes/changed-family';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 import { NotificationKind } from '#source/infrastructure/wire-format';
 
 export enum NotificationTime {
@@ -218,7 +219,7 @@ function isHeardChange({ id, subject }: FamilyUpdate): boolean {
 }
 
 function isNearViewer(people: ReadonlyArray<string>): boolean {
-  if (isOwner()) {
+  if (isOwnerProfile(currentProfile())) {
     return true;
   }
   const viewerId = currentViewerId();

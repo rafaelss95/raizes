@@ -3,6 +3,7 @@ import type { JsonRecord } from '#source/infrastructure/json-values';
 import type { MemoryStore } from '#tests/support/memory-store';
 import type { WorkerAnswer } from '#tests/support/worker-calls';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { parsedJson, valueAt } from '#source/infrastructure/json-values';
 import { checkTree, openTreeAlerts } from '#source/infrastructure/tree-alerts';
@@ -115,7 +116,7 @@ test('refuses a choice that it does not know', async () => {
 });
 
 test('shows to each administrator only their own branch, and nothing to the family', async () => {
-  const store = linkedStore('aunt', true);
+  const store = linkedStore('aunt', AccessProfile.ADMINISTRATOR);
   await checkTree(watchedEnvironment(store));
   const own = await ask(store, ALERTS_PATH, { email: RELATIVE_EMAIL });
   expect(titlesIn(own.body, 'alerts')).toStrictEqual([LATE_BIRTH_TITLE]);

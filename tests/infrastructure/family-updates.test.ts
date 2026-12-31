@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { valueAt } from '#source/infrastructure/json-values';
 import { askSite, linkedStore } from '#tests/support/member-site';
 import { memoryStore } from '#tests/support/memory-store';
@@ -19,7 +20,7 @@ test.each([
 });
 
 test('tells another administrator no more than their own branch', async () => {
-  await expect(heardIds(linkedStore('aunt', true))).resolves.toStrictEqual([
+  await expect(heardIds(linkedStore('aunt', AccessProfile.ADMINISTRATOR))).resolves.toStrictEqual([
     'general',
     'north',
     'letter',

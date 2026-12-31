@@ -1,5 +1,5 @@
-import { AccessKind } from '#source/infrastructure/access-kind';
+import { accessProfileOrNull, isGuestProfile } from '#source/infrastructure/access-profile';
 
 export function isGuestPage(): boolean {
-  return document.documentElement.dataset.access === AccessKind.GUEST;
+  return isGuestProfile(accessProfileOrNull(document.documentElement.dataset.access));
 }

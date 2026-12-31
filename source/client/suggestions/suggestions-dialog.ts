@@ -2,7 +2,7 @@ import type { Hypothesis } from '#source/client/family/family-types';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import type { NoteForm } from '#source/client/suggestions/suggestions-markup';
 import { loadRole } from '#source/client/access/access-client';
-import { isAdministrator } from '#source/client/access/admin-badge';
+import { currentPermissions } from '#source/client/access/access-role';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
@@ -96,7 +96,8 @@ const screen: SuggestionsScreen = {
 
 function openSuggestions(id = ''): void {
   screen.answer = null;
-  screen.isReviewer = isAdministrator() || storedText(StorageKey.ADMINISTRATOR) != null;
+  screen.isReviewer =
+    currentPermissions().canReview || storedText(StorageKey.ADMINISTRATOR) != null;
   screen.openId = id;
   screen.tab = SuggestionTab.TO_REVIEW;
   screen.loadNumber += 1;
@@ -182,7 +183,7 @@ function footElement(): HTMLElement {
 
 async function load(loadNumber: number): Promise<void> {
   const role = await loadRole();
-  const isReviewer = role.isAdministrator;
+  const isReviewer = role.permissions.canReview;
   const { failure, suggestions } =
     role.failure == null
       ? await loadSuggestions(isReviewer)

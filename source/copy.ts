@@ -2,7 +2,8 @@ import { countedText } from '@rafaelss95/toolkit/counted-text';
 
 export const copy = {
   access: {
-    administratorIsFamily: 'Quem administra o acesso entra sempre como família.',
+    administratorKeepsPerson:
+      'Um administrador precisa de uma pessoa na árvore. Mude o perfil antes de tirar a pessoa.',
     administratorNeedsPerson:
       'Escolha primeiro quem é esta pessoa na árvore. É isso que define os ramos dela.',
     administratorPerson: 'Esta pessoa já é quem administra o acesso.',
@@ -15,9 +16,11 @@ export const copy = {
     guestRefused: 'O acesso de visitante não permite isso.',
     invalidEmail: 'Escreva um e-mail válido.',
     otherBranch: 'Isto é de outro ramo da família. Envie como sugestão.',
+    ownerKeepsProfile: 'O administrador principal não muda de perfil.',
     ownerOnly: 'Só quem é administrador principal pode fazer isso.',
     preparation: 'O acesso ao site ainda não foi configurado.',
     preparationTitle: 'Site em preparação',
+    profileRefusal: 'O seu perfil de acesso não permite isso.',
     refused:
       'Este e-mail não está na lista de acesso do Raízes. Peça a quem administra o acesso para adicionar o seu e-mail, ou entre com outra conta do Google.',
     refusedTitle: 'Seu e-mail ainda não tem acesso',

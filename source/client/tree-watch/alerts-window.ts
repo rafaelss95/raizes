@@ -33,8 +33,8 @@ function draw({ alerts, failure }: LoadedAlerts): void {
 }
 
 async function load(): Promise<void> {
-  const { failure, isAdministrator } = await loadRole();
-  if (failure == null && !isAdministrator) {
+  const { failure, permissions } = await loadRole();
+  if (failure == null && !permissions.canEdit) {
     closeSheet(sheet);
     return;
   }
