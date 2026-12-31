@@ -34,6 +34,7 @@ export function agentPrompt({ gaps, hypotheses, personId, routes, title }: Quest
       const shelf = collections.length === 0 ? '' : ` ${collections}.`;
       return `${record}: ${where}.${shelf} ${reason}`;
     }),
+    searchHints: openTexts([person?.searchHint ?? []].flat(), isPrivate),
   });
 }
 

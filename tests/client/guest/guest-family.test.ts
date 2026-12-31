@@ -94,6 +94,12 @@ test('shows only the name and the place in the tree of the living', () => {
   });
 });
 
+test('keeps where to look for the dead unless it tells about the living', () => {
+  const searchHint = 'Look in the old books';
+  expect(guestPerson('grandfather', { searchHint })).toMatchObject({ searchHint });
+  expect(guestPerson('grandfather', { searchHint: 'Ask Beto' })).not.toHaveProperty('searchHint');
+});
+
 test('keeps the story of the dead without what it tells about the living', () => {
   const grandfather = guestPerson('grandfather', {
     birth: '01/02/1930',

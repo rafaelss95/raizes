@@ -222,7 +222,7 @@ The person sheet, the tree, and the fan say how sure each link between a person 
 - Confirmed by the family: `family`, for someone a relative knows or knew
 - Probable: `book`, `indexed`, or `probable`
 
-The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. In a probable link, that note tells why and ends with what is missing, after `Falta:`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
+The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. In a probable link, that note tells why and ends with what is missing, in a sentence that starts with `Falta`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
 
 When the family confirms only one of two parents, `familyParent` has the id of that parent: the link to the other one stays probable, and only that link gets a dashed line.
 
@@ -234,7 +234,9 @@ The way to the visitor follows the links with the fewest probable ones and lists
 
 A guest does not see the level of a link whose child is alive.
 
-A note tells only what no other field of the sheet shows. The build refuses a note that opens with a kinship to someone in the tree, because the sheet already lists parents, children, siblings, and marriages.
+A note tells only what no other field of the sheet shows. The build refuses a note that opens with a kinship to someone in the tree, because the sheet already lists parents, children, siblings, and marriages. It also refuses a label with a colon, such as `Certo:` or `Falta:`, in a note, a reason, a document summary, a hypothesis, or a discovery: a note is made of whole sentences.
+
+Where to look for the next record does not go in the notes. `searchHint` of the person has it, and the window `?questions` and the prompt for the agent show it above the places they work out by themselves.
 
 The years of a card follow one pattern in every view. Someone alive has the year of the birth and an open dash, as in "1969 –". Someone who has died always has a cross, and a year still to be found stays out: "1965 – † 2022", "~1805 – †", "† 2026".
 

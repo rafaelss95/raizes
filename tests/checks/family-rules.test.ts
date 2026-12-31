@@ -94,3 +94,24 @@ test('refuses a crime without a document', () => {
     'Discovery 1 of the family data needs a person and a document',
   ]);
 });
+
+test.each(['Certo: tem batismo.', 'Era padeiro. Falta: o batismo.', 'Em dúvida: o nome.'])(
+  'refuses the label in the text %s',
+  (note) => {
+    const problems = ['The person 1 of the family data has a text with a label'];
+    expect(problemsWith({ notes: [note] })).toStrictEqual(problems);
+    expect(problemsWith({ searchHint: note })).toStrictEqual(problems);
+    expect(problemsWith({ places: [{ ...place, reason: note }] })).toStrictEqual(problems);
+  },
+);
+
+test('takes a colon inside a sentence', () => {
+  const notes = ['Teve dois filhos e deixou escrito: "Sou de Porto." Falta o batismo.'];
+  expect(problemsWith({ notes })).toStrictEqual([]);
+});
+
+test('refuses the label in the warning of a discovery', () => {
+  expect(discoveryProblems({ warning: 'Provável: só um livro diz' })).toStrictEqual([
+    'The discovery 1 of the family data has a text with a label',
+  ]);
+});

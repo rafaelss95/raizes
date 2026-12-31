@@ -14,6 +14,7 @@ import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-
 import { knownPlace } from '#source/client/family/known-places';
 import { openDiscoveries } from '#source/client/guest/open-discoveries';
 import { openDocuments } from '#source/client/guest/open-documents';
+import { openSearch } from '#source/client/guest/open-search';
 import { openFactSources, openGodparents, openPages } from '#source/client/guest/open-sources';
 import {
   EARLIEST_PRIVATE_GENERATION,
@@ -53,6 +54,7 @@ export function guestFamily(family: Family): Family {
       ...deceasedPerson(open, living, isPrivate, isStoryPrivate),
       ...openGodparents(person, living.livingIds, isStoryPrivate),
       ...openFactSources(person, documents, isOpenAddress),
+      ...openSearch(person, isStoryPrivate),
     };
   });
   const meetings = openMeetings(family, living);
@@ -119,7 +121,7 @@ function deceasedPerson(
   isPrivate: TextCheck,
   isPrivateStory: TextCheck,
 ): Person {
-  const { details = [], notes, origin, places = [], searchNames, sources = [] } = person;
+  const { details = [], notes, origin, places = [], sources = [] } = person;
   const hasLivingPartner =
     partnersOfLiving.has(person.id) || partnersOf(person).some((id) => livingIds.has(id));
   const marriage = hasLivingPartner ? undefined : openText(person.marriage, isPrivate);
@@ -133,7 +135,6 @@ function deceasedPerson(
     ...openProofs(person, marriage != null),
     ...openRelatives(person, livingIds),
     ...(origin != null && { origin: openOrigin(origin, isPrivate) }),
-    ...(searchNames != null && { searchNames }),
     details: details.filter(
       ({ fact, label, text }) =>
         !(hasLivingPartner && marriageFacts.has(fact)) &&

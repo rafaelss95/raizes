@@ -21,7 +21,7 @@ test('reads the reason and what is missing from the note about the parents', () 
   const doubt = { missing: 'o batismo.', reason: 'O papel não diz o parentesco.' };
   const notes = [confidenceTexts.doubtNote(doubt)];
   expect(notes).toStrictEqual([
-    'Os pais são prováveis. O papel não diz o parentesco. Falta: o batismo.',
+    'Os pais são prováveis. O papel não diz o parentesco. Falta o batismo.',
   ]);
   expect(doubtWith({ notes, parentageProof: Proof.PROBABLE })).toStrictEqual(doubt);
 });

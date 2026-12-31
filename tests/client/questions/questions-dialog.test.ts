@@ -82,6 +82,13 @@ test('shows the questions to the family without what is private', async () => {
   expect(bodyText()).toContain(questionsTexts.withoutClue);
 });
 
+test('shows where the search stopped above the places it works out', async () => {
+  const searchHint = 'The books of Porto.';
+  await openAs(RELATIVE_EMAIL, 'grandfather', { family: questionFamily({ searchHint }) });
+  expect(bodyText()).toContain(searchHint);
+  expect(bodyText()).toContain(questionsTexts.whereHint);
+});
+
 test('gives a guest nothing to review', async () => {
   await openAs(ADMINISTRATOR_EMAIL, 'grandfather', {
     family: { ...questionFamily(), isGuest: true },

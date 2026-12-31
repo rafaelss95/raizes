@@ -71,7 +71,9 @@ export function questionHtml(question: Question): string {
         ? ''
         : `<div>${hypotheses.map((hypothesis) => hypothesisHtml(hypothesis)).join('')}</div><p class="hint">${questionsTexts.hypothesesHint}</p>`,
     ),
-    personId == null ? '' : sectionHtml(questionsTexts.where, routesHtml(question)),
+    personId == null
+      ? ''
+      : sectionHtml(questionsTexts.where, routesHtml(question, person?.searchHint)),
     sectionHtml(questionsTexts.notes, textListHtml(person?.notes ?? [])),
     sectionHtml(questionsTexts.consulted, textListHtml(documents)),
     '<div data-element="question-private"></div>',
@@ -211,15 +213,17 @@ function rowHtml(question: Question, status: string): string {
   return `<li><button class="suggestion-row" data-question-id="${escapedHtml(id)}" type="button"><span aria-hidden="true" class="question-letters" style="--color:${color}">${person == null ? '?' : escapedHtml(initials(person.name))}</span><span><b>${escapedHtml(title)}</b>${small}${status}</span></button></li>`;
 }
 
-function routesHtml(question: Question): string {
+function routesHtml(question: Question, searchHint: string | undefined): string {
+  const hint = searchHint == null ? '' : `<p>${escapedHtml(searchHint)}</p>`;
   const routes = question.routes.map((route) => {
     const { collections, reason, title, where } = routeText(route);
     const shelf = collections.length === 0 ? '' : `<p>${escapedHtml(collections)}</p>`;
     return `<li><b>${escapedHtml(title)}</b><p>${escapedHtml(where)}</p>${shelf}<p class="hint">${reason}</p></li>`;
   });
-  return routes.length === 0
-    ? `<p class="hint">${questionsTexts.withoutClue}</p>`
-    : `<ul class="question-routes">${routes.join('')}</ul><p class="hint">${questionsTexts.whereHint}</p>`;
+  if (routes.length === 0) {
+    return hint.length > 0 ? hint : `<p class="hint">${questionsTexts.withoutClue}</p>`;
+  }
+  return `${hint}<ul class="question-routes">${routes.join('')}</ul><p class="hint">${questionsTexts.whereHint}</p>`;
 }
 
 function rowsHtml(questions: ReadonlyArray<Question>): string {
