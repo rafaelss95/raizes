@@ -18,17 +18,17 @@ const RANK_PATTERN = /^Posto\b/u;
 const baptized: GenderWords = {
   feminine: 'batizada',
   masculine: 'batizado',
-  neutral: 'batizado(a)',
+  unknownSex: 'batizado(a)',
 };
 const buried: GenderWords = {
   feminine: 'sepultada',
   masculine: 'sepultado',
-  neutral: 'sepultado(a)',
+  unknownSex: 'sepultado(a)',
 };
-const pronouns: GenderWords = { feminine: 'ela', masculine: 'ele', neutral: '' };
-const childWords: GenderWords = { feminine: 'filha', masculine: 'filho', neutral: 'filho(a)' };
-const deceasedOwner: GenderWords = { feminine: 'dela', masculine: 'dele', neutral: 'dele(a)' };
-const foundingParent: GenderWords = { feminine: 'mãe', masculine: 'pai', neutral: 'pai ou mãe' };
+const pronouns: GenderWords = { feminine: 'ela', masculine: 'ele', unknownSex: '' };
+const childWords: GenderWords = { feminine: 'filha', masculine: 'filho', unknownSex: 'filho(a)' };
+const deceasedOwner: GenderWords = { feminine: 'dela', masculine: 'dele', unknownSex: 'dele(a)' };
+const foundingParent: GenderWords = { feminine: 'mãe', masculine: 'pai', unknownSex: 'pai ou mãe' };
 const countWords = [
   'nenhum',
   'um',
@@ -198,7 +198,7 @@ export const storiesTexts = {
     `Segundo a família, ${name} pode ter tido também ${word}: ${siblings}.`,
   pronouns,
   sameMonth: 'no mesmo mês',
-  siblingWords: { feminine: 'uma irmã', masculine: 'um irmão', neutral: 'um irmão ou irmã' },
+  siblingWords: { feminine: 'uma irmã', masculine: 'um irmão', unknownSex: 'um irmão ou irmã' },
   siblings: (name: string, word: string, siblings: string): string =>
     `Segundo a família, ${name} teve também ${word}: ${siblings}.`,
   siblingsWord: 'irmãos',

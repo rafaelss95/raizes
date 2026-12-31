@@ -3,7 +3,7 @@ import { countedWord } from '#source/client/family/count-words';
 import { familySide } from '#source/client/family/family-side';
 import { personOf } from '#source/client/family/family-store';
 import { FamilySide, Sex } from '#source/client/family/family-types';
-import { kinshipLabel } from '#source/client/family/kinship';
+import { kinshipOf } from '#source/client/family/kinship';
 import { firstName } from '#source/client/family/names';
 import {
   ancestorDepths,
@@ -14,6 +14,7 @@ import {
   partnerIds,
 } from '#source/client/family/relatives';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
+import { numberedKinship } from '#source/client/texts/kinship-words';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { sortedByAge } from '#source/client/views/siblings';
 import { partnerNote } from '#source/client/views/union-words';
@@ -92,13 +93,13 @@ function groupOf(
 }
 
 function groupTitle(ids: ReadonlyArray<string>, direct: ReadonlySet<string>): string {
-  const labels = ids.flatMap((id) => (direct.has(id) ? [kinshipOf(id)] : []));
+  const labels = ids.flatMap((id) => (direct.has(id) ? [kinshipText(id)] : []));
   const others = ids.filter((id) => !direct.has(id));
   return viewCopy.sentence(others.length === 0 ? labels : [...labels, sharedLabel(others)]);
 }
 
-function kinshipOf(id: string): string {
-  return kinshipLabel(viewState.rootId, id);
+function kinshipText(id: string): string {
+  return numberedKinship(kinshipOf(viewState.rootId, id));
 }
 
 function originOf(
@@ -125,15 +126,18 @@ function originOf(
 function sharedLabel(ids: ReadonlyArray<string>): string {
   const [first = viewState.rootId] = ids;
   const model = ids.find((id) => personOf(id).sex === Sex.MALE) ?? first;
-  const label = kinshipOf(model).replace(kinshipCopy.cousin.neutral, kinshipCopy.cousin.masculine);
+  const label = kinshipText(model).replace(
+    kinshipCopy.cousin.unknownSex,
+    kinshipCopy.cousin.masculine,
+  );
   const [word = '', ...rest] = label.split(WORD_SEPARATOR);
   const plural = viewCopy.pluralWord(word);
   if (ids.length === 1 || plural == null) {
-    return label.toLowerCase();
+    return label;
   }
   const ending = rest.join(WORD_SEPARATOR);
   const isShared = ids.every(
-    (id) => kinshipOf(id).split(WORD_SEPARATOR).slice(1).join(WORD_SEPARATOR) === ending,
+    (id) => kinshipText(id).split(WORD_SEPARATOR).slice(1).join(WORD_SEPARATOR) === ending,
   );
   return isShared ? [plural, ...rest].join(WORD_SEPARATOR) : plural;
 }

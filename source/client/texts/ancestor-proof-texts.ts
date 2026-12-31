@@ -1,6 +1,7 @@
 import { FamilySide } from '#source/client/family/family-types';
-import { withoutFamiliarNumber } from '#source/client/texts/generation-words';
+import { ancestorWords } from '#source/client/texts/generation-words';
 import { listedText } from '#source/client/texts/joined-text';
+import { kinshipInSentence } from '#source/client/texts/kinship-words';
 import { viewCopy } from '#source/client/texts/view-texts';
 
 const COMPLETE_PERCENT = 100;
@@ -66,7 +67,7 @@ export const ancestorProofTexts = {
 };
 
 function generationWord(distance: number): string {
-  return withoutFamiliarNumber(viewCopy.elderGeneration(distance).link).toLowerCase();
+  return kinshipInSentence(ancestorWords(distance).plural);
 }
 
 function reachText(distance: number): string {

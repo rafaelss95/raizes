@@ -2,6 +2,7 @@ import type { Point } from '#source/client/motion/curves';
 import type { PlacedScope } from '#source/client/tree/ancestor-hosts';
 import type { Limb, PersonCluster, PlacedPerson } from '#source/client/tree/canopy-types';
 import type { LayoutEdge } from '#source/client/tree/layout-types';
+import { groupedBy } from '#source/client/family/grouped';
 import { parentIds, siblingsWithoutParents } from '#source/client/family/relatives';
 import { bezierPoints } from '#source/client/motion/curves';
 import { siblingsBeside } from '#source/client/tree/ancestor-hosts';
@@ -9,6 +10,7 @@ import { isDirectRole } from '#source/client/tree/canopy-items';
 import { cardSize, groundHeight } from '#source/client/tree/canopy-measures';
 import { isLimbOpen, shownChildren } from '#source/client/tree/canopy-scope';
 import { LimbKind, PersonRole } from '#source/client/tree/canopy-types';
+import { childrenStartX } from '#source/client/tree/couples';
 
 const CURVE_STEPS = 22;
 const LOOSE_LIMB_WIDTH_IN_PIXELS = 5;
@@ -51,12 +53,16 @@ function childLimbs(
   placed: PlacedPerson,
   { boxes, placedById }: CanopyItems,
 ): ReadonlyArray<Limb> {
-  const { id, role, x, y } = placed;
+  const { id, role, y } = placed;
   const isRoot = role === PersonRole.ROOT;
   if (role === PersonRole.PARTNER || (isDirectRole(role) && !isRoot)) {
     return [];
   }
-  const start = { x, y: (isRoot ? cardSize.height + groundHeight() : y + cardSize.height) - 4 };
+  const top = (isRoot ? cardSize.height + groundHeight() : y + placed.height) - 4;
+  const startOf = (childId: string): Point => ({
+    x: childrenStartX(placed, childId, placedById),
+    y: top,
+  });
   const base: LimbBase = {
     isFork: false,
     isUnderground: isRoot || role === PersonRole.DESCENDANT,
@@ -64,13 +70,18 @@ function childLimbs(
   };
   const box = boxes.find((cluster) => cluster.ownerId === id && cluster.y > y + 20);
   if (box != null) {
+    const [childId = id] = box.ids;
+    const start = startOf(childId);
     const middle = { x: (start.x + box.x) / 2, y: (start.y + box.y) / 2 };
     const points = [start, middle, { x: box.x, y: box.y + 6 }];
-    const [childId = id] = box.ids;
     const width = isRoot ? 16 : 6;
     return [{ ...base, childId, endWidth: 4, points, startWidth: width }];
   }
-  return limbsToChildren(start, childrenFromAfar(scope, placed, placedById), base, isRoot);
+  const children = childrenFromAfar(scope, placed, placedById);
+  const starts = groupedBy(children, (child) => startOf(child.id).x);
+  return [...starts].flatMap(([x, ofStart]) =>
+    limbsToChildren({ x, y: top }, ofStart, base, isRoot),
+  );
 }
 
 function childrenFromAfar(

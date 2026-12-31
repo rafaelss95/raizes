@@ -13,6 +13,7 @@ import {
   startPersonPanel,
 } from '#source/client/panel/person-panel';
 import { cardCopy } from '#source/client/texts/card-texts';
+import { capitalized } from '#source/client/texts/joined-text';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { marriageListTexts } from '#source/client/texts/marriage-list-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -95,7 +96,7 @@ afterEach(() => {
 test('shows a companion that only the other person names', () => {
   openPage(false);
   const html = panelHtml(changedFamily('companion', {}));
-  expect(html).toContain(`>${kinshipCopy.companion.feminine}</div>`);
+  expect(html).toContain(`>${capitalized(kinshipCopy.companion.feminine)}</div>`);
   expect(html).toContain('data-go-to="aunt"');
 });
 
@@ -110,7 +111,7 @@ test('writes the family of a person', () => {
   expect(html).toContain('data-go-to="grandfather">Gil Lago Filho</button>');
   expect(html).not.toContain('>Filhos</div>');
   expect(html).toContain(`>${marriageListTexts.order(1)}</div>`);
-  expect(html).toContain(kinshipCopy.formerSpouse.feminine);
+  expect(html).toContain(capitalized(kinshipCopy.formerSpouse.feminine));
   expect(html).toContain(`>${marriageListTexts.union}</div>`);
   expect(html).toContain(panelCopy.partnershipNote);
   expect(html).toContain(panelCopy.viewAs('Beto'));

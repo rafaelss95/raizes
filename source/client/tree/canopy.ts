@@ -23,6 +23,7 @@ import {
   setCurrentCanopy,
 } from '#source/client/tree/canopy-store';
 import { LimbKind } from '#source/client/tree/canopy-types';
+import { unionMarks, unionMarksHtml } from '#source/client/tree/couples';
 import {
   drawGenerationBands,
   generationColumnWidth,
@@ -120,10 +121,9 @@ function animateChange({ after, area, before, origin, shift }: CanopyChange): vo
   const world = worldElement();
   world.querySelector('.world-drawing')?.animate([{ opacity: 0.4 }, { opacity: 1 }], moveTiming);
   for (const element of world.querySelectorAll<HTMLElement>(
-    '[data-id], [data-bud], [data-link-tag]',
+    '[data-id], [data-bud], [data-link-tag], [data-union]',
   )) {
-    const { bud, id, linkTag } = element.dataset;
-    const key = id ?? bud ?? linkTag ?? '';
+    const key = placeKeyOf(element);
     const place = after.get(key);
     if (place == null) {
       continue;
@@ -191,6 +191,7 @@ function drawCanopy(): CanopyLayout {
     `<svg class="world-drawing" viewBox="0 0 ${worldWidth} ${worldHeight}" style="width:${inRem(worldWidth)};height:${inRem(worldHeight)}" aria-hidden="true">${drawing}</svg>`,
     placedPeople.map((placed) => cardHtml(placed)),
     vacancies.map((vacancy) => vacancyHtml(vacancy)),
+    unionMarksHtml(layout),
     linkTagsHtml(layout),
     buds.map((bud) => budHtml(bud, positions)),
   ]
@@ -238,11 +239,17 @@ function personInTheMiddle({ placedPeople }: CanopyLayout): PlacedPerson | null 
   return nearest;
 }
 
-function placesOf({ buds, placedPeople }: CanopyLayout): ReadonlyMap<string, LayoutPosition> {
+function placeKeyOf({ dataset }: HTMLElement): string {
+  return dataset.id ?? dataset.bud ?? dataset.linkTag ?? dataset.union ?? '';
+}
+
+function placesOf(layout: CanopyLayout): ReadonlyMap<string, LayoutPosition> {
+  const { buds, placedPeople } = layout;
   return new Map(
     [
       placedPeople.map(({ id, width, x, y }) => [id, { x: x - width / 2, y }] as const),
       buds.map(({ key, x, y }) => [key, { x, y }] as const),
+      unionMarks(layout).map(({ key, x, y }) => [key, { x, y }] as const),
     ].flat(),
   );
 }

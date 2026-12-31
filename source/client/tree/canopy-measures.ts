@@ -3,12 +3,22 @@ import { isPhone } from '#source/client/page/dom';
 
 export const cardSize = { height: 138, width: 86 };
 const FIRST_MINI_LEVEL = 3;
-export const itemGaps = { card: 12, couple: 6 };
+export const itemGaps = { card: 24, couple: 0, miniCard: 16, miniCouple: 8 };
 export const miniCardSize = { height: 86, width: 45 };
 const TALL_SCREEN_HEIGHT_IN_PIXELS = 900;
 
+export function avatarCenterY({ level, y }: AvatarPlace): number {
+  return y + (isMiniLevel(level) ? 20 : 32);
+}
+
 export function groundHeight(): number {
   return isLinesView() ? 44 : 84;
+}
+
+export function coupleDistance(level: number): number {
+  return isMiniLevel(level)
+    ? miniCardSize.width + itemGaps.miniCouple
+    : cardSize.width + itemGaps.couple;
 }
 
 export function isLinesView(): boolean {
@@ -35,3 +45,5 @@ export function openGenerationCount(): number {
   const isTallScreen = !isPhone() && innerHeight >= TALL_SCREEN_HEIGHT_IN_PIXELS;
   return isLinesView() || isTallScreen ? 4 : 3;
 }
+
+type AvatarPlace = { level: number; y: number };

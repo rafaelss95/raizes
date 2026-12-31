@@ -2,7 +2,8 @@ import type { FactField } from '#source/client/tree-changes/change-types';
 import type { WrittenFact } from '#source/client/tree-changes/written-facts';
 import { Proof, Sex } from '#source/client/family/family-types';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
-import { factNames, proofNames, treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { proofNames, treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { factNames } from '#source/client/texts/tree-news-texts';
 import { proofOrNull, sexOrNull } from '#source/client/tree-changes/read-change';
 import { exampleDates } from '#source/client/tree-changes/written-date';
 

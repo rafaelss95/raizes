@@ -1,4 +1,5 @@
 import type { Family, FamilyDocument } from '#source/client/family/family-types';
+import { wordOfSex } from '#source/client/family/relatives';
 import { documentRoleNames, driveCopyTexts } from '#source/drive-copy/drive-copy-texts';
 
 const FORBIDDEN_CHARACTERS_PATTERN = /["*/<>?\\|]/gu;
@@ -19,17 +20,21 @@ export function driveDocuments(family: Family): ReadonlyArray<DriveDocument> {
   }
   const usedNames = new Set<string>();
   return [...groups.values()]
-    .map((group) => driveDocument(group, usedNames))
+    .map((group) => driveDocument(family, group, usedNames))
     .toSorted((one, other) => one.fileName.localeCompare(other.fileName, 'pt-BR'));
 }
 
-function citedNames({ record }: FamilyDocument): ReadonlyArray<string> {
-  return (record?.people ?? []).map(({ name, role }) =>
-    driveCopyTexts.cited(name, documentRoleNames[role]),
-  );
+function citedNames(family: Family, { record }: FamilyDocument): ReadonlyArray<string> {
+  const sexes = new Map(family.people.map(({ id, sex }) => [id, sex]));
+  return (record?.people ?? []).map(({ match, name, role }) => {
+    const words = documentRoleNames[role];
+    const sex = match == null ? undefined : sexes.get(match.personId);
+    return driveCopyTexts.cited(name, typeof words === 'string' ? words : wordOfSex(sex, words));
+  });
 }
 
 function driveDocument(
+  family: Family,
   group: readonly [FamilyDocument, ...FamilyDocument[]],
   usedNames: Set<string>,
 ): DriveDocument {
@@ -42,7 +47,7 @@ function driveDocument(
     id: wholeId(first),
     isClue,
     location: [...new Set(group.map((document) => document.location))].join('; '),
-    people: [...new Set(group.flatMap((document) => citedNames(document)))],
+    people: [...new Set(group.flatMap((document) => citedNames(family, document)))],
     pictures: group.flatMap((document) => document.sheets.map((sheet) => sheet.file)),
     title,
     year: first.year,

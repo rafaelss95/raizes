@@ -1,0 +1,26 @@
+.leaving-people {
+  display: grid;
+  gap: var(--space-4);
+  padding: 0 0 0 var(--space-20);
+}
+
+.unlink-link {
+  min-height: 2.75rem;
+}
+
+.unlink-name {
+  font-size: var(--font-size-15);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.unlink-outcome {
+  background-color: var(--subtle);
+  border-radius: var(--radius-10);
+  display: grid;
+  font-size: var(--font-size-14);
+  gap: var(--space-8);
+  line-height: var(--line-height-1-45);
+  overflow-wrap: anywhere;
+  padding: var(--space-12);
+}

@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
+import { DocumentRole } from '#source/client/family/document-record';
 import { driveDocuments } from '#source/drive-copy/drive-documents';
 import { familyDocument, familyWithDocuments } from '#tests/support/drive-family';
+import { citedPerson } from '#tests/support/recorded-document';
 
 test('names each file with the year, the hypothesis, and the title', () => {
   const documents = driveDocuments(
@@ -60,4 +62,24 @@ test('never gives two files the same name', () => {
     ]),
   );
   expect(new Set(documents.map((document) => document.fileName)).size).toBe(documents.length);
+});
+
+test('names the role with the sex that the tree tells', () => {
+  const heirs = [
+    citedPerson('Ana', { match: { personId: 'child' }, role: DocumentRole.HEIR }),
+    citedPerson('Beto', { match: { personId: 'father' }, role: DocumentRole.HEIR }),
+    citedPerson('Darci', { role: DocumentRole.HEIR }),
+    citedPerson('Eva', { match: { personId: 'aunt' }, role: DocumentRole.WITNESS }),
+  ];
+  const [found] = driveDocuments(
+    familyWithDocuments([
+      familyDocument('probate', 'Inventário de Gil', { record: { facts: [], people: heirs } }),
+    ]),
+  );
+  expect(found?.people).toStrictEqual([
+    'Ana (herdeira)',
+    'Beto (herdeiro)',
+    'Darci (herdeiro ou herdeira)',
+    'Eva (testemunha)',
+  ]);
 });

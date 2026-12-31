@@ -26,7 +26,7 @@ import {
   roundLinePath,
 } from '#source/client/scenes/print-tree/print-shapes';
 import { ringPlates, ringShape, ringStart } from '#source/client/scenes/print-tree/ring-plates';
-import { elderText, printTexts, ringSentence } from '#source/client/texts/print-texts';
+import { printTexts, ringSentence } from '#source/client/texts/print-texts';
 
 const BARK_STROKES = 1500;
 const DATE_SCALE = 0.7;
@@ -273,7 +273,6 @@ function ringPath(radius: number, sway: number): string {
 
 function titleShapes(rootId: string, { ringCount }: RingPlates): ReadonlyArray<PrintShape> {
   const name = firstName(rootId);
-  const lastRing = elderText(ringCount - 1);
   const line = printTexts.branchLine(branchNames(rootId), name);
   return [
     wordmarkShape({ scale: 0.082, x: middle.x, y: 614 }, '#eec677'),
@@ -289,7 +288,7 @@ function titleShapes(rootId: string, { ringCount }: RingPlates): ReadonlyArray<P
     },
     {
       fill: '#d9c79d',
-      path: textPath(ringSentence(name, lastRing), {
+      path: textPath(ringSentence(name, ringCount - 1), {
         size: 7.8,
         style: LetterStyle.ITALIC,
         x: middle.x,

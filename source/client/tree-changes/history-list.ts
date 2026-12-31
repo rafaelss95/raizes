@@ -45,12 +45,13 @@ export function historyHtml(entries: ReadonlyArray<TreeEntry>, personId: string 
     : `<ul class="history-rows">${rows.map((row) => rowHtml(row)).join('')}</ul>`;
 }
 
-function lineHtml({ after, before, label }: HistoryLine): string {
+function lineHtml({ after, before, label, text = '' }: HistoryLine): string {
   const title = label.length === 0 ? '' : `<p><b>${escapedHtml(label)}</b></p>`;
   const parts = [
+    text,
     before.length === 0 ? '' : `${treeChangesTexts.before}: ${before}`,
     after.length === 0 ? '' : `${treeChangesTexts.after}: ${after}`,
-  ].map((text) => (text.length === 0 ? '' : `<p>${escapedHtml(text)}</p>`));
+  ].map((part) => (part.length === 0 ? '' : `<p>${escapedHtml(part)}</p>`));
   return `<li>${title}${parts.join('')}</li>`;
 }
 

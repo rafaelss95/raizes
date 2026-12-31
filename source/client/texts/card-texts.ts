@@ -1,7 +1,7 @@
 import type { GenderWords } from '#source/client/family/relatives';
 
 const CROSS = '†';
-const citedWords: GenderWords = { feminine: 'Citada', masculine: 'Citado', neutral: 'Citação' };
+const citedWords: GenderWords = { feminine: 'Citada', masculine: 'Citado', unknownSex: 'Citação' };
 const full: CardForm = {
   citation: (word, year) => `${CROSS} ${citedIn(word, year)}`,
   deathOnly: (deathYear) => `${CROSS} ${deathYear}`,

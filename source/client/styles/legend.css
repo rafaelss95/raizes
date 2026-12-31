@@ -87,6 +87,18 @@
   white-space: nowrap;
 }
 
+.legend-couple {
+  height: 1.25rem;
+  stroke: var(--union-ink);
+  width: 1.625rem;
+}
+
+.legend-couple,
+.legend-siblings {
+  fill: none;
+  stroke-width: 1.8;
+}
+
 .legend-example {
   border-bottom: 0.0625rem solid var(--border-soft);
   display: grid;
@@ -227,6 +239,12 @@
   gap: var(--space-10);
   grid-template-columns: 6.75rem 1fr;
   padding: 0 var(--space-4);
+}
+
+.legend-siblings {
+  height: 0.9375rem;
+  stroke: var(--ink-line);
+  width: 1.375rem;
 }
 
 .legend-side {

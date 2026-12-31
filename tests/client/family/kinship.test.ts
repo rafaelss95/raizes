@@ -10,6 +10,7 @@ import { pathBetween } from '#source/client/family/kinship-path';
 import { initials, nameWithSurname, shortPersonName, splitName } from '#source/client/family/names';
 import { comparePeople, isPersonMatch } from '#source/client/family/people-list';
 import { cardCopy } from '#source/client/texts/card-texts';
+import { capitalized } from '#source/client/texts/joined-text';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { sampleFamily } from '#tests/support/sample-family';
 import { wideFamily } from '#tests/support/wide-family';
@@ -21,7 +22,7 @@ beforeEach(() => {
 });
 
 test.each([
-  ['child', 'child', kinshipCopy.root],
+  ['child', 'child', capitalized(kinshipCopy.root)],
   ['child', 'father', 'Pai'],
   ['child', 'grandmother', 'Avó'],
   ['grandfather', 'child', 'Neta'],
@@ -108,7 +109,7 @@ test.each([
   ['spouse', 'line-2', 'Sogro'],
   ['spouse', 'brother', 'Cunhado'],
   ['spouse', 'cousin', 'Primo da esposa'],
-  ['line-1', 'spouse', kinshipCopy.spouse.masculine],
+  ['line-1', 'spouse', capitalized(kinshipCopy.spouse.masculine)],
   ['brother', 'spouse', 'Cunhado'],
   ['line-2', 'spouse', 'Genro'],
   ['aunt', 'spouse', 'Marido da sobrinha'],

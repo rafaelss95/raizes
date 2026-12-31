@@ -198,6 +198,14 @@ const windowParts = [
     windowName: WindowName.EDIT,
   },
   {
+    actions: ['openUnlink'],
+    load: async (): Promise<StartPart> => {
+      const { startUnlink } = await import('#source/client/tree-changes/unlink-window');
+      return startUnlink;
+    },
+    windowName: WindowName.UNLINK,
+  },
+  {
     actions: ['openHistory'],
     load: async (): Promise<StartPart> => {
       const { startHistory } = await import('#source/client/tree-changes/history-dialog');

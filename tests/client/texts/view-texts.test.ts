@@ -11,8 +11,3 @@ test('names a generation with its number', () => {
   });
   expect(viewCopy.descendantGeneration(GREAT_GREAT_GRANDPARENTS).link).toBe('Trinetos (3ºs)');
 });
-
-test('says a familiar name without the number', () => {
-  expect(viewCopy.ofPerson('Trisavó (3ª)', 'Ana')).toBe('Trisavó de Ana');
-  expect(viewCopy.ofPerson('Undecavó (11ª)', 'Ana')).toBe('Undecavó (11ª) de Ana');
-});

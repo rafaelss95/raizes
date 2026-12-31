@@ -5,7 +5,7 @@ import { viewState } from '#source/client/app/view-state';
 import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { cardYears, shortCardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
-import { kinshipLabel } from '#source/client/family/kinship';
+import { kinshipOf } from '#source/client/family/kinship';
 import { weakLinkWords } from '#source/client/family/link-words';
 import { firstName, hasOnlyFirstName, initials, splitName } from '#source/client/family/names';
 import { isUnproven } from '#source/client/family/path-level';
@@ -16,6 +16,7 @@ import { widthInLetters } from '#source/client/page/text-width';
 import { photoHtml } from '#source/client/photos/person-photos';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
+import { kinshipTitle } from '#source/client/texts/kinship-words';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { isBudInBloom } from '#source/client/tree/canopy-buds';
 import { isRootRole } from '#source/client/tree/canopy-items';
@@ -41,8 +42,8 @@ export function budHtml(bud: Bud, positions: ReadonlyMap<string, LayoutPosition>
 export function cardHtml(placed: PlacedPerson): string {
   const person = personOf(placed.id);
   const { rootId } = viewState;
-  const label = kinshipLabel(rootId, placed.id);
-  const kinship = label === kinshipCopy.root ? treeCopy.shortRoot : label;
+  const relation = kinshipOf(rootId, placed.id);
+  const kinship = relation.word === kinshipCopy.root ? treeCopy.shortRoot : kinshipTitle(relation);
   const name = escapedHtml(person.name);
   const spoken = [person.name, kinship, spokenOrigin(person) ?? [], weakLinkWords(person.id) ?? []]
     .flat()

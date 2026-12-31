@@ -1,11 +1,8 @@
 import type { CountWords } from '#source/client/family/count-words';
 import type { GenderWords } from '#source/client/family/relatives';
 import type { GenerationWords } from '#source/client/texts/generation-words';
-import {
-  ancestorWords,
-  descendantWords,
-  withoutFamiliarNumber,
-} from '#source/client/texts/generation-words';
+import { ancestorWords, descendantWords } from '#source/client/texts/generation-words';
+import { kinshipTitle, numberedKinship } from '#source/client/texts/kinship-words';
 
 const LIST_END = ' e ';
 const PARTICLE_PATTERN = /^(?:da|das|de|do|dos) /u;
@@ -13,37 +10,37 @@ const children: readonly [CountWords, CountWords] = [
   ['filho', 'filhos'],
   ['filha', 'filhas'],
 ];
-const married: GenderWords = { feminine: 'casada', masculine: 'casado', neutral: 'casado(a)' };
+const married: GenderWords = { feminine: 'casada', masculine: 'casado', unknownSex: 'casado(a)' };
 const pluralWords = new Map([
-  ['Bisneta', 'bisnetas'],
-  ['Bisneto', 'bisnetos'],
-  ['Filha', 'filhas'],
-  ['Filho', 'filhos'],
-  ['Irmã', 'irmãs'],
-  ['Irmão', 'irmãos'],
-  ['Meia-irmã', 'meias-irmãs'],
-  ['Meio-irmão', 'meios-irmãos'],
-  ['Neta', 'netas'],
-  ['Neto', 'netos'],
-  ['Prima', 'primas'],
-  ['Primo', 'primos'],
-  ['Sobrinha', 'sobrinhas'],
-  ['Sobrinha-neta', 'sobrinhas-netas'],
-  ['Sobrinho', 'sobrinhos'],
-  ['Sobrinho-neto', 'sobrinhos-netos'],
-  ['Tia', 'tias'],
-  ['Tia-avó', 'tias-avós'],
-  ['Tia-bisavó', 'tias-bisavós'],
-  ['Tio', 'tios'],
-  ['Tio-avô', 'tios-avós'],
-  ['Tio-bisavô', 'tios-bisavós'],
+  ['bisneta', 'bisnetas'],
+  ['bisneto', 'bisnetos'],
+  ['filha', 'filhas'],
+  ['filho', 'filhos'],
+  ['irmã', 'irmãs'],
+  ['irmão', 'irmãos'],
+  ['meia-irmã', 'meias-irmãs'],
+  ['meio-irmão', 'meios-irmãos'],
+  ['neta', 'netas'],
+  ['neto', 'netos'],
+  ['prima', 'primas'],
+  ['primo', 'primos'],
+  ['sobrinha', 'sobrinhas'],
+  ['sobrinha-neta', 'sobrinhas-netas'],
+  ['sobrinho', 'sobrinhos'],
+  ['sobrinho-neto', 'sobrinhos-netos'],
+  ['tia', 'tias'],
+  ['tia-avó', 'tias-avós'],
+  ['tia-bisavó', 'tias-bisavós'],
+  ['tio', 'tios'],
+  ['tio-avô', 'tios-avós'],
+  ['tio-bisavô', 'tios-bisavós'],
 ]);
 export const viewCopy = {
   children,
   companionOf: {
     feminine: 'Companheira de ',
     masculine: 'Companheiro de ',
-    neutral: 'Em união com ',
+    unknownSex: 'Em união com ',
   },
   descendantGeneration: (distance: number): GenerationName =>
     generationNamed(descendantWords(distance)),
@@ -57,8 +54,8 @@ export const viewCopy = {
   married,
   marriedTo: (word: string): string => `${capitalized(word)} com `,
   mother: 'Mãe',
-  ofPerson: (word: string, name: string): string => `${withoutFamiliarNumber(word)} de ${name}`,
-  parent: { feminine: 'mãe', masculine: 'pai', neutral: 'pai ou mãe' },
+  ofPerson: (word: string, name: string): string => `${word} de ${name}`,
+  parent: { feminine: 'mãe', masculine: 'pai', unknownSex: 'pai ou mãe' },
   parents: 'pais',
   peopleCount: (count: number): string => `${count} ${count === 1 ? 'pessoa' : 'pessoas'}`,
   pluralWord: (word: string): string | null => pluralWords.get(word) ?? null,
@@ -87,7 +84,7 @@ function capitalized(text: string): string {
 }
 
 function generationNamed({ plural }: GenerationWords): GenerationName {
-  return { heading: `Geração dos ${uncapitalized(plural)}`, link: plural };
+  return { heading: `Geração dos ${numberedKinship(plural)}`, link: kinshipTitle(plural) };
 }
 
 function joined(parts: ReadonlyArray<string>): string {

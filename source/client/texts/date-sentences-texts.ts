@@ -1,23 +1,10 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
-import type { GenderWords } from '#source/client/family/relatives';
+import type { Kinship } from '#source/client/texts/kinship-words';
 import { monthNameOf } from '#source/client/texts/birthdays-texts';
-import {
-  ancestorWords,
-  auntWords,
-  withoutFamiliarNumber,
-} from '#source/client/texts/generation-words';
-import { kinshipCopy } from '#source/client/texts/kinship-texts';
+import { capitalized } from '#source/client/texts/joined-text';
+import { coupleKinship, kinshipInSentence } from '#source/client/texts/kinship-words';
 
 const FIRST_DAY = '1º';
-const levels = Array.from({ length: 40 }, (_level, index) => index + 1);
-const coupleWords: ReadonlyArray<CoupleWord> = [
-  levels.map((level) => ({ plural: ancestorWords(level).plural, words: ancestorWords(level) })),
-  levels.map((level) => ({
-    plural: level === 1 ? 'tios' : `tios-${ancestorWords(level).plural}`,
-    words: auntWords(level),
-  })),
-  { plural: 'sogros', words: kinshipCopy.parentInLaw },
-].flat();
 export const dateDetailsTexts = {
   age: 'Idade',
   document: 'Documento',
@@ -45,16 +32,13 @@ export function birthdayOfText(subject: string, isOfWoman: boolean, isKin: boole
   return isKin ? `${start} ${isOfWoman ? 'da' : 'do'} ${subject}` : `${start} de ${subject}`;
 }
 
-export function coupleKinText(first: string, second: string): string | null {
-  const found = coupleWords.find(
-    ({ words: { feminine, masculine } }) =>
-      first !== second && [first, second].every((label) => [feminine, masculine].includes(label)),
-  );
-  return found == null ? null : `seus ${withoutFamiliarNumber(found.plural).toLowerCase()}`;
+export function coupleKinText(first: Kinship | null, second: Kinship | null): string | null {
+  const couple = first == null || second == null ? null : coupleKinship(first, second);
+  return couple == null ? null : `seus ${kinshipInSentence(couple)}`;
 }
 
 export function factSentenceText(subject: string, verb: string, date: string): string {
-  return `${capitalizedText(subject)} ${verb} em ${date}.`;
+  return `${capitalized(subject)} ${verb} em ${date}.`;
 }
 
 export function fullDateText(day: number, month: number, year: number | null): string {
@@ -69,7 +53,7 @@ export function happenedText(date: string, place: string): string {
 export function onThisDaySentence(subject: string, verb: string, yearCount: number): string {
   const moment =
     yearCount === 0 ? 'hoje' : `neste dia, há ${countedText(yearCount, 'ano', 'anos')}`;
-  return `${capitalizedText(subject)} ${verb} ${moment}`;
+  return `${capitalized(subject)} ${verb} ${moment}`;
 }
 
 export function openPersonText(name: string): string {
@@ -80,22 +64,16 @@ export function personNoteText(name: string, note: string): string {
   return `${name}, ${note}`;
 }
 
-export function possessiveText(isOfWoman: boolean, kinship: string): string {
-  return `${isOfWoman ? 'sua' : 'seu'} ${withoutFamiliarNumber(kinship).toLowerCase()}`;
-}
-
-export function capitalizedText(text: string): string {
-  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+export function possessiveText(isOfWoman: boolean, kinship: Kinship): string {
+  return `${isOfWoman ? 'sua' : 'seu'} ${kinshipInSentence(kinship)}`;
 }
 
 export function turningSentence(subject: string, age: number): string {
-  return `${capitalizedText(subject)} faz ${countedText(age, 'ano', 'anos')} hoje`;
+  return `${capitalized(subject)} faz ${countedText(age, 'ano', 'anos')} hoje`;
 }
 
 export function yearsUntilText(yearCount: number, timeUntil: string): string {
   return `Faz ${countedText(yearCount, 'ano', 'anos')} ${timeUntil}`;
 }
-
-type CoupleWord = { plural: string; words: GenderWords };
 
 export type LifeLength = { dayCount: number; monthCount: number; yearCount: number };

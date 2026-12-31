@@ -1,10 +1,9 @@
+import type { Kinship } from '#source/client/texts/kinship-words';
 import { TextPart } from '#source/client/family/document-text';
-import { withoutFamiliarNumber } from '#source/client/texts/generation-words';
+import { capitalized } from '#source/client/texts/joined-text';
+import { kinshipInSentence } from '#source/client/texts/kinship-words';
 
-const FIRST_WORD_PATTERN = /^(?:(?<ordinal>\d+)[ªº] )?(?<word>\S+)/u;
-const NUMBER_END = 'º)';
 const SIGNATURE_PATTERN = /^(?:O )?Vigario/u;
-const UNNAMED_KINSHIP_PATTERN = /^(?:Sem|Parente)/u;
 export const documentTexts = {
   clue: 'Pista',
   failure: 'Não consegui abrir a imagem. O texto está logo abaixo.',
@@ -40,15 +39,11 @@ const textTabNames = {
   [TextPart.TODAY]: 'Português de hoje',
   [TextPart.TRANSCRIPTION]: 'Português da época',
 } satisfies Record<TextPart, string>;
-export const possessiveWords = { feminine: 'Sua', masculine: 'Seu', neutral: 'Seu(sua)' };
+export const possessiveWords = { feminine: 'Sua', masculine: 'Seu', unknownSex: 'Seu(sua)' };
 export const possessivePlurals = { feminine: 'Suas', masculine: 'Seus' };
 
 export function correctText(part: TextPart, isDirect: boolean): string {
   return `${isDirect ? 'Corrigir' : 'Sugerir correção para'} ${partNames[part]}`;
-}
-
-export function isNamedKinship(label: string): boolean {
-  return label.length > 0 && !UNNAMED_KINSHIP_PATTERN.test(label);
 }
 
 export function isSignature(line: string): boolean {
@@ -72,9 +67,8 @@ export function originalBookText(year: string): string {
 }
 
 export function ownerText({ kinship, ownerName, possessive }: DocumentOwner): string {
-  return ownerName == null
-    ? `${possessive} ${withoutFamiliarNumber(kinship).toLowerCase()}`
-    : `${withoutFamiliarNumber(kinship)} de ${ownerName}`;
+  const text = kinshipInSentence(kinship);
+  return ownerName == null ? `${possessive} ${text}` : `${capitalized(text)} de ${ownerName}`;
 }
 
 export function parentsText(ownerName: string | null): string {
@@ -85,10 +79,9 @@ export function pauseText(part: TextPart): string {
   return `Pausar ${partNames[part]}`;
 }
 
-export function pluralKinshipText(kinship: string): string {
-  const { ordinal, word = '' } = FIRST_WORD_PATTERN.exec(kinship)?.groups ?? {};
-  const plural = ordinal == null ? `${word}s` : `${ordinal}ºs ${word}s`;
-  return kinship.replace(FIRST_WORD_PATTERN, plural).replace(NUMBER_END, 'ºs)');
+export function severalKinship(kinship: Kinship): Kinship {
+  const [first = '', ...rest] = kinship.word.split(' ');
+  return { ...kinship, word: [`${first}s`, ...rest].join(' ') };
 }
 
 export function resumeText(part: TextPart): string {
@@ -118,4 +111,4 @@ function sourceSiteText(host: string): string {
   return host === 'acervo.tjba.jus.br' ? 'Acervo TJBA' : 'Ver fonte';
 }
 
-export type DocumentOwner = { kinship: string; ownerName: string | null; possessive: string };
+export type DocumentOwner = { kinship: Kinship; ownerName: string | null; possessive: string };

@@ -1,10 +1,11 @@
-import type { CanopyLayout, Limb, PlacedPerson, Union } from '#source/client/tree/canopy-types';
+import type { CanopyLayout, Limb, PlacedPerson } from '#source/client/tree/canopy-types';
 import type { InkPalette } from '#source/client/tree/tree-ink';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { bezierPoints, ribbonPath } from '#source/client/motion/curves';
 import { foliageHtml } from '#source/client/tree/canopy-foliage';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { PersonRole } from '#source/client/tree/canopy-types';
+import { coupleFramesHtml } from '#source/client/tree/couples';
 import { treeInks } from '#source/client/tree/tree-ink';
 
 const LEAF_DEFINITION =
@@ -31,24 +32,12 @@ export function canopyDrawingHtml(layout: CanopyLayout): string {
     LEAF_DEFINITION,
     `<g class="leaves">${foliageHtml(layout, placedById, treeInks)}</g>`,
     boxes,
+    coupleFramesHtml(layout),
     trunkHtml(layout, treeInks),
     layout.limbs.map((limb) => limbHtml(limb, placedById, treeInks)),
-    layout.unions.map((union) => unionHtml(union, placedById, treeInks)),
   ]
     .flat()
     .join('');
-}
-
-export function unionEnds(
-  { firstId, secondId }: Union,
-  placedById: ReadonlyMap<string, PlacedPerson>,
-): readonly [PlacedPerson, PlacedPerson] | null {
-  const first = placedById.get(firstId);
-  const second = placedById.get(secondId);
-  if (first == null || second == null || first.y !== second.y) {
-    return null;
-  }
-  return first.x <= second.x ? [first, second] : [second, first];
 }
 
 function limbHtml(
@@ -96,21 +85,4 @@ function trunkHtml(
   const bark = `M ${x - 9} ${top} L ${x + 9} ${top} C ${x + 9} ${middle}, ${x + 8} ${groundY - 40}, ${x + 19} ${groundY} L ${x - 20} ${groundY} C ${x - 8} ${groundY - 38}, ${x - 11} ${middle}, ${x - 9} ${top} Z`;
   const grooves = `M ${x - 4} ${middle + 4} C ${x - 5} ${groundY - 40} ${x - 5} ${groundY - 22} ${x - 12} ${groundY - 2} M ${x + 1} ${middle + 10} C ${x} ${groundY - 36} ${x + 1} ${groundY - 18} ${x} ${groundY + 2} M ${x + 5} ${middle + 2} C ${x + 4} ${groundY - 40} ${x + 5} ${groundY - 20} ${x + 11} ${groundY - 2}`;
   return `<g class="trunk" data-origin="${x} ${groundY}">${rootPaths.join('')}<path d="${bark}" fill="${color}"/><path d="${grooves}" stroke="${groove}" stroke-width=".9" fill="none" stroke-linecap="round"/></g>`;
-}
-
-function unionHtml(
-  union: Union,
-  placedById: ReadonlyMap<string, PlacedPerson>,
-  { limb: color }: InkPalette,
-): string | null {
-  const ends = unionEnds(union, placedById);
-  if (ends == null) {
-    return null;
-  }
-  const [first, second] = ends;
-  const gap = second.x - first.x - cardSize.width;
-  const dashes = union.isPartnership ? ' stroke-dasharray="2 2"' : '';
-  return gap > 0 && gap < 40
-    ? `<path data-spouse="${Math.abs(first.level)}" d="M ${first.x + cardSize.width / 2 - 2} ${first.y + 29} H ${second.x - cardSize.width / 2 + 2}" stroke="${color}" stroke-width="1.4"${dashes}/>`
-    : null;
 }

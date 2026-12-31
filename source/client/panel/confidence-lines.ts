@@ -1,6 +1,7 @@
 import type { Person } from '#source/client/family/family-types';
 import type { PathLink } from '#source/client/family/proven-path';
 import type { Doubt } from '#source/client/texts/confidence-texts';
+import { adminLockHtml } from '#source/client/access/admin-badge';
 import { currentViewerId } from '#source/client/app/viewer';
 import { documentLabel } from '#source/client/family/document-label';
 import { family, isGuest, personOf } from '#source/client/family/family-store';
@@ -76,7 +77,10 @@ function parentageLines(person: Person): ReadonlyArray<string> {
   }
   const doubt = linkDoubt(person);
   const reasons = doubt == null ? parentageReasonHtml(person) : doubtHtml(doubt);
-  return [detailLineHtml(confidenceTexts.heading, `${levelsHtml(person, level)}${reasons}`)];
+  const removal = doubt == null ? '' : unlinkHtml();
+  return [
+    detailLineHtml(confidenceTexts.heading, `${levelsHtml(person, level)}${reasons}${removal}`),
+  ];
 }
 
 function parentageReasonHtml(person: Person): string {
@@ -160,7 +164,13 @@ function siblingLines(person: Person): ReadonlyArray<string> {
   const names = listedText(weak.map((id) => firstName(id)));
   const words = confidenceTexts.siblingLevel(names, confidenceTexts.levels[LinkLevel.PROBABLE]);
   const doubt = doubtHtml(confidenceTexts.doubtIn(note));
-  return [detailLineHtml(confidenceTexts.heading, `${levelHtml(true, words)}${doubt}`)];
+  return [
+    detailLineHtml(confidenceTexts.heading, `${levelHtml(true, words)}${doubt}${unlinkHtml()}`),
+  ];
+}
+
+function unlinkHtml(): string {
+  return `<button class="button unlink-link" data-editor-only data-element="unlink-from-panel" type="button">${confidenceTexts.unlink}${adminLockHtml()}</button>`;
 }
 
 function weakLinkHtml({ childId, parentId }: PathLink): string {

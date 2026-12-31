@@ -1,117 +1,232 @@
-import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
-import type { GenderWords } from '#source/client/family/relatives';
+import type { ByGender } from '#source/client/family/relatives';
+import type { Kinship } from '#source/client/texts/kinship-words';
 
 const FIRST_NUMBERED_DEGREE = 3;
-const LAST_FAMILIAR_DEGREE = 10;
-const NUMBER_PATTERN = / \((?<degree>\d+)[ªº]s?\)/u;
-const nearAncestors = [
-  { feminine: 'Mãe', masculine: 'Pai', neutral: 'Pai/Mãe', plural: 'Pais' },
-  { feminine: 'Avó', masculine: 'Avô', neutral: 'Avô/Avó', plural: 'Avós' },
-  { feminine: 'Bisavó', masculine: 'Bisavô', neutral: 'Bisavô/Bisavó', plural: 'Bisavós' },
-];
-const nearDescendants = [
-  { feminine: 'Filha', masculine: 'Filho', neutral: 'Filho(a)', plural: 'Filhos' },
-  { feminine: 'Neta', masculine: 'Neto', neutral: 'Neto(a)', plural: 'Netos' },
-  { feminine: 'Bisneta', masculine: 'Bisneto', neutral: 'Bisneto(a)', plural: 'Bisnetos' },
-];
-const stems = [
-  'Tetr',
-  'Pent',
-  'Hex',
-  'Hept',
-  'Oct',
-  'Ene',
-  'Dec',
-  'Undec',
-  'Duodec',
-  'Tridec',
-  'Tetradec',
-  'Pentadec',
-  'Hexadec',
-  'Heptadec',
-  'Octadec',
-  'Eneadec',
-];
+const ancestors = [
+  { feminine: 'mãe', masculine: 'pai', plural: 'pais', unknownSex: 'pai/mãe' },
+  { feminine: 'avó', masculine: 'avô', plural: 'avós', unknownSex: 'avô/avó' },
+  { feminine: 'bisavó', masculine: 'bisavô', plural: 'bisavós', unknownSex: 'bisavô/bisavó' },
+  { feminine: 'trisavó', masculine: 'trisavô', plural: 'trisavós', unknownSex: 'trisavô/trisavó' },
+  { feminine: 'tetravó', masculine: 'tetravô', plural: 'tetravós', unknownSex: 'tetravô/tetravó' },
+  { feminine: 'pentavó', masculine: 'pentavô', plural: 'pentavós', unknownSex: 'pentavô/pentavó' },
+  { feminine: 'hexavó', masculine: 'hexavô', plural: 'hexavós', unknownSex: 'hexavô/hexavó' },
+  { feminine: 'heptavó', masculine: 'heptavô', plural: 'heptavós', unknownSex: 'heptavô/heptavó' },
+  { feminine: 'octavó', masculine: 'octavô', plural: 'octavós', unknownSex: 'octavô/octavó' },
+  { feminine: 'eneavó', masculine: 'eneavô', plural: 'eneavós', unknownSex: 'eneavô/eneavó' },
+  { feminine: 'decavó', masculine: 'decavô', plural: 'decavós', unknownSex: 'decavô/decavó' },
+  {
+    feminine: 'undecavó',
+    masculine: 'undecavô',
+    plural: 'undecavós',
+    unknownSex: 'undecavô/undecavó',
+  },
+  {
+    feminine: 'duodecavó',
+    masculine: 'duodecavô',
+    plural: 'duodecavós',
+    unknownSex: 'duodecavô/duodecavó',
+  },
+  {
+    feminine: 'tridecavó',
+    masculine: 'tridecavô',
+    plural: 'tridecavós',
+    unknownSex: 'tridecavô/tridecavó',
+  },
+  {
+    feminine: 'tetradecavó',
+    masculine: 'tetradecavô',
+    plural: 'tetradecavós',
+    unknownSex: 'tetradecavô/tetradecavó',
+  },
+  {
+    feminine: 'pentadecavó',
+    masculine: 'pentadecavô',
+    plural: 'pentadecavós',
+    unknownSex: 'pentadecavô/pentadecavó',
+  },
+  {
+    feminine: 'hexadecavó',
+    masculine: 'hexadecavô',
+    plural: 'hexadecavós',
+    unknownSex: 'hexadecavô/hexadecavó',
+  },
+  {
+    feminine: 'heptadecavó',
+    masculine: 'heptadecavô',
+    plural: 'heptadecavós',
+    unknownSex: 'heptadecavô/heptadecavó',
+  },
+  {
+    feminine: 'octadecavó',
+    masculine: 'octadecavô',
+    plural: 'octadecavós',
+    unknownSex: 'octadecavô/octadecavó',
+  },
+  {
+    feminine: 'eneadecavó',
+    masculine: 'eneadecavô',
+    plural: 'eneadecavós',
+    unknownSex: 'eneadecavô/eneadecavó',
+  },
+] as const;
+const descendants = [
+  { feminine: 'filha', masculine: 'filho', plural: 'filhos', unknownSex: 'filho(a)' },
+  { feminine: 'neta', masculine: 'neto', plural: 'netos', unknownSex: 'neto(a)' },
+  { feminine: 'bisneta', masculine: 'bisneto', plural: 'bisnetos', unknownSex: 'bisneto(a)' },
+  { feminine: 'trineta', masculine: 'trineto', plural: 'trinetos', unknownSex: 'trineto(a)' },
+  {
+    feminine: 'tetraneta',
+    masculine: 'tetraneto',
+    plural: 'tetranetos',
+    unknownSex: 'tetraneto(a)',
+  },
+  {
+    feminine: 'pentaneta',
+    masculine: 'pentaneto',
+    plural: 'pentanetos',
+    unknownSex: 'pentaneto(a)',
+  },
+  { feminine: 'hexaneta', masculine: 'hexaneto', plural: 'hexanetos', unknownSex: 'hexaneto(a)' },
+  {
+    feminine: 'heptaneta',
+    masculine: 'heptaneto',
+    plural: 'heptanetos',
+    unknownSex: 'heptaneto(a)',
+  },
+  { feminine: 'octaneta', masculine: 'octaneto', plural: 'octanetos', unknownSex: 'octaneto(a)' },
+  { feminine: 'eneaneta', masculine: 'eneaneto', plural: 'eneanetos', unknownSex: 'eneaneto(a)' },
+  { feminine: 'decaneta', masculine: 'decaneto', plural: 'decanetos', unknownSex: 'decaneto(a)' },
+  {
+    feminine: 'undecaneta',
+    masculine: 'undecaneto',
+    plural: 'undecanetos',
+    unknownSex: 'undecaneto(a)',
+  },
+  {
+    feminine: 'duodecaneta',
+    masculine: 'duodecaneto',
+    plural: 'duodecanetos',
+    unknownSex: 'duodecaneto(a)',
+  },
+  {
+    feminine: 'tridecaneta',
+    masculine: 'tridecaneto',
+    plural: 'tridecanetos',
+    unknownSex: 'tridecaneto(a)',
+  },
+  {
+    feminine: 'tetradecaneta',
+    masculine: 'tetradecaneto',
+    plural: 'tetradecanetos',
+    unknownSex: 'tetradecaneto(a)',
+  },
+  {
+    feminine: 'pentadecaneta',
+    masculine: 'pentadecaneto',
+    plural: 'pentadecanetos',
+    unknownSex: 'pentadecaneto(a)',
+  },
+  {
+    feminine: 'hexadecaneta',
+    masculine: 'hexadecaneto',
+    plural: 'hexadecanetos',
+    unknownSex: 'hexadecaneto(a)',
+  },
+  {
+    feminine: 'heptadecaneta',
+    masculine: 'heptadecaneto',
+    plural: 'heptadecanetos',
+    unknownSex: 'heptadecaneto(a)',
+  },
+  {
+    feminine: 'octadecaneta',
+    masculine: 'octadecaneto',
+    plural: 'octadecanetos',
+    unknownSex: 'octadecaneto(a)',
+  },
+  {
+    feminine: 'eneadecaneta',
+    masculine: 'eneadecaneto',
+    plural: 'eneadecanetos',
+    unknownSex: 'eneadecaneto(a)',
+  },
+] as const;
 
 export function ancestorWords(level: number): GenerationWords {
   const degree = level - 1;
-  const near = nearAncestors[degree];
-  if (near != null) {
-    return near;
-  }
-  const stem = degree === FIRST_NUMBERED_DEGREE ? 'Tris' : stemOf(degree);
-  return stem == null
-    ? {
+  const row = ancestors[degree];
+  return row == null
+    ? withoutNumber({
         feminine: `${degree}ª avó`,
         masculine: `${degree}º avô`,
-        neutral: `${degree}º avô/avó`,
         plural: `${degree}ºs avós`,
-      }
-    : {
-        feminine: `${stem}avó (${degree}ª)`,
-        masculine: `${stem}avô (${degree}º)`,
-        neutral: `${stem}avô/${stem}avó (${degree}º)`,
-        plural: `${stem}avós (${degree}ºs)`,
-      };
+        unknownSex: `${degree}º avô/avó`,
+      })
+    : numbered(row, degree);
+}
+
+export function auntWords(level: number): GenerationWords {
+  const words = ancestorWords(level);
+  return level === 1
+    ? withoutNumber({ feminine: 'tia', masculine: 'tio', plural: 'tios', unknownSex: 'tio/tia' })
+    : joined({ feminine: 'tia', masculine: 'tio', plural: 'tios', unknownSex: 'tio' }, words);
 }
 
 export function descendantWords(level: number): GenerationWords {
   const degree = level - 1;
-  const near = nearDescendants[degree];
-  if (near != null) {
-    return near;
-  }
-  const stem = stemOf(degree);
-  const beginning = stem == null ? null : `${stem}a`;
-  const word = degree === FIRST_NUMBERED_DEGREE ? 'Tri' : beginning;
-  return word == null
-    ? {
+  const row = descendants[degree];
+  return row == null
+    ? withoutNumber({
         feminine: `${degree}ª neta`,
         masculine: `${degree}º neto`,
-        neutral: `${degree}º neto(a)`,
         plural: `${degree}ºs netos`,
-      }
-    : {
-        feminine: `${word}neta (${degree}ª)`,
-        masculine: `${word}neto (${degree}º)`,
-        neutral: `${word}neto(a) (${degree}º)`,
-        plural: `${word}netos (${degree}ºs)`,
-      };
+        unknownSex: `${degree}º neto(a)`,
+      })
+    : numbered(row, degree);
 }
 
-export function auntWords(level: number): GenderWords {
-  const { feminine, masculine, neutral } = ancestorWords(level);
-  return level === 1
-    ? { feminine: 'Tia', masculine: 'Tio', neutral: 'Tio/Tia' }
-    : {
-        feminine: `Tia-${feminine.toLowerCase()}`,
-        masculine: `Tio-${masculine.toLowerCase()}`,
-        neutral: `Tio-${neutral.toLowerCase()}`,
-      };
+export function nephewWords(level: number): GenerationWords {
+  const row = {
+    feminine: 'sobrinha',
+    masculine: 'sobrinho',
+    plural: 'sobrinhos',
+    unknownSex: 'sobrinho(a)',
+  };
+  return level === 1 ? withoutNumber(row) : joined(row, descendantWords(level));
 }
 
-export function nephewWords(level: number): GenderWords {
-  const { feminine, masculine, neutral } = descendantWords(level);
-  return level === 1
-    ? { feminine: 'Sobrinha', masculine: 'Sobrinho', neutral: 'Sobrinho(a)' }
-    : {
-        feminine: `Sobrinha-${feminine.toLowerCase()}`,
-        masculine: `Sobrinho-${masculine.toLowerCase()}`,
-        neutral: `Sobrinho(a)-${neutral.toLowerCase()}`,
-      };
+function joined(beginning: GenerationRow, words: GenerationWords): GenerationWords {
+  const plural = `${beginning.plural}-${words.plural.word}`;
+  const join = (start: string, kinship: Kinship): Kinship => ({
+    ...kinship,
+    plural,
+    word: `${start}-${kinship.word}`,
+  });
+  return {
+    feminine: join(beginning.feminine, words.feminine),
+    masculine: join(beginning.masculine, words.masculine),
+    plural: join(beginning.plural, words.plural),
+    unknownSex: join(beginning.unknownSex, words.unknownSex),
+  };
 }
 
-export function withoutFamiliarNumber(label: string): string {
-  const degree = NUMBER_PATTERN.exec(label)?.groups?.degree;
-  return degree == null || numberFrom(degree) > LAST_FAMILIAR_DEGREE
-    ? label
-    : label.replace(NUMBER_PATTERN, '');
+function numbered(row: GenerationRow, distance: number): GenerationWords {
+  const { plural } = row;
+  const degree = distance < FIRST_NUMBERED_DEGREE ? null : distance;
+  return {
+    feminine: { degree, ending: 'ª', plural, word: row.feminine },
+    masculine: { degree, ending: 'º', plural, word: row.masculine },
+    plural: { degree, ending: 'ºs', plural, word: plural },
+    unknownSex: { degree, ending: 'º', plural, word: row.unknownSex },
+  };
 }
 
-function stemOf(degree: number): string | undefined {
-  return stems[degree - FIRST_NUMBERED_DEGREE - 1];
+function withoutNumber(row: GenerationRow): GenerationWords {
+  return numbered(row, 0);
 }
 
-export type GenerationWords = GenderWords & PluralWord;
+type GenerationRow = ByGender<string> & PluralOf<string>;
 
-type PluralWord = { plural: string };
+export type GenerationWords = ByGender<Kinship> & PluralOf<Kinship>;
+
+type PluralOf<T> = { plural: T };

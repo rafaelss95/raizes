@@ -1,11 +1,16 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
+import type { GenderWords } from '#source/client/family/relatives';
 import { DocumentRole } from '#source/client/family/document-record';
 
-export const documentRoleNames: Readonly<Record<DocumentRole, string>> = {
+export const documentRoleNames: Readonly<Record<DocumentRole, GenderWords | string>> = {
   [DocumentRole.AUTHOR]: 'quem escreveu',
-  [DocumentRole.BAPTIZED]: 'quem foi batizado',
+  [DocumentRole.BAPTIZED]: {
+    feminine: 'batizada',
+    masculine: 'batizado',
+    unknownSex: 'quem foi batizado',
+  },
   [DocumentRole.BRIDE]: 'noiva',
-  [DocumentRole.CHILD]: 'filho ou filha',
+  [DocumentRole.CHILD]: { feminine: 'filha', masculine: 'filho', unknownSex: 'filho ou filha' },
   [DocumentRole.CLERK]: 'escrivão',
   [DocumentRole.DECEASED]: 'quem faleceu',
   [DocumentRole.ENSLAVED]: 'pessoa escravizada',
@@ -16,16 +21,32 @@ export const documentRoleNames: Readonly<Record<DocumentRole, string>> = {
   [DocumentRole.GRANDMOTHER]: 'avó',
   [DocumentRole.GROOM]: 'noivo',
   [DocumentRole.HEAD]: 'chefe da casa',
-  [DocumentRole.HEIR]: 'herdeiro ou herdeira',
+  [DocumentRole.HEIR]: {
+    feminine: 'herdeira',
+    masculine: 'herdeiro',
+    unknownSex: 'herdeiro ou herdeira',
+  },
   [DocumentRole.INFORMANT]: 'quem declarou',
-  [DocumentRole.MENTIONED]: 'citado no texto',
+  [DocumentRole.MENTIONED]: {
+    feminine: 'citada no texto',
+    masculine: 'citado no texto',
+    unknownSex: 'citado no texto',
+  },
   [DocumentRole.MOTHER]: 'mãe',
   [DocumentRole.NEWBORN]: 'quem nasceu',
   [DocumentRole.PRIEST]: 'padre',
   [DocumentRole.RELATIVE]: 'parente',
-  [DocumentRole.RESIDENT]: 'morador da casa',
-  [DocumentRole.SIBLING]: 'irmão ou irmã',
-  [DocumentRole.SPOUSE]: 'marido ou mulher',
+  [DocumentRole.RESIDENT]: {
+    feminine: 'moradora da casa',
+    masculine: 'morador da casa',
+    unknownSex: 'morador da casa',
+  },
+  [DocumentRole.SIBLING]: { feminine: 'irmã', masculine: 'irmão', unknownSex: 'irmão ou irmã' },
+  [DocumentRole.SPOUSE]: {
+    feminine: 'mulher',
+    masculine: 'marido',
+    unknownSex: 'marido ou mulher',
+  },
   [DocumentRole.SUBJECT]: 'de quem o documento trata',
   [DocumentRole.WITNESS]: 'testemunha',
 };

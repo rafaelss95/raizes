@@ -67,6 +67,7 @@ export type PageActions = {
   openTimeline: () => void;
   openTour: () => void;
   openTree3D: (id: string | null) => void;
+  openUnlink: (personId: string) => void;
   openWeekSummary: () => void;
   redrawWithMotion: (change: () => void) => void;
   rememberSender: (form: string, author: string) => void;

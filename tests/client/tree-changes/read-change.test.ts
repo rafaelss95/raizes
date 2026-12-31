@@ -21,6 +21,9 @@ test.each([
   { kind: 'edit', people: [...edited, {}] },
   { kind: 'edit', people: [edited, edited, edited, edited, edited].flat() },
   { kind: 'hypothesis' },
+  { kind: 'link', personId: 'father', reason: 'Told', relativeIds: [] },
+  { kind: 'link', personId: 'father', reason: ' ', relativeIds: ['grandfather'] },
+  { kind: 'link', personId: '', reason: 'Told', relativeIds: 'grandfather' },
   { ...childAddition, relation: 'cousin' },
   { ...childAddition, relativeId: '' },
   { ...childAddition, person: { ...childAddition.person, id: 'father' } },
@@ -46,4 +49,16 @@ test('reads the godparents, and leaves out one without a name', () => {
   expect(treeChangeOrNull(change)).toMatchObject({
     people: [{ values: { godparents: godparents.slice(0, -1) } }],
   });
+});
+
+test('reads a removed link', () => {
+  const change = {
+    kind: 'link',
+    personId: 'father',
+    reason: 'Told',
+    relativeIds: ['grandfather', 'grandmother'],
+  };
+  expect(treeChangeOrNull({ ...change, relativeIds: [...change.relativeIds, null] })).toStrictEqual(
+    change,
+  );
 });

@@ -29,7 +29,7 @@ import { renderPanel, selectPerson, startPersonPanel } from '#source/client/pane
 import { withLoadedDocuments } from '#source/client/scenes/documents/documents-client';
 import { startThumbnails } from '#source/client/scenes/documents/picture-state';
 import { startFireflies } from '#source/client/scenes/timeline/fireflies';
-import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { CHANGES_FAILURE_TEXT } from '#source/client/texts/tree-news-texts';
 import { expectVisitor, welcomeVisitor } from '#source/client/tour/tour-memory';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
 import { startCanopy } from '#source/client/tree/canopy';
@@ -198,7 +198,7 @@ export function startPage(answers: Partial<StartAnswers> = {}): void {
     setTimeout(frameView, FIRST_FRAME_DELAY_IN_MILLISECONDS);
     openFirstScreen(person);
     if (loaded.entries == null) {
-      pageAction('showToast')(treeChangesTexts.failureAtStart);
+      pageAction('showToast')(CHANGES_FAILURE_TEXT);
     }
   });
 }

@@ -28,13 +28,13 @@ import {
 } from '#source/client/scenes/timeline/timeline-facts';
 import {
   ageAtText,
-  capitalizedText,
   dateDetailsTexts,
   openPersonText,
   personNoteText,
   yearsUntilText,
 } from '#source/client/texts/date-sentences-texts';
 import { godparentWithRemark } from '#source/client/texts/godparent-texts';
+import { capitalized } from '#source/client/texts/joined-text';
 
 const LIST_SEPARATOR = '; ';
 const childKinds: ReadonlySet<FactKind> = new Set([FactKind.BAPTISM, FactKind.BIRTH]);
@@ -178,7 +178,7 @@ function lineHtml(label: string, text: string | null): string {
 function timeText({ date, timeUntil, year }: DetailedFact): string {
   const yearCount = year == null ? 0 : date.getFullYear() - year;
   return yearCount === 0
-    ? capitalizedText(timeUntil.join(' '))
+    ? capitalized(timeUntil.join(' '))
     : yearsUntilText(yearCount, timeUntil.join(' '));
 }
 

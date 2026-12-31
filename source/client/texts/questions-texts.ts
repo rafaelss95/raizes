@@ -63,7 +63,7 @@ export const questionsTexts = {
   whereHint: 'Sugestão feita pelo lugar e pela época. Ainda é preciso conferir se o livro existe.',
   withoutClue: 'Ainda sem pista. Falta saber um lugar ou uma época para começar a busca.',
 };
-export const childWords = { feminine: 'filha', masculine: 'filho', neutral: 'filho ou filha' };
+export const childWords = { feminine: 'filha', masculine: 'filho', unknownSex: 'filho ou filha' };
 export const gapTexts = {
   [GapKind.BIRTH]: 'o nascimento',
   [GapKind.DEATH]: 'o falecimento',
