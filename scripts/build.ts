@@ -14,6 +14,7 @@ import {
   placeholderProblems,
   siteProblems,
 } from '#source/checks/site-rules';
+import { sizeProblems } from '#source/checks/size-rules';
 import { familyOrNull } from '#source/client/family/family-file';
 
 const family = existsSync(FAMILY_FILE) ? familyOrNull(readFileSync(FAMILY_FILE, 'utf8')) : null;
@@ -25,6 +26,7 @@ const problems = [
   placeholderProblems(family != null, process.env[PLACEHOLDER_VARIABLE] === PLACEHOLDER_ALLOWED),
   lockedFileProblems(builtFiles),
   siteProblems(builtFiles),
+  sizeProblems(builtFiles),
   family == null ? [] : [guestProblems(builtFiles, family), familyProblems(family)].flat(),
 ].flat();
 if (problems.length > 0) {

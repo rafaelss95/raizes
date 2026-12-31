@@ -21,10 +21,12 @@ export class TypeMetrics {
 
   printable(text: string, font: BookFont): string {
     const characters = this.#characters[font];
-    return Array.from(text.normalize('NFC'), (character) => {
+    let printed = '';
+    for (const character of text.normalize('NFC')) {
       const isKnown = characters.has(character.codePointAt(0) ?? 0);
-      return isKnown ? character : UNKNOWN_CHARACTER;
-    }).join('');
+      printed += isKnown ? character : UNKNOWN_CHARACTER;
+    }
+    return printed;
   }
 
   widthOf(text: string, { font, size }: WrittenSize): number {

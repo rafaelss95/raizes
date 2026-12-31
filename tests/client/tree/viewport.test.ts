@@ -23,6 +23,7 @@ import { placeAt } from '#tests/client/scenes/fakes/place';
 import { wideFamily } from '#tests/support/wide-family';
 
 const PANEL_DELAY_IN_MILLISECONDS = 30;
+const SETTLED_IN_MILLISECONDS = 600;
 const start = { scale: 0.5, ...placeAt(7, 9) };
 
 function drawnLayout(): Layout {
@@ -53,12 +54,16 @@ beforeEach(() => {
 
 test('writes the place of the tree, with less detail from afar', () => {
   moveView(3, 1, true);
+  const camera = controlOf('camera');
   const world = controlOf('world');
-  expect(world.style.transform).toBe('translate(10px,10px) scale(0.5)');
+  expect(camera.style.transform).toContain('translate(10px,10px)');
   expect(world.classList.contains('far')).toBe(true);
-  expect(world.classList.contains('still')).toBe(false);
+  expect(camera.classList.contains('still')).toBe(false);
+  vi.advanceTimersByTime(SETTLED_IN_MILLISECONDS);
+  expect(camera.style.transform).toBe('translate(10px,10px) scale(1)');
+  expect(world.style.transform).toBe('scale(0.5)');
   moveView(0, 0, false);
-  expect(world.classList.contains('still')).toBe(true);
+  expect(camera.classList.contains('still')).toBe(true);
   focusOnPerson('father');
   expect(world.classList.contains('far')).toBe(false);
   expect(viewScale()).toBe(0.9);

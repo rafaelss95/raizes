@@ -107,6 +107,18 @@ function placeBands(shouldAnimate: boolean): void {
     return;
   }
   const { scale, y } = viewTransform;
+  if (drawn.scale !== scale) {
+    drawn.scale = scale;
+    sizeBands(scale);
+  }
+  for (const name of bandLayers) {
+    const { classList, style } = elementOf(name, HTMLElement);
+    classList.toggle('still', !shouldAnimate);
+    style.transform = `translateY(${y}px)`;
+  }
+}
+
+function sizeBands(scale: number): void {
   const shortest = drawn.shortestBand * scale;
   const width = String(generationColumnWidth(scale));
   for (const name of ['generation-labels', 'minimap']) {
@@ -114,16 +126,11 @@ function placeBands(shouldAnimate: boolean): void {
   }
   for (const name of bandLayers) {
     const { classList, style } = elementOf(name, HTMLElement);
-    classList.toggle('still', !shouldAnimate);
     classList.toggle('dense', shortest < leastBands.everyName);
     classList.toggle('upright', areNamesUpright(scale));
     classList.toggle('with-years', shortest >= leastBands.years);
-    if (drawn.scale !== scale) {
-      style.setProperty('--view-scale', String(scale));
-    }
-    style.transform = `translateY(${y}px)`;
+    style.setProperty('--view-scale', String(scale));
   }
-  drawn.scale = scale;
 }
 
 function shownName(level: number, hasDescendants: boolean): BandName {

@@ -1,3 +1,17 @@
+.camera {
+  left: 0;
+  position: absolute;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.camera:not(.still) {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-300) var(--ease-smooth);
+  }
+}
+
 .limbs-button {
   @media (--smallest-phone) {
     padding-inline: var(--space-5);
@@ -71,11 +85,7 @@
 }
 
 .world {
-  left: 0;
-  position: absolute;
-  top: 0;
   transform-origin: 0 0;
-  will-change: auto;
 }
 
 .world > svg {
@@ -88,12 +98,6 @@
 .world > svg path {
   @media (prefers-reduced-motion: no-preference) {
     transition: opacity var(--duration-220) ease;
-  }
-}
-
-.world:not(.still) {
-  @media (prefers-reduced-motion: no-preference) {
-    transition: transform var(--duration-300) var(--ease-smooth);
   }
 }
 

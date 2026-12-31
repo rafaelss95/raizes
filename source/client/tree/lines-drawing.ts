@@ -5,14 +5,13 @@ import { parentIds } from '#source/client/family/relatives';
 import { unionEnds } from '#source/client/tree/canopy-drawing';
 import { cardSize, isMiniLevel } from '#source/client/tree/canopy-measures';
 import { ItemKind, PersonRole } from '#source/client/tree/canopy-types';
-import { currentLineInks } from '#source/client/tree/tree-ink';
+import { lineInks } from '#source/client/tree/tree-ink';
 
 export function linesDrawingHtml(layout: CanopyLayout): string {
-  const inks = currentLineInks();
   const placedById = new Map(layout.placedPeople.map((placed) => [placed.id, placed]));
   const boxes = layout.boxes.map(
     ({ height, width, x, y }) =>
-      `<rect x="${x - width / 2}" y="${y}" width="${width}" height="${height}" rx="16" fill="var(--surface)" stroke="${inks.faint}"/>`,
+      `<rect x="${x - width / 2}" y="${y}" width="${width}" height="${height}" rx="16" fill="var(--surface)" stroke="${lineInks.faint}"/>`,
   );
   const childrenOfCouples = new Set(
     [
@@ -22,14 +21,14 @@ export function linesDrawingHtml(layout: CanopyLayout): string {
   );
   const toParents = [...childrenOfCouples].flatMap((id) => {
     const child = placedById.get(id);
-    return child == null ? [] : [parentLinesHtml(child, layout, placedById, inks)];
+    return child == null ? [] : [parentLinesHtml(child, layout, placedById, lineInks)];
   });
   const toOthers = layout.limbs.flatMap(({ childId, isFork, parentId, points }) => {
     const level = placedById.get(childId)?.level ?? 0;
     const line = points.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ');
-    return isFork ? [] : [strokeHtml({ childId, level, line: `M ${line}`, parentId }, inks)];
+    return isFork ? [] : [strokeHtml({ childId, level, line: `M ${line}`, parentId }, lineInks)];
   });
-  const unions = layout.unions.map((union) => unionHtml(union, placedById, inks));
+  const unions = layout.unions.map((union) => unionHtml(union, placedById, lineInks));
   return [boxes, toParents, toOthers, unions].flat().join('');
 }
 

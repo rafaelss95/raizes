@@ -1,6 +1,7 @@
 import type { Point } from '#source/client/motion/curves';
+import type { InkPalette } from '#source/client/tree/tree-ink';
 import { bezierPoints, ribbonPath } from '#source/client/motion/curves';
-import { inkPalettes, leafSprayHtml, seededRandom } from '#source/client/tree/leaf-spray';
+import { leafSprayHtml, seededRandom } from '#source/client/tree/leaf-spray';
 
 const DRAWN_GROUND = 318;
 const LAST_LEVEL = 5;
@@ -16,12 +17,7 @@ const groundRoots = [
 const LEAF_SYMBOL =
   '<defs><g id="engraving-leaf"><path d="M0 0 C 3.500 -4.600 10 -5.200 16 0 C 10 5.200 3.500 4.600 0 0 Z"/><path d="M1 0 H 13.500" fill="none" stroke="var(--paper)" stroke-width=".7" opacity=".7"/></g></defs>';
 
-export function currentInks(): Inks {
-  const isDark = document.documentElement.dataset.theme === 'dark';
-  return isDark ? inkPalettes.dark : inkPalettes.light;
-}
-
-export function timelineTreeHtml(width: number, ground: number, inks: Inks): string {
+export function timelineTreeHtml(width: number, ground: number, inks: InkPalette): string {
   const canopy: Canopy = {
     inks,
     leaves: [],
@@ -130,7 +126,13 @@ function twigTurns(level: number, seed: string): ReadonlyArray<number> {
     : [-0.46 - 0.2 * seededRandom(seed, 2), 0.42 + 0.22 * seededRandom(seed, 3)];
 }
 
-type Canopy = { inks: Inks; leaves: string[]; limbs: string[]; middle: number; scale: number };
+type Canopy = {
+  inks: InkPalette;
+  leaves: string[];
+  limbs: string[];
+  middle: number;
+  scale: number;
+};
 
 type Ground = { ground: number; middle: number; scale: number };
 
@@ -143,5 +145,3 @@ type GrowingLimb = {
   x: number;
   y: number;
 };
-
-export type Inks = (typeof inkPalettes)['light'];

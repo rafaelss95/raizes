@@ -11,6 +11,7 @@ import {
   worldElement,
 } from '#source/client/page/areas';
 import { elementOf, isPhone } from '#source/client/page/dom';
+import { moveCamera, settleCamera } from '#source/client/tree/camera';
 import { canopyFrame } from '#source/client/tree/canopy-framing';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { currentCanopy } from '#source/client/tree/canopy-store';
@@ -29,12 +30,10 @@ const SMALLEST_VISIBLE_HEIGHT_IN_PIXELS = 40;
 const framing: Framing = { beforePanel: null, frameFan: null };
 
 export function applyViewTransform(shouldAnimate: boolean): void {
-  const { scale, x, y } = viewTransform;
-  const world = worldElement();
-  world.classList.toggle('still', !shouldAnimate);
-  world.classList.toggle('far', isCanopyView() && scale < FAR_SCALE);
-  world.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
-  tellViewMoved(shouldAnimate);
+  followTransform(shouldAnimate);
+  if (!shouldAnimate) {
+    settleCamera();
+  }
 }
 
 export function boundedScale(scale: number): number {
@@ -202,7 +201,7 @@ export function showSelectedPerson(): void {
 
 export function showView(next: ViewTransform, shouldAnimate: boolean): void {
   Object.assign(viewTransform, next);
-  applyViewTransform(shouldAnimate);
+  followTransform(shouldAnimate);
 }
 
 export function viewScale(): number {
@@ -237,6 +236,13 @@ function adjustView(changes: Partial<ViewTransform>): void {
 function centerOf(id: string, { x, y }: Point): Point {
   const placed = currentCanopy()?.placedPeople.findLast((person) => person.id === id);
   return placed == null ? { x, y } : { x: placed.x, y: placed.y + placed.height / 2 };
+}
+
+function followTransform(shouldAnimate: boolean): void {
+  const isFar = isCanopyView() && viewTransform.scale < FAR_SCALE;
+  worldElement().classList.toggle('far', isFar);
+  moveCamera(viewTransform, shouldAnimate);
+  tellViewMoved(shouldAnimate);
 }
 
 function heightAbovePanel({ height, top }: DOMRect): number {
