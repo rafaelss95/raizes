@@ -206,7 +206,6 @@
   background-color: transparent;
   border: 0;
   cursor: pointer;
-  display: inline-flex;
   font-size: var(--font-size-17);
   font-weight: 700;
   gap: var(--space-8);
@@ -221,6 +220,10 @@
 .suggestions-back:focus-visible {
   outline: 0.125rem solid var(--accent);
   outline-offset: 0.125rem;
+}
+
+.suggestions-back[hidden] {
+  display: none;
 }
 
 .suggestions-modal .dialog-body {

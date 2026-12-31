@@ -142,14 +142,6 @@ const windowParts = [
     windowName: WindowName.OPENING,
   },
   {
-    actions: ['openShare'],
-    load: async (): Promise<StartPart> => {
-      const { startShare } = await import('#source/client/scenes/share/share');
-      return startShare;
-    },
-    windowName: WindowName.SHARE,
-  },
-  {
     actions: ['openBook'],
     load: async (): Promise<StartPart> => {
       const { startBook } = await import('#source/client/scenes/book/book-dialog');
@@ -192,7 +184,7 @@ const windowParts = [
   {
     actions: ['openExport'],
     load: async (): Promise<StartPart> => {
-      const { startExport } = await import('#source/client/export/export-dialog');
+      const { startExport } = await import('#source/client/export/export-window');
       return startExport;
     },
     windowName: WindowName.EXPORT,
@@ -227,7 +219,7 @@ export const pageParts = [searchDocuments, contextMenu, map, ...windowParts] as 
 export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
   const names = new Set<WindowName>(windowNamesIn(new URLSearchParams(search)));
   if (storedText(StorageKey.OPENING) == null) {
-    names.add(WindowName.OPENING).add(WindowName.SHARE);
+    names.add(WindowName.OPENING).add(WindowName.EXPORT);
   }
   const windows = windowParts.filter(({ windowName }) => names.has(windowName));
   return isMapAddress(search) ? [map, ...windows] : windows;

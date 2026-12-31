@@ -56,6 +56,7 @@
 
 :root {
   --accent-border: color-mix(in srgb, var(--accent) 35%, var(--border));
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
   --amber: #d9a24a;
   --amber-pale: #ffdc9c;
   --black: #000;
@@ -191,6 +192,7 @@
   --layer-context-menu: 430;
   --layer-correction: 390;
   --layer-document: 380;
+  --layer-export-modal: 420;
   --layer-figure: 1;
   --layer-filters-drawer: 35;
   --layer-generation-labels: 1;
@@ -215,7 +217,6 @@
   --layer-reading-full-screen: 4;
   --layer-round: 2;
   --layer-select-popup: 400;
-  --layer-share-modal: 420;
   --layer-suggestion-modal: 200;
   --layer-timeline: 300;
   --layer-toast: 460;

@@ -99,12 +99,6 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
-    'share',
-    (): void => {
-      pageAction('openShare')();
-    },
-  ],
-  [
     'start',
     (): void => {
       pageAction('openStartPicker')();

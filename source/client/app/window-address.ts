@@ -2,6 +2,11 @@ import type { OpenWindows } from '#source/client/app/open-windows';
 import { WindowName } from '#source/client/app/open-windows';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { isDiscoveryTab } from '#source/client/discoveries/discovery-tabs';
+import {
+  ExportScreen,
+  exportScreenOrNull,
+  isFamilyScreen,
+} from '#source/client/export/export-screens';
 import { textPartOrNull } from '#source/client/family/document-text';
 import { family, isGuest, isKnownPerson } from '#source/client/family/family-store';
 import { isPeopleFilter } from '#source/client/people/people-filter';
@@ -9,6 +14,7 @@ import { isPeopleFilter } from '#source/client/people/people-filter';
 const PAIR_LENGTH = 2;
 const ACCESS_SCREEN_PATTERN = /^(?:|new|[\da-f]{12})$/u;
 const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
+const SHARE_KEY = 'share';
 const familyWindows = new Set([
   WindowName.ACCESS,
   WindowName.BACKUPS,
@@ -16,7 +22,6 @@ const familyWindows = new Set([
   WindowName.CALENDAR,
   WindowName.CORRECTION,
   WindowName.EDIT,
-  WindowName.EXPORT,
   WindowName.FAILURES,
   WindowName.HISTORY,
   WindowName.HYPOTHESIS,
@@ -30,6 +35,7 @@ const names = new Map<string, WindowName>([
   ['hypotheses', WindowName.QUESTIONS],
   ['mysteries', WindowName.QUESTIONS],
   ['research', WindowName.QUESTIONS],
+  [SHARE_KEY, WindowName.EXPORT],
   ['sources', WindowName.ARCHIVE],
   ...Object.values(WindowName).map((name) => [name, name] as const),
 ]);
@@ -39,6 +45,7 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.DISCOVERIES, isDiscoveryTab],
   [WindowName.DOCUMENT, isKnownDocument],
   [WindowName.EDIT, isOptionalPerson],
+  [WindowName.EXPORT, isExportValue],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
   [WindowName.PEOPLE, isPeopleFilter],
   [WindowName.PHOTO, isKnownPerson],
@@ -65,7 +72,8 @@ export function windowsIn(parameters: URLSearchParams): OpenWindows {
   const windows = new Map<WindowName, string>();
   for (const key of new Set(parameters.keys())) {
     const name = names.get(key);
-    const value = parameters.get(key) ?? '';
+    const written = parameters.get(key) ?? '';
+    const value = key === SHARE_KEY && written.length === 0 ? ExportScreen.IMAGE : written;
     if (name != null && isWindowValue(name, value)) {
       windows.set(name, value);
     }
@@ -76,6 +84,11 @@ export function windowsIn(parameters: URLSearchParams): OpenWindows {
 function isDocumentPart(value: string): boolean {
   const [documentId = '', part = '', ...others] = value.split(VALUE_SEPARATOR);
   return isKnownDocument(documentId) && textPartOrNull(part) != null && others.length === 0;
+}
+
+function isExportValue(value: string): boolean {
+  const screen = exportScreenOrNull(value);
+  return screen != null && !(isGuest() && isFamilyScreen(screen));
 }
 
 function isKinshipPair(value: string): boolean {

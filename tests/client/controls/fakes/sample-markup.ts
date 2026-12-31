@@ -22,11 +22,11 @@ export const SAMPLE_MARKUP = `
     <button class="menu-item" data-opens="discoveries"></button>
     <button class="menu-item" data-opens="stories"></button>
     <button class="menu-item" data-opens="book"></button>
+    <button class="menu-item" data-opens="export"></button>
     <button class="menu-item" data-opens="journey"></button>
     <button class="menu-item" data-opens="kinship"></button>
     <button class="menu-item" data-opens="opening"></button>
     <button class="menu-item" data-opens="questions"></button>
-    <button class="menu-item" data-opens="share"></button>
     <button class="menu-item" data-opens="start"></button>
     <button class="menu-item" data-element="sent-suggestions" data-opens="suggestions"><span></span></button>
     <button class="menu-item" data-opens="timeline"></button>

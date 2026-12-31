@@ -25,15 +25,6 @@
   position: relative;
 }
 
-.sheet-foot {
-  border-top: 0.0625rem solid var(--border-soft);
-  display: grid;
-  flex: none;
-  gap: var(--space-8);
-  grid-template-columns: 1fr 1fr;
-  padding: var(--space-12) var(--space-16) calc(var(--space-12) + env(safe-area-inset-bottom));
-}
-
 .sheet-foot .button {
   font-size: var(--font-size-15);
   height: auto;
@@ -61,6 +52,15 @@
 
 .sheet-foot > label {
   padding: 0;
+}
+
+.sheet-foot:not([hidden]) {
+  border-top: 0.0625rem solid var(--border-soft);
+  display: grid;
+  flex: none;
+  gap: var(--space-8);
+  grid-template-columns: 1fr 1fr;
+  padding: var(--space-12) var(--space-16) calc(var(--space-12) + env(safe-area-inset-bottom));
 }
 
 .sheet-message {

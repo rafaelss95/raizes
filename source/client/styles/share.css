@@ -1,12 +1,8 @@
-.share-body {
+.share-body:not([hidden]) {
   align-items: center;
   display: flex;
   flex-direction: column;
   gap: var(--space-14);
-}
-
-.share-body .suggestion-actions {
-  align-self: stretch;
 }
 
 .share-hint {
@@ -29,15 +25,6 @@
   width: auto;
 }
 
-.share-modal {
-  z-index: var(--layer-share-modal);
-}
-
-.share-save {
-  text-decoration: none;
-}
-
-.share-save[hidden],
-.share-send[hidden] {
-  display: none;
+.sheet-foot .share-send:not([hidden]) {
+  grid-column: auto;
 }

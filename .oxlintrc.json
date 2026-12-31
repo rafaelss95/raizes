@@ -3,7 +3,11 @@
   "ignorePatterns": ["**/.wrangler/**", "**/coverage/**", "**/dist/**", "**/node_modules/**"],
   "overrides": [
     {
-      "files": ["source/client/main.ts", "source/client/scenes/documents/picture-worker.ts"],
+      "files": [
+        "source/client/main.ts",
+        "source/client/scenes/documents/picture-worker.ts",
+        "source/client/scenes/print-tree/print-worker.ts"
+      ],
       "rules": { "jest/require-hook": "off", "vitest/require-hook": "off" }
     },
     {

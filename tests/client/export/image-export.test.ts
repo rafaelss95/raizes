@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { ExportScreen } from '#source/client/export/export-screens';
 import {
   ancestorCountText,
   ancestorsSentence,
@@ -17,13 +18,15 @@ import {
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
+const EXPORT_ITEM = '[data-element="menu"] [data-opens="export"]';
 const ANCESTOR_COUNT = 4;
 const WHOLE_SENTENCE = `${String(ancestorCountText(ANCESTOR_COUNT))} ${ancestorsSentence(ANCESTOR_COUNT, shareCopy.me)}`;
 
 async function openShare(look: WholePageLook = {}): Promise<void> {
   openWholePage(look);
-  controlMatching('[data-element="menu"] [data-opens="share"]').focus();
-  controlMatching('[data-element="menu"] [data-opens="share"]').fire('click');
+  controlMatching(EXPORT_ITEM).focus();
+  controlMatching(EXPORT_ITEM).fire('click');
+  controlMatching('[data-screen="image"]').fire('click');
   await vi.advanceTimersByTimeAsync(1);
 }
 
@@ -35,13 +38,13 @@ async function sendImage(share: Share): Promise<void> {
 }
 
 async function openShareOnNavigator(): Promise<void> {
-  controlMatching('[data-element="menu"] [data-opens="share"]').fire('click');
+  pageAction('openExport')(ExportScreen.IMAGE);
   await vi.advanceTimersByTimeAsync(1);
 }
 
 test('draws the picture with how many people came before', async () => {
   await openShare();
-  expect(controlOf('share-modal').hidden).toBe(false);
+  expect(controlOf('export-modal').hidden).toBe(false);
   expect(controlOf('share-image')).toHaveProperty('alt', expect.stringContaining(WHOLE_SENTENCE));
   expect(controlOf('share-save')).toHaveProperty('download', shareFileName('ana-clara'));
   expect(controlOf('share-send').hidden).toBe(true);
@@ -93,30 +96,29 @@ test('says when the picture is not drawn', async () => {
   });
   await openShareOnNavigator();
   expect(controlOf('notice-text').textContent).toBe(shareCopy.drawingFailure);
-  expect(controlOf('share-modal').hidden).toBe(true);
+  expect(controlOf('export-modal').hidden).toBe(true);
 });
 
 test('closes and returns the focus to the button that opened it', async () => {
   await openShare();
   controlOf('share-body').click();
   pressPageKey('Enter');
-  expect(controlOf('share-modal').hidden).toBe(false);
+  expect(controlOf('export-modal').hidden).toBe(false);
   controlOf('share-body').focus();
   pressPageKey('Escape');
-  expect(controlOf('share-modal').hidden).toBe(true);
+  expect(controlOf('export-modal').hidden).toBe(true);
   expect(FakeElement.focused).toBe(controlOf('menu-button'));
   pressPageKey('Escape');
   await openShareOnNavigator();
-  controlOf('share-modal').click();
-  expect(controlOf('share-modal').hidden).toBe(true);
+  controlOf('export-modal').click();
+  expect(controlOf('export-modal').hidden).toBe(true);
 });
 
 test('keeps the keyboard inside the card', async () => {
   await openShare();
   const save = controlOf('share-save');
-  const close = controlMatching('[data-element="share-modal"] [data-dismiss]');
   pressPageKey('Tab');
-  expect(FakeElement.focused).toBe(close);
+  expect(FakeElement.focused).toBe(controlOf('export-back'));
   save.fire('keydown', { key: 'Tab', shiftKey: true });
   expect(FakeElement.focused).toBe(save);
 });
@@ -131,9 +133,9 @@ test('keeps the keyboard in the opening and in the card above it', async () => {
   expect(FakeElement.focused).toBe(controlOf('opening-share'));
   controlOf('opening-share').click();
   await vi.advanceTimersByTimeAsync(1);
-  expect(FakeElement.focused).toBe(controlOf('share-save'));
+  expect(FakeElement.focused).toBe(controlOf('export-modal'));
   pressPageKey('Tab');
-  expect(FakeElement.focused?.closest('[data-element="share-modal"]')).not.toBeNull();
+  expect(FakeElement.focused?.closest('[data-element="export-modal"]')).not.toBeNull();
   pressPageKey('Escape');
   expect(FakeElement.focused).toBe(controlOf('opening-share'));
   controlOf('opening-end').hidden = true;

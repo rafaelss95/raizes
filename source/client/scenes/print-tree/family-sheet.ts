@@ -1,0 +1,311 @@
+import type {
+  FamilyLayout,
+  FamilyLink,
+  FamilyRow,
+} from '#source/client/scenes/print-tree/family-layout';
+import type { ListTile, PersonTile } from '#source/client/scenes/print-tree/family-tiles';
+import type { PrintShape, PrintSheet } from '#source/client/scenes/print-tree/print-types';
+import { family } from '#source/client/family/family-store';
+import { firstName } from '#source/client/family/names';
+import { ancestorDepths, childIds, parentIds, partnerIds } from '#source/client/family/relatives';
+import { brandTreeShapes, wordmarkShape } from '#source/client/scenes/print-tree/brand-marks';
+import { familyLayout, familyPaper } from '#source/client/scenes/print-tree/family-layout';
+import {
+  DATE_SCALE,
+  listHeight,
+  listOfTile,
+  listSizes,
+  NAME_LINE,
+  personOfTile,
+  tileHeight,
+} from '#source/client/scenes/print-tree/family-tiles';
+import { FamilyVines } from '#source/client/scenes/print-tree/family-vines';
+import { LetterStyle, TextAlign, textPath } from '#source/client/scenes/print-tree/letter-outlines';
+import {
+  leafPath,
+  rectanglePath,
+  ellipsePath,
+  roundLinePath,
+} from '#source/client/scenes/print-tree/print-shapes';
+import { generationRowText, printTexts } from '#source/client/texts/print-texts';
+
+const LEGEND_COLUMN = 36;
+const LEGEND_TOP = 250;
+const TITLE_MIDDLE = 739;
+const colors = {
+  background: '#f8f0dc',
+  band: '#efe5ca',
+  chosen: '#f3d58f',
+  ink: '#241a10',
+  neutral: '#5b4029',
+  quiet: '#7a6444',
+  title: '#7a5120',
+};
+const branchInks = ['#2c6a45', '#6d8427', '#a8472a', '#b97a14'] as const;
+
+export function familySheet(rootId: string): PrintSheet {
+  const layout = familyLayout(rootId);
+  const inkOf = personInks();
+  const vines = new FamilyVines(inkOf);
+  for (const row of layout.rows) {
+    vines.grow(row, layout);
+  }
+  const tiles = layout.rows.flatMap((row) => rowShapes(row, rootId, inkOf));
+  const texts = textSizes(layout);
+  return {
+    background: colors.background,
+    height: familyPaper.height,
+    personCount: texts.personCount,
+    shapes: [
+      bandShapes(layout, rootId),
+      vines.shapes(),
+      tiles,
+      titleShapes(),
+      legendShapes(layout.links),
+    ].flat(),
+    smallestText: texts.smallest,
+    width: familyPaper.width,
+  };
+}
+
+function bandShapes(layout: FamilyLayout, rootId: string): ReadonlyArray<PrintShape> {
+  const { rowHeight, rows } = layout;
+  const rootLevel = rows.find((row) => peopleIn(row).includes(rootId))?.level ?? 0;
+  const name = firstName(rootId);
+  return rows.flatMap(({ level, top }, index) => {
+    const start = top - 9;
+    const label = {
+      fill: '#7a5c33',
+      path: textPath(generationRowText(level - rootLevel, name), {
+        isUpright: true,
+        size: 6,
+        style: LetterStyle.ITALIC,
+        x: 19,
+        y: start + rowHeight / 2,
+      }),
+    };
+    const band = {
+      fill: colors.band,
+      path: rectanglePath(-3, start, familyPaper.width + 6, rowHeight),
+    };
+    return index % 2 === 0 ? [band, label] : [label];
+  });
+}
+
+function legendShapes(links: ReadonlyArray<FamilyLink>): ReadonlyArray<PrintShape> {
+  const { branches } = family();
+  const left = TITLE_MIDDLE - (branches.length * LEGEND_COLUMN) / 2;
+  const written = (text: string, x: number, y: number): PrintShape => ({
+    fill: colors.ink,
+    path: textPath(text, { align: TextAlign.LEFT, size: 4.3, style: LetterStyle.REGULAR, x, y }),
+  });
+  const named = branches.flatMap(({ name }, index) => {
+    const ink = branchInks[index % branchInks.length] ?? colors.neutral;
+    const x = left + index * LEGEND_COLUMN;
+    return [
+      {
+        path: roundLinePath([
+          { x, y: LEGEND_TOP },
+          { x: x + 9, y: LEGEND_TOP },
+        ]),
+        stroke: ink,
+        width: 1.5,
+      },
+      { fill: ink, path: leafPath({ x: x + 4, y: LEGEND_TOP }, -0.8, 4) },
+      written(name, x + 12, LEGEND_TOP + 1.4),
+    ];
+  });
+  const hasWeak = links.some(({ isWeak }) => isWeak);
+  return hasWeak
+    ? [
+        ...named,
+        {
+          dash: [2, 1.6],
+          path: `M${TITLE_MIDDLE - 48} ${LEGEND_TOP + 10}h12`,
+          stroke: colors.neutral,
+          width: 1,
+        },
+        written(printTexts.probableLegend, TITLE_MIDDLE - 33, LEGEND_TOP + 11.4),
+      ]
+    : named;
+}
+
+function listShapes(
+  tile: ListTile,
+  { middle, top }: TilePlace,
+  rootId: string,
+): ReadonlyArray<PrintShape> {
+  const { entries, scale, title, width } = tile;
+  const start = middle - width / 2;
+  const lineAt = (line: number): number => top + (listSizes.first + line * listSizes.line) * scale;
+  const nameStyle = { size: listSizes.name * scale, style: LetterStyle.REGULAR };
+  const dateStyle = { size: listSizes.date * scale, style: LetterStyle.ITALIC };
+  const names = entries.map(({ left, line, name }) =>
+    textPath(name, { ...nameStyle, align: TextAlign.LEFT, x: start + left, y: lineAt(line) }),
+  );
+  const dates = entries.map(({ dateLeft, dates: text, line }) =>
+    textPath(text, { ...dateStyle, align: TextAlign.LEFT, x: start + dateLeft, y: lineAt(line) }),
+  );
+  const heading = textPath(title, {
+    size: listSizes.title * scale,
+    style: LetterStyle.ITALIC,
+    x: middle,
+    y: top + 2.7 * scale,
+  });
+  const chosen = entries.flatMap(({ dateLeft, id, left, line }) => {
+    const corner = { x: start + left - 1, y: lineAt(line) - 3.6 * scale };
+    const across = dateLeft - left + 1;
+    return id === rootId
+      ? [
+          {
+            fill: colors.chosen,
+            path: rectanglePath(corner.x, corner.y, across, listSizes.line * scale),
+          },
+        ]
+      : [];
+  });
+  return [
+    ...chosen,
+    { fill: colors.quiet, path: heading },
+    { fill: colors.ink, path: names.join('') },
+    { fill: colors.quiet, path: dates.join('') },
+  ];
+}
+
+function peopleIn({ blocks }: FamilyRow): ReadonlyArray<string> {
+  return blocks.flatMap(({ tiles }) =>
+    tiles.flatMap(({ tile }) => {
+      const listed = (listOfTile(tile)?.entries ?? []).map(({ id }) => id);
+      return [personOfTile(tile)?.id ?? [], listed].flat();
+    }),
+  );
+}
+
+function personInks(): (id: string) => string {
+  const branches = family().branches.map(({ basePeople }, index) => ({
+    ancestors: new Set(basePeople.flatMap((id) => [...ancestorDepths(id).keys()])),
+    ink: branchInks[index % branchInks.length] ?? colors.neutral,
+  }));
+  const { startPersonId } = family();
+  return (id) => {
+    if (id === startPersonId) {
+      return colors.neutral;
+    }
+    for (const relative of ancestorDepths(id).keys()) {
+      const branch = branches.find(({ ancestors }) => ancestors.has(relative));
+      if (branch != null) {
+        return branch.ink;
+      }
+    }
+    return colors.neutral;
+  };
+}
+
+function personShapes(
+  tile: PersonTile,
+  { middle, top }: TilePlace,
+  rootId: string,
+  ink: string,
+): ReadonlyArray<PrintShape> {
+  const { below, dates, id, lines, size } = tile;
+  const first = top + size * 0.72;
+  const names = lines.map((line, index) =>
+    textPath(line, {
+      size,
+      style: LetterStyle.REGULAR,
+      x: middle,
+      y: first + index * size * NAME_LINE,
+    }),
+  );
+  const date = textPath(dates, {
+    size: size * DATE_SCALE,
+    style: LetterStyle.ITALIC,
+    x: middle,
+    y: first + (lines.length * NAME_LINE - 0.06) * size,
+  });
+  const height = tileHeight(tile);
+  const listTop = below == null ? 0 : top + height - listHeight(below);
+  const middleHeight = top + height / 2 - 0.6;
+  const halo = ellipsePath({ x: middle, y: middleHeight }, tile.width / 2 + 5, height / 2 + 4);
+  return [
+    id === rootId ? { fill: colors.chosen, path: halo } : [],
+    { fill: colors.ink, path: names.join('') },
+    { fill: ink, path: date },
+    below == null ? [] : listShapes(below, { middle, top: listTop }, rootId),
+  ].flat();
+}
+
+function rowShapes(
+  { blocks, top }: FamilyRow,
+  rootId: string,
+  inkOf: (id: string) => string,
+): ReadonlyArray<PrintShape> {
+  return blocks.flatMap(({ tiles, x }) =>
+    tiles.flatMap(({ middle, tile }, index) => {
+      const next = tiles[index + 1];
+      const person = personOfTile(tile);
+      const nextPerson = next == null ? null : personOfTile(next.tile);
+      const place = { middle: x + middle, top };
+      const list = listOfTile(tile);
+      if (person == null) {
+        return list == null ? [] : listShapes(list, place, rootId);
+      }
+      const own = personShapes(person, place, rootId, inkOf(person.id));
+      if (next == null || nextPerson == null || !areTogether(person.id, nextPerson.id)) {
+        return own;
+      }
+      const seam = (middle + tile.width / 2 + next.middle - next.tile.width / 2) / 2;
+      return [...own, ringsShape(x + seam, top + 4.2)];
+    }),
+  );
+}
+
+function areTogether(one: string, other: string): boolean {
+  return (
+    partnerIds(one).includes(other) || childIds(one).some((id) => parentIds(id).includes(other))
+  );
+}
+
+function ringsShape(x: number, y: number): PrintShape {
+  const path = [-0.95, 0.95]
+    .map((offset) => ellipsePath({ x: x + offset, y }, 1.35, 1.35))
+    .join('');
+  return { path, stroke: '#8a6a35', width: 0.42 };
+}
+
+function textSizes({ rows }: FamilyLayout): TextSizes {
+  const tiles = rows.flatMap(({ blocks }) => blocks.flatMap((block) => block.tiles));
+  const sizes = tiles.flatMap(({ tile }) => [
+    personOfTile(tile)?.size ?? Infinity,
+    listSizes.name * (listOfTile(tile)?.scale ?? Infinity),
+  ]);
+  const people = new Set(rows.flatMap((row) => peopleIn(row)));
+  return { personCount: people.size, smallest: Math.min(...sizes) };
+}
+
+function titleShapes(): ReadonlyArray<PrintShape> {
+  const names = family().branches.map(({ name }) => name);
+  const half = Math.ceil(names.length / 2);
+  const lines = [names.slice(0, half), names.slice(half)].filter(({ length }) => length > 0);
+  return [
+    brandTreeShapes(
+      { scale: 0.105, x: TITLE_MIDDLE - 52.5, y: 34 },
+      { foliage: '#3f7d50', trunk: '#7a5526' },
+    ),
+    wordmarkShape({ scale: 0.078, x: TITLE_MIDDLE, y: 112 }, colors.title),
+    lines.map((line, index) => ({
+      fill: '#4a3320',
+      path: textPath(printTexts.branchLine(line, ''), {
+        size: 8.6,
+        spacing: 2.2,
+        style: LetterStyle.REGULAR,
+        x: TITLE_MIDDLE,
+        y: 218 + index * 12,
+      }),
+    })),
+  ].flat();
+}
+
+type TextSizes = { personCount: number; smallest: number };
+
+type TilePlace = { middle: number; top: number };

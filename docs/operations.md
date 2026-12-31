@@ -438,7 +438,22 @@ iPhone copies the cookies of Safari when the icon is added. After that the app h
 
 ## Export
 
-The window `?export` offers the tree as a GEDCOM 5.5.1 file, which genealogy programs read. The page writes it on the device of the visitor from the same family as the page, so nothing goes to the server. It has the people, facts, notes, hypotheses, and sources, with the text of the documents and without their pictures.
+The window `?export` lists the ways to take the tree. Each one opens in the same window, with a value of its own: `file`, `image`, and `print`. The list is `source/client/export/export-options.ts`, and a new way is one more entry there. A guest sees every entry, and those that are only for the family are closed with a lock. The old address `?share` opens the picture.
+
+The page makes each file on the device of the visitor from the same family as the page, so nothing goes to the server.
+
+### Tree to print
+
+`?export=print` draws the tree of who the page starts from in the model that the person chooses: the nearest ancestors, every ancestor in rings, and the whole family. The person also chooses the paper, from A3 to A1, and receives a PDF with 3 mm to cut off on each side. Whoever is alive appears with the name and no date, because a frame hangs where visitors see it. A probable link is a dashed line, with a legend.
+
+- `source/client/scenes/print-tree/` turns each model into plain shapes. The canvas of the preview and the PDF draw the same shapes, so they never differ.
+- Letters are outlines from `letters.json`, taken from EB Garamond, which has the Open Font License. The print shop needs no font.
+- `print-worker.ts` writes the PDF away from the page.
+- The models and the letters load only when the person asks for them.
+
+### File for other programs
+
+`?export=file` offers a GEDCOM 5.5.1 file, which genealogy programs read. It has the people, facts, notes, hypotheses, and sources, with the text of the documents and without their pictures.
 
 The file never tells a weak fact as a proven one:
 
@@ -447,7 +462,7 @@ The file never tells a weak fact as a proven one:
 - `STAT` of the link to the parents is `proven` with a document and `challenged` when it is probable. Many programs skip that tag, so a note of the person gives the level in words.
 - A hypothesis is a note that says it is open, linked to the people it is about.
 
-Other spellings from `searchNames` go in a note and not as names, because some of them are in no document. Whoever is alive is marked as `confidential`. A guest has neither the item in the menu nor the window.
+Other spellings from `searchNames` go in a note and not as names, because some of them are in no document. Whoever is alive is marked as `confidential`. A guest has no such file.
 
 ## Drive copy
 
@@ -466,7 +481,7 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `archive`, `book`, `calendar`, `dates`, `export`, `failures`, `history`, `notifications`, `timeline`, and `tour`.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `export`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `archive`, `book`, `calendar`, `dates`, `failures`, `history`, `notifications`, `timeline`, and `tour`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
