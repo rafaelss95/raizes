@@ -61,6 +61,11 @@ test('reads a sibling that only the other one lists, by the weaker proof', () =>
   expect(pathLevel('aunt')).toBe(LinkLevel.FAMILY);
 });
 
+test('tells a guest no level of a sibling whose proof is closed', () => {
+  setFamily({ ...familyWith({ aunt: { isDeceased: true } }), isGuest: true });
+  expect(pathLevel('aunt')).toBeNull();
+});
+
 test('starts again when the start person changes', () => {
   showFamily({ father: { proof: Proof.PROBABLE } });
   expect(pathLevel('grandfather')).toBe(LinkLevel.PROBABLE);

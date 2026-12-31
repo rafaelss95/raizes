@@ -75,7 +75,11 @@ function relativesOf(id: string): ReadonlyArray<Relative> {
       level: linkLevel({ childId: id, parentId }),
     })),
     childIds(id).map((childId) => ({ id: childId, level: linkLevel({ childId, parentId: id }) })),
-    siblingIds(id).map((siblingId) => ({ id: siblingId, level: siblingLevel(id, siblingId) })),
+    siblingIds(id).flatMap((siblingId) => {
+      const levels = siblingLevels(id, siblingId);
+      const isHidden = isGuest() && levels.length === 0;
+      return isHidden ? [] : [{ id: siblingId, level: weakestOf(levels) }];
+    }),
   ].flat();
 }
 
@@ -84,17 +88,15 @@ function siblingIds(id: string): ReadonlyArray<string> {
   return [...new Set([listing.map((person) => person.id), siblingsWithoutParents(id)].flat())];
 }
 
-function siblingLevel(oneId: string, otherId: string): LinkLevel {
+function siblingLevels(oneId: string, otherId: string): ReadonlyArray<LinkLevel> {
   const pairs = [
     [findPerson(oneId), otherId],
     [findPerson(otherId), oneId],
   ] as const;
-  return weakestOf(
-    pairs.flatMap(([person, siblingId]) =>
-      person?.siblingProof != null && person.siblings?.includes(siblingId) === true
-        ? [levelOf(person.siblingProof)]
-        : [],
-    ),
+  return pairs.flatMap(([person, siblingId]) =>
+    person?.siblingProof != null && person.siblings?.includes(siblingId) === true
+      ? [levelOf(person.siblingProof)]
+      : [],
   );
 }
 
