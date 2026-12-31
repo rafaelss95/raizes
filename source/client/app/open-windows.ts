@@ -8,6 +8,7 @@ export enum WindowName {
   DOCUMENT = 'document',
   EDIT = 'edit',
   EXPORT = 'export',
+  FAILURES = 'failures',
   FILTERS = 'filters',
   HISTORY = 'history',
   HYPOTHESIS = 'hypothesis',

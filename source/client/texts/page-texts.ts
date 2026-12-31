@@ -68,6 +68,7 @@ export const pageCopy = {
   exportProof:
     'Cada parentesco sai marcado como está no site: confirmado por documento, confirmado pela família ou provável.',
   exportTree: 'Exportar árvore',
+  failures: 'Erros do site',
   familySearch: 'FamilySearch ↗',
   familyView: 'Família',
   fanLegend: 'Pais ainda por provar',
@@ -187,6 +188,8 @@ export const pageCopy = {
   siteName: 'Raízes',
   skip: 'Pular',
   skipReading: 'Pular leitura',
+  startFailureText: 'O site não abriu direito. Tente de novo.',
+  startFailureTitle: 'Algo não funcionou',
   stories: storiesTexts.title,
   subtitle:
     'Arraste para mover, use a roda do mouse ou a pinça para o zoom e toque num cartão para ver detalhes e fontes.',
@@ -204,6 +207,7 @@ export const pageCopy = {
   tree3DHint: 'Arraste para girar. Toque em alguém para voar até lá.',
   treeHint: 'Toque em + para abrir um galho e num cartão para ver a pessoa.',
   treeHistory: 'Histórico da árvore',
+  tryAgain: 'Tentar de novo',
   undo: 'Desfazer',
   view: 'Visualização',
   viewAs: 'Ver como',

@@ -181,6 +181,14 @@ const windowParts = [
     },
     windowName: WindowName.ACCESS,
   },
+  {
+    actions: ['openFailures'],
+    load: async (): Promise<StartPart> => {
+      const { startFailures } = await import('#source/client/site-failures/failures-dialog');
+      return startFailures;
+    },
+    windowName: WindowName.FAILURES,
+  },
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [contextMenu, map, ...windowParts] as const;
 

@@ -13,8 +13,10 @@ import {
   saveAllRead,
   saveRead,
 } from '#source/client/notifications/notifications-client';
+import { screenText } from '#source/client/texts/failures-texts';
 import { notificationTitle } from '#source/client/texts/notifications-texts';
 import { TREE_CHANGE_UPDATE_PREFIX } from '#source/client/tree-changes/changed-family';
+import { NotificationKind } from '#source/infrastructure/wire-format';
 
 const DETAIL_SEPARATOR = ': ';
 const RECENT_TIME_IN_MILLISECONDS = 90_000;
@@ -94,13 +96,18 @@ export function unreadCount(): number {
 
 function fromSuggestion(notification: ServerNotification): ShownNotification {
   const { authorName, createdAt, id, kind, message, subject, suggestionId } = notification;
-  const detail = [subject, message].filter((part) => part.length > 0).join(DETAIL_SEPARATOR);
+  const isFailure = kind === NotificationKind.FAILURE;
+  const detail = [isFailure ? screenText(subject) : subject, message]
+    .filter((part) => part.length > 0)
+    .join(DETAIL_SEPARATOR);
   return {
     createdAt,
     detail,
     id,
     isRead: isRead(id),
-    target: { name: WindowName.SUGGESTIONS, value: suggestionId },
+    target: isFailure
+      ? { name: WindowName.FAILURES, value: '' }
+      : { name: WindowName.SUGGESTIONS, value: suggestionId },
     title: notificationTitle(kind, authorName),
   };
 }

@@ -7,6 +7,7 @@ import { notificationsTexts, readButtonText } from '#source/client/texts/notific
 
 const CHECK_PATH = '<path d="M5 12.500l4.500 4.500L19 7.500"/>';
 const DOCUMENT_PATH = '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>';
+const FAILURE_PATH = '<path d="M12 4l9 16H3zM12 10v4.500M12 17.200v.1"/>';
 const HYPOTHESIS_PATH =
   '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.600 10.800c.6.5 1 1.200 1.100 2.200h5c.1-1 .5-1.700 1.100-2.200A6 6 0 0 0 12 3z"/>';
 const PERSON_PATH =
@@ -17,6 +18,7 @@ const UNREAD_PATH =
   '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3" fill="currentColor"/>';
 const iconPaths = new Map<string, string>([
   [WindowName.DOCUMENT, DOCUMENT_PATH],
+  [WindowName.FAILURES, FAILURE_PATH],
   [WindowName.HYPOTHESIS, HYPOTHESIS_PATH],
   [WindowName.SUGGESTIONS, SUGGESTION_PATH],
 ]);

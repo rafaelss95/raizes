@@ -72,6 +72,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | ---------------------------------- | ------------------ | --------------------------------------------------------- |
 | `DELETE /api/person-photos/<id>`   | That person        | Removes the photo of a person                             |
 | `DELETE /api/sugestoes/<id>`       | Administrator      | Deletes a suggestion, its answers, and its files          |
+| `DELETE /api/site-failures/<id>`   | Owner              | Takes a failure out of the list                           |
 | `GET /api/anexos/<id>`             | Administrator      | Downloads a file sent with a suggestion                   |
 | `GET /api/documents`               | Family             | Sends the reserved documents that the visitor may open    |
 | `GET /api/email-news`              | Signed in          | Says whether the e-mail summary is available and on       |
@@ -80,6 +81,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `GET /api/person-photos/<id>`      | Family             | Sends the photo of a person                               |
 | `GET /api/person-photos`           | Family             | Lists who has a photo, with the version of each one       |
 | `GET /api/research`                | Administrator      | Lists what was found and waits for the tree               |
+| `GET /api/site-failures`           | Owner              | Lists what broke in the site, the latest first            |
 | `GET /api/sugestoes`               | Administrator      | Lists the suggestions, the newest first                   |
 | `GET /api/tree-changes`            | Signed in          | Lists the changes that are in the tree                    |
 | `GET /api/tree-history`            | Administrator      | Lists every change, also the undone ones                  |
@@ -93,6 +95,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `POST /api/notifications/read`     | Signed in          | Marks a notification as read or unread                    |
 | `POST /api/own-suggestions/<id>`   | Signed in, limited | Replies to the question about a suggestion                |
 | `POST /api/research/<question>`    | Administrator      | Stores what was found for a question                      |
+| `POST /api/site-failures`          | Signed in, limited | Reports something that broke in the page                  |
 | `POST /api/sugestoes`              | Signed in, limited | Stores a suggestion, at most 10 in ten minutes            |
 | `POST /api/tree-changes`           | Administrator      | Changes the tree, also from an approved suggestion        |
 | `PUT /api/documents/<id>`          | Owner              | Reserves a document, or opens it to the family            |
@@ -149,6 +152,28 @@ A letter leaves the protection of the sign-in, so it says little:
 - Suggestions, answers, and questions are only counted, without a name or a message.
 
 What each person was told is one key, `email-news-told:<email>`, written after the letter is accepted. If one letter fails, the others still go, and that person gets the same news in the next summary. The Workers Free plan allows 50 outside connections in one run, one for each letter.
+
+## Failures of the site
+
+When something breaks on a device, or in the Worker, the owner finds out without anyone telling them. The window `?failures` lists each failure, and the bell tells about a new one. Nobody else receives either: the Worker refuses them, also to a branch administrator.
+
+The page watches the errors that nothing caught and what `ignoreFailure` receives. A lost connection, a permission that was denied, and a canceled action are not failures. Whoever was using the site sees a short notice with a button that loads the page again at the same address. When the page does not even start, `start-failure.html` covers it. `source/client/page/failure-start.ts` does the same from inside the page when the script itself does not run.
+
+A report has only what helps to fix it:
+
+- the name of the error, and its message only when it starts with words of the browser or of Workers KV that `source/infrastructure/failure-words.ts` lists, because any other message may hold family data
+- up to three places in the built scripts, as file, line, and column
+- the view or the window that was open, without its value, or the start of the API path
+- the commit of the build, from `WORKERS_CI_COMMIT_SHA` or from Git
+- the kind of device and the browser, which the Worker reads from the request, and the time
+
+It has no name, e-mail, typed text, or address of the page. The Worker checks each field again and drops what it does not know, so a forged report cannot store anything else.
+
+Equal failures are one key, `site-failure:<digest>`, with a count, the first time, and the last time. The key goes away 30 days after the last time, or when the owner says it is fixed. If it comes back after that, the bell tells about it again. Workers KV has no transactions, so two reports at the same instant may count as one.
+
+The Workers Free plan allows 1,000 writes in a day, and each report uses two. So the Worker takes at most 10 reports a day from one network address, 20 from itself, and 80 in all, and refuses a report over 2 kB. `site-failure-limit:<day>` keeps those counts for two days, under a digest that changes every day. A page sends each failure once, and at most five. The Worker stores a repeated failure of its own once every ten minutes in each instance.
+
+A request that Cloudflare stops before the Worker answers, such as one over the processor limit, does not enter the list. It is in the metrics of the Worker in Cloudflare.
 
 ## Family dates
 
@@ -337,7 +362,7 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `dates`, `export`, `history`, `notifications`, and `timeline`.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `dates`, `export`, `failures`, `history`, `notifications`, and `timeline`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
@@ -412,7 +437,7 @@ A document whose owner is alive starts reserved, and `isReserved` in the data sa
 
 The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner and to the people cited in the document. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book and the export leave locked documents out.
 
-`access-rules.json`, `document-texts/`, and `email-news.json` hold what the Worker needs for these decisions, and it answers 404 to anyone who asks for them.
+`access-rules.json`, `document-texts/`, `email-news.json`, and `site-version.txt` hold what the Worker needs for these decisions, and it answers 404 to anyone who asks for them.
 
 ### News by branch
 
@@ -428,7 +453,7 @@ The page adds them only after the server says that the person is an administrato
 
 The build writes two pages: `dist/index.html` for the family and `dist/guest/index.html` for guests, which `source/client/guest/guest-family.ts` reduces before anything is written. With changes in the tree, the Worker reduces the changed family in the same way.
 
-The Worker gives a guest only the second page, the scripts, styles, and icons, and the pictures of documents that `source/client/guest/open-documents.ts` lists. Every other file answers 404, and every route of the API but `GET /api/access` answers 403.
+The Worker gives a guest only the second page, the scripts, styles, and icons, and the pictures of documents that `source/client/guest/open-documents.ts` lists. Every other file answers 404, and every route of the API but `GET /api/access` and `POST /api/site-failures` answers 403.
 
 - Someone alive appears with the name and the place in the tree, and nothing else.
 - Nobody appears with a photo, alive or not.

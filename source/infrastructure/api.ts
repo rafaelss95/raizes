@@ -37,6 +37,7 @@ import { markAllNotifications, markNotification } from '#source/infrastructure/r
 import { listResearch, receiveFind } from '#source/infrastructure/research';
 import { successResponse } from '#source/infrastructure/responses';
 import { sendReviewedFile } from '#source/infrastructure/reviewed-files';
+import { handleSiteFailures, receiveFailure } from '#source/infrastructure/site-failures';
 import {
   deleteSuggestion,
   listSuggestions,
@@ -60,6 +61,7 @@ import {
   PERSON_PHOTOS_PATH,
   RECORD_PATH_PATTERN,
   RESEARCH_PATH,
+  SITE_FAILURES_PATH,
   SUGGESTIONS_PATH,
   TREE_CHANGES_PATH,
   TREE_HISTORY_PATH,
@@ -81,6 +83,9 @@ export async function handleApiRequest(
   const route = `${request.method} ${pathname}`;
   if (route === `GET ${ACCESS_PATH}`) {
     await recordVisit(environment, person);
+  }
+  if (route === `POST ${SITE_FAILURES_PATH}`) {
+    return receiveFailure(environment, request);
   }
   if (isGuestKind(kind)) {
     return handleGuest(request, pathname, signedInAt);
@@ -204,6 +209,9 @@ function handleMember(
   }
   if (pathname.startsWith(PERSON_PHOTOS_PATH)) {
     return handlePersonPhotos(environment, request, pathname, email);
+  }
+  if (pathname.startsWith(SITE_FAILURES_PATH)) {
+    return handleSiteFailures(environment, request, pathname, email);
   }
   return handleAdministration(environment, request, pathname, email);
 }

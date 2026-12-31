@@ -9,6 +9,8 @@ export const copy = {
     administratorStays: 'Quem administra o acesso não pode ser removido por aqui.',
     alreadyAllowed: 'Este e-mail já está na lista.',
     changeAccount: 'Entrar com outra conta',
+    failure: 'O site não abriu agora. Espere um pouco e tente de novo.',
+    failureTitle: 'Algo não funcionou',
     goneEmail: 'Este e-mail não está mais na lista.',
     guestRefused: 'O acesso de visitante não permite isso.',
     invalidEmail: 'Escreva um e-mail válido.',

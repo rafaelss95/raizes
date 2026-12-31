@@ -43,6 +43,12 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'failures',
+    (): void => {
+      pageAction('openFailures')();
+    },
+  ],
+  [
     'history',
     (): void => {
       pageAction('openHistory')();

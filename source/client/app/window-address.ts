@@ -15,6 +15,7 @@ const familyWindows = new Set([
   WindowName.CORRECTION,
   WindowName.EDIT,
   WindowName.EXPORT,
+  WindowName.FAILURES,
   WindowName.HISTORY,
   WindowName.HYPOTHESIS,
   WindowName.NOTIFICATIONS,

@@ -20,14 +20,14 @@ const BUTTON_STYLE =
 const FONT_STYLE = 'font-family:Georgia,serif;font-size:17px;line-height:1.5';
 const MAXIMUM_TITLE_COUNT = 6;
 const SMALL_STYLE = 'color:dimgray;font-size:14px';
-const suggestionTexts = {
-  [NotificationKind.ADDED]: addedSuggestionText,
-  [NotificationKind.APPROVED]: approvedSuggestionText,
-  [NotificationKind.QUESTION]: questionText,
-  [NotificationKind.REFUSED]: refusedSuggestionText,
-  [NotificationKind.REPLY]: replyText,
-  [NotificationKind.SUGGESTION]: newSuggestionText,
-} satisfies Record<NotificationKind, (count: number) => string>;
+const suggestionTexts: ReadonlyMap<NotificationKind, (count: number) => string> = new Map([
+  [NotificationKind.ADDED, addedSuggestionText],
+  [NotificationKind.APPROVED, approvedSuggestionText],
+  [NotificationKind.QUESTION, questionText],
+  [NotificationKind.REFUSED, refusedSuggestionText],
+  [NotificationKind.REPLY, replyText],
+  [NotificationKind.SUGGESTION, newSuggestionText],
+]);
 
 export function digestMessage(
   digest: Digest,
@@ -92,9 +92,9 @@ function sectionText({ lines, title }: DigestSection): string {
 }
 
 function suggestionLines(news: ReadonlyArray<StoredNotification>): ReadonlyArray<string> {
-  return Object.values(NotificationKind).flatMap((kind) => {
+  return [...suggestionTexts].flatMap(([kind, countedText]) => {
     const count = news.filter((entry) => entry.kind === kind).length;
-    return count === 0 ? [] : [suggestionTexts[kind](count)];
+    return count === 0 ? [] : [countedText(count)];
   });
 }
 

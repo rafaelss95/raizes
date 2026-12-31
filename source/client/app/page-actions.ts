@@ -44,6 +44,7 @@ export type PageActions = {
   openDocument: (id: string) => void;
   openEdit: (personId: string, suggestion?: FamilySuggestion | null) => void;
   openExport: () => void;
+  openFailures: () => void;
   openHistory: () => void;
   openJourney: () => void;
   openKinship: (id: string | null) => void;

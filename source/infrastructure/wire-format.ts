@@ -1,5 +1,10 @@
 import { copy } from '#source/copy';
 
+export enum FailureOrigin {
+  PAGE = 'page',
+  SERVER = 'server',
+}
+
 export enum KeyPrefix {
   ACCESS = 'acesso:',
   ACCESS_PERSON = 'acesso-pessoa:',
@@ -13,6 +18,8 @@ export enum KeyPrefix {
   PERSON_PHOTO = 'person-photo:',
   RATE = 'rl:',
   RESEARCH_FIND = 'research-find:',
+  SITE_FAILURE = 'site-failure:',
+  SITE_FAILURE_LIMIT = 'site-failure-limit:',
   SUGGESTION = 'sugestao:',
   SUGGESTION_EVENT = 'suggestion-event:',
   TREE_CHANGE = 'tree-change:',
@@ -21,6 +28,7 @@ export enum KeyPrefix {
 export enum NotificationKind {
   ADDED = 'added',
   APPROVED = 'approved',
+  FAILURE = 'failure',
   QUESTION = 'question',
   REFUSED = 'refused',
   REPLY = 'reply',
@@ -78,7 +86,9 @@ export const PHOTO_SIDE_IN_PIXELS = 640;
 export const RECORD_PATH_PATTERN =
   /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
 export const RESEARCH_PATH = '/api/research';
+export const SITE_FAILURES_PATH = '/api/site-failures';
 export const START_ANSWERS_ELEMENT = 'start-answers';
+export const START_SCREEN = 'start';
 export const SUGGESTIONS_PATH = '/api/sugestoes';
 export const TREE_CHANGES_PATH = '/api/tree-changes';
 export const TREE_HISTORY_PATH = '/api/tree-history';
