@@ -35,9 +35,11 @@ import {
 import { emptyFact } from '#source/client/tree-changes/person-facts';
 import { relationOrNull } from '#source/client/tree-changes/read-change';
 import { readFacts, readName } from '#source/client/tree-changes/read-facts';
+import { toldParent } from '#source/client/tree-changes/told-answer';
 import { readFact } from '#source/client/tree-changes/written-facts';
 
 const ADDED_ID_FIELD = 'edit-added-id';
+const blankRelative = { isDeceased: false, name: '', relation: Relation.CHILD };
 const parentRelations = new Set([Relation.FATHER, Relation.MOTHER]);
 const RELATION_FIELD = 'edit-relation';
 const shownFields = [FactField.BIRTH, FactField.DEATH];
@@ -77,16 +79,17 @@ export function relativeFormHtml({ person, suggestion }: EditContext): string {
   const partners = partnerIds(person.id).map((id): Option => [id, personOf(id).name]);
   const [onlyPartner = null] = partners.length === 1 ? partners : [];
   const [onlyPartnerId = ''] = onlyPartner ?? [];
+  const { isDeceased, name, relation: chosen } = toldParent(suggestion) ?? blankRelative;
   const facts = shownFields.map((field) => factFieldsHtml(field, readFact(emptyFact), false));
   return [
     `<input data-element="${ADDED_ID_FIELD}" type="hidden" value="added-${crypto.randomUUID()}" />`,
     selectHtml({
-      chosen: Relation.CHILD,
+      chosen,
       label: treeChangesTexts.relation,
       name: RELATION_FIELD,
       options: openRelations(person).map((relation) => [relation, relationNames[relation]]),
     }),
-    nameHtml(''),
+    nameHtml(name),
     sexFieldHtml(null, relationAttribute(relationsOf.sex)),
     selectHtml({
       attributes: relationAttribute(relationsOf.otherParent),
@@ -100,7 +103,7 @@ export function relativeFormHtml({ person, suggestion }: EditContext): string {
       treeChangesTexts.couple,
       relationAttribute(hasOneParent(person) ? relationsOf.couple : []),
     ),
-    checkboxHtml('edit-deceased', treeChangesTexts.dead),
+    checkboxHtml('edit-deceased', treeChangesTexts.dead, '', isDeceased),
     facts.join(''),
     `<p class="hint">${treeChangesTexts.placeHint}</p>`,
     proofFieldHtml(PARENTAGE_FIELD, treeChangesTexts.parentage, Proof.FAMILY, {

@@ -79,6 +79,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `GET /api/own-suggestions`         | Signed in          | Lists what the visitor sent, with the answers             |
 | `GET /api/person-photos/<id>`      | Family             | Sends the photo of a person                               |
 | `GET /api/person-photos`           | Family             | Lists who has a photo, with the version of each one       |
+| `GET /api/recollections`           | Family             | Lists the questions closed for the visitor                |
 | `GET /api/research`                | Administrator      | Lists what was found and waits for the tree               |
 | `GET /api/sugestoes`               | Administrator      | Lists the suggestions, the newest first                   |
 | `GET /api/tree-changes`            | Signed in          | Lists the changes that are in the tree                    |
@@ -92,6 +93,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `POST /api/notifications/read-all` | Signed in          | Marks the listed notifications as read                    |
 | `POST /api/notifications/read`     | Signed in          | Marks a notification as read or unread                    |
 | `POST /api/own-suggestions/<id>`   | Signed in, limited | Replies to the question about a suggestion                |
+| `POST /api/recollections`          | Family             | Stores that the visitor does not know, or not now         |
 | `POST /api/research/<question>`    | Administrator      | Stores what was found for a question                      |
 | `POST /api/sugestoes`              | Signed in, limited | Stores a suggestion, at most 10 in ten minutes            |
 | `POST /api/tree-changes`           | Administrator      | Changes the tree, also from an approved suggestion        |
@@ -256,6 +258,19 @@ The whole family sees the questions, what is known, and the hypotheses. Only an 
 
 What an administrator finds is a new key, `research-find:<question>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry about that person: whose `subject` is that person, a document that they own, or a hypothesis about them.
 
+## Recollections
+
+The window `?recollection` asks the family what no document tells. `source/client/recollections` reads the tree, with the same gaps as the questions, and picks one question for the person linked to the e-mail. Nobody writes the list, and nothing leaves the page: no message and no e-mail goes out.
+
+- A person is asked about relatives up to three steps away whom they may have known, by the years of both. The own life comes first, then the ancestors of the tree, then the closest people.
+- Nobody is asked while a parent, a child, or a partner died less than a year ago. Nothing is asked about someone who died in the last five years, at a time that may be that recent, or before 18. The cause of a death, an illness, a separation, a parent who was not declared, and a couple with other partners or other children never become a question.
+- A guest and an e-mail without a person get no question. The server refuses the route to a guest.
+- `recollection-pace.ts` holds the pace: a few questions a day, one card over the tree a day, and a week of rest after "not now".
+
+An answer is a common suggestion with the field `lembrancaId`, the kind of question and the people, and closes that question for everyone. When it is refused, the others can be asked again. "I do not know" closes it only for that person, in the key `recollection-reply:<email>:<question>`.
+
+Approving an answer opens the form with the fact, or the parent, filled in, with who told it, and never with the level of a document. When a document already proves another part of the same fact, the level becomes the one of the family, and the source keeps both.
+
 ## Stories
 
 The window `?stories=<branch>` tells each branch in running text. Nobody writes it: `source/client/stories` builds the sentences from the people, dates, places, and occupations of `data/family.json`, so the text changes with the data. The notes of a person do not enter. What is probable, only in a book, or told by the family says so in its sentence, and a part that depends on a link without proof opens with a warning.
@@ -355,7 +370,7 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `dates`, `export`, `history`, `notifications`, and `timeline`.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `dates`, `export`, `history`, `notifications`, `recollection`, and `timeline`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 

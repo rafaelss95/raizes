@@ -17,6 +17,7 @@ const lockingDialogIds = [
   'people-modal',
   'photo-modal',
   'questions-modal',
+  'recollection-modal',
   'search-modal',
   'stories-modal',
   'suggestion-modal',

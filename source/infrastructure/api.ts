@@ -34,6 +34,10 @@ import { listOwnSuggestions, replyToQuestion } from '#source/infrastructure/own-
 import { isOwner } from '#source/infrastructure/owners';
 import { handlePersonPhotos } from '#source/infrastructure/person-photos';
 import { markAllNotifications, markNotification } from '#source/infrastructure/read-notifications';
+import {
+  listRecollectionReplies,
+  receiveRecollectionReply,
+} from '#source/infrastructure/recollections';
 import { listResearch, receiveFind } from '#source/infrastructure/research';
 import { successResponse } from '#source/infrastructure/responses';
 import { sendReviewedFile } from '#source/infrastructure/reviewed-files';
@@ -58,6 +62,7 @@ import {
   NOTIFICATIONS_PATH,
   OWN_SUGGESTIONS_PATH,
   PERSON_PHOTOS_PATH,
+  RECOLLECTIONS_PATH,
   RECORD_PATH_PATTERN,
   RESEARCH_PATH,
   SUGGESTIONS_PATH,
@@ -77,7 +82,7 @@ export async function handleApiRequest(
   pathname: string,
   person: AllowedPerson,
 ): Promise<Response> {
-  const { email, kind, signedInAt } = person;
+  const { kind, signedInAt } = person;
   const route = `${request.method} ${pathname}`;
   if (route === `GET ${ACCESS_PATH}`) {
     await recordVisit(environment, person);
@@ -85,21 +90,7 @@ export async function handleApiRequest(
   if (isGuestKind(kind)) {
     return handleGuest(request, pathname, signedInAt);
   }
-  switch (route) {
-    case `GET ${ACCESS_PATH}`:
-      return showRole(environment, person);
-    case `GET ${DOCUMENTS_PATH}`:
-      return listDocuments(environment, email);
-    case `GET ${TREE_CHANGES_PATH}`:
-      return listTreeChanges(environment, email);
-    case `GET ${UPDATES_PATH}`:
-      return listUpdates(environment, email);
-    case `POST ${ATTACHMENTS_PATH}`:
-      return receiveAttachment(environment, request);
-    case `POST ${SUGGESTIONS_PATH}`:
-      return receiveSuggestion(environment, request, email);
-  }
-  return handleMember(environment, request, pathname, email);
+  return handleMemberRoute(environment, request, pathname, person);
 }
 
 async function administratorFor(
@@ -206,6 +197,34 @@ function handleMember(
     return handlePersonPhotos(environment, request, pathname, email);
   }
   return handleAdministration(environment, request, pathname, email);
+}
+
+function handleMemberRoute(
+  environment: Environment,
+  request: Request,
+  pathname: string,
+  person: AllowedPerson,
+): Promise<Response> {
+  const { email } = person;
+  switch (`${request.method} ${pathname}`) {
+    case `GET ${ACCESS_PATH}`:
+      return showRole(environment, person);
+    case `GET ${DOCUMENTS_PATH}`:
+      return listDocuments(environment, email);
+    case `GET ${RECOLLECTIONS_PATH}`:
+      return listRecollectionReplies(environment, email);
+    case `GET ${TREE_CHANGES_PATH}`:
+      return listTreeChanges(environment, email);
+    case `GET ${UPDATES_PATH}`:
+      return listUpdates(environment, email);
+    case `POST ${ATTACHMENTS_PATH}`:
+      return receiveAttachment(environment, request);
+    case `POST ${RECOLLECTIONS_PATH}`:
+      return receiveRecollectionReply(environment, request, email);
+    case `POST ${SUGGESTIONS_PATH}`:
+      return receiveSuggestion(environment, request, email);
+  }
+  return handleMember(environment, request, pathname, email);
 }
 
 async function handleNotifications(

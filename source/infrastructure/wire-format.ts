@@ -12,6 +12,7 @@ export enum KeyPrefix {
   NOTIFICATION_MARK = 'notification-mark:',
   PERSON_PHOTO = 'person-photo:',
   RATE = 'rl:',
+  RECOLLECTION_REPLY = 'recollection-reply:',
   RESEARCH_FIND = 'research-find:',
   SUGGESTION = 'sugestao:',
   SUGGESTION_EVENT = 'suggestion-event:',
@@ -33,6 +34,12 @@ export enum RateName {
   PERSON_PHOTO = 'person-photo',
   REPLY = 'reply',
   SUGGESTION = 'sugestao',
+}
+
+export enum RecollectionReply {
+  ANSWERED = 'answered',
+  LATER = 'later',
+  UNKNOWN = 'unknown',
 }
 
 export enum SuggestionAction {
@@ -75,6 +82,7 @@ export const NOTIFICATIONS_PATH = '/api/notifications';
 export const OWN_SUGGESTIONS_PATH = '/api/own-suggestions';
 export const PERSON_PHOTOS_PATH = '/api/person-photos';
 export const PHOTO_SIDE_IN_PIXELS = 640;
+export const RECOLLECTIONS_PATH = '/api/recollections';
 export const RECORD_PATH_PATTERN =
   /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
 export const RESEARCH_PATH = '/api/research';
@@ -91,6 +99,9 @@ export const actionTexts = {
 } satisfies Record<SuggestionAction, string>;
 const notificationKinds = new Map<string, NotificationKind>(
   Object.values(NotificationKind).map((kind) => [kind, kind]),
+);
+const recollectionReplies = new Map<string, RecollectionReply>(
+  Object.values(RecollectionReply).map((reply) => [reply, reply]),
 );
 const suggestionActions = new Map<string, SuggestionAction>(
   Object.values(SuggestionAction).map((action) => [action, action]),
@@ -126,6 +137,7 @@ export const wireFields = {
   name: 'nome',
   personId: 'pessoaId',
   personName: 'pessoaNome',
+  recollectionId: 'lembrancaId',
   senderEmail: 'remetente',
   size: 'tamanho',
   status: 'status',
@@ -136,6 +148,10 @@ export const wireFields = {
 
 export function notificationKindOrNull(text: string): NotificationKind | null {
   return notificationKinds.get(text) ?? null;
+}
+
+export function recollectionReplyOrNull(text: string): RecollectionReply | null {
+  return recollectionReplies.get(text) ?? null;
 }
 
 export function suggestionActionOrNull(text: string): SuggestionAction | null {

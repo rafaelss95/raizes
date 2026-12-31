@@ -11,6 +11,7 @@ const formDialogIds = [
   'edit-modal',
   'hypothesis-modal',
   'questions-modal',
+  'recollection-modal',
   'search-modal',
   'suggestion-modal',
   'suggestions-modal',

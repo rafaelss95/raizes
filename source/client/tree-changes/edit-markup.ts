@@ -3,7 +3,7 @@ import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { family } from '#source/client/family/family-store';
 import { comparePeople } from '#source/client/family/people-list';
 import { escapedHtml } from '#source/client/page/dom';
-import { BACK_ICON } from '#source/client/suggestions/suggestions-markup';
+import { askedHtml, BACK_ICON } from '#source/client/suggestions/suggestions-markup';
 import { shortPlaceText } from '#source/client/texts/place-texts';
 import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
@@ -94,5 +94,5 @@ function suggestionHtml(suggestion: FamilySuggestion | null): string {
     files.length === 0 ? '' : `<p class="hint">${treeChangesTexts.attachmentsStay}</p>`;
   return suggestion == null
     ? ''
-    : `<div class="edit-suggestion"><b>${escapedHtml(suggestion.authorName)}</b><p>${escapedHtml(suggestion.message)}</p>${attachments}</div>`;
+    : `<div class="edit-suggestion"><b>${escapedHtml(suggestion.authorName)}</b>${askedHtml(suggestion)}<p>${escapedHtml(suggestion.message)}</p>${attachments}</div>`;
 }

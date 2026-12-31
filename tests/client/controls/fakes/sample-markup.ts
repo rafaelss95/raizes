@@ -26,6 +26,7 @@ export const SAMPLE_MARKUP = `
     <button class="menu-item" data-opens="kinship"></button>
     <button class="menu-item" data-opens="opening"></button>
     <button class="menu-item" data-opens="questions"></button>
+    <button class="menu-item" data-opens="recollection"></button>
     <button class="menu-item" data-opens="share"></button>
     <button class="menu-item" data-opens="start"></button>
     <button class="menu-item" data-element="sent-suggestions" data-opens="suggestions"><span></span></button>
@@ -177,6 +178,11 @@ export const SAMPLE_MARKUP = `
   <div data-element="questions-tabs"></div>
   <div data-element="questions-body" class="dialog-body"></div>
   <div data-element="questions-foot"></div>
+</div>
+<aside data-element="recollection-card" hidden></aside>
+<div data-element="recollection-modal" class="suggestion-modal" hidden>
+  <button data-element="recollection-close" data-dismiss></button>
+  <div data-element="recollection-body" class="dialog-body"></div>
 </div>
 <div data-element="book-modal" class="suggestion-modal" hidden>
   <button data-element="book-close" data-dismiss></button>

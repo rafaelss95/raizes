@@ -352,3 +352,27 @@ test('chooses a godparent of the tree, and writes the name of another', async ()
   await send();
   expect(findPerson('grandfather')?.godparents).toStrictEqual([{ name: 'Rui Porto' }]);
 });
+
+test('puts the answer to a question in its place, with who told it', async () => {
+  await approve({
+    lembrancaId: 'wedding:father+mother',
+    mensagem: '1968',
+    pessoaId: 'grandfather',
+    pessoaNome: 'Asked',
+    tipo: 'pessoa',
+  });
+  expect(controlOf('edit-body').textContent).toContain('Asked');
+  expect(controlOf('edit-marriage-date').value).toBe('1968');
+  expect(controlOf('edit-marriage-proof').value).toBe(Proof.FAMILY);
+});
+
+test('opens a parent that someone remembered as a new relative', async () => {
+  await approve({
+    lembrancaId: 'parents:grandfather',
+    mensagem: 'Pai: Ivo Lago',
+    pessoaId: 'grandfather',
+    tipo: 'pessoa',
+  });
+  expect(controlOf('edit-name').value).toBe('Ivo Lago');
+  expect(controlOf('edit-relation').value).toBe('father');
+});

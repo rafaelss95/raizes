@@ -5,6 +5,13 @@
   padding-top: var(--space-12);
 }
 
+.suggestion-asked {
+  color: var(--text-soft);
+  font-size: var(--font-size-15);
+  line-height: var(--line-height-1-4);
+  padding-top: var(--space-12);
+}
+
 .suggestion-author {
   align-items: center;
   display: flex;

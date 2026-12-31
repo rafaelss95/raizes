@@ -86,6 +86,15 @@ const windowParts = [
     windowName: WindowName.QUESTIONS,
   },
   {
+    actions: ['offerRecollection', 'openRecollection'],
+    load: async (): Promise<StartPart> => {
+      const { startRecollections } =
+        await import('#source/client/recollections/recollection-window');
+      return startRecollections;
+    },
+    windowName: WindowName.RECOLLECTION,
+  },
+  {
     actions: ['openTimeline'],
     load: async (): Promise<StartPart> => {
       const { startTimeline } = await import('#source/client/scenes/timeline/timeline');

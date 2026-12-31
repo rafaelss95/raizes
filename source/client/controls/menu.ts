@@ -81,6 +81,12 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'recollection',
+    (): void => {
+      pageAction('openRecollection')();
+    },
+  ],
+  [
     'share',
     (): void => {
       pageAction('openShare')();
