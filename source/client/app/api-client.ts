@@ -1,4 +1,5 @@
 import type { JsonRecord } from '#source/infrastructure/json-values';
+import { takeStartAnswer } from '#source/client/app/start-answers';
 import { apiTexts } from '#source/client/texts/api-texts';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
@@ -12,6 +13,10 @@ export function watchSession(listener: () => void): void {
 }
 
 export async function callApi(path: string, options: RequestInit = {}): Promise<ApiAnswer> {
+  const known = options.method == null ? takeStartAnswer(path) : null;
+  if (known != null) {
+    return { body: known, failure: null, isRefused: false };
+  }
   try {
     const response = await fetch(path, { ...options, redirect: 'manual' });
     if (response.type === 'opaqueredirect') {

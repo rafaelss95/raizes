@@ -42,6 +42,7 @@ import {
 } from '#source/infrastructure/tree-changes';
 import { recordVisit } from '#source/infrastructure/visits';
 import {
+  ACCESS_PATH,
   ATTACHMENTS_PATH,
   EMAIL_NEWS_PATH,
   NOTIFICATIONS_PATH,
@@ -55,7 +56,6 @@ import {
 } from '#source/infrastructure/wire-format';
 
 export const ACCESS_EMAILS_PATH = '/api/access-emails';
-const ACCESS_PATH = '/api/access';
 const EMAIL_NEWS_TEST_PATH = `${EMAIL_NEWS_PATH}/test`;
 const READ_PATH = `${NOTIFICATIONS_PATH}/read`;
 const READ_ALL_PATH = `${NOTIFICATIONS_PATH}/read-all`;

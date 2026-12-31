@@ -3,8 +3,8 @@ import { callApi, jsonOptions, textOrNull } from '#source/client/app/api-client'
 import { accessTexts } from '#source/client/texts/access-texts';
 import { AccessKind, accessKindOrNull } from '#source/infrastructure/access-kind';
 import { valueAt } from '#source/infrastructure/json-values';
+import { ACCESS_PATH } from '#source/infrastructure/wire-format';
 
-const ACCESS_PATH = '/api/access';
 const EMAILS_PATH = '/api/access-emails';
 const VISITOR_WAIT_IN_MILLISECONDS = 4000;
 
