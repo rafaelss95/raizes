@@ -53,6 +53,19 @@ The build fails, and leaves no `dist` behind, in these cases:
 
 Siblings without a date of birth keep the order of the list of people. `source/checks/computed-field-rules.ts` refuses a file that writes a computed field.
 
+### What each document says
+
+`record` of a document in `data/family.json` keeps what the paper says, read once. `source/client/family/document-record.ts` has the fields:
+
+- `facts`: what happened, with the date and the place.
+- `people`: everyone the paper cites, with the role, the name as written, and the age, occupation, birthplace, residence, and marital status when the paper says them. `of` is the `id` of the cited person that the role is about: the father of the groom has the `id` of the groom.
+- `places`: the lines of the transcription that say it.
+- `unread`: what the paper has and nobody could read. Never fill it in.
+
+`match` is not on the paper. It says who we concluded the person is in the tree. A probable match needs a `reason`. Leave `match` out when nobody knows.
+
+`source/checks/document-record-rules.ts` refuses a name that is not on its lines, and people, places, or roles that do not exist. Guests do not receive `record`.
+
 ### Parts that load later
 
 The first screen loads the tree, the person panel, the search, the filters, the menu, the lists of the header, and the notifications. Every other window, the map, and the menu of the long press are in `source/client/app/page-parts.ts`. Each one is a separate script. The page loads them one after the other, in the background, right after the first screen. A guest skips the windows of the family.
