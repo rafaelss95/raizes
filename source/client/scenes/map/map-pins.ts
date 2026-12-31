@@ -142,7 +142,8 @@ function newPin(key: string): HTMLButtonElement {
   pin.classList.add('map-pin');
   pin.setAttribute('type', 'button');
   pin.dataset.group = key;
-  pin.innerHTML = '<span class="map-pin-count"></span><span class="map-pin-name"></span>';
+  pin.innerHTML =
+    '<span class="map-pin-count" data-part="map-pin-count"></span><span class="map-pin-name" data-part="map-pin-name"></span>';
   pins.set(key, pin);
   return pin;
 }

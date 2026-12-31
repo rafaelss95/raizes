@@ -54,7 +54,8 @@
 }
 
 .archive-tools p {
-  flex: 0 0 100%;
+  align-self: center;
+  flex: 1 0 60%;
 }
 
 .archive-tools:not([hidden]) {

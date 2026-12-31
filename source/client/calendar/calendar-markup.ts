@@ -13,7 +13,9 @@ const PROTOCOL_PATTERN = /^https?:/u;
 const deviceOrder = [CalendarDevice.IPHONE, CalendarDevice.ANDROID, CalendarDevice.COMPUTER];
 
 export function calendarHtml(device: CalendarDevice, address: string): string {
-  const steps = calendarSteps[device].map((step) => `<li>${escapedHtml(step)}</li>`).join('');
+  const steps = calendarSteps[device]
+    .map((step) => `<li class="calendar-step">${escapedHtml(step)}</li>`)
+    .join('');
   const notes = calendarTexts.notes.map((note) => `<li>${note}</li>`).join('');
   return `<ol class="calendar-steps">${steps}</ol><div class="calendar-actions">${actionsHtml(device, address)}</div><ul class="calendar-notes">${notes}</ul>`;
 }

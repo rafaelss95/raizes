@@ -1,19 +1,17 @@
-import type { FamilyDocument, Person } from '#source/client/family/family-types';
+import type { Person } from '#source/client/family/family-types';
 import type { BookPress } from '#source/client/scenes/book/book-press';
 import type { SamplePage } from '#source/client/scenes/book/sample-page';
 import { family, personOf } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
 import { firstName } from '#source/client/family/names';
 import { readableDocuments } from '#source/client/family/readable-documents';
 import { ancestorDepths } from '#source/client/family/relatives';
-import { proofText } from '#source/client/panel/facts';
 import { bookPage } from '#source/client/scenes/book-film/book-volume';
 import { coverSheet } from '#source/client/scenes/book-film/cover-sheet';
 import { writeBranches } from '#source/client/scenes/book/book-branches';
 import { writeColumns } from '#source/client/scenes/book/book-columns';
-import { bookPeople, originalText, plainLine } from '#source/client/scenes/book/book-content';
-import { bookProofColor, bookYears } from '#source/client/scenes/book/book-people';
-import { writeSheet } from '#source/client/scenes/book/book-sheets';
+import { bookPeople } from '#source/client/scenes/book/book-content';
+import { writeLegend } from '#source/client/scenes/book/book-legend';
+import { bookYears } from '#source/client/scenes/book/book-people';
 import { writeStories } from '#source/client/scenes/book/book-stories';
 import { writeBookFan, writeBookTree } from '#source/client/scenes/book/book-tree';
 import {
@@ -26,8 +24,9 @@ import {
   textStyles,
 } from '#source/client/scenes/book/book-types';
 import { BookWriter } from '#source/client/scenes/book/book-writer';
+import { writeDocument } from '#source/client/scenes/book/document-pages';
 import { createdPdfPress } from '#source/client/scenes/book/pdf-press';
-import { writePerson, writeText } from '#source/client/scenes/book/person-pages';
+import { writePerson } from '#source/client/scenes/book/person-pages';
 import { createdSamplePress } from '#source/client/scenes/book/sample-press';
 import {
   bookIntroduction,
@@ -41,7 +40,6 @@ import { storiesTexts } from '#source/client/texts/stories-texts';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { generationLevels } from '#source/client/views/generation-levels';
 
-const legendProofs = [Proof.CERTIFICATE, Proof.INDEXED, Proof.FAMILY] as const;
 const shares = {
   documents: 0.3,
   finish: 0.95,
@@ -179,33 +177,6 @@ async function writeCover({ rootId, writer }: Book): Promise<void> {
   await writer.picture({ draw, scale: 3 }, { height, width, x: 0, y: 0 });
 }
 
-async function writeDocument(book: Book, familyDocument: FamilyDocument): Promise<void> {
-  const { missingSheets, writer } = book;
-  const { isClue, modernText, ownerIds, people, sheets, title } = familyDocument;
-  const mentionPeople = (): void => {
-    for (const id of new Set([ownerIds.slice(0, 1), people].flat())) {
-      writer.mention(id);
-    }
-  };
-  for (const { file } of sheets) {
-    const isShown = await writeSheet(writer, file, familyDocument);
-    if (!isShown) {
-      missingSheets.push(file);
-    }
-    mentionPeople();
-  }
-  writer.startPage();
-  if (sheets.length === 0) {
-    mentionPeople();
-  }
-  writer.write(title, { ...textStyles.heading, lineHeight: 26, size: 20 });
-  if (isClue === true) {
-    writer.write(bookTexts.clue, textStyles.caption);
-  }
-  writeText(writer, bookTexts.documentOriginal, [plainLine(originalText(familyDocument))]);
-  writeText(writer, bookTexts.documentSummary, [plainLine(modernText)]);
-}
-
 async function writeDocuments(book: Book, showProgress: ShowProgress): Promise<void> {
   const documents = readableDocuments();
   for (const [index, familyDocument] of documents.entries()) {
@@ -215,7 +186,8 @@ async function writeDocuments(book: Book, showProgress: ShowProgress): Promise<v
     const written = index / documents.length;
     const share = shares.documents + (shares.index - shares.documents) * written;
     await showProgress(share, documentPhrase(written));
-    await writeDocument(book, familyDocument);
+    const missing = await writeDocument(book.writer, familyDocument);
+    book.missingSheets.push(...missing);
   }
 }
 
@@ -276,15 +248,7 @@ function writeIntroduction({ writer }: Book): number {
   writer.write(bookIntroduction(bookPeople().length), textStyles.body);
   writer.skip(6);
   writer.write(viewCopy.joined(family().surnames), textStyles.caption);
-  writer.skip(14);
-  writer.write(bookTexts.legend, textStyles.section);
-  for (const proof of legendProofs) {
-    writer.circle(pageSize.side + 4, writer.top + 8, 3, { fill: bookProofColor(proof) });
-    writer.write(proofText(proof), textStyles.body, {
-      width: CONTENT_WIDTH_IN_POINTS - 16,
-      x: pageSize.side + 16,
-    });
-  }
+  writeLegend(writer);
   writer.skip(14);
   const today = new Date().toLocaleDateString(SITE_LANGUAGE, { dateStyle: 'long' });
   writer.write(createdOnText(today), textStyles.caption);

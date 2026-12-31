@@ -1,12 +1,4 @@
-.switch-choice {
-  align-items: center;
-  cursor: pointer;
-  display: flex;
-  gap: var(--space-12);
-  min-height: 2.75rem;
-}
-
-.switch-choice input {
+.switch {
   appearance: none;
   background-color: var(--switch-background, var(--border));
   border-radius: var(--radius-pill);
@@ -20,7 +12,36 @@
   }
 }
 
-.switch-choice input::before {
+.switch-choice {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: var(--space-12);
+  min-height: 2.75rem;
+}
+
+.switch-choice:active {
+  opacity: 0.7;
+}
+
+.switch-hint {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-1-35);
+}
+
+.switch-text {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.switch-title {
+  font-size: var(--font-size-15);
+  font-weight: 600;
+  line-height: var(--line-height-1-35);
+}
+
+.switch::before {
   background-color: var(--surface);
   border-radius: 50%;
   content: '';
@@ -34,33 +55,12 @@
   }
 }
 
-.switch-choice input:checked {
+.switch:checked {
   --switch-background: var(--accent);
   --switch-offset: 1.125rem;
 }
 
-.switch-choice input:focus-visible {
+.switch:focus-visible {
   outline: 0.125rem solid var(--accent);
   outline-offset: 0.125rem;
-}
-
-.switch-choice:active {
-  opacity: 0.7;
-}
-
-.switch-text {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.switch-text b {
-  font-size: var(--font-size-15);
-  font-weight: 600;
-  line-height: var(--line-height-1-35);
-}
-
-.switch-text small {
-  color: var(--text-soft);
-  font-size: var(--font-size-13);
-  line-height: var(--line-height-1-35);
 }

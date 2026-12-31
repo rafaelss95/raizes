@@ -36,7 +36,7 @@ export function timelineTreeHtml(width: number, ground: number, inks: InkPalette
     y: ground - 34 * scale,
   });
   const roots = groundRoots.map((root) => groundRootHtml(root, { ground, middle, scale }));
-  return `${LEAF_SYMBOL}<g class="timeline-canopy"><g fill="${inks.limb}" class="wood">${trunkHtml(middle, ground, scale)}${limbs.join('')}${roots.join('')}</g>${leaves.join('')}</g>`;
+  return `${LEAF_SYMBOL}<g class="timeline-canopy"><g fill="${inks.limb}" class="wood" data-part="wood">${trunkHtml(middle, ground, scale)}${limbs.join('')}${roots.join('')}</g>${leaves.join('')}</g>`;
 }
 
 function foliageHtml({ inks, middle, scale }: Canopy, limb: GrowingLimb, end: Point): string {

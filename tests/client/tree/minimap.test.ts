@@ -3,7 +3,7 @@ import { currentCanopy } from '#source/client/tree/canopy-store';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { fitAll, showView } from '#source/client/tree/viewport';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
-import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
+import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { placeAt } from '#tests/client/scenes/fakes/place';
 import { wideFamily } from '#tests/support/wide-family';
 
@@ -34,8 +34,8 @@ beforeEach(() => {
 });
 
 test('draws a mark for each person', () => {
-  expect(controlsMatching('[data-element="minimap-tree"] rect')).toHaveLength(
-    personIdsIn('[data-element="world"] .card').length,
+  expect(controlsLike({ inside: 'minimap-tree', tag: 'rect' })).toHaveLength(
+    personIdsIn({ inside: 'world', part: 'card' }).length,
   );
 });
 

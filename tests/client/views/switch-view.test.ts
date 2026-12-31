@@ -5,14 +5,11 @@ import { selectPerson } from '#source/client/panel/person-panel';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { storedView, switchView } from '#source/client/views/switch-view';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
-import {
-  controlMatching,
-  controlOf,
-  controlsMatching,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 
 function pressedView(): ReadonlyArray<string | undefined> {
-  return controlsMatching('[data-element="views"] [aria-pressed="true"]').map(
+  return controlsLike({ attributes: { 'aria-pressed': 'true' }, inside: 'views' }).map(
     ({ dataset }) => dataset.view,
   );
 }
@@ -24,7 +21,7 @@ test.each([
   { isReading: true, view: ViewId.GENERATIONS },
 ])('changes to the view $view and remembers it', ({ isReading, view }) => {
   const { history } = openWholePage();
-  controlMatching(`[data-element="views"] [data-view="${view}"]`).fire('click');
+  controlLike({ data: { view }, inside: 'views' }).fire('click');
   expect(pressedView()).toStrictEqual([view]);
   expect(controlOf('reading-pane').hidden).toBe(!isReading);
   expect(controlOf('viewport').hidden).toBe(isReading);
@@ -55,24 +52,28 @@ test('takes the open person to the next view and closes the panel', () => {
   switchView(ViewId.FAMILY);
   expect(viewState.selectedId).toBeNull();
   expect(controlOf('person-panel').hidden).toBe(true);
-  expect(controlMatching('[data-element="reading-pane"] h2').textContent).toBe('Gil Lago Filho');
+  expect(controlLike({ inside: 'reading-pane', role: 'heading' }).textContent).toBe(
+    'Gil Lago Filho',
+  );
   switchView(ViewId.GENERATIONS);
-  expect(controlsMatching('[data-element="reading-pane"] .generation').length).toBeGreaterThan(1);
+  expect(
+    controlsLike({ data: { level: anyValue }, inside: 'reading-pane' }).length,
+  ).toBeGreaterThan(1);
 });
 
 test('grows the tree to the person in focus in the family', () => {
   openWholePage({ search: '?view=family&person=half' });
   switchView(ViewId.CANOPY);
-  expect(personIdsIn('[data-element="world"] .card')).toContain('half');
+  expect(personIdsIn({ inside: 'world', part: 'card' })).toContain('half');
 });
 
 test('answers each kind of link of the reading views', () => {
   openWholePage({ search: '?view=family' });
-  controlMatching('[data-element="reading-pane"] [data-focus="mother"]').fire('click');
+  controlLike({ data: { focus: 'mother' }, inside: 'reading-pane' }).fire('click');
   expect(viewState.focusedId).toBe('mother');
-  controlMatching('[data-element="reading-pane"] [data-suggest="mother"]').fire('click');
+  controlLike({ data: { suggest: 'mother' }, inside: 'reading-pane' }).fire('click');
   expect(controlOf('suggestion-person').value).toBe('mother');
-  controlMatching('[data-element="reading-pane"] [data-person-row="mother"]').fire('click');
+  controlLike({ data: { personRow: 'mother' }, inside: 'reading-pane' }).fire('click');
   expect(viewState.selectedId).toBe('mother');
   controlOf('reading-pane').click();
   expect(viewState.selectedId).toBe('mother');

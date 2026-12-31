@@ -3,13 +3,14 @@ import { showWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { formCopy, hypothesisCopy } from '#source/client/texts/forms-texts';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { sentBody, stubApi } from '#tests/client/forms/fakes/stubbed-api';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
@@ -26,7 +27,7 @@ function chooseCorrection(): void {
 }
 
 function openRow(id: string): void {
-  controlMatching(`[data-hypothesis-id="${id}"]`).fire('click');
+  controlLike({ data: { hypothesisId: id } }).fire('click');
 }
 
 async function send(): Promise<void> {
@@ -47,7 +48,7 @@ test('opens the review of a hypothesis from its row', () => {
 });
 
 test('makes a button of the title of each hypothesis', () => {
-  const buttons = controlsMatching('.hypothesis-button');
+  const buttons = controlsLike({ data: { hypothesisId: anyValue } });
   expect(buttons).toHaveLength(HYPOTHESIS_COUNT);
   buttons.at(1)?.fire('click');
   expect(controlOf('hypothesis-name').textContent).toBe('Born in 1930');
@@ -55,9 +56,9 @@ test('makes a button of the title of each hypothesis', () => {
 });
 
 test('leaves the links of a row alone', () => {
-  controlMatching('.hypothesis .link').fire('click');
+  controlLike({ inside: { part: 'hypothesis' }, role: 'link' }).fire('click');
   expect(controlOf('hypothesis-modal').hidden).toBe(true);
-  controlMatching('.hypothesis .badge').fire('click');
+  controlLike({ inside: { part: 'hypothesis' }, part: 'badge' }).fire('click');
   expect(controlOf('hypothesis-modal').hidden).toBe(false);
 });
 
@@ -108,7 +109,7 @@ test('closes with Escape back to the list and to its button', () => {
   pressPageKey('Escape');
   expect(controlOf('hypothesis-modal').hidden).toBe(true);
   expect(controlOf('questions-modal').hidden).toBe(false);
-  expect(FakeElement.focused).toBe(controlsMatching('.hypothesis-button').at(0));
+  expect(FakeElement.focused).toBe(controlsLike({ data: { hypothesisId: anyValue } }).at(0));
 });
 
 test('leaves alone another review that opened while the last one is sent', async () => {

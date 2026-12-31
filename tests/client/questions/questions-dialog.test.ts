@@ -16,11 +16,13 @@ import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
+  press,
   showControlsPage,
 } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { memoryStore } from '#tests/support/memory-store';
 import { questionFamily } from '#tests/support/question-family';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
@@ -55,10 +57,6 @@ function chooseFiles(...files: ReadonlyArray<File>): void {
   field.fire('change');
 }
 
-function press(selector: string): void {
-  controlMatching(selector).fire('click');
-}
-
 async function send(note: string): Promise<void> {
   controlOf('find-note').value = note;
   controlOf('find-form').requestSubmit();
@@ -71,16 +69,16 @@ beforeEach(() => {
 
 test('shows the questions to the family without what is private', async () => {
   await openAs(RELATIVE_EMAIL);
-  expect(controlsMatching('[data-question-id]')).toHaveLength(QUESTION_COUNT);
-  expect(controlsMatching('[data-tab]')).toHaveLength(0);
+  expect(controlsLike({ data: { questionId: anyValue } })).toHaveLength(QUESTION_COUNT);
+  expect(controlsLike({ data: { tab: anyValue } })).toHaveLength(0);
   expect(bodyText()).toContain(sectionTexts.parents);
-  press('[data-question-id="grandfather"]');
+  press({ data: { questionId: 'grandfather' } });
   expect(bodyText()).toContain('Was he a baker?');
   expect(bodyText()).toContain(questionsTexts.whereHint);
   expect(bodyText()).not.toContain(questionsTexts.agentTitle);
-  expect(controlsMatching('[data-found]')).toHaveLength(0);
-  press('[data-back]');
-  press('[data-question-id="cousin"]');
+  expect(controlsLike({ data: { found: anyValue } })).toHaveLength(0);
+  press({ data: { back: anyValue } });
+  press({ data: { questionId: 'cousin' } });
   expect(bodyText()).toContain(questionsTexts.withoutClue);
 });
 
@@ -93,16 +91,16 @@ test('shows where the search stopped above the places it works out', async () =>
 
 test('shows how far the proof goes and comes back from a line that stops', async () => {
   await openAs(RELATIVE_EMAIL);
-  press('[data-proof]');
+  press({ data: { proof: anyValue } });
   expect(openWindows().get(WindowName.QUESTIONS)).toBe(PROOF_VALUE);
   expect(bodyText()).toContain(ancestorProofTexts.stops);
   expect(controlOf('questions-head').textContent).toContain(questionsTexts.title);
-  press('[data-question-id="elder"]');
+  press({ data: { questionId: 'elder' } });
   expect(controlOf('questions-head').textContent).toContain(ancestorProofTexts.title);
-  press('[data-back]');
+  press({ data: { back: anyValue } });
   expect(bodyText()).toContain(ancestorProofTexts.stops);
-  press('[data-back]');
-  expect(controlsMatching('[data-question-id]')).toHaveLength(QUESTION_COUNT);
+  press({ data: { back: anyValue } });
+  expect(controlsLike({ data: { questionId: anyValue } })).toHaveLength(QUESTION_COUNT);
 });
 
 test('opens the proof from the address and the sheet of someone alive from it', async () => {
@@ -110,8 +108,8 @@ test('opens the proof from the address and the sheet of someone alive from it', 
   await openAs(ADMINISTRATOR_EMAIL, PROOF_VALUE);
   registerPageActions({ openPerson });
   expect(bodyText()).toContain(ancestorProofTexts.stops);
-  expect(controlsMatching('[data-tab]')).toHaveLength(0);
-  press('[data-person-id="mother"]');
+  expect(controlsLike({ data: { tab: anyValue } })).toHaveLength(0);
+  press({ data: { personId: 'mother' } });
   expect(openPerson).toHaveBeenCalledWith('mother');
   expect(controlOf('questions-modal').hidden).toBe(true);
 });
@@ -121,8 +119,8 @@ test('gives a guest nothing to review', async () => {
     family: { ...questionFamily(), isGuest: true },
   });
   expect(bodyText()).toContain('Was he a baker?');
-  expect(controlsMatching('.hypothesis-button')).toHaveLength(0);
-  expect(controlsMatching('[data-copy]')).toHaveLength(0);
+  expect(controlsLike({ data: { hypothesisId: anyValue } })).toHaveLength(0);
+  expect(controlsLike({ data: { copy: anyValue } })).toHaveLength(0);
 });
 
 test('says to a guest that the proof covers only who has died', async () => {
@@ -131,7 +129,7 @@ test('says to a guest that the proof covers only who has died', async () => {
   });
   expect(bodyText()).toContain(ancestorProofTexts.reserved);
   expect(bodyText()).toContain('Entre os falecidos');
-  expect(controlsMatching('[data-person-id]')).toHaveLength(0);
+  expect(controlsLike({ data: { personId: anyValue } })).toHaveLength(0);
 });
 
 test('asks again who the reader is after a failure', async () => {
@@ -142,11 +140,11 @@ test('asks again who the reader is after a failure', async () => {
   await settledAnswers();
   pageAction('openQuestions')();
   await settledAnswers();
-  expect(controlsMatching('[data-tab]')).toHaveLength(0);
+  expect(controlsLike({ data: { tab: anyValue } })).toHaveLength(0);
   serveWorker(ADMINISTRATOR_EMAIL);
   pageAction('openQuestions')();
   await settledAnswers();
-  expect(controlsMatching('[data-tab]')).not.toHaveLength(0);
+  expect(controlsLike({ data: { tab: anyValue } })).not.toHaveLength(0);
 });
 
 test('keeps the role when an older question about it fails late', async () => {
@@ -161,7 +159,7 @@ test('keeps the role when an older question about it fails late', async () => {
   late.reject(new TypeError('The network is down.'));
   await settledAnswers();
   pageAction('openQuestions')();
-  expect(controlsMatching('[data-tab]')).not.toHaveLength(0);
+  expect(controlsLike({ data: { tab: anyValue } })).not.toHaveLength(0);
 });
 
 test('says when nothing is missing', async () => {
@@ -177,11 +175,11 @@ test('says when nothing is missing', async () => {
 
 test('stays closed after the close button, in the list and in a question', async () => {
   await openAs(ADMINISTRATOR_EMAIL);
-  press('[data-element="questions-close"]');
+  press({ data: { element: 'questions-close' } });
   await settledAnswers();
   expect(controlOf('questions-modal').hidden).toBe(true);
   pageAction('openQuestions')('grandfather');
-  press('[data-element="questions-close"]');
+  press({ data: { element: 'questions-close' } });
   await settledAnswers();
   expect(controlOf('questions-modal').hidden).toBe(true);
 });
@@ -191,12 +189,12 @@ test('copies the prompt, or selects it when the browser refuses', async () => {
   vi.stubGlobal('getSelection', () => ({ selectAllChildren }));
   copyText.mockResolvedValueOnce();
   await openAs(ADMINISTRATOR_EMAIL, 'grandfather');
-  press('[data-copy]');
+  press({ data: { copy: anyValue } });
   await settledAnswers();
   expect(copyText).toHaveBeenCalledWith(controlOf('agent-prompt').textContent);
   expect(showToast).toHaveBeenLastCalledWith(questionsTexts.copied);
   copyText.mockRejectedValueOnce(new DOMException('refused'));
-  press('[data-copy]');
+  press({ data: { copy: anyValue } });
   await settledAnswers();
   expect(selectAllChildren).toHaveBeenCalledWith(controlOf('agent-prompt'));
   expect(showToast).toHaveBeenLastCalledWith(questionsTexts.copyFailed);
@@ -204,11 +202,11 @@ test('copies the prompt, or selects it when the browser refuses', async () => {
 
 test('sends what was found and shows it as waiting', async () => {
   await openAs(ADMINISTRATOR_EMAIL);
-  press(`[data-tab="${QuestionTab.WAITING}"]`);
+  press({ data: { tab: QuestionTab.WAITING } });
   expect(bodyText()).toContain(questionsTexts.emptyWaiting);
-  press(`[data-element="questions-body"] [data-tab="${QuestionTab.OPEN}"]`);
-  press('[data-question-id="grandfather"]');
-  press('[data-found]');
+  press({ data: { tab: QuestionTab.OPEN }, inside: 'questions-body' });
+  press({ data: { questionId: 'grandfather' } });
+  press({ data: { found: anyValue } });
   await send('');
   expect(controlOf('find-hint').textContent).toBe(questionsTexts.findMissing);
   chooseFiles(new File(['text'], 'notes.txt', { type: 'text/plain' }));
@@ -219,9 +217,9 @@ test('sends what was found and shows it as waiting', async () => {
   expect(showToast).toHaveBeenLastCalledWith(questionsTexts.sent);
   expect(bodyText()).toContain('book 7');
   expect(bodyText()).toContain('paper.pdf');
-  press('[data-back]');
-  press(`[data-tab="${QuestionTab.WAITING}"]`);
-  expect(controlsMatching('[data-question-id]')).toHaveLength(1);
+  press({ data: { back: anyValue } });
+  press({ data: { tab: QuestionTab.WAITING } });
+  expect(controlsLike({ data: { questionId: anyValue } })).toHaveLength(1);
   expect(bodyText()).toContain(questionsTexts.waitingCheck);
 });
 
@@ -245,10 +243,10 @@ test('keeps what was found under an older name until the tree has it', async () 
 
 test('goes back from the form and keeps it when the sending fails', async () => {
   await openAs(ADMINISTRATOR_EMAIL, 'grandfather');
-  press('[data-found]');
-  press('[data-cancel]');
-  expect(controlsMatching('[data-element="find-form"]')).toHaveLength(0);
-  press('[data-found]');
+  press({ data: { found: anyValue } });
+  press({ data: { cancel: anyValue } });
+  expect(controlsLike({ data: { element: 'find-form' } })).toHaveLength(0);
+  press({ data: { found: anyValue } });
   serveWorker(RELATIVE_EMAIL);
   await send('book 7');
   expect(controlOf('find-hint').classList.contains('error')).toBe(true);
@@ -258,15 +256,15 @@ test('goes back from the form and keeps it when the sending fails', async () => 
 test('offers to try again when the finds do not come', async () => {
   const store = memoryStore();
   await openAs(ADMINISTRATOR_EMAIL, '', { store });
-  press(`[data-tab="${QuestionTab.WAITING}"]`);
+  press({ data: { tab: QuestionTab.WAITING } });
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
   pageAction('openQuestions')('grandfather');
   await settledAnswers();
-  expect(controlsMatching('[data-retry]')).toHaveLength(1);
+  expect(controlsLike({ data: { retry: anyValue } })).toHaveLength(1);
   serveWorker(ADMINISTRATOR_EMAIL);
-  press('[data-retry]');
+  press({ data: { retry: anyValue } });
   await settledAnswers();
-  expect(controlsMatching('[data-retry]')).toHaveLength(0);
+  expect(controlsLike({ data: { retry: anyValue } })).toHaveLength(0);
 });
 
 test('keeps one kind of question and writes it into the address', async () => {
@@ -275,18 +273,18 @@ test('keeps one kind of question and writes it into the address', async () => {
   kind.value = QuestionSection.HYPOTHESES;
   kind.fire('change');
   expect(openWindows().get(WindowName.QUESTIONS)).toBe(QuestionSection.HYPOTHESES);
-  expect(controlsMatching('[data-question-id]').length).toBeLessThan(QUESTION_COUNT);
+  expect(controlsLike({ data: { questionId: anyValue } }).length).toBeLessThan(QUESTION_COUNT);
   expect(bodyText()).not.toContain(sectionTexts.hypotheses);
-  controlMatching('[data-question-id]').fire('click');
-  press('[data-back]');
+  controlLike({ data: { questionId: anyValue } }).fire('click');
+  press({ data: { back: anyValue } });
   expect(openWindows().get(WindowName.QUESTIONS)).toBe(QuestionSection.HYPOTHESES);
 });
 
 test('opens one kind from the address and ignores a kind with nothing in it', async () => {
   await openAs(RELATIVE_EMAIL, QuestionSection.PARENTS);
-  expect(controlsMatching('.question-section')).toHaveLength(0);
+  expect(controlsLike({ tag: 'section' })).toHaveLength(0);
   await openAs(RELATIVE_EMAIL, 'nothing');
-  expect(controlsMatching('[data-question-id]')).toHaveLength(QUESTION_COUNT);
+  expect(controlsLike({ data: { questionId: anyValue } })).toHaveLength(QUESTION_COUNT);
 });
 
 type QuestionsLook = { family?: Family; store?: ReturnType<typeof memoryStore> };

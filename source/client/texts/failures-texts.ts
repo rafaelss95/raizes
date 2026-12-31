@@ -54,7 +54,6 @@ const screenNames = new Map<string, string>([
   [WindowName.PHOTO, pageCopy.photo],
   [WindowName.QUESTIONS, pageCopy.questions],
   [WindowName.SEARCH, pageCopy.searchPerson],
-  [WindowName.SHARE, pageCopy.share],
   [WindowName.STORIES, pageCopy.stories],
   [WindowName.SUGGESTION, pageCopy.suggest],
   [WindowName.SUGGESTIONS, pageCopy.suggestions],

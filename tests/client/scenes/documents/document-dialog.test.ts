@@ -9,17 +9,20 @@ import { startDocuments } from '#source/client/scenes/documents/document-dialog'
 import { PictureState } from '#source/client/scenes/documents/picture-state';
 import { documentTexts, sheetPlaceText } from '#source/client/texts/documents-texts';
 import { MissingElementError } from '#source/errors/missing-element-error';
+import { anyValue, elementsLike } from '#tests/client/scenes/fakes/element-look';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 import {
   pageCanvas,
   pageElement,
+  pageElementLike,
   passTime,
   pressKey,
   showFakePage,
 } from '#tests/client/scenes/fakes/fake-page';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
+const openCompare = vi.fn<(value?: string) => void>();
 const openPerson = vi.fn<(id: string) => void>();
 const selectPerson = vi.fn<(id: string) => void>();
 const namedDocument = structuredClone(sampleDocument);
@@ -43,7 +46,7 @@ function nameLines(): void {
 
 async function openPage(options: FakePageLook = {}): Promise<void> {
   showFakePage(options);
-  registerPageActions({ openPerson, selectPerson });
+  registerPageActions({ openCompare, openPerson, selectPerson });
   startDocuments();
   pageAction('openDocument')('book');
   await passTime(1);
@@ -80,7 +83,7 @@ async function slideEdges(frameCount: number): Promise<ReadonlyArray<number>> {
 }
 
 function lines(): ReadonlyArray<FakeElement> {
-  return pageElement('document-text').querySelectorAll('.old-line');
+  return elementsLike({ data: { line: anyValue } }, pageElement('document-text'));
 }
 
 beforeEach(() => {
@@ -130,10 +133,23 @@ test.each([
   expect(pageElement('document-text').scrollBy).toHaveBeenCalledOnce();
 });
 
+test('compares the open document with another', async () => {
+  await openPage();
+  pageElement('document-compare').fire('click');
+  expect(openCompare).toHaveBeenCalledWith('book');
+  expect(pageElement('document').hidden).toBe(false);
+});
+
+test('does not compare a locked document', async () => {
+  setFamily({ ...sceneFamily, documents: [{ ...namedDocument, isLocked: true }] });
+  await openPage();
+  expect(pageElement('document-compare').hidden).toBe(true);
+});
+
 test('opens a person from the text', async () => {
   await openPage();
   pageElement('document-text').fire('click');
-  pageElement('document-original').querySelector('[data-person]')?.fire('click');
+  pageElementLike({ data: { person: anyValue }, inside: 'document-original' }).fire('click');
   await passTime(1000);
   expect(openPerson).toHaveBeenCalledWith('grandfather');
   expect(selectPerson).not.toHaveBeenCalled();

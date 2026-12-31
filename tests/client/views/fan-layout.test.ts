@@ -64,7 +64,7 @@ test('stands the fan upright on a tall screen', () => {
 test('draws a slice for each ancestor and asks for the unknown ones', () => {
   const layout = fanLayout('child');
   const svg = fanSvg(layout);
-  expect(svg.match(/class="fan-slice"/gu)).toHaveLength(layout.sectors.length);
+  expect(svg.match(/data-quarters=/gu)).toHaveLength(layout.sectors.length);
   expect(svg).toContain('aria-label="Gil Lago Filho, Avô"');
   expect(svg).toContain('aria-label="Pai de Clara do Bosque ainda não identificado.');
   expect(svg).toContain('>1930–');

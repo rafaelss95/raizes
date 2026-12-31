@@ -5,7 +5,7 @@ import { deceasedPeople } from '#source/client/discoveries/life-records';
 import { family } from '#source/client/family/family-store';
 import { groupedBy } from '#source/client/family/grouped';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
-import { listedText } from '#source/client/texts/stories-texts';
+import { listedText } from '#source/client/texts/joined-text';
 
 const AFTER_RANK_PATTERN = /^[-\p{Letter}]/u;
 const BOOK_PATTERN = /\(Genealogia Paulistana\)/u;

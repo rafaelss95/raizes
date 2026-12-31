@@ -8,11 +8,8 @@ import { selectPerson } from '#source/client/panel/person-panel';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { switchView } from '#source/client/views/switch-view';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import {
-  controlMatching,
-  controlOf,
-  controlsMatching,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { anyValue, elementsLike, holderLike } from '#tests/client/scenes/fakes/element-look';
 import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
 import { FakeElement as PageElement } from '#tests/client/scenes/fakes/fake-element';
 import { familyWithPerson } from '#tests/support/scene-family';
@@ -22,14 +19,16 @@ const PANE_END_IN_PIXELS = 4400;
 const SECTION_HEIGHT_IN_PIXELS = 400;
 
 function currentLevels(): ReadonlyArray<string | undefined> {
-  return controlsMatching('[data-element="reading-pane"] .index [aria-current="true"]').map(
-    ({ dataset }) => dataset.generationLink,
-  );
+  return controlsLike({
+    attributes: { 'aria-current': 'true' },
+    inside: { inside: 'reading-pane', tag: 'nav' },
+  }).map(({ dataset }) => dataset.generationLink);
 }
 
 function firstPersonIn(observer: FakeAppearanceObserver | null): FakeElement {
   const [group] = observer?.observed ?? [];
-  return group?.querySelector('.person') ?? new PageElement();
+  const [person] = group == null ? [] : elementsLike({ data: { personRow: anyValue } }, group);
+  return person ?? new PageElement();
 }
 
 function lastLevel(): string {
@@ -41,7 +40,7 @@ function levels(): ReadonlyArray<string> {
 }
 
 function sections(): ReadonlyArray<FakeElement> {
-  return controlsMatching('[data-element="reading-pane"] .generation');
+  return controlsLike({ data: { level: anyValue }, inside: 'reading-pane' });
 }
 
 function scrollTo(top: number, gesture = 'wheel'): void {
@@ -59,8 +58,10 @@ beforeEach(() => {
 });
 
 test('begins on the generation of the start person', () => {
-  const line = controlMatching('[data-element="reading-pane"] [data-person-row="child"]');
-  expect(currentLevels()).toStrictEqual([line.closest('.generation')?.dataset.level]);
+  const line = controlLike({ data: { personRow: 'child' }, inside: 'reading-pane' });
+  expect(currentLevels()).toStrictEqual([
+    holderLike({ data: { level: anyValue } }, line)?.dataset.level,
+  ]);
 });
 
 test('marks the generation that the visitor reaches', () => {
@@ -75,14 +76,14 @@ test('marks the generation that the visitor reaches', () => {
 
 test('goes to the generation of a link', () => {
   const last = lastLevel();
-  controlMatching(`[data-element="reading-pane"] [data-generation-link="${last}"]`).fire('click');
+  controlLike({ data: { generationLink: last }, inside: 'reading-pane' }).fire('click');
   expect(currentLevels()).toStrictEqual([last]);
   const section = sections().at(-1);
   expect(section).toHaveProperty('scrollIntoView.mock.lastCall', [
     { behavior: 'smooth', block: 'start' },
   ]);
   openWholePage({ isMotionReduced: true, search: '?view=generations' });
-  controlMatching(`[data-element="reading-pane"] [data-generation-link="${last}"]`).fire('click');
+  controlLike({ data: { generationLink: last }, inside: 'reading-pane' }).fire('click');
   expect(sections().at(-1)).toHaveProperty('scrollIntoView.mock.lastCall', [
     { behavior: 'auto', block: 'start' },
   ]);
@@ -102,30 +103,34 @@ test('begins on the person that was open in the other view', () => {
   openWholePage();
   selectPerson('grandfather');
   switchView(ViewId.GENERATIONS);
-  const line = controlMatching('[data-element="reading-pane"] [data-person-row="grandfather"]');
-  expect(currentLevels()).toStrictEqual([line.closest('.generation')?.dataset.level]);
-  controlMatching('[data-element="views"] [data-view="canopy"]').fire('click');
+  const line = controlLike({ data: { personRow: 'grandfather' }, inside: 'reading-pane' });
+  expect(currentLevels()).toStrictEqual([
+    holderLike({ data: { level: anyValue } }, line)?.dataset.level,
+  ]);
+  controlLike({ data: { view: 'canopy' }, inside: 'views' }).fire('click');
   controlOf('reading-pane').fire('scroll');
   expect(currentLevels()).toHaveLength(1);
 });
 
 test('gathers the brothers and the cousins of each generation by family', () => {
   openWholePage({ family: wideFamily, search: '?view=generations' });
-  const sisters = controlMatching('[data-element="reading-pane"] [data-person-row="one"]');
-  const cousin = controlMatching('[data-element="reading-pane"] [data-person-row="cousin"]');
-  const start = controlMatching('[data-element="reading-pane"] [data-person-row="line-1"]');
-  expect(sisters.closest('.generation')?.textContent).toContain('filhas de Alma');
-  expect(cousin.closest('.generation')).toBe(start.closest('.generation'));
-  expect(cousin.closest('.generation')?.textContent).toContain('Primo');
+  const sisters = controlLike({ data: { personRow: 'one' }, inside: 'reading-pane' });
+  const cousin = controlLike({ data: { personRow: 'cousin' }, inside: 'reading-pane' });
+  const start = controlLike({ data: { personRow: 'line-1' }, inside: 'reading-pane' });
+  expect(holderLike({ data: { level: anyValue } }, sisters)?.textContent).toContain(
+    'filhas de Alma',
+  );
+  expect(holderLike({ data: { level: anyValue } }, cousin)).toBe(
+    holderLike({ data: { level: anyValue } }, start),
+  );
+  expect(holderLike({ data: { level: anyValue } }, cousin)?.textContent).toContain('Primo');
 });
 
 test.each(['keydown', 'pointerdown'])(
   'follows a scroll that begins with %s after a link',
   (gesture) => {
     const [first] = levels();
-    controlMatching(`[data-element="reading-pane"] [data-generation-link="${lastLevel()}"]`).fire(
-      'click',
-    );
+    controlLike({ data: { generationLink: lastLevel() }, inside: 'reading-pane' }).fire('click');
     scrollTo(0, gesture);
     expect(currentLevels()).toStrictEqual([first]);
   },
@@ -142,7 +147,7 @@ test('stops waiting for the families of the page before', () => {
 test('lists only the people of the chosen confirmation', () => {
   const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
   openWholePage({ family, search: '?view=generations&confirmation=probable' });
-  const rows = controlsMatching('[data-element="reading-pane"] [data-person-row]');
+  const rows = controlsLike({ data: { personRow: anyValue }, inside: 'reading-pane' });
   expect(rows.map(({ dataset }) => dataset.personRow)).toStrictEqual([
     'grandfather',
     'grandmother',

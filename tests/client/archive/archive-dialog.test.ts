@@ -3,7 +3,8 @@ import type { Family } from '#source/client/family/family-types';
 import { sourceCountText, archiveTexts } from '#source/client/texts/archive-texts';
 import { documentTexts } from '#source/client/texts/documents-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
+import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
 const SEARCH = '?view=canopy&sources';
@@ -23,7 +24,7 @@ const family: Family = {
 };
 
 function documentIds(): ReadonlyArray<string> {
-  return controlsMatching('[data-element="archive-body"] [data-document]').flatMap(
+  return controlsLike({ data: { document: anyValue }, inside: 'archive-body' }).flatMap(
     ({ dataset }) => dataset.document ?? [],
   );
 }
@@ -34,12 +35,12 @@ function search(query: string): void {
 }
 
 function visibleCount(): number {
-  const entries = controlsMatching('[data-element="archive-body"] [data-source]');
+  const entries = controlsLike({ data: { source: anyValue }, inside: 'archive-body' });
   return entries.filter(({ attributes }) => !attributes.has('hidden')).length;
 }
 
 function visibleSectionCount(): number {
-  const sections = controlsMatching('[data-element="archive-body"] section');
+  const sections = controlsLike({ inside: 'archive-body', tag: 'section' });
   return sections.filter(({ attributes }) => !attributes.has('hidden')).length;
 }
 
@@ -52,13 +53,13 @@ test('lists every document, reference and link', () => {
   for (const text of ['Folha 1', 'Folha 2', '1901', 'Note', 'Site', documentTexts.clue]) {
     expect(textContent).toContain(text);
   }
-  expect(controlsMatching('[data-element="archive-body"] a')).toHaveLength(1);
+  expect(controlsLike({ inside: 'archive-body', role: 'link' })).toHaveLength(1);
   expect(controlOf('archive-empty').hasAttribute('hidden')).toBe(true);
 });
 
 test('filters by picture and by text without drawing the list again', () => {
   openWholePage({ family, search: SEARCH });
-  const [firstDocument] = controlsMatching('[data-element="archive-body"] [data-document]');
+  const [firstDocument] = controlsLike({ data: { document: anyValue }, inside: 'archive-body' });
   const filter = controlOf('archive-picture-filter');
   controlOf('archive-body').scrollTop = 90;
   filter.click();
@@ -71,7 +72,7 @@ test('filters by picture and by text without drawing the list again', () => {
   expect(controlOf('archive-empty').hasAttribute('hidden')).toBe(false);
   filter.click();
   expect(visibleCount()).toBe(1);
-  const [sameDocument] = controlsMatching('[data-element="archive-body"] [data-document]');
+  const [sameDocument] = controlsLike({ data: { document: anyValue }, inside: 'archive-body' });
   expect(sameDocument).toBe(firstDocument);
 });
 
@@ -89,7 +90,7 @@ test('finds a document by its text and shows where', () => {
   openWholePage({ family, search: SEARCH });
   search('vigário');
   expect(visibleCount()).toBe(PICTURED_COUNT);
-  const excerpts = controlsMatching('[data-element="archive-body"] [data-excerpts]');
+  const excerpts = controlsLike({ data: { excerpts: anyValue }, inside: 'archive-body' });
   expect(excerpts.map(({ textContent }) => textContent).join('')).toContain('Vigario Sample');
   search('');
   expect(excerpts.map(({ textContent }) => textContent).join('')).toBe('');

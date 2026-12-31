@@ -28,9 +28,9 @@ test('explains the level with the note about the parents and tells it once', () 
   setFamily(familyWith({ father: { notes, parentageProof: Proof.PROBABLE } }));
   const html = linesOf('father');
   expect(html).toContain('dashed-line');
-  expect(html).toContain('<b>Provável</b>');
-  expect(html).toContain(`<b>${confidenceTexts.why}:</b> O livro &lt;1&gt; cita os dois.<`);
-  expect(html).toContain(`<b>${confidenceTexts.missing}:</b> o batismo de Beto.<`);
+  expect(html).toContain('>Provável</b>');
+  expect(html).toContain(`>${confidenceTexts.why}:</b> O livro &lt;1&gt; cita os dois.<`);
+  expect(html).toContain(`>${confidenceTexts.missing}:</b> o batismo de Beto.<`);
   expect(notesOutsideParentage(personOf('father'))).toStrictEqual(['Lavrador.']);
 });
 
@@ -50,7 +50,7 @@ test('explains the level with the birth of the person, or with the proof alone',
 test('does not take the record of a longer name as the one of the person', () => {
   const sources = ['Certidão de nascimento de Beto Lago Filho (Vila)'];
   setFamily(familyWith({ father: { parentageProof: Proof.DOCUMENT, sources } }));
-  expect(linesOf('father')).toContain('<b>Confirmado por documento</b>');
+  expect(linesOf('father')).toContain('>Confirmado por documento</b>');
   expect(linesOf('father')).toContain(confidenceTexts.documentReason);
   expect(linesOf('father')).not.toContain('Beto Lago Filho (Vila)');
 });
@@ -73,14 +73,14 @@ test('says when the whole way has documents', () => {
 test('takes what the family confirms as sure, without a dashed line', () => {
   setFamily(familyWith({ child: proven }));
   expect(linesOf('father')).toContain('solid-line');
-  expect(linesOf('father')).toContain('<b>Confirmado pela família</b>');
+  expect(linesOf('father')).toContain('>Confirmado pela família</b>');
   expect(linesOf('father')).toContain(confidenceTexts.familyReason);
   expect(linesOf('grandfather')).toContain(confidenceTexts.provenPath(1, 1));
 });
 
 test('tells the reason of a probable link on the way', () => {
   setFamily(familyWith({ child: proven, father: { ...probable, notes: [PARENTS_NOTE] } }));
-  expect(linesOf('grandfather')).toContain('<small>Provável: o livro &lt;1&gt; cita os dois.<');
+  expect(linesOf('grandfather')).toContain('>Provável: o livro &lt;1&gt; cita os dois.<');
 });
 
 test('goes to the person at the base of the tree without a known viewer', () => {
@@ -111,8 +111,8 @@ test('tells apart a probable father from a mother the family confirms', () => {
   viewState.rootId = 'mother';
   setViewer('mother');
   const html = linesOf('child');
-  expect(html).toContain('<b>Pai: provável</b>');
-  expect(html).toContain('<b>Mãe: confirmado pela família</b>');
+  expect(html).toContain('>Pai: provável</b>');
+  expect(html).toContain('>Mãe: confirmado pela família</b>');
   expect(html).toContain('O elo está confirmado pela família.');
 });
 
@@ -123,9 +123,9 @@ test('tells why a sibling is only probable', () => {
   ];
   setFamily(familyWith({ aunt: { notes, siblingProof: Proof.PROBABLE } }));
   const html = linesOf('aunt');
-  expect(html).toContain('<b>Com Clara: provável</b>');
-  expect(html).toContain(`<b>${confidenceTexts.why}:</b> Só um relato.<`);
-  expect(html).toContain(`<b>${confidenceTexts.missing}:</b> o nome completo.<`);
+  expect(html).toContain('>Com Clara: provável</b>');
+  expect(html).toContain(`>${confidenceTexts.why}:</b> Só um relato.<`);
+  expect(html).toContain(`>${confidenceTexts.missing}:</b> o nome completo.<`);
   expect(notesOutsideParentage(personOf('aunt'))).toStrictEqual(['Bordava.']);
 });
 

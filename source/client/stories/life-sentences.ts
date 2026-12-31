@@ -7,13 +7,9 @@ import { byGender, parentIds } from '#source/client/family/relatives';
 import { ageAt, factOf, isNative, placeOf } from '#source/client/stories/story-facts';
 import { shortName, shortNames } from '#source/client/stories/story-names';
 import { nextOf } from '#source/client/stories/story-voice';
+import { listedText } from '#source/client/texts/joined-text';
 import { cityText, placeText } from '#source/client/texts/region-texts';
-import {
-  childOfCouple,
-  listedText,
-  storiesTexts,
-  whenText,
-} from '#source/client/texts/stories-texts';
+import { childOfCouple, storiesTexts, whenText } from '#source/client/texts/stories-texts';
 
 const YEAR_LENGTH = 4;
 

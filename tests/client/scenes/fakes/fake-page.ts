@@ -1,6 +1,8 @@
 import { vi } from 'vitest';
+import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import type { FakeListener } from '#tests/client/scenes/fakes/fake-element';
 import { MissingElementError } from '#source/errors/missing-element-error';
+import { elementsLike } from '#tests/client/scenes/fakes/element-look';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
@@ -18,6 +20,7 @@ const pageIds = [
   { id: 'document-link', parentId: 'document' },
   { id: 'document-location', parentId: 'document' },
   { id: 'document-next-sheet', parentId: 'document' },
+  { id: 'document-compare', parentId: 'document' },
   { id: 'document-people', parentId: 'document' },
   { id: 'document-previous-sheet', parentId: 'document' },
   { id: 'document-sheet-place', parentId: 'document' },
@@ -63,7 +66,7 @@ export async function passTime(milliseconds: number): Promise<void> {
 }
 
 export function pageCanvas(id: string): FakeCanvas {
-  const canvas = pageElement(id).querySelector('canvas');
+  const canvas = pageElement(id).firstMatch('canvas');
   if (!(canvas instanceof FakeCanvas)) {
     throw new MissingElementError(id);
   }
@@ -71,7 +74,7 @@ export function pageCanvas(id: string): FakeCanvas {
 }
 
 export function pageElement(id: string): FakeElement {
-  const element = root.querySelector(`[data-element="${id}"]`);
+  const [element] = pageElementsLike({ data: { element: id } });
   if (element == null) {
     throw new MissingElementError(id);
   }
@@ -80,6 +83,18 @@ export function pageElement(id: string): FakeElement {
 
 export function firePage(type: string): void {
   root.fire(type);
+}
+
+export function pageElementLike(look: ElementLook): FakeElement {
+  const [element] = pageElementsLike(look);
+  if (element == null) {
+    throw new MissingElementError(JSON.stringify(look));
+  }
+  return element;
+}
+
+export function pageElementsLike(look: ElementLook): ReadonlyArray<FakeElement> {
+  return elementsLike(look, root);
 }
 
 export function pressKey(key: string): void {
@@ -124,7 +139,7 @@ function fakeDocument(): object {
     createElement: (tag: string): FakeElement =>
       tag === 'canvas' ? new FakeCanvas(tag) : new FakeElement(tag),
     getSelection: (): FakeSelection | null => fakePage.selection,
-    querySelector: (selector: string): FakeElement | null => root.querySelector(selector),
+    querySelector: (selector: string): FakeElement | null => root.firstMatch(selector),
   };
 }
 
@@ -133,7 +148,8 @@ function fillPage(width: number): void {
   for (const { id, parentId } of pageIds) {
     const element = new FakeElement('div', new Map([['data-element', id]]));
     element.clientWidth = width;
-    (root.querySelector(`[data-element="${parentId}"]`) ?? root).append(element);
+    const [parent = root] = pageElementsLike({ data: { element: parentId } });
+    parent.append(element);
   }
   for (const id of ['document', 'journey', 'opening']) {
     const canvas = new FakeCanvas('canvas');

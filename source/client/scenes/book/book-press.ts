@@ -8,7 +8,7 @@ type BookMetrics = {
 
 export type BookPress = {
   addPage: (background: string) => BookSurface;
-  finish: (title: string) => Promise<Uint8Array>;
+  finish: (title: string, origins: ReadonlyArray<string>) => Promise<Uint8Array>;
   metrics: BookMetrics;
 };
 

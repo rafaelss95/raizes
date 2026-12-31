@@ -1,6 +1,6 @@
 import { FamilySide } from '#source/client/family/family-types';
 import { withoutFamiliarNumber } from '#source/client/texts/generation-words';
-import { listedText } from '#source/client/texts/stories-texts';
+import { listedText } from '#source/client/texts/joined-text';
 import { viewCopy } from '#source/client/texts/view-texts';
 
 const COMPLETE_PERCENT = 100;

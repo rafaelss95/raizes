@@ -22,8 +22,9 @@ export class PdfPress implements BookPress {
     return surface;
   }
 
-  finish(title: string): Promise<Uint8Array> {
+  finish(title: string, origins: ReadonlyArray<string>): Promise<Uint8Array> {
     this.#document.setTitle(title);
+    this.#document.setSubject(origins.join('\n'));
     this.#document.setLanguage('pt-BR');
     return this.#document.save();
   }

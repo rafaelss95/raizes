@@ -33,6 +33,7 @@ export class PageTile {
     this.sample = sample;
     const { element } = this;
     Object.assign(element, { className: 'page-tile', type: 'button' });
+    element.dataset.part = 'page-tile';
     Object.assign(element.style, {
       height: `${String(tilePage.height)}px`,
       width: `${String(tilePage.width)}px`,

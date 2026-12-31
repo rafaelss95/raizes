@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import { fullScreenCopy } from '#source/client/texts/controls-texts';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
   pageRoot,
   pressPageKey,
@@ -28,7 +28,7 @@ test('fills the screen and leaves it with the button', async () => {
   expect(isFullScreen()).toBe(true);
   expect(button.ariaLabel).toBe(fullScreenCopy.leave);
   expect(requestFullscreen).toHaveBeenCalledOnce();
-  expect(controlMatching('.stage').animate).toHaveBeenCalledOnce();
+  expect(controlLike({ data: { element: 'stage' } }).animate).toHaveBeenCalledOnce();
   button.click();
   expect(isFullScreen()).toBe(false);
   expect(button.ariaLabel).toBe(fullScreenCopy.enter);
@@ -48,7 +48,7 @@ test('works in a browser that refuses or lacks full screen', async () => {
   controlOf('full-screen-button').click();
   await passTime(0);
   expect(isFullScreen()).toBe(true);
-  expect(controlMatching('.stage').animate).not.toHaveBeenCalled();
+  expect(controlLike({ data: { element: 'stage' } }).animate).not.toHaveBeenCalled();
 });
 
 test('follows the browser and leaves with Escape when nothing else is open', () => {

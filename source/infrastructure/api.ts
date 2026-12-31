@@ -54,6 +54,7 @@ import {
   receiveTreeChange,
 } from '#source/infrastructure/tree-changes';
 import { recordVisit } from '#source/infrastructure/visits';
+import { showWeekSummary } from '#source/infrastructure/week-summary/week-summary-route';
 import {
   ACCESS_PATH,
   ATTACHMENTS_PATH,
@@ -72,6 +73,7 @@ import {
   TREE_CHANGES_PATH,
   TREE_HISTORY_PATH,
   UPDATES_PATH,
+  WEEK_SUMMARY_PATH,
 } from '#source/infrastructure/wire-format';
 
 export const ACCESS_EMAILS_PATH = '/api/access-emails';
@@ -185,6 +187,9 @@ async function handleAdministration(
       throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
     }
     return handleBackups(environment, request, pathname);
+  }
+  if (request.method === 'GET' && pathname === WEEK_SUMMARY_PATH) {
+    return showWeekSummary(environment, email);
   }
   const administrator = await administratorFor(environment, request, email);
   return handleReview(environment, request, pathname, administrator);

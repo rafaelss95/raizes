@@ -11,8 +11,8 @@ import { areFormerSpouses, partnerIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
 import { ageBetween, readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
+import { listedText } from '#source/client/texts/joined-text';
 import { panelCopy } from '#source/client/texts/panel-texts';
-import { listedText } from '#source/client/texts/stories-texts';
 
 const LEAST_COUNT = 2;
 const { records } = discoveriesTexts;

@@ -4,11 +4,8 @@ import { pageAction } from '#source/client/app/page-actions';
 import { CalendarDevice } from '#source/client/calendar/calendar-device';
 import { calendarSteps, calendarTexts } from '#source/client/texts/calendar-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import {
-  controlMatching,
-  controlOf,
-  controlsMatching,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { sceneFamily } from '#tests/support/scene-family';
 
 const PATH = '/calendar.ics?token=secret';
@@ -52,7 +49,7 @@ function hasMemories(): unknown {
 }
 
 function linkAddresses(): ReadonlyArray<string | null> {
-  return controlsMatching('[data-element="calendar-body"] a').map((link) =>
+  return controlsLike({ inside: 'calendar-body', role: 'link' }).map((link) =>
     link.getAttribute('href'),
   );
 }
@@ -67,7 +64,7 @@ test('sends an Android phone to the computer, without the secret link', async ()
   const share = vi.fn<Navigator['share']>(() => Promise.resolve());
   await openCalendar(ANDROID, share);
   expect(linkAddresses()).toStrictEqual([]);
-  controlMatching('[data-calendar-send]').fire('click');
+  controlLike({ data: { calendarSend: anyValue } }).fire('click');
   expect(share).toHaveBeenCalledExactlyOnceWith({
     title: calendarTexts.title,
     url: `${SITE}/?calendar`,
@@ -76,12 +73,12 @@ test('sends an Android phone to the computer, without the secret link', async ()
 
 test('copies the address of the page when the phone cannot share it', async () => {
   const { copyText } = await openCalendar(ANDROID);
-  controlMatching('[data-calendar-send]').fire('click');
+  controlLike({ data: { calendarSend: anyValue } }).fire('click');
   expect(copyText).toHaveBeenCalledExactlyOnceWith(`${SITE}/?calendar`);
   const refused = await openCalendar(ANDROID, () =>
     Promise.reject(new TypeError('The share was refused.')),
   );
-  controlMatching('[data-calendar-send]').fire('click');
+  controlLike({ data: { calendarSend: anyValue } }).fire('click');
   await vi.waitFor(() => {
     expect(refused.copyText).toHaveBeenCalledExactlyOnceWith(`${SITE}/?calendar`);
   });
@@ -89,7 +86,7 @@ test('copies the address of the page when the phone cannot share it', async () =
 
 test('offers the calendars of the computer and the link', async () => {
   const { copyText } = await openCalendar(IPHONE);
-  controlMatching(`[data-calendar-device="${CalendarDevice.COMPUTER}"]`).fire('click');
+  controlLike({ data: { calendarDevice: CalendarDevice.COMPUTER } }).fire('click');
   const [google, outlook, mac] = linkAddresses();
   expect(new URL(String(google)).searchParams.get('cid')).toBe(`webcal://localhost${PATH}`);
   expect(new URL(String(outlook)).searchParams.get('url')).toBe(`${SITE}${PATH}`);
@@ -97,7 +94,7 @@ test('offers the calendars of the computer and the link', async () => {
   expect(controlOf('calendar-body').textContent).toContain(
     calendarSteps[CalendarDevice.COMPUTER].join(''),
   );
-  controlMatching('[data-calendar-copy]').fire('click');
+  controlLike({ data: { calendarCopy: anyValue } }).fire('click');
   expect(copyText).toHaveBeenCalledExactlyOnceWith(`${SITE}${PATH}`);
 });
 
@@ -117,11 +114,11 @@ test('says that the link did not come, and tries again', async () => {
   controlOf('dates-calendar').fire('click');
   expect(controlOf('calendar-body').textContent).toContain(calendarTexts.loading);
   await vi.waitFor(() => {
-    expect(controlsMatching('[data-calendar-retry]')).toHaveLength(1);
+    expect(controlsLike({ data: { calendarRetry: anyValue } })).toHaveLength(1);
   });
   expect(controlOf('calendar-memories').disabled).toBe(true);
   page.request.mockResolvedValue(Response.json({ hasMemories: false, path: PATH }));
-  controlMatching('[data-calendar-retry]').fire('click');
+  controlLike({ data: { calendarRetry: anyValue } }).fire('click');
   await vi.waitFor(() => {
     expect(controlOf('calendar-memories').disabled).toBe(false);
   });

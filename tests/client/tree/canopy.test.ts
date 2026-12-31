@@ -11,12 +11,9 @@ import { cardSize } from '#source/client/tree/canopy-measures';
 import { chosenBuds, currentCanopy } from '#source/client/tree/canopy-store';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { focusOnPerson, revealHits } from '#source/client/tree/viewport';
-import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
-import {
-  controlMatching,
-  controlOf,
-  controlsMatching,
-} from '#tests/client/controls/fakes/controls-page';
+import { markedPersonIds, openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
+import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { placeAt } from '#tests/client/scenes/fakes/place';
 import { familyWithInnerCousins } from '#tests/support/inner-cousins';
 import { familyWithPerson } from '#tests/support/scene-family';
@@ -24,7 +21,7 @@ import { wideFamily } from '#tests/support/wide-family';
 
 const FRAME_IN_MILLISECONDS = 20;
 const FAR_ANCESTOR = 'line-32';
-const CARDS = '[data-element="world"] .card';
+const cards = { inside: 'world', part: 'card' };
 const MOVED_IN_PIXELS = 9;
 const screenMiddle = placeAt(500, 300);
 const SIBLINGS_BUD = 'siblings:child';
@@ -67,16 +64,14 @@ beforeEach(() => {
 });
 
 test('opens and closes a bud around its owner', () => {
-  const before = personIdsIn(CARDS);
+  const before = personIdsIn(cards);
   toggleBud(SIBLINGS_BUD);
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
-  expect(personIdsIn(CARDS)).toContain('half');
-  expect(controlMatching(`[data-bud="${SIBLINGS_BUD}"]`).getAttribute('aria-expanded')).toBe(
-    'true',
-  );
-  expect(controlMatching('[data-id="half"]').animate).toHaveBeenCalledOnce();
+  expect(personIdsIn(cards)).toContain('half');
+  expect(controlLike({ data: { bud: SIBLINGS_BUD } }).getAttribute('aria-expanded')).toBe('true');
+  expect(controlLike({ data: { id: 'half' } }).animate).toHaveBeenCalledOnce();
   toggleBud(SIBLINGS_BUD);
-  expect(personIdsIn(CARDS)).toStrictEqual(before);
+  expect(personIdsIn(cards)).toStrictEqual(before);
 });
 
 test('closes the panel when a bud opens', () => {
@@ -90,19 +85,19 @@ test('closes the panel when a bud opens', () => {
 test('moves the tag of a link together with its card', () => {
   openWholePage({ family: familyWithPerson('half', { parentageProof: Proof.PROBABLE }) });
   toggleBud(SIBLINGS_BUD);
-  expect(controlMatching('[data-link-tag="half"]').animate).toHaveBeenCalledOnce();
+  expect(controlLike({ data: { linkTag: 'half' } }).animate).toHaveBeenCalledOnce();
 });
 
 test('ignores a bud that is not on the tree', () => {
-  const before = personIdsIn(CARDS);
+  const before = personIdsIn(cards);
   toggleBud('siblings:stranger');
-  expect(personIdsIn(CARDS)).toStrictEqual(before);
+  expect(personIdsIn(cards)).toStrictEqual(before);
 });
 
 test('opens a bud without motion for who prefers less of it', () => {
   openWholePage({ isMotionReduced: true });
   toggleBud(SIBLINGS_BUD);
-  expect(controlMatching('[data-id="half"]').animate).not.toHaveBeenCalled();
+  expect(controlLike({ data: { id: 'half' } }).animate).not.toHaveBeenCalled();
 });
 
 test('fits what is open without opening the rest', () => {
@@ -118,16 +113,16 @@ test('fits what is open without opening the rest', () => {
 
 test.each(['canopy', 'lines'])('opens and closes every limb of the %s', (view) => {
   openWholePage({ family: wideFamily, search: `?view=${view}` });
-  const before = new Set(personIdsIn(CARDS));
+  const before = new Set(personIdsIn(cards));
   const button = controlOf('limbs-button');
   expect(button.textContent).toBe(treeCopy.openLimbs);
   button.click();
-  const opened = personIdsIn(CARDS);
+  const opened = personIdsIn(cards);
   expect(opened).toContain('cousin-descendant');
   expect(opened).toContain('line-64');
   expect(button.textContent).toBe(treeCopy.closeLimbs);
   button.click();
-  const closed = personIdsIn(CARDS);
+  const closed = personIdsIn(cards);
   expect(closed.length).toBeLessThanOrEqual(before.size);
   expect(closed).toContain('line-4');
   expect(closed).not.toContain('line-64');
@@ -138,7 +133,7 @@ test('offers to open the limbs while one of them is closed', () => {
   const button = controlOf('limbs-button');
   button.click();
   expect(button.textContent).toBe(treeCopy.closeLimbs);
-  toggleBud(String(controlMatching('[data-bud]').dataset.bud));
+  toggleBud(String(controlLike({ data: { bud: anyValue } }).dataset.bud));
   expect(button.textContent).toBe(treeCopy.openLimbs);
 });
 
@@ -156,7 +151,7 @@ test('keeps who is in the middle of the screen still while every limb opens', ()
 
 test('leaves room around the start person when every relative is open', () => {
   openWholePage({ family: familyWithInnerCousins, search: '?reach=complete' });
-  expect(personIdsIn(CARDS)).toContain('second-cousin-one');
+  expect(personIdsIn(cards)).toContain('second-cousin-one');
   expect(overlappingPeople()).toStrictEqual([]);
 });
 
@@ -173,26 +168,26 @@ test('grows only to who belongs to the tree', () => {
 
 test('writes the flowers of a birthday on the card and on the bud', () => {
   openWholePage({ family: familyWithPerson('half', { shortBirth: 'n. 04/03/1999' }) });
-  expect(controlMatching(`[data-bud="${SIBLINGS_BUD}"] svg`)).toBeDefined();
+  expect(controlLike({ inside: { data: { bud: SIBLINGS_BUD } }, tag: 'svg' })).toBeDefined();
   toggleBud(SIBLINGS_BUD);
-  expect(controlMatching('[data-id="half"] svg')).toBeDefined();
+  expect(controlLike({ inside: { data: { id: 'half' } }, tag: 'svg' })).toBeDefined();
 });
 
 test.each(['canopy', 'lines'])('grows the whole of a wide family in the %s', (view) => {
   openWholePage({ family: wideFamily, search: `?view=${view}&reach=complete` });
-  const shown = personIdsIn(CARDS);
+  const shown = personIdsIn(cards);
   expect(shown).toContain('cousin-descendant');
   expect(shown).toContain('sixth-below');
   expect(shown).toContain('line-64');
   expect(new Set(shown).size).toBe(shown.length);
-  for (const card of controlsMatching('[data-element="world"] .card')) {
+  for (const card of controlsLike({ inside: 'world', part: 'card' })) {
     expect(card.animate).toHaveBeenCalledOnce();
   }
 });
 
 test('leaves out the relatives of a branch that is turned off', () => {
   openWholePage({ family: wideFamily, search: '?reach=complete&branches=duna' });
-  const shown = personIdsIn(CARDS);
+  const shown = personIdsIn(cards);
   expect(shown).toContain('line-7');
   expect(shown).not.toContain('aunt');
   expect(shown).not.toContain('line-2');
@@ -200,7 +195,7 @@ test('leaves out the relatives of a branch that is turned off', () => {
 
 test('puts the cards on a phone inside its width', () => {
   openWholePage({ family: wideFamily, isPhone: true, search: '?reach=siblings' });
-  expect(personIdsIn(CARDS)).toContain('brother');
+  expect(personIdsIn(cards)).toContain('brother');
   expect(viewTransform.scale).toBeGreaterThanOrEqual(0.84);
 });
 
@@ -232,19 +227,19 @@ test('opens the way to the chosen confirmation and dims the others', () => {
   openWholePage({ family });
   expect(isPersonInCanopy(FAR_ANCESTOR)).toBe(false);
   openWholePage({ family, search: '?confirmation=probable' });
-  expect(personIdsIn(`${CARDS}.legend-hit`)).toStrictEqual([
+  expect(markedPersonIds('legend-hit', cards)).toStrictEqual([
     FAR_ANCESTOR,
     'line-33',
     'oldest-aunt',
   ]);
-  expect(controlMatching(`[data-id="${FAR_ANCESTOR}"]`).style.opacity).toBe('1');
+  expect(controlLike({ data: { id: FAR_ANCESTOR } }).style.opacity).toBe('1');
   expect(isPersonInCanopy(FAR_ANCESTOR)).toBe(true);
 });
 
 test('moves to a hit of the legend only when none is on the screen', () => {
   const family = familyWithFarAncestor({ isDeceased: true });
   openWholePage({ family, search: '?reach=complete' });
-  controlMatching('.legend-filter[data-filter="deceased"]').fire('click');
+  controlLike({ data: { filter: 'deceased' } }).fire('click');
   expect(screenPlaceOf(FAR_ANCESTOR)).toStrictEqual(screenMiddle);
   Object.assign(viewTransform, placeAt(viewTransform.x + MOVED_IN_PIXELS, viewTransform.y));
   revealHits();

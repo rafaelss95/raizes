@@ -1,7 +1,112 @@
-.export-modal .dialog-body {
+.export-arrow {
+  fill: none;
+  flex: none;
+  height: 1.125rem;
+  stroke: var(--text-soft);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  width: 1.125rem;
+}
+
+.export-drawing {
+  fill: none;
+  height: 1.5rem;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  width: 1.5rem;
+}
+
+.export-file:not([hidden]) {
+  align-content: start;
   color: var(--text);
   display: grid;
   font-size: var(--font-size-15);
   gap: var(--space-12);
   line-height: var(--line-height-1-45);
+}
+
+.export-home:not([hidden]) {
+  align-content: start;
+  display: grid;
+  gap: var(--space-12);
+}
+
+.export-icon {
+  align-items: center;
+  background-color: var(--export-icon-background, var(--accent-soft));
+  border-radius: var(--radius-12);
+  color: var(--export-icon-color, var(--accent));
+  display: flex;
+  flex: none;
+  height: 3rem;
+  justify-content: center;
+  width: 3rem;
+}
+
+.export-lock {
+  fill: none;
+  flex: none;
+  height: 1.25rem;
+  stroke: var(--text-soft);
+  stroke-linecap: round;
+  stroke-width: 1.8;
+  width: 1.25rem;
+}
+
+.export-modal {
+  z-index: var(--layer-export-modal);
+}
+
+.export-modal .dialog-body {
+  flex: auto;
+}
+
+.export-modal .export-option {
+  align-items: center;
+  background-color: var(--export-option-background, var(--surface));
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-14);
+  color: var(--text);
+  display: flex;
+  gap: var(--space-14);
+  padding: var(--space-14);
+  text-align: start;
+}
+
+.export-modal .export-option:active:not(:disabled) {
+  --export-option-background: var(--subtle);
+  transform: scale(0.98);
+}
+
+.export-modal .export-option:disabled {
+  --export-icon-background: var(--surface);
+  --export-icon-color: var(--text-soft);
+  --export-option-background: var(--subtle);
+}
+
+.export-modal .export-option:not(:disabled) {
+  cursor: pointer;
+}
+
+.export-name {
+  font-size: var(--font-size-17);
+}
+
+.export-note {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-35);
+}
+
+.export-title {
+  flex: 1;
+}
+
+.export-words {
+  display: grid;
+  flex: 1;
+  gap: var(--space-3);
 }

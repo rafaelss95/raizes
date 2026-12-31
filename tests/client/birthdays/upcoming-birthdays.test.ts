@@ -45,7 +45,7 @@ test.each([
 
 test('writes who celebrates today and the undated people', () => {
   const html = datesHtml(new Date('2026-03-02T00:00'), everyDate);
-  expect(html).toContain('<section class="today">');
+  expect(html).toContain('data-part="figure"');
   expect(html).toContain(birthdaysCopy.withoutDate);
   expect(html).not.toContain('null');
 });

@@ -1,7 +1,7 @@
 import type { FamilyMember } from '#source/infrastructure/access-emails';
 import type { Environment } from '#source/infrastructure/cloudflare';
-import type { FamilyNews } from '#source/infrastructure/email-news/digest';
 import type { MailSettings } from '#source/infrastructure/email-news/email-news-store';
+import type { FamilyNews } from '#source/infrastructure/email-news/family-news';
 import { familyMembers } from '#source/infrastructure/access-emails';
 import { digestFor, digestIds } from '#source/infrastructure/email-news/digest';
 import { digestMessage } from '#source/infrastructure/email-news/digest-message';
@@ -11,20 +11,13 @@ import {
   storeToldIds,
   toldIds,
 } from '#source/infrastructure/email-news/email-news-store';
+import { familyNews } from '#source/infrastructure/email-news/family-news';
 import { sendMail } from '#source/infrastructure/email-news/send-mail';
-import { treeNews } from '#source/infrastructure/email-news/tree-news';
 import { readNotificationIds } from '#source/infrastructure/read-notifications';
 import { keepServerFailure } from '#source/infrastructure/site-failures';
-import { storedSuggestions } from '#source/infrastructure/stored-suggestions';
+import { weekMessage } from '#source/infrastructure/week-summary/week-message';
+import { isEmptySummary, weekSummary } from '#source/infrastructure/week-summary/week-summary';
 import { EMAIL_NEWS_PATH } from '#source/infrastructure/wire-format';
-
-export async function familyNews(environment: Environment): Promise<FamilyNews> {
-  const [suggestions, tree] = await Promise.all([
-    storedSuggestions(environment),
-    treeNews(environment),
-  ]);
-  return { suggestions, tree };
-}
 
 export async function sendEmailNews(environment: Environment): Promise<void> {
   const settings = mailSettings(environment);
@@ -55,6 +48,10 @@ async function sendTo(
     toldIds(environment, email),
     readNotificationIds(environment, email),
   ]);
+  if (member.administrator?.isOwner === true) {
+    await sendWeek(environment, settings, { earlierIds, email, news });
+    return;
+  }
   const digest = digestFor(member, news, new Set([earlierIds, [...readIds]].flat()));
   const ids = digestIds(digest);
   if (ids.length === 0) {
@@ -68,3 +65,19 @@ async function sendTo(
   const keptIds = earlierIds.filter((id) => recentIds.has(id));
   await storeToldIds(environment, email, [keptIds, ids].flat());
 }
+
+async function sendWeek(
+  environment: Environment,
+  { password, sender, siteAddress }: MailSettings,
+  { earlierIds, email, news }: WeekRecipient,
+): Promise<void> {
+  const summary = await weekSummary(environment, news);
+  if (isEmptySummary(summary) || earlierIds.includes(summary.id)) {
+    return;
+  }
+  const delivery = { isTest: false, recipient: email, sender, siteAddress };
+  await sendMail(weekMessage(summary, delivery), password);
+  await storeToldIds(environment, email, [summary.id]);
+}
+
+type WeekRecipient = { earlierIds: ReadonlyArray<string>; email: string; news: FamilyNews };

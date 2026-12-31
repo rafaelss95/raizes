@@ -1,4 +1,4 @@
-import { listedText } from '#source/client/texts/stories-texts';
+import { listedText } from '#source/client/texts/joined-text';
 
 export const cardWords = { month: (month: string, year: string): string => `${month}/${year}` };
 export const familyFileTexts = {

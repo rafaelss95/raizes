@@ -75,7 +75,7 @@ export class ControlElement extends FakeElement {
   }
 
   get form(): FakeElement | null {
-    return this.closest('form');
+    return this.nearestMatch('form');
   }
 
   get id(): string {

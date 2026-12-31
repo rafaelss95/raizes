@@ -19,17 +19,19 @@ import { GUEST_SESSION_IN_HOURS } from '#source/infrastructure/guest-session';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { ControlElement } from '#tests/client/controls/fakes/control-element';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
+  press,
   showControlsPage,
 } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { memoryStore } from '#tests/support/memory-store';
 import { sampleFamily } from '#tests/support/sample-family';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendJson } from '#tests/support/worker-calls';
 
-const CONFIRMATION = '[role="alertdialog"]';
+const confirmation = { role: 'alertdialog' };
 const FRIEND_EMAIL = 'friend@example.test';
 const MINUTE_IN_MILLISECONDS = 60_000;
 
@@ -43,10 +45,6 @@ function bodyText(): string {
 
 function statusText(): string {
   return controlOf('access-status').textContent;
-}
-
-function press(selector: string): void {
-  controlMatching(selector).fire('click');
 }
 
 function sendEmail(email: string): void {
@@ -71,7 +69,7 @@ function choose(name: string, value: string): void {
 }
 
 function openEntry(email: string): void {
-  const row = controlsMatching('[data-access-open]').find(({ textContent }) =>
+  const row = controlsLike({ data: { accessOpen: anyValue } }).find(({ textContent }) =>
     textContent.includes(email),
   );
   assert(row != null);
@@ -79,12 +77,12 @@ function openEntry(email: string): void {
 }
 
 function openForm(): void {
-  press('[data-access-add]');
+  press({ data: { accessAdd: anyValue } });
 }
 
 async function waitForAnswer(): Promise<void> {
   await vi.waitFor(() => {
-    expect(controlsMatching('[aria-busy]')).toHaveLength(0);
+    expect(controlsLike({ attributes: { 'aria-busy': anyValue } })).toHaveLength(0);
   });
 }
 
@@ -100,8 +98,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  for (const dialog of controlsMatching('dialog')) {
-    dialog.querySelector('[data-access-close]')?.fire('click');
+  for (const dialog of controlsLike({ role: 'dialog' })) {
+    controlLike({ data: { accessClose: anyValue }, inside: dialog }).fire('click');
   }
 });
 
@@ -112,20 +110,20 @@ test('lists who has access, the administrator first, one row for each person', a
   const text = bodyText();
   expect(text.indexOf(ADMINISTRATOR_EMAIL)).toBeLessThan(text.indexOf(RELATIVE_EMAIL));
   expect(
-    controlsMatching('[data-access-open]').map(({ textContent }) => textContent.includes('@')),
+    controlsLike({ data: { accessOpen: anyValue } }).map((row) => row.textContent.includes('@')),
   ).toStrictEqual([true, true]);
-  expect(controlsMatching('dialog select')).toHaveLength(0);
+  expect(controlsLike({ inside: { role: 'dialog' }, role: 'combobox' })).toHaveLength(0);
   expect(statusText()).toBe('');
 });
 
 test('asks for the person once on each screen', async () => {
   await openLoadedDialog();
   openForm();
-  expect(controlsMatching('[data-element="access-person"]')).toHaveLength(1);
-  press('[data-access-back]');
+  expect(controlsLike({ data: { element: 'access-person' } })).toHaveLength(1);
+  press({ data: { accessBack: anyValue } });
   openEntry(RELATIVE_EMAIL);
-  expect(controlsMatching('[data-element="access-person"]')).toHaveLength(1);
-  expect(controlsMatching('[data-element="access-email"]')).toHaveLength(0);
+  expect(controlsLike({ data: { element: 'access-person' } })).toHaveLength(1);
+  expect(controlsLike({ data: { element: 'access-email' } })).toHaveLength(0);
 });
 
 test('adds an e-mail, says so, and goes back to the list', async () => {
@@ -137,7 +135,7 @@ test('adds an e-mail, says so, and goes back to the list', async () => {
   await waitForAnswer();
   expect(statusText()).toBe(accessTexts.allowed);
   expect(bodyText()).toContain(FRIEND_EMAIL);
-  expect(controlsMatching('[data-element="access-form"]')).toHaveLength(0);
+  expect(controlsLike({ data: { element: 'access-form' } })).toHaveLength(0);
 });
 
 test('links an e-mail to a person and removes the link', async () => {
@@ -156,15 +154,16 @@ test('links an e-mail to a person and removes the link', async () => {
 test('asks who the administrator is only once, and offers that person to nobody else', async () => {
   await openLoadedDialog();
   openEntry(ADMINISTRATOR_EMAIL);
-  expect(controlsMatching('[data-access-remove]')).toHaveLength(0);
+  expect(controlsLike({ data: { accessRemove: anyValue } })).toHaveLength(0);
   choosePerson('father');
   await waitForAnswer();
-  expect(controlsMatching('dialog select')).toHaveLength(0);
+  expect(controlsLike({ inside: { role: 'dialog' }, role: 'combobox' })).toHaveLength(0);
   await expect(loadVisitor()).resolves.toMatchObject({ linkedPersonId: 'father' });
-  press('[data-access-back]');
+  press({ data: { accessBack: anyValue } });
   openEntry(RELATIVE_EMAIL);
-  expect(controlsMatching('dialog option[value="aunt"]')).toHaveLength(1);
-  expect(controlsMatching('dialog option[value="father"]')).toHaveLength(0);
+  const options = controlsLike({ inside: { role: 'dialog' }, role: 'option' });
+  expect(options.map((option) => option.getAttribute('value'))).toContain('aunt');
+  expect(options.map((option) => option.getAttribute('value'))).not.toContain('father');
 });
 
 test('goes back to the saved person when the change fails or comes too soon', async () => {
@@ -215,7 +214,7 @@ test('changes who is family and for how long a guest enters', async () => {
   await waitForAnswer();
   expect(statusText()).toBe(accessChangedText(RELATIVE_EMAIL, AccessKind.GUEST));
   choose('access-term', 'kept');
-  expect(controlsMatching('[aria-busy]')).toHaveLength(0);
+  expect(controlsLike({ attributes: { 'aria-busy': anyValue } })).toHaveLength(0);
   choose('access-term', '3');
   await waitForAnswer();
   const { emails } = await loadAccessEmails();
@@ -227,7 +226,7 @@ test('changes who is family and for how long a guest enters', async () => {
   choose('access-kind', AccessKind.FAMILY);
   await waitForAnswer();
   expect(statusText()).toBe(accessTexts.failure);
-  expect(controlsMatching('[data-element="access-term"]')).toHaveLength(1);
+  expect(controlsLike({ data: { element: 'access-term' } })).toHaveLength(1);
 });
 
 test('gives and takes the role of administrator', async () => {
@@ -266,24 +265,24 @@ test('stays where the administrator went while an e-mail is saved', async () => 
   await openLoadedDialog();
   openForm();
   sendEmail(FRIEND_EMAIL);
-  press('[data-access-back]');
+  press({ data: { accessBack: anyValue } });
   openEntry(RELATIVE_EMAIL);
   await waitForAnswer();
   expect(controlOf('access-title').textContent).toBe(RELATIVE_EMAIL);
-  press('[data-access-back]');
+  press({ data: { accessBack: anyValue } });
   expect(bodyText()).toContain(FRIEND_EMAIL);
 });
 
 test('removes an e-mail only after the confirmation', async () => {
   await openLoadedDialog();
   openEntry(RELATIVE_EMAIL);
-  press('[data-access-remove]');
-  expect(controlMatching(CONFIRMATION).textContent).toContain(blockEmailText(RELATIVE_EMAIL));
-  press(`${CONFIRMATION} [data-access-close]`);
-  expect(controlsMatching(CONFIRMATION)).toHaveLength(0);
+  press({ data: { accessRemove: anyValue } });
+  expect(controlLike(confirmation).textContent).toContain(blockEmailText(RELATIVE_EMAIL));
+  press({ data: { accessClose: anyValue }, inside: confirmation });
+  expect(controlsLike(confirmation)).toHaveLength(0);
   expect(bodyText()).toContain(RELATIVE_EMAIL);
-  press('[data-access-remove]');
-  press('[data-element="access-confirm"]');
+  press({ data: { accessRemove: anyValue } });
+  press({ data: { element: 'access-confirm' } });
   await waitForAnswer();
   expect(statusText()).toBe(blockedEmailText(RELATIVE_EMAIL));
   expect(controlOf('access-title').textContent).toBe(accessTexts.title);
@@ -293,11 +292,11 @@ test('removes an e-mail only after the confirmation', async () => {
 test('keeps the e-mail when the removal fails', async () => {
   await openLoadedDialog();
   openEntry(RELATIVE_EMAIL);
-  press('[data-access-remove]');
+  press({ data: { accessRemove: anyValue } });
   serveFailure();
-  press('[data-element="access-confirm"]');
-  press('[data-access-remove]');
-  expect(controlsMatching(CONFIRMATION)).toHaveLength(0);
+  press({ data: { element: 'access-confirm' } });
+  press({ data: { accessRemove: anyValue } });
+  expect(controlsLike(confirmation)).toHaveLength(0);
   await waitForAnswer();
   expect(statusText()).toBe(accessTexts.failure);
   expect(bodyText()).toContain(RELATIVE_EMAIL);
@@ -309,7 +308,7 @@ test('loads the list again after a failure', async () => {
   expect(statusText()).toBe(accessTexts.failure);
   expect(bodyText()).toBe(accessTexts.retry);
   serveWorker(ADMINISTRATOR_EMAIL);
-  press('[data-access-retry]');
+  press({ data: { accessRetry: anyValue } });
   await waitForAnswer();
   expect(bodyText()).toContain(ADMINISTRATOR_EMAIL);
 });
@@ -317,22 +316,22 @@ test('loads the list again after a failure', async () => {
 test('opens once and leaves the page when it closes', async () => {
   await openLoadedDialog();
   openAccessDialog();
-  expect(controlsMatching('dialog')).toHaveLength(1);
+  expect(controlsLike({ role: 'dialog' })).toHaveLength(1);
   controlOf('access-body').click();
-  press('[data-access-close]');
-  expect(controlsMatching('dialog')).toHaveLength(0);
+  press({ data: { accessClose: anyValue } });
+  expect(controlsLike({ role: 'dialog' })).toHaveLength(0);
 });
 
 test('closes only with a press that begins outside the content', async () => {
   await openLoadedDialog();
   openForm();
-  const dialog = controlMatching('dialog');
+  const dialog = controlLike({ role: 'dialog' });
   controlOf('access-email').fire('pointerdown');
   dialog.fire('click');
-  expect(controlsMatching('dialog')).toHaveLength(1);
+  expect(controlsLike({ role: 'dialog' })).toHaveLength(1);
   dialog.fire('pointerdown');
   dialog.fire('click');
-  expect(controlsMatching('dialog')).toHaveLength(0);
+  expect(controlsLike({ role: 'dialog' })).toHaveLength(0);
 });
 
 test('keeps its keys away from the page behind it', async () => {
@@ -349,7 +348,7 @@ test('opens the screen that the address names, and the list for an unknown one',
   openAccessDialog('new');
   await waitForAnswer();
   expect(controlOf('access-title').textContent).toBe(accessTexts.allow);
-  press('[data-access-close]');
+  press({ data: { accessClose: anyValue } });
   openAccessDialog('0123456789ab');
   await waitForAnswer();
   expect(controlOf('access-title').textContent).toBe(accessTexts.title);
@@ -358,7 +357,7 @@ test('opens the screen that the address names, and the list for an unknown one',
 test('keeps an answer that comes late out of a window opened again', async () => {
   serveFailure();
   openAccessDialog();
-  press('[data-access-close]');
+  press({ data: { accessClose: anyValue } });
   serveWorker(ADMINISTRATOR_EMAIL);
   await openLoadedDialog();
   expect(statusText()).toBe('');
@@ -373,7 +372,7 @@ test('reads the list again by itself while it is on the screen', async () => {
   await vi.waitFor(() => {
     expect(bodyText()).toContain(FRIEND_EMAIL);
   });
-  press('[data-access-close]');
+  press({ data: { accessClose: anyValue } });
 });
 
 test('cancels the calendar link of a person, after asking', async () => {
@@ -386,15 +385,15 @@ test('cancels the calendar link of a person, after asking', async () => {
     expect(bodyText()).toContain(RELATIVE_EMAIL);
   });
   openEntry(ADMINISTRATOR_EMAIL);
-  expect(controlsMatching('[data-access-calendar]')).toHaveLength(0);
-  press('[data-access-back]');
+  expect(controlsLike({ data: { accessCalendar: anyValue } })).toHaveLength(0);
+  press({ data: { accessBack: anyValue } });
   openEntry(RELATIVE_EMAIL);
-  press('[data-access-calendar]');
-  expect(controlMatching(CONFIRMATION).textContent).toContain(accessTexts.cancelCalendar);
-  press('[data-element="access-confirm"]');
+  press({ data: { accessCalendar: anyValue } });
+  expect(controlLike(confirmation).textContent).toContain(accessTexts.cancelCalendar);
+  press({ data: { element: 'access-confirm' } });
   await vi.waitFor(() => {
     expect(statusText()).toBe(canceledCalendarText(RELATIVE_EMAIL));
   });
-  expect(controlsMatching('[data-access-calendar]')).toHaveLength(0);
+  expect(controlsLike({ data: { accessCalendar: anyValue } })).toHaveLength(0);
   expect([...store.entries.keys()].join(' ')).not.toContain('calendar-link:');
 });

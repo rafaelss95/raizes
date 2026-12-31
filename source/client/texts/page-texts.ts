@@ -1,10 +1,9 @@
 import { LinkLevel } from '#source/client/family/link-level';
 import { calendarTexts } from '#source/client/texts/calendar-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
+import { compareTexts } from '#source/client/texts/compare-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
-import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
-import { questionsTexts } from '#source/client/texts/questions-texts';
-import { storiesTexts } from '#source/client/texts/stories-texts';
+import { windowTitles } from '#source/client/texts/window-titles';
 
 const { full } = cardCopy;
 export const pageCopy = {
@@ -39,6 +38,8 @@ export const pageCopy = {
   check: '✓',
   clearSearch: 'Limpar',
   close: 'Fechar',
+  compareTwo: compareTexts.compare,
+  compareWithOther: compareTexts.compareWithOther,
   confirmation: confidenceTexts.filter,
   confirmationDocument: confidenceTexts.shortLevels[LinkLevel.DOCUMENT],
   confirmationDocumentTerm: 'Por documento:',
@@ -62,19 +63,20 @@ export const pageCopy = {
   discardText:
     'Tem certeza que deseja descartar as alterações? As informações preenchidas ainda não foram enviadas e serão perdidas.',
   discardTitle: 'Descartar alterações',
-  discoveries: discoveriesTexts.title,
+  discoveries: windowTitles.discoveries,
   documentPage: 'Página original do livro',
   editPerson: 'Editar',
   emailNews: 'Resumo por e-mail',
   emailNewsHint: 'Uma vez por semana, só quando há novidade.',
   emailNewsTest: 'Enviar um teste para mim',
+  exportBack: 'Voltar para as opções',
   exportFormat:
     'O arquivo sai no formato GEDCOM, que os programas de genealogia leem. Serve para abrir a árvore em outro lugar e como cópia de segurança dos dados.',
   exportLiving:
     'Os dados de quem está vivo vão junto. Pense nisso antes de enviar o arquivo a alguém ou a outro site.',
   exportProof:
     'Cada parentesco sai marcado como está no site: confirmado por documento, confirmado pela família ou provável.',
-  exportTree: 'Exportar árvore',
+  exportTree: 'Exportar',
   failures: 'Erros',
   familySearch: 'FamilySearch ↗',
   familyView: 'Família',
@@ -157,8 +159,9 @@ export const pageCopy = {
   plusSign: '+',
   previousPage: 'Página anterior',
   previousSheet: 'Folha anterior',
+  printPaper: 'Tamanho do papel',
   questionMark: '?',
-  questions: questionsTexts.title,
+  questions: windowTitles.questions,
   reach: 'Alcance',
   reachComplete: 'Família completa',
   reachCompleteTerm: 'Família completa:',
@@ -189,8 +192,8 @@ export const pageCopy = {
   searchHintOpen: 'abrir',
   searchPerson: 'Buscar pessoa',
   searchResults: 'Resultados da busca',
+  sendImage: 'Enviar',
   sentSuggestions: 'Sugestões enviadas',
-  share: 'Compartilhar',
   shareHint: 'Toque e segure a imagem para salvar ou enviar.',
   showAll: 'Ver tudo',
   showMyTree: 'Ver minha árvore',
@@ -200,7 +203,7 @@ export const pageCopy = {
   skipReading: 'Pular leitura',
   startFailureText: 'O Raízes não abriu direito. Tente de novo.',
   startFailureTitle: 'Algo não funcionou',
-  stories: storiesTexts.title,
+  stories: windowTitles.stories,
   subtitle:
     'Arraste para mover, use a roda do mouse ou a pinça para o zoom e toque num cartão para ver detalhes e fontes.',
   suggest: 'Sugerir informação',
@@ -232,6 +235,7 @@ export const pageCopy = {
   view: 'Visualização',
   viewAs: 'Ver como',
   watchOpening: 'Rever abertura',
+  weekSummary: 'Resumo da semana',
   writeYourName: 'Digite seu nome',
   wrongViewer: 'Não é você? Corrigir',
   yourName: 'Seu nome',

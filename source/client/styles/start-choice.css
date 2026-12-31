@@ -64,14 +64,14 @@
   width: min(27.5rem, 100%);
 }
 
-.start-modal p {
-  color: var(--text-soft);
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-1-45);
-}
-
 .start-search {
   font-size: var(--font-size-16);
   min-height: 2.75rem;
   padding: var(--space-8) var(--space-12);
+}
+
+.start-text {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-45);
 }

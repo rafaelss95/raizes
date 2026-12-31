@@ -8,11 +8,14 @@ import { TextPart } from '#source/client/family/document-text';
 import { setFamily } from '#source/client/family/family-store';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
 import { documentTexts, sheetPlaceText } from '#source/client/texts/documents-texts';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import {
   fakePage,
   firePage,
   pageCanvas,
   pageElement,
+  pageElementLike,
+  pageElementsLike,
   passTime,
   pressKey,
   showFakePage,
@@ -58,11 +61,11 @@ async function openPage(shown: FamilyDocument, options: FakePageLook = {}): Prom
 }
 
 function placed(): ReadonlyArray<FakeElement> {
-  return pageElement('document-text').querySelectorAll('[data-places]');
+  return pageElementsLike({ data: { places: anyValue }, inside: 'document-text' });
 }
 
-function tab(part: TextPart): FakeElement | null {
-  return pageElement('text-tabs').querySelector(`[data-text-tab="${part}"]`);
+function tab(part: TextPart): FakeElement {
+  return pageElementLike({ data: { textTab: part }, inside: 'text-tabs' });
 }
 
 beforeEach(() => {
@@ -93,7 +96,10 @@ test.each([{ isMotionReduced: false }, { isMotionReduced: true }])(
 
 test('turns to the sheet of the sentence that was chosen in the summary', async () => {
   await openPage(linkedDocument);
-  const [linked, ...others] = pageElement('document-modern').querySelectorAll('[data-places]');
+  const [linked, ...others] = pageElementsLike({
+    data: { places: anyValue },
+    inside: 'document-modern',
+  });
   expect(others).toHaveLength(0);
   linked?.fire('click');
   await passTime(ARRIVAL_TIME);
@@ -126,16 +132,16 @@ test('offers the text of the time and the text of today', async () => {
   expect(pageElement('text-tabs').hidden).toBe(false);
   expect(pageElement('partial-note').hidden).toBe(false);
   expect(pageElement('document-today').hidden).toBe(true);
-  tab(TextPart.TODAY)?.fire('click');
+  tab(TextPart.TODAY).fire('click');
   await passTime(1000);
   expect(ends()).toBe(true);
-  expect(tab(TextPart.TODAY)?.getAttribute('aria-pressed')).toBe('true');
-  expect(tab(TextPart.TRANSCRIPTION)?.getAttribute('aria-pressed')).toBe('false');
+  expect(tab(TextPart.TODAY).getAttribute('aria-pressed')).toBe('true');
+  expect(tab(TextPart.TRANSCRIPTION).getAttribute('aria-pressed')).toBe('false');
   expect(pageElement('document-original').hidden).toBe(true);
   const today = pageElement('document-today');
   expect(today.hidden).toBe(false);
   expect(today.textContent).toContain(documentTexts.oldWords);
-  today.querySelector('[data-places="1.0.0"]')?.fire('click');
+  pageElementLike({ data: { places: '1.0.0' }, inside: 'document-today' }).fire('click');
   await passTime(ARRIVAL_TIME);
   expect(pageElement('document-sheet-place').textContent).toBe(sheetPlaceText(2, 2));
 });

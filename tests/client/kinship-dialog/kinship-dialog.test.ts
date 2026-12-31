@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { WholePage, WholePageLook } from '#tests/client/app/fakes/whole-page';
+import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
@@ -11,13 +12,14 @@ import { copiedKinship, kinshipSentence } from '#source/client/kinship-dialog/ki
 import { kinshipDialogCopy } from '#source/client/texts/kinship-dialog-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
   fireOnWindow,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
 import { closingPresses } from '#tests/client/controls/fakes/dialog-presses';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -25,25 +27,26 @@ const WAY_LENGTH = 3;
 const WIDTH_IN_PIXELS = 320;
 
 function chosenPeople(): ReadonlyArray<string> {
-  return controlsMatching('[data-element="kinship-body"] [data-choose] b').map(
-    ({ textContent }) => textContent,
-  );
+  return controlsLike({
+    inside: { data: { choose: anyValue }, inside: 'kinship-body' },
+    tag: 'b',
+  }).map(({ textContent }) => textContent);
 }
 
 function listedPeople(): ReadonlyArray<string | undefined> {
-  return controlsMatching('[data-element="kinship-body"] [data-person]').map(
+  return controlsLike({ data: { person: anyValue }, inside: 'kinship-body' }).map(
     ({ dataset }) => dataset.person,
   );
 }
 
 function openKinship(look: WholePageLook = {}): WholePage {
   const page = openWholePage(look);
-  controlMatching('[data-element="menu"] [data-opens="kinship"]').fire('click');
+  controlLike({ data: { opens: 'kinship' }, inside: 'menu' }).fire('click');
   return page;
 }
 
-function press(selector: string): void {
-  controlMatching(`[data-element="kinship-body"] ${selector}`).fire('click');
+function press(look: ElementLook): void {
+  controlLike({ ...look, inside: 'kinship-body' }).fire('click');
 }
 
 beforeEach(() => {
@@ -101,21 +104,25 @@ test('invites to choose when the side is empty', () => {
 test('asks for the second person and draws the way between them', () => {
   openKinship();
   expect(listedPeople()).not.toContain('child');
-  press('[data-person="grandfather"]');
-  expect(controlMatching('[data-element="kinship-body"] .sentence').textContent).toBe(
+  press({ data: { person: 'grandfather' } });
+  expect(controlLike({ inside: 'kinship-body', part: 'sentence' }).textContent).toBe(
     `${kinshipSentence('grandfather', 'child')}.`,
   );
-  expect(controlsMatching('[data-element="kinship-body"] [data-go-to-person]')).toHaveLength(
+  expect(controlsLike({ data: { goToPerson: anyValue }, inside: 'kinship-body' })).toHaveLength(
     WAY_LENGTH,
   );
-  for (const line of controlsMatching('[data-element="kinship-body"] path[data-step]')) {
+  for (const line of controlsLike({
+    data: { step: anyValue },
+    inside: 'kinship-body',
+    tag: 'path',
+  })) {
     expect(line.getAttribute('pathLength')).toBe('1');
   }
 });
 
 test('draws the result without motion for who prefers less of it', () => {
   openKinship({ isMotionReduced: true, search: '?person=aunt' });
-  expect(controlMatching('[data-element="kinship-body"] .sentence').animate).not.toHaveBeenCalled();
+  expect(controlLike({ inside: 'kinship-body', part: 'sentence' }).animate).not.toHaveBeenCalled();
 });
 
 test('filters the list while the visitor types', () => {
@@ -128,11 +135,11 @@ test('filters the list while the visitor types', () => {
 test('changes one side and keeps the other', () => {
   openKinship({ search: '?view=family&person=aunt' });
   const [first, second] = chosenPeople();
-  press(`[data-choose="${Slot.FIRST}"]`);
-  press(`[data-choose="${Slot.FIRST}"]`);
+  press({ data: { choose: Slot.FIRST } });
+  press({ data: { choose: Slot.FIRST } });
   expect(listedPeople()).toHaveLength(0);
-  press(`[data-choose="${Slot.SECOND}"]`);
-  press('[data-person="half"]');
+  press({ data: { choose: Slot.SECOND } });
+  press({ data: { person: 'half' } });
   const [sameFirst, otherSecond] = chosenPeople();
   expect(sameFirst).toBe(first);
   expect(otherSecond).not.toBe(second);
@@ -140,28 +147,28 @@ test('changes one side and keeps the other', () => {
 
 test('copies the sentence, or says that it cannot', async () => {
   const { copyText } = openKinship({ search: '?person=aunt' });
-  press('[data-element="copy-kinship"]');
+  press({ data: { element: 'copy-kinship' } });
   await vi.advanceTimersByTimeAsync(1);
   expect(copyText).toHaveBeenCalledExactlyOnceWith(copiedKinship('child', 'aunt'));
   expect(controlOf('notice-text').textContent).toBe(kinshipDialogCopy.copied);
   copyText.mockRejectedValueOnce(new TypeError('The browser refused the copy.'));
-  press('[data-element="copy-kinship"]');
+  press({ data: { element: 'copy-kinship' } });
   await vi.advanceTimersByTimeAsync(1);
   expect(controlOf('notice-text').textContent).toBe(kinshipDialogCopy.copyFailure);
 });
 
 test('opens a person of the way', () => {
   openKinship({ search: '?person=grandfather' });
-  press('[data-go-to-person="father"]');
+  press({ data: { goToPerson: 'father' } });
   expect(controlOf('kinship-modal').hidden).toBe(true);
   expect(viewState.selectedId).toBe('father');
 });
 
 test('draws the way again when the window changes its size', () => {
   openKinship({ search: '?person=grandfather' });
-  const before = controlMatching('[data-element="kinship-body"] .result');
+  const before = controlLike({ inside: 'kinship-body', part: 'result' });
   fireOnWindow('resize');
-  expect(controlMatching('[data-element="kinship-body"] .result')).not.toBe(before);
+  expect(controlLike({ inside: 'kinship-body', part: 'result' })).not.toBe(before);
 });
 
 test('closes with its button, outside the content and with Escape', () => {
@@ -179,9 +186,9 @@ test('keeps the focus inside the dialog until it closes', () => {
   opener.focus();
   pageAction('openKinship')(null);
   expect(FakeElement.focused).toBe(controlOf('kinship-modal'));
-  press('[data-person="grandfather"]');
+  press({ data: { person: 'grandfather' } });
   expect(FakeElement.focused?.dataset.choose).toBe(Slot.SECOND);
-  press(`[data-choose="${Slot.FIRST}"]`);
+  press({ data: { choose: Slot.FIRST } });
   expect(FakeElement.focused?.dataset.choose).toBe(Slot.FIRST);
   expect(FakeElement.focused?.getAttribute('aria-expanded')).toBe('true');
   pressPageKey('Escape');

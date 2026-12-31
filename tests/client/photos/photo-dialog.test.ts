@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { setAdministratorRole } from '#source/client/access/admin-badge';
 import { pageAction } from '#source/client/app/page-actions';
@@ -8,12 +9,9 @@ import { copy } from '#source/copy';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import {
-  controlMatching,
-  controlOf,
-  controlsMatching,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { FakePhoto } from '#tests/client/controls/fakes/fake-photo';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { memoryStore } from '#tests/support/memory-store';
 import { photoJpeg } from '#tests/support/photo-jpeg';
@@ -81,30 +79,30 @@ async function chooseFile(): Promise<void> {
   }
 }
 
-async function press(selector: string): Promise<void> {
-  controlMatching(selector).fire('click');
+async function press(look: ElementLook): Promise<void> {
+  controlLike(look).fire('click');
   await settledAnswers();
 }
 
 function pictureStyle(): Record<string, string> {
-  return controlMatching('[data-element="photo-stage"] img').style;
+  return controlLike({ inside: 'photo-stage', role: 'img' }).style;
 }
 
 test('puts and removes the photo of the reader', async () => {
   const store = await openAs(RELATIVE_EMAIL, 'child');
   expect(controlOf('photo-status').textContent).toBe(photoTexts.privacy);
   await chooseFile();
-  await press('[data-save]');
+  await press({ data: { save: anyValue } });
   expect(hasPhoto('child')).toBe(true);
   expect(store.entries.has('person-photo:child')).toBe(true);
   expect(controlOf('photo-modal').hidden).toBe(true);
-  expect(controlsMatching('[data-element="world"] .person-photo')).not.toHaveLength(0);
+  expect(controlsLike({ inside: 'world', part: 'person-photo' })).not.toHaveLength(0);
   pageAction('openPhoto')('child');
-  await press('[data-ask-removal]');
+  await press({ data: { askRemoval: anyValue } });
   expect(hasPhoto('child')).toBe(true);
-  await press('[data-cancel]');
-  await press('[data-ask-removal]');
-  await press('[data-remove]');
+  await press({ data: { cancel: anyValue } });
+  await press({ data: { askRemoval: anyValue } });
+  await press({ data: { remove: anyValue } });
   expect(hasPhoto('child')).toBe(false);
   expect(store.entries.has('person-photo:child')).toBe(false);
 });
@@ -112,12 +110,12 @@ test('puts and removes the photo of the reader', async () => {
 test('draws a reopened window again when the photo arrives', async () => {
   await openAs(RELATIVE_EMAIL, 'child');
   await chooseFile();
-  controlMatching('[data-save]').fire('click');
+  controlLike({ data: { save: anyValue } }).fire('click');
   pageAction('openPhoto')('child');
-  expect(controlsMatching('[data-ask-removal]')).toHaveLength(0);
+  expect(controlsLike({ data: { askRemoval: anyValue } })).toHaveLength(0);
   await settledAnswers();
   expect(hasPhoto('child')).toBe(true);
-  expect(controlsMatching('[data-ask-removal]')).toHaveLength(1);
+  expect(controlsLike({ data: { askRemoval: anyValue } })).toHaveLength(1);
 });
 
 test('opens nothing to change for someone else', async () => {
@@ -131,22 +129,22 @@ test('shows the photo of someone else without the buttons', async () => {
   pageAction('openPhoto')('aunt');
   await settledAnswers();
   expect(controlOf('photo-modal').hidden).toBe(false);
-  expect(controlsMatching('[data-element="photo-body"] .person-photo')).toHaveLength(1);
-  expect(controlsMatching('[data-element="photo-file"]')).toHaveLength(0);
-  expect(controlsMatching('[data-ask-removal]')).toHaveLength(0);
+  expect(controlsLike({ inside: 'photo-body', part: 'person-photo' })).toHaveLength(1);
+  expect(controlsLike({ data: { element: 'photo-file' } })).toHaveLength(0);
+  expect(controlsLike({ data: { askRemoval: anyValue } })).toHaveLength(0);
 });
 
 test('lets the administrator put the photo of anyone', async () => {
   const store = await openAs(ADMINISTRATOR_EMAIL, 'aunt');
   await chooseFile();
-  await press('[data-save]');
+  await press({ data: { save: anyValue } });
   expect(store.entries.has('person-photo:aunt')).toBe(true);
 });
 
 test('keeps the window open and says why when the server refuses', async () => {
   await openAs(RELATIVE_EMAIL, 'child', memoryStore());
   await chooseFile();
-  await press('[data-save]');
+  await press({ data: { save: anyValue } });
   expect(controlOf('photo-modal').hidden).toBe(false);
   expect(controlOf('photo-status').textContent).toBe(copy.text.photoOfAnother);
   expect(hasPhoto('child')).toBe(false);
@@ -157,14 +155,14 @@ test('says when a file is not a picture', async () => {
   await openAs(RELATIVE_EMAIL, 'child');
   await chooseFile();
   expect(controlOf('photo-status').textContent).toBe(photoTexts.unreadable);
-  expect(controlsMatching('[data-save]')).toHaveLength(0);
+  expect(controlsLike({ data: { save: anyValue } })).toHaveLength(0);
 });
 
 test('says when the device cannot make the photo', async () => {
   await openAs(RELATIVE_EMAIL, 'child');
   FakeCanvas.picture = null;
   await chooseFile();
-  await press('[data-save]');
+  await press({ data: { save: anyValue } });
   expect(controlOf('photo-status').textContent).toBe(photoTexts.unreadable);
 });
 
@@ -201,5 +199,5 @@ test('frames the face with a finger, two fingers, the bar and the keys', async (
 test('draws no photo for a guest, who receives none', () => {
   openWholePage({ family: { ...sceneFamily, isGuest: true } });
   expect(photoHtml('child')).toBe('');
-  expect(controlsMatching('.person-photo')).toHaveLength(0);
+  expect(controlsLike({ part: 'person-photo' })).toHaveLength(0);
 });

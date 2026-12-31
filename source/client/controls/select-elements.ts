@@ -6,6 +6,7 @@ export function selectElements(select: HTMLSelectElement, isSearchable: boolean)
   const list = selectList(label);
   const popup = document.createElement('div');
   popup.className = 'select-popup';
+  popup.dataset.part = 'select-popup';
   popup.hidden = true;
   const search = isSearchable ? searchField() : null;
   popup.append(...(search == null ? [list] : [search, list]));

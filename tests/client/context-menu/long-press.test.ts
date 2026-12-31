@@ -6,7 +6,7 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
   fireOnWindow,
   pointAt,
@@ -18,7 +18,7 @@ const HOLD_IN_MILLISECONDS = 460;
 const finger = { clientX: 50, clientY: 60 };
 
 function cardOf(id: string): FakeElement {
-  return controlMatching(`[data-element="world"] [data-id="${id}"]`);
+  return controlLike({ data: { id }, inside: 'world' });
 }
 
 function isMenuOpen(): boolean {
@@ -52,12 +52,12 @@ test('opens the menu after a long touch and ignores the click that ends it', () 
   expect(isMenuOpen()).toBe(true);
   expect(vibrate).toHaveBeenCalledOnce();
   card.fire('contextmenu', { clientX: 50, clientY: 60, preventDefault });
-  controlMatching('[data-element="context-menu-list"] [data-action="viewAs"]').fire('click', {
+  controlLike({ data: { action: 'viewAs' }, inside: 'context-menu-list' }).fire('click', {
     preventDefault,
   });
   expect(preventDefault).toHaveBeenCalledTimes(IGNORED_COUNT);
   expect(viewState.rootId).toBe('child');
-  controlMatching('[data-element="context-menu-list"] [data-action="viewAs"]').fire('click');
+  controlLike({ data: { action: 'viewAs' }, inside: 'context-menu-list' }).fire('click');
   expect(viewState.rootId).toBe('father');
 });
 

@@ -12,6 +12,14 @@ const contextMenu: LazyPart = {
   },
   windowName: null,
 };
+const disagreements: LazyPart = {
+  actions: ['showDisagreements'],
+  load: async (): Promise<StartPart> => {
+    const { startDisagreementLines } = await import('#source/client/panel/disagreement-lines');
+    return startDisagreementLines;
+  },
+  windowName: null,
+};
 const map: LazyPart = {
   actions: ['renderMap', 'showRoute'],
   load: async (): Promise<StartPart> => {
@@ -25,6 +33,14 @@ const searchDocuments: LazyPart = {
   load: async (): Promise<StartPart> => {
     const { startSearchDocuments } = await import('#source/client/search/search-documents');
     return startSearchDocuments;
+  },
+  windowName: null,
+};
+const todayDates: LazyPart = {
+  actions: [],
+  load: async (): Promise<StartPart> => {
+    const { startTodayDates } = await import('#source/client/notifications/today-dates');
+    return startTodayDates;
   },
   windowName: null,
 };
@@ -60,6 +76,22 @@ const windowParts = [
       return startDocuments;
     },
     windowName: WindowName.DOCUMENT,
+  },
+  {
+    actions: ['openCompare'],
+    load: async (): Promise<StartPart> => {
+      const { startCompare } = await import('#source/client/scenes/compare/compare-window');
+      return startCompare;
+    },
+    windowName: WindowName.COMPARE,
+  },
+  {
+    actions: ['openDossier'],
+    load: async (): Promise<StartPart> => {
+      const { startDossier } = await import('#source/client/scenes/dossier/dossier-window');
+      return startDossier;
+    },
+    windowName: WindowName.DOSSIER,
   },
   {
     actions: ['openCorrection'],
@@ -142,14 +174,6 @@ const windowParts = [
     windowName: WindowName.OPENING,
   },
   {
-    actions: ['openShare'],
-    load: async (): Promise<StartPart> => {
-      const { startShare } = await import('#source/client/scenes/share/share');
-      return startShare;
-    },
-    windowName: WindowName.SHARE,
-  },
-  {
     actions: ['openBook'],
     load: async (): Promise<StartPart> => {
       const { startBook } = await import('#source/client/scenes/book/book-dialog');
@@ -182,6 +206,14 @@ const windowParts = [
     windowName: WindowName.HISTORY,
   },
   {
+    actions: ['openWeekSummary'],
+    load: async (): Promise<StartPart> => {
+      const { startWeekSummary } = await import('#source/client/week-summary/week-summary');
+      return startWeekSummary;
+    },
+    windowName: WindowName.WEEK_SUMMARY,
+  },
+  {
     actions: ['openPhoto'],
     load: async (): Promise<StartPart> => {
       const { startPhoto } = await import('#source/client/photos/photo-dialog');
@@ -192,7 +224,7 @@ const windowParts = [
   {
     actions: ['openExport'],
     load: async (): Promise<StartPart> => {
-      const { startExport } = await import('#source/client/export/export-dialog');
+      const { startExport } = await import('#source/client/export/export-window');
       return startExport;
     },
     windowName: WindowName.EXPORT,
@@ -222,12 +254,19 @@ const windowParts = [
     windowName: WindowName.FAILURES,
   },
 ] as const satisfies ReadonlyArray<LazyPart>;
-export const pageParts = [searchDocuments, contextMenu, map, ...windowParts] as const;
+export const pageParts = [
+  disagreements,
+  searchDocuments,
+  contextMenu,
+  map,
+  todayDates,
+  ...windowParts,
+] as const;
 
 export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
   const names = new Set<WindowName>(windowNamesIn(new URLSearchParams(search)));
   if (storedText(StorageKey.OPENING) == null) {
-    names.add(WindowName.OPENING).add(WindowName.SHARE);
+    names.add(WindowName.OPENING).add(WindowName.EXPORT);
   }
   const windows = windowParts.filter(({ windowName }) => names.has(windowName));
   return isMapAddress(search) ? [map, ...windows] : windows;

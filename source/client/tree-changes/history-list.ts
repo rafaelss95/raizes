@@ -71,7 +71,7 @@ function rowHtml(row: HistoryRow): string {
     isOwner() || isOwnStep
       ? `<button aria-label="${escapedHtml(undoLabel(isUndone, title))}" class="button" data-change="${escapedHtml(id)}" data-is-undone="${String(!isUndone)}" type="button">${text}</button>`
       : '';
-  return `<li${isUndone ? ' data-undone' : ''}>${titleHtml}<small>${escapedHtml(made)}</small>${list}${state.length + button.length === 0 ? '' : `<div class="history-foot">${state}${button}</div>`}</li>`;
+  return `<li class="history-row"${isUndone ? ' data-undone' : ''}>${titleHtml}<small class="history-moment">${escapedHtml(made)}</small>${list}${state.length + button.length === 0 ? '' : `<div class="history-foot">${state}${button}</div>`}</li>`;
 }
 
 type StatusAnswer = ReadonlyArray<TreeEntry> | null;

@@ -1,6 +1,6 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
 import { MaritalStatus } from '#source/client/family/document-record';
-import { listedText } from '#source/client/texts/stories-texts';
+import { listedText } from '#source/client/texts/joined-text';
 
 export const PART_OF_YEAR_PATTERN = /\b(?:dias?|me[sz]|me[sz]es)\b/u;
 const WORK_LABEL_PATTERN = /^(?:Cargo|Posto|Profiss)/u;

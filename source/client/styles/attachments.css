@@ -8,7 +8,7 @@
   white-space: nowrap;
 }
 
-.attachment-name small {
+.attachment-size {
   color: var(--text-soft);
   display: block;
   font-size: var(--font-size-12-5);
@@ -22,15 +22,7 @@
   padding-top: var(--space-10);
 }
 
-.attachments .suggestion-attach {
-  align-items: center;
-  display: inline-flex;
-  gap: var(--space-8);
-  line-height: var(--line-height-17-pixels);
-  padding: var(--space-10) var(--space-14);
-}
-
-.attachments li {
+.attachments .attachment {
   align-items: center;
   display: flex;
   gap: var(--space-10);
@@ -38,7 +30,7 @@
   padding: var(--space-8) 0;
 }
 
-.attachments li .button-icon {
+.attachments .attachment .button-icon {
   align-items: center;
   display: inline-flex;
   flex: none;
@@ -48,11 +40,7 @@
   width: 2.25rem;
 }
 
-.attachments li:not(:first-child) {
-  border-top: 0.0625rem solid var(--border-soft);
-}
-
-.attachments ul {
+.attachments .attachment-list {
   flex: 0 0 100%;
   list-style: none;
   max-width: 100%;
@@ -60,8 +48,20 @@
   padding: 0;
 }
 
-.attachments ul:empty {
+.attachments .attachment-list:empty {
   display: none;
+}
+
+.attachments .attachment:not(:first-child) {
+  border-top: 0.0625rem solid var(--border-soft);
+}
+
+.attachments .suggestion-attach {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--space-8);
+  line-height: var(--line-height-17-pixels);
+  padding: var(--space-10) var(--space-14);
 }
 
 .thumbnail {
@@ -80,13 +80,8 @@
   width: 2.75rem;
 }
 
-.thumbnail img {
+.thumbnail-photo {
   height: 100%;
   object-fit: cover;
   width: 100%;
-}
-
-.thumbnail svg {
-  height: 1.5rem;
-  width: 1.5rem;
 }

@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import type { Point } from '#source/client/motion/curves';
 import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
+import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { openPerson } from '#source/client/app/open-person';
 import { MapEra, viewState, ViewId } from '#source/client/app/view-state';
@@ -8,11 +9,12 @@ import { mapCopy } from '#source/client/texts/map-texts';
 import { switchView } from '#source/client/views/switch-view';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
   pageRoot,
 } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
 import { mapFamily } from '#tests/support/map-family';
 
@@ -33,7 +35,9 @@ function openMap(search = '', look: WholePageLook = {}): ReturnType<typeof openW
 }
 
 function pinLabels(): ReadonlyArray<string> {
-  const labels = controlsMatching('.map-pin').map((pin) => pin.getAttribute('aria-label') ?? '');
+  const labels = controlsLike({ data: { group: anyValue } }).map(
+    (pin) => pin.getAttribute('aria-label') ?? '',
+  );
   return labels.toSorted();
 }
 
@@ -46,8 +50,8 @@ function pixelsIn(length = ''): number {
   return Number(length.replace('px', ''));
 }
 
-function press(selector: string): void {
-  controlMatching(selector).fire('click');
+function press(look: ElementLook): void {
+  controlLike(look).fire('click');
   vi.advanceTimersByTime(LONG_ENOUGH);
 }
 
@@ -77,7 +81,7 @@ test('opens a place, one of its people, and goes back', () => {
   expect(title()).toBe('Porto');
   expect(controlOf('map-back').hidden).toBe(true);
   expect(controlOf('map-sheet-list').textContent).toContain('Ana Clara do Bosque Lago');
-  press('[data-element="map-sheet-list"] [data-route="grandfather"]');
+  press({ data: { route: 'grandfather' }, inside: 'map-sheet-list' });
   expect(title()).toBe('Gil Lago Filho');
   expect(history.address.search).toBe('?view=map&route=grandfather');
   const text = controlOf('map-sheet-list').textContent;
@@ -86,22 +90,22 @@ test('opens a place, one of its people, and goes back', () => {
   expect(text).toContain(mapCopy.familyTold);
   expect(text).toContain(mapCopy.probablePlace);
   expect(text).toContain(mapCopy.probablyHere);
-  press('[data-element="map-sheet-list"] [data-place="island"]');
+  press({ data: { place: 'island' }, inside: 'map-sheet-list' });
   expect(title()).toBe('Ilha');
-  press('[data-element="map-back"]');
+  press({ data: { element: 'map-back' } });
   expect(title()).toBe('Gil Lago Filho');
-  press('[data-element="map-back"]');
+  press({ data: { element: 'map-back' } });
   expect(title()).toBe('Porto');
-  press('[data-element="map-close"]');
+  press({ data: { element: 'map-close' } });
   expect(history.address.search).toBe('?view=map');
 });
 
 test('stays on the route when the filters leave the person out of a stop', () => {
   const { history } = openMap('&era=since-1951&route=grandfather');
-  press('[data-element="map-sheet-list"] [data-place="island"]');
+  press({ data: { place: 'island' }, inside: 'map-sheet-list' });
   expect(title()).toBe('Gil Lago Filho');
   expect(history.address.search).toBe('?view=map&era=since-1951&route=grandfather');
-  press('[data-element="map-sheet-list"] [data-place="harbor"]');
+  press({ data: { place: 'harbor' }, inside: 'map-sheet-list' });
   expect(title()).toBe('Porto');
 });
 
@@ -113,7 +117,7 @@ test('forgets a flight that another view interrupted', () => {
   };
   const width = canvas().clientWidth;
   const first = pinLabels();
-  controlMatching('[data-jump="0"]').fire('click');
+  controlLike({ data: { jump: '0' } }).fire('click');
   switchView(ViewId.FAN);
   resizeTo(0);
   vi.advanceTimersByTime(LONG_ENOUGH);
@@ -125,22 +129,22 @@ test('forgets a flight that another view interrupted', () => {
 
 test('opens the sheet of the person on the route', () => {
   openMap('&route=grandfather');
-  press('[data-element="map-see-person"]');
+  press({ data: { element: 'map-see-person' } });
   expect(controlOf('person-panel').textContent).toContain('Gil Lago Filho');
 });
 
 test('filters by branch and by era, and clears both', () => {
   const { history } = openMap();
-  press('[data-element="map-branches"] [data-choice="bosque"]');
+  press({ data: { choice: 'bosque' }, inside: 'map-branches' });
   expect(viewState.branches).toStrictEqual(['bosque']);
-  press('[data-element="map-eras"] [data-choice="until-1800"]');
+  press({ data: { choice: 'until-1800' }, inside: 'map-eras' });
   expect(history.address.search).toBe('?view=map&branches=bosque&era=until-1800');
   expect(controlOf('map-empty').hidden).toBe(false);
   expect(pinLabels()).toStrictEqual([]);
-  press('[data-element="map-clear"]');
+  press({ data: { element: 'map-clear' } });
   expect(viewState).toMatchObject({ branches: ['lago', 'bosque'], mapEra: MapEra.ALL });
-  press('[data-element="map-branches"] [data-choice="lago"]');
-  press('[data-element="map-branches"] [data-choice=""]');
+  press({ data: { choice: 'lago' }, inside: 'map-branches' });
+  press({ data: { choice: '' }, inside: 'map-branches' });
   expect(viewState.branches).toStrictEqual(['lago', 'bosque']);
   controlOf('map-branches').fire('click');
   controlOf('map-eras').fire('click');
@@ -149,15 +153,15 @@ test('filters by branch and by era, and clears both', () => {
 
 test('lists every place and everyone out of the map', () => {
   openMap('&era=since-1951');
-  press('[data-element="map-places"]');
+  press({ data: { element: 'map-places' } });
   expect(controlOf('map-sheet-detail').textContent).toBe('2 lugares com estes filtros');
-  expect(controlsMatching('[data-element="map-sheet-list"] [data-place]')).toHaveLength(2);
-  press('[data-element="map-off"]');
+  expect(controlsLike({ data: { place: anyValue }, inside: 'map-sheet-list' })).toHaveLength(2);
+  press({ data: { element: 'map-off' } });
   expect(title()).toBe(mapCopy.offMap);
   const text = controlOf('map-sheet-list').textContent;
   expect(text).toContain(mapCopy.undatedHeading);
   expect(text).toContain('Naturalidade, sem data');
-  press('[data-element="map-sheet-list"] [data-route="aunt"]');
+  press({ data: { route: 'aunt' }, inside: 'map-sheet-list' });
   expect(controlOf('map-sheet-list').textContent).toBe(mapCopy.unknownPlace);
   controlOf('map-area').fire('keydown', { key: 'Escape' });
   expect(viewState.mapSheet).toBeNull();
@@ -166,18 +170,18 @@ test('lists every place and everyone out of the map', () => {
 test('says so when the filters leave nobody', () => {
   openMap('&place=island&era=since-1951', { family: { ...mapFamily, isGuest: true } });
   expect(controlOf('map-sheet-list').textContent).toBe(mapCopy.emptyPlace);
-  press('[data-element="map-eras"] [data-choice="all"]');
-  press('[data-element="map-off"]');
+  press({ data: { choice: 'all' }, inside: 'map-eras' });
+  press({ data: { element: 'map-off' } });
   expect(controlOf('map-sheet-list').textContent).toBe(mapCopy.emptyOffMap);
 });
 
 test('goes to a region and back to the whole map', () => {
   openMap('&places');
   const wholeMap = pinLabels();
-  press('[data-jump="0"]');
+  press({ data: { jump: '0' } });
   expect(viewState.mapSheet).toBeNull();
   expect(pinLabels()).not.toStrictEqual(wholeMap);
-  press('[data-jump=""]');
+  press({ data: { jump: '' } });
   expect(pinLabels()).toStrictEqual(wholeMap);
   controlOf('map-jumps').fire('click');
   expect(pinLabels()).toStrictEqual(wholeMap);
@@ -185,18 +189,20 @@ test('goes to a region and back to the whole map', () => {
 
 test('opens the pin under the finger, and comes closer to a group', () => {
   openMap('&places');
-  const lone = controlMatching('[data-group="island"]');
+  const lone = controlLike({ data: { group: 'island' } });
   tapAt(pinPlace(lone));
   expect(title()).toBe('Ilha');
-  press('[data-element="map-close"]');
-  press('[data-jump=""]');
-  press('[data-element="map-places"]');
-  const group = controlsMatching('.map-pin').find(({ dataset }) => dataset.group !== 'island');
+  press({ data: { element: 'map-close' } });
+  press({ data: { jump: '' } });
+  press({ data: { element: 'map-places' } });
+  const group = controlsLike({ data: { group: anyValue } }).find(
+    ({ dataset }) => dataset.group !== 'island',
+  );
   expect.assert(group != null);
   group.fire('click');
   vi.advanceTimersByTime(LONG_ENOUGH);
   expect(viewState.mapSheet).toBeNull();
-  expect(controlsMatching('.map-pin').length).toBeGreaterThan(1);
+  expect(controlsLike({ data: { group: anyValue } }).length).toBeGreaterThan(1);
 });
 
 test('comes closer with the buttons and with two taps', () => {
@@ -206,10 +212,10 @@ test('comes closer with the buttons and with two taps', () => {
     return Number(scales.at(-1)?.values.at(0));
   };
   const first = scaleOf();
-  press('[data-element="map-zoom-in"]');
+  press({ data: { element: 'map-zoom-in' } });
   const closer = scaleOf();
   expect(closer).toBeGreaterThan(first);
-  press('[data-element="map-zoom-out"]');
+  press({ data: { element: 'map-zoom-out' } });
   expect(scaleOf()).toBeCloseTo(first);
   tapAt({ x: 5, y: 5 });
   tapAt({ x: 5, y: 5 });
@@ -217,14 +223,14 @@ test('comes closer with the buttons and with two taps', () => {
   expect(scaleOf()).toBeGreaterThan(first);
   canvas().fire('wheel', { clientX: 500, clientY: 800, deltaY: 100 });
   vi.advanceTimersByTime(LONG_ENOUGH);
-  expect(controlsMatching('.map-pin').length).toBeGreaterThan(0);
+  expect(controlsLike({ data: { group: anyValue } }).length).toBeGreaterThan(0);
 });
 
 test('opens a place by a tap on its name', () => {
   openMap('&era=since-1951');
-  const [pin] = controlsMatching('.map-pin');
+  const [pin] = controlsLike({ data: { group: anyValue } });
   expect.assert(pin != null);
-  const name = controlMatching('.map-pin .map-pin-name');
+  const name = controlLike({ inside: { data: { group: anyValue } }, part: 'map-pin-name' });
   const { x, y } = pinPlace(pin);
   tapAt({ x: x + pixelsIn(name.style.left) + NAME_STEP, y: y + pixelsIn(name.style.top) + 2 });
   expect(controlOf('map-sheet').classList.contains('open')).toBe(true);
@@ -238,7 +244,7 @@ test('does not repeat the name of a place that is its own region', () => {
 
 test('numbers the stops of a route', () => {
   openMap('&route=grandfather', { isPhone: true });
-  const numbers = controlsMatching('.map-pin-count').map(({ textContent }) => textContent);
+  const numbers = controlsLike({ part: 'map-pin-count' }).map(({ textContent }) => textContent);
   expect(numbers.join(' ')).toMatch(/1/u);
   expect(numbers.join('·').split('·').toSorted()).toStrictEqual(['1', '2', '3', '4']);
 });

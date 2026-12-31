@@ -1,7 +1,8 @@
 import { personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
 import { byGender } from '#source/client/family/relatives';
-import { listedText, storiesTexts } from '#source/client/texts/stories-texts';
+import { listedText } from '#source/client/texts/joined-text';
+import { storiesTexts } from '#source/client/texts/stories-texts';
 
 const NAME_PATTERN = /\[\[(?<id>[\w-]+)\|(?<name>[^\]]*)\]\]/gu;
 

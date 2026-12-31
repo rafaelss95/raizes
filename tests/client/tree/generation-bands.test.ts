@@ -4,13 +4,13 @@ import { currentCanopy } from '#source/client/tree/canopy-store';
 import { generationColumnWidth } from '#source/client/tree/generation-bands';
 import { showView } from '#source/client/tree/viewport';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
+import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { placeAt } from '#tests/client/scenes/fakes/place';
 import { familyWithPerson } from '#tests/support/scene-family';
 import { wideFamily } from '#tests/support/wide-family';
 
 function bandTexts(): ReadonlyArray<string> {
-  return controlsMatching('.generation-label').map(({ textContent }) => textContent.trim());
+  return controlsLike({ part: 'generation-label' }).map(({ textContent }) => textContent.trim());
 }
 
 function rowLevels(): ReadonlyArray<number> {

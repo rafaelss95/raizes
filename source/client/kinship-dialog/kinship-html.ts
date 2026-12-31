@@ -39,7 +39,7 @@ export function resultHtml(firstId: string, secondId: string, path: KinshipPath)
   const returnSentence = escapedHtml(
     cousinExplanation(secondId, firstId) ?? kinshipSentence(firstId, secondId),
   );
-  return `<div class="result" aria-live="polite"><p class="sentence">${sentence}.</p><p class="return-kinship">${returnSentence}.</p>${pathHtml(path)}<button class="button" type="button" data-element="copy-kinship">${kinshipDialogCopy.copyText}</button></div>`;
+  return `<div class="result" data-part="result" aria-live="polite"><p class="sentence" data-part="sentence">${sentence}.</p><p class="return-kinship">${returnSentence}.</p>${pathHtml(path)}<button class="button" type="button" data-element="copy-kinship">${kinshipDialogCopy.copyText}</button></div>`;
 }
 
 export function searchHtml(people: string): string {

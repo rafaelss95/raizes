@@ -25,6 +25,8 @@ export function withoutBirthdayHtml(): string | null {
   if (ids.length === 0) {
     return null;
   }
-  const rows = ids.map((id) => `<div class="by-date">${missingDateButtonHtml(id)}</div>`);
+  const rows = ids.map(
+    (id) => `<div class="by-date" data-part="by-date">${missingDateButtonHtml(id)}</div>`,
+  );
   return `<section class="month without-date"><h3>${birthdaysCopy.withoutDate}</h3><p>${birthdaysCopy.withoutDateHint}</p>${rows.join('')}</section>`;
 }

@@ -33,7 +33,7 @@ export function drawGenerationBands(layout: CanopyLayout): void {
   elementOf('generation-labels', HTMLElement).innerHTML = bands
     .map(({ height, level, name, top, years }) => {
       const period = years == null ? '' : ` <small class="generation-years">${years}</small>`;
-      return `<div class="generation-label" data-parity="${isOdd(level) ? 'odd' : 'even'}" style="--band-top:${top};--band-height:${height}"><span class="generation-label-text">${nameHtml(name)}${period}</span></div>`;
+      return `<div class="generation-label" data-part="generation-label" data-parity="${isOdd(level) ? 'odd' : 'even'}" style="--band-top:${top};--band-height:${height}"><span class="generation-label-text">${nameHtml(name)}${period}</span></div>`;
     })
     .join('');
 }

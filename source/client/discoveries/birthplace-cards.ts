@@ -8,8 +8,8 @@ import { groupedBy } from '#source/client/family/grouped';
 import { isWeakLinkBetween, LinkLevel, levelOf } from '#source/client/family/link-level';
 import { childIds } from '#source/client/family/relatives';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
+import { listedText } from '#source/client/texts/joined-text';
 import { Country } from '#source/client/texts/origin-texts';
-import { listedText } from '#source/client/texts/stories-texts';
 
 const NATIVE_PATTERN = /natural d[aeo]s? (?<place>[^()]+?)(?: \(|$)/iu;
 const SEPARATOR = ', ';

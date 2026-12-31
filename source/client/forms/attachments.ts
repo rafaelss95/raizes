@@ -116,7 +116,8 @@ function attachmentRow({ name, size, type }: File): HTMLElement {
   const isImage = isImageKind(type);
   const kind = isImage ? attachmentCopy.photo : attachmentCopy.document;
   const row = document.createElement('li');
-  row.innerHTML = `<span class="thumbnail">${isImage ? '' : attachmentCopy.document}</span><span class="attachment-name">${escapedHtml(name)}<small>${kind}, ${fileSizeText(size)}</small></span><button class="button button-icon" type="button" aria-label="${attachmentCopy.remove}" data-label="${attachmentCopy.remove}">${REMOVE_ICON}</button>`;
+  row.className = 'attachment';
+  row.innerHTML = `<span class="thumbnail">${isImage ? '' : attachmentCopy.document}</span><span class="attachment-name">${escapedHtml(name)}<small class="attachment-size">${kind}, ${fileSizeText(size)}</small></span><button class="button button-icon" type="button" aria-label="${attachmentCopy.remove}" data-label="${attachmentCopy.remove}">${REMOVE_ICON}</button>`;
   return row;
 }
 
@@ -160,6 +161,7 @@ function removeAttachment(attachment: Attachment): void {
 function showPhoto(row: HTMLElement, photoAddress: string): void {
   const photo = new Image();
   photo.alt = '';
+  photo.className = 'thumbnail-photo';
   photo.addEventListener('load', () => {
     row.querySelector('.thumbnail')?.replaceChildren(photo);
   });

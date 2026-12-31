@@ -30,10 +30,11 @@ import { placesHtml } from '#source/client/panel/place-lines';
 import { sourceHtml } from '#source/client/panel/source-links';
 import { toConfirmLines } from '#source/client/panel/to-confirm';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
+import { listedText } from '#source/client/texts/joined-text';
 import { panelCopy } from '#source/client/texts/panel-texts';
-import { listedText } from '#source/client/texts/stories-texts';
 
 const COUNT_PATTERN = /^\d+ /u;
+const DISAGREEMENTS_PLACE = '<div data-element="disagreements" hidden></div>';
 
 export function personDetailsHtml(person: Person): string {
   const marriages = marriagesOf(person);
@@ -47,6 +48,7 @@ export function personDetailsHtml(person: Person): string {
           confidenceLines(person),
           toConfirmLines(person),
         ].flat(),
+    DISAGREEMENTS_PLACE,
     marriages.length === 0 ? partnerLines(person) : marriageLines(marriages),
     marriagesOutsideList(person, marriages).map(({ text }) =>
       detailLineHtml(panelCopy.marriage, escapedHtml(text)),

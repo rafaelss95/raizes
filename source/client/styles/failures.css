@@ -1,3 +1,15 @@
+.failure {
+  border-top: 0.0625rem solid var(--border-soft);
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-14) 0;
+}
+
+.failure-details {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-45);
+}
+
 .failure-foot {
   display: flex;
   flex-wrap: wrap;
@@ -10,24 +22,7 @@
   white-space: nowrap;
 }
 
-.failure-rows {
-  list-style: none;
-  padding: 0;
-}
-
-.failure-rows > li {
-  border-top: 0.0625rem solid var(--border-soft);
-  display: grid;
-  gap: var(--space-6);
-  padding: var(--space-14) 0;
-}
-
-.failure-rows details {
-  font-size: var(--font-size-14);
-  line-height: var(--line-height-1-45);
-}
-
-.failure-rows details ul {
+.failure-lines {
   background-color: var(--subtle);
   border-radius: var(--radius-10);
   list-style: none;
@@ -35,21 +30,26 @@
   padding: var(--space-10) var(--space-12);
 }
 
-.failure-rows small,
+.failure-rows {
+  list-style: none;
+  padding: 0;
+}
+
+.failure-summary,
 .failures-note {
   color: var(--text-soft);
   font-size: var(--font-size-13-5);
   line-height: var(--line-height-1-45);
 }
 
-.failure-rows summary {
+.failure-toggle {
   color: var(--accent);
   cursor: pointer;
   min-height: 2.75rem;
   padding: var(--space-10) 0;
 }
 
-.failure-rows summary:active {
+.failure-toggle:active {
   opacity: 0.7;
 }
 

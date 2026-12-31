@@ -6,11 +6,57 @@
   border-style: dashed;
 }
 
+.date-actions {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  padding-top: var(--space-12);
+}
+
+.date-actions .button {
+  font-size: var(--font-size-15);
+  height: auto;
+  min-height: 2.75rem;
+}
+
+.date-details {
+  padding: 0 var(--date-details-side, 0) var(--space-16);
+  text-align: start;
+}
+
+.date-details > p {
+  color: var(--text);
+  font-size: var(--font-size-15);
+  font-weight: 600;
+  line-height: var(--line-height-1-4);
+  padding-bottom: var(--space-6);
+}
+
 .date-filters {
   display: grid;
   flex: none;
   gap: var(--space-8);
   padding: var(--space-12) var(--space-16) var(--space-8);
+}
+
+.date-item [data-date]::after {
+  border: solid var(--text-soft);
+  border-width: 0 0.125rem 0.125rem 0;
+  content: '';
+  flex: none;
+  height: 0.5rem;
+  rotate: var(--date-arrow-turn, 45deg);
+  translate: 0 var(--date-arrow-shift, -25%);
+  width: 0.5rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: rotate var(--duration-180) ease;
+  }
+}
+
+.date-item [data-date][aria-expanded='true'] {
+  --date-arrow-shift: 25%;
+  --date-arrow-turn: 225deg;
 }
 
 .date-kinds {
@@ -62,11 +108,11 @@
 }
 
 .family-dialog .memory {
-  background-color: var(--subtle);
+  background-color: transparent;
   border: 0;
-  border-radius: var(--radius-12);
   display: block;
-  padding: var(--space-14) var(--space-16);
+  padding: var(--space-14) var(--space-32) var(--space-14) var(--space-16);
+  position: relative;
   text-align: start;
   width: 100%;
 }
@@ -76,12 +122,22 @@
   gap: var(--space-10);
 }
 
+.memories .date-details {
+  --date-details-side: var(--space-16);
+}
+
+.memories .date-item {
+  background-color: var(--subtle);
+  border-radius: var(--radius-12);
+}
+
 .memory b {
   display: block;
   font-family: var(--font-serif);
   font-size: var(--font-size-17);
   font-weight: 600;
   line-height: var(--line-height-1-35);
+  text-wrap: balance;
 }
 
 .memory em,
@@ -91,6 +147,24 @@
   font-size: var(--font-size-14);
   font-style: normal;
   line-height: var(--line-height-1-4);
+}
+
+.memory small {
+  white-space: pre-line;
+}
+
+.memory[data-date]::after {
+  position: absolute;
+  right: var(--space-14);
+  top: 1.375rem;
+}
+
+.today .date-item .figure {
+  width: 100%;
+}
+
+.today .date-item:has([aria-expanded='true']) {
+  flex: 1 0 100%;
 }
 
 .today > .figures + .memories {

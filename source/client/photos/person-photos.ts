@@ -27,7 +27,7 @@ export function photoHtml(id: string): string {
   const version = versions.get(id);
   return version == null
     ? ''
-    : `<span class="person-photo" style="background-image:url('${PERSON_PHOTOS_PATH}/${encodeURIComponent(id)}?version=${encodeURIComponent(version)}')"></span>`;
+    : `<span class="person-photo" data-part="person-photo" style="background-image:url('${PERSON_PHOTOS_PATH}/${encodeURIComponent(id)}?version=${encodeURIComponent(version)}')"></span>`;
 }
 
 export function rememberPhoto({ personId, version }: PersonPhoto): void {

@@ -125,6 +125,11 @@
       <h2 data-element="document-title" id="document-title"></h2>
       <p class="document-people" data-element="document-people"></p>
       <p class="locked-note" data-element="locked-note"></p>
+      <div class="compare-opener">
+        <button class="scene-button" data-element="document-compare" type="button">
+          {page.compareWithOther}
+        </button>
+      </div>
       <div class="document-level" data-element="document-level"></div>
       <h3 class="text-name" data-element="transcription-heading">{page.transcription}</h3>
       <div
@@ -207,50 +212,6 @@
   </button>
 </div>
 <div
-  aria-labelledby="share-title"
-  aria-modal="true"
-  class="family-dialog list-dialog share-modal suggestion-modal"
-  data-element="share-modal"
-  hidden
-  role="dialog"
->
-  <div class="list-box suggestion-box">
-    <div class="dialog-head">
-      <h2 id="share-title">{page.share}</h2>
-      <button
-        class="button button-icon dialog-close"
-        data-dismiss
-        data-label="{page.close}"
-        data-page-aria-label="{page.close}"
-        type="button"
-      >
-        <svg
-          aria-hidden="true"
-          fill="none"
-          height="18"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-          width="18"
-        >
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-      </button>
-    </div>
-    <div class="dialog-body share-body" data-element="share-body">
-      <img alt="" class="share-image" data-element="share-image" height="1350" width="1080" />
-      <p class="share-hint">{page.shareHint}</p>
-      <div class="suggestion-actions">
-        <a class="button share-save" data-element="share-save" data-file>{page.saveImage}</a
-        ><button class="button primary share-send" data-element="share-send" type="button">
-          {page.share}
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-<div
   aria-labelledby="timeline-title"
   aria-modal="true"
   class="timeline"
@@ -304,8 +265,8 @@
   role="dialog"
   tabindex="-1"
 >
-  <canvas aria-hidden="true" class="tree-3d-canvas tree-scene"></canvas
-  ><canvas aria-hidden="true" class="tree-3d-canvas tree-names"></canvas>
+  <canvas aria-hidden="true" class="tree-3d-canvas tree-scene" data-element="tree-scene"></canvas
+  ><canvas aria-hidden="true" class="tree-3d-canvas tree-names" data-element="tree-names"></canvas>
   <h2 class="tree-3d-title" id="tree-3d-title">{page.tree3D}</h2>
   <p class="tree-3d-hint" data-element="tree-3d-hint">{page.tree3DHint}</p>
   <div class="tree-3d-caption" data-element="tree-3d-caption" hidden>

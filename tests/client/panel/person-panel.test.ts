@@ -80,6 +80,7 @@ function openPage(isNarrow: boolean): FakeElement {
 }
 
 beforeEach(() => {
+  registerPageActions({ showDisagreements: vi.fn<(id: string) => void>() });
   vi.useFakeTimers();
   setFamily(sampleFamily);
   setViewer(null);
@@ -94,7 +95,7 @@ afterEach(() => {
 test('shows a companion that only the other person names', () => {
   openPage(false);
   const html = panelHtml(changedFamily('companion', {}));
-  expect(html).toContain(`<div class="detail-label">${kinshipCopy.companion.feminine}</div>`);
+  expect(html).toContain(`>${kinshipCopy.companion.feminine}</div>`);
   expect(html).toContain('data-go-to="aunt"');
 });
 
@@ -105,12 +106,12 @@ test('writes the family of a person', () => {
       relationships: [formerSpouseOf('mother'), spouseOf('stepmother'), companionOf('aunt')],
     }),
   );
-  expect(html).toContain('<div class="panel-role">Pai</div>');
+  expect(html).toContain('>Pai</div>');
   expect(html).toContain('data-go-to="grandfather">Gil Lago Filho</button>');
-  expect(html).not.toContain('<div class="detail-label">Filhos</div>');
-  expect(html).toContain(`<div class="detail-label">${marriageListTexts.order(1)}</div>`);
+  expect(html).not.toContain('>Filhos</div>');
+  expect(html).toContain(`>${marriageListTexts.order(1)}</div>`);
   expect(html).toContain(kinshipCopy.formerSpouse.feminine);
-  expect(html).toContain(`<div class="detail-label">${marriageListTexts.union}</div>`);
+  expect(html).toContain(`>${marriageListTexts.union}</div>`);
   expect(html).toContain(panelCopy.partnershipNote);
   expect(html).toContain(panelCopy.viewAs('Beto'));
 });
@@ -119,7 +120,7 @@ test('leaves out the button of the person the tree already starts from', () => {
   openPage(false);
   const html = panelHtml(changedFamily('child', {}));
   expect(html).not.toContain('view-from-here');
-  expect(html).toContain('<div class="detail-label">Irmão</div>');
+  expect(html).toContain('>Irmão</div>');
 });
 
 test('writes every other fact of a person', () => {
@@ -136,14 +137,14 @@ test('writes every other fact of a person', () => {
     }),
   );
   expect(html).toContain(panelCopy.undisclosedMother);
-  expect(html).toContain('<div class="detail-label">Irmã</div>');
-  expect(html).toContain('<div class="detail-label"></div><div class="detail-value">Segunda</div>');
+  expect(html).toContain('>Irmã</div>');
+  expect(html).toContain('">Segunda</div>');
   expect(html).toContain(panelCopy.sources);
   expect(html).toContain('query=Vila%20%26%20Lago"');
   expect(html).toContain('<a href="https://example.com/a?b&amp;c"');
-  expect(html).toContain('<span class="site">Ver fonte ↗</span>');
+  expect(html).toContain('>Ver fonte ↗</span>');
   expect(panelHtml(changedFamily('aunt', { sources: ['Caderno'] }))).toContain(
-    `<div class="detail-label">${panelCopy.source}</div>`,
+    `>${panelCopy.source}</div>`,
   );
 });
 

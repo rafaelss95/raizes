@@ -1,6 +1,6 @@
 import type { LinkLevel } from '#source/client/family/link-level';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
-import { listedText } from '#source/client/texts/stories-texts';
+import { listedText } from '#source/client/texts/joined-text';
 
 export const controlsCopy = {
   allBranches: 'Todos',

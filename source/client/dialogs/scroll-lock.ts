@@ -23,6 +23,7 @@ const lockingDialogIds = [
   'stories-modal',
   'suggestion-modal',
   'suggestions-modal',
+  'week-summary-modal',
 ] as const;
 let lockedScrollTop: number | null = null;
 

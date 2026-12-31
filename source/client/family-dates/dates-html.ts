@@ -4,40 +4,40 @@ import type { DateFilter, FamilyDates, Memory } from '#source/client/family-date
 import { withoutBirthdayHtml } from '#source/client/birthdays/birthday-rows';
 import { emptyListHtml, EmptyDrawing } from '#source/client/dialogs/empty-list';
 import {
-  birthdayNote,
   dateRows,
   monthsHtml,
-  peopleNames,
+  openedDateHtml,
   trustHtml,
 } from '#source/client/family-dates/date-rows';
 import {
+  birthdaySentence,
+  fullNames,
+  memoryDateText,
+  memorySentence,
+} from '#source/client/family-dates/date-sentences';
+import {
+  birthdayKey,
   DateGroup,
   datesOf,
   DateTrust,
   isOfToday,
   knownKinds,
+  memoryKey,
 } from '#source/client/family-dates/family-dates';
 import { monogramHtml } from '#source/client/family/monogram';
-import { nameWithSurname } from '#source/client/family/names';
-import { roleInList } from '#source/client/family/people-list';
-import { byGender } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { todayTitleText } from '#source/client/texts/birthdays-texts';
 import {
   absenceText,
-  agoText,
-  coupleText,
   datesCopy,
   groupNames,
   kindNames,
-  memoryNoteText,
-  memoryVerbs,
-  onThisDayText,
-  trustText,
+  memoryLeadText,
   upcomingDayText,
 } from '#source/client/texts/dates-texts';
 
+const LINE_BREAK = '\n';
 const groupOrder = [DateGroup.ALL, DateGroup.BIRTHDAYS, DateGroup.ANCESTORS];
 const kindOrder = [FactKind.BIRTH, FactKind.MARRIAGE, FactKind.BAPTISM, FactKind.DEATH];
 
@@ -75,45 +75,41 @@ export function datesHtml(now: Date, filter: DateFilter): string {
   ].join('');
 }
 
-function cardHtml({ detail, lead, personId, title, trust }: MemoryCard): string {
-  return `<button class="memory" type="button" data-go-to-person="${personId}"><em>${escapedHtml(lead)}</em><b>${escapedHtml(title)}</b><small>${escapedHtml(detail)}</small>${trustHtml(trust)}</button>`;
+function cardHtml({ detail, key, lead, personId, title, trust }: MemoryCard): string {
+  const leadHtml = lead.length === 0 ? '' : `<em>${escapedHtml(lead)}</em>`;
+  const content = `${leadHtml}<b>${escapedHtml(title)}</b><small>${escapedHtml(detail)}</small>${trustHtml(trust)}`;
+  return openedDateHtml({ className: 'memory', content, key, personId, trust });
 }
 
 function figureHtml(birthday: UpcomingBirthday): string {
-  const { id } = birthday.person;
-  const name = nameWithSurname(id);
-  const note = birthdayNote(birthday);
-  const monogram = monogramHtml(id, 'larger');
-  return `<button class="figure" type="button" data-go-to-person="${id}">${monogram}<b class="figure-name">${escapedHtml(name)}</b><em class="figure-note">${escapedHtml(note)}</em></button>`;
-}
-
-function memoryHtml({ kind, people, place, trust, year }: Memory, now: Date): string {
-  const [personId = ''] = people;
-  const name = peopleNames(people);
-  const isDeath = kind === FactKind.DEATH;
-  const isCelebrated = !isDeath && trust === DateTrust.PROVEN;
-  if (isCelebrated) {
-    const ago = agoText(place, now.getFullYear() - year);
-    return cardHtml({
-      detail: withRoles(ago, people),
-      lead: onThisDayText(year),
-      personId,
-      title: `${name} ${byGender(personId, memoryVerbs[kind])}`,
-      trust,
-    });
-  }
-  return cardHtml({
-    detail: withRoles(`${memoryNoteText(kind, year, place)}.`, people),
-    lead: isDeath ? datesCopy.inMemory : trustText(trust),
-    personId,
-    title: name,
-    trust: isDeath ? trust : DateTrust.PROVEN,
+  const { id, name } = birthday.person;
+  const content = `${monogramHtml(id, 'larger')}<b class="figure-name">${escapedHtml(birthdaySentence(birthday))}</b><em class="figure-note">${escapedHtml(name)}</em>`;
+  return openedDateHtml({
+    className: 'figure',
+    content,
+    key: birthdayKey(birthday),
+    personId: id,
+    trust: DateTrust.PROVEN,
   });
 }
 
-function nextHtml({ date, name, note, personId, timeUntil, trust }: DateRow): string {
+function memoryHtml(memory: Memory): string {
+  const { kind, people, trust } = memory;
+  const [personId = ''] = people;
+  return cardHtml({
+    detail: [fullNames(people), memoryDateText(memory)].join(LINE_BREAK),
+    key: memoryKey(memory),
+    lead: memoryLeadText(kind),
+    personId,
+    title: memorySentence(memory),
+    trust,
+  });
+}
+
+function nextHtml({ date, key, name, note, personId, timeUntil, trust }: DateRow): string {
   return cardHtml({
     detail: note,
+    key,
     lead: upcomingDayText(date.getDate(), date.getMonth() + 1, timeUntil.join(' ')),
     personId,
     title: name,
@@ -139,21 +135,14 @@ function todayHtml(now: Date, { birthdays, memories }: FamilyDates): string {
   const figures = birthdays.flatMap((birthday) =>
     isOfToday(birthday) ? [figureHtml(birthday)] : [],
   );
-  const cards = memories.flatMap((memory) => (isOfToday(memory) ? [memoryHtml(memory, now)] : []));
+  const cards = memories.flatMap((memory) => (isOfToday(memory) ? [memoryHtml(memory)] : []));
   const figuresHtml = figures.length === 0 ? '' : `<div class="figures">${figures.join('')}</div>`;
   return `<section class="today">${todayHeadingHtml(now)}${figuresHtml}<article class="memories">${cards.join('')}</article></section>`;
 }
 
-function withRoles(text: string, people: ReadonlyArray<string>): string {
-  const [first, second] = people.flatMap((id) => roleInList(id) || []);
-  if (first == null) {
-    return text;
-  }
-  return `${text} ${second == null ? first : coupleText(first, second.toLowerCase())}.`;
-}
-
 type MemoryCard = {
   detail: string;
+  key: string;
   lead: string;
   personId: string;
   title: string;

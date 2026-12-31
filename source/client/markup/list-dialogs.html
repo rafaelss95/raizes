@@ -45,6 +45,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -137,6 +138,7 @@
         {page.archiveFilter}
       </button>
       <p aria-live="polite" data-element="archive-count"></p>
+      <button class="button" data-element="archive-compare" type="button">{page.compareTwo}</button>
       <span hidden id="archive-search-label">{page.archiveSearch}</span>
     </div>
     <div class="archive-body dialog-body" data-element="archive-body"></div>
@@ -159,6 +161,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -213,6 +216,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -416,6 +420,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -433,9 +438,9 @@
       </button>
     </div>
     <div class="dialog-body">
-      <p data-element="start-text"></p>
+      <p class="start-text" data-element="start-text"></p>
       <div data-element="start-viewer">
-        <p data-element="start-viewer-text"></p>
+        <p class="start-text" data-element="start-viewer-text"></p>
         <button class="change-name" data-element="start-correction" type="button">
           {page.wrongViewer}
         </button>
@@ -469,6 +474,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -526,6 +532,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -563,6 +570,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -600,6 +608,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -636,6 +645,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -674,6 +684,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -712,6 +723,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -749,6 +761,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -790,6 +803,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -829,6 +843,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -868,6 +883,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -888,6 +904,45 @@
   </div>
 </div>
 <div
+  aria-modal="true"
+  class="family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
+  data-element="week-summary-modal"
+  data-page-aria-label="{page.weekSummary}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <div class="marked-head">
+        <h2>{page.weekSummary}</h2>
+        <span data-admin-mark="owner-badge"></span>
+      </div>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="dialog-body" data-element="week-summary-body"></div>
+  </div>
+</div>
+<div
   aria-labelledby="book-title"
   aria-modal="true"
   class="book-modal family-dialog list-dialog suggestion-modal"
@@ -905,6 +960,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -1020,6 +1076,7 @@
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -1049,14 +1106,15 @@
       <label class="switch-choice">
         <input
           aria-describedby="calendar-memories-hint"
+          class="switch"
           data-element="calendar-memories"
           disabled
           role="switch"
           type="checkbox"
         />
         <span class="switch-text">
-          <b>{page.calendarMemories}</b>
-          <small id="calendar-memories-hint">{page.calendarMemoriesHint}</small>
+          <b class="switch-title">{page.calendarMemories}</b>
+          <small class="switch-hint" id="calendar-memories-hint">{page.calendarMemoriesHint}</small>
         </span>
       </label>
     </div>
@@ -1065,7 +1123,7 @@
 <div
   aria-labelledby="export-title"
   aria-modal="true"
-  class="export-modal family-dialog list-dialog suggestion-modal"
+  class="export-modal family-dialog list-dialog steady-modal suggestion-modal"
   data-element="export-modal"
   hidden
   role="dialog"
@@ -1073,12 +1131,34 @@
 >
   <div class="list-box suggestion-box">
     <div class="dialog-head">
-      <h2 id="export-title">{page.exportTree}</h2>
+      <button
+        class="suggestions-back"
+        data-element="export-back"
+        data-page-aria-label="{page.exportBack}"
+        hidden
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="20"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="20"
+        >
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <h2 class="export-title" data-element="export-title" id="export-title">{page.exportTree}</h2>
       <button
         class="button button-icon dialog-close"
         data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -1095,13 +1175,50 @@
         </svg>
       </button>
     </div>
-    <div class="dialog-body">
+    <div class="dialog-body export-home" data-element="export-home"></div>
+    <div class="dialog-body share-body" data-element="share-body" hidden>
+      <img alt="" class="share-image" data-element="share-image" height="1350" width="1080" />
+      <p class="share-hint">{page.shareHint}</p>
+    </div>
+    <div class="dialog-body print-body" data-element="print-body" hidden>
+      <div class="print-stage">
+        <div class="print-desk" data-element="print-desk">
+          <canvas
+            class="print-preview"
+            data-element="print-preview"
+            height="0"
+            role="img"
+            width="0"
+          ></canvas>
+        </div>
+        <button class="button print-zoom" data-element="print-zoom" type="button"></button>
+      </div>
+      <div class="print-models" data-element="print-models" role="group"></div>
+      <p class="print-explanation" data-element="print-explanation"></p>
+      <div
+        class="suggestion-tabs"
+        data-element="print-papers"
+        data-page-aria-label="{page.printPaper}"
+        role="group"
+      ></div>
+      <p class="print-note" data-element="print-note"></p>
+    </div>
+    <div class="dialog-body export-file" data-element="export-file" hidden>
       <p data-element="export-contents"></p>
       <p>{page.exportFormat}</p>
       <p>{page.exportProof}</p>
       <p>{page.exportLiving}</p>
     </div>
-    <div class="sheet-foot">
+    <div class="sheet-foot" data-element="share-foot" hidden>
+      <a class="button share-save" data-element="share-save" data-file>{page.saveImage}</a>
+      <button class="button primary share-send" data-element="share-send" type="button">
+        {page.sendImage}
+      </button>
+    </div>
+    <div class="sheet-foot" data-element="print-foot" hidden>
+      <a class="button primary" data-element="print-save" data-file></a>
+    </div>
+    <div class="sheet-foot" data-element="export-file-foot" hidden>
       <a class="button primary" data-element="export-save" data-file>{page.saveExport}</a>
     </div>
   </div>

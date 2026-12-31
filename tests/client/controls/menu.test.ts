@@ -3,11 +3,7 @@ import { StorageKey, storedText, storeText } from '#source/client/app/browser-st
 import { startMenu } from '#source/client/controls/menu';
 import { menuCopy } from '#source/client/texts/controls-texts';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
-import {
-  controlMatching,
-  controlOf,
-  pressPageKey,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
@@ -16,7 +12,7 @@ function isMenuOpen(): boolean {
 }
 
 function openItem(name: string): void {
-  controlMatching(`[data-opens="${name}"]`).fire('click');
+  controlLike({ data: { opens: name } }).fire('click');
 }
 
 test('opens the menu and marks its news as seen', () => {
@@ -52,7 +48,7 @@ test.each([
   { action: 'openJourney', item: 'journey' },
   { action: 'openKinship', item: 'kinship' },
   { action: 'showOpening', item: 'opening' },
-  { action: 'openShare', item: 'share' },
+  { action: 'openExport', item: 'export' },
   { action: 'openTimeline', item: 'timeline' },
   { action: 'openTree3D', item: 'tree3D' },
 ] as const)('opens $item from the menu', ({ action, item }) => {

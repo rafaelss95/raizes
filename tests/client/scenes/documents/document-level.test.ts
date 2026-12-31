@@ -18,8 +18,10 @@ import {
   reservedDocumentText,
 } from '#source/client/texts/documents-texts';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
+import { anyValue, elementsLike } from '#tests/client/scenes/fakes/element-look';
 import {
   pageElement,
+  pageElementLike,
   passTime,
   pressKey,
   showFakePage,
@@ -41,7 +43,7 @@ async function openBook(document: FamilyDocument): Promise<void> {
 }
 
 async function chooseLevel(level: string): Promise<void> {
-  pageElement('document-level').querySelector(`[data-level="${level}"]`)?.fire('click');
+  pageElementLike({ data: { level }, inside: 'document-level' }).fire('click');
   await passTime(1);
 }
 
@@ -76,7 +78,9 @@ test('opens a closed document on the lock, without its text or a way in', async 
   expect(pageElement('locked-note').textContent).toBe(lockedTexts.note);
   expect(pageElement('document-skip').hidden).toBe(true);
   expect(pageElement('document-level').hidden).toBe(true);
-  expect(pageElement('document-original').querySelectorAll('.old-line')).toHaveLength(0);
+  expect(elementsLike({ data: { line: anyValue } }, pageElement('document-original'))).toHaveLength(
+    0,
+  );
 });
 
 test('shows the owner what another person sees, with a way back to their own', async () => {

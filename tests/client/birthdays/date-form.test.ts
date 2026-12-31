@@ -14,16 +14,17 @@ import {
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { SuggestionKind, SUGGESTIONS_PATH, wireFields } from '#source/infrastructure/wire-format';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlMatching, controlsMatching } from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { sentBody } from '#tests/client/forms/fakes/stubbed-api';
+import { anyValue, holderLike } from '#tests/client/scenes/fakes/element-look';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 const ANSWER_IN_MILLISECONDS = 1;
 const FOLDING_IN_MILLISECONDS = 300;
-const FORM = '[data-element="dates-body"] .date-form';
-const SAVE = `${FORM} [type="submit"]`;
-const STATUS = `${FORM} [role="status"]`;
+const dateForm = { inside: 'dates-body', role: 'form' };
+const saveButton = { attributes: { type: 'submit' }, inside: dateForm };
+const statusLine = { inside: dateForm, role: 'status' };
 const last = { day: 31, month: 12 };
 const toldDate = { day: 9, month: 2, year: null };
 
@@ -32,16 +33,16 @@ function openForm(look: WholePageLook = {}): Mock<typeof fetch> {
     ...look,
     stored: { [StorageKey.AUTHOR]: 'Ana', ...look.stored },
   });
-  controlMatching('[data-element="menu"] [data-opens="dates"]').fire('click');
-  controlMatching('[data-by-date="father"]').fire('click');
+  controlLike({ data: { opens: 'dates' }, inside: 'menu' }).fire('click');
+  controlLike({ data: { byDate: 'father' } }).fire('click');
   return request;
 }
 
 async function send(day: string, month: string, year = ''): Promise<void> {
   for (const [name, value] of Object.entries({ day, month, year })) {
-    Object.assign(controlMatching(`${FORM} [name="${name}"]`), { value });
+    Object.assign(controlLike({ attributes: { name }, inside: dateForm }), { value });
   }
-  controlMatching(FORM).fire('submit');
+  controlLike(dateForm).fire('submit');
   await vi.advanceTimersByTimeAsync(ANSWER_IN_MILLISECONDS);
 }
 
@@ -58,40 +59,42 @@ function sentPaths(request: Mock<typeof fetch>): ReadonlyArray<unknown> {
 }
 
 function openedPeople(): ReadonlyArray<string | undefined> {
-  return controlsMatching(FORM).map(({ dataset }) => dataset.person);
+  return controlsLike(dateForm).map(({ dataset }) => dataset.person);
 }
 
 test('opens the form of one person at a time', () => {
   openForm();
   expect(openedPeople()).toStrictEqual(['father']);
-  expect(FakeElement.focused).toBe(controlMatching(`${FORM} [name="day"]`));
+  expect(FakeElement.focused).toBe(controlLike({ attributes: { name: 'day' }, inside: dateForm }));
   vi.advanceTimersByTime(FOLDING_IN_MILLISECONDS);
-  expect(controlMatching(FORM).style.overflow).toBeUndefined();
-  controlMatching('[data-by-date="mother"]').fire('click');
-  expect(controlMatching('[data-by-date="father"]').getAttribute('aria-expanded')).toBe('false');
+  expect(controlLike(dateForm).style.overflow).toBeUndefined();
+  controlLike({ data: { byDate: 'mother' } }).fire('click');
+  expect(controlLike({ data: { byDate: 'father' } }).getAttribute('aria-expanded')).toBe('false');
   vi.advanceTimersByTime(FOLDING_IN_MILLISECONDS);
   expect(openedPeople()).toStrictEqual(['mother']);
-  controlMatching('[data-by-date="mother"]').fire('click');
+  controlLike({ data: { byDate: 'mother' } }).fire('click');
   vi.advanceTimersByTime(FOLDING_IN_MILLISECONDS);
   expect(openedPeople()).toStrictEqual([]);
 });
 
 test('cancels at once for who prefers less motion', () => {
   openForm({ isMotionReduced: true });
-  controlMatching(`${FORM} [data-cancel]`).fire('click');
+  controlLike({ data: { cancel: anyValue }, inside: dateForm }).fire('click');
   expect(openedPeople()).toStrictEqual([]);
 });
 
 test('keeps only digits and goes to the next field', () => {
   openForm();
-  const day = controlMatching(`${FORM} [name="day"]`);
+  const day = controlLike({ attributes: { name: 'day' }, inside: dateForm });
   Object.assign(day, { value: '1a' });
   day.fire('input');
   expect(day).toHaveProperty('value', '1');
   expect(FakeElement.focused).toBe(day);
   Object.assign(day, { value: '09' });
   day.fire('input');
-  expect(FakeElement.focused).toBe(controlMatching(`${FORM} [name="month"]`));
+  expect(FakeElement.focused).toBe(
+    controlLike({ attributes: { name: 'month' }, inside: dateForm }),
+  );
 });
 
 test.each([
@@ -100,8 +103,8 @@ test.each([
 ])('points at the field "$field" with a mistake', async ({ day, field, month, problem }) => {
   const request = openForm();
   await send(day, month);
-  expect(controlMatching(STATUS).textContent).toBe(problem);
-  expect(FakeElement.focused).toBe(controlMatching(`${FORM} [name="${field}"]`));
+  expect(controlLike(statusLine).textContent).toBe(problem);
+  expect(FakeElement.focused).toBe(controlLike({ attributes: { name: field }, inside: dateForm }));
   expect(sentPaths(request)).not.toContain(SUGGESTIONS_PATH);
 });
 
@@ -111,7 +114,7 @@ test('asks for the name of who sends the date', async () => {
     stored: { [StorageKey.AUTHOR]: '' },
   });
   await send('09', '02');
-  expect(controlMatching(STATUS).textContent).toBe(birthdaysCopy.senderMissing);
+  expect(controlLike(statusLine).textContent).toBe(birthdaysCopy.senderMissing);
   expect(sentPaths(request)).not.toContain(SUGGESTIONS_PATH);
 });
 
@@ -127,7 +130,7 @@ test('sends the date and shows it on the list', async () => {
     [wireFields.personId]: 'father',
     [wireFields.personName]: 'Beto Lago',
   });
-  expect(controlMatching('[data-by-date="father"]').textContent).toContain(
+  expect(controlLike({ data: { byDate: 'father' } }).textContent).toContain(
     toldDateText({ ...toldDate, year: 1970 }),
   );
   vi.advanceTimersByTime(FOLDING_IN_MILLISECONDS);
@@ -140,8 +143,14 @@ test('fills the form with the date already told', async () => {
     isMotionReduced: true,
     stored: { [StorageKey.BIRTHDAYS]: JSON.stringify({ father: toldDate }) },
   });
-  expect(controlMatching(`${FORM} [name="day"]`)).toHaveProperty('value', '9');
-  expect(controlMatching(`${FORM} [name="year"]`)).toHaveProperty('value', '');
+  expect(controlLike({ attributes: { name: 'day' }, inside: dateForm })).toHaveProperty(
+    'value',
+    '9',
+  );
+  expect(controlLike({ attributes: { name: 'year' }, inside: dateForm })).toHaveProperty(
+    'value',
+    '',
+  );
   request.mockResolvedValueOnce(Response.json({ [wireFields.isSuccessful]: true }));
   await send('15', '02');
   expect(storedText(StorageKey.BIRTHDAYS)).toBe(
@@ -170,9 +179,9 @@ test.each([
     return answer();
   });
   await send('09', '02');
-  expect(controlMatching(STATUS).textContent).toBe(problem);
+  expect(controlLike(statusLine).textContent).toBe(problem);
   expect(openedPeople()).toStrictEqual(['father']);
-  expect(controlMatching(SAVE)).toHaveProperty('disabled', false);
+  expect(controlLike(saveButton)).toHaveProperty('disabled', false);
   expect(readToldDates().size).toBe(0);
 });
 
@@ -181,24 +190,24 @@ test('sends a date only once while the answer does not come', async () => {
   const { promise } = Promise.withResolvers<Response>();
   request.mockReturnValueOnce(promise);
   await send('09', '02');
-  expect(controlMatching(SAVE)).toHaveProperty('disabled', true);
+  expect(controlLike(saveButton)).toHaveProperty('disabled', true);
   await send('09', '02');
   expect(sentPaths(request).filter((path) => path === SUGGESTIONS_PATH)).toHaveLength(1);
 });
 
 test('keeps an accepted date after the visitor closes its form', async () => {
   const resolve = await sendWithoutAnswer();
-  controlMatching(`${FORM} [data-cancel]`).fire('click');
+  controlLike({ data: { cancel: anyValue }, inside: dateForm }).fire('click');
   resolve(Response.json({ [wireFields.isSuccessful]: true }));
   await vi.advanceTimersByTimeAsync(ANSWER_IN_MILLISECONDS);
   expect(readToldDates().get('father')).toStrictEqual(toldDate);
   expect(storedText(StorageKey.AUTHOR)).toBe('Ana');
-  expect(controlMatching('[data-by-date="father"]').textContent).toContain(toldDateText(toldDate));
+  expect(controlLike({ data: { byDate: 'father' } }).textContent).toContain(toldDateText(toldDate));
 });
 
 test('keeps an accepted date after the list is written again', async () => {
   const resolve = await sendWithoutAnswer();
-  controlMatching(FORM).closest('.by-date')?.replaceChildren('');
+  holderLike({ part: 'by-date' }, controlLike(dateForm))?.replaceChildren('');
   resolve(Response.json({ [wireFields.isSuccessful]: true }));
   await vi.advanceTimersByTimeAsync(ANSWER_IN_MILLISECONDS);
   expect(readToldDates().get('father')).toStrictEqual(toldDate);
@@ -209,5 +218,5 @@ test('shows an accepted date on the list that opened in the meantime', async () 
   pageAction('openDates')();
   resolve(Response.json({ [wireFields.isSuccessful]: true }));
   await vi.advanceTimersByTimeAsync(ANSWER_IN_MILLISECONDS);
-  expect(controlMatching('[data-by-date="father"]').textContent).toContain(toldDateText(toldDate));
+  expect(controlLike({ data: { byDate: 'father' } }).textContent).toContain(toldDateText(toldDate));
 });

@@ -2,7 +2,8 @@ import type { Period } from '#source/client/questions/period';
 import { GapKind } from '#source/client/questions/gap-kind';
 import { QuestionSection } from '#source/client/questions/question-section';
 import { RecordKind, RecordOffice } from '#source/client/questions/record-kinds';
-import { listedText } from '#source/client/texts/stories-texts';
+import { listedText } from '#source/client/texts/joined-text';
+import { windowTitles } from '#source/client/texts/window-titles';
 
 export const questionsTexts = {
   agentTitle: 'Prompt para o agente',
@@ -56,7 +57,7 @@ export const questionsTexts = {
   tabOpen: 'Em aberto',
   tabWaiting: 'Aguardando conferência',
   tabsLabel: 'Situação das dúvidas',
-  title: 'Dúvidas',
+  title: windowTitles.questions,
   waitingCheck: 'Aguardando conferência',
   where: 'Onde procurar',
   whereHint: 'Sugestão feita pelo lugar e pela época. Ainda é preciso conferir se o livro existe.',

@@ -11,15 +11,15 @@ function excerptOf(text: string, searchText: string): string {
 }
 
 test('marks the words of a short text and escapes it', () => {
-  expect(excerptOf('Moinho & <casa> do moinho', 'moinho')).toBe(
-    '<mark class="found-word">Moinho</mark> &amp; &lt;casa&gt; do <mark class="found-word">moinho</mark>',
+  expect(excerptOf('Moinho & <casa> do moinho', 'moinho')).toMatch(
+    /^<mark [^>]*>Moinho<\/mark> &amp; &lt;casa&gt; do <mark [^>]*>moinho<\/mark>$/u,
   );
 });
 
 test('cuts a long text between words around the found one', () => {
   const text = `${'antes '.repeat(WORDS_AROUND)}moinho ${'depois '.repeat(WORDS_AROUND)}`.trim();
   const excerpt = excerptOf(text, 'moinho');
-  expect(excerpt).toMatch(/^…antes .*<mark class="found-word">moinho<\/mark>.* depois…$/u);
+  expect(excerpt).toMatch(/^…antes .*<mark [^>]*>moinho<\/mark>.* depois…$/u);
   expect(excerpt.length).toBeLessThan(LONGEST_EXCERPT);
 });
 

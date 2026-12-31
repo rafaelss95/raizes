@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import type { ListenerOptions } from '#tests/client/controls/fakes/control-element';
+import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import type { FakeListener } from '#tests/client/scenes/fakes/fake-element';
 import { MissingElementError } from '#source/errors/missing-element-error';
 import { ControlElement } from '#tests/client/controls/fakes/control-element';
@@ -9,6 +10,7 @@ import { FakePhoto } from '#tests/client/controls/fakes/fake-photo';
 import { FakeStyleSheet } from '#tests/client/controls/fakes/fake-style-sheet';
 import { newElement } from '#tests/client/controls/fakes/new-element';
 import { SAMPLE_MARKUP } from '#tests/client/controls/fakes/sample-markup';
+import { elementsLike } from '#tests/client/scenes/fakes/element-look';
 import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
@@ -39,23 +41,23 @@ const page: SamplePage = {
 };
 
 export function controlOf(id: string): ControlElement {
-  const element = controlMatching(`[data-element="${id}"]`);
+  const [element] = controlsLike({ data: { element: id } });
   if (!(element instanceof ControlElement)) {
     throw new MissingElementError(id);
   }
   return element;
 }
 
-export function controlMatching(selector: string): FakeElement {
-  const element = page.root.querySelector(selector);
+export function controlLike(look: ElementLook): FakeElement {
+  const [element] = controlsLike(look);
   if (element == null) {
-    throw new MissingElementError(selector);
+    throw new MissingElementError(JSON.stringify(look));
   }
   return element;
 }
 
-export function controlsMatching(selector: string): ReadonlyArray<FakeElement> {
-  return page.root.querySelectorAll(selector);
+export function controlsLike(look: ElementLook): ReadonlyArray<FakeElement> {
+  return elementsLike(look, page.root);
 }
 
 export function fireOnScreen(type: string, size: ScreenSize): void {
@@ -67,12 +69,20 @@ export function fireOnWindow(type: string, details: Readonly<Record<string, unkn
   page.surface.fire(type, details);
 }
 
+export function markedControls(mark: string, look: ElementLook): ReadonlyArray<FakeElement> {
+  return controlsLike(look).filter(({ classList }) => classList.contains(mark));
+}
+
 export function pageRoot(): ControlElement {
   return page.root;
 }
 
 export function pointAt(element: FakeElement | null): void {
   page.pointed = element;
+}
+
+export function press(look: ElementLook): void {
+  controlLike(look).fire('click');
 }
 
 export function pressPageKey(key: string): void {
@@ -157,9 +167,8 @@ function fakeDocument(): object {
     documentElement: root,
     elementFromPoint: (): FakeElement | null => page.pointed,
     fullscreenElement: null,
-    querySelector: (selector: string): FakeElement | null => root.querySelector(selector),
-    querySelectorAll: (selector: string): ReadonlyArray<FakeElement> =>
-      root.querySelectorAll(selector),
+    querySelector: (selector: string): FakeElement | null => root.firstMatch(selector),
+    querySelectorAll: (selector: string): ReadonlyArray<FakeElement> => root.allMatches(selector),
   };
 }
 

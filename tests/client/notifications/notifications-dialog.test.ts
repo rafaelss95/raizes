@@ -22,12 +22,13 @@ import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import {
-  controlMatching,
   controlOf,
-  controlsMatching,
+  controlsLike,
   pageRoot,
+  press,
   showControlsPage,
 } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { memoryStore } from '#tests/support/memory-store';
@@ -75,10 +76,6 @@ function open(): void {
   controlOf('notifications-button').click();
 }
 
-function press(selector: string): void {
-  controlMatching(selector).fire('click');
-}
-
 function serveSlowly(): SlowServer {
   const answers: ((response: Response) => void)[] = [];
   const request = vi.fn<typeof fetch>(
@@ -107,7 +104,7 @@ async function start(look: StartLook = {}): Promise<void> {
 }
 
 function unreadIds(): ReadonlyArray<string> {
-  return controlsMatching('.notification[data-read="false"] [data-mark]').flatMap(
+  return controlsLike({ data: { mark: anyValue }, inside: { data: { read: 'false' } } }).flatMap(
     ({ dataset }) => dataset.mark ?? [],
   );
 }
@@ -144,17 +141,17 @@ test('remembers on the server what was read, and unread again', async () => {
   const store = memoryStore();
   await start({ store });
   open();
-  press('[data-mark="clue"]');
+  press({ data: { mark: 'clue' } });
   expect(unreadIds()).toStrictEqual(['record', 'parents', 'plain']);
   expect(FakeElement.focused?.dataset.mark).toBe('clue');
   await settledAnswers();
   await start({ store });
   open();
   expect(unreadIds()).toStrictEqual(['record', 'parents', 'plain']);
-  press('[data-mark="clue"]');
+  press({ data: { mark: 'clue' } });
   await settledAnswers();
   expect(unreadIds()).toHaveLength(updates.length);
-  press('[data-element="notifications-read-all"]');
+  press({ data: { element: 'notifications-read-all' } });
   await settledAnswers();
   expect(unreadIds()).toHaveLength(0);
   expect(controlOf('notifications-badge').hidden).toBe(true);
@@ -166,7 +163,7 @@ test('keeps the place in the list when a mark changes', async () => {
   open();
   const place = 120;
   controlOf('notifications-body').scrollTop = place;
-  press('[data-mark="clue"]');
+  press({ data: { mark: 'clue' } });
   expect(controlOf('notifications-body').scrollTop).toBe(place);
   await settledAnswers();
 });
@@ -174,13 +171,13 @@ test('keeps the place in the list when a mark changes', async () => {
 test('opens the person of a change and marks it as read', async () => {
   await start();
   open();
-  press('[data-open-notification="parents"]');
+  press({ data: { openNotification: 'parents' } });
   expect(actions.openPerson).toHaveBeenCalledExactlyOnceWith('aunt');
   expect(controlOf('notifications-panel').hidden).toBe(true);
   open();
   expect(unreadIds()).not.toContain('parents');
-  press('[data-open-notification="parents"]');
-  expect(controlsMatching('[data-open-notification="plain"]')).toHaveLength(0);
+  press({ data: { openNotification: 'parents' } });
+  expect(controlsLike({ data: { openNotification: 'plain' } })).toHaveLength(0);
   await settledAnswers();
 });
 
@@ -199,7 +196,7 @@ test('takes the administrator to a new suggestion', async () => {
   expect(controlOf('notifications-body').textContent).toContain(
     notificationTitle(NotificationKind.SUGGESTION, 'Eva'),
   );
-  press('[data-open-notification]');
+  press({ data: { openNotification: anyValue } });
   await settledAnswers();
   expect(controlOf('suggestions-body').textContent).toContain('A new photo.');
 });
@@ -208,7 +205,7 @@ test('puts the mark back when the server does not keep it', async () => {
   await start();
   open();
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
-  press('[data-mark="clue"]');
+  press({ data: { mark: 'clue' } });
   await settledAnswers();
   expect(unreadIds()).toContain('clue');
   expect(actions.showToast).toHaveBeenCalledExactlyOnceWith(notificationsTexts.readFailure);
@@ -218,8 +215,8 @@ test('keeps a later mark when an earlier one fails', async () => {
   await start();
   open();
   const { answers } = serveSlowly();
-  press('[data-mark="clue"]');
-  press('[data-mark="parents"]');
+  press({ data: { mark: 'clue' } });
+  press({ data: { mark: 'parents' } });
   await settledAnswers();
   answers.shift()?.(Response.json({ ok: false }, { status: 500 }));
   await settledAnswers();
@@ -233,8 +230,8 @@ test('sends each mark at once, and the last choice stays whatever answer comes f
   await start();
   open();
   const { answers, request } = serveSlowly();
-  press('[data-mark="clue"]');
-  press('[data-mark="clue"]');
+  press({ data: { mark: 'clue' } });
+  press({ data: { mark: 'clue' } });
   expect(request.mock.calls.map(([, options]) => options?.keepalive)).toStrictEqual([true, true]);
   answers.pop()?.(Response.json({ ok: true }));
   await settledAnswers();
@@ -254,7 +251,7 @@ test('counts the moment of a choice by the clock of the server', async () => {
   open();
   await settledAnswers();
   const { answers, request } = serveSlowly();
-  press('[data-mark="clue"]');
+  press({ data: { mark: 'clue' } });
   const moment = new Date(serverTime).toISOString();
   const bodies = request.mock.calls.map(([, options]) => options?.body);
   expect(bodies).toStrictEqual([JSON.stringify({ id: 'clue', isRead: true, markedAt: moment })]);
@@ -320,11 +317,11 @@ test('loads the older ones at the end of the list', async () => {
   }));
   await start({ news });
   open();
-  expect(controlsMatching('.notification')).toHaveLength(PAGE_LENGTH);
+  expect(controlsLike({ data: { read: anyValue } })).toHaveLength(PAGE_LENGTH);
   FakeAppearanceObserver.last()?.appear(false);
-  expect(controlsMatching('.notification')).toHaveLength(PAGE_LENGTH);
+  expect(controlsLike({ data: { read: anyValue } })).toHaveLength(PAGE_LENGTH);
   FakeAppearanceObserver.last()?.appear(true);
-  expect(controlsMatching('.notification')).toHaveLength(NEWS_COUNT);
+  expect(controlsLike({ data: { read: anyValue } })).toHaveLength(NEWS_COUNT);
 });
 
 test('asks for news again with time and when the page comes back', async () => {

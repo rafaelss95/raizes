@@ -39,8 +39,8 @@ export function proofCardHtml(): string {
   const nextText =
     next == null
       ? ''
-      : `<small>${ancestorProofTexts.generationCount(next.distance, countText(next.all))}</small>${barHtml(next.all)}`;
-  return `<div class="proof-card-place"><button class="proof-card" data-proof type="button"><span class="proof-card-text"><small>${ancestorProofTexts.cardTitle}</small><b>${headlineText(generations)}</b>${nextText}</span>${ARROW_ICON}</button></div>`;
+      : `<small class="proof-card-note">${ancestorProofTexts.generationCount(next.distance, countText(next.all))}</small>${barHtml(next.all)}`;
+  return `<div class="proof-card-place"><button class="proof-card" data-proof type="button"><span class="proof-card-text"><small class="proof-card-note">${ancestorProofTexts.cardTitle}</small><b class="proof-card-title">${headlineText(generations)}</b>${nextText}</span>${ARROW_ICON}</button></div>`;
 }
 
 export function proofHtml(): string {
@@ -63,7 +63,9 @@ function barHtml(counts: PlaceCounts): string {
   const spans = parts.flatMap((part) =>
     counts[part] === 0
       ? []
-      : [`<span class="${partClasses[part]}" style="--count:${String(counts[part])}"></span>`],
+      : [
+          `<span class="proof-part ${partClasses[part]}" style="--count:${String(counts[part])}"></span>`,
+        ],
   );
   return `<span aria-hidden="true" class="proof-bar">${spans.join('')}</span>`;
 }
@@ -90,7 +92,7 @@ function generationHtml(generation: GenerationProof): string {
   const halves = [FamilySide.FATHER, FamilySide.MOTHER].map((side) =>
     sideHtml(side, generation[side]),
   );
-  return `<li><div class="proof-line"><b>${ancestorProofTexts.generation(distance)}</b><span>${countText(all)}</span></div><div class="proof-halves">${halves.join('')}</div></li>`;
+  return `<li class="proof-generation"><div class="proof-line"><b class="proof-line-title">${ancestorProofTexts.generation(distance)}</b><span class="proof-line-count">${countText(all)}</span></div><div class="proof-halves">${halves.join('')}</div></li>`;
 }
 
 function headlineText(generations: ReadonlyArray<GenerationProof>): string {
@@ -104,7 +106,7 @@ function legendHtml(generations: ReadonlyArray<GenerationProof>): string {
   const items = parts.flatMap((part) =>
     generations.some(({ all }) => all[part] > 0)
       ? [
-          `<li><span aria-hidden="true" class="proof-swatch ${partClasses[part]}"></span>${ancestorProofTexts[part]}</li>`,
+          `<li class="proof-legend-item"><span aria-hidden="true" class="proof-swatch ${partClasses[part]}"></span>${ancestorProofTexts[part]}</li>`,
         ]
       : [],
   );
@@ -115,8 +117,8 @@ function sideHtml(side: FamilySide, counts: PlaceCounts): string {
   const { counted, probableCount, reservedCount, sideShort } = ancestorProofTexts;
   const { document, probable, reserved, total } = counts;
   const text = reserved > 0 ? reservedCount : counted(document, total);
-  const doubt = probable === 0 ? '' : ` <i>${probableCount(probable)}</i>`;
-  return `<div>${barHtml(counts)}<small><b class="${sideClasses[side]}">${sideShort[side]}</b> ${text}${doubt}</small></div>`;
+  const doubt = probable === 0 ? '' : ` <i class="proof-doubt">${probableCount(probable)}</i>`;
+  return `<div class="proof-half">${barHtml(counts)}<small class="proof-half-text"><b class="${sideClasses[side]}">${sideShort[side]}</b> ${text}${doubt}</small></div>`;
 }
 
 function stopHtml(stop: LineStop): string {
@@ -143,14 +145,14 @@ function stopHtml(stop: LineStop): string {
       : `data-person-id="${escapedHtml(personId)}"`;
   const color = side == null ? '' : ` ${sideClasses[side]}`;
   const dashed = unprovenIds.length === 0 ? '' : ' proof-letters-unproven';
-  return `<li><button class="suggestion-row proof-stop" ${target} type="button"><span aria-hidden="true" class="question-letters${color}${dashed}">${escapedHtml(initials(name))}</span><span><b>${escapedHtml(name)}</b><small>${place}</small>${details.map((text) => `<small class="proof-missing">${escapedHtml(text)}</small>`).join('')}</span>${ARROW_ICON}</button></li>`;
+  return `<li class="suggestion-item"><button class="suggestion-row proof-stop" ${target} type="button"><span aria-hidden="true" class="question-letters${color}${dashed}">${escapedHtml(initials(name))}</span><span><b class="suggestion-title">${escapedHtml(name)}</b><small class="suggestion-detail">${place}</small>${details.map((text) => `<small class="proof-missing suggestion-detail">${escapedHtml(text)}</small>`).join('')}</span>${ARROW_ICON}</button></li>`;
 }
 
 function stopsHtml(stops: ReadonlyArray<LineStop>): string {
   const distances = [...new Set(stops.map(({ distance }) => distance))];
   const sections = distances.map((distance) => {
     const listed = stops.filter((stop) => stop.distance === distance);
-    return `<section class="question-section"><h3>${ancestorProofTexts.stopsAt(distance)} <small>${String(listed.length)}</small></h3><ul class="suggestion-rows">${listed.map((stop) => stopHtml(stop)).join('')}</ul></section>`;
+    return `<section class="question-section"><h3 class="question-section-title">${ancestorProofTexts.stopsAt(distance)} <small class="question-count">${String(listed.length)}</small></h3><ul class="suggestion-rows">${listed.map((stop) => stopHtml(stop)).join('')}</ul></section>`;
   });
   return `<h3 class="question-title proof-stops-title">${ancestorProofTexts.stops}</h3><p class="hint proof-stops-hint">${ancestorProofTexts.stopsHint}</p>${sections.join('')}`;
 }

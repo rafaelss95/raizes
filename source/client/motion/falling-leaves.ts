@@ -12,6 +12,7 @@ export function dropLeaves(target: Element, leafCount: number): void {
   }
   const shower = document.createElement('div');
   shower.className = 'leaf-shower';
+  shower.dataset.part = 'leaf-shower';
   shower.innerHTML = [...Array.from({ length: leafCount }).keys()]
     .map(
       (index) =>

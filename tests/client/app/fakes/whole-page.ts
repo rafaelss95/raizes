@@ -7,6 +7,7 @@ import type { Visitor } from '#source/client/access/access-client';
 import type { Family } from '#source/client/family/family-types';
 import type { Point } from '#source/client/motion/curves';
 import type { ControlsPageLook } from '#tests/client/controls/fakes/controls-page';
+import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { StorageKey } from '#source/client/app/browser-storage';
 import { loadParts } from '#source/client/app/lazy-parts';
@@ -18,7 +19,8 @@ import { forgetBudsOfOtherFilters } from '#source/client/tree/canopy-store';
 import { FakeHistory, showAddress } from '#tests/client/app/fakes/fake-history';
 import {
   controlOf,
-  controlsMatching,
+  controlsLike,
+  markedControls,
   pointAt,
   showControlsPage,
 } from '#tests/client/controls/fakes/controls-page';
@@ -77,8 +79,12 @@ export function openWholePage({
   return { copyText, history, request };
 }
 
-export function personIdsIn(selector: string): ReadonlyArray<string> {
-  return controlsMatching(selector).flatMap(({ dataset }) => dataset.id ?? []);
+export function markedPersonIds(mark: string, look: ElementLook): ReadonlyArray<string> {
+  return markedControls(mark, look).flatMap(({ dataset }) => dataset.id ?? []);
+}
+
+export function personIdsIn(look: ElementLook): ReadonlyArray<string> {
+  return controlsLike(look).flatMap(({ dataset }) => dataset.id ?? []);
 }
 
 export function tap(element: FakeElement, place: Point = firstPlace): void {

@@ -1,7 +1,7 @@
 import type { NewsSubject } from '#source/infrastructure/access-rules';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { TREE_CHANGE_UPDATE_PREFIX } from '#source/client/tree-changes/changed-family';
-import { newsSubject, TREE_NEWS_FILE } from '#source/infrastructure/access-rules';
+import { builtText, newsSubject, TREE_NEWS_FILE } from '#source/infrastructure/access-rules';
 import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
 import { peopleOfChange } from '#source/infrastructure/people-of-change';
 import { activeTreeChanges } from '#source/infrastructure/stored-tree-changes';
@@ -14,9 +14,7 @@ export async function treeNews(environment: Environment): Promise<ReadonlyArray<
 }
 
 async function builtNews(environment: Environment): Promise<ReadonlyArray<TreeNews>> {
-  const address = new URL(TREE_NEWS_FILE, environment.SITE_ADDRESS);
-  const response = await environment.ASSETS.fetch(new Request(address));
-  const entries = response.ok ? parsedJson(await response.text()) : null;
+  const entries = parsedJson(await builtText(environment, TREE_NEWS_FILE));
   return Array.isArray(entries) ? entries.flatMap((entry) => newsFrom(entry)) : [];
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { controlMatching, controlOf } from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
@@ -29,14 +29,14 @@ test('floats over an open drawer and goes back to its place', async () => {
 
 test('scrolls only the options of a tall select', () => {
   startSampleControls();
-  const popup = controlMatching('[data-element="reach-field"] .select-popup');
+  const popup = controlLike({ inside: 'reach-field', part: 'select-popup' });
   Object.assign(popup, { offsetHeight: 900, scrollHeight: 900 });
   controlOf('filters-button').click();
   controlOf('reach-select-button').bounds = lowButton;
   controlOf('reach-select-button').click();
   expect(popup.parent?.tag).toBe('body');
   expect(popup.style['overflow-y']).toBe('hidden');
-  expect(popup.querySelector('.select-list')?.style.maxHeight).toBe('80px');
+  expect(controlLike({ inside: popup, role: 'listbox' }).style.maxHeight).toBe('80px');
   popup.fire('pointerdown');
   expect(popup.hidden).toBe(false);
 });

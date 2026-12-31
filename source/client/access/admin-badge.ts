@@ -7,7 +7,7 @@ const role: AdministratorRole = { isAdministrator: false, isOwner: false, isSole
 
 export function adminBadgeHtml(isOwnerOnly = false): string {
   return role.isAdministrator
-    ? `<span class="admin-badge">${LOCK_ICON}${badgeText(isOwnerOnly)}</span>`
+    ? `<span class="admin-badge" data-part="admin-badge">${LOCK_ICON}${badgeText(isOwnerOnly)}</span>`
     : '';
 }
 

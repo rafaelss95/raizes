@@ -7,8 +7,9 @@ import { pageCopy } from '#source/client/texts/page-texts';
 import { copy } from '#source/copy';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
-import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
-import { press, showTreePage, treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
+import { controlOf, controlsLike, press } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
+import { showTreePage, treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
 import { memoryStore } from '#tests/support/memory-store';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendJson } from '#tests/support/worker-calls';
 
@@ -56,19 +57,19 @@ test('copies the details for the agent', async () => {
   const writeText = vi.fn<(text: string) => Promise<void>>(() => Promise.resolve());
   await open(await storeWithFailure());
   vi.stubGlobal('navigator', { clipboard: { writeText } });
-  press('[data-copy]');
+  press({ data: { copy: anyValue } });
   await settledAnswers();
   expect(writeText).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(PLACE));
   expect(treePageActions.showToast).toHaveBeenLastCalledWith(failuresTexts.copied);
   writeText.mockRejectedValue(new DOMException('No permission.', 'NotAllowedError'));
-  press('[data-copy]');
+  press({ data: { copy: anyValue } });
   await settledAnswers();
   expect(treePageActions.showToast).toHaveBeenLastCalledWith(failuresTexts.copyFailed);
 });
 
 test('takes out what was fixed', async () => {
   await open(await storeWithFailure());
-  press('[data-remove]');
+  press({ data: { remove: anyValue } });
   await settledAnswers();
   expect(shownText()).toContain(failuresTexts.empty);
   expect(treePageActions.showToast).toHaveBeenLastCalledWith(failuresTexts.removed);
@@ -78,14 +79,14 @@ test('keeps the list when the answer fails, and tries again', async () => {
   const store = await storeWithFailure();
   await open(store);
   vi.stubGlobal('fetch', refuse);
-  press('[data-remove]');
+  press({ data: { remove: anyValue } });
   await settledAnswers();
-  expect(controlsMatching('[data-remove]')).toHaveLength(1);
+  expect(controlsLike({ data: { remove: anyValue } })).toHaveLength(1);
   expect(treePageActions.showToast).toHaveBeenLastCalledWith(copy.text.failure);
   serveWorker(ADMINISTRATOR_EMAIL, store);
   pageAction('openFailures')();
   await settledAnswers();
-  expect(controlsMatching('[data-remove]')).toHaveLength(1);
+  expect(controlsLike({ data: { remove: anyValue } })).toHaveLength(1);
 });
 
 test('closes for anyone else', async () => {

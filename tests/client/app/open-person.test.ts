@@ -6,12 +6,8 @@ import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { personOf } from '#source/client/family/family-store';
 import { reachTexts } from '#source/client/texts/controls-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
-import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
-import {
-  controlMatching,
-  controlOf,
-  controlsMatching,
-} from '#tests/client/controls/fakes/controls-page';
+import { markedPersonIds, openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
+import { controlLike, controlOf } from '#tests/client/controls/fakes/controls-page';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 test.each(Object.values(ViewId))('ignores a stranger in the view %s', (view) => {
@@ -22,9 +18,9 @@ test.each(Object.values(ViewId))('ignores a stranger in the view %s', (view) => 
 
 test('grows the branch that hides a person', () => {
   openWholePage();
-  expect(personIdsIn('[data-element="world"] .card')).not.toContain('half');
+  expect(personIdsIn({ inside: 'world', part: 'card' })).not.toContain('half');
   openPerson('half');
-  expect(personIdsIn('[data-element="world"] .card.selected')).toStrictEqual(['half']);
+  expect(markedPersonIds('selected', { inside: 'world', part: 'card' })).toStrictEqual(['half']);
   expect(controlOf('person-panel').textContent).toContain('Caio Vale Lago');
   expect(viewState.reach).toBe(Reach.DIRECT);
 });
@@ -33,11 +29,13 @@ test('shows again the branches that hide a person and offers the way back', () =
   openWholePage({ search: '?branches=bosque' });
   openPerson('grandfather');
   expect(viewState.branches).toStrictEqual(['lago', 'bosque']);
-  expect(personIdsIn('[data-element="world"] .card.selected')).toStrictEqual(['grandfather']);
+  expect(markedPersonIds('selected', { inside: 'world', part: 'card' })).toStrictEqual([
+    'grandfather',
+  ]);
   expect(controlOf('notice-text').textContent).toBe(reachTexts.widened('Gil Lago Filho'));
   controlOf('notice-undo').click();
   expect(viewState).toMatchObject({ branches: ['bosque'], selectedId: null });
-  expect(personIdsIn('[data-element="world"] .card')).not.toContain('grandfather');
+  expect(personIdsIn({ inside: 'world', part: 'card' })).not.toContain('grandfather');
 });
 
 test('changes the start person to reach someone from another family', () => {
@@ -54,9 +52,9 @@ test('keeps the filters when a person has no card on the tree', () => {
   const family = familyWithLooseCompanion();
   openWholePage({ family });
   openPerson('half');
-  const cardIds = personIdsIn('[data-element="world"] .card');
+  const cardIds = personIdsIn({ inside: 'world', part: 'card' });
   openPerson('companion');
-  expect(personIdsIn('[data-element="world"] .card')).toStrictEqual(cardIds);
+  expect(personIdsIn({ inside: 'world', part: 'card' })).toStrictEqual(cardIds);
   expect(viewState).toMatchObject({
     reach: Reach.DIRECT,
     rootId: 'child',
@@ -71,23 +69,27 @@ test('keeps the filters when a person has no card on the tree', () => {
 test('opens a person on the fan, and one that the fan does not draw', () => {
   openWholePage({ search: '?view=fan' });
   openPerson('grandmother');
-  expect(personIdsIn('[data-element="world"] .sector.selected')).toStrictEqual(['grandmother']);
+  expect(markedPersonIds('selected', { inside: 'world', role: 'button' })).toStrictEqual([
+    'grandmother',
+  ]);
   openPerson('aunt');
   expect(controlOf('person-panel').textContent).toContain('Eva do Bosque');
-  expect(controlsMatching('[data-element="world"] .sector.selected')).toHaveLength(0);
+  expect(markedPersonIds('selected', { inside: 'world', role: 'button' })).toHaveLength(0);
 });
 
 test('brings the family of a person to the middle', () => {
   openWholePage({ search: '?view=family' });
   openPerson('grandfather');
-  expect(controlMatching('[data-element="reading-pane"] h2').textContent).toBe('Gil Lago Filho');
+  expect(controlLike({ inside: 'reading-pane', role: 'heading' }).textContent).toBe(
+    'Gil Lago Filho',
+  );
 });
 
 test('goes to the line of a person in the generations', () => {
   openWholePage({ search: '?view=generations&branches=bosque' });
   openPerson('grandfather');
   expect(viewState.branches).toStrictEqual(['lago', 'bosque']);
-  expect(controlMatching('[data-option="lago"]').getAttribute('aria-selected')).toBe('true');
+  expect(controlLike({ data: { option: 'lago' } }).getAttribute('aria-selected')).toBe('true');
   expect(controlOf('filters-badge').hidden).toBe(true);
   expect(controlOf('person-panel').textContent).toContain('Gil Lago Filho');
   openPerson('father');
@@ -101,7 +103,7 @@ test('widens the tree to show a distant relative', () => {
   });
   openPerson('half');
   expect(viewState).toMatchObject({ reach: Reach.COMPLETE, selectedId: 'half' });
-  expect(personIdsIn('[data-element="world"] .card.selected')).toStrictEqual(['half']);
+  expect(markedPersonIds('selected', { inside: 'world', part: 'card' })).toStrictEqual(['half']);
 });
 
 test('opens a person without changing the filters of a view for reading', () => {
@@ -113,7 +115,7 @@ test('opens a person without changing the filters of a view for reading', () => 
 test('keeps the new start person and draws the tree from them', () => {
   openWholePage();
   setRootPerson('father');
-  expect(controlMatching('[data-element="world"] [data-id="father"]').textContent).toContain(
+  expect(controlLike({ data: { id: 'father' }, inside: 'world' }).textContent).toContain(
     treeCopy.shortRoot,
   );
   expect(storedText(StorageKey.START_PERSON)).toBe('father');
@@ -122,7 +124,9 @@ test('keeps the new start person and draws the tree from them', () => {
 test('puts the new start person in the middle of the family', () => {
   openWholePage({ search: '?view=family&person=grandfather' });
   setRootPerson('mother');
-  expect(controlMatching('[data-element="reading-pane"] h2').textContent).toBe('Clara do Bosque');
+  expect(controlLike({ inside: 'reading-pane', role: 'heading' }).textContent).toBe(
+    'Clara do Bosque',
+  );
 });
 
 function familyWithLooseCompanion(): Family {

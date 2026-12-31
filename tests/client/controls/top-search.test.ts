@@ -4,11 +4,12 @@ import { openedWindow, openWindows, WindowName } from '#source/client/app/open-w
 import { searchTexts } from '#source/client/texts/search-texts';
 import {
   controlOf,
-  controlsMatching,
+  controlsLike,
   fireOnWindow,
   pageRoot,
 } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -22,7 +23,7 @@ function field(): ControlElement {
 }
 
 function foundPeople(): ReadonlyArray<FakeElement> {
-  return controlsMatching('[data-element="search-results"] .search-result');
+  return controlsLike({ data: { result: anyValue }, inside: 'search-results' });
 }
 
 function typeSearch(text: string): void {

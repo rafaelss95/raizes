@@ -21,7 +21,8 @@ test('links a godparent of the tree and writes the name of the others', () => {
   expect(html).toContain(godparentTexts.godparents);
   expect(html).toContain('data-go-to="aunt">Eva do Bosque</button>');
   expect(html).toContain(`${godparentTexts.probable}.`);
-  expect(html).toContain('Rui &lt;Porto&gt;<div class="link-reason">Neighbor.</div>');
+  expect(html).toContain('Rui &lt;Porto&gt;<div');
+  expect(html).toContain('>Neighbor.</div>');
 });
 
 test('lists the godchildren of the tree before the others', () => {

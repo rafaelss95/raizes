@@ -4,16 +4,16 @@ import { viewState } from '#source/client/app/view-state';
 import { openStartPicker } from '#source/client/dialogs/start-picker';
 import { startPickerCopy, viewerText } from '#source/client/texts/dialogs-texts';
 import {
-  controlMatching,
+  controlLike,
   controlOf,
-  controlsMatching,
+  controlsLike,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
 function listedPeople(): ReadonlyArray<string> {
-  return controlsMatching('[data-element="start-list"] .person-option').map(
+  return controlsLike({ inside: 'start-list', role: 'button' }).map(
     ({ textContent }) => textContent,
   );
 }
@@ -24,7 +24,7 @@ test('asks a new visitor who they are', () => {
   expect(controlOf('start-modal').hidden).toBe(false);
   expect(controlOf('start-text').textContent).toBe(startPickerCopy.whoAreYou);
   expect(listedPeople().some((text) => text.includes('Gil Lago'))).toBe(false);
-  controlMatching('[data-element="start-list"] .person-option').fire('click');
+  controlLike({ inside: 'start-list', role: 'button' }).fire('click');
   expect(controlOf('start-modal').hidden).toBe(true);
   expect(storedText(StorageKey.VIEWER)).toBe('child');
   expect(setRootPerson).toHaveBeenCalledExactlyOnceWith('child');
@@ -36,11 +36,11 @@ test('lets a known visitor see the tree from anyone', () => {
   viewState.selectedId = 'aunt';
   openStartPicker();
   expect(controlOf('start-text').textContent).toBe(startPickerCopy.changePerson);
-  expect(controlsMatching('[aria-current="true"]')).toHaveLength(1);
+  expect(controlsLike({ attributes: { 'aria-current': 'true' } })).toHaveLength(1);
   controlOf('start-search').value = 'gil';
   controlOf('start-search').fire('input');
   expect(listedPeople()).toHaveLength(1);
-  controlMatching('[data-element="start-list"] .person-option').fire('click');
+  controlLike({ inside: 'start-list', role: 'button' }).fire('click');
   expect(setRootPerson).toHaveBeenCalledExactlyOnceWith('grandfather');
   expect(storedText(StorageKey.VIEWER)).toBe('child');
   expect(viewState.selectedId).toBeNull();
@@ -56,7 +56,7 @@ test('lets the visitor correct who they are', () => {
   expect(listedPeople().some((text) => text.includes('Gil Lago'))).toBe(false);
   controlOf('start-search').value = 'eva';
   controlOf('start-search').fire('input');
-  controlMatching('[data-element="start-list"] .person-option').fire('click');
+  controlLike({ inside: 'start-list', role: 'button' }).fire('click');
   expect(storedText(StorageKey.VIEWER)).toBe('aunt');
   expect(storedText(StorageKey.AUTHOR)).toBeNull();
 });

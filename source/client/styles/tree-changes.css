@@ -9,7 +9,7 @@
   padding: 0 var(--space-12);
 }
 
-.edit-fact summary {
+.edit-fact-summary {
   align-items: center;
   cursor: pointer;
   display: flex;
@@ -20,16 +20,16 @@
   padding: var(--space-8) 0;
 }
 
-.edit-fact summary small {
+.edit-fact-summary:active {
+  opacity: 0.7;
+}
+
+.edit-fact-value {
   color: var(--text-soft);
   flex: 1;
   font-size: var(--font-size-13);
   overflow-wrap: anywhere;
   text-align: end;
-}
-
-.edit-fact summary:active {
-  opacity: 0.7;
 }
 
 .edit-fact[open] .edit-chevron {
@@ -50,7 +50,7 @@
   min-height: 2.75rem;
 }
 
-.edit-form .edit-check input {
+.edit-form .edit-check .edit-check-input {
   flex: none;
   height: 1.25rem;
   width: 1.25rem;
@@ -80,7 +80,7 @@
   padding: var(--space-10) var(--space-12);
 }
 
-.edit-suggestion p {
+.edit-suggestion-text {
   padding-top: var(--space-4);
   white-space: pre-line;
 }
@@ -106,6 +106,12 @@
   padding: 0;
 }
 
+.history-moment,
+.history-undone {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+}
+
 .history-person {
   color: var(--accent);
   cursor: pointer;
@@ -115,25 +121,19 @@
   opacity: 0.7;
 }
 
-.history-rows {
-  list-style: none;
-  padding: 0;
-}
-
-.history-rows > li {
+.history-row {
   display: grid;
   gap: var(--space-8);
   padding: var(--space-14) 0;
 }
 
-.history-rows > li:not(:first-child) {
+.history-row:not(:first-child) {
   border-top: 0.0625rem solid var(--border-soft);
 }
 
-.history-rows small,
-.history-undone {
-  color: var(--text-soft);
-  font-size: var(--font-size-13);
+.history-rows {
+  list-style: none;
+  padding: 0;
 }
 
 .history-title {

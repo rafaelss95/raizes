@@ -12,7 +12,8 @@ import {
 import { factOf, isNative, occupationsOf } from '#source/client/stories/story-facts';
 import { fullName, fullNames, shortName, subjectOf } from '#source/client/stories/story-names';
 import { nextOf } from '#source/client/stories/story-voice';
-import { capitalized, storiesTexts } from '#source/client/texts/stories-texts';
+import { capitalized } from '#source/client/texts/joined-text';
+import { storiesTexts } from '#source/client/texts/stories-texts';
 
 export function introduction(
   id: string,

@@ -8,7 +8,7 @@ import { choicesHtml } from '#source/client/scenes/book/book-choices';
 import { sampledBook } from '#source/client/scenes/book/book-pages';
 import { bookOrder, BookPart } from '#source/client/scenes/book/book-types';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
+import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { FakeAnimation } from '#tests/client/scenes/fakes/fake-animation';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 
@@ -50,7 +50,7 @@ function rest(): Promise<void> {
 }
 
 function tiles(): ReadonlyArray<FakeElement> {
-  return controlsMatching('.page-tile');
+  return controlsLike({ part: 'page-tile' });
 }
 
 function tilesOf(part: BookPart): ReadonlyArray<FakeElement> {
@@ -131,7 +131,7 @@ test('ends at the last choice after many quick touches', () => {
 test('names every part once under its pages', () => {
   const { preview } = openPreview();
   preview.show(withoutPeople);
-  const labels = controlsMatching('.part-label');
+  const labels = controlsLike({ part: 'part-label' });
   expect(labels.map(({ dataset }) => dataset.shown)).toStrictEqual(
     bookOrder.map((part) => String(part !== BookPart.PEOPLE)),
   );

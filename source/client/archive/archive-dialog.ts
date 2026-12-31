@@ -31,6 +31,9 @@ export function startArchive(): void {
     shown.hasPictureOnly = !shown.hasPictureOnly;
     filterArchive();
   });
+  elementOf('archive-compare', HTMLElement).addEventListener('click', () => {
+    pageAction('openCompare')();
+  });
   bodyElement().addEventListener('click', (event) => {
     const id = closestElement(event, '[data-document]')?.dataset.document;
     if (id != null) {

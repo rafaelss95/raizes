@@ -48,15 +48,7 @@
   padding: 0;
 }
 
-.calendar-steps {
-  counter-reset: step;
-  display: grid;
-  gap: var(--space-14);
-  list-style: none;
-  padding: var(--space-12) 0 0;
-}
-
-.calendar-steps li {
+.calendar-step {
   counter-increment: step;
   display: grid;
   font-size: var(--font-size-16);
@@ -65,7 +57,7 @@
   line-height: var(--line-height-1-45);
 }
 
-.calendar-steps li::before {
+.calendar-step::before {
   align-items: center;
   background-color: var(--subtle);
   border-radius: 50%;
@@ -76,6 +68,14 @@
   font-weight: 700;
   height: 1.75rem;
   justify-content: center;
+}
+
+.calendar-steps {
+  counter-reset: step;
+  display: grid;
+  gap: var(--space-14);
+  list-style: none;
+  padding: var(--space-12) 0 0;
 }
 
 .dates-foot .button {

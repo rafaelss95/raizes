@@ -8,10 +8,12 @@ import { setFamily } from '#source/client/family/family-store';
 import { startJourney } from '#source/client/scenes/journey/journey-dialog';
 import { buildJourney } from '#source/client/scenes/journey/journey-scene';
 import { journeyTexts } from '#source/client/texts/journey-texts';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { textsOn } from '#tests/client/scenes/fakes/fake-canvas';
 import {
   pageCanvas,
   pageElement,
+  pageElementLike,
   passTime,
   pressKey,
   showFakePage,
@@ -90,7 +92,7 @@ test('chooses a place, leaves it, and opens one of its people', async () => {
   await passTime(2000);
   expect(placeButton('valley')?.getAttribute('aria-pressed')).toBe('false');
   placeButton('island')?.fire('click');
-  pageElement('journey-sentence').querySelector('[data-person]')?.fire('click');
+  pageElementLike({ data: { person: anyValue }, inside: 'journey-sentence' }).fire('click');
   await passTime(1000);
   expect(openPerson).toHaveBeenCalledWith('grandfather');
   expect(pageElement('journey').hidden).toBe(true);
@@ -161,7 +163,7 @@ test('draws the still map again after a change of size', () => {
 
 test('asks for the missing place', async () => {
   openPage('half', { isMotionReduced: true });
-  pageElement('journey-places').querySelector('[data-tell]')?.fire('click');
+  pageElementLike({ data: { tell: anyValue }, inside: 'journey-places' }).fire('click');
   await passTime(100);
   expect(openSuggestion).toHaveBeenCalledWith('half');
 });

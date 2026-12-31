@@ -7,8 +7,9 @@ import { startHistory } from '#source/client/tree-changes/history-dialog';
 import { copy } from '#source/copy';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
-import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
-import { press, showTreePage, treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
+import { controlOf, controlsLike, press } from '#tests/client/controls/fakes/controls-page';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
+import { showTreePage, treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
 import { memoryStore } from '#tests/support/memory-store';
 import { birthEdit, childAddition } from '#tests/support/tree-entries';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendJson } from '#tests/support/worker-calls';
@@ -56,13 +57,13 @@ test('tells what changed, from what to what, the newest first', async () => {
 
 test('undoes from the list, and puts it back', async () => {
   await open(await storeWith(birthEdit));
-  press(`[data-change="${FIRST_ID}"]`);
-  press(`[data-change="${FIRST_ID}"]`);
+  press({ data: { change: FIRST_ID } });
+  press({ data: { change: FIRST_ID } });
   await settledAnswers();
   expect(treePageActions.showToast).toHaveBeenLastCalledWith(doneText(true));
   expect(bodyText()).toContain(treeChangesTexts.undone);
   expect(findPerson('grandfather')?.birth).toBeUndefined();
-  press(`[data-change="${FIRST_ID}"]`);
+  press({ data: { change: FIRST_ID } });
   await settledAnswers();
   expect(treePageActions.showToast).toHaveBeenLastCalledWith(doneText(false));
   expect(findPerson('grandfather')?.birth).toBe('1931, Ilha');
@@ -70,7 +71,7 @@ test('undoes from the list, and puts it back', async () => {
 
 test('opens the person of a change', async () => {
   await open(await storeWith(birthEdit));
-  press('[data-open-person]');
+  press({ data: { openPerson: anyValue } });
   expect(treePageActions.openPerson).toHaveBeenLastCalledWith('grandfather');
   expect(controlOf('history-modal').hidden).toBe(true);
 });
@@ -89,14 +90,14 @@ test('tells about a failure and tries again', async () => {
   const store = await storeWith(birthEdit);
   await open(store);
   vi.stubGlobal('fetch', refuse);
-  press('[data-change]');
+  press({ data: { change: anyValue } });
   await settledAnswers();
   expect(treePageActions.showToast).toHaveBeenLastCalledWith(copy.text.failure);
   pageAction('openHistory')();
   await settledAnswers();
   expect(bodyText()).toContain(copy.text.failure);
   serveWorker(ADMINISTRATOR_EMAIL, store);
-  press('[data-retry]');
+  press({ data: { retry: anyValue } });
   await settledAnswers();
-  expect(controlsMatching('[data-change]')).toHaveLength(1);
+  expect(controlsLike({ data: { change: anyValue } })).toHaveLength(1);
 });
