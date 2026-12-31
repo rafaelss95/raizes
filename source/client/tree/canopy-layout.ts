@@ -18,13 +18,13 @@ import {
 import { ancestorHosts } from '#source/client/tree/ancestor-hosts';
 import { relativesBlock } from '#source/client/tree/canopy-ancestors';
 import { canopyBuds } from '#source/client/tree/canopy-buds';
-import { isPerson, isRootRole, moveItems } from '#source/client/tree/canopy-items';
+import { isGrouped, isPerson, isRootRole, moveItems } from '#source/client/tree/canopy-items';
 import { canopyEdges, canopyLimbs } from '#source/client/tree/canopy-limbs';
 import { cardSize, groundHeight } from '#source/client/tree/canopy-measures';
 import { shownSiblings } from '#source/client/tree/canopy-scope';
 import { itemsOf } from '#source/client/tree/canopy-siblings';
 import { forgetBudsOfOtherFilters } from '#source/client/tree/canopy-store';
-import { CanopySide, ItemKind, PersonRole } from '#source/client/tree/canopy-types';
+import { CanopySide, CardSetting, ItemKind, PersonRole } from '#source/client/tree/canopy-types';
 import { LayoutMode } from '#source/client/tree/layout-types';
 import { itemsPlacedOnce } from '#source/client/tree/placed-once';
 
@@ -107,10 +107,12 @@ function setSides(
   const { rootId } = scope;
   const ofRoot = shownSiblings(scope, rootId);
   for (const placed of placedPeople) {
-    const isBesideRoot = placed.isLeaf ? ofRoot.includes(placed.id) : placed.level === 0;
+    const isBesideRoot = isGrouped(placed) ? ofRoot.includes(placed.id) : placed.level === 0;
     const isRootSibling = placed.role === PersonRole.COLLATERAL && isBesideRoot;
     placed.side = isRootSibling ? CanopySide.ROOT : sideOf(placed, placedById);
-    placed.hasFoliage = hasFoliage(placed, rootId, placedById.get(placed.ownerId ?? ''));
+    if (!isGrouped(placed) && !hasFoliage(placed, rootId, placedById.get(placed.ownerId ?? ''))) {
+      placed.setting = CardSetting.BARE;
+    }
   }
 }
 

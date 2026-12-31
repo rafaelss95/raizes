@@ -1,10 +1,16 @@
-import type { CanopyLayout, PlacedPerson, Union, Vacancy } from '#source/client/tree/canopy-types';
+import type {
+  CanopyLayout,
+  Limb,
+  PlacedPerson,
+  Union,
+  Vacancy,
+} from '#source/client/tree/canopy-types';
 import type { LineInks } from '#source/client/tree/tree-ink';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { parentIds } from '#source/client/family/relatives';
 import { unionEnds } from '#source/client/tree/canopy-drawing';
 import { cardSize, isMiniLevel } from '#source/client/tree/canopy-measures';
-import { ItemKind, PersonRole } from '#source/client/tree/canopy-types';
+import { ItemKind, LimbPart, PersonRole } from '#source/client/tree/canopy-types';
 import { lineInks } from '#source/client/tree/tree-ink';
 
 export function linesDrawingHtml(layout: CanopyLayout): string {
@@ -15,7 +21,7 @@ export function linesDrawingHtml(layout: CanopyLayout): string {
   );
   const childrenOfCouples = new Set(
     [
-      layout.limbs.flatMap((limb) => (limb.isFork ? [limb.childId] : [])),
+      layout.limbs.flatMap((limb) => (isFork(limb) ? [limb.childId] : [])),
       layout.vacancies.map((vacancy) => vacancy.childId),
     ].flat(),
   );
@@ -23,10 +29,13 @@ export function linesDrawingHtml(layout: CanopyLayout): string {
     const child = placedById.get(id);
     return child == null ? [] : [parentLinesHtml(child, layout, placedById, lineInks)];
   });
-  const toOthers = layout.limbs.flatMap(({ childId, isFork, parentId, points }) => {
+  const toOthers = layout.limbs.flatMap((limb) => {
+    const { childId, parentId, points } = limb;
     const level = placedById.get(childId)?.level ?? 0;
     const line = points.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ');
-    return isFork ? [] : [strokeHtml({ childId, level, line: `M ${line}`, parentId }, lineInks)];
+    return isFork(limb)
+      ? []
+      : [strokeHtml({ childId, level, line: `M ${line}`, parentId }, lineInks)];
   });
   const unions = layout.unions.map((union) => unionHtml(union, placedById, lineInks));
   return [boxes, toParents, toOthers, unions].flat().join('');
@@ -46,6 +55,10 @@ function isBetween(
     const isInside = item.x > first.x && item.x < second.x;
     return item !== first && item !== second && isInBand && isInside;
   });
+}
+
+function isFork({ part }: Limb): boolean {
+  return part === LimbPart.FORK;
 }
 
 function parentLinesHtml(

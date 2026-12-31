@@ -13,7 +13,7 @@ import {
   shownChildren,
   shownPartners,
 } from '#source/client/tree/canopy-scope';
-import { ItemKind, LimbKind, PersonRole } from '#source/client/tree/canopy-types';
+import { CardSetting, ItemKind, LimbKind, PersonRole } from '#source/client/tree/canopy-types';
 import { claimedPartners, claimedRelatives, isFree } from '#source/client/tree/placed-once';
 
 const LARGEST_LOOSE_FAMILY = 4;
@@ -82,7 +82,7 @@ export function personCluster({ ids, ownerId, role, y }: ClusterPlace): Readonly
     const x = ((index % columnCount) - (inRow - 1) / 2) * stepX;
     return placedPerson(
       { id, level: 0, role, x },
-      { height: cardSize.height, isLeaf: true, y: y + margin + row * stepY },
+      { height: cardSize.height, setting: CardSetting.GROUPED, y: y + margin + row * stepY },
     );
   });
   const frame: PersonCluster = {
