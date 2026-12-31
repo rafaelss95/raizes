@@ -1,3 +1,5 @@
+import type { DocumentRecord } from '#source/client/family/document-record';
+
 export enum DiscoveryTopic {
   ABROAD = 'abroad',
   CRIME = 'crime',
@@ -143,6 +145,7 @@ export type FamilyDocument = {
   ownerIds: ReadonlyArray<string>;
   passages: ReadonlyArray<DocumentPassage>;
   people: ReadonlyArray<string>;
+  record?: DocumentRecord;
   sheets: ReadonlyArray<DocumentSheet>;
   summaryLinks?: ReadonlyArray<SummaryLink>;
   thumbnail: string;
