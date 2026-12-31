@@ -13,6 +13,7 @@ export enum KeyPrefix {
   PERSON_PHOTO = 'person-photo:',
   RATE = 'rl:',
   RESEARCH_FIND = 'research-find:',
+  SETTLED_TREE_ALERT = 'tree-alert-settled:',
   SUGGESTION = 'sugestao:',
   SUGGESTION_EVENT = 'suggestion-event:',
   TREE_CHANGE = 'tree-change:',
@@ -76,10 +77,11 @@ export const OWN_SUGGESTIONS_PATH = '/api/own-suggestions';
 export const PERSON_PHOTOS_PATH = '/api/person-photos';
 export const PHOTO_SIDE_IN_PIXELS = 640;
 export const RECORD_PATH_PATTERN =
-  /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
+  /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-alerts|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
 export const RESEARCH_PATH = '/api/research';
 export const START_ANSWERS_ELEMENT = 'start-answers';
 export const SUGGESTIONS_PATH = '/api/sugestoes';
+export const TREE_ALERTS_PATH = '/api/tree-alerts';
 export const TREE_CHANGES_PATH = '/api/tree-changes';
 export const TREE_HISTORY_PATH = '/api/tree-history';
 export const UPDATES_PATH = '/api/updates';

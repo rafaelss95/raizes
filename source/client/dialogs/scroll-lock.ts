@@ -4,6 +4,7 @@ import { elementOf, isPhone } from '#source/client/page/dom';
 const LOCK_CLASS = 'scroll-locked';
 const lockProperties = { left: '0', overflow: 'hidden', position: 'fixed' };
 const lockingDialogIds = [
+  'alerts-modal',
   'archive-modal',
   'book-modal',
   'confirm-modal',

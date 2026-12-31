@@ -18,6 +18,7 @@ import { isAccessConfigured, lastSignIn, signedVisitor } from '#source/infrastru
 import { refusalPage, sessionEndedPage } from '#source/infrastructure/refusal-page';
 import { failureResponse } from '#source/infrastructure/responses';
 import { pageWithAnswers } from '#source/infrastructure/start-answers';
+import { checkTree } from '#source/infrastructure/tree-alerts';
 
 const API_PREFIX = '/api/';
 const GUEST_PATH = '/guest/';
@@ -25,6 +26,7 @@ const HOME_PATH = '/';
 const LOST_STATUS: number = HttpStatus.NOT_FOUND;
 const ODD_PATH_PATTERN = /%|\/\//u;
 const PAGE_TYPE = 'text/html';
+const TREE_WATCH_CRON = '0 11 * * *';
 const worker = {
   fetch: async (request: Request, environment: Environment): Promise<Response> => {
     const { pathname } = new URL(request.url);
@@ -46,8 +48,8 @@ const worker = {
         : refusalPage(HttpStatus.OUT_OF_SERVICE);
     }
   },
-  scheduled: async (_event: unknown, environment: Environment): Promise<void> => {
-    await sendEmailNews(environment);
+  scheduled: async ({ cron }: ScheduledRun, environment: Environment): Promise<void> => {
+    await (cron === TREE_WATCH_CRON ? checkTree(environment) : sendEmailNews(environment));
   },
 };
 
@@ -122,3 +124,5 @@ async function sitePage(
 }
 
 export default worker;
+
+type ScheduledRun = { cron: string };

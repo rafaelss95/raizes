@@ -184,7 +184,7 @@ test.each([
   expect(GUEST_STYLES).toContain("[data-access='guest'] [data-family-only] {\n  display: none;");
 });
 
-test.each(['access', 'history'])('never offers %s to a guest', async (name) => {
+test.each(['access', 'alerts', 'history'])('never offers %s to a guest', async (name) => {
   openGuestPage();
   await Promise.resolve();
   expect(controlsMatching(`[data-opens="${name}"]`)).toHaveLength(0);

@@ -5,6 +5,7 @@ import { escapedHtml } from '#source/client/page/dom';
 import { shortMomentText } from '#source/client/texts/moment-texts';
 import { notificationsTexts, readButtonText } from '#source/client/texts/notifications-texts';
 
+const ALERT_PATH = '<path d="M12 4l9 16H3z"/><path d="M12 10v4.500M12 17.300v.1"/>';
 const CHECK_PATH = '<path d="M5 12.500l4.500 4.500L19 7.500"/>';
 const DOCUMENT_PATH = '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>';
 const HYPOTHESIS_PATH =
@@ -16,6 +17,7 @@ const SUGGESTION_PATH =
 const UNREAD_PATH =
   '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3" fill="currentColor"/>';
 const iconPaths = new Map<string, string>([
+  [WindowName.ALERTS, ALERT_PATH],
   [WindowName.DOCUMENT, DOCUMENT_PATH],
   [WindowName.HYPOTHESIS, HYPOTHESIS_PATH],
   [WindowName.SUGGESTIONS, SUGGESTION_PATH],

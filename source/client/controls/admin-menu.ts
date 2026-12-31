@@ -20,6 +20,11 @@ const items = [
     opens: OWNER_ITEM,
   },
   {
+    drawing: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.500M12 17.300v.1"/>',
+    label: pageCopy.treeAlerts,
+    opens: 'alerts',
+  },
+  {
     drawing: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 1.800"/>',
     label: pageCopy.treeHistory,
     opens: 'history',

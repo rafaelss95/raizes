@@ -44,14 +44,14 @@ function send(store: MemoryStore, changes: Partial<Environment> = {}): Promise<v
 test('sends each relative the news once, on the schedule of the Worker', async () => {
   const store = memoryStore();
   const environment = mailEnvironment(store, RELATIVE_EMAIL);
-  await worker.scheduled(null, environment);
+  await worker.scheduled({ cron: '0 12 * * SUN' }, environment);
   expect(letterRecipients()).toStrictEqual(both);
   for (const text of letterTexts()) {
     expect(text).toContain(OPEN_TITLE);
     expect(text).toContain(emailNewsTreeText(1, 1));
     expect(text).toContain('https://tree.example.test/?notifications');
   }
-  await worker.scheduled(null, environment);
+  await worker.scheduled({ cron: '0 12 * * SUN' }, environment);
   expect(mailServer.letters).toHaveLength(both.length);
 });
 

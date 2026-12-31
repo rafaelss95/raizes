@@ -44,6 +44,7 @@ test.each([
   '?edit',
   '?edit=aunt',
   '?export',
+  '?alerts',
   '?history',
   '?hypothesis',
   '?notifications',

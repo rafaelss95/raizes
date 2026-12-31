@@ -128,9 +128,28 @@ Someone who brings the changes into `data/family.json` keeps the `id` of each pe
 
 Files sent with a suggestion do not enter the archive on their own. A new city shows up in the person and stays off the map until `places` has its position.
 
+## Tree watch
+
+Every day at 11:00 UTC, 8 in the morning for the family, a cron trigger of `wrangler.json` runs `checkTree` in `source/infrastructure/tree-alerts.ts`. It applies the changes made in the page over the built tree and looks for what cannot be right. The rules are in `source/client/tree-watch/`:
+
+- A parent is too young or too old, or died before the birth.
+- A marriage comes too early, a life is too long, or the facts of a person are out of order.
+- Siblings were born a few months apart, a couple has two marriage dates, or a person looks repeated.
+- The document of a baptism, a birth, a marriage, or a death tells another date or age.
+
+It warns little on purpose. An approximate date counts as a range, a date before or after a limit stays open, and a pair of facts is only odd when no date inside the ranges makes sense. A case that a note of the person explains is left out.
+
+Nothing changes in the tree by itself. An administrator reads the warnings in their own window (`?alerts`), which shows both facts side by side, and the bell has one line for each day with something new. The owner sees every warning, and another administrator only the ones about their own branches.
+
+- `tree-alerts` in Workers KV holds the open warnings, with the moment each one was found, and a digest of what was checked. Without a new build or a new change, the check stops there, because the Workers Free plan gives little processor time to each run.
+- `tree-alert-settled:<id>` marks a warning as right, and deleting it brings the warning back. The `id` comes from the people and the dates, so a new date is a new warning.
+- The build writes `dist/tree-watch.json`, a small copy of the tree with only what the rules read. The Worker answers 404 to anyone who asks for it.
+
+The check and the e-mail summary each have a cron trigger, because the Workers Free plan limits the processor time of each run. It also limits how many triggers an account has.
+
 ## E-mail summary
 
-Every Sunday at 12:00 UTC, 9 in the morning for the family, the cron trigger of `wrangler.json` runs the `scheduled` handler of the Worker. It sends each relative a summary of what they have not read or been told yet, from the last 30 days, and sends nothing to whoever has no news. Guests never receive it. Previews run no cron trigger.
+Every Sunday at 12:00 UTC, 9 in the morning for the family, another cron trigger of `wrangler.json` runs the `scheduled` handler of the Worker. It sends each relative a summary of what they have not read or been told yet, from the last 30 days, and sends nothing to whoever has no news. Guests never receive it. Previews run no cron trigger.
 
 The summary is off until both of these are set in Cloudflare, and then a row appears in the panel of the bell:
 
@@ -412,7 +431,7 @@ A document whose owner is alive starts reserved, and `isReserved` in the data sa
 
 The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner and to the people cited in the document. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book and the export leave locked documents out.
 
-`access-rules.json`, `document-texts/`, and `email-news.json` hold what the Worker needs for these decisions, and it answers 404 to anyone who asks for them.
+`access-rules.json`, `document-texts/`, `email-news.json`, and `tree-watch.json` hold what the Worker needs for these decisions, and it answers 404 to anyone who asks for them.
 
 ### News by branch
 

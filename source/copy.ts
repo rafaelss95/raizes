@@ -65,6 +65,7 @@ export const copy = {
     siteName: 'Raízes',
     suggestionNotFound: 'Sugestão não encontrada.',
     tooManySubmissions: 'Muitos envios seguidos. Aguarde alguns minutos e tente novamente.',
+    treeAlertNotFound: 'Este aviso não existe mais. Abra a janela de novo.',
     treeChangeNotFound: 'Mudança não encontrada.',
     treeChangeOfAnother: 'Só quem fez esta mudança, ou o administrador principal, pode desfazer.',
     unauthorized: 'Não autorizado.',

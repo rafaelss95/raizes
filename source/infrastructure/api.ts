@@ -43,6 +43,7 @@ import {
   receiveSuggestion,
   reviewSuggestion,
 } from '#source/infrastructure/suggestions';
+import { listTreeAlerts, settleTreeAlert } from '#source/infrastructure/tree-alerts';
 import {
   listTreeChanges,
   listTreeHistory,
@@ -61,6 +62,7 @@ import {
   RECORD_PATH_PATTERN,
   RESEARCH_PATH,
   SUGGESTIONS_PATH,
+  TREE_ALERTS_PATH,
   TREE_CHANGES_PATH,
   TREE_HISTORY_PATH,
   UPDATES_PATH,
@@ -277,8 +279,12 @@ function handleTree(
   { administrator, id, route }: TreeRoute,
 ): Promise<Response> {
   switch (route) {
+    case `GET ${TREE_ALERTS_PATH} false`:
+      return listTreeAlerts(environment, administrator);
     case `GET ${TREE_HISTORY_PATH} false`:
       return listTreeHistory(environment, administrator);
+    case `PATCH ${TREE_ALERTS_PATH} true`:
+      return settleTreeAlert(environment, request, id, administrator);
     case `PATCH ${TREE_CHANGES_PATH} true`:
       return markTreeChange(environment, request, id, administrator);
     case `POST ${TREE_CHANGES_PATH} false`:

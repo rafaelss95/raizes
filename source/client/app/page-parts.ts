@@ -158,6 +158,14 @@ const windowParts = [
     windowName: WindowName.HISTORY,
   },
   {
+    actions: ['openAlerts'],
+    load: async (): Promise<StartPart> => {
+      const { startAlerts } = await import('#source/client/tree-watch/alerts-window');
+      return startAlerts;
+    },
+    windowName: WindowName.ALERTS,
+  },
+  {
     actions: ['openPhoto'],
     load: async (): Promise<StartPart> => {
       const { startPhoto } = await import('#source/client/photos/photo-dialog');

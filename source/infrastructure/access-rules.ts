@@ -3,6 +3,7 @@ import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-value
 
 export const ACCESS_RULES_FILE = 'access-rules.json';
 export const TREE_NEWS_FILE = 'email-news.json';
+export const TREE_WATCH_FILE = 'tree-watch.json';
 const DOCUMENT_TEXTS_FOLDER = 'document-texts';
 const closedRules: AccessRules = {
   branchesByPerson: new Map(),
@@ -48,7 +49,7 @@ export function documentTextsFile(id: string): string {
 
 export function isWorkerFile(pathname: string): boolean {
   return (
-    [ACCESS_RULES_FILE, TREE_NEWS_FILE].some((file) => pathname === `/${file}`) ||
+    [ACCESS_RULES_FILE, TREE_NEWS_FILE, TREE_WATCH_FILE].some((file) => pathname === `/${file}`) ||
     pathname.startsWith(`/${DOCUMENT_TEXTS_FOLDER}/`)
   );
 }

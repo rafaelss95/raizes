@@ -16,10 +16,12 @@ import { pageJson } from '#source/client/page/page-json';
 import { THEME_START } from '#source/client/page/theme-start';
 import { MANIFEST_FILE, webManifest } from '#source/client/page/web-manifest';
 import { placeholderPage } from '#source/client/placeholder-page';
+import { treeWatchFile } from '#source/client/tree-watch/tree-watch-file';
 import {
   ACCESS_RULES_FILE,
   documentTextsFile,
   TREE_NEWS_FILE,
+  TREE_WATCH_FILE,
 } from '#source/infrastructure/access-rules';
 
 const CLIENT_FOLDER = fileURLToPath(new URL('source/client', import.meta.url));
@@ -52,7 +54,7 @@ export default defineConfig({
   },
   css: { lightningcss: { drafts: { customMedia: true } }, transformer: 'lightningcss' },
   logLevel: 'warn',
-  plugins: [familyPage(), treeNewsPlugin(), accessRulesPlugin()],
+  plugins: [familyPage(), treeNewsPlugin(), treeWatchPlugin(), accessRulesPlugin()],
   resolve: {
     alias: [
       { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
@@ -108,6 +110,18 @@ function treeNewsPlugin(): Plugin {
       this.emitFile({ fileName: TREE_NEWS_FILE, source, type: 'asset' });
     },
     name: 'tree-news',
+  };
+}
+
+function treeWatchPlugin(): Plugin {
+  return {
+    generateBundle(): void {
+      const family = storedFamily();
+      if (family != null) {
+        this.emitFile({ fileName: TREE_WATCH_FILE, source: treeWatchFile(family), type: 'asset' });
+      }
+    },
+    name: 'tree-watch',
   };
 }
 

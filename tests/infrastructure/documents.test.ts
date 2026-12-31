@@ -74,6 +74,7 @@ test('keeps the picture of a reserved document from everyone else', async () => 
 test.each([
   '/access-rules.json',
   '/email-news.json',
+  '/tree-watch.json',
   '/document-texts/record.json',
   '/documents/%64oc-90.webp',
   '//documents/doc-90.webp',

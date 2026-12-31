@@ -1,4 +1,7 @@
+import type { Family } from '#source/client/family/family-types';
 import type { Environment } from '#source/infrastructure/cloudflare';
+import { treeWatchFile } from '#source/client/tree-watch/tree-watch-file';
+import { sampleFamily } from '#tests/support/sample-family';
 
 const LOCKED_RECORD = '{"id":"record","isLocked":true}';
 const OPEN_RECORD = '{"id":"record","passages":[],"title":"Secret"}';
@@ -28,7 +31,10 @@ const rules = {
   ],
 };
 
-export function siteAssets(news: ReadonlyArray<object> = []): Environment['ASSETS'] {
+export function siteAssets(
+  news: ReadonlyArray<object> = [],
+  watched: Family = sampleFamily,
+): Environment['ASSETS'] {
   const files = new Map([
     ['/', HOME_PAGE],
     ['/access-rules.json', JSON.stringify(rules)],
@@ -37,6 +43,7 @@ export function siteAssets(news: ReadonlyArray<object> = []): Environment['ASSET
     ['/documents/doc-02.webp', 'letter picture'],
     ['/documents/doc-90.webp', 'record picture'],
     ['/email-news.json', JSON.stringify(news)],
+    ['/tree-watch.json', treeWatchFile(watched)],
   ]);
   return {
     fetch: ({ url }: Request): Promise<Response> => {

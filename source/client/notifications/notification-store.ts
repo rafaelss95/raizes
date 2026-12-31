@@ -1,6 +1,9 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { FamilyUpdate } from '#source/client/family/family-types';
-import type { ServerNotification } from '#source/client/notifications/notifications-client';
+import type {
+  AlertNews,
+  ServerNotification,
+} from '#source/client/notifications/notifications-client';
 import { isOwner } from '#source/client/access/admin-badge';
 import { WindowName } from '#source/client/app/open-windows';
 import { currentViewerId } from '#source/client/app/viewer';
@@ -14,6 +17,7 @@ import {
   saveRead,
 } from '#source/client/notifications/notifications-client';
 import { notificationTitle } from '#source/client/texts/notifications-texts';
+import { treeAlertsText } from '#source/client/texts/tree-watch-texts';
 import { TREE_CHANGE_UPDATE_PREFIX } from '#source/client/tree-changes/changed-family';
 
 const DETAIL_SEPARATOR = ': ';
@@ -25,6 +29,7 @@ const targetNames = {
   [SubjectKind.PERSON]: PERSON_TARGET,
 } as const satisfies Record<SubjectKind, NotificationTarget['name']>;
 const state: NotificationState = {
+  alertNews: [],
   clockDifference: null,
   fromServer: [],
   lastLoad: 0,
@@ -69,6 +74,7 @@ async function loadedFromServer(): Promise<boolean> {
   state.lastLoad = order;
   const serverTime = instantOrNull(loaded.now)?.getTime();
   state.clockDifference = serverTime == null ? 0 : serverTime - Date.now();
+  state.alertNews = loaded.treeAlerts;
   state.fromServer = loaded.notifications;
   state.readIds = new Set(loaded.readIds);
   return true;
@@ -82,6 +88,7 @@ export function shownNotifications(): ReadonlyArray<ShownNotification> {
   );
   return [
     updates.map((update) => fromUpdate(update)),
+    state.alertNews.map((news) => fromAlerts(news)),
     state.fromServer.map((notification) => fromSuggestion(notification)),
   ]
     .flat()
@@ -90,6 +97,17 @@ export function shownNotifications(): ReadonlyArray<ShownNotification> {
 
 export function unreadCount(): number {
   return shownNotifications().filter((notification) => !notification.isRead).length;
+}
+
+function fromAlerts({ count, createdAt, id, title }: AlertNews): ShownNotification {
+  return {
+    createdAt,
+    detail: '',
+    id,
+    isRead: isRead(id),
+    target: { name: WindowName.ALERTS, value: '' },
+    title: count === 1 ? title : treeAlertsText(count),
+  };
 }
 
 function fromSuggestion(notification: ServerNotification): ShownNotification {
@@ -184,6 +202,7 @@ function targetOf({ subject }: FamilyUpdate): NotificationTarget | null {
 type Mark = { isRead: boolean; order: number };
 
 type NotificationState = {
+  alertNews: ReadonlyArray<AlertNews>;
   clockDifference: number | null;
   fromServer: ReadonlyArray<ServerNotification>;
   lastLoad: number;

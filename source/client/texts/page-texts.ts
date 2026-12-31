@@ -202,6 +202,7 @@ export const pageCopy = {
   transcription: 'Transcrição',
   tree3D: ({ dimensionCount }: PageValues): string => `Árvore em ${String(dimensionCount)}D`,
   tree3DHint: 'Arraste para girar. Toque em alguém para voar até lá.',
+  treeAlerts: 'Avisos da árvore',
   treeHint: 'Toque em + para abrir um galho e num cartão para ver a pessoa.',
   treeHistory: 'Histórico da árvore',
   undo: 'Desfazer',
