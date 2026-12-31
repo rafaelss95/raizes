@@ -257,13 +257,13 @@ function message(): string {
 }
 
 async function openForAdministrator(openNumber: number): Promise<void> {
-  const { failure, isAdministrator } = await loadRole();
+  const { failure } = await loadRole();
   if (openNumber !== screen.openNumber || !isSheetOpen(sheet)) {
     return;
   }
   if (failure != null) {
     bodyElement().innerHTML = retryHtml(failure);
-  } else if (isAdministrator && canEditPerson(screen.personId)) {
+  } else if (canEditPerson(screen.personId)) {
     draw();
   } else {
     closeSheet(sheet);

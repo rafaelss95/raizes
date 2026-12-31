@@ -15,6 +15,7 @@ import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/d
 import { elementOf } from '#source/client/page/dom';
 import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { backupsTexts, restoredText } from '#source/client/texts/backups-texts';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 const sheet = { element: 'backups-modal', name: WindowName.BACKUPS };
 const screen: BackupsScreen = { askedName: null, copies: [], work: null };
@@ -48,8 +49,8 @@ function draw(): void {
 }
 
 async function load(): Promise<void> {
-  const { failure: roleFailure, isOwner } = await loadRole();
-  if (roleFailure == null && !isOwner) {
+  const { failure: roleFailure, profile } = await loadRole();
+  if (roleFailure == null && !isOwnerProfile(profile)) {
     closeSheet(sheet);
     return;
   }

@@ -9,7 +9,7 @@ import { activeEntries, undoneIds } from '#source/client/tree-changes/changed-fa
 import { changeIdOrNull, treeChangeOrNull } from '#source/client/tree-changes/read-change';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
-import { linkedPersonId } from '#source/infrastructure/access-emails';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 import { reachesEntry, reachesSuggestion } from '#source/infrastructure/administrators';
 import { lockedIdsFor } from '#source/infrastructure/documents';
 import { HttpStatus } from '#source/infrastructure/http-status';
@@ -18,6 +18,7 @@ import { noteFrom } from '#source/infrastructure/own-suggestions';
 import { peopleOfChange } from '#source/infrastructure/people-of-change';
 import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
+import { linkedPersonId } from '#source/infrastructure/stored-profiles';
 import {
   foundSuggestion,
   storedSuggestions,
@@ -134,23 +135,25 @@ async function answer(
 function canMark(
   marked: TreeEntry,
   entries: ReadonlyArray<TreeEntry>,
-  { email, isOwner, reaches }: Administrator,
+  { email, profile, reaches }: Administrator,
 ): boolean {
   const steps = entries.filter(
     ({ change }) => 'changeId' in change && change.changeId === marked.id,
   );
   const last = steps.at(-1) ?? marked;
   const isNear = peopleOfChange(marked.change).every((id) => reaches(id));
-  return isOwner || (isNear && marked.email === email && last.email === email);
+  return isOwnerProfile(profile) || (isNear && marked.email === email && last.email === email);
 }
 
 function historyFor(
   entries: ReadonlyArray<TreeEntry>,
   administrator: Administrator,
 ): ReadonlyArray<TreeEntry> {
-  const { email, isOwner } = administrator;
-  if (isOwner) {
+  const { email, permissions, profile } = administrator;
+  if (isOwnerProfile(profile)) {
     return entries;
+  } else if (!permissions.canSeeHistory) {
+    return [];
   }
   const shownIds = new Set(
     entries.flatMap((entry) => (reachesEntry(administrator, entry) ? [entry.id] : [])),
@@ -171,7 +174,8 @@ function requireReach(
 ): void {
   const isNear =
     peopleOfChange(change).every((personId) => administrator.reaches(personId)) &&
-    (suggestion == null || reachesSuggestion(administrator, suggestion));
+    (suggestion == null ||
+      (administrator.permissions.canReview && reachesSuggestion(administrator, suggestion)));
   if (!isNear) {
     throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.otherBranch);
   }

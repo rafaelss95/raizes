@@ -482,7 +482,9 @@ The owner opens the menu of the page and chooses the access item to add or remov
 
 The window opens on the list. `?access=new` shows the form for a new e-mail, and `?access=<id>` shows one person, where the id is the start of the digest of the e-mail, so the address never holds an e-mail. The person of an administrator is chosen once, and the Worker refuses to link it to another e-mail.
 
-Each e-mail enters as family or as a guest. An administrator is always family, and so is an entry without a `kind`. A guest entry may hold `expiresAt`, and the Worker refuses the guest from that instant on. A guest entry with an end that cannot be read is refused too, and so is an entry that is not a JSON object.
+Each e-mail has one access profile, `AccessProfile` in `source/infrastructure/access-profile.ts`: guest, family, administrator, or owner. The owner comes only from `ACCESS_ADMINISTRATORS`.
+
+The entry of any other e-mail in Workers KV holds its `profile`. An older entry holds it in `kind`, and one with neither is family. A guest entry may hold `expiresAt`, and the Worker refuses the guest from that instant on. A guest entry with an end that cannot be read is refused too, and so is an entry that is not a JSON object.
 
 A new invitation lasts 1, 3, or 7 days, and the Worker refuses a longer one or one without an end. An older entry keeps its term until an administrator changes it.
 
@@ -510,18 +512,23 @@ An open page calls `GET /api/access` when it opens and every five minutes while 
 
 The Worker keeps one record for each e-mail in Workers KV (`access-visit:`), with the last visit, the sign-in, and the end of the token. There is no history, and no record of what the person opened. A new visit replaces the record at most once every four minutes, so the free plan has room for it. Someone is online when the last visit is less than ten minutes old, and an invitation counts as accepted from the first visit. The record goes away with the access.
 
-### Administrators
+### Access profiles
 
-Only the owner gives and takes the role of administrator, in the access window. The Worker keeps it in Workers KV (`access-administrator:<email>`), and only for a family e-mail linked to a person. It goes away with the link or the family access.
+A permission belongs to a profile, never to a person. `source/infrastructure/profile-permissions.ts` holds what each profile starts with, and the owner changes the family and administrator profiles in the access window. The choices live in Workers KV (`access-profiles`) and reach everyone with the profile in about a minute. The Worker checks each permission again in every request.
 
-| What                                       | Owner | Administrator                | Family             |
-| ------------------------------------------ | ----- | ---------------------------- | ------------------ |
-| Edit records, answer suggestions and finds | All   | Own branches                 | No                 |
-| See the history of the tree                | All   | Own branches                 | No                 |
-| Undo a change                              | All   | Only their own               | No                 |
-| Hear news, in the bell and by e-mail       | All   | Own branches                 | Own branches       |
-| Open a reserved document                   | All   | When the document cites them | When it cites them |
-| Access, levels, deletion of suggestions    | All   | No                           | No                 |
+| What                                         | Owner | Administrator, at the start       | Family, at the start |
+| -------------------------------------------- | ----- | --------------------------------- | -------------------- |
+| `canSend`: send suggestions                  | Yes   | Yes                               | Yes                  |
+| `canEdit`: edit records, undo own changes    | All   | Own branches                      | No                   |
+| `canReview`: answer suggestions and finds    | All   | Own branches                      | No                   |
+| `canSeeHistory`: see the history of the tree | All   | Own branches                      | No                   |
+| `reservedReach`: open reserved documents     | All   | Own branches, and what cites them | Only what cites them |
+
+`canReview` needs `canEdit`, because an approval edits the tree. The owner can do everything, and a guest nothing beyond the page of the guests, so neither can change. Only the owner reaches the accesses, the levels, who is online, and the deletion of suggestions. An administrator needs a linked person, because the person gives the branches.
+
+The owner can see the site as a profile before saving it. The preview changes only the page: the requests still go out as the owner, so the lists of suggestions and of history show everything.
+
+Each change in the accesses leaves one record in Workers KV (`access-log:`), with who made it, when, and what changed. The record is in the metadata of the key. Only the owner sees them, the last 100.
 
 The branches of a person come from the blood. Who only married into the family has the branches of the partner, or of the children. The login decides, never the person that the page is seen as.
 
@@ -529,7 +536,9 @@ The branches of a person come from the blood. Who only married into the family h
 
 A document whose owner is alive starts reserved, and `isReserved` in the data says otherwise. The owner changes the level in the document itself, and `document-levels` in Workers KV keeps the choice.
 
-The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner and to the people cited in the document. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book and the export leave locked documents out.
+The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner, to the people cited in the document, and to whoever the access profile allows.
+
+A document is of a branch when one of its owners is, or, without owners, when everyone cited is. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book and the export leave locked documents out.
 
 `access-rules.json`, `document-texts/`, `email-news.json`, and `site-version.txt` hold what the Worker needs for these decisions, and it answers 404 to anyone who asks for them.
 

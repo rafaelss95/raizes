@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
-import { setAdministratorRole } from '#source/client/access/admin-badge';
+import { setAccessRole } from '#source/client/access/access-role';
 import { openedWindow, watchWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { startCorrection } from '#source/client/corrections/correction';
@@ -17,10 +17,12 @@ import { formCopy } from '#source/client/texts/forms-texts';
 import { statusText } from '#source/client/texts/suggestions-texts';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
 import { copy } from '#source/copy';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { SuggestionKind, SuggestionStatus } from '#source/infrastructure/wire-format';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { controlOf, controlsMatching } from '#tests/client/controls/fakes/controls-page';
 import { press, showTreePage, treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
+import { roleAs } from '#tests/support/access-role';
 import { memoryStore } from '#tests/support/memory-store';
 import { sceneFamily } from '#tests/support/scene-family';
 import {
@@ -63,7 +65,7 @@ function start(email: string, store: MemoryStore): void {
   showTreePage(email, store);
   setBuiltFamily(sceneFamily, { entries: [], failure: null });
   const isOwner = email === ADMINISTRATOR_EMAIL;
-  setAdministratorRole({ isAdministrator: isOwner, isOwner, isSole: true });
+  setAccessRole(roleAs(isOwner ? AccessProfile.OWNER : AccessProfile.FAMILY));
   registerPageActions({ openDocument });
   startDiscardConfirmation();
   startSuggestions();

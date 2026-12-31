@@ -1,7 +1,7 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { FamilyUpdate } from '#source/client/family/family-types';
 import type { ServerNotification } from '#source/client/notifications/notifications-client';
-import { isOwner } from '#source/client/access/admin-badge';
+import { currentProfile } from '#source/client/access/access-role';
 import { WindowName } from '#source/client/app/open-windows';
 import { currentViewerId } from '#source/client/app/viewer';
 import { family } from '#source/client/family/family-store';
@@ -16,6 +16,7 @@ import {
 import { screenText } from '#source/client/texts/failures-texts';
 import { notificationTitle } from '#source/client/texts/notifications-texts';
 import { TREE_CHANGE_UPDATE_PREFIX } from '#source/client/tree-changes/changed-family';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 import { NotificationKind } from '#source/infrastructure/wire-format';
 
 const DETAIL_SEPARATOR = ': ';
@@ -137,7 +138,11 @@ function isRead(id: string): boolean {
 }
 
 function isHeardChange({ id, subject }: FamilyUpdate, viewerId: string | null): boolean {
-  if (!id.startsWith(TREE_CHANGE_UPDATE_PREFIX) || isOwner() || subject == null) {
+  if (
+    !id.startsWith(TREE_CHANGE_UPDATE_PREFIX) ||
+    isOwnerProfile(currentProfile()) ||
+    subject == null
+  ) {
     return true;
   }
   const own = new Set(viewerId == null ? [] : scopeOf(viewerId));

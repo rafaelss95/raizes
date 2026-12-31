@@ -1,16 +1,25 @@
+import type { CitedPeople, ReservedReader } from '#source/client/family/locked-document';
 import type { DocumentRule } from '#source/infrastructure/access-rules';
 import type { Environment } from '#source/infrastructure/cloudflare';
+import { opensReserved } from '#source/client/family/locked-document';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { accessRules, builtText, documentTextsFile } from '#source/infrastructure/access-rules';
+import { branchReach } from '#source/infrastructure/branch-reach';
 import { documentFileOf } from '#source/infrastructure/document-file';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
 import { isOwner } from '#source/infrastructure/owners';
+import { ReservedReach } from '#source/infrastructure/profile-permissions';
 import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
-import { KeyPrefix } from '#source/infrastructure/wire-format';
+import {
+  accessProfiles,
+  administratorPersonIds,
+  linkedPersonId,
+  permissionsOf,
+} from '#source/infrastructure/stored-profiles';
 
 const DOCUMENT_LEVELS_KEY = 'document-levels';
 
@@ -51,12 +60,16 @@ export async function isDocumentFileOpen(
 }
 
 export async function listDocuments(environment: Environment, email: string): Promise<Response> {
-  const documents = await documentsFor(environment, email);
+  const [documents, readers] = await Promise.all([
+    documentsFor(environment, email),
+    isOwner(environment, email) ? familyReaders(environment) : {},
+  ]);
   const opened = documents.filter(({ isBuiltLocked, isLocked }) => isBuiltLocked && !isLocked);
   const texts = await Promise.all(opened.map(({ id }) => documentTexts(environment, id)));
   return successResponse({
     documents: texts.map(({ open }) => parsedJson(open)),
     lockedIds: documents.flatMap(({ id, isLocked }) => (isLocked ? [id] : [])),
+    ...readers,
     reservedIds: documents.flatMap(({ id, isReserved }) => (isReserved ? [id] : [])),
   });
 }
@@ -103,24 +116,51 @@ async function documentsFor(
   environment: Environment,
   email: string,
 ): Promise<ReadonlyArray<ShownDocument>> {
-  const [{ documents }, levels, personId] = await Promise.all([
+  const [{ documents }, levels, reader] = await Promise.all([
     accessRules(environment),
     chosenLevels(environment),
-    environment.SUGESTOES.get(`${KeyPrefix.ACCESS_PERSON}${email}`),
+    readerFor(environment, email),
   ]);
-  const canOpenAll = isOwner(environment, email);
   return documents.map((document) => {
     const isReserved = levels.get(document.id) ?? document.isReserved;
-    const isCited = personId != null && document.people.includes(personId);
     const { files, id, isReserved: isBuiltLocked } = document;
     return {
       files,
       id,
       isBuiltLocked,
-      isLocked: isReserved && !canOpenAll && !isCited,
+      isLocked: isReserved && !opensReserved(document, reader),
       isReserved,
     };
   });
+}
+
+async function familyReaders(environment: Environment): Promise<FamilyReaders> {
+  const [administratorIds, { administrator, family }] = await Promise.all([
+    administratorPersonIds(environment),
+    accessProfiles(environment),
+  ]);
+  return {
+    administratorIds,
+    administratorReach: administrator.reservedReach,
+    familyReach: family.reservedReach,
+  };
+}
+
+async function readerFor(environment: Environment, email: string): Promise<ReservedReader> {
+  const [personId, { reservedReach: reach }] = await Promise.all([
+    linkedPersonId(environment, email),
+    permissionsOf(environment, email),
+  ]);
+  switch (reach) {
+    case ReservedReach.ALL:
+      return { isNear: () => true, personId, reach };
+    case ReservedReach.BRANCH: {
+      const { isNear } = await branchReach(environment, email);
+      return { isNear, personId, reach };
+    }
+    case ReservedReach.CITED:
+      return { isNear: () => false, personId, reach };
+  }
 }
 
 async function documentTexts(environment: Environment, id: string): Promise<DocumentTexts> {
@@ -135,6 +175,14 @@ async function documentTexts(environment: Environment, id: string): Promise<Docu
 
 export type DocumentTexts = { locked: string; open: string };
 
+type FamilyReaders = {
+  administratorIds: ReadonlyArray<string>;
+  administratorReach: ReservedReach;
+  familyReach: ReservedReach;
+};
+
 type LockState = { isBuiltLocked: boolean; isLocked: boolean };
 
-type ShownDocument = LockState & Omit<DocumentRule, 'people'>;
+type SentField = Exclude<keyof DocumentRule, keyof CitedPeople>;
+
+type ShownDocument = LockState & Pick<DocumentRule, SentField>;

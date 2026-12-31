@@ -1,5 +1,5 @@
 import type { Environment } from '#source/infrastructure/cloudflare';
-import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
+import { isRecord, parsedJson, textsOf, valueAt } from '#source/infrastructure/json-values';
 
 export const ACCESS_RULES_FILE = 'access-rules.json';
 export const CALENDAR_FAMILY_FILE = 'calendar-family.json';
@@ -69,6 +69,7 @@ function documentRule(entry: unknown): DocumentRule {
     files: textsOf(valueAt(entry, 'files')),
     id: String(valueAt(entry, 'id')),
     isReserved: valueAt(entry, 'isReserved') !== false,
+    ownerIds: textsOf(valueAt(entry, 'ownerIds')),
     people: textsOf(valueAt(entry, 'people')),
   };
 }
@@ -85,12 +86,6 @@ function textListsAt(value: unknown, key: string): ReadonlyMap<string, ReadonlyA
   );
 }
 
-function textsOf(list: unknown): ReadonlyArray<string> {
-  return (Array.isArray(list) ? (list as ReadonlyArray<unknown>) : []).filter(
-    (text) => typeof text === 'string',
-  );
-}
-
 export type AccessRules = {
   branchesByPerson: ReadonlyMap<string, ReadonlyArray<string>>;
   documents: ReadonlyArray<DocumentRule>;
@@ -102,6 +97,7 @@ export type DocumentRule = {
   files: ReadonlyArray<string>;
   id: string;
   isReserved: boolean;
+  ownerIds: ReadonlyArray<string>;
   people: ReadonlyArray<string>;
 };
 

@@ -5,6 +5,7 @@ import { textPartOrNull } from '#source/client/family/document-text';
 import { copy, hypothesisPersonText, messageTooLongText } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { requireRate } from '#source/infrastructure/access';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 import { reachesSuggestion } from '#source/infrastructure/administrators';
 import { attachmentIdsOf, attachmentsFrom } from '#source/infrastructure/attachments';
 import { HttpStatus } from '#source/infrastructure/http-status';
@@ -60,7 +61,7 @@ export async function deleteSuggestion(
   id: string,
   administrator: Administrator,
 ): Promise<Response> {
-  if (!administrator.isOwner) {
+  if (!isOwnerProfile(administrator.profile)) {
     throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.ownerOnly);
   }
   const { key, suggestion } = await foundSuggestion(environment, id);

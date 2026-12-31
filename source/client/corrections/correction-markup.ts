@@ -21,7 +21,7 @@ export function comparisonHtml(current: string, suggested: string): string {
 }
 
 export function correctionBodyHtml(correction: ShownCorrection): string {
-  const { current, isAdministrator, part, suggestion, text, title } = correction;
+  const { current, isDirect, part, suggestion, text, title } = correction;
   const field = `<label>${suggestion == null ? correctionTexts.written : correctionTexts.suggested}<textarea class="correction-message ui-textarea" data-element="correction-message" maxlength="${String(TEXT_LENGTH)}">${escapedHtml(text)}</textarea></label>`;
   const compared =
     suggestion == null
@@ -34,16 +34,16 @@ export function correctionBodyHtml(correction: ShownCorrection): string {
     `<p class="hint">${escapedHtml(title)}</p>`,
     compared,
     lineHintHtml(part) ?? '',
-    isAdministrator ? '' : senderHtml(),
+    isDirect ? '' : senderHtml(),
     suggestion?.hasSender === true ? note : '',
     '<div aria-live="polite" class="suggestion-message" data-element="correction-status" role="status"></div>',
     '</form>',
   ].join('');
 }
 
-export function correctionFootHtml(isAdministrator: boolean, hasSuggestion: boolean): string {
+export function correctionFootHtml(isDirect: boolean, hasSuggestion: boolean): string {
   const directText = hasSuggestion ? correctionTexts.approve : correctionTexts.save;
-  const text = isAdministrator ? directText : correctionTexts.send;
+  const text = isDirect ? directText : correctionTexts.send;
   return `<div class="sheet-foot"><button class="button primary" data-element="correction-send" form="correction-form" type="submit">${text}</button></div>`;
 }
 
@@ -71,7 +71,7 @@ function textHtml(title: string, part: ChangedPart, attribute = ''): string {
 
 export type ShownCorrection = {
   current: string;
-  isAdministrator: boolean;
+  isDirect: boolean;
   part: TextPart;
   suggestion: FamilySuggestion | null;
   text: string;

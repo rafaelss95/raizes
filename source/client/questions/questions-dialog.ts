@@ -2,7 +2,7 @@ import type { Find } from '#source/client/questions/finds-client';
 import type { QuestionSection } from '#source/client/questions/question-section';
 import type { Question } from '#source/client/questions/questions';
 import { loadRole } from '#source/client/access/access-client';
-import { isOwner } from '#source/client/access/admin-badge';
+import { currentProfile } from '#source/client/access/access-role';
 import { canEditPerson } from '#source/client/access/edit-right';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
@@ -32,14 +32,15 @@ import {
 } from '#source/client/questions/questions-markup';
 import { waitingFinds, waitingQuestions } from '#source/client/questions/waiting-finds';
 import { questionsTexts } from '#source/client/texts/questions-texts';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 const sheet = { element: 'questions-modal', name: WindowName.QUESTIONS };
 const screen: QuestionsScreen = {
   failure: null,
   files: [],
   finds: [],
-  isAdministrator: false,
   isBusy: false,
+  isReviewer: false,
   isRoleKnown: false,
   kind: null,
   openId: '',
@@ -50,10 +51,10 @@ function openQuestions(value = ''): void {
   screen.tab = QuestionTab.OPEN;
   screen.kind = kindFrom(value);
   showQuestion(value);
-  if (screen.isAdministrator) {
+  if (screen.isReviewer) {
     refreshFinds().catch(ignoreFailure);
   } else if (!screen.isRoleKnown && !isGuest()) {
-    loadAdministrator().catch(ignoreFailure);
+    loadReviewer().catch(ignoreFailure);
   }
 }
 
@@ -63,7 +64,7 @@ export function startQuestions(): void {
     failure: null,
     files: [],
     finds: [],
-    isAdministrator: false,
+    isReviewer: false,
     isRoleKnown: false,
   });
   registerPageActions({ openQuestions });
@@ -84,7 +85,7 @@ export function startQuestions(): void {
     }
   });
   if (!isGuest()) {
-    loadAdministrator().catch(ignoreFailure);
+    loadReviewer().catch(ignoreFailure);
   }
 }
 
@@ -147,13 +148,14 @@ function listBodyHtml(): string {
   }
 }
 
-async function loadAdministrator(): Promise<void> {
-  const { failure, isAdministrator } = await loadRole();
+async function loadReviewer(): Promise<void> {
+  const { failure, permissions } = await loadRole();
   if (failure != null) {
     return;
   }
-  Object.assign(screen, { isAdministrator, isRoleKnown: true });
-  if (isAdministrator) {
+  const { canReview: isReviewer } = permissions;
+  Object.assign(screen, { isReviewer, isRoleKnown: true });
+  if (isReviewer) {
     await refreshFinds();
   }
 }
@@ -280,8 +282,8 @@ function showQuestion(id: string): void {
 }
 
 function showPrivateParts(question: Question): void {
-  const { failure, finds, isAdministrator } = screen;
-  if (!isAdministrator || !canReachQuestion(question)) {
+  const { failure, finds, isReviewer } = screen;
+  if (!isReviewer || !canReachQuestion(question)) {
     footElement().replaceChildren();
     return;
   }
@@ -295,12 +297,15 @@ function showPrivateParts(question: Question): void {
 function canReachQuestion({ hypotheses, personId }: Question): boolean {
   const people =
     personId == null ? hypotheses.flatMap(({ personIds = [] }) => personIds) : [personId];
-  return isOwner() || (people.length > 0 && people.every((id) => canEditPerson(id)));
+  return (
+    isOwnerProfile(currentProfile()) ||
+    (people.length > 0 && people.every((id) => canEditPerson(id)))
+  );
 }
 
 function showTabs(): void {
-  const { isAdministrator, tab } = screen;
-  const tabs = isAdministrator
+  const { isReviewer, tab } = screen;
+  const tabs = isReviewer
     ? questionTabsHtml(tab, {
         [QuestionTab.OPEN]: questions().length,
         [QuestionTab.WAITING]: waitingQuestions(screen.finds).length,
@@ -321,8 +326,8 @@ type QuestionsScreen = {
   failure: string | null;
   files: ReadonlyArray<File>;
   finds: ReadonlyArray<Find>;
-  isAdministrator: boolean;
   isBusy: boolean;
+  isReviewer: boolean;
   isRoleKnown: boolean;
   kind: QuestionSection | null;
   openId: string;

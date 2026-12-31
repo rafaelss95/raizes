@@ -1,18 +1,20 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
-import { isOwner } from '#source/client/access/admin-badge';
+import type { ReservedReader } from '#source/client/family/locked-document';
+import { currentPreview, currentProfile } from '#source/client/access/access-role';
 import { viewState } from '#source/client/app/view-state';
 import { currentViewerId, isViewer } from '#source/client/app/viewer';
 import { family } from '#source/client/family/family-store';
-import { isCitedIn, lockedDocument } from '#source/client/family/locked-document';
+import { lockedDocument, opensReserved } from '#source/client/family/locked-document';
+import { readerOf } from '#source/client/scenes/documents/reserved-readers';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 export function isLockedOnlyForOther(document: FamilyDocument): boolean {
-  const { rootId } = viewState;
-  const isViewingAs = isOwner() && currentViewerId() != null && !isViewer(rootId);
+  const reader = otherReader();
   return (
-    isViewingAs &&
+    reader != null &&
     document.isLocked !== true &&
     document.isReserved === true &&
-    !isCitedIn(document, rootId)
+    !opensReserved(document, reader)
   );
 }
 
@@ -22,4 +24,15 @@ export function shownDocument(document: FamilyDocument): FamilyDocument {
 
 export function shownDocuments(): ReadonlyArray<FamilyDocument> {
   return family().documents.map((document) => shownDocument(document));
+}
+
+function otherReader(): ReservedReader | null {
+  const { rootId } = viewState;
+  const preview = currentPreview();
+  if (preview != null) {
+    return readerOf(preview.personId ?? rootId, preview.permissions.reservedReach);
+  }
+  const isViewingAs =
+    isOwnerProfile(currentProfile()) && currentViewerId() != null && !isViewer(rootId);
+  return isViewingAs ? readerOf(rootId) : null;
 }

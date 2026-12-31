@@ -50,6 +50,12 @@ function isControlCharacter(character: string): boolean {
   return codePoint < FIRST_PRINTABLE_CODE_POINT && !keptControlCharacters.has(character);
 }
 
+export function textsOf(list: unknown): ReadonlyArray<string> {
+  return (Array.isArray(list) ? (list as ReadonlyArray<unknown>) : []).filter(
+    (text) => typeof text === 'string',
+  );
+}
+
 function textOrNull(value: unknown): string | null {
   if (typeof value === 'string') {
     return value;
