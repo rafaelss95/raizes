@@ -1,4 +1,9 @@
-import type { DocumentsSource, Source, SourceSection } from '#source/client/archive/source-list';
+import type {
+  DocumentsSource,
+  Source,
+  SourceHit,
+  SourceSection,
+} from '#source/client/archive/source-list';
 import type { SourceItem, SourceLink } from '#source/client/family/family-types';
 import { SourceKind } from '#source/client/archive/source-list';
 import { escapedHtml } from '#source/client/page/dom';
@@ -9,13 +14,18 @@ import {
   thumbnailHtml,
 } from '#source/client/scenes/documents/document-cards';
 import { reservedBadgeHtml } from '#source/client/scenes/documents/lock-look';
+import { excerptHtml } from '#source/client/search/excerpt';
 import { documentCountText, archiveTexts, titleParts } from '#source/client/texts/archive-texts';
 
 const PAGE_HEIGHT_IN_PIXELS = 60;
+const SHOWN_EXCERPT_COUNT = 3;
 
 export function archiveHtml(sections: ReadonlyArray<SourceSection>): string {
   const html = sections.map(({ sources, title }) => {
-    const entries = sources.map((source) => `<div data-source>${sourceHtml(source)}</div>`);
+    const entries = sources.map(
+      (source) =>
+        `<div data-source>${sourceHtml(source)}<div class="source-excerpts" data-excerpts></div></div>`,
+    );
     return `<section><h3>${escapedHtml(title)}</h3><div class="links source-entries">${entries.join('')}</div></section>`;
   });
   const message = sections.length === 0 ? archiveTexts.nothingYet : archiveTexts.nothingFound;
@@ -26,6 +36,16 @@ export function archiveHtml(sections: ReadonlyArray<SourceSection>): string {
     ? `<p class="archive-introduction">${archiveTexts.introduction}</p>`
     : '';
   return `${introduction}${html.join('')}<p class="archive-empty" data-element="archive-empty">${message}</p>`;
+}
+
+export function excerptsHtml(hits: ReadonlyArray<SourceHit>): string {
+  return hits
+    .slice(0, SHOWN_EXCERPT_COUNT)
+    .map(
+      ({ hit, id }) =>
+        `<button class="source-excerpt" data-document="${id}" type="button">${excerptHtml(hit.text, hit.found)}</button>`,
+    )
+    .join('');
 }
 
 function documentSetHtml({ documents, main }: DocumentsSource): string {

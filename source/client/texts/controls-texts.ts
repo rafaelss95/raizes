@@ -4,8 +4,6 @@ import { listedText } from '#source/client/texts/stories-texts';
 
 export const controlsCopy = {
   allBranches: 'Todos',
-  emptySearch: 'Nenhuma pessoa encontrada',
-  emptySearchHint: 'Tente outro nome ou sobrenome.',
   filters: 'Filtros',
   nobodyFound: 'Nenhuma pessoa encontrada.',
   personSearch: 'Buscar pessoa',

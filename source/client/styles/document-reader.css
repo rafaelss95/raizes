@@ -174,6 +174,8 @@
 }
 
 .document-text {
+  --found-word-fill: var(--gold);
+  --found-word-ink: var(--pine);
   flex: 1;
   mask-image: linear-gradient(transparent, var(--black) 1.375rem, var(--black) calc(100% - 1.375rem), transparent);
   min-height: 0;

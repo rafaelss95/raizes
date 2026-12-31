@@ -29,6 +29,7 @@ export class FakeElement {
   readonly classList: FakeClassList;
   readonly dataset: Record<string, string> = {};
   readonly getAnimations = vi.fn<() => ReadonlyArray<object>>(() => []);
+  readonly scrollBy = vi.fn<() => void>();
   readonly scrollTo = vi.fn<() => void>();
   readonly style: Record<string, string> = {};
   readonly tag: string;

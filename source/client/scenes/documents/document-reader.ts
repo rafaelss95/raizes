@@ -17,6 +17,8 @@ import type {
 import type { LineBox } from '#source/client/scenes/documents/sheet-geometry';
 import type { SheetImage } from '#source/client/scenes/documents/sheet-pictures';
 import type { SlidingReading } from '#source/client/scenes/documents/sheet-slide';
+import type { FoundPlace } from '#source/client/search/document-hit';
+import { clamp } from '#source/client/motion/easing';
 import { isMotionReduced } from '#source/client/page/dom';
 import { fitToScreen } from '#source/client/scenes/camera/camera';
 import { advancedFlight } from '#source/client/scenes/camera/camera-flight';
@@ -45,6 +47,7 @@ import { drawSheetSlide } from '#source/client/scenes/documents/sheet-slide';
 const FLIGHT_IN_MILLISECONDS = 650;
 const LONGEST_FRAME_IN_MILLISECONDS = 50;
 const NAME_MARGIN_IN_PIXELS = 8;
+const NEAR_START_SHARE = 0.3;
 const PHONE_WIDTH_IN_PIXELS = 600;
 const SLIDE_IN_MILLISECONDS = 420;
 
@@ -211,6 +214,20 @@ export class DocumentReader {
     this.#wake();
   }
 
+  showLine({ lineIndex, passageIndex, share }: FoundPlace): void {
+    const passage = this.#familyDocument?.passages[passageIndex];
+    const line = passage?.lines[lineIndex];
+    if (this.#script == null || passage == null || line == null) {
+      return;
+    }
+    this.#elapsed = this.#script.total;
+    this.#flight = null;
+    this.#slide = null;
+    this.#restingPlace = { passageIndex, sheetIndex: passage.sheet };
+    this.#freeCamera = this.#lineView(passage, line.box, share);
+    this.#wake();
+  }
+
   skip(): void {
     const target = this.#script?.steps.at(-1)?.camera;
     if (this.#script != null && !this.isFinished) {
@@ -308,13 +325,14 @@ export class DocumentReader {
     }
   }
 
-  #lineView(passage: DocumentPassage, box: LineBox): Camera {
+  #lineView(passage: DocumentPassage, box: LineBox, share = NEAR_START_SHARE): Camera {
     const [startX, startTop, , endX, , endBottom] = box;
     const sheet = sheetAt(this.#familyDocument?.sheets ?? [], passage.sheet);
+    const shownShare = clamp(share, NEAR_START_SHARE, 1 - NEAR_START_SHARE);
     const isNarrow = this.#elements.canvas.clientWidth < PHONE_WIDTH_IN_PIXELS;
     return {
       width: (endX - startX) * (isNarrow ? 0.6 : 1.05),
-      x: onSheet(sheet, isNarrow ? startX + (endX - startX) * 0.3 : (startX + endX) / 2),
+      x: onSheet(sheet, isNarrow ? startX + (endX - startX) * shownShare : (startX + endX) / 2),
       y: (startTop + endBottom) / 2,
     };
   }

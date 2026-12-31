@@ -173,6 +173,7 @@ export const pageCopy = {
   saveBook: 'Baixar PDF',
   saveExport: 'Baixar arquivo',
   saveImage: 'Salvar imagem',
+  searchFamily: 'Buscar pessoa ou documento',
   searchHintClose: 'fechar',
   searchHintMove: 'escolher',
   searchHintOpen: 'abrir',

@@ -173,6 +173,18 @@ The views that draw the tree with cards or lines share these parts. None of them
 
 A guest receives no place of anyone alive, so no flag either.
 
+## Search
+
+One field finds people and documents, so nobody has to choose where to look. `source/client/controls/top-search.ts` lists the people, and `source/client/search` lists the documents, in a script that loads after the first screen.
+
+The search reads the transcription, then the text in the Portuguese of today, then the summary, then the title, and shows the first one that has the words.
+
+A word matches from its start, in any case and without accents. Words shorter than three letters do not count, and the others must be within twelve words of each other. `old-spelling.ts` brings the old spelling and the one of today to the same form, such as `baptismo` and `batismo`. A new rule goes there only when it does not join two words of today.
+
+A result opens the reader at the line it found, with the word marked in the text. When the summary has no link to a line, the reader shows the page of the document. The search of the archive uses the same texts.
+
+The search runs on the device, over the family that the server sent. A reserved document arrives without its texts, and the search skips it and leaves it out of the count, also under "Ver como". A guest finds only the documents that a guest receives.
+
 ## Marriages
 
 `relationships` of a person in `data/family.json` holds everyone the person had a relationship with, in order. The `kind` of each one is `companion`, `former-spouse`, or `spouse`. The data does not say who is the husband and who is the wife: the page picks the word from `sex` when it writes it, and the GEDCOM file does the same with `HUSB` and `WIFE`. Each one names the other person in one of two ways:

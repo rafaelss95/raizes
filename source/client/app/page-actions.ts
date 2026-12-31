@@ -41,7 +41,7 @@ export type PageActions = {
   openCorrection: (value: string, suggestion?: FamilySuggestion | null) => void;
   openDates: () => void;
   openDiscoveries: (tab?: string) => void;
-  openDocument: (id: string) => void;
+  openDocument: (id: string, searchText?: string) => void;
   openEdit: (personId: string, suggestion?: FamilySuggestion | null) => void;
   openExport: () => void;
   openHistory: () => void;
@@ -67,6 +67,7 @@ export type PageActions = {
   selectPerson: (id: string) => void;
   setRootPerson: (id: string) => void;
   setUpSender: (form: string) => void;
+  showFoundDocuments: (searchText: string, peopleCount: number) => void;
   showHint: () => void;
   showNotice: (text: string, undo?: NoticeUndo, undoLabel?: string) => void;
   showOpening: (onClose: () => void) => void;

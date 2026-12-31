@@ -9,6 +9,7 @@ import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { startControls } from '#source/client/controls/start-controls';
 import { setFamily } from '#source/client/family/family-store';
 import { startQuestions } from '#source/client/questions/questions-dialog';
+import { startSearchDocuments } from '#source/client/search/search-documents';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
 import { sampleHypotheses } from '#tests/support/sample-hypotheses';
@@ -54,6 +55,7 @@ export function startSampleControls({
   registerPageActions(actions);
   startControls();
   startQuestions();
+  startSearchDocuments();
   return actions;
 }
 

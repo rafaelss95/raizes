@@ -129,6 +129,22 @@ test('jumps to a line and skips the rest', async () => {
   expect(pageElement('document').classList.contains('finished')).toBe(false);
 });
 
+test.each([
+  { place: sheetPlaceText(2, 2), searchText: 'vigario' },
+  { place: sheetPlaceText(1, 2), searchText: 'gil' },
+  { place: sheetPlaceText(1, 2), searchText: 'text' },
+])('opens at the page of "$searchText"', async ({ place, searchText }) => {
+  showFakePage();
+  registerPageActions({ openPerson, selectPerson });
+  startDocuments();
+  pageAction('openDocument')('book', searchText);
+  await passTime(1000);
+  expect(pageElement('document-sheet-place').textContent).toBe(place);
+  expect(pageElement('document').classList.contains('finished')).toBe(true);
+  expect(pageElement('document-skip').textContent).toBe(documentTexts.readAgain);
+  expect(pageElement('document-text').scrollBy).toHaveBeenCalledOnce();
+});
+
 test('opens a person from the text', async () => {
   await openPage();
   pageElement('document-text').fire('click');

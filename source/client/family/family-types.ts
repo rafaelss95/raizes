@@ -144,6 +144,7 @@ export type FamilyDocument = {
   summaryLinks?: ReadonlyArray<SummaryLink>;
   thumbnail: string;
   title: string;
+  todayText?: TodayText;
   year: string;
 };
 
@@ -279,5 +280,17 @@ export type SourceItem = { detail?: string; text: string };
 export type SourceLink = { address: string; id: string; site: string; title: string };
 
 type SummaryLink = { firstLine: number; lastLine: number; passage: number; text: string };
+
+type TextPlace = { firstLine: number; lastLine: number; passage: number };
+
+type TodaySentence = { places: ReadonlyArray<TextPlace>; text: string };
+
+type TodayTerm = { meaning: string; term: string };
+
+type TodayText = {
+  isPartial?: true;
+  sentences: ReadonlyArray<TodaySentence>;
+  terms?: ReadonlyArray<TodayTerm>;
+};
 
 export type UpdateSubject = { id: string; kind: SubjectKind };

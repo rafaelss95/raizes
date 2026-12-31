@@ -2,7 +2,7 @@
   aria-modal="true"
   class="list-dialog search-modal suggestion-modal"
   data-element="search-modal"
-  data-page-aria-label="{page.searchPerson}"
+  data-page-aria-label="{page.searchFamily}"
   hidden
   role="dialog"
   tabindex="-1"
@@ -30,11 +30,11 @@
         autocomplete="off"
         data-element="search"
         data-page-enterkeyhint="go"
-        data-page-placeholder="{page.searchPerson}"
+        data-page-placeholder="{page.searchFamily}"
         role="combobox"
         type="search"
       />
-      <span hidden id="search-label">{page.searchPerson}</span>
+      <span hidden id="search-label">{page.searchFamily}</span>
       <button class="search-clear" data-element="search-clear" hidden type="button">
         {page.clearSearch}
       </button>
@@ -59,13 +59,20 @@
         </svg>
       </button>
     </div>
+    <div class="search-jumps" data-element="search-jumps" hidden>
+      <button class="search-jump" data-element="search-jump-people" type="button"></button>
+      <button class="search-jump" data-element="search-jump-documents" type="button"></button>
+    </div>
     <div
       class="search-results"
       data-element="search-results"
       data-page-aria-label="{page.searchResults}"
       id="search-results"
       role="listbox"
-    ></div>
+    >
+      <div data-element="search-people" role="presentation"></div>
+      <div class="search-documents" data-element="search-documents" role="presentation"></div>
+    </div>
     <div aria-hidden="true" class="search-foot">
       <span><kbd>{page.keyUp}</kbd><kbd>{page.keyDown}</kbd> {page.searchHintMove}</span>
       <span><kbd>{page.keyEnter}</kbd> {page.searchHintOpen}</span>

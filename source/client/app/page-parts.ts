@@ -20,6 +20,14 @@ const map: LazyPart = {
   },
   windowName: null,
 };
+const searchDocuments: LazyPart = {
+  actions: ['showFoundDocuments'],
+  load: async (): Promise<StartPart> => {
+    const { startSearchDocuments } = await import('#source/client/search/search-documents');
+    return startSearchDocuments;
+  },
+  windowName: null,
+};
 const windowParts = [
   {
     actions: ['openPeople'],
@@ -182,7 +190,7 @@ const windowParts = [
     windowName: WindowName.ACCESS,
   },
 ] as const satisfies ReadonlyArray<LazyPart>;
-export const pageParts = [contextMenu, map, ...windowParts] as const;
+export const pageParts = [searchDocuments, contextMenu, map, ...windowParts] as const;
 
 export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
   const names = new Set<WindowName>(windowNamesIn(new URLSearchParams(search)));
@@ -194,5 +202,5 @@ export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
 }
 
 export function guestParts(): ReadonlyArray<LazyPart> {
-  return [contextMenu, map, ...windowParts.filter(({ windowName }) => !isFamilyWindow(windowName))];
+  return pageParts.filter(({ windowName }) => windowName == null || !isFamilyWindow(windowName));
 }

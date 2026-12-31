@@ -89,7 +89,8 @@ export const SAMPLE_MARKUP = `
 <div data-element="search-modal" hidden>
   <input data-element="search"/><button data-element="search-clear" hidden></button>
   <button data-element="search-close" data-dismiss></button>
-  <div data-element="search-results"></div>
+  <div data-element="search-jumps" hidden><button data-element="search-jump-people"></button><button data-element="search-jump-documents"></button></div>
+  <div data-element="search-results"><div data-element="search-people"></div><div data-element="search-documents"></div></div>
 </div>
 <div data-element="document" hidden></div>
 <div data-element="dates-modal" hidden></div>
