@@ -4,10 +4,25 @@ const UNNAMED_KINSHIP_PATTERN = /^(?:Sem|Parente)/u;
 export const documentTexts = {
   clue: 'Pista',
   failure: 'Não consegui abrir a imagem. O texto está logo abaixo.',
+  openAsYourself: 'Abrir como você',
   opening: 'Abrindo o livro…',
   readAgain: 'Ler de novo',
+  reserved: 'Reservado',
   skip: 'Pular leitura',
   tryAgain: 'Tentar de novo',
+};
+export const documentLevelTexts = {
+  everyone: 'Toda a família',
+  everyoneNote: 'Qualquer pessoa da família abre este documento.',
+  failure: 'Não consegui mudar o nível agora. Tente de novo.',
+  legend: 'Quem pode abrir',
+  openToFamily: 'Aberto a toda a família. Vale em cerca de um minuto.',
+  reserved: 'Reservado',
+  reservedNote: 'Só você e as pessoas citadas no documento abrem. Os outros veem um cadeado.',
+  savedReserved: 'Documento reservado. Vale em cerca de um minuto.',
+};
+export const lockedTexts = {
+  note: 'Este documento é reservado. Só abre para as pessoas citadas nele e para o administrador principal.',
 };
 export const possessiveWords = { feminine: 'Sua', masculine: 'Seu', neutral: 'Seu(sua)' };
 export const possessivePlurals = { feminine: 'Suas', masculine: 'Seus' };
@@ -18,6 +33,14 @@ export function isNamedKinship(label: string): boolean {
 
 export function isSignature(line: string): boolean {
   return SIGNATURE_PATTERN.test(line);
+}
+
+export function lockedAsText(name: string): string {
+  return `É assim que ${name} vê este documento: fechado. Para você, ele continua aberto.`;
+}
+
+export function reservedDocumentText(year: string): string {
+  return `Documento reservado, de ${year}`;
 }
 
 export function originalBookText(year: string): string {

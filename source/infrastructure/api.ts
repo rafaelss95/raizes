@@ -1,4 +1,5 @@
 import type { SignedVisitor } from '#source/infrastructure/access-token';
+import type { Administrator } from '#source/infrastructure/administrators';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
@@ -7,18 +8,25 @@ import {
   allowEmail,
   blockEmail,
   changeEmail,
-  isAccessAdministrator,
-  isSoleAdministrator,
   linkedPersonId,
   listAccessEmails,
 } from '#source/infrastructure/access-emails';
 import { AccessKind, isGuestKind } from '#source/infrastructure/access-kind';
-import { receiveAttachment, sendAttachment } from '#source/infrastructure/attachments';
+import {
+  administratorOf,
+  isBranchAdministrator,
+  isOwner,
+  isOwnerAlone,
+  ownerRights,
+} from '#source/infrastructure/administrators';
+import { receiveAttachment } from '#source/infrastructure/attachments';
+import { changeDocumentLevel, listDocuments } from '#source/infrastructure/documents';
 import {
   chooseEmailNews,
   sendTestEmail,
   showEmailNews,
 } from '#source/infrastructure/email-news/email-news-routes';
+import { listUpdates } from '#source/infrastructure/family-updates';
 import { guestSessionSeconds } from '#source/infrastructure/guest-session';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { decodedText } from '#source/infrastructure/json-values';
@@ -28,6 +36,7 @@ import { handlePersonPhotos } from '#source/infrastructure/person-photos';
 import { markAllNotifications, markNotification } from '#source/infrastructure/read-notifications';
 import { listResearch, receiveFind } from '#source/infrastructure/research';
 import { successResponse } from '#source/infrastructure/responses';
+import { sendReviewedFile } from '#source/infrastructure/reviewed-files';
 import {
   deleteSuggestion,
   listSuggestions,
@@ -44,6 +53,7 @@ import { recordVisit } from '#source/infrastructure/visits';
 import {
   ACCESS_PATH,
   ATTACHMENTS_PATH,
+  DOCUMENTS_PATH,
   EMAIL_NEWS_PATH,
   NOTIFICATIONS_PATH,
   OWN_SUGGESTIONS_PATH,
@@ -53,6 +63,7 @@ import {
   SUGGESTIONS_PATH,
   TREE_CHANGES_PATH,
   TREE_HISTORY_PATH,
+  UPDATES_PATH,
 } from '#source/infrastructure/wire-format';
 
 export const ACCESS_EMAILS_PATH = '/api/access-emails';
@@ -74,17 +85,15 @@ export async function handleApiRequest(
   if (isGuestKind(kind)) {
     return handleGuest(request, pathname, signedInAt);
   }
-  const isAdministrator = isAccessAdministrator(environment, email);
   switch (route) {
     case `GET ${ACCESS_PATH}`:
-      return successResponse({
-        canManageAccess: isAdministrator,
-        isSoleAdministrator: isSoleAdministrator(environment, email),
-        kind,
-        personId: await linkedPersonId(environment, email),
-      });
+      return showRole(environment, person);
+    case `GET ${DOCUMENTS_PATH}`:
+      return listDocuments(environment, email);
     case `GET ${TREE_CHANGES_PATH}`:
       return listTreeChanges(environment, email);
+    case `GET ${UPDATES_PATH}`:
+      return listUpdates(environment, email);
     case `POST ${ATTACHMENTS_PATH}`:
       return receiveAttachment(environment, request);
     case `POST ${SUGGESTIONS_PATH}`:
@@ -93,11 +102,27 @@ export async function handleApiRequest(
   return handleMember(environment, request, pathname, email);
 }
 
+async function administratorFor(
+  environment: Environment,
+  request: Request,
+  email: string,
+): Promise<Administrator> {
+  const administrator = await administratorOf(environment, email);
+  if (administrator?.isOwner === true) {
+    return administrator;
+  }
+  if (administrator == null || (await hasAdministratorToken(environment, request))) {
+    await requireAdministrator(environment, request);
+    return ownerRights(email);
+  }
+  return administrator;
+}
+
 function handleAccessEmails(
   environment: Environment,
   request: Request,
   pathname: string,
-  administrator: string,
+  owner: string,
 ): Promise<Response> {
   const listed = decodedText(pathname.slice(ACCESS_EMAILS_PATH.length + 1)) ?? '';
   switch (`${request.method} ${String(listed.length > 0)}`) {
@@ -106,9 +131,9 @@ function handleAccessEmails(
     case 'GET false':
       return listAccessEmails(environment);
     case 'PATCH true':
-      return changeEmail(environment, request, listed);
+      return changeEmail(environment, request, listed, owner);
     case 'POST false':
-      return allowEmail(environment, request, administrator);
+      return allowEmail(environment, request, owner);
   }
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
@@ -119,13 +144,14 @@ async function handleAdministration(
   pathname: string,
   email: string,
 ): Promise<Response> {
-  if (!isAccessAdministrator(environment, email)) {
-    await requireAdministrator(environment, request);
-    return handleReview(environment, request, pathname, email);
+  if (pathname.startsWith(ACCESS_EMAILS_PATH)) {
+    if (!isOwner(environment, email)) {
+      throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
+    }
+    return handleAccessEmails(environment, request, pathname, email);
   }
-  return pathname.startsWith(ACCESS_EMAILS_PATH)
-    ? handleAccessEmails(environment, request, pathname, email)
-    : handleReview(environment, request, pathname, email);
+  const administrator = await administratorFor(environment, request, email);
+  return handleReview(environment, request, pathname, administrator);
 }
 
 function handleEmailNews(
@@ -163,6 +189,10 @@ function handleMember(
   pathname: string,
   email: string,
 ): Promise<Response> {
+  if (request.method === 'PUT' && pathname.startsWith(`${DOCUMENTS_PATH}/`)) {
+    const id = pathname.slice(DOCUMENTS_PATH.length + 1);
+    return changeDocumentLevel(environment, request, id, email);
+  }
   if (pathname.startsWith(EMAIL_NEWS_PATH)) {
     return handleEmailNews(environment, request, pathname, email);
   }
@@ -189,8 +219,9 @@ async function handleNotifications(
       return listNotifications(
         environment,
         email,
-        isAccessAdministrator(environment, email) ||
-          (await hasAdministratorToken(environment, request)),
+        (await hasAdministratorToken(environment, request))
+          ? ownerRights(email)
+          : await administratorOf(environment, email),
       );
     case `POST ${READ_ALL_PATH}`:
       return markAllNotifications(environment, request, email);
@@ -219,45 +250,59 @@ function handleReview(
   environment: Environment,
   request: Request,
   pathname: string,
-  email: string,
+  administrator: Administrator,
 ): Promise<Response> {
   const [, path = pathname, id = ''] = RECORD_PATH_PATTERN.exec(pathname) ?? [];
   const route = `${request.method} ${path} ${String(id.length > 0)}`;
   switch (route) {
     case `DELETE ${SUGGESTIONS_PATH} true`:
-      return deleteSuggestion(environment, id);
+      return deleteSuggestion(environment, id, administrator);
     case `GET ${ATTACHMENTS_PATH} true`:
-      return sendAttachment(environment, id);
+      return sendReviewedFile(environment, id, administrator);
     case `GET ${RESEARCH_PATH} false`:
-      return listResearch(environment);
+      return listResearch(environment, administrator);
     case `GET ${SUGGESTIONS_PATH} false`:
-      return listSuggestions(environment, email);
+      return listSuggestions(environment, administrator);
     case `PATCH ${SUGGESTIONS_PATH} true`:
-      return reviewSuggestion(environment, request, id, email);
+      return reviewSuggestion(environment, request, id, administrator);
     case `POST ${RESEARCH_PATH} true`:
-      return receiveFind(environment, request, id, email);
+      return receiveFind(environment, request, id, administrator);
   }
-  return handleTree(environment, request, { email, id, route });
+  return handleTree(environment, request, { administrator, id, route });
 }
 
 function handleTree(
   environment: Environment,
   request: Request,
-  { email, id, route }: TreeRoute,
+  { administrator, id, route }: TreeRoute,
 ): Promise<Response> {
   switch (route) {
     case `GET ${TREE_HISTORY_PATH} false`:
-      return listTreeHistory(environment);
+      return listTreeHistory(environment, administrator);
     case `PATCH ${TREE_CHANGES_PATH} true`:
-      return markTreeChange(environment, request, id, email);
+      return markTreeChange(environment, request, id, administrator);
     case `POST ${TREE_CHANGES_PATH} false`:
-      return receiveTreeChange(environment, request, email);
+      return receiveTreeChange(environment, request, administrator);
   }
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
+}
+
+async function showRole(
+  environment: Environment,
+  { email, kind }: AllowedPerson,
+): Promise<Response> {
+  const canManageAccess = isOwner(environment, email);
+  return successResponse({
+    canManageAccess,
+    isAdministrator: canManageAccess || (await isBranchAdministrator(environment, email)),
+    isSoleAdministrator: canManageAccess && (await isOwnerAlone(environment)),
+    kind,
+    personId: await linkedPersonId(environment, email),
+  });
 }
 
 type AccessRole = { kind: AccessKind };
 
 export type AllowedPerson = AccessRole & SignedVisitor;
 
-type TreeRoute = { email: string; id: string; route: string };
+type TreeRoute = { administrator: Administrator; id: string; route: string };

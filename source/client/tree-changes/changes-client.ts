@@ -3,6 +3,7 @@ import type { JsonRecord } from '#source/infrastructure/json-values';
 import { callApi, jsonOptions, listAt } from '#source/client/app/api-client';
 import { isGuestPage } from '#source/client/app/guest-page';
 import { treeEntryOrNull } from '#source/client/tree-changes/read-change';
+import { isRecord } from '#source/infrastructure/json-values';
 import {
   TREE_CHANGES_PATH,
   TREE_HISTORY_PATH,
@@ -12,7 +13,9 @@ import {
 const START_WAIT_IN_MILLISECONDS = 4000;
 
 export function loadFamilyChanges(): Promise<LoadedEntries> {
-  return isGuestPage() ? Promise.resolve({ entries: [], failure: null }) : loadTreeChanges();
+  return isGuestPage()
+    ? Promise.resolve({ active: [], entries: [], failure: null })
+    : loadTreeChanges();
 }
 
 export function loadTreeChanges(): Promise<LoadedEntries> {
@@ -40,18 +43,26 @@ export function sendTreeChange({
 
 async function entriesFrom(path: string, options: RequestInit = {}): Promise<LoadedEntries> {
   const { body, failure } = await callApi(path, options);
-  return failure == null
-    ? {
-        entries: listAt(body, 'entries').flatMap((entry) => treeEntryOrNull(entry) ?? []),
-        failure: null,
-      }
-    : { entries: null, failure };
+  if (failure != null) {
+    return { active: null, entries: null, failure };
+  }
+  const entries = readEntries(body, 'entries');
+  const isSaved = isRecord(body) && 'active' in body;
+  return { active: isSaved ? readEntries(body, 'active') : entries, entries, failure };
 }
 
-type FailedEntries = { entries: null; failure: string };
+function readEntries(body: unknown, key: string): ReadonlyArray<TreeEntry> {
+  return listAt(body, key).flatMap((entry) => treeEntryOrNull(entry) ?? []);
+}
+
+type FailedEntries = { active: null; entries: null; failure: string };
 
 export type LoadedEntries = FailedEntries | ReadEntries;
 
-type ReadEntries = { entries: ReadonlyArray<TreeEntry>; failure: null };
+type ReadEntries = {
+  active: ReadonlyArray<TreeEntry>;
+  entries: ReadonlyArray<TreeEntry>;
+  failure: null;
+};
 
 export type SentChange = { change: TreeChange; id: string; message: string; suggestionId: string };

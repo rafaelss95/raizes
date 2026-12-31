@@ -211,7 +211,7 @@ test('offers to load again after a failure', async () => {
 test('shows a known administrator the received title while the answer is on the way', async () => {
   const store = await storeWithSuggestion();
   await openAs(ADMINISTRATOR_EMAIL, store);
-  setAdministratorRole({ isAdministrator: false, isSole: false });
+  setAdministratorRole({ isAdministrator: false, isOwner: false, isSole: false });
   storeText(StorageKey.ADMINISTRATOR, 'true');
   pageAction('openSuggestions')('');
   expect(controlOf('suggestions-head').textContent).toBe(suggestionsTexts.received);
@@ -236,6 +236,7 @@ test('shows the files that came with a suggestion', async () => {
   const store = await storeWithSuggestion();
   const answer = {
     canManageAccess: true,
+    isAdministrator: true,
     ok: true,
     sugestoes: [
       {

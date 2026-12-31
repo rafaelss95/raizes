@@ -8,7 +8,7 @@ import {
 } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ViewId, viewState } from '#source/client/app/view-state';
-import { family } from '#source/client/family/family-store';
+import { family, personOf } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { addCameraGestures } from '#source/client/scenes/camera/camera-gestures';
 import {
@@ -19,6 +19,10 @@ import {
   isShown,
   returnFocus,
 } from '#source/client/scenes/camera/dialog-motion';
+import {
+  showDocumentLevel,
+  startDocumentLevel,
+} from '#source/client/scenes/documents/document-level';
 import {
   documentElements,
   linePlaceOf,
@@ -31,7 +35,11 @@ import {
   waitForPicture,
 } from '#source/client/scenes/documents/picture-state';
 import { loadedPictures } from '#source/client/scenes/documents/sheet-pictures';
-import { documentTexts } from '#source/client/texts/documents-texts';
+import {
+  isLockedOnlyForOther,
+  shownDocument,
+} from '#source/client/scenes/documents/shown-documents';
+import { documentTexts, lockedAsText, lockedTexts } from '#source/client/texts/documents-texts';
 
 export function startDocuments(): void {
   const elements = documentElements();
@@ -54,6 +62,7 @@ export function startDocuments(): void {
     open,
   });
   listenToViewer(dialog, open);
+  startDocumentLevel();
 }
 
 function closeDocument(dialog: DocumentDialog): void {
@@ -109,7 +118,9 @@ function listenToViewer(dialog: DocumentDialog, open: (id: string) => void): voi
     closeDocument(dialog);
   });
   skip.addEventListener('click', () => {
-    if (!reader.isReady && reader.familyDocument != null) {
+    if (reader.familyDocument?.isLocked === true) {
+      openAsYourself(dialog, reader.familyDocument.id);
+    } else if (!reader.isReady && reader.familyDocument != null) {
       open(reader.familyDocument.id);
     } else if (reader.isFinished) {
       reader.readAgain();
@@ -139,17 +150,28 @@ function listenToViewer(dialog: DocumentDialog, open: (id: string) => void): voi
   );
 }
 
-async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
-  const { documents } = family();
-  const familyDocument = documents.find((candidate) => candidate.id === id);
-  if (familyDocument == null) {
+function openAsYourself(dialog: DocumentDialog, id: string): void {
+  openDocument(dialog, id, true).catch(() => {
+    showFailure(dialog.elements);
+  });
+}
+
+async function openDocument(
+  dialog: DocumentDialog,
+  id: string,
+  isAsYourself = false,
+): Promise<void> {
+  const written = family().documents.find((candidate) => candidate.id === id);
+  if (written == null) {
     return;
   }
+  const familyDocument = isAsYourself ? written : shownDocument(written);
   const { elements, reader } = dialog;
   const { sheets, skip, status, text, viewer } = elements;
   const openingNumber = dialog.openingNumber + 1;
   Object.assign(dialog, { focusBefore: focusedElement(), openingNumber });
   writeDocument(familyDocument);
+  showDocumentLevel(familyDocument);
   viewer.classList.remove('finished');
   skip.textContent = documentTexts.skip;
   status.textContent = documentTexts.opening;
@@ -161,6 +183,12 @@ async function openDocument(dialog: DocumentDialog, id: string): Promise<void> {
   text.scrollTop = 0;
   reader.open(familyDocument);
   fadeIn(viewer, 320);
+  viewer.classList.toggle('locked', familyDocument.isLocked === true);
+  skip.hidden = familyDocument.isLocked === true && !isLockedOnlyForOther(written);
+  if (familyDocument.isLocked === true) {
+    showLocked(elements, isLockedOnlyForOther(written));
+    return;
+  }
   const images = await loadedPictures(familyDocument.sheets);
   if (reader.familyDocument == null || dialog.openingNumber !== openingNumber) {
     return;
@@ -179,6 +207,16 @@ function showFailure({ skip, status, viewer }: DocumentElements): void {
   Object.assign(skip, { textContent: documentTexts.tryAgain });
   viewer.classList.add('finished');
   setPictureState(viewer, PictureState.BROKEN);
+}
+
+function showLocked({ skip, status, viewer }: DocumentElements, isForOther: boolean): void {
+  const { name } = personOf(viewState.rootId);
+  elementOf('locked-note', HTMLElement).textContent = isForOther
+    ? lockedAsText(name)
+    : lockedTexts.note;
+  Object.assign(skip, { textContent: documentTexts.openAsYourself });
+  Object.assign(status, { textContent: '' });
+  setPictureState(viewer, PictureState.READY);
 }
 
 function showPerson(dialog: DocumentDialog, id: string): void {

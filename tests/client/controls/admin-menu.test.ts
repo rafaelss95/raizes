@@ -7,6 +7,7 @@ import { controlOf, controlsMatching } from '#tests/client/controls/fakes/contro
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
 const ITEM_COUNT = 3;
+const owner = { isAdministrator: true, isOwner: true };
 
 function adminGroups(): number {
   return controlsMatching('.admin-menu').length;
@@ -14,11 +15,11 @@ function adminGroups(): number {
 
 beforeEach(() => {
   startSampleControls();
-  setAdministratorRole({ isAdministrator: true, isSole: true });
+  setAdministratorRole({ isAdministrator: true, isOwner: true, isSole: true });
 });
 
 test('joins what only an administrator sees in one group, with a lock on each item', () => {
-  showAdminMenu(true);
+  showAdminMenu(owner);
   const [group] = controlsMatching('.admin-menu');
   expect(group?.getAttribute('aria-label')).toBe(adminBadgeTexts.soleAdministrator);
   expect(group?.querySelectorAll('.admin-badge')).toHaveLength(0);
@@ -30,9 +31,15 @@ test('joins what only an administrator sees in one group, with a lock on each it
   ]);
 });
 
+test('keeps the access to the system out of the menu of the other administrators', () => {
+  showAdminMenu({ isAdministrator: true, isOwner: false });
+  const items = controlsMatching('.admin-menu .menu-item');
+  expect(items.map(({ dataset }) => dataset.opens)).toStrictEqual(['suggestions', 'history']);
+});
+
 test('opens a window from the group', () => {
   const actions = startSampleControls();
-  showAdminMenu(true);
+  showAdminMenu(owner);
   controlOf('menu-button').click();
   controlsMatching('[data-opens="history"]').at(0)?.fire('click');
   expect(actions.openHistory).toHaveBeenCalledOnce();
@@ -40,13 +47,13 @@ test('opens a window from the group', () => {
 });
 
 test('gives no group to anyone else, who keeps the suggestions they sent', () => {
-  showAdminMenu(false);
+  showAdminMenu({ isAdministrator: false, isOwner: false });
   expect(adminGroups()).toBe(0);
   expect(controlOf('sent-suggestions').hidden).toBe(false);
 });
 
 test('moves the suggestions once, and hides the old item at once on the next visit', () => {
-  showAdminMenu(true);
+  showAdminMenu(owner);
   expect(controlOf('sent-suggestions').hidden).toBe(true);
   startSampleControls();
   storeText(StorageKey.ADMINISTRATOR, null);

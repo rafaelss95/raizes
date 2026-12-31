@@ -176,7 +176,7 @@ test('tells when a picture does not open and tries again', async () => {
   await openPage();
   expect(pageElement('document-status').textContent).toBe(documentTexts.failure);
   expect(pictureState()).toBe(PictureState.BROKEN);
-  expect(pageElement('document-title').children).toHaveLength(1);
+  expect(pageElement('document-title').textContent).toContain(documentTexts.clue);
   pageElement('document-skip').fire('click');
   expect(pageElement('document-status').textContent).toBe(documentTexts.opening);
   expect(pictureState()).toBe(PictureState.WAITING);

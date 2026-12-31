@@ -1,16 +1,19 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { FamilyUpdate } from '#source/client/family/family-types';
 import type { ServerNotification } from '#source/client/notifications/notifications-client';
+import { isOwner } from '#source/client/access/admin-badge';
 import { WindowName } from '#source/client/app/open-windows';
 import { currentViewerId } from '#source/client/app/viewer';
 import { family } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
+import { scopeOf } from '#source/client/family/person-scope';
 import {
   loadNotifications,
   saveAllRead,
   saveRead,
 } from '#source/client/notifications/notifications-client';
 import { notificationTitle } from '#source/client/texts/notifications-texts';
+import { TREE_CHANGE_UPDATE_PREFIX } from '#source/client/tree-changes/changed-family';
 
 const DETAIL_SEPARATOR = ': ';
 const RECENT_TIME_IN_MILLISECONDS = 90_000;
@@ -73,7 +76,8 @@ async function loadedFromServer(): Promise<boolean> {
 export function shownNotifications(): ReadonlyArray<ShownNotification> {
   const viewerId = currentViewerId();
   const updates = (family().updates ?? []).filter(
-    ({ authorId }) => authorId == null || authorId !== viewerId,
+    (update) =>
+      (update.authorId == null || update.authorId !== viewerId) && isHeardChange(update, viewerId),
   );
   return [
     updates.map((update) => fromUpdate(update)),
@@ -114,6 +118,14 @@ function isRead(id: string): boolean {
   return recent != null && Date.now() - recent.savedAt < RECENT_TIME_IN_MILLISECONDS
     ? recent.isRead
     : state.readIds.has(id);
+}
+
+function isHeardChange({ id, subject }: FamilyUpdate, viewerId: string | null): boolean {
+  if (!id.startsWith(TREE_CHANGE_UPDATE_PREFIX) || isOwner() || subject == null) {
+    return true;
+  }
+  const own = new Set(viewerId == null ? [] : scopeOf(viewerId));
+  return scopeOf(subject.id).some((branch) => own.has(branch));
 }
 
 function isLatest(id: string, { order }: Mark): boolean {

@@ -1,6 +1,7 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Person } from '#source/client/family/family-types';
 import { adminLockHtml } from '#source/client/access/admin-badge';
+import { showEditRight } from '#source/client/access/edit-right';
 import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
@@ -56,6 +57,7 @@ export function renderPanel(): void {
     panel.innerHTML = panelHtml(person);
     panel.setAttribute('aria-label', panelCopy.sheetOf(person.name));
     panel.hidden = false;
+    showEditRight(person.id);
   }
   updateAddress();
 }

@@ -30,6 +30,12 @@ export function historyRows(
   entries: ReadonlyArray<TreeEntry>,
   personId: string | null,
 ): ReadonlyArray<HistoryRow> {
+  const lastEmails = new Map(
+    inOrder(entries).map(({ change, email, id }) => [
+      isTreeChange(change) ? id : change.changeId,
+      email,
+    ]),
+  );
   const undone = undoneIds(entries);
   const rows: HistoryRow[] = [];
   let family = built;
@@ -40,7 +46,8 @@ export function historyRows(
     const entry: ActiveEntry = { ...author, change };
     const isUndone = undone.has(entry.id);
     if (personId == null || peopleOf(entry).includes(personId)) {
-      rows.push({ ...rowOf(built, family, entry), isUndone });
+      const isOwnStep = entry.email.length > 0 && lastEmails.get(entry.id) === entry.email;
+      rows.push({ ...rowOf(built, family, entry), isOwnStep, isUndone });
     }
     family = isUndone ? family : familyWithEntry(built, family, entry);
   }
@@ -141,7 +148,7 @@ export type HistoryLine = { after: string; before: string; label: string };
 
 export type HistoryRow = RowState & ShownRow;
 
-type RowState = { isUndone: boolean };
+type RowState = { isOwnStep: boolean; isUndone: boolean };
 
 type ShownRow = {
   authorName: string;

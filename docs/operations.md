@@ -69,29 +69,32 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `DELETE /api/person-photos/<id>`   | That person        | Removes the photo of a person                             |
 | `DELETE /api/sugestoes/<id>`       | Administrator      | Deletes a suggestion, its answers, and its files          |
 | `GET /api/anexos/<id>`             | Administrator      | Downloads a file sent with a suggestion                   |
+| `GET /api/documents`               | Family             | Sends the reserved documents that the visitor may open    |
 | `GET /api/email-news`              | Signed in          | Says whether the e-mail summary is available and on       |
 | `GET /api/notifications`           | Signed in          | Lists the notifications of the visitor and which are read |
 | `GET /api/own-suggestions`         | Signed in          | Lists what the visitor sent, with the answers             |
-| `GET /api/person-photos`           | Family             | Lists who has a photo, with the version of each one       |
 | `GET /api/person-photos/<id>`      | Family             | Sends the photo of a person                               |
+| `GET /api/person-photos`           | Family             | Lists who has a photo, with the version of each one       |
 | `GET /api/research`                | Administrator      | Lists what was found and waits for the tree               |
 | `GET /api/sugestoes`               | Administrator      | Lists the suggestions, the newest first                   |
 | `GET /api/tree-changes`            | Signed in          | Lists the changes that are in the tree                    |
 | `GET /api/tree-history`            | Administrator      | Lists every change, also the undone ones                  |
+| `GET /api/updates`                 | Family             | Lists the news about the branches of the visitor          |
 | `PATCH /api/sugestoes/<id>`        | Administrator      | Answers a suggestion, or asks who sent it                 |
 | `PATCH /api/tree-changes/<id>`     | Administrator      | Undoes a change, or puts it back                          |
 | `POST /api/anexos`                 | Signed in, limited | Stores a photo or a PDF of up to 10 MB                    |
+| `POST /api/email-news/test`        | Owner              | Sends a test of the summary to the owner                  |
 | `POST /api/email-news`             | Signed in          | Turns the e-mail summary of the visitor on or off         |
-| `POST /api/email-news/test`        | Administrator      | Sends a test of the summary to that administrator         |
-| `POST /api/notifications/read`     | Signed in          | Marks a notification as read or unread                    |
 | `POST /api/notifications/read-all` | Signed in          | Marks the listed notifications as read                    |
+| `POST /api/notifications/read`     | Signed in          | Marks a notification as read or unread                    |
 | `POST /api/own-suggestions/<id>`   | Signed in, limited | Replies to the question about a suggestion                |
 | `POST /api/research/<question>`    | Administrator      | Stores what was found for a question                      |
 | `POST /api/sugestoes`              | Signed in, limited | Stores a suggestion, at most 10 in ten minutes            |
 | `POST /api/tree-changes`           | Administrator      | Changes the tree, also from an approved suggestion        |
+| `PUT /api/documents/<id>`          | Owner              | Reserves a document, or opens it to the family            |
 | `PUT /api/person-photos/<id>`      | That person        | Stores the photo of a person, at most 40 in ten minutes   |
 
-An administrator is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
+The owner is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
 
 ## Suggestions and notifications
 
@@ -134,7 +137,7 @@ The summary is off until both of these are set in Cloudflare, and then a row app
 
 The site has no domain of its own, and Cloudflare sends e-mail only from a domain of the account. So the Worker signs in to `smtp.gmail.com` on port 465 and sends one letter to each person. An app password opens the whole mailbox, so use an account made only for this. Google cancels the app password when the password of the account changes. To turn the summary off for everyone, delete the secret.
 
-In that row, each person turns their own summary on or off, and every letter links to it. An administrator can also send a test to their own address, which nobody else receives and which counts as told to nobody.
+In that row, each person turns their own summary on or off, and every letter links to it. The owner can also send a test to their own address, which nobody else receives and which counts as told to nobody.
 
 A letter leaves the protection of the sign-in, so it says little:
 
@@ -344,15 +347,15 @@ The page takes an unknown name or value out of the address without a new entry i
 
 The Worker answers nothing, not even a picture, before it checks two things: the token that Cloudflare Access sends with each request, and whether the e-mail in that token may enter. These variables of the Worker, set in Cloudflare, turn it on:
 
-| Variable                | Value                                                                 |
-| ----------------------- | --------------------------------------------------------------------- |
-| `ACCESS_ADMINISTRATORS` | The e-mail of each person who manages the access, separated by commas |
-| `ACCESS_AUDIENCE`       | The AUD tag of the Access application that covers the Worker          |
-| `ACCESS_TEAM_DOMAIN`    | The team domain, with `https://`                                      |
+| Variable                | Value                                                        |
+| ----------------------- | ------------------------------------------------------------ |
+| `ACCESS_ADMINISTRATORS` | The e-mail of each owner of the site, separated by commas    |
+| `ACCESS_AUDIENCE`       | The AUD tag of the Access application that covers the Worker |
+| `ACCESS_TEAM_DOMAIN`    | The team domain, with `https://`                             |
 
-Without `ACCESS_AUDIENCE` or `ACCESS_TEAM_DOMAIN` the site stays closed to everyone. With an empty list, only the administrators enter. `keep_vars` in `wrangler.json` keeps the variables on every deploy.
+Without `ACCESS_AUDIENCE` or `ACCESS_TEAM_DOMAIN` the site stays closed to everyone. With an empty list, only the owner enters. `keep_vars` in `wrangler.json` keeps the variables on every deploy.
 
-An administrator opens the menu of the page and chooses the access item to add or remove an e-mail, or to link an e-mail to a person of the tree. The list and the links live in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location.
+The owner opens the menu of the page and chooses the access item to add or remove an e-mail, or to link an e-mail to a person of the tree. The list and the links live in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location.
 
 The window opens on the list. `?access=new` shows the form for a new e-mail, and `?access=<id>` shows one person, where the id is the start of the digest of the e-mail, so the address never holds an e-mail. The person of an administrator is chosen once, and the Worker refuses to link it to another e-mail.
 
@@ -378,11 +381,38 @@ A refusal empties that copy with `Clear-Site-Data`, so a device that lost its ac
 
 ### Who is online
 
-The list shows an administrator whether each invitation was accepted, when it ends, when the session ends, and who is online. Nobody else receives these facts: the Worker refuses the list to the family and to guests. Every administrator in `ACCESS_ADMINISTRATORS` sees them.
+The list shows the owner whether each invitation was accepted, when it ends, when the session ends, and who is online. Nobody else receives these facts: the Worker refuses the list to everyone else.
 
 An open page calls `GET /api/access` when it opens and every five minutes while it is on the screen.
 
 The Worker keeps one record for each e-mail in Workers KV (`access-visit:`), with the last visit, the sign-in, and the end of the token. There is no history, and no record of what the person opened. A new visit replaces the record at most once every four minutes, so the free plan has room for it. Someone is online when the last visit is less than ten minutes old, and an invitation counts as accepted from the first visit. The record goes away with the access.
+
+### Administrators
+
+Only the owner gives and takes the role of administrator, in the access window. The Worker keeps it in Workers KV (`access-administrator:<email>`), and only for a family e-mail linked to a person. It goes away with the link or the family access.
+
+| What                                       | Owner | Administrator                | Family             |
+| ------------------------------------------ | ----- | ---------------------------- | ------------------ |
+| Edit records, answer suggestions and finds | All   | Own branches                 | No                 |
+| See the history of the tree                | All   | Own branches                 | No                 |
+| Undo a change                              | All   | Only their own               | No                 |
+| Hear news, in the bell and by e-mail       | All   | Own branches                 | Own branches       |
+| Open a reserved document                   | All   | When the document cites them | When it cites them |
+| Access, levels, deletion of suggestions    | All   | No                           | No                 |
+
+The branches of a person come from the blood. Who only married into the family has the branches of the partner, or of the children. The login decides, never the person that the page is seen as.
+
+### Reserved documents
+
+A document whose owner is alive starts reserved, and `isReserved` in the data says otherwise. The owner changes the level in the document itself, and `document-levels` in Workers KV keeps the choice.
+
+The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner and to the people cited in the document. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book and the export leave locked documents out.
+
+`access-rules.json`, `document-texts/`, and `email-news.json` hold what the Worker needs for these decisions, and it answers 404 to anyone who asks for them.
+
+### News by branch
+
+The page no longer carries the `updates` of the data. The Worker sends each person the ones about their branches, and about a reserved document only to who may open it. An update without a `subject` goes to everyone, so give one to every update about a person or a document. The page itself hides the notice of a change made in the page for another branch, because the tree needs that change anyway.
 
 ### What only an administrator sees
 

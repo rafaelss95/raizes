@@ -1,5 +1,6 @@
 import type { SampledBook } from '#source/client/scenes/book/book-pages';
-import { family, personOf } from '#source/client/family/family-store';
+import { personOf } from '#source/client/family/family-store';
+import { readableDocuments } from '#source/client/family/readable-documents';
 import { bookPeople } from '#source/client/scenes/book/book-content';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import { bookTexts, sampleTexts } from '#source/client/texts/book-texts';
@@ -50,7 +51,7 @@ export function samplePageNumber({ name, part }: Sample, book: SampledBook): num
 }
 
 function firstSheetCount(): number {
-  const [first] = family().documents;
+  const [first] = readableDocuments();
   return first?.sheets.length ?? 0;
 }
 

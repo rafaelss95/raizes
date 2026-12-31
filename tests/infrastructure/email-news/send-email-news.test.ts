@@ -15,6 +15,7 @@ import {
   restartMailServer,
 } from '#tests/support/mail-server';
 import { memoryStore } from '#tests/support/memory-store';
+import { siteAssets } from '#tests/support/site-assets';
 import { birthEdit, entryOf } from '#tests/support/tree-entries';
 import {
   ADMINISTRATOR_EMAIL,
@@ -148,7 +149,9 @@ test('counts a change made in the page, except for who made it', async () => {
   const createdAt = new Date().toISOString();
   const entry = entryOf(1, birthEdit, { createdAt, email: ADMINISTRATOR_EMAIL });
   store.entries.set('tree-changes', { text: JSON.stringify({ entries: [entry] }) });
-  await sendEmailNews(mailEnvironment(store, RELATIVE_EMAIL, []));
+  store.entries.set(`acesso-pessoa:${RELATIVE_EMAIL}`, { text: 'father' });
+  const environment = { ...mailEnvironment(store, RELATIVE_EMAIL), ASSETS: siteAssets() };
+  await sendEmailNews(environment);
   expect(letterRecipients()).toStrictEqual([RELATIVE_EMAIL]);
   const [text] = letterTexts();
   expect(text).toContain(emailNewsTreeText(1, 0));

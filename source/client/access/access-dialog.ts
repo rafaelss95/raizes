@@ -5,14 +5,16 @@ import {
   blockEmail,
   canManageAccess,
   changeAccess,
+  changeAdministrator,
   linkPerson,
   loadAccessEmails,
 } from '#source/client/access/access-client';
+import { askToConfirm } from '#source/client/access/access-confirmation';
 import {
   accessDialogHtml,
   addFootHtml,
   addFormHtml,
-  confirmationHtml,
+  ADMINISTRATOR_CHOICE,
   DEFAULT_DAY_COUNT,
   emailListHtml,
   entryFootHtml,
@@ -25,6 +27,7 @@ import {
   screenTitleHtml,
   titleHtml,
 } from '#source/client/access/access-markup';
+import { emailsById, sortedEmails, takenPersonIds } from '#source/client/access/access-order';
 import {
   bodyElement,
   show,
@@ -47,6 +50,7 @@ import { elementOf } from '#source/client/page/dom';
 import {
   accessChangedText,
   accessTexts,
+  administratorChangedText,
   blockedEmailText,
   blockEmailText,
   linkedPersonText,
@@ -111,7 +115,7 @@ export function startAccessDialog(): void {
     open: (value) => {
       if (opened.screen == null) {
         openedWindow(WindowName.ACCESS, value);
-        openForAdministrator(value).catch(ignoreFailure);
+        openForOwner(value).catch(ignoreFailure);
       } else {
         goTo(opened.screen, value);
       }
@@ -144,18 +148,6 @@ async function addEmail(screen: AccessScreen): Promise<void> {
   showStatus(accessTexts.allowed, StatusTone.SUCCESS);
 }
 
-function askToRemove(screen: AccessScreen, entry: AccessEmail): void {
-  const html = confirmationHtml(blockEmailText(entry.email));
-  const confirmation = shownDialog(html, 'access-confirm-title', 'access-confirm-text');
-  confirmation.setAttribute('role', 'alertdialog');
-  confirmation.addEventListener('click', ({ target }) => {
-    if (target instanceof Element && target.closest('[data-element="access-confirm"]') != null) {
-      confirmation.close();
-      run(screen, accessTexts.saving, () => removeEmail(screen, entry));
-    }
-  });
-}
-
 function changeTerm(screen: AccessScreen, entry: AccessEmail, access: SentTerm): void {
   run(screen, accessTexts.saving, async () => {
     const { expiresAt, failure } = await changeAccess(entry.email, access);
@@ -163,7 +155,13 @@ function changeTerm(screen: AccessScreen, entry: AccessEmail, access: SentTerm):
     const personId = isGuestKind(kind) ? null : entry.personId;
     finishChange(
       screen,
-      { ...entry, expiresAt, kind, personId },
+      {
+        ...entry,
+        expiresAt,
+        isAdministrator: entry.isAdministrator && !isGuestKind(kind),
+        kind,
+        personId,
+      },
       { failure, text: accessChangedText(entry.email, kind) },
     );
   });
@@ -181,10 +179,19 @@ function chooseOption(screen: AccessScreen, select: HTMLSelectElement): void {
   } else if (element === PERSON_SELECT) {
     savePerson(screen, { ...entry, personId: chosenPersonId(select) });
   } else if (element === 'access-kind') {
-    const kind = accessKindOrNull(select.value) ?? entry.kind;
-    changeTerm(screen, entry, { dayCount: isGuestKind(kind) ? DEFAULT_DAY_COUNT : null, kind });
+    chooseKind(screen, entry, select.value);
   } else if (select.value !== KEPT_TERM) {
     changeTerm(screen, entry, { dayCount: numberFrom(select.value), kind: AccessKind.GUEST });
+  }
+}
+
+function chooseKind(screen: AccessScreen, entry: AccessEmail, value: string): void {
+  const isAdministrator = value === ADMINISTRATOR_CHOICE;
+  const kind = accessKindOrNull(value) ?? entry.kind;
+  if (isAdministrator || (entry.isAdministrator && !isGuestKind(kind))) {
+    saveAdministrator(screen, { ...entry, isAdministrator });
+  } else {
+    changeTerm(screen, entry, { dayCount: isGuestKind(kind) ? DEFAULT_DAY_COUNT : null, kind });
   }
 }
 
@@ -206,13 +213,13 @@ function draw(screen: AccessScreen): void {
   const focusedId = document.activeElement?.id ?? '';
   closeSelects();
   if (shown === NEW_SCREEN) {
-    show(screenTitleHtml(accessTexts.allow), addFormHtml(takenPersonIds(screen)), addFootHtml());
+    show(screenTitleHtml(accessTexts.allow), addFormHtml(takenPersonIds(emails)), addFootHtml());
   } else if (entry == null) {
-    show(titleHtml(), emailListHtml(sortedEmails(screen)), listFootHtml());
+    show(titleHtml(), emailListHtml(sortedEmails(emails)), listFootHtml());
   } else {
     show(
       screenTitleHtml(nameOf(entry)),
-      entryHtml(entry, takenPersonIds(screen)),
+      entryHtml(entry, takenPersonIds(emails)),
       entryFootHtml(entry),
     );
   }
@@ -222,10 +229,6 @@ function draw(screen: AccessScreen): void {
   if (focusedId.length > 0) {
     screen.dialog.querySelector<HTMLElement>(`[id="${focusedId}"]`)?.focus();
   }
-}
-
-function emailsById(emails: ReadonlyArray<AccessEmail>): Map<string, AccessEmail> {
-  return new Map(emails.map((entry) => [entry.id, entry]));
 }
 
 async function finishAction(screen: AccessScreen, action: AccessAction): Promise<void> {
@@ -292,14 +295,14 @@ async function loadList(screen: AccessScreen): Promise<void> {
   goTo(screen, screen.shown);
 }
 
-async function openForAdministrator(value: string): Promise<void> {
+async function openForOwner(value: string): Promise<void> {
   check.count += 1;
   const { count } = check;
-  const isAdministrator = await canManageAccess();
+  const isOwner = await canManageAccess();
   if (count !== check.count) {
     return;
   }
-  if (isAdministrator && openWindows().has(WindowName.ACCESS)) {
+  if (isOwner && openWindows().has(WindowName.ACCESS)) {
     openAccessDialog(value);
   } else {
     closedWindow(WindowName.ACCESS);
@@ -318,7 +321,9 @@ function pressButton(screen: AccessScreen, dataset: DOMStringMap): void {
   } else if (accessOpen != null) {
     goTo(screen, accessOpen);
   } else if (accessRemove != null && entry != null && !isBusy(screen)) {
-    askToRemove(screen, entry);
+    askToConfirm(blockEmailText(entry.email), () => {
+      run(screen, accessTexts.saving, () => removeEmail(screen, entry));
+    });
   }
 }
 
@@ -359,29 +364,22 @@ function run(screen: AccessScreen, text: string, action: AccessAction): void {
   finishAction(screen, action).catch(ignoreFailure);
 }
 
-function savePerson(screen: AccessScreen, entry: AccessEmail): void {
+function saveAdministrator(screen: AccessScreen, entry: AccessEmail): void {
+  const { email, isAdministrator } = entry;
   run(screen, accessTexts.saving, async () => {
-    const failure = await linkPerson(entry.email, entry.personId);
-    const text = linkedPersonText(entry.email, entry.personId != null);
+    const failure = await changeAdministrator(email, isAdministrator);
+    const text = administratorChangedText(nameOf(entry), isAdministrator);
     finishChange(screen, entry, { failure, text });
   });
 }
 
-function sortedEmails({ emails }: AccessScreen): ReadonlyArray<AccessEmail> {
-  return [...emails.values()].toSorted(
-    (one, other) =>
-      Number(other.isAdministrator) - Number(one.isAdministrator) ||
-      Number(other.isOnline) - Number(one.isOnline) ||
-      nameOf(one).localeCompare(nameOf(other), 'pt-BR'),
-  );
-}
-
-function takenPersonIds({ emails }: AccessScreen): ReadonlySet<string> {
-  return new Set(
-    [...emails.values()].flatMap(({ isAdministrator, personId }) =>
-      isAdministrator && personId != null ? [personId] : [],
-    ),
-  );
+function savePerson(screen: AccessScreen, entry: AccessEmail): void {
+  run(screen, accessTexts.saving, async () => {
+    const failure = await linkPerson(entry.email, entry.personId);
+    const text = linkedPersonText(entry.email, entry.personId != null);
+    const isAdministrator = entry.isAdministrator && entry.personId != null;
+    finishChange(screen, { ...entry, isAdministrator }, { failure, text });
+  });
 }
 
 type AccessAction = (screen: AccessScreen) => Promise<void>;

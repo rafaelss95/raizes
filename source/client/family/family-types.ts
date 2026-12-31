@@ -131,6 +131,8 @@ export type FamilyDocument = {
   address: string;
   id: string;
   isClue?: boolean;
+  isLocked?: boolean;
+  isReserved?: boolean;
   kind: string;
   location: string;
   modernText: string;

@@ -1,0 +1,150 @@
+import { expect, test } from 'vitest';
+import type { TreeChange } from '#source/client/tree-changes/change-types';
+import type { MemoryStore } from '#tests/support/memory-store';
+import type { WorkerAnswer } from '#tests/support/worker-calls';
+import { ChangeKind, Relation } from '#source/client/tree-changes/change-types';
+import { copy } from '#source/copy';
+import { HttpStatus } from '#source/infrastructure/http-status';
+import { valueAt } from '#source/infrastructure/json-values';
+import { askSite, linkedStore } from '#tests/support/member-site';
+import { memoryStore } from '#tests/support/memory-store';
+import { addition, addedPerson, birthEdit, editOf } from '#tests/support/tree-entries';
+import {
+  ADMINISTRATOR_EMAIL,
+  listAt,
+  RELATIVE_EMAIL,
+  sendSuggestion,
+} from '#tests/support/worker-calls';
+
+const CHANGES_PATH = '/api/tree-changes';
+const NORTH_ID = '00000001';
+const SOUTH_ID = '00000002';
+const EMAIL_PATH = `/api/access-emails/${RELATIVE_EMAIL}`;
+const southEdit = editOf(
+  'mother',
+  { facts: {}, name: 'Clara' },
+  { facts: {}, name: 'Clara Bosque' },
+);
+
+function clue(hypothesisId: string): TreeChange {
+  return { hypothesisId, kind: ChangeKind.HYPOTHESIS, title: '' };
+}
+
+function save(
+  store: MemoryStore,
+  id: string,
+  change: TreeChange,
+  email = RELATIVE_EMAIL,
+): Promise<WorkerAnswer> {
+  const body = { change, id, suggestionId: '' };
+  return askSite(store, CHANGES_PATH, { body, email, method: 'POST' });
+}
+
+function mark(store: MemoryStore, id: string, isUndone = true): Promise<WorkerAnswer> {
+  return askSite(store, `${CHANGES_PATH}/${id}`, { body: { isUndone }, method: 'PATCH' });
+}
+
+function changeRole(store: MemoryStore, isAdministrator: unknown): Promise<WorkerAnswer> {
+  const body = { isAdministrator };
+  return askSite(store, EMAIL_PATH, { body, email: ADMINISTRATOR_EMAIL, method: 'PATCH' });
+}
+
+test('gives and takes the role, only to family linked to a person', async () => {
+  const alone = await changeRole(memoryStore(), true);
+  expect(alone.text).toContain(copy.access.administratorNeedsPerson);
+  const store = linkedStore('aunt');
+  const given = await changeRole(store, true);
+  expect(given.response.status).toBe(HttpStatus.SUCCESS);
+  const role = await askSite(store, '/api/access');
+  expect(role.body).toMatchObject({ canManageAccess: false, isAdministrator: true });
+  const invalid = await changeRole(store, 'yes');
+  expect(invalid.response.status).toBe(HttpStatus.BAD_REQUEST);
+  await changeRole(store, false);
+  const after = await askSite(store, '/api/access');
+  expect(after.body).toMatchObject({ isAdministrator: false });
+});
+
+test('takes the role from who loses the person or the family access', async () => {
+  for (const body of [{ personId: null }, { dayCount: 1, kind: 'guest' }]) {
+    const store = linkedStore('aunt', true);
+    await askSite(store, EMAIL_PATH, { body, email: ADMINISTRATOR_EMAIL, method: 'PATCH' });
+    expect(store.entries.has(`access-administrator:${RELATIVE_EMAIL}`)).toBe(false);
+  }
+});
+
+test('keeps the access to the system for the owner', async () => {
+  const store = linkedStore('aunt', true);
+  const list = await askSite(store, '/api/access-emails');
+  const role = await askSite(store, EMAIL_PATH, {
+    body: { isAdministrator: true },
+    method: 'PATCH',
+  });
+  expect(list.response.ok).toBe(false);
+  expect(role.response.ok).toBe(false);
+  const owner = await askSite(store, `/api/access-emails/${ADMINISTRATOR_EMAIL}`, {
+    body: { isAdministrator: false },
+    email: ADMINISTRATOR_EMAIL,
+    method: 'PATCH',
+  });
+  expect(owner.text).toContain(copy.access.administratorStays);
+});
+
+test('changes only the own branch', async () => {
+  const store = linkedStore('aunt', true);
+  const own = await save(store, NORTH_ID, birthEdit);
+  const other = await save(store, SOUTH_ID, southEdit);
+  const relative = await save(linkedStore('aunt'), NORTH_ID, birthEdit);
+  expect(own.response.status).toBe(HttpStatus.SUCCESS);
+  expect(listAt(own.body, 'active')).toHaveLength(1);
+  expect(other.text).toContain(copy.access.otherBranch);
+  expect(relative.response.ok).toBe(false);
+});
+
+test('reaches a person added next to the own branch, and only whole clues', async () => {
+  const store = linkedStore('aunt', true);
+  await save(store, NORTH_ID, addition(Relation.CHILD), ADMINISTRATOR_EMAIL);
+  const added = await save(
+    store,
+    SOUTH_ID,
+    editOf(addedPerson.id, { facts: {} }, { facts: {}, name: 'Nico' }),
+  );
+  const own = await save(store, '00000003', clue('guess'));
+  const mixed = await save(store, '00000004', clue('mixed'));
+  expect(added.response.status).toBe(HttpStatus.SUCCESS);
+  expect(own.response.status).toBe(HttpStatus.SUCCESS);
+  expect(mixed.response.status).toBe(HttpStatus.FORBIDDEN);
+});
+
+test('shows the history of the own branch, and undoes only the own changes', async () => {
+  const store = linkedStore('aunt', true);
+  await save(store, NORTH_ID, birthEdit, ADMINISTRATOR_EMAIL);
+  await save(store, SOUTH_ID, southEdit, ADMINISTRATOR_EMAIL);
+  await save(store, '00000003', birthEdit);
+  const { body, text } = await askSite(store, '/api/tree-history');
+  expect(listAt(body, 'entries').map((entry) => valueAt(entry, 'id'))).toStrictEqual([
+    NORTH_ID,
+    '00000003',
+  ]);
+  expect(text).not.toContain(ADMINISTRATOR_EMAIL);
+  const other = await mark(store, NORTH_ID);
+  const own = await mark(store, '00000003');
+  expect(other.text).toContain(copy.text.treeChangeOfAnother);
+  expect(own.response.status).toBe(HttpStatus.SUCCESS);
+});
+
+test('hears and sees only the suggestions about the own branch', async () => {
+  const store = linkedStore('aunt', true);
+  for (const pessoaId of ['father', 'mother']) {
+    await sendSuggestion(
+      store,
+      { acao: 'corrigir', autor: 'Eva', mensagem: `About ${pessoaId}`, pessoaId, pessoaNome: 'X' },
+      ADMINISTRATOR_EMAIL,
+    );
+  }
+  const news = await askSite(store, '/api/notifications');
+  const list = await askSite(store, '/api/sugestoes');
+  for (const { text } of [news, list]) {
+    expect(text).toContain('About father');
+    expect(text).not.toContain('About mother');
+  }
+});
