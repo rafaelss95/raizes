@@ -1,8 +1,8 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
-import type { StoredAccess } from '#source/infrastructure/access-kind';
+import type { StoredAccess } from '#source/infrastructure/access-profile';
 import type { SignedVisitor } from '#source/infrastructure/access-token';
 import type { Environment, KeyValueStore } from '#source/infrastructure/cloudflare';
-import { isGuestKind } from '#source/infrastructure/access-kind';
+import { isGuestProfile } from '#source/infrastructure/access-profile';
 import { logFailure } from '#source/infrastructure/failure-log';
 import { guestSessionEnd } from '#source/infrastructure/guest-session';
 import { parsedJson, valueAt } from '#source/infrastructure/json-values';
@@ -80,7 +80,7 @@ function readVisit(text: string | null): Visit | null {
 }
 
 function sessionEnd({ endsAt, signedInAt }: Visit, access: StoredAccess): number {
-  if (!isGuestKind(access.kind)) {
+  if (!isGuestProfile(access.profile)) {
     return endsAt;
   }
   const inviteEnd = instantOrNull(access.expiresAt)?.getTime() ?? endsAt;

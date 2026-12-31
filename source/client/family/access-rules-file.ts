@@ -24,6 +24,7 @@ export function accessRulesFile(family: Family): string {
       ),
       id,
       isReserved: reservedIds.has(id),
+      ownerIds,
       people: [...new Set([ownerIds, cited].flat())],
     })),
     peopleBySubject: Object.fromEntries([aliases, clues].flat()),

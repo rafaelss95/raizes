@@ -4,6 +4,7 @@ import type { MemoryStore } from '#tests/support/memory-store';
 import type { WorkerAnswer } from '#tests/support/worker-calls';
 import { ChangeKind, Relation } from '#source/client/tree-changes/change-types';
 import { copy } from '#source/copy';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { valueAt } from '#source/infrastructure/json-values';
 import { askSite, linkedStore } from '#tests/support/member-site';
@@ -44,53 +45,62 @@ function mark(store: MemoryStore, id: string, isUndone = true): Promise<WorkerAn
   return askSite(store, `${CHANGES_PATH}/${id}`, { body: { isUndone }, method: 'PATCH' });
 }
 
-function changeRole(store: MemoryStore, isAdministrator: unknown): Promise<WorkerAnswer> {
-  const body = { isAdministrator };
+function changeRole(store: MemoryStore, profile: unknown): Promise<WorkerAnswer> {
+  const body = { profile };
   return askSite(store, EMAIL_PATH, { body, email: ADMINISTRATOR_EMAIL, method: 'PATCH' });
 }
 
 test('gives and takes the role, only to family linked to a person', async () => {
-  const alone = await changeRole(memoryStore(), true);
+  const alone = await changeRole(memoryStore(), AccessProfile.ADMINISTRATOR);
   expect(alone.text).toContain(copy.access.administratorNeedsPerson);
   const store = linkedStore('aunt');
-  const given = await changeRole(store, true);
+  const given = await changeRole(store, AccessProfile.ADMINISTRATOR);
   expect(given.response.status).toBe(HttpStatus.SUCCESS);
   const role = await askSite(store, '/api/access');
-  expect(role.body).toMatchObject({ canManageAccess: false, isAdministrator: true });
-  const invalid = await changeRole(store, 'yes');
+  expect(role.body).toMatchObject({ profile: AccessProfile.ADMINISTRATOR });
+  const invalid = await changeRole(store, AccessProfile.OWNER);
   expect(invalid.response.status).toBe(HttpStatus.BAD_REQUEST);
-  await changeRole(store, false);
+  await changeRole(store, AccessProfile.FAMILY);
   const after = await askSite(store, '/api/access');
-  expect(after.body).toMatchObject({ isAdministrator: false });
+  expect(after.body).toMatchObject({ profile: AccessProfile.FAMILY });
 });
 
-test('takes the role from who loses the person or the family access', async () => {
-  for (const body of [{ personId: null }, { dayCount: 1, kind: 'guest' }]) {
-    const store = linkedStore('aunt', true);
-    await askSite(store, EMAIL_PATH, { body, email: ADMINISTRATOR_EMAIL, method: 'PATCH' });
-    expect(store.entries.has(`access-administrator:${RELATIVE_EMAIL}`)).toBe(false);
-  }
+test('keeps the person of an administrator, and takes both from a guest', async () => {
+  const store = linkedStore('aunt', AccessProfile.ADMINISTRATOR);
+  const unlinked = await askSite(store, EMAIL_PATH, {
+    body: { personId: null },
+    email: ADMINISTRATOR_EMAIL,
+    method: 'PATCH',
+  });
+  expect(unlinked.text).toContain(copy.access.administratorKeepsPerson);
+  await askSite(store, EMAIL_PATH, {
+    body: { dayCount: 1, profile: AccessProfile.GUEST },
+    email: ADMINISTRATOR_EMAIL,
+    method: 'PATCH',
+  });
+  const role = await askSite(store, '/api/access');
+  expect(role.body).toMatchObject({ personId: null, profile: AccessProfile.GUEST });
 });
 
 test('keeps the access to the system for the owner', async () => {
-  const store = linkedStore('aunt', true);
+  const store = linkedStore('aunt', AccessProfile.ADMINISTRATOR);
   const list = await askSite(store, '/api/access-emails');
   const role = await askSite(store, EMAIL_PATH, {
-    body: { isAdministrator: true },
+    body: { profile: AccessProfile.ADMINISTRATOR },
     method: 'PATCH',
   });
   expect(list.response.ok).toBe(false);
   expect(role.response.ok).toBe(false);
   const owner = await askSite(store, `/api/access-emails/${ADMINISTRATOR_EMAIL}`, {
-    body: { isAdministrator: false },
+    body: { profile: AccessProfile.FAMILY },
     email: ADMINISTRATOR_EMAIL,
     method: 'PATCH',
   });
-  expect(owner.text).toContain(copy.access.administratorStays);
+  expect(owner.text).toContain(copy.access.ownerKeepsProfile);
 });
 
 test('changes only the own branch', async () => {
-  const store = linkedStore('aunt', true);
+  const store = linkedStore('aunt', AccessProfile.ADMINISTRATOR);
   const own = await save(store, NORTH_ID, birthEdit);
   const other = await save(store, SOUTH_ID, southEdit);
   const relative = await save(linkedStore('aunt'), NORTH_ID, birthEdit);
@@ -101,7 +111,7 @@ test('changes only the own branch', async () => {
 });
 
 test('reaches a person added next to the own branch, and only whole clues', async () => {
-  const store = linkedStore('aunt', true);
+  const store = linkedStore('aunt', AccessProfile.ADMINISTRATOR);
   await save(store, NORTH_ID, addition(Relation.CHILD), ADMINISTRATOR_EMAIL);
   const added = await save(
     store,
@@ -116,7 +126,7 @@ test('reaches a person added next to the own branch, and only whole clues', asyn
 });
 
 test('shows the history of the own branch, and undoes only the own changes', async () => {
-  const store = linkedStore('aunt', true);
+  const store = linkedStore('aunt', AccessProfile.ADMINISTRATOR);
   await save(store, NORTH_ID, birthEdit, ADMINISTRATOR_EMAIL);
   await save(store, SOUTH_ID, southEdit, ADMINISTRATOR_EMAIL);
   await save(store, '00000003', birthEdit);
@@ -133,7 +143,7 @@ test('shows the history of the own branch, and undoes only the own changes', asy
 });
 
 test('hears and sees only the suggestions about the own branch', async () => {
-  const store = linkedStore('aunt', true);
+  const store = linkedStore('aunt', AccessProfile.ADMINISTRATOR);
   for (const pessoaId of ['father', 'mother']) {
     await sendSuggestion(
       store,

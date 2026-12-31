@@ -2,7 +2,6 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { requireRate } from '#source/infrastructure/access';
-import { linkedPersonId } from '#source/infrastructure/access-emails';
 import { ownerRights } from '#source/infrastructure/administrators';
 import { digestFor } from '#source/infrastructure/email-news/digest';
 import { digestMessage } from '#source/infrastructure/email-news/digest-message';
@@ -19,6 +18,7 @@ import { valueAt } from '#source/infrastructure/json-values';
 import { isOwner } from '#source/infrastructure/owners';
 import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
+import { linkedPersonId } from '#source/infrastructure/stored-profiles';
 import { RateName } from '#source/infrastructure/wire-format';
 
 const MAXIMUM_TEST_COUNT = 5;

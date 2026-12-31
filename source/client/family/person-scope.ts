@@ -5,6 +5,11 @@ export function scopeOf(id: string): ReadonlyArray<string> {
   return branchesOf(id) ?? firstBranches([partnerIds(id), childIds(id)]);
 }
 
+export function sharesBranch(oneId: string, otherId: string): boolean {
+  const own = new Set(scopeOf(oneId));
+  return scopeOf(otherId).some((branch) => own.has(branch));
+}
+
 function firstBranches(circles: ReadonlyArray<ReadonlyArray<string>>): ReadonlyArray<string> {
   for (const circle of circles) {
     const branches = new Set(circle.flatMap((id) => branchesOf(id) ?? []));

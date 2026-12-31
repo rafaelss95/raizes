@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { StoredAccess } from '#source/infrastructure/access-kind';
+import type { StoredAccess } from '#source/infrastructure/access-profile';
 import type { Presence } from '#source/infrastructure/visits';
-import { AccessKind } from '#source/infrastructure/access-kind';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { GUEST_SESSION_IN_HOURS } from '#source/infrastructure/guest-session';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { presenceOf, recordVisit } from '#source/infrastructure/visits';
@@ -25,8 +25,8 @@ const AWAY_MINUTES = 11;
 const WRITE_COUNT_WITH_RETURN = 2;
 const WRITE_COUNT_WITH_SIGN_IN = 3;
 const VISIT_KEY = `access-visit:${RELATIVE_EMAIL}`;
-const family = { expiresAt: null, hasEnded: false, kind: AccessKind.FAMILY };
-const guest = { expiresAt: null, hasEnded: false, kind: AccessKind.GUEST };
+const family: StoredAccess = { expiresAt: null, hasEnded: false, profile: AccessProfile.FAMILY };
+const guest: StoredAccess = { expiresAt: null, hasEnded: false, profile: AccessProfile.GUEST };
 const visitor = {
   email: RELATIVE_EMAIL,
   endsAt: NOW + DAY_IN_HOURS * HOUR_IN_MILLISECONDS,
@@ -53,7 +53,7 @@ function instantIn(hourCount: number): string {
 test('shows everyone who is online, of every kind, only to the administrator', async () => {
   const store = memoryStore();
   store.entries.set(`acesso:${GUEST_EMAIL}`, {
-    text: JSON.stringify({ expiresAt: null, kind: AccessKind.GUEST }),
+    text: JSON.stringify({ expiresAt: null, profile: AccessProfile.GUEST }),
   });
   await callWorker(store, 'GET', ACCESS_PATH, { email: GUEST_EMAIL });
   await callWorker(store, 'GET', ACCESS_PATH, { email: RELATIVE_EMAIL });

@@ -20,6 +20,7 @@ export const senderCopy = {
 export const suggestionCopy = {
   generalPerson: 'Novo parente / Família geral',
   messageMissing: 'Escreva o que você quer acrescentar ou corrigir, ou anexe um arquivo.',
+  profileRefusal: 'O seu perfil de acesso não permite enviar sugestões.',
   sent: 'Sugestão enviada.',
 };
 

@@ -1,19 +1,17 @@
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest';
 import { allowEmail, loadAccessEmails, loadVisitor } from '#source/client/access/access-client';
 import { openAccessDialog } from '#source/client/access/access-dialog';
-import { ADMINISTRATOR_CHOICE } from '#source/client/access/access-markup';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import {
   accessChangedText,
   accessTexts,
-  administratorChangedText,
   blockedEmailText,
   blockEmailText,
   guestNoteText,
   linkedPersonText,
 } from '#source/client/texts/access-texts';
 import { copy } from '#source/copy';
-import { AccessKind } from '#source/infrastructure/access-kind';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { GUEST_SESSION_IN_HOURS } from '#source/infrastructure/guest-session';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { ControlElement } from '#tests/client/controls/fakes/control-element';
@@ -77,7 +75,7 @@ function openEntry(email: string): void {
 }
 
 function openForm(): void {
-  press('[data-access-add]');
+  press('[data-access-open="new"]');
 }
 
 async function waitForAnswer(): Promise<void> {
@@ -110,7 +108,7 @@ test('lists who has access, the administrator first, one row for each person', a
   const text = bodyText();
   expect(text.indexOf(ADMINISTRATOR_EMAIL)).toBeLessThan(text.indexOf(RELATIVE_EMAIL));
   expect(
-    controlsMatching('[data-access-open]').map(({ textContent }) => textContent.includes('@')),
+    controlsMatching('.access-row').map(({ textContent }) => textContent.includes('@')),
   ).toStrictEqual([true, true]);
   expect(controlsMatching('dialog select')).toHaveLength(0);
   expect(statusText()).toBe('');
@@ -193,7 +191,7 @@ test('adds an e-mail already linked to a person', async () => {
 test('adds a guest with a term, without a person', async () => {
   await openLoadedDialog();
   openForm();
-  choose('access-kind', AccessKind.GUEST);
+  choose('access-profile', AccessProfile.GUEST);
   expect(controlOf('access-person-field').hidden).toBe(true);
   expect(controlOf('access-term-field').hidden).toBe(false);
   expect(controlOf('access-hint').textContent).toBe(guestNoteText(GUEST_SESSION_IN_HOURS));
@@ -202,16 +200,16 @@ test('adds a guest with a term, without a person', async () => {
   await waitForAnswer();
   const { emails } = await loadAccessEmails();
   const guest = emails.find(({ email }) => email === FRIEND_EMAIL);
-  expect(guest).toMatchObject({ kind: AccessKind.GUEST, personId: null });
+  expect(guest).toMatchObject({ personId: null, profile: AccessProfile.GUEST });
   expect(guest?.expiresAt).not.toBeNull();
 });
 
 test('changes who is family and for how long a guest enters', async () => {
   await openLoadedDialog();
   openEntry(RELATIVE_EMAIL);
-  choose('access-kind', AccessKind.GUEST);
+  choose('access-profile', AccessProfile.GUEST);
   await waitForAnswer();
-  expect(statusText()).toBe(accessChangedText(RELATIVE_EMAIL, AccessKind.GUEST));
+  expect(statusText()).toBe(accessChangedText(RELATIVE_EMAIL, AccessProfile.GUEST));
   choose('access-term', 'kept');
   expect(controlsMatching('[aria-busy]')).toHaveLength(0);
   choose('access-term', '3');
@@ -219,10 +217,10 @@ test('changes who is family and for how long a guest enters', async () => {
   const { emails } = await loadAccessEmails();
   expect(emails.at(-1)).toMatchObject({
     expiresAt: expect.any(String) as unknown,
-    kind: AccessKind.GUEST,
+    profile: AccessProfile.GUEST,
   });
   serveFailure();
-  choose('access-kind', AccessKind.FAMILY);
+  choose('access-profile', AccessProfile.FAMILY);
   await waitForAnswer();
   expect(statusText()).toBe(accessTexts.failure);
   expect(controlsMatching('[data-element="access-term"]')).toHaveLength(1);
@@ -231,21 +229,20 @@ test('changes who is family and for how long a guest enters', async () => {
 test('gives and takes the role of administrator', async () => {
   await openLoadedDialog();
   openEntry(RELATIVE_EMAIL);
-  choose('access-kind', ADMINISTRATOR_CHOICE);
+  choose('access-profile', AccessProfile.ADMINISTRATOR);
   await waitForAnswer();
   expect(statusText()).toBe(copy.access.administratorNeedsPerson);
   choosePerson('aunt');
   await waitForAnswer();
-  choose('access-kind', ADMINISTRATOR_CHOICE);
+  choose('access-profile', AccessProfile.ADMINISTRATOR);
   await waitForAnswer();
   const { name } = personOf('aunt');
-  expect(statusText()).toBe(administratorChangedText(name, true));
-  expect(bodyText()).toContain(accessTexts.administratorNote);
-  choose('access-kind', AccessKind.FAMILY);
+  expect(statusText()).toBe(accessChangedText(name, AccessProfile.ADMINISTRATOR));
+  choose('access-profile', AccessProfile.FAMILY);
   await waitForAnswer();
-  expect(statusText()).toBe(administratorChangedText(name, false));
+  expect(statusText()).toBe(accessChangedText(name, AccessProfile.FAMILY));
   const { emails } = await loadAccessEmails();
-  expect(emails.at(-1)).toMatchObject({ isAdministrator: false, personId: 'aunt' });
+  expect(emails.at(-1)).toMatchObject({ personId: 'aunt', profile: AccessProfile.FAMILY });
 });
 
 test('keeps the text and tells the reason of a refusal', async () => {
@@ -365,7 +362,7 @@ test('keeps an answer that comes late out of a window opened again', async () =>
 
 test('reads the list again by itself while it is on the screen', async () => {
   await openLoadedDialog();
-  await allowEmail(FRIEND_EMAIL, { dayCount: null, kind: AccessKind.FAMILY, personId: null });
+  await allowEmail(FRIEND_EMAIL, { dayCount: null, personId: null, profile: AccessProfile.FAMILY });
   expect(bodyText()).not.toContain(FRIEND_EMAIL);
   vi.advanceTimersByTime(MINUTE_IN_MILLISECONDS);
   await vi.waitFor(() => {

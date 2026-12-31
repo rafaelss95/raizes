@@ -1,10 +1,12 @@
 import { copy } from '#source/copy';
 
+export const ACCESS_PROFILES_PATH = '/api/access-profiles';
+
 export enum KeyPrefix {
   ACCESS = 'acesso:',
+  ACCESS_LOG = 'access-log:',
   ACCESS_PERSON = 'acesso-pessoa:',
   ACCESS_VISIT = 'access-visit:',
-  ADMINISTRATOR = 'access-administrator:',
   ATTACHMENT = 'anexo:',
   EMAIL_NEWS_CHOICE = 'email-news-choice:',
   EMAIL_NEWS_TOLD = 'email-news-told:',
