@@ -40,6 +40,20 @@ export function iconTooltipPlacement({ button, screen, tooltip }: TooltipSpace):
   };
 }
 
+export function besideTooltipPlacement(space: TooltipSpace): TooltipPlacement {
+  const { button, screen, tooltip } = space;
+  const left = button.left + button.width + BUTTON_GAP_IN_PIXELS;
+  if (left + tooltip.width > screen.width - SCREEN_EDGE_IN_PIXELS) {
+    return iconTooltipPlacement(space);
+  }
+  const middle = (button.top + button.bottom - tooltip.height) * HALF;
+  const lowest = screen.height - SCREEN_EDGE_IN_PIXELS - tooltip.height;
+  return {
+    left: Math.round(left),
+    top: Math.round(Math.max(SCREEN_EDGE_IN_PIXELS, Math.min(middle, lowest))),
+  };
+}
+
 export type TooltipPlacement = { left: number; top: number };
 
 export type TooltipSpace = {

@@ -1,10 +1,10 @@
 import type { BloodRelation } from '#source/client/family/blood-kinship';
 import { isViewer } from '#source/client/app/viewer';
 import { BloodKind, bloodRelation } from '#source/client/family/blood-kinship';
-import { personOf } from '#source/client/family/family-store';
 import { Heading, pathBetween } from '#source/client/family/kinship-path';
 import { firstName } from '#source/client/family/names';
 import {
+  areCompanions,
   areFormerSpouses,
   byGender,
   isFemale,
@@ -48,10 +48,6 @@ export function kinshipWithName(rootId: string, id: string): string {
   return kinshipCopy.withName(label, isLong, firstName(bridge));
 }
 
-function isPartnership(first: string, second: string): boolean {
-  return personOf(first).partner === second || personOf(second).partner === first;
-}
-
 function labelThrough(rootId: string, middle: string, beginning: string | null): string {
   const rest = partnerIds(rootId).includes(middle)
     ? partnerKinWord(rootId, middle)
@@ -75,7 +71,7 @@ export function partnerKinWord(fromId: string, id: string): string {
   if (areFormerSpouses(fromId, id)) {
     return byGender(id, kinshipCopy.formerSpouse);
   }
-  return byGender(id, isPartnership(fromId, id) ? kinshipCopy.companion : kinshipCopy.spouse);
+  return byGender(id, areCompanions(fromId, id) ? kinshipCopy.companion : kinshipCopy.spouse);
 }
 
 function partnerOfRelative(rootId: string, id: string): string | null {

@@ -3,7 +3,6 @@ import { Proof } from '#source/client/family/family-types';
 import { parentIds } from '#source/client/family/relatives';
 
 export enum LinkLevel {
-  BOOK = 'book',
   DOCUMENT = 'document',
   FAMILY = 'family',
   PROBABLE = 'probable',
@@ -14,26 +13,50 @@ export function firmLevel(childId: string): LinkLevel {
 }
 
 export function isWeakLink(childId: string): boolean {
-  const level = parentageLevel(childId);
-  return level != null && level !== LinkLevel.DOCUMENT;
+  return parentageLevel(childId) === LinkLevel.PROBABLE;
 }
 
 export function isWeakLinkBetween(parentId: string, childId: string): boolean {
-  return parentIds(childId).includes(parentId) && isWeakLink(childId);
+  return parentLevel(parentId, childId) === LinkLevel.PROBABLE || isWeakSibling(parentId, childId);
+}
+
+export function isWeakSibling(oneId: string, otherId: string): boolean {
+  const pairs = [
+    [findPerson(oneId), otherId],
+    [findPerson(otherId), oneId],
+  ] as const;
+  return pairs.some(
+    ([person, siblingId]) =>
+      person?.siblingProof != null &&
+      levelOf(person.siblingProof) === LinkLevel.PROBABLE &&
+      person.siblings?.includes(siblingId) === true,
+  );
 }
 
 export function parentageLevel(id: string): LinkLevel | null {
   const person = findPerson(id);
   const isClosed = isGuest() && person?.isDeceased !== true;
-  return person == null || isClosed || parentIds(id).length === 0
-    ? null
-    : levelOf(person.parentageProof ?? person.proof);
+  if (person == null || isClosed || parentIds(id).length === 0) {
+    return null;
+  }
+  const level = levelOf(person.parentageProof ?? person.proof);
+  const isToldByFamily = parentIds(id).every((parentId) => parentId === person.familyParent);
+  return level === LinkLevel.PROBABLE && isToldByFamily ? LinkLevel.FAMILY : level;
+}
+
+export function parentLevel(parentId: string, childId: string): LinkLevel | null {
+  const level = parentageLevel(childId);
+  if (level == null || !parentIds(childId).includes(parentId)) {
+    return null;
+  }
+  const isToldByFamily = findPerson(childId)?.familyParent === parentId;
+  return level === LinkLevel.PROBABLE && isToldByFamily ? LinkLevel.FAMILY : level;
 }
 
 export function levelOf(proof: Proof): LinkLevel {
   switch (proof) {
     case Proof.BOOK:
-      return LinkLevel.BOOK;
+      return LinkLevel.PROBABLE;
     case Proof.CERTIFICATE:
     case Proof.DOCUMENT:
       return LinkLevel.DOCUMENT;

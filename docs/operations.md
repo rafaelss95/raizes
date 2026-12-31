@@ -38,6 +38,31 @@ The build fails, and leaves no `dist` behind, in these cases:
 - A file of the site is still encrypted, so no unreadable page is published.
 - `_headers`, `robots.txt`, or the page stops telling search engines to stay away.
 - `data/family.json` is missing or still encrypted. The build can then write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
+- The script or the style of the page, or the script of the book, passes its compressed size in `source/checks/size-rules.ts`.
+
+### Parts that load later
+
+The first screen loads the tree, the person panel, the search, the filters, the menu, the lists of the header, and the notifications. Every other window, the map, and the menu of the long press are in `source/client/app/page-parts.ts`. Each one is a separate script. The page loads them one after the other, in the background, right after the first screen. A guest skips the windows of the family.
+
+A tap that comes before the script waits for it, and the page says so when it takes long. An address that opens a window, or the map, loads its script with the first screen. A new window goes in that list, and never as an import of `page.ts`.
+
+A failure shows a notice with a button. The button asks for the script again. When the script is gone because a new version was published, the page opens the new version at the same window. An open page keeps the scripts that it already loaded, so a publication does not affect it.
+
+`main.ts` waits for those scripts, so no other script may import it. `vite.config.ts` keeps it apart from the rest of the first screen for that reason.
+
+The build fails when the scripts of the first screen, together, pass the limit of `source/checks/size-rules.ts`.
+
+### Pictures of a document
+
+`source/client/scenes/documents/picture-worker.ts` decodes the sheets away from the page, because a large sheet decoded in the page stops it. The worker also sends smaller sizes of each sheet, and the reader draws the smallest one that is still sharp. The reading starts with the first sheet, and waits for a later one only if it gets there first. A browser without the worker decodes in the page.
+
+### Speed limits
+
+`pnpm run check:speed` opens the built page in Chrome as a phone with a processor four times slower. It opens every limb, drags and zooms the tree, and changes the theme, more than once. It fails when the best round passes a limit of `source/checks/speed-rules.ts`. The build job of CI runs it, and skips it when the family file is closed.
+
+The time limits are loose because the machines of CI vary, so the count of page parts for each card is the strictest one. `canopy-foliage.test.ts` holds the parts of the leaves too, with an invented family.
+
+A limit goes up only on purpose, with the reason in the pull request.
 
 ## Worker
 
@@ -45,28 +70,35 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 
 | Route                              | Who                | What it does                                              |
 | ---------------------------------- | ------------------ | --------------------------------------------------------- |
+| `DELETE /api/person-photos/<id>`   | That person        | Removes the photo of a person                             |
 | `DELETE /api/sugestoes/<id>`       | Administrator      | Deletes a suggestion, its answers, and its files          |
 | `GET /api/anexos/<id>`             | Administrator      | Downloads a file sent with a suggestion                   |
+| `GET /api/documents`               | Family             | Sends the reserved documents that the visitor may open    |
 | `GET /api/email-news`              | Signed in          | Says whether the e-mail summary is available and on       |
 | `GET /api/notifications`           | Signed in          | Lists the notifications of the visitor and which are read |
 | `GET /api/own-suggestions`         | Signed in          | Lists what the visitor sent, with the answers             |
+| `GET /api/person-photos/<id>`      | Family             | Sends the photo of a person                               |
+| `GET /api/person-photos`           | Family             | Lists who has a photo, with the version of each one       |
 | `GET /api/research`                | Administrator      | Lists what was found and waits for the tree               |
 | `GET /api/sugestoes`               | Administrator      | Lists the suggestions, the newest first                   |
 | `GET /api/tree-changes`            | Signed in          | Lists the changes that are in the tree                    |
 | `GET /api/tree-history`            | Administrator      | Lists every change, also the undone ones                  |
+| `GET /api/updates`                 | Family             | Lists the news about the branches of the visitor          |
 | `PATCH /api/sugestoes/<id>`        | Administrator      | Answers a suggestion, or asks who sent it                 |
 | `PATCH /api/tree-changes/<id>`     | Administrator      | Undoes a change, or puts it back                          |
 | `POST /api/anexos`                 | Signed in, limited | Stores a photo or a PDF of up to 10 MB                    |
+| `POST /api/email-news/test`        | Owner              | Sends a test of the summary to the owner                  |
 | `POST /api/email-news`             | Signed in          | Turns the e-mail summary of the visitor on or off         |
-| `POST /api/email-news/test`        | Administrator      | Sends a test of the summary to that administrator         |
-| `POST /api/notifications/read`     | Signed in          | Marks a notification as read or unread                    |
 | `POST /api/notifications/read-all` | Signed in          | Marks the listed notifications as read                    |
+| `POST /api/notifications/read`     | Signed in          | Marks a notification as read or unread                    |
 | `POST /api/own-suggestions/<id>`   | Signed in, limited | Replies to the question about a suggestion                |
 | `POST /api/research/<question>`    | Administrator      | Stores what was found for a question                      |
 | `POST /api/sugestoes`              | Signed in, limited | Stores a suggestion, at most 10 in ten minutes            |
 | `POST /api/tree-changes`           | Administrator      | Changes the tree, also from an approved suggestion        |
+| `PUT /api/documents/<id>`          | Owner              | Reserves a document, or opens it to the family            |
+| `PUT /api/person-photos/<id>`      | That person        | Stores the photo of a person, at most 40 in ten minutes   |
 
-An administrator is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
+The owner is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
 
 ## Suggestions and notifications
 
@@ -74,7 +106,7 @@ An administrator reviews the suggestions in the page, and whoever sent one follo
 
 The bell shows two kinds of news:
 
-- What changed in the tree, from the optional `updates` list of `data/family.json`. Each update has an `id`, a `createdAt`, and a `title`, and may have a `detail`, a `personId`, a `documentId`, or a `hypothesisId` to open, and the `authorId` of the person who should not see it as news.
+- What changed in the tree, from the optional `updates` list of `data/family.json`. Each update has an `id`, a `createdAt`, and a `title`, and may have a `detail`, a `subject` to open, and the `authorId` of the person who should not see it as news. The `kind` of a subject is `document`, `hypothesis`, or `person`, and its `id` names which one.
 - Suggestions, answers, questions, and replies, which the Worker reads from Workers KV. Nobody is notified of what they did.
 
 Workers KV has no transactions, and the last write to a key wins. So two people never write the same key: each answer is a new key, `suggestion-event:<suggestion>:<moment>:<id>`, the last event gives the status, and each read mark is a new key of one e-mail, one moment, and one notification, where the latest choice counts, even when it arrives first.
@@ -94,7 +126,7 @@ The page asks for news when it opens, when the visitor opens the bell or comes b
 
 Someone who brings the changes into `data/family.json` keeps the `id` of each person who was added in the page, `added-<uuid>`. The added person in the file then takes the place of the change, and nobody appears twice.
 
-Files sent with a suggestion do not enter the sources on their own. A new city shows up in the person and stays off the map until `places` has its position.
+Files sent with a suggestion do not enter the archive on their own. A new city shows up in the person and stays off the map until `places` has its position.
 
 ## E-mail summary
 
@@ -109,7 +141,7 @@ The summary is off until both of these are set in Cloudflare, and then a row app
 
 The site has no domain of its own, and Cloudflare sends e-mail only from a domain of the account. So the Worker signs in to `smtp.gmail.com` on port 465 and sends one letter to each person. An app password opens the whole mailbox, so use an account made only for this. Google cancels the app password when the password of the account changes. To turn the summary off for everyone, delete the secret.
 
-In that row, each person turns their own summary on or off, and every letter links to it. An administrator can also send a test to their own address, which nobody else receives and which counts as told to nobody.
+In that row, each person turns their own summary on or off, and every letter links to it. The owner can also send a test to their own address, which nobody else receives and which counts as told to nobody.
 
 A letter leaves the protection of the sign-in, so it says little:
 
@@ -130,25 +162,83 @@ The window, the filters, and the list keep their size and place with every filte
 
 The views that draw the tree with cards or lines share these parts. None of them writes anything in the address.
 
-- A band behind each generation has its name and the years of birth of the people drawn in it, or of baptism when the birth has no year. Without a year, the band has only the name.
+- A band behind each generation has its name in a column of its own, so no text covers a card. Up close, the column is narrow and also has the years of birth of the people drawn in the band, or of baptism when the birth has no year. From afar it has only the names, and the whole tree fits beside it.
 - A small map of the tree shows which part is on the screen, and a press on it goes there. On a phone it appears while the tree moves and leaves shortly after. It never appears while the whole tree fits on the screen.
-- Two buttons open and close every limb. Closing stops at the generations that are always open. The button that shows everything changes only the zoom.
-- A flag on the card tells the country of birth and, in Brazil, the state. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag. A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`.
+- One button opens every limb, and closes them once they are all open. Closing stops at the generations that are always open. The button that frames the tree changes only the zoom. On a narrow phone the zoom buttons leave, because two fingers do the same.
+- A flag on the card tells the state of birth in Brazil, or the country. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag.
+- A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend shows one flag, on its example card.
+- `source/client/tree/camera.ts` moves the tree. The zoom stretches what is already drawn, and the tree is drawn sharp again once the fingers stop. `leaf-merging.ts` joins the leaves of a large tree in a few paths, and only the limbs on the screen grow when every limb opens.
+- The inks of the drawing are variables of `tokens.css`, so a change of theme draws nothing again, except the fan. Every transition waits while the theme changes.
+- A window that draws its list on every opening is emptied shortly after it closes, so a closed list does not slow the page. `closed-dialogs.ts` lists these windows. A window that keeps something between two openings, such as the finished book, never goes there.
 
 A guest receives no place of anyone alive, so no flag either.
+
+## Marriages
+
+`relationships` of a person in `data/family.json` holds everyone the person had a relationship with, in order. The `kind` of each one is `companion`, `former-spouse`, or `spouse`. The data does not say who is the husband and who is the wife: the page picks the word from `sex` when it writes it, and the GEDCOM file does the same with `HUSB` and `WIFE`. Each one names the other person in one of two ways:
+
+- With a `partnerId`, someone of the tree. The date and the place stay in `marriage` of the couple.
+- With a `name`, someone who has no page and no card in the tree. It may have a `date`, a `place`, and a `proof`, and a `probable` one says so next to the year.
+
+Both may have an `end`, a `note`, the `otherChildren` who are not in the tree, `isChildless` when that is known, and the `documentIds` of the records to open.
+
+Someone with more than one marriage has them all in the person sheet, each with its date, how it ended, and its children. The book, the stories, and the GEDCOM file tell the same. `source/client/family/marriages.ts` builds that list.
+
+Without an `end`, the site tells a separation from `former-spouse` and a death only when the dates say who died first. The marriages follow their years when every year is known, and the order of the file when one is missing.
+
+A guest gets only the `kind` and the `partnerId` of the relationships of someone who is alive or whose partner is alive, and the same when a text of the list names someone alive. A separation from someone alive reaches the guest as `spouse`. `source/client/guest/guest-family.ts` cuts them on the server, and `hasClosedMarriages` keeps the page from building the list from the partners that are left.
+
+`ownerIds` of a document lists the people it is about. A marriage record has both people of the couple, the man first when there is one.
+
+When someone in the tree told a fact, `birth`, `death`, and `sources` name them as `{person:<id>}`, never with the name. `source/client/family/person-tokens.ts` writes the full name when the file is read, and the build refuses an identifier that is not in the tree. The person sheet turns that name into a link, except when two people have the same full name.
+
+## Sources
+
+A source of the person sheet opens what it names:
+
+- A document of the site is `{document:<id>}` in `sources`. The page writes the title and the year of the document, so the text never differs from it, and opens the document. The build refuses an unknown identifier, two documents with the same title and year, and a source that repeats a title as plain text.
+- A page outside the site is a plain text in `sources`, and `sourcePages` of the family has the same text with its `address`.
+- A text with neither stays a text.
+
+`factSources` of a person has the sources of each date, by the name of the fact, such as `birth` or `baptism`. Each one is the identifier of a document or an address. With one source, the words in parentheses after the date are the link. An edit on the site that changes the text of a fact drops its sources, because they may not tell the new text.
+
+A guest gets the text of a source, but no link to a document or an address that is closed to them.
+
+## Godparents
+
+`godparents` of a person lists their godparents, and `godchildren` lists only the godchildren who are not in the tree: the page finds the others from their `godparents`. Each one has a `personId`, for someone of the tree, or a `name`. It may have a `note` and `isProbable`. Use `personId` only when the record leaves no doubt about who the person is.
+
+The person sheet, the edit form, the book, and the GEDCOM file show them. The GEDCOM file writes `ASSO` with `RELA Godparent` for someone of the tree and a note for the others. A guest gets no godparent who is alive.
+
+## Icons beside text
+
+`source/client/styles/icon-text.css` has the only rule that puts an icon beside a text. It covers every link, button, label, and summary with an icon, and centers both. `source/checks/icon-rules.ts` runs with the repository check. It refuses a style that changes the alignment of one of those elements, or that moves an icon by hand.
 
 ## Link confidence
 
 The person sheet, the tree, and the fan say how sure each link between a person and their parents is. The level comes from `parentageProof` in `data/family.json`, or from `proof` when the first is missing, so it rises by itself when a proof enters. Nobody writes the level, and there is no percentage:
 
-- A document: `certificate`, `document`, or `original`
-- Probable: `indexed` or `probable`
-- Only in a book: `book`
-- Told by the family: `family`
+- Confirmed by a document: `certificate`, `document`, or `original`
+- Confirmed by the family: `family`, for someone a relative knows or knew
+- Probable: `book`, `indexed`, or `probable`
 
-The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. The way to the visitor follows the links with the fewest weak ones and lists those. A dashed line marks every link without a document. In the tree, a small label names its level, and the legend explains the labels. Screen readers hear the level too.
+The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. In a probable link, that note tells why and ends with what is missing, after `Falta:`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
+
+When the family confirms only one of two parents, `familyParent` has the id of that parent: the link to the other one stays probable, and only that link gets a dashed line.
+
+Siblings without parents in the file may have `siblingProof`. When it is probable, the link between them is dashed, and a note that starts with `O parentesco com` tells why. The build refuses it without that note.
+
+The sheet also lists what is still to confirm about a person: a date, a full name, or the name before marriage. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt.
+
+The way to the visitor follows the links with the fewest probable ones and lists those. A dashed line and a small label mark every probable link. A card has a dashed edge when the way to that person passes a probable link, and the legend explains both. Screen readers hear the level too.
 
 A guest does not see the level of a link whose child is alive.
+
+A note tells only what no other field of the sheet shows. The build refuses a note that opens with a kinship to someone in the tree, because the sheet already lists parents, children, siblings, and marriages.
+
+The years of a card follow one pattern in every view. Someone alive has the year of the birth and an open dash, as in "1969 –". Someone who has died always has a cross, and a year still to be found stays out: "1965 – † 2022", "~1805 – †", "† 2026".
+
+With neither year, the card shows the oldest baptism, marriage, or document that names the person, such as "† Citado em 1796". `source/client/family/known-year.ts` reads that year, and leaves out the documents that are only a clue. A record with no picture on the site counts when `mentions` of the person has its `title` and `year`. It is not a fact of the life of the person, so the dates, the journey, and the GEDCOM file do not use it.
 
 ## Questions
 
@@ -164,7 +254,7 @@ The places to search are suggestions that come from the places and the years of 
 
 The whole family sees the questions, what is known, and the hypotheses. Only an administrator sees the prompt for the agent and the finds, and `/api/research` answers only an administrator. The page builds the prompt from what the person already receives, so it holds nothing secret.
 
-What an administrator finds is a new key, `research-find:<question>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry about that person: with their `personId`, a `documentId` of theirs or of their partner, or a `hypothesisId` about them.
+What an administrator finds is a new key, `research-find:<question>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry about that person: whose `subject` is that person, a document that they own, or a hypothesis about them.
 
 ## Stories
 
@@ -172,13 +262,53 @@ The window `?stories=<branch>` tells each branch in running text. Nobody writes 
 
 A line follows the father, or the mother when the father is unknown, from the oldest name to the person of the branch. A partner whose grandparents are known gets a part of their own.
 
+## Discoveries
+
+The window `?discoveries=<tab>` has the tabs `cases`, `records`, and `slavery`, and opens on the records. A tab without content does not appear.
+
+The page computes the records from the people and the documents of `data/family.json`, in `source/client/discoveries`: the longest life, the most marriages, the youngest marriage, the most common name, the city with the most people, and the oldest birth and document. Only the dead enter a record about one person. `recordRemarks` adds a sentence or a warning to a record while `subjectId` holds it, and leaves with the holder.
+
+Everything else is an item of `discoveries`, whose `topic` chooses the tab and the section. The build refuses an item about someone who is alive or not in the tree, one with an unknown document, and a crime or an item about slavery without a person and a document. Only the topic `nickname` may tell of someone alive, and a guest does not receive that item.
+
+The topic `crime` also holds arrests and arrest orders, and the text says which one the document tells. Being named in a case, as a victim, a witness, or a party, is not a crime. While there is no item with the topic `crime`, the section says that none was found.
+
+A card warns by itself when the way from the viewer to one of its people has a probable link. The number of children is written and not computed, because the tree does not hold every child.
+
+A guest receives only the items whose texts name nobody alive, without the documents that are closed to guests, and does not see the empty section of crimes or the oldest document, which may be closed to them.
+
 ## Book
 
 The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, stories, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.
 
-The first screen shows the pages of the book in order, drawn in `source/client/scenes/book-preview`. The pages of a part that leaves go to its row, and the others come together. The cover, the tree, and the generations always enter, so no book is empty. A touch on a page opens it large. A new `BookPart` needs its place in `bookOrder`, its name in `book-choices.ts`, and its pages in `samples.ts` and `sample-art.ts`.
+The first screen shows the pages of the book in order, drawn in `source/client/scenes/book-preview`. The pages of a part that leaves go to its row, and the others come together. The cover, the tree, and the generations always enter, so no book is empty.
 
-`BookWriter` lays out the pages and hands each stroke to a press. `PdfPress` writes the PDF, and `SamplePress` keeps the strokes to draw a page on a canvas. Both measure the text in the same way, so the page counts and the large pages of the first screen are the ones of the PDF, without creating it.
+A line joins the pages of a part above its name and its page count. A touch on a page opens it large. A touch on a choice in the middle of a move starts from where each page is, with the speed it has, and goes to the last choice. A new `BookPart` needs its place in `bookOrder`, its names in `book-choices.ts` and `part-label.ts`, and its pages in `samples.ts`.
+
+`BookWriter` lays out the pages and hands each stroke to a press. `PdfPress` writes the PDF, and `SamplePress` keeps the strokes to draw a page on a canvas. Both measure the text in the same way, so the page counts and the pages of the first screen, small and large, are the ones of the PDF, without creating it. The leather cover comes from `cover-sheet.ts` in all of them.
+
+## People
+
+The window `?people` lists everyone in the tree by name. Its value holds the filters, separated by commas: a branch, `living` or `deceased`, a level of `LinkLevel`, and `no-date`, `no-document`, or `no-photo`. A guest does not have the filter of what is missing. What a person types in the search does not go into the address.
+
+The filter `?confirmation` takes one or more of the same levels, as in `?confirmation=document,family`. With every level chosen, nothing is filtered and the address has no value.
+
+The level of a person is the weakest link on the way to the visitor, the same way that the sheet shows, and `source/client/family/path-level.ts` works it out.
+
+Who came in by marriage takes the weaker of the level of the partner and the proof of the marriage. A union without a proof of its own follows the origin of the person who came in, and is never less than told by the family.
+
+For a guest, the living have no level, and the links to them stay out of the count: the level then speaks only of the links that the guest can see.
+
+The canopy, the lines, and the fan dim who does not match, and the canopy opens the limbs on the way to who does. The generations and the map leave them out. The family view has no filters. The list of people filters by the same level.
+
+## Photos of people
+
+Each person has at most one photo, and `?photo=<person>` shows or changes it. The Worker accepts a photo, or its removal, only from the e-mail linked to that person in the access window, or from an administrator. An e-mail without a link changes no photo. The page hides the buttons, but the Worker decides.
+
+The device crops the photo and sends a JPEG of 640 by 640 pixels. The Worker refuses anything else, or more than 400 kB, and takes out the segments that may tell where and when it was taken.
+
+The photo stays in Workers KV as `person-photo:<person>`, and never in this repository. Its metadata holds a version, which is part of the address, so the browser keeps a photo for a week and still shows a new one at once.
+
+A guest receives no photo, not even of who died: the Worker answers 403 to the list and to each photo. The initials stay under the photo, and appear when there is none or when it does not load. The book, the shared picture, and the 3D tree use only the initials.
 
 ## Home screen app
 
@@ -208,13 +338,30 @@ The file never tells a weak fact as a proven one:
 
 Other spellings from `searchNames` go in a note and not as names, because some of them are in no document. Whoever is alive is marked as `confidential`. A guest has neither the item in the menu nor the window.
 
+## Drive copy
+
+The site is the only place to edit, and a folder of Google Drive receives a copy. After each push to `main`, `.github/workflows/drive-copy.yml` runs `pnpm run copy:drive`, which turns the documents of `data/family.json` into PDFs with their real names and writes the index as a Google Doc. The logs are public, so they have only counts.
+
+- The name is the year, the word for a hypothesis when the document is only a clue, and the title. The parts of one inventory, whose identifiers differ only in the end such as `-image-03-a`, become one PDF.
+- Only a new or changed document is sent. A renamed one keeps its file and its link.
+- Nothing is deleted. A document that leaves the site stays in the folder, and the index no longer lists it.
+- The tree goes last, as the GEDCOM file `data/tree.ged`. An older deployment refuses it, and the workflow fails after the documents and the index are saved.
+- The index and the tree are written again each time, so an edit made in Drive is lost.
+- What an administrator changes in the page does not reach the copy until it enters `data/family.json`.
+
+`source/drive-copy/receiver.gs` is the other side, an Apps Script project of the Google account that owns the folder, with `source/drive-copy/appsscript.json` as its manifest. Its only permission is `drive.file`, so it reaches the files that it created and nothing else in that Drive. A change in either file needs a new version of the deployment there.
+
+The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actions. Whoever has it can write in that folder, so treat it as a password. To stop the copy, archive the deployment or delete the secret. Without the secret the workflow sends nothing and passes.
+
 ## Addresses
 
-The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `book`, `dates`, `export`, `history`, `notifications`, `sources`, and `timeline`. `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
+The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name. A window with something to say has a value, such as `document`, `edit`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `archive`, `book`, `dates`, `export`, `history`, `notifications`, and `timeline`.
+
+`source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
 The map writes what it shows under names of its own: `era` for the years, `place` for one place, `route` for the path of one person, and `places` and `off-map` for its two lists. A place needs an entry in `places` of `data/family.json`, with its position, before the map can show it. A city that has none leaves its events off the map.
 
-The old name `mysteries` still opens `questions`, and `documents` still opens `sources`, which holds the pictures of documents, the references without a picture, and the links.
+The old name `mysteries` still opens `questions`, and `documents` and `sources` still open `archive`, which holds the pictures of documents, the references without a picture, and the links.
 
 The page takes an unknown name or value out of the address without a new entry in the history, and opens as if it was not there. A visit to a path that does not exist goes to the first page. A missing picture or API path still answers with an error.
 
@@ -222,15 +369,15 @@ The page takes an unknown name or value out of the address without a new entry i
 
 The Worker answers nothing, not even a picture, before it checks two things: the token that Cloudflare Access sends with each request, and whether the e-mail in that token may enter. These variables of the Worker, set in Cloudflare, turn it on:
 
-| Variable                | Value                                                                 |
-| ----------------------- | --------------------------------------------------------------------- |
-| `ACCESS_ADMINISTRATORS` | The e-mail of each person who manages the access, separated by commas |
-| `ACCESS_AUDIENCE`       | The AUD tag of the Access application that covers the Worker          |
-| `ACCESS_TEAM_DOMAIN`    | The team domain, with `https://`                                      |
+| Variable                | Value                                                        |
+| ----------------------- | ------------------------------------------------------------ |
+| `ACCESS_ADMINISTRATORS` | The e-mail of each owner of the site, separated by commas    |
+| `ACCESS_AUDIENCE`       | The AUD tag of the Access application that covers the Worker |
+| `ACCESS_TEAM_DOMAIN`    | The team domain, with `https://`                             |
 
-Without `ACCESS_AUDIENCE` or `ACCESS_TEAM_DOMAIN` the site stays closed to everyone. With an empty list, only the administrators enter. `keep_vars` in `wrangler.json` keeps the variables on every deploy.
+Without `ACCESS_AUDIENCE` or `ACCESS_TEAM_DOMAIN` the site stays closed to everyone. With an empty list, only the owner enters. `keep_vars` in `wrangler.json` keeps the variables on every deploy.
 
-An administrator opens the menu of the page and chooses the access item to add or remove an e-mail, or to link an e-mail to a person of the tree. The list and the links live in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location.
+The owner opens the menu of the page and chooses the access item to add or remove an e-mail, or to link an e-mail to a person of the tree. The list and the links live in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location.
 
 The window opens on the list. `?access=new` shows the form for a new e-mail, and `?access=<id>` shows one person, where the id is the start of the digest of the e-mail, so the address never holds an e-mail. The person of an administrator is chosen once, and the Worker refuses to link it to another e-mail.
 
@@ -246,17 +393,54 @@ The button of that page goes through `/cdn-cgi/access/logout`, which ends the gl
 
 Access may also renew the token by itself while the global session lasts, so the Worker asks `/cdn-cgi/access/get-identity` of the team when the guest signed in, and counts from there. When Access does not answer, the Worker counts from the token (`iat`). In that case, a session duration of the Access application shorter than the global one of the team lets the two hours start again, so keep it equal or longer. Both are 24 hours by default.
 
+### What the device keeps
+
+The browser keeps a copy of the page, but asks the Worker before each use of it. The Worker checks the access first, and answers 304 only when the page and the changes in the tree are the same. So the family data is not downloaded again on each visit, and a new edit or a new version appears at once.
+
+A refusal empties that copy with `Clear-Site-Data`, so a device that lost its access keeps none after the next visit. Never move the family data to `assets`: those files stay in the device for a year without a question to the Worker, and a guest may read them.
+
+`source/infrastructure/start-answers.ts` writes the answers that the page needs to start at the end of the page of the family: the linked person, the changes in the tree, and the photos. The page uses each one once, and asks the API again when it comes back from the history of the browser. A guest gets no such answers.
+
 ### Who is online
 
-The list shows an administrator whether each invitation was accepted, when it ends, when the session ends, and who is online. Nobody else receives these facts: the Worker refuses the list to the family and to guests. Every administrator in `ACCESS_ADMINISTRATORS` sees them.
+The list shows the owner whether each invitation was accepted, when it ends, when the session ends, and who is online. Nobody else receives these facts: the Worker refuses the list to everyone else.
 
 An open page calls `GET /api/access` when it opens and every five minutes while it is on the screen.
 
 The Worker keeps one record for each e-mail in Workers KV (`access-visit:`), with the last visit, the sign-in, and the end of the token. There is no history, and no record of what the person opened. A new visit replaces the record at most once every four minutes, so the free plan has room for it. Someone is online when the last visit is less than ten minutes old, and an invitation counts as accepted from the first visit. The record goes away with the access.
 
+### Administrators
+
+Only the owner gives and takes the role of administrator, in the access window. The Worker keeps it in Workers KV (`access-administrator:<email>`), and only for a family e-mail linked to a person. It goes away with the link or the family access.
+
+| What                                       | Owner | Administrator                | Family             |
+| ------------------------------------------ | ----- | ---------------------------- | ------------------ |
+| Edit records, answer suggestions and finds | All   | Own branches                 | No                 |
+| See the history of the tree                | All   | Own branches                 | No                 |
+| Undo a change                              | All   | Only their own               | No                 |
+| Hear news, in the bell and by e-mail       | All   | Own branches                 | Own branches       |
+| Open a reserved document                   | All   | When the document cites them | When it cites them |
+| Access, levels, deletion of suggestions    | All   | No                           | No                 |
+
+The branches of a person come from the blood. Who only married into the family has the branches of the partner, or of the children. The login decides, never the person that the page is seen as.
+
+### Reserved documents
+
+A document whose owner is alive starts reserved, and `isReserved` in the data says otherwise. The owner changes the level in the document itself, and `document-levels` in Workers KV keeps the choice.
+
+The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner and to the people cited in the document. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book and the export leave locked documents out.
+
+`access-rules.json`, `document-texts/`, and `email-news.json` hold what the Worker needs for these decisions, and it answers 404 to anyone who asks for them.
+
+### News by branch
+
+The page no longer carries the `updates` of the data. The Worker sends each person the ones about their branches, and about a reserved document only to who may open it. An update without a `subject` goes to everyone, so give one to every update about a person or a document. The page itself hides the notice of a change made in the page for another branch, because the tree needs that change anyway.
+
 ### What only an administrator sees
 
-A badge with a lock marks each screen, or part of one, that the server gives only to an administrator, and a lock marks its item in the menu. `adminBadgeTexts` in `source/client/texts/access-texts.ts` holds the text, which changes when there is more than one administrator. Put the badge only where the Worker refuses the others.
+A badge with a lock marks each screen, or part of one, that the server gives only to an administrator, and the items that open them stay together at the end of the menu, each with a lock.
+
+The page adds them only after the server says that the person is an administrator, so the page that anyone else receives does not have it. `adminBadgeTexts` in `source/client/texts/access-texts.ts` holds the text, which changes when there is more than one administrator. Put the badge only where the Worker refuses the others.
 
 ### What a guest receives
 
@@ -265,6 +449,7 @@ The build writes two pages: `dist/index.html` for the family and `dist/guest/ind
 The Worker gives a guest only the second page, the scripts, styles, and icons, and the pictures of documents that `source/client/guest/open-documents.ts` lists. Every other file answers 404, and every route of the API but `GET /api/access` answers 403.
 
 - Someone alive appears with the name and the place in the tree, and nothing else.
+- Nobody appears with a photo, alive or not.
 - A text about someone who died is left out when it names someone alive, a person outside the tree in a recent generation, or a personal number.
 - A document appears only when its picture was reviewed and listed, and nobody alive is in it. A new document stays hidden from guests until someone reads the whole picture and adds its id to the list.
 

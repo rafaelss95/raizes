@@ -16,11 +16,11 @@ export function serveWorker(email: string, store = memoryStore()): void {
     if (body instanceof Blob) {
       headers.set('content-length', String(body.size));
     }
-    const sentText = body instanceof Blob ? await body.text() : body;
+    const sent = body instanceof Blob ? await body.arrayBuffer() : body;
     const { response, text } = await callWorker(store, options.method ?? 'GET', path, {
       email,
       headers: Object.fromEntries(headers),
-      ...(typeof sentText === 'string' && { body: sentText }),
+      ...((typeof sent === 'string' || sent instanceof ArrayBuffer) && { body: sent }),
     });
     pending.count -= 1;
     return new Response(text, { status: response.status });

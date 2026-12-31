@@ -12,6 +12,7 @@ const PAGE_STYLE = [
 ].join('');
 const TRY_AGAIN_LINK = `<a href="/">${copy.access.tryAgain}</a>`;
 const SIGN_OUT_LINK = `<a href="${SIGN_OUT_PATH}">${copy.access.changeAccount}</a>`;
+const OUT_OF_SERVICE: number = HttpStatus.OUT_OF_SERVICE;
 const refusals = new Map<number, RefusalTexts>([
   [
     HttpStatus.FORBIDDEN,
@@ -64,6 +65,7 @@ function closedPage({ link, text, title }: RefusalTexts, status: number): Respon
   return new Response(page, {
     headers: {
       'cache-control': 'no-store',
+      ...(status !== OUT_OF_SERVICE && { 'clear-site-data': '"cache"' }),
       'content-type': 'text/html; charset=utf-8',
       'x-content-type-options': 'nosniff',
       'x-robots-tag': 'noindex, nofollow',

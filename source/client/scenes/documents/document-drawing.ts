@@ -9,6 +9,7 @@ import type { CanvasBrush } from '#source/client/scenes/camera/canvas-frame';
 import type { ReadingScript, ReadingStep } from '#source/client/scenes/documents/reading-script';
 import type { SheetPicture } from '#source/client/scenes/documents/sheet-drawing';
 import type { LineBox, LineEdges } from '#source/client/scenes/documents/sheet-geometry';
+import type { SheetImage } from '#source/client/scenes/documents/sheet-pictures';
 import { clamp, smoothStep } from '#source/client/motion/easing';
 import { prepareCanvas } from '#source/client/scenes/camera/canvas-frame';
 import {
@@ -19,6 +20,7 @@ import {
 } from '#source/client/scenes/documents/reading-script';
 import { drawPageTurn, drawSheet } from '#source/client/scenes/documents/sheet-drawing';
 import { lineEdgesAt, onSheet } from '#source/client/scenes/documents/sheet-geometry';
+import { pictureFor } from '#source/client/scenes/documents/sheet-pictures';
 import { drawGlow } from '#source/client/scenes/opening/glow';
 import { MissingSheetError } from '#source/errors/missing-sheet-error';
 
@@ -43,7 +45,7 @@ export function drawDocument(
   context.translate(width / 2 - camera.x * scale, height / 2 - camera.y * scale);
   context.scale(scale, scale);
   context.imageSmoothingQuality = 'high';
-  drawStep(frame, reading);
+  drawStep(frame, reading, canvas.width / camera.width);
   context.restore();
   return { ...camera, middle: height / 2 };
 }
@@ -101,10 +103,10 @@ function drawPassage(brush: CanvasBrush, reading: DocumentReading, sheet: Docume
   }
 }
 
-function drawStep(brush: CanvasBrush, reading: DocumentReading): void {
+function drawStep(brush: CanvasBrush, reading: DocumentReading, detail: number): void {
   const { step, time } = reading;
   const { context } = brush;
-  const picture = pictureOf(reading, step.sheetIndex);
+  const picture = pictureOf(reading, step.sheetIndex, detail);
   const progress = stepProgress(step, time);
   switch (step.kind) {
     case StepKind.APPROACH:
@@ -123,7 +125,7 @@ function drawStep(brush: CanvasBrush, reading: DocumentReading): void {
       drawPageTurn(brush, {
         from: picture,
         progress: smoothStep(clamp((progress - 0.3) / 0.62)),
-        to: pictureOf(reading, step.targetSheet),
+        to: pictureOf(reading, step.targetSheet, detail),
       });
       return;
   }
@@ -162,9 +164,13 @@ function focusAt(step: ReadingStep, time: number): number {
   }
 }
 
-function pictureOf({ familyDocument, images }: DocumentReading, index: number): SheetPicture {
-  const image = images[index];
+function pictureOf(
+  { familyDocument, images }: DocumentReading,
+  index: number,
+  detail: number,
+): SheetPicture {
   const sheet = familyDocument.sheets[index];
+  const image = pictureFor(images[index] ?? [], (sheet?.width ?? 0) * detail);
   if (image == null || sheet == null) {
     throw new MissingSheetError('The document has no picture of this sheet');
   }
@@ -188,7 +194,7 @@ function shadeAround(
 export type DocumentReading = {
   familyDocument: FamilyDocument;
   freeCamera: Camera | null;
-  images: ReadonlyArray<HTMLImageElement>;
+  images: ReadonlyArray<SheetImage>;
   script: ReadingScript;
   step: ReadingStep;
   time: number;

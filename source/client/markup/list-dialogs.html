@@ -74,21 +74,21 @@
   </div>
 </div>
 <div
-  aria-labelledby="sources-title"
+  aria-labelledby="archive-title"
   aria-modal="true"
-  class="family-dialog list-dialog sources-modal steady-modal suggestion-modal"
-  data-element="sources-modal"
+  class="archive-modal family-dialog list-dialog steady-modal suggestion-modal"
+  data-element="archive-modal"
   hidden
-  id="sources-modal"
+  id="archive-modal"
   role="dialog"
   tabindex="-1"
 >
   <div class="list-box suggestion-box">
     <div class="dialog-head">
-      <h2 id="sources-title">{page.sources}</h2>
+      <h2 id="archive-title">{page.archive}</h2>
       <button
         class="button button-icon dialog-close"
-        data-close="sources-modal"
+        data-close="archive-modal"
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
         type="button"
@@ -107,27 +107,118 @@
         </svg>
       </button>
     </div>
-    <div class="sources-tools" data-element="sources-tools">
+    <div class="archive-tools" data-element="archive-tools">
       <input
-        aria-labelledby="sources-search-label"
+        aria-labelledby="archive-search-label"
         autocomplete="off"
         class="start-search"
-        data-element="sources-search"
-        data-page-placeholder="{page.sourcesSearch}"
+        data-element="archive-search"
+        data-page-placeholder="{page.archiveSearch}"
         type="search"
       />
       <button
         aria-pressed="false"
         class="filter-chip"
-        data-element="sources-picture-filter"
+        data-element="archive-picture-filter"
         type="button"
       >
-        {page.sourcesFilter}
+        {page.archiveFilter}
       </button>
-      <p aria-live="polite" data-element="sources-count"></p>
-      <span hidden id="sources-search-label">{page.sourcesSearch}</span>
+      <p aria-live="polite" data-element="archive-count"></p>
+      <span hidden id="archive-search-label">{page.archiveSearch}</span>
     </div>
-    <div class="dialog-body sources-body" data-element="sources-body"></div>
+    <div class="archive-body dialog-body" data-element="archive-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="people-title"
+  aria-modal="true"
+  class="family-dialog list-dialog people-modal steady-modal suggestion-modal"
+  data-element="people-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="people-title">{page.people}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="people-tools">
+      <input
+        aria-labelledby="people-search-label"
+        autocomplete="off"
+        class="start-search"
+        data-element="people-search"
+        data-page-placeholder="{page.peopleSearch}"
+        type="search"
+      />
+      <span hidden id="people-search-label">{page.peopleSearch}</span>
+      <div class="people-filters" data-element="people-filters"></div>
+      <div class="people-count">
+        <p aria-live="polite" data-element="people-count"></p>
+        <button data-clear-filters data-element="people-clear" hidden type="button">
+          {page.mapClear}
+        </button>
+      </div>
+    </div>
+    <div class="dialog-body people-body" data-element="people-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="photo-title"
+  aria-modal="true"
+  class="family-dialog list-dialog photo-modal suggestion-modal"
+  data-element="photo-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="photo-title">{page.photo}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body photo-body" data-element="photo-body"></div>
+    <div data-element="photo-foot"></div>
   </div>
 </div>
 <div
@@ -238,6 +329,43 @@
     </div>
     <div class="date-filters" data-element="dates-filters"></div>
     <div class="dates-body dialog-body" data-element="dates-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="discoveries-title"
+  aria-modal="true"
+  class="discoveries-modal family-dialog list-dialog steady-modal suggestion-modal"
+  data-element="discoveries-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="discoveries-title">{page.discoveries}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-tabs" data-element="discoveries-tabs"></div>
+    <div class="dialog-body" data-element="discoveries-body"></div>
   </div>
 </div>
 <div
@@ -387,6 +515,43 @@
     <div class="sheet-tabs" data-element="suggestions-tabs"></div>
     <div aria-live="polite" class="dialog-body" data-element="suggestions-body"></div>
     <div class="suggestions-foot" data-element="suggestions-foot"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="correction-modal family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
+  data-element="correction-modal"
+  data-page-aria-label="{page.correction}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <div class="edit-head" data-element="correction-head"></div>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="dialog-body" data-element="correction-body"></div>
+    <div class="suggestions-foot" data-element="correction-foot"></div>
   </div>
 </div>
 <div

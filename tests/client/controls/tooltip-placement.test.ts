@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  besideTooltipPlacement,
   helpTooltipPlacement,
   iconTooltipPlacement,
 } from '#source/client/controls/tooltip-placement';
@@ -42,5 +43,23 @@ test('centers an icon tooltip and moves it above at the foot of the screen', () 
   expect(iconTooltipPlacement({ button: lowButton, screen, tooltip })).toStrictEqual({
     left: 188,
     top: 664,
+  });
+});
+
+test('puts a tooltip beside its link, or below it without room', () => {
+  const button = { bottom: 220, left: 50, top: 200, width: 100 };
+  expect(besideTooltipPlacement({ button, screen, tooltip })).toStrictEqual({
+    left: 156,
+    top: 160,
+  });
+  const low = { ...button, bottom: 795, top: 775 };
+  expect(besideTooltipPlacement({ button: low, screen, tooltip })).toStrictEqual({
+    left: 156,
+    top: 688,
+  });
+  const wide = { ...button, width: 200 };
+  expect(besideTooltipPlacement({ button: wide, screen, tooltip })).toStrictEqual({
+    left: 50,
+    top: 226,
   });
 });

@@ -2,12 +2,32 @@ import '#source/client/access/access-dialog.css';
 import '#source/client/styles/main.css';
 import { loadVisitor } from '#source/client/access/access-client';
 import { startPresence } from '#source/client/access/presence';
+import { isGuestPage } from '#source/client/app/guest-page';
+import { loadParts, loadPartsInTurn } from '#source/client/app/lazy-parts';
 import { startPage } from '#source/client/app/page';
+import { firstScreenParts, guestParts, pageParts } from '#source/client/app/page-parts';
 import { watchSessionEnd } from '#source/client/app/session-end';
+import { readStartAnswers } from '#source/client/app/start-answers';
+import { loadUpdates } from '#source/client/notifications/updates-client';
+import { setPhotos } from '#source/client/photos/person-photos';
+import { loadPhotos } from '#source/client/photos/photos-client';
+import { loadDocuments } from '#source/client/scenes/documents/documents-client';
 import { loadFamilyChanges } from '#source/client/tree-changes/changes-client';
 
+const OTHER_PARTS_DELAY_IN_MILLISECONDS = 800;
+const withoutLink = { linkedPersonId: null };
+readStartAnswers();
 const visitor = loadVisitor();
 watchSessionEnd(visitor);
-const [{ linkedPersonId }, loadedChanges] = await Promise.all([visitor, loadFamilyChanges()]);
-startPage(linkedPersonId, loadedChanges);
+const [{ linkedPersonId }, loadedChanges, photos, documents, updates] = await Promise.all([
+  isGuestPage() ? withoutLink : visitor,
+  loadFamilyChanges(),
+  loadPhotos(),
+  loadDocuments(),
+  loadUpdates(),
+  loadParts(firstScreenParts(location.search)),
+]);
+setPhotos(photos);
+startPage({ documents, linkedPersonId, loaded: loadedChanges, updates });
 startPresence();
+await loadPartsInTurn(isGuestPage() ? guestParts() : pageParts, OTHER_PARTS_DELAY_IN_MILLISECONDS);

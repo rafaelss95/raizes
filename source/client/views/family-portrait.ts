@@ -5,7 +5,7 @@ import { countWithWord } from '#source/client/family/count-words';
 import { personOf } from '#source/client/family/family-store';
 import { FamilySide } from '#source/client/family/family-types';
 import { kinshipLabel } from '#source/client/family/kinship';
-import { isWeakLink } from '#source/client/family/link-level';
+import { isWeakLink, isWeakLinkBetween } from '#source/client/family/link-level';
 import { weakLinkWords } from '#source/client/family/link-words';
 import { monogramHtml } from '#source/client/family/monogram';
 import { nameWithSurname, shortPersonName } from '#source/client/family/names';
@@ -42,7 +42,11 @@ function childrenHtml(id: string): string | null {
   const isInRow = children.length <= ROW_CHILDREN;
   const count = escapedHtml(countWithWord(children, ...viewCopy.children));
   const figures = children.map((child) =>
-    figureHtml(child, isWeakLink(child) ? `child${WEAK_FLAG}` : 'child', kinshipOf(child)),
+    figureHtml(
+      child,
+      isWeakLinkBetween(id, child) ? `child${WEAK_FLAG}` : 'child',
+      kinshipOf(child),
+    ),
   );
   return `<div class="children ${isInRow ? 'in-row' : 'in-grid'}">${isInRow ? '' : `<h3>${count}</h3>`}<div>${figures.join('')}</div></div>`;
 }

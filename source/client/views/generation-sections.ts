@@ -1,12 +1,14 @@
 import type { GenerationName } from '#source/client/texts/view-texts';
 import type { FamilyGroup, GroupPerson } from '#source/client/views/generation-groups';
 import { viewState } from '#source/client/app/view-state';
+import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { monogramHtml } from '#source/client/family/monogram';
 import { shortPersonName } from '#source/client/family/names';
 import { withCrossIcon } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
+import { peopleTexts } from '#source/client/texts/people-texts';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { directRelatives, familyGroups } from '#source/client/views/generation-groups';
 import { visibleLevels } from '#source/client/views/generation-levels';
@@ -17,6 +19,13 @@ const PHONE_COLUMNS = 2;
 
 export function generationsHtml(): string {
   const levels = visibleLevels();
+  if (levels.size === 0) {
+    return emptyListHtml({
+      drawing: EmptyDrawing.LENS,
+      hint: viewCopy.emptyHint,
+      title: peopleTexts.empty,
+    });
+  }
   const direct = directRelatives(viewState.rootId);
   const generations = [...new Set(levels.values())]
     .toSorted((one, other) => other - one)

@@ -116,8 +116,8 @@ test('counts the siblings of the shared line in only one bud', () => {
   ]);
 });
 
-test('draws the lines of both sides to the shared ancestor, with dashes without a document', () => {
-  setFamily(withProofs(familyOfCousins(), new Map([['second-brother', Proof.ORIGINAL]])));
+test('draws the lines of both sides to the shared ancestor, with dashes where a link is probable', () => {
+  setFamily(withProofs(familyOfCousins(), new Map([['second-brother', Proof.PROBABLE]])));
   viewState.view = ViewId.LINES;
   const html = linesDrawingHtml(wholeLayout());
   const [ofElder, ofWife] = ['elder', 'elder-wife'].map((id) =>
@@ -125,7 +125,7 @@ test('draws the lines of both sides to the shared ancestor, with dashes without 
   );
   expect(ofElder).toHaveLength(BROTHER_COUNT);
   expect(ofElder?.map((path) => path.includes('stroke-dasharray'))).toStrictEqual(
-    ofElder?.map((path) => !path.includes('data-child="second-brother"')),
+    ofElder?.map((path) => path.includes('data-child="second-brother"')),
   );
   expect(ofWife).toHaveLength(BROTHER_COUNT - 1);
 });

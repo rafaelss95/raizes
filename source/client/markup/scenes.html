@@ -74,6 +74,30 @@
       </svg>
       <p class="document-status" data-element="document-status" role="status"></p>
     </div>
+    <div aria-hidden="true" class="locked-scene">
+      <svg class="locked-page" viewBox="0 0 120 160">
+        <g id="locked-page-drawing">
+          <path class="page-paper" d="M0 0H120V160H0Z" />
+          <path class="page-frame" d="M6 6H114V154H6ZM9 9H111V151H9Z" />
+          <path class="page-title" d="M38 24H82M48 31H72" />
+          <path
+            class="page-ink"
+            d="M20 46H100M20 54H94M20 62H98M20 70H76M20 86H100M20 94H90M20 102H97M20 110H60"
+          />
+          <path
+            class="page-signature"
+            d="M66 132C70 122 74 122 73 130S79 136 82 127 88 126 88 131 95 134 101 125M62 138H104"
+          />
+        </g>
+      </svg>
+      <span class="locked-seal">
+        <svg class="lock-drawing" viewBox="0 0 24 24">
+          <path d="M7.5 10.500V7.500a4.500 4.500 0 0 1 9 0v3" />
+          <rect height="9.500" rx="2.200" width="13" x="5.500" y="10.500" />
+          <path d="M12 14.300v2" />
+        </svg>
+      </span>
+    </div>
     <div class="document-sheets" data-element="document-sheets" hidden>
       <button
         class="scene-button sheet-turn"
@@ -100,9 +124,19 @@
     <div class="document-text" data-element="document-text">
       <h2 data-element="document-title" id="document-title"></h2>
       <p class="document-people" data-element="document-people"></p>
+      <p class="locked-note" data-element="locked-note"></p>
+      <div class="document-level" data-element="document-level"></div>
+      <div class="text-heading" data-element="transcription-heading">
+        <h3>{page.transcription}</h3>
+        <div class="text-tools" data-element="transcription-tools"></div>
+      </div>
+      <p class="voice-hint" data-element="voice-hint" hidden></p>
       <p class="document-original" data-element="document-original" lang="pt"></p>
       <div class="document-end" data-element="document-end">
-        <h3>{page.modernText}</h3>
+        <div class="text-heading">
+          <h3>{page.summary}</h3>
+          <div class="text-tools" data-element="summary-tools"></div>
+        </div>
         <p data-element="document-modern"></p>
         <p class="document-location" data-element="document-location"></p>
       </div>

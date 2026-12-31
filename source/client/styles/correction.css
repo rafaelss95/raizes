@@ -1,0 +1,51 @@
+.correction-form {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.correction-form .correction-message {
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-1-5);
+  min-height: 14rem;
+}
+
+.correction-text {
+  background-color: var(--subtle);
+  border-radius: var(--radius-8);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-1-5);
+  overflow-wrap: anywhere;
+  padding: var(--space-7) var(--space-10);
+  white-space: pre-line;
+}
+
+.correction-text mark {
+  background-color: color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: var(--radius-3);
+  color: inherit;
+}
+
+.correction-texts {
+  align-items: start;
+  display: grid;
+  gap: var(--space-12);
+
+  @media (--desktop) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.correction-texts h3 {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+  font-weight: 400;
+  padding-bottom: var(--space-7);
+}
+
+.correction-texts label {
+  padding: 0;
+}
+
+.suggestion-modal.correction-modal {
+  z-index: var(--layer-correction);
+}

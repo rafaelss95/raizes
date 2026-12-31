@@ -1,12 +1,16 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import type { Family, Person } from '#source/client/family/family-types';
+import type { Point } from '#source/client/motion/curves';
 import type { PlacedPerson } from '#source/client/tree/canopy-types';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { Proof } from '#source/client/family/family-types';
+import { treeCopy } from '#source/client/texts/tree-texts';
 import { growTo, isPersonInCanopy, renderCanopy, toggleBud } from '#source/client/tree/canopy';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { chosenBuds, currentCanopy } from '#source/client/tree/canopy-store';
 import { viewTransform } from '#source/client/tree/layout-store';
-import { focusOnPerson } from '#source/client/tree/viewport';
+import { focusOnPerson, revealHits } from '#source/client/tree/viewport';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import {
   controlMatching,
@@ -19,12 +23,31 @@ import { familyWithPerson } from '#tests/support/scene-family';
 import { wideFamily } from '#tests/support/wide-family';
 
 const FRAME_IN_MILLISECONDS = 20;
+const FAR_ANCESTOR = 'line-32';
 const CARDS = '[data-element="world"] .card';
+const MOVED_IN_PIXELS = 9;
+const screenMiddle = placeAt(500, 300);
 const SIBLINGS_BUD = 'siblings:child';
 
 function screenLeftOf(id: string): number {
   const left = currentCanopy()?.positions.get(id)?.x ?? Number.NaN;
   return viewTransform.x + left * viewTransform.scale;
+}
+
+function familyWithFarAncestor(changes: Partial<Person>): Family {
+  const people = wideFamily.people.map((person) =>
+    person.id === FAR_ANCESTOR ? { ...person, ...changes } : person,
+  );
+  return { ...wideFamily, people };
+}
+
+function screenPlaceOf(id: string): Point {
+  const placed = currentCanopy()?.placedPeople.find((person) => person.id === id);
+  const middle = (placed?.y ?? Number.NaN) + (placed?.height ?? Number.NaN) / 2;
+  return placeAt(
+    Math.round(viewTransform.x + (placed?.x ?? Number.NaN) * viewTransform.scale),
+    Math.round(viewTransform.y + middle * viewTransform.scale),
+  );
 }
 
 function areOverlapping(one: PlacedPerson, other: PlacedPerson): boolean {
@@ -65,6 +88,7 @@ test('closes the panel when a bud opens', () => {
 });
 
 test('moves the tag of a link together with its card', () => {
+  openWholePage({ family: familyWithPerson('half', { parentageProof: Proof.PROBABLE }) });
   toggleBud(SIBLINGS_BUD);
   expect(controlMatching('[data-link-tag="half"]').animate).toHaveBeenCalledOnce();
 });
@@ -95,17 +119,27 @@ test('fits what is open without opening the rest', () => {
 test.each(['canopy', 'lines'])('opens and closes every limb of the %s', (view) => {
   openWholePage({ family: wideFamily, search: `?view=${view}` });
   const before = new Set(personIdsIn(CARDS));
-  controlOf('open-limbs').click();
+  const button = controlOf('limbs-button');
+  expect(button.textContent).toBe(treeCopy.openLimbs);
+  button.click();
   const opened = personIdsIn(CARDS);
   expect(opened).toContain('cousin-descendant');
   expect(opened).toContain('line-64');
-  expect(controlOf('open-limbs')).toHaveProperty('disabled', true);
-  controlOf('close-limbs').click();
+  expect(button.textContent).toBe(treeCopy.closeLimbs);
+  button.click();
   const closed = personIdsIn(CARDS);
   expect(closed.length).toBeLessThanOrEqual(before.size);
   expect(closed).toContain('line-4');
   expect(closed).not.toContain('line-64');
-  expect(controlOf('close-limbs')).toHaveProperty('disabled', true);
+  expect(button.textContent).toBe(treeCopy.openLimbs);
+});
+
+test('offers to open the limbs while one of them is closed', () => {
+  const button = controlOf('limbs-button');
+  button.click();
+  expect(button.textContent).toBe(treeCopy.closeLimbs);
+  toggleBud(String(controlMatching('[data-bud]').dataset.bud));
+  expect(button.textContent).toBe(treeCopy.openLimbs);
 });
 
 test('keeps who is in the middle of the screen still while every limb opens', () => {
@@ -114,7 +148,7 @@ test('keeps who is in the middle of the screen still while every limb opens', ()
   focusOnPerson('line-2');
   const { scale } = viewTransform;
   const before = screenLeftOf('line-2');
-  controlOf('open-limbs').click();
+  controlOf('limbs-button').click();
   expect(screenLeftOf('line-2')).toBeCloseTo(before);
   expect(viewTransform.scale).toBe(scale);
   expect(viewState.selectedId).toBeNull();
@@ -129,7 +163,7 @@ test('leaves room around the start person when every relative is open', () => {
 test('draws again in the same place when it does not have to refit', () => {
   Object.assign(viewTransform, { scale: 1, ...placeAt(5, 5) });
   renderCanopy(false);
-  expect(controlOf('world').style.transform).toBe('translate(5px,5px) scale(1)');
+  expect(controlOf('camera').style.transform).toBe('translate(5px,5px) scale(1)');
 });
 
 test('grows only to who belongs to the tree', () => {
@@ -185,4 +219,34 @@ test('keeps the owner of a bud still between the small cards of the lines', () =
   toggleBud('parents:line-8');
   expect(isPersonInCanopy('line-16')).toBe(true);
   expect(screenLeftOf('line-8')).toBeCloseTo(before);
+});
+
+test('opens the way to the chosen confirmation and dims the others', () => {
+  const changes: Readonly<Record<string, Partial<Person>>> = {
+    [FAR_ANCESTOR]: { father: '', mother: '' },
+    'line-16': { parentageProof: Proof.PROBABLE },
+    'line-33': { father: '', mother: '' },
+  };
+  const people = wideFamily.people.map((person) => ({ ...person, ...changes[person.id] }));
+  const family = { ...wideFamily, people };
+  openWholePage({ family });
+  expect(isPersonInCanopy(FAR_ANCESTOR)).toBe(false);
+  openWholePage({ family, search: '?confirmation=probable' });
+  expect(personIdsIn(`${CARDS}.legend-hit`)).toStrictEqual([
+    FAR_ANCESTOR,
+    'line-33',
+    'oldest-aunt',
+  ]);
+  expect(controlMatching(`[data-id="${FAR_ANCESTOR}"]`).style.opacity).toBe('1');
+  expect(isPersonInCanopy(FAR_ANCESTOR)).toBe(true);
+});
+
+test('moves to a hit of the legend only when none is on the screen', () => {
+  const family = familyWithFarAncestor({ isDeceased: true });
+  openWholePage({ family, search: '?reach=complete' });
+  controlMatching('.legend-filter[data-filter="deceased"]').fire('click');
+  expect(screenPlaceOf(FAR_ANCESTOR)).toStrictEqual(screenMiddle);
+  Object.assign(viewTransform, placeAt(viewTransform.x + MOVED_IN_PIXELS, viewTransform.y));
+  revealHits();
+  expect(screenPlaceOf(FAR_ANCESTOR).x).toBe(screenMiddle.x + MOVED_IN_PIXELS);
 });

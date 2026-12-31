@@ -1,12 +1,9 @@
 import type { PageTile } from '#source/client/scenes/book-preview/page-tile';
-import type { SampleLook } from '#source/client/scenes/book-preview/sample-art';
 import type { SampledBook } from '#source/client/scenes/book/book-pages';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { clamp } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
-import { bookPage } from '#source/client/scenes/book-film/book-volume';
-import { sampleArt } from '#source/client/scenes/book-preview/sample-art';
-import { SampleName, samplePageNumber } from '#source/client/scenes/book-preview/samples';
+import { samplePageNumber } from '#source/client/scenes/book-preview/samples';
 import { canvasContext, drawingScale, newCanvas } from '#source/client/scenes/camera/canvas-frame';
 import { samplePlaceText } from '#source/client/texts/book-texts';
 
@@ -17,7 +14,6 @@ const state: ViewerState = {
   book: null,
   drawn: new Set(),
   isClosing: false,
-  look: null,
   night: null,
   tiles: [],
 };
@@ -34,11 +30,11 @@ export function closePageViewer(): void {
 }
 
 export function openPageViewer(
-  { look, tile, tiles }: EnlargedTile,
+  { tile, tiles }: EnlargedTile,
   book: Promise<SampledBook | null>,
 ): void {
   const strip = stripElement();
-  Object.assign(state, { book, drawn: new Set(), isClosing: false, look, tiles });
+  Object.assign(state, { book, drawn: new Set(), isClosing: false, tiles });
   strip.replaceChildren(...tiles.map((each) => slideOf(each)));
   viewerElement().hidden = false;
   setBehind(true);
@@ -131,12 +127,7 @@ async function largePage(
   { sample }: PageTile,
   { clientHeight, clientWidth }: Element,
 ): Promise<HTMLCanvasElement | null> {
-  const { look } = state;
   const scale = drawingScale(SHARPNESS);
-  if (sample.name === SampleName.COVER && look != null) {
-    const size = (clientWidth * scale) / bookPage.width;
-    return sampleArt(sample.name, { ...look, scale: Math.max(look.scale, size) }).canvas;
-  }
   const book = await state.book;
   const page = book?.pages[samplePageNumber(sample, book) - 1];
   if (page == null) {
@@ -208,7 +199,7 @@ function shownPlace(): number {
   return clamp(Math.round(scrollLeft / Math.max(1, clientWidth)), 0, state.tiles.length - 1);
 }
 
-function slideOf({ art, sample }: PageTile): HTMLElement {
+function slideOf({ art }: PageTile): HTMLElement {
   const slide = document.createElement('div');
   const page = document.createElement('div');
   const canvas = document.createElement('canvas');
@@ -216,7 +207,6 @@ function slideOf({ art, sample }: PageTile): HTMLElement {
   canvasContext(canvas).drawImage(art, 0, 0);
   Object.assign(slide, { className: 'page-viewer-slide' });
   Object.assign(page, { className: 'page-viewer-paper' });
-  page.dataset.sample = sample.name;
   page.append(canvas);
   slide.append(page);
   return slide;
@@ -238,13 +228,12 @@ function viewerElement(): HTMLElement {
   return elementOf('page-viewer', HTMLElement);
 }
 
-export type EnlargedTile = { look: SampleLook; tile: PageTile; tiles: ReadonlyArray<PageTile> };
+export type EnlargedTile = { tile: PageTile; tiles: ReadonlyArray<PageTile> };
 
 type ViewerState = {
   book: Promise<SampledBook | null> | null;
   drawn: Set<number>;
   isClosing: boolean;
-  look: SampleLook | null;
   night: Animation | null;
   tiles: ReadonlyArray<PageTile>;
 };

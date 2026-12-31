@@ -1,6 +1,13 @@
 import { expect, test } from 'vitest';
-import { emDashProblems, plainPaths, secretFileProblems } from '#source/checks/repository-rules';
+import {
+  curlyQuoteProblems,
+  emDashProblems,
+  plainPaths,
+  secretFileProblems,
+} from '#source/checks/repository-rules';
 
+const CURLY_QUOTE_CODE_POINT = 8220;
+const CURLY_QUOTE = String.fromCodePoint(CURLY_QUOTE_CODE_POINT);
 const EM_DASH_CODE_POINT = 0x20_14;
 const EM_DASH = String.fromCodePoint(EM_DASH_CODE_POINT);
 
@@ -12,6 +19,13 @@ test('reports the line of an em dash in a text file and skips a binary one', () 
   ];
   expect(emDashProblems(files)).toStrictEqual([
     'README.md:2 uses an em dash, write two sentences or a comma',
+  ]);
+});
+
+test('reports the line of a curly quote', () => {
+  const files = [{ content: Buffer.from(`plain "text"\n${CURLY_QUOTE}text`), path: 'copy.ts' }];
+  expect(curlyQuoteProblems(files)).toStrictEqual([
+    'copy.ts:2 uses a curly quote, write a straight one',
   ]);
 });
 

@@ -1,13 +1,22 @@
+import { rememberedByFamily, rememberedByPerson } from '#source/client/family/family-memory';
 import { family, findPerson, isKnownPerson, personOf } from '#source/client/family/family-store';
-import { Sex } from '#source/client/family/family-types';
+import { RelationshipKind, Sex } from '#source/client/family/family-types';
 
 const UNKNOWN_PARENTS_PREFIX = 'parents of ';
-
-export function ancestorDepths(id: string): ReadonlyMap<string, number> {
-  return depthsFrom(id, parentIds);
-}
-
-export function ancestorDepthsWithSiblings(id: string): ReadonlyMap<string, number> {
+const childIdsByParent = rememberedByFamily(() => {
+  const children = new Map<string, string[]>();
+  for (const { father, id, mother } of family().people) {
+    for (const parent of new Set([father, mother])) {
+      if (parent == null) {
+        continue;
+      }
+      children.set(parent, [children.get(parent) ?? [], id].flat());
+    }
+  }
+  return children;
+});
+export const ancestorDepths = rememberedByPerson((id) => depthsFrom(id, parentIds));
+export const ancestorDepthsWithSiblings = rememberedByPerson((id) => {
   const depths = new Map(ancestorDepths(id));
   for (const [ancestorId, depth] of ancestorDepths(id)) {
     const siblings = siblingsWithoutParents(ancestorId);
@@ -18,13 +27,29 @@ export function ancestorDepthsWithSiblings(id: string): ReadonlyMap<string, numb
     }
   }
   return depths;
+});
+export const descendantDepths = rememberedByPerson((id) => depthsFrom(id, childIds));
+export const partnerIds = rememberedByPerson((id): ReadonlyArray<string> => {
+  const person = findPerson(id);
+  if (person == null) {
+    return [];
+  }
+  const own = person.relationships.flatMap(({ partnerId }) =>
+    isKnownPerson(partnerId) ? [partnerId] : [],
+  );
+  const { people } = family();
+  const others = people.flatMap((other) =>
+    other.relationships.some(({ partnerId }) => partnerId === id) ? [other.id] : [],
+  );
+  return [...new Set([own, others].flat())];
+});
+
+export function areCompanions(first: string, second: string): boolean {
+  return hasRelationship(first, second, RelationshipKind.COMPANION);
 }
 
 export function areFormerSpouses(first: string, second: string): boolean {
-  return (
-    (personOf(first).formerSpouses ?? []).includes(second) ||
-    (personOf(second).formerSpouses ?? []).includes(first)
-  );
+  return hasRelationship(first, second, RelationshipKind.FORMER_SPOUSE);
 }
 
 export function byGender(id: string, words: GenderWords): string {
@@ -39,14 +64,7 @@ export function byGender(id: string, words: GenderWords): string {
 }
 
 export function childIds(id: string): ReadonlyArray<string> {
-  const { people } = family();
-  return people.flatMap((person) =>
-    person.father === id || person.mother === id ? [person.id] : [],
-  );
-}
-
-export function descendantDepths(id: string): ReadonlyMap<string, number> {
-  return depthsFrom(id, childIds);
+  return childIdsByParent().get(id) ?? [];
 }
 
 export function isFemale(id: string): boolean {
@@ -56,19 +74,6 @@ export function isFemale(id: string): boolean {
 export function parentIds(id: string): ReadonlyArray<string> {
   const person = findPerson(id);
   return [person?.father, person?.mother].filter((parent) => isKnownPerson(parent));
-}
-
-export function partnerIds(id: string): ReadonlyArray<string> {
-  const person = findPerson(id);
-  if (person == null) {
-    return [];
-  }
-  const own = [...person.spouses, person.partner].filter((partner) => isKnownPerson(partner));
-  const { people } = family();
-  const others = people.flatMap((other) =>
-    other.spouses.includes(id) || other.partner === id ? [other.id] : [],
-  );
-  return [...new Set([own, others].flat())];
 }
 
 export function siblingsWithoutParents(id: string): ReadonlyArray<string> {
@@ -89,6 +94,12 @@ function depthsFrom(
     }
   }
   return depths;
+}
+
+function hasRelationship(first: string, second: string, kind: RelationshipKind): boolean {
+  const isToldBy = (id: string, partnerId: string): boolean =>
+    personOf(id).relationships.some((own) => own.partnerId === partnerId && own.kind === kind);
+  return isToldBy(first, second) || isToldBy(second, first);
 }
 
 export type GenderWords = { feminine: string; masculine: string; neutral: string };

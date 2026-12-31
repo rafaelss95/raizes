@@ -15,7 +15,7 @@ const proofs: Readonly<Record<Proof, string>> = {
   [Proof.BOOK]: 'só em livro de genealogia, sem documento',
   [Proof.CERTIFICATE]: 'certidão',
   [Proof.DOCUMENT]: 'documento',
-  [Proof.FAMILY]: 'relato da família, sem documento',
+  [Proof.FAMILY]: 'informado pela família, sem documento',
   [Proof.INDEXED]: 'registro indexado, sem a imagem original',
   [Proof.ORIGINAL]: 'imagem do registro original',
   [Proof.PROBABLE]: 'provável, por indícios',
@@ -28,8 +28,9 @@ export const exportTexts = {
   formerCouple: 'Casal separado.',
   isHome: (label: string): boolean => HOME_PATTERN.test(label),
   isOccupation: (label: string): boolean => label.startsWith('Profiss'),
-  modernText: 'Em português de hoje',
   otherPlace: 'Também neste lugar',
+  outsideUnion: 'União com quem não tem ficha na árvore',
+  partnerName: 'Casamento com quem não tem ficha na árvore',
   partners: 'União, não casamento.',
   placeholderName: 'O nome ainda está por confirmar.',
   probable: 'provável',
@@ -38,7 +39,9 @@ export const exportTexts = {
   searchNames: 'Outras grafias usadas na busca, nem todas em documento',
   siblings: 'Irmãos, com pais ainda por confirmar',
   site: 'Raízes',
+  summary: 'Resumo',
   undisclosedMother: 'Mãe: não informada.',
+  union: 'União',
   unknownProof: 'sem classificação no site',
 };
 
@@ -57,8 +60,8 @@ export function exportFileName(day: string): string {
 export function fileNoteText({ CLUE, INDEXED, PROVEN, WEAK }: typeof Quality): string {
   return [
     'Árvore da família exportada do site Raízes.',
-    `Grau de certeza das fontes (QUAY): ${PROVEN} é certidão, documento ou imagem original; ${INDEXED} é registro só indexado; ${WEAK} é livro de genealogia, relato da família ou dado provável; ${CLUE} é pista sem prova.`,
-    'A nota de cada pessoa diz se a filiação tem documento, é provável, vem só de livro ou é relato da família.',
+    `Grau de certeza das fontes (QUAY): ${PROVEN} é certidão, documento ou imagem original; ${INDEXED} é registro só indexado; ${WEAK} é livro de genealogia, informação da família ou dado provável; ${CLUE} é pista sem prova.`,
+    'A nota de cada pessoa diz se o parentesco com os pais foi confirmado por documento, confirmado pela família ou é provável.',
     'O arquivo tem dados de pessoas vivas, marcados como confidenciais.',
   ].join('\n');
 }

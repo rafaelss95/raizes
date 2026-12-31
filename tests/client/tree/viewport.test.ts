@@ -4,6 +4,7 @@ import { pageAction } from '#source/client/app/page-actions';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { selectPerson } from '#source/client/panel/person-panel';
 import { cardSize, miniCardSize } from '#source/client/tree/canopy-measures';
+import { generationColumnWidth } from '#source/client/tree/generation-bands';
 import { currentLayout, viewTransform } from '#source/client/tree/layout-store';
 import {
   centerAbovePanel,
@@ -22,6 +23,7 @@ import { placeAt } from '#tests/client/scenes/fakes/place';
 import { wideFamily } from '#tests/support/wide-family';
 
 const PANEL_DELAY_IN_MILLISECONDS = 30;
+const SETTLED_IN_MILLISECONDS = 600;
 const start = { scale: 0.5, ...placeAt(7, 9) };
 
 function drawnLayout(): Layout {
@@ -52,12 +54,16 @@ beforeEach(() => {
 
 test('writes the place of the tree, with less detail from afar', () => {
   moveView(3, 1, true);
+  const camera = controlOf('camera');
   const world = controlOf('world');
-  expect(world.style.transform).toBe('translate(10px,10px) scale(0.5)');
+  expect(camera.style.transform).toContain('translate(10px,10px)');
   expect(world.classList.contains('far')).toBe(true);
-  expect(world.classList.contains('still')).toBe(false);
+  expect(camera.classList.contains('still')).toBe(false);
+  vi.advanceTimersByTime(SETTLED_IN_MILLISECONDS);
+  expect(camera.style.transform).toBe('translate(10px,10px) scale(1)');
+  expect(world.style.transform).toBe('scale(0.5)');
   moveView(0, 0, false);
-  expect(world.classList.contains('still')).toBe(true);
+  expect(camera.classList.contains('still')).toBe(true);
   focusOnPerson('father');
   expect(world.classList.contains('far')).toBe(false);
   expect(viewScale()).toBe(0.9);
@@ -89,7 +95,10 @@ test('fits the whole tree inside the screen', () => {
   fitAll();
   const { worldHeight, worldWidth } = drawnLayout();
   const { scale } = viewTransform;
-  expect(viewTransform.x * 2 + worldWidth * scale).toBeCloseTo(1000);
+  const column = generationColumnWidth(scale);
+  expect(column).toBeGreaterThan(0);
+  expect(viewTransform.x).toBeGreaterThanOrEqual(column);
+  expect(viewTransform.x * 2 + worldWidth * scale).toBeCloseTo(1000 + column);
   expect(viewTransform.y * 2 + worldHeight * scale).toBeCloseTo(540);
   viewState.view = ViewId.FAMILY;
   openWholePage({ search: '?view=family' });

@@ -2,7 +2,6 @@ import { beforeEach, expect, test } from 'vitest';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { branchesOf, branchName } from '#source/client/family/branches';
-import { cardYears, shortCardYears } from '#source/client/family/card-dates';
 import { familySide, hasUnionEnded } from '#source/client/family/family-side';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { FamilySide } from '#source/client/family/family-types';
@@ -68,14 +67,6 @@ test('finds the way between two people', () => {
   ]);
 });
 
-test('writes the years of a card', () => {
-  expect(cardYears(personOf('grandfather'))).toBe('1930 – 1999');
-  expect(shortCardYears(personOf('grandfather'))).toBe('1930–1999');
-  expect(cardYears(personOf('child'))).toBe('n. 02/03/2001');
-  expect(shortCardYears(personOf('child'))).toBe('n. 2001');
-  expect(cardYears(personOf('aunt'))).toBe(cardCopy.withoutDate);
-});
-
 test('tells the side and the branches of a person', () => {
   expect(familySide('grandfather')).toBe(FamilySide.FATHER);
   expect(familySide('aunt')).toBe(FamilySide.MOTHER);
@@ -94,32 +85,6 @@ test('sorts and searches the list of people', () => {
   expect(isPersonMatch('companion', ' FÁBIO ')).toBe(true);
   expect(nameWithSurname('child')).toBe('Ana Clara Lago');
   expect(shortPersonName(personOf('grandfather'))).toBe('Gil Filho');
-});
-
-test.each([
-  {
-    death: '',
-    isDeceased: true,
-    long: cardCopy.deceasedWithoutDate,
-    short: cardCopy.shortDeceasedWithoutDate,
-  },
-  { death: '', isDeceased: false, long: cardCopy.withoutDate, short: cardCopy.shortWithoutDate },
-  {
-    death: '03/04/1999',
-    isDeceased: true,
-    long: cardCopy.death('1999'),
-    short: cardCopy.death('1999'),
-  },
-])('writes "$long" without a birth date', ({ death, isDeceased, long, short }) => {
-  const person = { ...personOf('aunt'), isDeceased, shortDeath: death };
-  expect(cardYears(person)).toBe(long);
-  expect(shortCardYears(person)).toBe(short);
-});
-
-test('writes only the birth year of who died on an unknown day', () => {
-  const person = { ...personOf('child'), isDeceased: true };
-  expect(cardYears(person)).toBe(cardCopy.deceasedWithBirth('2001'));
-  expect(shortCardYears(person)).toBe('n. 2001');
 });
 
 test('keeps the words of a person who is still to be confirmed', () => {

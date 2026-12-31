@@ -3,6 +3,7 @@ import type { TextCheck } from '#source/client/guest/private-texts';
 import type { Question } from '#source/client/questions/questions';
 import { family, findPerson, personOf } from '#source/client/family/family-store';
 import { searchedNames } from '#source/client/family/names';
+import { readableDocuments } from '#source/client/family/readable-documents';
 import { childIds, partnerIds } from '#source/client/family/relatives';
 import { privateTextCheck } from '#source/client/guest/private-texts';
 import { plainHtml } from '#source/client/page/plain-html';
@@ -38,9 +39,8 @@ export function agentPrompt({ gaps, hypotheses, personId, routes, title }: Quest
 
 export function documentsAbout(personId: string | null): ReadonlyArray<FamilyDocument> {
   const titles = new Set<string>();
-  return family().documents.filter(({ partnerId, people, personId: ownerId, title }) => {
-    const isAbout =
-      personId != null && [ownerId, partnerId, ...people].some((id) => id === personId);
+  return readableDocuments().filter(({ ownerIds, people, title }) => {
+    const isAbout = personId != null && [ownerIds, people].flat().includes(personId);
     const stem = documentStem(title);
     const isNew = isAbout && !titles.has(stem);
     if (isNew) {

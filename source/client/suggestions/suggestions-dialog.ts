@@ -2,8 +2,11 @@ import type { Hypothesis } from '#source/client/family/family-types';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import type { NoteForm } from '#source/client/suggestions/suggestions-markup';
 import { loadRole } from '#source/client/access/access-client';
+import { isAdministrator } from '#source/client/access/admin-badge';
+import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { ignoreFailure } from '#source/client/controls/elements';
 import {
   closeSheet,
@@ -93,6 +96,7 @@ const screen: SuggestionsScreen = {
 
 function openSuggestions(id = ''): void {
   screen.answer = null;
+  screen.isReviewer = isAdministrator() || storedText(StorageKey.ADMINISTRATOR) != null;
   screen.openId = id;
   screen.tab = SuggestionTab.TO_REVIEW;
   screen.loadNumber += 1;
@@ -102,13 +106,6 @@ function openSuggestions(id = ''): void {
   bodyElement().innerHTML = loadingHtml();
   footElement().replaceChildren();
   load(screen.loadNumber).catch(ignoreFailure);
-}
-
-export function showReviewer(isReviewer: boolean): void {
-  screen.isReviewer = isReviewer;
-  elementOf('suggestions-item-text', HTMLElement).textContent = isReviewer
-    ? suggestionsTexts.received
-    : suggestionsTexts.sent;
 }
 
 export function startSuggestions(): void {
@@ -122,10 +119,14 @@ function bodyElement(): HTMLElement {
 }
 
 function approve(suggestion: FamilySuggestion): void {
-  const { hypothesisId, personId } = suggestion;
+  const { documentId, documentPart, hypothesisId, personId } = suggestion;
   const people = findHypothesis(hypothesisId)?.personIds ?? [];
   const [onlyPerson = ''] = people.length === 1 ? people : [];
   closeSheet(sheet);
+  if (documentPart != null) {
+    pageAction('openCorrection')([documentId, documentPart].join(VALUE_SEPARATOR), suggestion);
+    return;
+  }
   pageAction('openEdit')(personId || onlyPerson, suggestion);
 }
 

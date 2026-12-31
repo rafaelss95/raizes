@@ -1,0 +1,60 @@
+.discovery {
+  margin-inline: auto;
+  max-width: 40rem;
+}
+
+.discovery .date-trust,
+.discovery small {
+  padding-top: var(--space-4);
+}
+
+.discovery-houses {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.discovery-houses .story {
+  border-top: 0.0625rem solid var(--border-soft);
+  justify-self: center;
+  padding: var(--space-20) 0 var(--space-10);
+  width: 100%;
+}
+
+.discovery-introduction {
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--font-size-17);
+  line-height: var(--line-height-1-62);
+  margin-inline: auto;
+  max-width: 40rem;
+  padding: var(--space-12) 0 var(--space-20);
+}
+
+.discovery-links {
+  align-items: center;
+  color: var(--text-soft);
+  column-gap: var(--space-14);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--font-size-14);
+}
+
+.family-dialog .discovery-link {
+  align-items: center;
+  background-color: transparent;
+  border: 0;
+  color: var(--accent);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--font-size-14);
+  font-weight: 600;
+  min-height: 2.25rem;
+  padding: 0;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.1875rem;
+}
+
+.family-dialog .discovery-link:active {
+  transform: scale(0.96);
+}

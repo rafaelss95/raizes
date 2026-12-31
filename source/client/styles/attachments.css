@@ -23,7 +23,7 @@
 }
 
 .attachments .suggestion-attach {
-  align-items: end;
+  align-items: center;
   display: inline-flex;
   gap: var(--space-8);
   line-height: var(--line-height-17-pixels);

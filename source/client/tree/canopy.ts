@@ -1,5 +1,6 @@
 import type { CanopyLayout, PlacedPerson } from '#source/client/tree/canopy-types';
 import type { LayoutPosition } from '#source/client/tree/layout-types';
+import type { WorldArea } from '#source/client/tree/world-area';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { treeArea } from '#source/client/controls/drawer-space';
@@ -8,6 +9,7 @@ import { ancestorDepths } from '#source/client/family/relatives';
 import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
 import { isCanopyView, worldElement } from '#source/client/page/areas';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { treeCopy } from '#source/client/texts/tree-texts';
 import { budHtml, cardHtml, vacancyHtml } from '#source/client/tree/canopy-cards';
 import { canopyDrawingHtml } from '#source/client/tree/canopy-drawing';
 import { frameWithItems } from '#source/client/tree/canopy-framing';
@@ -20,7 +22,11 @@ import {
   setCurrentCanopy,
 } from '#source/client/tree/canopy-store';
 import { LimbKind } from '#source/client/tree/canopy-types';
-import { drawGenerationBands, startGenerationBands } from '#source/client/tree/generation-bands';
+import {
+  drawGenerationBands,
+  generationColumnWidth,
+  startGenerationBands,
+} from '#source/client/tree/generation-bands';
 import { drawnKeys, growCanopy } from '#source/client/tree/grow-canopy';
 import { updateHighlight } from '#source/client/tree/highlight';
 import { viewTransform } from '#source/client/tree/layout-store';
@@ -35,6 +41,7 @@ import {
   frameView,
   showView,
 } from '#source/client/tree/viewport';
+import { areaOnScreen, isInArea } from '#source/client/tree/world-area';
 
 const MOST_LIMBS_TO_PERSON = 14;
 const moveTiming = { duration: 460, easing: SMOOTH_EASING };
@@ -69,8 +76,7 @@ export function renderCanopy(shouldRefit: boolean): void {
 
 export function startCanopy(): void {
   elementOf('fit-button', HTMLElement).addEventListener('click', showAll);
-  elementOf('open-limbs', HTMLElement).addEventListener('click', openEveryLimb);
-  elementOf('close-limbs', HTMLElement).addEventListener('click', closeEveryLimb);
+  elementOf('limbs-button', HTMLElement).addEventListener('click', toggleEveryLimb);
   startGenerationBands();
   startMinimap();
 }
@@ -109,12 +115,7 @@ function animateArrival(element: HTMLElement, place: LayoutPosition, origin: Lay
   );
 }
 
-function animateChange(
-  before: ReadonlyMap<string, LayoutPosition>,
-  after: ReadonlyMap<string, LayoutPosition>,
-  origin: LayoutPosition,
-  shift: LayoutPosition,
-): void {
+function animateChange({ after, area, before, origin, shift }: CanopyChange): void {
   const world = worldElement();
   world.querySelector('svg')?.animate([{ opacity: 0.4 }, { opacity: 1 }], moveTiming);
   for (const element of world.querySelectorAll<HTMLElement>(
@@ -123,22 +124,34 @@ function animateChange(
     const { bud, id, linkTag } = element.dataset;
     const key = id ?? bud ?? linkTag ?? '';
     const place = after.get(key);
-    const old = before.get(key);
     if (place == null) {
+      continue;
+    }
+    const old = before.get(key);
+    const start = old == null ? place : { x: old.x + shift.x, y: old.y + shift.y };
+    if (!isInArea(area, [place, start])) {
       continue;
     } else if (old == null) {
       animateArrival(element, place, origin);
-      continue;
-    }
-    const x = old.x + shift.x - place.x;
-    const y = old.y + shift.y - place.y;
-    if (x !== 0 || y !== 0) {
-      element.animate(
-        [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }],
-        moveTiming,
-      );
+    } else {
+      animateMove(element, start, place);
     }
   }
+}
+
+function animateMove(element: HTMLElement, start: LayoutPosition, place: LayoutPosition): void {
+  const x = start.x - place.x;
+  const y = start.y - place.y;
+  if (x !== 0 || y !== 0) {
+    element.animate(
+      [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'none' }],
+      moveTiming,
+    );
+  }
+}
+
+function areLimbsOpen({ buds }: CanopyLayout): boolean {
+  return buds.length > 0 && buds.every(({ isOpen }) => isOpen);
 }
 
 function closeEveryLimb(): void {
@@ -185,8 +198,10 @@ function drawCanopy(): CanopyLayout {
   updateHighlight();
   drawGenerationBands(layout);
   drawMinimap(layout);
-  elementOf('open-limbs', HTMLButtonElement).disabled = buds.every(({ isOpen }) => isOpen);
-  elementOf('close-limbs', HTMLButtonElement).disabled = !buds.some(({ isOpen }) => isOpen);
+  elementOf('limbs-button', HTMLButtonElement).disabled = buds.length === 0;
+  elementOf('limbs-button', HTMLElement).textContent = areLimbsOpen(layout)
+    ? treeCopy.closeLimbs
+    : treeCopy.openLimbs;
   return layout;
 }
 
@@ -246,8 +261,9 @@ function redrawAround(ownerId: string, before: CanopyLayout, shouldFrame = true)
   const { scale, x, y } = viewTransform;
   showView({ scale, x: x - shift.x * scale, y: y - shift.y * scale }, false);
   if (!isMotionReduced()) {
-    growCanopy(0, known);
-    animateChange(oldPlaces, places, origin, shift);
+    const area = shouldFrame ? null : areaOnScreen();
+    growCanopy(0, known, area);
+    animateChange({ after: places, area, before: oldPlaces, origin, shift });
   }
   const added = layout.placedPeople.filter((placed) => !oldPlaces.has(placed.id));
   if (shouldFrame && added.length > 0) {
@@ -268,5 +284,30 @@ function showAll(): void {
 }
 
 function showItems(added: ReadonlyArray<PlacedPerson>, owner: PlacedPerson): void {
-  showView(frameWithItems([...added, owner], owner, treeArea(), viewTransform), true);
+  const area = treeArea();
+  const column = generationColumnWidth(viewTransform.scale);
+  const next = frameWithItems(
+    [...added, owner],
+    owner,
+    { ...area, width: area.width - column },
+    { ...viewTransform, x: viewTransform.x - column },
+  );
+  showView({ ...next, x: next.x + column }, true);
 }
+
+function toggleEveryLimb(): void {
+  const layout = currentCanopy();
+  if (layout != null && areLimbsOpen(layout)) {
+    closeEveryLimb();
+  } else {
+    openEveryLimb();
+  }
+}
+
+type CanopyChange = {
+  after: ReadonlyMap<string, LayoutPosition>;
+  area: WorldArea | null;
+  before: ReadonlyMap<string, LayoutPosition>;
+  origin: LayoutPosition;
+  shift: LayoutPosition;
+};

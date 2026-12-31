@@ -12,8 +12,10 @@ beforeEach(() => {
 });
 
 test.each([
-  ['?documents', 'sources:'],
-  ['?documents&sources', 'sources:'],
+  ['?archive', 'archive:'],
+  ['?documents', 'archive:'],
+  ['?documents&sources', 'archive:'],
+  ['?sources', 'archive:'],
   ['?hypotheses', 'questions:'],
   ['?mysteries=gil', 'questions:gil'],
   ['?questions=gil', 'questions:gil'],
@@ -28,6 +30,9 @@ test.each([
   ['?kinship=child', 'kinship:child'],
   ['?kinship=child,aunt', 'kinship:child,aunt'],
   ['?dates=&dates=x', 'dates:'],
+  ['?people', 'people:'],
+  ['?people=lago,living', 'people:lago,living'],
+  ['?photo=aunt', 'photo:aunt'],
 ])('reads the window of %s', (search, opened) => {
   expect(openIn(search)).toStrictEqual([opened]);
 });
@@ -42,6 +47,7 @@ test.each([
   '?history',
   '?hypothesis',
   '?notifications',
+  '?photo=aunt',
   '?suggestions',
 ])('opens nothing of the family for a guest in %s', (search) => {
   setFamily({ ...sceneFamily, isGuest: true });
@@ -51,6 +57,9 @@ test.each([
 test.each([
   '?timeline=open',
   '?access=stranger',
+  '?people=stranger',
+  '?photo',
+  '?photo=stranger',
   '?document',
   '?document=stranger',
   '?hypothesis=stranger',

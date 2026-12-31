@@ -8,8 +8,13 @@ import type {
   Union,
   Vacancy,
 } from '#source/client/tree/canopy-types';
-import { personOf } from '#source/client/family/family-store';
-import { parentIds, partnerIds, siblingsWithoutParents } from '#source/client/family/relatives';
+import { viewState } from '#source/client/app/view-state';
+import {
+  areCompanions,
+  parentIds,
+  partnerIds,
+  siblingsWithoutParents,
+} from '#source/client/family/relatives';
 import { ancestorHosts } from '#source/client/tree/ancestor-hosts';
 import { relativesBlock } from '#source/client/tree/canopy-ancestors';
 import { canopyBuds } from '#source/client/tree/canopy-buds';
@@ -31,7 +36,9 @@ export function canopyLayout(
   reach: Reach,
   branches: ReadonlyArray<string>,
 ): CanopyLayout {
-  forgetBudsOfOtherFilters([rootId, reach, branches.join(',')].join('|'));
+  forgetBudsOfOtherFilters(
+    [rootId, reach, branches.join(','), viewState.confirmations.join(',')].join('|'),
+  );
   const filters = { branches, reach, rootId };
   const scope = { ...filters, hosts: ancestorHosts(filters) };
   const climb = { direction: -1, id: rootId, level: 0, role: PersonRole.ROOT };
@@ -144,7 +151,7 @@ function unionsOf(
   return placedPeople.flatMap(({ id }) =>
     partnerIds(id).flatMap((partner) => {
       const [firstId] = [id, partner].toSorted();
-      const isPartnership = personOf(id).partner === partner || personOf(partner).partner === id;
+      const isPartnership = areCompanions(id, partner);
       return placedById.has(partner) && firstId === id
         ? [{ firstId: id, isPartnership, secondId: partner }]
         : [];

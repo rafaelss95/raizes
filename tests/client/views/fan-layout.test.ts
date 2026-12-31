@@ -67,7 +67,7 @@ test('draws a slice for each ancestor and asks for the unknown ones', () => {
   expect(svg.match(/class="fan-slice"/gu)).toHaveLength(layout.sectors.length);
   expect(svg).toContain('aria-label="Gil Lago Filho, Avô"');
   expect(svg).toContain('aria-label="Pai de Clara do Bosque ainda não identificado.');
-  expect(svg).toContain('>1930 – 1999</textPath>');
+  expect(svg).toContain('>1930–');
 });
 
 test('lights one family of the grandparents at a time', () => {

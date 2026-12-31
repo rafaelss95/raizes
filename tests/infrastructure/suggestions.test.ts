@@ -13,6 +13,7 @@ import {
   storedRecord,
 } from '#tests/support/worker-calls';
 
+const DOCUMENT_LINE_COUNT = 300;
 const FIRST_MOMENT = new Date('2026-12-01T10:00:00.000Z');
 const MAXIMUM_MESSAGE_LENGTH = 2000;
 const MAXIMUM_SUGGESTION_COUNT = 10;
@@ -108,6 +109,32 @@ test('stores the approval of a hypothesis without a message', async () => {
     tipo: 'hipotese',
   });
 });
+
+test('stores the new text of a document, longer than a common message', async () => {
+  const store = memoryStore();
+  const text = 'First line\n'.repeat(DOCUMENT_LINE_COUNT).trim();
+  const sent = {
+    documentoId: 'book',
+    documentoTexto: 'summary',
+    mensagem: text,
+    tipo: 'documento',
+  };
+  await sendSuggestion(store, sent);
+  expect(storedRecord(store, 'documento')).toMatchObject(sent);
+});
+
+test.each([{ documentoId: '' }, { documentoTexto: 'other' }])(
+  'refuses the text of a document with %j',
+  async (change) => {
+    const sent = { documentoId: 'book', documentoTexto: 'summary', mensagem: NOTE };
+    const { response } = await sendSuggestion(memoryStore(), {
+      ...sent,
+      tipo: 'documento',
+      ...change,
+    });
+    expect(response.status).toBe(HttpStatus.BAD_REQUEST);
+  },
+);
 
 test('refuses a suggestion that misses a part', async () => {
   const store = memoryStore();

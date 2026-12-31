@@ -1,4 +1,5 @@
 import { beforeEach, expect, test } from 'vitest';
+import type { Person } from '#source/client/family/family-types';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { provenPath } from '#source/client/family/proven-path';
@@ -34,7 +35,8 @@ test('takes the best proven of two paths, even when it is the longer one', () =>
     'child',
     'father',
   ]);
-  const longer = new Map([
+  const longer = new Map<string, Partial<Person>>([
+    ['father', { proof: Proof.PROBABLE }],
     ['child', proven],
     ['mother', proven],
     ['second-brother', proven],

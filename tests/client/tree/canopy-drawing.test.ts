@@ -4,8 +4,8 @@ import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { canopyDrawingHtml } from '#source/client/tree/canopy-drawing';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
-import { inkPalettes } from '#source/client/tree/leaf-spray';
 import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
+import { treeInks } from '#source/client/tree/tree-ink';
 import { familyWith } from '#tests/support/linked-family';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -22,13 +22,12 @@ beforeEach(() => {
   viewState.view = ViewId.CANOPY;
 });
 
-test('draws one path for each limb, with the ink of the theme', () => {
+test('draws one path for each limb, with an ink that follows the theme', () => {
   const layout = canopyLayout('child', Reach.COMPLETE, allBranches);
   const html = canopyDrawingHtml(layout);
   expect(html.match(LIMB_PATTERN)).toHaveLength(layout.limbs.length);
-  expect(html).toContain(inkPalettes.light.limb);
-  page.documentElement.dataset.theme = 'dark';
-  expect(canopyDrawingHtml(layout)).toContain(inkPalettes.dark.limb);
+  expect(html).toContain(treeInks.limb);
+  expect(html).not.toContain('fill="#');
 });
 
 test('draws dashes to the empty places of the lines', () => {
@@ -38,7 +37,9 @@ test('draws dashes to the empty places of the lines', () => {
   expect(html).toContain('stroke-dasharray="3 5"');
 });
 
-test('draws gaps only in the links without a document', () => {
+test('draws gaps only in the probable links', () => {
+  const probable = { proof: Proof.PROBABLE };
+  setFamily(familyWith({ child: probable, father: probable }));
   const layout = canopyLayout('child', Reach.DIRECT, allBranches);
   expect(canopyDrawingHtml(layout)).toContain('class="limb-gaps"');
   expect(linesDrawingHtml(layout)).toContain('stroke-dasharray="9 7"');

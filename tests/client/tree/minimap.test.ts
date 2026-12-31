@@ -28,7 +28,7 @@ function minimapSize(): Middle {
 }
 
 beforeEach(() => {
-  openWholePage({ family: wideFamily, search: '?reach=complete' });
+  openWholePage({ family: wideFamily, search: '?reach=complete&branches=duna' });
   Object.assign(controlOf('minimap'), { setPointerCapture: vi.fn<() => void>() });
   showView({ scale: 1, ...placeAt(0, 0) }, false);
 });

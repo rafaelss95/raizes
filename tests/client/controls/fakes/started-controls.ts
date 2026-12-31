@@ -22,6 +22,8 @@ enum StubbedName {
   IS_FAN_FAMILY_CHOSEN = 'isFanFamilyChosen',
   MOVE_VIEW = 'moveView',
   OPEN_DATES = 'openDates',
+  OPEN_DISCOVERIES = 'openDiscoveries',
+  OPEN_HISTORY = 'openHistory',
   OPEN_JOURNEY = 'openJourney',
   OPEN_KINSHIP = 'openKinship',
   OPEN_PERSON = 'openPerson',
@@ -58,6 +60,7 @@ export function startSampleControls({
 function resetViewState(hostname: string, linkedPersonId: string | null): void {
   Object.assign(viewState, {
     branches: ['lago', 'bosque'],
+    confirmations: [],
     highlight: null,
     legendFilter: null,
     reach: Reach.DIRECT,
@@ -78,6 +81,8 @@ function stubbedActions(): StubbedActions {
     isFanFamilyChosen: vi.fn<PageActions['isFanFamilyChosen']>(() => false),
     moveView: vi.fn<PageActions['moveView']>(),
     openDates: vi.fn<PageActions['openDates']>(),
+    openDiscoveries: vi.fn<PageActions['openDiscoveries']>(),
+    openHistory: vi.fn<PageActions['openHistory']>(),
     openJourney: vi.fn<PageActions['openJourney']>(),
     openKinship: vi.fn<PageActions['openKinship']>(),
     openPerson: vi.fn<PageActions['openPerson']>(),

@@ -1,4 +1,5 @@
 import type { ViewId } from '#source/client/app/view-state';
+import type { Place } from '#source/client/context-menu/menu-position';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import { MissingActionError } from '#source/errors/missing-action-error';
 
@@ -23,7 +24,6 @@ export type PageActions = {
   chosenSenderName: (form: string) => string;
   clearFanFamily: () => void;
   closeSelects: () => void;
-  closeTimeline: () => void;
   confirmDiscard: (form: string, onDiscard: () => void) => boolean;
   copyPersonLink: (id: string) => void;
   enhanceSelect: (select: HTMLSelectElement, isSearchable: boolean) => void;
@@ -35,8 +35,12 @@ export type PageActions = {
   highlightFanFamilies: () => void;
   isFanFamilyChosen: () => boolean;
   moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
+  openAccess: () => void;
   openBook: () => void;
+  openContextMenu: (id: string, point: Place) => void;
+  openCorrection: (value: string, suggestion?: FamilySuggestion | null) => void;
   openDates: () => void;
+  openDiscoveries: (tab?: string) => void;
   openDocument: (id: string) => void;
   openEdit: (personId: string, suggestion?: FamilySuggestion | null) => void;
   openExport: () => void;
@@ -44,7 +48,9 @@ export type PageActions = {
   openJourney: () => void;
   openKinship: (id: string | null) => void;
   openListDialog: (id: string) => void;
+  openPeople: (value?: string) => void;
   openPerson: (id: string) => void;
+  openPhoto: (personId: string) => void;
   openQuestions: (id?: string) => void;
   openShare: () => void;
   openStartPicker: () => void;
@@ -56,13 +62,15 @@ export type PageActions = {
   redrawWithMotion: (change: () => void) => void;
   rememberSender: (form: string, author: string) => void;
   render: (shouldRefit: boolean) => void;
+  renderMap: () => void;
   renderPanel: () => void;
   selectPerson: (id: string) => void;
   setRootPerson: (id: string) => void;
   setUpSender: (form: string) => void;
   showHint: () => void;
-  showNotice: (text: string, undo?: NoticeUndo) => void;
+  showNotice: (text: string, undo?: NoticeUndo, undoLabel?: string) => void;
   showOpening: (onClose: () => void) => void;
+  showRoute: (id: string) => void;
   showToast: (text: string) => void;
   switchView: (view: ViewId, isFlightSkipped?: boolean) => void;
   syncControls: () => void;

@@ -3,8 +3,8 @@ import type { SourceList } from '#source/client/export/gedcom-sources';
 import type { FamilyDocument, Person, PersonPlace } from '#source/client/family/family-types';
 import { gedcomDate } from '#source/client/export/gedcom-dates';
 import { gedcomNode, gedcomText } from '#source/client/export/gedcom-lines';
-import { family } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
+import { readableDocuments } from '#source/client/family/readable-documents';
 import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { certaintyText, exportTexts, labeledText } from '#source/client/texts/export-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -51,7 +51,7 @@ function citations(
   sources: SourceList,
 ): ReadonlyArray<GedcomNode> {
   const { text = '' } = event;
-  const documents = family().documents.filter((document) => isRecordOf(document, event));
+  const documents = readableDocuments().filter((document) => isRecordOf(document, event));
   if (documents.length > 0) {
     return documents.map((document) => sources.documentCitation(document, certainty));
   }
@@ -76,14 +76,13 @@ function eventNote(
 }
 
 function isRecordOf(document: FamilyDocument, { card, fact, owners, text }: LifeEvent): boolean {
-  const { kind, partnerId, personId, year } = document;
+  const { kind, ownerIds, year } = document;
   if (kind !== exportTexts.documentKinds[fact]) {
     return false;
   }
-  const named = new Set([personId, partnerId]);
   const date = yearlyFacts.has(fact) ? readFactDate(text, card) : null;
   const isSameYear = date == null || String(date.year) === year;
-  return isSameYear && owners.every((owner) => named.has(owner));
+  return isSameYear && owners.every((owner) => ownerIds.includes(owner));
 }
 
 export type LifeEvent = {

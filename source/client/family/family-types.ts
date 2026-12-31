@@ -1,3 +1,14 @@
+export enum DiscoveryTopic {
+  ABROAD = 'abroad',
+  CRIME = 'crime',
+  DISPUTE = 'dispute',
+  KIN = 'kin',
+  LIFE = 'life',
+  NICKNAME = 'nickname',
+  SLAVERY = 'slavery',
+  WORK = 'work',
+}
+
 export enum LifeFact {
   BAPTISM = 'baptism',
   BIRTH = 'birth',
@@ -5,6 +16,11 @@ export enum LifeFact {
   DEATH = 'death',
   LATER_MARRIAGE = 'later-marriage',
   MARRIAGE = 'marriage',
+}
+
+export enum OriginKind {
+  BIRTHPLACE = 'birthplace',
+  HOME = 'home',
 }
 
 export enum Proof {
@@ -17,9 +33,29 @@ export enum Proof {
   PROBABLE = 'probable',
 }
 
+export enum RecordName {
+  LONGEST_LIFE = 'longest-life',
+  MOST_MARRIAGES = 'most-marriages',
+  OLDEST_BIRTH = 'oldest-birth',
+  OLDEST_DOCUMENT = 'oldest-document',
+  YOUNGEST_MARRIAGE = 'youngest-marriage',
+}
+
+export enum RelationshipKind {
+  COMPANION = 'companion',
+  FORMER_SPOUSE = 'former-spouse',
+  SPOUSE = 'spouse',
+}
+
 export enum Sex {
   FEMALE = 'female',
   MALE = 'male',
+}
+
+export enum SubjectKind {
+  DOCUMENT = 'document',
+  HYPOTHESIS = 'hypothesis',
+  PERSON = 'person',
 }
 
 export enum FamilySide {
@@ -35,6 +71,18 @@ export type Branch = {
   id: string;
   name: string;
   side: FamilySide;
+};
+
+export type Discovery = {
+  account?: string;
+  documentIds: ReadonlyArray<string>;
+  id: string;
+  label: string;
+  personIds: ReadonlyArray<string>;
+  text: string;
+  title: string;
+  topic: DiscoveryTopic;
+  warning?: string;
 };
 
 export type DocumentLine = {
@@ -56,10 +104,13 @@ export type DocumentSheet = {
   width: number;
 };
 
+export type FactSources = Readonly<Partial<Record<LifeFact, ReadonlyArray<string>>>>;
+
 export type Family = {
   branches: ReadonlyArray<Branch>;
   brandLabel: string;
   description: string;
+  discoveries?: ReadonlyArray<Discovery>;
   documents: ReadonlyArray<FamilyDocument>;
   hypotheses: ReadonlyArray<Hypothesis>;
   indexedRecordYear: string;
@@ -69,9 +120,11 @@ export type Family = {
   meetings: ReadonlyArray<Meeting>;
   people: ReadonlyArray<Person>;
   places: Readonly<Record<string, Place>>;
+  recordRemarks?: ReadonlyArray<RecordRemark>;
   reviewerName: string;
   sourceGroups: ReadonlyArray<SourceGroup>;
   sourceLinks: ReadonlyArray<SourceLink>;
+  sourcePages?: ReadonlyArray<SourcePage>;
   startPersonId: string;
   surnames: ReadonlyArray<string>;
   updateText: string;
@@ -82,14 +135,16 @@ export type FamilyDocument = {
   address: string;
   id: string;
   isClue?: boolean;
+  isLocked?: boolean;
+  isReserved?: boolean;
   kind: string;
   location: string;
   modernText: string;
-  partnerId?: string;
+  ownerIds: ReadonlyArray<string>;
   passages: ReadonlyArray<DocumentPassage>;
   people: ReadonlyArray<string>;
-  personId: string;
   sheets: ReadonlyArray<DocumentSheet>;
+  summaryLinks?: ReadonlyArray<SummaryLink>;
   thumbnail: string;
   title: string;
   year: string;
@@ -99,12 +154,18 @@ export type FamilyUpdate = {
   authorId?: string;
   createdAt: string;
   detail?: string;
-  documentId?: string;
-  hypothesisId?: string;
   id: string;
-  personId?: string;
+  subject?: UpdateSubject;
   title: string;
 };
+
+export type Godparent = GodparentDetails & (GodparentInTree | GodparentOutsideTree);
+
+type GodparentDetails = { isProbable?: boolean; note?: string };
+
+type GodparentInTree = { name?: never; personId: string };
+
+type GodparentOutsideTree = { name: string; personId?: never };
 
 export type Hypothesis = {
   badge: string;
@@ -120,12 +181,18 @@ type MapReference = { name: string; position: readonly [number, number]; scale: 
 
 export type Meeting = { father: string; mother: string; placeId: string; year?: string };
 
-export type Origin = {
-  isBirthplace?: boolean;
-  isHome?: boolean;
-  placeId: string;
-  sentence?: string;
-  year?: string;
+export type Mention = { title: string; year: string };
+
+export type Origin = { kind?: OriginKind; placeId: string; sentence?: string; year?: string };
+
+type PartnerInTree = { name?: never; partnerId: string };
+
+type PartnerOutsideTree = {
+  date?: string;
+  name: string;
+  partnerId?: never;
+  place?: string;
+  proof?: Proof;
 };
 
 export type Person = {
@@ -137,9 +204,13 @@ export type Person = {
   death?: string;
   deathProof?: Proof;
   details?: ReadonlyArray<PersonDetail>;
+  factSources?: FactSources;
+  familyParent?: string;
   father?: string;
-  formerSpouses?: ReadonlyArray<string>;
   generation: number;
+  godchildren?: ReadonlyArray<Godparent>;
+  godparents?: ReadonlyArray<Godparent>;
+  hasClosedMarriages?: boolean;
   id: string;
   isCollateral?: boolean;
   isDeceased?: boolean;
@@ -148,31 +219,38 @@ export type Person = {
   links: ReadonlyArray<PersonLink>;
   marriage?: string;
   marriageProof?: Proof;
+  mentions?: ReadonlyArray<Mention>;
   mother?: string;
   name: string;
   notes: ReadonlyArray<string>;
   origin?: Origin;
   parentageProof?: Proof;
-  partner?: string;
   place?: string;
   places?: ReadonlyArray<PersonPlace>;
   proof: Proof;
   registry?: string;
+  relationships: ReadonlyArray<Relationship>;
   researchIds?: ReadonlyArray<string>;
   searchNames?: ReadonlyArray<string>;
   sex?: Sex;
   shortBirth: string;
   shortDeath?: string;
+  siblingProof?: Proof;
   siblings?: ReadonlyArray<string>;
   sources?: ReadonlyArray<string>;
-  spouses: ReadonlyArray<string>;
 };
 
 export type PersonDetail = { fact?: LifeFact; label: string; text: string };
 
 export type PersonLink = { address: string; isInDocuments?: boolean; title: string };
 
-export type PersonPlace = { fact?: LifeFact; isProbable?: boolean; label: string; place: string };
+export type PersonPlace = {
+  fact?: LifeFact;
+  isProbable?: boolean;
+  label: string;
+  place: string;
+  reason?: string;
+};
 
 export type Place = {
   area?: string;
@@ -186,8 +264,36 @@ export type Place = {
   toText?: string;
 };
 
+export type RecordRemark = {
+  record: RecordName;
+  subjectId: string;
+  text?: string;
+  warning?: string;
+};
+
+export type Relationship = RelationshipInTree | RelationshipOutsideTree;
+
+type RelationshipDetails = {
+  documentIds?: ReadonlyArray<string>;
+  end?: string;
+  isChildless?: boolean;
+  kind: RelationshipKind;
+  note?: string;
+  otherChildren?: ReadonlyArray<string>;
+};
+
+type RelationshipInTree = PartnerInTree & RelationshipDetails;
+
+export type RelationshipOutsideTree = PartnerOutsideTree & RelationshipDetails;
+
 type SourceGroup = { items: ReadonlyArray<SourceItem>; title: string };
 
 export type SourceItem = { detail?: string; text: string };
 
 export type SourceLink = { address: string; id: string; site: string; title: string };
+
+export type SourcePage = { address: string; text: string };
+
+type SummaryLink = { firstLine: number; lastLine: number; passage: number; text: string };
+
+export type UpdateSubject = { id: string; kind: SubjectKind };

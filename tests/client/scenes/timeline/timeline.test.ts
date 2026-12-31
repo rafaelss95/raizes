@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { Family, Person } from '#source/client/family/family-types';
 import type { FactDate } from '#source/client/scenes/timeline/timeline-facts';
+import { closeWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
@@ -13,6 +14,7 @@ import {
 } from '#source/client/scenes/timeline/timeline-facts';
 import { timelineHtml } from '#source/client/scenes/timeline/timeline-rows';
 import { timelineCopy } from '#source/client/texts/timeline-texts';
+import { treeInks } from '#source/client/tree/tree-ink';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
   controlMatching,
@@ -155,7 +157,7 @@ test('reveals the rows that come into the screen', () => {
 test('shows everything at once for who prefers less motion', () => {
   openTimeline(NARROW_WIDTH_IN_PIXELS, true);
   expect(controlsMatching('[data-element="timeline-years"] .fact.seen').length).toBeGreaterThan(0);
-  pageAction('closeTimeline')();
+  closeWindow(WindowName.TIMELINE);
   expect(controlOf('timeline').hidden).toBe(true);
   expect(controlOf('timeline-years').textContent).toBe('');
 });
@@ -219,21 +221,18 @@ test('closes with Escape and returns the focus', () => {
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
   expect(controlOf('timeline').hidden).toBe(true);
   expect(FakeElement.focused).toBe(controlOf('menu-button'));
-  pageAction('closeTimeline')();
+  closeWindow(WindowName.TIMELINE);
   controlOf('timeline-scroll').fire('scroll');
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(controlOf('timeline-root').textContent).toBe('');
 });
 
-test('uses the ink of the dark theme and lights the fireflies at night', () => {
+test('uses an ink that follows the theme and lights the fireflies at night', () => {
   openTimeline(NARROW_WIDTH_IN_PIXELS);
-  const light = controlMatching('[data-element="timeline-tree"] .wood').getAttribute('fill');
-  expect(pageRoot().classList.contains('night')).toBe(false);
-  pageRoot().dataset.theme = 'dark';
-  pageAction('openTimeline')();
-  expect(controlMatching('[data-element="timeline-tree"] .wood').getAttribute('fill')).not.toBe(
-    light,
+  expect(controlMatching('[data-element="timeline-tree"] .wood').getAttribute('fill')).toBe(
+    treeInks.limb,
   );
+  expect(pageRoot().classList.contains('night')).toBe(false);
   vi.setSystemTime('2026-03-04T22:00');
   vi.advanceTimersByTime(60_000);
   expect(pageRoot().classList.contains('night')).toBe(true);
@@ -253,7 +252,7 @@ test('returns the focus to who opened it outside the menu', () => {
   openWholePage();
   controlOf('zoom-in').focus();
   pageAction('openTimeline')();
-  pageAction('closeTimeline')();
+  closeWindow(WindowName.TIMELINE);
   expect(FakeElement.focused).toBe(controlOf('zoom-in'));
 });
 

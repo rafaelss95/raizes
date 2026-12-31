@@ -1,6 +1,7 @@
 import type { JourneyLines } from '#source/client/scenes/journey/journey-people';
 import type { JourneyStop, PlannedStop } from '#source/client/scenes/journey/journey-types';
 import { isViewer } from '#source/client/app/viewer';
+import { OriginKind } from '#source/client/family/family-types';
 import { firstName } from '#source/client/family/names';
 import { meetingStop } from '#source/client/scenes/journey/journey-meeting';
 import {
@@ -60,20 +61,22 @@ export function timedStops(stops: ReadonlyArray<PlannedStop>): ReadonlyArray<Jou
 }
 
 function arrivalSentence(personId: string, rootId: string): string {
-  const { isBirthplace, isHome, placeId, sentence, year } = originOf(personId);
+  const { kind = null, placeId, sentence, year } = originOf(personId);
   const { fromText, inText } = placeOf(placeId);
   const name = firstName(personId);
   if (sentence != null) {
     return sentence;
   }
-  if (isHome === true) {
-    return personId === rootId && isViewer(rootId)
-      ? viewerHomeSentence(inText)
-      : homeSentence(name, inText);
+  switch (kind) {
+    case OriginKind.BIRTHPLACE:
+      return birthplaceSentence(name, inText, year ?? null);
+    case OriginKind.HOME:
+      return personId === rootId && isViewer(rootId)
+        ? viewerHomeSentence(inText)
+        : homeSentence(name, inText);
+    case null:
+      return `${originText([name], isAlive(personId) ? OriginVerb.IS : OriginVerb.WAS, fromText)}.`;
   }
-  return isBirthplace === true
-    ? birthplaceSentence(name, inText, year ?? null)
-    : `${originText([name], isAlive(personId) ? OriginVerb.IS : OriginVerb.WAS, fromText)}.`;
 }
 
 function moveStops(id: string, lines: JourneyLines): ReadonlyArray<PlannedStop> {
@@ -117,7 +120,7 @@ function originVerbOf(ids: ReadonlyArray<string>, destinationId: string | null):
   const isLongMove =
     firstId != null &&
     destinationId != null &&
-    originOf(destinationId).isHome !== true &&
+    originOf(destinationId).kind !== OriginKind.HOME &&
     kilometersOfMove(firstId, destinationId) > LONG_MOVE_IN_KILOMETERS;
   if (isLongMove) {
     return OriginVerb.CAME;

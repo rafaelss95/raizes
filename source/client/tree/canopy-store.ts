@@ -23,9 +23,17 @@ export function forgetBudsOfOtherFilters(filtersKey: string): void {
   }
 }
 
+export function keptBuds(): ChosenBuds {
+  return { filtersKey: chosen.filtersKey, isOpenByKey: new Map(chosen.isOpenByKey) };
+}
+
+export function restoreBuds(kept: ChosenBuds): void {
+  Object.assign(chosen, kept);
+}
+
 export function setCurrentCanopy(next: CanopyLayout): void {
   canopy = next;
   setCurrentLayout(next);
 }
 
-type ChosenBuds = { filtersKey: string; isOpenByKey: Map<string, boolean> };
+export type ChosenBuds = { filtersKey: string; isOpenByKey: Map<string, boolean> };

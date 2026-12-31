@@ -1,6 +1,7 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Person } from '#source/client/family/family-types';
 import { adminLockHtml } from '#source/client/access/admin-badge';
+import { showEditRight } from '#source/client/access/edit-right';
 import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
@@ -12,6 +13,8 @@ import { cousinExplanation } from '#source/client/kinship-dialog/kinship-sentenc
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { personDetailsHtml } from '#source/client/panel/person-details';
+import { addressesInSources } from '#source/client/panel/source-links';
+import { panelPhotoHtml } from '#source/client/photos/photo-markup';
 import {
   linksWithoutDocument,
   personDocumentsHtml,
@@ -28,6 +31,8 @@ const CLOSE_ICON =
 const CLOSE_MILLISECONDS = 280;
 const DECEASED_ICON =
   '<svg class="deceased-icon" viewBox="0 0 12 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1.5v15M1.5 6.2h9"/></svg>';
+const EDIT_ICON =
+  '<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M4 20l1.100-4.300L16.300 4.500a2.200 2.200 0 0 1 3.200 3.200L8.300 18.900z" /></svg>';
 const HIDDEN = 'hidden';
 const birthdayFlower = { moment: 100, size: 17 };
 
@@ -53,6 +58,7 @@ export function renderPanel(): void {
     panel.innerHTML = panelHtml(person);
     panel.setAttribute('aria-label', panelCopy.sheetOf(person.name));
     panel.hidden = false;
+    showEditRight(person.id);
   }
   updateAddress();
 }
@@ -81,7 +87,7 @@ function actionsHtml(person: Person): string {
     person.id === viewState.rootId
       ? ''
       : `<button class="button primary" type="button" data-element="view-from-here">${escapedHtml(panelCopy.viewAs(firstName(person.id)))}</button>`;
-  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel" data-family-only aria-label="${panelCopy.suggest}">${panelCopy.shortSuggest}</button><button class="button" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}">${panelCopy.shortEdit}<span data-admin-mark="lock">${adminLockHtml()}</span></button><button class="button" type="button" data-element="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
+  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel" data-family-only aria-label="${panelCopy.suggest}">${panelCopy.shortSuggest}</button><button class="button" type="button" data-element="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
 }
 
 function answerButton(name: string, selectedId: string): void {
@@ -91,6 +97,9 @@ function answerButton(name: string, selectedId: string): void {
       break;
     case 'edit-from-panel':
       pageAction('openEdit')(selectedId);
+      break;
+    case 'open-photo':
+      pageAction('openPhoto')(selectedId);
       break;
     case 'suggest-from-panel':
       pageAction('openSuggestion')(selectedId);
@@ -142,15 +151,18 @@ function headHtml(person: Person): string {
   const explanation = cousinExplanation(id, viewState.rootId);
   const bridge =
     explanation == null ? '' : `<div class="panel-role">${escapedHtml(explanation)}.</div>`;
-  return `<div class="panel-head"><div><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
+  return `<div class="panel-head">${panelPhotoHtml(person)}<div class="panel-title"><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div><div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button edit-panel" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}" data-label="${panelCopy.edit}">${EDIT_ICON}<span data-admin-mark="lock" data-icon>${adminLockHtml()}</span></button><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
 }
 
 function linksHtml(person: Person): string {
-  const links = linksWithoutDocument(person).map(
-    ({ address, title }) =>
-      `<a href="${escapedHtml(address)}" target="_blank" rel="noopener">${escapedHtml(title)}<span class="site">${sourceLinkText(address)}</span></a>`,
+  const { sources = [] } = person;
+  const shown = addressesInSources(sources);
+  const links = linksWithoutDocument(person).flatMap(({ address, title }) =>
+    shown.has(address)
+      ? []
+      : `<a href="${escapedHtml(address)}" target="_blank" rel="noopener">${escapedHtml(title)}<span class="site">${sourceLinkText(address)}</span></a>`,
   );
-  const heading = (person.sources ?? []).length === 0 ? detailLineHtml(panelCopy.source, '') : '';
+  const heading = sources.length === 0 ? detailLineHtml(panelCopy.source, '') : '';
   return links.length === 0 ? '' : `${heading}<div class="links">${links.join('')}</div>`;
 }
 

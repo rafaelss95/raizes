@@ -1,4 +1,5 @@
 import { viewState } from '#source/client/app/view-state';
+import { isInConfirmation } from '#source/client/controls/confirmation-filter';
 import { allBranchIds, branchesOf } from '#source/client/family/branches';
 import {
   childIds,
@@ -8,7 +9,11 @@ import {
 } from '#source/client/family/relatives';
 
 export function visibleLevels(): ReadonlyMap<string, number> {
-  return new Map([...generationLevels(viewState.rootId)].filter(([id]) => isInBranches(id)));
+  return new Map(
+    [...generationLevels(viewState.rootId)].filter(
+      ([id]) => isInBranches(id) && isInConfirmation(id),
+    ),
+  );
 }
 
 export function generationLevels(rootId: string): ReadonlyMap<string, number> {

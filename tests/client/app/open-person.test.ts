@@ -1,7 +1,9 @@
 import { expect, test } from 'vitest';
+import type { Family } from '#source/client/family/family-types';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { openPerson, setRootPerson } from '#source/client/app/open-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { personOf } from '#source/client/family/family-store';
 import { reachTexts } from '#source/client/texts/controls-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
@@ -39,16 +41,31 @@ test('shows again the branches that hide a person and offers the way back', () =
 });
 
 test('changes the start person to reach someone from another family', () => {
-  const family = structuredClone(familyWithPerson('companion', { partner: '' }));
-  for (const aunt of family.people.filter(({ id }) => id === 'aunt')) {
-    Object.assign(aunt, { partner: '' });
-  }
+  const family = familyWithLooseCompanion();
   openWholePage({ family, search: '?start=companion' });
   openPerson('father');
   expect(viewState.rootId).toBe('child');
   expect(controlOf('notice-text').textContent).toBe(reachTexts.viewingAs('Ana Clara', 'Beto Lago'));
   controlOf('notice-undo').click();
   expect(viewState.rootId).toBe('companion');
+});
+
+test('keeps the filters when a person has no card on the tree', () => {
+  const family = familyWithLooseCompanion();
+  openWholePage({ family });
+  openPerson('half');
+  const cardIds = personIdsIn('[data-element="world"] .card');
+  openPerson('companion');
+  expect(personIdsIn('[data-element="world"] .card')).toStrictEqual(cardIds);
+  expect(viewState).toMatchObject({
+    reach: Reach.DIRECT,
+    rootId: 'child',
+    selectedId: 'companion',
+  });
+  expect(controlOf('person-panel').hidden).toBe(false);
+  expect(controlOf('notice-text').textContent).toBe(
+    reachTexts.unplaced(personOf('companion').name),
+  );
 });
 
 test('opens a person on the fan, and one that the fan does not draw', () => {
@@ -70,7 +87,7 @@ test('goes to the line of a person in the generations', () => {
   openWholePage({ search: '?view=generations&branches=bosque' });
   openPerson('grandfather');
   expect(viewState.branches).toStrictEqual(['lago', 'bosque']);
-  expect(controlMatching('[data-branch="lago"]').getAttribute('aria-selected')).toBe('true');
+  expect(controlMatching('[data-option="lago"]').getAttribute('aria-selected')).toBe('true');
   expect(controlOf('filters-badge').hidden).toBe(true);
   expect(controlOf('person-panel').textContent).toContain('Gil Lago Filho');
   openPerson('father');
@@ -107,3 +124,11 @@ test('puts the new start person in the middle of the family', () => {
   setRootPerson('mother');
   expect(controlMatching('[data-element="reading-pane"] h2').textContent).toBe('Clara do Bosque');
 });
+
+function familyWithLooseCompanion(): Family {
+  const family = structuredClone(familyWithPerson('companion', { relationships: [] }));
+  for (const aunt of family.people.filter(({ id }) => id === 'aunt')) {
+    Object.assign(aunt, { relationships: [] });
+  }
+  return family;
+}

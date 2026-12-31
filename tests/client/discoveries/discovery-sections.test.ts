@@ -1,0 +1,114 @@
+import { expect, test } from 'vitest';
+import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
+import type { Family, Person } from '#source/client/family/family-types';
+import { setViewer } from '#source/client/app/viewer';
+import { discoverySections } from '#source/client/discoveries/discovery-sections';
+import { DiscoveryTab } from '#source/client/discoveries/discovery-tabs';
+import { setFamily } from '#source/client/family/family-store';
+import { DiscoveryTopic, Proof } from '#source/client/family/family-types';
+import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
+import { discoveryFamilyWith, discoveryOf, youngestRemark } from '#tests/support/discovery-family';
+
+const { crimeAbsence, records } = discoveriesTexts;
+const bookLives = new Map([['founder', { birthProof: Proof.BOOK }]]);
+
+function cardsIn(tab: DiscoveryTab, changes: Partial<Family> = {}): ReadonlyArray<DiscoveryCard> {
+  setFamily(discoveryFamilyWith(changes));
+  setViewer(null);
+  return discoverySections(tab).flatMap(({ cards }) => cards);
+}
+
+function recordNamed(label: string, changes: Partial<Family> = {}): DiscoveryCard | undefined {
+  return cardsIn(DiscoveryTab.RECORDS, changes).find((card) => card.label === label);
+}
+
+test('finds the longest life with its age', () => {
+  expect(recordNamed(records.longestLife)).toMatchObject({
+    personIds: ['founder'],
+    title: 'Abel Lago, 89 anos',
+  });
+});
+
+test('shows a life with documents beside one that only a book tells', () => {
+  const { people } = discoveryFamilyWith();
+  const told = people.map((person) =>
+    Object.assign(structuredClone(person), bookLives.get(person.id)),
+  );
+  expect(recordNamed(records.longestLife, { people: told })?.warnings).toContain(
+    discoveriesTexts.bookAge,
+  );
+  expect(recordNamed(records.documentedLife, { people: told })?.title).toBe('Bruno Lago, 70 anos');
+});
+
+test('tells the ages of the couple of the youngest marriage', () => {
+  expect(recordNamed(records.youngestMarriage)).toMatchObject({
+    documentIds: ['wedding'],
+    text: 'Casou em abril de 1880 com Bruno Lago, de 30 anos.',
+    title: 'Celia Serra, 12 ou 13 anos',
+  });
+});
+
+test('adds a remark only to the holder of the record', () => {
+  const card = recordNamed(records.youngestMarriage, { recordRemarks: [youngestRemark] });
+  expect(card?.text).toMatch(/A remark\.$/u);
+  expect(card?.warnings).toContain('Another age');
+  const other = recordNamed(records.youngestMarriage, {
+    recordRemarks: [{ ...youngestRemark, subjectId: 'wife' }],
+  });
+  expect(other?.text).not.toContain('A remark.');
+});
+
+test('finds the oldest birth and the oldest document', () => {
+  expect(recordNamed(records.oldestBirth)?.title).toBe('Abel Lago, 1800');
+  expect(recordNamed(records.oldestDocument)).toMatchObject({
+    documentIds: ['list'],
+    title: 'Page list, 1820',
+  });
+});
+
+test.each([
+  { birth: '02/05/1700', holder: 'Abel Lago e Elias Lago', isBaptism: true },
+  { birth: '1700', holder: 'Abel Lago e Elias Lago', isBaptism: true },
+  { birth: '02/05/1699', holder: 'Elias Lago', isBaptism: false },
+  { birth: '02/07/1700', holder: 'Abel Lago', isBaptism: true },
+])(
+  'names who may be the oldest with a birth on $birth and a baptism',
+  ({ birth, holder, isBaptism }) => {
+    const changes: Readonly<Record<string, Partial<Person>>> = {
+      founder: { baptism: '10/06/1700', birth: '', shortBirth: '' },
+      son: { birth, shortBirth: `n. ${birth}` },
+    };
+    const people = discoveryFamilyWith().people.map((person) =>
+      Object.assign(structuredClone(person), changes[person.id]),
+    );
+    const card = recordNamed(records.oldestBirth, { people });
+    expect(card?.title.startsWith(`${holder}, `)).toBe(true);
+    expect(card?.warnings.includes(discoveriesTexts.baptismBirth)).toBe(isBaptism);
+  },
+);
+
+test('counts the people of each city', () => {
+  expect(recordNamed(records.cities)?.title).toBe('Vila');
+});
+
+test('says that there is no crime until one is documented', () => {
+  expect(cardsIn(DiscoveryTab.CASES).map(({ title }) => title)).toStrictEqual([crimeAbsence.title]);
+  const discoveries = [discoveryOf(DiscoveryTopic.CRIME, { documentIds: ['list'] })];
+  expect(cardsIn(DiscoveryTab.CASES, { discoveries }).map(({ title }) => title)).toStrictEqual([
+    'Title of crime',
+  ]);
+  expect(cardsIn(DiscoveryTab.CASES, { isGuest: true })).toStrictEqual([]);
+});
+
+test('warns about a kinship without proof', () => {
+  const discoveries = [discoveryOf(DiscoveryTopic.WORK)];
+  setFamily(discoveryFamilyWith({ discoveries }));
+  setViewer('son');
+  const [section] = discoverySections(DiscoveryTab.CASES);
+  expect(section?.cards.map(({ warnings }) => warnings)).toStrictEqual([
+    [discoveriesTexts.weakKinshipWithViewer],
+  ]);
+  expect(cardsIn(DiscoveryTab.CASES, { discoveries }).at(0)?.warnings).toStrictEqual([
+    discoveriesTexts.weakKinship,
+  ]);
+});

@@ -1,17 +1,44 @@
+import type { GenderWords } from '#source/client/family/relatives';
+
 const CROSS = '†';
-export const cardCopy = {
-  birth: (date: string): string => `n. ${date}`,
-  birthPrefix: /^n\. /u,
-  cross: CROSS,
-  death: (year: string): string => `${CROSS} ${year}`,
-  deceasedWithBirth: (year: string): string => `${CROSS} n. ${year}`,
+const citedWords: GenderWords = { feminine: 'Citada', masculine: 'Citado', neutral: 'Citação' };
+const full: CardForm = {
+  citation: (word, year) => `${CROSS} ${citedIn(word, year)}`,
+  deathOnly: (deathYear) => `${CROSS} ${deathYear}`,
   deceasedWithoutDate: `${CROSS} Sem data`,
-  juniorSuffix: 'Filho',
-  lifespan: (birthYear: string, deathYear: string): string => `${birthYear} – ${deathYear}`,
-  shortDeceasedWithoutDate: `${CROSS} sem data`,
-  shortLifespan: (birthYear: string, deathYear: string): string => `${birthYear}–${deathYear}`,
-  shortWithoutDate: 'sem data',
-  toConfirm: ' (a confirmar)',
+  lifespan: (birthYear, deathYear) => `${birthYear} – ${CROSS} ${deathYear}`.trimEnd(),
+  living: (birthDate) => `${birthDate} –`,
   withoutDate: 'Sem data',
 };
+const short: CardForm = {
+  citation: (_word, year) => `${CROSS} cit. ${year}`,
+  deathOnly: (deathYear) => `${CROSS} ${deathYear}`,
+  deceasedWithoutDate: `${CROSS} sem data`,
+  lifespan: (birthYear, deathYear) => `${birthYear}–${CROSS}${deathYear}`,
+  living: (birthDate) => `${birthDate}–`,
+  withoutDate: 'sem data',
+};
+export const cardCopy = {
+  birthPrefix: /^n\. /u,
+  citedIn,
+  citedWords,
+  cross: CROSS,
+  full,
+  juniorSuffix: 'Filho',
+  short,
+  toConfirm: ' (a confirmar)',
+};
 export const nameParticles = new Set(['da', 'das', 'de', 'do', 'dos']);
+
+function citedIn(word: string, year: string): string {
+  return `${word} em ${year}`;
+}
+
+export type CardForm = {
+  citation: (word: string, year: string) => string;
+  deathOnly: (deathYear: string) => string;
+  deceasedWithoutDate: string;
+  lifespan: (birthYear: string, deathYear: string) => string;
+  living: (birthDate: string) => string;
+  withoutDate: string;
+};

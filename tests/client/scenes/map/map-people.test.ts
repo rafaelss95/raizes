@@ -2,6 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 import { MapEra, viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { FamilySide, LifeFact } from '#source/client/family/family-types';
+import { LinkLevel } from '#source/client/family/link-level';
 import {
   peopleWithoutDate,
   peopleWithoutPlace,
@@ -17,7 +18,12 @@ import { mapFamily } from '#tests/support/map-family';
 
 beforeEach(() => {
   setFamily(mapFamily);
-  Object.assign(viewState, { branches: ['lago', 'bosque'], mapEra: MapEra.ALL, rootId: 'child' });
+  Object.assign(viewState, {
+    branches: ['lago', 'bosque'],
+    confirmations: [],
+    mapEra: MapEra.ALL,
+    rootId: 'child',
+  });
 });
 
 test('gathers the people of each place', () => {
@@ -87,6 +93,17 @@ test('lists who is out of the map, also by branch and by era', () => {
   expect(peopleWithoutPlace()).not.toContain('aunt');
   viewState.mapEra = MapEra.RECENT;
   expect(peopleWithoutDate()).toStrictEqual(['child', 'grandmother']);
+});
+
+test('gathers only the people of the chosen confirmation', () => {
+  viewState.confirmations = [LinkLevel.FAMILY];
+  const visits = [...shownPlaces().values()].map((place) => place.visits);
+  const shown = mapFamily.people.filter(({ id }) => visits.some((people) => people.has(id)));
+  expect(shown.map(({ id }) => id).toSorted()).toStrictEqual([
+    'father',
+    'grandfather',
+    'grandmother',
+  ]);
 });
 
 test('tells a guest nothing about the living', () => {

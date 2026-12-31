@@ -3,6 +3,10 @@ import type { FanLayout } from '#source/client/views/fan-layout';
 import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import {
+  hasConfirmationFilter,
+  isInConfirmation,
+} from '#source/client/controls/confirmation-filter';
 import { treeArea } from '#source/client/controls/drawer-space';
 import { worldElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
@@ -18,8 +22,6 @@ const FAMILIES_ID = 'fan-families';
 const FAMILIES_PIXELS = 52;
 const TOP_PIXELS = 8;
 const treeClasses = ['canopy', 'far', 'lines', 'tree-mode'];
-
-export { clearFanFamily, isFanFamilyChosen } from '#source/client/views/fan-families';
 
 export function frameFan(): void {
   const { height, width } = treeArea();
@@ -49,7 +51,7 @@ export function highlightFanFamilies(): void {
       (index) => quarters[numberFrom(index)],
     );
     const isLit = isEveryone || ids.some((id) => id != null && litIds.includes(id));
-    slice.classList.toggle('dimmed', !isLit);
+    slice.classList.toggle('dimmed', !isLit || !isSliceInConfirmation(slice));
   }
   for (const button of familiesElement().querySelectorAll('button')) {
     const { grandparent } = button.dataset;
@@ -110,4 +112,9 @@ function drawFan(layout: FanLayout): void {
 
 function familiesElement(): HTMLElement {
   return elementOf(FAMILIES_ID, HTMLElement);
+}
+
+function isSliceInConfirmation(slice: SVGElement): boolean {
+  const id = slice.querySelector<SVGElement>('.sector[data-id]')?.dataset.id;
+  return id == null ? !hasConfirmationFilter() : isInConfirmation(id);
 }

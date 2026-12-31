@@ -38,6 +38,7 @@ const administrator: AccessEmail = {
   id: '0a0a0a0a0a0a',
   isAdministrator: true,
   isOnline: false,
+  isOwner: true,
   kind: AccessKind.FAMILY,
   lastSeenAt: null,
   personId: null,
@@ -50,6 +51,7 @@ const friend: AccessEmail = {
   email: 'friend@example.test',
   id: '0b0b0b0b0b0b',
   isAdministrator: false,
+  isOwner: false,
   personId: 'aunt',
 };
 const guest: AccessEmail = { ...friend, kind: AccessKind.GUEST, personId: null };

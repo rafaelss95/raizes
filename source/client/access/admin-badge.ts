@@ -2,16 +2,26 @@ import { adminBadgeTexts } from '#source/client/texts/access-texts';
 
 const LOCK_ICON =
   '<svg aria-hidden="true" fill="none" height="13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="13"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3" /></svg>';
-const role: AdministratorRole = { isAdministrator: false, isSole: false };
+const role: AdministratorRole = { isAdministrator: false, isOwner: false, isSole: false };
 
-export function adminBadgeHtml(): string {
-  return role.isAdministrator ? `<span class="admin-badge">${LOCK_ICON}${badgeText()}</span>` : '';
+export function adminBadgeHtml(isOwnerOnly = false): string {
+  return role.isAdministrator
+    ? `<span class="admin-badge">${LOCK_ICON}${badgeText(isOwnerOnly)}</span>`
+    : '';
 }
 
-export function adminLockHtml(): string {
+export function adminLockHtml(isOwnerOnly = false): string {
   return role.isAdministrator
-    ? `<span aria-label="${badgeText()}" class="admin-lock" role="img">${LOCK_ICON}</span>`
+    ? `<span aria-label="${badgeText(isOwnerOnly)}" class="admin-lock" data-icon role="img">${LOCK_ICON}</span>`
     : '';
+}
+
+export function isAdministrator(): boolean {
+  return role.isAdministrator;
+}
+
+export function isOwner(): boolean {
+  return role.isOwner;
 }
 
 export function setAdministratorRole(known: AdministratorRole): void {
@@ -24,8 +34,10 @@ export function showAdminMarks(): void {
   }
 }
 
-function badgeText(): string {
-  return role.isSole ? adminBadgeTexts.soleAdministrator : adminBadgeTexts.administrators;
+export function badgeText(isOwnerOnly = false): string {
+  return isOwnerOnly || role.isSole
+    ? adminBadgeTexts.soleAdministrator
+    : adminBadgeTexts.administrators;
 }
 
-type AdministratorRole = { isAdministrator: boolean; isSole: boolean };
+type AdministratorRole = { isAdministrator: boolean; isOwner: boolean; isSole: boolean };

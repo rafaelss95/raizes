@@ -1,3 +1,4 @@
+.discoveries-modal .suggestion-tabs,
 .stories-modal .suggestion-tabs {
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
 }

@@ -1,10 +1,12 @@
 import type { Family } from '#source/client/family/family-types';
 import type { SampledBook } from '#source/client/scenes/book/book-pages';
+import { explainMissingFile, neededFile } from '#source/client/app/lazy-parts';
 import { WindowName } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
+import { shownAddress } from '#source/client/app/page-address';
 import { viewState } from '#source/client/app/view-state';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { showSheet, startSheet } from '#source/client/dialogs/sheet';
+import { isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { family } from '#source/client/family/family-store';
 import { firstName, normalizedText } from '#source/client/family/names';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
@@ -31,6 +33,7 @@ import {
   readyText,
 } from '#source/client/texts/book-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
+import { MissingFileError } from '#source/errors/missing-file-error';
 
 enum BookStage {
   CHOICES = 'choices',
@@ -41,6 +44,7 @@ enum BookStage {
 
 const FRAME_IN_MILLISECONDS = 16;
 const LONGEST_CLOSING_IN_MILLISECONDS = 12_000;
+const QUIET_IN_MILLISECONDS = 900;
 const PDF_TYPE = 'application/pdf';
 const sheet = { element: 'book-modal', name: WindowName.BOOK };
 const SPACE_PATTERN = /\s+/gu;
@@ -50,6 +54,7 @@ const state: BookState = {
   isBusy: false,
   measure: Promise.resolve(null),
   preview: null,
+  token: null,
   written: null,
 };
 
@@ -91,7 +96,7 @@ export function startBook(): void {
     showNote(bookTexts.enlarge, false);
     state.preview?.show(chosenParts());
     showCounts();
-    measure().catch(ignoreFailure);
+    measure(QUIET_IN_MILLISECONDS).catch(ignoreFailure);
   });
 }
 
@@ -132,7 +137,7 @@ async function createBook(): Promise<void> {
     titleLines: bookTitleLines(firstName(written.rootId)),
   });
   try {
-    const { createdBook } = await import('#source/client/scenes/book/book-pages');
+    const { createdBook } = await neededFile(() => import('#source/client/scenes/book/book-pages'));
     const name = normalizedText(firstName(written.rootId)).replaceAll(SPACE_PATTERN, '-');
     const { bytes, missingSheetCount } = await createdBook(parts, showStep, written.rootId);
     const file = new File([new Uint8Array(bytes)], bookFileName(name), { type: PDF_TYPE });
@@ -141,12 +146,35 @@ async function createBook(): Promise<void> {
     const text = readyText(missingSheetCount);
     keepBook(file, text);
     state.written = { ...written, isComplete: missingSheetCount === 0, text };
-  } catch {
+  } catch (error) {
     forgetBook();
-    showNote(bookTexts.failure, true);
+    await explainFailure(error, bookTexts.failure);
   } finally {
     setBusy(false);
   }
+}
+
+async function explainedMeasure(
+  wait: number,
+  isWanted: () => boolean,
+): Promise<SampledBook | null> {
+  try {
+    return await measuredAfter(wait, isWanted);
+  } catch (error) {
+    if (isWanted()) {
+      forgetCounts();
+      await explainFailure(error, bookTexts.pagesFailure);
+    }
+    return null;
+  }
+}
+
+async function explainFailure(error: unknown, text: string): Promise<void> {
+  showNote(text, true);
+  if (!(error instanceof MissingFileError)) {
+    return;
+  }
+  await explainMissingFile({ address: shownAddress, onRetry: measureAgain });
 }
 
 function forgetBook(): void {
@@ -165,13 +193,34 @@ function keepBook(file: File, text: string): void {
   showWrittenBook(text, false);
 }
 
-async function measure(): Promise<void> {
-  const measured = measuredBook(chosenParts(), viewState.rootId);
+async function measure(wait = 0): Promise<void> {
+  const token = Symbol('measure');
+  state.token = token;
+  const isWanted = (): boolean => state.token === token && isSheetOpen(sheet);
+  const measured = explainedMeasure(wait, isWanted);
   state.measure = measured;
-  const book = await measured;
-  if (state.measure === measured) {
-    showCounts(book);
+  if (wait === 0) {
+    showCounting();
   }
+  const book = await measured;
+  if (book != null && isWanted()) {
+    showCounts(book);
+    await state.preview?.tell(book);
+  }
+}
+
+function measureAgain(): void {
+  showNote(bookTexts.enlarge, false);
+  measure().catch(ignoreFailure);
+}
+
+async function measuredAfter(wait: number, isWanted: () => boolean): Promise<SampledBook | null> {
+  if (wait > 0) {
+    await new Promise((resolve) => {
+      setTimeout(resolve, wait);
+    });
+  }
+  return isWanted() ? measuredBook(chosenParts(), viewState.rootId, isWanted) : null;
 }
 
 function setBusy(isBusy: boolean): void {
@@ -194,6 +243,10 @@ function showChoices(): void {
   showNote(bookTexts.enlarge, false);
   showProgress(0);
   showStatus('');
+}
+
+function showCounting(): void {
+  elementOf('book-total', HTMLElement).textContent = bookTexts.counting;
 }
 
 function showNote(text: string, isError: boolean): void {
@@ -239,6 +292,7 @@ type BookState = {
   isBusy: boolean;
   measure: Promise<SampledBook | null>;
   preview: BookPreview | null;
+  token: symbol | null;
   written: WrittenBook | null;
 };
 

@@ -7,13 +7,7 @@ import { Proof } from '#source/client/family/family-types';
 import { createdBook } from '#source/client/scenes/book/book-pages';
 import { lifeEvents, personFacts } from '#source/client/scenes/book/book-people';
 import { BookPart } from '#source/client/scenes/book/book-types';
-import {
-  bookTexts,
-  bookTitle,
-  documentPhrase,
-  readyText,
-  treeTitle,
-} from '#source/client/texts/book-texts';
+import { bookTexts, documentPhrase, readyText, treeTitle } from '#source/client/texts/book-texts';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { MissingCanvasError } from '#source/errors/missing-canvas-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
@@ -77,7 +71,7 @@ beforeEach(() => {
 test('writes the cover, the tree, the people, the documents, and the index', async () => {
   const pages = await writtenPages();
   const [cover, introduction, tree, generations] = pages;
-  expect(cover).toContain(bookTitle('Ana Clara'));
+  expect(cover).toBe('');
   expect(introduction).toContain(bookTexts.howToRead);
   expect(introduction).toContain(bookTexts.documents);
   expect(tree).toContain(treeTitle('Ana Clara'));
@@ -130,7 +124,7 @@ test('writes the dates, the sheet, and the notes of who is alive', async () => {
   expect(text).toContain('02/03/2001, Porto');
   expect(text).toContain('05/06/1980, Porto');
   expect(text).toContain('Fabio saw it.');
-  expect(text).toContain(kinshipCopy.formerSpouse.feminine);
+  expect(text).toContain(`(${kinshipCopy.formerSpouse.feminine.toLowerCase()})`);
 });
 
 test('keeps a child without a confirmed name out of the life line', () => {
@@ -141,13 +135,13 @@ test('keeps a child without a confirmed name out of the life line', () => {
 });
 
 test('writes a document of who is alive', async () => {
-  const documents = [{ ...sampleDocument, modernText: 'With [Eva|aunt].', personId: 'child' }];
+  const documents = [{ ...sampleDocument, modernText: 'With [Eva|aunt].', ownerIds: ['child'] }];
   const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), bookFamily({ documents }));
   expect(pages.at(-1)).toContain('With Eva.');
 });
 
 test('marks a clue that has no owner in the tree', async () => {
-  const documents = [{ ...sampleDocument, isClue: true, people: [], personId: '' }];
+  const documents = [{ ...sampleDocument, isClue: true, ownerIds: [], people: [] }];
   const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), bookFamily({ documents }));
   expect(pages.at(-1)).toContain(bookTexts.clue);
 });
@@ -175,7 +169,7 @@ test('continues a long note on the next page', async () => {
 });
 
 test('mentions in the index the people of a document without images', async () => {
-  const documents = [{ ...sampleDocument, people: ['aunt'], personId: 'child', sheets: [] }];
+  const documents = [{ ...sampleDocument, ownerIds: ['child'], people: ['aunt'], sheets: [] }];
   const parts = new Set([BookPart.DOCUMENTS, BookPart.INDEX]);
   const pages = await writtenPages(parts, bookFamily({ documents }));
   expect(pages.at(-1)).toContain('Ana Clara do Bosque Lago');

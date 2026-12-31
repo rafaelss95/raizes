@@ -1,13 +1,25 @@
+.far-name {
+  display: var(--far-name-display, inline);
+}
+
 .generation-label {
+  --band-height: 0;
   --band-top: 0;
-  border-radius: 0 var(--radius-6) var(--radius-6) 0;
+  align-items: center;
+  background-color: var(--band-background, var(--paper));
+  border-right: 0.0625rem solid var(--border);
+  box-sizing: border-box;
   color: var(--text-soft);
+  display: flex;
+  height: calc(var(--band-height) * var(--view-scale) * 0.0625rem);
   left: 0;
-  padding: 0 var(--space-6) 0 var(--space-8);
+  overflow: hidden;
+  pointer-events: auto;
   position: absolute;
   top: 0;
   transform: translateY(calc(var(--band-top) * var(--view-scale) * 0.0625rem));
   white-space: nowrap;
+  width: calc(var(--column-width) * 0.0625rem);
 }
 
 .generation-label b {
@@ -15,40 +27,61 @@
   font-weight: 600;
 }
 
+.generation-label small {
+  display: var(--years-display, none);
+  font-size: inherit;
+}
+
+.generation-label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.generation-label[data-parity='odd'] {
+  --band-background: color-mix(in srgb, var(--text) 4%, var(--paper));
+}
+
 .generation-labels {
+  --column-width: 0;
   --view-scale: 1;
   inset: 0;
   pointer-events: none;
   position: absolute;
+  will-change: transform;
   z-index: var(--layer-generation-labels);
 }
 
-.generation-labels.dense .generation-label[data-parity='odd'] {
-  display: none;
+.generation-labels.dense .generation-label[data-parity='odd'] span {
+  visibility: hidden;
 }
 
-.generation-labels.distant .generation-label {
-  background-color: color-mix(in srgb, var(--paper) 60%, transparent);
-  font-size: var(--font-size-10);
-  line-height: var(--line-height-14-pixels);
+.generation-labels.upright {
+  --far-name-display: none;
+  --near-name-display: inline;
 }
 
-.generation-labels.distant small {
-  font-size: var(--font-size-9-4);
-}
-
-.generation-labels:not(.distant) .generation-label {
-  background-color: color-mix(in srgb, var(--paper) 92%, transparent);
-  font-size: var(--font-size-11-5);
-  line-height: var(--line-height-17-pixels);
-}
-
-.generation-labels:not(.distant) small {
+.generation-labels.upright .generation-label {
   font-size: var(--font-size-11);
+  justify-content: center;
+}
+
+.generation-labels.upright .generation-label span {
+  max-height: 100%;
+  rotate: 180deg;
+  writing-mode: vertical-rl;
+}
+
+.generation-labels.with-years {
+  --years-display: inline;
+}
+
+.generation-labels:not(.still) .generation-label {
+  @media (prefers-reduced-motion: no-preference) {
+    transition: height var(--duration-300) var(--ease-smooth), transform var(--duration-300) var(--ease-smooth);
+  }
 }
 
 .generation-labels:not(.still),
-.generation-labels:not(.still) .generation-label,
 .generation-stripes:not(.still),
 .generation-stripes:not(.still) i {
   @media (prefers-reduced-motion: no-preference) {
@@ -56,11 +89,18 @@
   }
 }
 
+.generation-labels:not(.upright) .generation-label {
+  font-size: var(--font-size-10);
+  line-height: var(--line-height-12-pixels);
+  padding-left: var(--space-6);
+}
+
 .generation-stripes {
   --view-scale: 1;
   inset: 0;
   pointer-events: none;
   position: absolute;
+  will-change: transform;
 }
 
 .generation-stripes i {
@@ -74,6 +114,10 @@
   top: 0;
   transform: translateY(calc(var(--band-top) * var(--view-scale) * 0.0625rem)) scaleY(calc(var(--band-height) * var(--view-scale)));
   transform-origin: 0 0;
+}
+
+.near-name {
+  display: var(--near-name-display, none);
 }
 
 [data-view='fan'] .generation-labels,

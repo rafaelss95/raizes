@@ -1,14 +1,20 @@
 import { LinkLevel } from '#source/client/family/link-level';
+import { cardCopy } from '#source/client/texts/card-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
+import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 import { storiesTexts } from '#source/client/texts/stories-texts';
 
+const { full } = cardCopy;
 export const pageCopy = {
   aboutWhom: 'Sobre quem é',
   access: 'Acesso ao sistema',
   adjust: 'Sugerir ajuste',
   allBranches: 'Todos',
   approve: 'Aprovar como está',
+  archive: 'Acervo',
+  archiveFilter: 'Com imagem',
+  archiveSearch: 'Buscar no acervo',
   attach: 'Anexar arquivo',
   attachHint: ({ maximumFileCount, maximumMegabyteCount }: PageValues): string =>
     `Foto ou PDF, até ${String(maximumFileCount)} arquivos de ${String(maximumMegabyteCount)} MB cada.`,
@@ -22,10 +28,25 @@ export const pageCopy = {
   canopyView: 'Copa',
   centerTree: 'Centralizar a árvore',
   changeName: 'Trocar nome',
+  check: '✓',
   clearSearch: 'Limpar',
   close: 'Fechar',
-  closeLimbs: 'Fechar tudo',
+  confirmation: confidenceTexts.filter,
+  confirmationDocument: confidenceTexts.shortLevels[LinkLevel.DOCUMENT],
+  confirmationDocumentTerm: 'Por documento:',
+  confirmationDocumentTooltip: 'todos os elos têm um papel que prova',
+  confirmationFamily: confidenceTexts.shortLevels[LinkLevel.FAMILY],
+  confirmationFamilyTerm: 'Pela família:',
+  confirmationFamilyTooltip: 'em algum elo, só a família conta',
+  confirmationHelp: 'Ajuda: Confirmação',
+  confirmationNote: 'Quem entrou pelo casamento segue o cônjuge e a prova da união.',
+  confirmationProbable: confidenceTexts.shortLevels[LinkLevel.PROBABLE],
+  confirmationProbableTerm: 'Provável:',
+  confirmationProbableTooltip: 'em algum elo, ainda falta a prova',
+  confirmationTooltip:
+    'Mostra como se sabe o parentesco de cada pessoa com você. Vale o elo mais fraco do caminho:',
   copyLink: 'Copiar link',
+  correction: 'Corrigir o texto do documento',
   createAnotherBook: 'Criar outro livro',
   createBook: 'Criar PDF',
   darkTheme: 'Tema escuro',
@@ -34,8 +55,9 @@ export const pageCopy = {
   discardText:
     'Tem certeza que deseja descartar as alterações? As informações preenchidas ainda não foram enviadas e serão perdidas.',
   discardTitle: 'Descartar alterações',
+  discoveries: discoveriesTexts.title,
   documentPage: 'Página original do livro',
-  editPerson: 'Editar ficha',
+  editPerson: 'Editar',
   emailNews: 'Resumo por e-mail',
   emailNewsHint: 'Uma vez por semana, só quando há novidade.',
   emailNewsTest: 'Enviar um teste para mim',
@@ -44,13 +66,14 @@ export const pageCopy = {
   exportLiving:
     'Os dados de quem está vivo vão junto. Pense nisso antes de enviar o arquivo a alguém ou a outro site.',
   exportProof:
-    'O que é provável, só de livro ou relato da família sai marcado assim, nunca como comprovado.',
+    'Cada parentesco sai marcado como está no site: confirmado por documento, confirmado pela família ou provável.',
   exportTree: 'Exportar árvore',
   familySearch: 'FamilySearch ↗',
   familyView: 'Família',
-  fanLegend: 'Pais sem documento',
+  fanLegend: 'Pais ainda por provar',
   fanView: 'Leque',
   filters: 'Filtros',
+  frameTree: 'Enquadrar a árvore na tela',
   fullScreen: 'Tela cheia',
   generationsView: 'Gerações',
   hypothesisAction: 'O que fazer com esta hipótese',
@@ -64,27 +87,41 @@ export const pageCopy = {
   keyUp: '↑',
   kinship: 'Parentesco',
   legend: 'Legenda',
-  legendBands: 'Anos ao lado da geração: nascimentos, às vezes aproximados',
-  legendBook: confidenceTexts.levels[LinkLevel.BOOK],
-  legendCardHeading: 'Ponto no cartão: de onde vêm os dados da pessoa',
-  legendDashedLine: 'Tracejada, com etiqueta: ainda sem documento',
-  legendDeceased: 'Falecido(a)',
-  legendDocument:
-    'Verde: certidão civil ou imagem original lida (metade cinza: a data veio da família)',
-  legendFamily: 'Cinza: informado pela família ou por livro (sem certidão ainda)',
+  legendBranch: 'Ramo',
+  legendBranchNote: 'pela cor do círculo',
+  legendCardInitials: 'RJ',
+  legendCardKinship: 'Bisavó',
+  legendCardName: 'Rosa',
+  legendCardSurname: 'Jatobá',
+  legendCardYears: ({ exampleDeathYear, exampleYear }: PageValues): string =>
+    full.lifespan(`~${String(exampleYear)}`, String(exampleDeathYear)),
+  legendColorsHeading: 'Ponto e ramo',
+  legendDashedLine: 'Provável, a ficha diz o motivo',
+  legendDateAlive: 'Está vivo',
+  legendDateAliveSample: ({ exampleYear }: PageValues): string => full.living(String(exampleYear)),
+  legendDateBirth: 'Faleceu, sem data',
+  legendDateBirthSample: ({ exampleYear }: PageValues): string =>
+    full.lifespan(String(exampleYear), ''),
+  legendDateCited: 'Papel mais antigo com o nome',
+  legendDateCitedSample: ({ exampleYear }: PageValues): string =>
+    full.citation(cardCopy.citedWords.masculine, String(exampleYear)),
+  legendDateDeath: 'Só a morte tem data',
+  legendDateDeathSample: ({ exampleDeathYear }: PageValues): string =>
+    full.deathOnly(String(exampleDeathYear)),
+  legendDatesHeading: 'Datas',
+  legendDatesNote: '~ é ano aproximado',
+  legendDeceased: 'Faleceu',
+  legendDeceasedSample: cardCopy.cross,
+  legendDocument: 'Dados de certidão ou original',
+  legendFamily: 'Informado pela família ou livro',
   legendFilters: 'Legenda de cores e filtros',
-  legendFlag: 'Bandeira: onde nasceu. Tracejada: provável',
-  legendHint:
-    'Toque ou clique num item colorido para destacar os cartões correspondentes · toque de novo para limpar',
-  legendIndexed: ({ indexedYear }: PageValues): string =>
-    `Amarelo: registro indexado (imagem restrita, ${indexedYear})`,
-  legendLinkHeading: 'Linha até os pais: confiança na filiação',
-  legendProbable: confidenceTexts.levels[LinkLevel.PROBABLE],
-  legendSolidLine: 'Cheia: há documento',
-  legendSymbols: 'Legenda dos símbolos',
-  legendTold: confidenceTexts.levels[LinkLevel.FAMILY],
-  legendUnion: 'Casal lado a lado: casamento ou união',
-  limbs: 'Galhos da árvore',
+  legendFlag: 'Bandeira',
+  legendFlagNote: 'onde nasceu',
+  legendIndexed: ({ indexedYear }: PageValues): string => `Registro indexado, ${indexedYear}`,
+  legendMixed: 'Certidão, com data da família',
+  legendSolidLine: 'Confirmado',
+  legendSource: 'Fonte',
+  legendSourceNote: 'pela cor do ponto',
   linesView: 'Linhas',
   mapBack: 'Voltar',
   mapBranches: 'Ramo',
@@ -97,15 +134,16 @@ export const pageCopy = {
   markAllRead: 'Marcar todas como lidas',
   menu: 'Menu',
   minusSign: '−',
-  modernText: 'Em português de hoje',
   mouseHint: 'Clique com o botão direito para mais opções.',
   nameExample: 'Ex.: Ana Moreira',
   nextPage: 'Próxima página',
   nextSheet: 'Próxima folha',
   noFilters: 'Não há filtros nesta visualização.',
   notifications: 'Notificações',
-  openLimbs: 'Abrir tudo',
   opening: 'Abertura',
+  people: 'Pessoas',
+  peopleSearch: 'Buscar por nome ou parentesco',
+  photo: 'Foto',
   plusSign: '+',
   previousPage: 'Página anterior',
   previousSheet: 'Folha anterior',
@@ -149,9 +187,6 @@ export const pageCopy = {
   siteName: 'Raízes',
   skip: 'Pular',
   skipReading: 'Pular leitura',
-  sources: 'Fontes',
-  sourcesFilter: 'Com imagem',
-  sourcesSearch: 'Buscar nas fontes',
   stories: storiesTexts.title,
   subtitle:
     'Arraste para mover, use a roda do mouse ou a pinça para o zoom e toque num cartão para ver detalhes e fontes.',
@@ -160,9 +195,11 @@ export const pageCopy = {
   suggestionHint: 'Conte o que você lembra. A sugestão vai para revisão antes de entrar na árvore.',
   suggestionQuestion: 'O que você quer acrescentar ou corrigir?',
   suggestions: 'Sugestões',
+  summary: 'Resumo',
   switchTheme: 'Alternar tema',
   timeline: 'Linha do tempo',
   touchHint: 'Segure o cartão para mais opções.',
+  transcription: 'Transcrição',
   tree3D: ({ dimensionCount }: PageValues): string => `Árvore em ${String(dimensionCount)}D`,
   tree3DHint: 'Arraste para girar. Toque em alguém para voar até lá.',
   treeHint: 'Toque em + para abrir um galho e num cartão para ver a pessoa.',
@@ -180,6 +217,7 @@ export const pageCopy = {
 
 export type PageValues = {
   dimensionCount: number;
+  exampleDeathYear: number;
   exampleYear: number;
   indexedYear: string;
   maximumFileCount: number;

@@ -3,6 +3,8 @@ import { countedText } from '@rafaelss95/toolkit/counted-text';
 export const copy = {
   access: {
     administratorIsFamily: 'Quem administra o acesso entra sempre como família.',
+    administratorNeedsPerson:
+      'Escolha primeiro quem é esta pessoa na árvore. É isso que define os ramos dela.',
     administratorPerson: 'Esta pessoa já é quem administra o acesso.',
     administratorStays: 'Quem administra o acesso não pode ser removido por aqui.',
     alreadyAllowed: 'Este e-mail já está na lista.',
@@ -10,6 +12,8 @@ export const copy = {
     goneEmail: 'Este e-mail não está mais na lista.',
     guestRefused: 'O acesso de visitante não permite isso.',
     invalidEmail: 'Escreva um e-mail válido.',
+    otherBranch: 'Isto é de outro ramo da família. Envie como sugestão.',
+    ownerOnly: 'Só quem é administrador principal pode fazer isso.',
     preparation: 'O acesso ao site ainda não foi configurado.',
     preparationTitle: 'Site em preparação',
     refused:
@@ -52,6 +56,8 @@ export const copy = {
     messageMissing: 'Escreva o que você quer acrescentar ou corrigir.',
     notFound: 'Não encontrado.',
     pageInPreparation: 'Esta página está em preparação.',
+    photoOfAnother: 'Só quem administra o site troca a foto de outra pessoa.',
+    photoTooLarge: 'A foto ficou grande demais. Escolha outra.',
     questionMissing: 'Escreva a pergunta.',
     replyMissing: 'Escreva a resposta.',
     replyNotExpected: 'Esta sugestão não está esperando resposta.',
@@ -60,8 +66,10 @@ export const copy = {
     suggestionNotFound: 'Sugestão não encontrada.',
     tooManySubmissions: 'Muitos envios seguidos. Aguarde alguns minutos e tente novamente.',
     treeChangeNotFound: 'Mudança não encontrada.',
+    treeChangeOfAnother: 'Só quem fez esta mudança, ou o administrador principal, pode desfazer.',
     unauthorized: 'Não autorizado.',
     wrongFileKind: 'Este arquivo não é foto nem PDF.',
+    wrongPhotoKind: 'Este arquivo não é uma foto que o site consegue guardar.',
   },
 };
 

@@ -1,4 +1,5 @@
 export enum StorageKey {
+  ADMINISTRATOR = 'raizes-administrator',
   AUTHOR = 'raizes-author',
   BIRTHDAYS = 'raizes-birthdays',
   HINT = 'raizes-hint',

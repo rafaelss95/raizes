@@ -1,9 +1,10 @@
 import type { Place } from '#source/client/context-menu/menu-position';
 import type { FoundPerson } from '#source/client/context-menu/person-at-point';
 import { pageAction } from '#source/client/app/page-actions';
+import { isHidden } from '#source/client/context-menu/hidden';
 import { personAtPoint } from '#source/client/context-menu/person-at-point';
-import { isMotionReduced } from '#source/client/page/dom';
-import { holdTree } from '#source/client/scenes/tree-3d/tree-gestures';
+import { holdTree } from '#source/client/context-menu/tree-touch';
+import { elementOf, isMotionReduced } from '#source/client/page/dom';
 
 const HALF = 0.5;
 const HOLD_IN_MILLISECONDS = 460;
@@ -12,14 +13,14 @@ const VIBRATION_IN_MILLISECONDS = 12;
 const WALK_IN_PIXELS = 9;
 const state: PressState = { press: null, shouldIgnoreClick: false };
 
-export function startLongPress(menu: Menu): void {
+export function startLongPress(): void {
   document.addEventListener(
     'pointerdown',
     (event) => {
       release();
       state.shouldIgnoreClick = false;
-      if (event.pointerType !== 'mouse' && event.isPrimary && !menu.isOpen()) {
-        startPress(event, menu);
+      if (event.pointerType !== 'mouse' && event.isPrimary && !isMenuOpen()) {
+        startPress(event);
       }
     },
     true,
@@ -29,13 +30,11 @@ export function startLongPress(menu: Menu): void {
   document.addEventListener('pointerup', release, true);
   document.addEventListener('scroll', release, true);
   document.addEventListener('click', ignoreHeldClick, true);
-  document.addEventListener('contextmenu', (event) => {
-    onContextMenu(event, menu);
-  });
+  document.addEventListener('contextmenu', onContextMenu);
   addEventListener('blur', release);
 }
 
-function hold(menu: Menu): void {
+function hold(): void {
   if (state.press == null) {
     return;
   }
@@ -47,7 +46,7 @@ function hold(menu: Menu): void {
   if ('vibrate' in navigator) {
     navigator.vibrate(VIBRATION_IN_MILLISECONDS);
   }
-  menu.open(id, { x, y });
+  pageAction('openContextMenu')(id, { x, y });
 }
 
 function ignoreHeldClick(event: Event): void {
@@ -58,15 +57,15 @@ function ignoreHeldClick(event: Event): void {
   }
 }
 
-function onContextMenu(event: MouseEvent, menu: Menu): void {
+function onContextMenu(event: MouseEvent): void {
   if (state.shouldIgnoreClick) {
     event.preventDefault();
     return;
   }
   const { clientX, clientY } = event;
   const isByKey = (clientX === 0 && clientY === 0) || event.button === -1;
-  const wasOpen = menu.isOpen();
-  menu.hide();
+  const wasOpen = isMenuOpen();
+  menuElement().hidden = true;
   const target = isByKey ? document.activeElement : document.elementFromPoint(clientX, clientY);
   const person = personAtPoint(target, clientX, clientY);
   if (wasOpen || person != null) {
@@ -74,8 +73,19 @@ function onContextMenu(event: MouseEvent, menu: Menu): void {
   }
   if (person != null) {
     release();
-    menu.open(person.id, isByKey ? middleOf(target) : { x: clientX, y: clientY });
+    pageAction('openContextMenu')(
+      person.id,
+      isByKey ? middleOf(target) : { x: clientX, y: clientY },
+    );
   }
+}
+
+function isMenuOpen(): boolean {
+  return !isHidden(menuElement());
+}
+
+function menuElement(): HTMLElement {
+  return elementOf('context-menu', HTMLElement);
 }
 
 function middleOf(target: Element | null): Place {
@@ -122,16 +132,14 @@ function releaseWhenMoved({ clientX, clientY }: PointerEvent): void {
   }
 }
 
-function startPress(event: PointerEvent, menu: Menu): void {
+function startPress(event: PointerEvent): void {
   const { clientX, clientY, target } = event;
   const person = personAtPoint(target, clientX, clientY);
   if (person != null) {
     state.press = {
       animation: pressAnimation(person),
       id: person.id,
-      timer: setTimeout(() => {
-        hold(menu);
-      }, HOLD_IN_MILLISECONDS),
+      timer: setTimeout(hold, HOLD_IN_MILLISECONDS),
       x: clientX,
       y: clientY,
     };
@@ -139,8 +147,6 @@ function startPress(event: PointerEvent, menu: Menu): void {
 }
 
 type Hold = { animation: Animation | null; id: string; timer: ReturnType<typeof setTimeout> };
-
-type Menu = { hide: () => void; isOpen: () => boolean; open: (id: string, point: Place) => void };
 
 type Press = Hold & Place;
 

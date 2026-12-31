@@ -70,7 +70,8 @@ function parentsGap(person: Person): ReadonlyArray<Gap> {
   } else if (!hasMother) {
     return isMotherUndisclosed === true ? [] : [{ isUnproven: false, kind: GapKind.MOTHER }];
   }
-  const isProven = documentProofs.has(parentageProof ?? proof);
+  const known = parentageProof ?? proof;
+  const isProven = known === Proof.FAMILY || documentProofs.has(known);
   return isProven || deceasedIds([father, mother]).length === 0
     ? []
     : [{ isUnproven: true, kind: GapKind.PARENTAGE }];

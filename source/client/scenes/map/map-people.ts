@@ -1,6 +1,7 @@
 import type { LifeEvent } from '#source/client/family/life-events';
 import type { PlaceVisits, ShownPlaces, TravelLeg } from '#source/client/scenes/map/map-types';
 import { MapEra, viewState } from '#source/client/app/view-state';
+import { isInConfirmation } from '#source/client/controls/confirmation-filter';
 import { branchesOf } from '#source/client/family/branches';
 import { familySide } from '#source/client/family/family-side';
 import { family, isGuest, personOf } from '#source/client/family/family-store';
@@ -21,23 +22,23 @@ export function byName(one: string, other: string): number {
   return collator.compare(personOf(one).name, personOf(other).name);
 }
 
-function peopleInBranches(): ReadonlyArray<string> {
+function peopleInFilters(): ReadonlyArray<string> {
   return family().people.flatMap(({ id }) => {
     const branches = branchesOf(id);
     const isShown =
       branches == null || branches.some((branch) => viewState.branches.includes(branch));
-    return isShown ? [id] : [];
+    return isShown && isInConfirmation(id) ? [id] : [];
   });
 }
 
 export function peopleWithoutDate(): ReadonlyArray<string> {
-  return peopleInBranches()
+  return peopleInFilters()
     .filter((id) => lifeEvents(id).some(({ year }) => year == null && !isInEra(year)))
     .toSorted(byName);
 }
 
 export function peopleWithoutPlace(): ReadonlyArray<string> {
-  return peopleInBranches()
+  return peopleInFilters()
     .filter((id) => lifeEvents(id).length === 0 && (!isGuest() || personOf(id).isDeceased === true))
     .toSorted(byName);
 }
@@ -47,11 +48,11 @@ export function personPlaces(personId: string): ShownPlaces {
 }
 
 export function shownLegs(): ReadonlyArray<TravelLeg> {
-  return peopleInBranches().flatMap((id) => travelLegs(id).filter(({ year }) => isInEra(year)));
+  return peopleInFilters().flatMap((id) => travelLegs(id).filter(({ year }) => isInEra(year)));
 }
 
 export function shownPlaces(): ShownPlaces {
-  return placesOf(peopleInBranches(), ({ year }) => isInEra(year));
+  return placesOf(peopleInFilters(), ({ year }) => isInEra(year));
 }
 
 export function sideOf(personIds: Iterable<string>): FamilySide | null {

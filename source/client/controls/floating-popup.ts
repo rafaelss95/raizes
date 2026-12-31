@@ -1,4 +1,4 @@
-import { closestElement, isHidden } from '#source/client/controls/elements';
+import { closestElement } from '#source/client/controls/elements';
 import {
   floatingListHeight,
   floatingPlacement,
@@ -57,15 +57,11 @@ export function returnPopup(popup: HTMLElement): void {
 }
 
 function isInsideOpenSurface(button: HTMLElement): boolean {
-  if (button.closest('dialog') != null) {
+  if (button.closest('dialog, .suggestion-modal:not([hidden])') != null) {
     return true;
   }
   const drawer = elementOf('filters-drawer', HTMLElement);
-  const suggestionDialog = elementOf('suggestion-modal', HTMLElement);
-  return (
-    (drawer.classList.contains('open') && drawer.contains(button)) ||
-    (!isHidden(suggestionDialog) && suggestionDialog.contains(button))
-  );
+  return drawer.classList.contains('open') && drawer.contains(button);
 }
 
 function limitHeight(popup: HTMLElement, maximumHeight: number | null): void {

@@ -11,9 +11,11 @@ import {
   worldElement,
 } from '#source/client/page/areas';
 import { elementOf, isPhone } from '#source/client/page/dom';
+import { moveCamera, settleCamera } from '#source/client/tree/camera';
 import { canopyFrame } from '#source/client/tree/canopy-framing';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { currentCanopy } from '#source/client/tree/canopy-store';
+import { generationColumnWidth } from '#source/client/tree/generation-bands';
 import { currentLayout, viewTransform } from '#source/client/tree/layout-store';
 import { LayoutMode } from '#source/client/tree/layout-types';
 import { tellViewMoved } from '#source/client/tree/view-followers';
@@ -28,12 +30,10 @@ const SMALLEST_VISIBLE_HEIGHT_IN_PIXELS = 40;
 const framing: Framing = { beforePanel: null, frameFan: null };
 
 export function applyViewTransform(shouldAnimate: boolean): void {
-  const { scale, x, y } = viewTransform;
-  const world = worldElement();
-  world.classList.toggle('still', !shouldAnimate);
-  world.classList.toggle('far', isCanopyView() && scale < FAR_SCALE);
-  world.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
-  tellViewMoved(shouldAnimate);
+  followTransform(shouldAnimate);
+  if (!shouldAnimate) {
+    settleCamera();
+  }
 }
 
 export function boundedScale(scale: number): number {
@@ -77,12 +77,17 @@ export function fitAll(): void {
   const isReading = layout.mode === LayoutMode.READING;
   const reserved = isReading ? 0 : bottomReserve();
   const { worldHeight, worldWidth } = layout;
-  const wholeScale = Math.min((width - 16) / worldWidth, (height - 16 - reserved) / worldHeight);
-  const scale = clamp(wholeScale, SMALLEST_SCALE, 1.1);
+  const scaleBeside = (column: number): number => {
+    const across = (width - 16 - column) / worldWidth;
+    const down = (height - 16 - reserved) / worldHeight;
+    return clamp(Math.min(across, down), SMALLEST_SCALE, 1.1);
+  };
+  const column = generationColumnWidth(scaleBeside(generationColumnWidth(0)));
+  const scale = scaleBeside(column);
   showView(
     {
       scale,
-      x: (width - worldWidth * scale) / 2,
+      x: (width + column - worldWidth * scale) / 2,
       y: (height - reserved - worldHeight * scale) / 2,
     },
     true,
@@ -111,9 +116,11 @@ export function focusRoot(): void {
     framing.frameFan?.();
     return;
   }
-  const frame = canopyFrame(canopy, treeArea());
+  const area = treeArea();
+  const column = generationColumnWidth(LARGEST_SCALE);
+  const frame = canopyFrame(canopy, { ...area, width: area.width - column });
   if (frame != null) {
-    showView(frame, true);
+    showView({ ...frame, x: frame.x + column }, true);
   }
 }
 
@@ -127,6 +134,7 @@ export function frameView(): void {
     showSelectedPerson();
   } else {
     focusRoot();
+    revealHits();
   }
 }
 
@@ -141,6 +149,32 @@ export function restoreViewAfterPanel(): void {
   framing.beforePanel = null;
   if (before != null && isUntouched) {
     showView(before, true);
+  }
+}
+
+export function revealHits(): void {
+  const cards = [...worldElement().querySelectorAll<HTMLElement>('.card.legend-hit')];
+  const ids = new Set(cards.map(({ dataset }) => dataset.id));
+  const { height, width } = treeArea();
+  const { scale, x, y } = viewTransform;
+  const distances = (currentCanopy()?.placedPeople ?? [])
+    .flatMap((placed) =>
+      ids.has(placed.id)
+        ? [
+            {
+              x: width / 2 - x - placed.x * scale,
+              y: height / 2 - y - (placed.y + placed.height / 2) * scale,
+            },
+          ]
+        : [],
+    )
+    .toSorted((one, other) => Math.hypot(one.x, one.y) - Math.hypot(other.x, other.y));
+  const isAnyShown = distances.some(
+    (distance) => Math.abs(distance.x) < width / 2 && Math.abs(distance.y) < height / 2,
+  );
+  const [nearest] = distances;
+  if (nearest != null && !isAnyShown) {
+    moveView(nearest.x, nearest.y, true);
   }
 }
 
@@ -167,7 +201,7 @@ export function showSelectedPerson(): void {
 
 export function showView(next: ViewTransform, shouldAnimate: boolean): void {
   Object.assign(viewTransform, next);
-  applyViewTransform(shouldAnimate);
+  followTransform(shouldAnimate);
 }
 
 export function viewScale(): number {
@@ -202,6 +236,13 @@ function adjustView(changes: Partial<ViewTransform>): void {
 function centerOf(id: string, { x, y }: Point): Point {
   const placed = currentCanopy()?.placedPeople.findLast((person) => person.id === id);
   return placed == null ? { x, y } : { x: placed.x, y: placed.y + placed.height / 2 };
+}
+
+function followTransform(shouldAnimate: boolean): void {
+  const isFar = isCanopyView() && viewTransform.scale < FAR_SCALE;
+  worldElement().classList.toggle('far', isFar);
+  moveCamera(viewTransform, shouldAnimate);
+  tellViewMoved(shouldAnimate);
 }
 
 function heightAbovePanel({ height, top }: DOMRect): number {

@@ -1,6 +1,8 @@
-import { expect, test } from 'vitest';
-import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { expect, test, vi } from 'vitest';
+import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
+import { startMenu } from '#source/client/controls/menu';
 import { menuCopy } from '#source/client/texts/controls-texts';
+import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import {
   controlMatching,
   controlOf,
@@ -45,6 +47,7 @@ test('closes with Escape or a press outside', () => {
 
 test.each([
   { action: 'openDates', item: 'dates' },
+  { action: 'openDiscoveries', item: 'discoveries' },
   { action: 'openStories', item: 'stories' },
   { action: 'openJourney', item: 'journey' },
   { action: 'openKinship', item: 'kinship' },
@@ -64,6 +67,17 @@ test('opens the dialogs that belong to this page', () => {
   startSampleControls();
   openItem('start');
   expect(controlOf('start-modal').hidden).toBe(false);
-  openItem('sources-button');
-  expect(controlOf('sources-modal').hidden).toBe(false);
+  openItem('archive-button');
+  expect(controlOf('archive-modal').hidden).toBe(false);
+});
+
+test('keeps what an administrator sees when the server does not answer', async () => {
+  startSampleControls();
+  await settledAnswers();
+  storeText(StorageKey.ADMINISTRATOR, 'true');
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The page is offline.')));
+  startMenu();
+  await settledAnswers();
+  expect(storedText(StorageKey.ADMINISTRATOR)).toBe('true');
+  expect(controlOf('sent-suggestions').hidden).toBe(true);
 });

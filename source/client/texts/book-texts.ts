@@ -8,11 +8,12 @@ export const bookTexts = {
   closing: 'Fechando o livro…',
   clue: 'Pista, ainda sem prova.',
   contents: 'Neste volume',
+  counting: 'Montando as páginas…',
   creating: 'Criando o livro…',
   death: 'Óbito',
   dies: 'Falece',
-  documentNow: 'Em português de hoje',
   documentOriginal: 'No original',
+  documentSummary: 'Resumo',
   documents: 'Documentos originais',
   enlarge: 'Toque em uma página para ver maior.',
   failure: 'Não deu para criar o livro agora. Tente novamente.',
@@ -27,6 +28,7 @@ export const bookTexts = {
   missingSheet: 'Esta imagem não abriu quando o livro foi criado.',
   notes: 'Notas',
   numberingPages: 'Numerando as páginas…',
+  pagesFailure: 'As páginas não abriram.',
   parents: 'Pais',
   people: 'Fichas das pessoas',
   preparingCover: 'Preparando a capa…',
@@ -44,7 +46,6 @@ export const bookTexts = {
 export const sampleTexts = {
   cover: 'Capa',
   documents: 'Documentos',
-  fan: 'Leque',
   index: 'Índice',
   people: 'Fichas',
   tree: 'Árvore',
@@ -91,6 +92,10 @@ export function continuedText(pageNumber: number): string {
 
 export function createdOnText(day: string): string {
   return `Livro criado em ${day}.`;
+}
+
+export function parentsWithLevel(names: string, level: string): string {
+  return `${names} (${level.toLowerCase()})`;
 }
 
 export function documentPhrase(share: number): string {

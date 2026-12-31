@@ -2,7 +2,9 @@ import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { FamilyUpdate, Hypothesis, Person } from '#source/client/family/family-types';
 import type { Gap } from '#source/client/questions/gaps';
 import type { SearchRoute } from '#source/client/questions/search-routes';
+import { rememberedByFamily } from '#source/client/family/family-memory';
 import { family, findPerson } from '#source/client/family/family-store';
+import { SubjectKind } from '#source/client/family/family-types';
 import { ancestorDepths } from '#source/client/family/relatives';
 import { GapKind } from '#source/client/questions/gap-kind';
 import { gapsOf } from '#source/client/questions/gaps';
@@ -19,19 +21,7 @@ const sectionOfGap = {
   [GapKind.PARENTAGE]: QuestionSection.PARENTAGE,
   [GapKind.PARENTS]: QuestionSection.PARENTS,
 } satisfies Record<GapKind, QuestionSection>;
-
-export function isStillWaiting(questionId: string, sentAt: string): boolean {
-  const { hypotheses, updates = [] } = family();
-  const hypothesis = hypotheses.find(({ id }) => id === questionId);
-  const subjects = new Set([questionId, ...(hypothesis?.personIds ?? [])]);
-  return !updates.some(
-    (update) =>
-      momentOf(update.createdAt) > momentOf(sentAt) &&
-      subjectsOfUpdate(update).some((id) => subjects.has(id)),
-  );
-}
-
-export function questions(): ReadonlyArray<Question> {
+export const questions = rememberedByFamily((): ReadonlyArray<Question> => {
   const { hypotheses, people, startPersonId } = family();
   const depths = ancestorDepths(startPersonId);
   const ofPeople = people
@@ -49,6 +39,17 @@ export function questions(): ReadonlyArray<Question> {
       : [hypothesisQuestion(hypothesis)],
   );
   return [ofPeople, alone].flat();
+});
+
+export function isStillWaiting(questionId: string, sentAt: string): boolean {
+  const { hypotheses, updates = [] } = family();
+  const hypothesis = hypotheses.find(({ id }) => id === questionId);
+  const subjects = new Set([questionId, ...(hypothesis?.personIds ?? [])]);
+  return !updates.some(
+    (update) =>
+      momentOf(update.createdAt) > momentOf(sentAt) &&
+      subjectsOfUpdate(update).some((id) => subjects.has(id)),
+  );
 }
 
 export function questionFor(id: string): Question | null {
@@ -127,20 +128,18 @@ function sectionOf({ id }: Person, gaps: ReadonlyArray<Gap>): QuestionSection {
   return main == null ? QuestionSection.FACTS : sectionOfGap[main.kind];
 }
 
-function subjectsOfUpdate({
-  documentId,
-  hypothesisId,
-  personId,
-}: FamilyUpdate): ReadonlyArray<string> {
+function subjectsOfUpdate({ subject }: FamilyUpdate): ReadonlyArray<string> {
   const { documents, hypotheses } = family();
-  return [
-    hypothesisId ?? [],
-    personId ?? [],
-    documents.flatMap((each) =>
-      each.id === documentId ? [each.personId, each.partnerId ?? []].flat() : [],
-    ),
-    hypotheses.flatMap(({ id, personIds = [] }) => (id === hypothesisId ? personIds : [])),
-  ].flat();
+  switch (subject?.kind) {
+    case SubjectKind.DOCUMENT:
+      return documents.find(({ id }) => id === subject.id)?.ownerIds ?? [];
+    case SubjectKind.HYPOTHESIS:
+      return [subject.id, hypotheses.find(({ id }) => id === subject.id)?.personIds ?? []].flat();
+    case SubjectKind.PERSON:
+      return [subject.id];
+    case undefined:
+      return [];
+  }
 }
 
 export type Question = {

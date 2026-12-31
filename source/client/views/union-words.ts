@@ -1,7 +1,6 @@
 import { hasUnionEnded } from '#source/client/family/family-side';
-import { personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
-import { areFormerSpouses, byGender } from '#source/client/family/relatives';
+import { areCompanions, areFormerSpouses, byGender } from '#source/client/family/relatives';
 import { viewCopy } from '#source/client/texts/view-texts';
 
 export function partnerNote(id: string, partnerId: string): string {
@@ -24,8 +23,5 @@ export function unionText(id: string, partnerId: string): string {
 }
 
 function isCompanion(id: string, partnerId: string): boolean {
-  return (
-    !areFormerSpouses(id, partnerId) &&
-    (personOf(id).partner === partnerId || personOf(partnerId).partner === id)
-  );
+  return !areFormerSpouses(id, partnerId) && areCompanions(id, partnerId);
 }

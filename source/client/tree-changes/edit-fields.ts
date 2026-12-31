@@ -30,6 +30,10 @@ export function checkboxHtml(
   return `<label class="edit-check" ${attributes}><input data-element="${name}" type="checkbox"${isChecked ? ' checked' : ''} /><span>${label}</span></label>`;
 }
 
+export function detailsHtml({ fieldsHtml, heading, isOpen, shown }: Details): string {
+  return `<details class="edit-fact"${isOpen ? ' open' : ''}><summary><b>${heading}</b><small>${escapedHtml(shown || treeChangesTexts.emptyValue)}</small><svg aria-hidden="true" class="edit-chevron" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M6 9l6 6 6-6"/></svg></summary>${fieldsHtml}</details>`;
+}
+
 export function factFieldsHtml(field: FactField, fact: WrittenFact, isOpen: boolean): string {
   const name = `edit-${field}`;
   const shown = [fact.date, fact.place].filter((part) => part.length > 0).join(', ');
@@ -61,7 +65,7 @@ export function factFieldsHtml(field: FactField, fact: WrittenFact, isOpen: bool
     }),
     proofFieldHtml(`${name}-proof`, treeChangesTexts.certainty, fact.proof),
   ];
-  return `<details class="edit-fact"${isOpen ? ' open' : ''}><summary><b>${factNames[field]}</b><small>${escapedHtml(shown || treeChangesTexts.emptyValue)}</small><svg aria-hidden="true" class="edit-chevron" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M6 9l6 6 6-6"/></svg></summary>${fields.join('')}</details>`;
+  return detailsHtml({ fieldsHtml: fields.join(''), heading: factNames[field], isOpen, shown });
 }
 
 export function nameHtml(value: string): string {
@@ -81,10 +85,11 @@ export function proofFieldHtml(
   name: string,
   label: string,
   chosen: Proof | null,
-  attributes = '',
+  { attributes = '', names = proofNames }: ProofFieldOptions = {},
 ): string {
-  const offered = [...new Set([...offeredProofs, chosen ?? Proof.FAMILY])];
-  const options = offered.map((proof): Option => [proof, proofNames[proof]]);
+  const usual = offeredProofs.filter((proof) => proof in names);
+  const offered = [...new Set([...usual, chosen ?? Proof.FAMILY])];
+  const options = offered.map((proof): Option => [proof, names[proof] ?? proofNames[proof]]);
   return selectHtml({
     attributes,
     chosen: chosen ?? '',
@@ -149,13 +154,17 @@ export function sexFieldHtml(chosen: Sex | null, attributes = ''): string {
   });
 }
 
-function inputHtml({ attributes = '', example = '', label, name, value }: Input): string {
+export function inputHtml({ attributes = '', example = '', label, name, value }: Input): string {
   return `<label>${label}<input autocomplete="off" class="ui-input" data-element="${name}" maxlength="${String(SHORT_TEXT_LENGTH)}" placeholder="${escapedHtml(example)}" type="text" value="${escapedHtml(value)}" ${attributes}/></label>`;
 }
+
+type Details = { fieldsHtml: string; heading: string; isOpen: boolean; shown: string };
 
 type Input = { attributes?: string; example?: string; label: string; name: string; value: string };
 
 export type Option = readonly [string, string];
+
+type ProofFieldOptions = { attributes?: string; names?: Readonly<Partial<Record<Proof, string>>> };
 
 type Select = {
   attributes?: string;

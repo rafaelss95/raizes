@@ -3,7 +3,8 @@ import type { Person } from '#source/client/family/family-types';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
-import { setFamily } from '#source/client/family/family-store';
+import { personOf, setFamily } from '#source/client/family/family-store';
+import { LifeFact, Proof } from '#source/client/family/family-types';
 import {
   closePanel,
   panelHtml,
@@ -12,7 +13,9 @@ import {
   startPersonPanel,
 } from '#source/client/panel/person-panel';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
+import { marriageListTexts } from '#source/client/texts/marriage-list-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
+import { companionOf, formerSpouseOf, spouseOf } from '#tests/support/relationships';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const EXPECTED_AGE = 25;
@@ -61,7 +64,7 @@ function openPage(isNarrow: boolean): FakeElement {
   vi.stubGlobal('Element', FakeElement);
   vi.stubGlobal('HTMLElement', FakeElement);
   vi.stubGlobal('document', {
-    documentElement: null,
+    documentElement: { toggleAttribute: vi.fn<() => void>() },
     querySelector: (selector: string) => (selector === '[data-element="world"]' ? world : panel),
   });
   vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (name: string): string => name }));
@@ -96,13 +99,18 @@ test('shows a companion that only the other person names', () => {
 
 test('writes the family of a person', () => {
   openPage(false);
-  const html = panelHtml(changedFamily('father', { partner: 'aunt' }));
+  const html = panelHtml(
+    changedFamily('father', {
+      relationships: [formerSpouseOf('mother'), spouseOf('stepmother'), companionOf('aunt')],
+    }),
+  );
   expect(html).toContain('<div class="panel-role">Pai</div>');
   expect(html).toContain('data-go-to="grandfather">Gil Lago Filho</button>');
-  expect(html).toContain('<div class="detail-label">Filhos</div>');
-  expect(html).toContain(`<div class="detail-label">${kinshipCopy.spouse.feminine}</div>`);
-  expect(html).toContain(`<div class="detail-label">${kinshipCopy.formerSpouse.feminine}</div>`);
-  expect(html).toContain(`<div class="detail-label">${kinshipCopy.companion.feminine}</div>`);
+  expect(html).not.toContain('<div class="detail-label">Filhos</div>');
+  expect(html).toContain(`<div class="detail-label">${marriageListTexts.order(1)}</div>`);
+  expect(html).toContain(kinshipCopy.formerSpouse.feminine);
+  expect(html).toContain(`<div class="detail-label">${marriageListTexts.union}</div>`);
+  expect(html).toContain(panelCopy.partnershipNote);
   expect(html).toContain(panelCopy.viewAs('Beto'));
 });
 
@@ -224,4 +232,29 @@ test('answers each control of the panel', () => {
     'highlight',
   ]);
   expect(viewState.selectedId).toBeNull();
+});
+
+test('writes once a marriage that only a detail tells', () => {
+  openPage(false);
+  const text = 'Married in 1950';
+  const details = [{ fact: LifeFact.MARRIAGE, label: 'Marriage', text }];
+  const html = panelHtml(changedFamily('father', { details, marriage: 'Married in 1940' }));
+  expect(html).toContain(text);
+  expect(html.indexOf(text)).toBe(html.lastIndexOf(text));
+});
+
+test('says that a sibling is only probable, from both sides', () => {
+  openPage(false);
+  const notes = ['O parentesco com Clara é provável. Só um relato.'];
+  const aunt = changedFamily('aunt', { notes, siblingProof: Proof.PROBABLE });
+  expect(panelHtml(aunt)).toContain('Com Clara: provável');
+  expect(panelHtml(personOf('mother'))).toContain('Com Eva: provável');
+});
+
+test('offers the edit beside the close button, by its name', () => {
+  const html = panelHtml(personOf('child'));
+  const head = html.slice(0, html.indexOf('data-element="close-panel"'));
+  expect(head).toContain(
+    `data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}"`,
+  );
 });

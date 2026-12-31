@@ -1,9 +1,25 @@
-.plaque.selected {
+.plaque.selected:not(.start-person) {
+  --plaque-edge: var(--text);
+}
+
+.plaque.selected:not(.unproven) {
   --plaque-ring: 0 0 0 0.0625rem var(--text);
 }
 
-.plaque.selected:not(.start-person) {
-  --plaque-edge: var(--text);
+.plaque.unproven {
+  --plaque-frame: none;
+}
+
+.plaque.unproven.selected {
+  --plaque-line: 0.125rem dashed;
+}
+
+.plaque.unproven:not(.selected) {
+  --plaque-line: 0.09375rem dashed;
+}
+
+.plaque.unproven:not(.selected, .start-person) {
+  --plaque-edge: var(--text-soft);
 }
 
 .plaque:hover {

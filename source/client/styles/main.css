@@ -1,4 +1,5 @@
 @import '#source/client/styles/admin-badge.css';
+@import '#source/client/styles/archive.css';
 @import '#source/client/styles/attachments.css';
 @import '#source/client/styles/birthdays.css';
 @import '#source/client/styles/book-film.css';
@@ -10,8 +11,10 @@
 @import '#source/client/styles/confidence.css';
 @import '#source/client/styles/context-menu.css';
 @import '#source/client/styles/controls.css';
+@import '#source/client/styles/correction.css';
 @import '#source/client/styles/dialog-base.css';
 @import '#source/client/styles/dialogs.css';
+@import '#source/client/styles/discoveries.css';
 @import '#source/client/styles/document-reader.css';
 @import '#source/client/styles/documents.css';
 @import '#source/client/styles/email-news.css';
@@ -27,11 +30,12 @@
 @import '#source/client/styles/generations.css';
 @import '#source/client/styles/guest.css';
 @import '#source/client/styles/header.css';
+@import '#source/client/styles/icon-text.css';
 @import '#source/client/styles/journey.css';
 @import '#source/client/styles/kinship.css';
 @import '#source/client/styles/legend.css';
-@import '#source/client/styles/limb-buttons.css';
 @import '#source/client/styles/lines.css';
+@import '#source/client/styles/locked-documents.css';
 @import '#source/client/styles/map.css';
 @import '#source/client/styles/menu.css';
 @import '#source/client/styles/minimap.css';
@@ -43,6 +47,8 @@
 @import '#source/client/styles/page-viewer.css';
 @import '#source/client/styles/page.css';
 @import '#source/client/styles/panel.css';
+@import '#source/client/styles/people.css';
+@import '#source/client/styles/photo.css';
 @import '#source/client/styles/picture-loading.css';
 @import '#source/client/styles/questions.css';
 @import '#source/client/styles/research.css';
@@ -56,7 +62,6 @@
 @import '#source/client/styles/share.css';
 @import '#source/client/styles/sheets.css';
 @import '#source/client/styles/soft-buttons.css';
-@import '#source/client/styles/sources.css';
 @import '#source/client/styles/start-choice.css';
 @import '#source/client/styles/stories.css';
 @import '#source/client/styles/suggestion.css';

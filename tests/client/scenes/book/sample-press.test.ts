@@ -84,11 +84,11 @@ test('writes the message of the PDF in place of a photo that does not open', asy
   expect(textsOf(canvas)).toStrictEqual(['Missing']);
 });
 
-test('keeps many surnames on the cover', async () => {
+test('keeps many surnames on the page after the cover', async () => {
   open(Array.from({ length: 30 }, (_item, index) => `Surname${String(index)}`));
   const { bytes } = await createdBook(new Set([BookPart.TREE]), rest, viewState.rootId);
-  const [cover, introduction] = await pageTexts(bytes);
-  expect(cover).toContain('Surname29');
+  const [, introduction] = await pageTexts(bytes);
+  expect(introduction).toContain('Surname29');
   expect(introduction).toContain(bookTexts.howToRead);
   expect(introduction).toContain(bookTexts.contents);
 });

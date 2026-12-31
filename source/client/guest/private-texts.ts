@@ -1,5 +1,6 @@
 import type { Family, Person } from '#source/client/family/family-types';
 
+export const EARLIEST_PRIVATE_GENERATION = 3;
 const ACCENT_PATTERN = /\p{Diacritic}/gu;
 const NAMED_PATTERN = /(?<![.!?:]\s)(?<=\s|\()\p{Uppercase_Letter}[\p{Letter}'-]+/gu;
 const PERSONAL_PATTERN =

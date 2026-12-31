@@ -197,7 +197,7 @@
 
 .plaque {
   background-color: var(--plaque);
-  border: 0.0625rem solid var(--plaque-hover-edge, var(--plaque-edge, var(--plaque-border)));
+  border: var(--plaque-line, 0.0625rem solid) var(--plaque-hover-edge, var(--plaque-edge, var(--plaque-border)));
   border-radius: var(--radius-4);
   box-shadow: var(--plaque-ring, var(--plaque-hover-ring, var(--plaque-frame, none)));
   padding: var(--space-8) var(--space-4) var(--space-6);
@@ -237,7 +237,8 @@
 
 .plaque .years {
   --fact-dot-size: 0.375rem;
-  font-size: var(--font-size-10-2);
+  --text-width: 1;
+  font-size: min(var(--font-size-10-2), calc(var(--font-size-63) / var(--text-width)));
   gap: var(--space-3);
   letter-spacing: var(--letter-spacing-tighter);
   line-height: var(--line-height-14-pixels);

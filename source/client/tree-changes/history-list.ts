@@ -1,5 +1,6 @@
 import type { TreeEntry } from '#source/client/tree-changes/change-types';
 import type { HistoryLine, HistoryRow } from '#source/client/tree-changes/history-rows';
+import { isOwner } from '#source/client/access/admin-badge';
 import { pageAction } from '#source/client/app/page-actions';
 import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { isKnownPerson } from '#source/client/family/family-store';
@@ -22,13 +23,13 @@ export async function changeStatus(id: string, isUndone: boolean): Promise<Statu
     return null;
   }
   work.isBusy = true;
-  const { entries, failure } = await markTreeChange(id, isUndone);
+  const { active, entries, failure } = await markTreeChange(id, isUndone);
   work.isBusy = false;
   if (entries == null) {
     pageAction('showToast')(failure);
     return null;
   }
-  showSavedEntries(entries);
+  showSavedEntries(active);
   pageAction('showToast')(doneText(isUndone));
   return entries;
 }
@@ -54,7 +55,8 @@ function lineHtml({ after, before, label }: HistoryLine): string {
 }
 
 function rowHtml(row: HistoryRow): string {
-  const { authorName, createdAt, id, isUndone, lines, personId, suggestedBy, title } = row;
+  const { authorName, createdAt, id, isOwnStep, isUndone, lines, personId, suggestedBy, title } =
+    row;
   const made = madeByText(authorName, fullMomentText(createdAt) ?? '', suggestedBy);
   const titleHtml = isKnownPerson(personId)
     ? `<button class="history-person history-title" data-open-person="${escapedHtml(personId)}" type="button">${escapedHtml(title)}</button>`
@@ -65,7 +67,11 @@ function rowHtml(row: HistoryRow): string {
       ? ''
       : `<ul class="history-lines">${lines.map((line) => lineHtml(line)).join('')}</ul>`;
   const text = isUndone ? treeChangesTexts.redo : treeChangesTexts.undo;
-  return `<li${isUndone ? ' data-undone' : ''}>${titleHtml}<small>${escapedHtml(made)}</small>${list}<div class="history-foot">${state}<button aria-label="${escapedHtml(undoLabel(isUndone, title))}" class="button" data-change="${escapedHtml(id)}" data-is-undone="${String(!isUndone)}" type="button">${text}</button></div></li>`;
+  const button =
+    isOwner() || isOwnStep
+      ? `<button aria-label="${escapedHtml(undoLabel(isUndone, title))}" class="button" data-change="${escapedHtml(id)}" data-is-undone="${String(!isUndone)}" type="button">${text}</button>`
+      : '';
+  return `<li${isUndone ? ' data-undone' : ''}>${titleHtml}<small>${escapedHtml(made)}</small>${list}${state.length + button.length === 0 ? '' : `<div class="history-foot">${state}${button}</div>`}</li>`;
 }
 
 type StatusAnswer = ReadonlyArray<TreeEntry> | null;

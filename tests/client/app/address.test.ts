@@ -167,9 +167,9 @@ test('goes back when a window closes and keeps the person below it', () => {
 test('leaves a list and the document opened from it in one step', () => {
   setFamily(sceneFamily);
   const history = openAddress('?view=canopy');
-  openedWindow(WindowName.SOURCES);
+  openedWindow(WindowName.ARCHIVE);
   openedWindow(WindowName.DOCUMENT, 'book');
-  closedWindow(WindowName.SOURCES);
+  closedWindow(WindowName.ARCHIVE);
   closedWindow(WindowName.DOCUMENT);
   expect(history.go).toHaveBeenCalledExactlyOnceWith(BACK_OVER_BOTH);
   vi.runAllTimers();

@@ -233,7 +233,7 @@
 }
 
 .map-row {
-  align-items: start;
+  align-items: center;
   background-color: transparent;
   border: 0;
   color: var(--text);

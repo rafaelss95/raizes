@@ -11,6 +11,10 @@ function flagOfFather(place: string, isProbable: boolean, view: string): FakeEle
   return controlMatching('[data-element="world"] [data-id="father"] .card-flag');
 }
 
+function pictureOn(flag: FakeElement): string | null | undefined {
+  return flag.querySelector('img')?.getAttribute('src');
+}
+
 test.each(['canopy', 'lines'])('puts the flag and the state on a card of the %s', (view) => {
   const flag = flagOfFather('Areia, PB, Brasil', false, view);
   expect(flag.textContent).toBe('PB');
@@ -32,3 +36,13 @@ test('leaves out the flag of who has no known origin', () => {
   openWholePage();
   expect(controlsMatching('[data-element="world"] .card-flag')).toHaveLength(0);
 });
+
+test.each(['BA', 'GO', 'MG', 'PR', 'RJ', 'SE', 'SP', 'TO'])(
+  'draws the flag of %s in place of the one of Brazil',
+  (state) => {
+    const brazil = pictureOn(flagOfFather('Brasil', false, 'canopy'));
+    const flag = pictureOn(flagOfFather(`Areia, ${state}, Brasil`, false, 'canopy'));
+    expect(flag).not.toBe(brazil);
+    expect(flag).not.toBe(pictureOn(flagOfFather('Areia, PB, Brasil', false, 'canopy')));
+  },
+);
