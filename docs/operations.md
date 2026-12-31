@@ -59,6 +59,7 @@ Siblings without a date of birth keep the order of the list of people. `source/c
 
 - `facts`: what happened, with the date and the place.
 - `people`: everyone the paper cites, with the role, the name as written, and the age, occupation, birthplace, residence, and marital status when the paper says them. `of` is the `id` of the cited person that the role is about: the father of the groom has the `id` of the groom.
+- `matters`: the cases that the paper tells, for the discoveries.
 - `places`: the lines of the transcription that say it.
 - `unread`: what the paper has and nobody could read. Never fill it in.
 
@@ -313,7 +314,11 @@ A detail starts with what the card shows: `Capitão (source).`, `Lavrador (sourc
 
 A document about slavery, prisons, or lawsuits that no item cites appears in a last card of its section, until someone reads it and writes the item. `recordRemarks` adds a sentence or a warning to a record while `subjectId` holds it, and leaves with the holder.
 
-An item of `discoveries` tells what needs the reading of a document, and its `topic` chooses the tab and the section. The build refuses an item about someone who is alive or not in the tree, one with an unknown document, and a crime or an item about slavery without a person and a document.
+The build adds what `record` of the documents can tell, in `source/family-file/recorded-discoveries.ts`: the houses with enslaved people and who moved from one to another, the couple with the most children, the priests of the family, and the names that match the feast of the birth. The guests receive these items, and never `record`.
+
+A case that needs an explanation, such as an arrest, a lawsuit, or a raid, is in `matters` of `record`, with its `kind`, a `text`, and the `placeId` and `year` when they are not those of the document. The build adds the name, the age, the place, the year, and the doubt about who the person is.
+
+An item of `discoveries` tells what no document or field can hold, such as a nickname that only a book tells. Its `topic` chooses the tab and the section. The build refuses an item about someone who is alive or not in the tree, one with an unknown document, and a crime or an item about slavery without a person and a document.
 
 The topic `crime` also holds arrests and arrest orders, and the text says which one the document tells. Being named in a case, as a victim, a witness, or a party, is not a crime. While there is no item with the topic `crime`, the section says that none was found.
 

@@ -7,7 +7,7 @@ import { discoveryFamilyWith, discoveryOf } from '#tests/support/discovery-famil
 
 const { lawsuits, prisons, slavery } = discoveriesTexts.otherDocuments;
 const changes = new Map([
-  ['list', { title: 'Ordem de prisão' }],
+  ['list', { title: 'Carta sobre a prisão de Abel' }],
   ['other-list', { modernText: 'Três pessoas escravizadas' }],
   ['wedding', { title: 'Processo de Bruno' }],
 ]);

@@ -9,7 +9,15 @@ const child = { id: '1', name: 'Marina Souza', places: [firstLines], role: 'bapt
 function problemsWith(record?: object): ReadonlyArray<string> {
   const lines = [{ text: 'baptizei a [Mari-|x]' }, { text: 'na Souza, filha' }];
   const documents = [
-    { passages: [{ lines }], people: [], record, sheets: [], title: 'Batismo', year: '1901' },
+    {
+      modernText: '',
+      passages: [{ lines }],
+      people: [],
+      record,
+      sheets: [],
+      title: 'Batismo',
+      year: '1901',
+    },
   ];
   const family = familyFromFile(JSON.stringify({ ...storedFamilyWith({}), documents }));
   return family == null
@@ -57,4 +65,22 @@ test('refuses unknown people, places, and roles', () => {
     'a cited person with an unknown role',
     'a cited person at an unknown place',
   ]);
+});
+
+test('refuses a matter of an unknown kind, at an unknown place, or without a text', () => {
+  const matters = [
+    { kind: 'arrest', text: 'A text' },
+    { kind: 'other', placeId: 'nowhere', text: '' },
+  ];
+  expect(problemsWith({ facts: [], matters, people: [] })).toStrictEqual([
+    'a matter of an unknown kind',
+    'a matter at an unknown place',
+    'a matter without a text',
+  ]);
+});
+
+test('refuses an unread field that a person does not have', () => {
+  expect(problemsWith({ facts: [], people: [{ ...child, unread: ['shoe'] }] })).toContain(
+    'an unread field that a cited person does not have',
+  );
 });

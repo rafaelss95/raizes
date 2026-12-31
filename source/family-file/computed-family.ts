@@ -18,6 +18,7 @@ import { familyOrNull } from '#source/client/family/family-file';
 import { familyFileTexts, fromText, inText } from '#source/client/texts/family-file-texts';
 import { citationsByPerson } from '#source/family-file/citations';
 import { ancestorIds, childrenByParent, generationsFrom } from '#source/family-file/family-links';
+import { recordedDiscoveries } from '#source/family-file/recorded-discoveries';
 import { withRecordedFacts } from '#source/family-file/recorded-facts';
 import { citedPeople } from '#source/family-file/recorded-people';
 import { storedFamilyOrNull } from '#source/family-file/stored-family';
@@ -33,6 +34,7 @@ const dayFormat = new Intl.DateTimeFormat('pt-BR', {
 export function computedFamily(stored: StoredFamily): Family {
   const { branches, documents, hypotheses, people, places, startPersonId, updates = [] } = stored;
   const branchNames = branches.map(({ name }) => name);
+  const knownPeople = recordedPeople(stored);
   const nameById = new Map(people.map(({ id, name }) => [id, name]));
   const startName = nameById.get(startPersonId) ?? '';
   const lastUpdate = updates
@@ -52,9 +54,13 @@ export function computedFamily(stored: StoredFamily): Family {
     })),
     brandLabel: familyFileTexts.brandLabel(branchNames),
     description: familyFileTexts.description(branchNames),
+    discoveries: [
+      recordedDiscoveries({ ...stored, people: knownPeople }),
+      stored.discoveries ?? [],
+    ].flat(),
     documents: documents.map((document) => computedDocument(document)),
     hypotheses: computedHypotheses(hypotheses, stored),
-    people: computedPeople(recordedPeople(stored), startPersonId),
+    people: computedPeople(knownPeople, startPersonId),
     places: Object.fromEntries(
       Object.entries(places).map(([id, place]) => [id, computedPlace(place)]),
     ),
