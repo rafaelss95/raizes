@@ -10,6 +10,7 @@ import { selectPerson } from '#source/client/panel/person-panel';
 import { showRoute } from '#source/client/scenes/map/map-view';
 import { reachTexts } from '#source/client/texts/controls-texts';
 import { growTo, isPersonInCanopy } from '#source/client/tree/canopy';
+import { keptBuds, restoreBuds } from '#source/client/tree/canopy-store';
 import { currentLayout } from '#source/client/tree/layout-store';
 import { showSelectedPerson } from '#source/client/tree/viewport';
 import { focusFamily } from '#source/client/views/family-view';
@@ -70,6 +71,7 @@ function isShown(id: string): boolean {
 }
 
 function openInCanopy(id: string): void {
+  const buds = keptBuds();
   if (!isPersonInCanopy(id) && growTo(id)) {
     viewState.selectedId = id;
     pageAction('render')(false);
@@ -82,6 +84,7 @@ function openInCanopy(id: string): void {
     widenTo(id);
   }
   if (!isPersonInCanopy(id)) {
+    restoreBuds(buds);
     openWithoutCard(id, before);
     return;
   }

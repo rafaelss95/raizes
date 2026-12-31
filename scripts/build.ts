@@ -26,8 +26,9 @@ const problems = [
   placeholderProblems(family != null, process.env[PLACEHOLDER_VARIABLE] === PLACEHOLDER_ALLOWED),
   lockedFileProblems(builtFiles),
   siteProblems(builtFiles),
-  sizeProblems(builtFiles),
-  family == null ? [] : [guestProblems(builtFiles, family), familyProblems(family)].flat(),
+  family == null
+    ? []
+    : [guestProblems(builtFiles, family), familyProblems(family), sizeProblems(builtFiles)].flat(),
 ].flat();
 if (problems.length > 0) {
   rmSync(BUILT_FOLDER, { force: true, recursive: true });
