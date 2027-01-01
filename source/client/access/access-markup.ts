@@ -51,7 +51,7 @@ export function accessDialogHtml(): string {
         </button>
       </div>
       <p aria-live="polite" class="access-status" data-element="access-status" id="access-status"></p>
-      <div class="access-body" data-element="access-body"></div>
+      <div class="access-body" data-element="access-body" data-scroll-area></div>
       <div class="access-foot" data-element="access-foot"></div>
     </div>`;
 }
