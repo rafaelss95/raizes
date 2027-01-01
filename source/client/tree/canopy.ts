@@ -36,7 +36,9 @@ import { seededRandom } from '#source/client/tree/leaf-spray';
 import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
 import { linkTagsHtml } from '#source/client/tree/link-tags';
 import { drawMinimap, showMinimap, startMinimap } from '#source/client/tree/minimap';
+import { readParts, showPart, startNearbyParts } from '#source/client/tree/nearby-parts';
 import { showNewcomers } from '#source/client/tree/newcomers';
+import { readViewSize } from '#source/client/tree/view-size';
 import {
   applyViewTransform,
   fitAll,
@@ -80,6 +82,7 @@ export function renderCanopy(shouldRefit: boolean): void {
 export function startCanopy(): void {
   elementOf('fit-button', HTMLElement).addEventListener('click', showAll);
   elementOf('limbs-button', HTMLElement).addEventListener('click', toggleEveryLimb);
+  startNearbyParts();
   startGenerationBands();
   startMinimap();
 }
@@ -119,6 +122,7 @@ function animateArrival(element: HTMLElement, place: LayoutPosition, origin: Lay
 }
 
 function animateChange({ after, area, before, origin, shift }: CanopyChange): void {
+  const screen = areaOnScreen();
   const world = worldElement();
   world.querySelector('.world-drawing')?.animate([{ opacity: 0.4 }, { opacity: 1 }], moveTiming);
   for (const element of world.querySelectorAll<HTMLElement>(
@@ -133,7 +137,11 @@ function animateChange({ after, area, before, origin, shift }: CanopyChange): vo
     const start = old == null ? place : { x: old.x + shift.x, y: old.y + shift.y };
     if (!isInArea(area, [place, start])) {
       continue;
-    } else if (old == null) {
+    }
+    if (isInArea(screen, [place, start])) {
+      showPart(element);
+    }
+    if (old == null) {
       animateArrival(element, place, origin);
     } else {
       animateMove(element, start, place);
@@ -178,6 +186,7 @@ function closePanel(): void {
 }
 
 function drawCanopy(): CanopyLayout {
+  readViewSize();
   const layout = layoutOfView();
   setCurrentCanopy(layout);
   const { buds, placedPeople, positions, vacancies, worldHeight, worldWidth } = layout;
@@ -198,6 +207,7 @@ function drawCanopy(): CanopyLayout {
   ]
     .flat()
     .join('');
+  readParts();
   showNewcomers();
   updateHighlight();
   drawGenerationBands(layout);

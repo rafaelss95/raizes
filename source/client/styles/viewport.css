@@ -1,3 +1,10 @@
+.away {
+  @supports (content-visibility: hidden) {
+    content-visibility: hidden;
+    translate: none;
+  }
+}
+
 .camera {
   left: 0;
   position: absolute;
@@ -71,11 +78,15 @@
 }
 
 .viewport.dragging {
-  cursor: grabbing;
+  @media (hover: hover) {
+    cursor: grabbing;
+  }
 }
 
 .viewport:not(.dragging) {
-  cursor: grab;
+  @media (hover: hover) {
+    cursor: grab;
+  }
 }
 
 .world {
@@ -87,6 +98,10 @@
   overflow: visible;
   position: absolute;
   top: 0;
+}
+
+.world-drawing .away {
+  display: none;
 }
 
 .world-drawing [data-stroke] {

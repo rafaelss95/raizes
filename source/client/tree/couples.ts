@@ -22,6 +22,7 @@ import {
   signCenterY,
 } from '#source/client/tree/canopy-measures';
 import { PersonRole } from '#source/client/tree/canopy-types';
+import { areaAttribute } from '#source/client/tree/world-area';
 
 const FRAME_MARGIN_IN_PIXELS = 5;
 export const FRAME_REACH_IN_PIXELS = FRAME_MARGIN_IN_PIXELS + 0.75;
@@ -104,7 +105,7 @@ export function unionLinesHtml(layout: CanopyLayout): string {
       }
       const { first, second } = couple;
       return [
-        `<path class="union-line" data-link="${union.firstId}${VALUE_SEPARATOR}${union.secondId}" data-spouse="${Math.abs(first.level)}" d="M ${first.x + first.width / 2} ${signCenterY(first)} H ${second.x - second.width / 2}"/>`,
+        `<path class="union-line" ${areaAttribute([first, second])} data-link="${union.firstId}${VALUE_SEPARATOR}${union.secondId}" data-spouse="${Math.abs(first.level)}" d="M ${first.x + first.width / 2} ${signCenterY(first)} H ${second.x - second.width / 2}"/>`,
       ];
     })
     .join('');
@@ -139,7 +140,7 @@ export function unionMarksHtml(layout: CanopyLayout): string {
       const kinLine = kinLineOf(firstId, secondId);
       const names = treeCopy.unionLabels[kind](nameWithSurname(firstId), nameWithSurname(secondId));
       const label = escapedHtml(`${names}${kinCoupleTexts.signNotes[kinLine]}`);
-      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}${isInFrame ? ' in-frame' : ''}" data-kin="${kinLine}" data-kind="${kind}" data-link="${firstId}${VALUE_SEPARATOR}${secondId}" data-spouse="${level}" data-union="${key}" style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 6 24 12">${signs[kind]}</svg></button>`;
+      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}${isInFrame ? ' in-frame' : ''}" data-kin="${kinLine}" data-kind="${kind}" data-link="${firstId}${VALUE_SEPARATOR}${secondId}" data-spouse="${level}" data-union="${key}" ${areaAttribute([{ x, y }])} style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 6 24 12">${signs[kind]}</svg></button>`;
     })
     .join('');
 }
@@ -170,7 +171,7 @@ function frameHtml(people: ReadonlyArray<PlacedPerson>): string | null {
   const { height, level, y } = first;
   const left = Math.min(...people.map(({ width, x }) => x - width / 2)) - FRAME_MARGIN_IN_PIXELS;
   const right = Math.max(...people.map(({ width, x }) => x + width / 2)) + FRAME_MARGIN_IN_PIXELS;
-  return `<rect class="couple-frame" data-spouse="${Math.abs(level)}" x="${left}" y="${y - FRAME_MARGIN_IN_PIXELS}" width="${right - left}" height="${height + 2 * FRAME_MARGIN_IN_PIXELS}" rx="8"/>`;
+  return `<rect class="couple-frame" ${areaAttribute(people)} data-spouse="${Math.abs(level)}" x="${left}" y="${y - FRAME_MARGIN_IN_PIXELS}" width="${right - left}" height="${height + 2 * FRAME_MARGIN_IN_PIXELS}" rx="8"/>`;
 }
 
 export function markPlaces({ first, second }: Couple, layout: CanopyLayout): ReadonlyArray<Point> {

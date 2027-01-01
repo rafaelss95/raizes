@@ -9,6 +9,7 @@ import { coupleFramesHtml, unionLinesHtml } from '#source/client/tree/couples';
 import { kinLinesHtml } from '#source/client/tree/kin-lines';
 import { limbGaps } from '#source/client/tree/level-dashes';
 import { treeInks } from '#source/client/tree/tree-ink';
+import { areaAttribute } from '#source/client/tree/world-area';
 
 const LEAF_DEFINITION =
   '<defs><g id="engraving-leaf"><path d="M0 0 C 3.500 -4.600 10 -5.200 16 0 C 10 5.200 3.500 4.600 0 0 Z"/><path d="M1 0 H 13.500" fill="none" stroke="var(--paper)" stroke-width=".7" opacity=".7"/></g></defs>';
@@ -56,12 +57,13 @@ function limbHtml(
     Math.max(1.8, startWidth * 0.58),
     Math.max(1.4, endWidth * 0.5),
   );
+  const area = areaAttribute(points);
   const level = weakLevelBetween(parentId, childId);
   const dashes =
     level == null
       ? ''
-      : `<path class="limb-gaps" d="M ${lineParts.join(' L ')}" fill="none" stroke="var(--paper)" stroke-width="${Math.max(3, startWidth * 0.58 + 1).toFixed(1)}" stroke-dasharray="${limbGaps[level]}"/>`;
-  return `<path class="limb" data-tree-level="${placedById.get(childId)?.level ?? 0}" data-origin="${start}" d="${ribbon}" data-parent="${parentId}" data-child="${childId}" data-color="${color}" data-collateral="0" fill="${color}"/>${dashes}`;
+      : `<path class="limb-gaps" ${area} d="M ${lineParts.join(' L ')}" fill="none" stroke="var(--paper)" stroke-width="${Math.max(3, startWidth * 0.58 + 1).toFixed(1)}" stroke-dasharray="${limbGaps[level]}"/>`;
+  return `<path class="limb" ${area} data-tree-level="${placedById.get(childId)?.level ?? 0}" data-origin="${start}" d="${ribbon}" data-parent="${parentId}" data-child="${childId}" data-color="${color}" data-collateral="0" fill="${color}"/>${dashes}`;
 }
 
 function trunkHtml(

@@ -3,7 +3,7 @@ import { mergedLeavesHtml } from '#source/client/tree/leaf-merging';
 import { placeAt } from '#tests/client/scenes/fakes/place';
 
 const PATH_PATTERN = /<path /gu;
-const TILE_PATTERN = /<g>/gu;
+const TILE_PATTERN = /<g /gu;
 const spray = {
   angle: 0,
   inks: ['red', 'red', 'red'],

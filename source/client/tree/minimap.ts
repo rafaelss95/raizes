@@ -5,17 +5,13 @@ import { elementOf } from '#source/client/page/dom';
 import { isGrouped } from '#source/client/tree/canopy-items';
 import { currentCanopy } from '#source/client/tree/canopy-store';
 import { viewTransform } from '#source/client/tree/layout-store';
-import { followView } from '#source/client/tree/view-followers';
+import { followView, tellViewMoved } from '#source/client/tree/view-followers';
+import { readViewSize, viewSize } from '#source/client/tree/view-size';
 import { showView } from '#source/client/tree/viewport';
 
 const largestSize = { height: 104, width: 150 };
 const LINGER_IN_MILLISECONDS = 2500;
-const state: MinimapState = {
-  hideTimer: null,
-  pointerId: null,
-  scale: 0,
-  view: { height: 0, width: 0 },
-};
+const state: MinimapState = { hideTimer: null, pointerId: null, scale: 0 };
 
 export function drawMinimap({
   groundY,
@@ -24,7 +20,6 @@ export function drawMinimap({
   worldWidth,
 }: CanopyLayout): void {
   state.scale = Math.min(largestSize.width / worldWidth, largestSize.height / worldHeight);
-  readViewSize();
   const { style } = minimapElement();
   style.width = `${worldWidth * state.scale}px`;
   style.height = `${worldHeight * state.scale}px`;
@@ -58,7 +53,7 @@ export function startMinimap(): void {
   followView(placeFrame);
   new ResizeObserver(() => {
     readViewSize();
-    placeFrame(false);
+    tellViewMoved(false);
   }).observe(viewportElement());
   minimap.addEventListener('pointerdown', (event) => {
     event.preventDefault();
@@ -83,7 +78,7 @@ function goTo({ clientX, clientY }: PointerEvent, shouldAnimate: boolean): void 
   if (layout == null) {
     return;
   }
-  const { height, width } = state.view;
+  const { height, width } = viewSize();
   const { left, top } = elementOf('minimap-tree', SVGElement).getBoundingClientRect();
   const { scale } = viewTransform;
   const x = clamp((clientX - left) / state.scale, 0, layout.worldWidth);
@@ -101,7 +96,7 @@ function placeFrame(shouldAnimate: boolean): void {
   if (layout == null) {
     return;
   }
-  const { height, width } = state.view;
+  const { height, width } = viewSize();
   const { scale, x, y } = viewTransform;
   const left = clamp(-x / scale, 0, layout.worldWidth);
   const top = clamp(-y / scale, 0, layout.worldHeight);
@@ -116,16 +111,8 @@ function placeFrame(shouldAnimate: boolean): void {
   style.height = `${(bottom - top) * state.scale}px`;
 }
 
-function readViewSize(): void {
-  const { height, width } = viewportElement().getBoundingClientRect();
-  state.view = { height, width };
-}
-
 type MinimapState = {
   hideTimer: ReturnType<typeof setTimeout> | null;
   pointerId: number | null;
   scale: number;
-  view: ViewSize;
 };
-
-type ViewSize = { height: number; width: number };
