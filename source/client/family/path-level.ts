@@ -107,8 +107,8 @@ function relativesOf(id: string): ReadonlyArray<Relative> {
 }
 
 function siblingIds(id: string): ReadonlyArray<string> {
-  const listing = listingPeople().get(id) ?? [];
-  return [...new Set([listing.map((person) => person.id), siblingsWithoutParents(id)].flat())];
+  const listedPeople = listingPeople().get(id) ?? [];
+  return [...new Set([listedPeople.map((person) => person.id), siblingsWithoutParents(id)].flat())];
 }
 
 function siblingLevels(oneId: string, otherId: string): ReadonlyArray<LinkLevel> {

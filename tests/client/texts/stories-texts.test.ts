@@ -8,9 +8,7 @@ test.each([
   { moment: 'Novembro/1927', text: 'em novembro de 1927' },
   { moment: 'por volta de 1900', text: 'por volta de 1900' },
   { moment: '1900', text: 'em 1900' },
-])('tells the moment "$moment"', ({ moment, text }) => {
-  expect(whenText(moment)).toBe(text);
-});
+])('tells the moment "$moment"', ({ moment, text }) => expect(whenText(moment)).toBe(text));
 
 test.each([
   { isAlive: true, isRank: false, text: 'Ela é professora.', year: null },
@@ -45,9 +43,9 @@ test('has a second way to tell every child of a couple', () => {
 test.each([
   { ancestorCount: 1, generationCount: 1, text: '1 antepassado de Ana, em 1 geração' },
   { ancestorCount: 6, generationCount: 2, text: '6 antepassados de Ana, em 2 gerações' },
-])('counts "$text"', ({ ancestorCount, generationCount, text }) => {
-  expect(storiesTexts.summary('Ana', ancestorCount, generationCount)).toContain(text);
-});
+])('counts "$text"', ({ ancestorCount, generationCount, text }) =>
+  expect(storiesTexts.summary('Ana', ancestorCount, generationCount)).toContain(text),
+);
 
 test('joins the burial and the birthplace to the sentence', () => {
   expect(storiesTexts.buriedIn('sepultada', 'no Porto', true)).toBe(', e foi sepultada no Porto');

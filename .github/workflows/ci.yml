@@ -24,7 +24,6 @@ jobs:
     needs:
       - build
       - pull-request-title
-      - repository
       - secrets
       - static
       - test
@@ -60,17 +59,6 @@ jobs:
       - run: pnpm run check:commit-title
         env:
           COMMIT_TITLE: ${{ github.event.pull_request.title }}
-
-  repository:
-    if: github.event_name == 'push' || github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v6
-      - uses: ./.github/actions/setup
-        with:
-          git-crypt-key: ${{ secrets.GIT_CRYPT_KEY }}
-      - run: pnpm run check:repository
 
   secrets:
     if: github.event_name == 'push' || github.event.pull_request.draft == false

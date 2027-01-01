@@ -1,6 +1,6 @@
 {
   "devDependencies": {
-    "@rafaelss95/toolkit": "github:rafaelss95/toolkit#8e0ac0892c7bc082372a8e499e81d8f8e61d5246",
+    "@rafaelss95/toolkit": "github:rafaelss95/toolkit#a9589125417c3711041cd7d33883f9a0d3117b2e",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",
     "fflate": "0.8.3",
@@ -32,9 +32,8 @@
   "private": true,
   "scripts": {
     "build": "tsx scripts/build.ts",
-    "check": "pnpm run check:repository && pnpm run test && toolkit check",
+    "check": "pnpm run test && toolkit check",
     "check:commit-title": "toolkit commit-title",
-    "check:repository": "tsx scripts/check-repository.ts",
     "check:site": "tsx scripts/check-published-site.ts",
     "check:speed": "tsx scripts/check-speed.ts",
     "copy:drive": "tsx scripts/copy-to-drive.ts",

@@ -36,8 +36,8 @@ Import a project file through a `#` subpath declared in `package.json`. Do not u
 
 ## Checks
 
-`pnpm run check` runs the checks of this repository, which are `check:repository` and the tests, and then `toolkit check`, which runs every check of the [toolkit](https://github.com/rafaelss95/toolkit), `toolkit encrypted` included. Run it before handing off a change.
+`pnpm run check` runs the checks of this repository, which are its tests, and then `toolkit check`, which runs every check of the [toolkit](https://github.com/rafaelss95/toolkit), `toolkit encrypted` included. Run it before handing off a change.
 
-`pnpm run check:repository` fails when a tracked text file outside the encrypted paths has an em dash or a curly quote, when a tracked file looks like a key or an environment file, and when the site stops telling search engines to stay away.
+`toolkit source` fails when a text file outside the encrypted paths has an em dash or a curly quote, and when a file looks like a key or an environment file. The build fails when the site stops telling search engines to stay away.
 
 CI runs the same checks in parallel jobs, scans the Git history with gitleaks, builds the site, and checks that the title of the pull request is a Conventional Commit. The `all-checks` job fails when any other job fails or is canceled, and it is the one the `main` branch requires before a merge.

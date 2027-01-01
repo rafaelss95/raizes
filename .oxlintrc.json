@@ -29,8 +29,5 @@
       "rules": { "id-length": ["error", { "exceptions": ["T", "x", "y", "z"] }] }
     },
     { "files": ["source/infrastructure/failure-log.ts"], "rules": { "no-console": "off" } }
-  ],
-  "rules": {
-    "typescript/no-confusing-void-expression": ["error", { "ignoreArrowShorthand": true }]
-  }
+  ]
 }

@@ -33,13 +33,13 @@ In CI, the setup action runs `toolkit unlock` with the same secret. A pull reque
 
 `pnpm run build` runs Vite, which writes into `dist`, the folder that Wrangler publishes. Vite fills `source/client/index.html` with the markup in `source/client/markup`, the texts in `source/client/texts`, and the family in `data/family.json`, and it copies `source/client/public`. Its `prebuild` step runs `toolkit open`, which opens the encrypted files in a build outside GitHub Actions, such as Workers Builds.
 
-The build fails, and leaves no `dist` behind, in these cases:
+The build fails, and leaves no `dist` behind, in these cases. `scripts/build.ts` checks the family and then runs `toolkit built-assets`, which checks the rest with the settings of `toolkit.config.json`. A placeholder page skips that second part:
 
 - A file of the site is still encrypted, so no unreadable page is published.
 - `_headers`, `robots.txt`, or the page stops telling search engines to stay away.
 - `data/family.json` is missing or still encrypted. The build can then write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
 - `data/family.json` writes a field that the site computes, or has someone with no link to the rest of the tree.
-- The script or the style of the page, or the script of the book, passes its compressed size in `source/checks/size-rules.ts`.
+- The script or the style of the page, or the script of the book, passes its compressed size in `builtSizeLimits`.
 
 ### What the site computes
 
@@ -92,7 +92,7 @@ A failure shows a notice with a button. The button asks for the script again. Wh
 
 `main.ts` waits for those scripts, so no other script may import it. `vite.config.ts` keeps it apart from the rest of the first screen for that reason.
 
-The build fails when the scripts of the first screen, together, pass the limit of `source/checks/size-rules.ts`.
+The build fails when the scripts of the first screen, together, pass the limit in `builtSizeLimits` of `toolkit.config.json`.
 
 ### Pictures of a document
 
@@ -467,7 +467,7 @@ The person sheet, the edit form, the book, and the GEDCOM file show them. The GE
 
 ## Icons beside text
 
-`source/client/styles/icon-text.css` has the only rule that puts an icon beside a text. It covers every link, button, label, and summary with an icon, and centers both. `source/checks/icon-rules.ts` runs with the repository check. It refuses a style that changes the alignment of one of those elements, or that moves an icon by hand.
+`source/client/styles/icon-text.css` has the only rule that puts an icon beside a text. It covers every link, button, label, and summary with an icon, and centers both. The `centeredIcons` setting of `toolkit.config.json` turns on the check of the toolkit, which refuses a style that changes the alignment of one of those elements, or that moves an icon by hand.
 
 ### Rows of buttons
 

@@ -62,9 +62,9 @@ test.each([
   { change: unlink, personId: 'father', rowCount: 1 },
   { change: correction, personId: 'father', rowCount: 0 },
   { change: hypothesis, personId: 'father', rowCount: 0 },
-])('finds the changes of one person in $change.kind', ({ change, personId, rowCount }) => {
-  expect(rowsOf(change, personId)).toHaveLength(rowCount);
-});
+])('finds the changes of one person in $change.kind', ({ change, personId, rowCount }) =>
+  expect(rowsOf(change, personId)).toHaveLength(rowCount),
+);
 
 test('tells the values that were edited', () => {
   const values = { facts: {}, isDeceased: true, parentageProof: Proof.BOOK, sex: Sex.FEMALE };
