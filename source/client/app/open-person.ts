@@ -1,4 +1,5 @@
 import type { ViewState } from '#source/client/app/view-state';
+import type { ChosenBuds } from '#source/client/tree/canopy-store';
 import { pageAction } from '#source/client/app/page-actions';
 import { storeStartPerson } from '#source/client/app/start-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
@@ -97,7 +98,7 @@ function openInCanopy(id: string): void {
   }
   showSelection();
   if (isWider) {
-    offerReturn(id, before);
+    offerReturn(id, before, buds);
   }
 }
 
@@ -144,7 +145,7 @@ function openInTree3D(id: string): void {
   pageAction('showInTree3D')(id);
 }
 
-function offerReturn(id: string, before: ViewBefore): void {
+function offerReturn(id: string, before: ViewBefore, buds: ChosenBuds): void {
   const { rootId } = viewState;
   const { name } = personOf(id);
   const text =
@@ -154,6 +155,7 @@ function offerReturn(id: string, before: ViewBefore): void {
   pageAction('showNotice')(text, () => {
     restoreFilters(before);
     storeStartPerson(before.rootId);
+    restoreBuds(buds);
     viewState.selectedId = null;
     pageAction('renderPanel')();
     redrawControls(true);

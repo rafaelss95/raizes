@@ -17,6 +17,7 @@ import { setViewer } from '#source/client/app/viewer';
 import { startLongPress } from '#source/client/context-menu/long-press';
 import { hideHelpTooltip } from '#source/client/controls/help-tooltips';
 import { startControls } from '#source/client/controls/start-controls';
+import { isTreeSearched } from '#source/client/controls/tree-matches';
 import { familyOrNull } from '#source/client/family/family-file';
 import { isGuest } from '#source/client/family/family-store';
 import { startFallingLeaves } from '#source/client/motion/falling-leaves';
@@ -29,7 +30,8 @@ import { startFireflies } from '#source/client/scenes/timeline/fireflies';
 import { CHANGES_FAILURE_TEXT } from '#source/client/texts/tree-news-texts';
 import { expectVisitor, welcomeVisitor } from '#source/client/tour/tour-memory';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
-import { startCanopy } from '#source/client/tree/canopy';
+import { redrawInPlace, startCanopy } from '#source/client/tree/canopy';
+import { currentCanopy } from '#source/client/tree/canopy-store';
 import { cancelDrag, hasMapMoved, startPointer } from '#source/client/tree/pointer';
 import { focusRoot, frameView, moveView, viewScale, zoomAt } from '#source/client/tree/viewport';
 import { setFamilyFocus, startFamilyView } from '#source/client/views/family-view';
@@ -141,14 +143,21 @@ function showAddress(): void {
 }
 
 function showPlace(): void {
+  const canopy = currentCanopy();
+  const { rootId, view } = viewState;
   const person = applyAddress();
+  const isSameTree = rootId === viewState.rootId && view === viewState.view;
   applyViewLayout();
   pageAction('syncControls')();
   if (isFamilyView()) {
     setFamilyFocus(viewState.rootId);
   }
   renderPanel();
-  render(true);
+  if (canopy == null || !isSameTree || isTreeSearched()) {
+    render(true);
+  } else {
+    redrawInPlace(canopy);
+  }
   pageAction('updateFiltersBadge')();
   openAddressPerson(person);
 }
