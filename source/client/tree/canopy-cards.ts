@@ -28,6 +28,7 @@ import { cardDotHtml } from '#source/client/tree/card-dot';
 import { cardFlagHtml, spokenOrigin } from '#source/client/tree/card-flag';
 import { cardKinMarksHtml, spokenKinMarks } from '#source/client/tree/card-kin-marks';
 import { bloomHtml, flowerHtml, inlineFlowerHtml } from '#source/client/tree/flower';
+import { areaAttribute } from '#source/client/tree/world-area';
 
 const LONGEST_KINSHIP_LENGTH = 12;
 const MINI_FLAG = ' mini';
@@ -39,7 +40,7 @@ export function budHtml(bud: Bud, positions: ReadonlyMap<string, LayoutPosition>
   const { isMini, isOpen, key, label, ownerId, x, y } = bud;
   const name = escapedHtml(firstName(ownerId));
   const flower = isBudInBloom(bud, positions) ? inlineFlowerHtml({ moment: 400, size: 15 }) : '';
-  return `<button class="bud${isOpen ? ' open-state' : ''}${isMini ? MINI_FLAG : ''}" type="button" data-bud="${key}" aria-expanded="${isOpen}" aria-label="${treeCopy.budLabel(isOpen, label, name)}" style="left:${inRem(x)};top:${inRem(y)}"><span aria-hidden="true" class="bud-sign">${isOpen ? '−' : '+'}</span>${isMini ? '' : label}${flower}</button>`;
+  return `<button class="bud${isOpen ? ' open-state' : ''}${isMini ? MINI_FLAG : ''}" type="button" data-bud="${key}" ${areaAttribute([bud])} aria-expanded="${isOpen}" aria-label="${treeCopy.budLabel(isOpen, label, name)}" style="left:${inRem(x)};top:${inRem(y)}"><span aria-hidden="true" class="bud-sign">${isOpen ? '−' : '+'}</span>${isMini ? '' : label}${flower}</button>`;
 }
 
 export function cardHtml(placed: PlacedPerson): string {
@@ -58,16 +59,24 @@ export function cardHtml(placed: PlacedPerson): string {
   ]
     .flat()
     .join(', ');
-  const attributes = `role="button" tabindex="0" data-id="${person.id}" data-side="${markupSide(placed.role)}" data-family-side="${placed.side}" aria-label="${escapedHtml(spoken)}" title="${name}" style="left:${inRem(placed.x - placed.width / 2)};top:${inRem(placed.y)}"`;
+  const attributes = `role="button" tabindex="0" data-id="${person.id}" data-side="${markupSide(placed.role)}" data-family-side="${placed.side}" aria-label="${escapedHtml(spoken)}" title="${name}" ${columnArea(placed)} style="left:${inRem(placed.x - placed.width / 2)};top:${inRem(placed.y)}"`;
   return isLinesView()
     ? pointHtml(person, placed, attributes)
     : plaqueHtml(person, placed, attributes, kinship);
 }
 
-export function vacancyHtml({ childId, height, isFather, level, width, x, y }: Vacancy): string {
+export function vacancyHtml(vacancy: Vacancy): string {
+  const { childId, height, isFather, level, width, x, y } = vacancy;
   const parent = isFather ? treeCopy.father : treeCopy.mother;
   const label = treeCopy.vacancyLabel(parent, escapedHtml(personOf(childId).name));
-  return `<button class="vacancy${isMiniLevel(level) ? MINI_FLAG : ''}" type="button" data-suggest="${childId}" aria-label="${label}" style="left:${inRem(x - width / 2)};top:${inRem(y)};width:${inRem(width)};height:${inRem(height)}"><span class="vacancy-mark">?</span></button>`;
+  return `<button class="vacancy${isMiniLevel(level) ? MINI_FLAG : ''}" type="button" data-suggest="${childId}" ${columnArea(vacancy)} aria-label="${label}" style="left:${inRem(x - width / 2)};top:${inRem(y)};width:${inRem(width)};height:${inRem(height)}"><span class="vacancy-mark">?</span></button>`;
+}
+
+function columnArea({ height, x, y }: PlacedPerson | Vacancy): string {
+  return areaAttribute([
+    { x, y },
+    { x, y: y + height },
+  ]);
 }
 
 function flowersHtml(id: string, isMini: boolean): string | null {

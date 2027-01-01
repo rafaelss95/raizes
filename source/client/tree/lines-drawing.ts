@@ -1,3 +1,4 @@
+import type { Point } from '#source/client/motion/curves';
 import type { Avatar } from '#source/client/tree/avatar-radius';
 import type { CanopyLayout, PlacedPerson, Union } from '#source/client/tree/canopy-types';
 import type { LineInks } from '#source/client/tree/tree-ink';
@@ -12,6 +13,7 @@ import { coupleOf, isAnyoneBetween } from '#source/client/tree/couples';
 import { kinLinesHtml } from '#source/client/tree/kin-lines';
 import { lineDashes } from '#source/client/tree/level-dashes';
 import { lineInks } from '#source/client/tree/tree-ink';
+import { areaAttribute } from '#source/client/tree/world-area';
 
 export function linesDrawingHtml(layout: CanopyLayout): string {
   const placedById = new Map(layout.placedPeople.map((placed) => [placed.id, placed]));
@@ -35,7 +37,7 @@ export function linesDrawingHtml(layout: CanopyLayout): string {
     const line = points.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ');
     return isFork(limb)
       ? []
-      : [strokeHtml({ childId, level, line: `M ${line}`, parentId }, lineInks)];
+      : [strokeHtml({ childId, level, line: `M ${line}`, parentId, points }, lineInks)];
   });
   const unions = layout.unions.map((union) => unionHtml(union, placedById, lineInks));
   return [boxes, toParents, toOthers, unions, kinLinesHtml(layout)].flat().join('');
@@ -58,7 +60,7 @@ function parentLinesHtml(
     return parentLineHtml(
       child,
       first,
-      `M ${first.x} ${first.y + first.height - 2} L ${x} ${top}`,
+      { line: `M ${first.x} ${first.y + first.height - 2} L ${x} ${top}`, points: [child, first] },
       inks,
     );
   }
@@ -73,7 +75,7 @@ function parentLinesHtml(
       const line = isBlocked
         ? `M ${parent.x} ${parent.y + parent.height} ${corner}`
         : `M ${parent.x + direction * radiusOf(parent)} ${y} H ${middle} ${end}`;
-      return parentLineHtml(child, parent, line, inks);
+      return parentLineHtml(child, parent, { line, points: [child, first, second] }, inks);
     })
     .join('');
 }
@@ -81,19 +83,22 @@ function parentLinesHtml(
 function parentLineHtml(
   { id, level }: PlacedPerson,
   parent: Avatar,
-  line: string,
+  path: LinePath,
   inks: LineInks,
 ): string {
   const isVacancy = parent.kind === ItemKind.VACANCY;
   return isVacancy
-    ? `<path data-spouse="${Math.abs(level) + 1}" d="${line}" fill="none" stroke="${inks.faint}" stroke-width="1.6" stroke-dasharray="3 5"/>`
-    : strokeHtml({ childId: id, level, line, parentId: parent.id }, inks);
+    ? `<path ${areaAttribute(path.points)} data-spouse="${Math.abs(level) + 1}" d="${path.line}" fill="none" stroke="${inks.faint}" stroke-width="1.6" stroke-dasharray="3 5"/>`
+    : strokeHtml({ ...path, childId: id, level, parentId: parent.id }, inks);
 }
 
-function strokeHtml({ childId, level, line, parentId }: Stroke, { line: color }: LineInks): string {
+function strokeHtml(
+  { childId, level, line, parentId, points }: Stroke,
+  { line: color }: LineInks,
+): string {
   const weakLevel = weakLevelBetween(parentId, childId);
   const dashes = weakLevel == null ? '' : ` stroke-dasharray="${lineDashes[weakLevel]}"`;
-  return `<path data-stroke data-tree-level="${level}" d="${line}" data-parent="${parentId}" data-child="${childId}" data-color="${color}" data-collateral="0" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${dashes}/>`;
+  return `<path data-stroke ${areaAttribute(points)} data-tree-level="${level}" d="${line}" data-parent="${parentId}" data-child="${childId}" data-color="${color}" data-collateral="0" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${dashes}/>`;
 }
 
 function unionHtml(
@@ -106,7 +111,15 @@ function unionHtml(
     return null;
   }
   const { first, second } = couple;
-  return `<path data-link="${union.firstId}${VALUE_SEPARATOR}${union.secondId}" data-spouse="${Math.abs(first.level)}" d="M ${first.x + radiusOf(first)} ${avatarCenterY(first)} H ${second.x - radiusOf(second)}" stroke="${color}" stroke-width="2"/>`;
+  return `<path ${areaAttribute([first, second])} data-link="${union.firstId}${VALUE_SEPARATOR}${union.secondId}" data-spouse="${Math.abs(first.level)}" d="M ${first.x + radiusOf(first)} ${avatarCenterY(first)} H ${second.x - radiusOf(second)}" stroke="${color}" stroke-width="2"/>`;
 }
 
-type Stroke = { childId: string; level: number; line: string; parentId: string };
+type LinePath = { line: string; points: ReadonlyArray<Point> };
+
+type Stroke = {
+  childId: string;
+  level: number;
+  line: string;
+  parentId: string;
+  points: ReadonlyArray<Point>;
+};

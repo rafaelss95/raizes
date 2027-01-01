@@ -2,7 +2,19 @@ import type { Point } from '#source/client/motion/curves';
 import { viewportElement } from '#source/client/page/areas';
 import { viewTransform } from '#source/client/tree/layout-store';
 
-const MARGIN_IN_PIXELS = 160;
+export const MARGIN_IN_PIXELS = 160;
+
+export function areaAttribute(points: ReadonlyArray<Point>): string {
+  const across = points.map(({ x }) => x);
+  const verticals = points.map(({ y }) => y);
+  const sides = [
+    Math.min(...across),
+    Math.min(...verticals),
+    Math.max(...across),
+    Math.max(...verticals),
+  ];
+  return `data-area="${sides.map((side) => Math.round(side)).join(' ')}"`;
+}
 
 export function areaOnScreen(): WorldArea {
   const { height, width } = viewportElement().getBoundingClientRect();

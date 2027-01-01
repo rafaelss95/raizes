@@ -5,6 +5,7 @@ import { cardSize } from '#source/client/tree/canopy-measures';
 import { CanopySide, CardSetting, LimbPart, PersonRole } from '#source/client/tree/canopy-types';
 import { mergedLeavesHtml } from '#source/client/tree/leaf-merging';
 import { leafSprayHtml, seededRandom } from '#source/client/tree/leaf-spray';
+import { areaAttribute } from '#source/client/tree/world-area';
 
 export const MOST_GROWING_SPRAYS = 260;
 const SPRAY_SPACING = 34;
@@ -105,7 +106,7 @@ function limbSprays(
 
 function sprayHtml({ level, side, ...spray }: Spray, inks: InkPalette): string {
   const html = leafSprayHtml({ ...spray, color: inks.limb, inks: inksOf(side, inks) });
-  return `<g class="spray" data-tree-level="${level}" data-origin="${spray.x.toFixed(1)} ${spray.y.toFixed(1)}" data-seed="${spray.seed}">${html}</g>`;
+  return `<g class="spray" ${areaAttribute([spray])} data-tree-level="${level}" data-origin="${spray.x.toFixed(1)} ${spray.y.toFixed(1)}" data-seed="${spray.seed}">${html}</g>`;
 }
 
 function crownAngles(isCrown: boolean, hasBud: boolean): ReadonlyArray<number> {

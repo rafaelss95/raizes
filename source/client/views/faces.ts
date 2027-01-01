@@ -28,10 +28,9 @@ export function captureFaces(): Faces {
 }
 
 function cardFaces(): ReadonlyArray<IdentifiedFace> {
-  return [...worldElement().querySelectorAll<HTMLElement>('.card[data-id]')].map((card) => [
-    card.dataset.id ?? '',
-    faceOf(card.querySelector<HTMLElement>('.avatar') ?? card),
-  ]);
+  return [...worldElement().querySelectorAll<HTMLElement>('.card[data-id]:not(.away)')].map(
+    (card) => [card.dataset.id ?? '', faceOf(card.querySelector<HTMLElement>('.avatar') ?? card)],
+  );
 }
 
 function faceOf(element: HTMLElement): Face {
