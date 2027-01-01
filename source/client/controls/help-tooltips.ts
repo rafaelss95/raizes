@@ -16,9 +16,20 @@ export function hideHelpTooltip(): void {
   opened.isPinned = false;
 }
 
-export function startHelpTooltips(): void {
-  for (const button of document.querySelectorAll<HTMLElement>('.help-button[data-tooltip]')) {
+export function listenToHelpButtons(container: ParentNode): void {
+  for (const button of container.querySelectorAll<HTMLElement>('.help-button[data-tooltip]')) {
     listenToButton(button);
+  }
+}
+
+export function startHelpTooltips(): void {
+  listenToHelpButtons(document);
+  for (const tooltip of document.querySelectorAll<HTMLElement>('.rich-tooltip')) {
+    tooltip.addEventListener('mouseleave', () => {
+      if (opened.button != null) {
+        hideUnpinned(opened.button);
+      }
+    });
   }
   document.addEventListener('pointerdown', (event) => {
     if (
@@ -73,9 +84,6 @@ function listenToButton(button: HTMLElement): void {
     showTooltip(button);
   });
   button.addEventListener('blur', () => {
-    hideUnpinned(button);
-  });
-  tooltip.addEventListener('mouseleave', () => {
     hideUnpinned(button);
   });
 }

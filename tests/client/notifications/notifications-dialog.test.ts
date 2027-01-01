@@ -39,7 +39,7 @@ import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendSuggestion } from '#tests/supp
 
 const ALERT_COUNT = 3;
 const CREATED_AT = '2026-03-01T12:00:00Z';
-const FIVE_MINUTES = 300_000;
+const REFRESH_TIME = 900_000;
 const HOUR_IN_MILLISECONDS = 3_600_000;
 const NEWS_COUNT = 45;
 const PAGE_LENGTH = 30;
@@ -355,11 +355,11 @@ test('asks for news again with time and when the page comes back', async () => {
   vi.stubGlobal('fetch', request);
   pageRoot().fire('visibilitychange');
   expect(request).not.toHaveBeenCalled();
-  await vi.advanceTimersByTimeAsync(FIVE_MINUTES);
+  await vi.advanceTimersByTimeAsync(REFRESH_TIME);
   const paths = request.mock.calls.map(([path]) => path);
   expect(paths).toStrictEqual([NOTIFICATIONS_PATH, TREE_CHANGES_PATH]);
   Object.assign(document, { visibilityState: 'hidden' });
-  await vi.advanceTimersByTimeAsync(FIVE_MINUTES);
+  await vi.advanceTimersByTimeAsync(REFRESH_TIME);
   expect(request).toHaveBeenCalledTimes(paths.length);
   Object.assign(document, { visibilityState: 'visible' });
   pageRoot().fire('visibilitychange');
@@ -371,7 +371,7 @@ test('hides from the author their own change', async () => {
   await start({ news: [change] });
   expect(controlOf('notifications-badge').hidden).toBe(false);
   setViewer('child');
-  await vi.advanceTimersByTimeAsync(FIVE_MINUTES);
+  await vi.advanceTimersByTimeAsync(REFRESH_TIME);
   await settledAnswers();
   expect(controlOf('notifications-badge').hidden).toBe(true);
   expect(pageAction('openPerson')).toBeDefined();

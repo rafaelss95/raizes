@@ -24,6 +24,7 @@
 @import '#source/client/styles/documents.css';
 @import '#source/client/styles/email-news.css';
 @import '#source/client/styles/empty-list.css';
+@import '#source/client/styles/evidence.css';
 @import '#source/client/styles/export.css';
 @import '#source/client/styles/failures.css';
 @import '#source/client/styles/family-dates.css';
@@ -34,6 +35,7 @@
 @import '#source/client/styles/full-screen.css';
 @import '#source/client/styles/generation-bands.css';
 @import '#source/client/styles/generations.css';
+@import '#source/client/styles/glossary.css';
 @import '#source/client/styles/guest.css';
 @import '#source/client/styles/header.css';
 @import '#source/client/styles/icon-text.css';

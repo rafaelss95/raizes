@@ -6,7 +6,7 @@ import { ViewId } from '#source/client/app/view-state';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const contextMenu: LazyPart = {
-  actions: ['copyPersonLink', 'openContextMenu', 'viewAs'],
+  actions: ['openContextMenu', 'openPersonMenu', 'viewAs'],
   load: async (): Promise<StartPart> => {
     const { startContextMenu } = await import('#source/client/context-menu/context-menu');
     return startContextMenu;
@@ -18,6 +18,14 @@ const disagreements: LazyPart = {
   load: async (): Promise<StartPart> => {
     const { startDisagreementLines } = await import('#source/client/panel/disagreement-lines');
     return startDisagreementLines;
+  },
+  windowName: null,
+};
+const glossaryWords: LazyPart = {
+  actions: ['markGlossary'],
+  load: async (): Promise<StartPart> => {
+    const { startWordNotes } = await import('#source/client/glossary/word-notes');
+    return startWordNotes;
   },
   windowName: null,
 };
@@ -156,12 +164,28 @@ const windowParts = [
     windowName: WindowName.STORIES,
   },
   {
+    actions: ['openEvidence'],
+    load: async (): Promise<StartPart> => {
+      const { startEvidence } = await import('#source/client/evidence/evidence-window');
+      return startEvidence;
+    },
+    windowName: WindowName.EVIDENCE,
+  },
+  {
     actions: ['openProgress'],
     load: async (): Promise<StartPart> => {
       const { startProgress } = await import('#source/client/progress/progress-window');
       return startProgress;
     },
     windowName: WindowName.PROGRESS,
+  },
+  {
+    actions: ['openGlossary'],
+    load: async (): Promise<StartPart> => {
+      const { startGlossary } = await import('#source/client/glossary/glossary-window');
+      return startGlossary;
+    },
+    windowName: WindowName.GLOSSARY,
   },
   {
     actions: ['openQuestions'],
@@ -344,6 +368,7 @@ const windowParts = [
 export const pageParts = [
   notifications,
   disagreements,
+  glossaryWords,
   searchDocuments,
   contextMenu,
   map,

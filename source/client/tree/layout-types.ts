@@ -13,6 +13,6 @@ export type Layout = {
   worldWidth: number;
 };
 
-export type LayoutEdge = { child: string; isCollateral: boolean; parent: string };
+export type LayoutEdge = { child: string; parent: string };
 
 export type LayoutPosition = { x: number; y: number };

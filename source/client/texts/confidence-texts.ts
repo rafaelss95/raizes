@@ -13,13 +13,9 @@ const parentWords = {
   [FamilySide.FATHER]: { link: 'parentesco com o pai', name: 'Pai' },
   [FamilySide.MOTHER]: { link: 'parentesco com a mãe', name: 'Mãe' },
 } satisfies Record<FamilySide, ParentWords>;
-const birthRecordKinds: ReadonlySet<string> = new Set(['Batismo', 'Nascimento']);
 export const confidenceTexts = {
-  birthSourcesOf: (name: string): ReadonlyArray<string> =>
-    ['nascimento', 'batismo'].map((record) => `${record} de ${name}`.toLowerCase()),
   bookDoubt: { missing: 'um registro da época.', reason: 'Só um livro de genealogia conta.' },
   childOf,
-  documentReason: 'Há documento que cita os pais',
   doubtIn: (note: string): Doubt => {
     const text = note.replace(REPEATED_LEVEL_PATTERN, '');
     const { missing = '', reason = text } = DOUBT_PATTERN.exec(text)?.groups ?? {};
@@ -33,7 +29,6 @@ export const confidenceTexts = {
     ]
       .flat()
       .join(' '),
-  familyReason: 'Alguém da família conhece ou conheceu. Só falta o papel.',
   filter: 'Confirmação',
   guestPath: 'Só conta os elos entre pessoas falecidas.',
   heading: 'Parentesco',
@@ -43,7 +38,6 @@ export const confidenceTexts = {
   },
   isAboutParents: (note: string): boolean => PARENTS_NOTE_PATTERN.test(note),
   isAboutSiblings: (note: string): boolean => SIBLING_NOTE_PATTERN.test(note),
-  isBirthRecord: (kind: string): boolean => birthRecordKinds.has(kind),
   levels: {
     [LinkLevel.DOCUMENT]: 'Confirmado por documento',
     [LinkLevel.FAMILY]: 'Confirmado pela família',
@@ -57,30 +51,19 @@ export const confidenceTexts = {
   parentage: (level: string): string => `parentesco: ${level.toLowerCase()}`,
   parentageOf: (side: FamilySide, level: string): string =>
     `${parentWords[side].link}: ${level.toLowerCase()}`,
-  pathTo: (name: string): string => `Caminho até ${name}`,
-  pathToViewer: 'Caminho até você',
-  provenPath: (documentCount: number, familyCount: number): string => {
-    const count = documentCount + familyCount;
-    if (documentCount > 0 && familyCount > 0) {
-      return `Os ${count} elos estão confirmados: ${documentCount} por documento e ${familyCount} pela família.`;
-    }
-    const means = familyCount > 0 ? 'pela família' : 'por documento';
-    return count === 1
-      ? `O elo está confirmado ${means}.`
-      : `Os ${count} elos estão confirmados ${means}.`;
-  },
+  parents: 'Pais',
   shortLevels: {
     [LinkLevel.DOCUMENT]: 'Por documento',
     [LinkLevel.FAMILY]: 'Pela família',
     [LinkLevel.PROBABLE]: 'Provável',
   },
   siblingLevel: (names: string, level: string): string => `Com ${names}: ${level.toLowerCase()}`,
+  siblings: 'Irmãos',
   unexplainedDoubt: { missing: '', reason: 'Há indícios, mas nenhum papel fecha a prova.' },
   unlink: 'Descartar parentesco',
   weakLink: (level: string, reason: string | null): string =>
     reason == null ? level : `${level}: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`,
-  weakPath: (weakCount: number, count: number): string =>
-    count === 1 ? 'Falta provar o elo:' : `Falta provar ${weakCount} de ${count} elos:`,
+  weakWay: 'O caminho passa por:',
   why: 'Por quê',
 };
 

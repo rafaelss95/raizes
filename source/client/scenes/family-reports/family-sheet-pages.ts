@@ -112,7 +112,7 @@ function writeDocuments(
               {
                 blocks: [
                   { style: look.text, text: document.title },
-                  document.source.map((text) => ({ style: look.source, text })),
+                  document.sourceLines.map((text) => ({ style: look.source, text })),
                 ].flat(),
                 place,
               },

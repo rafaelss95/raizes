@@ -1,7 +1,14 @@
 import type { PersonPlace } from '#source/client/family/family-types';
+import { LifeFact } from '#source/client/family/family-types';
+import { groupedBy } from '#source/client/family/grouped';
 import { escapedHtml } from '#source/client/page/dom';
 import { panelCopy } from '#source/client/texts/panel-texts';
-import { probablePlaceText, shortPlaceText } from '#source/client/texts/place-texts';
+import {
+  placeCopy,
+  probablePlaceText,
+  shortPlaceText,
+  stateAloneOrNull,
+} from '#source/client/texts/place-texts';
 
 const MAP_ADDRESS = 'https://www.google.com/maps/search/?api=1&query=';
 const MAP_PIN =
@@ -10,13 +17,30 @@ const MAP_PIN =
 export function placesHtml(places: ReadonlyArray<PersonPlace>, rowLabel: string): string {
   return places.length === 0
     ? ''
-    : `<div class="places">${places.map((place) => placeHtml(place, rowLabel)).join('')}</div>`;
+    : `<div class="places">${[...groupedBy(places, ({ label }) => label)].map(([label, group]) => groupHtml(label, group, rowLabel)).join('')}</div>`;
 }
 
-function placeHtml({ isProbable, label, place }: PersonPlace, rowLabel: string): string {
+function groupHtml(label: string, places: ReadonlyArray<PersonPlace>, rowLabel: string): string {
+  const [first] = places;
+  if (first != null && places.length === 1) {
+    return placeHtml(first, kindHtml(label === rowLabel ? label : kindOf(first), rowLabel));
+  }
+  const kind = kindHtml(label, rowLabel);
+  const items = places.map((place) => `<li>${placeHtml(place)}</li>`).join('');
+  return `<div class="place-group">${kind}<ul class="place-list">${items}</ul></div>`;
+}
+
+function kindHtml(label: string, rowLabel: string): string {
+  return label === rowLabel ? '' : `<span class="kind">${escapedHtml(label)}:</span> `;
+}
+
+function kindOf({ fact, label, place }: PersonPlace): string {
+  return fact === LifeFact.BIRTH && stateAloneOrNull(place) != null ? placeCopy.state : label;
+}
+
+function placeHtml({ isProbable, label, place }: PersonPlace, kind = ''): string {
   const address = `${MAP_ADDRESS}${encodeURIComponent(place)}`;
-  const shortText = shortPlaceText(place);
+  const shortText = stateAloneOrNull(place) ?? shortPlaceText(place);
   const text = isProbable === true ? probablePlaceText(shortText) : shortText;
-  const kind = label === rowLabel ? '' : `<span class="kind">${escapedHtml(label)}:</span> `;
   return `<a class="place" href="${escapedHtml(address)}" target="_blank" rel="noopener noreferrer" data-label="${panelCopy.openInMap}" aria-label="${escapedHtml(panelCopy.placeWithMap(label, text))}"><span>${kind}${escapedHtml(text)}</span>${MAP_PIN}</a>`;
 }

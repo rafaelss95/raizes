@@ -27,6 +27,7 @@ const CLOSE_MILLISECONDS = 280;
 class FakeElement extends EventTarget {
   readonly classList = { toggle: vi.fn<() => boolean>() };
   readonly dataset: Record<string, string> = {};
+  readonly querySelectorAll = vi.fn<() => ReadonlyArray<HTMLElement>>(() => []);
   readonly setAttribute = vi.fn<(name: string, value: string) => void>();
   readonly style = { transform: '' };
   hidden = true;
@@ -82,7 +83,10 @@ function openPage(isNarrow: boolean): FakeElement {
 }
 
 beforeEach(() => {
-  registerPageActions({ showDisagreements: vi.fn<(id: string) => void>() });
+  registerPageActions({
+    markGlossary: vi.fn<(elements: ReadonlyArray<HTMLElement>) => void>(),
+    showDisagreements: vi.fn<(id: string) => void>(),
+  });
   vi.useFakeTimers();
   setFamily(sampleFamily);
   setViewer(null);
@@ -141,13 +145,11 @@ test('writes every other fact of a person', () => {
   expect(html).toContain(panelCopy.undisclosedMother);
   expect(html).toContain('>Irmã</div>');
   expect(html).toContain('">Segunda</div>');
-  expect(html).toContain(panelCopy.sources);
+  expect(html).toContain(panelCopy.papers);
   expect(html).toContain('query=Vila%20%26%20Lago"');
-  expect(html).toContain('<a href="https://example.com/a?b&amp;c"');
+  expect(html).toContain('href="https://example.com/a?b&amp;c"');
   expect(html).toContain('>Ver fonte ↗</span>');
-  expect(panelHtml(changedFamily('aunt', { sources: ['Caderno'] }))).toContain(
-    `>${panelCopy.source}</div>`,
-  );
+  expect(panelHtml(changedFamily('aunt', {}))).not.toContain(panelCopy.papers);
 });
 
 test('tells what is unknown about a person', () => {
@@ -207,9 +209,6 @@ test('answers each control of the panel', () => {
   const panel = openPage(false);
   const calls: string[] = [];
   registerPageActions({
-    copyPersonLink: (id) => {
-      calls.push(`copy ${id}`);
-    },
     openDocument: (id) => {
       calls.push(`document ${id}`);
     },
@@ -231,16 +230,13 @@ test('answers each control of the panel', () => {
   press(panel, { dataset: { document: 'book' }, matched: '[data-document]' });
   press(panel, { dataset: { goTo: 'aunt' }, matched: '[data-go-to]' });
   press(panel, { dataset: { element: 'suggest-from-panel' }, matched: '[data-element]' });
-  press(panel, { dataset: { element: 'copy-link' }, matched: '[data-element]' });
   press(panel, { dataset: { element: 'view-from-here' }, matched: '[data-element]' });
   press(panel, { dataset: { element: 'world' }, matched: '[data-element]' });
   press(panel, { matched: '[data-element="close-panel"]' });
-  press(panel, { dataset: { element: 'copy-link' }, matched: '[data-element]' });
   expect(calls).toStrictEqual([
     'document book',
     'person aunt',
     'suggest mother',
-    'copy mother',
     'view mother',
     'highlight',
   ]);

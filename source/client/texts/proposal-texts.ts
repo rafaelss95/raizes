@@ -37,8 +37,6 @@ export const proposalTexts = {
   picture: 'Imagem do documento',
   retry: 'Tentar de novo',
   seeInPicture: 'Ver na imagem',
-  sheetFailure: 'A imagem não abriu.',
-  title: 'Conferir documento',
   treeStays: 'Este documento não muda nada na árvore.',
   unread: '[não deu para ler]',
   unreadHint: 'Pode deixar assim. O site mostra "não deu para ler".',

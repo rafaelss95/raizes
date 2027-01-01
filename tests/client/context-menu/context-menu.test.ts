@@ -13,6 +13,7 @@ import {
 } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeElement as PageElement } from '#tests/client/scenes/fakes/fake-element';
+import { sceneFamily } from '#tests/support/scene-family';
 
 const ACTION_COUNT = 6;
 const CLOSING_IN_MILLISECONDS = 190;
@@ -143,4 +144,20 @@ test('returns the focus to the page before an action opens a dialog', () => {
   expect(PageElement.focused).toBe(controlOf('kinship-modal'));
   closeKinship();
   expect(PageElement.focused).toBe(controlOf('zoom-in'));
+});
+
+test.each([
+  ['father', ['familySheet', 'descendants', 'dossier', 'link']],
+  ['child', ['familySheet', 'dossier', 'link']],
+])('gathers in the sheet of %s what can be taken from it', (id, actions) => {
+  openWholePage({ search: `?person=${id}` });
+  controlOf('more-from-panel').click();
+  expect(controlOf('context-menu').hidden).toBe(false);
+  expect(shownActions()).toStrictEqual(actions);
+});
+
+test('offers no dossier to a guest', () => {
+  openWholePage({ family: { ...sceneFamily, isGuest: true }, search: '?person=father' });
+  controlOf('more-from-panel').click();
+  expect(shownActions()).not.toContain('dossier');
 });

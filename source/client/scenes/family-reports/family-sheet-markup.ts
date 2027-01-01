@@ -48,11 +48,11 @@ function childHtml(child: SheetChild, place: number): string {
   return `<li class="report-person"${state}><button class="report-open" data-person="${id}" type="button"><span class="report-number">${String(place)}</span><span class="report-name">${escapedHtml(name)}</span>${dates}</button>${notes.join('')}${warning}${link}</li>`;
 }
 
-function documentHtml({ id, isLocked, source, title }: SheetDocument): string {
+function documentHtml({ id, isLocked, sourceLines, title }: SheetDocument): string {
   if (isLocked) {
     return `<li class="report-person sheet-locked">${lockIconHtml('sheet-lock')}<span class="report-name">${escapedHtml(title)}</span></li>`;
   }
-  const lines = source.map((line) => `<span class="report-note">${escapedHtml(line)}</span>`);
+  const lines = sourceLines.map((line) => `<span class="report-note">${escapedHtml(line)}</span>`);
   return `<li class="report-person"><button class="report-open" data-document="${id}" type="button"><span class="report-name">${escapedHtml(title)}</span></button>${lines.join('')}</li>`;
 }
 

@@ -145,6 +145,57 @@
   </div>
 </div>
 <div
+  aria-labelledby="glossary-title"
+  aria-modal="true"
+  class="family-dialog glossary-modal list-dialog steady-modal suggestion-modal"
+  data-element="glossary-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="glossary-title">{page.glossary}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="people-tools">
+      <input
+        aria-labelledby="glossary-search-label"
+        autocomplete="off"
+        class="start-search"
+        data-element="glossary-search"
+        data-page-placeholder="{page.glossarySearch}"
+        type="search"
+      />
+      <span hidden id="glossary-search-label">{page.glossarySearch}</span>
+      <div class="people-count">
+        <p aria-live="polite" data-element="glossary-count"></p>
+      </div>
+    </div>
+    <div class="dialog-body" data-element="glossary-body"></div>
+  </div>
+</div>
+<div
   aria-labelledby="people-title"
   aria-modal="true"
   class="family-dialog list-dialog people-modal steady-modal suggestion-modal"
@@ -287,8 +338,8 @@
   role="alertdialog"
 >
   <div class="confirm-box">
-    <h2 id="confirm-title">{page.discardTitle}</h2>
-    <p id="confirm-text">{page.discardText}</p>
+    <h2 class="confirm-title" id="confirm-title">{page.discardTitle}</h2>
+    <p class="confirm-text" id="confirm-text">{page.discardText}</p>
     <div class="confirm-actions">
       <button class="button" data-element="confirm-keep" type="button">{page.cancel}</button
       ><button class="button danger" data-element="confirm-discard" type="button">
@@ -1372,6 +1423,43 @@
   </div>
 </div>
 <div
+  aria-labelledby="evidence-title"
+  aria-modal="true"
+  class="evidence-modal family-dialog list-dialog suggestion-modal"
+  data-element="evidence-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="evidence-title">{page.evidence}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body" data-element="evidence-body"></div>
+  </div>
+</div>
+<div
   aria-labelledby="export-title"
   aria-modal="true"
   class="export-modal family-dialog list-dialog steady-modal suggestion-modal"
@@ -1506,7 +1594,28 @@
           <path d="M15 5l-7 7 7 7" />
         </svg>
       </button>
-      <h2 class="report-title" data-element="report-title" id="report-title"></h2>
+      <div class="title-with-help">
+        <h2 class="report-title" data-element="report-title" id="report-title"></h2>
+        <button
+          aria-describedby="tooltip-report"
+          aria-expanded="false"
+          class="help-button"
+          data-element="report-help"
+          data-label="{page.reportHelp}"
+          data-page-aria-label="{page.reportHelp}"
+          data-tooltip="report"
+          type="button"
+        >
+          {page.questionMark}
+        </button>
+        <div
+          class="rich-tooltip"
+          data-element="tooltip-report"
+          hidden
+          id="tooltip-report"
+          role="tooltip"
+        ></div>
+      </div>
       <button
         class="button button-icon dialog-close"
         data-dismiss

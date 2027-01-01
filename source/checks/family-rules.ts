@@ -20,6 +20,9 @@ export function familyProblems(family: Family): ReadonlyArray<string> {
     const place = `Person ${String(index + 1)} of the family data`;
     return [
       hasUnexplainedParents(person) ? `${place} has probable parents without a reason` : [],
+      hasUnweighedParents(person)
+        ? `${place} has probable parents without the kind of evidence`
+        : [],
       hasUnexplainedSibling(person) ? `${place} has a probable sibling without a reason` : [],
       hasStrangeParent(person) ? `${place} has a family parent who is no parent` : [],
       hasUnexplainedPlace(person) ? `${place} has a probable place without a reason` : [],
@@ -45,12 +48,13 @@ function hasStrangeParent({ familyParent, father, mother }: Person): boolean {
   return familyParent != null && ![father, mother].includes(familyParent);
 }
 
+function hasProbableParents({ father, mother, parentageProof, proof }: Person): boolean {
+  return (father ?? mother) != null && (parentageProof ?? proof) === Proof.PROBABLE;
+}
+
 function hasUnexplainedParents(person: Person): boolean {
-  const { father, mother, notes, parentageProof, proof } = person;
   return (
-    (father ?? mother) != null &&
-    (parentageProof ?? proof) === Proof.PROBABLE &&
-    !notes.some((note) => confidenceTexts.isAboutParents(note))
+    hasProbableParents(person) && !person.notes.some((note) => confidenceTexts.isAboutParents(note))
   );
 }
 
@@ -62,6 +66,10 @@ function hasUnexplainedSibling({ notes, siblingProof }: Person): boolean {
   return (
     siblingProof === Proof.PROBABLE && !notes.some((note) => confidenceTexts.isAboutSiblings(note))
   );
+}
+
+function hasUnweighedParents(person: Person): boolean {
+  return hasProbableParents(person) && person.parentageEvidence == null;
 }
 
 function firstWord(text: string): string {

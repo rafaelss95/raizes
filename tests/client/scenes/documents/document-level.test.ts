@@ -9,7 +9,8 @@ import { family } from '#source/client/family/family-store';
 import { lockedDocument } from '#source/client/family/locked-document';
 import {
   documentCardHtml,
-  personDocumentsHtml,
+  documentsOf,
+  personDocumentHtml,
 } from '#source/client/scenes/documents/document-cards';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
 import {
@@ -90,7 +91,8 @@ test('shows the owner what another person sees, with a way back to their own', a
   setAccessRole(owner);
   viewState.rootId = 'aunt';
   await openBook(reserved);
-  expect(personDocumentsHtml('grandfather')).toContain('locked-thumbnail');
+  const cards = documentsOf('grandfather').map((own) => personDocumentHtml(own));
+  expect(cards.join('')).toContain('locked-thumbnail');
   expect(pageElement('document').classList.contains('locked')).toBe(true);
   pageElement('document-skip').fire('click');
   await passTime(1);

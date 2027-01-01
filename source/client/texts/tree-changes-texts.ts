@@ -55,13 +55,11 @@ export const treeChangesTexts = {
   empty: 'Nenhuma mudança ainda.',
   emptyHint: 'O que você mudar na árvore pelo site aparece aqui, com o botão para desfazer.',
   emptyValue: 'vazio',
-  history: 'Histórico da árvore',
   hypothesisClose: 'Tirar a hipótese da lista de Dúvidas',
   hypothesisFailure: 'A ficha mudou, mas a hipótese continua em Dúvidas. Tente descartar por lá.',
   hypothesisHint:
     'A hipótese sai da lista de Dúvidas. Quem enviou recebe um aviso. Dá para desfazer no Histórico da árvore.',
   likelyDetailsMissing: 'Em Detalhes, escreva por que é provável. Uma frase curta basta.',
-  loading: 'Carregando…',
   name: 'Nome completo',
   nameMissing: 'Escreva o nome.',
   newNote: 'Nota',
@@ -73,7 +71,6 @@ export const treeChangesTexts = {
   parentage: 'Como sabemos quem são os pais',
   parentageHint:
     'Vale para o pai e para a mãe. Escolha "Confirmado pela família" quando alguém conhece ou conheceu a pessoa.',
-  personMissing: 'Escolha a pessoa.',
   place: 'Lugar',
   placeExample: 'Ex.: Gramado/RS',
   placeHint:

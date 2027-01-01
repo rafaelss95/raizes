@@ -1,10 +1,10 @@
-import type { SearchedWords, Word } from '#source/client/search/found-words';
+import type { SearchedWords } from '#source/client/search/found-words';
 import { elementOf } from '#source/client/page/dom';
+import { plainText, spansInMarkup } from '#source/client/page/markup-text';
 import { FoundPart } from '#source/client/search/document-hit';
 import { foundWords, wordsOf } from '#source/client/search/found-words';
 
 const CLOSEST_SELECTOR = '[data-closest]';
-const MARKUP_PATTERN = /<[^>]*>|&\w+;/gu;
 const SHARE_ABOVE = 0.3;
 const textElements = [
   { element: 'document-original', part: FoundPart.TRANSCRIPTION },
@@ -44,39 +44,3 @@ export function showFoundText(
     scroller.scrollBy({ top: distance - scroller.clientHeight * SHARE_ABOVE });
   }
 }
-
-function plainText(html: string): PlainText {
-  const places: MarkupPlace[] = [];
-  let text = '';
-  let place = 0;
-  const addText = (end: number): void => {
-    places.push({ inMarkup: place, inText: text.length, length: end - place });
-    text += html.slice(place, end);
-  };
-  for (const { 0: markup, index } of html.matchAll(MARKUP_PATTERN)) {
-    addText(index);
-    text += markup.startsWith('&') ? ' ' : '';
-    place = index + markup.length;
-  }
-  addText(html.length);
-  return { places, text };
-}
-
-function spansInMarkup(
-  places: ReadonlyArray<MarkupPlace>,
-  { end, start }: Word,
-): ReadonlyArray<MarkupSpan> {
-  return places.flatMap(({ inMarkup, inText, length }) => {
-    const first = Math.max(start, inText);
-    const last = Math.min(end, inText + length);
-    return first < last
-      ? [{ end: inMarkup + last - inText, start: inMarkup + first - inText }]
-      : [];
-  });
-}
-
-type MarkupPlace = { inMarkup: number; inText: number; length: number };
-
-type MarkupSpan = { end: number; start: number };
-
-type PlainText = { places: ReadonlyArray<MarkupPlace>; text: string };

@@ -46,6 +46,7 @@ const LOWEST_SHARE = 0.72;
 const PENCIL_SHAPE =
   '<path d="M4 20l1.100-4.300L16.300 4.500a2.200 2.200 0 0 1 3.200 3.200L8.300 18.900z"/>';
 const SPOKEN_CLASS = 'read-aloud';
+const readingElements = ['document-modern', 'document-original', 'document-today'] as const;
 const parts = Object.values(TextPart);
 
 export class TextTools {
@@ -96,6 +97,9 @@ export class TextTools {
     this.#familyDocument = familyDocument;
     elementOf('document-modern', HTMLElement).innerHTML = summaryHtml(familyDocument);
     showTextTabs(familyDocument);
+    for (const name of readingElements) {
+      pageAction('markGlossary')([elementOf(name, HTMLElement)]);
+    }
     this.#drawTools();
     this.#nameForRole().catch(ignoreFailure);
   }

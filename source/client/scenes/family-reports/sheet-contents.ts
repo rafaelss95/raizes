@@ -89,14 +89,14 @@ function documentLine(document: FamilyDocument): SheetDocument {
   const { id, title, year } = document;
   const isLocked = isLockedDocument(document);
   return isLocked
-    ? { id, isLocked, source: [], title: reservedDocumentText(year) }
-    : { id, isLocked, source: originLines(document), title };
+    ? { id, isLocked, sourceLines: [], title: reservedDocumentText(year) }
+    : { id, isLocked, sourceLines: originLines(document), title };
 }
 
 function factText({ places = [] }: Person, fact: LifeFact, text: string): string {
-  const missing = places.flatMap((place) => (place.fact === fact ? [placeText(place)] : []));
-  const untold = [...new Set(missing)].filter((place) => !isTold(text, place));
-  return [text, untold]
+  const placeTexts = places.flatMap((place) => (place.fact === fact ? [placeText(place)] : []));
+  const untoldPlaces = [...new Set(placeTexts)].filter((place) => !isTold(text, place));
+  return [text, untoldPlaces]
     .flat()
     .filter((part) => part.length > 0)
     .join(', ');
@@ -186,7 +186,7 @@ export type SheetContents = {
 export type SheetDocument = {
   id: string;
   isLocked: boolean;
-  source: ReadonlyArray<string>;
+  sourceLines: ReadonlyArray<string>;
   title: string;
 };
 

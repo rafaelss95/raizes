@@ -4,14 +4,13 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import type { SwitchName } from '#source/infrastructure/profile-permissions';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
-import { hasAdministratorToken, requireAdministrator } from '#source/infrastructure/access';
 import {
   AccessProfile,
   isGuestProfile,
   isOwnerProfile,
 } from '#source/infrastructure/access-profile';
 import { handleAccess, isAccessPath } from '#source/infrastructure/access-routes';
-import { administratorOf, isOwnerAlone, ownerRights } from '#source/infrastructure/administrators';
+import { administratorOf, isOwnerAlone } from '#source/infrastructure/administrators';
 import { receiveAttachment } from '#source/infrastructure/attachments';
 import { handleBackups } from '#source/infrastructure/backups/backup-routes';
 import { handleCalendarLink } from '#source/infrastructure/calendar-routes';
@@ -131,18 +130,10 @@ function everyoneAnswer(
   return null;
 }
 
-async function administratorFor(
-  environment: Environment,
-  request: Request,
-  email: string,
-): Promise<Administrator> {
+async function administratorFor(environment: Environment, email: string): Promise<Administrator> {
   const administrator = await administratorOf(environment, email);
-  if (administrator != null && isOwnerProfile(administrator.profile)) {
-    return administrator;
-  }
-  if (administrator == null || (await hasAdministratorToken(environment, request))) {
-    await requireAdministrator(environment, request);
-    return ownerRights(email);
+  if (administrator == null) {
+    throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
   }
   return administrator;
 }
@@ -165,7 +156,7 @@ async function handleAdministration(
   if (request.method === 'GET' && pathname === WEEK_SUMMARY_PATH) {
     return showWeekSummary(environment, email);
   }
-  const administrator = await administratorFor(environment, request, email);
+  const administrator = await administratorFor(environment, email);
   return handleReview(environment, request, pathname, administrator);
 }
 
@@ -270,13 +261,7 @@ async function handleNotifications(
 ): Promise<Response> {
   switch (`${request.method} ${pathname}`) {
     case `GET ${NOTIFICATIONS_PATH}`:
-      return listNotifications(
-        environment,
-        email,
-        (await hasAdministratorToken(environment, request))
-          ? ownerRights(email)
-          : await administratorOf(environment, email),
-      );
+      return listNotifications(environment, email, await administratorOf(environment, email));
     case `POST ${READ_ALL_PATH}`:
       return markAllNotifications(environment, request, email);
     case `POST ${READ_PATH}`:

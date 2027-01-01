@@ -6,7 +6,6 @@ import { linkDoubt } from '#source/client/family/link-doubt';
 import { personUnions } from '#source/client/family/person-unions';
 import { ancestorDepths } from '#source/client/family/relatives';
 import { bookYears } from '#source/client/scenes/book/book-people';
-import { kinshipText } from '#source/client/scenes/book/person-pages';
 import {
   alreadyListedText,
   outsideChildrenText,
@@ -30,13 +29,7 @@ export function personLine({ firstNumber, id, state }: Descendant): PersonLine {
           otherChildren.length === 0 ? [] : outsideChildrenText(otherChildren),
         ].flat()
       : [alreadyListedText(firstNumber)];
-  return {
-    details,
-    kinship: isInDirectLine(id) ? kinshipText(viewState.rootId, id) : '',
-    name: person.name,
-    warning: warningOf(id, state),
-    years: bookYears(person),
-  };
+  return { details, name: person.name, warning: warningOf(id, state), years: bookYears(person) };
 }
 
 function warningOf(id: string, state: DescentState): string | null {
@@ -51,7 +44,6 @@ function warningOf(id: string, state: DescentState): string | null {
 
 export type PersonLine = {
   details: ReadonlyArray<string>;
-  kinship: string;
   name: string;
   warning: string | null;
   years: string | null;

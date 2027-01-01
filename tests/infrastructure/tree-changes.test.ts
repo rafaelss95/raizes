@@ -132,13 +132,7 @@ test('finds again a change that the shared list lost', async () => {
 test('waits and writes the shared list again when it changes too fast', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout'] });
   const store = memoryStore();
-  const busyStore = {
-    ...store,
-    put: vi
-      .fn<MemoryStore['put']>(store.put)
-      .mockImplementationOnce(store.put)
-      .mockRejectedValueOnce(new TypeError('Too many requests.')),
-  };
+  const busyStore = busyPlace(store);
   const saving = save(busyStore);
   await vi.waitFor(() => {
     expect(vi.getTimerCount()).toBe(1);
@@ -171,5 +165,19 @@ test('refuses what is not a change', async () => {
   expect(answers.at(-1)?.response.status).toBe(HttpStatus.NOT_FOUND);
   await expect(shownIds(store)).resolves.toStrictEqual([FIRST_ID]);
 });
+
+function busyPlace(store: MemoryStore): MemoryStore {
+  const refusals = [new TypeError('Too many requests.')];
+  return {
+    ...store,
+    put: async (key, value, options): Promise<void> => {
+      const refusal = key === 'tree-changes' ? refusals.pop() : null;
+      if (refusal != null) {
+        throw refusal;
+      }
+      await store.put(key, value, options);
+    },
+  };
+}
 
 type SavedChange = { change?: object; email?: string; id?: string; suggestionId?: string };

@@ -158,7 +158,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `PUT /api/documents/<id>`             | Owner              | Reserves a document, or opens it to the family            |
 | `PUT /api/person-photos/<id>`         | That person        | Stores the photo of a person, at most 40 in ten minutes   |
 
-The owner is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
+The owner is an e-mail of `ACCESS_ADMINISTRATORS`.
 
 ## Suggestions and notifications
 
@@ -175,7 +175,18 @@ Workers KV has no transactions, and the last write to a key wins. So two people 
 
 Marking all as read is also a new key, with everything read until that moment, and it deletes the older keys it replaces. The page counts the moment of each choice by the clock of the server. This keeps every change without a Durable Object or a database.
 
-The page asks for news when it opens, when the visitor opens the bell or comes back to the page after a minute, and every five minutes. A change takes up to about a minute to reach every location.
+The page asks for news when it opens, when the visitor opens the bell or comes back to the page after a minute, and every 15 minutes while it is on the screen. A change takes up to about a minute to reach every location.
+
+### Lists of keys
+
+The Workers Free plan allows 1,000 lists of keys in a day for the whole account, and 100,000 reads. So `source/infrastructure/key-summaries.ts` sits between the Worker and Workers KV, and answers most lists with two reads:
+
+- `key-summary:<prefix>` keeps the names and the metadata of the keys of one prefix. It only repeats what a list gives, so losing it loses nothing.
+- `key-change:<prefix>` holds a random value and a moment. The Worker writes it before it writes or deletes a key of that prefix, at most once a minute in each instance.
+
+A summary counts only while it names the current value of `key-change:`. When two people write at once, each record is still its own key, and whichever value stays there is a new one, so the next request lists the keys again. A list made less than five minutes after a change is used once and not kept, because a key may still be on its way. Every summary is made again after six hours, in case a key was changed outside the Worker, such as in the Cloudflare dashboard.
+
+The code keeps calling `delete`, `list`, and `put` as before. A prefix that the page asks for often goes in `sharedPrefixes`, or in `personalPrefixes` when an e-mail follows it. `calendar-link:` stays out, because taking an access away must find every link at that moment. The Cache API does not work on a `workers.dev` address, so the Worker does not use it.
 
 ## Tree changes
 
@@ -266,7 +277,7 @@ What each person was told is one key, `email-news-told:<email>`, written after t
 
 What people do in the site lives only in Workers KV. Each day the Worker copies it to the private R2 bucket bound as `BACKUPS`. The family file, the documents, and their pictures are not in it, because this repository keeps them.
 
-- The cron trigger runs at 6:00, 9:00, and 12:00 UTC. The first run makes the backup of the day, and the others only try again when it is missing. One expression with three hours counts as one cron trigger, and the free plan has few of them for the whole account.
+- The cron trigger runs at 6:00, 9:00, and 12:00 UTC. The first run makes the backup of the day, and the others only try again when it is missing. One expression with three hours counts as one cron trigger, and the free plan has few of them for the whole account. A backup lists Workers KV once for each 1,000 keys and reads each text once. A run that finds the backup of the day only looks at the bucket.
 - `copies/<day>.json` holds the keys, the texts, and the metadata. Photos and attachments go to `files/<month>/`, once in each month, so a month never depends on another one. A backup is written only after all of its files, so an incomplete one never appears in the list.
 - A run copies up to 200 new files and a restore makes up to 250 changes, because the free plan allows 1,000 operations in one run. The next run, or the next press, continues from there.
 - `KEPT_MONTH_COUNT` says how many months before the current one stay. Something deleted in the site stays in the backups until then.
@@ -296,7 +307,7 @@ It has no name, e-mail, typed text, or address of the page. The Worker checks ea
 
 Equal failures are one key, `site-failure:<digest>`, with a count, the first time, and the last time. The key goes away 30 days after the last time, or when the owner says it is fixed. If it comes back after that, the bell tells about it again. Workers KV has no transactions, so two reports at the same instant may count as one.
 
-The Workers Free plan allows 1,000 writes in a day, and each report uses two. So the Worker takes at most 10 reports a day from one network address, 20 from itself, and 80 in all, and refuses a report over 2 kB. `site-failure-limit:<day>` keeps those counts for two days, under a digest that changes every day. A page sends each failure once, and at most five. The Worker stores a repeated failure of its own once every ten minutes in each instance.
+The Workers Free plan allows 1,000 writes in a day, and each report uses up to three. So the Worker takes at most 10 reports a day from one network address, 20 from itself, and 80 in all, and refuses a report over 2 kB. `site-failure-limit:<day>` keeps those counts for two days, under a digest that changes every day. A page sends each failure once, and at most five. The Worker stores a repeated failure of its own once every ten minutes in each instance.
 
 A request that Cloudflare stops before the Worker answers, such as one over the processor limit, does not enter the list. It is in the metrics of the Worker in Cloudflare.
 
@@ -460,15 +471,23 @@ The person sheet, the tree, and the fan say how sure each link between a person 
 - Confirmed by the family: `family`, for someone a relative knows or knew
 - Probable: `book`, `indexed`, or `probable`
 
-The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. In a probable link, that note tells why and ends with what is missing, in a sentence that starts with `Falta`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
+The sheet says nothing beside the parents when a document confirms them. Otherwise it shows the level and the note that starts with `Os pais`. In a probable link, that note tells why and ends with what is missing, in a sentence that starts with `Falta`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
+
+In a probable link, `parentageEvidence` says what kind of evidence there is, and the site turns it into a strength. It is never a percentage, because no data supports one:
+
+- Strong: `copy`, a paper of the time names the parents, but it was read only in a published copy or a summary
+- Medium: `papers`, papers of the time point to the parents without saying so
+- Weak: `book`, only a book, a later study, or the tree of someone else says so, or `name`, only the name matches
+
+The parent with the weakest evidence decides. The build refuses a probable link without it. Small bars show the strength on the tree and on the sheet, and a tap opens the window `?evidence` with the explanation. A proof `book` or `indexed` needs no field. The field stays when the link gets a document, without effect.
 
 When the family confirms only one of two parents, `familyParent` has the id of that parent: the link to the other one stays probable, and only that link gets a dashed line.
 
 Siblings without parents in the file may have `siblingProof`. When it is probable, the link between them is dashed, and a note that starts with `O parentesco com` tells why. The build refuses it without that note.
 
-The sheet also lists what is still to confirm about a person: a date, a full name, or the name before marriage. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt.
+The sheet also lists what is still to confirm about a person, one item in each row: what is missing, what has no document, and what is probable. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt.
 
-The way to the visitor follows the links with the fewest probable ones and lists those. A dashed line and a small label mark every probable link. A card has a dashed edge when the way to that person passes a probable link, and the legend explains both. Screen readers hear the level too.
+The sheet opens with one line, `Parentesco`: the kinship with the visitor, the level of the whole way, and the probable links on it. That way follows the links with the fewest probable ones. A dashed line and a small label mark every probable link. A card has a dashed edge when the way to that person passes a probable link, and the legend explains both. Screen readers hear the level too.
 
 A guest does not see the level of a link whose child is alive.
 
@@ -555,6 +574,8 @@ A guest receives only the items whose texts name nobody alive, without the docum
 
 Each ancestor has a number that the page computes: the person at the base of the tree is 1, a father has twice the number of the child, and a mother has one more than that. This is the Sosa-Stradonitz system. The numbers start again when the base of the tree changes, as the kinship words do. The sheet and the book show them, and the cards do not.
 
+In the sheet, the number, the lines, and what the papers call a child show only the data. The `?` beside each label opens the explanation, whose text is in `markup/tree.html`, outside the sheet, because the fade at the end of the sheet would cut it.
+
 Someone who is an ancestor by more than one line has one number for each line. `source/client/family/ancestor-numbers.ts` lists the lines, with the smallest number first. The sheet shows each line from the last person that all of them share, and tells which ones pass a probable link. On the tree, only the ancestor where the lines meet has the sign with the count, because everyone above them repeats for the same reason.
 
 ## Natural children
@@ -562,6 +583,16 @@ Someone who is an ancestor by more than one line has one number for each line. `
 A diamond at the top of the card, where the line of the parents arrives, marks a child of parents who were not married. It is filled when every paper that speaks of it agrees, and hollow when the papers disagree, and then the sheet shows what each one says. It comes only from `filiation` in the records, never from a missing marriage, and only for someone who has died. A guest sees it only when both parents have died too.
 
 There is no sign for adoption, because no record in the tree tells one.
+
+## Glossary
+
+The window `?glossary=<word>` explains the old words of the documents, in alphabetical order. The words and their meanings are in the files of `source/client/texts` that end with `-words.ts`, one for each subject. Each meaning was checked in an old dictionary or in a historical study, and a new one needs the same.
+
+- `word` is the title, and its id in the address comes from it. `forms` has the plurals, the old spellings, and the abbreviations. The search of the site already joins many old spellings, so most of them need no form. An abbreviation such as `Alf.s` only matches with its period.
+- `ordinaryPhrases`, in `glossary-texts.ts`, has the phrases in which a word of the list means something else.
+- `source/client/glossary/glossary-uses.ts` finds in which documents and person sheets each word appears, and how the papers spell it. Nobody writes that. A word that appears nowhere leaves the list, so a guest only sees the words of what is open to them.
+
+In the person sheet and in each text of a document, the first time of each word has a dotted line, and a press explains it there. Names that are links stay as they are.
 
 ## Book
 
@@ -650,12 +681,12 @@ The page makes each file on the device of the visitor from the same family as th
 
 ### Family reports
 
-The window `?report` holds two reports, and each one appears on the screen and as an A4 PDF. They also open from the sheet of a person. The PDF uses the writer of the book.
+The window `?report` holds two reports, and each one appears on the screen and as an A4 PDF. They also open from "Mais" in the sheet of a person, which gathers what can be taken from it: both reports, the dossier, and the link. The PDF uses the writer of the book.
 
 - `?report=descendants,<person>` lists everyone who came from one person, by generation. A second person after the first keeps only the children of both. The numbers are those of d'Aboville: 1.2.3 is the third child of the second child of number 1. Whoever descends by two paths is listed in the first one, and the second points to that number. Without a person, it starts from the ancestor with the most descendants.
 - `?report=family-sheet,<person>,<person>` is the sheet of one couple: the facts of both, their parents, the union, the children from the oldest to the youngest, and the documents with their source. When only one parent is known, the second value is `none`. The PDF shrinks the letters a little to fit in one page, and goes on to a second page when that is not enough. Clues are not documents of the couple, so they stay out.
 
-A probable link is marked, and so is everyone who comes after it. Both reports read the same family as the page, so a guest gets no date of anyone alive and a reserved document stays closed. `source/client/scenes/family-reports/` holds both.
+On the screen the kinship speaks to who is seeing it, by `source/client/family/kinship-to-root.ts`, and names the person of the tree only when it is someone else. The PDF always has the name, because it travels. A probable link is marked, and so is everyone who comes after it. Both reports read the same family as the page, so a guest gets no date of anyone alive and a reserved document stays closed. `source/client/scenes/family-reports/` holds both.
 
 ### Tree to print
 
@@ -782,6 +813,8 @@ The build writes a lock in the place of each reserved document, with only its ki
 
 A document is of a branch when one of its owners is, or, without owners, when everyone cited is. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book, the export, the comparison, and the dossier leave locked documents out.
 
+Whoever may open a reserved document sees its picture with a lock in the center, wherever the picture is small. `reservedSealHtml` in `lock-look.ts` draws it, and a reader with a screen reader hears that it is reserved.
+
 `access-rules.json`, `document-texts/`, `email-news.json`, `site-version.txt`, and `tree-watch.json` hold what the Worker needs for these decisions, and it answers 404 to anyone who asks for them.
 
 ### News by branch
@@ -821,6 +854,6 @@ Workers Builds runs `wrangler preview` for each branch other than `main`. The `p
 
 ## Deployment
 
-This repository deploys nothing by itself yet. `pnpm run deploy` runs `wrangler deploy`, which builds first, and it needs `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
+Workers Builds publishes the site when a change enters `main`. To publish by hand, `pnpm run deploy` runs `wrangler deploy`, which builds first, and it needs `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
 
 After a deploy, `pnpm run build` followed by `pnpm run check:site` compares the published site with `dist`. It checks that the page and every file are the ones of the build, that the page asks search engines to stay away, that the list of suggestions is closed, and that an empty suggestion is refused. It stores nothing. To undo a deploy, run `pnpm exec wrangler rollback`.

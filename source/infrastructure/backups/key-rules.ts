@@ -17,6 +17,8 @@ const rules = {
   [KeyPrefix.EMAIL_NEWS_TOLD]: BackupRule.TEXT,
   [KeyPrefix.GUEST_FAMILY]: BackupRule.SKIP,
   [KeyPrefix.DOCUMENT_PICTURE]: BackupRule.FILE,
+  [KeyPrefix.KEY_CHANGE]: BackupRule.SKIP,
+  [KeyPrefix.KEY_SUMMARY]: BackupRule.SKIP,
   [KeyPrefix.NOTIFICATION_MARK]: BackupRule.TEXT,
   [KeyPrefix.PERSON_PHOTO]: BackupRule.FILE,
   [KeyPrefix.RATE]: BackupRule.SKIP,

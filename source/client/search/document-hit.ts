@@ -47,7 +47,7 @@ function searchedText(
   return { part, places, text, words: wordsOf(text) };
 }
 
-function searchedTexts(familyDocument: FamilyDocument): ReadonlyArray<SearchedText> {
+export function searchedTexts(familyDocument: FamilyDocument): ReadonlyArray<SearchedText> {
   const known = readTexts.get(familyDocument);
   if (known != null) {
     return known;

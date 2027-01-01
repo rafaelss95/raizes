@@ -22,7 +22,7 @@ export function fanLayout(rootId: string): FanLayout {
   );
   return {
     ...shape,
-    edges: known.map(({ childId, id }) => ({ child: childId, isCollateral: false, parent: id })),
+    edges: known.map(({ childId, id }) => ({ child: childId, parent: id })),
     grandparents: rows[GRANDPARENT_RING] ?? [],
     measuredSize: sizeText(area),
     mode: LayoutMode.FAN,

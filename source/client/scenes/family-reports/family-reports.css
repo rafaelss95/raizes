@@ -72,10 +72,6 @@
   line-height: var(--line-height-1-4);
 }
 
-.report-legend + .report-people {
-  --report-people-top: var(--space-16);
-}
-
 .report-name {
   font-size: var(--font-size-16);
   font-weight: 600;
@@ -112,7 +108,7 @@
   display: grid;
   gap: var(--space-8);
   list-style: none;
-  padding: var(--report-people-top, 0) 0 0;
+  padding: 0;
 }
 
 .report-person {
@@ -152,7 +148,7 @@
 .report-summary {
   font-family: var(--font-serif);
   font-size: var(--font-size-20);
-  padding-bottom: var(--space-4);
+  padding-bottom: var(--space-12);
 }
 
 .report-tools {

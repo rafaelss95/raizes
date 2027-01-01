@@ -23,8 +23,7 @@
 }
 
 .fan-legend .dashed-line,
-.link-level .dashed-line,
-.link-level .solid-line {
+.link-level .dashed-line {
   flex: none;
 }
 
@@ -49,7 +48,7 @@
 }
 
 .link-reason,
-.to-confirm {
+.to-confirm-reason {
   color: var(--text-soft);
   font-size: var(--font-size-12);
   line-height: var(--line-height-17-pixels);
@@ -89,6 +88,35 @@
   position: absolute;
   white-space: nowrap;
   width: 0.0625rem;
+}
+
+.to-confirm {
+  display: grid;
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+}
+
+.to-confirm-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+}
+
+.to-confirm-kind {
+  color: var(--text-soft);
+}
+
+.to-confirm-kind::after {
+  content: ')';
+}
+
+.to-confirm-kind::before {
+  content: '(';
+}
+
+.to-confirm-reason {
+  width: 100%;
 }
 
 .weak-link-arc {

@@ -155,7 +155,7 @@ function logHtml(
     const title = email.length === 0 ? changedProfileText(value) : nameFor(email);
     const text = accessChangeText(change, findPerson(value)?.name ?? null);
     const moment = [fullMomentText(createdAt) ?? '', nameFor(by)].join(' · ');
-    return `<li class="access-change"><span class="access-name">${escapedHtml(title)}</span><span>${escapedHtml(text)}</span><span class="access-detail">${escapedHtml(moment)}</span></li>`;
+    return `<li class="access-item access-change"><span class="access-name">${escapedHtml(title)}</span><span>${escapedHtml(text)}</span><span class="access-detail">${escapedHtml(moment)}</span></li>`;
   });
   return rows.length === 0
     ? `<p class="access-note">${accessLogTexts.empty}</p>`

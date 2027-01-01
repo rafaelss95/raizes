@@ -21,7 +21,6 @@ export const suggestionsTexts = {
   emptyOwn: 'Você ainda não enviou nenhuma sugestão.',
   emptyOwnHint: 'Conte uma data, uma história ou mande uma foto. A resposta aparece aqui.',
   files: 'Anexos',
-  hypothesis: 'Hipótese',
   loading: 'Carregando as sugestões…',
   marriage: 'Casamento',
   noneNew: 'Nenhuma sugestão nova.',

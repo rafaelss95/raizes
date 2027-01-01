@@ -6,11 +6,6 @@
   }
 }
 
-.archive-body .links.source-entries .source-link {
-  color: var(--accent);
-  text-decoration: none;
-}
-
 .archive-body h3 {
   font-size: var(--font-size-15);
   padding: var(--space-18) 0 var(--space-8);
@@ -108,7 +103,7 @@
   }
 }
 
-.links.source-entries {
+.source-entries {
   align-items: start;
   display: grid;
   gap: var(--space-10);

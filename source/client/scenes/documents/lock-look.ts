@@ -13,8 +13,8 @@ export function lockedThumbnailHtml(): string {
   return `<span class="document-thumbnail locked-thumbnail"><svg aria-hidden="true" class="locked-page" preserveAspectRatio="xMidYMid slice" viewBox="0 34 120 65"><use href="#locked-page-drawing"/></svg><span class="locked-seal">${lockIconHtml('lock-drawing')}</span></span>`;
 }
 
-export function reservedBadgeHtml(document: FamilyDocument): string {
-  return isReservedDocument(document)
-    ? ` <span class="badge-slot"><span class="admin-badge reserved-badge">${lockIconHtml('lock-drawing')}${documentTexts.reserved}</span></span>`
+export function reservedSealHtml(familyDocument: FamilyDocument): string {
+  return isReservedDocument(familyDocument)
+    ? `<span aria-label="${documentTexts.reserved}" class="reserved-seal" role="img">${lockIconHtml('lock-drawing')}</span>`
     : '';
 }

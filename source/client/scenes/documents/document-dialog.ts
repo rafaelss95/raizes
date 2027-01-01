@@ -9,7 +9,6 @@ import {
   closedWindow,
   closeWindow,
   openedWindow,
-  openWindows,
   registerWindow,
   WindowName,
 } from '#source/client/app/open-windows';
@@ -28,6 +27,7 @@ import {
   isShown,
   returnFocus,
 } from '#source/client/scenes/camera/dialog-motion';
+import { isCovered } from '#source/client/scenes/documents/covered-document';
 import {
   showDocumentLevel,
   startDocumentLevel,
@@ -118,10 +118,6 @@ function closeDocument(dialog: DocumentDialog): void {
     }
   });
   returnFocus(focusBefore);
-}
-
-function isCovered(): boolean {
-  return openWindows().has(WindowName.CORRECTION) || openWindows().has(WindowName.COMPARE);
 }
 
 function listenToSheet(dialog: DocumentDialog): void {

@@ -1,4 +1,4 @@
-import { FEWEST_MEETING_LINES } from '#source/client/family/ancestor-numbers';
+import { FEWEST_MEETING_LINES, ROOT_NUMBER } from '#source/client/family/ancestor-numbers';
 import { LinkLevel } from '#source/client/family/link-level';
 import { ancestorNumberTexts } from '#source/client/texts/ancestor-number-texts';
 import { calendarTexts } from '#source/client/texts/calendar-texts';
@@ -6,6 +6,7 @@ import { cardCopy } from '#source/client/texts/card-texts';
 import { compareTexts } from '#source/client/texts/compare-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { adminMenuTexts, noticeTexts } from '#source/client/texts/controls-texts';
+import { filiationTexts } from '#source/client/texts/filiation-texts';
 import { windowTitles } from '#source/client/texts/window-titles';
 
 const { full } = cardCopy;
@@ -63,15 +64,18 @@ export const pageCopy = {
   createAnotherBook: 'Criar outro livro',
   createBook: 'Criar PDF',
   dates: 'Datas',
+  descendants: 'Descendentes',
   discard: 'Descartar',
   discardText:
     'Tem certeza que deseja descartar as alterações? As informações preenchidas ainda não foram enviadas e serão perdidas.',
   discardTitle: 'Descartar alterações',
   documentPage: 'Página original do livro',
+  dossier: 'Baixar dossiê',
   editPerson: 'Editar',
   emailNews: 'Resumo por e-mail',
   emailNewsHint: 'Uma vez por semana, só quando há novidade.',
   emailNewsTest: 'Enviar um teste para mim',
+  evidence: windowTitles.evidence,
   exportBack: 'Voltar para as opções',
   exportFormat:
     'O arquivo sai no formato GEDCOM, que os programas de genealogia leem. Serve para abrir a árvore em outro lugar e como cópia de segurança dos dados.',
@@ -82,13 +86,17 @@ export const pageCopy = {
   exportTree: 'Exportar',
   failures: 'Erros',
   familySearch: 'FamilySearch ↗',
+  familySheet: 'Folha de família',
   familyView: 'Família',
   fanLegend: 'Pais ainda por provar',
   fanView: 'Leque',
+  filiationHelp: filiationTexts.explanation,
   filters: 'Filtros',
   frameTree: 'Enquadrar a árvore na tela',
   fullScreen: 'Tela cheia',
   generationsView: 'Gerações',
+  glossary: windowTitles.glossary,
+  glossarySearch: 'Buscar palavra',
   hypothesisAction: 'O que fazer com esta hipótese',
   hypothesisDetails: 'Detalhes ou correção (opcional)',
   hypothesisExample: ({ exampleYear }: PageValues): string =>
@@ -111,7 +119,8 @@ export const pageCopy = {
   legendCardYears: ({ exampleDeathYear, exampleYear }: PageValues): string =>
     full.lifespan(`~${String(exampleYear)}`, String(exampleDeathYear)),
   legendColorsHeading: 'Ponto e ramo',
-  legendDashedLine: 'Provável, a ficha diz o motivo',
+  legendDashedCard: 'Só chega até você por um parentesco provável',
+  legendDashedLine: 'Parentesco provável, a ficha diz o motivo',
   legendDateAlive: 'Está vivo',
   legendDateAliveSample: ({ exampleYear }: PageValues): string => full.living(String(exampleYear)),
   legendDateBirth: 'Faleceu, sem data',
@@ -141,11 +150,14 @@ export const pageCopy = {
   legendRepeatedSample: ancestorNumberTexts.badge(FEWEST_MEETING_LINES),
   legendSeparated: 'Separados',
   legendSiblings: 'Irmãos, linha por cima',
-  legendSolidLine: 'Confirmado',
+  legendSolidLine: 'Parentesco confirmado',
   legendSource: 'Fonte',
   legendSourceNote: 'pela cor do ponto',
   legendTwins: 'Gêmeos, linhas em V',
   legendUnmarried: 'Sem casamento registrado',
+  linesHelp: ancestorNumberTexts.repeatedExplanation(
+    ancestorNumberTexts.badge(FEWEST_MEETING_LINES),
+  ),
   linesView: 'Linhas',
   maintenance: adminMenuTexts.maintenance,
   mapBack: 'Voltar',
@@ -166,6 +178,7 @@ export const pageCopy = {
   nextSheet: 'Próxima folha',
   noFilters: 'Não há filtros nesta visualização.',
   notifications: 'Notificações',
+  numberHelp: ancestorNumberTexts.explanation(ROOT_NUMBER),
   opening: 'Abertura',
   partialText: 'Aqui está só uma parte do documento.',
   people: 'Pessoas',
@@ -199,6 +212,7 @@ export const pageCopy = {
   recollection: 'Você lembra?',
   rejectHypothesis: 'Descartar (não procede)',
   reportBack: 'Voltar',
+  reportHelp: 'Como ler os números',
   reset: 'Restaurar',
   reviewAfter: 'conferir. Nada muda na árvore automaticamente.',
   reviewBefore: 'Sua revisão vai para o',

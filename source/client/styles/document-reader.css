@@ -2,6 +2,10 @@
   padding-bottom: var(--space-14);
 }
 
+.compare-opener:has([hidden]) {
+  display: none;
+}
+
 .document {
   --plain-button-fill: transparent;
   --round-button-fill: var(--soot-warm-66);
