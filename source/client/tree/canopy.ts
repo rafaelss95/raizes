@@ -1,9 +1,11 @@
+import type { Family } from '#source/client/family/family-types';
 import type { CanopyLayout, PlacedPerson } from '#source/client/tree/canopy-types';
 import type { LayoutPosition } from '#source/client/tree/layout-types';
 import type { WorldArea } from '#source/client/tree/world-area';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { treeArea } from '#source/client/controls/drawer-space';
+import { treeFilterKey } from '#source/client/controls/tree-matches';
 import { family } from '#source/client/family/family-store';
 import { ancestorDepths } from '#source/client/family/relatives';
 import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
@@ -31,6 +33,7 @@ import {
 } from '#source/client/tree/generation-bands';
 import { drawnKeys, growCanopy } from '#source/client/tree/grow-canopy';
 import { updateHighlight } from '#source/client/tree/highlight';
+import { forgetContents } from '#source/client/tree/later-contents';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { seededRandom } from '#source/client/tree/leaf-spray';
 import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
@@ -49,6 +52,7 @@ import {
 import { areaOnScreen, isInArea } from '#source/client/tree/world-area';
 
 const MOST_LIMBS_TO_PERSON = 14;
+let lastLayout: RememberedLayout | null = null;
 const moveTiming = { duration: 460, easing: SMOOTH_EASING };
 
 export function growTo(id: string): boolean {
@@ -196,6 +200,7 @@ function drawCanopy(): CanopyLayout {
   world.classList.add('canopy');
   world.classList.remove('tree-mode');
   world.classList.toggle('lines', isLinesView());
+  forgetContents();
   const drawing = isLinesView() ? linesDrawingHtml(layout) : canopyDrawingHtml(layout);
   world.innerHTML = [
     `<svg class="world-drawing" viewBox="0 0 ${worldWidth} ${worldHeight}" style="width:${inRem(worldWidth)};height:${inRem(worldHeight)}" aria-hidden="true">${drawing}</svg>`,
@@ -219,8 +224,27 @@ function drawCanopy(): CanopyLayout {
   return layout;
 }
 
+function layoutKey(): string {
+  const { branches, reach, view } = viewState;
+  const isOpenByBud = [...chosenBuds()];
+  return JSON.stringify([
+    branches,
+    isOpenByBud,
+    openGenerationCount(),
+    reach,
+    treeFilterKey(),
+    view,
+  ]);
+}
+
 function layoutOfView(): CanopyLayout {
-  return canopyLayout(viewState.rootId, viewState.reach, viewState.branches);
+  const loaded = family();
+  if (lastLayout?.family !== loaded || lastLayout.key !== layoutKey()) {
+    const { branches, reach, rootId } = viewState;
+    const layout = canopyLayout(rootId, reach, branches);
+    lastLayout = { family: loaded, key: layoutKey(), layout };
+  }
+  return { ...lastLayout.layout };
 }
 
 function openEveryLimb(): void {
@@ -331,3 +355,5 @@ type CanopyChange = {
   origin: LayoutPosition;
   shift: LayoutPosition;
 };
+
+type RememberedLayout = { family: Family; key: string; layout: CanopyLayout };

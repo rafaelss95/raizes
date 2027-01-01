@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { speedReport } from '#source/checks/speed-rules';
 
-const fast = { drag: 20, open: 900, parts: 19, pinch: 30, theme: 200 };
+const fast = { drag: 20, open: 900, parts: 8, pinch: 30, theme: 200 };
 const slow = { drag: 126, open: 9000, parts: 47, pinch: 142, theme: 2825 };
 
 test('writes each measure beside its limit', () => {

@@ -11,7 +11,11 @@ export function twinPoints(
   { id, x, y }: PlacedPerson,
   { boxes, placedPeople }: RowItems,
 ): ReadonlyArray<Point> | null {
-  const ids = new Set([id, ...twinIds(id)]);
+  const otherTwins = twinIds(id);
+  if (otherTwins.length === 0) {
+    return null;
+  }
+  const ids = new Set([id, ...otherTwins]);
   const twins = placedPeople
     .filter((placed) => placed.y === y && ids.has(placed.id))
     .toSorted((one, other) => one.x - other.x);

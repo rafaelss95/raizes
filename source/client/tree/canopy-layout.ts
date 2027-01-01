@@ -17,7 +17,7 @@ import { canopyBuds } from '#source/client/tree/canopy-buds';
 import { isGrouped, isPerson, isRootRole, moveItems } from '#source/client/tree/canopy-items';
 import { canopyEdges, canopyLimbs } from '#source/client/tree/canopy-limbs';
 import { cardSize, groundHeight } from '#source/client/tree/canopy-measures';
-import { shownSiblings } from '#source/client/tree/canopy-scope';
+import { canopyScope, shownSiblings } from '#source/client/tree/canopy-scope';
 import { itemsOf } from '#source/client/tree/canopy-siblings';
 import { forgetBudsOfOtherFilters } from '#source/client/tree/canopy-store';
 import { CanopySide, CardSetting, ItemKind, PersonRole } from '#source/client/tree/canopy-types';
@@ -34,7 +34,7 @@ export function canopyLayout(
   branches: ReadonlyArray<string>,
 ): CanopyLayout {
   forgetBudsOfOtherFilters([rootId, reach, branches.join(','), treeFilterKey()].join('|'));
-  const filters = { branches, reach, rootId };
+  const filters = canopyScope({ branches, reach, rootId });
   const scope = { ...filters, hosts: ancestorHosts(filters) };
   const climb = { direction: -1, id: rootId, level: 0, role: PersonRole.ROOT };
   const items = itemsPlacedOnce(scope, (places) => itemsOf(relativesBlock(places, climb)));

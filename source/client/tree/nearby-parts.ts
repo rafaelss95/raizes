@@ -2,6 +2,7 @@ import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { WorldArea } from '#source/client/tree/world-area';
 import { viewportElement, worldElement } from '#source/client/page/areas';
 import { currentCanopy } from '#source/client/tree/canopy-store';
+import { takenContents } from '#source/client/tree/later-contents';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { followView } from '#source/client/tree/view-followers';
 import { viewSize } from '#source/client/tree/view-size';
@@ -19,8 +20,9 @@ export function readParts(): void {
   showNearbyParts(false);
 }
 
-export function showPart({ classList }: HTMLElement): void {
-  classList.remove(AWAY);
+export function showPart(element: HTMLElement): void {
+  element.classList.remove(AWAY);
+  writeContents(element);
 }
 
 export function startNearbyParts(): void {
@@ -104,7 +106,18 @@ function showNearbyParts(shouldAnimate: boolean): void {
   const area = shouldAnimate && before != null ? joinedArea(before, around) : around;
   state.area = area;
   for (const part of parts) {
-    part.element.classList.toggle(AWAY, !isTouching(part.area, area));
+    const isNear = isTouching(part.area, area);
+    part.element.classList.toggle(AWAY, !isNear);
+    if (isNear) {
+      writeContents(part.element);
+    }
+  }
+}
+
+function writeContents(element: HTMLElement | SVGElement): void {
+  const html = takenContents(element.dataset.contents ?? '');
+  if (html != null) {
+    element.insertAdjacentHTML('afterbegin', html);
   }
 }
 

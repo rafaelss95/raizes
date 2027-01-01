@@ -2,7 +2,9 @@ import type { Family, Person, Proof } from '#source/client/family/family-types';
 import type { PathLink } from '#source/client/family/proven-path';
 import { viewState } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
+import { rememberedByFamily } from '#source/client/family/family-memory';
 import { family, findPerson, isGuest, isKnownPerson } from '#source/client/family/family-store';
+import { groupedBy } from '#source/client/family/grouped';
 import {
   isWeakLevel,
   levelOf,
@@ -24,6 +26,12 @@ export const firmestFirst = [
   LinkLevel.VERY_PROBABLE,
   LinkLevel.PROBABLE,
 ] as const;
+const listingPeople = rememberedByFamily(() => {
+  const listed = family().people.flatMap(({ id, siblings = [] }) =>
+    [...new Set(siblings)].map((sibling) => ({ id, sibling })),
+  );
+  return groupedBy(listed, ({ sibling }) => sibling);
+});
 let known: KnownLevels | null = null;
 
 export function isUnproven(id: string): boolean {
@@ -99,10 +107,8 @@ function relativesOf(id: string): ReadonlyArray<Relative> {
 }
 
 function siblingIds(id: string): ReadonlyArray<string> {
-  const listingPeople = family().people.filter(({ siblings }) => siblings?.includes(id) === true);
-  return [
-    ...new Set([listingPeople.map((person) => person.id), siblingsWithoutParents(id)].flat()),
-  ];
+  const listing = listingPeople().get(id) ?? [];
+  return [...new Set([listing.map((person) => person.id), siblingsWithoutParents(id)].flat())];
 }
 
 function siblingLevels(oneId: string, otherId: string): ReadonlyArray<LinkLevel> {

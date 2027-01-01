@@ -7,7 +7,7 @@ enum SpeedPart {
 }
 
 const speedLimits = [
-  { id: SpeedPart.PARTS, most: 28, name: 'Page parts for each card of the open tree', unit: '' },
+  { id: SpeedPart.PARTS, most: 12, name: 'Page parts for each card of the open tree', unit: '' },
   { id: SpeedPart.OPEN, most: 5000, name: 'Opening every limb', unit: ' ms' },
   { id: SpeedPart.DRAG, most: 90, name: 'A frame while the open tree is dragged', unit: ' ms' },
   { id: SpeedPart.PINCH, most: 120, name: 'A frame while the open tree is zoomed', unit: ' ms' },
