@@ -180,6 +180,13 @@
   font-weight: 600;
 }
 
+.path-kinship {
+  background-color: var(--paper);
+  color: var(--text-soft);
+  font-size: var(--font-size-12-5);
+  line-height: var(--line-height-1-2);
+}
+
 .path-line.weak {
   stroke-dasharray: 5 4;
 }
@@ -203,6 +210,12 @@
 .path-person.endpoint .monogram {
   background-color: var(--color);
   color: var(--paper);
+}
+
+.path-title {
+  font-size: var(--font-size-15);
+  font-weight: 600;
+  padding-bottom: var(--space-8);
 }
 
 .result {

@@ -9,6 +9,11 @@ export const kinshipDialogCopy = {
   copyText: 'Copiar texto',
   dashedLine: 'Linha tracejada: provável',
   nobodyFound: 'Nenhuma pessoa encontrada.',
+  ofBoth: (kinship: string): string => `${kinship} dos dois`,
+  ofPerson: (kinship: string, name: string): string => `${kinship} de ${name}`,
+  ofViewer: (kinship: string, isFemale: boolean): string =>
+    `${isFemale ? 'sua' : 'seu'} ${kinship}`,
+  pathTitle: 'Como os dois se ligam',
   search: 'Buscar pessoa',
   sharedDocuments: 'Documentos que citam os dois',
   unknownPerson: '?',
