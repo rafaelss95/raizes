@@ -28,7 +28,7 @@ export function fanShape({ height, width }: TreeArea, turnCount: number): FanSha
       ? { x: edge, y: worldHeight / 2 }
       : { x: worldWidth / 2, y: worldHeight - edge },
     isUpright,
-    radius: ringRadius(maximumRadius, turnCount),
+    radii: ringRadius(maximumRadius, turnCount),
     startAngle: isUpright ? -Math.PI / 2 : -Math.PI,
     worldHeight,
     worldWidth,
@@ -46,7 +46,7 @@ export function rowSectors(
   shape: FanShape,
 ): ReadonlyArray<FanSector> {
   const count = row.length;
-  const distance = ((shape.radius[ring - 1] ?? 0) + (shape.radius[ring] ?? 0)) / 2;
+  const distance = ((shape.radii[ring - 1] ?? 0) + (shape.radii[ring] ?? 0)) / 2;
   return row.map((id, index) => {
     const startAngle = shape.startAngle + (Math.PI * index) / count;
     const endAngle = startAngle + Math.PI / count;
@@ -65,8 +65,8 @@ export function rowSectors(
   });
 }
 
-export function rootPosition({ center: { x, y }, isUpright, radius }: FanShape): Point {
-  const [coreRadius = 0] = radius;
+export function rootPosition({ center: { x, y }, isUpright, radii }: FanShape): Point {
+  const [coreRadius = 0] = radii;
   const half = coreRadius / 2;
   return isUpright ? { x: x + half, y } : { x, y: y - half };
 }
@@ -107,7 +107,7 @@ export type FanSector = {
 export type FanShape = {
   center: Point;
   isUpright: boolean;
-  radius: ReadonlyArray<number>;
+  radii: ReadonlyArray<number>;
   startAngle: number;
   worldHeight: number;
   worldWidth: number;

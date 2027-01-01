@@ -87,9 +87,7 @@ test('announces a birthday of today once a day', () => {
   expect(controlOf('menu-today').textContent).toBe('');
 });
 
-test('writes the key of a day', () => {
-  expect(dayKey(new Date(`${TODAY}T23:59`))).toBe(TODAY);
-});
+test('writes the key of a day', () => expect(dayKey(new Date(`${TODAY}T23:59`))).toBe(TODAY));
 
 test('opens the details of a date in its place, and goes to the person from there', () => {
   openDates();

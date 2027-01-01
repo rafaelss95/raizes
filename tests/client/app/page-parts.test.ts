@@ -8,9 +8,7 @@ function actionsOf(parts: ReadonlyArray<LazyPart>): ReadonlyArray<string> {
   return parts.flatMap(({ actions }) => actions);
 }
 
-beforeEach(() => {
-  showControlsPage({ stored: { [StorageKey.OPENING]: 'seen' } });
-});
+beforeEach(() => showControlsPage({ stored: { [StorageKey.OPENING]: 'seen' } }));
 
 test.each([
   { actions: [], search: '' },
@@ -18,9 +16,9 @@ test.each([
   { actions: ['openQuestions'], search: '?mysteries' },
   { actions: ['renderMap', 'showRoute', 'openDates'], search: '?view=map&dates' },
   { actions: ['openTree3D', 'renderTree3D', 'showInTree3D'], search: '?tree-3d=aunt' },
-])('knows what the first screen of "$search" needs', ({ actions, search }) => {
-  expect(actionsOf(firstScreenParts(search))).toStrictEqual(actions);
-});
+])('knows what the first screen of "$search" needs', ({ actions, search }) =>
+  expect(actionsOf(firstScreenParts(search))).toStrictEqual(actions),
+);
 
 test('brings the opening film to a first visit', () => {
   showControlsPage();

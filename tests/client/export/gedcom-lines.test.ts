@@ -27,13 +27,11 @@ test('writes levels, identifiers, and pointers', () => {
   );
 });
 
-test('doubles the at sign of a text', () => {
-  expect(writtenLines('ana@example.test')).toStrictEqual(['0 NOTE ana@@example.test']);
-});
+test('doubles the at sign of a text', () =>
+  expect(writtenLines('ana@example.test')).toStrictEqual(['0 NOTE ana@@example.test']));
 
-test('keeps each line of a text, also an empty one', () => {
-  expect(writtenLines('One\n\nTwo')).toStrictEqual(['0 NOTE One', '1 CONT', '1 CONT Two']);
-});
+test('keeps each line of a text, also an empty one', () =>
+  expect(writtenLines('One\n\nTwo')).toStrictEqual(['0 NOTE One', '1 CONT', '1 CONT Two']));
 
 test.each(['word and @ ', 'word', '🌳🌿 '])('splits a long text of %j without a loss', (part) => {
   const text = `Start\n${part.repeat(REPEAT_COUNT)}end`;

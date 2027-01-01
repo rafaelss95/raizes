@@ -41,12 +41,8 @@ export function watchFailures(): void {
   Object.assign(watch, { isPageStarted: false, noticeAt: 0, sent: new Set() });
   document.documentElement.dataset.isWatched = 'true';
   listenToFailures(noteFailure);
-  addEventListener('error', ({ error }) => {
-    noteSiteFailure(error);
-  });
-  addEventListener('unhandledrejection', ({ reason }) => {
-    noteSiteFailure(reason);
-  });
+  addEventListener('error', ({ error }) => noteSiteFailure(error));
+  addEventListener('unhandledrejection', ({ reason }) => noteSiteFailure(reason));
 }
 
 function isExpected(failure: unknown): boolean {
@@ -75,9 +71,7 @@ function noteSiteFailure(failure: unknown): void {
 }
 
 function reloadPage(): void {
-  confirmOpenForms(() => {
-    location.reload();
-  });
+  confirmOpenForms(() => location.reload());
 }
 
 function report(failure: unknown): void {

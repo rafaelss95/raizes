@@ -7,9 +7,7 @@ const edited = birthEdit.people;
 
 test.each([childAddition, birthEdit, addition(Relation.SPOUSE)])(
   'reads back a change of the kind $kind',
-  (change) => {
-    expect(treeChangeOrNull(structuredClone(change))).toStrictEqual(change);
-  },
+  (change) => expect(treeChangeOrNull(structuredClone(change))).toStrictEqual(change),
 );
 
 test.each([
@@ -28,9 +26,7 @@ test.each([
   { ...childAddition, relativeId: '' },
   { ...childAddition, person: { ...childAddition.person, id: 'father' } },
   { ...childAddition, person: { ...childAddition.person, name: ' ' } },
-])('refuses the change %j', (change) => {
-  expect(treeChangeOrNull(change)).toBeNull();
-});
+])('refuses the change %j', (change) => expect(treeChangeOrNull(change)).toBeNull());
 
 test('refuses an entry without a proper id', () => {
   const entry = entryOf(1, birthEdit);

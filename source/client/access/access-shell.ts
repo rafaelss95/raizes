@@ -45,12 +45,8 @@ export function shownDialog(html: string, titleId: string, textId: string): HTML
       dialog.close();
     }
   });
-  dialog.addEventListener('close', () => {
-    dialog.remove();
-  });
-  dialog.addEventListener('keydown', (event) => {
-    event.stopPropagation();
-  });
+  dialog.addEventListener('close', () => dialog.remove());
+  dialog.addEventListener('keydown', (event) => event.stopPropagation());
   document.body.append(dialog);
   dialog.showModal();
   return dialog;

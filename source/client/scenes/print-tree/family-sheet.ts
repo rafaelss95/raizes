@@ -316,9 +316,9 @@ function titleShapes(): ReadonlyArray<PrintShape> {
       { foliage: '#3f7d50', trunk: '#7a5526' },
     ),
     wordmarkShape({ scale: 0.078, x: TITLE_MIDDLE, y: 112 }, colors.title),
-    lines.map((line, index) => ({
+    lines.map((lineNames, index) => ({
       fill: '#4a3320',
-      path: textPath(printTexts.branchLine(line, ''), {
+      path: textPath(printTexts.branchLine(lineNames, ''), {
         size: 8.6,
         spacing: 2.2,
         style: LetterStyle.REGULAR,

@@ -134,9 +134,7 @@ test('waits and writes the shared list again when it changes too fast', async ()
   const store = memoryStore();
   const busyStore = busyPlace(store);
   const saving = save(busyStore);
-  await vi.waitFor(() => {
-    expect(vi.getTimerCount()).toBe(1);
-  });
+  await vi.waitFor(() => expect(vi.getTimerCount()).toBe(1));
   await vi.runAllTimersAsync();
   await saving;
   vi.useRealTimers();

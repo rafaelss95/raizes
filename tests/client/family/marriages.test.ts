@@ -28,9 +28,7 @@ const unlisted = {
 };
 const withUnlisted = { relationships: [unlisted, spouseOf('grandmother')] };
 
-beforeEach(() => {
-  setFamily(sampleFamily);
-});
+beforeEach(() => setFamily(sampleFamily));
 
 function familyWith(
   changes: Readonly<Record<string, Partial<Person>>>,
@@ -62,6 +60,13 @@ test('lists the partners in order, with how each marriage ended and its children
 test('lists nothing for a single marriage', () => {
   expect(marriagesOf(personOf('grandfather'))).toStrictEqual([]);
   expect(marriagesOf(personOf('child'))).toStrictEqual([]);
+});
+
+test('lists a single marriage with someone outside the tree, without a number', () => {
+  setFamily(familyWith({ child: { relationships: [unlisted] } }));
+  expect(marriagesOf(personOf('child'))).toMatchObject([
+    { label: `${panelCopy.marriage}, 1948 (${marriageListTexts.probable})`, name: unlisted.name },
+  ]);
 });
 
 test('puts who has no page in the list, with the doubt about the date', () => {

@@ -49,9 +49,9 @@ function crownLeaves(node: OpeningNode): ReadonlyArray<OpeningLeaf> {
 
 function limbLeaves(node: OpeningNode, childLevel: number): ReadonlyArray<OpeningLeaf> {
   const lowest = childLevel === 0 ? LOWEST_TRUNK_LEAF_INDEX : LOWEST_LEAF_INDEX;
-  return node.limb.flatMap((point, index) => {
-    const nextPoint = node.limb[index + 1];
-    if (index < lowest || index >= node.limb.length - 2 || nextPoint == null) {
+  return node.limbPoints.flatMap((point, index) => {
+    const nextPoint = node.limbPoints[index + 1];
+    if (index < lowest || index >= node.limbPoints.length - 2 || nextPoint == null) {
       return [];
     }
     const seed = `${node.id}${String(index)}`;

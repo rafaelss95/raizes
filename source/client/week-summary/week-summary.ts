@@ -26,9 +26,9 @@ const sheet = { element: 'week-summary-modal', name: WindowName.WEEK_SUMMARY };
 export function startWeekSummary(): void {
   registerPageActions({ openWeekSummary });
   startSheet(sheet, openWeekSummary);
-  bodyElement().addEventListener('click', (event) => {
-    pressButton(closestElement(event, 'button')?.dataset ?? {});
-  });
+  bodyElement().addEventListener('click', (event) =>
+    pressButton(closestElement(event, 'button')?.dataset ?? {}),
+  );
 }
 
 function bodyElement(): HTMLElement {

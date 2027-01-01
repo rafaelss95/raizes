@@ -93,8 +93,7 @@ test('refuses a matter of an unknown kind, at an unknown place, or without a tex
   ]);
 });
 
-test('refuses an unread field that a person does not have', () => {
+test('refuses an unread field that a person does not have', () =>
   expect(problemsWith({ facts: [], people: [{ ...child, unread: ['shoe'] }] })).toContain(
     'an unread field that a cited person does not have',
-  );
-});
+  ));

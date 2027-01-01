@@ -19,15 +19,15 @@ test.each([
   [{ shortBirth: 'n. ~1952' }, '~1952 –', '~1952–'],
   [{ shortBirth: 'n. 02/03' }, '02/03 –', '02/03–'],
   [{}, full.withoutDate, short.withoutDate],
-])('writes a living person with %o as "%s"', (changes, longText, shortText) => {
-  expect(show(changes)).toStrictEqual([longText, shortText]);
-});
+])('writes a living person with %o as "%s"', (changes, longText, shortText) =>
+  expect(show(changes)).toStrictEqual([longText, shortText]),
+);
 
 test.each([
   [{ shortBirth: 'n. 01/02/1930', shortDeath: '03/04/1999' }, '1930 – † 1999', '1930–†1999'],
   [{ shortBirth: 'n. ~1805' }, '~1805 – †', '~1805–†'],
   [{ shortDeath: '03/04/1999' }, '† 1999', '† 1999'],
   [{}, full.deceasedWithoutDate, short.deceasedWithoutDate],
-])('writes who has died with %o as "%s"', (changes, longText, shortText) => {
-  expect(show({ ...deceased, ...changes })).toStrictEqual([longText, shortText]);
-});
+])('writes who has died with %o as "%s"', (changes, longText, shortText) =>
+  expect(show({ ...deceased, ...changes })).toStrictEqual([longText, shortText]),
+);

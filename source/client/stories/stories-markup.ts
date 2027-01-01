@@ -49,12 +49,12 @@ function linkedHtml(text: string): string {
 }
 
 function partHtml({ paragraphs, route, summary, title, warnings }: StoryPart): string {
-  const html = [
+  const htmlParts = [
     title.length === 0 ? [] : `<h3 class="story-title">${escapedHtml(title)}</h3>`,
     summary.length === 0 ? [] : `<p class="story-summary story-text">${linkedHtml(summary)}</p>`,
     route.length === 0 ? [] : `<p class="story-route story-text">${escapedHtml(route)}</p>`,
     warnings.map((warning) => `<p class="story-text story-warning">${linkedHtml(warning)}</p>`),
     paragraphs.map((paragraph) => `<p class="story-text">${linkedHtml(paragraph)}</p>`),
   ].flat();
-  return `<section class="story">${html.join('')}</section>`;
+  return `<section class="story">${htmlParts.join('')}</section>`;
 }

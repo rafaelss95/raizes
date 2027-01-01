@@ -65,7 +65,7 @@ export function isManagementScreen(shown: string): boolean {
 }
 
 export function managementScreen(screen: AccessScreen): ManagementScreen | null {
-  const { emails, log, shown } = screen;
+  const { emails, changes, shown } = screen;
   const name = profileOfScreen(shown);
   if (name != null) {
     const people = peopleWith(screen, name).map((entry) => nameOf(entry));
@@ -78,7 +78,7 @@ export function managementScreen(screen: AccessScreen): ManagementScreen | null 
   switch (shown) {
     case LOG_SCREEN:
       return {
-        body: logHtml(log, new Map([...emails.values()].map((entry) => [entry.email, entry]))),
+        body: logHtml(changes, new Map([...emails.values()].map((entry) => [entry.email, entry]))),
         foot: '',
         heading: screenTitleHtml(accessLogTexts.title),
       };
@@ -165,14 +165,14 @@ function linkedName({ action, value }: AccessChange): string | null {
 }
 
 function logHtml(
-  log: ReadonlyArray<AccessChange>,
+  changes: ReadonlyArray<AccessChange>,
   entries: ReadonlyMap<string, AccessEmail>,
 ): string {
   const nameFor = (email: string): string => {
     const entry = entries.get(email);
     return entry == null ? email : nameOf(entry);
   };
-  const rows = log.map((change) => {
+  const rows = changes.map((change) => {
     const { by, createdAt, email, value } = change;
     const title = email.length === 0 ? changedProfileText(value) : nameFor(email);
     const text = accessChangeText(change, linkedName(change));

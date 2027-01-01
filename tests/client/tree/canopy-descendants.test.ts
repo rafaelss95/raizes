@@ -68,9 +68,9 @@ test.each([
   { count: 4, rows: [4] },
   { count: 5, rows: [3, 2] },
   { count: 7, rows: [4, 3] },
-])('breaks a cluster of $count people into rows of $rows', ({ count, rows }) => {
-  expect(rowLengths(count)).toStrictEqual(rows);
-});
+])('breaks a cluster of $count people into rows of $rows', ({ count, rows }) =>
+  expect(rowLengths(count)).toStrictEqual(rows),
+);
 
 test('frames only a cluster with more than one person', () => {
   const place = { ownerId: 'second-child', role: PersonRole.DESCENDANT, ...bottom };

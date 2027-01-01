@@ -140,9 +140,8 @@ function fakeDocument(): object {
     get activeElement(): FakeElement | null {
       return FakeElement.focused;
     },
-    addEventListener: (type: string, listener: FakeListener): void => {
-      root.addEventListener(type, listener);
-    },
+    addEventListener: (type: string, listener: FakeListener): void =>
+      root.addEventListener(type, listener),
     createElement: (tag: string): FakeElement =>
       tag === 'canvas' ? new FakeCanvas(tag) : new FakeElement(tag),
     getSelection: (): FakeSelection | null => fakePage.selection,

@@ -16,10 +16,10 @@ const RULE_PATTERN = /(?<selectors>[^{};]+)\{(?<body>[^{}]*(?:\{[^{}]*\}[^{}]*)*
 const ICON_TARGET_PATTERN = /(?:svg|\.admin-lock)$/u;
 
 export function iconProblems(
-  markup: ReadonlyArray<SiteFile>,
+  markupFiles: ReadonlyArray<SiteFile>,
   styles: ReadonlyArray<SiteFile>,
 ): ReadonlyArray<string> {
-  const names = new Set(markup.flatMap(({ content }) => hostNames(content.toString('utf8'))));
+  const names = new Set(markupFiles.flatMap(({ content }) => hostNames(content.toString('utf8'))));
   return styles.flatMap(({ content, path }) =>
     rulesOf(content.toString('utf8')).flatMap(({ body, target }) => {
       if (ICON_TARGET_PATTERN.test(target)) {

@@ -52,7 +52,7 @@ export function dateDetailsHtml(key: string, now: Date): string {
     return detailsHtml({
       ...memory,
       isToldOnCard: isOfToday(memory),
-      timeUntil: timeUntilDate(memory, now),
+      timeTexts: timeUntilDate(memory, now),
     });
   }
   const birthday = birthdays.find((each) => birthdayKey(each) === key);
@@ -61,7 +61,7 @@ export function dateDetailsHtml(key: string, now: Date): string {
     : detailsHtml({
         ...birthdayFact(birthday),
         isToldOnCard: false,
-        timeUntil: timeUntilDate(birthday, now),
+        timeTexts: timeUntilDate(birthday, now),
       });
 }
 
@@ -177,18 +177,18 @@ function lineHtml(label: string, text: string | null): string {
   return text == null || text.length === 0 ? '' : detailLineHtml(label, escapedHtml(text));
 }
 
-function timeText({ date, timeUntil, year }: DetailedFact): string {
+function timeText({ date, timeTexts, year }: DetailedFact): string {
   const yearCount = year == null ? 0 : date.getFullYear() - year;
   return yearCount === 0
-    ? capitalized(timeUntil.join(' '))
-    : yearsUntilText(yearCount, timeUntil.join(' '));
+    ? capitalized(timeTexts.join(' '))
+    : yearsUntilText(yearCount, timeTexts.join(' '));
 }
 
 type DatedFact = Anniversary & ToldFact;
 
 type DetailedFact = DatedFact & ShownFact;
 
-type ShownFact = { isToldOnCard: boolean; timeUntil: ReadonlyArray<string> };
+type ShownFact = { isToldOnCard: boolean; timeTexts: ReadonlyArray<string> };
 
 type ToldFact = {
   day: number;

@@ -4,9 +4,7 @@ import { canvasContext, canvasOf, drawingScale } from '#source/client/scenes/cam
 import { MissingCanvasError } from '#source/errors/missing-canvas-error';
 import { pageCanvas, showFakePage } from '#tests/client/scenes/fakes/fake-page';
 
-beforeEach(() => {
-  showFakePage();
-});
+beforeEach(() => showFakePage());
 
 test('refuses to draw without a canvas', () => {
   expect(() => canvasOf(elementOf('person-panel', HTMLElement))).toThrow(MissingCanvasError);

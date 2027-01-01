@@ -151,9 +151,7 @@ export class BookFilm {
   }
 
   #wait(): void {
-    this.#request = requestAnimationFrame((now) => {
-      this.#play(now);
-    });
+    this.#request = requestAnimationFrame((now) => this.#play(now));
   }
 }
 

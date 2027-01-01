@@ -33,11 +33,10 @@ beforeEach(() => {
   showView({ scale: 1, ...placeAt(0, 0) }, false);
 });
 
-test('draws a mark for each person', () => {
+test('draws a mark for each person', () =>
   expect(controlsLike({ inside: 'minimap-tree', tag: 'rect' })).toHaveLength(
     personIdsIn({ inside: 'world', part: 'card' }).length,
-  );
-});
+  ));
 
 test('goes to the place that is pressed and follows the finger', () => {
   const size = minimapSize();

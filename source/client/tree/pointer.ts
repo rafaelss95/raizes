@@ -60,9 +60,9 @@ export function startPointer({ isScrollLocked }: PointerOptions): void {
     { passive: false },
   );
   viewport.addEventListener('keydown', pressFocused);
-  viewport.addEventListener('mouseover', (event) => {
-    hoverPerson(closestElement(event.target, '.card')?.dataset.id ?? null);
-  });
+  viewport.addEventListener('mouseover', (event) =>
+    hoverPerson(closestElement(event.target, '.card')?.dataset.id ?? null),
+  );
   viewport.addEventListener('mouseleave', () => {
     if (!isPersonHovered(null)) {
       setHoveredPerson(null);
@@ -258,9 +258,7 @@ function tapOnTree(element: Element | null, { x, y }: Point): void {
   if (bud != null) {
     toggleBud(bud);
   } else if (suggestion != null) {
-    setTimeout(() => {
-      contribute(suggestion);
-    }, SUGGESTION_DELAY_IN_MILLISECONDS);
+    setTimeout(() => contribute(suggestion), SUGGESTION_DELAY_IN_MILLISECONDS);
   } else if (person == null) {
     tapOnLink({ x, y });
   } else {

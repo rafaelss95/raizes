@@ -12,9 +12,7 @@ await import('#source/client/scenes/print-tree/print-worker');
 async function ask(sheet: unknown): Promise<PrintAnswer | null> {
   const data = { paperWidth: 420, sheet, title: 'Sample tree' };
   page.dispatchEvent(new MessageEvent('message', { data }));
-  await vi.waitFor(() => {
-    expect(postMessage).toHaveBeenCalledOnce();
-  });
+  await vi.waitFor(() => expect(postMessage).toHaveBeenCalledOnce());
   const [answer = null] = postMessage.mock.lastCall ?? [];
   return answer;
 }

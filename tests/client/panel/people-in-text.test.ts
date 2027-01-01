@@ -3,9 +3,7 @@ import { personOf, setFamily } from '#source/client/family/family-store';
 import { textWithTellersHtml } from '#source/client/panel/people-in-text';
 import { sampleFamily } from '#tests/support/sample-family';
 
-beforeEach(() => {
-  setFamily(sampleFamily);
-});
+beforeEach(() => setFamily(sampleFamily));
 
 function linkedIds(text: string): ReadonlyArray<string | undefined> {
   return [...textWithTellersHtml(text).matchAll(/data-go-to="(?<id>[^"]+)"/gu)].map(

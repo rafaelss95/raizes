@@ -21,13 +21,13 @@ const statusesToHandle: ReadonlySet<unknown> = new Set([
 ]);
 
 export function isEmptySummary({ added, broken, strange, waiting, week }: WeekSummary): boolean {
-  const waitingThen = waiting.filter(({ createdAt }) => isByEnd(week, createdAt));
-  return [added, broken, strange, waitingThen].every(({ length }) => length === 0);
+  const waitingItems = waiting.filter(({ createdAt }) => isByEnd(week, createdAt));
+  return [added, broken, strange, waitingItems].every(({ length }) => length === 0);
 }
 
 export async function weekSummary(
   environment: Environment,
-  { suggestions, tree }: FamilyNews,
+  { suggestions, treeItems }: FamilyNews,
   readers: NoticeReaders = noticeReaders,
 ): Promise<WeekSummary> {
   const week = summaryWeek(new Date());
@@ -37,7 +37,7 @@ export async function weekSummary(
   ]);
   const isOfWeek = ({ firstAt, lastAt }: WeekNotice): boolean => isInWeek(week, firstAt, lastAt);
   return {
-    added: tree.filter(({ createdAt }) => isInWeek(week, createdAt)),
+    added: treeItems.filter(({ createdAt }) => isInWeek(week, createdAt)),
     broken: broken.filter((notice) => isOfWeek(notice)),
     id: `${SUMMARY_ID_PREFIX}${week.end.toISOString().slice(0, DAY_LENGTH)}`,
     strange: strange.filter((notice) => isOfWeek(notice)),

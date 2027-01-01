@@ -22,15 +22,15 @@ const relationships = [
 ];
 const changesById: Readonly<Record<string, Partial<Person>>> = { grandfather: { relationships } };
 
-beforeEach(() => {
+beforeEach(() =>
   setFamily({
     ...sceneFamily,
     documents: [sampleDocument],
     people: sceneFamily.people.map((person) =>
       Object.assign(structuredClone(person), changesById[person.id]),
     ),
-  });
-});
+  }),
+);
 
 function textsOf(html: string): string {
   return html.replaceAll(TAG_PATTERN, '|').replaceAll(/\|+/gu, '|');

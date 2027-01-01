@@ -25,9 +25,9 @@ test.each([
     place: { left: '100px', top: '350px', transformOrigin: '0px 200px' },
     top: 550,
   },
-])('opens the menu $name', ({ left, place, top }) => {
-  expect(menuPosition(placeAt(left, top), menu, screen)).toStrictEqual(place);
-});
+])('opens the menu $name', ({ left, place, top }) =>
+  expect(menuPosition(placeAt(left, top), menu, screen)).toStrictEqual(place),
+);
 
 test('keeps a margin on a screen smaller than the menu', () => {
   const place = menuPosition(placeAt(corner.left, corner.top), menu, { height: 180, width: 140 });

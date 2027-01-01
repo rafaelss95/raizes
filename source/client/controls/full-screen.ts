@@ -12,9 +12,7 @@ const request = { isPending: false };
 
 export function startFullScreen(): void {
   for (const button of fullScreenButtons()) {
-    button.addEventListener('click', () => {
-      setFullScreen(!isFullScreen());
-    });
+    button.addEventListener('click', () => setFullScreen(!isFullScreen()));
   }
   document.addEventListener('fullscreenchange', () => {
     if (document.fullscreenElement == null && !request.isPending) {

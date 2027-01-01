@@ -3,9 +3,7 @@ import type { PictureAnswer, PictureRequest } from '#source/client/scenes/docume
 const SMALLEST_WIDTH_IN_PIXELS = 400;
 
 addEventListener('message', ({ data }: MessageEvent<PictureRequest>) => {
-  answer(data).catch(() => {
-    send({ bitmaps: [], id: data.id });
-  });
+  answer(data).catch(() => send({ bitmaps: [], id: data.id }));
 });
 
 async function answer({ address, id }: PictureRequest): Promise<void> {

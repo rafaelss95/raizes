@@ -15,9 +15,8 @@ const closedFiles = [
   { content: Buffer.from('User-agent: *\nDisallow: /\n'), path: 'robots.txt' },
 ];
 
-test('accepts a site that every search engine has to leave alone', () => {
-  expect(siteProblems(closedFiles)).toStrictEqual([]);
-});
+test('accepts a site that every search engine has to leave alone', () =>
+  expect(siteProblems(closedFiles)).toStrictEqual([]));
 
 test('reports each file that stops telling search engines to stay away', () => {
   const openFiles = closedFiles.map(({ path }) => ({ content: Buffer.from('open'), path }));

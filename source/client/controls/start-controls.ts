@@ -84,9 +84,9 @@ function startSurfaces(): void {
   startFileLinks();
   startHint();
   startMenu();
-  elementOf('suggestion-button', HTMLElement).addEventListener('click', () => {
-    pageAction('openSuggestion')(null);
-  });
+  elementOf('suggestion-button', HTMLElement).addEventListener('click', () =>
+    pageAction('openSuggestion')(null),
+  );
 }
 
 function syncControls(): void {

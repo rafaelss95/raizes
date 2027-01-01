@@ -9,10 +9,7 @@ test.each([
   [`Cemitério do Bosque, ${LAKE}`, 'Cemitério do Bosque, Vila do Lago/SP'],
   ['Bahia, Brasil', 'Bahia, Brasil'],
   [PORT, PORT],
-])('shortens the place %s', (place, text) => {
-  expect(shortPlaceText(place)).toBe(text);
-});
+])('shortens the place %s', (place, text) => expect(shortPlaceText(place)).toBe(text));
 
-test('marks a place that is only probable', () => {
-  expect(probablePlaceText('Vila do Lago/SP')).toBe('Vila do Lago/SP (provável)');
-});
+test('marks a place that is only probable', () =>
+  expect(probablePlaceText('Vila do Lago/SP')).toBe('Vila do Lago/SP (provável)'));

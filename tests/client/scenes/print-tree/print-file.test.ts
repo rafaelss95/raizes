@@ -27,12 +27,7 @@ test('writes the file away from the page', async () => {
 });
 
 test.each([
-  {
-    fail: (): void => {
-      FakePrintWorker.last().answer(null);
-    },
-    name: 'does not write it',
-  },
+  { fail: (): void => FakePrintWorker.last().answer(null), name: 'does not write it' },
   {
     fail: (): void => {
       FakePrintWorker.last().dispatchEvent(new Event('error'));

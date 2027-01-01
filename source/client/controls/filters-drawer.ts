@@ -18,11 +18,11 @@ const reaches = new Map<string, Reach>(Object.values(Reach).map((reach) => [reac
 
 export function startFilterFields(): void {
   const select = elementOf('reach-select', HTMLSelectElement);
-  select.addEventListener('change', () => {
+  select.addEventListener('change', () =>
     changeFilter(() => {
       viewState.reach = reaches.get(select.value) ?? Reach.DIRECT;
-    });
-  });
+    }),
+  );
   elementOf('filters-reset', HTMLElement).addEventListener('click', () => {
     resetFilters();
     elementOf('filters-close', HTMLElement).focus({ preventScroll: true });
@@ -32,16 +32,10 @@ export function startFilterFields(): void {
 export function startFiltersDrawer(): void {
   const button = elementOf('filters-button', HTMLElement);
   registerWindow(WindowName.FILTERS, {
-    close: () => {
-      setDrawerOpen(false);
-    },
-    open: () => {
-      setDrawerOpen(true);
-    },
+    close: () => setDrawerOpen(false),
+    open: () => setDrawerOpen(true),
   });
-  button.addEventListener('click', () => {
-    setDrawerOpen(!isDrawerOpen());
-  });
+  button.addEventListener('click', () => setDrawerOpen(!isDrawerOpen()));
   elementOf('filters-close', HTMLElement).addEventListener('click', () => {
     setDrawerOpen(false);
     button.focus();

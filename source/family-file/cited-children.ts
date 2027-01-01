@@ -76,8 +76,8 @@ function coupleDiscovery(
 
 function distinctChildren(cited: ReadonlyArray<CitedChild>): ReadonlyArray<string> {
   return [...groupedBy(cited, ({ key }) => key).values()]
-    .flatMap((sameName) => {
-      const bySource = groupedBy(sameName, ({ documentId }) => documentId);
+    .flatMap((namesakes) => {
+      const bySource = groupedBy(namesakes, ({ documentId }) => documentId);
       const [largest = []] = [...bySource.values()].toSorted(
         (one, other) => other.length - one.length,
       );

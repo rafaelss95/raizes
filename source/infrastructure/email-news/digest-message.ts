@@ -25,7 +25,7 @@ const suggestionTexts: ReadonlyMap<NotificationKind, (count: number) => string> 
 ]);
 
 export function digestMessage(
-  { suggestions, tree }: Digest,
+  { suggestions, treeItems }: Digest,
   delivery: LetterDelivery,
 ): MailMessage {
   const {
@@ -36,7 +36,7 @@ export function digestMessage(
     tree: treeTitle,
   } = copy.emailNews;
   const sections = [
-    { lines: titledLines(tree), title: treeTitle },
+    { lines: titledLines(treeItems), title: treeTitle },
     { lines: suggestionLines(suggestions), title: suggestionsTitle },
   ];
   return letterMessage({ greeting, reason, search: '', sections, subject }, delivery);

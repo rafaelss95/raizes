@@ -12,6 +12,5 @@ test('gives increasing edges to every smooth step', () => {
   expect(edges.filter(([first = 0, second = 0]) => first >= second)).toStrictEqual([]);
 });
 
-test('does not raise a negative number to a power', () => {
-  expect(sources.filter((source) => source.includes('pow(q-'))).toStrictEqual([]);
-});
+test('does not raise a negative number to a power', () =>
+  expect(sources.filter((source) => source.includes('pow(q-'))).toStrictEqual([]));

@@ -94,9 +94,7 @@ test('keeps no summary while a write may still be arriving', async () => {
   const late = slowPlace(store, arrivals);
   const site = summarized(store);
   const saving = summarized(late).put(SECOND, '2');
-  await vi.waitFor(() => {
-    expect(arrivals).toHaveLength(1);
-  });
+  await vi.waitFor(() => expect(arrivals).toHaveLength(1));
   await expect(names(site)).resolves.toStrictEqual([]);
   arrivals.at(0)?.();
   await saving;

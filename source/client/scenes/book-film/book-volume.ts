@@ -64,19 +64,19 @@ function drawEdges({ context }: BookStage, surface: HalfSurface): void {
   );
   const near = (outward: number): ReadonlyArray<Point> =>
     steps.map((distance) => surface(distance, 0, outward));
-  const front = near(0);
-  const back = near(depth);
+  const frontPoints = near(0);
+  const backPoints = near(depth);
   const frontCorner = surface(width, height, 0);
   const backCorner = surface(width, height, depth);
-  fillShape(context, [front, back.toReversed()].flat(), colors.edge);
+  fillShape(context, [frontPoints, backPoints.toReversed()].flat(), colors.edge);
   const outerSide = [surface(width, 0, 0), frontCorner, backCorner, surface(width, 0, depth)];
   fillShape(context, outerSide, colors.edgeSide);
   Object.assign(context, { lineWidth: 0.35, strokeStyle: colors.edgeLine });
   for (let line = 1; line < EDGE_LINES; line += 1) {
     const share = line / EDGE_LINES;
     context.beginPath();
-    for (const [index, point] of front.entries()) {
-      const other = back[index] ?? point;
+    for (const [index, point] of frontPoints.entries()) {
+      const other = backPoints[index] ?? point;
       context.lineTo(mix(point.x, other.x, share), mix(point.y, other.y, share));
     }
     context.lineTo(

@@ -71,12 +71,8 @@ export class Multiselect {
         this.#chooseOnly(option);
       }
     });
-    this.#search()?.addEventListener('input', () => {
-      this.#showFound();
-    });
-    list.addEventListener('keydown', (event) => {
-      this.#moveInList(event);
-    });
+    this.#search()?.addEventListener('input', () => this.#showFound());
+    list.addEventListener('keydown', (event) => this.#moveInList(event));
   }
 
   sync(): void {
@@ -147,9 +143,7 @@ export class Multiselect {
     this.#clearSearch();
     list.hidden = false;
     floatPopup(list, button);
-    requestAnimationFrame(() => {
-      list.classList.add('open');
-    });
+    requestAnimationFrame(() => list.classList.add('open'));
     button.setAttribute('aria-expanded', 'true');
   }
 

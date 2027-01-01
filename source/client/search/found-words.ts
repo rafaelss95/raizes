@@ -20,8 +20,8 @@ export function foundWords(words: ReadonlyArray<Word>, searched: SearchedWords):
   return closest == null
     ? null
     : {
+        allWords: [...new Set(groups.flatMap((group) => group.map(({ word }) => word)))],
         closest: closest.map(({ word }) => word),
-        every: [...new Set(groups.flatMap((group) => group.map(({ word }) => word)))],
       };
 }
 
@@ -65,7 +65,7 @@ function wholeGroup(
   return null;
 }
 
-export type FoundWords = { closest: ReadonlyArray<Word>; every: ReadonlyArray<Word> };
+export type FoundWords = { allWords: ReadonlyArray<Word>; closest: ReadonlyArray<Word> };
 
 type Match = { answers: ReadonlyArray<number>; index: number; word: Word };
 

@@ -62,7 +62,7 @@ test('writes the message of the PDF in place of a photo that does not open', asy
   open();
   const press = await createdSamplePress();
   const page = press.addPage('#000000');
-  await page.photo('broken.webp', { height: 10, width: 10, x: 0, y: 0 }, () => {
+  await page.photo('broken.webp', { height: 10, width: 10, x: 0, y: 0 }, () =>
     page.text('Missing', {
       color: '#ffffff',
       font: BookFont.REGULAR,
@@ -70,8 +70,8 @@ test('writes the message of the PDF in place of a photo that does not open', asy
       width: 40,
       x: 0,
       y: 0,
-    });
-  });
+    }),
+  );
   const [sample] = press.pages;
   const canvas = document.createElement('canvas');
   await sample?.drawOn(canvas);

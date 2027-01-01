@@ -31,9 +31,7 @@ function touchList(...touches: ReadonlyArray<object>): object {
   });
 }
 
-beforeEach(() => {
-  openFamily();
-});
+beforeEach(() => openFamily());
 
 test('moves between the siblings with the arrows, the oldest first', () => {
   expect(viewState.focusedId).toBe('child');

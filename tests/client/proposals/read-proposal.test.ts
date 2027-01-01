@@ -87,9 +87,7 @@ test.each([
     withDocument({ record: { facts: [], people: [{ ...child, name: 'Beto' }] } }),
     proposalProblems.brokenPerson,
   ],
-])('refuses %s', (_case, changes, problem) => {
-  expect(problemWith(changes)).toBe(problem);
-});
+])('refuses %s', (_case, changes, problem) => expect(problemWith(changes)).toBe(problem));
 
 test('refuses what is not a proposal, and a document that is already there', () => {
   expect(readProposal('not json', sampleFamily).problem).toBe(proposalProblems.otherFile);

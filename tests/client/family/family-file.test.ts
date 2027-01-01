@@ -4,9 +4,8 @@ import { familyOrNull } from '#source/client/family/family-file';
 import { sampleFamily } from '#tests/support/sample-family';
 import { sceneFamily } from '#tests/support/scene-family';
 
-test('reads the file of a family', () => {
-  expect(familyOrNull(JSON.stringify(sampleFamily))).toStrictEqual(sampleFamily);
-});
+test('reads the file of a family', () =>
+  expect(familyOrNull(JSON.stringify(sampleFamily))).toStrictEqual(sampleFamily));
 
 test('reads who may open each document from what the file says', () => {
   const [document] = sceneFamily.documents;
@@ -27,7 +26,5 @@ test('reads who may open each document from what the file says', () => {
 
 test.each(['', '{', 'null', '[]', '{}', '{"people":[]}', '{"documents":[],"people":{}}'])(
   'refuses a file with "%s"',
-  (text) => {
-    expect(familyOrNull(text)).toBeNull();
-  },
+  (text) => expect(familyOrNull(text)).toBeNull(),
 );

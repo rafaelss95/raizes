@@ -44,12 +44,7 @@ const state: DossierState = {
 
 export function startDossier(): void {
   registerPageActions({ openDossier });
-  registerWindow(WindowName.DOSSIER, {
-    close: () => {
-      state.modal?.close();
-    },
-    open: openDossier,
-  });
+  registerWindow(WindowName.DOSSIER, { close: () => state.modal?.close(), open: openDossier });
 }
 
 function chosen(): DossierChoice | null {

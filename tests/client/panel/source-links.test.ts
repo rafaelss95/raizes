@@ -7,13 +7,13 @@ import { sampleFamily } from '#tests/support/sample-family';
 
 const BOOK = 'https://books.test/2';
 
-beforeEach(() => {
+beforeEach(() =>
   setFamily({
     ...sampleFamily,
     documents: [sampleRecord(), sampleRecord({ id: 'clue', isClue: true, title: 'List of 1901' })],
     sourcePages: [{ address: BOOK, text: 'Book, page 2' }],
-  });
-});
+  }),
+);
 
 test('opens the document of a source', () => {
   expect(sourceHtml('Baptism of Ana, 1901')).toBe(
@@ -23,9 +23,8 @@ test('opens the document of a source', () => {
   expect(sourceHtml('List of 1901')).toContain(documentTexts.clue);
 });
 
-test('opens the page of a source outside the site', () => {
-  expect(sourceHtml('Book, page 2')).toContain(`href="${BOOK}" target="_blank"`);
-});
+test('opens the page of a source outside the site', () =>
+  expect(sourceHtml('Book, page 2')).toContain(`href="${BOOK}" target="_blank"`));
 
 test('keeps the text of a source with neither, and links who told it', () => {
   expect(sourceHtml('Notebook')).toBe('Notebook');

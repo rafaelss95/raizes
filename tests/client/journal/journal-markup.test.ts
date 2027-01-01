@@ -23,9 +23,8 @@ function journalOf(
   return { failure: null, inquiries, searches };
 }
 
-test('says when the diary is still blank', () => {
-  expect(journalHtml(journalOf([], []), NOW)).toContain(journalTexts.emptyJournal);
-});
+test('says when the diary is still blank', () =>
+  expect(journalHtml(journalOf([], []), NOW)).toContain(journalTexts.emptyJournal));
 
 test('folds what found nothing, what was sent, and what was asked', () => {
   const html = journalHtml(

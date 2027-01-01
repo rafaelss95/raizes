@@ -43,9 +43,7 @@ const SECOND_IN_MILLISECONDS = 1000;
 const THREE_QUARTERS = 1.5;
 const screen = { height: 800, width: 1200 };
 
-beforeEach(() => {
-  setFamily(sampleFamily);
-});
+beforeEach(() => setFamily(sampleFamily));
 
 function grownScene(): GrownScene {
   const tree = buildTree3D('child');
@@ -70,9 +68,8 @@ test('places each person only once', () => {
   expect(ids).toContain('grandfather');
 });
 
-test('grows the same tree every time', () => {
-  expect(buildTree3D('child')).toStrictEqual(buildTree3D('child'));
-});
+test('grows the same tree every time', () =>
+  expect(buildTree3D('child')).toStrictEqual(buildTree3D('child')));
 
 test('grows the ancestors after the root person', () => {
   const { growthEnd, people } = buildTree3D('child');
@@ -101,9 +98,8 @@ test('moves the camera between two places', () => {
   expect(rise).toBeCloseTo((openingCamera.rise + 1) * HALF);
 });
 
-test('turns by the shortest way', () => {
-  expect(nearestAngle(0, Math.PI * THREE_QUARTERS)).toBeCloseTo(-Math.PI * HALF);
-});
+test('turns by the shortest way', () =>
+  expect(nearestAngle(0, Math.PI * THREE_QUARTERS)).toBeCloseTo(-Math.PI * HALF));
 
 test('puts the farther people first and the names without crossing', () => {
   const spots = personSpots(grownScene());
@@ -115,9 +111,9 @@ test('puts the farther people first and the names without crossing', () => {
 
 test('lights the fireflies only when it is dark', () => {
   const scene = grownScene();
-  const night = treeLights({ ...scene, warmth: 1 });
-  expect(night.length).toBeGreaterThan(treeLights({ ...scene, warmth: 0 }).length);
-  expect(night.length % LIGHT_VALUE_COUNT).toBe(0);
+  const nightFrames = treeLights({ ...scene, warmth: 1 });
+  expect(nightFrames.length).toBeGreaterThan(treeLights({ ...scene, warmth: 0 }).length);
+  expect(nightFrames.length % LIGHT_VALUE_COUNT).toBe(0);
 });
 
 test('changes the sky with the hour', () => {

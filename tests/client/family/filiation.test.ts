@@ -16,6 +16,5 @@ test('tells a natural child only when a paper says so', () => {
   expect(stateOf(Filiation.NATURAL, Filiation.ILLEGITIMATE)).toBe(FiliationState.NATURAL);
 });
 
-test('tells when the papers disagree', () => {
-  expect(stateOf(Filiation.LEGITIMATE, Filiation.ILLEGITIMATE)).toBe(FiliationState.DISPUTED);
-});
+test('tells when the papers disagree', () =>
+  expect(stateOf(Filiation.LEGITIMATE, Filiation.ILLEGITIMATE)).toBe(FiliationState.DISPUTED));

@@ -13,9 +13,7 @@ import {
 import { sampleFamily } from '#tests/support/sample-family';
 import { familyWithPerson } from '#tests/support/scene-family';
 
-beforeEach(() => {
-  setFamily(sampleFamily);
-});
+beforeEach(() => setFamily(sampleFamily));
 
 test('reads the close relatives of a person', () => {
   expect(parentIds('child')).toStrictEqual(['father', 'mother']);

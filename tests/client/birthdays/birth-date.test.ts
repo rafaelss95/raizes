@@ -13,17 +13,17 @@ test.each([
   ['30', '2', '', DateField.DAY],
   ['29', '2', '2025', DateField.DAY],
   ['11', '6', '2026', DateField.YEAR],
-])('%s/%s/%s has a problem in the %s', (day, month, year, field) => {
-  expect(birthDateProblem({ day, month, year }, TODAY)?.field).toBe(field);
-});
+])('%s/%s/%s has a problem in the %s', (day, month, year, field) =>
+  expect(birthDateProblem({ day, month, year }, TODAY)?.field).toBe(field),
+);
 
 test.each([
   ['29', '2', ''],
   ['29', '2', '2024'],
   ['10', '6', '2026'],
-])('%s/%s/%s is accepted', (day, month, year) => {
-  expect(birthDateProblem({ day, month, year }, TODAY)).toBeNull();
-});
+])('%s/%s/%s is accepted', (day, month, year) =>
+  expect(birthDateProblem({ day, month, year }, TODAY)).toBeNull(),
+);
 
 test('writes the date with two digits and the year only when told', () => {
   expect(writtenDate({ day: '3', month: '4', year: '' })).toBe('03/04');

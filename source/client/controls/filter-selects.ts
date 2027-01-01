@@ -17,21 +17,19 @@ import { listedText } from '#source/client/texts/joined-text';
 const selects = [
   new Multiselect('branches', {
     all: allBranchIds,
-    choose: (branches): void => {
+    choose: (branches): void =>
       changeFilter(() => {
         viewState.branches = branches;
-      });
-    },
+      }),
     chosen: (): ReadonlyArray<string> => viewState.branches,
     text: (): string => chosenBranchesText(family().branches, viewState.branches),
   }),
   new Multiselect('confirmation', {
     all: (): ReadonlyArray<string> => firmestFirst,
-    choose: (levels): void => {
+    choose: (levels): void =>
       changeFilter(() => {
         viewState.confirmations = confirmationsIn(levels.join(VALUE_SEPARATOR));
-      });
-    },
+      }),
     chosen: (): ReadonlyArray<string> => viewState.confirmations,
     text: (): string =>
       hasConfirmationFilter()

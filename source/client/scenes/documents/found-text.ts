@@ -18,7 +18,7 @@ export function markedMarkup(html: string, searched: SearchedWords): string {
   const [closest] = found?.closest ?? [];
   let marked = '';
   let place = 0;
-  for (const span of (found?.every ?? []).toSorted((one, other) => one.start - other.start)) {
+  for (const span of (found?.allWords ?? []).toSorted((one, other) => one.start - other.start)) {
     for (const { end, start } of spansInMarkup(places, span)) {
       const attribute = span === closest ? ' data-closest' : '';
       marked += `${html.slice(place, start)}<mark class="found-word"${attribute}>${html.slice(start, end)}</mark>`;

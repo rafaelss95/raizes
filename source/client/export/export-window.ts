@@ -21,18 +21,8 @@ import { pageCopy } from '#source/client/texts/page-texts';
 
 const sheet = { element: 'export-modal', name: WindowName.EXPORT };
 const keyAnswers = new Map<string, (event: KeyboardEvent) => void>([
-  [
-    'Escape',
-    (): void => {
-      closeSheet(sheet);
-    },
-  ],
-  [
-    'Tab',
-    (event): void => {
-      moveFocusInside(elementOf(sheet.element, HTMLElement), event);
-    },
-  ],
+  ['Escape', (): void => closeSheet(sheet)],
+  ['Tab', (event): void => moveFocusInside(elementOf(sheet.element, HTMLElement), event)],
 ]);
 const screenElements: Readonly<Record<ExportScreen, ReadonlyArray<string>>> = {
   [ExportScreen.FILE]: ['export-file', 'export-file-foot'],
@@ -68,9 +58,9 @@ export function startExport(): void {
       pageAction('openReport')(report);
     }
   });
-  elementOf('opening-share', HTMLElement).addEventListener('click', () => {
-    openExport(ExportScreen.IMAGE);
-  });
+  elementOf('opening-share', HTMLElement).addEventListener('click', () =>
+    openExport(ExportScreen.IMAGE),
+  );
   document.addEventListener('keydown', answerKey, true);
 }
 

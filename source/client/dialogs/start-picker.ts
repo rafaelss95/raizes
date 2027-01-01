@@ -126,9 +126,7 @@ function personButton({ id }: Person): HTMLElement {
   if (hasChosenStart() && currentStartPersonId() === id) {
     button.setAttribute('aria-current', 'true');
   }
-  button.addEventListener('click', () => {
-    choosePerson(id);
-  });
+  button.addEventListener('click', () => choosePerson(id));
   return button;
 }
 

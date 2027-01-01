@@ -14,9 +14,7 @@ function pictureOf(index: number): SheetPicture {
   return { image: new Image(), index, sheet: { ...sheet, spine: SPINE } };
 }
 
-beforeEach(() => {
-  showFakePage();
-});
+beforeEach(() => showFakePage());
 
 test.each([
   { from: 0, leafStart: 1000, to: 1 },

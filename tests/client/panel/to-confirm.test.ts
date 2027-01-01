@@ -39,15 +39,13 @@ test('has nothing left when each fact has its proof', () => {
   expect(toConfirmLines(personOf('grandfather'))).toStrictEqual([]);
 });
 
-test('takes a dated baptism in the place of the birth', () => {
-  expect(textsOf('half', { baptism: '03/04/1950' })).toStrictEqual([]);
-});
+test('takes a dated baptism in the place of the birth', () =>
+  expect(textsOf('half', { baptism: '03/04/1950' })).toStrictEqual([]));
 
-test('asks only for the year when the birthday is known', () => {
+test('asks only for the year when the birthday is known', () =>
   expect(textsOf('half', { birth: 'Aniversário em 12/05' })).toStrictEqual([
     'missing: Ano de nascimento',
-  ]);
-});
+  ]));
 
 test('asks for the whole name of who has only one', () => {
   const born = { birthProof: Proof.CERTIFICATE, shortBirth: 'n. 02/03/2001' };

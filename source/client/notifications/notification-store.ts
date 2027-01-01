@@ -246,8 +246,8 @@ function isNearViewer(people: ReadonlyArray<string>): boolean {
   if (isOwnerProfile(currentProfile())) {
     return true;
   }
-  const scope = actingScope();
-  return people.some((personId) => isOfBranches(personId, scope));
+  const scopeBranches = actingScope();
+  return people.some((personId) => isOfBranches(personId, scopeBranches));
 }
 
 function isLatest(id: string, { order }: Mark): boolean {

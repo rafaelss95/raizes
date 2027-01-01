@@ -5,9 +5,7 @@ import { readableDocuments } from '#source/client/family/readable-documents';
 import { memberFamily, reservedIdsOf } from '#source/client/family/reserved-documents';
 import { deadDocument, livingDocument, reservedFamily } from '#tests/support/reserved-family';
 
-beforeEach(() => {
-  setFamily(reservedFamily);
-});
+beforeEach(() => setFamily(reservedFamily));
 
 test('reserves the documents of the living, unless the data says something else', () => {
   expect([...reservedIdsOf(reservedFamily)]).toStrictEqual(['living']);

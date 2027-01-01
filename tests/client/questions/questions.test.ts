@@ -15,9 +15,7 @@ import { sampleDocument } from '#tests/support/scene-family';
 const SENT_AT = '2026-01-02T00:00:00Z';
 const LATER = '2026-01-03T00:00:00Z';
 
-beforeEach(() => {
-  setFamily(questionFamily());
-});
+beforeEach(() => setFamily(questionFamily()));
 
 afterEach(() => {
   vi.useRealTimers();
@@ -175,9 +173,8 @@ test('finds the person that a hypothesis was tied to later', () => {
   expect(questionFor('late')?.id).toBe('elder');
 });
 
-test('finds the person of an older research name', () => {
-  expect(questionFor('old-branch')?.id).toBe('elder');
-});
+test('finds the person of an older research name', () =>
+  expect(questionFor('old-branch')?.id).toBe('elder'));
 
 test.each([
   [{ subject: { id: 'elder', kind: SubjectKind.PERSON } }, false],

@@ -117,7 +117,7 @@ function readChanges({ family, reading, written }: ProposalSource): ReadChanges 
     const isDoubtful = valueAt(entry, 'isDoubtful') !== false;
     changes.push({ change, id: String(index), isDoubtful, quote, range });
   }
-  return { known, problem: null, value: changes };
+  return { changes, known, problem: null };
 }
 
 function readParts(source: ProposalSource): ProposalAnswer {
@@ -152,7 +152,7 @@ function readParts(source: ProposalSource): ProposalAnswer {
     ? refused(proposalProblems.brokenDoubt)
     : {
         problem: null,
-        proposal: { changes: changes.value, document, doubts, people, pictures, reading },
+        proposal: { changes: changes.changes, document, doubts, people, pictures, reading },
       };
 }
 
@@ -179,9 +179,9 @@ type GivenParts = {
 };
 
 type KnownChanges = {
+  changes: ReadonlyArray<ProposedChange>;
   known: ReadonlySet<string>;
   problem: null;
-  value: ReadonlyArray<ProposedChange>;
 };
 
 type PlacedPerson = { person: CitedPerson; range: TextRange };

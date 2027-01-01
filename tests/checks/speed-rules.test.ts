@@ -10,10 +10,8 @@ test('writes each measure beside its limit', () => {
   expect(problems).toStrictEqual([]);
 });
 
-test('reports each measure over its limit', () => {
-  expect(speedReport([slow]).problems).toHaveLength(Object.keys(slow).length);
-});
+test('reports each measure over its limit', () =>
+  expect(speedReport([slow]).problems).toHaveLength(Object.keys(slow).length));
 
-test('looks at the best round, because the machine can be busy in another', () => {
-  expect(speedReport([slow, fast]).problems).toStrictEqual([]);
-});
+test('looks at the best round, because the machine can be busy in another', () =>
+  expect(speedReport([slow, fast]).problems).toStrictEqual([]));

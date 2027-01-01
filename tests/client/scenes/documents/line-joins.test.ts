@@ -9,9 +9,9 @@ test.each([
   ['procedeu-', 'se a leitura', 'procedeu-'],
   ['Santo-', 'Amaro', 'Santo-'],
   ['whole', 'line', 'whole'],
-])('joins the line %j to the line %j', (text, next, joined) => {
-  expect(joinedText(text, { box, text: next })).toBe(joined);
-});
+])('joins the line %j to the line %j', (text, next, joined) =>
+  expect(joinedText(text, { box, text: next })).toBe(joined),
+);
 
 test('keeps the hyphen at the end of the text', () => {
   expect(joinedText('compri-')).toBe('compri-');

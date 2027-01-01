@@ -19,9 +19,9 @@ test.each([
   [{ count: 3, isWomenOnly: false, isYou: true, level: 11 }, 'incluindo seus 3 decavós'],
   [{ count: 1, isWomenOnly: true, isYou: true, level: 12 }, 'incluindo sua undecavó (11ª)'],
   [{ count: 3, isWomenOnly: false, isYou: true, level: 13 }, 'incluindo seus 3 duodecavós (12ºs)'],
-])('names the generation %o', (generation, text) => {
-  expect(enteredGenerationText(generation)).toBe(text);
-});
+])('names the generation %o', (generation, text) =>
+  expect(enteredGenerationText(generation)).toBe(text),
+);
 
 test('counts the family', () => {
   const couple = { count: 2 };

@@ -20,8 +20,8 @@ export function limbMesh({ limbs, people }: Tree3D): Float32Array<ArrayBuffer> {
   const values: number[] = [];
   for (const [index, limb] of limbs.entries()) {
     const rings = limbRings(limb, index, (point) => lightAt(point, people));
-    for (const [step, ring] of rings.slice(0, -1).entries()) {
-      pushBand(values, ring, rings[step + 1] ?? ring);
+    for (const [step, ringCorners] of rings.slice(0, -1).entries()) {
+      pushBand(values, ringCorners, rings[step + 1] ?? ringCorners);
     }
   }
   return new Float32Array(values);
@@ -66,12 +66,12 @@ function directionAt({ curve }: Limb, progress: number): Vector {
   return unit(added(next, before, -1));
 }
 
-function pushBand(values: number[], ring: Ring, next: Ring): void {
+function pushBand(values: number[], ringCorners: Ring, next: Ring): void {
   for (let side = 0; side < SIDE_COUNT; side += 1) {
-    const first = ring[side] ?? [];
+    const first = ringCorners[side] ?? [];
     const second = next[side] ?? [];
     const third = next[side + 1] ?? [];
-    const fourth = ring[side + 1] ?? [];
+    const fourth = ringCorners[side + 1] ?? [];
     values.push(...[first, second, third, first, third, fourth].flat());
   }
 }

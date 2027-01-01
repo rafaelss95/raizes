@@ -94,12 +94,8 @@ class FamilyPlan {
       return [isBelow ? { ...person, below } : person];
     });
     inOrder(direction, [
-      (): void => {
-        this.#addInLaws(families, level);
-      },
-      (): void => {
-        this.#add(level, items);
-      },
+      (): void => this.#addInLaws(families, level),
+      (): void => this.#add(level, items),
     ]);
     for (const group of isBelow ? [] : byCouple(alone)) {
       this.#add(level - 1, itemsFor(group, ListKind.CHILDREN, id));
@@ -163,22 +159,14 @@ class FamilyPlan {
     const [outer, inner] = inwardFrom(direction, this.#parentsOf(id, isTurned));
     const { families } = this.#siblingsOf(id);
     inOrder(direction, [
-      (): void => {
-        this.#placeParent(outer, level + 1, place);
-      },
-      (): void => {
-        this.#addInLaws(families, level + 1);
-      },
-      (): void => {
-        this.#addCouple(level + 1, id, isTurned);
-      },
+      (): void => this.#placeParent(outer, level + 1, place),
+      (): void => this.#addInLaws(families, level + 1),
+      (): void => this.#addCouple(level + 1, id, isTurned),
       (): void => {
         const innerPlace = { direction: opposites[direction], isInner: true };
         this.#placeParent(inner, level + 1, innerPlace);
       },
-      (): void => {
-        this.#addSiblings(id, level, place);
-      },
+      (): void => this.#addSiblings(id, level, place),
     ]);
   }
 

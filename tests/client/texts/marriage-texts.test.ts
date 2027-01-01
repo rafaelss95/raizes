@@ -14,13 +14,12 @@ const wedding = {
   where: 'no Porto',
 };
 
-test('tells a wedding in three ways', () => {
+test('tells a wedding in three ways', () =>
   expect(marriagePhrases(wedding).texts).toStrictEqual([
     'Em abril de 1880, casou-se no Porto com Celia, de 20 anos. Ele tinha 30.',
     'O casamento com Celia foi no Porto, em abril de 1880, quando ele tinha 30 anos e ela, 20.',
     'Aos 30 anos, casou-se com Celia, de 20 anos, no Porto, em abril de 1880.',
-  ]);
-});
+  ]));
 
 test('leaves out the age that nobody knows', () => {
   expect(marriagePhrases({ ...wedding, age: null }).texts).toStrictEqual([

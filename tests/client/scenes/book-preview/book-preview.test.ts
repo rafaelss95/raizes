@@ -196,9 +196,9 @@ test('leaves the gathered pages alone until they are restored', async () => {
   const { preview } = openPreview();
   preview.show(everyPart);
   await preview.gather(elementOf('book-film', HTMLCanvasElement));
-  const pile = tiles().map((tile) => placeOf(tile));
+  const pilePlaces = tiles().map((tile) => placeOf(tile));
   controlOf('book-desk').fire('resize');
-  expect(tiles().map((tile) => placeOf(tile))).toStrictEqual(pile);
+  expect(tiles().map((tile) => placeOf(tile))).toStrictEqual(pilePlaces);
   expect(tiles().at(0)).toHaveProperty('disabled', true);
   preview.restore();
   expect(tiles().at(0)).toHaveProperty('disabled', false);
@@ -222,9 +222,7 @@ test('shows a page that failed and tries it again with a touch', async () => {
   expect(stateOf(last)).toBe(LoadingState.FAILED);
   expect(last?.getAttribute('aria-label')).toBe(openAgainText(bookTexts.index));
   last?.fire('click');
-  await vi.waitFor(() => {
-    expect(onRetry).toHaveBeenCalledOnce();
-  });
+  await vi.waitFor(() => expect(onRetry).toHaveBeenCalledOnce());
   expect(stateOf(last)).toBe(LoadingState.LOADING);
   expect(onEnlarge).not.toHaveBeenCalled();
 });
@@ -241,9 +239,7 @@ test('draws a page again after its picture failed', async () => {
   await preview.draw(book);
   expect(stateOf(last)).toBe(LoadingState.FAILED);
   last?.fire('click');
-  await vi.waitFor(() => {
-    expect(stateOf(last)).toBe(LoadingState.READY);
-  });
+  await vi.waitFor(() => expect(stateOf(last)).toBe(LoadingState.READY));
   expect(onRetry).not.toHaveBeenCalled();
 });
 

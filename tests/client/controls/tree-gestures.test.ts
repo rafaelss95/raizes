@@ -13,9 +13,9 @@ test.each([
   { distance: 10, elapsedTime: 200, isDouble: true },
   { distance: 40, elapsedTime: 200, isDouble: false },
   { distance: 10, elapsedTime: 400, isDouble: false },
-])('takes two quick near taps as one gesture', ({ distance, elapsedTime, isDouble }) => {
-  expect(isDoubleTap({ distance, elapsedTime })).toBe(isDouble);
-});
+])('takes two quick near taps as one gesture', ({ distance, elapsedTime, isDouble }) =>
+  expect(isDoubleTap({ distance, elapsedTime })).toBe(isDouble),
+);
 
 test('zooms with a double click on the empty tree', () => {
   const { frameView, viewScale, zoomAt } = startSampleControls();

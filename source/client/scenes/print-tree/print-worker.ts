@@ -2,9 +2,7 @@ import type { PrintAnswer, PrintRequest } from '#source/client/scenes/print-tree
 import { printedSheet } from '#source/client/scenes/print-tree/sheet-pdf';
 
 addEventListener('message', ({ data }: MessageEvent<PrintRequest>) => {
-  answer(data).catch(() => {
-    send({ bytes: null });
-  });
+  answer(data).catch(() => send({ bytes: null }));
 });
 
 async function answer({ sheet, ...paper }: PrintRequest): Promise<void> {

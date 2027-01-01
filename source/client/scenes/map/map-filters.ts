@@ -11,11 +11,10 @@ import { mapCopy } from '#source/client/texts/map-texts';
 export function mapFilterPanel(): FilterPanel {
   return new FilterPanel('map-filters', () => [
     {
-      choose: (choices): void => {
+      choose: (choices): void =>
         changeFilter(() => {
           viewState.branches = choices ?? allBranchIds();
-        });
-      },
+        }),
       chosen: () => choicesIn(viewState.branches, allBranchIds()),
       hasSearch: false,
       label: mapCopy.branches,

@@ -16,6 +16,6 @@ test.each([
   ],
   ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15', 'iPhone'],
   ['something else', ''],
-])('reads the kind of device in "%s"', (userAgent, kind) => {
-  expect(deviceKind(userAgent)).toBe(kind);
-});
+])('reads the kind of device in "%s"', (userAgent, kind) =>
+  expect(deviceKind(userAgent)).toBe(kind),
+);

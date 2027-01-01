@@ -45,7 +45,7 @@ function barkPath(noise: Noise): string {
 
 function rootPaths({ depth, end, start, width }: RootShape, noise: Noise): ReadonlyArray<string> {
   const phase = noise.between(0, 6);
-  const curve = bezierPoints(
+  const curvePoints = bezierPoints(
     [
       start,
       { x: start.x + (end.x - start.x) * 0.12, y: start.y + (end.y - start.y) * 0.75 },
@@ -61,9 +61,9 @@ function rootPaths({ depth, end, start, width }: RootShape, noise: Noise): Reado
   const forks =
     depth === 2 ? [] : Array.from({ length: 3 - depth }, () => Math.floor(noise.between(9, 26)));
   return [
-    taperedPath(curve, width),
+    taperedPath(curvePoints, width),
     ...forks.flatMap((index) => {
-      const from = curve[index] ?? end;
+      const from = curvePoints[index] ?? end;
       const forkEnd = {
         x: from.x + direction * noise.between(16, 38),
         y: from.y + noise.between(3, 11),
@@ -89,11 +89,11 @@ function taperedPath(points: ReadonlyArray<Point>, width: number): string {
       { x: point.x - aside.x, y: point.y - aside.y },
     ] as const;
   });
-  const outline = [
+  const outlinePoints = [
     edges.map(([left]) => left),
     edges.map(([, right]) => right).toReversed(),
   ].flat();
-  return `${linePath(outline)}Z`;
+  return `${linePath(outlinePoints)}Z`;
 }
 
 type RootShape = { depth: number; end: Point; start: Point; width: number };

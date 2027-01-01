@@ -12,9 +12,7 @@ afterEach(() => {
 
 function showPhotoOf(width: number, result: Blob | null): FakeCanvas {
   const canvas = new FakeCanvas('canvas');
-  const toBlob = (onReady: (blob: Blob | null) => void): void => {
-    onReady(result);
-  };
+  const toBlob = (onReady: (blob: Blob | null) => void): void => onReady(result);
   Object.assign(canvas, { toBlob });
   vi.stubGlobal('document', { createElement: () => canvas });
   vi.stubGlobal('createImageBitmap', async () => {
@@ -28,9 +26,9 @@ test.each([
   { height: 1000, scale: 1, width: 1500 },
   { height: 1000, scale: 0.5, width: 4000 },
   { height: 8000, scale: 0.25, width: 1000 },
-])('shrinks only a photo with a side that is too long', ({ height, scale, width }) => {
-  expect(photoScale(width, height)).toBe(scale);
-});
+])('shrinks only a photo with a side that is too long', ({ height, scale, width }) =>
+  expect(photoScale(width, height)).toBe(scale),
+);
 
 test('draws a large photo again in a smaller size', async () => {
   const canvas = showPhotoOf(LARGE_WIDTH_IN_PIXELS, smaller);

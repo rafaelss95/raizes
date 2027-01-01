@@ -30,6 +30,4 @@ test.each([
   ['a photo without its size', jpegWith([scan])],
   ['a segment without a length', jpegWith([segmentOfLength(PRIVATE_KIND, 0), scan])],
   ['a segment longer than the file', jpegWith([segmentOfLength(PRIVATE_KIND, LONG_LENGTH), scan])],
-])('refuses %s', (_name, bytes) => {
-  expect(cleanJpeg(bytes)).toBeNull();
-});
+])('refuses %s', (_name, bytes) => expect(cleanJpeg(bytes)).toBeNull());

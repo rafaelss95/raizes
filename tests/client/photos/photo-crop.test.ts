@@ -35,9 +35,9 @@ test.each([
   { area: '250 0 1000', move: placeAt(QUARTER, 0) },
   { area: '0 0 1000', move: placeAt(FAR, FAR) },
   { area: '1000 0 1000', move: placeAt(-FAR, 0) },
-])('moves the picture to $area and never shows outside of it', ({ area, move }) => {
-  expect(areaText(movedCrop(middle, size, move))).toBe(area);
-});
+])('moves the picture to $area and never shows outside of it', ({ area, move }) =>
+  expect(areaText(movedCrop(middle, size, move))).toBe(area),
+);
 
 test('comes closer between one time and the limit, and stays inside after going back', () => {
   const close = zoomedCrop(middle, size, CLOSE_ZOOM);

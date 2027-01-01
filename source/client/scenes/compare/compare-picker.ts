@@ -21,9 +21,7 @@ export function openPicker({ onChoose, onClose, otherId }: Picker): void {
   picker.innerHTML = pickerHtml(groups);
   picker.hidden = false;
   const search = elementOf('compare-search', HTMLInputElement);
-  search.addEventListener('input', () => {
-    showMatches(documents, search.value);
-  });
+  search.addEventListener('input', () => showMatches(documents, search.value));
   state.answer = (event): void => {
     const id = closestElement(event, '[data-document]')?.dataset.document;
     if (closestElement(event, '[data-picker-back]') != null) {

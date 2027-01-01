@@ -47,10 +47,10 @@ export function writePerson(writer: BookWriter, rootId: string, person: Person):
   const lines = ancestorLines(rootId, id);
   const [line] = lines;
   const number = line == null ? '' : bookNumberText(line.number);
-  const kinship = [kinshipText(rootId, id), bookYears(person) ?? '', number].filter(
+  const kinshipTexts = [kinshipText(rootId, id), bookYears(person) ?? '', number].filter(
     (text) => text.length > 0,
   );
-  writer.write(kinship.join(', '), textStyles.caption, place);
+  writer.write(kinshipTexts.join(', '), textStyles.caption, place);
   if (lines.length > 1) {
     writer.write(
       bookRepeatedText(lines.map(({ number: ofLine }) => ofLine)),

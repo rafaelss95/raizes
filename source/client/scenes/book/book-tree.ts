@@ -50,8 +50,8 @@ export function writeBookFan(writer: BookWriter, rootId: string): number {
       writeSector(writer, sector, shape);
     }
   }
-  const { center, radius } = shape;
-  const [coreRadius = 0] = radius;
+  const { center, radii } = shape;
+  const [coreRadius = 0] = radii;
   writer.path(sectorPath(shape, { end: 0, inner: 0, outer: coreRadius, start: -Math.PI }), {
     fill: bookColors.ink,
   });
@@ -228,8 +228,8 @@ function writeLimb(writer: BookWriter, place: TreePlace): void {
 
 function writeSector(writer: BookWriter, sector: FanSector, shape: FanShape): void {
   const { endAngle, id, middleAngle, ring, startAngle, x, y } = sector;
-  const inner = shape.radius[ring - 1] ?? 0;
-  const outer = shape.radius[ring] ?? 0;
+  const inner = shape.radii[ring - 1] ?? 0;
+  const outer = shape.radii[ring] ?? 0;
   const person = isShown(id) ? findPerson(id) : null;
   const opacity = person == null ? 0.08 : ringOpacity(ring);
   writer.path(sectorPath(shape, { end: endAngle, inner, outer, start: startAngle }), {

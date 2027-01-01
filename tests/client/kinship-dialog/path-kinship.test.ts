@@ -11,9 +11,8 @@ beforeEach(() => {
   setFamily(cousinsWith({}));
 });
 
-test('tells when an ancestor is of both', () => {
-  expect(pathKinship('elder', partners)).toMatch(/^avô.* dos dois$/u);
-});
+test('tells when an ancestor is of both', () =>
+  expect(pathKinship('elder', partners)).toMatch(/^avô.* dos dois$/u));
 
 test('tells whose parent each one on the way is', () => {
   expect(pathKinship('first-brother', partners)).toMatch(/^pai.* de Ana$/u);
@@ -21,10 +20,8 @@ test('tells whose parent each one on the way is', () => {
   expect(pathKinship('first-brother', partners)).toMatch(/^seu pai/u);
 });
 
-test('tells the nearest kinship when the two are of different generations', () => {
-  expect(pathKinship('elder', ['first-brother', 'mother'])).toMatch(/^pai/u);
-});
+test('tells the nearest kinship when the two are of different generations', () =>
+  expect(pathKinship('elder', ['first-brother', 'mother'])).toMatch(/^pai/u));
 
-test('tells nothing about who is not an ancestor', () => {
-  expect(pathKinship('child', partners)).toBeNull();
-});
+test('tells nothing about who is not an ancestor', () =>
+  expect(pathKinship('child', partners)).toBeNull());

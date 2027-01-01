@@ -76,18 +76,18 @@ function turnToward(
   outward: Map<string, OutwardMember>,
 ): void {
   const lines = [lineTo(rootId, first), lineTo(rootId, again)] as const;
-  const [firstLine, secondLine] = lines;
-  const fork = firstLine.findIndex((id, index) => id !== secondLine[index]);
-  const forkId = firstLine[fork - 1];
-  const forkMember = firstLine[fork];
+  const [firstIds, secondIds] = lines;
+  const fork = firstIds.findIndex((id, index) => id !== secondIds[index]);
+  const forkId = firstIds[fork - 1];
+  const forkMember = firstIds[fork];
   if (forkId == null || forkMember == null) {
     return;
   }
   const isFirstLeft = orderedParents(forkId, outward.get(forkId)).indexOf(forkMember) === 0;
-  for (const [index, line] of lines.entries()) {
+  for (const [index, lineIds] of lines.entries()) {
     const isLast = (index === 0) === isFirstLeft;
-    for (const [step, id] of line.slice(fork, -1).entries()) {
-      const member = line[fork + step + 1];
+    for (const [step, id] of lineIds.slice(fork, -1).entries()) {
+      const member = lineIds[fork + step + 1];
       if (member != null && !outward.has(id)) {
         outward.set(id, { id: member, isLast });
       }

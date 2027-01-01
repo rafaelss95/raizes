@@ -64,7 +64,7 @@ export function routeText({
   personId,
   place,
 }: SearchRoute): RouteText {
-  const where = [
+  const placeTexts = [
     isGuessed ? guessedPlaceText(place) : place,
     officeTexts[office],
     period == null ? '' : periodText(period, isExact(period)),
@@ -73,7 +73,7 @@ export function routeText({
     collections: collectionsAt(place),
     reason: recordReasons[kind],
     title: recordText(kind, office, personOf(personId).name),
-    where: where.join(', '),
+    where: placeTexts.join(', '),
   };
 }
 

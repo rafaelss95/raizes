@@ -21,6 +21,4 @@ test('says when the year was not told', () => {
 test.each([
   [1, 'faz 1 ano'],
   [ADULT_AGE, 'faz 30 anos'],
-])('agrees with the age of %i', (age, text) => {
-  expect(turningAgeText(age)).toBe(text);
-});
+])('agrees with the age of %i', (age, text) => expect(turningAgeText(age)).toBe(text));

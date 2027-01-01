@@ -73,19 +73,15 @@ function listenToButton(button: HTMLElement): void {
       showTooltip(button);
     }
   });
-  button.addEventListener('mouseleave', () => {
+  button.addEventListener('mouseleave', () =>
     hiding.restart(() => {
       if (!tooltip.matches(':hover')) {
         hideUnpinned(button);
       }
-    }, HIDE_DELAY_IN_MILLISECONDS);
-  });
-  button.addEventListener('focus', () => {
-    showTooltip(button);
-  });
-  button.addEventListener('blur', () => {
-    hideUnpinned(button);
-  });
+    }, HIDE_DELAY_IN_MILLISECONDS),
+  );
+  button.addEventListener('focus', () => showTooltip(button));
+  button.addEventListener('blur', () => hideUnpinned(button));
 }
 
 function placeOpenTooltip(): void {

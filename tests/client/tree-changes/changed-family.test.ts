@@ -30,9 +30,8 @@ function grandfatherAfter(
   return changedFamily(family, entries).people.find(({ id }) => id === 'grandfather');
 }
 
-test('keeps the built family when nothing changed', () => {
-  expect(changedFamily(sampleFamily, [])).toBe(sampleFamily);
-});
+test('keeps the built family when nothing changed', () =>
+  expect(changedFamily(sampleFamily, [])).toBe(sampleFamily));
 
 test('writes a new fact on the person and tells the family', () => {
   const entries = [entryOf(1, birthEdit, { authorId: 'child' })];

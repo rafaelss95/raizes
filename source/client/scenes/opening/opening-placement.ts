@@ -44,11 +44,11 @@ export function shortName(id: string): string {
 }
 
 function attached(
-  branch: ReadonlyArray<PlacedPerson>,
+  branchPeople: ReadonlyArray<PlacedPerson>,
   offset: number,
   shift: number,
 ): ReadonlyArray<PlacedPerson> {
-  return branch.map((person) => ({
+  return branchPeople.map((person) => ({
     ...person,
     childIndex: person.childIndex == null ? 0 : person.childIndex + offset,
     x: person.x + shift,

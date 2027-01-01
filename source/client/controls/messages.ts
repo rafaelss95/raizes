@@ -51,9 +51,7 @@ export function showToast(text: string): void {
   const toast = elementOf('toast', HTMLElement);
   toast.textContent = text;
   toast.hidden = false;
-  requestAnimationFrame(() => {
-    toast.classList.add(VISIBLE_CLASS);
-  });
+  requestAnimationFrame(() => toast.classList.add(VISIBLE_CLASS));
   toastCountdown.restart(hideToast, TOAST_TIME_IN_MILLISECONDS);
 }
 

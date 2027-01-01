@@ -69,9 +69,9 @@ export function traceCircle({ context }: CanvasBrush, { radius, x, y }: Circle):
 }
 
 export function traceRoundedLine({ context }: CanvasBrush, points: ReadonlyArray<Point>): void {
-  const wayBack = points.slice(1, -1).toReversed();
+  const returnPoints = points.slice(1, -1).toReversed();
   Object.assign(context, { lineJoin: 'round' });
-  for (const [index, { x, y }] of [points, wayBack].flat().entries()) {
+  for (const [index, { x, y }] of [points, returnPoints].flat().entries()) {
     if (index === 0) {
       context.moveTo(x, y);
     } else {

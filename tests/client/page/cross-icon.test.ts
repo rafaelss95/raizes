@@ -9,10 +9,8 @@ test('draws the cross and keeps the text safe', () => {
   expect(html).toContain('Sem data &lt;b&gt;');
 });
 
-test('leaves other texts as they are', () => {
-  expect(withCrossIcon(cardCopy.full.withoutDate)).toBe(cardCopy.full.withoutDate);
-});
+test('leaves other texts as they are', () =>
+  expect(withCrossIcon(cardCopy.full.withoutDate)).toBe(cardCopy.full.withoutDate));
 
-test('keeps the cross in the drawn text of the fan, with a font that aligns it', () => {
-  expect(withSerifCross(cardCopy.cross)).toContain(`serif">${cardCopy.cross}</tspan>`);
-});
+test('keeps the cross in the drawn text of the fan, with a font that aligns it', () =>
+  expect(withSerifCross(cardCopy.cross)).toContain(`serif">${cardCopy.cross}</tspan>`));

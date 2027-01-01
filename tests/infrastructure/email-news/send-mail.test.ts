@@ -18,9 +18,7 @@ const message: MailMessage = {
   text: 'Árvore',
 };
 
-beforeEach(() => {
-  restartMailServer();
-});
+beforeEach(() => restartMailServer());
 
 test('signs in without the spaces of the password and sends one letter', async () => {
   await sendMail(message, 'abcd efgh');

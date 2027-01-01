@@ -9,7 +9,7 @@ const NEWS_AGE_IN_MILLISECONDS = 2_592_000_000;
 
 export function digestFor(
   { administrator, email, hears, personId }: FamilyMember,
-  { suggestions, tree }: FamilyNews,
+  { suggestions, treeItems }: FamilyNews,
   knownIds: ReadonlySet<string>,
 ): Digest {
   const isOwn = ({ authorEmail, authorId }: TreeNews): boolean =>
@@ -18,12 +18,12 @@ export function digestFor(
     isRecent(createdAt) && !knownIds.has(id);
   return {
     suggestions: notificationsFor(suggestions, email, administrator).filter((news) => isNews(news)),
-    tree: tree.filter((news) => isNews(news) && hears(news) && !isOwn(news)),
+    treeItems: treeItems.filter((news) => isNews(news) && hears(news) && !isOwn(news)),
   };
 }
 
-export function digestIds({ suggestions, tree }: Digest): ReadonlyArray<string> {
-  return [suggestions, tree].flat().map(({ id }) => id);
+export function digestIds({ suggestions, treeItems }: Digest): ReadonlyArray<string> {
+  return [suggestions, treeItems].flat().map(({ id }) => id);
 }
 
 function isRecent(createdAt: string): boolean {
@@ -33,7 +33,7 @@ function isRecent(createdAt: string): boolean {
 
 export type Digest = {
   suggestions: ReadonlyArray<StoredNotification>;
-  tree: ReadonlyArray<TreeNews>;
+  treeItems: ReadonlyArray<TreeNews>;
 };
 
 type NewsMoment = { createdAt: string; id: string };

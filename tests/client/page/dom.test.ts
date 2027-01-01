@@ -9,9 +9,7 @@ import {
 import { MissingElementError } from '#source/errors/missing-element-error';
 import { controlOf, showControlsPage } from '#tests/client/controls/fakes/controls-page';
 
-beforeEach(() => {
-  showControlsPage({ isPhone: true });
-});
+beforeEach(() => showControlsPage({ isPhone: true }));
 
 test('finds an element of the right kind', () => {
   expect(elementOf('search', HTMLInputElement)).toBe(controlOf('search'));
@@ -19,11 +17,10 @@ test('finds an element of the right kind', () => {
   expect(() => elementOf('absent', HTMLElement)).toThrow(MissingElementError);
 });
 
-test('escapes every character that HTML reads as code', () => {
+test('escapes every character that HTML reads as code', () =>
   expect(escapedHtml(`<a title="b">'c' & d`)).toBe(
     '&lt;a title=&quot;b&quot;&gt;&#39;c&#39; &amp; d',
-  );
-});
+  ));
 
 test('reads the look of the screen', () => {
   expect(isPhone()).toBe(true);

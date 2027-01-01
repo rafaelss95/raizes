@@ -69,7 +69,7 @@ function groundRootHtml(
   );
   const rootlets = [0.5, 0.74].map((progress, index) => {
     const { x, y } = points[Math.round(progress * 18)] ?? end;
-    const curve = bezierPoints(
+    const curvePoints = bezierPoints(
       [
         { x, y },
         { x: x + side * 8 * scale, y: y + 8 * scale },
@@ -78,7 +78,7 @@ function groundRootHtml(
       ],
       8,
     );
-    return `<path d="${ribbonPath(curve, 2.6 * scale, 0.6)}"/>`;
+    return `<path d="${ribbonPath(curvePoints, 2.6 * scale, 0.6)}"/>`;
   });
   return `<path d="${ribbonPath(points, thickness * scale, 0.8)}"/>${rootlets.join('')}`;
 }

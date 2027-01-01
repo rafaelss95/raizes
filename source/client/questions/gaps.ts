@@ -53,10 +53,10 @@ function marriageGap(person: Person): ReadonlyArray<Gap> {
   const gaps = weddings.map(({ marriage, marriageProof }) =>
     dateGap(GapKind.MARRIAGE, { card: '', proof: marriageProof, text: marriage }),
   );
-  if (gaps.some((gap) => gap.length === 0)) {
+  if (gaps.some((gapParts) => gapParts.length === 0)) {
     return [];
   }
-  return gaps.find((gap) => gap.some(({ isUnproven }) => isUnproven)) ?? gaps.at(0) ?? [];
+  return gaps.find((gapParts) => gapParts.some(({ isUnproven }) => isUnproven)) ?? gaps.at(0) ?? [];
 }
 
 function parentsGap(person: Person): ReadonlyArray<Gap> {

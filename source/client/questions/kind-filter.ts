@@ -14,9 +14,8 @@ export function kindFilter(
 ): FilterPanel {
   return new FilterPanel('question-kinds', () => [
     {
-      choose: (choices): void => {
-        change(choices == null ? null : choicesIn(choices, listedSections()));
-      },
+      choose: (choices): void =>
+        change(choices == null ? null : choicesIn(choices, listedSections())),
       chosen: current,
       hasSearch: false,
       label: questionsTexts.kindLabel,

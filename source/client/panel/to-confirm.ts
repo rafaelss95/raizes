@@ -129,12 +129,12 @@ export function toConfirmOf(person: Person): ReadonlyArray<ItemToConfirm> {
     hasMarriedName(person) ? toConfirmTexts.maidenName : [],
     gaps.flatMap(({ fact, isUnproven }) => (isUnproven ? [] : [missingDateName(person, fact)])),
   ].flat();
-  const unproven = gaps.flatMap(({ fact, isUnproven }) =>
+  const unprovenTexts = gaps.flatMap(({ fact, isUnproven }) =>
     isUnproven ? [toConfirmTexts.fact[fact]] : [],
   );
   return [
     missing.map((name) => itemOf(GapStatus.MISSING, name)),
-    unproven.map((name) => itemOf(GapStatus.UNPROVEN, name)),
+    unprovenTexts.map((name) => itemOf(GapStatus.UNPROVEN, name)),
     likelyItems(person),
   ].flat();
 }

@@ -99,8 +99,10 @@ function relativesOf(id: string): ReadonlyArray<Relative> {
 }
 
 function siblingIds(id: string): ReadonlyArray<string> {
-  const listing = family().people.filter(({ siblings }) => siblings?.includes(id) === true);
-  return [...new Set([listing.map((person) => person.id), siblingsWithoutParents(id)].flat())];
+  const listingPeople = family().people.filter(({ siblings }) => siblings?.includes(id) === true);
+  return [
+    ...new Set([listingPeople.map((person) => person.id), siblingsWithoutParents(id)].flat()),
+  ];
 }
 
 function siblingLevels(oneId: string, otherId: string): ReadonlyArray<LinkLevel> {

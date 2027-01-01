@@ -28,9 +28,7 @@ async function openCalendar(userAgent: string, share?: Navigator['share']): Prom
     ),
   );
   controlOf('dates-calendar').fire('click');
-  await vi.waitFor(() => {
-    expect(controlOf('calendar-memories').disabled).toBe(false);
-  });
+  await vi.waitFor(() => expect(controlOf('calendar-memories').disabled).toBe(false));
   return page;
 }
 
@@ -39,9 +37,7 @@ async function chooseMemories(isOn: boolean): Promise<void> {
   Object.assign(choice, { checked: isOn });
   choice.fire('change');
   expect(choice.disabled).toBe(true);
-  await vi.waitFor(() => {
-    expect(choice.disabled).toBe(false);
-  });
+  await vi.waitFor(() => expect(choice.disabled).toBe(false));
 }
 
 function hasMemories(): unknown {
@@ -79,9 +75,9 @@ test('copies the address of the page when the phone cannot share it', async () =
     Promise.reject(new TypeError('The share was refused.')),
   );
   controlLike({ data: { calendarSend: anyValue } }).fire('click');
-  await vi.waitFor(() => {
-    expect(refused.copyText).toHaveBeenCalledExactlyOnceWith(`${SITE}/?calendar`);
-  });
+  await vi.waitFor(() =>
+    expect(refused.copyText).toHaveBeenCalledExactlyOnceWith(`${SITE}/?calendar`),
+  );
 });
 
 test('offers the calendars of the computer and the link', async () => {
@@ -113,15 +109,13 @@ test('says that the link did not come, and tries again', async () => {
   page.request.mockRejectedValue(new TypeError('The network is down.'));
   controlOf('dates-calendar').fire('click');
   expect(controlOf('calendar-body').textContent).toContain(calendarTexts.loading);
-  await vi.waitFor(() => {
-    expect(controlsLike({ data: { calendarRetry: anyValue } })).toHaveLength(1);
-  });
+  await vi.waitFor(() =>
+    expect(controlsLike({ data: { calendarRetry: anyValue } })).toHaveLength(1),
+  );
   expect(controlOf('calendar-memories').disabled).toBe(true);
   page.request.mockResolvedValue(Response.json({ hasMemories: false, path: PATH }));
   controlLike({ data: { calendarRetry: anyValue } }).fire('click');
-  await vi.waitFor(() => {
-    expect(controlOf('calendar-memories').disabled).toBe(false);
-  });
+  await vi.waitFor(() => expect(controlOf('calendar-memories').disabled).toBe(false));
 });
 
 test('gives a guest no calendar', () => {

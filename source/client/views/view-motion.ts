@@ -134,9 +134,7 @@ function enterFamily(isFlying: boolean): void {
 function enterPortrait(): Element | null {
   const portrait = readingPane().querySelector('.portrait');
   portrait?.classList.add('entering');
-  setTimeout(() => {
-    portrait?.classList.remove('entering');
-  }, ENTRANCE_MILLISECONDS);
+  setTimeout(() => portrait?.classList.remove('entering'), ENTRANCE_MILLISECONDS);
   return portrait;
 }
 

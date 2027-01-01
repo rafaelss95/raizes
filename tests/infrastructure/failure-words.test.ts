@@ -15,9 +15,9 @@ test.each([
   ['KV PUT failed: 429 Too Many Requests for Rosa', 'KV PUT failed: 429'],
   ['Unexpected token \'R\', "Rosa was b"... is not valid JSON', ''],
   ['The person Rosa is missing', ''],
-])('keeps only the known words of "%s"', (message, kept) => {
-  expect(failureWords(failureWith(message)).message).toBe(kept);
-});
+])('keeps only the known words of "%s"', (message, kept) =>
+  expect(failureWords(failureWith(message)).message).toBe(kept),
+);
 
 test('keeps the first places of the code, without the address of the page', () => {
   const stack = [

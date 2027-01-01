@@ -187,7 +187,7 @@ function filledPage(
   if (family == null) {
     return placeholderPage();
   }
-  const markup = readdirSync(MARKUP_FOLDER).map((file): readonly [string, string] => [
+  const markupEntries = readdirSync(MARKUP_FOLDER).map((file): readonly [string, string] => [
     basename(file, extname(file)),
     readFileSync(join(MARKUP_FOLDER, file), 'utf8'),
   ]);
@@ -195,7 +195,7 @@ function filledPage(
   return {
     html: pageHtml(
       readFileSync(PAGE, 'utf8'),
-      new Map(markup),
+      new Map(markupEntries),
       filename === GUEST_PAGE ? guestFamily(family) : memberFamily(family),
     )
       .replace(HOME_ICON_PATH, `data:image/png;base64,${homeIcon}`)

@@ -11,9 +11,7 @@ import { FakeAnimation } from '#tests/client/scenes/fakes/fake-animation';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { pageElement, passTime, showFakePage } from '#tests/client/scenes/fakes/fake-page';
 
-beforeEach(() => {
-  showFakePage();
-});
+beforeEach(() => showFakePage());
 
 test('ends a fade once and forgets an interrupted one', async () => {
   const viewer = elementOf('journey', HTMLElement);
@@ -44,6 +42,5 @@ test('returns the focus only to an element still on the page', () => {
   expect(FakeElement.focused).toBe(pageElement('journey'));
 });
 
-test('finds nothing around an event without an element', () => {
-  expect(closestElement(new Event('click'), '[data-place]')).toBeNull();
-});
+test('finds nothing around an event without an element', () =>
+  expect(closestElement(new Event('click'), '[data-place]')).toBeNull());

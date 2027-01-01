@@ -55,12 +55,8 @@ export class TextTools {
   readonly #reader: DocumentReader;
   readonly #text: HTMLElement;
   readonly #voice = new ReadingVoice({
-    onChange: (): void => {
-      this.#follow();
-    },
-    onWord: (): void => {
-      this.#guideReader();
-    },
+    onChange: (): void => this.#follow(),
+    onWord: (): void => this.#guideReader(),
   });
 
   constructor(text: HTMLElement, reader: DocumentReader) {

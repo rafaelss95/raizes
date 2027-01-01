@@ -38,11 +38,11 @@ beforeEach(() => {
 test('fits the direct line inside the area', () => {
   const { frame, layout } = framedSample();
   const left = layout.placedPeople.map((placed) => frame.x + placed.x * frame.scale);
-  const top = layout.placedPeople.map((placed) => frame.y + placed.y * frame.scale);
+  const tops = layout.placedPeople.map((placed) => frame.y + placed.y * frame.scale);
   expect(Math.min(...left)).toBeGreaterThan(0);
   expect(Math.max(...left)).toBeLessThan(area.width);
-  expect(Math.min(...top)).toBeGreaterThan(0);
-  expect(Math.max(...top)).toBeLessThan(area.height);
+  expect(Math.min(...tops)).toBeGreaterThan(0);
+  expect(Math.max(...tops)).toBeLessThan(area.height);
 });
 
 test('leaves the view still when the new people are already on the screen', () => {

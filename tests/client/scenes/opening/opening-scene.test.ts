@@ -66,7 +66,7 @@ test('builds the tree generation by generation', () => {
   const scene = buildOpeningScene('child', stage);
   expect(scene.depth).toBe(2);
   expect(scene.boxes).toHaveLength(3);
-  expect(scene.nodes.filter(({ limb }) => limb.length > 0)).toHaveLength(4);
+  expect(scene.nodes.filter(({ limbPoints }) => limbPoints.length > 0)).toHaveLength(4);
   expect(scene.leaves.length).toBeGreaterThan(100);
   expect(scene.arrival).toBeGreaterThan(scene.light);
   expect(buildOpeningScene('child', stage)).toStrictEqual(scene);

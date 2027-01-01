@@ -7,9 +7,7 @@ import { controlsLike, showControlsPage } from '#tests/client/controls/fakes/con
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { roleAs } from '#tests/support/access-role';
 
-beforeEach(() => {
-  showControlsPage();
-});
+beforeEach(() => showControlsPage());
 
 test('marks nothing for someone who does not manage the site', () => {
   setAccessRole(roleAs(AccessProfile.FAMILY));

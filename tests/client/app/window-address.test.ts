@@ -7,9 +7,7 @@ function openIn(search: string): ReadonlyArray<string> {
   return [...windowsIn(new URLSearchParams(search))].map(([name, value]) => `${name}:${value}`);
 }
 
-beforeEach(() => {
-  setFamily(sceneFamily);
-});
+beforeEach(() => setFamily(sceneFamily));
 
 test.each([
   ['?archive', 'archive:'],
@@ -50,9 +48,7 @@ test.each([
   ['?people', 'people:'],
   ['?people=lago,living', 'people:lago,living'],
   ['?photo=aunt', 'photo:aunt'],
-])('reads the window of %s', (search, opened) => {
-  expect(openIn(search)).toStrictEqual([opened]);
-});
+])('reads the window of %s', (search, opened) => expect(openIn(search)).toStrictEqual([opened]));
 
 test.each([
   '?access',
@@ -106,6 +102,4 @@ test.each([
   '?dialog=documents',
   '?Documents',
   '?=documents',
-])('opens nothing for %s', (search) => {
-  expect(openIn(search)).toStrictEqual([]);
-});
+])('opens nothing for %s', (search) => expect(openIn(search)).toStrictEqual([]));

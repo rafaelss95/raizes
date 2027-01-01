@@ -18,13 +18,13 @@ export function transcribedPhrases(
   startLine = 0,
 ): ReadonlyArray<LinePhrase> {
   const phrases: LinePhrase[] = [];
-  const everyLine = passages.flatMap(({ lines }) => lines).slice(startLine);
+  const spokenLines = passages.flatMap(({ lines }) => lines).slice(startLine);
   let lineCount = 0;
   let text = '';
-  for (const [index, line] of everyLine.entries()) {
+  for (const [index, line] of spokenLines.entries()) {
     lineCount += 1;
-    text += spokenLine(line, everyLine[index + 1]);
-    const isLast = index === everyLine.length - 1;
+    text += spokenLine(line, spokenLines[index + 1]);
+    const isLast = index === spokenLines.length - 1;
     if (isLast || isPhraseEnd(line) || lineCount === LONGEST_PHRASE_IN_LINES) {
       phrases.push({
         firstLine: startLine + index + 1 - lineCount,

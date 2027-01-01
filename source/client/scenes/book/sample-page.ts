@@ -78,9 +78,7 @@ export class SamplePage implements BookSurface {
   }
 
   path(data: string, look: ShapeLook): void {
-    this.#strokes.push((context) => {
-      drawPath(context, new Path2D(data), look);
-    });
+    this.#strokes.push((context) => drawPath(context, new Path2D(data), look));
   }
 
   photo(file: string, area: ImageArea, writeMissing: () => void): Promise<boolean> {

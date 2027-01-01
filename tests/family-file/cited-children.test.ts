@@ -17,7 +17,7 @@ function child(id: string, name: string): CitedPerson {
 const parents = [householdHead(), householdWife()];
 
 test('counts each child once, by the names in the documents and in the tree', () => {
-  const baptism = [
+  const baptismPeople = [
     citedPerson('9', { name: 'Davi Lago', role: DocumentRole.BAPTIZED }),
     { ...householdHead(), of: '9', role: DocumentRole.FATHER },
     { ...householdWife(), of: '9', role: DocumentRole.MOTHER },
@@ -30,7 +30,7 @@ test('counts each child once, by the names in the documents and in the tree', ()
       child('5', 'Bruno'),
     ]),
     householdList('1802', [...parents, child('3', 'Rosa')]),
-    householdList('1804', baptism),
+    householdList('1804', baptismPeople),
     householdList('1950', [...parents, child('3', 'Elisa')]),
   ];
   expect(childrenDiscoveries(householdOf(documents))).toMatchObject([
@@ -43,8 +43,7 @@ test('counts each child once, by the names in the documents and in the tree', ()
   ]);
 });
 
-test('counts by the tree when no document cites the children', () => {
+test('counts by the tree when no document cites the children', () =>
   expect(childrenDiscoveries(householdOf([]))).toMatchObject([
     { documentIds: [], text: '', title: 'Abel Lago e Alba Vale, 1 filho' },
-  ]);
-});
+  ]));

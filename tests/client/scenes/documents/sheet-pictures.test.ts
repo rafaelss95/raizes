@@ -100,8 +100,6 @@ test('frees every size of a picture', async () => {
   expect(pictureFor([], SMALL_IN_PIXELS)).toBeNull();
   const loading = loadedPicture(FILE);
   answer([]);
-  const picture = await loading;
-  expect(() => {
-    releasePicture(picture);
-  }).not.toThrow();
+  const pictures = await loading;
+  expect(() => releasePicture(pictures)).not.toThrow();
 });

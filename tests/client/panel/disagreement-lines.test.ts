@@ -36,10 +36,8 @@ test('offers the two papers that disagree', () => {
   expect(lines).toContain('70 anos em 18/11/1927');
 });
 
-test('tells nothing of a locked paper', () => {
-  expect(linesWith([young, { ...old, access: DocumentAccess.LOCKED }])).toBe('');
-});
+test('tells nothing of a locked paper', () =>
+  expect(linesWith([young, { ...old, access: DocumentAccess.LOCKED }])).toBe(''));
 
-test('has no line when the papers agree', () => {
-  expect(linesWith([young, recordedDocument('same')])).toBe('');
-});
+test('has no line when the papers agree', () =>
+  expect(linesWith([young, recordedDocument('same')])).toBe(''));

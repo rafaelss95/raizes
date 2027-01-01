@@ -52,9 +52,9 @@ export class LeafLayer {
       const tone = look.tones[(leaf.index * (depth + 3)) % look.tones.length] ?? '';
       return { from: 0.42 + 0.54 * order, leaf, tone };
     });
-    this.#sprouts = new Sprouts(items, LEAF_SECONDS, (item) => {
-      drawLeaf(this.sheet.context, item, look.size);
-    });
+    this.#sprouts = new Sprouts(items, LEAF_SECONDS, (item) =>
+      drawLeaf(this.sheet.context, item, look.size),
+    );
   }
 
   advance(growth: number, elapsed: number): void {

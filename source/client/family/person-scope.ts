@@ -17,8 +17,8 @@ export function managedBranches({ branches, personId }: BranchManager): Readonly
 }
 
 function firstBranches(circles: ReadonlyArray<ReadonlyArray<string>>): ReadonlyArray<string> {
-  for (const circle of circles) {
-    const branches = new Set(circle.flatMap((id) => branchesOf(id) ?? []));
+  for (const circleIds of circles) {
+    const branches = new Set(circleIds.flatMap((id) => branchesOf(id) ?? []));
     if (branches.size > 0) {
       return [...branches];
     }

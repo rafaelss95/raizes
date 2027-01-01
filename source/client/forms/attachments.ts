@@ -33,9 +33,7 @@ export function clearSentAttachments(): void {
 
 export function startAttachments(): void {
   const field = elementOf('suggestion-files', HTMLInputElement);
-  elementOf('suggestion-attach', HTMLElement).addEventListener('click', () => {
-    field.click();
-  });
+  elementOf('suggestion-attach', HTMLElement).addEventListener('click', () => field.click());
   field.addEventListener('change', () => {
     addFiles([...(field.files ?? [])]);
     field.value = '';
@@ -73,9 +71,7 @@ function addFile(file: File): void {
   if (photoAddress != null) {
     showPhoto(row, photoAddress);
   }
-  row.querySelector('button')?.addEventListener('click', () => {
-    removeAttachment(attachment);
-  });
+  row.querySelector('button')?.addEventListener('click', () => removeAttachment(attachment));
   attached.files = [...attached.files, attachment];
   elementOf('suggestion-attachments', HTMLElement).append(row);
   if (!isMotionReduced()) {
@@ -159,9 +155,7 @@ function showPhoto(row: HTMLElement, photoAddress: string): void {
   const photo = new Image();
   photo.alt = '';
   photo.className = 'thumbnail-photo';
-  photo.addEventListener('load', () => {
-    row.querySelector('.thumbnail')?.replaceChildren(photo);
-  });
+  photo.addEventListener('load', () => row.querySelector('.thumbnail')?.replaceChildren(photo));
   photo.src = photoAddress;
 }
 

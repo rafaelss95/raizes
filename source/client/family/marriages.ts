@@ -49,7 +49,9 @@ export function marriagesOf(person: Person): ReadonlyArray<Marriage> {
     told.has(partnerId) ? [] : [partnerMarriage(person, partnerId)],
   );
   const all = [own, toldByPartner].flat();
-  return hasClosedMarriages || all.length < LEAST_COUNT || isClosedToGuest([id, ...partners])
+  const isToldElsewhere =
+    all.length < LEAST_COUNT && all.every(({ partnerId }) => partnerId != null);
+  return hasClosedMarriages || isToldElsewhere || isClosedToGuest([id, ...partners])
     ? []
     : withLabels(inOrder(all));
 }
@@ -183,11 +185,13 @@ function outsideMarriage(relationship: RelationshipOutsideTree): UnlabeledMarria
 }
 
 function withLabels(marriages: ReadonlyArray<UnlabeledMarriage>): ReadonlyArray<Marriage> {
+  const isSingle = marriages.length < LEAST_COUNT;
   let order = 0;
   return marriages.map((marriage) => {
     const { isUnion, proof, year } = marriage;
     order += isUnion ? 0 : 1;
-    const name = isUnion ? marriageListTexts.union : marriageListTexts.order(order);
+    const numbered = isSingle ? panelCopy.marriage : marriageListTexts.order(order);
+    const name = isUnion ? marriageListTexts.union : numbered;
     return Object.assign(structuredClone(marriage), {
       label: withYear(name, year, proof === Proof.PROBABLE),
     });

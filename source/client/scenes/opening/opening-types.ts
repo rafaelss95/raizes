@@ -23,7 +23,7 @@ export type OpeningNode = {
   id: string;
   initials: string;
   level: number;
-  limb: ReadonlyArray<Point>;
+  limbPoints: ReadonlyArray<Point>;
   side: SceneSide;
   startWidth: number;
   x: number;
@@ -39,7 +39,7 @@ export type OpeningScene = {
   leaves: ReadonlyArray<OpeningLeaf>;
   light: number;
   nodes: ReadonlyArray<OpeningNode>;
-  pollen: ReadonlyArray<Pollen>;
+  pollenGrains: ReadonlyArray<Pollen>;
 };
 
 export type OpeningStage = {

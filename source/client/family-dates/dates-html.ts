@@ -90,11 +90,11 @@ function memoryHtml(memory: Memory): string {
   });
 }
 
-function nextHtml({ date, key, name, note, personId, timeUntil, trust }: DateRow): string {
+function nextHtml({ date, key, name, note, personId, timeTexts, trust }: DateRow): string {
   return cardHtml({
     detail: note,
     key,
-    lead: upcomingDayText(date.getDate(), date.getMonth() + 1, timeUntil.join(' ')),
+    lead: upcomingDayText(date.getDate(), date.getMonth() + 1, timeTexts.join(' ')),
     personId,
     title: name,
     trust,

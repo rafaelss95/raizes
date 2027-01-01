@@ -17,9 +17,9 @@ export class OutlineLayer {
       const luck = (leaf.index * GOLDEN_TURN) % 1;
       return { from: 0.07 + 0.52 * clamp(leaf.order * 0.95 + luck * 0.06), leaf };
     });
-    this.#sprouts = new Sprouts(items, OUTLINE_SECONDS, ({ leaf }) => {
-      drawOutline(this.sheet.context, leaf, 1);
-    });
+    this.#sprouts = new Sprouts(items, OUTLINE_SECONDS, ({ leaf }) =>
+      drawOutline(this.sheet.context, leaf, 1),
+    );
   }
 
   advance(growth: number, elapsed: number): void {

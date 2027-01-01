@@ -55,9 +55,9 @@ test.each([
   ['', 'n. 01/02/1930', '1/2/1930 '],
   ['', '~01/02/1930', '0/0/1930 '],
   ['desconhecida', '', 'none'],
-])('reads the date %s %s', (text, card, expected) => {
-  expect(writtenFact(readFactDate(text, card))).toBe(expected);
-});
+])('reads the date %s %s', (text, card, expected) =>
+  expect(writtenFact(readFactDate(text, card))).toBe(expected),
+);
 
 test('puts the facts in order, with the marriage only once', () => {
   const facts = collectFacts().map(({ kind, year }) => `${year} ${kind}`);
@@ -129,9 +129,9 @@ test.each([
   ['05:00', false],
   ['17:59', false],
   ['18:00', true],
-])('at %s the night is %s', (hour, expected) => {
-  expect(isNight(new Date(`2026-01-01T${hour}`))).toBe(expected);
-});
+])('at %s the night is %s', (hour, expected) =>
+  expect(isNight(new Date(`2026-01-01T${hour}`))).toBe(expected),
+);
 
 test('opens the line of the family and grows its tree', () => {
   openTimeline(WIDE_WIDTH_IN_PIXELS);

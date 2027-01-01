@@ -175,8 +175,8 @@ async function weekNews(
   suggestions: ReadonlyArray<StoredSuggestion>,
 ): Promise<WeekNews | null> {
   try {
-    const tree = await treeNews(environment);
-    const summary = await weekSummary(environment, { suggestions, tree });
+    const treeItems = await treeNews(environment);
+    const summary = await weekSummary(environment, { suggestions, treeItems });
     const { id, week } = summary;
     return isEmptySummary(summary) ? null : { createdAt: week.end.toISOString(), id };
   } catch (error) {

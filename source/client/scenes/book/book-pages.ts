@@ -94,9 +94,7 @@ export async function sampledBook(
   const book = await writtenBook(press, {
     choice,
     rootId,
-    showPages: (written) => {
-      showPages(sampleOf(written, press.pages));
-    },
+    showPages: (written) => showPages(sampleOf(written, press.pages)),
     showProgress: rest,
   });
   return sampleOf(book, press.pages);
@@ -137,9 +135,7 @@ async function writtenBook(
     documentPages: new Map(),
     missingSheets,
     rootId,
-    showPages: () => {
-      showPages(book);
-    },
+    showPages: () => showPages(book),
     starts,
     writer,
   };

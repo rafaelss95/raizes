@@ -40,9 +40,9 @@ test.each([
   ['mother', 'grandfather', 'Ex-sogro'],
   ['stepmother', 'child', 'Enteada'],
   ['half', 'aunt', 'Irmã da ex-cônjuge do pai'],
-])('names the kinship from %s to %s', (rootId, id, label) => {
-  expect(kinshipLabel(rootId, id)).toBe(label);
-});
+])('names the kinship from %s to %s', (rootId, id, label) =>
+  expect(kinshipLabel(rootId, id)).toBe(label),
+);
 
 test('names who makes the bridge in a kinship by marriage', () => {
   expect(kinshipWithName('child', 'companion')).toBe('Companheiro da tia Eva');
@@ -104,9 +104,7 @@ test.each([
   ['Ana (Aninha)', 'A'],
   ['𠮷 Lago', '𠮷L'],
   ['', ''],
-])('takes the initials of "%s"', (name, expected) => {
-  expect(initials(name)).toBe(expected);
-});
+])('takes the initials of "%s"', (name, expected) => expect(initials(name)).toBe(expected));
 
 test.each([
   ['Caio Uchoa', 'C'],
@@ -114,9 +112,9 @@ test.each([
   ['Caio Lago Uchoa', 'CL'],
   ['Caio Lago de Úrsula', 'CL'],
   ['Sara dos Santos', 'SD'],
-])('avoids an awkward pair of letters in "%s"', (name, expected) => {
-  expect(initials(name)).toBe(expected);
-});
+])('avoids an awkward pair of letters in "%s"', (name, expected) =>
+  expect(initials(name)).toBe(expected),
+);
 
 test.each([
   ['spouse', 'line-2', 'Sogro'],

@@ -69,12 +69,8 @@ test('leaves with a press outside, with Escape, and with the word', () => {
   openPanel();
   const word = controlLike({ data: { glossaryWord: 'alferes' }, inside: PANEL });
   const leavings = [
-    (): void => {
-      controlOf('viewport').fire('pointerdown');
-    },
-    (): void => {
-      fireOnWindow('keydown', { key: 'Escape' });
-    },
+    (): void => controlOf('viewport').fire('pointerdown'),
+    (): void => fireOnWindow('keydown', { key: 'Escape' }),
     (): void => {
       word.bounds = { ...shownBounds, bottom: -1 };
       fireOnWindow('scroll');

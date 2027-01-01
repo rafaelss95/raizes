@@ -12,9 +12,9 @@ export function spacedRows(
       return items.map(({ key }, index) => [key, low + (places[index] ?? 0)] as const);
     }),
   );
-  const sweep = [rows, rows.toReversed()].flat();
+  const sweepRows = [rows, rows.toReversed()].flat();
   for (let round = 0; round < ROUND_COUNT; round += 1) {
-    for (const row of sweep) {
+    for (const row of sweepRows) {
       settleRow(row, pulls, middles);
     }
   }

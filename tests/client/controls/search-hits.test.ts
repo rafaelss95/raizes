@@ -28,8 +28,8 @@ test.each([
   { ids: ['monica'], searchText: 'mill' },
   { ids: ['lia'], searchText: 'lia' },
   { ids: [], searchText: 'nobody' },
-])('finds $ids with "$searchText"', ({ ids, searchText }) => {
-  expect(searchHits(people, searchText).map(({ id }) => id)).toStrictEqual(ids);
-});
+])('finds $ids with "$searchText"', ({ ids, searchText }) =>
+  expect(searchHits(people, searchText).map(({ id }) => id)).toStrictEqual(ids),
+);
 
 type NamedPerson = { id: string; name: string };

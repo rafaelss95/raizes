@@ -106,13 +106,10 @@ export function showControlsPage(look: ControlsPageLook = {}): void {
     ResizeObserver: FakeResizeObserver,
     SVGElement: vectorKind,
     SVGSVGElement: kindOf('svg'),
-    addEventListener: (type: string, listener: FakeListener, options?: ListenerOptions): void => {
-      page.surface.addEventListener(type, listener, options);
-    },
+    addEventListener: (type: string, listener: FakeListener, options?: ListenerOptions): void =>
+      page.surface.addEventListener(type, listener, options),
     devicePixelRatio: 2,
-    dispatchEvent: (event: Event): void => {
-      page.surface.dispatchEvent(event);
-    },
+    dispatchEvent: (event: Event): void => page.surface.dispatchEvent(event),
     document: fakeDocument(),
     getComputedStyle: ({ style, tag }: FakeElement): object => ({
       ...style,
@@ -123,9 +120,8 @@ export function showControlsPage(look: ControlsPageLook = {}): void {
     innerWidth: 1000,
     localStorage: fakeStorage(look.stored ?? {}),
     matchMedia: (query: string): object => ({
-      addEventListener: (type: string, listener: () => void): void => {
-        page.surface.addEventListener(`${type} ${query}`, listener);
-      },
+      addEventListener: (type: string, listener: () => void): void =>
+        page.surface.addEventListener(`${type} ${query}`, listener),
       matches: isQueryMatch(query, look),
     }),
     scrollTo: vi.fn<() => void>(),
@@ -158,9 +154,8 @@ function fakeDocument(): object {
     get activeElement(): FakeElement | null {
       return FakeElement.focused;
     },
-    addEventListener: (type: string, listener: FakeListener, options?: ListenerOptions): void => {
-      root.addEventListener(type, listener, options);
-    },
+    addEventListener: (type: string, listener: FakeListener, options?: ListenerOptions): void =>
+      root.addEventListener(type, listener, options),
     adoptedStyleSheets: [],
     body,
     createElement: (tag: string): FakeElement => newElement(tag),

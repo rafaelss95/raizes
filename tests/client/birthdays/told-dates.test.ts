@@ -10,6 +10,6 @@ test('reads the stored dates and leaves the broken ones out', () => {
   );
 });
 
-test.each([null, 'broken', '7', 'null'])('has no date in %s', (text) => {
-  expect(toldDatesFrom(text).size).toBe(0);
-});
+test.each([null, 'broken', '7', 'null'])('has no date in %s', (text) =>
+  expect(toldDatesFrom(text).size).toBe(0),
+);

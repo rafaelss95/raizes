@@ -62,7 +62,7 @@ function birthdayRow(birthday: UpcomingBirthday, now: Date): DateRow {
     note: birthdayNote(birthday),
     personId: id,
     remainingDayCount: birthday.remainingDayCount,
-    timeUntil: timeUntilDate(birthday, now),
+    timeTexts: timeUntilDate(birthday, now),
     trust: DateTrust.PROVEN,
   };
 }
@@ -80,13 +80,13 @@ function memoryRow(memory: Memory, now: Date): DateRow {
     note: memoryNoteText(kind, year, place),
     personId,
     remainingDayCount,
-    timeUntil: timeUntilDate(memory, now),
+    timeTexts: timeUntilDate(memory, now),
     trust,
   };
 }
 
-function rowHtml({ date, key, name, note, personId, timeUntil, trust, ...row }: DateRow): string {
-  const times = timeUntil.map((part) => `<span class="remaining-part">${part}</span>`).join(' ');
+function rowHtml({ date, key, name, note, personId, timeTexts, trust, ...row }: DateRow): string {
+  const times = timeTexts.map((part) => `<span class="remaining-part">${part}</span>`).join(' ');
   const content = `<span class="day">${date.getDate()}</span>${row.monogramHtml}<span class="who"><b class="who-name">${escapedHtml(name)}</b><small class="who-detail">${escapedHtml(note)}</small>${trustHtml(trust)}</span><span class="remaining-time" data-part="remaining-time">${times}</span>`;
   return openedDateHtml({ className: 'birthday', content, key, personId, trust });
 }
@@ -107,6 +107,6 @@ type RowTexts = {
   name: string;
   note: string;
   personId: string;
-  timeUntil: ReadonlyArray<string>;
+  timeTexts: ReadonlyArray<string>;
   trust: DateTrust;
 };

@@ -179,14 +179,14 @@ test('says so when the filters leave nobody', () => {
 
 test('goes to a region and back to the whole map', () => {
   openMap('&places');
-  const wholeMap = pinLabels();
+  const mapLabels = pinLabels();
   press({ data: { jump: '0' } });
   expect(viewState.mapSheet).toBeNull();
-  expect(pinLabels()).not.toStrictEqual(wholeMap);
+  expect(pinLabels()).not.toStrictEqual(mapLabels);
   press({ data: { jump: '' } });
-  expect(pinLabels()).toStrictEqual(wholeMap);
+  expect(pinLabels()).toStrictEqual(mapLabels);
   controlOf('map-jumps').fire('click');
-  expect(pinLabels()).toStrictEqual(wholeMap);
+  expect(pinLabels()).toStrictEqual(mapLabels);
 });
 
 test('opens the pin under the finger, and comes closer to a group', () => {

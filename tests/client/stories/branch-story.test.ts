@@ -8,9 +8,7 @@ import { replacedNames } from '#source/client/stories/story-names';
 import { spouseOf } from '#tests/support/relationships';
 import { storyFamily, storyFamilyWith } from '#tests/support/story-family';
 
-beforeEach(() => {
-  setFamily(storyFamily);
-});
+beforeEach(() => setFamily(storyFamily));
 
 function plain(text: string): string {
   return replacedNames(text, (_id, name) => name);

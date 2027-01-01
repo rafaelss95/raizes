@@ -76,9 +76,7 @@ export class PhotoStage {
       stage.setPointerCapture(event.pointerId);
       this.#fingers.set(event.pointerId, pointOf(event));
     });
-    stage.addEventListener('pointermove', (event) => {
-      this.#move(event, stage.clientWidth);
-    });
+    stage.addEventListener('pointermove', (event) => this.#move(event, stage.clientWidth));
     for (const type of ['pointercancel', 'pointerup'] as const) {
       stage.addEventListener(type, ({ pointerId }) => {
         this.#fingers.delete(pointerId);

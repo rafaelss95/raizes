@@ -59,9 +59,7 @@ function scrollTo(place: number): void {
 
 test('draws the real page over the sample', async () => {
   openViewer(5);
-  await vi.waitFor(() => {
-    expect(realPages()).toHaveLength(3);
-  });
+  await vi.waitFor(() => expect(realPages()).toHaveLength(3));
   expect(realTexts().join(' ')).toContain('Ana Clara');
   scrollTo(5);
   expect(realPages()).toHaveLength(3);
@@ -96,9 +94,7 @@ test('closes only the page with Escape and gives the focus back', async () => {
   expect(controlOf('book-body').hasAttribute('inert')).toBe(true);
   pressPageKey('Escape');
   pressPageKey('Escape');
-  await vi.waitFor(() => {
-    expect(controlOf('page-viewer').hidden).toBe(true);
-  });
+  await vi.waitFor(() => expect(controlOf('page-viewer').hidden).toBe(true));
   expect(AnyElement.focused?.getAttribute('aria-label')).toBe(tile?.getAttribute('aria-label'));
   expect(controlOf('book-body').hasAttribute('inert')).toBe(false);
   expect(controlOf('book-modal').hidden).toBe(false);
@@ -108,21 +104,15 @@ test('opens and closes at once when the person prefers less motion', async () =>
   openViewer(1, true);
   expect(controlOf('page-viewer-night').animate).not.toHaveBeenCalled();
   controlOf('page-viewer-close').click();
-  await vi.waitFor(() => {
-    expect(controlOf('page-viewer').hidden).toBe(true);
-  });
+  await vi.waitFor(() => expect(controlOf('page-viewer').hidden).toBe(true));
 });
 
 test('says that a large page failed and tries again', async () => {
   vi.mocked(sampledBook).mockRejectedValueOnce(new TypeError('The network is down.'));
   openViewer(5);
-  await vi.waitFor(() => {
-    expect(loadingAt(5)).toBe(LoadingState.FAILED);
-  });
+  await vi.waitFor(() => expect(loadingAt(5)).toBe(LoadingState.FAILED));
   scrollTo(5);
   press({ data: { retry: anyValue }, inside: slideAt(5) });
-  await vi.waitFor(() => {
-    expect(loadingAt(5)).toBe(LoadingState.READY);
-  });
+  await vi.waitFor(() => expect(loadingAt(5)).toBe(LoadingState.READY));
   expect(controlOf('page-viewer').hidden).toBe(false);
 });

@@ -23,17 +23,15 @@ test('puts each piece of markup in its place before its texts', () => {
   );
 });
 
-test('escapes a text only inside an attribute', () => {
+test('escapes a text only inside an attribute', () =>
   expect(filled('<p title={family.description}>{family.description}</p>')).toBe(
     '<p title="The &quot;Lago&quot; &amp; others">The "Lago" & others</p>',
-  );
-});
+  ));
 
-test('gives an element of the page the attributes written for it', () => {
+test('gives an element of the page the attributes written for it', () =>
   expect(filled('<img data-page-alt="{family.description}" data-page-title="Lago" />')).toBe(
     '<img alt="The &quot;Lago&quot; &amp; others" title="Lago" />',
-  );
-});
+  ));
 
 test.each([
   { isInUse: 'false', proof: Proof.FAMILY },
@@ -49,9 +47,8 @@ test.each([
   expect(html).toBe(`<p data-in-use="${isInUse}"></p>`);
 });
 
-test('stops at a text that does not exist', () => {
-  expect(() => filled('{page.absent}')).toThrow(MissingTextError);
-});
+test('stops at a text that does not exist', () =>
+  expect(() => filled('{page.absent}')).toThrow(MissingTextError));
 
 test('writes the family so that a script can read it back', () => {
   const html = filled(`${JSON_START}{family.data}${JSON_END}`);

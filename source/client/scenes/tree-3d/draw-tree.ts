@@ -116,8 +116,8 @@ function drawNames(opened: OpenTree, screen: Size): void {
   context.clearRect(0, 0, screen.width, screen.height);
   const { spots } = opened;
   const names = shownNames(spots, (person) => badgeOf(opened, person).halfNameWidth);
-  const backToFront = spots.toSorted((one, other) => Number(one.isChosen) - Number(other.isChosen));
-  for (const spot of backToFront) {
+  const sortedSpots = spots.toSorted((one, other) => Number(one.isChosen) - Number(other.isChosen));
+  for (const spot of sortedSpots) {
     const name = names.get(spot.person.id);
     const visibility = nameVisibilityOf(opened, spot.person.id, name?.isShown ?? false);
     if (spot.strength <= FAINTEST_FACE) {

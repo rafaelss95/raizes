@@ -19,9 +19,9 @@ export function isDoubleTap({ distance, elapsedTime }: TapPair): boolean {
 
 export function startTreeGestures(): void {
   const viewport = elementOf('viewport', HTMLElement);
-  elementOf('focus-root-button', HTMLElement).addEventListener('click', () => {
-    pageAction('focusRoot')();
-  });
+  elementOf('focus-root-button', HTMLElement).addEventListener('click', () =>
+    pageAction('focusRoot')(),
+  );
   viewport.addEventListener('dblclick', (event) => {
     if (closestElement(event, CONTROL_SELECTOR) == null && !isScrollLocked()) {
       event.preventDefault();
@@ -42,9 +42,7 @@ export function startViewResize(): void {
     }
   }).observe(elementOf('viewport', HTMLElement));
   addEventListener('orientationchange', () => {
-    setTimeout(() => {
-      pageAction('frameView')();
-    }, ROTATION_DELAY_IN_MILLISECONDS);
+    setTimeout(() => pageAction('frameView')(), ROTATION_DELAY_IN_MILLISECONDS);
   });
 }
 

@@ -23,9 +23,7 @@ function status(): FakeElement {
   return controlOf('suggestion-status');
 }
 
-afterEach(() => {
-  setAccessRole(roleAs(AccessProfile.FAMILY));
-});
+afterEach(() => setAccessRole(roleAs(AccessProfile.FAMILY)));
 
 test('offers no suggestion to who edits the person directly', () => {
   startSampleControls();

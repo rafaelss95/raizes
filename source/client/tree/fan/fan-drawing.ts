@@ -42,8 +42,8 @@ function emptySectorHtml(layout: FanLayout, sector: FanSector): string {
   return `<g class="sector empty-sector" role="button" tabindex="0" data-suggest="${childId}" aria-label="${label}">${shape}<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${mark}</g></g>`;
 }
 
-function arcLength({ radius }: FanLayout, { endAngle, ring, startAngle }: FanSector): number {
-  return ((endAngle - startAngle) * ((radius[ring - 1] ?? 0) + (radius[ring] ?? 0))) / 2;
+function arcLength({ radii }: FanLayout, { endAngle, ring, startAngle }: FanSector): number {
+  return ((endAngle - startAngle) * ((radii[ring - 1] ?? 0) + (radii[ring] ?? 0))) / 2;
 }
 
 function firstWord(id: string): string {
@@ -73,9 +73,9 @@ function quarterOf({ count, index }: FanSector): number {
   return Math.floor(index / (count / 4));
 }
 
-function rootHtml({ center: { x, y }, isUpright, positions, radius }: FanLayout): string {
+function rootHtml({ center: { x, y }, isUpright, positions, radii }: FanLayout): string {
   const { rootId } = viewState;
-  const [coreRadius = 0] = radius;
+  const [coreRadius = 0] = radii;
   const inner = coreRadius - 1;
   const halfDisc = isUpright
     ? `M ${x} ${y - inner} A ${inner} ${inner} 0 0 1 ${x} ${y + inner} Z`
@@ -88,8 +88,8 @@ function rootHtml({ center: { x, y }, isUpright, positions, radius }: FanLayout)
 
 function shapeHtml(layout: FanLayout, sector: FanSector, opacity: number): string {
   const { endAngle, index, ring, startAngle } = sector;
-  const inner = layout.radius[ring - 1] ?? 0;
-  const outer = layout.radius[ring] ?? 0;
+  const inner = layout.radii[ring - 1] ?? 0;
+  const outer = layout.radii[ring] ?? 0;
   const corner = (distance: number, angle: number): string => {
     const { x, y } = pointAt(layout, distance, angle);
     return `${x.toFixed(1)} ${y.toFixed(1)}`;
@@ -116,7 +116,7 @@ function weakLinkHtml(layout: FanLayout, sector: FanSector): string | null {
   if (level == null) {
     return null;
   }
-  const distance = (layout.radius[ring - 1] ?? 0) + EDGE_GAP_IN_PIXELS;
+  const distance = (layout.radii[ring - 1] ?? 0) + EDGE_GAP_IN_PIXELS;
   const [start, end] = [startAngle, endAngle].map((angle) => {
     const { x, y } = pointAt(layout, distance, angle);
     return `${x.toFixed(1)} ${y.toFixed(1)}`;

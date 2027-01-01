@@ -165,9 +165,7 @@ export class JourneyFilm {
   }
 
   #requestFrame(): void {
-    this.#request = requestAnimationFrame((now) => {
-      this.#run(now);
-    });
+    this.#request = requestAnimationFrame((now) => this.#run(now));
   }
 
   #rewind(scene: JourneyScene): void {

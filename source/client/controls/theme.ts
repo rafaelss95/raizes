@@ -26,13 +26,11 @@ export function startTheme(): void {
   showTheme(chosenThemes[currentChoice()]());
   markChoice();
   for (const choice of Object.values(ThemeChoice)) {
-    choiceButton(choice).addEventListener('click', () => {
-      chooseTheme(choice);
-    });
+    choiceButton(choice).addEventListener('click', () => chooseTheme(choice));
   }
-  matchMedia(DARK_QUERY).addEventListener('change', () => {
-    changeTheme(chosenThemes[currentChoice()]());
-  });
+  matchMedia(DARK_QUERY).addEventListener('change', () =>
+    changeTheme(chosenThemes[currentChoice()]()),
+  );
 }
 
 function changeTheme(theme: Theme): void {

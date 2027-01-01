@@ -41,6 +41,5 @@ test('names each descent when the couple is not of one generation', () => {
   expect(html).toContain('são tia e sobrinho: first-brother, filha, e father, neto de');
 });
 
-test('says nothing of a couple who are not relatives', () => {
-  expect(lineOf('first-brother', {})).toBe('');
-});
+test('says nothing of a couple who are not relatives', () =>
+  expect(lineOf('first-brother', {})).toBe(''));

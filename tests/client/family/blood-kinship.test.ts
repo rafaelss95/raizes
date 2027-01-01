@@ -3,18 +3,14 @@ import { BloodKind, bloodKinship, bloodRelation } from '#source/client/family/bl
 import { setFamily } from '#source/client/family/family-store';
 import { wideFamily } from '#tests/support/wide-family';
 
-beforeEach(() => {
-  setFamily(wideFamily);
-});
+beforeEach(() => setFamily(wideFamily));
 
 test.each([
   ['line-2', 'Pai'],
   ['line-9', 'Bisavó'],
   ['line-32', 'Tetravô (4º)'],
   ['line-64', 'Pentavô (5º)'],
-])('names the ancestor %s', (id, label) => {
-  expect(bloodKinship('line-1', id)).toBe(label);
-});
+])('names the ancestor %s', (id, label) => expect(bloodKinship('line-1', id)).toBe(label));
 
 test.each([
   ['first-child', 'Hexavô (6º)'],
@@ -23,9 +19,9 @@ test.each([
   ['third-below', 'Eneavô (9º)'],
   ['fourth-below', 'Decavô (10º)'],
   ['fifth-below', 'Undecavô (11º)'],
-])('names a distant ancestor of %s', (id, label) => {
-  expect(bloodKinship(id, 'line-64')).toBe(label);
-});
+])('names a distant ancestor of %s', (id, label) =>
+  expect(bloodKinship(id, 'line-64')).toBe(label),
+);
 
 test('keeps the number beside the name of a distant relative', () => {
   expect(bloodKinship('sixth-below', 'line-64')).toBe('Duodecavô (12º)');
@@ -40,9 +36,7 @@ test.each([
   ['fourth-below', 'Tetraneta (4ª)'],
   ['fifth-below', 'Pentaneta (5ª)'],
   ['sixth-below', 'Hexaneta (6ª)'],
-])('names the descendant %s', (id, label) => {
-  expect(bloodKinship('line-1', id)).toBe(label);
-});
+])('names the descendant %s', (id, label) => expect(bloodKinship('line-1', id)).toBe(label));
 
 test.each([
   ['aunt', 'Tia'],
@@ -52,9 +46,9 @@ test.each([
   ['nephew', 'Sobrinho'],
   ['grandniece', 'Sobrinha-neta'],
   ['far-niece', 'Sobrinha-bisneta'],
-])('names %s by how many generations apart they are', (id, label) => {
-  expect(bloodKinship('line-1', id)).toBe(label);
-});
+])('names %s by how many generations apart they are', (id, label) =>
+  expect(bloodKinship('line-1', id)).toBe(label),
+);
 
 test.each([
   ['cousin', 'Primo'],
@@ -63,9 +57,9 @@ test.each([
   ['cousin-child', 'Primo de 2º grau'],
   ['cousin-grandchild', 'Prima de 3º grau'],
   ['cousin-descendant', 'Primo de 4º grau'],
-])('names the cousin %s with one more degree for each generation', (id, label) => {
-  expect(bloodKinship('line-1', id)).toBe(label);
-});
+])('names the cousin %s with one more degree for each generation', (id, label) =>
+  expect(bloodKinship('line-1', id)).toBe(label),
+);
 
 test('tells the kind of the relation', () => {
   expect(bloodRelation('line-1', 'line-3')?.kind).toBe(BloodKind.PARENT);

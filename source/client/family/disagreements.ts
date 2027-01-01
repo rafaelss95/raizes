@@ -34,9 +34,9 @@ const allDisagreements = rememberedByFamily((): ReadonlyArray<Disagreement> => {
 
 export function disagreementsBetween(oneId: string, otherId: string): ReadonlyArray<Disagreement> {
   return allDisagreements().filter(({ readings }) => {
-    const one = readings.filter(({ documentId }) => documentId === oneId);
+    const oneReadings = readings.filter(({ documentId }) => documentId === oneId);
     const other = readings.filter(({ documentId }) => documentId === otherId);
-    return one.some((reading) => other.some((each) => gapOf(reading, each) > 0));
+    return oneReadings.some((reading) => other.some((each) => gapOf(reading, each) > 0));
   });
 }
 

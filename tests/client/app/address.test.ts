@@ -179,9 +179,7 @@ test('leaves a list and the document opened from it in one step', () => {
 
 test('takes out a window of the address that a visit began on', () => {
   const history = openAddress('?view=canopy&timeline');
-  readAddress(() => {
-    openedWindow(WindowName.TIMELINE);
-  });
+  readAddress(() => openedWindow(WindowName.TIMELINE));
   closedWindow(WindowName.TIMELINE);
   expect(history.go).not.toHaveBeenCalled();
   expect(history.address.search).toBe('?view=canopy');

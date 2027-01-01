@@ -265,13 +265,13 @@ test('adds up the moves made before the next frame', async () => {
   await passTime(1000);
   drag([FINGER_START - 40]);
   await passTime(100);
-  const once = lastDrawing('translate');
+  const firstDrawings = lastDrawing('translate');
   drag([FINGER_START + 40]);
   await passTime(100);
-  expect(lastDrawing('translate')).not.toStrictEqual(once);
+  expect(lastDrawing('translate')).not.toStrictEqual(firstDrawings);
   drag([FINGER_START - 20, FINGER_START - 40]);
   await passTime(100);
-  expect(lastDrawing('translate')).toStrictEqual(once);
+  expect(lastDrawing('translate')).toStrictEqual(firstDrawings);
 });
 
 test('keeps the page on the screen when a finger moves it', async () => {
@@ -342,13 +342,13 @@ test('slides the sheets in the direction of the button and turns back halfway', 
   await openPage();
   await passTime(1000);
   pageElement('document-next-sheet').fire('click');
-  const forward = await slideEdges(3);
-  expect(forward).toStrictEqual(forward.toSorted((one, other) => other - one));
+  const forwardEdges = await slideEdges(3);
+  expect(forwardEdges).toStrictEqual(forwardEdges.toSorted((one, other) => other - one));
   pageElement('document-previous-sheet').fire('click');
-  const [firstEdge = 0, ...backward] = await slideEdges(3);
-  const step = Math.abs(firstEdge - Number(forward.at(-1)));
+  const [firstEdge = 0, ...backwardEdges] = await slideEdges(3);
+  const step = Math.abs(firstEdge - Number(forwardEdges.at(-1)));
   expect(step).toBeLessThan(WIDTH_IN_PIXELS / 4);
-  expect(backward.at(-1)).toBeGreaterThan(firstEdge);
+  expect(backwardEdges.at(-1)).toBeGreaterThan(firstEdge);
   await passTime(SLIDE_TIME);
   const { calls } = pageCanvas('document');
   calls.length = 0;

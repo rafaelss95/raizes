@@ -96,10 +96,10 @@ export function openAccessDialog(shown = LIST_SCREEN): void {
   }
   const dialog = shownDialog(accessDialogHtml(), 'access-title', 'access-status');
   const screen: AccessScreen = {
+    changes: [],
     dialog,
     emails: new Map<string, AccessEmail>(),
     isLoaded: false,
-    log: [],
     profiles: startProfiles,
     shown,
   };
@@ -291,7 +291,7 @@ function goTo(screen: AccessScreen, shown: string): void {
 }
 
 async function loadList(screen: AccessScreen): Promise<void> {
-  const { emails, failure, log, profiles } = await loadAccessEmails();
+  const { emails, failure, changes, profiles } = await loadAccessEmails();
   if (!isOpen(screen)) {
     return;
   } else if (failure != null) {
@@ -299,7 +299,7 @@ async function loadList(screen: AccessScreen): Promise<void> {
     showStatus(failure, StatusTone.FAILURE);
     return;
   }
-  Object.assign(screen, { emails: emailsById(emails), isLoaded: true, log, profiles });
+  Object.assign(screen, { changes, emails: emailsById(emails), isLoaded: true, profiles });
   goTo(screen, screen.shown);
 }
 
@@ -330,12 +330,8 @@ function pressButton(screen: AccessScreen, dataset: DOMStringMap): void {
     goTo(screen, accessOpen);
   } else if (entry != null && !isBusy(screen)) {
     askAboutEntry(dataset, entry, {
-      cancelCalendar: () => {
-        cancelCalendar(screen, entry);
-      },
-      remove: () => {
-        run(screen, accessTexts.saving, () => removeEmail(screen, entry));
-      },
+      cancelCalendar: () => cancelCalendar(screen, entry),
+      remove: () => run(screen, accessTexts.saving, () => removeEmail(screen, entry)),
     });
   } else {
     pressProfileButton(screen, dataset);
@@ -346,21 +342,19 @@ function pressProfileButton(screen: AccessScreen, dataset: DOMStringMap): void {
   if (dataset.accessPreview != null) {
     previewDraft(screen);
   } else if (dataset.accessSave != null) {
-    saveDraft(screen, () => {
-      draw(screen);
-    });
+    saveDraft(screen, () => draw(screen));
   }
 }
 
 async function refreshList(screen: AccessScreen): Promise<void> {
-  const { emails, failure, log } = await loadAccessEmails();
+  const { emails, failure, changes } = await loadAccessEmails();
   if (!isOpen(screen)) {
     return;
   } else if (failure != null) {
     showStatus(failure, StatusTone.FAILURE);
     return;
   }
-  Object.assign(screen, { emails: emailsById(emails), log });
+  Object.assign(screen, { changes, emails: emailsById(emails) });
   if (refreshedScreens.has(screen.shown)) {
     draw(screen);
     showStatus(accessTexts.refreshed, StatusTone.SUCCESS);

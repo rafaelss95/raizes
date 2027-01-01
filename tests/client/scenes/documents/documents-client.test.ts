@@ -15,9 +15,7 @@ function serve(answer: () => Response, access = 'family'): void {
   vi.stubGlobal('fetch', () => Promise.resolve(answer()));
 }
 
-beforeEach(() => {
-  serve(() => Response.json({}));
-});
+beforeEach(() => serve(() => Response.json({})));
 
 test('puts the documents that the visitor may open in the family', async () => {
   serve(() => Response.json({ documents: [sampleDocument, null], reservedIds: ['book'] }));

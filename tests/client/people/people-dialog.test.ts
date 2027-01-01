@@ -17,9 +17,7 @@ const photoField = { data: { element: 'photo-file' }, inside: 'people-body' };
 const PUBLISHED_HOST = 'tree.example.test';
 const peopleList = { data: { element: 'people-body' } };
 
-afterEach(() => {
-  setPhotos([]);
-});
+afterEach(() => setPhotos([]));
 
 function choose(name: string, value: string): void {
   press({ data: { element: `people-${name}-button` } });

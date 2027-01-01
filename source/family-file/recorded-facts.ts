@@ -27,12 +27,12 @@ export function withRecordedFacts(person: StoredPerson, sources: RecordedSources
     person.birth == null ? recordedBirth(citations, sources.places) : null,
     person.death == null ? recordedDeath(person, citations) : null,
   ].flatMap((fact) => fact ?? []);
-  const work = recordedWork(person, citations);
+  const workDetails = recordedWork(person, citations);
   return {
     ...person,
     ...told.at(0)?.fact,
     ...told.at(1)?.fact,
-    ...(work.length > 0 && { details: [person.details ?? [], work].flat() }),
+    ...(workDetails.length > 0 && { details: [person.details ?? [], workDetails].flat() }),
     ...recordedFiliations(person, citations),
     ...recordedRelatives(person, citations),
     ...sourcesOf(

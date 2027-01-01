@@ -9,9 +9,7 @@ function withoutFatherOrigin(person: Person): Person {
   return person.id === 'father' ? others : person;
 }
 
-beforeEach(() => {
-  setFamily(sceneFamily);
-});
+beforeEach(() => setFamily(sceneFamily));
 
 test('tells both origins at once when the parents share the place', () => {
   const people = sceneFamily.people.map((person) =>

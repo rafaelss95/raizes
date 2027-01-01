@@ -20,12 +20,8 @@ const state: MenuState = { closing: null, focusBeforeOpening: null, personId: nu
 
 export function startContextMenu(): void {
   registerPageActions({
-    openContextMenu: (id, point) => {
-      openMenu(id, point, treeActions(id));
-    },
-    openPersonMenu: (id, point) => {
-      openMenu(id, point, panelActions(id));
-    },
+    openContextMenu: (id, point) => openMenu(id, point, treeActions(id)),
+    openPersonMenu: (id, point) => openMenu(id, point, panelActions(id)),
     viewAs,
   });
   menu().addEventListener('click', onMenuClick);

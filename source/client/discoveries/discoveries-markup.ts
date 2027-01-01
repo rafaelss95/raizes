@@ -96,8 +96,10 @@ function linksHtml({ documentIds, personIds }: DiscoveryCard): string {
   const rows = [documentRow(documentIds), personRow(personIds)];
   const unlabeled = rows.flatMap(({ label, links }) => (label.length === 0 ? links : []));
   const labeled = rows.filter(({ label }) => label.length > 0);
-  const html = [{ label: '', links: unlabeled }, labeled].flat().map((row) => linkRowHtml(row));
-  const rowsHtml = html.join('');
+  const rowsHtmlParts = [{ label: '', links: unlabeled }, labeled]
+    .flat()
+    .map((row) => linkRowHtml(row));
+  const rowsHtml = rowsHtmlParts.join('');
   return rowsHtml.length === 0 ? '' : `<div class="discovery-links">${rowsHtml}</div>`;
 }
 

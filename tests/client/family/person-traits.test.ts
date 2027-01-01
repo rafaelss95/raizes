@@ -14,17 +14,15 @@ import {
 import { mapFamily } from '#tests/support/map-family';
 import { familyWithPerson } from '#tests/support/scene-family';
 
-beforeEach(() => {
-  setFamily(mapFamily);
-});
+beforeEach(() => setFamily(mapFamily));
 
 test.each([
   { century: '19', year: 1801 },
   { century: '19', year: 1900 },
   { century: '20', year: 1901 },
-])('places the year $year in the century $century', ({ century, year }) => {
-  expect(centuryOf(year)).toBe(century);
-});
+])('places the year $year in the century $century', ({ century, year }) =>
+  expect(centuryOf(year)).toBe(century),
+);
 
 test.each([
   { id: 'grandfather', kind: TraitKind.DOCUMENTS, values: [DocumentState.WITH] },
@@ -37,9 +35,9 @@ test.each([
   { id: 'aunt', kind: TraitKind.PLACES, values: [UnknownTrait.PLACE] },
   { id: 'child', kind: TraitKind.SURNAMES, values: ['Bosque', 'Lago'] },
   { id: 'stranger', kind: TraitKind.SURNAMES, values: [] },
-])('reads $kind of $id', ({ id, kind, values }) => {
-  expect(traitValues(kind, id)).toStrictEqual(values);
-});
+])('reads $kind of $id', ({ id, kind, values }) =>
+  expect(traitValues(kind, id)).toStrictEqual(values),
+);
 
 test('covers every century of a long life', () => {
   setFamily(familyWithPerson('grandfather', { birth: '01/02/1899', death: '03/04/2001' }));
@@ -53,12 +51,11 @@ test('finds no surname in a first name, and nothing in who only holds a place', 
   expect(traitValues(TraitKind.LIVES, 'aunt')).toStrictEqual([]);
 });
 
-test('counts the people of each value', () => {
+test('counts the people of each value', () =>
   expect([...traitCounts(TraitKind.LIVES)]).toStrictEqual([
     [LifeState.LIVING, mapFamily.people.length - 1],
     [LifeState.DECEASED, 1],
-  ]);
-});
+  ]));
 
 test('joins the filters, and ignores the ones without a choice', () => {
   expect(hasTraits('child', anyTrait)).toBe(true);

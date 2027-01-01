@@ -14,9 +14,9 @@ test.each([
   ['março/1950, Porto', 'n. 1950'],
   ['Natural de Porto (casamento de 1863)', ''],
   ['', ''],
-])('writes the birth "%s" on the card as "%s"', (birth, card) => {
-  expect(birthCard(storedPerson('one', { birth }))).toBe(card);
-});
+])('writes the birth "%s" on the card as "%s"', (birth, card) =>
+  expect(birthCard(storedPerson('one', { birth }))).toBe(card),
+);
 
 test.each([
   ['Julho de 2026 (nota)', Proof.DOCUMENT, '07/2026'],
@@ -24,10 +24,9 @@ test.each([
   ['06/03/1961, Porto', Proof.PROBABLE, '1961'],
   ['14/03/2014', Proof.INDEXED, '2014'],
   ['14/03/2014', Proof.ORIGINAL, '14/03/2014'],
-])('writes the death "%s" with the proof %s on the card as "%s"', (death, deathProof, card) => {
-  expect(deathCard(storedPerson('one', { death, deathProof }))).toBe(card);
-});
+])('writes the death "%s" with the proof %s on the card as "%s"', (death, deathProof, card) =>
+  expect(deathCard(storedPerson('one', { death, deathProof }))).toBe(card),
+);
 
-test('leaves the card empty without a birth or a death', () => {
-  expect([birthCard(storedPerson('one')), deathCard(storedPerson('one'))]).toStrictEqual(['', '']);
-});
+test('leaves the card empty without a birth or a death', () =>
+  expect([birthCard(storedPerson('one')), deathCard(storedPerson('one'))]).toStrictEqual(['', '']));

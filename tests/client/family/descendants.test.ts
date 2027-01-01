@@ -16,18 +16,15 @@ function numbersIn(rootIds: ReadonlyArray<string>): ReadonlyArray<ReadonlyArray<
   return descendantsIn(rootIds).map((people) => people.map(({ id, number }) => `${number} ${id}`));
 }
 
-beforeEach(() => {
-  setFamily(sceneFamily);
-});
+beforeEach(() => setFamily(sceneFamily));
 
 test('numbers each generation by the path from the first person', () => {
   expect(numbersIn(['grandfather'])).toStrictEqual([['1.1 father'], ['1.1.1 child', '1.1.2 half']]);
   expect(descendantCount(descendantsOf(['grandfather']))).toBe(DESCENDANT_COUNT);
 });
 
-test('keeps only the children of the two when it starts from a couple', () => {
-  expect(numbersIn(['father', 'stepmother'])).toStrictEqual([['1.1 half']]);
-});
+test('keeps only the children of the two when it starts from a couple', () =>
+  expect(numbersIn(['father', 'stepmother'])).toStrictEqual([['1.1 half']]));
 
 test('separates the children by the other parent', () => {
   const [generation] = descendantsOf(['father']);
@@ -37,9 +34,8 @@ test('separates the children by the other parent', () => {
   ]);
 });
 
-test('finds no generation for who has no children', () => {
-  expect(descendantsOf(['child'])).toStrictEqual([]);
-});
+test('finds no generation for who has no children', () =>
+  expect(descendantsOf(['child'])).toStrictEqual([]));
 
 test('marks a probable link and everyone after it', () => {
   setFamily(familyWithPerson('father', { proof: Proof.PROBABLE }));

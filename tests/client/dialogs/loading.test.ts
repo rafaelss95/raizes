@@ -33,6 +33,5 @@ test('tells the reader only when it has words', () => {
   expect(loud).toContain('data-retry');
 });
 
-test('fails where there is no loading', () => {
-  expect(() => loadingOf(show(''))).toThrow(MissingElementError);
-});
+test('fails where there is no loading', () =>
+  expect(() => loadingOf(show(''))).toThrow(MissingElementError));

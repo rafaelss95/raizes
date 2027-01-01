@@ -17,15 +17,9 @@ export function printFile(sheet: PrintSheet, paper: PrintPaper): Promise<Uint8Ar
         resolve(bytes);
       }
     };
-    printing.stop = (): void => {
-      finish(null);
-    };
-    worker.addEventListener('message', ({ data }: MessageEvent<PrintAnswer>) => {
-      finish(data.bytes);
-    });
-    worker.addEventListener('error', () => {
-      finish(null);
-    });
+    printing.stop = (): void => finish(null);
+    worker.addEventListener('message', ({ data }: MessageEvent<PrintAnswer>) => finish(data.bytes));
+    worker.addEventListener('error', () => finish(null));
     worker.postMessage(request, { transfer: [] });
   });
 }

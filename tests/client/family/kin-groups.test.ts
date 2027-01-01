@@ -5,9 +5,7 @@ import { kinGroupText } from '#source/client/texts/kin-group-texts';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { wideFamily } from '#tests/support/wide-family';
 
-beforeEach(() => {
-  setFamily(wideFamily);
-});
+beforeEach(() => setFamily(wideFamily));
 
 test.each([
   ['line-1', 'self', 'Você'],

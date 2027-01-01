@@ -19,10 +19,10 @@ test.each([
     text: 'Capela das Fontes do Vale, Praia',
   },
   { detail: '', placeId: 'shore', text: 'Praia, Brasil' },
-])('finds $placeId in $text', ({ detail, placeId, text }) => {
-  expect(knownPlace(places, text)).toStrictEqual({ detail, placeId });
-});
+])('finds $placeId in $text', ({ detail, placeId, text }) =>
+  expect(knownPlace(places, text)).toStrictEqual({ detail, placeId }),
+);
 
-test.each(['Serra, Brasil', 'Vale, Brasil', ''])('finds no place in "%s"', (text) => {
-  expect(knownPlace(sceneFamily.places, text)).toBeNull();
-});
+test.each(['Serra, Brasil', 'Vale, Brasil', ''])('finds no place in "%s"', (text) =>
+  expect(knownPlace(sceneFamily.places, text)).toBeNull(),
+);

@@ -50,10 +50,8 @@ test('writes who celebrates today and the undated people', () => {
   expect(html).not.toContain('null');
 });
 
-test('writes tomorrow for a birthday one day away', () => {
-  expect(datesHtml(new Date('2026-03-01T00:00'), everyDate)).toContain(birthdaysCopy.tomorrow);
-});
+test('writes tomorrow for a birthday one day away', () =>
+  expect(datesHtml(new Date('2026-03-01T00:00'), everyDate)).toContain(birthdaysCopy.tomorrow));
 
-test('names a day by year, month and day', () => {
-  expect(dayKey(new Date('2026-03-02T00:00'))).toBe('2026-03-02');
-});
+test('names a day by year, month and day', () =>
+  expect(dayKey(new Date('2026-03-02T00:00'))).toBe('2026-03-02'));

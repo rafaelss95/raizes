@@ -112,7 +112,7 @@ test('tells nothing apart between a wrong, a canceled and a missing link', async
       },
     ),
   );
-  expect(new Set(answers.map((answer) => JSON.stringify(answer))).size).toBe(1);
+  expect(new Set(answers.map((answerParts) => JSON.stringify(answerParts))).size).toBe(1);
   const [[status, text] = []] = answers;
   expect([status, text]).toStrictEqual([HttpStatus.NOT_FOUND, '']);
 });

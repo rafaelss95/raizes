@@ -303,9 +303,7 @@ async function send(review: Review): Promise<void> {
       entryIds.set(id, known);
       return known;
     },
-    onStep: (stepNumber, stepCount) => {
-      showStatus(savingText(stepNumber, stepCount), false);
-    },
+    onStep: (stepNumber, stepCount) => showStatus(savingText(stepNumber, stepCount), false),
   });
   if (active != null) {
     showSavedEntries(active);

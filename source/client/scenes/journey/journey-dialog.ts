@@ -29,16 +29,9 @@ const SUGGESTION_DELAY_IN_MILLISECONDS = 80;
 export function startJourney(): void {
   const elements = journeyElements();
   const dialog: JourneyDialog = { elements, film: new JourneyFilm(elements), focusBefore: null };
-  const open = (): void => {
-    openJourney(dialog);
-  };
+  const open = (): void => openJourney(dialog);
   registerPageActions({ openJourney: open });
-  registerWindow(WindowName.JOURNEY, {
-    close: () => {
-      closeJourney(dialog);
-    },
-    open,
-  });
+  registerWindow(WindowName.JOURNEY, { close: () => closeJourney(dialog), open });
   listenToCanvas(dialog);
   listenToButtons(dialog);
 }
@@ -61,12 +54,8 @@ function closeJourney({ elements, film, focusBefore }: JourneyDialog): void {
 function listenToButtons(dialog: JourneyDialog): void {
   const { elements, film } = dialog;
   const { skip, viewer } = elements;
-  elementOf('journey-close', HTMLElement).addEventListener('click', () => {
-    closeJourney(dialog);
-  });
-  skip.addEventListener('click', () => {
-    film.skip();
-  });
+  elementOf('journey-close', HTMLElement).addEventListener('click', () => closeJourney(dialog));
+  skip.addEventListener('click', () => film.skip());
   viewer.addEventListener('click', (event) => {
     const place = closestElement(event, '[data-place]');
     const personId = closestElement(event, '[data-person]')?.dataset.person;
@@ -78,9 +67,7 @@ function listenToButtons(dialog: JourneyDialog): void {
       pageAction('openPerson')(personId);
     } else if (toldId != null) {
       closeJourney(dialog);
-      setTimeout(() => {
-        pageAction('openSuggestion')(toldId);
-      }, SUGGESTION_DELAY_IN_MILLISECONDS);
+      setTimeout(() => pageAction('openSuggestion')(toldId), SUGGESTION_DELAY_IN_MILLISECONDS);
     }
   });
   document.addEventListener(
@@ -98,9 +85,7 @@ function listenToButtons(dialog: JourneyDialog): void {
 function listenToCanvas({ elements, film }: JourneyDialog): void {
   addCameraGestures(elements.canvas, {
     camera: () => film.camera,
-    change: (camera) => {
-      film.moveTo(camera);
-    },
+    change: (camera) => film.moveTo(camera),
     limits: () => film.limits(),
     tap: (point) => {
       const placeId = film.placeAt(point);
@@ -109,9 +94,7 @@ function listenToCanvas({ elements, film }: JourneyDialog): void {
       }
     },
   });
-  new ResizeObserver(() => {
-    film.measure();
-  }).observe(elements.canvas);
+  new ResizeObserver(() => film.measure()).observe(elements.canvas);
 }
 
 function openJourney(dialog: JourneyDialog): void {

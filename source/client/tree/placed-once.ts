@@ -39,8 +39,8 @@ export function itemsPlacedOnce(
   scope: PlacedScope,
   place: (scope: LayoutScope) => ReadonlyArray<CanopyItem>,
 ): ReadonlyArray<CanopyItem> {
-  const draft = place(layoutScope(scope, new Set()));
-  const kin = draft.flatMap((item) =>
+  const draftItems = place(layoutScope(scope, new Set()));
+  const kin = draftItems.flatMap((item) =>
     isPerson(item) && item.role !== PersonRole.PARTNER ? [item.id] : [],
   );
   return place(layoutScope(scope, new Set(kin)));

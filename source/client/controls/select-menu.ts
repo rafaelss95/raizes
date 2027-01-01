@@ -122,24 +122,16 @@ class SelectMenu {
         this.#open();
       }
     });
-    button.addEventListener('keydown', (event) => {
-      this.#answerButtonKey(event);
-    });
-    popup.addEventListener('keydown', (event) => {
-      this.#navigate(event);
-    });
+    button.addEventListener('keydown', (event) => this.#answerButtonKey(event));
+    popup.addEventListener('keydown', (event) => this.#navigate(event));
     list.addEventListener('click', (event) => {
       const option = closestElement(event, '.select-option');
       if (option != null) {
         this.#choose(option.dataset.value ?? '');
       }
     });
-    search?.addEventListener('input', () => {
-      this.#showOptions();
-    });
-    this.#select.addEventListener('change', () => {
-      this.sync();
-    });
+    search?.addEventListener('input', () => this.#showOptions());
+    this.#select.addEventListener('change', () => this.sync());
   }
 
   #navigate(event: KeyboardEvent): void {
@@ -158,33 +150,17 @@ class SelectMenu {
     const isSearching = event.target === this.#elements.search;
     switch (event.key) {
       case 'ArrowDown':
-        return () => {
-          this.#activate(this.#activeIndex + 1);
-        };
+        return () => this.#activate(this.#activeIndex + 1);
       case 'ArrowUp':
-        return () => {
-          this.#activate(this.#activeIndex - 1);
-        };
+        return () => this.#activate(this.#activeIndex - 1);
       case 'End':
-        return isSearching
-          ? null
-          : (): void => {
-              this.#activate(this.#options().length - 1);
-            };
+        return isSearching ? null : (): void => this.#activate(this.#options().length - 1);
       case 'Enter':
-        return () => {
-          this.#chooseActive();
-        };
+        return () => this.#chooseActive();
       case 'Escape':
-        return () => {
-          this.close(true);
-        };
+        return () => this.close(true);
       case 'Home':
-        return isSearching
-          ? null
-          : (): void => {
-              this.#activate(0);
-            };
+        return isSearching ? null : (): void => this.#activate(0);
     }
     return null;
   }
@@ -205,14 +181,10 @@ class SelectMenu {
     if (popup.getBoundingClientRect().right > innerWidth - SCREEN_EDGE_IN_PIXELS) {
       popup.classList.add('right');
     }
-    requestAnimationFrame(() => {
-      popup.classList.add('open');
-    });
+    requestAnimationFrame(() => popup.classList.add('open'));
     this.#scrollToSelected();
     if (search != null && !isPhone()) {
-      setTimeout(() => {
-        search.focus();
-      }, SEARCH_FOCUS_DELAY_IN_MILLISECONDS);
+      setTimeout(() => search.focus(), SEARCH_FOCUS_DELAY_IN_MILLISECONDS);
     }
   }
 

@@ -36,10 +36,10 @@ enum PlaceKind {
 
 export function familyLayout(rootId: string): FamilyLayout {
   const { startPersonId } = family();
-  const plan = familyPlan(startPersonId);
-  const levels = plan.map(({ level }) => level);
+  const planRows = familyPlan(startPersonId);
+  const levels = planRows.map(({ level }) => level);
   const highest = Math.max(...levels);
-  const rowHeight = Math.min(56, (familyPaper.height - familyPaper.top - 24) / plan.length);
+  const rowHeight = Math.min(56, (familyPaper.height - familyPaper.top - 24) / planRows.length);
   const topOf = (level: number): number =>
     familyPaper.top + (highest - level) * rowHeight + FIRST_ROW_SPACE_IN_MILLIMETERS;
   const line = ancestorDepths(startPersonId);
@@ -47,7 +47,7 @@ export function familyLayout(rootId: string): FamilyLayout {
     id === rootId
       ? nameSizes.root
       : (nameSizes.ancestor[line.get(id) ?? Infinity] ?? nameSizes.other);
-  const rows = fittingRows(plan, topOf, { nameSize, scale: 1 });
+  const rows = fittingRows(planRows, topOf, { nameSize, scale: 1 });
   const places = placesOf(rows);
   const links = linksOf(places);
   const middles = spacedRows(
@@ -73,11 +73,11 @@ export function familyLayout(rootId: string): FamilyLayout {
 }
 
 function fittingRows(
-  plan: ReturnType<typeof familyPlan>,
+  planRows: ReturnType<typeof familyPlan>,
   topOf: (level: number) => number,
   sizes: TileSizes,
 ): ReadonlyArray<MeasuredRow> {
-  const measured = plan.map(({ blocks, level }): MeasuredRow => {
+  const measured = planRows.map(({ blocks, level }): MeasuredRow => {
     const tiled = blocks.map((block) => tiledBlock(block, sizes));
     const items = tiled.map(({ key, width }) => ({
       gap: BLOCK_SPACE_IN_MILLIMETERS * sizes.scale,
@@ -94,7 +94,7 @@ function fittingRows(
   );
   return isFitting || sizes.scale < SMALLEST_SCALE
     ? measured
-    : fittingRows(plan, topOf, { ...sizes, scale: sizes.scale * SCALE_STEP });
+    : fittingRows(planRows, topOf, { ...sizes, scale: sizes.scale * SCALE_STEP });
 }
 
 function linkMark(

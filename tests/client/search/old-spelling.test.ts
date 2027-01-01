@@ -24,15 +24,15 @@ test.each([
   { searched: 'lírio', written: 'lyrio' },
   { searched: 'camin', written: 'caminho' },
   { searched: 'cam', written: 'caminho' },
-])('reads "$written" as "$searched"', ({ searched, written }) => {
-  expect(isSameWord(spellingOf(written), spellingOf(searched))).toBe(true);
-});
+])('reads "$written" as "$searched"', ({ searched, written }) =>
+  expect(isSameWord(spellingOf(written), spellingOf(searched))).toBe(true),
+);
 
 test.each([
   { searched: 'carro', written: 'caro' },
   { searched: 'chave', written: 'cave' },
   { searched: 'posse', written: 'pose' },
   { searched: 'pais', written: 'paz' },
-])('keeps "$written" apart from "$searched"', ({ searched, written }) => {
-  expect(isSameWord(spellingOf(written), spellingOf(searched))).toBe(false);
-});
+])('keeps "$written" apart from "$searched"', ({ searched, written }) =>
+  expect(isSameWord(spellingOf(written), spellingOf(searched))).toBe(false),
+);

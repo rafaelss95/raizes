@@ -80,14 +80,13 @@ test('draws no move of a person with two places of birth', () => {
   expect(travelLegs('grandfather')).toStrictEqual([]);
 });
 
-test('numbers the stops of a person', () => {
+test('numbers the stops of a person', () =>
   expect(travelStops('grandfather').map(({ placeId }) => placeId)).toStrictEqual([
     'island',
     'harbor',
     'valley',
     'harbor',
-  ]);
-});
+  ]));
 
 test('lists who is out of the map, also by branch and by era', () => {
   const unknownIds = ['aunt', 'companion', 'half', 'mother', 'stepmother'];

@@ -25,9 +25,7 @@ export enum PersonAction {
 
 function copyPersonLink(id: string): void {
   const address = personAddress(id);
-  copyAddress(address).catch(() => {
-    pageAction('showNotice')(address);
-  });
+  copyAddress(address).catch(() => pageAction('showNotice')(address));
 }
 
 export function runPersonAction(action: PersonAction, id: string): void {

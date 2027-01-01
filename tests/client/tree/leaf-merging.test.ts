@@ -24,6 +24,4 @@ test('keeps leaves that are far apart in parts of their own', () => {
   expect(html.match(TILE_PATTERN)).toHaveLength(2);
 });
 
-test('draws nothing without leaves', () => {
-  expect(mergedLeavesHtml([], 'brown')).toBe('');
-});
+test('draws nothing without leaves', () => expect(mergedLeavesHtml([], 'brown')).toBe(''));

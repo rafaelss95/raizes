@@ -73,19 +73,19 @@ export function journalHtml({ inquiries, searches }: Journal, now: Date): string
     : days.map((day) => dayHtml(day)).join('');
 }
 
-function dayHtml({ asked, day, dayCount, empty, notes, sent }: JournalDay): string {
+function dayHtml({ asked, day, dayCount, emptySearches, notes, sent }: JournalDay): string {
   const lines = notes.map(
     ({ address, isFound, text, title }) =>
       `<li class="journal-event"${isFound ? ' data-found' : ''}><b>${escapedHtml(title)}</b>${text.length === 0 ? '' : `<p class="journal-event-text">${escapedHtml(text)}</p>`}${linkHtml(address)}</li>`,
   );
-  const places = [...new Set(empty.map((search) => searchTitle(search)))];
+  const places = [...new Set(emptySearches.map((search) => searchTitle(search)))];
   const folds = [
-    empty.length === 0
+    emptySearches.length === 0
       ? ''
       : foldHtml(
-          emptyPlacesText(empty.length),
+          emptyPlacesText(emptySearches.length),
           places.slice(0, HINT_PLACE_COUNT).join(', '),
-          journalRowsHtml(empty.map((search) => searchRow(search))),
+          journalRowsHtml(emptySearches.map((search) => searchRow(search))),
         ),
     sent.length === 0
       ? ''

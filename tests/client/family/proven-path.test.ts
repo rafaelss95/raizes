@@ -8,9 +8,7 @@ import { familyOfCousins, familyWithUnevenLines } from '#tests/support/shared-an
 
 const proven = { proof: Proof.ORIGINAL };
 
-beforeEach(() => {
-  setFamily(familyWith({}));
-});
+beforeEach(() => setFamily(familyWith({})));
 
 test('climbs to an ancestor and goes down to a relative', () => {
   expect(provenPath('child', 'grandfather')).toStrictEqual([
@@ -24,9 +22,8 @@ test('climbs to an ancestor and goes down to a relative', () => {
   expect(provenPath('child', 'child')).toStrictEqual([]);
 });
 
-test('finds no path to who is not a blood relative', () => {
-  expect(provenPath('child', 'companion')).toBeNull();
-});
+test('finds no path to who is not a blood relative', () =>
+  expect(provenPath('child', 'companion')).toBeNull());
 
 test('takes the best proven of two paths, even when it is the longer one', () => {
   const uneven = familyWithUnevenLines();

@@ -46,9 +46,7 @@ function statusText(): string {
 }
 
 async function untilStatus(text: string): Promise<void> {
-  await vi.waitFor(() => {
-    expect(statusText()).toBe(text);
-  });
+  await vi.waitFor(() => expect(statusText()).toBe(text));
 }
 
 function sendEmail(email: string): void {
@@ -85,9 +83,9 @@ function openForm(): void {
 }
 
 async function waitForAnswer(): Promise<void> {
-  await vi.waitFor(() => {
-    expect(controlsLike({ attributes: { 'aria-busy': anyValue } })).toHaveLength(0);
-  });
+  await vi.waitFor(() =>
+    expect(controlsLike({ attributes: { 'aria-busy': anyValue } })).toHaveLength(0),
+  );
 }
 
 async function openLoadedDialog(): Promise<void> {
@@ -375,9 +373,7 @@ test('cancels the calendar link of a person, after asking', async () => {
   serveWorker(ADMINISTRATOR_EMAIL, store);
   showControlsPage();
   openAccessDialog();
-  await vi.waitFor(() => {
-    expect(bodyText()).toContain(RELATIVE_EMAIL);
-  });
+  await vi.waitFor(() => expect(bodyText()).toContain(RELATIVE_EMAIL));
   openEntry(ADMINISTRATOR_EMAIL);
   expect(controlsLike({ data: { accessCalendar: anyValue } })).toHaveLength(0);
   press({ data: { accessBack: anyValue } });

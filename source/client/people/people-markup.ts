@@ -23,12 +23,12 @@ export function peopleListHtml(people: ReadonlyArray<Person>, canInvite: boolean
   }
   const viewerId = currentViewerId();
   const others = people.filter(({ id }) => id !== viewerId);
-  const viewer = people.filter(({ id }) => id === viewerId);
+  const viewerPeople = people.filter(({ id }) => id === viewerId);
   const sections = [...groupedBy(others, ({ name }) => initialOf(name))].map(
     ([initial, listed]) =>
       `<section class="question-section"><h3 class="question-section-title">${escapedHtml(initial)}</h3>${rowsHtml(listed)}</section>`,
   );
-  return `${canInvite ? invitationHtml() : ''}${rowsHtml(viewer)}${sections.join('')}`;
+  return `${canInvite ? invitationHtml() : ''}${rowsHtml(viewerPeople)}${sections.join('')}`;
 }
 
 function initialOf(name: string): string {

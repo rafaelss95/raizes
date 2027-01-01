@@ -40,17 +40,13 @@ function contributionStep(personId: string): TourStep {
     ? {
         ...tourTexts.edit,
         next: tourTexts.finish,
-        onTouch: (): void => {
-          pageAction('openEdit')(personId);
-        },
+        onTouch: (): void => pageAction('openEdit')(personId),
         target: () => shownElement(EDIT_BUTTON),
       }
     : {
         ...tourTexts.suggest,
         next: tourTexts.finish,
-        onTouch: (): void => {
-          pageAction('openSuggestion')(personId);
-        },
+        onTouch: (): void => pageAction('openSuggestion')(personId),
         target: () => shownElement(SUGGEST_BUTTON),
       };
 }
@@ -69,9 +65,7 @@ function sheetStep(rootId: string, chosen: ChosenPerson): TourStep {
   return {
     ...tourTexts.sheet,
     next: tourTexts.openSheet,
-    onNext: (): void => {
-      pageAction('selectPerson')(id);
-    },
+    onNext: (): void => pageAction('selectPerson')(id),
     target: () => cardOf(id),
   };
 }

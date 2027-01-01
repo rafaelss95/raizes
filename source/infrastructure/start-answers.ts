@@ -57,9 +57,7 @@ export async function pageWithAnswers(
 
 function endingWith(text: string): TransformStream<Uint8Array, Uint8Array> {
   return new TransformStream({
-    flush: (controller): void => {
-      controller.enqueue(new TextEncoder().encode(text));
-    },
+    flush: (controller): void => controller.enqueue(new TextEncoder().encode(text)),
   });
 }
 

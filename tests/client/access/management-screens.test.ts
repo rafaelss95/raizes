@@ -156,11 +156,11 @@ test('chooses the branches of an administrator, and the log names them', async (
   const control = controlLike({ data: { branch: 'lago' } });
   Object.assign(control, { checked: true });
   control.fire('change');
-  await vi.waitFor(() => {
+  await vi.waitFor(() =>
     expect(controlOf('access-status').textContent).toBe(
       branchesChangedText('Eva do Bosque', 'Lago e Bosque'),
-    );
-  });
+    ),
+  );
   expect(answer).toHaveBeenLastCalledWith(
     expect.anything(),
     expect.objectContaining({ body: '{"branches":["lago","bosque"]}' }),

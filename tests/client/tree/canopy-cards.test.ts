@@ -53,9 +53,9 @@ test.each([
   { proof: Proof.FAMILY, title: treeCopy.proofFamily },
   { proof: Proof.INDEXED, title: treeCopy.proofIndexed },
   { proof: Proof.ORIGINAL, title: treeCopy.mixedProof },
-])('tells how $proof proves a person whose dates the family told', ({ proof, title }) => {
-  expect(dotTitle({ birthProof: Proof.FAMILY, proof })).toBe(title);
-});
+])('tells how $proof proves a person whose dates the family told', ({ proof, title }) =>
+  expect(dotTitle({ birthProof: Proof.FAMILY, proof })).toBe(title),
+);
 
 test.each([
   { proof: Proof.CERTIFICATE, title: treeCopy.proofCertificate },

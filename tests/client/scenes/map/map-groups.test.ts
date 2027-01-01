@@ -70,12 +70,11 @@ test('counts each person once and stays probable only when every place is', () =
   expect(alone?.isProbable).toBe(true);
 });
 
-test('gathers the regions of the map', () => {
+test('gathers the regions of the map', () =>
   expect(mapRegions(shown('alpha', 'far', 'beta', 'delta'))).toStrictEqual([
     { name: 'São Paulo e Minas Gerais', placeIds: ['alpha', 'beta', 'delta'] },
     { name: 'Terra', placeIds: ['far'] },
-  ]);
-});
+  ]));
 
 test('names a place and its region', () => {
   expect([placeName('alpha'), placeName('land')]).toStrictEqual(['Alfa', 'Terra, sem cidade']);

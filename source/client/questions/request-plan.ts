@@ -45,8 +45,8 @@ export function requestPlan(log: ResearchLog): RequestPlan {
   };
 }
 
-function comparedRanks(one: ReadonlyArray<number>, other: ReadonlyArray<number>): number {
-  for (const [index, rank] of one.entries()) {
+function comparedRanks(oneRanks: ReadonlyArray<number>, other: ReadonlyArray<number>): number {
+  for (const [index, rank] of oneRanks.entries()) {
     const difference = rank - (other[index] ?? 0);
     if (difference !== 0) {
       return difference;
@@ -60,22 +60,22 @@ function isOpen({ clues, question, waitingSince }: RequestItem): boolean {
 }
 
 function isPriority({ personId }: Question): boolean {
-  const scope = personId == null ? [] : scopeOf(personId);
+  const scopeBranches = personId == null ? [] : scopeOf(personId);
   return family().branches.some(
-    ({ id, isSearchPriority }) => isSearchPriority === true && scope.includes(id),
+    ({ id, isSearchPriority }) => isSearchPriority === true && scopeBranches.includes(id),
   );
 }
 
 function itemOf(question: Question, log: ResearchLog): RequestItem {
-  const about = log.searches.filter(({ personIds }) => personIds.includes(question.id));
+  const questionSearches = log.searches.filter(({ personIds }) => personIds.includes(question.id));
   const withOutcome = (outcome: SearchOutcome): ReadonlyArray<Search> =>
-    about.filter((search) => search.outcome === outcome);
+    questionSearches.filter((search) => search.outcome === outcome);
   return {
     clues: withOutcome(SearchOutcome.CLUE),
     empties: withOutcome(SearchOutcome.EMPTY),
     question,
     reason: reasonOfSection[question.section],
-    waitingSince: pendingMoment(question, about, log),
+    waitingSince: pendingMoment(question, questionSearches, log),
   };
 }
 
@@ -101,13 +101,13 @@ function timeOf(moment: string | null): number {
 
 function pendingMoment(
   { id }: Question,
-  about: ReadonlyArray<Search>,
+  questionSearches: ReadonlyArray<Search>,
   { requests }: ResearchLog,
 ): string | null {
   const mark = requests.get(id);
   const momentsWith = (outcome: SearchOutcome, state: RequestState): ReadonlyArray<string> =>
     [
-      about.flatMap((search) => (search.outcome === outcome ? [search.createdAt] : [])),
+      questionSearches.flatMap((search) => (search.outcome === outcome ? [search.createdAt] : [])),
       mark?.state === state ? [mark.changedAt] : [],
     ].flat();
   const askedAt = latest(momentsWith(SearchOutcome.ASKED, RequestState.ASKED));

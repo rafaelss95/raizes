@@ -46,10 +46,10 @@ function descendantText({ arrival, descendantCount }: OpeningScene, time: number
 }
 
 function generationText({ id, nodes }: OpeningScene, level: number): string {
-  const generation = nodes.filter((node) => node.level === level);
+  const generationNodes = nodes.filter((node) => node.level === level);
   return enteredGenerationText({
-    count: distinctPersonCount(generation),
-    isWomenOnly: generation.every((node) => isFemale(node.id)),
+    count: distinctPersonCount(generationNodes),
+    isWomenOnly: generationNodes.every((node) => isFemale(node.id)),
     isYou: isViewer(id),
     level,
   });

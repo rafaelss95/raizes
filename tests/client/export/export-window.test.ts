@@ -21,8 +21,8 @@ function shownScreens(): ReadonlyArray<string> {
   return screens.filter((name) => !controlOf(name).hidden);
 }
 
-function textOf([call]: ReadonlyArray<ReadonlyArray<unknown>>): Promise<string> {
-  const [file] = call ?? [];
+function textOf([callValues]: ReadonlyArray<ReadonlyArray<unknown>>): Promise<string> {
+  const [file] = callValues ?? [];
   return file instanceof File ? file.text() : Promise.resolve('');
 }
 

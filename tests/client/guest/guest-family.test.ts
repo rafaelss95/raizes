@@ -340,21 +340,17 @@ function guestDiscoveries(changes: Partial<Discovery>, generation = 3): Readonly
   return guestFamily(family).discoveries ?? [];
 }
 
-test('keeps a discovery about the dead without its closed documents', () => {
-  expect(guestDiscoveries({}).map(({ documentIds }) => documentIds)).toStrictEqual([['marriage']]);
-});
+test('keeps a discovery about the dead without its closed documents', () =>
+  expect(guestDiscoveries({}).map(({ documentIds }) => documentIds)).toStrictEqual([['marriage']]));
 
 test.each([
   { changes: { personIds: ['aunt'] }, name: 'about someone alive' },
   { changes: { text: 'Told by Beto' }, name: 'that names someone alive' },
   { changes: { text: 'Friend of Zulmira' }, name: 'that names a stranger near the living' },
-])('hides a discovery $name', ({ changes }) => {
-  expect(guestDiscoveries(changes)).toStrictEqual([]);
-});
+])('hides a discovery $name', ({ changes }) => expect(guestDiscoveries(changes)).toStrictEqual([]));
 
-test('names the people of old documents', () => {
-  expect(guestDiscoveries({ text: 'Friend of Zulmira' }, ANCIENT_GENERATION)).toHaveLength(1);
-});
+test('names the people of old documents', () =>
+  expect(guestDiscoveries({ text: 'Friend of Zulmira' }, ANCIENT_GENERATION)).toHaveLength(1));
 
 test('hides a remark that names someone alive or a stranger near them', () => {
   const remark = { record: RecordName.OLDEST_BIRTH, subjectId: 'grandfather' };

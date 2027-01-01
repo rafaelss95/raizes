@@ -13,9 +13,7 @@ const SECOND = '2126-01-02T00:00:00Z';
 const THIRD = '2126-01-03T00:00:00Z';
 const untouched: ResearchLog = { requests: new Map(), searches: [] };
 
-beforeEach(() => {
-  setFamily(questionFamily());
-});
+beforeEach(() => setFamily(questionFamily()));
 
 function search(outcome: SearchOutcome, createdAt: string, id = 'elder'): Search {
   return { createdAt, outcome, personIds: [id], text: 'Livro 1.' };

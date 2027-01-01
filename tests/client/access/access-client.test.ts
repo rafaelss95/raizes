@@ -139,9 +139,9 @@ test('opens the page without a link when the answer does not come', async () => 
 test('asks for a new sign-in when the session has ended', async () => {
   serveAnswer(() => Object.defineProperty(Response.error(), 'type', { value: 'opaqueredirect' }));
   await expect(loadAccessEmails()).resolves.toStrictEqual({
+    changes: [],
     emails: [],
     failure: apiTexts.sessionEnded,
-    log: [],
     profiles: startProfiles,
   });
   await expect(loadRole()).resolves.toMatchObject({ failure: apiTexts.sessionEnded });
@@ -163,9 +163,9 @@ test.each([
 ])('tells that the list did not load after $name', async ({ answer }) => {
   serveAnswer(answer);
   await expect(loadAccessEmails()).resolves.toStrictEqual({
+    changes: [],
     emails: [],
     failure: accessAnswerTexts.failure,
-    log: [],
     profiles: startProfiles,
   });
 });
@@ -173,6 +173,7 @@ test.each([
 test('skips an entry without an e-mail', async () => {
   serveAnswer(() => Response.json({ emails: [null, { email: '' }, { email: FRIEND_EMAIL }] }));
   await expect(loadAccessEmails()).resolves.toStrictEqual({
+    changes: [],
     emails: [
       {
         addedAt: null,
@@ -190,7 +191,6 @@ test('skips an entry without an e-mail', async () => {
       },
     ],
     failure: null,
-    log: [],
     profiles: startProfiles,
   });
 });

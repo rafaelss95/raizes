@@ -11,7 +11,7 @@ const writtenNotes = [
   'Another new note',
 ];
 
-test('tells an edited note from a new one, in any order', () => {
+test('tells an edited note from a new one, in any order', () =>
   expect(noteChanges(oldNotes, writtenNotes)).toStrictEqual({
     added: ['A new note', 'Another new note'],
     edited: [
@@ -19,16 +19,14 @@ test('tells an edited note from a new one, in any order', () => {
       { after: 'He had a red boat', before: OLD_BOAT },
     ],
     removed: ['Nobody knows his school'],
-  });
-});
+  }));
 
-test('takes one note in the place of another as a rewrite', () => {
+test('takes one note in the place of another as a rewrite', () =>
   expect(noteChanges([OLD_JOB, OLD_BOAT], [OLD_JOB, 'Sailor'])).toStrictEqual({
     added: [],
     edited: [{ after: 'Sailor', before: OLD_BOAT }],
     removed: [],
-  });
-});
+  }));
 
 test('keeps every text written over two equal notes', () => {
   const equalNotes = [OLD_BOAT, OLD_BOAT];

@@ -45,6 +45,6 @@ test('names the places', () => {
 test.each([
   { kilometers: 1500, text: '1500', thousands: 1 },
   { kilometers: 6500, text: '6 mil', thousands: 6 },
-])('writes $kilometers kilometers', ({ kilometers, text, thousands }) => {
-  expect(distanceText(kilometers, thousands)).toBe(text);
-});
+])('writes $kilometers kilometers', ({ kilometers, text, thousands }) =>
+  expect(distanceText(kilometers, thousands)).toBe(text),
+);

@@ -45,7 +45,5 @@ test.each([
 
 test.each(['cousin', 'aunt', 'line-2', 'brother', 'first-child', 'spouse'])(
   'explains nothing about %s',
-  (id) => {
-    expect(cousinExplanation(id, 'line-1')).toBeNull();
-  },
+  (id) => expect(cousinExplanation(id, 'line-1')).toBeNull(),
 );

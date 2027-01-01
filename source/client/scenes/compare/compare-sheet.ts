@@ -62,9 +62,7 @@ export class CompareSheet {
         }
       },
     });
-    this.#size = new ResizeObserver(() => {
-      this.#frame(false);
-    });
+    this.#size = new ResizeObserver(() => this.#frame(false));
     this.#size.observe(canvas);
   }
 
@@ -94,12 +92,12 @@ export class CompareSheet {
     const { height, width } = prepareCanvas(this.#canvas, SHARPNESS);
     canvasContext(this.#canvas).clearRect(0, 0, width, height);
     const file = familyDocument.sheets[sheetIndex]?.file;
-    const image = file == null ? [] : await loadedPicture(file);
+    const sheetImages = file == null ? [] : await loadedPicture(file);
     if (this.#familyDocument !== familyDocument || this.#sheetIndex !== sheetIndex) {
-      releasePicture(image);
+      releasePicture(sheetImages);
       return false;
     }
-    this.#image = image;
+    this.#image = sheetImages;
     this.#frame(false);
     return true;
   }
@@ -192,10 +190,10 @@ export class CompareSheet {
     return lines.find(({ line }) => isOnLine(line.box, { x, y }, reach)) ?? null;
   }
 
-  #paint(sheet: DocumentSheet, image: SheetImage, camera: PlacedCamera): void {
+  #paint(sheet: DocumentSheet, sheetImages: SheetImage, camera: PlacedCamera): void {
     const canvas = this.#canvas;
     const { context, height, width } = prepareCanvas(canvas, SHARPNESS);
-    const source = pictureFor(image, (sheet.width * canvas.width) / camera.width);
+    const source = pictureFor(sheetImages, (sheet.width * canvas.width) / camera.width);
     const scale = width / camera.width;
     this.#camera = { ...camera, middle: height / 2 };
     Object.assign(context, { fillStyle: TABLE_COLOR });
@@ -232,9 +230,7 @@ export class CompareSheet {
 
   #wake(): void {
     if (this.#request === 0) {
-      this.#request = requestAnimationFrame((now) => {
-        this.#draw(now);
-      });
+      this.#request = requestAnimationFrame((now) => this.#draw(now));
     }
   }
 }

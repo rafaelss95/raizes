@@ -36,25 +36,12 @@ const tour: Tour = {
 
 export function startTour(): void {
   const elements = newTourElements();
-  const open = (): void => {
-    openTour(elements);
-  };
+  const open = (): void => openTour(elements);
   registerPageActions({ openTour: open });
-  registerWindow(WindowName.TOUR, {
-    close: () => {
-      closeTour(elements);
-    },
-    open,
-  });
-  elements.next.addEventListener('click', () => {
-    goForward(elements);
-  });
-  elements.light.addEventListener('click', () => {
-    touchLight(elements);
-  });
-  elements.skip.addEventListener('click', () => {
-    leaveTour(elements);
-  });
+  registerWindow(WindowName.TOUR, { close: () => closeTour(elements), open });
+  elements.next.addEventListener('click', () => goForward(elements));
+  elements.light.addEventListener('click', () => touchLight(elements));
+  elements.skip.addEventListener('click', () => leaveTour(elements));
   document.addEventListener(
     'keydown',
     (event) => {
@@ -154,9 +141,7 @@ function goForward(elements: TourElements): void {
 }
 
 function keepDrawing(elements: TourElements): void {
-  tour.frame = requestAnimationFrame((now) => {
-    drawFrame(elements, now);
-  });
+  tour.frame = requestAnimationFrame((now) => drawFrame(elements, now));
 }
 
 function leaveTour(elements: TourElements): void {

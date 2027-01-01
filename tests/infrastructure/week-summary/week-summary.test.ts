@@ -35,7 +35,7 @@ const delivery = {
   siteAddress: 'https://tree.example.test',
 };
 const environment = mailEnvironment(memoryStore(), ADMINISTRATOR_EMAIL);
-const quietNews = { suggestions: [], tree: [] };
+const quietNews = { suggestions: [], treeItems: [] };
 
 function noticeOf(notice: Omit<WeekNotice, 'lastAt'>): WeekNotice {
   return { ...notice, lastAt: notice.firstAt };

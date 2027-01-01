@@ -66,9 +66,9 @@ export function startSuggestionForm(): void {
   enhanceSelect(personField(), true);
   fillPeople();
   syncSelects();
-  personField().addEventListener('change', () => {
-    openedWindow(WindowName.SUGGESTION, personField().value);
-  });
+  personField().addEventListener('change', () =>
+    openedWindow(WindowName.SUGGESTION, personField().value),
+  );
   const closeWithQuestion = (): void => {
     if (!confirmDiscard(FORM, closeSuggestion)) {
       closeSuggestion();

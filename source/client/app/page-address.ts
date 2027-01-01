@@ -37,7 +37,7 @@ export function addressOf(state: AddressState): string {
   const { mapSheet, personId, reach, rootId, traits, view, windows } = state;
   const isMap = view === ViewId.MAP;
   const isEveryBranch = branches.length === allBranchIds().length;
-  const addressedSheet = isMap && mapSheet != null ? [[mapSheet.kind, mapSheet.id] as const] : [];
+  const sheetEntries = isMap && mapSheet != null ? [[mapSheet.kind, mapSheet.id] as const] : [];
   const chosenTraits = Object.values(TraitKind).map(
     (kind) => [kind, traits[kind]?.join(VALUE_SEPARATOR) ?? null] as const,
   );
@@ -50,7 +50,7 @@ export function addressOf(state: AddressState): string {
     [AddressKey.BRANCHES, isEveryBranch ? null : branches.join(VALUE_SEPARATOR)],
     [AddressKey.CONFIRMATION, confirmationValue(confirmations)],
   ] as const;
-  const parameters = [entries, chosenTraits, addressedSheet, [...windows]]
+  const parameters = [entries, chosenTraits, sheetEntries, [...windows]]
     .flat()
     .flatMap(([key, value]) =>
       value == null ? [] : [value.length === 0 ? key : `${key}=${encodedValue(value)}`],

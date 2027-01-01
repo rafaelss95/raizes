@@ -16,11 +16,10 @@ test('cuts the summary into sentences without losing a letter', () => {
   expect(sentencesOf(text)).toStrictEqual(['He was born in 1900. ', 'She was born later.']);
 });
 
-test('joins the words cut by the end of a line and reads the names', () => {
+test('joins the words cut by the end of a line and reads the names', () =>
   expect(phrasesOf('Aos dez bap-', 'tizei a [Gil Lago|grandfather] [sic]', 'filho.')).toStrictEqual(
     [{ firstLine: 0, lineCount: 3, text: 'Aos dez baptizei a Gil Lago filho.' }],
-  );
-});
+  ));
 
 test('starts from a line in the middle of a phrase', () => {
   const passages = sampleDocument.passages.slice(0, 1);

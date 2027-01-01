@@ -95,8 +95,7 @@ test('puts a remark only in the house that it names', () => {
   );
 });
 
-test('writes one, two, or more years', () => {
+test('writes one, two, or more years', () =>
   expect(
     [['1800'], ['1800', '1802'], ['1800', '1802', '1804']].map((years) => yearsSpan(years)),
-  ).toStrictEqual(['1800', '1800 e 1802', '1800 a 1804']);
-});
+  ).toStrictEqual(['1800', '1800 e 1802', '1800 a 1804']));

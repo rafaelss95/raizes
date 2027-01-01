@@ -24,9 +24,9 @@ const THUMBNAIL_HEIGHT_IN_PIXELS = 60;
 export function startSearchDocuments(): void {
   registerPageActions({ showFoundDocuments });
   for (const { button, group } of jumps) {
-    elementOf(button, HTMLElement).addEventListener('click', () => {
-      elementOf(group, HTMLElement).scrollIntoView({ block: 'start' });
-    });
+    elementOf(button, HTMLElement).addEventListener('click', () =>
+      elementOf(group, HTMLElement).scrollIntoView({ block: 'start' }),
+    );
   }
   elementOf('search-documents', HTMLElement).addEventListener('click', (event) => {
     const id = closestElement(event, '[data-found]')?.dataset.found;
@@ -41,7 +41,7 @@ function hitExcerptHtml(modernText: string, { found, part, text }: DocumentHit):
     case FoundPart.SUMMARY:
       return excerptHtml(text, found);
     case FoundPart.TITLE:
-      return excerptHtml(modernText, { closest: [], every: [] });
+      return excerptHtml(modernText, { allWords: [], closest: [] });
     case FoundPart.TODAY:
     case FoundPart.TRANSCRIPTION:
       return excerptHtml(text, found);
@@ -50,7 +50,7 @@ function hitExcerptHtml(modernText: string, { found, part, text }: DocumentHit):
 
 function hitHtml({ familyDocument, hit }: FoundDocument, searched: SearchedWords): string {
   const { id, modernText, title } = familyDocument;
-  const titleWords = foundWords(wordsOf(title), searched)?.every ?? [];
+  const titleWords = foundWords(wordsOf(title), searched)?.allWords ?? [];
   return `<button aria-selected="false" class="search-result found-document" data-found="${id}" id="found-${id}" role="option" tabindex="-1" type="button">${thumbnailHtml(familyDocument, THUMBNAIL_HEIGHT_IN_PIXELS)}<span class="found-text"><b class="found-title">${markedHtml(title, titleWords)}${clueBadgeHtml(familyDocument)}</b><small class="found-year">${escapedHtml(ownerAndYear(familyDocument))}</small><span class="found-excerpt">${hitExcerptHtml(modernText, hit)}</span></span></button>`;
 }
 

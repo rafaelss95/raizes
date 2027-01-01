@@ -45,12 +45,12 @@ export function drawOpeningFrame(scene: OpeningScene, time: number, stage: Openi
   drawPeople(painting);
 }
 
-function grownLimb({ limb }: OpeningNode, growth: number): ReadonlyArray<Point> {
-  const end = growth * (limb.length - 1);
+function grownLimb({ limbPoints }: OpeningNode, growth: number): ReadonlyArray<Point> {
+  const end = growth * (limbPoints.length - 1);
   const whole = Math.floor(end);
-  const points = limb.slice(0, whole + 1);
-  const point = limb[whole];
-  const nextPoint = limb[whole + 1];
+  const points = limbPoints.slice(0, whole + 1);
+  const point = limbPoints[whole];
+  const nextPoint = limbPoints[whole + 1];
   if (point == null || nextPoint == null) {
     return points;
   }
@@ -64,14 +64,14 @@ function grownLimb({ limb }: OpeningNode, growth: number): ReadonlyArray<Point> 
 
 function drawDescendingLight({ frame, scene, time, view: { placed, zoom } }: Painting): void {
   const size = Math.max(zoom, 0.8);
-  for (const { level, limb } of scene.nodes) {
+  for (const { level, limbPoints } of scene.nodes) {
     const progress = descentAt(scene, level, time);
     if (progress <= 0 || progress >= 1.25) {
       continue;
     }
     for (let index = 0; index < LIGHT_TRAIL_LENGTH; index += 1) {
       const part = progress - index * 0.045;
-      const point = limb[Math.round((1 - smoothStep(part)) * (limb.length - 1))];
+      const point = limbPoints[Math.round((1 - smoothStep(part)) * (limbPoints.length - 1))];
       if (part < 0 || part > 1 || point == null) {
         continue;
       }
@@ -124,7 +124,7 @@ function drawLimbs({ frame, scene, time, view }: Painting): void {
   context.lineJoin = 'round';
   for (const node of scene.nodes.toSorted((one, other) => other.level - one.level)) {
     const growth = growthAt(node, time);
-    if (growth <= 0 || node.limb.length === 0) {
+    if (growth <= 0 || node.limbPoints.length === 0) {
       continue;
     }
     const color = limbColor(litnessAt(scene, node.level, time));
@@ -136,7 +136,7 @@ function drawLimbs({ frame, scene, time, view }: Painting): void {
 
 function drawPollen({ frame, scene, time }: Painting): void {
   const { height, width } = frame;
-  for (const { phase, size, speed, x, y } of scene.pollen) {
+  for (const { phase, size, speed, x, y } of scene.pollenGrains) {
     const top = (y * height - time * speed) % height;
     drawGlow(frame, {
       size: size * 2.2,

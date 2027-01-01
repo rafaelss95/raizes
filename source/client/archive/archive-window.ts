@@ -29,9 +29,7 @@ const shown: ShownArchive = { filter: wholeArchive, sections: [] };
 const panel = new FilterPanel('archive-filters', () =>
   archiveFields(
     () => shown.filter,
-    (changes) => {
-      showFilter({ ...shown.filter, ...changes });
-    },
+    (changes) => showFilter({ ...shown.filter, ...changes }),
   ),
 );
 
@@ -39,12 +37,10 @@ export function startArchive(): void {
   registerPageActions({ openArchive });
   startSheet(sheet, openArchive);
   searchField().addEventListener('input', filterArchive);
-  elementOf('archive-clear', HTMLElement).addEventListener('click', () => {
-    openArchive();
-  });
-  elementOf('archive-compare', HTMLElement).addEventListener('click', () => {
-    pageAction('openCompare')();
-  });
+  elementOf('archive-clear', HTMLElement).addEventListener('click', () => openArchive());
+  elementOf('archive-compare', HTMLElement).addEventListener('click', () =>
+    pageAction('openCompare')(),
+  );
   bodyElement().addEventListener('click', (event) => {
     const id = closestElement(event, '[data-document]')?.dataset.document;
     if (id != null) {

@@ -272,14 +272,14 @@ function sideLimb(start: Point, target: Point, link: LimbLink, thickness: number
   const radius = Math.min(18, Math.abs(target.x - start.x));
   const end = { x: target.x, y: target.y + 6 };
   const turn = { x: target.x - direction * radius, y: start.y };
-  const curve = bezierPoints(
+  const curvePoints = bezierPoints(
     [turn, { x: target.x - direction * 4, y: start.y }, { x: target.x, y: start.y + 3 }, end],
     CURVE_STEPS,
   );
   return {
     ...link,
     endWidth: Math.max(2.4, thickness * 0.55),
-    points: radius < 2 ? [start, end] : [start, turn, ...curve.slice(1)],
+    points: radius < 2 ? [start, end] : [start, turn, ...curvePoints.slice(1)],
     startWidth: thickness,
   };
 }

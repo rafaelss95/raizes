@@ -31,11 +31,11 @@ export function ribbonPath(
       right: { x: point.x - offset.x, y: point.y - offset.y },
     };
   });
-  const outline = [
+  const outlinePoints = [
     edges.map((edge) => edge.left),
     edges.map((edge) => edge.right).toReversed(),
   ].flat();
-  return `M ${outline.map((point) => `${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' L ')} Z`;
+  return `M ${outlinePoints.map((point) => `${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' L ')} Z`;
 }
 
 export type Point = { x: number; y: number };

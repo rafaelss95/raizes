@@ -75,12 +75,8 @@ function loadedLogo(): Promise<HTMLImageElement | null> {
   const source = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${width * LOGO_SCALE}" height="${height * LOGO_SCALE}">${drawing}</svg>`;
   return new Promise((resolve) => {
     const image = new Image();
-    image.addEventListener('load', () => {
-      resolve(image);
-    });
-    image.addEventListener('error', () => {
-      resolve(null);
-    });
+    image.addEventListener('load', () => resolve(image));
+    image.addEventListener('error', () => resolve(null));
     image.src = `data:image/svg+xml,${encodeURIComponent(source)}`;
   });
 }

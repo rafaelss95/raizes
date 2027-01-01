@@ -11,9 +11,9 @@ test.each([
   { count: 2, text: '100%', total: 2 },
   { count: 511, text: '99%', total: 512 },
   { count: 4, text: 'menos de 1%', total: 2048 },
-])('writes $count of $total as $text', ({ count, text, total }) => {
-  expect(percentText(count, total)).toBe(text);
-});
+])('writes $count of $total as $text', ({ count, text, total }) =>
+  expect(percentText(count, total)).toBe(text),
+);
 
 test('shortens the lowest percentage beside the tree', () => {
   expect(shortPercentText(1, GREAT_GREAT_GRANDPARENTS)).toBe('25%');

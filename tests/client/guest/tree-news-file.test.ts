@@ -73,6 +73,5 @@ test('leaves out a title about someone alive or outside the tree', () => {
   }
 });
 
-test('writes an empty list for a family without news', () => {
-  expect(treeNewsFile(sampleFamily)).toBe('[]');
-});
+test('writes an empty list for a family without news', () =>
+  expect(treeNewsFile(sampleFamily)).toBe('[]'));

@@ -24,9 +24,7 @@ const administrator: AccessEmail = {
   sessionEndsAt: null,
 };
 
-beforeEach(() => {
-  setFamily(sampleFamily);
-});
+beforeEach(() => setFamily(sampleFamily));
 
 test('starts with the branches of the person turned on', () => {
   const html = branchSwitchesHtml(administrator);

@@ -22,9 +22,7 @@ test.each([
     written: `<i>${marked('inventariante', 'inven')}</i><i>${marked('inventariante', 'tariante')}</i>`,
   },
   { html: 'Pai &amp; filho', name: 'nothing else', written: 'Pai &amp; filho' },
-])('marks $name', ({ html, written }) => {
-  expect(withGlossaryMarks(html, new Set())).toBe(written);
-});
+])('marks $name', ({ html, written }) => expect(withGlossaryMarks(html, new Set())).toBe(written));
 
 test('leaves a text that is already marked as it is', () => {
   const once = withGlossaryMarks('O alferes e o alferes', new Set());

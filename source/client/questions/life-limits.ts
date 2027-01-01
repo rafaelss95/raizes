@@ -8,7 +8,7 @@ import { limitTexts } from '#source/client/texts/limit-texts';
 export function lifeLimits(id: string): LifeLimits {
   const { baptism, birth, death = '', marriage, name, notes, sources = [] } = personOf(id);
   const citations = citationsOf(id);
-  const said = sentencesOf([death, ...notes]);
+  const sentences = sentencesOf([death, ...notes]);
   const writtenYears = [baptism, birth, marriage].flatMap(
     (text) => exactYear(readFactDate(text)) ?? [],
   );
@@ -18,22 +18,22 @@ export function lifeLimits(id: string): LifeLimits {
     age == null ? [] : [firstYear - age],
   );
   const indexedYears = sources.flatMap((text) => limitTexts.indexedDeath(text, name) ?? []);
-  const deadBy = [
+  const deathYears = [
     deadYears,
     indexedYears,
-    said.flatMap((text) => limitTexts.deadBy(text) ?? []),
+    sentences.flatMap((text) => limitTexts.deadBy(text) ?? []),
     widowhoodOfPartner(id) ?? [],
   ].flat();
-  const alive = [
+  const livingYears = [
     aliveYears,
     indexedYears,
     writtenYears,
-    said.flatMap((text) => limitTexts.aliveIn(text) ?? []),
+    sentences.flatMap((text) => limitTexts.aliveIn(text) ?? []),
   ].flat();
   return {
-    aliveIn: alive.length === 0 ? null : Math.max(...alive),
+    aliveIn: livingYears.length === 0 ? null : Math.max(...livingYears),
     birthYears,
-    deadBy: deadBy.length === 0 ? null : Math.min(...deadBy),
+    deadBy: deathYears.length === 0 ? null : Math.min(...deathYears),
   };
 }
 

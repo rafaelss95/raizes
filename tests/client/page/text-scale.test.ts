@@ -15,9 +15,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test('writes a length of the drawing in rem', () => {
-  expect(inRem(HALF_REM_IN_PIXELS)).toBe('0.5rem');
-});
+test('writes a length of the drawing in rem', () =>
+  expect(inRem(HALF_REM_IN_PIXELS)).toBe('0.5rem'));
 
 test('measures how much larger the text of the page is', () => {
   measureRootOf('20px');

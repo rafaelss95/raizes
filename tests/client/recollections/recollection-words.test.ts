@@ -7,9 +7,7 @@ import { questionFor, subjectFor } from '#source/client/recollections/recollecti
 import { decadeText } from '#source/client/texts/recollection-texts';
 import { recollectionFamily } from '#tests/support/recollection-family';
 
-beforeEach(() => {
-  setFamily(recollectionFamily());
-});
+beforeEach(() => setFamily(recollectionFamily()));
 
 function about(kind: RecollectionKind, ...people: ReadonlyArray<string>): Recollection {
   return { distance: 1, id: kind, isAncestor: true, kind, people };

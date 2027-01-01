@@ -5,12 +5,8 @@ import { setPlaceOf } from '#source/client/scenes/documents/document-sets';
 
 export function listenToTurns(turned: TurnedDocument, open: OpenSibling): void {
   const { nextSheet, previousSheet } = turned.elements;
-  nextSheet.addEventListener('click', () => {
-    turnSheet(turned, 1, open);
-  });
-  previousSheet.addEventListener('click', () => {
-    turnSheet(turned, -1, open);
-  });
+  nextSheet.addEventListener('click', () => turnSheet(turned, 1, open));
+  previousSheet.addEventListener('click', () => turnSheet(turned, -1, open));
 }
 
 function turnSheet({ reader, tools }: TurnedDocument, step: number, open: OpenSibling): void {

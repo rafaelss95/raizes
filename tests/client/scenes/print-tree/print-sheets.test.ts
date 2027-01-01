@@ -52,9 +52,9 @@ test.each(families)('draws $name in the three models', ({ family }) => {
   }
 });
 
-test.each(families)('shows everyone of $name in the whole family', ({ family }) => {
-  expect(drawn(PrintModel.FAMILY, family).personCount).toBe(family.people.length);
-});
+test.each(families)('shows everyone of $name in the whole family', ({ family }) =>
+  expect(drawn(PrintModel.FAMILY, family).personCount).toBe(family.people.length),
+);
 
 test('draws a family of many people and generations', () => {
   const sheet = drawn(PrintModel.RINGS, wideFamily, 'line-1');
@@ -64,9 +64,9 @@ test('draws a family of many people and generations', () => {
   );
 });
 
-test.each(models)('draws the same %s every time', (model) => {
-  expect(drawn(model, sceneFamily)).toStrictEqual(drawn(model, sceneFamily));
-});
+test.each(models)('draws the same %s every time', (model) =>
+  expect(drawn(model, sceneFamily)).toStrictEqual(drawn(model, sceneFamily)),
+);
 
 test.each(models)('draws a dashed line where a parent is probable in %s', (model) => {
   const probable = familyWithPerson(sceneFamily.startPersonId, { parentageProof: Proof.BOOK });

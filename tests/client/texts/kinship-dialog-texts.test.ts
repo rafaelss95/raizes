@@ -30,9 +30,9 @@ test.each([
     changes: { hasUnionEnded: true, kinship: 'ex-cônjuge', subjectName: null },
     sentence: 'Você foi casada com Ana',
   },
-])('writes "$sentence"', ({ changes, sentence }) => {
-  expect(kinshipSentenceText({ ...facts, ...changes })).toBe(sentence);
-});
+])('writes "$sentence"', ({ changes, sentence }) =>
+  expect(kinshipSentenceText({ ...facts, ...changes })).toBe(sentence),
+);
 
 test('copies the sentence with the way between the two people', () => {
   expect(kinshipCopyText('Lia é avó de Ana', ['Ana', 'Beto', 'Lia'])).toBe(

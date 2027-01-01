@@ -43,9 +43,7 @@ export function closeDateForm(form: HTMLFormElement): void {
       ],
       { duration: 240, easing: 'ease-in-out', fill: 'forwards' },
     )
-    .addEventListener('finish', () => {
-      form.remove();
-    });
+    .addEventListener('finish', () => form.remove());
 }
 
 export function keepDigits(field: HTMLInputElement): void {

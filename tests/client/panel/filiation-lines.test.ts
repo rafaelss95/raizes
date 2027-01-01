@@ -13,9 +13,7 @@ function linesOf(filiations: ReadonlyArray<ToldFiliation>): string {
   return filiationLines(personOf('grandmother')).join('');
 }
 
-beforeEach(() => {
-  setFamily(familyWith({}));
-});
+beforeEach(() => setFamily(familyWith({})));
 
 test('stays quiet without a paper that says it', () => {
   expect(linesOf([])).toBe('');

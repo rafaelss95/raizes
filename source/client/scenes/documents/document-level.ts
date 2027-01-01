@@ -29,9 +29,7 @@ export function startDocumentLevel(): void {
     const access = writtenAccess({ access: closestElement(event, '[data-level]')?.dataset.level });
     const { shown } = element.dataset;
     if (access != null && shown != null) {
-      changeLevel(shown, access).catch(() => {
-        pageAction('showToast')(documentLevelTexts.failure);
-      });
+      changeLevel(shown, access).catch(() => pageAction('showToast')(documentLevelTexts.failure));
     }
   });
 }

@@ -68,28 +68,14 @@ export function startPageViewer(): void {
     }
   });
   elementOf('page-viewer-close', HTMLElement).addEventListener('click', leave);
-  elementOf('page-viewer-next', HTMLElement).addEventListener('click', () => {
-    turn(1);
-  });
-  elementOf('page-viewer-previous', HTMLElement).addEventListener('click', () => {
-    turn(-1);
-  });
+  elementOf('page-viewer-next', HTMLElement).addEventListener('click', () => turn(1));
+  elementOf('page-viewer-previous', HTMLElement).addEventListener('click', () => turn(-1));
   document.addEventListener(
     'keydown',
     (event) => {
       const answers = new Map([
-        [
-          'ArrowLeft',
-          (): void => {
-            turn(-1);
-          },
-        ],
-        [
-          'ArrowRight',
-          (): void => {
-            turn(1);
-          },
-        ],
+        ['ArrowLeft', (): void => turn(-1)],
+        ['ArrowRight', (): void => turn(1)],
         ['Escape', leave],
       ]);
       const answer = isViewerOpen() ? answers.get(event.key) : null;
@@ -179,9 +165,11 @@ async function fly(tile: PageTile, place: number, isOpening: boolean): Promise<v
     fill: isOpening ? 'none' : 'forwards',
   } as const;
   const frames = isOpening ? [away, { transform: 'none' }] : [{ transform: 'none' }, away];
-  const night = isOpening ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }];
+  const nightFrames = isOpening
+    ? [{ opacity: 0 }, { opacity: 1 }]
+    : [{ opacity: 1 }, { opacity: 0 }];
   state.night?.cancel();
-  state.night = elementOf('page-viewer-night', HTMLElement).animate(night, timing);
+  state.night = elementOf('page-viewer-night', HTMLElement).animate(nightFrames, timing);
   await page.animate(frames, timing).finished;
 }
 

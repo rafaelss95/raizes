@@ -98,9 +98,9 @@ function cellsOf(targets: ReadonlyArray<GrowthTarget>): TargetCells {
   const cells = new Map<string, GrowthTarget[]>();
   for (const target of targets) {
     const key = cellKey(Math.floor(target.x / CELL), Math.floor(target.y / CELL));
-    const cell = cells.get(key) ?? [];
-    cell.push(target);
-    cells.set(key, cell);
+    const cellTargets = cells.get(key) ?? [];
+    cellTargets.push(target);
+    cells.set(key, cellTargets);
   }
   return cells;
 }
@@ -125,7 +125,7 @@ function limbTo(nodes: BranchNode[], from: number, slot: CanopySlot, noise: Nois
   const reach = Math.hypot(slot.x - start.x, slot.y - start.y);
   const incoming = unit({ x: start.x - before.x, y: start.y - before.y });
   const outward = unit({ x: slot.x - canopyShape.middle.x, y: slot.y - 428 });
-  const curve = bezierPoints(
+  const curvePoints = bezierPoints(
     [
       start,
       {
@@ -140,8 +140,8 @@ function limbTo(nodes: BranchNode[], from: number, slot: CanopySlot, noise: Nois
   const phase = noise.between(0, 6);
   const aside = unit({ x: start.y - slot.y, y: slot.x - start.x });
   let last = from;
-  for (const [index, point] of curve.entries()) {
-    const progress = index / (curve.length - 1);
+  for (const [index, point] of curvePoints.entries()) {
+    const progress = index / (curvePoints.length - 1);
     const sway = Math.sin(phase + progress * 7) * 1.5 * Math.sin(Math.PI * progress);
     if (index > 0) {
       last = addNode(nodes, {

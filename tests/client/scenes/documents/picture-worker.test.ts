@@ -18,9 +18,7 @@ await import('#source/client/scenes/documents/picture-worker');
 
 async function ask(): Promise<SentAnswer> {
   page.dispatchEvent(new MessageEvent('message', { data: request }));
-  await vi.waitFor(() => {
-    expect(postMessage).toHaveBeenCalledOnce();
-  });
+  await vi.waitFor(() => expect(postMessage).toHaveBeenCalledOnce());
   const [answer = null, { transfer = [] } = {}] = postMessage.mock.lastCall ?? [];
   return { answer, transferCount: transfer.length };
 }

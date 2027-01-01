@@ -40,7 +40,7 @@ function dayParts(searches: ReadonlyArray<Search>, steps: ReadonlyArray<SentStep
   const foldedOutcomes = new Set([SearchOutcome.ASKED, SearchOutcome.EMPTY]);
   return {
     asked: listed.filter(({ outcome }) => outcome === SearchOutcome.ASKED),
-    empty: listed.filter(({ outcome }) => outcome === SearchOutcome.EMPTY),
+    emptySearches: listed.filter(({ outcome }) => outcome === SearchOutcome.EMPTY),
     notes: [
       listed.flatMap((search) => (foldedOutcomes.has(search.outcome) ? [] : [searchNote(search)])),
       steps.flatMap((taken) => (isSent(taken) ? [] : [stepNote(taken)])),
@@ -78,7 +78,7 @@ function stepNote({ inquiry, step }: SentStep): JournalNote {
 
 type DayParts = {
   asked: ReadonlyArray<Search>;
-  empty: ReadonlyArray<Search>;
+  emptySearches: ReadonlyArray<Search>;
   notes: ReadonlyArray<JournalNote>;
   sent: ReadonlyArray<SentStep>;
 };

@@ -345,9 +345,7 @@ export class DocumentReader {
   }
 
   #requestFrame(): void {
-    this.#request = requestAnimationFrame((now) => {
-      this.#draw(now);
-    });
+    this.#request = requestAnimationFrame((now) => this.#draw(now));
   }
 
   #rewind(): void {

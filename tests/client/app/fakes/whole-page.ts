@@ -105,12 +105,14 @@ function settlePage(): void {
 
 function wholeMarkup(family: Family): string {
   const folder = new URL('markup/', clientFolder);
-  const markup = readdirSync(fileURLToPath(folder)).map((file): readonly [string, string] => [
-    basename(file, '.html'),
-    readFileSync(new URL(file, folder), 'utf8'),
-  ]);
+  const markupEntries = readdirSync(fileURLToPath(folder)).map(
+    (file): readonly [string, string] => [
+      basename(file, '.html'),
+      readFileSync(new URL(file, folder), 'utf8'),
+    ],
+  );
   const template = readFileSync(new URL('index.html', clientFolder), 'utf8');
-  const html = pageHtml(template, new Map(markup), family);
+  const html = pageHtml(template, new Map(markupEntries), family);
   return BODY_PATTERN.exec(html)?.groups?.body ?? '';
 }
 

@@ -18,20 +18,22 @@ export function setPlaceOf(familyDocument: FamilyDocument): DocumentSetPlace {
 }
 
 function readPlace({ id }: FamilyDocument): DocumentSetPlace {
-  const set =
-    documentSets(shownDocuments()).find((each) => each.some((other) => other.id === id)) ?? [];
-  const index = set.findIndex((other) => other.id === id);
+  const setDocuments =
+    documentSets(shownDocuments()).find((documents) =>
+      documents.some((other) => other.id === id),
+    ) ?? [];
+  const index = setDocuments.findIndex((other) => other.id === id);
   return {
-    countAfter: sheetCount(set.slice(index + 1)),
-    countBefore: sheetCount(set.slice(0, index)),
-    nextId: set[index + 1]?.id ?? null,
-    previousId: index > 0 ? (set[index - 1]?.id ?? null) : null,
+    countAfter: sheetCount(setDocuments.slice(index + 1)),
+    countBefore: sheetCount(setDocuments.slice(0, index)),
+    nextId: setDocuments[index + 1]?.id ?? null,
+    previousId: index > 0 ? (setDocuments[index - 1]?.id ?? null) : null,
   };
 }
 
-export function sheetCount(set: DocumentSet): number {
+export function sheetCount(setDocuments: DocumentSet): number {
   let count = 0;
-  for (const { sheets } of set) {
+  for (const { sheets } of setDocuments) {
     count += sheets.length;
   }
   return count;

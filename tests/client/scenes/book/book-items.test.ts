@@ -12,9 +12,7 @@ import { BookPart } from '#source/client/scenes/book/book-types';
 import { bookPickerTexts } from '#source/client/texts/book-picker-texts';
 import { bookFamily } from '#tests/support/book-family';
 
-beforeEach(() => {
-  setFamily(bookFamily);
-});
+beforeEach(() => setFamily(bookFamily));
 
 function documentsOf(shortcut: ItemShortcut): ReadonlyArray<string> {
   return [...shortcutIds(BookPart.DOCUMENTS, shortcut, 'child')];
@@ -30,25 +28,22 @@ function groupsBy(grouping: ItemGrouping): ReadonlyArray<readonly [string, numbe
   return groupedItems(items, grouping, 'child').map(({ items: own, title }) => [title, own.length]);
 }
 
-test('groups the documents from the nearest generation to the other relatives', () => {
+test('groups the documents from the nearest generation to the other relatives', () =>
   expect(groupsBy(ItemGrouping.GENERATION)).toStrictEqual([
     ['Ana Clara', 1],
     ['Avós', 1],
     [bookPickerTexts.others, 1],
-  ]);
-});
+  ]));
 
-test('groups the documents by branch in the order of the family', () => {
+test('groups the documents by branch in the order of the family', () =>
   expect(groupsBy(ItemGrouping.BRANCH)).toStrictEqual([
     ['Lago', 1],
     [bookPickerTexts.severalBranches, 1],
     [bookPickerTexts.others, 1],
-  ]);
-});
+  ]));
 
-test('puts the kind with more documents first', () => {
-  expect(groupsBy(ItemGrouping.KIND).map(([, count]) => count)).toStrictEqual([2, 1]);
-});
+test('puts the kind with more documents first', () =>
+  expect(groupsBy(ItemGrouping.KIND).map(([, count]) => count)).toStrictEqual([2, 1]));
 
 test('finds an item by name, year, and kind, in any order and without accents', () => {
   expect(found('1999 inventario')).toStrictEqual(['inventory']);

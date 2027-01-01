@@ -129,16 +129,10 @@ export function startOpening(): void {
   registerPageActions({ showOpening });
   registerWindow(WindowName.OPENING, {
     close: closeOpening,
-    open: () => {
-      showOpening(pageAction('showHint'));
-    },
+    open: () => showOpening(pageAction('showHint')),
   });
-  elementOf('opening-skip', HTMLElement).addEventListener('click', () => {
-    closeOpening();
-  });
-  elements.enter.addEventListener('click', () => {
-    closeOpening(ViewId.CANOPY);
-  });
+  elementOf('opening-skip', HTMLElement).addEventListener('click', () => closeOpening());
+  elements.enter.addEventListener('click', () => closeOpening(ViewId.CANOPY));
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       closeOpening();
@@ -146,9 +140,7 @@ export function startOpening(): void {
       moveFocusInside(elements.opening, event);
     }
   });
-  new ResizeObserver(() => {
-    rebuildOpening(elements);
-  }).observe(elements.opening);
+  new ResizeObserver(() => rebuildOpening(elements)).observe(elements.opening);
 }
 
 function enterTree(view: ViewId | null): void {
@@ -224,9 +216,7 @@ function runOpening(elements: OpeningElements, now: number): void {
   film.elapsed += filmSeconds(elapsed);
   film.lastFrame = now;
   showFrame(elements, film.scene, film.elapsed);
-  film.request = requestAnimationFrame((next) => {
-    runOpening(elements, next);
-  });
+  film.request = requestAnimationFrame((next) => runOpening(elements, next));
 }
 
 function showFrame(elements: OpeningElements, scene: OpeningScene, time: number): void {

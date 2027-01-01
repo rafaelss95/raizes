@@ -104,9 +104,7 @@ function openFirstScreen(person: AddressPerson): void {
     pageAction('showOpening')(welcomeVisitor);
   } else {
     welcomeVisitor();
-    requestAnimationFrame(() => {
-      enterView();
-    });
+    requestAnimationFrame(() => enterView());
   }
 }
 
@@ -159,9 +157,9 @@ function startFamilyWindows(): void {
   startPersonPanel();
   startEmptyingDialogs();
   if (!isGuest()) {
-    elementOf('notifications-button', HTMLElement).addEventListener('click', () => {
-      pageAction('toggleNotifications')();
-    });
+    elementOf('notifications-button', HTMLElement).addEventListener('click', () =>
+      pageAction('toggleNotifications')(),
+    );
   }
 }
 

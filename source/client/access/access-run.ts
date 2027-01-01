@@ -39,10 +39,10 @@ export function run(screen: AccessScreen, text: string, action: AccessAction): v
 type AccessAction = (screen: AccessScreen) => Promise<void>;
 
 export type AccessScreen = {
+  changes: ReadonlyArray<AccessChange>;
   dialog: HTMLDialogElement;
   emails: Map<string, AccessEmail>;
   isLoaded: boolean;
-  log: ReadonlyArray<AccessChange>;
   profiles: Profiles;
   shown: string;
 };

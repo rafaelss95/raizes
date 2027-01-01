@@ -15,9 +15,7 @@ import { sampleFamily } from '#tests/support/sample-family';
 
 const PUBLISHED_HOST = 'tree.example.test';
 
-beforeEach(() => {
-  setFamily(sampleFamily);
-});
+beforeEach(() => setFamily(sampleFamily));
 
 test('knows nothing about a new visitor', () => {
   showControlsPage();

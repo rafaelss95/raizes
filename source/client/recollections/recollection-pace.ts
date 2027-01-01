@@ -9,10 +9,10 @@ const DAILY_COUNT = 3;
 const DAYS_AFTER_LATER = 7;
 
 export function canAskAnother({ given }: Replies, now: Date): boolean {
-  const answeredToday = given.filter(
+  const todayReplies = given.filter(
     ({ createdAt, kind }) => kind !== RecollectionReply.LATER && isSameDay(createdAt, now),
   );
-  return answeredToday.length < DAILY_COUNT;
+  return todayReplies.length < DAILY_COUNT;
 }
 
 export function canOffer({ given }: Replies, now: Date): boolean {

@@ -119,9 +119,7 @@ function release(): void {
   if (animation != null) {
     animation.playbackRate = RELEASE_SPEED;
     animation.reverse();
-    animation.addEventListener('finish', () => {
-      animation.cancel();
-    });
+    animation.addEventListener('finish', () => animation.cancel());
   }
 }
 

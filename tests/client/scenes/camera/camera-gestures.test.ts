@@ -28,13 +28,12 @@ function startGestures(): StartedGestures {
   return { canvas, change, tap };
 }
 
-test('keeps the camera inside its limits', () => {
+test('keeps the camera inside its limits', () =>
   expect(boundedCamera({ width: 500, x: -5, y: 120 }, limits)).toStrictEqual({
     width: 200,
     x: 0,
     y: 100,
-  });
-});
+  }));
 
 test('drags the drawing with the finger', () => {
   const drag = { before: { x: 0, y: 0 }, now: { x: 20, y: -10 }, screenWidth: 200 };

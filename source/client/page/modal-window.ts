@@ -19,9 +19,7 @@ export function shownModal({ classNames, html, onClose, titleId }: ModalWindow):
     modal.remove();
     onClose();
   });
-  modal.addEventListener('keydown', (event) => {
-    event.stopPropagation();
-  });
+  modal.addEventListener('keydown', (event) => event.stopPropagation());
   document.body.append(modal);
   modal.showModal();
   modal.focus({ preventScroll: true });

@@ -58,9 +58,7 @@ export function showSheet(sheet: Sheet, value = ''): void {
 }
 
 export function startSheet(sheet: Sheet, open: (value: string) => void): void {
-  const close = (): void => {
-    closeSheet(sheet);
-  };
+  const close = (): void => closeSheet(sheet);
   registerWindow(sheet.name, { close, open });
   startDismissal(elementOf(sheet.element, HTMLElement), close);
 }

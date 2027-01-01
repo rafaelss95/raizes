@@ -47,12 +47,12 @@ function neighbors(id: string): ReadonlyArray<PathStep> {
 }
 
 function pathThrough(first: string, second: string, top: string): ReadonlyArray<PathStep> {
-  const wayUp = climbTo(first, top);
-  const wayDown = climbTo(second, top).toReversed().slice(1);
+  const upwardSteps = climbTo(first, top);
+  const downwardSteps = climbTo(second, top).toReversed().slice(1);
   return withSharedParents(
     [
-      wayUp.map((id, index) => ({ heading: index === 0 ? null : Heading.UP, id })),
-      wayDown.map((id) => ({ heading: Heading.DOWN, id })),
+      upwardSteps.map((id, index) => ({ heading: index === 0 ? null : Heading.UP, id })),
+      downwardSteps.map((id) => ({ heading: Heading.DOWN, id })),
     ].flat(),
   );
 }

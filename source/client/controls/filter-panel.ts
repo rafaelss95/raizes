@@ -82,9 +82,7 @@ function selectOf({ choose, chosen, name, options }: FilterField): Multiselect {
   const values = options.map(({ value }) => value);
   return new Multiselect(name, {
     all: () => values,
-    choose: (choices): void => {
-      choose(choices.length === values.length ? null : choices);
-    },
+    choose: (choices): void => choose(choices.length === values.length ? null : choices),
     chosen: () => chosen() ?? values,
     text: () => chosenText(options, chosen()),
   });

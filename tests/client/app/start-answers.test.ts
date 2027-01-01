@@ -5,11 +5,11 @@ import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 const PATH = '/api/access';
 const ANSWERS = JSON.stringify({ '/api/access': { ok: true }, '/api/other': { ok: true } });
 
-beforeEach(() => {
+beforeEach(() =>
   showControlsPage({
     markup: `<script data-element="start-answers" type="application/json">${ANSWERS}</script>`,
-  });
-});
+  }),
+);
 
 test('gives each answer once', () => {
   readStartAnswers();

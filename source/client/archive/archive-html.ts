@@ -13,7 +13,7 @@ import { newcomerTexts } from '#source/client/texts/newcomer-texts';
 const SHOWN_EXCERPT_COUNT = 3;
 
 export function archiveHtml(sections: ReadonlyArray<ArchiveSection>): string {
-  const html = sections.map(({ items, title }) => {
+  const htmlParts = sections.map(({ items, title }) => {
     const entries = items.map(
       (item) =>
         `<div data-source>${itemHtml(item)}<div class="source-excerpts" data-excerpts></div></div>`,
@@ -21,7 +21,7 @@ export function archiveHtml(sections: ReadonlyArray<ArchiveSection>): string {
     return `<section><h3 class="archive-heading">${escapedHtml(title)}</h3><div class="source-entries">${entries.join('')}</div></section>`;
   });
   const message = sections.length === 0 ? archiveTexts.nothingYet : archiveTexts.nothingFound;
-  return `${html.join('')}<p class="archive-empty" data-element="archive-empty">${message}</p>`;
+  return `${htmlParts.join('')}<p class="archive-empty" data-element="archive-empty">${message}</p>`;
 }
 
 export function excerptsHtml(hits: ItemHits): string {

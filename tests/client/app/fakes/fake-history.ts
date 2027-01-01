@@ -5,9 +5,7 @@ const SITE_ADDRESS = 'https://tree.example.test/';
 
 export class FakeHistory {
   readonly go = vi.fn<(step: number) => void>((step) => {
-    requestAnimationFrame(() => {
-      this.#move(step);
-    });
+    requestAnimationFrame(() => this.#move(step));
   });
   readonly pushState = vi.fn<ChangeHistory>((state, _title, address) => {
     this.#place += 1;

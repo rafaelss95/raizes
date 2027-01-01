@@ -33,9 +33,7 @@ function chooseOnly(part: string | null): void {
 async function createIndex(): Promise<void> {
   chooseOnly('index');
   controlOf('book-create').click();
-  await vi.waitFor(() => {
-    expect(statusText()).toBe(bookTexts.ready);
-  });
+  await vi.waitFor(() => expect(statusText()).toBe(bookTexts.ready));
 }
 
 function everyPageCount(): number {
@@ -53,9 +51,7 @@ function noteText(): string {
 function open(): void {
   openWholePage();
   FakeCanvas.picture = tinyJpeg();
-  vi.stubGlobal('setTimeout', (run: () => void) => {
-    run();
-  });
+  vi.stubGlobal('setTimeout', (run: () => void) => run());
   pageAction('openBook')();
 }
 
@@ -79,9 +75,7 @@ function shownShare(): string {
 async function writeAgain(): Promise<void> {
   controlOf('book-create').click();
   expect(stage()).toBe('gathering');
-  await vi.waitFor(() => {
-    expect(stage()).toBe('ready');
-  });
+  await vi.waitFor(() => expect(stage()).toBe('ready'));
 }
 
 test('creates the book and offers it to save', async () => {
@@ -136,9 +130,9 @@ test('writes the book again when the person changed behind the choices', async (
 
 test('counts the pages of each part and of the whole book', async () => {
   open();
-  await vi.waitFor(() => {
-    expect(controlOf('book-total').textContent).toBe(pageCountText(everyPageCount()));
-  });
+  await vi.waitFor(() =>
+    expect(controlOf('book-total').textContent).toBe(pageCountText(everyPageCount())),
+  );
   const whole = everyPageCount();
   chooseOnly(null);
   expect(controlOf('book-count-people').textContent).toBe(
@@ -167,9 +161,7 @@ test('keeps the pages when the window opens again while they gather', async () =
   pageAction('openBook')();
   expect(controlsLike({ part: 'page-tile' }).at(0)).toBe(cover);
   expect(cover).toHaveProperty('disabled', true);
-  await vi.waitFor(() => {
-    expect(stage()).toBe('ready');
-  });
+  await vi.waitFor(() => expect(stage()).toBe('ready'));
 });
 
 test('tells when the book fails', async () => {
@@ -179,9 +171,7 @@ test('tells when the book fails', async () => {
   controlOf('book-create').click();
   expect(controlOf('book-create')).toHaveProperty('disabled', true);
   expect(controlOf('book-create').textContent).toBe(bookTexts.creating);
-  await vi.waitFor(() => {
-    expect(noteText()).toBe(bookTexts.failure);
-  });
+  await vi.waitFor(() => expect(noteText()).toBe(bookTexts.failure));
   expect(controlOf('book-create')).toHaveProperty('disabled', false);
   FakeCanvas.picture = tinyJpeg();
   await createIndex();
@@ -208,16 +198,10 @@ test('says that the pages did not load and measures them again', async () => {
   vi.mocked(sampledBook).mockRejectedValueOnce(missing);
   open();
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
-  await vi.waitFor(() => {
-    expect(noteText()).toBe(bookTexts.pagesFailure);
-  });
-  await vi.waitFor(() => {
-    expect(controlOf('notice-text').textContent).toBe(lazyPartsTexts.failure);
-  });
+  await vi.waitFor(() => expect(noteText()).toBe(bookTexts.pagesFailure));
+  await vi.waitFor(() => expect(controlOf('notice-text').textContent).toBe(lazyPartsTexts.failure));
   controlOf('notice-undo').click();
-  await vi.waitFor(() => {
-    expect(controlOf('book-count-index').textContent).not.toBe('');
-  });
+  await vi.waitFor(() => expect(controlOf('book-count-index').textContent).not.toBe(''));
   expect(noteText()).toBe(bookTexts.enlarge);
 });
 
@@ -227,14 +211,10 @@ test('creates again the book that did not load', async () => {
   vi.mocked(createdBook).mockRejectedValueOnce(missing);
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
   controlOf('book-create').click();
-  await vi.waitFor(() => {
-    expect(controlOf('notice-text').textContent).toBe(lazyPartsTexts.failure);
-  });
+  await vi.waitFor(() => expect(controlOf('notice-text').textContent).toBe(lazyPartsTexts.failure));
   const { length } = vi.mocked(createdBook).mock.calls;
   controlOf('notice-undo').click();
-  await vi.waitFor(() => {
-    expect(createdBook).toHaveBeenCalledTimes(length + 1);
-  });
+  await vi.waitFor(() => expect(createdBook).toHaveBeenCalledTimes(length + 1));
 });
 
 test('opens from the address', () => {

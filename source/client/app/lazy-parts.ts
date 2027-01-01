@@ -31,11 +31,7 @@ export async function explainMissingFile({ address, onRetry }: MissingFile): Pro
   if (await isSiteReachable()) {
     pageAction('showNotice')(
       lazyPartsTexts.newVersion,
-      () => {
-        confirmOpenForms(() => {
-          location.assign(address());
-        });
-      },
+      () => confirmOpenForms(() => location.assign(address())),
       lazyPartsTexts.update,
     );
   } else {
@@ -133,9 +129,7 @@ function registerPlaceholders(part: LazyPart): void {
         waited.delete(part);
       },
       open: (value) => {
-        const run = (): void => {
-          showWindow(windowName, value);
-        };
+        const run = (): void => showWindow(windowName, value);
         runLoaded(part, { run, value }).catch(ignoreFailure);
       },
     });
@@ -150,9 +144,10 @@ function addressWith({ windowName }: LazyPart, { value }: PartRequest): string {
 
 async function runLoaded(part: LazyPart, request: PartRequest): Promise<void> {
   waited.add(part);
-  const slowLoading = setTimeout(() => {
-    pageAction('showNotice')(lazyPartsTexts.opening);
-  }, SLOW_LOADING_IN_MILLISECONDS);
+  const slowLoading = setTimeout(
+    () => pageAction('showNotice')(lazyPartsTexts.opening),
+    SLOW_LOADING_IN_MILLISECONDS,
+  );
   try {
     await loadPart(part);
   } catch (error) {

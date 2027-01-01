@@ -20,12 +20,11 @@ test('writes each text as the family reads it', () => {
   expect(documentText(sampleDocument, TextPart.TRANSCRIPTION)).toBe(TRANSCRIPTION);
 });
 
-test('changes only the summary', () => {
+test('changes only the summary', () =>
   expect(withDocumentText(sampleDocument, TextPart.SUMMARY, 'Another text')).toStrictEqual({
     ...sampleDocument,
     modernText: 'Another text',
-  });
-});
+  }));
 
 test('keeps the link of a person and the place of each line', () => {
   expect(linesAfter('First Gill & line\nSecond lane\nVigario Sample')).toStrictEqual([
@@ -62,13 +61,12 @@ test('keeps the empty lines around the text', () => {
   expect(changed.todayText?.sentences.map(({ text }) => text)).toStrictEqual(['', 'Two.', '']);
 });
 
-test('drops the link when the name leaves the line', () => {
+test('drops the link when the name leaves the line', () =>
   expect(linesAfter('Nobody\nSecond line\nVigario Sample')).toStrictEqual([
     'Nobody~',
     'Second line',
     'Vigario Sample',
-  ]);
-});
+  ]));
 
 test('refuses a transcription with another number of lines', () => {
   expect(hasSameLines(TRANSCRIPTION, 'One line')).toBe(false);

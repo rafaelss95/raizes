@@ -7,14 +7,14 @@ import { familyWith } from '#tests/support/linked-family';
 
 const outsider = { name: 'Rui <Porto>', note: 'Neighbor.' };
 
-beforeEach(() => {
+beforeEach(() =>
   setFamily(
     familyWith({
       aunt: { godchildren: [{ name: 'Nico' }] },
       child: { godparents: [{ isProbable: true, personId: 'aunt' }, outsider] },
     }),
-  );
-});
+  ),
+);
 
 test('links a godparent of the tree and writes the name of the others', () => {
   const [html = ''] = godparentLines(personOf('child'));

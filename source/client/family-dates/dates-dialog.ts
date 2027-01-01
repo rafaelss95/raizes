@@ -38,9 +38,7 @@ const STEP_IN_MILLISECONDS = 45;
 const shown: ShownDates = { filter: everyDate };
 const kindPanel = dateKindFilter(
   () => shown.filter.kinds,
-  (kinds) => {
-    showDates(chosenKinds(kinds));
-  },
+  (kinds) => showDates(chosenKinds(kinds)),
 );
 
 export function startDates(): void {
@@ -61,12 +59,12 @@ export function startDates(): void {
     }
   });
   datesGroups().addEventListener('click', onGroupClick);
-  elementOf('dates-calendar', HTMLElement).addEventListener('click', () => {
-    pageAction('openCalendar')();
-  });
-  elementOf('timeline-opener', HTMLElement).addEventListener('click', () => {
-    pageAction('openTimeline')();
-  });
+  elementOf('dates-calendar', HTMLElement).addEventListener('click', () =>
+    pageAction('openCalendar')(),
+  );
+  elementOf('timeline-opener', HTMLElement).addEventListener('click', () =>
+    pageAction('openTimeline')(),
+  );
   startDismissal(dialog, closeDates);
   announceToday(new Date());
 }

@@ -23,9 +23,7 @@ function withDocument(changes: Partial<FamilyDocument>): Family {
   return { ...sceneFamily, documents: [{ ...sampleDocument, ...changes }] };
 }
 
-beforeEach(() => {
-  setFamily(sceneFamily);
-});
+beforeEach(() => setFamily(sceneFamily));
 
 test('holds the two people, their parents, the union, and the children', () => {
   const { children, people, union } = contentsOf('father,mother');

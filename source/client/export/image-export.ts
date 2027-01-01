@@ -58,9 +58,9 @@ function sendImage(): void {
   if (state.file == null) {
     return;
   }
-  sendFile(state.file, { text: state.sentence }).catch(() => {
-    pageAction('showNotice')(shareCopy.shareFailure);
-  });
+  sendFile(state.file, { text: state.sentence }).catch(() =>
+    pageAction('showNotice')(shareCopy.shareFailure),
+  );
 }
 
 function showCard({ canvas, sentence }: ShareCard, name: string, picture: Blob | null): void {

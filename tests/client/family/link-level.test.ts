@@ -13,9 +13,7 @@ import { weakLinkWords } from '#source/client/family/link-words';
 import { familyWith } from '#tests/support/linked-family';
 import { sampleFamily } from '#tests/support/sample-family';
 
-beforeEach(() => {
-  setFamily(sampleFamily);
-});
+beforeEach(() => setFamily(sampleFamily));
 
 test.each([
   [Proof.BOOK, LinkLevel.PROBABLE, true],

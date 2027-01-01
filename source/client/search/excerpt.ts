@@ -6,14 +6,14 @@ const LENGTH = 150;
 const LENGTH_BEFORE = 45;
 const SPACE_PATTERN = /\s+/gu;
 
-export function excerptHtml(text: string, { closest, every }: FoundWords): string {
+export function excerptHtml(text: string, { closest, allWords }: FoundWords): string {
   const first = closest.at(0)?.start ?? 0;
   const last = closest.at(-1)?.end ?? 0;
   const start = first <= LENGTH_BEFORE ? 0 : text.indexOf(' ', first - LENGTH_BEFORE) + 1;
   const wantedEnd = Math.max(last, start + LENGTH);
   const end =
     wantedEnd >= text.length ? text.length : Math.max(last, text.lastIndexOf(' ', wantedEnd));
-  const shown = every.filter((word) => word.start >= start && word.end <= end);
+  const shown = allWords.filter((word) => word.start >= start && word.end <= end);
   const html = markedHtml(text, shown, { end, start });
   return `${start === 0 ? '' : ELLIPSIS}${html}${end === text.length ? '' : ELLIPSIS}`;
 }

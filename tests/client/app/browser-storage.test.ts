@@ -2,9 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 
-beforeEach(() => {
-  showControlsPage();
-});
+beforeEach(() => showControlsPage());
 
 afterEach(() => {
   vi.unstubAllGlobals();

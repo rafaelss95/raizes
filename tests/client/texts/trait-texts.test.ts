@@ -13,6 +13,6 @@ test.each([
   { kind: TraitKind.PLACES, text: 'Nowhere (estado)', value: 'Nowhere' },
   { kind: TraitKind.PLACES, text: traitNames.unplaced, value: UnknownTrait.PLACE },
   { kind: TraitKind.SURNAMES, text: 'Lago', value: 'Lago' },
-])('names $value of $kind', ({ kind, text, value }) => {
-  expect(traitText(kind, value, sceneFamily.places)).toBe(text);
-});
+])('names $value of $kind', ({ kind, text, value }) =>
+  expect(traitText(kind, value, sceneFamily.places)).toBe(text),
+);

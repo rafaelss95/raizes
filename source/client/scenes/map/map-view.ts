@@ -191,9 +191,7 @@ function showSheet(sheet: MapSheet, isKeepingEarlier = false): void {
 }
 
 function startLists(): void {
-  mapElement('map-journey').addEventListener('click', () => {
-    pageAction('openJourney')();
-  });
+  mapElement('map-journey').addEventListener('click', () => pageAction('openJourney')());
   mapElement('map-jumps').addEventListener('click', (event) => {
     const jump = chosenValue(event, 'jump');
     if (jump == null) {
@@ -206,18 +204,14 @@ function startLists(): void {
       flyTo(map.regions[numberFrom(jump)]?.placeIds ?? [], REGION_ZOOM);
     }
   });
-  mapElement('map-places').addEventListener('click', () => {
-    showSheet({ id: '', kind: MapSheetKind.PLACES });
-  });
-  mapElement('map-off').addEventListener('click', () => {
-    showSheet({ id: '', kind: MapSheetKind.OFF_MAP });
-  });
-  mapElement('map-zoom-in').addEventListener('click', () => {
-    zoomBy(BUTTON_ZOOM);
-  });
-  mapElement('map-zoom-out').addEventListener('click', () => {
-    zoomBy(1 / BUTTON_ZOOM);
-  });
+  mapElement('map-places').addEventListener('click', () =>
+    showSheet({ id: '', kind: MapSheetKind.PLACES }),
+  );
+  mapElement('map-off').addEventListener('click', () =>
+    showSheet({ id: '', kind: MapSheetKind.OFF_MAP }),
+  );
+  mapElement('map-zoom-in').addEventListener('click', () => zoomBy(BUTTON_ZOOM));
+  mapElement('map-zoom-out').addEventListener('click', () => zoomBy(1 / BUTTON_ZOOM));
 }
 
 function startSheet(): void {

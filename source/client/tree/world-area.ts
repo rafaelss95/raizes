@@ -20,12 +20,12 @@ export function isInArea(area: WorldArea | null, points: ReadonlyArray<Point>): 
     return true;
   }
   const across = points.map(({ x }) => x);
-  const down = points.map(({ y }) => y);
+  const verticals = points.map(({ y }) => y);
   return (
     Math.max(...across) >= area.left &&
     Math.min(...across) <= area.right &&
-    Math.max(...down) >= area.top &&
-    Math.min(...down) <= area.bottom
+    Math.max(...verticals) >= area.top &&
+    Math.min(...verticals) <= area.bottom
   );
 }
 

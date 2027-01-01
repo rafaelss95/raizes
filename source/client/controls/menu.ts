@@ -28,132 +28,27 @@ import { hasManagement } from '#source/infrastructure/profile-permissions';
 const DATE_PART_LENGTH = 2;
 const OPEN_CLASS = 'open-state';
 const openers = new Map<string, () => void>([
-  [
-    'access',
-    (): void => {
-      pageAction('openAccess')();
-    },
-  ],
-  [
-    'alerts',
-    (): void => {
-      pageAction('openAlerts')();
-    },
-  ],
-  [
-    'appearance',
-    (): void => {
-      pageAction('openAppearance')();
-    },
-  ],
-  [
-    'archive',
-    (): void => {
-      pageAction('openArchive')();
-    },
-  ],
-  [
-    'backups',
-    (): void => {
-      pageAction('openBackups')();
-    },
-  ],
-  [
-    'dates',
-    (): void => {
-      pageAction('openDates')();
-    },
-  ],
-  [
-    'book',
-    (): void => {
-      pageAction('openBook')();
-    },
-  ],
-  [
-    'export',
-    (): void => {
-      pageAction('openExport')();
-    },
-  ],
-  [
-    'failures',
-    (): void => {
-      pageAction('openFailures')();
-    },
-  ],
-  [
-    'glossary',
-    (): void => {
-      pageAction('openGlossary')();
-    },
-  ],
-  [
-    'history',
-    (): void => {
-      pageAction('openHistory')();
-    },
-  ],
-  [
-    'people',
-    (): void => {
-      pageAction('openPeople')();
-    },
-  ],
-  [
-    'presentation',
-    (): void => {
-      pageAction('showOpening')(pageAction('openTour'));
-    },
-  ],
-  [
-    'progress',
-    (): void => {
-      pageAction('openProgress')();
-    },
-  ],
-  [
-    'proposal',
-    (): void => {
-      pageAction('openProposal')();
-    },
-  ],
-  [
-    'questions',
-    (): void => {
-      pageAction('openQuestions')();
-    },
-  ],
-  [
-    'recollection',
-    (): void => {
-      pageAction('openRecollection')();
-    },
-  ],
-  [
-    'start',
-    (): void => {
-      pageAction('openStartPicker')();
-    },
-  ],
-  [
-    'stories',
-    (): void => {
-      pageAction('openStories')();
-    },
-  ],
-  [
-    'suggestions',
-    (): void => {
-      pageAction('openSuggestions')();
-    },
-  ],
-  [
-    'week-summary',
-    (): void => {
-      pageAction('openWeekSummary')();
-    },
-  ],
+  ['access', (): void => pageAction('openAccess')()],
+  ['alerts', (): void => pageAction('openAlerts')()],
+  ['appearance', (): void => pageAction('openAppearance')()],
+  ['archive', (): void => pageAction('openArchive')()],
+  ['backups', (): void => pageAction('openBackups')()],
+  ['dates', (): void => pageAction('openDates')()],
+  ['book', (): void => pageAction('openBook')()],
+  ['export', (): void => pageAction('openExport')()],
+  ['failures', (): void => pageAction('openFailures')()],
+  ['glossary', (): void => pageAction('openGlossary')()],
+  ['history', (): void => pageAction('openHistory')()],
+  ['people', (): void => pageAction('openPeople')()],
+  ['presentation', (): void => pageAction('showOpening')(pageAction('openTour'))],
+  ['progress', (): void => pageAction('openProgress')()],
+  ['proposal', (): void => pageAction('openProposal')()],
+  ['questions', (): void => pageAction('openQuestions')()],
+  ['recollection', (): void => pageAction('openRecollection')()],
+  ['start', (): void => pageAction('openStartPicker')()],
+  ['stories', (): void => pageAction('openStories')()],
+  ['suggestions', (): void => pageAction('openSuggestions')()],
+  ['week-summary', (): void => pageAction('openWeekSummary')()],
 ]);
 
 export function dayKey(date: Date): string {
@@ -165,9 +60,7 @@ export function dayKey(date: Date): string {
 export function startMenu(): void {
   const button = elementOf('menu-button', HTMLElement);
   const menu = elementOf('menu', HTMLElement);
-  button.addEventListener('click', () => {
-    setMenuOpen(!menu.classList.contains(OPEN_CLASS));
-  });
+  button.addEventListener('click', () => setMenuOpen(!menu.classList.contains(OPEN_CLASS)));
   document.addEventListener('pointerdown', (event) => {
     if (!isInside(menu, event)) {
       setMenuOpen(false);
@@ -202,9 +95,7 @@ export function startMenu(): void {
     }
   });
   registerWindow(WindowName.ADMINISTRATION, {
-    close: () => {
-      turnTo(MenuPage.MAIN);
-    },
+    close: () => turnTo(MenuPage.MAIN),
     open: () => {
       openAdministration().catch(ignoreFailure);
     },

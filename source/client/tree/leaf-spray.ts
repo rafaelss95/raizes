@@ -43,11 +43,11 @@ export function drawnSpray({ angle, inks, length, seed, x, y }: SprayShape): Dra
 
 export function leafSprayHtml({ color, ...shape }: LeafSpray): string {
   const { leaves, stemPath } = drawnSpray(shape);
-  const html = leaves.map(
+  const htmlParts = leaves.map(
     ({ direction, ink, size, x, y }) =>
       `<use href="#engraving-leaf" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(direction * DEGREES_PER_RADIAN).toFixed(0)}) scale(${size.toFixed(2)})" fill="${ink}"/>`,
   );
-  return `<path d="${stemPath}" fill="none" stroke="${color}" stroke-width="1.1" stroke-linecap="round"/>${html.join('')}`;
+  return `<path d="${stemPath}" fill="none" stroke="${color}" stroke-width="1.1" stroke-linecap="round"/>${htmlParts.join('')}`;
 }
 
 export function seededRandom(text: string, seedIndex: number): number {

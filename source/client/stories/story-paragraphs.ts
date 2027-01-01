@@ -86,10 +86,10 @@ function isFirstInCountry({ index, line: { people } }: Generation): boolean {
     const each = people[position];
     return each == null ? [] : countriesOf(personOf(each));
   };
-  const parent = countriesAt(index - 1);
+  const parentCountries = countriesAt(index - 1);
   const older = people.slice(0, index).flatMap((_id, position) => countriesAt(position));
   return (
-    parent.length > 0 &&
+    parentCountries.length > 0 &&
     !older.includes(storiesTexts.homeCountry) &&
     countriesAt(index).includes(storiesTexts.homeCountry)
   );
@@ -105,11 +105,11 @@ function nextSentences(generation: Generation): Sentences {
   const isFirst = isFirstInCountry(generation);
   const marriage = partnerId == null ? null : coupleMarriage(id, partnerId);
   const context = { isFirstInCountry: isFirst, marriageYear: marriage?.year ?? '' };
-  const start = introduction(id, voice, context);
+  const startSentences = introduction(id, voice, context);
   if (partnerId == null) {
     const later = [otherMarriageSentences(id), laterMarriageSentences(id, voice)].flat();
     const name = later.length === 0 ? '' : undefined;
-    return [start, later, deathSentence(id, voice, name) ?? []].flat();
+    return [startSentences, later, deathSentence(id, voice, name) ?? []].flat();
   }
   const family =
     marriage == null
@@ -120,7 +120,7 @@ function nextSentences(generation: Generation): Sentences {
           childrenSentences(id, partnerId, false, voice),
         ].flat();
   return [
-    start,
+    startSentences,
     family,
     otherMarriageSentences(id),
     laterMarriageSentences(id, voice),

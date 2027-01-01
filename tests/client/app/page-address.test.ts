@@ -49,9 +49,8 @@ beforeEach(() => {
   });
 });
 
-test('writes only the view when everything else is the default', () => {
-  expect(addressOf(defaults)).toBe('?view=canopy');
-});
+test('writes only the view when everything else is the default', () =>
+  expect(addressOf(defaults)).toBe('?view=canopy'));
 
 test.each<ChangedAddress>([
   { changes: { view: ViewId.FAN }, search: '?view=fan' },
@@ -98,9 +97,9 @@ test.each([
   { personId: 'aunt', search: '?tree-3d=aunt' },
   { personId: null, search: '?view=fan&tree-3d=stranger' },
   { personId: 'aunt', search: '?view=3d&person=aunt' },
-])('opens the 3D tree for $search', ({ personId, search }) => {
-  expect(addressState(search)).toStrictEqual({ ...defaults, personId, view: ViewId.TREE_3D });
-});
+])('opens the 3D tree for $search', ({ personId, search }) =>
+  expect(addressState(search)).toStrictEqual({ ...defaults, personId, view: ViewId.TREE_3D }),
+);
 
 test('keeps every value in a round trip', () => {
   const state: AddressState = {
@@ -118,9 +117,8 @@ test('keeps every value in a round trip', () => {
   expect(addressState(addressOf(state))).toStrictEqual(state);
 });
 
-test('escapes what an address does not accept', () => {
-  expect(addressOf({ ...defaults, personId: 'a&b c' })).toBe('?view=canopy&person=a%26b%20c');
-});
+test('escapes what an address does not accept', () =>
+  expect(addressOf({ ...defaults, personId: 'a&b c' })).toBe('?view=canopy&person=a%26b%20c'));
 
 test.each([
   '?view=spiral',
@@ -135,9 +133,9 @@ test.each([
   '?life=sleeping',
   '?other=value',
   '',
-])('ignores the unknown value of "%s"', (search) => {
-  expect(addressState(search)).toStrictEqual(defaults);
-});
+])('ignores the unknown value of "%s"', (search) =>
+  expect(addressState(search)).toStrictEqual(defaults),
+);
 
 test.each([
   '?view=map&era=yesterday',
@@ -145,9 +143,9 @@ test.each([
   '?view=map&place=constructor',
   '?view=map&places=2',
   '?view=map&route=stranger',
-])('ignores the unknown value of "%s" on the map', (search) => {
-  expect(addressState(search)).toStrictEqual({ ...defaults, view: ViewId.MAP });
-});
+])('ignores the unknown value of "%s" on the map', (search) =>
+  expect(addressState(search)).toStrictEqual({ ...defaults, view: ViewId.MAP }),
+);
 
 test('keeps the known branches, in the order of the family', () => {
   expect(addressState('?branches=unknown,lago').branches).toStrictEqual(['lago']);
@@ -170,9 +168,8 @@ test('writes the first person of the family when the last visit began on another
   expect(addressState(addressOf(defaults)).rootId).toBe('child');
 });
 
-test('writes the whole address of a person', () => {
-  expect(personAddress('aunt')).toBe('https://tree.example.test/?person=aunt');
-});
+test('writes the whole address of a person', () =>
+  expect(personAddress('aunt')).toBe('https://tree.example.test/?person=aunt'));
 
 test('shows the selected person before the one in focus', () => {
   viewState.focusedId = 'father';

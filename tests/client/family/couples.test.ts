@@ -10,18 +10,15 @@ import {
 import { setFamily } from '#source/client/family/family-store';
 import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
 
-beforeEach(() => {
-  setFamily(sceneFamily);
-});
+beforeEach(() => setFamily(sceneFamily));
 
-test('lists each couple once, with or without children', () => {
+test('lists each couple once, with or without children', () =>
   expect(allCouples().map(({ value }) => value)).toStrictEqual([
     'father,mother',
     'father,stepmother',
     'grandfather,grandmother',
     'companion,aunt',
-  ]);
-});
+  ]));
 
 test('gives each couple only the children of both', () => {
   const children = couplesOf('father').map((couple) => childrenOfCouple(couple));
@@ -33,15 +30,11 @@ test.each([
   ['father,stepmother', 'father,stepmother'],
   ['stepmother,father', 'father,stepmother'],
   ['child', 'father,mother'],
-])('finds the couple of %s', (value, couple) => {
-  expect(coupleIn(value)?.value).toBe(couple);
-});
+])('finds the couple of %s', (value, couple) => expect(coupleIn(value)?.value).toBe(couple));
 
 test.each(['stranger', 'father,aunt', 'father,father', 'father,none'])(
   'finds no couple for %s',
-  (value) => {
-    expect(coupleIn(value)).toBeNull();
-  },
+  (value) => expect(coupleIn(value)).toBeNull(),
 );
 
 test('keeps a parent whose partner is unknown', () => {

@@ -114,12 +114,7 @@ export async function saveTreeChange(
 }
 
 export function startEdit(): void {
-  registerPageActions({
-    openEdit,
-    openRelative: (personId) => {
-      openAt(EditTab.RELATIVE, personId);
-    },
-  });
+  registerPageActions({ openEdit, openRelative: (personId) => openAt(EditTab.RELATIVE, personId) });
   registerWindow(sheet.name, { close: closeWithQuestion, open: openEdit });
   startDismissal(elementOf(sheet.element, HTMLElement), closeWithQuestion);
   listenToSheet(sheet, pressButton, send);

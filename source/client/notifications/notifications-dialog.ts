@@ -50,9 +50,7 @@ export function startNotifications(): void {
   listenToMeetings((id) => {
     keep(markRead(knownMark(ItemList.PEOPLE, id), true)).catch(ignoreFailure);
   });
-  elementOf(sheet.element, HTMLElement).addEventListener('close', () => {
-    showExpanded(false);
-  });
+  elementOf(sheet.element, HTMLElement).addEventListener('close', () => showExpanded(false));
   document.addEventListener('pointerdown', (event) => {
     if (!isInside(elementOf('bell', HTMLElement), event)) {
       closeSheet(sheet);

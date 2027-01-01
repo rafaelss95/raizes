@@ -32,12 +32,7 @@ const state: CompareState = { ids: [null, null], modal: null, sides: [], topic: 
 export function startCompare(): void {
   startPictureDecoder();
   registerPageActions({ openCompare });
-  registerWindow(WindowName.COMPARE, {
-    close: () => {
-      state.modal?.close();
-    },
-    open: openCompare,
-  });
+  registerWindow(WindowName.COMPARE, { close: () => state.modal?.close(), open: openCompare });
 }
 
 function choose(side: SideNumber): void {
@@ -47,9 +42,7 @@ function choose(side: SideNumber): void {
       showPair(side === 0 ? [id, other] : [other, id]);
       state.sides[side]?.focus();
     },
-    onClose: () => {
-      state.sides[side]?.focus();
-    },
+    onClose: () => state.sides[side]?.focus(),
     otherId: state.ids[side === 0 ? 1 : 0],
   });
 }
@@ -121,12 +114,7 @@ function showWindow(): void {
     titleId: COMPARE_TITLE_ID,
   });
   state.modal = modal;
-  state.sides = sideNumbers.map(
-    (number) =>
-      new CompareSide(number, () => {
-        choose(number);
-      }),
-  );
+  state.sides = sideNumbers.map((number) => new CompareSide(number, () => choose(number)));
   modal.addEventListener('cancel', (event) => {
     if (closePicker()) {
       event.preventDefault();

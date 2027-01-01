@@ -34,9 +34,9 @@ test.each([
   ['1950, home (book (page 5))', 'home', 'book (page 5)'],
   ['1950, home (page 5) of Eva', 'home (page 5) of Eva', ''],
   ['1950, home (page 5))', 'home', 'page 5)'],
-])('reads the source from the last parentheses of %s', (text, details, source) => {
-  expect(readFact({ ...emptyFact, text })).toMatchObject({ date: '1950', details, source });
-});
+])('reads the source from the last parentheses of %s', (text, details, source) =>
+  expect(readFact({ ...emptyFact, text })).toMatchObject({ date: '1950', details, source }),
+);
 
 test('says who told a fact of the family', () => {
   const told = { ...nothing, date: '1950' };

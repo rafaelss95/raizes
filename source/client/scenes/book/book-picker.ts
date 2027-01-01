@@ -196,9 +196,9 @@ function showPicked(part: PickedPart): void {
   for (const button of pickerElement().querySelectorAll<HTMLElement>('[data-grouping]')) {
     button.setAttribute('aria-pressed', String(button.dataset.grouping === state.grouping));
   }
-  const every = bookItems(part, viewState.rootId).map(({ id }) => id);
+  const everyItemIds = bookItems(part, viewState.rootId).map(({ id }) => id);
   elementOf('book-picker-hint', HTMLElement).textContent =
-    current == null ? ownChoiceText(countText(part, every)) : shortcutHint(part, current);
+    current == null ? ownChoiceText(countText(part, everyItemIds)) : shortcutHint(part, current);
   for (const section of listElement().querySelectorAll<HTMLElement>('[data-group]')) {
     showPickedGroup(section, part, groupIds(section.dataset.group));
   }

@@ -22,9 +22,7 @@ function showFamily(changes: Readonly<Record<string, Partial<Person>>>): void {
   setFamily({ ...sceneFamily, people });
 }
 
-beforeEach(() => {
-  setViewer('child');
-});
+beforeEach(() => setViewer('child'));
 
 test('tells a baptism to come with all that is known about it', () => {
   showFamily({

@@ -89,9 +89,8 @@ test.each(views)('draws a shared ancestor and their children once in the view "%
   expect(personIds).toContain('elder-wife');
 });
 
-test('ties the shared ancestor to the child of each side', () => {
-  expect(childrenTiedTo('elder').toSorted()).toStrictEqual(['first-brother', 'second-brother']);
-});
+test('ties the shared ancestor to the child of each side', () =>
+  expect(childrenTiedTo('elder').toSorted()).toStrictEqual(['first-brother', 'second-brother']));
 
 test('puts who is in two generations above the children of both', () => {
   setFamily(familyWithUnevenLines());

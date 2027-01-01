@@ -14,15 +14,15 @@ const SCAN_KIND = 218;
 const START_KIND = 216;
 const TABLE_KIND = 219;
 const encoder = new TextEncoder();
-const header = segment(APPLICATION_KIND, 'JFIF');
+const headerBytes = segment(APPLICATION_KIND, 'JFIF');
 export const scan = [PREFIX, SCAN_KIND, 0, LENGTH_BYTE_COUNT, 1, PREFIX, 0];
-const frame = frameOf(PHOTO_SIDE_IN_PIXELS);
-const table = segment(TABLE_KIND, 'table');
+const frameBytes = frameOf(PHOTO_SIDE_IN_PIXELS);
+const tableBytes = segment(TABLE_KIND, 'table');
 
 export function frameOf(side: number): ReadonlyArray<number> {
   const sides = [side, side].flatMap((one) => [Math.floor(one / BYTE_BASE), one % BYTE_BASE]);
-  const content = [SAMPLE_BIT_COUNT, ...sides];
-  return [PREFIX, FRAME_KIND, 0, content.length + LENGTH_BYTE_COUNT, ...content];
+  const contentBytes = [SAMPLE_BIT_COUNT, ...sides];
+  return [PREFIX, FRAME_KIND, 0, contentBytes.length + LENGTH_BYTE_COUNT, ...contentBytes];
 }
 
 export function jpegWith(parts: ReadonlyArray<ReadonlyArray<number>>): Uint8Array<ArrayBuffer> {
@@ -30,12 +30,19 @@ export function jpegWith(parts: ReadonlyArray<ReadonlyArray<number>>): Uint8Arra
 }
 
 export function photoJpeg(): Uint8Array<ArrayBuffer> {
-  const exif = segment(PRIVATE_KIND, `Exif ${PRIVATE_PLACE}`);
-  return jpegWith([header, exif, segment(COMMENT_KIND, PRIVATE_PLACE), table, frame, scan]);
+  const exifBytes = segment(PRIVATE_KIND, `Exif ${PRIVATE_PLACE}`);
+  return jpegWith([
+    headerBytes,
+    exifBytes,
+    segment(COMMENT_KIND, PRIVATE_PLACE),
+    tableBytes,
+    frameBytes,
+    scan,
+  ]);
 }
 
 export function plainJpeg(): Uint8Array<ArrayBuffer> {
-  return jpegWith([header, table, frame, scan]);
+  return jpegWith([headerBytes, tableBytes, frameBytes, scan]);
 }
 
 export function segmentOfLength(kind: number, length: number): ReadonlyArray<number> {

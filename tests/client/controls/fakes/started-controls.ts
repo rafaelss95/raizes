@@ -110,16 +110,12 @@ function stubbedActions(): StubbedActions {
     openTimeline: vi.fn<PageActions['openTimeline']>(),
     openTree3D: vi.fn<PageActions['openTree3D']>(),
     openWeekSummary: vi.fn<PageActions['openWeekSummary']>(),
-    redrawWithMotion: vi.fn<PageActions['redrawWithMotion']>((change) => {
-      change();
-    }),
+    redrawWithMotion: vi.fn<PageActions['redrawWithMotion']>((change) => change()),
     render: vi.fn<PageActions['render']>(),
     renderPanel: vi.fn<PageActions['renderPanel']>(),
     seeNews: vi.fn<PageActions['seeNews']>(),
     setRootPerson: vi.fn<PageActions['setRootPerson']>(),
-    showOpening: vi.fn<PageActions['showOpening']>((onClose) => {
-      onClose();
-    }),
+    showOpening: vi.fn<PageActions['showOpening']>((onClose) => onClose()),
     updateHighlight: vi.fn<PageActions['updateHighlight']>(),
     viewScale: vi.fn<PageActions['viewScale']>(() => 1),
     zoomAt: vi.fn<PageActions['zoomAt']>(),

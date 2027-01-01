@@ -4,17 +4,16 @@ import { foundWords, searchedWords, wordsOf } from '#source/client/search/found-
 
 const LONGEST_EXCERPT = 200;
 const WORDS_AROUND = 40;
-const nothing = { closest: [], every: [] };
+const nothing = { allWords: [], closest: [] };
 
 function excerptOf(text: string, searchText: string): string {
   return excerptHtml(text, foundWords(wordsOf(text), searchedWords(searchText)) ?? nothing);
 }
 
-test('marks the words of a short text and escapes it', () => {
+test('marks the words of a short text and escapes it', () =>
   expect(excerptOf('Moinho & <casa> do moinho', 'moinho')).toMatch(
     /^<mark [^>]*>Moinho<\/mark> &amp; &lt;casa&gt; do <mark [^>]*>moinho<\/mark>$/u,
-  );
-});
+  ));
 
 test('cuts a long text between words around the found one', () => {
   const text = `${'antes '.repeat(WORDS_AROUND)}moinho ${'depois '.repeat(WORDS_AROUND)}`.trim();

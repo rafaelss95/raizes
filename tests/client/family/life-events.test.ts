@@ -10,9 +10,7 @@ function deducedDoubts(id: string): ReadonlyArray<boolean> {
   return lifeEvents(id).flatMap(({ fact, isProbable }) => (fact == null ? [isProbable] : []));
 }
 
-beforeEach(() => {
-  setFamily(mapFamily);
-});
+beforeEach(() => setFamily(mapFamily));
 
 test('puts the events of a life in order, with their dates', () => {
   const events = lifeEvents('grandfather').map(({ date, fact, placeId, year }) => ({

@@ -41,7 +41,7 @@ export function buildOpeningScene(id: string, stage: StageSpace): OpeningScene {
     leaves: depth === 0 ? lonelyLeaves(id) : nodes.flatMap((node) => nodeLeaves(node)),
     light,
     nodes,
-    pollen: newPollen(),
+    pollenGrains: newPollen(),
   };
 }
 
@@ -108,12 +108,12 @@ function openingNodes(
     const child = childIndex == null ? null : (points[childIndex] ?? null);
     const birthTime =
       level === 0 ? 0.5 : openingDurations.beginning + (level - 1) * openingDurations.generation;
-    const generation = points.filter((point) => point.level === level);
-    const before = generation.filter((point) => point.x < x).length;
+    const generationPoints = points.filter((point) => point.level === level);
+    const before = generationPoints.filter((point) => point.x < x).length;
     const firstFaceTime = birthTime + openingDurations.generation * 0.66;
     const delay = Math.min(
       FACE_DELAY_IN_SECONDS,
-      (arrival - openingDurations.reveal - firstFaceTime) / generation.length,
+      (arrival - openingDurations.reveal - firstFaceTime) / generationPoints.length,
     );
     const faceTime = firstFaceTime + before * delay;
     return {
@@ -125,7 +125,7 @@ function openingNodes(
       id,
       initials: initials(personOf(id).name),
       level,
-      limb: child == null ? [] : limbBetween(child, { x, y }),
+      limbPoints: child == null ? [] : limbBetween(child, { x, y }),
       side,
       startWidth: limbThickness(endCount) * (child?.level === 0 ? 1.5 : 1),
       x,

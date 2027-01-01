@@ -92,7 +92,7 @@ export function detailHtml(suggestion: FamilySuggestion, isReviewer: boolean): s
   const action =
     actionText == null ? '' : `<p class="suggestion-action">${escapedHtml(actionText)}</p>`;
   const sentFiles = files.map((file) => (isReviewer ? fileHtml(file) : fileNameHtml(file)));
-  const conversation = events.map((event) => eventHtml(event));
+  const eventHtmlParts = events.map((event) => eventHtml(event));
   return [
     author,
     action,
@@ -103,7 +103,7 @@ export function detailHtml(suggestion: FamilySuggestion, isReviewer: boolean): s
       ? ''
       : sectionHtml(
           suggestionsTexts.conversation,
-          `<ol class="suggestion-events">${conversation.join('')}</ol>`,
+          `<ol class="suggestion-events">${eventHtmlParts.join('')}</ol>`,
         ),
     subjectHtml(suggestion),
     `<p class="suggestion-status" data-status="${status}">${statusText(status, isReviewer)}</p>`,

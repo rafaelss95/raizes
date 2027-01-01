@@ -9,8 +9,8 @@ const uprightSizes = [0, 15, 13, 12, 11, 10.5, 9];
 
 export function curvedTextHtml({ arc, fill, layout, name, sector, years }: FanText): string {
   const { index, middleAngle, ring } = sector;
-  const inner = layout.radius[ring - 1] ?? 0;
-  const outer = layout.radius[ring] ?? 0;
+  const inner = layout.radii[ring - 1] ?? 0;
+  const outer = layout.radii[ring] ?? 0;
   const depth = outer - inner;
   const middle = (outer + inner) / 2;
   const room = arc - 12;
@@ -45,7 +45,7 @@ export function curvedTextHtml({ arc, fill, layout, name, sector, years }: FanTe
 
 export function straightTextHtml({ arc, fill, layout, name, sector, years }: FanText): string {
   const { ring, x, y } = sector;
-  const depth = (layout.radius[ring] ?? 0) - (layout.radius[ring - 1] ?? 0) - 12;
+  const depth = (layout.radii[ring] ?? 0) - (layout.radii[ring - 1] ?? 0) - 12;
   const hasYears = arc > 20;
   const isTight = arc <= 34;
   const sizes = layout.isUpright ? uprightSizes : flatSizes;

@@ -14,9 +14,7 @@ import { ringPoints } from '#source/client/scenes/journey/outline-paths';
 import { MissingFamilyError } from '#source/errors/missing-family-error';
 import { sceneFamily } from '#tests/support/scene-family';
 
-beforeEach(() => {
-  setFamily(sceneFamily);
-});
+beforeEach(() => setFamily(sceneFamily));
 
 test('measures the distance between two positions', () => {
   expect(kilometersBetween([0, 0], [0, 180])).toBeCloseTo(20_015, 0);

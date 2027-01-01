@@ -24,9 +24,7 @@ export function dropLeaves(target: Element, leafCount: number): void {
   for (const [index, leaf] of [...shower.children].entries()) {
     dropLeaf(leaf, index, height);
   }
-  setTimeout(() => {
-    shower.remove();
-  }, SHOWER_TIME);
+  setTimeout(() => shower.remove(), SHOWER_TIME);
 }
 
 export function startFallingLeaves(viewport: Element): void {

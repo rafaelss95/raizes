@@ -42,10 +42,10 @@ export function livesOf(ids: ReadonlyArray<string>, voice: StoryVoice): Sentence
 
 export function partnerSentences(id: string, voice: StoryVoice): Sentences {
   const parents = parentIds(id);
-  const life = lifeSentences(id, voice);
+  const lifeTexts = lifeSentences(id, voice);
   return [
-    life,
-    parents.length === 0 ? [] : [parentsSentence(id, parents, life.length > 0)],
+    lifeTexts,
+    parents.length === 0 ? [] : [parentsSentence(id, parents, lifeTexts.length > 0)],
     livesOf(parents, voice),
     deathSentences(parents, voice),
   ].flat();

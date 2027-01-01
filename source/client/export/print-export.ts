@@ -97,9 +97,9 @@ export function startPrintExport(): void {
       showChoice();
     }
   });
-  elementOf('print-zoom', HTMLElement).addEventListener('click', () => {
-    showZoom(elementOf('print-desk', HTMLElement).dataset.zoom !== 'true');
-  });
+  elementOf('print-zoom', HTMLElement).addEventListener('click', () =>
+    showZoom(elementOf('print-desk', HTMLElement).dataset.zoom !== 'true'),
+  );
 }
 
 function choose(model: PrintModel): void {

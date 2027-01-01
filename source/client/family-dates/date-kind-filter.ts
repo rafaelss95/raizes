@@ -17,9 +17,7 @@ export function dateKindFilter(
     const kinds = kindOrder.filter((kind) => known.has(kind));
     return [
       {
-        choose: (choices): void => {
-          change(choices == null ? null : choicesIn(choices, kinds));
-        },
+        choose: (choices): void => change(choices == null ? null : choicesIn(choices, kinds)),
         chosen: current,
         hasSearch: false,
         label: datesCopy.kindsLabel,

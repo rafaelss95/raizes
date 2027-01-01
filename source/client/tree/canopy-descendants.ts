@@ -64,20 +64,20 @@ export function generationBelow(
   if (isLargeFamily && children.every((child) => isWithoutFamily(scope, child))) {
     return personCluster({ ids: children, ownerId: id, role, y: levelTop(level - 1) + drop });
   }
-  const line: CanopyItem[] = [];
+  const lineItems: CanopyItem[] = [];
   for (const child of children) {
     const added = familyItems(scope, { direction: 1, drop, id: child, level: level - 1, role });
     moveItems(
       added,
-      clearanceBetween(line, added, 0, () => itemGaps.card),
+      clearanceBetween(lineItems, added, 0, () => itemGaps.card),
     );
-    line.push(...added);
+    lineItems.push(...added);
   }
-  const centers = line.flatMap((item) =>
+  const centers = lineItems.flatMap((item) =>
     isPerson(item) && children.includes(item.id) ? [item.x] : [],
   );
-  moveItems(line, -(Math.min(...centers) + Math.max(...centers)) / 2);
-  return line;
+  moveItems(lineItems, -(Math.min(...centers) + Math.max(...centers)) / 2);
+  return lineItems;
 }
 
 export function personCluster({ ids, ownerId, role, y }: ClusterPlace): ReadonlyArray<CanopyItem> {

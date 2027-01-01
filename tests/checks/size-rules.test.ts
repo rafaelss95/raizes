@@ -15,9 +15,8 @@ const smallFiles = [
   { content: Buffer.from('book'), path: 'assets/book-pages-one.js' },
 ] as const;
 
-test('accepts a page within its limits', () => {
-  expect(sizeProblems([page, ...smallFiles])).toStrictEqual([]);
-});
+test('accepts a page within its limits', () =>
+  expect(sizeProblems([page, ...smallFiles])).toStrictEqual([]));
 
 test('reports each file that got too heavy', () => {
   const heavyFiles = smallFiles.map(({ path }) => ({ content: randomBytes(HEAVY_IN_BYTES), path }));
@@ -34,6 +33,5 @@ test('counts every script of the first screen, and none of the later ones', () =
   expect(sizeProblems([page, ...smallFiles, first])).toHaveLength(1);
 });
 
-test('reports a file that left the build', () => {
-  expect(sizeProblems([])).toHaveLength(smallFiles.length);
-});
+test('reports a file that left the build', () =>
+  expect(sizeProblems([])).toHaveLength(smallFiles.length));

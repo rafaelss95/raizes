@@ -59,8 +59,7 @@ test('puts a record without a picture among the documents of its kind', () => {
   ]);
 });
 
-test('has no section for a family without documents', () => {
-  expect(outline({ documents: [] })).toStrictEqual([]);
-});
+test('has no section for a family without documents', () =>
+  expect(outline({ documents: [] })).toStrictEqual([]));
 
 type SectionOutline = { entries: ReadonlyArray<ReadonlyArray<string>>; title: string };

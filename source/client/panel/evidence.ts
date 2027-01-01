@@ -12,8 +12,8 @@ export function evidenceHtml(person: Person): string | null {
   }
   const marriages = marriagesOf(person);
   const facts = [factsOf(person, marriages.length === 0), marriageFacts(marriages)].flat();
-  const proven = facts.filter(({ originsHtml }) => originsHtml.length > 0);
-  return proven.length === 0 ? null : proven.map((fact) => rowHtml(fact)).join('');
+  const provenFacts = facts.filter(({ originsHtml }) => originsHtml.length > 0);
+  return provenFacts.length === 0 ? null : provenFacts.map((fact) => rowHtml(fact)).join('');
 }
 
 function rowHtml({ label, originsHtml }: Fact): string {

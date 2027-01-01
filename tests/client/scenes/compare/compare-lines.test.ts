@@ -30,13 +30,11 @@ test('marks the line with the age of that person, in digits or in words', () => 
   ]);
 });
 
-test('marks every line of the person when no line tells the age', () => {
-  expect(markedTexts(['Elisa', 'solteira'])).toStrictEqual(['Elisa', 'solteira']);
-});
+test('marks every line of the person when no line tells the age', () =>
+  expect(markedTexts(['Elisa', 'solteira'])).toStrictEqual(['Elisa', 'solteira']));
 
-test('has no mark without a reading', () => {
-  expect(markedLines(recordedDocument('one', { lines: ['Elisa'] }), null)).toStrictEqual([]);
-});
+test('has no mark without a reading', () =>
+  expect(markedLines(recordedDocument('one', { lines: ['Elisa'] }), null)).toStrictEqual([]));
 
 test('joins the boxes of the lines and has none without lines', () => {
   const document: FamilyDocument = recordedDocument('one', { lines: ['one', 'two'] });

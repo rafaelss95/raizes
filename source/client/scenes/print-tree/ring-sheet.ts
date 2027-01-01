@@ -105,7 +105,7 @@ function barkShapes(noise: Noise): ReadonlyArray<PrintShape> {
 
 function grainShapes({ band, ringCount }: RingPlates, noise: Noise): ReadonlyArray<PrintShape> {
   const rings = Array.from({ length: ringCount }, (_item, index) => ringStart(index, band));
-  const grain = rings.flatMap((start, ring) => {
+  const grainPaths = rings.flatMap((start, ring) => {
     const lineCount = ring === 0 ? 8 : Math.round(band / 3.6);
     return Array.from({ length: lineCount }, (_item, index) =>
       ringPath(
@@ -118,7 +118,7 @@ function grainShapes({ band, ringCount }: RingPlates, noise: Noise): ReadonlyArr
   });
   const edges = [...rings.slice(1), ringShape.outside].map((radius) => ringPath(radius, 0));
   return [
-    { opacity: 0.17, path: grain.join(''), stroke: '#e6bf72', width: 0.22 },
+    { opacity: 0.17, path: grainPaths.join(''), stroke: '#e6bf72', width: 0.22 },
     { opacity: 0.5, path: edges.join(''), stroke: '#e6bf72', width: 0.32 },
   ];
 }
@@ -129,17 +129,17 @@ function heartShapes(rootId: string): ReadonlyArray<PrintShape> {
   const { lines, width } = wrappedLines(posterName(rootId), wanted, { lineCount: 4, width: 34 });
   const size = wanted.size * Math.min(1, 50 / width);
   const first = middle.y - (lines.length * size * LINE_SCALE) / 2 + size * 0.8;
-  const glow = Array.from({ length: GLOW_STEPS }, (_item, index) => {
+  const glowRings = Array.from({ length: GLOW_STEPS }, (_item, index) => {
     const share = index / GLOW_STEPS;
     return {
       fill: mixedColor([217, 158, 72], [247, 216, 152], share),
       path: ringPath((heart - 1) * (1 - share), 0),
     };
   });
-  const grain = [2, 3, 4, 5, 6, 7, 8].map((step) => ringPath((heart * step) / 9, 0.15));
+  const grainPaths = [2, 3, 4, 5, 6, 7, 8].map((step) => ringPath((heart * step) / 9, 0.15));
   return [
-    ...glow,
-    { opacity: 0.28, path: grain.join(''), stroke: '#7a4c1c', width: 0.25 },
+    ...glowRings,
+    { opacity: 0.28, path: grainPaths.join(''), stroke: '#7a4c1c', width: 0.25 },
     {
       fill: '#2a1a0c',
       path: lines
@@ -209,9 +209,12 @@ function plateShape(plate: RingPlate, band: number, isWeak: boolean): PrintShape
   const seam = 0.7 / ((from + to) / 2);
   const start = plate.start + (plate.isFirst && plate.ring > 1 ? 0 : seam);
   const end = plate.end - (plate.isLast && plate.ring > 1 ? 0 : seam);
-  const outline = [arcPoints(from, start, end), arcPoints(to, start, end).toReversed()].flat();
+  const outlinePoints = [
+    arcPoints(from, start, end),
+    arcPoints(to, start, end).toReversed(),
+  ].flat();
   const inks = sideInks[plate.side ?? FamilySide.FATHER];
-  const path = `${linePath(outline)}Z`;
+  const path = `${linePath(outlinePoints)}Z`;
   return isWeak
     ? { dash: [2.2, 1.6], fill: inks.weak, path, stroke: inks.edge, width: 0.5 }
     : { fill: inks.fill, path, stroke: inks.fill, width: 1 };

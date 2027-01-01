@@ -17,6 +17,4 @@ test.each([
   [null, 'faleceu'],
   [1, 'faleceu, com 1 ano'],
   [ADULT_AGE, 'faleceu, aos 30 anos'],
-])('tells a death at the age of %s', (age, text) => {
-  expect(diedText(age)).toBe(text);
-});
+])('tells a death at the age of %s', (age, text) => expect(diedText(age)).toBe(text));

@@ -30,6 +30,6 @@ test.each([
   [Proof.BOOK, confidenceTexts.bookDoubt],
   [Proof.INDEXED, confidenceTexts.indexedDoubt],
   [Proof.PROBABLE, confidenceTexts.unexplainedDoubt],
-])('tells the usual reason of the proof %s without a note', (parentageProof, doubt) => {
-  expect(doubtWith({ notes: [], parentageProof })).toStrictEqual(doubt);
-});
+])('tells the usual reason of the proof %s without a note', (parentageProof, doubt) =>
+  expect(doubtWith({ notes: [], parentageProof })).toStrictEqual(doubt),
+);

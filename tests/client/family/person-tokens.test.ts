@@ -14,11 +14,10 @@ test('writes the name of a person where the data has the identifier', () => {
   expect(familyOrNull(text)?.updateText).toBe(name);
 });
 
-test('keeps the text a valid file when the name has quotes', () => {
+test('keeps the text a valid file when the name has quotes', () =>
   expect(textWithNames('["{person:child}"]', { documents: [], people })).toBe(
     String.raw`["Gil \"Lago\""]`,
-  );
-});
+  ));
 
 test('finds the identifiers that belong to nobody', () => {
   expect(unknownTokens(sampleFamily)).toStrictEqual([]);

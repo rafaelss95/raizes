@@ -40,9 +40,7 @@ export function closePanel(): void {
   hideHelpTooltip();
   restoreViewAfterPanel();
   panel.hidden = true;
-  setTimeout(() => {
-    clearClosedPanel();
-  }, CLOSE_MILLISECONDS);
+  setTimeout(() => clearClosedPanel(), CLOSE_MILLISECONDS);
 }
 
 export function panelHtml(person: Person): string {
@@ -75,9 +73,7 @@ export function selectPerson(id: string): void {
   renderPanel();
   pageAction('updateHighlight')();
   if (isPhone()) {
-    setTimeout(() => {
-      centerAbovePanel(id);
-    }, CENTER_DELAY_IN_MILLISECONDS);
+    setTimeout(() => centerAbovePanel(id), CENTER_DELAY_IN_MILLISECONDS);
   }
 }
 

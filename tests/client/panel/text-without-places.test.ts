@@ -18,9 +18,9 @@ test.each([
   ['1900, Alto da Vila do Lago/SP', LAKE, '1900, Alto da Vila do Lago/SP'],
   ['1900, Vila do Lago Azul/SP', LAKE, '1900, Vila do Lago Azul/SP'],
   ['1900 (cartório, Vila do Lago/SP)', LAKE, '1900 (cartório, Vila do Lago/SP)'],
-])('takes the place out of %s', (text, place, rest) => {
-  expect(textWithoutPlaces(text, [place])).toBe(rest);
-});
+])('takes the place out of %s', (text, place, rest) =>
+  expect(textWithoutPlaces(text, [place])).toBe(rest),
+);
 
 test('takes every place out of a text and keeps a text without places', () => {
   const text = '24/12/2004, Bosque/SP; sepultado em Vila do Lago/SP';

@@ -116,9 +116,8 @@ test('keeps the name of a godparent who left', () => {
   expect(father?.godchildren).toStrictEqual([{ name: 'Name of elder' }]);
 });
 
-test('changes nothing when nobody leaves', () => {
-  expect(familyWithout(family, new Set())).toBe(family);
-});
+test('changes nothing when nobody leaves', () =>
+  expect(familyWithout(family, new Set())).toBe(family));
 
 test('keeps the other siblings', () => {
   const { people } = familyOfLines({ child: [] }, { child: { siblings: ['one', 'other'] } });

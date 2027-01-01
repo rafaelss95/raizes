@@ -22,9 +22,7 @@ export function changeFilter(change: () => void): void {
     pageAction('updateHighlight')();
     updateAddress();
   } else {
-    pageAction('redrawWithMotion')(() => {
-      applyChange(change);
-    });
+    pageAction('redrawWithMotion')(() => applyChange(change));
   }
   updateFiltersBadge();
   tellNobodyMatches();

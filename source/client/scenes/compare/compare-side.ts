@@ -22,9 +22,9 @@ export class CompareSide {
 
   constructor(number: number, onChoose: () => void) {
     this.#number = number;
-    this.#sheet = new CompareSheet(this.#part('canvas', HTMLCanvasElement), (line) => {
-      this.#mark([line]);
-    });
+    this.#sheet = new CompareSheet(this.#part('canvas', HTMLCanvasElement), (line) =>
+      this.#mark([line]),
+    );
     this.#part('choice').addEventListener('click', onChoose);
     this.#part('wait').addEventListener('click', () => {
       if (this.#familyDocument == null) {
@@ -33,9 +33,7 @@ export class CompareSide {
         this.#open(this.#sheet.sheetIndex);
       }
     });
-    this.#part('side').addEventListener('click', (event) => {
-      this.#answer(event);
-    });
+    this.#part('side').addEventListener('click', (event) => this.#answer(event));
   }
 
   close(): void {

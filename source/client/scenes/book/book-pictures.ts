@@ -44,9 +44,9 @@ export async function photoJpeg(source: HTMLImageElement): Promise<ArrayBuffer |
   const scale = Math.min(1, LONGEST_PHOTO_SIDE_IN_PIXELS / longest);
   const size = { height: naturalHeight * scale, width: naturalWidth * scale };
   try {
-    return await jpegOf(size, (context, canvas) => {
-      context.drawImage(source, 0, 0, canvas.width, canvas.height);
-    });
+    return await jpegOf(size, (context, canvas) =>
+      context.drawImage(source, 0, 0, canvas.width, canvas.height),
+    );
   } catch {
     return null;
   }

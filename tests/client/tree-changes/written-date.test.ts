@@ -13,9 +13,7 @@ test.each([
   ['antes de 05/03/1950', { card: '', text: 'Antes de 05/03/1950' }],
   ['05/03', { card: '05/03', text: 'Aniversário em 05/03' }],
   ['Aniversário em 29/02', { card: '29/02', text: 'Aniversário em 29/02' }],
-])('reads %s', (text, date) => {
-  expect(writtenDateOrNull(text, TODAY)).toStrictEqual(date);
-});
+])('reads %s', (text, date) => expect(writtenDateOrNull(text, TODAY)).toStrictEqual(date));
 
 test.each([
   '31/02/1950',
@@ -29,6 +27,4 @@ test.each([
   'antes de ontem',
   '31/04',
   'aniversário em maio',
-])('refuses %s', (text) => {
-  expect(writtenDateOrNull(text, TODAY)).toBeNull();
-});
+])('refuses %s', (text) => expect(writtenDateOrNull(text, TODAY)).toBeNull());

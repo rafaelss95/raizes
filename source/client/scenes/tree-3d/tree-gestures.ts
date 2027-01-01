@@ -59,9 +59,7 @@ export function startTreeGestures(): void {
     },
     { passive: false },
   );
-  elementOf('tree-3d-all', HTMLElement).addEventListener('click', () => {
-    choose(null);
-  });
+  elementOf('tree-3d-all', HTMLElement).addEventListener('click', () => choose(null));
   elementOf('tree-3d-person', HTMLElement).addEventListener('click', () => {
     const id = currentTree()?.chosen?.id;
     if (id != null) {

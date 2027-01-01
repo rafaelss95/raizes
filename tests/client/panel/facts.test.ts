@@ -29,9 +29,9 @@ test.each([
   ['Vila do Lago', 'n. ~1900', panelCopy.birth],
   ['Por volta de 1900', '', panelCopy.birth],
   ['', '', panelCopy.birth],
-])('labels the birth text %s with the short date %s', (birth, shortBirth, label) => {
-  expect(birthLabel({ ...personOf('child'), birth, shortBirth })).toBe(label);
-});
+])('labels the birth text %s with the short date %s', (birth, shortBirth, label) =>
+  expect(birthLabel({ ...personOf('child'), birth, shortBirth })).toBe(label),
+);
 
 test('shows where a fact comes from', () => {
   const text = '02/03/2001 (caderno <1>)';

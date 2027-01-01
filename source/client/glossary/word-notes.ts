@@ -57,9 +57,7 @@ function listenToLeaving(note: WordNote): void {
     },
     true,
   );
-  const follow = (): void => {
-    placeNote(note);
-  };
+  const follow = (): void => placeNote(note);
   addEventListener('resize', follow);
   addEventListener('scroll', follow, true);
 }

@@ -10,13 +10,12 @@ function problemsWith(child: Partial<Person>): ReadonlyArray<string> {
   return familyProblems(familyWith({ child }));
 }
 
-test('refuses probable parents and places without a reason, and names nobody', () => {
+test('refuses probable parents and places without a reason, and names nobody', () =>
   expect(problemsWith({ parentageProof: Proof.PROBABLE, places: [place] })).toStrictEqual([
     'Person 1 of the family data has probable parents without a reason',
     'Person 1 of the family data has probable parents without the kind of evidence',
     'Person 1 of the family data has a probable place without a reason',
-  ]);
-});
+  ]));
 
 test('refuses a confirmed parent who is not a parent', () => {
   expect(problemsWith({ familyParent: 'aunt' })).toStrictEqual([
@@ -92,11 +91,10 @@ test('refuses a discovery about someone alive or about an unknown document', () 
   ]);
 });
 
-test('refuses a crime without a document', () => {
+test('refuses a crime without a document', () =>
   expect(discoveryProblems({ topic: DiscoveryTopic.CRIME })).toStrictEqual([
     'Discovery 1 of the family data needs a person and a document',
-  ]);
-});
+  ]));
 
 test.each(['Certo: tem batismo.', 'Era padeiro. Falta: o batismo.', 'Em dúvida: o nome.'])(
   'refuses the label in the text %s',

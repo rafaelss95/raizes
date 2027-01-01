@@ -29,17 +29,17 @@ const VISITOR_WAIT_IN_MILLISECONDS = 4000;
 export async function loadAccessEmails(): Promise<AccessList> {
   const { body, failure } = await callApi(EMAILS_PATH);
   if (failure != null) {
-    return { emails: [], failure, log: [], profiles: startProfiles };
+    return { changes: [], emails: [], failure, profiles: startProfiles };
   }
   const listed = valueAt(body, 'emails');
   return Array.isArray(listed)
     ? {
+        changes: listAt(body, 'log').flatMap((change) => accessChangeOrNull(change) ?? []),
         emails: listed.flatMap((entry) => accessEmails(entry)),
         failure: null,
-        log: listAt(body, 'log').flatMap((change) => accessChangeOrNull(change) ?? []),
         profiles: profilesFrom(valueAt(body, 'profiles')),
       }
-    : { emails: [], failure: accessAnswerTexts.failure, log: [], profiles: startProfiles };
+    : { changes: [], emails: [], failure: accessAnswerTexts.failure, profiles: startProfiles };
 }
 
 export async function loadVisitor(): Promise<Visitor> {
@@ -157,9 +157,9 @@ export type AccessEmail = {
 };
 
 type AccessList = {
+  changes: ReadonlyArray<AccessChange>;
   emails: ReadonlyArray<AccessEmail>;
   failure: string | null;
-  log: ReadonlyArray<AccessChange>;
   profiles: Profiles;
 };
 

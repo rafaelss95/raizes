@@ -90,6 +90,5 @@ test('closes for anyone but the owner', async () => {
   expect(controlOf('maintenance-modal').hidden).toBe(true);
 });
 
-test('says what is left after a restore that stopped', () => {
-  expect(restoredText('01/02/2026', 1)).toContain('1 item ainda não voltou');
-});
+test('says what is left after a restore that stopped', () =>
+  expect(restoredText('01/02/2026', 1)).toContain('1 item ainda não voltou'));

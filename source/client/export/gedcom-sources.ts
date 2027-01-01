@@ -41,8 +41,8 @@ export class SourceList {
 
   generalCitation(proof: Proof, passage: string): GedcomNode {
     const id = this.#keep(`proof ${proof}`, [gedcomText('TITL', generalSourceTitle(proof))]);
-    const page = passage.length === 0 ? [] : [gedcomNode('PAGE', passage)];
-    return { ...gedcomPointer('SOUR', id), children: [page, qualityNodes(proof)].flat() };
+    const pageNodes = passage.length === 0 ? [] : [gedcomNode('PAGE', passage)];
+    return { ...gedcomPointer('SOUR', id), children: [pageNodes, qualityNodes(proof)].flat() };
   }
 
   personCitations(person: Person): ReadonlyArray<GedcomNode> {

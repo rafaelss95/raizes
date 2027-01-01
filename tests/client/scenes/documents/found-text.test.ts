@@ -16,6 +16,6 @@ test.each([
   },
   { html: 'Pai &amp; filho', marked: 'Pai &amp; filho', searchText: 'amp' },
   { html: 'Nada', marked: 'Nada', searchText: 'moinho' },
-])('marks "$searchText" in $html', ({ html, marked, searchText }) => {
-  expect(markedMarkup(html, searchedWords(searchText))).toBe(marked);
-});
+])('marks "$searchText" in $html', ({ html, marked, searchText }) =>
+  expect(markedMarkup(html, searchedWords(searchText))).toBe(marked),
+);

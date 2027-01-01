@@ -22,8 +22,8 @@ export function readerAs(
   { branches, personId }: BranchAdministrator,
   reach: ReservedReach,
 ): ReservedReader {
-  const scope = managedBranches({ branches, personId });
-  return { isNear: (id) => isOfBranches(id, scope), personId, reach };
+  const scopeBranches = managedBranches({ branches, personId });
+  return { isNear: (id) => isOfBranches(id, scopeBranches), personId, reach };
 }
 
 export function reservedReadersFrom(body: unknown): ReservedReaders {

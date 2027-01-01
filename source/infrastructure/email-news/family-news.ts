@@ -5,14 +5,14 @@ import { treeNews } from '#source/infrastructure/email-news/tree-news';
 import { storedSuggestions } from '#source/infrastructure/stored-suggestions';
 
 export async function familyNews(environment: Environment): Promise<FamilyNews> {
-  const [suggestions, tree] = await Promise.all([
+  const [suggestions, treeItems] = await Promise.all([
     storedSuggestions(environment),
     treeNews(environment),
   ]);
-  return { suggestions, tree };
+  return { suggestions, treeItems };
 }
 
 export type FamilyNews = {
   suggestions: ReadonlyArray<StoredSuggestion>;
-  tree: ReadonlyArray<TreeNews>;
+  treeItems: ReadonlyArray<TreeNews>;
 };

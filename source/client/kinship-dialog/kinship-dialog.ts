@@ -153,9 +153,9 @@ function copyKinship(): void {
   if (pair.first == null || pair.second == null) {
     return;
   }
-  copySentence(copiedKinship(pair.first, pair.second)).catch(() => {
-    pageAction('showNotice')(kinshipDialogCopy.copyFailure);
-  });
+  copySentence(copiedKinship(pair.first, pair.second)).catch(() =>
+    pageAction('showNotice')(kinshipDialogCopy.copyFailure),
+  );
 }
 
 async function copySentence(sentence: string): Promise<void> {

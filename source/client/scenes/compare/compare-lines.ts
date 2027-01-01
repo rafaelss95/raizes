@@ -63,10 +63,10 @@ function tellingLines(
       if (age == null) {
         return lines;
       }
-      const exact = lines.filter(({ line }) => tellsAge(plainText(line), age));
-      return exact.length === 0
+      const exactLines = lines.filter(({ line }) => tellsAge(plainText(line), age));
+      return exactLines.length === 0
         ? lines.filter(({ line }) => disagreementTexts.isAboutAge(line.text))
-        : exact.flatMap((line) => withYears(all, line));
+        : exactLines.flatMap((line) => withYears(all, line));
     }
     case DisagreementKind.BIRTHPLACE:
       return lines.filter(({ line }) => disagreementTexts.isAboutBirthplace(line.text));

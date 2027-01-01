@@ -13,10 +13,7 @@ test.each([
   [{ card: 'n. 02/03', text: 'Aniversário em 02/03 (informado)' }, '(Aniversário em 02/03)'],
   [{ text: 'Natural do Porto' }, ''],
   [{}, ''],
-])('writes %j as %j', (fact, date) => {
-  expect(gedcomDate(fact)).toBe(date);
-});
+])('writes %j as %j', (fact, date) => expect(gedcomDate(fact)).toBe(date));
 
-test('writes the day of the file', () => {
-  expect(gedcomDay(new Date('2026-12-30T12:00:00'))).toBe('30 DEC 2026');
-});
+test('writes the day of the file', () =>
+  expect(gedcomDay(new Date('2026-12-30T12:00:00'))).toBe('30 DEC 2026'));

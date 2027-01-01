@@ -5,12 +5,11 @@ import { cardLabeled, cardsOf } from '#tests/support/discovery-cards';
 
 const NORTH_PORT = 'Porto, Norte, Brasil';
 
-test('joins the dead who were born in the same place abroad', () => {
+test('joins the dead who were born in the same place abroad', () =>
   expect(cardLabeled(DiscoveryTopic.ABROAD, 'Vila, Beira, Longe')).toMatchObject({
     text: 'Abel Lago e Alba Vale eram os pais de Bruno Lago. Bruno Lago era o pai de Fausto Lago.',
     title: 'Abel Lago, Alba Vale e Bruno Lago',
-  });
-});
+  }));
 
 test('reads the country from the birth when there is no place', () => {
   const born = 'Natural da ilha do Pico, Açores, Portugal (livro)';

@@ -25,18 +25,17 @@ test('reads the country and the state of a birth', () => {
 
 test('reads a state written in full and a country without states', () => {
   const inFull = [{ fact: LifeFact.BIRTH, label: LABEL, place: 'Paraíba, Brasil' }];
-  const abroad = [{ fact: LifeFact.BIRTH, label: LABEL, place: 'Porto, Portugal' }];
+  const foreignPlaces = [{ fact: LifeFact.BIRTH, label: LABEL, place: 'Porto, Portugal' }];
   expect(originWith(inFull)?.state).toBe('PB');
-  expect(originWith(abroad)).toStrictEqual({
+  expect(originWith(foreignPlaces)).toStrictEqual({
     country: Country.PORTUGAL,
     isProbable: false,
     state: null,
   });
 });
 
-test('takes a state of origin that is not a birth', () => {
-  expect(originWith([{ label: 'Estado de origem', place: 'Paraíba, Brasil' }])?.state).toBe('PB');
-});
+test('takes a state of origin that is not a birth', () =>
+  expect(originWith([{ label: 'Estado de origem', place: 'Paraíba, Brasil' }])?.state).toBe('PB'));
 
 test('calls the origin probable when the birth is probable or only the baptism is known', () => {
   const birth = { fact: LifeFact.BIRTH, isProbable: true, label: LABEL, place: 'Porto, Portugal' };

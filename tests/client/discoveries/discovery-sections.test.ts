@@ -22,12 +22,11 @@ function recordNamed(label: string, changes: Partial<Family> = {}): DiscoveryCar
   return cardsIn(DiscoveryTab.RECORDS, changes).find((card) => card.label === label);
 }
 
-test('finds the longest life with its age', () => {
+test('finds the longest life with its age', () =>
   expect(recordNamed(records.longestLife)).toMatchObject({
     personIds: ['founder'],
     title: 'Abel Lago, 89 anos',
-  });
-});
+  }));
 
 test('shows a life with documents beside one that only a book tells', () => {
   const { people } = discoveryFamilyWith();
@@ -40,13 +39,12 @@ test('shows a life with documents beside one that only a book tells', () => {
   expect(recordNamed(records.documentedLife, { people: told })?.title).toBe('Bruno Lago, 70 anos');
 });
 
-test('tells the ages of the couple of the youngest marriage', () => {
+test('tells the ages of the couple of the youngest marriage', () =>
   expect(recordNamed(records.youngestMarriage)).toMatchObject({
     documentIds: ['wedding'],
     text: 'Casou em abril de 1880 com Bruno Lago, de 30 anos.',
     title: 'Celia Serra, 12 ou 13 anos',
-  });
-});
+  }));
 
 test('adds a remark only to the holder of the record', () => {
   const card = recordNamed(records.youngestMarriage, { recordRemarks: [youngestRemark] });
@@ -87,9 +85,8 @@ test.each([
   },
 );
 
-test('counts the people of each city', () => {
-  expect(recordNamed(records.cities)?.title).toBe('Vila');
-});
+test('counts the people of each city', () =>
+  expect(recordNamed(records.cities)?.title).toBe('Vila'));
 
 function crimeTitles(changes: Partial<Family> = {}): ReadonlyArray<string> {
   setFamily(discoveryFamilyWith(changes));

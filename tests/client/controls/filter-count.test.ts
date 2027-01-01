@@ -14,9 +14,8 @@ const firstFilters: ActiveFilters = {
   view: ViewId.CANOPY,
 };
 
-test('counts nothing when every filter keeps its first value', () => {
-  expect(activeFilterCount(firstFilters)).toBe(0);
-});
+test('counts nothing when every filter keeps its first value', () =>
+  expect(activeFilterCount(firstFilters)).toBe(0));
 
 test('counts the reach only in the canopy and the lines', () => {
   const filters = { ...firstFilters, reach: Reach.COMPLETE };

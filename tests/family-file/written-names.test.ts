@@ -17,9 +17,7 @@ test.each([
   ['Selio', 'Celio'],
   ['Luiza', 'Luiza'],
   ['X.er', 'X.er'],
-])('reads the name written as "%s"', (written, name) => {
-  expect(reader.read(written)).toBe(name);
-});
+])('reads the name written as "%s"', (written, name) => expect(reader.read(written)).toBe(name));
 
 test('gives the same key to two writings of a name', () => {
   expect(reader.keyOf('Joze')).toBe(reader.keyOf('José'));

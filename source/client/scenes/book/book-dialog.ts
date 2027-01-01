@@ -107,9 +107,7 @@ function openBook(value = ''): void {
   showScreen(picked);
   state.preview?.stop();
   state.preview = new BookPreview(viewState.rootId, {
-    onEnlarge: (enlarged): void => {
-      openPageViewer(enlarged, bookToEnlarge);
-    },
+    onEnlarge: (enlarged): void => openPageViewer(enlarged, bookToEnlarge),
     onRetry: measureAgain,
   });
   state.preview.show(chosenParts());
@@ -121,12 +119,7 @@ export function startBook(): void {
   registerPageActions({ openBook });
   startSheet(sheet, openBook);
   startPageViewer();
-  startBookPicker({
-    onChange: changeChoice,
-    onClose: (): void => {
-      showScreen(null);
-    },
-  });
+  startBookPicker({ onChange: changeChoice, onClose: (): void => showScreen(null) });
   elementOf(sheet.element, HTMLElement).addEventListener('close', closeBookPicker);
   elementOf('book-create', HTMLElement).addEventListener('click', () => {
     createBook().catch(ignoreFailure);

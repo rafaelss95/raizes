@@ -27,7 +27,7 @@ const checksums = Array.from({ length: BYTE_VALUE_COUNT }, (entry, value) => {
 
 export function zipFile(name: string, entries: ReadonlyArray<ZipEntry>): File {
   const parts: Uint8Array<ArrayBuffer>[] = [];
-  const directory: Uint8Array<ArrayBuffer>[] = [];
+  const directoryEntries: Uint8Array<ArrayBuffer>[] = [];
   let directoryLength = 0;
   let offset = 0;
   for (const { bytes, name: entryName } of withDistinctNames(entries)) {
@@ -56,7 +56,7 @@ export function zipFile(name: string, entries: ReadonlyArray<ZipEntry>): File {
       [FieldSize.LONG, offset],
     ] as const;
     parts.push(header(LOCAL_HEADER_LENGTH, local), writtenName, bytes);
-    directory.push(header(CENTRAL_HEADER_LENGTH, central), writtenName);
+    directoryEntries.push(header(CENTRAL_HEADER_LENGTH, central), writtenName);
     directoryLength += CENTRAL_HEADER_LENGTH + writtenName.length;
     offset += LOCAL_HEADER_LENGTH + writtenName.length + bytes.length;
   }
@@ -70,7 +70,7 @@ export function zipFile(name: string, entries: ReadonlyArray<ZipEntry>): File {
     [FieldSize.LONG, offset],
     [FieldSize.SHORT, 0],
   ]);
-  return new File([parts, directory, end].flat(), name, { type: ZIP_TYPE });
+  return new File([parts, directoryEntries, end].flat(), name, { type: ZIP_TYPE });
 }
 
 function checksumOf(bytes: Uint8Array): number {

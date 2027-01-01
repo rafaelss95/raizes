@@ -9,11 +9,10 @@ function personIn(people: ReadonlyArray<StoredPerson>, id: string): unknown {
   return computedFamily(storedFamilyWith({ people })).people.find((person) => person.id === id);
 }
 
-test('refuses a text that is not the family file', () => {
+test('refuses a text that is not the family file', () =>
   expect(
     ['', '{}', '{"people":[],"documents":[]}'].map((text) => familyFromFile(text)),
-  ).toStrictEqual([null, null, null]);
-});
+  ).toStrictEqual([null, null, null]));
 
 test('computes the children, the generation, and who is outside the direct line', () => {
   const people = [
@@ -66,9 +65,8 @@ test('fills the texts of the family from the branches, the start person, and the
   ]);
 });
 
-test('says nothing about the last change without any news', () => {
-  expect(computedFamily(storedFamilyWith({})).updateText).toBe('');
-});
+test('says nothing about the last change without any news', () =>
+  expect(computedFamily(storedFamilyWith({})).updateText).toBe(''));
 
 test('finds the branch of a hypothesis by its people', () => {
   const hypothesis = { bodyHtml: '', id: 'clue', isClue: true, title: 'Clue' };

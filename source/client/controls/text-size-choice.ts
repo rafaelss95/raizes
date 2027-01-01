@@ -10,9 +10,7 @@ export function startTextSizeChoice(): void {
   measureTextScale();
   addEventListener('resize', measureTextScale);
   for (const size of Object.values(TextSize)) {
-    sizeButton(size).addEventListener('click', () => {
-      chooseSize(size);
-    });
+    sizeButton(size).addEventListener('click', () => chooseSize(size));
   }
   markChosenSize();
 }

@@ -71,9 +71,7 @@ test.each<readonly [string, PersonChanges]>([
     'O casamento de Gil Lago Filho e Helena Serra Lago tem duas datas',
     { grandfather: { marriage: '01/03/1955' }, grandmother: { marriage: '01/03/1956' } },
   ],
-])('finds: %s', (title, changes) => {
-  expect(titlesOf(familyOf(changes))).toStrictEqual([title]);
-});
+])('finds: %s', (title, changes) => expect(titlesOf(familyOf(changes))).toStrictEqual([title]));
 
 test.each([
   [MONTH_COUNT, '01/01/1960', '01/05/1960'],
@@ -141,9 +139,9 @@ test.each<readonly [string, PersonChanges]>([
       grandmother: { marriage: '01/03/1956' },
     },
   ],
-])('stays quiet about %s', (_name, changes) => {
-  expect(titlesOf(familyOf(changes))).toStrictEqual([]);
-});
+])('stays quiet about %s', (_name, changes) =>
+  expect(titlesOf(familyOf(changes))).toStrictEqual([]),
+);
 
 test('finds a person who is in the tree twice', () => {
   const repeated = familyOf({

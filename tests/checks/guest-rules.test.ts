@@ -15,9 +15,8 @@ function problemsOf(page: string, script = ''): ReadonlyArray<string> {
   );
 }
 
-test('accepts a page and files that say nothing about the living', () => {
-  expect(problemsOf(GUEST_PAGE)).toStrictEqual([]);
-});
+test('accepts a page and files that say nothing about the living', () =>
+  expect(problemsOf(GUEST_PAGE)).toStrictEqual([]));
 
 test('reports what only the family may see', () => {
   expect(problemsOf(`${GUEST_PAGE}n. 02/03/2001`)).toHaveLength(1);

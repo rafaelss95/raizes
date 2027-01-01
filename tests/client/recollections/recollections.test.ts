@@ -15,7 +15,7 @@ function idsFor(
   return recollectionsFor(viewerId, TODAY).map(({ id }) => id);
 }
 
-test('asks about the closest people first, and once about a couple', () => {
+test('asks about the closest people first, and once about a couple', () =>
   expect(idsFor('viewer')).toStrictEqual([
     'birthday:mother',
     'parents:grandfather',
@@ -24,8 +24,7 @@ test('asks about the closest people first, and once about a couple', () => {
     'wedding-place:grandfather+grandmother',
     'birthplace:grandmother',
     'birth:grandmother',
-  ]);
-});
+  ]));
 
 test('asks nobody outside the tree, and no guest', () => {
   expect(idsFor('stranger')).toStrictEqual([]);
@@ -58,9 +57,9 @@ test.each<Partial<Person>>([
   { isMotherUndisclosed: true },
   { mother: 'mother' },
   { notes: ['Pai não declarado no registro.'] },
-])('never asks about parents that the family may prefer not to tell: %o', (changes) => {
-  expect(idsFor('viewer', { grandfather: changes })).not.toContain('parents:grandfather');
-});
+])('never asks about parents that the family may prefer not to tell: %o', (changes) =>
+  expect(idsFor('viewer', { grandfather: changes })).not.toContain('parents:grandfather'),
+);
 
 test.each<Readonly<Record<string, Partial<Person>>>>([
   { grandfather: { hasClosedMarriages: true } },
@@ -70,9 +69,9 @@ test.each<Readonly<Record<string, Partial<Person>>>>([
     },
   },
   { mother: { father: 'grandfather' } },
-])('never asks about the wedding of a couple with another story: %o', (changes) => {
-  expect(idsFor('viewer', changes).join(' ')).not.toContain('wedding');
-});
+])('never asks about the wedding of a couple with another story: %o', (changes) =>
+  expect(idsFor('viewer', changes).join(' ')).not.toContain('wedding'),
+);
 
 test('asks only who may have known the person', () => {
   const late = { birth: '03/04/1984, Porto/SP', shortBirth: 'n. 03/04/1984' };
@@ -85,6 +84,5 @@ test('stops asking what the tree already says', () => {
   expect(known.join(' ')).not.toMatch(/wedding|birthday/u);
 });
 
-test('asks the relatives of the partner by name', () => {
-  expect(idsFor('mother')).toContain('parents:grandfather');
-});
+test('asks the relatives of the partner by name', () =>
+  expect(idsFor('mother')).toContain('parents:grandfather'));

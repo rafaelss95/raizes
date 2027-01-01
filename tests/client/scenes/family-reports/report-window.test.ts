@@ -14,9 +14,7 @@ const HISTORY_IN_MILLISECONDS = 100;
 const guestFamily = { ...sceneFamily, isGuest: true };
 
 async function savedText(createAddress: MockInstance<CreateAddress>): Promise<string> {
-  await vi.waitFor(() => {
-    expect(controlOf('report-save').hidden).toBe(false);
-  });
+  await vi.waitFor(() => expect(controlOf('report-save').hidden).toBe(false));
   const file = createAddress.mock.calls.at(-1)?.at(0);
   if (!(file instanceof File)) {
     throw new TypeError('The report has no file.');
@@ -96,13 +94,9 @@ test('offers to write the file again when it fails', async () => {
     throw new TypeError('The browser refused the file.');
   });
   pageAction('openReport')('descendants,grandfather');
-  await vi.waitFor(() => {
-    expect(controlOf('report-retry').textContent).toBe(reportTexts.failure);
-  });
+  await vi.waitFor(() => expect(controlOf('report-retry').textContent).toBe(reportTexts.failure));
   controlOf('report-retry').click();
-  await vi.waitFor(() => {
-    expect(controlOf('report-save').hidden).toBe(false);
-  });
+  await vi.waitFor(() => expect(controlOf('report-save').hidden).toBe(false));
   expect(createAddress).toHaveBeenCalledTimes(2);
 });
 

@@ -21,8 +21,8 @@ export async function writeSheet(
   file: string,
   familyDocument: FamilyDocument,
 ): Promise<boolean> {
-  const caption = captionOf(familyDocument);
-  const top = captionTop(writer, caption);
+  const captionTexts = captionOf(familyDocument);
+  const top = captionTop(writer, captionTexts);
   const height = top - captionPlace.gap - area.y;
   writer.startPage(bookColors.soot, bookColors.cream);
   const isShown = await writer.photo(file, { ...area, height }, () => {
@@ -30,7 +30,7 @@ export async function writeSheet(
     writer.write(bookTexts.missingSheet, { ...textStyles.body, color: bookColors.cream });
   });
   writer.moveTo(top);
-  for (const { style, text } of caption) {
+  for (const { style, text } of captionTexts) {
     writer.write(text, style);
   }
   return isShown;
@@ -45,9 +45,9 @@ function captionOf(familyDocument: FamilyDocument): ReadonlyArray<CaptionText> {
   ].flat();
 }
 
-function captionTop(writer: BookWriter, caption: ReadonlyArray<CaptionText>): number {
+function captionTop(writer: BookWriter, captionTexts: ReadonlyArray<CaptionText>): number {
   let height = 0;
-  for (const { style, text } of caption) {
+  for (const { style, text } of captionTexts) {
     height += writer.wrapped(text, style, CONTENT_WIDTH_IN_POINTS).length * style.lineHeight;
   }
   return Math.min(captionPlace.lowestTop, pageSize.height - pageSize.bottom - height);

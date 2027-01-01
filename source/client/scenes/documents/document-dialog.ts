@@ -74,18 +74,12 @@ export function startDocuments(): void {
     tools,
   };
   const open = (id: string, opening: DocumentOpening = {}): void => {
-    openDocument(dialog, id, opening).catch(() => {
-      showFailure(elements);
-    });
+    openDocument(dialog, id, opening).catch(() => showFailure(elements));
   };
   registerPageActions({ openDocument: open });
   registerWindow(WindowName.DOCUMENT, {
-    close: () => {
-      closeDocument(dialog);
-    },
-    open: (id) => {
-      open(id);
-    },
+    close: () => closeDocument(dialog),
+    open: (id) => open(id),
   });
   listenToViewer(dialog, open);
   startDocumentLevel();
@@ -114,17 +108,11 @@ function listenToSheet(dialog: DocumentDialog): void {
   const { canvas } = elements;
   addCameraGestures(canvas, {
     camera: () => reader.camera,
-    change: (camera) => {
-      reader.moveTo(camera);
-    },
+    change: (camera) => reader.moveTo(camera),
     limits: () => reader.limits(),
-    tap: (point) => {
-      tapPicture(dialog, point);
-    },
+    tap: (point) => tapPicture(dialog, point),
   });
-  new ResizeObserver(() => {
-    reader.measure();
-  }).observe(canvas);
+  new ResizeObserver(() => reader.measure()).observe(canvas);
 }
 
 function listenToCompare({ reader, tools }: DocumentDialog): void {
@@ -143,21 +131,15 @@ function listenToViewer(
   const { skip, text, viewer } = elements;
   listenToPointer(dialog);
   listenToSheet(dialog);
-  listenToTurns(dialog, (id, isFromEnd) => {
-    open(id, { isFromEnd, searchText: dialog.searchText });
-  });
-  elementOf('document-close', HTMLElement).addEventListener('click', () => {
-    closeDocument(dialog);
-  });
+  listenToTurns(dialog, (id, isFromEnd) => open(id, { isFromEnd, searchText: dialog.searchText }));
+  elementOf('document-close', HTMLElement).addEventListener('click', () => closeDocument(dialog));
   listenToCompare(dialog);
   skip.addEventListener('click', () => {
     tools.silence();
     if (reader.familyDocument != null && isLockedDocument(reader.familyDocument)) {
       openAsYourself(dialog, reader.familyDocument.id);
     } else {
-      goOnReading(dialog, (id) => {
-        open(id, { searchText: dialog.searchText });
-      });
+      goOnReading(dialog, (id) => open(id, { searchText: dialog.searchText }));
     }
   });
   text.addEventListener('click', (event) => {
@@ -184,9 +166,7 @@ function listenToViewer(
 }
 
 function openAsYourself(dialog: DocumentDialog, id: string): void {
-  openDocument(dialog, id, { isAsYourself: true }).catch(() => {
-    showFailure(dialog.elements);
-  });
+  openDocument(dialog, id, { isAsYourself: true }).catch(() => showFailure(dialog.elements));
 }
 
 async function openDocument(
@@ -255,8 +235,8 @@ function isStillOpen({ openingNumber, reader }: DocumentDialog, wantedNumber: nu
 }
 
 function releasePictures(dialog: DocumentDialog): void {
-  for (const image of dialog.images) {
-    releasePicture(image);
+  for (const images of dialog.images) {
+    releasePicture(images);
   }
   Object.assign(dialog, { images: [] });
 }
@@ -270,12 +250,12 @@ async function showSheets(
   const { searchText } = dialog;
   const start = readingStart(familyDocument, { isFromEnd, passageIndex, searchText });
   for (const [index, { file }] of familyDocument.sheets.entries()) {
-    const image = await loadedPicture(file);
+    const sheetImages = await loadedPicture(file);
     if (!isStillOpen(dialog, openingNumber)) {
-      releasePicture(image);
+      releasePicture(sheetImages);
       return;
     }
-    images.push(image);
+    images.push(sheetImages);
     if (index !== start.sheetIndex) {
       continue;
     }

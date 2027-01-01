@@ -34,9 +34,9 @@ test.each([
   { byteCount: 10, text: '1 KB' },
   { byteCount: 2048, text: '2 KB' },
   { byteCount: 1_572_864, text: '1,5 MB' },
-])('writes $byteCount bytes as $text', ({ byteCount, text }) => {
-  expect(fileSizeText(byteCount)).toBe(text);
-});
+])('writes $byteCount bytes as $text', ({ byteCount, text }) =>
+  expect(fileSizeText(byteCount)).toBe(text),
+);
 
 test('tells a photo from a document', () => {
   expect(isImageKind('image/webp')).toBe(true);
@@ -46,10 +46,9 @@ test('tells a photo from a document', () => {
 test.each([
   { height: 1000, scale: 0.5, width: 4000 },
   { height: 600, scale: 1, width: 800 },
-])('scales a photo of $width pixels by $scale', ({ height, scale, width }) => {
-  expect(photoScale(width, height)).toBe(scale);
-});
+])('scales a photo of $width pixels by $scale', ({ height, scale, width }) =>
+  expect(photoScale(width, height)).toBe(scale),
+);
 
-test('names the sent files in the singular and in the plural', () => {
-  expect(attachedFilesText(1)).not.toBe(attachedFilesText(MAXIMUM_FILE_COUNT));
-});
+test('names the sent files in the singular and in the plural', () =>
+  expect(attachedFilesText(1)).not.toBe(attachedFilesText(MAXIMUM_FILE_COUNT)));

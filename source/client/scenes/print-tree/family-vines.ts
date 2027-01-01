@@ -106,11 +106,11 @@ export class FamilyVines {
 function curvedPoints({ end, start }: Stem): ReadonlyArray<Point> {
   const bend = { x: start.x, y: Math.min(start.y + 9, end.y - 4) };
   const reach = (end.y - bend.y) * 0.55;
-  const curve = bezierPoints(
+  const curvePoints = bezierPoints(
     [bend, { x: bend.x, y: bend.y + reach }, { x: end.x, y: end.y - reach }, end],
     24,
   );
-  return [start, ...curve];
+  return [start, ...curvePoints];
 }
 
 function isStraight({ fromX, toX }: FamilyLink, { isFree }: FamilyLane, count: number): boolean {
@@ -128,14 +128,14 @@ function lanePoints({ end, laneY, start }: Stem): ReadonlyArray<Point> {
   const first = { x: start.x + direction * radius, y: laneY };
   const last = { x: end.x - direction * radius, y: laneY };
   const count = Math.max(1, Math.round(Math.abs(last.x - first.x) / 2));
-  const lane = Array.from({ length: count }, (_item, index) => ({
+  const middlePoints = Array.from({ length: count }, (_item, index) => ({
     x: first.x + ((last.x - first.x) * index) / count,
     y: laneY,
   }));
   return [
     start,
     cornerPoints({ x: start.x, y: laneY - radius }, { x: start.x, y: laneY }, first),
-    lane.slice(1),
+    middlePoints.slice(1),
     cornerPoints(last, { x: end.x, y: laneY }, { x: end.x, y: laneY + radius }),
     end,
   ].flat();

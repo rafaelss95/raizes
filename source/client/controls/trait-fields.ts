@@ -41,13 +41,12 @@ export function traitField(kind: TraitKind, name: string): FilterField {
   const options = isGuest() && familyKinds.has(kind) ? [] : look.options;
   return {
     ...look,
-    choose: (choices): void => {
+    choose: (choices): void =>
       changeFilter(() => {
         const values = options.map(({ value }) => value);
         const chosen = choices == null ? null : choicesIn(choices, values);
         viewState.traits = { ...viewState.traits, [kind]: chosen };
-      });
-    },
+      }),
     chosen: () => viewState.traits[kind],
     name,
     options,

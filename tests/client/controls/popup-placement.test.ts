@@ -46,17 +46,17 @@ test.each([
   { buttonWidth: 150, isSearchable: true, screenWidth: 1000, width: 420 },
   { buttonWidth: 150, isSearchable: true, screenWidth: 390, width: 366 },
   { buttonWidth: 150.4, isSearchable: false, screenWidth: 1000, width: 150 },
-])('gives a searchable list more width than its button', (sizes) => {
-  expect(floatingWidth(sizes.buttonWidth, sizes.screenWidth, sizes.isSearchable)).toBe(sizes.width);
-});
+])('gives a searchable list more width than its button', (sizes) =>
+  expect(floatingWidth(sizes.buttonWidth, sizes.screenWidth, sizes.isSearchable)).toBe(sizes.width),
+);
 
-test.each([{ screenWidth: 390, width: 374 }])('keeps the list inside the screen', (sizes) => {
-  expect(maximumFloatingWidth(sizes.screenWidth)).toBe(sizes.width);
-});
+test.each([{ screenWidth: 390, width: 374 }])('keeps the list inside the screen', (sizes) =>
+  expect(maximumFloatingWidth(sizes.screenWidth)).toBe(sizes.width),
+);
 
 test.each([
   { list: 244, other: 50, popup: 300 },
   { list: 80, other: 50, popup: 100 },
-])('keeps the list tall enough to read', ({ list, other, popup }) => {
-  expect(floatingListHeight(popup, other)).toBe(list);
-});
+])('keeps the list tall enough to read', ({ list, other, popup }) =>
+  expect(floatingListHeight(popup, other)).toBe(list),
+);

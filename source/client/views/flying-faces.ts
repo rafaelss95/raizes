@@ -43,9 +43,7 @@ export function flyFaces(before: Faces): number {
     }
   }
   document.body.append(layer);
-  setTimeout(() => {
-    layer.remove();
-  }, flight.duration + flight.extra);
+  setTimeout(() => layer.remove(), flight.duration + flight.extra);
   return shown.length;
 }
 

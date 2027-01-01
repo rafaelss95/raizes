@@ -134,9 +134,9 @@ function foliage(
         continue;
       }
       const key = `${Math.floor(noise.between(0, FOLIAGE_LAYERS))} ${leaf.color}`;
-      const layer = layers.get(key) ?? [];
-      layer.push(leafPath(node, leaf.angle, leaf.length));
-      layers.set(key, layer);
+      const layerPaths = layers.get(key) ?? [];
+      layerPaths.push(leafPath(node, leaf.angle, leaf.length));
+      layers.set(key, layerPaths);
       veins.push(
         linePath([
           node,

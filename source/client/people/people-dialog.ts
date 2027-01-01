@@ -20,9 +20,7 @@ const shown: ShownPeople = { filter: everyone };
 const panel = new FilterPanel('people-filters', () =>
   peopleFields(
     () => shown.filter,
-    (changes) => {
-      showFilter({ ...shown.filter, ...changes });
-    },
+    (changes) => showFilter({ ...shown.filter, ...changes }),
   ),
 );
 
@@ -31,9 +29,9 @@ export function startPeople(): void {
   registerPageActions({ openPeople, returnToPeople });
   startSheet(peopleSheet, openPeople);
   searchField().addEventListener('input', showPeople);
-  elementOf('kinship-opener', HTMLElement).addEventListener('click', () => {
-    pageAction('openKinship')(null);
-  });
+  elementOf('kinship-opener', HTMLElement).addEventListener('click', () =>
+    pageAction('openKinship')(null),
+  );
   listenToPhotoFile(dialog, (file) => {
     const id = currentViewerId();
     if (id != null) {
