@@ -2,6 +2,7 @@ import { family, personOf } from '#source/client/family/family-store';
 import {
   ancestorDepths,
   childIds,
+  coupleIds,
   parentIds,
   partnerIds,
   siblingsWithoutParents,
@@ -141,10 +142,7 @@ class FamilyPlan {
   }
 
   #openPartners(id: string): ReadonlyArray<string> {
-    const others = childIds(id).flatMap((child) => parentIds(child));
-    return [...new Set([partnerIds(id), others].flat())].filter(
-      (partner) => partner !== id && this.#isOpen(partner),
-    );
+    return coupleIds(id).filter((partner) => this.#isOpen(partner));
   }
 
   #parentsOf(childId: string, isTurned: boolean): ReadonlyArray<string> {

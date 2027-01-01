@@ -2,6 +2,7 @@ import type { Point } from '#source/client/motion/curves';
 import type { ViewTransform } from '#source/client/tree/layout-store';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { showToast } from '#source/client/controls/messages';
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf, isPhone } from '#source/client/page/dom';
 import { toggleBud } from '#source/client/tree/canopy';
@@ -17,6 +18,7 @@ const OVERLAY_SELECTOR =
   '.zoom-controls, .minimap, .legend-popup, [data-element="fan-families"], [data-element="legend-button"]';
 const PERSON_SELECTOR = '.sector[data-id], .card';
 const SUGGESTION_DELAY_IN_MILLISECONDS = 80;
+const UNION_SELECTOR = '.union-sign';
 const activePointers = new Map<number, Point>();
 const gesture: Gesture = { drag: null, ghostTap: null, hasMoved: false, pinch: null };
 const pressKeys = new Set([' ', 'Enter']);
@@ -183,7 +185,11 @@ function pressFocused(event: KeyboardEvent): void {
   const bud = closestElement(event.target, '.bud')?.dataset.bud;
   const vacancy = closestElement(event.target, '.vacancy')?.dataset.suggest;
   const person = closestElement(event.target, PERSON_SELECTOR)?.dataset.id;
-  if (bud != null) {
+  const union = closestElement(event.target, UNION_SELECTOR)?.ariaLabel;
+  if (union != null) {
+    event.preventDefault();
+    showToast(union);
+  } else if (bud != null) {
     event.preventDefault();
     toggleBud(bud, true);
   } else if (vacancy != null) {
@@ -225,6 +231,15 @@ function hasCapturedPointer(pointerId: number): boolean {
   }
 }
 
+function isUnionTold(element: Element | null): boolean {
+  const union = closestElement(element, UNION_SELECTOR)?.ariaLabel;
+  if (union == null) {
+    return false;
+  }
+  showToast(union);
+  return true;
+}
+
 function stopEvent(event: Event): void {
   if (event.cancelable) {
     event.preventDefault();
@@ -236,6 +251,9 @@ function tapAt({ x, y }: Point): void {
   const bud = closestElement(element, '.bud')?.dataset.bud;
   const suggestion = closestElement(element, '[data-suggest]')?.dataset.suggest;
   const person = closestElement(element, PERSON_SELECTOR)?.dataset.id;
+  if (isUnionTold(element)) {
+    return;
+  }
   if (bud != null) {
     toggleBud(bud);
   } else if (suggestion != null) {

@@ -5,6 +5,7 @@ import type { LayoutPosition } from '#source/client/tree/layout-types';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
+import { UnionKind } from '#source/client/family/union-kind';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { growTo, isPersonInCanopy } from '#source/client/tree/canopy';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
@@ -131,7 +132,11 @@ test('shows a missing parent as an empty place in the lines', () => {
 
 test('tells a couple that is not married', () => {
   const { unions } = canopyLayout('aunt', Reach.COMPLETE, allBranches);
-  expect(unions).toContainEqual({ firstId: 'aunt', isPartnership: true, secondId: 'companion' });
+  expect(unions).toContainEqual({
+    firstId: 'aunt',
+    kind: UnionKind.UNMARRIED,
+    secondId: 'companion',
+  });
 });
 
 test('gives each partner of the start person a place of their own', () => {

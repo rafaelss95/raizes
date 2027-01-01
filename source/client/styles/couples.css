@@ -1,5 +1,5 @@
-.canopy.far:not(.lines) .union-rings:not(.mini) {
-  --rings-size: 2rem;
+.canopy.far:not(.lines) .union-sign:not(.mini) {
+  --sign-size: 2rem;
 }
 
 .couple-frame {
@@ -8,18 +8,26 @@
   stroke-width: 1.5;
 }
 
-.union-rings {
-  background-color: var(--paper);
-  border-radius: 50%;
-  color: var(--union-ink);
-  height: var(--rings-size, 1.5rem);
-  pointer-events: none;
-  position: absolute;
-  translate: -50% -50%;
-  width: var(--rings-size, 1.5rem);
+.union-line {
+  fill: none;
+  stroke: var(--union-ink);
+  stroke-width: 1.5;
 }
 
-.union-rings-drawing {
+.union-sign {
+  background-color: var(--paper);
+  border: 0;
+  border-radius: 50%;
+  color: var(--union-ink);
+  cursor: pointer;
+  height: var(--sign-size, 1.5rem);
+  padding: 0;
+  position: absolute;
+  translate: -50% -50%;
+  width: var(--sign-size, 1.5rem);
+}
+
+.union-sign-drawing {
   display: block;
   fill: none;
   height: 100%;
@@ -28,6 +36,20 @@
   width: 100%;
 }
 
-.union-rings.mini {
-  --rings-size: 0.875rem;
+.union-sign.mini {
+  --sign-size: 0.875rem;
+}
+
+.union-sign::before {
+  content: '';
+  inset: -0.625rem;
+  position: absolute;
+}
+
+.union-sign:active {
+  filter: brightness(0.9);
+}
+
+.union-sign:focus-visible {
+  outline: 0.125rem solid var(--accent);
 }

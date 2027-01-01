@@ -9,7 +9,7 @@ import { isWeakLink, isWeakLinkBetween } from '#source/client/family/link-level'
 import { weakLinkWords } from '#source/client/family/link-words';
 import { monogramHtml } from '#source/client/family/monogram';
 import { nameWithSurname, shortPersonName } from '#source/client/family/names';
-import { areFormerSpouses, childIds, partnerIds } from '#source/client/family/relatives';
+import { areFormerSpouses, childIds, coupleIds } from '#source/client/family/relatives';
 import { withCrossIcon } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { viewCopy } from '#source/client/texts/view-texts';
@@ -71,7 +71,7 @@ function parentHtml(person: Person, side: FamilySide): string {
 }
 
 function partnersHtml(id: string): string {
-  const partners = partnerIds(id).toSorted(
+  const partners = coupleIds(id).toSorted(
     (one, other) => Number(areFormerSpouses(id, one)) - Number(areFormerSpouses(id, other)),
   );
   return partners
