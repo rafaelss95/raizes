@@ -1,3 +1,12 @@
+.journal-hint,
+.suggestion-moment,
+.suggestion-row .suggestion-detail {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-1-4);
+}
+
 .suggestion-action {
   color: var(--text-soft);
   font-size: var(--font-size-14);
@@ -89,14 +98,6 @@
 
 .suggestion-item:not(:first-child) {
   border-top: 0.0625rem solid var(--border-soft);
-}
-
-.suggestion-moment,
-.suggestion-row .suggestion-detail {
-  color: var(--text-soft);
-  display: block;
-  font-size: var(--font-size-13);
-  line-height: var(--line-height-1-4);
 }
 
 .suggestion-picture {

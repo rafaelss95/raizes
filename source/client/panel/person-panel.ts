@@ -44,7 +44,7 @@ export function closePanel(): void {
 }
 
 export function panelHtml(person: Person): string {
-  return `${headHtml(person)}<div class="panel-body">${personDetailsHtml(person)}${paperGroupHtml(person)}</div>${actionsHtml(person)}`;
+  return `${headHtml(person)}<div class="panel-body">${personDetailsHtml(person)}${paperGroupHtml(person) ?? ''}</div>${actionsHtml(person)}`;
 }
 
 export function renderPanel(): void {

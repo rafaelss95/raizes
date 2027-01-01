@@ -20,7 +20,12 @@ afterEach(() => {
 test('acts as the previewed profile, and as the owner again after it', () => {
   setAccessRole(roleAs(AccessProfile.OWNER));
   setViewer('child');
-  setPreview({ permissions: closedPermissions, personId: 'aunt', profile: AccessProfile.FAMILY });
+  setPreview({
+    branches: [],
+    permissions: closedPermissions,
+    personId: 'aunt',
+    profile: AccessProfile.FAMILY,
+  });
   expect(currentProfile()).toBe(AccessProfile.FAMILY);
   expect(currentPermissions()).toBe(closedPermissions);
   expect(actingPersonId()).toBe('aunt');

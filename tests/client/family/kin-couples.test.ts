@@ -1,15 +1,8 @@
 import { expect, test } from 'vitest';
-import type { Family, Person } from '#source/client/family/family-types';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { commonAncestry, KinLine, kinLineOf } from '#source/client/family/kin-couples';
-import { familyOfCousins } from '#tests/support/shared-ancestors';
-
-function cousinsWith(changes: Readonly<Record<string, Partial<Person>>>): Family {
-  const family = familyOfCousins();
-  const people = family.people.map((person) => ({ ...person, ...changes[person.id] }));
-  return { ...family, people };
-}
+import { cousinsWith, familyOfCousins } from '#tests/support/shared-ancestors';
 
 test('finds the grandparents that a couple of cousins shares', () => {
   setFamily(familyOfCousins());

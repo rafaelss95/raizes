@@ -58,6 +58,11 @@ export enum RecollectionReply {
   UNKNOWN = 'unknown',
 }
 
+export enum RequestState {
+  ASKED = 'asked',
+  REOPENED = 'reopened',
+}
+
 export enum SuggestionAction {
   ADJUST = 'ajuste',
   APPROVE = 'aprovar',
@@ -106,7 +111,9 @@ export const PHOTO_SIDE_IN_PIXELS = 640;
 export const RECOLLECTIONS_PATH = '/api/recollections';
 export const RECORD_PATH_PATTERN =
   /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-alerts|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
+export const RESEARCH_JOURNAL_PATH = '/api/research-journal';
 export const RESEARCH_PATH = '/api/research';
+export const RESEARCH_REQUESTS_PATH = '/api/research-requests';
 export const SITE_FAILURES_PATH = '/api/site-failures';
 export const START_ANSWERS_ELEMENT = 'start-answers';
 export const START_SCREEN = 'start';
@@ -124,6 +131,9 @@ const notificationKinds = new Map<string, NotificationKind>(
 );
 const recollectionReplies = new Map<string, RecollectionReply>(
   Object.values(RecollectionReply).map((reply) => [reply, reply]),
+);
+const requestStates = new Map<string, RequestState>(
+  Object.values(RequestState).map((state) => [state, state]),
 );
 const suggestionActions = new Map<string, SuggestionAction>(
   Object.values(SuggestionAction).map((action) => [action, action]),
@@ -174,6 +184,10 @@ export function notificationKindOrNull(text: string): NotificationKind | null {
 
 export function recollectionReplyOrNull(text: string): RecollectionReply | null {
   return recollectionReplies.get(text) ?? null;
+}
+
+export function requestStateOrNull(text: string): RequestState | null {
+  return requestStates.get(text) ?? null;
 }
 
 export function suggestionActionOrNull(text: string): SuggestionAction | null {

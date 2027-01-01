@@ -1,8 +1,9 @@
 import type { Marriage } from '#source/client/family/marriages';
+import type { Fact } from '#source/client/panel/facts';
 import { escapedHtml } from '#source/client/page/dom';
 import { chipsHtml } from '#source/client/panel/chips';
 import { detailLineHtml } from '#source/client/panel/detail-line';
-import { factHtml } from '#source/client/panel/facts';
+import { factOf } from '#source/client/panel/facts';
 import { placesHtml } from '#source/client/panel/place-lines';
 import { factSourceHtml } from '#source/client/panel/source-links';
 import { textWithoutPlaces } from '#source/client/panel/text-without-places';
@@ -15,6 +16,13 @@ import {
   withoutChildrenText,
 } from '#source/client/texts/marriage-list-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
+
+export function marriageFacts(marriages: ReadonlyArray<Marriage>): ReadonlyArray<Fact> {
+  return marriages.map((marriage) => {
+    const fact = dateFact(marriage);
+    return { ...fact, originsHtml: `${fact.originsHtml}${documentsHtml(marriage)}` };
+  });
+}
 
 export function marriageLines(marriages: ReadonlyArray<Marriage>): ReadonlyArray<string> {
   return marriages.map((marriage) => detailLineHtml(marriage.label, marriageHtml(marriage)));
@@ -32,21 +40,21 @@ function childrenHtml({ childIds, isChildless, otherChildren }: Marriage): strin
   return `${noteHtml(`${children}:`)}${chipsHtml(childIds)}${noteHtml(rest)}`;
 }
 
-function dateHtml({ places, text }: Marriage): string {
+function dateFact({ label, places, text }: Marriage): Fact {
   const names = places.map(({ place }) => place);
   const written = textWithoutPlaces(text, names);
-  return `<div>${factHtml({
+  return factOf(label, {
     placesHtml: placesHtml(places, panelCopy.marriage),
     source: null,
     text: written.length === 0 ? marriageListTexts.unknownDate : written,
-  })}</div>`;
+  });
 }
 
 function documentsHtml({ documentIds }: Marriage): string {
   const documents = shownDocuments();
   const buttons = documentIds.flatMap((documentId) => {
     const document = documents.find(({ id }) => id === documentId);
-    return document == null ? [] : `<div>${factSourceHtml(document.id)}</div>`;
+    return document == null ? [] : `<div class="origin">${factSourceHtml(document.id)}</div>`;
   });
   return buttons.join('');
 }
@@ -55,11 +63,10 @@ function marriageHtml(marriage: Marriage): string {
   const { end, note } = marriage;
   return [
     partnerHtml(marriage),
-    dateHtml(marriage),
+    `<div>${dateFact(marriage).valueHtml}</div>`,
     noteHtml(end == null ? null : endLine(end)),
     childrenHtml(marriage),
     noteHtml(note),
-    documentsHtml(marriage),
   ].join('');
 }
 

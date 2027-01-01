@@ -3,7 +3,7 @@ import type { Person } from '#source/client/family/family-types';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { Proof, RelationshipKind } from '#source/client/family/family-types';
 import { marriagesOf } from '#source/client/family/marriages';
-import { marriageLines } from '#source/client/panel/marriage-lines';
+import { marriageFacts, marriageLines } from '#source/client/panel/marriage-lines';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
 const TAG_PATTERN = /<[^>]*>/gu;
@@ -39,9 +39,11 @@ function textsOf(html: string): string {
 test('writes who has no page as plain text, with the record to open', () => {
   const [first = ''] = marriageLines(marriagesOf(personOf('grandfather')));
   expect(textsOf(first)).toBe(
-    '|1º casamento, 1948|Zilda &amp; Lago|02/03/1948|Porto/SP|Como terminou: she died in 1949.|Filhos: nenhum conhecido|The name is hard to read.|Sample book, 1900|',
+    '|1º casamento, 1948|Zilda &amp; Lago|02/03/1948|Porto/SP|Como terminou: she died in 1949.|Filhos: nenhum conhecido|The name is hard to read.|',
   );
-  expect(first).toContain('data-document="book"');
+  const [fact] = marriageFacts(marriagesOf(personOf('grandfather')));
+  expect(fact?.label).toBe('1º casamento, 1948');
+  expect(fact?.originsHtml).toContain('data-document="book"');
   expect(first).not.toContain('data-go-to');
 });
 

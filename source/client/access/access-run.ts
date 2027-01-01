@@ -47,4 +47,6 @@ export type AccessScreen = {
   shown: string;
 };
 
+export type ChangeAnswer = { failure: string | null; text: string };
+
 type OpenedScreen = { screen: AccessScreen | null };

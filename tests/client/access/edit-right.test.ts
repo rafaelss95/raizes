@@ -24,3 +24,8 @@ test('lets an administrator edit only the own branch', () => {
   setViewer(null);
   expect(rights(AccessProfile.ADMINISTRATOR)).toStrictEqual([false, false, false]);
 });
+
+test('edits the chosen branches in the place of the own one', () => {
+  setAccessRole({ ...roleAs(AccessProfile.ADMINISTRATOR), branches: ['bosque'] });
+  expect(['grandfather', 'aunt'].map((id) => canEditPerson(id))).toStrictEqual([false, true]);
+});

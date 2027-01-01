@@ -4,8 +4,13 @@ import { openAccessDialog, startAccessDialog } from '#source/client/access/acces
 import { currentProfile, setAccessRole } from '#source/client/access/access-role';
 import { viewState } from '#source/client/app/view-state';
 import { accessLogTexts } from '#source/client/texts/access-log-texts';
-import { accessProfileTexts, accessTexts } from '#source/client/texts/access-texts';
+import {
+  accessProfileTexts,
+  accessTexts,
+  branchesChangedText,
+} from '#source/client/texts/access-texts';
 import { previewText, profileTexts, switchTexts } from '#source/client/texts/profile-texts';
+import { AccessAction } from '#source/infrastructure/access-log';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { ReservedReach, startProfiles } from '#source/infrastructure/profile-permissions';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
@@ -130,4 +135,40 @@ test('reads the list again only with the button, and keeps it when the answer fa
   await settledAnswers();
   expect(status.textContent).toBe(accessTexts.failure);
   expect(body.textContent).toContain(guestName);
+});
+
+test('chooses the branches of an administrator, and the log names them', async () => {
+  const entry = {
+    email: RELATIVE_EMAIL,
+    id: 'cousin',
+    personId: 'aunt',
+    profile: AccessProfile.ADMINISTRATOR,
+  };
+  const change = {
+    action: AccessAction.BRANCHES,
+    by: ADMINISTRATOR_EMAIL,
+    createdAt: '2026-03-04T15:00:00.000Z',
+    email: RELATIVE_EMAIL,
+    value: 'lago,bosque',
+  };
+  const answer = vi.fn<typeof fetch>(() =>
+    Promise.resolve(Response.json({ emails: [entry], log: [change], ok: true })),
+  );
+  vi.stubGlobal('fetch', answer);
+  await open('cousin');
+  const control = controlLike({ data: { branch: 'lago' } });
+  Object.assign(control, { checked: true });
+  control.fire('change');
+  await vi.waitFor(() => {
+    expect(controlOf('access-status').textContent).toBe(
+      branchesChangedText('Eva do Bosque', 'Lago e Bosque'),
+    );
+  });
+  expect(answer).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({ body: '{"branches":["lago","bosque"]}' }),
+  );
+  press({ data: { accessBack: anyValue } });
+  press({ data: { accessOpen: 'log' } });
+  expect(controlOf('access-body').textContent).toContain('Ramos que administra: Lago e Bosque');
 });

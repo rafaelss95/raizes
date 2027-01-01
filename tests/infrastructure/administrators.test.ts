@@ -50,6 +50,14 @@ function changeRole(store: MemoryStore, profile: unknown): Promise<WorkerAnswer>
   return askSite(store, EMAIL_PATH, { body, email: ADMINISTRATOR_EMAIL, method: 'PATCH' });
 }
 
+function chooseBranches(
+  store: MemoryStore,
+  branches: unknown,
+  email = ADMINISTRATOR_EMAIL,
+): Promise<WorkerAnswer> {
+  return askSite(store, EMAIL_PATH, { body: { branches }, email, method: 'PATCH' });
+}
+
 test('gives and takes the role, only to family linked to a person', async () => {
   const alone = await changeRole(memoryStore(), AccessProfile.ADMINISTRATOR);
   expect(alone.text).toContain(copy.access.administratorNeedsPerson);
@@ -157,4 +165,35 @@ test('hears and sees only the suggestions about the own branch', async () => {
     expect(text).toContain('About father');
     expect(text).not.toContain('About mother');
   }
+});
+
+test('reaches the chosen branches in the place of the own one, until the profile changes', async () => {
+  const store = linkedStore('aunt', AccessProfile.ADMINISTRATOR);
+  const chosen = await chooseBranches(store, ['south']);
+  const north = await save(store, NORTH_ID, birthEdit);
+  const south = await save(store, SOUTH_ID, southEdit);
+  const role = await askSite(store, '/api/access');
+  expect(chosen.body).toMatchObject({ branches: ['south'] });
+  expect(north.response.status).toBe(HttpStatus.FORBIDDEN);
+  expect(south.response.status).toBe(HttpStatus.SUCCESS);
+  expect(role.body).toMatchObject({ branches: ['south'] });
+  await chooseBranches(store, []);
+  const again = await save(store, '00000003', birthEdit);
+  expect(again.response.status).toBe(HttpStatus.SUCCESS);
+  await chooseBranches(store, ['south']);
+  await changeRole(store, AccessProfile.FAMILY);
+  await changeRole(store, AccessProfile.ADMINISTRATOR);
+  const after = await askSite(store, '/api/access');
+  expect(after.body).toMatchObject({ branches: [] });
+});
+
+test('refuses an unknown branch, a family profile, and who is not the owner', async () => {
+  const store = linkedStore('aunt', AccessProfile.ADMINISTRATOR);
+  const answers = await Promise.all([
+    chooseBranches(store, ['east']),
+    chooseBranches(store, 'south'),
+    chooseBranches(linkedStore('aunt'), ['south']),
+    chooseBranches(store, ['south'], RELATIVE_EMAIL),
+  ]);
+  expect(answers.map(({ response }) => response.ok)).toStrictEqual([false, false, false, false]);
 });

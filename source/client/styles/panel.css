@@ -134,6 +134,12 @@
   position: absolute;
 }
 
+.fact-evidence-name {
+  display: block;
+  font-size: var(--font-size-13);
+  font-weight: 600;
+}
+
 .godparents {
   display: grid;
   gap: var(--space-6);

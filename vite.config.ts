@@ -25,6 +25,8 @@ import {
   ACCESS_RULES_FILE,
   CALENDAR_FAMILY_FILE,
   documentTextsFile,
+  INQUIRIES_FILE,
+  SEARCHES_FILE,
   SITE_VERSION_FILE,
   TREE_NEWS_FILE,
   TREE_WATCH_FILE,
@@ -67,6 +69,7 @@ export default defineConfig({
     treeNewsPlugin(),
     treeWatchPlugin(),
     accessRulesPlugin(),
+    searchesPlugin(),
   ],
   resolve: {
     alias: [
@@ -154,6 +157,21 @@ function treeWatchPlugin(): Plugin {
       }
     },
     name: 'tree-watch',
+  };
+}
+
+function searchesPlugin(): Plugin {
+  return {
+    generateBundle(): void {
+      const { inquiries = [], searches = [] } = storedFamily() ?? {};
+      for (const [fileName, list] of [
+        [INQUIRIES_FILE, inquiries],
+        [SEARCHES_FILE, searches],
+      ] as const) {
+        this.emitFile({ fileName, source: JSON.stringify(list), type: 'asset' });
+      }
+    },
+    name: 'research-searches',
   };
 }
 

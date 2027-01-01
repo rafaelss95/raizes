@@ -1,4 +1,3 @@
-@import '#source/client/access/reset.css';
 @import '#source/client/access/scroll-lock.css';
 @import '#source/client/styles/breakpoints.css';
 
@@ -222,6 +221,25 @@
   padding: var(--space-16);
 }
 
+.access-fact {
+  display: grid;
+  gap: var(--space-12);
+  grid-template-columns: 7rem minmax(0, 1fr);
+  padding: var(--space-8) 0;
+}
+
+.access-fact-name {
+  color: var(--text-soft);
+}
+
+.access-fact-value {
+  overflow-wrap: anywhere;
+}
+
+.access-fact:not(:first-child) {
+  border-top: 0.0625rem solid var(--border-soft);
+}
+
 .access-facts {
   background-color: var(--subtle);
   border-radius: var(--radius-8);
@@ -229,25 +247,6 @@
   font-size: var(--font-size-14);
   line-height: var(--line-height-normal);
   padding: var(--space-4) var(--space-12);
-}
-
-.access-facts > div {
-  display: grid;
-  gap: var(--space-12);
-  grid-template-columns: 7rem minmax(0, 1fr);
-  padding: var(--space-8) 0;
-}
-
-.access-facts > div:not(:first-child) {
-  border-top: 0.0625rem solid var(--border-soft);
-}
-
-.access-facts dd {
-  overflow-wrap: anywhere;
-}
-
-.access-facts dt {
-  color: var(--text-soft);
 }
 
 .access-field {
@@ -328,6 +327,10 @@
   --access-line: var(--access-failure);
 }
 
+.access-item:not(:first-child) {
+  border-top: 0.0625rem solid var(--border-soft);
+}
+
 .access-label {
   color: var(--text-soft);
   font-size: var(--font-size-13);
@@ -368,10 +371,6 @@
 .access-list {
   list-style: none;
   padding: 0;
-}
-
-.access-list li:not(:first-child) {
-  border-top: 0.0625rem solid var(--border-soft);
 }
 
 .access-lock {

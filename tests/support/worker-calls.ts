@@ -21,16 +21,25 @@ export async function callWorker(
       method,
       ...(options.body != null && { body: options.body }),
     }),
-    environmentFor(store, options.email ?? RELATIVE_EMAIL),
+    environmentFor(store, options.email ?? RELATIVE_EMAIL, options.siteFiles),
   );
   const text = await response.text();
   return { body: jsonOrNull(text), response, text };
 }
 
-export function environmentFor(store: MemoryStore, email: string): Environment {
+export function environmentFor(
+  store: MemoryStore,
+  email: string,
+  siteFiles: Readonly<Record<string, string>> = {},
+): Environment {
   return {
     ACCESS_ADMINISTRATORS: ADMINISTRATOR_EMAIL,
-    ASSETS: { fetch: () => Promise.resolve(new Response(SITE_FILE_TEXT)) },
+    ASSETS: {
+      fetch: (request): Promise<Response> => {
+        const { pathname } = new URL(new Request(request).url);
+        return Promise.resolve(new Response(siteFiles[pathname.slice(1)] ?? SITE_FILE_TEXT));
+      },
+    },
     AUTHENTICATION_MODE: 'development',
     ...(store.bucket != null && { BACKUPS: store.bucket }),
     DEVELOPMENT_EMAIL: email,
@@ -85,6 +94,7 @@ export type CallOptions = {
   body?: ArrayBuffer | string;
   email?: string;
   headers?: Readonly<Record<string, string>>;
+  siteFiles?: Readonly<Record<string, string>>;
 };
 
 type JsonMessage = JsonRecord & MessageSender;

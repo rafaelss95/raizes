@@ -79,7 +79,7 @@ export function personDetailsHtml(person: Person): string {
     .join('');
 }
 
-function isClosedToGuest({ isDeceased }: Person): boolean {
+export function isClosedToGuest({ isDeceased }: Person): boolean {
   return isGuest() && isDeceased !== true;
 }
 

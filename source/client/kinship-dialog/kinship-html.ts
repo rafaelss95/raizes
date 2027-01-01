@@ -5,8 +5,10 @@ import { monogramHtml } from '#source/client/family/monogram';
 import { nameWithSurname, shortPersonName } from '#source/client/family/names';
 import { comparePeople, isPersonMatch, personRowHtml } from '#source/client/family/people-list';
 import { cousinExplanation, kinshipSentence } from '#source/client/kinship-dialog/kinship-sentence';
+import { pairProofHtml } from '#source/client/kinship-dialog/pair-proof';
 import { escapedHtml } from '#source/client/page/dom';
 import { inRem } from '#source/client/page/text-scale';
+import { kinCoupleSentence } from '#source/client/panel/kin-couple-lines';
 import { kinshipDialogCopy } from '#source/client/texts/kinship-dialog-texts';
 
 const FIGURE_TOP = 28;
@@ -37,9 +39,11 @@ export function peopleHtml(
 export function resultHtml(firstId: string, secondId: string, path: KinshipPath): string {
   const sentence = escapedHtml(kinshipSentence(secondId, firstId));
   const returnSentence = escapedHtml(
-    cousinExplanation(secondId, firstId) ?? kinshipSentence(firstId, secondId),
+    kinCoupleSentence(firstId, secondId) ??
+      cousinExplanation(secondId, firstId) ??
+      kinshipSentence(firstId, secondId),
   );
-  return `<div class="result" data-part="result" aria-live="polite"><p class="sentence" data-part="sentence">${sentence}.</p><p class="return-kinship">${returnSentence}.</p>${pathHtml(path)}<button class="button" type="button" data-element="copy-kinship">${kinshipDialogCopy.copyText}</button></div>`;
+  return `<div class="result" data-part="result" aria-live="polite"><p class="sentence" data-part="sentence">${sentence}.</p><p class="return-kinship">${returnSentence}.</p>${pathHtml(path)}${pairProofHtml(firstId, secondId, path)}<button class="button" type="button" data-element="copy-kinship">${kinshipDialogCopy.copyText}</button></div>`;
 }
 
 export function searchHtml(people: string): string {
@@ -79,8 +83,8 @@ function figuresHtml(point: PathPoint, index: number, { points, stepX }: Kinship
 function pathHtml(path: KinshipPath): string {
   const width = String(path.width);
   const strokes = path.strokes.map(
-    ({ isReversed, line, step }) =>
-      `<path data-reversed="${isReversed}" data-step="${step}" d="${line}" fill="none" stroke="var(--rule)" stroke-width="1.4" stroke-linejoin="round"/>`,
+    ({ isReversed, isWeak, line, step }) =>
+      `<path class="path-line${isWeak ? ' weak' : ''}" data-reversed="${isReversed}" data-step="${step}" d="${line}" fill="none" stroke="var(--rule)" stroke-width="1.4" stroke-linejoin="round"/>`,
   );
   const figures = path.points.map((point, index) => figuresHtml(point, index, path));
   const height = String(path.height);

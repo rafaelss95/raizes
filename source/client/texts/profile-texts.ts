@@ -1,5 +1,10 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
-import type { Permissions, SwitchName } from '#source/infrastructure/profile-permissions';
+import type {
+  ConfigurableProfile,
+  Permissions,
+  SwitchName,
+} from '#source/infrastructure/profile-permissions';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { ReservedReach } from '#source/infrastructure/profile-permissions';
 
 export const profileTexts = {
@@ -22,11 +27,10 @@ export const reservedReachTexts = {
   [ReservedReach.BRANCH]: 'Os do próprio ramo',
   [ReservedReach.CITED]: 'Só os que citam a pessoa',
 } satisfies Record<ReservedReach, string>;
-const reservedSummaries = {
-  [ReservedReach.ALL]: 'Abre todos os documentos reservados.',
-  [ReservedReach.BRANCH]: 'Abre os documentos reservados do próprio ramo.',
-  [ReservedReach.CITED]: 'Dos documentos reservados, abre só os que citam a pessoa.',
-} satisfies Record<ReservedReach, string>;
+const scopeTexts = {
+  [AccessProfile.ADMINISTRATOR]: { inside: 'Nos ramos que administra', of: 'dos mesmos ramos' },
+  [AccessProfile.FAMILY]: { inside: 'No próprio ramo', of: 'do próprio ramo' },
+} satisfies Record<ConfigurableProfile, ScopeText>;
 export const switchTexts = {
   canEdit: {
     hint: 'No próprio ramo. Desfaz só o que a própria pessoa mudou.',
@@ -47,13 +51,11 @@ export function previewText(profile: string, name: string | null): string {
   return name == null ? `Vendo como ${profile}` : `Vendo como ${profile}: ${name}`;
 }
 
-export function profileSummary({
-  canEdit,
-  canReview,
-  canSeeHistory,
-  canSend,
-  reservedReach,
-}: Permissions): string {
+export function profileSummary(
+  profile: ConfigurableProfile,
+  { canEdit, canReview, canSeeHistory, canSend, reservedReach }: Permissions,
+): string {
+  const { inside, of } = scopeTexts[profile];
   const managed = [
     canEdit ? 'edita fichas' : [],
     canReview ? 'aprova sugestões' : [],
@@ -62,11 +64,24 @@ export function profileSummary({
   const listed = new Intl.ListFormat('pt-BR').format(managed);
   return [
     canSend ? 'Envia sugestões.' : [],
-    managed.length === 0 ? [] : `No próprio ramo, ${listed}.`,
-    reservedSummaries[reservedReach],
+    managed.length === 0 ? [] : `${inside}, ${listed}.`,
+    reservedSummary(reservedReach, of),
   ]
     .flat()
     .join(' ');
 }
+
+function reservedSummary(reach: ReservedReach, scope: string): string {
+  switch (reach) {
+    case ReservedReach.ALL:
+      return 'Abre todos os documentos reservados.';
+    case ReservedReach.BRANCH:
+      return `Abre os documentos reservados ${scope}.`;
+    case ReservedReach.CITED:
+      return 'Dos documentos reservados, abre só os que citam a pessoa.';
+  }
+}
+
+type ScopeText = { inside: string; of: string };
 
 type SwitchText = { hint: string; label: string };

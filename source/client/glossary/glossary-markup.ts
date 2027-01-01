@@ -84,7 +84,7 @@ function closedSpans(html: string): ReadonlyArray<MarkupSpan> {
 function placesHtml(label: string, rows: ReadonlyArray<string>): string {
   return rows.length === 0
     ? ''
-    : `<h4 class="glossary-places-title">${label}</h4><ul class="glossary-places-list">${rows.map((row) => `<li>${row}</li>`).join('')}</ul>`;
+    : `<h4 class="glossary-places-title">${label}</h4><ul class="glossary-places-list">${rows.map((row) => `<li class="glossary-places-item">${row}</li>`).join('')}</ul>`;
 }
 
 function useHtml({ documents, entry, people, spellings }: GlossaryUse): string {

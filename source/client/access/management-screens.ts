@@ -15,8 +15,10 @@ import {
 } from '#source/client/access/access-profiles';
 import { isOpen, run } from '#source/client/access/access-run';
 import { showStatus, StatusTone } from '#source/client/access/access-shell';
+import { branchNamesText } from '#source/client/access/branch-switches';
 import { startPreview } from '#source/client/access/profile-preview';
 import { viewState } from '#source/client/app/view-state';
+import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { findPerson } from '#source/client/family/family-store';
 import { escapedHtml } from '#source/client/page/dom';
 import {
@@ -27,6 +29,7 @@ import {
 import { accessProfileTexts, accessTexts } from '#source/client/texts/access-texts';
 import { fullMomentText } from '#source/client/texts/moment-texts';
 import { profileTexts } from '#source/client/texts/profile-texts';
+import { AccessAction } from '#source/infrastructure/access-log';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import {
   configurableProfiles,
@@ -98,12 +101,15 @@ export function managementScreen(screen: AccessScreen): ManagementScreen | null 
 export function previewDraft(screen: AccessScreen): void {
   const profile = profileOfScreen(screen.shown);
   if (profile != null) {
-    const [personId = viewState.rootId] = peopleWith(screen, profile).flatMap(
-      (entry) => entry.personId ?? [],
-    );
+    const entry = peopleWith(screen, profile).find(({ personId }) => personId != null);
     const permissions = draftOf(screen, profile);
     screen.dialog.close();
-    startPreview({ permissions, personId, profile });
+    startPreview({
+      branches: entry?.branches ?? [],
+      permissions,
+      personId: entry?.personId ?? viewState.rootId,
+      profile,
+    });
   }
 }
 
@@ -142,6 +148,21 @@ function hasDraft(screen: AccessScreen, name: ConfigurableProfile): boolean {
   );
 }
 
+function linkedName({ action, value }: AccessChange): string | null {
+  switch (action) {
+    case AccessAction.ADDED:
+      return null;
+    case AccessAction.BRANCHES:
+      return branchNamesText(value.split(VALUE_SEPARATOR));
+    case AccessAction.LINKED:
+      return findPerson(value)?.name ?? null;
+    case AccessAction.PERMISSIONS:
+    case AccessAction.PROFILE:
+    case AccessAction.REMOVED:
+      return null;
+  }
+}
+
 function logHtml(
   log: ReadonlyArray<AccessChange>,
   entries: ReadonlyMap<string, AccessEmail>,
@@ -153,9 +174,9 @@ function logHtml(
   const rows = log.map((change) => {
     const { by, createdAt, email, value } = change;
     const title = email.length === 0 ? changedProfileText(value) : nameFor(email);
-    const text = accessChangeText(change, findPerson(value)?.name ?? null);
+    const text = accessChangeText(change, linkedName(change));
     const moment = [fullMomentText(createdAt) ?? '', nameFor(by)].join(' · ');
-    return `<li class="access-change"><span class="access-name">${escapedHtml(title)}</span><span>${escapedHtml(text)}</span><span class="access-detail">${escapedHtml(moment)}</span></li>`;
+    return `<li class="access-item access-change"><span class="access-name">${escapedHtml(title)}</span><span>${escapedHtml(text)}</span><span class="access-detail">${escapedHtml(moment)}</span></li>`;
   });
   return rows.length === 0
     ? `<p class="access-note">${accessLogTexts.empty}</p>`

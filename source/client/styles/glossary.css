@@ -118,13 +118,13 @@
   padding-bottom: var(--space-8);
 }
 
+.glossary-places-item:not(:first-child) {
+  border-top: 0.0625rem solid var(--border-soft);
+}
+
 .glossary-places-list {
   list-style: none;
   padding: 0;
-}
-
-.glossary-places-list li:not(:first-child) {
-  border-top: 0.0625rem solid var(--border-soft);
 }
 
 .glossary-places-title {

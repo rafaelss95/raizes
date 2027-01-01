@@ -43,7 +43,7 @@ const pair: KinshipPair = { choosing: null, first: null, second: null };
 
 export function startKinshipDialog(): void {
   const body = kinshipBody();
-  registerPageActions({ openKinship });
+  registerPageActions({ openKinship, openKinshipPair: openPair });
   startSheet(kinshipSheet, openPair);
   body.addEventListener('input', ({ target }) => {
     const people = body.querySelector('.person-list');
@@ -110,18 +110,22 @@ function animateFigure(figure: HTMLElement): void {
 }
 
 function animateLine(line: SVGPathElement): void {
+  const delay = timing.lineDelay + numberFrom(line.dataset.step) * timing.step;
+  if (line.classList.contains('weak')) {
+    line.animate([{ opacity: 0 }, { opacity: 1 }], {
+      delay,
+      duration: timing.line,
+      fill: 'backwards',
+    });
+    return;
+  }
   line.setAttribute('pathLength', '1');
   line.animate(
     [
       { strokeDasharray: '1 1', strokeDashoffset: line.dataset.reversed === 'true' ? '-1' : '1' },
       { strokeDasharray: '1 1', strokeDashoffset: '0' },
     ],
-    {
-      delay: timing.lineDelay + numberFrom(line.dataset.step) * timing.step,
-      duration: timing.line,
-      easing: 'cubic-bezier(.5,0,.3,1)',
-      fill: 'backwards',
-    },
+    { delay, duration: timing.line, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'backwards' },
   );
 }
 
@@ -185,16 +189,24 @@ function kinshipBody(): HTMLElement {
 function onBodyClick({ target }: Event): void {
   const button = target instanceof Element ? target.closest('button') : null;
   const slot = Object.values(Slot).find((name) => name === button?.dataset.choose);
-  const { goToPerson, person } = button?.dataset ?? {};
+  const { person } = button?.dataset ?? {};
   if (slot != null) {
     chooseSlot(slot);
   } else if (person != null) {
     choosePerson(person);
-  } else if (goToPerson != null) {
-    closeKinship();
-    pageAction('openPerson')(goToPerson);
   } else if (button?.dataset.element === 'copy-kinship') {
     copyKinship();
+  } else {
+    followLink(button?.dataset ?? {});
+  }
+}
+
+function followLink({ document: documentId, goTo, goToPerson = goTo }: DOMStringMap): void {
+  if (goToPerson != null) {
+    closeKinship();
+    pageAction('openPerson')(goToPerson);
+  } else if (documentId != null) {
+    pageAction('openDocument')(documentId);
   }
 }
 

@@ -21,18 +21,6 @@
   width: min(25rem, 100%);
 }
 
-.confirm-box h2 {
-  font-size: var(--font-size-17);
-  padding-bottom: var(--space-6);
-}
-
-.confirm-box p {
-  color: var(--text-soft);
-  font-size: var(--font-size-13-5);
-  line-height: var(--line-height-1-45);
-  padding-bottom: var(--space-16);
-}
-
 .confirm-dialog {
   align-items: center;
   justify-content: center;
@@ -42,6 +30,18 @@
 .confirm-modal,
 .confirm-dialog {
   z-index: var(--layer-confirm-modal);
+}
+
+.confirm-text {
+  color: var(--text-soft);
+  font-size: var(--font-size-13-5);
+  line-height: var(--line-height-1-45);
+  padding-bottom: var(--space-16);
+}
+
+.confirm-title {
+  font-size: var(--font-size-17);
+  padding-bottom: var(--space-6);
 }
 
 .dialog-body {

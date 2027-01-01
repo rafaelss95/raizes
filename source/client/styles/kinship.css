@@ -115,6 +115,29 @@
   position: absolute;
 }
 
+.pair-proof {
+  display: grid;
+  font-size: var(--font-size-14);
+  gap: var(--space-18);
+  line-height: var(--line-height-1-4);
+  padding-bottom: var(--space-18);
+  text-align: start;
+}
+
+.pair-proof-section {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.pair-proof-title {
+  font-size: var(--font-size-15);
+  font-weight: 600;
+}
+
+.path-line.weak {
+  stroke-dasharray: 5 4;
+}
+
 .path-person {
   position: absolute;
 }

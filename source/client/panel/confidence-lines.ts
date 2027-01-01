@@ -29,6 +29,13 @@ export function notesOutsideParentage(person: Person): ReadonlyArray<string> {
   return person.notes.filter((note) => note !== told && note !== toldOfSiblings);
 }
 
+export function parentageHtml(person: Person, level: LinkLevel): string {
+  const doubt = linkDoubt(person);
+  const note = parentsNote(person);
+  const told = note == null ? '' : reasonHtml(null, note);
+  return `${levelsHtml(person, level)}${doubt == null ? told : doubtHtml(doubt)}`;
+}
+
 function doubtHtml({ missing, reason }: Doubt): string {
   return [
     reasonHtml(confidenceTexts.why, reason),
@@ -67,14 +74,8 @@ function parentageLines(person: Person): ReadonlyArray<string> {
   if (level == null) {
     return [];
   }
-  const doubt = linkDoubt(person);
-  const note = parentsNote(person);
-  const told = note == null ? '' : reasonHtml(null, note);
-  const reasons = doubt == null ? told : doubtHtml(doubt);
-  const removal = doubt == null ? '' : unlinkHtml();
-  return [
-    detailLineHtml(confidenceTexts.parents, `${levelsHtml(person, level)}${reasons}${removal}`),
-  ];
+  const removal = linkDoubt(person) == null ? '' : unlinkHtml();
+  return [detailLineHtml(confidenceTexts.parents, `${parentageHtml(person, level)}${removal}`)];
 }
 
 function reasonHtml(label: string | null, text: string): string {

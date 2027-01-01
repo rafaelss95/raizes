@@ -3,6 +3,7 @@
     "@rafaelss95/toolkit": "github:rafaelss95/toolkit#8e0ac0892c7bc082372a8e499e81d8f8e61d5246",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",
+    "fflate": "0.8.3",
     "pdf-lib": "1.17.1",
     "playwright-core": "1.66.0",
     "sharp": "0.35.5",
@@ -40,6 +41,7 @@
     "deploy": "wrangler deploy",
     "dev": "tsx scripts/dev.ts",
     "format": "toolkit format",
+    "import:searches": "tsx scripts/import-searches.ts",
     "prebuild": "toolkit open",
     "prepare": "toolkit hooks",
     "test": "vitest run --coverage"

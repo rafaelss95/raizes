@@ -4,6 +4,7 @@ import type { Profiles } from '#source/infrastructure/profile-permissions';
 import { FORWARD_ICON, fieldHtml, optionHtml } from '#source/client/access/access-parts';
 import { managementLinksHtml } from '#source/client/access/access-profiles';
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
+import { branchSwitchesHtml } from '#source/client/access/branch-switches';
 import { findPerson } from '#source/client/family/family-store';
 import { peopleWithAccess } from '#source/client/family/people-list';
 import { escapedHtml } from '#source/client/page/dom';
@@ -177,8 +178,9 @@ function entryFieldsHtml(
   );
   switch (profile) {
     case AccessProfile.ADMINISTRATOR:
+      return `${choice}${messageHtml(profileSummary(profile, profiles[profile]))}${person}${branchSwitchesHtml(entry)}`;
     case AccessProfile.FAMILY:
-      return `${choice}${messageHtml(profileSummary(profiles[profile]))}${person}`;
+      return `${choice}${messageHtml(profileSummary(profile, profiles[profile]))}${person}`;
     case AccessProfile.GUEST:
       return `${choice}${messageHtml(profileTexts.guestNote)}${fieldHtml('term', accessTexts.term, savedTermOptionsHtml(expiresAt))}`;
     case AccessProfile.OWNER:
@@ -187,7 +189,7 @@ function entryFieldsHtml(
 }
 
 function factHtml(name: string, text: string, isOnline = false): string {
-  return `<div><dt>${name}</dt><dd${isOnline ? ' class="access-presence" data-online="true"' : ''}>${text}</dd></div>`;
+  return `<div class="access-fact"><dt class="access-fact-name">${name}</dt><dd class="access-fact-value${isOnline ? ' access-presence' : ''}"${isOnline ? ' data-online="true"' : ''}>${text}</dd></div>`;
 }
 
 function factsHtml(entry: AccessEmail): string {
@@ -266,7 +268,7 @@ function rowHtml(entry: AccessEmail): string {
   const name = nameOf(entry);
   const address = name === email ? '' : `<span class="access-detail">${escapedHtml(email)}</span>`;
   const details = detailTexts(entry).map((text) => `<span class="access-detail">${text}</span>`);
-  return `<li><button class="access-row" data-access-open="${escapedHtml(id)}" id="access-row-${escapedHtml(id)}" type="button"><span class="access-about"><span class="access-name">${escapedHtml(name)}</span>${address}<span class="access-presence" data-online="${String(isOnline)}">${presenceText(entry)}</span>${details.join('')}</span><span class="access-badge" data-profile="${profile}">${accessProfileTexts[profile]}</span>${FORWARD_ICON}</button></li>`;
+  return `<li class="access-item"><button class="access-row" data-access-open="${escapedHtml(id)}" id="access-row-${escapedHtml(id)}" type="button"><span class="access-about"><span class="access-name">${escapedHtml(name)}</span>${address}<span class="access-presence" data-online="${String(isOnline)}">${presenceText(entry)}</span>${details.join('')}</span><span class="access-badge" data-profile="${profile}">${accessProfileTexts[profile]}</span>${FORWARD_ICON}</button></li>`;
 }
 
 function savedTermOptionsHtml(expiresAt: string | null): string {

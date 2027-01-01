@@ -4,22 +4,32 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import type { NewsReach } from '#source/infrastructure/family-updates';
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import type { Presence } from '#source/infrastructure/visits';
+import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { digestOf } from '#source/infrastructure/access';
 import { AccessAction, accessLog, recordAccessChange } from '#source/infrastructure/access-log';
 import {
   AccessProfile,
+  chosenBranches,
+  isAdministratorProfile,
   isGuestProfile,
   sentAccess,
   storedAccess,
 } from '#source/infrastructure/access-profile';
+import { accessRules } from '#source/infrastructure/access-rules';
 import { administratorOf } from '#source/infrastructure/administrators';
 import { cancelCalendarLinks, emailsWithCalendar } from '#source/infrastructure/calendar-links';
 import { normalizedEmail } from '#source/infrastructure/email';
 import { newsReach } from '#source/infrastructure/family-updates';
 import { HttpStatus } from '#source/infrastructure/http-status';
-import { cleanText, isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
+import {
+  cleanText,
+  isRecord,
+  parsedJson,
+  textsOf,
+  valueAt,
+} from '#source/infrastructure/json-values';
 import { isOwner, ownersOf } from '#source/infrastructure/owners';
 import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
@@ -120,6 +130,9 @@ export async function changeEmail(
     await cancelCalendarLinks(environment, email);
     return successResponse({ email, hasCalendarLink: false });
   }
+  if (isRecord(body) && 'branches' in body) {
+    return changeBranches(environment, email, { body, owner });
+  }
   return isRecord(body) && 'profile' in body
     ? changeAccess(environment, email, { body, owner })
     : linkPerson(environment, email, { body, owner });
@@ -149,6 +162,7 @@ async function ownerEntry(environment: Environment, email: string): Promise<Acce
   return {
     addedAt: null,
     addedBy: null,
+    branches: [],
     email,
     expiresAt: null,
     id: await idFor(email),
@@ -188,6 +202,32 @@ async function changeAccess(
   return successResponse({ email, ...access });
 }
 
+async function changeBranches(
+  environment: Environment,
+  email: string,
+  { body, owner }: SentChange,
+): Promise<Response> {
+  const sent = valueAt(body, 'branches');
+  const branches = [...new Set(textsOf(sent))];
+  const { branchesByPerson } = await accessRules(environment);
+  const known = new Set([...branchesByPerson.values()].flat());
+  const isKnown = Array.isArray(sent) && branches.every((branch) => known.has(branch));
+  const key = `${KeyPrefix.ACCESS}${email}`;
+  const text = await environment.SUGESTOES.get(key);
+  if (!isKnown || isOwner(environment, email) || !isAdministratorEntry(text)) {
+    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
+  }
+  const entry = { ...addition(parsedJson(text)), branches, profile: AccessProfile.ADMINISTRATOR };
+  await environment.SUGESTOES.put(key, JSON.stringify(entry));
+  await recordAccessChange(environment, {
+    action: AccessAction.BRANCHES,
+    by: owner,
+    email,
+    value: branches.join(VALUE_SEPARATOR),
+  });
+  return successResponse({ branches, email });
+}
+
 async function linkPerson(
   environment: Environment,
   email: string,
@@ -225,6 +265,10 @@ async function idFor(email: string): Promise<string> {
   return digest.slice(0, ID_LENGTH);
 }
 
+function isAdministratorEntry(text: string | null): boolean {
+  return text != null && isAdministratorProfile(storedAccess(text).profile);
+}
+
 async function isListed(environment: Environment, email: string): Promise<boolean> {
   return (await environment.SUGESTOES.get(`${KeyPrefix.ACCESS}${email}`)) != null;
 }
@@ -237,6 +281,7 @@ async function listedEmail(environment: Environment, name: string): Promise<Acce
   const { expiresAt, hasEnded, profile } = access;
   return {
     ...addition(entry),
+    branches: chosenBranches(text),
     email,
     expiresAt: hasEnded ? (expiresAt ?? UNREADABLE_TERM) : expiresAt,
     id: await idFor(email),

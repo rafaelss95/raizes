@@ -1,6 +1,6 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { JsonRecord } from '#source/infrastructure/json-values';
-import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
+import { isRecord, parsedJson, textsOf, valueAt } from '#source/infrastructure/json-values';
 
 export enum AccessProfile {
   ADMINISTRATOR = 'administrator',
@@ -32,6 +32,12 @@ export function isGuestProfile(profile: AccessProfile | null): boolean {
 
 export function isOwnerProfile(profile: AccessProfile): boolean {
   return profile === AccessProfile.OWNER;
+}
+
+export function chosenBranches(text: string | null): ReadonlyArray<string> {
+  return isAdministratorProfile(storedAccess(text).profile)
+    ? textsOf(valueAt(parsedJson(text), 'branches'))
+    : [];
 }
 
 export function givenProfileOrNull(value: unknown): GivenProfile | null {

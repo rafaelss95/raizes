@@ -1,6 +1,6 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { AccessEmail, SentTerm } from '#source/client/access/access-client';
-import type { AccessScreen } from '#source/client/access/access-run';
+import type { AccessScreen, ChangeAnswer } from '#source/client/access/access-run';
 import {
   allowEmail,
   blockEmail,
@@ -48,6 +48,7 @@ import {
   showStatus,
   StatusTone,
 } from '#source/client/access/access-shell';
+import { switchBranch } from '#source/client/access/branch-choice';
 import { askAboutEntry } from '#source/client/access/entry-questions';
 import {
   changeDraft,
@@ -122,6 +123,8 @@ export function openAccessDialog(shown = LIST_SCREEN): void {
       draw(screen);
     } else if (target instanceof HTMLSelectElement) {
       chooseOption(screen, target);
+    } else if (target instanceof HTMLInputElement) {
+      switchBranch(screen, target, { draw, finish: finishChange });
     }
   });
   bodyElement().innerHTML = loadingHtml();
@@ -171,6 +174,7 @@ function changeTerm(screen: AccessScreen, entry: AccessEmail, access: SentTerm):
       screen,
       {
         ...entry,
+        branches: [],
         expiresAt,
         hasCalendarLink: entry.hasCalendarLink && !isGuest,
         personId: isGuest ? null : entry.personId,
@@ -384,5 +388,3 @@ function savePerson(screen: AccessScreen, entry: AccessEmail): void {
     finishChange(screen, entry, { failure, text });
   });
 }
-
-type ChangeAnswer = { failure: string | null; text: string };

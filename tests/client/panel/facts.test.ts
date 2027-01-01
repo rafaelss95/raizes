@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { proofColor } from '#source/client/family/proof-color';
-import { birthLabel, factHtml, factSource, proofText } from '#source/client/panel/facts';
+import { birthLabel, factOf, factSource, proofText } from '#source/client/panel/facts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { sampleRecord } from '#tests/support/sample-document';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -19,6 +19,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+function originsOf(content: Parameters<typeof factOf>[1]): string {
+  return factOf(panelCopy.birth, content).originsHtml;
+}
+
 test.each([
   ['Vila do Lago', '', panelCopy.birthplace],
   ['Vila do Lago (livro 3)', '', panelCopy.birthplace],
@@ -31,15 +35,22 @@ test.each([
 
 test('shows where a fact comes from', () => {
   const text = '02/03/2001 (caderno <1>)';
-  expect(factHtml({ source: null, text })).toBe(
-    '02/03/2001<div class="origin"><span>Caderno &lt;1&gt;</span></div>',
-  );
-  expect(factHtml({ placesHtml: '<i></i>', source: Proof.INDEXED, text })).toBe(
-    '02/03/2001<i></i><div class="origin"><span class="fact-dot" style="background:var(--warning)"></span><span>Caderno &lt;1&gt;</span></div>',
-  );
-  expect(factHtml({ source: null, text: '02/03/2001' })).toBe('02/03/2001');
-  expect(factHtml({ source: Proof.FAMILY, text: '1999' })).toContain(panelCopy.proofFamily);
-  expect(factHtml({ placesHtml: '<i></i>', source: Proof.FAMILY, text: '' })).toBe('<i></i>');
+  expect(factOf(panelCopy.birth, { source: null, text })).toStrictEqual({
+    label: panelCopy.birth,
+    originsHtml: '<div class="origin"><span>Caderno &lt;1&gt;</span></div>',
+    valueHtml: '02/03/2001',
+  });
+  expect(
+    factOf(panelCopy.birth, { placesHtml: '<i></i>', source: Proof.INDEXED, text }),
+  ).toStrictEqual({
+    label: panelCopy.birth,
+    originsHtml:
+      '<div class="origin"><span class="fact-dot" style="background:var(--warning)"></span><span>Caderno &lt;1&gt;</span></div>',
+    valueHtml: '02/03/2001<i></i>',
+  });
+  expect(originsOf({ source: null, text: '02/03/2001' })).toBe('');
+  expect(originsOf({ source: Proof.FAMILY, text: '1999' })).toContain(panelCopy.proofFamily);
+  expect(originsOf({ source: Proof.FAMILY, text: '' })).toBe('');
 });
 
 test('knows the proof of a fact', () => {
@@ -51,7 +62,7 @@ test('knows the proof of a fact', () => {
 
 test('keeps a text with a second note whole', () => {
   const text = 'Vila (livro 1), conforme o caderno (livro 2)';
-  expect(factHtml({ source: null, text })).toBe(text);
+  expect(factOf(panelCopy.birth, { source: null, text }).valueHtml).toBe(text);
 });
 
 test.each([
@@ -71,10 +82,10 @@ test('opens the record of a fact from the words that tell it', () => {
   setFamily({ ...sampleFamily, documents: [sampleRecord()] });
   const link = '<button class="source-link" type="button" data-document="baptism">';
   const told = { source: null, sources: ['baptism'] };
-  expect(factHtml({ ...told, text: '1901 (batismo)' })).toContain(`${link}Batismo</button>`);
-  expect(factHtml({ ...told, text: '1901' })).toContain(`${link}Baptism of Ana, 1901</button>`);
+  expect(originsOf({ ...told, text: '1901 (batismo)' })).toContain(`${link}Batismo</button>`);
+  expect(originsOf({ ...told, text: '1901' })).toContain(`${link}Baptism of Ana, 1901</button>`);
   const several = { source: null, sources: ['baptism', 'https://books.test'] };
-  const html = factHtml({ ...several, text: '1901 (batismo e livro)' });
+  const html = originsOf({ ...several, text: '1901 (batismo e livro)' });
   expect(html).toContain('<span>Batismo e livro</span>');
   expect(html).toContain(`${link}Baptism of Ana, 1901</button>`);
   expect(html).toContain('href="https://books.test"');

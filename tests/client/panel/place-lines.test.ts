@@ -25,9 +25,9 @@ test('calls a birthplace a state when only the state is known', () => {
   const birth = { fact: LifeFact.BIRTH, label: 'Naturalidade', place: 'Paraíba, Brasil' };
   expect(plainHtml(placesHtml([birth], 'Nascimento'))).toBe('Estado: Paraíba');
   expect(plainHtml(placesHtml([{ ...birth, place: 'Areia, PB, Brasil' }], 'Nascimento'))).toBe(
-    'Naturalidade: Areia/PB',
+    'Areia/PB',
   );
   expect(plainHtml(placesHtml([{ ...birth, place: 'Vale, Brasil' }], 'Nascimento'))).toBe(
-    'Naturalidade: Vale, Brasil',
+    'Vale, Brasil',
   );
 });

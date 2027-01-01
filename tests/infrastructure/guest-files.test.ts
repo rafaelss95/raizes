@@ -133,6 +133,7 @@ test.each([
   ['POST', '/api/notifications/read-all'],
   ['GET', '/api/own-suggestions'],
   ['POST', '/api/own-suggestions/one'],
+  ['GET', '/api/research-journal'],
   ['GET', '/api/research'],
   ['POST', '/api/research/one'],
   ['POST', '/api/access'],

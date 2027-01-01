@@ -203,8 +203,8 @@ test('opens the reserved documents that the profile reaches', async () => {
   await expect(pictureStatus(store, RECORD_PICTURE)).resolves.toBe(HttpStatus.SUCCESS);
   const { body } = await askSite(store, DOCUMENTS_PATH, owner);
   expect(body).toMatchObject({
-    administratorIds: ['aunt'],
     administratorReach: ReservedReach.ALL,
+    administrators: [{ branches: [], personId: 'aunt' }],
     familyReach: ReservedReach.CITED,
   });
 });

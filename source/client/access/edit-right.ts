@@ -1,10 +1,6 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
-import {
-  actingPersonId,
-  currentPermissions,
-  currentProfile,
-} from '#source/client/access/access-role';
-import { sharesBranch } from '#source/client/family/person-scope';
+import { actingScope, currentPermissions, currentProfile } from '#source/client/access/access-role';
+import { isOfBranches } from '#source/client/family/person-scope';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 export function canCorrectDocument({ ownerIds, people }: FamilyDocument): boolean {
@@ -21,10 +17,7 @@ export function canEditPerson(id: string | null): boolean {
   if (isOwnerProfile(currentProfile())) {
     return true;
   }
-  const personId = actingPersonId();
-  return (
-    currentPermissions().canEdit && id != null && personId != null && sharesBranch(personId, id)
-  );
+  return currentPermissions().canEdit && id != null && isOfBranches(id, actingScope());
 }
 
 export function showEditRight(id: string | null): void {

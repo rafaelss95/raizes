@@ -51,11 +51,11 @@ test('writes each fact with its place once, below the date', () => {
     ],
   });
   expect(lines).toStrictEqual([
-    `${panelCopy.birth}|02/03/1900Vila do Lago/SP|Livro 1`,
+    `${panelCopy.birth}|02/03/1900Vila do Lago/SP`,
     `${panelCopy.baptism}|03/03/1900, Matriz, nº 2Vila do Lago/SP`,
     `${panelCopy.marriage}|1925Vila do Lago/SP`,
-    `${panelCopy.laterMarriage}|1950Bosque/SP|Livro 2`,
-    `${panelCopy.death}|04/05/1980Bosque/SP|Livro 3`,
+    `${panelCopy.laterMarriage}|1950Bosque/SP`,
+    `${panelCopy.death}|04/05/1980Bosque/SP`,
     `${panelCopy.burial}|Cemitério Velho, Vila do Lago/SP`,
   ]);
 });
@@ -63,7 +63,7 @@ test('writes each fact with its place once, below the date', () => {
 test('names a birthplace apart from a known birth date', () => {
   const places = [{ fact: LifeFact.BIRTH, label: panelCopy.birthplace, place: 'Bahia, Brasil' }];
   expect(linesOf({ birth: 'Natural da Bahia (livro 1)', places })).toStrictEqual([
-    `${panelCopy.birthplace}|Bahia|Livro 1`,
+    `${panelCopy.birthplace}|Bahia`,
   ]);
   expect(linesOf({ places })).toStrictEqual([`${panelCopy.birthplace}|Bahia`]);
   expect(linesOf({ birth: 'Natural da Bahia, nascida em 1896', places })).toStrictEqual([
@@ -102,7 +102,7 @@ test('knows which details a fact already tells', () => {
 test('names the document that first names who has no date, even with an empty death', () => {
   setFamily({ ...sampleFamily, documents: [sampleDocument] });
   const undated = { ...personOf('grandfather'), shortBirth: '' };
-  const cited = `${panelCopy.firstMention}|Citado em 1900Sample book`;
+  const cited = `${panelCopy.firstMention}|Citado em 1900`;
   expect(linesOf({ ...undated, shortDeath: '' })).toContain(cited);
   expect(linesOf({ ...undated, shortDeath: '1850' })).not.toContain(cited);
 });

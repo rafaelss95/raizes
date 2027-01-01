@@ -106,6 +106,13 @@
   padding-bottom: var(--space-8);
 }
 
+.legend-explanation {
+  color: var(--text-soft);
+  font-size: var(--font-size-12-5);
+  line-height: var(--line-height-1-4);
+  padding: var(--space-4);
+}
+
 .legend-filter {
   border: 0;
   border-radius: var(--radius-6);

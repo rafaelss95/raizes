@@ -92,7 +92,7 @@ const windowParts = [
     windowName: WindowName.PEOPLE,
   },
   {
-    actions: ['openKinship'],
+    actions: ['openKinship', 'openKinshipPair'],
     load: async (): Promise<StartPart> => {
       const { startKinshipDialog } = await import('#source/client/kinship-dialog/kinship-dialog');
       return startKinshipDialog;

@@ -14,7 +14,7 @@ import { callApi, jsonOptions, listAt, textOrNull } from '#source/client/app/api
 import { accessTexts } from '#source/client/texts/access-texts';
 import { accessChangeOrNull } from '#source/infrastructure/access-log';
 import { AccessProfile, accessProfileOrNull } from '#source/infrastructure/access-profile';
-import { valueAt } from '#source/infrastructure/json-values';
+import { textsOf, valueAt } from '#source/infrastructure/json-values';
 import {
   permissionsIn,
   permissionsOrNull,
@@ -59,6 +59,7 @@ export async function loadRole(): Promise<RoleAnswer> {
   if (failure == null) {
     const profile = accessProfileOrNull(valueAt(body, 'profile')) ?? AccessProfile.FAMILY;
     setAccessRole({
+      branches: textsOf(valueAt(body, 'branches')),
       isSoleAdministrator: valueAt(body, 'isSoleAdministrator') === true,
       permissions:
         permissionsOrNull(valueAt(body, 'permissions')) ?? permissionsIn(startProfiles, profile),
@@ -90,6 +91,14 @@ export async function changeAccess(email: string, access: SentTerm): Promise<Ter
   return { expiresAt: textOrNull(valueAt(body, 'expiresAt')), failure };
 }
 
+export async function changeBranches(
+  email: string,
+  branches: ReadonlyArray<string>,
+): Promise<string | null> {
+  const { failure } = await callApi(emailPath(email), jsonOptions('PATCH', { branches }));
+  return failure;
+}
+
 export async function changeProfile(
   name: ConfigurableProfile,
   permissions: Permissions,
@@ -114,6 +123,7 @@ function accessEmails(entry: unknown): ReadonlyArray<AccessEmail> {
         {
           addedAt: textOrNull(valueAt(entry, 'addedAt')),
           addedBy: textOrNull(valueAt(entry, 'addedBy')),
+          branches: textsOf(valueAt(entry, 'branches')),
           email,
           expiresAt: textOrNull(valueAt(entry, 'expiresAt')),
           hasCalendarLink: valueAt(entry, 'hasCalendarLink') === true,
@@ -134,6 +144,7 @@ function emailPath(email: string): string {
 export type AccessEmail = {
   addedAt: string | null;
   addedBy: string | null;
+  branches: ReadonlyArray<string>;
   email: string;
   expiresAt: string | null;
   hasCalendarLink: boolean;
