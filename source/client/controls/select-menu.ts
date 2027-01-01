@@ -2,7 +2,7 @@ import type { SelectElements } from '#source/client/controls/select-elements';
 import { Countdown } from '#source/client/controls/countdown';
 import { closestElement, isHidden, isInside } from '#source/client/controls/elements';
 import { floatPopup, isInFloatedPopup, returnPopup } from '#source/client/controls/floating-popup';
-import { hideHelpTooltip } from '#source/client/controls/help-tooltips';
+import { hideHelpNote } from '#source/client/controls/help-note';
 import { closeOpenMultiselect } from '#source/client/controls/multiselect';
 import { selectElements } from '#source/client/controls/select-elements';
 import { optionList } from '#source/client/controls/select-options';
@@ -177,7 +177,7 @@ class SelectMenu {
     const { button, popup, search } = this.#elements;
     this.#closing.stop();
     closeOtherLists(this);
-    hideHelpTooltip();
+    hideHelpNote();
     if (search != null) {
       search.value = '';
     }

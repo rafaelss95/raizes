@@ -13,7 +13,6 @@
 
 .floating-popup,
 .multiselect-list,
-.rich-tooltip,
 .select-popup {
   z-index: var(--layer-select-popup);
 }

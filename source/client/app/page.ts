@@ -15,7 +15,7 @@ import { hasChosenStart, loadStartPerson } from '#source/client/app/start-person
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { startLongPress } from '#source/client/context-menu/long-press';
-import { hideHelpTooltip } from '#source/client/controls/help-tooltips';
+import { hideHelpNote } from '#source/client/controls/help-note';
 import { startControls } from '#source/client/controls/start-controls';
 import { isTreeSearched } from '#source/client/controls/tree-matches';
 import { familyOrNull } from '#source/client/family/family-file';
@@ -70,7 +70,7 @@ function closeFamilyActions(): void {
 }
 
 function ignorePress(): void {
-  hideHelpTooltip();
+  hideHelpNote();
 }
 
 function loadFamily({ documents, linkedPersonId, loaded, updates }: FamilyAnswers): void {

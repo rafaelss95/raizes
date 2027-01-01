@@ -52,7 +52,6 @@ const screenNames = new Map<string, string>([
   [WindowName.HYPOTHESIS, pageCopy.reviewHypothesis],
   [WindowName.JOURNEY, pageCopy.journey],
   [WindowName.KINSHIP, pageCopy.kinship],
-  [WindowName.LEVELS, pageCopy.levels],
   [WindowName.NOTIFICATIONS, pageCopy.notifications],
   [WindowName.OPENING, pageCopy.opening],
   [WindowName.PEOPLE, pageCopy.people],

@@ -160,30 +160,23 @@
       </div>
       <div class="controls">
         <p class="filters-empty">{page.noFilters}</p>
-        <div class="field reach-field tooltip-field" data-element="reach-field">
+        <div class="field reach-field" data-element="reach-field">
           <span class="label-row"
             ><span id="reach-label">{page.reach}</span
             ><button
-              aria-describedby="tooltip-reach"
               aria-expanded="false"
+              aria-haspopup="dialog"
               class="help-button"
-              data-label="{page.reachHelp}"
+              data-help="reach"
               data-page-aria-label="{page.reachHelp}"
-              data-tooltip="reach"
               type="button"
             >
               {page.questionMark}
             </button></span
           >
-          <div
-            class="rich-tooltip"
-            data-element="tooltip-reach"
-            hidden
-            id="tooltip-reach"
-            role="tooltip"
-          >
+          <div data-element="help-text-reach" hidden>
             <p>{page.reachTooltip}</p>
-            <ul class="tooltip-list">
+            <ul class="help-note-list">
               <li><b>{page.reachDirectTerm}</b> {page.reachDirectTooltip}</li>
               <li><b>{page.reachSiblingsTerm}</b> {page.reachSiblingsTooltip}</li>
               <li><b>{page.reachGreatUnclesTerm}</b> {page.reachGreatUnclesTooltip}</li>
@@ -201,26 +194,19 @@
           <span class="label-row"
             ><span id="confirmation-label">{page.confirmation}</span
             ><button
-              aria-describedby="tooltip-confirmation"
               aria-expanded="false"
+              aria-haspopup="dialog"
               class="help-button"
-              data-label="{page.confirmationHelp}"
+              data-help="confirmation"
               data-page-aria-label="{page.confirmationHelp}"
-              data-tooltip="confirmation"
               type="button"
             >
               {page.questionMark}
             </button></span
           >
-          <div
-            class="rich-tooltip"
-            data-element="tooltip-confirmation"
-            hidden
-            id="tooltip-confirmation"
-            role="tooltip"
-          >
+          <div data-element="help-text-confirmation" hidden>
             <p>{page.confirmationTooltip}</p>
-            <ul class="tooltip-list">
+            <ul class="help-note-list">
               <li><b>{page.confirmationDocumentTerm}</b> {page.confirmationDocumentTooltip}</li>
               <li><b>{page.confirmationFamilyTerm}</b> {page.confirmationFamilyTooltip}</li>
               <li>
@@ -228,7 +214,7 @@
               </li>
               <li><b>{page.confirmationProbableTerm}</b> {page.confirmationProbableTooltip}</li>
             </ul>
-            <p class="tooltip-note">{page.confirmationNote}</p>
+            <p>{page.confirmationNote}</p>
           </div>
           <button
             aria-expanded="false"
@@ -258,29 +244,22 @@
           <span class="label-row"
             ><span id="branches-label">{page.branches}</span
             ><button
-              aria-describedby="tooltip-branches"
               aria-expanded="false"
+              aria-haspopup="dialog"
               class="help-button"
-              data-label="{page.branchesHelp}"
+              data-help="branches"
               data-page-aria-label="{page.branchesHelp}"
-              data-tooltip="branches"
               type="button"
             >
               {page.questionMark}
             </button></span
           >
-          <div
-            class="rich-tooltip"
-            data-element="tooltip-branches"
-            hidden
-            id="tooltip-branches"
-            role="tooltip"
-          >
+          <div data-element="help-text-branches" hidden>
             <p>{page.branchesTooltip}</p>
-            <ul class="tooltip-list">
+            <ul class="help-note-list">
               {family.branchTooltips}
             </ul>
-            <p class="tooltip-note">{page.branchesSharedTooltip}</p>
+            <p>{page.branchesSharedTooltip}</p>
           </div>
           <button
             aria-expanded="false"
@@ -799,25 +778,17 @@
       </div>
     </div>
     <aside aria-live="polite" class="panel person-panel" data-element="person-panel" hidden></aside>
-    <div
-      class="rich-tooltip"
-      data-element="tooltip-filiation"
-      hidden
-      id="tooltip-filiation"
-      role="tooltip"
-    >
+    <div data-element="help-text-children" hidden>
+      <p>{page.childrenHelp}</p>
+      <p>{page.childrenNamesHelp}</p>
+    </div>
+    <div data-element="help-text-filiation" hidden>
       <p>{page.filiationHelp}</p>
     </div>
-    <div class="rich-tooltip" data-element="tooltip-lines" hidden id="tooltip-lines" role="tooltip">
+    <div data-element="help-text-lines" hidden>
       <p>{page.linesHelp}</p>
     </div>
-    <div
-      class="rich-tooltip"
-      data-element="tooltip-number"
-      hidden
-      id="tooltip-number"
-      role="tooltip"
-    >
+    <div data-element="help-text-number" hidden>
       <p>{page.numberHelp}</p>
     </div>
   </section>

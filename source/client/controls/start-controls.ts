@@ -7,7 +7,7 @@ import { startFilterSelects, syncFilterSelects } from '#source/client/controls/f
 import { updateFiltersBadge } from '#source/client/controls/filters-badge';
 import { startFilterFields, startFiltersDrawer } from '#source/client/controls/filters-drawer';
 import { startFullScreen } from '#source/client/controls/full-screen';
-import { startHelpTooltips } from '#source/client/controls/help-tooltips';
+import { startHelpNote } from '#source/client/controls/help-note';
 import { startIconTooltips } from '#source/client/controls/icon-tooltips';
 import { startLegendPopup } from '#source/client/controls/legend-popup';
 import { startMenu } from '#source/client/controls/menu';
@@ -61,7 +61,7 @@ function startFilters(): void {
   addEventListener('resize', measureTextScale);
   startViewResize();
   startFilterSelects();
-  startHelpTooltips();
+  startHelpNote();
   enhanceSelect(elementOf('reach-select', HTMLSelectElement), false);
   startSelects();
 }

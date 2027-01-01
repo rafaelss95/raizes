@@ -1,5 +1,6 @@
 import type { Person } from '#source/client/family/family-types';
 import type { LinkLevel } from '#source/client/family/link-level';
+import { helpButtonHtml, HelpTopic } from '#source/client/controls/help-button';
 import { findPerson } from '#source/client/family/family-store';
 import { linkDoubt, siblingNote } from '#source/client/family/link-doubt';
 import { parentageLevel, weakSiblingLevel } from '#source/client/family/link-level';
@@ -10,8 +11,8 @@ import { escapedHtml } from '#source/client/page/dom';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { levelTexts } from '#source/client/texts/level-texts';
 
-export function levelButtonHtml(personId: string, level: LinkLevel, words: string): string {
-  return `<button class="level-button" data-levels="${personId}" type="button">${levelLineHtml(level)}<b class="link-level-name">${words}</b><span class="spoken">${levelTexts.explain}</span><span aria-hidden="true" class="level-mark">?</span></button>`;
+export function toldLevelHtml(personId: string, level: LinkLevel, words: string): string {
+  return `<div class="level-told">${levelLineHtml(level)}<b class="link-level-name">${words}</b>${helpButtonHtml(HelpTopic.LEVELS, words, personId)}</div>`;
 }
 
 export function levelsHtml(personId: string): string {

@@ -32,9 +32,7 @@ test('tells why a couple is of relatives, with the probable links and their reas
   const links = { father: proven, 'first-brother': proven, mother: proven };
   setFamily(cousinsWith({ ...links, 'second-brother': { parentageProof: Proof.PROBABLE } }));
   const html = windowOf('father', 'mother');
-  expect(plainHtml(html)).toMatch(
-    /Provavelmente (?:são|eram) primos: os dois (?:são|eram) netos de/u,
-  );
+  expect(plainHtml(html)).toMatch(/Provavelmente os dois (?:são|eram) netos d/u);
   expect(html).toContain(kinCoupleTexts.coupleOfCousins);
   expect(html).not.toContain('return-kinship');
   expect(html.match(WEAK_LINE_PATTERN)).toHaveLength(1);

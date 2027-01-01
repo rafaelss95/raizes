@@ -2,7 +2,6 @@ import type { WeakLevel } from '#source/client/family/link-level';
 import { LinkLevel } from '#source/client/family/link-level';
 
 export const levelTexts = {
-  explain: 'O que isso quer dizer?',
   intro:
     'Cada parentesco tem um nível, pelo tipo de prova que já temos. Ele sobe quando entra uma prova nova.',
   legend: {
@@ -21,6 +20,7 @@ export const levelTexts = {
   missing: (missing: string): string => `Falta ${missing}`,
   parentsOf: (name: string): string => `Pais de ${name}.`,
   siblingsOf: (name: string): string => `Irmãos de ${name}.`,
+  title: 'Níveis de confirmação',
   weakest:
     'Se os pais têm níveis diferentes, a ficha diz o de cada um. No caminho até você, vale o mais fraco.',
 };

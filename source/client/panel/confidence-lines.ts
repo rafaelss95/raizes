@@ -13,7 +13,7 @@ import { parentSide } from '#source/client/family/link-words';
 import { firstName } from '#source/client/family/names';
 import { weakestOf } from '#source/client/family/path-level';
 import { parentIds, siblingsWithoutParents } from '#source/client/family/relatives';
-import { levelButtonHtml } from '#source/client/levels/levels-markup';
+import { toldLevelHtml } from '#source/client/levels/levels-markup';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
@@ -50,11 +50,11 @@ function levelsHtml(person: Person, level: LinkLevel): string {
     side: parentSide(id, parentId),
   }));
   if (new Set(parents.map(({ own }) => own)).size <= 1) {
-    return levelButtonHtml(id, level, confidenceTexts.levels[level]);
+    return toldLevelHtml(id, level, confidenceTexts.levels[level]);
   }
   return parents
     .map(({ own, side }) =>
-      levelButtonHtml(id, own, confidenceTexts.parentLevel(side, confidenceTexts.levels[own])),
+      toldLevelHtml(id, own, confidenceTexts.parentLevel(side, confidenceTexts.levels[own])),
     )
     .join('');
 }
@@ -86,7 +86,7 @@ function siblingLines(person: Person): ReadonlyArray<string> {
   return [
     detailLineHtml(
       confidenceTexts.siblings,
-      `${levelButtonHtml(person.id, level, words)}${doubt}${unlinkHtml()}`,
+      `${toldLevelHtml(person.id, level, words)}${doubt}${unlinkHtml()}`,
     ),
   ];
 }

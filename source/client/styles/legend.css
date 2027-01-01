@@ -274,10 +274,6 @@
   background-color: var(--warning);
 }
 
-.rich-tooltip .tooltip-note {
-  padding-top: var(--space-8);
-}
-
 .side-dot-father {
   border: 0.125rem solid var(--father-side);
 }

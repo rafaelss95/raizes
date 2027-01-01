@@ -64,8 +64,7 @@ function draw(report: Report): void {
   const { bodyHtml, chosen, chosenUnion, helpTexts, kind, options, unions } = report;
   state.report = report;
   elementOf('report-title', HTMLElement).textContent = kindTexts[kind].title;
-  elementOf('report-help', HTMLElement).hidden = helpTexts.length === 0;
-  elementOf('tooltip-report', HTMLElement).innerHTML = helpTexts
+  elementOf('help-text-report', HTMLElement).innerHTML = helpTexts
     .map((text) => `<p>${escapedHtml(text)}</p>`)
     .join('');
   elementOf('report-back', HTMLElement).hidden = state.previousAddresses.length === 0;

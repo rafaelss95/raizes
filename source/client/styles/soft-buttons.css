@@ -1,4 +1,4 @@
-.family-window :where([type='button']:not(.button, .select-button)) {
+.family-window :where([type='button']:not(.button, .help-button, .select-button)) {
   background-color: transparent;
   border: 0;
   color: var(--text);

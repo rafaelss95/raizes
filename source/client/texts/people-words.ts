@@ -46,26 +46,6 @@ export const peopleWords = [
   },
   {
     forms: [
-      'escravizada',
-      'escravizados',
-      'escravizadas',
-      'escravo',
-      'escrava',
-      'escravos',
-      'escravas',
-      'escravidão',
-      'escravaria',
-      'escr.o',
-      'escr.a',
-      'escr.os',
-      'escr.as',
-    ],
-    meaning:
-      'Pessoa privada da liberdade e tratada pela lei como propriedade. Os documentos dizem "escravo". Hoje se prefere "escravizado", porque era uma violência sofrida, não o que a pessoa era.',
-    word: 'Escravizado',
-  },
-  {
-    forms: [
       'filho ilegítimo',
       'filha ilegítima',
       'filhos ilegítimos',
@@ -135,11 +115,6 @@ export const peopleWords = [
     forms: ['jornaleira', 'jornaleiros'],
     meaning: 'Trabalhador pago por dia. "Jornal" era o pagamento de um dia de trabalho.',
     word: 'Jornaleiro',
-  },
-  {
-    forms: ['lavradora', 'lavradores', 'lavrador.a'],
-    meaning: 'Quem trabalha na lavoura, em terra própria ou de outra pessoa.',
-    word: 'Lavrador',
   },
   {
     forms: ['licenciados', 'l.do'],

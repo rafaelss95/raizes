@@ -6,6 +6,7 @@ import { personOf } from '#source/client/family/family-store';
 import { familySheetHtml } from '#source/client/scenes/family-reports/family-sheet-markup';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
 import { sheetContents } from '#source/client/scenes/family-reports/sheet-contents';
+import { childrenTexts } from '#source/client/texts/children-texts';
 import { coupleNames, familySheetTitle } from '#source/client/texts/family-reports-texts';
 
 function familySheetOptions(): ReadonlyArray<ReportOption> {
@@ -28,7 +29,7 @@ function reportOf(couple: Couple): Report {
     bodyHtml: familySheetHtml(contents),
     chosen: couple.value,
     chosenUnion: '',
-    helpTexts: [],
+    helpTexts: [childrenTexts.order, childrenTexts.names],
     kind: ReportKind.FAMILY_SHEET,
     options: familySheetOptions(),
     title,

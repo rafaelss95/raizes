@@ -5,7 +5,7 @@ import { showEditRight } from '#source/client/access/edit-right';
 import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { hideHelpTooltip, listenToHelpButtons } from '#source/client/controls/help-tooltips';
+import { hideHelpNote } from '#source/client/controls/help-note';
 import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { findPerson } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
@@ -37,7 +37,7 @@ const birthdayFlower = { moment: 100, size: 17 };
 
 export function closePanel(): void {
   const panel = panelElement();
-  hideHelpTooltip();
+  hideHelpNote();
   restoreViewAfterPanel();
   panel.hidden = true;
   setTimeout(() => clearClosedPanel(), CLOSE_MILLISECONDS);
@@ -53,9 +53,8 @@ export function renderPanel(): void {
     closePanel();
   } else {
     const panel = panelElement();
-    hideHelpTooltip();
+    hideHelpNote();
     panel.innerHTML = panelHtml(person);
-    listenToHelpButtons(panel);
     panel.setAttribute('aria-label', panelCopy.sheetOf(person.name));
     panel.hidden = false;
     meetPerson(person.id);
@@ -123,11 +122,6 @@ function answerButton(name: string, selectedId: string): void {
 
 function answerClick(target: Element): void {
   if (openPaper(target)) {
-    return;
-  }
-  const leveledId = target.closest<HTMLElement>('[data-levels]')?.dataset.levels;
-  if (leveledId != null) {
-    pageAction('openLevels')(leveledId);
     return;
   }
   const relativeId = target.closest<HTMLElement>('[data-go-to]')?.dataset.goTo;

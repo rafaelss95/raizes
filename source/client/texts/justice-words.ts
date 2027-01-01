@@ -50,11 +50,6 @@ export const justiceWords = [
     word: 'Curador',
   },
   {
-    forms: ['declarantes'],
-    meaning: 'Quem foi ao cartório contar o nascimento, a morte ou outro fato.',
-    word: 'Declarante',
-  },
-  {
     forms: ['devassas'],
     meaning:
       'Investigação feita pela justiça para apurar um crime, com depoimentos de testemunhas.',
@@ -67,19 +62,9 @@ export const justiceWords = [
     word: 'Dito',
   },
   {
-    forms: ['dotes', 'dotou', 'dotada'],
-    meaning: 'Bens que a família da noiva entregava ao casal por causa do casamento.',
-    word: 'Dote',
-  },
-  {
     forms: ['dou minha fé', 'dá fé', 'dam fé', 'dão fé', 'dei fé', 'porto fé', 'portar fé'],
     meaning: 'Afirmação de quem tem autoridade para isso, como o escrivão: garanto que é verdade.',
     word: 'Dou fé',
-  },
-  {
-    forms: ['editais'],
-    meaning: 'Aviso oficial posto em lugar público, ou publicado no jornal, para todos saberem.',
-    word: 'Edital',
   },
   {
     forms: ['escrivães', 'escrivam', 'escr.am', 'escriv.am', 'escr.m', 'escrivaens'],
@@ -90,12 +75,6 @@ export const justiceWords = [
     forms: ['inventariantes', 'inventr.te', 'inventariante'],
     meaning: 'Quem apresenta ao juiz a lista dos bens de quem morreu e cuida deles até a divisão.',
     word: 'Inventariante',
-  },
-  {
-    forms: ['inventários', 'inventr.o', 'inventariado', 'inventariada', 'invent.o', 'inv.to'],
-    meaning:
-      'Processo que lista os bens, as dívidas e os herdeiros de quem morreu, para dividir a herança.',
-    word: 'Inventário',
   },
   {
     forms: ['juízes de fora'],
@@ -148,11 +127,6 @@ export const justiceWords = [
     word: 'Monte maior',
   },
   {
-    forms: ['partilhas', 'partilhado', 'partilhados'],
-    meaning: 'Divisão dos bens de quem morreu entre os herdeiros.',
-    word: 'Partilha',
-  },
-  {
     forms: ['quinhões', 'quinham', 'quinhoens'],
     meaning: 'A parte que cabe a cada herdeiro.',
     word: 'Quinhão',
@@ -184,16 +158,6 @@ export const justiceWords = [
     forms: ['testamenteira', 'testamenteiros', 'testamenteiras', 'testam.ro', 'testamentr.o'],
     meaning: 'Pessoa escolhida por quem morreu para cumprir o que está no testamento.',
     word: 'Testamenteiro',
-  },
-  {
-    forms: ['testamentos', 'testam.to', 'testam.tos', 'testem.to'],
-    meaning: 'Documento em que a pessoa diz o que quer que se faça com seus bens depois da morte.',
-    word: 'Testamento',
-  },
-  {
-    forms: ['tutora', 'tutores', 'tutoria', 'tutella', 'tutela'],
-    meaning: 'Quem cuida de um menor sem pais e dos bens dele.',
-    word: 'Tutor',
   },
   {
     forms: [

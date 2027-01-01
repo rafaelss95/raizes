@@ -16,8 +16,6 @@ test.each([
   ['?sources', 'archive:'],
   ['?hypotheses', 'questions:'],
   ['?mysteries=gil', 'questions:gil'],
-  ['?levels', 'levels:'],
-  ['?levels=father', 'levels:father'],
   ['?progress=7', 'progress:7'],
   ['?questions=gil', 'questions:gil'],
   ['?questions=proof', 'progress:'],

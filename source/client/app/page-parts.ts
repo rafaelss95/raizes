@@ -29,6 +29,14 @@ const glossaryWords: LazyPart = {
   },
   windowName: null,
 };
+const levelNote: LazyPart = {
+  actions: ['explainLevels'],
+  load: async (): Promise<StartPart> => {
+    const { startLevelNote } = await import('#source/client/levels/level-note');
+    return startLevelNote;
+  },
+  windowName: null,
+};
 const notifications: LazyPart = {
   actions: ['seeNews', 'showNews', 'toggleNotifications'],
   load: async (): Promise<StartPart> => {
@@ -158,14 +166,6 @@ const windowParts = [
       return startStories;
     },
     windowName: WindowName.STORIES,
-  },
-  {
-    actions: ['openLevels'],
-    load: async (): Promise<StartPart> => {
-      const { startLevels } = await import('#source/client/levels/levels-window');
-      return startLevels;
-    },
-    windowName: WindowName.LEVELS,
   },
   {
     actions: ['openProgress'],
@@ -365,6 +365,7 @@ export const pageParts = [
   notifications,
   doubts,
   glossaryWords,
+  levelNote,
   searchDocuments,
   contextMenu,
   map,
