@@ -15,7 +15,7 @@ export const failuresTexts = {
   copy: 'Copiar para o agente',
   copyFailed: 'Não deu para copiar. Abra os detalhes e copie o texto.',
   details: 'Detalhes para corrigir',
-  empty: 'Nenhum erro por aqui.',
+  empty: 'Nenhum erro por aqui',
   emptyHint: 'Se algo quebrar no dispositivo de alguém, aparece aqui e no sino.',
   note: 'Quem estava usando não fica guardado. Cada erro some um mês depois da última vez.',
   remove: 'Já corrigi',

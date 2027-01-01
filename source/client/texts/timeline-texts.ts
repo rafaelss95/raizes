@@ -1,4 +1,4 @@
-import { monthNameOf } from '#source/client/texts/birthdays-texts';
+import { monthDayText, monthNameOf } from '#source/client/texts/birthdays-texts';
 
 export const documentTitlePatterns = { baptism: /^Batismo/u, marriage: /^Casamento/u };
 export const timelineCopy = {
@@ -28,7 +28,7 @@ export function factDateText(day: number, month: number): string {
   const monthName = monthNameOf(month);
   return day === 0
     ? `${monthName.charAt(0).toUpperCase()}${monthName.slice(1)}`
-    : `${day === 1 ? `${day}º` : String(day)} de ${monthName}`;
+    : monthDayText(day, month);
 }
 
 export function withoutYearText(peopleCount: number): string {

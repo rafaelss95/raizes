@@ -6,6 +6,7 @@ const knownStates: ReadonlySet<string> = new Set(stateNames.values());
 export const placeCopy = {
   cityUnknown: 'cidade não identificada',
   endPattern: '(?=[,:;]|$)(?:, onde foi batizad[ao])?',
+  islandOf: 'Ilha da ',
   probable: 'provável',
   startPattern:
     '(?:(?:^|, |; )(?:em |hoje |natural d[aeo] (?:Estado d[aeo] )?|sepultad[ao] em )?|(?<=Igreja Paroquial) de )',

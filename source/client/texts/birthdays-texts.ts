@@ -14,16 +14,17 @@ export const monthNames = [
   'novembro',
   'dezembro',
 ] as const;
+const FIRST_DAY = '1º';
 const TOLD_BIRTHDAY_PATTERN =
   /^Aniversário: (?<date>\d{2}\/\d{2}(?:\/\d{4})?)(?: \(ano não informado\))?\.$/u;
 export const birthdaysCopy = {
   add: 'Adicionar',
   cancel: 'Cancelar',
   changeName: 'Trocar nome',
-  connectionFailure: 'Sem conexão. Tente novamente.',
+  connectionFailure: 'Sem conexão. Tente de novo.',
   correct: 'Corrigir',
   dayLabel: 'Dia',
-  failure: 'Não foi possível enviar agora. Tente novamente em instantes.',
+  failure: 'Não foi possível enviar agora. Tente de novo em instantes.',
   futureDate: 'Essa data ainda não chegou.',
   monthLabel: 'Mês',
   otherSender: 'Digite seu nome',
@@ -59,6 +60,10 @@ export function missingDayText(day: number, month: number, year: string): string
   return `${capitalized(monthNameOf(month))}${year.length === 0 ? '' : ` de ${year}`} não tem dia ${day}.`;
 }
 
+export function monthDayText(day: number, month: number): string {
+  return `${day === 1 ? FIRST_DAY : String(day)} de ${monthNameOf(month)}`;
+}
+
 export function monthNameOf(month: number): string {
   return monthNames[month - 1] ?? '';
 }
@@ -80,12 +85,12 @@ export function todayCountText(birthdayCount: number): string {
 }
 
 export function todayTitleText(day: number, month: number): string {
-  return `Hoje, ${day} de ${monthNameOf(month)}`;
+  return `Hoje, ${monthDayText(day, month)}`;
 }
 
 export function toldDateText({ day, month, year }: ToldDate): string {
   const yearText = year == null ? '' : ` de ${year}`;
-  return `${day} de ${monthNameOf(month)}${yearText}. Aguardando revisão`;
+  return `${monthDayText(day, month)}${yearText}. Aguardando revisão`;
 }
 
 export function turningAgeText(age: number): string {

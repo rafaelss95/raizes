@@ -6,9 +6,9 @@ const WEEK_IN_DAYS = 7;
 export const journalTexts = {
   contact: 'Contato',
   cost: 'Custo',
-  emptyInquiries: 'Nenhum pedido feito.',
+  emptyInquiries: 'Nenhum pedido feito',
   emptyInquiriesHint: 'Pedidos a arquivos e cartórios aparecem aqui, com a resposta de cada um.',
-  emptyJournal: 'O diário ainda está em branco.',
+  emptyJournal: 'O diário ainda está em branco',
   emptyJournalHint: 'Cada busca feita aparece aqui, também quando não acha nada.',
   events: 'O que aconteceu',
   expected: 'O que se espera',

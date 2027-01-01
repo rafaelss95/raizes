@@ -7,7 +7,8 @@ import { accessProfileOrNull } from '#source/infrastructure/access-profile';
 import { switchNames } from '#source/infrastructure/profile-permissions';
 
 export const accessLogTexts = {
-  empty: 'Nenhuma mudança ainda. A partir de agora, cada uma fica registrada aqui.',
+  empty: 'Nenhuma mudança ainda',
+  emptyHint: 'Cada mudança de acesso ou de perfil fica registrada aqui.',
   title: 'Registro',
 };
 export function accessChangeText(

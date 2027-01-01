@@ -1,10 +1,9 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
 import type { Kinship } from '#source/client/texts/kinship-words';
-import { monthNameOf } from '#source/client/texts/birthdays-texts';
+import { monthDayText } from '#source/client/texts/birthdays-texts';
 import { capitalized } from '#source/client/texts/joined-text';
 import { coupleKinship, kinshipInSentence } from '#source/client/texts/kinship-words';
 
-const FIRST_DAY = '1º';
 export const dateDetailsTexts = {
   age: 'Idade',
   document: 'Documento',
@@ -42,8 +41,7 @@ export function factSentenceText(subject: string, verb: string, date: string): s
 }
 
 export function fullDateText(day: number, month: number, year: number | null): string {
-  const dayText = day === 1 ? FIRST_DAY : String(day);
-  return `${dayText} de ${monthNameOf(month)}${year == null ? '' : ` de ${year}`}`;
+  return `${monthDayText(day, month)}${year == null ? '' : ` de ${year}`}`;
 }
 
 export function happenedText(date: string, place: string): string {

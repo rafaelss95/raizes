@@ -7,7 +7,9 @@ export function listenToFormWindow({ closeWithQuestion, form, submit }: FormWind
   const windowElement = elementOf(`${form}-modal`, HTMLElement);
   elementOf(`${form}-cancel`, HTMLElement).addEventListener('click', closeWithQuestion);
   windowElement.addEventListener('click', (event) => {
-    if (event.target === windowElement) {
+    const isCloseButton =
+      event.target instanceof Element && event.target.closest('[data-dismiss]') != null;
+    if (event.target === windowElement || isCloseButton) {
       closeWithQuestion();
     }
   });

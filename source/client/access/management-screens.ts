@@ -30,6 +30,7 @@ import { accessProfileTexts } from '#source/client/texts/access-role-texts';
 import { accessTexts } from '#source/client/texts/access-texts';
 import { fullMomentText } from '#source/client/texts/moment-texts';
 import { profileTexts } from '#source/client/texts/profile-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 import { AccessAction } from '#source/infrastructure/access-log';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import {
@@ -180,7 +181,11 @@ function logHtml(
     return `<li class="access-item access-change"><span class="access-name">${escapedHtml(title)}</span><span>${escapedHtml(text)}</span><span class="access-detail">${escapedHtml(moment)}</span></li>`;
   });
   return rows.length === 0
-    ? `<p class="access-note">${accessLogTexts.empty}</p>`
+    ? emptyListHtml({
+        drawing: EmptyDrawing.LEAF,
+        hint: accessLogTexts.emptyHint,
+        title: accessLogTexts.empty,
+      })
     : `<ul class="access-list">${rows.join('')}</ul>`;
 }
 

@@ -31,7 +31,7 @@ export const printTexts = {
     `${isEveryoneFemale ? 'Filhas' : 'Filhos'} de ${firstName}`,
   closeView: 'Ver de perto',
   drawing: 'Desenhando a árvore…',
-  failure: 'Não deu para desenhar a árvore agora. Tente novamente.',
+  failure: 'Não deu para desenhar a árvore agora. Tente de novo.',
   fileTitle: (model: PrintModel, firstName: string): string =>
     `Raízes: ${models[model].name}, ${firstName}`,
   peerGeneration: (firstName: string): string => `${firstName} e primos`,

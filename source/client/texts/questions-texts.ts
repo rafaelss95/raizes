@@ -19,7 +19,7 @@ export const questionsTexts = {
   copy: 'Copiar prompt para o agente',
   copyFailed: 'Não deu para copiar. O texto está selecionado.',
   death: 'Falecimento',
-  emptyQuestions: 'Nenhuma dúvida em aberto.',
+  emptyQuestions: 'Nenhuma dúvida em aberto',
   emptyQuestionsHint:
     'Quando faltar um pai, uma data ou um documento na árvore, a pergunta aparece aqui sozinha.',
   findHint: 'A árvore não muda na hora. O registro é conferido e entra na próxima publicação.',

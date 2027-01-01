@@ -42,7 +42,7 @@ export const accessTexts = {
   refresh: 'Atualizar',
   refreshed: 'Lista atualizada.',
   refreshing: 'Atualizando…',
-  retry: 'Tentar novamente',
+  retry: 'Tentar de novo',
   saving: 'Salvando…',
   session: 'Sessão',
   term: 'Prazo do convite',
