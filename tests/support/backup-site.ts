@@ -1,6 +1,7 @@
 import type { MemoryBucket } from '#tests/support/memory-bucket';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { metadataOf } from '#source/infrastructure/backups/store-copy';
+import { KeyPrefix } from '#source/infrastructure/wire-format';
 import { memoryBucket } from '#tests/support/memory-bucket';
 import { memoryStore } from '#tests/support/memory-store';
 
@@ -26,12 +27,17 @@ export async function backupSite(): Promise<BackupSite> {
 
 export async function storedContents(store: MemoryStore): Promise<ReadonlyMap<string, unknown>> {
   const contents = new Map<string, unknown>();
-  for (const key of [...store.entries.keys()].toSorted()) {
+  const keys = [...store.entries.keys()].filter((key) => !isKeptByList(key));
+  for (const key of keys.toSorted()) {
     const { metadata, value } = await store.getWithMetadata(key, 'stream');
     const bytes = await new Response(value).arrayBuffer();
     contents.set(key, { bytes: [...new Uint8Array(bytes)], metadata: metadataOf(metadata) });
   }
   return contents;
+}
+
+function isKeptByList(key: string): boolean {
+  return key.startsWith(KeyPrefix.KEY_CHANGE) || key.startsWith(KeyPrefix.KEY_SUMMARY);
 }
 
 type BackupSite = { bucket: MemoryBucket; store: BackupStore };

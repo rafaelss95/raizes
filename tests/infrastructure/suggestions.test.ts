@@ -260,7 +260,9 @@ test('answers not found for a suggestion that does not exist', async () => {
 });
 
 function changedKeys(store: MemoryStore): ReadonlyArray<string> {
-  return [...store.entries.keys()].filter((key) => !/^(?:acesso|rl):/u.test(key));
+  return [...store.entries.keys()].filter(
+    (key) => !/^(?:acesso|key-change|key-summary|rl):/u.test(key),
+  );
 }
 
 async function reviewedStatuses(

@@ -16,6 +16,8 @@ export enum KeyPrefix {
   EMAIL_NEWS_CHOICE = 'email-news-choice:',
   EMAIL_NEWS_TOLD = 'email-news-told:',
   GUEST_FAMILY = 'guest-family:',
+  KEY_CHANGE = 'key-change:',
+  KEY_SUMMARY = 'key-summary:',
   NOTIFICATION_MARK = 'notification-mark:',
   PERSON_PHOTO = 'person-photo:',
   RATE = 'rl:',

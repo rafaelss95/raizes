@@ -169,7 +169,18 @@ Workers KV has no transactions, and the last write to a key wins. So two people 
 
 Marking all as read is also a new key, with everything read until that moment, and it deletes the older keys it replaces. The page counts the moment of each choice by the clock of the server. This keeps every change without a Durable Object or a database.
 
-The page asks for news when it opens, when the visitor opens the bell or comes back to the page after a minute, and every five minutes. A change takes up to about a minute to reach every location.
+The page asks for news when it opens, when the visitor opens the bell or comes back to the page after a minute, and every 15 minutes while it is on the screen. A change takes up to about a minute to reach every location.
+
+### Lists of keys
+
+The Workers Free plan allows 1,000 lists of keys in a day for the whole account, and 100,000 reads. So `source/infrastructure/key-summaries.ts` sits between the Worker and Workers KV, and answers most lists with two reads:
+
+- `key-summary:<prefix>` keeps the names and the metadata of the keys of one prefix. It only repeats what a list gives, so losing it loses nothing.
+- `key-change:<prefix>` holds a random value and a moment. The Worker writes it before it writes or deletes a key of that prefix, at most once a minute in each instance.
+
+A summary counts only while it names the current value of `key-change:`. When two people write at once, each record is still its own key, and whichever value stays there is a new one, so the next request lists the keys again. A list made less than five minutes after a change is used once and not kept, because a key may still be on its way. Every summary is made again after six hours, in case a key was changed outside the Worker, such as in the Cloudflare dashboard.
+
+The code keeps calling `delete`, `list`, and `put` as before. A prefix that the page asks for often goes in `sharedPrefixes`, or in `personalPrefixes` when an e-mail follows it. `calendar-link:` stays out, because taking an access away must find every link at that moment. The Cache API does not work on a `workers.dev` address, so the Worker does not use it.
 
 ## Tree changes
 
@@ -260,7 +271,7 @@ What each person was told is one key, `email-news-told:<email>`, written after t
 
 What people do in the site lives only in Workers KV. Each day the Worker copies it to the private R2 bucket bound as `BACKUPS`. The family file, the documents, and their pictures are not in it, because this repository keeps them.
 
-- The cron trigger runs at 6:00, 9:00, and 12:00 UTC. The first run makes the backup of the day, and the others only try again when it is missing. One expression with three hours counts as one cron trigger, and the free plan has few of them for the whole account.
+- The cron trigger runs at 6:00, 9:00, and 12:00 UTC. The first run makes the backup of the day, and the others only try again when it is missing. One expression with three hours counts as one cron trigger, and the free plan has few of them for the whole account. A backup lists Workers KV once for each 1,000 keys and reads each text once. A run that finds the backup of the day only looks at the bucket.
 - `copies/<day>.json` holds the keys, the texts, and the metadata. Photos and attachments go to `files/<month>/`, once in each month, so a month never depends on another one. A backup is written only after all of its files, so an incomplete one never appears in the list.
 - A run copies up to 200 new files and a restore makes up to 250 changes, because the free plan allows 1,000 operations in one run. The next run, or the next press, continues from there.
 - `KEPT_MONTH_COUNT` says how many months before the current one stay. Something deleted in the site stays in the backups until then.
@@ -290,7 +301,7 @@ It has no name, e-mail, typed text, or address of the page. The Worker checks ea
 
 Equal failures are one key, `site-failure:<digest>`, with a count, the first time, and the last time. The key goes away 30 days after the last time, or when the owner says it is fixed. If it comes back after that, the bell tells about it again. Workers KV has no transactions, so two reports at the same instant may count as one.
 
-The Workers Free plan allows 1,000 writes in a day, and each report uses two. So the Worker takes at most 10 reports a day from one network address, 20 from itself, and 80 in all, and refuses a report over 2 kB. `site-failure-limit:<day>` keeps those counts for two days, under a digest that changes every day. A page sends each failure once, and at most five. The Worker stores a repeated failure of its own once every ten minutes in each instance.
+The Workers Free plan allows 1,000 writes in a day, and each report uses up to three. So the Worker takes at most 10 reports a day from one network address, 20 from itself, and 80 in all, and refuses a report over 2 kB. `site-failure-limit:<day>` keeps those counts for two days, under a digest that changes every day. A page sends each failure once, and at most five. The Worker stores a repeated failure of its own once every ten minutes in each instance.
 
 A request that Cloudflare stops before the Worker answers, such as one over the processor limit, does not enter the list. It is in the metrics of the Worker in Cloudflare.
 
