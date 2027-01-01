@@ -18,7 +18,7 @@
 }
 
 .people-modal {
-  --window-body-top: var(--space-8);
+  --window-body-top: 0rem;
 }
 
 .people-modal .window-body {

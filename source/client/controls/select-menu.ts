@@ -5,8 +5,9 @@ import { floatPopup, isInFloatedPopup, returnPopup } from '#source/client/contro
 import { hideHelpTooltip } from '#source/client/controls/help-tooltips';
 import { closeOpenMultiselect } from '#source/client/controls/multiselect';
 import { selectElements } from '#source/client/controls/select-elements';
-import { optionRows } from '#source/client/controls/select-options';
+import { optionList } from '#source/client/controls/select-options';
 import { isMotionReduced, isPhone } from '#source/client/page/dom';
+import { GrowingList } from '#source/client/windows/growing-list';
 
 const CLOSE_DELAY_IN_MILLISECONDS = 190;
 const HALF = 0.5;
@@ -18,6 +19,7 @@ const startKeys = new Set(['ArrowDown', 'ArrowUp', 'Enter']);
 class SelectMenu {
   readonly #closing = new Countdown();
   readonly #elements: SelectElements;
+  readonly #growing = new GrowingList(() => this.#elements.list);
   readonly #select: HTMLSelectElement;
   #activeIndex = -1;
 
@@ -108,6 +110,12 @@ class SelectMenu {
     }
   }
 
+  #drawToSelected(): void {
+    if (this.#select.value.length > 0 && this.#selected() == null) {
+      this.#growing.drawEverything();
+    }
+  }
+
   #isOpen(): boolean {
     const { popup } = this.#elements;
     return !isHidden(popup) && popup.classList.contains('open');
@@ -182,6 +190,7 @@ class SelectMenu {
       popup.classList.add('right');
     }
     requestAnimationFrame(() => popup.classList.add('open'));
+    this.#drawToSelected();
     this.#scrollToSelected();
     if (search != null && !isPhone()) {
       setTimeout(() => search.focus(), SEARCH_FOCUS_DELAY_IN_MILLISECONDS);
@@ -205,16 +214,20 @@ class SelectMenu {
 
   #scrollToSelected(): void {
     const { list } = this.#elements;
-    const selected = list.querySelector<HTMLElement>('.select-option[aria-selected="true"]');
+    const selected = this.#selected();
     if (selected != null) {
       const freeHeight = list.clientHeight - selected.offsetHeight;
       list.scrollTop = Math.max(0, selected.offsetTop - freeHeight * HALF);
     }
   }
 
+  #selected(): HTMLElement | null {
+    return this.#elements.list.querySelector<HTMLElement>('.select-option[aria-selected="true"]');
+  }
+
   #showOptions(): void {
-    const { list, search } = this.#elements;
-    list.replaceChildren(...optionRows(this.#select, search?.value ?? ''));
+    const { search } = this.#elements;
+    this.#growing.draw(optionList(this.#select, search?.value ?? ''));
     this.#activeIndex = -1;
   }
 }

@@ -1,10 +1,11 @@
 import type { UpcomingBirthday } from '#source/client/birthdays/upcoming-birthdays';
 import type { DateRow } from '#source/client/family-dates/date-rows';
 import type { DateFilter, FamilyDates, Memory } from '#source/client/family-dates/family-dates';
-import { withoutBirthdayHtml } from '#source/client/birthdays/birthday-rows';
+import type { ListSection } from '#source/client/windows/growing-list';
+import { withoutBirthday } from '#source/client/birthdays/birthday-rows';
 import {
   dateRows,
-  monthsHtml,
+  monthList,
   openedDateHtml,
   trustHtml,
 } from '#source/client/family-dates/date-rows';
@@ -33,6 +34,7 @@ import {
   upcomingDayText,
 } from '#source/client/texts/dates-texts';
 import { emptyListHtml, EmptyDrawing } from '#source/client/windows/empty-list';
+import { plainSection } from '#source/client/windows/growing-list';
 
 const LINE_BREAK = '\n';
 const groupOrder = [DateGroup.ALL, DateGroup.BIRTHDAYS, DateGroup.ANCESTORS];
@@ -45,7 +47,7 @@ export function dateGroupsHtml(chosen: DateGroup): string {
   return `<div class="suggestion-tabs" role="group" aria-label="${datesCopy.groupsLabel}">${groups.join('')}</div>`;
 }
 
-export function datesHtml(now: Date, filter: DateFilter): string {
+export function dateList(now: Date, filter: DateFilter): ReadonlyArray<ListSection> {
   const dates = datesOf(now, filter);
   const rows = dateRows(dates, now);
   const later = rows.filter((row) => !isOfToday(row));
@@ -53,10 +55,10 @@ export function datesHtml(now: Date, filter: DateFilter): string {
   const [next = null, ...afterNext] = later;
   const hasBirthdays = filter.group !== DateGroup.ANCESTORS;
   return [
-    isQuiet ? quietTodayHtml(now, filter, next) : todayHtml(now, dates),
-    monthsHtml(isQuiet ? afterNext : later, now),
-    hasBirthdays ? withoutBirthdayHtml() : null,
-  ].join('');
+    plainSection(isQuiet ? quietTodayHtml(now, filter, next) : todayHtml(now, dates)),
+    monthList(isQuiet ? afterNext : later, now),
+    hasBirthdays ? withoutBirthday() : [],
+  ].flat();
 }
 
 function cardHtml({ detail, key, lead, personId, title, trust }: MemoryCard): string {

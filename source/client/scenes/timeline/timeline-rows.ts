@@ -1,5 +1,6 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
 import type { Fact } from '#source/client/scenes/timeline/timeline-facts';
+import type { ListSection } from '#source/client/windows/growing-list';
 import { isViewer } from '#source/client/app/viewer';
 import { familySide } from '#source/client/family/family-side';
 import { family } from '#source/client/family/family-store';
@@ -19,20 +20,26 @@ import {
   withoutYearText,
   yearsLaterText,
 } from '#source/client/texts/timeline-texts';
+import { plainSection } from '#source/client/windows/growing-list';
 
 const LONG_SILENCE_IN_YEARS = 8;
 const NOW_GAP_IN_PIXELS = 44;
 export const NOW = 'now';
 
-export function timelineHtml(): string {
+export function timelineList(): ReadonlyArray<ListSection> {
   const facts = collectFacts();
   const years = [...groupedBy(facts, ({ year }) => year)];
   const allYears = years.map(([year]) => year);
   const datedPeople = new Set(facts.flatMap(({ people }) => people));
-  const rows = years.map(([year, factsOfYear], index) =>
-    yearHtml(year, factsOfYear, allYears[index - 1] ?? null),
+  const rows = years.map(
+    ([year, factsOfYear], index) =>
+      (): string =>
+        yearHtml(year, factsOfYear, allYears[index - 1] ?? null),
   );
-  return `${rows.join('')}${nowHtml(family().people.length - datedPeople.size)}`;
+  return [
+    rows.map((row) => ({ closing: '', opening: '', rows: [row] })),
+    plainSection(nowHtml(family().people.length - datedPeople.size)),
+  ].flat();
 }
 
 function detailHtml(fact: Fact): string {

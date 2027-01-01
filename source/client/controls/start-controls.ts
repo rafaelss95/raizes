@@ -2,7 +2,6 @@ import { watchSession } from '#source/client/app/api-client';
 import { startFileLinks } from '#source/client/app/file-links';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { openAppearance, startAppearance } from '#source/client/controls/appearance-window';
 import { startDrawerSpace } from '#source/client/controls/drawer-space';
 import { startFilterSelects, syncFilterSelects } from '#source/client/controls/filter-selects';
 import { updateFiltersBadge } from '#source/client/controls/filters-badge';
@@ -27,9 +26,11 @@ import {
   startSelects,
   syncSelects,
 } from '#source/client/controls/select-menu';
+import { startTheme } from '#source/client/controls/theme';
 import { startHeaderSize, startTopSearch } from '#source/client/controls/top-search';
 import { startTreeGestures, startViewResize } from '#source/client/controls/tree-gestures';
 import { elementOf } from '#source/client/page/dom';
+import { measureTextScale } from '#source/client/page/text-scale';
 import { startDiscardConfirmation } from '#source/client/windows/discard-confirmation';
 import { startFitWindows } from '#source/client/windows/fit-windows';
 import { startScrollBlocking } from '#source/client/windows/scroll-blocking';
@@ -45,7 +46,6 @@ export function startControls(): void {
 function registerControlActions(): void {
   registerPageActions({
     closeSelects,
-    openAppearance,
     showHint,
     showNotice,
     showToast,
@@ -56,7 +56,9 @@ function registerControlActions(): void {
 
 function startFilters(): void {
   startFilterFields();
-  startAppearance();
+  startTheme();
+  measureTextScale();
+  addEventListener('resize', measureTextScale);
   startViewResize();
   startFilterSelects();
   startHelpTooltips();

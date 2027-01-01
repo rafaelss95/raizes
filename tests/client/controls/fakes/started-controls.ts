@@ -7,6 +7,7 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { loadStartPerson } from '#source/client/app/start-person';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { startArchive } from '#source/client/archive/archive-window';
+import { startAppearance } from '#source/client/controls/appearance-window';
 import { startControls } from '#source/client/controls/start-controls';
 import { startTraitFields } from '#source/client/controls/trait-fields';
 import { setFamily } from '#source/client/family/family-store';
@@ -64,6 +65,7 @@ export function startSampleControls({
   const actions = stubbedActions();
   registerPageActions(actions);
   startControls();
+  startAppearance();
   startArchive();
   startHypothesisForm();
   startStartPicker();

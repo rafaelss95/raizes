@@ -7,8 +7,6 @@ import { TextSize } from '#source/client/page/text-size';
 const DEFAULT_SIZE: string = TextSize.NORMAL;
 
 export function startTextSizeChoice(): void {
-  measureTextScale();
-  addEventListener('resize', measureTextScale);
   for (const size of Object.values(TextSize)) {
     sizeButton(size).addEventListener('click', () => chooseSize(size));
   }

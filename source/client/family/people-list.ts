@@ -18,8 +18,11 @@ export function comparePeople(one: Person, other: Person): number {
 }
 
 export function isPersonMatch(id: string, searchText: string): boolean {
-  const { name, searchNames = [] } = personOf(id);
   const query = normalizedText(searchText.trim());
+  if (query.length === 0) {
+    return true;
+  }
+  const { name, searchNames = [] } = personOf(id);
   const role = roleInList(id);
   return [name, searchNames]
     .flat()

@@ -1,6 +1,6 @@
-import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
+import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
-import { cssVariable, elementOf } from '#source/client/page/dom';
+import { cssVariable } from '#source/client/page/dom';
 import { isFanView } from '#source/client/views/shown-view';
 
 enum Theme {
@@ -8,7 +8,7 @@ enum Theme {
   LIGHT = 'light',
 }
 
-enum ThemeChoice {
+export enum ThemeChoice {
   DARK = 'dark',
   DEVICE = 'device',
   LIGHT = 'light',
@@ -24,13 +24,7 @@ const chosenThemes = {
 
 export function startTheme(): void {
   showTheme(chosenThemes[currentChoice()]());
-  markChoice();
-  for (const choice of Object.values(ThemeChoice)) {
-    choiceButton(choice).addEventListener('click', () => chooseTheme(choice));
-  }
-  matchMedia(DARK_QUERY).addEventListener('change', () =>
-    changeTheme(chosenThemes[currentChoice()]()),
-  );
+  matchMedia(DARK_QUERY).addEventListener('change', followChoice);
 }
 
 function changeTheme(theme: Theme): void {
@@ -44,17 +38,7 @@ function changeTheme(theme: Theme): void {
   }
 }
 
-function choiceButton(choice: ThemeChoice): HTMLElement {
-  return elementOf(`theme-${choice}`, HTMLElement);
-}
-
-function chooseTheme(choice: ThemeChoice): void {
-  storeText(StorageKey.THEME, choice);
-  markChoice();
-  changeTheme(chosenThemes[choice]());
-}
-
-function currentChoice(): ThemeChoice {
+export function currentChoice(): ThemeChoice {
   const stored = storedText(StorageKey.THEME) ?? '';
   return (
     Object.values(ThemeChoice).find((choice) => [stored].includes(choice)) ?? ThemeChoice.DEVICE
@@ -65,11 +49,8 @@ function deviceTheme(): Theme {
   return matchMedia(DARK_QUERY).matches ? Theme.DARK : Theme.LIGHT;
 }
 
-function markChoice(): void {
-  const chosen = currentChoice();
-  for (const choice of Object.values(ThemeChoice)) {
-    choiceButton(choice).setAttribute('aria-pressed', String(choice === chosen));
-  }
+export function followChoice(): void {
+  changeTheme(chosenThemes[currentChoice()]());
 }
 
 function pauseTransitions(): void {

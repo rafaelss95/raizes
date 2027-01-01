@@ -2,7 +2,6 @@ import { pageAction } from '#source/client/app/page-actions';
 import { Countdown } from '#source/client/controls/countdown';
 import { closestElement, isHidden, isInside } from '#source/client/controls/elements';
 import { floatPopup, returnPopup } from '#source/client/controls/floating-popup';
-import { normalizedText } from '#source/client/family/names';
 import { elementOf } from '#source/client/page/dom';
 import { MissingElementError } from '#source/errors/missing-element-error';
 
@@ -13,10 +12,12 @@ export class Multiselect {
   readonly #choices: Choices;
   readonly #closing = new Countdown();
   #elements: MultiselectElements | null = null;
+  readonly #drawFound: DrawFound | null;
   readonly #name: string;
 
-  constructor(name: string, choices: Choices) {
+  constructor(name: string, choices: Choices, drawFound: DrawFound | null = null) {
     this.#choices = choices;
+    this.#drawFound = drawFound;
     this.#name = name;
   }
 
@@ -78,14 +79,14 @@ export class Multiselect {
   sync(): void {
     elementOf(`${this.#name}-text`, HTMLElement).textContent = this.#choices.text();
     const chosen = new Set(this.#choices.chosen());
-    for (const option of this.#allOptions()) {
+    for (const option of this.#options()) {
       const isChosen = chosen.has(option.dataset.option ?? '');
       option.setAttribute('aria-selected', String(isChosen));
       option.dataset.sole = String(isChosen && chosen.size === 1);
     }
   }
 
-  #allOptions(): ReadonlyArray<HTMLElement> {
+  #options(): ReadonlyArray<HTMLElement> {
     return [...this.#list().querySelectorAll<HTMLElement>('.multiselect-option')];
   }
 
@@ -147,10 +148,6 @@ export class Multiselect {
     button.setAttribute('aria-expanded', 'true');
   }
 
-  #options(): ReadonlyArray<HTMLElement> {
-    return this.#allOptions().filter((option) => !isHidden(option));
-  }
-
   #search(): HTMLInputElement | null {
     return this.#list().querySelector<HTMLInputElement>('.select-search');
   }
@@ -163,12 +160,7 @@ export class Multiselect {
   }
 
   #showFound(): void {
-    const wanted = normalizedText(this.#search()?.value.trim() ?? '');
-    for (const option of this.#allOptions()) {
-      option.hidden = !normalizedText(option.dataset.text ?? '').includes(wanted);
-    }
-    const empty = this.#list().querySelector<HTMLElement>('.select-empty');
-    empty?.toggleAttribute('hidden', this.#options().length > 0);
+    this.#drawFound?.(this.#search()?.value.trim() ?? '');
   }
 
   #toggle(option: HTMLElement | null): void {
@@ -222,6 +214,8 @@ export type Choices = {
   chosen: () => ReadonlyArray<string>;
   text: () => string;
 };
+
+type DrawFound = (searchText: string) => void;
 
 type MultiselectElements = { button: HTMLButtonElement; list: HTMLElement };
 

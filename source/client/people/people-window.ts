@@ -10,13 +10,15 @@ import {
   filterValue,
   peopleMatching,
 } from '#source/client/people/people-filter';
-import { peopleListHtml } from '#source/client/people/people-markup';
+import { peopleList } from '#source/client/people/people-markup';
 import { kinshipSheet, peopleSheet } from '#source/client/people/people-sheets';
 import { listenToPhotoFile } from '#source/client/photos/photo-file';
 import { peopleCountText } from '#source/client/texts/people-texts';
+import { GrowingList } from '#source/client/windows/growing-list';
 import { closeSheet, showSheet, startSheet, takePlaceOf } from '#source/client/windows/sheet';
 
 const shown: ShownPeople = { filter: everyone };
+const list = new GrowingList(() => elementOf('people-body', HTMLElement));
 const panel = new FilterPanel('people-filters', () =>
   peopleFields(
     () => shown.filter,
@@ -91,12 +93,11 @@ function showFilter(filter: PeopleFilter): void {
 }
 
 function showPeople(): void {
-  const body = elementOf('people-body', HTMLElement);
   const searchText = searchField().value.trim();
   const isWhole = !hasFilter(shown.filter) && searchText.length === 0;
   const people = peopleMatching(shown.filter, searchText);
-  body.innerHTML = peopleListHtml(people, isWhole);
-  body.scrollTop = 0;
+  list.draw(peopleList(people, isWhole));
+  elementOf('people-body', HTMLElement).scrollTop = 0;
   elementOf('people-count', HTMLElement).textContent = peopleCountText(people.length);
   elementOf('people-clear', HTMLElement).hidden = isWhole;
 }

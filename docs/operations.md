@@ -110,6 +110,14 @@ The time limits are loose because the machines of CI vary, so the count of page 
 
 A limit goes up only on purpose, with the reason in the pull request.
 
+### Long lists
+
+A list that grows with the family draws one page of rows and adds the next one as its end comes near. `source/client/windows/growing-list.ts` does it, and each window gives it the sections of the list with a function for each row, so a row costs nothing until it is drawn. A search or a filter looks at the data, never at the rows on the screen.
+
+The archive, the people, the questions, the stories, the discoveries, the dates, the timeline, the search at the top, and the lists of names use it. A new list with a row for each person or document uses it too.
+
+A title that stays at the top while its section scrolls has the class `question-section-title`, which gives it a colored band over the whole width.
+
 ## Worker
 
 The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangler.json` names its entry, `source/infrastructure/worker.ts`, the `dist` folder, and the Workers KV namespace bound as `SUGESTOES`.

@@ -1,4 +1,5 @@
 import type { KinshipPath, PathPoint } from '#source/client/kinship-window/kinship-path';
+import type { ListSection } from '#source/client/windows/growing-list';
 import { isViewer } from '#source/client/app/viewer';
 import { family, personOf } from '#source/client/family/family-store';
 import { monogramHtml } from '#source/client/family/monogram';
@@ -12,6 +13,7 @@ import { pathKinship } from '#source/client/kinship-window/path-kinship';
 import { escapedHtml } from '#source/client/page/dom';
 import { inRem } from '#source/client/page/text-scale';
 import { kinshipWindowCopy } from '#source/client/texts/kinship-window-texts';
+import { plainSection } from '#source/client/windows/growing-list';
 
 const FIGURE_TOP = 28;
 const HALF = 0.5;
@@ -22,21 +24,26 @@ export enum Slot {
   SECOND = 'second',
 }
 
-export function peopleHtml(
+export function peopleToPick(
   search: string,
   hiddenId: string | null,
   chosenId: string | null,
-): string {
+): ReadonlyArray<ListSection> {
   const rows = family()
     .people.toSorted(comparePeople)
     .flatMap(({ id }) =>
       id !== hiddenId && isPersonMatch(id, search)
         ? [
-            `<button class="person-option" type="button" data-person="${id}"${id === chosenId ? ' aria-current="true"' : ''}>${personRowHtml(id)}</button>`,
+            (): string =>
+              `<button class="person-option" type="button" data-person="${id}"${id === chosenId ? ' aria-current="true"' : ''}>${personRowHtml(id)}</button>`,
           ]
         : [],
     );
-  return rows.length === 0 ? `<p>${kinshipWindowCopy.nobodyFound}</p>` : rows.join('');
+  return [
+    rows.length === 0
+      ? plainSection(`<p>${kinshipWindowCopy.nobodyFound}</p>`)
+      : { closing: '</div>', opening: '<div class="person-rows" data-rows>', rows },
+  ];
 }
 
 export function resultHtml(firstId: string, secondId: string, path: KinshipPath): string {
@@ -49,9 +56,9 @@ export function resultHtml(firstId: string, secondId: string, path: KinshipPath)
   return `<div class="result" data-part="result" aria-live="polite"><p class="sentence" data-part="sentence">${sentence}.</p>${explanation}${pathHtml(path)}${pairProofHtml(firstId, secondId, path)}<button class="button" type="button" data-element="copy-kinship">${kinshipWindowCopy.copyText}</button></div>`;
 }
 
-export function searchHtml(people: string): string {
+export function searchHtml(): string {
   const { search } = kinshipWindowCopy;
-  return `<input class="kinship-search" data-element="kinship-search" type="search" placeholder="${search}" aria-label="${search}" autocomplete="off"><div class="person-list">${people}</div>`;
+  return `<input class="kinship-search" data-element="kinship-search" type="search" placeholder="${search}" aria-label="${search}" autocomplete="off"><div class="person-list" data-element="kinship-people"></div>`;
 }
 
 export function slotHtml(slot: Slot, id: string | null, isOpen: boolean): string {

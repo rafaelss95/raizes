@@ -1,4 +1,5 @@
 import type { StoryPart } from '#source/client/stories/branch-story';
+import type { ListSection } from '#source/client/windows/growing-list';
 import { personAddress } from '#source/client/app/page-address';
 import { family } from '#source/client/family/family-store';
 import { escapedHtml } from '#source/client/page/dom';
@@ -31,10 +32,8 @@ export function storiesTabsHtml(chosen: StoriesTab): string {
   return `<div aria-label="${tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>`;
 }
 
-export function storyHtml(branchId: string): string {
-  return branchStory(branchId)
-    .map((part) => partHtml(part))
-    .join('');
+export function storyList(branchId: string): ReadonlyArray<ListSection> {
+  return branchStory(branchId).map((part) => partSection(part));
 }
 
 function linkedHtml(text: string): string {
@@ -48,13 +47,21 @@ function linkedHtml(text: string): string {
   });
 }
 
-function partHtml({ paragraphs, route, summary, title, warnings }: StoryPart): string {
-  const htmlParts = [
+function partSection({ paragraphs, route, summary, title, warnings }: StoryPart): ListSection {
+  const heads = [
     title.length === 0 ? [] : `<h3 class="story-title">${escapedHtml(title)}</h3>`,
     summary.length === 0 ? [] : `<p class="story-summary story-text">${linkedHtml(summary)}</p>`,
     route.length === 0 ? [] : `<p class="story-route story-text">${escapedHtml(route)}</p>`,
     warnings.map((warning) => `<p class="story-text story-warning">${linkedHtml(warning)}</p>`),
-    paragraphs.map((paragraph) => `<p class="story-text">${linkedHtml(paragraph)}</p>`),
   ].flat();
-  return `<section class="story">${htmlParts.join('')}</section>`;
+  return {
+    closing: '</section>',
+    opening: '<section class="story" data-rows>',
+    rows: [
+      (): string => heads.join(''),
+      ...paragraphs.map(
+        (paragraph) => (): string => `<p class="story-text">${linkedHtml(paragraph)}</p>`,
+      ),
+    ],
+  };
 }

@@ -9,6 +9,7 @@ import { NOW } from '#source/client/scenes/timeline/timeline-rows';
 import { timelineTreeHtml } from '#source/client/scenes/timeline/timeline-tree';
 import { treeInks } from '#source/client/tree/tree-ink';
 
+const END_THICKNESS_IN_PIXELS = 2;
 const NARROW_AXIS = 84;
 const WIDE_PAGE = 760;
 const ROOT_STEP = 16;
@@ -26,18 +27,24 @@ const sideColors = new Map([
   ['mother', 'var(--mother-side)'],
 ]);
 
-export function drawTimeline(): void {
+export function drawTimeline(drawnShare: number): void {
+  const page = elementOf('timeline-page', HTMLElement);
+  const treeSpace = elementOf('timeline-tree', HTMLElement);
+  const { ground, treeHeight } = pageMeasures(page);
+  drawRoot(drawnShare);
+  treeSpace.innerHTML = `<svg class="timeline-tree-drawing" width="${page.clientWidth}" height="${treeHeight + 60}" aria-hidden="true">${timelineTreeHtml(page.clientWidth, ground, treeInks)}</svg>`;
+}
+
+export function drawRoot(drawnShare: number): void {
   const page = elementOf('timeline-page', HTMLElement);
   const treeSpace = elementOf('timeline-tree', HTMLElement);
   const root = timelineRoot();
   const width = page.clientWidth;
-  const isWide = width >= WIDE_PAGE;
-  const treeHeight = isWide ? 430 : 350;
-  const ground = treeHeight - 66;
+  const { ground, isWide, treeHeight } = pageMeasures(page);
   treeSpace.style.height = `${treeHeight + (isWide ? 40 : 60)}px`;
   const height = page.scrollHeight;
   const axis = isWide ? width / 2 : NARROW_AXIS * textScale();
-  const lastYear = timelineYears().querySelector('.timeline-year:last-child .year-label');
+  const lastYear = [...timelineYears().querySelectorAll('.year-label')].at(-1);
   const last = lastYear == null ? treeHeight : middleOf(lastYear, page).y;
   const points = rootPoints({ axis, ground, last, middle: width / 2, start: treeHeight + 34 });
   const facts = [...timelineYears().querySelectorAll<HTMLElement>('.fact')].map((fact) =>
@@ -45,12 +52,13 @@ export function drawTimeline(): void {
   );
   const ending = `<path d="M ${(axis + sway(last)).toFixed(1)} ${last - 9} l 6 9 l -6 9 l -6 -9 Z"/>`;
   const rootlets = facts.map(({ rootlet }) => rootlet).join('');
-  const drawing = `<path d="${ribbonPath(points, isWide ? 13 : 11, 2)}"/>${rootlets}${ending}`;
+  const thickness = isWide ? 13 : 11;
+  const endThickness = thickness + (END_THICKNESS_IN_PIXELS - thickness) * drawnShare;
+  const drawing = `<path d="${ribbonPath(points, thickness, endThickness)}"/>${rootlets}${ending}`;
   root.setAttribute('viewBox', `0 0 ${width} ${height}`);
   root.setAttribute('width', String(width));
   root.setAttribute('height', String(height));
   root.innerHTML = `<clipPath id="until-the-end"><rect width="${width}" height="0"/></clipPath><g fill="${treeInks.limb}" opacity=".2">${drawing}</g><g clip-path="url(#until-the-end)" fill="${treeInks.limb}">${drawing}</g>${facts.map(({ mark }) => mark).join('')}`;
-  treeSpace.innerHTML = `<svg class="timeline-tree-drawing" width="${width}" height="${treeHeight + 60}" aria-hidden="true">${timelineTreeHtml(width, ground, treeInks)}</svg>`;
   followTimeline();
 }
 
@@ -58,6 +66,7 @@ export function followTimeline(): void {
   const scroll = timelineScroll();
   const root = timelineRoot();
   const { clientHeight, scrollHeight, scrollTop } = scroll;
+  const year = currentYearText(scroll);
   const isAtEnd = scrollTop + clientHeight >= scrollHeight - 4;
   const visibleUntil =
     isMotionReduced() || isAtEnd ? root.clientHeight : scrollTop + clientHeight * 0.72;
@@ -65,7 +74,7 @@ export function followTimeline(): void {
   for (const mark of root.querySelectorAll<SVGElement>('.mark')) {
     mark.classList.toggle('seen-mark', numberFrom(mark.dataset.top) - 18 <= visibleUntil);
   }
-  showYear(currentYearText(scroll));
+  showYear(year);
 }
 
 export function timelineRoot(): SVGSVGElement {
@@ -121,6 +130,12 @@ function middleOf(element: Element, page: HTMLElement): Point {
   };
 }
 
+function pageMeasures({ clientWidth }: HTMLElement): PageMeasures {
+  const isWide = clientWidth >= WIDE_PAGE;
+  const treeHeight = isWide ? 430 : 350;
+  return { ground: treeHeight - 66, isWide, treeHeight };
+}
+
 function rootPoints({ axis, ground, last, middle, start }: RootLine): ReadonlyArray<Point> {
   const at = (y: number): Point => ({ x: axis + sway(y), y });
   const points = [
@@ -162,5 +177,7 @@ function sway(y: number): number {
 }
 
 type FactDrawing = { mark: string; rootlet: string };
+
+type PageMeasures = { ground: number; isWide: boolean; treeHeight: number };
 
 type RootLine = { axis: number; ground: number; last: number; middle: number; start: number };

@@ -1,17 +1,20 @@
+import type { ListSection } from '#source/client/windows/growing-list';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { closestElement } from '#source/client/controls/elements';
 import {
-  discoveriesHtml,
+  discoveryList,
   discoveryTopicsHtml,
   shownTab,
 } from '#source/client/discoveries/discoveries-markup';
 import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
-import { branchesHtml, storiesTabsHtml, storyHtml } from '#source/client/stories/stories-markup';
+import { branchesHtml, storiesTabsHtml, storyList } from '#source/client/stories/stories-markup';
 import { discoveriesValue, StoriesTab, storiesPlace } from '#source/client/stories/stories-tabs';
+import { GrowingList } from '#source/client/windows/growing-list';
 import { closeSheet, showSheet, startSheet } from '#source/client/windows/sheet';
 
+const list = new GrowingList(() => elementOf('stories-body', HTMLElement));
 const sheet = { element: 'stories-modal', name: WindowName.STORIES };
 
 export function closeStories(): void {
@@ -56,12 +59,12 @@ function showBranch(wanted: string): void {
   const chosen = branches.find(({ id }) => id === wanted) ?? branches.at(0);
   const branchId = chosen?.id ?? '';
   showSheet(sheet, wanted);
-  showContent(storiesTabsHtml(StoriesTab.BRANCHES) + branchesHtml(branchId), storyHtml(branchId));
+  showContent(storiesTabsHtml(StoriesTab.BRANCHES) + branchesHtml(branchId), storyList(branchId));
 }
 
-function showContent(tabs: string, body: string): void {
+function showContent(tabs: string, sections: ReadonlyArray<ListSection>): void {
   tabsElement().innerHTML = tabs;
-  elementOf('stories-body', HTMLElement).innerHTML = body;
+  list.draw(sections);
 }
 
 function showDiscoveries(wanted: string): void {
@@ -70,7 +73,7 @@ function showDiscoveries(wanted: string): void {
   showSheet(sheet, discoveriesValue(chosenName === wanted ? wanted : ''));
   showContent(
     storiesTabsHtml(StoriesTab.DISCOVERIES) + discoveryTopicsHtml(chosen),
-    discoveriesHtml(chosen),
+    discoveryList(chosen),
   );
 }
 

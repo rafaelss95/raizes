@@ -1,3 +1,4 @@
+import type { ListSection } from '#source/client/windows/growing-list';
 import { readToldDates } from '#source/client/birthdays/told-dates';
 import { peopleWithoutBirthday } from '#source/client/birthdays/upcoming-birthdays';
 import { monogramHtml } from '#source/client/family/monogram';
@@ -16,17 +17,19 @@ export function missingDateButtonHtml(id: string): string {
   return `<button class="birthday" type="button" data-by-date="${id}" aria-expanded="false"><span class="day">${day}</span>${monogramHtml(id)}<span class="who"><b class="who-name">${escapedHtml(nameWithSurname(id))}</b><small class="who-detail">${escapedHtml(note)}</small></span><span class="add-date">${action}</span></button>`;
 }
 
-export function withoutBirthdayHtml(): string | null {
+export function withoutBirthday(): ListSection {
   const ids = peopleWithoutBirthday()
     .map(({ id }) => id)
     .toSorted((one, other) =>
       nameWithSurname(one).localeCompare(nameWithSurname(other), PAGE_LANGUAGE),
     );
-  if (ids.length === 0) {
-    return null;
-  }
   const rows = ids.map(
-    (id) => `<div class="by-date" data-part="by-date">${missingDateButtonHtml(id)}</div>`,
+    (id) => (): string =>
+      `<div class="by-date" data-part="by-date">${missingDateButtonHtml(id)}</div>`,
   );
-  return `<section class="month without-date"><h3 class="month-title">${birthdaysCopy.withoutDate}</h3><p class="without-date-hint">${birthdaysCopy.withoutDateHint}</p>${rows.join('')}</section>`;
+  return {
+    closing: '</section>',
+    opening: `<section class="month without-date" data-rows><h3 class="month-title">${birthdaysCopy.withoutDate}</h3><p class="without-date-hint">${birthdaysCopy.withoutDateHint}</p>`,
+    rows,
+  };
 }

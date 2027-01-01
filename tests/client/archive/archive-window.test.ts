@@ -31,6 +31,11 @@ function documentIds(): ReadonlyArray<string> {
   );
 }
 
+function excerptText(): string {
+  const excerpts = controlsLike({ data: { excerpts: anyValue }, inside: 'archive-body' });
+  return excerpts.map(({ textContent }) => textContent).join('');
+}
+
 function search(query: string): void {
   controlOf('archive-search').value = query;
   controlOf('archive-search').fire('input');
@@ -38,12 +43,12 @@ function search(query: string): void {
 
 function visibleCount(): number {
   const entries = controlsLike({ data: { source: anyValue }, inside: 'archive-body' });
-  return entries.filter(({ attributes }) => !attributes.has('hidden')).length;
+  return entries.length;
 }
 
 function visibleSectionCount(): number {
   const sections = controlsLike({ inside: 'archive-body', tag: 'section' });
-  return sections.filter(({ attributes }) => !attributes.has('hidden')).length;
+  return sections.length;
 }
 
 test('gives every document one card, with its number of pages', () => {
@@ -58,7 +63,7 @@ test('gives every document one card, with its number of pages', () => {
   }
   const record = controlLike({ data: { record: anyValue }, inside: 'archive-body' });
   expect(record.getAttribute('href')).toBe(sampleIndexRecord.address);
-  expect(controlOf('archive-empty').hasAttribute('hidden')).toBe(true);
+  expect(textContent).not.toContain(archiveTexts.nothingFound);
 });
 
 test.each([
@@ -76,18 +81,16 @@ test.each([
   expect(controlOf('archive-clear').hidden).toBe(true);
 });
 
-test('filters by text without drawing the list again', () => {
+test('filters by text from the top of the list', () => {
   openWholePage({ family, search: SEARCH });
-  const [firstDocument] = controlsLike({ data: { document: anyValue }, inside: 'archive-body' });
   controlOf('archive-body').scrollTop = 90;
   search('nothing like this');
   expect(controlOf('archive-body').scrollTop).toBe(0);
   expect(visibleCount()).toBe(0);
   expect(visibleSectionCount()).toBe(0);
-  expect(controlOf('archive-empty').hasAttribute('hidden')).toBe(false);
+  expect(controlOf('archive-empty').textContent).toBe(archiveTexts.nothingFound);
   search('');
-  const [sameDocument] = controlsLike({ data: { document: anyValue }, inside: 'archive-body' });
-  expect(sameDocument).toBe(firstDocument);
+  expect(visibleCount()).toBe(ITEM_COUNT);
 });
 
 test.each(['  DRAWER ', 'eva map', 'title shelf 1930', 'diary'])(
@@ -104,10 +107,9 @@ test('finds a document by its text and shows where', () => {
   openWholePage({ family, search: SEARCH });
   search('vigário');
   expect(visibleCount()).toBe(family.documents.length - 1);
-  const excerpts = controlsLike({ data: { excerpts: anyValue }, inside: 'archive-body' });
-  expect(excerpts.map(({ textContent }) => textContent).join('')).toContain('Vigario Sample');
+  expect(excerptText()).toContain('Vigario Sample');
   search('');
-  expect(excerpts.map(({ textContent }) => textContent).join('')).toBe('');
+  expect(excerptText()).toBe('');
 });
 
 test('starts over each time it opens', () => {
@@ -123,5 +125,4 @@ test('copes with a family without documents', () => {
   openWholePage({ family: { ...sceneFamily, documents: [] }, search: SEARCH });
   expect(controlOf('archive-tools').hidden).toBe(true);
   expect(controlOf('archive-body').textContent).toBe(archiveTexts.nothingYet);
-  expect(controlOf('archive-empty').hasAttribute('hidden')).toBe(false);
 });

@@ -264,6 +264,7 @@
   --parchment-dim: #cbbd9f;
   --pine: #14241e;
   --pine-50: rgb(20 36 30 / 50%);
+  --pinned-title: color-mix(in srgb, var(--accent) 20%, var(--paper));
   --radius-3: 0.1875rem;
   --radius-4: 0.25rem;
   --radius-6: 0.375rem;

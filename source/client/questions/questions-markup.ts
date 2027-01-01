@@ -2,6 +2,7 @@ import type { FilterChoices } from '#source/client/controls/filter-choices';
 import type { Hypothesis } from '#source/client/family/family-types';
 import type { Find } from '#source/client/questions/finds-client';
 import type { Question } from '#source/client/questions/questions';
+import type { ListSection } from '#source/client/windows/growing-list';
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { familySideColor } from '#source/client/family/family-side';
@@ -21,6 +22,7 @@ import {
   sectionTexts,
 } from '#source/client/texts/questions-texts';
 import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
+import { plainSection } from '#source/client/windows/growing-list';
 
 export enum QuestionTab {
   INQUIRIES = 'inquiries',
@@ -35,6 +37,7 @@ const COPY_ICON =
 const EXAMPLE_BOOK = 7;
 const EXAMPLE_SHEET = 56;
 const MAXIMUM_NOTE_LENGTH = 500;
+const ROWS_START = '<ul class="suggestion-rows" data-rows>';
 
 export function backButtonHtml(title: string): string {
   return `<button class="suggestions-back" data-back type="button">${BACK_ICON}${title}</button>`;
@@ -93,28 +96,38 @@ export function questionHtml(question: Question): string {
   ].join('');
 }
 
-export function questionListHtml(
+export function questionList(
   questions: ReadonlyArray<Question>,
   chosen: ReadonlyArray<QuestionSection> | null = null,
-): string {
+): ReadonlyArray<ListSection> {
   if (questions.length === 0) {
-    return emptyListHtml({
-      drawing: EmptyDrawing.QUESTION,
-      hint: questionsTexts.emptyQuestionsHint,
-      title: questionsTexts.emptyQuestions,
-    });
+    return [
+      plainSection(
+        emptyListHtml({
+          drawing: EmptyDrawing.QUESTION,
+          hint: questionsTexts.emptyQuestionsHint,
+          title: questionsTexts.emptyQuestions,
+        }),
+      ),
+    ];
   }
   if (chosen?.length === 1) {
-    return rowsHtml(questions.filter(({ section }) => chosen.includes(section)));
+    return [
+      {
+        closing: '</ul>',
+        opening: ROWS_START,
+        rows: rowsOf(questions.filter(({ section }) => chosen.includes(section))),
+      },
+    ];
   }
-  return (chosen ?? questionSections)
-    .map((section) => {
-      const listed = questions.filter((question) => question.section === section);
-      return listed.length === 0
-        ? ''
-        : `<section class="question-section"><h3 class="question-section-title">${sectionTexts[section]} <small class="question-count">${String(listed.length)}</small></h3>${rowsHtml(listed)}</section>`;
-    })
-    .join('');
+  return (chosen ?? questionSections).map((section) => {
+    const listed = questions.filter((question) => question.section === section);
+    return {
+      closing: '</ul></section>',
+      opening: `<section class="question-section"><h3 class="question-section-title">${sectionTexts[section]} <small class="question-count">${String(listed.length)}</small></h3>${ROWS_START}`,
+      rows: rowsOf(listed),
+    };
+  });
 }
 
 export function questionsAddress(tab: QuestionTab, kinds: FilterChoices): string {
@@ -221,6 +234,10 @@ function routesHtml(question: Question, searchHint: string | undefined): string 
 
 function rowsHtml(questions: ReadonlyArray<Question>): string {
   return `<ul class="suggestion-rows">${questions.map((question) => rowHtml(question)).join('')}</ul>`;
+}
+
+function rowsOf(questions: ReadonlyArray<Question>): ListSection['rows'] {
+  return questions.map((question) => (): string => rowHtml(question));
 }
 
 function sectionHtml(title: string, html: string): string {

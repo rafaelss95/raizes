@@ -6,7 +6,12 @@ import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
 import { pathBetween } from '#source/client/family/kinship-path';
-import { Slot, peopleHtml, resultHtml, slotHtml } from '#source/client/kinship-window/kinship-html';
+import {
+  Slot,
+  peopleToPick,
+  resultHtml,
+  slotHtml,
+} from '#source/client/kinship-window/kinship-html';
 import { kinshipPath } from '#source/client/kinship-window/kinship-path';
 import { copiedKinship, kinshipSentence } from '#source/client/kinship-window/kinship-sentence';
 import { kinshipWindowCopy } from '#source/client/texts/kinship-window-texts';
@@ -21,6 +26,7 @@ import {
 import { closingPresses } from '#tests/client/controls/fakes/window-presses';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { listHtml } from '#tests/support/list-html';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const WAY_LENGTH = 3;
@@ -91,10 +97,10 @@ test('starts the result with the person of the first card', () => {
 });
 
 test('lists the people that match, except the other side', () => {
-  const html = peopleHtml('lago', 'father', 'child');
+  const html = listHtml(peopleToPick('lago', 'father', 'child'));
   expect(html).toContain('data-person="child" aria-current="true"');
   expect(html).not.toContain('data-person="father"');
-  expect(peopleHtml('zzz', null, null)).toContain(kinshipWindowCopy.nobodyFound);
+  expect(listHtml(peopleToPick('zzz', null, null))).toContain(kinshipWindowCopy.nobodyFound);
 });
 
 test('invites to choose when the side is empty', () => {

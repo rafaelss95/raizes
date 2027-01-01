@@ -117,11 +117,16 @@
 
 .picked-group-head {
   align-items: center;
-  background-color: var(--surface);
+  background-color: var(--picked-head-fill, var(--surface));
+  box-shadow: calc(-1 * var(--space-16)) 0 0 var(--picked-head-fill, var(--surface)), var(--space-16) 0 0 var(--picked-head-fill, var(--surface));
   display: flex;
   position: sticky;
   top: 0;
   z-index: var(--layer-round);
+}
+
+.picked-group-head:has([data-open-group][aria-expanded='true']) {
+  --picked-head-fill: var(--pinned-title);
 }
 
 .picked-group-name {
