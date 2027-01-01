@@ -54,6 +54,7 @@ const groupOfKind = new Map([
   ['Nascimento', PaperGroup.BIRTHS],
   ['Nota de falecimento', PaperGroup.DEATHS],
   ['Petição', PaperGroup.LAWSUITS],
+  ['Processo', PaperGroup.LAWSUITS],
   ['Proclamas', PaperGroup.MARRIAGES],
   ['Registro de terras', PaperGroup.LANDS],
   ['Testamento', PaperGroup.INHERITANCES],
