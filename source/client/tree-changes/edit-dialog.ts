@@ -62,14 +62,18 @@ const screen: EditScreen = {
 };
 
 function openEdit(personId: string, suggestion: FamilySuggestion | null = null): void {
-  const isKnown = findPerson(personId) != null;
   const isGeneral = suggestion?.kind === SuggestionKind.GENERAL;
+  openAt(isGeneral ? EditTab.RELATIVE : EditTab.DATA, personId, suggestion);
+}
+
+function openAt(tab: EditTab, personId: string, suggestion: FamilySuggestion | null = null): void {
+  const isKnown = findPerson(personId) != null;
   Object.assign(screen, {
     openNumber: screen.openNumber + 1,
     personId: isKnown ? personId : '',
     sent: { id: '', text: '' },
     suggestion,
-    tab: isGeneral ? EditTab.RELATIVE : EditTab.DATA,
+    tab,
   });
   showSheet(sheet, screen.personId);
   if (suggestion == null) {
@@ -107,7 +111,12 @@ export async function saveTreeChange(
 }
 
 export function startEdit(): void {
-  registerPageActions({ openEdit });
+  registerPageActions({
+    openEdit,
+    openRelative: (personId) => {
+      openAt(EditTab.RELATIVE, personId);
+    },
+  });
   registerWindow(sheet.name, { close: closeWithQuestion, open: openEdit });
   startDismissal(elementOf(sheet.element, HTMLElement), closeWithQuestion);
   listenToSheet(sheet, pressButton, send);

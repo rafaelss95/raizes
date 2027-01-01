@@ -1,3 +1,11 @@
+.maintenance-modal .dialog-body[hidden] {
+  display: none;
+}
+
+.maintenance-modal .suggestion-tabs {
+  grid-template-columns: 1fr 1fr;
+}
+
 .notifications-badge {
   align-items: center;
   background-color: var(--accent);
@@ -83,7 +91,7 @@
   display: none;
 }
 
-.sheet-tabs:not(:empty) + .dialog-body {
+.sheet-tabs:not(:empty) ~ .dialog-body {
   --dialog-body-top: 0;
 }
 

@@ -1,6 +1,7 @@
 import type { NotificationTarget } from '#source/client/notifications/notification-store';
 import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { showAdminCounts } from '#source/client/controls/admin-menu';
 import { ignoreFailure, isInside } from '#source/client/controls/elements';
 import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { refreshEmailNews, startEmailNews } from '#source/client/notifications/email-news';
@@ -158,6 +159,7 @@ async function refresh(): Promise<void> {
 }
 
 function showBell(): void {
+  showAdminCounts();
   const count = unreadCount();
   const badge = elementOf('notifications-badge', HTMLElement);
   const button = elementOf('notifications-button', HTMLElement);

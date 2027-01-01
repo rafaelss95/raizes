@@ -54,6 +54,7 @@ export const pageCopy = {
   confirmationProbableTooltip: 'em algum elo, ainda falta a prova',
   confirmationTooltip:
     'Mostra como se sabe o parentesco de cada pessoa com você. Vale o elo mais fraco do caminho:',
+  copies: 'Cópias',
   copyLink: 'Copiar link',
   correction: 'Corrigir o texto do documento',
   createAnotherBook: 'Criar outro livro',
@@ -135,6 +136,7 @@ export const pageCopy = {
   legendSource: 'Fonte',
   legendSourceNote: 'pela cor do ponto',
   linesView: 'Linhas',
+  maintenance: 'Manutenção',
   mapBack: 'Voltar',
   mapBranches: 'Ramo',
   mapClear: 'Limpar filtros',

@@ -12,7 +12,9 @@ export function canCorrectDocument({ ownerIds, people }: FamilyDocument): boolea
 }
 
 export function canEditPeople(ids: ReadonlyArray<string>): boolean {
-  return isOwnerProfile(currentProfile()) || (ids.length > 0 && ids.every((id) => canEditPerson(id)));
+  return (
+    isOwnerProfile(currentProfile()) || (ids.length > 0 && ids.every((id) => canEditPerson(id)))
+  );
 }
 
 export function canEditPerson(id: string | null): boolean {

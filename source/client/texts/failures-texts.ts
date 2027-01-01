@@ -2,6 +2,7 @@ import { countedText } from '@rafaelss95/toolkit/counted-text';
 import type { ListedFailure } from '#source/client/site-failures/failures-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { ViewId } from '#source/client/app/view-state';
+import { adminMenuTexts } from '#source/client/texts/controls-texts';
 import { fullMomentText } from '#source/client/texts/moment-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { START_SCREEN } from '#source/infrastructure/wire-format';
@@ -31,6 +32,7 @@ const screenNames = new Map<string, string>([
   [ViewId.LINES, pageCopy.linesView],
   [ViewId.MAP, pageCopy.mapView],
   [WindowName.ACCESS, pageCopy.access],
+  [WindowName.ADMINISTRATION, adminMenuTexts.title],
   [WindowName.APPEARANCE, pageCopy.appearance],
   [WindowName.ARCHIVE, pageCopy.archive],
   [WindowName.BACKUPS, pageCopy.backups],

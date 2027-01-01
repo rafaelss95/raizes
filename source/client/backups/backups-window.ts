@@ -1,6 +1,5 @@
 import type { BackupsScreen } from '#source/client/backups/backups-markup';
 import { loadRole } from '#source/client/access/access-client';
-import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { loadCopies, makeCopy, restoreCopy } from '#source/client/backups/backups-client';
@@ -11,19 +10,23 @@ import {
   restoredHtml,
 } from '#source/client/backups/backups-markup';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
+import {
+  closeMaintenance,
+  isMaintenanceOpen,
+  showMaintenance,
+  startMaintenance,
+} from '#source/client/dialogs/maintenance';
 import { elementOf } from '#source/client/page/dom';
 import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { backupsTexts, restoredText } from '#source/client/texts/backups-texts';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
-const sheet = { element: 'backups-modal', name: WindowName.BACKUPS };
 const screen: BackupsScreen = { askedName: null, copies: [], work: null };
 
 export function startBackups(): void {
   registerPageActions({ openBackups });
-  startSheet(sheet, openBackups);
-  elementOf(sheet.element, HTMLElement).addEventListener('click', ({ target }) => {
+  startMaintenance(WindowName.BACKUPS, openBackups);
+  elementOf('backups-body', HTMLElement).addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest('button') : null;
     if (button != null && screen.work == null) {
       pressButton(button.dataset);
@@ -51,10 +54,9 @@ function draw(): void {
 async function load(): Promise<void> {
   const { failure: roleFailure, profile } = await loadRole();
   if (roleFailure == null && !isOwnerProfile(profile)) {
-    closeSheet(sheet);
+    closeMaintenance();
     return;
   }
-  elementOf('backups-badge', HTMLElement).innerHTML = adminBadgeHtml(true);
   const { copies, failure } = await loadCopies();
   if (failure == null) {
     Object.assign(screen, { copies });
@@ -65,7 +67,7 @@ async function load(): Promise<void> {
 }
 
 function openBackups(): void {
-  showSheet(sheet);
+  showMaintenance(WindowName.BACKUPS);
   if (screen.work != null) {
     draw();
     return;
@@ -116,7 +118,7 @@ async function putBack(): Promise<void> {
 }
 
 function show(html: string): void {
-  if (isSheetOpen(sheet)) {
+  if (isMaintenanceOpen(WindowName.BACKUPS)) {
     elementOf('backups-body', HTMLElement).innerHTML = html;
   }
 }

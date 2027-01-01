@@ -1,5 +1,6 @@
 export enum WindowName {
   ACCESS = 'access',
+  ADMINISTRATION = 'administration',
   APPEARANCE = 'appearance',
   ARCHIVE = 'archive',
   BACKUPS = 'backups',

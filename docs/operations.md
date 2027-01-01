@@ -674,7 +674,11 @@ The page no longer carries the `updates` of the data. The Worker sends each pers
 
 ### What only an administrator sees
 
-A badge with a lock marks each screen, or part of one, that the server gives only to an administrator, and the items that open them stay together at the end of the menu, each with a lock.
+A badge with a lock marks each screen, or part of one, that the server gives only to an administrator, and the items that open them stay together in one list.
+
+The menu ends in one item with the lock, `?administration`, which turns to that list inside the menu. `source/client/controls/admin-items.ts` says what the list holds, which permission shows each item, and the windows that it opens. The number beside an item counts the unread notices that lead to those windows, and opening the item marks them as read. A profile with only one item gets it directly in the menu, with the lock.
+
+Whoever edits a person gets no offer to suggest: `contribute` opens the form of a new relative, and the suggestion form stays closed. An administrator of a branch can still suggest about the people of the other branches, from the person.
 
 The page adds them only after the server says that the person is an administrator, so the page that anyone else receives does not have it. `adminBadgeTexts` in `source/client/texts/access-texts.ts` holds the text, which changes when there is more than one administrator. Put the badge only where the Worker refuses the others.
 

@@ -3,6 +3,7 @@ import { StorageKey, storedText, storeText } from '#source/client/app/browser-st
 import { pageAction } from '#source/client/app/page-actions';
 import { MapSheetKind, viewState, ViewId } from '#source/client/app/view-state';
 import { releaseView } from '#source/client/controls/drawer-space';
+import { contribute } from '#source/client/forms/contribution';
 import {
   isCanopyView,
   isReadingView,
@@ -115,7 +116,7 @@ function followReadingClick({ target }: MouseEvent): void {
   } else if (personRow != null) {
     pageAction('selectPerson')(personRow);
   } else if (suggest != null) {
-    pageAction('openSuggestion')(suggest);
+    contribute(suggest);
   }
 }
 

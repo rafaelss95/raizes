@@ -60,6 +60,7 @@ export type PageActions = {
   openPerson: (id: string) => void;
   openPhoto: (personId: string) => void;
   openQuestions: (id?: string) => void;
+  openRelative: (personId: string) => void;
   openStartPicker: () => void;
   openStories: (branchId?: string) => void;
   openSuggestion: (personId: string | null) => void;

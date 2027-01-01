@@ -1,5 +1,6 @@
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import { currentPermissions } from '#source/client/access/access-role';
+import { canEditPerson } from '#source/client/access/edit-right';
 import {
   closedWindow,
   openedWindow,
@@ -34,6 +35,10 @@ import { SuggestionKind, wireFields } from '#source/infrastructure/wire-format';
 const FORM = 'suggestion';
 
 export function openSuggestion(personId: string | null): void {
+  if (editsDirectly(personId)) {
+    closedWindow(WindowName.SUGGESTION);
+    return;
+  }
   if (!currentPermissions().canSend) {
     showToast(suggestionCopy.profileRefusal);
     return;
@@ -76,6 +81,13 @@ function closeSuggestion(): void {
   suggestionDialog().hidden = true;
   closedWindow(WindowName.SUGGESTION);
   returnFocus(suggestionDialog());
+}
+
+function editsDirectly(personId: string | null): boolean {
+  return (
+    currentPermissions().canEdit &&
+    (personId == null || !isKnownPerson(personId) || canEditPerson(personId))
+  );
 }
 
 function fillPeople(): void {
