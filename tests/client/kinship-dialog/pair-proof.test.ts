@@ -8,6 +8,7 @@ import { resultHtml } from '#source/client/kinship-dialog/kinship-html';
 import { kinshipPath } from '#source/client/kinship-dialog/kinship-path';
 import { plainHtml } from '#source/client/page/plain-html';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
+import { kinCoupleTexts } from '#source/client/texts/kin-couple-texts';
 import { kinshipDialogCopy } from '#source/client/texts/kinship-dialog-texts';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 import { cousinsWith } from '#tests/support/shared-ancestors';
@@ -32,8 +33,10 @@ test('tells why a couple is of relatives, with the probable links and their reas
   setFamily(cousinsWith({ ...links, 'second-brother': { parentageProof: Proof.PROBABLE } }));
   const html = windowOf('father', 'mother');
   expect(plainHtml(html)).toMatch(
-    /provavelmente (?:são|eram) primos: os dois (?:são|eram) netos de/u,
+    /Provavelmente (?:são|eram) primos: os dois (?:são|eram) netos de/u,
   );
+  expect(html).toContain(kinCoupleTexts.coupleOfCousins);
+  expect(html).not.toContain('return-kinship');
   expect(html.match(WEAK_LINE_PATTERN)).toHaveLength(1);
   expect(html).toContain(kinshipDialogCopy.weakCount(1, LINK_COUNT));
   expect(html).toContain('data-go-to="second-brother"');
@@ -53,4 +56,14 @@ test('shows the documents that cite both', () => {
   expect(windowOf('child', 'father')).toContain(`data-document="${sampleDocument.id}"`);
   setFamily({ ...sceneFamily, documents: [{ ...sampleDocument, people: ['child'] }] });
   expect(windowOf('child', 'father')).not.toContain(`data-document="${sampleDocument.id}"`);
+});
+
+test('quotes the license of the Church only from a record of the couple', () => {
+  const sentence = 'Os noivos eram primos e tiveram licença da Igreja para casar.';
+  const record = { ...sampleDocument, modernText: `Casaram em Porto. ${sentence} Fim.` };
+  const couple = { ...record, ownerIds: ['father', 'mother'] };
+  setFamily({ ...cousinsWith({}), documents: [couple] });
+  expect(plainHtml(windowOf('father', 'mother'))).toContain(sentence);
+  setFamily({ ...cousinsWith({}), documents: [{ ...couple, ownerIds: ['father'] }] });
+  expect(plainHtml(windowOf('father', 'mother'))).not.toContain(sentence);
 });

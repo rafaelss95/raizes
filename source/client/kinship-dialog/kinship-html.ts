@@ -4,11 +4,11 @@ import { family, personOf } from '#source/client/family/family-store';
 import { monogramHtml } from '#source/client/family/monogram';
 import { nameWithSurname, shortPersonName } from '#source/client/family/names';
 import { comparePeople, isPersonMatch, personRowHtml } from '#source/client/family/people-list';
+import { kinNoteHtml } from '#source/client/kinship-dialog/kin-note';
 import { cousinExplanation, kinshipSentence } from '#source/client/kinship-dialog/kinship-sentence';
 import { pairProofHtml } from '#source/client/kinship-dialog/pair-proof';
 import { escapedHtml } from '#source/client/page/dom';
 import { inRem } from '#source/client/page/text-scale';
-import { kinCoupleSentence } from '#source/client/panel/kin-couple-lines';
 import { kinshipDialogCopy } from '#source/client/texts/kinship-dialog-texts';
 
 const FIGURE_TOP = 28;
@@ -39,11 +39,11 @@ export function peopleHtml(
 export function resultHtml(firstId: string, secondId: string, path: KinshipPath): string {
   const sentence = escapedHtml(kinshipSentence(secondId, firstId));
   const returnSentence = escapedHtml(
-    kinCoupleSentence(firstId, secondId) ??
-      cousinExplanation(secondId, firstId) ??
-      kinshipSentence(firstId, secondId),
+    cousinExplanation(secondId, firstId) ?? kinshipSentence(firstId, secondId),
   );
-  return `<div class="result" data-part="result" aria-live="polite"><p class="sentence" data-part="sentence">${sentence}.</p><p class="return-kinship">${returnSentence}.</p>${pathHtml(path)}${pairProofHtml(firstId, secondId, path)}<button class="button" type="button" data-element="copy-kinship">${kinshipDialogCopy.copyText}</button></div>`;
+  const explanation =
+    kinNoteHtml(firstId, secondId) ?? `<p class="return-kinship">${returnSentence}.</p>`;
+  return `<div class="result" data-part="result" aria-live="polite"><p class="sentence" data-part="sentence">${sentence}.</p>${explanation}${pathHtml(path)}${pairProofHtml(firstId, secondId, path)}<button class="button" type="button" data-element="copy-kinship">${kinshipDialogCopy.copyText}</button></div>`;
 }
 
 export function searchHtml(people: string): string {
