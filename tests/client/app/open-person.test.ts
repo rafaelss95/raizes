@@ -3,7 +3,10 @@ import type { Family } from '#source/client/family/family-types';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { openPerson, setRootPerson } from '#source/client/app/open-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { openingConfirmations } from '#source/client/controls/confirmation-filter';
 import { personOf } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
+import { firmestFirst } from '#source/client/family/path-level';
 import { reachTexts } from '#source/client/texts/controls-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { markedPersonIds, openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
@@ -35,6 +38,31 @@ test('shows again the branches that hide a person and offers the way back', () =
   expect(controlOf('notice-text').textContent).toBe(reachTexts.widened('Gil Lago Filho'));
   controlOf('notice-undo').click();
   expect(viewState).toMatchObject({ branches: ['bosque'], selectedId: null });
+  expect(personIdsIn({ inside: 'world', part: 'card' })).not.toContain('grandfather');
+});
+
+test.each([
+  ViewId.CANOPY,
+  ViewId.FAN,
+  ViewId.GENERATIONS,
+  ViewId.LINES,
+  ViewId.MAP,
+  ViewId.TREE_3D,
+])('shows the probable when one of them opens in the view %s', (view) => {
+  openWholePage({ family: probableFamily(), search: `?view=${view}` });
+  expect(viewState.confirmations).toStrictEqual(openingConfirmations);
+  openPerson('grandfather');
+  expect(viewState.confirmations).toStrictEqual(firmestFirst);
+});
+
+test('shows a probable person from a link, and goes back to the opening', () => {
+  openWholePage({ family: probableFamily(), search: '?person=grandfather' });
+  expect(markedPersonIds('selected', { inside: 'world', part: 'card' })).toStrictEqual([
+    'grandfather',
+  ]);
+  expect(viewState.reach).toBe(Reach.DIRECT);
+  controlOf('notice-undo').click();
+  expect(viewState.confirmations).toStrictEqual(openingConfirmations);
   expect(personIdsIn({ inside: 'world', part: 'card' })).not.toContain('grandfather');
 });
 
@@ -90,7 +118,7 @@ test('goes to the line of a person in the generations', () => {
   openPerson('grandfather');
   expect(viewState.branches).toStrictEqual(['lago', 'bosque']);
   expect(controlLike({ data: { option: 'lago' } }).getAttribute('aria-selected')).toBe('true');
-  expect(controlOf('filters-badge').hidden).toBe(true);
+  expect(controlOf('filters-badge').textContent).toBe('1');
   expect(controlOf('person-panel').textContent).toContain('Gil Lago Filho');
   openPerson('father');
   expect(viewState.selectedId).toBe('father');
@@ -135,4 +163,8 @@ function familyWithLooseCompanion(): Family {
     Object.assign(aunt, { relationships: [] });
   }
   return family;
+}
+
+function probableFamily(): Family {
+  return familyWithPerson('father', { parentageProof: Proof.PROBABLE });
 }

@@ -98,6 +98,9 @@ function openInCanopy(id: string): void {
 }
 
 function openInFan(id: string): void {
+  if (isOutsideFilters(id)) {
+    showWithFilters(id);
+  }
   viewState.selectedId = id;
   if (isShown(id)) {
     showSelection();
@@ -197,7 +200,7 @@ function widenFilters(id: string): void {
 function widenTo(id: string): void {
   viewState.branches = allBranchIds();
   widenFilters(id);
-  if (!isPersonInCanopy(id)) {
+  if (!isPersonInCanopy(id) && !growTo(id)) {
     viewState.reach = Reach.COMPLETE;
   }
   if (!isPersonInCanopy(id)) {

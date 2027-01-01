@@ -34,10 +34,8 @@ export function hasEmptyPlaces(scope: CanopyScope, level: number): boolean {
 }
 
 export function openParents(scope: CanopyScope, id: string, level: number): ReadonlyArray<string> {
-  if (hasEmptyPlaces(scope, level)) {
-    return parentIds(id);
-  }
-  return isLimbOpen(scope, LimbKind.PARENTS, id, level) ? shownParents(scope, id) : [];
+  const isOpen = hasEmptyPlaces(scope, level) || isLimbOpen(scope, LimbKind.PARENTS, id, level);
+  return isOpen ? shownParents(scope, id) : [];
 }
 
 export function siblingsBeside(scope: PlacedScope, id: string): ReadonlyArray<string> {

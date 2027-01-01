@@ -1,9 +1,11 @@
 import { beforeEach, expect, test } from 'vitest';
 import { viewState } from '#source/client/app/view-state';
 import {
+  chosenConfirmations,
   confirmationsIn,
   hasConfirmationFilter,
   isInConfirmation,
+  openingConfirmations,
 } from '#source/client/controls/confirmation-filter';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
@@ -22,8 +24,21 @@ test('reads only the known levels, in one order', () => {
     LinkLevel.DOCUMENT,
     LinkLevel.PROBABLE,
   ]);
-  expect(confirmationsIn('other')).toStrictEqual(firmestFirst);
-  expect(confirmationsIn(null)).toStrictEqual(firmestFirst);
+  expect(confirmationsIn('other')).toStrictEqual(openingConfirmations);
+  expect(confirmationsIn(null)).toStrictEqual(openingConfirmations);
+});
+
+test('goes back to every level when the last one is taken out', () => {
+  expect(chosenConfirmations([LinkLevel.PROBABLE])).toStrictEqual([LinkLevel.PROBABLE]);
+  expect(chosenConfirmations([])).toStrictEqual(firmestFirst);
+});
+
+test('opens without the probable, and keeps the living that a guest sees without a level', () => {
+  viewState.confirmations = openingConfirmations;
+  expect(isInConfirmation('father')).toBe(true);
+  expect(isInConfirmation('grandfather')).toBe(false);
+  setFamily({ ...familyWithPerson('father', { parentageProof: Proof.PROBABLE }), isGuest: true });
+  expect(isInConfirmation('father')).toBe(true);
 });
 
 test('keeps everyone while every level is chosen', () => {

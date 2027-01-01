@@ -83,8 +83,20 @@ test('closes the panel when a bud opens', () => {
   expect(controlOf('person-panel').hidden).toBe(true);
 });
 
+test.each(['canopy', 'lines'])(
+  'opens without the probable in %s, and with no empty place',
+  (view) => {
+    const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
+    openWholePage({ family, search: `?view=${view}` });
+    expect(personIdsIn(cards)).toContain('father');
+    expect(personIdsIn(cards)).not.toContain('grandfather');
+    expect(controlsLike({ data: { suggest: 'father' }, inside: 'world' })).toHaveLength(0);
+  },
+);
+
 test('moves the tag of a link together with its card', () => {
-  openWholePage({ family: familyWithPerson('half', { parentageProof: Proof.PROBABLE }) });
+  const family = familyWithPerson('half', { parentageProof: Proof.PROBABLE });
+  openWholePage({ family, search: '?confirmation=document,family,very-probable,probable' });
   toggleBud(SIBLINGS_BUD);
   expect(controlLike({ data: { linkTag: 'half' } }).animate).toHaveBeenCalledOnce();
 });

@@ -1,4 +1,4 @@
-import { isMatch, isTreeFiltered } from '#source/client/controls/tree-matches';
+import { isMatch, isTreeSearched } from '#source/client/controls/tree-matches';
 import {
   ancestorDepths,
   childIds,
@@ -9,7 +9,7 @@ import {
 import { LimbKind } from '#source/client/tree/canopy-types';
 
 export function leadsToMatch(kind: LimbKind, id: string): boolean {
-  if (!isTreeFiltered()) {
+  if (!isTreeSearched()) {
     return false;
   }
   switch (kind) {

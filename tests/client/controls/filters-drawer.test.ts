@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
+import { openingConfirmations } from '#source/client/controls/confirmation-filter';
 import { freeTreeHeight, releaseView, treeArea } from '#source/client/controls/drawer-space';
-import { LinkLevel } from '#source/client/family/link-level';
 import { firmestFirst } from '#source/client/family/path-level';
 import {
   activeFiltersText,
@@ -128,25 +128,23 @@ test('changes the reach and restores every filter', () => {
   controlOf('filters-reset').click();
   expect(viewState.reach).toBe(Reach.DIRECT);
   expect(controlOf('reach-select').value).toBe(Reach.DIRECT);
-  expect(controlOf('filters-badge').hidden).toBe(true);
+  expect(controlOf('filters-badge').textContent).toBe('1');
   expect(FakeElement.focused).toBe(controlOf('filters-close'));
 });
 
-test('leaves the probable out of the confirmation and restores it', () => {
+test('adds the probable to the confirmation and takes them out again', () => {
   startSampleControls();
-  viewState.confirmations = firmestFirst;
+  viewState.confirmations = openingConfirmations;
   controlOf('confirmation-probable').click();
-  expect(viewState.confirmations).toStrictEqual(
-    firmestFirst.filter((level) => level !== LinkLevel.PROBABLE),
-  );
-  expect(controlOf('confirmation-text').textContent).toBe(
-    confirmationsText(viewState.confirmations),
-  );
-  expect(controlOf('filters-badge').textContent).toBe('1');
-  controlOf('filters-reset').click();
   expect(viewState.confirmations).toStrictEqual(firmestFirst);
   expect(controlOf('confirmation-text').textContent).toBe(controlsCopy.allBranches);
   expect(controlOf('filters-badge').hidden).toBe(true);
+  expect(controlOf('filters-reset').classList.contains('unused')).toBe(false);
+  controlOf('filters-reset').click();
+  expect(viewState.confirmations).toStrictEqual(openingConfirmations);
+  expect(controlOf('confirmation-text').textContent).toBe(confirmationsText(openingConfirmations));
+  expect(controlOf('filters-badge').textContent).toBe('1');
+  expect(controlOf('filters-reset').classList.contains('unused')).toBe(true);
 });
 
 test('highlights the fan instead of drawing it again', () => {

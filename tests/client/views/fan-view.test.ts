@@ -164,11 +164,11 @@ test('lights only who is in of the chosen confirmation', () => {
   expect(lit.map(({ dataset }) => dataset.id)).toStrictEqual(['grandfather', 'grandmother']);
 });
 
-test('lights everyone at first', () => {
+test('leaves the probable unlit at first', () => {
   const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
   openWholePage({ family, search: '?view=fan' });
   const lit = litSlices().flatMap((element) => elementsLike({ role: 'button' }, element));
   const ids = lit.map(({ dataset }) => dataset.id);
   expect(ids).toContain('father');
-  expect(ids).toContain('grandfather');
+  expect(ids).not.toContain('grandfather');
 });

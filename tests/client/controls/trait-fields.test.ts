@@ -29,7 +29,7 @@ test('hides who is out of the choice and restores everyone', () => {
   press({ inside: { data: { option: '21' }, inside: CENTURY_LIST }, part: 'only' });
   expect(viewState.traits).toStrictEqual({ ...anyTrait, [TraitKind.ERAS]: ['21'] });
   expect(history.address.search).toContain('era=21');
-  expect(controlOf('filters-badge').textContent).toBe('1');
+  expect(controlOf('filters-badge').textContent).toBe('2');
   expect(controlOf('era-trait-button').dataset.filtered).toBe('true');
   expect(personIdsIn({ inside: 'world', part: 'card' })).toStrictEqual(['child']);
   controlOf('filters-reset').click();
