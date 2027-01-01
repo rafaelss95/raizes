@@ -108,7 +108,7 @@ export function entryHtml(
 }
 
 export function listFootHtml(): string {
-  return `<button class="access-button" data-access-open="${NEW_SCREEN}" data-tone="primary" type="button">${accessTexts.allow}</button>`;
+  return `<div class="access-actions"><button class="access-button" data-access-refresh data-tone="secondary" type="button">${accessTexts.refresh}</button><button class="access-button" data-access-open="${NEW_SCREEN}" data-tone="primary" type="button">${accessTexts.allow}</button></div>`;
 }
 
 export function loadingHtml(): string {

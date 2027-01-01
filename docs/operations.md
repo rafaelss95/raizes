@@ -661,7 +661,7 @@ The Worker answers nothing, not even a picture, before it checks two things: the
 
 Without `ACCESS_AUDIENCE` or `ACCESS_TEAM_DOMAIN` the site stays closed to everyone. With an empty list, only the owner enters. `keep_vars` in `wrangler.json` keeps the variables on every deploy.
 
-The owner opens the menu of the page and chooses the access item to add or remove an e-mail, or to link an e-mail to a person of the tree. The list and the links live in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location.
+The owner opens the menu of the page and chooses the access item to add or remove an e-mail, or to link an e-mail to a person of the tree. The list and the links live in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location. The window reads the list when it opens and with its refresh button, never by itself, because each reading lists the keys.
 
 The window opens on the list. `?access=new` shows the form for a new e-mail, and `?access=<id>` shows one person, where the id is the start of the digest of the e-mail, so the address never holds an e-mail. The person of an administrator is chosen once, and the Worker refuses to link it to another e-mail.
 
@@ -733,7 +733,7 @@ The page no longer carries the `updates` of the data. The Worker sends each pers
 
 A badge with a lock marks each screen, or part of one, that the server gives only to an administrator, and the items that open them stay together in one list.
 
-The menu ends in one item with the lock, `?administration`, which turns to that list inside the menu. `source/client/controls/admin-items.ts` says what the list holds, which permission shows each item, and the windows that it opens. The number beside an item counts the unread notices that lead to those windows, and opening the item marks them as read. A profile with only one item gets it directly in the menu, with the lock.
+The last group of the menu ends in one item with the lock, `?administration`, which turns to that list inside the menu. `source/client/controls/admin-items.ts` says what the list holds, which permission shows each item, and the windows that it opens. The number beside an item counts the unread notices that lead to those windows, and opening the item marks them as read. A profile with only one item gets it directly in the menu, with the lock.
 
 Whoever edits a person gets no offer to suggest: `contribute` opens the form of a new relative, and the suggestion form stays closed. An administrator of a branch can still suggest about the people of the other branches, from the person.
 

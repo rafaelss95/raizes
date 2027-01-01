@@ -85,7 +85,6 @@ import { startProfiles } from '#source/infrastructure/profile-permissions';
 
 const LIST_SCREEN = '';
 const PROFILE_SELECT = 'access-profile';
-const REFRESH_INTERVAL_IN_MILLISECONDS = 60_000;
 const check = { count: 0 };
 const refreshedScreens = new Set([LIST_SCREEN, LOG_SCREEN]);
 
@@ -104,11 +103,7 @@ export function openAccessDialog(shown = LIST_SCREEN): void {
   };
   opened.screen = screen;
   openedWindow(WindowName.ACCESS, shown);
-  const refreshing = setInterval(() => {
-    refreshList(screen).catch(ignoreFailure);
-  }, REFRESH_INTERVAL_IN_MILLISECONDS);
   dialog.addEventListener('close', () => {
-    clearInterval(refreshing);
     opened.screen = null;
     closedWindow(WindowName.ACCESS);
   });
@@ -286,7 +281,7 @@ function goTo(screen: AccessScreen, shown: string): void {
   const row = screen.dialog.querySelector<HTMLElement>(`[id="access-row-${left}"]`);
   (row ?? elementOf('access-title', HTMLElement)).focus();
   if (screen.shown === LOG_SCREEN) {
-    refreshList(screen).catch(ignoreFailure);
+    run(screen, accessTexts.refreshing, refreshList);
   }
 }
 
@@ -318,10 +313,12 @@ async function openForOwner(value: string): Promise<void> {
 }
 
 function pressButton(screen: AccessScreen, dataset: DOMStringMap): void {
-  const { accessBack, accessOpen, accessRetry } = dataset;
+  const { accessBack, accessOpen, accessRefresh, accessRetry } = dataset;
   const entry = screen.emails.get(screen.shown);
   if (accessRetry != null) {
     run(screen, accessTexts.loading, loadList);
+  } else if (accessRefresh != null) {
+    run(screen, accessTexts.refreshing, refreshList);
   } else if (accessBack != null) {
     goTo(screen, profileOfScreen(screen.shown) == null ? LIST_SCREEN : PROFILES_SCREEN);
   } else if (accessOpen != null) {
@@ -351,14 +348,17 @@ function pressProfileButton(screen: AccessScreen, dataset: DOMStringMap): void {
 }
 
 async function refreshList(screen: AccessScreen): Promise<void> {
-  const isWaiting = (): boolean => isBusy(screen) || !refreshedScreens.has(screen.shown);
-  if (document.hidden || !screen.isLoaded || isWaiting()) {
+  const { emails, failure, log } = await loadAccessEmails();
+  if (!isOpen(screen)) {
+    return;
+  } else if (failure != null) {
+    showStatus(failure, StatusTone.FAILURE);
     return;
   }
-  const { emails, failure, log } = await loadAccessEmails();
-  if (failure == null && isOpen(screen) && !isWaiting()) {
-    Object.assign(screen, { emails: emailsById(emails), log });
+  Object.assign(screen, { emails: emailsById(emails), log });
+  if (refreshedScreens.has(screen.shown)) {
     draw(screen);
+    showStatus(accessTexts.refreshed, StatusTone.SUCCESS);
   }
 }
 

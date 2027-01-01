@@ -1,5 +1,5 @@
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest';
-import { allowEmail, loadAccessEmails, loadVisitor } from '#source/client/access/access-client';
+import { loadAccessEmails, loadVisitor } from '#source/client/access/access-client';
 import { openAccessDialog } from '#source/client/access/access-dialog';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import {
@@ -31,7 +31,6 @@ import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendJson } from '#tests/support/wo
 
 const confirmation = { role: 'alertdialog' };
 const FRIEND_EMAIL = 'friend@example.test';
-const MINUTE_IN_MILLISECONDS = 60_000;
 
 function serveFailure(): void {
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
@@ -43,6 +42,12 @@ function bodyText(): string {
 
 function statusText(): string {
   return controlOf('access-status').textContent;
+}
+
+async function untilStatus(text: string): Promise<void> {
+  await vi.waitFor(() => {
+    expect(statusText()).toBe(text);
+  });
 }
 
 function sendEmail(email: string): void {
@@ -363,17 +368,6 @@ test('keeps an answer that comes late out of a window opened again', async () =>
   expect(bodyText()).toContain(ADMINISTRATOR_EMAIL);
 });
 
-test('reads the list again by itself while it is on the screen', async () => {
-  await openLoadedDialog();
-  await allowEmail(FRIEND_EMAIL, { dayCount: null, personId: null, profile: AccessProfile.FAMILY });
-  expect(bodyText()).not.toContain(FRIEND_EMAIL);
-  vi.advanceTimersByTime(MINUTE_IN_MILLISECONDS);
-  await vi.waitFor(() => {
-    expect(bodyText()).toContain(FRIEND_EMAIL);
-  });
-  press({ data: { accessClose: anyValue } });
-});
-
 test('cancels the calendar link of a person, after asking', async () => {
   const store = memoryStore();
   await sendJson(store, 'POST', '/api/calendar-link', {});
@@ -390,9 +384,7 @@ test('cancels the calendar link of a person, after asking', async () => {
   press({ data: { accessCalendar: anyValue } });
   expect(controlLike(confirmation).textContent).toContain(accessTexts.cancelCalendar);
   press({ data: { element: 'access-confirm' } });
-  await vi.waitFor(() => {
-    expect(statusText()).toBe(canceledCalendarText(RELATIVE_EMAIL));
-  });
+  await untilStatus(canceledCalendarText(RELATIVE_EMAIL));
   expect(controlsLike({ data: { accessCalendar: anyValue } })).toHaveLength(0);
   expect([...store.entries.keys()].join(' ')).not.toContain('calendar-link:');
 });

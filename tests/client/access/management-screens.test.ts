@@ -92,10 +92,10 @@ test('shows the site as a profile before saving it, and comes back to the choice
   expect(currentProfile()).toBe(AccessProfile.ADMINISTRATOR);
   expect(viewState.rootId).toBe('aunt');
   expect(
-    controlsLike({ data: { opens: anyValue }, inside: { part: 'admin-menu' } }).map(
+    controlsLike({ data: { opens: anyValue }, inside: { part: 'admin-page' } }).map(
       ({ dataset }) => dataset.opens,
     ),
-  ).toStrictEqual(['suggestions']);
+  ).toStrictEqual(['suggestions', 'alerts']);
   bar?.querySelector('button')?.fire('click');
   await settledAnswers();
   expect(controlsLike(previewBar)).toHaveLength(0);
@@ -112,4 +112,22 @@ test('shows the site as a profile before saving it, and comes back to the choice
   await settledAnswers();
   expect(controlOf('access-status').textContent).toBe(accessTexts.failure);
   turn('canSeeHistory', true);
+});
+
+test('reads the list again only with the button, and keeps it when the answer fails', async () => {
+  await open('');
+  const [body, status] = [controlOf('access-body'), controlOf('access-status')];
+  await changeAccess(RELATIVE_EMAIL, { dayCount: 1, profile: AccessProfile.GUEST });
+  const guestName = accessProfileTexts[AccessProfile.GUEST];
+  expect(body.textContent).not.toContain(guestName);
+  press({ data: { accessRefresh: anyValue } });
+  expect(status.textContent).toBe(accessTexts.refreshing);
+  await settledAnswers();
+  expect(status.textContent).toBe(accessTexts.refreshed);
+  expect(body.textContent).toContain(guestName);
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
+  press({ data: { accessRefresh: anyValue } });
+  await settledAnswers();
+  expect(status.textContent).toBe(accessTexts.failure);
+  expect(body.textContent).toContain(guestName);
 });
