@@ -36,7 +36,6 @@ const familyWindows = new Set([
   WindowName.HISTORY,
   WindowName.HYPOTHESIS,
   WindowName.NOTIFICATIONS,
-  WindowName.PHOTO,
   WindowName.RECOLLECTION,
   WindowName.PROPOSAL,
   WindowName.SUGGESTION,

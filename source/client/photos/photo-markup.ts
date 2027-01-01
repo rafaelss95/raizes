@@ -23,15 +23,15 @@ export function choiceFootHtml(id: string): string | null {
     ? `<button class="button" data-ask-removal type="button">${photoTexts.remove}</button>`
     : '';
   const text = hasPhoto(id) ? photoTexts.change : photoTexts.choose;
-  return `<div class="sheet-foot photo-foot">${remove}<label class="button field-label photo-choice primary">${text}<input accept="image/*" data-element="photo-file" type="file" /></label></div>`;
+  return `<div class="sheet-foot photo-foot">${remove}<label class="button field-label photo-choice primary">${text}${fileFieldHtml('')}</label></div>`;
 }
 
 export function cropBodyHtml(): string {
-  return `<div aria-label="${photoTexts.cropLabel}" class="photo-stage" data-element="photo-stage" role="group" tabindex="0"><span aria-hidden="true" class="photo-ring"></span></div><label class="field-label photo-zoom"><span>${photoTexts.zoom}</span><input data-element="photo-zoom" max="${String(LARGEST_ZOOM)}" min="1" step="${String(ZOOM_STEP)}" type="range" value="1" /></label>${statusHtml(photoTexts.cropHint)}`;
+  return `<div aria-label="${photoTexts.cropLabel}" class="photo-stage" data-element="photo-stage" role="group" tabindex="0"><span aria-hidden="true" class="photo-ring"></span></div><label class="field-label photo-zoom"><span>${photoTexts.zoom}</span><input class="photo-zoom-bar" data-element="photo-zoom" max="${String(LARGEST_ZOOM)}" min="1" step="${String(ZOOM_STEP)}" type="range" value="1" /></label>${statusHtml(photoTexts.cropHint)}`;
 }
 
 export function cropFootHtml(): string {
-  return `<div class="sheet-foot photo-foot"><button class="button" data-cancel type="button">${photoTexts.cancel}</button><button class="button primary" data-save type="button">${photoTexts.send}</button></div>`;
+  return `<div class="sheet-foot photo-foot"><button class="button" data-dismiss type="button">${photoTexts.cancel}</button><button class="button primary" data-save type="button">${photoTexts.send}</button></div>`;
 }
 
 export function panelPhotoHtml({ id, name }: Person): string {
@@ -40,9 +40,14 @@ export function panelPhotoHtml({ id, name }: Person): string {
   if (!canChange && !hasPhoto(id)) {
     return `<span class="panel-photo">${face}</span>`;
   }
-  const label = canChange ? changePhotoText(name, hasPhoto(id)) : seePhotoText(name);
-  const icon = canChange ? `<span class="photo-mark">${CAMERA_ICON}</span>` : '';
-  return `<button aria-label="${escapedHtml(label)}" class="camera-button panel-photo" data-element="open-photo" type="button">${face}${icon}</button>`;
+  const mark = `<span class="photo-mark">${CAMERA_ICON}</span>`;
+  const field = fileFieldHtml(changePhotoText(name, hasPhoto(id)));
+  if (!hasPhoto(id)) {
+    return `<label class="panel-photo photo-choice">${face}${mark}${field}</label>`;
+  }
+  const view = `<button aria-label="${escapedHtml(seePhotoText(name))}" class="camera-button" data-element="open-photo" type="button">${face}</button>`;
+  const camera = canChange ? `<label class="photo-camera">${mark}${field}</label>` : '';
+  return `<span class="panel-photo">${view}${camera}</span>`;
 }
 
 export function photoBodyHtml({ id, name }: Person): string {
@@ -51,7 +56,12 @@ export function photoBodyHtml({ id, name }: Person): string {
 }
 
 export function removalFootHtml(id: string): string {
-  return `<div class="sheet-foot photo-foot"><p>${escapedHtml(removeQuestionText(firstName(id)))}</p><button class="button danger" data-remove type="button">${photoTexts.remove}</button><button class="button" data-cancel type="button">${photoTexts.cancel}</button></div>`;
+  return `<div class="sheet-foot photo-foot"><p class="photo-question">${escapedHtml(removeQuestionText(firstName(id)))}</p><button class="button danger" data-remove type="button">${photoTexts.remove}</button><button class="button" data-cancel type="button">${photoTexts.cancel}</button></div>`;
+}
+
+export function fileFieldHtml(label: string): string {
+  const name = label.length === 0 ? '' : ` aria-label="${escapedHtml(label)}"`;
+  return `<input accept="image/*"${name} class="photo-file" data-element="photo-file" type="file" />`;
 }
 
 function statusHtml(text: string): string {

@@ -27,7 +27,7 @@ import { HttpStatus } from '#source/infrastructure/http-status';
 import { listNotifications } from '#source/infrastructure/notifications';
 import { listOwnSuggestions, replyToQuestion } from '#source/infrastructure/own-suggestions';
 import { isOwner } from '#source/infrastructure/owners';
-import { handlePersonPhotos } from '#source/infrastructure/person-photos';
+import { handlePersonPhotos, showPersonPhotos } from '#source/infrastructure/person-photos';
 import { closedPermissions } from '#source/infrastructure/profile-permissions';
 import { markAllNotifications, markNotification } from '#source/infrastructure/read-notifications';
 import {
@@ -115,7 +115,7 @@ export async function handleApiRequest(
     return answer;
   }
   if (isGuestProfile(profile)) {
-    return handleGuest(request, pathname, {
+    return handleGuest(environment, request, pathname, {
       hasSeenTour: await hasSeenTour(environment, email),
       sessionSeconds: guestSessionSeconds(signedInAt),
     });
@@ -188,7 +188,12 @@ function handleEmailNews(
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }
 
-function handleGuest(request: Request, pathname: string, state: GuestState): Response {
+function handleGuest(
+  environment: Environment,
+  request: Request,
+  pathname: string,
+  state: GuestState,
+): Promise<Response> | Response {
   if (request.method === 'GET' && pathname === ACCESS_PATH) {
     return successResponse({
       permissions: closedPermissions,
@@ -196,6 +201,8 @@ function handleGuest(request: Request, pathname: string, state: GuestState): Res
       profile: AccessProfile.GUEST,
       ...state,
     });
+  } else if (request.method === 'GET' && pathname.startsWith(PERSON_PHOTOS_PATH)) {
+    return showPersonPhotos(environment, request, pathname);
   }
   throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.guestRefused);
 }

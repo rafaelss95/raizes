@@ -14,6 +14,7 @@ import { cousinExplanation } from '#source/client/kinship-dialog/kinship-sentenc
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
 import { paperGroupHtml } from '#source/client/panel/paper-group';
 import { personDetailsHtml } from '#source/client/panel/person-details';
+import { listenToPhotoFile } from '#source/client/photos/photo-file';
 import { panelPhotoHtml } from '#source/client/photos/photo-markup';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -81,6 +82,11 @@ export function selectPerson(id: string): void {
 }
 
 export function startPersonPanel(): void {
+  listenToPhotoFile(panelElement(), (file) => {
+    if (viewState.selectedId != null) {
+      pageAction('changePhoto')(viewState.selectedId, file);
+    }
+  });
   panelElement().addEventListener('click', ({ target }) => {
     if (target instanceof Element) {
       answerClick(target);

@@ -23,22 +23,25 @@ export function handlePersonPhotos(
   pathname: string,
   email: string,
 ): Promise<Response> {
-  const personId = pathname.slice(PERSON_PHOTOS_PATH.length + 1);
-  if (request.method === 'GET' && pathname === PERSON_PHOTOS_PATH) {
-    return listPhotos(environment);
-  }
-  if (!PERSON_ID_PATTERN.test(personId)) {
-    throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
-  }
   switch (request.method) {
     case 'DELETE':
-      return deletePhoto(environment, personId, email);
+      return deletePhoto(environment, photoOwnerId(pathname), email);
     case 'GET':
-      return sendPhoto(environment, request, personId);
+      return showPersonPhotos(environment, request, pathname);
     case 'PUT':
-      return receivePhoto(environment, request, personId, email);
+      return receivePhoto(environment, request, photoOwnerId(pathname), email);
   }
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
+}
+
+export function showPersonPhotos(
+  environment: Environment,
+  request: Request,
+  pathname: string,
+): Promise<Response> {
+  return pathname === PERSON_PHOTOS_PATH
+    ? listPhotos(environment)
+    : sendPhoto(environment, request, photoOwnerId(pathname));
 }
 
 async function deletePhoto(
@@ -63,6 +66,14 @@ async function listPhotos(environment: Environment): Promise<Response> {
 
 function photoKey(personId: string): string {
   return `${KeyPrefix.PERSON_PHOTO}${personId}`;
+}
+
+function photoOwnerId(pathname: string): string {
+  const personId = pathname.slice(PERSON_PHOTOS_PATH.length + 1);
+  if (!PERSON_ID_PATTERN.test(personId)) {
+    throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
+  }
+  return personId;
 }
 
 async function receivePhoto(

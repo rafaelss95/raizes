@@ -1,5 +1,6 @@
 import type { PeopleFilter } from '#source/client/people/people-filter';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { currentViewerId } from '#source/client/app/viewer';
 import { FilterPanel } from '#source/client/controls/filter-panel';
 import { closeSheet, showSheet, startSheet, takePlaceOf } from '#source/client/dialogs/sheet';
 import { elementOf } from '#source/client/page/dom';
@@ -12,6 +13,7 @@ import {
 } from '#source/client/people/people-filter';
 import { peopleListHtml } from '#source/client/people/people-markup';
 import { kinshipSheet, peopleSheet } from '#source/client/people/people-sheets';
+import { listenToPhotoFile } from '#source/client/photos/photo-file';
 import { peopleCountText } from '#source/client/texts/people-texts';
 
 const shown: ShownPeople = { filter: everyone };
@@ -31,6 +33,13 @@ export function startPeople(): void {
   searchField().addEventListener('input', showPeople);
   elementOf('kinship-opener', HTMLElement).addEventListener('click', () => {
     pageAction('openKinship')(null);
+  });
+  listenToPhotoFile(dialog, (file) => {
+    const id = currentViewerId();
+    if (id != null) {
+      closeSheet(peopleSheet);
+      pageAction('changePhoto')(id, file);
+    }
   });
   dialog.addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest('button') : null;
@@ -57,7 +66,7 @@ function drawFilters(filter: PeopleFilter): void {
 }
 
 function pressButton({ dataset }: HTMLButtonElement): void {
-  const { clearFilters, person, photoOf } = dataset;
+  const { clearFilters, person } = dataset;
   if (clearFilters != null) {
     searchField().value = '';
     drawFilters(everyone);
@@ -65,9 +74,6 @@ function pressButton({ dataset }: HTMLButtonElement): void {
     closeSheet(peopleSheet);
     pageAction('openPerson')(person);
     pageAction('selectPerson')(person);
-  } else if (photoOf != null) {
-    closeSheet(peopleSheet);
-    pageAction('openPhoto')(photoOf);
   }
 }
 

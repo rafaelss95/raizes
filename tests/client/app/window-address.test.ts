@@ -67,7 +67,6 @@ test.each([
   '?history',
   '?hypothesis',
   '?notifications',
-  '?photo=aunt',
   '?suggestions',
 ])('opens nothing of the family for a guest in %s', (search) => {
   setFamily({ ...sceneFamily, isGuest: true });

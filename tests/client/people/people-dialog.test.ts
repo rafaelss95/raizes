@@ -13,6 +13,7 @@ import {
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { sceneFamily } from '#tests/support/scene-family';
 
+const photoField = { data: { element: 'photo-file' }, inside: 'people-body' };
 const PUBLISHED_HOST = 'tree.example.test';
 const peopleList = { data: { element: 'people-body' } };
 
@@ -60,6 +61,15 @@ test('keeps the filters in the address and clears them all', () => {
   expect(listedIds()).toHaveLength(sceneFamily.people.length);
 });
 
+test('lists whoever uses the site first, and the others by letter', () => {
+  openWholePage({ hostname: PUBLISHED_HOST, linkedPersonId: 'child', search: '?people' });
+  const letters = controlsLike({ inside: 'people-body', tag: 'h3' }).map(
+    ({ textContent }) => textContent,
+  );
+  expect(listedIds().at(0)).toBe('child');
+  expect(letters).toStrictEqual(letters.toSorted());
+});
+
 test('floats the list of a filter over the window', () => {
   openWholePage({ search: '?view=canopy&people' });
   press({ data: { element: 'people-branches-button' } });
@@ -97,9 +107,11 @@ test('invites who is linked and has no photo, only in the whole list', () => {
   });
   expect(controlOf('people-body').textContent).toContain(photoTexts.inviteTitle);
   choose('lives', 'deceased');
-  expect(controlsLike({ data: { photoOf: anyValue } })).toHaveLength(0);
+  expect(controlsLike(photoField)).toHaveLength(0);
   controlOf('people-clear').click();
-  controlLike({ data: { photoOf: anyValue } }).fire('click');
+  const field = controlLike(photoField);
+  Object.assign(field, { files: [new File(['picture'], 'face.jpg', { type: 'image/jpeg' })] });
+  field.fire('change');
   vi.runOnlyPendingTimers();
   expect(controlOf('photo-modal').hidden).toBe(false);
 });
@@ -113,7 +125,7 @@ test('gives a guest the list without what is missing and without an invitation',
   });
   expect(listedIds()).toHaveLength(sceneFamily.people.length);
   expect(controlsLike({ data: { element: 'people-missing-button' } })).toHaveLength(0);
-  expect(controlsLike({ data: { photoOf: anyValue } })).toHaveLength(0);
+  expect(controlsLike(photoField)).toHaveLength(0);
 });
 
 test('finds a name in its own list and keeps only that person', () => {

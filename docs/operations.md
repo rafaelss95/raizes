@@ -126,8 +126,8 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `GET /api/email-news`                 | Signed in          | Says whether the e-mail summary is available and on       |
 | `GET /api/notifications`              | Signed in          | Lists the notifications of the visitor and which are read |
 | `GET /api/own-suggestions`            | Signed in          | Lists what the visitor sent, with the answers             |
-| `GET /api/person-photos`              | Family             | Lists who has a photo, with the version of each one       |
-| `GET /api/person-photos/<id>`         | Family             | Sends the photo of a person                               |
+| `GET /api/person-photos`              | Signed in          | Lists who has a photo, with the version of each one       |
+| `GET /api/person-photos/<id>`         | Signed in          | Sends the photo of a person                               |
 | `GET /api/recollections`              | Family             | Lists the questions closed for the visitor                |
 | `GET /api/research`                   | Administrator      | Lists what was found and waits for the tree               |
 | `GET /api/site-failures`              | Owner              | Lists what broke in the site, the latest first            |
@@ -703,7 +703,9 @@ The device crops the photo and sends a JPEG of 640 by 640 pixels. The Worker ref
 
 The photo stays in Workers KV as `person-photo:<person>`, and never in this repository. Its metadata holds a version, which is part of the address, so the browser keeps a photo for a week and still shows a new one at once.
 
-A guest receives no photo, not even of who died: the Worker answers 403 to the list and to each photo. The initials stay under the photo, and appear when there is none or when it does not load. The book, the shared picture, and the 3D tree use only the initials.
+The camera on the face in the person sheet opens the photos of the device at once, and then the window to frame the face. A tap on a face with a photo shows it large, with the button that removes it.
+
+A guest sees every photo, also of who is alive, and changes none. The initials stay under the photo, and appear when there is none or when it does not load. The book, the shared picture, and the 3D tree use only the initials.
 
 ## Home screen app
 
@@ -897,10 +899,9 @@ The page adds them only after the server says that the person is an administrato
 
 The build writes two pages: `dist/index.html` for the family and `dist/guest/index.html` for guests, which `source/client/guest/guest-family.ts` reduces before anything is written. With changes in the tree, the Worker reduces the changed family in the same way.
 
-The Worker gives a guest only the second page, the scripts, styles, and icons, and the pictures of documents that `source/client/guest/open-documents.ts` lists. Every other file answers 404, and every route of the API but `GET /api/access` and `POST /api/site-failures` answers 403.
+The Worker gives a guest only the second page, the scripts, styles, and icons, and the pictures of documents that `source/client/guest/open-documents.ts` lists. Every other file answers 404, and the API answers 403 to everything but `GET /api/access`, the routes that read photos, and `POST /api/site-failures`.
 
-- Someone alive appears with the name and the place in the tree, and nothing else.
-- Nobody appears with a photo, alive or not.
+- Someone alive appears with the name, the photo, and the place in the tree, and nothing else.
 - A text about someone who died is left out when it names someone alive, a person outside the tree in a recent generation, or a personal number.
 - A document appears only when its picture was reviewed and listed, and nobody alive is in it. A new document stays hidden from guests until someone reads the whole picture and adds its id to the list.
 
