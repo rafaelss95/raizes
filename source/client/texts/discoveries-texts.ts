@@ -65,13 +65,13 @@ export const discoveriesTexts = {
   documentsLabel: 'Documentos:',
   kin: {
     ageGap: 'Maior diferença de idade em um casal',
-    bornTogether: (day: string, parents: string): string =>
-      `Nasceram em ${day}, filhos de ${parents}. Deviam ser gêmeos.`,
+    bornTogether: (day: string, parents: string, twins: string): string =>
+      `Nasceram em ${day}, filhos de ${parents}. Eram ${twins}.`,
     cousins: 'Casamento entre primos',
     descendants: (names: string): string => `Os dois descendiam de ${names}.`,
     grandchildren: (names: string): string => `Os dois eram netos de ${names}.`,
     relatives: 'Casamento entre parentes',
-    sameDay: 'Irmãos nascidos no mesmo dia',
+    twins: 'Irmãos gêmeos',
     weakAncestry: 'Falta provar uma das ligações entre os dois',
     weakSiblings: 'Falta provar quem eram os pais',
     weddingAges: (when: string, elder: NamedAge, younger: NamedAge): string => {

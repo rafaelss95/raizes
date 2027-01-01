@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { copy, sessionEndedText } from '#source/copy';
-import { AccessKind } from '#source/infrastructure/access-kind';
+import { sessionEndedText } from '#source/client/texts/session-texts';
+import { copy } from '#source/copy';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { GUEST_SESSION_IN_HOURS } from '#source/infrastructure/guest-session';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import worker from '#source/infrastructure/worker';
@@ -30,7 +31,7 @@ afterEach(() => {
 async function visit(email: string, path: string, minutesAgo: number | null): Promise<Response> {
   const store = memoryStore();
   store.entries.set(`acesso:${GUEST_EMAIL}`, {
-    text: JSON.stringify({ expiresAt: null, kind: AccessKind.GUEST }),
+    text: JSON.stringify({ expiresAt: null, profile: AccessProfile.GUEST }),
   });
   const now = Math.floor(Date.now() / SECOND_IN_MILLISECONDS);
   const token = await signToken(

@@ -1,20 +1,39 @@
 import type { Person, PersonPlace } from '#source/client/family/family-types';
+import { personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
+import { twinIds } from '#source/client/family/twins';
 import { Country, originCopy } from '#source/client/texts/origin-texts';
 
 const SEPARATOR = ', ';
 const countries = Object.values(Country);
 
-export function birthOrigin({ places = [] }: Person): BirthOrigin | null {
-  const births = places.filter(
-    ({ fact, label }) =>
-      fact === LifeFact.BIRTH || (fact == null && originCopy.isOriginLabel(label)),
-  );
-  if (births.length > 0) {
-    return commonOrigin(births);
+export function birthOrigin(person: Person): BirthOrigin | null {
+  const { places = [] } = person;
+  const births = birthPlaces(person);
+  const known = births.length > 0 ? births : twinBirthplace(person)?.places;
+  if (known != null) {
+    return commonOrigin(known);
   }
   const baptism = commonOrigin(places.filter(({ fact }) => fact === LifeFact.BAPTISM));
   return baptism == null ? null : { ...baptism, isProbable: true };
+}
+
+export function twinBirthplace(person: Person): TwinBirthplace | null {
+  if (birthPlaces(person).length > 0) {
+    return null;
+  }
+  const [known = null] = twinIds(person.id).flatMap((twinId) => {
+    const places = birthPlaces(personOf(twinId));
+    return places.length === 0 ? [] : [{ places, twinId }];
+  });
+  return known;
+}
+
+function birthPlaces({ places = [] }: Person): ReadonlyArray<PersonPlace> {
+  return places.filter(
+    ({ fact, label }) =>
+      fact === LifeFact.BIRTH || (fact == null && originCopy.isOriginLabel(label)),
+  );
 }
 
 function commonOrigin(places: ReadonlyArray<PersonPlace>): BirthOrigin | null {
@@ -41,3 +60,5 @@ function originIn({ isProbable = false, place }: PersonPlace): BirthOrigin | nul
 }
 
 export type BirthOrigin = { country: Country; isProbable: boolean; state: string | null };
+
+type TwinBirthplace = { places: ReadonlyArray<PersonPlace>; twinId: string };

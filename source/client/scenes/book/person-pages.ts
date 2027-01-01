@@ -1,5 +1,6 @@
 import type { Person } from '#source/client/family/family-types';
 import type { BookWriter } from '#source/client/scenes/book/book-writer';
+import { ancestorLines } from '#source/client/family/ancestor-numbers';
 import { kinshipOf } from '#source/client/family/kinship';
 import { firstName, initials } from '#source/client/family/names';
 import {
@@ -15,7 +16,7 @@ import {
   TextAlign,
   textStyles,
 } from '#source/client/scenes/book/book-types';
-import { bookTexts } from '#source/client/texts/book-texts';
+import { bookNumberText, bookTexts, bookRepeatedText } from '#source/client/texts/book-texts';
 import { capitalized } from '#source/client/texts/joined-text';
 import { kinshipInSentence } from '#source/client/texts/kinship-words';
 import { viewCopy } from '#source/client/texts/view-texts';
@@ -43,10 +44,20 @@ export function writePerson(writer: BookWriter, rootId: string, person: Person):
   const place = { width: CONTENT_WIDTH_IN_POINTS - 72, x: pageSize.side + 72 };
   writer.skip(6);
   writer.write(name, { ...textStyles.heading, lineHeight: 24, size: 20 }, place);
-  const kinship = [kinshipText(rootId, id), bookYears(person) ?? ''].filter(
+  const lines = ancestorLines(rootId, id);
+  const [line] = lines;
+  const number = line == null ? '' : bookNumberText(line.number);
+  const kinship = [kinshipText(rootId, id), bookYears(person) ?? '', number].filter(
     (text) => text.length > 0,
   );
   writer.write(kinship.join(', '), textStyles.caption, place);
+  if (lines.length > 1) {
+    writer.write(
+      bookRepeatedText(lines.map(({ number: ofLine }) => ofLine)),
+      textStyles.caption,
+      place,
+    );
+  }
   writer.moveTo(Math.max(writer.top, start + face.radius * 2) + 16);
   for (const { label, proof, text } of personFacts(person)) {
     const style = { ...textStyles.body, lineHeight: 14, size: 10.5 };
@@ -77,7 +88,7 @@ export function writeText(writer: BookWriter, title: string, texts: ReadonlyArra
   }
 }
 
-function kinshipText(rootId: string, id: string): string {
+export function kinshipText(rootId: string, id: string): string {
   const kinship = capitalized(kinshipInSentence(kinshipOf(rootId, id)));
   return id === rootId ? '' : viewCopy.ofPerson(kinship, firstName(rootId));
 }

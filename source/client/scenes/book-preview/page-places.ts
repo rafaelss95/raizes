@@ -1,4 +1,5 @@
 import type { Area } from '#source/client/scenes/book-film/sheets';
+import { textScale } from '#source/client/page/text-scale';
 import { bookPage } from '#source/client/scenes/book-film/book-volume';
 import { pageSize } from '#source/client/scenes/book/book-types';
 
@@ -16,7 +17,7 @@ export const tilePage = {
 export function pagePlaces(groups: ReadonlyArray<PageGroup>, area: Area): DeskPlaces {
   const { rows, scale } = largestLayout(groups, area);
   const pageHeight = (tilePage.height + PILE_IN_PIXELS) * scale;
-  const rowHeight = pageHeight + LABEL_HEIGHT_IN_PIXELS + gaps.row;
+  const rowHeight = pageHeight + labelHeight() + gaps.row;
   const top = area.y + (area.height - rows.length * rowHeight + gaps.row) / 2;
   const places = rows.flatMap((row, rowIndex) => {
     const y = top + rowIndex * rowHeight;
@@ -41,6 +42,10 @@ export function pagePlaces(groups: ReadonlyArray<PageGroup>, area: Area): DeskPl
 
 function groupWidth(group: PageGroup, scale: number): number {
   return Math.max(group.labelWidth, pagesWidth(group, scale));
+}
+
+function labelHeight(): number {
+  return LABEL_HEIGHT_IN_PIXELS * textScale();
 }
 
 function largestLayout(groups: ReadonlyArray<PageGroup>, area: Area): DeskLayout {
@@ -73,7 +78,7 @@ function rowWidth(row: ReadonlyArray<PageGroup>, scale: number): number {
 }
 
 function scaleOf(rows: DeskRows, area: Area): number {
-  const labels = rows.length * (LABEL_HEIGHT_IN_PIXELS + gaps.row) - gaps.row;
+  const labels = rows.length * (labelHeight() + gaps.row) - gaps.row;
   const down = (area.height - margin.height - labels) / rows.length;
   const width = area.width - margin.width;
   let fitting = 0;

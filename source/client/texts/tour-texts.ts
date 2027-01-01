@@ -8,7 +8,7 @@ export const tourTexts = {
     text: 'A árvore começa em você. Arraste para ver o resto da família.',
     title: 'Você está aqui',
   },
-  replay: 'Para ver de novo, abra o menu e toque em Rever tour.',
+  replay: 'Para ver de novo, abra o menu e toque em Rever apresentação.',
   search: { text: 'A lupa acha qualquer pessoa da família pelo nome.', title: 'Procure alguém' },
   sheet: {
     text: 'Toque em uma pessoa para ver as datas, o parentesco e os documentos dela.',

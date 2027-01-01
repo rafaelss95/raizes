@@ -2,13 +2,13 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { requireRate } from '#source/infrastructure/access';
-import { linkedPersonId } from '#source/infrastructure/access-emails';
 import { administratorOf } from '#source/infrastructure/administrators';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { cleanJpeg } from '#source/infrastructure/jpeg-photo';
 import { cleanText, numberOf, valueAt } from '#source/infrastructure/json-values';
 import { successResponse } from '#source/infrastructure/responses';
 import { storedKeys } from '#source/infrastructure/stored-keys';
+import { linkedPersonId } from '#source/infrastructure/stored-profiles';
 import { KeyPrefix, PERSON_PHOTOS_PATH, RateName } from '#source/infrastructure/wire-format';
 
 const MAXIMUM_PHOTO_BYTE_COUNT = 400_000;
@@ -101,7 +101,9 @@ async function requirePhotoRight(
     linkedPersonId(environment, email),
     administratorOf(environment, email),
   ]);
-  const isAllowed = linkedId === personId || administrator?.reaches(personId) === true;
+  const isAllowed =
+    linkedId === personId ||
+    (administrator?.permissions.canEdit === true && administrator.reaches(personId));
   if (!isAllowed) {
     throw new RefusalError(HttpStatus.FORBIDDEN, copy.text.photoOfAnother);
   }

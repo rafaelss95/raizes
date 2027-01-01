@@ -10,6 +10,7 @@ import type { DocumentPassage, Family } from '#source/client/family/family-types
 import {
   DocumentFactKind,
   DocumentRole,
+  Filiation,
   MatterKind,
   UnreadField,
 } from '#source/client/family/document-record';
@@ -17,6 +18,11 @@ import {
 const SEPARATOR_PATTERN = /[^\p{L}\p{N}]+/gu;
 const PERSON_PATTERN = /\[([^|\]]+)\|\w+\]/gu;
 const factKinds = new Set<string>(Object.values(DocumentFactKind));
+const filiationPatterns = {
+  [Filiation.ILLEGITIMATE]: /il+eg/u,
+  [Filiation.LEGITIMATE]: /(?<!il?)leg/u,
+  [Filiation.NATURAL]: /nat/u,
+} satisfies Record<Filiation, RegExp>;
 const matterKinds = new Set<string>(Object.values(MatterKind));
 const roles = new Set<string>(Object.values(DocumentRole));
 const unreadFields = new Set<string>(Object.values(UnreadField));
@@ -87,10 +93,9 @@ function personProblems(person: CitedPerson, sources: RecordSources): ReadonlyAr
   const isPlaced = person.places.length > 0 && hasLines(person.places, sources);
   return [
     roles.has(person.role) ? [] : 'a cited person with an unknown role',
-    isPlaced ? [] : 'a cited person without lines in the transcription',
-    isPlaced && !writtenText(person.places, sources).includes(plainText(person.name))
-      ? 'a name that its lines do not have'
-      : [],
+    isPlaced
+      ? writingProblems(person, sources)
+      : 'a cited person without lines in the transcription',
     hasKnownPlaces([person.birthplace, person.residence], sources)
       ? []
       : 'a cited person at an unknown place',
@@ -118,6 +123,19 @@ function recordProblems(
     facts.flatMap((fact) => factProblems(fact, sources)),
     matters.flatMap((matter) => matterProblems(matter, sources)),
     people.flatMap((person) => personProblems(person, sources)),
+  ].flat();
+}
+
+function writingProblems(
+  { filiation, name, places }: CitedPerson,
+  sources: RecordSources,
+): ReadonlyArray<string> {
+  const text = writtenText(places, sources);
+  return [
+    text.includes(plainText(name)) ? [] : 'a name that its lines do not have',
+    filiation == null || filiationPatterns[filiation].test(text)
+      ? []
+      : 'a filiation that its lines do not have',
   ].flat();
 }
 

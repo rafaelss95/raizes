@@ -168,11 +168,27 @@
       </div>
     </div>
     <div class="actions">
-      <a class="scene-button" data-element="document-link" rel="noopener" target="_blank"
-        >{page.familySearch}</a
-      ><button class="main-action scene-button" data-element="document-skip" type="button">
-        {page.skipReading}
-      </button>
+      <p class="voice-notice" data-element="voice-notice" role="status"></p>
+      <div class="action-row reading-bar">
+        <div
+          class="text-tabs"
+          data-element="reading-speeds"
+          data-page-aria-label="{page.readingSpeed}"
+          role="group"
+        ></div>
+        <button
+          class="listen-button scene-button"
+          data-element="reading-listen"
+          type="button"
+        ></button>
+      </div>
+      <div class="action-row">
+        <a class="scene-button" data-element="document-link" rel="noopener" target="_blank"
+          >{page.familySearch}</a
+        ><button class="main-action scene-button" data-element="document-skip" type="button">
+          {page.skipReading}
+        </button>
+      </div>
     </div>
   </section>
   <button
@@ -265,41 +281,6 @@
       <ol class="timeline-years" data-element="timeline-years"></ol>
     </div>
   </div>
-</div>
-<div
-  aria-labelledby="tree-3d-title"
-  aria-modal="true"
-  class="tree-3d"
-  data-element="tree-3d"
-  hidden
-  role="dialog"
-  tabindex="-1"
->
-  <canvas aria-hidden="true" class="tree-3d-canvas tree-scene" data-element="tree-scene"></canvas
-  ><canvas aria-hidden="true" class="tree-3d-canvas tree-names" data-element="tree-names"></canvas>
-  <h2 class="tree-3d-title" id="tree-3d-title">{page.tree3D}</h2>
-  <p class="tree-3d-hint" data-element="tree-3d-hint">{page.tree3DHint}</p>
-  <div class="tree-3d-caption" data-element="tree-3d-caption" hidden>
-    <b class="tree-3d-name" data-element="tree-3d-name"></b
-    ><span class="tree-3d-role" data-element="tree-3d-role"></span>
-    <div class="tree-3d-actions">
-      <button class="scene-button" data-element="tree-3d-all" type="button">{page.showAll}</button
-      ><button class="main-action scene-button" data-element="tree-3d-person" type="button">
-        {page.showPerson}
-      </button>
-    </div>
-  </div>
-  <button
-    class="round scene-button tree-3d-close"
-    data-element="tree-3d-close"
-    data-label="{page.close}"
-    data-page-aria-label="{page.close}"
-    type="button"
-  >
-    <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
-      <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
-  </button>
 </div>
 <div class="context-menu" data-element="context-menu" hidden>
   <div

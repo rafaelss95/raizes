@@ -1,7 +1,7 @@
 import { pageAction } from '#source/client/app/page-actions';
 import { storeStartPerson } from '#source/client/app/start-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
-import { everyLevel, isInConfirmation } from '#source/client/controls/confirmation-filter';
+import { usualLevels, isKeptByConfirmation } from '#source/client/controls/confirmation-filter';
 import { allBranchIds, branchesOf } from '#source/client/family/branches';
 import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
@@ -14,6 +14,7 @@ import { currentLayout } from '#source/client/tree/layout-store';
 import { showSelectedPerson } from '#source/client/tree/viewport';
 import { captureFaces } from '#source/client/views/faces';
 import { focusFamily } from '#source/client/views/family-view';
+import { isTree3DView } from '#source/client/views/shown-view';
 import { enterView } from '#source/client/views/view-motion';
 
 export function openPerson(id: string): void {
@@ -39,13 +40,16 @@ export function openPerson(id: string): void {
     case ViewId.MAP:
       openInMap(id);
       break;
+    case ViewId.TREE_3D:
+      openInTree3D(id);
+      break;
   }
 }
 
 export function setRootPerson(id: string): void {
   const faces = captureFaces();
   storeStartPerson(id);
-  if (isReadingView()) {
+  if (isReadingView() || isTree3DView()) {
     viewState.focusedId = null;
   }
   pageAction('syncControls')();
@@ -60,7 +64,7 @@ function isOutsideBranches(id: string): boolean {
 }
 
 function isOutsideFilters(id: string): boolean {
-  return isOutsideBranches(id) || !isInConfirmation(id);
+  return isOutsideBranches(id) || !isKeptByConfirmation(id);
 }
 
 function isShown(id: string): boolean {
@@ -131,6 +135,13 @@ function openInMap(id: string): void {
   pageAction('showRoute')(id);
 }
 
+function openInTree3D(id: string): void {
+  if (isOutsideFilters(id)) {
+    showWithFilters(id);
+  }
+  pageAction('showInTree3D')(id);
+}
+
 function offerReturn(id: string, before: ViewBefore): void {
   const { rootId } = viewState;
   const { name } = personOf(id);
@@ -174,8 +185,8 @@ function showWithFilters(id: string): void {
   if (isOutsideBranches(id)) {
     viewState.branches = allBranchIds();
   }
-  if (!isInConfirmation(id)) {
-    viewState.confirmations = everyLevel;
+  if (!isKeptByConfirmation(id)) {
+    viewState.confirmations = usualLevels;
   }
   redrawControls(false);
 }

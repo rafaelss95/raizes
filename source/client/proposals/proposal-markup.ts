@@ -46,10 +46,10 @@ export function changesHtml(
     const { id, lines, quote, state, title } = change;
     const isOpen = state === ChangeState.OPEN;
     const isChosen = isOpen && chosen.has(id);
-    const reason = stateTexts[state] == null ? '' : `<small>${stateTexts[state]}</small>`;
-    return `<li class="proposal-change"${isChosen ? ' data-chosen' : ''}><label><input data-proposed="${id}" type="checkbox"${isChosen ? ' checked' : ''}${isOpen && !isLocked ? '' : ' disabled'}><span><b>${escapedHtml(title)}</b>${lines.map((line) => lineHtml(line)).join('')}${reason}</span></label><button class="proposal-quote" data-change-place="${id}" type="button">"${escapedHtml(answeredText(quote, answers))}"</button></li>`;
+    const reason = stateTexts[state] == null ? '' : noteHtml(stateTexts[state]);
+    return `<li class="proposal-change"${isChosen ? ' data-chosen' : ''}><label class="proposal-choice"><input class="proposal-tick" data-proposed="${id}" type="checkbox"${isChosen ? ' checked' : ''}${isOpen && !isLocked ? '' : ' disabled'}><span><b class="proposal-line">${escapedHtml(title)}</b>${lines.map((line) => lineHtml(line)).join('')}${reason}</span></label><button class="proposal-quote" data-change-place="${id}" type="button">"${escapedHtml(answeredText(quote, answers))}"</button></li>`;
   });
-  return `<h3>${proposalTexts.changes}</h3>${cards.length === 0 ? `<p class="hint">${proposalTexts.treeStays}</p>` : `<ul class="proposal-changes">${cards.join('')}</ul>`}`;
+  return `<h3 class="proposal-heading">${proposalTexts.changes}</h3>${cards.length === 0 ? `<p class="hint">${proposalTexts.treeStays}</p>` : `<ul class="proposal-changes">${cards.join('')}</ul>`}`;
 }
 
 export function chooserHtml(problem: string | null): string {
@@ -73,13 +73,13 @@ export function doubtsHtml(
   }
   const items = doubts.map(({ id, question }) => {
     const answer = answers.get(id) ?? '';
-    const form = `<form class="proposal-answer" data-answer-form="${id}"><label>${proposalTexts.answerLabel}<input autocomplete="off" class="ui-input" data-element="proposal-answer" maxlength="${String(ANSWER_LENGTH)}" type="text" value="${escapedHtml(answer)}"></label><button class="button" data-clear-answer="${id}" type="button">${proposalTexts.clearAnswer}</button><button class="button primary" type="submit">${proposalTexts.keepAnswer}</button></form>`;
+    const form = `<form class="proposal-answer" data-answer-form="${id}"><label class="proposal-answer-field">${proposalTexts.answerLabel}<input autocomplete="off" class="ui-input" data-element="proposal-answer" maxlength="${String(ANSWER_LENGTH)}" type="text" value="${escapedHtml(answer)}"></label><button class="button" data-clear-answer="${id}" type="button">${proposalTexts.clearAnswer}</button><button class="button primary" type="submit">${proposalTexts.keepAnswer}</button></form>`;
     const buttons = `<div class="proposal-pair"><button class="button" data-doubt-place="${id}" type="button">${proposalTexts.seeInPicture}</button><button class="button" data-write="${id}" type="button"${isLocked ? ' disabled' : ''}>${proposalTexts.write}</button></div>`;
     const known = answer.length === 0 ? '' : `<p><b>${escapedHtml(answer)}</b></p>`;
-    return `<li><p>${escapedHtml(question)}</p>${writingId === id ? form : `${known}${buttons}`}</li>`;
+    return `<li class="proposal-doubt"><p>${escapedHtml(question)}</p>${writingId === id ? form : `${known}${buttons}`}</li>`;
   });
   const isAnswered = doubts.every(({ id }) => answers.has(id));
-  return `<h3>${doubtCountText(doubts.length)}</h3><ul>${items.join('')}</ul>${isAnswered ? '' : `<p class="hint">${proposalTexts.unreadHint}</p>`}`;
+  return `<h3 class="proposal-heading">${doubtCountText(doubts.length)}</h3><ul class="proposal-doubts">${items.join('')}</ul>${isAnswered ? '' : `<p class="hint">${proposalTexts.unreadHint}</p>`}`;
 }
 
 export function footHtml(changeCount: number): string {
@@ -94,12 +94,12 @@ export function peopleHtml(people: Proposal['people'], answers: Answers, family:
     const role = roleText(person, about == null ? null : answeredText(about, answers));
     return personHtml(person, { family, index, name, role });
   });
-  return `<h3>${proposalTexts.people}</h3><div class="proposal-people">${rows.join('')}</div>`;
+  return `<h3 class="proposal-heading">${proposalTexts.people}</h3><div class="proposal-people">${rows.join('')}</div>`;
 }
 
 export function titleHtml({ document: { location, title, year } }: Proposal): string {
   const heading = title.includes(year) ? title : `${title}, ${year}`;
-  return `<b>${escapedHtml(heading)}</b><small>${escapedHtml(location)}</small>`;
+  return `<b class="proposal-document">${escapedHtml(heading)}</b><small class="proposal-note">${escapedHtml(location)}</small>`;
 }
 
 export function placeNoteHtml({ document: { isReserved } }: Proposal): string {
@@ -116,18 +116,22 @@ export function writtenHtml(reading: Reading, active: TextRange, answers: Answer
     const text = pieces.map((piece) => pieceHtml(piece, active, answers)).join('');
     return `<span data-line="${String(lineIndex)}" role="button" tabindex="0">${text}</span>${space}`;
   });
-  return `<h3>${proposalTexts.written}</h3><p class="proposal-text">${lines.join('')}</p><p class="hint">${proposalTexts.phraseHint}</p>`;
+  return `<h3 class="proposal-heading">${proposalTexts.written}</h3><p class="proposal-text">${lines.join('')}</p><p class="hint">${proposalTexts.phraseHint}</p>`;
 }
 
 function fileHtml(text: string, className: string): string {
-  return `<label class="${className} proposal-file">${text}<input accept=".json,application/json" data-element="proposal-file" type="file"></label>`;
+  return `<label class="${className} proposal-file">${text}<input accept=".json,application/json" class="proposal-file-input" data-element="proposal-file" type="file"></label>`;
 }
 
 function lineHtml({ after, before, label }: HistoryLine): string {
   const old =
-    before.length === 0 ? '' : `<small>${proposalTexts.before}: ${escapedHtml(before)}</small>`;
+    before.length === 0 ? '' : noteHtml(`${proposalTexts.before}: ${escapedHtml(before)}`);
   const name = label.length === 0 ? '' : `${escapedHtml(label)}: `;
   return `<span class="proposal-line">${name}${escapedHtml(after)}</span>${old}`;
+}
+
+function noteHtml(html: string): string {
+  return `<small class="proposal-line proposal-note">${html}</small>`;
 }
 
 function partHtml(name: string): string {
@@ -147,7 +151,7 @@ function personHtml(person: CitedPerson, { family, index, name, role }: PersonRo
           known.death == null ? [] : `${proposalTexts.died}: ${known.death}`,
         ].flat();
   const texts = [hint, person.match?.reason ?? '', facts].flat().filter((text) => text.length > 0);
-  return `<details class="proposal-person" data-state="${state}"><summary><span aria-hidden="true" class="proposal-initials">${escapedHtml(initials(person.name.replaceAll(DOUBT_PATTERN, '').trim()))}</span><span><b>${escapedHtml(name)}</b><small>${escapedHtml(role)}</small></span><span class="proposal-state">${label}</span>${CHEVRON}</summary>${texts.map((text) => `<p>${escapedHtml(text)}</p>`).join('')}<button class="button" data-person-place="${String(index)}" type="button">${proposalTexts.seeInPicture}</button></details>`;
+  return `<details class="proposal-person" data-state="${state}"><summary class="proposal-summary"><span aria-hidden="true" class="proposal-initials">${escapedHtml(initials(person.name.replaceAll(DOUBT_PATTERN, '').trim()))}</span><span><b class="proposal-line">${escapedHtml(name)}</b>${noteHtml(escapedHtml(role))}</span><span class="proposal-state">${label}</span>${CHEVRON}</summary>${texts.map((text) => `<p class="proposal-fact">${escapedHtml(text)}</p>`).join('')}<button class="button" data-person-place="${String(index)}" type="button">${proposalTexts.seeInPicture}</button></details>`;
 }
 
 function pieceHtml(
@@ -165,8 +169,8 @@ function pieceHtml(
   const html =
     marked.length === 0
       ? escapedHtml(text)
-      : `${escapedHtml(text.slice(0, from))}<mark>${escapedHtml(marked)}</mark>${escapedHtml(text.slice(to))}`;
-  return personId == null ? html : `<u>${html}</u>`;
+      : `${escapedHtml(text.slice(0, from))}<mark class="proposal-phrase">${escapedHtml(marked)}</mark>${escapedHtml(text.slice(to))}`;
+  return personId == null ? html : `<u class="proposal-known">${html}</u>`;
 }
 
 function stateOf({ match }: CitedPerson, isKnown: boolean): PersonState {

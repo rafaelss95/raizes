@@ -6,8 +6,15 @@ import { storedFamilyWith } from '#tests/support/stored-family';
 const firstLines = { firstLine: 0, lastLine: 1, passage: 0 };
 const child = { id: '1', name: 'Marina Souza', places: [firstLines], role: 'baptized' };
 
-function problemsWith(record?: object): ReadonlyArray<string> {
-  const lines = [{ text: 'baptizei a [Mari-|x]' }, { text: 'na Souza, filha' }];
+function filiationProblems(filiation: string): ReadonlyArray<string> {
+  return problemsWith(
+    { facts: [], people: [{ ...child, filiation }] },
+    'na Souza, filha illegitima',
+  );
+}
+
+function problemsWith(record?: object, lastLine = 'na Souza, filha'): ReadonlyArray<string> {
+  const lines = [{ text: 'baptizei a [Mari-|x]' }, { text: lastLine }];
   const documents = [
     {
       modernText: '',
@@ -46,6 +53,13 @@ test('refuses what the transcription does not have', () => {
     'a cited person without lines in the transcription',
     'a cited person without lines in the transcription',
   ]);
+});
+
+test('refuses a filiation that the transcription does not have', () => {
+  const problem = 'a filiation that its lines do not have';
+  expect(filiationProblems('illegitimate')).toStrictEqual([]);
+  expect(filiationProblems('legitimate')).toStrictEqual([problem]);
+  expect(filiationProblems('natural')).toStrictEqual([problem]);
 });
 
 test('refuses unknown people, places, and roles', () => {

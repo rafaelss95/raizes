@@ -6,18 +6,18 @@ import { spouseOf } from '#tests/support/relationships';
 
 const { kin } = discoveriesTexts;
 
-test('finds siblings born on the same day', () => {
+test('finds the twins of a family', () => {
   const changes = { told: { birth: '07/03/1890' }, uncle: { birth: '07/03/1890' } };
-  expect(cardLabeled(DiscoveryTopic.KIN, kin.sameDay, changes)).toMatchObject({
-    text: 'Nasceram em 07/03/1890, filhos de Bruno Lago e Celia Serra. Deviam ser gêmeos.',
+  expect(cardLabeled(DiscoveryTopic.KIN, kin.twins, changes)).toMatchObject({
+    text: 'Nasceram em 07/03/1890, filhos de Bruno Lago e Celia Serra. Eram gêmeos.',
     title: 'Fausto Lago e Gina Lago',
     warnings: [],
   });
   const probable = { ...changes, uncle: { birth: '07/03/1890', parentageProof: Proof.PROBABLE } };
-  expect(cardLabeled(DiscoveryTopic.KIN, kin.sameDay, probable)?.warnings).toStrictEqual([
+  expect(cardLabeled(DiscoveryTopic.KIN, kin.twins, probable)?.warnings).toStrictEqual([
     kin.weakSiblings,
   ]);
-  expect(cardLabeled(DiscoveryTopic.KIN, kin.sameDay)).toBeUndefined();
+  expect(cardLabeled(DiscoveryTopic.KIN, kin.twins)).toBeUndefined();
 });
 
 test('tells the ages of the couple with the widest gap', () => {

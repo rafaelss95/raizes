@@ -31,6 +31,17 @@ test.each([
   expect(history).toHaveLength(1);
 });
 
+test('puts the marker on the chosen view', () => {
+  openWholePage();
+  const button = controlLike({ data: { view: ViewId.FAN }, inside: 'views' });
+  Object.assign(button, { offsetHeight: 50, offsetLeft: 120, offsetTop: 3, offsetWidth: 60 });
+  button.fire('click');
+  expect(controlOf('views').style['--marker-left']).toBe('120px');
+  Object.assign(button, { offsetLeft: 90 });
+  button.fire('resize');
+  expect(controlOf('views').style['--marker-left']).toBe('90px');
+});
+
 test('stays in the same view, and ignores the space between the buttons', () => {
   openWholePage();
   switchView(ViewId.CANOPY);

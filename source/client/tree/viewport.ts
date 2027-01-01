@@ -6,6 +6,7 @@ import { treeArea } from '#source/client/controls/drawer-space';
 import { clamp } from '#source/client/motion/easing';
 import {
   isCanopyView,
+  isDrawingView,
   isReadingView,
   viewportElement,
   worldElement,
@@ -20,7 +21,6 @@ import { generationColumnWidth } from '#source/client/tree/generation-bands';
 import { currentLayout, viewTransform } from '#source/client/tree/layout-store';
 import { LayoutMode } from '#source/client/tree/layout-types';
 import { tellViewMoved } from '#source/client/tree/view-followers';
-import { isMapView } from '#source/client/views/shown-view';
 
 const FAR_SCALE = 0.6;
 const LARGEST_SCALE = 2.5;
@@ -127,7 +127,7 @@ export function focusRoot(): void {
 
 export function frameView(): void {
   const layout = currentLayout();
-  if (layout == null || isReadingView() || isMapView()) {
+  if (layout == null || !isDrawingView()) {
     return;
   }
   const { selectedId } = viewState;

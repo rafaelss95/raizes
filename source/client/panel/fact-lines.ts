@@ -1,7 +1,9 @@
 import type { Person, PersonDetail, PersonPlace } from '#source/client/family/family-types';
+import { twinBirthplace } from '#source/client/family/birth-origin';
 import { LifeFact } from '#source/client/family/family-types';
 import { oldestMention } from '#source/client/family/known-year';
 import { byGender } from '#source/client/family/relatives';
+import { twinWord } from '#source/client/family/twins';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { birthLabel, factHtml, factSource } from '#source/client/panel/facts';
@@ -11,6 +13,7 @@ import { sourceHtml } from '#source/client/panel/source-links';
 import { textWithoutPlaces } from '#source/client/panel/text-without-places';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
+import { twinTexts } from '#source/client/texts/twin-texts';
 
 const NOTE_START = '(';
 const toldFacts: ReadonlySet<LifeFact> = new Set([
@@ -63,7 +66,7 @@ function birthLine(person: Person): string {
   return detailLineHtml(
     label,
     factHtml({
-      placesHtml: placesHtml(places, label),
+      placesHtml: twinPlaceHtml(person, label) ?? placesHtml(places, label),
       source: factSource(person, LifeFact.BIRTH),
       sources: sourcesOf(person, LifeFact.BIRTH),
       text,
@@ -125,6 +128,16 @@ function toldLines(person: Person, fact: LifeFact, label: string): ReadonlyArray
     text,
   });
   return html.length === 0 ? [] : [detailLineHtml(label, html)];
+}
+
+function twinPlaceHtml(person: Person, label: string): string | null {
+  const known = twinBirthplace(person);
+  if (known == null) {
+    return null;
+  }
+  const { places, twinId } = known;
+  const words = twinTexts.likeTwin(byGender(twinId, twinTexts.likeSibling), twinWord(twinId) ?? '');
+  return `${placesHtml(places, label)}<div class="link-reason">${escapedHtml(words)}</div>`;
 }
 
 function writtenLines(

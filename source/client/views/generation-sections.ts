@@ -1,6 +1,7 @@
 import type { GenerationName } from '#source/client/texts/view-texts';
 import type { FamilyGroup, GroupPerson } from '#source/client/views/generation-groups';
 import { viewState } from '#source/client/app/view-state';
+import { isInConfirmation } from '#source/client/controls/confirmation-filter';
 import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
@@ -60,7 +61,8 @@ function groupHtml(group: FamilyGroup, direct: ReadonlySet<string>): string {
 function personHtml({ id, note }: GroupPerson, direct: ReadonlySet<string>): string {
   const person = personOf(id);
   const lines = [cardYears(person), note].filter((line) => line.length > 0);
-  return `<button class="person${direct.has(id) ? ' direct' : ''}" type="button" data-person-row="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<span class="person-text"><b class="person-name">${escapedHtml(shortPersonName(person))}</b>${lines.map((line) => `<small class="person-line">${withCrossIcon(line)}</small>`).join('')}</span></button>`;
+  const marks = [direct.has(id) ? ' direct' : '', isInConfirmation(id) ? '' : ' faded'].join('');
+  return `<button class="person${marks}" type="button" data-person-row="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<span class="person-text"><b class="person-name">${escapedHtml(shortPersonName(person))}</b>${lines.map((line) => `<small class="person-line">${withCrossIcon(line)}</small>`).join('')}</span></button>`;
 }
 
 function sectionHtml({ ids, level, name }: Generation, direct: ReadonlySet<string>): string {

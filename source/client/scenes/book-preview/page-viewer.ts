@@ -1,17 +1,26 @@
 import type { PageTile } from '#source/client/scenes/book-preview/page-tile';
 import type { SampledBook } from '#source/client/scenes/book/book-pages';
-import { ignoreFailure } from '#source/client/controls/elements';
+import { closestElement, ignoreFailure } from '#source/client/controls/elements';
+import { coverSiblings } from '#source/client/dialogs/covered-siblings';
+import {
+  LoadingDrawing,
+  loadingHtml,
+  loadingOf,
+  LoadingState,
+  setLoadingState,
+} from '#source/client/dialogs/loading';
 import { clamp } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { samplePageNumber } from '#source/client/scenes/book-preview/samples';
 import { canvasContext, drawingScale, newCanvas } from '#source/client/scenes/camera/canvas-frame';
-import { samplePlaceText } from '#source/client/texts/book-texts';
+import { bookTexts, samplePlaceText } from '#source/client/texts/book-texts';
 
 const durations = { appear: 220, close: 320, open: 420 };
 const FLY_EASING = 'cubic-bezier(.3,1,.4,1)';
+const FAILED_TEXT: string = LoadingState.FAILED;
 const SHARPNESS = 3;
 const state: ViewerState = {
-  book: null,
+  bookOf: () => Promise.resolve(null),
   drawn: new Set(),
   isClosing: false,
   night: null,
@@ -26,18 +35,18 @@ export function closePageViewer(): void {
   state.isClosing = false;
   stripElement().replaceChildren();
   state.night?.cancel();
-  setBehind(false);
+  coverSiblings(viewerElement(), false);
 }
 
 export function openPageViewer(
   { tile, tiles }: EnlargedTile,
-  book: Promise<SampledBook | null>,
+  bookOf: () => Promise<SampledBook | null>,
 ): void {
   const strip = stripElement();
-  Object.assign(state, { book, drawn: new Set(), isClosing: false, tiles });
+  Object.assign(state, { bookOf, drawn: new Set(), isClosing: false, tiles });
   strip.replaceChildren(...tiles.map((each) => slideOf(each)));
   viewerElement().hidden = false;
-  setBehind(true);
+  coverSiblings(viewerElement(), true);
   strip.scrollLeft = tiles.indexOf(tile) * strip.clientWidth;
   describe();
   elementOf('page-viewer-close', HTMLElement).focus({ preventScroll: true });
@@ -46,7 +55,13 @@ export function openPageViewer(
 
 export function startPageViewer(): void {
   const strip = stripElement();
-  strip.addEventListener('click', leave);
+  strip.addEventListener('click', (event) => {
+    if (closestElement(event, '[data-retry]') == null) {
+      leave();
+    } else {
+      fill(shownPlace()).catch(ignoreFailure);
+    }
+  });
   strip.addEventListener('scroll', () => {
     if (isViewerOpen() && !state.isClosing) {
       describe();
@@ -112,13 +127,19 @@ async function fill(place: number): Promise<void> {
   }
   state.drawn.add(place);
   const page = slide.firstElementChild ?? slide;
+  const loading = loadingOf(page);
+  if (loading.dataset.loading === FAILED_TEXT) {
+    setLoadingState(loading, LoadingState.LOADING);
+  }
   const canvas = await largePage(tile, page);
+  setLoadingState(loading, canvas == null ? LoadingState.FAILED : LoadingState.READY);
   if (canvas == null) {
+    state.drawn.delete(place);
     return;
   }
   canvas.className = 'page-viewer-picture';
   canvas.dataset.largePage = '';
-  page.append(canvas);
+  loading.before(canvas);
   if (!isMotionReduced()) {
     canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: durations.appear });
   }
@@ -129,7 +150,7 @@ async function largePage(
   { clientHeight, clientWidth }: Element,
 ): Promise<HTMLCanvasElement | null> {
   const scale = drawingScale(SHARPNESS);
-  const book = await state.book;
+  const book = await state.bookOf();
   const page = book?.pages[samplePageNumber(sample, book) - 1];
   if (page == null) {
     return null;
@@ -138,8 +159,7 @@ async function largePage(
     height: Math.round(clientHeight * scale),
     width: Math.round(clientWidth * scale),
   });
-  await page.drawOn(canvas);
-  return canvas;
+  return (await page.drawOn(canvas)) ? canvas : null;
 }
 
 async function fly(tile: PageTile, place: number, isOpening: boolean): Promise<void> {
@@ -185,22 +205,12 @@ async function leaveViewer(): Promise<void> {
   tile.element.focus({ preventScroll: true });
 }
 
-function setBehind(isBehind: boolean): void {
-  const viewer = viewerElement();
-  for (const element of viewer.parentElement?.children ?? []) {
-    if (element === viewer) {
-      continue;
-    }
-    element.toggleAttribute('inert', isBehind);
-  }
-}
-
 function shownPlace(): number {
   const { clientWidth, scrollLeft } = stripElement();
   return clamp(Math.round(scrollLeft / Math.max(1, clientWidth)), 0, state.tiles.length - 1);
 }
 
-function slideOf({ art }: PageTile): HTMLElement {
+function slideOf({ art, isReady }: PageTile): HTMLElement {
   const slide = document.createElement('div');
   const page = document.createElement('div');
   const canvas = document.createElement('canvas');
@@ -209,6 +219,17 @@ function slideOf({ art }: PageTile): HTMLElement {
   Object.assign(slide, { className: 'page-viewer-slide' });
   Object.assign(page, { className: 'page-viewer-paper' });
   page.append(canvas);
+  page.insertAdjacentHTML(
+    'beforeend',
+    loadingHtml({
+      drawing: LoadingDrawing.PAPER,
+      failure: bookTexts.pageFailure,
+      text: bookTexts.openingPage,
+    }),
+  );
+  if (isReady) {
+    setLoadingState(loadingOf(page), LoadingState.READY);
+  }
   slide.append(page);
   return slide;
 }
@@ -232,7 +253,7 @@ function viewerElement(): HTMLElement {
 export type EnlargedTile = { tile: PageTile; tiles: ReadonlyArray<PageTile> };
 
 type ViewerState = {
-  book: Promise<SampledBook | null> | null;
+  bookOf: () => Promise<SampledBook | null>;
   drawn: Set<number>;
   isClosing: boolean;
   night: Animation | null;

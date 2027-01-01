@@ -24,7 +24,6 @@ const TOO_MANY_WRITES_PATTERN = /too many requests/iu;
 const personalPrefixes = [KeyPrefix.NOTIFICATION_MARK, KeyPrefix.RECOLLECTION_REPLY] as const;
 const sharedPrefixes = [
   KeyPrefix.ACCESS,
-  KeyPrefix.ADMINISTRATOR,
   KeyPrefix.PERSON_PHOTO,
   KeyPrefix.RESEARCH_FIND,
   KeyPrefix.SETTLED_TREE_ALERT,

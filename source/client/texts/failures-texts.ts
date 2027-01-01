@@ -2,6 +2,7 @@ import { countedText } from '@rafaelss95/toolkit/counted-text';
 import type { ListedFailure } from '#source/client/site-failures/failures-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { ViewId } from '#source/client/app/view-state';
+import { adminMenuTexts } from '#source/client/texts/controls-texts';
 import { fullMomentText } from '#source/client/texts/moment-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { START_SCREEN } from '#source/infrastructure/wire-format';
@@ -30,7 +31,9 @@ const screenNames = new Map<string, string>([
   [ViewId.GENERATIONS, pageCopy.generationsView],
   [ViewId.LINES, pageCopy.linesView],
   [ViewId.MAP, pageCopy.mapView],
+  [ViewId.TREE_3D, 'Árvore em três dimensões'],
   [WindowName.ACCESS, pageCopy.access],
+  [WindowName.ADMINISTRATION, adminMenuTexts.title],
   [WindowName.ALERTS, pageCopy.treeAlerts],
   [WindowName.APPEARANCE, pageCopy.appearance],
   [WindowName.ARCHIVE, pageCopy.archive],
@@ -39,7 +42,6 @@ const screenNames = new Map<string, string>([
   [WindowName.CALENDAR, pageCopy.calendar],
   [WindowName.CORRECTION, pageCopy.correction],
   [WindowName.DATES, pageCopy.dates],
-  [WindowName.DISCOVERIES, pageCopy.discoveries],
   [WindowName.DOCUMENT, 'Documento'],
   [WindowName.EDIT, 'Editar ficha'],
   [WindowName.EXPORT, pageCopy.exportTree],
@@ -53,15 +55,16 @@ const screenNames = new Map<string, string>([
   [WindowName.OPENING, pageCopy.opening],
   [WindowName.PEOPLE, pageCopy.people],
   [WindowName.PHOTO, pageCopy.photo],
+  [WindowName.PROGRESS, pageCopy.progress],
   [WindowName.QUESTIONS, pageCopy.questions],
   [WindowName.PROPOSAL, pageCopy.reviewDocument],
   [WindowName.RECOLLECTION, pageCopy.recollection],
+  [WindowName.REPORT, 'Descendentes e folha de família'],
   [WindowName.SEARCH, pageCopy.searchPerson],
   [WindowName.STORIES, pageCopy.stories],
   [WindowName.SUGGESTION, pageCopy.suggest],
   [WindowName.SUGGESTIONS, pageCopy.suggestions],
   [WindowName.TIMELINE, pageCopy.timeline],
-  [WindowName.TREE_3D, 'Árvore em três dimensões'],
   [WindowName.UNLINK, pageCopy.unlink],
   [WindowName.VIEW_AS, pageCopy.viewAs],
 ]);

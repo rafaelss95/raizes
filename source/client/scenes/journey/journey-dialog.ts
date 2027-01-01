@@ -1,3 +1,4 @@
+import '#source/client/styles/journey.css';
 import type { JourneyElements } from '#source/client/scenes/journey/journey-page';
 import {
   closedWindow,

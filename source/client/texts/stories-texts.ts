@@ -2,6 +2,7 @@ import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { GenderWords } from '#source/client/family/relatives';
 import type { PhraseOptions } from '#source/client/stories/story-voice';
 import { LinkLevel } from '#source/client/family/link-level';
+import { StoriesTab } from '#source/client/stories/stories-tabs';
 import { monthNames } from '#source/client/texts/birthdays-texts';
 import { capitalized, spaced } from '#source/client/texts/joined-text';
 import { windowTitles } from '#source/client/texts/window-titles';
@@ -204,6 +205,8 @@ export const storiesTexts = {
   siblingsWord: 'irmãos',
   summary: (name: string, count: number, generationCount: number): string =>
     `A árvore traz ${count} ${count === 1 ? 'antepassado' : 'antepassados'} de ${name}, em ${generationCount} ${generationCount === 1 ? 'geração' : 'gerações'}.`,
+  tabs: { [StoriesTab.BRANCHES]: 'Ramos', [StoriesTab.DISCOVERIES]: 'Descobertas' },
+  tabsLabel: 'Partes das histórias',
   title: windowTitles.stories,
   toldAsChild: (name: string, child: string): string =>
     `${name.length === 0 ? 'Era' : `${name} era`} ${child}.`,

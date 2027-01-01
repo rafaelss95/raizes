@@ -1,3 +1,45 @@
+.stories-modal .suggestion-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stories-tabs {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-8);
+}
+
+.stories-tabs .stories-topic {
+  background-color: var(--stories-topic-background, transparent);
+  border: 0.0625rem solid var(--stories-topic-border, var(--border));
+  border-radius: var(--radius-pill);
+  color: var(--stories-topic-color, var(--text-soft));
+  cursor: pointer;
+  font-size: var(--font-size-14);
+  min-height: 2.25rem;
+  min-width: 0;
+  padding: 0 var(--space-4);
+}
+
+.stories-tabs .stories-topic:active {
+  transform: scale(0.96);
+}
+
+.stories-tabs .stories-topic[aria-pressed='true'] {
+  --stories-topic-background: var(--subtle);
+  --stories-topic-border: var(--accent);
+  --stories-topic-color: var(--accent);
+}
+
+.stories-topics {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: var(--topic-columns, repeat(auto-fit, minmax(5rem, 1fr)));
+
+  @container (width < 21rem) {
+    --topic-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .story {
   display: grid;
   gap: var(--space-14);

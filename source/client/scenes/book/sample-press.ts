@@ -11,6 +11,7 @@ const shared: SharedMetrics = { metrics: null };
 export class SamplePress implements BookPress {
   readonly metrics: TypeMetrics;
   readonly pages: SamplePage[] = [];
+  readonly paper = pageSize;
 
   constructor(metrics: TypeMetrics) {
     this.metrics = metrics;

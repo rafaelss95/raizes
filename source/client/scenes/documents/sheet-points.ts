@@ -1,4 +1,4 @@
-import type { DocumentPassage, FamilyDocument } from '#source/client/family/family-types';
+import type { FamilyDocument } from '#source/client/family/family-types';
 import type { Point } from '#source/client/motion/curves';
 import type { PlacedCamera } from '#source/client/scenes/camera/camera';
 import type { LinePlace } from '#source/client/scenes/documents/reading-script';
@@ -24,7 +24,12 @@ export function lineAt(
   return null;
 }
 
-export function nameAt(lines: DocumentPassage['lines'], { x, y }: Point): string | null {
+export function nameAt(
+  { passages }: FamilyDocument,
+  sheetIndex: number,
+  { x, y }: Point,
+): string | null {
+  const lines = passages.flatMap((passage) => (passage.sheet === sheetIndex ? passage.lines : []));
   for (const { box, names = [] } of lines) {
     const { bottom, top } = lineEdgesAt(box, x);
     const name = names.find(({ end, start }) => x > start && x < end);

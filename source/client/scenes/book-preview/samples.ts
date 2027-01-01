@@ -36,7 +36,7 @@ const pageFinders = new Map<SampleName, PageFinder>([
   [SampleName.FAN, (_start, { fanPage }): number => fanPage],
   [SampleName.PARENT, parentPage],
   [SampleName.SECOND_STORY, (start, { branchPages: [, second] }): number => second ?? start],
-  [SampleName.TRANSCRIPTION, (start): number => start + firstSheetCount()],
+  [SampleName.TRANSCRIPTION, (start, book): number => start + firstSheetCount(book)],
 ]);
 
 export function sampleParentId(rootId: string): string {
@@ -50,15 +50,18 @@ export function samplePageNumber({ name, part }: Sample, book: SampledBook): num
   return pageFinders.get(name)?.(start, book) ?? start;
 }
 
-function firstSheetCount(): number {
-  const [first] = readableDocuments();
+function firstSheetCount({ documentPages }: SampledBook): number {
+  const first = readableDocuments().find(({ id }) => documentPages.has(id));
   return first?.sheets.length ?? 0;
 }
 
-function parentPage(start: number, { pagesOf, rootId, starts }: SampledBook): number {
-  const end = Math.min(...[...starts.values()].filter((page) => page > start));
+function parentPage(
+  start: number,
+  { pages: written, pagesOf, rootId, starts }: SampledBook,
+): number {
+  const end = Math.min(written.length + 1, ...[...starts.values()].filter((page) => page > start));
   const pages = pagesOf(sampleParentId(rootId));
-  return pages.find((page) => page > start && page < end) ?? start + 1;
+  return pages.find((page) => page > start && page < end) ?? Math.min(start + 1, end - 1);
 }
 
 type PageFinder = (start: number, book: SampledBook) => number;

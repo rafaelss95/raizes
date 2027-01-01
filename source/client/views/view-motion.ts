@@ -2,7 +2,7 @@ import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Face, Faces } from '#source/client/views/faces';
 import { pageAction } from '#source/client/app/page-actions';
 import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
-import { isCanopyView, isReadingView, readingPane, worldElement } from '#source/client/page/areas';
+import { isCanopyView, isDrawingView, readingPane, worldElement } from '#source/client/page/areas';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { animateFromOrigin } from '#source/client/tree/animate-origin';
 import { growCanopy } from '#source/client/tree/grow-canopy';
@@ -10,7 +10,7 @@ import { applyViewTransform } from '#source/client/tree/viewport';
 import { centerOf } from '#source/client/views/center';
 import { captureFaces } from '#source/client/views/faces';
 import { flyFaces } from '#source/client/views/flying-faces';
-import { isFamilyView, isFanView, isMapView } from '#source/client/views/shown-view';
+import { isFamilyView, isFanView } from '#source/client/views/shown-view';
 
 const ENTRANCE_MILLISECONDS = 1300;
 const FLIGHT_MILLISECONDS = 240;
@@ -161,7 +161,7 @@ function moveMonogram(monogram: HTMLElement, { diameter, x, y }: Face): void {
 }
 
 function settleDrawing(): void {
-  if (!isReadingView() && !isMapView()) {
+  if (isDrawingView()) {
     applyViewTransform(false);
   }
 }

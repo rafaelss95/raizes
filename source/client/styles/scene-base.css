@@ -1,6 +1,5 @@
 .journey,
-.opening,
-.tree-3d {
+.opening {
   color: var(--cream);
   font-family: var(--font-serif);
   inset: 0;

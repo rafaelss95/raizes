@@ -11,7 +11,7 @@ import {
   otherSlaveryCards,
 } from '#source/client/discoveries/document-cards';
 import { cityCards, nameCards } from '#source/client/discoveries/family-counts';
-import { ageGapCards, cousinCards, sameDayCards } from '#source/client/discoveries/kin-records';
+import { ageGapCards, cousinCards, twinCards } from '#source/client/discoveries/kin-records';
 import { longestLifeCards, oldestBirthCards } from '#source/client/discoveries/life-records';
 import {
   longestMarriageCards,
@@ -69,7 +69,7 @@ function caseCards(topic: CaseTopic): ReadonlyArray<DiscoveryCard> {
     case DiscoveryTopic.DISPUTE:
       return [told, otherCaseCards()].flat();
     case DiscoveryTopic.KIN:
-      return [sameDayCards(), told, ageGapCards(), cousinCards()].flat();
+      return [twinCards(), told, ageGapCards(), cousinCards()].flat();
     case DiscoveryTopic.NICKNAME:
       return [nicknameCards(), told].flat();
   }

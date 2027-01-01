@@ -1,6 +1,6 @@
 import { isHidden } from '#source/client/controls/elements';
 import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
-import { attachedFileIds } from '#source/client/forms/attachments';
+import { attachedFileIds } from '#source/client/forms/attached-files';
 import { elementOf } from '#source/client/page/dom';
 
 const snapshots = new Map<string, string>();

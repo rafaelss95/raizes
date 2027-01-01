@@ -59,6 +59,7 @@ Siblings without a date of birth keep the order of the list of people. `source/c
 
 - `facts`: what happened, with the date and the place.
 - `people`: everyone the paper cites, with the role, the name as written, and the age, occupation, birthplace, residence, and marital status when the paper says them. `of` is the `id` of the cited person that the role is about: the father of the groom has the `id` of the groom.
+- `filiation` of a cited person: `illegitimate`, `legitimate`, or `natural`, as the paper calls the child. Nothing when the paper does not say it.
 - `matters`: the cases that the paper tells, for the discoveries.
 - `places`: the lines of the transcription that say it.
 - `unread`: what the paper has and nobody could read. Never fill it in.
@@ -72,6 +73,7 @@ Siblings without a date of birth keep the order of the list of people. `source/c
 - `birth`: around the year that the age gives, from the youngest age, and the birthplace when every paper agrees on it.
 - `death`: before the first paper that says that the person was already dead.
 - `factSources`: the documents that tell each fact.
+- `filiations`: what each paper says, for someone who has died, when at least one says `natural` or `illegitimate`.
 - `godparents`, and `godchildren` who are outside the tree.
 - `details`: the occupation, when nobody wrote one and `occupationNames` in `recorded-facts-texts.ts` has today's word for it.
 - `parentageProof`: `document`, when one paper names the person and both parents, and only the family told it before.
@@ -95,6 +97,10 @@ The build fails when the scripts of the first screen, together, pass the limit o
 ### Pictures of a document
 
 `source/client/scenes/documents/picture-worker.ts` decodes the sheets away from the page, because a large sheet decoded in the page stops it. The worker also sends smaller sizes of each sheet, and the reader draws the smallest one that is still sharp. The reading starts with the first sheet, and waits for a later one only if it gets there first. A browser without the worker decodes in the page.
+
+The reading goes at 0.5x, 1x, or 2x, and the device remembers the choice. At 1x a line takes about as long as somebody who reads it aloud. The voice of the device reads at the same speed, and only after a touch, because iPhones refuse a voice that starts alone.
+
+While it speaks, the voice leads: each word it reaches moves the picture and the text (`voice-pace.ts`), and a voice that does not tell its words moves them phrase by phrase. The text never leaves the device, so only a voice installed in it is used, and the page tells when there is none in Portuguese.
 
 ### Speed limits
 
@@ -218,7 +224,7 @@ Every day at 9:00 UTC, 6 in the morning for the family, the cron trigger of `wra
 
 It warns little on purpose. An approximate date counts as a range, a date before or after a limit stays open, and a pair of facts is only odd when no date inside the ranges makes sense. A case that a note of the person explains is left out.
 
-Nothing changes in the tree by itself. An administrator reads the warnings in their own window (`?alerts`), which shows both facts side by side, and the bell has one line for each day with something new. The owner sees every warning, and another administrator only the ones about their own branches.
+Nothing changes in the tree by itself. An administrator who edits records reads the warnings in their own window (`?alerts`), which shows both facts side by side, and the bell has one line for each day with something new. The owner sees every warning, and another administrator only the ones about their own branches.
 
 - `tree-alerts` in Workers KV holds the open warnings, with the moment each one was found, and a digest of what was checked. Without a new build or a new change, the check stops there, because the Workers Free plan gives little processor time to each run.
 - `tree-alert-settled:<id>` marks a warning as right, and deleting it brings the warning back. The `id` comes from the people and the dates, so a new date is a new warning.
@@ -337,7 +343,22 @@ The window, the filters, and the list keep their size and place with every filte
 
 `source/client/tour` darkens the page and lights one place at a time: the card of the visitor, a relative, and the button that suggests or edits. A visitor whose tree is not their own starts at the search instead, and a guest gets no step about suggestions. Each step names its element in `tour-steps.ts`, and the light follows that element on every frame, so a change of layout needs no change there.
 
-The tour opens by itself once for each e-mail, after the opening film, and never over an address that opens a window or a person. `POST /api/tour` stores that under `tour-seen:` in Workers KV, and the device remembers it too. The menu opens the tour again, and so does `?tour`. Its script and its style load apart from the first screen.
+The tour opens by itself once for each e-mail, after the opening film, and never over an address that opens a window or a person. `POST /api/tour` stores that under `tour-seen:` in Workers KV, and the device remembers it too. The menu shows the opening film again and then the tour, and skipping the film goes straight to the tour. `?opening` and `?tour` open each one alone. Its script and its style load apart from the first screen.
+
+## Menu
+
+The menu has few items, in groups of more than one, and a window that only complements another opens from inside it:
+
+- The kinship of two people opens from the people window, takes its place, and goes back to the same list.
+- The timeline opens over the dates window, and closing it returns there.
+- The journey opens from the map, because both tell where the family lived.
+- The list of sent suggestions has the button that starts a new one.
+
+Each of them keeps its own address, so an old link still opens it.
+
+## 3D tree
+
+`?view=3d` is a view of the page, beside the fan and the map, and its script loads only when someone opens it. `person` is who the camera is close to, and `details` opens the sheet over the tree. The old `?tree-3d=<person>` still opens it. The filters of branch and confirmation take the faces out and keep the limbs, and the view frees its canvas when another one opens. A device without WebGL 2 goes back to the canopy, with a notice that says why.
 
 ## Calendar
 
@@ -375,8 +396,11 @@ The views that draw the tree with cards or lines share these parts. None of them
 - A band behind each generation has its name in a column of its own, so no text covers a card. Up close, the column is narrow and also has the years of birth of the people drawn in the band, or of baptism when the birth has no year. From afar it has only the names, and the whole tree fits beside it.
 - A small map of the tree shows which part is on the screen, and a press on it goes there. On a phone it appears while the tree moves and leaves shortly after. It never appears while the whole tree fits on the screen.
 - One button opens every limb, and closes them once they are all open. Closing stops at the generations that are always open. The button that frames the tree changes only the zoom. On a narrow phone the zoom buttons leave, because two fingers do the same.
-- A couple stands side by side with a pair of rings, and siblings stand apart, joined by the line above them. In the canopy a frame also holds the couple. `itemGaps` in `canopy-measures.ts` keeps siblings further apart than a couple.
-- When other relatives stand between the couple, the rings go where their branches meet, above the child. `source/client/tree/couples.ts` draws the rings for people with a relationship and for the parents of the same person. The children come down from the rings.
+- A couple stands side by side with a sign, and siblings stand apart, joined by the line above them. In the canopy a frame also holds the couple. `itemGaps` in `canopy-measures.ts` keeps siblings further apart than a couple.
+- `source/client/family/union-kind.ts` picks the sign. Joined rings mean married, also after a death. Rings apart mean separated. A plain dash means that the file has no marriage, as for companions and for parents without a relationship. A tap on the sign says the names, and the legend explains each one.
+- The parents of someone are always drawn as a couple, also without a relationship in the file. When they stand apart, the sign stays at their height, on the line between them, or below each card when someone stands between them. It never goes next to the child.
+- A couple with a common ancestor gets a double line in dark red, and its sign takes the same color. `source/client/family/kin-couples.ts` computes it from the parents. A probable link on the way to the ancestor dashes the line. The tree draws it up to cousins of the third degree, and the panel tells any kinship, with a link to each common ancestor. A guest sees it only when both have died.
+- Children of one mother with the same whole date of birth are twins. `source/client/family/twins.ts` finds them, and nothing in the file says so. They stand together, their lines open from one point, and the card and the panel have the word, by sex and by how many they are. A twin without a birthplace takes the one of the other as certain, and the panel tells where it came from. A guest sees it only when both have died.
 - A flag on the card tells the state of birth in Brazil, or the country. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag.
 - A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend shows one flag, on its example card.
 - `source/client/tree/camera.ts` moves the tree. The zoom stretches what is already drawn, and the tree is drawn sharp again once the fingers stop. `leaf-merging.ts` joins the leaves of a large tree in a few paths, and only the limbs on the screen grow when every limb opens.
@@ -467,17 +491,21 @@ The years of a card follow one pattern in every view. Someone alive has the year
 
 With neither year, the card shows the oldest baptism, marriage, or document that names the person, such as "† Citado em 1796". `source/client/family/known-year.ts` reads that year, and leaves out the documents that are only a clue. A record with no picture on the site counts when `mentions` of the person has its `title` and `year`. It is not a fact of the life of the person, so the dates, the journey, and the GEDCOM file do not use it.
 
-## Questions
+## Progress
 
-The window `?questions` lists what the family still wants to find. Nobody writes that list: `source/client/questions` reads the tree and asks one question for each person who has died and has no parents, date, or place, or whose link has no proof. A question leaves the list when `data/family.json` gets the proof. People who are alive never enter. A hypothesis about nobody in the list is an item of its own.
-
-A card above the list opens `?questions=proof`, which tells how much of the tree has proof, for each generation and for each side. `source/client/family/ancestor-proof.ts` counts it from the data, from the person linked to the email or chosen in "Ver como":
+The window `?progress` tells how much of the tree has proof, for each generation and for each side. `source/client/family/ancestor-proof.ts` counts it from the data, from the person linked to the email or chosen in "Ver como":
 
 - The total of a generation is every place in it, such as 16 for the parents of the great-grandparents, and not only the people already found.
 - A place takes the weakest link on its own way to the visitor, with the rule of `path-level.ts`. Only a way with a document in every link counts as proven. What the family tells and what is probable have their own parts of the bar.
 - Someone who is an ancestor through two lines fills two places, and each place follows its own way.
-- A line stops at the first person whose parents are unknown or probable. That row leads to the question about that person, and says how many ancestors wait for the same proof.
+- A line stops at the first person whose parents are unknown or probable. That row opens the question about that person, and says how many ancestors wait for the same proof.
 - For a guest, a generation with someone alive says only that it is reserved.
+
+The column of the generations in the tree shows the same percentage under the name of each generation. A press on it opens the window at that generation, as in `?progress=7`. The number leaves when the tree starts at someone other than the visitor, and a guest sees none for a generation with someone alive. The old address `?questions=proof` still opens the window.
+
+## Questions
+
+The window `?questions` lists what the family still wants to find. Nobody writes that list: `source/client/questions` reads the tree and asks one question for each person who has died and has no parents, date, or place, or whose link has no proof. A question leaves the list when `data/family.json` gets the proof. People who are alive never enter. A hypothesis about nobody in the list is an item of its own.
 
 A filter above the list keeps one kind of question and goes into the address as the value of the window, such as `?questions=parents`. `question-section.ts` lists the kinds.
 
@@ -512,11 +540,11 @@ A line follows the father, or the mother when the father is unknown, from the ol
 
 ## Discoveries
 
-The window `?discoveries=<tab>` has the tabs `cases`, `records`, `slavery`, and `work`, and opens on the records. A tab without content does not appear.
+The discoveries are the second tab of the stories window, at `?stories=discoveries,<topic>`. The topics are `cases`, `records`, `slavery`, and `work`, and it opens on the records. A topic without content does not appear. The old `?discoveries=<topic>` still opens it.
 
 The page computes what the fields of `data/family.json` can tell, in `source/client/discoveries`, so a new person or fact appears by itself. The records are the longest life, the longest marriage, the most marriages, the youngest marriage, the most common name, the city with the most people, and the oldest birth and document.
 
-The cases it computes are siblings born on the same day, the widest age gap of a couple, marriages of cousins, births outside Brazil, and the details whose label starts with `Apelido`, `Cargo`, `Formação`, `Posto militar`, or `Profissão`. Only the dead enter, except in the nicknames, which a guest receives only for the dead.
+The cases it computes are twins, the widest age gap of a couple, marriages of cousins, births outside Brazil, and the details whose label starts with `Apelido`, `Cargo`, `Formação`, `Posto militar`, or `Profissão`. Only the dead enter, except in the nicknames, which a guest receives only for the dead.
 
 A detail starts with what the card shows: `Capitão (source).`, `Lavrador (source).`, or `Name. Who told it.`, with `, provável` after a nickname that nobody confirmed. A person enters by the highest rank that opens a sentence, in the order of `militaryRanks`.
 
@@ -534,6 +562,18 @@ A card warns by itself when the way from the viewer to one of its people has a p
 
 A guest receives only the items whose texts name nobody alive, without the documents that are closed to guests, and does not see the empty section of crimes or the oldest document, which may be closed to them.
 
+## Numbers of the ancestors
+
+Each ancestor has a number that the page computes: the person at the base of the tree is 1, a father has twice the number of the child, and a mother has one more than that. This is the Sosa-Stradonitz system. The numbers start again when the base of the tree changes, as the kinship words do. The sheet and the book show them, and the cards do not.
+
+Someone who is an ancestor by more than one line has one number for each line. `source/client/family/ancestor-numbers.ts` lists the lines, with the smallest number first. The sheet shows each line from the last person that all of them share, and tells which ones pass a probable link. On the tree, only the ancestor where the lines meet has the sign with the count, because everyone above them repeats for the same reason.
+
+## Natural children
+
+A diamond at the top of the card, where the line of the parents arrives, marks a child of parents who were not married. It is filled when every paper that speaks of it agrees, and hollow when the papers disagree, and then the sheet shows what each one says. It comes only from `filiation` in the records, never from a missing marriage, and only for someone who has died. A guest sees it only when both parents have died too.
+
+There is no sign for adoption, because no record in the tree tells one.
+
 ## Book
 
 The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, stories, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.
@@ -541,6 +581,16 @@ The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, 
 The first screen shows the pages of the book in order, drawn in `source/client/scenes/book-preview`. The pages of a part that leaves go to its row, and the others come together. The cover, the tree, and the generations always enter, so no book is empty.
 
 A line joins the pages of a part above its name and its page count. A touch on a page opens it large. A touch on a choice in the middle of a move starts from where each page is, with the speed it has, and goes to the last choice. A new `BookPart` needs its place in `bookOrder`, its names in `book-choices.ts` and `part-label.ts`, and its pages in `samples.ts`.
+
+The documents and the people have a choice of their own, one by one, in `book-picker.ts`. It opens over the first screen, with the addresses `?book=documents` and `?book=people`. The shortcuts come first, then the search and the groups by generation, branch, or kind.
+
+"Principais" has the shortest certain documents that name a person with their parents, which `proof-documents.ts` finds on its own. `book-selection.ts` keeps the choice on the device. It stores the name of a shortcut or the items left out, so a new document enters the book without another choice. The book starts with everything.
+
+The page count of each document is measured once, so a choice changes the total at once. The pages of the people are estimated in proportion until the book is measured again, a moment after the last touch.
+
+Each small page has its size from the start and shows a sheet of paper with a leaf until it is drawn, part by part. A page that fails shows an arrow, and a touch tries again. The look comes from `dialogs/loading.ts`, which has one `LoadingState` and serves any part of the page that waits.
+
+The caption of a document takes the room it needs at the foot of the sheet, and the picture takes the rest. A long caption never starts another page.
 
 `BookWriter` lays out the pages and hands each stroke to a press. `PdfPress` writes the PDF, and `SamplePress` keeps the strokes to draw a page on a canvas. Both measure the text in the same way, so the page counts and the pages of the first screen, small and large, are the ones of the PDF, without creating it. The leather cover comes from `cover-sheet.ts` in all of them.
 
@@ -568,7 +618,7 @@ Locked documents stay out of both. A guest has neither the button nor the window
 
 The window `?people` lists everyone in the tree by name. Its value holds the filters, separated by commas: a branch, `living` or `deceased`, a level of `LinkLevel`, and `no-date`, `no-document`, or `no-photo`. A guest does not have the filter of what is missing. What a person types in the search does not go into the address.
 
-The filter `?confirmation` takes one or more of the same levels, as in `?confirmation=document,family`. With every level chosen, nothing is filtered and the address has no value.
+The filter `?confirmation` takes one or more of the same levels, as in `?confirmation=document,family`. At first, `probable` is not chosen: who depends on a probable link is dimmed, stays in every view, and lights up when opened. That choice has no value in the address. With every level chosen, nothing is dimmed. Any other choice takes the rest out of the generations and of the map.
 
 The level of a person is the weakest link on the way to the visitor, the same way that the sheet shows, and `source/client/family/path-level.ts` works it out.
 
@@ -576,7 +626,7 @@ Who came in by marriage takes the weaker of the level of the partner and the pro
 
 For a guest, the living have no level, and the links to them stay out of the count: the level then speaks only of the links that the guest can see.
 
-The canopy, the lines, and the fan dim who does not match, and the canopy opens the limbs on the way to who does. The generations and the map leave them out. The family view has no filters. The list of people filters by the same level.
+The canopy, the lines, and the fan dim who does not match, and the canopy opens the limbs on the way to who does. The generations, the map, and the 3D tree leave them out. The family view has no filters. The list of people filters by the same level.
 
 ## Photos of people
 
@@ -605,9 +655,18 @@ iPhone copies the cookies of Safari when the icon is added. After that the app h
 
 ## Export
 
-The window `?export` lists the ways to take the tree. Each one opens in the same window, with a value of its own: `file`, `image`, and `print`. The list is `source/client/export/export-options.ts`, and a new way is one more entry there. A guest sees every entry, and those that are only for the family are closed with a lock. The old address `?share` opens the picture.
+The window `?export` lists the ways to take the tree. Each one opens in the same window, with a value of its own: `file`, `image`, and `print`. The dossier and the family reports open in windows of their own. The list is `source/client/export/export-options.ts`, and a new way is one more entry there. A guest sees every entry, and those that are only for the family are closed with a lock. The old address `?share` opens the picture.
 
 The page makes each file on the device of the visitor from the same family as the page, so nothing goes to the server.
+
+### Family reports
+
+The window `?report` holds two reports, and each one appears on the screen and as an A4 PDF. They also open from the sheet of a person. The PDF uses the writer of the book.
+
+- `?report=descendants,<person>` lists everyone who came from one person, by generation. A second person after the first keeps only the children of both. The numbers are those of d'Aboville: 1.2.3 is the third child of the second child of number 1. Whoever descends by two paths is listed in the first one, and the second points to that number. Without a person, it starts from the ancestor with the most descendants.
+- `?report=family-sheet,<person>,<person>` is the sheet of one couple: the facts of both, their parents, the union, the children from the oldest to the youngest, and the documents with their source. When only one parent is known, the second value is `none`. The PDF shrinks the letters a little to fit in one page, and goes on to a second page when that is not enough. Clues are not documents of the couple, so they stay out.
+
+A probable link is marked, and so is everyone who comes after it. Both reports read the same family as the page, so a guest gets no date of anyone alive and a reserved document stays closed. `source/client/scenes/family-reports/` holds both.
 
 ### Tree to print
 
@@ -650,7 +709,7 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name.
 
-A window with something to say has a value, such as `compare`, `document`, `dossier`, `edit`, `export`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `archive`, `book`, `calendar`, `dates`, `failures`, `history`, `notifications`, `recollection`, `timeline`, `tour`, and `week-summary`.
+A window with something to say has a value, such as `compare`, `document`, `dossier`, `edit`, `export`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `report`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `archive`, `book`, `calendar`, `dates`, `failures`, `history`, `notifications`, `recollection`, `timeline`, `tour`, and `week-summary`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
@@ -672,11 +731,13 @@ The Worker answers nothing, not even a picture, before it checks two things: the
 
 Without `ACCESS_AUDIENCE` or `ACCESS_TEAM_DOMAIN` the site stays closed to everyone. With an empty list, only the owner enters. `keep_vars` in `wrangler.json` keeps the variables on every deploy.
 
-The owner opens the menu of the page and chooses the access item to add or remove an e-mail, or to link an e-mail to a person of the tree. The list and the links live in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location.
+The owner opens the menu of the page and chooses the access item to add or remove an e-mail, or to link an e-mail to a person of the tree. The list and the links live in Workers KV, so no e-mail is in this repository, and a removal takes up to about a minute to reach every location. The window reads the list when it opens and with its refresh button, never by itself, because each reading lists the keys.
 
 The window opens on the list. `?access=new` shows the form for a new e-mail, and `?access=<id>` shows one person, where the id is the start of the digest of the e-mail, so the address never holds an e-mail. The person of an administrator is chosen once, and the Worker refuses to link it to another e-mail.
 
-Each e-mail enters as family or as a guest. An administrator is always family, and so is an entry without a `kind`. A guest entry may hold `expiresAt`, and the Worker refuses the guest from that instant on. A guest entry with an end that cannot be read is refused too, and so is an entry that is not a JSON object.
+Each e-mail has one access profile, `AccessProfile` in `source/infrastructure/access-profile.ts`: guest, family, administrator, or owner. The owner comes only from `ACCESS_ADMINISTRATORS`.
+
+The entry of any other e-mail in Workers KV holds its `profile`. An older entry holds it in `kind`, and one with neither is family. A guest entry may hold `expiresAt`, and the Worker refuses the guest from that instant on. A guest entry with an end that cannot be read is refused too, and so is an entry that is not a JSON object.
 
 A new invitation lasts 1, 3, or 7 days, and the Worker refuses a longer one or one without an end. An older entry keeps its term until an administrator changes it.
 
@@ -704,18 +765,23 @@ An open page calls `GET /api/access` when it opens and every five minutes while 
 
 The Worker keeps one record for each e-mail in Workers KV (`access-visit:`), with the last visit, the sign-in, and the end of the token. There is no history, and no record of what the person opened. A new visit replaces the record at most once every four minutes, so the free plan has room for it. Someone is online when the last visit is less than ten minutes old, and an invitation counts as accepted from the first visit. The record goes away with the access.
 
-### Administrators
+### Access profiles
 
-Only the owner gives and takes the role of administrator, in the access window. The Worker keeps it in Workers KV (`access-administrator:<email>`), and only for a family e-mail linked to a person. It goes away with the link or the family access.
+A permission belongs to a profile, never to a person. `source/infrastructure/profile-permissions.ts` holds what each profile starts with, and the owner changes the family and administrator profiles in the access window. The choices live in Workers KV (`access-profiles`) and reach everyone with the profile in about a minute. The Worker checks each permission again in every request.
 
-| What                                       | Owner | Administrator                | Family             |
-| ------------------------------------------ | ----- | ---------------------------- | ------------------ |
-| Edit records, answer suggestions and finds | All   | Own branches                 | No                 |
-| See the history of the tree                | All   | Own branches                 | No                 |
-| Undo a change                              | All   | Only their own               | No                 |
-| Hear news, in the bell and by e-mail       | All   | Own branches                 | Own branches       |
-| Open a reserved document                   | All   | When the document cites them | When it cites them |
-| Access, levels, deletion of suggestions    | All   | No                           | No                 |
+| What                                         | Owner | Administrator, at the start       | Family, at the start |
+| -------------------------------------------- | ----- | --------------------------------- | -------------------- |
+| `canSend`: send suggestions                  | Yes   | Yes                               | Yes                  |
+| `canEdit`: edit records, undo own changes    | All   | Own branches                      | No                   |
+| `canReview`: answer suggestions and finds    | All   | Own branches                      | No                   |
+| `canSeeHistory`: see the history of the tree | All   | Own branches                      | No                   |
+| `reservedReach`: open reserved documents     | All   | Own branches, and what cites them | Only what cites them |
+
+`canReview` needs `canEdit`, because an approval edits the tree. The owner can do everything, and a guest nothing beyond the page of the guests, so neither can change. Only the owner reaches the accesses, the levels, who is online, and the deletion of suggestions. An administrator needs a linked person, because the person gives the branches.
+
+The owner can see the site as a profile before saving it. The preview changes only the page: the requests still go out as the owner, so the lists of suggestions and of history show everything.
+
+Each change in the accesses leaves one record in Workers KV (`access-log:`), with who made it, when, and what changed. The record is in the metadata of the key. Only the owner sees them, the last 100.
 
 The branches of a person come from the blood. Who only married into the family has the branches of the partner, or of the children. The login decides, never the person that the page is seen as.
 
@@ -723,7 +789,9 @@ The branches of a person come from the blood. Who only married into the family h
 
 A document whose owner is alive starts reserved, and `isReserved` in the data says otherwise. The owner changes the level in the document itself, and `document-levels` in Workers KV keeps the choice.
 
-The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner and to the people cited in the document. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book, the export, the comparison, and the dossier leave locked documents out.
+The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner, to the people cited in the document, and to whoever the access profile allows.
+
+A document is of a branch when one of its owners is, or, without owners, when everyone cited is. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book, the export, the comparison, and the dossier leave locked documents out.
 
 `access-rules.json`, `document-texts/`, `email-news.json`, `site-version.txt`, and `tree-watch.json` hold what the Worker needs for these decisions, and it answers 404 to anyone who asks for them.
 
@@ -733,7 +801,11 @@ The page no longer carries the `updates` of the data. The Worker sends each pers
 
 ### What only an administrator sees
 
-A badge with a lock marks each screen, or part of one, that the server gives only to an administrator, and the items that open them stay together at the end of the menu, each with a lock.
+A badge with a lock marks each screen, or part of one, that the server gives only to an administrator, and the items that open them stay together in one list.
+
+The last group of the menu ends in one item with the lock, `?administration`, which turns to that list inside the menu. `source/client/controls/admin-items.ts` says what the list holds, which permission shows each item, and the windows that it opens. The number beside an item counts the unread notices that lead to those windows, and opening the item marks them as read. A profile with only one item gets it directly in the menu, with the lock.
+
+Whoever edits a person gets no offer to suggest: `contribute` opens the form of a new relative, and the suggestion form stays closed. An administrator of a branch can still suggest about the people of the other branches, from the person.
 
 The page adds them only after the server says that the person is an administrator, so the page that anyone else receives does not have it. `adminBadgeTexts` in `source/client/texts/access-texts.ts` holds the text, which changes when there is more than one administrator. Put the badge only where the Worker refuses the others.
 

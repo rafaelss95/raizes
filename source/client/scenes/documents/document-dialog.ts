@@ -73,9 +73,7 @@ export function startDocuments(): void {
   startPictureDecoder();
   const elements = documentElements();
   const reader = new DocumentReader(elements);
-  const tools = new TextTools(elements.text, () => {
-    reader.skip();
-  });
+  const tools = new TextTools(elements.text, reader);
   const dialog: DocumentDialog = {
     elements,
     focusBefore: null,
@@ -356,12 +354,13 @@ function showPerson(dialog: DocumentDialog, id: string): void {
       break;
     case ViewId.LINES:
     case ViewId.MAP:
+    case ViewId.TREE_3D:
       break;
   }
 }
 
 function tapPicture(dialog: DocumentDialog, point: Point): void {
-  const { reader } = dialog;
+  const { reader, tools } = dialog;
   switch (reader.stage) {
     case ReadingStage.FINISHED: {
       const personId = reader.personAt(point);
@@ -373,6 +372,7 @@ function tapPicture(dialog: DocumentDialog, point: Point): void {
     case ReadingStage.LOADING:
       break;
     case ReadingStage.READING:
+      tools.silence();
       reader.skip();
       break;
   }

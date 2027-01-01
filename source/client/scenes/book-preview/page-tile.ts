@@ -2,11 +2,18 @@ import type { SpringState } from '#source/client/motion/spring';
 import type { PagePlace } from '#source/client/scenes/book-preview/page-places';
 import type { Sample } from '#source/client/scenes/book-preview/samples';
 import type { SamplePage } from '#source/client/scenes/book/sample-page';
+import {
+  LoadingDrawing,
+  loadingHtml,
+  loadingOf,
+  LoadingState,
+  setLoadingState,
+} from '#source/client/dialogs/loading';
 import { springState } from '#source/client/motion/spring';
 import { isMotionReduced } from '#source/client/page/dom';
 import { tilePage } from '#source/client/scenes/book-preview/page-places';
 import { canvasContext, drawingScale, newCanvas } from '#source/client/scenes/camera/canvas-frame';
-import { enlargeText } from '#source/client/texts/book-texts';
+import { enlargeText, openAgainText } from '#source/client/texts/book-texts';
 
 const LIFT = 'translateY(-14px) scale(1.14) rotate(-3deg)';
 const SHARPNESS = 2;
@@ -18,10 +25,10 @@ export class PageTile {
   readonly sample: Sample;
   #cover: HTMLCanvasElement | null = null;
   #flight: Flight | null = null;
-  #isBlank = true;
   #lift: Animation | null = null;
   #page: SamplePage | null = null;
   #place: Place | null = null;
+  #state = LoadingState.LOADING;
 
   constructor(sample: Sample) {
     const scale = drawingScale(SHARPNESS);
@@ -38,12 +45,21 @@ export class PageTile {
       height: `${String(tilePage.height)}px`,
       width: `${String(tilePage.width)}px`,
     });
-    element.setAttribute('aria-label', enlargeText(sample.title));
     element.append(this.art);
+    element.insertAdjacentHTML('beforeend', loadingHtml({ drawing: LoadingDrawing.PAPER }));
+    this.#show(LoadingState.LOADING);
+  }
+
+  get isFailed(): boolean {
+    return this.#state === LoadingState.FAILED;
   }
 
   get isMoving(): boolean {
     return this.#flight != null;
+  }
+
+  get isReady(): boolean {
+    return this.#state === LoadingState.READY;
   }
 
   cover(sheet: HTMLCanvasElement, duration: number): void {
@@ -56,16 +72,37 @@ export class PageTile {
   }
 
   async draw(page: SamplePage): Promise<void> {
+    if (this.#page === page) {
+      return;
+    }
     this.#page = page;
-    const wasBlank = this.#isBlank;
     const canvas = newCanvas({ height: this.art.height, width: this.art.width });
-    await page.drawOn(canvas);
+    const isWhole = await page.drawOn(canvas);
     if (this.#page !== page) {
       return;
     }
-    this.paint(canvas);
-    if (wasBlank && !isMotionReduced()) {
-      this.art.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 });
+    if (isWhole) {
+      this.paint(canvas);
+    } else {
+      this.#show(LoadingState.FAILED);
+    }
+  }
+
+  async drawAgain(): Promise<boolean> {
+    const page = this.#page;
+    this.wait();
+    if (page == null) {
+      return false;
+    }
+    this.#page = null;
+    await this.draw(page);
+    return true;
+  }
+
+  fail(): void {
+    const isLoading = this.#state === LoadingState.LOADING;
+    if (isLoading) {
+      this.#show(LoadingState.FAILED);
     }
   }
 
@@ -92,14 +129,20 @@ export class PageTile {
   }
 
   paint(source: HTMLCanvasElement): void {
-    this.#isBlank = false;
     const { height, width } = this.art;
     canvasContext(this.art).drawImage(source, 0, 0, width, height);
+    this.#show(LoadingState.READY);
   }
 
   uncover(): void {
     this.#cover?.remove();
     this.#cover = null;
+  }
+
+  wait(): void {
+    if (this.isFailed) {
+      this.#show(LoadingState.LOADING);
+    }
   }
 
   #motion(): Motion | null {
@@ -109,6 +152,16 @@ export class PageTile {
     }
     const elapsed = Number(flight.animation.currentTime ?? 0) - flight.delay;
     return motionAt(flight, Math.max(0, elapsed));
+  }
+
+  #show(state: LoadingState): void {
+    const { title } = this.sample;
+    this.#state = state;
+    this.element.setAttribute(
+      'aria-label',
+      this.isFailed ? openAgainText(title) : enlargeText(title),
+    );
+    setLoadingState(loadingOf(this.element), state);
   }
 
   #stop(): number | null {

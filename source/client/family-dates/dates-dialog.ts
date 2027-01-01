@@ -58,6 +58,9 @@ export function startDates(): void {
   elementOf('dates-calendar', HTMLElement).addEventListener('click', () => {
     pageAction('openCalendar')();
   });
+  elementOf('timeline-opener', HTMLElement).addEventListener('click', () => {
+    pageAction('openTimeline')();
+  });
   startDismissal(dialog, closeDates);
   announceToday(new Date());
 }

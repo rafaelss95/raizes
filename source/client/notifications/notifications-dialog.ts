@@ -1,23 +1,25 @@
 import type { NotificationTarget } from '#source/client/notifications/notification-store';
 import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { showAdminCounts } from '#source/client/controls/admin-menu';
 import { ignoreFailure, isInside } from '#source/client/controls/elements';
+import { setUnreadWindows } from '#source/client/controls/unread-windows';
 import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
+import { isGuest } from '#source/client/family/family-store';
 import { refreshEmailNews, startEmailNews } from '#source/client/notifications/email-news';
 import {
   markAllRead,
   markRead,
+  markSeen,
   refreshNotifications,
   shownNotifications,
   unreadCount,
+  unreadTargets,
 } from '#source/client/notifications/notification-store';
 import { notificationListHtml } from '#source/client/notifications/notifications-markup';
 import { elementOf } from '#source/client/page/dom';
-import {
-  bellText,
-  notificationsTexts,
-  unreadBadgeText,
-} from '#source/client/texts/notifications-texts';
+import { unreadBadgeText } from '#source/client/texts/controls-texts';
+import { bellText, notificationsTexts } from '#source/client/texts/notifications-texts';
 import { refreshTree } from '#source/client/tree-changes/changes-store';
 
 const PAGE_LENGTH = 30;
@@ -27,18 +29,14 @@ const sheet = { element: 'notifications-panel', name: WindowName.NOTIFICATIONS }
 const screen: NotificationsScreen = { observer: null, refreshedAt: 0, shownCount: PAGE_LENGTH };
 
 export function startNotifications(): void {
-  registerPageActions({ showNews: showChanges });
+  if (isGuest()) {
+    return;
+  }
+  registerPageActions({ seeNews, showNews: showChanges, toggleNotifications });
   startSheet(sheet, openNotifications);
   startEmailNews();
   elementOf(sheet.element, HTMLElement).addEventListener('close', () => {
     showExpanded(false);
-  });
-  elementOf('notifications-button', HTMLElement).addEventListener('click', () => {
-    if (isSheetOpen(sheet)) {
-      closeSheet(sheet);
-    } else {
-      openNotifications();
-    }
   });
   document.addEventListener('pointerdown', (event) => {
     if (!isInside(elementOf('bell', HTMLElement), event)) {
@@ -157,7 +155,13 @@ async function refresh(): Promise<void> {
   }
 }
 
+function seeNews(name: string): void {
+  keep(markSeen([name])).catch(ignoreFailure);
+}
+
 function showBell(): void {
+  setUnreadWindows(unreadTargets());
+  showAdminCounts();
   const count = unreadCount();
   const badge = elementOf('notifications-badge', HTMLElement);
   const button = elementOf('notifications-button', HTMLElement);
@@ -176,6 +180,14 @@ function showChanges(): void {
   showBell();
   if (isSheetOpen(sheet)) {
     drawList();
+  }
+}
+
+function toggleNotifications(): void {
+  if (isSheetOpen(sheet)) {
+    closeSheet(sheet);
+  } else {
+    openNotifications();
   }
 }
 

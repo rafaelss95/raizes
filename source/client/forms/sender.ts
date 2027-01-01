@@ -1,7 +1,6 @@
 import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
 import { isViewerLinked } from '#source/client/app/start-person';
 import { currentViewerId } from '#source/client/app/viewer';
-import { closestElement } from '#source/client/controls/elements';
 import { enhanceSelect, syncSelects } from '#source/client/controls/select-menu';
 import { findPerson } from '#source/client/family/family-store';
 import { peopleWithAccess } from '#source/client/family/people-list';
@@ -39,18 +38,6 @@ export function setUpSender(form: string): void {
   fillSender(form, stored ?? viewerName(), stored != null);
 }
 
-export function startSender(): void {
-  document.addEventListener('click', (event) => {
-    const button = closestElement(event, '.change-name');
-    const name = button?.dataset.element ?? '';
-    if (name.endsWith(CHANGE_NAME_SUFFIX)) {
-      const form = name.replace(CHANGE_NAME_SUFFIX, '');
-      fillSender(form, viewerName(), false);
-      focusSenderName(form);
-    }
-  });
-}
-
 function buildNameList(form: string): void {
   const select = elementOf(`${form}-sender`, HTMLSelectElement);
   if (select.dataset.isBuilt != null) {
@@ -66,6 +53,10 @@ function buildNameList(form: string): void {
     }
   });
   enhanceSelect(select, true);
+  elementOf(`${form}${CHANGE_NAME_SUFFIX}`, HTMLElement).addEventListener('click', () => {
+    fillSender(form, viewerName(), false);
+    focusSenderName(form);
+  });
 }
 
 function chooseName(form: string, name: string | null): void {

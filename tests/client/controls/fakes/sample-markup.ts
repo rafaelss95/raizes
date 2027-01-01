@@ -16,22 +16,18 @@ export const SAMPLE_MARKUP = `
   </div>
   <button data-element="filters-button"><span data-element="filters-badge" hidden></span></button>
   <button data-element="menu-button" class="news"></button>
-  <nav data-element="menu"><div data-element="menu-list"></div>
+  <nav data-element="menu"><div data-element="menu-list"><div data-element="menu-settings"></div></div>
     <button class="menu-item" data-opens="appearance"></button>
     <button class="menu-item" data-opens="dates"></button>
-    <button class="menu-item" data-opens="discoveries"></button>
     <button class="menu-item" data-opens="stories"></button>
     <button class="menu-item" data-opens="book"></button>
     <button class="menu-item" data-opens="export"></button>
-    <button class="menu-item" data-opens="journey"></button>
-    <button class="menu-item" data-opens="kinship"></button>
-    <button class="menu-item" data-opens="opening"></button>
+    <button class="menu-item" data-opens="presentation"></button>
+    <button class="menu-item" data-opens="progress"></button>
     <button class="menu-item" data-opens="questions"></button>
     <button class="menu-item" data-opens="recollection"></button>
     <button class="menu-item" data-opens="start"></button>
     <button class="menu-item" data-element="sent-suggestions" data-opens="suggestions"><span></span></button>
-    <button class="menu-item" data-opens="timeline"></button>
-    <button class="menu-item" data-opens="tree3D"></button>
     <button class="menu-item" data-opens="archive"></button>
     <button class="menu-item"></button>
   </nav>
@@ -40,6 +36,7 @@ export const SAMPLE_MARKUP = `
   <div data-element="views"><button data-element="tab-tree"></button></div>
   <div data-element="reading-pane"></div>
   <div data-element="family-map"></div>
+  <div data-element="tree-3d"></div>
   <div data-element="viewport">
     <div data-element="world"><div data-element="hit-card" class="card legend-hit" data-part="card"></div></div>
     <button data-element="focus-root-button"></button>
@@ -94,7 +91,7 @@ export const SAMPLE_MARKUP = `
 </div>
 <div data-element="document" hidden></div>
 <div data-element="dates-modal" hidden></div>
-<div data-element="discoveries-modal" hidden></div>
+<div data-element="kinship-modal" hidden></div>
 <div data-element="stories-modal" hidden></div>
 <div data-element="calendar-modal" hidden></div>
 <div data-element="export-modal" hidden></div>
@@ -191,18 +188,15 @@ export const SAMPLE_MARKUP = `
   <button data-element="week-summary-close" data-dismiss></button>
   <div data-element="week-summary-body" class="dialog-body"></div>
 </div>
-<div data-element="backups-modal" class="suggestion-modal" hidden>
-  <button data-element="backups-close" data-dismiss data-part="close"></button>
-  <span data-element="backups-badge"></span>
+<div data-element="maintenance-modal" class="suggestion-modal" hidden>
+  <button data-element="maintenance-close" data-dismiss data-part="close"></button>
+  <div data-element="maintenance-tabs"><button data-maintenance="backups"></button><button data-maintenance="failures"></button></div>
   <div data-element="backups-body" class="dialog-body"></div>
+  <div data-element="failures-body" class="dialog-body" hidden></div>
 </div>
 <div data-element="history-modal" class="suggestion-modal" hidden>
   <button data-element="history-close" data-dismiss data-part="close"></button>
   <div data-element="history-body" class="dialog-body"></div>
-</div>
-<div data-element="failures-modal" class="suggestion-modal" hidden>
-  <button data-element="failures-close" data-dismiss data-part="close"></button>
-  <div data-element="failures-body" class="dialog-body"></div>
 </div>
 <div data-element="start-failure" hidden></div>
 <div data-element="people-modal" class="suggestion-modal" hidden></div>
@@ -215,6 +209,11 @@ export const SAMPLE_MARKUP = `
   <div data-element="proposal-foot"></div>
 </div>
 <div data-element="photo-modal" class="suggestion-modal" hidden></div>
+<div data-element="progress-modal" class="suggestion-modal" hidden>
+  <button data-dismiss data-part="close"></button>
+  <div data-element="progress-body" class="dialog-body"></div>
+</div>
+<div data-element="report-modal" class="suggestion-modal" hidden></div>
 <div data-element="questions-modal" class="suggestion-modal" hidden>
   <div data-element="questions-head"></div>
   <button data-element="questions-close" data-dismiss data-part="close"></button>

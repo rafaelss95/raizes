@@ -3,6 +3,7 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import type { MailSettings } from '#source/infrastructure/email-news/email-news-store';
 import type { FamilyNews } from '#source/infrastructure/email-news/family-news';
 import { familyMembers } from '#source/infrastructure/access-emails';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 import { digestFor, digestIds } from '#source/infrastructure/email-news/digest';
 import { digestMessage } from '#source/infrastructure/email-news/digest-message';
 import {
@@ -40,7 +41,7 @@ async function sendTo(
   member: FamilyMember,
   news: FamilyNews,
 ): Promise<void> {
-  const { email } = member;
+  const { administrator, email } = member;
   if (!(await isEmailNewsOn(environment, email))) {
     return;
   }
@@ -48,7 +49,7 @@ async function sendTo(
     toldIds(environment, email),
     readNotificationIds(environment, email),
   ]);
-  if (member.administrator?.isOwner === true) {
+  if (administrator != null && isOwnerProfile(administrator.profile)) {
     await sendWeek(environment, settings, { earlierIds, email, news });
     return;
   }

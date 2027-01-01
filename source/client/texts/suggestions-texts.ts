@@ -45,7 +45,7 @@ export const suggestionsTexts = {
   replySent: 'Resposta enviada.',
   retry: 'Tentar novamente',
   saving: 'Salvando…',
-  sent: 'Sugestões enviadas',
+  sent: 'Sugestões',
   subject: 'Assunto',
   suggest: 'Sugerir informação',
   tabResolved: 'Resolvidas',

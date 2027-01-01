@@ -2,32 +2,65 @@ const BRAZILIAN_PATTERN = /^pt[-_]BR/iu;
 const LANGUAGE = 'pt-BR';
 const PORTUGUESE_PATTERN = /^pt\b/iu;
 
+export enum VoiceState {
+  FAILED = 'failed',
+  MISSING = 'missing',
+  PAUSED = 'paused',
+  SILENT = 'silent',
+  SPEAKING = 'speaking',
+}
+
 export class ReadingVoice {
   #index = 0;
-  #isSpeaking = false;
   readonly #onChange: () => void;
+  readonly #onWord: () => void;
   #phrases: ReadonlyArray<SpokenPhrase> = [];
+  #rate = 1;
+  #spokenLength: number | null = null;
+  #state = VoiceState.SILENT;
   #turn = 0;
 
-  constructor(onChange: () => void) {
+  constructor({ onChange, onWord }: VoiceListeners) {
     this.#onChange = onChange;
-  }
-
-  get isSpeaking(): boolean {
-    return this.#isSpeaking;
+    this.#onWord = onWord;
   }
 
   get phrase(): SpokenPhrase | null {
     return this.#phrases[this.#index] ?? null;
   }
 
+  get spokenShare(): number | null {
+    const { phrase } = this;
+    return phrase == null || this.#spokenLength == null
+      ? null
+      : this.#spokenLength / phrase.text.length;
+  }
+
+  get state(): VoiceState {
+    return this.#state;
+  }
+
+  changeRate(rate: number): void {
+    this.#rate = rate;
+    switch (this.#state) {
+      case VoiceState.FAILED:
+      case VoiceState.MISSING:
+      case VoiceState.PAUSED:
+      case VoiceState.SILENT:
+        break;
+      case VoiceState.SPEAKING:
+        this.resume();
+        break;
+    }
+  }
+
   pause(): void {
-    this.#silence();
+    this.#silence(VoiceState.PAUSED);
     this.#onChange();
   }
 
   resume(): void {
-    this.#silence();
+    this.#silence(VoiceState.PAUSED);
     this.#speak();
     this.#onChange();
   }
@@ -35,47 +68,68 @@ export class ReadingVoice {
   start(phrases: ReadonlyArray<SpokenPhrase>): void {
     this.#index = 0;
     this.#phrases = phrases;
+    this.#spokenLength = null;
     this.resume();
   }
 
   stop(): void {
-    if (this.#phrases.length === 0) {
-      return;
-    }
-    this.#phrases = [];
-    this.pause();
+    this.#end(VoiceState.SILENT);
+    this.#onChange();
   }
 
-  #silence(): void {
+  #end(state: VoiceState): void {
+    this.#silence(state);
+    this.#phrases = [];
+    this.#spokenLength = null;
+  }
+
+  #silence(state: VoiceState): void {
     this.#turn += 1;
-    this.#isSpeaking = false;
-    speechSynthesis.cancel();
+    switch (this.#state) {
+      case VoiceState.FAILED:
+      case VoiceState.MISSING:
+      case VoiceState.PAUSED:
+      case VoiceState.SILENT:
+        break;
+      case VoiceState.SPEAKING:
+        speechSynthesis.cancel();
+        break;
+    }
+    this.#state = state;
   }
 
   #speak(): void {
     const { phrase } = this;
     const voice = deviceVoice();
     if (phrase == null || voice == null) {
-      this.#phrases = [];
-      this.#isSpeaking = false;
+      this.#end(voice == null ? VoiceState.MISSING : VoiceState.SILENT);
       return;
     }
+    const start = this.#spokenLength ?? 0;
     const turn = this.#turn;
-    const utterance = new SpeechSynthesisUtterance(phrase.text);
-    Object.assign(utterance, { lang: LANGUAGE, voice });
+    const utterance = new SpeechSynthesisUtterance(phrase.text.slice(start));
+    Object.assign(utterance, { lang: LANGUAGE, rate: this.#rate, voice });
+    utterance.addEventListener('boundary', ({ charIndex }) => {
+      if (turn === this.#turn) {
+        this.#spokenLength = start + charIndex;
+        this.#onWord();
+      }
+    });
     utterance.addEventListener('end', () => {
       if (turn === this.#turn) {
         this.#index += 1;
+        this.#spokenLength = null;
         this.#speak();
         this.#onChange();
       }
     });
     utterance.addEventListener('error', () => {
       if (turn === this.#turn) {
-        this.stop();
+        this.#end(VoiceState.FAILED);
+        this.#onChange();
       }
     });
-    this.#isSpeaking = true;
+    this.#state = VoiceState.SPEAKING;
     speechSynthesis.speak(utterance);
   }
 }
@@ -97,4 +151,6 @@ export function watchVoices(onChange: () => void): void {
   }
 }
 
-export type SpokenPhrase = { elements: ReadonlyArray<Element>; text: string };
+export type SpokenPhrase = { elements: ReadonlyArray<HTMLElement>; text: string };
+
+type VoiceListeners = { onChange: () => void; onWord: () => void };

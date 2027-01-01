@@ -8,9 +8,9 @@ export enum BackupRule {
 
 const rules = {
   [KeyPrefix.ACCESS]: BackupRule.TEXT,
+  [KeyPrefix.ACCESS_LOG]: BackupRule.TEXT,
   [KeyPrefix.ACCESS_PERSON]: BackupRule.TEXT,
   [KeyPrefix.ACCESS_VISIT]: BackupRule.SKIP,
-  [KeyPrefix.ADMINISTRATOR]: BackupRule.TEXT,
   [KeyPrefix.ATTACHMENT]: BackupRule.FILE,
   [KeyPrefix.CALENDAR_LINK]: BackupRule.SKIP,
   [KeyPrefix.EMAIL_NEWS_CHOICE]: BackupRule.TEXT,

@@ -1,6 +1,9 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
+import type { DocumentReader } from '#source/client/scenes/documents/document-reader';
+import type { ReadingSpeed } from '#source/client/scenes/documents/reading-speed';
 import type { SpokenPhrase } from '#source/client/scenes/documents/reading-voice';
 import { loadRole } from '#source/client/access/access-client';
+import { currentPermissions } from '#source/client/access/access-role';
 import { canCorrectDocument } from '#source/client/access/edit-right';
 import { pageAction } from '#source/client/app/page-actions';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
@@ -10,43 +13,57 @@ import { isGuest } from '#source/client/family/family-store';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { closestElement } from '#source/client/scenes/camera/dialog-motion';
 import {
+  showChosenSpeed,
+  showVoiceState,
+  startReadingBar,
+} from '#source/client/scenes/documents/reading-bar';
+import { chooseSpeed, chosenSpeed, speedRate } from '#source/client/scenes/documents/reading-speed';
+import { ReadingStage } from '#source/client/scenes/documents/reading-stage';
+import {
   deviceVoice,
   ReadingVoice,
+  VoiceState,
   watchVoices,
 } from '#source/client/scenes/documents/reading-voice';
 import { sentencesOf, transcribedPhrases } from '#source/client/scenes/documents/spoken-phrases';
-import { sentenceHtml, summaryPlaces } from '#source/client/scenes/documents/text-places';
-import { chooseTextTab, showTextTabs } from '#source/client/scenes/documents/text-tabs';
 import {
-  correctText,
-  documentTexts,
-  listenText,
-  pauseText,
-  resumeText,
-} from '#source/client/texts/documents-texts';
+  clearMarkedTexts,
+  placesOf,
+  sentenceHtml,
+  summaryPlaces,
+} from '#source/client/scenes/documents/text-places';
+import {
+  chooseTextTab,
+  showTextTabs,
+  shownTextPart,
+} from '#source/client/scenes/documents/text-tabs';
+import { iconHtml, voiceShape } from '#source/client/scenes/documents/voice-look';
+import { correctText, documentTexts, voiceToolText } from '#source/client/texts/documents-texts';
+import { hasManagement } from '#source/infrastructure/profile-permissions';
 
 const HIGHEST_SHARE = 0.12;
 const LOWEST_SHARE = 0.72;
-const PAUSE_SHAPE = '<path d="M9 6v12M15 6v12"/>';
 const PENCIL_SHAPE =
   '<path d="M4 20l1.100-4.300L16.300 4.500a2.200 2.200 0 0 1 3.200 3.200L8.300 18.900z"/>';
-const PLAY_SHAPE = '<path d="M8 5.500l10.500 6.500L8 18.500z"/>';
-const SPEAKER_SHAPE =
-  '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>';
 const SPOKEN_CLASS = 'read-aloud';
 const parts = Object.values(TextPart);
 
 export class TextTools {
   #familyDocument: FamilyDocument | null = null;
-  readonly #onUse: () => void;
   #part: TextPart | null = null;
+  readonly #reader: DocumentReader;
   readonly #text: HTMLElement;
-  readonly #voice = new ReadingVoice(() => {
-    this.#follow();
+  readonly #voice = new ReadingVoice({
+    onChange: (): void => {
+      this.#follow();
+    },
+    onWord: (): void => {
+      this.#guideReader();
+    },
   });
 
-  constructor(text: HTMLElement, onUse: () => void) {
-    this.#onUse = onUse;
+  constructor(text: HTMLElement, reader: DocumentReader) {
+    this.#reader = reader;
     this.#text = text;
     text.addEventListener('click', (event) => {
       const { correct, listen, textTab } = closestElement(event, 'button')?.dataset ?? {};
@@ -54,8 +71,23 @@ export class TextTools {
       this.#listen(textPartOrNull(listen));
       this.#choose(textPartOrNull(textTab));
     });
+    startReadingBar({
+      changeSpeed: (speed): void => {
+        chooseSpeed(speed);
+        this.#useSpeed(speed);
+      },
+      listen: (): void => {
+        if (this.#familyDocument != null) {
+          this.#listen(this.#part ?? shownTextPart(this.#familyDocument));
+        }
+      },
+    });
+    this.#useSpeed(chosenSpeed());
+    showVoiceState(this.#voice.state);
     watchVoices(() => {
-      this.#drawTools();
+      if (this.#voice.state === VoiceState.MISSING && deviceVoice() != null) {
+        this.silence();
+      }
     });
   }
 
@@ -76,7 +108,7 @@ export class TextTools {
     if (part != null) {
       this.silence();
       chooseTextTab(part);
-      this.#onUse();
+      this.#reader.skip();
       const { offsetTop } = elementOf('text-tabs', HTMLElement);
       this.#text.scrollTo({ behavior: isMotionReduced() ? 'auto' : 'smooth', top: offsetTop - 12 });
     }
@@ -91,33 +123,48 @@ export class TextTools {
 
   #drawTools(): void {
     const familyDocument = this.#familyDocument;
-    const hasVoice = deviceVoice() != null;
     const isDirect = familyDocument != null && canCorrectDocument(familyDocument);
     for (const part of parts) {
       elementOf(`${part}-tools`, HTMLElement).innerHTML = [
-        hasVoice ? this.#listenHtml(part) : '',
-        isGuest() ? '' : toolHtml('correct', part, correctText(part, isDirect), PENCIL_SHAPE),
+        this.#listenHtml(part),
+        isGuest() || !(isDirect || currentPermissions().canSend)
+          ? ''
+          : toolHtml('correct', part, correctText(part, isDirect), PENCIL_SHAPE),
       ].join('');
     }
   }
 
   #follow(): void {
-    const { phrase } = this.#voice;
+    const { phrase, state } = this.#voice;
     if (phrase == null) {
       this.#part = null;
     }
+    this.#guideReader();
     const isLiteral = this.#part === TextPart.TRANSCRIPTION;
+    const isGuiding = isLiteral && this.#reader.stage === ReadingStage.READING;
     const hint = elementOf('voice-hint', HTMLElement);
-    hint.hidden = !isLiteral;
+    hint.hidden = !isLiteral || isGuiding;
     hint.textContent = isLiteral ? documentTexts.literalVoice : '';
     for (const element of this.#text.querySelectorAll(`.${SPOKEN_CLASS}`)) {
       element.classList.remove(SPOKEN_CLASS);
     }
-    for (const element of phrase?.elements ?? []) {
-      element.classList.add(SPOKEN_CLASS);
+    if (!isGuiding) {
+      for (const element of phrase?.elements ?? []) {
+        element.classList.add(SPOKEN_CLASS);
+      }
+      this.#scrollTo(phrase);
     }
-    this.#scrollTo(phrase);
+    showVoiceState(state);
     this.#showListenState();
+  }
+
+  #guideReader(): void {
+    const { phrase, spokenShare, state } = this.#voice;
+    this.#reader.followVoice(
+      phrase == null || this.#part !== TextPart.TRANSCRIPTION
+        ? null
+        : { isPaused: state === VoiceState.PAUSED, places: placesOf(phrase.elements), spokenShare },
+    );
   }
 
   #listen(part: TextPart | null): void {
@@ -125,10 +172,8 @@ export class TextTools {
       return;
     }
     if (part !== this.#part) {
-      this.#part = part;
-      this.#onUse();
-      this.#voice.start(this.#phrasesOf(this.#familyDocument, part));
-    } else if (this.#voice.isSpeaking) {
+      this.#start(this.#familyDocument, part);
+    } else if (this.#voice.state === VoiceState.SPEAKING) {
       this.#voice.pause();
     } else {
       this.#voice.resume();
@@ -141,20 +186,16 @@ export class TextTools {
   }
 
   #listenLook(part: TextPart): ToolLook {
-    if (part !== this.#part) {
-      return { shape: SPEAKER_SHAPE, text: listenText(part) };
-    }
-    return this.#voice.isSpeaking
-      ? { shape: PAUSE_SHAPE, text: pauseText(part) }
-      : { shape: PLAY_SHAPE, text: resumeText(part) };
+    const state = part === this.#part ? this.#voice.state : VoiceState.SILENT;
+    return { shape: voiceShape(state), text: voiceToolText(state, part) };
   }
 
   async #nameForRole(): Promise<void> {
     if (isGuest()) {
       return;
     }
-    const { isAdministrator } = await loadRole();
-    if (isAdministrator) {
+    const { permissions } = await loadRole();
+    if (hasManagement(permissions) || !permissions.canSend) {
       this.#drawTools();
     }
   }
@@ -166,11 +207,16 @@ export class TextTools {
       case TextPart.TODAY:
         return sentencePhrases('document-today');
       case TextPart.TRANSCRIPTION: {
-        const lines = [...this.#text.querySelectorAll('.old-line')];
-        return transcribedPhrases(familyDocument).map(({ firstLine, lineCount, text }) => ({
-          elements: lines.slice(firstLine, firstLine + lineCount),
-          text,
-        }));
+        const lines = [...this.#text.querySelectorAll<HTMLElement>('.old-line')];
+        const { readLineCount, stage } = this.#reader;
+        const startLine =
+          stage === ReadingStage.READING && readLineCount < lines.length ? readLineCount : 0;
+        return transcribedPhrases(familyDocument, startLine).map(
+          ({ firstLine, lineCount, text }) => ({
+            elements: lines.slice(firstLine, firstLine + lineCount),
+            text,
+          }),
+        );
       }
     }
   }
@@ -201,14 +247,39 @@ export class TextTools {
       }
     }
   }
-}
 
-function iconHtml(shape: string): string {
-  return `<svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">${shape}</svg>`;
+  #start(familyDocument: FamilyDocument, part: TextPart): void {
+    const phrases = this.#phrasesOf(familyDocument, part);
+    if (deviceVoice() != null) {
+      this.#makeRoom(part);
+      this.#part = part;
+    }
+    this.#voice.start(phrases);
+  }
+
+  #makeRoom(part: TextPart): void {
+    const { readLineCount, stage } = this.#reader;
+    if (part !== TextPart.TRANSCRIPTION || isMotionReduced()) {
+      this.#reader.skip();
+    } else if (
+      stage !== ReadingStage.READING ||
+      readLineCount === this.#text.querySelectorAll('.old-line').length
+    ) {
+      clearMarkedTexts(this.#text);
+      this.#reader.readAgain();
+    }
+  }
+
+  #useSpeed(speed: ReadingSpeed): void {
+    const rate = speedRate(speed);
+    showChosenSpeed(speed);
+    this.#reader.pace.changeRate(rate);
+    this.#voice.changeRate(rate);
+  }
 }
 
 function sentencePhrases(name: string): ReadonlyArray<SpokenPhrase> {
-  const sentences = elementOf(name, HTMLElement).querySelectorAll('.text-sentence');
+  const sentences = elementOf(name, HTMLElement).querySelectorAll<HTMLElement>('.text-sentence');
   return [...sentences].map((element) => ({ elements: [element], text: element.textContent }));
 }
 

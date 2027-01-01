@@ -6,6 +6,7 @@ import { factLines, isToldInFact } from '#source/client/panel/fact-lines';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { sampleFamily } from '#tests/support/sample-family';
 import { sampleDocument } from '#tests/support/scene-family';
+import { twinFamily } from '#tests/support/twin-family';
 
 const LAKE = 'Vila do Lago, SP, Brasil';
 const TAG_PATTERN = /<[^>]*>/gu;
@@ -103,4 +104,11 @@ test('names the document that first names who has no date, even with an empty de
   const cited = `${panelCopy.firstMention}|Citado em 1900Sample book`;
   expect(linesOf({ ...undated, shortDeath: '' })).toContain(cited);
   expect(linesOf({ ...undated, shortDeath: '1850' })).not.toContain(cited);
+});
+
+test('tells that the birthplace comes from the twin', () => {
+  setFamily(twinFamily());
+  const [birth] = linesOf({ birth: '02/03/2001' });
+  expect(birth).toContain('Paraíba, Brasil');
+  expect(birth).toContain('como o irmão gêmeo');
 });

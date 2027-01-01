@@ -2,8 +2,9 @@ import type { Person } from '#source/client/family/family-types';
 import type { Layout } from '#source/client/tree/layout-types';
 import { viewState } from '#source/client/app/view-state';
 import {
-  hasConfirmationFilter,
+  isConfirmationNarrowed,
   isInConfirmation,
+  isKeptByConfirmation,
 } from '#source/client/controls/confirmation-filter';
 import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
@@ -53,6 +54,10 @@ export function updateHighlight(): void {
   }
 }
 
+function isConfirmedEnough(id: string, lit: ReadonlySet<string> | null): boolean {
+  return isInConfirmation(id) || (lit?.has(id) === true && isKeptByConfirmation(id));
+}
+
 function isDocumented(proof: Proof): boolean {
   return proof === Proof.CERTIFICATE || proof === Proof.ORIGINAL;
 }
@@ -99,8 +104,8 @@ function paintCard(
   const person = personOf(id);
   const isSelected = viewState.selectedId === id;
   const isHit =
-    isInConfirmation(id) && filters.every((filter) => isLegendMatch(filter, side, person));
-  const isFiltered = filters.length > 0 || hasConfirmationFilter();
+    isConfirmedEnough(id, lit) && filters.every((filter) => isLegendMatch(filter, side, person));
+  const isFiltered = filters.length > 0 || isConfirmationNarrowed();
   const opacity = cardOpacity({ isHit, isLit: lit == null || lit.has(id) });
   card.style.setProperty('opacity', String(opacity));
   card.classList.toggle('legend-hit', isFiltered && isHit);

@@ -7,6 +7,7 @@ export enum ViewId {
   GENERATIONS = 'generations',
   LINES = 'lines',
   MAP = 'map',
+  TREE_3D = '3d',
 }
 
 export enum MapEra {

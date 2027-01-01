@@ -8,7 +8,10 @@ import { loadStartPerson } from '#source/client/app/start-person';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { startArchive } from '#source/client/archive/archive-window';
 import { startControls } from '#source/client/controls/start-controls';
+import { startStartPicker } from '#source/client/dialogs/start-picker';
 import { setFamily } from '#source/client/family/family-store';
+import { startHypothesisForm } from '#source/client/forms/hypothesis-form';
+import { startSuggestionForm } from '#source/client/forms/suggestion-form';
 import { startQuestions } from '#source/client/questions/questions-dialog';
 import { startSearchDocuments } from '#source/client/search/search-documents';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
@@ -26,7 +29,6 @@ enum StubbedName {
   OPEN_ALERTS = 'openAlerts',
   OPEN_BACKUPS = 'openBackups',
   OPEN_DATES = 'openDates',
-  OPEN_DISCOVERIES = 'openDiscoveries',
   OPEN_EXPORT = 'openExport',
   OPEN_HISTORY = 'openHistory',
   OPEN_JOURNEY = 'openJourney',
@@ -39,6 +41,7 @@ enum StubbedName {
   REDRAW_WITH_MOTION = 'redrawWithMotion',
   RENDER = 'render',
   RENDER_PANEL = 'renderPanel',
+  SEE_NEWS = 'seeNews',
   SET_ROOT_PERSON = 'setRootPerson',
   SHOW_OPENING = 'showOpening',
   UPDATE_HIGHLIGHT = 'updateHighlight',
@@ -59,6 +62,9 @@ export function startSampleControls({
   registerPageActions(actions);
   startControls();
   startArchive();
+  startHypothesisForm();
+  startStartPicker();
+  startSuggestionForm();
   startQuestions();
   startSearchDocuments();
   return actions;
@@ -90,7 +96,6 @@ function stubbedActions(): StubbedActions {
     openAlerts: vi.fn<PageActions['openAlerts']>(),
     openBackups: vi.fn<PageActions['openBackups']>(),
     openDates: vi.fn<PageActions['openDates']>(),
-    openDiscoveries: vi.fn<PageActions['openDiscoveries']>(),
     openExport: vi.fn<PageActions['openExport']>(),
     openHistory: vi.fn<PageActions['openHistory']>(),
     openJourney: vi.fn<PageActions['openJourney']>(),
@@ -105,6 +110,7 @@ function stubbedActions(): StubbedActions {
     }),
     render: vi.fn<PageActions['render']>(),
     renderPanel: vi.fn<PageActions['renderPanel']>(),
+    seeNews: vi.fn<PageActions['seeNews']>(),
     setRootPerson: vi.fn<PageActions['setRootPerson']>(),
     showOpening: vi.fn<PageActions['showOpening']>((onClose) => {
       onClose();

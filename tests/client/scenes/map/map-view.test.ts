@@ -292,3 +292,13 @@ test('draws again when the screen or the colors change', () => {
   pageRoot().fire('mutation');
   expect(controlOf('family-map').hidden).toBe(true);
 });
+
+test('opens the journey over the map', () => {
+  openMap('', { isMotionReduced: true });
+  press({ data: { element: 'map-journey' } });
+  expect(controlOf('journey').hidden).toBe(false);
+  controlOf('journey-close').click();
+  vi.advanceTimersByTime(LONG_ENOUGH);
+  expect(controlOf('journey').hidden).toBe(true);
+  expect(viewState.view).toBe(ViewId.MAP);
+});

@@ -1,24 +1,26 @@
 import { afterEach, expect, test, vi } from 'vitest';
+import type { NewAccess } from '#source/client/access/access-client';
 import {
   allowEmail,
   blockEmail,
-  canManageAccess,
   changeAccess,
   linkPerson,
   loadAccessEmails,
+  loadRole,
   loadVisitor,
 } from '#source/client/access/access-client';
 import { accessTexts } from '#source/client/texts/access-texts';
 import { apiTexts } from '#source/client/texts/api-texts';
 import { copy } from '#source/copy';
-import { AccessKind } from '#source/infrastructure/access-kind';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { HttpStatus } from '#source/infrastructure/http-status';
+import { startProfiles } from '#source/infrastructure/profile-permissions';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
 
 const FRIEND_EMAIL = 'friend+tree@example.test';
 const nobody = { isAnswered: true, isNew: true, linkedPersonId: null, sessionSeconds: null };
-const family = { dayCount: null, kind: AccessKind.FAMILY, personId: null };
+const family: NewAccess = { dayCount: null, personId: null, profile: AccessProfile.FAMILY };
 
 function serveAnswer(answer: () => Response): void {
   vi.stubGlobal('fetch', async (): Promise<Response> => {
@@ -41,14 +43,24 @@ test('adds an e-mail to the list and removes it', async () => {
   const removalFailure = await blockEmail(FRIEND_EMAIL);
   const after = await loadAccessEmails();
   expect(added).toMatchObject({
-    entry: { email: FRIEND_EMAIL, expiresAt: null, kind: AccessKind.FAMILY, personId: 'aunt' },
+    entry: {
+      email: FRIEND_EMAIL,
+      expiresAt: null,
+      personId: 'aunt',
+      profile: AccessProfile.FAMILY,
+    },
     failure: null,
   });
   expect(during.failure).toBeNull();
   expect(during.emails).toMatchObject([
-    { addedAt: null, addedBy: null, email: ADMINISTRATOR_EMAIL, isAdministrator: true },
-    { addedBy: ADMINISTRATOR_EMAIL, email: FRIEND_EMAIL, isAdministrator: false, personId: 'aunt' },
-    { addedAt: null, addedBy: null, email: RELATIVE_EMAIL, isAdministrator: false },
+    { addedAt: null, addedBy: null, email: ADMINISTRATOR_EMAIL, profile: AccessProfile.OWNER },
+    {
+      addedBy: ADMINISTRATOR_EMAIL,
+      email: FRIEND_EMAIL,
+      personId: 'aunt',
+      profile: AccessProfile.FAMILY,
+    },
+    { addedAt: null, addedBy: null, email: RELATIVE_EMAIL, profile: AccessProfile.FAMILY },
   ]);
   expect(removalFailure).toBeNull();
   expect(after.emails.map(({ email }) => email)).toStrictEqual([
@@ -59,13 +71,16 @@ test('adds an e-mail to the list and removes it', async () => {
 
 test('turns an e-mail into a guest with a term, and back into family', async () => {
   serveWorker(ADMINISTRATOR_EMAIL);
-  const guest = await changeAccess(RELATIVE_EMAIL, { dayCount: 7, kind: AccessKind.GUEST });
+  const guest = await changeAccess(RELATIVE_EMAIL, { dayCount: 7, profile: AccessProfile.GUEST });
   const during = await loadAccessEmails();
-  const relative = await changeAccess(RELATIVE_EMAIL, { dayCount: null, kind: AccessKind.FAMILY });
+  const relative = await changeAccess(RELATIVE_EMAIL, {
+    dayCount: null,
+    profile: AccessProfile.FAMILY,
+  });
   expect(guest.failure).toBeNull();
   expect(during.emails.at(-1)).toMatchObject({
     expiresAt: guest.expiresAt,
-    kind: AccessKind.GUEST,
+    profile: AccessProfile.GUEST,
   });
   expect(relative).toStrictEqual({ expiresAt: null, failure: null });
 });
@@ -80,11 +95,11 @@ test('tells the reason of the server for a refusal', async () => {
 });
 
 test.each([
-  { canManage: true, email: ADMINISTRATOR_EMAIL },
-  { canManage: false, email: RELATIVE_EMAIL },
-])('says whether $email manages the access', async ({ canManage, email }) => {
+  { email: ADMINISTRATOR_EMAIL, profile: AccessProfile.OWNER },
+  { email: RELATIVE_EMAIL, profile: AccessProfile.FAMILY },
+])('tells that the profile of $email is $profile', async ({ email, profile }) => {
   serveWorker(email);
-  await expect(canManageAccess()).resolves.toBe(canManage);
+  await expect(loadRole()).resolves.toMatchObject({ failure: null, profile });
 });
 
 test('tells the visitor the person linked to their own e-mail', async () => {
@@ -126,8 +141,10 @@ test('asks for a new sign-in when the session has ended', async () => {
   await expect(loadAccessEmails()).resolves.toStrictEqual({
     emails: [],
     failure: apiTexts.sessionEnded,
+    log: [],
+    profiles: startProfiles,
   });
-  await expect(canManageAccess()).resolves.toBe(false);
+  await expect(loadRole()).resolves.toMatchObject({ failure: apiTexts.sessionEnded });
 });
 
 test.each([
@@ -148,6 +165,8 @@ test.each([
   await expect(loadAccessEmails()).resolves.toStrictEqual({
     emails: [],
     failure: accessTexts.failure,
+    log: [],
+    profiles: startProfiles,
   });
 });
 
@@ -162,15 +181,15 @@ test('skips an entry without an e-mail', async () => {
         expiresAt: null,
         hasCalendarLink: false,
         id: '',
-        isAdministrator: false,
         isOnline: false,
-        isOwner: false,
-        kind: AccessKind.FAMILY,
         lastSeenAt: null,
         personId: null,
+        profile: AccessProfile.FAMILY,
         sessionEndsAt: null,
       },
     ],
     failure: null,
+    log: [],
+    profiles: startProfiles,
   });
 });

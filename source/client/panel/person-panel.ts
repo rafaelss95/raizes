@@ -5,10 +5,12 @@ import { showEditRight } from '#source/client/access/edit-right';
 import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { findPerson } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
 import { firstName, hasOnlyFirstName } from '#source/client/family/names';
+import { childIds, parentIds, partnerIds } from '#source/client/family/relatives';
 import { cousinExplanation } from '#source/client/kinship-dialog/kinship-sentence';
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
@@ -19,6 +21,7 @@ import {
   linksWithoutDocument,
   personDocumentsHtml,
 } from '#source/client/scenes/documents/document-cards';
+import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { sourceLinkText } from '#source/client/texts/documents-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -47,7 +50,7 @@ export function closePanel(): void {
 }
 
 export function panelHtml(person: Person): string {
-  return `${headHtml(person)}<div class="panel-body">${personDocumentsHtml(person.id)}${personDetailsHtml(person)}${linksHtml(person)}${dossierButtonHtml()}</div>${actionsHtml(person)}`;
+  return `${headHtml(person)}<div class="panel-body">${personDocumentsHtml(person.id)}${personDetailsHtml(person)}${linksHtml(person)}${reportButtonsHtml(person.id)}${dossierButtonHtml()}</div>${actionsHtml(person)}`;
 }
 
 export function renderPanel(): void {
@@ -100,8 +103,14 @@ function answerButton(name: string, selectedId: string): void {
     case 'edit-from-panel':
       pageAction('openEdit')(selectedId);
       break;
+    case 'open-descendants':
+      openReportOf(ReportKind.DESCENDANTS, selectedId);
+      break;
     case 'open-dossier':
       pageAction('openDossier')(selectedId);
+      break;
+    case 'open-family-sheet':
+      openReportOf(ReportKind.FAMILY_SHEET, selectedId);
       break;
     case 'open-photo':
       pageAction('openPhoto')(selectedId);
@@ -192,6 +201,26 @@ function openPaper(target: Element): boolean {
   return (pair ?? documentId) != null;
 }
 
+function openReportOf(kind: ReportKind, personId: string): void {
+  pageAction('openReport')([kind, personId].join(VALUE_SEPARATOR));
+}
+
 function panelElement(): HTMLElement {
   return elementOf('person-panel', HTMLElement);
+}
+
+function reportButtonsHtml(id: string): string {
+  const buttons = [
+    childIds(id).length + parentIds(id).length + partnerIds(id).length === 0
+      ? []
+      : reportButtonHtml('open-family-sheet', panelCopy.familySheet),
+    childIds(id).length === 0 ? [] : reportButtonHtml('open-descendants', panelCopy.descendants),
+  ].flat();
+  return buttons.length === 0
+    ? ''
+    : `<div class="dossier-opener report-openers">${buttons.join('')}</div>`;
+}
+
+function reportButtonHtml(name: string, text: string): string {
+  return `<button class="button" data-element="${name}" type="button">${text}</button>`;
 }

@@ -1,5 +1,5 @@
 :not([data-text-size='normal']):root {
-  --second-views-row: 1.875rem;
+  --second-views-row: 3.25rem;
 }
 
 :not([data-text-size='normal']):root .archive-tools .start-search {
@@ -78,26 +78,9 @@
   }
 }
 
-:not([data-text-size='normal']):root .view-button {
-  @media (--phone) {
-    flex-direction: row;
-    gap: var(--space-6);
-    min-height: 2.375rem;
-  }
-}
-
 :not([data-text-size='normal']):root .views {
   @media (--phone) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-:not([data-text-size='normal']):root .views::before {
-  @media (--phone) {
-    bottom: auto;
-    height: calc((100% - 0.5rem) / 2);
-    transform: translate(calc(mod(var(--chosen-index, 0), 3) * (100% + 0.125rem)), calc(round(down, var(--chosen-index, 0) / 3, 1) * (100% + 0.125rem)));
-    width: calc((100% - 0.625rem) / 3);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

@@ -1,11 +1,14 @@
-import type { CanopyLayout, PlacedPerson, Union, Vacancy } from '#source/client/tree/canopy-types';
+import type { Avatar } from '#source/client/tree/avatar-radius';
+import type { CanopyLayout, PlacedPerson, Union } from '#source/client/tree/canopy-types';
 import type { LineInks } from '#source/client/tree/tree-ink';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { parentIds } from '#source/client/family/relatives';
+import { radiusOf } from '#source/client/tree/avatar-radius';
 import { isFork } from '#source/client/tree/canopy-items';
-import { avatarCenterY, isMiniLevel } from '#source/client/tree/canopy-measures';
-import { ItemKind, PersonRole } from '#source/client/tree/canopy-types';
-import { coupleOf } from '#source/client/tree/couples';
+import { avatarCenterY } from '#source/client/tree/canopy-measures';
+import { ItemKind } from '#source/client/tree/canopy-types';
+import { coupleOf, isAnyoneBetween } from '#source/client/tree/couples';
+import { kinLinesHtml } from '#source/client/tree/kin-lines';
 import { lineInks } from '#source/client/tree/tree-ink';
 
 export function linesDrawingHtml(layout: CanopyLayout): string {
@@ -33,19 +36,7 @@ export function linesDrawingHtml(layout: CanopyLayout): string {
       : [strokeHtml({ childId, level, line: `M ${line}`, parentId }, lineInks)];
   });
   const unions = layout.unions.map((union) => unionHtml(union, placedById, lineInks));
-  return [boxes, toParents, toOthers, unions].flat().join('');
-}
-
-function isBetween(
-  { boxes, placedPeople }: CanopyLayout,
-  [first, second]: readonly [Avatar, Avatar],
-): boolean {
-  const y = avatarCenterY(first);
-  return [placedPeople, boxes].flat().some((item) => {
-    const isInBand = item.y < y + 60 && item.y + item.height > y;
-    const isInside = item.x > first.x && item.x < second.x;
-    return item !== first && item !== second && isInBand && isInside;
-  });
+  return [boxes, toParents, toOthers, unions, kinLinesHtml(layout)].flat().join('');
 }
 
 function parentLinesHtml(
@@ -73,7 +64,7 @@ function parentLinesHtml(
   const middle = (first.x + second.x) / 2;
   const corner = `V ${child.y - 40} H ${x} V ${top}`;
   const end = Math.abs(middle - x) < 1 ? `V ${top}` : corner;
-  const isBlocked = first.level !== second.level || isBetween(layout, [first, second]);
+  const isBlocked = first.level !== second.level || isAnyoneBetween(layout, [first, second]);
   return [first, second]
     .map((parent) => {
       const direction = parent === first ? 1 : -1;
@@ -97,14 +88,6 @@ function parentLineHtml(
     : strokeHtml({ childId: id, level, line, parentId: parent.id }, inks);
 }
 
-function radiusOf(avatar: Avatar): number {
-  if (isMiniLevel(avatar.level)) {
-    return 19;
-  }
-  const isRoot = avatar.kind === ItemKind.PERSON && avatar.role === PersonRole.ROOT;
-  return isRoot ? 31 : 28;
-}
-
 function strokeHtml({ childId, level, line, parentId }: Stroke, { line: color }: LineInks): string {
   const dashes = isWeakLinkBetween(parentId, childId) ? ' stroke-dasharray="9 7"' : '';
   return `<path data-stroke data-tree-level="${level}" d="${line}" data-parent="${parentId}" data-child="${childId}" data-color="${color}" data-collateral="0" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${dashes}/>`;
@@ -120,10 +103,7 @@ function unionHtml(
     return null;
   }
   const { first, second } = couple;
-  const dashes = union.isPartnership ? ' stroke-dasharray="3 4"' : '';
-  return `<path data-spouse="${Math.abs(first.level)}" d="M ${first.x + radiusOf(first)} ${avatarCenterY(first)} H ${second.x - radiusOf(second)}" stroke="${color}" stroke-width="2"${dashes}/>`;
+  return `<path data-spouse="${Math.abs(first.level)}" d="M ${first.x + radiusOf(first)} ${avatarCenterY(first)} H ${second.x - radiusOf(second)}" stroke="${color}" stroke-width="2"/>`;
 }
-
-type Avatar = PlacedPerson | Vacancy;
 
 type Stroke = { childId: string; level: number; line: string; parentId: string };

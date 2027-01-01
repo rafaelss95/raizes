@@ -1,23 +1,30 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
-import { isAdministrator, isOwner } from '#source/client/access/admin-badge';
-import { currentViewerId } from '#source/client/app/viewer';
-import { scopeOf } from '#source/client/family/person-scope';
+import {
+  actingPersonId,
+  currentPermissions,
+  currentProfile,
+} from '#source/client/access/access-role';
+import { sharesBranch } from '#source/client/family/person-scope';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 export function canCorrectDocument({ ownerIds, people }: FamilyDocument): boolean {
-  const cited = [ownerIds, people].flat();
-  return isOwner() || (cited.length > 0 && cited.every((id) => canEditPerson(id)));
+  return canEditPeople([ownerIds, people].flat());
+}
+
+export function canEditPeople(ids: ReadonlyArray<string>): boolean {
+  return (
+    isOwnerProfile(currentProfile()) || (ids.length > 0 && ids.every((id) => canEditPerson(id)))
+  );
 }
 
 export function canEditPerson(id: string | null): boolean {
-  if (isOwner()) {
+  if (isOwnerProfile(currentProfile())) {
     return true;
   }
-  const viewerId = currentViewerId();
-  if (!isAdministrator() || id == null || viewerId == null) {
-    return false;
-  }
-  const own = new Set(scopeOf(viewerId));
-  return scopeOf(id).some((branch) => own.has(branch));
+  const personId = actingPersonId();
+  return (
+    currentPermissions().canEdit && id != null && personId != null && sharesBranch(personId, id)
+  );
 }
 
 export function showEditRight(id: string | null): void {

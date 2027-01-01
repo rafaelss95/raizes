@@ -41,6 +41,7 @@ import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-m
 import { approvedText, proposalTexts, savingText } from '#source/client/texts/proposal-texts';
 import { doneText } from '#source/client/texts/tree-changes-texts';
 import { builtFamily, showSavedEntries } from '#source/client/tree-changes/changes-store';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 enum SendState {
   IDLE = 'idle',
@@ -178,14 +179,14 @@ function look(review: Review, range: TextRange): void {
 }
 
 async function openForOwner(): Promise<void> {
-  const { failure, isOwner } = await loadRole();
+  const { failure, profile } = await loadRole();
   if (!isSheetOpen(sheet)) {
     return;
   }
   elementOf('proposal-mark', HTMLElement).innerHTML = adminBadgeHtml(true);
   if (failure != null) {
     bodyElement().innerHTML = retryHtml(failure);
-  } else if (!isOwner) {
+  } else if (!isOwnerProfile(profile)) {
     closeSheet(sheet);
   } else if (screen.review == null) {
     drawChooser(null);

@@ -1,15 +1,10 @@
-import { showPerson } from '#source/client/context-menu/show-person';
+import { pageAction } from '#source/client/app/page-actions';
 import { registerTreeTouch } from '#source/client/context-menu/tree-touch';
 import { clamp } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { wholeDistance } from '#source/client/scenes/tree-3d/camera';
 import { drawTree, namesCanvas } from '#source/client/scenes/tree-3d/draw-tree';
-import {
-  currentTree,
-  isTreeShown,
-  treeScreen,
-  treeViewer,
-} from '#source/client/scenes/tree-3d/open-tree';
+import { currentTree, treeScreen, treeViewer } from '#source/client/scenes/tree-3d/open-tree';
 import { chooseInTree, hideHint } from '#source/client/scenes/tree-3d/tree-flight';
 
 const HIGHEST_RISE = 1.25;
@@ -44,7 +39,7 @@ function personAtTreePoint(x: number, y: number): string | null {
   return near.at(0)?.id ?? null;
 }
 
-export function startTreeGestures(closeTree: () => void): void {
+export function startTreeGestures(): void {
   const canvas = namesCanvas();
   registerTreeTouch({
     hold: holdTree,
@@ -64,29 +59,16 @@ export function startTreeGestures(closeTree: () => void): void {
     },
     { passive: false },
   );
-  elementOf('tree-3d-close', HTMLElement).addEventListener('click', closeTree);
   elementOf('tree-3d-all', HTMLElement).addEventListener('click', () => {
     choose(null);
   });
   elementOf('tree-3d-person', HTMLElement).addEventListener('click', () => {
     const id = currentTree()?.chosen?.id;
     if (id != null) {
-      closeTree();
-      showPerson(id);
+      pageAction('selectPerson')(id);
     }
   });
-  document.addEventListener(
-    'keydown',
-    (event) => {
-      onKeyDown(event, closeTree);
-    },
-    true,
-  );
-  new ResizeObserver(() => {
-    if (currentTree()?.flight == null) {
-      redrawStill();
-    }
-  }).observe(treeViewer());
+  treeViewer().addEventListener('keydown', onKeyDown);
 }
 
 function approach(factor: number): void {
@@ -111,20 +93,11 @@ function distanceOfFingers(): number {
   return first == null || second == null ? 0 : Math.hypot(first.x - second.x, first.y - second.y);
 }
 
-function onKeyDown(event: KeyboardEvent, closeTree: () => void): void {
-  const opened = currentTree();
-  if (opened == null || !isTreeShown()) {
-    return;
-  }
-  if (event.key !== 'Escape') {
-    moveWithKey(event.key);
-    return;
-  }
-  event.stopImmediatePropagation();
-  if (opened.chosen == null) {
-    closeTree();
-  } else {
+function onKeyDown({ key }: KeyboardEvent): void {
+  if (key === 'Escape' && currentTree()?.chosen != null) {
     chooseInTree(null);
+  } else {
+    moveWithKey(key);
   }
 }
 
@@ -215,7 +188,7 @@ function pinch(): void {
   gesture.fingerDistance = distance;
 }
 
-function redrawStill(): void {
+export function redrawStill(): void {
   if (isMotionReduced()) {
     drawTree();
   }
