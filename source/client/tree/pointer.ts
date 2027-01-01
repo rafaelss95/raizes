@@ -233,6 +233,15 @@ function stopEvent(event: Event): void {
 
 function tapAt({ x, y }: Point): void {
   const element = document.elementFromPoint(x, y);
+  const distance = closestElement(element, '[data-progress]')?.dataset.progress;
+  if (distance == null) {
+    tapOnTree(element, { x, y });
+  } else {
+    pageAction('openProgress')(distance);
+  }
+}
+
+function tapOnTree(element: Element | null, { x, y }: Point): void {
   const bud = closestElement(element, '.bud')?.dataset.bud;
   const suggestion = closestElement(element, '[data-suggest]')?.dataset.suggest;
   const person = closestElement(element, PERSON_SELECTOR)?.dataset.id;

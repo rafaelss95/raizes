@@ -24,6 +24,7 @@ export enum WindowName {
   OPENING = 'opening',
   PEOPLE = 'people',
   PHOTO = 'photo',
+  PROGRESS = 'progress',
   PROPOSAL = 'proposal',
   QUESTIONS = 'questions',
   RECOLLECTION = 'recollection',

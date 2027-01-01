@@ -9,6 +9,7 @@ const redrawnWindows = [
   { bodyId: 'dates-body', dialogId: 'dates-modal', name: WindowName.DATES },
   { bodyId: 'kinship-body', dialogId: 'kinship-modal', name: WindowName.KINSHIP },
   { bodyId: 'people-body', dialogId: 'people-modal', name: WindowName.PEOPLE },
+  { bodyId: 'progress-body', dialogId: 'progress-modal', name: WindowName.PROGRESS },
   { bodyId: 'questions-body', dialogId: 'questions-modal', name: WindowName.QUESTIONS },
   { bodyId: 'stories-body', dialogId: 'stories-modal', name: WindowName.STORIES },
 ];

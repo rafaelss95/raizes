@@ -162,6 +162,7 @@ export const pageCopy = {
   previousPage: 'Página anterior',
   previousSheet: 'Folha anterior',
   printPaper: 'Tamanho do papel',
+  progress: windowTitles.progress,
   questionMark: '?',
   questions: windowTitles.questions,
   reach: 'Alcance',

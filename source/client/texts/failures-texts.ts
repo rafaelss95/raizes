@@ -53,6 +53,7 @@ const screenNames = new Map<string, string>([
   [WindowName.OPENING, pageCopy.opening],
   [WindowName.PEOPLE, pageCopy.people],
   [WindowName.PHOTO, pageCopy.photo],
+  [WindowName.PROGRESS, pageCopy.progress],
   [WindowName.QUESTIONS, pageCopy.questions],
   [WindowName.PROPOSAL, pageCopy.reviewDocument],
   [WindowName.RECOLLECTION, pageCopy.recollection],
