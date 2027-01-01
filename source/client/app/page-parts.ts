@@ -134,6 +134,14 @@ const windowParts = [
     windowName: WindowName.DISCOVERIES,
   },
   {
+    actions: ['openProgress'],
+    load: async (): Promise<StartPart> => {
+      const { startProgress } = await import('#source/client/progress/progress-window');
+      return startProgress;
+    },
+    windowName: WindowName.PROGRESS,
+  },
+  {
     actions: ['openQuestions'],
     load: async (): Promise<StartPart> => {
       const { startQuestions } = await import('#source/client/questions/questions-dialog');

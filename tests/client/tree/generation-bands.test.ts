@@ -1,12 +1,14 @@
 import { expect, test } from 'vitest';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
+import { Proof } from '#source/client/family/family-types';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { currentCanopy } from '#source/client/tree/canopy-store';
 import { generationColumnWidth } from '#source/client/tree/generation-bands';
 import { showView } from '#source/client/tree/viewport';
-import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { openWholePage, tap } from '#tests/client/app/fakes/whole-page';
+import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { placeAt } from '#tests/client/scenes/fakes/place';
-import { familyWithPerson } from '#tests/support/scene-family';
+import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
 import { wideFamily } from '#tests/support/wide-family';
 
 function bandTexts(): ReadonlyArray<string> {
@@ -21,15 +23,15 @@ function rowLevels(): ReadonlyArray<number> {
 test('names each generation with the years of its births', () => {
   openWholePage({ family: familyWithPerson('grandmother', { baptism: '05/06/1934' }) });
   const [grandparents, parents, own] = bandTexts();
-  expect(grandparents).toBe('Avós1930 a 1934');
-  expect(parents).toBe('Pais');
+  expect(grandparents).toContain('Avós1930 a 1934');
+  expect(parents).toContain('Pais');
   expect(own).toContain('2001');
 });
 
 test('writes one year once', () => {
   openWholePage();
   const [grandparents] = bandTexts();
-  expect(grandparents).toBe('Avós1930');
+  expect(grandparents).toBe('Avós19300%');
 });
 
 test('names the generations below the start person', () => {
@@ -68,4 +70,19 @@ test('keeps the names in a column of their own and the years for a close look', 
   expect(style['--column-width']).toBe(String(generationColumnWidth(0.2)));
   expect(controlOf('minimap').style['--column-width']).toBe(style['--column-width']);
   expect(generationColumnWidth(0.2)).toBeGreaterThan(generationColumnWidth(1));
+});
+
+test('writes how much of each generation has proof, and opens the window there', () => {
+  const people = sceneFamily.people.map((person) => ({ ...person, proof: Proof.ORIGINAL }));
+  openWholePage({ family: { ...sceneFamily, people } });
+  const proofs = controlsLike({ part: 'generation-proof' });
+  expect(proofs.map(({ textContent }) => textContent)).toStrictEqual(['50%', '100%']);
+  tap(controlLike({ data: { progress: '2' } }));
+  expect(controlOf('progress-modal').hidden).toBe(false);
+  expect(openWindows().get(WindowName.PROGRESS)).toBe('2');
+});
+
+test('gives a guest no number for a generation with someone alive', () => {
+  openWholePage({ family: { ...sceneFamily, isGuest: true } });
+  expect(controlsLike({ part: 'generation-proof' })).toHaveLength(0);
 });

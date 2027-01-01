@@ -103,6 +103,7 @@ test.each([
   ['journey', 'journey'],
   ['kinship=child,aunt', 'kinship-modal'],
   ['people=lago', 'people-modal'],
+  ['progress=2', 'progress-modal'],
   ['questions', 'questions-modal'],
   ['opening', 'opening'],
   ['appearance', 'appearance-modal'],

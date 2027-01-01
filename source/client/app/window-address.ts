@@ -13,6 +13,8 @@ import { isPeopleFilter } from '#source/client/people/people-filter';
 
 const PAIR_LENGTH = 2;
 const ACCESS_SCREEN_PATTERN = /^(?:|new|[\da-f]{12})$/u;
+const OLD_PROGRESS_VALUE = 'proof';
+const OPTIONAL_DISTANCE_PATTERN = /^(?:|[1-9]\d?)$/u;
 const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
 const SHARE_KEY = 'share';
 const familyWindows = new Set([
@@ -54,6 +56,7 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
   [WindowName.PEOPLE, isPeopleFilter],
   [WindowName.PHOTO, isKnownPerson],
+  [WindowName.PROGRESS, isOptionalDistance],
   [WindowName.QUESTIONS, isOptionalId],
   [WindowName.KINSHIP, (value): boolean => value.length === 0 || isKinshipPair(value)],
   [
@@ -80,7 +83,9 @@ export function windowsIn(parameters: URLSearchParams): OpenWindows {
     const name = names.get(key);
     const written = parameters.get(key) ?? '';
     const value = key === SHARE_KEY && written.length === 0 ? ExportScreen.IMAGE : written;
-    if (name != null && isWindowValue(name, value)) {
+    if (name === WindowName.QUESTIONS && value === OLD_PROGRESS_VALUE) {
+      windows.set(WindowName.PROGRESS, '');
+    } else if (name != null && isWindowValue(name, value)) {
       windows.set(name, value);
     }
   }
@@ -117,6 +122,10 @@ function isKinshipPair(value: string): boolean {
 
 function isKnownDocument(value: string): boolean {
   return family().documents.some(({ id }) => id === value);
+}
+
+function isOptionalDistance(value: string): boolean {
+  return OPTIONAL_DISTANCE_PATTERN.test(value);
 }
 
 function isOptionalId(value: string): boolean {

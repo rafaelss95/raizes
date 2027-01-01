@@ -41,6 +41,15 @@ export function firstIncomplete(
   return (index === -1 ? generations.length : index) + 1;
 }
 
+export function shownProof(rootId: string): ReadonlyMap<number, PlaceCounts> {
+  const generations = pathStartId() === rootId ? ancestorProof().generations : [];
+  return new Map(
+    generations.flatMap(({ all, distance }) =>
+      all.reserved > 0 ? [] : [[distance, all] as const],
+    ),
+  );
+}
+
 function countPlaces(places: ReadonlyArray<Place>, total: number): PlaceCounts {
   const countOf = (level: LinkLevel | null): number =>
     places.filter((place) => shownLevel(place) === level).length;

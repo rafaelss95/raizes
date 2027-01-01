@@ -15,18 +15,22 @@ test('holds the page while a dialog is open and gives its position back', () => 
   expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: 'instant', left: 0, top: 40 });
 });
 
-test.each(['dates-modal', 'people-modal', 'photo-modal', 'questions-modal', 'suggestions-modal'])(
-  'holds the page behind "%s"',
-  (name) => {
-    startSampleControls();
-    controlOf(name).hidden = false;
-    controlOf(name).fire('mutation');
-    expect(isScrollLocked()).toBe(true);
-    controlOf(name).hidden = true;
-    controlOf(name).fire('mutation');
-    expect(isScrollLocked()).toBe(false);
-  },
-);
+test.each([
+  'dates-modal',
+  'people-modal',
+  'photo-modal',
+  'progress-modal',
+  'questions-modal',
+  'suggestions-modal',
+])('holds the page behind "%s"', (name) => {
+  startSampleControls();
+  controlOf(name).hidden = false;
+  controlOf(name).fire('mutation');
+  expect(isScrollLocked()).toBe(true);
+  controlOf(name).hidden = true;
+  controlOf(name).fire('mutation');
+  expect(isScrollLocked()).toBe(false);
+});
 
 test.each([
   { isLocked: true, isPhone: true },

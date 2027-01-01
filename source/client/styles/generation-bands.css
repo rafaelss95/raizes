@@ -5,7 +5,7 @@
 .generation-label {
   --band-height: 0;
   --band-top: 0;
-  align-items: center;
+  align-items: var(--label-align, center);
   background-color: var(--band-background, var(--paper));
   border-right: 0.0625rem solid var(--border);
   box-sizing: border-box;
@@ -31,6 +31,14 @@
   --band-background: color-mix(in srgb, var(--text) 4%, var(--paper));
 }
 
+.generation-label[data-progress] {
+  cursor: pointer;
+}
+
+.generation-label[data-progress]:active {
+  --band-background: color-mix(in srgb, var(--accent) 16%, var(--paper));
+}
+
 .generation-labels {
   --column-width: 0;
   --view-scale: 1;
@@ -51,7 +59,9 @@
 }
 
 .generation-labels.upright .generation-label {
+  flex-direction: column;
   font-size: var(--font-size-11);
+  gap: var(--space-6);
   justify-content: center;
 }
 
@@ -59,6 +69,29 @@
   max-height: 100%;
   rotate: 180deg;
   writing-mode: vertical-rl;
+}
+
+.generation-labels.upright .generation-proof {
+  order: -1;
+  padding-top: var(--space-6);
+  text-align: center;
+}
+
+.generation-labels.with-proof {
+  --proof-display: block;
+}
+
+.generation-labels.with-proof:not(.upright) {
+  --label-align: start;
+}
+
+.generation-labels.with-proof:not(.upright) .generation-label {
+  flex-direction: column;
+  justify-content: center;
+}
+
+.generation-labels.with-proof:not(.upright) .generation-label-text {
+  white-space: normal;
 }
 
 .generation-labels.with-years {
@@ -88,6 +121,26 @@
 .generation-name {
   color: var(--text);
   font-weight: 600;
+}
+
+.generation-proof {
+  --proven: 0;
+  color: var(--accent);
+  display: var(--proof-display, none);
+  flex: none;
+  font-size: var(--font-size-10);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: var(--line-height-12-pixels);
+}
+
+.generation-proof::after {
+  background-image: linear-gradient(to right, var(--accent) calc(var(--proven) * 100%), var(--border) 0);
+  border-radius: var(--radius-pill);
+  content: '';
+  display: block;
+  height: 0.1875rem;
+  width: 1.5rem;
 }
 
 .generation-stripe {

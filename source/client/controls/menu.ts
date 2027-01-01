@@ -93,6 +93,12 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'progress',
+    (): void => {
+      pageAction('openProgress')();
+    },
+  ],
+  [
     'questions',
     (): void => {
       pageAction('openQuestions')();
