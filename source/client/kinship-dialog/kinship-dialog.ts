@@ -65,7 +65,9 @@ export function closeKinship(): void {
 }
 
 function animateResult(result: Element): void {
-  for (const [index, element] of result.querySelectorAll('.sentence, .return-kinship').entries()) {
+  for (const [index, element] of result
+    .querySelectorAll('.sentence, .return-kinship, .kin-note')
+    .entries()) {
     element.animate(
       [
         { opacity: 0, transform: 'translateY(12px)' },

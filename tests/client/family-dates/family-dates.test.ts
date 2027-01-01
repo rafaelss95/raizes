@@ -5,7 +5,7 @@ import { setViewer } from '#source/client/app/viewer';
 import { datesHtml } from '#source/client/family-dates/dates-html';
 import {
   chosenGroup,
-  chosenKind,
+  chosenKinds,
   DateGroup,
   datesOf,
   DateTrust,
@@ -66,12 +66,11 @@ test('leaves out a date without its day', () => {
   expect(datesHtml(NOW, ancestors)).not.toContain('data-part="memory"');
 });
 
-test('shows only the chosen kind, and all of them when it is pressed again', () => {
-  const baptisms = chosenKind(everyDate, FactKind.BAPTISM);
+test('shows only the chosen kinds, and all of them without a choice', () => {
+  const baptisms = chosenKinds([FactKind.BAPTISM]);
   expect(datesOf(NOW, baptisms).birthdays).toStrictEqual([]);
   expect(datesOf(NOW, baptisms).memories.map(({ kind }) => kind)).toStrictEqual([FactKind.BAPTISM]);
-  expect(chosenKind(baptisms, FactKind.BAPTISM)).toStrictEqual(ancestors);
-  expect(chosenKind(baptisms, FactKind.DEATH).kind).toBe(FactKind.DEATH);
+  expect(chosenKinds(null)).toStrictEqual(ancestors);
   expect(datesOf(NOW, chosenGroup(DateGroup.BIRTHDAYS)).memories).toStrictEqual([]);
 });
 
@@ -91,15 +90,15 @@ test('marks a date of today that no document proves', () => {
 });
 
 test('writes the next date once on a day without any', () => {
-  const html = datesHtml(NOW, chosenKind(everyDate, FactKind.BIRTH));
-  expect(html).toContain(absenceText(DateGroup.ANCESTORS, FactKind.BIRTH));
+  const html = datesHtml(NOW, chosenKinds([FactKind.BIRTH]));
+  expect(html).toContain(absenceText(DateGroup.ANCESTORS, [FactKind.BIRTH]));
   expect(html).toContain(datesCopy.nextOne);
   expect(html.match(/data-date-person="grandfather"/gu)).toHaveLength(1);
 });
 
 test('writes a couple with both names', () => {
   setAncestor({ marriage: '10/05/1955', marriageProof: Proof.CERTIFICATE });
-  const [wedding] = datesOf(NOW, chosenKind(everyDate, FactKind.MARRIAGE)).memories;
+  const [wedding] = datesOf(NOW, chosenKinds([FactKind.MARRIAGE])).memories;
   expect(wedding?.people).toStrictEqual(spouses);
   expect(datesHtml(NOW, everyDate)).toContain('monogram couple');
 });

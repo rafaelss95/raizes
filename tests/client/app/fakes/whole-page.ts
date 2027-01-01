@@ -59,7 +59,9 @@ export function openWholePage({
   showControlsPage({ ...look, markup: wholeMarkup(family), stored });
   const history = showAddress(search, hostname);
   const copyText = vi.fn<CopyText>(() => Promise.resolve());
-  const request = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({})));
+  const request = vi.fn<typeof fetch>(() =>
+    Promise.resolve(Response.json({ readIds: ['known-child'] })),
+  );
   vi.stubGlobal('navigator', { clipboard: { writeText: copyText } });
   vi.stubGlobal('fetch', request);
   for (const id of areaIds) {

@@ -1,20 +1,28 @@
 import type { PeopleFilter } from '#source/client/people/people-filter';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
-import { VALUE_SEPARATOR } from '#source/client/app/window-values';
-import { closeSelects, enhanceSelect } from '#source/client/controls/select-menu';
+import { FilterPanel } from '#source/client/controls/filter-panel';
 import { closeSheet, showSheet, startSheet, takePlaceOf } from '#source/client/dialogs/sheet';
 import { elementOf } from '#source/client/page/dom';
+import { peopleFields } from '#source/client/people/people-fields';
 import {
   everyone,
   filterFrom,
   filterValue,
   peopleMatching,
 } from '#source/client/people/people-filter';
-import { peopleFiltersHtml, peopleListHtml } from '#source/client/people/people-markup';
+import { peopleListHtml } from '#source/client/people/people-markup';
 import { kinshipSheet, peopleSheet } from '#source/client/people/people-sheets';
 import { peopleCountText } from '#source/client/texts/people-texts';
 
 const shown: ShownPeople = { filter: everyone };
+const panel = new FilterPanel('people-filters', () =>
+  peopleFields(
+    () => shown.filter,
+    (changes) => {
+      showFilter({ ...shown.filter, ...changes });
+    },
+  ),
+);
 
 export function startPeople(): void {
   const dialog = elementOf(peopleSheet.element, HTMLElement);
@@ -24,11 +32,6 @@ export function startPeople(): void {
   elementOf('kinship-opener', HTMLElement).addEventListener('click', () => {
     pageAction('openKinship')(null);
   });
-  dialog.addEventListener('change', ({ target }) => {
-    if (target instanceof HTMLSelectElement) {
-      showFilter(chosenFilter());
-    }
-  });
   dialog.addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest('button') : null;
     if (button != null) {
@@ -37,13 +40,8 @@ export function startPeople(): void {
   });
 }
 
-function chosenFilter(): PeopleFilter {
-  const selects = filtersElement().querySelectorAll('select');
-  return filterFrom([...selects].map(({ value }) => value).join(VALUE_SEPARATOR));
-}
-
-function filtersElement(): HTMLElement {
-  return elementOf('people-filters', HTMLElement);
+function hasFilter(filter: PeopleFilter): boolean {
+  return Object.values(filter).some((choices) => choices != null);
 }
 
 function openPeople(value = ''): void {
@@ -51,17 +49,10 @@ function openPeople(value = ''): void {
   drawFilters(filterFrom(value));
 }
 
-function closestFilter(select: HTMLSelectElement): HTMLElement | null {
-  return select.closest<HTMLElement>('[data-filtered]');
-}
-
 function drawFilters(filter: PeopleFilter): void {
   takePlaceOf(peopleSheet, kinshipSheet);
-  closeSelects();
-  filtersElement().innerHTML = peopleFiltersHtml(filter);
-  for (const select of filtersElement().querySelectorAll('select')) {
-    enhanceSelect(select, false);
-  }
+  shown.filter = filter;
+  panel.draw();
   showFilter(filter);
 }
 
@@ -90,12 +81,7 @@ function searchField(): HTMLInputElement {
 
 function showFilter(filter: PeopleFilter): void {
   shown.filter = filter;
-  for (const select of filtersElement().querySelectorAll('select')) {
-    const field = closestFilter(select);
-    if (field != null) {
-      field.dataset.filtered = String(select.value.length > 0);
-    }
-  }
+  panel.sync();
   showSheet(peopleSheet, filterValue(filter));
   showPeople();
 }
@@ -103,7 +89,7 @@ function showFilter(filter: PeopleFilter): void {
 function showPeople(): void {
   const body = elementOf('people-body', HTMLElement);
   const searchText = searchField().value.trim();
-  const isWhole = filterValue(shown.filter).length === 0 && searchText.length === 0;
+  const isWhole = !hasFilter(shown.filter) && searchText.length === 0;
   const people = peopleMatching(shown.filter, searchText);
   body.innerHTML = peopleListHtml(people, isWhole);
   body.scrollTop = 0;

@@ -1,15 +1,18 @@
 import { pageAction } from '#source/client/app/page-actions';
 import { Countdown } from '#source/client/controls/countdown';
 import { closestElement, isHidden, isInside } from '#source/client/controls/elements';
-import { changeFilter } from '#source/client/controls/filter-changes';
 import { floatPopup, returnPopup } from '#source/client/controls/floating-popup';
+import { normalizedText } from '#source/client/family/names';
 import { elementOf } from '#source/client/page/dom';
+import { MissingElementError } from '#source/errors/missing-element-error';
 
 const CLOSE_DELAY_IN_MILLISECONDS = 200;
+const opened: OpenedMultiselect = { select: null };
 
 export class Multiselect {
   readonly #choices: Choices;
   readonly #closing = new Countdown();
+  #elements: MultiselectElements | null = null;
   readonly #name: string;
 
   constructor(name: string, choices: Choices) {
@@ -22,6 +25,7 @@ export class Multiselect {
     if (isHidden(list)) {
       return;
     }
+    opened.select = opened.select === this ? null : opened.select;
     list.classList.remove('open');
     this.#closing.restart(() => {
       list.hidden = true;
@@ -30,9 +34,21 @@ export class Multiselect {
     this.#button().setAttribute('aria-expanded', 'false');
   }
 
+  closeWithKey(): void {
+    this.close();
+    this.#button().focus();
+  }
+
+  holds(event: Event): boolean {
+    return isInside(this.#button(), event) || isInside(this.#list(), event);
+  }
+
   start(): void {
-    const button = this.#button();
-    const list = this.#list();
+    this.#elements = {
+      button: elementOf(`${this.#name}-button`, HTMLButtonElement),
+      list: elementOf(`${this.#name}-list`, HTMLElement),
+    };
+    const { button, list } = this.#elements;
     button.addEventListener('click', () => {
       if (isHidden(list)) {
         this.#open();
@@ -48,43 +64,56 @@ export class Multiselect {
       }
     });
     list.addEventListener('click', (event) => {
-      this.#toggle(closestElement(event, '.multiselect-option'));
+      const option = closestElement(event, '.multiselect-option');
+      if (closestElement(event, '.multiselect-only') == null) {
+        this.#toggle(option);
+      } else {
+        this.#chooseOnly(option);
+      }
+    });
+    this.#search()?.addEventListener('input', () => {
+      this.#showFound();
     });
     list.addEventListener('keydown', (event) => {
       this.#moveInList(event);
     });
-    this.#listenOutside(button, list);
   }
 
   sync(): void {
     elementOf(`${this.#name}-text`, HTMLElement).textContent = this.#choices.text();
-    const chosen = this.#choices.chosen();
-    for (const option of this.#options()) {
-      option.setAttribute('aria-selected', String(chosen.includes(option.dataset.option ?? '')));
+    const chosen = new Set(this.#choices.chosen());
+    for (const option of this.#allOptions()) {
+      const isChosen = chosen.has(option.dataset.option ?? '');
+      option.setAttribute('aria-selected', String(isChosen));
+      option.dataset.sole = String(isChosen && chosen.size === 1);
     }
   }
 
+  #allOptions(): ReadonlyArray<HTMLElement> {
+    return [...this.#list().querySelectorAll<HTMLElement>('.multiselect-option')];
+  }
+
   #button(): HTMLButtonElement {
-    return elementOf(`${this.#name}-button`, HTMLButtonElement);
+    return this.#shown().button;
+  }
+
+  #clearSearch(): void {
+    const search = this.#search();
+    if (search != null) {
+      search.value = '';
+      this.#showFound();
+    }
+  }
+
+  #chooseOnly(option: HTMLElement | null): void {
+    const only = option?.dataset.option;
+    if (only != null) {
+      this.#choices.choose([only]);
+    }
   }
 
   #list(): HTMLElement {
-    return elementOf(`${this.#name}-list`, HTMLElement);
-  }
-
-  #listenOutside(button: HTMLElement, list: HTMLElement): void {
-    const field = elementOf(`${this.#name}-field`, HTMLElement);
-    document.addEventListener('pointerdown', (event) => {
-      if (!isInside(field, event) && !isInside(list, event)) {
-        this.close();
-      }
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !isHidden(list)) {
-        this.close();
-        button.focus();
-      }
-    });
+    return this.#shown().list;
   }
 
   #moveInList(event: KeyboardEvent): void {
@@ -111,9 +140,11 @@ export class Multiselect {
   #open(): void {
     const button = this.#button();
     const list = this.#list();
-    this.#closing.stop();
     pageAction('closeSelects')();
+    closeOpenMultiselect();
     this.#closing.stop();
+    opened.select = this;
+    this.#clearSearch();
     list.hidden = false;
     floatPopup(list, button);
     requestAnimationFrame(() => {
@@ -123,18 +154,35 @@ export class Multiselect {
   }
 
   #options(): ReadonlyArray<HTMLElement> {
-    return [...this.#list().querySelectorAll<HTMLElement>('.multiselect-option')];
+    return this.#allOptions().filter((option) => !isHidden(option));
+  }
+
+  #search(): HTMLInputElement | null {
+    return this.#list().querySelector<HTMLInputElement>('.select-search');
+  }
+
+  #shown(): MultiselectElements {
+    if (this.#elements == null) {
+      throw new MissingElementError(this.#name);
+    }
+    return this.#elements;
+  }
+
+  #showFound(): void {
+    const wanted = normalizedText(this.#search()?.value.trim() ?? '');
+    for (const option of this.#allOptions()) {
+      option.hidden = !normalizedText(option.dataset.text ?? '').includes(wanted);
+    }
+    const empty = this.#list().querySelector<HTMLElement>('.select-empty');
+    empty?.toggleAttribute('hidden', this.#options().length > 0);
   }
 
   #toggle(option: HTMLElement | null): void {
     const toggled = option?.dataset.option;
-    if (toggled == null) {
-      return;
-    }
-    changeFilter(() => {
+    if (toggled != null) {
       const { all, choose, chosen } = this.#choices;
       choose(choicesAfterToggle(all(), chosen(), toggled));
-    });
+    }
   }
 
   #toggleFocused(event: KeyboardEvent, option?: HTMLElement): void {
@@ -157,9 +205,30 @@ export function choicesAfterToggle(
   return remaining.length === 0 ? all : remaining;
 }
 
+export function closeOpenMultiselect(): void {
+  opened.select?.close();
+}
+
+export function startMultiselects(): void {
+  document.addEventListener('pointerdown', (event) => {
+    if (opened.select?.holds(event) === false) {
+      closeOpenMultiselect();
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      opened.select?.closeWithKey();
+    }
+  });
+}
+
 export type Choices = {
   all: () => ReadonlyArray<string>;
   choose: (choices: ReadonlyArray<string>) => void;
   chosen: () => ReadonlyArray<string>;
   text: () => string;
 };
+
+type MultiselectElements = { button: HTMLButtonElement; list: HTMLElement };
+
+type OpenedMultiselect = { select: Multiselect | null };

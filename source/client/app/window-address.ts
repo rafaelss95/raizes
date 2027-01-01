@@ -69,7 +69,7 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.PEOPLE, isPeopleFilter],
   [WindowName.PHOTO, isKnownPerson],
   [WindowName.PROGRESS, isOptionalDistance],
-  [WindowName.QUESTIONS, isOptionalId],
+  [WindowName.QUESTIONS, isOptionalIdList],
   [WindowName.REPORT, isReportValue],
   [WindowName.KINSHIP, (value): boolean => value.length === 0 || isKinshipPair(value)],
   [WindowName.STORIES, isStoriesValue],
@@ -145,6 +145,10 @@ function isOptionalDistance(value: string): boolean {
 
 function isOptionalId(value: string): boolean {
   return OPTIONAL_ID_PATTERN.test(value);
+}
+
+function isOptionalIdList(value: string): boolean {
+  return value.split(VALUE_SEPARATOR).every((id) => isOptionalId(id));
 }
 
 function isOptionalPerson(value: string): boolean {

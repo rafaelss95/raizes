@@ -127,6 +127,11 @@ test('forgets a flight that another view interrupted', () => {
   expect(pinLabels()).toStrictEqual(first);
 });
 
+function chooseOnly(name: string, value: string): void {
+  press({ data: { element: `${name}-button` } });
+  press({ inside: { data: { option: value }, inside: `${name}-list` }, part: 'only' });
+}
+
 test('opens the sheet of the person on the route', () => {
   openMap('&route=grandfather');
   press({ data: { element: 'map-see-person' } });
@@ -135,19 +140,17 @@ test('opens the sheet of the person on the route', () => {
 
 test('filters by branch and by era, and clears both', () => {
   const { history } = openMap();
-  press({ data: { choice: 'bosque' }, inside: 'map-branches' });
+  chooseOnly('map-branches', 'bosque');
   expect(viewState.branches).toStrictEqual(['bosque']);
-  press({ data: { choice: 'until-1800' }, inside: 'map-eras' });
+  chooseOnly('map-eras', MapEra.OLDEST);
   expect(history.address.search).toBe('?view=map&branches=bosque&era=until-1800');
   expect(controlOf('map-empty').hidden).toBe(false);
   expect(pinLabels()).toStrictEqual([]);
   press({ data: { element: 'map-clear' } });
-  expect(viewState).toMatchObject({ branches: ['lago', 'bosque'], mapEra: MapEra.ALL });
-  press({ data: { choice: 'lago' }, inside: 'map-branches' });
-  press({ data: { choice: '' }, inside: 'map-branches' });
+  expect(viewState).toMatchObject({ branches: ['lago', 'bosque'], mapEras: null });
+  chooseOnly('map-branches', 'lago');
+  press({ data: { option: 'lago' }, inside: 'map-branches-list' });
   expect(viewState.branches).toStrictEqual(['lago', 'bosque']);
-  controlOf('map-branches').fire('click');
-  controlOf('map-eras').fire('click');
   expect(history.address.search).toBe('?view=map');
 });
 
@@ -170,7 +173,7 @@ test('lists every place and everyone out of the map', () => {
 test('says so when the filters leave nobody', () => {
   openMap('&place=island&era=since-1951', { family: { ...mapFamily, isGuest: true } });
   expect(controlOf('map-sheet-list').textContent).toBe(mapCopy.emptyPlace);
-  press({ data: { choice: 'all' }, inside: 'map-eras' });
+  press({ data: { option: MapEra.RECENT }, inside: 'map-eras-list' });
   press({ data: { element: 'map-off' } });
   expect(controlOf('map-sheet-list').textContent).toBe(mapCopy.emptyOffMap);
 });

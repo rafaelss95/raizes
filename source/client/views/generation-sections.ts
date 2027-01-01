@@ -43,7 +43,7 @@ export function generationsHtml(): string {
     });
   const links = generations.map(
     ({ level, name }) =>
-      `<button class="generation-link" type="button" data-generation-link="${level}">${escapedHtml(name.link)}</button>`,
+      `<button class="reading-button generation-link" type="button" data-generation-link="${level}">${escapedHtml(name.link)}</button>`,
   );
   const sections = generations.map((generation) => sectionHtml(generation, direct));
   return `<nav class="index" aria-label="${viewCopy.generations}">${links.join('')}</nav><div class="generations">${sections.join('')}</div>`;
@@ -62,7 +62,7 @@ function personHtml({ id, note }: GroupPerson, direct: ReadonlySet<string>): str
   const person = personOf(id);
   const lines = [cardYears(person), note].filter((line) => line.length > 0);
   const marks = [direct.has(id) ? ' direct' : '', isInConfirmation(id) ? '' : ' faded'].join('');
-  return `<button class="person${marks}" type="button" data-person-row="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<span class="person-text"><b class="person-name">${escapedHtml(shortPersonName(person))}</b>${lines.map((line) => `<small class="person-line">${withCrossIcon(line)}</small>`).join('')}</span></button>`;
+  return `<button class="reading-button person${marks}" type="button" data-person-row="${id}" title="${escapedHtml(person.name)}">${monogramHtml(id)}<span class="person-text"><b class="person-name">${escapedHtml(shortPersonName(person))}</b>${lines.map((line) => `<small class="person-line">${withCrossIcon(line)}</small>`).join('')}</span></button>`;
 }
 
 function sectionHtml({ ids, level, name }: Generation, direct: ReadonlySet<string>): string {

@@ -69,7 +69,7 @@ function ancestorRelation(rootId: string, id: string): BloodRelation | null {
   };
 }
 
-function closestMeeting(rootId: string, id: string): Meeting | null {
+export function closestMeeting(rootId: string, id: string): Meeting | null {
   const fromRoot = ancestorDepthsWithSiblings(rootId);
   const meetings = [...ancestorDepthsWithSiblings(id)].flatMap(([ancestorId, down]) => {
     const up = fromRoot.get(ancestorId) ?? 0;
@@ -137,4 +137,4 @@ export type BloodRelation = { kind: BloodKind; kinship: Kinship };
 
 export type CousinLink = { cousin: string; cousinOfRoot: string; degree: number };
 
-type Meeting = { ancestorId: string; down: number; up: number };
+export type Meeting = { ancestorId: string; down: number; up: number };

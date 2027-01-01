@@ -62,7 +62,7 @@ async function openAs(email: string, id = '', look: QuestionsLook = {}): Promise
   showAddress('');
   setFamily(family);
   serveWorker(email, store, siteFiles);
-  registerPageActions({ showToast });
+  registerPageActions({ closeSelects: vi.fn<() => void>(), showToast });
   startQuestions();
   await settledAnswers();
   pageAction('openQuestions')(id);
@@ -268,9 +268,8 @@ test('offers to try again when the finds do not come', async () => {
 
 test('keeps one kind of question and writes it into the address', async () => {
   await openAs(RELATIVE_EMAIL);
-  const kind = controlOf('question-kind');
-  kind.value = QuestionSection.HYPOTHESES;
-  kind.fire('change');
+  press({ data: { element: 'question-kind-button' } });
+  press({ inside: { data: { option: QuestionSection.HYPOTHESES } }, part: 'only' });
   expect(openWindows().get(WindowName.QUESTIONS)).toBe(QuestionSection.HYPOTHESES);
   expect(controlsLike({ data: { questionId: anyValue } }).length).toBeLessThan(QUESTION_COUNT);
   expect(bodyText()).not.toContain(sectionTexts.hypotheses);

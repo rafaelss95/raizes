@@ -22,7 +22,6 @@ export const questionsTexts = {
   emptyQuestions: 'Nenhuma dúvida em aberto.',
   emptyQuestionsHint:
     'Quando faltar um pai, uma data ou um documento na árvore, a pergunta aparece aqui sozinha.',
-  everyKind: 'Todos os tipos',
   findHint: 'A árvore não muda na hora. O registro é conferido e entra na próxima publicação.',
   findMissing: 'Anexe a imagem ou escreva onde achou.',
   found: 'Já achei',

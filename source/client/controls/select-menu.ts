@@ -1,9 +1,9 @@
 import type { SelectElements } from '#source/client/controls/select-elements';
 import { Countdown } from '#source/client/controls/countdown';
 import { closestElement, isHidden, isInside } from '#source/client/controls/elements';
-import { closeFilterSelects } from '#source/client/controls/filter-selects';
 import { floatPopup, isInFloatedPopup, returnPopup } from '#source/client/controls/floating-popup';
 import { hideHelpTooltip } from '#source/client/controls/help-tooltips';
+import { closeOpenMultiselect } from '#source/client/controls/multiselect';
 import { selectElements } from '#source/client/controls/select-elements';
 import { optionRows } from '#source/client/controls/select-options';
 import { isMotionReduced, isPhone } from '#source/client/page/dom';
@@ -290,5 +290,5 @@ function closeOtherLists(opened: SelectMenu): void {
     }
     menu.close(false);
   }
-  closeFilterSelects();
+  closeOpenMultiselect();
 }

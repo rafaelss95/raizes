@@ -1,3 +1,4 @@
+import type { DateKinds } from '#source/client/family-dates/family-dates';
 import type { GenderWords } from '#source/client/family/relatives';
 import { DateGroup, DateTrust } from '#source/client/family-dates/family-dates';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
@@ -7,7 +8,7 @@ export const datesCopy = {
   birthdayVerb: 'faz aniversário',
   groupsLabel: 'Quais datas',
   inMemory: 'Em memória',
-  kindsLabel: 'Tipos de data dos antepassados',
+  kindsLabel: 'Tipo de data',
   nextOne: 'A próxima vem aí:',
   noneRecorded: 'Quando um documento trouxer uma data assim, ela aparece aqui.',
   ownBirthday: 'Hoje é o seu aniversário',
@@ -62,8 +63,9 @@ const trustNotes = {
   [DateTrust.TOLD]: 'Segundo a família',
 } satisfies Record<DateTrust, string>;
 
-export function absenceText(group: DateGroup, kind: FactKind | null): string {
-  return kind == null ? groupAbsences[group] : kindAbsences[kind];
+export function absenceText(group: DateGroup, kinds: DateKinds): string {
+  const [kind = null, ...others] = kinds ?? [];
+  return kind == null || others.length > 0 ? groupAbsences[group] : kindAbsences[kind];
 }
 
 export function coupleText(first: string, second: string): string {

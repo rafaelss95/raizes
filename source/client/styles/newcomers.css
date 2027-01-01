@@ -1,0 +1,50 @@
+.canopy.far .plaque .newcomer-badge {
+  --badge-font-size: var(--font-size-15);
+  --badge-line-height: var(--line-height-17-pixels);
+  top: 2.75rem;
+}
+
+.canopy:not(.far) .plaque .newcomer-badge {
+  top: 2.1875rem;
+}
+
+.card .newcomer-badge {
+  left: 50%;
+  position: absolute;
+  translate: -50%;
+}
+
+.newcomer-badge {
+  background-color: var(--text);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 0.125rem var(--paper);
+  color: var(--paper);
+  font-family: var(--font-system);
+  font-size: var(--badge-font-size, var(--font-size-10));
+  font-weight: 600;
+  line-height: var(--badge-line-height, var(--line-height-14-pixels));
+  padding: 0 var(--space-6);
+}
+
+.newcomer-dot {
+  background-color: var(--text);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.125rem var(--paper);
+  height: 0.5625rem;
+  position: absolute;
+  right: 0;
+  top: -0.1875rem;
+  width: 0.5625rem;
+}
+
+.point.mini .newcomer-badge {
+  top: 1.6875rem;
+}
+
+.point.start-person .newcomer-badge {
+  top: 3.1875rem;
+}
+
+.point:not(.mini, .start-person) .newcomer-badge {
+  top: 2.9375rem;
+}

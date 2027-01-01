@@ -47,6 +47,7 @@
 @import '#source/client/styles/locked-documents.css';
 @import '#source/client/styles/menu.css';
 @import '#source/client/styles/minimap.css';
+@import '#source/client/styles/newcomers.css';
 @import '#source/client/styles/notices.css';
 @import '#source/client/styles/notifications.css';
 @import '#source/client/styles/opening-strokes.css';
@@ -62,6 +63,7 @@
 @import '#source/client/styles/progress.css';
 @import '#source/client/styles/questions.css';
 @import '#source/client/styles/reading-bar.css';
+@import '#source/client/styles/reading-button.css';
 @import '#source/client/styles/research.css';
 @import '#source/client/styles/reset.css';
 @import '#source/client/styles/row-names.css';

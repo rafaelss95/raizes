@@ -18,6 +18,7 @@ import { panelPhotoHtml } from '#source/client/photos/photo-markup';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { inlineFlowerHtml } from '#source/client/tree/flower';
+import { meetPerson } from '#source/client/tree/newcomers';
 import { centerAbovePanel, restoreViewAfterPanel } from '#source/client/tree/viewport';
 
 const BIRTH_YEAR_PATTERN = /\d{2}\/\d{2}\/(?<year>\d{4})/u;
@@ -58,6 +59,7 @@ export function renderPanel(): void {
     listenToHelpButtons(panel);
     panel.setAttribute('aria-label', panelCopy.sheetOf(person.name));
     panel.hidden = false;
+    meetPerson(person.id);
     showEditRight(person.id);
     pageAction('showDisagreements')(person.id);
     pageAction('markGlossary')([

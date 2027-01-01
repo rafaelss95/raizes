@@ -29,11 +29,6 @@
   padding-bottom: var(--space-64);
 }
 
-.reading-pane button:focus-visible {
-  outline: 0.125rem solid var(--accent);
-  outline-offset: 0.1875rem;
-}
-
 .reading-pane[hidden],
 .viewport[hidden] {
   display: none;
@@ -131,15 +126,6 @@
   @media (--phone) {
     padding-top: var(--space-10);
   }
-}
-
-:where(.reading-pane) button {
-  background-color: transparent;
-  border: 0;
-  color: var(--text);
-  cursor: pointer;
-  font: inherit;
-  padding: 0;
 }
 
 [data-view='fan'] .limbs-button {

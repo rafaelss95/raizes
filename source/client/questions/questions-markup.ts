@@ -1,7 +1,9 @@
+import type { FilterChoices } from '#source/client/controls/filter-choices';
 import type { Hypothesis } from '#source/client/family/family-types';
 import type { Find } from '#source/client/questions/finds-client';
 import type { Question } from '#source/client/questions/questions';
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
+import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { familySideColor } from '#source/client/family/family-side';
 import { findPerson, isGuest } from '#source/client/family/family-store';
@@ -88,24 +90,9 @@ export function questionHtml(question: Question): string {
   ].join('');
 }
 
-export function kindSelectHtml(
-  questions: ReadonlyArray<Question>,
-  chosen: QuestionSection | null,
-): string {
-  const options = questionSections.flatMap((section) => {
-    const count = countIn(questions, section);
-    const text = `${sectionTexts[section]} (${String(count)})`;
-    return count === 0 ? [] : [optionHtml(section, text, section === chosen)];
-  });
-  const everyText = `${questionsTexts.everyKind} (${String(questions.length)})`;
-  return options.length <= 1
-    ? ''
-    : `<div class="question-kind"><select aria-label="${questionsTexts.kindLabel}" data-element="question-kind">${optionHtml('', everyText, chosen == null)}${options.join('')}</select></div>`;
-}
-
 export function questionListHtml(
   questions: ReadonlyArray<Question>,
-  chosen: QuestionSection | null = null,
+  chosen: ReadonlyArray<QuestionSection> | null = null,
 ): string {
   if (questions.length === 0) {
     return emptyListHtml({
@@ -114,10 +101,10 @@ export function questionListHtml(
       title: questionsTexts.emptyQuestions,
     });
   }
-  if (chosen != null) {
-    return rowsHtml(questions.filter(({ section }) => section === chosen));
+  if (chosen?.length === 1) {
+    return rowsHtml(questions.filter(({ section }) => chosen.includes(section)));
   }
-  return questionSections
+  return (chosen ?? questionSections)
     .map((section) => {
       const listed = questions.filter((question) => question.section === section);
       return listed.length === 0
@@ -127,13 +114,13 @@ export function questionListHtml(
     .join('');
 }
 
-export function questionsAddress(tab: QuestionTab, kind: QuestionSection | null): string {
+export function questionsAddress(tab: QuestionTab, kinds: FilterChoices): string {
   switch (tab) {
     case QuestionTab.INQUIRIES:
     case QuestionTab.JOURNAL:
       return tab;
     case QuestionTab.OPEN:
-      return kind ?? '';
+      return (kinds ?? []).join(VALUE_SEPARATOR);
   }
 }
 
@@ -169,10 +156,6 @@ function badgeHtml({ badge, isClue }: Hypothesis): string {
   return `<span class="badge-corner"><span class="${isClue ? 'badge warning' : 'badge'}" data-part="badge">${badge}</span></span>`;
 }
 
-function countIn(questions: ReadonlyArray<Question>, section: QuestionSection): number {
-  return questions.filter((question) => question.section === section).length;
-}
-
 function findHtml({ createdAt, files, message }: Find): string {
   const text =
     message.length === 0 ? '' : `<p class="suggestion-event-text">${escapedHtml(message)}</p>`;
@@ -201,10 +184,6 @@ function hypothesisHtml(hypothesis: Hypothesis): string {
         `<button aria-haspopup="dialog" class="hypothesis-button" data-hypothesis-id="${id}" type="button">${title}</button>`,
       ];
   return `<div class="${rowClass}" data-part="hypothesis"><div><div class="row-title">${titleHtml}${badgeHtml(hypothesis)}</div>${bodyHtml}</div></div>`;
-}
-
-function optionHtml(value: string, text: string, isSelected: boolean): string {
-  return `<option${isSelected ? ' selected' : ''} value="${value}">${text}</option>`;
 }
 
 function rowHtml(question: Question): string {

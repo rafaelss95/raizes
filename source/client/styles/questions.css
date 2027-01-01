@@ -148,12 +148,6 @@
   flex: auto;
 }
 
-.questions-modal .question-kind .select-button {
-  border: 0.0625rem solid var(--border);
-  height: 2.75rem;
-  padding: 0 var(--space-30) 0 var(--space-12);
-}
-
 .questions-modal .sheet-tabs:not(:empty) {
   display: grid;
   gap: var(--space-8);

@@ -30,8 +30,7 @@ test('gathers what proves each fact under the name of the fact', () => {
       },
     ],
   });
-  expect(html).toContain(`${panelCopy.birth}</b><div class="origin">`);
-  expect(html).toContain('Livro 1');
+  expect(String(html).split(panelCopy.birth).at(-1)).toContain('Livro 1');
   expect(html).toContain('data-document="book"');
 });
 

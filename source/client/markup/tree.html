@@ -298,36 +298,7 @@
             hidden
             role="listbox"
           >
-            <div
-              aria-selected="true"
-              class="multiselect-option"
-              data-option="document"
-              role="option"
-              tabindex="-1"
-            >
-              <span>{page.confirmationDocument}</span
-              ><span aria-hidden="true" class="multiselect-check">{page.check}</span>
-            </div>
-            <div
-              aria-selected="true"
-              class="multiselect-option"
-              data-option="family"
-              role="option"
-              tabindex="-1"
-            >
-              <span>{page.confirmationFamily}</span
-              ><span aria-hidden="true" class="multiselect-check">{page.check}</span>
-            </div>
-            <div
-              aria-selected="true"
-              class="multiselect-option"
-              data-option="probable"
-              role="option"
-              tabindex="-1"
-            >
-              <span>{page.confirmationProbable}</span
-              ><span aria-hidden="true" class="multiselect-check">{page.check}</span>
-            </div>
+            {family.confirmationOptions}
           </div>
         </div>
       </div>
@@ -377,20 +348,7 @@
         data-page-aria-label="{page.mapView}"
         hidden
       >
-        <div class="map-filters">
-          <div
-            class="map-choices"
-            data-element="map-branches"
-            data-page-aria-label="{page.mapBranches}"
-            role="group"
-          ></div>
-          <div
-            class="map-choices"
-            data-element="map-eras"
-            data-page-aria-label="{page.mapEras}"
-            role="group"
-          ></div>
-        </div>
+        <div class="filter-panel map-filters" data-element="map-filters"></div>
         <div class="map-area" data-element="map-area">
           <canvas aria-hidden="true" class="map-canvas" data-element="map-canvas"></canvas>
           <div class="map-pins" data-element="map-pins"></div>
@@ -758,6 +716,11 @@
               <span class="legend-sign"
                 ><span class="repeated-badge">{page.legendRepeatedSample}</span></span
               ><span>{page.legendRepeated}</span>
+            </span>
+            <span class="legend-row" data-family-only>
+              <span class="legend-sign"
+                ><span class="newcomer-badge">{page.legendNewcomerSample}</span></span
+              ><span>{page.legendNewcomer}</span>
             </span>
             <span class="legend-explanation">{page.legendLink}</span>
           </div>

@@ -8,7 +8,7 @@ import { Reach, viewState } from '#source/client/app/view-state';
 import { isDrawerOpen, makeRoomForDrawer } from '#source/client/controls/drawer-space';
 import { isHidden } from '#source/client/controls/elements';
 import { changeFilter, resetFilters } from '#source/client/controls/filter-changes';
-import { closeFilterSelects } from '#source/client/controls/filter-selects';
+import { closeOpenMultiselect } from '#source/client/controls/multiselect';
 import { closeSelects } from '#source/client/controls/select-menu';
 import { elementOf, isPhone } from '#source/client/page/dom';
 
@@ -70,7 +70,7 @@ function setDrawerOpen(isOpen: boolean): void {
   elementOf('filters-button', HTMLElement).setAttribute('aria-expanded', String(isOpen));
   if (!isOpen) {
     closeSelects();
-    closeFilterSelects();
+    closeOpenMultiselect();
   }
   if (didChange) {
     makeRoomForDrawer();

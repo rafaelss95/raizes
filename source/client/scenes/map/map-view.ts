@@ -6,18 +6,16 @@ import type { MapRegion } from '#source/client/scenes/map/map-groups';
 import type { PlaceGroup, ShownPlaces } from '#source/client/scenes/map/map-types';
 import { updateAddress } from '#source/client/app/address';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
-import { MapEra, MapSheetKind, viewState } from '#source/client/app/view-state';
-import { changeFilter, resetFilters } from '#source/client/controls/filter-changes';
-import { allBranchIds } from '#source/client/family/branches';
-import { family } from '#source/client/family/family-store';
+import { MapSheetKind, viewState } from '#source/client/app/view-state';
+import { resetFilters } from '#source/client/controls/filter-changes';
 import { lifeEvents } from '#source/client/family/life-events';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
 import { addCameraGestures } from '#source/client/scenes/camera/camera-gestures';
 import { placeZoom } from '#source/client/scenes/map/map-camera';
 import { chosenPersonId } from '#source/client/scenes/map/map-choice';
+import { mapFilterPanel } from '#source/client/scenes/map/map-filters';
 import { mapRegions } from '#source/client/scenes/map/map-groups';
 import {
-  eraYears,
   peopleWithoutDate,
   peopleWithoutPlace,
   personPlaces,
@@ -52,13 +50,7 @@ const DOUBLE_TAP_ZOOM = 2.2;
 const GROUP_ZOOM_STEP = 1.6;
 const REGION_ZOOM = 300;
 const ROUTE_ZOOM = 260;
-const eraOrder = [
-  MapEra.ALL,
-  MapEra.OLDEST,
-  MapEra.NINETEENTH_CENTURY,
-  MapEra.EARLY_CENTURY,
-  MapEra.RECENT,
-];
+const panel = mapFilterPanel();
 const map: MapContent = { earlierSheets: [], lastTap: null, places: new Map(), regions: [] };
 
 function renderMap(): void {
@@ -82,14 +74,8 @@ export function startMap(): void {
   registerPageActions({ renderMap, showRoute });
   forgetCamera();
   Object.assign(map, { earlierSheets: [], lastTap: null });
-  const branches = family().branches.map(({ id, name }) => choiceHtml(id, name));
-  mapElement('map-branches').innerHTML = [choiceHtml('', mapCopy.allBranches), branches]
-    .flat()
-    .join('');
-  mapElement('map-eras').innerHTML = eraOrder
-    .map((era) => choiceHtml(era, mapCopy.era(eraYears[era])))
-    .join('');
-  startFilters();
+  panel.draw();
+  mapElement('map-clear').addEventListener('click', resetFilters);
   startLists();
   startSheet();
   startSurface();
@@ -105,10 +91,6 @@ function chooseGroup({ placeIds }: PlaceGroup): void {
     closeSheet();
   }
   flyTo(placeIds, CLOSEST_GROUP_ZOOM, currentZoom() * GROUP_ZOOM_STEP);
-}
-
-function choiceHtml(value: string, text: string): string {
-  return `<button aria-pressed="false" class="map-choice" data-choice="${escapedHtml(value)}" type="button">${escapedHtml(text)}</button>`;
 }
 
 function chosenValue({ target }: Event, name: string): string | null {
@@ -148,11 +130,7 @@ function mapElement(name: string): HTMLElement {
 }
 
 function renderControls(): void {
-  const { branches, mapEra } = viewState;
-  const [onlyBranch = ''] = branches.length === 1 ? branches : [];
-  const isEveryBranch = branches.length === allBranchIds().length;
-  syncChoices('map-branches', isEveryBranch || onlyBranch.length > 0 ? onlyBranch : null);
-  syncChoices('map-eras', mapEra);
+  panel.sync();
   const jumps = map.regions.map(({ name }, index) => jumpHtml(String(index), name));
   mapElement('map-jumps').innerHTML = [jumpHtml('', mapCopy.everything), jumps].flat().join('');
   mapElement('map-places').textContent = mapCopy.placesCount(map.places.size);
@@ -210,27 +188,6 @@ function showSheet(sheet: MapSheet, isKeepingEarlier = false): void {
   flyToSheet(sheet);
   requestPaint();
   updateAddress();
-}
-
-function startFilters(): void {
-  mapElement('map-branches').addEventListener('click', (event) => {
-    const branch = chosenValue(event, 'choice');
-    if (branch != null) {
-      changeFilter(() => {
-        viewState.branches = branch.length === 0 ? allBranchIds() : [branch];
-      });
-    }
-  });
-  mapElement('map-eras').addEventListener('click', (event) => {
-    const choice = chosenValue(event, 'choice');
-    const era = eraOrder.find((option) => option === choice);
-    if (era != null) {
-      changeFilter(() => {
-        viewState.mapEra = era;
-      });
-    }
-  });
-  mapElement('map-clear').addEventListener('click', resetFilters);
 }
 
 function startLists(): void {
@@ -311,12 +268,6 @@ function startSurface(): void {
       requestPaint();
     }
   }).observe(document.documentElement, { attributeFilter: ['data-theme'], attributes: true });
-}
-
-function syncChoices(name: string, chosen: string | null): void {
-  for (const button of mapElement(name).querySelectorAll('button')) {
-    button.setAttribute('aria-pressed', String(button.dataset.choice === chosen));
-  }
 }
 
 function tapMap(point: Point): void {

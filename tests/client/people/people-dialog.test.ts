@@ -8,6 +8,7 @@ import {
   controlOf,
   controlsLike,
   markedControls,
+  press,
 } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { sceneFamily } from '#tests/support/scene-family';
@@ -20,9 +21,13 @@ afterEach(() => {
 });
 
 function choose(name: string, value: string): void {
-  const select = controlOf(`people-${name}`);
-  select.value = value;
-  select.fire('change');
+  press({ data: { element: `people-${name}-button` } });
+  press({ data: { option: value }, inside: `people-${name}-list` });
+}
+
+function chooseOnly(name: string, value: string): void {
+  press({ data: { element: `people-${name}-button` } });
+  press({ inside: { data: { option: value } }, part: 'only' });
 }
 
 function listedIds(): ReadonlyArray<string> {
@@ -45,8 +50,8 @@ test('opens everyone from the menu', () => {
 
 test('keeps the filters in the address and clears them all', () => {
   const { history } = openWholePage({ search: '?view=canopy&people=lago' });
-  expect(controlOf('people-branch').value).toBe('lago');
-  choose('life', 'deceased');
+  expect(controlOf('people-branches-text').textContent).toBe('Lago');
+  choose('lives', 'living');
   expect(history.address.search).toBe('?view=canopy&people=lago,deceased');
   expect(listedIds()).toContain('grandfather');
   expect(listedIds()).not.toContain('child');
@@ -57,10 +62,8 @@ test('keeps the filters in the address and clears them all', () => {
 
 test('floats the list of a filter over the window', () => {
   openWholePage({ search: '?view=canopy&people' });
-  controlLike({ attributes: { 'aria-haspopup': 'listbox' }, inside: 'people-filters' }).fire(
-    'click',
-  );
-  const [popup] = markedControls('floating-popup', { part: 'select-popup' });
+  press({ data: { element: 'people-branches-button' } });
+  const [popup] = markedControls('floating-popup', { data: { element: 'people-branches-list' } });
   expect(popup?.parent?.tag).toBe('body');
   expect(popup?.style.position).toBe('fixed');
 });
@@ -93,7 +96,7 @@ test('invites who is linked and has no photo, only in the whole list', () => {
     search: '?view=canopy&people',
   });
   expect(controlOf('people-body').textContent).toContain(photoTexts.inviteTitle);
-  choose('life', 'living');
+  choose('lives', 'deceased');
   expect(controlsLike({ data: { photoOf: anyValue } })).toHaveLength(0);
   controlOf('people-clear').click();
   controlLike({ data: { photoOf: anyValue } }).fire('click');
@@ -109,6 +112,32 @@ test('gives a guest the list without what is missing and without an invitation',
     search: '?view=canopy&people',
   });
   expect(listedIds()).toHaveLength(sceneFamily.people.length);
-  expect(controlsLike({ data: { element: 'people-missing' } })).toHaveLength(0);
+  expect(controlsLike({ data: { element: 'people-missing-button' } })).toHaveLength(0);
   expect(controlsLike({ data: { photoOf: anyValue } })).toHaveLength(0);
+});
+
+test('finds a name in its own list and keeps only that person', () => {
+  openWholePage({ search: '?view=canopy&people' });
+  const list = { data: { element: 'people-ids-list' } };
+  press({ data: { element: 'people-ids-button' } });
+  const field = controlOf('people-ids-search');
+  field.value = 'eva';
+  field.fire('input');
+  const names = controlsLike({ data: { option: anyValue }, inside: list });
+  expect(names.filter(({ hidden }) => !hidden)).toHaveLength(1);
+  chooseOnly('ids', 'aunt');
+  expect(listedIds()).toStrictEqual(['aunt']);
+  expect(controlOf('people-ids-text').textContent).toContain('Eva');
+  expect(controlOf('people-filters-badge').textContent).toBe('1');
+  choose('ids', 'aunt');
+  expect(listedIds()).toHaveLength(sceneFamily.people.length);
+});
+
+test('opens and closes the filters with one button', () => {
+  openWholePage({ search: '?view=canopy&people' });
+  const toggle = controlOf('people-filters-toggle');
+  toggle.click();
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  toggle.click();
+  expect(toggle.getAttribute('aria-expanded')).toBe('false');
 });

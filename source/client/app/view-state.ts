@@ -11,7 +11,6 @@ export enum ViewId {
 }
 
 export enum MapEra {
-  ALL = 'all',
   EARLY_CENTURY = '1901-1950',
   NINETEENTH_CENTURY = '1801-1900',
   OLDEST = 'until-1800',
@@ -37,7 +36,7 @@ export const viewState: ViewState = {
   confirmations: [],
   focusedId: null,
   legendFilter: null,
-  mapEra: MapEra.ALL,
+  mapEras: null,
   mapSheet: null,
   reach: Reach.DIRECT,
   rootId: '',
@@ -52,7 +51,7 @@ export type ViewState = {
   confirmations: ReadonlyArray<LinkLevel>;
   focusedId: string | null;
   legendFilter: string | null;
-  mapEra: MapEra;
+  mapEras: ReadonlyArray<MapEra> | null;
   mapSheet: MapSheet | null;
   reach: Reach;
   rootId: string;

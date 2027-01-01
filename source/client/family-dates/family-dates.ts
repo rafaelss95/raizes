@@ -22,7 +22,7 @@ export enum DateTrust {
   TOLD = 'told',
 }
 
-export const everyDate: DateFilter = { group: DateGroup.ALL, kind: null };
+export const everyDate: DateFilter = { group: DateGroup.ALL, kinds: null };
 const documentProofs: ReadonlySet<Proof> = new Set([
   Proof.CERTIFICATE,
   Proof.DOCUMENT,
@@ -40,20 +40,20 @@ export function birthdayKey({ person }: UpcomingBirthday): string {
 }
 
 export function chosenGroup(group: DateGroup): DateFilter {
-  return { group, kind: null };
+  return { group, kinds: null };
 }
 
-export function chosenKind(filter: DateFilter, kind: FactKind): DateFilter {
-  return { group: DateGroup.ANCESTORS, kind: filter.kind === kind ? null : kind };
+export function chosenKinds(kinds: DateKinds): DateFilter {
+  return { group: DateGroup.ANCESTORS, kinds };
 }
 
-export function datesOf(now: Date, { group, kind }: DateFilter): FamilyDates {
+export function datesOf(now: Date, { group, kinds }: DateFilter): FamilyDates {
   const hasBirthdays = group !== DateGroup.ANCESTORS;
   const hasMemories = group !== DateGroup.BIRTHDAYS;
   const memories = hasMemories ? upcomingMemories(now) : [];
   return {
     birthdays: hasBirthdays ? upcomingBirthdays(now) : [],
-    memories: memories.filter((memory) => kind == null || memory.kind === kind),
+    memories: memories.filter((memory) => kinds == null || kinds.includes(memory.kind)),
   };
 }
 
@@ -121,7 +121,9 @@ function writtenFact(person: Person, kind: FactKind): WrittenFact {
 
 export type AncestorFact = Fact & FactTrust;
 
-export type DateFilter = { group: DateGroup; kind: FactKind | null };
+export type DateFilter = { group: DateGroup; kinds: DateKinds };
+
+export type DateKinds = ReadonlyArray<FactKind> | null;
 
 type FactTrust = { trust: DateTrust };
 
