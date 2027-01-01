@@ -50,6 +50,14 @@ test('writes the card of a document', () => {
   expect(documentCardHtml({ ...sampleDocument, isClue: true })).toContain(documentTexts.clue);
 });
 
+test('puts a lock over the picture of a reserved document that the reader may open', () => {
+  const seal = `aria-label="${documentTexts.reserved}"`;
+  expect(documentCardHtml(sampleDocument)).not.toContain(seal);
+  expect(documentCardHtml({ ...sampleDocument, isReserved: true })).toContain(seal);
+  const locked = { ...sampleDocument, isLocked: true, isReserved: true };
+  expect(documentCardHtml(locked)).not.toContain(seal);
+});
+
 test('gives no kinship with someone who is not in the family', () => {
   expect(ownerAndYear({ ...sampleDocument, ownerIds: [] })).toBe('1900');
   expect(ownerAndYear({ ...sampleDocument, ownerIds: ['grandfather', 'nobody'] })).toBe(

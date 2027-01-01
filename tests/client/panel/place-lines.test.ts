@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { LifeFact } from '#source/client/family/family-types';
 import { plainHtml } from '#source/client/page/plain-html';
 import { placesHtml } from '#source/client/panel/place-lines';
 
@@ -18,4 +19,15 @@ test('says once the label that several places share, and keeps the others apart'
 test('leaves out the label that the line already has', () => {
   expect(plainHtml(placesHtml(lived, 'Onde morou'))).toBe('Areia/PB Olinda/PE');
   expect(placesHtml([], 'Locais')).toBe('');
+});
+
+test('calls a birthplace a state when only the state is known', () => {
+  const birth = { fact: LifeFact.BIRTH, label: 'Naturalidade', place: 'Paraíba, Brasil' };
+  expect(plainHtml(placesHtml([birth], 'Nascimento'))).toBe('Estado: Paraíba');
+  expect(plainHtml(placesHtml([{ ...birth, place: 'Areia, PB, Brasil' }], 'Nascimento'))).toBe(
+    'Naturalidade: Areia/PB',
+  );
+  expect(plainHtml(placesHtml([{ ...birth, place: 'Vale, Brasil' }], 'Nascimento'))).toBe(
+    'Naturalidade: Vale, Brasil',
+  );
 });

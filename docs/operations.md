@@ -158,7 +158,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `PUT /api/documents/<id>`             | Owner              | Reserves a document, or opens it to the family            |
 | `PUT /api/person-photos/<id>`         | That person        | Stores the photo of a person, at most 40 in ten minutes   |
 
-The owner is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
+The owner is an e-mail of `ACCESS_ADMINISTRATORS`.
 
 ## Suggestions and notifications
 
@@ -681,12 +681,12 @@ The page makes each file on the device of the visitor from the same family as th
 
 ### Family reports
 
-The window `?report` holds two reports, and each one appears on the screen and as an A4 PDF. They also open from the sheet of a person. The PDF uses the writer of the book.
+The window `?report` holds two reports, and each one appears on the screen and as an A4 PDF. They also open from "Mais" in the sheet of a person, which gathers what can be taken from it: both reports, the dossier, and the link. The PDF uses the writer of the book.
 
 - `?report=descendants,<person>` lists everyone who came from one person, by generation. A second person after the first keeps only the children of both. The numbers are those of d'Aboville: 1.2.3 is the third child of the second child of number 1. Whoever descends by two paths is listed in the first one, and the second points to that number. Without a person, it starts from the ancestor with the most descendants.
 - `?report=family-sheet,<person>,<person>` is the sheet of one couple: the facts of both, their parents, the union, the children from the oldest to the youngest, and the documents with their source. When only one parent is known, the second value is `none`. The PDF shrinks the letters a little to fit in one page, and goes on to a second page when that is not enough. Clues are not documents of the couple, so they stay out.
 
-A probable link is marked, and so is everyone who comes after it. Both reports read the same family as the page, so a guest gets no date of anyone alive and a reserved document stays closed. `source/client/scenes/family-reports/` holds both.
+On the screen the kinship speaks to who is seeing it, by `source/client/family/kinship-to-root.ts`, and names the person of the tree only when it is someone else. The PDF always has the name, because it travels. A probable link is marked, and so is everyone who comes after it. Both reports read the same family as the page, so a guest gets no date of anyone alive and a reserved document stays closed. `source/client/scenes/family-reports/` holds both.
 
 ### Tree to print
 
@@ -812,6 +812,8 @@ A document whose owner is alive starts reserved, and `isReserved` in the data sa
 The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner, to the people cited in the document, and to whoever the access profile allows.
 
 A document is of a branch when one of its owners is, or, without owners, when everyone cited is. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book, the export, the comparison, and the dossier leave locked documents out.
+
+Whoever may open a reserved document sees its picture with a lock in the center, wherever the picture is small. `reservedSealHtml` in `lock-look.ts` draws it, and a reader with a screen reader hears that it is reserved.
 
 `access-rules.json`, `document-texts/`, `email-news.json`, `site-version.txt`, and `tree-watch.json` hold what the Worker needs for these decisions, and it answers 404 to anyone who asks for them.
 

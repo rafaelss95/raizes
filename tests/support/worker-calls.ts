@@ -4,7 +4,6 @@ import type { MemoryStore } from '#tests/support/memory-store';
 import { valueAt } from '#source/infrastructure/json-values';
 import worker from '#source/infrastructure/worker';
 
-const ADMINISTRATOR_TOKEN = 'test-token';
 const ORIGIN = 'http://localhost';
 export const ADMINISTRATOR_EMAIL = 'owner@example.test';
 export const RELATIVE_EMAIL = 'relative@example.test';
@@ -16,13 +15,9 @@ export async function callWorker(
   path: string,
   options: CallOptions = {},
 ): Promise<WorkerAnswer> {
-  const headers = new Headers(options.headers);
-  if (options.isAdministrator === true) {
-    headers.set('authorization', `Bearer ${ADMINISTRATOR_TOKEN}`);
-  }
   const response = await worker.fetch(
     new Request(`${ORIGIN}${path}`, {
-      headers,
+      headers: new Headers(options.headers),
       method,
       ...(options.body != null && { body: options.body }),
     }),
@@ -35,7 +30,6 @@ export async function callWorker(
 export function environmentFor(store: MemoryStore, email: string): Environment {
   return {
     ACCESS_ADMINISTRATORS: ADMINISTRATOR_EMAIL,
-    ADMIN_TOKEN: ADMINISTRATOR_TOKEN,
     ASSETS: { fetch: () => Promise.resolve(new Response(SITE_FILE_TEXT)) },
     AUTHENTICATION_MODE: 'development',
     ...(store.bucket != null && { BACKUPS: store.bucket }),
@@ -91,7 +85,6 @@ export type CallOptions = {
   body?: ArrayBuffer | string;
   email?: string;
   headers?: Readonly<Record<string, string>>;
-  isAdministrator?: boolean;
 };
 
 type JsonMessage = JsonRecord & MessageSender;

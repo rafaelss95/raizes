@@ -82,6 +82,10 @@ export function reservedDocumentText(year: string): string {
   return `Documento reservado, de ${year}`;
 }
 
+export function reservedTitleText(title: string): string {
+  return `${title}, ${documentTexts.reserved.toLowerCase()}`;
+}
+
 export function originalBookText(year: string): string {
   return `Ver o livro original, de ${year}`;
 }

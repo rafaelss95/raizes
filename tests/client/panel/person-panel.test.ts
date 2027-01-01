@@ -211,9 +211,6 @@ test('answers each control of the panel', () => {
   const panel = openPage(false);
   const calls: string[] = [];
   registerPageActions({
-    copyPersonLink: (id) => {
-      calls.push(`copy ${id}`);
-    },
     openDocument: (id) => {
       calls.push(`document ${id}`);
     },
@@ -235,16 +232,13 @@ test('answers each control of the panel', () => {
   press(panel, { dataset: { document: 'book' }, matched: '[data-document]' });
   press(panel, { dataset: { goTo: 'aunt' }, matched: '[data-go-to]' });
   press(panel, { dataset: { element: 'suggest-from-panel' }, matched: '[data-element]' });
-  press(panel, { dataset: { element: 'copy-link' }, matched: '[data-element]' });
   press(panel, { dataset: { element: 'view-from-here' }, matched: '[data-element]' });
   press(panel, { dataset: { element: 'world' }, matched: '[data-element]' });
   press(panel, { matched: '[data-element="close-panel"]' });
-  press(panel, { dataset: { element: 'copy-link' }, matched: '[data-element]' });
   expect(calls).toStrictEqual([
     'document book',
     'person aunt',
     'suggest mother',
-    'copy mother',
     'view mother',
     'highlight',
   ]);

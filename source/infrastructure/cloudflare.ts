@@ -19,7 +19,6 @@ export type Environment = {
   ACCESS_ADMINISTRATORS?: string;
   ACCESS_AUDIENCE?: string;
   ACCESS_TEAM_DOMAIN?: string;
-  ADMIN_TOKEN?: string;
   ASSETS: AssetServer;
   AUTHENTICATION_MODE?: string;
   BACKUPS?: BucketStore;

@@ -145,13 +145,10 @@ test.each([
   ['GET', '/api/tree-alerts'],
   ['GET', '/api/tree-history'],
   ['GET', '/api/anything'],
-])('refuses %s %s to a guest, even with the key of the administrator', async (method, path) => {
+])('refuses %s %s to a guest', async (method, path) => {
   const store = guestStore();
   const { size } = store.entries;
-  const { body, response } = await callWorker(store, method, path, {
-    email: GUEST_EMAIL,
-    isAdministrator: true,
-  });
+  const { body, response } = await callWorker(store, method, path, { email: GUEST_EMAIL });
   expect(response.status).toBe(HttpStatus.FORBIDDEN);
   expect(body).toStrictEqual({ error: copy.access.guestRefused, ok: false });
   expect(store.entries.size).toBe(size);

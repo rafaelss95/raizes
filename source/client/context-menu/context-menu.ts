@@ -5,15 +5,11 @@ import { currentStartPersonId } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';
 import { isHidden } from '#source/client/context-menu/hidden';
 import { menuPosition } from '#source/client/context-menu/menu-position';
-import {
-  PersonAction,
-  copyPersonLink,
-  runPersonAction,
-  viewAs,
-} from '#source/client/context-menu/person-actions';
-import { personOf } from '#source/client/family/family-store';
+import { PersonAction, runPersonAction, viewAs } from '#source/client/context-menu/person-actions';
+import { isGuest, personOf } from '#source/client/family/family-store';
 import { kinshipLabel } from '#source/client/family/kinship';
 import { firstName } from '#source/client/family/names';
+import { childIds, parentIds, partnerIds } from '#source/client/family/relatives';
 import { SPRING_EASING } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { currentTree } from '#source/client/scenes/tree-3d/open-tree';
@@ -23,7 +19,15 @@ import { viewAsText } from '#source/client/texts/context-menu-texts';
 const state: MenuState = { closing: null, focusBeforeOpening: null, personId: null };
 
 export function startContextMenu(): void {
-  registerPageActions({ copyPersonLink, openContextMenu: openMenu, viewAs });
+  registerPageActions({
+    openContextMenu: (id, point) => {
+      openMenu(id, point, treeActions(id));
+    },
+    openPersonMenu: (id, point) => {
+      openMenu(id, point, panelActions(id));
+    },
+    viewAs,
+  });
   menu().addEventListener('click', onMenuClick);
   addEventListener('keydown', onKeyDown, true);
   addEventListener('resize', hideMenu);
@@ -126,7 +130,7 @@ function onMenuClick({ target }: Event): void {
   }
 }
 
-function openMenu(id: string, point: Place): void {
+function openMenu(id: string, point: Place, actions: ReadonlySet<PersonAction>): void {
   const list = menuList();
   const { activeElement } = document;
   if (!isMenuOpen()) {
@@ -134,7 +138,7 @@ function openMenu(id: string, point: Place): void {
   }
   stopClosing();
   state.personId = id;
-  writeMenu(id);
+  writeMenu(id, actions);
   menu().hidden = false;
   const area = { height: list.offsetHeight, width: list.offsetWidth };
   Object.assign(list.style, menuPosition(point, area, { height: innerHeight, width: innerWidth }));
@@ -148,6 +152,19 @@ function openMenu(id: string, point: Place): void {
     );
   }
   list.focus({ preventScroll: true });
+}
+
+function panelActions(id: string): ReadonlySet<PersonAction> {
+  const hasChildren = childIds(id).length > 0;
+  const hasFamily = hasChildren || parentIds(id).length + partnerIds(id).length > 0;
+  return new Set(
+    [
+      hasFamily ? PersonAction.FAMILY_SHEET : [],
+      hasChildren ? PersonAction.DESCENDANTS : [],
+      isGuest() ? [] : PersonAction.DOSSIER,
+      PersonAction.LINK,
+    ].flat(),
+  );
 }
 
 function showItem(action: PersonAction, isShown: boolean): void {
@@ -164,7 +181,22 @@ function stopClosing(): void {
   closing?.cancel();
 }
 
-function writeMenu(id: string): void {
+function treeActions(id: string): ReadonlySet<PersonAction> {
+  const { rootId } = viewState;
+  const isInTree3D = peopleInTree3D(rootId).has(id) && currentTree()?.chosen?.id !== id;
+  return new Set(
+    [
+      isInTree3D ? PersonAction.TREE_3D : [],
+      PersonAction.LINK,
+      id === currentStartPersonId() ? [] : PersonAction.KINSHIP,
+      canEditPerson(id) ? [] : PersonAction.SUGGEST,
+      id === rootId ? [] : PersonAction.VIEW_AS,
+      PersonAction.PERSON,
+    ].flat(),
+  );
+}
+
+function writeMenu(id: string, actions: ReadonlySet<PersonAction>): void {
   const { rootId } = viewState;
   elementOf('context-menu-name', HTMLElement).textContent = personOf(id).name;
   elementOf('context-menu-role', HTMLElement).textContent = kinshipLabel(rootId, id);
@@ -172,13 +204,9 @@ function writeMenu(id: string): void {
   if (viewAsLabel != null) {
     viewAsLabel.textContent = viewAsText(firstName(id));
   }
-  showItem(PersonAction.SUGGEST, !canEditPerson(id));
-  showItem(PersonAction.VIEW_AS, id !== rootId);
-  showItem(PersonAction.KINSHIP, id !== currentStartPersonId());
-  showItem(
-    PersonAction.TREE_3D,
-    peopleInTree3D(rootId).has(id) && currentTree()?.chosen?.id !== id,
-  );
+  for (const action of Object.values(PersonAction)) {
+    showItem(action, actions.has(action));
+  }
 }
 
 type MenuState = {

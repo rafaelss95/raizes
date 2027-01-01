@@ -5,6 +5,7 @@ import { HttpStatus } from '#source/infrastructure/http-status';
 import { valueAt } from '#source/infrastructure/json-values';
 import { memoryStore } from '#tests/support/memory-store';
 import {
+  ADMINISTRATOR_EMAIL,
   callWorker,
   listAt,
   RELATIVE_EMAIL,
@@ -175,7 +176,7 @@ test('lists the suggestions for the administrator, the newest first', async () =
   await sentStatuses(store, messages.length, messages);
   store.entries.set('sugestao:broken', { text: 'not json' });
   store.entries.set('sugestao:empty', { text: '{}' });
-  const { body } = await callWorker(store, 'GET', '/api/sugestoes', { isAdministrator: true });
+  const { body } = await callWorker(store, 'GET', '/api/sugestoes', { email: ADMINISTRATOR_EMAIL });
   const suggestions = listAt(body, 'sugestoes');
   const [newest] = suggestions;
   expect(valueAt(body, 'total')).toBe(messages.length);
@@ -190,7 +191,7 @@ test('keeps each answer to a suggestion and shows the last one as its status', a
   const id = await sentId(store);
   const statuses = ['aguardando', 'aprovada', 'incluida', 'recusada', 'pendente'];
   const shown = await reviewedStatuses(store, id, statuses);
-  const { body } = await callWorker(store, 'GET', '/api/sugestoes', { isAdministrator: true });
+  const { body } = await callWorker(store, 'GET', '/api/sugestoes', { email: ADMINISTRATOR_EMAIL });
   const [listed] = listAt(body, 'sugestoes');
   expect(shown).toStrictEqual(statuses);
   expect(listAt(listed, 'andamento').map((event) => valueAt(event, 'kind'))).toStrictEqual([
@@ -227,7 +228,7 @@ test('deletes a suggestion with its files', async () => {
   const id = String(valueAt(sent.body, 'id'));
   await review(store, id, { status: 'aprovada' });
   const { body } = await callWorker(store, 'DELETE', `/api/sugestoes/${id}`, {
-    isAdministrator: true,
+    email: ADMINISTRATOR_EMAIL,
   });
   expect(body).toStrictEqual({ apagada: id, ok: true });
   expect(changedKeys(store)).toStrictEqual([]);
@@ -243,7 +244,7 @@ test('keeps a file that another suggestion still uses', async () => {
   const second = await sendSuggestion(store, sent);
   const remove = (body: unknown): ReturnType<typeof callWorker> =>
     callWorker(store, 'DELETE', `/api/sugestoes/${String(valueAt(body, 'id'))}`, {
-      isAdministrator: true,
+      email: ADMINISTRATOR_EMAIL,
     });
   await remove(first.body);
   expect(store.entries.has(fileKey)).toBe(true);
@@ -253,7 +254,7 @@ test('keeps a file that another suggestion still uses', async () => {
 
 test('answers not found for a suggestion that does not exist', async () => {
   const { body, response } = await callWorker(memoryStore(), 'DELETE', '/api/sugestoes/missing', {
-    isAdministrator: true,
+    email: ADMINISTRATOR_EMAIL,
   });
   expect(response.status).toBe(HttpStatus.NOT_FOUND);
   expect(valueAt(body, 'error')).toBe(copy.text.suggestionNotFound);

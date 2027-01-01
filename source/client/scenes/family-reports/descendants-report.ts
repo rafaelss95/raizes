@@ -6,7 +6,12 @@ import type {
 import { viewState } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { childrenOfCouple, couplesOf } from '#source/client/family/couples';
-import { descendantCount, descendantsOf, DescentState } from '#source/client/family/descendants';
+import {
+  descendantCount,
+  descendantsOf,
+  DescentState,
+  SAMPLE_NUMBER,
+} from '#source/client/family/descendants';
 import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { ancestorDepths, childIds, descendantDepths } from '#source/client/family/relatives';
 import { descendantsHtml } from '#source/client/scenes/family-reports/descendants-markup';
@@ -41,6 +46,10 @@ export function openedDescendants(value: string): Report {
     bodyHtml: descendantsHtml(report),
     chosen: personId,
     chosenUnion: partnerId ?? '',
+    help: [
+      descendantsTexts.numbers(SAMPLE_NUMBER),
+      report.hasProbable ? descendantsTexts.probable : [],
+    ].flat(),
     kind: ReportKind.DESCENDANTS,
     options: descendantsOptions(),
     title: report.title,

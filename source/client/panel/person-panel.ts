@@ -5,13 +5,11 @@ import { showEditRight } from '#source/client/access/edit-right';
 import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { hideHelpTooltip, listenToHelpButtons } from '#source/client/controls/help-tooltips';
 import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { findPerson } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
 import { firstName, hasOnlyFirstName } from '#source/client/family/names';
-import { childIds, parentIds, partnerIds } from '#source/client/family/relatives';
 import { cousinExplanation } from '#source/client/kinship-dialog/kinship-sentence';
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
@@ -22,7 +20,6 @@ import {
   linksWithoutDocument,
   personDocumentsHtml,
 } from '#source/client/scenes/documents/document-cards';
-import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { sourceLinkText } from '#source/client/texts/documents-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -39,6 +36,7 @@ const DECEASED_ICON =
 const EDIT_ICON =
   '<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M4 20l1.100-4.300L16.300 4.500a2.200 2.200 0 0 1 3.200 3.200L8.300 18.900z" /></svg>';
 const HIDDEN = 'hidden';
+const MENU_GAP_IN_PIXELS = 6;
 const birthdayFlower = { moment: 100, size: 17 };
 
 export function closePanel(): void {
@@ -52,7 +50,7 @@ export function closePanel(): void {
 }
 
 export function panelHtml(person: Person): string {
-  return `${headHtml(person)}<div class="panel-body">${personDocumentsHtml(person.id)}${personDetailsHtml(person)}${linksHtml(person)}${reportButtonsHtml(person.id)}${dossierButtonHtml()}</div>${actionsHtml(person)}`;
+  return `${headHtml(person)}<div class="panel-body">${personDocumentsHtml(person.id)}${personDetailsHtml(person)}${linksHtml(person)}</div>${actionsHtml(person)}`;
 }
 
 export function renderPanel(): void {
@@ -97,25 +95,16 @@ function actionsHtml(person: Person): string {
     person.id === viewState.rootId
       ? ''
       : `<button class="button primary" type="button" data-element="view-from-here">${escapedHtml(panelCopy.viewAs(firstName(person.id)))}</button>`;
-  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel" data-family-only aria-label="${panelCopy.suggest}">${panelCopy.shortSuggest}</button><button class="button" type="button" data-element="copy-link">${panelCopy.copyLink}</button>${viewButton}</div>`;
+  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel" data-family-only aria-label="${panelCopy.suggest}">${panelCopy.shortSuggest}</button><button class="button" type="button" data-element="more-from-panel" aria-haspopup="menu">${panelCopy.more}</button>${viewButton}</div>`;
 }
 
 function answerButton(name: string, selectedId: string): void {
   switch (name) {
-    case 'copy-link':
-      pageAction('copyPersonLink')(selectedId);
-      break;
     case 'edit-from-panel':
       pageAction('openEdit')(selectedId);
       break;
-    case 'open-descendants':
-      openReportOf(ReportKind.DESCENDANTS, selectedId);
-      break;
-    case 'open-dossier':
-      pageAction('openDossier')(selectedId);
-      break;
-    case 'open-family-sheet':
-      openReportOf(ReportKind.FAMILY_SHEET, selectedId);
+    case 'more-from-panel':
+      openMore(selectedId);
       break;
     case 'open-photo':
       pageAction('openPhoto')(selectedId);
@@ -168,10 +157,6 @@ function clearClosedPanel(): void {
   }
 }
 
-function dossierButtonHtml(): string {
-  return `<div class="dossier-opener" data-family-only><button class="button" data-element="open-dossier" type="button">${panelCopy.dossier}</button></div>`;
-}
-
 function headHtml(person: Person): string {
   const { id, isDeceased, name } = person;
   const mark = isDeceased === true ? DECEASED_ICON : '';
@@ -200,6 +185,11 @@ function linksHtml(person: Person): string {
   return links.length === 0 ? '' : `${heading}<div class="links">${links.join('')}</div>`;
 }
 
+function openMore(id: string): void {
+  const { left: x, top: y } = elementOf('more-from-panel', HTMLElement).getBoundingClientRect();
+  pageAction('openPersonMenu')(id, { x, y: y - MENU_GAP_IN_PIXELS });
+}
+
 function openPaper(target: Element): boolean {
   const pair = target.closest<HTMLElement>('[data-compare]')?.dataset.compare;
   const documentId = target.closest<HTMLElement>('[data-document]')?.dataset.document;
@@ -211,26 +201,6 @@ function openPaper(target: Element): boolean {
   return (pair ?? documentId) != null;
 }
 
-function openReportOf(kind: ReportKind, personId: string): void {
-  pageAction('openReport')([kind, personId].join(VALUE_SEPARATOR));
-}
-
 function panelElement(): HTMLElement {
   return elementOf('person-panel', HTMLElement);
-}
-
-function reportButtonsHtml(id: string): string {
-  const buttons = [
-    childIds(id).length + parentIds(id).length + partnerIds(id).length === 0
-      ? []
-      : reportButtonHtml('open-family-sheet', panelCopy.familySheet),
-    childIds(id).length === 0 ? [] : reportButtonHtml('open-descendants', panelCopy.descendants),
-  ].flat();
-  return buttons.length === 0
-    ? ''
-    : `<div class="dossier-opener report-openers">${buttons.join('')}</div>`;
-}
-
-function reportButtonHtml(name: string, text: string): string {
-  return `<button class="button" data-element="${name}" type="button">${text}</button>`;
 }

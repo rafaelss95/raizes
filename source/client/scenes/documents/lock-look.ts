@@ -12,8 +12,12 @@ export function lockedThumbnailHtml(): string {
   return `<span class="document-thumbnail locked-thumbnail"><svg aria-hidden="true" class="locked-page" preserveAspectRatio="xMidYMid slice" viewBox="0 34 120 65"><use href="#locked-page-drawing"/></svg><span class="locked-seal">${lockIconHtml('lock-drawing')}</span></span>`;
 }
 
-export function reservedBadgeHtml({ isLocked, isReserved }: FamilyDocument): string {
-  return isReserved === true && isLocked !== true
-    ? ` <span class="badge-slot"><span class="admin-badge reserved-badge">${lockIconHtml('lock-drawing')}${documentTexts.reserved}</span></span>`
+export function isOpenReserved({ isLocked, isReserved }: FamilyDocument): boolean {
+  return isReserved === true && isLocked !== true;
+}
+
+export function reservedSealHtml(familyDocument: FamilyDocument): string {
+  return isOpenReserved(familyDocument)
+    ? `<span aria-label="${documentTexts.reserved}" class="reserved-seal" role="img">${lockIconHtml('lock-drawing')}</span>`
     : '';
 }

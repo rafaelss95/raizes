@@ -28,6 +28,7 @@ function reportOf(couple: Couple): Report {
     bodyHtml: familySheetHtml(contents),
     chosen: couple.value,
     chosenUnion: '',
+    help: [],
     kind: ReportKind.FAMILY_SHEET,
     options: familySheetOptions(),
     title,

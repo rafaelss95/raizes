@@ -6,7 +6,7 @@ import { ViewId } from '#source/client/app/view-state';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const contextMenu: LazyPart = {
-  actions: ['copyPersonLink', 'openContextMenu', 'viewAs'],
+  actions: ['openContextMenu', 'openPersonMenu', 'viewAs'],
   load: async (): Promise<StartPart> => {
     const { startContextMenu } = await import('#source/client/context-menu/context-menu');
     return startContextMenu;

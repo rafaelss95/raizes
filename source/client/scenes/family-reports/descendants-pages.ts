@@ -1,6 +1,7 @@
 import type { Descendant, DescendantFamily } from '#source/client/family/descendants';
 import type { BookWriter } from '#source/client/scenes/book/book-writer';
 import type { DescendantsReport } from '#source/client/scenes/family-reports/report-types';
+import { viewState } from '#source/client/app/view-state';
 import { DescentState, ROOT_NUMBER, SAMPLE_NUMBER } from '#source/client/family/descendants';
 import { personOf } from '#source/client/family/family-store';
 import {
@@ -10,8 +11,9 @@ import {
   textStyles,
 } from '#source/client/scenes/book/book-types';
 import { createdWriter } from '#source/client/scenes/book/book-writer';
+import { kinshipText } from '#source/client/scenes/book/person-pages';
 import { writeCells } from '#source/client/scenes/family-reports/report-cells';
-import { personLine } from '#source/client/scenes/family-reports/report-people';
+import { isInDirectLine, personLine } from '#source/client/scenes/family-reports/report-people';
 import {
   childrenOfText,
   descendantsTexts,
@@ -81,7 +83,9 @@ function writeFamily(
 }
 
 function writePersonRow(writer: BookWriter, descendant: Descendant, numberWidth: number): void {
-  const { details, kinship, name, warning, years } = personLine(descendant);
+  const { details, name, warning, years } = personLine(descendant);
+  const { id } = descendant;
+  const kinship = isInDirectLine(id) ? kinshipText(viewState.rootId, id) : '';
   const { side } = printedPageSize;
   writeCells(writer, [
     {

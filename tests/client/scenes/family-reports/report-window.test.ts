@@ -108,7 +108,8 @@ test('offers to write the file again when it fails', async () => {
 
 test('opens both from the sheet of a person, for a guest too', async () => {
   openWholePage({ family: guestFamily, search: '?person=father' });
-  controlOf('open-descendants').click();
+  controlOf('more-from-panel').click();
+  press({ data: { action: 'descendants' } });
   await vi.dynamicImportSettled();
   expect(peopleListed()).toContain('half');
   press({ data: { sheet: 'father,mother' } });

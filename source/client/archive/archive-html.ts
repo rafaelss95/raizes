@@ -13,9 +13,10 @@ import {
   ownerAndYear,
   thumbnailHtml,
 } from '#source/client/scenes/documents/document-cards';
-import { reservedBadgeHtml } from '#source/client/scenes/documents/lock-look';
+import { isOpenReserved } from '#source/client/scenes/documents/lock-look';
 import { excerptHtml } from '#source/client/search/excerpt';
 import { documentCountText, archiveTexts, titleParts } from '#source/client/texts/archive-texts';
+import { reservedTitleText } from '#source/client/texts/documents-texts';
 
 const PAGE_HEIGHT_IN_PIXELS = 60;
 const SHOWN_EXCERPT_COUNT = 3;
@@ -56,10 +57,11 @@ function documentSetHtml({ documents, main }: DocumentsSource): string {
   const note = [ownerAndYear(main), documentCountText(documents.length)].join(', ');
   const pages = documents.map((familyDocument) => {
     const { id, title } = familyDocument;
+    const label = isOpenReserved(familyDocument) ? reservedTitleText(title) : title;
     const picture = thumbnailHtml(familyDocument, PAGE_HEIGHT_IN_PIXELS);
-    return `<button class="document-page" type="button" data-document="${id}" aria-label="${escapedHtml(title)}">${picture}<small>${escapedHtml(titleParts(title).part ?? title)}</small></button>`;
+    return `<button class="document-page" type="button" data-document="${id}" aria-label="${escapedHtml(label)}">${picture}<small>${escapedHtml(titleParts(title).part ?? title)}</small></button>`;
   });
-  return `<h4>${escapedHtml(stem)}${clueBadgeHtml(main)}${reservedBadgeHtml(main)}</h4><small class="source-note">${escapedHtml(note)}</small><div class="document-pages">${pages.join('')}</div>`;
+  return `<h4>${escapedHtml(stem)}${clueBadgeHtml(main)}</h4><small class="source-note">${escapedHtml(note)}</small><div class="document-pages">${pages.join('')}</div>`;
 }
 
 function linkHtml({ address, site, title }: SourceLink): string {
