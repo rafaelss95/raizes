@@ -55,6 +55,7 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.DOSSIER, isOptionalPerson],
   [WindowName.EDIT, isOptionalPerson],
   [WindowName.EXPORT, isExportValue],
+  [WindowName.GLOSSARY, isOptionalId],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
   [WindowName.PEOPLE, isPeopleFilter],
   [WindowName.PHOTO, isKnownPerson],

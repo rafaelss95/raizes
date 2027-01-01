@@ -61,6 +61,7 @@ export function renderPanel(): void {
     panel.hidden = false;
     showEditRight(person.id);
     pageAction('showDisagreements')(person.id);
+    pageAction('markGlossary')([...panel.querySelectorAll<HTMLElement>('.detail-value')]);
   }
   updateAddress();
 }

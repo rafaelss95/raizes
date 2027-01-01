@@ -85,6 +85,8 @@ export const pageCopy = {
   frameTree: 'Enquadrar a árvore na tela',
   fullScreen: 'Tela cheia',
   generationsView: 'Gerações',
+  glossary: windowTitles.glossary,
+  glossarySearch: 'Buscar palavra',
   hypothesisAction: 'O que fazer com esta hipótese',
   hypothesisDetails: 'Detalhes ou correção (opcional)',
   hypothesisExample: ({ exampleYear }: PageValues): string =>

@@ -67,6 +67,12 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'glossary',
+    (): void => {
+      pageAction('openGlossary')();
+    },
+  ],
+  [
     'history',
     (): void => {
       pageAction('openHistory')();

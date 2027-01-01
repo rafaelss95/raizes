@@ -7,6 +7,7 @@ const EMPTIED_IN_MILLISECONDS = 400;
 const redrawnWindows = [
   { bodyId: 'archive-body', dialogId: 'archive-modal', name: WindowName.ARCHIVE },
   { bodyId: 'dates-body', dialogId: 'dates-modal', name: WindowName.DATES },
+  { bodyId: 'glossary-body', dialogId: 'glossary-modal', name: WindowName.GLOSSARY },
   { bodyId: 'kinship-body', dialogId: 'kinship-modal', name: WindowName.KINSHIP },
   { bodyId: 'people-body', dialogId: 'people-modal', name: WindowName.PEOPLE },
   { bodyId: 'questions-body', dialogId: 'questions-modal', name: WindowName.QUESTIONS },

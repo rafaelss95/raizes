@@ -34,6 +34,7 @@ const PLAY_SHAPE = '<path d="M8 5.500l10.500 6.500L8 18.500z"/>';
 const SPEAKER_SHAPE =
   '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>';
 const SPOKEN_CLASS = 'read-aloud';
+const readingElements = ['document-modern', 'document-original', 'document-today'] as const;
 const parts = Object.values(TextPart);
 
 export class TextTools {
@@ -64,6 +65,9 @@ export class TextTools {
     this.#familyDocument = familyDocument;
     elementOf('document-modern', HTMLElement).innerHTML = summaryHtml(familyDocument);
     showTextTabs(familyDocument);
+    for (const name of readingElements) {
+      pageAction('markGlossary')([elementOf(name, HTMLElement)]);
+    }
     this.#drawTools();
     this.#nameForRole().catch(ignoreFailure);
   }

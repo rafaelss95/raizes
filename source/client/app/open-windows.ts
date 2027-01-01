@@ -15,6 +15,7 @@ export enum WindowName {
   EXPORT = 'export',
   FAILURES = 'failures',
   FILTERS = 'filters',
+  GLOSSARY = 'glossary',
   HISTORY = 'history',
   HYPOTHESIS = 'hypothesis',
   JOURNEY = 'journey',

@@ -538,6 +538,16 @@ A card warns by itself when the way from the viewer to one of its people has a p
 
 A guest receives only the items whose texts name nobody alive, without the documents that are closed to guests, and does not see the empty section of crimes or the oldest document, which may be closed to them.
 
+## Glossary
+
+The window `?glossary=<word>` explains the old words of the documents, in alphabetical order. The words and their meanings are in the files of `source/client/texts` that end with `-words.ts`, one for each subject. Each meaning was checked in an old dictionary or in a historical study, and a new one needs the same.
+
+- `word` is the title, and its id in the address comes from it. `forms` has the plurals, the old spellings, and the abbreviations. The search of the site already joins many old spellings, so most of them need no form. An abbreviation such as `Alf.s` only matches with its period.
+- `ordinaryPhrases`, in `glossary-texts.ts`, has the phrases in which a word of the list means something else.
+- `source/client/glossary/glossary-uses.ts` finds in which documents and person sheets each word appears, and how the papers spell it. Nobody writes that. A word that appears nowhere leaves the list, so a guest only sees the words of what is open to them.
+
+In the person sheet and in each text of a document, the first time of each word has a dotted line, and a press explains it there. Names that are links stay as they are.
+
 ## Book
 
 The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, stories, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.

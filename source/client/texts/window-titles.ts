@@ -1,1 +1,1 @@
-export const windowTitles = { questions: 'Dúvidas', stories: 'Histórias' };
+export const windowTitles = { glossary: 'Glossário', questions: 'Dúvidas', stories: 'Histórias' };
