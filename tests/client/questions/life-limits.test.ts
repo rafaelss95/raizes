@@ -33,6 +33,9 @@ test.each([
   ['Já era viúvo em 1920.', { aliveIn: 1920 }],
   ['Morreu em 27/04/1997, segundo o índice.', { aliveIn: 1997, deadBy: 1997 }],
   ['Talvez já era falecido em 1962.', {}],
+  ['Faleceu antes de 06/02/1959.', { deadBy: 1959 }],
+  ['Faleceu depois de 1930.', { aliveIn: 1930 }],
+  ['Faleceu em 27/04/1997, segundo o índice.', { aliveIn: 1997, deadBy: 1997 }],
   ['Um livro diz que ele morreu em 1950.', {}],
 ])('reads the limit in "%s"', (note, limits) => {
   show({ notes: [note] });
