@@ -467,6 +467,12 @@ The person sheet, the edit form, the book, and the GEDCOM file show them. The GE
 
 `source/client/styles/icon-text.css` has the only rule that puts an icon beside a text. It covers every link, button, label, and summary with an icon, and centers both. `source/checks/icon-rules.ts` runs with the repository check. It refuses a style that changes the alignment of one of those elements, or that moves an icon by hand.
 
+### Rows of buttons
+
+`button-row.css` is the one rule for the buttons that end a window, a card, or a form, in `.sheet-foot` and `.button-row`. Buttons stay side by side when they fit, and wrap when they do not. The main button is always the last one in the page, so it is on the right, or alone at the bottom.
+
+A question that deletes or replaces something puts `Cancelar` in that last place instead, so a tap by habit changes nothing. The keyboard and a screen reader follow the same order as the screen, because no style changes the order. To copy something that the page already shows, use an icon beside it.
+
 ## Link confidence
 
 The person sheet, the tree, and the fan say how sure each link between a person and their parents is. The level comes from `parentageProof` in `data/family.json`, or from `proof` when the first is missing, so it rises by itself when a proof enters. Nobody writes the level, and there is no percentage:

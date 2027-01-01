@@ -29,6 +29,7 @@ import {
   backButtonHtml,
   listTitleHtml,
   questionsMessageHtml,
+  copyButtonHtml,
   questionActionsHtml,
   questionsAddress,
   questionTabFrom,
@@ -354,6 +355,7 @@ function showPrivateParts(question: Question): void {
   const message = failure == null ? '' : questionsMessageHtml(failure, true);
   elementOf('question-private', HTMLElement).innerHTML =
     `${message}${privateHtml(question, waiting)}`;
+  elementOf('question-copy', HTMLElement).innerHTML = copyButtonHtml();
   footElement().innerHTML = questionActionsHtml(waiting);
 }
 

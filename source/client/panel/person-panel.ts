@@ -93,7 +93,7 @@ function actionsHtml(person: Person): string {
     person.id === viewState.rootId
       ? ''
       : `<button class="button primary" type="button" data-element="view-from-here">${escapedHtml(panelCopy.viewAs(firstName(person.id)))}</button>`;
-  return `<div class="panel-actions"><button class="button" type="button" data-element="suggest-from-panel" data-family-only aria-label="${panelCopy.suggest}">${panelCopy.shortSuggest}</button><button class="button" type="button" data-element="more-from-panel" aria-haspopup="menu">${panelCopy.more}</button>${viewButton}</div>`;
+  return `<div class="button-row panel-actions"><button class="button" type="button" data-element="suggest-from-panel" data-family-only aria-label="${panelCopy.suggest}">${panelCopy.shortSuggest}</button><button class="button" type="button" data-element="more-from-panel" aria-haspopup="menu">${panelCopy.more}</button>${viewButton}</div>`;
 }
 
 function answerButton(name: string, selectedId: string): void {

@@ -17,7 +17,7 @@ export function calendarHtml(device: CalendarDevice, address: string): string {
     .map((step) => `<li class="calendar-step">${escapedHtml(step)}</li>`)
     .join('');
   const notes = calendarTexts.notes.map((note) => `<li>${note}</li>`).join('');
-  return `<ol class="calendar-steps">${steps}</ol><div class="calendar-actions">${actionsHtml(device, address)}</div><ul class="calendar-notes">${notes}</ul>`;
+  return `<ol class="calendar-steps">${steps}</ol><div class="button-row calendar-actions">${actionsHtml(device, address)}</div><ul class="calendar-notes">${notes}</ul>`;
 }
 
 export function calendarTabsHtml(device: CalendarDevice): string {

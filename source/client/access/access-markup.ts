@@ -79,9 +79,9 @@ export function confirmationHtml(title: string, text: string): string {
     <div class="access-content">
       <h2 class="access-title" id="access-confirm-title">${title}</h2>
       <p class="access-note" id="access-confirm-text">${escapedHtml(text)}</p>
-      <div class="access-actions">
-        <button autofocus class="access-button" data-access-close data-tone="secondary" type="button">${accessTexts.cancel}</button>
+      <div class="button-row">
         <button class="access-button" data-tone="danger" data-element="access-confirm" type="button">${accessTexts.confirm}</button>
+        <button autofocus class="access-button" data-access-close data-tone="secondary" type="button">${accessTexts.cancel}</button>
       </div>
     </div>`;
 }
@@ -109,7 +109,7 @@ export function entryHtml(
 }
 
 export function listFootHtml(): string {
-  return `<div class="access-actions"><button class="access-button" data-access-refresh data-tone="secondary" type="button">${accessTexts.refresh}</button><button class="access-button" data-access-open="${NEW_SCREEN}" data-tone="primary" type="button">${accessTexts.allow}</button></div>`;
+  return `<div class="button-row"><button class="access-button" data-access-refresh data-tone="secondary" type="button">${accessTexts.refresh}</button><button class="access-button" data-access-open="${NEW_SCREEN}" data-tone="primary" type="button">${accessTexts.allow}</button></div>`;
 }
 
 export function loadingHtml(): string {

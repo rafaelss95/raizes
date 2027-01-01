@@ -55,7 +55,7 @@ function disabled(isBusy: boolean): string {
 
 function questionHtml(copy: StoredCopy, work: BackupsWork | null): string {
   const state = disabled(work != null);
-  return `<p>${escapedHtml(restoreQuestion(momentOf(copy)))}</p><div class="history-foot"><button class="button" data-cancel${state} type="button">${backupsTexts.cancel}</button><button class="button danger" data-confirm${state} type="button">${buttonTexts(work).restore}</button></div>`;
+  return `<p>${escapedHtml(restoreQuestion(momentOf(copy)))}</p><div class="history-foot"><button class="button danger" data-confirm${state} type="button">${buttonTexts(work).restore}</button><button class="button" data-cancel${state} type="button">${backupsTexts.cancel}</button></div>`;
 }
 
 function rowHtml(copy: StoredCopy, isAsked: boolean, work: BackupsWork | null): string {

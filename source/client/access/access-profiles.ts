@@ -47,7 +47,7 @@ export function chosenPermissions(
 
 export function profileFootHtml(hasChanges: boolean): string {
   const disabled = hasChanges ? '' : ' disabled';
-  return `<div class="access-actions"><button class="access-button" data-access-preview data-tone="secondary" type="button">${profileTexts.preview}</button><button class="access-button" data-access-save data-tone="primary" type="button"${disabled}>${profileTexts.save}</button></div>`;
+  return `<div class="button-row"><button class="access-button" data-access-preview data-tone="secondary" type="button">${profileTexts.preview}</button><button class="access-button" data-access-save data-tone="primary" type="button"${disabled}>${profileTexts.save}</button></div>`;
 }
 
 export function profileHtml(

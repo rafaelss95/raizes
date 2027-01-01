@@ -1,8 +1,3 @@
-.calendar-actions {
-  display: grid;
-  gap: var(--space-8);
-}
-
 .calendar-actions .button {
   font-size: var(--font-size-15);
   height: auto;

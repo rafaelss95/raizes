@@ -129,11 +129,6 @@
 }
 
 .suggestion-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-  justify-content: end;
-
   @media (--desktop) and (--tall-screen) {
     padding-top: var(--space-14);
   }

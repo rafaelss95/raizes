@@ -103,12 +103,6 @@
 
 .photo-foot p {
   font-size: var(--font-size-15);
-  grid-column: 1 / -1;
-}
-
-.photo-foot.sheet-foot .button ~ .button.primary,
-.photo-foot.sheet-foot .button:not(:only-child) {
-  grid-column: auto;
 }
 
 .photo-invitation b,

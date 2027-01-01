@@ -51,7 +51,7 @@ export function photoBodyHtml({ id, name }: Person): string {
 }
 
 export function removalFootHtml(id: string): string {
-  return `<div class="sheet-foot photo-foot"><p>${escapedHtml(removeQuestionText(firstName(id)))}</p><button class="button" data-cancel type="button">${photoTexts.cancel}</button><button class="button danger" data-remove type="button">${photoTexts.remove}</button></div>`;
+  return `<div class="sheet-foot photo-foot"><p>${escapedHtml(removeQuestionText(firstName(id)))}</p><button class="button danger" data-remove type="button">${photoTexts.remove}</button><button class="button" data-cancel type="button">${photoTexts.cancel}</button></div>`;
 }
 
 function statusHtml(text: string): string {

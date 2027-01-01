@@ -139,7 +139,8 @@ export function noteFormHtml({
     ? `<button class="button" data-cancel type="button">${suggestionsTexts.cancel}</button>`
     : '';
   const tone = isDanger ? 'danger' : 'primary';
-  return `<form class="sheet-foot" data-element="suggestion-note-form" novalidate><label class="field-label sheet-label" for="suggestion-note">${label}</label><textarea aria-describedby="suggestion-note-hint" class="ui-textarea" data-element="suggestion-note" id="suggestion-note" maxlength="${String(NOTE_LENGTH)}" placeholder="${escapedHtml(example)}"></textarea><p aria-live="polite" class="hint" data-element="suggestion-note-hint" id="suggestion-note-hint">${hint}</p>${cancel}<button class="button ${tone}" type="submit">${button}</button></form>`;
+  const send = `<button class="button ${tone}" type="submit">${button}</button>`;
+  return `<form class="sheet-foot" data-element="suggestion-note-form" novalidate><label class="field-label sheet-label" for="suggestion-note">${label}</label><textarea aria-describedby="suggestion-note-hint" class="ui-textarea" data-element="suggestion-note" id="suggestion-note" maxlength="${String(NOTE_LENGTH)}" placeholder="${escapedHtml(example)}"></textarea><p aria-live="polite" class="hint" data-element="suggestion-note-hint" id="suggestion-note-hint">${hint}</p>${isDanger ? `${send}${cancel}` : `${cancel}${send}`}</form>`;
 }
 
 export function retryHtml(failure: string): string {
@@ -151,16 +152,16 @@ export function reviewActionsHtml({ hasSender, isOwn, status }: FamilySuggestion
   const replyButton = `<button class="button" data-reply type="button">${suggestionsTexts.replyOwn}</button>`;
   const review = [
     hasSender ? '' : `<p class="hint">${suggestionsTexts.unknownSender}</p>`,
-    actionHtml(SuggestionStatus.APPROVED, suggestionsTexts.approve, true),
-    hasSender ? actionHtml(SuggestionStatus.WAITING, suggestionsTexts.ask) : '',
     actionHtml(SuggestionStatus.REFUSED, suggestionsTexts.refuse),
+    hasSender ? actionHtml(SuggestionStatus.WAITING, suggestionsTexts.ask) : '',
+    actionHtml(SuggestionStatus.APPROVED, suggestionsTexts.approve, true),
   ].join('');
   switch (status) {
     case SuggestionStatus.ADDED:
       return footHtml(reopen);
     case SuggestionStatus.APPROVED:
       return footHtml(
-        `${actionHtml(SuggestionStatus.APPROVED, treeChangesTexts.add, true)}${actionHtml(SuggestionStatus.ADDED, suggestionsTexts.added)}${reopen}`,
+        `${reopen}${actionHtml(SuggestionStatus.ADDED, suggestionsTexts.added)}${actionHtml(SuggestionStatus.APPROVED, treeChangesTexts.add, true)}`,
       );
     case SuggestionStatus.PENDING:
       return footHtml(review);
