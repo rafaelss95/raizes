@@ -22,7 +22,6 @@ import { isScrollLocked } from '#source/client/dialogs/scroll-lock';
 import { familyOrNull } from '#source/client/family/family-file';
 import { isGuest } from '#source/client/family/family-store';
 import { startFallingLeaves } from '#source/client/motion/falling-leaves';
-import { startNotifications } from '#source/client/notifications/notifications-dialog';
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import { renderPanel, selectPerson, startPersonPanel } from '#source/client/panel/person-panel';
@@ -39,7 +38,7 @@ import { setFamilyFocus, startFamilyView } from '#source/client/views/family-vie
 import { clearFanFamily, isFanFamilyChosen } from '#source/client/views/fan-families';
 import { highlightFanFamilies, startFanView } from '#source/client/views/fan-view';
 import { startGenerationsView } from '#source/client/views/generations-view';
-import { isFamilyView, isMapView } from '#source/client/views/shown-view';
+import { isFamilyView, isFocusView, isMapView } from '#source/client/views/shown-view';
 import { applyViewLayout, startViewSwitch, switchView } from '#source/client/views/switch-view';
 import { enterView, redrawWithMotion } from '#source/client/views/view-motion';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
@@ -89,7 +88,7 @@ function openAddressPerson({ hasDetails, personId }: AddressPerson): void {
     return;
   }
   openPerson(personId);
-  if (isMapView() || (hasDetails && isFamilyView())) {
+  if (isMapView() || (hasDetails && isFocusView())) {
     selectPerson(personId);
   }
 }
@@ -160,7 +159,9 @@ function startFamilyWindows(): void {
   startPersonPanel();
   startEmptyingDialogs();
   if (!isGuest()) {
-    startNotifications();
+    elementOf('notifications-button', HTMLElement).addEventListener('click', () => {
+      pageAction('toggleNotifications')();
+    });
   }
 }
 

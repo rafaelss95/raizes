@@ -2,11 +2,16 @@ import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { TypedDate } from '#source/client/birthdays/birth-date';
 import type { ToldDate } from '#source/client/birthdays/told-dates';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
-import { pageAction } from '#source/client/app/page-actions';
 import { DateField, birthDateProblem, writtenDate } from '#source/client/birthdays/birth-date';
 import { missingDateButtonHtml } from '#source/client/birthdays/birthday-rows';
 import { readToldDates, rememberToldDate } from '#source/client/birthdays/told-dates';
 import { personOf } from '#source/client/family/family-store';
+import {
+  chosenSenderName,
+  focusSenderName,
+  rememberSender,
+  setUpSender,
+} from '#source/client/forms/sender';
 import { postSuggestion } from '#source/client/forms/submission';
 import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { isMotionReduced } from '#source/client/page/dom';
@@ -81,10 +86,10 @@ export function sendDate(form: HTMLFormElement): void {
     dateInput(form, problem.field)?.focus();
     return;
   }
-  const author = pageAction('chosenSenderName')(SENDER_FORM);
+  const author = chosenSenderName(SENDER_FORM);
   if (author.length === 0) {
     showProblem(form, birthdaysCopy.senderMissing);
-    pageAction('focusSenderName')(SENDER_FORM);
+    focusSenderName(SENDER_FORM);
     return;
   }
   button?.toggleAttribute('disabled', true);
@@ -98,7 +103,7 @@ export function sendDate(form: HTMLFormElement): void {
 function addDateForm(row: Element, id: string): void {
   row.insertAdjacentHTML('beforeend', dateFormHtml(id));
   row.querySelector('[data-by-date]')?.setAttribute('aria-expanded', 'true');
-  pageAction('setUpSender')(SENDER_FORM);
+  setUpSender(SENDER_FORM);
   const form = row.querySelector<HTMLFormElement>('.date-form:last-child');
   if (form == null) {
     return;
@@ -159,7 +164,7 @@ function refreshButton(button: Element, id: string): void {
 
 function rememberAuthor(form: HTMLFormElement, author: string): void {
   if (document.body.contains(form)) {
-    pageAction('rememberSender')(SENDER_FORM, author);
+    rememberSender(SENDER_FORM, author);
   } else {
     storeText(StorageKey.AUTHOR, author);
   }

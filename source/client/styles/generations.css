@@ -217,6 +217,10 @@
   font-weight: 700;
 }
 
+.person.faded {
+  opacity: 0.45;
+}
+
 .person:not(.direct) .person-name {
   font-weight: 400;
 }

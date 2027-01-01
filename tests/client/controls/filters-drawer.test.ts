@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
+import { usualLevels } from '#source/client/controls/confirmation-filter';
 import { freeTreeHeight, releaseView, treeArea } from '#source/client/controls/drawer-space';
 import { LinkLevel } from '#source/client/family/link-level';
 import {
@@ -131,18 +132,17 @@ test('changes the reach and restores every filter', () => {
   expect(FakeElement.focused).toBe(controlOf('filters-close'));
 });
 
-test('takes one level off the confirmation and restores it', () => {
+test('adds the probable to the confirmation and restores it', () => {
   startSampleControls();
-  viewState.confirmations = Object.values(LinkLevel);
+  viewState.confirmations = usualLevels;
   controlOf('confirmation-probable').click();
-  expect(viewState.confirmations).toStrictEqual([LinkLevel.DOCUMENT, LinkLevel.FAMILY]);
-  expect(controlOf('confirmation-text').textContent).toBe(
-    confirmationsText([LinkLevel.DOCUMENT, LinkLevel.FAMILY]),
-  );
-  expect(controlOf('filters-badge').textContent).toBe('1');
-  controlOf('filters-reset').click();
   expect(viewState.confirmations).toStrictEqual(Object.values(LinkLevel));
   expect(controlOf('confirmation-text').textContent).toBe(controlsCopy.allBranches);
+  expect(controlOf('filters-badge').textContent).toBe('1');
+  controlOf('filters-reset').click();
+  expect(viewState.confirmations).toStrictEqual(usualLevels);
+  expect(controlOf('confirmation-text').textContent).toBe(confirmationsText(usualLevels));
+  expect(controlOf('filters-badge').hidden).toBe(true);
 });
 
 test('highlights the fan instead of drawing it again', () => {

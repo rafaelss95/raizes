@@ -1,4 +1,6 @@
+import type { Attachment } from '#source/client/forms/attached-files';
 import type { JsonRecord } from '#source/infrastructure/json-values';
+import { attached } from '#source/client/forms/attached-files';
 import { fileRefusal, fileSizeText, isImageKind } from '#source/client/forms/attachment-rules';
 import { uploadFile } from '#source/client/forms/file-upload';
 import { showFormError, showFormStatus } from '#source/client/forms/form-status';
@@ -9,11 +11,6 @@ import { attachmentCopy } from '#source/client/texts/forms-texts';
 const FORM = 'suggestion';
 const REMOVE_ICON =
   '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.500 7V4h5v3M6.500 7l.9 13h9.200l.9-13M10 11v5M14 11v5"/></svg>';
-const attached: AttachedFiles = { addedCount: 0, files: [] };
-
-export function attachedFileIds(): ReadonlyArray<number> {
-  return attached.files.map(({ id }) => id);
-}
 
 export function attachmentCount(): number {
   return attached.files.length;
@@ -167,16 +164,5 @@ function showPhoto(row: HTMLElement, photoAddress: string): void {
   });
   photo.src = photoAddress;
 }
-
-type AttachedFiles = { addedCount: number; files: ReadonlyArray<Attachment> };
-
-type Attachment = {
-  file: File;
-  id: number;
-  isRemoved: boolean;
-  photoAddress: string | null;
-  row: HTMLElement;
-  sentFile: JsonRecord | null;
-};
 
 type AttachmentUpload = { files: ReadonlyArray<JsonRecord | null>; refusal: Response | null };

@@ -3,8 +3,10 @@ import { StorageKey, storedText, storeText } from '#source/client/app/browser-st
 import { pageAction } from '#source/client/app/page-actions';
 import { MapSheetKind, viewState, ViewId } from '#source/client/app/view-state';
 import { releaseView } from '#source/client/controls/drawer-space';
+import { contribute } from '#source/client/forms/contribution';
 import {
   isCanopyView,
+  isDrawingView,
   isReadingView,
   readingPane,
   viewportElement,
@@ -19,8 +21,10 @@ import { setGenerationsPerson } from '#source/client/views/generations-view';
 import {
   isFamilyView,
   isFanView,
+  isFocusView,
   isGenerationsView,
   isMapView,
+  isTree3DView,
 } from '#source/client/views/shown-view';
 import { enterView } from '#source/client/views/view-motion';
 
@@ -31,6 +35,7 @@ const viewOrder = [
   ViewId.FAN,
   ViewId.LINES,
   ViewId.MAP,
+  ViewId.TREE_3D,
 ];
 
 export function applyViewLayout(): void {
@@ -38,20 +43,26 @@ export function applyViewLayout(): void {
   const views = elementOf('views', HTMLElement);
   elementOf('tab-tree', HTMLElement).dataset.view = view;
   elementOf('filters-drawer', HTMLElement).dataset.view = view;
-  views.style.setProperty('--chosen-index', String(viewOrder.indexOf(view)));
   readingPane().hidden = !isReadingView();
-  viewportElement().hidden = isReadingView() || isMapView();
+  viewportElement().hidden = !isDrawingView();
   elementOf('family-map', HTMLElement).hidden = !isMapView();
+  elementOf('tree-3d', HTMLElement).hidden = !isTree3DView();
   pageAction('updateFiltersBadge')();
   for (const button of views.querySelectorAll<HTMLElement>('.view-button')) {
     button.setAttribute('aria-pressed', String(button.dataset.view === view));
   }
+  placeViewMarker();
   elementOf('hint', HTMLElement).textContent = isFanView() ? viewCopy.fanHint : viewCopy.treeHint;
 }
 
 export function startViewSwitch(): void {
+  const views = elementOf('views', HTMLElement);
+  const observer = new ResizeObserver(placeViewMarker);
+  for (const button of views.querySelectorAll('.view-button')) {
+    observer.observe(button);
+  }
   readingPane().addEventListener('click', followReadingClick);
-  elementOf('views', HTMLElement).addEventListener('click', ({ target }) => {
+  views.addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest<HTMLElement>('.view-button') : null;
     const view = viewOrder.find((id) => id === button?.dataset.view);
     if (view != null) {
@@ -115,7 +126,7 @@ function followReadingClick({ target }: MouseEvent): void {
   } else if (personRow != null) {
     pageAction('selectPerson')(personRow);
   } else if (suggest != null) {
-    pageAction('openSuggestion')(suggest);
+    contribute(suggest);
   }
 }
 
@@ -123,6 +134,8 @@ function keepInFocus(personId: string | null): void {
   setGenerationsPerson(isGenerationsView() ? personId : null);
   if (isFamilyView()) {
     setFamilyFocus(personId ?? viewState.rootId);
+  } else if (isTree3DView()) {
+    viewState.focusedId = personId;
   }
   viewState.mapSheet =
     isMapView() && personId != null ? { id: personId, kind: MapSheetKind.ROUTE } : null;
@@ -136,5 +149,18 @@ function personInFocus(): string | null {
   if (isMapView()) {
     return chosenPersonId();
   }
-  return isFamilyView() && focusedId !== rootId ? focusedId : null;
+  return isFocusView() && focusedId !== rootId ? focusedId : null;
+}
+
+function placeViewMarker(): void {
+  const views = elementOf('views', HTMLElement);
+  const chosen = views.querySelector<HTMLElement>('.view-button[aria-pressed="true"]');
+  if (chosen == null) {
+    return;
+  }
+  const { offsetHeight, offsetLeft, offsetTop, offsetWidth } = chosen;
+  views.style.setProperty('--marker-height', `${String(offsetHeight)}px`);
+  views.style.setProperty('--marker-left', `${String(offsetLeft)}px`);
+  views.style.setProperty('--marker-top', `${String(offsetTop)}px`);
+  views.style.setProperty('--marker-width', `${String(offsetWidth)}px`);
 }

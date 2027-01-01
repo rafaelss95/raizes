@@ -1,4 +1,5 @@
 import type { Person } from '#source/client/family/family-types';
+import { canEditPerson } from '#source/client/access/edit-right';
 import { viewState } from '#source/client/app/view-state';
 import { cardYears } from '#source/client/family/card-dates';
 import { countWithWord } from '#source/client/family/count-words';
@@ -127,5 +128,5 @@ function trailHtml(id: string): string | null {
 }
 
 function vacancyHtml(id: string, word: string): string {
-  return `<button class="figure empty" type="button" data-suggest="${id}"><span class="monogram" aria-hidden="true">?</span><b class="figure-name">${word}</b><em class="figure-note">${viewCopy.suggest}</em></button>`;
+  return `<button class="figure empty" type="button" data-suggest="${id}"><span class="monogram" aria-hidden="true">?</span><b class="figure-name">${word}</b><em class="figure-note">${canEditPerson(id) ? viewCopy.add : viewCopy.suggest}</em></button>`;
 }

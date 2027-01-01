@@ -3,7 +3,7 @@ import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import {
   confirmationsIn,
   everyLevel,
-  hasConfirmationFilter,
+  hasEveryLevel,
 } from '#source/client/controls/confirmation-filter';
 import { Multiselect } from '#source/client/controls/multiselect';
 import { allBranchIds } from '#source/client/family/branches';
@@ -27,9 +27,7 @@ const selects = [
     },
     chosen: (): ReadonlyArray<string> => viewState.confirmations,
     text: (): string =>
-      hasConfirmationFilter()
-        ? confirmationsText(viewState.confirmations)
-        : controlsCopy.allBranches,
+      hasEveryLevel() ? controlsCopy.allBranches : confirmationsText(viewState.confirmations),
   }),
 ];
 

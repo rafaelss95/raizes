@@ -3,11 +3,12 @@ import type { OpenTree } from '#source/client/scenes/tree-3d/open-tree';
 import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { pageAction } from '#source/client/app/page-actions';
+import { ViewId } from '#source/client/app/view-state';
 import { wholeView } from '#source/client/scenes/tree-3d/camera';
 import { currentTree, treeScreen } from '#source/client/scenes/tree-3d/open-tree';
 import { MissingElementError } from '#source/errors/missing-element-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlLike, controlOf } from '#tests/client/controls/fakes/controls-page';
+import { controlLike } from '#tests/client/controls/fakes/controls-page';
 
 const FRAME_IN_MILLISECONDS = 16;
 const SPARE_GROWTH_IN_SECONDS = 2;
@@ -36,8 +37,11 @@ export function openedTree(): OpenTree {
 
 export function openTree({ id = null, ...look }: OpenTreeLook = {}): OpenTree {
   openWholePage(look);
-  controlOf('zoom-in').focus();
-  pageAction('openTree3D')(id);
+  if (id == null) {
+    pageAction('switchView')(ViewId.TREE_3D, true);
+  } else {
+    pageAction('openTree3D')(id);
+  }
   return openedTree();
 }
 

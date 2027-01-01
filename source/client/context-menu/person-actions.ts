@@ -6,8 +6,6 @@ import { showPerson } from '#source/client/context-menu/show-person';
 import { closeDates } from '#source/client/family-dates/dates-dialog';
 import { personOf } from '#source/client/family/family-store';
 import { closeKinship } from '#source/client/kinship-dialog/kinship-dialog';
-import { closeTree3D, isTree3DOpen } from '#source/client/scenes/tree-3d/tree-3d';
-import { chooseInTree } from '#source/client/scenes/tree-3d/tree-flight';
 import { closeStories } from '#source/client/stories/stories-dialog';
 import { contextMenuCopy, viewingAsText } from '#source/client/texts/context-menu-texts';
 
@@ -45,7 +43,8 @@ export function runPersonAction(action: PersonAction, id: string): void {
       pageAction('openSuggestion')(id);
       break;
     case PersonAction.TREE_3D:
-      showInTree3D(id);
+      closeDialogs();
+      pageAction('openTree3D')(id);
       break;
     case PersonAction.VIEW_AS:
       closeDialogs();
@@ -65,7 +64,6 @@ export function viewAs(id: string): void {
 }
 
 function closeDialogs(): void {
-  closeTree3D();
   closeWindow(WindowName.TIMELINE);
   closeKinship();
   closeDates();
@@ -75,13 +73,4 @@ function closeDialogs(): void {
 async function copyAddress(address: string): Promise<void> {
   await navigator.clipboard.writeText(address);
   pageAction('showNotice')(contextMenuCopy.linkCopied);
-}
-
-function showInTree3D(id: string): void {
-  if (isTree3DOpen()) {
-    chooseInTree(id);
-    return;
-  }
-  closeDialogs();
-  pageAction('openTree3D')(id);
 }

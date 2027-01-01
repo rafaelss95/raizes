@@ -14,6 +14,7 @@ import {
 import { allBranchIds } from '#source/client/family/branches';
 import { family, isKnownPerson } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
+import { isFocusView, isTree3DView } from '#source/client/views/shown-view';
 
 enum AddressKey {
   BRANCHES = 'branches',
@@ -29,6 +30,7 @@ enum AddressKey {
 
 const DEFAULT_REACH = Reach.DIRECT;
 const INDEXED_FILTER = 'indexed';
+const TREE_3D_KEY = 'tree-3d';
 const legendFilters = new Set(['deceased', 'family', 'green', INDEXED_FILTER]);
 
 export function addressOf(state: AddressState): string {
@@ -60,10 +62,10 @@ export function addressOf(state: AddressState): string {
 export function addressState(search: string): AddressState {
   const parameters = new URLSearchParams(search);
   const rootId = parameters.get(AddressKey.START);
-  const personId = parameters.get(AddressKey.PERSON);
+  const personId = parameters.get(AddressKey.PERSON) ?? parameters.get(TREE_3D_KEY);
   const reach = parameters.get(AddressKey.REACH);
   const era = parameters.get(AddressKey.ERA);
-  const view = viewIn(parameters.get(AddressKey.VIEW));
+  const view = viewIn(parameters);
   const isMap = view === ViewId.MAP;
   return {
     branches: branchesIn(parameters.get(AddressKey.BRANCHES)),
@@ -80,12 +82,8 @@ export function addressState(search: string): AddressState {
   };
 }
 
-function hasFamilyDetails(): boolean {
-  return viewState.view === ViewId.FAMILY && viewState.selectedId != null;
-}
-
-export function isMapAddress(search: string): boolean {
-  return viewIn(new URLSearchParams(search).get(AddressKey.VIEW)) === ViewId.MAP;
+function hasFocusDetails(): boolean {
+  return isFocusView() && viewState.selectedId != null;
 }
 
 export function personAddress(id: string): string {
@@ -94,14 +92,18 @@ export function personAddress(id: string): string {
   return address.href;
 }
 
+export function viewInAddress(search: string): ViewId {
+  return viewIn(new URLSearchParams(search));
+}
+
 export function shownAddress(windows: OpenWindows = openWindows()): string {
   const personId = shownPersonId();
-  return addressOf({ ...viewState, hasDetails: hasFamilyDetails(), personId, windows });
+  return addressOf({ ...viewState, hasDetails: hasFocusDetails(), personId, windows });
 }
 
 export function shownPersonId(): string | null {
-  const { focusedId, rootId, selectedId, view } = viewState;
-  const isFocusElsewhere = view === ViewId.FAMILY && focusedId !== rootId;
+  const { focusedId, rootId, selectedId } = viewState;
+  const isFocusElsewhere = isFocusView() && (isTree3DView() || focusedId !== rootId);
   return selectedId ?? (isFocusElsewhere ? focusedId : null);
 }
 
@@ -154,7 +156,11 @@ function mapSheetIn(parameters: URLSearchParams): MapSheet | null {
   return sheets.find((sheet) => isMapSheet(sheet)) ?? null;
 }
 
-function viewIn(text: string | null): ViewId {
+function viewIn(parameters: URLSearchParams): ViewId {
+  if (parameters.has(TREE_3D_KEY)) {
+    return ViewId.TREE_3D;
+  }
+  const text = parameters.get(AddressKey.VIEW);
   const views = Object.values(ViewId);
   return (
     views.find((view) => view === text) ??

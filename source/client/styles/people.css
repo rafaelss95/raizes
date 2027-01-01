@@ -6,19 +6,15 @@
   min-height: 2rem;
 }
 
-.people-count button {
+.people-count .people-clear {
   color: var(--accent);
   cursor: pointer;
   min-height: 2rem;
   padding: 0 var(--space-4);
 }
 
-.people-count button:active {
+.people-count .people-clear:active {
   opacity: 0.7;
-}
-
-.people-count p {
-  color: var(--text-soft);
 }
 
 .people-filters {
@@ -58,4 +54,8 @@
   flex: none;
   gap: var(--space-8);
   padding: var(--space-12) var(--space-16) var(--space-4);
+}
+
+.people-total {
+  color: var(--text-soft);
 }

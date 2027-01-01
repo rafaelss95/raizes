@@ -7,6 +7,8 @@ const redrawnBodies = [
   { bodyId: 'dates-body', dialogId: 'dates-modal' },
   { bodyId: 'kinship-body', dialogId: 'kinship-modal' },
   { bodyId: 'people-body', dialogId: 'people-modal' },
+  { bodyId: 'progress-body', dialogId: 'progress-modal' },
+  { bodyId: 'report-body', dialogId: 'report-modal' },
   { bodyId: 'questions-body', dialogId: 'questions-modal' },
   { bodyId: 'stories-body', dialogId: 'stories-modal' },
 ] as const;

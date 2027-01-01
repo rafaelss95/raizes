@@ -6,7 +6,7 @@ import type {
   ServerNotification,
   WeekNews,
 } from '#source/client/notifications/notifications-client';
-import { isOwner } from '#source/client/access/admin-badge';
+import { currentProfile } from '#source/client/access/access-role';
 import { WindowName } from '#source/client/app/open-windows';
 import { currentViewerId } from '#source/client/app/viewer';
 import { brazilianDayKey } from '#source/client/family-dates/brazilian-day';
@@ -26,6 +26,7 @@ import {
   treeAlertsText,
 } from '#source/client/texts/notifications-texts';
 import { TREE_CHANGE_UPDATE_PREFIX } from '#source/client/tree-changes/changed-family';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 import { NotificationKind } from '#source/infrastructure/wire-format';
 
 export enum NotificationTime {
@@ -128,6 +129,19 @@ export function shownNotifications(): ReadonlyArray<ShownNotification> {
   return [dates.map((notice) => fromDate(notice, now)), news].flat();
 }
 
+export function markSeen(names: ReadonlyArray<string>): Promise<boolean> {
+  const ids = unreadFor(names).map(({ id }) => id);
+  return ids.length === 0
+    ? Promise.resolve(true)
+    : keepChange(ids, true, (markedAt) => saveAllRead(ids, markedAt));
+}
+
+export function unreadTargets(): ReadonlyArray<string> {
+  return shownNotifications().flatMap(({ isRead: isSeen, target }) =>
+    isSeen || target == null ? [] : [target.name],
+  );
+}
+
 export function unreadCount(): number {
   return shownNotifications().filter((notification) => !notification.isRead).length;
 }
@@ -142,6 +156,12 @@ function fromAlerts({ count, createdAt, id, title }: AlertNews): ShownNotificati
     time: NotificationTime.MOMENT,
     title: count === 1 ? title : treeAlertsText(count),
   };
+}
+
+function unreadFor(names: ReadonlyArray<string>): ReadonlyArray<ShownNotification> {
+  return shownNotifications().filter(
+    ({ isRead: isSeen, target }) => !isSeen && target != null && names.includes(target.name),
+  );
 }
 
 function fromDate({ detail, id, people, title }: DateNotice, now: Date): ShownNotification {
@@ -218,7 +238,7 @@ function isHeardChange({ id, subject }: FamilyUpdate): boolean {
 }
 
 function isNearViewer(people: ReadonlyArray<string>): boolean {
-  if (isOwner()) {
+  if (isOwnerProfile(currentProfile())) {
     return true;
   }
   const viewerId = currentViewerId();

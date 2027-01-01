@@ -16,7 +16,12 @@ import { openDocument } from '#source/client/guest/guest-document';
 import { openDiscoveries } from '#source/client/guest/open-discoveries';
 import { openDocuments } from '#source/client/guest/open-documents';
 import { openSearch } from '#source/client/guest/open-search';
-import { openFactSources, openGodparents, openPages } from '#source/client/guest/open-sources';
+import {
+  openFactSources,
+  openFiliations,
+  openGodparents,
+  openPages,
+} from '#source/client/guest/open-sources';
 import {
   EARLIEST_PRIVATE_GENERATION,
   livingPeople,
@@ -54,6 +59,7 @@ export function guestFamily(family: Family): Family {
     return {
       ...deceasedPerson(open, living, isPrivate, isStoryPrivate),
       ...openGodparents(person, living.livingIds, isStoryPrivate),
+      ...openFiliations(person, documents, living.livingIds),
       ...openFactSources(person, documents, isOpenAddress),
       ...openSearch(person, isStoryPrivate),
     };

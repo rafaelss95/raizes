@@ -1,5 +1,5 @@
 import {
-  hasConfirmationFilter,
+  isConfirmationNarrowed,
   isInConfirmation,
 } from '#source/client/controls/confirmation-filter';
 import {
@@ -12,7 +12,7 @@ import {
 import { LimbKind } from '#source/client/tree/canopy-types';
 
 export function leadsToConfirmation(kind: LimbKind, id: string): boolean {
-  if (!hasConfirmationFilter()) {
+  if (!isConfirmationNarrowed()) {
     return false;
   }
   switch (kind) {

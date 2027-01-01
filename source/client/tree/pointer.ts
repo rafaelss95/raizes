@@ -3,6 +3,7 @@ import type { ViewTransform } from '#source/client/tree/layout-store';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { showToast } from '#source/client/controls/messages';
+import { contribute } from '#source/client/forms/contribution';
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf, isPhone } from '#source/client/page/dom';
 import { toggleBud } from '#source/client/tree/canopy';
@@ -194,7 +195,7 @@ function pressFocused(event: KeyboardEvent): void {
     toggleBud(bud, true);
   } else if (vacancy != null) {
     event.preventDefault();
-    pageAction('openSuggestion')(vacancy);
+    contribute(vacancy);
   } else if (person != null) {
     event.preventDefault();
     pageAction('selectPerson')(person);
@@ -248,6 +249,15 @@ function stopEvent(event: Event): void {
 
 function tapAt({ x, y }: Point): void {
   const element = document.elementFromPoint(x, y);
+  const distance = closestElement(element, '[data-progress]')?.dataset.progress;
+  if (distance == null) {
+    tapOnTree(element, { x, y });
+  } else {
+    pageAction('openProgress')(distance);
+  }
+}
+
+function tapOnTree(element: Element | null, { x, y }: Point): void {
   const bud = closestElement(element, '.bud')?.dataset.bud;
   const suggestion = closestElement(element, '[data-suggest]')?.dataset.suggest;
   const person = closestElement(element, PERSON_SELECTOR)?.dataset.id;
@@ -258,7 +268,7 @@ function tapAt({ x, y }: Point): void {
     toggleBud(bud);
   } else if (suggestion != null) {
     setTimeout(() => {
-      pageAction('openSuggestion')(suggestion);
+      contribute(suggestion);
     }, SUGGESTION_DELAY_IN_MILLISECONDS);
   } else if (person != null) {
     gesture.ghostTap = { moment: Date.now(), x, y };

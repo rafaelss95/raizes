@@ -69,7 +69,6 @@ const emptyLists = {
   },
 } satisfies Record<SuggestionTab, EmptyList>;
 const ownEmptyList = {
-  action: `<button class="button" data-suggest type="button">${suggestionsTexts.suggest}</button>`,
   drawing: EmptyDrawing.LETTER,
   hint: suggestionsTexts.emptyOwnHint,
   title: suggestionsTexts.emptyOwn,
@@ -140,7 +139,7 @@ export function noteFormHtml({
     ? `<button class="button" data-cancel type="button">${suggestionsTexts.cancel}</button>`
     : '';
   const tone = isDanger ? 'danger' : 'primary';
-  return `<form class="sheet-foot" data-element="suggestion-note-form" novalidate><label for="suggestion-note">${label}</label><textarea aria-describedby="suggestion-note-hint" class="ui-textarea" data-element="suggestion-note" id="suggestion-note" maxlength="${String(NOTE_LENGTH)}" placeholder="${escapedHtml(example)}"></textarea><p aria-live="polite" class="hint" data-element="suggestion-note-hint" id="suggestion-note-hint">${hint}</p>${cancel}<button class="button ${tone}" type="submit">${button}</button></form>`;
+  return `<form class="sheet-foot" data-element="suggestion-note-form" novalidate><label class="sheet-label" for="suggestion-note">${label}</label><textarea aria-describedby="suggestion-note-hint" class="ui-textarea" data-element="suggestion-note" id="suggestion-note" maxlength="${String(NOTE_LENGTH)}" placeholder="${escapedHtml(example)}"></textarea><p aria-live="polite" class="hint" data-element="suggestion-note-hint" id="suggestion-note-hint">${hint}</p>${cancel}<button class="button ${tone}" type="submit">${button}</button></form>`;
 }
 
 export function retryHtml(failure: string): string {
@@ -186,6 +185,10 @@ export function tabsHtml(
     return `<button aria-pressed="${String(tab === chosen)}" class="suggestion-tab" data-tab="${tab}" type="button">${tabTexts[tab]} ${String(count)}</button>`;
   });
   return `<div aria-label="${suggestionsTexts.tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>`;
+}
+
+export function suggestButtonHtml(): string {
+  return `<div class="sheet-foot"><button class="button primary" data-suggest type="button">${suggestionsTexts.suggest}</button></div>`;
 }
 
 export function titleHtml(isReviewer: boolean): string {

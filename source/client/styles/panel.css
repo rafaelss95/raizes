@@ -97,7 +97,11 @@
 
 .dossier-opener {
   display: grid;
-  padding-top: var(--space-16);
+  padding-top: var(--dossier-opener-top, var(--space-16));
+}
+
+.dossier-opener + .dossier-opener {
+  --dossier-opener-top: var(--space-8);
 }
 
 .dossier-opener .button {
@@ -380,6 +384,12 @@
 
 .places:has(+ .twin-reason) {
   --places-end: 0;
+}
+
+.report-openers {
+  gap: var(--space-8);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
 }
 
 .source-link {

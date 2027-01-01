@@ -4,7 +4,7 @@ import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import {
-  hasConfirmationFilter,
+  isConfirmationNarrowed,
   isInConfirmation,
 } from '#source/client/controls/confirmation-filter';
 import { treeArea } from '#source/client/controls/drawer-space';
@@ -117,5 +117,5 @@ function familiesElement(): HTMLElement {
 
 function isSliceInConfirmation(slice: SVGElement): boolean {
   const id = slice.querySelector<SVGElement>('.sector[data-id]')?.dataset.id;
-  return id == null ? !hasConfirmationFilter() : isInConfirmation(id);
+  return id == null ? !isConfirmationNarrowed() : isInConfirmation(id);
 }

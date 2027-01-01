@@ -21,10 +21,12 @@ import {
 import { detailsOutsideMarriages } from '#source/client/family/told-marriages';
 import { twinIds, twinWord } from '#source/client/family/twins';
 import { escapedHtml } from '#source/client/page/dom';
+import { ancestorNumberLines } from '#source/client/panel/ancestor-number-lines';
 import { chipsHtml } from '#source/client/panel/chips';
 import { confidenceLines, notesOutsideParentage } from '#source/client/panel/confidence-lines';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { factLines, isToldInFact } from '#source/client/panel/fact-lines';
+import { filiationLines } from '#source/client/panel/filiation-lines';
 import { godchildLines } from '#source/client/panel/godparent-lines';
 import { kinCoupleLines } from '#source/client/panel/kin-couple-lines';
 import { marriageLines } from '#source/client/panel/marriage-lines';
@@ -48,7 +50,9 @@ export function personDetailsHtml(person: Person): string {
       : [
           factLines(person, marriages.length === 0),
           parentLines(person),
+          filiationLines(person),
           confidenceLines(person),
+          ancestorNumberLines(person.id),
           toConfirmLines(person),
         ].flat(),
     DISAGREEMENTS_PLACE,

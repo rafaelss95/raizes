@@ -2,7 +2,12 @@ import type { ExportOptionText } from '#source/client/texts/export-window-texts'
 import { ExportScreen, isFamilyScreen } from '#source/client/export/export-screens';
 import { isGuest } from '#source/client/family/family-store';
 import { lockIconHtml } from '#source/client/scenes/documents/lock-look';
-import { exportOptionTexts, exportWindowTexts } from '#source/client/texts/export-window-texts';
+import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
+import {
+  exportOptionTexts,
+  exportReportTexts,
+  exportWindowTexts,
+} from '#source/client/texts/export-window-texts';
 
 const ARROW =
   '<svg aria-hidden="true" class="export-arrow" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
@@ -23,6 +28,18 @@ const options = [
     screen: ExportScreen.FILE,
   },
 ] as const;
+const reportOptions = [
+  {
+    drawing:
+      '<circle cx="12" cy="5.500" r="2.300"/><circle cx="5.500" cy="18.500" r="2.300"/><circle cx="12" cy="18.500" r="2.300"/><circle cx="18.500" cy="18.500" r="2.300"/><path d="M12 7.800v8.400M5.500 16.200V12h13v4.200"/>',
+    kind: ReportKind.DESCENDANTS,
+  },
+  {
+    drawing:
+      '<path d="M5.500 3.500h13v17h-13z"/><circle cx="9.800" cy="8" r="1.500"/><circle cx="14.200" cy="8" r="1.500"/><path d="M8.500 12.500h7M8.500 15h7M8.500 17.500h4.500"/>',
+    kind: ReportKind.FAMILY_SHEET,
+  },
+] as const;
 const DOSSIER_DRAWING =
   '<path d="M3.500 7.500V19h17V7.500h-8L10.500 5h-7z"/><path d="M8 12h8M8 15.500h5"/>';
 
@@ -41,7 +58,15 @@ export function exportOptionsHtml(): string {
     isLocked: isGuest(),
     text: exportWindowTexts.dossier,
   });
-  return [screens, dossier].flat().join('');
+  const reports = reportOptions.map(({ drawing, kind }) =>
+    optionHtml({
+      attribute: `data-report="${kind}"`,
+      drawing,
+      isLocked: false,
+      text: exportReportTexts[kind],
+    }),
+  );
+  return [screens, reports, dossier].flat().join('');
 }
 
 function optionHtml({ attribute, drawing, isLocked, text }: ExportOption): string {

@@ -1,10 +1,14 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
+import type { PlaceCounts } from '#source/client/family/ancestor-proof';
 import type { CanopyLayout } from '#source/client/tree/canopy-types';
+import { viewState } from '#source/client/app/view-state';
+import { shownProof } from '#source/client/family/ancestor-proof';
 import { personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { momentOf } from '#source/client/family/life-events';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
 import { textScale } from '#source/client/page/text-scale';
+import { progressTexts } from '#source/client/texts/progress-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { isGrouped } from '#source/client/tree/canopy-items';
 import { levelGap } from '#source/client/tree/canopy-measures';
@@ -15,13 +19,14 @@ import { followView } from '#source/client/tree/view-followers';
 import { generationName } from '#source/client/views/generation-name';
 
 const PIXELS_UNDER_CARDS = 12;
-const columnWidths = { across: 58, upright: 20 };
-const leastBands = { everyName: 12, upright: 64, years: 118 };
+const columnWidths = { across: 58, upright: 32 };
+const leastBands = { everyName: 12, proof: 44, upright: 112, years: 150 };
 const bandLayers = ['generation-labels', 'generation-stripes'] as const;
 const drawn = { scale: 0, shortestBand: 0 };
 
 export function drawGenerationBands(layout: CanopyLayout): void {
   const bands = generationBands(layout);
+  const proofs = shownProof(viewState.rootId);
   drawn.scale = 0;
   drawn.shortestBand = Math.min(...bands.slice(1).map((band) => band.height));
   elementOf('generation-stripes', HTMLElement).innerHTML = bands
@@ -34,7 +39,7 @@ export function drawGenerationBands(layout: CanopyLayout): void {
   elementOf('generation-labels', HTMLElement).innerHTML = bands
     .map(({ height, level, name, top, years }) => {
       const period = years == null ? '' : ` <small class="generation-years">${years}</small>`;
-      return `<div class="generation-label" data-part="generation-label" data-parity="${isOdd(level) ? 'odd' : 'even'}" style="--band-top:${top};--band-height:${height}"><span class="generation-label-text">${nameHtml(name)}${period}</span></div>`;
+      return `<div class="generation-label" data-part="generation-label" ${proofs.has(level) ? `data-progress="${String(level)}" ` : ''}data-parity="${isOdd(level) ? 'odd' : 'even'}" style="--band-top:${top};--band-height:${height}"><span class="generation-label-text">${nameHtml(name)}${period}</span>${proofHtml(proofs.get(level)) ?? ''}</div>`;
     })
     .join('');
 }
@@ -104,6 +109,15 @@ function nameHtml({ far, near }: BandName): string {
     : `<b class="generation-name near-name">${escapedHtml(near)}</b><b class="far-name generation-name">${escapedHtml(far)}</b>`;
 }
 
+function proofHtml(counts: PlaceCounts | undefined): string | null {
+  if (counts == null) {
+    return null;
+  }
+  const { document, total } = counts;
+  const text = escapedHtml(progressTexts.shortPercent(document, total));
+  return `<span class="generation-proof" data-part="generation-proof" style="--proven:${String(document / total)}">${text}</span>`;
+}
+
 function placeBands(shouldAnimate: boolean): void {
   if (currentCanopy() == null) {
     return;
@@ -130,6 +144,7 @@ function sizeBands(scale: number): void {
     const { classList, style } = elementOf(name, HTMLElement);
     classList.toggle('dense', shortest < leastBands.everyName);
     classList.toggle('upright', areNamesUpright(scale));
+    classList.toggle('with-proof', shortest >= leastBands.proof);
     classList.toggle('with-years', shortest >= leastBands.years);
     style.setProperty('--view-scale', String(scale / textScale()));
   }

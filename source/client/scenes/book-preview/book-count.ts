@@ -1,25 +1,31 @@
+import type { FamilyDocument } from '#source/client/family/family-types';
 import type { SampledBook } from '#source/client/scenes/book/book-pages';
-import type { BookPart } from '#source/client/scenes/book/book-types';
+import type { BookChoice, BookPart } from '#source/client/scenes/book/book-types';
 import { neededFile } from '#source/client/app/lazy-parts';
 import { bookOrder } from '#source/client/scenes/book/book-types';
 import { SupersededError } from '#source/errors/superseded-error';
 
 const LONGEST_WORK_IN_MILLISECONDS = 12;
 
+export async function measuredDocuments(
+  documents: ReadonlyArray<FamilyDocument>,
+  isWanted: () => boolean,
+): Promise<ReadonlyMap<string, number> | null> {
+  const { countedDocuments } = await neededFile(
+    () => import('#source/client/scenes/book/book-pages'),
+  );
+  return unlessSuperseded(() => countedDocuments(documents, restWhile(isWanted)));
+}
+
 export async function measuredBook(
-  parts: ReadonlySet<BookPart>,
+  choice: BookChoice,
   rootId: string,
-  isWanted: () => boolean = () => true,
+  { isWanted = (): boolean => true, showPages = (): void => {} }: Measuring = {},
 ): Promise<SampledBook | null> {
   const { sampledBook } = await neededFile(() => import('#source/client/scenes/book/book-pages'));
-  try {
-    return await sampledBook(parts, restWhile(isWanted), rootId);
-  } catch (error) {
-    if (error instanceof SupersededError) {
-      return null;
-    }
-    throw error;
-  }
+  return unlessSuperseded(() =>
+    sampledBook(choice, { rest: restWhile(isWanted), showPages }, rootId),
+  );
 }
 
 export function partCounts({ pages, starts }: SampledBook): ReadonlyMap<BookPart, number> {
@@ -48,3 +54,16 @@ function restWhile(isWanted: () => boolean): () => Promise<void> {
     start = performance.now();
   };
 }
+
+async function unlessSuperseded<T>(run: () => Promise<T>): Promise<T | null> {
+  try {
+    return await run();
+  } catch (error) {
+    if (error instanceof SupersededError) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+type Measuring = { isWanted?: () => boolean; showPages?: (book: SampledBook) => void };

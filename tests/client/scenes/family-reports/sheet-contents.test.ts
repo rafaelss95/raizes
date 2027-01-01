@@ -1,0 +1,66 @@
+import { beforeEach, expect, test } from 'vitest';
+import type { Family, FamilyDocument } from '#source/client/family/family-types';
+import type { SheetContents } from '#source/client/scenes/family-reports/sheet-contents';
+import { coupleIn } from '#source/client/family/couples';
+import { setFamily } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
+import { sheetContents } from '#source/client/scenes/family-reports/sheet-contents';
+import { familyWithPerson, sampleDocument, sceneFamily } from '#tests/support/scene-family';
+
+const ELDERS = 'grandfather,grandmother';
+
+function contentsOf(value: string): SheetContents {
+  const couple = coupleIn(value);
+  if (couple == null) {
+    throw new TypeError('The couple is not in the family.');
+  }
+  return sheetContents(couple);
+}
+
+function withDocument(changes: Partial<FamilyDocument>): Family {
+  return { ...sceneFamily, documents: [{ ...sampleDocument, ...changes }] };
+}
+
+beforeEach(() => {
+  setFamily(sceneFamily);
+});
+
+test('holds the two people, their parents, the union, and the children', () => {
+  const { children, people, union } = contentsOf('father,mother');
+  const [father] = people.map(({ facts, parents }) => ({
+    facts: Object.values(facts).join(' '),
+    parents: parents?.value,
+  }));
+  expect(father?.parents).toBe(ELDERS);
+  expect(father?.facts).toContain('Gil Lago Filho; Helena Serra Lago');
+  expect(father?.facts).toContain('Dora Vale');
+  expect(union).not.toBeNull();
+  expect(children.map(({ id }) => id)).toStrictEqual(['child']);
+});
+
+test('marks a probable child', () => {
+  setFamily(familyWithPerson('father', { proof: Proof.PROBABLE }));
+  expect(contentsOf(ELDERS).children).toMatchObject([{ id: 'father', isProbable: true }]);
+});
+
+test('tells where each document came from', () => {
+  const [document] = contentsOf(ELDERS).documents;
+  expect(document?.source.join(' ')).toContain('Sample shelf');
+});
+
+test('shows a reserved document closed, with no title and no source', () => {
+  setFamily(withDocument({ isLocked: true }));
+  const [document] = contentsOf(ELDERS).documents;
+  expect(document).toMatchObject({ isLocked: true, source: [] });
+  expect(document?.title).not.toContain('Sample book');
+});
+
+test('leaves the clues out', () => {
+  setFamily(withDocument({ isClue: true }));
+  expect(contentsOf(ELDERS).documents).toStrictEqual([]);
+});
+
+test('gives a guest no union of who is alive', () => {
+  setFamily({ ...sceneFamily, isGuest: true });
+  expect(contentsOf('father,stepmother').union).toBeNull();
+});

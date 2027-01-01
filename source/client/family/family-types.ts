@@ -1,4 +1,4 @@
-import type { DocumentRecord } from '#source/client/family/document-record';
+import type { DocumentRecord, Filiation } from '#source/client/family/document-record';
 
 export enum DiscoveryTopic {
   ABROAD = 'abroad',
@@ -212,6 +212,7 @@ export type Person = {
   factSources?: FactSources;
   familyParent?: string;
   father?: string;
+  filiations?: ReadonlyArray<ToldFiliation>;
   generation: number;
   godchildren?: ReadonlyArray<Godparent>;
   godparents?: ReadonlyArray<Godparent>;
@@ -311,6 +312,8 @@ export type TodayText = {
   sentences: ReadonlyArray<TodaySentence>;
   terms?: ReadonlyArray<OldWord>;
 };
+
+export type ToldFiliation = { documentId?: string; paper: string; told: Filiation };
 
 export type UpdateSubject = { id: string; kind: SubjectKind };
 

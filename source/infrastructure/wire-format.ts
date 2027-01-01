@@ -1,15 +1,15 @@
-import { copy } from '#source/copy';
-
 export enum FailureOrigin {
   PAGE = 'page',
   SERVER = 'server',
 }
 
+export const ACCESS_PROFILES_PATH = '/api/access-profiles';
+
 export enum KeyPrefix {
   ACCESS = 'acesso:',
+  ACCESS_LOG = 'access-log:',
   ACCESS_PERSON = 'acesso-pessoa:',
   ACCESS_VISIT = 'access-visit:',
-  ADMINISTRATOR = 'access-administrator:',
   ATTACHMENT = 'anexo:',
   CALENDAR_LINK = 'calendar-link:',
   DOCUMENT_PICTURE = 'document-picture:',
@@ -117,11 +117,6 @@ export const UPDATES_PATH = '/api/updates';
 export const WEEK_SUMMARY_PATH = '/api/week-summary';
 export const WEEK_SUMMARY_SEARCH = '?week-summary';
 export const UNKNOWN_ORIGIN = 'desconhecido';
-export const actionTexts = {
-  [SuggestionAction.ADJUST]: copy.text.actionAdjust,
-  [SuggestionAction.APPROVE]: copy.text.actionApprove,
-  [SuggestionAction.DISCARD]: copy.text.actionDiscard,
-} satisfies Record<SuggestionAction, string>;
 const notificationKinds = new Map<string, NotificationKind>(
   Object.values(NotificationKind).map((kind) => [kind, kind]),
 );

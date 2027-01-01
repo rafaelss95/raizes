@@ -9,6 +9,7 @@ import {
 } from '#source/client/app/page-address';
 import { loadStartPerson } from '#source/client/app/start-person';
 import { MapEra, MapSheetKind, Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { usualLevels } from '#source/client/controls/confirmation-filter';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { LinkLevel } from '#source/client/family/link-level';
@@ -20,7 +21,7 @@ import { sceneFamily } from '#tests/support/scene-family';
 const allBranches = ['lago', 'bosque'];
 const defaults: AddressState = {
   branches: allBranches,
-  confirmations: Object.values(LinkLevel),
+  confirmations: usualLevels,
   hasDetails: false,
   legendFilter: null,
   mapEra: MapEra.ALL,
@@ -63,6 +64,10 @@ test.each<ChangedAddress>([
     changes: { confirmations: [LinkLevel.PROBABLE] },
     search: '?view=canopy&confirmation=probable',
   },
+  {
+    changes: { confirmations: Object.values(LinkLevel) },
+    search: '?view=canopy&confirmation=document,family,probable',
+  },
   { changes: { hasDetails: true }, search: '?view=canopy&details' },
   { changes: { legendFilter: 'family' }, search: '?view=canopy&legend=family' },
 ])('writes and reads $search', ({ changes, search }) => {
@@ -91,10 +96,19 @@ test.each<ChangedAddress>([
   expect(addressOf({ ...state, view: ViewId.FAN })).toBe('?view=fan');
 });
 
+test.each([
+  { personId: null, search: '?tree-3d' },
+  { personId: 'aunt', search: '?tree-3d=aunt' },
+  { personId: null, search: '?view=fan&tree-3d=stranger' },
+  { personId: 'aunt', search: '?view=3d&person=aunt' },
+])('opens the 3D tree for $search', ({ personId, search }) => {
+  expect(addressState(search)).toStrictEqual({ ...defaults, personId, view: ViewId.TREE_3D });
+});
+
 test('keeps every value in a round trip', () => {
   const state: AddressState = {
     branches: ['bosque'],
-    confirmations: [LinkLevel.DOCUMENT, LinkLevel.FAMILY],
+    confirmations: [LinkLevel.DOCUMENT],
     hasDetails: true,
     legendFilter: 'deceased',
     mapEra: MapEra.ALL,

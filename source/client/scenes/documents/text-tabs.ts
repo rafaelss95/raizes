@@ -34,6 +34,14 @@ export function showTextTabs({ passages, todayText }: FamilyDocument): void {
   chooseTextTab(TextPart.TRANSCRIPTION);
 }
 
+export function shownTextPart({ passages }: FamilyDocument): TextPart {
+  if (passages.length === 0) {
+    return TextPart.SUMMARY;
+  }
+  const isToday = elementOf('today-tools', HTMLElement).hidden === false;
+  return isToday ? TextPart.TODAY : TextPart.TRANSCRIPTION;
+}
+
 function tabHtml(part: TextPart): string {
   return `<button aria-pressed="false" class="text-tab" data-text-tab="${part}" type="button">${textTabName(part)}</button>`;
 }

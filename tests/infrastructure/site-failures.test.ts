@@ -144,7 +144,7 @@ test('refuses what is not a small report', async () => {
 
 test('hears a guest, and shows the list only to the owner', async () => {
   const store = storeWithGuest();
-  store.entries.set(`access-administrator:${RELATIVE_EMAIL}`, { text: '{}' });
+  store.entries.set(`acesso:${RELATIVE_EMAIL}`, { text: '{"profile":"administrator"}' });
   const { response } = await send(store, report, { email: GUEST_EMAIL });
   expect(response.status).toBe(HttpStatus.SUCCESS);
   for (const email of [GUEST_EMAIL, RELATIVE_EMAIL]) {

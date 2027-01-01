@@ -41,7 +41,7 @@ function listedPeople(): ReadonlyArray<string | undefined> {
 
 function openKinship(look: WholePageLook = {}): WholePage {
   const page = openWholePage(look);
-  controlLike({ data: { opens: 'kinship' }, inside: 'menu' }).fire('click');
+  pageAction('openKinship')(null);
   return page;
 }
 
@@ -193,4 +193,25 @@ test('keeps the focus inside the dialog until it closes', () => {
   expect(FakeElement.focused?.getAttribute('aria-expanded')).toBe('true');
   pressPageKey('Escape');
   expect(FakeElement.focused).toBe(opener);
+});
+
+test('takes the place of the people and goes back to the same list', () => {
+  const { history } = openWholePage({ search: '?view=canopy&people=lago' });
+  controlOf('kinship-opener').click();
+  expect(controlOf('people-modal').hidden).toBe(true);
+  expect(controlOf('kinship-modal').hidden).toBe(false);
+  expect(controlOf('kinship-modal').classList.contains('in-place')).toBe(true);
+  vi.runOnlyPendingTimers();
+  controlOf('kinship-back').click();
+  vi.runOnlyPendingTimers();
+  expect(controlOf('kinship-modal').hidden).toBe(true);
+  expect(controlOf('people-modal').hidden).toBe(false);
+  expect(history.address.search).toBe('?view=canopy&people=lago');
+});
+
+test('goes back to everyone when it was opened elsewhere', () => {
+  openKinship({ search: '?person=aunt' });
+  controlOf('kinship-back').click();
+  expect(controlOf('kinship-modal').hidden).toBe(true);
+  expect(controlOf('people-modal').hidden).toBe(false);
 });

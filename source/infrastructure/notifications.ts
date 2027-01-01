@@ -4,6 +4,7 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import type { StoredSuggestion } from '#source/infrastructure/stored-suggestions';
 import type { SuggestionEvent } from '#source/infrastructure/suggestion-events';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 import { reachesSuggestion } from '#source/infrastructure/administrators';
 import { lateCopyDay } from '#source/infrastructure/backups/late-copy';
 import { treeNews } from '#source/infrastructure/email-news/tree-news';
@@ -25,7 +26,7 @@ const ALERT_NEWS_PREFIX = 'tree-alerts-';
 const MAXIMUM_NOTIFICATION_COUNT = 300;
 const MOMENT_BASE_NUMBER = 36;
 const TIME_MARK_PATTERN = /[-.:TZ]/gu;
-const kindsForAdministrator = {
+const kindsForReviewer = {
   [SuggestionEventKind.ADDED]: null,
   [SuggestionEventKind.APPROVED]: null,
   [SuggestionEventKind.QUESTION]: null,
@@ -50,9 +51,11 @@ export async function listNotifications(
   const [suggestions, readIds, lateDay, failures, treeAlerts] = await Promise.all([
     storedSuggestions(environment),
     readNotificationIds(environment, email),
-    administrator?.isOwner === true ? lateCopyDay(environment, new Date()) : null,
+    administrator != null && isOwnerProfile(administrator.profile)
+      ? lateCopyDay(environment, new Date())
+      : null,
     failureNotifications(environment, email),
-    administrator == null ? [] : alertNews(environment, administrator),
+    administrator?.permissions.canEdit === true ? alertNews(environment, administrator) : [],
   ]);
   const notifications = [
     lateDay == null ? [] : [backupNotification(lateDay)],
@@ -108,8 +111,8 @@ function backupNotification(day: string): StoredNotification {
 }
 
 function eventKindOrNull({ kind }: SuggestionEvent, visitor: Visitor): NotificationKind | null {
-  const forAdministrator = visitor.isAdministrator ? kindsForAdministrator[kind] : null;
-  return forAdministrator ?? (visitor.isSender ? kindsForSender[kind] : null);
+  const forReviewer = visitor.isReviewer ? kindsForReviewer[kind] : null;
+  return forReviewer ?? (visitor.isSender ? kindsForSender[kind] : null);
 }
 
 async function failureNotifications(
@@ -137,7 +140,8 @@ function notificationsOf(
   administrator: Administrator | null,
 ): ReadonlyArray<StoredNotification> {
   const { events, suggestion } = stored;
-  const isAdministrator = administrator != null && reachesSuggestion(administrator, stored);
+  const isReviewer =
+    administrator?.permissions.canReview === true && reachesSuggestion(administrator, stored);
   const isSender = isSentBy(stored, email);
   const shared = {
     authorName: String(suggestion[wireFields.author]),
@@ -145,7 +149,7 @@ function notificationsOf(
     suggestionId: String(suggestion[wireFields.id]),
   };
   const received =
-    isAdministrator && !isSender
+    isReviewer && !isSender
       ? [
           {
             ...shared,
@@ -157,7 +161,7 @@ function notificationsOf(
         ]
       : [];
   const answers = events.flatMap((event) => {
-    const kind = eventKindOrNull(event, { isAdministrator, isSender });
+    const kind = eventKindOrNull(event, { isReviewer, isSender });
     const { createdAt, id, message } = event;
     return kind == null || event.email === email
       ? []
@@ -187,6 +191,6 @@ type NotificationFields = { createdAt: string; id: string; kind: NotificationKin
 
 export type StoredNotification = JsonRecord & NotificationFields;
 
-type Visitor = { isAdministrator: boolean; isSender: boolean };
+type Visitor = { isReviewer: boolean; isSender: boolean };
 
 type WeekNews = { createdAt: string; id: string };

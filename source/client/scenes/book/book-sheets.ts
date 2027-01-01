@@ -1,28 +1,56 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
+import type { TextStyle } from '#source/client/scenes/book/book-types';
 import type { BookWriter } from '#source/client/scenes/book/book-writer';
 import { originLines } from '#source/client/family/document-origin';
-import { bookColors, pageSize, textStyles } from '#source/client/scenes/book/book-types';
+import {
+  bookColors,
+  CONTENT_WIDTH_IN_POINTS,
+  pageSize,
+  textStyles,
+} from '#source/client/scenes/book/book-types';
 import { bookTexts } from '#source/client/texts/book-texts';
 
-const area = { height: 520, width: pageSize.width - 48, x: 24, y: 24 };
-const TITLE_TOP = 558;
+const area = { width: pageSize.width - 48, x: 24, y: 24 };
+const captionPlace = { gap: 14, lowestTop: 558 };
+const addressStyle = { ...textStyles.origin, color: bookColors.rule };
+const locationStyle = { ...textStyles.caption, color: bookColors.rule };
+const titleStyle = { ...textStyles.section, color: bookColors.cream };
 
 export async function writeSheet(
   writer: BookWriter,
   file: string,
   familyDocument: FamilyDocument,
 ): Promise<boolean> {
+  const caption = captionOf(familyDocument);
+  const top = captionTop(writer, caption);
+  const height = top - captionPlace.gap - area.y;
   writer.startPage(bookColors.soot, bookColors.cream);
-  const isShown = await writer.photo(file, area, () => {
-    writer.moveTo(area.height / 2);
+  const isShown = await writer.photo(file, { ...area, height }, () => {
+    writer.moveTo(height / 2);
     writer.write(bookTexts.missingSheet, { ...textStyles.body, color: bookColors.cream });
   });
-  writer.moveTo(TITLE_TOP);
-  writer.write(familyDocument.title, { ...textStyles.section, color: bookColors.cream });
-  const [location = '', address] = originLines(familyDocument);
-  writer.write(location, { ...textStyles.caption, color: bookColors.rule });
-  if (address != null) {
-    writer.write(address, { ...textStyles.origin, color: bookColors.rule });
+  writer.moveTo(top);
+  for (const { style, text } of caption) {
+    writer.write(text, style);
   }
   return isShown;
 }
+
+function captionOf(familyDocument: FamilyDocument): ReadonlyArray<CaptionText> {
+  const [location = '', address] = originLines(familyDocument);
+  return [
+    { style: titleStyle, text: familyDocument.title },
+    { style: locationStyle, text: location },
+    address == null ? [] : { style: addressStyle, text: address },
+  ].flat();
+}
+
+function captionTop(writer: BookWriter, caption: ReadonlyArray<CaptionText>): number {
+  let height = 0;
+  for (const { style, text } of caption) {
+    height += writer.wrapped(text, style, CONTENT_WIDTH_IN_POINTS).length * style.lineHeight;
+  }
+  return Math.min(captionPlace.lowestTop, pageSize.height - pageSize.bottom - height);
+}
+
+type CaptionText = { style: TextStyle; text: string };

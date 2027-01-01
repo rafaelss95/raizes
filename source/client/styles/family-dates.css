@@ -28,7 +28,7 @@
   display: grid;
   flex: none;
   gap: var(--space-8);
-  padding: var(--space-12) var(--space-16) var(--space-8);
+  padding: var(--space-8) var(--space-16);
 }
 
 .date-item [data-date]::after {
@@ -105,6 +105,12 @@
 
 .dates-body {
   flex: 1;
+}
+
+.dates-tools {
+  display: grid;
+  flex: none;
+  padding: var(--space-12) var(--space-16) 0;
 }
 
 .family-dialog .memory {

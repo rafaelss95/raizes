@@ -15,6 +15,7 @@ import { loadTreeHistory } from '#source/client/tree-changes/changes-client';
 import { weekHtml } from '#source/client/week-summary/week-markup';
 import { addedRows, noticeRows, waitingRows } from '#source/client/week-summary/week-rows';
 import { loadWeekSummary } from '#source/client/week-summary/week-summary-client';
+import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 const alertsTarget = { name: WindowName.ALERTS, value: '' };
 const failuresTarget = { name: WindowName.FAILURES, value: '' };
@@ -33,8 +34,8 @@ function bodyElement(): HTMLElement {
 }
 
 async function load(): Promise<void> {
-  const { failure: roleFailure, isOwner } = await loadRole();
-  if (roleFailure == null && !isOwner) {
+  const { failure: roleFailure, profile } = await loadRole();
+  if (roleFailure == null && !isOwnerProfile(profile)) {
     closeSheet(sheet);
     return;
   }

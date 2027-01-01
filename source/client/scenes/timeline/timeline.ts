@@ -1,6 +1,8 @@
+import '#source/client/styles/timeline.css';
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import {
   closedWindow,
+  closeWindow,
   openedWindow,
   registerWindow,
   WindowName,
@@ -119,6 +121,11 @@ function keepFocusInside(event: KeyboardEvent): void {
   }
 }
 
+function leaveTimeline(): void {
+  closeTimeline();
+  closeWindow(WindowName.DATES);
+}
+
 function observeRows(rows: ReadonlyArray<Element>): void {
   const observer = new IntersectionObserver(
     (entries) => {
@@ -163,10 +170,10 @@ function onYearsClick({ target }: Event): void {
   if (documentId != null) {
     pageAction('openDocument')(documentId);
   } else if (personId != null) {
-    closeTimeline();
+    leaveTimeline();
     showPerson(personId);
   } else if (target.matches('[data-element="timeline-tell"]')) {
-    closeTimeline();
+    leaveTimeline();
     pageAction('openSuggestion')(null);
   }
 }

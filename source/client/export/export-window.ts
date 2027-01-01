@@ -53,12 +53,20 @@ export function startExport(): void {
     dialog.focus({ preventScroll: true });
   });
   elementOf('export-home', HTMLElement).addEventListener('click', (event) => {
-    if (closestElement(event, '[data-dossier]') == null) {
-      openExport(closestElement(event, '[data-screen]')?.dataset.screen);
+    const option = closestElement(event, 'button');
+    if (option == null) {
       return;
     }
-    closeSheet(sheet);
-    pageAction('openDossier')(viewState.rootId);
+    const { dossier, report, screen } = option.dataset;
+    if (dossier != null) {
+      closeSheet(sheet);
+      pageAction('openDossier')(viewState.rootId);
+    } else if (report == null) {
+      openExport(screen);
+    } else {
+      closeSheet(sheet);
+      pageAction('openReport')(report);
+    }
   });
   elementOf('opening-share', HTMLElement).addEventListener('click', () => {
     openExport(ExportScreen.IMAGE);

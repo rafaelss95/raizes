@@ -1,9 +1,8 @@
 import type { PeopleFilter } from '#source/client/people/people-filter';
-import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { closeSelects, enhanceSelect } from '#source/client/controls/select-menu';
-import { closeSheet, showSheet, startSheet } from '#source/client/dialogs/sheet';
+import { closeSheet, showSheet, startSheet, takePlaceOf } from '#source/client/dialogs/sheet';
 import { elementOf } from '#source/client/page/dom';
 import {
   everyone,
@@ -12,16 +11,19 @@ import {
   peopleMatching,
 } from '#source/client/people/people-filter';
 import { peopleFiltersHtml, peopleListHtml } from '#source/client/people/people-markup';
+import { kinshipSheet, peopleSheet } from '#source/client/people/people-sheets';
 import { peopleCountText } from '#source/client/texts/people-texts';
 
-const sheet = { element: 'people-modal', name: WindowName.PEOPLE };
 const shown: ShownPeople = { filter: everyone };
 
 export function startPeople(): void {
-  const dialog = elementOf(sheet.element, HTMLElement);
-  registerPageActions({ openPeople });
-  startSheet(sheet, openPeople);
+  const dialog = elementOf(peopleSheet.element, HTMLElement);
+  registerPageActions({ openPeople, returnToPeople });
+  startSheet(peopleSheet, openPeople);
   searchField().addEventListener('input', showPeople);
+  elementOf('kinship-opener', HTMLElement).addEventListener('click', () => {
+    pageAction('openKinship')(null);
+  });
   dialog.addEventListener('change', ({ target }) => {
     if (target instanceof HTMLSelectElement) {
       showFilter(chosenFilter());
@@ -54,6 +56,7 @@ function closestFilter(select: HTMLSelectElement): HTMLElement | null {
 }
 
 function drawFilters(filter: PeopleFilter): void {
+  takePlaceOf(peopleSheet, kinshipSheet);
   closeSelects();
   filtersElement().innerHTML = peopleFiltersHtml(filter);
   for (const select of filtersElement().querySelectorAll('select')) {
@@ -68,13 +71,17 @@ function pressButton({ dataset }: HTMLButtonElement): void {
     searchField().value = '';
     drawFilters(everyone);
   } else if (person != null) {
-    closeSheet(sheet);
+    closeSheet(peopleSheet);
     pageAction('openPerson')(person);
     pageAction('selectPerson')(person);
   } else if (photoOf != null) {
-    closeSheet(sheet);
+    closeSheet(peopleSheet);
     pageAction('openPhoto')(photoOf);
   }
+}
+
+function returnToPeople(): void {
+  drawFilters(shown.filter);
 }
 
 function searchField(): HTMLInputElement {
@@ -89,7 +96,7 @@ function showFilter(filter: PeopleFilter): void {
       field.dataset.filtered = String(select.value.length > 0);
     }
   }
-  showSheet(sheet, filterValue(filter));
+  showSheet(peopleSheet, filterValue(filter));
   showPeople();
 }
 
