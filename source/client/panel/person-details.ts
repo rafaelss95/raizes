@@ -40,6 +40,7 @@ import { twinTexts } from '#source/client/texts/twin-texts';
 
 const COUNT_PATTERN = /^\d+ /u;
 const DOUBTS_PLACE = '<div data-element="doubts" hidden></div>';
+const LEVEL_MOVES_PLACE = '<div data-element="level-moves" hidden></div>';
 
 export function personDetailsHtml(person: Person): string {
   const marriages = marriagesOf(person);
@@ -53,6 +54,7 @@ export function personDetailsHtml(person: Person): string {
           factLines(person, marriages.length === 0),
           parentLines(person),
           confidenceLines(person),
+          LEVEL_MOVES_PLACE,
           filiationLines(person),
         ].flat(),
     DOUBTS_PLACE,

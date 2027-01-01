@@ -13,7 +13,7 @@ import { parentSide } from '#source/client/family/link-words';
 import { firstName } from '#source/client/family/names';
 import { weakestOf } from '#source/client/family/path-level';
 import { parentIds, siblingsWithoutParents } from '#source/client/family/relatives';
-import { toldLevelHtml } from '#source/client/levels/levels-markup';
+import { toldLevelHtml } from '#source/client/levels/told-level';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';

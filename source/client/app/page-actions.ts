@@ -59,6 +59,7 @@ export type PageActions = {
   openJourney: () => void;
   openKinship: (id: string | null) => void;
   openKinshipPair: (pair: string) => void;
+  openLevelChanges: () => void;
   openPeople: (value?: string) => void;
   openPerson: (id: string) => void;
   openPersonMenu: (id: string, point: Place) => void;
@@ -91,6 +92,7 @@ export type PageActions = {
   showFoundDocuments: (searchText: string, peopleCount: number) => void;
   showHint: () => void;
   showInTree3D: (id: string) => void;
+  showLevelMoves: (personId: string) => void;
   showNews: () => void;
   showNotice: (text: string, undo?: NoticeUndo, undoLabel?: string) => void;
   showOpening: (onClose: () => void) => void;

@@ -6,13 +6,18 @@ export function documentOfUpdate(subject: UpdateSubject | undefined): string | n
     case SubjectKind.DOCUMENT:
       return subject.id;
     case SubjectKind.HYPOTHESIS:
+    case SubjectKind.LEVELS:
     case SubjectKind.PERSON:
     case undefined:
       return null;
   }
 }
 
-export function updatePeople({ documents, hypotheses }: Family): PeopleOfSubject {
+export function updatePeople({
+  documents,
+  hypotheses,
+  levelChanges = [],
+}: Family): PeopleOfSubject {
   const documentPeople = new Map(
     documents.map(({ id, ownerIds, people }) => [id, [...new Set([ownerIds, people].flat())]]),
   );
@@ -23,6 +28,14 @@ export function updatePeople({ documents, hypotheses }: Family): PeopleOfSubject
         return documentPeople.get(subject.id) ?? [];
       case SubjectKind.HYPOTHESIS:
         return hypothesisPeople.get(subject.id) ?? [];
+      case SubjectKind.LEVELS:
+        return [
+          ...new Set(
+            levelChanges.flatMap(({ childId, createdAt }) =>
+              createdAt === subject.id ? [childId] : [],
+            ),
+          ),
+        ];
       case SubjectKind.PERSON:
         return [subject.id];
       case undefined:

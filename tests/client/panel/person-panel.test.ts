@@ -86,6 +86,7 @@ beforeEach(() => {
   registerPageActions({
     markGlossary: vi.fn<(elements: ReadonlyArray<HTMLElement>) => void>(),
     showDoubts: vi.fn<(id: string) => void>(),
+    showLevelMoves: vi.fn<(id: string) => void>(),
   });
   vi.useFakeTimers();
   setFamily(sampleFamily);

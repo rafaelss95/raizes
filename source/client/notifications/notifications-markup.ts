@@ -15,6 +15,7 @@ const DOCUMENT_PATH = '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 1
 const FAILURE_PATH = '<path d="M12 4l9 16H3zM12 10v4.500M12 17.200v.1"/>';
 const HYPOTHESIS_PATH =
   '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.600 10.800c.6.5 1 1.200 1.100 2.200h5c.1-1 .5-1.700 1.100-2.200A6 6 0 0 0 12 3z"/>';
+const LEVELS_PATH = '<path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/>';
 const PERSON_PATH =
   '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/>';
 const SUGGESTION_PATH =
@@ -26,6 +27,7 @@ const iconPaths = new Map<string, string>([
   [WindowName.DOCUMENT, DOCUMENT_PATH],
   [WindowName.FAILURES, FAILURE_PATH],
   [WindowName.HYPOTHESIS, HYPOTHESIS_PATH],
+  [WindowName.LEVEL_CHANGES, LEVELS_PATH],
   [WindowName.SUGGESTIONS, SUGGESTION_PATH],
   [WindowName.WEEK_SUMMARY, CALENDAR_PATH],
 ]);

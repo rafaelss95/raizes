@@ -21,6 +21,7 @@ export enum WindowName {
   HYPOTHESIS = 'hypothesis',
   JOURNEY = 'journey',
   KINSHIP = 'kinship',
+  LEVEL_CHANGES = 'level-changes',
   NOTIFICATIONS = 'notifications',
   OPENING = 'opening',
   PEOPLE = 'people',

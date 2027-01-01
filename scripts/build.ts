@@ -7,6 +7,7 @@ import { computedFieldProblems } from '#source/checks/computed-field-rules';
 import { curlyQuoteProblems } from '#source/checks/data-rules';
 import { familyProblems } from '#source/checks/family-rules';
 import { guestProblems } from '#source/checks/guest-rules';
+import { levelProblems } from '#source/checks/level-rules';
 import { reportProblems } from '#source/checks/report';
 import { siteFiles } from '#source/checks/site-files';
 import {
@@ -30,6 +31,7 @@ const problems = [
         computedFieldProblems(FAMILY_TEXT),
         guestProblems(builtFiles, family),
         familyProblems(family),
+        levelProblems(FAMILY_TEXT, family),
       ].flat(),
 ].flat();
 const EXIT_CODE = reportProblems(problems);

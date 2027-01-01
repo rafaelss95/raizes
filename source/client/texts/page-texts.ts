@@ -163,6 +163,7 @@ export const pageCopy = {
   legendTwins: 'Gêmeos, linhas em V',
   legendUnmarried: 'Sem casamento registrado',
   legendVeryProbable: levelTexts.legend[LinkLevel.VERY_PROBABLE],
+  levelChanges: windowTitles.levelChanges,
   linesHelp: ancestorNumberTexts.repeatedExplanation(
     ancestorNumberTexts.badge(FEWEST_MEETING_LINES),
   ),
