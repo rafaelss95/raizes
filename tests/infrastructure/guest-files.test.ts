@@ -141,6 +141,7 @@ test.each([
   ['GET', '/api/tree-changes'],
   ['POST', '/api/tree-changes'],
   ['PATCH', '/api/tree-changes/one'],
+  ['GET', '/api/tree-alerts'],
   ['GET', '/api/tree-history'],
   ['GET', '/api/anything'],
 ])('refuses %s %s to a guest, even with the key of the administrator', async (method, path) => {

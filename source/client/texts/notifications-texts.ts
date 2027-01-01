@@ -1,3 +1,4 @@
+import { countedText } from '@rafaelss95/toolkit/counted-text';
 import { NotificationKind } from '#source/infrastructure/wire-format';
 
 const MAXIMUM_BADGE_COUNT = 99;
@@ -39,6 +40,10 @@ export function notificationTitle(kind: NotificationKind, authorName: string): s
     case NotificationKind.SUGGESTION:
       return `${authorName} enviou uma sugestão`;
   }
+}
+
+export function treeAlertsText(count: number): string {
+  return `${countedText(count, 'coisa', 'coisas')} para conferir na árvore`;
 }
 
 export function readButtonText(isRead: boolean, title: string): string {

@@ -17,6 +17,7 @@ const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
 const SHARE_KEY = 'share';
 const familyWindows = new Set([
   WindowName.ACCESS,
+  WindowName.ALERTS,
   WindowName.BACKUPS,
   WindowName.BOOK,
   WindowName.CALENDAR,
@@ -28,6 +29,8 @@ const familyWindows = new Set([
   WindowName.HYPOTHESIS,
   WindowName.NOTIFICATIONS,
   WindowName.PHOTO,
+  WindowName.RECOLLECTION,
+  WindowName.PROPOSAL,
   WindowName.SUGGESTION,
   WindowName.SUGGESTIONS,
   WindowName.UNLINK,

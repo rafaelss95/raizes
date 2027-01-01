@@ -23,7 +23,7 @@ export function discoveriesHtml(tab: DiscoveryTab): string {
 export function discoveryTabsHtml(chosen: DiscoveryTab): string {
   const tabs = shownTabs().map(
     (tab) =>
-      `<button type="button" data-discovery-tab="${tab}" aria-pressed="${tab === chosen}">${discoveriesTexts.tabs[tab]}</button>`,
+      `<button class="suggestion-tab" type="button" data-discovery-tab="${tab}" aria-pressed="${tab === chosen}">${discoveriesTexts.tabs[tab]}</button>`,
   );
   return `<div class="suggestion-tabs" role="group" aria-label="${discoveriesTexts.tabsLabel}">${tabs.join('')}</div>`;
 }

@@ -19,9 +19,21 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'alerts',
+    (): void => {
+      pageAction('openAlerts')();
+    },
+  ],
+  [
     'appearance',
     (): void => {
       pageAction('openAppearance')();
+    },
+  ],
+  [
+    'archive',
+    (): void => {
+      pageAction('openArchive')();
     },
   ],
   [
@@ -93,9 +105,21 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
+    'proposal',
+    (): void => {
+      pageAction('openProposal')();
+    },
+  ],
+  [
     'questions',
     (): void => {
       pageAction('openQuestions')();
+    },
+  ],
+  [
+    'recollection',
+    (): void => {
+      pageAction('openRecollection')();
     },
   ],
   [

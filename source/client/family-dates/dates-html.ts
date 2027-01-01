@@ -45,7 +45,7 @@ export function dateFiltersHtml(now: Date, { group, kind }: DateFilter): string 
   const known = knownKinds(now);
   const groups = groupOrder.map(
     (each) =>
-      `<button type="button" data-date-group="${each}" aria-pressed="${each === group}">${groupNames[each]}</button>`,
+      `<button class="suggestion-tab" type="button" data-date-group="${each}" aria-pressed="${each === group}">${groupNames[each]}</button>`,
   );
   const kinds = kindOrder.flatMap((each) =>
     known.has(each)

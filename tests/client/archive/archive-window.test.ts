@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
+import { pageAction } from '#source/client/app/page-actions';
 import { sourceCountText, archiveTexts } from '#source/client/texts/archive-texts';
 import { documentTexts } from '#source/client/texts/documents-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
@@ -101,7 +102,7 @@ test('starts over each time it opens', () => {
   controlOf('archive-picture-filter').click();
   search('nothing like this');
   controlOf('archive-modal').click();
-  controlOf('archive-button').click();
+  pageAction('openArchive')();
   expect(controlOf('archive-search').value).toBe('');
   expect(controlOf('archive-picture-filter').getAttribute('aria-pressed')).toBe('false');
   expect(visibleCount()).toBe(SOURCE_COUNT);

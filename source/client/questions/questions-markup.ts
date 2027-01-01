@@ -34,7 +34,7 @@ export function backButtonHtml(title: string): string {
 }
 
 export function findFormHtml(): string {
-  return `<form class="sheet-foot" data-element="find-form" novalidate><label class="file-choice">${CLIP_ICON}<span data-element="find-file-names">${questionsTexts.attach}</span><input accept="image/*,application/pdf" class="file-choice-input" data-element="find-files" multiple type="file" /></label><label for="find-note">${questionsTexts.noteLabel}</label><textarea aria-describedby="find-hint" class="ui-textarea" data-element="find-note" id="find-note" maxlength="${String(MAXIMUM_NOTE_LENGTH)}" placeholder="${questionsTexts.noteExample(EXAMPLE_BOOK, EXAMPLE_SHEET)}"></textarea><p aria-live="polite" class="hint" data-element="find-hint" id="find-hint">${questionsTexts.findHint}</p><button class="button" data-cancel type="button">${questionsTexts.cancel}</button><button class="button primary" data-element="find-send" type="submit">${questionsTexts.send}</button></form>`;
+  return `<form class="sheet-foot" data-element="find-form" novalidate><label class="file-choice">${CLIP_ICON}<span data-element="find-file-names">${questionsTexts.attach}</span><input accept="image/*,application/pdf" class="file-choice-input" data-element="find-files" multiple type="file" /></label><label class="sheet-label" for="find-note">${questionsTexts.noteLabel}</label><textarea aria-describedby="find-hint" class="ui-textarea" data-element="find-note" id="find-note" maxlength="${String(MAXIMUM_NOTE_LENGTH)}" placeholder="${questionsTexts.noteExample(EXAMPLE_BOOK, EXAMPLE_SHEET)}"></textarea><p aria-live="polite" class="hint" data-element="find-hint" id="find-hint">${questionsTexts.findHint}</p><button class="button" data-cancel type="button">${questionsTexts.cancel}</button><button class="button primary" data-element="find-send" type="submit">${questionsTexts.send}</button></form>`;
 }
 
 export function listTitleHtml(): string {
@@ -134,7 +134,7 @@ export function questionTabsHtml(chosen: QuestionTab, counts: Record<QuestionTab
   >;
   const buttons = Object.values(QuestionTab).map(
     (tab) =>
-      `<button aria-pressed="${String(tab === chosen)}" data-tab="${tab}" type="button">${texts[tab]} ${String(counts[tab])}${marks[tab]}</button>`,
+      `<button aria-pressed="${String(tab === chosen)}" class="suggestion-tab" data-tab="${tab}" type="button">${texts[tab]} ${String(counts[tab])}${marks[tab]}</button>`,
   );
   return `<div aria-label="${questionsTexts.tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>`;
 }

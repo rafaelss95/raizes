@@ -71,7 +71,7 @@
   font-size: min(var(--font-size-16), 4.4vw);
 }
 
-:not([data-text-size='normal']):root .suggestion-tabs button {
+:not([data-text-size='normal']):root .suggestion-tab {
   @media (--phone) {
     font-size: min(var(--font-size-14), 4.3vw);
     padding-inline: var(--space-2);

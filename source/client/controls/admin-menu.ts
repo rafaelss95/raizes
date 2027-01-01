@@ -4,7 +4,7 @@ import { elementOf } from '#source/client/page/dom';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 
-const ownerItems = new Set(['access', 'backups', 'failures', 'week-summary']);
+const ownerItems = new Set(['access', 'backups', 'failures', 'proposal', 'week-summary']);
 const SENT_SUGGESTIONS = 'sent-suggestions';
 const items = [
   {
@@ -15,9 +15,21 @@ const items = [
   },
   {
     drawing:
+      '<path d="M13.500 3H6.500A1.500 1.500 0 0 0 5 4.500v15A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500V8.500zM13.500 3v5.500H19M8.500 14.500l2.500 2.500 4.500-5"/>',
+    label: pageCopy.reviewDocument,
+    opens: 'proposal',
+  },
+  {
+    drawing:
       '<path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.500 19a5.500 5.500 0 0 1 11 0M16 5.500a3 3 0 0 1 0 5.500M17.500 14a5.500 5.500 0 0 1 4 5"/>',
     label: pageCopy.access,
     opens: 'access',
+  },
+  {
+    drawing:
+      '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.500"/>',
+    label: pageCopy.treeAlerts,
+    opens: 'alerts',
   },
   {
     drawing: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 1.800"/>',

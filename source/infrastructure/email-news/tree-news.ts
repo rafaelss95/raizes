@@ -3,7 +3,7 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import { TREE_CHANGE_UPDATE_PREFIX } from '#source/client/tree-changes/changed-family';
 import { builtText, newsSubject, TREE_NEWS_FILE } from '#source/infrastructure/access-rules';
 import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-values';
-import { peopleOfChange } from '#source/infrastructure/people-of-change';
+import { documentOfChange, peopleOfChange } from '#source/infrastructure/people-of-change';
 import { activeTreeChanges } from '#source/infrastructure/stored-tree-changes';
 
 const FIELD_LENGTH = 300;
@@ -24,7 +24,7 @@ async function changeNews(environment: Environment): Promise<ReadonlyArray<TreeN
     authorEmail: email,
     authorId,
     createdAt,
-    documentId: 'documentId' in change ? change.documentId : null,
+    documentId: documentOfChange(change),
     id: `${TREE_CHANGE_UPDATE_PREFIX}${id}`,
     people: peopleOfChange(change),
     title: null,

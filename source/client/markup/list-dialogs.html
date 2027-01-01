@@ -92,7 +92,6 @@
   class="archive-modal family-dialog list-dialog steady-modal suggestion-modal"
   data-element="archive-modal"
   hidden
-  id="archive-modal"
   role="dialog"
   tabindex="-1"
 >
@@ -101,9 +100,10 @@
       <h2 id="archive-title">{page.archive}</h2>
       <button
         class="button button-icon dialog-close"
-        data-close="archive-modal"
+        data-dismiss
         data-label="{page.close}"
         data-page-aria-label="{page.close}"
+        data-part="close"
         type="button"
       >
         <svg
@@ -190,8 +190,14 @@
       <span hidden id="people-search-label">{page.peopleSearch}</span>
       <div class="people-filters" data-element="people-filters"></div>
       <div class="people-count">
-        <p aria-live="polite" data-element="people-count"></p>
-        <button data-clear-filters data-element="people-clear" hidden type="button">
+        <p aria-live="polite" class="people-total" data-element="people-count"></p>
+        <button
+          class="people-clear"
+          data-clear-filters
+          data-element="people-clear"
+          hidden
+          type="button"
+        >
           {page.mapClear}
         </button>
       </div>
@@ -629,6 +635,42 @@
   </div>
 </div>
 <div
+  aria-labelledby="recollection-title"
+  aria-modal="true"
+  class="family-dialog list-dialog recollection-modal suggestion-modal"
+  data-element="recollection-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="recollection-title">{page.recollection}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="dialog-body" data-element="recollection-body"></div>
+  </div>
+</div>
+<div
   aria-modal="true"
   class="family-dialog list-dialog questions-modal steady-modal suggestion-modal"
   data-element="questions-modal"
@@ -786,6 +828,45 @@
 <div
   aria-modal="true"
   class="family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
+  data-element="alerts-modal"
+  data-page-aria-label="{page.treeAlerts}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <div class="marked-head">
+        <h2>{page.treeAlerts}</h2>
+        <span data-admin-mark="badge"></span>
+      </div>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="dialog-body" data-element="alerts-body"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
   data-element="history-modal"
   data-page-aria-label="{page.treeHistory}"
   hidden
@@ -821,6 +902,52 @@
       </button>
     </div>
     <div aria-live="polite" class="dialog-body" data-element="history-body"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-dialog list-dialog proposal-modal steady-modal suggestion-modal suggestions-modal"
+  data-element="proposal-modal"
+  data-page-aria-label="{page.reviewDocument}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <div class="marked-head">
+        <h2>{page.reviewDocument}</h2>
+        <span data-element="proposal-mark"></span>
+      </div>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="proposal-columns">
+      <div class="proposal-picture" data-element="proposal-picture"></div>
+      <div class="proposal-side">
+        <div class="dialog-body" data-element="proposal-body"></div>
+        <p aria-live="polite" class="hint proposal-status" data-element="proposal-status"></p>
+        <div class="proposal-foot sheet-foot" data-element="proposal-foot"></div>
+      </div>
+    </div>
   </div>
 </div>
 <div

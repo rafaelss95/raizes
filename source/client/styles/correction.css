@@ -35,10 +35,6 @@
   }
 }
 
-.correction-texts label {
-  padding: 0;
-}
-
 .correction-title {
   color: var(--text-soft);
   font-size: var(--font-size-13);

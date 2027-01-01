@@ -16,6 +16,7 @@ import { weekHtml } from '#source/client/week-summary/week-markup';
 import { addedRows, noticeRows, waitingRows } from '#source/client/week-summary/week-rows';
 import { loadWeekSummary } from '#source/client/week-summary/week-summary-client';
 
+const alertsTarget = { name: WindowName.ALERTS, value: '' };
 const failuresTarget = { name: WindowName.FAILURES, value: '' };
 const sheet = { element: 'week-summary-modal', name: WindowName.WEEK_SUMMARY };
 
@@ -80,7 +81,7 @@ function sectionsOf(
   entries: ReadonlyArray<TreeEntry>,
 ): ReadonlyArray<WeekSection> {
   const { added, broken, noneAdded, noneBroken, noneWaiting, strange, waiting } = weekSummaryTexts;
-  const strangeRows = noticeRows(week.strange, null);
+  const strangeRows = noticeRows(week.strange, alertsTarget);
   return [
     { absence: noneWaiting, rows: waitingRows(week), title: waiting },
     { absence: noneBroken, rows: noticeRows(week.broken, failuresTarget), title: broken },

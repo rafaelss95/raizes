@@ -36,8 +36,9 @@
 .sheet-foot .button:only-of-type,
 .sheet-foot .hint,
 .sheet-foot > :only-child,
-.sheet-foot > label,
-.sheet-foot > textarea {
+.sheet-foot > .file-choice,
+.sheet-foot > .sheet-label,
+.sheet-foot > .ui-textarea {
   grid-column: 1 / -1;
 }
 
@@ -48,10 +49,6 @@
 
 .sheet-foot .hint.error {
   color: var(--error);
-}
-
-.sheet-foot > label {
-  padding: 0;
 }
 
 .sheet-foot:not([hidden]) {

@@ -43,6 +43,7 @@ import {
   relativeFormHtml,
   showRelationFields,
 } from '#source/client/tree-changes/relative-form';
+import { toldParent } from '#source/client/tree-changes/told-answer';
 import { SuggestionKind, SuggestionStatus } from '#source/infrastructure/wire-format';
 
 const FORM = 'edit';
@@ -63,13 +64,13 @@ const screen: EditScreen = {
 
 function openEdit(personId: string, suggestion: FamilySuggestion | null = null): void {
   const isKnown = findPerson(personId) != null;
-  const isGeneral = suggestion?.kind === SuggestionKind.GENERAL;
+  const isRelative = suggestion?.kind === SuggestionKind.GENERAL || toldParent(suggestion) != null;
   Object.assign(screen, {
     openNumber: screen.openNumber + 1,
     personId: isKnown ? personId : '',
     sent: { id: '', text: '' },
     suggestion,
-    tab: isGeneral ? EditTab.RELATIVE : EditTab.DATA,
+    tab: isRelative ? EditTab.RELATIVE : EditTab.DATA,
   });
   showSheet(sheet, screen.personId);
   if (suggestion == null) {
