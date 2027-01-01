@@ -7,6 +7,7 @@ import {
   speedOrNull,
   speedRate,
 } from '#source/client/scenes/documents/reading-speed';
+import { showVoiceHelp, startVoiceHelp } from '#source/client/scenes/documents/voice-help';
 import { iconHtml, voiceShape } from '#source/client/scenes/documents/voice-look';
 import { speedText } from '#source/client/texts/documents-texts';
 import { voiceButtonText, voiceNotice } from '#source/client/texts/voice-texts';
@@ -27,9 +28,11 @@ export function showVoiceState(state: VoiceState): void {
   button.dataset.voice = state;
   button.innerHTML = `${iconHtml(voiceShape(state))}<span>${voiceButtonText(state)}</span>`;
   elementOf('voice-notice', HTMLElement).textContent = voiceNotice(state);
+  showVoiceHelp(state);
 }
 
 export function startReadingBar({ changeSpeed, listen }: ReadingBarActions): void {
+  startVoiceHelp();
   const speeds = elementOf('reading-speeds', HTMLElement);
   speeds.innerHTML = readingSpeeds.map((speed) => speedHtml(speed)).join('');
   speeds.addEventListener('click', (event) => {

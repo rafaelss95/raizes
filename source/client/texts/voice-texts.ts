@@ -2,6 +2,14 @@ import type { TextPart } from '#source/client/family/document-text';
 import { VoiceState } from '#source/client/scenes/documents/reading-voice';
 import { textPartName } from '#source/client/texts/documents-texts';
 
+export const voiceHelpTexts = {
+  steps: [
+    'Tire do silencioso: puxe o canto direito da tela para baixo e toque no sino, ou mude a chave na lateral.',
+    'Aumente o volume e desligue fones Bluetooth.',
+    'Ainda sem som? Baixe a voz em Ajustes, Acessibilidade, Leitura e Fala (ou Conteúdo Falado), Vozes.',
+  ],
+  title: 'Não está ouvindo? Faça assim',
+};
 const voiceButtonTexts = {
   [VoiceState.FAILED]: 'Ouvir',
   [VoiceState.MISSING]: 'Ouvir',
@@ -19,7 +27,7 @@ const voiceActions = {
 const voiceNotices = {
   [VoiceState.FAILED]: 'A voz parou no meio. Toque em Ouvir para tentar de novo.',
   [VoiceState.MISSING]:
-    'Nenhuma voz em português respondeu. No iPhone, baixe uma em Ajustes, Acessibilidade, Leitura e Fala, Vozes. Em versões antigas do iOS, o nome é Conteúdo Falado.',
+    'Nenhuma voz em português respondeu. Dá para baixar uma nos ajustes do dispositivo.',
   [VoiceState.PAUSED]: '',
   [VoiceState.SILENT]: '',
   [VoiceState.SPEAKING]: '',

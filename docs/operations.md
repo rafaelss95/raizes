@@ -104,7 +104,9 @@ While it speaks, the voice leads: each word it reaches moves the picture and the
 
 The text never leaves the device, so only a voice installed in it is used. Safari and every browser of the iPhone speak only with voices of the device, and since iOS 26.3 they load the list of voices late, so there the page asks for Brazilian Portuguese and lets the system choose the voice.
 
-Elsewhere the page chooses a local voice from the list. When there is none in Portuguese, or none answers in six seconds, the page tells how to download one.
+Elsewhere the page chooses a local voice from the list. When there is none in Portuguese, or none answers in six seconds, the page says so.
+
+On an iPhone or iPad, a touch on the listen button also shows the steps for a silent device (`voice-help.ts`), because its silent mode mutes the voice and no page can read that switch. The steps open by themselves until the person folds them, and the device remembers it.
 
 ### Speed limits
 

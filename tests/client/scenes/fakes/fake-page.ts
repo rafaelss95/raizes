@@ -35,6 +35,7 @@ const pageIds = [
   { id: 'locked-note', parentId: 'document' },
   { id: 'reading-listen', parentId: 'document' },
   { id: 'reading-speeds', parentId: 'document' },
+  { id: 'voice-help', parentId: 'document' },
   { id: 'voice-notice', parentId: 'document' },
   { id: 'journey-close', parentId: 'journey' },
   { id: 'journey-places', parentId: 'journey' },
