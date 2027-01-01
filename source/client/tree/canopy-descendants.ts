@@ -1,5 +1,6 @@
 import type { CanopyItem, PersonCluster } from '#source/client/tree/canopy-types';
 import type { LayoutScope } from '#source/client/tree/placed-once';
+import { withTwinsTogether } from '#source/client/family/twins';
 import {
   clearanceBetween,
   isPerson,
@@ -58,7 +59,7 @@ export function generationBelow(
   scope: LayoutScope,
   { drop, id, level, role }: Generation,
 ): ReadonlyArray<CanopyItem> {
-  const children = claimedRelatives(scope, shownChildren(scope, id));
+  const children = withTwinsTogether(claimedRelatives(scope, shownChildren(scope, id)));
   const isLargeFamily = children.length > LARGEST_LOOSE_FAMILY;
   if (isLargeFamily && children.every((child) => isWithoutFamily(scope, child))) {
     return personCluster({ ids: children, ownerId: id, role, y: levelTop(level - 1) + drop });

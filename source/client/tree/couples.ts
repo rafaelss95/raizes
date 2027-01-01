@@ -1,5 +1,11 @@
 import type { Point } from '#source/client/motion/curves';
-import type { CanopyLayout, PlacedPerson, Union, Vacancy } from '#source/client/tree/canopy-types';
+import type {
+  CanopyLayout,
+  PersonCluster,
+  PlacedPerson,
+  Union,
+  Vacancy,
+} from '#source/client/tree/canopy-types';
 import { nameWithSurname } from '#source/client/family/names';
 import { parentIds } from '#source/client/family/relatives';
 import { UnionKind } from '#source/client/family/union-kind';
@@ -58,7 +64,7 @@ export function coupleOf(
 }
 
 export function isAnyoneBetween(
-  { boxes, placedPeople }: CanopyLayout,
+  { boxes, placedPeople }: RowItems,
   [first, second]: readonly [Neighbor, Neighbor],
 ): boolean {
   const y = avatarCenterY(first);
@@ -176,6 +182,11 @@ function rowCouple(
 type Couple = { first: PlacedPerson; second: PlacedPerson };
 
 type Neighbor = PlacedPerson | Vacancy;
+
+export type RowItems = {
+  boxes: ReadonlyArray<PersonCluster>;
+  placedPeople: ReadonlyArray<PlacedPerson>;
+};
 
 type UnionMark = {
   firstId: string;

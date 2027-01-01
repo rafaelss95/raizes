@@ -6,7 +6,6 @@ import { cardOf } from '#source/client/discoveries/discovery-card';
 import { deceasedPeople, nearestBirthOf } from '#source/client/discoveries/life-records';
 import { ageAt, deceasedCouples } from '#source/client/discoveries/marriage-records';
 import { family, personOf } from '#source/client/family/family-store';
-import { groupedBy } from '#source/client/family/grouped';
 import {
   isWeakLink,
   isWeakLinkBetween,
@@ -16,6 +15,7 @@ import {
 import { provenPath } from '#source/client/family/proven-path';
 import { ancestorDepths, parentIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
+import { twinIds, twinsWord } from '#source/client/family/twins';
 import { ageBetween, readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { listedText } from '#source/client/texts/joined-text';
@@ -71,29 +71,26 @@ export function cousinCards(): ReadonlyArray<DiscoveryCard> {
   });
 }
 
-export function sameDayCards(): ReadonlyArray<DiscoveryCard> {
-  const births = deceasedPeople().flatMap((person) => {
-    const date = readFactDate(person.birth);
-    const parents = parentIds(person.id);
-    return date == null || date.day === 0 || parents.length === 0
-      ? []
-      : [{ date, key: [...parents, dayText(date)].join(' '), parents, person }];
-  });
-  return [...groupedBy(births, ({ key }) => key).values()].flatMap((group) => {
-    const [first] = group;
-    if (first == null || group.length === 1) {
+export function twinCards(): ReadonlyArray<DiscoveryCard> {
+  const deceased = deceasedPeople().map(({ id }) => id);
+  const told = new Set<string>();
+  return deceased.flatMap((id) => {
+    const ids = [id, ...twinIds(id).filter((twin) => deceased.includes(twin))];
+    const date = readFactDate(personOf(id).birth);
+    if (told.has(id) || date == null || ids.length === 1) {
       return [];
     }
-    const people = group.map(({ person }) => person);
-    const ids = people.map(({ id }) => id);
-    const parents = listedText(first.parents.map((id) => personOf(id).name));
+    for (const twin of ids) {
+      told.add(twin);
+    }
+    const parents = listedText(parentIds(id).map((parentId) => personOf(parentId).name));
     const card = {
       documentIds: sharedDocumentIds(ids),
-      label: kin.sameDay,
+      label: kin.twins,
       personIds: ids,
-      text: kin.bornTogether(dayText(first.date), parents),
-      title: listedText(people.map(({ name }) => name)),
-      warnings: ids.some((id) => isWeakLink(id)) ? [kin.weakSiblings] : [],
+      text: kin.bornTogether(dayText(date), parents, twinsWord(ids)),
+      title: listedText(ids.map((twin) => personOf(twin).name)),
+      warnings: ids.some((twin) => isWeakLink(twin)) ? [kin.weakSiblings] : [],
     };
     return [cardOf(card)];
   });

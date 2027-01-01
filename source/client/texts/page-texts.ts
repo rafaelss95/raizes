@@ -135,6 +135,7 @@ export const pageCopy = {
   legendSolidLine: 'Confirmado',
   legendSource: 'Fonte',
   legendSourceNote: 'pela cor do ponto',
+  legendTwins: 'Gêmeos, linhas em V',
   legendUnmarried: 'Sem casamento registrado',
   linesView: 'Linhas',
   mapBack: 'Voltar',

@@ -19,6 +19,7 @@ import {
   siblingsWithoutParents,
 } from '#source/client/family/relatives';
 import { detailsOutsideMarriages } from '#source/client/family/told-marriages';
+import { twinIds, twinWord } from '#source/client/family/twins';
 import { escapedHtml } from '#source/client/page/dom';
 import { chipsHtml } from '#source/client/panel/chips';
 import { confidenceLines, notesOutsideParentage } from '#source/client/panel/confidence-lines';
@@ -30,8 +31,9 @@ import { placesHtml } from '#source/client/panel/place-lines';
 import { sourceHtml } from '#source/client/panel/source-links';
 import { toConfirmLines } from '#source/client/panel/to-confirm';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
-import { listedText } from '#source/client/texts/joined-text';
+import { capitalized, listedText } from '#source/client/texts/joined-text';
 import { panelCopy } from '#source/client/texts/panel-texts';
+import { twinTexts } from '#source/client/texts/twin-texts';
 
 const COUNT_PATTERN = /^\d+ /u;
 const DISAGREEMENTS_PLACE = '<div data-element="disagreements" hidden></div>';
@@ -54,6 +56,7 @@ export function personDetailsHtml(person: Person): string {
       detailLineHtml(panelCopy.marriage, escapedHtml(text)),
     ),
     relativeLine(children, panelCopy.sonWords, panelCopy.daughterWords),
+    twinLine(person),
     siblingLine(person),
     godchildLines(person),
     htmlLines(
@@ -155,6 +158,13 @@ function siblingLine(person: Person): ReadonlyArray<string> {
         lines,
         detailLineHtml('', `<div class="partnership-note">${escapedHtml(words)}</div>`),
       ].flat();
+}
+
+function twinLine({ id }: Person): ReadonlyArray<string> {
+  const word = twinWord(id);
+  return word == null
+    ? []
+    : [detailLineHtml(capitalized(twinTexts.twinOf(word)), chipsHtml(twinIds(id)))];
 }
 
 function htmlLines(label: string, htmls: ReadonlyArray<string>): ReadonlyArray<string> {
