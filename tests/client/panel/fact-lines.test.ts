@@ -4,7 +4,7 @@ import { personOf, setFamily } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { factLines, isToldInFact } from '#source/client/panel/fact-lines';
 import { panelCopy } from '#source/client/texts/panel-texts';
-import { placeCopy } from '#source/client/texts/place-texts';
+import { inStateText } from '#source/client/texts/state-texts';
 import { sampleFamily } from '#tests/support/sample-family';
 import { sampleDocument } from '#tests/support/scene-family';
 import { twinFamily } from '#tests/support/twin-family';
@@ -63,11 +63,13 @@ test('writes each fact with its place once, after the date', () => {
 test('names a birthplace apart from a known birth date', () => {
   const places = [{ fact: LifeFact.BIRTH, label: panelCopy.birthplace, place: 'Bahia, Brasil' }];
   expect(linesOf({ birth: 'Natural da Bahia (livro 1)', places })).toStrictEqual([
-    `${panelCopy.birthplace}|Bahia`,
+    `${panelCopy.birthplace}|Na Bahia (cidade não identificada)`,
   ]);
-  expect(linesOf({ places })).toStrictEqual([`${panelCopy.birthplace}|Bahia`]);
+  expect(linesOf({ places })).toStrictEqual([
+    `${panelCopy.birthplace}|Na Bahia (cidade não identificada)`,
+  ]);
   expect(linesOf({ birth: 'Natural da Bahia, nascida em 1896', places })).toStrictEqual([
-    `${panelCopy.birth}|Nascida em 1896, ${placeCopy.state}: Bahia`,
+    `${panelCopy.birth}|Nascida em 1896, na Bahia (cidade não identificada)`,
   ]);
 });
 
@@ -110,6 +112,21 @@ test('names the document that first names who has no date, even with an empty de
 test('tells that the birthplace comes from the twin', () => {
   setFamily(twinFamily());
   const [birth] = linesOf({ birth: '02/03/2001' });
-  expect(birth).toContain('Estado: Paraíba');
+  expect(birth).toContain(inStateText('Paraíba'));
   expect(birth).toContain('como o irmão gêmeo');
+});
+
+test('tells where a fact without a document comes from', () => {
+  const lines = linesOf({
+    birth: '02/03/1900 (informado por Ana)',
+    death: '1980, Bosque/SP',
+    deathProof: Proof.BOOK,
+    marriage: '04/05/1925 (certidão)',
+    marriageProof: Proof.CERTIFICATE,
+  });
+  expect(lines).toStrictEqual([
+    `${panelCopy.birth}|02/03/1900 (informado pela família)`,
+    `${panelCopy.marriage}|04/05/1925`,
+    `${panelCopy.death}|1980, Bosque/SP (segundo livro de genealogia)`,
+  ]);
 });

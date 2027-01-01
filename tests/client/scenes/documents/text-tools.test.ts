@@ -45,6 +45,8 @@ afterEach(async () => {
   pressKey('Escape');
   await passTime(500);
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 function pressTool(attribute: string, part: TextPart): void {
@@ -208,6 +210,29 @@ test('tells that the device has no voice until one arrives', async () => {
   expect(pageElement('voice-notice').textContent).toBe('');
   pressListen();
   expect(speech.texts).toHaveLength(1);
+});
+
+test('shows the steps for a silent iPhone after a touch, until they are folded', async () => {
+  const speech = new FakeSpeech();
+  await openPage();
+  const help = pageElement('voice-help');
+  pressListen();
+  expect(help.hidden).toBe(true);
+  vi.stubGlobal('navigator', { maxTouchPoints: 5, vendor: 'Apple Computer, Inc.' });
+  pressListen();
+  expect(help.hidden).toBe(false);
+  expect(help.hasAttribute('open')).toBe(true);
+  const storeItem = vi.fn<(key: string, text: string) => void>();
+  vi.stubGlobal('localStorage', { removeItem: vi.fn<() => void>(), setItem: storeItem });
+  help.removeAttribute('open');
+  help.fire('toggle');
+  expect(storeItem).toHaveBeenCalledExactlyOnceWith(StorageKey.VOICE_HELP, 'closed');
+  speech.isAnswering = false;
+  pressListen();
+  await passTime(LONG_TIME);
+  expect(help.hasAttribute('open')).toBe(true);
+  help.fire('toggle');
+  expect(storeItem).toHaveBeenCalledOnce();
 });
 
 test('opens the correction of each text', async () => {

@@ -97,26 +97,23 @@
   padding: 0;
 }
 
+.to-confirm + .to-confirm-title {
+  padding-top: var(--space-8);
+}
+
 .to-confirm-item {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-6);
 }
 
-.to-confirm-kind {
-  color: var(--text-soft);
-}
-
-.to-confirm-kind::after {
-  content: ')';
-}
-
-.to-confirm-kind::before {
-  content: '(';
-}
-
 .to-confirm-reason {
   width: 100%;
+}
+
+.to-confirm-title {
+  color: var(--text-soft);
+  font-size: var(--font-size-12);
 }
 
 .weak-link-arc {

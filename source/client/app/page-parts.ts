@@ -13,11 +13,11 @@ const contextMenu: LazyPart = {
   },
   windowName: null,
 };
-const disagreements: LazyPart = {
-  actions: ['showDisagreements'],
+const doubts: LazyPart = {
+  actions: ['showDoubts'],
   load: async (): Promise<StartPart> => {
-    const { startDisagreementLines } = await import('#source/client/panel/disagreement-lines');
-    return startDisagreementLines;
+    const { startDoubtLines } = await import('#source/client/panel/doubt-lines');
+    return startDoubtLines;
   },
   windowName: null,
 };
@@ -363,7 +363,7 @@ const windowParts = [
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
   notifications,
-  disagreements,
+  doubts,
   glossaryWords,
   searchDocuments,
   contextMenu,

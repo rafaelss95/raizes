@@ -24,6 +24,27 @@ test('refuses a confirmed parent who is not a parent', () => {
   expect(problemsWith({ familyParent: 'mother' })).toStrictEqual([]);
 });
 
+test('refuses a stronger parent who is no parent or is not stronger', () => {
+  const problems = [
+    'Person 1 of the family data has a stronger parent who is no parent, or is not stronger',
+  ];
+  const parentageEvidence = Evidence.PAPERS;
+  const strongerParent = { evidence: Evidence.MATCH, id: 'mother' };
+  expect(problemsWith({ parentageEvidence, strongerParent })).toStrictEqual([]);
+  expect(
+    problemsWith({ parentageEvidence, strongerParent: { ...strongerParent, id: 'aunt' } }),
+  ).toStrictEqual(problems);
+  expect(
+    problemsWith({
+      parentageEvidence,
+      strongerParent: { ...strongerParent, evidence: Evidence.BOOK },
+    }),
+  ).toStrictEqual(problems);
+  expect(problemsWith({ parentageEvidence: Evidence.COPY, strongerParent })).toStrictEqual(
+    problems,
+  );
+});
+
 test('refuses a text that names a person or a document that does not exist', () => {
   expect(problemsWith({ sources: ['{person:nobody}'] })).toStrictEqual([
     'The family data names a person or a document that does not exist',

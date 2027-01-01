@@ -148,6 +148,10 @@ export function canSpeak(): boolean {
   return 'speechSynthesis' in globalThis && (isVoiceChosenBySystem() || deviceVoice() != null);
 }
 
+export function isVoiceChosenBySystem(): boolean {
+  return navigator.vendor === APPLE_VENDOR;
+}
+
 export function watchVoices(onChange: () => void): void {
   if ('speechSynthesis' in globalThis) {
     speechSynthesis.addEventListener?.('voiceschanged', onChange);
@@ -164,10 +168,6 @@ function deviceVoice(): SpeechSynthesisVoice | null {
     .filter(({ lang, localService }) => localService && PORTUGUESE_PATTERN.test(lang));
   const [first = null] = voices;
   return voices.find(({ lang }) => BRAZILIAN_PATTERN.test(lang)) ?? first;
-}
-
-function isVoiceChosenBySystem(): boolean {
-  return navigator.vendor === APPLE_VENDOR;
 }
 
 export type SpokenPhrase = { elements: ReadonlyArray<HTMLElement>; text: string };

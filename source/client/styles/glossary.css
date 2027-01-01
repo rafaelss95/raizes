@@ -150,10 +150,16 @@
 }
 
 .glossary-word {
+  background-image: radial-gradient(
+    circle,
+    var(--glossary-line, var(--text-faint)) 0.0625rem,
+    transparent 0.07813rem
+  );
+  background-position: 0 100%;
+  background-repeat: round no-repeat;
+  background-size: 0.25rem 0.1875rem;
   border-radius: var(--radius-4);
   cursor: help;
-  text-decoration: underline dotted var(--glossary-line, var(--text-faint)) 0.09375rem;
-  text-underline-offset: 0.1875rem;
 }
 
 .glossary-word:hover {

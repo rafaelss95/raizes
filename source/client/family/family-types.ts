@@ -15,6 +15,7 @@ export enum DiscoveryTopic {
 export enum Evidence {
   BOOK = 'book',
   COPY = 'copy',
+  MATCH = 'match',
   PAPERS = 'papers',
 }
 
@@ -299,6 +300,7 @@ export type Person = {
   siblingProof?: Proof;
   siblings?: ReadonlyArray<string>;
   sources?: ReadonlyArray<string>;
+  strongerParent?: StrongerParent;
 };
 
 export type PersonDetail = { fact?: LifeFact; label: string; text: string };
@@ -360,6 +362,8 @@ export type Search = {
 };
 
 export type SourcePage = { address: string; text: string };
+
+type StrongerParent = { evidence: Evidence; id: string };
 
 export type SummaryLink = TextPlace & WrittenText;
 

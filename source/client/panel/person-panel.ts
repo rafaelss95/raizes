@@ -60,7 +60,7 @@ export function renderPanel(): void {
     panel.hidden = false;
     meetPerson(person.id);
     showEditRight(person.id);
-    pageAction('showDisagreements')(person.id);
+    pageAction('showDoubts')(person.id);
     pageAction('markGlossary')([
       ...panel.querySelectorAll<HTMLElement>('.detail-value, .paper-source'),
     ]);

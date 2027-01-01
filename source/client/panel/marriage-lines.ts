@@ -1,9 +1,10 @@
 import type { Marriage } from '#source/client/family/marriages';
 import type { Fact } from '#source/client/panel/facts';
+import { Proof } from '#source/client/family/family-types';
 import { escapedHtml } from '#source/client/page/dom';
 import { chipsHtml } from '#source/client/panel/chips';
 import { detailLineHtml } from '#source/client/panel/detail-line';
-import { factOf } from '#source/client/panel/facts';
+import { factOf, factWithOrigin } from '#source/client/panel/facts';
 import { factPlaceHtml } from '#source/client/panel/place-lines';
 import { factSourceHtml } from '#source/client/panel/source-links';
 import { placedText } from '#source/client/panel/text-without-places';
@@ -40,15 +41,18 @@ function childrenHtml({ childIds, isChildless, otherChildren }: Marriage): strin
   return `${noteHtml(`${children}:`)}${chipsHtml(childIds)}${noteHtml(rest)}`;
 }
 
-function dateFact({ label, places, text }: Marriage): Fact {
+function dateFact({ label, places, proof, text }: Marriage): Fact {
   const names = places.map(({ place }) => place);
   const [place = null] = names;
   const isEmpty = text.length + names.length === 0;
-  return factOf(label, {
-    ...placedText(isEmpty ? panelCopy.unknownDate : text, place, names),
-    placeHtml: factPlaceHtml(places, panelCopy.marriage),
+  const told = panelCopy.isToldByFamily(text) ? Proof.FAMILY : null;
+  const placed = placedText(isEmpty ? panelCopy.unknownDate : text, place, names);
+  const fact = factOf(label, {
+    ...placed,
+    placeHtml: factPlaceHtml(places, panelCopy.marriage, placed.text),
     source: null,
   });
+  return factWithOrigin(fact, proof ?? told);
 }
 
 function documentsHtml({ documentIds }: Marriage): string {

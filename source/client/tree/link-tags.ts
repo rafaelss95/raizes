@@ -1,5 +1,6 @@
 import type { CanopyLayout } from '#source/client/tree/canopy-types';
-import { weakLevelBetween } from '#source/client/family/link-level';
+import { groupedBy } from '#source/client/family/grouped';
+import { weakestLevel, weakLevelBetween } from '#source/client/family/link-level';
 import { inRem } from '#source/client/page/text-scale';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { areaAttribute } from '#source/client/tree/world-area';
@@ -8,14 +9,15 @@ const PIXELS_ABOVE_CARD = 15;
 const PIXELS_ABOVE_BUD = 25;
 
 export function linkTagsHtml({ buds, limbs, placedPeople }: CanopyLayout): string {
-  const levels = new Map(
+  const limbLevels = groupedBy(
     limbs.flatMap(({ childId, parentId }) => {
       const level = weakLevelBetween(parentId, childId);
-      return level == null ? [] : [[childId, level] as const];
+      return level == null ? [] : [{ childId, level }];
     }),
+    ({ childId }) => childId,
   );
   const tags = placedPeople.flatMap(({ id, x, y }) => {
-    const level = levels.get(id);
+    const level = weakestLevel((limbLevels.get(id) ?? []).map((limb) => limb.level));
     if (level == null) {
       return [];
     }

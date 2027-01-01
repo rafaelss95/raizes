@@ -2,11 +2,11 @@ import { expect, test } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
+import { plainHtml } from '#source/client/page/plain-html';
 import { toConfirmLines, toConfirmOf } from '#source/client/panel/to-confirm';
 import { GapStatus, toConfirmTexts } from '#source/client/texts/to-confirm-texts';
 import { familyWith } from '#tests/support/linked-family';
 
-const ITEM_COUNT = 3;
 const REASON = 'O papel pode ser de outra pessoa.';
 
 function textsOf(id: string, changes: Partial<Person>): ReadonlyArray<string> {
@@ -82,9 +82,11 @@ test('names a probable date without a place, and a place outside the facts', () 
   expect(textsOf('grandfather', { deathProof: Proof.PROBABLE })).toContain('likely: Óbito');
 });
 
-test('writes each item in its own row, with what it lacks', () => {
+test('groups the items by what each one lacks', () => {
+  const { groups } = toConfirmTexts;
   setFamily(familyWith({}));
-  const html = toConfirmLines(personOf('grandfather')).join('');
-  expect(html.match(/to-confirm-item/gu)).toHaveLength(ITEM_COUNT);
-  expect(html).toContain(`>${toConfirmTexts.kinds[GapStatus.MISSING]}</span>`);
+  const text = plainHtml(toConfirmLines(personOf('grandfather')).join(''));
+  const missing = `${groups[GapStatus.MISSING]} Data do casamento`;
+  const unproven = `${groups[GapStatus.UNPROVEN]} Nascimento Óbito`;
+  expect(text).toBe(`${toConfirmTexts.heading} ${missing} ${unproven}`);
 });

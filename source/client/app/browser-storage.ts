@@ -13,6 +13,7 @@ export enum StorageKey {
   TOUR = 'raizes-tour',
   VIEW = 'raizes-view',
   VIEWER = 'raizes-viewer',
+  VOICE_HELP = 'raizes-voice-help',
 }
 
 export function storedText(key: string): string | null {

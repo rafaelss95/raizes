@@ -4,14 +4,17 @@ import { viewState } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { clearestPair, disagreementsOf } from '#source/client/family/disagreements';
 import { isLockedDocument } from '#source/client/family/document-access';
+import { personOf } from '#source/client/family/family-store';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
 import { rowsHtml } from '#source/client/panel/chips';
 import { detailLineHtml } from '#source/client/panel/detail-line';
+import { isClosedToGuest } from '#source/client/panel/person-details';
+import { toConfirmLines } from '#source/client/panel/to-confirm';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import { disagreementTexts } from '#source/client/texts/disagreements-texts';
 
-export function startDisagreementLines(): void {
-  registerPageActions({ showDisagreements });
+export function startDoubtLines(): void {
+  registerPageActions({ showDoubts });
 }
 
 function disagreementsHtml(id: string): string {
@@ -39,10 +42,15 @@ function chipHtml(disagreement: Disagreement): ReadonlyArray<string> {
   ];
 }
 
-function showDisagreements(id: string): void {
+function showDoubts(id: string): void {
   if (viewState.selectedId === id) {
-    const place = elementOf('disagreements', HTMLElement);
-    place.innerHTML = disagreementsHtml(id);
+    const place = elementOf('doubts', HTMLElement);
+    place.innerHTML = [toConfirmHtml(id), disagreementsHtml(id)].join('');
     place.hidden = place.innerHTML.length === 0;
   }
+}
+
+function toConfirmHtml(id: string): string {
+  const person = personOf(id);
+  return isClosedToGuest(person) ? '' : toConfirmLines(person).join('');
 }

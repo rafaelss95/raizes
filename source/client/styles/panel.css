@@ -140,17 +140,21 @@
   font-weight: 600;
 }
 
-.fact-place {
-  --place-display: inline;
+.fact-origin {
+  color: var(--text-soft);
 }
 
-.fact-place .place-name::after {
-  content: '\a0';
+.fact-place {
+  --place-display: inline;
 }
 
 .fact-place .place-pin {
   display: inline-block;
   vertical-align: text-bottom;
+}
+
+.fact-place .place-text::before {
+  content: '\a0';
 }
 
 .godparents {
@@ -380,13 +384,11 @@
   justify-self: start;
   line-height: var(--line-height-1-45);
   position: relative;
-  text-decoration: var(--place-line, none);
-  text-decoration-color: var(--accent);
-  text-underline-offset: 0.1875rem;
+  text-decoration: none;
 
   @media (prefers-reduced-motion: no-preference) {
     transition: transform var(--duration-180) ease;
-  }
+}
 }
 
 .place .kind,
@@ -404,6 +406,13 @@
   gap: var(--space-14);
   list-style: none;
   padding: 0 0 0 var(--space-12);
+}
+
+.place-name {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: var(--place-line, 0.0625rem);
+  text-underline-offset: 0.1875rem;
 }
 
 .place-pin {
@@ -432,7 +441,7 @@
 
 .place:hover {
   @media (hover: hover) {
-    --place-line: underline;
+    --place-line: 0.125rem;
   }
 }
 

@@ -40,6 +40,14 @@ test('tells the level of each parent and offers the explanation', () => {
   expect(linesOf('father')).not.toContain('data-levels');
 });
 
+test('tells apart a very probable mother from a probable father', () => {
+  const strongerParent = { evidence: Evidence.MATCH, id: 'mother' };
+  const parents = { ...probable, parentageEvidence: Evidence.PAPERS, strongerParent };
+  setFamily(familyWith({ child: parents, father: proven }));
+  expect(linesOf('child')).toContain('>Pai: provável</b>');
+  expect(linesOf('child')).toContain('>Mãe: muito provável</b>');
+});
+
 test('keeps the note of someone without a level', () => {
   setFamily(familyWith({ grandfather: { notes: [PARENTS_NOTE] } }));
   expect(notesOutsideParentage(personOf('grandfather'))).toStrictEqual([PARENTS_NOTE]);
