@@ -616,7 +616,7 @@ Someone who is an ancestor by more than one line has one number for each line. `
 
 ## Natural children
 
-A diamond at the top of the card, where the line of the parents arrives, marks a child of parents who were not married. It is filled when every paper that speaks of it agrees, and hollow when the papers disagree, and then the sheet shows what each one says. It comes only from `filiation` in the records, never from a missing marriage, and only for someone who has died. A guest sees it only when both parents have died too.
+A diamond at the top of the card, where the line of the parents arrives, marks a child of parents who were not married. It is filled when every paper that speaks of it agrees, and hollow when the papers disagree, and then the sheet shows what each one says. It comes only from `filiation` in the records, never from a missing marriage, and only for someone who has died. A guest sees it only when both parents have died too. The list of descendants says it in words.
 
 There is no sign for adoption, because no record in the tree tells one.
 

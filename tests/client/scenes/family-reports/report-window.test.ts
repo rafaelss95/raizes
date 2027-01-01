@@ -1,14 +1,16 @@
 import type { MockInstance } from 'vitest';
 import { expect, test, vi } from 'vitest';
 import { pageAction } from '#source/client/app/page-actions';
+import { Filiation } from '#source/client/family/document-record';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
 import { exportReportTexts } from '#source/client/texts/export-window-texts';
 import { familySheetTexts, reportTexts } from '#source/client/texts/family-reports-texts';
+import { filiationTexts } from '#source/client/texts/filiation-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf, controlsLike, press } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { pageTexts } from '#tests/client/scenes/fakes/pdf-pages';
-import { sceneFamily } from '#tests/support/scene-family';
+import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
 
 const HISTORY_IN_MILLISECONDS = 100;
 const guestFamily = { ...sceneFamily, isGuest: true };
@@ -53,6 +55,14 @@ test('shows the descendants and writes the same people in the PDF', async () => 
     expect(text).toContain(expected);
   }
   expect(controlOf('report-save')).toHaveProperty('download', 'Descendentes de Gil Lago Filho.pdf');
+});
+
+test('tells in the list when the parents were not married', async () => {
+  const filiations = [{ paper: 'batismo de 1930', told: Filiation.NATURAL }];
+  openWholePage({ family: familyWithPerson('father', { filiations, isDeceased: true }) });
+  pageAction('openReport')('descendants,grandfather');
+  await vi.dynamicImportSettled();
+  expect(controlOf('report-body').textContent).toContain(filiationTexts.reported.natural);
 });
 
 test('opens the sheet of a family and goes back', async () => {
