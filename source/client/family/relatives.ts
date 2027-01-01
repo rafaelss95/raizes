@@ -62,6 +62,10 @@ export function areFormerSpouses(first: string, second: string): boolean {
   return hasRelationship(first, second, RelationshipKind.FORMER_SPOUSE);
 }
 
+export function areSpouses(first: string, second: string): boolean {
+  return hasRelationship(first, second, RelationshipKind.SPOUSE);
+}
+
 export function byGender<T>(id: string, words: ByGender<T>): T {
   return wordOfSex(findPerson(id)?.sex, words);
 }

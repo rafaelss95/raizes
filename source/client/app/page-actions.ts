@@ -54,6 +54,7 @@ export type PageActions = {
   openExport: (screen?: string) => void;
   openFailures: () => void;
   openGlossary: (wordId?: string) => void;
+  openGodparent: (name: string, childId: string) => void;
   openHistory: () => void;
   openHypothesisReview: (id: string, questionId?: string | null) => void;
   openJourney: () => void;

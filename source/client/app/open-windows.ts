@@ -17,6 +17,7 @@ export enum WindowName {
   FAILURES = 'failures',
   FILTERS = 'filters',
   GLOSSARY = 'glossary',
+  GODPARENT = 'godparent',
   HISTORY = 'history',
   HYPOTHESIS = 'hypothesis',
   JOURNEY = 'journey',

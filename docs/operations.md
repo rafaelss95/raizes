@@ -476,9 +476,15 @@ A guest gets the text of a source, but no link to a document or an address that 
 
 ## Godparents
 
-`godparents` of a person lists their godparents, and `godchildren` lists only the godchildren who are not in the tree: the page finds the others from their `godparents`. Each one has a `personId`, for someone of the tree, or a `name`. It may have a `note` and `isProbable`. Use `personId` only when the record leaves no doubt about who the person is.
+`godparents` of a person lists their godparents, and `godchildren` lists only the godchildren who are not in the tree: the page finds the others from their `godparents`. Each one has a `personId`, for someone of the tree, or a `name`. It may have `isProbable`, `note`, and `spouse`, which is the name of who they were married to when the record says so. Use `personId` only when the record leaves no doubt about who the person is.
 
 The person sheet, the edit form, the book, and the GEDCOM file show them. The GEDCOM file writes `ASSO` with `RELA Godparent` for someone of the tree and a note for the others. A guest gets no godparent who is alive.
+
+Two godparents of the same baptism who are married to each other stay together, with one line under both names. The page finds it in `spouse` of either one, or in the relationships of the tree. When the spouse is not a godparent of that baptism, the line names the spouse. Never write this in `note`.
+
+A godparent of the tree opens their own sheet. The name of anyone else opens the window `?godparent`, with every baptism where the same name appears, the godchildren, and the documents. The window says that the same name does not prove that it is the same person. When a paper proves it and the person is a relative, use `personId`.
+
+The page finds them in `godparents` of each person and in the records of the documents, so nothing is written by hand. The value is the name without accents, particles, and old spellings, as in `?godparent=rui-sousa`. A name with one word, or that nobody could read whole, gets the baptism in the value too and never meets another one.
 
 ## Icons beside text
 
@@ -520,7 +526,7 @@ When the family confirms only one of two parents, `familyParent` has the id of t
 
 Siblings without parents in the file may have `siblingProof`. When it is probable, the link between them is dashed, and a note that starts with `O parentesco com` tells why. The build refuses it without that note.
 
-The sheet also lists what is still to confirm about a person, in short groups: what nobody knows yet, what has no document, and what is only probable. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt.
+The sheet also lists what is still to confirm about a person, one in each row, with its state at the right: nobody knows it yet, it has no document, or it is only probable. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt.
 
 The sheet opens with one line, `Parentesco`: the kinship with the visitor, the level of the whole way, and the probable links on it, two in sight and the others behind `Ver mais`. That way follows the fewest links without proof, and then the firmest ones. A line of its own and a small label mark every link without proof.
 

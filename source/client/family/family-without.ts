@@ -100,12 +100,13 @@ function godparentWithout(
   goneIds: ReadonlySet<string>,
   names: ReadonlyMap<string, string>,
 ): Godparent {
-  const { isProbable, note, personId } = godparent;
+  const { isProbable, note, personId, spouse } = godparent;
   return personId != null && goneIds.has(personId)
     ? {
         name: names.get(personId) ?? '',
         ...(isProbable != null && { isProbable }),
         ...(note != null && { note }),
+        ...(spouse != null && { spouse }),
       }
     : godparent;
 }

@@ -192,7 +192,7 @@ export type FamilyUpdate = {
 
 export type Godparent = GodparentDetails & (GodparentInTree | GodparentOutsideTree);
 
-type GodparentDetails = { isProbable?: boolean; note?: string };
+type GodparentDetails = { isProbable?: boolean; note?: string; spouse?: string };
 
 type GodparentInTree = { name?: never; personId: string };
 

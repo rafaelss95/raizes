@@ -38,7 +38,7 @@ test('reads the godparents, and leaves out one without a name', () => {
   const [edit] = edited;
   const godparents = [
     { isProbable: true, note: 'Uncle', personId: 'aunt' },
-    { name: 'Rui' },
+    { name: 'Rui', spouse: 'Ana' },
     { note: 'Nobody' },
   ];
   const change = { kind: 'edit', people: [{ ...edit, values: { facts: {}, godparents } }] };

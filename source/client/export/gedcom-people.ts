@@ -19,6 +19,7 @@ import {
 import { isProfile } from '#source/client/export/gedcom-sources';
 import { personOf } from '#source/client/family/family-store';
 import { LifeFact, Sex } from '#source/client/family/family-types';
+import { godparentWithSpouse } from '#source/client/family/godparent-groups';
 import { LinkLevel, parentageLevel } from '#source/client/family/link-level';
 import { splitName } from '#source/client/family/names';
 import { siblingsWithoutParents } from '#source/client/family/relatives';
@@ -82,7 +83,7 @@ function godparentNodes(
     if (recordId == null) {
       return [];
     }
-    const remark = godparentRemark(godparent);
+    const remark = godparentRemark(godparentWithSpouse(godparent, godparents));
     const children = [
       gedcomNode('RELA', 'Godparent'),
       remark.length === 0 ? [] : gedcomText('NOTE', remark),
@@ -93,7 +94,10 @@ function godparentNodes(
 
 function outsiderTexts({ godchildren = [], godparents = [] }: Person): ReadonlyArray<string> {
   return [
-    outsiderText(godparentTexts.godparents, godparents),
+    outsiderText(
+      godparentTexts.godparents,
+      godparents.map((godparent) => godparentWithSpouse(godparent, godparents)),
+    ),
     outsiderText(godparentTexts.godchildren, godchildren),
   ].flat();
 }

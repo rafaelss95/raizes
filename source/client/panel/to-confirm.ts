@@ -12,7 +12,6 @@ import { capitalized, listedText } from '#source/client/texts/joined-text';
 import { GapStatus, toConfirmTexts } from '#source/client/texts/to-confirm-texts';
 
 const dateFacts = [LifeFact.BIRTH, LifeFact.MARRIAGE, LifeFact.DEATH] as const;
-const gapGroups = [GapStatus.MISSING, GapStatus.UNPROVEN, GapStatus.LIKELY] as const;
 const factByGap: ReadonlyMap<GapKind, DateFact> = new Map([
   [GapKind.BIRTH, LifeFact.BIRTH],
   [GapKind.DEATH, LifeFact.DEATH],
@@ -20,9 +19,9 @@ const factByGap: ReadonlyMap<GapKind, DateFact> = new Map([
 ] as const);
 
 export function toConfirmLines(person: Person): ReadonlyArray<string> {
-  const items = toConfirmOf(person);
-  const groups = gapGroups.map((kind) => groupHtml(kind, items)).join('');
-  return items.length === 0 ? [] : [detailLineHtml(toConfirmTexts.heading, groups)];
+  const rows = toConfirmOf(person).map((item) => itemHtml(item));
+  const list = `<ul class="to-confirm">${rows.join('')}</ul>`;
+  return rows.length === 0 ? [] : [detailLineHtml(toConfirmTexts.heading, list)];
 }
 
 function dateGaps(person: Person): ReadonlyArray<DateGap> {
@@ -43,12 +42,6 @@ function isExpected(person: Person, fact: DateFact, isUnproven: boolean): boolea
         ({ kind, partnerId }) => partnerId != null && kind !== RelationshipKind.COMPANION,
       );
   }
-}
-
-function groupHtml(kind: GapStatus, items: ReadonlyArray<ItemToConfirm>): string {
-  const rows = items.flatMap((item) => (item.kind === kind ? [itemHtml(item)] : []));
-  const title = `<p class="to-confirm-title">${toConfirmTexts.groups[kind]}</p>`;
-  return rows.length === 0 ? '' : `${title}<ul class="to-confirm">${rows.join('')}</ul>`;
 }
 
 function hasMarriedName(person: Person): boolean {
@@ -74,10 +67,10 @@ function isUnlikeParents({ father, mother }: Person, surname: string): boolean {
   );
 }
 
-function itemHtml({ name, reason }: ItemToConfirm): string {
+function itemHtml({ kind, name, reason }: ItemToConfirm): string {
   const note =
     reason == null ? '' : `<span class="to-confirm-reason">${escapedHtml(reason)}</span>`;
-  return `<li class="to-confirm-item"><span>${escapedHtml(name)}</span>${note}</li>`;
+  return `<li class="to-confirm-item"><span>${escapedHtml(name)}</span> <span class="to-confirm-status">${toConfirmTexts.statuses[kind]}</span>${note}</li>`;
 }
 
 function itemOf(kind: GapStatus, name: string, reason: string | null = null): ItemToConfirm {

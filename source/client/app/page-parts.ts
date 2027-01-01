@@ -168,6 +168,14 @@ const windowParts = [
     windowName: WindowName.STORIES,
   },
   {
+    actions: ['openGodparent'],
+    load: async (): Promise<StartPart> => {
+      const { startGodparent } = await import('#source/client/godparents/godparent-window');
+      return startGodparent;
+    },
+    windowName: WindowName.GODPARENT,
+  },
+  {
     actions: ['openProgress'],
     load: async (): Promise<StartPart> => {
       const { startProgress } = await import('#source/client/progress/progress-window');
