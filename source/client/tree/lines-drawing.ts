@@ -4,7 +4,7 @@ import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { parentIds } from '#source/client/family/relatives';
 import { avatarCenterY, isMiniLevel } from '#source/client/tree/canopy-measures';
 import { ItemKind, PersonRole } from '#source/client/tree/canopy-types';
-import { coupleOf } from '#source/client/tree/couples';
+import { coupleOf, isAnyoneBetween } from '#source/client/tree/couples';
 import { lineInks } from '#source/client/tree/tree-ink';
 
 export function linesDrawingHtml(layout: CanopyLayout): string {
@@ -32,18 +32,6 @@ export function linesDrawingHtml(layout: CanopyLayout): string {
   return [boxes, toParents, toOthers, unions].flat().join('');
 }
 
-function isBetween(
-  { boxes, placedPeople }: CanopyLayout,
-  [first, second]: readonly [Avatar, Avatar],
-): boolean {
-  const y = avatarCenterY(first);
-  return [placedPeople, boxes].flat().some((item) => {
-    const isInBand = item.y < y + 60 && item.y + item.height > y;
-    const isInside = item.x > first.x && item.x < second.x;
-    return item !== first && item !== second && isInBand && isInside;
-  });
-}
-
 function parentLinesHtml(
   child: PlacedPerson,
   layout: CanopyLayout,
@@ -69,7 +57,7 @@ function parentLinesHtml(
   const middle = (first.x + second.x) / 2;
   const corner = `V ${child.y - 40} H ${x} V ${top}`;
   const end = Math.abs(middle - x) < 1 ? `V ${top}` : corner;
-  const isBlocked = first.level !== second.level || isBetween(layout, [first, second]);
+  const isBlocked = first.level !== second.level || isAnyoneBetween(layout, [first, second]);
   return [first, second]
     .map((parent) => {
       const direction = parent === first ? 1 : -1;
@@ -116,8 +104,7 @@ function unionHtml(
     return null;
   }
   const { first, second } = couple;
-  const dashes = union.isPartnership ? ' stroke-dasharray="3 4"' : '';
-  return `<path data-spouse="${Math.abs(first.level)}" d="M ${first.x + radiusOf(first)} ${avatarCenterY(first)} H ${second.x - radiusOf(second)}" stroke="${color}" stroke-width="2"${dashes}/>`;
+  return `<path data-spouse="${Math.abs(first.level)}" d="M ${first.x + radiusOf(first)} ${avatarCenterY(first)} H ${second.x - radiusOf(second)}" stroke="${color}" stroke-width="2"/>`;
 }
 
 type Avatar = PlacedPerson | Vacancy;

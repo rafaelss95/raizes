@@ -49,6 +49,7 @@ export const viewCopy = {
   fanHint: 'Toque num nome para ver a pessoa ou numa família para filtrar.',
   father: 'Pai',
   generations: 'Gerações',
+  hadChildrenWith: (name: string): string => `teve filhos com ${name}`,
   isOwnerOf: (name: string): string => `${name} é `,
   joined,
   married,

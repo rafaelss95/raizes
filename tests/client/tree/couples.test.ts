@@ -3,23 +3,35 @@ import type { Point } from '#source/client/motion/curves';
 import type { CanopyLayout, PlacedPerson } from '#source/client/tree/canopy-types';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
+import { nameWithSurname } from '#source/client/family/names';
+import { UnionKind } from '#source/client/family/union-kind';
+import { treeCopy } from '#source/client/texts/tree-texts';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
 import { itemGaps } from '#source/client/tree/canopy-measures';
 import { chosenBuds } from '#source/client/tree/canopy-store';
-import { coupleFramesHtml, unionMarks, unionMarksHtml } from '#source/client/tree/couples';
+import {
+  coupleFramesHtml,
+  unionLinesHtml,
+  unionMarks,
+  unionMarksHtml,
+} from '#source/client/tree/couples';
 import { familyWith } from '#tests/support/linked-family';
-import { spouseOf } from '#tests/support/relationships';
+import { formerSpouseOf, spouseOf } from '#tests/support/relationships';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const branches = ['lago', 'bosque'];
 const FRAME_PATTERN = /class="couple-frame"/gu;
 
 function markOf(layout: CanopyLayout, key: string): Point {
-  const mark = unionMarks(layout).find((other) => other.key === key);
+  const mark = unionMarks(layout).find(({ firstId, secondId }) => `${firstId}+${secondId}` === key);
   if (mark == null) {
     throw new TypeError('The couple has no rings.');
   }
   return mark;
+}
+
+function kindOf(layout: CanopyLayout, key: string): UnionKind | undefined {
+  return unionMarks(layout).find(({ firstId, secondId }) => `${firstId}+${secondId}` === key)?.kind;
 }
 
 function placedIn({ placedPeople }: CanopyLayout, id: string): PlacedPerson {
@@ -49,7 +61,7 @@ test('puts the rings between the two of a couple, and one frame around them', ()
   const middle = (placedIn(layout, 'aunt').x + placedIn(layout, 'companion').x) / 2;
   expect(markOf(layout, 'aunt+companion').x).toBe(middle);
   expect(coupleFramesHtml(layout).match(FRAME_PATTERN)).toHaveLength(1);
-  expect(unionMarksHtml(layout)).toContain('data-union="aunt+companion"');
+  expect(unionMarksHtml(layout)).toContain('data-union="aunt+companion+0"');
 });
 
 test('holds someone with two partners in a single frame, with a pair of rings for each', () => {
@@ -62,34 +74,59 @@ test('holds someone with two partners in a single frame, with a pair of rings fo
     }),
   );
   const layout = canopyLayout('aunt', Reach.DIRECT, branches);
-  expect(unionMarks(layout).map(({ key }) => key)).toStrictEqual([
-    'aunt+companion',
-    'aunt+stepmother',
-  ]);
+  expect(unionMarks(layout).map(({ firstId, secondId }) => `${firstId}+${secondId}`)).toStrictEqual(
+    ['aunt+companion', 'aunt+stepmother'],
+  );
   expect(coupleFramesHtml(layout).match(FRAME_PATTERN)).toHaveLength(1);
 });
 
-test('marks the parents of the same person even without a relationship in the file', () => {
-  setFamily(familyWith({ grandfather: { relationships: [] }, grandmother: { relationships: [] } }));
-  const layout = canopyLayout('father', Reach.DIRECT, branches);
-  expect(unionMarks(layout).map(({ key }) => key)).toContain('grandfather+grandmother');
+test('puts the parents of someone side by side even without a relationship in the file', () => {
+  setFamily(
+    familyWith({
+      father: { relationships: [formerSpouseOf('mother')] },
+      stepmother: { relationships: [] },
+    }),
+  );
+  const layout = canopyLayout('child', Reach.COMPLETE, branches);
+  expect(placedIn(layout, 'stepmother').y).toBe(placedIn(layout, 'father').y);
+  expect(kindOf(layout, 'father+stepmother')).toBe(UnionKind.UNMARRIED);
 });
 
-test('puts the rings above the child when the parents stand apart', () => {
+test('tells the married, the separated, and those without a marriage in the file', () => {
+  const layout = canopyLayout('child', Reach.COMPLETE, branches);
+  expect(kindOf(layout, 'grandfather+grandmother')).toBe(UnionKind.MARRIED);
+  expect(kindOf(layout, 'father+mother')).toBe(UnionKind.SEPARATED);
+  expect(kindOf(layout, 'aunt+companion')).toBe(UnionKind.UNMARRIED);
+  const html = unionMarksHtml(layout);
+  expect(html).toContain(
+    treeCopy.unionLabels[UnionKind.SEPARATED](nameWithSurname('father'), nameWithSurname('mother')),
+  );
+});
+
+test('keeps the sign at the height of the parents when they stand apart', () => {
   setFamily(
     familyWith({
       aunt: { siblings: [] },
       mother: { father: 'companion', mother: 'aunt', siblings: [] },
     }),
   );
-  const layout = canopyLayout('child', Reach.COMPLETE, branches);
-  const child = placedIn(layout, 'child');
+  const layout = canopyLayout('child', Reach.DIRECT, branches);
   const father = placedIn(layout, 'father');
   const mother = placedIn(layout, 'mother');
   expect(mother.x - father.x).toBeGreaterThan(father.width + itemGaps.card);
   const mark = markOf(layout, 'father+mother');
-  expect(mark.x).toBe(child.x);
-  expect(mark.y).toBeLessThan(child.y);
+  expect(mark.x).toBe((father.x + mother.x) / 2);
+  expect(mark.y).toBeLessThan(father.y + father.height / 2);
+  expect(unionLinesHtml(layout)).toContain('class="union-line"');
+});
+
+test('puts a sign below each parent when someone stands between them', () => {
+  const layout = canopyLayout('child', Reach.COMPLETE, branches);
+  const father = placedIn(layout, 'father');
+  const between = { ...placedIn(layout, 'mother'), id: 'aunt' };
+  const mother = { ...placedIn(layout, 'aunt'), id: 'mother' };
+  const marks = unionMarks({ ...layout, placedPeople: [father, between, mother] });
+  expect(marks.map((mark) => mark.x)).toStrictEqual([father.x, mother.x]);
 });
 
 test('brings the children of a couple down from the rings', () => {

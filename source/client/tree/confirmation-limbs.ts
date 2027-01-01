@@ -5,8 +5,8 @@ import {
 import {
   ancestorDepths,
   childIds,
+  coupleIds,
   parentIds,
-  partnerIds,
   siblingsWithoutParents,
 } from '#source/client/family/relatives';
 import { LimbKind } from '#source/client/tree/canopy-types';
@@ -34,7 +34,7 @@ function areSomeBelow(ids: ReadonlyArray<string>): boolean {
     if (isInConfirmation(id)) {
       return true;
     }
-    for (const relative of [childIds(id), partnerIds(id)].flat()) {
+    for (const relative of [childIds(id), coupleIds(id)].flat()) {
       reached.add(relative);
     }
   }
