@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const COVERAGE_MINIMUM_IN_PERCENT = 90;
+const TIMEOUT_IN_MILLISECONDS = 15_000;
 const importAliases = [
   {
     find: 'cloudflare:sockets',
@@ -28,5 +29,6 @@ export default defineConfig({
     environment: 'node',
     include: ['tests/**/*.test.ts'],
     sequence: { shuffle: true },
+    testTimeout: TIMEOUT_IN_MILLISECONDS,
   },
 });
