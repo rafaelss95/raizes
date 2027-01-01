@@ -291,10 +291,6 @@
   width: 100%;
 }
 
-.sheet-foot .book-again:not([hidden]) ~ .button.primary {
-  grid-column: auto;
-}
-
 .suggestion-box .book-choice {
   align-items: center;
   border-bottom: 0.0625rem solid var(--border-soft);

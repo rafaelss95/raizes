@@ -6,6 +6,7 @@ import { currentProfile } from '#source/client/access/access-role';
 import { pageAction } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { dayKey } from '#source/client/controls/menu';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import { elementOf } from '#source/client/page/dom';
 import { questionsMessageHtml } from '#source/client/questions/questions-markup';
 import { requestZip } from '#source/client/questions/request-files';
@@ -37,13 +38,13 @@ export async function showRequest(isShown: () => boolean): Promise<void> {
   state.round += 1;
   const { round } = state;
   const isCurrent = (): boolean => round === state.round && isShown();
-  bodyElement().innerHTML = questionsMessageHtml(questionsTexts.loading, false);
+  bodyElement().innerHTML = waitingHtml(questionsTexts.loading);
   footElement().replaceChildren();
   const { failure, log } = await loadResearchLog();
   if (!isCurrent()) {
     return;
   } else if (failure != null) {
-    bodyElement().innerHTML = questionsMessageHtml(failure, true);
+    bodyElement().innerHTML = questionsMessageHtml(failure);
     return;
   }
   await showPlan(log, isCurrent);
@@ -87,7 +88,7 @@ async function showPlan(log: ResearchLog, isCurrent: () => boolean): Promise<voi
   if (!isCurrent()) {
     return;
   } else if (file == null) {
-    footElement().innerHTML = questionsMessageHtml(requestTexts.failure, true);
+    footElement().innerHTML = questionsMessageHtml(requestTexts.failure);
     return;
   }
   footElement().innerHTML = requestFootHtml(file);

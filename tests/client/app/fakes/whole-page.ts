@@ -60,7 +60,7 @@ export function openWholePage({
   const history = showAddress(search, hostname);
   const copyText = vi.fn<CopyText>(() => Promise.resolve());
   const request = vi.fn<typeof fetch>(() =>
-    Promise.resolve(Response.json({ readIds: ['known-child'] })),
+    Promise.resolve(Response.json({ readIds: ['known-child', 'paper-book'] })),
   );
   vi.stubGlobal('navigator', { clipboard: { writeText: copyText } });
   vi.stubGlobal('fetch', request);

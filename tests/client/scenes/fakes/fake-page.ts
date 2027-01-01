@@ -19,6 +19,7 @@ const pageIds = [
   { id: 'document-close', parentId: 'document' },
   { id: 'document-end', parentId: 'document' },
   { id: 'document-level', parentId: 'document' },
+  { id: 'document-clue', parentId: 'document' },
   { id: 'document-link', parentId: 'document' },
   { id: 'document-location', parentId: 'document' },
   { id: 'document-next-sheet', parentId: 'document' },

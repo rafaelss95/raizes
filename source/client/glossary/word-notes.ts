@@ -11,6 +11,7 @@ export function startWordNotes(): void {
   const element = document.createElement('div');
   element.className = 'glossary-note';
   element.dataset.part = 'glossary-note';
+  element.dataset.scrollArea = '';
   element.hidden = true;
   element.tabIndex = -1;
   element.setAttribute('role', 'dialog');

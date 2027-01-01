@@ -1,6 +1,5 @@
 import type { PersonPhoto } from '#source/client/photos/person-photos';
 import { callApi, listAt, textOrNull } from '#source/client/app/api-client';
-import { isGuestPage } from '#source/client/app/guest-page';
 import { apiTexts } from '#source/client/texts/api-texts';
 import { valueAt } from '#source/infrastructure/json-values';
 import { PERSON_PHOTOS_PATH } from '#source/infrastructure/wire-format';
@@ -8,9 +7,6 @@ import { PERSON_PHOTOS_PATH } from '#source/infrastructure/wire-format';
 const START_WAIT_IN_MILLISECONDS = 4000;
 
 export async function loadPhotos(): Promise<ReadonlyArray<PersonPhoto>> {
-  if (isGuestPage()) {
-    return [];
-  }
   const signal = AbortSignal.timeout(START_WAIT_IN_MILLISECONDS);
   const { body } = await callApi(PERSON_PHOTOS_PATH, { signal });
   return listAt(body, 'photos').flatMap((photo) => photoOrNull(photo) ?? []);

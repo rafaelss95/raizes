@@ -1,4 +1,5 @@
 import { CalendarDevice } from '#source/client/calendar/calendar-device';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import { escapedHtml } from '#source/client/page/dom';
 import {
   calendarDeviceTexts,
@@ -17,7 +18,7 @@ export function calendarHtml(device: CalendarDevice, address: string): string {
     .map((step) => `<li class="calendar-step">${escapedHtml(step)}</li>`)
     .join('');
   const notes = calendarTexts.notes.map((note) => `<li>${note}</li>`).join('');
-  return `<ol class="calendar-steps">${steps}</ol><div class="calendar-actions">${actionsHtml(device, address)}</div><ul class="calendar-notes">${notes}</ul>`;
+  return `<ol class="calendar-steps">${steps}</ol><div class="button-row calendar-actions">${actionsHtml(device, address)}</div><ul class="calendar-notes">${notes}</ul>`;
 }
 
 export function calendarTabsHtml(device: CalendarDevice): string {
@@ -34,7 +35,7 @@ export function failureHtml(text: string): string {
 }
 
 export function loadingHtml(): string {
-  return `<p class="sheet-message" role="status">${calendarTexts.loading}</p>`;
+  return waitingHtml(calendarTexts.loading);
 }
 
 function actionsHtml(device: CalendarDevice, address: string): string {

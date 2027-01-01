@@ -8,6 +8,7 @@ import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { ignoreFailure } from '#source/client/controls/elements';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import {
   closeSheet,
   isSheetOpen,
@@ -26,7 +27,6 @@ import {
   backTitleHtml,
   detailHtml,
   listHtml,
-  loadingHtml,
   noteFormHtml,
   retryHtml,
   reviewActionsHtml,
@@ -105,7 +105,7 @@ function openSuggestions(id = ''): void {
   showSheet(sheet, id);
   writeHead();
   tabsElement().replaceChildren();
-  bodyElement().innerHTML = loadingHtml();
+  bodyElement().innerHTML = waitingHtml(suggestionsTexts.loading);
   footElement().replaceChildren();
   load(screen.loadNumber).catch(ignoreFailure);
 }

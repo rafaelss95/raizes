@@ -4,7 +4,10 @@
 }
 
 .camera-button {
+  background-color: transparent;
+  border: 0;
   cursor: pointer;
+  padding: 0;
 }
 
 .camera-button:active {
@@ -17,6 +20,7 @@
   background-color: transparent;
   border: 0;
   color: var(--text);
+  display: inline-flex;
   flex: none;
   padding: 0;
   position: relative;
@@ -30,15 +34,13 @@
 .people-body .photo-invitation {
   --monogram-font-size: var(--font-size-15);
   --monogram-size: 2.75rem;
-  align-items: center;
   background-color: var(--subtle);
   border: 0;
   border-radius: var(--radius-12);
   color: var(--text);
-  cursor: pointer;
-  display: flex;
   flex: none;
   gap: var(--space-12);
+  justify-content: start;
   padding: var(--space-12);
   text-align: start;
   width: 100%;
@@ -71,20 +73,31 @@
   text-align: center;
 }
 
+.photo-camera {
+  --photo-mark-offset: 0.5rem;
+  border-radius: 50%;
+  bottom: -0.75rem;
+  cursor: pointer;
+  height: 2.5rem;
+  position: absolute;
+  right: -0.75rem;
+  width: 2.5rem;
+}
+
+.photo-camera:active {
+  transform: scale(0.94);
+}
+
+.photo-camera:focus-within {
+  outline: 0.125rem solid var(--accent);
+}
+
 .photo-choice {
   align-items: center;
   cursor: pointer;
   display: flex;
   justify-content: center;
   position: relative;
-}
-
-.photo-choice input {
-  height: 100%;
-  inset: 0;
-  opacity: 0;
-  position: absolute;
-  width: 100%;
 }
 
 .photo-choice:active {
@@ -101,24 +114,22 @@
   --monogram-size: 15rem;
 }
 
-.photo-foot p {
-  font-size: var(--font-size-15);
-  grid-column: 1 / -1;
+.photo-file {
+  height: 100%;
+  inset: 0;
+  opacity: 0;
+  position: absolute;
+  width: 100%;
 }
 
-.photo-foot.sheet-foot .button ~ .button.primary,
-.photo-foot.sheet-foot .button:not(:only-child) {
-  grid-column: auto;
-}
-
-.photo-invitation b,
-.photo-invitation small {
-  display: block;
-}
-
-.photo-invitation small {
+.photo-invitation-hint {
   color: var(--text-soft);
   font-size: var(--font-size-13);
+}
+
+.photo-invitation-hint,
+.photo-invitation-title {
+  display: block;
 }
 
 .photo-mark {
@@ -126,13 +137,13 @@
   background-color: var(--accent);
   border: 0.125rem solid var(--surface);
   border-radius: 50%;
-  bottom: -0.25rem;
+  bottom: var(--photo-mark-offset, -0.25rem);
   color: var(--accent-foreground);
   display: flex;
   height: 1.5rem;
   justify-content: center;
   position: absolute;
-  right: -0.25rem;
+  right: var(--photo-mark-offset, -0.25rem);
   width: 1.5rem;
 }
 
@@ -145,6 +156,16 @@
 .photo-name {
   font-family: var(--font-serif);
   font-size: var(--font-size-20);
+}
+
+.photo-picture {
+  max-width: none;
+  pointer-events: none;
+  position: absolute;
+}
+
+.photo-question {
+  font-size: var(--font-size-15);
 }
 
 .photo-ring {
@@ -167,12 +188,6 @@
   width: 17rem;
 }
 
-.photo-stage img {
-  max-width: none;
-  pointer-events: none;
-  position: absolute;
-}
-
 .photo-stage:active {
   opacity: 0.96;
 }
@@ -182,15 +197,7 @@
   outline-offset: 0.125rem;
 }
 
-.photo-zoom {
-  align-items: center;
-  display: flex;
-  font-size: var(--font-size-14);
-  gap: var(--space-12);
-  width: 17rem;
-}
-
-.photo-zoom input {
+.photo-zoom-bar {
   appearance: none;
   background-color: transparent;
   background-image: linear-gradient(var(--border), var(--border));
@@ -203,7 +210,7 @@
   min-width: 0;
 }
 
-.photo-zoom input::-webkit-slider-thumb {
+.photo-zoom-bar::-webkit-slider-thumb {
   appearance: none;
   background-color: var(--accent);
   border-radius: 50%;
@@ -211,6 +218,14 @@
   width: 1.5rem;
 }
 
-.photo-zoom input:active {
+.photo-zoom-bar:active {
   opacity: 0.8;
+}
+
+.photo-zoom.field-label {
+  align-items: center;
+  flex-direction: row;
+  font-size: var(--font-size-14);
+  gap: var(--space-12);
+  width: 17rem;
 }

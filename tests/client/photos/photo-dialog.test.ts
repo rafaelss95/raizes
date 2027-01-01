@@ -3,7 +3,7 @@ import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { setAccessRole } from '#source/client/access/access-role';
 import { pageAction } from '#source/client/app/page-actions';
-import { hasPhoto, photoHtml, setPhotos } from '#source/client/photos/person-photos';
+import { hasPhoto, setPhotos } from '#source/client/photos/person-photos';
 import { photoTexts } from '#source/client/texts/photo-texts';
 import { copy } from '#source/copy';
 import { AccessProfile } from '#source/infrastructure/access-profile';
@@ -198,8 +198,23 @@ test('frames the face with a finger, two fingers, the bar and the keys', async (
   expect(pictureStyle().width).not.toBe('200%');
 });
 
-test('draws no photo for a guest, who receives none', () => {
-  openWholePage({ family: { ...sceneFamily, isGuest: true } });
-  expect(photoHtml('child')).toBe('');
-  expect(controlsLike({ part: 'person-photo' })).toHaveLength(0);
+test('opens the photo that the camera of the sheet chose', async () => {
+  await openAs(RELATIVE_EMAIL, 'child');
+  pageAction('selectPerson')('child');
+  const field = controlLike({ data: { element: 'photo-file' }, inside: 'person-panel' });
+  Object.assign(field, { files: [file] });
+  field.fire('change');
+  await settledAnswers();
+  expect(controlsLike({ data: { save: anyValue } })).toHaveLength(1);
+  await press({ inside: 'photo-foot', tag: 'button' });
+  expect(controlOf('photo-modal').hidden).toBe(true);
+});
+
+test('lets a guest see the photos and change none', async () => {
+  setPhotos([{ personId: 'child', version: 'first' }]);
+  openWholePage({ family: { ...sceneFamily, isGuest: true }, search: '?view=canopy&photo=child' });
+  await settledAnswers();
+  expect(controlsLike({ inside: 'world', part: 'person-photo' })).not.toHaveLength(0);
+  expect(controlOf('photo-modal').hidden).toBe(false);
+  expect(controlsLike({ data: { element: 'photo-file' } })).toHaveLength(0);
 });

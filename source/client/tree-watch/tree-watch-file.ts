@@ -8,14 +8,13 @@ export function treeWatchFile(family: Family): string {
     discoveries: [],
     documents: family.documents.flatMap((document) => watchedDocument(document)),
     hypotheses: [],
+    indexRecords: [],
     mapAreas: {},
     mapReferences: [],
     meetings: [],
     people: family.people.map((person) => watchedPerson(person)),
     places: {},
     recordRemarks: [],
-    sourceGroups: [],
-    sourceLinks: [],
     updates: [],
   };
   return JSON.stringify(watched);

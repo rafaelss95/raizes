@@ -1,12 +1,13 @@
 import { expect, test, vi } from 'vitest';
 import type { ControlElement } from '#tests/client/controls/fakes/control-element';
+import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { selectPerson } from '#source/client/panel/person-panel';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf } from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
 function didBlock(
-  element: ControlElement,
+  element: FakeElement,
   type: string,
   details: Readonly<Record<string, unknown>>,
 ): boolean {
@@ -81,18 +82,32 @@ test('goes on with the form when a field inside it reached its end', () => {
   expect(didBlock(field, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(true);
 });
 
-test.each(['dates-body', 'document-text', 'kinship-body', 'start-list', 'timeline-scroll'])(
-  'scrolls %s over the open panel of a phone',
-  (id) => {
-    openWholePage({ isPhone: true });
-    selectPerson('father');
-    controlOf('person-panel').fire('mutation');
-    const area = controlOf(id);
-    Object.assign(area.style, { overflowY: 'auto' });
-    Object.assign(area, { clientHeight: 300, scrollHeight: 900 });
-    expect(didBlock(area, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(false);
-    expect(didBlock(controlOf('world'), 'wheel', { deltaX: 0, deltaY: 10 })).toBe(true);
-  },
-);
+test.each([
+  'dates-body',
+  'document-text',
+  'kinship-body',
+  'notifications-body',
+  'start-list',
+  'timeline-scroll',
+])('scrolls %s over the open panel of a phone', (id) => {
+  openWholePage({ isPhone: true });
+  selectPerson('father');
+  controlOf('person-panel').fire('mutation');
+  const area = controlOf(id);
+  Object.assign(area.style, { overflowY: 'auto' });
+  Object.assign(area, { clientHeight: 300, scrollHeight: 900 });
+  expect(didBlock(area, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(false);
+  expect(didBlock(controlOf('world'), 'wheel', { deltaX: 0, deltaY: 10 })).toBe(true);
+});
+
+test('scrolls the note of a word over the open panel of a phone', () => {
+  openWholePage({ isPhone: true });
+  selectPerson('father');
+  controlOf('person-panel').fire('mutation');
+  const note = controlLike({ part: 'glossary-note' });
+  Object.assign(note.style, { overflowY: 'auto' });
+  Object.assign(note, { clientHeight: 100, scrollHeight: 300 });
+  expect(didBlock(note, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(false);
+});
 
 type TouchPoint = { clientX: number; clientY: number };

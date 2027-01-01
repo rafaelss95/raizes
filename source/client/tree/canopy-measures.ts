@@ -12,6 +12,10 @@ export function avatarCenterY({ level, y }: AvatarPlace): number {
   return y + (isMiniLevel(level) ? 20 : 32);
 }
 
+export function signCenterY({ level, y }: AvatarPlace): number {
+  return isLinesView() ? avatarCenterY({ level, y }) : y + 43;
+}
+
 export function avatarTop({ level, role, y }: FacePlace): number {
   if (isMiniLevel(level)) {
     return y + 1;

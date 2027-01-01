@@ -103,7 +103,7 @@ test('tells the married, the separated, and those without a marriage in the file
   );
 });
 
-test('keeps the sign at the height of the parents when they stand apart', () => {
+test('keeps the sign at the same height when the parents stand apart', () => {
   setFamily(
     familyWith({
       aunt: { siblings: [] },
@@ -117,6 +117,9 @@ test('keeps the sign at the height of the parents when they stand apart', () => 
   const mark = markOf(layout, 'father+mother');
   expect(mark.x).toBe((father.x + mother.x) / 2);
   expect(mark.y).toBeLessThan(father.y + father.height / 2);
+  const close = canopyLayout('aunt', Reach.DIRECT, branches);
+  const rings = markOf(close, 'aunt+companion');
+  expect(rings.y - placedIn(close, 'aunt').y).toBe(mark.y - father.y);
   expect(unionLinesHtml(layout)).toContain('<path');
 });
 

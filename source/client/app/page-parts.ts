@@ -273,7 +273,7 @@ const windowParts = [
     windowName: WindowName.WEEK_SUMMARY,
   },
   {
-    actions: ['openPhoto'],
+    actions: ['changePhoto', 'openPhoto'],
     load: async (): Promise<StartPart> => {
       const { startPhoto } = await import('#source/client/photos/photo-dialog');
       return startPhoto;

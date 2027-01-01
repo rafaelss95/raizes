@@ -1,12 +1,13 @@
 import '#source/client/styles/proposal.css';
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
-import type { PicturePlace, TextRange } from '#source/client/proposals/proposal-reading';
+import type { TextRange } from '#source/client/proposals/proposal-reading';
 import type { Proposal } from '#source/client/proposals/read-proposal';
 import { loadRole } from '#source/client/access/access-client';
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import {
   closeSheet,
   isSheetOpen,
@@ -34,10 +35,11 @@ import {
   pictureHtml,
   PictureView,
   pictureViewOrNull,
+  pictureTo,
 } from '#source/client/proposals/proposal-picture';
-import { lineRange, placeOf } from '#source/client/proposals/proposal-reading';
+import { lineRange } from '#source/client/proposals/proposal-reading';
 import { readProposal } from '#source/client/proposals/read-proposal';
-import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-markup';
+import { retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { approvedText, proposalTexts, savingText } from '#source/client/texts/proposal-texts';
 import { doneText } from '#source/client/texts/tree-changes-texts';
 import { builtFamily, showSavedEntries } from '#source/client/tree-changes/changes-store';
@@ -197,7 +199,7 @@ async function openForOwner(): Promise<void> {
 
 function openProposal(): void {
   showSheet(sheet);
-  bodyElement().innerHTML = loadingHtml();
+  bodyElement().innerHTML = waitingHtml(proposalTexts.opening);
   openForOwner().catch(ignoreFailure);
 }
 
@@ -205,7 +207,7 @@ async function openFile(file: File | null): Promise<void> {
   if (file == null || screen.review?.state === SendState.SENDING) {
     return;
   }
-  bodyElement().innerHTML = `<p class="sheet-message" role="status">${proposalTexts.opening}</p>`;
+  bodyElement().innerHTML = waitingHtml(proposalTexts.opening);
   const { problem, proposal } = readProposal(await file.text(), family());
   if (proposal == null) {
     screen.review = null;
@@ -219,11 +221,6 @@ async function openFile(file: File | null): Promise<void> {
 
 function partElement(name: string): HTMLElement {
   return elementOf(`proposal-part-${name}`, HTMLElement);
-}
-
-function pictureTo({ document, reading }: Proposal, range: TextRange): PicturePlace {
-  const [first] = document.sheets;
-  return placeOf(reading, range) ?? { box: first?.page ?? [0, 0, 1, 1], sheet: 0 };
 }
 
 function pressButton({ dataset }: HTMLButtonElement): void {

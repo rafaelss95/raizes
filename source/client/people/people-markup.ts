@@ -9,6 +9,7 @@ import { roleInList } from '#source/client/family/people-list';
 import { withCrossIcon } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { hasPhoto, isOwnPhoto } from '#source/client/photos/person-photos';
+import { fileFieldHtml } from '#source/client/photos/photo-markup';
 import { peopleTexts } from '#source/client/texts/people-texts';
 import { photoTexts } from '#source/client/texts/photo-texts';
 
@@ -20,11 +21,14 @@ export function peopleListHtml(people: ReadonlyArray<Person>, canInvite: boolean
       title: peopleTexts.empty,
     });
   }
-  const sections = [...groupedBy(people, ({ name }) => initialOf(name))].map(
+  const viewerId = currentViewerId();
+  const others = people.filter(({ id }) => id !== viewerId);
+  const viewer = people.filter(({ id }) => id === viewerId);
+  const sections = [...groupedBy(others, ({ name }) => initialOf(name))].map(
     ([initial, listed]) =>
-      `<section class="question-section"><h3 class="question-section-title">${escapedHtml(initial)}</h3><ul class="suggestion-rows">${listed.map((person) => rowHtml(person)).join('')}</ul></section>`,
+      `<section class="question-section"><h3 class="question-section-title">${escapedHtml(initial)}</h3>${rowsHtml(listed)}</section>`,
   );
-  return `${canInvite ? invitationHtml() : ''}${sections.join('')}`;
+  return `${canInvite ? invitationHtml() : ''}${rowsHtml(viewer)}${sections.join('')}`;
 }
 
 function initialOf(name: string): string {
@@ -35,7 +39,7 @@ function invitationHtml(): string {
   const id = currentViewerId();
   return id == null || !isOwnPhoto(id) || hasPhoto(id)
     ? ''
-    : `<button class="photo-invitation" data-photo-of="${id}" type="button">${monogramHtml(id)}<span><b>${photoTexts.inviteTitle}</b><small>${photoTexts.inviteHint}</small></span></button>`;
+    : `<label class="photo-choice photo-invitation">${monogramHtml(id)}<span><b class="photo-invitation-title">${photoTexts.inviteTitle}</b><small class="photo-invitation-hint">${photoTexts.inviteHint}</small></span>${fileFieldHtml('')}</label>`;
 }
 
 function rowHtml(person: Person): string {
@@ -44,4 +48,10 @@ function rowHtml(person: Person): string {
   const roleHtml =
     role.length === 0 ? '' : `<small class="suggestion-detail">${escapedHtml(role)}</small>`;
   return `<li class="suggestion-item"><button class="people-row suggestion-row" data-person="${id}" type="button">${monogramHtml(id)}<span class="who"><b class="suggestion-title who-name">${escapedHtml(name)}</b>${roleHtml}<small class="suggestion-detail">${withCrossIcon(cardYears(person))}</small></span></button></li>`;
+}
+
+function rowsHtml(people: ReadonlyArray<Person>): string {
+  return people.length === 0
+    ? ''
+    : `<ul class="suggestion-rows">${people.map((person) => rowHtml(person)).join('')}</ul>`;
 }

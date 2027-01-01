@@ -30,12 +30,18 @@ export enum QuestionTab {
 
 const tabs = [QuestionTab.OPEN, QuestionTab.INQUIRIES, QuestionTab.JOURNAL] as const;
 const tabByName = new Map<string, QuestionTab>(tabs.map((tab) => [tab, tab]));
+const COPY_ICON =
+  '<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><rect height="12" rx="2.500" width="12" x="8.500" y="8.500"/><path d="M5.500 15.500h-.500a2 2 0 0 1-2-2v-8.500a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2v.500"/></svg>';
 const EXAMPLE_BOOK = 7;
 const EXAMPLE_SHEET = 56;
 const MAXIMUM_NOTE_LENGTH = 500;
 
 export function backButtonHtml(title: string): string {
   return `<button class="suggestions-back" data-back type="button">${BACK_ICON}${title}</button>`;
+}
+
+export function copyButtonHtml(): string {
+  return `<button aria-label="${questionsTexts.copy}" class="button button-icon question-copy" data-copy data-label="${questionsTexts.copy}" type="button">${COPY_ICON}</button>`;
 }
 
 export function findFormHtml(): string {
@@ -46,16 +52,13 @@ export function listTitleHtml(): string {
   return `<h2>${questionsTexts.title}</h2>`;
 }
 
-export function questionsMessageHtml(text: string, canRetry: boolean): string {
-  const retry = canRetry
-    ? `<button class="button" data-retry type="button">${questionsTexts.retry}</button>`
-    : '';
-  return `<div class="sheet-message"><p>${escapedHtml(text)}</p>${retry}</div>`;
+export function questionsMessageHtml(text: string): string {
+  return `<div class="sheet-message"><p>${escapedHtml(text)}</p><button class="button" data-retry type="button">${questionsTexts.retry}</button></div>`;
 }
 
 export function questionActionsHtml(finds: ReadonlyArray<Find>): string {
   const text = finds.length === 0 ? questionsTexts.found : questionsTexts.foundMore;
-  return `<div class="sheet-foot"><button class="button primary" data-copy type="button">${questionsTexts.copy}</button><button class="button" data-found type="button">${text}</button></div>`;
+  return `<div class="sheet-foot"><button class="button primary" data-found type="button">${text}</button></div>`;
 }
 
 export function questionHtml(question: Question): string {
@@ -64,7 +67,7 @@ export function questionHtml(question: Question): string {
   const facts = person == null ? [] : knownFacts(person);
   const documents = documentsAbout(personId).map((document) => documentStem(document.title));
   return [
-    `<h3 class="question-title">${escapedHtml(title)}</h3>`,
+    `<div class="question-head"><h3 class="question-title">${escapedHtml(title)}</h3><span data-element="question-copy"></span></div>`,
     gaps.length === 0
       ? ''
       : `<p class="hint">${escapedHtml(missingText(gaps.map((gap) => gapText(gap))))}</p>`,

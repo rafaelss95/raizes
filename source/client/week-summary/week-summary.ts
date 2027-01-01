@@ -6,10 +6,12 @@ import { loadRole } from '#source/client/access/access-client';
 import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { closestElement, ignoreFailure } from '#source/client/controls/elements';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { brazilianDay } from '#source/client/family-dates/brazilian-day';
 import { elementOf } from '#source/client/page/dom';
-import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-markup';
+import { retryHtml } from '#source/client/suggestions/suggestions-markup';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { weekSummaryTexts, weekText } from '#source/client/texts/week-summary-texts';
 import { loadTreeHistory } from '#source/client/tree-changes/changes-client';
 import { weekHtml } from '#source/client/week-summary/week-markup';
@@ -51,7 +53,7 @@ async function load(): Promise<void> {
 
 function openWeekSummary(): void {
   showSheet(sheet);
-  bodyElement().innerHTML = loadingHtml();
+  bodyElement().innerHTML = waitingHtml(loadingTexts.weekSummary);
   load().catch(ignoreFailure);
 }
 

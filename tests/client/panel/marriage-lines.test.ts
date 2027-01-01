@@ -51,6 +51,6 @@ test('writes a partner of the tree as a way to the page', () => {
   const [, second = ''] = marriageLines(marriagesOf(personOf('grandfather')));
   expect(second).toContain('data-go-to="grandmother"');
   expect(textsOf(second)).toContain(
-    '|Data não informada|Como terminou: com a morte de Gil, em 03/04/1999.|Filhos:|Beto Lago|Também nos documentos: Yara|',
+    '|Não identificado|Como terminou: com a morte de Gil, em 03/04/1999.|Filhos:|Beto Lago|Também nos documentos: Yara|',
   );
 });

@@ -5,6 +5,7 @@ import { FORWARD_ICON, fieldHtml, optionHtml } from '#source/client/access/acces
 import { managementLinksHtml } from '#source/client/access/access-profiles';
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { branchSwitchesHtml } from '#source/client/access/branch-switches';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import { findPerson } from '#source/client/family/family-store';
 import { peopleWithAccess } from '#source/client/family/people-list';
 import { escapedHtml } from '#source/client/page/dom';
@@ -51,7 +52,7 @@ export function accessDialogHtml(): string {
         </button>
       </div>
       <p aria-live="polite" class="access-status" data-element="access-status" id="access-status"></p>
-      <div class="access-body" data-element="access-body"></div>
+      <div class="access-body" data-element="access-body" data-scroll-area></div>
       <div class="access-foot" data-element="access-foot"></div>
     </div>`;
 }
@@ -79,9 +80,9 @@ export function confirmationHtml(title: string, text: string): string {
     <div class="access-content">
       <h2 class="access-title" id="access-confirm-title">${title}</h2>
       <p class="access-note" id="access-confirm-text">${escapedHtml(text)}</p>
-      <div class="access-actions">
-        <button autofocus class="access-button" data-access-close data-tone="secondary" type="button">${accessTexts.cancel}</button>
+      <div class="button-row">
         <button class="access-button" data-tone="danger" data-element="access-confirm" type="button">${accessTexts.confirm}</button>
+        <button autofocus class="access-button" data-access-close data-tone="secondary" type="button">${accessTexts.cancel}</button>
       </div>
     </div>`;
 }
@@ -109,11 +110,11 @@ export function entryHtml(
 }
 
 export function listFootHtml(): string {
-  return `<div class="access-actions"><button class="access-button" data-access-refresh data-tone="secondary" type="button">${accessTexts.refresh}</button><button class="access-button" data-access-open="${NEW_SCREEN}" data-tone="primary" type="button">${accessTexts.allow}</button></div>`;
+  return `<div class="button-row"><button class="access-button" data-access-refresh data-tone="secondary" type="button">${accessTexts.refresh}</button><button class="access-button" data-access-open="${NEW_SCREEN}" data-tone="primary" type="button">${accessTexts.allow}</button></div>`;
 }
 
 export function loadingHtml(): string {
-  return messageHtml(accessTexts.loading);
+  return waitingHtml(accessTexts.loading);
 }
 
 export function nameOf({ email, personId }: AccessEmail): string {

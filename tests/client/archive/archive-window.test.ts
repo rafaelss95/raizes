@@ -1,16 +1,20 @@
 import { expect, test } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
 import { pageAction } from '#source/client/app/page-actions';
-import { sourceCountText, archiveTexts } from '#source/client/texts/archive-texts';
+import {
+  archiveTexts,
+  documentCountText,
+  sourceCountText,
+} from '#source/client/texts/archive-texts';
 import { documentTexts } from '#source/client/texts/documents-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
-import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
+import { sampleDocument, sampleIndexRecord, sceneFamily } from '#tests/support/scene-family';
 
+const ITEM_COUNT = 3;
+const PAGE_COUNT = 4;
 const SEARCH = '?view=canopy&sources';
-const SOURCE_COUNT = 5;
-const PICTURED_COUNT = 2;
 const family: Family = {
   ...sceneFamily,
   documents: [
@@ -18,10 +22,7 @@ const family: Family = {
     { ...sampleDocument, id: 'page-2', isClue: true, title: 'Diary of <Gil>, folha 2' },
     { ...sampleDocument, id: 'map', location: 'Drawer', people: ['aunt'], title: 'Old map' },
   ],
-  sourceGroups: [{ items: [{ detail: '1901', text: 'Book & ink' }, { text: 'Note' }], title: 'P' }],
-  sourceLinks: [
-    { address: 'https://example.test/?a=1&b=2', id: 'link', site: 'Site', title: 'A <b> title' },
-  ],
+  indexRecords: [sampleIndexRecord],
 };
 
 function documentIds(): ReadonlyArray<string> {
@@ -45,40 +46,52 @@ function visibleSectionCount(): number {
   return sections.filter(({ attributes }) => !attributes.has('hidden')).length;
 }
 
-test('lists every document, reference and link', () => {
+test('gives every document one card, with its number of pages', () => {
   openWholePage({ family, search: SEARCH });
   const { textContent } = controlOf('archive-body');
-  expect(documentIds()).toStrictEqual(['page-1', 'page-2', 'map']);
-  expect(visibleCount()).toBe(SOURCE_COUNT);
-  expect(controlOf('archive-count').textContent).toBe(sourceCountText(SOURCE_COUNT));
-  for (const text of ['Folha 1', 'Folha 2', '1901', 'Note', 'Site', documentTexts.clue]) {
+  expect(documentIds()).toStrictEqual(['page-1', 'map']);
+  expect(visibleCount()).toBe(ITEM_COUNT);
+  expect(controlOf('archive-count').textContent).toBe(sourceCountText(ITEM_COUNT));
+  const texts = [documentCountText(PAGE_COUNT), documentTexts.clue, archiveTexts.recordNote];
+  for (const text of texts) {
     expect(textContent).toContain(text);
   }
-  expect(controlsLike({ inside: 'archive-body', role: 'link' })).toHaveLength(1);
+  const record = controlLike({ data: { record: anyValue }, inside: 'archive-body' });
+  expect(record.getAttribute('href')).toBe(sampleIndexRecord.address);
   expect(controlOf('archive-empty').hasAttribute('hidden')).toBe(true);
 });
 
-test('filters by picture and by text without drawing the list again', () => {
+test.each([
+  { count: 1, value: 'clue' },
+  { count: 2, value: 'sure' },
+  { count: 1, value: 'indexed' },
+  { count: 2, value: 'pictured' },
+  { count: 1, value: 'sure,pictured' },
+])('opens with the filters of the address: $value', ({ count, value }) => {
+  openWholePage({ family, search: `?view=canopy&archive=${value}` });
+  expect(visibleCount()).toBe(count);
+  expect(controlOf('archive-clear').hidden).toBe(false);
+  controlOf('archive-clear').click();
+  expect(visibleCount()).toBe(ITEM_COUNT);
+  expect(controlOf('archive-clear').hidden).toBe(true);
+});
+
+test('filters by text without drawing the list again', () => {
   openWholePage({ family, search: SEARCH });
   const [firstDocument] = controlsLike({ data: { document: anyValue }, inside: 'archive-body' });
-  const filter = controlOf('archive-picture-filter');
   controlOf('archive-body').scrollTop = 90;
-  filter.click();
-  expect(filter.getAttribute('aria-pressed')).toBe('true');
+  search('nothing like this');
   expect(controlOf('archive-body').scrollTop).toBe(0);
-  expect(visibleCount()).toBe(PICTURED_COUNT);
-  expect(visibleSectionCount()).toBe(1);
-  search('note');
   expect(visibleCount()).toBe(0);
+  expect(visibleSectionCount()).toBe(0);
   expect(controlOf('archive-empty').hasAttribute('hidden')).toBe(false);
-  filter.click();
-  expect(visibleCount()).toBe(1);
+  search('');
   const [sameDocument] = controlsLike({ data: { document: anyValue }, inside: 'archive-body' });
   expect(sameDocument).toBe(firstDocument);
 });
 
-test.each(['  DRAWER ', 'eva map', 'site title', 'book 1901', 'diary'])(
-  'finds one source for %s',
+test.each(['  DRAWER ', 'eva map', 'title shelf 1930', 'diary'])(
+  'finds one document for %s',
   (query) => {
     openWholePage({ family, search: SEARCH });
     search(query);
@@ -90,7 +103,7 @@ test.each(['  DRAWER ', 'eva map', 'site title', 'book 1901', 'diary'])(
 test('finds a document by its text and shows where', () => {
   openWholePage({ family, search: SEARCH });
   search('vigário');
-  expect(visibleCount()).toBe(PICTURED_COUNT);
+  expect(visibleCount()).toBe(family.documents.length - 1);
   const excerpts = controlsLike({ data: { excerpts: anyValue }, inside: 'archive-body' });
   expect(excerpts.map(({ textContent }) => textContent).join('')).toContain('Vigario Sample');
   search('');
@@ -98,20 +111,15 @@ test('finds a document by its text and shows where', () => {
 });
 
 test('starts over each time it opens', () => {
-  openWholePage({ family, search: SEARCH });
-  controlOf('archive-picture-filter').click();
+  openWholePage({ family, search: '?view=canopy&archive=clue' });
   search('nothing like this');
   controlOf('archive-modal').click();
   pageAction('openArchive')();
   expect(controlOf('archive-search').value).toBe('');
-  expect(controlOf('archive-picture-filter').getAttribute('aria-pressed')).toBe('false');
-  expect(visibleCount()).toBe(SOURCE_COUNT);
+  expect(visibleCount()).toBe(ITEM_COUNT);
 });
 
-test('copes with a family that has few sources or none', () => {
-  openWholePage({ family: sceneFamily, search: SEARCH });
-  expect(controlOf('archive-picture-filter').hidden).toBe(true);
-  expect(visibleSectionCount()).toBe(1);
+test('copes with a family without documents', () => {
   openWholePage({ family: { ...sceneFamily, documents: [] }, search: SEARCH });
   expect(controlOf('archive-tools').hidden).toBe(true);
   expect(controlOf('archive-body').textContent).toBe(archiveTexts.nothingYet);

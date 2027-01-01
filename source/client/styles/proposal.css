@@ -1,15 +1,5 @@
 @import '#source/client/styles/breakpoints.css';
 
-.proposal-answer {
-  display: grid;
-  gap: var(--space-8);
-  grid-template-columns: 1fr 1fr;
-}
-
-.proposal-answer-field {
-  grid-column: 1 / -1;
-}
-
 .proposal-answered {
   text-decoration: underline dotted var(--accent);
   text-underline-offset: 0.1875rem;
@@ -86,10 +76,6 @@
 .proposal-file:focus-within {
   outline: 0.125rem solid var(--accent);
   outline-offset: 0.125rem;
-}
-
-.proposal-foot.sheet-foot .button.primary:not([type='submit']) {
-  grid-column: auto;
 }
 
 .proposal-foot:empty,
@@ -199,12 +185,6 @@
   left: 50%;
   position: absolute;
   top: 50%;
-}
-
-.proposal-pair {
-  display: grid;
-  gap: var(--space-8);
-  grid-template-columns: 1fr 1fr;
 }
 
 .proposal-part-doubts {

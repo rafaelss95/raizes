@@ -3,6 +3,7 @@ import { loadRole } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import {
   closeMaintenance,
   isMaintenanceOpen,
@@ -12,8 +13,9 @@ import {
 import { elementOf } from '#source/client/page/dom';
 import { loadFailures, removeFailure } from '#source/client/site-failures/failures-client';
 import { failuresHtml } from '#source/client/site-failures/failures-markup';
-import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-markup';
+import { retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { agentFailureText, failuresTexts } from '#source/client/texts/failures-texts';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 const screen: FailuresScreen = { failures: [] };
@@ -66,7 +68,7 @@ async function load(): Promise<void> {
 
 function openFailures(): void {
   showMaintenance(WindowName.FAILURES);
-  bodyElement().innerHTML = loadingHtml();
+  bodyElement().innerHTML = waitingHtml(loadingTexts.failures);
   load().catch(ignoreFailure);
 }
 

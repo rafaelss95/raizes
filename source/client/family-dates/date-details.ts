@@ -84,7 +84,7 @@ function actionsHtml(people: ReadonlyArray<string>): string {
     const text = isAlone ? dateDetailsTexts.openPerson : openPersonText(firstName(id));
     return `<button class="button" type="button" data-go-to-person="${id}">${escapedHtml(text)}</button>`;
   });
-  return `<div class="date-actions">${buttons.join('')}</div>`;
+  return `<div class="button-row date-actions">${buttons.join('')}</div>`;
 }
 
 function agesText(fact: DetailedFact): string | null {

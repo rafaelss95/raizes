@@ -2,7 +2,7 @@ import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { isDrawerOpen } from '#source/client/controls/drawer-space';
 import { isOutsideFilters } from '#source/client/controls/person-filters';
-import { keepNewPeople } from '#source/client/family/new-people';
+import { newPeople } from '#source/client/family/new-items';
 import { TraitKind } from '#source/client/family/person-traits';
 import { worldElement } from '#source/client/page/areas';
 import { newcomerTexts } from '#source/client/texts/newcomer-texts';
@@ -65,7 +65,7 @@ function budsToNewcomers(): ReadonlySet<string> {
 }
 
 function filterNewcomers(ids: ReadonlySet<string>): void {
-  const hasMore = keepNewPeople(ids);
+  const hasMore = newPeople.keep(ids);
   if (!hasMore) {
     return;
   }

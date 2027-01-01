@@ -6,7 +6,7 @@ import { choicesIn } from '#source/client/controls/filter-choices';
 import { FilterPanel } from '#source/client/controls/filter-panel';
 import { traitLook } from '#source/client/controls/trait-options';
 import { isGuest } from '#source/client/family/family-store';
-import { refreshNewPeople } from '#source/client/family/new-people';
+import { newPeople } from '#source/client/family/new-items';
 import { TraitKind } from '#source/client/family/person-traits';
 
 const familyKinds = new Set([TraitKind.DOCUMENTS, TraitKind.NEWS]);
@@ -23,7 +23,7 @@ export function startTraitFields(): void {
 
 function drawTraitFields(): void {
   if (viewState.traits[TraitKind.NEWS] == null) {
-    refreshNewPeople();
+    newPeople.refresh();
   }
   for (const panel of panels) {
     panel.draw();

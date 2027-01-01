@@ -282,10 +282,7 @@ export class DocumentReader {
     });
     this.#drawLens();
     followText(this.#elements, script, this.#elapsed);
-    showSheetPlace(this.#elements, {
-      sheetCount: familyDocument.sheets.length,
-      sheetIndex: this.shownSheetIndex,
-    });
+    showSheetPlace(this.#elements, familyDocument, this.shownSheetIndex);
     if ((this.#isReading() && !this.pace.isPaused) || this.#isMoving()) {
       this.#requestFrame();
     }

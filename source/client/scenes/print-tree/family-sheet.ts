@@ -11,7 +11,11 @@ import { firstName } from '#source/client/family/names';
 import { ancestorDepths, coupleIds } from '#source/client/family/relatives';
 import { UnionKind, unionKind } from '#source/client/family/union-kind';
 import { brandTreeShapes, wordmarkShape } from '#source/client/scenes/print-tree/brand-marks';
-import { familyLayout, familyPaper } from '#source/client/scenes/print-tree/family-layout';
+import {
+  familyLayout,
+  familyPaper,
+  LinkMark,
+} from '#source/client/scenes/print-tree/family-layout';
 import {
   DATE_SCALE,
   listHeight,
@@ -120,7 +124,7 @@ function legendShapes(links: ReadonlyArray<FamilyLink>): ReadonlyArray<PrintShap
       written(name, x + 12, LEGEND_TOP + 1.4),
     ];
   });
-  const hasWeak = links.some(({ isWeak }) => isWeak);
+  const hasWeak = links.some(({ mark }) => mark === LinkMark.WEAK);
   return hasWeak
     ? [
         ...named,

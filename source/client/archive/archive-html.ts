@@ -1,45 +1,30 @@
-import type {
-  DocumentsSource,
-  Source,
-  SourceHit,
-  SourceSection,
-} from '#source/client/archive/source-list';
-import type { SourceItem, SourceLink } from '#source/client/family/family-types';
-import { SourceKind } from '#source/client/archive/source-list';
-import { isReservedDocument } from '#source/client/family/document-access';
+import type { ArchiveItem, ArchiveSection, ItemHits } from '#source/client/archive/archive-items';
+import type { FamilyDocument, IndexRecord } from '#source/client/family/family-types';
+import { newDocuments } from '#source/client/family/new-items';
 import { escapedHtml } from '#source/client/page/dom';
-import {
-  clueBadgeHtml,
-  documentCardHtml,
-  ownerAndYear,
-  thumbnailHtml,
-} from '#source/client/scenes/documents/document-cards';
+import { documentCardHtml } from '#source/client/scenes/documents/document-cards';
+import { ownerAndYear } from '#source/client/scenes/documents/document-owner';
+import { sheetCount } from '#source/client/scenes/documents/document-sets';
+import { PictureState } from '#source/client/scenes/documents/picture-state';
 import { excerptHtml } from '#source/client/search/excerpt';
-import { documentCountText, archiveTexts, titleParts } from '#source/client/texts/archive-texts';
-import { reservedTitleText } from '#source/client/texts/documents-texts';
+import { archiveTexts, documentCountText, titleParts } from '#source/client/texts/archive-texts';
+import { newcomerTexts } from '#source/client/texts/newcomer-texts';
 
-const PAGE_HEIGHT_IN_PIXELS = 60;
 const SHOWN_EXCERPT_COUNT = 3;
 
-export function archiveHtml(sections: ReadonlyArray<SourceSection>): string {
-  const html = sections.map(({ sources, title }) => {
-    const entries = sources.map(
-      (source) =>
-        `<div data-source>${sourceHtml(source)}<div class="source-excerpts" data-excerpts></div></div>`,
+export function archiveHtml(sections: ReadonlyArray<ArchiveSection>): string {
+  const html = sections.map(({ items, title }) => {
+    const entries = items.map(
+      (item) =>
+        `<div data-source>${itemHtml(item)}<div class="source-excerpts" data-excerpts></div></div>`,
     );
-    return `<section><h3>${escapedHtml(title)}</h3><div class="source-entries">${entries.join('')}</div></section>`;
+    return `<section><h3 class="archive-heading">${escapedHtml(title)}</h3><div class="source-entries">${entries.join('')}</div></section>`;
   });
   const message = sections.length === 0 ? archiveTexts.nothingYet : archiveTexts.nothingFound;
-  const hasDocuments = sections.some(({ sources }) =>
-    sources.some(({ kind }) => kind === SourceKind.DOCUMENTS),
-  );
-  const introduction = hasDocuments
-    ? `<p class="archive-introduction">${archiveTexts.introduction}</p>`
-    : '';
-  return `${introduction}${html.join('')}<p class="archive-empty" data-element="archive-empty">${message}</p>`;
+  return `${html.join('')}<p class="archive-empty" data-element="archive-empty">${message}</p>`;
 }
 
-export function excerptsHtml(hits: ReadonlyArray<SourceHit>): string {
+export function excerptsHtml(hits: ItemHits): string {
   return hits
     .slice(0, SHOWN_EXCERPT_COUNT)
     .map(
@@ -49,41 +34,20 @@ export function excerptsHtml(hits: ReadonlyArray<SourceHit>): string {
     .join('');
 }
 
-function documentSetHtml({ documents, main }: DocumentsSource): string {
-  if (documents.length === 1) {
-    return documentCardHtml(main);
-  }
-  const { stem } = titleParts(main.title);
-  const note = [ownerAndYear(main), documentCountText(documents.length)].join(', ');
-  const pages = documents.map((familyDocument) => {
-    const { id, title } = familyDocument;
-    const label = isReservedDocument(familyDocument) ? reservedTitleText(title) : title;
-    const picture = thumbnailHtml(familyDocument, PAGE_HEIGHT_IN_PIXELS);
-    return `<button class="document-page" type="button" data-document="${id}" aria-label="${escapedHtml(label)}">${picture}<small>${escapedHtml(titleParts(title).part ?? title)}</small></button>`;
-  });
-  return `<h4 class="source-name">${escapedHtml(stem)}${clueBadgeHtml(main)}</h4><small class="source-note">${escapedHtml(note)}</small><div class="document-pages">${pages.join('')}</div>`;
+function itemHtml({ documents, main }: ArchiveItem): string {
+  const [first] = documents;
+  return first == null ? recordHtml(main) : setHtml(first, documents);
 }
 
-function linkHtml({ address, site, title }: SourceLink): string {
-  return `<a class="paper-link" href="${escapedHtml(address)}" rel="noopener" target="_blank">${escapedHtml(title)}<span class="paper-site">${escapedHtml(site)}</span></a>`;
+function recordHtml(record: IndexRecord): string {
+  const { address, title } = record;
+  return `<a class="archive-record document-card" data-record href="${escapedHtml(address)}" rel="noopener" target="_blank"><span class="document-thumbnail" data-picture="${PictureState.BROKEN}"><svg aria-hidden="true" class="missing-picture" viewBox="0 0 24 24"><use class="picture-shape" href="#missing-picture-shape"/></svg></span><span><b class="document-name">${escapedHtml(title)}</b><small class="document-note">${escapedHtml(ownerAndYear(record))}</small><small class="document-note">${archiveTexts.recordNote}</small></span></a>`;
 }
 
-function referenceHtml(group: string, { detail, text }: SourceItem): string {
-  const note = detail == null ? '' : `<div class="row-description">${escapedHtml(detail)}</div>`;
-  return `<div class="row"><div class="lead">${escapedHtml(group)}</div><div>${escapedHtml(text)}${note}</div></div>`;
-}
-
-function sourceHtml(source: Source): string {
-  switch (source.kind) {
-    case SourceKind.DOCUMENTS: {
-      const links = source.links.map((link) => linkHtml(link));
-      const linksHtml =
-        links.length === 0 ? '' : `<div class="source-links">${links.join('')}</div>`;
-      return `${documentSetHtml(source)}${linksHtml}`;
-    }
-    case SourceKind.LINK:
-      return linkHtml(source.link);
-    case SourceKind.REFERENCE:
-      return referenceHtml(source.group, source.item);
-  }
+function setHtml(first: FamilyDocument, documents: ReadonlyArray<FamilyDocument>): string {
+  const count = sheetCount(documents);
+  const title = documents.length === 1 ? first.title : titleParts(first.title).stem;
+  const note = [ownerAndYear(first), count > 1 ? documentCountText(count) : []].flat().join(', ');
+  const isNew = documents.some(({ id }) => newDocuments.has(id));
+  return documentCardHtml({ ...first, title }, { badge: isNew ? newcomerTexts.badge : null, note });
 }

@@ -98,19 +98,20 @@ test('lets a person remove their own photo', async () => {
   expect(gone.response.status).toBe(HttpStatus.NOT_FOUND);
 });
 
-test('gives a guest no photo at all, not even their own', async () => {
+test('shows a guest every photo and lets them change none', async () => {
   const store = familyStore();
   await sendPhoto(store, OWN_PATH);
   const before = storedBytes(store, 'aunt');
-  const answers = await Promise.all([
-    callWorker(store, 'GET', PHOTOS_PATH, { email: GUEST_EMAIL }),
-    callWorker(store, 'GET', OWN_PATH, { email: GUEST_EMAIL }),
+  const list = await callWorker(store, 'GET', PHOTOS_PATH, { email: GUEST_EMAIL });
+  const shown = await callWorker(store, 'GET', OWN_PATH, { email: GUEST_EMAIL });
+  expect(list.body).toMatchObject({ photos: [{ personId: 'aunt' }] });
+  expect(shown.response.ok).toBe(true);
+  const refused = await Promise.all([
     callWorker(store, 'DELETE', OWN_PATH, { email: GUEST_EMAIL }),
     sendPhoto(store, OWN_PATH, { email: GUEST_EMAIL }),
   ]);
-  for (const { response, text } of answers) {
+  for (const { response } of refused) {
     expect(response.status).toBe(HttpStatus.FORBIDDEN);
-    expect(text).not.toContain('aunt');
   }
   expect(storedBytes(store, 'aunt')).toStrictEqual(before);
 });

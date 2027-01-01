@@ -15,7 +15,7 @@ export const kinshipCopy = {
     masculine: 'ex-cunhado',
     unknownSex: 'ex-cunhado(a)',
   },
-  formerSpouse: { feminine: 'ex-esposa', masculine: 'ex-marido', unknownSex: 'ex-cônjuge' },
+  formerSpouse: 'ex-cônjuge',
   halfSibling: { feminine: 'meia-irmã', masculine: 'meio-irmão', unknownSex: 'meio-irmão(ã)' },
   hasBridge: ({ word }: Kinship): boolean => BRIDGE_PATTERN.test(word),
   isNamed: ({ word }: Kinship): boolean => word !== RELATIVE && word !== RELATIVE_BY_MARRIAGE,

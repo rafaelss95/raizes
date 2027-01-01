@@ -126,8 +126,8 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `GET /api/email-news`                 | Signed in          | Says whether the e-mail summary is available and on       |
 | `GET /api/notifications`              | Signed in          | Lists the notifications of the visitor and which are read |
 | `GET /api/own-suggestions`            | Signed in          | Lists what the visitor sent, with the answers             |
-| `GET /api/person-photos`              | Family             | Lists who has a photo, with the version of each one       |
-| `GET /api/person-photos/<id>`         | Family             | Sends the photo of a person                               |
+| `GET /api/person-photos`              | Signed in          | Lists who has a photo, with the version of each one       |
+| `GET /api/person-photos/<id>`         | Signed in          | Sends the photo of a person                               |
 | `GET /api/recollections`              | Family             | Lists the questions closed for the visitor                |
 | `GET /api/research`                   | Administrator      | Lists what was found and waits for the tree               |
 | `GET /api/site-failures`              | Owner              | Lists what broke in the site, the latest first            |
@@ -400,12 +400,12 @@ The views that draw the tree with cards or lines share these parts. None of them
 - `source/client/family/union-kind.ts` picks the sign. Joined rings mean married, also after a death. Rings apart mean separated. A plain dash means that the file has no marriage, as for companions and for parents without a relationship. The legend explains each one.
 - A tap on a link, in the canopy or in the lines, opens `?kinship=` with its two people. `touched-link.ts` looks a few pixels around the finger, and a card or a button always wins. The window tells the relation, the way between them with the probable links dashed, and what proves it, from `pair-proof.ts`: how a parent is known, the marriage, and the documents that cite both or that both have as a source.
 - In that window, a couple of relatives gets a purple note from `kin-note.ts`, with the sentence on the license of the Church when a record of both tells of one.
-- The parents of someone are always drawn as a couple, also without a relationship in the file. When they stand apart, the sign stays at their height, on the line between them, or below each card when someone stands between them. It never goes next to the child.
+- The parents of someone are always drawn as a couple, also without a relationship in the file. The sign always stays between the two, at the height of the circles, side by side or apart. Only when someone stands between them does it go below each card. It never goes next to the child.
 - A couple with a common ancestor gets a double line in purple, because red reads as an error, and its sign takes the same color. `source/client/family/kin-couples.ts` computes it from the parents. A probable link on the way to the ancestor dashes the line. The tree draws it up to cousins of the third degree, and the panel tells any kinship, with a link to each common ancestor. A guest sees it only when both have died.
 - Children of one mother with the same whole date of birth are twins. `source/client/family/twins.ts` finds them, and nothing in the file says so. They stand together, their lines open from one point, and the card and the panel have the word, by sex and by how many they are. A twin without a birthplace takes the one of the other as certain, and the panel tells where it came from. A guest sees it only when both have died.
 - A flag on the card tells the state of birth in Brazil, or the country. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag.
 - A small badge marks who entered the tree since the last visit of each person. The Worker keeps who someone already knows among the read marks of the bell, as `known-<person>`, so the badge is the same on every device. The first visit marks everyone as known and shows no badge. Opening the sheet of a person takes the badge away, and so does marking all the news as read.
-- A newcomer inside a closed limb puts a dot on the button that leads there by the shortest way, unless the filters hide that person. `known-people.ts` decides who is new, and `newcomers.ts` draws the badge. A guest has no read marks, so no badge.
+- A newcomer inside a closed limb puts a dot on the button that leads there by the shortest way, unless the filters hide that person. `known-items.ts` decides who is new, and `newcomers.ts` draws the badge. A guest has no read marks, so no badge.
 - A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend shows one flag, on its example card.
 - `source/client/tree/camera.ts` moves the tree. The zoom stretches what is already drawn, and the tree is drawn sharp again once the fingers stop. `leaf-merging.ts` joins the leaves of a large tree in a few paths, and only the limbs on the screen grow when every limb opens.
 - The places in the tree are written in `rem`, and the camera divides its zoom by the size of the text of the page, so a larger text keeps every card in proportion and only starts the tree closer.
@@ -466,6 +466,16 @@ The person sheet, the edit form, the book, and the GEDCOM file show them. The GE
 ## Icons beside text
 
 `source/client/styles/icon-text.css` has the only rule that puts an icon beside a text. It covers every link, button, label, and summary with an icon, and centers both. `source/checks/icon-rules.ts` runs with the repository check. It refuses a style that changes the alignment of one of those elements, or that moves an icon by hand.
+
+### Rows of buttons
+
+`button-row.css` is the one rule for the buttons that end a window, a card, or a form, in `.sheet-foot` and `.button-row`. Buttons stay side by side when they fit, and wrap when they do not. The main button is always the last one in the page, so it is on the right, or alone at the bottom.
+
+A question that deletes or replaces something puts `Cancelar` in that last place instead, so a tap by habit changes nothing. The keyboard and a screen reader follow the same order as the screen, because no style changes the order. To copy something that the page already shows, use an icon beside it.
+
+### While something loads
+
+`waitingHtml` of `source/client/dialogs/loading.ts` draws a branch that grows, with the words of what is coming. Every window that waits for the Worker uses it. The document reader, the book, and the comparison draw a branch or a leaf over the picture. It fades in only after a moment, so a quick answer shows no flash, and it stands still when the device asks for less motion. A failure takes its place, with `Tentar de novo`.
 
 ## Link confidence
 
@@ -697,7 +707,9 @@ The device crops the photo and sends a JPEG of 640 by 640 pixels. The Worker ref
 
 The photo stays in Workers KV as `person-photo:<person>`, and never in this repository. Its metadata holds a version, which is part of the address, so the browser keeps a photo for a week and still shows a new one at once.
 
-A guest receives no photo, not even of who died: the Worker answers 403 to the list and to each photo. The initials stay under the photo, and appear when there is none or when it does not load. The book, the shared picture, and the 3D tree use only the initials.
+The camera on the face in the person sheet opens the photos of the device at once, and then the window to frame the face. A tap on a face with a photo shows it large, with the button that removes it.
+
+A guest sees every photo, also of who is alive, and changes none. The initials stay under the photo, and appear when there is none or when it does not load. The book, the shared picture, and the 3D tree use only the initials.
 
 ## Home screen app
 
@@ -770,13 +782,22 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name.
 
-A window with something to say has a value, such as `compare`, `document`, `dossier`, `edit`, `export`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `report`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `archive`, `book`, `calendar`, `dates`, `failures`, `history`, `notifications`, `recollection`, `timeline`, `tour`, and `week-summary`.
+A window with something to say has a value, such as `archive`, `compare`, `document`, `dossier`, `edit`, `export`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `report`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `book`, `calendar`, `dates`, `failures`, `history`, `notifications`, `recollection`, `timeline`, `tour`, and `week-summary`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
 The map writes what it shows under names of its own: `place` for one place, `route` for the path of one person, and `places` and `off-map` for its two lists. A place needs an entry in `places` of `data/family.json`, with its position, before the map can show it. A city that has none leaves its events off the map.
 
-The old name `mysteries` still opens `questions`, and `documents` and `sources` still open `archive`, which holds the pictures of documents, the references without a picture, and the links.
+The old name `mysteries` still opens `questions`, and `documents` and `sources` still open `archive`.
+
+Every document of the archive has one card of the same shape:
+
+- The pages of one document share a card, which tells how many there are, and the arrows of the reader go through all of them. `source/client/scenes/documents/document-sets.ts` finds them by the title, without a field for it.
+- A record known only from an index goes in `indexRecords` of `data/family.json`. Its card opens the site that has it.
+- `sheetAddresses` of a document gives the address of each page, when they differ. The link of the reader follows the page on the screen.
+- `source/client/scenes/documents/document-owner.ts` writes the line below the title. When the title is about someone else, the line names the relative and says what they are to that person.
+- `source/client/archive/archive-filter.ts` has the filters, and the value of `archive` in the address holds them. What was typed and the chosen people stay out of the address.
+- A document that arrived since the last visit is new until it opens. The Worker keeps it as `paper-<document>`, beside the people.
 
 The page takes an unknown name or value out of the address without a new entry in the history, and opens as if it was not there. A visit to a path that does not exist goes to the first page. A missing picture or API path still answers with an error.
 
@@ -882,10 +903,9 @@ The page adds them only after the server says that the person is an administrato
 
 The build writes two pages: `dist/index.html` for the family and `dist/guest/index.html` for guests, which `source/client/guest/guest-family.ts` reduces before anything is written. With changes in the tree, the Worker reduces the changed family in the same way.
 
-The Worker gives a guest only the second page, the scripts, styles, and icons, and the pictures of documents that `source/client/guest/open-documents.ts` lists. Every other file answers 404, and every route of the API but `GET /api/access` and `POST /api/site-failures` answers 403.
+The Worker gives a guest only the second page, the scripts, styles, and icons, and the pictures of documents that `source/client/guest/open-documents.ts` lists. Every other file answers 404, and the API answers 403 to everything but `GET /api/access`, the routes that read photos, and `POST /api/site-failures`.
 
-- Someone alive appears with the name and the place in the tree, and nothing else.
-- Nobody appears with a photo, alive or not.
+- Someone alive appears with the name, the photo, and the place in the tree, and nothing else.
 - A text about someone who died is left out when it names someone alive, a person outside the tree in a recent generation, or a personal number.
 - A document appears only when its picture was reviewed and listed, and nobody alive is in it. A new document stays hidden from guests until someone reads the whole picture and adds its id to the list.
 

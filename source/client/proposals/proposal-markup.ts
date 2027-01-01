@@ -74,8 +74,8 @@ export function doubtsHtml(
   }
   const items = doubts.map(({ id, question }) => {
     const answer = answers.get(id) ?? '';
-    const form = `<form class="proposal-answer" data-answer-form="${id}"><label class="field-label proposal-answer-field">${proposalTexts.answerLabel}<input autocomplete="off" class="ui-input" data-element="proposal-answer" maxlength="${String(ANSWER_LENGTH)}" type="text" value="${escapedHtml(answer)}"></label><button class="button" data-clear-answer="${id}" type="button">${proposalTexts.clearAnswer}</button><button class="button primary" type="submit">${proposalTexts.keepAnswer}</button></form>`;
-    const buttons = `<div class="proposal-pair"><button class="button" data-doubt-place="${id}" type="button">${proposalTexts.seeInPicture}</button><button class="button" data-write="${id}" type="button"${isLocked ? ' disabled' : ''}>${proposalTexts.write}</button></div>`;
+    const form = `<form class="button-row" data-answer-form="${id}"><label class="field-label proposal-answer-field">${proposalTexts.answerLabel}<input autocomplete="off" class="ui-input" data-element="proposal-answer" maxlength="${String(ANSWER_LENGTH)}" type="text" value="${escapedHtml(answer)}"></label><button class="button" data-clear-answer="${id}" type="button">${proposalTexts.clearAnswer}</button><button class="button primary" type="submit">${proposalTexts.keepAnswer}</button></form>`;
+    const buttons = `<div class="button-row"><button class="button" data-doubt-place="${id}" type="button">${proposalTexts.seeInPicture}</button><button class="button" data-write="${id}" type="button"${isLocked ? ' disabled' : ''}>${proposalTexts.write}</button></div>`;
     const known = answer.length === 0 ? '' : `<p><b>${escapedHtml(answer)}</b></p>`;
     return `<li class="proposal-doubt"><p>${escapedHtml(question)}</p>${writingId === id ? form : `${known}${buttons}`}</li>`;
   });

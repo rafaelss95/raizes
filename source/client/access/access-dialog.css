@@ -8,12 +8,6 @@
   min-width: 0;
 }
 
-.access-actions {
-  display: grid;
-  gap: var(--space-8);
-  grid-template-columns: 1fr 1fr;
-}
-
 .access-back {
   align-items: center;
   background-color: transparent;

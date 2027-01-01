@@ -1,4 +1,5 @@
 import type { BloodRelation } from '#source/client/family/blood-kinship';
+import type { PathStep } from '#source/client/family/kinship-path';
 import type { Kinship } from '#source/client/texts/kinship-words';
 import { isViewer } from '#source/client/app/viewer';
 import { BloodKind, bloodRelation } from '#source/client/family/blood-kinship';
@@ -8,6 +9,7 @@ import {
   areCompanions,
   areFormerSpouses,
   byGender,
+  childIds,
   isFemale,
   parentIds,
   partnerIds,
@@ -42,8 +44,8 @@ export function kinshipOf(rootId: string, id: string): Kinship {
 export function kinshipWithName(rootId: string, id: string): string {
   const kinship = kinshipOf(rootId, id);
   const label = kinshipTitle(kinship);
-  const bridge = partnerIds(id).find((partner) => {
-    const ofBridge = kinshipOf(rootId, partner);
+  const bridge = [partnerIds(id), childIds(id)].flat().find((relative) => {
+    const ofBridge = kinshipOf(rootId, relative);
     return [true, false].some((isOfWoman) =>
       kinship.word.endsWith(kinshipCopy.ofPersonEnding(isOfWoman, ofBridge)),
     );
@@ -73,7 +75,7 @@ function kinshipByMarriage(rootId: string, id: string): Kinship {
 
 export function partnerKinWord(fromId: string, id: string): string {
   if (areFormerSpouses(fromId, id)) {
-    return byGender(id, kinshipCopy.formerSpouse);
+    return kinshipCopy.formerSpouse;
   }
   return byGender(id, areCompanions(fromId, id) ? kinshipCopy.companion : kinshipCopy.spouse);
 }
@@ -103,10 +105,21 @@ function relativeByMarriage(rootId: string, id: string): Kinship {
   const bridge = steps[cut]?.id;
   const before = steps[cut - 1]?.id;
   if (bridge == null || before == null) {
-    return plainKinship(kinshipCopy.relative);
+    return relativeOfRelative(rootId, id, steps);
   }
-  return bridge === id
-    ? kinshipThrough(rootId, before, plainKinship(partnerKinWord(before, id)))
+  if (bridge === id) {
+    return kinshipThrough(rootId, before, plainKinship(partnerKinWord(before, id)));
+  }
+  const relation = bloodRelation(bridge, id);
+  return relation == null
+    ? relativeOfRelative(rootId, id, steps)
+    : kinshipThrough(rootId, bridge, relation.kinship);
+}
+
+function relativeOfRelative(rootId: string, id: string, steps: ReadonlyArray<PathStep>): Kinship {
+  const bridge = steps.find((step) => step.id !== id && bloodRelation(step.id, id) != null)?.id;
+  return bridge == null
+    ? plainKinship(kinshipCopy.relative)
     : kinshipThrough(rootId, bridge, bloodRelation(bridge, id)?.kinship ?? null);
 }
 

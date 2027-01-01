@@ -6,7 +6,7 @@ export const photoTexts = {
   cropLabel: 'Posição da foto',
   inviteHint: 'Ela aparece na árvore e na sua ficha.',
   inviteTitle: 'Ponha a sua foto',
-  privacy: 'Só a família vê. Visitantes não recebem nenhuma foto.',
+  privacy: 'A família e os visitantes veem esta foto.',
   remove: 'Remover foto',
   removed: 'Foto removida.',
   saved: 'Foto salva.',

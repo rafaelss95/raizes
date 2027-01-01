@@ -7,8 +7,16 @@ import { ignoreFailure, isInside } from '#source/client/controls/elements';
 import { setUnreadWindows } from '#source/client/controls/unread-windows';
 import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { isGuest } from '#source/client/family/family-store';
+import { listenToMetDocuments, meetLastDocument } from '#source/client/family/met-documents';
+import { newDocuments } from '#source/client/family/new-items';
 import { refreshEmailNews, startEmailNews } from '#source/client/notifications/email-news';
-import { keepFirstVisit, knownMark, newcomerIds } from '#source/client/notifications/known-people';
+import {
+  ItemList,
+  keepFirstVisit,
+  knownMark,
+  newIds,
+  newMarks,
+} from '#source/client/notifications/known-items';
 import {
   markAllRead,
   markRead,
@@ -38,8 +46,9 @@ export function startNotifications(): void {
   registerPageActions({ seeNews, showNews: showChanges, toggleNotifications });
   startSheet(sheet, openNotifications);
   startEmailNews();
+  listenToMetDocuments(readDocument);
   listenToMeetings((id) => {
-    keep(markRead(knownMark(id), true)).catch(ignoreFailure);
+    keep(markRead(knownMark(ItemList.PEOPLE, id), true)).catch(ignoreFailure);
   });
   elementOf(sheet.element, HTMLElement).addEventListener('close', () => {
     showExpanded(false);
@@ -50,7 +59,7 @@ export function startNotifications(): void {
     }
   });
   elementOf('notifications-read-all', HTMLElement).addEventListener('click', () => {
-    keep(markAllRead([...newcomerIds()].map((id) => knownMark(id)))).catch(ignoreFailure);
+    keep(markAllRead(newMarks())).catch(ignoreFailure);
   });
   bodyElement().addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest('button') : null;
@@ -162,6 +171,13 @@ async function refresh(): Promise<void> {
   if (isLoaded) {
     await keepFirstVisit();
     meetPerson(viewState.selectedId ?? '');
+    meetLastDocument();
+  }
+}
+
+function readDocument(id: string): void {
+  if (newIds(ItemList.DOCUMENTS).has(id)) {
+    keep(markRead(knownMark(ItemList.DOCUMENTS, id), true)).catch(ignoreFailure);
   }
 }
 
@@ -188,7 +204,8 @@ function showExpanded(isOpen: boolean): void {
 
 function showChanges(): void {
   showBell();
-  setNewcomers(newcomerIds());
+  setNewcomers(newIds(ItemList.PEOPLE));
+  newDocuments.keep(newIds(ItemList.DOCUMENTS));
   if (isSheetOpen(sheet)) {
     drawList();
   }

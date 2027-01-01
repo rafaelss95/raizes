@@ -4,7 +4,8 @@ import type { LinePlace, ReadingScript } from '#source/client/scenes/documents/r
 import { personAddress } from '#source/client/app/page-address';
 import { elementOf, escapedHtml, isMotionReduced } from '#source/client/page/dom';
 import { canvasOf } from '#source/client/scenes/camera/canvas-frame';
-import { clueBadgeHtml, ownerAndYear } from '#source/client/scenes/documents/document-cards';
+import { ownerAndYear } from '#source/client/scenes/documents/document-owner';
+import { setPlaceOf } from '#source/client/scenes/documents/document-sets';
 import { isJoinedToNext, joinedText } from '#source/client/scenes/documents/line-joins';
 import { lineProgress } from '#source/client/scenes/documents/reading-script';
 import { placesAttribute } from '#source/client/scenes/documents/text-places';
@@ -70,27 +71,31 @@ export function oldTextHtml({ passages }: FamilyDocument): string {
 
 export function showSheetPlace(
   { nextSheet, previousSheet, sheetPlace, sheets }: DocumentElements,
-  { sheetCount, sheetIndex }: SheetPlace,
+  familyDocument: FamilyDocument,
+  sheetIndex: number,
 ): void {
-  const place = sheetPlaceText(sheetIndex + 1, sheetCount);
-  Object.assign(sheets, { hidden: sheetCount < 2 });
+  const { countAfter, countBefore, nextId, previousId } = setPlaceOf(familyDocument);
+  const ownCount = familyDocument.sheets.length;
+  const total = countBefore + ownCount + countAfter;
+  const place = sheetPlaceText(countBefore + sheetIndex + 1, total);
+  Object.assign(sheets, { hidden: total < 2 });
   if (sheetPlace.textContent === place) {
     return;
   }
   Object.assign(sheetPlace, { textContent: place });
-  Object.assign(nextSheet, { disabled: sheetIndex === sheetCount - 1 });
-  Object.assign(previousSheet, { disabled: sheetIndex === 0 });
+  Object.assign(nextSheet, { disabled: nextId == null && sheetIndex === ownCount - 1 });
+  Object.assign(previousSheet, { disabled: previousId == null && sheetIndex === 0 });
+  showLink(familyDocument, sheetIndex);
 }
 
 export function writeDocument(familyDocument: FamilyDocument): void {
-  const title = elementOf('document-title', HTMLElement);
-  title.innerHTML = `${escapedHtml(familyDocument.title)}${clueBadgeHtml(familyDocument)}`;
+  elementOf('document-sheet-place', HTMLElement).textContent = '';
+  elementOf('document-title', HTMLElement).textContent = familyDocument.title;
+  elementOf('document-clue', HTMLElement).hidden = familyDocument.isClue !== true;
   elementOf('document-people', HTMLElement).textContent = ownerAndYear(familyDocument);
   elementOf('document-original', HTMLElement).innerHTML = oldTextHtml(familyDocument);
   elementOf('document-location', HTMLElement).textContent = `${familyDocument.location}.`;
-  const link = elementOf('document-link', HTMLAnchorElement);
-  link.href = familyDocument.address;
-  link.textContent = sourceLinkText(familyDocument.address);
+  showLink(familyDocument, 0);
 }
 
 function isBeingUsed(text: HTMLElement): boolean {
@@ -120,6 +125,13 @@ function linePlaceOf({ dataset }: HTMLElement): LinePlace {
   return { lineIndex: numberFrom(dataset.line), passageIndex: numberFrom(dataset.passage) };
 }
 
+function showLink({ address, sheetAddresses = [] }: FamilyDocument, sheetIndex: number): void {
+  const shownAddress = sheetAddresses[sheetIndex] ?? address;
+  const link = elementOf('document-link', HTMLAnchorElement);
+  link.href = shownAddress;
+  link.textContent = sourceLinkText(shownAddress);
+}
+
 export type DocumentElements = {
   canvas: HTMLCanvasElement;
   end: HTMLElement;
@@ -132,5 +144,3 @@ export type DocumentElements = {
   text: HTMLElement;
   viewer: HTMLElement;
 };
-
-type SheetPlace = { sheetCount: number; sheetIndex: number };

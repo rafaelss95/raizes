@@ -1,48 +1,21 @@
 import type { FamilyDocument, Person, PersonLink } from '#source/client/family/family-types';
-import type { Kinship } from '#source/client/texts/kinship-words';
-import { viewState } from '#source/client/app/view-state';
 import { isLockedDocument } from '#source/client/family/document-access';
-import { isKnownPerson, personOf } from '#source/client/family/family-store';
-import { kinshipOf } from '#source/client/family/kinship';
-import { rootNameUnlessViewer } from '#source/client/family/kinship-to-root';
-import { byGender, isFemale } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
+import { ownerAndYear } from '#source/client/scenes/documents/document-owner';
 import { lockedThumbnailHtml, reservedSealHtml } from '#source/client/scenes/documents/lock-look';
 import { PictureState } from '#source/client/scenes/documents/picture-state';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import {
   documentTexts,
   originalBookText,
-  ownerText,
-  parentsText,
-  possessivePlurals,
-  possessiveWords,
   reservedDocumentText,
-  severalKinship,
 } from '#source/client/texts/documents-texts';
-import { kinshipCopy } from '#source/client/texts/kinship-texts';
-import { coupleKinship } from '#source/client/texts/kinship-words';
 
-export function documentCardHtml(familyDocument: FamilyDocument): string {
-  return cardHtml(familyDocument, { height: 60, note: ownerAndYear(familyDocument) });
-}
-
-export function documentOwnerKinship({ ownerIds }: FamilyDocument): string | null {
-  const { rootId } = viewState;
-  const [personId, partnerId] = ownerIds;
-  const kinship = ownerKinship(personId);
-  if (personId == null || kinship == null || !kinshipCopy.isNamed(kinship)) {
-    return null;
-  }
-  const ownerName = rootNameUnlessViewer();
-  const { father, mother } = personOf(rootId);
-  if (partnerId != null && father === personId && mother === partnerId) {
-    return parentsText(ownerName);
-  }
-  const several = kinshipOfBoth(kinship, ownerKinship(partnerId));
-  return several == null
-    ? ownerText({ kinship, ownerName, possessive: byGender(personId, possessiveWords) })
-    : ownerText({ kinship: several, ownerName, possessive: pluralPossessive(personId, partnerId) });
+export function documentCardHtml(
+  familyDocument: FamilyDocument,
+  { badge = null, note = ownerAndYear(familyDocument) }: Partial<CardLook> = {},
+): string {
+  return cardHtml(familyDocument, { badge, height: 60, note });
 }
 
 export function documentsOf(id: string): ReadonlyArray<FamilyDocument> {
@@ -61,12 +34,6 @@ export function clueBadgeHtml({ isClue }: FamilyDocument): string {
     : '';
 }
 
-export function ownerAndYear(familyDocument: FamilyDocument): string {
-  return [documentOwnerKinship(familyDocument), familyDocument.year]
-    .filter((text) => text != null)
-    .join(', ');
-}
-
 export function thumbnailHtml(familyDocument: FamilyDocument, height: number): string {
   if (isLockedDocument(familyDocument)) {
     return lockedThumbnailHtml();
@@ -78,28 +45,18 @@ export function personDocumentHtml(familyDocument: FamilyDocument): string {
   return cardHtml(familyDocument, { height: 48, note: originalBookText(familyDocument.year) });
 }
 
-function cardHtml(familyDocument: FamilyDocument, { height, note }: CardLook): string {
+function cardHtml(
+  familyDocument: FamilyDocument,
+  { badge = null, height, note }: CardLook,
+): string {
   const { id, title, year } = familyDocument;
   const picture = thumbnailHtml(familyDocument, height);
-  const text = `<span><b class="document-name">${escapedHtml(title)}${clueBadgeHtml(familyDocument)}</b><small class="document-note">${escapedHtml(isLockedDocument(familyDocument) ? reservedDocumentText(year) : note)}</small></span>`;
+  const badgeHtml =
+    badge == null
+      ? ''
+      : ` <span class="badge-slot"><span class="badge">${escapedHtml(badge)}</span></span>`;
+  const text = `<span><b class="document-name">${escapedHtml(title)}${clueBadgeHtml(familyDocument)}${badgeHtml}</b><small class="document-note">${escapedHtml(isLockedDocument(familyDocument) ? reservedDocumentText(year) : note)}</small></span>`;
   return `<button class="document-card" type="button" data-document="${id}">${picture}${text}</button>`;
 }
 
-function kinshipOfBoth(first: Kinship, second: Kinship | null): Kinship | null {
-  if (second == null) {
-    return null;
-  }
-  return first.word === second.word ? severalKinship(first) : coupleKinship(first, second);
-}
-
-function ownerKinship(id: string | undefined): Kinship | null {
-  const { rootId } = viewState;
-  return id === rootId || !isKnownPerson(id) ? null : kinshipOf(rootId, id);
-}
-
-function pluralPossessive(personId: string, partnerId = ''): string {
-  const areWomen = isFemale(personId) && isFemale(partnerId);
-  return areWomen ? possessivePlurals.feminine : possessivePlurals.masculine;
-}
-
-type CardLook = { height: number; note: string };
+type CardLook = { badge?: string | null; height: number; note: string };

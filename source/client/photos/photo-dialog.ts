@@ -12,6 +12,7 @@ import {
   isOwnPhoto,
   rememberPhoto,
 } from '#source/client/photos/person-photos';
+import { listenToPhotoFile } from '#source/client/photos/photo-file';
 import {
   choiceFootHtml,
   cropBodyHtml,
@@ -29,7 +30,7 @@ const screen: PhotoScreen = { isBusy: false, openNumber: 0, personId: '', stage:
 
 export function startPhoto(): void {
   const dialog = elementOf(sheet.element, HTMLElement);
-  registerPageActions({ openPhoto });
+  registerPageActions({ changePhoto, openPhoto });
   startSheet(sheet, openPhoto);
   dialog.addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest('button') : null;
@@ -37,17 +38,19 @@ export function startPhoto(): void {
       pressButton(button);
     }
   });
-  dialog.addEventListener('change', ({ target }) => {
-    const [file] = target instanceof HTMLInputElement ? (target.files ?? []) : [];
-    if (file != null) {
-      openFile(file).catch(ignoreFailure);
-    }
+  listenToPhotoFile(dialog, (file) => {
+    openFile(file).catch(ignoreFailure);
   });
   dialog.addEventListener('input', ({ target }) => {
     if (target instanceof HTMLInputElement && target.dataset.element === 'photo-zoom') {
       screen.stage?.zoomTo(target.valueAsNumber);
     }
   });
+}
+
+function changePhoto(personId: string, file: File): void {
+  openPhoto(personId);
+  openFile(file).catch(ignoreFailure);
 }
 
 function draw(): void {
@@ -86,6 +89,7 @@ async function openFile(file: File): Promise<void> {
     return;
   }
   picture.alt = '';
+  picture.className = 'photo-picture';
   picture.draggable = false;
   bodyElement().innerHTML = cropBodyHtml();
   footElement().innerHTML = cropFootHtml();

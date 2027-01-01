@@ -86,3 +86,14 @@
     transition: opacity var(--duration-420) ease, visibility var(--duration-420);
   }
 }
+
+.waiting {
+  height: 100%;
+  min-height: 17rem;
+  position: relative;
+  width: 100%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: picture-wait-enter var(--duration-300) ease var(--duration-220) backwards;
+  }
+}

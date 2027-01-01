@@ -114,7 +114,7 @@ export const SAMPLE_MARKUP = `
 </div>
 <div data-element="archive-modal" class="suggestion-modal" hidden>
   <button data-element="archive-close" data-dismiss data-part="close"></button>
-  <div data-element="archive-tools"><input data-element="archive-search"/><button data-element="archive-picture-filter"></button><p data-element="archive-count"></p><button data-element="archive-compare"></button></div>
+  <div data-element="archive-tools"><input data-element="archive-search"/><div data-element="archive-filters"></div><button data-element="archive-clear"></button><p data-element="archive-count"></p><button data-element="archive-compare"></button></div>
   <div data-element="archive-body" class="dialog-body"></div>
 </div>
 <div data-element="hypothesis-modal" class="suggestion-modal" hidden>

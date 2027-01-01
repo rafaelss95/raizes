@@ -1,29 +1,46 @@
-import type { SourceSection } from '#source/client/archive/source-list';
+import type { ArchiveFilter } from '#source/client/archive/archive-filter';
+import type { ArchiveSection } from '#source/client/archive/archive-items';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { archiveFields } from '#source/client/archive/archive-fields';
+import {
+  archiveFilterFrom,
+  archiveFilterValue,
+  isInArchiveFilter,
+  wholeArchive,
+} from '#source/client/archive/archive-filter';
 import { archiveHtml, excerptsHtml } from '#source/client/archive/archive-html';
 import {
-  isSourceMatch,
-  sourceHits,
-  SourceKind,
-  sourceSections,
-} from '#source/client/archive/source-list';
+  archiveItems,
+  archiveSections,
+  isItemMatch,
+  itemHits,
+} from '#source/client/archive/archive-items';
 import { closestElement } from '#source/client/controls/elements';
+import { FilterPanel } from '#source/client/controls/filter-panel';
 import { showSheet, startSheet } from '#source/client/dialogs/sheet';
+import { newDocuments } from '#source/client/family/new-items';
 import { elementOf } from '#source/client/page/dom';
 import { searchedWords } from '#source/client/search/found-words';
 import { sourceCountText } from '#source/client/texts/archive-texts';
 
 const sheet = { element: 'archive-modal', name: WindowName.ARCHIVE };
-const shown: ShownArchive = { hasPictureOnly: false, sections: [] };
+const shown: ShownArchive = { filter: wholeArchive, sections: [] };
+const panel = new FilterPanel('archive-filters', () =>
+  archiveFields(
+    () => shown.filter,
+    (changes) => {
+      showFilter({ ...shown.filter, ...changes });
+    },
+  ),
+);
 
 export function startArchive(): void {
   registerPageActions({ openArchive });
   startSheet(sheet, openArchive);
   searchField().addEventListener('input', filterArchive);
-  pictureFilter().addEventListener('click', () => {
-    shown.hasPictureOnly = !shown.hasPictureOnly;
-    filterArchive();
+  elementOf('archive-clear', HTMLElement).addEventListener('click', () => {
+    openArchive();
   });
   elementOf('archive-compare', HTMLElement).addEventListener('click', () => {
     pageAction('openCompare')();
@@ -40,44 +57,47 @@ function bodyElement(): HTMLElement {
   return elementOf('archive-body', HTMLElement);
 }
 
-function drawArchive(): void {
-  const sections = sourceSections();
-  const kinds = new Set(sections.flatMap(({ sources }) => sources.map(({ kind }) => kind)));
-  Object.assign(shown, { hasPictureOnly: false, sections });
-  searchField().value = '';
-  bodyElement().innerHTML = archiveHtml(sections);
-  elementOf('archive-tools', HTMLElement).hidden = sections.length === 0;
-  pictureFilter().hidden = !kinds.has(SourceKind.DOCUMENTS) || kinds.size === 1;
-  showMatches();
-}
-
 function filterArchive(): void {
   showMatches();
   bodyElement().scrollTop = 0;
 }
 
-function openArchive(): void {
-  drawArchive();
-  showSheet(sheet);
-}
-
-function pictureFilter(): HTMLElement {
-  return elementOf('archive-picture-filter', HTMLElement);
+function openArchive(value = ''): void {
+  newDocuments.refresh();
+  Object.assign(shown, {
+    filter: archiveFilterFrom(value),
+    sections: archiveSections(archiveItems()),
+  });
+  searchField().value = '';
+  bodyElement().innerHTML = archiveHtml(shown.sections);
+  elementOf('archive-tools', HTMLElement).hidden = shown.sections.length === 0;
+  panel.draw();
+  showFilter(shown.filter);
 }
 
 function searchField(): HTMLInputElement {
   return elementOf('archive-search', HTMLInputElement);
 }
 
+function showFilter(filter: ArchiveFilter): void {
+  shown.filter = filter;
+  panel.sync();
+  showSheet(sheet, archiveFilterValue(filter));
+  filterArchive();
+}
+
 function showMatches(): void {
-  const { hasPictureOnly, sections } = shown;
-  const filter = { hasPictureOnly, query: searchField().value.trim() };
-  const searched = searchedWords(filter.query);
-  const visibleEntries = [...bodyElement().querySelectorAll('section')].map((section, index) => {
-    const sources = sections[index]?.sources ?? [];
-    const hits = sources.map((source) => sourceHits(source, searched));
-    const matches = sources.map(
-      (source, place) => isSourceMatch(source, filter) || (hits[place] ?? []).length > 0,
+  const { filter, sections } = shown;
+  const query = searchField().value.trim();
+  const searched = searchedWords(query);
+  let total = 0;
+  for (const [index, section] of [...bodyElement().querySelectorAll('section')].entries()) {
+    const items = sections[index]?.items ?? [];
+    const hits = items.map((item) => itemHits(item, searched));
+    const matches = items.map(
+      (item, place) =>
+        isInArchiveFilter(item, filter) &&
+        (isItemMatch(item, query) || (hits[place] ?? []).length > 0),
     );
     for (const [place, excerpts] of [...section.querySelectorAll('[data-excerpts]')].entries()) {
       excerpts.innerHTML = excerptsHtml(hits[place] ?? []);
@@ -85,14 +105,14 @@ function showMatches(): void {
     for (const [place, entry] of [...section.querySelectorAll('[data-source]')].entries()) {
       entry.toggleAttribute('hidden', matches[place] !== true);
     }
-    const visible = matches.filter(Boolean);
-    section.toggleAttribute('hidden', visible.length === 0);
-    return visible;
-  });
-  const total = visibleEntries.flat().length;
-  pictureFilter().setAttribute('aria-pressed', String(hasPictureOnly));
+    const count = matches.filter(Boolean).length;
+    section.toggleAttribute('hidden', count === 0);
+    total += count;
+  }
+  const isWhole = query.length === 0 && archiveFilterValue(filter).length === 0;
+  elementOf('archive-clear', HTMLElement).hidden = isWhole && filter.ids == null;
   elementOf('archive-count', HTMLElement).textContent = sourceCountText(total);
   elementOf('archive-empty', HTMLElement).toggleAttribute('hidden', total > 0);
 }
 
-type ShownArchive = { hasPictureOnly: boolean; sections: ReadonlyArray<SourceSection> };
+type ShownArchive = { filter: ArchiveFilter; sections: ReadonlyArray<ArchiveSection> };

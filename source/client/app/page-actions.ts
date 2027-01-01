@@ -23,6 +23,7 @@ export type NoticeUndo = () => void;
 
 export type PageActions = {
   cancelDrag: () => void;
+  changePhoto: (personId: string, file: File) => void;
   clearFanFamily: () => void;
   closeSelects: () => void;
   drawTraitFields: () => void;
@@ -38,7 +39,7 @@ export type PageActions = {
   openAccess: (shown?: string) => void;
   openAlerts: () => void;
   openAppearance: () => void;
-  openArchive: () => void;
+  openArchive: (value?: string) => void;
   openBackups: () => void;
   openBook: (value?: string) => void;
   openCalendar: () => void;
