@@ -64,6 +64,7 @@
 }
 
 .filters-drawer {
+  --select-height: 2.75rem;
   background-color: var(--surface);
   border-left: 0;
   bottom: 0;
@@ -309,13 +310,6 @@
   }
 }
 
-[data-view='canopy'] .confirmation-field,
-[data-view='lines'] .confirmation-field {
-  @media (--phone) {
-    grid-column: 1 / -1;
-  }
-}
-
 [data-view='family'] {
   --filters-empty-display: block;
 }
@@ -323,6 +317,7 @@
 [data-view='family'] .branches-field,
 [data-view='family'] .confirmation-field,
 [data-view='family'] .reach-field,
+[data-view='family'] .trait-fields .filter-field,
 [data-view='fan'] .reach-field,
 [data-view='generations'] .reach-field,
 [data-view='map'] .reach-field,

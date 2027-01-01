@@ -7,20 +7,17 @@ export function activeFilterCount(filters: ActiveFilters): number {
     isReachUsed && filters.reach !== Reach.DIRECT,
     hasSeveralPeople && filters.chosenBranchCount !== filters.branchCount,
     hasSeveralPeople && filters.hasConfirmation,
-    filters.hasLegendFilter,
     filters.isFanFamilyChosen,
-    filters.view === ViewId.MAP && filters.hasEraFilter,
   ];
-  return activeFilters.filter(Boolean).length;
+  return activeFilters.filter(Boolean).length + (hasSeveralPeople ? filters.traitCount : 0);
 }
 
 export type ActiveFilters = {
   branchCount: number;
   chosenBranchCount: number;
   hasConfirmation: boolean;
-  hasEraFilter: boolean;
-  hasLegendFilter: boolean;
   isFanFamilyChosen: boolean;
   reach: Reach;
+  traitCount: number;
   view: ViewId;
 };

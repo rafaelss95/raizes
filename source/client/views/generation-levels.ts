@@ -1,5 +1,5 @@
 import { viewState } from '#source/client/app/view-state';
-import { isKeptByConfirmation } from '#source/client/controls/confirmation-filter';
+import { isMatch } from '#source/client/controls/tree-matches';
 import { allBranchIds, branchesOf } from '#source/client/family/branches';
 import {
   childIds,
@@ -13,7 +13,7 @@ export function visibleLevels(): ReadonlyMap<string, number> {
 }
 
 export function isInFilters(id: string): boolean {
-  return isInBranches(id) && isKeptByConfirmation(id);
+  return isInBranches(id) && isMatch(id);
 }
 
 export function generationLevels(rootId: string): ReadonlyMap<string, number> {

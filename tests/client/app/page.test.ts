@@ -4,6 +4,7 @@ import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
+import { LifeState, anyTrait, TraitKind } from '#source/client/family/person-traits';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
@@ -32,17 +33,15 @@ test('draws the tree of the start person', () => {
 });
 
 test('opens on the person and the filters of the address', () => {
-  const search = '?view=canopy&person=aunt&reach=complete&branches=bosque&legend=family';
+  const search = '?view=canopy&person=aunt&reach=complete&branches=bosque&life=living';
   const { history } = openWholePage({ search });
   expect(viewState).toMatchObject({
     branches: ['bosque'],
-    legendFilter: 'family',
     reach: Reach.COMPLETE,
     selectedId: 'aunt',
+    traits: { ...anyTrait, [TraitKind.LIVES]: [LifeState.LIVING] },
   });
   expect(controlOf('person-panel').textContent).toContain('Eva do Bosque');
-  const legendFilter = controlLike({ data: { filter: 'family' } });
-  expect(legendFilter.getAttribute('aria-pressed')).toBe('true');
   expect(controlOf('filters-badge').hidden).toBe(false);
   expect(controlOf('filters-badge').textContent).toBe('3');
   expect(history.address.search).toBe(search);
@@ -103,7 +102,7 @@ test.each([
   ['journey', 'journey'],
   ['kinship=child,aunt', 'kinship-modal'],
   ['people=lago', 'people-modal'],
-  ['evidence=weak', 'evidence-modal'],
+  ['levels', 'levels-modal'],
   ['progress=2', 'progress-modal'],
   ['questions', 'questions-modal'],
   ['opening', 'opening'],

@@ -123,9 +123,9 @@ function answerClick(target: Element): void {
   if (openPaper(target)) {
     return;
   }
-  const strength = target.closest<HTMLElement>('[data-evidence]')?.dataset.evidence;
-  if (strength != null) {
-    pageAction('openEvidence')(strength);
+  const leveledId = target.closest<HTMLElement>('[data-levels]')?.dataset.levels;
+  if (leveledId != null) {
+    pageAction('openLevels')(leveledId);
     return;
   }
   const relativeId = target.closest<HTMLElement>('[data-go-to]')?.dataset.goTo;

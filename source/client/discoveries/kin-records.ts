@@ -7,7 +7,7 @@ import { deceasedPeople, nearestBirthOf } from '#source/client/discoveries/life-
 import { ageAt, deceasedCouples } from '#source/client/discoveries/marriage-records';
 import { family, personOf } from '#source/client/family/family-store';
 import { commonAncestry, isWeakAncestry } from '#source/client/family/kin-couples';
-import { isWeakLink, LinkLevel, levelOf } from '#source/client/family/link-level';
+import { isWeakLevel, isWeakLink, levelOf } from '#source/client/family/link-level';
 import { parentIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
 import { twinIds, twinsWord } from '#source/client/family/twins';
@@ -121,9 +121,8 @@ function gapOf(couple: Couple): AgeGap | null {
     elder: first.person,
     isApproximate: isFromBaptism || exactGap == null,
     isFromBaptism,
-    isProbable: births.some(
-      ({ date, person: { baptismProof, birthProof, proof } }) =>
-        levelOf((date.isFromBaptism ? baptismProof : birthProof) ?? proof) === LinkLevel.PROBABLE,
+    isProbable: births.some(({ date, person: { baptismProof, birthProof, proof } }) =>
+      isWeakLevel(levelOf((date.isFromBaptism ? baptismProof : birthProof) ?? proof)),
     ),
     years: exactGap ?? last.date.year - first.date.year,
     younger: last.person,

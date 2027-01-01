@@ -197,6 +197,63 @@
             <option data-page-value="complete">{page.reachComplete}</option>
           </select>
         </div>
+        <div class="confirmation-field field multiselect" data-element="confirmation-field">
+          <span class="label-row"
+            ><span id="confirmation-label">{page.confirmation}</span
+            ><button
+              aria-describedby="tooltip-confirmation"
+              aria-expanded="false"
+              class="help-button"
+              data-label="{page.confirmationHelp}"
+              data-page-aria-label="{page.confirmationHelp}"
+              data-tooltip="confirmation"
+              type="button"
+            >
+              {page.questionMark}
+            </button></span
+          >
+          <div
+            class="rich-tooltip"
+            data-element="tooltip-confirmation"
+            hidden
+            id="tooltip-confirmation"
+            role="tooltip"
+          >
+            <p>{page.confirmationTooltip}</p>
+            <ul>
+              <li><b>{page.confirmationDocumentTerm}</b> {page.confirmationDocumentTooltip}</li>
+              <li><b>{page.confirmationFamilyTerm}</b> {page.confirmationFamilyTooltip}</li>
+              <li>
+                <b>{page.confirmationVeryProbableTerm}</b> {page.confirmationVeryProbableTooltip}
+              </li>
+              <li><b>{page.confirmationProbableTerm}</b> {page.confirmationProbableTooltip}</li>
+            </ul>
+            <p class="tooltip-note">{page.confirmationNote}</p>
+          </div>
+          <button
+            aria-expanded="false"
+            aria-haspopup="listbox"
+            aria-labelledby="confirmation-label confirmation-button"
+            class="multiselect-button"
+            data-element="confirmation-button"
+            id="confirmation-button"
+            type="button"
+          >
+            <span data-element="confirmation-text">{page.allBranches}</span
+            ><span aria-hidden="true" class="select-chevron"></span>
+          </button>
+          <div
+            aria-labelledby="confirmation-label"
+            aria-multiselectable="true"
+            class="multiselect-list"
+            data-element="confirmation-list"
+            hidden
+            role="listbox"
+          >
+            {family.confirmationOptions}
+          </div>
+        </div>
+        <div class="filter-panel trait-fields" data-element="first-trait-fields"></div>
         <div class="branches-field field multiselect" data-element="branches-field">
           <span class="label-row"
             ><span id="branches-label">{page.branches}</span
@@ -248,59 +305,7 @@
             {family.branchOptions}
           </div>
         </div>
-        <div class="confirmation-field field multiselect" data-element="confirmation-field">
-          <span class="label-row"
-            ><span id="confirmation-label">{page.confirmation}</span
-            ><button
-              aria-describedby="tooltip-confirmation"
-              aria-expanded="false"
-              class="help-button"
-              data-label="{page.confirmationHelp}"
-              data-page-aria-label="{page.confirmationHelp}"
-              data-tooltip="confirmation"
-              type="button"
-            >
-              {page.questionMark}
-            </button></span
-          >
-          <div
-            class="rich-tooltip"
-            data-element="tooltip-confirmation"
-            hidden
-            id="tooltip-confirmation"
-            role="tooltip"
-          >
-            <p>{page.confirmationTooltip}</p>
-            <ul>
-              <li><b>{page.confirmationDocumentTerm}</b> {page.confirmationDocumentTooltip}</li>
-              <li><b>{page.confirmationFamilyTerm}</b> {page.confirmationFamilyTooltip}</li>
-              <li><b>{page.confirmationProbableTerm}</b> {page.confirmationProbableTooltip}</li>
-            </ul>
-            <p class="tooltip-note">{page.confirmationNote}</p>
-          </div>
-          <button
-            aria-expanded="false"
-            aria-haspopup="listbox"
-            aria-labelledby="confirmation-label confirmation-button"
-            class="multiselect-button"
-            data-element="confirmation-button"
-            id="confirmation-button"
-            type="button"
-          >
-            <span data-element="confirmation-text">{page.allBranches}</span
-            ><span aria-hidden="true" class="select-chevron"></span>
-          </button>
-          <div
-            aria-labelledby="confirmation-label"
-            aria-multiselectable="true"
-            class="multiselect-list"
-            data-element="confirmation-list"
-            hidden
-            role="listbox"
-          >
-            {family.confirmationOptions}
-          </div>
-        </div>
+        <div class="filter-panel trait-fields" data-element="last-trait-fields"></div>
       </div>
     </div>
     <div class="stage" data-element="stage">
@@ -618,7 +623,7 @@
         <div
           class="legend-popup"
           data-element="legend-popup"
-          data-page-aria-label="{page.legendFilters}"
+          data-page-aria-label="{page.legend}"
           id="legend-popup"
           role="group"
         >
@@ -698,8 +703,13 @@
               ><span>{page.legendSolidLine}</span>
             </span>
             <span class="legend-row">
-              <span class="legend-sign"><span class="dashed-line"></span></span
-              ><span>{page.legendDashedLine}</span>
+              <span class="legend-sign"
+                ><span class="level-line" data-level="very-probable"></span></span
+              ><span>{page.legendVeryProbable}</span>
+            </span>
+            <span class="legend-row">
+              <span class="legend-sign"><span class="level-line" data-level="probable"></span></span
+              ><span>{page.legendProbable}</span>
             </span>
             <span class="legend-row">
               <span class="legend-sign"><span class="dashed-card"></span></span
@@ -730,15 +740,10 @@
               <span class="legend-sign"><span>{page.legendDateAliveSample}</span></span
               ><span>{page.legendDateAlive}</span>
             </span>
-            <button
-              aria-pressed="false"
-              class="legend-filter legend-row"
-              data-filter="deceased"
-              type="button"
-            >
+            <span class="legend-row">
               <span class="legend-sign"><span>{page.legendDeceasedSample}</span></span
               ><span>{page.legendDeceased}</span>
-            </button>
+            </span>
             <span class="legend-row">
               <span class="legend-sign"><span>{page.legendDateBirthSample}</span></span
               ><span>{page.legendDateBirth}</span>
@@ -754,38 +759,22 @@
           </div>
           <div class="legend-group legend-symbols">
             <b class="legend-heading">{page.legendColorsHeading}</b>
-            <button
-              aria-pressed="false"
-              class="legend-filter legend-row"
-              data-filter="green"
-              type="button"
-            >
+            <span class="legend-row">
               <span class="legend-sign"><span class="dot proof-dot-document"></span></span
               ><span>{page.legendDocument}</span>
-            </button>
+            </span>
             <span class="legend-row">
               <span class="legend-sign"><span class="fact-dot mixed"></span></span
               ><span>{page.legendMixed}</span>
             </span>
-            <button
-              aria-pressed="false"
-              class="legend-filter legend-indexed legend-row"
-              data-filter="indexed"
-              data-in-use="{family.hasIndexedPeople}"
-              type="button"
-            >
+            <span class="legend-indexed legend-row" data-in-use="{family.hasIndexedPeople}">
               <span class="legend-sign"><span class="dot proof-dot-indexed"></span></span
               ><span>{page.legendIndexed}</span>
-            </button>
-            <button
-              aria-pressed="false"
-              class="legend-filter legend-row"
-              data-filter="family"
-              type="button"
-            >
+            </span>
+            <span class="legend-row">
               <span class="legend-sign"><span class="dot proof-dot-family"></span></span
               ><span>{page.legendFamily}</span>
-            </button>
+            </span>
             <span class="legend-sides">
               <span class="legend-side"
                 ><span class="dot side-dot-father"></span>{family.fatherBranches}</span

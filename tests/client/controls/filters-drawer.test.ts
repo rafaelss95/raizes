@@ -1,8 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
-import { usualLevels } from '#source/client/controls/confirmation-filter';
 import { freeTreeHeight, releaseView, treeArea } from '#source/client/controls/drawer-space';
 import { LinkLevel } from '#source/client/family/link-level';
+import { firmestFirst } from '#source/client/family/path-level';
 import {
   activeFiltersText,
   confirmationsText,
@@ -132,16 +132,20 @@ test('changes the reach and restores every filter', () => {
   expect(FakeElement.focused).toBe(controlOf('filters-close'));
 });
 
-test('adds the probable to the confirmation and restores it', () => {
+test('leaves the probable out of the confirmation and restores it', () => {
   startSampleControls();
-  viewState.confirmations = usualLevels;
+  viewState.confirmations = firmestFirst;
   controlOf('confirmation-probable').click();
-  expect(viewState.confirmations).toStrictEqual(Object.values(LinkLevel));
-  expect(controlOf('confirmation-text').textContent).toBe(controlsCopy.allBranches);
+  expect(viewState.confirmations).toStrictEqual(
+    firmestFirst.filter((level) => level !== LinkLevel.PROBABLE),
+  );
+  expect(controlOf('confirmation-text').textContent).toBe(
+    confirmationsText(viewState.confirmations),
+  );
   expect(controlOf('filters-badge').textContent).toBe('1');
   controlOf('filters-reset').click();
-  expect(viewState.confirmations).toStrictEqual(usualLevels);
-  expect(controlOf('confirmation-text').textContent).toBe(confirmationsText(usualLevels));
+  expect(viewState.confirmations).toStrictEqual(firmestFirst);
+  expect(controlOf('confirmation-text').textContent).toBe(controlsCopy.allBranches);
   expect(controlOf('filters-badge').hidden).toBe(true);
 });
 

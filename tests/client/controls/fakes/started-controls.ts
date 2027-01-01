@@ -8,8 +8,10 @@ import { loadStartPerson } from '#source/client/app/start-person';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { startArchive } from '#source/client/archive/archive-window';
 import { startControls } from '#source/client/controls/start-controls';
+import { startTraitFields } from '#source/client/controls/trait-fields';
 import { startStartPicker } from '#source/client/dialogs/start-picker';
 import { setFamily } from '#source/client/family/family-store';
+import { anyTrait } from '#source/client/family/person-traits';
 import { startHypothesisForm } from '#source/client/forms/hypothesis-form';
 import { startSuggestionForm } from '#source/client/forms/suggestion-form';
 import { startQuestions } from '#source/client/questions/questions-dialog';
@@ -68,6 +70,7 @@ export function startSampleControls({
   startSuggestionForm();
   startQuestions();
   startSearchDocuments();
+  startTraitFields();
   return actions;
 }
 
@@ -76,10 +79,10 @@ function resetViewState(hostname: string, linkedPersonId: string | null): void {
     branches: ['lago', 'bosque'],
     confirmations: [],
     highlight: null,
-    legendFilter: null,
     reach: Reach.DIRECT,
     rootId: 'child',
     selectedId: null,
+    traits: anyTrait,
     view: ViewId.CANOPY,
   });
   loadStartPerson(hostname, linkedPersonId);

@@ -5,7 +5,7 @@ import { cardOf } from '#source/client/discoveries/discovery-card';
 import { withRemark } from '#source/client/discoveries/record-remarks';
 import { family } from '#source/client/family/family-store';
 import { LifeFact, Proof, RecordName } from '#source/client/family/family-types';
-import { LinkLevel, levelOf } from '#source/client/family/link-level';
+import { isWeakLevel, levelOf, LinkLevel } from '#source/client/family/link-level';
 import { ageBetween, readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { listedText } from '#source/client/texts/joined-text';
@@ -78,7 +78,7 @@ function birthWarnings(
   }
   const known = birthProof ?? proof;
   const isFromBook = known === Proof.BOOK;
-  const isProbable = levelOf(known) === LinkLevel.PROBABLE;
+  const isProbable = isWeakLevel(levelOf(known));
   if (isProbable) {
     return [isFromBook ? discoveriesTexts.bookBirth : discoveriesTexts.probableBirth];
   }
@@ -148,7 +148,7 @@ function lifeWarnings(lives: ReadonlyArray<Life>): ReadonlyArray<string> {
   if (proofs.includes(Proof.BOOK)) {
     return [discoveriesTexts.bookAge];
   }
-  if (proofs.some((proof) => levelOf(proof) === LinkLevel.PROBABLE)) {
+  if (proofs.some((proof) => isWeakLevel(levelOf(proof)))) {
     return [discoveriesTexts.probableAge];
   }
   return lives.some(({ isApproximate }) => isApproximate) ? [discoveriesTexts.approximateAge] : [];

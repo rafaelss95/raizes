@@ -13,12 +13,8 @@ import { Proof } from '#source/client/family/family-types';
 import { readableDocuments } from '#source/client/family/readable-documents';
 import { addressesInSources } from '#source/client/panel/source-links';
 import { plainLine } from '#source/client/scenes/book/book-content';
-import {
-  exportTexts,
-  generalSourceTitle,
-  labeledText,
-  toldByText,
-} from '#source/client/texts/export-texts';
+import { exportTexts, generalSourceTitle, toldByText } from '#source/client/texts/export-texts';
+import { labeledText } from '#source/client/texts/labeled-text';
 
 const BROKEN_WORD_PATTERN = /~$/u;
 const PROFILE_PATTERN = /\/tree\/person\//u;

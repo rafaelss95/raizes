@@ -8,8 +8,8 @@ import { placesHtml } from '#source/client/panel/place-lines';
 import { factSourceHtml } from '#source/client/panel/source-links';
 import { textWithoutPlaces } from '#source/client/panel/text-without-places';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
-import { labeledText } from '#source/client/texts/export-texts';
 import { capitalized } from '#source/client/texts/joined-text';
+import { labeledText } from '#source/client/texts/labeled-text';
 import {
   endLine,
   marriageListTexts,

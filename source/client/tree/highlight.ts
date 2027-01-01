@@ -1,32 +1,11 @@
-import type { Person } from '#source/client/family/family-types';
 import type { Layout } from '#source/client/tree/layout-types';
 import { viewState } from '#source/client/app/view-state';
-import {
-  isConfirmationNarrowed,
-  isInConfirmation,
-  isKeptByConfirmation,
-} from '#source/client/controls/confirmation-filter';
+import { isMatch, isTreeFiltered } from '#source/client/controls/tree-matches';
 import { personOf } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
 import { worldElement } from '#source/client/page/areas';
 import { currentCanopy } from '#source/client/tree/canopy-store';
 
-const legendTests = new Map<string, LegendTest>([
-  ['deceased', ({ isDeceased }): boolean => isDeceased === true],
-  ['family', ({ proof }): boolean => !isDocumented(proof) && proof !== Proof.INDEXED],
-  ['green', ({ proof }): boolean => isDocumented(proof)],
-  ['indexed', ({ proof }): boolean => proof === Proof.INDEXED],
-]);
 let hoveredId: string | null = null;
-
-export function activeFilters(): ReadonlyArray<string> {
-  const { legendFilter } = viewState;
-  return legendFilter == null ? [] : [legendFilter];
-}
-
-export function isLegendMatch(filter: string, side: string | null, person: Person): boolean {
-  return legendTests.get(filter)?.(person, side) ?? true;
-}
 
 export function isPersonHovered(id: string | null): boolean {
   return hoveredId === id;
@@ -48,18 +27,9 @@ export function updateHighlight(): void {
     const isOnPath = lit != null && lit.has(parent) && lit.has(child);
     paintPath(path, isOnPath ? accent : (path.dataset.color ?? ''), isOnPath, lit != null);
   }
-  const filters = activeFilters();
   for (const card of worldElement().querySelectorAll<HTMLElement>('.card')) {
-    paintCard(card, lit, filters);
+    paintCard(card, lit);
   }
-}
-
-function isConfirmedEnough(id: string, lit: ReadonlySet<string> | null): boolean {
-  return isInConfirmation(id) || (lit?.has(id) === true && isKeptByConfirmation(id));
-}
-
-function isDocumented(proof: Proof): boolean {
-  return proof === Proof.CERTIFICATE || proof === Proof.ORIGINAL;
 }
 
 function linkedPeople(
@@ -95,28 +65,14 @@ function litPeople({ edges, positions }: Layout): ReadonlySet<string> | null {
   return new Set([[...above], [...below], rootId].flat());
 }
 
-function paintCard(
-  card: HTMLElement,
-  lit: ReadonlySet<string> | null,
-  filters: ReadonlyArray<string>,
-): void {
-  const { id = '', side = null } = card.dataset;
-  const person = personOf(id);
-  const isSelected = viewState.selectedId === id;
-  const isHit =
-    isConfirmedEnough(id, lit) && filters.every((filter) => isLegendMatch(filter, side, person));
-  const isFiltered = filters.length > 0 || isConfirmationNarrowed();
-  const opacity = cardOpacity({ isHit, isLit: lit == null || lit.has(id) });
-  card.style.setProperty('opacity', String(opacity));
-  card.classList.toggle('legend-hit', isFiltered && isHit);
-  card.classList.toggle('selected', isSelected);
-}
-
-function cardOpacity({ isHit, isLit }: CardState): number {
-  if (!isHit) {
-    return 0.16;
-  }
-  return isLit ? 1 : 0.45;
+function paintCard(card: HTMLElement, lit: ReadonlySet<string> | null): void {
+  const { id = '' } = card.dataset;
+  const isHit = isMatch(id);
+  const isLit = lit == null || lit.has(id);
+  card.style.setProperty('opacity', isLit ? '1' : '0.45');
+  card.classList.toggle('filter-hit', isTreeFiltered() && isHit);
+  card.classList.toggle('on-the-way', !isHit);
+  card.classList.toggle('selected', viewState.selectedId === id);
 }
 
 function paintPath(
@@ -140,7 +96,3 @@ function paintPath(
     path.parentNode?.append(path, ...(gaps?.matches('.limb-gaps') === true ? [gaps] : []));
   }
 }
-
-type CardState = { isHit: boolean; isLit: boolean };
-
-type LegendTest = (person: Person, side: string | null) => boolean;

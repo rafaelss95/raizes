@@ -11,7 +11,7 @@ import {
   setAccessRole,
 } from '#source/client/access/access-role';
 import { callApi, jsonOptions, listAt, textOrNull } from '#source/client/app/api-client';
-import { accessTexts } from '#source/client/texts/access-texts';
+import { accessAnswerTexts } from '#source/client/texts/access-role-texts';
 import { accessChangeOrNull } from '#source/infrastructure/access-log';
 import { AccessProfile, accessProfileOrNull } from '#source/infrastructure/access-profile';
 import { textsOf, valueAt } from '#source/infrastructure/json-values';
@@ -39,7 +39,7 @@ export async function loadAccessEmails(): Promise<AccessList> {
         log: listAt(body, 'log').flatMap((change) => accessChangeOrNull(change) ?? []),
         profiles: profilesFrom(valueAt(body, 'profiles')),
       }
-    : { emails: [], failure: accessTexts.failure, log: [], profiles: startProfiles };
+    : { emails: [], failure: accessAnswerTexts.failure, log: [], profiles: startProfiles };
 }
 
 export async function loadVisitor(): Promise<Visitor> {
@@ -72,7 +72,7 @@ export async function loadRole(): Promise<RoleAnswer> {
 export async function allowEmail(email: string, access: NewAccess): Promise<AllowedAnswer> {
   const { body, failure } = await callApi(EMAILS_PATH, jsonOptions('POST', { email, ...access }));
   const [entry = null] = accessEmails(body);
-  return { entry, failure: failure ?? (entry == null ? accessTexts.failure : null) };
+  return { entry, failure: failure ?? (entry == null ? accessAnswerTexts.failure : null) };
 }
 
 export async function blockEmail(email: string): Promise<string | null> {

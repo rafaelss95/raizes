@@ -5,7 +5,7 @@ import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { showRole } from '#source/client/controls/shown-role';
 import { findPerson } from '#source/client/family/family-store';
-import { accessProfileTexts } from '#source/client/texts/access-texts';
+import { accessProfileTexts } from '#source/client/texts/access-role-texts';
 import { previewText, profileTexts } from '#source/client/texts/profile-texts';
 
 export function startPreview(preview: ProfilePreview): void {

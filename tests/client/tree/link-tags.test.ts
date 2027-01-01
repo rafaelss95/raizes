@@ -25,12 +25,12 @@ test('names the confidence only on the links without a document', () => {
   expect(html).not.toContain('data-link-tag="father"');
 });
 
-test('shows how strong the evidence of a probable link is', () => {
+test('names the level that the evidence gives', () => {
   const parentageProof = Proof.PROBABLE;
-  const parentageEvidence = Evidence.PAPERS;
+  const parentageEvidence = Evidence.COPY;
   setFamily(familyWith({ child: { parentageEvidence, parentageProof }, father: {} }));
   const html = linkTagsHtml(canopyLayout('child', Reach.DIRECT, branches));
-  expect(html).toContain('data-evidence="medium"');
+  expect(html).toContain('data-level="very-probable"');
 });
 
 test('leaves the tree clean when every link has a document', () => {

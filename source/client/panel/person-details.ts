@@ -3,7 +3,7 @@ import { countWithWord } from '#source/client/family/count-words';
 import { isGuest, personOf } from '#source/client/family/family-store';
 import { RelationshipKind } from '#source/client/family/family-types';
 import { siblingNote } from '#source/client/family/link-doubt';
-import { isWeakSibling, LinkLevel } from '#source/client/family/link-level';
+import { isWeakSibling, weakSiblingLevel } from '#source/client/family/link-level';
 import {
   childrenOutsideMarriages,
   marriagesOf,
@@ -11,6 +11,7 @@ import {
 } from '#source/client/family/marriages';
 import { firstName } from '#source/client/family/names';
 import { partnerGroups } from '#source/client/family/partner-groups';
+import { weakestOf } from '#source/client/family/path-level';
 import {
   areCompanions,
   areFormerSpouses,
@@ -152,9 +153,10 @@ function siblingLine(person: Person): ReadonlyArray<string> {
   const ids = siblingIds(person.id);
   const isTold = siblingNote(person) != null;
   const weak = ids.filter((sibling) => !isTold && isWeakSibling(person.id, sibling));
+  const levels = weak.flatMap((sibling) => weakSiblingLevel(person.id, sibling) ?? []);
   const lines = relativeLine(ids, panelCopy.siblingWords, panelCopy.sisterWords);
   const names = listedText(weak.map((sibling) => firstName(sibling)));
-  const words = confidenceTexts.siblingLevel(names, confidenceTexts.levels[LinkLevel.PROBABLE]);
+  const words = confidenceTexts.siblingLevel(names, confidenceTexts.levels[weakestOf(levels)]);
   return weak.length === 0
     ? lines
     : [

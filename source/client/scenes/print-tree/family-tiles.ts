@@ -4,7 +4,7 @@ import type {
   PlanList,
   PlanPerson,
 } from '#source/client/scenes/print-tree/family-plan';
-import { isWeakLink } from '#source/client/family/link-level';
+import { isWeakLevel, parentageLevel } from '#source/client/family/link-level';
 import { firstName } from '#source/client/family/names';
 import { isFemale } from '#source/client/family/relatives';
 import { ListKind, PlanItemKind } from '#source/client/scenes/print-tree/family-plan';
@@ -14,6 +14,7 @@ import {
   posterName,
   wrappedLines,
 } from '#source/client/scenes/print-tree/print-names';
+import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { printTexts } from '#source/client/texts/print-texts';
 
 const COLUMN_SPACE_IN_MILLIMETERS = 5;
@@ -92,9 +93,7 @@ function listTile({ ids, list, ownerId }: PlanList, scale: number): ListTile {
     let widest = 0;
     for (const [line, id] of ids.slice(column * lineCount, (column + 1) * lineCount).entries()) {
       const name = posterName(id);
-      const dates = [posterDates(id), isWeakLink(id) ? printTexts.probable : '']
-        .filter((part) => part.length > 0)
-        .join(' · ');
+      const dates = [posterDates(id), weakWords(id)].filter((part) => part.length > 0).join(' · ');
       const nameWidth = textWidth(name, {
         size: listSizes.name * scale,
         style: LetterStyle.REGULAR,
@@ -141,6 +140,11 @@ function tileOf(item: PlanItem, sizes: TileSizes): FamilyTile {
     case PlanItemKind.PERSON:
       return personTile(item, sizes);
   }
+}
+
+function weakWords(id: string): string {
+  const level = parentageLevel(id);
+  return isWeakLevel(level) ? confidenceTexts.levels[level].toLowerCase() : '';
 }
 
 type FamilyTile = ListTile | PersonTile;

@@ -6,7 +6,8 @@ import { gedcomNode, gedcomText } from '#source/client/export/gedcom-lines';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { readableDocuments } from '#source/client/family/readable-documents';
 import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
-import { certaintyText, exportTexts, labeledText } from '#source/client/texts/export-texts';
+import { certaintyText, exportTexts } from '#source/client/texts/export-texts';
+import { labeledText } from '#source/client/texts/labeled-text';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 const ASIDE_PATTERN = /\((?<aside>.*)\)$/u;

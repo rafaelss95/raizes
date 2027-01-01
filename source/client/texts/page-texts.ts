@@ -1,4 +1,5 @@
 import { FEWEST_MEETING_LINES, ROOT_NUMBER } from '#source/client/family/ancestor-numbers';
+import { LinkLevel } from '#source/client/family/link-level';
 import { ancestorNumberTexts } from '#source/client/texts/ancestor-number-texts';
 import { calendarTexts } from '#source/client/texts/calendar-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
@@ -6,6 +7,7 @@ import { compareTexts } from '#source/client/texts/compare-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { adminMenuTexts, noticeTexts } from '#source/client/texts/controls-texts';
 import { filiationTexts } from '#source/client/texts/filiation-texts';
+import { levelTexts } from '#source/client/texts/level-texts';
 import { newcomerTexts } from '#source/client/texts/newcomer-texts';
 import { windowTitles } from '#source/client/texts/window-titles';
 
@@ -52,9 +54,11 @@ export const pageCopy = {
   confirmationHelp: 'Ajuda: Confirmação',
   confirmationNote: 'Quem entrou pelo casamento segue o cônjuge e a prova da união.',
   confirmationProbableTerm: 'Provável:',
-  confirmationProbableTooltip: 'em algum elo, ainda falta a prova',
+  confirmationProbableTooltip: 'em algum elo, só um livro ou outros papéis indicam',
   confirmationTooltip:
     'Mostra como se sabe o parentesco de cada pessoa com você. Vale o elo mais fraco do caminho:',
+  confirmationVeryProbableTerm: 'Muito provável:',
+  confirmationVeryProbableTooltip: 'em algum elo, só lemos uma cópia do papel',
   copies: 'Cópias',
   copyLink: 'Copiar link',
   correction: 'Corrigir o texto do documento',
@@ -72,14 +76,13 @@ export const pageCopy = {
   emailNews: 'Resumo por e-mail',
   emailNewsHint: 'Uma vez por semana, só quando há novidade.',
   emailNewsTest: 'Enviar um teste para mim',
-  evidence: windowTitles.evidence,
   exportBack: 'Voltar para as opções',
   exportFormat:
     'O arquivo sai no formato GEDCOM, que os programas de genealogia leem. Serve para abrir a árvore em outro lugar e como cópia de segurança dos dados.',
   exportLiving:
     'Os dados de quem está vivo vão junto. Pense nisso antes de enviar o arquivo a alguém ou a outro site.',
   exportProof:
-    'Cada parentesco sai marcado como está no site: confirmado por documento, confirmado pela família ou provável.',
+    'Cada parentesco sai marcado como está no site: confirmado por documento, confirmado pela família, muito provável ou provável.',
   exportTree: 'Exportar',
   failures: 'Erros',
   familySearch: 'FamilySearch ↗',
@@ -116,8 +119,7 @@ export const pageCopy = {
   legendCardYears: ({ exampleDeathYear, exampleYear }: PageValues): string =>
     full.lifespan(`~${String(exampleYear)}`, String(exampleDeathYear)),
   legendColorsHeading: 'Ponto e ramo',
-  legendDashedCard: 'Só chega até você por um parentesco provável',
-  legendDashedLine: 'Parentesco provável, a ficha diz o motivo',
+  legendDashedCard: 'Só chega até você por um parentesco sem prova',
   legendDateAlive: 'Está vivo',
   legendDateAliveSample: ({ exampleYear }: PageValues): string => full.living(String(exampleYear)),
   legendDateBirth: 'Faleceu, sem data',
@@ -135,7 +137,6 @@ export const pageCopy = {
   legendDeceasedSample: cardCopy.cross,
   legendDocument: 'Dados de certidão ou original',
   legendFamily: 'Informado pela família ou livro',
-  legendFilters: 'Legenda de cores e filtros',
   legendFlag: 'Bandeira',
   legendFlagNote: 'onde nasceu',
   legendIndexed: 'Registro indexado',
@@ -146,6 +147,7 @@ export const pageCopy = {
   legendNaturalChild: 'Filho de pais não casados. Vazado: os papéis discordam',
   legendNewcomer: newcomerTexts.legend,
   legendNewcomerSample: newcomerTexts.badge,
+  legendProbable: levelTexts.legend[LinkLevel.PROBABLE],
   legendRepeated: 'Antepassado por mais de uma linha',
   legendRepeatedSample: ancestorNumberTexts.badge(FEWEST_MEETING_LINES),
   legendSeparated: 'Separados',
@@ -155,6 +157,8 @@ export const pageCopy = {
   legendSourceNote: 'pela cor do ponto',
   legendTwins: 'Gêmeos, linhas em V',
   legendUnmarried: 'Sem casamento registrado',
+  legendVeryProbable: levelTexts.legend[LinkLevel.VERY_PROBABLE],
+  levels: windowTitles.levels,
   linesHelp: ancestorNumberTexts.repeatedExplanation(
     ancestorNumberTexts.badge(FEWEST_MEETING_LINES),
   ),

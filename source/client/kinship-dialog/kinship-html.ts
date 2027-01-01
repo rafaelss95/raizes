@@ -5,14 +5,17 @@ import { monogramHtml } from '#source/client/family/monogram';
 import { nameWithSurname, shortPersonName } from '#source/client/family/names';
 import { comparePeople, isPersonMatch, personRowHtml } from '#source/client/family/people-list';
 import { kinNoteHtml } from '#source/client/kinship-dialog/kin-note';
+import { pathLinks } from '#source/client/kinship-dialog/kinship-path';
 import { cousinExplanation, kinshipSentence } from '#source/client/kinship-dialog/kinship-sentence';
 import { pairProofHtml } from '#source/client/kinship-dialog/pair-proof';
+import { pathKinship } from '#source/client/kinship-dialog/path-kinship';
 import { escapedHtml } from '#source/client/page/dom';
 import { inRem } from '#source/client/page/text-scale';
 import { kinshipDialogCopy } from '#source/client/texts/kinship-dialog-texts';
 
 const FIGURE_TOP = 28;
 const HALF = 0.5;
+const NARROWEST_NOTE = 100;
 
 export enum Slot {
   FIRST = 'first',
@@ -60,24 +63,28 @@ export function slotHtml(slot: Slot, id: string | null, isOpen: boolean): string
   return `${start}${monogramHtml(id)}<b class="choice-name">${escapedHtml(name)}</b><small class="choice-change">${kinshipDialogCopy.change}</small></button>`;
 }
 
-function figureHtml(id: string, { left, step, top, width }: Figure, isEndpoint: boolean): string {
+function figureHtml(id: string, { endpointIds, left, step, top, width }: Figure): string {
   const person = personOf(id);
   const name = isViewer(id) ? kinshipDialogCopy.you : shortPersonName(person);
-  return `<button class="figure path-person ${isEndpoint ? 'endpoint' : ''}" data-step="${step}" type="button" data-go-to-person="${id}" title="${escapedHtml(person.name)}" style="left:${inRem(left)};top:${inRem(top)};width:${inRem(width)}">${monogramHtml(id)}<b class="figure-name">${escapedHtml(name)}</b></button>`;
+  const isEndpoint = endpointIds.includes(id);
+  const kinship = isEndpoint || width < NARROWEST_NOTE ? null : pathKinship(id, endpointIds);
+  const note = kinship == null ? '' : `<small class="path-kinship">${escapedHtml(kinship)}</small>`;
+  return `<button class="figure path-person ${isEndpoint ? 'endpoint' : ''}" data-step="${step}" type="button" data-go-to-person="${id}" title="${escapedHtml(person.name)}" style="left:${inRem(left)};top:${inRem(top)};width:${inRem(width)}">${monogramHtml(id)}<b class="figure-name">${escapedHtml(name)}</b>${note}</button>`;
 }
 
 function figuresHtml(point: PathPoint, index: number, { points, stepX }: KinshipPath): string {
   const { id, spouse } = point.step;
   const figure = {
+    endpointIds: [points.at(0), points.at(-1)].flatMap((end) => end?.step.id ?? []),
     left: point.x - stepX * HALF,
     step: index,
     top: point.y - FIGURE_TOP,
     width: stepX,
   };
   if (spouse == null) {
-    return figureHtml(id, figure, index === 0 || index === points.length - 1);
+    return figureHtml(id, figure);
   }
-  return `${figureHtml(id, { ...figure, left: point.x - stepX }, false)}${figureHtml(spouse, { ...figure, left: point.x }, false)}`;
+  return `${figureHtml(id, { ...figure, left: point.x - stepX })}${figureHtml(spouse, { ...figure, left: point.x })}`;
 }
 
 function pathHtml(path: KinshipPath): string {
@@ -88,7 +95,15 @@ function pathHtml(path: KinshipPath): string {
   );
   const figures = path.points.map((point, index) => figuresHtml(point, index, path));
   const height = String(path.height);
-  return `<div class="kinship-path" style="height:${inRem(path.height)}"><svg class="kinship-path-lines" viewBox="0 0 ${width} ${height}" style="width:${inRem(path.width)};height:${inRem(path.height)}" aria-hidden="true">${strokes.join('')}</svg>${figures.join('')}</div>`;
+  const isLong = pathLinks(path.points.map(({ step }) => step)).length > 1;
+  const title = isLong ? `<h3 class="path-title">${kinshipDialogCopy.pathTitle}</h3>` : '';
+  return `${title}<div class="kinship-path" style="height:${inRem(path.height)}"><svg class="kinship-path-lines" viewBox="0 0 ${width} ${height}" style="width:${inRem(path.width)};height:${inRem(path.height)}" aria-hidden="true">${strokes.join('')}</svg>${figures.join('')}</div>`;
 }
 
-type Figure = { left: number; step: number; top: number; width: number };
+type Figure = {
+  endpointIds: ReadonlyArray<string>;
+  left: number;
+  step: number;
+  top: number;
+  width: number;
+};

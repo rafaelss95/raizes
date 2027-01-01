@@ -27,10 +27,6 @@
   width: 2.25rem;
 }
 
-.button-icon svg {
-  display: block;
-}
-
 .button.danger {
   --button-background: var(--danger);
   border-color: var(--danger);
@@ -85,10 +81,6 @@
   min-width: 2.25rem;
   padding: 0;
   width: 2.25rem;
-}
-
-.icon-button svg {
-  display: block;
 }
 
 button,

@@ -6,21 +6,30 @@ import { multiselectHtml } from '#source/client/controls/multiselect-markup';
 import { elementOf } from '#source/client/page/dom';
 import { activeFiltersText, chosenText, controlsCopy } from '#source/client/texts/controls-texts';
 
-const MAXIMUM_OPEN_FIELD_COUNT = 2;
+const OPEN_FIELD_COUNT = 2;
+const collator = new Intl.Collator('pt-BR');
 
 export class FilterPanel {
   readonly #element: string;
   readonly #fields: () => ReadonlyArray<FilterField>;
+  readonly #openFieldCount: number;
   #shown: ReadonlyArray<ShownField> = [];
 
-  constructor(element: string, fields: () => ReadonlyArray<FilterField>) {
+  constructor(
+    element: string,
+    fields: () => ReadonlyArray<FilterField>,
+    openFieldCount = OPEN_FIELD_COUNT,
+  ) {
     this.#element = element;
     this.#fields = fields;
+    this.#openFieldCount = openFieldCount;
   }
 
   draw(): void {
     closeOpenMultiselect();
-    const fields = this.#fields().filter(({ options }) => options.length > 1);
+    const fields = this.#fields()
+      .filter(({ options }) => options.length > 1)
+      .toSorted((one, other) => collator.compare(one.label, other.label));
     this.#shown = fields.map((field) => ({ field, select: selectOf(field) }));
     elementOf(this.#element, HTMLElement).innerHTML = this.#html(fields);
     for (const { select } of this.#shown) {
@@ -47,7 +56,7 @@ export class FilterPanel {
   }
 
   #hasToggle(): boolean {
-    return this.#shown.length > MAXIMUM_OPEN_FIELD_COUNT;
+    return this.#shown.length > this.#openFieldCount;
   }
 
   #html(fields: ReadonlyArray<FilterField>): string {

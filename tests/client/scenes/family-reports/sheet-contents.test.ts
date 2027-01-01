@@ -5,6 +5,7 @@ import { coupleIn } from '#source/client/family/couples';
 import { DocumentAccess } from '#source/client/family/document-access';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
+import { LinkLevel } from '#source/client/family/link-level';
 import { sheetContents } from '#source/client/scenes/family-reports/sheet-contents';
 import { familyWithPerson, sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
@@ -41,7 +42,9 @@ test('holds the two people, their parents, the union, and the children', () => {
 
 test('marks a probable child', () => {
   setFamily(familyWithPerson('father', { proof: Proof.PROBABLE }));
-  expect(contentsOf(ELDERS).children).toMatchObject([{ id: 'father', isProbable: true }]);
+  expect(contentsOf(ELDERS).children).toMatchObject([
+    { id: 'father', weakLevel: LinkLevel.PROBABLE },
+  ]);
 });
 
 test('tells where each document came from', () => {

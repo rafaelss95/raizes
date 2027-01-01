@@ -1,10 +1,12 @@
 import type { OpenWindows } from '#source/client/app/open-windows';
 import type { MapSheet } from '#source/client/app/view-state';
+import type { FilterChoices } from '#source/client/controls/filter-choices';
 import type { LinkLevel } from '#source/client/family/link-level';
+import type { TraitFilter } from '#source/client/family/person-traits';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { openWindows } from '#source/client/app/open-windows';
 import { currentStartPersonId } from '#source/client/app/start-person';
-import { MapEra, MapSheetKind, Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { MapSheetKind, Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { windowsIn } from '#source/client/app/window-address';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import {
@@ -13,16 +15,14 @@ import {
 } from '#source/client/controls/confirmation-filter';
 import { choicesIn } from '#source/client/controls/filter-choices';
 import { allBranchIds } from '#source/client/family/branches';
-import { family, isKnownPerson } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
+import { family, isGuest, isKnownPerson } from '#source/client/family/family-store';
+import { traitCounts, TraitKind } from '#source/client/family/person-traits';
 import { isFocusView, isTree3DView } from '#source/client/views/shown-view';
 
 enum AddressKey {
   BRANCHES = 'branches',
   CONFIRMATION = 'confirmation',
   DETAILS = 'details',
-  ERA = 'era',
-  LEGEND = 'legend',
   PERSON = 'person',
   REACH = 'reach',
   START = 'start',
@@ -30,16 +30,17 @@ enum AddressKey {
 }
 
 const DEFAULT_REACH = Reach.DIRECT;
-const INDEXED_FILTER = 'indexed';
 const TREE_3D_KEY = 'tree-3d';
-const legendFilters = new Set(['deceased', 'family', 'green', INDEXED_FILTER]);
 
 export function addressOf(state: AddressState): string {
-  const { branches, confirmations, hasDetails, legendFilter, mapEras } = state;
-  const { mapSheet, personId, reach, rootId, view, windows } = state;
+  const { branches, confirmations, hasDetails } = state;
+  const { mapSheet, personId, reach, rootId, traits, view, windows } = state;
   const isMap = view === ViewId.MAP;
   const isEveryBranch = branches.length === allBranchIds().length;
   const addressedSheet = isMap && mapSheet != null ? [[mapSheet.kind, mapSheet.id] as const] : [];
+  const chosenTraits = Object.values(TraitKind).map(
+    (kind) => [kind, traits[kind]?.join(VALUE_SEPARATOR) ?? null] as const,
+  );
   const entries = [
     [AddressKey.VIEW, view],
     [AddressKey.PERSON, personId],
@@ -48,11 +49,8 @@ export function addressOf(state: AddressState): string {
     [AddressKey.REACH, reach === DEFAULT_REACH ? null : reach],
     [AddressKey.BRANCHES, isEveryBranch ? null : branches.join(VALUE_SEPARATOR)],
     [AddressKey.CONFIRMATION, confirmationValue(confirmations)],
-    [AddressKey.LEGEND, legendFilter],
-    [AddressKey.ERA, isMap && mapEras != null ? mapEras.join(VALUE_SEPARATOR) : null],
-    ...addressedSheet,
   ] as const;
-  const parameters = [entries, [...windows]]
+  const parameters = [entries, chosenTraits, addressedSheet, [...windows]]
     .flat()
     .flatMap(([key, value]) =>
       value == null ? [] : [value.length === 0 ? key : `${key}=${encodedValue(value)}`],
@@ -65,19 +63,17 @@ export function addressState(search: string): AddressState {
   const rootId = parameters.get(AddressKey.START);
   const personId = parameters.get(AddressKey.PERSON) ?? parameters.get(TREE_3D_KEY);
   const reach = parameters.get(AddressKey.REACH);
-  const eras = (parameters.get(AddressKey.ERA) ?? '').split(VALUE_SEPARATOR);
   const view = viewIn(parameters);
   const isMap = view === ViewId.MAP;
   return {
     branches: branchesIn(parameters.get(AddressKey.BRANCHES)),
     confirmations: confirmationsIn(parameters.get(AddressKey.CONFIRMATION)),
     hasDetails: parameters.has(AddressKey.DETAILS),
-    legendFilter: legendIn(parameters.get(AddressKey.LEGEND)),
-    mapEras: isMap ? choicesIn(eras, Object.values(MapEra)) : null,
     mapSheet: isMap ? mapSheetIn(parameters) : null,
     personId: isKnownPerson(personId) ? personId : null,
     reach: Object.values(Reach).find((option) => option === reach) ?? DEFAULT_REACH,
     rootId: isKnownPerson(rootId) ? rootId : currentStartPersonId(),
+    traits: traitsIn(parameters),
     view,
     windows: windowsIn(parameters),
   };
@@ -130,12 +126,6 @@ function isUsualStart(rootId: string): boolean {
   return rootId === family().startPersonId && rootId === currentStartPersonId();
 }
 
-function legendIn(text: string | null): string | null {
-  const isInUse =
-    text !== INDEXED_FILTER || family().people.some(({ proof }) => proof === Proof.INDEXED);
-  return text != null && isInUse && legendFilters.has(text) ? text : null;
-}
-
 function isMapSheet({ id, kind }: MapSheet): boolean {
   switch (kind) {
     case MapSheetKind.OFF_MAP:
@@ -157,6 +147,21 @@ function mapSheetIn(parameters: URLSearchParams): MapSheet | null {
   return sheets.find((sheet) => isMapSheet(sheet)) ?? null;
 }
 
+function traitsIn(parameters: URLSearchParams): TraitFilter {
+  const choicesOf = (kind: TraitKind): FilterChoices => {
+    const chosen = parameters.get(kind)?.split(VALUE_SEPARATOR) ?? [];
+    return chosen.length === 0 ? null : choicesIn(chosen, [...traitCounts(kind).keys()]);
+  };
+  return {
+    [TraitKind.DOCUMENTS]: choicesOf(TraitKind.DOCUMENTS),
+    [TraitKind.ERAS]: choicesOf(TraitKind.ERAS),
+    [TraitKind.LIVES]: choicesOf(TraitKind.LIVES),
+    [TraitKind.NEWS]: isGuest() ? null : choicesOf(TraitKind.NEWS),
+    [TraitKind.PLACES]: choicesOf(TraitKind.PLACES),
+    [TraitKind.SURNAMES]: choicesOf(TraitKind.SURNAMES),
+  };
+}
+
 function viewIn(parameters: URLSearchParams): ViewId {
   if (parameters.has(TREE_3D_KEY)) {
     return ViewId.TREE_3D;
@@ -174,12 +179,11 @@ export type AddressState = {
   branches: ReadonlyArray<string>;
   confirmations: ReadonlyArray<LinkLevel>;
   hasDetails: boolean;
-  legendFilter: string | null;
-  mapEras: ReadonlyArray<MapEra> | null;
   mapSheet: MapSheet | null;
   personId: string | null;
   reach: Reach;
   rootId: string;
+  traits: TraitFilter;
   view: ViewId;
   windows: OpenWindows;
 };

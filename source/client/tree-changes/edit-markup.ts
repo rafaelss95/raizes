@@ -56,7 +56,7 @@ export function editFormHtml(suggestion: FamilySuggestion | null, fields: string
   const message =
     suggestion == null
       ? ''
-      : `<label>${treeChangesTexts.suggestionNote}<textarea class="ui-textarea" data-element="edit-message" maxlength="1000"></textarea></label>`;
+      : `<label class="field-label">${treeChangesTexts.suggestionNote}<textarea class="ui-textarea" data-element="edit-message" maxlength="1000"></textarea></label>`;
   const hypothesis = suggestedHypothesis(suggestion);
   const closing =
     hypothesis == null

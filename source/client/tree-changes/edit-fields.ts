@@ -28,7 +28,7 @@ export function checkboxHtml(
   attributes = '',
   isChecked = false,
 ): string {
-  return `<label class="edit-check" ${attributes}><input class="edit-check-input" data-element="${name}" type="checkbox"${isChecked ? ' checked' : ''} /><span>${label}</span></label>`;
+  return `<label class="edit-check field-label" ${attributes}><input class="edit-check-input" data-element="${name}" type="checkbox"${isChecked ? ' checked' : ''} /><span>${label}</span></label>`;
 }
 
 export function detailsHtml({ fieldsHtml, heading, isOpen, shown }: Details): string {
@@ -70,11 +70,11 @@ export function factFieldsHtml(field: FactField, fact: WrittenFact, isOpen: bool
 }
 
 export function nameHtml(value: string): string {
-  return `<label>${treeChangesTexts.name}<input autocomplete="off" class="ui-input" data-element="edit-name" maxlength="${String(NAME_LENGTH)}" type="text" value="${escapedHtml(value)}"/></label>`;
+  return `<label class="field-label">${treeChangesTexts.name}<input autocomplete="off" class="ui-input" data-element="edit-name" maxlength="${String(NAME_LENGTH)}" type="text" value="${escapedHtml(value)}"/></label>`;
 }
 
 export function notesHtml(notes: ReadonlyArray<string>, label: string): string {
-  return `<label>${label}<textarea aria-describedby="edit-notes-hint" class="ui-textarea edit-notes" data-element="edit-notes" maxlength="${String(NOTES_LENGTH)}">${escapedHtml(notes.join(NOTE_SEPARATOR))}</textarea></label><p class="hint" id="edit-notes-hint">${treeChangesTexts.notesHint}</p>`;
+  return `<label class="field-label">${label}<textarea aria-describedby="edit-notes-hint" class="ui-textarea edit-notes" data-element="edit-notes" maxlength="${String(NOTES_LENGTH)}">${escapedHtml(notes.join(NOTE_SEPARATOR))}</textarea></label><p class="hint" id="edit-notes-hint">${treeChangesTexts.notesHint}</p>`;
 }
 
 export function placesListHtml(places: ReadonlyArray<string>): string {
@@ -156,7 +156,7 @@ export function sexFieldHtml(chosen: Sex | null, attributes = ''): string {
 }
 
 export function inputHtml({ attributes = '', example = '', label, name, value }: Input): string {
-  return `<label>${label}<input autocomplete="off" class="ui-input" data-element="${name}" maxlength="${String(SHORT_TEXT_LENGTH)}" placeholder="${escapedHtml(example)}" type="text" value="${escapedHtml(value)}" ${attributes}/></label>`;
+  return `<label class="field-label">${label}<input autocomplete="off" class="ui-input" data-element="${name}" maxlength="${String(SHORT_TEXT_LENGTH)}" placeholder="${escapedHtml(example)}" type="text" value="${escapedHtml(value)}" ${attributes}/></label>`;
 }
 
 type Details = { fieldsHtml: string; heading: string; isOpen: boolean; shown: string };

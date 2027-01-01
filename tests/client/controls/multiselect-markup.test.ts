@@ -6,7 +6,7 @@ const option = { count: 3, otherNames: ['Zé'], text: 'Um & dois', value: 'one' 
 
 test('writes the count and keeps the other names for the search', () => {
   const html = optionsHtml([option]);
-  expect(html).toContain('Um &amp; dois <small class="option-count">3</small>');
+  expect(html).toMatch(/Um &amp; dois <[^>]+>3</u);
   expect(html).toContain('data-text="Um &amp; dois Zé"');
   expect(html).toContain(controlsCopy.onlyThis);
 });

@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from 'vitest';
 import { setAccessRole } from '#source/client/access/access-role';
 import { adminBadgeHtml, adminLockHtml, showAdminMarks } from '#source/client/access/admin-badge';
-import { adminBadgeTexts } from '#source/client/texts/access-texts';
+import { adminBadgeTexts } from '#source/client/texts/access-role-texts';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { controlsLike, showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';

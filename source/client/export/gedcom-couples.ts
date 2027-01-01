@@ -22,7 +22,8 @@ import {
   partnerIds,
 } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
-import { certaintyText, exportTexts, labeledText } from '#source/client/texts/export-texts';
+import { certaintyText, exportTexts } from '#source/client/texts/export-texts';
+import { labeledText } from '#source/client/texts/labeled-text';
 import { endLine, marriageListTexts } from '#source/client/texts/marriage-list-texts';
 
 const HUSBAND_TAG = 'HUSB';

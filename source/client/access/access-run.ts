@@ -3,7 +3,7 @@ import type { AccessChange } from '#source/infrastructure/access-log';
 import type { Profiles } from '#source/infrastructure/profile-permissions';
 import { showStatus, StatusTone } from '#source/client/access/access-shell';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { accessTexts } from '#source/client/texts/access-texts';
+import { accessAnswerTexts } from '#source/client/texts/access-role-texts';
 
 export const opened: OpenedScreen = { screen: null };
 
@@ -12,7 +12,7 @@ async function finishAction(screen: AccessScreen, action: AccessAction): Promise
     await action(screen);
   } catch {
     if (isOpen(screen)) {
-      showStatus(accessTexts.failure, StatusTone.FAILURE);
+      showStatus(accessAnswerTexts.failure, StatusTone.FAILURE);
     }
   } finally {
     screen.dialog.removeAttribute('aria-busy');

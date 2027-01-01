@@ -21,7 +21,7 @@ export const unlinkTexts = {
   reasonOf: 'Motivo',
   remove: 'Descartar',
   saving: 'Descartando…',
-  settled: 'O parentesco desta pessoa não tem mais nada de provável para descartar.',
+  settled: 'O parentesco desta pessoa não tem mais nada sem prova para descartar.',
   sibling: 'Irmão ou irmã',
   stay: (names: ReadonlyArray<string>): string =>
     names.length === 1

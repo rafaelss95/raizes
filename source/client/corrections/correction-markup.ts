@@ -22,12 +22,12 @@ export function comparisonHtml(current: string, suggested: string): string {
 
 export function correctionBodyHtml(correction: ShownCorrection): string {
   const { current, isDirect, part, suggestion, text, title } = correction;
-  const field = `<label>${suggestion == null ? correctionTexts.written : correctionTexts.suggested}<textarea class="correction-message ui-textarea" data-element="correction-message" maxlength="${String(TEXT_LENGTH)}">${escapedHtml(text)}</textarea></label>`;
+  const field = `<label class="field-label">${suggestion == null ? correctionTexts.written : correctionTexts.suggested}<textarea class="correction-message ui-textarea" data-element="correction-message" maxlength="${String(TEXT_LENGTH)}">${escapedHtml(text)}</textarea></label>`;
   const compared =
     suggestion == null
       ? field
       : `<div class="correction-texts">${textHtml(correctionTexts.current, changedPart(current, text), ' data-element="correction-current"')}${field}</div>`;
-  const note = `<label>${correctionTexts.note}<textarea class="ui-textarea correction-note" data-element="correction-note" maxlength="${String(NOTE_LENGTH)}"></textarea></label>`;
+  const note = `<label class="field-label">${correctionTexts.note}<textarea class="ui-textarea correction-note" data-element="correction-note" maxlength="${String(NOTE_LENGTH)}"></textarea></label>`;
   return [
     '<form class="correction-form" data-element="correction-form" id="correction-form" novalidate>',
     suggestion == null ? '' : `<b>${escapedHtml(suggestedByText(suggestion.authorName))}</b>`,
@@ -63,7 +63,7 @@ function lineHintHtml(part: TextPart): string | null {
 }
 
 function senderHtml(): string {
-  return `<div class="sender-field suggestion-field"><span id="correction-sender-label">${pageCopy.yourName}</span><select aria-labelledby="correction-sender-label" data-element="correction-sender"></select></div><label class="other-sender" data-element="correction-sender-other-field" hidden>${pageCopy.writeYourName}<input autocomplete="name" class="ui-input" data-element="correction-sender-other" maxlength="${String(NAME_LENGTH)}" type="text" /></label><button class="change-name" data-element="correction-change-name" hidden type="button">${pageCopy.changeName}</button>`;
+  return `<div class="sender-field suggestion-field"><span id="correction-sender-label">${pageCopy.yourName}</span><select aria-labelledby="correction-sender-label" data-element="correction-sender"></select></div><label class="field-label other-sender" data-element="correction-sender-other-field" hidden>${pageCopy.writeYourName}<input autocomplete="name" class="ui-input" data-element="correction-sender-other" maxlength="${String(NAME_LENGTH)}" type="text" /></label><button class="change-name" data-element="correction-change-name" hidden type="button">${pageCopy.changeName}</button>`;
 }
 
 function textHtml(title: string, part: ChangedPart, attribute = ''): string {

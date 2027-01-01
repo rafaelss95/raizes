@@ -1,4 +1,6 @@
 import type { LinkLevel } from '#source/client/family/link-level';
+import type { TraitFilter } from '#source/client/family/person-traits';
+import { anyTrait } from '#source/client/family/person-traits';
 
 export enum ViewId {
   CANOPY = 'canopy',
@@ -8,13 +10,6 @@ export enum ViewId {
   LINES = 'lines',
   MAP = 'map',
   TREE_3D = '3d',
-}
-
-export enum MapEra {
-  EARLY_CENTURY = '1901-1950',
-  NINETEENTH_CENTURY = '1801-1900',
-  OLDEST = 'until-1800',
-  RECENT = 'since-1951',
 }
 
 export enum MapSheetKind {
@@ -35,12 +30,11 @@ export const viewState: ViewState = {
   branches: [],
   confirmations: [],
   focusedId: null,
-  legendFilter: null,
-  mapEras: null,
   mapSheet: null,
   reach: Reach.DIRECT,
   rootId: '',
   selectedId: null,
+  traits: anyTrait,
   view: ViewId.CANOPY,
 };
 
@@ -50,11 +44,10 @@ export type ViewState = {
   branches: ReadonlyArray<string>;
   confirmations: ReadonlyArray<LinkLevel>;
   focusedId: string | null;
-  legendFilter: string | null;
-  mapEras: ReadonlyArray<MapEra> | null;
   mapSheet: MapSheet | null;
   reach: Reach;
   rootId: string;
   selectedId: string | null;
+  traits: TraitFilter;
   view: ViewId;
 };

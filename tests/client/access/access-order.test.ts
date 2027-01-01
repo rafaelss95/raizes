@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { AccessEmail } from '#source/client/access/access-client';
 import { emailsById, sortedEmails } from '#source/client/access/access-order';
+import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -38,4 +39,13 @@ test('puts the administrators first and sorts each group by name, online or not'
     'bia',
     'zoe',
   ]);
+});
+
+test('puts who is looking before everyone', () => {
+  setFamily(sampleFamily);
+  setViewer('aunt');
+  const own = { ...entry('zoe', AccessProfile.ADMINISTRATOR), personId: 'aunt' };
+  const emails = emailsById([entry('sol', AccessProfile.OWNER), own]);
+  expect(sortedEmails(emails).map(({ id }) => id)).toStrictEqual(['zoe', 'sol']);
+  setViewer(null);
 });

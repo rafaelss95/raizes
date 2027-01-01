@@ -3,11 +3,8 @@ import type { FanLayout } from '#source/client/views/fan-layout';
 import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import {
-  isConfirmationNarrowed,
-  isInConfirmation,
-} from '#source/client/controls/confirmation-filter';
 import { treeArea } from '#source/client/controls/drawer-space';
+import { isKeptByFilters, isMatch, isTreeFiltered } from '#source/client/controls/tree-matches';
 import { worldElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import { inRem, textScale } from '#source/client/page/text-scale';
@@ -52,7 +49,8 @@ export function highlightFanFamilies(): void {
       (index) => quarters[numberFrom(index)],
     );
     const isLit = isEveryone || ids.some((id) => id != null && litIds.includes(id));
-    slice.classList.toggle('dimmed', !isLit || !isSliceInConfirmation(slice));
+    slice.classList.toggle('dimmed', !isLit);
+    filterSlice(slice);
   }
   for (const button of familiesElement().querySelectorAll<HTMLElement>('.fan-family')) {
     const { grandparent } = button.dataset;
@@ -102,6 +100,13 @@ export function startFanView(): void {
   });
 }
 
+function filterSlice(slice: SVGElement): void {
+  const id = slice.querySelector<SVGElement>('.sector[data-id]')?.dataset.id;
+  const isKept = id == null ? !isTreeFiltered() : isKeptByFilters(id);
+  slice.classList.toggle('left-out', !isKept);
+  slice.classList.toggle('on-the-way', isKept && id != null && !isMatch(id));
+}
+
 function drawFan(layout: FanLayout): void {
   const world = worldElement();
   world.classList.remove(...treeClasses);
@@ -113,9 +118,4 @@ function drawFan(layout: FanLayout): void {
 
 function familiesElement(): HTMLElement {
   return elementOf(FAMILIES_ID, HTMLElement);
-}
-
-function isSliceInConfirmation(slice: SVGElement): boolean {
-  const id = slice.querySelector<SVGElement>('.sector[data-id]')?.dataset.id;
-  return id == null ? !isConfirmationNarrowed() : isInConfirmation(id);
 }

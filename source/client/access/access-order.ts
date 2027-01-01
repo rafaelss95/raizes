@@ -2,6 +2,7 @@ import type { AccessEmail } from '#source/client/access/access-client';
 import type { ReservedReaders } from '#source/client/scenes/documents/reserved-readers';
 import type { Profiles } from '#source/infrastructure/profile-permissions';
 import { nameOf } from '#source/client/access/access-markup';
+import { isViewer } from '#source/client/app/viewer';
 import {
   AccessProfile,
   isAdministratorProfile,
@@ -42,7 +43,10 @@ export function takenPersonIds(emails: ReadonlyMap<string, AccessEmail>): Readon
   );
 }
 
-function placeOf({ profile }: AccessEmail): number {
+function placeOf({ personId, profile }: AccessEmail): number {
+  if (personId != null && isViewer(personId)) {
+    return -1;
+  }
   const place = firstProfiles.indexOf(profile);
   return place === -1 ? firstProfiles.length : place;
 }

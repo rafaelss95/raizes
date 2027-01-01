@@ -1,11 +1,14 @@
+import type { ViewState } from '#source/client/app/view-state';
 import { pageAction } from '#source/client/app/page-actions';
 import { storeStartPerson } from '#source/client/app/start-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
-import { usualLevels, isKeptByConfirmation } from '#source/client/controls/confirmation-filter';
 import { isOutsideBranches, isOutsideFilters } from '#source/client/controls/person-filters';
+import { isKeptByFilters, isMatch } from '#source/client/controls/tree-matches';
 import { allBranchIds } from '#source/client/family/branches';
 import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
+import { firmestFirst } from '#source/client/family/path-level';
+import { anyTrait } from '#source/client/family/person-traits';
 import { isCanopyView, isReadingView, readingPane } from '#source/client/page/areas';
 import { selectPerson } from '#source/client/panel/person-panel';
 import { reachTexts } from '#source/client/texts/controls-texts';
@@ -105,7 +108,7 @@ function openInFan(id: string): void {
 }
 
 function openInGenerations(id: string): void {
-  if (isOutsideFilters(id)) {
+  if (isOutsideBranches(id) || !isMatch(id)) {
     showWithFilters(id);
   } else {
     pageAction('render')(false);
@@ -142,8 +145,7 @@ function offerReturn(id: string, before: ViewBefore): void {
       ? reachTexts.widened(name)
       : reachTexts.viewingAs(firstName(rootId), name);
   pageAction('showNotice')(text, () => {
-    viewState.reach = before.reach;
-    viewState.branches = before.branches;
+    restoreFilters(before);
     storeStartPerson(before.rootId);
     viewState.selectedId = null;
     pageAction('renderPanel')();
@@ -152,8 +154,7 @@ function offerReturn(id: string, before: ViewBefore): void {
 }
 
 function openWithoutCard(id: string, before: ViewBefore): void {
-  viewState.reach = before.reach;
-  viewState.branches = before.branches;
+  restoreFilters(before);
   storeStartPerson(before.rootId);
   viewState.selectedId = id;
   redrawControls(false);
@@ -167,6 +168,10 @@ function redrawControls(shouldRefit: boolean): void {
   pageAction('updateFiltersBadge')();
 }
 
+function restoreFilters({ branches, confirmations, reach, traits }: ViewBefore): void {
+  Object.assign(viewState, { branches, confirmations, reach, traits });
+}
+
 function showSelection(): void {
   pageAction('renderPanel')();
   pageAction('updateHighlight')();
@@ -177,14 +182,21 @@ function showWithFilters(id: string): void {
   if (isOutsideBranches(id)) {
     viewState.branches = allBranchIds();
   }
-  if (!isKeptByConfirmation(id)) {
-    viewState.confirmations = usualLevels;
-  }
+  widenFilters(id);
   redrawControls(false);
+}
+
+function widenFilters(id: string): void {
+  const isListed = isReadingView() ? isMatch(id) : isKeptByFilters(id);
+  if (!isListed) {
+    viewState.confirmations = firmestFirst;
+    viewState.traits = anyTrait;
+  }
 }
 
 function widenTo(id: string): void {
   viewState.branches = allBranchIds();
+  widenFilters(id);
   if (!isPersonInCanopy(id)) {
     viewState.reach = Reach.COMPLETE;
   }
@@ -196,4 +208,4 @@ function widenTo(id: string): void {
   }
 }
 
-type ViewBefore = { branches: ReadonlyArray<string>; reach: Reach; rootId: string };
+type ViewBefore = Readonly<ViewState>;

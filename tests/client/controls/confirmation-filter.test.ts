@@ -2,22 +2,18 @@ import { beforeEach, expect, test } from 'vitest';
 import { viewState } from '#source/client/app/view-state';
 import {
   confirmationsIn,
-  everyLevel,
   hasConfirmationFilter,
-  hasEveryLevel,
-  isConfirmationNarrowed,
   isInConfirmation,
-  isKeptByConfirmation,
-  usualLevels,
 } from '#source/client/controls/confirmation-filter';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { LinkLevel } from '#source/client/family/link-level';
+import { firmestFirst } from '#source/client/family/path-level';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 beforeEach(() => {
   setFamily(familyWithPerson('father', { parentageProof: Proof.PROBABLE }));
-  viewState.confirmations = everyLevel;
+  viewState.confirmations = firmestFirst;
   viewState.rootId = 'child';
 });
 
@@ -26,29 +22,13 @@ test('reads only the known levels, in one order', () => {
     LinkLevel.DOCUMENT,
     LinkLevel.PROBABLE,
   ]);
-  expect(confirmationsIn('other')).toStrictEqual(usualLevels);
-  expect(confirmationsIn(null)).toStrictEqual(usualLevels);
+  expect(confirmationsIn('other')).toStrictEqual(firmestFirst);
+  expect(confirmationsIn(null)).toStrictEqual(firmestFirst);
 });
 
 test('keeps everyone while every level is chosen', () => {
-  expect(hasEveryLevel()).toBe(true);
-  expect(hasConfirmationFilter()).toBe(true);
-  expect(isConfirmationNarrowed()).toBe(false);
-  expect(isInConfirmation('grandfather')).toBe(true);
-});
-
-test('leaves the probable out of the light at first, and out of nothing else', () => {
-  viewState.confirmations = confirmationsIn(null);
   expect(hasConfirmationFilter()).toBe(false);
-  expect(isInConfirmation('grandfather')).toBe(false);
-  expect(isInConfirmation('father')).toBe(true);
-  expect(isKeptByConfirmation('grandfather')).toBe(true);
-});
-
-test('keeps the living in the light of a guest at first', () => {
-  setFamily({ ...familyWithPerson('father', { parentageProof: Proof.PROBABLE }), isGuest: true });
-  viewState.confirmations = usualLevels;
-  expect(isInConfirmation('father')).toBe(true);
+  expect(isInConfirmation('grandfather')).toBe(true);
 });
 
 test.each([
@@ -61,7 +41,7 @@ test.each([
   expect(isInConfirmation(id)).toBe(!isMatch);
 });
 
-test.each(everyLevel)('tells a guest no %s way to the living', (level) => {
+test.each(firmestFirst)('tells a guest no %s way to the living', (level) => {
   setFamily({ ...familyWithPerson('father', { parentageProof: Proof.PROBABLE }), isGuest: true });
   viewState.confirmations = [level];
   expect(isInConfirmation('father')).toBe(false);

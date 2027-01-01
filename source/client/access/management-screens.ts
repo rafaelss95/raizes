@@ -26,7 +26,8 @@ import {
   accessLogTexts,
   changedProfileText,
 } from '#source/client/texts/access-log-texts';
-import { accessProfileTexts, accessTexts } from '#source/client/texts/access-texts';
+import { accessProfileTexts } from '#source/client/texts/access-role-texts';
+import { accessTexts } from '#source/client/texts/access-texts';
 import { fullMomentText } from '#source/client/texts/moment-texts';
 import { profileTexts } from '#source/client/texts/profile-texts';
 import { AccessAction } from '#source/infrastructure/access-log';

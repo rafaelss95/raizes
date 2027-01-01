@@ -19,7 +19,6 @@ const ACCESS_SCREEN_PATTERN =
 const DISCOVERIES_KEY = 'discoveries';
 const OLD_PROGRESS_VALUE = 'proof';
 const OPTIONAL_DISTANCE_PATTERN = /^(?:|[1-9]\d?)$/u;
-const OPTIONAL_STRENGTH_PATTERN = /^(?:|strong|medium|weak)$/u;
 const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
 const SHARE_KEY = 'share';
 const familyWindows = new Set([
@@ -62,10 +61,10 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.DOCUMENT, isKnownDocument],
   [WindowName.DOSSIER, isOptionalPerson],
   [WindowName.EDIT, isOptionalPerson],
-  [WindowName.EVIDENCE, (value): boolean => OPTIONAL_STRENGTH_PATTERN.test(value)],
   [WindowName.EXPORT, isExportValue],
   [WindowName.GLOSSARY, isOptionalId],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
+  [WindowName.LEVELS, isOptionalPerson],
   [WindowName.PEOPLE, isPeopleFilter],
   [WindowName.PHOTO, isKnownPerson],
   [WindowName.PROGRESS, isOptionalDistance],

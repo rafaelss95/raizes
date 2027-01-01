@@ -2,6 +2,7 @@ import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest';
 import { loadAccessEmails, loadVisitor } from '#source/client/access/access-client';
 import { openAccessDialog } from '#source/client/access/access-dialog';
 import { personOf, setFamily } from '#source/client/family/family-store';
+import { accessAnswerTexts } from '#source/client/texts/access-role-texts';
 import {
   accessChangedText,
   accessTexts,
@@ -183,7 +184,7 @@ test('goes back to the saved person when the change fails or comes too soon', as
   choosePerson('father');
   await waitForAnswer();
   expect(personSelect().value).toBe('aunt');
-  expect(statusText()).toBe(accessTexts.failure);
+  expect(statusText()).toBe(accessAnswerTexts.failure);
 });
 
 test('adds an e-mail already linked to a person', async () => {
@@ -230,7 +231,7 @@ test('changes who is family and for how long a guest enters', async () => {
   serveFailure();
   choose('access-profile', AccessProfile.FAMILY);
   await waitForAnswer();
-  expect(statusText()).toBe(accessTexts.failure);
+  expect(statusText()).toBe(accessAnswerTexts.failure);
   expect(controlsLike({ data: { element: 'access-term' } })).toHaveLength(1);
 });
 
@@ -302,14 +303,14 @@ test('keeps the e-mail when the removal fails', async () => {
   press({ data: { accessRemove: anyValue } });
   expect(controlsLike(confirmation)).toHaveLength(0);
   await waitForAnswer();
-  expect(statusText()).toBe(accessTexts.failure);
+  expect(statusText()).toBe(accessAnswerTexts.failure);
   expect(bodyText()).toContain(RELATIVE_EMAIL);
 });
 
 test('loads the list again after a failure', async () => {
   serveFailure();
   await openLoadedDialog();
-  expect(statusText()).toBe(accessTexts.failure);
+  expect(statusText()).toBe(accessAnswerTexts.failure);
   expect(bodyText()).toBe(accessTexts.retry);
   serveWorker(ADMINISTRATOR_EMAIL);
   press({ data: { accessRetry: anyValue } });

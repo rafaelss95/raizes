@@ -36,13 +36,6 @@ export const mapCopy = {
   branches: 'Ramos',
   emptyOffMap: 'Todos têm algum lugar conhecido.',
   emptyPlace: 'Ninguém aqui com estes filtros.',
-  era: ([first, last]: YearRange): string => {
-    if (!Number.isFinite(first)) {
-      return `Até ${last}`;
-    }
-    return Number.isFinite(last) ? `${first} a ${last}` : `${first} em diante`;
-  },
-  eras: 'Época',
   everything: 'Tudo',
   familyTold: 'segundo a família',
   joined,
@@ -71,5 +64,3 @@ function joined(names: ReadonlyArray<string>): string {
     .filter((part) => part.length > 0)
     .join(LIST_END);
 }
-
-type YearRange = readonly [first: number, last: number];

@@ -1,4 +1,5 @@
 import { Reach } from '#source/client/app/view-state';
+import { isKeptByFilters } from '#source/client/controls/tree-matches';
 import { allBranchIds, branchesOf } from '#source/client/family/branches';
 import {
   childIds,
@@ -9,7 +10,7 @@ import {
 import { openGenerationCount } from '#source/client/tree/canopy-measures';
 import { budKey, chosenBuds } from '#source/client/tree/canopy-store';
 import { LimbKind } from '#source/client/tree/canopy-types';
-import { leadsToConfirmation } from '#source/client/tree/confirmation-limbs';
+import { leadsToMatch } from '#source/client/tree/match-limbs';
 
 const lastSiblingLevels = {
   [Reach.COMPLETE]: Number.POSITIVE_INFINITY,
@@ -78,23 +79,28 @@ function isLimbOpenAtFirst(scope: CanopyScope, kind: LimbKind, id: string, level
       return (
         isComplete ||
         areChildrenOpenAtFirst(scope, id, level) ||
-        leadsToConfirmation(LimbKind.CHILDREN, id)
+        leadsToMatch(LimbKind.CHILDREN, id)
       );
     case LimbKind.PARENTS:
-      return (
-        isComplete || level + 1 < openGenerationCount() || leadsToConfirmation(LimbKind.PARENTS, id)
-      );
+      return isComplete || level + 1 < openGenerationCount() || leadsToMatch(LimbKind.PARENTS, id);
     case LimbKind.SIBLINGS:
-      return opensSiblingsAtFirst(scope, level) || leadsToConfirmation(LimbKind.SIBLINGS, id);
+      return opensSiblingsAtFirst(scope, level) || leadsToMatch(LimbKind.SIBLINGS, id);
   }
 }
 
 function isShown(scope: CanopyScope, id: string): boolean {
-  if (id === scope.rootId || hasAllBranches(scope)) {
+  if (id === scope.rootId) {
     return true;
   }
+  if (!isKeptByFilters(id)) {
+    return false;
+  }
   const ofPerson = branchesOf(id);
-  return ofPerson == null || ofPerson.some((branch) => scope.branches.includes(branch));
+  return (
+    hasAllBranches(scope) ||
+    ofPerson == null ||
+    ofPerson.some((branch) => scope.branches.includes(branch))
+  );
 }
 
 export type CanopyScope = { branches: ReadonlyArray<string>; reach: Reach; rootId: string };

@@ -1,7 +1,7 @@
 import { findPerson, isGuest } from '#source/client/family/family-store';
 import { FamilySide } from '#source/client/family/family-types';
-import { LinkLevel } from '#source/client/family/link-level';
-import { linkLevel, pathLevel, pathStartId, weakestOf } from '#source/client/family/path-level';
+import { isWeakLevel, LinkLevel } from '#source/client/family/link-level';
+import { isUnproven, linkLevel, pathStartId, weakestOf } from '#source/client/family/path-level';
 import { ancestorDepths, parentIds } from '#source/client/family/relatives';
 
 const PARENT_COUNT = 2;
@@ -60,6 +60,7 @@ function countPlaces(places: ReadonlyArray<Place>, total: number): PlaceCounts {
     reserved: countOf(null),
     total,
     unknown: total - places.length,
+    veryProbable: countOf(LinkLevel.VERY_PROBABLE),
   };
 }
 
@@ -111,20 +112,18 @@ function startPlaces(): ReadonlyArray<Place> {
 }
 
 function stopAt({ id, level, side }: Place, distance: number): LineStop | null {
-  if (level === LinkLevel.PROBABLE || isHidden(id)) {
+  if (isWeakLevel(level) || isHidden(id)) {
     return null;
   }
   const unknownSides = sides.filter((parentSide) => parentOf(id, parentSide) == null);
-  const unprovenIds = parentIds(id).filter(
-    (parentId) => linkLevel({ childId: id, parentId }) === LinkLevel.PROBABLE,
+  const unprovenIds = parentIds(id).filter((parentId) =>
+    isWeakLevel(linkLevel({ childId: id, parentId })),
   );
   if (unknownSides.length === 0 && unprovenIds.length === 0) {
     return null;
   }
   const above = new Set(unprovenIds.flatMap((parentId) => [...ancestorDepths(parentId).keys()]));
-  const dependentCount = [...above].filter(
-    (ancestorId) => pathLevel(ancestorId) === LinkLevel.PROBABLE,
-  ).length;
+  const dependentCount = [...above].filter((ancestorId) => isUnproven(ancestorId)).length;
   return { dependentCount, distance, personId: id, side, unknownSides, unprovenIds };
 }
 
@@ -159,4 +158,5 @@ export type PlaceCounts = {
   reserved: number;
   total: number;
   unknown: number;
+  veryProbable: number;
 };

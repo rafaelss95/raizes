@@ -7,7 +7,12 @@ import { toggleBud } from '#source/client/tree/canopy';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
-import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import {
+  controlLike,
+  controlOf,
+  controlsLike,
+  press,
+} from '#tests/client/controls/fakes/controls-page';
 import { memoryStore } from '#tests/support/memory-store';
 import { sceneFamily } from '#tests/support/scene-family';
 import { RELATIVE_EMAIL } from '#tests/support/worker-calls';
@@ -96,4 +101,24 @@ test('puts a dot on the closed limb that holds a newcomer', async () => {
   toggleBud(SIBLINGS_BUD);
   expect(controlsLike({ part: 'newcomer-dot' })).toHaveLength(0);
   expect(describedIds()).toStrictEqual(['half']);
+});
+
+test('shows only the newcomers, and keeps the one whose sheet opens', async () => {
+  const store = memoryStore();
+  await visit(store, familyBefore());
+  await visit(store);
+  controlOf('filters-button').click();
+  press({ inside: { data: { option: 'new' }, inside: 'news-trait-list' }, part: 'only' });
+  const shown = personIdsIn({ inside: 'world', part: 'card' });
+  expect(shown.toSorted()).toStrictEqual(['child', 'father', NEWCOMER]);
+  pageAction('openPerson')(NEWCOMER);
+  pageAction('render')(false);
+  expect(personIdsIn({ inside: 'world', part: 'card' })).toStrictEqual(shown);
+});
+
+test('says that nobody is new', async () => {
+  await visit(memoryStore());
+  controlOf('filters-button').click();
+  press({ inside: { data: { option: 'new' }, inside: 'news-trait-list' }, part: 'only' });
+  expect(controlOf('toast').textContent).toBe(newcomerTexts.nobody);
 });

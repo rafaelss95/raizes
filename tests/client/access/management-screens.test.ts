@@ -4,11 +4,8 @@ import { openAccessDialog, startAccessDialog } from '#source/client/access/acces
 import { currentProfile, setAccessRole } from '#source/client/access/access-role';
 import { viewState } from '#source/client/app/view-state';
 import { accessLogTexts } from '#source/client/texts/access-log-texts';
-import {
-  accessProfileTexts,
-  accessTexts,
-  branchesChangedText,
-} from '#source/client/texts/access-texts';
+import { accessAnswerTexts, accessProfileTexts } from '#source/client/texts/access-role-texts';
+import { accessTexts, branchesChangedText } from '#source/client/texts/access-texts';
 import { previewText, profileTexts, switchTexts } from '#source/client/texts/profile-texts';
 import { AccessAction } from '#source/infrastructure/access-log';
 import { AccessProfile } from '#source/infrastructure/access-profile';
@@ -115,7 +112,7 @@ test('shows the site as a profile before saving it, and comes back to the choice
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
   press({ data: { accessSave: anyValue } });
   await settledAnswers();
-  expect(controlOf('access-status').textContent).toBe(accessTexts.failure);
+  expect(controlOf('access-status').textContent).toBe(accessAnswerTexts.failure);
   turn('canSeeHistory', true);
 });
 
@@ -133,7 +130,7 @@ test('reads the list again only with the button, and keeps it when the answer fa
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The network is down.')));
   press({ data: { accessRefresh: anyValue } });
   await settledAnswers();
-  expect(status.textContent).toBe(accessTexts.failure);
+  expect(status.textContent).toBe(accessAnswerTexts.failure);
   expect(body.textContent).toContain(guestName);
 });
 

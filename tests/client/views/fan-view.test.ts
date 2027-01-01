@@ -43,7 +43,10 @@ const branchByGrandparent: Family = {
 };
 
 function litSlices(): ReadonlyArray<FakeElement> {
-  return controlsLike(slice).filter(({ classList }) => !classList.contains('dimmed'));
+  const marks = ['dimmed', 'left-out', 'on-the-way'];
+  return controlsLike(slice).filter(
+    ({ classList }) => !marks.some((mark) => classList.contains(mark)),
+  );
 }
 
 function litFamilies(): ReadonlyArray<string | undefined> {
@@ -154,18 +157,18 @@ test('turns a couple that began one branch on and off together', () => {
   expect(litFamilies()).toStrictEqual(['line-4', 'line-5', 'line-6', 'line-7']);
 });
 
-test('dims who is out of the chosen confirmation', () => {
+test('lights only who is in of the chosen confirmation', () => {
   const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
   openWholePage({ family, search: '?view=fan&confirmation=probable' });
   const lit = litSlices().flatMap((element) => elementsLike({ role: 'button' }, element));
   expect(lit.map(({ dataset }) => dataset.id)).toStrictEqual(['grandfather', 'grandmother']);
 });
 
-test('dims only the probable at first', () => {
+test('lights everyone at first', () => {
   const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
   openWholePage({ family, search: '?view=fan' });
   const lit = litSlices().flatMap((element) => elementsLike({ role: 'button' }, element));
   const ids = lit.map(({ dataset }) => dataset.id);
   expect(ids).toContain('father');
-  expect(ids).not.toContain('grandfather');
+  expect(ids).toContain('grandfather');
 });

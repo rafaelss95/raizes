@@ -7,7 +7,7 @@ import type {
 import { escapedHtml } from '#source/client/page/dom';
 import { lockIconHtml } from '#source/client/scenes/documents/lock-look';
 import { sheetRows } from '#source/client/scenes/family-reports/sheet-contents';
-import { familySheetTexts, probableText } from '#source/client/texts/family-reports-texts';
+import { familySheetTexts, weakParentsText } from '#source/client/texts/family-reports-texts';
 
 export function familySheetHtml(contents: SheetContents): string {
   const { children, documents, people, union } = contents;
@@ -37,14 +37,15 @@ export function familySheetHtml(contents: SheetContents): string {
 }
 
 function childHtml(child: SheetChild, place: number): string {
-  const { couple, id, isProbable, name, probableReason, unions, years } = child;
+  const { couple, id, name, unions, weakLevel, weakReason, years } = child;
   const link = couple == null ? '' : sheetLinkHtml(couple.value, familySheetTexts.viewSheet);
-  const warning = isProbable
-    ? `<span class="report-note report-warning">${escapedHtml(probableText(probableReason))}</span>`
-    : '';
+  const warning =
+    weakLevel == null
+      ? ''
+      : `<span class="report-note report-warning">${escapedHtml(weakParentsText(weakLevel, weakReason))}</span>`;
   const notes = unions.map((text) => `<span class="report-note">${escapedHtml(text)}</span>`);
   const dates = years == null ? '' : `<span class="report-years">${escapedHtml(years)}</span>`;
-  const state = isProbable ? ' data-state="probable"' : '';
+  const state = weakLevel == null ? '' : ' data-state="probable"';
   return `<li class="report-person"${state}><button class="report-open" data-person="${id}" type="button"><span class="report-number">${String(place)}</span><span class="report-name">${escapedHtml(name)}</span>${dates}</button>${notes.join('')}${warning}${link}</li>`;
 }
 

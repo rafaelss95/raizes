@@ -5,7 +5,7 @@ import { deceasedPeople } from '#source/client/discoveries/life-records';
 import { personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { groupedBy } from '#source/client/family/grouped';
-import { isWeakLinkBetween, LinkLevel, levelOf } from '#source/client/family/link-level';
+import { isWeakLevel, isWeakLinkBetween, levelOf } from '#source/client/family/link-level';
 import { childIds } from '#source/client/family/relatives';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { listedText } from '#source/client/texts/joined-text';
@@ -39,7 +39,7 @@ export function birthplaceCards(): ReadonlyArray<DiscoveryCard> {
 
 function birthplaceOf(person: Person): Birthplace | null {
   const { birthProof, proof } = person;
-  const isWeakProof = levelOf(birthProof ?? proof) === LinkLevel.PROBABLE;
+  const isWeakProof = isWeakLevel(levelOf(birthProof ?? proof));
   const told = person.places?.find(({ fact }) => fact === LifeFact.BIRTH);
   if (told != null) {
     const { isProbable = false, place } = told;

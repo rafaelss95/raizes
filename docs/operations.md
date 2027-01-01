@@ -473,17 +473,20 @@ The person sheet, the tree, and the fan say how sure each link between a person 
 
 - Confirmed by a document: `certificate`, `document`, or `original`
 - Confirmed by the family: `family`, for someone a relative knows or knew
-- Probable: `book`, `indexed`, or `probable`
+- Very probable: `indexed`, or `probable` with the evidence `copy`
+- Probable: `book`, or `probable` with the evidence `book` or `papers`
 
 The sheet says nothing beside the parents when a document confirms them. Otherwise it shows the level and the note that starts with `Os pais`. In a probable link, that note tells why and ends with what is missing, in a sentence that starts with `Falta`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
 
-In a probable link, `parentageEvidence` says what kind of evidence there is, and the site turns it into a strength. It is never a percentage, because no data supports one:
+The last two levels have no proof yet. Each one has its own line, from long dashes to short ones, and its own name on the tree and in the filter. In a link whose proof is `probable`, `parentageEvidence` says what kind of evidence there is, and the level follows from it:
 
-- Strong: `copy`, a paper of the time names the parents, but it was read only in a published copy or a summary
-- Medium: `papers`, papers of the time point to the parents without saying so
-- Weak: `book`, only a book, a later study, or the tree of someone else says so, or `name`, only the name matches
+- `copy`: a paper of the time names the parents, but it was read only in a published copy, a summary, or an index
+- `papers`: papers of the time point to the parents without saying so
+- `book`: only a book, a later study, or the tree of someone else says so
 
-The parent with the weakest evidence decides. The build refuses a probable link without it. Small bars show the strength on the tree and on the sheet, and a tap opens the window `?evidence` with the explanation. A proof `book` or `indexed` needs no field. The field stays when the link gets a document, without effect.
+The parent with the weakest evidence decides. The build refuses a link whose proof is `probable` without one of these. A link where only the name matches does not enter the tree: it stays as a clue in the questions.
+
+The note about the parents opens with the same words as the level, as in `Os pais são muito prováveis.` The field stays when the link gets a document, without effect. A tap on the level of the sheet opens the window `?levels` with the whole scale, the level of that person marked, and the reason. The legend explains the lines.
 
 When the family confirms only one of two parents, `familyParent` has the id of that parent: the link to the other one stays probable, and only that link gets a dashed line.
 
@@ -491,7 +494,7 @@ Siblings without parents in the file may have `siblingProof`. When it is probabl
 
 The sheet also lists what is still to confirm about a person, one item in each row: what is missing, what has no document, and what is probable. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt.
 
-The sheet opens with one line, `Parentesco`: the kinship with the visitor, the level of the whole way, and the probable links on it. That way follows the links with the fewest probable ones. A dashed line and a small label mark every probable link. A card has a dashed edge when the way to that person passes a probable link, and the legend explains both. Screen readers hear the level too.
+The sheet opens with one line, `Parentesco`: the kinship with the visitor, the level of the whole way, and the probable links on it. That way follows the fewest links without proof, and then the firmest ones. A line of its own and a small label mark every link without proof. A card has a dashed edge when the way to that person passes a probable link, and the legend explains both. Screen readers hear the level too.
 
 A guest does not see the level of a link whose child is alive.
 
@@ -508,9 +511,9 @@ With neither year, the card shows the oldest baptism, marriage, or document that
 The window `?progress` tells how much of the tree has proof, for each generation and for each side. `source/client/family/ancestor-proof.ts` counts it from the data, from the person linked to the email or chosen in "Ver como":
 
 - The total of a generation is every place in it, such as 16 for the parents of the great-grandparents, and not only the people already found.
-- A place takes the weakest link on its own way to the visitor, with the rule of `path-level.ts`. Only a way with a document in every link counts as proven. What the family tells and what is probable have their own parts of the bar.
+- A place takes the weakest link on its own way to the visitor, with the rule of `path-level.ts`. Only a way with a document in every link counts as proven. What the family tells and each level without proof have their own parts of the bar.
 - Someone who is an ancestor through two lines fills two places, and each place follows its own way.
-- A line stops at the first person whose parents are unknown or probable. That row opens the question about that person, and says how many ancestors wait for the same proof.
+- A line stops at the first person whose parents are unknown or have no proof. That row opens the question about that person, and says how many ancestors wait for the same proof.
 - For a guest, a generation with someone alive says only that it is reserved.
 
 The column of the generations in the tree shows the same percentage under the name of each generation. A press on it opens the window at that generation, as in `?progress=7`. The number leaves when the tree starts at someone other than the visitor, and a guest sees none for a generation with someone alive. The old address `?questions=proof` still opens the window.
@@ -659,13 +662,24 @@ Locked documents stay out of both. A guest has neither the button nor the window
 
 ## People
 
-The window `?people` lists everyone in the tree by name. Its value holds the filters, separated by commas: branches, `living` or `deceased`, levels of `LinkLevel`, groups of kin such as `cousins` or `ancestors-3`, and `complete`, `no-date`, `no-document`, or `no-photo`. A guest does not have the filter of what is missing. The search and the chosen names do not go into the address.
+The window `?people` lists everyone in the tree by name. Its value holds the filters, separated by commas: branches, `living` or `deceased`, levels of `LinkLevel`, groups of kin such as `cousins` or `ancestors-3`, centuries, places, surnames, and `complete`, `no-date`, `no-document`, or `no-photo`. A guest does not have the filter of what is missing. The search and the chosen names do not go into the address.
 
-Every filter is a list of several options. All of them are chosen at first, except the probable links in the tree, and the button then says `Todos`, which is never an option of the list. Each row has `Só este`, and taking out the last one brings all of them back. A filter without a choice has no value in the address.
+Every filter is a list of several options. All of them are chosen at first, and the button then says `Todos`, which is never an option of the list. Each row has `Só este`, and taking out the last one brings all of them back. A filter without a choice has no value in the address.
 
 `source/client/controls/filter-panel.ts` draws the filters of a window: two fit side by side, and with more, a phone keeps them behind one button. A list stays of single choice only when the options exclude each other, such as the reach of the tree and the tabs of a window.
 
-The filter `?confirmation` takes one or more of the same levels, as in `?confirmation=document,family`. At first, `probable` is not chosen: who depends on a probable link is dimmed, stays in every view, and lights up when opened. That choice has no value in the address. With every level chosen, nothing is dimmed. Any other choice takes the rest out of the generations and of the map.
+The filter `?confirmation` takes one or more of the same levels, as in `?confirmation=document,family`.
+
+`source/client/family/person-traits.ts` reads the other filters from the data, with no list written by hand. The tree and the list of people share them:
+
+- `documented` keeps who has a document, or who has none. A guest does not have it.
+- `era` takes centuries, from the first to the last dated fact of each person, or the century of the oldest paper that cites them. In the map, it filters the facts instead.
+- `from` takes the places of a life, each with the larger places around it.
+- `life` takes `living` or `deceased`.
+- `news` takes `new`, who has the badge `Novo`, or `seen`. Who is opened stays in the choice until a filter changes. A guest does not have it.
+- `surname` takes the surnames of the family.
+
+The fields of each window stand in alphabetical order. `source/client/controls/trait-fields.ts` draws those of the tree when the drawer opens, so the first screen does not wait for them.
 
 The level of a person is the weakest link on the way to the visitor, the same way that the sheet shows, and `source/client/family/path-level.ts` works it out.
 
@@ -673,7 +687,7 @@ Who came in by marriage takes the weaker of the level of the partner and the pro
 
 For a guest, the living have no level, and the links to them stay out of the count: the level then speaks only of the links that the guest can see.
 
-The canopy, the lines, and the fan dim who does not match, and the canopy opens the limbs on the way to who does. The generations, the map, and the 3D tree leave them out. The family view has no filters. The list of people filters by the same level.
+The filters hide who does not match. `source/client/controls/tree-matches.ts` keeps, with a lighter look, only who links a match to the start person in the canopy, the lines, the fan, and the 3D tree, and the canopy opens the limbs on the way. The generations and the map list only the matches. The legend explains the signs and has nothing to press. The family view has no filters. The list of people filters by the same level.
 
 ## Photos of people
 
@@ -760,7 +774,7 @@ A window with something to say has a value, such as `compare`, `document`, `doss
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
-The map writes what it shows under names of its own: `era` for the years, `place` for one place, `route` for the path of one person, and `places` and `off-map` for its two lists. A place needs an entry in `places` of `data/family.json`, with its position, before the map can show it. A city that has none leaves its events off the map.
+The map writes what it shows under names of its own: `place` for one place, `route` for the path of one person, and `places` and `off-map` for its two lists. A place needs an entry in `places` of `data/family.json`, with its position, before the map can show it. A city that has none leaves its events off the map.
 
 The old name `mysteries` still opens `questions`, and `documents` and `sources` still open `archive`, which holds the pictures of documents, the references without a picture, and the links.
 
@@ -836,7 +850,7 @@ The owner can choose other branches for one administrator, in the screen of that
 
 Without a choice the branches follow the linked person, and a change of profile forgets the choice. More than one administrator can have the same branch.
 
-The list of e-mails has the owner first, then the administrators, then everyone else, each group by name.
+The list of e-mails has the person who is looking first, then the owner, the administrators, and everyone else, each group by name. Every list of people also starts with the person who is looking, and the rest goes by name.
 
 ### Reserved documents
 

@@ -58,7 +58,7 @@ export function unlinkBodyHtml(person: Person, choices: ReadonlyArray<LinkChoice
     choices.length === 1
       ? `<input data-element="unlink-choice" type="hidden" value="${escapedHtml(chosen)}" /><p>${escapedHtml(onlyText)}</p>`
       : selectHtml({ chosen, label: unlinkTexts.which, name: 'unlink-choice', options: choices });
-  return `<form class="edit-form" data-element="unlink-form" data-form="unlink" id="unlink-form" novalidate><p class="unlink-name">${escapedHtml(person.name)}</p>${choice}<div aria-live="polite" class="unlink-outcome" data-element="unlink-outcome"></div><label>${unlinkTexts.reason}<textarea class="ui-textarea" data-element="unlink-reason" maxlength="${String(REASON_LENGTH)}" placeholder="${unlinkTexts.reasonExample}"></textarea></label><p class="hint">${unlinkTexts.kept}</p></form>`;
+  return `<form class="edit-form" data-element="unlink-form" data-form="unlink" id="unlink-form" novalidate><p class="unlink-name">${escapedHtml(person.name)}</p>${choice}<div aria-live="polite" class="unlink-outcome" data-element="unlink-outcome"></div><label class="field-label">${unlinkTexts.reason}<textarea class="ui-textarea" data-element="unlink-reason" maxlength="${String(REASON_LENGTH)}" placeholder="${unlinkTexts.reasonExample}"></textarea></label><p class="hint">${unlinkTexts.kept}</p></form>`;
 }
 
 export function unlinkFootHtml(): string {

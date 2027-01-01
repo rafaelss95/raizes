@@ -154,7 +154,7 @@ export function restoreViewAfterPanel(): void {
 }
 
 export function revealHits(): void {
-  const cards = [...worldElement().querySelectorAll<HTMLElement>('.card.legend-hit')];
+  const cards = [...worldElement().querySelectorAll<HTMLElement>('.card.filter-hit')];
   const ids = new Set(cards.map(({ dataset }) => dataset.id));
   const { height, width } = treeArea();
   const { scale, x, y } = viewTransform;

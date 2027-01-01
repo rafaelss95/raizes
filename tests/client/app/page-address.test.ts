@@ -8,11 +8,11 @@ import {
   shownPersonId,
 } from '#source/client/app/page-address';
 import { loadStartPerson } from '#source/client/app/start-person';
-import { MapEra, MapSheetKind, Reach, viewState, ViewId } from '#source/client/app/view-state';
-import { usualLevels } from '#source/client/controls/confirmation-filter';
+import { MapSheetKind, Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
 import { LinkLevel } from '#source/client/family/link-level';
+import { firmestFirst } from '#source/client/family/path-level';
+import { LifeState, anyTrait, TraitKind } from '#source/client/family/person-traits';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -21,14 +21,13 @@ import { sceneFamily } from '#tests/support/scene-family';
 const allBranches = ['lago', 'bosque'];
 const defaults: AddressState = {
   branches: allBranches,
-  confirmations: usualLevels,
+  confirmations: firmestFirst,
   hasDetails: false,
-  legendFilter: null,
-  mapEras: null,
   mapSheet: null,
   personId: null,
   reach: Reach.DIRECT,
   rootId: 'child',
+  traits: anyTrait,
   view: ViewId.CANOPY,
   windows: new Map(),
 };
@@ -65,11 +64,10 @@ test.each<ChangedAddress>([
     search: '?view=canopy&confirmation=probable',
   },
   {
-    changes: { confirmations: Object.values(LinkLevel) },
-    search: '?view=canopy&confirmation=document,family,probable',
+    changes: { traits: { ...anyTrait, [TraitKind.LIVES]: [LifeState.DECEASED] } },
+    search: '?view=canopy&life=deceased',
   },
   { changes: { hasDetails: true }, search: '?view=canopy&details' },
-  { changes: { legendFilter: 'family' }, search: '?view=canopy&legend=family' },
 ])('writes and reads $search', ({ changes, search }) => {
   const state = { ...defaults, ...changes };
   expect(addressOf(state)).toBe(search);
@@ -77,7 +75,6 @@ test.each<ChangedAddress>([
 });
 
 test.each<ChangedAddress>([
-  { changes: { mapEras: [MapEra.OLDEST] }, search: '?view=map&era=until-1800' },
   {
     changes: { mapSheet: { id: 'harbor', kind: MapSheetKind.PLACE } },
     search: '?view=map&place=harbor',
@@ -110,12 +107,11 @@ test('keeps every value in a round trip', () => {
     branches: ['bosque'],
     confirmations: [LinkLevel.DOCUMENT],
     hasDetails: true,
-    legendFilter: 'deceased',
-    mapEras: null,
     mapSheet: null,
     personId: 'grandmother',
     reach: Reach.COMPLETE,
     rootId: 'mother',
+    traits: { ...anyTrait, [TraitKind.SURNAMES]: ['Lago'] },
     view: ViewId.GENERATIONS,
     windows: new Map(),
   };
@@ -135,9 +131,8 @@ test.each([
   '?reach=everyone',
   '?branches=unknown',
   '?branches=',
-  '?legend=indexed',
   '?confirmation=certain',
-  '?legend=red',
+  '?life=sleeping',
   '?other=value',
   '',
 ])('ignores the unknown value of "%s"', (search) => {
@@ -192,14 +187,6 @@ test('has no person to show when the focus is on the start person', () => {
   viewState.focusedId = 'child';
   viewState.view = ViewId.FAMILY;
   expect(shownPersonId()).toBeNull();
-});
-
-test('reads the filter of the indexed records when someone has one', () => {
-  const people = sampleFamily.people.map((person) =>
-    Object.assign(structuredClone(person), { proof: Proof.INDEXED }),
-  );
-  setFamily({ ...sampleFamily, people });
-  expect(addressState('?legend=indexed').legendFilter).toBe('indexed');
 });
 
 type ChangedAddress = { changes: Partial<AddressState>; search: string };

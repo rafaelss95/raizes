@@ -41,10 +41,10 @@ test('draws gaps only in the probable links', () => {
   const probable = { proof: Proof.PROBABLE };
   setFamily(familyWith({ child: probable, father: probable }));
   const layout = canopyLayout('child', Reach.DIRECT, allBranches);
-  expect(canopyDrawingHtml(layout)).toContain('stroke-dasharray="4 7"');
-  expect(linesDrawingHtml(layout)).toContain('stroke-dasharray="9 7"');
+  expect(canopyDrawingHtml(layout)).toContain('stroke-dasharray="5 8"');
+  expect(linesDrawingHtml(layout)).toContain('stroke-dasharray="7 7"');
   const proven = { proof: Proof.CERTIFICATE };
   setFamily(familyWith({ child: proven, father: proven }));
-  expect(canopyDrawingHtml(layout)).not.toContain('stroke-dasharray="4 7"');
-  expect(linesDrawingHtml(layout)).not.toContain('stroke-dasharray="9 7"');
+  expect(canopyDrawingHtml(layout)).not.toContain('stroke-dasharray="5 8"');
+  expect(linesDrawingHtml(layout)).not.toContain('stroke-dasharray="7 7"');
 });

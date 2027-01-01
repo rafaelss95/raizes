@@ -1,6 +1,6 @@
 import type { AccessChange } from '#source/infrastructure/access-log';
 import type { Permissions } from '#source/infrastructure/profile-permissions';
-import { accessProfileTexts } from '#source/client/texts/access-texts';
+import { accessProfileTexts } from '#source/client/texts/access-role-texts';
 import { reservedReachTexts, switchTexts } from '#source/client/texts/profile-texts';
 import { AccessAction } from '#source/infrastructure/access-log';
 import { accessProfileOrNull } from '#source/infrastructure/access-profile';

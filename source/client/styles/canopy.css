@@ -153,6 +153,19 @@
   }
 }
 
+.card.on-the-way {
+  color: var(--text-faint);
+}
+
+.card.on-the-way:not(.mini)::after {
+  background-color: var(--surface);
+  border-radius: inherit;
+  content: '';
+  inset: 0;
+  opacity: 0.6;
+  position: absolute;
+}
+
 .card:active {
   transform: scale(0.98);
 }

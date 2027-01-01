@@ -41,6 +41,15 @@ test('refuses a probable sibling without a reason', () => {
   expect(problemsWith({ notes, siblingProof })).toStrictEqual([]);
 });
 
+test('refuses a kind of evidence that no longer puts anyone on the tree', () => {
+  const notes = ['Os pais são prováveis. Só o nome combina.'];
+  const person: Partial<Person> = { notes, parentageProof: Proof.PROBABLE };
+  Reflect.set(person, 'parentageEvidence', 'name');
+  expect(problemsWith(person)).toStrictEqual([
+    'Person 1 of the family data has probable parents without the kind of evidence',
+  ]);
+});
+
 test('takes what tells its reason', () => {
   const notes = ['Os pais são prováveis. Só um indício.'];
   const places = [{ ...place, reason: 'Só um indício.' }];

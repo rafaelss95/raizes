@@ -2,7 +2,7 @@ import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
 import { viewInAddress } from '#source/client/app/page-address';
-import { ViewId } from '#source/client/app/view-state';
+import { map, tree3D, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const contextMenu: LazyPart = {
@@ -26,14 +26,6 @@ const glossaryWords: LazyPart = {
   load: async (): Promise<StartPart> => {
     const { startWordNotes } = await import('#source/client/glossary/word-notes');
     return startWordNotes;
-  },
-  windowName: null,
-};
-const map: LazyPart = {
-  actions: ['renderMap', 'showRoute'],
-  load: async (): Promise<StartPart> => {
-    const { startMap } = await import('#source/client/scenes/map/map-view');
-    return startMap;
   },
   windowName: null,
 };
@@ -62,18 +54,14 @@ const todayDates: LazyPart = {
   },
   windowName: null,
 };
-const tree3D: LazyPart = {
-  actions: ['openTree3D', 'renderTree3D', 'showInTree3D'],
+const traitFields: LazyPart = {
+  actions: ['drawTraitFields', 'syncTraitFields'],
   load: async (): Promise<StartPart> => {
-    const { startTree3D } = await import('#source/client/scenes/tree-3d/tree-3d');
-    return startTree3D;
+    const { startTraitFields } = await import('#source/client/controls/trait-fields');
+    return startTraitFields;
   },
   windowName: null,
 };
-const viewParts = new Map<ViewId, LazyPart>([
-  [ViewId.MAP, map],
-  [ViewId.TREE_3D, tree3D],
-]);
 const windowParts = [
   {
     actions: ['openTour'],
@@ -164,12 +152,12 @@ const windowParts = [
     windowName: WindowName.STORIES,
   },
   {
-    actions: ['openEvidence'],
+    actions: ['openLevels'],
     load: async (): Promise<StartPart> => {
-      const { startEvidence } = await import('#source/client/evidence/evidence-window');
-      return startEvidence;
+      const { startLevels } = await import('#source/client/levels/levels-window');
+      return startLevels;
     },
-    windowName: WindowName.EVIDENCE,
+    windowName: WindowName.LEVELS,
   },
   {
     actions: ['openProgress'],
@@ -373,6 +361,7 @@ export const pageParts = [
   contextMenu,
   map,
   todayDates,
+  traitFields,
   tree3D,
   ...windowParts,
 ] as const;

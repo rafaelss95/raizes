@@ -2,8 +2,8 @@ import { beforeEach, expect, test } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState, ViewId } from '#source/client/app/view-state';
-import { usualLevels } from '#source/client/controls/confirmation-filter';
 import { Proof } from '#source/client/family/family-types';
+import { firmestFirst } from '#source/client/family/path-level';
 import { selectPerson } from '#source/client/panel/person-panel';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { switchView } from '#source/client/views/switch-view';
@@ -153,7 +153,7 @@ test('lists only the people of the chosen confirmation', () => {
     'grandmother',
   ]);
   pageAction('openPerson')('child');
-  expect(viewState.confirmations).toStrictEqual(usualLevels);
+  expect(viewState.confirmations).toStrictEqual(firmestFirst);
 });
 
 test('keeps the probable in the list at first', () => {

@@ -2,6 +2,7 @@ import type { Quality } from '#source/client/export/source-quality';
 import type { LinkLevel } from '#source/client/family/link-level';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
+import { labeledText } from '#source/client/texts/labeled-text';
 
 const HOME_PATTERN = /^(?:Onde morou|Mora|Residência)/u;
 const documentKinds: Readonly<Partial<Record<LifeFact, string>>> = {
@@ -61,7 +62,7 @@ export function fileNoteText({ CLUE, INDEXED, PROVEN, WEAK }: typeof Quality): s
   return [
     'Árvore da família exportada do site Raízes.',
     `Grau de certeza das fontes (QUAY): ${PROVEN} é certidão, documento ou imagem original; ${INDEXED} é registro só indexado; ${WEAK} é livro de genealogia, informação da família ou dado provável; ${CLUE} é pista sem prova.`,
-    'A nota de cada pessoa diz se o parentesco com os pais foi confirmado por documento, confirmado pela família ou é provável.',
+    'A nota de cada pessoa diz se o parentesco com os pais foi confirmado por documento ou pela família, ou se é muito provável ou provável.',
     'O arquivo tem dados de pessoas vivas, marcados como confidenciais.',
   ].join('\n');
 }
@@ -73,10 +74,6 @@ export function generalSourceTitle(proof: Proof): string {
 
 export function hypothesisHeading(badge: string, title: string): string {
   return `Hipótese em aberto, ainda sem prova (${badge}): ${title}`;
-}
-
-export function labeledText(label: string, text: string): string {
-  return `${label}: ${text}`;
 }
 
 export function parentageText(level: LinkLevel): string {
