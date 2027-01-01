@@ -6,7 +6,7 @@ import {
   withoutParents,
   withoutSiblings,
 } from '#source/client/family/family-without';
-import { levelOf, LinkLevel } from '#source/client/family/link-level';
+import { isWeakLevel, levelOf } from '#source/client/family/link-level';
 
 export enum RelativeKind {
   FATHER = 'father',
@@ -23,7 +23,7 @@ export function removableRelatives(
     return [];
   }
   const { familyParent, father, mother, parentageProof, proof } = person;
-  const hasProbableParents = levelOf(parentageProof ?? proof) === LinkLevel.PROBABLE;
+  const hasProbableParents = isWeakLevel(levelOf(parentageProof ?? proof));
   return people.flatMap((relative): ReadonlyArray<RemovableRelative> => {
     const { id } = relative;
     if ([father, mother].includes(id)) {
@@ -83,11 +83,7 @@ function atSide(person: Person): Person {
 }
 
 function isProbableSibling({ siblingProof, siblings = [] }: Person, otherId: string): boolean {
-  return (
-    siblingProof != null &&
-    levelOf(siblingProof) === LinkLevel.PROBABLE &&
-    siblings.includes(otherId)
-  );
+  return siblingProof != null && isWeakLevel(levelOf(siblingProof)) && siblings.includes(otherId);
 }
 
 export type RemovableRelative = { id: string; kind: RelativeKind };

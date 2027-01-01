@@ -1,27 +1,22 @@
-import { beforeEach, expect, test } from 'vitest';
-import { viewState } from '#source/client/app/view-state';
-import { personOf, setFamily } from '#source/client/family/family-store';
-import { activeFilters, isLegendMatch } from '#source/client/tree/highlight';
-import { sampleFamily } from '#tests/support/sample-family';
+import { expect, test } from 'vitest';
+import { Proof } from '#source/client/family/family-types';
+import { markedPersonIds, openWholePage } from '#tests/client/app/fakes/whole-page';
+import { familyWithPerson } from '#tests/support/scene-family';
 
-beforeEach(() => {
-  setFamily(sampleFamily);
-  viewState.legendFilter = null;
+const cards = { inside: 'world', part: 'card' };
+
+test('marks nobody while no filter is chosen', () => {
+  openWholePage();
+  expect(markedPersonIds('filter-hit', cards)).toStrictEqual([]);
+  expect(markedPersonIds('on-the-way', cards)).toStrictEqual([]);
 });
 
-test('reads the filter of the legend', () => {
-  expect(activeFilters()).toStrictEqual([]);
-  viewState.legendFilter = 'deceased';
-  expect(activeFilters()).toStrictEqual(['deceased']);
-});
-
-test.each([
-  ['deceased', 'grandfather', true],
-  ['deceased', 'child', false],
-  ['family', 'child', true],
-  ['green', 'child', false],
-  ['indexed', 'child', false],
-  ['unknown', 'child', true],
-])('matches the filter %s with %s', (filter, id, isMatch) => {
-  expect(isLegendMatch(filter, null, personOf(id))).toBe(isMatch);
+test('tells the matches from who only links them to the tree', () => {
+  const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
+  openWholePage({ family, search: '?confirmation=probable' });
+  expect(markedPersonIds('filter-hit', cards).toSorted()).toStrictEqual([
+    'grandfather',
+    'grandmother',
+  ]);
+  expect(markedPersonIds('on-the-way', cards).toSorted()).toStrictEqual(['child', 'father']);
 });

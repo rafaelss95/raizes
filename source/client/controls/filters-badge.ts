@@ -11,10 +11,9 @@ export function updateFiltersBadge(): void {
     branchCount: family().branches.length,
     chosenBranchCount: viewState.branches.length,
     hasConfirmation: hasConfirmationFilter(),
-    hasEraFilter: viewState.mapEras != null,
-    hasLegendFilter: viewState.legendFilter != null,
     isFanFamilyChosen: pageAction('isFanFamilyChosen')(),
     reach: viewState.reach,
+    traitCount: Object.values(viewState.traits).filter((choices) => choices != null).length,
     view: viewState.view,
   });
   const badge = elementOf('filters-badge', HTMLElement);

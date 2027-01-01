@@ -78,6 +78,20 @@
   min-width: 0;
 }
 
+.site-title {
+  line-height: var(--line-height-none);
+
+  @media (--desktop) {
+    font-size: var(--font-size-20);
+  }
+
+  @media (--phone) {
+    font-size: var(--font-size-17);
+    padding-right: 0;
+    white-space: nowrap;
+  }
+}
+
 .subtitle {
   color: var(--text-soft);
   line-height: var(--line-height-1-4);

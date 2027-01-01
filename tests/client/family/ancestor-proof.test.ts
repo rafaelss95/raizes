@@ -17,6 +17,7 @@ const nothing: PlaceCounts = {
   reserved: 0,
   total: 2,
   unknown: 2,
+  veryProbable: 0,
 };
 
 function showFamily(changes: Readonly<Record<string, Partial<Person>>> = {}): void {

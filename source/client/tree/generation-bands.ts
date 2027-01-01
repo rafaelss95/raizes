@@ -8,7 +8,7 @@ import { LifeFact } from '#source/client/family/family-types';
 import { momentOf } from '#source/client/family/life-events';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
 import { textScale } from '#source/client/page/text-scale';
-import { progressTexts } from '#source/client/texts/progress-texts';
+import { shortPercentText } from '#source/client/texts/percent-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { isGrouped } from '#source/client/tree/canopy-items';
 import { levelGap } from '#source/client/tree/canopy-measures';
@@ -122,7 +122,7 @@ function proofHtml(counts: PlaceCounts | undefined): string | null {
     return null;
   }
   const { document, total } = counts;
-  const text = escapedHtml(progressTexts.shortPercent(document, total));
+  const text = escapedHtml(shortPercentText(document, total));
   return `<span class="generation-proof" data-part="generation-proof" style="--proven:${String(document / total)}">${text}</span>`;
 }
 

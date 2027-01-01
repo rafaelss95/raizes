@@ -5,6 +5,7 @@ import { closedWindow, openedWindow, WindowName } from '#source/client/app/open-
 import { addressState } from '#source/client/app/page-address';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
+import { LifeState, anyTrait, TraitKind } from '#source/client/family/person-traits';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -33,10 +34,10 @@ beforeEach(() => {
     branches: ['lago', 'bosque'],
     focusedId: null,
     hasDetails: false,
-    legendFilter: null,
     reach: Reach.DIRECT,
     rootId: 'child',
     selectedId: null,
+    traits: anyTrait,
     view: ViewId.CANOPY,
   });
 });
@@ -86,9 +87,9 @@ test('writes the filters changed before the way back ends', () => {
 test('replaces the entry when only a filter changes', () => {
   const history = openAddress('?view=canopy');
   viewState.view = ViewId.FAN;
-  viewState.legendFilter = 'deceased';
+  viewState.traits = { ...anyTrait, [TraitKind.LIVES]: [LifeState.DECEASED] };
   updateAddress();
-  expect(history.address.search).toBe('?view=fan&legend=deceased');
+  expect(history.address.search).toBe('?view=fan&life=deceased');
   updateAddress();
   expect(history.replaceState).toHaveBeenCalledOnce();
   expect(history.pushState).not.toHaveBeenCalled();

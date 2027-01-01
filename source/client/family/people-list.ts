@@ -12,7 +12,9 @@ import { kinshipCopy } from '#source/client/texts/kinship-texts';
 const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' });
 
 export function comparePeople(one: Person, other: Person): number {
-  return collator.compare(one.name, other.name);
+  return (
+    Number(isViewer(other.id)) - Number(isViewer(one.id)) || collator.compare(one.name, other.name)
+  );
 }
 
 export function isPersonMatch(id: string, searchText: string): boolean {

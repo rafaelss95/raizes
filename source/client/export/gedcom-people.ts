@@ -25,12 +25,13 @@ import { siblingsWithoutParents } from '#source/client/family/relatives';
 import { toldMarriages } from '#source/client/family/told-marriages';
 import { factSource } from '#source/client/panel/facts';
 import { cardCopy } from '#source/client/texts/card-texts';
-import { exportTexts, labeledText, parentageText } from '#source/client/texts/export-texts';
+import { exportTexts, parentageText } from '#source/client/texts/export-texts';
 import {
   godparentRemark,
   godparentTexts,
   godparentWithRemark,
 } from '#source/client/texts/godparent-texts';
+import { labeledText } from '#source/client/texts/labeled-text';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 const ASIDE_PATTERN = /\s*\(.*$/u;
@@ -244,6 +245,7 @@ function statusOf(level: LinkLevel): string | null {
     case LinkLevel.FAMILY:
       return null;
     case LinkLevel.PROBABLE:
+    case LinkLevel.VERY_PROBABLE:
       return 'challenged';
   }
 }

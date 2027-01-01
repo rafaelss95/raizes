@@ -1,12 +1,13 @@
 import type { CanopyLayout, Limb, PlacedPerson } from '#source/client/tree/canopy-types';
 import type { InkPalette } from '#source/client/tree/tree-ink';
-import { isWeakLinkBetween } from '#source/client/family/link-level';
+import { weakLevelBetween } from '#source/client/family/link-level';
 import { bezierPoints, ribbonPath } from '#source/client/motion/curves';
 import { foliageHtml } from '#source/client/tree/canopy-foliage';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { PersonRole } from '#source/client/tree/canopy-types';
 import { coupleFramesHtml, unionLinesHtml } from '#source/client/tree/couples';
 import { kinLinesHtml } from '#source/client/tree/kin-lines';
+import { limbGaps } from '#source/client/tree/level-dashes';
 import { treeInks } from '#source/client/tree/tree-ink';
 
 const LEAF_DEFINITION =
@@ -55,9 +56,11 @@ function limbHtml(
     Math.max(1.8, startWidth * 0.58),
     Math.max(1.4, endWidth * 0.5),
   );
-  const dashes = isWeakLinkBetween(parentId, childId)
-    ? `<path class="limb-gaps" d="M ${line.join(' L ')}" fill="none" stroke="var(--paper)" stroke-width="${Math.max(3, startWidth * 0.58 + 1).toFixed(1)}" stroke-dasharray="4 7"/>`
-    : '';
+  const level = weakLevelBetween(parentId, childId);
+  const dashes =
+    level == null
+      ? ''
+      : `<path class="limb-gaps" d="M ${line.join(' L ')}" fill="none" stroke="var(--paper)" stroke-width="${Math.max(3, startWidth * 0.58 + 1).toFixed(1)}" stroke-dasharray="${limbGaps[level]}"/>`;
   return `<path class="limb" data-tree-level="${placedById.get(childId)?.level ?? 0}" data-origin="${start}" d="${ribbon}" data-parent="${parentId}" data-child="${childId}" data-color="${color}" data-collateral="0" fill="${color}"/>${dashes}`;
 }
 

@@ -7,7 +7,7 @@ import { FORWARD_ICON, fieldHtml, optionHtml } from '#source/client/access/acces
 import { escapedHtml } from '#source/client/page/dom';
 import { lockIconHtml } from '#source/client/scenes/documents/lock-look';
 import { accessLogTexts } from '#source/client/texts/access-log-texts';
-import { accessProfileTexts } from '#source/client/texts/access-texts';
+import { accessProfileTexts } from '#source/client/texts/access-role-texts';
 import {
   peopleCountText,
   profileSummary,

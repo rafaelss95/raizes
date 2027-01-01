@@ -39,13 +39,10 @@ export const SAMPLE_MARKUP = `
   <div data-element="family-map"></div>
   <div data-element="tree-3d"></div>
   <div data-element="viewport">
-    <div data-element="world"><div data-element="hit-card" class="card legend-hit" data-part="card"></div></div>
+    <div data-element="world"><div data-element="hit-card" class="card filter-hit" data-part="card"></div></div>
     <button data-element="focus-root-button"></button>
     <button data-element="legend-button"></button>
-    <div data-element="legend-popup" class="legend-popup">
-      <button data-element="legend-direct" class="legend-filter" data-filter="direct"></button>
-      <button data-element="legend-other" class="legend-filter" data-filter="other"></button>
-    </div>
+    <div data-element="legend-popup" class="legend-popup"></div>
     <button data-element="full-screen-button" data-full-screen data-label="Expand"></button>
   </div>
 </div>
@@ -57,6 +54,8 @@ export const SAMPLE_MARKUP = `
       <option value="complete">Complete</option>
     </select>
   </div>
+  <div data-element="first-trait-fields"></div>
+  <div data-element="last-trait-fields"></div>
   <div data-element="branches-field">
     <button data-element="branches-button"><span data-element="branches-text"></span></button>
     <div data-element="branches-list" hidden>
@@ -211,9 +210,9 @@ export const SAMPLE_MARKUP = `
   <div data-element="proposal-foot"></div>
 </div>
 <div data-element="photo-modal" class="suggestion-modal" hidden></div>
-<div data-element="evidence-modal" class="suggestion-modal" hidden>
+<div data-element="levels-modal" class="suggestion-modal" hidden>
   <button data-dismiss data-part="close"></button>
-  <div data-element="evidence-body" class="dialog-body"></div>
+  <div data-element="levels-body" class="dialog-body"></div>
 </div>
 <div data-element="progress-modal" class="suggestion-modal" hidden>
   <button data-dismiss data-part="close"></button>

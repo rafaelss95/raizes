@@ -82,11 +82,3 @@
   padding: 0;
   width: 2.25rem;
 }
-
-button,
-input,
-select,
-textarea {
-  color: inherit;
-  font: inherit;
-}

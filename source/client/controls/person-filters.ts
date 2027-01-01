@@ -1,5 +1,5 @@
 import { viewState } from '#source/client/app/view-state';
-import { isKeptByConfirmation } from '#source/client/controls/confirmation-filter';
+import { isKeptByFilters } from '#source/client/controls/tree-matches';
 import { branchesOf } from '#source/client/family/branches';
 
 export function isOutsideBranches(id: string): boolean {
@@ -8,5 +8,5 @@ export function isOutsideBranches(id: string): boolean {
 }
 
 export function isOutsideFilters(id: string): boolean {
-  return isOutsideBranches(id) || !isKeptByConfirmation(id);
+  return isOutsideBranches(id) || !isKeptByFilters(id);
 }

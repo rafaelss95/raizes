@@ -1,5 +1,5 @@
 import { currentPermissions, isSoleAdministrator } from '#source/client/access/access-role';
-import { adminBadgeTexts } from '#source/client/texts/access-texts';
+import { adminBadgeTexts } from '#source/client/texts/access-role-texts';
 import { hasManagement } from '#source/infrastructure/profile-permissions';
 
 const LOCK_ICON =

@@ -7,7 +7,7 @@ import { momentOf } from '#source/client/family/life-events';
 const YEAR_PATTERN = /\d{4}/u;
 const citationsByFamily = new WeakMap<Family, ReadonlyMap<string, Mention>>();
 
-function firstCitation(personId: string): Mention | null {
+export function firstCitation(personId: string): Mention | null {
   const loaded = family();
   const known = citationsByFamily.get(loaded) ?? citationsOf(loaded);
   citationsByFamily.set(loaded, known);

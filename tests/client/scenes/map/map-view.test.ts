@@ -4,7 +4,8 @@ import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
 import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { openPerson } from '#source/client/app/open-person';
-import { MapEra, viewState, ViewId } from '#source/client/app/view-state';
+import { viewState, ViewId } from '#source/client/app/view-state';
+import { anyTrait } from '#source/client/family/person-traits';
 import { mapCopy } from '#source/client/texts/map-texts';
 import { switchView } from '#source/client/views/switch-view';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
@@ -101,12 +102,10 @@ test('opens a place, one of its people, and goes back', () => {
 });
 
 test('stays on the route when the filters leave the person out of a stop', () => {
-  const { history } = openMap('&era=since-1951&route=grandfather');
+  const { history } = openMap('&era=21&route=grandfather');
   press({ data: { place: 'island' }, inside: 'map-sheet-list' });
   expect(title()).toBe('Gil Lago Filho');
-  expect(history.address.search).toBe('?view=map&era=since-1951&route=grandfather');
-  press({ data: { place: 'harbor' }, inside: 'map-sheet-list' });
-  expect(title()).toBe('Porto');
+  expect(history.address.search).toBe('?view=map&era=21&route=grandfather');
 });
 
 test('forgets a flight that another view interrupted', () => {
@@ -142,12 +141,12 @@ test('filters by branch and by era, and clears both', () => {
   const { history } = openMap();
   chooseOnly('map-branches', 'bosque');
   expect(viewState.branches).toStrictEqual(['bosque']);
-  chooseOnly('map-eras', MapEra.OLDEST);
-  expect(history.address.search).toBe('?view=map&branches=bosque&era=until-1800');
+  chooseOnly('map-eras', '19');
+  expect(history.address.search).toBe('?view=map&branches=bosque&era=19');
   expect(controlOf('map-empty').hidden).toBe(false);
   expect(pinLabels()).toStrictEqual([]);
   press({ data: { element: 'map-clear' } });
-  expect(viewState).toMatchObject({ branches: ['lago', 'bosque'], mapEras: null });
+  expect(viewState).toMatchObject({ branches: ['lago', 'bosque'], traits: anyTrait });
   chooseOnly('map-branches', 'lago');
   press({ data: { option: 'lago' }, inside: 'map-branches-list' });
   expect(viewState.branches).toStrictEqual(['lago', 'bosque']);
@@ -155,10 +154,10 @@ test('filters by branch and by era, and clears both', () => {
 });
 
 test('lists every place and everyone out of the map', () => {
-  openMap('&era=since-1951');
+  openMap('&era=20');
   press({ data: { element: 'map-places' } });
-  expect(controlOf('map-sheet-detail').textContent).toBe('2 lugares com estes filtros');
-  expect(controlsLike({ data: { place: anyValue }, inside: 'map-sheet-list' })).toHaveLength(2);
+  expect(controlOf('map-sheet-detail').textContent).toBe('3 lugares com estes filtros');
+  expect(controlsLike({ data: { place: anyValue }, inside: 'map-sheet-list' })).toHaveLength(3);
   press({ data: { element: 'map-off' } });
   expect(title()).toBe(mapCopy.offMap);
   const text = controlOf('map-sheet-list').textContent;
@@ -171,9 +170,9 @@ test('lists every place and everyone out of the map', () => {
 });
 
 test('says so when the filters leave nobody', () => {
-  openMap('&place=island&era=since-1951', { family: { ...mapFamily, isGuest: true } });
+  openMap('&place=island&era=21', { family: { ...mapFamily, isGuest: true } });
   expect(controlOf('map-sheet-list').textContent).toBe(mapCopy.emptyPlace);
-  press({ data: { option: MapEra.RECENT }, inside: 'map-eras-list' });
+  press({ data: { option: '21' }, inside: 'map-eras-list' });
   press({ data: { element: 'map-off' } });
   expect(controlOf('map-sheet-list').textContent).toBe(mapCopy.emptyOffMap);
 });
@@ -230,7 +229,7 @@ test('comes closer with the buttons and with two taps', () => {
 });
 
 test('opens a place by a tap on its name', () => {
-  openMap('&era=since-1951');
+  openMap('&era=21');
   const [pin] = controlsLike({ data: { group: anyValue } });
   expect.assert(pin != null);
   const name = controlLike({ inside: { data: { group: anyValue } }, part: 'map-pin-name' });

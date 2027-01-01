@@ -8,10 +8,9 @@ const firstFilters: ActiveFilters = {
   branchCount: BRANCH_COUNT,
   chosenBranchCount: BRANCH_COUNT,
   hasConfirmation: false,
-  hasEraFilter: false,
-  hasLegendFilter: false,
   isFanFamilyChosen: false,
   reach: Reach.DIRECT,
+  traitCount: 0,
   view: ViewId.CANOPY,
 };
 
@@ -26,7 +25,7 @@ test('counts the reach only in the canopy and the lines', () => {
   expect(activeFilterCount({ ...filters, view: ViewId.FAN })).toBe(0);
 });
 
-test.each([{ chosenBranchCount: 1 }, { hasConfirmation: true }])(
+test.each([{ chosenBranchCount: 1 }, { hasConfirmation: true }, { traitCount: 1 }])(
   'ignores %o in the family view',
   (changes) => {
     const filters = { ...firstFilters, ...changes };
@@ -35,15 +34,8 @@ test.each([{ chosenBranchCount: 1 }, { hasConfirmation: true }])(
   },
 );
 
-test('counts the era only in the map', () => {
-  const filters = { ...firstFilters, hasEraFilter: true };
-  expect(activeFilterCount(filters)).toBe(0);
-  expect(activeFilterCount({ ...filters, view: ViewId.MAP })).toBe(1);
+test('adds every filter of the people and the family of the fan', () => {
+  const traitCount = 2;
+  const filters = { ...firstFilters, isFanFamilyChosen: true, traitCount };
+  expect(activeFilterCount(filters)).toBe(traitCount + 1);
 });
-
-test.each([{ count: 2, hasLegendFilter: true, isFanFamilyChosen: true }])(
-  'adds the legend and the family of the fan',
-  ({ count, ...filters }) => {
-    expect(activeFilterCount({ ...firstFilters, ...filters })).toBe(count);
-  },
-);

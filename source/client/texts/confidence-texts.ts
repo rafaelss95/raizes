@@ -1,3 +1,4 @@
+import type { WeakLevel } from '#source/client/family/link-level';
 import type { GenderWords } from '#source/client/family/relatives';
 import { FamilySide } from '#source/client/family/family-types';
 import { LinkLevel } from '#source/client/family/link-level';
@@ -6,7 +7,7 @@ const DOUBT_PATTERN = /^(?<reason>.*?)(?:\s*\bFalta:? (?<missing>.+))?$/su;
 const END_PATTERN = /[.!?]$/u;
 const PARENTS_NOTE_PATTERN = /^Os pais\b/u;
 const REPEATED_LEVEL_PATTERN =
-  /^(?:Os pais(?: del[ae])? são prováveis|O parentesco com [^.]+ é provável)\. /u;
+  /^(?:Os pais(?: del[ae])? são (?:muito prováveis|prováveis)|O parentesco com [^.]+ é (?:muito provável|provável))\. /u;
 const SIBLING_NOTE_PATTERN = /^O parentesco com\b/u;
 const childOf: GenderWords = { feminine: 'filha', masculine: 'filho', unknownSex: 'filho(a)' };
 const parentWords = {
@@ -42,6 +43,7 @@ export const confidenceTexts = {
     [LinkLevel.DOCUMENT]: 'Confirmado por documento',
     [LinkLevel.FAMILY]: 'Confirmado pela família',
     [LinkLevel.PROBABLE]: 'Provável',
+    [LinkLevel.VERY_PROBABLE]: 'Muito provável',
   },
   linkBetween: (child: string, word: string, parent: string): string =>
     `${child}, ${word} de ${parent}`,
@@ -52,10 +54,15 @@ export const confidenceTexts = {
   parentageOf: (side: FamilySide, level: string): string =>
     `${parentWords[side].link}: ${level.toLowerCase()}`,
   parents: 'Pais',
+  parentsLevels: {
+    [LinkLevel.PROBABLE]: 'Pais prováveis',
+    [LinkLevel.VERY_PROBABLE]: 'Pais muito prováveis',
+  } satisfies Record<WeakLevel, string>,
   shortLevels: {
     [LinkLevel.DOCUMENT]: 'Por documento',
     [LinkLevel.FAMILY]: 'Pela família',
     [LinkLevel.PROBABLE]: 'Provável',
+    [LinkLevel.VERY_PROBABLE]: 'Muito provável',
   },
   siblingLevel: (names: string, level: string): string => `Com ${names}: ${level.toLowerCase()}`,
   siblings: 'Irmãos',

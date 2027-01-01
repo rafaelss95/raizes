@@ -20,7 +20,13 @@ import { marriagePhrases, settledText } from '#source/client/texts/marriage-text
 import { storiesTexts, whenText } from '#source/client/texts/stories-texts';
 
 const YEAR_LENGTH = 4;
-const childLevels = [LinkLevel.DOCUMENT, null, LinkLevel.PROBABLE, LinkLevel.FAMILY];
+const childLevels = [
+  LinkLevel.DOCUMENT,
+  null,
+  LinkLevel.VERY_PROBABLE,
+  LinkLevel.PROBABLE,
+  LinkLevel.FAMILY,
+];
 
 export function childrenSentences(
   parentId: string,

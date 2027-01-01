@@ -8,8 +8,8 @@ import { branchSwitchesHtml } from '#source/client/access/branch-switches';
 import { findPerson } from '#source/client/family/family-store';
 import { peopleWithAccess } from '#source/client/family/people-list';
 import { escapedHtml } from '#source/client/page/dom';
+import { accessProfileTexts } from '#source/client/texts/access-role-texts';
 import {
-  accessProfileTexts,
   accessTexts,
   endsInText,
   inviteEndsInText,

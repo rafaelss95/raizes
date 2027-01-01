@@ -1,5 +1,5 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
-import { LifeState, MissingPart } from '#source/client/people/people-filter';
+import { MissingPart } from '#source/client/people/people-filter';
 
 export const peopleTexts = {
   branches: 'Ramo',
@@ -7,14 +7,9 @@ export const peopleTexts = {
   emptyHint: 'Tente outro nome ou tire um dos filtros.',
   kin: 'Parentesco',
   levels: 'Confirmação',
-  lives: 'Situação',
   missing: 'O que falta',
   names: 'Nome',
 };
-export const lifeTexts = {
-  [LifeState.DECEASED]: 'Falecidos',
-  [LifeState.LIVING]: 'Vivos',
-} satisfies Record<LifeState, string>;
 export const missingTexts = {
   [MissingPart.DATE]: 'Sem data',
   [MissingPart.DOCUMENT]: 'Sem documento',

@@ -4,7 +4,7 @@ import type { BookWriter } from '#source/client/scenes/book/book-writer';
 import type { DossierChoice } from '#source/client/scenes/dossier/dossier-people';
 import { personOf } from '#source/client/family/family-store';
 import { linkDoubt } from '#source/client/family/link-doubt';
-import { isWeakLinkBetween, LinkLevel, parentLevel } from '#source/client/family/link-level';
+import { parentLevel, weakLevelBetween } from '#source/client/family/link-level';
 import { pathStartId } from '#source/client/family/path-level';
 import { byGender } from '#source/client/family/relatives';
 import { writeLegend } from '#source/client/scenes/book/book-legend';
@@ -47,9 +47,9 @@ function linkText({ childId, parentId }: PathLink): string {
     byGender(childId, confidenceTexts.childOf),
     personOf(parentId).name,
   );
-  const isWeak = isWeakLinkBetween(parentId, childId);
-  const level = isWeak ? LinkLevel.PROBABLE : (parentLevel(parentId, childId) ?? null);
-  const reason = isWeak ? (linkDoubt(personOf(childId))?.reason ?? null) : null;
+  const weakLevel = weakLevelBetween(parentId, childId);
+  const level = weakLevel ?? parentLevel(parentId, childId);
+  const reason = weakLevel == null ? null : (linkDoubt(personOf(childId))?.reason ?? null);
   return level == null
     ? link
     : `${link}. ${confidenceTexts.weakLink(confidenceTexts.levels[level], reason)}`;

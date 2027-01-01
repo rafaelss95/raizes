@@ -9,7 +9,7 @@ import {
   loadRole,
   loadVisitor,
 } from '#source/client/access/access-client';
-import { accessTexts } from '#source/client/texts/access-texts';
+import { accessAnswerTexts } from '#source/client/texts/access-role-texts';
 import { apiTexts } from '#source/client/texts/api-texts';
 import { copy } from '#source/copy';
 import { AccessProfile } from '#source/infrastructure/access-profile';
@@ -164,7 +164,7 @@ test.each([
   serveAnswer(answer);
   await expect(loadAccessEmails()).resolves.toStrictEqual({
     emails: [],
-    failure: accessTexts.failure,
+    failure: accessAnswerTexts.failure,
     log: [],
     profiles: startProfiles,
   });

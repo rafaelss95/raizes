@@ -1,32 +1,30 @@
+import type { FilterChoices } from '#source/client/controls/filter-choices';
 import type { LifeEvent } from '#source/client/family/life-events';
+import type { TraitFilter } from '#source/client/family/person-traits';
 import type { PlaceVisits, ShownPlaces, TravelLeg } from '#source/client/scenes/map/map-types';
-import { MapEra, viewState } from '#source/client/app/view-state';
-import { isKeptByConfirmation } from '#source/client/controls/confirmation-filter';
+import { viewState } from '#source/client/app/view-state';
+import { isInConfirmation } from '#source/client/controls/confirmation-filter';
 import { branchesOf } from '#source/client/family/branches';
 import { familySide } from '#source/client/family/family-side';
 import { family, isGuest, personOf } from '#source/client/family/family-store';
 import { FamilySide } from '#source/client/family/family-types';
 import { birthPlaceCount, lifeEvents } from '#source/client/family/life-events';
+import { centuryOf, hasTraits, TraitKind, UnknownTrait } from '#source/client/family/person-traits';
 import { placeOf } from '#source/client/scenes/journey/map-geometry';
 
 const collator = new Intl.Collator('pt-BR');
-export const eraYears = {
-  [MapEra.EARLY_CENTURY]: [1901, 1950],
-  [MapEra.NINETEENTH_CENTURY]: [1801, 1900],
-  [MapEra.OLDEST]: [Number.NEGATIVE_INFINITY, 1800],
-  [MapEra.RECENT]: [1951, Number.POSITIVE_INFINITY],
-} as const satisfies Record<MapEra, readonly [number, number]>;
 
 export function byName(one: string, other: string): number {
   return collator.compare(personOf(one).name, personOf(other).name);
 }
 
 function peopleInFilters(): ReadonlyArray<string> {
+  const traits = withoutEra(viewState.traits);
   return family().people.flatMap(({ id }) => {
     const branches = branchesOf(id);
     const isShown =
       branches == null || branches.some((branch) => viewState.branches.includes(branch));
-    return isShown && isKeptByConfirmation(id) ? [id] : [];
+    return isShown && isInConfirmation(id) && hasTraits(id, traits) ? [id] : [];
   });
 }
 
@@ -106,14 +104,12 @@ export function travelStops(personId: string): ReadonlyArray<TravelStop> {
 }
 
 function isInEra(year: number | null): boolean {
-  const { mapEras } = viewState;
-  if (mapEras == null || year == null) {
-    return mapEras == null;
-  }
-  return mapEras.some((era) => {
-    const [first, last] = eraYears[era];
-    return year >= first && year <= last;
-  });
+  const eras = viewState.traits[TraitKind.ERAS];
+  return eras == null || eras.includes(year == null ? UnknownTrait.DATE : centuryOf(year));
+}
+
+function withoutEra(traits: TraitFilter): TraitFilter {
+  return { ...traits, [TraitKind.ERAS]: null } satisfies Record<TraitKind, FilterChoices>;
 }
 
 function placesOf(

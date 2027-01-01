@@ -24,7 +24,6 @@
 @import '#source/client/styles/documents.css';
 @import '#source/client/styles/email-news.css';
 @import '#source/client/styles/empty-list.css';
-@import '#source/client/styles/evidence.css';
 @import '#source/client/styles/export.css';
 @import '#source/client/styles/failures.css';
 @import '#source/client/styles/family-dates.css';
@@ -42,6 +41,7 @@
 @import '#source/client/styles/kin-marks.css';
 @import '#source/client/styles/kinship.css';
 @import '#source/client/styles/legend.css';
+@import '#source/client/styles/levels.css';
 @import '#source/client/styles/lines.css';
 @import '#source/client/styles/loading.css';
 @import '#source/client/styles/locked-documents.css';

@@ -244,13 +244,10 @@ function stopEvent(event: Event): void {
 function tapAt({ x, y }: Point): void {
   const element = document.elementFromPoint(x, y);
   const distance = closestElement(element, '[data-progress]')?.dataset.progress;
-  const strength = closestElement(element, '[data-evidence]')?.dataset.evidence;
-  if (distance != null) {
-    pageAction('openProgress')(distance);
-  } else if (strength == null) {
+  if (distance == null) {
     tapOnTree(element, { x, y });
   } else {
-    pageAction('openEvidence')(strength);
+    pageAction('openProgress')(distance);
   }
 }
 

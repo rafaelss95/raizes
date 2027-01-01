@@ -3,13 +3,14 @@ import { viewState } from '#source/client/app/view-state';
 import { DescentState } from '#source/client/family/descendants';
 import { personOf } from '#source/client/family/family-store';
 import { linkDoubt } from '#source/client/family/link-doubt';
+import { isWeakLevel, parentageLevel } from '#source/client/family/link-level';
 import { personUnions } from '#source/client/family/person-unions';
 import { ancestorDepths } from '#source/client/family/relatives';
 import { bookYears } from '#source/client/scenes/book/book-people';
 import {
   alreadyListedText,
   outsideChildrenText,
-  probableText,
+  weakParentsText,
   stateText,
   unionText,
 } from '#source/client/texts/family-reports-texts';
@@ -33,12 +34,15 @@ export function personLine({ firstNumber, id, state }: Descendant): PersonLine {
 }
 
 function warningOf(id: string, state: DescentState): string | null {
+  const level = parentageLevel(id);
   switch (state) {
     case DescentState.AFTER_PROBABLE:
     case DescentState.FIRM:
       return stateText(state);
     case DescentState.PROBABLE:
-      return probableText(linkDoubt(personOf(id))?.reason ?? null);
+      return isWeakLevel(level)
+        ? weakParentsText(level, linkDoubt(personOf(id))?.reason ?? null)
+        : stateText(state);
   }
 }
 

@@ -1,26 +1,8 @@
-body,
-dd,
-dl,
-h1,
-h2,
-h3,
-h4,
-ol,
-p,
-ul {
+:where(:not([type], .access-dialog, .modal-window)) {
   margin: 0;
 }
 
-h1 {
-  line-height: var(--line-height-none);
-
-  @media (--desktop) {
-    font-size: var(--font-size-20);
-  }
-
-  @media (--phone) {
-    font-size: var(--font-size-17);
-    padding-right: 0;
-    white-space: nowrap;
-  }
+:where([type], .ui-select, .ui-textarea) {
+  color: inherit;
+  font: inherit;
 }

@@ -24,7 +24,7 @@ export const ancestorNumberTexts = {
   ofViewer: (mine: string, word: string, count: number): string =>
     `${mine} ${word} por ${count} linhas`,
   possessive: ofViewer,
-  probableLine: 'passa por parentesco provável',
+  probableLine: 'passa por parentesco sem prova',
   repeatedExplanation: (badge: string): string =>
     `A mesma pessoa é antepassada por mais de um caminho. Acontece quando dois parentes têm filhos juntos. Cada caminho tem o seu número, e o sinal ${badge} no cartão diz quantos são.`,
   spokenLines: (count: number): string => `antepassado por ${count} linhas`,

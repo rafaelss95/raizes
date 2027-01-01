@@ -2,7 +2,7 @@ import type { Avatar } from '#source/client/tree/avatar-radius';
 import type { CanopyLayout, PlacedPerson, Union } from '#source/client/tree/canopy-types';
 import type { LineInks } from '#source/client/tree/tree-ink';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
-import { isWeakLinkBetween } from '#source/client/family/link-level';
+import { weakLevelBetween } from '#source/client/family/link-level';
 import { parentIds } from '#source/client/family/relatives';
 import { radiusOf } from '#source/client/tree/avatar-radius';
 import { isFork } from '#source/client/tree/canopy-items';
@@ -10,6 +10,7 @@ import { avatarCenterY } from '#source/client/tree/canopy-measures';
 import { ItemKind } from '#source/client/tree/canopy-types';
 import { coupleOf, isAnyoneBetween } from '#source/client/tree/couples';
 import { kinLinesHtml } from '#source/client/tree/kin-lines';
+import { lineDashes } from '#source/client/tree/level-dashes';
 import { lineInks } from '#source/client/tree/tree-ink';
 
 export function linesDrawingHtml(layout: CanopyLayout): string {
@@ -90,7 +91,8 @@ function parentLineHtml(
 }
 
 function strokeHtml({ childId, level, line, parentId }: Stroke, { line: color }: LineInks): string {
-  const dashes = isWeakLinkBetween(parentId, childId) ? ' stroke-dasharray="9 7"' : '';
+  const weakLevel = weakLevelBetween(parentId, childId);
+  const dashes = weakLevel == null ? '' : ` stroke-dasharray="${lineDashes[weakLevel]}"`;
   return `<path data-stroke data-tree-level="${level}" d="${line}" data-parent="${parentId}" data-child="${childId}" data-color="${color}" data-collateral="0" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${dashes}/>`;
 }
 

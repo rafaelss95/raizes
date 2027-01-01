@@ -1,12 +1,13 @@
 import type { Couple } from '#source/client/family/couples';
 import type { FamilyDocument, Person, PersonPlace } from '#source/client/family/family-types';
+import type { WeakLevel } from '#source/client/family/link-level';
 import { childrenOfCouple, couplesOf, parentsOf } from '#source/client/family/couples';
 import { isLockedDocument } from '#source/client/family/document-access';
 import { originLines } from '#source/client/family/document-origin';
 import { isGuest, personOf } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { linkDoubt } from '#source/client/family/link-doubt';
-import { isWeakLinkBetween } from '#source/client/family/link-level';
+import { weakLevelBetween } from '#source/client/family/link-level';
 import { personUnions } from '#source/client/family/person-unions';
 import { areCompanions, areFormerSpouses, parentIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
@@ -14,6 +15,7 @@ import { bookYears } from '#source/client/scenes/book/book-people';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import { bookTexts, parentsWithLevel } from '#source/client/texts/book-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
+import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { reservedDocumentText } from '#source/client/texts/documents-texts';
 import {
   familySheetTexts,
@@ -57,14 +59,15 @@ export function sheetContents(couple: Couple): SheetContents {
 
 function childLine(id: string, coupleIds: ReadonlyArray<string>): SheetChild {
   const person = personOf(id);
-  const isProbable = coupleIds.some((parentId) => isWeakLinkBetween(parentId, id));
+  const levels = coupleIds.flatMap((parentId) => weakLevelBetween(parentId, id) ?? []);
+  const weakLevel = levels.at(0) ?? null;
   return {
     couple: couplesOf(id).at(0) ?? null,
     id,
-    isProbable,
     name: person.name,
-    probableReason: isProbable ? (linkDoubt(person)?.reason ?? null) : null,
     unions: personUnions(person).map((union) => unionText(union)),
+    weakLevel,
+    weakReason: weakLevel == null ? null : (linkDoubt(person)?.reason ?? null),
     years: bookYears(person),
   };
 }
@@ -115,7 +118,8 @@ function parentsText(id: string): string {
   return parentIds(id)
     .map((parentId) => {
       const { name } = personOf(parentId);
-      return isWeakLinkBetween(parentId, id) ? parentsWithLevel(name, probable) : name;
+      const level = weakLevelBetween(parentId, id);
+      return level == null ? name : parentsWithLevel(name, confidenceTexts.levels[level]);
     })
     .join('; ');
 }
@@ -168,10 +172,10 @@ function unionLine([first = '', second]: ReadonlyArray<string>): SheetUnion | nu
 export type SheetChild = {
   couple: Couple | null;
   id: string;
-  isProbable: boolean;
   name: string;
-  probableReason: string | null;
   unions: ReadonlyArray<string>;
+  weakLevel: WeakLevel | null;
+  weakReason: string | null;
   years: string | null;
 };
 

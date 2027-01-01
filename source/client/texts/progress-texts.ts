@@ -1,12 +1,11 @@
 import { FamilySide } from '#source/client/family/family-types';
+import { LinkLevel } from '#source/client/family/link-level';
+import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { ancestorWords } from '#source/client/texts/generation-words';
 import { listedText } from '#source/client/texts/joined-text';
 import { kinshipInSentence } from '#source/client/texts/kinship-words';
 import { viewCopy } from '#source/client/texts/view-texts';
 
-const COMPLETE_PERCENT = 100;
-const HIGHEST_PARTIAL_PERCENT = 99;
-const LOWEST_PERCENT = 1;
 const sideWords = {
   [FamilySide.FATHER]: 'lado do pai',
   [FamilySide.MOTHER]: 'lado da mãe',
@@ -29,26 +28,16 @@ export const progressTexts = {
   counted: (count: number, total: number): string => `${count} de ${total}`,
   dependents: (count: number): string =>
     `${count} ${count === 1 ? 'antepassado depende' : 'antepassados dependem'} desta prova`,
-  document: 'Por documento',
+  document: confidenceTexts.shortLevels[LinkLevel.DOCUMENT],
   explanation: (name: string | null): string =>
     `Comprovado é quem tem documento em cada parentesco do caminho até ${name ?? 'você'}. O total conta todos os lugares da geração, mesmo os que ainda não têm nome.`,
-  family: 'Pela família',
+  family: confidenceTexts.shortLevels[LinkLevel.FAMILY],
   generation: (distance: number): string => viewCopy.elderGeneration(distance).link,
   legend: 'Cores das barras',
-  percent: (count: number, total: number): string => {
-    const percent = percentOf(count, total);
-    return count > 0 && percent === 0 ? `menos de ${LOWEST_PERCENT}%` : `${percent}%`;
-  },
-  probable: 'Provável',
-  probableCount: (count: number): string =>
-    count === 0 ? '' : `${count} ${count === 1 ? 'provável' : 'prováveis'}`,
+  probable: confidenceTexts.shortLevels[LinkLevel.PROBABLE],
   repeated: 'Quem aparece em duas linhas, por casamento entre parentes, conta nas duas.',
   reserved: 'Pessoas vivas, reservado',
   reservedCount: 'Reservado',
-  shortPercent: (count: number, total: number): string => {
-    const percent = percentOf(count, total);
-    return count > 0 && percent === 0 ? `<${LOWEST_PERCENT}%` : `${percent}%`;
-  },
   sideShort: { [FamilySide.FATHER]: 'Pai', [FamilySide.MOTHER]: 'Mãe' },
   sides: sideWords,
   startPerson: 'Você',
@@ -61,15 +50,12 @@ export const progressTexts = {
   unknownParents: 'Falta descobrir quem eram os pais',
   unproven: (childWord: string, parents: ReadonlyArray<string>): string =>
     `Falta provar que é ${childWord} de ${listedText(parents)}`,
+  unprovenCount: (count: number): string => `${count} sem prova`,
+  veryProbable: confidenceTexts.shortLevels[LinkLevel.VERY_PROBABLE],
 };
 
 function generationWord(distance: number): string {
   return kinshipInSentence(ancestorWords(distance).plural);
-}
-
-function percentOf(count: number, total: number): number {
-  const percent = Math.round((count / total) * COMPLETE_PERCENT);
-  return count < total ? Math.min(percent, HIGHEST_PARTIAL_PERCENT) : percent;
 }
 
 function reachText(distance: number): string {

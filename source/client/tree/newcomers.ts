@@ -1,4 +1,9 @@
+import { pageAction } from '#source/client/app/page-actions';
+import { viewState } from '#source/client/app/view-state';
+import { isDrawerOpen } from '#source/client/controls/drawer-space';
 import { isOutsideFilters } from '#source/client/controls/person-filters';
+import { keepNewPeople } from '#source/client/family/new-people';
+import { TraitKind } from '#source/client/family/person-traits';
 import { worldElement } from '#source/client/page/areas';
 import { newcomerTexts } from '#source/client/texts/newcomer-texts';
 import { currentCanopy } from '#source/client/tree/canopy-store';
@@ -22,6 +27,7 @@ export function setNewcomers(ids: ReadonlySet<string>): void {
   if (!isSame) {
     state.ids = ids;
     showNewcomers();
+    filterNewcomers(ids);
   }
 }
 
@@ -56,6 +62,19 @@ function budsToNewcomers(): ReadonlySet<string> {
     (id) => positions?.has(id) !== true && !isOutsideFilters(id),
   );
   return new Set(hidden.flatMap((id) => closed.find(({ reach }) => reach.has(id))?.key ?? []));
+}
+
+function filterNewcomers(ids: ReadonlySet<string>): void {
+  const hasMore = keepNewPeople(ids);
+  if (!hasMore) {
+    return;
+  }
+  if (isDrawerOpen()) {
+    pageAction('drawTraitFields')();
+  }
+  if (viewState.traits[TraitKind.NEWS] != null) {
+    pageAction('render')(true);
+  }
 }
 
 function newcomerMark(name: string, text: string): HTMLElement {

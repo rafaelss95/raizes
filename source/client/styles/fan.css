@@ -82,6 +82,14 @@
   pointer-events: none;
 }
 
+.fan-slice.left-out {
+  visibility: hidden;
+}
+
+.fan-slice.on-the-way:not(.dimmed) {
+  opacity: 0.5;
+}
+
 .sector {
   cursor: pointer;
 }

@@ -25,18 +25,19 @@ test('explains the level with the note about the parents and tells it once', () 
   const notes = [PARENTS_NOTE, 'Lavrador.'];
   setFamily(familyWith({ father: { notes, parentageProof: Proof.PROBABLE } }));
   const html = linesOf('father');
-  expect(html).toContain('dashed-line');
+  expect(html).toContain('data-level="probable"');
   expect(html).toContain('>Provável</b>');
   expect(html).toContain(`>${confidenceTexts.why}:</b> O livro &lt;1&gt; cita os dois.<`);
   expect(html).toContain(`>${confidenceTexts.missing}:</b> o batismo de Beto.<`);
   expect(notesOutsideParentage(personOf('father'))).toStrictEqual(['Lavrador.']);
 });
 
-test('offers the explanation of the evidence only on the probable parent', () => {
+test('tells the level of each parent and offers the explanation', () => {
   const parents = { parentageEvidence: Evidence.COPY, parentageProof: Proof.PROBABLE };
   setFamily(familyWith({ child: { ...parents, familyParent: 'mother' }, father: proven }));
-  expect(linesOf('child').match(/data-evidence="strong"/gu)).toHaveLength(1);
-  expect(linesOf('father')).not.toContain('data-evidence');
+  expect(linesOf('child')).toContain('>Pai: muito provável</b>');
+  expect(linesOf('child')).toContain('>Mãe: confirmado pela família</b>');
+  expect(linesOf('father')).not.toContain('data-levels');
 });
 
 test('keeps the note of someone without a level', () => {
@@ -53,7 +54,7 @@ test('says nothing of parents that a document confirms, and keeps the note about
 test('takes what the family confirms as sure, without a dashed line', () => {
   setFamily(familyWith({ child: proven }));
   expect(linesOf('father')).toContain('>Confirmado pela família</b>');
-  expect(linesOf('father')).not.toContain('dashed-line');
+  expect(linesOf('father')).toContain('data-level="family"');
 });
 
 test('tells apart a probable father from a mother the family confirms', () => {

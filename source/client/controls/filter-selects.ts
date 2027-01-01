@@ -1,14 +1,16 @@
+import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import {
   confirmationsIn,
-  everyLevel,
-  hasEveryLevel,
+  hasConfirmationFilter,
 } from '#source/client/controls/confirmation-filter';
+import { isDrawerOpen } from '#source/client/controls/drawer-space';
 import { changeFilter } from '#source/client/controls/filter-changes';
 import { Multiselect, startMultiselects } from '#source/client/controls/multiselect';
 import { allBranchIds } from '#source/client/family/branches';
 import { family } from '#source/client/family/family-store';
+import { firmestFirst } from '#source/client/family/path-level';
 import { confirmationsText, controlsCopy } from '#source/client/texts/controls-texts';
 import { listedText } from '#source/client/texts/joined-text';
 
@@ -24,7 +26,7 @@ const selects = [
     text: (): string => chosenBranchesText(family().branches, viewState.branches),
   }),
   new Multiselect('confirmation', {
-    all: (): ReadonlyArray<string> => everyLevel,
+    all: (): ReadonlyArray<string> => firmestFirst,
     choose: (levels): void => {
       changeFilter(() => {
         viewState.confirmations = confirmationsIn(levels.join(VALUE_SEPARATOR));
@@ -32,7 +34,9 @@ const selects = [
     },
     chosen: (): ReadonlyArray<string> => viewState.confirmations,
     text: (): string =>
-      hasEveryLevel() ? controlsCopy.allBranches : confirmationsText(viewState.confirmations),
+      hasConfirmationFilter()
+        ? confirmationsText(viewState.confirmations)
+        : controlsCopy.allBranches,
   }),
 ];
 
@@ -57,6 +61,9 @@ export function startFilterSelects(): void {
 export function syncFilterSelects(): void {
   for (const select of selects) {
     select.sync();
+  }
+  if (isDrawerOpen()) {
+    pageAction('syncTraitFields')();
   }
 }
 

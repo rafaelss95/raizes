@@ -69,6 +69,7 @@ import { ignoreFailure } from '#source/client/controls/elements';
 import { closeSelects, enhanceSelect } from '#source/client/controls/select-menu';
 import { elementOf } from '#source/client/page/dom';
 import { setReservedReaders } from '#source/client/scenes/documents/reserved-readers';
+import { accessAnswerTexts } from '#source/client/texts/access-role-texts';
 import {
   accessChangedText,
   accessTexts,
@@ -155,7 +156,7 @@ async function addEmail(screen: AccessScreen): Promise<void> {
   } else if (failure != null || entry == null) {
     input.setAttribute('aria-invalid', 'true');
     input.focus();
-    showStatus(failure ?? accessTexts.failure, StatusTone.FAILURE);
+    showStatus(failure ?? accessAnswerTexts.failure, StatusTone.FAILURE);
     return;
   }
   screen.emails.set(entry.id, { ...entry, addedAt: new Date().toISOString() });

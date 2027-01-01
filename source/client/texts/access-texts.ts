@@ -1,15 +1,10 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
-import { AccessProfile } from '#source/infrastructure/access-profile';
+import type { AccessProfile } from '#source/infrastructure/access-profile';
+import { accessProfileTexts } from '#source/client/texts/access-role-texts';
 
 const HOURS_IN_DAY = 24;
 const MINUTES_IN_HOUR = 60;
 const MINUTE_IN_MILLISECONDS = 60_000;
-export const accessProfileTexts = {
-  [AccessProfile.ADMINISTRATOR]: 'Administrador',
-  [AccessProfile.FAMILY]: 'Família',
-  [AccessProfile.GUEST]: 'Visitante',
-  [AccessProfile.OWNER]: 'Administrador principal',
-} satisfies Record<AccessProfile, string>;
 export const accessTexts = {
   accepted: 'Aceito',
   addedAt: 'Adicionado em',
@@ -32,7 +27,6 @@ export const accessTexts = {
   email: 'E-mail',
   emailPlaceholder: 'pessoa@exemplo.com',
   emptyList: 'Nenhum e-mail na lista.',
-  failure: 'Não foi possível concluir agora. Tente novamente em instantes.',
   familyNote: 'Use o e-mail da conta do Google. A família vê e envia tudo.',
   invite: 'Convite',
   inviteEnded: 'Convite vencido',
@@ -55,10 +49,6 @@ export const accessTexts = {
   title: 'Acesso ao sistema',
   visit: 'Último acesso',
   waiting: 'Ainda não aceito',
-};
-export const adminBadgeTexts = {
-  administrators: 'Só administradores veem',
-  soleAdministrator: 'Só você vê',
 };
 
 export function accessChangedText(name: string, profile: AccessProfile): string {

@@ -1,8 +1,9 @@
 import { beforeEach, expect, test } from 'vitest';
-import { MapEra, viewState } from '#source/client/app/view-state';
+import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { FamilySide, LifeFact } from '#source/client/family/family-types';
 import { LinkLevel } from '#source/client/family/link-level';
+import { anyTrait, TraitKind } from '#source/client/family/person-traits';
 import {
   peopleWithoutDate,
   peopleWithoutPlace,
@@ -16,13 +17,17 @@ import {
 } from '#source/client/scenes/map/map-people';
 import { mapFamily } from '#tests/support/map-family';
 
+function chooseEra(era: string): void {
+  viewState.traits = { ...anyTrait, [TraitKind.ERAS]: [era] };
+}
+
 beforeEach(() => {
   setFamily(mapFamily);
   Object.assign(viewState, {
     branches: ['lago', 'bosque'],
     confirmations: [],
-    mapEras: null,
     rootId: 'child',
+    traits: anyTrait,
   });
 });
 
@@ -42,12 +47,11 @@ test('gathers the people of each place', () => {
 });
 
 test.each([
-  { era: MapEra.OLDEST, places: [] },
-  { era: MapEra.NINETEENTH_CENTURY, places: [] },
-  { era: MapEra.EARLY_CENTURY, places: ['island'] },
-  { era: MapEra.RECENT, places: ['harbor', 'valley'] },
-])('shows only the places of the era $era', ({ era, places }) => {
-  viewState.mapEras = [era];
+  { era: '19', places: [] },
+  { era: '20', places: ['valley', 'island', 'harbor'] },
+  { era: '21', places: ['harbor'] },
+])('shows only the places of the century $era', ({ era, places }) => {
+  chooseEra(era);
   expect([...shownPlaces().keys()]).toStrictEqual(places);
 });
 
@@ -59,7 +63,7 @@ test('follows the moves between cities, and none from a place without a city', (
   ]);
   expect(travelLegs('grandmother')).toStrictEqual([]);
   expect(shownLegs()).toHaveLength(3);
-  viewState.mapEras = [MapEra.EARLY_CENTURY];
+  chooseEra('19');
   expect(shownLegs()).toStrictEqual([]);
 });
 
@@ -91,7 +95,7 @@ test('lists who is out of the map, also by branch and by era', () => {
   expect(peopleWithoutDate()).toStrictEqual([]);
   viewState.branches = ['lago'];
   expect(peopleWithoutPlace()).not.toContain('aunt');
-  viewState.mapEras = [MapEra.RECENT];
+  chooseEra('20');
   expect(peopleWithoutDate()).toStrictEqual(['child', 'grandmother']);
 });
 

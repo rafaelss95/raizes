@@ -6,7 +6,7 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { hideSentSuggestions, showAdminMenu } from '#source/client/controls/admin-menu';
 import { MenuPage } from '#source/client/controls/menu-page';
 import { setUnreadWindows } from '#source/client/controls/unread-windows';
-import { adminBadgeTexts } from '#source/client/texts/access-texts';
+import { adminBadgeTexts } from '#source/client/texts/access-role-texts';
 import { attentionText } from '#source/client/texts/controls-texts';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';

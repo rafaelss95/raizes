@@ -4,6 +4,7 @@ import {
   registerWindow,
   WindowName,
 } from '#source/client/app/open-windows';
+import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState } from '#source/client/app/view-state';
 import { isDrawerOpen, makeRoomForDrawer } from '#source/client/controls/drawer-space';
 import { isHidden } from '#source/client/controls/elements';
@@ -71,6 +72,9 @@ function setDrawerOpen(isOpen: boolean): void {
   if (!isOpen) {
     closeSelects();
     closeOpenMultiselect();
+  }
+  if (isOpen && didChange) {
+    pageAction('drawTraitFields')();
   }
   if (didChange) {
     makeRoomForDrawer();

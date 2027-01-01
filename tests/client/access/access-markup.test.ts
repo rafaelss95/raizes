@@ -11,8 +11,8 @@ import {
   screenTitleHtml,
 } from '#source/client/access/access-markup';
 import { setFamily } from '#source/client/family/family-store';
+import { accessProfileTexts } from '#source/client/texts/access-role-texts';
 import {
-  accessProfileTexts,
   accessTexts,
   blockEmailText,
   endsInText,

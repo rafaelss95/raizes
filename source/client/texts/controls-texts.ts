@@ -9,6 +9,7 @@ export const controlsCopy = {
   allBranches: 'Todos',
   filters: 'Filtros',
   nobodyFound: 'Nenhuma pessoa encontrada.',
+  nobodyMatches: 'Ninguém combina com estes filtros.',
   nothingFound: 'Nada encontrado.',
   onlyThis: 'Só este',
   optionSearch: 'Buscar na lista',

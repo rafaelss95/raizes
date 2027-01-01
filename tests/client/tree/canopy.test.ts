@@ -228,7 +228,7 @@ test('opens the way to the chosen confirmation and dims the others', () => {
   openWholePage({ family });
   expect(isPersonInCanopy(FAR_ANCESTOR)).toBe(false);
   openWholePage({ family, search: '?confirmation=probable' });
-  expect(markedPersonIds('legend-hit', cards)).toStrictEqual([
+  expect(markedPersonIds('filter-hit', cards)).toStrictEqual([
     FAR_ANCESTOR,
     'line-33',
     'oldest-aunt',
@@ -237,10 +237,10 @@ test('opens the way to the chosen confirmation and dims the others', () => {
   expect(isPersonInCanopy(FAR_ANCESTOR)).toBe(true);
 });
 
-test('moves to a hit of the legend only when none is on the screen', () => {
+test('moves to a match of the filters only when none is on the screen', () => {
   const family = familyWithFarAncestor({ isDeceased: true });
-  openWholePage({ family, search: '?reach=complete' });
-  controlLike({ data: { filter: 'deceased' } }).fire('click');
+  openWholePage({ family, search: '?reach=complete&life=deceased' });
+  revealHits();
   expect(screenPlaceOf(FAR_ANCESTOR)).toStrictEqual(screenMiddle);
   Object.assign(viewTransform, placeAt(viewTransform.x + MOVED_IN_PIXELS, viewTransform.y));
   revealHits();

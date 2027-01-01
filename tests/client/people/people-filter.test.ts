@@ -3,12 +3,12 @@ import type { PeopleFilter } from '#source/client/people/people-filter';
 import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { LinkLevel } from '#source/client/family/link-level';
+import { LifeState } from '#source/client/family/person-traits';
 import {
   everyone,
   filterFrom,
   filterValue,
   isPeopleFilter,
-  LifeState,
   MissingPart,
   peopleMatching,
 } from '#source/client/people/people-filter';

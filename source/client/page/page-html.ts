@@ -1,7 +1,7 @@
 import type { Branch, Family } from '#source/client/family/family-types';
 import { optionsHtml } from '#source/client/controls/multiselect-markup';
 import { FamilySide, Proof } from '#source/client/family/family-types';
-import { LinkLevel } from '#source/client/family/link-level';
+import { firmestFirst } from '#source/client/family/path-level';
 import { crossIconsIn } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { pageJson } from '#source/client/page/page-json';
@@ -54,7 +54,7 @@ function branchNames(branches: ReadonlyArray<Branch>, side: FamilySide): string 
 }
 
 function confirmationOptionsHtml(): string {
-  const options = Object.values(LinkLevel).map((level) => ({
+  const options = firmestFirst.map((level) => ({
     text: confidenceTexts.shortLevels[level],
     value: level,
   }));

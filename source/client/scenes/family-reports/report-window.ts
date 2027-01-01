@@ -88,7 +88,7 @@ function fieldHtml(name: string, label: string, { chosen, options }: Choices): s
     const mark = option.value === chosen ? ' selected' : '';
     return `<option${mark} value="${option.value}">${escapedHtml(option.label)}</option>`;
   });
-  return `<div class="report-field"${isEmpty ? ' hidden' : ''}><span class="report-label" id="${name}-label">${label}</span><div class="report-select"><select aria-labelledby="${name}-label" data-element="${name}" id="${name}">${entries.join('')}</select></div></div>`;
+  return `<div class="report-field"${isEmpty ? ' hidden' : ''}><span class="report-label" id="${name}-label">${label}</span><div class="report-select"><select class="ui-select" aria-labelledby="${name}-label" data-element="${name}" id="${name}">${entries.join('')}</select></div></div>`;
 }
 
 function follow(ids: ReadonlyArray<string>): void {

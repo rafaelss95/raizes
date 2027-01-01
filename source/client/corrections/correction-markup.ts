@@ -63,7 +63,7 @@ function lineHintHtml(part: TextPart): string | null {
 }
 
 function senderHtml(): string {
-  return `<div class="sender-field suggestion-field"><span id="correction-sender-label">${pageCopy.yourName}</span><select aria-labelledby="correction-sender-label" data-element="correction-sender"></select></div><label class="field-label other-sender" data-element="correction-sender-other-field" hidden>${pageCopy.writeYourName}<input autocomplete="name" class="ui-input" data-element="correction-sender-other" maxlength="${String(NAME_LENGTH)}" type="text" /></label><button class="change-name" data-element="correction-change-name" hidden type="button">${pageCopy.changeName}</button>`;
+  return `<div class="sender-field suggestion-field"><span id="correction-sender-label">${pageCopy.yourName}</span><select class="ui-select" aria-labelledby="correction-sender-label" data-element="correction-sender"></select></div><label class="field-label other-sender" data-element="correction-sender-other-field" hidden>${pageCopy.writeYourName}<input autocomplete="name" class="ui-input" data-element="correction-sender-other" maxlength="${String(NAME_LENGTH)}" type="text" /></label><button class="change-name" data-element="correction-change-name" hidden type="button">${pageCopy.changeName}</button>`;
 }
 
 function textHtml(title: string, part: ChangedPart, attribute = ''): string {

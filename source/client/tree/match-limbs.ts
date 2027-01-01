@@ -1,7 +1,4 @@
-import {
-  isConfirmationNarrowed,
-  isInConfirmation,
-} from '#source/client/controls/confirmation-filter';
+import { isMatch, isTreeFiltered } from '#source/client/controls/tree-matches';
 import {
   ancestorDepths,
   childIds,
@@ -11,8 +8,8 @@ import {
 } from '#source/client/family/relatives';
 import { LimbKind } from '#source/client/tree/canopy-types';
 
-export function leadsToConfirmation(kind: LimbKind, id: string): boolean {
-  if (!isConfirmationNarrowed()) {
+export function leadsToMatch(kind: LimbKind, id: string): boolean {
+  if (!isTreeFiltered()) {
     return false;
   }
   switch (kind) {
@@ -20,8 +17,7 @@ export function leadsToConfirmation(kind: LimbKind, id: string): boolean {
       return areSomeBelow(childIds(id));
     case LimbKind.PARENTS:
       return [...ancestorDepths(id).keys()].some(
-        (ancestor) =>
-          (ancestor !== id && isInConfirmation(ancestor)) || areSomeBelow(siblingsOf(ancestor)),
+        (ancestor) => (ancestor !== id && isMatch(ancestor)) || areSomeBelow(siblingsOf(ancestor)),
       );
     case LimbKind.SIBLINGS:
       return areSomeBelow(siblingsOf(id));
@@ -31,7 +27,7 @@ export function leadsToConfirmation(kind: LimbKind, id: string): boolean {
 function areSomeBelow(ids: ReadonlyArray<string>): boolean {
   const reached = new Set(ids);
   for (const id of reached) {
-    if (isInConfirmation(id)) {
+    if (isMatch(id)) {
       return true;
     }
     for (const relative of [childIds(id), coupleIds(id)].flat()) {

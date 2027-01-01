@@ -7,15 +7,10 @@ import { choicesIn, isChosen } from '#source/client/controls/filter-choices';
 import { allBranchIds, branchesOf } from '#source/client/family/branches';
 import { family, isGuest } from '#source/client/family/family-store';
 import { kinGroupOf, kinGroupValue } from '#source/client/family/kin-groups';
-import { LinkLevel } from '#source/client/family/link-level';
-import { pathLevel } from '#source/client/family/path-level';
-import { isPersonMatch } from '#source/client/family/people-list';
+import { firmestFirst, pathLevel } from '#source/client/family/path-level';
+import { comparePeople, isPersonMatch } from '#source/client/family/people-list';
+import { hasTraits, traitCounts, TraitKind } from '#source/client/family/person-traits';
 import { hasPhoto } from '#source/client/photos/person-photos';
-
-export enum LifeState {
-  DECEASED = 'deceased',
-  LIVING = 'living',
-}
 
 export enum MissingPart {
   DATE = 'no-date',
@@ -24,30 +19,38 @@ export enum MissingPart {
   WHOLE = 'complete',
 }
 
-const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' });
 export const everyone: PeopleFilter = {
   branches: null,
+  eras: null,
   ids: null,
   kin: null,
   levels: null,
   lives: null,
   missing: null,
+  news: null,
+  places: null,
+  surnames: null,
 };
 
 export function filterFrom(value: string): PeopleFilter {
   const parts = value.split(VALUE_SEPARATOR);
   return {
     branches: choicesIn(parts, allBranchIds()),
+    eras: traitsIn(parts, TraitKind.ERAS),
     ids: null,
     kin: choicesIn(parts, kinValues()),
-    levels: choicesIn(parts, Object.values(LinkLevel)),
-    lives: choicesIn(parts, Object.values(LifeState)),
+    levels: choicesIn(parts, firmestFirst),
+    lives: traitsIn(parts, TraitKind.LIVES),
     missing: isGuest() ? null : choicesIn(parts, Object.values(MissingPart)),
+    news: isGuest() ? null : traitsIn(parts, TraitKind.NEWS),
+    places: traitsIn(parts, TraitKind.PLACES),
+    surnames: traitsIn(parts, TraitKind.SURNAMES),
   };
 }
 
-export function filterValue({ branches, kin, levels, lives, missing }: PeopleFilter): string {
-  return [branches, lives, levels, kin, missing]
+export function filterValue(filter: PeopleFilter): string {
+  const { branches, eras, kin, levels, lives, missing, news, places, surnames } = filter;
+  return [branches, lives, levels, kin, missing, eras, news, places, surnames]
     .flatMap((choices) => choices ?? [])
     .join(VALUE_SEPARATOR);
 }
@@ -59,7 +62,7 @@ export function isPeopleFilter(value: string): boolean {
 export function listedPeople(): ReadonlyArray<Person> {
   return family()
     .people.filter(({ isPlaceholder }) => isPlaceholder !== true)
-    .toSorted((one, other) => collator.compare(one.name, other.name));
+    .toSorted(comparePeople);
 }
 
 export function peopleMatching(filter: PeopleFilter, searchText = ''): ReadonlyArray<Person> {
@@ -79,27 +82,30 @@ function hasDate({ baptism, birth, death, shortBirth, shortDeath }: Person): boo
 
 function isInFilter(
   person: Person,
-  { branches, ids, kin, levels, lives, missing }: PeopleFilter,
+  filter: PeopleFilter,
   documented: ReadonlySet<string>,
 ): boolean {
   const { id } = person;
+  const { branches, ids, kin, levels, missing } = filter;
   const checks = [
     isChosen(branches, branchesOf(id) ?? []),
     isChosen(ids, [id]),
     kin == null || isChosen(kin, [kinValueOf(id)]),
     levels == null || isChosen(levels, [pathLevel(id) ?? '']),
-    isChosen(lives, [lifeOf(person)]),
     isChosen(missing, missingParts(person, documented)),
+    hasTraits(id, {
+      [TraitKind.ERAS]: filter.eras,
+      [TraitKind.LIVES]: filter.lives,
+      [TraitKind.NEWS]: filter.news,
+      [TraitKind.PLACES]: filter.places,
+      [TraitKind.SURNAMES]: filter.surnames,
+    }),
   ];
   return checks.every(Boolean);
 }
 
 function kinValues(): ReadonlyArray<string> {
   return hasChosenStart() ? [...new Set(listedPeople().map(({ id }) => kinValueOf(id)))] : [];
-}
-
-function lifeOf({ isDeceased }: Person): LifeState {
-  return isDeceased === true ? LifeState.DECEASED : LifeState.LIVING;
 }
 
 function missingParts(person: Person, documented: ReadonlySet<string>): ReadonlyArray<MissingPart> {
@@ -111,11 +117,19 @@ function missingParts(person: Person, documented: ReadonlySet<string>): Readonly
   return parts.length === 0 ? [MissingPart.WHOLE] : parts;
 }
 
+function traitsIn(parts: ReadonlyArray<string>, kind: TraitKind): FilterChoices {
+  return choicesIn(parts, [...traitCounts(kind).keys()]);
+}
+
 export type PeopleFilter = {
   branches: FilterChoices;
+  eras: FilterChoices;
   ids: FilterChoices;
   kin: FilterChoices;
   levels: FilterChoices;
   lives: FilterChoices;
   missing: FilterChoices;
+  news: FilterChoices;
+  places: FilterChoices;
+  surnames: FilterChoices;
 };
