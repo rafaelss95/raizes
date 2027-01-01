@@ -4,7 +4,7 @@ import { setFamily } from '#source/client/family/family-store';
 import { limbColor, SceneSide } from '#source/client/scenes/opening/night-colors';
 import { openingDurations } from '#source/client/scenes/opening/opening-durations';
 import { NarrationStage, openingNarration } from '#source/client/scenes/opening/opening-narration';
-import { placedAncestors } from '#source/client/scenes/opening/opening-placement';
+import { placedAncestors, shortName } from '#source/client/scenes/opening/opening-placement';
 import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
 import {
   endingAt,
@@ -20,6 +20,7 @@ import {
   openingTexts,
   unknownAncestorsText,
 } from '#source/client/texts/opening-texts';
+import { repeatedAncestors } from '#tests/support/repeated-ancestors';
 import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
 import { wideFamily } from '#tests/support/wide-family';
 
@@ -60,6 +61,22 @@ test('leans a lone parent to its side', () => {
   setFamily(familyWithPerson('child', { father: '' }));
   const [, mother] = placedAncestors('child');
   expect(mother?.x).toBe(16);
+});
+
+test('keeps names apart when the same ancestors repeat through many generations', () => {
+  setFamily(repeatedAncestors(11));
+  const positions = positionsAt('person-0-0', 10);
+  expect(positions).toStrictEqual(
+    [...Array.from({ length: 1024 }).keys()].map((index) => (index - 511.5) * 54),
+  );
+});
+
+test('opens the distance between parents to fit a long name', () => {
+  setFamily(familyWithPerson('father', { name: 'Maximilianissimo Prado' }));
+  const [left, right] = positionsAt('child', 1);
+  const letterCount = shortName('father').length + shortName('mother').length;
+  expect(letterCount).toBeGreaterThan(16);
+  expect(Number(right) - Number(left)).toBeCloseTo(letterCount * 7.1 + 5);
 });
 
 test('builds the tree generation by generation', () => {
@@ -156,3 +173,7 @@ test('counts the descendants of a person without known parents', () => {
   expect(end.sentence).toBe(unknownAncestorsText('Gil'));
   expect(end.extra).toBe(descendantCountText(3));
 });
+
+function positionsAt(id: string, searchedLevel: number): ReadonlyArray<number> {
+  return placedAncestors(id).flatMap(({ level, x }) => (level === searchedLevel ? [x] : []));
+}

@@ -59,17 +59,37 @@ function distanceBetween(
   left: ReadonlyArray<PlacedPerson>,
   right: ReadonlyArray<PlacedPerson>,
 ): number {
-  const distances = left.flatMap((person) =>
-    right.flatMap((other) =>
-      other.level === person.level ? [person.x - other.x + gapBetween(person, other)] : [],
-    ),
-  );
-  return Math.max(SPACING, ...distances);
+  const leftEdges = levelEdges(left, 1);
+  const rightEdges = levelEdges(right, -1);
+  let distance = SPACING;
+  for (const [level, { center, nameEnd }] of leftEdges) {
+    const other = rightEdges.get(level);
+    if (other != null) {
+      distance = Math.max(
+        distance,
+        center + other.center + SPACING,
+        nameEnd + other.nameEnd + NAME_GAP_IN_PIXELS,
+      );
+    }
+  }
+  return distance;
 }
 
-function gapBetween(first: PlacedPerson, second: PlacedPerson): number {
-  const letters = widthInLetters(shortName(first.id)) + widthInLetters(shortName(second.id));
-  return Math.max(SPACING, letters * LETTER_PIXELS + NAME_GAP_IN_PIXELS);
+function levelEdges(
+  people: ReadonlyArray<PlacedPerson>,
+  direction: number,
+): ReadonlyMap<number, LevelEdge> {
+  const edges = new Map<number, LevelEdge>();
+  for (const { id, level, x } of people) {
+    const center = x * direction;
+    const nameEnd = center + widthInLetters(shortName(id)) * LETTER_PIXELS;
+    const edge = edges.get(level);
+    edges.set(level, {
+      center: Math.max(center, edge?.center ?? center),
+      nameEnd: Math.max(nameEnd, edge?.nameEnd ?? nameEnd),
+    });
+  }
+  return edges;
 }
 
 function loneParentShift(side: SceneSide): number {
@@ -89,6 +109,8 @@ function endCountOf(branches: ReadonlyArray<ReadonlyArray<PlacedPerson>>): numbe
   }
   return Math.max(1, count);
 }
+
+type LevelEdge = { center: number; nameEnd: number };
 
 export type PlacedPerson = {
   childIndex: number | null;
