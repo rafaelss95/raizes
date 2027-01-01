@@ -95,6 +95,16 @@
   overflow-wrap: anywhere;
 }
 
+.detail-line .help-button {
+  position: relative;
+}
+
+.detail-line .help-button::after {
+  content: '';
+  inset: -0.875rem;
+  position: absolute;
+}
+
 .dossier-opener {
   display: grid;
   padding-top: var(--dossier-opener-top, var(--space-16));
@@ -329,8 +339,21 @@
   }
 }
 
-.place .kind {
+.place .kind,
+.place-group .kind {
   color: var(--text-soft);
+}
+
+.place-group {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.place-list {
+  display: grid;
+  gap: var(--space-14);
+  list-style: none;
+  padding: 0 0 0 var(--space-12);
 }
 
 .place-pin {

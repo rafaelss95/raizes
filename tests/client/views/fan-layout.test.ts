@@ -47,11 +47,7 @@ test('gives every ancestor a place in the fan', () => {
   expect(layout.grandparents).toStrictEqual(['grandfather', 'grandmother', null, null]);
   expect(layout.isUpright).toBe(false);
   expect(layout.measuredSize).toBe('1200x600');
-  expect(layout.edges).toContainEqual({
-    child: 'father',
-    isCollateral: false,
-    parent: 'grandmother',
-  });
+  expect(layout.edges).toContainEqual({ child: 'father', parent: 'grandmother' });
 });
 
 test('stands the fan upright on a tall screen', () => {

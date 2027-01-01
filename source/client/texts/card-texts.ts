@@ -29,6 +29,7 @@ export const cardCopy = {
   short,
   toConfirm: ' (a confirmar)',
 };
+export const awkwardInitials = new Set(['cu', 'fd', 'hh', 'ku', 'ss']);
 export const nameParticles = new Set(['da', 'das', 'de', 'do', 'dos']);
 
 function citedIn(word: string, year: string): string {

@@ -1,9 +1,12 @@
+import type { EvidenceStrength } from '#source/client/family/evidence-strength';
 import type { Person } from '#source/client/family/family-types';
 import type { PathLink } from '#source/client/family/proven-path';
 import type { Doubt } from '#source/client/texts/confidence-texts';
 import { adminLockHtml } from '#source/client/access/admin-badge';
 import { currentViewerId } from '#source/client/app/viewer';
+import { evidenceButtonHtml } from '#source/client/evidence/evidence-markup';
 import { documentLabel } from '#source/client/family/document-label';
+import { parentageStrength } from '#source/client/family/evidence-strength';
 import { family, isGuest, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { linkDoubt, parentsNote, siblingNote } from '#source/client/family/link-doubt';
@@ -50,22 +53,28 @@ function isRecordOf(source: string, record: string): boolean {
   return rest.length > 0 && !NAME_GOES_ON_PATTERN.test(rest.join(record));
 }
 
-function levelHtml(isProbable: boolean, words: string): string {
+function levelHtml(
+  isProbable: boolean,
+  words: string,
+  strength: EvidenceStrength | null = null,
+): string {
   const line = isProbable ? 'dashed-line' : 'solid-line';
-  return `<div class="link-level"><span class="${line}" aria-hidden="true"></span><b class="link-level-name">${words}</b></div>`;
+  const button = isProbable && strength != null ? evidenceButtonHtml(strength) : '';
+  return `<div class="link-level"><span class="${line}" aria-hidden="true"></span><b class="link-level-name">${words}</b>${button}</div>`;
 }
 
 function levelsHtml(person: Person, level: LinkLevel): string {
   const { familyParent, id } = person;
+  const strength = parentageStrength(person);
   if (familyParent == null || level !== LinkLevel.PROBABLE) {
-    return levelHtml(level === LinkLevel.PROBABLE, confidenceTexts.levels[level]);
+    return levelHtml(level === LinkLevel.PROBABLE, confidenceTexts.levels[level], strength);
   }
   return parentIds(id)
     .map((parentId) => {
       const own = parentLevel(parentId, id) ?? level;
       const words = confidenceTexts.levels[own];
       const line = confidenceTexts.parentLevel(parentSide(id, parentId), words);
-      return levelHtml(own === LinkLevel.PROBABLE, line);
+      return levelHtml(own === LinkLevel.PROBABLE, line, strength);
     })
     .join('');
 }

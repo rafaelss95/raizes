@@ -250,7 +250,7 @@ test('numbers the ancestors and tells what a paper calls a child', async () => {
   const family = familyWithPerson('grandfather', { filiations, sex: Sex.MALE });
   const pages = await writtenPages(new Set([BookPart.PEOPLE, BookPart.INDEX]), family);
   const text = pages.join(' ');
-  expect(text).toContain(ancestorNumberTexts.explanation('Ana Clara', ROOT_NUMBER).slice(0, 30));
+  expect(text).toContain(ancestorNumberTexts.explanation(ROOT_NUMBER).slice(0, 30));
   expect(text).toContain(bookNumberText(GRANDFATHER_NUMBER));
   expect(text).toContain('Filho natural, batismo de 1930');
 });

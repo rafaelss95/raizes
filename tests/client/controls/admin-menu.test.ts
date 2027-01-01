@@ -47,6 +47,7 @@ function openPage(): void {
 }
 
 beforeEach(() => {
+  setUnreadWindows([]);
   vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The page is offline.')));
   startSampleControls();
   setAccessRole(roleAs(AccessProfile.OWNER, true));

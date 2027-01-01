@@ -1,5 +1,6 @@
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { isPhone } from '#source/client/page/dom';
+import { PersonRole } from '#source/client/tree/canopy-types';
 
 export const cardSize = { height: 138, width: 86 };
 const FIRST_MINI_LEVEL = 3;
@@ -9,6 +10,21 @@ const TALL_SCREEN_HEIGHT_IN_PIXELS = 900;
 
 export function avatarCenterY({ level, y }: AvatarPlace): number {
   return y + (isMiniLevel(level) ? 20 : 32);
+}
+
+export function avatarTop({ level, role, y }: FacePlace): number {
+  if (isMiniLevel(level)) {
+    return y + 1;
+  }
+  const isRoot = role === PersonRole.ROOT;
+  return y + (isRoot ? 2 : 4);
+}
+
+export function budHeight(isMini: boolean): number {
+  if (!isLinesView()) {
+    return 26;
+  }
+  return isMini ? 24 : 28;
 }
 
 export function groundHeight(): number {
@@ -47,3 +63,5 @@ export function openGenerationCount(): number {
 }
 
 type AvatarPlace = { level: number; y: number };
+
+type FacePlace = { level: number; role: PersonRole; y: number };

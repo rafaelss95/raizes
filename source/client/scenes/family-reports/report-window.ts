@@ -88,7 +88,7 @@ function fieldHtml(name: string, label: string, { chosen, options }: Choices): s
 
 function follow(ids: ReadonlyArray<string>): void {
   if (state.report != null) {
-    openReport([state.report.kind, ...ids].join(VALUE_SEPARATOR));
+    showReport([state.report.kind, ...ids].join(VALUE_SEPARATOR));
   }
 }
 
@@ -98,15 +98,9 @@ function forgetFile(): void {
   state.address = '';
 }
 
-function openReport(value = ''): void {
-  const [name = '', ...ids] = value.split(VALUE_SEPARATOR);
-  const report = reportOf(
-    reportKindOrNull(name) ?? ReportKind.DESCENDANTS,
-    ids.join(VALUE_SEPARATOR),
-  );
-  if (report != null) {
-    draw(report);
-  }
+function openReport(value?: string): void {
+  state.previous = [];
+  showReport(value);
 }
 
 function pressButton({ dataset }: HTMLButtonElement): void {
@@ -119,9 +113,9 @@ function pressButton({ dataset }: HTMLButtonElement): void {
     pageAction('openDocument')(documentId);
   } else if (couple != null && state.report != null) {
     state.previous.push(addressOf(state.report));
-    openReport([ReportKind.FAMILY_SHEET, couple].join(VALUE_SEPARATOR));
+    showReport([ReportKind.FAMILY_SHEET, couple].join(VALUE_SEPARATOR));
   } else if (element === 'report-back') {
-    openReport(state.previous.pop());
+    showReport(state.previous.pop());
   } else if (element === 'report-retry' && state.report != null) {
     writeFile(state.report).catch(ignoreFailure);
   }
@@ -133,6 +127,17 @@ function reportOf(kind: ReportKind, value: string): Report | null {
       return openedDescendants(value);
     case ReportKind.FAMILY_SHEET:
       return openedFamilySheet(value);
+  }
+}
+
+function showReport(value = ''): void {
+  const [name = '', ...ids] = value.split(VALUE_SEPARATOR);
+  const report = reportOf(
+    reportKindOrNull(name) ?? ReportKind.DESCENDANTS,
+    ids.join(VALUE_SEPARATOR),
+  );
+  if (report != null) {
+    draw(report);
   }
 }
 

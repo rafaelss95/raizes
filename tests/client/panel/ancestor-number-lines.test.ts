@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
-import { ROOT_NUMBER } from '#source/client/family/ancestor-numbers';
+import { FEWEST_MEETING_LINES } from '#source/client/family/ancestor-numbers';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof, Sex } from '#source/client/family/family-types';
 import { ancestorNumberLines } from '#source/client/panel/ancestor-number-lines';
@@ -34,9 +34,9 @@ beforeEach(() => {
   viewState.rootId = 'child';
 });
 
-test('explains the number, and leaves out who is not an ancestor', () => {
+test('tells only the number, with a help button, and leaves out who is not an ancestor', () => {
   expect(linesOf('father')).toContain('>2</b>');
-  expect(linesOf('father')).toContain(ancestorNumberTexts.explanation('Ana', ROOT_NUMBER));
+  expect(linesOf('father')).toContain('data-tooltip="number"');
   expect(linesOf('father')).not.toContain(ancestorNumberTexts.linesHeading);
   expect(linesOf('third-brother')).toBe('');
 });
@@ -44,7 +44,9 @@ test('explains the number, and leaves out who is not an ancestor', () => {
 test('lists every line to a repeated ancestor, with the probable one', () => {
   const html = linesOf('elder');
   expect(html).toContain('Seu antepassado por 2 linhas');
-  expect(html).toContain(ancestorNumberTexts.otherNumbers([NUMBER_BY_MOTHER]));
+  expect(html).toContain(`>${ancestorNumberTexts.number(NUMBER_BY_MOTHER)}<`);
+  expect(html).toContain(`>${ancestorNumberTexts.badge(FEWEST_MEETING_LINES)}<`);
+  expect(html).toContain('data-tooltip="lines"');
   expect(html).toContain('Ana, Ana, Beto, Ana<');
   expect(html.indexOf(ancestorNumberTexts.probableLine)).toBeGreaterThan(html.indexOf('Caio'));
   expect(html.match(/passa por/gu)).toStrictEqual(['passa por']);

@@ -27,6 +27,7 @@ const CLOSE_MILLISECONDS = 280;
 class FakeElement extends EventTarget {
   readonly classList = { toggle: vi.fn<() => boolean>() };
   readonly dataset: Record<string, string> = {};
+  readonly querySelectorAll = vi.fn<() => ReadonlyArray<HTMLElement>>(() => []);
   readonly setAttribute = vi.fn<(name: string, value: string) => void>();
   readonly style = { transform: '' };
   hidden = true;
@@ -82,7 +83,10 @@ function openPage(isNarrow: boolean): FakeElement {
 }
 
 beforeEach(() => {
-  registerPageActions({ showDisagreements: vi.fn<(id: string) => void>() });
+  registerPageActions({
+    markGlossary: vi.fn<(elements: ReadonlyArray<HTMLElement>) => void>(),
+    showDisagreements: vi.fn<(id: string) => void>(),
+  });
   vi.useFakeTimers();
   setFamily(sampleFamily);
   setViewer(null);

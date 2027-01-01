@@ -23,7 +23,7 @@ import { bellText, notificationsTexts } from '#source/client/texts/notifications
 import { refreshTree } from '#source/client/tree-changes/changes-store';
 
 const PAGE_LENGTH = 30;
-const REFRESH_TIME_IN_MILLISECONDS = 300_000;
+const REFRESH_TIME_IN_MILLISECONDS = 900_000;
 const RETURN_TIME_IN_MILLISECONDS = 60_000;
 const sheet = { element: 'notifications-panel', name: WindowName.NOTIFICATIONS };
 const screen: NotificationsScreen = { observer: null, refreshedAt: 0, shownCount: PAGE_LENGTH };

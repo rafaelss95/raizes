@@ -6,6 +6,7 @@ import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
+import { hideHelpTooltip, listenToHelpButtons } from '#source/client/controls/help-tooltips';
 import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { findPerson } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
@@ -42,6 +43,7 @@ const birthdayFlower = { moment: 100, size: 17 };
 
 export function closePanel(): void {
   const panel = panelElement();
+  hideHelpTooltip();
   restoreViewAfterPanel();
   panel.hidden = true;
   setTimeout(() => {
@@ -59,11 +61,14 @@ export function renderPanel(): void {
     closePanel();
   } else {
     const panel = panelElement();
+    hideHelpTooltip();
     panel.innerHTML = panelHtml(person);
+    listenToHelpButtons(panel);
     panel.setAttribute('aria-label', panelCopy.sheetOf(person.name));
     panel.hidden = false;
     showEditRight(person.id);
     pageAction('showDisagreements')(person.id);
+    pageAction('markGlossary')([...panel.querySelectorAll<HTMLElement>('.detail-value')]);
   }
   updateAddress();
 }
@@ -129,6 +134,11 @@ function answerButton(name: string, selectedId: string): void {
 
 function answerClick(target: Element): void {
   if (openPaper(target)) {
+    return;
+  }
+  const strength = target.closest<HTMLElement>('[data-evidence]')?.dataset.evidence;
+  if (strength != null) {
+    pageAction('openEvidence')(strength);
     return;
   }
   const relativeId = target.closest<HTMLElement>('[data-go-to]')?.dataset.goTo;

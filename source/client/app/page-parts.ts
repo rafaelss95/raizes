@@ -21,6 +21,14 @@ const disagreements: LazyPart = {
   },
   windowName: null,
 };
+const glossaryWords: LazyPart = {
+  actions: ['markGlossary'],
+  load: async (): Promise<StartPart> => {
+    const { startWordNotes } = await import('#source/client/glossary/word-notes');
+    return startWordNotes;
+  },
+  windowName: null,
+};
 const map: LazyPart = {
   actions: ['renderMap', 'showRoute'],
   load: async (): Promise<StartPart> => {
@@ -156,12 +164,28 @@ const windowParts = [
     windowName: WindowName.STORIES,
   },
   {
+    actions: ['openEvidence'],
+    load: async (): Promise<StartPart> => {
+      const { startEvidence } = await import('#source/client/evidence/evidence-window');
+      return startEvidence;
+    },
+    windowName: WindowName.EVIDENCE,
+  },
+  {
     actions: ['openProgress'],
     load: async (): Promise<StartPart> => {
       const { startProgress } = await import('#source/client/progress/progress-window');
       return startProgress;
     },
     windowName: WindowName.PROGRESS,
+  },
+  {
+    actions: ['openGlossary'],
+    load: async (): Promise<StartPart> => {
+      const { startGlossary } = await import('#source/client/glossary/glossary-window');
+      return startGlossary;
+    },
+    windowName: WindowName.GLOSSARY,
   },
   {
     actions: ['openQuestions'],
@@ -344,6 +368,7 @@ const windowParts = [
 export const pageParts = [
   notifications,
   disagreements,
+  glossaryWords,
   searchDocuments,
   contextMenu,
   map,

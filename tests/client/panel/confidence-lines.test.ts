@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { personOf, setFamily } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
+import { Evidence, Proof } from '#source/client/family/family-types';
 import { confidenceLines, notesOutsideParentage } from '#source/client/panel/confidence-lines';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
@@ -32,6 +32,13 @@ test('explains the level with the note about the parents and tells it once', () 
   expect(html).toContain(`>${confidenceTexts.why}:</b> O livro &lt;1&gt; cita os dois.<`);
   expect(html).toContain(`>${confidenceTexts.missing}:</b> o batismo de Beto.<`);
   expect(notesOutsideParentage(personOf('father'))).toStrictEqual(['Lavrador.']);
+});
+
+test('offers the explanation of the evidence only on the probable parent', () => {
+  const parents = { parentageEvidence: Evidence.COPY, parentageProof: Proof.PROBABLE };
+  setFamily(familyWith({ child: { ...parents, familyParent: 'mother' }, father: proven }));
+  expect(linesOf('child').match(/data-evidence="strong"/gu)).toHaveLength(1);
+  expect(linesOf('father')).not.toContain('data-evidence');
 });
 
 test('keeps the note of someone without a level', () => {

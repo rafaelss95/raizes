@@ -13,6 +13,7 @@ import { guestPage } from '#source/infrastructure/guest-page';
 import { guestSessionSeconds } from '#source/infrastructure/guest-session';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { isAccessConfigured, lastSignIn, signedVisitor } from '#source/infrastructure/identity';
+import { withKeySummaries } from '#source/infrastructure/key-summaries';
 import { failurePage, refusalPage, sessionEndedPage } from '#source/infrastructure/refusal-page';
 import { failureResponse } from '#source/infrastructure/responses';
 import { runSchedule } from '#source/infrastructure/schedule';
@@ -28,7 +29,8 @@ const LOST_STATUS: number = HttpStatus.NOT_FOUND;
 const ODD_PATH_PATTERN = /%|\/\//u;
 const PAGE_TYPE = 'text/html';
 const worker = {
-  fetch: async (request: Request, environment: Environment): Promise<Response> => {
+  fetch: async (request: Request, bindings: Environment): Promise<Response> => {
+    const environment = withKeySummaries(bindings);
     const { pathname } = new URL(request.url);
     if (pathname === CALENDAR_PATH) {
       return sendCalendar(environment, request);
@@ -49,7 +51,8 @@ const worker = {
       return isApi ? failureResponse(copy.text.failure, HttpStatus.FAILURE) : failurePage();
     }
   },
-  scheduled: async ({ scheduledTime }: ScheduledRun, environment: Environment): Promise<void> => {
+  scheduled: async ({ scheduledTime }: ScheduledRun, bindings: Environment): Promise<void> => {
+    const environment = withKeySummaries(bindings);
     try {
       await runSchedule(environment, new Date(scheduledTime));
     } catch (error) {

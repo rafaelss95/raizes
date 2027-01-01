@@ -21,6 +21,7 @@ import { shownSiblings } from '#source/client/tree/canopy-scope';
 import { itemsOf } from '#source/client/tree/canopy-siblings';
 import { forgetBudsOfOtherFilters } from '#source/client/tree/canopy-store';
 import { CanopySide, CardSetting, ItemKind, PersonRole } from '#source/client/tree/canopy-types';
+import { framedIds } from '#source/client/tree/couples';
 import { LayoutMode } from '#source/client/tree/layout-types';
 import { itemsPlacedOnce } from '#source/client/tree/placed-once';
 
@@ -43,7 +44,8 @@ export function canopyLayout(
   const placedById = new Map(placedPeople.map((placed) => [placed.id, placed]));
   setSides(scope, placedPeople, placedById);
   const boxes = items.filter((item): item is PersonCluster => item.kind === ItemKind.CLUSTER);
-  const buds = canopyBuds(scope, placedPeople, placedById);
+  const unions = unionsOf(placedPeople, placedById);
+  const buds = canopyBuds(scope, placedPeople, placedById, framedIds(unions, placedById));
   const limbs = canopyLimbs(scope, { boxes, placedById, placedPeople });
   const bounds = boundsOf(items);
   moveItems(items, -bounds.left, -bounds.top);
@@ -66,7 +68,7 @@ export function canopyLayout(
     positions: new Map(
       placedPeople.map(({ id, x, y }) => [id, { x: x - cardSize.width / 2, y }] as const),
     ),
-    unions: unionsOf(placedPeople, placedById),
+    unions,
     vacancies: items.filter((item): item is Vacancy => item.kind === ItemKind.VACANCY),
     worldHeight: bounds.bottom - bounds.top,
     worldWidth: bounds.right - bounds.left,

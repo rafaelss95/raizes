@@ -1,6 +1,6 @@
 import type { Person } from '#source/client/family/family-types';
 import { family, personOf } from '#source/client/family/family-store';
-import { cardCopy, nameParticles } from '#source/client/texts/card-texts';
+import { awkwardInitials, cardCopy, nameParticles } from '#source/client/texts/card-texts';
 
 const DIACRITIC_PATTERN = /\p{Mark}/gu;
 const PARENTHESES_PATTERN = /\(.*?\)/gu;
@@ -21,8 +21,12 @@ export function initials(name: string): string {
     .split(' ')
     .filter((word) => word.length > 0);
   const first = firstCharacter(words.at(0));
-  const last = words.length > 1 ? firstCharacter(words.at(-1)) : '';
-  return `${first}${last}`.toUpperCase();
+  const later = words.slice(1).toReversed();
+  const surnames = later.filter((word) => !nameParticles.has(word));
+  const particles = later.filter((word) => nameParticles.has(word));
+  const pairs = [surnames, particles].flat().map((word) => `${first}${firstCharacter(word)}`);
+  const chosen = pairs.find((pair) => !awkwardInitials.has(normalizedText(pair))) ?? first;
+  return chosen.toUpperCase();
 }
 
 export function nameWithSurname(id: string): string {

@@ -18,6 +18,7 @@ export const panelCopy = {
   father: 'Pai',
   firstMention: 'Em documento',
   hasLaterNote: (note: string): boolean => note.includes(LATER_NOTE),
+  helpWith: (label: string): string => `Ajuda: ${label}`,
   isToldByFamily: (fact: string): boolean => FAMILY_PATTERN.test(fact),
   laterMarriage: 'Casamento (2ª núpcias)',
   marriage: 'Casamento',
