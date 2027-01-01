@@ -26,6 +26,7 @@ import { confidenceLines, notesOutsideParentage } from '#source/client/panel/con
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { factLines, isToldInFact } from '#source/client/panel/fact-lines';
 import { godchildLines } from '#source/client/panel/godparent-lines';
+import { kinCoupleLines } from '#source/client/panel/kin-couple-lines';
 import { marriageLines } from '#source/client/panel/marriage-lines';
 import { placesHtml } from '#source/client/panel/place-lines';
 import { sourceHtml } from '#source/client/panel/source-links';
@@ -52,6 +53,7 @@ export function personDetailsHtml(person: Person): string {
         ].flat(),
     DISAGREEMENTS_PLACE,
     marriages.length === 0 ? partnerLines(person) : marriageLines(marriages),
+    kinCoupleLines(person.id),
     marriagesOutsideList(person, marriages).map(({ text }) =>
       detailLineHtml(panelCopy.marriage, escapedHtml(text)),
     ),

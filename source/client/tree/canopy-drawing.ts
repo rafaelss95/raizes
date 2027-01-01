@@ -6,6 +6,7 @@ import { foliageHtml } from '#source/client/tree/canopy-foliage';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { PersonRole } from '#source/client/tree/canopy-types';
 import { coupleFramesHtml, unionLinesHtml } from '#source/client/tree/couples';
+import { kinLinesHtml } from '#source/client/tree/kin-lines';
 import { treeInks } from '#source/client/tree/tree-ink';
 
 const LEAF_DEFINITION =
@@ -34,6 +35,7 @@ export function canopyDrawingHtml(layout: CanopyLayout): string {
     boxes,
     unionLinesHtml(layout),
     coupleFramesHtml(layout),
+    kinLinesHtml(layout),
     trunkHtml(layout, treeInks),
     layout.limbs.map((limb) => limbHtml(limb, placedById, treeInks)),
   ]

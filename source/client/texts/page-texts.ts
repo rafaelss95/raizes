@@ -128,6 +128,7 @@ export const pageCopy = {
   legendFlag: 'Bandeira',
   legendFlagNote: 'onde nasceu',
   legendIndexed: 'Registro indexado',
+  legendKinCouple: 'Casal de parentes',
   legendMarried: 'Casados',
   legendMixed: 'Certidão, com data da família',
   legendSeparated: 'Separados',

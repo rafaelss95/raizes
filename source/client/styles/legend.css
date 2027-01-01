@@ -94,6 +94,7 @@
 }
 
 .legend-couple,
+.legend-kin,
 .legend-siblings {
   fill: none;
   stroke-width: 1.8;
@@ -171,6 +172,12 @@
 
 .legend-indexed[data-in-use='false'] {
   display: none;
+}
+
+.legend-kin {
+  height: 1rem;
+  stroke: var(--kin-ink);
+  width: 1.625rem;
 }
 
 .legend-note {

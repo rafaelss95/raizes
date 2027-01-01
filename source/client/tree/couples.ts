@@ -6,11 +6,13 @@ import type {
   Union,
   Vacancy,
 } from '#source/client/tree/canopy-types';
+import { kinLineOf } from '#source/client/family/kin-couples';
 import { nameWithSurname } from '#source/client/family/names';
 import { parentIds } from '#source/client/family/relatives';
 import { UnionKind } from '#source/client/family/union-kind';
 import { escapedHtml } from '#source/client/page/dom';
 import { inRem } from '#source/client/page/text-scale';
+import { kinCoupleTexts } from '#source/client/texts/kin-couple-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { avatarCenterY, isLinesView, isMiniLevel } from '#source/client/tree/canopy-measures';
 import { PersonRole } from '#source/client/tree/canopy-types';
@@ -116,10 +118,10 @@ export function unionMarks(layout: CanopyLayout): ReadonlyArray<UnionMark> {
 export function unionMarksHtml(layout: CanopyLayout): string {
   return unionMarks(layout)
     .map(({ firstId, isMini, key, kind, level, secondId, x, y }) => {
-      const label = escapedHtml(
-        treeCopy.unionLabels[kind](nameWithSurname(firstId), nameWithSurname(secondId)),
-      );
-      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}" data-kind="${kind}" data-spouse="${level}" data-union="${key}" style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 0 24 24">${signs[kind]}</svg></button>`;
+      const kinLine = kinLineOf(firstId, secondId);
+      const names = treeCopy.unionLabels[kind](nameWithSurname(firstId), nameWithSurname(secondId));
+      const label = escapedHtml(`${names}${kinCoupleTexts.signNotes[kinLine]}`);
+      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}" data-kin="${kinLine}" data-kind="${kind}" data-spouse="${level}" data-union="${key}" style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 0 24 24">${signs[kind]}</svg></button>`;
     })
     .join('');
 }
@@ -137,7 +139,7 @@ function coupleApart(
   return isApart ? couple : null;
 }
 
-function areSideBySide(first: PlacedPerson, second: PlacedPerson): boolean {
+export function areSideBySide(first: PlacedPerson, second: PlacedPerson): boolean {
   const gap = Math.abs(first.x - second.x) - (first.width + second.width) / 2;
   return first.y === second.y && gap <= WIDEST_COUPLE_GAP_IN_PIXELS;
 }
@@ -153,7 +155,7 @@ function frameHtml(people: ReadonlyArray<PlacedPerson>): string | null {
   return `<rect class="couple-frame" data-spouse="${Math.abs(level)}" x="${left}" y="${y - FRAME_MARGIN_IN_PIXELS}" width="${right - left}" height="${height + 2 * FRAME_MARGIN_IN_PIXELS}" rx="8"/>`;
 }
 
-function markPlaces({ first, second }: Couple, layout: CanopyLayout): ReadonlyArray<Point> {
+export function markPlaces({ first, second }: Couple, layout: CanopyLayout): ReadonlyArray<Point> {
   const x = (first.x + second.x) / 2;
   const edge = first.y + first.height + FRAME_MARGIN_IN_PIXELS;
   if (areSideBySide(first, second)) {
@@ -167,7 +169,7 @@ function markPlaces({ first, second }: Couple, layout: CanopyLayout): ReadonlyAr
     : [{ x, y: avatarCenterY(first) }];
 }
 
-function rowCouple(
+export function rowCouple(
   { firstId, secondId }: Union,
   placedById: ReadonlyMap<string, PlacedPerson>,
 ): Couple | null {
@@ -179,7 +181,7 @@ function rowCouple(
   return first.x <= second.x ? { first, second } : { first: second, second: first };
 }
 
-type Couple = { first: PlacedPerson; second: PlacedPerson };
+export type Couple = { first: PlacedPerson; second: PlacedPerson };
 
 type Neighbor = PlacedPerson | Vacancy;
 
