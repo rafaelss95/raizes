@@ -1,12 +1,14 @@
 import type { NotificationTarget } from '#source/client/notifications/notification-store';
 import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { viewState } from '#source/client/app/view-state';
 import { showAdminCounts } from '#source/client/controls/admin-menu';
 import { ignoreFailure, isInside } from '#source/client/controls/elements';
 import { setUnreadWindows } from '#source/client/controls/unread-windows';
 import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { isGuest } from '#source/client/family/family-store';
 import { refreshEmailNews, startEmailNews } from '#source/client/notifications/email-news';
+import { keepFirstVisit, knownMark, newcomerIds } from '#source/client/notifications/known-people';
 import {
   markAllRead,
   markRead,
@@ -21,6 +23,7 @@ import { elementOf } from '#source/client/page/dom';
 import { unreadBadgeText } from '#source/client/texts/controls-texts';
 import { bellText, notificationsTexts } from '#source/client/texts/notifications-texts';
 import { refreshTree } from '#source/client/tree-changes/changes-store';
+import { listenToMeetings, meetPerson, setNewcomers } from '#source/client/tree/newcomers';
 
 const PAGE_LENGTH = 30;
 const REFRESH_TIME_IN_MILLISECONDS = 900_000;
@@ -35,6 +38,9 @@ export function startNotifications(): void {
   registerPageActions({ seeNews, showNews: showChanges, toggleNotifications });
   startSheet(sheet, openNotifications);
   startEmailNews();
+  listenToMeetings((id) => {
+    keep(markRead(knownMark(id), true)).catch(ignoreFailure);
+  });
   elementOf(sheet.element, HTMLElement).addEventListener('close', () => {
     showExpanded(false);
   });
@@ -44,7 +50,7 @@ export function startNotifications(): void {
     }
   });
   elementOf('notifications-read-all', HTMLElement).addEventListener('click', () => {
-    keep(markAllRead()).catch(ignoreFailure);
+    keep(markAllRead([...newcomerIds()].map((id) => knownMark(id)))).catch(ignoreFailure);
   });
   bodyElement().addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest('button') : null;
@@ -153,6 +159,10 @@ async function refresh(): Promise<void> {
   if (isLoaded || isTreeChanged) {
     showChanges();
   }
+  if (isLoaded) {
+    await keepFirstVisit();
+    meetPerson(viewState.selectedId ?? '');
+  }
 }
 
 function seeNews(name: string): void {
@@ -178,6 +188,7 @@ function showExpanded(isOpen: boolean): void {
 
 function showChanges(): void {
   showBell();
+  setNewcomers(newcomerIds());
   if (isSheetOpen(sheet)) {
     drawList();
   }

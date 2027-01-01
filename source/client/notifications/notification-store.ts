@@ -68,8 +68,15 @@ const state: NotificationState = {
   week: null,
 };
 
-export function markAllRead(): Promise<boolean> {
-  const ids = shownNotifications().map(({ id }) => id);
+export function hasReadMark(prefix: string): boolean {
+  return [...state.readIds].some((id) => id.startsWith(prefix));
+}
+
+export function markAllRead(otherMarks: ReadonlyArray<string>): Promise<boolean> {
+  return markListRead([shownNotifications().map(({ id }) => id), otherMarks].flat());
+}
+
+export function markListRead(ids: ReadonlyArray<string>): Promise<boolean> {
   return keepChange(ids, true, (markedAt) => saveAllRead(ids, markedAt));
 }
 
@@ -131,9 +138,7 @@ export function shownNotifications(): ReadonlyArray<ShownNotification> {
 
 export function markSeen(names: ReadonlyArray<string>): Promise<boolean> {
   const ids = unreadFor(names).map(({ id }) => id);
-  return ids.length === 0
-    ? Promise.resolve(true)
-    : keepChange(ids, true, (markedAt) => saveAllRead(ids, markedAt));
+  return ids.length === 0 ? Promise.resolve(true) : markListRead(ids);
 }
 
 export function unreadTargets(): ReadonlyArray<string> {
@@ -218,7 +223,7 @@ function fromWeek({ createdAt, id }: WeekNews): ShownNotification {
   };
 }
 
-function isRead(id: string): boolean {
+export function isRead(id: string): boolean {
   const saving = state.saving.get(id);
   if (saving != null) {
     return saving.isRead;
