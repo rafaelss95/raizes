@@ -1,4 +1,5 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
+import { isLockedDocument } from '#source/client/family/document-access';
 import { documentLabel } from '#source/client/family/document-label';
 import { family } from '#source/client/family/family-store';
 import { escapedHtml } from '#source/client/page/dom';
@@ -20,9 +21,9 @@ export function addressesInSources(sources: ReadonlyArray<string>): ReadonlySet<
   );
 }
 
-function documentLinkHtml({ id, isLocked }: FamilyDocument, text: string): string {
-  const lock = isLocked === true ? `${lockIconHtml('lock-drawing')} ` : '';
-  return `<button class="source-link" type="button" data-document="${escapedHtml(id)}">${lock}${escapedHtml(text)}</button>`;
+function documentLinkHtml(document: FamilyDocument, text: string): string {
+  const lock = isLockedDocument(document) ? `${lockIconHtml('lock-drawing')} ` : '';
+  return `<button class="source-link" type="button" data-document="${escapedHtml(document.id)}">${lock}${escapedHtml(text)}</button>`;
 }
 
 export function factSourceHtml(source: string, text: string | null = null): string {
@@ -37,7 +38,7 @@ export function sourceHtml(source: string): string {
   const { sourcePages = [] } = family();
   const document = shownDocuments().find(
     (other) =>
-      other.isLocked !== true && (documentLabel(other) === source || other.title === source),
+      !isLockedDocument(other) && (documentLabel(other) === source || other.title === source),
   );
   if (document != null) {
     return `${documentLinkHtml(document, source)}${clueBadgeHtml(document)}`;

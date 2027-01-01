@@ -1,5 +1,10 @@
 import { LifeFact } from '#source/client/family/family-types';
-import { capitalized, listedText } from '#source/client/texts/joined-text';
+
+export enum GapStatus {
+  LIKELY = 'likely',
+  MISSING = 'missing',
+  UNPROVEN = 'unproven',
+}
 
 const BIRTHDAY_PATTERN = /^Aniversário\b/u;
 const MAIDEN_PATTERN = /\bsolteira\b/iu;
@@ -25,21 +30,13 @@ export const toConfirmTexts = {
   fullName: 'nome completo',
   heading: 'A confirmar',
   isBirthday: (text: string): boolean => BIRTHDAY_PATTERN.test(text),
+  kinds: {
+    [GapStatus.LIKELY]: 'provável',
+    [GapStatus.MISSING]: 'falta',
+    [GapStatus.UNPROVEN]: 'sem documento',
+  },
   maidenName: 'nome de solteira',
   placeOf: (fact: string): string => `lugar do ${fact}`,
   tellsMaidenName: (note: string): boolean => MAIDEN_PATTERN.test(note),
   yearOfBirth: 'ano de nascimento',
 };
-
-export function likelyText(names: ReadonlyArray<string>, reason: string | null): string {
-  const text = `Provável: ${listedText(names)}.`;
-  return reason == null ? text : `${text} ${reason}`;
-}
-
-export function missingDataText(names: ReadonlyArray<string>): string {
-  return `${capitalized(listedText(names))}.`;
-}
-
-export function unprovenDataText(names: ReadonlyArray<string>): string {
-  return `Sem documento: ${listedText(names)}.`;
-}

@@ -1,4 +1,5 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
+import { DocumentAccess } from '#source/client/family/document-access';
 import { ReservedReach } from '#source/infrastructure/profile-permissions';
 
 function isCitedIn({ ownerIds, people }: CitedPeople, personId: string | null): boolean {
@@ -21,10 +22,9 @@ export function opensReserved(
 
 export function lockedDocument({ id, kind, ownerIds, year }: FamilyDocument): FamilyDocument {
   return {
+    access: DocumentAccess.LOCKED,
     address: '',
     id,
-    isLocked: true,
-    isReserved: true,
     kind,
     location: '',
     modernText: '',

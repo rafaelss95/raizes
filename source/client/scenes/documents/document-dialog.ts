@@ -14,6 +14,7 @@ import {
 } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ViewId, viewState } from '#source/client/app/view-state';
+import { isLockedDocument } from '#source/client/family/document-access';
 import { TextPart } from '#source/client/family/document-text';
 import { family, personOf } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
@@ -167,7 +168,7 @@ function listenToViewer(
   listenToCompare(dialog);
   skip.addEventListener('click', () => {
     tools.silence();
-    if (reader.familyDocument?.isLocked === true) {
+    if (reader.familyDocument != null && isLockedDocument(reader.familyDocument)) {
       openAsYourself(dialog, reader.familyDocument.id);
     } else {
       goOnReading(dialog, (id) => {
@@ -233,11 +234,11 @@ async function openDocument(
   text.scrollTop = 0;
   reader.open(familyDocument);
   fadeIn(viewer, 320);
-  viewer.classList.toggle('locked', familyDocument.isLocked === true);
-  const isLocked = familyDocument.isLocked === true;
+  const isLocked = isLockedDocument(familyDocument);
+  viewer.classList.toggle('locked', isLocked);
   skip.hidden = isLocked ? !isLockedOnlyForOther(written) : familyDocument.passages.length === 0;
   elementOf('document-compare', HTMLElement).hidden = isLocked;
-  if (familyDocument.isLocked === true) {
+  if (isLocked) {
     showLocked(elements, isLockedOnlyForOther(written));
     return;
   }

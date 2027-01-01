@@ -26,7 +26,8 @@ test('shows the state on the block', () => {
 test('tells the reader only when it has words', () => {
   const quiet = loadingHtml({ drawing: LoadingDrawing.PAPER });
   const loud = loadingHtml({ drawing: LoadingDrawing.PAPER, failure: 'It failed.' });
-  expect(quiet).toContain('aria-hidden="true" class="loading"');
+  show(quiet);
+  expect(controlLike({ part: 'loading' }).getAttribute('aria-hidden')).toBe('true');
   expect(quiet).not.toContain('data-retry');
   expect(loud).toContain('role="status"');
   expect(loud).toContain('data-retry');

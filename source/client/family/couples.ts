@@ -60,13 +60,13 @@ export function couplesOf(id: string): ReadonlyArray<Couple> {
 }
 
 export function inBirthOrder(ids: ReadonlyArray<string>): ReadonlyArray<string> {
-  const known = ids.flatMap((id) => {
+  const births = ids.flatMap((id) => {
     const moment = birthMoment(personOf(id));
     return moment == null ? [] : [{ id, moment }];
   });
-  const sorted = known.toSorted((one, other) => one.moment - other.moment).map(({ id }) => id);
-  const dated = new Set(sorted);
-  return [sorted, ids.filter((id) => !dated.has(id))].flat();
+  const sortedIds = births.toSorted((one, other) => one.moment - other.moment).map(({ id }) => id);
+  const datedIds = new Set(sortedIds);
+  return [sortedIds, ids.filter((id) => !datedIds.has(id))].flat();
 }
 
 export function parentsOf(id: string): Couple | null {
@@ -90,10 +90,10 @@ function unionsOf(id: string): ReadonlyArray<Couple> {
   return partnerIds(id).map((partnerId) => {
     const shared = childIds(id).find((childId) => parentIds(childId).includes(partnerId));
     const parents = shared == null ? null : parentsOf(shared);
-    const inOrder = [id, partnerId].toSorted(
+    const orderedIds = [id, partnerId].toSorted(
       (one, other) => Number(isFemale(one)) - Number(isFemale(other)) || one.localeCompare(other),
     );
-    return parents ?? coupleOf(inOrder);
+    return parents ?? coupleOf(orderedIds);
   });
 }
 

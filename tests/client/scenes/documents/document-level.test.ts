@@ -4,11 +4,13 @@ import { setAccessRole } from '#source/client/access/access-role';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
+import { DocumentAccess } from '#source/client/family/document-access';
 import { family } from '#source/client/family/family-store';
 import { lockedDocument } from '#source/client/family/locked-document';
 import {
   documentCardHtml,
-  personDocumentsHtml,
+  documentsOf,
+  personDocumentHtml,
 } from '#source/client/scenes/documents/document-cards';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
 import {
@@ -30,7 +32,7 @@ import {
 import { roleAs } from '#tests/support/access-role';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
-const reserved: FamilyDocument = { ...sampleDocument, isReserved: true };
+const reserved: FamilyDocument = { ...sampleDocument, access: DocumentAccess.RESERVED };
 const showToast = vi.fn<(text: string) => void>();
 const nobody = roleAs(AccessProfile.FAMILY);
 const owner = roleAs(AccessProfile.OWNER, true);
@@ -89,7 +91,8 @@ test('shows the owner what another person sees, with a way back to their own', a
   setAccessRole(owner);
   viewState.rootId = 'aunt';
   await openBook(reserved);
-  expect(personDocumentsHtml('grandfather')).toContain('locked-thumbnail');
+  const cards = documentsOf('grandfather').map((own) => personDocumentHtml(own));
+  expect(cards.join('')).toContain('locked-thumbnail');
   expect(pageElement('document').classList.contains('locked')).toBe(true);
   pageElement('document-skip').fire('click');
   await passTime(1);
@@ -116,10 +119,10 @@ test('changes who may open a document', async () => {
     '/api/documents/book',
     expect.objectContaining({ body: '{"isReserved":true}', method: 'PUT' }),
   );
-  expect(family().documents).toMatchObject([{ isReserved: true }]);
+  expect(family().documents).toMatchObject([{ access: DocumentAccess.RESERVED }]);
   expect(showToast).toHaveBeenLastCalledWith(documentLevelTexts.savedReserved);
   vi.stubGlobal('fetch', () => Promise.resolve(Response.json({}, { status: 500 })));
   await chooseLevel('family');
-  expect(family().documents).toMatchObject([{ isReserved: true }]);
+  expect(family().documents).toMatchObject([{ access: DocumentAccess.RESERVED }]);
   expect(pageElement('document-level').textContent).toContain(documentLevelTexts.reservedNote);
 });

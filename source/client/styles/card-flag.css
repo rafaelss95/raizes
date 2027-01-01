@@ -11,6 +11,7 @@
   font-family: var(--font-system);
   font-size: var(--font-size-9-4);
   font-weight: 600;
+  gap: var(--space-2);
   line-height: var(--line-height-12-pixels);
   position: absolute;
   width: 1.125rem;

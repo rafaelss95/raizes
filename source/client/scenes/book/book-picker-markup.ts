@@ -63,7 +63,7 @@ export function pickerHtml(part: PickedPart): string {
   const { back, done, grouping, shortcuts } = bookPickerTexts;
   const cards = shortcutsOf[part].map(
     (shortcut) =>
-      `<button class="book-shortcut" data-shortcut="${shortcut}" type="button"><b>${shortcutName(part, shortcut)}</b><small data-shortcut-count="${shortcut}"></small></button>`,
+      `<button class="book-shortcut" data-shortcut="${shortcut}" type="button"><b>${shortcutName(part, shortcut)}</b><small class="book-shortcut-count" data-shortcut-count="${shortcut}"></small></button>`,
   );
   const groupings = groupingsOf[part].map(
     (each) =>

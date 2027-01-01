@@ -5,8 +5,15 @@ import { LoadingState } from '#source/client/dialogs/loading';
 import { samples } from '#source/client/scenes/book-preview/samples';
 import { sampledBook } from '#source/client/scenes/book/book-pages';
 import { samplePlaceText } from '#source/client/texts/book-texts';
+import { MissingElementError } from '#source/errors/missing-element-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf, controlsLike, pressPageKey } from '#tests/client/controls/fakes/controls-page';
+import {
+  controlLike,
+  controlOf,
+  controlsLike,
+  press,
+  pressPageKey,
+} from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement as AnyElement } from '#tests/client/scenes/fakes/fake-element';
@@ -32,8 +39,16 @@ function realTexts(): ReadonlyArray<string> {
   return realPages().flatMap((page) => (page instanceof FakeCanvas ? textsOn(page) : []));
 }
 
-function slideAt(place: number): FakeElement | undefined {
-  return controlOf('page-viewer-strip').children[place];
+function slideAt(place: number): FakeElement {
+  const slide = controlOf('page-viewer-strip').children[place];
+  if (slide == null) {
+    throw new MissingElementError(String(place));
+  }
+  return slide;
+}
+
+function loadingAt(place: number): string | undefined {
+  return controlLike({ inside: slideAt(place), part: 'loading' }).dataset.loading;
 }
 
 function scrollTo(place: number): void {
@@ -102,16 +117,12 @@ test('says that a large page failed and tries again', async () => {
   vi.mocked(sampledBook).mockRejectedValueOnce(new TypeError('The network is down.'));
   openViewer(5);
   await vi.waitFor(() => {
-    expect(slideAt(5)?.querySelector('[data-part="loading"]')?.dataset.loading).toBe(
-      LoadingState.FAILED,
-    );
+    expect(loadingAt(5)).toBe(LoadingState.FAILED);
   });
   scrollTo(5);
-  slideAt(5)?.querySelector('[data-retry]')?.fire('click');
+  press({ data: { retry: anyValue }, inside: slideAt(5) });
   await vi.waitFor(() => {
-    expect(slideAt(5)?.querySelector('[data-part="loading"]')?.dataset.loading).toBe(
-      LoadingState.READY,
-    );
+    expect(loadingAt(5)).toBe(LoadingState.READY);
   });
   expect(controlOf('page-viewer').hidden).toBe(false);
 });

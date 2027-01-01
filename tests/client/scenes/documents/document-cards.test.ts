@@ -1,13 +1,15 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
+import { DocumentAccess } from '#source/client/family/document-access';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import {
   documentCardHtml,
+  documentsOf,
   documentOwnerKinship,
   linksWithoutDocument,
   ownerAndYear,
-  personDocumentsHtml,
+  personDocumentHtml,
 } from '#source/client/scenes/documents/document-cards';
 import { oldTextHtml } from '#source/client/scenes/documents/document-page';
 import { documentTexts, originalBookText, parentsText } from '#source/client/texts/documents-texts';
@@ -53,8 +55,9 @@ test('writes the card of a document', () => {
 test('puts a lock over the picture of a reserved document that the reader may open', () => {
   const seal = `aria-label="${documentTexts.reserved}"`;
   expect(documentCardHtml(sampleDocument)).not.toContain(seal);
-  expect(documentCardHtml({ ...sampleDocument, isReserved: true })).toContain(seal);
-  const locked = { ...sampleDocument, isLocked: true, isReserved: true };
+  const reserved = { ...sampleDocument, access: DocumentAccess.RESERVED };
+  expect(documentCardHtml(reserved)).toContain(seal);
+  const locked = { ...sampleDocument, access: DocumentAccess.LOCKED };
   expect(documentCardHtml(locked)).not.toContain(seal);
 });
 
@@ -66,8 +69,10 @@ test('gives no kinship with someone who is not in the family', () => {
 });
 
 test('shows the documents of a person', () => {
-  expect(personDocumentsHtml('grandfather')).toContain(originalBookText('1900'));
-  expect(personDocumentsHtml('child')).toBe('');
+  expect(documentsOf('grandfather').map((own) => personDocumentHtml(own))).toStrictEqual([
+    expect.stringContaining(originalBookText('1900')),
+  ]);
+  expect(documentsOf('child')).toStrictEqual([]);
 });
 
 test('hides the link that the document already carries', () => {

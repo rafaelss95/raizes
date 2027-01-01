@@ -3,6 +3,7 @@ import type { ReservedReader } from '#source/client/family/locked-document';
 import { currentPreview, currentProfile } from '#source/client/access/access-role';
 import { viewState } from '#source/client/app/view-state';
 import { currentViewerId, isViewer } from '#source/client/app/viewer';
+import { isReservedDocument } from '#source/client/family/document-access';
 import { family } from '#source/client/family/family-store';
 import { lockedDocument, opensReserved } from '#source/client/family/locked-document';
 import { readerOf } from '#source/client/scenes/documents/reserved-readers';
@@ -10,12 +11,7 @@ import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 export function isLockedOnlyForOther(document: FamilyDocument): boolean {
   const reader = otherReader();
-  return (
-    reader != null &&
-    document.isLocked !== true &&
-    document.isReserved === true &&
-    !opensReserved(document, reader)
-  );
+  return reader != null && isReservedDocument(document) && !opensReserved(document, reader);
 }
 
 export function shownDocument(document: FamilyDocument): FamilyDocument {

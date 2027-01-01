@@ -6,6 +6,7 @@ import type {
 } from '#source/client/archive/source-list';
 import type { SourceItem, SourceLink } from '#source/client/family/family-types';
 import { SourceKind } from '#source/client/archive/source-list';
+import { isReservedDocument } from '#source/client/family/document-access';
 import { escapedHtml } from '#source/client/page/dom';
 import {
   clueBadgeHtml,
@@ -13,7 +14,6 @@ import {
   ownerAndYear,
   thumbnailHtml,
 } from '#source/client/scenes/documents/document-cards';
-import { isOpenReserved } from '#source/client/scenes/documents/lock-look';
 import { excerptHtml } from '#source/client/search/excerpt';
 import { documentCountText, archiveTexts, titleParts } from '#source/client/texts/archive-texts';
 import { reservedTitleText } from '#source/client/texts/documents-texts';
@@ -27,7 +27,7 @@ export function archiveHtml(sections: ReadonlyArray<SourceSection>): string {
       (source) =>
         `<div data-source>${sourceHtml(source)}<div class="source-excerpts" data-excerpts></div></div>`,
     );
-    return `<section><h3>${escapedHtml(title)}</h3><div class="links source-entries">${entries.join('')}</div></section>`;
+    return `<section><h3>${escapedHtml(title)}</h3><div class="source-entries">${entries.join('')}</div></section>`;
   });
   const message = sections.length === 0 ? archiveTexts.nothingYet : archiveTexts.nothingFound;
   const hasDocuments = sections.some(({ sources }) =>
@@ -57,7 +57,7 @@ function documentSetHtml({ documents, main }: DocumentsSource): string {
   const note = [ownerAndYear(main), documentCountText(documents.length)].join(', ');
   const pages = documents.map((familyDocument) => {
     const { id, title } = familyDocument;
-    const label = isOpenReserved(familyDocument) ? reservedTitleText(title) : title;
+    const label = isReservedDocument(familyDocument) ? reservedTitleText(title) : title;
     const picture = thumbnailHtml(familyDocument, PAGE_HEIGHT_IN_PIXELS);
     return `<button class="document-page" type="button" data-document="${id}" aria-label="${escapedHtml(label)}">${picture}<small>${escapedHtml(titleParts(title).part ?? title)}</small></button>`;
   });
@@ -65,7 +65,7 @@ function documentSetHtml({ documents, main }: DocumentsSource): string {
 }
 
 function linkHtml({ address, site, title }: SourceLink): string {
-  return `<a class="source-link" href="${escapedHtml(address)}" rel="noopener" target="_blank">${escapedHtml(title)}<span class="site">${escapedHtml(site)}</span></a>`;
+  return `<a class="paper-link" href="${escapedHtml(address)}" rel="noopener" target="_blank">${escapedHtml(title)}<span class="paper-site">${escapedHtml(site)}</span></a>`;
 }
 
 function referenceHtml(group: string, { detail, text }: SourceItem): string {

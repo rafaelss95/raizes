@@ -3,6 +3,12 @@ import type { CitedPeople, ReservedReader } from '#source/client/family/locked-d
 import type { DocumentAddition, TreeEntry } from '#source/client/tree-changes/change-types';
 import type { DocumentRule } from '#source/infrastructure/access-rules';
 import type { Environment } from '#source/infrastructure/cloudflare';
+import {
+  DocumentAccess,
+  isLockedDocument,
+  isOpenToFamily,
+  reservedAccess,
+} from '#source/client/family/document-access';
 import { lockedDocument, opensReserved } from '#source/client/family/locked-document';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { copy } from '#source/copy';
@@ -73,7 +79,7 @@ export async function isFileOpen(
     return true;
   }
   const documents = await documentsFor(environment, email);
-  return documents.some(({ files, isLocked }) => !isLocked && files.includes(file));
+  return documents.some((document) => !isLockedDocument(document) && document.files.includes(file));
 }
 
 export async function listDocuments(environment: Environment, email: string): Promise<Response> {
@@ -82,14 +88,14 @@ export async function listDocuments(environment: Environment, email: string): Pr
     isOwner(environment, email) ? familyReaders(environment) : {},
   ]);
   const opened = documents.filter(
-    ({ build, isLocked }) => build === BuildState.LOCKED && !isLocked,
+    (document) => document.build === BuildState.LOCKED && !isLockedDocument(document),
   );
   const texts = await Promise.all(opened.map(({ id }) => documentTexts(environment, id)));
   return successResponse({
     documents: texts.map(({ open }) => parsedJson(open)),
-    lockedIds: documents.flatMap(({ id, isLocked }) => (isLocked ? [id] : [])),
+    lockedIds: documents.flatMap((document) => (isLockedDocument(document) ? [document.id] : [])),
     ...readers,
-    reservedIds: documents.flatMap(({ id, isReserved }) => (isReserved ? [id] : [])),
+    reservedIds: documents.flatMap((document) => (isOpenToFamily(document) ? [] : [document.id])),
   });
 }
 
@@ -112,7 +118,9 @@ export async function lockedIdsFor(
   email: string,
 ): Promise<ReadonlySet<string>> {
   const documents = await documentsFor(environment, email);
-  return new Set(documents.flatMap(({ id, isLocked }) => (isLocked ? [id] : [])));
+  return new Set(
+    documents.flatMap((document) => (isLockedDocument(document) ? [document.id] : [])),
+  );
 }
 
 export async function lockedTexts(
@@ -120,7 +128,9 @@ export async function lockedTexts(
   email: string,
 ): Promise<ReadonlyArray<DocumentTexts>> {
   const documents = await documentsFor(environment, email);
-  const late = documents.filter(({ build, isLocked }) => isLocked && build === BuildState.OPEN);
+  const late = documents.filter(
+    (document) => isLockedDocument(document) && document.build === BuildState.OPEN,
+  );
   return Promise.all(late.map(({ id }) => documentTexts(environment, id)));
 }
 
@@ -135,18 +145,12 @@ export async function withOpenDocuments<T extends TreeEntry>(
   return entries.flatMap((entry) => openEntryOrNull(entry, shown, canOpenAll) ?? []);
 }
 
-function addedRule({
-  id,
-  isReserved = true,
-  ownerIds,
-  people,
-  sheets,
-}: FamilyDocument): KnownDocument {
+function addedRule({ access, id, ownerIds, people, sheets }: FamilyDocument): KnownDocument {
   return {
     build: BuildState.ADDED,
     files: sheets.map(({ file }) => file),
     id,
-    isReserved,
+    isReserved: access !== DocumentAccess.FAMILY,
     ownerIds,
     people,
   };
@@ -175,8 +179,9 @@ async function documentsFor(
   return documents.map((document) => {
     const isReserved = levels.get(document.id) ?? document.isReserved;
     const isLocked = isReserved && !opensReserved(document, reader);
+    const access = isLocked ? DocumentAccess.LOCKED : reservedAccess(isReserved);
     const { build, files, id } = document;
-    return { build, files, id, isLocked, isReserved };
+    return { access, build, files, id };
   });
 }
 
@@ -234,7 +239,8 @@ async function documentTexts(environment: Environment, id: string): Promise<Docu
 }
 
 function isTextLocked(id: string, shown: ReadonlyMap<string, ShownDocument>): boolean {
-  return shown.get(id)?.isLocked === true;
+  const document = shown.get(id);
+  return document != null && isLockedDocument(document);
 }
 
 function openEntryOrNull<T extends TreeEntry>(
@@ -268,9 +274,12 @@ function shownDocument(
   shown: ReadonlyMap<string, ShownDocument>,
   canOpenAll: boolean,
 ): FamilyDocument {
-  const { isLocked = !canOpenAll, isReserved = true } = shown.get(document.id) ?? {};
-  return isLocked ? lockedDocument(document) : { ...document, isReserved };
+  const unknownAccess = canOpenAll ? DocumentAccess.RESERVED : DocumentAccess.LOCKED;
+  const access = shown.get(document.id)?.access ?? unknownAccess;
+  return isLockedDocument({ access }) ? lockedDocument(document) : { ...document, access };
 }
+
+type AccessState = { access: DocumentAccess };
 
 type BuiltDocument = { build: BuildState };
 
@@ -284,6 +293,4 @@ type FamilyReaders = {
 
 type KnownDocument = BuiltDocument & DocumentRule;
 
-type LockState = { isLocked: boolean };
-
-type ShownDocument = LockState & Omit<KnownDocument, keyof CitedPeople>;
+type ShownDocument = AccessState & Omit<KnownDocument, 'isReserved' | keyof CitedPeople>;

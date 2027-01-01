@@ -4,6 +4,7 @@ import type { Reading, TextRange } from '#source/client/proposals/proposal-readi
 import type { Addition, Edit, HypothesisRemoval } from '#source/client/tree-changes/change-types';
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import { documentRecordProblems } from '#source/checks/document-record-rules';
+import { isLockedDocument } from '#source/client/family/document-access';
 import { familyDocumentOrNull } from '#source/client/family/read-document';
 import { doubtIdsIn } from '#source/client/proposals/doubt-tokens';
 import { rangeOf, readingOf } from '#source/client/proposals/proposal-reading';
@@ -33,7 +34,7 @@ export function readProposal(text: string, family: Family): ProposalAnswer {
   }
   const document = familyDocumentOrNull(written.document);
   const pictures = listIn(written.pictures).flatMap((picture) => pictureOrNull(picture) ?? []);
-  if (document == null || document.isLocked === true) {
+  if (document == null || isLockedDocument(document)) {
     return refused(proposalProblems.brokenDocument);
   } else if (pictures.length !== document.sheets.length) {
     return refused(proposalProblems.missingPicture);

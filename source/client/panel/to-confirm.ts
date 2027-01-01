@@ -8,12 +8,8 @@ import { detailLineHtml } from '#source/client/panel/detail-line';
 import { GapKind } from '#source/client/questions/gap-kind';
 import { gapsOf } from '#source/client/questions/gaps';
 import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
-import {
-  likelyText,
-  missingDataText,
-  toConfirmTexts,
-  unprovenDataText,
-} from '#source/client/texts/to-confirm-texts';
+import { capitalized, listedText } from '#source/client/texts/joined-text';
+import { GapStatus, toConfirmTexts } from '#source/client/texts/to-confirm-texts';
 
 const dateFacts = [LifeFact.BIRTH, LifeFact.MARRIAGE, LifeFact.DEATH] as const;
 const factByGap: ReadonlyMap<GapKind, DateFact> = new Map([
@@ -23,10 +19,13 @@ const factByGap: ReadonlyMap<GapKind, DateFact> = new Map([
 ] as const);
 
 export function toConfirmLines(person: Person): ReadonlyArray<string> {
-  const texts = toConfirmOf(person).map(
-    (text) => `<div class="to-confirm">${escapedHtml(text)}</div>`,
-  );
-  return texts.length === 0 ? [] : [detailLineHtml(toConfirmTexts.heading, texts.join(''))];
+  const items = toConfirmOf(person).map(({ kind, name, reason }) => {
+    const note =
+      reason == null ? '' : `<span class="to-confirm-reason">${escapedHtml(reason)}</span>`;
+    return `<li class="to-confirm-item"><span>${escapedHtml(name)}</span><span class="to-confirm-kind">${toConfirmTexts.kinds[kind]}</span>${note}</li>`;
+  });
+  const list = `<ul class="to-confirm">${items.join('')}</ul>`;
+  return items.length === 0 ? [] : [detailLineHtml(toConfirmTexts.heading, list)];
 }
 
 function dateGaps(person: Person): ReadonlyArray<DateGap> {
@@ -72,6 +71,10 @@ function isUnlikeParents({ father, mother }: Person, surname: string): boolean {
   );
 }
 
+function itemOf(kind: GapStatus, name: string, reason: string | null = null): ItemToConfirm {
+  return { kind, name: capitalized(name), reason };
+}
+
 function lastName(name: string): string {
   return normalizedText(name).split(' ').at(-1) ?? '';
 }
@@ -85,7 +88,7 @@ function likelyPlaceName(person: Person, { fact, label, place }: PersonPlace): s
   return isLikely ? name : toConfirmTexts.placeOf(name);
 }
 
-function likelyTexts(person: Person): ReadonlyArray<string> {
+function likelyItems(person: Person): ReadonlyArray<ItemToConfirm> {
   const places = (person.places ?? []).filter(({ isProbable }) => isProbable === true);
   const namesByReason = new Map<string | null, string[]>();
   for (const place of places) {
@@ -98,13 +101,10 @@ function likelyTexts(person: Person): ReadonlyArray<string> {
     (fact) => isLikelyFact(person, fact) && !places.some((place) => place.fact === fact),
   );
   return [
-    [...namesByReason].map(([reason, names]) => likelyText(names, reason)),
-    alone.length === 0
-      ? []
-      : likelyText(
-          alone.map((fact) => toConfirmTexts.fact[fact]),
-          null,
-        ),
+    [...namesByReason].map(([reason, names]) =>
+      itemOf(GapStatus.LIKELY, listedText(names), reason),
+    ),
+    alone.map((fact) => itemOf(GapStatus.LIKELY, toConfirmTexts.fact[fact])),
   ].flat();
 }
 
@@ -122,7 +122,7 @@ function missingDateName(person: Person, fact: DateFact): string {
   return readFactDate(text, cards[fact]) == null ? date[fact] : exactDate[fact];
 }
 
-export function toConfirmOf(person: Person): ReadonlyArray<string> {
+export function toConfirmOf(person: Person): ReadonlyArray<ItemToConfirm> {
   const gaps = dateGaps(person).filter(({ fact }) => !isLikelyFact(person, fact));
   const missing = [
     hasShortName(person) ? toConfirmTexts.fullName : [],
@@ -133,12 +133,14 @@ export function toConfirmOf(person: Person): ReadonlyArray<string> {
     isUnproven ? [toConfirmTexts.fact[fact]] : [],
   );
   return [
-    missing.length === 0 ? [] : missingDataText(missing),
-    unproven.length === 0 ? [] : unprovenDataText(unproven),
-    likelyTexts(person),
+    missing.map((name) => itemOf(GapStatus.MISSING, name)),
+    unproven.map((name) => itemOf(GapStatus.UNPROVEN, name)),
+    likelyItems(person),
   ].flat();
 }
 
 type DateFact = (typeof dateFacts)[number];
 
 type DateGap = { fact: DateFact; isUnproven: boolean };
+
+type ItemToConfirm = { kind: GapStatus; name: string; reason: string | null };

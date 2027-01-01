@@ -96,7 +96,7 @@ test('shows the site as a profile before saving it, and comes back to the choice
       ({ dataset }) => dataset.opens,
     ),
   ).toStrictEqual(['suggestions', 'alerts']);
-  bar?.querySelector('button')?.fire('click');
+  press({ inside: previewBar, role: 'button' });
   await settledAnswers();
   expect(controlsLike(previewBar)).toHaveLength(0);
   expect(currentProfile()).toBe(AccessProfile.OWNER);

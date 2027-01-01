@@ -2,6 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 import type { Family, FamilyDocument } from '#source/client/family/family-types';
 import type { SheetContents } from '#source/client/scenes/family-reports/sheet-contents';
 import { coupleIn } from '#source/client/family/couples';
+import { DocumentAccess } from '#source/client/family/document-access';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { sheetContents } from '#source/client/scenes/family-reports/sheet-contents';
@@ -45,13 +46,13 @@ test('marks a probable child', () => {
 
 test('tells where each document came from', () => {
   const [document] = contentsOf(ELDERS).documents;
-  expect(document?.source.join(' ')).toContain('Sample shelf');
+  expect(document?.sourceLines.join(' ')).toContain('Sample shelf');
 });
 
 test('shows a reserved document closed, with no title and no source', () => {
-  setFamily(withDocument({ isLocked: true }));
+  setFamily(withDocument({ access: DocumentAccess.LOCKED }));
   const [document] = contentsOf(ELDERS).documents;
-  expect(document).toMatchObject({ isLocked: true, source: [] });
+  expect(document).toMatchObject({ isLocked: true, sourceLines: [] });
   expect(document?.title).not.toContain('Sample book');
 });
 

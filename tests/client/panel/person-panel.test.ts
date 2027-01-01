@@ -145,13 +145,11 @@ test('writes every other fact of a person', () => {
   expect(html).toContain(panelCopy.undisclosedMother);
   expect(html).toContain('>Irmã</div>');
   expect(html).toContain('">Segunda</div>');
-  expect(html).toContain(panelCopy.sources);
+  expect(html).toContain(panelCopy.papers);
   expect(html).toContain('query=Vila%20%26%20Lago"');
-  expect(html).toContain('<a href="https://example.com/a?b&amp;c"');
+  expect(html).toContain('href="https://example.com/a?b&amp;c"');
   expect(html).toContain('>Ver fonte ↗</span>');
-  expect(panelHtml(changedFamily('aunt', { sources: ['Caderno'] }))).toContain(
-    `>${panelCopy.source}</div>`,
-  );
+  expect(panelHtml(changedFamily('aunt', {}))).not.toContain(panelCopy.papers);
 });
 
 test('tells what is unknown about a person', () => {

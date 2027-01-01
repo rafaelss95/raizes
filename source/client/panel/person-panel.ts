@@ -12,16 +12,10 @@ import { kinshipWithName } from '#source/client/family/kinship';
 import { firstName, hasOnlyFirstName } from '#source/client/family/names';
 import { cousinExplanation } from '#source/client/kinship-dialog/kinship-sentence';
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
-import { detailLineHtml } from '#source/client/panel/detail-line';
+import { paperGroupHtml } from '#source/client/panel/paper-group';
 import { personDetailsHtml } from '#source/client/panel/person-details';
-import { addressesInSources } from '#source/client/panel/source-links';
 import { panelPhotoHtml } from '#source/client/photos/photo-markup';
-import {
-  linksWithoutDocument,
-  personDocumentsHtml,
-} from '#source/client/scenes/documents/document-cards';
 import { cardCopy } from '#source/client/texts/card-texts';
-import { sourceLinkText } from '#source/client/texts/documents-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { inlineFlowerHtml } from '#source/client/tree/flower';
 import { centerAbovePanel, restoreViewAfterPanel } from '#source/client/tree/viewport';
@@ -50,7 +44,7 @@ export function closePanel(): void {
 }
 
 export function panelHtml(person: Person): string {
-  return `${headHtml(person)}<div class="panel-body">${personDocumentsHtml(person.id)}${personDetailsHtml(person)}${linksHtml(person)}</div>${actionsHtml(person)}`;
+  return `${headHtml(person)}<div class="panel-body">${personDetailsHtml(person)}${paperGroupHtml(person)}</div>${actionsHtml(person)}`;
 }
 
 export function renderPanel(): void {
@@ -66,7 +60,9 @@ export function renderPanel(): void {
     panel.hidden = false;
     showEditRight(person.id);
     pageAction('showDisagreements')(person.id);
-    pageAction('markGlossary')([...panel.querySelectorAll<HTMLElement>('.detail-value')]);
+    pageAction('markGlossary')([
+      ...panel.querySelectorAll<HTMLElement>('.detail-value, .paper-source'),
+    ]);
   }
   updateAddress();
 }
@@ -171,18 +167,6 @@ function headHtml(person: Person): string {
   const bridge =
     explanation == null ? '' : `<div class="panel-role">${escapedHtml(explanation)}.</div>`;
   return `<div class="panel-head">${panelPhotoHtml(person)}<div class="panel-title"><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div>${missingSurname}<div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button edit-panel" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}" data-label="${panelCopy.edit}">${EDIT_ICON}<span data-admin-mark="lock" data-icon>${adminLockHtml()}</span></button><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
-}
-
-function linksHtml(person: Person): string {
-  const { sources = [] } = person;
-  const shown = addressesInSources(sources);
-  const links = linksWithoutDocument(person).flatMap(({ address, title }) =>
-    shown.has(address)
-      ? []
-      : `<a href="${escapedHtml(address)}" target="_blank" rel="noopener">${escapedHtml(title)}<span class="site">${sourceLinkText(address)}</span></a>`,
-  );
-  const heading = sources.length === 0 ? detailLineHtml(panelCopy.source, '') : '';
-  return links.length === 0 ? '' : `${heading}<div class="links">${links.join('')}</div>`;
 }
 
 function openMore(id: string): void {

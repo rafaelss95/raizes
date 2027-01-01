@@ -104,12 +104,6 @@
   }
 }
 
-.panel-documents {
-  display: grid;
-  gap: var(--space-8);
-  padding-bottom: var(--space-12);
-}
-
 .thumbnail-leaf {
   fill: var(--text-soft);
   opacity: 0.45;

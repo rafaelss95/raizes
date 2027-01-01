@@ -12,6 +12,7 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { closestElement } from '#source/client/controls/elements';
 import { disagreementsBetween } from '#source/client/family/disagreements';
+import { isLockedDocument } from '#source/client/family/document-access';
 import { elementOf } from '#source/client/page/dom';
 import { shownModal } from '#source/client/page/modal-window';
 import {
@@ -73,7 +74,7 @@ function documentOf(id: string | null): FamilyDocument | null {
 }
 
 function openDocuments(): ReadonlyArray<FamilyDocument> {
-  return shownDocuments().filter(({ isLocked }) => isLocked !== true);
+  return shownDocuments().filter((document) => !isLockedDocument(document));
 }
 
 function openCompare(value = ''): void {

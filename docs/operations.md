@@ -471,7 +471,7 @@ The person sheet, the tree, and the fan say how sure each link between a person 
 - Confirmed by the family: `family`, for someone a relative knows or knew
 - Probable: `book`, `indexed`, or `probable`
 
-The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. In a probable link, that note tells why and ends with what is missing, in a sentence that starts with `Falta`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
+The sheet says nothing beside the parents when a document confirms them. Otherwise it shows the level and the note that starts with `Os pais`. In a probable link, that note tells why and ends with what is missing, in a sentence that starts with `Falta`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
 
 In a probable link, `parentageEvidence` says what kind of evidence there is, and the site turns it into a strength. It is never a percentage, because no data supports one:
 
@@ -485,9 +485,9 @@ When the family confirms only one of two parents, `familyParent` has the id of t
 
 Siblings without parents in the file may have `siblingProof`. When it is probable, the link between them is dashed, and a note that starts with `O parentesco com` tells why. The build refuses it without that note.
 
-The sheet also lists what is still to confirm about a person: a date, a full name, or the name before marriage. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt.
+The sheet also lists what is still to confirm about a person, one item in each row: what is missing, what has no document, and what is probable. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt.
 
-The way to the visitor follows the links with the fewest probable ones and lists those. A dashed line and a small label mark every probable link. A card has a dashed edge when the way to that person passes a probable link, and the legend explains both. Screen readers hear the level too.
+The sheet opens with one line, `Parentesco`: the kinship with the visitor, the level of the whole way, and the probable links on it. That way follows the links with the fewest probable ones. A dashed line and a small label mark every probable link. A card has a dashed edge when the way to that person passes a probable link, and the legend explains both. Screen readers hear the level too.
 
 A guest does not see the level of a link whose child is alive.
 

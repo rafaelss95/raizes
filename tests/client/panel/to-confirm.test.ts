@@ -3,21 +3,28 @@ import type { Person } from '#source/client/family/family-types';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { toConfirmLines, toConfirmOf } from '#source/client/panel/to-confirm';
+import { GapStatus, toConfirmTexts } from '#source/client/texts/to-confirm-texts';
 import { familyWith } from '#tests/support/linked-family';
 
+const ITEM_COUNT = 3;
 const REASON = 'O papel pode ser de outra pessoa.';
 
 function textsOf(id: string, changes: Partial<Person>): ReadonlyArray<string> {
   setFamily(familyWith({ [id]: changes }));
-  return toConfirmOf(personOf(id));
+  return toConfirmOf(personOf(id)).map(({ kind, name, reason }) =>
+    [kind, name, reason].filter((text) => text != null).join(': '),
+  );
 }
 
 test('lists what is missing and what has no document', () => {
   expect(textsOf('grandfather', {})).toStrictEqual([
-    'Data do casamento.',
-    'Sem documento: nascimento e óbito.',
+    'missing: Data do casamento',
+    'unproven: Nascimento',
+    'unproven: Óbito',
   ]);
-  expect(textsOf('grandfather', { marriage: '1952' })).toContain('Data exata do casamento.');
+  expect(textsOf('grandfather', { marriage: '1952' })).toContain(
+    'missing: Data exata do casamento',
+  );
 });
 
 test('has nothing left when each fact has its proof', () => {
@@ -37,17 +44,21 @@ test('takes a dated baptism in the place of the birth', () => {
 });
 
 test('asks only for the year when the birthday is known', () => {
-  expect(textsOf('half', { birth: 'Aniversário em 12/05' })).toStrictEqual(['Ano de nascimento.']);
+  expect(textsOf('half', { birth: 'Aniversário em 12/05' })).toStrictEqual([
+    'missing: Ano de nascimento',
+  ]);
 });
 
 test('asks for the whole name of who has only one', () => {
   const born = { birthProof: Proof.CERTIFICATE, shortBirth: 'n. 02/03/2001' };
-  expect(textsOf('half', { ...born, name: 'Caio' })).toStrictEqual(['Nome completo.']);
+  expect(textsOf('half', { ...born, name: 'Caio' })).toStrictEqual(['missing: Nome completo']);
 });
 
 test('asks for the name before marriage only when the surname is of neither parent', () => {
   const born = { birthProof: Proof.CERTIFICATE };
-  expect(textsOf('child', { ...born, name: 'Ana Pinho' })).toStrictEqual(['Nome de solteira.']);
+  expect(textsOf('child', { ...born, name: 'Ana Pinho' })).toStrictEqual([
+    'missing: Nome de solteira',
+  ]);
   expect(textsOf('child', born)).toStrictEqual([]);
   const notes = ['Nome de solteira: Ana do Bosque Lago.'];
   expect(textsOf('child', { ...born, name: 'Ana Pinho', notes })).toStrictEqual([]);
@@ -61,14 +72,21 @@ test('tells once why several facts are probable', () => {
     { fact: LifeFact.DEATH, isProbable: true, label: 'Óbito', place: 'Porto', reason: REASON },
   ];
   expect(textsOf('grandfather', { deathProof: Proof.PROBABLE, places })).toStrictEqual([
-    'Data do casamento.',
-    'Sem documento: nascimento.',
-    `Provável: lugar do nascimento e óbito. ${REASON}`,
+    'missing: Data do casamento',
+    'unproven: Nascimento',
+    `likely: Lugar do nascimento e óbito: ${REASON}`,
   ]);
 });
 
 test('names a probable date without a place, and a place outside the facts', () => {
   const places = [{ isProbable: true, label: 'Morava em', place: 'Porto' }];
-  expect(textsOf('half', { places }).at(-1)).toBe('Provável: morava em Porto.');
-  expect(textsOf('grandfather', { deathProof: Proof.PROBABLE })).toContain('Provável: óbito.');
+  expect(textsOf('half', { places }).at(-1)).toBe('likely: Morava em Porto');
+  expect(textsOf('grandfather', { deathProof: Proof.PROBABLE })).toContain('likely: Óbito');
+});
+
+test('writes each item in its own row, with what it lacks', () => {
+  setFamily(familyWith({}));
+  const html = toConfirmLines(personOf('grandfather')).join('');
+  expect(html.match(/to-confirm-item/gu)).toHaveLength(ITEM_COUNT);
+  expect(html).toContain(`>${toConfirmTexts.kinds[GapStatus.MISSING]}</span>`);
 });

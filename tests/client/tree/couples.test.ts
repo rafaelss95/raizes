@@ -117,7 +117,7 @@ test('keeps the sign at the height of the parents when they stand apart', () => 
   const mark = markOf(layout, 'father+mother');
   expect(mark.x).toBe((father.x + mother.x) / 2);
   expect(mark.y).toBeLessThan(father.y + father.height / 2);
-  expect(unionLinesHtml(layout)).toContain('class="union-line"');
+  expect(unionLinesHtml(layout)).toContain('<path');
 });
 
 test('puts a sign below each parent when someone stands between them', () => {

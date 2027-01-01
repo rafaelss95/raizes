@@ -5,6 +5,11 @@ import type {
   DocumentSheet,
   FamilyDocument,
 } from '#source/client/family/family-types';
+import {
+  DocumentAccess,
+  isLockedDocument,
+  writtenAccess,
+} from '#source/client/family/document-access';
 import { lockedDocument } from '#source/client/family/locked-document';
 import { documentRecordOrNull } from '#source/client/family/read-document-record';
 import { cleanText, cleanTextAt, listIn, valueAt } from '#source/infrastructure/json-values';
@@ -34,9 +39,9 @@ export function familyDocumentOrNull(value: unknown): FamilyDocument | null {
   }
   const address = cleanTextAt(value, 'address', TITLE_LENGTH);
   const document: FamilyDocument = {
+    access: accessOf(value),
     address: ADDRESS_PATTERN.test(address) ? address : '',
     id,
-    isReserved: valueAt(value, 'isReserved') !== false,
     kind,
     location: cleanTextAt(value, 'location', TITLE_LENGTH),
     modernText: cleanTextAt(value, 'modernText', LONG_TEXT_LENGTH),
@@ -48,7 +53,7 @@ export function familyDocumentOrNull(value: unknown): FamilyDocument | null {
     title,
     year: cleanTextAt(value, 'year', YEAR_LENGTH),
   };
-  if (valueAt(value, 'isLocked') === true) {
+  if (isLockedDocument(document)) {
     return lockedDocument(document);
   }
   const passages = passagesOrNull(valueAt(value, 'passages'), sheets.length);
@@ -56,6 +61,10 @@ export function familyDocumentOrNull(value: unknown): FamilyDocument | null {
   return passages == null || sheets.length === 0
     ? null
     : { ...document, passages, ...(record != null && { record }) };
+}
+
+function accessOf(value: unknown): DocumentAccess {
+  return writtenAccess(value) ?? DocumentAccess.RESERVED;
 }
 
 function boxOrNull(value: unknown): Box | null {

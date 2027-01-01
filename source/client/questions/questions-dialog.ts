@@ -31,16 +31,21 @@ import {
 import { waitingFinds, waitingQuestions } from '#source/client/questions/waiting-finds';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 
+enum ReviewRole {
+  MEMBER = 'member',
+  REVIEWER = 'reviewer',
+  UNKNOWN = 'unknown',
+}
+
 const sheet = { element: 'questions-modal', name: WindowName.QUESTIONS };
 const screen: QuestionsScreen = {
   failure: null,
   files: [],
   finds: [],
   isBusy: false,
-  isReviewer: false,
-  isRoleKnown: false,
   kind: null,
   openId: '',
+  role: ReviewRole.UNKNOWN,
   tab: QuestionTab.OPEN,
 };
 
@@ -48,22 +53,22 @@ function openQuestions(value = ''): void {
   screen.tab = QuestionTab.OPEN;
   screen.kind = kindFrom(value);
   showQuestion(value);
-  if (screen.isReviewer) {
-    refreshFinds().catch(ignoreFailure);
-  } else if (!screen.isRoleKnown && !isGuest()) {
-    loadReviewer().catch(ignoreFailure);
+  switch (screen.role) {
+    case ReviewRole.MEMBER:
+      break;
+    case ReviewRole.REVIEWER:
+      refreshFinds().catch(ignoreFailure);
+      break;
+    case ReviewRole.UNKNOWN:
+      if (!isGuest()) {
+        loadReviewer().catch(ignoreFailure);
+      }
   }
 }
 
 export function startQuestions(): void {
   const dialog = elementOf(sheet.element, HTMLElement);
-  Object.assign(screen, {
-    failure: null,
-    files: [],
-    finds: [],
-    isReviewer: false,
-    isRoleKnown: false,
-  });
+  Object.assign(screen, { failure: null, files: [], finds: [], role: ReviewRole.UNKNOWN });
   registerPageActions({ openQuestions });
   startSheet(sheet, openQuestions);
   listenToSheet(sheet, pressButton, send);
@@ -145,14 +150,17 @@ function listBodyHtml(): string {
   }
 }
 
+function isReviewer(): boolean {
+  return screen.role === ReviewRole.REVIEWER;
+}
+
 async function loadReviewer(): Promise<void> {
   const { failure, permissions } = await loadRole();
   if (failure != null) {
     return;
   }
-  const { canReview: isReviewer } = permissions;
-  Object.assign(screen, { isReviewer, isRoleKnown: true });
-  if (isReviewer) {
+  screen.role = permissions.canReview ? ReviewRole.REVIEWER : ReviewRole.MEMBER;
+  if (permissions.canReview) {
     await refreshFinds();
   }
 }
@@ -279,8 +287,8 @@ function showQuestion(id: string): void {
 }
 
 function showPrivateParts(question: Question): void {
-  const { failure, finds, isReviewer } = screen;
-  if (!isReviewer || !canReachQuestion(question)) {
+  const { failure, finds } = screen;
+  if (!isReviewer() || !canReachQuestion(question)) {
     footElement().replaceChildren();
     return;
   }
@@ -298,8 +306,8 @@ function canReachQuestion({ hypotheses, personId }: Question): boolean {
 }
 
 function showTabs(): void {
-  const { isReviewer, tab } = screen;
-  const tabs = isReviewer
+  const { tab } = screen;
+  const tabs = isReviewer()
     ? questionTabsHtml(tab, {
         [QuestionTab.OPEN]: questions().length,
         [QuestionTab.WAITING]: waitingQuestions(screen.finds).length,
@@ -321,9 +329,8 @@ type QuestionsScreen = {
   files: ReadonlyArray<File>;
   finds: ReadonlyArray<Find>;
   isBusy: boolean;
-  isReviewer: boolean;
-  isRoleKnown: boolean;
   kind: QuestionSection | null;
   openId: string;
+  role: ReviewRole;
   tab: QuestionTab;
 };

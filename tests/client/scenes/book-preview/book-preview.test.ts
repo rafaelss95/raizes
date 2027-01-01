@@ -52,7 +52,8 @@ function placeOf(tile: FakeElement | undefined): string {
 }
 
 function stateOf(tile: FakeElement | undefined): string | undefined {
-  return tile?.querySelector('[data-part="loading"]')?.dataset.loading;
+  const [loading] = tile == null ? [] : controlsLike({ inside: tile, part: 'loading' });
+  return loading?.dataset.loading;
 }
 
 function tiles(): ReadonlyArray<FakeElement> {

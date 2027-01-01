@@ -2,6 +2,7 @@ import type { FamilyDocument } from '#source/client/family/family-types';
 import type { PickerGroup } from '#source/client/scenes/compare/compare-markup';
 import { closestElement, isHidden } from '#source/client/controls/elements';
 import { documentsAgainst } from '#source/client/family/disagreements';
+import { isLockedDocument } from '#source/client/family/document-access';
 import { findPerson } from '#source/client/family/family-store';
 import { normalizedText } from '#source/client/family/names';
 import { elementOf } from '#source/client/page/dom';
@@ -101,7 +102,7 @@ function refusalOf(
   if (id === otherId) {
     return compareTexts.sameSheet;
   }
-  const isLocked = documents.find((each) => each.id === id)?.isLocked === true;
+  const isLocked = documents.some((each) => each.id === id && isLockedDocument(each));
   return isLocked ? compareTexts.reserved : null;
 }
 

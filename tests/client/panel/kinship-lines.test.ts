@@ -1,0 +1,71 @@
+import { beforeEach, expect, test } from 'vitest';
+import { viewState } from '#source/client/app/view-state';
+import { setViewer } from '#source/client/app/viewer';
+import { setFamily } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
+import { kinshipLines } from '#source/client/panel/kinship-lines';
+import { confidenceTexts } from '#source/client/texts/confidence-texts';
+import { familyWith } from '#tests/support/linked-family';
+
+const PARENTS_NOTE = 'Os pais dele são prováveis. O livro <1> cita os dois. Falta o batismo.';
+const probable = { parentageProof: Proof.PROBABLE };
+const proven = { proof: Proof.ORIGINAL };
+
+function linesOf(id: string): string {
+  return kinshipLines(id).join('');
+}
+
+beforeEach(() => {
+  setViewer('child');
+  viewState.rootId = 'child';
+});
+
+test('tells the kinship with its level and no link when the whole way is sure', () => {
+  setFamily(familyWith({ child: proven, father: proven }));
+  const html = linesOf('grandfather');
+  expect(html).toContain('>Seu avô</div>');
+  expect(html).toContain('>Confirmado por documento</div>');
+  expect(html).not.toContain(confidenceTexts.weakWay);
+});
+
+test('lists the probable links on the way, with the reason', () => {
+  setFamily(familyWith({ child: proven, father: { ...probable, notes: [PARENTS_NOTE] } }));
+  const html = linesOf('grandfather');
+  expect(html).toContain(confidenceTexts.weakWay);
+  expect(html).toContain('data-go-to="father"><span>Beto Lago, filho de Gil Lago Filho</span>');
+  expect(html).toContain('>Provável: o livro &lt;1&gt; cita os dois.<');
+  expect(html).not.toContain('data-go-to="child"');
+});
+
+test('leaves to the line of the parents the doubt about the own parents', () => {
+  setFamily(familyWith({ aunt: {}, child: proven, father: proven, half: probable }));
+  expect(linesOf('half')).toContain('>Provável</div>');
+  expect(linesOf('half')).not.toContain('data-go-to="half"');
+});
+
+test('follows the way of the partner of who came by marriage', () => {
+  const changes = { ...probable, notes: [PARENTS_NOTE] };
+  setFamily(familyWith({ child: changes, father: proven }));
+  expect(linesOf('stepmother')).toContain('data-go-to="child"');
+});
+
+test('names the person at the base of the tree without a known viewer', () => {
+  setViewer(null);
+  setFamily(familyWith({ child: probable }));
+  expect(linesOf('mother')).toContain('>Mãe de Ana Clara</div>');
+});
+
+test('has no line for the visitor', () => {
+  setFamily(familyWith({}));
+  expect(kinshipLines('child')).toStrictEqual([]);
+});
+
+test('counts for a guest only the links between who has died', () => {
+  setViewer(null);
+  const died = { ...probable, isDeceased: true };
+  setFamily({ ...familyWith({ child: probable, father: died }), isGuest: true });
+  const html = linesOf('grandfather');
+  expect(html).toContain('data-go-to="father"');
+  expect(html).not.toContain('data-go-to="child"');
+  expect(kinshipLines('mother')).toStrictEqual([]);
+});

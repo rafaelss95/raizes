@@ -1,3 +1,4 @@
+import type { DocumentAccess } from '#source/client/family/document-access';
 import type { DocumentRecord, Filiation } from '#source/client/family/document-record';
 
 export enum DiscoveryTopic {
@@ -140,11 +141,10 @@ export type Family = {
 };
 
 export type FamilyDocument = {
+  access?: DocumentAccess;
   address: string;
   id: string;
   isClue?: boolean;
-  isLocked?: boolean;
-  isReserved?: boolean;
   kind: string;
   location: string;
   modernText: string;

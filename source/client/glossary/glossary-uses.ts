@@ -1,5 +1,6 @@
 import type { FamilyDocument, Person } from '#source/client/family/family-types';
 import type { GlossaryEntry } from '#source/client/glossary/glossary-entries';
+import { isLockedDocument } from '#source/client/family/document-access';
 import { family } from '#source/client/family/family-store';
 import { normalizedText } from '#source/client/family/names';
 import { glossaryEntries } from '#source/client/glossary/glossary-entries';
@@ -13,7 +14,7 @@ const TEXT_SEPARATOR = '\n';
 export function glossaryUses(): ReadonlyArray<GlossaryUse> {
   const uses = new Map(glossaryEntries.map((entry) => [entry.id, emptyUse(entry)]));
   for (const document of shownDocuments()) {
-    if (document.isLocked === true) {
+    if (isLockedDocument(document)) {
       continue;
     }
     addDocument(uses, document);

@@ -3,6 +3,11 @@ import type { ReservedReaders } from '#source/client/scenes/documents/reserved-r
 import { callApi, jsonOptions, listAt } from '#source/client/app/api-client';
 import { isGuestPage } from '#source/client/app/guest-page';
 import {
+  DocumentAccess,
+  isLockedDocument,
+  reservedAccess,
+} from '#source/client/family/document-access';
+import {
   reservedReadersFrom,
   setReservedReaders,
 } from '#source/client/scenes/documents/reserved-readers';
@@ -26,7 +31,11 @@ export async function loadDocuments(): Promise<LoadedDocuments | null> {
     : null;
 }
 
-export async function saveDocumentLevel(id: string, isReserved: boolean): Promise<string | null> {
+export async function saveDocumentLevel(
+  id: string,
+  access: DocumentAccess,
+): Promise<string | null> {
+  const isReserved = access === DocumentAccess.RESERVED;
   const { failure } = await callApi(`${DOCUMENTS_PATH}/${id}`, jsonOptions('PUT', { isReserved }));
   return failure;
 }
@@ -39,10 +48,11 @@ export function withLoadedDocuments(family: Family, loaded: LoadedDocuments | nu
   const opened = new Map(loaded.documents.map((document) => [document.id, document]));
   return {
     ...family,
-    documents: family.documents.map((document) => ({
-      ...(opened.get(document.id) ?? document),
-      isReserved: loaded.reservedIds.has(document.id),
-    })),
+    documents: family.documents.map((document) => {
+      const shown = opened.get(document.id) ?? document;
+      const access = reservedAccess(loaded.reservedIds.has(document.id));
+      return isLockedDocument(shown) ? shown : { ...shown, access };
+    }),
   };
 }
 

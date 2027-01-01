@@ -42,6 +42,7 @@
   --button-background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-foreground);
+  font-weight: 600;
 }
 
 .button:active {

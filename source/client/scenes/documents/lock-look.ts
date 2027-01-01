@@ -1,4 +1,5 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
+import { isReservedDocument } from '#source/client/family/document-access';
 import { documentTexts } from '#source/client/texts/documents-texts';
 
 const LOCK_DRAWING =
@@ -12,12 +13,8 @@ export function lockedThumbnailHtml(): string {
   return `<span class="document-thumbnail locked-thumbnail"><svg aria-hidden="true" class="locked-page" preserveAspectRatio="xMidYMid slice" viewBox="0 34 120 65"><use href="#locked-page-drawing"/></svg><span class="locked-seal">${lockIconHtml('lock-drawing')}</span></span>`;
 }
 
-export function isOpenReserved({ isLocked, isReserved }: FamilyDocument): boolean {
-  return isReserved === true && isLocked !== true;
-}
-
 export function reservedSealHtml(familyDocument: FamilyDocument): string {
-  return isOpenReserved(familyDocument)
+  return isReservedDocument(familyDocument)
     ? `<span aria-label="${documentTexts.reserved}" class="reserved-seal" role="img">${lockIconHtml('lock-drawing')}</span>`
     : '';
 }

@@ -13,7 +13,7 @@ export type Report = {
   bodyHtml: string;
   chosen: string;
   chosenUnion: string;
-  help: ReadonlyArray<string>;
+  helpTexts: ReadonlyArray<string>;
   kind: ReportKind;
   options: ReadonlyArray<ReportOption>;
   title: string;

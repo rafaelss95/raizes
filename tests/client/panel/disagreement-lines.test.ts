@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import type { FamilyDocument } from '#source/client/family/family-types';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { DocumentAccess } from '#source/client/family/document-access';
 import { setFamily } from '#source/client/family/family-store';
 import { startDisagreementLines } from '#source/client/panel/disagreement-lines';
 import { disagreementTexts } from '#source/client/texts/disagreements-texts';
@@ -36,7 +37,7 @@ test('offers the two papers that disagree', () => {
 });
 
 test('tells nothing of a locked paper', () => {
-  expect(linesWith([young, { ...old, isLocked: true }])).toBe('');
+  expect(linesWith([young, { ...old, access: DocumentAccess.LOCKED }])).toBe('');
 });
 
 test('has no line when the papers agree', () => {

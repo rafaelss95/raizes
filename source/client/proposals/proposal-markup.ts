@@ -6,6 +6,7 @@ import type { Reading, TextRange } from '#source/client/proposals/proposal-readi
 import type { Proposal, ProposalDoubt } from '#source/client/proposals/read-proposal';
 import type { HistoryLine } from '#source/client/tree-changes/history-rows';
 import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
+import { isReservedDocument } from '#source/client/family/document-access';
 import { initials } from '#source/client/family/names';
 import { escapedHtml } from '#source/client/page/dom';
 import { ChangeState } from '#source/client/proposals/change-state';
@@ -102,8 +103,8 @@ export function titleHtml({ document: { location, title, year } }: Proposal): st
   return `<b class="proposal-document">${escapedHtml(heading)}</b><small class="proposal-note">${escapedHtml(location)}</small>`;
 }
 
-export function placeNoteHtml({ document: { isReserved } }: Proposal): string {
-  const text = isReserved === false ? proposalTexts.forFamily : proposalTexts.forFew;
+export function placeNoteHtml({ document }: Proposal): string {
+  const text = isReservedDocument(document) ? proposalTexts.forFew : proposalTexts.forFamily;
   return `<p class="hint">${text}</p>${fileHtml(proposalTexts.chooseOther, 'button')}`;
 }
 

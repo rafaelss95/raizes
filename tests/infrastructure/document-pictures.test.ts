@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
 import type { WorkerAnswer } from '#tests/support/worker-calls';
+import { DocumentAccess } from '#source/client/family/document-access';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { copy } from '#source/copy';
 import { AccessProfile } from '#source/infrastructure/access-profile';
@@ -72,7 +73,11 @@ test('sends a reserved document with a lock, and nothing of what it says', async
   const store = linkedStore('aunt');
   await addDocument(store);
   const locked = await shownDocument(store);
-  expect(locked).toMatchObject({ id: ADDED_DOCUMENT_ID, isLocked: true, passages: [] });
+  expect(locked).toMatchObject({
+    access: DocumentAccess.LOCKED,
+    id: ADDED_DOCUMENT_ID,
+    passages: [],
+  });
   expect(JSON.stringify(locked)).not.toMatch(/Nico|Rita|1931, |Shelf/u);
   await expect(shownDocument(store, ADMINISTRATOR_EMAIL)).resolves.toMatchObject({
     title: writtenDocument.title,
