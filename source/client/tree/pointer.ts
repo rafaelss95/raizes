@@ -2,6 +2,7 @@ import type { Point } from '#source/client/motion/curves';
 import type { ViewTransform } from '#source/client/tree/layout-store';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { contribute } from '#source/client/forms/contribution';
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf, isPhone } from '#source/client/page/dom';
 import { toggleBud } from '#source/client/tree/canopy';
@@ -188,7 +189,7 @@ function pressFocused(event: KeyboardEvent): void {
     toggleBud(bud, true);
   } else if (vacancy != null) {
     event.preventDefault();
-    pageAction('openSuggestion')(vacancy);
+    contribute(vacancy);
   } else if (person != null) {
     event.preventDefault();
     pageAction('selectPerson')(person);
@@ -240,7 +241,7 @@ function tapAt({ x, y }: Point): void {
     toggleBud(bud);
   } else if (suggestion != null) {
     setTimeout(() => {
-      pageAction('openSuggestion')(suggestion);
+      contribute(suggestion);
     }, SUGGESTION_DELAY_IN_MILLISECONDS);
   } else if (person != null) {
     gesture.ghostTap = { moment: Date.now(), x, y };

@@ -1,6 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
+import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
+import { startBackups } from '#source/client/backups/backups-window';
 import { startFailures } from '#source/client/site-failures/failures-dialog';
 import { failuresTexts } from '#source/client/texts/failures-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
@@ -91,5 +93,23 @@ test('keeps the list when the answer fails, and tries again', async () => {
 
 test('closes for anyone else', async () => {
   await open(await storeWithFailure(), RELATIVE_EMAIL);
-  expect(controlOf('failures-modal').hidden).toBe(true);
+  expect(controlOf('maintenance-modal').hidden).toBe(true);
+});
+
+test('turns to the copies and back in the same window', async () => {
+  await open(memoryStore());
+  startBackups();
+  press({ data: { maintenance: 'backups' } });
+  await settledAnswers();
+  expect(controlOf('failures-body').hidden).toBe(true);
+  expect(controlOf('backups-body').hidden).toBe(false);
+  expect([...openWindows().keys()]).toStrictEqual([WindowName.BACKUPS]);
+  press({ data: { maintenance: 'failures' } });
+  await settledAnswers();
+  expect(controlOf('backups-body').hidden).toBe(true);
+  expect([...openWindows().keys()]).toStrictEqual([WindowName.FAILURES]);
+  closeWindow(WindowName.BACKUPS);
+  expect(controlOf('maintenance-modal').hidden).toBe(false);
+  closeWindow(WindowName.FAILURES);
+  expect(controlOf('maintenance-modal').hidden).toBe(true);
 });

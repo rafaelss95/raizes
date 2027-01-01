@@ -1,69 +1,34 @@
+import type { AdminItem } from '#source/client/controls/admin-items';
 import { currentPermissions, currentProfile } from '#source/client/access/access-role';
 import { adminLockHtml, badgeText } from '#source/client/access/admin-badge';
 import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
+import { WindowName } from '#source/client/app/open-windows';
+import { shownAdminItems } from '#source/client/controls/admin-items';
+import { isAdministrationShown, MenuPage, showMenuPage } from '#source/client/controls/menu-page';
+import { unreadCountFor } from '#source/client/notifications/notification-store';
 import { elementOf } from '#source/client/page/dom';
-import { pageCopy } from '#source/client/texts/page-texts';
-import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
+import { adminMenuTexts, attentionText } from '#source/client/texts/controls-texts';
+import { unreadBadgeText } from '#source/client/texts/notifications-texts';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
-const ownerItems = new Set(['access', 'backups', 'failures', 'proposal', 'week-summary']);
+enum AdminPart {
+  MENU = 'admin-menu',
+  PAGE = 'admin-page',
+}
+
+const BACK_DRAWING = '<path d="M15 5l-7 7 7 7"/>';
+const FORWARD_ICON =
+  '<svg aria-hidden="true" class="menu-item-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="16"><path d="M9 5l7 7-7 7"/></svg>';
+const LOCK_DRAWING = '<path d="M5 11h14v9.500H5zM8 11V8a4 4 0 0 1 8 0v3"/>';
 const SENT_SUGGESTIONS = 'sent-suggestions';
-const items = [
-  {
-    drawing:
-      '<path d="M3 13h5l1.500 3h5l1.500-3h5"/><path d="M5.500 5h13L21 13v5a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 18v-5z"/>',
-    isShown: (): boolean => currentPermissions().canReview,
-    label: suggestionsTexts.received,
-    opens: 'suggestions',
-  },
-  {
-    drawing:
-      '<path d="M13.500 3H6.500A1.500 1.500 0 0 0 5 4.500v15A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500V8.500zM13.500 3v5.500H19M8.500 14.500l2.500 2.500 4.500-5"/>',
-    isShown: (): boolean => isOwnerProfile(currentProfile()),
-    label: pageCopy.reviewDocument,
-    opens: 'proposal',
-  },
-  {
-    drawing:
-      '<path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.500 19a5.500 5.500 0 0 1 11 0M16 5.500a3 3 0 0 1 0 5.500M17.500 14a5.500 5.500 0 0 1 4 5"/>',
-    isShown: (): boolean => isOwnerProfile(currentProfile()),
-    label: pageCopy.access,
-    opens: 'access',
-  },
-  {
-    drawing:
-      '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.500"/>',
-    isShown: (): boolean => currentPermissions().canEdit,
-    label: pageCopy.treeAlerts,
-    opens: 'alerts',
-  },
-  {
-    drawing: '<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 1.800"/>',
-    isShown: (): boolean => currentPermissions().canSeeHistory,
-    label: pageCopy.treeHistory,
-    opens: 'history',
-  },
-  {
-    drawing:
-      '<rect height="15" rx="2" width="17" x="3.500" y="5"/><path d="M3.500 10h17M8 2.500v4M16 2.500v4M8 15l2.500 2.500L16 13"/>',
-    isShown: (): boolean => isOwnerProfile(currentProfile()),
-    label: pageCopy.weekSummary,
-    opens: 'week-summary',
-  },
-  {
-    drawing:
-      '<path d="M12 3l7.500 3v5.500c0 4.500-3 8-7.500 9.500-4.500-1.500-7.500-5-7.500-9.500V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/>',
-    isShown: (): boolean => isOwnerProfile(currentProfile()),
-    label: pageCopy.backups,
-    opens: 'backups',
-  },
-  {
-    drawing: '<path d="M12 4l9 16H3zM12 10v4.500M12 17.200v.1"/>',
-    isShown: (): boolean => isOwnerProfile(currentProfile()),
-    label: pageCopy.failures,
-    opens: 'failures',
-  },
-];
+const partClasses = {
+  [AdminPart.MENU]: 'admin-menu',
+  [AdminPart.PAGE]: 'admin-page menu-group',
+} satisfies Record<AdminPart, string>;
+
+export function hasAdminPage(): boolean {
+  return menuList().querySelector('.admin-page') != null;
+}
 
 export function hideSentSuggestions(): void {
   if (storedText(StorageKey.ADMINISTRATOR) != null) {
@@ -71,26 +36,81 @@ export function hideSentSuggestions(): void {
   }
 }
 
+export function showAdminCounts(): void {
+  for (const button of menuList().querySelectorAll<HTMLElement>('[data-counts]')) {
+    const names = windowNamesIn(button.dataset.counts ?? '');
+    const [firstName] = names;
+    const count = unreadCountFor(names);
+    const badge = button.querySelector<HTMLElement>('[data-part="menu-count"]');
+    badge?.toggleAttribute('hidden', count === 0);
+    badge?.replaceChildren(unreadBadgeText(count));
+    badge?.setAttribute('aria-label', attentionText(count));
+    if (button.dataset.opens != null) {
+      button.dataset.opens = names.find((name) => unreadCountFor([name]) > 0) ?? firstName;
+    }
+  }
+}
+
 export function showAdminMenu(): void {
   const { canReview } = currentPermissions();
-  const shownItems = items.filter(({ isShown }) => isShown());
+  const items = shownAdminItems();
+  const settings = elementOf('menu-settings', HTMLElement);
   storeText(StorageKey.ADMINISTRATOR, canReview ? 'true' : null);
   elementOf(SENT_SUGGESTIONS, HTMLElement).hidden = canReview;
-  elementOf('menu-list', HTMLElement).querySelector('.admin-menu')?.remove();
-  if (shownItems.length === 0) {
-    return;
+  for (const part of menuList().querySelectorAll('.admin-menu, .admin-page')) {
+    part.remove();
   }
-  const group = document.createElement('div');
-  group.className = 'menu-group admin-menu';
-  group.dataset.part = 'admin-menu';
-  group.setAttribute('aria-label', badgeText());
-  group.setAttribute('role', 'group');
-  group.innerHTML = shownItems.map((item) => itemHtml(item)).join('');
-  elementOf('menu-list', HTMLElement).append(group);
+  const [first, ...others] = items;
+  if (first != null && others.length === 0) {
+    const lock = adminLockHtml(isOwnerProfile(currentProfile()));
+    settings.append(partOf(AdminPart.MENU, itemHtml(first, lock)));
+  } else if (first != null) {
+    const listHtml = `${backHtml()}${items.map((item) => itemHtml(item)).join('')}`;
+    settings.append(partOf(AdminPart.MENU, entryHtml(items)));
+    menuList().append(partOf(AdminPart.PAGE, listHtml));
+  }
+  if (others.length === 0 && isAdministrationShown()) {
+    showMenuPage(MenuPage.MAIN);
+  }
+  showAdminCounts();
 }
 
-function itemHtml({ drawing, label, opens }: AdminItem): string {
-  return `<button class="menu-item" data-opens="${opens}" type="button"><svg aria-hidden="true" class="menu-item-icon" fill="none" height="19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="19">${drawing}</svg><span class="admin-item-label">${label}</span>${adminLockHtml(ownerItems.has(opens))}</button>`;
+function backHtml(): string {
+  return `<button aria-label="${adminMenuTexts.back}" class="menu-back menu-item" data-element="administration-back" data-menu-page="${MenuPage.MAIN}" type="button">${iconHtml(BACK_DRAWING)}<span class="admin-item-label">${adminMenuTexts.title}</span>${adminLockHtml()}</button>`;
 }
 
-type AdminItem = { drawing: string; label: string; opens: string };
+function countHtml(): string {
+  return '<span class="menu-count" data-part="menu-count" hidden role="img"></span>';
+}
+
+function entryHtml(items: ReadonlyArray<AdminItem>): string {
+  const names = items.flatMap(({ windows }) => windows);
+  return `<button aria-haspopup="true" class="menu-item" data-counts="${names.join(' ')}" data-element="administration" data-menu-page="${MenuPage.ADMINISTRATION}" type="button">${iconHtml(LOCK_DRAWING)}<span class="admin-item-label">${adminMenuTexts.title}</span>${countHtml()}${FORWARD_ICON}</button>`;
+}
+
+function iconHtml(drawing: string): string {
+  return `<svg aria-hidden="true" class="menu-item-icon" fill="none" height="19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="19">${drawing}</svg>`;
+}
+
+function itemHtml({ drawing, label, windows }: AdminItem, lock = ''): string {
+  return `<button class="menu-item" data-counts="${windows.join(' ')}" data-opens="${windows.at(0) ?? ''}" type="button">${iconHtml(drawing)}<span class="admin-item-label">${label}</span>${countHtml()}${lock}</button>`;
+}
+
+function menuList(): HTMLElement {
+  return elementOf('menu-list', HTMLElement);
+}
+
+function partOf(name: AdminPart, html: string): HTMLElement {
+  const part = document.createElement('div');
+  part.className = partClasses[name];
+  part.dataset.part = name;
+  part.setAttribute('aria-label', badgeText());
+  part.setAttribute('role', 'group');
+  part.innerHTML = html;
+  return part;
+}
+
+function windowNamesIn(text: string): ReadonlyArray<WindowName> {
+  const names = new Set(text.split(' '));
+  return Object.values(WindowName).filter((name) => names.has(name));
+}

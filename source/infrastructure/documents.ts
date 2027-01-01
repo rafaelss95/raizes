@@ -24,7 +24,6 @@ import {
   permissionsOf,
 } from '#source/infrastructure/stored-profiles';
 import { keptTreeChanges } from '#source/infrastructure/stored-tree-changes';
-import { KeyPrefix } from '#source/infrastructure/wire-format';
 
 const DOCUMENT_LEVELS_KEY = 'document-levels';
 

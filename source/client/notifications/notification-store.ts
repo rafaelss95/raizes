@@ -129,6 +129,17 @@ export function shownNotifications(): ReadonlyArray<ShownNotification> {
   return [dates.map((notice) => fromDate(notice, now)), news].flat();
 }
 
+export function markSeen(names: ReadonlyArray<string>): Promise<boolean> {
+  const ids = unreadFor(names).map(({ id }) => id);
+  return ids.length === 0
+    ? Promise.resolve(true)
+    : keepChange(ids, true, (markedAt) => saveAllRead(ids, markedAt));
+}
+
+export function unreadCountFor(names: ReadonlyArray<string>): number {
+  return unreadFor(names).length;
+}
+
 export function unreadCount(): number {
   return shownNotifications().filter((notification) => !notification.isRead).length;
 }
@@ -143,6 +154,12 @@ function fromAlerts({ count, createdAt, id, title }: AlertNews): ShownNotificati
     time: NotificationTime.MOMENT,
     title: count === 1 ? title : treeAlertsText(count),
   };
+}
+
+function unreadFor(names: ReadonlyArray<string>): ReadonlyArray<ShownNotification> {
+  return shownNotifications().filter(
+    ({ isRead: isSeen, target }) => !isSeen && target != null && names.includes(target.name),
+  );
 }
 
 function fromDate({ detail, id, people, title }: DateNotice, now: Date): ShownNotification {

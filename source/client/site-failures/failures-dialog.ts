@@ -3,7 +3,12 @@ import { loadRole } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
+import {
+  closeMaintenance,
+  isMaintenanceOpen,
+  showMaintenance,
+  startMaintenance,
+} from '#source/client/dialogs/maintenance';
 import { elementOf } from '#source/client/page/dom';
 import { loadFailures, removeFailure } from '#source/client/site-failures/failures-client';
 import { failuresHtml } from '#source/client/site-failures/failures-markup';
@@ -11,13 +16,12 @@ import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-m
 import { agentFailureText, failuresTexts } from '#source/client/texts/failures-texts';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
-const sheet = { element: 'failures-modal', name: WindowName.FAILURES };
 const screen: FailuresScreen = { failures: [] };
 
 export function startFailures(): void {
   registerPageActions({ openFailures });
-  startSheet(sheet, openFailures);
-  elementOf(sheet.element, HTMLElement).addEventListener('click', ({ target }) => {
+  startMaintenance(WindowName.FAILURES, openFailures);
+  bodyElement().addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest('button') : null;
     if (button != null) {
       pressButton(button);
@@ -43,7 +47,7 @@ async function copyDetails(id: string): Promise<void> {
 }
 
 function drawList(): void {
-  if (isSheetOpen(sheet)) {
+  if (isMaintenanceOpen(WindowName.FAILURES)) {
     bodyElement().innerHTML = failuresHtml(screen.failures, new Date());
   }
 }
@@ -56,12 +60,12 @@ async function load(): Promise<void> {
   } else if (role.failure == null && isOwnerProfile(role.profile)) {
     bodyElement().innerHTML = retryHtml(failure);
   } else {
-    closeSheet(sheet);
+    closeMaintenance();
   }
 }
 
 function openFailures(): void {
-  showSheet(sheet);
+  showMaintenance(WindowName.FAILURES);
   bodyElement().innerHTML = loadingHtml();
   load().catch(ignoreFailure);
 }

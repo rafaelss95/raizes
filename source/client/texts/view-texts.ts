@@ -36,6 +36,7 @@ const pluralWords = new Map([
   ['tio-bisavô', 'tios-bisavós'],
 ]);
 export const viewCopy = {
+  add: 'Adicionar',
   children,
   companionOf: {
     feminine: 'Companheira de ',

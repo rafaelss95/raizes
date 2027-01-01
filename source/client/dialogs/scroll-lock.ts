@@ -6,7 +6,6 @@ const lockProperties = { left: '0', overflow: 'hidden', position: 'fixed' };
 const lockingDialogIds = [
   'alerts-modal',
   'archive-modal',
-  'backups-modal',
   'book-modal',
   'calendar-modal',
   'confirm-modal',
@@ -17,6 +16,7 @@ const lockingDialogIds = [
   'export-modal',
   'history-modal',
   'hypothesis-modal',
+  'maintenance-modal',
   'people-modal',
   'photo-modal',
   'proposal-modal',

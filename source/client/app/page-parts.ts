@@ -199,7 +199,7 @@ const windowParts = [
     windowName: WindowName.SUGGESTIONS,
   },
   {
-    actions: ['openEdit'],
+    actions: ['openEdit', 'openRelative'],
     load: async (): Promise<StartPart> => {
       const { startEdit } = await import('#source/client/tree-changes/edit-dialog');
       return startEdit;

@@ -12,11 +12,13 @@ import { family, isGuest, isKnownPerson } from '#source/client/family/family-sto
 import { isPeopleFilter } from '#source/client/people/people-filter';
 
 const PAIR_LENGTH = 2;
-const ACCESS_SCREEN_PATTERN = /^(?:|new|[\da-f]{12})$/u;
+const ACCESS_SCREEN_PATTERN =
+  /^(?:|log|new|profile-(?:administrator|family)|profiles|[\da-f]{12})$/u;
 const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
 const SHARE_KEY = 'share';
 const familyWindows = new Set([
   WindowName.ACCESS,
+  WindowName.ADMINISTRATION,
   WindowName.ALERTS,
   WindowName.BACKUPS,
   WindowName.BOOK,

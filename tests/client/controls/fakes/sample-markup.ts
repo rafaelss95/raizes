@@ -16,7 +16,7 @@ export const SAMPLE_MARKUP = `
   </div>
   <button data-element="filters-button"><span data-element="filters-badge" hidden></span></button>
   <button data-element="menu-button" class="news"></button>
-  <nav data-element="menu"><div data-element="menu-list"></div>
+  <nav data-element="menu"><div data-element="menu-list"><div data-element="menu-settings"></div></div>
     <button class="menu-item" data-opens="appearance"></button>
     <button class="menu-item" data-opens="dates"></button>
     <button class="menu-item" data-opens="discoveries"></button>
@@ -191,18 +191,15 @@ export const SAMPLE_MARKUP = `
   <button data-element="week-summary-close" data-dismiss></button>
   <div data-element="week-summary-body" class="dialog-body"></div>
 </div>
-<div data-element="backups-modal" class="suggestion-modal" hidden>
-  <button data-element="backups-close" data-dismiss data-part="close"></button>
-  <span data-element="backups-badge"></span>
+<div data-element="maintenance-modal" class="suggestion-modal" hidden>
+  <button data-element="maintenance-close" data-dismiss data-part="close"></button>
+  <div data-element="maintenance-tabs"><button data-maintenance="backups"></button><button data-maintenance="failures"></button></div>
   <div data-element="backups-body" class="dialog-body"></div>
+  <div data-element="failures-body" class="dialog-body" hidden></div>
 </div>
 <div data-element="history-modal" class="suggestion-modal" hidden>
   <button data-element="history-close" data-dismiss data-part="close"></button>
   <div data-element="history-body" class="dialog-body"></div>
-</div>
-<div data-element="failures-modal" class="suggestion-modal" hidden>
-  <button data-element="failures-close" data-dismiss data-part="close"></button>
-  <div data-element="failures-body" class="dialog-body"></div>
 </div>
 <div data-element="start-failure" hidden></div>
 <div data-element="people-modal" class="suggestion-modal" hidden></div>

@@ -1,3 +1,4 @@
+import { countedText } from '@rafaelss95/toolkit/counted-text';
 import type { LinkLevel } from '#source/client/family/link-level';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { listedText } from '#source/client/texts/joined-text';
@@ -11,7 +12,12 @@ export const controlsCopy = {
   searchShortcut: (isApple: boolean): string => (isApple ? '⌘ K' : 'Ctrl K'),
 };
 export const fullScreenCopy = { enter: 'Tela cheia', leave: 'Sair da tela cheia' };
+export const adminMenuTexts = { back: 'Voltar ao menu', title: 'Administração' };
 export const menuCopy = { close: 'Fechar menu', open: 'Menu' };
+
+export function attentionText(count: number): string {
+  return countedText(count, 'aviso novo', 'avisos novos');
+}
 
 export function activeFiltersText(filterCount: number): string {
   if (filterCount === 0) {
