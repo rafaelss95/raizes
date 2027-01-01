@@ -38,6 +38,15 @@ export function startJourney(): void {
   registerWindow(WindowName.JOURNEY, { close: () => closeJourney(windowElement), open });
   listenToCanvas(windowElement);
   listenToButtons(windowElement);
+  document.addEventListener('visibilitychange', () => restartResting(windowElement));
+}
+
+function clearNarration(elements: JourneyElements): void {
+  const { sentence, skip, title, viewer } = elements;
+  clearAnimatedText(title);
+  clearAnimatedText(sentence);
+  viewer.classList.remove('arrived');
+  skip.textContent = journeyTexts.skip;
 }
 
 function closeJourney({ elements, film, focusBefore }: JourneyWindow): void {
@@ -105,20 +114,24 @@ function listenToCanvas({ elements, film }: JourneyWindow): void {
 
 function openJourney(windowElement: JourneyWindow): void {
   const { elements, film } = windowElement;
-  const { places, sentence, skip, title, viewer } = elements;
+  const { places, viewer } = elements;
   const scene = buildJourney(viewState.rootId);
   Object.assign(windowElement, { focusBefore: focusedElement() });
-  clearAnimatedText(title);
-  clearAnimatedText(sentence);
+  clearNarration(elements);
   places.innerHTML = placeButtonsHtml(scene);
   places.scrollLeft = 0;
-  viewer.classList.remove('arrived');
-  skip.textContent = journeyTexts.skip;
   viewer.hidden = false;
   openedWindow(WindowName.JOURNEY);
   viewer.focus({ preventScroll: true });
   film.open(scene);
   fadeIn(viewer, 420);
+}
+
+function restartResting({ elements, film }: JourneyWindow): void {
+  if (film.isResting) {
+    film.skip();
+    clearNarration(elements);
+  }
 }
 
 function togglePlace(film: JourneyFilm, button: HTMLElement, placeId: string): void {

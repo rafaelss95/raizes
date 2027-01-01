@@ -359,7 +359,7 @@ The menu has few items, in groups of more than one, and a window that only compl
 
 - The kinship of two people opens from the people window, takes its place, and goes back to the same list.
 - The timeline opens over the dates window, and closing it returns there.
-- The journey opens from the map, because both tell where the family lived.
+- The journey opens from the map, because both tell where the family lived. It starts over each time it opens, and when the visitor leaves the page at its end with no place chosen. With less motion it opens at the end, and `Ver de novo` shows each stop as a still picture.
 - The list of sent suggestions has the button that starts a new one.
 
 Each of them keeps its own address, so an old link still opens it.
