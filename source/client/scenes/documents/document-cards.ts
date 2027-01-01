@@ -71,7 +71,7 @@ export function thumbnailHtml(familyDocument: FamilyDocument, height: number): s
   if (isLockedDocument(familyDocument)) {
     return lockedThumbnailHtml();
   }
-  return `<span class="document-thumbnail" data-picture="${PictureState.LOADING}"><svg aria-hidden="true" class="thumbnail-leaf" viewBox="0 -6 16 12"><use class="picture-shape" href="#leaf-shape"/></svg><svg aria-hidden="true" class="missing-picture" viewBox="0 0 24 24"><use class="picture-shape" href="#missing-picture-shape"/></svg><img src="${familyDocument.thumbnail}" alt="" width="96" height="${String(height)}" loading="lazy">${reservedSealHtml(familyDocument)}</span>`;
+  return `<span class="document-thumbnail" data-picture="${PictureState.LOADING}"><svg aria-hidden="true" class="thumbnail-leaf" viewBox="0 -6 16 12"><use class="picture-shape" href="#leaf-shape"/></svg><svg aria-hidden="true" class="missing-picture" viewBox="0 0 24 24"><use class="picture-shape" href="#missing-picture-shape"/></svg><img class="thumbnail-picture" src="${familyDocument.thumbnail}" alt="" width="96" height="${String(height)}" loading="lazy">${reservedSealHtml(familyDocument)}</span>`;
 }
 
 export function personDocumentHtml(familyDocument: FamilyDocument): string {
@@ -81,7 +81,7 @@ export function personDocumentHtml(familyDocument: FamilyDocument): string {
 function cardHtml(familyDocument: FamilyDocument, { height, note }: CardLook): string {
   const { id, title, year } = familyDocument;
   const picture = thumbnailHtml(familyDocument, height);
-  const text = `<span><b>${escapedHtml(title)}${clueBadgeHtml(familyDocument)}</b><small>${escapedHtml(isLockedDocument(familyDocument) ? reservedDocumentText(year) : note)}</small></span>`;
+  const text = `<span><b class="document-name">${escapedHtml(title)}${clueBadgeHtml(familyDocument)}</b><small class="document-note">${escapedHtml(isLockedDocument(familyDocument) ? reservedDocumentText(year) : note)}</small></span>`;
   return `<button class="document-card" type="button" data-document="${id}">${picture}${text}</button>`;
 }
 

@@ -24,7 +24,7 @@ const defaults: AddressState = {
   confirmations: usualLevels,
   hasDetails: false,
   legendFilter: null,
-  mapEra: MapEra.ALL,
+  mapEras: null,
   mapSheet: null,
   personId: null,
   reach: Reach.DIRECT,
@@ -77,7 +77,7 @@ test.each<ChangedAddress>([
 });
 
 test.each<ChangedAddress>([
-  { changes: { mapEra: MapEra.OLDEST }, search: '?view=map&era=until-1800' },
+  { changes: { mapEras: [MapEra.OLDEST] }, search: '?view=map&era=until-1800' },
   {
     changes: { mapSheet: { id: 'harbor', kind: MapSheetKind.PLACE } },
     search: '?view=map&place=harbor',
@@ -111,7 +111,7 @@ test('keeps every value in a round trip', () => {
     confirmations: [LinkLevel.DOCUMENT],
     hasDetails: true,
     legendFilter: 'deceased',
-    mapEra: MapEra.ALL,
+    mapEras: null,
     mapSheet: null,
     personId: 'grandmother',
     reach: Reach.COMPLETE,

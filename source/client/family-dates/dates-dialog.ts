@@ -17,10 +17,11 @@ import { isHidden } from '#source/client/controls/elements';
 import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
 import { brazilianDay } from '#source/client/family-dates/brazilian-day';
 import { dateDetailsHtml } from '#source/client/family-dates/date-details';
-import { dateFiltersHtml, datesHtml } from '#source/client/family-dates/dates-html';
+import { dateKindFilter } from '#source/client/family-dates/date-kind-filter';
+import { dateGroupsHtml, datesHtml } from '#source/client/family-dates/dates-html';
 import {
   chosenGroup,
-  chosenKind,
+  chosenKinds,
   DateGroup,
   everyDate,
   todayCount,
@@ -28,7 +29,6 @@ import {
 import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { dropLeaves } from '#source/client/motion/falling-leaves';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
-import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { todayCountText } from '#source/client/texts/birthdays-texts';
 
 const LAST_ENTRANCE_IN_MILLISECONDS = 520;
@@ -36,6 +36,12 @@ const LEAF_COUNT = 42;
 const PART_LENGTH = 2;
 const STEP_IN_MILLISECONDS = 45;
 const shown: ShownDates = { filter: everyDate };
+const kindPanel = dateKindFilter(
+  () => shown.filter.kinds,
+  (kinds) => {
+    showDates(chosenKinds(kinds));
+  },
+);
 
 export function startDates(): void {
   const dialog = datesDialog();
@@ -54,7 +60,7 @@ export function startDates(): void {
       sendDate(event.target);
     }
   });
-  datesFilters().addEventListener('click', onFilterClick);
+  datesGroups().addEventListener('click', onGroupClick);
   elementOf('dates-calendar', HTMLElement).addEventListener('click', () => {
     pageAction('openCalendar')();
   });
@@ -91,24 +97,20 @@ function datesDialog(): HTMLElement {
   return elementOf('dates-modal', HTMLElement);
 }
 
-function datesFilters(): HTMLElement {
-  return elementOf('dates-filters', HTMLElement);
+function datesGroups(): HTMLElement {
+  return elementOf('dates-groups', HTMLElement);
 }
 
 function datesList(): HTMLElement {
   return elementOf('dates-body', HTMLElement);
 }
 
-function onFilterClick({ target }: Event): void {
+function onGroupClick({ target }: Event): void {
   const button = target instanceof Element ? target.closest('button') : null;
   const group = Object.values(DateGroup).find((each) => each === button?.dataset.dateGroup);
-  const kind = Object.values(FactKind).find((each) => each === button?.dataset.dateKind);
   if (group != null) {
     showDates(chosenGroup(group));
-    datesFilters().querySelector<HTMLElement>(`[data-date-group="${group}"]`)?.focus();
-  } else if (kind != null) {
-    showDates(chosenKind(shown.filter, kind));
-    datesFilters().querySelector<HTMLElement>(`[data-date-kind="${kind}"]`)?.focus();
+    datesGroups().querySelector<HTMLElement>(`[data-date-group="${group}"]`)?.focus();
   }
 }
 
@@ -134,6 +136,8 @@ function openDates(): void {
   const list = datesList();
   dialog.hidden = false;
   openedWindow(WindowName.DATES);
+  shown.filter = everyDate;
+  kindPanel.draw();
   showDates(everyDate);
   if (isMotionReduced()) {
     return;
@@ -172,7 +176,9 @@ function openFromDetails({ document: documentId, goToPerson }: DOMStringMap): vo
 function showDates(filter: DateFilter): void {
   const now = brazilianDay(new Date());
   shown.filter = filter;
-  datesFilters().innerHTML = dateFiltersHtml(now, filter);
+  datesGroups().innerHTML = dateGroupsHtml(filter.group);
+  elementOf('dates-kinds', HTMLElement).hidden = [DateGroup.BIRTHDAYS].includes(filter.group);
+  kindPanel.sync();
   datesList().innerHTML = datesHtml(now, filter);
   datesList().scrollTop = 0;
 }

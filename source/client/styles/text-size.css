@@ -30,13 +30,6 @@
   }
 }
 
-:not([data-text-size='normal']):root .map-choice {
-  @media (--phone) {
-    font-size: min(var(--font-size-12-5), 3.6vw);
-    padding: 0;
-  }
-}
-
 :not([data-text-size='normal']):root .multiselect-button,
 :not([data-text-size='normal']):root .select-button {
   height: auto;

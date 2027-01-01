@@ -13,7 +13,7 @@ const ACCEPTED_LEAD_IN_MILLISECONDS = 60_000;
 const ALL_FLAG = 'all';
 const DATE_LENGTH = 40;
 const ID_PATTERN = /^[\w-]{1,60}$/u;
-const MAXIMUM_ID_COUNT = 3000;
+const MAXIMUM_ID_COUNT = 10_000;
 const READ_FLAG = 'read';
 const UNREAD_FLAG = 'unread';
 

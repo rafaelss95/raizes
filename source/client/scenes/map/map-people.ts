@@ -11,7 +11,6 @@ import { placeOf } from '#source/client/scenes/journey/map-geometry';
 
 const collator = new Intl.Collator('pt-BR');
 export const eraYears = {
-  [MapEra.ALL]: [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY],
   [MapEra.EARLY_CENTURY]: [1901, 1950],
   [MapEra.NINETEENTH_CENTURY]: [1801, 1900],
   [MapEra.OLDEST]: [Number.NEGATIVE_INFINITY, 1800],
@@ -107,8 +106,14 @@ export function travelStops(personId: string): ReadonlyArray<TravelStop> {
 }
 
 function isInEra(year: number | null): boolean {
-  const [first, last] = eraYears[viewState.mapEra];
-  return year == null ? first === -last : year >= first && year <= last;
+  const { mapEras } = viewState;
+  if (mapEras == null || year == null) {
+    return mapEras == null;
+  }
+  return mapEras.some((era) => {
+    const [first, last] = eraYears[era];
+    return year >= first && year <= last;
+  });
 }
 
 function placesOf(

@@ -5,7 +5,8 @@ import {
   everyLevel,
   hasEveryLevel,
 } from '#source/client/controls/confirmation-filter';
-import { Multiselect } from '#source/client/controls/multiselect';
+import { changeFilter } from '#source/client/controls/filter-changes';
+import { Multiselect, startMultiselects } from '#source/client/controls/multiselect';
 import { allBranchIds } from '#source/client/family/branches';
 import { family } from '#source/client/family/family-store';
 import { confirmationsText, controlsCopy } from '#source/client/texts/controls-texts';
@@ -15,7 +16,9 @@ const selects = [
   new Multiselect('branches', {
     all: allBranchIds,
     choose: (branches): void => {
-      viewState.branches = branches;
+      changeFilter(() => {
+        viewState.branches = branches;
+      });
     },
     chosen: (): ReadonlyArray<string> => viewState.branches,
     text: (): string => chosenBranchesText(family().branches, viewState.branches),
@@ -23,7 +26,9 @@ const selects = [
   new Multiselect('confirmation', {
     all: (): ReadonlyArray<string> => everyLevel,
     choose: (levels): void => {
-      viewState.confirmations = confirmationsIn(levels.join(VALUE_SEPARATOR));
+      changeFilter(() => {
+        viewState.confirmations = confirmationsIn(levels.join(VALUE_SEPARATOR));
+      });
     },
     chosen: (): ReadonlyArray<string> => viewState.confirmations,
     text: (): string =>
@@ -42,13 +47,8 @@ export function chosenBranchesText(
   return listedText(names.toSorted());
 }
 
-export function closeFilterSelects(): void {
-  for (const select of selects) {
-    select.close();
-  }
-}
-
 export function startFilterSelects(): void {
+  startMultiselects();
   for (const select of selects) {
     select.start();
   }

@@ -11,7 +11,7 @@ test.each<DrawnView>([
   { look: { inside: 'world', part: 'card' }, view: ViewId.LINES },
   { look: { inside: 'world', role: 'button' }, view: ViewId.FAN },
   { look: { inside: 'reading-pane', part: 'portrait' }, view: ViewId.FAMILY },
-  { look: { data: { choice: 'all' }, inside: 'map-eras' }, view: ViewId.MAP },
+  { look: { data: { option: 'until-1800' }, inside: 'map-eras-list' }, view: ViewId.MAP },
   { look: { data: { level: anyValue }, inside: 'reading-pane' }, view: ViewId.GENERATIONS },
 ])('draws the view $view and writes it in the address', ({ look, view }) => {
   const { history } = openWholePage();

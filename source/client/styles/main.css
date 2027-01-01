@@ -47,6 +47,7 @@
 @import '#source/client/styles/locked-documents.css';
 @import '#source/client/styles/menu.css';
 @import '#source/client/styles/minimap.css';
+@import '#source/client/styles/newcomers.css';
 @import '#source/client/styles/notices.css';
 @import '#source/client/styles/notifications.css';
 @import '#source/client/styles/opening-strokes.css';
@@ -88,4 +89,5 @@
 @import '#source/client/styles/viewport.css';
 @import '#source/client/styles/views.css';
 @import '#source/client/styles/week-summary.css';
+@import '#source/client/styles/window-focus.css';
 @import '#source/client/styles/window-opener.css';

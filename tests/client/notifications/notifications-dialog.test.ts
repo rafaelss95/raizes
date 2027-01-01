@@ -41,8 +41,10 @@ const ALERT_COUNT = 3;
 const CREATED_AT = '2026-03-01T12:00:00Z';
 const REFRESH_TIME = 900_000;
 const HOUR_IN_MILLISECONDS = 3_600_000;
+const KNOWN_MARK = 'known-child';
 const NEWS_COUNT = 45;
 const PAGE_LENGTH = 30;
+const SECOND_IN_MILLISECONDS = 1000;
 const clock = { time: Date.parse('2026-03-05T00:00:00Z') };
 const actions = {
   openPerson: vi.fn<(id: string) => void>(),
@@ -265,10 +267,12 @@ test('sends each mark at once, and the last choice stays whatever answer comes f
 
 test('counts the moment of a choice by the clock of the server', async () => {
   await start();
-  const serverTime = Date.now();
+  const serverTime = Date.now() + SECOND_IN_MILLISECONDS;
   clock.time += HOUR_IN_MILLISECONDS;
   vi.stubGlobal('fetch', () =>
-    Promise.resolve(Response.json({ now: new Date(serverTime).toISOString(), ok: true })),
+    Promise.resolve(
+      Response.json({ now: new Date(serverTime).toISOString(), ok: true, readIds: [KNOWN_MARK] }),
+    ),
   );
   vi.setSystemTime(clock.time);
   open();
@@ -351,7 +355,9 @@ test('asks for news again with time and when the page comes back', async () => {
   await start({ news: [] });
   open();
   expect(controlOf('notifications-body').textContent).toContain(notificationsTexts.empty);
-  const request = vi.fn<typeof fetch>(() => Promise.resolve(Response.json({ ok: true })));
+  const request = vi.fn<typeof fetch>(() =>
+    Promise.resolve(Response.json({ ok: true, readIds: [KNOWN_MARK] })),
+  );
   vi.stubGlobal('fetch', request);
   pageRoot().fire('visibilitychange');
   expect(request).not.toHaveBeenCalled();

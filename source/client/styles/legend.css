@@ -88,6 +88,7 @@
 
 .legend-couple {
   height: 0.6875rem;
+  overflow: visible;
   stroke: var(--union-ink);
 }
 
@@ -283,6 +284,10 @@
 
 .legend-symbols {
   --legend-sign-column: 2.75rem;
+}
+
+.legend-symbols .legend-sign {
+  justify-content: center;
 }
 
 .proof-dot-document {

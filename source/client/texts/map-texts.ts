@@ -31,17 +31,18 @@ export const stateNames: ReadonlyMap<string, string> = new Map([
   ['TO', 'Tocantins'],
 ]);
 export const mapCopy = {
-  allBranches: 'Todos os ramos',
   andMore: (name: string, count: number): string => `${name} e mais ${count}`,
   areaWithoutCity: (name: string): string => `${name}, sem cidade`,
+  branches: 'Ramos',
   emptyOffMap: 'Todos têm algum lugar conhecido.',
   emptyPlace: 'Ninguém aqui com estes filtros.',
   era: ([first, last]: YearRange): string => {
-    if (Number.isFinite(first)) {
-      return Number.isFinite(last) ? `${first} a ${last}` : `${first} em diante`;
+    if (!Number.isFinite(first)) {
+      return `Até ${last}`;
     }
-    return Number.isFinite(last) ? `Até ${last}` : 'Todas as épocas';
+    return Number.isFinite(last) ? `${first} a ${last}` : `${first} em diante`;
   },
+  eras: 'Época',
   everything: 'Tudo',
   familyTold: 'segundo a família',
   joined,

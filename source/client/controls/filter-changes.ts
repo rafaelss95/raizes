@@ -1,6 +1,6 @@
 import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
-import { MapEra, Reach, viewState } from '#source/client/app/view-state';
+import { Reach, viewState } from '#source/client/app/view-state';
 import { usualLevels } from '#source/client/controls/confirmation-filter';
 import { releaseView } from '#source/client/controls/drawer-space';
 import { updateFiltersBadge } from '#source/client/controls/filters-badge';
@@ -29,7 +29,7 @@ export function resetFilters(): void {
     viewState.branches = allBranchIds();
     viewState.confirmations = usualLevels;
     viewState.legendFilter = null;
-    viewState.mapEra = MapEra.ALL;
+    viewState.mapEras = null;
     viewState.reach = Reach.DIRECT;
   });
   syncLegendButtons();

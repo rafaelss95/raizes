@@ -86,7 +86,7 @@ function pixels(length: number): string {
 
 function placePopup(popup: HTMLElement, button: HTMLElement): void {
   const bounds = button.getBoundingClientRect();
-  const isSearchable = popup.querySelector('.select-search') != null;
+  const isSearchable = popup.querySelector('.select-search, .multiselect-only') != null;
   const width = pixels(floatingWidth(bounds.width, innerWidth, isSearchable));
   setProperties(popup, {
     bottom: 'auto',

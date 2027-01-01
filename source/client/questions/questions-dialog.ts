@@ -1,13 +1,12 @@
 import '#source/client/styles/journal.css';
 import type { Find } from '#source/client/questions/finds-client';
-import type { QuestionSection } from '#source/client/questions/question-section';
+import type { QuestionKinds } from '#source/client/questions/kind-filter';
 import type { Question } from '#source/client/questions/questions';
 import { loadRole } from '#source/client/access/access-client';
 import { canEditPeople } from '#source/client/access/edit-right';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { enhanceSelect } from '#source/client/controls/select-menu';
 import { isSheetOpen, listenToSheet, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { isGuest } from '#source/client/family/family-store';
 import { inquiryHtml } from '#source/client/journal/inquiry-markup';
@@ -24,10 +23,10 @@ import { elementOf } from '#source/client/page/dom';
 import { copyPrompt } from '#source/client/questions/copy-prompt';
 import { chooseFiles, openFindForm, sendFindForm } from '#source/client/questions/find-form';
 import { loadFinds } from '#source/client/questions/finds-client';
+import { KIND_FILTER_HTML, kindFilter, kindsFrom } from '#source/client/questions/kind-filter';
 import { questions, questionFor } from '#source/client/questions/questions';
 import {
   backButtonHtml,
-  kindSelectHtml,
   listTitleHtml,
   questionsMessageHtml,
   questionActionsHtml,
@@ -56,15 +55,24 @@ const screen: QuestionsScreen = {
   failure: null,
   finds: [],
   isFromRequest: false,
-  kind: null,
+  kinds: null,
   openId: '',
   role: ReviewRole.UNKNOWN,
   tab: QuestionTab.OPEN,
 };
+const kindPanel = kindFilter(
+  () => screen.kinds,
+  (kinds) => {
+    screen.kinds = kinds;
+    showSheet(sheet, questionsAddress(screen.tab, kinds));
+    kindPanel.sync();
+    showListBody();
+  },
+);
 
 function openQuestions(value = ''): void {
   screen.tab = (isGuest() ? null : questionTabFrom(value)) ?? QuestionTab.OPEN;
-  screen.kind = kindFrom(value);
+  screen.kinds = kindsFrom(value);
   screen.isFromRequest = false;
   showAddressed(value);
   if (!isGuest()) {
@@ -86,11 +94,7 @@ export function startQuestions(): void {
     }
   });
   dialog.addEventListener('change', ({ target }) => {
-    if (target instanceof HTMLSelectElement) {
-      screen.kind = kindFrom(target.value);
-      showSheet(sheet, screen.kind ?? '');
-      showListBody();
-    } else if (target instanceof HTMLInputElement && target.files != null) {
+    if (target instanceof HTMLInputElement && target.files != null) {
       chooseFiles([...target.files]);
     }
   });
@@ -119,23 +123,8 @@ function headElement(): HTMLElement {
   return elementOf('questions-head', HTMLElement);
 }
 
-function kindFrom(value: string): QuestionSection | null {
-  const listed = questions().map(({ section }) => [section, section] as const);
-  return new Map<string, QuestionSection>(listed).get(value) ?? null;
-}
-
-function kindsHtml(): string | null {
-  switch (screen.tab) {
-    case QuestionTab.INQUIRIES:
-    case QuestionTab.JOURNAL:
-      return null;
-    case QuestionTab.OPEN:
-      return kindSelectHtml(questions(), screen.kind);
-  }
-}
-
 function listBodyHtml(): string {
-  const { failure, finds, kind, tab } = screen;
+  const { failure, finds, kinds, tab } = screen;
   switch (tab) {
     case QuestionTab.INQUIRIES:
     case QuestionTab.JOURNAL:
@@ -146,7 +135,7 @@ function listBodyHtml(): string {
         tab,
       });
     case QuestionTab.OPEN:
-      return questionListHtml(questions(), kind);
+      return questionListHtml(questions(), kinds);
   }
 }
 
@@ -317,9 +306,9 @@ function showInquiry(id: string): void {
 }
 
 function showList(): void {
-  const { kind, tab } = screen;
+  const { kinds, tab } = screen;
   screen.openId = '';
-  showSheet(sheet, questionsAddress(tab, kind));
+  showSheet(sheet, questionsAddress(tab, kinds));
   headElement().innerHTML = listTitleHtml();
   showTabs();
   showListBody();
@@ -378,10 +367,14 @@ function showTabs(): void {
         [QuestionTab.JOURNAL]: '',
         [QuestionTab.OPEN]: String(questions().length),
       });
-  tabsElement().innerHTML = `${tabs}${kindsHtml() ?? ''}`;
-  const select = tabsElement().querySelector('select');
-  if (select != null) {
-    enhanceSelect(select, false);
+  tabsElement().innerHTML = tabs;
+  switch (tab) {
+    case QuestionTab.INQUIRIES:
+    case QuestionTab.JOURNAL:
+      break;
+    case QuestionTab.OPEN:
+      tabsElement().insertAdjacentHTML('beforeend', KIND_FILTER_HTML);
+      kindPanel.draw();
   }
 }
 
@@ -393,7 +386,7 @@ type QuestionsScreen = {
   failure: string | null;
   finds: ReadonlyArray<Find>;
   isFromRequest: boolean;
-  kind: QuestionSection | null;
+  kinds: QuestionKinds;
   openId: string;
   role: ReviewRole;
   tab: QuestionTab;

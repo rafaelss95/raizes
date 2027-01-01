@@ -11,9 +11,9 @@ export function updateFiltersBadge(): void {
     branchCount: family().branches.length,
     chosenBranchCount: viewState.branches.length,
     hasConfirmation: hasConfirmationFilter(),
+    hasEraFilter: viewState.mapEras != null,
     hasLegendFilter: viewState.legendFilter != null,
     isFanFamilyChosen: pageAction('isFanFamilyChosen')(),
-    mapEra: viewState.mapEra,
     reach: viewState.reach,
     view: viewState.view,
   });

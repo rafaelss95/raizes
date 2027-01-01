@@ -11,6 +11,7 @@ import {
   confirmationsIn,
   hasConfirmationFilter,
 } from '#source/client/controls/confirmation-filter';
+import { choicesIn } from '#source/client/controls/filter-choices';
 import { allBranchIds } from '#source/client/family/branches';
 import { family, isKnownPerson } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
@@ -34,7 +35,7 @@ const TREE_3D_KEY = 'tree-3d';
 const legendFilters = new Set(['deceased', 'family', 'green', INDEXED_FILTER]);
 
 export function addressOf(state: AddressState): string {
-  const { branches, confirmations, hasDetails, legendFilter, mapEra } = state;
+  const { branches, confirmations, hasDetails, legendFilter, mapEras } = state;
   const { mapSheet, personId, reach, rootId, view, windows } = state;
   const isMap = view === ViewId.MAP;
   const isEveryBranch = branches.length === allBranchIds().length;
@@ -48,7 +49,7 @@ export function addressOf(state: AddressState): string {
     [AddressKey.BRANCHES, isEveryBranch ? null : branches.join(VALUE_SEPARATOR)],
     [AddressKey.CONFIRMATION, confirmationValue(confirmations)],
     [AddressKey.LEGEND, legendFilter],
-    [AddressKey.ERA, isMap && mapEra !== MapEra.ALL ? mapEra : null],
+    [AddressKey.ERA, isMap && mapEras != null ? mapEras.join(VALUE_SEPARATOR) : null],
     ...addressedSheet,
   ] as const;
   const parameters = [entries, [...windows]]
@@ -64,7 +65,7 @@ export function addressState(search: string): AddressState {
   const rootId = parameters.get(AddressKey.START);
   const personId = parameters.get(AddressKey.PERSON) ?? parameters.get(TREE_3D_KEY);
   const reach = parameters.get(AddressKey.REACH);
-  const era = parameters.get(AddressKey.ERA);
+  const eras = (parameters.get(AddressKey.ERA) ?? '').split(VALUE_SEPARATOR);
   const view = viewIn(parameters);
   const isMap = view === ViewId.MAP;
   return {
@@ -72,7 +73,7 @@ export function addressState(search: string): AddressState {
     confirmations: confirmationsIn(parameters.get(AddressKey.CONFIRMATION)),
     hasDetails: parameters.has(AddressKey.DETAILS),
     legendFilter: legendIn(parameters.get(AddressKey.LEGEND)),
-    mapEra: Object.values(MapEra).find((option) => isMap && option === era) ?? MapEra.ALL,
+    mapEras: isMap ? choicesIn(eras, Object.values(MapEra)) : null,
     mapSheet: isMap ? mapSheetIn(parameters) : null,
     personId: isKnownPerson(personId) ? personId : null,
     reach: Object.values(Reach).find((option) => option === reach) ?? DEFAULT_REACH,
@@ -174,7 +175,7 @@ export type AddressState = {
   confirmations: ReadonlyArray<LinkLevel>;
   hasDetails: boolean;
   legendFilter: string | null;
-  mapEra: MapEra;
+  mapEras: ReadonlyArray<MapEra> | null;
   mapSheet: MapSheet | null;
   personId: string | null;
   reach: Reach;

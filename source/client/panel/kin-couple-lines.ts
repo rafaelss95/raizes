@@ -1,4 +1,5 @@
 import type { CommonAncestry } from '#source/client/family/kin-couples';
+import type { KinState } from '#source/client/texts/kin-couple-texts';
 import { bloodRelation } from '#source/client/family/blood-kinship';
 import { personOf } from '#source/client/family/family-store';
 import { commonAncestry, isWeakAncestry } from '#source/client/family/kin-couples';
@@ -17,7 +18,10 @@ export function kinCoupleLines(id: string): ReadonlyArray<string> {
     if (ancestry == null) {
       return [];
     }
-    const words = coupleWords(id, partnerId, ancestry);
+    const words = kinCoupleTexts.sentence({
+      ...kinState(id, partnerId, ancestry),
+      names: listedText([id, partnerId].map((each) => firstName(each))),
+    });
     return [
       detailLineHtml(
         kinCoupleTexts.label,
@@ -27,24 +31,14 @@ export function kinCoupleLines(id: string): ReadonlyArray<string> {
   });
 }
 
-export function kinCoupleSentence(id: string, partnerId: string): string | null {
-  const ancestry = coupleIds(id).includes(partnerId) ? commonAncestry(id, partnerId) : null;
-  if (ancestry == null) {
-    return null;
-  }
-  const ancestors = listedText(ancestry.ancestorIds.map((each) => personOf(each).name));
-  return `${coupleWords(id, partnerId, ancestry)} ${ancestors}`;
-}
-
-function coupleWords(id: string, partnerId: string, ancestry: CommonAncestry): string {
+export function kinState(id: string, partnerId: string, ancestry: CommonAncestry): KinState {
   const ids = [id, partnerId];
-  return kinCoupleTexts.sentence({
+  return {
     descent: descentText(id, partnerId, ancestry),
     isPast: ids.some((each) => personOf(each).isDeceased === true),
     isProbable: isWeakAncestry(ids, ancestry),
     kinship: kinshipText(id, partnerId, ancestry),
-    names: listedText(ids.map((each) => firstName(each))),
-  });
+  };
 }
 
 function descentText(

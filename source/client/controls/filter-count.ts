@@ -1,4 +1,4 @@
-import { MapEra, Reach, ViewId } from '#source/client/app/view-state';
+import { Reach, ViewId } from '#source/client/app/view-state';
 
 export function activeFilterCount(filters: ActiveFilters): number {
   const isReachUsed = filters.view === ViewId.CANOPY || filters.view === ViewId.LINES;
@@ -9,7 +9,7 @@ export function activeFilterCount(filters: ActiveFilters): number {
     hasSeveralPeople && filters.hasConfirmation,
     filters.hasLegendFilter,
     filters.isFanFamilyChosen,
-    filters.view === ViewId.MAP && filters.mapEra !== MapEra.ALL,
+    filters.view === ViewId.MAP && filters.hasEraFilter,
   ];
   return activeFilters.filter(Boolean).length;
 }
@@ -18,9 +18,9 @@ export type ActiveFilters = {
   branchCount: number;
   chosenBranchCount: number;
   hasConfirmation: boolean;
+  hasEraFilter: boolean;
   hasLegendFilter: boolean;
   isFanFamilyChosen: boolean;
-  mapEra: MapEra;
   reach: Reach;
   view: ViewId;
 };

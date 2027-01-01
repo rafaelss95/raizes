@@ -273,7 +273,7 @@
         type="search"
       />
       <span hidden id="people-search-label">{page.peopleSearch}</span>
-      <div class="people-filters" data-element="people-filters"></div>
+      <div class="filter-panel" data-element="people-filters"></div>
       <div class="people-count">
         <p aria-live="polite" class="people-total" data-element="people-count"></p>
         <button
@@ -616,7 +616,10 @@
         </svg>
       </button>
     </div>
-    <div class="date-filters" data-element="dates-filters"></div>
+    <div class="date-filters">
+      <div data-element="dates-groups"></div>
+      <div class="filter-panel" data-element="dates-kinds"></div>
+    </div>
     <div class="dates-body dialog-body" data-element="dates-body"></div>
     <div class="dates-foot sheet-foot" data-family-only>
       <button class="button" data-element="dates-calendar" type="button">

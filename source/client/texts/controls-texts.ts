@@ -4,10 +4,14 @@ import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { listedText } from '#source/client/texts/joined-text';
 
 const MAXIMUM_BADGE_COUNT = 99;
+const MAXIMUM_NAMED_CHOICE_COUNT = 2;
 export const controlsCopy = {
   allBranches: 'Todos',
   filters: 'Filtros',
   nobodyFound: 'Nenhuma pessoa encontrada.',
+  nothingFound: 'Nada encontrado.',
+  onlyThis: 'Só este',
+  optionSearch: 'Buscar na lista',
   personSearch: 'Buscar pessoa',
   personSearchInList: 'Buscar pessoa na lista',
   searchShortcut: (isApple: boolean): string => (isApple ? '⌘ K' : 'Ctrl K'),
@@ -39,6 +43,18 @@ export function activeFiltersText(filterCount: number): string {
   return `Filtros, ${String(filterCount)} ${filters}`;
 }
 
+export function chosenText(
+  options: ReadonlyArray<ChoiceText>,
+  chosen: ReadonlyArray<string> | null,
+): string {
+  if (chosen == null) {
+    return controlsCopy.allBranches;
+  }
+  return chosen.length <= MAXIMUM_NAMED_CHOICE_COUNT
+    ? listedText(options.flatMap(({ text, value }) => (chosen.includes(value) ? [text] : [])))
+    : `${String(chosen.length)} de ${String(options.length)}`;
+}
+
 export function confirmationsText(levels: ReadonlyArray<LinkLevel>): string {
   const text = listedText(levels.map((level) => confidenceTexts.shortLevels[level].toLowerCase()));
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
@@ -57,3 +73,5 @@ export function unreadBadgeText(unreadCount: number): string {
     ? `${String(MAXIMUM_BADGE_COUNT)}+`
     : String(unreadCount);
 }
+
+type ChoiceText = { text: string; value: string };

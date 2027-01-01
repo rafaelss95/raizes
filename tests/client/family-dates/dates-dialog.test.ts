@@ -13,11 +13,13 @@ import {
   todayCountText,
   todayTitleText,
 } from '#source/client/texts/birthdays-texts';
+import { kindNames } from '#source/client/texts/dates-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
   controlLike,
   controlOf,
   controlsLike,
+  press,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
 import { closingPresses } from '#tests/client/controls/fakes/dialog-presses';
@@ -37,10 +39,8 @@ function openDates(look: WholePageLook = {}): void {
 }
 
 function pressedFilters(): ReadonlyArray<string | undefined> {
-  return controlsLike({ inside: 'dates-filters', role: 'button' }).flatMap((button) =>
-    button.getAttribute('aria-pressed') === 'true'
-      ? [button.dataset.dateGroup ?? button.dataset.dateKind]
-      : [],
+  return controlsLike({ inside: 'dates-groups', role: 'button' }).flatMap((button) =>
+    button.getAttribute('aria-pressed') === 'true' ? [button.dataset.dateGroup] : [],
   );
 }
 
@@ -122,11 +122,11 @@ test('filters the dates and keeps the pressed filter', () => {
   openDates({
     family: familyWithPerson('grandfather', { baptism: '04/03/1931', isDeceased: true }),
   });
-  controlOf('dates-filters').fire('click');
-  controlLike({ data: { dateKind: 'baptism' } }).fire('click');
-  expect(pressedFilters()).toStrictEqual([DateGroup.ANCESTORS, FactKind.BAPTISM]);
-  controlLike({ data: { dateKind: 'baptism' } }).fire('click');
+  controlOf('dates-groups').fire('click');
+  press({ data: { element: 'date-kind-button' } });
+  press({ inside: { data: { option: FactKind.BAPTISM } }, part: 'only' });
   expect(pressedFilters()).toStrictEqual([DateGroup.ANCESTORS]);
+  expect(controlOf('date-kind-text').textContent).toBe(kindNames[FactKind.BAPTISM]);
   controlLike({ data: { dateGroup: DateGroup.BIRTHDAYS } }).fire('click');
   expect(pressedFilters()).toStrictEqual([DateGroup.BIRTHDAYS]);
   expect(controlsLike({ inside: 'dates-body', part: 'memory' })).toHaveLength(1);

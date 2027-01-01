@@ -21,44 +21,28 @@ import {
   datesOf,
   DateTrust,
   isOfToday,
-  knownKinds,
   memoryKey,
 } from '#source/client/family-dates/family-dates';
 import { monogramHtml } from '#source/client/family/monogram';
 import { escapedHtml } from '#source/client/page/dom';
-import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { todayTitleText } from '#source/client/texts/birthdays-texts';
 import {
   absenceText,
   datesCopy,
   groupNames,
-  kindNames,
   memoryLeadText,
   upcomingDayText,
 } from '#source/client/texts/dates-texts';
 
 const LINE_BREAK = '\n';
 const groupOrder = [DateGroup.ALL, DateGroup.BIRTHDAYS, DateGroup.ANCESTORS];
-const kindOrder = [FactKind.BIRTH, FactKind.MARRIAGE, FactKind.BAPTISM, FactKind.DEATH];
 
-export function dateFiltersHtml(now: Date, { group, kind }: DateFilter): string {
-  const known = knownKinds(now);
+export function dateGroupsHtml(chosen: DateGroup): string {
   const groups = groupOrder.map(
-    (each) =>
-      `<button class="suggestion-tab" type="button" data-date-group="${each}" aria-pressed="${each === group}">${groupNames[each]}</button>`,
+    (group) =>
+      `<button class="suggestion-tab" type="button" data-date-group="${group}" aria-pressed="${group === chosen}">${groupNames[group]}</button>`,
   );
-  const kinds = kindOrder.flatMap((each) =>
-    known.has(each)
-      ? [
-          `<button class="date-kind" type="button" data-date-kind="${each}" aria-pressed="${each === kind}">${kindNames[each]}</button>`,
-        ]
-      : [],
-  );
-  const chips =
-    kinds.length === 0
-      ? ''
-      : `<div class="date-kinds" role="group" aria-label="${datesCopy.kindsLabel}">${kinds.join('')}</div>`;
-  return `<div class="suggestion-tabs" role="group" aria-label="${datesCopy.groupsLabel}">${groups.join('')}</div>${chips}`;
+  return `<div class="suggestion-tabs" role="group" aria-label="${datesCopy.groupsLabel}">${groups.join('')}</div>`;
 }
 
 export function datesHtml(now: Date, filter: DateFilter): string {
@@ -117,8 +101,8 @@ function nextHtml({ date, key, name, note, personId, timeUntil, trust }: DateRow
   });
 }
 
-function quietTodayHtml(now: Date, { group, kind }: DateFilter, next: DateRow | null): string {
-  const absence = absenceText(group, kind);
+function quietTodayHtml(now: Date, { group, kinds }: DateFilter, next: DateRow | null): string {
+  const absence = absenceText(group, kinds);
   const empty = emptyListHtml({
     drawing: EmptyDrawing.CALENDAR,
     hint: next == null ? datesCopy.noneRecorded : datesCopy.nextOne,

@@ -1,8 +1,11 @@
 import type { Branch, Family } from '#source/client/family/family-types';
+import { optionsHtml } from '#source/client/controls/multiselect-markup';
 import { FamilySide, Proof } from '#source/client/family/family-types';
+import { LinkLevel } from '#source/client/family/link-level';
 import { crossIconsIn } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { pageJson } from '#source/client/page/page-json';
+import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { Country } from '#source/client/texts/origin-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { flagPicture } from '#source/client/tree/card-flag';
@@ -50,8 +53,12 @@ function branchNames(branches: ReadonlyArray<Branch>, side: FamilySide): string 
   return escapedHtml(names.join(BRANCH_SEPARATOR));
 }
 
-function branchOptionHtml({ id, name }: Branch): string {
-  return `<div aria-selected="true" class="multiselect-option" data-option="${id}" role="option" tabindex="-1"><span>${name}</span><span aria-hidden="true" class="multiselect-check">✓</span></div>`;
+function confirmationOptionsHtml(): string {
+  const options = Object.values(LinkLevel).map((level) => ({
+    text: confidenceTexts.shortLevels[level],
+    value: level,
+  }));
+  return optionsHtml(options);
 }
 
 function pageValues(family: Family): ReadonlyMap<string, string> {
@@ -72,11 +79,15 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
     ...texts,
     ['family.access', family.isGuest === true ? AccessProfile.GUEST : AccessProfile.FAMILY],
     ['family.brandLabel', family.brandLabel],
-    ['family.branchOptions', sorted.map((branch) => branchOptionHtml(branch)).join('')],
+    [
+      'family.branchOptions',
+      optionsHtml(sorted.map(({ id, name }) => ({ text: name, value: id }))),
+    ],
     [
       'family.branchTooltips',
       branches.map(({ explanation, name }) => `<li><b>${name}:</b> ${explanation}</li>`).join(''),
     ],
+    ['family.confirmationOptions', confirmationOptionsHtml()],
     ['family.data', pageJson(family)],
     ['family.description', family.description],
     ['family.exampleFlag', flagPicture(exampleOrigin)],

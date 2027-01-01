@@ -2,7 +2,8 @@ import { pageAction } from '#source/client/app/page-actions';
 import { storeStartPerson } from '#source/client/app/start-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { usualLevels, isKeptByConfirmation } from '#source/client/controls/confirmation-filter';
-import { allBranchIds, branchesOf } from '#source/client/family/branches';
+import { isOutsideBranches, isOutsideFilters } from '#source/client/controls/person-filters';
+import { allBranchIds } from '#source/client/family/branches';
 import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
 import { isCanopyView, isReadingView, readingPane } from '#source/client/page/areas';
@@ -56,15 +57,6 @@ export function setRootPerson(id: string): void {
   pageAction('render')(true);
   pageAction('renderPanel')();
   enterView(faces);
-}
-
-function isOutsideBranches(id: string): boolean {
-  const branches = branchesOf(id);
-  return branches != null && !branches.some((branch) => viewState.branches.includes(branch));
-}
-
-function isOutsideFilters(id: string): boolean {
-  return isOutsideBranches(id) || !isKeptByConfirmation(id);
 }
 
 function isShown(id: string): boolean {

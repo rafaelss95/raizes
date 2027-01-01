@@ -61,7 +61,7 @@ function documentSetHtml({ documents, main }: DocumentsSource): string {
     const picture = thumbnailHtml(familyDocument, PAGE_HEIGHT_IN_PIXELS);
     return `<button class="document-page" type="button" data-document="${id}" aria-label="${escapedHtml(label)}">${picture}<small>${escapedHtml(titleParts(title).part ?? title)}</small></button>`;
   });
-  return `<h4>${escapedHtml(stem)}${clueBadgeHtml(main)}</h4><small class="source-note">${escapedHtml(note)}</small><div class="document-pages">${pages.join('')}</div>`;
+  return `<h4 class="source-name">${escapedHtml(stem)}${clueBadgeHtml(main)}</h4><small class="source-note">${escapedHtml(note)}</small><div class="document-pages">${pages.join('')}</div>`;
 }
 
 function linkHtml({ address, site, title }: SourceLink): string {

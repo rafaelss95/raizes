@@ -21,7 +21,7 @@ beforeEach(() => {
   Object.assign(viewState, {
     branches: ['lago', 'bosque'],
     confirmations: [],
-    mapEra: MapEra.ALL,
+    mapEras: null,
     rootId: 'child',
   });
 });
@@ -47,7 +47,7 @@ test.each([
   { era: MapEra.EARLY_CENTURY, places: ['island'] },
   { era: MapEra.RECENT, places: ['harbor', 'valley'] },
 ])('shows only the places of the era $era', ({ era, places }) => {
-  viewState.mapEra = era;
+  viewState.mapEras = [era];
   expect([...shownPlaces().keys()]).toStrictEqual(places);
 });
 
@@ -59,7 +59,7 @@ test('follows the moves between cities, and none from a place without a city', (
   ]);
   expect(travelLegs('grandmother')).toStrictEqual([]);
   expect(shownLegs()).toHaveLength(3);
-  viewState.mapEra = MapEra.EARLY_CENTURY;
+  viewState.mapEras = [MapEra.EARLY_CENTURY];
   expect(shownLegs()).toStrictEqual([]);
 });
 
@@ -91,7 +91,7 @@ test('lists who is out of the map, also by branch and by era', () => {
   expect(peopleWithoutDate()).toStrictEqual([]);
   viewState.branches = ['lago'];
   expect(peopleWithoutPlace()).not.toContain('aunt');
-  viewState.mapEra = MapEra.RECENT;
+  viewState.mapEras = [MapEra.RECENT];
   expect(peopleWithoutDate()).toStrictEqual(['child', 'grandmother']);
 });
 

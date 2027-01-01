@@ -1,5 +1,5 @@
-.document-card b,
-.source-entries h4,
+.document-name,
+.source-name,
 .who-name {
   display: block;
   font-family: var(--font-serif);

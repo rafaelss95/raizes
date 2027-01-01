@@ -43,22 +43,24 @@ test('leaves out who only holds a place in the tree', () => {
 });
 
 test('filters by branch, life and what is missing', () => {
-  expect(idsWith({ life: LifeState.DECEASED })).toStrictEqual(['grandfather']);
-  expect(idsWith({ life: LifeState.LIVING })).not.toContain('grandfather');
-  expect(idsWith({ branch: 'lago' })).toContain('grandfather');
-  expect(idsWith({ branch: 'lago' })).not.toContain('aunt');
-  expect(idsWith({ missing: MissingPart.PHOTO })).not.toContain('child');
-  expect(idsWith({ missing: MissingPart.DATE })).not.toContain('grandfather');
-  expect(idsWith({ missing: MissingPart.DATE })).toContain('aunt');
-  expect(idsWith({ missing: MissingPart.DOCUMENT })).toHaveLength(sampleFamily.people.length);
+  expect(idsWith({ lives: [LifeState.DECEASED] })).toStrictEqual(['grandfather']);
+  expect(idsWith({ lives: [LifeState.LIVING] })).not.toContain('grandfather');
+  expect(idsWith({ branches: ['lago'] })).toContain('grandfather');
+  expect(idsWith({ branches: ['lago'] })).not.toContain('aunt');
+  expect(idsWith({ missing: [MissingPart.PHOTO] })).not.toContain('child');
+  expect(idsWith({ missing: [MissingPart.DATE] })).not.toContain('grandfather');
+  expect(idsWith({ missing: [MissingPart.DATE] })).toContain('aunt');
+  expect(idsWith({ missing: [MissingPart.DOCUMENT] })).toHaveLength(sampleFamily.people.length);
 });
 
 test('filters by how the way to each one is known and by the name', () => {
   viewState.rootId = 'child';
-  expect(idsWith({ level: LinkLevel.DOCUMENT })).toStrictEqual(['child']);
-  expect(idsWith({ level: LinkLevel.FAMILY })).toHaveLength(sampleFamily.people.length - 1);
-  expect(idsWith({ level: LinkLevel.PROBABLE })).toStrictEqual([]);
+  expect(idsWith({ levels: [LinkLevel.DOCUMENT] })).toStrictEqual(['child']);
+  expect(idsWith({ levels: [LinkLevel.FAMILY] })).toHaveLength(sampleFamily.people.length - 1);
+  expect(idsWith({ levels: [LinkLevel.PROBABLE] })).toStrictEqual([]);
   expect(idsWith({}, 'eva')).toStrictEqual(['aunt']);
+  expect(idsWith({ ids: ['aunt', 'child'] })).toStrictEqual(['child', 'aunt']);
+  expect(idsWith({ kin: ['self', 'aunts-1'] })).toStrictEqual(['child', 'aunt']);
 });
 
 test('reads its own address again', () => {

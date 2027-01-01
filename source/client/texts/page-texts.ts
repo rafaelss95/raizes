@@ -1,5 +1,4 @@
 import { FEWEST_MEETING_LINES, ROOT_NUMBER } from '#source/client/family/ancestor-numbers';
-import { LinkLevel } from '#source/client/family/link-level';
 import { ancestorNumberTexts } from '#source/client/texts/ancestor-number-texts';
 import { calendarTexts } from '#source/client/texts/calendar-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
@@ -7,6 +6,7 @@ import { compareTexts } from '#source/client/texts/compare-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { adminMenuTexts, noticeTexts } from '#source/client/texts/controls-texts';
 import { filiationTexts } from '#source/client/texts/filiation-texts';
+import { newcomerTexts } from '#source/client/texts/newcomer-texts';
 import { windowTitles } from '#source/client/texts/window-titles';
 
 const { full } = cardCopy;
@@ -45,15 +45,12 @@ export const pageCopy = {
   compareTwo: compareTexts.compare,
   compareWithOther: compareTexts.compareWithOther,
   confirmation: confidenceTexts.filter,
-  confirmationDocument: confidenceTexts.shortLevels[LinkLevel.DOCUMENT],
   confirmationDocumentTerm: 'Por documento:',
   confirmationDocumentTooltip: 'todos os elos têm um papel que prova',
-  confirmationFamily: confidenceTexts.shortLevels[LinkLevel.FAMILY],
   confirmationFamilyTerm: 'Pela família:',
   confirmationFamilyTooltip: 'em algum elo, só a família conta',
   confirmationHelp: 'Ajuda: Confirmação',
   confirmationNote: 'Quem entrou pelo casamento segue o cônjuge e a prova da união.',
-  confirmationProbable: confidenceTexts.shortLevels[LinkLevel.PROBABLE],
   confirmationProbableTerm: 'Provável:',
   confirmationProbableTooltip: 'em algum elo, ainda falta a prova',
   confirmationTooltip:
@@ -147,6 +144,8 @@ export const pageCopy = {
   legendMarried: 'Casados',
   legendMixed: 'Certidão, com data da família',
   legendNaturalChild: 'Filho de pais não casados. Vazado: os papéis discordam',
+  legendNewcomer: newcomerTexts.legend,
+  legendNewcomerSample: newcomerTexts.badge,
   legendRepeated: 'Antepassado por mais de uma linha',
   legendRepeatedSample: ancestorNumberTexts.badge(FEWEST_MEETING_LINES),
   legendSeparated: 'Separados',
@@ -162,10 +161,8 @@ export const pageCopy = {
   linesView: 'Linhas',
   maintenance: adminMenuTexts.maintenance,
   mapBack: 'Voltar',
-  mapBranches: 'Ramo',
   mapClear: 'Limpar filtros',
   mapEmpty: 'Nenhum lugar conhecido com estes filtros.',
-  mapEras: 'Época',
   mapJourney: 'Viagem pelos lugares',
   mapJumps: 'Ir para',
   mapSeePerson: 'Ver ficha',
