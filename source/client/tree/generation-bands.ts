@@ -6,6 +6,7 @@ import { momentOf } from '#source/client/family/life-events';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
 import { textScale } from '#source/client/page/text-scale';
 import { treeCopy } from '#source/client/texts/tree-texts';
+import { isGrouped } from '#source/client/tree/canopy-items';
 import { levelGap } from '#source/client/tree/canopy-measures';
 import { currentCanopy } from '#source/client/tree/canopy-store';
 import { PersonRole } from '#source/client/tree/canopy-types';
@@ -65,10 +66,8 @@ function birthYears(ids: ReadonlyArray<string>): string | null {
 function generationBands(layout: CanopyLayout): ReadonlyArray<GenerationBand> {
   const { boxes, placedPeople, worldHeight } = layout;
   const rows = new Map<number, GenerationRow>();
-  for (const { id, isLeaf, level, role, y } of placedPeople) {
-    if (isLeaf) {
-      continue;
-    }
+  const apart = placedPeople.filter((placed) => !isGrouped(placed));
+  for (const { id, level, role, y } of apart) {
     const row = rows.get(level) ?? { hasDescendants: false, ids: [], level, y };
     row.hasDescendants ||= role === PersonRole.DESCENDANT;
     row.ids.push(id);

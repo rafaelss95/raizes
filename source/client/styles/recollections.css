@@ -1,0 +1,148 @@
+.recollection-answer {
+  background-color: var(--subtle);
+  border-radius: var(--radius-12);
+  font-size: var(--font-size-18);
+  line-height: var(--line-height-1-4);
+  overflow-wrap: anywhere;
+  padding: var(--space-12) var(--space-16);
+  white-space: pre-line;
+}
+
+.recollection-answer-title {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-14);
+}
+
+.recollection-card-actions .button,
+.recollection-form .button,
+.recollection-outcome .button {
+  font-size: var(--font-size-17);
+  justify-content: center;
+  min-height: 3rem;
+}
+
+.recollection-card-actions,
+.recollection-ways-out {
+  display: grid;
+  gap: var(--space-10);
+  grid-template-columns: 1fr 1fr;
+}
+
+.recollection-card-head {
+  align-items: center;
+  display: flex;
+  gap: var(--space-12);
+}
+
+.recollection-card-question {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-19);
+  line-height: var(--line-height-1-3);
+  text-wrap: balance;
+}
+
+.recollection-card-title {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+}
+
+.recollection-card:not([hidden]) {
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-16);
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: var(--space-14);
+  left: 50%;
+  max-width: 26rem;
+  padding: var(--space-16);
+  position: fixed;
+  transform: translateX(-50%);
+  width: calc(100% - 1.5rem);
+  z-index: var(--layer-recollection-card);
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: show-recollection-card var(--duration-400) var(--ease-smooth);
+  }
+}
+
+.recollection-choices {
+  display: grid;
+  gap: var(--space-10);
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}
+
+.recollection-error {
+  color: var(--error);
+}
+
+.recollection-faces {
+  display: flex;
+  flex: none;
+}
+
+.recollection-faces .monogram {
+  font-size: var(--font-size-15);
+  height: 3rem;
+  width: 3rem;
+}
+
+.recollection-faces .monogram + .monogram {
+  left: -0.75rem;
+  position: relative;
+}
+
+.recollection-form .ui-input {
+  font-size: var(--font-size-18);
+  min-height: 3rem;
+}
+
+.recollection-form,
+.recollection-outcome {
+  display: grid;
+  gap: var(--space-14);
+  padding-bottom: var(--space-8);
+}
+
+.recollection-hint,
+.recollection-status {
+  color: var(--text-soft);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-1-4);
+}
+
+.recollection-label {
+  color: var(--text);
+  font-size: var(--font-size-16);
+  padding-top: 0;
+}
+
+.recollection-outcome {
+  padding-top: var(--space-12);
+}
+
+.recollection-question {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.recollection-status:empty {
+  display: none;
+}
+
+.recollection-title {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-23);
+  font-weight: 600;
+  line-height: var(--line-height-1-25);
+  text-wrap: balance;
+}
+
+@keyframes show-recollection-card {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 1rem);
+  }
+}

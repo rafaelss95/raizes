@@ -4,7 +4,26 @@
   padding-bottom: var(--space-18);
 }
 
-.document-level button {
+.document.locked .document-end,
+.document.locked .document-original,
+.document.locked .document-sheets,
+.document.locked [data-element='document-link'],
+.document.locked [data-element='document-skip'][hidden],
+.document:not(.locked) .locked-note,
+.document:not(.locked) .locked-scene {
+  display: none;
+}
+
+.document.locked .locked-scene {
+  align-items: center;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: var(--space-32);
+  position: absolute;
+}
+
+.level-choice {
   align-items: center;
   background-color: var(--level-fill, transparent);
   border: 0;
@@ -26,39 +45,13 @@
   }
 }
 
-.document-level button:active {
+.level-choice:active {
   filter: brightness(0.92);
 }
 
-.document-level button[aria-pressed='true'] {
+.level-choice[aria-pressed='true'] {
   --level-fill: var(--gold);
   --level-ink: var(--pine);
-}
-
-.document-level p,
-.level-legend {
-  color: var(--sand-dim);
-  font-size: var(--font-size-13-5);
-  line-height: var(--line-height-1-4);
-}
-
-.document.locked .document-end,
-.document.locked .document-original,
-.document.locked .document-sheets,
-.document.locked [data-element='document-link'],
-.document.locked [data-element='document-skip'][hidden],
-.document:not(.locked) .locked-note,
-.document:not(.locked) .locked-scene {
-  display: none;
-}
-
-.document.locked .locked-scene {
-  align-items: center;
-  display: flex;
-  inset: 0;
-  justify-content: center;
-  padding: var(--space-32);
-  position: absolute;
 }
 
 .level-choices {
@@ -67,6 +60,13 @@
   border-radius: var(--radius-pill);
   display: flex;
   padding: var(--space-3);
+}
+
+.level-note,
+.level-legend {
+  color: var(--sand-dim);
+  font-size: var(--font-size-13-5);
+  line-height: var(--line-height-1-4);
 }
 
 .lock-drawing {

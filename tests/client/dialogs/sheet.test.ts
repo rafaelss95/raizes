@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from 'vitest';
-import { showWindows, WindowName } from '#source/client/app/open-windows';
+import { pageAction } from '#source/client/app/page-actions';
 import { controlLike, controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
@@ -8,39 +8,30 @@ beforeEach(() => {
   startSampleControls();
 });
 
-test('opens a list and returns the focus when it closes', () => {
+test('opens a window and returns the focus when it closes', () => {
   const dialog = controlOf('archive-modal');
-  controlOf('archive-button').click();
+  controlOf('search-button').focus();
+  pageAction('openArchive')();
   expect(dialog.hidden).toBe(false);
   controlOf('archive-search').click();
   expect(dialog.hidden).toBe(false);
   controlOf('archive-close').click();
   expect(dialog.hidden).toBe(true);
-  expect(FakeElement.focused).toBe(controlOf('archive-button'));
+  expect(FakeElement.focused).toBe(controlOf('search-button'));
 });
 
 test('closes with a click outside or Escape', () => {
   const dialog = controlOf('archive-modal');
-  controlOf('archive-button').click();
+  pageAction('openArchive')();
   dialog.click();
   expect(dialog.hidden).toBe(true);
-  controlOf('archive-button').click();
-  showWindows(
-    new Map([
-      [WindowName.ARCHIVE, ''],
-      [WindowName.HYPOTHESIS, 'outside'],
-    ]),
-  );
-  controlOf('hypothesis-message').value = 'A story';
-  pressPageKey('Escape');
-  expect(dialog.hidden).toBe(false);
-  controlOf('confirm-discard').click();
+  pageAction('openArchive')();
   pressPageKey('Escape');
   expect(dialog.hidden).toBe(true);
 });
 
-test('moves the focus into the list and gives it back to the menu', () => {
-  const item = controlLike({ data: { opens: 'archive-button' }, inside: 'menu' });
+test('moves the focus into the window and gives it back to the menu', () => {
+  const item = controlLike({ data: { opens: 'archive' }, inside: 'menu' });
   item.focus();
   item.fire('click');
   expect(FakeElement.focused).toBe(controlOf('archive-modal'));

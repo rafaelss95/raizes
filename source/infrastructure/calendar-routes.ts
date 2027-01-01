@@ -13,7 +13,21 @@ import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
 import { CALENDAR_PATH, CALENDAR_TOKEN_NAME } from '#source/infrastructure/wire-format';
 
-export async function changeCalendarLink(
+export function handleCalendarLink(
+  environment: Environment,
+  request: Request,
+  email: string,
+): Promise<Response> {
+  switch (request.method) {
+    case 'PATCH':
+      return changeCalendarLink(environment, request, email);
+    case 'POST':
+      return showCalendarLink(environment, email);
+  }
+  throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
+}
+
+async function changeCalendarLink(
   environment: Environment,
   request: Request,
   email: string,
@@ -31,7 +45,7 @@ export async function changeCalendarLink(
   return linkResponse(changed);
 }
 
-export async function showCalendarLink(environment: Environment, email: string): Promise<Response> {
+async function showCalendarLink(environment: Environment, email: string): Promise<Response> {
   const known = await calendarLinkOf(environment, email);
   if (known != null) {
     return linkResponse(known);

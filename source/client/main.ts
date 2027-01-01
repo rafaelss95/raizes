@@ -5,6 +5,7 @@ import { startPresence } from '#source/client/access/presence';
 import { isGuestPage } from '#source/client/app/guest-page';
 import { loadParts, loadPartsInTurn } from '#source/client/app/lazy-parts';
 import { startPage } from '#source/client/app/page';
+import { pageAction } from '#source/client/app/page-actions';
 import { firstScreenParts, guestParts, pageParts } from '#source/client/app/page-parts';
 import { watchSessionEnd } from '#source/client/app/session-end';
 import { readStartAnswers } from '#source/client/app/start-answers';
@@ -29,6 +30,9 @@ try {
   tellStartFailure(error);
 }
 await loadPartsInTurn(isGuestPage() ? guestParts() : pageParts, OTHER_PARTS_DELAY_IN_MILLISECONDS);
+if (!isGuestPage()) {
+  pageAction('offerRecollection')();
+}
 
 async function openPage(): Promise<void> {
   readStartAnswers();

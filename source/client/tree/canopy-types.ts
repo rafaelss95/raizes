@@ -7,6 +7,12 @@ export enum CanopySide {
   ROOT = 'root',
 }
 
+export enum CardSetting {
+  BARE = 'bare',
+  GROUPED = 'grouped',
+  LEAFY = 'leafy',
+}
+
 export enum ItemKind {
   CLUSTER = 'cluster',
   GROUND = 'ground',
@@ -18,6 +24,12 @@ export enum LimbKind {
   CHILDREN = 'children',
   PARENTS = 'parents',
   SIBLINGS = 'siblings',
+}
+
+export enum LimbPart {
+  BRANCH = 'branch',
+  FORK = 'fork',
+  ROOT = 'root',
 }
 
 export enum PersonRole {
@@ -60,9 +72,8 @@ export type Ground = { height: number; kind: ItemKind.GROUND; width: number; x: 
 export type Limb = {
   childId: string;
   endWidth: number;
-  isFork: boolean;
-  isUnderground: boolean;
   parentId: string;
+  part: LimbPart;
   points: ReadonlyArray<Point>;
   startWidth: number;
 };
@@ -79,14 +90,13 @@ export type PersonCluster = {
 };
 
 export type PlacedPerson = {
-  hasFoliage: boolean;
   height: number;
   id: string;
-  isLeaf: boolean;
   kind: ItemKind.PERSON;
   level: number;
   ownerId: string | null;
   role: PersonRole;
+  setting: CardSetting;
   side: CanopySide;
   width: number;
   x: number;

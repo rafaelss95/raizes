@@ -204,7 +204,7 @@ export class TextTools {
 }
 
 function iconHtml(shape: string): string {
-  return `<svg aria-hidden="true" viewBox="0 0 24 24">${shape}</svg>`;
+  return `<svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">${shape}</svg>`;
 }
 
 function sentencePhrases(name: string): ReadonlyArray<SpokenPhrase> {

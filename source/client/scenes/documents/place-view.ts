@@ -29,3 +29,5 @@ export function placeView(
 }
 
 type PlaceView = { camera: Camera; passageIndex: number; sheetIndex: number };
+
+export type RestingPlace = { passageIndex: number; sheetIndex: number };

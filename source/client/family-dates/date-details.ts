@@ -137,7 +137,9 @@ function detailsHtml(fact: DetailedFact): string {
       : [],
     documentsHtml(fact),
   ].flat();
-  const sentence = isToldOnCard ? '' : `<p>${escapedHtml(pastSentence(fact))}</p>`;
+  const sentence = isToldOnCard
+    ? ''
+    : `<p class="date-sentence">${escapedHtml(pastSentence(fact))}</p>`;
   return `${sentence}${lines.join('')}${actionsHtml(people)}`;
 }
 

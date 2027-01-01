@@ -1,5 +1,6 @@
 import type { SourceSection } from '#source/client/archive/source-list';
-import { pageAction } from '#source/client/app/page-actions';
+import { WindowName } from '#source/client/app/open-windows';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { archiveHtml, excerptsHtml } from '#source/client/archive/archive-html';
 import {
   isSourceMatch,
@@ -8,24 +9,17 @@ import {
   sourceSections,
 } from '#source/client/archive/source-list';
 import { closestElement } from '#source/client/controls/elements';
+import { showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { elementOf } from '#source/client/page/dom';
 import { searchedWords } from '#source/client/search/found-words';
 import { sourceCountText } from '#source/client/texts/archive-texts';
 
+const sheet = { element: 'archive-modal', name: WindowName.ARCHIVE };
 const shown: ShownArchive = { hasPictureOnly: false, sections: [] };
 
-export function drawArchive(): void {
-  const sections = sourceSections();
-  const kinds = new Set(sections.flatMap(({ sources }) => sources.map(({ kind }) => kind)));
-  Object.assign(shown, { hasPictureOnly: false, sections });
-  searchField().value = '';
-  bodyElement().innerHTML = archiveHtml(sections);
-  elementOf('archive-tools', HTMLElement).hidden = sections.length === 0;
-  pictureFilter().hidden = !kinds.has(SourceKind.DOCUMENTS) || kinds.size === 1;
-  showMatches();
-}
-
 export function startArchive(): void {
+  registerPageActions({ openArchive });
+  startSheet(sheet, openArchive);
   searchField().addEventListener('input', filterArchive);
   pictureFilter().addEventListener('click', () => {
     shown.hasPictureOnly = !shown.hasPictureOnly;
@@ -46,9 +40,25 @@ function bodyElement(): HTMLElement {
   return elementOf('archive-body', HTMLElement);
 }
 
+function drawArchive(): void {
+  const sections = sourceSections();
+  const kinds = new Set(sections.flatMap(({ sources }) => sources.map(({ kind }) => kind)));
+  Object.assign(shown, { hasPictureOnly: false, sections });
+  searchField().value = '';
+  bodyElement().innerHTML = archiveHtml(sections);
+  elementOf('archive-tools', HTMLElement).hidden = sections.length === 0;
+  pictureFilter().hidden = !kinds.has(SourceKind.DOCUMENTS) || kinds.size === 1;
+  showMatches();
+}
+
 function filterArchive(): void {
   showMatches();
   bodyElement().scrollTop = 0;
+}
+
+function openArchive(): void {
+  drawArchive();
+  showSheet(sheet);
 }
 
 function pictureFilter(): HTMLElement {

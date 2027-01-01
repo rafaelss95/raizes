@@ -134,7 +134,7 @@ export function questionTabsHtml(chosen: QuestionTab, counts: Record<QuestionTab
   >;
   const buttons = Object.values(QuestionTab).map(
     (tab) =>
-      `<button aria-pressed="${String(tab === chosen)}" data-tab="${tab}" type="button">${texts[tab]} ${String(counts[tab])}${marks[tab]}</button>`,
+      `<button aria-pressed="${String(tab === chosen)}" class="suggestion-tab" data-tab="${tab}" type="button">${texts[tab]} ${String(counts[tab])}${marks[tab]}</button>`,
   );
   return `<div aria-label="${questionsTexts.tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>`;
 }

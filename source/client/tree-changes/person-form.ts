@@ -1,4 +1,5 @@
 import type { Person } from '#source/client/family/family-types';
+import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import type { Edit, PersonEdit, PersonValues } from '#source/client/tree-changes/change-types';
 import type { EditContext } from '#source/client/tree-changes/edit-context';
 import type { FormAnswer } from '#source/client/tree-changes/form-answer';
@@ -37,18 +38,17 @@ import { godparentFieldsHtml, readGodparents } from '#source/client/tree-changes
 import { noteChanges } from '#source/client/tree-changes/note-changes';
 import { factOf } from '#source/client/tree-changes/person-facts';
 import { readFacts, readName } from '#source/client/tree-changes/read-facts';
+import { toldFactField, withToldAnswer } from '#source/client/tree-changes/told-answer';
 import { readFact } from '#source/client/tree-changes/written-facts';
 
 const shownFields = [FactField.BIRTH, FactField.BAPTISM, FactField.MARRIAGE, FactField.DEATH];
 const sameNotes = { added: [], edited: [], removed: [] };
 
 export function personFormHtml({ person, suggestion }: EditContext): string {
-  const birthday = suggestedBirthday(suggestion);
   const facts = shownFields.map((field) => {
     const known = readFact(factOf(person, field));
-    const isSuggested = field === FactField.BIRTH && birthday != null;
-    const fact = isSuggested ? birthdayFact(known, birthday, defaultSource(suggestion)) : known;
-    return factFieldsHtml(field, fact, isSuggested);
+    const suggested = suggestedFact(field, known, suggestion);
+    return factFieldsHtml(field, suggested ?? known, suggested != null);
   });
   const hasParents = parentIds(person.id).length > 0;
   return [
@@ -136,6 +136,20 @@ function shownNotes(person: Person): ReadonlyArray<string> {
 
 function shownParentage({ parentageProof, proof }: Person): Proof {
   return parentageProof ?? proof;
+}
+
+function suggestedFact(
+  field: FactField,
+  known: WrittenFact,
+  suggestion: FamilySuggestion | null,
+): WrittenFact | null {
+  if (suggestion != null && toldFactField(suggestion) === field) {
+    return withToldAnswer(known, suggestion, new Date());
+  }
+  const birthday = suggestedBirthday(suggestion);
+  return field === FactField.BIRTH && birthday != null
+    ? birthdayFact(known, birthday, defaultSource(suggestion))
+    : null;
 }
 
 function spouseOfMarriage({ id, marriage }: Person): Person | null {

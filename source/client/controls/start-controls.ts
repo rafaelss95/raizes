@@ -2,7 +2,6 @@ import { watchSession } from '#source/client/app/api-client';
 import { startFileLinks } from '#source/client/app/file-links';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { startArchive } from '#source/client/archive/archive-dialog';
 import { openAppearance, startAppearance } from '#source/client/controls/appearance-window';
 import { startDrawerSpace } from '#source/client/controls/drawer-space';
 import { startFilterSelects, syncFilterSelects } from '#source/client/controls/filter-selects';
@@ -39,7 +38,6 @@ import {
   startDiscardConfirmation,
 } from '#source/client/dialogs/discard-confirmation';
 import { startFitDialogs } from '#source/client/dialogs/fit-dialogs';
-import { openListDialog, startListDialogs } from '#source/client/dialogs/list-dialogs';
 import { startScrollBlocking } from '#source/client/dialogs/scroll-blocking';
 import { startScrollLock, syncScrollLock } from '#source/client/dialogs/scroll-lock';
 import { openStartPicker, startStartPicker } from '#source/client/dialogs/start-picker';
@@ -71,7 +69,6 @@ function registerControlActions(): void {
     enhanceSelect,
     focusSenderName,
     openAppearance,
-    openListDialog,
     openStartPicker,
     openSuggestion,
     rememberSender,
@@ -116,8 +113,6 @@ function startSurfaces(): void {
   startScrollBlocking();
   startFitDialogs();
   startTreeGestures();
-  startListDialogs();
-  startArchive();
   startIconTooltips();
   startVirtualKeyboard();
   startDiscardConfirmation();

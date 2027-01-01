@@ -2,6 +2,7 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import { screenText } from '#source/client/texts/failures-texts';
 import { brokenNoticeText } from '#source/copy';
 import { storedFailures } from '#source/infrastructure/stored-failures';
+import { openTreeAlerts } from '#source/infrastructure/tree-alerts';
 
 export enum WeekPart {
   BROKEN = 'broken',
@@ -10,7 +11,7 @@ export enum WeekPart {
 
 export const noticeReaders: NoticeReaders = {
   [WeekPart.BROKEN]: [brokenNotices],
-  [WeekPart.STRANGE]: [],
+  [WeekPart.STRANGE]: [strangeNotices],
 };
 
 export async function noticesOf(
@@ -29,6 +30,17 @@ async function brokenNotices(environment: Environment): Promise<ReadonlyArray<We
     isPrivate: false,
     lastAt,
     title: brokenNoticeText(screenText(screen), count),
+  }));
+}
+
+async function strangeNotices(environment: Environment): Promise<ReadonlyArray<WeekNotice>> {
+  const alerts = await openTreeAlerts(environment);
+  return alerts.map(({ foundAt, hasLivingPerson, id, title }) => ({
+    firstAt: foundAt,
+    id,
+    isPrivate: hasLivingPerson,
+    lastAt: foundAt,
+    title,
   }));
 }
 

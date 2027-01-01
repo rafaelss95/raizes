@@ -326,7 +326,8 @@
 
 .timeline-years .fact,
 .timeline-years .timeline-end,
-.timeline-years .years-passed,.year-label {
+.timeline-years .years-passed,
+.year-label {
   opacity: 0;
   transform: translateY(0.875rem);
 
@@ -340,7 +341,8 @@
   transform: none;
 }
 
-.timeline-years,.year-facts {
+.timeline-years,
+.year-facts {
   list-style: none;
   padding: 0;
 }

@@ -4,6 +4,7 @@ import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { drawnSprays, foliageHtml } from '#source/client/tree/canopy-foliage';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
+import { LimbPart } from '#source/client/tree/canopy-types';
 import { treeInks } from '#source/client/tree/tree-ink';
 import { placeAt } from '#tests/client/scenes/fakes/place';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -21,8 +22,8 @@ function layoutWithLimbs(limbCount: number): CanopyLayout {
     .flatMap((limb) =>
       [...Array.from({ length: limbCount }).keys()].map((row) =>
         Object.assign(structuredClone(limb), {
-          isUnderground: false,
           parentId: `parent-${row}`,
+          part: LimbPart.BRANCH,
           points: [...Array.from({ length: 12 }).keys()].map((column) =>
             placeAt(column * STEP_IN_PIXELS, row),
           ),

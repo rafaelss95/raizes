@@ -27,11 +27,12 @@ export const SAMPLE_MARKUP = `
     <button class="menu-item" data-opens="kinship"></button>
     <button class="menu-item" data-opens="opening"></button>
     <button class="menu-item" data-opens="questions"></button>
+    <button class="menu-item" data-opens="recollection"></button>
     <button class="menu-item" data-opens="start"></button>
     <button class="menu-item" data-element="sent-suggestions" data-opens="suggestions"><span></span></button>
     <button class="menu-item" data-opens="timeline"></button>
     <button class="menu-item" data-opens="tree3D"></button>
-    <button class="menu-item" data-opens="archive-button"></button>
+    <button class="menu-item" data-opens="archive"></button>
     <button class="menu-item"></button>
   </nav>
 </header>
@@ -85,7 +86,6 @@ export const SAMPLE_MARKUP = `
 <div data-element="notice"><span data-element="notice-text"></span><button data-element="notice-undo" hidden></button></div>
 <div data-element="toast" hidden></div>
 <button data-element="suggestion-button"></button>
-<button data-element="archive-button"></button>
 <div data-element="search-modal" hidden>
   <input data-element="search"/><button data-element="search-clear" hidden></button>
   <button data-element="search-close" data-dismiss data-part="close"></button>
@@ -115,7 +115,7 @@ export const SAMPLE_MARKUP = `
   </div>
 </div>
 <div data-element="archive-modal" class="suggestion-modal" hidden>
-  <button data-element="archive-close" data-close></button>
+  <button data-element="archive-close" data-dismiss data-part="close"></button>
   <div data-element="archive-tools"><input data-element="archive-search"/><button data-element="archive-picture-filter"></button><p data-element="archive-count"></p><button data-element="archive-compare"></button></div>
   <div data-element="archive-body" class="dialog-body"></div>
 </div>
@@ -178,6 +178,10 @@ export const SAMPLE_MARKUP = `
   <div data-element="edit-body" class="dialog-body"></div>
   <div data-element="edit-foot"></div>
 </div>
+<div data-element="alerts-modal" class="suggestion-modal" hidden>
+  <button data-element="alerts-close" data-dismiss data-part="close"></button>
+  <div data-element="alerts-body" class="dialog-body"></div>
+</div>
 <div data-element="unlink-modal" class="suggestion-modal" hidden>
   <button data-element="unlink-close" data-dismiss data-part="close"></button>
   <div data-element="unlink-body" class="dialog-body"></div>
@@ -202,6 +206,14 @@ export const SAMPLE_MARKUP = `
 </div>
 <div data-element="start-failure" hidden></div>
 <div data-element="people-modal" class="suggestion-modal" hidden></div>
+<div data-element="proposal-modal" class="suggestion-modal" hidden>
+  <button data-element="proposal-close" data-dismiss></button>
+  <div data-element="proposal-picture"></div>
+  <span data-element="proposal-mark"></span>
+  <div data-element="proposal-body" class="dialog-body"></div>
+  <p data-element="proposal-status"></p>
+  <div data-element="proposal-foot"></div>
+</div>
 <div data-element="photo-modal" class="suggestion-modal" hidden></div>
 <div data-element="questions-modal" class="suggestion-modal" hidden>
   <div data-element="questions-head"></div>
@@ -209,6 +221,11 @@ export const SAMPLE_MARKUP = `
   <div data-element="questions-tabs"></div>
   <div data-element="questions-body" class="dialog-body"></div>
   <div data-element="questions-foot"></div>
+</div>
+<aside data-element="recollection-card" hidden></aside>
+<div data-element="recollection-modal" class="suggestion-modal" hidden>
+  <button data-element="recollection-close" data-dismiss></button>
+  <div data-element="recollection-body" class="dialog-body"></div>
 </div>
 <div data-element="book-modal" class="suggestion-modal" hidden>
   <button data-element="book-close" data-dismiss data-part="close"></button>

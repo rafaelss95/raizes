@@ -1,6 +1,6 @@
 import type { NotificationKind } from '#source/infrastructure/wire-format';
 import { callApi, jsonOptions, listAt, textAt } from '#source/client/app/api-client';
-import { valueAt } from '#source/infrastructure/json-values';
+import { numberOf, valueAt } from '#source/infrastructure/json-values';
 import { NOTIFICATIONS_PATH, notificationKindOrNull } from '#source/infrastructure/wire-format';
 
 const MAXIMUM_LASTING_COUNT = 500;
@@ -12,6 +12,12 @@ export async function loadNotifications(): Promise<LoadedNotifications | null> {
         notifications: listAt(body, 'notifications').flatMap((entry) => notificationsFrom(entry)),
         now: textAt(body, 'now'),
         readIds: listAt(body, 'readIds').filter((id) => typeof id === 'string'),
+        treeAlerts: listAt(body, 'treeAlerts').map((entry) => ({
+          count: numberOf(valueAt(entry, 'count')),
+          createdAt: textAt(entry, 'createdAt'),
+          id: textAt(entry, 'id'),
+          title: textAt(entry, 'title'),
+        })),
         week: weekFrom(valueAt(body, 'weekSummary')),
       }
     : null;
@@ -54,10 +60,13 @@ function weekFrom(value: unknown): WeekNews | null {
   return id.length === 0 ? null : { createdAt: textAt(value, 'createdAt'), id };
 }
 
+export type AlertNews = { count: number; createdAt: string; id: string; title: string };
+
 type LoadedNotifications = {
   notifications: ReadonlyArray<ServerNotification>;
   now: string;
   readIds: ReadonlyArray<string>;
+  treeAlerts: ReadonlyArray<AlertNews>;
   week: WeekNews | null;
 };
 

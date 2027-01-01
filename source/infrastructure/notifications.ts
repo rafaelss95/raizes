@@ -13,6 +13,7 @@ import { readNotificationIds } from '#source/infrastructure/read-notifications';
 import { successResponse } from '#source/infrastructure/responses';
 import { storedFailures } from '#source/infrastructure/stored-failures';
 import { isSentBy, storedSuggestions } from '#source/infrastructure/stored-suggestions';
+import { openTreeAlerts, reachesAlert } from '#source/infrastructure/tree-alerts';
 import { isEmptySummary, weekSummary } from '#source/infrastructure/week-summary/week-summary';
 import {
   NotificationKind,
@@ -20,8 +21,10 @@ import {
   wireFields,
 } from '#source/infrastructure/wire-format';
 
+const ALERT_NEWS_PREFIX = 'tree-alerts-';
 const MAXIMUM_NOTIFICATION_COUNT = 300;
 const MOMENT_BASE_NUMBER = 36;
+const TIME_MARK_PATTERN = /[-.:TZ]/gu;
 const kindsForAdministrator = {
   [SuggestionEventKind.ADDED]: null,
   [SuggestionEventKind.APPROVED]: null,
@@ -44,11 +47,12 @@ export async function listNotifications(
   email: string,
   administrator: Administrator | null,
 ): Promise<Response> {
-  const [suggestions, readIds, lateDay, failures] = await Promise.all([
+  const [suggestions, readIds, lateDay, failures, treeAlerts] = await Promise.all([
     storedSuggestions(environment),
     readNotificationIds(environment, email),
     administrator?.isOwner === true ? lateCopyDay(environment, new Date()) : null,
     failureNotifications(environment, email),
+    administrator == null ? [] : alertNews(environment, administrator),
   ]);
   const notifications = [
     lateDay == null ? [] : [backupNotification(lateDay)],
@@ -59,6 +63,7 @@ export async function listNotifications(
     notifications,
     now: new Date().toISOString(),
     readIds: [...readIds],
+    treeAlerts,
     weekSummary: isOwner(environment, email) ? await weekNews(environment, suggestions) : null,
   });
 }
@@ -72,6 +77,22 @@ export function notificationsFor(
     .flatMap((stored) => notificationsOf(stored, email, administrator))
     .toSorted((one, other) => other.createdAt.localeCompare(one.createdAt))
     .slice(0, MAXIMUM_NOTIFICATION_COUNT);
+}
+
+async function alertNews(
+  environment: Environment,
+  administrator: Administrator,
+): Promise<ReadonlyArray<AlertNews>> {
+  const alerts = await openTreeAlerts(environment);
+  const reached = alerts.filter((alert) => reachesAlert(administrator, alert));
+  return [...Map.groupBy(reached, ({ foundAt }) => foundAt)].map(
+    ([createdAt, [first, ...others]]) => ({
+      count: others.length + 1,
+      createdAt,
+      id: `${ALERT_NEWS_PREFIX}${createdAt.replaceAll(TIME_MARK_PATTERN, '')}`,
+      title: first?.title ?? '',
+    }),
+  );
 }
 
 function backupNotification(day: string): StoredNotification {
@@ -159,6 +180,8 @@ async function weekNews(
     return null;
   }
 }
+
+type AlertNews = { count: number; createdAt: string; id: string; title: string };
 
 type NotificationFields = { createdAt: string; id: string; kind: NotificationKind };
 

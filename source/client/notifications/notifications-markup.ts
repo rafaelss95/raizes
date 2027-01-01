@@ -6,6 +6,8 @@ import { escapedHtml } from '#source/client/page/dom';
 import { shortMomentText } from '#source/client/texts/moment-texts';
 import { notificationsTexts, readButtonText } from '#source/client/texts/notifications-texts';
 
+const ALERT_PATH =
+  '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.500"/>';
 const CALENDAR_PATH =
   '<rect height="15" rx="2" width="17" x="3.500" y="5"/><path d="M3.500 10h17M8 2.500v4M16 2.500v4"/>';
 const CHECK_PATH = '<path d="M5 12.500l4.500 4.500L19 7.500"/>';
@@ -20,6 +22,7 @@ const SUGGESTION_PATH =
 const UNREAD_PATH =
   '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3" fill="currentColor"/>';
 const iconPaths = new Map<string, string>([
+  [WindowName.ALERTS, ALERT_PATH],
   [WindowName.DOCUMENT, DOCUMENT_PATH],
   [WindowName.FAILURES, FAILURE_PATH],
   [WindowName.HYPOTHESIS, HYPOTHESIS_PATH],

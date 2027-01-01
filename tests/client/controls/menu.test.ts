@@ -65,7 +65,7 @@ test('opens the dialogs that belong to this page', () => {
   expect(controlOf('start-modal').hidden).toBe(false);
   openItem('appearance');
   expect(controlOf('appearance-modal').hidden).toBe(false);
-  openItem('archive-button');
+  openItem('archive');
   expect(controlOf('archive-modal').hidden).toBe(false);
 });
 

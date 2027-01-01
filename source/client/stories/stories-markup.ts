@@ -16,7 +16,7 @@ export function storyTabsHtml(branchId: string): string {
   const { branches } = family();
   const tabs = branches.map(
     ({ id, name }) =>
-      `<button type="button" data-story="${escapedHtml(id)}" aria-pressed="${id === branchId}">${escapedHtml(name)}</button>`,
+      `<button class="suggestion-tab" type="button" data-story="${escapedHtml(id)}" aria-pressed="${id === branchId}">${escapedHtml(name)}</button>`,
   );
   return `<div class="suggestion-tabs" role="group" aria-label="${storiesTexts.branchesLabel}">${tabs.join('')}</div>`;
 }

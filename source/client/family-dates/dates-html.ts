@@ -45,12 +45,12 @@ export function dateFiltersHtml(now: Date, { group, kind }: DateFilter): string 
   const known = knownKinds(now);
   const groups = groupOrder.map(
     (each) =>
-      `<button type="button" data-date-group="${each}" aria-pressed="${each === group}">${groupNames[each]}</button>`,
+      `<button class="suggestion-tab" type="button" data-date-group="${each}" aria-pressed="${each === group}">${groupNames[each]}</button>`,
   );
   const kinds = kindOrder.flatMap((each) =>
     known.has(each)
       ? [
-          `<button type="button" data-date-kind="${each}" aria-pressed="${each === kind}">${kindNames[each]}</button>`,
+          `<button class="date-kind" type="button" data-date-kind="${each}" aria-pressed="${each === kind}">${kindNames[each]}</button>`,
         ]
       : [],
   );
@@ -76,8 +76,8 @@ export function datesHtml(now: Date, filter: DateFilter): string {
 }
 
 function cardHtml({ detail, key, lead, personId, title, trust }: MemoryCard): string {
-  const leadHtml = lead.length === 0 ? '' : `<em>${escapedHtml(lead)}</em>`;
-  const content = `${leadHtml}<b>${escapedHtml(title)}</b><small>${escapedHtml(detail)}</small>${trustHtml(trust)}`;
+  const leadHtml = lead.length === 0 ? '' : `<em class="memory-lead">${escapedHtml(lead)}</em>`;
+  const content = `${leadHtml}<b class="memory-title">${escapedHtml(title)}</b><small class="memory-detail">${escapedHtml(detail)}</small>${trustHtml(trust)}`;
   return openedDateHtml({ className: 'memory', content, key, personId, trust });
 }
 
@@ -128,7 +128,7 @@ function quietTodayHtml(now: Date, { group, kind }: DateFilter, next: DateRow | 
 }
 
 function todayHeadingHtml(now: Date): string {
-  return `<h3>${todayTitleText(now.getDate(), now.getMonth() + 1)}</h3>`;
+  return `<h3 class="today-title">${todayTitleText(now.getDate(), now.getMonth() + 1)}</h3>`;
 }
 
 function todayHtml(now: Date, { birthdays, memories }: FamilyDates): string {

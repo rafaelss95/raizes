@@ -93,6 +93,11 @@
   text-align: center;
 }
 
+.print-paper {
+  flex-direction: column;
+  gap: 0;
+}
+
 .print-paper-detail {
   font-size: var(--font-size-12);
   font-weight: 400;

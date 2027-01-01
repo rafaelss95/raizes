@@ -110,7 +110,7 @@ function lineHtml(
   const content = escapedHtml(joinedText(text, next)).replaceAll(
     PERSON_PATTERN,
     (_match, name: string, id: string) =>
-      `<a href="${escapedHtml(personAddress(id))}" data-person="${id}">${name}</a>`,
+      `<a class="name-link" href="${escapedHtml(personAddress(id))}" data-person="${id}">${name}</a>`,
   );
   const place = `data-line="${String(lineIndex)}" data-passage="${String(passageIndex)}" ${placesAttribute([{ firstLine: lineIndex, lastLine: lineIndex, passage: passageIndex }])}`;
   return `${lineBreak}<span class="old-line" ${place}>${content}</span>${gap}`;

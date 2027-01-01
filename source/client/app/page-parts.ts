@@ -142,6 +142,15 @@ const windowParts = [
     windowName: WindowName.QUESTIONS,
   },
   {
+    actions: ['offerRecollection', 'openRecollection'],
+    load: async (): Promise<StartPart> => {
+      const { startRecollections } =
+        await import('#source/client/recollections/recollection-window');
+      return startRecollections;
+    },
+    windowName: WindowName.RECOLLECTION,
+  },
+  {
     actions: ['openTimeline'],
     load: async (): Promise<StartPart> => {
       const { startTimeline } = await import('#source/client/scenes/timeline/timeline');
@@ -214,6 +223,14 @@ const windowParts = [
     windowName: WindowName.HISTORY,
   },
   {
+    actions: ['openAlerts'],
+    load: async (): Promise<StartPart> => {
+      const { startAlerts } = await import('#source/client/tree-watch/alerts-window');
+      return startAlerts;
+    },
+    windowName: WindowName.ALERTS,
+  },
+  {
     actions: ['openWeekSummary'],
     load: async (): Promise<StartPart> => {
       const { startWeekSummary } = await import('#source/client/week-summary/week-summary');
@@ -228,6 +245,22 @@ const windowParts = [
       return startPhoto;
     },
     windowName: WindowName.PHOTO,
+  },
+  {
+    actions: ['openProposal'],
+    load: async (): Promise<StartPart> => {
+      const { startProposal } = await import('#source/client/proposals/proposal-window');
+      return startProposal;
+    },
+    windowName: WindowName.PROPOSAL,
+  },
+  {
+    actions: ['openArchive'],
+    load: async (): Promise<StartPart> => {
+      const { startArchive } = await import('#source/client/archive/archive-window');
+      return startArchive;
+    },
+    windowName: WindowName.ARCHIVE,
   },
   {
     actions: ['openExport'],

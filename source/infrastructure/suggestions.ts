@@ -10,6 +10,7 @@ import { attachmentIdsOf, attachmentsFrom } from '#source/infrastructure/attachm
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { cleanText, isRecord, valueAt } from '#source/infrastructure/json-values';
 import { noteFrom } from '#source/infrastructure/own-suggestions';
+import { recollectionIdOrNull } from '#source/infrastructure/recollections';
 import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
 import {
@@ -128,7 +129,9 @@ export async function receiveSuggestion(
     [wireFields.kind]: kindFrom(body, hypothesis),
     ...hypothesisFields(hypothesis),
     ...documentFields(body),
+    ...recollectionFields(body),
   };
+  await deleteSameAnswer(environment, suggestion);
   await environment.SUGESTOES.put(
     `${KeyPrefix.SUGGESTION}${createdAt}:${id}`,
     JSON.stringify(suggestion),
@@ -163,6 +166,20 @@ export async function reviewSuggestion(
   );
   const events = [...stored.events, event];
   return successResponse({ [wireFields.suggestion]: withEvents({ ...stored, events }) });
+}
+
+async function deleteSameAnswer(environment: Environment, suggestion: JsonRecord): Promise<void> {
+  if (suggestion[wireFields.recollectionId] == null) {
+    return;
+  }
+  const sameFields = [wireFields.recollectionId, wireFields.senderEmail, wireFields.message];
+  const stored = await storedSuggestions(environment);
+  const same = stored.filter(
+    (other) =>
+      other.events.length === 0 &&
+      sameFields.every((field) => other.suggestion[field] === suggestion[field]),
+  );
+  await Promise.all(same.map(({ key }) => environment.SUGESTOES.delete(key)));
 }
 
 function documentFields(body: JsonRecord): JsonRecord {
@@ -269,6 +286,11 @@ async function requestBody(request: Request): Promise<unknown> {
   } catch {
     return null;
   }
+}
+
+function recollectionFields(body: JsonRecord): JsonRecord {
+  const id = recollectionIdOrNull(body[wireFields.recollectionId]);
+  return id == null ? {} : { [wireFields.recollectionId]: id };
 }
 
 function suggestionKindOf(body: JsonRecord): SuggestionKind | null {

@@ -836,32 +836,6 @@
         <path d="M12 5v14M5 12h14" />
       </svg>
     </button>
-    <button
-      aria-controls="archive-modal"
-      aria-haspopup="dialog"
-      class="archive-button button icon-button"
-      data-element="archive-button"
-      data-label="{page.archive}"
-      data-page-aria-label="{page.archive}"
-      type="button"
-    >
-      <svg
-        aria-hidden="true"
-        fill="none"
-        height="19"
-        stroke="currentColor"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="1.8"
-        viewBox="0 0 24 24"
-        width="19"
-      >
-        <path
-          d="M12 6.5C10.3 5 7.8 4.5 4 4.8v13.4c3.8-.3 6.3.2 8 1.8 1.7-1.6 4.2-2.1 8-1.8V4.8c-3.8-.3-6.3.2-8 1.7z"
-        />
-        <path d="M12 6.5V20" />
-      </svg>
-    </button>
     <div class="menu" data-element="menu">
       <button
         aria-controls="menu-list"
@@ -1054,7 +1028,7 @@
               <path d="M4 5h4v4H4zM4 15h4v4H4zM12 6h8M12 9h5M12 16h8M12 19h5" /></svg
             ><span>{page.people}</span>
           </button>
-          <button class="menu-item" data-opens="archive-button" type="button">
+          <button class="menu-item" data-opens="archive" type="button">
             <svg
               aria-hidden="true"
               class="menu-item-icon"
@@ -1094,6 +1068,22 @@
           </button>
         </div>
         <div class="menu-group" role="group">
+          <button class="menu-item" data-family-only data-opens="recollection" type="button">
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="19"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+              width="19"
+            >
+              <path d="M4 5h16v11h-8l-4.500 4v-4H4z" />
+              <path d="M8.500 9.500h7M8.500 12.500h4" /></svg
+            ><span>{page.recollection}</span>
+          </button>
           <button class="menu-item" data-family-only data-opens="suggestion-button" type="button">
             <svg
               aria-hidden="true"

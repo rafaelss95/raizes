@@ -6,6 +6,7 @@ import type { FramePace } from '#source/client/scenes/camera/frame-pace';
 import type { DocumentReading } from '#source/client/scenes/documents/document-drawing';
 import type { DocumentElements } from '#source/client/scenes/documents/document-page';
 import type { PlaceMark } from '#source/client/scenes/documents/place-mark';
+import type { RestingPlace } from '#source/client/scenes/documents/place-view';
 import type {
   LinePlace,
   ReadingScript,
@@ -33,6 +34,7 @@ import {
   stepAt,
   StepKind,
 } from '#source/client/scenes/documents/reading-script';
+import { ReadingStage, readingStage } from '#source/client/scenes/documents/reading-stage';
 import { boxOnSheet } from '#source/client/scenes/documents/sheet-geometry';
 import { lineAt, nameAt, pointOnSheet } from '#source/client/scenes/documents/sheet-points';
 import {
@@ -73,16 +75,12 @@ export class DocumentReader {
     return this.#familyDocument;
   }
 
-  get isFinished(): boolean {
-    return this.#script != null && this.#elapsed >= this.#script.total;
-  }
-
-  get isReady(): boolean {
-    return this.#script != null;
-  }
-
   get shownSheetIndex(): number {
     return this.#shownStep()?.targetSheet ?? 0;
+  }
+
+  get stage(): ReadingStage {
+    return readingStage(this.#script, this.#elapsed);
   }
 
   close(): void {
@@ -100,7 +98,7 @@ export class DocumentReader {
     const step = this.#script?.steps.find(
       ({ kind, passageIndex: index }) => index === passageIndex && kind === StepKind.APPROACH,
     );
-    if (step != null && !this.isFinished) {
+    if (step != null && !this.#isFinished()) {
       this.#elapsed = step.startTime;
       this.#wake();
     }
@@ -192,7 +190,7 @@ export class DocumentReader {
 
   pointAt(point: Point | null): void {
     this.#pointer = point;
-    if (this.isFinished) {
+    if (this.#isFinished()) {
       this.#wake();
     }
   }
@@ -230,8 +228,8 @@ export class DocumentReader {
   }
 
   skip(): void {
-    const target = this.#script?.steps.at(-1)?.camera;
-    if (this.#script != null && !this.isFinished) {
+    if (this.#script != null && !this.#isFinished()) {
+      const target = this.#script.steps.at(-1)?.camera;
       this.#elapsed = this.#script.total;
       this.#freeCamera = this.#camera;
       if (target != null) {
@@ -250,7 +248,7 @@ export class DocumentReader {
   }
 
   #advance(elapsed: number): void {
-    if (!this.isFinished) {
+    if (!this.#isFinished()) {
       this.#elapsed += filmSeconds(elapsed);
     }
     if (this.#flight != null) {
@@ -303,13 +301,13 @@ export class DocumentReader {
       sheetCount: familyDocument.sheets.length,
       sheetIndex: this.shownSheetIndex,
     });
-    if (!this.isFinished || this.#isMoving()) {
+    if (!this.#isFinished() || this.#isMoving()) {
       this.#requestFrame();
     }
   }
 
   #drawLens(): void {
-    const isResting = this.isFinished && !this.#isMoving();
+    const isResting = this.#isFinished() && !this.#isMoving();
     if (isResting && this.#pointer != null && this.#camera != null && this.#drawn != null) {
       drawReadingLens(this.#elements.canvas, {
         camera: this.#camera,
@@ -338,6 +336,10 @@ export class DocumentReader {
       this.#flight = { from: this.#camera, progress: 0, to };
       this.#wake();
     }
+  }
+
+  #isFinished(): boolean {
+    return this.stage === ReadingStage.FINISHED;
   }
 
   #isMoving(): boolean {
@@ -396,5 +398,3 @@ export class DocumentReader {
     }
   }
 }
-
-type RestingPlace = { passageIndex: number; sheetIndex: number };

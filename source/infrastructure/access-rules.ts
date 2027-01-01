@@ -5,6 +5,7 @@ export const ACCESS_RULES_FILE = 'access-rules.json';
 export const CALENDAR_FAMILY_FILE = 'calendar-family.json';
 export const SITE_VERSION_FILE = 'site-version.txt';
 export const TREE_NEWS_FILE = 'email-news.json';
+export const TREE_WATCH_FILE = 'tree-watch.json';
 const DOCUMENT_TEXTS_FOLDER = 'document-texts';
 const closedRules: AccessRules = {
   branchesByPerson: new Map(),
@@ -50,9 +51,13 @@ export function documentTextsFile(id: string): string {
 
 export function isWorkerFile(pathname: string): boolean {
   return (
-    [ACCESS_RULES_FILE, CALENDAR_FAMILY_FILE, SITE_VERSION_FILE, TREE_NEWS_FILE].some(
-      (file) => pathname === `/${file}`,
-    ) || pathname.startsWith(`/${DOCUMENT_TEXTS_FOLDER}/`)
+    [
+      ACCESS_RULES_FILE,
+      CALENDAR_FAMILY_FILE,
+      SITE_VERSION_FILE,
+      TREE_NEWS_FILE,
+      TREE_WATCH_FILE,
+    ].some((file) => pathname === `/${file}`) || pathname.startsWith(`/${DOCUMENT_TEXTS_FOLDER}/`)
   );
 }
 

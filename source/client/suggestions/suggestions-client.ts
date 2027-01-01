@@ -84,6 +84,7 @@ function suggestionFrom(entry: unknown): FamilySuggestion {
     kind: suggestionKindOrNull(textAt(entry, wireFields.kind)) ?? SuggestionKind.GENERAL,
     message: textAt(entry, wireFields.message),
     personId: textAt(entry, wireFields.personId),
+    recollectionId: textAt(entry, wireFields.recollectionId),
     status: suggestionStatusOrNull(textAt(entry, wireFields.status)) ?? SuggestionStatus.PENDING,
     subject: textAt(entry, wireFields.personName),
   };
@@ -107,6 +108,7 @@ export type FamilySuggestion = {
   kind: SuggestionKind;
   message: string;
   personId: string;
+  recollectionId: string;
   status: SuggestionStatus;
   subject: string;
 };

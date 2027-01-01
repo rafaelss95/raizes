@@ -64,7 +64,7 @@ function authorName({ people }: Family, { authorId, email }: ActiveEntry): strin
   return people.find(({ id }) => id === authorId)?.name ?? email;
 }
 
-function editLines(family: Family, { people }: Edit): ReadonlyArray<HistoryLine> {
+export function editLines(family: Family, { people }: Edit): ReadonlyArray<HistoryLine> {
   const [edit = null] = people;
   const person = family.people.find(({ id }) => id === edit?.personId);
   if (edit == null || person == null) {
@@ -102,6 +102,8 @@ function linesOf(family: Family, change: TreeChange): ReadonlyArray<HistoryLine>
   switch (change.kind) {
     case ChangeKind.ADDITION:
       return [];
+    case ChangeKind.DOCUMENT:
+      return [{ after: '', before: '', label: change.document.title }];
     case ChangeKind.EDIT:
       return editLines(family, change);
     case ChangeKind.HYPOTHESIS:
@@ -125,6 +127,8 @@ function peopleOf({ change }: ActiveEntry): ReadonlyArray<string> {
   switch (change.kind) {
     case ChangeKind.ADDITION:
       return [change.person.id, change.relativeId];
+    case ChangeKind.DOCUMENT:
+      return change.document.people;
     case ChangeKind.EDIT:
       return change.people.map(({ personId }) => personId);
     case ChangeKind.HYPOTHESIS:

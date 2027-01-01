@@ -24,7 +24,7 @@ export function calendarTabsHtml(device: CalendarDevice): string {
   return deviceOrder
     .map(
       (each) =>
-        `<button type="button" data-calendar-device="${each}" aria-pressed="${String(each === device)}">${calendarDeviceTexts[each]}</button>`,
+        `<button class="suggestion-tab" type="button" data-calendar-device="${each}" aria-pressed="${String(each === device)}">${calendarDeviceTexts[each]}</button>`,
     )
     .join('');
 }

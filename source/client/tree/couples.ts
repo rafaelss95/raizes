@@ -2,6 +2,7 @@ import type { Point } from '#source/client/motion/curves';
 import type { CanopyLayout, PlacedPerson, Union } from '#source/client/tree/canopy-types';
 import { parentIds } from '#source/client/family/relatives';
 import { inRem } from '#source/client/page/text-scale';
+import { isFork } from '#source/client/tree/canopy-items';
 import { avatarCenterY, isLinesView, isMiniLevel } from '#source/client/tree/canopy-measures';
 import { PersonRole } from '#source/client/tree/canopy-types';
 
@@ -105,9 +106,7 @@ function placeAboveChild(
   placedById: ReadonlyMap<string, PlacedPerson>,
 ): Point | null {
   const childOf = (parent: string): ReadonlyArray<string> =>
-    limbs.flatMap(({ childId, isFork, parentId }) =>
-      isFork && parentId === parent ? [childId] : [],
-    );
+    limbs.flatMap((limb) => (isFork(limb) && limb.parentId === parent ? [limb.childId] : []));
   const ofSecond = childOf(secondId);
   const child = placedById.get(childOf(firstId).findLast((id) => ofSecond.includes(id)) ?? '');
   return child == null ? null : { x: child.x, y: child.y - FORK_HEIGHT_IN_PIXELS };
