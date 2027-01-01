@@ -3,8 +3,11 @@ import type { Family, Person } from '#source/client/family/family-types';
 import type { Point } from '#source/client/motion/curves';
 import type { PlacedPerson } from '#source/client/tree/canopy-types';
 import { pageAction } from '#source/client/app/page-actions';
-import { viewState } from '#source/client/app/view-state';
+import { Reach, viewState } from '#source/client/app/view-state';
+import { changeFilter, resetFilters } from '#source/client/controls/filter-changes';
 import { Proof } from '#source/client/family/family-types';
+import { LinkLevel } from '#source/client/family/link-level';
+import { firmestFirst } from '#source/client/family/path-level';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { growTo, isPersonInCanopy, renderCanopy, toggleBud } from '#source/client/tree/canopy';
 import { isGrouped } from '#source/client/tree/canopy-items';
@@ -26,6 +29,12 @@ const cards = { inside: 'world', part: 'card' };
 const MOVED_IN_PIXELS = 9;
 const screenMiddle = placeAt(500, 300);
 const SIBLINGS_BUD = 'siblings:child';
+
+function chooseConfirmations(levels: ReadonlyArray<LinkLevel>): void {
+  changeFilter(() => {
+    viewState.confirmations = levels;
+  });
+}
 
 function screenLeftOf(id: string): number {
   const left = currentCanopy()?.positions.get(id)?.x ?? Number.NaN;
@@ -160,6 +169,76 @@ test('keeps who is in the middle of the screen still while every limb opens', ()
   expect(screenLeftOf('line-2')).toBeCloseTo(before);
   expect(viewTransform.scale).toBe(scale);
   expect(viewState.selectedId).toBeNull();
+});
+
+test.each(['canopy', 'lines'])('keeps the limbs of the %s when the filters change', (view) => {
+  const family = familyWithFarAncestor({ parentageProof: Proof.PROBABLE });
+  openWholePage({ family, search: `?view=${view}` });
+  const button = controlOf('limbs-button');
+  button.click();
+  const opened = personIdsIn(cards);
+  expect(opened).not.toContain('line-64');
+  focusOnPerson('line-2');
+  const before = screenLeftOf('line-2');
+  chooseConfirmations(firmestFirst);
+  expect(personIdsIn(cards)).toContain('line-64');
+  expect(button.textContent).toBe(treeCopy.closeLimbs);
+  expect(screenLeftOf('line-2')).toBeCloseTo(before);
+  resetFilters();
+  expect(new Set(personIdsIn(cards))).toStrictEqual(new Set(opened));
+  expect(button.textContent).toBe(treeCopy.closeLimbs);
+  expect(screenLeftOf('line-2')).toBeCloseTo(before);
+});
+
+test('keeps the limbs when the back button undoes a filter', () => {
+  const family = familyWithFarAncestor({ parentageProof: Proof.PROBABLE });
+  const { history } = openWholePage({ family });
+  controlOf('limbs-button').click();
+  const opened = personIdsIn(cards);
+  history.pushState({ layers: [] }, '', '?view=canopy');
+  chooseConfirmations(firmestFirst);
+  expect(personIdsIn(cards)).toContain('line-64');
+  history.go(-1);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(new Set(personIdsIn(cards))).toStrictEqual(new Set(opened));
+  expect(controlOf('limbs-button').textContent).toBe(treeCopy.closeLimbs);
+});
+
+test('keeps an open limb when the filters change', () => {
+  openWholePage({ family: wideFamily });
+  toggleBud('parents:line-4');
+  const shown = new Set(personIdsIn(cards));
+  expect(shown).toContain('line-8');
+  expect(shown).not.toContain('line-10');
+  chooseConfirmations(firmestFirst);
+  expect(new Set(personIdsIn(cards))).toStrictEqual(shown);
+});
+
+test('opens a closed limb only while a search leads to someone in it', () => {
+  openWholePage({
+    family: familyWithFarAncestor({ parentageProof: Proof.PROBABLE }),
+    search: '?reach=complete',
+  });
+  chooseConfirmations(firmestFirst);
+  expect(personIdsIn(cards)).toContain('line-64');
+  toggleBud('parents:line-32');
+  expect(personIdsIn(cards)).not.toContain('line-64');
+  chooseConfirmations([LinkLevel.PROBABLE]);
+  expect(personIdsIn(cards)).toContain('line-64');
+  chooseConfirmations(firmestFirst);
+  expect(personIdsIn(cards)).not.toContain('line-64');
+});
+
+test('lets a wider reach open what was closed', () => {
+  openWholePage({ family: wideFamily });
+  const button = controlOf('limbs-button');
+  button.click();
+  button.click();
+  expect(personIdsIn(cards)).not.toContain('line-64');
+  changeFilter(() => {
+    viewState.reach = Reach.COMPLETE;
+  });
+  expect(personIdsIn(cards)).toContain('line-64');
 });
 
 test('leaves room around the start person when every relative is open', () => {

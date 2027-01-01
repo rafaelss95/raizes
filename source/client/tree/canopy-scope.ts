@@ -8,7 +8,7 @@ import {
   siblingsWithoutParents,
 } from '#source/client/family/relatives';
 import { openGenerationCount } from '#source/client/tree/canopy-measures';
-import { budKey, chosenBuds } from '#source/client/tree/canopy-store';
+import { budKey, chosenBuds, wasClosedEarlier } from '#source/client/tree/canopy-store';
 import { LimbKind } from '#source/client/tree/canopy-types';
 import { leadsToMatch } from '#source/client/tree/match-limbs';
 
@@ -28,7 +28,12 @@ export function hasAllBranches({ branches }: CanopyScope): boolean {
 }
 
 export function isLimbOpen(scope: CanopyScope, kind: LimbKind, id: string, level: number): boolean {
-  return chosenBuds().get(budKey(kind, id)) ?? isLimbOpenAtFirst(scope, kind, id, level);
+  const key = budKey(kind, id);
+  const isOpen = chosenBuds().get(key);
+  if (isOpen != null) {
+    return isOpen;
+  }
+  return wasClosedEarlier(key) ? leadsToMatch(kind, id) : isLimbOpenAtFirst(scope, kind, id, level);
 }
 
 export function isWithoutFamily(scope: CanopyScope, id: string): boolean {

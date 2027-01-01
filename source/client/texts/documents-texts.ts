@@ -1,6 +1,5 @@
 import type { Kinship } from '#source/client/texts/kinship-words';
 import { TextPart } from '#source/client/family/document-text';
-import { VoiceState } from '#source/client/scenes/documents/reading-voice';
 import { capitalized } from '#source/client/texts/joined-text';
 import { kinshipInSentence, kinshipOfViewer } from '#source/client/texts/kinship-words';
 
@@ -42,28 +41,6 @@ export const documentLevelTexts = {
 export const lockedTexts = {
   note: 'Este documento é reservado. Só abre para as pessoas citadas nele e para quem tem permissão no perfil de acesso.',
 };
-const voiceButtonTexts = {
-  [VoiceState.FAILED]: 'Ouvir',
-  [VoiceState.MISSING]: 'Ouvir',
-  [VoiceState.PAUSED]: 'Continuar',
-  [VoiceState.SILENT]: 'Ouvir',
-  [VoiceState.SPEAKING]: 'Pausar',
-} satisfies Record<VoiceState, string>;
-const voiceActions = {
-  [VoiceState.FAILED]: 'Ouvir',
-  [VoiceState.MISSING]: 'Ouvir',
-  [VoiceState.PAUSED]: 'Continuar a ouvir',
-  [VoiceState.SILENT]: 'Ouvir',
-  [VoiceState.SPEAKING]: 'Pausar',
-} satisfies Record<VoiceState, string>;
-const voiceNotices = {
-  [VoiceState.FAILED]: 'A voz parou no meio. Toque em Ouvir para tentar de novo.',
-  [VoiceState.MISSING]:
-    'Este dispositivo não tem voz em português. Dá para baixar uma nos Ajustes, em Acessibilidade.',
-  [VoiceState.PAUSED]: '',
-  [VoiceState.SILENT]: '',
-  [VoiceState.SPEAKING]: '',
-} satisfies Record<VoiceState, string>;
 const textTabNames = {
   [TextPart.SUMMARY]: 'Resumo',
   [TextPart.TODAY]: 'Português de hoje',
@@ -135,20 +112,12 @@ export function speedText(rate: number): string {
   return `${rate.toLocaleString('pt-BR')}x`;
 }
 
+export function textPartName(part: TextPart): string {
+  return partNames[part];
+}
+
 export function textTabName(part: TextPart): string {
   return textTabNames[part];
-}
-
-export function voiceButtonText(state: VoiceState): string {
-  return voiceButtonTexts[state];
-}
-
-export function voiceNotice(state: VoiceState): string {
-  return voiceNotices[state];
-}
-
-export function voiceToolText(state: VoiceState, part: TextPart): string {
-  return `${voiceActions[state]} ${partNames[part]}`;
 }
 
 function sourceHost(address: string): string {

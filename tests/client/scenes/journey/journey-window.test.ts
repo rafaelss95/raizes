@@ -11,6 +11,7 @@ import { journeyTexts } from '#source/client/texts/journey-texts';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { textsOn } from '#tests/client/scenes/fakes/fake-canvas';
 import {
+  firePage,
   pageCanvas,
   pageElement,
   pageElementLike,
@@ -71,6 +72,55 @@ test('travels to the end and starts again', async () => {
   pageElement('journey-skip').fire('click');
   await passTime(3000);
   expect(pageElement('journey-title').textContent).toBe('Vale');
+});
+
+test('starts again after the visitor leaves the page at the end', async () => {
+  openPage('child');
+  pageElement('journey-skip').fire('click');
+  await passTime(3000);
+  firePage('visibilitychange');
+  expect(pageElement('journey-title').textContent).toBe('');
+  expect(pageElement('journey-skip').textContent).toBe(journeyTexts.skip);
+  await passTime(3000);
+  expect(pageElement('journey-title').textContent).toBe('Vale');
+});
+
+test('keeps the chosen place and the middle of the journey when the visitor leaves', async () => {
+  openPage('child');
+  await passTime(3000);
+  firePage('visibilitychange');
+  expect(pageElement('journey-title').textContent).toBe('Vale');
+  pageElement('journey-skip').fire('click');
+  await passTime(3000);
+  placeButton('valley')?.fire('click');
+  await passTime(2000);
+  firePage('visibilitychange');
+  await passTime(1000);
+  expect(pageElement('journey-title').textContent).toBe('Vale, Praia');
+});
+
+test('tells the journey again in still pictures with less motion', async () => {
+  openPage('child', { isMotionReduced: true });
+  const { ending, stops } = buildJourney('child');
+  expect(pageElement('journey-title').textContent).toBe(ending.title);
+  pageElement('journey-skip').fire('click');
+  for (const { endTime, startTime, title } of stops) {
+    expect(pageElement('journey-title').textContent).toBe(title);
+    expect(pageElement('journey-skip').textContent).toBe(journeyTexts.skip);
+    await passTime((endTime - startTime) * 1000 + 1);
+  }
+  expect(pageElement('journey-title').textContent).toBe(ending.title);
+  expect(pageElement('journey-skip').textContent).toBe(journeyTexts.watchAgain);
+});
+
+test('skips the still pictures', async () => {
+  openPage('child', { isMotionReduced: true });
+  const { ending } = buildJourney('child');
+  pageElement('journey-skip').fire('click');
+  pageElement('journey-skip').fire('click');
+  expect(pageElement('journey-title').textContent).toBe(ending.title);
+  await passTime(60_000);
+  expect(pageElement('journey-title').textContent).toBe(ending.title);
 });
 
 test('skips to the end', async () => {

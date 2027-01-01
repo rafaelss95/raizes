@@ -143,6 +143,8 @@
 .godparents {
   display: grid;
   gap: var(--space-6);
+  list-style: none;
+  padding: 0;
 }
 
 .origin {

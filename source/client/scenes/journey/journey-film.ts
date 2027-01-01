@@ -21,6 +21,8 @@ import { placeAt } from '#source/client/scenes/journey/journey-places';
 import { placeOf } from '#source/client/scenes/journey/map-geometry';
 
 const FLIGHT_IN_MILLISECONDS = 1100;
+const MILLISECONDS_PER_SECOND = 1000;
+const STILL_TIME_BEFORE_END_IN_SECONDS = 0.5;
 const TEXT_SLACK_IN_PIXELS = 24;
 
 export class JourneyFilm {
@@ -36,6 +38,7 @@ export class JourneyFilm {
   #pace: FramePace = { sharpness: 2, slowFrameCount: 0 };
   #request = 0;
   #scene: JourneyScene | null = null;
+  #stillTimer: ReturnType<typeof setTimeout> | undefined = undefined;
   #textHeight = 0;
 
   constructor(elements: JourneyElements) {
@@ -54,11 +57,16 @@ export class JourneyFilm {
     return this.#scene != null;
   }
 
+  get isResting(): boolean {
+    return this.hasArrived && this.#chosenPlaceId == null && !isMotionReduced();
+  }
+
   choosePlace(placeId: string): void {
     const scene = this.#scene;
     if (scene == null) {
       return;
     }
+    clearTimeout(this.#stillTimer);
     this.#elapsed = Math.max(this.#elapsed, scene.total);
     this.#chosenPlaceId = placeId;
     markChosenPlace(this.#elements, placeId);
@@ -70,6 +78,7 @@ export class JourneyFilm {
 
   close(): void {
     cancelAnimationFrame(this.#request);
+    clearTimeout(this.#stillTimer);
     this.#scene = null;
   }
 
@@ -131,6 +140,13 @@ export class JourneyFilm {
     if (this.hasArrived && scene.stops.length > 0) {
       this.#clearPlace();
       this.#rewind(scene);
+      if (isMotionReduced()) {
+        this.#showStop(scene, 0);
+      }
+      return;
+    }
+    if (isMotionReduced()) {
+      this.#rewind(scene);
       return;
     }
     this.#elapsed = Math.max(this.#elapsed, scene.pullBackTime);
@@ -169,6 +185,7 @@ export class JourneyFilm {
   }
 
   #rewind(scene: JourneyScene): void {
+    clearTimeout(this.#stillTimer);
     this.#elapsed = isMotionReduced() ? scene.total : 0;
     this.#flight = null;
     this.#freeCamera = null;
@@ -219,5 +236,18 @@ export class JourneyFilm {
     if (isMotionReduced() && this.#scene != null) {
       this.#show(this.#scene);
     }
+  }
+  #showStop(scene: JourneyScene, index: number): void {
+    const stop = scene.stops[index];
+    if (stop == null) {
+      this.#rewind(scene);
+      return;
+    }
+    this.#elapsed = stop.endTime - STILL_TIME_BEFORE_END_IN_SECONDS;
+    this.#showStill();
+    this.#stillTimer = setTimeout(
+      () => this.#showStop(scene, index + 1),
+      (stop.endTime - stop.startTime) * MILLISECONDS_PER_SECOND,
+    );
   }
 }

@@ -15,8 +15,8 @@ import { newcomerTexts } from '#source/client/texts/newcomer-texts';
 import { isFanView } from '#source/client/views/shown-view';
 
 export function changeFilter(change: () => void): void {
-  releaseView();
   if (isFanView()) {
+    releaseView();
     applyChange(change);
     pageAction('highlightFanFamilies')();
     pageAction('updateHighlight')();

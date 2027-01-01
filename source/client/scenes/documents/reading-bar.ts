@@ -8,7 +8,8 @@ import {
   speedRate,
 } from '#source/client/scenes/documents/reading-speed';
 import { iconHtml, voiceShape } from '#source/client/scenes/documents/voice-look';
-import { speedText, voiceButtonText, voiceNotice } from '#source/client/texts/documents-texts';
+import { speedText } from '#source/client/texts/documents-texts';
+import { voiceButtonText, voiceNotice } from '#source/client/texts/voice-texts';
 
 export function showChosenSpeed(chosen: ReadingSpeed): void {
   for (const button of elementOf('reading-speeds', HTMLElement).querySelectorAll<HTMLElement>(

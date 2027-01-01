@@ -15,7 +15,7 @@ import { startPage } from '#source/client/app/page';
 import { pageParts } from '#source/client/app/page-parts';
 import { pageHtml } from '#source/client/page/page-html';
 import { forgetTree } from '#source/client/scenes/tree-3d/open-tree';
-import { forgetBudsOfOtherFilters } from '#source/client/tree/canopy-store';
+import { forgetBuds } from '#source/client/tree/canopy-store';
 import { FakeHistory, showAddress } from '#tests/client/app/fakes/fake-history';
 import {
   controlOf,
@@ -74,7 +74,7 @@ export function openWholePage({
       width: AREA_WIDTH_IN_PIXELS,
     };
   }
-  forgetBudsOfOtherFilters('');
+  forgetBuds();
   forgetTree();
   startPage({ linkedPersonId, updates: family.updates ?? [], visitor });
   vi.advanceTimersByTime(FIRST_FRAMES_IN_MILLISECONDS);

@@ -20,7 +20,7 @@ import {
 import { chooseSpeed, chosenSpeed, speedRate } from '#source/client/scenes/documents/reading-speed';
 import { ReadingStage } from '#source/client/scenes/documents/reading-stage';
 import {
-  deviceVoice,
+  canSpeak,
   ReadingVoice,
   VoiceState,
   watchVoices,
@@ -38,7 +38,8 @@ import {
   shownTextPart,
 } from '#source/client/scenes/documents/text-tabs';
 import { iconHtml, voiceShape } from '#source/client/scenes/documents/voice-look';
-import { correctText, documentTexts, voiceToolText } from '#source/client/texts/documents-texts';
+import { correctText, documentTexts } from '#source/client/texts/documents-texts';
+import { voiceToolText } from '#source/client/texts/voice-texts';
 import { hasManagement } from '#source/infrastructure/profile-permissions';
 
 const HIGHEST_SHARE = 0.12;
@@ -82,7 +83,7 @@ export class TextTools {
     this.#useSpeed(chosenSpeed());
     showVoiceState(this.#voice.state);
     watchVoices(() => {
-      if (this.#voice.state === VoiceState.MISSING && deviceVoice() != null) {
+      if (this.#voice.state === VoiceState.MISSING && canSpeak()) {
         this.silence();
       }
     });
@@ -250,7 +251,7 @@ export class TextTools {
 
   #start(familyDocument: FamilyDocument, part: TextPart): void {
     const phrases = this.#phrasesOf(familyDocument, part);
-    if (deviceVoice() != null) {
+    if (canSpeak()) {
       this.#makeRoom(part);
       this.#part = part;
     }

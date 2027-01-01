@@ -12,6 +12,7 @@ const deviceVoices = [
 export class FakeSpeech {
   readonly cancel = vi.fn<() => void>();
   readonly spoken: FakeUtterance[] = [];
+  isAnswering = true;
   voices: ReadonlyArray<object> = deviceVoices;
   readonly #listeners = new Map<string, FakeListener>();
 
@@ -38,6 +39,9 @@ export class FakeSpeech {
 
   speak(utterance: FakeUtterance): void {
     this.spoken.push(utterance);
+    if (this.isAnswering) {
+      utterance.fire('start', {});
+    }
   }
 
   updateVoices(voices: ReadonlyArray<object>): void {

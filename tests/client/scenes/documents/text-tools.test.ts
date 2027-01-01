@@ -9,12 +9,8 @@ import { setFamily } from '#source/client/family/family-store';
 import { startDocuments } from '#source/client/scenes/documents/document-window';
 import { ReadingSpeed } from '#source/client/scenes/documents/reading-speed';
 import { VoiceState } from '#source/client/scenes/documents/reading-voice';
-import {
-  documentTexts,
-  voiceButtonText,
-  voiceNotice,
-  voiceToolText,
-} from '#source/client/texts/documents-texts';
+import { documentTexts } from '#source/client/texts/documents-texts';
+import { voiceButtonText, voiceNotice, voiceToolText } from '#source/client/texts/voice-texts';
 import { anyValue, elementsLike } from '#tests/client/scenes/fakes/element-look';
 import {
   pageElement,

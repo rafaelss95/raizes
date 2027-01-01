@@ -100,7 +100,11 @@ The build fails when the scripts of the first screen, together, pass the limit i
 
 The reading goes at 0.5x, 1x, or 2x, and the device remembers the choice. At 1x a line takes about as long as somebody who reads it aloud. The voice of the device reads at the same speed, and only after a touch, because iPhones refuse a voice that starts alone.
 
-While it speaks, the voice leads: each word it reaches moves the picture and the text (`voice-pace.ts`), and a voice that does not tell its words moves them phrase by phrase. The text never leaves the device, so only a voice installed in it is used, and the page tells when there is none in Portuguese.
+While it speaks, the voice leads: each word it reaches moves the picture and the text (`voice-pace.ts`), and a voice that does not tell its words moves them phrase by phrase.
+
+The text never leaves the device, so only a voice installed in it is used. Safari and every browser of the iPhone speak only with voices of the device, and since iOS 26.3 they load the list of voices late, so there the page asks for Brazilian Portuguese and lets the system choose the voice.
+
+Elsewhere the page chooses a local voice from the list. When there is none in Portuguese, or none answers in six seconds, the page tells how to download one.
 
 ### Speed limits
 
@@ -359,7 +363,7 @@ The menu has few items, in groups of more than one, and a window that only compl
 
 - The kinship of two people opens from the people window, takes its place, and goes back to the same list.
 - The timeline opens over the dates window, and closing it returns there.
-- The journey opens from the map, because both tell where the family lived.
+- The journey opens from the map, because both tell where the family lived. It starts over each time it opens, and when the visitor leaves the page at its end with no place chosen. With less motion it opens at the end, and `Ver de novo` shows each stop as a still picture.
 - The list of sent suggestions has the button that starts a new one.
 
 Each of them keeps its own address, so an old link still opens it.
@@ -403,6 +407,7 @@ The views that draw the tree with cards or lines share these parts. None of them
 
 - A band behind each generation has its name in a column of its own, so no text covers a card. Up close, the column is narrow and also has the years of birth of the people drawn in the band, or of baptism when the birth has no year. From afar it has only the names, and the whole tree fits beside it.
 - A small map of the tree shows which part is on the screen, and a press on it goes there. On a phone it appears while the tree moves and leaves shortly after. It never appears while the whole tree fits on the screen.
+- A change of the filters keeps the limbs and the place of the screen as they were, also when it is undone. Only a search, such as a surname, opens the limbs on the way to who it finds, and a wider reach opens what was closed.
 - One button opens every limb, and closes them once they are all open. Closing stops at the generations that are always open. The button that frames the tree changes only the zoom. On a narrow phone the zoom buttons leave, because two fingers do the same.
 - A couple stands side by side with a sign, and siblings stand apart, joined by the line above them. In the canopy the cards also touch. `itemGaps` in `canopy-measures.ts` keeps siblings further apart than a couple.
 - `source/client/family/union-kind.ts` picks the sign. Joined rings mean married, also after a death. Rings apart mean separated. A plain dash means that the file has no marriage, as for companions and for parents without a relationship. The legend explains each one. Two parents without a relationship get no sign, no frame, and some distance when one of them has a spouse on the tree, so only the married two look like a couple.

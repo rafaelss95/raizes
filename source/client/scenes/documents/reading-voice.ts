@@ -1,3 +1,5 @@
+const ANSWER_LIMIT_IN_MILLISECONDS = 6000;
+const APPLE_VENDOR = 'Apple Computer, Inc.';
 const BRAZILIAN_PATTERN = /^pt[-_]BR/iu;
 const LANGUAGE = 'pt-BR';
 const PORTUGUESE_PATTERN = /^pt\b/iu;
@@ -100,15 +102,23 @@ export class ReadingVoice {
 
   #speak(): void {
     const { phrase } = this;
-    const voice = deviceVoice();
-    if (phrase == null || voice == null) {
-      this.#end(voice == null ? VoiceState.MISSING : VoiceState.SILENT);
+    if (phrase == null || !canSpeak()) {
+      this.#end(phrase == null ? VoiceState.SILENT : VoiceState.MISSING);
       return;
     }
     const start = this.#spokenLength ?? 0;
     const turn = this.#turn;
     const utterance = new SpeechSynthesisUtterance(phrase.text.slice(start));
-    Object.assign(utterance, { lang: LANGUAGE, rate: this.#rate, voice });
+    Object.assign(utterance, { lang: LANGUAGE, rate: this.#rate, voice: deviceVoice() });
+    const answerLimit = setTimeout(() => {
+      if (turn === this.#turn) {
+        this.#end(VoiceState.MISSING);
+        this.#onChange();
+      }
+    }, ANSWER_LIMIT_IN_MILLISECONDS);
+    for (const type of ['start', 'boundary', 'end', 'error'] as const) {
+      utterance.addEventListener(type, () => clearTimeout(answerLimit));
+    }
     utterance.addEventListener('boundary', ({ charIndex }) => {
       if (turn === this.#turn) {
         this.#spokenLength = start + charIndex;
@@ -134,8 +144,19 @@ export class ReadingVoice {
   }
 }
 
-export function deviceVoice(): SpeechSynthesisVoice | null {
-  if (!('speechSynthesis' in globalThis)) {
+export function canSpeak(): boolean {
+  return 'speechSynthesis' in globalThis && (isVoiceChosenBySystem() || deviceVoice() != null);
+}
+
+export function watchVoices(onChange: () => void): void {
+  if ('speechSynthesis' in globalThis) {
+    speechSynthesis.addEventListener?.('voiceschanged', onChange);
+    deviceVoice();
+  }
+}
+
+function deviceVoice(): SpeechSynthesisVoice | null {
+  if (isVoiceChosenBySystem()) {
     return null;
   }
   const voices = speechSynthesis
@@ -145,10 +166,8 @@ export function deviceVoice(): SpeechSynthesisVoice | null {
   return voices.find(({ lang }) => BRAZILIAN_PATTERN.test(lang)) ?? first;
 }
 
-export function watchVoices(onChange: () => void): void {
-  if ('speechSynthesis' in globalThis) {
-    speechSynthesis.addEventListener?.('voiceschanged', onChange);
-  }
+function isVoiceChosenBySystem(): boolean {
+  return navigator.vendor === APPLE_VENDOR;
 }
 
 export type SpokenPhrase = { elements: ReadonlyArray<HTMLElement>; text: string };

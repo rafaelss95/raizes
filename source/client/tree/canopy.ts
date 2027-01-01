@@ -249,7 +249,7 @@ function layoutOfView(): CanopyLayout {
 
 function openEveryLimb(): void {
   const before = currentCanopy();
-  const middle = before == null ? null : personInTheMiddle(before);
+  const [middle = null] = before == null ? [] : peopleFromTheMiddle(before);
   if (before == null || middle == null) {
     return;
   }
@@ -263,16 +263,23 @@ function openEveryLimb(): void {
   showMinimap();
 }
 
-function personInTheMiddle({ placedPeople }: CanopyLayout): PlacedPerson | null {
+export function redrawInPlace(before: CanopyLayout): void {
+  const after = layoutOfView();
+  const anchor = peopleFromTheMiddle(before).find(({ id }) => after.positions.has(id));
+  if (anchor == null) {
+    renderCanopy(true);
+  } else {
+    redrawAround(anchor.id, before, false);
+  }
+}
+
+function peopleFromTheMiddle({ placedPeople }: CanopyLayout): ReadonlyArray<PlacedPerson> {
   const { height, width } = treeArea();
   const { scale, x, y } = viewTransform;
   const middle = { x: (width / 2 - x) / scale, y: (height / 2 - y) / scale };
   const distanceOf = (placed: PlacedPerson): number =>
     Math.hypot(placed.x - middle.x, placed.y + placed.height / 2 - middle.y);
-  const [nearest = null] = placedPeople.toSorted(
-    (one, other) => distanceOf(one) - distanceOf(other),
-  );
-  return nearest;
+  return placedPeople.toSorted((one, other) => distanceOf(one) - distanceOf(other));
 }
 
 function placeKeyOf({ dataset }: HTMLElement): string {

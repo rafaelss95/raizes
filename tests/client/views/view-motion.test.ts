@@ -1,6 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { viewState, ViewId } from '#source/client/app/view-state';
+import { LinkLevel } from '#source/client/family/link-level';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { captureFaces } from '#source/client/views/faces';
 import { switchView } from '#source/client/views/switch-view';
@@ -81,13 +82,22 @@ test('changes the view at once for who prefers less motion', () => {
   expect(ghosts()).toHaveLength(0);
 });
 
-test('draws a change of the filters with motion', () => {
+test('flies the faces to what a search of the filters finds', () => {
+  openWholePage();
+  redrawWithMotion(() => {
+    viewState.confirmations = [LinkLevel.PROBABLE];
+  });
+  expect(personIdsIn({ inside: 'world', part: 'card' })).not.toContain('grandfather');
+  expect(ghosts().map(({ textContent }) => textContent)).toContain('AL');
+});
+
+test('keeps the tree in its place while the filters only hide or show people', () => {
   openWholePage();
   redrawWithMotion(() => {
     viewState.branches = ['bosque'];
   });
   expect(personIdsIn({ inside: 'world', part: 'card' })).not.toContain('grandfather');
-  expect(ghosts().map(({ textContent }) => textContent)).toContain('AL');
+  expect(ghosts()).toHaveLength(0);
 });
 
 test('takes the face of an ancestor of both sides from the sector on the screen', () => {

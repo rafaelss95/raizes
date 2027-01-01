@@ -1,11 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import {
-  deviceVoice,
-  ReadingVoice,
-  VoiceState,
-} from '#source/client/scenes/documents/reading-voice';
+import { canSpeak, ReadingVoice, VoiceState } from '#source/client/scenes/documents/reading-voice';
 import { FakeSpeech } from '#tests/client/scenes/fakes/fake-speech';
 
+const LONG_TIME = 10_000;
 const phrases = ['One.', 'Two.'].map((text) => ({ elements: [], text }));
 const onChange = vi.fn<() => void>();
 const onWord = vi.fn<() => void>();
@@ -16,6 +13,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 function startVoice(): StartedVoice {
@@ -23,14 +21,42 @@ function startVoice(): StartedVoice {
 }
 
 test('prefers a voice of Brazil that lives in the device', () => {
-  const speech = new FakeSpeech();
-  expect(deviceVoice()).toStrictEqual({ lang: 'pt-BR', localService: true });
+  const { speech, voice } = startVoice();
+  voice.start(phrases);
+  expect(speech.spoken.at(-1)?.voice).toStrictEqual({ lang: 'pt-BR', localService: true });
   speech.voices = [{ lang: 'pt-PT', localService: true }];
-  expect(deviceVoice()).toStrictEqual({ lang: 'pt-PT', localService: true });
+  voice.start(phrases);
+  expect(speech.spoken.at(-1)?.voice).toStrictEqual({ lang: 'pt-PT', localService: true });
   speech.voices = [{ lang: 'pt-BR', localService: false }];
-  expect(deviceVoice()).toBeNull();
+  expect(canSpeak()).toBe(false);
   vi.unstubAllGlobals();
-  expect(deviceVoice()).toBeNull();
+  expect(canSpeak()).toBe(false);
+});
+
+test('lets an iPhone choose the voice while its list is still empty', () => {
+  const { speech, voice } = startVoice();
+  vi.stubGlobal('navigator', { vendor: 'Apple Computer, Inc.' });
+  speech.voices = [];
+  voice.start(phrases);
+  expect(voice.state).toBe(VoiceState.SPEAKING);
+  expect(speech.spoken).toMatchObject([{ lang: 'pt-BR', voice: null }]);
+});
+
+test('tells when no voice answers in time', () => {
+  vi.useFakeTimers();
+  const { speech, voice } = startVoice();
+  voice.start(phrases);
+  vi.advanceTimersByTime(LONG_TIME);
+  expect(voice.state).toBe(VoiceState.SPEAKING);
+  speech.isAnswering = false;
+  voice.start(phrases);
+  voice.pause();
+  vi.advanceTimersByTime(LONG_TIME);
+  expect(voice.state).toBe(VoiceState.PAUSED);
+  voice.resume();
+  vi.advanceTimersByTime(LONG_TIME);
+  expect(voice.state).toBe(VoiceState.MISSING);
+  expect(voice.phrase).toBeNull();
 });
 
 test('reads one phrase after the other to the end', () => {

@@ -1,10 +1,14 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Face, Faces } from '#source/client/views/faces';
 import { pageAction } from '#source/client/app/page-actions';
+import { releaseView } from '#source/client/controls/drawer-space';
+import { isTreeSearched } from '#source/client/controls/tree-matches';
 import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
 import { isCanopyView, isDrawingView, readingPane, worldElement } from '#source/client/page/areas';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { animateFromOrigin } from '#source/client/tree/animate-origin';
+import { redrawInPlace } from '#source/client/tree/canopy';
+import { currentCanopy } from '#source/client/tree/canopy-store';
 import { growCanopy } from '#source/client/tree/grow-canopy';
 import { applyViewTransform } from '#source/client/tree/viewport';
 import { centerOf } from '#source/client/views/center';
@@ -60,9 +64,16 @@ export function enterView(before: Faces | null = null): void {
 
 export function redrawWithMotion(change: () => void): void {
   const before = captureFaces();
+  const canopy = currentCanopy();
   change();
-  pageAction('render')(true);
-  enterView(before);
+  if (canopy == null || !isCanopyView() || isTreeSearched()) {
+    releaseView();
+    pageAction('render')(true);
+    enterView(before);
+  } else {
+    redrawInPlace(canopy);
+    pageAction('updateHighlight')();
+  }
 }
 
 export function revealGenerations(): void {
