@@ -28,13 +28,13 @@ export const toConfirmTexts = {
     [LifeFact.MARRIAGE]: 'casamento',
   },
   fullName: 'nome completo',
+  groups: {
+    [GapStatus.LIKELY]: 'Falta ter certeza',
+    [GapStatus.MISSING]: 'Ainda não sabemos',
+    [GapStatus.UNPROVEN]: 'Falta o documento',
+  },
   heading: 'A confirmar',
   isBirthday: (text: string): boolean => BIRTHDAY_PATTERN.test(text),
-  kinds: {
-    [GapStatus.LIKELY]: 'provável',
-    [GapStatus.MISSING]: 'falta',
-    [GapStatus.UNPROVEN]: 'sem documento',
-  },
   maidenName: 'nome de solteira',
   placeOf: (fact: string): string => `lugar do ${fact}`,
   tellsMaidenName: (note: string): boolean => MAIDEN_PATTERN.test(note),

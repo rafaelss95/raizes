@@ -13,6 +13,7 @@ export enum LinkLevel {
 const evidenceLevels = {
   [Evidence.BOOK]: LinkLevel.PROBABLE,
   [Evidence.COPY]: LinkLevel.VERY_PROBABLE,
+  [Evidence.MATCH]: LinkLevel.VERY_PROBABLE,
   [Evidence.PAPERS]: LinkLevel.PROBABLE,
 } satisfies Record<Evidence, WeakLevel>;
 
@@ -69,18 +70,22 @@ export function parentageLevel(id: string): LinkLevel | null {
   if (person == null || isClosed || parentIds(id).length === 0) {
     return null;
   }
-  const level = writtenLevel(person);
-  const isToldByFamily = parentIds(id).every((parentId) => parentId === person.familyParent);
-  return isWeakLevel(level) && isToldByFamily ? LinkLevel.FAMILY : level;
+  const levels = parentIds(id).map((parentId) => levelWith(person, parentId));
+  return weakestLevel(levels.filter((level) => isWeakLevel(level))) ?? levels.at(0) ?? null;
 }
 
 export function parentLevel(parentId: string, childId: string): LinkLevel | null {
-  const level = parentageLevel(childId);
-  if (level == null || !parentIds(childId).includes(parentId)) {
-    return null;
-  }
-  const isToldByFamily = findPerson(childId)?.familyParent === parentId;
-  return isWeakLevel(level) && isToldByFamily ? LinkLevel.FAMILY : level;
+  const child = findPerson(childId);
+  const isKnown = parentageLevel(childId) != null && parentIds(childId).includes(parentId);
+  return child == null || !isKnown ? null : levelWith(child, parentId);
+}
+
+export function weakestLevel(levels: ReadonlyArray<WeakLevel>): WeakLevel | null {
+  return levels.find((level) => level === LinkLevel.PROBABLE) ?? levels.at(0) ?? null;
+}
+
+export function evidenceLevel(evidence: Evidence): WeakLevel {
+  return evidenceLevels[evidence];
 }
 
 export function levelOf(proof: Proof): LinkLevel {
@@ -99,6 +104,18 @@ export function levelOf(proof: Proof): LinkLevel {
     case Proof.PROBABLE:
       return LinkLevel.PROBABLE;
   }
+}
+
+function levelWith(person: Person, parentId: string): LinkLevel {
+  const { familyParent, strongerParent } = person;
+  const level = writtenLevel(person);
+  if (!isWeakLevel(level)) {
+    return level;
+  }
+  if (familyParent === parentId) {
+    return LinkLevel.FAMILY;
+  }
+  return strongerParent?.id === parentId ? evidenceLevels[strongerParent.evidence] : level;
 }
 
 function writtenLevel({ parentageEvidence, parentageProof, proof }: Person): LinkLevel {

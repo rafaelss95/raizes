@@ -7,7 +7,7 @@ import { originLines } from '#source/client/family/document-origin';
 import { isGuest, personOf } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { linkDoubt } from '#source/client/family/link-doubt';
-import { weakLevelBetween } from '#source/client/family/link-level';
+import { weakestLevel, weakLevelBetween } from '#source/client/family/link-level';
 import { personUnions } from '#source/client/family/person-unions';
 import { areCompanions, areFormerSpouses, parentIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
@@ -60,7 +60,7 @@ export function sheetContents(couple: Couple): SheetContents {
 function childLine(id: string, coupleIds: ReadonlyArray<string>): SheetChild {
   const person = personOf(id);
   const levels = coupleIds.flatMap((parentId) => weakLevelBetween(parentId, id) ?? []);
-  const weakLevel = levels.at(0) ?? null;
+  const weakLevel = weakestLevel(levels);
   return {
     couple: couplesOf(id).at(0) ?? null,
     id,

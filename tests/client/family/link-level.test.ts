@@ -38,6 +38,7 @@ test('prefers the proof of the parents to the proof of the person', () => {
 test.each([
   [Evidence.BOOK, LinkLevel.PROBABLE],
   [Evidence.COPY, LinkLevel.VERY_PROBABLE],
+  [Evidence.MATCH, LinkLevel.VERY_PROBABLE],
   [Evidence.PAPERS, LinkLevel.PROBABLE],
 ])('gives the evidence %s the level %s', (parentageEvidence, level) => {
   setFamily(familyWith({ child: { parentageEvidence, parentageProof: Proof.PROBABLE } }));
@@ -64,6 +65,17 @@ test('keeps the parent the family confirms apart from the probable one', () => {
   expect(isWeakLinkBetween('mother', 'child')).toBe(false);
   expect(isWeakLinkBetween('father', 'child')).toBe(true);
   expect(weakLinkWords('child')).toBe('parentesco com o pai: provável');
+});
+
+test('gives one parent a stronger level and lets the weakest stand for both', () => {
+  const strongerParent = { evidence: Evidence.MATCH, id: 'mother' };
+  const parents = { parentageEvidence: Evidence.PAPERS, parentageProof: Proof.PROBABLE };
+  setFamily(familyWith({ child: { ...parents, strongerParent } }));
+  expect(parentLevel('mother', 'child')).toBe(LinkLevel.VERY_PROBABLE);
+  expect(parentLevel('father', 'child')).toBe(LinkLevel.PROBABLE);
+  expect(parentageLevel('child')).toBe(LinkLevel.PROBABLE);
+  setFamily(familyWith({ child: { ...parents, parentageProof: Proof.DOCUMENT, strongerParent } }));
+  expect(parentLevel('mother', 'child')).toBe(LinkLevel.DOCUMENT);
 });
 
 test('takes a single parent the family confirms as confirmed', () => {

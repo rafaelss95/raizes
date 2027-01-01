@@ -21,9 +21,17 @@ test('leaves out the label that the line already has', () => {
   expect(placesHtml([], 'Locais')).toBe('');
 });
 
-test('calls a birthplace a state when only the state is known', () => {
+test('writes a probable state, and a state outside the facts', () => {
+  const place = { isProbable: true, label: 'Estado de origem', place: 'Paraíba, Brasil' };
+  expect(plainHtml(placesHtml([place], 'Locais'))).toBe('Estado de origem: Paraíba (provável)');
+  expect(plainHtml(placesHtml([{ ...place, fact: LifeFact.DEATH }], 'Estado de origem'))).toBe(
+    'Na Paraíba (provável, cidade não identificada)',
+  );
+});
+
+test('writes a birthplace without its label, also when only the state is known', () => {
   const birth = { fact: LifeFact.BIRTH, label: 'Naturalidade', place: 'Paraíba, Brasil' };
-  expect(plainHtml(placesHtml([birth], 'Nascimento'))).toBe('Estado: Paraíba');
+  expect(plainHtml(placesHtml([birth], 'Nascimento'))).toBe('Na Paraíba (cidade não identificada)');
   expect(plainHtml(placesHtml([{ ...birth, place: 'Areia, PB, Brasil' }], 'Nascimento'))).toBe(
     'Areia/PB',
   );

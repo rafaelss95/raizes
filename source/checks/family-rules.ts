@@ -6,6 +6,7 @@ import { searchProblems } from '#source/checks/search-rules';
 import { sourceProblems } from '#source/checks/source-rules';
 import { loosePeople } from '#source/client/family/family-reach';
 import { Evidence, Proof } from '#source/client/family/family-types';
+import { evidenceLevel, LinkLevel } from '#source/client/family/link-level';
 import { unknownTokens } from '#source/client/family/person-tokens';
 import { plainHtml } from '#source/client/page/plain-html';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
@@ -27,6 +28,9 @@ export function familyProblems(family: Family): ReadonlyArray<string> {
         : [],
       hasUnexplainedSibling(person) ? `${place} has a probable sibling without a reason` : [],
       hasStrangeParent(person) ? `${place} has a family parent who is no parent` : [],
+      hasStrangeStrongerParent(person)
+        ? `${place} has a stronger parent who is no parent, or is not stronger`
+        : [],
       hasUnexplainedPlace(person) ? `${place} has a probable place without a reason` : [],
       repeatsKinship(person, givenNames) ? `${place} has a note that repeats a kinship` : [],
     ].flat();
@@ -50,6 +54,20 @@ export function familyProblems(family: Family): ReadonlyArray<string> {
 
 function hasStrangeParent({ familyParent, father, mother }: Person): boolean {
   return familyParent != null && ![father, mother].includes(familyParent);
+}
+
+function hasStrangeStrongerParent(person: Person): boolean {
+  const { familyParent, father, mother, parentageEvidence, strongerParent } = person;
+  if (strongerParent == null) {
+    return false;
+  }
+  const { evidence, id } = strongerParent;
+  const isOther = [father, mother].includes(id) && id !== familyParent;
+  const isStronger =
+    parentageEvidence != null &&
+    evidenceLevel(parentageEvidence) === LinkLevel.PROBABLE &&
+    evidenceLevel(evidence) === LinkLevel.VERY_PROBABLE;
+  return !isOther || !isStronger;
 }
 
 function hasProbableParents({ father, mother, parentageProof, proof }: Person): boolean {

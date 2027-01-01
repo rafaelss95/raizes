@@ -277,8 +277,8 @@ function idsOf(item: PlanItem): ReadonlyArray<string> {
 function byCouple(ids: ReadonlyArray<string>): ReadonlyArray<ReadonlyArray<string>> {
   const groups = new Map<string, string[]>();
   for (const id of ids) {
-    const { familyParent = '' } = personOf(id);
-    const key = `${coupleKey(id)} ${familyParent}`;
+    const { familyParent = '', strongerParent } = personOf(id);
+    const key = [coupleKey(id), familyParent, strongerParent?.id ?? ''].join(' ');
     const group = groups.get(key) ?? [];
     group.push(id);
     groups.set(key, group);

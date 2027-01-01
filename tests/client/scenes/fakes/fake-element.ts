@@ -124,6 +124,10 @@ export class FakeElement {
     return this.bounds;
   }
 
+  hasAttribute(name: string): boolean {
+    return this.attributes.has(name);
+  }
+
   matches(selector: string): boolean {
     const name = selector.slice(1);
     if (selector.startsWith('.')) {
@@ -154,6 +158,10 @@ export class FakeElement {
       listener(event);
     }
     this.parent?.receive(type, event);
+  }
+
+  removeAttribute(name: string): void {
+    this.attributes.delete(name);
   }
 
   replaceChildren(text: string): void {

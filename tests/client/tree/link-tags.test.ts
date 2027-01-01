@@ -33,6 +33,14 @@ test('names the level that the evidence gives', () => {
   expect(html).toContain('data-level="very-probable"');
 });
 
+test('names the weakest level when the parents have different ones', () => {
+  const strongerParent = { evidence: Evidence.MATCH, id: 'mother' };
+  const parents = { parentageEvidence: Evidence.PAPERS, parentageProof: Proof.PROBABLE };
+  setFamily(familyWith({ child: { ...parents, strongerParent }, father: {} }));
+  const html = linkTagsHtml(canopyLayout('child', Reach.DIRECT, branches));
+  expect(html).toContain('data-level="probable" data-link-tag="child"');
+});
+
 test('leaves the tree clean when every link has a document', () => {
   const proven = { proof: Proof.CERTIFICATE };
   setFamily(familyWith({ child: proven, father: proven }));

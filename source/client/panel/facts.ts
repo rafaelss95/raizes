@@ -4,6 +4,7 @@ import { proofColor } from '#source/client/family/proof-color';
 import { escapedHtml } from '#source/client/page/dom';
 import { textWithTellersHtml } from '#source/client/panel/people-in-text';
 import { factSourceHtml } from '#source/client/panel/source-links';
+import { factOriginTexts } from '#source/client/texts/fact-origin-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 const FACT_WITH_NOTE_PATTERN = /^([^()]*?) ?\((.*)\)$/u;
@@ -39,10 +40,17 @@ export function factOf(
   };
 }
 
-export function factSource(person: Person, field: LifeFact.BIRTH | LifeFact.DEATH): Proof | null {
+export function factSource(person: Person, field: ProvenFact): Proof | null {
   const isFromFamily =
     person.proof === Proof.FAMILY || panelCopy.isToldByFamily(person[field] ?? '');
   return person[`${field}Proof`] ?? (isFromFamily ? Proof.FAMILY : null);
+}
+
+export function factWithOrigin(fact: Fact, proof: Proof | null): Fact {
+  const words = proof == null ? undefined : factOriginTexts.get(proof);
+  return words == null
+    ? fact
+    : { ...fact, valueHtml: `${fact.valueHtml} <span class="fact-origin">(${words})</span>` };
 }
 
 export function proofText(proof: Proof): string {
@@ -104,3 +112,5 @@ type FactContent = {
   sources?: ReadonlyArray<string>;
   text: string;
 };
+
+type ProvenFact = LifeFact.BIRTH | LifeFact.DEATH | LifeFact.MARRIAGE;

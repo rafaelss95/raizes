@@ -36,7 +36,7 @@ export function familyWithout(family: Family, goneIds: ReadonlySet<string>): Fam
 }
 
 export function withoutParents(person: Person, parentIds: ReadonlySet<string>): Person {
-  const { familyParent, father, mother } = person;
+  const { familyParent, father, mother, strongerParent } = person;
   const known = [father, mother].filter((id) => id != null);
   const left = idsOutside(parentIds, known);
   if (left.length === known.length) {
@@ -46,7 +46,8 @@ export function withoutParents(person: Person, parentIds: ReadonlySet<string>): 
     parentIds.has(person[key] ?? ''),
   );
   const proofKeys = left.length === 0 ? (['familyParent', 'parentageProof'] as const) : [];
-  const kept = withoutKeys(person, [goneKeys, proofKeys].flat());
+  const strongerKeys = parentIds.has(strongerParent?.id ?? '') ? (['strongerParent'] as const) : [];
+  const kept = withoutKeys(person, [goneKeys, proofKeys, strongerKeys].flat());
   const isSettled = left.every((id) => id === familyParent);
   return isSettled
     ? { ...kept, notes: kept.notes.filter((note) => !confidenceTexts.isAboutParents(note)) }

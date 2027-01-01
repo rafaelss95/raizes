@@ -104,7 +104,9 @@ While it speaks, the voice leads: each word it reaches moves the picture and the
 
 The text never leaves the device, so only a voice installed in it is used. Safari and every browser of the iPhone speak only with voices of the device, and since iOS 26.3 they load the list of voices late, so there the page asks for Brazilian Portuguese and lets the system choose the voice.
 
-Elsewhere the page chooses a local voice from the list. When there is none in Portuguese, or none answers in six seconds, the page tells how to download one.
+Elsewhere the page chooses a local voice from the list. When there is none in Portuguese, or none answers in six seconds, the page says so.
+
+On an iPhone or iPad, a touch on the listen button also shows the steps for a silent device (`voice-help.ts`), because its silent mode mutes the voice and no page can read that switch. The steps open by themselves until the person folds them, and the device remembers it.
 
 ### Speed limits
 
@@ -502,7 +504,7 @@ The person sheet, the tree, and the fan say how sure each link between a person 
 
 - Confirmed by a document: `certificate`, `document`, or `original`
 - Confirmed by the family: `family`, for someone a relative knows or knew
-- Very probable: `indexed`, or `probable` with the evidence `copy`
+- Very probable: `indexed`, or `probable` with the evidence `copy` or `match`
 - Probable: `book`, or `probable` with the evidence `book` or `papers`
 
 The sheet says nothing beside the parents when a document confirms them. Otherwise it shows the level and the note that starts with `Os pais`. In a probable link, that note tells why and ends with what is missing, in a sentence that starts with `Falta`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
@@ -510,10 +512,11 @@ The sheet says nothing beside the parents when a document confirms them. Otherwi
 The last two levels have no proof yet. Each one has its own line, from long dashes to short ones, and its own name on the tree and in the filter. In a link whose proof is `probable`, `parentageEvidence` says what kind of evidence there is, and the level follows from it:
 
 - `copy`: a paper of the time names the parents, but it was read only in a published copy, a summary, or an index
+- `match`: the original paper has the full name of a father or a mother whom another record of the family already names, and at least two more facts agree, such as the parish, the godfather, or a date. The name alone is never enough, and a fact read only in a book does not count
 - `papers`: papers of the time point to the parents without saying so
 - `book`: only a book, a later study, or the tree of someone else says so
 
-The parent with the weakest evidence decides. The build refuses a link whose proof is `probable` without one of these. A link where only the name matches does not enter the tree: it stays as a clue in the questions.
+`parentageEvidence` holds for both parents. When one of them has stronger evidence, `strongerParent` names that parent and its evidence, which is `copy` or `match`. The sheet then shows a level for each parent, and each link gets its own line. Where one level has to stand for both, the weakest decides. The build refuses a link whose proof is `probable` without one of these. A link where only the name matches does not enter the tree: it stays as a clue in the questions.
 
 The note about the parents opens with the same words as the level, as in `Os pais são muito prováveis.` The field stays when the link gets a document, without effect. A tap on the level of the sheet opens the window `?levels` with the whole scale, the level of that person marked, and the reason. The legend explains the lines.
 
@@ -521,7 +524,7 @@ When the family confirms only one of two parents, `familyParent` has the id of t
 
 Siblings without parents in the file may have `siblingProof`. When it is probable, the link between them is dashed, and a note that starts with `O parentesco com` tells why. The build refuses it without that note.
 
-The sheet also lists what is still to confirm about a person, one item in each row: what is missing, what has no document, and what is probable. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt.
+The sheet also lists what is still to confirm about a person, in short groups: what nobody knows yet, what has no document, and what is only probable. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt.
 
 The sheet opens with one line, `Parentesco`: the kinship with the visitor, the level of the whole way, and the probable links on it, two in sight and the others behind `Ver mais`. That way follows the fewest links without proof, and then the firmest ones. A line of its own and a small label mark every link without proof.
 

@@ -15,6 +15,7 @@ import { knownPlace } from '#source/client/family/known-places';
 import { openDocument } from '#source/client/guest/guest-document';
 import { openDiscoveries } from '#source/client/guest/open-discoveries';
 import { openDocuments } from '#source/client/guest/open-documents';
+import { openProofs } from '#source/client/guest/open-proofs';
 import { openSearch } from '#source/client/guest/open-search';
 import {
   openFactSources,
@@ -298,27 +299,6 @@ function openOrigin({ kind, placeId, sentence, year }: Origin, isPrivate: TextCh
     ...(kind != null && { kind }),
     ...(sentence != null && !isPrivate(sentence) && { sentence }),
     ...(year != null && { year }),
-  };
-}
-
-function openProofs(person: Person, hasMarriage: boolean): Partial<Person> {
-  const {
-    baptismProof,
-    birthProof,
-    deathProof,
-    marriageProof,
-    familyParent,
-    parentageEvidence,
-    parentageProof,
-  } = person;
-  return {
-    ...(baptismProof != null && { baptismProof }),
-    ...(birthProof != null && { birthProof }),
-    ...(deathProof != null && { deathProof }),
-    ...(familyParent != null && { familyParent }),
-    ...(hasMarriage && marriageProof != null && { marriageProof }),
-    ...(parentageEvidence != null && { parentageEvidence }),
-    ...(parentageProof != null && { parentageProof }),
   };
 }
 

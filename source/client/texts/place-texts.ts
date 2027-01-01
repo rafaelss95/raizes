@@ -4,14 +4,15 @@ const BRAZILIAN_CITY_PATTERN = /, (?<state>[A-Z]{2}), Brasil$/u;
 const COUNTRY_END = ', Brasil';
 const knownStates: ReadonlySet<string> = new Set(stateNames.values());
 export const placeCopy = {
+  cityUnknown: 'cidade não identificada',
   endPattern: '(?=[,:;]|$)(?:, onde foi batizad[ao])?',
+  probable: 'provável',
   startPattern:
     '(?:(?:^|, |; )(?:em |hoje |natural d[aeo] (?:Estado d[aeo] )?|sepultad[ao] em )?|(?<=Igreja Paroquial) de )',
-  state: 'Estado',
 } as const;
 
 export function probablePlaceText(place: string): string {
-  return `${place} (provável)`;
+  return `${place} (${placeCopy.probable})`;
 }
 
 export function stateAloneOrNull(place: string): string | null {

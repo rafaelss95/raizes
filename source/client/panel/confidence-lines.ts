@@ -3,7 +3,6 @@ import type { Doubt } from '#source/client/texts/confidence-texts';
 import { adminLockHtml } from '#source/client/access/admin-badge';
 import { linkDoubt, parentsNote, siblingNote } from '#source/client/family/link-doubt';
 import {
-  isWeakLevel,
   isWeakSibling,
   LinkLevel,
   parentageLevel,
@@ -45,16 +44,18 @@ function doubtHtml({ missing, reason }: Doubt): string {
 }
 
 function levelsHtml(person: Person, level: LinkLevel): string {
-  const { familyParent, id } = person;
-  if (familyParent == null || !isWeakLevel(level)) {
+  const { id } = person;
+  const parents = parentIds(id).map((parentId) => ({
+    own: parentLevel(parentId, id) ?? level,
+    side: parentSide(id, parentId),
+  }));
+  if (new Set(parents.map(({ own }) => own)).size <= 1) {
     return levelButtonHtml(id, level, confidenceTexts.levels[level]);
   }
-  return parentIds(id)
-    .map((parentId) => {
-      const own = parentLevel(parentId, id) ?? level;
-      const words = confidenceTexts.levels[own];
-      return levelButtonHtml(id, own, confidenceTexts.parentLevel(parentSide(id, parentId), words));
-    })
+  return parents
+    .map(({ own, side }) =>
+      levelButtonHtml(id, own, confidenceTexts.parentLevel(side, confidenceTexts.levels[own])),
+    )
     .join('');
 }
 

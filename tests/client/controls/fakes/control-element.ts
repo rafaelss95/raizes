@@ -209,10 +209,6 @@ export class ControlElement extends FakeElement {
     this.receive(type, event);
   }
 
-  hasAttribute(name: string): boolean {
-    return this.attributes.has(name);
-  }
-
   insertBefore(element: ControlElement, next: FakeElement | null): void {
     element.placeIn(this, next);
   }
@@ -262,10 +258,6 @@ export class ControlElement extends FakeElement {
 
   remove(): void {
     detach(this);
-  }
-
-  removeAttribute(name: string): void {
-    this.attributes.delete(name);
   }
 
   removeEventListener(_type: string, listener: FakeListener): void {

@@ -33,14 +33,13 @@ import { kinCoupleLines } from '#source/client/panel/kin-couple-lines';
 import { kinshipLines } from '#source/client/panel/kinship-lines';
 import { marriageLines } from '#source/client/panel/marriage-lines';
 import { placesHtml } from '#source/client/panel/place-lines';
-import { toConfirmLines } from '#source/client/panel/to-confirm';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { capitalized, listedText } from '#source/client/texts/joined-text';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { twinTexts } from '#source/client/texts/twin-texts';
 
 const COUNT_PATTERN = /^\d+ /u;
-const DISAGREEMENTS_PLACE = '<div data-element="disagreements" hidden></div>';
+const DOUBTS_PLACE = '<div data-element="doubts" hidden></div>';
 
 export function personDetailsHtml(person: Person): string {
   const marriages = marriagesOf(person);
@@ -55,9 +54,8 @@ export function personDetailsHtml(person: Person): string {
           parentLines(person),
           confidenceLines(person),
           filiationLines(person),
-          toConfirmLines(person),
         ].flat(),
-    DISAGREEMENTS_PLACE,
+    DOUBTS_PLACE,
     marriages.length === 0 ? partnerLines(person) : marriageLines(marriages),
     kinCoupleLines(person.id),
     marriagesOutsideList(person, marriages).map(({ text }) =>
