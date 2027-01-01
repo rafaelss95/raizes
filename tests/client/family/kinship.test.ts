@@ -31,7 +31,7 @@ test.each([
   ['aunt', 'child', 'Sobrinha'],
   ['child', 'stepmother', 'Madrasta'],
   ['child', 'companion', 'Companheiro da tia'],
-  ['father', 'mother', 'Ex-esposa'],
+  ['father', 'mother', 'Ex-cônjuge'],
   ['father', 'stepmother', 'Esposa'],
   ['aunt', 'companion', 'Companheiro'],
   ['stepmother', 'grandfather', 'Sogro'],
@@ -39,7 +39,7 @@ test.each([
   ['grandfather', 'mother', 'Ex-nora'],
   ['mother', 'grandfather', 'Ex-sogro'],
   ['stepmother', 'child', 'Enteada'],
-  ['half', 'aunt', 'Irmã da ex-esposa do pai'],
+  ['half', 'aunt', 'Irmã da ex-cônjuge do pai'],
 ])('names the kinship from %s to %s', (rootId, id, label) => {
   expect(kinshipLabel(rootId, id)).toBe(label);
 });
@@ -126,4 +126,17 @@ test.each([
 ])('names who is family of %s by marriage: %s', (rootId, id, label) => {
   setFamily(wideFamily);
   expect(kinshipLabel(rootId, id)).toBe(label);
+});
+
+test('names who is a relative only of a relative, through that relative', () => {
+  setFamily(wideFamily);
+  const cousin = { ...personOf('cousin'), father: 'outsider' };
+  const others = wideFamily.people.filter(({ id }) => id !== 'cousin');
+  const stranger = { ...personOf('spouse'), relationships: [] };
+  const outsider = { ...stranger, father: 'elder-outsider', id: 'outsider' };
+  const elder = { ...stranger, id: 'elder-outsider' };
+  setFamily({ ...wideFamily, people: [...others, cousin, outsider, elder] });
+  expect(kinshipLabel('line-1', 'outsider')).toBe('Pai do primo');
+  expect(kinshipLabel('line-1', 'elder-outsider')).toBe('Avô do primo');
+  expect(kinshipWithName('line-1', 'outsider')).toBe('Pai do primo Fausto');
 });

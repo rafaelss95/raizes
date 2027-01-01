@@ -12,7 +12,7 @@ beforeEach(() => {
 
 test('separates who is married from who no longer is', () => {
   expect(partnerGroups('father', ['mother', 'stepmother'])).toStrictEqual([
-    { ids: ['mother'], label: capitalized(kinshipCopy.formerSpouse.feminine) },
+    { ids: ['mother'], label: capitalized(kinshipCopy.formerSpouse) },
     { ids: ['stepmother'], label: capitalized(kinshipCopy.spouse.feminine) },
   ]);
 });

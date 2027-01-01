@@ -15,7 +15,12 @@ import { escapedHtml } from '#source/client/page/dom';
 import { inRem } from '#source/client/page/text-scale';
 import { kinCoupleTexts } from '#source/client/texts/kin-couple-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
-import { avatarCenterY, isLinesView, isMiniLevel } from '#source/client/tree/canopy-measures';
+import {
+  avatarCenterY,
+  isLinesView,
+  isMiniLevel,
+  signCenterY,
+} from '#source/client/tree/canopy-measures';
 import { PersonRole } from '#source/client/tree/canopy-types';
 
 const FRAME_MARGIN_IN_PIXELS = 5;
@@ -99,7 +104,7 @@ export function unionLinesHtml(layout: CanopyLayout): string {
       }
       const { first, second } = couple;
       return [
-        `<path class="union-line" data-link="${union.firstId}${VALUE_SEPARATOR}${union.secondId}" data-spouse="${Math.abs(first.level)}" d="M ${first.x + first.width / 2} ${avatarCenterY(first)} H ${second.x - second.width / 2}"/>`,
+        `<path class="union-line" data-link="${union.firstId}${VALUE_SEPARATOR}${union.secondId}" data-spouse="${Math.abs(first.level)}" d="M ${first.x + first.width / 2} ${signCenterY(first)} H ${second.x - second.width / 2}"/>`,
       ];
     })
     .join('');
@@ -116,6 +121,7 @@ export function unionMarks(layout: CanopyLayout): ReadonlyArray<UnionMark> {
     const { level } = couple.first;
     return markPlaces(couple, layout).map(({ x, y }, index) => ({
       firstId,
+      isInFrame: !isLinesView() && areSideBySide(couple.first, couple.second),
       isMini: isMiniLevel(level),
       key: [firstId, secondId, index].join('+'),
       kind,
@@ -129,11 +135,11 @@ export function unionMarks(layout: CanopyLayout): ReadonlyArray<UnionMark> {
 
 export function unionMarksHtml(layout: CanopyLayout): string {
   return unionMarks(layout)
-    .map(({ firstId, isMini, key, kind, level, secondId, x, y }) => {
+    .map(({ firstId, isInFrame, isMini, key, kind, level, secondId, x, y }) => {
       const kinLine = kinLineOf(firstId, secondId);
       const names = treeCopy.unionLabels[kind](nameWithSurname(firstId), nameWithSurname(secondId));
       const label = escapedHtml(`${names}${kinCoupleTexts.signNotes[kinLine]}`);
-      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}" data-kin="${kinLine}" data-kind="${kind}" data-link="${firstId}${VALUE_SEPARATOR}${secondId}" data-spouse="${level}" data-union="${key}" style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 6 24 12">${signs[kind]}</svg></button>`;
+      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}${isInFrame ? ' in-frame' : ''}" data-kin="${kinLine}" data-kind="${kind}" data-link="${firstId}${VALUE_SEPARATOR}${secondId}" data-spouse="${level}" data-union="${key}" style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 6 24 12">${signs[kind]}</svg></button>`;
     })
     .join('');
 }
@@ -170,15 +176,12 @@ function frameHtml(people: ReadonlyArray<PlacedPerson>): string | null {
 export function markPlaces({ first, second }: Couple, layout: CanopyLayout): ReadonlyArray<Point> {
   const x = (first.x + second.x) / 2;
   const edge = first.y + first.height + FRAME_MARGIN_IN_PIXELS;
-  if (areSideBySide(first, second)) {
-    return [{ x, y: isLinesView() ? avatarCenterY(first) : edge }];
-  }
-  return isAnyoneBetween(layout, [first, second])
+  return !areSideBySide(first, second) && isAnyoneBetween(layout, [first, second])
     ? [
         { x: first.x, y: edge },
         { x: second.x, y: edge },
       ]
-    : [{ x, y: avatarCenterY(first) }];
+    : [{ x, y: signCenterY(first) }];
 }
 
 export function rowCouple(
@@ -204,6 +207,7 @@ export type RowItems = {
 
 type UnionMark = {
   firstId: string;
+  isInFrame: boolean;
   isMini: boolean;
   key: string;
   kind: UnionKind;

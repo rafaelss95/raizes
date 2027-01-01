@@ -1,8 +1,7 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
 import { UnionKind } from '#source/client/family/union-kind';
 
-const PARTNER_PATTERN =
-  /^(?<partner>Companheir[ao]|Esposa|Ex-esposa|Ex-marido|Marido|Namorad[ao]) .*/u;
+const PARTNER_PATTERN = /^(?<partner>Companheir[ao]|Esposa|Ex-cônjuge|Marido|Namorad[ao]) .*/u;
 const TOLD_PATTERN = /informad[ao]/iu;
 export const treeCopy = {
   birthYears: (first: number, last: number): string =>

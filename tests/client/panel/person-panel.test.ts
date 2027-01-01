@@ -116,7 +116,7 @@ test('writes the family of a person', () => {
   expect(html).toContain('data-go-to="grandfather">Gil Lago Filho</button>');
   expect(html).not.toContain('>Filhos</div>');
   expect(html).toContain(`>${marriageListTexts.order(1)}</div>`);
-  expect(html).toContain(capitalized(kinshipCopy.formerSpouse.feminine));
+  expect(html).toContain(capitalized(kinshipCopy.formerSpouse));
   expect(html).toContain(`>${marriageListTexts.union}</div>`);
   expect(html).toContain(panelCopy.partnershipNote);
   expect(html).toContain(panelCopy.viewAs('Beto'));
