@@ -36,11 +36,13 @@
 }
 
 .plaque[data-level='probable']:not(.selected) {
+  --level-fill: var(--faded-plaque);
+  --level-ink: var(--text-soft);
   --level-line: 0.125rem dotted;
 }
 
 .plaque[data-level='very-probable'] {
-  --level-edge: var(--text-soft);
+  --level-edge: var(--confirmed-edge);
 }
 
 .plaque[data-level='very-probable'].selected {

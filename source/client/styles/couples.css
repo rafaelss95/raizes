@@ -4,9 +4,7 @@
 }
 
 .couple-frame {
-  fill: color-mix(in srgb, var(--union-ink) 14%, var(--paper));
-  stroke: var(--union-ink);
-  stroke-width: 1.5;
+  fill: none;
 }
 
 .kin-gap {

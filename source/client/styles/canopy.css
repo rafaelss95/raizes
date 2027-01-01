@@ -219,7 +219,7 @@
 }
 
 .plaque {
-  background-color: var(--plaque);
+  background-color: var(--level-fill, var(--plaque));
   border: var(--level-line, 0.0625rem solid) var(--plaque-hover-edge, var(--plaque-edge, var(--level-edge, var(--plaque-border))));
   border-radius: var(--radius-4);
   box-shadow: var(--plaque-ring, var(--plaque-hover-ring, var(--plaque-frame, none)));
@@ -235,6 +235,7 @@
 }
 
 .plaque .given-name {
+  color: var(--level-ink, inherit);
   font-family: var(--font-serif);
   font-weight: 600;
 }

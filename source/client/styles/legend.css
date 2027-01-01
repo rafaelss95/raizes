@@ -259,7 +259,7 @@
 }
 
 .level-card[data-level='very-probable'] {
-  --sample-edge: 0.09375rem dashed var(--text-soft);
+  --sample-edge: 0.09375rem dashed var(--confirmed-edge);
 }
 
 .proof-dot-document {

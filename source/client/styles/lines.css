@@ -27,7 +27,7 @@
 }
 
 .point .avatar {
-  border: var(--point-edge-width) var(--point-line, solid) var(--color);
+  border: var(--point-edge-width) var(--point-line, solid) var(--point-ink, var(--color));
   font-weight: 600;
   transition: background-color var(--duration-180) ease, color var(--duration-180) ease;
 }
@@ -76,6 +76,7 @@
 }
 
 .point.unproven[data-level='probable'] {
+  --point-ink: var(--text-faint);
   --point-line: dotted;
 }
 
