@@ -1,6 +1,7 @@
 import type { CanopyItem, PersonCluster } from '#source/client/tree/canopy-types';
 import type { LayoutScope } from '#source/client/tree/placed-once';
 import { withTwinsTogether } from '#source/client/family/twins';
+import { areParentsApart } from '#source/client/family/union-kind';
 import {
   clearanceBetween,
   isPerson,
@@ -36,7 +37,7 @@ export function familyItems(scope: LayoutScope, unit: FamilyUnit): ReadonlyArray
         id: partner,
         level,
         role: PersonRole.PARTNER,
-        x: direction * partnerPlace(index) * coupleDistance(level),
+        x: direction * partnerX(id, partner, { index, level }),
       },
       { ownerId: id, y },
     ),
@@ -109,8 +110,9 @@ export function personCluster({ ids, ownerId, role, y }: ClusterPlace): Readonly
   return [frame, ...leaves];
 }
 
-export function partnerPlace(index: number): number {
-  const distance = Math.floor(index / 2) + 1;
+export function partnerX(id: string, partner: string, { index, level }: PartnerPlace): number {
+  const gap = areParentsApart(id, partner) ? itemGaps.card : 0;
+  const distance = (Math.floor(index / 2) + 1) * coupleDistance(level) + gap;
   return index % 2 === 0 ? distance : -distance;
 }
 
@@ -126,3 +128,5 @@ type ClusterPlace = { ids: ReadonlyArray<string>; ownerId: string; role: PersonR
 type FamilyUnit = { direction: number; drop?: number; id: string; level: number; role: PersonRole };
 
 type Generation = { drop: number; id: string; level: number; role: PersonRole };
+
+type PartnerPlace = { index: number; level: number };

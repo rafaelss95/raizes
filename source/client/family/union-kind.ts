@@ -6,6 +6,13 @@ export enum UnionKind {
   UNMARRIED = 'unmarried',
 }
 
+export function areParentsApart(first: string, second: string): boolean {
+  const hasSpouse = [first, second].some((id) =>
+    partnerIds(id).some((partner) => unionKind(id, partner) === UnionKind.MARRIED),
+  );
+  return hasSpouse && !partnerIds(first).includes(second);
+}
+
 export function unionKind(first: string, second: string): UnionKind {
   if (areFormerSpouses(first, second)) {
     return UnionKind.SEPARATED;

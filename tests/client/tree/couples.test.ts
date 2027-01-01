@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import type { Family } from '#source/client/family/family-types';
 import type { Point } from '#source/client/motion/curves';
 import type { CanopyLayout, PlacedPerson } from '#source/client/tree/canopy-types';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
@@ -32,6 +33,14 @@ function markOf(layout: CanopyLayout, key: string): Point {
 
 function kindOf(layout: CanopyLayout, key: string): UnionKind | undefined {
   return unionMarks(layout).find(({ firstId, secondId }) => `${firstId}+${secondId}` === key)?.kind;
+}
+
+function familyOfMarriedFather(): Family {
+  return familyWith({
+    father: { relationships: [spouseOf('mother')] },
+    mother: { relationships: [] },
+    stepmother: { relationships: [] },
+  });
 }
 
 function placedIn({ placedPeople }: CanopyLayout, id: string): PlacedPerson {
@@ -90,6 +99,28 @@ test('puts the parents of someone side by side even without a relationship in th
   const layout = canopyLayout('child', Reach.COMPLETE, branches);
   expect(placedIn(layout, 'stepmother').y).toBe(placedIn(layout, 'father').y);
   expect(kindOf(layout, 'father+stepmother')).toBe(UnionKind.UNMARRIED);
+});
+
+test('gives no frame and no sign to two parents when one of them is married to another', () => {
+  setFamily(familyOfMarriedFather());
+  const layout = canopyLayout('child', Reach.COMPLETE, branches);
+  const father = placedIn(layout, 'father');
+  const other = placedIn(layout, 'stepmother');
+  expect(other.y).toBe(father.y);
+  expect(Math.abs(other.x - father.x)).toBeGreaterThanOrEqual(father.width + itemGaps.card);
+  expect(kindOf(layout, 'father+mother')).toBe(UnionKind.MARRIED);
+  expect(kindOf(layout, 'father+stepmother')).toBeUndefined();
+});
+
+test('leaves room between someone at the base and the parent of a child outside the marriage', () => {
+  setFamily(familyOfMarriedFather());
+  const layout = canopyLayout('father', Reach.COMPLETE, branches);
+  const father = placedIn(layout, 'father');
+  const distances = ['mother', 'stepmother'].map((id) =>
+    Math.abs(placedIn(layout, id).x - father.x),
+  );
+  expect(distances.toSorted((one, other) => one - other)).toStrictEqual(distances);
+  expect(new Set(distances).size).toBe(distances.length);
 });
 
 test('tells the married, the separated, and those without a marriage in the file', () => {

@@ -25,6 +25,7 @@ const BIRTHDAY = birthdayEventText('Ana Clara Lago');
 const MEMORY = deathMemoryText('Gil Lago Filho', DEATH_YEAR);
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -60,6 +61,7 @@ async function textOf(store: MemoryStore, path: string): Promise<string> {
 }
 
 test('answers a calendar that never signs in, with the living only', async () => {
+  vi.setSystemTime('2026-07-15T09:30:00Z');
   const store = memoryStore();
   const path = await linkOf(store);
   const response = await read(store, path);

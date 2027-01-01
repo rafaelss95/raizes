@@ -9,7 +9,7 @@ import type { PrintShape, PrintSheet } from '#source/client/scenes/print-tree/pr
 import { family } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
 import { ancestorDepths, coupleIds } from '#source/client/family/relatives';
-import { UnionKind, unionKind } from '#source/client/family/union-kind';
+import { areParentsApart, UnionKind, unionKind } from '#source/client/family/union-kind';
 import { brandTreeShapes, wordmarkShape } from '#source/client/scenes/print-tree/brand-marks';
 import {
   familyLayout,
@@ -99,6 +99,10 @@ function bandShapes(layout: FamilyLayout, rootId: string): ReadonlyArray<PrintSh
     };
     return index % 2 === 0 ? [band, label] : [label];
   });
+}
+
+function isCouple(first: string, second: string): boolean {
+  return coupleIds(first).includes(second) && !areParentsApart(first, second);
 }
 
 function legendShapes(links: ReadonlyArray<FamilyLink>): ReadonlyArray<PrintShape> {
@@ -264,7 +268,7 @@ function rowShapes(
         return list == null ? [] : listShapes(list, place, rootId);
       }
       const own = personShapes(person, place, rootId, inkOf(person.id));
-      if (next == null || nextPerson == null || !coupleIds(person.id).includes(nextPerson.id)) {
+      if (next == null || nextPerson == null || !isCouple(person.id, nextPerson.id)) {
         return own;
       }
       const seam = (middle + tile.width / 2 + next.middle - next.tile.width / 2) / 2;

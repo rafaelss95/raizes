@@ -3,7 +3,7 @@ import type { CanopyItem, Ground, Vacancy } from '#source/client/tree/canopy-typ
 import type { LayoutScope } from '#source/client/tree/placed-once';
 import { personOf } from '#source/client/family/family-store';
 import { hasEmptyPlaces, openParents } from '#source/client/tree/ancestor-hosts';
-import { generationBelow, partnerPlace } from '#source/client/tree/canopy-descendants';
+import { generationBelow, partnerX } from '#source/client/tree/canopy-descendants';
 import {
   clearanceBetween,
   isRootRole,
@@ -12,7 +12,6 @@ import {
 } from '#source/client/tree/canopy-items';
 import {
   cardSize,
-  coupleDistance,
   groundHeight,
   isMiniLevel,
   itemGaps,
@@ -105,7 +104,7 @@ function isMiniItem(item: CanopyItem): boolean {
 function itemsAroundRoot(scope: LayoutScope, id: string): ReadonlyArray<CanopyItem> {
   const beside = shownPartners(scope, id).filter((partner) => !scope.hosts.has(partner));
   const partners = beside.map((partner, index) => {
-    const x = partnerPlace(index) * coupleDistance(0);
+    const x = partnerX(id, partner, { index, level: 0 });
     return placedPerson({ id: partner, level: 0, role: PersonRole.PARTNER, x }, { ownerId: id });
   });
   const ground: Ground = {

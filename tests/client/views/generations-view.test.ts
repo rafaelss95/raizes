@@ -156,11 +156,11 @@ test('lists only the people of the chosen confirmation', () => {
   expect(viewState.confirmations).toStrictEqual(firmestFirst);
 });
 
-test('keeps the probable in the list at first', () => {
+test('leaves the probable out of the list at first', () => {
   const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
   openWholePage({ family, search: '?view=generations' });
   const rows = controlsLike({ data: { personRow: anyValue }, inside: 'reading-pane' });
-  expect(rows.map(({ dataset }) => dataset.personRow)).toContain('grandfather');
+  expect(rows.map(({ dataset }) => dataset.personRow)).not.toContain('grandfather');
 });
 
 test('says that no one has the chosen confirmation', () => {

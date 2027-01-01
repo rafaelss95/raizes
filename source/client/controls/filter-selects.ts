@@ -1,8 +1,7 @@
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import {
-  confirmationsIn,
+  chosenConfirmations,
   hasConfirmationFilter,
 } from '#source/client/controls/confirmation-filter';
 import { isDrawerOpen } from '#source/client/controls/drawer-space';
@@ -28,7 +27,7 @@ const selects = [
     all: (): ReadonlyArray<string> => firmestFirst,
     choose: (levels): void =>
       changeFilter(() => {
-        viewState.confirmations = confirmationsIn(levels.join(VALUE_SEPARATOR));
+        viewState.confirmations = chosenConfirmations(levels);
       }),
     chosen: (): ReadonlyArray<string> => viewState.confirmations,
     text: (): string =>

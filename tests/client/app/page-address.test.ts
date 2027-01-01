@@ -9,6 +9,7 @@ import {
 } from '#source/client/app/page-address';
 import { loadStartPerson } from '#source/client/app/start-person';
 import { MapSheetKind, Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { openingConfirmations } from '#source/client/controls/confirmation-filter';
 import { setFamily } from '#source/client/family/family-store';
 import { LinkLevel } from '#source/client/family/link-level';
 import { firmestFirst } from '#source/client/family/path-level';
@@ -21,7 +22,7 @@ import { sceneFamily } from '#tests/support/scene-family';
 const allBranches = ['lago', 'bosque'];
 const defaults: AddressState = {
   branches: allBranches,
-  confirmations: firmestFirst,
+  confirmations: openingConfirmations,
   hasDetails: false,
   mapSheet: null,
   personId: null,
@@ -61,6 +62,10 @@ test.each<ChangedAddress>([
   {
     changes: { confirmations: [LinkLevel.PROBABLE] },
     search: '?view=canopy&confirmation=probable',
+  },
+  {
+    changes: { confirmations: firmestFirst },
+    search: '?view=canopy&confirmation=document,family,very-probable,probable',
   },
   {
     changes: { traits: { ...anyTrait, [TraitKind.LIVES]: [LifeState.DECEASED] } },

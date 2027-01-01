@@ -4,7 +4,7 @@ import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { treeArea } from '#source/client/controls/drawer-space';
-import { isKeptByFilters, isMatch, isTreeFiltered } from '#source/client/controls/tree-matches';
+import { isKeptByFilters, isMatch, isTreeSearched } from '#source/client/controls/tree-matches';
 import { worldElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import { inRem, textScale } from '#source/client/page/text-scale';
@@ -102,7 +102,7 @@ export function startFanView(): void {
 
 function filterSlice(slice: SVGElement): void {
   const id = slice.querySelector<SVGElement>('.sector[data-id]')?.dataset.id;
-  const isKept = id == null ? !isTreeFiltered() : isKeptByFilters(id);
+  const isKept = id == null ? !isTreeSearched() : isKeptByFilters(id);
   slice.classList.toggle('left-out', !isKept);
   slice.classList.toggle('on-the-way', isKept && id != null && !isMatch(id));
 }

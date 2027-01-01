@@ -3,6 +3,7 @@ import { viewState } from '#source/client/app/view-state';
 import {
   hasConfirmationFilter,
   isInConfirmation,
+  isOpeningConfirmation,
 } from '#source/client/controls/confirmation-filter';
 import { family } from '#source/client/family/family-store';
 import { newPeople } from '#source/client/family/new-items';
@@ -25,9 +26,11 @@ export function isMatch(id: string): boolean {
 }
 
 export function isTreeFiltered(): boolean {
-  return (
-    hasConfirmationFilter() || Object.values(viewState.traits).some((choices) => choices != null)
-  );
+  return hasConfirmationFilter() || hasTraitFilter();
+}
+
+export function isTreeSearched(): boolean {
+  return hasTraitFilter() || (hasConfirmationFilter() && !isOpeningConfirmation());
 }
 
 export function treeFilterKey(): string {
@@ -53,6 +56,10 @@ function closestPaths(rootId: string, matches: ReadonlySet<string>): ReadonlyMap
     level = unreachedFrom(later, previous);
   }
   return previous;
+}
+
+function hasTraitFilter(): boolean {
+  return Object.values(viewState.traits).some((choices) => choices != null);
 }
 
 function keptPeople(): ReadonlySet<string> {

@@ -2,6 +2,7 @@ import type { CanopyItem } from '#source/client/tree/canopy-types';
 import type { LayoutScope } from '#source/client/tree/placed-once';
 import { parentIds } from '#source/client/family/relatives';
 import { twinIds, withTwinsTogether } from '#source/client/family/twins';
+import { areParentsApart } from '#source/client/family/union-kind';
 import { familyItems, personCluster } from '#source/client/tree/canopy-descendants';
 import { isColliding, isPerson, moveItems, placedPerson } from '#source/client/tree/canopy-items';
 import { cardSize, itemGaps, levelTop } from '#source/client/tree/canopy-measures';
@@ -107,7 +108,7 @@ function addHalfSibling(
     const place = { id: partner, level: level + 1, role: PersonRole.PARTNER, x: 0 };
     units.push({
       anchorId: anchor == null ? id : common,
-      gap: itemGaps.couple,
+      gap: areParentsApart(common, partner) ? itemGaps.card : itemGaps.couple,
       items: [placedPerson(place, { ownerId: common })],
       level: level + 1,
       order: ORDER_BEFORE_SIBLINGS,

@@ -43,7 +43,7 @@ test('opens on the person and the filters of the address', () => {
   });
   expect(controlOf('person-panel').textContent).toContain('Eva do Bosque');
   expect(controlOf('filters-badge').hidden).toBe(false);
-  expect(controlOf('filters-badge').textContent).toBe('3');
+  expect(controlOf('filters-badge').textContent).toBe('4');
   expect(history.address.search).toBe(search);
   expect(history).toHaveLength(1);
 });
@@ -51,7 +51,7 @@ test('opens on the person and the filters of the address', () => {
 test('counts the filters of an address without a person', () => {
   openWholePage({ search: '?view=canopy&reach=complete&branches=bosque' });
   expect(controlOf('filters-badge').hidden).toBe(false);
-  expect(controlOf('filters-badge').textContent).toBe('2');
+  expect(controlOf('filters-badge').textContent).toBe('3');
 });
 
 test('opens the details of a person in the family view again', () => {

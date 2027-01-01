@@ -10,7 +10,7 @@ import type {
 } from '#source/client/tree/canopy-types';
 import { treeFilterKey } from '#source/client/controls/tree-matches';
 import { coupleIds, parentIds, siblingsWithoutParents } from '#source/client/family/relatives';
-import { unionKind } from '#source/client/family/union-kind';
+import { areParentsApart, unionKind } from '#source/client/family/union-kind';
 import { ancestorHosts } from '#source/client/tree/ancestor-hosts';
 import { relativesBlock } from '#source/client/tree/canopy-ancestors';
 import { canopyBuds } from '#source/client/tree/canopy-buds';
@@ -149,7 +149,7 @@ function unionsOf(
   return placedPeople.flatMap(({ id }) =>
     coupleIds(id).flatMap((partner) => {
       const [firstId] = [id, partner].toSorted();
-      return placedById.has(partner) && firstId === id
+      return placedById.has(partner) && firstId === id && !areParentsApart(id, partner)
         ? [{ firstId: id, kind: unionKind(id, partner), secondId: partner }]
         : [];
     }),

@@ -39,7 +39,7 @@ test.each(['canopy', 'lines'])('says that no record tells a surname in %s', (vie
 });
 
 test.each(['canopy', 'lines'])('gives a dashed edge past a probable link in %s', (view) => {
-  const search = `?view=${view}`;
+  const search = `?view=${view}&confirmation=document,family,very-probable,probable`;
   const card = { data: { id: 'grandfather' }, inside: 'world' };
   openWholePage({ family: familyWithPerson('father', { parentageProof: Proof.PROBABLE }), search });
   expect(markedControls('unproven', card)).toHaveLength(1);
