@@ -4,6 +4,8 @@ import type { SceneSide } from '#source/client/scenes/opening/night-colors';
 
 export type LimbChild = { level: number; x: number; y: number };
 
+export type NameNeighbor = { distance: number; nameWidth: number };
+
 export type OpeningLeaf = {
   angle: number;
   color: string;
@@ -24,6 +26,7 @@ export type OpeningNode = {
   initials: string;
   level: number;
   limbPoints: ReadonlyArray<Point>;
+  neighbors: ReadonlyArray<NameNeighbor>;
   side: SceneSide;
   startWidth: number;
   x: number;

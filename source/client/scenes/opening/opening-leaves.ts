@@ -4,6 +4,7 @@ import { seededNoise } from '#source/client/motion/seeded-noise';
 import { leafColors, SceneSide } from '#source/client/scenes/opening/night-colors';
 import { openingDurations } from '#source/client/scenes/opening/opening-durations';
 
+const CROWDED_DISTANCE_IN_PIXELS = 20;
 const FULL_TURN = 6.28;
 const LOWEST_LEAF_INDEX = 4;
 const LOWEST_TRUNK_LEAF_INDEX = 14;
@@ -25,7 +26,13 @@ export function lonelyLeaves(id: string): ReadonlyArray<OpeningLeaf> {
 }
 
 export function nodeLeaves(node: OpeningNode): ReadonlyArray<OpeningLeaf> {
-  return node.child == null ? [] : [limbLeaves(node, node.child.level), crownLeaves(node)].flat();
+  if (node.child == null) {
+    return [];
+  }
+  const isCrowded = node.neighbors.some(({ distance }) => distance < CROWDED_DISTANCE_IN_PIXELS);
+  return isCrowded
+    ? crownLeaves(node)
+    : [limbLeaves(node, node.child.level), crownLeaves(node)].flat();
 }
 
 function crownLeaves(node: OpeningNode): ReadonlyArray<OpeningLeaf> {
