@@ -8,7 +8,7 @@ import { personOf } from '#source/client/family/family-store';
 import { kinshipOf } from '#source/client/family/kinship';
 import { weakLinkWords } from '#source/client/family/link-words';
 import { firstName, hasOnlyFirstName, initials, splitName } from '#source/client/family/names';
-import { isUnproven } from '#source/client/family/path-level';
+import { isUnproven, pathLevel } from '#source/client/family/path-level';
 import { twinWord } from '#source/client/family/twins';
 import { withCrossIcon } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
@@ -60,7 +60,7 @@ export function cardHtml(placed: PlacedPerson): string {
   ]
     .flat()
     .join(', ');
-  const attributes = `role="button" tabindex="0" data-id="${person.id}" data-side="${markupSide(placed.role)}" data-family-side="${placed.side}" aria-label="${escapedHtml(spoken)}" title="${name}" ${columnArea(placed)} style="left:${inRem(placed.x - placed.width / 2)};top:${inRem(placed.y)}"`;
+  const attributes = `role="button" tabindex="0" data-id="${person.id}" data-side="${markupSide(placed.role)}" data-family-side="${placed.side}"${levelAttribute(person)} aria-label="${escapedHtml(spoken)}" title="${name}" ${columnArea(placed)} style="left:${inRem(placed.x - placed.width / 2)};top:${inRem(placed.y)}"`;
   return isLinesView()
     ? pointHtml(person, placed, attributes)
     : plaqueHtml(person, placed, attributes, kinship);
@@ -110,6 +110,11 @@ function fullNameHtml(person: Person): string {
 function fullYearsHtml(person: Person): string {
   const lines = [withCrossIcon(cardYears(person)), twinWord(person.id) ?? []].flat();
   return lines.map((line) => `<div class="years">${line}</div>`).join('');
+}
+
+function levelAttribute({ id }: Person): string {
+  const level = pathLevel(id);
+  return level == null ? '' : ` data-level="${level}"`;
 }
 
 function markupSide(role: PersonRole): PersonRole {

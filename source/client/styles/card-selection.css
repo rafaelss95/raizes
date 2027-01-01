@@ -10,21 +10,43 @@
   --plaque-frame: none;
 }
 
-.plaque.unproven.selected {
-  --plaque-line: 0.125rem dashed;
-}
-
-.plaque.unproven:not(.selected) {
-  --plaque-line: 0.09375rem dashed;
-}
-
-.plaque.unproven:not(.selected, .start-person) {
-  --plaque-edge: var(--text-soft);
-}
-
 .plaque:hover {
   @media (hover: hover) {
     --plaque-hover-edge: var(--text-soft);
     --plaque-hover-ring: none;
   }
+}
+
+.plaque[data-level='document']:not(.start-person) {
+  --level-edge: var(--confirmed-edge);
+  --level-line: 0.09375rem solid;
+}
+
+.plaque[data-level='family']:not(.start-person) {
+  --level-edge: var(--confirmed-edge);
+  --level-line: 0.09375rem solid;
+}
+
+.plaque[data-level='probable'] {
+  --level-edge: var(--text-faint);
+}
+
+.plaque[data-level='probable'].selected {
+  --level-line: 0.15625rem dotted;
+}
+
+.plaque[data-level='probable']:not(.selected) {
+  --level-line: 0.125rem dotted;
+}
+
+.plaque[data-level='very-probable'] {
+  --level-edge: var(--text-soft);
+}
+
+.plaque[data-level='very-probable'].selected {
+  --level-line: 0.125rem dashed;
+}
+
+.plaque[data-level='very-probable']:not(.selected) {
+  --level-line: 0.09375rem dashed;
 }
