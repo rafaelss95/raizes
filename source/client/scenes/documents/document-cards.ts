@@ -7,7 +7,7 @@ import { kinshipOf } from '#source/client/family/kinship';
 import { firstName } from '#source/client/family/names';
 import { byGender, isFemale } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
-import { lockedThumbnailHtml, reservedBadgeHtml } from '#source/client/scenes/documents/lock-look';
+import { lockedThumbnailHtml, reservedSealHtml } from '#source/client/scenes/documents/lock-look';
 import { PictureState } from '#source/client/scenes/documents/picture-state';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import {
@@ -63,11 +63,12 @@ export function ownerAndYear(familyDocument: FamilyDocument): string {
     .join(', ');
 }
 
-export function thumbnailHtml({ isLocked, thumbnail }: FamilyDocument, height: number): string {
+export function thumbnailHtml(familyDocument: FamilyDocument, height: number): string {
+  const { isLocked, thumbnail } = familyDocument;
   if (isLocked === true) {
     return lockedThumbnailHtml();
   }
-  return `<span class="document-thumbnail" data-picture="${PictureState.LOADING}"><svg aria-hidden="true" class="thumbnail-leaf" viewBox="0 -6 16 12"><use class="picture-shape" href="#leaf-shape"/></svg><svg aria-hidden="true" class="missing-picture" viewBox="0 0 24 24"><use class="picture-shape" href="#missing-picture-shape"/></svg><img src="${thumbnail}" alt="" width="96" height="${String(height)}" loading="lazy"></span>`;
+  return `<span class="document-thumbnail" data-picture="${PictureState.LOADING}"><svg aria-hidden="true" class="thumbnail-leaf" viewBox="0 -6 16 12"><use class="picture-shape" href="#leaf-shape"/></svg><svg aria-hidden="true" class="missing-picture" viewBox="0 0 24 24"><use class="picture-shape" href="#missing-picture-shape"/></svg><img src="${thumbnail}" alt="" width="96" height="${String(height)}" loading="lazy">${reservedSealHtml(familyDocument)}</span>`;
 }
 
 export function personDocumentsHtml(id: string): string {
@@ -80,7 +81,7 @@ export function personDocumentsHtml(id: string): string {
 function cardHtml(familyDocument: FamilyDocument, { height, note }: CardLook): string {
   const { id, isLocked, title, year } = familyDocument;
   const picture = thumbnailHtml(familyDocument, height);
-  const text = `<span><b>${escapedHtml(title)}${clueBadgeHtml(familyDocument)}${reservedBadgeHtml(familyDocument)}</b><small>${escapedHtml(isLocked === true ? reservedDocumentText(year) : note)}</small></span>`;
+  const text = `<span><b>${escapedHtml(title)}${clueBadgeHtml(familyDocument)}</b><small>${escapedHtml(isLocked === true ? reservedDocumentText(year) : note)}</small></span>`;
   return `<button class="document-card" type="button" data-document="${id}">${picture}${text}</button>`;
 }
 

@@ -717,6 +717,8 @@ A document whose owner is alive starts reserved, and `isReserved` in the data sa
 
 The build writes a lock in the place of each reserved document, with only its kind, year, and owners, and leaves its pictures and its address out of the page. The Worker sends the text and the pictures only to the owner and to the people cited in the document. When a document is reserved after the build, the Worker takes it out of the page before it sends it. The book, the export, the comparison, and the dossier leave locked documents out.
 
+Whoever may open a reserved document sees its picture with a lock in the center, wherever the picture is small. `reservedSealHtml` in `lock-look.ts` draws it, and a reader with a screen reader hears that it is reserved.
+
 `access-rules.json`, `document-texts/`, `email-news.json`, `site-version.txt`, and `tree-watch.json` hold what the Worker needs for these decisions, and it answers 404 to anyone who asks for them.
 
 ### News by branch

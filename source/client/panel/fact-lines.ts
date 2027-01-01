@@ -137,7 +137,7 @@ function twinPlaceHtml(person: Person, label: string): string | null {
   }
   const { places, twinId } = known;
   const words = twinTexts.likeTwin(byGender(twinId, twinTexts.likeSibling), twinWord(twinId) ?? '');
-  return `${placesHtml(places, label)}<div class="link-reason">${escapedHtml(words)}</div>`;
+  return `${placesHtml(places, label)}<div class="twin-reason">${escapedHtml(words)}</div>`;
 }
 
 function writtenLines(

@@ -375,7 +375,11 @@
 .places {
   display: grid;
   gap: var(--space-16);
-  padding-bottom: var(--space-8);
+  padding-bottom: var(--places-end, var(--space-8));
+}
+
+.places:has(+ .twin-reason) {
+  --places-end: 0;
 }
 
 .source-link {
@@ -392,6 +396,13 @@
 
 .source-link:active {
   transform: scale(0.97);
+}
+
+.twin-reason {
+  color: var(--text-soft);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-17-pixels);
+  padding-bottom: var(--space-8);
 }
 
 @keyframes panel-enter {
