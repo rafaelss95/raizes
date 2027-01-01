@@ -1,4 +1,5 @@
 import type { WeakLevel } from '#source/client/family/link-level';
+import { rememberedByPerson } from '#source/client/family/family-memory';
 import { LinkLevel, parentageLevel, weakLevelBetween } from '#source/client/family/link-level';
 import { parentIds } from '#source/client/family/relatives';
 
@@ -7,6 +8,14 @@ const weaknesses = { [LinkLevel.PROBABLE]: 2, [LinkLevel.VERY_PROBABLE]: 1 } sat
   WeakLevel,
   number
 >;
+const stepsAbove = rememberedByPerson((childId): ReadonlyArray<ClimbStep> => {
+  const knownCount = Number(parentageLevel(childId) != null);
+  return parentIds(childId).map((parentId) => {
+    const level = weakLevelBetween(parentId, childId);
+    const weakness = level == null ? 0 : weaknesses[level];
+    return { knownCount, link: { childId, parentId }, weakCount: Number(level != null), weakness };
+  });
+});
 
 export function pathsFrom(fromId: string): PathFinder {
   const fromClimbs = bestClimbs(fromId);
@@ -46,13 +55,13 @@ function bestClimbs(id: string): ReadonlyMap<string, Climb> {
   const pending = [id];
   for (const childId of pending) {
     const { knownCount, links, weakCount, weakness } = best.get(childId) ?? climbStart;
-    for (const parentId of parentIds(childId)) {
-      const level = weakLevelBetween(parentId, childId);
+    for (const step of stepsAbove(childId)) {
+      const { parentId } = step.link;
       const climb = {
-        knownCount: knownCount + Number(parentageLevel(childId) != null),
-        links: [...links, { childId, parentId }],
-        weakCount: weakCount + Number(level != null),
-        weakness: weakness + (level == null ? 0 : weaknesses[level]),
+        knownCount: knownCount + step.knownCount,
+        links: [...links, step.link],
+        weakCount: weakCount + step.weakCount,
+        weakness: weakness + step.weakness,
       };
       if (isBetter(climb, best.get(parentId) ?? null)) {
         best.set(parentId, climb);
@@ -82,6 +91,8 @@ type Climb = {
   weakCount: number;
   weakness: number;
 };
+
+type ClimbStep = { knownCount: number; link: PathLink; weakCount: number; weakness: number };
 
 type PathFinder = (toId: string) => ReadonlyArray<PathLink> | null;
 

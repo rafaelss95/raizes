@@ -1,6 +1,7 @@
 import { rememberedByFamily, rememberedByPerson } from '#source/client/family/family-memory';
 import { family, findPerson, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { RelationshipKind, Sex } from '#source/client/family/family-types';
+import { groupedBy } from '#source/client/family/grouped';
 
 const UNKNOWN_PARENTS_PREFIX = 'parents of ';
 const childIdsByParent = rememberedByFamily(() => {
@@ -29,6 +30,14 @@ export const ancestorDepthsWithSiblings = rememberedByPerson((id) => {
   return depths;
 });
 export const descendantDepths = rememberedByPerson((id) => depthsFrom(id, childIds));
+const tellingPartners = rememberedByFamily(() =>
+  groupedBy(
+    family().people.flatMap(({ id, relationships }) =>
+      relationships.map(({ partnerId }) => ({ id, partnerId })),
+    ),
+    ({ partnerId }) => partnerId,
+  ),
+);
 export const partnerIds = rememberedByPerson((id): ReadonlyArray<string> => {
   const person = findPerson(id);
   if (person == null) {
@@ -37,11 +46,8 @@ export const partnerIds = rememberedByPerson((id): ReadonlyArray<string> => {
   const own = person.relationships.flatMap(({ partnerId }) =>
     isKnownPerson(partnerId) ? [partnerId] : [],
   );
-  const { people } = family();
-  const others = people.flatMap((other) =>
-    other.relationships.some(({ partnerId }) => partnerId === id) ? [other.id] : [],
-  );
-  return [...new Set([own, others].flat())];
+  const others = tellingPartners().get(id) ?? [];
+  return [...new Set([own, others.map((other) => other.id)].flat())];
 });
 export const coupleIds = rememberedByPerson((id): ReadonlyArray<string> => {
   const otherParents = childIds(id).flatMap((child) => parentIds(child));

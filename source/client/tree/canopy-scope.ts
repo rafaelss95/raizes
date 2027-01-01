@@ -19,6 +19,10 @@ const lastSiblingLevels = {
   [Reach.SIBLINGS]: 1,
 } satisfies Record<Reach, number>;
 
+export function canopyScope(filters: ScopeFilters): CanopyScope {
+  return { ...filters, memory: { isShownById: new Map(), siblingFamilies: new Map() } };
+}
+
 export function hasAllBranches({ branches }: CanopyScope): boolean {
   return branches.length === allBranchIds().length;
 }
@@ -57,9 +61,7 @@ export function sideRelativeCount(scope: CanopyScope, id: string): number {
   const climbed = new Set([id]);
   let count = 0;
   for (const current of climbed) {
-    for (const sibling of shownSiblings(scope, current)) {
-      count += 1 + shownChildren(scope, sibling).length;
-    }
+    count += siblingFamilyCount(scope, current);
     for (const parent of shownParents(scope, current)) {
       climbed.add(parent);
     }
@@ -89,6 +91,13 @@ function isLimbOpenAtFirst(scope: CanopyScope, kind: LimbKind, id: string, level
 }
 
 function isShown(scope: CanopyScope, id: string): boolean {
+  const { isShownById } = scope.memory;
+  const known = isShownById.get(id) ?? isInScope(scope, id);
+  isShownById.set(id, known);
+  return known;
+}
+
+function isInScope(scope: CanopyScope, id: string): boolean {
   if (id === scope.rootId) {
     return true;
   }
@@ -103,4 +112,20 @@ function isShown(scope: CanopyScope, id: string): boolean {
   );
 }
 
-export type CanopyScope = { branches: ReadonlyArray<string>; reach: Reach; rootId: string };
+function siblingFamilyCount(scope: CanopyScope, id: string): number {
+  const { siblingFamilies } = scope.memory;
+  const known =
+    siblingFamilies.get(id) ??
+    shownSiblings(scope, id).flatMap((sibling) => [[sibling], shownChildren(scope, sibling)].flat())
+      .length;
+  siblingFamilies.set(id, known);
+  return known;
+}
+
+export type CanopyScope = RememberedScope & ScopeFilters;
+
+type RememberedScope = { memory: ScopeMemory };
+
+type ScopeFilters = { branches: ReadonlyArray<string>; reach: Reach; rootId: string };
+
+type ScopeMemory = { isShownById: Map<string, boolean>; siblingFamilies: Map<string, number> };

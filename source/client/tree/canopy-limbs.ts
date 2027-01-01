@@ -190,6 +190,9 @@ function looseSiblings(
   placedPeople: ReadonlyArray<PlacedPerson>,
 ): ReadonlyArray<PlacedPerson> {
   const siblings = siblingsWithoutParents(id);
+  if (siblings.length === 0) {
+    return [];
+  }
   return placedPeople.filter(
     (other) =>
       other.role === PersonRole.COLLATERAL && other.level === level && siblings.includes(other.id),
