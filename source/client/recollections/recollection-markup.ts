@@ -1,6 +1,7 @@
 import type { AnswerChoice } from '#source/client/recollections/answer-choices';
 import type { Recollection } from '#source/client/recollections/recollections';
 import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import { monogramHtml } from '#source/client/family/monogram';
 import { escapedHtml } from '#source/client/page/dom';
 import { answerChoices } from '#source/client/recollections/answer-choices';
@@ -39,7 +40,7 @@ export function emptyHtml(): string {
 }
 
 export function loadingHtml(): string {
-  return `<p class="recollection-hint">${recollectionTexts.loading}</p>`;
+  return waitingHtml(recollectionTexts.loading);
 }
 
 export function outcomeHtml({ answer, hasAnother, hint, title }: Outcome): string {

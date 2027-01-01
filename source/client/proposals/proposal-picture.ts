@@ -1,7 +1,8 @@
 import type { DocumentSheet } from '#source/client/family/family-types';
-import type { PicturePlace } from '#source/client/proposals/proposal-reading';
+import type { PicturePlace, TextRange } from '#source/client/proposals/proposal-reading';
 import type { Proposal } from '#source/client/proposals/read-proposal';
 import { clamp } from '#source/client/motion/easing';
+import { placeOf } from '#source/client/proposals/proposal-reading';
 import { proposalTexts } from '#source/client/texts/proposal-texts';
 
 export enum PictureView {
@@ -39,6 +40,11 @@ export function pictureViewOrNull(value: unknown): PictureView | null {
 
 function buttonHtml(view: PictureView, text: string): string {
   return `<button class="proposal-view" data-picture-view="${view}" type="button">${text}</button>`;
+}
+
+export function pictureTo({ document, reading }: Proposal, range: TextRange): PicturePlace {
+  const [first] = document.sheets;
+  return placeOf(reading, range) ?? { box: first?.page ?? [0, 0, 1, 1], sheet: 0 };
 }
 
 function frameHtml({ height, width }: DocumentSheet, { box }: PicturePlace): string {

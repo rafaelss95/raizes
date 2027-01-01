@@ -473,6 +473,10 @@ The person sheet, the edit form, the book, and the GEDCOM file show them. The GE
 
 A question that deletes or replaces something puts `Cancelar` in that last place instead, so a tap by habit changes nothing. The keyboard and a screen reader follow the same order as the screen, because no style changes the order. To copy something that the page already shows, use an icon beside it.
 
+### While something loads
+
+`waitingHtml` of `source/client/dialogs/loading.ts` draws a branch that grows, with the words of what is coming. Every window that waits for the Worker uses it. The document reader, the book, and the comparison draw a branch or a leaf over the picture. It fades in only after a moment, so a quick answer shows no flash, and it stands still when the device asks for less motion. A failure takes its place, with `Tentar de novo`.
+
 ## Link confidence
 
 The person sheet, the tree, and the fan say how sure each link between a person and their parents is. The level comes from `parentageProof` in `data/family.json`, or from `proof` when the first is missing, so it rises by itself when a proof enters. Nobody writes the level, and there is no percentage:

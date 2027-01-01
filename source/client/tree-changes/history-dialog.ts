@@ -2,9 +2,11 @@ import { loadRole } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { elementOf } from '#source/client/page/dom';
-import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-markup';
+import { retryHtml } from '#source/client/suggestions/suggestions-markup';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { loadTreeHistory } from '#source/client/tree-changes/changes-client';
 import { changeStatus, historyHtml } from '#source/client/tree-changes/history-list';
 
@@ -39,7 +41,7 @@ async function load(): Promise<void> {
 
 function openHistory(): void {
   showSheet(sheet);
-  bodyElement().innerHTML = loadingHtml();
+  bodyElement().innerHTML = waitingHtml(loadingTexts.history);
   load().catch(ignoreFailure);
 }
 

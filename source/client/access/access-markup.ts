@@ -5,6 +5,7 @@ import { FORWARD_ICON, fieldHtml, optionHtml } from '#source/client/access/acces
 import { managementLinksHtml } from '#source/client/access/access-profiles';
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { branchSwitchesHtml } from '#source/client/access/branch-switches';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import { findPerson } from '#source/client/family/family-store';
 import { peopleWithAccess } from '#source/client/family/people-list';
 import { escapedHtml } from '#source/client/page/dom';
@@ -113,7 +114,7 @@ export function listFootHtml(): string {
 }
 
 export function loadingHtml(): string {
-  return messageHtml(accessTexts.loading);
+  return waitingHtml(accessTexts.loading);
 }
 
 export function nameOf({ email, personId }: AccessEmail): string {

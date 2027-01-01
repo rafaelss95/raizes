@@ -123,10 +123,6 @@ export function listHtml(
   return `<ul class="suggestion-rows">${rows.join('')}</ul>`;
 }
 
-export function loadingHtml(): string {
-  return `<p class="sheet-message">${suggestionsTexts.loading}</p>`;
-}
-
 export function noteFormHtml({
   button,
   canCancel,

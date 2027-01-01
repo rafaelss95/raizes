@@ -3,6 +3,7 @@ import { loadRole } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import {
   closeSheet,
   isSheetOpen,
@@ -11,7 +12,8 @@ import {
   startSheet,
 } from '#source/client/dialogs/sheet';
 import { elementOf } from '#source/client/page/dom';
-import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-markup';
+import { retryHtml } from '#source/client/suggestions/suggestions-markup';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { treeWatchTexts } from '#source/client/texts/tree-watch-texts';
 import { loadTreeAlerts, saveSettledAlert } from '#source/client/tree-watch/alerts-client';
 import { alertsHtml } from '#source/client/tree-watch/alerts-markup';
@@ -43,7 +45,7 @@ async function load(): Promise<void> {
 
 function openAlerts(): void {
   showSheet(sheet);
-  elementOf('alerts-body', HTMLElement).innerHTML = loadingHtml();
+  elementOf('alerts-body', HTMLElement).innerHTML = waitingHtml(loadingTexts.alerts);
   load().catch(ignoreFailure);
 }
 

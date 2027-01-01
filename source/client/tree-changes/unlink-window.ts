@@ -4,10 +4,11 @@ import { ignoreFailure } from '#source/client/controls/elements';
 import { closeSelects, enhanceSelect } from '#source/client/controls/select-menu';
 import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
 import { rememberFormValues } from '#source/client/dialogs/discard-confirmation';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import { closeSheet, isSheetOpen, listenToSheet, showSheet } from '#source/client/dialogs/sheet';
 import { family, findPerson, isKnownPerson } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
-import { loadingHtml } from '#source/client/suggestions/suggestions-markup';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { unlinkTexts } from '#source/client/texts/unlink-texts';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { saveTreeChange } from '#source/client/tree-changes/edit-dialog';
@@ -71,7 +72,7 @@ function footElement(): HTMLElement {
 function openUnlink(personId: string): void {
   Object.assign(screen, { openNumber: screen.openNumber + 1, personId });
   showSheet(sheet, personId);
-  bodyElement().innerHTML = loadingHtml();
+  bodyElement().innerHTML = waitingHtml(loadingTexts.unlink);
   footElement().replaceChildren();
   drawForEditor(sheet, screen, draw).catch(ignoreFailure);
 }

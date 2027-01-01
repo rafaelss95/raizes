@@ -10,6 +10,7 @@ import {
   restoredHtml,
 } from '#source/client/backups/backups-markup';
 import { ignoreFailure } from '#source/client/controls/elements';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import {
   closeMaintenance,
   isMaintenanceOpen,
@@ -17,8 +18,9 @@ import {
   startMaintenance,
 } from '#source/client/dialogs/maintenance';
 import { elementOf } from '#source/client/page/dom';
-import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-markup';
+import { retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { backupsTexts, restoredText } from '#source/client/texts/backups-texts';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 const screen: BackupsScreen = { askedName: null, copies: [], work: null };
@@ -73,7 +75,7 @@ function openBackups(): void {
     return;
   }
   Object.assign(screen, { askedName: null });
-  show(loadingHtml());
+  show(waitingHtml(loadingTexts.backups));
   load().catch(ignoreFailure);
 }
 

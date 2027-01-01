@@ -1,4 +1,5 @@
 import { CalendarDevice } from '#source/client/calendar/calendar-device';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import { escapedHtml } from '#source/client/page/dom';
 import {
   calendarDeviceTexts,
@@ -34,7 +35,7 @@ export function failureHtml(text: string): string {
 }
 
 export function loadingHtml(): string {
-  return `<p class="sheet-message" role="status">${calendarTexts.loading}</p>`;
+  return waitingHtml(calendarTexts.loading);
 }
 
 function actionsHtml(device: CalendarDevice, address: string): string {

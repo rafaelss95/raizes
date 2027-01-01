@@ -7,11 +7,13 @@ import { ignoreFailure } from '#source/client/controls/elements';
 import { closeSelects, enhanceSelect } from '#source/client/controls/select-menu';
 import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
 import { confirmDiscard, rememberFormValues } from '#source/client/dialogs/discard-confirmation';
+import { waitingHtml } from '#source/client/dialogs/loading';
 import { closeSheet, isSheetOpen, listenToSheet, showSheet } from '#source/client/dialogs/sheet';
 import { family, findPerson } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { answerSuggestion } from '#source/client/suggestions/suggestions-client';
-import { loadingHtml, retryHtml } from '#source/client/suggestions/suggestions-markup';
+import { retryHtml } from '#source/client/suggestions/suggestions-markup';
+import { loadingTexts } from '#source/client/texts/loading-texts';
 import { doneText } from '#source/client/texts/suggestions-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { changeTitle } from '#source/client/texts/tree-news-texts';
@@ -80,7 +82,7 @@ function openAt(tab: EditTab, personId: string, suggestion: FamilySuggestion | n
   if (suggestion == null) {
     headElement().innerHTML = editTitleHtml(null, null);
     tabsElement().replaceChildren();
-    bodyElement().innerHTML = loadingHtml();
+    bodyElement().innerHTML = waitingHtml(loadingTexts.edit);
     footElement().replaceChildren();
     drawForEditor(sheet, screen, draw).catch(ignoreFailure);
   } else {
@@ -206,7 +208,7 @@ function draw(): void {
       showGodparentFields();
       break;
     case EditTab.HISTORY:
-      bodyElement().innerHTML = loadingHtml();
+      bodyElement().innerHTML = waitingHtml(loadingTexts.edit);
       footElement().replaceChildren();
       loadHistory(screen.openNumber).catch(ignoreFailure);
       break;

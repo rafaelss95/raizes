@@ -53,6 +53,10 @@ export function setLoadingState(element: HTMLElement, state: LoadingState): void
   Object.assign(element.dataset, { loading: state });
 }
 
+export function waitingHtml(text: string): string {
+  return `<div class="waiting">${loadingHtml({ drawing: LoadingDrawing.BRANCH, text })}</div>`;
+}
+
 function branchHtml(): string {
   const drawn = leaves.map(
     ({ place, shape }, index) =>

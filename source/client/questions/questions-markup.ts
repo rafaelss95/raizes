@@ -52,11 +52,8 @@ export function listTitleHtml(): string {
   return `<h2>${questionsTexts.title}</h2>`;
 }
 
-export function questionsMessageHtml(text: string, canRetry: boolean): string {
-  const retry = canRetry
-    ? `<button class="button" data-retry type="button">${questionsTexts.retry}</button>`
-    : '';
-  return `<div class="sheet-message"><p>${escapedHtml(text)}</p>${retry}</div>`;
+export function questionsMessageHtml(text: string): string {
+  return `<div class="sheet-message"><p>${escapedHtml(text)}</p><button class="button" data-retry type="button">${questionsTexts.retry}</button></div>`;
 }
 
 export function questionActionsHtml(finds: ReadonlyArray<Find>): string {
