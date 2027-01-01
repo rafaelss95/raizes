@@ -74,9 +74,7 @@ export function startDocuments(): void {
   startPictureDecoder();
   const elements = documentElements();
   const reader = new DocumentReader(elements);
-  const tools = new TextTools(elements.text, () => {
-    reader.skip();
-  });
+  const tools = new TextTools(elements.text, reader);
   const dialog: DocumentDialog = {
     elements,
     focusBefore: null,
@@ -147,7 +145,8 @@ function listenToSheet(dialog: DocumentDialog): void {
       const personId = reader.isFinished ? reader.personAt(point) : null;
       if (personId != null) {
         showPerson(dialog, personId);
-      } else if (reader.isReady && !reader.isFinished) {
+      } else if (reader.isReading) {
+        tools.silence();
         reader.skip();
       }
     },

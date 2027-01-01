@@ -162,11 +162,27 @@
       </div>
     </div>
     <div class="actions">
-      <a class="scene-button" data-element="document-link" rel="noopener" target="_blank"
-        >{page.familySearch}</a
-      ><button class="main-action scene-button" data-element="document-skip" type="button">
-        {page.skipReading}
-      </button>
+      <p class="voice-notice" data-element="voice-notice" role="status"></p>
+      <div class="action-row reading-bar">
+        <div
+          class="text-tabs"
+          data-element="reading-speeds"
+          data-page-aria-label="{page.readingSpeed}"
+          role="group"
+        ></div>
+        <button
+          class="listen-button scene-button"
+          data-element="reading-listen"
+          type="button"
+        ></button>
+      </div>
+      <div class="action-row">
+        <a class="scene-button" data-element="document-link" rel="noopener" target="_blank"
+          >{page.familySearch}</a
+        ><button class="main-action scene-button" data-element="document-skip" type="button">
+          {page.skipReading}
+        </button>
+      </div>
     </div>
   </section>
   <button

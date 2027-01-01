@@ -96,6 +96,10 @@ The build fails when the scripts of the first screen, together, pass the limit o
 
 `source/client/scenes/documents/picture-worker.ts` decodes the sheets away from the page, because a large sheet decoded in the page stops it. The worker also sends smaller sizes of each sheet, and the reader draws the smallest one that is still sharp. The reading starts with the first sheet, and waits for a later one only if it gets there first. A browser without the worker decodes in the page.
 
+The reading goes at 0.5x, 1x, or 2x, and the device remembers the choice. At 1x a line takes about as long as somebody who reads it aloud. The voice of the device reads at the same speed, and only after a touch, because iPhones refuse a voice that starts alone.
+
+While it speaks, the voice leads: each word it reaches moves the picture and the text (`voice-pace.ts`), and a voice that does not tell its words moves them phrase by phrase. The text never leaves the device, so only a voice installed in it is used, and the page tells when there is none in Portuguese.
+
 ### Speed limits
 
 `pnpm run check:speed` opens the built page in Chrome as a phone with a processor four times slower. It opens every limb, drags and zooms the tree, and changes the theme, more than once. It fails when the best round passes a limit of `source/checks/speed-rules.ts`. The build job of CI runs it, and skips it when the family file is closed.

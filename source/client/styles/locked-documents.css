@@ -45,6 +45,8 @@
 .document.locked .document-end,
 .document.locked .document-original,
 .document.locked .document-sheets,
+.document.locked .reading-bar,
+.document.locked .voice-notice,
 .document.locked [data-element='document-link'],
 .document.locked [data-element='document-skip'][hidden],
 .document:not(.locked) .locked-note,

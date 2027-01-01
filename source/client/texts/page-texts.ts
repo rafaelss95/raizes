@@ -179,6 +179,7 @@ export const pageCopy = {
   reachSiblingsTerm: '+ Irmãos e tios:',
   reachSiblingsTooltip: 'inclui irmãos e tios, com a esposa, o marido ou quem vive com eles',
   reachTooltip: 'Controla quantos parentes aparecem:',
+  readingSpeed: 'Velocidade da leitura',
   rejectHypothesis: 'Descartar (não procede)',
   reset: 'Restaurar',
   reviewAfter: 'conferir. Nada muda na árvore automaticamente.',

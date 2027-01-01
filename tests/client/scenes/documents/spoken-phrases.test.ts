@@ -22,6 +22,13 @@ test('joins the words cut by the end of a line and reads the names', () => {
   );
 });
 
+test('starts from a line in the middle of a phrase', () => {
+  const passages = sampleDocument.passages.slice(0, 1);
+  expect(transcribedPhrases({ ...sampleDocument, passages }, 1)).toStrictEqual([
+    { firstLine: 1, lineCount: 1, text: 'Second line' },
+  ]);
+});
+
 test('starts another phrase after a full stop and after five lines', () => {
   expect(phrasesOf('One.', 'Two').map(({ text }) => text)).toStrictEqual(['One.', 'Two']);
   const counts = phrasesOf(...'word '.repeat(LONG_TEXT_IN_LINES).trim().split(' '));
