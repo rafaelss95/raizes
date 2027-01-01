@@ -1,4 +1,5 @@
 import { Reach } from '#source/client/app/view-state';
+import { isHiddenProbable } from '#source/client/controls/probable-people';
 import { isKeptByFilters } from '#source/client/controls/tree-matches';
 import { allBranchIds, branchesOf } from '#source/client/family/branches';
 import {
@@ -101,7 +102,7 @@ function isInScope(scope: CanopyScope, id: string): boolean {
   if (id === scope.rootId) {
     return true;
   }
-  if (!isKeptByFilters(id)) {
+  if (isHiddenProbable(id) || !isKeptByFilters(id)) {
     return false;
   }
   const ofPerson = branchesOf(id);

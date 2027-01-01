@@ -21,6 +21,7 @@ import {
   startNotice,
   startToast,
 } from '#source/client/controls/messages';
+import { startProbablePeople } from '#source/client/controls/probable-people-button';
 import {
   closeSelects,
   enhanceSelect,
@@ -70,6 +71,7 @@ function startSurfaces(): void {
   startDrawerSpace();
   startFiltersDrawer();
   startLegendPopup();
+  startProbablePeople();
   startScrollLock();
   startScrollBlocking();
   startFitWindows();
