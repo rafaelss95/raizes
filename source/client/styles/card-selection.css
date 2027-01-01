@@ -19,12 +19,12 @@
 
 .plaque[data-level='document']:not(.start-person) {
   --level-edge: var(--confirmed-edge);
-  --level-line: 0.09375rem solid;
+  --level-line: 0.125rem solid;
 }
 
 .plaque[data-level='family']:not(.start-person) {
   --level-edge: var(--confirmed-edge);
-  --level-line: 0.09375rem solid;
+  --level-line: 0.125rem solid;
 }
 
 .plaque[data-level='probable'] {
@@ -50,5 +50,5 @@
 }
 
 .plaque[data-level='very-probable']:not(.selected) {
-  --level-line: 0.09375rem dashed;
+  --level-line: 0.125rem dashed;
 }

@@ -247,7 +247,7 @@
 }
 
 .level-card {
-  border: var(--sample-edge, 0.09375rem solid var(--confirmed-edge));
+  border: var(--sample-edge, 0.125rem solid var(--confirmed-edge));
   border-radius: var(--radius-3);
   flex: none;
   height: 1.0625rem;
@@ -259,7 +259,7 @@
 }
 
 .level-card[data-level='very-probable'] {
-  --sample-edge: 0.09375rem dashed var(--confirmed-edge);
+  --sample-edge: 0.125rem dashed var(--confirmed-edge);
 }
 
 .proof-dot-document {

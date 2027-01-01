@@ -23,7 +23,7 @@ import {
 import { isLimbOpen, shownChildren, shownParents } from '#source/client/tree/canopy-scope';
 import { budKey } from '#source/client/tree/canopy-store';
 import { LimbKind, PersonRole } from '#source/client/tree/canopy-types';
-import { childrenStartX, FRAME_REACH_IN_PIXELS } from '#source/client/tree/couples';
+import { childrenStartX } from '#source/client/tree/couples';
 
 const GAP_IN_PIXELS = 7;
 
@@ -31,15 +31,13 @@ export function canopyBuds(
   scope: PlacedScope,
   placedPeople: ReadonlyArray<PlacedPerson>,
   placedById: ReadonlyMap<string, PlacedPerson>,
-  framed: ReadonlySet<string>,
 ): ReadonlyArray<Bud> {
-  return placedPeople.flatMap((placed) => {
-    const frameReach = framed.has(placed.id) ? FRAME_REACH_IN_PIXELS : 0;
-    return [
-      isDirectRole(placed.role) ? budAbove(scope, placed, frameReach) : [],
-      budBelow(scope, placed, placedById, frameReach),
-    ].flat();
-  });
+  return placedPeople.flatMap((placed) =>
+    [
+      isDirectRole(placed.role) ? budAbove(scope, placed) : [],
+      budBelow(scope, placed, placedById),
+    ].flat(),
+  );
 }
 
 export function isBudInBloom(
@@ -53,13 +51,9 @@ export function isBudInBloom(
   return people.some((id) => !positions.has(id) && isBirthdayToday(id));
 }
 
-function budAbove(
-  scope: PlacedScope,
-  placed: PlacedPerson,
-  frameReach: number,
-): ReadonlyArray<Bud> {
+function budAbove(scope: PlacedScope, placed: PlacedPerson): ReadonlyArray<Bud> {
   const { id, level, x, y } = placed;
-  const edge = isLinesView() ? avatarTop(placed) : y - frameReach;
+  const edge = isLinesView() ? avatarTop(placed) : y;
   const parents = shownParents(scope, id);
   const siblings = siblingsBeside(scope, id);
   const areParentsOpen = isLimbOpen(scope, LimbKind.PARENTS, id, level);
@@ -101,7 +95,6 @@ function budBelow(
   scope: PlacedScope,
   placed: PlacedPerson,
   placedById: ReadonlyMap<string, PlacedPerson>,
-  frameReach: number,
 ): ReadonlyArray<Bud> {
   const { id, role, y } = placed;
   const children = shownChildren(scope, id);
@@ -110,7 +103,7 @@ function budBelow(
     return [];
   }
   const x = childrenStartX(placed, firstChild, placedById);
-  const gap = isLinesView() ? 12 : frameReach + GAP_IN_PIXELS + budHeight(false) / 2;
+  const gap = isLinesView() ? 12 : GAP_IN_PIXELS + budHeight(false) / 2;
   const offset = isRootRole(role) ? groundHeight() / 2 : gap;
   return [
     {

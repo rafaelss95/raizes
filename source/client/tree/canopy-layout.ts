@@ -21,7 +21,6 @@ import { canopyScope, shownSiblings } from '#source/client/tree/canopy-scope';
 import { itemsOf } from '#source/client/tree/canopy-siblings';
 import { forgetBudsOfOtherFilters } from '#source/client/tree/canopy-store';
 import { CanopySide, CardSetting, ItemKind, PersonRole } from '#source/client/tree/canopy-types';
-import { framedIds } from '#source/client/tree/couples';
 import { LayoutMode } from '#source/client/tree/layout-types';
 import { itemsPlacedOnce } from '#source/client/tree/placed-once';
 
@@ -43,7 +42,7 @@ export function canopyLayout(
   setSides(scope, placedPeople, placedById);
   const boxes = items.filter((item): item is PersonCluster => item.kind === ItemKind.CLUSTER);
   const unions = unionsOf(placedPeople, placedById);
-  const buds = canopyBuds(scope, placedPeople, placedById, framedIds(unions, placedById));
+  const buds = canopyBuds(scope, placedPeople, placedById);
   const limbs = canopyLimbs(scope, { boxes, placedById, placedPeople });
   const bounds = boundsOf(items);
   moveItems(items, -bounds.left, -bounds.top);

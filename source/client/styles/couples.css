@@ -3,10 +3,6 @@
   --sign-width: 1.5rem;
 }
 
-.couple-frame {
-  fill: none;
-}
-
 .kin-gap {
   fill: none;
   stroke: var(--paper);
@@ -51,13 +47,13 @@
   width: 100%;
 }
 
-.union-sign.in-frame:not([data-kin='none']) .union-sign-drawing {
+.union-sign.between-cards:not([data-kin='none']) .union-sign-drawing {
   background-color: var(--paper);
   border-radius: var(--radius-pill);
   position: relative;
 }
 
-.union-sign.in-frame:not([data-kin='none'])::before {
+.union-sign.between-cards:not([data-kin='none'])::before {
   border-block: 0.11rem solid var(--kin-ink);
   content: '';
   height: 0.42rem;
@@ -66,7 +62,7 @@
   translate: 0 -50%;
 }
 
-.union-sign.in-frame[data-kin='probable']::before {
+.union-sign.between-cards[data-kin='probable']::before {
   border-block-style: dashed;
 }
 
