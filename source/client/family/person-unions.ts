@@ -9,7 +9,7 @@ const YEAR_PATTERN = /\b\d{4}\b/u;
 
 export function personUnions(person: Person): ReadonlyArray<PersonUnion> {
   const { id, relationships } = person;
-  const inTree = partnerIds(id).map((partnerId) => {
+  const treeUnions = partnerIds(id).map((partnerId) => {
     const told = toldMarriageOf(id, partnerId);
     const own = relationships.find((relationship) => relationship.partnerId === partnerId);
     return {
@@ -21,8 +21,10 @@ export function personUnions(person: Person): ReadonlyArray<PersonUnion> {
       year: yearIn(told?.text),
     };
   });
-  const outside = marriagesOutsideTree(person).map((relationship) => outsideUnion(relationship));
-  return [inTree, outside].flat();
+  const outsideUnions = marriagesOutsideTree(person).map((relationship) =>
+    outsideUnion(relationship),
+  );
+  return [treeUnions, outsideUnions].flat();
 }
 
 function outsideUnion(relationship: RelationshipOutsideTree): PersonUnion {

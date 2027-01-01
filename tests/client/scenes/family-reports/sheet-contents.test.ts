@@ -45,13 +45,13 @@ test('marks a probable child', () => {
 
 test('tells where each document came from', () => {
   const [document] = contentsOf(ELDERS).documents;
-  expect(document?.source.join(' ')).toContain('Sample shelf');
+  expect(document?.sourceLines.join(' ')).toContain('Sample shelf');
 });
 
 test('shows a reserved document closed, with no title and no source', () => {
   setFamily(withDocument({ isLocked: true }));
   const [document] = contentsOf(ELDERS).documents;
-  expect(document).toMatchObject({ isLocked: true, source: [] });
+  expect(document).toMatchObject({ isLocked: true, sourceLines: [] });
   expect(document?.title).not.toContain('Sample book');
 });
 

@@ -46,7 +46,7 @@ export function openedDescendants(value: string): Report {
     bodyHtml: descendantsHtml(report),
     chosen: personId,
     chosenUnion: partnerId ?? '',
-    help: [
+    helpTexts: [
       descendantsTexts.numbers(SAMPLE_NUMBER),
       report.hasProbable ? descendantsTexts.probable : [],
     ].flat(),

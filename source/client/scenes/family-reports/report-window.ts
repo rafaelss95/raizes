@@ -24,7 +24,12 @@ const kindTexts = {
   [ReportKind.DESCENDANTS]: { label: descendantsTexts.person, title: descendantsTexts.title },
   [ReportKind.FAMILY_SHEET]: { label: familySheetTexts.couple, title: familySheetTexts.title },
 } satisfies Record<ReportKind, KindTexts>;
-const state: ReportState = { address: '', previous: [], report: null, token: Symbol('report') };
+const state: ReportState = {
+  address: '',
+  previousAddresses: [],
+  report: null,
+  token: Symbol('report'),
+};
 
 enum FileStage {
   FAILED = 'failed',
@@ -56,14 +61,14 @@ function addressOf({ kind, value }: Report): string {
 }
 
 function draw(report: Report): void {
-  const { bodyHtml, chosen, chosenUnion, help, kind, options, unions } = report;
+  const { bodyHtml, chosen, chosenUnion, helpTexts, kind, options, unions } = report;
   state.report = report;
   elementOf('report-title', HTMLElement).textContent = kindTexts[kind].title;
-  elementOf('report-help', HTMLElement).hidden = help.length === 0;
-  elementOf('tooltip-report', HTMLElement).innerHTML = help
+  elementOf('report-help', HTMLElement).hidden = helpTexts.length === 0;
+  elementOf('tooltip-report', HTMLElement).innerHTML = helpTexts
     .map((text) => `<p>${escapedHtml(text)}</p>`)
     .join('');
-  elementOf('report-back', HTMLElement).hidden = state.previous.length === 0;
+  elementOf('report-back', HTMLElement).hidden = state.previousAddresses.length === 0;
   elementOf('report-tools', HTMLElement).innerHTML = [
     fieldHtml('report-subject', kindTexts[kind].label, { chosen, options }),
     fieldHtml('report-union', descendantsTexts.union, { chosen: chosenUnion, options: unions }),
@@ -99,7 +104,7 @@ function forgetFile(): void {
 }
 
 function openFirstReport(value?: string): void {
-  state.previous = [];
+  state.previousAddresses = [];
   openReport(value);
 }
 
@@ -123,10 +128,10 @@ function pressButton({ dataset }: HTMLButtonElement): void {
   } else if (documentId != null) {
     pageAction('openDocument')(documentId);
   } else if (couple != null && state.report != null) {
-    state.previous.push(addressOf(state.report));
+    state.previousAddresses.push(addressOf(state.report));
     openReport([ReportKind.FAMILY_SHEET, couple].join(VALUE_SEPARATOR));
   } else if (element === 'report-back') {
-    openReport(state.previous.pop());
+    openReport(state.previousAddresses.pop());
   } else if (element === 'report-retry' && state.report != null) {
     writeFile(state.report).catch(ignoreFailure);
   }
@@ -175,4 +180,9 @@ type Choices = { chosen: string; options: ReadonlyArray<ReportOption> };
 
 type KindTexts = { label: string; title: string };
 
-type ReportState = { address: string; previous: string[]; report: Report | null; token: symbol };
+type ReportState = {
+  address: string;
+  previousAddresses: string[];
+  report: Report | null;
+  token: symbol;
+};
