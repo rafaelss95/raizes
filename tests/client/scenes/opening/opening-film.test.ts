@@ -20,6 +20,7 @@ import {
   pressKey,
   showFakePage,
 } from '#tests/client/scenes/fakes/fake-page';
+import { repeatedAncestors } from '#tests/support/repeated-ancestors';
 import { sceneFamily } from '#tests/support/scene-family';
 
 const enterView = vi.fn<() => void>();
@@ -98,6 +99,17 @@ test('shows the end at once when the person prefers less motion', () => {
   expect(pageElement('opening').hidden).toBe(true);
   expect(enterView).toHaveBeenCalledOnce();
   expect(onClose).toHaveBeenCalledOnce();
+});
+
+test('shows the end of a tree of many generations', { timeout: 30_000 }, async () => {
+  setFamily(repeatedAncestors(9));
+  openPage({ width: 390 });
+  await passTime(25_000);
+  expect(pageElement('opening-end').classList.contains('ready')).toBe(true);
+  const names = textsOn(pageCanvas('opening')).filter((text) => text === 'Ana');
+  expect(names.length).toBeGreaterThan(0);
+  closeOpening();
+  await passTime(1000);
 });
 
 test('stays quiet when the closed page changes its size', () => {

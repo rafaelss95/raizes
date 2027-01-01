@@ -22,6 +22,7 @@ export type OpeningNode = {
   child: LimbChild | null;
   endWidth: number;
   givenName: string;
+  growthTime: number;
   id: string;
   initials: string;
   level: number;
@@ -42,7 +43,9 @@ export type OpeningScene = {
   leaves: ReadonlyArray<OpeningLeaf>;
   light: number;
   nodes: ReadonlyArray<OpeningNode>;
+  packedLeaves: ReadonlyArray<OpeningLeaf>;
   pollenGrains: ReadonlyArray<Pollen>;
+  rows: ReadonlyArray<ReadonlyArray<OpeningNode>>;
 };
 
 export type OpeningStage = {

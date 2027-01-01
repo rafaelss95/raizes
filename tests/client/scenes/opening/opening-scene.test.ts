@@ -5,6 +5,7 @@ import { setFamily } from '#source/client/family/family-store';
 import { limbColor, SceneSide } from '#source/client/scenes/opening/night-colors';
 import { openingDurations } from '#source/client/scenes/opening/opening-durations';
 import { NarrationStage, openingNarration } from '#source/client/scenes/opening/opening-narration';
+import { birthTimeAt, grownLevels } from '#source/client/scenes/opening/opening-pace';
 import { placedAncestors, shortName } from '#source/client/scenes/opening/opening-placement';
 import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
 import {
@@ -131,8 +132,33 @@ test('keeps the order of a generation in a crowded tree', () => {
 
 test('leaves only the crown leaves where people are close together', () => {
   setFamily(repeatedAncestors(10));
-  const { leaves } = buildOpeningScene('person-0-0', stage);
-  expect(leaves.length).toBeLessThan(1022 * 31);
+  const { leaves, packedLeaves } = buildOpeningScene('person-0-0', stage);
+  const moments = packedLeaves.map(({ moment }) => moment);
+  expect(leaves.length).toBeGreaterThan(0);
+  expect(packedLeaves.length).toBeLessThan(1022 * 31);
+  expect(moments).toStrictEqual(moments.toSorted((one, other) => one - other));
+});
+
+test('keeps the opening short with many generations', () => {
+  setFamily(repeatedAncestors(13));
+  const { arrival, depth, nodes } = buildOpeningScene('person-0-0', stage);
+  const births = [...new Set(nodes.map(({ birthTime }) => birthTime))].slice(1);
+  const waits = births.slice(1).map((birth, index) => birth - Number(births[index]));
+  expect(depth).toBe(12);
+  expect(arrival).toBeLessThan(15);
+  const [firstWait] = waits;
+  expect(firstWait).toBeCloseTo(openingDurations.generation);
+  expect(waits).toStrictEqual(waits.toSorted((one, other) => other - one));
+});
+
+test('moves the camera with the generation that is growing', () => {
+  for (const depth of [3, 20]) {
+    for (let level = 1; level <= depth; level += 1) {
+      expect(grownLevels(depth, birthTimeAt(depth, level))).toBeCloseTo(level - 1);
+    }
+  }
+  expect(grownLevels(20, 0)).toBe(0);
+  expect(grownLevels(20, 99)).toBe(20);
 });
 
 test('lights the tree at the end', () => {
