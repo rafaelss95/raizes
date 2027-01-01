@@ -1,29 +1,29 @@
 import type { Person } from '#source/client/family/family-types';
 import type { LinkLevel } from '#source/client/family/link-level';
-import { helpButtonHtml, HelpTopic } from '#source/client/controls/help-button';
 import { findPerson } from '#source/client/family/family-store';
 import { linkDoubt, siblingNote } from '#source/client/family/link-doubt';
 import { parentageLevel, weakSiblingLevel } from '#source/client/family/link-level';
 import { firstName } from '#source/client/family/names';
 import { firmestFirst } from '#source/client/family/path-level';
 import { siblingsWithoutParents } from '#source/client/family/relatives';
+import { shownLevelChanges } from '#source/client/levels/shown-level-changes';
+import { levelLineHtml } from '#source/client/levels/told-level';
 import { escapedHtml } from '#source/client/page/dom';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
+import { levelMoveTexts } from '#source/client/texts/level-move-texts';
 import { levelTexts } from '#source/client/texts/level-texts';
 
-export function toldLevelHtml(personId: string, level: LinkLevel, words: string): string {
-  return `<div class="level-told">${levelLineHtml(level)}<b class="link-level-name">${words}</b>${helpButtonHtml(HelpTopic.LEVELS, words, personId)}</div>`;
+function changesLinkHtml(): string {
+  return shownLevelChanges().length === 0
+    ? ''
+    : `<button class="button" data-level-changes type="button">${levelMoveTexts.see}</button>`;
 }
 
 export function levelsHtml(personId: string): string {
   const person = findPerson(personId);
   const told = person == null ? null : toldLevel(person);
   const rows = firmestFirst.map((level) => rowHtml(level, level === told ? person : null)).join('');
-  return `<p class="level-intro">${levelTexts.intro}</p><ul class="level-items">${rows}</ul><p class="level-intro">${levelTexts.weakest}</p>`;
-}
-
-function levelLineHtml(level: LinkLevel): string {
-  return `<span aria-hidden="true" class="level-line" data-level="${level}"></span>`;
+  return `<p class="level-intro">${levelTexts.intro}</p><ul class="level-items">${rows}</ul><p class="level-intro">${levelTexts.weakest}</p>${changesLinkHtml()}`;
 }
 
 function reasonHtml(person: Person): string {

@@ -97,11 +97,8 @@
   padding: 0;
 }
 
-.to-confirm + .to-confirm-title {
-  padding-top: var(--space-8);
-}
-
 .to-confirm-item {
+  align-items: baseline;
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-6);
@@ -111,9 +108,11 @@
   width: 100%;
 }
 
-.to-confirm-title {
+.to-confirm-status {
   color: var(--text-soft);
+  flex: 1 0 auto;
   font-size: var(--font-size-12);
+  text-align: end;
 }
 
 .weak-link-arc {

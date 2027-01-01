@@ -14,7 +14,7 @@ import {
 } from '#source/client/family-dates/family-dates';
 import { personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
-import { godparentName } from '#source/client/family/godparents';
+import { godparentGroups, groupText } from '#source/client/family/godparent-groups';
 import { firstName } from '#source/client/family/names';
 import { parentIds } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
@@ -33,7 +33,6 @@ import {
   personNoteText,
   yearsUntilText,
 } from '#source/client/texts/date-sentences-texts';
-import { godparentWithRemark } from '#source/client/texts/godparent-texts';
 import { capitalized } from '#source/client/texts/joined-text';
 
 const LIST_SEPARATOR = '; ';
@@ -158,8 +157,8 @@ function documentsHtml({ kind, people }: DetailedFact): string {
 }
 
 function godparentsText({ godparents = [] }: Person): string {
-  return godparents
-    .map((godparent) => godparentWithRemark(godparentName(godparent), godparent))
+  return godparentGroups(godparents)
+    .map((group) => groupText(group))
     .join(LIST_SEPARATOR);
 }
 

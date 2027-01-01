@@ -82,11 +82,15 @@ test('names a probable date without a place, and a place outside the facts', () 
   expect(textsOf('grandfather', { deathProof: Proof.PROBABLE })).toContain('likely: Óbito');
 });
 
-test('groups the items by what each one lacks', () => {
-  const { groups } = toConfirmTexts;
+test('tells at the side of each item what it lacks', () => {
+  const { heading, statuses } = toConfirmTexts;
   setFamily(familyWith({}));
   const text = plainHtml(toConfirmLines(personOf('grandfather')).join(''));
-  const missing = `${groups[GapStatus.MISSING]} Data do casamento`;
-  const unproven = `${groups[GapStatus.UNPROVEN]} Nascimento Óbito`;
-  expect(text).toBe(`${toConfirmTexts.heading} ${missing} ${unproven}`);
+  const unproven = statuses[GapStatus.UNPROVEN];
+  const items = [
+    `Data do casamento ${statuses[GapStatus.MISSING]}`,
+    `Nascimento ${unproven}`,
+    `Óbito ${unproven}`,
+  ];
+  expect(text).toBe([heading, ...items].join(' '));
 });

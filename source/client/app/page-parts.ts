@@ -2,6 +2,7 @@ import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
 import { viewInAddress } from '#source/client/app/page-address';
+import { doubts, levelMoves, levelNote } from '#source/client/app/panel-parts';
 import { map, tree3D, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
@@ -13,27 +14,11 @@ const contextMenu: LazyPart = {
   },
   windowName: null,
 };
-const doubts: LazyPart = {
-  actions: ['showDoubts'],
-  load: async (): Promise<StartPart> => {
-    const { startDoubtLines } = await import('#source/client/panel/doubt-lines');
-    return startDoubtLines;
-  },
-  windowName: null,
-};
 const glossaryWords: LazyPart = {
   actions: ['markGlossary'],
   load: async (): Promise<StartPart> => {
     const { startWordNotes } = await import('#source/client/glossary/word-notes');
     return startWordNotes;
-  },
-  windowName: null,
-};
-const levelNote: LazyPart = {
-  actions: ['explainLevels'],
-  load: async (): Promise<StartPart> => {
-    const { startLevelNote } = await import('#source/client/levels/level-note');
-    return startLevelNote;
   },
   windowName: null,
 };
@@ -166,6 +151,22 @@ const windowParts = [
       return startStories;
     },
     windowName: WindowName.STORIES,
+  },
+  {
+    actions: ['openGodparent'],
+    load: async (): Promise<StartPart> => {
+      const { startGodparent } = await import('#source/client/godparents/godparent-window');
+      return startGodparent;
+    },
+    windowName: WindowName.GODPARENT,
+  },
+  {
+    actions: ['openLevelChanges'],
+    load: async (): Promise<StartPart> => {
+      const { startLevelChanges } = await import('#source/client/levels/level-changes-window');
+      return startLevelChanges;
+    },
+    windowName: WindowName.LEVEL_CHANGES,
   },
   {
     actions: ['openProgress'],
@@ -364,6 +365,7 @@ const windowParts = [
 export const pageParts = [
   notifications,
   doubts,
+  levelMoves,
   glossaryWords,
   levelNote,
   searchDocuments,

@@ -148,6 +148,12 @@
   top: 0;
 }
 
+.godparent-group {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+
 .godparents {
   display: grid;
   gap: var(--space-6);

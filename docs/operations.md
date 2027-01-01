@@ -180,7 +180,7 @@ An administrator reviews the suggestions in the page, and whoever sent one follo
 
 The bell shows these kinds of news:
 
-- What changed in the tree, from the optional `updates` list of `data/family.json`. Each update has an `id`, a `createdAt`, and a `title`, and may have a `detail`, a `subject` to open, and the `authorId` of the person who should not see it as news. The `kind` of a subject is `document`, `hypothesis`, or `person`, and its `id` names which one.
+- What changed in the tree, from the optional `updates` list of `data/family.json`. Each update has an `id`, a `createdAt`, and a `title`, and may have a `detail`, a `subject` to open, and the `authorId` of the person who should not see it as news. The `kind` of a subject is `document`, `hypothesis`, or `person`, and its `id` names which one. The build adds the notices about [levels that changed](#when-a-level-changes).
 - Suggestions, answers, questions, and replies, which the Worker reads from Workers KV. Nobody is notified of what they did.
 - The dates of today that are worth remembering, which the page reads from the tree. [Family dates](#family-dates) says which ones.
 - For the owner, the summary of the week. [Summary of the week](#summary-of-the-week) says what it holds.
@@ -476,9 +476,15 @@ A guest gets the text of a source, but no link to a document or an address that 
 
 ## Godparents
 
-`godparents` of a person lists their godparents, and `godchildren` lists only the godchildren who are not in the tree: the page finds the others from their `godparents`. Each one has a `personId`, for someone of the tree, or a `name`. It may have a `note` and `isProbable`. Use `personId` only when the record leaves no doubt about who the person is.
+`godparents` of a person lists their godparents, and `godchildren` lists only the godchildren who are not in the tree: the page finds the others from their `godparents`. Each one has a `personId`, for someone of the tree, or a `name`. It may have `isProbable`, `note`, and `spouse`, which is the name of who they were married to when the record says so. Use `personId` only when the record leaves no doubt about who the person is.
 
 The person sheet, the edit form, the book, and the GEDCOM file show them. The GEDCOM file writes `ASSO` with `RELA Godparent` for someone of the tree and a note for the others. A guest gets no godparent who is alive.
+
+Two godparents of the same baptism who are married to each other stay together, with one line under both names. The page finds it in `spouse` of either one, or in the relationships of the tree. When the spouse is not a godparent of that baptism, the line names the spouse. Never write this in `note`.
+
+A godparent of the tree opens their own sheet. The name of anyone else opens the window `?godparent`, with every baptism where the same name appears, the godchildren, and the documents. The window says that the same name does not prove that it is the same person. When a paper proves it and the person is a relative, use `personId`.
+
+The page finds them in `godparents` of each person and in the records of the documents, so nothing is written by hand. The value is the name without accents, particles, and old spellings, as in `?godparent=rui-sousa`. A name with one word, or that nobody could read whole, gets the baptism in the value too and never meets another one.
 
 ## Icons beside text
 
@@ -516,11 +522,29 @@ The last two levels have no proof yet. Each one has its own line, from long dash
 
 The note about the parents opens with the same words as the level, as in `Os pais são muito prováveis.` The field stays when the link gets a document, without effect. The `?` beside the level in the sheet explains the whole scale, with the level of that person marked and the reason. The legend explains the lines.
 
+### When a level changes
+
+`data/family.json` keeps the level of every link in `knownLevels`, and each rise or fall in `levelChanges`, with the moment and the two levels. Both use `confirmed`, `probable`, and `very-probable`.
+
+Nobody writes them. `pnpm run record:levels` compares the file with the levels it kept, adds what changed, and keeps the new ones. It takes the path of another file as an argument. The build refuses a file with a level that is not recorded, so run the command after any change to people or their proofs.
+
+A new link is not a change, and neither is going from confirmed by the family to confirmed by a document. When only the way of writing a level changes, and not the level, write the new level in `knownLevels` before running the command, so nobody hears of a change that did not happen.
+
+The site tells the change in these places:
+
+- The bell, with one notice for each run of the command. Nobody writes that notice in `updates`.
+- The sheet, which shows the last change of each parent while that level still holds.
+- The window `?level-changes`, with every change by day, which opens from the notice and from the note on the levels.
+
+A change of the proof made in the page appears in the same places, with the moment of that change. Guests see none of this.
+
+### One parent, siblings, and the sheet
+
 When the family confirms only one of two parents, `familyParent` has the id of that parent: the link to the other one stays probable, and only that link gets a dashed line.
 
 Siblings without parents in the file may have `siblingProof`. When it is probable, the link between them is dashed, and a note that starts with `O parentesco com` tells why. The build refuses it without that note.
 
-The sheet also lists what is still to confirm about a person, in short groups: what nobody knows yet, what has no document, and what is only probable. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt.
+The sheet also lists what is still to confirm about a person, one in each row, with its state at the right: nobody knows it yet, it has no document, or it is only probable. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt.
 
 The sheet opens with one line, `Parentesco`: the kinship with the visitor, the level of the whole way, and the probable links on it, two in sight and the others behind `Ver mais`. That way follows the fewest links without proof, and then the firmest ones. A line of its own and a small label mark every link without proof.
 

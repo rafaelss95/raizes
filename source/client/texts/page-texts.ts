@@ -102,6 +102,7 @@ export const pageCopy = {
   generationsView: 'Gerações',
   glossary: windowTitles.glossary,
   glossarySearch: 'Buscar palavra',
+  godparent: windowTitles.godparent,
   hypothesisAction: 'O que fazer com esta hipótese',
   hypothesisDetails: 'Detalhes ou correção (opcional)',
   hypothesisExample: ({ exampleYear }: PageValues): string =>
@@ -163,6 +164,7 @@ export const pageCopy = {
   legendTwins: 'Gêmeos, linhas em V',
   legendUnmarried: 'Sem casamento registrado',
   legendVeryProbable: levelTexts.legend[LinkLevel.VERY_PROBABLE],
+  levelChanges: windowTitles.levelChanges,
   linesHelp: ancestorNumberTexts.repeatedExplanation(
     ancestorNumberTexts.badge(FEWEST_MEETING_LINES),
   ),
