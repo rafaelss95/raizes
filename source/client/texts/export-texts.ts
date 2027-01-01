@@ -1,3 +1,4 @@
+import { groupedNumber } from '@rafaelss95/toolkit/counted-text';
 import type { Quality } from '#source/client/export/source-quality';
 import type { LinkLevel } from '#source/client/family/link-level';
 import { LifeFact, Proof } from '#source/client/family/family-types';
@@ -51,7 +52,7 @@ export function certaintyText(proof: Proof | null): string {
 }
 
 export function exportContentsText(personCount: number): string {
-  return `São ${String(personCount)} pessoas, com datas, lugares, notas e fontes. As imagens dos documentos ficam de fora.`;
+  return `São ${groupedNumber(personCount)} pessoas, com datas, lugares, notas e fontes. As imagens dos documentos ficam de fora.`;
 }
 
 export function exportFileName(day: string): string {

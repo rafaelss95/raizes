@@ -1,5 +1,5 @@
 export const shareCopy = {
-  drawingFailure: 'Não deu para criar a imagem agora. Tente novamente.',
+  drawingFailure: 'Não deu para criar a imagem agora. Tente de novo.',
   me: 'mim',
   shareFailure: 'Não deu para abrir o compartilhamento aqui. Toque e segure a imagem.',
 };

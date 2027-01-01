@@ -20,6 +20,27 @@
   <div class="form-box suggestion-box">
     <div class="window-head window-head-bare">
       <h2 class="window-title" id="suggestion-title">{page.suggest}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
     </div>
     <p class="hint">{page.suggestionHint}</p>
     <form data-element="suggestion-form" novalidate>
@@ -100,7 +121,7 @@
       <div class="button-row suggestion-actions">
         <button class="button" data-element="suggestion-cancel" type="button">{page.cancel}</button
         ><button class="button primary" data-element="suggestion-send" type="submit">
-          {page.save}
+          {page.sendSuggestion}
         </button>
       </div>
     </form>
@@ -117,6 +138,27 @@
   <div class="form-box suggestion-box">
     <div class="window-head window-head-bare">
       <h2 class="window-title" id="hypothesis-title">{page.reviewHypothesis}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
     </div>
     <div class="hypothesis-summary" data-element="hypothesis-summary">
       <span class="hypothesis-branch" data-element="hypothesis-branch"></span
@@ -175,7 +217,7 @@
       <div class="button-row suggestion-actions">
         <button class="button" data-element="hypothesis-cancel" type="button">{page.cancel}</button
         ><button class="button primary" data-element="hypothesis-send" type="submit">
-          {page.save}
+          {page.sendSuggestion}
         </button>
       </div>
     </form>

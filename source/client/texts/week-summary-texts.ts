@@ -1,5 +1,5 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
-import { monthNameOf } from '#source/client/texts/birthdays-texts';
+import { monthDayText } from '#source/client/texts/birthdays-texts';
 
 export const weekSummaryTexts = {
   added: 'Entrou na árvore',
@@ -28,5 +28,5 @@ export function weekText(start: Date, end: Date): string {
 }
 
 function dayText(day: Date): string {
-  return `${String(day.getDate())} de ${monthNameOf(day.getMonth() + 1)}`;
+  return monthDayText(day.getDate(), day.getMonth() + 1);
 }

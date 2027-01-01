@@ -121,8 +121,8 @@
 .proof-probable {
   background-image: repeating-linear-gradient(
     -45deg,
-    var(--warning) 0 0.1875rem,
-    transparent 0.1875rem 0.375rem
+    var(--text-soft) 0 0.125rem,
+    transparent 0.125rem 0.375rem
   );
 }
 
@@ -162,7 +162,7 @@
 .proof-very-probable {
   background-image: repeating-linear-gradient(
     -45deg,
-    var(--warning) 0 0.375rem,
+    var(--accent) 0 0.375rem,
     transparent 0.375rem 0.5rem
   );
 }

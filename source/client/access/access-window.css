@@ -356,11 +356,18 @@
   border: 0;
   color: var(--text);
   cursor: pointer;
-  display: flex;
+  display: var(--access-row-display, flex);
   gap: var(--space-8);
   padding: var(--space-12) 0;
   text-align: start;
   width: 100%;
+}
+
+.access-row .access-badge[data-profile] {
+  @media (--small-phone) {
+    grid-area: 2 / 1;
+    justify-self: start;
+  }
 }
 
 .access-row:active {
@@ -370,6 +377,12 @@
 .access-row:focus-visible {
   outline: 0.125rem solid var(--accent);
   outline-offset: -0.125rem;
+}
+
+.access-row:has(.access-badge[data-profile]) {
+  @media (--small-phone) {
+    --access-row-display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;  }
 }
 
 .access-select {

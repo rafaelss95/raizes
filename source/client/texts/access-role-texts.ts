@@ -1,7 +1,7 @@
 import { AccessProfile } from '#source/infrastructure/access-profile';
 
 export const accessAnswerTexts = {
-  failure: 'Não foi possível concluir agora. Tente novamente em instantes.',
+  failure: 'Não foi possível concluir agora. Tente de novo em instantes.',
 };
 export const accessProfileTexts = {
   [AccessProfile.ADMINISTRATOR]: 'Administrador',

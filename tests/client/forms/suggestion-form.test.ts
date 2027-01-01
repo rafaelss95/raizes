@@ -133,6 +133,13 @@ test('keeps a message written while the last one is sent', async () => {
   expect(controlOf('toast').textContent).toBe(suggestionCopy.sent);
 });
 
+test('closes with the cross of the title', () => {
+  startSampleControls();
+  pageAction('openSuggestion')(null);
+  controlOf('suggestion-close').click();
+  expect(controlOf('suggestion-modal').hidden).toBe(true);
+});
+
 test('returns the focus to what opened it', () => {
   startSampleControls();
   controlOf('menu-button').focus();

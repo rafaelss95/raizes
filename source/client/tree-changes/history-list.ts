@@ -39,7 +39,7 @@ export function historyHtml(entries: ReadonlyArray<TreeEntry>, personId: string 
   const rows = historyRows(builtFamily(), entries, personId);
   return rows.length === 0
     ? emptyListHtml({
-        drawing: EmptyDrawing.LETTER,
+        drawing: EmptyDrawing.LEAF,
         hint: treeChangesTexts.emptyHint,
         title: treeChangesTexts.empty,
       })

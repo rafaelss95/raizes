@@ -10,10 +10,13 @@ import { actingScope, currentProfile } from '#source/client/access/access-role';
 import { WindowName } from '#source/client/app/open-windows';
 import { currentViewerId } from '#source/client/app/viewer';
 import { brazilianDayKey } from '#source/client/family-dates/brazilian-day';
-import { family } from '#source/client/family/family-store';
+import { family, findPerson } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
+import { levelSteps } from '#source/client/family/level-moves';
+import { stepWords } from '#source/client/family/level-step-words';
 import { isOfBranches } from '#source/client/family/person-scope';
 import { updatePeople } from '#source/client/family/update-people';
+import { shownLevelChanges } from '#source/client/levels/shown-level-changes';
 import {
   loadNotifications,
   saveAllRead,
@@ -47,11 +50,6 @@ const serverTargetNames = {
   [NotificationKind.REPLY]: WindowName.SUGGESTIONS,
   [NotificationKind.SUGGESTION]: WindowName.SUGGESTIONS,
 } satisfies Record<NotificationKind, WindowName>;
-const targetNames = {
-  [SubjectKind.DOCUMENT]: WindowName.DOCUMENT,
-  [SubjectKind.HYPOTHESIS]: WindowName.HYPOTHESIS,
-  [SubjectKind.PERSON]: PERSON_TARGET,
-} as const satisfies Record<SubjectKind, NotificationTarget['name']>;
 const state: NotificationState = {
   alertNews: [],
   clockDifference: null,
@@ -198,11 +196,22 @@ function fromSuggestion(notification: ServerNotification): ShownNotification {
   };
 }
 
+function detailOf({ createdAt, detail = '', id, subject }: FamilyUpdate): string {
+  const person = findPerson(subject?.id ?? null);
+  if (!id.startsWith(TREE_CHANGE_UPDATE_PREFIX) || person == null) {
+    return detail;
+  }
+  const changes = shownLevelChanges().filter(
+    (change) => change.childId === person.id && change.createdAt === createdAt,
+  );
+  return [detail, levelSteps(changes).map((step) => stepWords(person, step))].flat().join('. ');
+}
+
 function fromUpdate(update: FamilyUpdate): ShownNotification {
-  const { createdAt, detail = '', id, title } = update;
+  const { createdAt, id, title } = update;
   return {
     createdAt,
-    detail,
+    detail: detailOf(update),
     id,
     isRead: isRead(id),
     target: targetOf(update),
@@ -298,7 +307,18 @@ function nextMoment(): string {
 }
 
 export function targetOf({ subject }: FamilyUpdate): NotificationTarget | null {
-  return subject == null ? null : { name: targetNames[subject.kind], value: subject.id };
+  switch (subject?.kind) {
+    case SubjectKind.DOCUMENT:
+      return { name: WindowName.DOCUMENT, value: subject.id };
+    case SubjectKind.HYPOTHESIS:
+      return { name: WindowName.HYPOTHESIS, value: subject.id };
+    case SubjectKind.LEVELS:
+      return { name: WindowName.LEVEL_CHANGES, value: '' };
+    case SubjectKind.PERSON:
+      return { name: PERSON_TARGET, value: subject.id };
+    case undefined:
+      return null;
+  }
 }
 
 type DateNotices = (now: Date) => ReadonlyArray<DateNotice>;

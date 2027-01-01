@@ -108,6 +108,7 @@ export const SAMPLE_MARKUP = `
       <button data-element="suggestion-attach"></button><input data-element="suggestion-files"/>
       <ul data-element="suggestion-attachments"></ul>
       <p data-element="suggestion-status"></p>
+      <button data-element="suggestion-close" data-dismiss data-part="close"></button>
       <button data-element="suggestion-cancel"></button>
       <button data-element="suggestion-send"></button>
     </form>

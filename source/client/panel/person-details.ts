@@ -1,5 +1,6 @@
 import type { Person } from '#source/client/family/family-types';
 import { HelpTopic } from '#source/client/controls/help-button';
+import { isHalfSibling } from '#source/client/family/blood-kinship';
 import { countWithWord } from '#source/client/family/count-words';
 import { isGuest, personOf } from '#source/client/family/family-store';
 import { RelationshipKind } from '#source/client/family/family-types';
@@ -40,6 +41,7 @@ import { twinTexts } from '#source/client/texts/twin-texts';
 
 const COUNT_PATTERN = /^\d+ /u;
 const DOUBTS_PLACE = '<div data-element="doubts" hidden></div>';
+const LEVEL_MOVES_PLACE = '<div data-element="level-moves" hidden></div>';
 
 export function personDetailsHtml(person: Person): string {
   const marriages = marriagesOf(person);
@@ -53,6 +55,7 @@ export function personDetailsHtml(person: Person): string {
           factLines(person, marriages.length === 0),
           parentLines(person),
           confidenceLines(person),
+          LEVEL_MOVES_PLACE,
           filiationLines(person),
         ].flat(),
     DOUBTS_PLACE,
@@ -166,7 +169,17 @@ function siblingLine(person: Person): ReadonlyArray<string> {
   const isTold = siblingNote(person) != null;
   const weak = ids.filter((sibling) => !isTold && isWeakSibling(person.id, sibling));
   const levels = weak.flatMap((sibling) => weakSiblingLevel(person.id, sibling) ?? []);
-  const lines = relativeLine(ids, panelCopy.siblingWords, panelCopy.sisterWords);
+  const { halfSiblingWords, halfSisterWords, siblingWords, sisterWords } = panelCopy;
+  const isHalf = (sibling: string): boolean => isHalfSibling(person.id, sibling);
+  const wholeIds = ids.filter((sibling) => !isHalf(sibling));
+  const lines = [
+    relativeLine(wholeIds, siblingWords, sisterWords),
+    relativeLine(
+      ids.filter((sibling) => isHalf(sibling)),
+      halfSiblingWords,
+      halfSisterWords,
+    ),
+  ].flat();
   const names = listedText(weak.map((sibling) => firstName(sibling)));
   const words = confidenceTexts.siblingLevel(names, confidenceTexts.levels[weakestOf(levels)]);
   return weak.length === 0

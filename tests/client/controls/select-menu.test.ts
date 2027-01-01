@@ -145,7 +145,7 @@ test('searches people by name or kinship', async () => {
   expect(partOf('suggestion-person-field', { part: 'select-empty' }).textContent).toBe(
     controlsCopy.nobodyFound,
   );
-  Object.assign(search, { value: 'geral' });
+  Object.assign(search, { value: 'família toda' });
   search.fire('input');
   expect(personOptions()).toStrictEqual(['']);
 });

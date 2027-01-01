@@ -23,6 +23,7 @@ import {
 } from '#source/client/texts/questions-texts';
 import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 import { plainSection } from '#source/client/windows/growing-list';
+import { tabCountHtml } from '#source/client/windows/tab-count';
 
 export enum QuestionTab {
   INQUIRIES = 'inquiries',
@@ -144,7 +145,7 @@ export function questionTabFrom(value: string): QuestionTab | null {
   return tabByName.get(value) ?? null;
 }
 
-export function questionTabsHtml(chosen: QuestionTab, counts: Record<QuestionTab, string>): string {
+export function questionTabsHtml(chosen: QuestionTab, counts: Record<QuestionTab, number>): string {
   const texts = {
     [QuestionTab.INQUIRIES]: journalTexts.tabInquiries,
     [QuestionTab.JOURNAL]: journalTexts.tabJournal,
@@ -152,7 +153,7 @@ export function questionTabsHtml(chosen: QuestionTab, counts: Record<QuestionTab
   } satisfies Record<QuestionTab, string>;
   const buttons = tabs.map(
     (tab) =>
-      `<button aria-pressed="${String(tab === chosen)}" class="suggestion-tab" data-tab="${tab}" type="button">${`${texts[tab]} ${counts[tab]}`.trim()}</button>`,
+      `<button aria-pressed="${String(tab === chosen)}" class="suggestion-tab" data-tab="${tab}" type="button">${texts[tab]}${tabCountHtml(counts[tab])}</button>`,
   );
   return `<div aria-label="${questionsTexts.tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>`;
 }

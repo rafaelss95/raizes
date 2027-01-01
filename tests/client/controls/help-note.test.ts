@@ -57,3 +57,12 @@ test('fits a tall note in the screen', () => {
   fireOnWindow('resize');
   expect(note().style.maxHeight).not.toBe('');
 });
+
+test('keeps its height while the reader scrolls it, and follows the page', () => {
+  controlOf('help-reach').click();
+  note().bounds = tallBounds;
+  fireOnWindow('scroll', { target: note() });
+  expect(note().style.maxHeight).toBe('');
+  fireOnWindow('scroll', { target: controlOf('world') });
+  expect(note().style.maxHeight).not.toBe('');
+});

@@ -86,6 +86,7 @@ beforeEach(() => {
   registerPageActions({
     markGlossary: vi.fn<(elements: ReadonlyArray<HTMLElement>) => void>(),
     showDoubts: vi.fn<(id: string) => void>(),
+    showLevelMoves: vi.fn<(id: string) => void>(),
   });
   vi.useFakeTimers();
   setFamily(sampleFamily);
@@ -126,7 +127,7 @@ test('leaves out the button of the person the tree already starts from', () => {
   openPage(false);
   const html = panelHtml(changedFamily('child', {}));
   expect(html).not.toContain('view-from-here');
-  expect(html).toContain('>Irmão</div>');
+  expect(html).toContain('>Meio-irmão</div>');
 });
 
 test('writes every other fact of a person', () => {

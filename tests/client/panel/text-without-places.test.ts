@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { placedText } from '#source/client/panel/text-without-places';
 
+const ISLAND = 'Funchal, Madeira, Portugal';
 const LAKE = 'Vila do Lago, SP, Brasil';
 const PORT = 'Porto Novo, Coimbra, Portugal';
 
@@ -20,6 +21,7 @@ test.each([
     ', nº 3',
   ],
   ['1861, Porto Novo, Coimbra, Portugal', PORT, '1861', ''],
+  ['Natural do Funchal, Ilha da Madeira, Portugal', ISLAND, '', ''],
   ['1900, Matriz de Vila do Lago/SP, folha 2', LAKE, '1900, Matriz de ', ', folha 2'],
   ['1900, Vila do Lago Azul/SP', LAKE, '1900, Vila do Lago Azul/SP', ''],
   ['1900 (cartório, Vila do Lago/SP)', LAKE, '1900 (cartório, Vila do Lago/SP)', ''],

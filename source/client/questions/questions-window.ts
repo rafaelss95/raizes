@@ -365,9 +365,9 @@ function showTabs(): void {
   const tabs = isGuest()
     ? ''
     : questionTabsHtml(tab, {
-        [QuestionTab.INQUIRIES]: inquiryCount === 0 ? '' : String(inquiryCount),
-        [QuestionTab.JOURNAL]: '',
-        [QuestionTab.OPEN]: String(questions().length),
+        [QuestionTab.INQUIRIES]: inquiryCount,
+        [QuestionTab.JOURNAL]: 0,
+        [QuestionTab.OPEN]: questions().length,
       });
   tabsElement().innerHTML = tabs;
   switch (tab) {

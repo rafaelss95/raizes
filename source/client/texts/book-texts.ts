@@ -1,3 +1,4 @@
+import { countedText, groupedNumber } from '@rafaelss95/toolkit/counted-text';
 import { ancestorNumberTexts } from '#source/client/texts/ancestor-number-texts';
 
 export const bookTexts = {
@@ -17,7 +18,7 @@ export const bookTexts = {
   documentSummary: 'Resumo',
   documents: 'Documentos originais',
   enlarge: 'Toque em uma página para ver maior.',
-  failure: 'Não deu para criar o livro agora. Tente novamente.',
+  failure: 'Não deu para criar o livro agora. Tente de novo.',
   fanTitle: 'As gerações em leque',
   generationsTitle: 'As gerações',
   howToRead: 'Como ler este livro',
@@ -77,7 +78,7 @@ export function bookFileName(name: string): string {
 }
 
 export function bookIntroduction(personCount: number): string {
-  return `Este livro reúne o que a família sabe hoje sobre ${String(personCount)} pessoas. O site Raízes continua sendo atualizado, então uma edição nova pode trazer mais.`;
+  return `Este livro reúne o que a família sabe hoje sobre ${groupedNumber(personCount)} pessoas. O site Raízes continua sendo atualizado, então uma edição nova pode trazer mais.`;
 }
 
 export function bookNumberText(number: number): string {
@@ -117,7 +118,7 @@ export function enlargeText(name: string): string {
 }
 
 export function pageCountText(count: number, isInside = true): string {
-  const pages = `${String(count)} ${count === 1 ? 'página' : 'páginas'}`;
+  const pages = countedText(count, 'página', 'páginas');
   return isInside ? pages : `${pages} fora do livro`;
 }
 

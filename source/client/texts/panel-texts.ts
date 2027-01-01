@@ -13,6 +13,8 @@ export const panelCopy = {
   edit: 'Editar',
   father: 'Pai',
   firstMention: 'Em documento',
+  halfSiblingWords: ['meio-irmão', 'meios-irmãos'],
+  halfSisterWords: ['meia-irmã', 'meias-irmãs'],
   hasLaterNote: (note: string): boolean => note.includes(LATER_NOTE),
   helpWith: (label: string): string => `Ajuda: ${label}`,
   isToldByFamily: (fact: string): boolean => FAMILY_PATTERN.test(fact),

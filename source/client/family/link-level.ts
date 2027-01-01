@@ -70,14 +70,14 @@ export function parentageLevel(id: string): LinkLevel | null {
   if (person == null || isClosed || parentIds(id).length === 0) {
     return null;
   }
-  const levels = parentIds(id).map((parentId) => levelWith(person, parentId));
+  const levels = parentIds(id).map((parentId) => writtenParentLevel(person, parentId));
   return weakestLevel(levels.filter((level) => isWeakLevel(level))) ?? levels.at(0) ?? null;
 }
 
 export function parentLevel(parentId: string, childId: string): LinkLevel | null {
   const child = findPerson(childId);
   const isKnown = parentageLevel(childId) != null && parentIds(childId).includes(parentId);
-  return child == null || !isKnown ? null : levelWith(child, parentId);
+  return child == null || !isKnown ? null : writtenParentLevel(child, parentId);
 }
 
 export function weakestLevel(levels: ReadonlyArray<WeakLevel>): WeakLevel | null {
@@ -106,7 +106,7 @@ export function levelOf(proof: Proof): LinkLevel {
   }
 }
 
-function levelWith(person: Person, parentId: string): LinkLevel {
+export function writtenParentLevel(person: Person, parentId: string): LinkLevel {
   const { familyParent, strongerParent } = person;
   const level = writtenLevel(person);
   if (!isWeakLevel(level)) {

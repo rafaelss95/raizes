@@ -1462,6 +1462,43 @@
   </div>
 </div>
 <div
+  aria-labelledby="level-changes-title"
+  aria-modal="true"
+  class="family-window level-changes-modal list-window steady-modal suggestion-modal"
+  data-element="level-changes-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="level-changes-title">{page.levelChanges}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="window-body" data-element="level-changes-body"></div>
+  </div>
+</div>
+<div
   aria-labelledby="export-title"
   aria-modal="true"
   class="export-modal family-window list-window steady-modal suggestion-modal"

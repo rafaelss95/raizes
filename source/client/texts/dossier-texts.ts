@@ -1,3 +1,5 @@
+import { countedText } from '@rafaelss95/toolkit/counted-text';
+
 const HIDDEN_CHARACTERS_PATTERN = /[\\/:*?"<>|]+/gu;
 export const dossierTexts = {
   close: 'Fechar',
@@ -37,8 +39,8 @@ export function documentStepText(place: number, count: number): string {
 }
 
 export function dossierCountText(personCount: number, documentCount: number): string {
-  const people = countText(personCount, 'pessoa', 'pessoas');
-  return `${people}, ${countText(documentCount, 'documento', 'documentos')}`;
+  const people = countedText(personCount, 'pessoa', 'pessoas');
+  return `${people}, ${countedText(documentCount, 'documento', 'documentos')}`;
 }
 
 export function dossierCreatedText(day: string): string {
@@ -73,10 +75,6 @@ export function sheetFileName({ count, extension, place, title, year }: SheetFil
   const start = title.includes(year) ? title : `${year} ${title}`;
   const sheet = count > 1 ? `, folha ${String(place)}` : '';
   return `${fileText(`${start}${sheet}`)}.${extension}`;
-}
-
-function countText(count: number, singular: string, plural: string): string {
-  return `${String(count)} ${count === 1 ? singular : plural}`;
 }
 
 function fileText(text: string): string {

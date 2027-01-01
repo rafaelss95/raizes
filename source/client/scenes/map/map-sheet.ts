@@ -26,7 +26,7 @@ const ARROW_ICON =
 const FAMILY_TAG = ` <span class="map-tag map-tag-family">${mapCopy.familyTold}</span>`;
 const NAME_SEPARATOR = ' · ';
 const PROBABLE_PLACE_TAG = ` <span class="map-tag">${mapCopy.probablePlace}</span>`;
-const PROBABLY_HERE_NOTE = `<small class="map-row-detail">${mapCopy.probablyHere}</small>`;
+const PROBABLY_HERE_NOTE = `<small class="map-event-place map-row-detail">${mapCopy.probablyHere}</small>`;
 
 export function sheetContent({ id, kind }: MapSheet, places: ShownPlaces): SheetContent {
   switch (kind) {

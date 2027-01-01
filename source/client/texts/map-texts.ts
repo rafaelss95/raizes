@@ -33,7 +33,7 @@ export const stateNames: ReadonlyMap<string, string> = new Map([
 export const mapCopy = {
   andMore: (name: string, count: number): string => `${name} e mais ${count}`,
   areaWithoutCity: (name: string): string => `${name}, sem cidade`,
-  branches: 'Ramos',
+  branches: 'Ramo',
   emptyOffMap: 'Todos têm algum lugar conhecido.',
   emptyPlace: 'Ninguém aqui com estes filtros.',
   everything: 'Tudo',

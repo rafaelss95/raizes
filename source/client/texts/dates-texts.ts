@@ -2,7 +2,7 @@ import type { DateKinds } from '#source/client/family-dates/family-dates';
 import type { GenderWords } from '#source/client/family/relatives';
 import { DateGroup, DateTrust } from '#source/client/family-dates/family-dates';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
-import { monthNameOf } from '#source/client/texts/birthdays-texts';
+import { monthDayText } from '#source/client/texts/birthdays-texts';
 
 export const datesCopy = {
   birthdayVerb: 'faz aniversário',
@@ -85,5 +85,5 @@ export function trustText(trust: DateTrust): string {
 }
 
 export function upcomingDayText(day: number, month: number, timeUntil: string): string {
-  return `${day} de ${monthNameOf(month)}, ${timeUntil}`;
+  return `${monthDayText(day, month)}, ${timeUntil}`;
 }

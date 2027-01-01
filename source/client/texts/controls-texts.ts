@@ -1,8 +1,10 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
 import type { LinkLevel } from '#source/client/family/link-level';
+import { isWeakLevel } from '#source/client/family/link-level';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { listedText } from '#source/client/texts/joined-text';
 
+const CONFIRMED_COUNT = 2;
 const MAXIMUM_BADGE_COUNT = 99;
 const MAXIMUM_NAMED_CHOICE_COUNT = 2;
 export const controlsCopy = {
@@ -57,6 +59,9 @@ export function chosenText(
 }
 
 export function confirmationsText(levels: ReadonlyArray<LinkLevel>): string {
+  if (levels.length === CONFIRMED_COUNT && levels.every((level) => !isWeakLevel(level))) {
+    return 'Confirmados';
+  }
   const text = listedText(levels.map((level) => confidenceTexts.shortLevels[level].toLowerCase()));
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 }

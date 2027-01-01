@@ -102,6 +102,10 @@ function momentOf(text: string): number {
   return instantOrNull(text)?.getTime() ?? 0;
 }
 
+function peopleOfHypothesis(hypothesisId: string): ReadonlyArray<string> {
+  return family().hypotheses.find(({ id }) => id === hypothesisId)?.personIds ?? [];
+}
+
 function questionOf(person: Person): Question {
   const { id } = person;
   const gaps = gapsOf(person);
@@ -129,12 +133,14 @@ function sectionOf({ id }: Person, gaps: ReadonlyArray<Gap>): QuestionSection {
 }
 
 function subjectsOfUpdate({ subject }: FamilyUpdate): ReadonlyArray<string> {
-  const { documents, hypotheses } = family();
+  const { documents } = family();
   switch (subject?.kind) {
     case SubjectKind.DOCUMENT:
       return documents.find(({ id }) => id === subject.id)?.ownerIds ?? [];
     case SubjectKind.HYPOTHESIS:
-      return [subject.id, hypotheses.find(({ id }) => id === subject.id)?.personIds ?? []].flat();
+      return [subject.id, ...peopleOfHypothesis(subject.id)];
+    case SubjectKind.LEVELS:
+      return [];
     case SubjectKind.PERSON:
       return [subject.id];
     case undefined:

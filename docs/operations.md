@@ -180,7 +180,7 @@ An administrator reviews the suggestions in the page, and whoever sent one follo
 
 The bell shows these kinds of news:
 
-- What changed in the tree, from the optional `updates` list of `data/family.json`. Each update has an `id`, a `createdAt`, and a `title`, and may have a `detail`, a `subject` to open, and the `authorId` of the person who should not see it as news. The `kind` of a subject is `document`, `hypothesis`, or `person`, and its `id` names which one.
+- What changed in the tree, from the optional `updates` list of `data/family.json`. Each update has an `id`, a `createdAt`, and a `title`, and may have a `detail`, a `subject` to open, and the `authorId` of the person who should not see it as news. The `kind` of a subject is `document`, `hypothesis`, or `person`, and its `id` names which one. The build adds the notices about [levels that changed](#when-a-level-changes).
 - Suggestions, answers, questions, and replies, which the Worker reads from Workers KV. Nobody is notified of what they did.
 - The dates of today that are worth remembering, which the page reads from the tree. [Family dates](#family-dates) says which ones.
 - For the owner, the summary of the week. [Summary of the week](#summary-of-the-week) says what it holds.
@@ -521,6 +521,24 @@ The last two levels have no proof yet. Each one has its own line, from long dash
 `parentageEvidence` holds for both parents. When one of them has stronger evidence, `strongerParent` names that parent and its evidence, which is `copy` or `match`. The sheet then shows a level for each parent, and each link gets its own line. Where one level has to stand for both, the weakest decides. The build refuses a link whose proof is `probable` without one of these. A link where only the name matches does not enter the tree: it stays as a clue in the questions.
 
 The note about the parents opens with the same words as the level, as in `Os pais são muito prováveis.` The field stays when the link gets a document, without effect. The `?` beside the level in the sheet explains the whole scale, with the level of that person marked and the reason. The legend explains the lines.
+
+### When a level changes
+
+`data/family.json` keeps the level of every link in `knownLevels`, and each rise or fall in `levelChanges`, with the moment and the two levels. Both use `confirmed`, `probable`, and `very-probable`.
+
+Nobody writes them. `pnpm run record:levels` compares the file with the levels it kept, adds what changed, and keeps the new ones. It takes the path of another file as an argument. The build refuses a file with a level that is not recorded, so run the command after any change to people or their proofs.
+
+A new link is not a change, and neither is going from confirmed by the family to confirmed by a document. When only the way of writing a level changes, and not the level, write the new level in `knownLevels` before running the command, so nobody hears of a change that did not happen.
+
+The site tells the change in these places:
+
+- The bell, with one notice for each run of the command. Nobody writes that notice in `updates`.
+- The sheet, which shows the last change of each parent while that level still holds.
+- The window `?level-changes`, with every change by day, which opens from the notice and from the note on the levels.
+
+A change of the proof made in the page appears in the same places, with the moment of that change. Guests see none of this.
+
+### One parent, siblings, and the sheet
 
 When the family confirms only one of two parents, `familyParent` has the id of that parent: the link to the other one stays probable, and only that link gets a dashed line.
 
