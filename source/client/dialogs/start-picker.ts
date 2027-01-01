@@ -6,7 +6,7 @@ import {
   registerWindow,
   WindowName,
 } from '#source/client/app/open-windows';
-import { pageAction } from '#source/client/app/page-actions';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import {
   currentStartPersonId,
   hasChosenStart,
@@ -25,7 +25,7 @@ import { welcomeVisitor } from '#source/client/tour/tour-memory';
 
 const picker = { isAskingViewer: false };
 
-export function openStartPicker(): void {
+function openStartPicker(): void {
   askFor(!isGuest() && currentViewerId() == null);
   const dialog = startDialog();
   dialog.hidden = false;
@@ -35,6 +35,7 @@ export function openStartPicker(): void {
 }
 
 export function startStartPicker(): void {
+  registerPageActions({ openStartPicker });
   const dialog = startDialog();
   registerWindow(WindowName.VIEW_AS, { close: closeStartPicker, open: openStartPicker });
   searchField().addEventListener('input', drawPeople);

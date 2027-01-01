@@ -1,12 +1,15 @@
 import type { JsonRecord } from '#source/infrastructure/json-values';
+import { currentPermissions } from '#source/client/access/access-role';
+import { canEditPerson } from '#source/client/access/edit-right';
 import {
   closedWindow,
   openedWindow,
   registerWindow,
   WindowName,
 } from '#source/client/app/open-windows';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { showToast } from '#source/client/controls/messages';
-import { closeSelects, syncSelects } from '#source/client/controls/select-menu';
+import { closeSelects, enhanceSelect, syncSelects } from '#source/client/controls/select-menu';
 import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { confirmDiscard, rememberFormValues } from '#source/client/dialogs/discard-confirmation';
 import { family, findPerson, isKnownPerson } from '#source/client/family/family-store';
@@ -15,6 +18,7 @@ import {
   attachmentCount,
   clearAttachments,
   clearSentAttachments,
+  startAttachments,
   uploadAttachments,
 } from '#source/client/forms/attachments';
 import { listenToFormDialog } from '#source/client/forms/form-dialog';
@@ -32,7 +36,15 @@ import { SuggestionKind, wireFields } from '#source/infrastructure/wire-format';
 
 const FORM = 'suggestion';
 
-export function openSuggestion(personId: string | null): void {
+function openSuggestion(personId: string | null): void {
+  if (editsDirectly(personId)) {
+    closedWindow(WindowName.SUGGESTION);
+    return;
+  }
+  if (!currentPermissions().canSend) {
+    showToast(suggestionCopy.profileRefusal);
+    return;
+  }
   setUpSender(FORM);
   clearAttachments();
   fillPeople();
@@ -49,11 +61,11 @@ export function openSuggestion(personId: string | null): void {
 }
 
 export function startSuggestionForm(): void {
+  registerPageActions({ openSuggestion });
+  startAttachments();
+  enhanceSelect(personField(), true);
   fillPeople();
   syncSelects();
-  elementOf('suggestion-button', HTMLElement).addEventListener('click', () => {
-    openSuggestion(null);
-  });
   personField().addEventListener('change', () => {
     openedWindow(WindowName.SUGGESTION, personField().value);
   });
@@ -71,6 +83,13 @@ function closeSuggestion(): void {
   suggestionDialog().hidden = true;
   closedWindow(WindowName.SUGGESTION);
   returnFocus(suggestionDialog());
+}
+
+function editsDirectly(personId: string | null): boolean {
+  return (
+    currentPermissions().canEdit &&
+    (personId == null || !isKnownPerson(personId) || canEditPerson(personId))
+  );
 }
 
 function fillPeople(): void {

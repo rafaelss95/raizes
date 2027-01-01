@@ -6,31 +6,28 @@ import type {
   ShapeLook,
   WrittenSize,
 } from '#source/client/scenes/book/book-press';
-import type { TextPlace, TextStyle } from '#source/client/scenes/book/book-types';
-import {
-  bookColors,
-  CONTENT_WIDTH_IN_POINTS,
-  pageSize,
-  TextAlign,
-  textStyles,
-} from '#source/client/scenes/book/book-types';
+import type { PageSize, TextPlace, TextStyle } from '#source/client/scenes/book/book-types';
+import { bookColors, TextAlign, textStyles } from '#source/client/scenes/book/book-types';
 import { createdPdfPress } from '#source/client/scenes/book/pdf-press';
-
-const fullWidth: TextPlace = { width: CONTENT_WIDTH_IN_POINTS, x: pageSize.side };
 
 export class BookWriter {
   readonly #mentions = new Map<string, Set<number>>();
   readonly #origins = new Set<string>();
   readonly #pages: BookPage[] = [];
   readonly #press: BookPress;
-  #top = pageSize.top;
+  #top: number;
 
   constructor(press: BookPress) {
     this.#press = press;
+    this.#top = press.paper.top;
   }
 
   get pageNumber(): number {
     return this.#pages.length;
+  }
+
+  get paper(): PageSize {
+    return this.#press.paper;
   }
 
   get top(): number {
@@ -51,16 +48,16 @@ export class BookWriter {
         continue;
       }
       const style = { ...textStyles.label, color: footer, size: 9 };
-      const baseline = pageSize.height - 26;
-      this.#draw(page, title, { style, x: pageSize.side, y: baseline });
+      const baseline = this.paper.height - 26;
+      this.#draw(page, title, { style, x: this.paper.side, y: baseline });
       const number = String(index + 1);
-      const x = pageSize.width - pageSize.side - this.widthOf(number, style);
+      const x = this.paper.width - this.paper.side - this.widthOf(number, style);
       this.#draw(page, number, { style, x, y: baseline });
     }
     return this.#press.finish(title, [...this.#origins]);
   }
 
-  line(text: string, y: number, style: TextStyle, place: TextPlace = fullWidth): void {
+  line(text: string, y: number, style: TextStyle, place = this.#fullWidth()): void {
     this.#lineOn(this.#page(), { place, style, text, y });
   }
 
@@ -102,15 +99,15 @@ export class BookWriter {
   }
 
   room(height: number): void {
-    if (this.#top + height > pageSize.height - pageSize.bottom) {
+    if (this.#top + height > this.paper.height - this.paper.bottom) {
       this.startPage();
     }
   }
 
   rule(): void {
     this.#page().line(
-      { x: pageSize.side, y: this.#top },
-      { x: pageSize.width - pageSize.side, y: this.#top },
+      { x: this.paper.side, y: this.#top },
+      { x: this.paper.width - this.paper.side, y: this.#top },
       bookColors.rule,
     );
   }
@@ -119,9 +116,9 @@ export class BookWriter {
     this.#top += height;
   }
 
-  startPage(background = bookColors.paper, footer: string | null = bookColors.soft): void {
+  startPage(background = this.paper.background, footer: string | null = bookColors.soft): void {
     this.#pages.push({ footer, page: this.#press.addPage(background) });
-    this.#top = pageSize.top;
+    this.#top = this.paper.top;
   }
 
   turnedLine(text: string, { angle, style, x, y }: TurnedLine): void {
@@ -160,7 +157,7 @@ export class BookWriter {
     });
   }
 
-  write(text: string, style: TextStyle, place: TextPlace = fullWidth): void {
+  write(text: string, style: TextStyle, place = this.#fullWidth()): void {
     for (const line of this.wrapped(text, style, place.width)) {
       this.room(style.lineHeight);
       this.line(line, this.#top + style.size, style, place);
@@ -171,6 +168,11 @@ export class BookWriter {
   #draw(page: BookSurface, text: string, { style, x, y }: DrawnText): void {
     const width = this.widthOf(text, style);
     page.text(this.#press.metrics.printable(text, style.font), { ...style, width, x, y });
+  }
+
+  #fullWidth(): TextPlace {
+    const { side, width } = this.paper;
+    return { width: width - side * 2, x: side };
   }
 
   #lineOn(page: BookSurface, { place, style, text, y }: PlacedLine): void {
@@ -202,8 +204,8 @@ export class BookWriter {
   }
 }
 
-export async function createdWriter(): Promise<BookWriter> {
-  return new BookWriter(await createdPdfPress());
+export async function createdWriter(paper?: PageSize): Promise<BookWriter> {
+  return new BookWriter(await createdPdfPress(paper));
 }
 
 function shareBefore(align = TextAlign.START): number {

@@ -36,6 +36,12 @@ export enum DocumentRole {
   WITNESS = 'witness',
 }
 
+export enum Filiation {
+  ILLEGITIMATE = 'illegitimate',
+  LEGITIMATE = 'legitimate',
+  NATURAL = 'natural',
+}
+
 export enum MaritalStatus {
   MARRIED = 'married',
   SINGLE = 'single',
@@ -66,6 +72,7 @@ export enum UnreadField {
 export type CitedPerson = {
   age?: string;
   birthplace?: WrittenPlace;
+  filiation?: Filiation;
   id: string;
   isDeceased?: boolean;
   maritalStatus?: MaritalStatus;

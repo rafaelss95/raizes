@@ -1,3 +1,4 @@
+import '#source/client/styles/map.css';
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { MapSheet } from '#source/client/app/view-state';
 import type { Point } from '#source/client/motion/curves';
@@ -233,6 +234,9 @@ function startFilters(): void {
 }
 
 function startLists(): void {
+  mapElement('map-journey').addEventListener('click', () => {
+    pageAction('openJourney')();
+  });
   mapElement('map-jumps').addEventListener('click', (event) => {
     const jump = chosenValue(event, 'jump');
     if (jump == null) {

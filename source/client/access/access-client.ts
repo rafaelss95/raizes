@@ -1,27 +1,45 @@
-import { setAdministratorRole } from '#source/client/access/admin-badge';
-import { callApi, jsonOptions, textOrNull } from '#source/client/app/api-client';
+import type { AccessChange } from '#source/infrastructure/access-log';
+import type { GivenProfile } from '#source/infrastructure/access-profile';
+import type {
+  Permissions,
+  ConfigurableProfile,
+  Profiles,
+} from '#source/infrastructure/profile-permissions';
+import {
+  currentPermissions,
+  currentProfile,
+  setAccessRole,
+} from '#source/client/access/access-role';
+import { callApi, jsonOptions, listAt, textOrNull } from '#source/client/app/api-client';
 import { accessTexts } from '#source/client/texts/access-texts';
-import { AccessKind, accessKindOrNull } from '#source/infrastructure/access-kind';
+import { accessChangeOrNull } from '#source/infrastructure/access-log';
+import { AccessProfile, accessProfileOrNull } from '#source/infrastructure/access-profile';
 import { valueAt } from '#source/infrastructure/json-values';
-import { ACCESS_PATH } from '#source/infrastructure/wire-format';
+import {
+  permissionsIn,
+  permissionsOrNull,
+  profilesFrom,
+  startProfiles,
+} from '#source/infrastructure/profile-permissions';
+import { ACCESS_PATH, ACCESS_PROFILES_PATH } from '#source/infrastructure/wire-format';
 
 const EMAILS_PATH = '/api/access-emails';
 const VISITOR_WAIT_IN_MILLISECONDS = 4000;
 
-export async function canManageAccess(): Promise<boolean> {
-  const { isOwner } = await loadRole();
-  return isOwner;
-}
-
 export async function loadAccessEmails(): Promise<AccessList> {
   const { body, failure } = await callApi(EMAILS_PATH);
   if (failure != null) {
-    return { emails: [], failure };
+    return { emails: [], failure, log: [], profiles: startProfiles };
   }
   const listed = valueAt(body, 'emails');
   return Array.isArray(listed)
-    ? { emails: listed.flatMap((entry) => accessEmails(entry)), failure: null }
-    : { emails: [], failure: accessTexts.failure };
+    ? {
+        emails: listed.flatMap((entry) => accessEmails(entry)),
+        failure: null,
+        log: listAt(body, 'log').flatMap((change) => accessChangeOrNull(change) ?? []),
+        profiles: profilesFrom(valueAt(body, 'profiles')),
+      }
+    : { emails: [], failure: accessTexts.failure, log: [], profiles: startProfiles };
 }
 
 export async function loadVisitor(): Promise<Visitor> {
@@ -38,16 +56,16 @@ export async function loadVisitor(): Promise<Visitor> {
 
 export async function loadRole(): Promise<RoleAnswer> {
   const { body, failure } = await callApi(ACCESS_PATH);
-  const isAdministrator = valueAt(body, 'isAdministrator') === true;
-  const isOwner = valueAt(body, 'canManageAccess') === true;
   if (failure == null) {
-    setAdministratorRole({
-      isAdministrator,
-      isOwner,
-      isSole: valueAt(body, 'isSoleAdministrator') === true,
+    const profile = accessProfileOrNull(valueAt(body, 'profile')) ?? AccessProfile.FAMILY;
+    setAccessRole({
+      isSoleAdministrator: valueAt(body, 'isSoleAdministrator') === true,
+      permissions:
+        permissionsOrNull(valueAt(body, 'permissions')) ?? permissionsIn(startProfiles, profile),
+      profile,
     });
   }
-  return { failure, isAdministrator, isOwner };
+  return { failure, permissions: currentPermissions(), profile: currentProfile() };
 }
 
 export async function allowEmail(email: string, access: NewAccess): Promise<AllowedAnswer> {
@@ -72,11 +90,14 @@ export async function changeAccess(email: string, access: SentTerm): Promise<Ter
   return { expiresAt: textOrNull(valueAt(body, 'expiresAt')), failure };
 }
 
-export async function changeAdministrator(
-  email: string,
-  isAdministrator: boolean,
+export async function changeProfile(
+  name: ConfigurableProfile,
+  permissions: Permissions,
 ): Promise<string | null> {
-  const { failure } = await callApi(emailPath(email), jsonOptions('PATCH', { isAdministrator }));
+  const { failure } = await callApi(
+    `${ACCESS_PROFILES_PATH}/${name}`,
+    jsonOptions('PUT', permissions),
+  );
   return failure;
 }
 
@@ -97,12 +118,10 @@ function accessEmails(entry: unknown): ReadonlyArray<AccessEmail> {
           expiresAt: textOrNull(valueAt(entry, 'expiresAt')),
           hasCalendarLink: valueAt(entry, 'hasCalendarLink') === true,
           id: textOrNull(valueAt(entry, 'id')) ?? '',
-          isAdministrator: valueAt(entry, 'isAdministrator') === true,
           isOnline: valueAt(entry, 'isOnline') === true,
-          isOwner: valueAt(entry, 'isOwner') === true,
-          kind: accessKindOrNull(valueAt(entry, 'kind')) ?? AccessKind.FAMILY,
           lastSeenAt: textOrNull(valueAt(entry, 'lastSeenAt')),
           personId: textOrNull(valueAt(entry, 'personId')),
+          profile: accessProfileOrNull(valueAt(entry, 'profile')) ?? AccessProfile.FAMILY,
           sessionEndsAt: textOrNull(valueAt(entry, 'sessionEndsAt')),
         },
       ];
@@ -119,16 +138,19 @@ export type AccessEmail = {
   expiresAt: string | null;
   hasCalendarLink: boolean;
   id: string;
-  isAdministrator: boolean;
   isOnline: boolean;
-  isOwner: boolean;
-  kind: AccessKind;
   lastSeenAt: string | null;
   personId: string | null;
+  profile: AccessProfile;
   sessionEndsAt: string | null;
 };
 
-type AccessList = { emails: ReadonlyArray<AccessEmail>; failure: string | null };
+type AccessList = {
+  emails: ReadonlyArray<AccessEmail>;
+  failure: string | null;
+  log: ReadonlyArray<AccessChange>;
+  profiles: Profiles;
+};
 
 type AllowedAnswer = { entry: AccessEmail | null; failure: string | null };
 
@@ -136,9 +158,9 @@ type LinkedPerson = { personId: string | null };
 
 export type NewAccess = LinkedPerson & SentTerm;
 
-type RoleAnswer = { failure: string | null; isAdministrator: boolean; isOwner: boolean };
+type RoleAnswer = { failure: string | null; permissions: Permissions; profile: AccessProfile };
 
-export type SentTerm = { dayCount: number | null; kind: AccessKind };
+export type SentTerm = { dayCount: number | null; profile: GivenProfile };
 
 type TermAnswer = { expiresAt: string | null; failure: string | null };
 

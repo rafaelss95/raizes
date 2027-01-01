@@ -7,9 +7,10 @@ import {
   showWindow,
   WindowName,
 } from '#source/client/app/open-windows';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { isHidden } from '#source/client/controls/elements';
 import { showToast } from '#source/client/controls/messages';
-import { closeSelects, syncSelects } from '#source/client/controls/select-menu';
+import { closeSelects, enhanceSelect, syncSelects } from '#source/client/controls/select-menu';
 import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { confirmDiscard, rememberFormValues } from '#source/client/dialogs/discard-confirmation';
 import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
@@ -31,7 +32,7 @@ const APPROVAL: string = SuggestionAction.APPROVE;
 const FORM = 'hypothesis';
 const review: Review = { hypothesis: null, questionId: null };
 
-export function openHypothesisReview(id: string, questionId: string | null = null): void {
+function openHypothesisReview(id: string, questionId: string | null = null): void {
   const hypothesis = family().hypotheses.find((each) => each.id === id);
   if (hypothesis == null) {
     return;
@@ -59,6 +60,8 @@ export function openHypothesisReview(id: string, questionId: string | null = nul
 }
 
 export function startHypothesisForm(): void {
+  registerPageActions({ openHypothesisReview });
+  enhanceSelect(actionField(), false);
   actionField().addEventListener('change', syncDetailLabel);
   const closeWithQuestion = (): void => {
     if (!confirmDiscard(FORM, closeReview)) {

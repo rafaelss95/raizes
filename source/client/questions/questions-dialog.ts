@@ -2,29 +2,16 @@ import type { Find } from '#source/client/questions/finds-client';
 import type { QuestionSection } from '#source/client/questions/question-section';
 import type { Question } from '#source/client/questions/questions';
 import { loadRole } from '#source/client/access/access-client';
-import { isOwner } from '#source/client/access/admin-badge';
-import { canEditPerson } from '#source/client/access/edit-right';
+import { canEditPeople } from '#source/client/access/edit-right';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { enhanceSelect } from '#source/client/controls/select-menu';
-import {
-  closeSheet,
-  isSheetOpen,
-  listenToSheet,
-  showSheet,
-  startSheet,
-} from '#source/client/dialogs/sheet';
+import { isSheetOpen, listenToSheet, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { isGuest } from '#source/client/family/family-store';
 import { fileRefusal } from '#source/client/forms/attachment-rules';
-import { openHypothesisReview } from '#source/client/forms/hypothesis-form';
 import { elementOf } from '#source/client/page/dom';
 import { agentPrompt } from '#source/client/questions/agent-prompt';
-import {
-  PROOF_VALUE,
-  proofCardHtml,
-  proofHtml,
-} from '#source/client/questions/ancestor-proof-markup';
 import { loadFinds, sendFind } from '#source/client/questions/finds-client';
 import { questions, questionFor } from '#source/client/questions/questions';
 import {
@@ -42,13 +29,12 @@ import {
   waitingListHtml,
 } from '#source/client/questions/questions-markup';
 import { waitingFinds, waitingQuestions } from '#source/client/questions/waiting-finds';
-import { ancestorProofTexts } from '#source/client/texts/ancestor-proof-texts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 
-enum QuestionsPage {
-  LIST = 'list',
-  PROOF = 'proof',
-  QUESTION = 'question',
+enum ReviewRole {
+  MEMBER = 'member',
+  REVIEWER = 'reviewer',
+  UNKNOWN = 'unknown',
 }
 
 const sheet = { element: 'questions-modal', name: WindowName.QUESTIONS };
@@ -56,41 +42,33 @@ const screen: QuestionsScreen = {
   failure: null,
   files: [],
   finds: [],
-  isAdministrator: false,
   isBusy: false,
-  isRoleKnown: false,
   kind: null,
   openId: '',
-  page: QuestionsPage.LIST,
-  parentPage: QuestionsPage.LIST,
+  role: ReviewRole.UNKNOWN,
   tab: QuestionTab.OPEN,
 };
 
 function openQuestions(value = ''): void {
   screen.tab = QuestionTab.OPEN;
   screen.kind = kindFrom(value);
-  screen.parentPage = QuestionsPage.LIST;
-  if (value === PROOF_VALUE) {
-    showProof();
-  } else {
-    showQuestion(value);
-  }
-  if (screen.isAdministrator) {
-    refreshFinds().catch(ignoreFailure);
-  } else if (!screen.isRoleKnown && !isGuest()) {
-    loadAdministrator().catch(ignoreFailure);
+  showQuestion(value);
+  switch (screen.role) {
+    case ReviewRole.MEMBER:
+      break;
+    case ReviewRole.REVIEWER:
+      refreshFinds().catch(ignoreFailure);
+      break;
+    case ReviewRole.UNKNOWN:
+      if (!isGuest()) {
+        loadReviewer().catch(ignoreFailure);
+      }
   }
 }
 
 export function startQuestions(): void {
   const dialog = elementOf(sheet.element, HTMLElement);
-  Object.assign(screen, {
-    failure: null,
-    files: [],
-    finds: [],
-    isAdministrator: false,
-    isRoleKnown: false,
-  });
+  Object.assign(screen, { failure: null, files: [], finds: [], role: ReviewRole.UNKNOWN });
   registerPageActions({ openQuestions });
   startSheet(sheet, openQuestions);
   listenToSheet(sheet, pressButton, send);
@@ -109,7 +87,7 @@ export function startQuestions(): void {
     }
   });
   if (!isGuest()) {
-    loadAdministrator().catch(ignoreFailure);
+    loadReviewer().catch(ignoreFailure);
   }
 }
 
@@ -142,18 +120,6 @@ function footElement(): HTMLElement {
   return elementOf('questions-foot', HTMLElement);
 }
 
-function goBack(): void {
-  const { openId, page, parentPage } = screen;
-  if (page === QuestionsPage.QUESTION && parentPage === QuestionsPage.PROOF) {
-    showProof();
-    bodyElement()
-      .querySelector<HTMLElement>(`[data-question-id="${CSS.escape(openId)}"]`)
-      ?.focus();
-  } else {
-    showList();
-  }
-}
-
 function headElement(): HTMLElement {
   return elementOf('questions-head', HTMLElement);
 }
@@ -176,7 +142,7 @@ function listBodyHtml(): string {
   const { failure, finds, tab } = screen;
   switch (tab) {
     case QuestionTab.OPEN:
-      return `${proofCardHtml()}${questionListHtml(questions(), screen.kind)}`;
+      return questionListHtml(questions(), screen.kind);
     case QuestionTab.WAITING:
       return failure == null
         ? waitingListHtml(waitingQuestions(finds))
@@ -184,47 +150,34 @@ function listBodyHtml(): string {
   }
 }
 
-async function loadAdministrator(): Promise<void> {
-  const { failure, isAdministrator } = await loadRole();
+function isReviewer(): boolean {
+  return screen.role === ReviewRole.REVIEWER;
+}
+
+async function loadReviewer(): Promise<void> {
+  const { failure, permissions } = await loadRole();
   if (failure != null) {
     return;
   }
-  Object.assign(screen, { isAdministrator, isRoleKnown: true });
-  if (isAdministrator) {
+  screen.role = permissions.canReview ? ReviewRole.REVIEWER : ReviewRole.MEMBER;
+  if (permissions.canReview) {
     await refreshFinds();
   }
 }
 
-function parentTitle(): string {
-  switch (screen.parentPage) {
-    case QuestionsPage.LIST:
-      return questionsTexts.title;
-    case QuestionsPage.PROOF:
-      return ancestorProofTexts.title;
-    case QuestionsPage.QUESTION:
-      return questionsTexts.title;
-  }
-}
-
 function pressButton(button: HTMLButtonElement): void {
-  const { back, hypothesisId, personId, proof, questionId, retry, tab } = button.dataset;
+  const { back, hypothesisId, questionId, retry, tab } = button.dataset;
   const chosen = Object.values(QuestionTab).find((each) => each === tab);
   if (chosen != null) {
     screen.tab = chosen;
     showList();
     tabsElement().querySelector<HTMLElement>(`[data-tab="${chosen}"]`)?.focus();
   } else if (questionId != null) {
-    screen.parentPage = screen.page;
     showQuestion(questionId);
-  } else if (personId != null) {
-    closeSheet(sheet);
-    pageAction('openPerson')(personId);
-  } else if (proof != null) {
-    showProof();
   } else if (hypothesisId != null) {
-    openHypothesisReview(hypothesisId, screen.openId);
+    pageAction('openHypothesisReview')(hypothesisId, screen.openId);
   } else if (back != null) {
-    goBack();
+    showList();
   } else if (retry == null) {
     pressQuestionButton(button);
   } else {
@@ -254,11 +207,11 @@ async function refreshFinds(): Promise<void> {
   if (!isSheetOpen(sheet) || footElement().querySelector('form') != null) {
     return;
   }
-  if (question != null) {
-    showPrivateParts(question);
-  } else if (screen.page === QuestionsPage.LIST) {
+  if (question == null) {
     showTabs();
     refreshWaitingList();
+  } else {
+    showPrivateParts(question);
   }
 }
 
@@ -307,8 +260,6 @@ function showHint(text: string, isError: boolean): void {
 
 function showList(): void {
   screen.openId = '';
-  screen.page = QuestionsPage.LIST;
-  screen.parentPage = QuestionsPage.LIST;
   showSheet(sheet, screen.kind ?? '');
   headElement().innerHTML = listTitleHtml();
   showTabs();
@@ -320,16 +271,6 @@ function showListBody(): void {
   bodyElement().innerHTML = listBodyHtml();
 }
 
-function showProof(): void {
-  screen.openId = '';
-  screen.page = QuestionsPage.PROOF;
-  showSheet(sheet, PROOF_VALUE);
-  headElement().innerHTML = backButtonHtml(questionsTexts.title);
-  tabsElement().replaceChildren();
-  bodyElement().innerHTML = proofHtml();
-  footElement().replaceChildren();
-}
-
 function showQuestion(id: string): void {
   const question = questionFor(id);
   if (question == null) {
@@ -337,9 +278,8 @@ function showQuestion(id: string): void {
     return;
   }
   screen.openId = question.id;
-  screen.page = QuestionsPage.QUESTION;
   showSheet(sheet, question.id);
-  headElement().innerHTML = backButtonHtml(parentTitle());
+  headElement().innerHTML = backButtonHtml(questionsTexts.title);
   tabsElement().replaceChildren();
   bodyElement().innerHTML = questionHtml(question);
   footElement().replaceChildren();
@@ -347,8 +287,8 @@ function showQuestion(id: string): void {
 }
 
 function showPrivateParts(question: Question): void {
-  const { failure, finds, isAdministrator } = screen;
-  if (!isAdministrator || !canReachQuestion(question)) {
+  const { failure, finds } = screen;
+  if (!isReviewer() || !canReachQuestion(question)) {
     footElement().replaceChildren();
     return;
   }
@@ -360,14 +300,14 @@ function showPrivateParts(question: Question): void {
 }
 
 function canReachQuestion({ hypotheses, personId }: Question): boolean {
-  const people =
-    personId == null ? hypotheses.flatMap(({ personIds = [] }) => personIds) : [personId];
-  return isOwner() || (people.length > 0 && people.every((id) => canEditPerson(id)));
+  return canEditPeople(
+    personId == null ? hypotheses.flatMap(({ personIds = [] }) => personIds) : [personId],
+  );
 }
 
 function showTabs(): void {
-  const { isAdministrator, tab } = screen;
-  const tabs = isAdministrator
+  const { tab } = screen;
+  const tabs = isReviewer()
     ? questionTabsHtml(tab, {
         [QuestionTab.OPEN]: questions().length,
         [QuestionTab.WAITING]: waitingQuestions(screen.finds).length,
@@ -388,12 +328,9 @@ type QuestionsScreen = {
   failure: string | null;
   files: ReadonlyArray<File>;
   finds: ReadonlyArray<Find>;
-  isAdministrator: boolean;
   isBusy: boolean;
-  isRoleKnown: boolean;
   kind: QuestionSection | null;
   openId: string;
-  page: QuestionsPage;
-  parentPage: QuestionsPage;
+  role: ReviewRole;
   tab: QuestionTab;
 };

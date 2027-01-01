@@ -5,6 +5,8 @@ import { discoverySections } from '#source/client/discoveries/discovery-sections
 import { discoveryTabs, DiscoveryTab } from '#source/client/discoveries/discovery-tabs';
 import { family, personOf } from '#source/client/family/family-store';
 import { escapedHtml } from '#source/client/page/dom';
+import { discoveriesValue } from '#source/client/stories/stories-tabs';
+import { topicsHtml } from '#source/client/stories/topics';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 
 export function discoveriesHtml(tab: DiscoveryTab): string {
@@ -14,18 +16,19 @@ export function discoveriesHtml(tab: DiscoveryTab): string {
     case DiscoveryTab.RECORDS:
       return sectionsHtml(sections);
     case DiscoveryTab.SLAVERY:
-      return housesHtml(sections.flatMap(({ cards }) => cards));
+      return `<p class="discovery-introduction">${discoveriesTexts.slaveryIntroduction}</p>${cardsHtml(sections.flatMap(({ cards }) => cards))}`;
     case DiscoveryTab.WORK:
       return sectionsHtml(sections);
   }
 }
 
-export function discoveryTabsHtml(chosen: DiscoveryTab): string {
-  const tabs = shownTabs().map(
-    (tab) =>
-      `<button class="suggestion-tab" type="button" data-discovery-tab="${tab}" aria-pressed="${tab === chosen}">${discoveriesTexts.tabs[tab]}</button>`,
-  );
-  return `<div class="suggestion-tabs" role="group" aria-label="${discoveriesTexts.tabsLabel}">${tabs.join('')}</div>`;
+export function discoveryTopicsHtml(chosen: DiscoveryTab): string {
+  const topics = shownTabs().map((tab) => ({
+    isChosen: tab === chosen,
+    name: discoveriesTexts.tabs[tab],
+    value: discoveriesValue(tab),
+  }));
+  return topicsHtml(discoveriesTexts.tabsLabel, topics);
 }
 
 export function shownTab(wanted: string): DiscoveryTab {
@@ -34,25 +37,41 @@ export function shownTab(wanted: string): DiscoveryTab {
   return new Map<string, DiscoveryTab>(tabs.map((tab) => [tab, tab])).get(wanted) ?? first;
 }
 
+function sectionsHtml(sections: ReadonlyArray<DiscoverySection>): string {
+  return sections.map((section) => sectionHtml(section)).join('');
+}
+
 function shownTabs(): ReadonlyArray<DiscoveryTab> {
   return discoveryTabs.filter((tab) => discoverySections(tab).length > 0);
 }
 
 function cardHtml(card: DiscoveryCard): string {
-  const { label, text, title } = card;
+  const { account, label, text, title } = card;
   const html = [
-    label.length === 0 ? '' : `<em class="memory-lead">${escapedHtml(label)}</em>`,
-    `<b class="memory-title">${escapedHtml(title)}</b>`,
-    text.length === 0
-      ? ''
-      : `<small class="discovery-text memory-detail">${escapedHtml(text)}</small>`,
+    label.length === 0 ? '' : `<p class="discovery-label">${escapedHtml(label)}</p>`,
+    `<h4 class="discovery-title">${escapedHtml(title)}</h4>`,
+    text.length === 0 ? '' : `<p class="discovery-text">${escapedHtml(text)}</p>`,
+    accountHtml(account),
     warningsHtml(card),
     linksHtml(card),
   ];
-  return `<article class="discovery memory">${html.join('')}</article>`;
+  return `<article class="discovery">${html.join('')}</article>`;
 }
 
-function documentLinksHtml(ids: ReadonlyArray<string>): string {
+function accountHtml(account: string): string {
+  return account.length === 0
+    ? ''
+    : account
+        .split('\n')
+        .map((part) => `<p class="discovery-account">${escapedHtml(part)}</p>`)
+        .join('');
+}
+
+function cardsHtml(cards: ReadonlyArray<DiscoveryCard>): string {
+  return `<div class="discoveries">${cards.map((card) => cardHtml(card)).join('')}</div>`;
+}
+
+function documentRow(ids: ReadonlyArray<string>): LinkRow {
   const documents = family().documents.filter(({ id }) => ids.includes(id));
   const { documentLabel, documentsLabel } = discoveriesTexts;
   const isSingle = documents.length === 1;
@@ -61,54 +80,45 @@ function documentLinksHtml(ids: ReadonlyArray<string>): string {
     .toSorted((one, other) => one.year.localeCompare(other.year))
     .map(
       ({ id, title, year }) =>
-        `<button type="button" class="discovery-link" data-document="${escapedHtml(id)}" aria-label="${escapedHtml(title)}">${isSingle ? documentLabel : escapedHtml(hasOwnYears ? year : title)}</button>`,
+        `<button aria-label="${escapedHtml(title)}" class="discovery-link" data-document="${escapedHtml(id)}" type="button">${isSingle ? documentLabel : escapedHtml(hasOwnYears ? year : title)}</button>`,
     );
-  return linkRowHtml(isSingle ? '' : documentsLabel, links);
+  return { label: isSingle ? '' : documentsLabel, links };
 }
 
-function houseHtml(card: DiscoveryCard): string {
-  const { account, label, text, title } = card;
-  const paragraphs = account.split('\n').map((part) => `<p>${escapedHtml(part)}</p>`);
-  return `<section class="story"><h3>${escapedHtml(title)}</h3><p class="story-route">${escapedHtml(label)}</p>${warningsHtml(card)}<p class="story-summary">${escapedHtml(text)}</p>${paragraphs.join('')}${linksHtml(card)}</section>`;
-}
-
-function housesHtml(cards: ReadonlyArray<DiscoveryCard>): string {
-  const html = cards.map((card) => (card.account.length === 0 ? cardHtml(card) : houseHtml(card)));
-  return `<p class="discovery-introduction">${discoveriesTexts.slaveryIntroduction}</p><div class="discovery-houses">${html.join('')}</div>`;
-}
-
-function linkRowHtml(label: string, links: ReadonlyArray<string>): string {
-  const labelHtml = label.length === 0 ? '' : `<span>${label}</span>`;
+function linkRowHtml({ label, links }: LinkRow): string {
+  const labelHtml = label.length === 0 ? '' : `<span class="discovery-links-label">${label}</span>`;
   return links.length === 0
     ? ''
-    : `<div class="discovery-links">${labelHtml}${links.join('')}</div>`;
+    : `${labelHtml}<div class="discovery-links-list">${links.join('')}</div>`;
 }
 
 function linksHtml({ documentIds, personIds }: DiscoveryCard): string {
-  return `${documentLinksHtml(documentIds)}${personLinksHtml(personIds)}`;
+  const rows = [documentRow(documentIds), personRow(personIds)];
+  const unlabeled = rows.flatMap(({ label, links }) => (label.length === 0 ? links : []));
+  const labeled = rows.filter(({ label }) => label.length > 0);
+  const html = [{ label: '', links: unlabeled }, labeled].flat().map((row) => linkRowHtml(row));
+  const rowsHtml = html.join('');
+  return rowsHtml.length === 0 ? '' : `<div class="discovery-links">${rowsHtml}</div>`;
 }
 
-function personLinksHtml(ids: ReadonlyArray<string>): string {
+function personRow(ids: ReadonlyArray<string>): LinkRow {
   const { peopleLabel, personLabel } = discoveriesTexts;
   const isSingle = ids.length === 1;
   const links = ids.map((id) => {
     const { name } = personOf(id);
     return `<a class="discovery-link" href="${escapedHtml(personAddress(id))}" data-go-to-person="${escapedHtml(id)}">${isSingle ? personLabel : escapedHtml(name)}</a>`;
   });
-  return linkRowHtml(isSingle ? '' : peopleLabel, links);
+  return { label: isSingle ? '' : peopleLabel, links };
 }
 
 function sectionHtml({ cards, title }: DiscoverySection): string {
-  const html = cards.map((card) => cardHtml(card));
-  return `<section class="month"><h3 class="month-title">${escapedHtml(title)}</h3><div class="memories">${html.join('')}</div></section>`;
-}
-
-function sectionsHtml(sections: ReadonlyArray<DiscoverySection>): string {
-  return sections.map((section) => sectionHtml(section)).join('');
+  return `<section class="discovery-section"><h3 class="discovery-section-title">${escapedHtml(title)}</h3>${cardsHtml(cards)}</section>`;
 }
 
 function warningsHtml({ warnings }: DiscoveryCard): string {
   return warnings
-    .map((warning) => `<span class="date-trust">${escapedHtml(warning)}</span>`)
+    .map((warning) => `<p class="discovery-warning">${escapedHtml(warning)}</p>`)
     .join('');
 }
+
+type LinkRow = { label: string; links: ReadonlyArray<string> };

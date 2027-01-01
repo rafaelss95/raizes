@@ -1,6 +1,7 @@
 import type { CanopyItem } from '#source/client/tree/canopy-types';
 import type { LayoutScope } from '#source/client/tree/placed-once';
 import { parentIds } from '#source/client/family/relatives';
+import { twinIds, withTwinsTogether } from '#source/client/family/twins';
 import { familyItems, personCluster } from '#source/client/tree/canopy-descendants';
 import { isColliding, isPerson, moveItems, placedPerson } from '#source/client/tree/canopy-items';
 import { cardSize, itemGaps, levelTop } from '#source/client/tree/canopy-measures';
@@ -23,14 +24,22 @@ export function addSiblings(
   { direction, id, level, parents }: SiblingPlace,
 ): void {
   const siblings = scope.siblingRows.get(id) ?? [];
+  const twins = twinIds(id);
   const halfSiblings = siblings.filter((sibling) => isOfOtherUnion(scope, parents, sibling));
   const wholeSiblings = siblings
     .filter((sibling) => !halfSiblings.includes(sibling))
     .toSorted(
-      (one, other) => shownChildren(scope, one).length - shownChildren(scope, other).length,
+      (one, other) =>
+        Number(twins.includes(other)) - Number(twins.includes(one)) ||
+        shownChildren(scope, one).length - shownChildren(scope, other).length,
     );
   block[direction > 0 ? BlockSide.RIGHT : BlockSide.LEFT].push(
-    ...wholeSiblingUnits(scope, { direction, id, level, siblings: wholeSiblings }),
+    ...wholeSiblingUnits(scope, {
+      direction,
+      id,
+      level,
+      siblings: withTwinsTogether(wholeSiblings),
+    }),
   );
   for (const [index, halfSibling] of halfSiblings.entries()) {
     addHalfSibling(scope, block, { halfSibling, id, level, order: index / 100, parents });

@@ -21,7 +21,7 @@ export function isTreeShown(): boolean {
   return !isHidden(treeViewer());
 }
 
-export function rememberTree(tree: Tree3D, graphics: TreeGraphics): OpenTree {
+export function rememberTree({ graphics, rootId, tree }: NewTree): OpenTree {
   const now = performance.now();
   openedTree = {
     badges: new Map(),
@@ -31,10 +31,12 @@ export function rememberTree(tree: Tree3D, graphics: TreeGraphics): OpenTree {
     flight: null,
     graphics,
     growth: 0,
+    hiddenIds: new Set(),
     lastFrameAt: now,
     lastMovedAt: now,
     nameVisibility: new Map(),
     request: 0,
+    rootId,
     sharpness: 2,
     slowFrameCount: 0,
     spinSpeed: 0,
@@ -55,6 +57,8 @@ export function treeViewer(): HTMLElement {
 
 type Flight = { duration: number; elapsed: number; from: Camera; to: Camera };
 
+type NewTree = { graphics: TreeGraphics; rootId: string; tree: Tree3D };
+
 export type OpenTree = {
   badges: Map<string, Badge>;
   camera: Camera;
@@ -63,10 +67,12 @@ export type OpenTree = {
   flight: Flight | null;
   graphics: TreeGraphics;
   growth: number;
+  hiddenIds: ReadonlySet<string>;
   lastFrameAt: number;
   lastMovedAt: number;
   nameVisibility: Map<string, number>;
   request: number;
+  rootId: string;
   sharpness: number;
   slowFrameCount: number;
   spinSpeed: number;

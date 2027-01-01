@@ -1,12 +1,16 @@
-import { expect, test } from 'vitest';
+import { afterEach, expect, test } from 'vitest';
+import { setAccessRole } from '#source/client/access/access-role';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
-import { openSuggestion } from '#source/client/forms/suggestion-form';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
+import { pageAction } from '#source/client/app/page-actions';
 import { formCopy, suggestionCopy } from '#source/client/texts/forms-texts';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { sentBody, stubApi } from '#tests/client/forms/fakes/stubbed-api';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
+import { roleAs } from '#tests/support/access-role';
 
 const SENT = '{"ok":true}';
 
@@ -19,10 +23,24 @@ function status(): FakeElement {
   return controlOf('suggestion-status');
 }
 
+afterEach(() => {
+  setAccessRole(roleAs(AccessProfile.FAMILY));
+});
+
+test('offers no suggestion to who edits the person directly', () => {
+  startSampleControls();
+  setAccessRole(roleAs(AccessProfile.OWNER, true));
+  for (const personId of [null, 'aunt', 'nobody']) {
+    pageAction('openSuggestion')(personId);
+    expect(controlOf('suggestion-modal').hidden).toBe(true);
+    expect(openWindows().has(WindowName.SUGGESTION)).toBe(false);
+  }
+});
+
 test('sends a suggestion about a person', async () => {
   startSampleControls();
   const request = stubApi({ body: SENT });
-  openSuggestion('aunt');
+  pageAction('openSuggestion')('aunt');
   controlOf('suggestion-message').value = ' She was born in 1960. ';
   await send();
   expect(request).toHaveBeenCalledExactlyOnceWith('/api/sugestoes', expect.anything());
@@ -120,7 +138,7 @@ test('keeps a message written while the last one is sent', async () => {
 test('returns the focus to what opened it', () => {
   startSampleControls();
   controlOf('menu-button').focus();
-  openSuggestion(null);
+  pageAction('openSuggestion')(null);
   expect(FakeElement.focused).toBe(controlOf('suggestion-sender-button'));
   controlOf('suggestion-cancel').click();
   expect(FakeElement.focused).toBe(controlOf('menu-button'));

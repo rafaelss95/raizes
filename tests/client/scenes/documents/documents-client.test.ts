@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest';
+import { DocumentAccess } from '#source/client/family/document-access';
 import { lockedDocument } from '#source/client/family/locked-document';
 import { loadUpdates } from '#source/client/notifications/updates-client';
 import {
@@ -22,8 +23,14 @@ test('puts the documents that the visitor may open in the family', async () => {
   serve(() => Response.json({ documents: [sampleDocument, null], reservedIds: ['book'] }));
   const loaded = await loadDocuments();
   expect(withLoadedDocuments(closedFamily, loaded).documents).toStrictEqual([
-    { ...sampleDocument, isReserved: true },
+    { ...sampleDocument, access: DocumentAccess.RESERVED },
   ]);
+});
+
+test('keeps the lock of a document that did not come', async () => {
+  serve(() => Response.json({ documents: [], reservedIds: ['book'] }));
+  const loaded = await loadDocuments();
+  expect(withLoadedDocuments(closedFamily, loaded).documents).toStrictEqual(closedFamily.documents);
 });
 
 test('leaves the documents locked when the answer does not come', async () => {

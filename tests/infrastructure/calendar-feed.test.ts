@@ -3,7 +3,7 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { calendarFamilyFile } from '#source/client/calendar/calendar-family-file';
 import { birthdayEventText, deathMemoryText } from '#source/copy';
-import { AccessKind } from '#source/infrastructure/access-kind';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { valueAt } from '#source/infrastructure/json-values';
 import worker from '#source/infrastructure/worker';
@@ -130,7 +130,7 @@ test('closes the link with the access, and does not bring it back', async () => 
 test('closes the link of someone who becomes a guest, and gives a guest none', async () => {
   const store = memoryStore();
   const path = await linkOf(store);
-  const guest = JSON.stringify({ expiresAt: null, kind: AccessKind.GUEST });
+  const guest = JSON.stringify({ expiresAt: null, profile: AccessProfile.GUEST });
   store.entries.set(`acesso:${RELATIVE_EMAIL}`, { text: guest });
   const closed = await read(store, path);
   const refused = await sendJson(store, 'POST', LINK_PATH, {});
@@ -140,7 +140,7 @@ test('closes the link of someone who becomes a guest, and gives a guest none', a
   await sendJson(store, 'PATCH', EMAIL_PATH, {
     dayCount: 1,
     email: ADMINISTRATOR_EMAIL,
-    kind: AccessKind.GUEST,
+    profile: AccessProfile.GUEST,
   });
   store.entries.set(`acesso:${RELATIVE_EMAIL}`, { text: '{}' });
   const back = await read(store, path);

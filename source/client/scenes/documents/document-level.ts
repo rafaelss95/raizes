@@ -1,5 +1,11 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
 import { pageAction } from '#source/client/app/page-actions';
+import {
+  DocumentAccess,
+  isLockedDocument,
+  isReservedDocument,
+  writtenAccess,
+} from '#source/client/family/document-access';
 import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { closestElement } from '#source/client/scenes/camera/dialog-motion';
@@ -8,45 +14,45 @@ import { lockIconHtml } from '#source/client/scenes/documents/lock-look';
 import { documentLevelTexts } from '#source/client/texts/documents-texts';
 import { changeDocuments } from '#source/client/tree-changes/changes-store';
 
-const FAMILY_LEVEL = 'family';
-const RESERVED_LEVEL = 'reserved';
-
-export function showDocumentLevel({ id, isLocked, isReserved = false }: FamilyDocument): void {
+export function showDocumentLevel(document: FamilyDocument): void {
+  const isReserved = isReservedDocument(document);
   const element = elementOf('document-level', HTMLElement);
-  element.hidden = isLocked === true;
-  element.dataset.shown = id;
+  element.hidden = isLockedDocument(document);
+  element.dataset.shown = document.id;
   const { everyone, everyoneNote, legend, reserved, reservedNote } = documentLevelTexts;
-  element.innerHTML = `<span class="level-legend">${legend}</span><div aria-label="${legend}" class="level-choices" role="group">${choiceHtml({ isChosen: !isReserved, level: FAMILY_LEVEL, text: everyone })}${choiceHtml({ icon: lockIconHtml('lock-drawing'), isChosen: isReserved, level: RESERVED_LEVEL, text: reserved })}</div><p class="level-note">${isReserved ? reservedNote : everyoneNote}</p>`;
+  element.innerHTML = `<span class="level-legend">${legend}</span><div aria-label="${legend}" class="level-choices" role="group">${choiceHtml({ isChosen: !isReserved, level: DocumentAccess.FAMILY, text: everyone })}${choiceHtml({ icon: lockIconHtml('lock-drawing'), isChosen: isReserved, level: DocumentAccess.RESERVED, text: reserved })}</div><p class="level-note">${isReserved ? reservedNote : everyoneNote}</p>`;
 }
 
 export function startDocumentLevel(): void {
   const element = elementOf('document-level', HTMLElement);
   element.addEventListener('click', (event) => {
-    const level = closestElement(event, '[data-level]')?.dataset.level;
+    const access = writtenAccess({ access: closestElement(event, '[data-level]')?.dataset.level });
     const { shown } = element.dataset;
-    if (level != null && shown != null) {
-      changeLevel(shown, level === RESERVED_LEVEL).catch(() => {
+    if (access != null && shown != null) {
+      changeLevel(shown, access).catch(() => {
         pageAction('showToast')(documentLevelTexts.failure);
       });
     }
   });
 }
 
-async function changeLevel(id: string, isReserved: boolean): Promise<void> {
+async function changeLevel(id: string, access: DocumentAccess): Promise<void> {
   const current = documentOf(id);
-  if (current == null || (current.isReserved ?? false) === isReserved) {
+  if (current == null || (current.access ?? DocumentAccess.FAMILY) === access) {
     return;
   }
-  showDocumentLevel({ ...current, isReserved });
-  const failure = await saveDocumentLevel(id, isReserved);
+  showDocumentLevel({ ...current, access });
+  const failure = await saveDocumentLevel(id, access);
   if (failure == null) {
-    changeDocuments((document) => (document.id === id ? { ...document, isReserved } : document));
+    changeDocuments((document) => (document.id === id ? { ...document, access } : document));
     pageAction('renderPanel')();
   } else {
     showDocumentLevel(current);
   }
   const { openToFamily, savedReserved } = documentLevelTexts;
-  pageAction('showToast')(failure ?? (isReserved ? savedReserved : openToFamily));
+  pageAction('showToast')(
+    failure ?? (isReservedDocument({ access }) ? savedReserved : openToFamily),
+  );
 }
 
 function choiceHtml({ icon = '', isChosen, level, text }: LevelChoice): string {
@@ -57,4 +63,4 @@ function documentOf(id: string): FamilyDocument | null {
   return family().documents.find((document) => document.id === id) ?? null;
 }
 
-type LevelChoice = { icon?: string; isChosen: boolean; level: string; text: string };
+type LevelChoice = { icon?: string; isChosen: boolean; level: DocumentAccess; text: string };

@@ -1,15 +1,17 @@
 import { expect, test } from 'vitest';
 import type { PersonPlace } from '#source/client/family/family-types';
 import { birthOrigin } from '#source/client/family/birth-origin';
+import { personOf, setFamily } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { Country } from '#source/client/texts/origin-texts';
 import { familyWithPerson } from '#tests/support/scene-family';
+import { twinFamily } from '#tests/support/twin-family';
 
 const LABEL = 'Naturalidade';
 
 function originWith(places: ReadonlyArray<PersonPlace>): ReturnType<typeof birthOrigin> {
-  const person = familyWithPerson('father', { places }).people.find(({ id }) => id === 'father');
-  return person == null ? null : birthOrigin(person);
+  setFamily(familyWithPerson('father', { places }));
+  return birthOrigin(personOf('father'));
 }
 
 test('reads the country and the state of a birth', () => {
@@ -62,4 +64,14 @@ test('keeps only what two births agree on', () => {
     state: null,
   });
   expect(originWith([north, abroad])).toBeNull();
+});
+
+test('takes the birthplace of a twin as certain', () => {
+  const baptism = { fact: LifeFact.BAPTISM, label: 'Batismo', place: 'Areia, PB, Brasil' };
+  setFamily(twinFamily({ child: { places: [baptism] } }));
+  const origin = { country: Country.BRAZIL, isProbable: false, state: 'PB' };
+  expect(birthOrigin(personOf('child'))).toStrictEqual(origin);
+  const own = { fact: LifeFact.BIRTH, label: LABEL, place: 'Porto, Portugal' };
+  setFamily(twinFamily({ child: { places: [own] } }));
+  expect(birthOrigin(personOf('child'))?.country).toBe(Country.PORTUGAL);
 });

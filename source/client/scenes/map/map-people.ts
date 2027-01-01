@@ -1,7 +1,7 @@
 import type { LifeEvent } from '#source/client/family/life-events';
 import type { PlaceVisits, ShownPlaces, TravelLeg } from '#source/client/scenes/map/map-types';
 import { MapEra, viewState } from '#source/client/app/view-state';
-import { isInConfirmation } from '#source/client/controls/confirmation-filter';
+import { isKeptByConfirmation } from '#source/client/controls/confirmation-filter';
 import { branchesOf } from '#source/client/family/branches';
 import { familySide } from '#source/client/family/family-side';
 import { family, isGuest, personOf } from '#source/client/family/family-store';
@@ -27,7 +27,7 @@ function peopleInFilters(): ReadonlyArray<string> {
     const branches = branchesOf(id);
     const isShown =
       branches == null || branches.some((branch) => viewState.branches.includes(branch));
-    return isShown && isInConfirmation(id) ? [id] : [];
+    return isShown && isKeptByConfirmation(id) ? [id] : [];
   });
 }
 

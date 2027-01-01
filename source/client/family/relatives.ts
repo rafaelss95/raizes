@@ -43,6 +43,10 @@ export const partnerIds = rememberedByPerson((id): ReadonlyArray<string> => {
   );
   return [...new Set([own, others].flat())];
 });
+export const coupleIds = rememberedByPerson((id): ReadonlyArray<string> => {
+  const otherParents = childIds(id).flatMap((child) => parentIds(child));
+  return [...new Set([partnerIds(id), otherParents].flat())].filter((other) => other !== id);
+});
 
 export function areCompanions(first: string, second: string): boolean {
   return hasRelationship(first, second, RelationshipKind.COMPANION);

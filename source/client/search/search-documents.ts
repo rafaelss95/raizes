@@ -4,6 +4,7 @@ import type { SearchedWords } from '#source/client/search/found-words';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { closestElement } from '#source/client/controls/elements';
 import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
+import { isLockedDocument } from '#source/client/family/document-access';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
 import {
   clueBadgeHtml,
@@ -59,7 +60,7 @@ function hitHtml({ familyDocument, hit }: FoundDocument, searched: SearchedWords
 function hitsOf(searched: SearchedWords): ReadonlyArray<FoundDocument> {
   return shownDocuments()
     .flatMap((familyDocument) => {
-      const hit = familyDocument.isLocked === true ? null : documentHit(familyDocument, searched);
+      const hit = isLockedDocument(familyDocument) ? null : documentHit(familyDocument, searched);
       return hit == null ? [] : [{ familyDocument, hit }];
     })
     .toSorted((one, other) => collator.compare(one.familyDocument.year, other.familyDocument.year));

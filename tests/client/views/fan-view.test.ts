@@ -160,3 +160,12 @@ test('dims who is out of the chosen confirmation', () => {
   const lit = litSlices().flatMap((element) => elementsLike({ role: 'button' }, element));
   expect(lit.map(({ dataset }) => dataset.id)).toStrictEqual(['grandfather', 'grandmother']);
 });
+
+test('dims only the probable at first', () => {
+  const family = familyWithPerson('father', { parentageProof: Proof.PROBABLE });
+  openWholePage({ family, search: '?view=fan' });
+  const lit = litSlices().flatMap((element) => elementsLike({ role: 'button' }, element));
+  const ids = lit.map(({ dataset }) => dataset.id);
+  expect(ids).toContain('father');
+  expect(ids).not.toContain('grandfather');
+});

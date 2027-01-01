@@ -1,4 +1,5 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
+import { isReservedDocument } from '#source/client/family/document-access';
 import { documentTexts } from '#source/client/texts/documents-texts';
 
 const LOCK_DRAWING =
@@ -12,8 +13,8 @@ export function lockedThumbnailHtml(): string {
   return `<span class="document-thumbnail locked-thumbnail"><svg aria-hidden="true" class="locked-page" preserveAspectRatio="xMidYMid slice" viewBox="0 34 120 65"><use href="#locked-page-drawing"/></svg><span class="locked-seal">${lockIconHtml('lock-drawing')}</span></span>`;
 }
 
-export function reservedBadgeHtml({ isLocked, isReserved }: FamilyDocument): string {
-  return isReserved === true && isLocked !== true
+export function reservedBadgeHtml(document: FamilyDocument): string {
+  return isReservedDocument(document)
     ? ` <span class="badge-slot"><span class="admin-badge reserved-badge">${lockIconHtml('lock-drawing')}${documentTexts.reserved}</span></span>`
     : '';
 }

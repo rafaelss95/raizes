@@ -1,4 +1,4 @@
-import type { SentAccess, StoredAccess } from '#source/infrastructure/access-kind';
+import type { SentAccess, StoredAccess } from '#source/infrastructure/access-profile';
 import type { Administrator } from '#source/infrastructure/administrators';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import type { NewsReach } from '#source/infrastructure/family-updates';
@@ -7,13 +7,14 @@ import type { Presence } from '#source/infrastructure/visits';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { digestOf } from '#source/infrastructure/access';
+import { AccessAction, accessLog, recordAccessChange } from '#source/infrastructure/access-log';
 import {
-  AccessKind,
-  isGuestKind,
+  AccessProfile,
+  isGuestProfile,
   sentAccess,
   storedAccess,
-} from '#source/infrastructure/access-kind';
-import { administratorOf, isBranchAdministrator } from '#source/infrastructure/administrators';
+} from '#source/infrastructure/access-profile';
+import { administratorOf } from '#source/infrastructure/administrators';
 import { cancelCalendarLinks, emailsWithCalendar } from '#source/infrastructure/calendar-links';
 import { normalizedEmail } from '#source/infrastructure/email';
 import { newsReach } from '#source/infrastructure/family-updates';
@@ -23,6 +24,11 @@ import { isOwner, ownersOf } from '#source/infrastructure/owners';
 import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
 import { storedKeys } from '#source/infrastructure/stored-keys';
+import {
+  accessProfileOf,
+  accessProfiles,
+  linkedPersonId,
+} from '#source/infrastructure/stored-profiles';
 import { tourKey } from '#source/infrastructure/tour';
 import { forgetVisit, presenceOf } from '#source/infrastructure/visits';
 import { KeyPrefix } from '#source/infrastructure/wire-format';
@@ -32,22 +38,11 @@ const EMAIL_LENGTH = 254;
 const ID_LENGTH = 12;
 const UNREADABLE_TERM = '1970-01-01T00:00:00.000Z';
 const PERSON_ID_LENGTH = 80;
-const familyAccess: StoredAccess = { expiresAt: null, hasEnded: false, kind: AccessKind.FAMILY };
-
-export async function accessKindOf(
-  environment: Environment,
-  email: string,
-): Promise<AccessKind | null> {
-  if (isOwner(environment, email)) {
-    return AccessKind.FAMILY;
-  }
-  const text = await environment.SUGESTOES.get(`${KeyPrefix.ACCESS}${email}`);
-  if (text == null) {
-    return null;
-  }
-  const { hasEnded, kind } = storedAccess(text);
-  return hasEnded ? null : kind;
-}
+const familyAccess: StoredAccess = {
+  expiresAt: null,
+  hasEnded: false,
+  profile: AccessProfile.FAMILY,
+};
 
 export async function listAccessEmails(environment: Environment): Promise<Response> {
   const withCalendar = await emailsWithCalendar(environment);
@@ -58,6 +53,8 @@ export async function listAccessEmails(environment: Environment): Promise<Respon
   const others = listed.filter(({ email }) => !isOwner(environment, email));
   return successResponse({
     emails: [owners, others].flat().map((entry) => markedEntry(entry, withCalendar)),
+    log: await accessLog(environment),
+    profiles: await accessProfiles(environment),
   });
 }
 
@@ -73,25 +70,41 @@ export async function allowEmail(
   }
   const access = requiredAccess(body);
   const entry = { addedAt: new Date().toISOString(), addedBy: administrator, ...access };
-  const sentId = isGuestKind(access.kind) ? null : valueAt(body, 'personId');
+  const sentId = isGuestProfile(access.profile) ? null : valueAt(body, 'personId');
+  requirePerson(access, sentId);
   await requireFreePerson(environment, email, sentId);
   const personId = await storeLink(environment, email, sentId);
   await environment.SUGESTOES.put(`${KeyPrefix.ACCESS}${email}`, JSON.stringify(entry));
+  await recordAccessChange(environment, {
+    action: AccessAction.ADDED,
+    by: administrator,
+    email,
+    value: access.profile,
+  });
   return successResponse({ email, id: await idFor(email), ...access, personId });
 }
 
-export async function blockEmail(environment: Environment, text: string): Promise<Response> {
+export async function blockEmail(
+  environment: Environment,
+  text: string,
+  owner: string,
+): Promise<Response> {
   const email = requiredEmail(text);
   if (isOwner(environment, email)) {
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.administratorStays);
   }
   await environment.SUGESTOES.delete(`${KeyPrefix.ACCESS}${email}`);
   await environment.SUGESTOES.delete(`${KeyPrefix.ACCESS_PERSON}${email}`);
-  await environment.SUGESTOES.delete(`${KeyPrefix.ADMINISTRATOR}${email}`);
   await environment.SUGESTOES.delete(`${KeyPrefix.EMAIL_NEWS_TOLD}${email}`);
   await environment.SUGESTOES.delete(tourKey(email));
   await forgetVisit(environment, email);
   await cancelCalendarLinks(environment, email);
+  await recordAccessChange(environment, {
+    action: AccessAction.REMOVED,
+    by: owner,
+    email,
+    value: '',
+  });
   return successResponse({ email });
 }
 
@@ -103,15 +116,13 @@ export async function changeEmail(
 ): Promise<Response> {
   const email = requiredEmail(text);
   const body = await sentBody(request);
-  if (isRecord(body) && 'isAdministrator' in body) {
-    return changeAdministrator(environment, email, { body, owner });
-  } else if (valueAt(body, 'hasCalendarLink') === false) {
+  if (valueAt(body, 'hasCalendarLink') === false) {
     await cancelCalendarLinks(environment, email);
     return successResponse({ email, hasCalendarLink: false });
   }
-  return isRecord(body) && 'kind' in body
-    ? changeAccess(environment, email, body)
-    : linkPerson(environment, email, body);
+  return isRecord(body) && 'profile' in body
+    ? changeAccess(environment, email, { body, owner })
+    : linkPerson(environment, email, { body, owner });
 }
 
 export async function familyMembers(
@@ -119,8 +130,8 @@ export async function familyMembers(
 ): Promise<ReadonlyArray<FamilyMember>> {
   const owners = ownersOf(environment);
   const listed = await listedEmails(environment);
-  const relatives = listed.flatMap(({ email, kind }) =>
-    isGuestKind(kind) || owners.includes(email) ? [] : [email],
+  const relatives = listed.flatMap(({ email, profile }) =>
+    isGuestProfile(profile) || owners.includes(email) ? [] : [email],
   );
   return Promise.all(
     [owners, relatives]
@@ -141,10 +152,8 @@ async function ownerEntry(environment: Environment, email: string): Promise<Acce
     email,
     expiresAt: null,
     id: await idFor(email),
-    isAdministrator: true,
-    isOwner: true,
-    kind: AccessKind.FAMILY,
     personId: await linkedPersonId(environment, email),
+    profile: AccessProfile.OWNER,
     ...(await presenceOf(environment, email, familyAccess)),
   };
 }
@@ -152,61 +161,37 @@ async function ownerEntry(environment: Environment, email: string): Promise<Acce
 async function changeAccess(
   environment: Environment,
   email: string,
-  body: unknown,
+  { body, owner }: SentChange,
 ): Promise<Response> {
   if (isOwner(environment, email)) {
-    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.administratorIsFamily);
+    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.ownerKeepsProfile);
   }
   const access = requiredAccess(body);
+  requirePerson(access, await linkedPersonId(environment, email));
   const key = `${KeyPrefix.ACCESS}${email}`;
   const text = await environment.SUGESTOES.get(key);
   if (text == null) {
     throw new RefusalError(HttpStatus.NOT_FOUND, copy.access.goneEmail);
   }
-  const entry = parsedJson(text);
-  await environment.SUGESTOES.put(
-    key,
-    JSON.stringify({ ...(isRecord(entry) && entry), ...access }),
-  );
-  if (isGuestKind(access.kind)) {
+  const { addedAt, addedBy } = addition(parsedJson(text));
+  await environment.SUGESTOES.put(key, JSON.stringify({ addedAt, addedBy, ...access }));
+  if (isGuestProfile(access.profile)) {
     await storeLink(environment, email, null);
-    await environment.SUGESTOES.delete(`${KeyPrefix.ADMINISTRATOR}${email}`);
     await cancelCalendarLinks(environment, email);
   }
+  await recordAccessChange(environment, {
+    action: AccessAction.PROFILE,
+    by: owner,
+    email,
+    value: access.profile,
+  });
   return successResponse({ email, ...access });
-}
-
-async function changeAdministrator(
-  environment: Environment,
-  email: string,
-  { body, owner }: RoleChange,
-): Promise<Response> {
-  const isAdministrator = valueAt(body, 'isAdministrator');
-  if (typeof isAdministrator !== 'boolean') {
-    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
-  } else if (isOwner(environment, email)) {
-    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.administratorStays);
-  }
-  const key = `${KeyPrefix.ADMINISTRATOR}${email}`;
-  if (!isAdministrator) {
-    await environment.SUGESTOES.delete(key);
-    return successResponse({ email, isAdministrator });
-  }
-  const kind = await accessKindOf(environment, email);
-  if (kind == null || isGuestKind(kind)) {
-    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.administratorIsFamily);
-  } else if ((await linkedPersonId(environment, email)) == null) {
-    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.administratorNeedsPerson);
-  }
-  const entry = { addedAt: new Date().toISOString(), addedBy: owner };
-  await environment.SUGESTOES.put(key, JSON.stringify(entry));
-  return successResponse({ email, isAdministrator });
 }
 
 async function linkPerson(
   environment: Environment,
   email: string,
-  body: unknown,
+  { body, owner }: SentChange,
 ): Promise<Response> {
   const sentId = valueAt(body, 'personId');
   const isUnlink = sentId == null && isRecord(body) && 'personId' in body;
@@ -215,20 +200,29 @@ async function linkPerson(
     throw new RefusalError(HttpStatus.BAD_REQUEST, copy.text.invalidSubmission);
   }
   await requireFreePerson(environment, email, sentId);
-  const personId = await storeLink(environment, email, sentId);
-  if (personId == null) {
-    await environment.SUGESTOES.delete(`${KeyPrefix.ADMINISTRATOR}${email}`);
+  if (isUnlink && (await accessProfileOf(environment, email)) === AccessProfile.ADMINISTRATOR) {
+    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.administratorKeepsPerson);
   }
+  const personId = await storeLink(environment, email, sentId);
+  await recordAccessChange(environment, {
+    action: AccessAction.LINKED,
+    by: owner,
+    email,
+    value: personId ?? '',
+  });
   return successResponse({ email, personId });
+}
+
+function addition(entry: unknown): Addition {
+  return {
+    addedAt: cleanText(valueAt(entry, 'addedAt'), DATE_LENGTH),
+    addedBy: cleanText(valueAt(entry, 'addedBy'), EMAIL_LENGTH),
+  };
 }
 
 async function idFor(email: string): Promise<string> {
   const digest = await digestOf(email);
   return digest.slice(0, ID_LENGTH);
-}
-
-export function linkedPersonId(environment: Environment, email: string): Promise<string | null> {
-  return environment.SUGESTOES.get(`${KeyPrefix.ACCESS_PERSON}${email}`);
 }
 
 async function isListed(environment: Environment, email: string): Promise<boolean> {
@@ -240,17 +234,14 @@ async function listedEmail(environment: Environment, name: string): Promise<Acce
   const text = await environment.SUGESTOES.get(name);
   const entry = parsedJson(text);
   const access = storedAccess(text);
-  const { expiresAt, hasEnded, kind } = access;
+  const { expiresAt, hasEnded, profile } = access;
   return {
-    addedAt: cleanText(valueAt(entry, 'addedAt'), DATE_LENGTH),
-    addedBy: cleanText(valueAt(entry, 'addedBy'), EMAIL_LENGTH),
+    ...addition(entry),
     email,
     expiresAt: hasEnded ? (expiresAt ?? UNREADABLE_TERM) : expiresAt,
     id: await idFor(email),
-    isAdministrator: !isGuestKind(kind) && (await isBranchAdministrator(environment, email)),
-    isOwner: false,
-    kind,
     personId: await linkedPersonId(environment, email),
+    profile,
     ...(await presenceOf(environment, email, access)),
   };
 }
@@ -292,6 +283,15 @@ async function requireFreePerson(
   }
 }
 
+function requirePerson({ profile }: SentAccess, personId: unknown): void {
+  if (
+    profile === AccessProfile.ADMINISTRATOR &&
+    cleanText(personId, PERSON_ID_LENGTH).length === 0
+  ) {
+    throw new RefusalError(HttpStatus.BAD_REQUEST, copy.access.administratorNeedsPerson);
+  }
+}
+
 async function storeLink(
   environment: Environment,
   email: string,
@@ -309,7 +309,9 @@ async function storeLink(
 
 type AccessEmail = AccessFields & JsonRecord & Presence;
 
-type AccessFields = { email: string; kind: AccessKind };
+type AccessFields = { email: string; profile: AccessProfile };
+
+type Addition = { addedAt: string; addedBy: string };
 
 export type FamilyMember = {
   administrator: Administrator | null;
@@ -318,4 +320,4 @@ export type FamilyMember = {
   personId: string | null;
 };
 
-type RoleChange = { body: JsonRecord; owner: string };
+type SentChange = { body: unknown; owner: string };

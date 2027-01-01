@@ -1,6 +1,7 @@
 .book-choice-box {
   appearance: none;
-  border: 0.0625rem solid var(--border);
+  background-color: var(--choice-fill, transparent);
+  border: 0.0625rem solid var(--choice-edge, var(--border));
   border-radius: var(--radius-7);
   cursor: inherit;
   display: grid;
@@ -11,8 +12,8 @@
 }
 
 .book-choice-box:checked {
-  background-color: var(--accent);
-  border-color: var(--accent);
+  --choice-edge: var(--accent);
+  --choice-fill: var(--accent);
 }
 
 .book-choice-box:checked::before {
@@ -29,11 +30,30 @@
   outline-offset: 0.125rem;
 }
 
+.book-choice-box:indeterminate {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 0.75rem 0.1875rem;
+}
+
 .book-choice-count {
   color: var(--text-soft);
   display: block;
   font-size: var(--font-size-13);
   min-height: 1lh;
+}
+
+.book-choice-hold {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  flex: none;
+  padding: var(--space-8) 0 var(--space-8) var(--space-12);
+}
+
+.book-choice-hold:active {
+  opacity: 0.7;
 }
 
 .book-choice-lock {
@@ -54,10 +74,33 @@
   width: 0.9375rem;
 }
 
+.book-choice-more {
+  display: grid;
+  flex: none;
+  place-items: center end;
+}
+
+.book-choice-more .book-slot,
+.book-choice-pill {
+  grid-area: 1 / 1;
+}
+
+.book-choice-pill {
+  border: 0.0625rem solid var(--accent);
+  border-radius: var(--radius-pill);
+  color: var(--accent);
+  font-size: var(--font-size-13);
+  padding: var(--space-5) var(--space-12);
+}
+
 .book-choice-text {
   color: var(--text);
   flex: 1;
   line-height: var(--line-height-1-25);
+}
+
+.book-choice[data-share='none'] .book-choice-pill {
+  opacity: 0;
 }
 
 .book-choices {
@@ -88,6 +131,47 @@
   @media (prefers-reduced-motion: no-preference) {
     transition: opacity var(--duration-420) ease, visibility var(--duration-420);
   }
+}
+
+.book-foot-line {
+  align-items: center;
+  display: flex;
+  gap: var(--space-12);
+  justify-content: space-between;
+}
+
+.book-modal .book-choice-open {
+  align-items: center;
+  background-color: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  font-size: inherit;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-3) 0;
+  text-align: start;
+}
+
+.book-modal .book-choice-open:active {
+  opacity: 0.7;
+}
+
+.book-modal .book-everything {
+  background-color: transparent;
+  border: 0;
+  color: var(--accent);
+  cursor: pointer;
+  flex: none;
+  font-size: var(--font-size-14);
+  font-weight: 600;
+  padding: var(--space-6) 0;
+}
+
+.book-modal .book-everything:active {
+  opacity: 0.7;
 }
 
 .book-modal .button[disabled] {

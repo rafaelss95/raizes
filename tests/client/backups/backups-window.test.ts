@@ -87,7 +87,7 @@ test('tells about each failure and tries again', async () => {
 test('closes for anyone but the owner', async () => {
   const { store } = await backupSite();
   await open(store, RELATIVE_EMAIL);
-  expect(controlOf('backups-modal').hidden).toBe(true);
+  expect(controlOf('maintenance-modal').hidden).toBe(true);
 });
 
 test('says what is left after a restore that stopped', () => {

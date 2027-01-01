@@ -1,6 +1,7 @@
 import type { FakeListener } from '#tests/client/scenes/fakes/fake-element';
 
 export class FakeUtterance {
+  readonly rate: number = 1;
   readonly text: string;
   readonly #listeners = new Map<string, FakeListener>();
 
@@ -12,7 +13,7 @@ export class FakeUtterance {
     this.#listeners.set(type, listener);
   }
 
-  fire(type: string): void {
-    this.#listeners.get(type)?.({});
+  fire(type: string, details: object = {}): void {
+    this.#listeners.get(type)?.(details);
   }
 }

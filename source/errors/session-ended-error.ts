@@ -1,4 +1,4 @@
-import { sessionEndedText } from '#source/copy';
+import { sessionEndedText } from '#source/client/texts/session-texts';
 import { RefusalError } from '#source/errors/refusal-error';
 import { GUEST_SESSION_IN_HOURS } from '#source/infrastructure/guest-session';
 import { HttpStatus } from '#source/infrastructure/http-status';

@@ -2,21 +2,34 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import type { Family, Person } from '#source/client/family/family-types';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
+import { ancestorLines, ROOT_NUMBER } from '#source/client/family/ancestor-numbers';
+import { Filiation } from '#source/client/family/document-record';
 import { personOf } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
+import { Proof, Sex } from '#source/client/family/family-types';
 import { createdBook } from '#source/client/scenes/book/book-pages';
 import { lifeEvents, personFacts } from '#source/client/scenes/book/book-people';
 import { BookPart } from '#source/client/scenes/book/book-types';
-import { bookTexts, documentPhrase, readyText, treeTitle } from '#source/client/texts/book-texts';
+import { ancestorNumberTexts } from '#source/client/texts/ancestor-number-texts';
+import {
+  bookNumberText,
+  bookRepeatedText,
+  bookTexts,
+  documentPhrase,
+  readyText,
+  treeTitle,
+} from '#source/client/texts/book-texts';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { MissingCanvasError } from '#source/errors/missing-canvas-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import { choiceOf } from '#tests/client/scenes/fakes/book-choice';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 import { pageTexts } from '#tests/client/scenes/fakes/pdf-pages';
 import { familyWithPerson, sampleDocument, sceneFamily } from '#tests/support/scene-family';
+import { familyOfCousins } from '#tests/support/shared-ancestors';
 import { tinyJpeg } from '#tests/support/tiny-jpeg';
 
+const GRANDFATHER_NUMBER = 4;
 const every = new Set(Object.values(BookPart));
 const changes = new Map<string, Partial<Person>>([
   ['aunt', { birth: '05/06/1980, Porto', searchNames: ['Nina Lago', 'Lulu'] }],
@@ -55,7 +68,7 @@ async function writtenPages(
   FakeCanvas.picture = tinyJpeg();
   vi.stubGlobal('Image', FakeImage);
   vi.stubGlobal('setTimeout', queueMicrotask);
-  const { bytes } = await createdBook(parts, showProgress, viewState.rootId);
+  const { bytes } = await createdBook(choiceOf(parts), showProgress, viewState.rootId);
   return pageTexts(bytes);
 }
 
@@ -153,10 +166,17 @@ test('writes the original and the current text of a document without the marks',
   expect(pages.at(-1)).toContain('Sample text');
 });
 
+test('keeps a document with a long origin on one page for each sheet', async () => {
+  const location = 'A shelf with a very long name. '.repeat(20);
+  const documents = [{ ...sampleDocument, location }];
+  const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), bookFamily({ documents }));
+  expect(pages).toHaveLength(5);
+});
+
 test('fails when the device draws no picture', async () => {
   openWholePage({ family: bookFamily() });
   FakeCanvas.picture = null;
-  await expect(createdBook(every, showProgress, viewState.rootId)).rejects.toThrow(
+  await expect(createdBook(choiceOf(every), showProgress, viewState.rootId)).rejects.toThrow(
     MissingCanvasError,
   );
 });
@@ -188,14 +208,14 @@ test('goes on without an image that does not open', async () => {
   const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), bookFamily({ documents }));
   expect(pages.at(-2)).toContain(bookTexts.missingSheet);
   expect(pages.at(-1)).toContain('Sample text');
-  const book = await createdBook(new Set([BookPart.DOCUMENTS]), showProgress, viewState.rootId);
+  const book = await createdBook(choiceOf([BookPart.DOCUMENTS]), showProgress, viewState.rootId);
   expect(book.missingSheetCount).toBe(1);
 });
 
 test('goes on when an image opens but cannot be drawn', async () => {
   await writtenPages(new Set([BookPart.INDEX]));
   const book = await createdBook(
-    new Set([BookPart.DOCUMENTS]),
+    choiceOf([BookPart.DOCUMENTS]),
     loseTheCanvasOnDocuments,
     viewState.rootId,
   );
@@ -223,4 +243,22 @@ test('tells how many images did not open', () => {
   const texts = [0, 1, 2].map((count) => readyText(count));
   expect(texts).toContain(bookTexts.ready);
   expect(new Set(texts).size).toBe(texts.length);
+});
+
+test('numbers the ancestors and tells what a paper calls a child', async () => {
+  const filiations = [{ paper: 'batismo de 1930', told: Filiation.NATURAL }];
+  const family = familyWithPerson('grandfather', { filiations, sex: Sex.MALE });
+  const pages = await writtenPages(new Set([BookPart.PEOPLE, BookPart.INDEX]), family);
+  const text = pages.join(' ');
+  expect(text).toContain(ancestorNumberTexts.explanation('Ana Clara', ROOT_NUMBER).slice(0, 30));
+  expect(text).toContain(bookNumberText(GRANDFATHER_NUMBER));
+  expect(text).toContain('Filho natural, batismo de 1930');
+});
+
+test('tells every line of a repeated ancestor', async () => {
+  const pages = await writtenPages(new Set([BookPart.PEOPLE]), familyOfCousins());
+  const text = pages.join(' ');
+  expect(text).toContain(
+    bookRepeatedText(ancestorLines('child', 'elder').map(({ number }) => number)),
+  );
 });

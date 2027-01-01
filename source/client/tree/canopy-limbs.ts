@@ -11,6 +11,7 @@ import { cardSize, groundHeight } from '#source/client/tree/canopy-measures';
 import { isLimbOpen, shownChildren } from '#source/client/tree/canopy-scope';
 import { LimbKind, LimbPart, PersonRole } from '#source/client/tree/canopy-types';
 import { childrenStartX } from '#source/client/tree/couples';
+import { twinPoints } from '#source/client/tree/twin-limbs';
 
 const CURVE_STEPS = 22;
 const LOOSE_LIMB_WIDTH_IN_PIXELS = 5;
@@ -51,8 +52,9 @@ export function canopyLimbs(scope: PlacedScope, items: CanopyItems): ReadonlyArr
 function childLimbs(
   scope: PlacedScope,
   placed: PlacedPerson,
-  { boxes, placedById }: CanopyItems,
+  items: CanopyItems,
 ): ReadonlyArray<Limb> {
+  const { boxes, placedById } = items;
   const { id, role, y } = placed;
   const isRoot = role === PersonRole.ROOT;
   if (role === PersonRole.PARTNER || (isDirectRole(role) && !isRoot)) {
@@ -79,7 +81,7 @@ function childLimbs(
   const children = childrenFromAfar(scope, placed, placedById);
   const starts = groupedBy(children, (child) => startOf(child.id).x);
   return [...starts].flatMap(([x, ofStart]) =>
-    limbsToChildren({ x, y: top }, ofStart, base, isRoot),
+    limbsToChildren({ base, children: ofStart, isRoot, start: { x, y: top } }, items),
   );
 }
 
@@ -140,10 +142,8 @@ function isBelow(role: PersonRole): boolean {
 }
 
 function limbsToChildren(
-  start: Point,
-  children: ReadonlyArray<PlacedPerson>,
-  base: LimbBase,
-  isRoot: boolean,
+  { base, children, isRoot, start }: ChildrenPlace,
+  items: CanopyItems,
 ): ReadonlyArray<Limb> {
   const { x } = start;
   const [onlyChild] = children;
@@ -159,7 +159,7 @@ function limbsToChildren(
     const points = [start, { x, y: (start.y + fork.y) / 2 }, fork];
     return [
       { ...link, endWidth: 5, points, startWidth: isRoot ? 14 : 6 },
-      sideLimb(fork, child, link, isRoot ? 10 : 5),
+      siblingLimb({ link, sibling: child, start: fork, thickness: isRoot ? 10 : 5 }, items),
     ];
   });
 }
@@ -221,7 +221,12 @@ function parentLimbs(
     const ofSibling = placedParents(sibling.id, placedById);
     return ofSibling.some((other) => !parents.includes(other))
       ? forkLimbs(sibling, ofSibling, Math.max(5, thickness * 0.4))
-      : [sideLimb(start, sibling, { ...base, childId: sibling.id }, sideWidth)];
+      : [
+          siblingLimb(
+            { link: { ...base, childId: sibling.id }, sibling, start, thickness: sideWidth },
+            items,
+          ),
+        ];
   });
   const toBoxes = boxes.flatMap((box) => {
     const isOfSiblings = box.ids.some((one) => placedById.get(one)?.role === PersonRole.COLLATERAL);
@@ -237,6 +242,13 @@ function placedParents(
   placedById: ReadonlyMap<string, PlacedPerson>,
 ): ReadonlyArray<PlacedPerson> {
   return parentIds(id).flatMap((parent) => placedById.get(parent) ?? []);
+}
+
+function siblingLimb({ link, sibling, start, thickness }: SiblingPlace, items: CanopyItems): Limb {
+  const points = twinPoints(start, sibling, items);
+  return points == null
+    ? sideLimb(start, sibling, link, thickness)
+    : { ...link, endWidth: Math.max(2.4, thickness * 0.55), points, startWidth: thickness };
 }
 
 function siblingsFromAfar(
@@ -283,6 +295,15 @@ export type CanopyItems = {
   placedPeople: ReadonlyArray<PlacedPerson>;
 };
 
+type ChildrenPlace = {
+  base: LimbBase;
+  children: ReadonlyArray<PlacedPerson>;
+  isRoot: boolean;
+  start: Point;
+};
+
 type LimbBase = { parentId: string; part: LimbPart };
 
 type LimbLink = { childId: string; parentId: string; part: LimbPart };
+
+type SiblingPlace = { link: LimbLink; sibling: PlacedPerson; start: Point; thickness: number };

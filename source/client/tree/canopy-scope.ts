@@ -2,8 +2,8 @@ import { Reach } from '#source/client/app/view-state';
 import { allBranchIds, branchesOf } from '#source/client/family/branches';
 import {
   childIds,
+  coupleIds,
   parentIds,
-  partnerIds,
   siblingsWithoutParents,
 } from '#source/client/family/relatives';
 import { openGenerationCount } from '#source/client/tree/canopy-measures';
@@ -43,7 +43,7 @@ export function shownParents(scope: CanopyScope, id: string): ReadonlyArray<stri
 }
 
 export function shownPartners(scope: CanopyScope, id: string): ReadonlyArray<string> {
-  return partnerIds(id).filter((partner) => isShown(scope, partner));
+  return coupleIds(id).filter((partner) => isShown(scope, partner));
 }
 
 export function shownSiblings(scope: CanopyScope, id: string): ReadonlyArray<string> {

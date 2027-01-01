@@ -1,4 +1,5 @@
-import type { Family } from '#source/client/family/family-types';
+import type { Family, FamilyDocument } from '#source/client/family/family-types';
+import { writtenAccess } from '#source/client/family/document-access';
 import { textWithNames } from '#source/client/family/person-tokens';
 import { isRecord, parsedJson } from '#source/infrastructure/json-values';
 
@@ -8,9 +9,19 @@ export function familyOrNull(text: string): Family | null {
     return null;
   }
   const named = parsedJson(textWithNames(text, written));
-  return isFamily(named) ? named : null;
+  return isFamily(named)
+    ? { ...named, documents: named.documents.map((document) => withAccess(document)) }
+    : null;
 }
 
 function isFamily(value: unknown): value is Family {
   return isRecord(value) && Array.isArray(value.people) && Array.isArray(value.documents);
 }
+
+function withAccess(document: FamilyDocument & StoredLevel): FamilyDocument {
+  const { isReserved: _isReserved, ...known } = document;
+  const access = writtenAccess(document);
+  return { ...known, ...(access != null && { access }) };
+}
+
+type StoredLevel = { isReserved?: boolean };

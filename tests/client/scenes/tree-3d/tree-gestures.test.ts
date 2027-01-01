@@ -1,8 +1,9 @@
 import { expect, test, vi } from 'vitest';
-import { viewState } from '#source/client/app/view-state';
+import { viewState, ViewId } from '#source/client/app/view-state';
 import { holdTree, personInTree } from '#source/client/context-menu/tree-touch';
-import { isTreeShown } from '#source/client/scenes/tree-3d/open-tree';
-import { controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
+import { currentTree, isTreeShown } from '#source/client/scenes/tree-3d/open-tree';
+import { switchView } from '#source/client/views/switch-view';
+import { controlOf } from '#tests/client/controls/fakes/controls-page';
 import {
   fingerOnTree,
   openedTree,
@@ -12,8 +13,11 @@ import {
   treeNames,
 } from '#tests/client/scenes/fakes/opened-tree';
 
-const CLOSING_IN_MILLISECONDS = 300;
 const corner = { x: 5000, y: 5000 };
+
+function pressTreeKey(key: string): void {
+  controlOf('tree-3d').fire('keydown', { key });
+}
 
 function tapTree(id: string | null): void {
   const place = id == null ? corner : placeOnTree(id);
@@ -107,30 +111,33 @@ test('comes closer and goes away with the wheel, up to a limit', () => {
 test('moves with the keyboard', () => {
   openGrownTree();
   const before = openedTree().camera;
-  pressPageKey('ArrowRight');
+  pressTreeKey('ArrowRight');
   expect(openedTree().camera.turn).toBeCloseTo(before.turn + 0.14);
-  pressPageKey('ArrowUp');
+  pressTreeKey('ArrowUp');
   expect(openedTree().camera.rise).toBeCloseTo(before.rise + 0.08);
-  pressPageKey('+');
+  pressTreeKey('+');
   expect(openedTree().camera.distance).toBeCloseTo(before.distance * 0.88);
   const after = openedTree().camera;
-  pressPageKey('a');
+  pressTreeKey('a');
   expect(openedTree().camera).toBe(after);
 });
 
-test('leaves the person first and the tree after with Escape', () => {
+test('leaves the person with Escape and keeps the tree', () => {
   openGrownTree({ id: 'father' });
-  pressPageKey('Escape');
+  pressTreeKey('Escape');
   expect(openedTree().chosen).toBeNull();
+  pressTreeKey('Escape');
   expect(isTreeShown()).toBe(true);
-  pressPageKey('Escape');
-  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
-  expect(isTreeShown()).toBe(false);
-  pressPageKey('Escape');
+});
+
+test('answers no finger after the view changes', () => {
+  openGrownTree();
+  switchView(ViewId.FAN, true);
+  controlOf('tree-3d').fire('resize');
   fingerOnTree('pointerdown', corner);
   fingerOnTree('pointermove', corner);
   fingerOnTree('pointerup', corner);
-  expect(isTreeShown()).toBe(false);
+  expect(currentTree()).toBeNull();
 });
 
 test('answers the buttons of the caption', () => {
@@ -147,7 +154,7 @@ test('answers the buttons of the caption', () => {
 test('draws at once each change for who prefers less motion', () => {
   const tree = openTree({ isMotionReduced: true });
   const { spots } = tree;
-  pressPageKey('ArrowLeft');
+  pressTreeKey('ArrowLeft');
   expect(tree.spots).not.toBe(spots);
   const turned = tree.spots;
   controlOf('tree-3d').fire('resize');

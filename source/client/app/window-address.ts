@@ -1,7 +1,6 @@
 import type { OpenWindows } from '#source/client/app/open-windows';
 import { WindowName } from '#source/client/app/open-windows';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
-import { isDiscoveryTab } from '#source/client/discoveries/discovery-tabs';
 import {
   ExportScreen,
   exportScreenOrNull,
@@ -10,13 +9,21 @@ import {
 import { textPartOrNull } from '#source/client/family/document-text';
 import { family, isGuest, isKnownPerson } from '#source/client/family/family-store';
 import { isPeopleFilter } from '#source/client/people/people-filter';
+import { pickedPartOf } from '#source/client/scenes/book/book-types';
+import { reportKindOrNull } from '#source/client/scenes/family-reports/report-kind';
+import { discoveriesValue, isStoriesValue } from '#source/client/stories/stories-tabs';
 
 const PAIR_LENGTH = 2;
-const ACCESS_SCREEN_PATTERN = /^(?:|new|[\da-f]{12})$/u;
+const ACCESS_SCREEN_PATTERN =
+  /^(?:|log|new|profile-(?:administrator|family)|profiles|[\da-f]{12})$/u;
+const DISCOVERIES_KEY = 'discoveries';
+const OLD_PROGRESS_VALUE = 'proof';
+const OPTIONAL_DISTANCE_PATTERN = /^(?:|[1-9]\d?)$/u;
 const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
 const SHARE_KEY = 'share';
 const familyWindows = new Set([
   WindowName.ACCESS,
+  WindowName.ADMINISTRATION,
   WindowName.ALERTS,
   WindowName.BACKUPS,
   WindowName.BOOK,
@@ -37,6 +44,7 @@ const familyWindows = new Set([
   WindowName.WEEK_SUMMARY,
 ]);
 const names = new Map<string, WindowName>([
+  [DISCOVERIES_KEY, WindowName.STORIES],
   ['documents', WindowName.ARCHIVE],
   ['hypotheses', WindowName.QUESTIONS],
   ['mysteries', WindowName.QUESTIONS],
@@ -47,9 +55,9 @@ const names = new Map<string, WindowName>([
 ]);
 const checks = new Map<WindowName, ValueCheck>([
   [WindowName.ACCESS, (value): boolean => ACCESS_SCREEN_PATTERN.test(value)],
+  [WindowName.BOOK, (value): boolean => value.length === 0 || pickedPartOf(value) != null],
   [WindowName.COMPARE, isDocumentPair],
   [WindowName.CORRECTION, isDocumentPart],
-  [WindowName.DISCOVERIES, isDiscoveryTab],
   [WindowName.DOCUMENT, isKnownDocument],
   [WindowName.DOSSIER, isOptionalPerson],
   [WindowName.EDIT, isOptionalPerson],
@@ -57,15 +65,13 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
   [WindowName.PEOPLE, isPeopleFilter],
   [WindowName.PHOTO, isKnownPerson],
+  [WindowName.PROGRESS, isOptionalDistance],
   [WindowName.QUESTIONS, isOptionalId],
+  [WindowName.REPORT, isReportValue],
   [WindowName.KINSHIP, (value): boolean => value.length === 0 || isKinshipPair(value)],
-  [
-    WindowName.STORIES,
-    (value): boolean => value.length === 0 || family().branches.some(({ id }) => id === value),
-  ],
+  [WindowName.STORIES, isStoriesValue],
   [WindowName.SUGGESTION, isOptionalPerson],
   [WindowName.SUGGESTIONS, isOptionalId],
-  [WindowName.TREE_3D, isOptionalPerson],
   [WindowName.UNLINK, isKnownPerson],
 ]);
 
@@ -81,13 +87,21 @@ export function windowsIn(parameters: URLSearchParams): OpenWindows {
   const windows = new Map<WindowName, string>();
   for (const key of new Set(parameters.keys())) {
     const name = names.get(key);
-    const written = parameters.get(key) ?? '';
-    const value = key === SHARE_KEY && written.length === 0 ? ExportScreen.IMAGE : written;
-    if (name != null && isWindowValue(name, value)) {
+    const value = currentValue(key, parameters.get(key) ?? '');
+    if (name === WindowName.QUESTIONS && value === OLD_PROGRESS_VALUE) {
+      windows.set(WindowName.PROGRESS, '');
+    } else if (name != null && isWindowValue(name, value)) {
       windows.set(name, value);
     }
   }
   return windows;
+}
+
+function currentValue(key: string, written: string): string {
+  if (key === DISCOVERIES_KEY) {
+    return discoveriesValue(written);
+  }
+  return key === SHARE_KEY && written.length === 0 ? ExportScreen.IMAGE : written;
 }
 
 function isDocumentPair(value: string): boolean {
@@ -122,12 +136,26 @@ function isKnownDocument(value: string): boolean {
   return family().documents.some(({ id }) => id === value);
 }
 
+function isOptionalDistance(value: string): boolean {
+  return OPTIONAL_DISTANCE_PATTERN.test(value);
+}
+
 function isOptionalId(value: string): boolean {
   return OPTIONAL_ID_PATTERN.test(value);
 }
 
 function isOptionalPerson(value: string): boolean {
   return value.length === 0 || isKnownPerson(value);
+}
+
+function isReportValue(value: string): boolean {
+  const [kind = '', ...ids] = value.split(VALUE_SEPARATOR);
+  const [personId = null] = ids;
+  return (
+    reportKindOrNull(kind) != null &&
+    ids.length <= PAIR_LENGTH &&
+    (personId == null || isKnownPerson(personId))
+  );
 }
 
 function isWindowValue(name: WindowName, value: string): boolean {

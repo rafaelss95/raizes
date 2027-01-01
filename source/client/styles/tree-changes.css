@@ -151,4 +151,3 @@
 :not([data-can-edit]):root [data-editor-only] {
   display: none;
 }
-

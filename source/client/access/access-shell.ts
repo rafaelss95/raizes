@@ -1,6 +1,6 @@
 import { elementOf } from '#source/client/page/dom';
 import { accessTexts, guestNoteText } from '#source/client/texts/access-texts';
-import { isGuestKind } from '#source/infrastructure/access-kind';
+import { givenProfileOrNull, isGuestProfile } from '#source/infrastructure/access-profile';
 import { GUEST_SESSION_IN_HOURS } from '#source/infrastructure/guest-session';
 
 export enum StatusTone {
@@ -19,8 +19,8 @@ export function show(heading: string, body: string, foot: string): void {
   elementOf('access-foot', HTMLElement).innerHTML = foot;
 }
 
-export function showKindFields({ value }: HTMLSelectElement): void {
-  const isGuest = isGuestKind(value);
+export function showProfileFields({ value }: HTMLSelectElement): void {
+  const isGuest = isGuestProfile(givenProfileOrNull(value));
   elementOf('access-person-field', HTMLElement).hidden = isGuest;
   elementOf('access-term-field', HTMLElement).hidden = !isGuest;
   elementOf('access-hint', HTMLElement).textContent = isGuest

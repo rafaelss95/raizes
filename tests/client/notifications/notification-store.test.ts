@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { ShownNotification } from '#source/client/notifications/notification-store';
-import { setAdministratorRole } from '#source/client/access/admin-badge';
+import { setAccessRole } from '#source/client/access/access-role';
 import { WindowName } from '#source/client/app/open-windows';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
@@ -14,7 +14,9 @@ import {
 } from '#source/client/notifications/notification-store';
 import { notificationListHtml } from '#source/client/notifications/notifications-markup';
 import { notificationsTexts } from '#source/client/texts/notifications-texts';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
+import { roleAs } from '#tests/support/access-role';
 import { memoryStore } from '#tests/support/memory-store';
 import { sampleFamily } from '#tests/support/sample-family';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendSuggestion } from '#tests/support/worker-calls';
@@ -30,7 +32,7 @@ function ids(): ReadonlyArray<string> {
 }
 
 function setOwner(isOwner: boolean): void {
-  setAdministratorRole({ isAdministrator: isOwner, isOwner, isSole: isOwner });
+  setAccessRole(roleAs(isOwner ? AccessProfile.OWNER : AccessProfile.FAMILY, isOwner));
 }
 
 beforeEach(async () => {

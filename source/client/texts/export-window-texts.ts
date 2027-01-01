@@ -1,4 +1,5 @@
 import { ExportScreen } from '#source/client/export/export-screens';
+import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
 
 export const exportOptionTexts = {
   [ExportScreen.FILE]: {
@@ -14,6 +15,16 @@ export const exportOptionTexts = {
     name: 'Para imprimir',
   },
 } satisfies Record<Exclude<ExportScreen, ExportScreen.HOME>, ExportOptionText>;
+export const exportReportTexts = {
+  [ReportKind.DESCENDANTS]: {
+    explanation: 'Todos os que vieram de uma pessoa ou de um casal, por geração',
+    name: 'Descendentes',
+  },
+  [ReportKind.FAMILY_SHEET]: {
+    explanation: 'Uma página por casal, com os pais, os filhos e os documentos',
+    name: 'Folha de família',
+  },
+} satisfies Record<ReportKind, ExportOptionText>;
 export const exportWindowTexts = {
   dossier: {
     explanation: 'A ficha e todos os documentos, em PDF ou ZIP',

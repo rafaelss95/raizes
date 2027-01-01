@@ -26,6 +26,24 @@ export function openFactSources(
   };
 }
 
+export function openFiliations(
+  { father = '', filiations, mother = '' }: Person,
+  documents: ReadonlyArray<FamilyDocument>,
+  livingIds: ReadonlySet<string>,
+): Partial<Person> {
+  if (filiations == null || livingIds.has(father) || livingIds.has(mother)) {
+    return {};
+  }
+  const openIds = new Set(documents.map(({ id }) => id));
+  return {
+    filiations: filiations.map(({ documentId = '', paper, told }) => ({
+      paper,
+      told,
+      ...(openIds.has(documentId) && { documentId }),
+    })),
+  };
+}
+
 export function openGodparents(
   { godchildren = [], godparents = [] }: Person,
   livingIds: ReadonlySet<string>,

@@ -6,6 +6,7 @@ import { treeCopy } from '#source/client/texts/tree-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlLike, markedControls } from '#tests/client/controls/fakes/controls-page';
 import { familyWithPerson } from '#tests/support/scene-family';
+import { twinFamily } from '#tests/support/twin-family';
 
 function dotTitle(changes: Partial<Person>): string {
   openWholePage({ family: familyWithPerson('grandfather', changes) });
@@ -83,4 +84,11 @@ test('draws each person of the lines as a point', () => {
   const [start] = markedControls('start-person', { data: { id: 'child' } });
   expect(point?.textContent).toContain('Helena');
   expect(start?.textContent).toContain('Ana');
+});
+
+test.each(['canopy', 'lines'])('says who is a twin in %s', (view) => {
+  openWholePage({ family: twinFamily(), search: `?view=${view}` });
+  const card = controlLike({ data: { id: 'child' }, inside: 'world' });
+  expect(card.textContent).toContain('gêmea');
+  expect(card.getAttribute('aria-label')).toContain('gêmea');
 });

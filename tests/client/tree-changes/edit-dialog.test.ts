@@ -1,15 +1,18 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
+import { setAccessRole } from '#source/client/access/access-role';
 import { pageAction } from '#source/client/app/page-actions';
 import { startDiscardConfirmation } from '#source/client/dialogs/discard-confirmation';
 import { family, findPerson } from '#source/client/family/family-store';
 import { Proof, Sex } from '#source/client/family/family-types';
+import { contribute } from '#source/client/forms/contribution';
 import { startSuggestions } from '#source/client/suggestions/suggestions-dialog';
 import { godparentTexts } from '#source/client/texts/godparent-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { startEdit } from '#source/client/tree-changes/edit-dialog';
 import { exampleDates } from '#source/client/tree-changes/written-date';
 import { copy } from '#source/copy';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import {
@@ -20,6 +23,7 @@ import {
 } from '#tests/client/controls/fakes/controls-page';
 import { anyValue, holderLike } from '#tests/client/scenes/fakes/element-look';
 import { showTreePage, treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
+import { roleAs } from '#tests/support/access-role';
 import { memoryStore } from '#tests/support/memory-store';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendSuggestion } from '#tests/support/worker-calls';
 
@@ -79,6 +83,14 @@ function statusText(): string {
 function write(name: string, value: string): void {
   controlOf(name).value = value;
 }
+
+test('opens the form of a new relative from the empty place of a parent', async () => {
+  start(ADMINISTRATOR_EMAIL, memoryStore());
+  setAccessRole(roleAs(AccessProfile.OWNER, true));
+  contribute('grandfather');
+  await settledAnswers();
+  expect(controlOf('edit-relation').value).not.toBe('');
+});
 
 test('changes the person at once, and takes it back from the notice', async () => {
   await open('grandfather');

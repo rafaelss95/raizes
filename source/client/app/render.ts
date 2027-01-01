@@ -37,6 +37,9 @@ export function render(shouldRefit: boolean): void {
     case ViewId.MAP:
       pageAction('renderMap')();
       break;
+    case ViewId.TREE_3D:
+      pageAction('renderTree3D')();
+      break;
   }
   updateAddress();
 }

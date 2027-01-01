@@ -3,6 +3,7 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { clearestPair, disagreementsOf } from '#source/client/family/disagreements';
+import { isLockedDocument } from '#source/client/family/document-access';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
@@ -14,7 +15,7 @@ export function startDisagreementLines(): void {
 
 function disagreementsHtml(id: string): string {
   const locked = new Set(
-    shownDocuments().flatMap((document) => (document.isLocked === true ? [document.id] : [])),
+    shownDocuments().flatMap((document) => (isLockedDocument(document) ? [document.id] : [])),
   );
   const chips = disagreementsOf(id).flatMap((disagreement) => {
     const readings = disagreement.readings.filter(({ documentId }) => !locked.has(documentId));

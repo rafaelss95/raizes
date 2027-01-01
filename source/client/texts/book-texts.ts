@@ -1,3 +1,5 @@
+import { ancestorNumberTexts } from '#source/client/texts/ancestor-number-texts';
+
 export const bookTexts = {
   alwaysEnters: 'Sempre entra',
   baptism: 'Batismo',
@@ -28,6 +30,8 @@ export const bookTexts = {
   missingSheet: 'Esta imagem não abriu quando o livro foi criado.',
   notes: 'Notas',
   numberingPages: 'Numerando as páginas…',
+  openingPage: 'Abrindo a página…',
+  pageFailure: 'Esta página não abriu.',
   pagesFailure: 'As páginas não abriram.',
   parents: 'Pais',
   people: 'Fichas das pessoas',
@@ -78,6 +82,14 @@ export function bookIntroduction(personCount: number): string {
   return `Este livro reúne o que a família sabe hoje sobre ${String(personCount)} pessoas. O site Raízes continua sendo atualizado, então uma edição nova pode trazer mais.`;
 }
 
+export function bookNumberText(number: number): string {
+  return `nº ${ancestorNumberTexts.number(number)}`;
+}
+
+export function bookRepeatedText(numbers: ReadonlyArray<number>): string {
+  return `Aparece por ${String(numbers.length)} linhas: ${ancestorNumberTexts.numbers(numbers)}`;
+}
+
 export function bookTitle(name: string): string {
   return bookTitleLines(name).join(' ');
 }
@@ -109,6 +121,10 @@ export function enlargeText(name: string): string {
 export function pageCountText(count: number, isInside = true): string {
   const pages = `${String(count)} ${count === 1 ? 'página' : 'páginas'}`;
   return isInside ? pages : `${pages} fora do livro`;
+}
+
+export function openAgainText(name: string): string {
+  return `Tentar abrir de novo: ${name}`;
 }
 
 export function samplePlaceText(place: number, count: number): string {

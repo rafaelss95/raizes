@@ -1,6 +1,7 @@
 import type { FamilyDocument, Person } from '#source/client/family/family-types';
 import type { PathLink } from '#source/client/family/proven-path';
 import { isViewer } from '#source/client/app/viewer';
+import { isLockedDocument } from '#source/client/family/document-access';
 import { personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
 import { pathStartId } from '#source/client/family/path-level';
@@ -48,8 +49,9 @@ function choiceOf(reach: DossierReach, title: string, { ids, links }: Lineage): 
   });
   const included = new Set(people.map(({ id }) => id));
   const documents = shownDocuments().filter(
-    ({ isLocked, ownerIds, people: cited }) =>
-      isLocked !== true && [ownerIds, cited].flat().some((id) => included.has(id)),
+    (document) =>
+      !isLockedDocument(document) &&
+      [document.ownerIds, document.people].flat().some((id) => included.has(id)),
   );
   return { documents, links, people, reach, title };
 }

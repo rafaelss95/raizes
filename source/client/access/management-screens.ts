@@ -1,0 +1,169 @@
+import type { AccessEmail } from '#source/client/access/access-client';
+import type { AccessScreen } from '#source/client/access/access-run';
+import type { AccessChange } from '#source/infrastructure/access-log';
+import type { ConfigurableProfile, Permissions } from '#source/infrastructure/profile-permissions';
+import { changeProfile } from '#source/client/access/access-client';
+import { nameOf, screenTitleHtml } from '#source/client/access/access-markup';
+import {
+  chosenPermissions,
+  LOG_SCREEN,
+  profileFootHtml,
+  profileHtml,
+  profileOfScreen,
+  PROFILES_SCREEN,
+  profilesHtml,
+} from '#source/client/access/access-profiles';
+import { isOpen, run } from '#source/client/access/access-run';
+import { showStatus, StatusTone } from '#source/client/access/access-shell';
+import { startPreview } from '#source/client/access/profile-preview';
+import { viewState } from '#source/client/app/view-state';
+import { findPerson } from '#source/client/family/family-store';
+import { escapedHtml } from '#source/client/page/dom';
+import {
+  accessChangeText,
+  accessLogTexts,
+  changedProfileText,
+} from '#source/client/texts/access-log-texts';
+import { accessProfileTexts, accessTexts } from '#source/client/texts/access-texts';
+import { fullMomentText } from '#source/client/texts/moment-texts';
+import { profileTexts } from '#source/client/texts/profile-texts';
+import { AccessProfile } from '#source/infrastructure/access-profile';
+import {
+  configurableProfiles,
+  reservedReachOrNull,
+  switchNames,
+} from '#source/infrastructure/profile-permissions';
+
+const drafts = new Map<ConfigurableProfile, Permissions>();
+
+export function changeDraft(screen: AccessScreen, target: HTMLElement): boolean {
+  const name = profileOfScreen(screen.shown);
+  if (name == null) {
+    return false;
+  }
+  const permissions = draftOf(screen, name);
+  if (target instanceof HTMLInputElement) {
+    const switchName = switchNames.find((each) => each === target.dataset.switch);
+    if (switchName != null) {
+      drafts.set(name, chosenPermissions(permissions, switchName, target.checked));
+    }
+  } else if (target instanceof HTMLSelectElement) {
+    const reservedReach = reservedReachOrNull(target.value);
+    if (reservedReach != null) {
+      drafts.set(name, { ...permissions, reservedReach });
+    }
+  }
+  return true;
+}
+
+export function isManagementScreen(shown: string): boolean {
+  return [LOG_SCREEN, PROFILES_SCREEN].includes(shown) || profileOfScreen(shown) != null;
+}
+
+export function managementScreen(screen: AccessScreen): ManagementScreen | null {
+  const { emails, log, shown } = screen;
+  const name = profileOfScreen(shown);
+  if (name != null) {
+    const people = peopleWith(screen, name).map((entry) => nameOf(entry));
+    return {
+      body: profileHtml(draftOf(screen, name), people),
+      foot: profileFootHtml(hasDraft(screen, name)),
+      heading: screenTitleHtml(accessProfileTexts[name]),
+    };
+  }
+  switch (shown) {
+    case LOG_SCREEN:
+      return {
+        body: logHtml(log, new Map([...emails.values()].map((entry) => [entry.email, entry]))),
+        foot: '',
+        heading: screenTitleHtml(accessLogTexts.title),
+      };
+    case PROFILES_SCREEN: {
+      const profiles = configurableProfiles.map((each) => ({
+        count: peopleWith(screen, each).length,
+        isDraft: hasDraft(screen, each),
+        name: each,
+        permissions: draftOf(screen, each),
+      }));
+      return {
+        body: profilesHtml(profiles, peopleWith(screen, AccessProfile.GUEST).length),
+        foot: '',
+        heading: screenTitleHtml(profileTexts.title),
+      };
+    }
+  }
+  return null;
+}
+
+export function previewDraft(screen: AccessScreen): void {
+  const profile = profileOfScreen(screen.shown);
+  if (profile != null) {
+    const [personId = viewState.rootId] = peopleWith(screen, profile).flatMap(
+      (entry) => entry.personId ?? [],
+    );
+    const permissions = draftOf(screen, profile);
+    screen.dialog.close();
+    startPreview({ permissions, personId, profile });
+  }
+}
+
+export function saveDraft(screen: AccessScreen, onSaved: () => void): void {
+  const name = profileOfScreen(screen.shown);
+  if (name == null) {
+    return;
+  }
+  const permissions = draftOf(screen, name);
+  run(screen, accessTexts.saving, async () => {
+    const failure = await changeProfile(name, permissions);
+    if (failure == null) {
+      drafts.delete(name);
+      Object.assign(screen, { profiles: { ...screen.profiles, [name]: permissions } });
+    }
+    if (isOpen(screen)) {
+      onSaved();
+      showStatus(
+        failure ?? profileTexts.saved,
+        failure == null ? StatusTone.SUCCESS : StatusTone.FAILURE,
+      );
+    }
+  });
+}
+
+function draftOf({ profiles }: AccessScreen, name: ConfigurableProfile): Permissions {
+  return drafts.get(name) ?? profiles[name];
+}
+
+function hasDraft(screen: AccessScreen, name: ConfigurableProfile): boolean {
+  const draft = draftOf(screen, name);
+  const saved = screen.profiles[name];
+  return (
+    draft.reservedReach !== saved.reservedReach ||
+    switchNames.some((switchName) => draft[switchName] !== saved[switchName])
+  );
+}
+
+function logHtml(
+  log: ReadonlyArray<AccessChange>,
+  entries: ReadonlyMap<string, AccessEmail>,
+): string {
+  const nameFor = (email: string): string => {
+    const entry = entries.get(email);
+    return entry == null ? email : nameOf(entry);
+  };
+  const rows = log.map((change) => {
+    const { by, createdAt, email, value } = change;
+    const title = email.length === 0 ? changedProfileText(value) : nameFor(email);
+    const text = accessChangeText(change, findPerson(value)?.name ?? null);
+    const moment = [fullMomentText(createdAt) ?? '', nameFor(by)].join(' · ');
+    return `<li class="access-change"><span class="access-name">${escapedHtml(title)}</span><span>${escapedHtml(text)}</span><span class="access-detail">${escapedHtml(moment)}</span></li>`;
+  });
+  return rows.length === 0
+    ? `<p class="access-note">${accessLogTexts.empty}</p>`
+    : `<ul class="access-list">${rows.join('')}</ul>`;
+}
+
+function peopleWith({ emails }: AccessScreen, name: AccessProfile): ReadonlyArray<AccessEmail> {
+  return [...emails.values()].filter(({ profile }) => profile === name);
+}
+
+type ManagementScreen = { body: string; foot: string; heading: string };

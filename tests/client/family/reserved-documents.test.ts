@@ -1,4 +1,5 @@
 import { beforeEach, expect, test } from 'vitest';
+import { DocumentAccess } from '#source/client/family/document-access';
 import { setFamily } from '#source/client/family/family-store';
 import { readableDocuments } from '#source/client/family/readable-documents';
 import { memberFamily, reservedIdsOf } from '#source/client/family/reserved-documents';
@@ -11,8 +12,8 @@ beforeEach(() => {
 test('reserves the documents of the living, unless the data says something else', () => {
   expect([...reservedIdsOf(reservedFamily)]).toStrictEqual(['living']);
   const documents = [
-    { ...livingDocument, isReserved: false },
-    { ...deadDocument, isReserved: true },
+    { ...livingDocument, access: DocumentAccess.FAMILY },
+    { ...deadDocument, access: DocumentAccess.RESERVED },
   ];
   expect([...reservedIdsOf({ ...reservedFamily, documents })]).toStrictEqual(['dead']);
 });
@@ -23,7 +24,10 @@ test('writes the page of the family without what a reserved document says', () =
   expect(text).not.toContain(livingDocument.title);
   expect(text).not.toContain(livingDocument.address);
   expect(shown.updates).toStrictEqual([]);
-  expect(shown.documents).toMatchObject([{ id: 'living', isLocked: true }, { id: 'dead' }]);
+  expect(shown.documents).toMatchObject([
+    { access: DocumentAccess.LOCKED, id: 'living' },
+    { id: 'dead' },
+  ]);
   setFamily(shown);
   expect(readableDocuments().map(({ id }) => id)).toStrictEqual(['dead']);
 });

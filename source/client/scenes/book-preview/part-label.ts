@@ -1,4 +1,5 @@
 import type { LabelPlace } from '#source/client/scenes/book-preview/page-places';
+import { textScale } from '#source/client/page/text-scale';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import { bookTexts, pageCountText, sampleTexts } from '#source/client/texts/book-texts';
 import { storiesTexts } from '#source/client/texts/stories-texts';
@@ -23,7 +24,8 @@ export class PartLabel {
 
   constructor(part: BookPart) {
     this.part = part;
-    this.width = Math.max(SMALLEST_WIDTH_IN_PIXELS, labels[part].length * LETTER_WIDTH_IN_PIXELS);
+    const width = Math.max(SMALLEST_WIDTH_IN_PIXELS, labels[part].length * LETTER_WIDTH_IN_PIXELS);
+    this.width = width * textScale();
     const name = document.createElement('span');
     name.className = 'part-label-name';
     name.textContent = labels[part];

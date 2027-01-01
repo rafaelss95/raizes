@@ -1,5 +1,6 @@
 import type { Kinship } from '#source/client/texts/kinship-words';
 import { TextPart } from '#source/client/family/document-text';
+import { VoiceState } from '#source/client/scenes/documents/reading-voice';
 import { capitalized } from '#source/client/texts/joined-text';
 import { kinshipInSentence } from '#source/client/texts/kinship-words';
 
@@ -28,12 +29,35 @@ export const documentLevelTexts = {
   legend: 'Quem pode abrir',
   openToFamily: 'Aberto a toda a família. Vale em cerca de um minuto.',
   reserved: 'Reservado',
-  reservedNote: 'Só você e as pessoas citadas no documento abrem. Os outros veem um cadeado.',
+  reservedNote:
+    'Abrem você, as pessoas citadas nele e quem o perfil de acesso permitir. Os outros veem um cadeado.',
   savedReserved: 'Documento reservado. Vale em cerca de um minuto.',
 };
 export const lockedTexts = {
-  note: 'Este documento é reservado. Só abre para as pessoas citadas nele e para o administrador principal.',
+  note: 'Este documento é reservado. Só abre para as pessoas citadas nele e para quem tem permissão no perfil de acesso.',
 };
+const voiceButtonTexts = {
+  [VoiceState.FAILED]: 'Ouvir',
+  [VoiceState.MISSING]: 'Ouvir',
+  [VoiceState.PAUSED]: 'Continuar',
+  [VoiceState.SILENT]: 'Ouvir',
+  [VoiceState.SPEAKING]: 'Pausar',
+} satisfies Record<VoiceState, string>;
+const voiceActions = {
+  [VoiceState.FAILED]: 'Ouvir',
+  [VoiceState.MISSING]: 'Ouvir',
+  [VoiceState.PAUSED]: 'Continuar a ouvir',
+  [VoiceState.SILENT]: 'Ouvir',
+  [VoiceState.SPEAKING]: 'Pausar',
+} satisfies Record<VoiceState, string>;
+const voiceNotices = {
+  [VoiceState.FAILED]: 'A voz parou no meio. Toque em Ouvir para tentar de novo.',
+  [VoiceState.MISSING]:
+    'Este dispositivo não tem voz em português. Dá para baixar uma nos Ajustes, em Acessibilidade.',
+  [VoiceState.PAUSED]: '',
+  [VoiceState.SILENT]: '',
+  [VoiceState.SPEAKING]: '',
+} satisfies Record<VoiceState, string>;
 const textTabNames = {
   [TextPart.SUMMARY]: 'Resumo',
   [TextPart.TODAY]: 'Português de hoje',
@@ -48,10 +72,6 @@ export function correctText(part: TextPart, isDirect: boolean): string {
 
 export function isSignature(line: string): boolean {
   return SIGNATURE_PATTERN.test(line);
-}
-
-export function listenText(part: TextPart): string {
-  return `Ouvir ${partNames[part]}`;
 }
 
 export function lockedAsText(name: string): string {
@@ -75,17 +95,9 @@ export function parentsText(ownerName: string | null): string {
   return ownerName == null ? 'Seus pais' : `Pais de ${ownerName}`;
 }
 
-export function pauseText(part: TextPart): string {
-  return `Pausar ${partNames[part]}`;
-}
-
 export function severalKinship(kinship: Kinship): Kinship {
   const [first = '', ...rest] = kinship.word.split(' ');
   return { ...kinship, word: [`${first}s`, ...rest].join(' ') };
-}
-
-export function resumeText(part: TextPart): string {
-  return `Continuar a ouvir ${partNames[part]}`;
 }
 
 export function sheetPlaceText(sheetNumber: number, sheetCount: number): string {
@@ -96,8 +108,24 @@ export function sourceLinkText(address: string): string {
   return `${sourceSiteText(sourceHost(address))} ↗`;
 }
 
+export function speedText(rate: number): string {
+  return `${rate.toLocaleString('pt-BR')}x`;
+}
+
 export function textTabName(part: TextPart): string {
   return textTabNames[part];
+}
+
+export function voiceButtonText(state: VoiceState): string {
+  return voiceButtonTexts[state];
+}
+
+export function voiceNotice(state: VoiceState): string {
+  return voiceNotices[state];
+}
+
+export function voiceToolText(state: VoiceState, part: TextPart): string {
+  return `${voiceActions[state]} ${partNames[part]}`;
 }
 
 function sourceHost(address: string): string {

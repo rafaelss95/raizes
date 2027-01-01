@@ -331,6 +331,7 @@
 [data-view='family'] .reach-field,
 [data-view='fan'] .reach-field,
 [data-view='generations'] .reach-field,
-[data-view='map'] .reach-field {
+[data-view='map'] .reach-field,
+[data-view='3d'] .reach-field {
   display: none;
 }

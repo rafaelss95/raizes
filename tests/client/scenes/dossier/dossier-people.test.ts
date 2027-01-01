@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from 'vitest';
 import { setViewer } from '#source/client/app/viewer';
+import { DocumentAccess } from '#source/client/family/document-access';
 import { setFamily } from '#source/client/family/family-store';
 import { dossierChoices, DossierReach } from '#source/client/scenes/dossier/dossier-people';
 import { deadDocument, livingDocument, reservedFamily } from '#tests/support/reserved-family';
@@ -30,7 +31,7 @@ test('offers no path from the visitor and no ancestors of who has none', () => {
 });
 
 test('leaves the locked documents out', () => {
-  const documents = [{ ...livingDocument, isLocked: true }, deadDocument];
+  const documents = [{ ...livingDocument, access: DocumentAccess.LOCKED }, deadDocument];
   setFamily({ ...reservedFamily, documents });
   const found = dossierChoices('grandfather').flatMap((choice) => choice.documents);
   expect(new Set(found.map(({ id }) => id))).toStrictEqual(new Set(['dead']));

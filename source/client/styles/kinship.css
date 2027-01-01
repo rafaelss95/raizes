@@ -100,6 +100,10 @@
   white-space: normal;
 }
 
+.kinship-heading {
+  flex: 1;
+}
+
 .kinship-path {
   box-sizing: content-box;
   padding-bottom: var(--space-12);

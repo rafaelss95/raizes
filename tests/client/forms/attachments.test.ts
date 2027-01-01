@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
-import { attachedFileIds } from '#source/client/forms/attachments';
+import { attachedFileIds } from '#source/client/forms/attached-files';
 import {
   attachedFilesText,
   formCopy,

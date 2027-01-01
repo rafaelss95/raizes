@@ -1,14 +1,18 @@
+import type { Mock } from 'vitest';
 import { expect, test, vi } from 'vitest';
 import type { EnlargedTile } from '#source/client/scenes/book-preview/page-viewer';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { LoadingState } from '#source/client/dialogs/loading';
 import { elementOf } from '#source/client/page/dom';
 import { BookPreview } from '#source/client/scenes/book-preview/book-preview';
 import { samples } from '#source/client/scenes/book-preview/samples';
 import { choicesHtml } from '#source/client/scenes/book/book-choices';
 import { sampledBook } from '#source/client/scenes/book/book-pages';
 import { bookOrder, BookPart } from '#source/client/scenes/book/book-types';
+import { bookTexts, openAgainText } from '#source/client/texts/book-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { choiceOf, quietSampling } from '#tests/client/scenes/fakes/book-choice';
 import { FakeAnimation } from '#tests/client/scenes/fakes/fake-animation';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 
@@ -21,8 +25,10 @@ function openPreview(isMotionReduced = false): OpenedPreview {
   controlOf('book-choices').innerHTML = choicesHtml();
   controlOf('book-desk').bounds = area;
   controlOf('book-film').bounds = area;
-  const enlarge = vi.fn<(enlarged: EnlargedTile) => void>();
-  return { enlarge, preview: new BookPreview('child', enlarge) };
+  const onEnlarge = vi.fn<(enlarged: EnlargedTile) => void>();
+  const onRetry = vi.fn<() => void>();
+  const preview = new BookPreview('child', { onEnlarge, onRetry });
+  return { onEnlarge, onRetry, preview };
 }
 
 function flightsOf(tile: FakeElement | undefined): ReadonlyArray<FakeAnimation | undefined> {
@@ -45,8 +51,9 @@ function placeOf(tile: FakeElement | undefined): string {
   return tile?.style.transform ?? '';
 }
 
-function rest(): Promise<void> {
-  return Promise.resolve();
+function stateOf(tile: FakeElement | undefined): string | undefined {
+  const [loading] = tile == null ? [] : controlsLike({ inside: tile, part: 'loading' });
+  return loading?.dataset.loading;
 }
 
 function tiles(): ReadonlyArray<FakeElement> {
@@ -143,8 +150,8 @@ test('draws the small pages again when the book is measured again', async () => 
   vi.stubGlobal('Image', FakeImage);
   vi.stubGlobal('setTimeout', queueMicrotask);
   const [first, second] = [
-    await sampledBook(everyPart, rest, 'child'),
-    await sampledBook(withoutPeople, rest, 'child'),
+    await sampledBook(choiceOf(everyPart), quietSampling, 'child'),
+    await sampledBook(choiceOf(withoutPeople), quietSampling, 'child'),
   ];
   const drawn = second.pages.map((page) => vi.spyOn(page, 'drawOn'));
   await preview.tell(first);
@@ -178,11 +185,11 @@ test('gathers the pages under a bare cover and restores them', async () => {
   const before = tiles().map((tile) => placeOf(tile));
   await preview.gather(elementOf('book-film', HTMLCanvasElement));
   expect(placeOf(tiles().at(0))).toContain('rotate(-5.7');
-  expect(tiles().at(0)?.children).toHaveLength(2);
+  expect(tiles().at(0)?.children).toHaveLength(3);
   expect(tilesOf(BookPart.PEOPLE).at(0)?.dataset.left).toBe('true');
   preview.restore();
   expect(tiles().map((tile) => placeOf(tile))).toStrictEqual(before);
-  expect(tiles().at(0)?.children).toHaveLength(1);
+  expect(tiles().at(0)?.children).toHaveLength(2);
 });
 
 test('leaves the gathered pages alone until they are restored', async () => {
@@ -207,17 +214,51 @@ test('stops following the size of the window', () => {
   expect(placeOf(tiles().at(0))).toBe(before);
 });
 
+test('shows a page that failed and tries it again with a touch', async () => {
+  const { onEnlarge, onRetry, preview } = openPreview();
+  preview.show(everyPart);
+  preview.fail();
+  const last = tiles().at(-1);
+  expect(stateOf(last)).toBe(LoadingState.FAILED);
+  expect(last?.getAttribute('aria-label')).toBe(openAgainText(bookTexts.index));
+  last?.fire('click');
+  await vi.waitFor(() => {
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+  expect(stateOf(last)).toBe(LoadingState.LOADING);
+  expect(onEnlarge).not.toHaveBeenCalled();
+});
+
+test('draws a page again after its picture failed', async () => {
+  const { onRetry, preview } = openPreview();
+  preview.show(everyPart);
+  vi.stubGlobal('Image', FakeImage);
+  vi.stubGlobal('setTimeout', queueMicrotask);
+  const book = await sampledBook(choiceOf(), quietSampling, 'child');
+  const last = tiles().at(-1);
+  const drawn = book.pages.map((page) => vi.spyOn(page, 'drawOn'));
+  drawn.at(-1)?.mockResolvedValueOnce(false);
+  await preview.draw(book);
+  expect(stateOf(last)).toBe(LoadingState.FAILED);
+  last?.fire('click');
+  await vi.waitFor(() => {
+    expect(stateOf(last)).toBe(LoadingState.READY);
+  });
+  expect(onRetry).not.toHaveBeenCalled();
+});
+
 test('enlarges a page among the ones in the book', () => {
-  const { enlarge, preview } = openPreview();
+  const { onEnlarge, preview } = openPreview();
   const [, tree] = samples;
   preview.show(withoutPeople);
   tiles().at(1)?.fire('click');
-  const [enlarged] = enlarge.mock.calls.flat();
+  const [enlarged] = onEnlarge.mock.calls.flat();
   expect(enlarged?.tile.sample).toBe(tree);
   expect(enlarged?.tiles).toHaveLength(samples.length - tilesOf(BookPart.PEOPLE).length);
 });
 
 type OpenedPreview = {
-  enlarge: ReturnType<typeof vi.fn<(enlarged: EnlargedTile) => void>>;
+  onEnlarge: Mock<(enlarged: EnlargedTile) => void>;
+  onRetry: Mock<() => void>;
   preview: BookPreview;
 };

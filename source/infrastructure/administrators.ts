@@ -1,10 +1,15 @@
 import type { TreeEntry } from '#source/client/tree-changes/change-types';
 import type { Environment } from '#source/infrastructure/cloudflare';
+import type { Permissions } from '#source/infrastructure/profile-permissions';
 import type { StoredSuggestion } from '#source/infrastructure/stored-suggestions';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { branchReach } from '#source/infrastructure/branch-reach';
 import { lockedIdsFor } from '#source/infrastructure/documents';
 import { isOwner, ownersOf } from '#source/infrastructure/owners';
 import { peopleOfChange } from '#source/infrastructure/people-of-change';
+import { hasManagement, ownerPermissions } from '#source/infrastructure/profile-permissions';
+import { storedKeys } from '#source/infrastructure/stored-keys';
+import { accessProfileOf, permissionsOf } from '#source/infrastructure/stored-profiles';
 import { KeyPrefix, wireFields } from '#source/infrastructure/wire-format';
 
 export async function administratorOf(
@@ -14,25 +19,34 @@ export async function administratorOf(
   if (isOwner(environment, email)) {
     return ownerRights(email);
   }
-  return (await isBranchAdministrator(environment, email))
-    ? branchRights(environment, email)
+  const [permissions, profile] = await Promise.all([
+    permissionsOf(environment, email),
+    accessProfileOf(environment, email),
+  ]);
+  return profile != null && hasManagement(permissions)
+    ? { email, permissions, profile, reaches: await reachOf(environment, email) }
     : null;
 }
 
 export async function isOwnerAlone(environment: Environment): Promise<boolean> {
-  const { keys } = await environment.SUGESTOES.list({ prefix: KeyPrefix.ADMINISTRATOR });
-  return ownersOf(environment).length === 1 && keys.length === 0;
-}
-
-export async function isBranchAdministrator(
-  environment: Environment,
-  email: string,
-): Promise<boolean> {
-  return (await environment.SUGESTOES.get(`${KeyPrefix.ADMINISTRATOR}${email}`)) != null;
+  const keys = await storedKeys(environment, KeyPrefix.ACCESS);
+  const others = keys.flatMap(({ name }) => {
+    const email = name.slice(KeyPrefix.ACCESS.length);
+    return isOwner(environment, email) ? [] : [email];
+  });
+  const rights = await Promise.all(others.map((email) => permissionsOf(environment, email)));
+  return (
+    ownersOf(environment).length === 1 && !rights.some((permissions) => hasManagement(permissions))
+  );
 }
 
 export function ownerRights(email: string): Administrator {
-  return { email, isOwner: true, reaches: () => true };
+  return {
+    email,
+    permissions: ownerPermissions,
+    profile: AccessProfile.OWNER,
+    reaches: () => true,
+  };
 }
 
 export function reachesEntry({ reaches }: Administrator, { change }: TreeEntry): boolean {
@@ -50,19 +64,23 @@ export function reachesSuggestion(
   return reaches(typeof subject === 'string' ? subject : '');
 }
 
-async function branchRights(environment: Environment, email: string): Promise<Administrator> {
+async function reachOf(environment: Environment, email: string): Promise<Administrator['reaches']> {
   const [{ isNear, peopleOf }, lockedIds] = await Promise.all([
     branchReach(environment, email),
     lockedIdsFor(environment, email),
   ]);
-  const reaches = (id: string): boolean => {
+  return (id) => {
     const people = peopleOf(id);
     if (lockedIds.has(id)) {
       return false;
     }
     return people.length === 0 ? isNear(id) : people.every((each) => isNear(each));
   };
-  return { email, isOwner: false, reaches };
 }
 
-export type Administrator = { email: string; isOwner: boolean; reaches: (id: string) => boolean };
+export type Administrator = {
+  email: string;
+  permissions: Permissions;
+  profile: AccessProfile;
+  reaches: (id: string) => boolean;
+};

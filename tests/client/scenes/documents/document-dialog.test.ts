@@ -4,6 +4,7 @@ import type { FakePageLook } from '#tests/client/scenes/fakes/fake-page';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ViewId, viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
+import { DocumentAccess } from '#source/client/family/document-access';
 import { setFamily } from '#source/client/family/family-store';
 import { startDocuments } from '#source/client/scenes/documents/document-dialog';
 import { PictureState } from '#source/client/scenes/documents/picture-state';
@@ -34,10 +35,9 @@ const SLIDE_TIME = 600;
 const WIDTH_IN_PIXELS = 1000;
 
 function nameLines(): void {
-  const names = [{ end: 500, personId: 'grandfather', start: 100 }];
   const [passage] = namedDocument.passages;
   for (const line of passage?.lines ?? []) {
-    Object.assign(line, { names });
+    Object.assign(line, { names: [{ end: 500, personId: 'grandfather', start: 100 }] });
   }
   for (const sheet of namedDocument.sheets) {
     Object.assign(sheet, { spine: 500 });
@@ -141,7 +141,7 @@ test('compares the open document with another', async () => {
 });
 
 test('does not compare a locked document', async () => {
-  setFamily({ ...sceneFamily, documents: [{ ...namedDocument, isLocked: true }] });
+  setFamily({ ...sceneFamily, documents: [{ ...namedDocument, access: DocumentAccess.LOCKED }] });
   await openPage();
   expect(pageElement('document-compare').hidden).toBe(true);
 });

@@ -9,9 +9,9 @@ import {
   ancestorDepths,
   byGender,
   childIds,
+  coupleIds,
   descendantDepths,
   parentIds,
-  partnerIds,
 } from '#source/client/family/relatives';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { numberedKinship } from '#source/client/texts/kinship-words';
@@ -52,7 +52,7 @@ function familiesOf(ids: ReadonlyArray<string>): Families {
     addMember(parentIds(id).join('+'), id, null);
   }
   for (const id of ids.filter((person) => parentIds(person).length === 0)) {
-    const partner = partnerIds(id).find(
+    const partner = coupleIds(id).find(
       (candidate) => ids.includes(candidate) && parentIds(candidate).length > 0,
     );
     if (partner == null) {

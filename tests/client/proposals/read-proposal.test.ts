@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import type { JsonRecord } from '#source/infrastructure/json-values';
+import { DocumentAccess } from '#source/client/family/document-access';
 import { readProposal } from '#source/client/proposals/read-proposal';
 import { proposalProblems, wrongPhraseText } from '#source/client/texts/proposal-texts';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -59,7 +60,11 @@ test.each([
     withDocument({ sheets: [{ height: 0, width: 5 }] }),
     proposalProblems.brokenDocument,
   ],
-  ['a closed document', withDocument({ isLocked: true }), proposalProblems.brokenDocument],
+  [
+    'a closed document',
+    withDocument({ access: DocumentAccess.LOCKED }),
+    proposalProblems.brokenDocument,
+  ],
   ['an unknown owner', withDocument({ ownerIds: ['nobody'] }), proposalProblems.unknownPerson],
   [
     'a person before they enter',

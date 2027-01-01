@@ -3,9 +3,9 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import { treeWatchFile } from '#source/client/tree-watch/tree-watch-file';
 import { sampleFamily } from '#tests/support/sample-family';
 
-const LOCKED_RECORD = '{"id":"record","isLocked":true}';
+const LOCKED_RECORD = '{"access":"locked","id":"record"}';
 const OPEN_RECORD = '{"id":"record","passages":[],"title":"Secret"}';
-export const LOCKED_LETTER = '{"id":"letter","isLocked":true}';
+export const LOCKED_LETTER = '{"access":"locked","id":"letter"}';
 export const OPEN_LETTER = '{"id":"letter","passages":[],"title":"Old letter"}';
 const HOME_PAGE = `<html>${LOCKED_RECORD}${OPEN_LETTER}</html>`;
 const update = { createdAt: '2026-03-04T12:00:00Z', title: 'News' };
@@ -18,8 +18,20 @@ const rules = {
     mother: ['south'],
   },
   documents: [
-    { files: ['doc-90'], id: 'record', isReserved: true, people: ['child', 'mother'] },
-    { files: ['doc-02'], id: 'letter', isReserved: false, people: ['grandfather'] },
+    {
+      files: ['doc-90'],
+      id: 'record',
+      isReserved: true,
+      ownerIds: [],
+      people: ['child', 'mother'],
+    },
+    {
+      files: ['doc-02'],
+      id: 'letter',
+      isReserved: false,
+      ownerIds: ['grandfather'],
+      people: ['grandfather'],
+    },
   ],
   peopleBySubject: { guess: ['aunt', 'father'], mixed: ['aunt', 'mother'] },
   updates: [

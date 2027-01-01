@@ -1,9 +1,10 @@
 import { expect, test } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
 import type { WorkerAnswer } from '#tests/support/worker-calls';
+import { DocumentAccess } from '#source/client/family/document-access';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { copy } from '#source/copy';
-import { AccessKind } from '#source/infrastructure/access-kind';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { valueAt } from '#source/infrastructure/json-values';
 import { askSite, linkedStore } from '#tests/support/member-site';
@@ -72,7 +73,11 @@ test('sends a reserved document with a lock, and nothing of what it says', async
   const store = linkedStore('aunt');
   await addDocument(store);
   const locked = await shownDocument(store);
-  expect(locked).toMatchObject({ id: ADDED_DOCUMENT_ID, isLocked: true, passages: [] });
+  expect(locked).toMatchObject({
+    access: DocumentAccess.LOCKED,
+    id: ADDED_DOCUMENT_ID,
+    passages: [],
+  });
   expect(JSON.stringify(locked)).not.toMatch(/Nico|Rita|1931, |Shelf/u);
   await expect(shownDocument(store, ADMINISTRATOR_EMAIL)).resolves.toMatchObject({
     title: writtenDocument.title,
@@ -129,14 +134,14 @@ test('keeps a correction of a reserved document from everyone else', async () =>
 test('gives a guest nothing', async () => {
   const store = memoryStore();
   store.entries.set(`acesso:${GUEST_EMAIL}`, {
-    text: JSON.stringify({ expiresAt: null, kind: AccessKind.GUEST }),
+    text: JSON.stringify({ expiresAt: null, profile: AccessProfile.GUEST }),
   });
   await addDocument(store, { ...writtenDocument, isReserved: false });
   await expect(pictureStatus(store, GUEST_EMAIL)).resolves.toBe(HttpStatus.FORBIDDEN);
 });
 
 test('takes a document and a picture only from the owner', async () => {
-  const store = linkedStore('child', true);
+  const store = linkedStore('child', AccessProfile.ADMINISTRATOR);
   const picture = await sendPicture(store, { email: RELATIVE_EMAIL });
   const document = await addDocument(store, reserved, RELATIVE_EMAIL);
   for (const { body, response } of [picture, document]) {

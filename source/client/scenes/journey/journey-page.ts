@@ -1,4 +1,5 @@
 import type { JourneyScene } from '#source/client/scenes/journey/journey-types';
+import { canEditPerson } from '#source/client/access/edit-right';
 import { findPerson } from '#source/client/family/family-store';
 import { monogramHtml } from '#source/client/family/monogram';
 import { firstName } from '#source/client/family/names';
@@ -54,7 +55,7 @@ export function narrateJourney(elements: JourneyElements, narration: JourneyNarr
 export function placeButtonsHtml(scene: JourneyScene): string {
   const personId = personWithoutPlace(scene);
   const tellButton =
-    personId == null
+    personId == null || canEditPerson(personId)
       ? ''
       : `<button type="button" class="journey-place tell-place" data-family-only data-tell="${personId}">${journeyTexts.suggest}</button>`;
   const buttons = [...scene.onMap].map(

@@ -8,6 +8,7 @@ import { normalizedText } from '#source/client/family/names';
 import { fromText } from '#source/client/texts/family-file-texts';
 import { occupationNames, recordedFactsTexts } from '#source/client/texts/recorded-facts-texts';
 import { isAccepted, isCertain, tellsFact } from '#source/family-file/citations';
+import { recordedFiliations } from '#source/family-file/recorded-filiations';
 import { recordedRelatives } from '#source/family-file/recorded-people';
 import { yearsOfAge } from '#source/family-file/written-age';
 
@@ -32,6 +33,7 @@ export function withRecordedFacts(person: StoredPerson, sources: RecordedSources
     ...told.at(0)?.fact,
     ...told.at(1)?.fact,
     ...(work.length > 0 && { details: [person.details ?? [], work].flat() }),
+    ...recordedFiliations(person, citations),
     ...recordedRelatives(person, citations),
     ...sourcesOf(
       person,

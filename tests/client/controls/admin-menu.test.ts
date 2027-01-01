@@ -1,36 +1,64 @@
-import { beforeEach, expect, test } from 'vitest';
-import { setAdministratorRole } from '#source/client/access/admin-badge';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { setAccessRole } from '#source/client/access/access-role';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
+import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { hideSentSuggestions, showAdminMenu } from '#source/client/controls/admin-menu';
+import { MenuPage } from '#source/client/controls/menu-page';
+import { setUnreadWindows } from '#source/client/controls/unread-windows';
 import { adminBadgeTexts } from '#source/client/texts/access-texts';
-import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { attentionText } from '#source/client/texts/controls-texts';
+import { AccessProfile } from '#source/infrastructure/access-profile';
+import { serveWorker } from '#tests/client/access/fakes/served-worker';
+import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
+import {
+  controlOf,
+  controlsLike,
+  press,
+  pressPageKey,
+} from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
+import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { roleAs } from '#tests/support/access-role';
+import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
 
 const adminGroup = { part: 'admin-menu' };
-const ITEM_COUNT = 8;
-const owner = { isAdministrator: true, isOwner: true };
+const adminPage = { part: 'admin-page' };
+const entry = { data: { element: 'administration' } };
 
 function adminGroups(): number {
   return controlsLike(adminGroup).length;
 }
 
+function openedNames(): ReadonlyArray<string | undefined> {
+  return controlsLike({ data: { opens: anyValue }, inside: adminPage }).map(
+    ({ dataset }) => dataset.opens,
+  );
+}
+
+function shownPage(): string | undefined {
+  return controlOf('menu-list').dataset.page;
+}
+
+function openPage(): void {
+  controlOf('menu-button').click();
+  press(entry);
+}
+
 beforeEach(() => {
+  setUnreadWindows([]);
+  vi.stubGlobal('fetch', () => Promise.reject(new TypeError('The page is offline.')));
   startSampleControls();
-  setAdministratorRole({ isAdministrator: true, isOwner: true, isSole: true });
+  setAccessRole(roleAs(AccessProfile.OWNER, true));
 });
 
-test('joins what only an administrator sees in one group, with a lock on each item', () => {
-  showAdminMenu(owner);
+test('joins what only an administrator sees behind one item, which holds the lock', () => {
+  showAdminMenu();
   const [group] = controlsLike(adminGroup);
   expect(group?.getAttribute('aria-label')).toBe(adminBadgeTexts.soleAdministrator);
-  expect(controlsLike({ inside: adminGroup, part: 'admin-badge' })).toHaveLength(0);
-  expect(controlsLike({ inside: adminGroup, role: 'img' })).toHaveLength(ITEM_COUNT);
-  expect(
-    controlsLike({ data: { opens: anyValue }, inside: adminGroup }).map(
-      ({ dataset }) => dataset.opens,
-    ),
-  ).toStrictEqual([
+  expect(controlsLike({ inside: adminGroup, role: 'button' })).toHaveLength(1);
+  expect(openedNames()).toStrictEqual([
     'suggestions',
     'proposal',
     'access',
@@ -38,43 +66,106 @@ test('joins what only an administrator sees in one group, with a lock on each it
     'history',
     'week-summary',
     'backups',
-    'failures',
   ]);
 });
 
 test('keeps what only the owner opens out of the menu of the other administrators', () => {
-  showAdminMenu({ isAdministrator: true, isOwner: false });
-  const items = controlsLike({ data: { opens: anyValue }, inside: adminGroup });
-  expect(items.map(({ dataset }) => dataset.opens)).toStrictEqual([
-    'suggestions',
-    'alerts',
-    'history',
-  ]);
+  setAccessRole(roleAs(AccessProfile.ADMINISTRATOR));
+  showAdminMenu();
+  expect(openedNames()).toStrictEqual(['suggestions', 'alerts', 'history']);
 });
 
-test('opens a window from the group', () => {
-  const actions = startSampleControls();
-  showAdminMenu(owner);
+test('shows the only item of a profile directly, with its lock', () => {
+  const role = roleAs(AccessProfile.ADMINISTRATOR);
+  setAccessRole({
+    ...role,
+    permissions: { ...role.permissions, canEdit: false, canReview: false },
+  });
+  showAdminMenu();
+  expect(controlsLike(entry)).toHaveLength(0);
+  expect(controlsLike(adminPage)).toHaveLength(0);
+  expect(controlsLike({ data: { opens: 'history' }, inside: adminGroup })).toHaveLength(1);
+});
+
+test('turns to the list inside the menu, and back with the button, Escape or the address', () => {
+  showAdminMenu();
+  openPage();
+  expect(shownPage()).toBe(MenuPage.ADMINISTRATION);
+  expect(openWindows().has(WindowName.ADMINISTRATION)).toBe(true);
+  expect(FakeElement.focused).toBe(controlOf('administration-back'));
+  press({ data: { element: 'administration-back' } });
+  expect(shownPage()).toBe(MenuPage.MAIN);
+  expect(FakeElement.focused).toBe(controlOf('administration'));
+  press(entry);
+  pressPageKey('Escape');
+  expect(shownPage()).toBe(MenuPage.MAIN);
+  expect(controlOf('menu').classList.contains('open-state')).toBe(true);
+  press(entry);
+  closeWindow(WindowName.ADMINISTRATION);
+  expect(openWindows().has(WindowName.ADMINISTRATION)).toBe(false);
+  expect(shownPage()).toBe(MenuPage.MAIN);
+});
+
+test('leaves the list when the menu closes or the profile loses it', () => {
+  showAdminMenu();
+  openPage();
   controlOf('menu-button').click();
-  controlsLike({ data: { opens: 'history' } })
-    .at(0)
-    ?.fire('click');
+  expect(shownPage()).toBe(MenuPage.MAIN);
+  openPage();
+  setAccessRole(roleAs(AccessProfile.FAMILY));
+  showAdminMenu();
+  expect(shownPage()).toBe(MenuPage.MAIN);
+});
+
+test('opens the list from the address only for who has it', async () => {
+  serveWorker(ADMINISTRATOR_EMAIL);
+  showWindow(WindowName.ADMINISTRATION, '');
+  await settledAnswers();
+  expect(shownPage()).toBe(MenuPage.ADMINISTRATION);
+  expect(controlOf('menu').classList.contains('open-state')).toBe(true);
+  startSampleControls();
+  setAccessRole(roleAs(AccessProfile.FAMILY));
+  serveWorker(RELATIVE_EMAIL);
+  showWindow(WindowName.ADMINISTRATION, '');
+  await settledAnswers();
+  expect(openWindows().has(WindowName.ADMINISTRATION)).toBe(false);
+});
+
+test('adds up what is new inside, and opens the tab that asks for attention', () => {
+  setUnreadWindows([WindowName.FAILURES]);
+  const actions = startSampleControls();
+  registerPageActions({ openFailures: actions.openBackups });
+  setAccessRole(roleAs(AccessProfile.OWNER, true));
+  showAdminMenu();
+  const [badge] = controlsLike({ inside: entry, part: 'menu-count' });
+  expect(badge?.textContent).toBe('1');
+  expect(badge?.getAttribute('aria-label')).toBe(attentionText(1));
+  openPage();
+  press({ data: { opens: 'failures' } });
+  expect(actions.openBackups).toHaveBeenCalledOnce();
+  expect(actions.seeNews).toHaveBeenCalledExactlyOnceWith(WindowName.FAILURES);
+});
+
+test('opens a window from the list', () => {
+  const actions = startSampleControls();
+  showAdminMenu();
+  openPage();
+  press({ data: { opens: 'history' } });
   expect(actions.openHistory).toHaveBeenCalledOnce();
-  controlsLike({ data: { opens: 'week-summary' } })
-    .at(0)
-    ?.fire('click');
+  press({ data: { opens: 'week-summary' } });
   expect(actions.openWeekSummary).toHaveBeenCalledOnce();
   expect(controlOf('menu').classList.contains('open-state')).toBe(false);
 });
 
 test('gives no group to anyone else, who keeps the suggestions they sent', () => {
-  showAdminMenu({ isAdministrator: false, isOwner: false });
+  setAccessRole(roleAs(AccessProfile.FAMILY));
+  showAdminMenu();
   expect(adminGroups()).toBe(0);
   expect(controlOf('sent-suggestions').hidden).toBe(false);
 });
 
 test('moves the suggestions once, and hides the old item at once on the next visit', () => {
-  showAdminMenu(owner);
+  showAdminMenu();
   expect(controlOf('sent-suggestions').hidden).toBe(true);
   startSampleControls();
   storeText(StorageKey.ADMINISTRATOR, null);

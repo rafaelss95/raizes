@@ -1,13 +1,16 @@
 import type { Family, Person } from '#source/client/family/family-types';
+import { isOpenToFamily, reservedAccess } from '#source/client/family/document-access';
 import { lockedDocument } from '#source/client/family/locked-document';
 import { livingPeople } from '#source/client/guest/private-texts';
 
 export function reservedIdsOf({ documents, people }: Family): ReadonlySet<string> {
   const livingIds = new Set(livingPeople(people).map(({ id }) => id));
   return new Set(
-    documents.flatMap(({ id, isReserved, ownerIds }) =>
-      (isReserved ?? ownerIds.some((ownerId) => livingIds.has(ownerId))) ? [id] : [],
-    ),
+    documents.flatMap(({ access, id, ownerIds }) => {
+      const isOfLiving = ownerIds.some((ownerId) => livingIds.has(ownerId));
+      const shown = access ?? reservedAccess(isOfLiving);
+      return isOpenToFamily({ access: shown }) ? [] : [id];
+    }),
   );
 }
 
