@@ -5,7 +5,7 @@ const HALF = 0.5;
 const MINIMUM_TOOLTIP_HEIGHT_IN_PIXELS = 80;
 const SCREEN_EDGE_IN_PIXELS = 12;
 
-export function helpTooltipPlacement({ button, screen, tooltip }: TooltipSpace): PopupPlacement {
+export function helpNotePlacement({ button, screen, tooltip }: TooltipSpace): PopupPlacement {
   const spaceAbove = button.top - BUTTON_GAP_IN_PIXELS - SCREEN_EDGE_IN_PIXELS;
   const spaceBelow = screen.height - SCREEN_EDGE_IN_PIXELS - (button.bottom + BUTTON_GAP_IN_PIXELS);
   const left = Math.max(

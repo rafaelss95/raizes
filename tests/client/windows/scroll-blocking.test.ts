@@ -104,7 +104,7 @@ test('scrolls the note of a word over the open panel of a phone', () => {
   openWholePage({ isPhone: true });
   selectPerson('father');
   controlOf('person-panel').fire('mutation');
-  const note = controlLike({ part: 'glossary-note' });
+  const note = controlLike({ part: 'help-note' });
   Object.assign(note.style, { overflowY: 'auto' });
   Object.assign(note, { clientHeight: 100, scrollHeight: 300 });
   expect(didBlock(note, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(false);

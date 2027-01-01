@@ -1,10 +1,11 @@
 import type { Filiation } from '#source/client/family/document-record';
 import type { Person, ToldFiliation } from '#source/client/family/family-types';
+import { HelpTopic } from '#source/client/controls/help-button';
 import { filiationState } from '#source/client/family/filiation';
 import { groupedBy } from '#source/client/family/grouped';
 import { byGender } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
-import { explainedLineHtml, HelpTopic } from '#source/client/panel/detail-line';
+import { explainedLineHtml } from '#source/client/panel/detail-line';
 import { factSourceHtml } from '#source/client/panel/source-links';
 import { filiationTexts } from '#source/client/texts/filiation-texts';
 import { capitalized } from '#source/client/texts/joined-text';

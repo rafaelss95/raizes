@@ -186,24 +186,6 @@ export const churchWords = [
     word: 'Palavras de presente',
   },
   {
-    forms: [
-      'paróquias',
-      'parochia',
-      'paroquial',
-      'paroquiais',
-      'parochial',
-      'parochiaes',
-      'par.a',
-      'pároco',
-      'párocos',
-      'paroquiano',
-      'paroquianos',
-    ],
-    meaning:
-      'Igreja com padre próprio e o território que ele atende. Era ela que registrava batismos, casamentos e óbitos.',
-    word: 'Paróquia',
-  },
-  {
     forms: ['priores', 'priora'],
     meaning:
       'Em Portugal, o padre responsável por certas paróquias. Também é o chefe de um convento.',

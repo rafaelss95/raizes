@@ -37,7 +37,7 @@ test('tells the level of each parent and offers the explanation', () => {
   setFamily(familyWith({ child: { ...parents, familyParent: 'mother' }, father: proven }));
   expect(linesOf('child')).toContain('>Pai: muito provável</b>');
   expect(linesOf('child')).toContain('>Mãe: confirmado pela família</b>');
-  expect(linesOf('father')).not.toContain('data-levels');
+  expect(linesOf('father')).not.toContain('data-help');
 });
 
 test('keeps the note of someone without a level', () => {

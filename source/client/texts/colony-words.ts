@@ -94,11 +94,6 @@ export const colonyWords = [
     word: 'Sargento-mor',
   },
   {
-    forms: ['sertões', 'certão', 'sertam', 'certam'],
-    meaning: 'O interior, longe do litoral e das vilas.',
-    word: 'Sertão',
-  },
-  {
     forms: ['sesmarias', 'sismaria'],
     meaning: 'Terra dada em nome do rei, com a obrigação de cultivar.',
     word: 'Sesmaria',

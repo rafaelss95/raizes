@@ -29,7 +29,7 @@ function markedIn(element: string): ReadonlyArray<string | undefined> {
 }
 
 function note(): FakeElement {
-  return controlLike({ part: 'glossary-note' });
+  return controlLike({ part: 'help-note' });
 }
 
 function openPanel(): void {

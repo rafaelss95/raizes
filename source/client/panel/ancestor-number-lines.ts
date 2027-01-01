@@ -1,6 +1,7 @@
 import type { AncestorLine } from '#source/client/family/ancestor-numbers';
 import { viewState } from '#source/client/app/view-state';
 import { isViewer } from '#source/client/app/viewer';
+import { HelpTopic } from '#source/client/controls/help-button';
 import {
   ancestorLines,
   isProbableLine,
@@ -10,7 +11,7 @@ import {
 import { firstName } from '#source/client/family/names';
 import { byGender } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
-import { explainedLineHtml, HelpTopic } from '#source/client/panel/detail-line';
+import { explainedLineHtml } from '#source/client/panel/detail-line';
 import { moreFoldHtml } from '#source/client/panel/more-fold';
 import { ancestorNumberTexts } from '#source/client/texts/ancestor-number-texts';
 

@@ -62,27 +62,6 @@
   flex: auto;
 }
 
-.glossary-note {
-  background-color: var(--surface);
-  border: 0.0625rem solid var(--border);
-  border-radius: var(--radius-12);
-  box-shadow: var(--shadow);
-  color: var(--text);
-  font-size: var(--font-size-15);
-  line-height: var(--line-height-1-45);
-  outline: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: var(--space-14) var(--space-16) var(--space-4);
-  position: fixed;
-  width: min(20rem, calc(100vw - 1.5rem));
-  z-index: var(--layer-glossary-note);
-
-  @media (prefers-reduced-motion: no-preference) {
-    animation: fade-window var(--duration-180) ease;
-  }
-}
-
 .glossary-note-link {
   background-color: transparent;
   border: 0;

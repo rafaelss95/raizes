@@ -1,29 +1,31 @@
 import type { Kinship } from '#source/client/texts/kinship-words';
 import { KinLine } from '#source/client/family/kin-couples';
+import { capitalized, listedText } from '#source/client/texts/joined-text';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { kinshipInSentence } from '#source/client/texts/kinship-words';
 
 export const kinCoupleTexts = {
-  both: (isPast: boolean, kinship: Kinship): string =>
-    `os dois ${isPast ? 'eram' : 'são'} ${kinshipInSentence(kinship)} de`,
   coupleOfCousins: 'Casal de primos',
   coupleOfRelatives: 'Casal de parentes',
   cousins: (isEveryoneFemale: boolean, degree: number): string => {
     const cousins = isEveryoneFemale ? 'primas' : 'primos';
     return degree === 1 ? cousins : kinshipCopy.withDegree(cousins, degree);
   },
-  each: ([first, firstKinship]: NamedKinship, [second, secondKinship]: NamedKinship): string =>
-    `${first}, ${kinshipInSentence(firstKinship)}, e ${second}, ${kinshipInSentence(secondKinship)} de`,
-  label: 'Parentesco do casal',
   licensePattern: /[^.]*licença da Igreja[^.]*\./u,
+  ofAncestors: (names: ReadonlyArray<string>, isCouple: boolean): string =>
+    `${isCouple ? 'do casal' : 'de'} ${listedText(names)}`,
   relatives: (first: Kinship, second: Kinship): string =>
     `${kinshipInSentence(first)} e ${kinshipInSentence(second)}`,
   seeRecord: 'Ver o registro',
-  sentence: ({ names, ...state }: KinSentence): string => `${names} ${stateText(state)}`,
-  sentenceAlone: (state: KinState): string => {
-    const text = stateText(state);
-    return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+  sentence: ({ ancestors, descents, isPast, isProbable, kinship }: KinSentence): string => {
+    const verb = isPast ? 'era' : 'é';
+    const told = descents.map(({ name, word }) => `${name} ${verb} ${kinshipInSentence(word)}`);
+    const ending =
+      kinship == null ? '' : `, ou seja, os dois ${isPast ? 'eram' : 'são'} ${kinship}`;
+    return `${capitalized(`${isProbable ? 'provavelmente ' : ''}${listedText(told)}`)} ${ancestors}${ending}.`;
   },
+  sentenceOfBoth: ({ ancestors, isPast, isProbable, kinship, word }: BothSentence): string =>
+    `${isProbable ? 'Provavelmente os' : 'Os'} dois ${isPast ? 'eram' : 'são'} ${kinshipInSentence(word)} ${ancestors}, ou seja, ${kinship}.`,
   signNotes: {
     [KinLine.CONFIRMED]: ' (parentes)',
     [KinLine.NONE]: '',
@@ -31,14 +33,14 @@ export const kinCoupleTexts = {
   } satisfies Record<KinLine, string>,
 };
 
-function stateText({ descent, isPast, isProbable, kinship }: KinState): string {
-  return `${isProbable ? 'provavelmente ' : ''}${isPast ? 'eram' : 'são'} ${kinship}: ${descent}`;
-}
+type BothSentence = KinState & SharedDescent;
 
-type KinNames = { names: string };
+type Descent = { name: string; word: Kinship };
 
-type KinSentence = KinNames & KinState;
+type GivenDescents = { descents: ReadonlyArray<Descent>; kinship: string | null };
 
-export type KinState = { descent: string; isPast: boolean; isProbable: boolean; kinship: string };
+type KinSentence = GivenDescents & KinState;
 
-type NamedKinship = readonly [string, Kinship];
+type KinState = { ancestors: string; isPast: boolean; isProbable: boolean };
+
+type SharedDescent = { kinship: string; word: Kinship };

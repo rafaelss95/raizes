@@ -17,7 +17,6 @@ const lockingWindowIds = [
   'history-modal',
   'hypothesis-modal',
   'kinship-modal',
-  'levels-modal',
   'maintenance-modal',
   'people-modal',
   'photo-modal',

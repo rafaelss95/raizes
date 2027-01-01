@@ -99,16 +99,6 @@
   overflow-wrap: anywhere;
 }
 
-.detail-line .help-button {
-  position: relative;
-}
-
-.detail-line .help-button::after {
-  content: '';
-  inset: -0.875rem;
-  position: absolute;
-}
-
 .edit-panel {
   position: relative;
 }

@@ -412,9 +412,9 @@ The views that draw the tree with cards or lines share these parts. None of them
 - A couple stands side by side with a sign, and siblings stand apart, joined by the line above them. In the canopy the cards also touch. `itemGaps` in `canopy-measures.ts` keeps siblings further apart than a couple.
 - `source/client/family/union-kind.ts` picks the sign. Joined rings mean married, also after a death. Rings apart mean separated. A plain dash means that the file has no marriage, as for companions and for parents without a relationship. The legend explains each one. Two parents without a relationship get no sign, no frame, and some distance when one of them has a spouse on the tree, so only the married two look like a couple.
 - A tap on a link, in the canopy or in the lines, opens `?kinship=` with its two people. `touched-link.ts` looks a few pixels around the finger, and a card or a button always wins. The window tells the relation, the way between them with the probable links dashed, and what proves it, from `pair-proof.ts`: how a parent is known, the marriage, and the documents that cite both or that both have as a source.
-- In that window, a couple of relatives gets a purple note from `kin-note.ts`, with the sentence on the license of the Church when a record of both tells of one.
+- In that window, a couple of relatives gets a purple note from `kin-note.ts`, with of whom both descend, for any degree, and with the sentence on the license of the Church when a record of both tells of one.
 - The parents of someone are always drawn as a couple, also without a relationship in the file. The sign always stays between the two, at the height of the circles, side by side or apart. Only when someone stands between them does it go below each card. It never goes next to the child.
-- A couple with a common ancestor gets a double line in purple, because red reads as an error, and its sign takes the same color. `source/client/family/kin-couples.ts` computes it from the parents. A probable link on the way to the ancestor dashes the line. The tree draws it up to cousins of the third degree, and the panel tells any kinship, with a link to each common ancestor. A guest sees it only when both have died.
+- A couple with a common ancestor gets a double line in purple, because red reads as an error, and its sign takes the same color. `source/client/family/kin-couples.ts` computes it from the parents. A probable link on the way to the ancestor dashes the line. The tree draws it up to cousins of the third degree, and the window that opens from the link tells any kinship. The panel does not repeat it. A guest sees it only when both have died.
 - Children of one mother with the same whole date of birth are twins. `source/client/family/twins.ts` finds them, and nothing in the file says so. They stand together, their lines open from one point, and the card and the panel have the word, by sex and by how many they are. A twin without a birthplace takes the one of the other as certain, and the panel tells where it came from. A guest sees it only when both have died.
 - A flag on the card tells the state of birth in Brazil, or the country. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag.
 - A small badge marks who entered the tree since the last visit of each person. The Worker keeps who someone already knows among the read marks of the bell, as `known-<person>`, so the badge is the same on every device. The first visit marks everyone as known and shows no badge. Opening the sheet of a person takes the badge away, and so does marking all the news as read.
@@ -511,7 +511,7 @@ The last two levels have no proof yet. Each one has its own line, from long dash
 
 The parent with the weakest evidence decides. The build refuses a link whose proof is `probable` without one of these. A link where only the name matches does not enter the tree: it stays as a clue in the questions.
 
-The note about the parents opens with the same words as the level, as in `Os pais são muito prováveis.` The field stays when the link gets a document, without effect. A tap on the level of the sheet opens the window `?levels` with the whole scale, the level of that person marked, and the reason. The legend explains the lines.
+The note about the parents opens with the same words as the level, as in `Os pais são muito prováveis.` The field stays when the link gets a document, without effect. The `?` beside the level in the sheet explains the whole scale, with the level of that person marked and the reason. The legend explains the lines.
 
 When the family confirms only one of two parents, `familyParent` has the id of that parent: the link to the other one stays probable, and only that link gets a dashed line.
 
@@ -637,9 +637,13 @@ A diamond at the top of the card, where the line of the parents arrives, marks a
 
 There is no sign for adoption, because no record in the tree tells one.
 
+## Help
+
+Every `?` of the site is the same button, `.help-button`, and opens the same note, from `source/client/controls/help-note.ts`. The underlined words of the glossary open it too. In the page, the button has `data-help="<topic>"` and the text is in the element `help-text-<topic>`. In code, `helpButtonHtml` writes the button. A new explanation uses these, and never a window or a look of its own.
+
 ## Glossary
 
-The window `?glossary=<word>` explains the old words of the documents, in alphabetical order. The words and their meanings are in the files of `source/client/texts` that end with `-words.ts`, one for each subject. Each meaning was checked in an old dictionary or in a historical study, and a new one needs the same.
+The window `?glossary=<word>` explains the old words of the documents, in alphabetical order. The words and their meanings are in the files of `source/client/texts` that end with `-words.ts`, one for each subject. Each meaning was checked in an old dictionary or in a historical study, and a new one needs the same. A word enters only when it is old, technical, or had another meaning at the time. A word that everyone uses today with the same meaning, such as `testamento`, stays out.
 
 - `word` is the title, and its id in the address comes from it. `forms` has the plurals, the old spellings, and the abbreviations. The search of the site already joins many old spellings, so most of them need no form. An abbreviation such as `Alf.s` only matches with its period.
 - `ordinaryPhrases`, in `glossary-texts.ts`, has the phrases in which a word of the list means something else.

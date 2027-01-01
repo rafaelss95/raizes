@@ -3,6 +3,7 @@ import { LinkLevel } from '#source/client/family/link-level';
 import { ancestorNumberTexts } from '#source/client/texts/ancestor-number-texts';
 import { calendarTexts } from '#source/client/texts/calendar-texts';
 import { cardCopy } from '#source/client/texts/card-texts';
+import { childrenTexts } from '#source/client/texts/children-texts';
 import { compareTexts } from '#source/client/texts/compare-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { adminMenuTexts, noticeTexts } from '#source/client/texts/controls-texts';
@@ -41,6 +42,8 @@ export const pageCopy = {
   centerTree: 'Centralizar a árvore',
   changeName: 'Trocar nome',
   check: '✓',
+  childrenHelp: childrenTexts.order,
+  childrenNamesHelp: childrenTexts.names,
   clearSearch: 'Limpar',
   close: 'Fechar',
   clue: 'Pista',
@@ -160,7 +163,6 @@ export const pageCopy = {
   legendTwins: 'Gêmeos, linhas em V',
   legendUnmarried: 'Sem casamento registrado',
   legendVeryProbable: levelTexts.legend[LinkLevel.VERY_PROBABLE],
-  levels: windowTitles.levels,
   linesHelp: ancestorNumberTexts.repeatedExplanation(
     ancestorNumberTexts.badge(FEWEST_MEETING_LINES),
   ),
@@ -216,7 +218,7 @@ export const pageCopy = {
   recollection: 'Você lembra?',
   rejectHypothesis: 'Descartar (não procede)',
   reportBack: 'Voltar',
-  reportHelp: 'Como ler os números',
+  reportHelp: 'Ajuda: como ler',
   reset: 'Restaurar',
   reviewAfter: 'conferir. Nada muda na árvore automaticamente.',
   reviewBefore: 'Sua revisão vai para o',

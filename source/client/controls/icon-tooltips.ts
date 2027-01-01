@@ -7,7 +7,7 @@ import {
 
 const LOCKED_FIELD_SELECTOR = '.stored';
 const TOUCH = 'touch';
-const TOOLTIP_SELECTOR = '[data-label]:not(.help-button)';
+const TOOLTIP_SELECTOR = '[data-label]';
 const iconTooltip: IconTooltip = { button: null, element: null, isTouched: false };
 
 export function startIconTooltips(): void {

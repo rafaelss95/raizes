@@ -131,25 +131,16 @@
       <div class="clue-help" data-element="document-clue" hidden>
         <span class="badge warning">{page.clue}</span>
         <button
-          aria-describedby="tooltip-clue"
           aria-expanded="false"
+          aria-haspopup="dialog"
           class="help-button"
-          data-label="{page.clueHelp}"
+          data-help="clue"
           data-page-aria-label="{page.clueHelp}"
-          data-tooltip="clue"
           type="button"
         >
           {page.questionMark}
         </button>
-        <div
-          class="rich-tooltip"
-          data-element="tooltip-clue"
-          hidden
-          id="tooltip-clue"
-          role="tooltip"
-        >
-          {page.clueExplanation}
-        </div>
+        <div data-element="help-text-clue" hidden>{page.clueExplanation}</div>
       </div>
       <p class="locked-note" data-element="locked-note"></p>
       <div class="compare-opener">

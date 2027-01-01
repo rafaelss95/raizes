@@ -37,7 +37,7 @@ beforeEach(() => {
 
 test('tells only the number, with a help button, and leaves out who is not an ancestor', () => {
   expect(linesOf('father')).toContain('>2</b>');
-  expect(linesOf('father')).toContain('data-tooltip="number"');
+  expect(linesOf('father')).toContain('data-help="number"');
   expect(linesOf('father')).not.toContain(ancestorNumberTexts.linesHeading);
   expect(linesOf('third-brother')).toBe('');
 });
@@ -47,7 +47,7 @@ test('lists every line to a repeated ancestor, with the probable one', () => {
   expect(html).toContain('Seu antepassado por 2 linhas');
   expect(html).toContain(`>${ancestorNumberTexts.number(NUMBER_BY_MOTHER)}<`);
   expect(html).toContain(`>${ancestorNumberTexts.badge(FEWEST_MEETING_LINES)}<`);
-  expect(html).toContain('data-tooltip="lines"');
+  expect(html).toContain('data-help="lines"');
   expect(html).toContain('Ana, Ana, Beto, Ana<');
   expect(html.indexOf(ancestorNumberTexts.probableLine)).toBeGreaterThan(html.indexOf('Caio'));
   expect(html.match(/passa por/gu)).toStrictEqual(['passa por']);

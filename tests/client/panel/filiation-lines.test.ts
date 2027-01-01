@@ -24,7 +24,7 @@ test('tells the word of the paper, for a woman, with a help button', () => {
   const html = linesOf([baptism]);
   expect(html).toContain('Filha natural');
   expect(html).toContain('Batismo de 1900');
-  expect(html).toContain('data-tooltip="filiation"');
+  expect(html).toContain('data-help="filiation"');
 });
 
 test('shows both papers when they disagree', () => {

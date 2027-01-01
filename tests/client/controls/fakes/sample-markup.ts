@@ -72,10 +72,10 @@ export const SAMPLE_MARKUP = `
       <div class="multiselect-option" data-element="confirmation-probable" data-option="probable"></div>
     </div>
   </div>
-  <button data-element="help-reach" class="help-button" data-tooltip="reach"></button>
-  <div class="rich-tooltip" data-element="tooltip-reach" hidden></div>
-  <button data-element="help-branches" class="help-button" data-tooltip="branches"></button>
-  <div class="rich-tooltip" data-element="tooltip-branches" hidden></div>
+  <button aria-label="Alcance" data-element="help-reach" class="help-button" data-help="reach"></button>
+  <div data-element="help-text-reach" hidden>Quem aparece.</div>
+  <button data-element="help-branches" class="help-button" data-help="branches"></button>
+  <div data-element="help-text-branches" hidden>Cada ramo.</div>
   <button data-element="filters-reset"></button>
   <button data-element="filters-close"></button>
 </aside>
@@ -211,10 +211,6 @@ export const SAMPLE_MARKUP = `
   <div data-element="proposal-foot"></div>
 </div>
 <div data-element="photo-modal" class="suggestion-modal" hidden></div>
-<div data-element="levels-modal" class="suggestion-modal" hidden>
-  <button data-dismiss data-part="close"></button>
-  <div data-element="levels-body" class="window-body"></div>
-</div>
 <div data-element="progress-modal" class="suggestion-modal" hidden>
   <button data-dismiss data-part="close"></button>
   <div data-element="progress-body" class="window-body"></div>

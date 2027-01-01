@@ -1,5 +1,6 @@
 import type { Marriage } from '#source/client/family/marriages';
 import type { Fact } from '#source/client/panel/facts';
+import { HelpTopic, withHelpHtml } from '#source/client/controls/help-button';
 import { escapedHtml } from '#source/client/page/dom';
 import { chipsHtml } from '#source/client/panel/chips';
 import { detailLineHtml } from '#source/client/panel/detail-line';
@@ -37,7 +38,7 @@ function childrenHtml({ childIds, isChildless, otherChildren }: Marriage): strin
     );
   }
   const rest = others.length === 0 ? null : labeledText(othersLabel, others);
-  return `${noteHtml(`${children}:`)}${chipsHtml(childIds)}${noteHtml(rest)}`;
+  return `<div class="link-reason">${withHelpHtml(HelpTopic.CHILDREN, children)}</div>${chipsHtml(childIds)}${noteHtml(rest)}`;
 }
 
 function dateFact({ label, places, text }: Marriage): Fact {
