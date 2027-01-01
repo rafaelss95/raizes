@@ -1,7 +1,6 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
 import { NotificationKind } from '#source/infrastructure/wire-format';
 
-const MAXIMUM_BADGE_COUNT = 99;
 export const notificationsTexts = {
   emailOff: 'Você não recebe mais o resumo por e-mail.',
   emailOn: 'Você vai receber o resumo por e-mail quando houver novidade.',
@@ -48,10 +47,4 @@ export function treeAlertsText(count: number): string {
 
 export function readButtonText(isRead: boolean, title: string): string {
   return isRead ? `Marcar como não lida: ${title}` : `Marcar como lida: ${title}`;
-}
-
-export function unreadBadgeText(unreadCount: number): string {
-  return unreadCount > MAXIMUM_BADGE_COUNT
-    ? `${String(MAXIMUM_BADGE_COUNT)}+`
-    : String(unreadCount);
 }

@@ -37,7 +37,8 @@ export function peopleWithAccess(): ReadonlyArray<Person> {
 
 export function personRowHtml(id: string): string {
   const role = roleInList(id);
-  const roleHtml = role.length === 0 ? '' : `<small>${escapedHtml(role)}</small>`;
+  const roleHtml =
+    role.length === 0 ? '' : `<small class="person-option-role">${escapedHtml(role)}</small>`;
   return `<span>${escapedHtml(personOf(id).name)}${roleHtml}</span><span class="multiselect-check" aria-hidden="true">✓</span>`;
 }
 

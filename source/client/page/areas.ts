@@ -5,6 +5,10 @@ export function isCanopyView(): boolean {
   return viewState.view === ViewId.CANOPY || viewState.view === ViewId.LINES;
 }
 
+export function isDrawingView(): boolean {
+  return isCanopyView() || viewState.view === ViewId.FAN;
+}
+
 export function isReadingView(): boolean {
   return viewState.view === ViewId.FAMILY || viewState.view === ViewId.GENERATIONS;
 }

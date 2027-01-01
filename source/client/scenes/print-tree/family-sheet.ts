@@ -1,3 +1,4 @@
+import type { Point } from '#source/client/motion/curves';
 import type {
   FamilyLayout,
   FamilyLink,
@@ -7,7 +8,8 @@ import type { ListTile, PersonTile } from '#source/client/scenes/print-tree/fami
 import type { PrintShape, PrintSheet } from '#source/client/scenes/print-tree/print-types';
 import { family } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
-import { ancestorDepths, childIds, parentIds, partnerIds } from '#source/client/family/relatives';
+import { ancestorDepths, coupleIds } from '#source/client/family/relatives';
+import { UnionKind, unionKind } from '#source/client/family/union-kind';
 import { brandTreeShapes, wordmarkShape } from '#source/client/scenes/print-tree/brand-marks';
 import { familyLayout, familyPaper } from '#source/client/scenes/print-tree/family-layout';
 import {
@@ -32,6 +34,7 @@ import { generationRowText, printTexts } from '#source/client/texts/print-texts'
 const LEGEND_COLUMN = 36;
 const LEGEND_TOP = 250;
 const TITLE_MIDDLE = 739;
+const UNION_LEGEND_COLUMN = 38;
 const colors = {
   background: '#f8f0dc',
   band: '#efe5ca',
@@ -41,6 +44,7 @@ const colors = {
   quiet: '#7a6444',
   title: '#7a5120',
 };
+const printedRings = { apart: { gap: 1.25, radius: 1.05 }, joined: { gap: 0.95, radius: 1.35 } };
 const branchInks = ['#2c6a45', '#6d8427', '#a8472a', '#b97a14'] as const;
 
 export function familySheet(rootId: string): PrintSheet {
@@ -62,6 +66,7 @@ export function familySheet(rootId: string): PrintSheet {
       tiles,
       titleShapes(),
       legendShapes(layout.links),
+      unionLegend(),
     ].flat(),
     smallestText: texts.smallest,
     width: familyPaper.width,
@@ -235,6 +240,10 @@ function personShapes(
   ].flat();
 }
 
+function ringsPath({ x, y }: Point, { gap, radius }: PrintedRings): string {
+  return [-gap, gap].map((offset) => ellipsePath({ x: x + offset, y }, radius, radius)).join('');
+}
+
 function rowShapes(
   { blocks, top }: FamilyRow,
   rootId: string,
@@ -251,26 +260,36 @@ function rowShapes(
         return list == null ? [] : listShapes(list, place, rootId);
       }
       const own = personShapes(person, place, rootId, inkOf(person.id));
-      if (next == null || nextPerson == null || !areTogether(person.id, nextPerson.id)) {
+      if (next == null || nextPerson == null || !coupleIds(person.id).includes(nextPerson.id)) {
         return own;
       }
       const seam = (middle + tile.width / 2 + next.middle - next.tile.width / 2) / 2;
-      return [...own, ringsShape(x + seam, top + 4.2)];
+      return [...own, unionShape(unionKind(person.id, nextPerson.id), x + seam, top + 4.2)];
     }),
   );
 }
 
-function areTogether(one: string, other: string): boolean {
-  return (
-    partnerIds(one).includes(other) || childIds(one).some((id) => parentIds(id).includes(other))
-  );
+function unionLegend(): ReadonlyArray<PrintShape> {
+  const y = LEGEND_TOP + 20;
+  const kinds = [UnionKind.MARRIED, UnionKind.SEPARATED, UnionKind.UNMARRIED];
+  return kinds.flatMap((kind, index) => {
+    const x = TITLE_MIDDLE - 62 + index * UNION_LEGEND_COLUMN;
+    const place = { align: TextAlign.LEFT, size: 4.3, style: LetterStyle.REGULAR };
+    const words = textPath(printTexts.unionLegend[kind], { ...place, x: x + 6, y: y + 1.4 });
+    return [unionShape(kind, x, y), { fill: colors.ink, path: words }];
+  });
 }
 
-function ringsShape(x: number, y: number): PrintShape {
-  const path = [-0.95, 0.95]
-    .map((offset) => ellipsePath({ x: x + offset, y }, 1.35, 1.35))
-    .join('');
-  return { path, stroke: '#8a6a35', width: 0.42 };
+function unionShape(kind: UnionKind, x: number, y: number): PrintShape {
+  const line = { stroke: '#8a6a35', width: 0.42 };
+  switch (kind) {
+    case UnionKind.MARRIED:
+      return { ...line, path: ringsPath({ x, y }, printedRings.joined) };
+    case UnionKind.SEPARATED:
+      return { ...line, path: ringsPath({ x, y }, printedRings.apart) };
+    case UnionKind.UNMARRIED:
+      return { ...line, path: `M${x - 2} ${y}h4` };
+  }
 }
 
 function textSizes({ rows }: FamilyLayout): TextSizes {
@@ -305,6 +324,8 @@ function titleShapes(): ReadonlyArray<PrintShape> {
     })),
   ].flat();
 }
+
+type PrintedRings = { gap: number; radius: number };
 
 type TextSizes = { personCount: number; smallest: number };
 

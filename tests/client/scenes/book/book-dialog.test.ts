@@ -22,7 +22,11 @@ vi.mock(import('#source/client/scenes/book/book-pages'), { spy: true });
 
 function chooseOnly(part: string | null): void {
   for (const box of controlsLike({ inside: 'book-choices', tag: 'input' })) {
-    Object.assign(box, { checked: box.getAttribute('value') === part });
+    const isWanted = box.getAttribute('value') === part;
+    if (Reflect.get(box, 'checked') === isWanted) {
+      continue;
+    }
+    box.fire('change');
   }
 }
 
@@ -137,7 +141,6 @@ test('counts the pages of each part and of the whole book', async () => {
   });
   const whole = everyPageCount();
   chooseOnly(null);
-  controlOf('book-choices').fire('change');
   expect(controlOf('book-count-people').textContent).toBe(
     pageCountText(pageCountOf('people'), false),
   );

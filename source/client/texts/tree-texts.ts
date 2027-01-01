@@ -1,4 +1,5 @@
 import { countedText } from '@rafaelss95/toolkit/counted-text';
+import { UnionKind } from '#source/client/family/union-kind';
 
 const PARTNER_PATTERN =
   /^(?<partner>Companheir[ao]|Esposa|Ex-esposa|Ex-marido|Marido|Namorad[ao]) .*/u;
@@ -27,6 +28,12 @@ export const treeCopy = {
   shortRoot: 'Base',
   siblingCount: (count: number, isOnlyFemale: boolean): string =>
     isOnlyFemale ? countedText(count, 'irmã', 'irmãs') : countedText(count, 'irmão', 'irmãos'),
+  unionLabels: {
+    [UnionKind.MARRIED]: (one: string, other: string): string => `Casados: ${one} e ${other}`,
+    [UnionKind.SEPARATED]: (one: string, other: string): string => `Separados: ${one} e ${other}`,
+    [UnionKind.UNMARRIED]: (one: string, other: string): string =>
+      `Sem casamento registrado: ${one} e ${other}`,
+  },
   vacancyLabel: (parent: string, name: string): string =>
     `${parent} de ${name} ainda não identificado. Sugerir informação`,
 };

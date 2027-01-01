@@ -18,8 +18,20 @@ const rules = {
     mother: ['south'],
   },
   documents: [
-    { files: ['doc-90'], id: 'record', isReserved: true, people: ['child', 'mother'] },
-    { files: ['doc-02'], id: 'letter', isReserved: false, people: ['grandfather'] },
+    {
+      files: ['doc-90'],
+      id: 'record',
+      isReserved: true,
+      ownerIds: [],
+      people: ['child', 'mother'],
+    },
+    {
+      files: ['doc-02'],
+      id: 'letter',
+      isReserved: false,
+      ownerIds: ['grandfather'],
+      people: ['grandfather'],
+    },
   ],
   peopleBySubject: { guess: ['aunt', 'father'], mixed: ['aunt', 'mother'] },
   updates: [

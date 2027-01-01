@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { startMenu } from '#source/client/controls/menu';
 import { menuCopy } from '#source/client/texts/controls-texts';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
@@ -43,20 +44,23 @@ test('closes with Escape or a press outside', () => {
 
 test.each([
   { action: 'openDates', item: 'dates' },
-  { action: 'openDiscoveries', item: 'discoveries' },
   { action: 'openStories', item: 'stories' },
-  { action: 'openJourney', item: 'journey' },
-  { action: 'openKinship', item: 'kinship' },
-  { action: 'showOpening', item: 'opening' },
   { action: 'openExport', item: 'export' },
-  { action: 'openTimeline', item: 'timeline' },
-  { action: 'openTree3D', item: 'tree3D' },
 ] as const)('opens $item from the menu', ({ action, item }) => {
   const actions = startSampleControls();
   controlOf('menu-button').click();
   openItem(item);
   expect(isMenuOpen()).toBe(false);
   expect(actions[action]).toHaveBeenCalledOnce();
+});
+
+test('shows the opening and then the tour', () => {
+  const { showOpening } = startSampleControls();
+  const openTour = vi.fn<() => void>();
+  registerPageActions({ openTour });
+  openItem('presentation');
+  expect(showOpening).toHaveBeenCalledExactlyOnceWith(openTour);
+  expect(openTour).toHaveBeenCalledOnce();
 });
 
 test('opens the dialogs that belong to this page', () => {

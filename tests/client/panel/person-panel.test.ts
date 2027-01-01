@@ -19,6 +19,7 @@ import { marriageListTexts } from '#source/client/texts/marriage-list-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { companionOf, formerSpouseOf, spouseOf } from '#tests/support/relationships';
 import { sampleFamily } from '#tests/support/sample-family';
+import { twinFamily } from '#tests/support/twin-family';
 
 const EXPECTED_AGE = 25;
 const CLOSE_MILLISECONDS = 280;
@@ -269,4 +270,10 @@ test('offers the edit beside the close button, by its name', () => {
   expect(head).toContain(
     `data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}"`,
   );
+});
+
+test('links each twin to the other', () => {
+  setFamily(twinFamily());
+  expect(panelHtml(personOf('child'))).toContain('Gêmea de');
+  expect(panelHtml(personOf('half'))).toContain('Gêmeo de');
 });

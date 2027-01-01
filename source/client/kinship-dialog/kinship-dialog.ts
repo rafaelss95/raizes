@@ -1,17 +1,15 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
-import {
-  closedWindow,
-  openedWindow,
-  registerWindow,
-  WindowName,
-} from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
-import { isHidden } from '#source/client/context-menu/hidden';
-import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
-import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
+import {
+  closeSheet,
+  isSheetOpen,
+  showSheet,
+  startSheet,
+  takePlaceOf,
+} from '#source/client/dialogs/sheet';
 import { pathBetween } from '#source/client/family/kinship-path';
 import {
   Slot,
@@ -25,6 +23,7 @@ import { copiedKinship } from '#source/client/kinship-dialog/kinship-sentence';
 import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { textScale } from '#source/client/page/text-scale';
+import { kinshipSheet, peopleSheet } from '#source/client/people/people-sheets';
 import { kinshipDialogCopy } from '#source/client/texts/kinship-dialog-texts';
 
 const SIDE_PADDING_IN_PIXELS = 32;
@@ -39,13 +38,13 @@ const timing = {
   sentenceStep: 90,
   step: 260,
 };
+const opening: KinshipOpening = { isFromPeople: false };
 const pair: KinshipPair = { choosing: null, first: null, second: null };
 
 export function startKinshipDialog(): void {
-  const dialog = kinshipDialog();
   const body = kinshipBody();
   registerPageActions({ openKinship });
-  registerWindow(WindowName.KINSHIP, { close: closeKinship, open: openPair });
+  startSheet(kinshipSheet, openPair);
   body.addEventListener('input', ({ target }) => {
     const people = body.querySelector('.person-list');
     if (target instanceof HTMLInputElement && people != null) {
@@ -53,22 +52,16 @@ export function startKinshipDialog(): void {
     }
   });
   body.addEventListener('click', onBodyClick);
-  startDismissal(dialog, closeKinship);
+  elementOf('kinship-back', HTMLElement).addEventListener('click', goBack);
   addEventListener('resize', () => {
-    if (!isHidden(dialog) && pair.choosing == null) {
+    if (isSheetOpen(kinshipSheet) && pair.choosing == null) {
       renderKinship();
     }
   });
 }
 
 export function closeKinship(): void {
-  const dialog = kinshipDialog();
-  if (isHidden(dialog)) {
-    return;
-  }
-  dialog.hidden = true;
-  closedWindow(WindowName.KINSHIP);
-  returnFocus(dialog);
+  closeSheet(kinshipSheet);
 }
 
 function animateResult(result: Element): void {
@@ -177,12 +170,16 @@ function focusSlot(slot: Slot): void {
     ?.focus({ preventScroll: true });
 }
 
-function kinshipBody(): HTMLElement {
-  return elementOf('kinship-body', HTMLElement);
+function goBack(): void {
+  if (opening.isFromPeople) {
+    pageAction('returnToPeople')();
+  } else {
+    pageAction('openPeople')();
+  }
 }
 
-function kinshipDialog(): HTMLElement {
-  return elementOf('kinship-modal', HTMLElement);
+function kinshipBody(): HTMLElement {
+  return elementOf('kinship-body', HTMLElement);
 }
 
 function onBodyClick({ target }: Event): void {
@@ -221,10 +218,9 @@ function openPair(value: string): void {
 function showKinship(first: string, second: string | null): void {
   Object.assign(pair, { first, second });
   pair.choosing = emptySlot();
-  const dialog = kinshipDialog();
-  dialog.hidden = false;
+  opening.isFromPeople = isSheetOpen(peopleSheet);
+  takePlaceOf(kinshipSheet, peopleSheet);
   renderKinship();
-  focusDialog(dialog);
 }
 
 function peopleToChoose(search: string): string {
@@ -236,13 +232,12 @@ function peopleToChoose(search: string): string {
 
 function renderKinship(): void {
   const chosen = [pair.first, pair.second].filter((id) => id != null);
-  openedWindow(WindowName.KINSHIP, chosen.join(VALUE_SEPARATOR));
+  showSheet(kinshipSheet, chosen.join(VALUE_SEPARATOR));
   const body = kinshipBody();
   const slots = Object.values(Slot).map((slot) =>
     slotHtml(slot, pair[slot], pair.choosing === slot),
   );
   body.innerHTML = `<div class="choices">${slots.join('')}</div>${restHtml(body.clientWidth) ?? ''}`;
-  body.scrollTop = 0;
   const result = body.querySelector('.result');
   if (result != null && !isMotionReduced()) {
     animateResult(result);
@@ -265,5 +260,7 @@ function restHtml(width: number): string | null {
 }
 
 type Chosen = { choosing: Slot | null };
+
+type KinshipOpening = { isFromPeople: boolean };
 
 type KinshipPair = Chosen & Record<Slot, string | null>;

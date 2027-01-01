@@ -1,4 +1,5 @@
 import type { Place } from '#source/client/context-menu/menu-position';
+import { canEditPerson } from '#source/client/access/edit-right';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';
@@ -171,6 +172,7 @@ function writeMenu(id: string): void {
   if (viewAsLabel != null) {
     viewAsLabel.textContent = viewAsText(firstName(id));
   }
+  showItem(PersonAction.SUGGEST, !canEditPerson(id));
   showItem(PersonAction.VIEW_AS, id !== rootId);
   showItem(PersonAction.KINSHIP, id !== currentStartPersonId());
   showItem(

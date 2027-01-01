@@ -1,3 +1,4 @@
+import type { UnionKind } from '#source/client/family/union-kind';
 import type { Point } from '#source/client/motion/curves';
 import type { Layout } from '#source/client/tree/layout-types';
 
@@ -103,7 +104,7 @@ export type PlacedPerson = {
   y: number;
 };
 
-export type Union = { firstId: string; isPartnership: boolean; secondId: string };
+export type Union = { firstId: string; kind: UnionKind; secondId: string };
 
 export type Vacancy = {
   childId: string;

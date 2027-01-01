@@ -38,6 +38,11 @@ export function newCanvas({ height, width }: ScreenSize): HTMLCanvasElement {
   return Object.assign(document.createElement('canvas'), { height, width });
 }
 
+export function clearCanvas(canvas: HTMLCanvasElement, sharpness: number): void {
+  const { context, height, width } = prepareCanvas(canvas, sharpness);
+  context.clearRect(0, 0, width, height);
+}
+
 export function prepareCanvas(canvas: HTMLCanvasElement, sharpness: number): CanvasFrame {
   return sizedFrame(canvas, canvasSize(canvas), drawingScale(sharpness));
 }

@@ -1,13 +1,7 @@
 import type { TreeGraphics } from '#source/client/scenes/tree-3d/graphics';
 import type { Tree3D } from '#source/client/scenes/tree-3d/tree-types';
-import {
-  closedWindow,
-  openedWindow,
-  registerWindow,
-  WindowName,
-} from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
-import { viewState } from '#source/client/app/view-state';
+import { ViewId, viewState } from '#source/client/app/view-state';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { wholeView } from '#source/client/scenes/tree-3d/camera';
 import { drawTree } from '#source/client/scenes/tree-3d/draw-tree';
@@ -22,54 +16,29 @@ import {
 } from '#source/client/scenes/tree-3d/open-tree';
 import { skies, skyAt } from '#source/client/scenes/tree-3d/sky';
 import { chooseInTree, flyTo, hideHint, runTree } from '#source/client/scenes/tree-3d/tree-flight';
-import { startTreeGestures } from '#source/client/scenes/tree-3d/tree-gestures';
+import { redrawStill, startTreeGestures } from '#source/client/scenes/tree-3d/tree-gestures';
 import { buildTree3D } from '#source/client/scenes/tree-3d/tree-shape';
 import { deviceLimitText } from '#source/client/texts/tree-3d-texts';
+import { isInFilters } from '#source/client/views/generation-levels';
+import { isTree3DView } from '#source/client/views/shown-view';
 
 const DIMENSION_COUNT = 3;
 const HINT_LEAD_IN_SECONDS = 0.4;
 const SECOND_IN_MILLISECONDS = 1000;
-const opening: Opening = { closing: null, focusBefore: null, hintTimer: 0 };
-
-export function closeTree3D(): void {
-  const viewer = treeViewer();
-  if (!isTreeShown() || opening.closing != null) {
-    return;
-  }
-  closedWindow(WindowName.TREE_3D);
-  if (isMotionReduced()) {
-    releaseTree();
-  } else {
-    const closing = viewer.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 260,
-      easing: 'ease-in',
-    });
-    opening.closing = closing;
-    closing.addEventListener('finish', () => {
-      if (opening.closing === closing) {
-        releaseTree();
-      }
-    });
-  }
-  const { focusBefore } = opening;
-  if (focusBefore instanceof HTMLElement && focusBefore.isConnected) {
-    focusBefore.focus({ preventScroll: true });
-  }
-}
-
-export function isTree3DOpen(): boolean {
-  return isTreeShown();
-}
+const growing = { hintTimer: 0 };
 
 export function startTree3D(): void {
-  registerPageActions({ openTree3D });
-  registerWindow(WindowName.TREE_3D, {
-    close: closeTree3D,
-    open: (id) => {
-      openTree3D(id);
-    },
-  });
-  startTreeGestures(closeTree3D);
+  registerPageActions({ openTree3D, renderTree3D, showInTree3D });
+  startTreeGestures();
+  new ResizeObserver(followSize).observe(treeViewer());
+}
+
+function followSize(): void {
+  if (!isTreeShown()) {
+    releaseTree();
+  } else if (currentTree()?.flight == null) {
+    redrawStill();
+  }
 }
 
 function graphicsFor(tree: Tree3D): TreeGraphics | null {
@@ -81,66 +50,90 @@ function graphicsFor(tree: Tree3D): TreeGraphics | null {
   }
 }
 
-function openTree3D(id: string | null): void {
-  const viewer = treeViewer();
-  if (!viewer.contains(document.activeElement)) {
-    opening.focusBefore = document.activeElement;
-  }
-  if (currentTree() != null || opening.closing != null) {
-    releaseTree();
-  }
-  viewer.hidden = false;
-  const tree = buildTree3D(viewState.rootId);
+function growTree(): void {
+  const { focusedId, rootId } = viewState;
+  releaseTree();
+  const tree = buildTree3D(rootId);
   const graphics = graphicsFor(tree);
   if (graphics == null) {
-    viewer.hidden = true;
+    pageAction('switchView')(ViewId.CANOPY, true);
     pageAction('showNotice')(deviceLimitText(DIMENSION_COUNT));
     return;
   }
-  rememberTree(tree, graphics);
-  openedWindow(WindowName.TREE_3D);
-  viewer.classList.toggle('daytime', skyAt(new Date()) === skies.day);
+  rememberTree({ graphics, rootId, tree });
+  hideFilteredPeople();
+  treeViewer().classList.toggle('daytime', skyAt(new Date()) === skies.day);
   elementOf('tree-3d-caption', HTMLElement).hidden = true;
   hideHint();
-  viewer.focus({ preventScroll: true });
-  const isRequested = tree.people.some((person) => person.id === id);
+  const chosenId = tree.people.find(({ id }) => id === focusedId)?.id ?? null;
+  viewState.focusedId = chosenId;
   if (isMotionReduced()) {
-    showStill(tree, isRequested ? id : null);
-    return;
-  }
-  viewer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' });
-  if (isRequested) {
-    showGrown(tree, id);
-  } else {
+    showStill(tree, chosenId);
+  } else if (chosenId == null) {
     showGrowing(tree);
+  } else {
+    showGrown(tree, chosenId);
   }
 }
 
-function releaseTree(): void {
-  const viewer = treeViewer();
+function hideFilteredPeople(): void {
   const opened = currentTree();
-  opening.closing = null;
-  clearTimeout(opening.hintTimer);
   if (opened != null) {
-    cancelAnimationFrame(opened.request);
-    releaseGraphics(opened.graphics);
+    const { people } = opened.tree;
+    opened.hiddenIds = new Set(people.flatMap(({ id }) => (isInFilters(id) ? [] : [id])));
   }
+}
+
+function openTree3D(id: string): void {
+  if (!isTree3DView()) {
+    viewState.selectedId = id;
+    pageAction('switchView')(ViewId.TREE_3D, true);
+  }
+  pageAction('openPerson')(id);
+}
+
+function releaseTree(): void {
+  const opened = currentTree();
+  clearTimeout(growing.hintTimer);
+  if (opened == null) {
+    return;
+  }
+  cancelAnimationFrame(opened.request);
+  releaseGraphics(opened.graphics);
   forgetTree();
-  viewer.hidden = true;
-  const canvas = viewer.querySelector('.tree-scene');
+  const canvas = treeViewer().querySelector('.tree-scene');
   canvas?.replaceWith(canvas.cloneNode());
+}
+
+function renderTree3D(): void {
+  if (!isTree3DView()) {
+    return;
+  }
+  const opened = currentTree();
+  if (opened?.rootId !== viewState.rootId) {
+    growTree();
+    return;
+  }
+  hideFilteredPeople();
+  if ((opened.chosen?.id ?? null) !== viewState.focusedId) {
+    chooseInTree(viewState.focusedId);
+  }
+  if (isMotionReduced()) {
+    drawTree();
+  } else {
+    startFrames();
+  }
 }
 
 function showGrowing(tree: Tree3D): void {
   flyTo({ ...wholeView(tree, treeScreen()), turn: 0 }, tree.growthEnd + 0.6);
-  clearTimeout(opening.hintTimer);
-  opening.hintTimer = Number(
+  growing.hintTimer = Number(
     setTimeout(showHint, (tree.growthEnd - HINT_LEAD_IN_SECONDS) * SECOND_IN_MILLISECONDS),
   );
   startFrames();
 }
 
-function showGrown(tree: Tree3D, id: string | null): void {
+function showGrown(tree: Tree3D, id: string): void {
   const opened = currentTree();
   if (opened != null) {
     opened.growth = tree.growthEnd;
@@ -152,6 +145,21 @@ function showGrown(tree: Tree3D, id: string | null): void {
 
 function showHint(): void {
   elementOf('tree-3d-hint', HTMLElement).classList.add('visible');
+}
+
+function showInTree3D(id: string): void {
+  const opened = currentTree();
+  if (opened?.tree.people.some((person) => person.id === id) !== true) {
+    pageAction('selectPerson')(id);
+    return;
+  }
+  clearTimeout(growing.hintTimer);
+  opened.growth = Math.max(opened.growth, opened.tree.growthEnd);
+  if (viewState.selectedId != null) {
+    viewState.selectedId = null;
+    pageAction('renderPanel')();
+  }
+  chooseInTree(id);
 }
 
 function showStill(tree: Tree3D, id: string | null): void {
@@ -171,8 +179,7 @@ function showStill(tree: Tree3D, id: string | null): void {
 function startFrames(): void {
   const opened = currentTree();
   if (opened != null) {
+    cancelAnimationFrame(opened.request);
     opened.request = requestAnimationFrame(runTree);
   }
 }
-
-type Opening = { closing: Animation | null; focusBefore: Element | null; hintTimer: number };

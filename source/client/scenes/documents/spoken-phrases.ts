@@ -13,9 +13,12 @@ export function sentencesOf(text: string): ReadonlyArray<string> {
   return [...sentences.segment(text)].map(({ segment }) => segment);
 }
 
-export function transcribedPhrases({ passages }: FamilyDocument): ReadonlyArray<LinePhrase> {
+export function transcribedPhrases(
+  { passages }: FamilyDocument,
+  startLine = 0,
+): ReadonlyArray<LinePhrase> {
   const phrases: LinePhrase[] = [];
-  const everyLine = passages.flatMap(({ lines }) => lines);
+  const everyLine = passages.flatMap(({ lines }) => lines).slice(startLine);
   let lineCount = 0;
   let text = '';
   for (const [index, line] of everyLine.entries()) {
@@ -23,7 +26,11 @@ export function transcribedPhrases({ passages }: FamilyDocument): ReadonlyArray<
     text += spokenLine(line, everyLine[index + 1]);
     const isLast = index === everyLine.length - 1;
     if (isLast || isPhraseEnd(line) || lineCount === LONGEST_PHRASE_IN_LINES) {
-      phrases.push({ firstLine: index + 1 - lineCount, lineCount, text: cleanPhrase(text) });
+      phrases.push({
+        firstLine: startLine + index + 1 - lineCount,
+        lineCount,
+        text: cleanPhrase(text),
+      });
       lineCount = 0;
       text = '';
     }

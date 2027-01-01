@@ -21,8 +21,7 @@
   }
 }
 
-.person-option small,
-.select-option small {
+.person-option-role {
   color: var(--text-soft);
   display: block;
   font-size: var(--font-size-12-5);

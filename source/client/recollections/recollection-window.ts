@@ -1,6 +1,7 @@
 import '#source/client/styles/recollections.css';
 import type { Recollection } from '#source/client/recollections/recollections';
 import type { Replies } from '#source/client/recollections/replies-client';
+import { currentPermissions } from '#source/client/access/access-role';
 import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { isViewerLinked } from '#source/client/app/start-person';
@@ -57,7 +58,8 @@ export function startRecollections(): void {
 }
 
 function answererId(): string | null {
-  return isViewerLinked() && !isGuest() ? currentViewerId() : null;
+  const { canSend } = currentPermissions();
+  return canSend && isViewerLinked() && !isGuest() ? currentViewerId() : null;
 }
 
 async function answer(answers: ReadonlyArray<string>): Promise<void> {

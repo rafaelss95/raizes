@@ -28,8 +28,8 @@ export class FakeSpeech {
     this.#listeners.set(type, listener);
   }
 
-  fireLast(type: string): void {
-    this.spoken.at(-1)?.fire(type);
+  fireLast(type: string, details: object = {}): void {
+    this.spoken.at(-1)?.fire(type, details);
   }
 
   getVoices(): ReadonlyArray<object> {

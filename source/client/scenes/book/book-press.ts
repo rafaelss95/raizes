@@ -1,5 +1,5 @@
 import type { Point } from '#source/client/motion/curves';
-import type { BookFont } from '#source/client/scenes/book/book-types';
+import type { BookFont, PageSize } from '#source/client/scenes/book/book-types';
 
 type BookMetrics = {
   printable: (text: string, font: BookFont) => string;
@@ -10,6 +10,7 @@ export type BookPress = {
   addPage: (background: string) => BookSurface;
   finish: (title: string, origins: ReadonlyArray<string>) => Promise<Uint8Array>;
   metrics: BookMetrics;
+  paper: PageSize;
 };
 
 export type BookSurface = {

@@ -10,7 +10,6 @@ import type {
 } from '#source/client/scenes/book/book-press';
 import type { TypeMetrics } from '#source/client/scenes/book/type-metrics';
 import { jpegOf, loadedSource, photoJpeg } from '#source/client/scenes/book/book-pictures';
-import { pageSize } from '#source/client/scenes/book/book-types';
 
 const CHANNEL_PATTERN = /([\da-f])([\da-f])/gu;
 const HEXADECIMAL_DIGITS = '0123456789abcdef';
@@ -31,7 +30,7 @@ export class PdfSurface implements BookSurface {
     this.#page.drawEllipse({
       x,
       xScale: radius,
-      y: pageSize.height - y,
+      y: this.#page.getHeight() - y,
       yScale: radius,
       ...shapeOptions(look),
     });
@@ -40,14 +39,14 @@ export class PdfSurface implements BookSurface {
   line(start: Point, end: Point, color: string): void {
     this.#page.drawLine({
       color: colorOf(color),
-      end: { x: end.x, y: pageSize.height - end.y },
-      start: { x: start.x, y: pageSize.height - start.y },
+      end: { x: end.x, y: this.#page.getHeight() - end.y },
+      start: { x: start.x, y: this.#page.getHeight() - start.y },
       thickness: 0.6,
     });
   }
 
   path(data: string, look: ShapeLook): void {
-    this.#page.drawSvgPath(data, { x: 0, y: pageSize.height, ...shapeOptions(look) });
+    this.#page.drawSvgPath(data, { x: 0, y: this.#page.getHeight(), ...shapeOptions(look) });
   }
 
   async photo(file: string, area: ImageArea, writeMissing: () => void): Promise<boolean> {
@@ -71,7 +70,7 @@ export class PdfSurface implements BookSurface {
       height,
       width,
       x,
-      y: pageSize.height - y - height,
+      y: this.#page.getHeight() - y - height,
       ...shapeOptions(look),
     });
   }
@@ -83,7 +82,7 @@ export class PdfSurface implements BookSurface {
       rotate: degrees((-angle * 180) / Math.PI),
       size,
       x,
-      y: pageSize.height - y,
+      y: this.#page.getHeight() - y,
     });
   }
 
@@ -96,7 +95,7 @@ export class PdfSurface implements BookSurface {
       height,
       width,
       x: area.x + (area.width - width) / 2,
-      y: pageSize.height - area.y - height,
+      y: this.#page.getHeight() - area.y - height,
     });
   }
 }

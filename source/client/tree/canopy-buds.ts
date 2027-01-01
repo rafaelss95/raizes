@@ -5,9 +5,9 @@ import { personOf } from '#source/client/family/family-store';
 import {
   ancestorDepths,
   childIds,
+  coupleIds,
   isFemale,
   parentIds,
-  partnerIds,
 } from '#source/client/family/relatives';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { siblingsBeside } from '#source/client/tree/ancestor-hosts';
@@ -130,7 +130,7 @@ function parentsLabel(id: string, parents: ReadonlyArray<string>): string {
 function relativesBelow(ids: ReadonlyArray<string>): ReadonlySet<string> {
   const reached = new Set(ids);
   for (const id of reached) {
-    for (const relative of [childIds(id), partnerIds(id)].flat()) {
+    for (const relative of [childIds(id), coupleIds(id)].flat()) {
       reached.add(relative);
     }
   }

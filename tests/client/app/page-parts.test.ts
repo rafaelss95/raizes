@@ -14,9 +14,10 @@ beforeEach(() => {
 
 test.each([
   { actions: [], search: '' },
-  { actions: ['openPeople'], search: '?people=lago' },
+  { actions: ['openPeople', 'returnToPeople'], search: '?people=lago' },
   { actions: ['openQuestions'], search: '?mysteries' },
   { actions: ['renderMap', 'showRoute', 'openDates'], search: '?view=map&dates' },
+  { actions: ['openTree3D', 'renderTree3D', 'showInTree3D'], search: '?tree-3d=aunt' },
 ])('knows what the first screen of "$search" needs', ({ actions, search }) => {
   expect(actionsOf(firstScreenParts(search))).toStrictEqual(actions);
 });

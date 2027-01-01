@@ -1,9 +1,16 @@
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { closestElement } from '#source/client/controls/elements';
 import { closeSheet, showSheet, startSheet } from '#source/client/dialogs/sheet';
+import {
+  discoveriesHtml,
+  discoveryTopicsHtml,
+  shownTab,
+} from '#source/client/discoveries/discoveries-markup';
 import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
-import { storyHtml, storyTabsHtml } from '#source/client/stories/stories-markup';
+import { branchesHtml, storiesTabsHtml, storyHtml } from '#source/client/stories/stories-markup';
+import { discoveriesValue, StoriesTab, storiesPlace } from '#source/client/stories/stories-tabs';
 
 const sheet = { element: 'stories-modal', name: WindowName.STORIES };
 
@@ -18,29 +25,53 @@ export function startStories(): void {
 }
 
 function onClick(event: Event): void {
-  const { target } = event;
-  const pressed =
-    target instanceof Element
-      ? target.closest<HTMLElement>('[data-go-to-person], [data-story]')
-      : null;
-  const { goToPerson, story } = pressed?.dataset ?? {};
+  const pressed = closestElement(event, '[data-document], [data-go-to-person], [data-stories]');
+  const { document: documentId, goToPerson, stories } = pressed?.dataset ?? {};
   if (goToPerson != null) {
     event.preventDefault();
     closeStories();
     pageAction('openPerson')(goToPerson);
-  } else if (story != null) {
-    openStories(story);
-    tabsElement().querySelector<HTMLElement>(`[data-story="${story}"]`)?.focus();
+  } else if (documentId != null) {
+    pageAction('openDocument')(documentId);
+  } else if (stories != null) {
+    openStories(stories);
+    tabsElement().querySelector<HTMLElement>(`[data-stories="${stories}"]`)?.focus();
   }
 }
 
 function openStories(wanted = ''): void {
+  const { subject, tab } = storiesPlace(wanted);
+  switch (tab) {
+    case StoriesTab.BRANCHES:
+      showBranch(subject);
+      break;
+    case StoriesTab.DISCOVERIES:
+      showDiscoveries(subject);
+      break;
+  }
+}
+
+function showBranch(wanted: string): void {
   const { branches } = family();
   const chosen = branches.find(({ id }) => id === wanted) ?? branches.at(0);
   const branchId = chosen?.id ?? '';
   showSheet(sheet, wanted);
-  tabsElement().innerHTML = storyTabsHtml(branchId);
-  elementOf('stories-body', HTMLElement).innerHTML = storyHtml(branchId);
+  showContent(storiesTabsHtml(StoriesTab.BRANCHES) + branchesHtml(branchId), storyHtml(branchId));
+}
+
+function showContent(tabs: string, body: string): void {
+  tabsElement().innerHTML = tabs;
+  elementOf('stories-body', HTMLElement).innerHTML = body;
+}
+
+function showDiscoveries(wanted: string): void {
+  const chosen = shownTab(wanted);
+  const chosenName: string = chosen;
+  showSheet(sheet, discoveriesValue(chosenName === wanted ? wanted : ''));
+  showContent(
+    storiesTabsHtml(StoriesTab.DISCOVERIES) + discoveryTopicsHtml(chosen),
+    discoveriesHtml(chosen),
+  );
 }
 
 function tabsElement(): HTMLElement {

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
-import { AccessKind } from '#source/infrastructure/access-kind';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { valueAt } from '#source/infrastructure/json-values';
 import { RECOLLECTIONS_PATH } from '#source/infrastructure/wire-format';
@@ -22,9 +22,9 @@ async function closedFor(store: MemoryStore, email = RELATIVE_EMAIL): Promise<un
   return valueAt(body, 'closedIds');
 }
 
-function storeForTwo(kind = 'family'): MemoryStore {
+function storeForTwo(profile: AccessProfile = AccessProfile.FAMILY): MemoryStore {
   const store = memoryStore();
-  store.entries.set(`acesso:${OTHER_EMAIL}`, { text: JSON.stringify({ kind }) });
+  store.entries.set(`acesso:${OTHER_EMAIL}`, { text: JSON.stringify({ profile }) });
   return store;
 }
 
@@ -69,7 +69,7 @@ test.each([{ id: 'no id', reply: 'unknown' }, { id: ID, reply: 'answered' }, { i
 );
 
 test('asks nothing of a guest', async () => {
-  const store = storeForTwo(AccessKind.GUEST);
+  const store = storeForTwo(AccessProfile.GUEST);
   const { response } = await callWorker(store, 'GET', RECOLLECTIONS_PATH, { email: OTHER_EMAIL });
   expect(response.status).toBe(HttpStatus.FORBIDDEN);
 });

@@ -1,6 +1,12 @@
 .tree-3d {
   background-color: var(--night);
-  z-index: var(--layer-tree-3d);
+  border-radius: var(--radius-12);
+  color: var(--cream);
+  font-family: var(--font-serif);
+  height: var(--stage-height);
+  min-height: 26rem;
+  overflow: hidden;
+  position: relative;
 }
 
 .tree-3d .scene-button:focus-visible {
@@ -40,7 +46,7 @@
   background-color: var(--dusk-panel-82);
   border: 0.0625rem solid var(--cream-20);
   border-radius: var(--radius-18);
-  bottom: calc(1rem + env(safe-area-inset-bottom));
+  bottom: 0.75rem;
   left: 50%;
   max-width: 26.25rem;
   padding: var(--space-14) var(--space-16) var(--space-16);
@@ -58,13 +64,8 @@
   display: none;
 }
 
-.tree-3d-close,
-.tree-3d-title {
-  z-index: var(--layer-tree-3d-close);
-}
-
 .tree-3d-hint {
-  bottom: calc(1.625rem + env(safe-area-inset-bottom));
+  bottom: 1.25rem;
   font-size: var(--font-size-17);
   left: 1.25rem;
   line-height: var(--line-height-1-35);
@@ -100,52 +101,21 @@
   padding: var(--space-3) 0 var(--space-12);
 }
 
-.tree-3d-title {
-  font-size: var(--font-size-21);
-  font-weight: 600;
-  left: calc(1.125rem + env(safe-area-inset-left));
-  line-height: var(--line-height-44-pixels);
-  pointer-events: none;
-  position: absolute;
-  top: calc(0.75rem + env(safe-area-inset-top));
-}
-
-.tree-3d.daytime .tree-3d-hint,
-.tree-3d.daytime .tree-3d-title {
+.tree-3d.daytime .tree-3d-hint {
   color: var(--moss);
   text-shadow: 0 0.0625rem 0.625rem var(--daylight-80);
 }
 
-.tree-3d.daytime::after {
-  background-image: linear-gradient(var(--mist-82), transparent);
-}
-
-.tree-3d::after {
-  content: '';
-  height: calc(5.25rem + env(safe-area-inset-top));
-  left: 0;
-  pointer-events: none;
-  position: absolute;
-  right: 0;
-  top: 0;
+.tree-3d:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.125rem;
 }
 
 .tree-3d:not(.daytime) .tree-3d-hint {
   text-shadow: 0 0.0625rem 0.625rem var(--dusk-shadow-70);
 }
 
-.tree-3d:not(.daytime) .tree-3d-title {
-  text-shadow: 0 0.0625rem 0.625rem var(--dusk-shadow-55);
-}
-
-.tree-3d:not(.daytime)::after {
-  background-image: linear-gradient(var(--dusk-62), transparent);
-}
-
 .tree-3d[hidden] {
   display: none;
 }
 
-html:has(.tree-3d:not([hidden])) {
-  overflow: hidden;
-}

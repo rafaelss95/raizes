@@ -1,0 +1,166 @@
+import type { BookChoice, PickedPart } from '#source/client/scenes/book/book-types';
+import { StorageKey, storeText, storedText } from '#source/client/app/browser-storage';
+import { viewState } from '#source/client/app/view-state';
+import {
+  bookItems,
+  ItemShortcut,
+  shortcutIds,
+  shortcutsOf,
+} from '#source/client/scenes/book/book-items';
+import { bookOrder, BookPart, isPicked, pickedParts } from '#source/client/scenes/book/book-types';
+import { parsedJson, valueAt } from '#source/infrastructure/json-values';
+
+export enum ChosenShare {
+  ALL = 'all',
+  NONE = 'none',
+  SOME = 'some',
+}
+
+export const fixedParts: ReadonlySet<BookPart> = new Set([BookPart.TREE]);
+const LEFT_OUT_FIELD = 'leftOut';
+const choices = new Map<PickedPart, ItemChoice>();
+const leftOutParts = new Set<BookPart>();
+
+export function bookChoice(): BookChoice {
+  return {
+    documentIds: chosenIds(BookPart.DOCUMENTS),
+    parts: chosenParts(),
+    personIds: chosenIds(BookPart.PEOPLE),
+  };
+}
+
+export function choiceKey({ documentIds, parts, personIds }: BookChoice): string {
+  return JSON.stringify([[...parts], [...documentIds], [...personIds]]);
+}
+
+export function chooseEverything(): void {
+  choices.clear();
+  leftOutParts.clear();
+  store();
+}
+
+export function chooseItems(part: PickedPart, ids: ReadonlySet<string>): void {
+  if (ids.size === 0) {
+    leftOutParts.add(part);
+  } else {
+    leftOutParts.delete(part);
+    choices.set(part, itemChoice(part, ids));
+  }
+  store();
+}
+
+export function choosePart(part: BookPart, isInside: boolean): void {
+  if (isInside) {
+    leftOutParts.delete(part);
+    if (isPicked(part) && keptIds(part).size === 0) {
+      choices.delete(part);
+    }
+  } else {
+    leftOutParts.add(part);
+  }
+  store();
+}
+
+export function chosenIds(part: PickedPart): ReadonlySet<string> {
+  return leftOutParts.has(part) ? new Set() : keptIds(part);
+}
+
+export function chosenParts(): ReadonlySet<BookPart> {
+  return new Set(bookOrder.filter((part) => shareOf(part) !== ChosenShare.NONE));
+}
+
+export function chosenShortcut(part: PickedPart): ItemShortcut | null {
+  const ids = chosenIds(part);
+  return (
+    shortcutsOf[part].find((shortcut) =>
+      isSameSet(ids, shortcutIds(part, shortcut, viewState.rootId)),
+    ) ?? null
+  );
+}
+
+export function isEverythingChosen(): boolean {
+  return bookOrder.every((part) => shareOf(part) === ChosenShare.ALL);
+}
+
+export function keptIds(part: PickedPart): ReadonlySet<string> {
+  const { rootId } = viewState;
+  const choice = choices.get(part) ?? { shortcut: ItemShortcut.ALL };
+  if ('shortcut' in choice) {
+    return shortcutIds(part, choice.shortcut, rootId);
+  }
+  const ids = bookItems(part, rootId).map(({ id }) => id);
+  return new Set(ids.filter((id) => !choice.leftOut.has(id)));
+}
+
+export function restoreSelection(): void {
+  choices.clear();
+  leftOutParts.clear();
+  const stored = parsedJson(storedText(StorageKey.BOOK));
+  const wanted = new Set(textsOf(valueAt(stored, LEFT_OUT_FIELD)));
+  for (const part of bookOrder.filter((each) => wanted.has(each) && !fixedParts.has(each))) {
+    leftOutParts.add(part);
+  }
+  for (const part of pickedParts) {
+    const value = valueAt(stored, part);
+    const shortcut = shortcutsOf[part].find((each) => each === value);
+    if (shortcut != null) {
+      choices.set(part, { shortcut });
+    } else if (Array.isArray(value)) {
+      choices.set(part, { leftOut: new Set(textsOf(value)) });
+    }
+  }
+}
+
+export function shareOf(part: BookPart): ChosenShare {
+  if (leftOutParts.has(part)) {
+    return ChosenShare.NONE;
+  }
+  if (!isPicked(part)) {
+    return ChosenShare.ALL;
+  }
+  const { length } = bookItems(part, viewState.rootId);
+  const { size } = keptIds(part);
+  if (size === length) {
+    return ChosenShare.ALL;
+  }
+  return size === 0 ? ChosenShare.NONE : ChosenShare.SOME;
+}
+
+function isSameSet(one: ReadonlySet<string>, other: ReadonlySet<string>): boolean {
+  return one.size === other.size && [...one].every((id) => other.has(id));
+}
+
+function itemChoice(part: PickedPart, ids: ReadonlySet<string>): ItemChoice {
+  const { rootId } = viewState;
+  const shortcut = shortcutsOf[part].find((each) =>
+    isSameSet(ids, shortcutIds(part, each, rootId)),
+  );
+  if (shortcut != null) {
+    return { shortcut };
+  }
+  const items = bookItems(part, rootId);
+  return { leftOut: new Set(items.flatMap(({ id }) => (ids.has(id) ? [] : [id]))) };
+}
+
+function store(): void {
+  if (isEverythingChosen()) {
+    storeText(StorageKey.BOOK, null);
+    return;
+  }
+  const picked = [...choices].map(([part, choice]) => [
+    part,
+    'shortcut' in choice ? choice.shortcut : [...choice.leftOut],
+  ]);
+  const stored: unknown = Object.fromEntries([[LEFT_OUT_FIELD, [...leftOutParts]], ...picked]);
+  storeText(StorageKey.BOOK, JSON.stringify(stored));
+}
+
+function textsOf(value: unknown): ReadonlyArray<string> {
+  return Array.isArray(value) ? value.filter((each) => typeof each === 'string') : [];
+}
+
+type ItemChoice = ItemsLeftOut | ShortcutChoice;
+
+type ItemsLeftOut = { leftOut: ReadonlySet<string> };
+
+type ShortcutChoice = { shortcut: ItemShortcut };

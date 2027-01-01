@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { openStartPicker } from '#source/client/dialogs/start-picker';
 import { startPickerCopy, viewerText } from '#source/client/texts/dialogs-texts';
 import {
   controlLike,
@@ -20,7 +20,7 @@ function listedPeople(): ReadonlyArray<string> {
 
 test('asks a new visitor who they are', () => {
   const { setRootPerson, showOpening } = startSampleControls({ hostname: 'example.com' });
-  openStartPicker();
+  pageAction('openStartPicker')();
   expect(controlOf('start-modal').hidden).toBe(false);
   expect(controlOf('start-text').textContent).toBe(startPickerCopy.whoAreYou);
   expect(listedPeople().some((text) => text.includes('Gil Lago'))).toBe(false);
@@ -34,7 +34,7 @@ test('asks a new visitor who they are', () => {
 test('lets a known visitor see the tree from anyone', () => {
   const { setRootPerson } = startSampleControls();
   viewState.selectedId = 'aunt';
-  openStartPicker();
+  pageAction('openStartPicker')();
   expect(controlOf('start-text').textContent).toBe(startPickerCopy.changePerson);
   expect(controlsLike({ attributes: { 'aria-current': 'true' } })).toHaveLength(1);
   controlOf('start-search').value = 'gil';
@@ -48,7 +48,7 @@ test('lets a known visitor see the tree from anyone', () => {
 
 test('lets the visitor correct who they are', () => {
   startSampleControls({ stored: { [StorageKey.AUTHOR]: 'Iris Campo' } });
-  openStartPicker();
+  pageAction('openStartPicker')();
   expect(controlOf('start-viewer-text').textContent).toBe(viewerText('Ana Clara do Bosque Lago'));
   controlOf('start-correction').click();
   expect(controlOf('start-text').textContent).toBe(startPickerCopy.whoAreYou);
@@ -63,14 +63,14 @@ test('lets the visitor correct who they are', () => {
 
 test('leaves the correction of a linked person to who manages the access', () => {
   startSampleControls({ linkedPersonId: 'aunt' });
-  openStartPicker();
+  pageAction('openStartPicker')();
   expect(controlOf('start-viewer-text').textContent).toBe(viewerText('Eva do Bosque'));
   expect(controlOf('start-correction').hidden).toBe(true);
 });
 
 test('says when nobody has the name', () => {
   startSampleControls();
-  openStartPicker();
+  pageAction('openStartPicker')();
   controlOf('start-search').value = 'nobody';
   controlOf('start-search').fire('input');
   expect(controlOf('start-list').textContent).toBe(startPickerCopy.nobodyFound);
@@ -79,16 +79,16 @@ test('says when nobody has the name', () => {
 test('closes without a choice and shows the hint', () => {
   startSampleControls();
   const dialog = controlOf('start-modal');
-  openStartPicker();
+  pageAction('openStartPicker')();
   controlOf('start-search').click();
   expect(dialog.hidden).toBe(false);
   dialog.click();
   expect(dialog.hidden).toBe(true);
   expect(controlOf('hint').classList.contains('visible')).toBe(true);
-  openStartPicker();
+  pageAction('openStartPicker')();
   controlOf('start-dismiss').click();
   expect(dialog.hidden).toBe(true);
-  openStartPicker();
+  pageAction('openStartPicker')();
   pressPageKey('Escape');
   expect(dialog.hidden).toBe(true);
 });
@@ -97,7 +97,7 @@ test('moves the focus into the dialog and gives it back', () => {
   startSampleControls();
   const opener = controlOf('filters-button');
   opener.focus();
-  openStartPicker();
+  pageAction('openStartPicker')();
   expect(FakeElement.focused).toBe(controlOf('start-modal'));
   controlOf('start-dismiss').click();
   expect(FakeElement.focused).toBe(opener);

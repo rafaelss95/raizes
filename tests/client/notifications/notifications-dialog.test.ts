@@ -76,7 +76,7 @@ function familyWith(news: ReadonlyArray<FamilyUpdate>): Family {
 }
 
 function open(): void {
-  controlOf('notifications-button').click();
+  pageAction('toggleNotifications')();
 }
 
 function serveSlowly(): SlowServer {

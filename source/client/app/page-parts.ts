@@ -1,7 +1,8 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
-import { isMapAddress } from '#source/client/app/page-address';
+import { viewInAddress } from '#source/client/app/page-address';
+import { ViewId } from '#source/client/app/view-state';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const contextMenu: LazyPart = {
@@ -28,6 +29,15 @@ const map: LazyPart = {
   },
   windowName: null,
 };
+const notifications: LazyPart = {
+  actions: ['seeNews', 'showNews', 'toggleNotifications'],
+  load: async (): Promise<StartPart> => {
+    const { startNotifications } =
+      await import('#source/client/notifications/notifications-dialog');
+    return startNotifications;
+  },
+  windowName: WindowName.NOTIFICATIONS,
+};
 const searchDocuments: LazyPart = {
   actions: ['showFoundDocuments'],
   load: async (): Promise<StartPart> => {
@@ -44,6 +54,18 @@ const todayDates: LazyPart = {
   },
   windowName: null,
 };
+const tree3D: LazyPart = {
+  actions: ['openTree3D', 'renderTree3D', 'showInTree3D'],
+  load: async (): Promise<StartPart> => {
+    const { startTree3D } = await import('#source/client/scenes/tree-3d/tree-3d');
+    return startTree3D;
+  },
+  windowName: null,
+};
+const viewParts = new Map<ViewId, LazyPart>([
+  [ViewId.MAP, map],
+  [ViewId.TREE_3D, tree3D],
+]);
 const windowParts = [
   {
     actions: ['openTour'],
@@ -54,7 +76,7 @@ const windowParts = [
     windowName: WindowName.TOUR,
   },
   {
-    actions: ['openPeople'],
+    actions: ['openPeople', 'returnToPeople'],
     load: async (): Promise<StartPart> => {
       const { startPeople } = await import('#source/client/people/people-dialog');
       return startPeople;
@@ -94,6 +116,14 @@ const windowParts = [
     windowName: WindowName.DOSSIER,
   },
   {
+    actions: ['openReport'],
+    load: async (): Promise<StartPart> => {
+      const { startReports } = await import('#source/client/scenes/family-reports/report-window');
+      return startReports;
+    },
+    windowName: WindowName.REPORT,
+  },
+  {
     actions: ['openCorrection'],
     load: async (): Promise<StartPart> => {
       const { startCorrection } = await import('#source/client/corrections/correction');
@@ -126,12 +156,12 @@ const windowParts = [
     windowName: WindowName.STORIES,
   },
   {
-    actions: ['openDiscoveries'],
+    actions: ['openProgress'],
     load: async (): Promise<StartPart> => {
-      const { startDiscoveries } = await import('#source/client/discoveries/discoveries-dialog');
-      return startDiscoveries;
+      const { startProgress } = await import('#source/client/progress/progress-window');
+      return startProgress;
     },
-    windowName: WindowName.DISCOVERIES,
+    windowName: WindowName.PROGRESS,
   },
   {
     actions: ['openQuestions'],
@@ -157,14 +187,6 @@ const windowParts = [
       return startTimeline;
     },
     windowName: WindowName.TIMELINE,
-  },
-  {
-    actions: ['openTree3D'],
-    load: async (): Promise<StartPart> => {
-      const { startTree3D } = await import('#source/client/scenes/tree-3d/tree-3d');
-      return startTree3D;
-    },
-    windowName: WindowName.TREE_3D,
   },
   {
     actions: ['openJourney'],
@@ -199,7 +221,7 @@ const windowParts = [
     windowName: WindowName.SUGGESTIONS,
   },
   {
-    actions: ['openEdit'],
+    actions: ['openEdit', 'openRelative'],
     load: async (): Promise<StartPart> => {
       const { startEdit } = await import('#source/client/tree-changes/edit-dialog');
       return startEdit;
@@ -287,6 +309,30 @@ const windowParts = [
     windowName: WindowName.BACKUPS,
   },
   {
+    actions: ['openStartPicker'],
+    load: async (): Promise<StartPart> => {
+      const { startStartPicker } = await import('#source/client/dialogs/start-picker');
+      return startStartPicker;
+    },
+    windowName: WindowName.VIEW_AS,
+  },
+  {
+    actions: ['openSuggestion'],
+    load: async (): Promise<StartPart> => {
+      const { startSuggestionForm } = await import('#source/client/forms/suggestion-form');
+      return startSuggestionForm;
+    },
+    windowName: WindowName.SUGGESTION,
+  },
+  {
+    actions: ['openHypothesisReview'],
+    load: async (): Promise<StartPart> => {
+      const { startHypothesisForm } = await import('#source/client/forms/hypothesis-form');
+      return startHypothesisForm;
+    },
+    windowName: WindowName.HYPOTHESIS,
+  },
+  {
     actions: ['openFailures'],
     load: async (): Promise<StartPart> => {
       const { startFailures } = await import('#source/client/site-failures/failures-dialog');
@@ -296,11 +342,13 @@ const windowParts = [
   },
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
+  notifications,
   disagreements,
   searchDocuments,
   contextMenu,
   map,
   todayDates,
+  tree3D,
   ...windowParts,
 ] as const;
 
@@ -310,7 +358,8 @@ export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
     names.add(WindowName.OPENING).add(WindowName.EXPORT);
   }
   const windows = windowParts.filter(({ windowName }) => names.has(windowName));
-  return isMapAddress(search) ? [map, ...windows] : windows;
+  const view = viewParts.get(viewInAddress(search));
+  return view == null ? windows : [view, ...windows];
 }
 
 export function guestParts(): ReadonlyArray<LazyPart> {

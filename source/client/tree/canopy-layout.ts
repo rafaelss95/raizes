@@ -9,13 +9,8 @@ import type {
   Vacancy,
 } from '#source/client/tree/canopy-types';
 import { viewState } from '#source/client/app/view-state';
-import {
-  areCompanions,
-  childIds,
-  parentIds,
-  partnerIds,
-  siblingsWithoutParents,
-} from '#source/client/family/relatives';
+import { coupleIds, parentIds, siblingsWithoutParents } from '#source/client/family/relatives';
+import { unionKind } from '#source/client/family/union-kind';
 import { ancestorHosts } from '#source/client/tree/ancestor-hosts';
 import { relativesBlock } from '#source/client/tree/canopy-ancestors';
 import { canopyBuds } from '#source/client/tree/canopy-buds';
@@ -100,10 +95,6 @@ function hasFoliage(
   return !isBelow && !(role === PersonRole.PARTNER && isBesideRoot);
 }
 
-function otherParents(id: string): ReadonlyArray<string> {
-  return childIds(id).flatMap((child) => parentIds(child).filter((parent) => parent !== id));
-}
-
 function setSides(
   scope: PlacedScope,
   placedPeople: ReadonlyArray<PlacedPerson>,
@@ -156,11 +147,10 @@ function unionsOf(
   placedById: ReadonlyMap<string, PlacedPerson>,
 ): ReadonlyArray<Union> {
   return placedPeople.flatMap(({ id }) =>
-    [...new Set([partnerIds(id), otherParents(id)].flat())].flatMap((partner) => {
+    coupleIds(id).flatMap((partner) => {
       const [firstId] = [id, partner].toSorted();
-      const isPartnership = areCompanions(id, partner);
       return placedById.has(partner) && firstId === id
-        ? [{ firstId: id, isPartnership, secondId: partner }]
+        ? [{ firstId: id, kind: unionKind(id, partner), secondId: partner }]
         : [];
     }),
   );

@@ -1,7 +1,7 @@
 import { updateAddress } from '#source/client/app/address';
 import { pageAction } from '#source/client/app/page-actions';
 import { MapEra, Reach, viewState } from '#source/client/app/view-state';
-import { everyLevel } from '#source/client/controls/confirmation-filter';
+import { usualLevels } from '#source/client/controls/confirmation-filter';
 import { releaseView } from '#source/client/controls/drawer-space';
 import { updateFiltersBadge } from '#source/client/controls/filters-badge';
 import { syncLegendButtons } from '#source/client/controls/legend-filters';
@@ -27,7 +27,7 @@ export function resetFilters(): void {
   changeFilter(() => {
     pageAction('clearFanFamily')();
     viewState.branches = allBranchIds();
-    viewState.confirmations = everyLevel;
+    viewState.confirmations = usualLevels;
     viewState.legendFilter = null;
     viewState.mapEra = MapEra.ALL;
     viewState.reach = Reach.DIRECT;

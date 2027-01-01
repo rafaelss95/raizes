@@ -179,6 +179,40 @@
       </button>
     </div>
     <div class="people-tools">
+      <button class="window-opener" data-element="kinship-opener" type="button">
+        <span aria-hidden="true" class="window-opener-icon"
+          ><svg
+            aria-hidden="true"
+            fill="none"
+            height="22"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.8"
+            viewBox="0 0 24 24"
+            width="22"
+          >
+            <path d="M16 20.500v-1.500a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1.500" />
+            <circle cx="9" cy="7.500" r="3.800" />
+            <path
+              d="M22 20.500v-1.500a4 4 0 0 0-3-3.870M16 3.830a3.800 3.800 0 0 1 0 7.350"
+            /></svg></span
+        ><span class="window-opener-text">{page.kinshipOpener}</span
+        ><svg
+          aria-hidden="true"
+          class="window-opener-arrow"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
       <input
         aria-labelledby="people-search-label"
         autocomplete="off"
@@ -190,8 +224,14 @@
       <span hidden id="people-search-label">{page.peopleSearch}</span>
       <div class="people-filters" data-element="people-filters"></div>
       <div class="people-count">
-        <p aria-live="polite" data-element="people-count"></p>
-        <button data-clear-filters data-element="people-clear" hidden type="button">
+        <p aria-live="polite" class="people-total" data-element="people-count"></p>
+        <button
+          class="people-clear"
+          data-clear-filters
+          data-element="people-clear"
+          hidden
+          type="button"
+        >
           {page.mapClear}
         </button>
       </div>
@@ -491,6 +531,40 @@
         </svg>
       </button>
     </div>
+    <div class="dates-tools">
+      <button class="window-opener" data-element="timeline-opener" type="button">
+        <span aria-hidden="true" class="window-opener-icon"
+          ><svg
+            aria-hidden="true"
+            fill="none"
+            height="22"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.8"
+            viewBox="0 0 24 24"
+            width="22"
+          >
+            <path
+              d="M7 3.500h10M7 20.500h10M8 3.500c0 4.800 8 4.600 8 8.500s-8 3.700-8 8.500M16 3.500c0 4.800-8 4.600-8 8.500s8 3.700 8 8.500"
+            /></svg></span
+        ><span class="window-opener-text">{page.timelineOpener}</span
+        ><svg
+          aria-hidden="true"
+          class="window-opener-arrow"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
     <div class="date-filters" data-element="dates-filters"></div>
     <div class="dates-body dialog-body" data-element="dates-body"></div>
     <div class="dates-foot sheet-foot" data-family-only>
@@ -513,44 +587,6 @@
         <span>{page.addCalendar}</span>
       </button>
     </div>
-  </div>
-</div>
-<div
-  aria-labelledby="discoveries-title"
-  aria-modal="true"
-  class="discoveries-modal family-dialog list-dialog steady-modal suggestion-modal"
-  data-element="discoveries-modal"
-  hidden
-  role="dialog"
-  tabindex="-1"
->
-  <div class="list-box suggestion-box">
-    <div class="dialog-head">
-      <h2 id="discoveries-title">{page.discoveries}</h2>
-      <button
-        class="button button-icon dialog-close"
-        data-dismiss
-        data-label="{page.close}"
-        data-page-aria-label="{page.close}"
-        data-part="close"
-        type="button"
-      >
-        <svg
-          aria-hidden="true"
-          fill="none"
-          height="18"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-          width="18"
-        >
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-      </button>
-    </div>
-    <div class="sheet-tabs" data-element="discoveries-tabs"></div>
-    <div class="dialog-body" data-element="discoveries-body"></div>
   </div>
 </div>
 <div
@@ -587,7 +623,7 @@
         </svg>
       </button>
     </div>
-    <div class="sheet-tabs" data-element="stories-tabs"></div>
+    <div class="sheet-tabs stories-tabs" data-element="stories-tabs"></div>
     <div class="dialog-body" data-element="stories-body"></div>
   </div>
 </div>
@@ -602,7 +638,28 @@
 >
   <div class="list-box suggestion-box">
     <div class="dialog-head">
-      <h2 id="kinship-title">{page.kinship}</h2>
+      <button
+        class="suggestions-back"
+        data-element="kinship-back"
+        data-label="{page.kinshipBack}"
+        data-page-aria-label="{page.kinshipBack}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="20"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="20"
+        >
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <h2 class="kinship-heading" id="kinship-title">{page.kinship}</h2>
       <button
         class="button button-icon dialog-close"
         data-dismiss
@@ -626,6 +683,43 @@
       </button>
     </div>
     <div class="dialog-body kinship-body" data-element="kinship-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="progress-title"
+  aria-modal="true"
+  class="family-dialog list-dialog progress-modal steady-modal suggestion-modal"
+  data-element="progress-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <h2 id="progress-title">{page.progress}</h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body" data-element="progress-body"></div>
   </div>
 </div>
 <div
@@ -986,9 +1080,9 @@
 </div>
 <div
   aria-modal="true"
-  class="family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
-  data-element="backups-modal"
-  data-page-aria-label="{page.backups}"
+  class="family-dialog list-dialog maintenance-modal steady-modal suggestion-modal suggestions-modal"
+  data-element="maintenance-modal"
+  data-page-aria-label="{page.maintenance}"
   hidden
   role="dialog"
   tabindex="-1"
@@ -996,47 +1090,7 @@
   <div class="list-box suggestion-box">
     <div class="dialog-head">
       <div class="marked-head">
-        <h2>{page.backups}</h2>
-        <span data-element="backups-badge"></span>
-      </div>
-      <button
-        class="button button-icon dialog-close"
-        data-dismiss
-        data-label="{page.close}"
-        data-page-aria-label="{page.close}"
-        data-part="close"
-        type="button"
-      >
-        <svg
-          aria-hidden="true"
-          fill="none"
-          height="18"
-          stroke="currentColor"
-          stroke-linecap="round"
-          stroke-width="2"
-          viewBox="0 0 24 24"
-          width="18"
-        >
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-      </button>
-    </div>
-    <div aria-live="polite" class="dialog-body" data-element="backups-body"></div>
-  </div>
-</div>
-<div
-  aria-modal="true"
-  class="family-dialog list-dialog steady-modal suggestion-modal suggestions-modal"
-  data-element="failures-modal"
-  data-page-aria-label="{page.failures}"
-  hidden
-  role="dialog"
-  tabindex="-1"
->
-  <div class="list-box suggestion-box">
-    <div class="dialog-head">
-      <div class="marked-head">
-        <h2>{page.failures}</h2>
+        <h2>{page.maintenance}</h2>
         <span data-admin-mark="owner-badge"></span>
       </div>
       <button
@@ -1061,7 +1115,28 @@
         </svg>
       </button>
     </div>
-    <div aria-live="polite" class="dialog-body" data-element="failures-body"></div>
+    <div class="sheet-tabs">
+      <div
+        class="suggestion-tabs"
+        data-element="maintenance-tabs"
+        data-page-aria-label="{page.maintenance}"
+        role="group"
+      >
+        <button aria-pressed="true" class="suggestion-tab" data-maintenance="backups" type="button">
+          {page.copies}
+        </button>
+        <button
+          aria-pressed="false"
+          class="suggestion-tab"
+          data-maintenance="failures"
+          type="button"
+        >
+          {page.failures}
+        </button>
+      </div>
+    </div>
+    <div aria-live="polite" class="dialog-body" data-element="backups-body"></div>
+    <div aria-live="polite" class="dialog-body" data-element="failures-body" hidden></div>
   </div>
 </div>
 <div
@@ -1175,6 +1250,15 @@
         {page.createBook}</button
       ><a class="button primary" data-element="book-save" data-file hidden>{page.saveBook}</a>
     </div>
+    <section
+      aria-labelledby="book-picker-title"
+      class="book-picker"
+      data-element="book-picker"
+      hidden
+      role="group"
+    >
+      <p data-element="book-picker-total"></p>
+    </section>
     <section
       class="page-viewer"
       data-element="page-viewer"
@@ -1387,6 +1471,69 @@
     </div>
     <div class="sheet-foot" data-element="export-file-foot" hidden>
       <a class="button primary" data-element="export-save" data-file>{page.saveExport}</a>
+    </div>
+  </div>
+</div>
+<div
+  aria-labelledby="report-title"
+  aria-modal="true"
+  class="family-dialog list-dialog report-modal steady-modal suggestion-modal"
+  data-element="report-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="dialog-head">
+      <button
+        class="suggestions-back"
+        data-element="report-back"
+        data-page-aria-label="{page.reportBack}"
+        hidden
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="20"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="20"
+        >
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <h2 class="report-title" data-element="report-title" id="report-title"></h2>
+      <button
+        class="button button-icon dialog-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="report-tools" data-element="report-tools"></div>
+    <div class="dialog-body report-body" data-element="report-body"></div>
+    <div class="sheet-foot">
+      <button class="button primary" data-element="report-retry" type="button"></button>
+      <a class="button primary" data-element="report-save" data-file hidden>{page.savePdf}</a>
     </div>
   </div>
 </div>

@@ -50,7 +50,7 @@
   padding: var(--space-6) var(--space-8);
 }
 
-.access-badge[data-kind='administrator'] {
+.access-badge[data-profile='administrator'] {
   --access-badge: var(--accent);
 }
 
@@ -69,7 +69,6 @@
   align-items: center;
   border: 0.0625rem solid var(--access-line);
   border-radius: var(--radius-8);
-  cursor: pointer;
   display: inline-flex;
   flex: none;
   font-size: var(--access-button-size, var(--font-size-13));
@@ -77,8 +76,12 @@
   min-height: var(--access-button-height, 2.5rem);
 }
 
-.access-button:active {
+.access-button:active:not(:disabled) {
   transform: scale(0.97);
+}
+
+.access-button:disabled {
+  opacity: 0.5;
 }
 
 .access-button:focus-visible {
@@ -90,6 +93,10 @@
   @media (hover: hover) {
     filter: brightness(1.08);
   }
+}
+
+.access-button:not(:disabled) {
+  cursor: pointer;
 }
 
 .access-button:not([data-shape='square']) {
@@ -117,6 +124,14 @@
   --access-line: var(--border);
   background-color: var(--surface);
   color: var(--text);
+}
+
+.access-change {
+  display: grid;
+  font-size: var(--font-size-14);
+  gap: var(--space-4);
+  line-height: var(--line-height-normal);
+  padding: var(--space-12) 0;
 }
 
 .access-chevron {
@@ -245,6 +260,13 @@
   display: grid;
 }
 
+.access-fixed {
+  align-items: center;
+  display: flex;
+  gap: var(--space-8);
+  padding: var(--space-12) 0;
+}
+
 .access-foot:not(:empty) {
   --access-button-height: 2.75rem;
   --access-button-size: var(--font-size-14);
@@ -311,6 +333,38 @@
   font-size: var(--font-size-13);
 }
 
+.access-link {
+  align-items: center;
+  background-color: var(--subtle);
+  border: 0;
+  border-radius: var(--radius-8);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--font-size-13);
+  font-weight: 600;
+  gap: var(--space-4);
+  justify-content: space-between;
+  padding: var(--space-12) var(--space-10) var(--space-12) var(--space-12);
+  text-align: start;
+  width: 100%;
+}
+
+.access-link:active {
+  opacity: 0.7;
+}
+
+.access-link:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 0.125rem;
+}
+
+.access-links {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: 1fr 1fr;
+}
+
 .access-list {
   list-style: none;
   padding: 0;
@@ -318,6 +372,18 @@
 
 .access-list li:not(:first-child) {
   border-top: 0.0625rem solid var(--border-soft);
+}
+
+.access-lock {
+  color: var(--text-soft);
+  fill: none;
+  flex: none;
+  height: 1.125rem;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  width: 1.125rem;
 }
 
 .access-name {
@@ -331,6 +397,12 @@
   font-size: var(--font-size-13);
   line-height: var(--line-height-normal);
   overflow-wrap: anywhere;
+}
+
+.access-people {
+  display: grid;
+  font-size: var(--font-size-14);
+  gap: var(--space-4);
 }
 
 .access-presence {
@@ -417,9 +489,75 @@
   gap: var(--space-4);
 }
 
+.access-switch {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: var(--space-12);
+  padding: var(--switch-top, var(--space-12)) 0 var(--space-12) var(--switch-start, 0);
+}
+
+.access-switch:active {
+  opacity: 0.7;
+}
+
+.access-switch:not(:first-child, [data-nested]) {
+  border-top: 0.0625rem solid var(--border-soft);
+}
+
+.access-switch[data-nested] {
+  --switch-start: var(--space-28);
+  --switch-top: 0;
+  position: relative;
+}
+
+.access-switch[data-nested]::before {
+  border-bottom: 0.125rem solid var(--accent);
+  border-bottom-left-radius: var(--radius-8);
+  border-left: 0.125rem solid var(--accent);
+  content: '';
+  height: 1.25rem;
+  left: var(--space-6);
+  opacity: 0.45;
+  position: absolute;
+  top: -0.625rem;
+  width: var(--space-14);
+}
+
+.access-switches {
+  background-color: var(--subtle);
+  border-radius: var(--radius-8);
+  padding: 0 var(--space-12);
+}
+
 .access-title {
   font-size: var(--font-size-18);
   outline: 0;
+}
+
+.preview-bar {
+  align-items: center;
+  background-color: var(--text);
+  border-radius: var(--radius-12);
+  bottom: calc(var(--space-14) + env(safe-area-inset-bottom));
+  box-shadow: 0 0.25rem 0.75rem var(--black-18);
+  color: var(--background);
+  display: flex;
+  font-size: var(--font-size-13);
+  gap: var(--space-14);
+  left: 50%;
+  line-height: var(--line-height-1-35);
+  max-width: calc(100% - 1.5rem);
+  padding: var(--space-9) var(--space-9) var(--space-9) var(--space-14);
+  position: fixed;
+  transform: translateX(-50%);
+  width: max-content;
+  z-index: var(--layer-notice);
+}
+
+.preview-bar .button {
+  color: var(--text);
+  flex: none;
 }
 
 :not([data-theme='dark']):root .access-dialog {

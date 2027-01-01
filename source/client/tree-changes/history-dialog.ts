@@ -26,8 +26,8 @@ function bodyElement(): HTMLElement {
 }
 
 async function load(): Promise<void> {
-  const { failure: roleFailure, isAdministrator } = await loadRole();
-  if (roleFailure == null && !isAdministrator) {
+  const { failure: roleFailure, permissions } = await loadRole();
+  if (roleFailure == null && !permissions.canSeeHistory) {
     closeSheet(sheet);
     return;
   }

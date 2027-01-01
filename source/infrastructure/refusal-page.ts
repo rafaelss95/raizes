@@ -1,5 +1,6 @@
 import { textElement } from '#source/client/placeholder-page';
-import { copy, sessionEndedText } from '#source/copy';
+import { sessionEndedText } from '#source/client/texts/session-texts';
+import { copy } from '#source/copy';
 import { GUEST_SESSION_IN_HOURS } from '#source/infrastructure/guest-session';
 import { HttpStatus } from '#source/infrastructure/http-status';
 

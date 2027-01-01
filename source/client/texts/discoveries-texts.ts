@@ -3,7 +3,6 @@ import { DiscoveryTab } from '#source/client/discoveries/discovery-tabs';
 import { DiscoveryTopic, Sex } from '#source/client/family/family-types';
 import { monthNames } from '#source/client/texts/birthdays-texts';
 import { listedText } from '#source/client/texts/joined-text';
-import { windowTitles } from '#source/client/texts/window-titles';
 
 const topics = {
   [DiscoveryTopic.ABROAD]: 'Quem nasceu fora do Brasil',
@@ -66,13 +65,13 @@ export const discoveriesTexts = {
   documentsLabel: 'Documentos:',
   kin: {
     ageGap: 'Maior diferença de idade em um casal',
-    bornTogether: (day: string, parents: string): string =>
-      `Nasceram em ${day}, filhos de ${parents}. Deviam ser gêmeos.`,
+    bornTogether: (day: string, parents: string, twins: string): string =>
+      `Nasceram em ${day}, filhos de ${parents}. Eram ${twins}.`,
     cousins: 'Casamento entre primos',
     descendants: (names: string): string => `Os dois descendiam de ${names}.`,
     grandchildren: (names: string): string => `Os dois eram netos de ${names}.`,
     relatives: 'Casamento entre parentes',
-    sameDay: 'Irmãos nascidos no mesmo dia',
+    twins: 'Irmãos gêmeos',
     weakAncestry: 'Falta provar uma das ligações entre os dois',
     weakSiblings: 'Falta provar quem eram os pais',
     weddingAges: (when: string, elder: NamedAge, younger: NamedAge): string => {
@@ -146,7 +145,6 @@ export const discoveriesTexts = {
     'As listas de moradores e outros papéis da época registram pessoas escravizadas nas casas de antepassados da família. Aqui estão os nomes que ficaram escritos.',
   tabs,
   tabsLabel: 'Assuntos',
-  title: windowTitles.discoveries,
   titled: (names: string, detail: string): string => `${names}, ${detail}`,
   topics,
   weakKinship: 'Falta um documento que prove o parentesco com a família',

@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { copy } from '#source/copy';
-import { AccessKind } from '#source/infrastructure/access-kind';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { HttpStatus } from '#source/infrastructure/http-status';
+import { ownerPermissions, startProfiles } from '#source/infrastructure/profile-permissions';
 import { memoryStore } from '#tests/support/memory-store';
 import { ADMINISTRATOR_EMAIL, callWorker, RELATIVE_EMAIL } from '#tests/support/worker-calls';
 
@@ -16,28 +17,29 @@ test('tells only an administrator that the access can be managed', async () => {
   const manager = await callWorker(store, 'GET', ACCESS_PATH, administrator);
   const relative = await callWorker(store, 'GET', ACCESS_PATH);
   expect(manager.body).toStrictEqual({
-    canManageAccess: true,
     hasSeenTour: false,
-    isAdministrator: true,
     isSoleAdministrator: true,
-    kind: AccessKind.FAMILY,
     ok: true,
+    permissions: ownerPermissions,
     personId: null,
+    profile: AccessProfile.OWNER,
   });
   expect(relative.body).toStrictEqual({
-    canManageAccess: false,
     hasSeenTour: false,
-    isAdministrator: false,
     isSoleAdministrator: false,
-    kind: AccessKind.FAMILY,
     ok: true,
+    permissions: startProfiles.family,
     personId: null,
+    profile: AccessProfile.FAMILY,
   });
 });
 
 test('adds an e-mail, which can enter until it is removed', async () => {
   const store = memoryStore();
-  const body = JSON.stringify({ email: ` ${NEW_EMAIL.toUpperCase()} `, kind: AccessKind.FAMILY });
+  const body = JSON.stringify({
+    email: ` ${NEW_EMAIL.toUpperCase()} `,
+    profile: AccessProfile.FAMILY,
+  });
   const before = await callWorker(store, 'GET', '/', { email: NEW_EMAIL });
   const added = await callWorker(store, 'POST', EMAILS_PATH, { ...administrator, body, headers });
   const during = await callWorker(store, 'GET', '/', { email: NEW_EMAIL });
@@ -49,15 +51,15 @@ test('adds an e-mail, which can enter until it is removed', async () => {
     email: NEW_EMAIL,
     expiresAt: null,
     id: expect.stringMatching(/^[\da-f]{12}$/v) as unknown,
-    kind: AccessKind.FAMILY,
     ok: true,
     personId: null,
+    profile: AccessProfile.FAMILY,
   });
   expect(list.body).toMatchObject({
     emails: [
-      { email: ADMINISTRATOR_EMAIL, isAdministrator: true },
-      { addedBy: ADMINISTRATOR_EMAIL, email: NEW_EMAIL, isAdministrator: false },
-      { email: RELATIVE_EMAIL, isAdministrator: false },
+      { email: ADMINISTRATOR_EMAIL, profile: AccessProfile.OWNER },
+      { addedBy: ADMINISTRATOR_EMAIL, email: NEW_EMAIL, profile: AccessProfile.FAMILY },
+      { email: RELATIVE_EMAIL, profile: AccessProfile.FAMILY },
     ],
   });
   expect(removed.response.status).toBe(HttpStatus.SUCCESS);
@@ -83,13 +85,12 @@ test('tells each person only their own link', async () => {
   const relative = await callWorker(store, 'GET', ACCESS_PATH);
   const list = await callWorker(store, 'GET', EMAILS_PATH, administrator);
   expect(relative.body).toStrictEqual({
-    canManageAccess: false,
     hasSeenTour: false,
-    isAdministrator: false,
     isSoleAdministrator: false,
-    kind: AccessKind.FAMILY,
     ok: true,
+    permissions: startProfiles.family,
     personId: 'aunt',
+    profile: AccessProfile.FAMILY,
   });
   expect(list.body).toMatchObject({
     emails: [
@@ -190,7 +191,7 @@ test.each(['{', '{}', '{"personId":7}', '{"personId":""}', '{"personId":" "}', '
 test('shows as ended an access with a term that cannot be read', async () => {
   const store = memoryStore();
   store.entries.set(`acesso:${NEW_EMAIL}`, {
-    text: JSON.stringify({ expiresAt: 'someday', kind: AccessKind.GUEST }),
+    text: JSON.stringify({ expiresAt: 'someday', profile: AccessProfile.GUEST }),
   });
   const visit = await callWorker(store, 'GET', '/', { email: NEW_EMAIL });
   const list = await callWorker(store, 'GET', EMAILS_PATH, administrator);
@@ -211,7 +212,7 @@ test('keeps the person of the administrator away from the other e-mails', async 
   });
   const added = await callWorker(store, 'POST', EMAILS_PATH, {
     ...options,
-    body: JSON.stringify({ email: NEW_EMAIL, kind: AccessKind.FAMILY, personId: 'father' }),
+    body: JSON.stringify({ email: NEW_EMAIL, personId: 'father', profile: AccessProfile.FAMILY }),
   });
   const refusal = { error: copy.access.administratorPerson, ok: false };
   expect(linked.body).toStrictEqual(refusal);

@@ -1,6 +1,11 @@
 import type { Family, FamilyDocument } from '#source/client/family/family-types';
+import type { ReservedReaders } from '#source/client/scenes/documents/reserved-readers';
 import { callApi, jsonOptions, listAt } from '#source/client/app/api-client';
 import { isGuestPage } from '#source/client/app/guest-page';
+import {
+  reservedReadersFrom,
+  setReservedReaders,
+} from '#source/client/scenes/documents/reserved-readers';
 import { isRecord } from '#source/infrastructure/json-values';
 import { DOCUMENTS_PATH } from '#source/infrastructure/wire-format';
 
@@ -15,6 +20,7 @@ export async function loadDocuments(): Promise<LoadedDocuments | null> {
   return failure == null
     ? {
         documents: listAt(body, 'documents').filter((document) => isDocument(document)),
+        readers: reservedReadersFrom(body),
         reservedIds: new Set(listAt(body, 'reservedIds')),
       }
     : null;
@@ -29,6 +35,7 @@ export function withLoadedDocuments(family: Family, loaded: LoadedDocuments | nu
   if (loaded == null) {
     return family;
   }
+  setReservedReaders(loaded.readers);
   const opened = new Map(loaded.documents.map((document) => [document.id, document]));
   return {
     ...family,
@@ -45,5 +52,6 @@ function isDocument(value: unknown): value is FamilyDocument {
 
 export type LoadedDocuments = {
   documents: ReadonlyArray<FamilyDocument>;
+  readers: ReservedReaders;
   reservedIds: ReadonlySet<unknown>;
 };

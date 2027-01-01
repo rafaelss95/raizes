@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import type { MemoryStore } from '#tests/support/memory-store';
-import { setAdministratorRole } from '#source/client/access/admin-badge';
+import { setAccessRole } from '#source/client/access/access-role';
 import { pageAction } from '#source/client/app/page-actions';
 import { hasPhoto, photoHtml, setPhotos } from '#source/client/photos/person-photos';
 import { photoTexts } from '#source/client/texts/photo-texts';
 import { copy } from '#source/copy';
+import { AccessProfile } from '#source/infrastructure/access-profile';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
@@ -13,6 +14,7 @@ import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fak
 import { FakePhoto } from '#tests/client/controls/fakes/fake-photo';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
+import { roleAs } from '#tests/support/access-role';
 import { memoryStore } from '#tests/support/memory-store';
 import { photoJpeg } from '#tests/support/photo-jpeg';
 import { sceneFamily } from '#tests/support/scene-family';
@@ -37,12 +39,12 @@ class DecodedPhoto extends FakePhoto {
 beforeEach(() => {
   DecodedPhoto.isBroken = false;
   setPhotos([]);
-  setAdministratorRole({ isAdministrator: false, isOwner: false, isSole: false });
+  setAccessRole(roleAs(AccessProfile.FAMILY));
 });
 
 afterEach(() => {
   setPhotos([]);
-  setAdministratorRole({ isAdministrator: false, isOwner: false, isSole: false });
+  setAccessRole(roleAs(AccessProfile.FAMILY));
 });
 
 async function openAs(

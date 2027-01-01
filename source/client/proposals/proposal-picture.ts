@@ -27,7 +27,7 @@ export function pictureHtml(
     const frame = isMarked ? frameHtml(sheet, place) : '';
     const style = isMarked && view === PictureView.PHRASE ? phraseStyle(sheet, place) : '';
     return isMarked || view !== PictureView.PHRASE
-      ? `<div class="proposal-page"${isMarked ? ' data-marked' : ''} style="aspect-ratio:${String(sheet.width)}/${String(sheet.height)};${style}"><img alt="" src="${address}">${frame}</div>`
+      ? `<div class="proposal-page"${isMarked ? ' data-marked' : ''} style="aspect-ratio:${String(sheet.width)}/${String(sheet.height)};${style}"><img alt="" class="proposal-image" src="${address}">${frame}</div>`
       : '';
   });
   return `<div aria-label="${proposalTexts.picture}" class="proposal-pages" data-view="${view}" role="group" tabindex="0">${pages.join('')}</div><div class="proposal-views">${viewButtons(view)}</div>`;
@@ -38,7 +38,7 @@ export function pictureViewOrNull(value: unknown): PictureView | null {
 }
 
 function buttonHtml(view: PictureView, text: string): string {
-  return `<button data-picture-view="${view}" type="button">${text}</button>`;
+  return `<button class="proposal-view" data-picture-view="${view}" type="button">${text}</button>`;
 }
 
 function frameHtml({ height, width }: DocumentSheet, { box }: PicturePlace): string {

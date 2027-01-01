@@ -107,7 +107,22 @@
         >
           <path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z" />
           <circle cx="12" cy="9.500" r="2.500" /></svg
-        >{page.mapView}
+        >{page.mapView}</button
+      ><button aria-pressed="false" class="view-button" data-view="3d" type="button">
+        <svg
+          aria-hidden="true"
+          class="view-icon"
+          fill="none"
+          height="20"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.7"
+          viewBox="0 0 24 24"
+          width="20"
+        >
+          <path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.500" /></svg
+        >{page.tree3DView}
       </button>
     </div>
     <div
@@ -388,6 +403,17 @@
           <div class="map-lists">
             <button class="map-pill" data-element="map-places" type="button"></button>
             <button class="map-pill" data-element="map-off" type="button"></button>
+            <button class="map-journey map-pill" data-element="map-journey" type="button">
+              <svg
+                aria-hidden="true"
+                fill="currentColor"
+                height="12"
+                viewBox="0 0 12 12"
+                width="12"
+              >
+                <path d="M2.500 1.500v9L10.500 6z" /></svg
+              ><span>{page.mapJourney}</span>
+            </button>
           </div>
           <div class="map-zoom">
             <button
@@ -478,6 +504,36 @@
             </div>
             <div class="map-sheet-list" data-element="map-sheet-list"></div>
           </section>
+        </div>
+      </section>
+      <section
+        class="tree-3d"
+        data-element="tree-3d"
+        data-page-aria-label="{page.tree3D}"
+        hidden
+        tabindex="0"
+      >
+        <canvas
+          aria-hidden="true"
+          class="tree-3d-canvas tree-scene"
+          data-element="tree-scene"
+        ></canvas
+        ><canvas
+          aria-hidden="true"
+          class="tree-3d-canvas tree-names"
+          data-element="tree-names"
+        ></canvas>
+        <p class="tree-3d-hint" data-element="tree-3d-hint">{page.tree3DHint}</p>
+        <div class="tree-3d-caption" data-element="tree-3d-caption" hidden>
+          <b class="tree-3d-name" data-element="tree-3d-name"></b
+          ><span class="tree-3d-role" data-element="tree-3d-role"></span>
+          <div class="tree-3d-actions">
+            <button class="scene-button" data-element="tree-3d-all" type="button">
+              {page.showAll}</button
+            ><button class="main-action scene-button" data-element="tree-3d-person" type="button">
+              {page.showPerson}
+            </button>
+          </div>
         </div>
       </section>
       <div class="viewport" data-element="viewport">
@@ -646,7 +702,26 @@
                 ><svg aria-hidden="true" class="legend-couple" viewBox="0 0 24 24">
                   <circle cx="8.500" cy="12" r="5" />
                   <circle cx="15.500" cy="12" r="5" /></svg></span
-              ><span>{page.legendCouple}</span>
+              ><span>{page.legendMarried}</span>
+            </span>
+            <span class="legend-row">
+              <span class="legend-sign"
+                ><svg aria-hidden="true" class="legend-couple" viewBox="0 0 24 24">
+                  <circle cx="6" cy="12" r="4.500" />
+                  <circle cx="18" cy="12" r="4.500" /></svg></span
+              ><span>{page.legendSeparated}</span>
+            </span>
+            <span class="legend-row">
+              <span class="legend-sign"
+                ><svg aria-hidden="true" class="legend-couple" viewBox="0 0 24 24">
+                  <path d="M4 12h16" stroke-width="3" /></svg></span
+              ><span>{page.legendUnmarried}</span>
+            </span>
+            <span class="legend-row">
+              <span class="legend-sign"
+                ><svg aria-hidden="true" class="legend-kin" viewBox="0 0 24 16">
+                  <path d="M2 5.500h20M2 10.500h20" /></svg></span
+              ><span>{page.legendKinCouple}</span>
             </span>
             <span class="legend-row">
               <span class="legend-sign"
@@ -655,12 +730,30 @@
               ><span>{page.legendSiblings}</span>
             </span>
             <span class="legend-row">
+              <span class="legend-sign"
+                ><svg aria-hidden="true" class="legend-siblings" viewBox="0 0 24 16">
+                  <path d="M12 1v3L3 15M12 4l9 11" /></svg></span
+              ><span>{page.legendTwins}</span>
+            </span>
+            <span class="legend-row">
               <span class="legend-sign"><span class="solid-line"></span></span
               ><span>{page.legendSolidLine}</span>
             </span>
             <span class="legend-row">
               <span class="legend-sign"><span class="dashed-line"></span></span
               ><span>{page.legendDashedLine}</span>
+            </span>
+            <span class="legend-row">
+              <span class="legend-sign"
+                ><span class="legend-filiations"
+                  ><span class="filiation-mark" data-filiation="natural"></span
+                  ><span class="filiation-mark" data-filiation="disputed"></span></span></span
+              ><span>{page.legendNaturalChild}</span>
+            </span>
+            <span class="legend-row">
+              <span class="legend-sign"
+                ><span class="repeated-badge">{page.legendRepeatedSample}</span></span
+              ><span>{page.legendRepeated}</span>
             </span>
           </div>
           <div class="legend-group">

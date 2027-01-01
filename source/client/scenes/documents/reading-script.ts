@@ -5,6 +5,7 @@ import type {
   FamilyDocument,
 } from '#source/client/family/family-types';
 import type { Camera, ScreenSize } from '#source/client/scenes/camera/camera';
+import type { CameraLimits } from '#source/client/scenes/camera/camera-gestures';
 import { clamp, smoothStep } from '#source/client/motion/easing';
 import { fitToScreen, interpolateCamera } from '#source/client/scenes/camera/camera';
 import {
@@ -14,9 +15,12 @@ import {
   sheetAt,
 } from '#source/client/scenes/documents/sheet-geometry';
 
+export const INK_SHARE = 0.76;
+export const INK_START = 0.2;
 const LINE_ARRIVAL_SHARE = 0.26;
 const MARK_PATTERN = /\|\w+/gu;
 const PHONE_WIDTH_IN_PIXELS = 600;
+const SECONDS_PER_LETTER = 0.065;
 
 export enum StepKind {
   APPROACH = 'approach',
@@ -56,7 +60,7 @@ export function buildReadingScript(
 
 export function lineProgress(script: ReadingScript, place: LinePlace, time: number): number {
   const step = lineStep(script, place);
-  return step == null ? 0 : clamp((stepShare(step, time) - 0.2) / 0.76);
+  return step == null ? 0 : clamp((stepShare(step, time) - INK_START) / INK_SHARE);
 }
 
 export function lineStep(
@@ -69,8 +73,27 @@ export function lineStep(
   );
 }
 
+export function passageStart({ steps }: ReadingScript, passageIndex: number): number | null {
+  const step = steps.find(
+    ({ kind, passageIndex: index }) => index === passageIndex && kind === StepKind.APPROACH,
+  );
+  return step?.startTime ?? null;
+}
+
+export function readLineCount({ steps }: ReadingScript, time: number): number {
+  return steps.filter(({ endTime, line }) => line != null && endTime <= time).length;
+}
+
 export function sheetCamera(sheet: DocumentSheet, screen: ScreenSize): Camera {
   return fitToScreen(boxOnSheet(sheet, sheet.page), screen, 1.04);
+}
+
+export function sheetLimits(sheet: DocumentSheet, screen: ScreenSize): CameraLimits {
+  return {
+    box: boxOnSheet(sheet, sheet.page),
+    maximumWidth: fitToScreen(sheet.page, screen, 1.25).width,
+    minimumWidth: 260,
+  };
 }
 
 export function stepAt({ steps }: ReadingScript, time: number): ReadingStep | null {
@@ -121,7 +144,7 @@ function lineCamera(reading: PassageReading, line: DocumentLine, share: number):
 }
 
 function lineSeconds({ text }: DocumentLine): number {
-  return clamp(text.replaceAll(MARK_PATTERN, '').length * 0.034, 1, 2.3);
+  return clamp(text.replaceAll(MARK_PATTERN, '').length * SECONDS_PER_LETTER, 1.9, 6);
 }
 
 function onPaper(camera: Camera, { page }: DocumentSheet, { height, width }: ScreenSize): Camera {

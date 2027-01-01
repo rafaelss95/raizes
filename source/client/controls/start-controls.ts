@@ -1,6 +1,6 @@
 import { watchSession } from '#source/client/app/api-client';
 import { startFileLinks } from '#source/client/app/file-links';
-import { registerPageActions } from '#source/client/app/page-actions';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { openAppearance, startAppearance } from '#source/client/controls/appearance-window';
 import { startDrawerSpace } from '#source/client/controls/drawer-space';
@@ -40,39 +40,21 @@ import {
 import { startFitDialogs } from '#source/client/dialogs/fit-dialogs';
 import { startScrollBlocking } from '#source/client/dialogs/scroll-blocking';
 import { startScrollLock, syncScrollLock } from '#source/client/dialogs/scroll-lock';
-import { openStartPicker, startStartPicker } from '#source/client/dialogs/start-picker';
 import { startVirtualKeyboard } from '#source/client/dialogs/virtual-keyboard';
-import { startAttachments } from '#source/client/forms/attachments';
-import { startHypothesisForm } from '#source/client/forms/hypothesis-form';
-import {
-  chosenSenderName,
-  focusSenderName,
-  rememberSender,
-  setUpSender,
-  startSender,
-} from '#source/client/forms/sender';
-import { openSuggestion, startSuggestionForm } from '#source/client/forms/suggestion-form';
 import { elementOf } from '#source/client/page/dom';
 
 export function startControls(): void {
   registerControlActions();
   startFilters();
-  startForms();
   startSurfaces();
 }
 
 function registerControlActions(): void {
   registerPageActions({
-    chosenSenderName,
     closeSelects,
     confirmDiscard,
     enhanceSelect,
-    focusSenderName,
     openAppearance,
-    openStartPicker,
-    openSuggestion,
-    rememberSender,
-    setUpSender,
     showHint,
     showNotice,
     showToast,
@@ -91,22 +73,13 @@ function startFilters(): void {
   startFilterSelects();
   startHelpTooltips();
   enhanceSelect(elementOf('reach-select', HTMLSelectElement), false);
-  enhanceSelect(elementOf('suggestion-person', HTMLSelectElement), true);
-  enhanceSelect(elementOf('hypothesis-action', HTMLSelectElement), false);
   startSelects();
 }
 
-function startForms(): void {
-  startSuggestionForm();
-  startToast();
-  startSender();
-  startFullScreen();
-  startAttachments();
-  startDrawerSpace();
-  startHypothesisForm();
-}
-
 function startSurfaces(): void {
+  startToast();
+  startFullScreen();
+  startDrawerSpace();
   startFiltersDrawer();
   startLegendPopup();
   startScrollLock();
@@ -123,7 +96,9 @@ function startSurfaces(): void {
   startFileLinks();
   startHint();
   startMenu();
-  startStartPicker();
+  elementOf('suggestion-button', HTMLElement).addEventListener('click', () => {
+    pageAction('openSuggestion')(null);
+  });
 }
 
 function syncControls(): void {

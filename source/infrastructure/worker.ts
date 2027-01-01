@@ -3,8 +3,7 @@ import type { Environment } from '#source/infrastructure/cloudflare';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { SessionEndedError } from '#source/errors/session-ended-error';
-import { accessKindOf } from '#source/infrastructure/access-emails';
-import { isGuestKind } from '#source/infrastructure/access-kind';
+import { isGuestProfile } from '#source/infrastructure/access-profile';
 import { isWorkerFile } from '#source/infrastructure/access-rules';
 import { handleApiRequest } from '#source/infrastructure/api';
 import { sendCalendar } from '#source/infrastructure/calendar-feed';
@@ -19,6 +18,7 @@ import { failureResponse } from '#source/infrastructure/responses';
 import { runSchedule } from '#source/infrastructure/schedule';
 import { keepServerFailure, serverScreen } from '#source/infrastructure/site-failures';
 import { pageWithAnswers } from '#source/infrastructure/start-answers';
+import { accessProfileOf } from '#source/infrastructure/stored-profiles';
 import { CALENDAR_PATH, EMAIL_NEWS_PATH } from '#source/infrastructure/wire-format';
 
 const API_PREFIX = '/api/';
@@ -67,18 +67,18 @@ async function allowedPerson(environment: Environment, request: Request): Promis
     throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
   }
   const { email, endsAt } = visitor;
-  const kind = await accessKindOf(environment, email);
-  if (kind == null) {
+  const profile = await accessProfileOf(environment, email);
+  if (profile == null) {
     throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.refusedTitle);
   }
-  if (!isGuestKind(kind)) {
-    return { email, endsAt, kind, signedInAt: visitor.signedInAt };
+  if (!isGuestProfile(profile)) {
+    return { email, endsAt, profile, signedInAt: visitor.signedInAt };
   }
   const signedInAt = await lastSignIn(environment, request, visitor);
   if (guestSessionSeconds(signedInAt) === 0) {
     throw new SessionEndedError();
   }
-  return { email, endsAt, kind, signedInAt };
+  return { email, endsAt, profile, signedInAt };
 }
 
 function closedPage(error: RefusalError, address: string): Response {
@@ -112,7 +112,7 @@ async function sitePage(
   pathname: string,
   person: AllowedPerson,
 ): Promise<Response> {
-  const isGuest = isGuestKind(person.kind);
+  const isGuest = isGuestProfile(person.profile);
   if (!isGuest && pathname === GUEST_PATH) {
     return guestPage(environment, request);
   }

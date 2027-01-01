@@ -65,11 +65,15 @@
   border: 0.0625rem dashed var(--tag-ink);
   border-radius: var(--radius-pill);
   color: var(--tag-ink);
+  white-space: nowrap;
+}
+
+.link-tag,
+.repeated-badge {
   font-size: var(--font-size-10);
   font-weight: 600;
   line-height: var(--line-height-14-pixels);
   padding: 0 var(--space-5);
-  white-space: nowrap;
 }
 
 .link-tag[data-link-tag] {
