@@ -1,5 +1,5 @@
 .canopy.far:not(.lines) .union-sign:not(.mini) {
-  --sign-size: 2rem;
+  --sign-width: 1.5rem;
 }
 
 .couple-frame {
@@ -17,14 +17,14 @@
 .union-sign {
   background-color: var(--paper);
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   color: var(--union-ink);
   cursor: pointer;
-  height: var(--sign-size, 1.5rem);
+  height: calc(var(--sign-width, 1.125rem) / 2);
   padding: 0;
   position: absolute;
   translate: -50% -50%;
-  width: var(--sign-size, 1.5rem);
+  width: var(--sign-width, 1.125rem);
 }
 
 .union-sign-drawing {
@@ -37,12 +37,12 @@
 }
 
 .union-sign.mini {
-  --sign-size: 0.875rem;
+  --sign-width: 0.875rem;
 }
 
 .union-sign::before {
   content: '';
-  inset: -0.625rem;
+  inset: -0.875rem -0.75rem;
   position: absolute;
 }
 

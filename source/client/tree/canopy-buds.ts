@@ -13,6 +13,8 @@ import { treeCopy } from '#source/client/texts/tree-texts';
 import { siblingsBeside } from '#source/client/tree/ancestor-hosts';
 import { isDirectRole, isRootRole } from '#source/client/tree/canopy-items';
 import {
+  avatarTop,
+  budHeight,
   groundHeight,
   isLinesView,
   isMiniLevel,
@@ -21,21 +23,23 @@ import {
 import { isLimbOpen, shownChildren, shownParents } from '#source/client/tree/canopy-scope';
 import { budKey } from '#source/client/tree/canopy-store';
 import { LimbKind, PersonRole } from '#source/client/tree/canopy-types';
-import { childrenStartX } from '#source/client/tree/couples';
+import { childrenStartX, FRAME_REACH_IN_PIXELS } from '#source/client/tree/couples';
 
-const GAP_BELOW_RINGS_IN_PIXELS = 31;
+const GAP_IN_PIXELS = 7;
 
 export function canopyBuds(
   scope: PlacedScope,
   placedPeople: ReadonlyArray<PlacedPerson>,
   placedById: ReadonlyMap<string, PlacedPerson>,
+  framed: ReadonlySet<string>,
 ): ReadonlyArray<Bud> {
-  return placedPeople.flatMap((placed) =>
-    [
-      isDirectRole(placed.role) ? budAbove(scope, placed) : [],
-      budBelow(scope, placed, placedById),
-    ].flat(),
-  );
+  return placedPeople.flatMap((placed) => {
+    const frameReach = framed.has(placed.id) ? FRAME_REACH_IN_PIXELS : 0;
+    return [
+      isDirectRole(placed.role) ? budAbove(scope, placed, frameReach) : [],
+      budBelow(scope, placed, placedById, frameReach),
+    ].flat();
+  });
 }
 
 export function isBudInBloom(
@@ -49,16 +53,25 @@ export function isBudInBloom(
   return people.some((id) => !positions.has(id) && isBirthdayToday(id));
 }
 
-function budAbove(scope: PlacedScope, { id, level, x, y }: PlacedPerson): ReadonlyArray<Bud> {
+function budAbove(
+  scope: PlacedScope,
+  placed: PlacedPerson,
+  frameReach: number,
+): ReadonlyArray<Bud> {
+  const { id, level, x, y } = placed;
+  const edge = isLinesView() ? avatarTop(placed) : y - frameReach;
   const parents = shownParents(scope, id);
   const siblings = siblingsBeside(scope, id);
   const areParentsOpen = isLimbOpen(scope, LimbKind.PARENTS, id, level);
-  const place = { ownerId: id, x, y: y - 20 };
+  const centerY = (isSmall: boolean): number => edge - GAP_IN_PIXELS - budHeight(isSmall) / 2;
+  const isMini = isMiniLevel(level);
+  const place = { ownerId: id, x };
   const parentsBud = {
     ...place,
-    isMini: isMiniLevel(level),
+    isMini,
     key: budKey(LimbKind.PARENTS, id),
     label: parentsLabel(id, parents),
+    y: centerY(isMini),
   };
   if (parents.length > 0 && !areParentsOpen) {
     const ancestors = [...ancestorDepths(id).keys()].filter((ancestor) => ancestor !== id);
@@ -76,6 +89,7 @@ function budAbove(scope: PlacedScope, { id, level, x, y }: PlacedPerson): Readon
           siblings.every((sibling) => isFemale(sibling)),
         ),
         reach: relativesBelow(siblings),
+        y: centerY(false),
       },
     ];
   }
@@ -87,6 +101,7 @@ function budBelow(
   scope: PlacedScope,
   placed: PlacedPerson,
   placedById: ReadonlyMap<string, PlacedPerson>,
+  frameReach: number,
 ): ReadonlyArray<Bud> {
   const { id, role, y } = placed;
   const children = shownChildren(scope, id);
@@ -95,7 +110,7 @@ function budBelow(
     return [];
   }
   const x = childrenStartX(placed, firstChild, placedById);
-  const gap = x === placed.x || isLinesView() ? 12 : GAP_BELOW_RINGS_IN_PIXELS;
+  const gap = isLinesView() ? 12 : frameReach + GAP_IN_PIXELS + budHeight(false) / 2;
   const offset = isRootRole(role) ? groundHeight() / 2 : gap;
   return [
     {

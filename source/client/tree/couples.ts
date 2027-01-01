@@ -10,6 +10,7 @@ import { avatarCenterY, isLinesView, isMiniLevel } from '#source/client/tree/can
 import { PersonRole } from '#source/client/tree/canopy-types';
 
 const FRAME_MARGIN_IN_PIXELS = 5;
+export const FRAME_REACH_IN_PIXELS = FRAME_MARGIN_IN_PIXELS + 0.75;
 const WIDEST_COUPLE_GAP_IN_PIXELS = 9;
 const signs = {
   [UnionKind.MARRIED]: '<circle cx="8.500" cy="12" r="5"/><circle cx="15.500" cy="12" r="5"/>',
@@ -55,6 +56,16 @@ export function coupleOf(
 ): Couple | null {
   const couple = rowCouple(union, placedById);
   return couple != null && areSideBySide(couple.first, couple.second) ? couple : null;
+}
+
+export function framedIds(
+  unions: ReadonlyArray<Union>,
+  placedById: ReadonlyMap<string, PlacedPerson>,
+): ReadonlySet<string> {
+  const ids = unions.flatMap((union) =>
+    coupleOf(union, placedById) == null ? [] : [union.firstId, union.secondId],
+  );
+  return new Set(isLinesView() ? [] : ids);
 }
 
 export function isAnyoneBetween(
@@ -113,7 +124,7 @@ export function unionMarksHtml(layout: CanopyLayout): string {
       const label = escapedHtml(
         treeCopy.unionLabels[kind](nameWithSurname(firstId), nameWithSurname(secondId)),
       );
-      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}" data-kind="${kind}" data-spouse="${level}" data-union="${key}" style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 0 24 24">${signs[kind]}</svg></button>`;
+      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}" data-kind="${kind}" data-spouse="${level}" data-union="${key}" style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 6 24 12">${signs[kind]}</svg></button>`;
     })
     .join('');
 }

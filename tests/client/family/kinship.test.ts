@@ -106,6 +106,16 @@ test.each([
 });
 
 test.each([
+  ['Caio Uchoa', 'C'],
+  ['Caio de Uchoa', 'CD'],
+  ['Caio Lago Uchoa', 'CL'],
+  ['Caio Lago de Úrsula', 'CL'],
+  ['Sara dos Santos', 'SD'],
+])('avoids an awkward pair of letters in "%s"', (name, expected) => {
+  expect(initials(name)).toBe(expected);
+});
+
+test.each([
   ['spouse', 'line-2', 'Sogro'],
   ['spouse', 'brother', 'Cunhado'],
   ['spouse', 'cousin', 'Primo da esposa'],
