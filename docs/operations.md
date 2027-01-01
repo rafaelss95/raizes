@@ -517,6 +517,13 @@ The window `?questions` lists what the family still wants to find. Nobody writes
 
 A filter above the list keeps one kind of question and goes into the address as the value of the window, such as `?questions=parents`. `question-section.ts` lists the kinds.
 
+Two more tabs hold the work of the research, for the family and never for a guest. `source/client/journal` draws both from two optional lists of `data/family.json`:
+
+- `inquiries`, the requests made to archives and registries. Each one has its `steps` in order, and the last step decides its group: it needs our answer, waits, or is closed. A request without steps is an idea. `contacts` leaves the server only for the owner.
+- `searches`, the diary. An entry says what came out (`outcome`), where (`place`), about whom, and, when known, with which `names` and `years`. The page groups the entries by day and folds those that found nothing.
+
+A question shows the requests and searches about its people. The page asks `/api/research-journal` for both lists, so the built page does not hold them, and only the owner receives what was `asked` of the agent. The values `inquiries` and `journal` of the window open the tabs, and the id of a request opens that request. `inquiry-rules.ts` and `search-rules.ts` stop the build when an entry names somebody outside the tree or has a wrong date.
+
 The places to search are suggestions that come from the places and the years of the family. These optional fields of `data/family.json` improve them:
 
 - `personIds` of a hypothesis, the people it is about
@@ -526,6 +533,18 @@ The places to search are suggestions that come from the places and the years of 
 The whole family sees the questions, what is known, and the hypotheses. Only an administrator sees the prompt for the agent and the finds, and `/api/research` answers only an administrator. The page builds the prompt from what the person already receives, so it holds nothing secret.
 
 What an administrator finds is a new key, `research-find:<question>:<moment>:<id>`, and never changes the tree by itself. It waits until the `updates` list has a later entry about that person: whose `subject` is that person, a document that they own, or a hypothesis about them.
+
+The years to search are never wider than what the papers prove. `life-limits.ts` takes the last year in which someone was alive and the first year in which they were already dead from the `record` of each document, the facts, and the notes, such as "Morreu antes de". A sentence with a doubt in it does not count. The prompt also lists each name as every paper writes it, and `spelling-texts.ts` adds the old spellings.
+
+### Research request
+
+The owner opens `?questions=request` and downloads one zip with the questions most worth searching, for an agent that reads the archives. `request-plan.ts` sets the order from the data: a new generation or a link to prove first, then the branch with `isSearchPriority`, then a question with a clue, then the closest ancestor.
+
+The download marks its questions as asked, in `research-requests` of Workers KV. A question comes back when its proof enters the tree without closing it, when a new clue arrives, or when the owner asks for it again. The zip never holds a picture that cites someone alive, nor a word about health.
+
+`searches` of `data/family.json` holds what was asked, each clue, and what was searched without a find, with `outcome` as `asked`, `clue`, `discarded`, `empty`, or `found`. The built page never holds that list. The family reads it in the diary, without what was asked, and the guest never receives it.
+
+`pnpm run import:searches <folder>` rebuilds the list from every JSON file of a folder, so it can run again at any time. The zip carries an empty `buscas.json` in the same format, which the agent fills in and which goes into that folder.
 
 ## Recollections
 

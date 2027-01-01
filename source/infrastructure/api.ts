@@ -35,6 +35,8 @@ import {
   receiveRecollectionReply,
 } from '#source/infrastructure/recollections';
 import { listResearch, receiveFind } from '#source/infrastructure/research';
+import { showResearchJournal } from '#source/infrastructure/research-journal';
+import { handleResearchRequests } from '#source/infrastructure/research-requests';
 import { successResponse } from '#source/infrastructure/responses';
 import { sendReviewedFile } from '#source/infrastructure/reviewed-files';
 import { handleSiteFailures, receiveFailure } from '#source/infrastructure/site-failures';
@@ -68,7 +70,9 @@ import {
   PERSON_PHOTOS_PATH,
   RECOLLECTIONS_PATH,
   RECORD_PATH_PATTERN,
+  RESEARCH_JOURNAL_PATH,
   RESEARCH_PATH,
+  RESEARCH_REQUESTS_PATH,
   SITE_FAILURES_PATH,
   SUGGESTIONS_PATH,
   TOUR_PATH,
@@ -156,6 +160,9 @@ async function handleAdministration(
   if (request.method === 'GET' && pathname === WEEK_SUMMARY_PATH) {
     return showWeekSummary(environment, email);
   }
+  if (pathname === RESEARCH_REQUESTS_PATH) {
+    return handleResearchRequests(environment, request, email);
+  }
   const administrator = await administratorFor(environment, email);
   return handleReview(environment, request, pathname, administrator);
 }
@@ -237,6 +244,8 @@ async function handleMemberRoute(
       return listDocuments(environment, email);
     case `GET ${RECOLLECTIONS_PATH}`:
       return listRecollectionReplies(environment, email);
+    case `GET ${RESEARCH_JOURNAL_PATH}`:
+      return showResearchJournal(environment, email);
     case `GET ${TREE_CHANGES_PATH}`:
       return listTreeChanges(environment, email);
     case `GET ${UPDATES_PATH}`:

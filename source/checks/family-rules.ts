@@ -1,6 +1,8 @@
 import type { Family, Person } from '#source/client/family/family-types';
 import { discoveryProblems } from '#source/checks/discovery-rules';
 import { documentRecordProblems } from '#source/checks/document-record-rules';
+import { inquiryProblems } from '#source/checks/inquiry-rules';
+import { searchProblems } from '#source/checks/search-rules';
 import { sourceProblems } from '#source/checks/source-rules';
 import { loosePeople } from '#source/client/family/family-reach';
 import { Proof } from '#source/client/family/family-types';
@@ -40,6 +42,8 @@ export function familyProblems(family: Family): ReadonlyArray<string> {
     labeledTexts(family),
     discoveryProblems(family),
     documentRecordProblems(family),
+    inquiryProblems(family),
+    searchProblems(family, family.searches ?? []),
     sourceProblems(family),
   ].flat();
 }

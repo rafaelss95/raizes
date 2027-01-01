@@ -22,7 +22,9 @@ export function memberFamily(family: Family): Family {
     documents: documents.map((document) =>
       reservedIds.has(document.id) ? lockedDocument(document) : document,
     ),
+    inquiries: [],
     people: people.map((person) => withoutLinks(person, addresses)),
+    searches: [],
     sourceLinks: sourceLinks.filter(({ address }) => !addresses.has(address)),
     updates: [],
   };
