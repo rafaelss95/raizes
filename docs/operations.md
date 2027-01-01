@@ -478,6 +478,10 @@ A guest gets the text of a source, but no link to a document or an address that 
 
 The person sheet, the edit form, the book, and the GEDCOM file show them. The GEDCOM file writes `ASSO` with `RELA Godparent` for someone of the tree and a note for the others. A guest gets no godparent who is alive.
 
+A godparent of the tree opens their own sheet. The name of anyone else opens the window `?godparent`, with every baptism where the same name appears, the godchildren, and the documents. The window says that the same name does not prove that it is the same person. When a paper proves it and the person is a relative, use `personId`.
+
+The page finds them in `godparents` of each person and in the records of the documents, so nothing is written by hand. The value is the name without accents, particles, and old spellings, as in `?godparent=rui-sousa`. A name with one word, or that nobody could read whole, gets the baptism in the value too and never meets another one.
+
 ## Icons beside text
 
 `source/client/styles/icon-text.css` has the only rule that puts an icon beside a text. It covers every link, button, label, and summary with an icon, and centers both. The `centeredIcons` setting of `toolkit.config.json` turns on the check of the toolkit, which refuses a style that changes the alignment of one of those elements, or that moves an icon by hand.

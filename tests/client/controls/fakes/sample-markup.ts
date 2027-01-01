@@ -211,6 +211,10 @@ export const SAMPLE_MARKUP = `
   <div data-element="proposal-foot"></div>
 </div>
 <div data-element="photo-modal" class="suggestion-modal" hidden></div>
+<div data-element="godparent-modal" class="suggestion-modal" hidden>
+  <button data-dismiss data-part="close"></button>
+  <div data-element="godparent-body" class="window-body"></div>
+</div>
 <div data-element="levels-modal" class="suggestion-modal" hidden>
   <button data-dismiss data-part="close"></button>
   <div data-element="levels-body" class="window-body"></div>

@@ -122,12 +122,7 @@ function answerButton(name: string, selectedId: string): void {
 }
 
 function answerClick(target: Element): void {
-  if (openPaper(target)) {
-    return;
-  }
-  const leveledId = target.closest<HTMLElement>('[data-levels]')?.dataset.levels;
-  if (leveledId != null) {
-    pageAction('openLevels')(leveledId);
+  if (openPaper(target) || openExplanation(target)) {
     return;
   }
   const relativeId = target.closest<HTMLElement>('[data-go-to]')?.dataset.goTo;
@@ -171,6 +166,17 @@ function headHtml(person: Person): string {
   const bridge =
     explanation == null ? '' : `<div class="panel-role">${escapedHtml(explanation)}.</div>`;
   return `<div class="panel-head">${panelPhotoHtml(person)}<div class="panel-title"><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div>${missingSurname}<div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button edit-panel" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}" data-label="${panelCopy.edit}">${EDIT_ICON}<span data-admin-mark="lock" data-icon>${adminLockHtml()}</span></button><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
+}
+
+function openExplanation(target: Element): boolean {
+  const leveledId = target.closest<HTMLElement>('[data-levels]')?.dataset.levels;
+  const godparent = target.closest<HTMLElement>('[data-godparent]')?.dataset.godparent;
+  if (leveledId != null) {
+    pageAction('openLevels')(leveledId);
+  } else if (godparent != null) {
+    pageAction('openGodparent')(godparent, viewState.selectedId ?? '');
+  }
+  return (leveledId ?? godparent) != null;
 }
 
 function openMore(id: string): void {

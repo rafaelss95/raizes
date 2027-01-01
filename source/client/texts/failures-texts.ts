@@ -48,6 +48,7 @@ const screenNames = new Map<string, string>([
   [WindowName.FAILURES, failuresTexts.title],
   [WindowName.FILTERS, pageCopy.filters],
   [WindowName.GLOSSARY, pageCopy.glossary],
+  [WindowName.GODPARENT, pageCopy.godparent],
   [WindowName.HISTORY, pageCopy.treeHistory],
   [WindowName.HYPOTHESIS, pageCopy.reviewHypothesis],
   [WindowName.JOURNEY, pageCopy.journey],

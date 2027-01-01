@@ -16,6 +16,7 @@ test.each([
   ['?sources', 'archive:'],
   ['?hypotheses', 'questions:'],
   ['?mysteries=gil', 'questions:gil'],
+  ['?godparent=rui-sousa', 'godparent:rui-sousa'],
   ['?levels', 'levels:'],
   ['?levels=father', 'levels:father'],
   ['?progress=7', 'progress:7'],

@@ -21,7 +21,7 @@ test('links a godparent of the tree and writes the name of the others', () => {
   expect(html).toContain(godparentTexts.godparents);
   expect(html).toContain('data-go-to="aunt">Eva do Bosque</button>');
   expect(html).toContain(`${godparentTexts.probable}.`);
-  expect(html).toContain('Rui &lt;Porto&gt;<div');
+  expect(html).toContain('data-godparent="Rui &lt;Porto&gt;">Rui &lt;Porto&gt;</button>');
   expect(html).toContain('>Neighbor.</div>');
 });
 
@@ -30,7 +30,9 @@ test('lists the godchildren of the tree before the others', () => {
     { isProbable: true, personId: 'child' },
     { name: 'Nico' },
   ]);
-  expect(godchildLines(personOf('aunt')).join('')).toContain(godparentTexts.godchildren);
+  const html = godchildLines(personOf('aunt')).join('');
+  expect(html).toContain(godparentTexts.godchildren);
+  expect(html).toContain('<li>Nico</li>');
 });
 
 test('writes nothing for someone with neither', () => {

@@ -99,6 +99,7 @@ export const pageCopy = {
   generationsView: 'Gerações',
   glossary: windowTitles.glossary,
   glossarySearch: 'Buscar palavra',
+  godparent: windowTitles.godparent,
   hypothesisAction: 'O que fazer com esta hipótese',
   hypothesisDetails: 'Detalhes ou correção (opcional)',
   hypothesisExample: ({ exampleYear }: PageValues): string =>
