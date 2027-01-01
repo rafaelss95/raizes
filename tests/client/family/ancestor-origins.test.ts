@@ -78,7 +78,9 @@ test('puts cities inside states and states inside countries', () => {
     'brasil,sao-paulo': HALF,
   });
   const state = findOrigin(origins, 'brasil,pernambuco');
-  expect(sharesInside(origins, 'brasil,pernambuco')).toStrictEqual({ 'brasil,pernambuco,recife': QUARTER });
+  expect(sharesInside(origins, 'brasil,pernambuco')).toStrictEqual({
+    'brasil,pernambuco,recife': QUARTER,
+  });
   expect(state?.people.map(({ id }) => id)).toStrictEqual(['grandmother']);
 });
 
@@ -144,7 +146,9 @@ test('says nothing about the origin of someone without known parents', () => {
 
 test('keeps only what two records of a birth agree on', () => {
   const origins = originsWith({ mother: bornInEach('Recife, PE, Brasil', 'Olinda, PE, Brasil') });
-  expect(findOrigin(origins, 'brasil,pernambuco')?.people.map(({ id }) => id)).toStrictEqual(['mother']);
+  expect(findOrigin(origins, 'brasil,pernambuco')?.people.map(({ id }) => id)).toStrictEqual([
+    'mother',
+  ]);
   const agreeing = originsWith({ mother: bornInEach('Pernambuco, Brasil', 'Recife, PE, Brasil') });
   expect(findOrigin(agreeing, 'brasil,pernambuco,recife')?.share).toBe(HALF);
 });

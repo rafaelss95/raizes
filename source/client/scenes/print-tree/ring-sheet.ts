@@ -59,7 +59,7 @@ export function ringSheet(rootId: string): PrintSheet {
   return {
     ...paper,
     background: '#0f1d17',
-    personCount: rings.plates.length + 1,
+    personCount: new Set(rings.plates.map(({ id }) => id)).size + 1,
     shapes: [
       barkShapes(noise),
       woodShapes(),

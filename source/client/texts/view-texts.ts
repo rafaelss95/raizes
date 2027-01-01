@@ -1,3 +1,4 @@
+import { countedText } from '@rafaelss95/toolkit/counted-text';
 import type { CountWords } from '#source/client/family/count-words';
 import type { GenderWords } from '#source/client/family/relatives';
 import type { GenerationWords } from '#source/client/texts/generation-words';
@@ -59,7 +60,7 @@ export const viewCopy = {
   ofPerson: (word: string, name: string): string => `${word} de ${name}`,
   parent: { feminine: 'mãe', masculine: 'pai', unknownSex: 'pai ou mãe' },
   parents: 'pais',
-  peopleCount: (count: number): string => `${count} ${count === 1 ? 'pessoa' : 'pessoas'}`,
+  peopleCount: (count: number): string => countedText(count, 'pessoa', 'pessoas'),
   pluralWord: (word: string): string | null => pluralWords.get(word) ?? null,
   rootGeneration: (name: string): GenerationName => ({ heading: `Geração de ${name}`, link: name }),
   seePerson: 'Ver ficha',

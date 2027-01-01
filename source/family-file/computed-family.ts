@@ -18,6 +18,7 @@ import { familyOrNull } from '#source/client/family/family-file';
 import { familyFileTexts, fromText, inText } from '#source/client/texts/family-file-texts';
 import { citationsByPerson } from '#source/family-file/citations';
 import { ancestorIds, childrenByParent, generationsFrom } from '#source/family-file/family-links';
+import { levelUpdates } from '#source/family-file/level-updates';
 import { recordedDiscoveries } from '#source/family-file/recorded-discoveries';
 import { withRecordedFacts } from '#source/family-file/recorded-facts';
 import { citedPeople } from '#source/family-file/recorded-people';
@@ -32,9 +33,16 @@ const dayFormat = new Intl.DateTimeFormat('pt-BR', {
 });
 
 export function computedFamily(stored: StoredFamily): Family {
-  const { branches, documents, hypotheses, people, places, startPersonId, updates = [] } = stored;
-  const branchNames = branches.map(({ name }) => name);
+  const { knownLevels: _knownLevels, ...shown } = stored;
+  const { branches, documents, hypotheses, people, places, startPersonId } = shown;
+  const ids = new Set(people.map(({ id }) => id));
+  const levelChanges = (shown.levelChanges ?? []).filter(
+    ({ childId, parentId }) => ids.has(childId) && ids.has(parentId),
+  );
   const knownPeople = recordedPeople(stored);
+  const shownPeople = computedPeople(knownPeople, startPersonId);
+  const updates = [levelUpdates(levelChanges, shownPeople), shown.updates ?? []].flat();
+  const branchNames = branches.map(({ name }) => name);
   const nameById = new Map(people.map(({ id, name }) => [id, name]));
   const startName = nameById.get(startPersonId) ?? '';
   const lastUpdate = updates
@@ -42,7 +50,7 @@ export function computedFamily(stored: StoredFamily): Family {
     .toSorted()
     .at(-1);
   return {
-    ...stored,
+    ...shown,
     branches: branches.map(({ basePeople, id, name, side }) => ({
       basePeople,
       explanation: familyFileTexts.branchExplanation(
@@ -60,7 +68,8 @@ export function computedFamily(stored: StoredFamily): Family {
     ].flat(),
     documents: documents.map((document) => computedDocument(document)),
     hypotheses: computedHypotheses(hypotheses, stored),
-    people: computedPeople(knownPeople, startPersonId),
+    levelChanges,
+    people: shownPeople,
     places: Object.fromEntries(
       Object.entries(places).map(([id, place]) => [id, computedPlace(place)]),
     ),
@@ -69,6 +78,7 @@ export function computedFamily(stored: StoredFamily): Family {
       lastUpdate == null
         ? ''
         : familyFileTexts.updated(dayFormat.format(instantFrom(lastUpdate)), startName),
+    updates,
   };
 }
 

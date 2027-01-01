@@ -67,6 +67,12 @@ export enum RelationshipKind {
   SPOUSE = 'spouse',
 }
 
+export enum ScaleLevel {
+  CONFIRMED = 'confirmed',
+  PROBABLE = 'probable',
+  VERY_PROBABLE = 'very-probable',
+}
+
 export enum SearchOutcome {
   ASKED = 'asked',
   CLUE = 'clue',
@@ -83,6 +89,7 @@ export enum Sex {
 export enum SubjectKind {
   DOCUMENT = 'document',
   HYPOTHESIS = 'hypothesis',
+  LEVELS = 'levels',
   PERSON = 'person',
 }
 
@@ -145,6 +152,7 @@ export type Family = {
   indexRecords: ReadonlyArray<IndexRecord>;
   inquiries?: ReadonlyArray<Inquiry>;
   isGuest?: boolean;
+  levelChanges?: ReadonlyArray<LevelChange>;
   mapAreas: Readonly<Record<string, ReadonlyArray<string>>>;
   mapReferences: ReadonlyArray<MapReference>;
   meetings: ReadonlyArray<Meeting>;
@@ -192,7 +200,7 @@ export type FamilyUpdate = {
 
 export type Godparent = GodparentDetails & (GodparentInTree | GodparentOutsideTree);
 
-type GodparentDetails = { isProbable?: boolean; note?: string };
+type GodparentDetails = { isProbable?: boolean; note?: string; spouse?: string };
 
 type GodparentInTree = { name?: never; personId: string };
 
@@ -233,6 +241,14 @@ export type Inquiry = {
 type InquiryContact = { email: string; name?: string };
 
 export type InquiryStep = { date: string; kind: InquiryStepKind; text?: string };
+
+export type LevelChange = {
+  after: ScaleLevel;
+  before: ScaleLevel;
+  childId: string;
+  createdAt: string;
+  parentId: string;
+};
 
 type MapReference = { name: string; position: readonly [number, number]; scale: number };
 

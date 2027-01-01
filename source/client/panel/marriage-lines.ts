@@ -47,7 +47,7 @@ function dateFact({ label, places, proof, text }: Marriage): Fact {
   const [place = null] = names;
   const isEmpty = text.length + names.length === 0;
   const told = panelCopy.isToldByFamily(text) ? Proof.FAMILY : null;
-  const placed = placedText(isEmpty ? panelCopy.unknownDate : text, place, names);
+  const placed = placedText(isEmpty ? marriageListTexts.unknownDate : text, place, names);
   const fact = factOf(label, {
     ...placed,
     placeHtml: factPlaceHtml(places, panelCopy.marriage, placed.text),
@@ -70,7 +70,7 @@ function marriageHtml(marriage: Marriage): string {
   return [
     partnerHtml(marriage),
     `<div>${dateFact(marriage).valueHtml}</div>`,
-    noteHtml(end == null ? null : endLine(end)),
+    noteHtml(end == null || end === marriageListTexts.unknownEnd ? null : endLine(end)),
     childrenHtml(marriage),
     noteHtml(note),
   ].join('');

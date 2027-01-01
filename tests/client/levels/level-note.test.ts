@@ -5,7 +5,8 @@ import { Evidence, Proof } from '#source/client/family/family-types';
 import { LinkLevel } from '#source/client/family/link-level';
 import { firmestFirst } from '#source/client/family/path-level';
 import { startLevelNote } from '#source/client/levels/level-note';
-import { levelsHtml, toldLevelHtml } from '#source/client/levels/levels-markup';
+import { levelsHtml } from '#source/client/levels/levels-markup';
+import { toldLevelHtml } from '#source/client/levels/told-level';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { levelTexts } from '#source/client/texts/level-texts';
 import {

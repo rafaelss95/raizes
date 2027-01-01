@@ -1,0 +1,67 @@
+.godparent-baptism {
+  border-top: 0.0625rem solid var(--border-soft);
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-14) 0;
+}
+
+.godparent-baptism .document-card {
+  background-color: var(--document-card-fill, var(--plaque));
+  border: 0.0625rem solid var(--document-card-border, var(--border-soft));
+  padding: var(--space-8);
+}
+
+.godparent-baptism .godparent-link {
+  background-color: var(--subtle);
+  border: 0.0625rem solid var(--border);
+  font-size: var(--font-size-16);
+  font-weight: 600;
+  padding: var(--space-7) var(--space-12);
+}
+
+.godparent-baptisms {
+  list-style: none;
+  padding: var(--space-14) 0 0;
+}
+
+.godparent-caution {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-45);
+  padding-top: var(--space-4);
+}
+
+.godparent-child {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+
+.godparent-count {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-45);
+  padding-top: var(--space-4);
+}
+
+.godparent-label {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+}
+
+.godparent-line {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-45);
+}
+
+.godparent-modal .suggestion-box {
+  height: auto;
+}
+
+.godparent-name {
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-1-25);
+}
+
+.godparent-outsider {
+  font-size: var(--font-size-16);
+}

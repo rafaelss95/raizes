@@ -25,11 +25,6 @@
   padding: 0;
 }
 
-.archive-modal .window-close {
-  height: 2.5rem;
-  width: 2.5rem;
-}
-
 .archive-modal.family-window {
   --list-box-width: min(60rem, 100%);
   --window-body-top: var(--space-12);

@@ -4,10 +4,10 @@ import { FAMILY_FILE } from '#scripts/site-folders';
 import { reportProblems } from '#source/checks/report';
 import { searchesIn, searchProblems } from '#source/checks/search-rules';
 import { familyOrNull } from '#source/client/family/family-file';
+import { sortedJson } from '#source/family-file/sorted-json';
 import { isRecord, parsedJson } from '#source/infrastructure/json-values';
 
 const FOLDER_POSITION = 2;
-const INDENT = 2;
 const FOLDER = process.argv.at(FOLDER_POSITION) ?? '';
 const files = readdirSync(FOLDER, { encoding: 'utf8', recursive: true })
   .filter((file) => extname(file) === '.json')
@@ -31,17 +31,6 @@ if (family == null || !isRecord(written)) {
   problems.push(...searchProblems(family, searches));
 }
 if (problems.length === 0 && isRecord(written)) {
-  const text = JSON.stringify({ ...written, searches }, sortedKeys, INDENT);
-  writeFileSync(FAMILY_FILE, `${text}\n`);
+  writeFileSync(FAMILY_FILE, sortedJson({ ...written, searches }));
 }
 process.exitCode = reportProblems(problems);
-
-function sortedKeys(_key: string, value: unknown): unknown {
-  return isRecord(value) && !Array.isArray(value)
-    ? Object.fromEntries(
-        Object.keys(value)
-          .toSorted()
-          .map((key) => [key, value[key]]),
-      )
-    : value;
-}

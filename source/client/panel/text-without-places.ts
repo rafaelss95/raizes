@@ -67,7 +67,10 @@ function spellingsOf(place: string): ReadonlyArray<string> {
   const country = parts.at(-1) ?? '';
   return parts.slice(0, -1).flatMap((part, index) => {
     const rest = parts.slice(index).join(', ');
-    return STATE_PATTERN.test(part) ? [] : [shortPlaceText(rest), `${part}, ${country}`, part];
+    const island = `${part}, ${placeCopy.islandOf}${parts.slice(index + 1).join(', ')}`;
+    return STATE_PATTERN.test(part)
+      ? []
+      : [island, shortPlaceText(rest), `${part}, ${country}`, part];
   });
 }
 

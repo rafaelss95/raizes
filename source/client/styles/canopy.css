@@ -291,7 +291,7 @@
 .years {
   align-items: center;
   color: var(--text-soft);
-  white-space: nowrap;
+  white-space: pre;
 }
 
 [data-view='canopy'] .viewport {

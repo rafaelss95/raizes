@@ -29,7 +29,7 @@
   background-size: 0.3125rem 0.3125rem, 0.3125rem 0.3125rem;
   color: var(--text);
   cursor: pointer;
-  padding: var(--space-7) var(--space-30) var(--space-7) var(--space-9);
+  padding: var(--space-7) var(--space-30) var(--space-7) var(--space-12);
 }
 
 .multiselect-button,
@@ -204,7 +204,7 @@
 }
 
 .select-button {
-  padding: 0 var(--space-32) 0 var(--space-10);
+  padding: 0 var(--space-32) 0 var(--space-12);
   touch-action: manipulation;
 }
 

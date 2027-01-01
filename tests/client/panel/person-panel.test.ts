@@ -86,6 +86,7 @@ beforeEach(() => {
   registerPageActions({
     markGlossary: vi.fn<(elements: ReadonlyArray<HTMLElement>) => void>(),
     showDoubts: vi.fn<(id: string) => void>(),
+    showLevelMoves: vi.fn<(id: string) => void>(),
   });
   vi.useFakeTimers();
   setFamily(sampleFamily);
@@ -126,7 +127,7 @@ test('leaves out the button of the person the tree already starts from', () => {
   openPage(false);
   const html = panelHtml(changedFamily('child', {}));
   expect(html).not.toContain('view-from-here');
-  expect(html).toContain('>Irmão</div>');
+  expect(html).toContain('>Meio-irmão</div>');
 });
 
 test('writes every other fact of a person', () => {
@@ -212,6 +213,9 @@ test('answers each control of the panel', () => {
     openDocument: (id) => {
       calls.push(`document ${id}`);
     },
+    openGodparent: (name, childId) => {
+      calls.push(`godparent ${name} of ${childId}`);
+    },
     openPerson: (id) => {
       calls.push(`person ${id}`);
     },
@@ -228,6 +232,7 @@ test('answers each control of the panel', () => {
   startPersonPanel();
   viewState.selectedId = 'mother';
   press(panel, { dataset: { document: 'book' }, matched: '[data-document]' });
+  press(panel, { dataset: { godparent: 'Rui' }, matched: '[data-godparent]' });
   press(panel, { dataset: { goTo: 'aunt' }, matched: '[data-go-to]' });
   press(panel, { dataset: { element: 'suggest-from-panel' }, matched: '[data-element]' });
   press(panel, { dataset: { element: 'view-from-here' }, matched: '[data-element]' });
@@ -235,6 +240,7 @@ test('answers each control of the panel', () => {
   press(panel, { matched: '[data-element="close-panel"]' });
   expect(calls).toStrictEqual([
     'document book',
+    'godparent Rui of mother',
     'person aunt',
     'suggest mother',
     'view mother',

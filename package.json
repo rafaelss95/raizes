@@ -43,6 +43,7 @@
     "import:searches": "tsx scripts/import-searches.ts",
     "prebuild": "toolkit open",
     "prepare": "toolkit hooks",
+    "record:levels": "tsx scripts/record-levels.ts",
     "test": "vitest run --coverage"
   },
   "type": "module",

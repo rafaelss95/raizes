@@ -28,7 +28,7 @@ export const pageCopy = {
     `Foto ou PDF, até ${String(maximumFileCount)} arquivos de ${String(maximumMegabyteCount)} MB cada.`,
   backups: 'Cópias de segurança',
   book: 'Livro',
-  branches: 'Ramos',
+  branches: 'Ramo',
   branchesHelp: 'Ajuda: Ramos',
   branchesSharedTooltip: 'Quem descende de mais de um ramo aparece em todos eles.',
   branchesTooltip:
@@ -102,6 +102,7 @@ export const pageCopy = {
   generationsView: 'Gerações',
   glossary: windowTitles.glossary,
   glossarySearch: 'Buscar palavra',
+  godparent: windowTitles.godparent,
   hypothesisAction: 'O que fazer com esta hipótese',
   hypothesisDetails: 'Detalhes ou correção (opcional)',
   hypothesisExample: ({ exampleYear }: PageValues): string =>
@@ -163,6 +164,7 @@ export const pageCopy = {
   legendTwins: 'Gêmeos, linhas em V',
   legendUnmarried: 'Sem casamento registrado',
   legendVeryProbable: levelTexts.legend[LinkLevel.VERY_PROBABLE],
+  levelChanges: windowTitles.levelChanges,
   linesHelp: ancestorNumberTexts.repeatedExplanation(
     ancestorNumberTexts.badge(FEWEST_MEETING_LINES),
   ),
@@ -237,6 +239,7 @@ export const pageCopy = {
   searchPerson: 'Buscar pessoa',
   searchResults: 'Resultados da busca',
   sendImage: 'Enviar',
+  sendSuggestion: 'Enviar',
   shareHint: 'Toque e segure a imagem para salvar ou enviar.',
   showAll: 'Ver tudo',
   showMyTree: 'Ver minha árvore',

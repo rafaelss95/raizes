@@ -26,7 +26,15 @@ export function startHelpNote(): void {
   listenToLeaving(element);
   addEventListener('popstate', hideHelpNote);
   addEventListener('resize', placeNote);
-  addEventListener('scroll', placeNote, true);
+  addEventListener(
+    'scroll',
+    (event) => {
+      if (!isInside(element, event)) {
+        placeNote();
+      }
+    },
+    true,
+  );
 }
 
 export function toggleHelpNote(opener: HTMLElement, { html, label }: Explanation): void {

@@ -107,7 +107,7 @@ function descendantRelation(rootId: string, id: string): BloodRelation | null {
   };
 }
 
-function isHalfSibling(rootId: string, id: string): boolean {
+export function isHalfSibling(rootId: string, id: string): boolean {
   const ofRoot = parentIds(rootId);
   const ofPerson = parentIds(id);
   const shared = ofRoot.filter((parent) => ofPerson.includes(parent));

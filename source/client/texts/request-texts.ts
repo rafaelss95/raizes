@@ -10,7 +10,7 @@ export const requestTexts = {
   askAgain: 'Pedir de novo',
   building: 'Montando o zip…',
   download: 'Baixar o pedido',
-  empty: 'Nada novo para pedir agora.',
+  empty: 'Nada novo para pedir agora',
   emptyHint:
     'Tudo o que dá para procurar já foi pedido. Quando surgir uma pista, ela aparece aqui.',
   failure: 'Não deu para montar o zip. Confira a internet e tente de novo.',

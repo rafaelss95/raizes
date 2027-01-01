@@ -176,9 +176,11 @@ function godparentsFrom(value: unknown): ReadonlyArray<Godparent> {
       const name = cleanTextAt(godparent, 'name', NAME_LENGTH);
       const note = cleanTextAt(godparent, 'note', NOTE_LENGTH);
       const personId = cleanTextAt(godparent, 'personId', ID_LENGTH);
+      const spouse = cleanTextAt(godparent, 'spouse', NAME_LENGTH);
       const details = {
         ...(valueAt(godparent, 'isProbable') === true && { isProbable: true }),
         ...(note.length > 0 && { note }),
+        ...(spouse.length > 0 && { spouse }),
       };
       if (personId.length > 0) {
         return [{ personId, ...details }];

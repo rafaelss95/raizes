@@ -52,7 +52,7 @@ export const treeChangesTexts = {
   doubtReasonExample: 'Ex.: pode ser outra pessoa com o mesmo nome',
   doubtReasonMissing: 'Escreva por que é provável. Uma frase curta basta.',
   edit: 'Editar',
-  empty: 'Nenhuma mudança ainda.',
+  empty: 'Nenhuma mudança ainda',
   emptyHint: 'O que você mudar na árvore pelo site aparece aqui, com o botão para desfazer.',
   emptyValue: 'vazio',
   hypothesisClose: 'Tirar a hipótese da lista de Dúvidas',

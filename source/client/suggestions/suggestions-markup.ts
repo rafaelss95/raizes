@@ -25,6 +25,7 @@ import {
 } from '#source/client/texts/suggestions-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
+import { tabCountHtml } from '#source/client/windows/tab-count';
 import { ATTACHMENTS_PATH, SuggestionStatus } from '#source/infrastructure/wire-format';
 
 export enum SuggestionTab {
@@ -179,7 +180,7 @@ export function tabsHtml(
 ): string {
   const buttons = shownTabs.map((tab) => {
     const count = suggestions.filter((suggestion) => tabOf(suggestion) === tab).length;
-    return `<button aria-pressed="${String(tab === chosen)}" class="suggestion-tab" data-tab="${tab}" type="button">${tabTexts[tab]} ${String(count)}</button>`;
+    return `<button aria-pressed="${String(tab === chosen)}" class="suggestion-tab" data-tab="${tab}" type="button">${tabTexts[tab]}${tabCountHtml(count)}</button>`;
   });
   return `<div aria-label="${suggestionsTexts.tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>`;
 }

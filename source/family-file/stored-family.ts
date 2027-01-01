@@ -6,6 +6,7 @@ import type {
   Person,
   Place,
 } from '#source/client/family/family-types';
+import type { KnownLevels } from '#source/client/family/level-moves';
 import { isRecord, parsedJson } from '#source/infrastructure/json-values';
 
 export const computedFamilyFields = [
@@ -56,6 +57,7 @@ type StoredLists = {
   branches: ReadonlyArray<StoredBranch>;
   documents: ReadonlyArray<StoredDocument>;
   hypotheses: ReadonlyArray<StoredHypothesis>;
+  knownLevels?: KnownLevels;
   people: ReadonlyArray<StoredPerson>;
   places: Readonly<Record<string, StoredPlace>>;
 };

@@ -1,10 +1,11 @@
 import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
-import type { Godparent, Person } from '#source/client/family/family-types';
+import type { Person } from '#source/client/family/family-types';
 import type { Marriage } from '#source/client/family/marriages';
 import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { filiationState } from '#source/client/family/filiation';
+import { godparentGroups, groupText } from '#source/client/family/godparent-groups';
 import { godchildrenOf, godparentName } from '#source/client/family/godparents';
 import { isWeakLevel, parentageLevel, weakLevelBetween } from '#source/client/family/link-level';
 import {
@@ -96,7 +97,9 @@ export function personFacts(person: Person): ReadonlyArray<PersonFact> {
     {
       label: godparentTexts.godparents,
       proof: baptismProof ?? proof,
-      text: godparentsText(person.godparents ?? []),
+      text: godparentGroups(person.godparents ?? [])
+        .map((group) => groupText(group))
+        .join('; '),
     },
     isListed ? [] : singleMarriageFact(person),
     marriagesOutsideList(person, marriages).map((told) => ({
@@ -136,9 +139,9 @@ function filiationFact(person: Person): PersonFact {
   };
 }
 
-function godparentsText(godparents: ReadonlyArray<Godparent>): string {
-  return godparents
-    .map((godparent) => godparentWithRemark(godparentName(godparent), godparent))
+function godchildrenText(person: Person): string {
+  return godchildrenOf(person)
+    .map((godchild) => godparentWithRemark(godparentName(godchild), godchild))
     .join('; ');
 }
 
@@ -203,7 +206,7 @@ function relativeFacts(person: Person): ReadonlyArray<PersonFact> {
           partnerGroups(id, group).map(({ ids, label }) => ({ label, proof, text: namesOf(ids) })),
         ),
     { label: bookTexts.children, proof, text: namesOf(children) },
-    { label: godparentTexts.godchildren, proof, text: godparentsText(godchildrenOf(person)) },
+    { label: godparentTexts.godchildren, proof, text: godchildrenText(person) },
   ].flat();
 }
 

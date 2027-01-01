@@ -1,8 +1,8 @@
 export const attachmentCopy = { document: 'PDF', photo: 'Foto', remove: 'Remover' };
 export const formCopy = {
-  failure: 'Não foi possível enviar agora. Tente novamente em instantes.',
+  failure: 'Não foi possível enviar agora. Tente de novo em instantes.',
   nameMissing: 'Escreva seu nome.',
-  offline: 'Sem conexão. Tente novamente.',
+  offline: 'Sem conexão. Tente de novo.',
   saving: 'Salvando...',
 };
 export const hypothesisCopy = {
@@ -18,7 +18,7 @@ export const senderCopy = {
   otherPerson: 'Outra pessoa (não estou na árvore)',
 };
 export const suggestionCopy = {
-  generalPerson: 'Novo parente / Família geral',
+  generalPerson: 'Alguém novo ou a família toda',
   messageMissing: 'Escreva o que você quer acrescentar ou corrigir, ou anexe um arquivo.',
   profileRefusal: 'O seu perfil de acesso não permite enviar sugestões.',
   sent: 'Sugestão enviada.',

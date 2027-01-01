@@ -14,6 +14,7 @@ const lockingWindowIds = [
   'edit-modal',
   'export-modal',
   'glossary-modal',
+  'godparent-modal',
   'history-modal',
   'hypothesis-modal',
   'kinship-modal',
