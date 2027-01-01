@@ -8,7 +8,7 @@ export const unlinkTexts = {
       ? `${count} documento que era só dessas pessoas sai do Acervo.`
       : `${count} documentos que eram só dessas pessoas saem do Acervo.`,
   father: 'Só o pai',
-  kept: 'Nada é apagado. Fica tudo guardado, com o motivo, e dá para desfazer no Histórico da árvore.',
+  kept: 'Nada é apagado. Fica tudo guardado, com o motivo, e dá para desfazer no Histórico.',
   leave: (count: number): string =>
     count === 1 ? `Sai da árvore ${count} pessoa` : `Saem da árvore ${count} pessoas`,
   leftWith: (count: number): string =>

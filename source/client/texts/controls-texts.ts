@@ -20,9 +20,9 @@ export const controlsCopy = {
 export const fullScreenCopy = { enter: 'Tela cheia', leave: 'Sair da tela cheia' };
 export const adminMenuTexts = {
   access: 'Acesso ao sistema',
-  alerts: 'Avisos da árvore',
+  alerts: 'Avisos',
   back: 'Voltar ao menu',
-  history: 'Histórico da árvore',
+  history: 'Histórico',
   maintenance: 'Manutenção',
   reviewDocument: 'Conferir documento',
   suggestions: 'Sugestões recebidas',

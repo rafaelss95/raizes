@@ -58,7 +58,7 @@ export const treeChangesTexts = {
   hypothesisClose: 'Tirar a hipótese da lista de Dúvidas',
   hypothesisFailure: 'A ficha mudou, mas a hipótese continua em Dúvidas. Tente descartar por lá.',
   hypothesisHint:
-    'A hipótese sai da lista de Dúvidas. Quem enviou recebe um aviso. Dá para desfazer no Histórico da árvore.',
+    'A hipótese sai da lista de Dúvidas. Quem enviou recebe um aviso. Dá para desfazer no Histórico.',
   likelyDetailsMissing: 'Em Detalhes, escreva por que é provável. Uma frase curta basta.',
   name: 'Nome completo',
   nameMissing: 'Escreva o nome.',
