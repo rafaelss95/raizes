@@ -531,6 +531,16 @@ The first screen shows the pages of the book in order, drawn in `source/client/s
 
 A line joins the pages of a part above its name and its page count. A touch on a page opens it large. A touch on a choice in the middle of a move starts from where each page is, with the speed it has, and goes to the last choice. A new `BookPart` needs its place in `bookOrder`, its names in `book-choices.ts` and `part-label.ts`, and its pages in `samples.ts`.
 
+The documents and the people have a choice of their own, one by one, in `book-picker.ts`. It opens over the first screen, with the addresses `?book=documents` and `?book=people`. The shortcuts come first, then the search and the groups by generation, branch, or kind.
+
+"Principais" has the shortest certain documents that name a person with their parents, which `proof-documents.ts` finds on its own. `book-selection.ts` keeps the choice on the device. It stores the name of a shortcut or the items left out, so a new document enters the book without another choice. The book starts with everything.
+
+The page count of each document is measured once, so a choice changes the total at once. The pages of the people are estimated in proportion until the book is measured again, a moment after the last touch.
+
+Each small page has its size from the start and shows a sheet of paper with a leaf until it is drawn, part by part. A page that fails shows an arrow, and a touch tries again. The look comes from `dialogs/loading.ts`, which has one `LoadingState` and serves any part of the page that waits.
+
+The caption of a document takes the room it needs at the foot of the sheet, and the picture takes the rest. A long caption never starts another page.
+
 `BookWriter` lays out the pages and hands each stroke to a press. `PdfPress` writes the PDF, and `SamplePress` keeps the strokes to draw a page on a canvas. Both measure the text in the same way, so the page counts and the pages of the first screen, small and large, are the ones of the PDF, without creating it. The leather cover comes from `cover-sheet.ts` in all of them.
 
 ## Comparison of documents

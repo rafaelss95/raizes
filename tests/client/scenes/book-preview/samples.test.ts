@@ -10,8 +10,8 @@ import {
   samples,
 } from '#source/client/scenes/book-preview/samples';
 import { createdBook, sampledBook } from '#source/client/scenes/book/book-pages';
-import { bookOrder } from '#source/client/scenes/book/book-types';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import { choiceOf, quietSampling } from '#tests/client/scenes/fakes/book-choice';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 import { pageTexts } from '#tests/client/scenes/fakes/pdf-pages';
@@ -19,18 +19,13 @@ import { familyWithPerson } from '#tests/support/scene-family';
 import { tinyJpeg } from '#tests/support/tiny-jpeg';
 
 const LONG_NOTE = 'A long note of the first person. '.repeat(400);
-const parts = new Set(bookOrder);
-
-function rest(): Promise<void> {
-  return Promise.resolve();
-}
 
 function openedBook(): Promise<SampledBook> {
   openWholePage({ family: familyWithPerson('child', { notes: [LONG_NOTE] }) });
   FakeCanvas.picture = tinyJpeg();
   vi.stubGlobal('Image', FakeImage);
   vi.stubGlobal('setTimeout', queueMicrotask);
-  return sampledBook(parts, rest, viewState.rootId);
+  return sampledBook(choiceOf(), quietSampling, viewState.rootId);
 }
 
 function sampleOf(name: SampleName): Sample {
@@ -40,7 +35,7 @@ function sampleOf(name: SampleName): Sample {
 
 test('finds the page of the parent after a person with many pages', async () => {
   const book = await openedBook();
-  const { bytes } = await createdBook(parts, rest, viewState.rootId);
+  const { bytes } = await createdBook(choiceOf(), quietSampling.rest, viewState.rootId);
   const pages = await pageTexts(bytes);
   const page = samplePageNumber(sampleOf(SampleName.PARENT), book);
   expect(page).toBeGreaterThan(samplePageNumber(sampleOf(SampleName.PERSON), book) + 1);

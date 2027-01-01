@@ -256,6 +256,10 @@
   --line-height-44-pixels: 2.75rem;
   --line-height-46-pixels: 2.875rem;
   --line-height-none: 0;
+  --loading-ink: #6b5222;
+  --loading-leaf: #a9853c;
+  --loading-line: rgb(107 82 34 / 16%);
+  --loading-shine: rgb(255 255 255 / 45%);
   --mist-82: rgb(226 234 226 / 82%);
   --moss: #1f2d25;
   --night: #0c1714;

@@ -1,0 +1,158 @@
+.book-groupings[data-count='2'] {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.book-modal .book-shortcut {
+  background-color: var(--shortcut-background, transparent);
+  border: 0.0625rem solid var(--shortcut-border, var(--border));
+  border-radius: var(--radius-10);
+  color: var(--text);
+  cursor: var(--shortcut-cursor, pointer);
+  display: grid;
+  font-size: var(--font-size-14);
+  gap: var(--space-2);
+  line-height: var(--line-height-1-25);
+  min-height: 3.5rem;
+  padding: var(--space-8) var(--space-4);
+  place-content: center;
+  text-align: center;
+}
+
+.book-modal .book-shortcut:active {
+  transform: scale(0.97);
+}
+
+.book-modal .book-shortcut[aria-pressed='true'] {
+  --shortcut-background: var(--accent-soft);
+  --shortcut-border: var(--accent);
+}
+
+.book-modal .book-shortcut[disabled] {
+  --shortcut-cursor: default;
+  opacity: 0.5;
+}
+
+.book-modal .picked-item {
+  align-items: center;
+  border-top: 0.0625rem solid var(--border-soft);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  font-size: var(--font-size-14);
+  gap: var(--space-12);
+  min-height: 3.25rem;
+  padding: var(--space-6) 0 var(--space-6) var(--space-4);
+}
+
+.book-modal .picked-item:active {
+  opacity: 0.7;
+}
+
+.book-picker {
+  background-color: var(--surface);
+  inset: 0;
+  position: absolute;
+  z-index: var(--layer-page-viewer);
+}
+
+.book-picker-hint {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-1-45);
+  min-height: 1lh;
+}
+
+.book-picker-icon {
+  fill: none;
+  flex: none;
+  height: 1.25rem;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  width: 1.25rem;
+}
+
+.book-picker-list {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  padding: 0 var(--space-16) var(--space-16);
+}
+
+.book-picker-tools {
+  border-bottom: 0.0625rem solid var(--border-soft);
+  display: grid;
+  flex: none;
+  gap: var(--space-10);
+  padding: var(--space-12) var(--space-16);
+}
+
+.book-picker:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.book-shortcut small {
+  color: var(--text-soft);
+  font-size: var(--font-size-12);
+  font-variant-numeric: tabular-nums;
+  min-height: 1lh;
+}
+
+.book-shortcuts {
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.picked-group {
+  border-bottom: 0.0625rem solid var(--border-soft);
+}
+
+.picked-group-chevron {
+  color: var(--text-soft);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-200) ease;
+  }
+}
+
+.picked-group-head {
+  align-items: center;
+  background-color: var(--surface);
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: var(--layer-round);
+}
+
+.picked-group-name {
+  align-items: center;
+  background-color: transparent;
+  border: 0;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex: 1;
+  font-size: var(--font-size-15);
+  gap: var(--space-8);
+  min-height: 3.25rem;
+  min-width: 0;
+  padding: var(--space-6) 0;
+  text-align: start;
+}
+
+.picked-group-name:active {
+  opacity: 0.7;
+}
+
+.picked-group-name[aria-expanded='true'] .picked-group-chevron {
+  transform: rotate(90deg);
+}
+
+.picked-item .document-thumbnail {
+  height: 2.75rem;
+  width: 3.5rem;
+}

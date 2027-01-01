@@ -26,7 +26,7 @@ export class SamplePage implements BookSurface {
     this.#isTinted = isTinted;
   }
 
-  async drawOn(canvas: HTMLCanvasElement): Promise<void> {
+  async drawOn(canvas: HTMLCanvasElement): Promise<boolean> {
     const context = canvasContext(canvas);
     const scale = canvas.width / pageSize.width;
     context.setTransform(scale, 0, 0, scale, 0, 0);
@@ -38,18 +38,20 @@ export class SamplePage implements BookSurface {
       context.fillRect(0, 0, pageSize.width, pageSize.height);
       Object.assign(context, { globalCompositeOperation: 'source-over' });
     }
-    await Promise.all(
+    const shown = await Promise.all(
       this.#photos.map(async ({ area, file, missing }) => {
         const source = await loadedSource(file);
         if (source != null) {
           drawPhoto(context, source, area);
-          return;
+          return true;
         }
         for (const stroke of missing) {
           stroke(context);
         }
+        return false;
       }),
     );
+    return shown.every(Boolean);
   }
 
   ellipse({ x, y }: Point, radius: number, { border, borderWidth = 0.8, fill }: ShapeLook): void {

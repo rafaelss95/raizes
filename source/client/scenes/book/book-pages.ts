@@ -1,5 +1,6 @@
-import type { Person } from '#source/client/family/family-types';
+import type { FamilyDocument, Person } from '#source/client/family/family-types';
 import type { BookPress } from '#source/client/scenes/book/book-press';
+import type { BookChoice } from '#source/client/scenes/book/book-types';
 import type { SamplePage } from '#source/client/scenes/book/sample-page';
 import { family, personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
@@ -52,36 +53,65 @@ const shares = {
 };
 const SITE_LANGUAGE = 'pt-BR';
 
+export async function countedDocuments(
+  documents: ReadonlyArray<FamilyDocument>,
+  rest: () => Promise<void>,
+): Promise<ReadonlyMap<string, number>> {
+  const writer = new BookWriter(await createdSamplePress());
+  const pageCounts = new Map<string, number>();
+  for (const familyDocument of documents) {
+    await rest();
+    const before = writer.pageNumber;
+    await writeDocument(writer, familyDocument);
+    pageCounts.set(familyDocument.id, writer.pageNumber - before);
+  }
+  return pageCounts;
+}
+
 export async function createdBook(
-  parts: ReadonlySet<BookPart>,
+  choice: BookChoice,
   showProgress: ShowProgress,
   rootId: string,
 ): Promise<CreatedBook> {
   const { bytes, missingSheets } = await writtenBook(await createdPdfPress(), {
-    parts,
+    choice,
     rootId,
+    showPages: ignorePages,
     showProgress,
   });
   return { bytes, missingSheetCount: missingSheets.length };
 }
 
 export async function sampledBook(
-  parts: ReadonlySet<BookPart>,
-  rest: () => Promise<void>,
+  choice: BookChoice,
+  { rest, showPages }: Sampling,
   rootId: string,
 ): Promise<SampledBook> {
   const press = await createdSamplePress();
-  const { branchPages, contents, pagesOf, starts } = await writtenBook(press, {
-    parts,
+  const book = await writtenBook(press, {
+    choice,
     rootId,
+    showPages: (written) => {
+      showPages(sampleOf(written, press.pages));
+    },
     showProgress: rest,
   });
+  return sampleOf(book, press.pages);
+}
+
+function ignorePages(): void {}
+
+function sampleOf(
+  { branchPages, contents, documentPages, rootId, starts, writer }: Book,
+  pages: ReadonlyArray<SamplePage>,
+): SampledBook {
   const fan = contents.find(({ title }) => title === bookTexts.generationsTitle);
   return {
     branchPages,
+    documentPages,
     fanPage: fan?.pageNumber ?? 1,
-    pages: press.pages,
-    pagesOf,
+    pages,
+    pagesOf: (id) => writer.pagesOf(id),
     rootId,
     starts,
   };
@@ -89,7 +119,7 @@ export async function sampledBook(
 
 async function writtenBook(
   press: BookPress,
-  { parts, rootId, showProgress }: BookOrder,
+  { choice, rootId, showPages, showProgress }: BookOrder,
 ): Promise<WrittenBook> {
   const writer = new BookWriter(press);
   const contents: BookSection[] = [];
@@ -97,20 +127,32 @@ async function writtenBook(
   const starts = new Map<BookPart, number>();
   await showProgress(shares.start, bookTexts.preparingCover);
   const branchPages: number[] = [];
-  const book = { branchPages, contents, missingSheets, rootId, writer };
+  const book: Book = {
+    branchPages,
+    choice,
+    contents,
+    documentPages: new Map(),
+    missingSheets,
+    rootId,
+    showPages: () => {
+      showPages(book);
+    },
+    starts,
+    writer,
+  };
   await writeCover(book);
   const contentsTop = writeIntroduction(book);
   const contentsPage = writer.pageNumber;
-  for (const part of bookOrder.filter((each) => parts.has(each))) {
+  for (const part of bookOrder.filter((each) => choice.parts.has(each))) {
     starts.set(part, writer.pageNumber + 1);
     await writePart(book, part, showProgress);
+    book.showPages();
   }
   await showProgress(shares.finish, bookTexts.numberingPages);
   writeContents(book, contentsPage, contentsTop);
   await showProgress(shares.sewing, bookTexts.sewing);
   const bytes = await writer.finish(bookTitle(firstName(rootId)));
-  const pagesOf = (id: string): ReadonlyArray<number> => writer.pagesOf(id);
-  return { branchPages, bytes, contents, missingSheets, pagesOf, starts };
+  return { ...book, bytes };
 }
 
 async function writePart(book: Book, part: BookPart, showProgress: ShowProgress): Promise<void> {
@@ -178,7 +220,7 @@ async function writeCover({ rootId, writer }: Book): Promise<void> {
 }
 
 async function writeDocuments(book: Book, showProgress: ShowProgress): Promise<void> {
-  const documents = readableDocuments();
+  const documents = readableDocuments().filter(({ id }) => book.choice.documentIds.has(id));
   for (const [index, familyDocument] of documents.entries()) {
     if (index === 0) {
       book.contents.push({ pageNumber: book.writer.pageNumber + 1, title: bookTexts.documents });
@@ -186,8 +228,13 @@ async function writeDocuments(book: Book, showProgress: ShowProgress): Promise<v
     const written = index / documents.length;
     const share = shares.documents + (shares.index - shares.documents) * written;
     await showProgress(share, documentPhrase(written));
+    const before = book.writer.pageNumber;
     const missing = await writeDocument(book.writer, familyDocument);
+    book.documentPages.set(familyDocument.id, book.writer.pageNumber - before);
     book.missingSheets.push(...missing);
+    if (index === 0) {
+      book.showPages();
+    }
   }
 }
 
@@ -258,8 +305,9 @@ function writeIntroduction({ writer }: Book): number {
 }
 
 function writePeople(book: Book): void {
-  const { rootId } = book;
-  for (const [index, person] of sortedPeople(rootId).entries()) {
+  const { choice, rootId } = book;
+  const people = sortedPeople(rootId).filter(({ id }) => choice.personIds.has(id));
+  for (const [index, person] of people.entries()) {
     if (index === 0) {
       startSection(book, bookTexts.people);
     }
@@ -286,13 +334,22 @@ function writeTreePages(book: Book): void {
 
 type Book = {
   branchPages: number[];
+  choice: BookChoice;
   contents: BookSection[];
+  documentPages: Map<string, number>;
   missingSheets: string[];
   rootId: string;
+  showPages: () => void;
+  starts: Map<BookPart, number>;
   writer: BookWriter;
 };
 
-type BookOrder = { parts: ReadonlySet<BookPart>; rootId: string; showProgress: ShowProgress };
+type BookOrder = {
+  choice: BookChoice;
+  rootId: string;
+  showPages: (book: Book) => void;
+  showProgress: ShowProgress;
+};
 
 type BookSection = { pageNumber: number; title: string };
 
@@ -300,6 +357,7 @@ export type CreatedBook = { bytes: Uint8Array; missingSheetCount: number };
 
 export type SampledBook = {
   branchPages: ReadonlyArray<number>;
+  documentPages: ReadonlyMap<string, number>;
   fanPage: number;
   pages: ReadonlyArray<SamplePage>;
   pagesOf: (id: string) => ReadonlyArray<number>;
@@ -307,13 +365,10 @@ export type SampledBook = {
   starts: ReadonlyMap<BookPart, number>;
 };
 
+type Sampling = { rest: () => Promise<void>; showPages: (book: SampledBook) => void };
+
 type ShowProgress = (share: number, text: string) => Promise<void>;
 
-type WrittenBook = {
-  branchPages: ReadonlyArray<number>;
-  bytes: Uint8Array;
-  contents: ReadonlyArray<BookSection>;
-  missingSheets: ReadonlyArray<string>;
-  pagesOf: (id: string) => ReadonlyArray<number>;
-  starts: ReadonlyMap<BookPart, number>;
-};
+type WrittenBook = Book & WrittenFile;
+
+type WrittenFile = { bytes: Uint8Array };

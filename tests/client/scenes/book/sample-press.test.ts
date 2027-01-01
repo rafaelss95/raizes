@@ -6,6 +6,7 @@ import { BookFont, bookOrder, BookPart } from '#source/client/scenes/book/book-t
 import { createdSamplePress } from '#source/client/scenes/book/sample-press';
 import { bookTexts } from '#source/client/texts/book-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import { choiceOf, quietSampling } from '#tests/client/scenes/fakes/book-choice';
 import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 import { pageTexts } from '#tests/client/scenes/fakes/pdf-pages';
@@ -23,19 +24,15 @@ function open(surnames: ReadonlyArray<string> = ['Lago']): void {
   vi.stubGlobal('setTimeout', queueMicrotask);
 }
 
-function rest(): Promise<void> {
-  return Promise.resolve();
-}
-
 function textsOf(canvas: unknown): ReadonlyArray<string> {
   return canvas instanceof FakeCanvas ? textsOn(canvas).filter((text) => text.length > 0) : [];
 }
 
 test('has the same pages as the PDF for every choice', async () => {
   open();
-  for (const parts of [new Set(bookOrder), new Set([BookPart.TREE, BookPart.INDEX])]) {
-    const sample = await sampledBook(parts, rest, viewState.rootId);
-    const { bytes } = await createdBook(parts, rest, viewState.rootId);
+  for (const parts of [bookOrder, [BookPart.TREE, BookPart.INDEX]]) {
+    const sample = await sampledBook(choiceOf(parts), quietSampling, viewState.rootId);
+    const { bytes } = await createdBook(choiceOf(parts), quietSampling.rest, viewState.rootId);
     const pages = await pageTexts(bytes);
     expect(sample.pages).toHaveLength(pages.length);
     let total = 0;
@@ -49,9 +46,8 @@ test('has the same pages as the PDF for every choice', async () => {
 
 test('draws each page on a canvas with the texts of the PDF', async () => {
   open();
-  const parts = new Set(bookOrder);
-  const { pages } = await sampledBook(parts, rest, viewState.rootId);
-  const { bytes } = await createdBook(parts, rest, viewState.rootId);
+  const { pages } = await sampledBook(choiceOf(), quietSampling, viewState.rootId);
+  const { bytes } = await createdBook(choiceOf(), quietSampling.rest, viewState.rootId);
   const written = await pageTexts(bytes);
   for (const [index, page] of pages.entries()) {
     const canvas = document.createElement('canvas');
@@ -86,7 +82,11 @@ test('writes the message of the PDF in place of a photo that does not open', asy
 
 test('keeps many surnames on the page after the cover', async () => {
   open(Array.from({ length: 30 }, (_item, index) => `Surname${String(index)}`));
-  const { bytes } = await createdBook(new Set([BookPart.TREE]), rest, viewState.rootId);
+  const { bytes } = await createdBook(
+    choiceOf([BookPart.TREE]),
+    quietSampling.rest,
+    viewState.rootId,
+  );
   const [, introduction] = await pageTexts(bytes);
   expect(introduction).toContain('Surname29');
   expect(introduction).toContain(bookTexts.howToRead);

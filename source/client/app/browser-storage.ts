@@ -2,6 +2,7 @@ export enum StorageKey {
   ADMINISTRATOR = 'raizes-administrator',
   AUTHOR = 'raizes-author',
   BIRTHDAYS = 'raizes-birthdays',
+  BOOK = 'raizes-book',
   HINT = 'raizes-hint',
   MENU = 'raizes-menu',
   OPENING = 'raizes-opening',

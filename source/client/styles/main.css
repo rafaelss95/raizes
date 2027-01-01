@@ -6,6 +6,7 @@
 @import '#source/client/styles/backups.css';
 @import '#source/client/styles/birthdays.css';
 @import '#source/client/styles/book-film.css';
+@import '#source/client/styles/book-picker.css';
 @import '#source/client/styles/book.css';
 @import '#source/client/styles/breakpoints.css';
 @import '#source/client/styles/calendar.css';
@@ -41,6 +42,7 @@
 @import '#source/client/styles/kinship.css';
 @import '#source/client/styles/legend.css';
 @import '#source/client/styles/lines.css';
+@import '#source/client/styles/loading.css';
 @import '#source/client/styles/locked-documents.css';
 @import '#source/client/styles/map.css';
 @import '#source/client/styles/menu.css';

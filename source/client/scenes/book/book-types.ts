@@ -13,6 +13,7 @@ export const bookOrder = [
   BookPart.DOCUMENTS,
   BookPart.INDEX,
 ];
+export const pickedParts = [BookPart.DOCUMENTS, BookPart.PEOPLE] as const;
 
 export enum BookFont {
   BOLD = 'bold',
@@ -50,6 +51,26 @@ export const textStyles = {
   origin: { color: bookColors.soft, font: BookFont.REGULAR, lineHeight: 10, size: 7.5 },
   section: { color: bookColors.accent, font: BookFont.BOLD, lineHeight: 18, size: 13 },
 } satisfies Record<string, TextStyle>;
+
+export function bookPartOf(value: string | null | undefined): BookPart | null {
+  return bookOrder.find((part) => part === value) ?? null;
+}
+
+export function isPicked(part: BookPart): part is PickedPart {
+  return pickedParts.some((picked) => picked === part);
+}
+
+export function pickedPartOf(value: string | null | undefined): PickedPart | null {
+  return pickedParts.find((part) => part === value) ?? null;
+}
+
+export type BookChoice = {
+  documentIds: ReadonlySet<string>;
+  parts: ReadonlySet<BookPart>;
+  personIds: ReadonlySet<string>;
+};
+
+export type PickedPart = BookPart.DOCUMENTS | BookPart.PEOPLE;
 
 export type TextPlace = { align?: TextAlign; width: number; x: number };
 

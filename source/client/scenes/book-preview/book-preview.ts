@@ -34,12 +34,16 @@ export class BookPreview {
   readonly #rootId: string;
   readonly #tiles: ReadonlyArray<PageTile>;
 
-  constructor(rootId: string, onEnlarge: Enlarge) {
+  constructor(rootId: string, { onEnlarge, onRetry }: PreviewListeners) {
     this.#rootId = rootId;
     this.#tiles = samples.map((sample) => {
       const tile = new PageTile(sample);
       tile.element.addEventListener('click', () => {
-        onEnlarge({ tile, tiles: this.#shownTiles() });
+        if (tile.isFailed) {
+          openAgain(tile, onRetry).catch(ignoreFailure);
+        } else {
+          onEnlarge({ tile, tiles: this.#shownTiles() });
+        }
       });
       return tile;
     });
@@ -55,6 +59,24 @@ export class BookPreview {
       }
     });
     this.#observer.observe(this.#desk);
+  }
+
+  async draw(book: SampledBook): Promise<void> {
+    await Promise.all(
+      this.#tiles.map(async (tile) => {
+        const { part } = tile.sample;
+        const page = book.pages[samplePageNumber(tile.sample, book) - 1];
+        if (page != null && book.starts.has(part)) {
+          await tile.draw(page);
+        }
+      }),
+    );
+  }
+
+  fail(): void {
+    for (const tile of this.#tiles) {
+      tile.fail();
+    }
   }
 
   async gather(film: HTMLCanvasElement): Promise<void> {
@@ -125,14 +147,13 @@ export class BookPreview {
         last.element.dataset.pile = String(count > mates.length);
       }
     }
-    await Promise.all(
-      this.#tiles.map(async (tile) => {
-        const page = book.pages[samplePageNumber(tile.sample, book) - 1];
-        if (page != null && counts.has(tile.sample.part)) {
-          await tile.draw(page);
-        }
-      }),
-    );
+    await this.draw(book);
+  }
+
+  wait(): void {
+    for (const tile of this.#tiles) {
+      tile.wait();
+    }
   }
 
   #areaOf(element: Element): Area {
@@ -197,6 +218,13 @@ function moveTiming({ index, isLeaving, isTraveling }: TurnToMove): TileMove {
   return { delay, duration: durations.travel, isLifted: true };
 }
 
+async function openAgain(tile: PageTile, onRetry: () => void): Promise<void> {
+  const hasPage = await tile.drawAgain();
+  if (!hasPage) {
+    onRetry();
+  }
+}
+
 function pilePlace({ x, y }: Point, { index, scale, tilt }: Pile): PagePlace {
   const half = { height: tilePage.height / 2, width: tilePage.width / 2 };
   const across = half.width * Math.cos(tilt) - half.height * Math.sin(tilt);
@@ -223,5 +251,7 @@ function slotPlace(area: Area | undefined, side: number): PagePlace {
 type Enlarge = (enlarged: EnlargedTile) => void;
 
 type Pile = { index: number; scale: number; tilt: number };
+
+type PreviewListeners = { onEnlarge: Enlarge; onRetry: () => void };
 
 type TurnToMove = { index: number; isLeaving: boolean; isTraveling: boolean };

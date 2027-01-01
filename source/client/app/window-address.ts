@@ -10,6 +10,7 @@ import {
 import { textPartOrNull } from '#source/client/family/document-text';
 import { family, isGuest, isKnownPerson } from '#source/client/family/family-store';
 import { isPeopleFilter } from '#source/client/people/people-filter';
+import { pickedPartOf } from '#source/client/scenes/book/book-types';
 
 const PAIR_LENGTH = 2;
 const ACCESS_SCREEN_PATTERN = /^(?:|new|[\da-f]{12})$/u;
@@ -47,6 +48,7 @@ const names = new Map<string, WindowName>([
 ]);
 const checks = new Map<WindowName, ValueCheck>([
   [WindowName.ACCESS, (value): boolean => ACCESS_SCREEN_PATTERN.test(value)],
+  [WindowName.BOOK, (value): boolean => value.length === 0 || pickedPartOf(value) != null],
   [WindowName.COMPARE, isDocumentPair],
   [WindowName.CORRECTION, isDocumentPart],
   [WindowName.DISCOVERIES, isDiscoveryTab],

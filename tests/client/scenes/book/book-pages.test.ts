@@ -11,6 +11,7 @@ import { bookTexts, documentPhrase, readyText, treeTitle } from '#source/client/
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { MissingCanvasError } from '#source/errors/missing-canvas-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import { choiceOf } from '#tests/client/scenes/fakes/book-choice';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
 import { pageTexts } from '#tests/client/scenes/fakes/pdf-pages';
@@ -55,7 +56,7 @@ async function writtenPages(
   FakeCanvas.picture = tinyJpeg();
   vi.stubGlobal('Image', FakeImage);
   vi.stubGlobal('setTimeout', queueMicrotask);
-  const { bytes } = await createdBook(parts, showProgress, viewState.rootId);
+  const { bytes } = await createdBook(choiceOf(parts), showProgress, viewState.rootId);
   return pageTexts(bytes);
 }
 
@@ -153,10 +154,17 @@ test('writes the original and the current text of a document without the marks',
   expect(pages.at(-1)).toContain('Sample text');
 });
 
+test('keeps a document with a long origin on one page for each sheet', async () => {
+  const location = 'A shelf with a very long name. '.repeat(20);
+  const documents = [{ ...sampleDocument, location }];
+  const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), bookFamily({ documents }));
+  expect(pages).toHaveLength(5);
+});
+
 test('fails when the device draws no picture', async () => {
   openWholePage({ family: bookFamily() });
   FakeCanvas.picture = null;
-  await expect(createdBook(every, showProgress, viewState.rootId)).rejects.toThrow(
+  await expect(createdBook(choiceOf(every), showProgress, viewState.rootId)).rejects.toThrow(
     MissingCanvasError,
   );
 });
@@ -188,14 +196,14 @@ test('goes on without an image that does not open', async () => {
   const pages = await writtenPages(new Set([BookPart.DOCUMENTS]), bookFamily({ documents }));
   expect(pages.at(-2)).toContain(bookTexts.missingSheet);
   expect(pages.at(-1)).toContain('Sample text');
-  const book = await createdBook(new Set([BookPart.DOCUMENTS]), showProgress, viewState.rootId);
+  const book = await createdBook(choiceOf([BookPart.DOCUMENTS]), showProgress, viewState.rootId);
   expect(book.missingSheetCount).toBe(1);
 });
 
 test('goes on when an image opens but cannot be drawn', async () => {
   await writtenPages(new Set([BookPart.INDEX]));
   const book = await createdBook(
-    new Set([BookPart.DOCUMENTS]),
+    choiceOf([BookPart.DOCUMENTS]),
     loseTheCanvasOnDocuments,
     viewState.rootId,
   );
