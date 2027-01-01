@@ -40,15 +40,6 @@ export async function isOwnerAlone(environment: Environment): Promise<boolean> {
   );
 }
 
-export function ownerRights(email: string): Administrator {
-  return {
-    email,
-    permissions: ownerPermissions,
-    profile: AccessProfile.OWNER,
-    reaches: () => true,
-  };
-}
-
 export function reachesEntry({ reaches }: Administrator, { change }: TreeEntry): boolean {
   return peopleOfChange(change).some((id) => reaches(id));
 }
@@ -62,6 +53,15 @@ export function reachesSuggestion(
     .map((field) => suggestion[field])
     .find((id) => typeof id === 'string' && id.length > 0);
   return reaches(typeof subject === 'string' ? subject : '');
+}
+
+function ownerRights(email: string): Administrator {
+  return {
+    email,
+    permissions: ownerPermissions,
+    profile: AccessProfile.OWNER,
+    reaches: () => true,
+  };
 }
 
 async function reachOf(environment: Environment, email: string): Promise<Administrator['reaches']> {

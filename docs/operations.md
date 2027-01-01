@@ -158,7 +158,7 @@ The Worker is `raizes`, at `https://raizes.espacocriativo.workers.dev`. `wrangle
 | `PUT /api/documents/<id>`             | Owner              | Reserves a document, or opens it to the family            |
 | `PUT /api/person-photos/<id>`         | That person        | Stores the photo of a person, at most 40 in ten minutes   |
 
-The owner is an e-mail of `ACCESS_ADMINISTRATORS`, or a signed-in request with the header `authorization: Bearer <ADMIN_TOKEN>`. `ADMIN_TOKEN` is a secret of the Worker, set in Cloudflare and never in this repository.
+The owner is an e-mail of `ACCESS_ADMINISTRATORS`.
 
 ## Suggestions and notifications
 
