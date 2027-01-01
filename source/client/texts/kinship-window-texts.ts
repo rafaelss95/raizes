@@ -1,6 +1,6 @@
+import { kinshipOfViewer } from '#source/client/texts/kinship-words';
+
 const SPOUSE_PATTERN = /^(?:ex-)?(?:cônjuge|esposa|marido)$/u;
-const articles = [' da ', ' do '];
-const ARTICLE_LENGTH = ' da'.length;
 export const kinshipWindowCopy = {
   change: 'Trocar',
   choosePerson: 'Escolher pessoa',
@@ -38,13 +38,7 @@ export function kinshipSentenceText({
   if (otherName != null) {
     return `${subject} é ${label} de ${otherName}`;
   }
-  const cut = Math.max(...articles.map((article) => label.lastIndexOf(article)));
-  if (cut === -1) {
-    return `${subject} é ${isSubjectFemale ? 'sua' : 'seu'} ${label}`;
-  }
-  const beginning = label.slice(0, cut + ARTICLE_LENGTH);
-  const possessive = beginning.endsWith('a') ? 'sua' : 'seu';
-  return `${subject} é ${beginning} ${possessive} ${label.slice(beginning.length + 1)}`;
+  return `${subject} é ${kinshipOfViewer(label, isSubjectFemale ? 'sua' : 'seu')}`;
 }
 
 export function cousinExplanationText(explanation: CousinExplanation): string {

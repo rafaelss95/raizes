@@ -1,5 +1,7 @@
 import { capitalized } from '#source/client/texts/joined-text';
 
+const ARTICLE_LENGTH = ' da'.length;
+const articles = [' da ', ' do '];
 const LAST_FAMILIAR_DEGREE = 10;
 const PLURAL_ENDING = 'ºs';
 
@@ -12,6 +14,16 @@ export function coupleKinship(first: Kinship, second: Kinship): Kinship | null {
 export function kinshipInSentence(kinship: Kinship): string {
   const { degree, word } = kinship;
   return degree == null || degree <= LAST_FAMILIAR_DEGREE ? word : numberedKinship(kinship);
+}
+
+export function kinshipOfViewer(kinship: string, possessive: string): string {
+  const cut = Math.max(...articles.map((article) => kinship.lastIndexOf(article)));
+  if (cut === -1) {
+    return `${possessive} ${kinship}`;
+  }
+  const beginning = kinship.slice(0, cut + ARTICLE_LENGTH);
+  const ending = kinship.slice(beginning.length + 1);
+  return `${beginning} ${beginning.endsWith('a') ? 'sua' : 'seu'} ${ending}`;
 }
 
 export function kinshipTitle(kinship: Kinship): string {

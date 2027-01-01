@@ -2,7 +2,7 @@ import type { Kinship } from '#source/client/texts/kinship-words';
 import { TextPart } from '#source/client/family/document-text';
 import { VoiceState } from '#source/client/scenes/documents/reading-voice';
 import { capitalized } from '#source/client/texts/joined-text';
-import { kinshipInSentence } from '#source/client/texts/kinship-words';
+import { kinshipInSentence, kinshipOfViewer } from '#source/client/texts/kinship-words';
 
 export enum OwnerRelation {
   CITED = 'cited',
@@ -103,7 +103,7 @@ export function ownerText(owner: DocumentOwner): string {
 
 export function ownerInSentence({ kinship, ownerName, possessive }: DocumentOwner): string {
   const text = kinshipInSentence(kinship);
-  return ownerName == null ? `${possessive} ${text}` : `${text} de ${ownerName}`;
+  return ownerName == null ? kinshipOfViewer(text, possessive) : `${text} de ${ownerName}`;
 }
 
 export function parentsInSentence(ownerName: string | null): string {

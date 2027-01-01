@@ -3,6 +3,7 @@ import { ancestorWords } from '#source/client/texts/generation-words';
 import {
   coupleKinship,
   kinshipInSentence,
+  kinshipOfViewer,
   kinshipTitle,
   plainKinship,
 } from '#source/client/texts/kinship-words';
@@ -26,3 +27,11 @@ test('joins two people of the same generation', () => {
   expect(coupleKinship(masculine, farGrandparents.feminine)).toBeNull();
   expect(coupleKinship(plainKinship('primo'), plainKinship('prima'))).toBeNull();
 });
+
+test.each([
+  ['avó', 'sua', 'sua avó'],
+  ['esposa do undecavô (11º)', 'sua', 'esposa do seu undecavô (11º)'],
+  ['marido da filha da tia', 'seu', 'marido da filha da sua tia'],
+])('says whose %s it is', (kinship, possessive, text) =>
+  expect(kinshipOfViewer(kinship, possessive)).toBe(text),
+);
