@@ -18,7 +18,7 @@
   }
 
   @media (--phone) {
-    bottom: 6.25rem;
+    bottom: 3.5rem;
   }
 
   @media (prefers-reduced-motion: no-preference) {

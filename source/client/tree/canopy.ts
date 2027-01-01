@@ -225,13 +225,12 @@ function drawCanopy(): CanopyLayout {
 }
 
 function layoutKey(): string {
-  const { branches, probablePeople, reach, view } = viewState;
+  const { branches, reach, view } = viewState;
   const isOpenByBud = [...chosenBuds()];
   return JSON.stringify([
     branches,
     isOpenByBud,
     openGenerationCount(),
-    probablePeople,
     reach,
     treeFilterKey(),
     view,

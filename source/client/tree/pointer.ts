@@ -17,7 +17,7 @@ const DRAG_DISTANCE_IN_PIXELS = 5;
 const GHOST_TAP_DISTANCE_IN_PIXELS = 12;
 const GHOST_TAP_MILLISECONDS = 800;
 const OVERLAY_SELECTOR =
-  '.zoom-controls, .minimap, .legend-popup, [data-element="fan-families"], [data-element="legend-button"], .probable-button';
+  '.zoom-controls, .minimap, .legend-popup, [data-element="fan-families"], [data-element="legend-button"]';
 const PERSON_SELECTOR = '.sector[data-id], .card';
 const SUGGESTION_DELAY_IN_MILLISECONDS = 80;
 const UNION_SELECTOR = '.union-sign';

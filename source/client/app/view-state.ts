@@ -26,17 +26,11 @@ export enum Reach {
   SIBLINGS = 'siblings',
 }
 
-export enum ProbablePeople {
-  HIDDEN = 'hidden',
-  SHOWN = 'shown',
-}
-
 export const viewState: ViewState = {
   branches: [],
   confirmations: [],
   focusedId: null,
   mapSheet: null,
-  probablePeople: ProbablePeople.HIDDEN,
   reach: Reach.DIRECT,
   rootId: '',
   selectedId: null,
@@ -51,7 +45,6 @@ export type ViewState = {
   confirmations: ReadonlyArray<LinkLevel>;
   focusedId: string | null;
   mapSheet: MapSheet | null;
-  probablePeople: ProbablePeople;
   reach: Reach;
   rootId: string;
   selectedId: string | null;

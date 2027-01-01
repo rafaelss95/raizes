@@ -6,7 +6,7 @@ import { isScrollLocked } from '#source/client/windows/scroll-lock';
 
 const CLOSE_VIEW_SCALE = 1.3;
 const CONTROL_SELECTOR =
-  '.card, .zoom-controls, .minimap, .legend-popup, [data-element="legend-button"], .probable-button, .panel';
+  '.card, .zoom-controls, .minimap, .legend-popup, [data-element="legend-button"], .panel';
 const DOUBLE_TAP_DISTANCE_IN_PIXELS = 30;
 const DOUBLE_TAP_TIME_IN_MILLISECONDS = 320;
 const ROTATION_DELAY_IN_MILLISECONDS = 250;

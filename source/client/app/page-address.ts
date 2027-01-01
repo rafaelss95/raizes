@@ -11,7 +11,7 @@ import { windowsIn } from '#source/client/app/window-address';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import {
   confirmationsIn,
-  hasConfirmationFilter,
+  isOpeningConfirmation,
 } from '#source/client/controls/confirmation-filter';
 import { choicesIn } from '#source/client/controls/filter-choices';
 import { allBranchIds } from '#source/client/family/branches';
@@ -112,7 +112,7 @@ function branchesIn(text: string | null): ReadonlyArray<string> {
 }
 
 function confirmationValue(levels: ReadonlyArray<LinkLevel>): string | null {
-  return hasConfirmationFilter(levels) ? levels.join(VALUE_SEPARATOR) : null;
+  return isOpeningConfirmation(levels) ? null : levels.join(VALUE_SEPARATOR);
 }
 
 function encodedValue(value: string): string {

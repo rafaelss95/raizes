@@ -3,6 +3,7 @@ import { viewState } from '#source/client/app/view-state';
 import {
   hasConfirmationFilter,
   isInConfirmation,
+  isOpeningConfirmation,
 } from '#source/client/controls/confirmation-filter';
 import { family } from '#source/client/family/family-store';
 import { newPeople } from '#source/client/family/new-items';
@@ -22,6 +23,11 @@ export function isKeptByFilters(id: string): boolean {
 
 export function isMatch(id: string): boolean {
   return isInConfirmation(id) && hasTraits(id, viewState.traits);
+}
+
+export function isTreeSearched(): boolean {
+  const hasTraitFilter = Object.values(viewState.traits).some((choices) => choices != null);
+  return hasTraitFilter || (hasConfirmationFilter() && !isOpeningConfirmation());
 }
 
 export function isTreeFiltered(): boolean {

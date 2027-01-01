@@ -1,6 +1,6 @@
 import type { Layout } from '#source/client/tree/layout-types';
 import { viewState } from '#source/client/app/view-state';
-import { isMatch, isTreeFiltered } from '#source/client/controls/tree-matches';
+import { isMatch, isTreeSearched } from '#source/client/controls/tree-matches';
 import { personOf } from '#source/client/family/family-store';
 import { worldElement } from '#source/client/page/areas';
 import { currentCanopy } from '#source/client/tree/canopy-store';
@@ -70,7 +70,7 @@ function paintCard(card: HTMLElement, lit: ReadonlySet<string> | null): void {
   const isHit = isMatch(id);
   const isLit = lit == null || lit.has(id);
   card.style.setProperty('opacity', isLit ? '1' : '0.45');
-  card.classList.toggle('filter-hit', isTreeFiltered() && isHit);
+  card.classList.toggle('filter-hit', isTreeSearched() && isHit);
   card.classList.toggle('on-the-way', !isHit);
   card.classList.toggle('selected', viewState.selectedId === id);
 }
