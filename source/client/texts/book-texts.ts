@@ -4,7 +4,6 @@ export const bookTexts = {
   born: 'Nasce',
   branches: 'Os ramos mais antigos',
   children: 'Filhos',
-  choices: 'O que entra',
   closing: 'Fechando o livro…',
   clue: 'Pista, ainda sem prova.',
   contents: 'Neste volume',
@@ -39,7 +38,6 @@ export const bookTexts = {
   ready: 'O livro está pronto.',
   registry: 'Registro',
   sewing: 'Costurando as folhas…',
-  sources: 'Fontes',
   tree: 'Capa, árvore e gerações',
   treeSides: 'De um lado, a família do pai. Do outro, a da mãe.',
 };

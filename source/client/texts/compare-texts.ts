@@ -22,7 +22,6 @@ export const compareTexts = {
   says: 'Diz',
   text: 'Texto',
   title: 'Comparar documentos',
-  touchLine: 'Toque em uma linha da imagem para ler o que está escrito.',
   views: 'O que mostrar',
   withoutTranscription: 'Este documento ainda não tem transcrição.',
 };

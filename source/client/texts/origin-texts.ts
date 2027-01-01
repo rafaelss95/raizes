@@ -19,7 +19,6 @@ export const originCopy = {
     const place = [stateNames.get(state ?? '') ?? [], country].flat().join(SEPARATOR);
     return `Origem: ${place}${isProbable ? PROBABLE_NOTE : ''}`;
   },
-  shortName: ({ country, state }: OriginWords): string => stateNames.get(state ?? '') ?? country,
   stateIn: (text: string): string | null => {
     const [code = null] = [...stateNames].find((names) => names.includes(text)) ?? [];
     return code;

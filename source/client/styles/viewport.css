@@ -34,6 +34,11 @@
   outline-offset: 0.1875rem;
 }
 
+.reading-pane[hidden],
+.viewport[hidden] {
+  display: none;
+}
+
 .stage {
   padding-top: var(--stage-gap, 0);
   position: relative;
@@ -49,12 +54,6 @@
   @media (--phone) {
     --stage-height: calc(100dvh - 7.875rem - var(--second-views-row, 0rem) - env(safe-area-inset-top) - max(var(--space-16), env(safe-area-inset-bottom)));
   }
-}
-
-.view-field,
-.reading-pane[hidden],
-.viewport[hidden] {
-  display: none;
 }
 
 .viewport {

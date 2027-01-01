@@ -33,13 +33,10 @@ import {
 } from '#source/client/controls/select-menu';
 import { startHeaderSize, startTopSearch } from '#source/client/controls/top-search';
 import { startTreeGestures, startViewResize } from '#source/client/controls/tree-gestures';
-import {
-  confirmDiscard,
-  startDiscardConfirmation,
-} from '#source/client/dialogs/discard-confirmation';
+import { startDiscardConfirmation } from '#source/client/dialogs/discard-confirmation';
 import { startFitDialogs } from '#source/client/dialogs/fit-dialogs';
 import { startScrollBlocking } from '#source/client/dialogs/scroll-blocking';
-import { startScrollLock, syncScrollLock } from '#source/client/dialogs/scroll-lock';
+import { startScrollLock } from '#source/client/dialogs/scroll-lock';
 import { openStartPicker, startStartPicker } from '#source/client/dialogs/start-picker';
 import { startVirtualKeyboard } from '#source/client/dialogs/virtual-keyboard';
 import { startAttachments } from '#source/client/forms/attachments';
@@ -65,8 +62,6 @@ function registerControlActions(): void {
   registerPageActions({
     chosenSenderName,
     closeSelects,
-    confirmDiscard,
-    enhanceSelect,
     focusSenderName,
     openAppearance,
     openStartPicker,
@@ -77,8 +72,6 @@ function registerControlActions(): void {
     showNotice,
     showToast,
     syncControls,
-    syncScrollLock,
-    syncSelects,
     updateFiltersBadge,
   });
 }

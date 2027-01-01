@@ -19,18 +19,13 @@ export function canopyEdges(
   placedPeople: ReadonlyArray<PlacedPerson>,
   placedById: ReadonlyMap<string, PlacedPerson>,
 ): ReadonlyArray<LayoutEdge> {
-  const toParents = placedPeople.flatMap(({ id, role }) =>
-    placedParents(id, placedById).map((parent) => ({
-      child: id,
-      isCollateral: !isDirectRole(role),
-      parent: parent.id,
-    })),
+  const toParents = placedPeople.flatMap(({ id }) =>
+    placedParents(id, placedById).map((parent) => ({ child: id, parent: parent.id })),
   );
   const toSiblings = placedPeople.flatMap((placed) =>
     isDirectRole(placed.role)
       ? looseSiblings(placed, placedPeople).map((sibling) => ({
           child: sibling.id,
-          isCollateral: true,
           parent: placed.id,
         }))
       : [],

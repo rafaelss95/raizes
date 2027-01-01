@@ -760,6 +760,6 @@ Workers Builds runs `wrangler preview` for each branch other than `main`. The `p
 
 ## Deployment
 
-This repository deploys nothing by itself yet. `pnpm run deploy` runs `wrangler deploy`, which builds first, and it needs `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
+Workers Builds publishes the site when a change enters `main`. To publish by hand, `pnpm run deploy` runs `wrangler deploy`, which builds first, and it needs `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
 
 After a deploy, `pnpm run build` followed by `pnpm run check:site` compares the published site with `dist`. It checks that the page and every file are the ones of the build, that the page asks search engines to stay away, that the list of suggestions is closed, and that an empty suggestion is refused. It stores nothing. To undo a deploy, run `pnpm exec wrangler rollback`.
