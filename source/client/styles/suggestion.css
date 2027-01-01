@@ -40,6 +40,26 @@
   display: none;
 }
 
+.field-label {
+  color: var(--text-soft);
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-13);
+  gap: var(--space-7);
+
+  @media (--desktop) and (--tall-screen) {
+    padding-top: var(--space-10);
+  }
+
+  @media (--phone) and (--tall-screen) {
+    padding-top: var(--space-8);
+  }
+
+  @media (--short-screen) {
+    padding-top: var(--space-6);
+  }
+}
+
 .kinship-search,
 .select-popup:not(.floating-popup) .select-search,
 .start-search,
@@ -146,26 +166,6 @@
 .suggestion-box .small {
   color: var(--text-faint);
   font-size: var(--font-size-12);
-}
-
-.suggestion-box label {
-  color: var(--text-soft);
-  display: flex;
-  flex-direction: column;
-  font-size: var(--font-size-13);
-  gap: var(--space-7);
-
-  @media (--desktop) and (--tall-screen) {
-    padding-top: var(--space-10);
-  }
-
-  @media (--phone) and (--tall-screen) {
-    padding-top: var(--space-8);
-  }
-
-  @media (--short-screen) {
-    padding-top: var(--space-6);
-  }
 }
 
 .suggestion-field {

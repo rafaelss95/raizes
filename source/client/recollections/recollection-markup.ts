@@ -72,7 +72,7 @@ function choicesHtml(choices: ReadonlyArray<AnswerChoice>): string {
 function dateFieldsHtml(): string {
   const inputs = dateFields.map(
     ({ example, field, label, length }) =>
-      `<label class="recollection-label">${label}<input autocomplete="off" class="ui-input" data-element="recollection-${field}" inputmode="numeric" maxlength="${String(length)}" placeholder="${example}" type="text"/></label>`,
+      `<label class="field-label">${label}<input autocomplete="off" class="ui-input" data-element="recollection-${field}" inputmode="numeric" maxlength="${String(length)}" placeholder="${example}" type="text"/></label>`,
   );
   return `<div class="date-fields">${inputs.join('')}</div><p class="recollection-hint">${recollectionTexts.dayHint}</p>`;
 }
@@ -103,7 +103,7 @@ function fieldsHtml({ kind }: Recollection, hasChoices: boolean): string {
 }
 
 function textFieldHtml(field: AnswerField, label: string, example = ''): string {
-  return `<label class="recollection-label">${label}<input autocomplete="off" class="ui-input" data-element="recollection-${field}" maxlength="${String(ANSWER_LENGTH)}" placeholder="${example}" type="text"/></label>`;
+  return `<label class="field-label">${label}<input autocomplete="off" class="ui-input" data-element="recollection-${field}" maxlength="${String(ANSWER_LENGTH)}" placeholder="${example}" type="text"/></label>`;
 }
 
 type Outcome = { answer: string | null; hasAnother: boolean; hint: string; title: string };

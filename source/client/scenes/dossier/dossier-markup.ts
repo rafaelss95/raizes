@@ -18,7 +18,7 @@ export function choicesHtml(choices: ReadonlyArray<DossierChoice>, chosen: Dossi
     .map(({ documents, people, reach, title }) => {
       const count = dossierCountText(people.length, documents.length);
       const mark = reach === chosen ? ' checked' : '';
-      return `<label class="dossier-reach"><input${mark} class="dossier-reach-input" name="dossier-reach" type="radio" value="${reach}"><span><b class="dossier-reach-title">${escapedHtml(title)}</b><small class="dossier-reach-detail">${count}</small></span></label>`;
+      return `<label class="dossier-reach field-label"><input${mark} class="dossier-reach-input" name="dossier-reach" type="radio" value="${reach}"><span><b class="dossier-reach-title">${escapedHtml(title)}</b><small class="dossier-reach-detail">${count}</small></span></label>`;
     })
     .join('');
 }

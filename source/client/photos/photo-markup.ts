@@ -23,11 +23,11 @@ export function choiceFootHtml(id: string): string | null {
     ? `<button class="button" data-ask-removal type="button">${photoTexts.remove}</button>`
     : '';
   const text = hasPhoto(id) ? photoTexts.change : photoTexts.choose;
-  return `<div class="sheet-foot photo-foot">${remove}<label class="button primary photo-choice">${text}<input accept="image/*" data-element="photo-file" type="file" /></label></div>`;
+  return `<div class="sheet-foot photo-foot">${remove}<label class="button field-label photo-choice primary">${text}<input accept="image/*" data-element="photo-file" type="file" /></label></div>`;
 }
 
 export function cropBodyHtml(): string {
-  return `<div aria-label="${photoTexts.cropLabel}" class="photo-stage" data-element="photo-stage" role="group" tabindex="0"><span aria-hidden="true" class="photo-ring"></span></div><label class="photo-zoom"><span>${photoTexts.zoom}</span><input data-element="photo-zoom" max="${String(LARGEST_ZOOM)}" min="1" step="${String(ZOOM_STEP)}" type="range" value="1" /></label>${statusHtml(photoTexts.cropHint)}`;
+  return `<div aria-label="${photoTexts.cropLabel}" class="photo-stage" data-element="photo-stage" role="group" tabindex="0"><span aria-hidden="true" class="photo-ring"></span></div><label class="field-label photo-zoom"><span>${photoTexts.zoom}</span><input data-element="photo-zoom" max="${String(LARGEST_ZOOM)}" min="1" step="${String(ZOOM_STEP)}" type="range" value="1" /></label>${statusHtml(photoTexts.cropHint)}`;
 }
 
 export function cropFootHtml(): string {

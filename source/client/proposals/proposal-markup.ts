@@ -48,7 +48,7 @@ export function changesHtml(
     const isOpen = state === ChangeState.OPEN;
     const isChosen = isOpen && chosen.has(id);
     const reason = stateTexts[state] == null ? '' : noteHtml(stateTexts[state]);
-    return `<li class="proposal-change"${isChosen ? ' data-chosen' : ''}><label class="proposal-choice"><input class="proposal-tick" data-proposed="${id}" type="checkbox"${isChosen ? ' checked' : ''}${isOpen && !isLocked ? '' : ' disabled'}><span><b class="proposal-line">${escapedHtml(title)}</b>${lines.map((line) => lineHtml(line)).join('')}${reason}</span></label><button class="proposal-quote" data-change-place="${id}" type="button">"${escapedHtml(answeredText(quote, answers))}"</button></li>`;
+    return `<li class="proposal-change"${isChosen ? ' data-chosen' : ''}><label class="field-label proposal-choice"><input class="proposal-tick" data-proposed="${id}" type="checkbox"${isChosen ? ' checked' : ''}${isOpen && !isLocked ? '' : ' disabled'}><span><b class="proposal-line">${escapedHtml(title)}</b>${lines.map((line) => lineHtml(line)).join('')}${reason}</span></label><button class="proposal-quote" data-change-place="${id}" type="button">"${escapedHtml(answeredText(quote, answers))}"</button></li>`;
   });
   return `<h3 class="proposal-heading">${proposalTexts.changes}</h3>${cards.length === 0 ? `<p class="hint">${proposalTexts.treeStays}</p>` : `<ul class="proposal-changes">${cards.join('')}</ul>`}`;
 }
@@ -74,7 +74,7 @@ export function doubtsHtml(
   }
   const items = doubts.map(({ id, question }) => {
     const answer = answers.get(id) ?? '';
-    const form = `<form class="proposal-answer" data-answer-form="${id}"><label class="proposal-answer-field">${proposalTexts.answerLabel}<input autocomplete="off" class="ui-input" data-element="proposal-answer" maxlength="${String(ANSWER_LENGTH)}" type="text" value="${escapedHtml(answer)}"></label><button class="button" data-clear-answer="${id}" type="button">${proposalTexts.clearAnswer}</button><button class="button primary" type="submit">${proposalTexts.keepAnswer}</button></form>`;
+    const form = `<form class="proposal-answer" data-answer-form="${id}"><label class="field-label proposal-answer-field">${proposalTexts.answerLabel}<input autocomplete="off" class="ui-input" data-element="proposal-answer" maxlength="${String(ANSWER_LENGTH)}" type="text" value="${escapedHtml(answer)}"></label><button class="button" data-clear-answer="${id}" type="button">${proposalTexts.clearAnswer}</button><button class="button primary" type="submit">${proposalTexts.keepAnswer}</button></form>`;
     const buttons = `<div class="proposal-pair"><button class="button" data-doubt-place="${id}" type="button">${proposalTexts.seeInPicture}</button><button class="button" data-write="${id}" type="button"${isLocked ? ' disabled' : ''}>${proposalTexts.write}</button></div>`;
     const known = answer.length === 0 ? '' : `<p><b>${escapedHtml(answer)}</b></p>`;
     return `<li class="proposal-doubt"><p>${escapedHtml(question)}</p>${writingId === id ? form : `${known}${buttons}`}</li>`;
@@ -121,7 +121,7 @@ export function writtenHtml(reading: Reading, active: TextRange, answers: Answer
 }
 
 function fileHtml(text: string, className: string): string {
-  return `<label class="${className} proposal-file">${text}<input accept=".json,application/json" class="proposal-file-input" data-element="proposal-file" type="file"></label>`;
+  return `<label class="${className} field-label proposal-file">${text}<input accept=".json,application/json" class="proposal-file-input" data-element="proposal-file" type="file"></label>`;
 }
 
 function lineHtml({ after, before, label }: HistoryLine): string {

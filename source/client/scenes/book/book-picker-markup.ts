@@ -90,7 +90,7 @@ export function shortcutHint(part: PickedPart, shortcut: ItemShortcut): string {
 function groupHtml({ items, key, title }: ItemGroup, isOpen: boolean): string {
   const name = escapedHtml(title);
   const rows = isOpen ? items.map((item) => itemHtml(item)).join('') : '';
-  return `<section class="picked-group" data-group="${escapedHtml(key)}"><div class="picked-group-head"><button aria-expanded="${String(isOpen)}" class="picked-group-name" data-open-group type="button">${CHEVRON_HTML}<span class="book-choice-text">${name}<small class="book-choice-count" data-group-count></small></span></button><label class="book-choice-hold"><input aria-label="${escapedHtml(groupBoxText(title))}" class="book-choice-box" data-group-box type="checkbox"/></label></div><div class="picked-items">${rows}</div></section>`;
+  return `<section class="picked-group" data-group="${escapedHtml(key)}"><div class="picked-group-head"><button aria-expanded="${String(isOpen)}" class="picked-group-name" data-open-group type="button">${CHEVRON_HTML}<span class="book-choice-text">${name}<small class="book-choice-count" data-group-count></small></span></button><label class="book-choice-hold field-label"><input aria-label="${escapedHtml(groupBoxText(title))}" class="book-choice-box" data-group-box type="checkbox"/></label></div><div class="picked-items">${rows}</div></section>`;
 }
 
 function itemHtml({ document: familyDocument, id, note, title }: BookItem): string {
@@ -98,7 +98,7 @@ function itemHtml({ document: familyDocument, id, note, title }: BookItem): stri
     familyDocument == null ? '' : thumbnailHtml(familyDocument, THUMBNAIL_HEIGHT_IN_PIXELS);
   const pages = familyDocument == null ? 0 : documentPageCount([id]);
   const notes = [note, pages === 0 ? '' : pageCountText(pages)].filter(({ length }) => length > 0);
-  return `<label class="picked-item">${picture}<span class="book-choice-text">${escapedHtml(title)}<small class="book-choice-count">${escapedHtml(notes.join(', '))}</small></span><input class="book-choice-box" data-item="${id}" type="checkbox"/></label>`;
+  return `<label class="field-label picked-item">${picture}<span class="book-choice-text">${escapedHtml(title)}<small class="book-choice-count">${escapedHtml(notes.join(', '))}</small></span><input class="book-choice-box" data-item="${id}" type="checkbox"/></label>`;
 }
 
 function nearGeneration(): string {

@@ -81,6 +81,6 @@ function rowHtml(part: BookPart): string {
   }
   const box = `<input aria-label="${name}" class="book-choice-box" type="checkbox" value="${part}"/>`;
   return isPicked(part)
-    ? `<div class="book-choice" data-element="book-row-${part}"><button class="book-choice-open" data-pick="${part}" type="button">${text}<span class="book-choice-more">${slot}<span class="book-choice-pill">${bookPickerTexts.choose}</span></span></button><label class="book-choice-hold">${box}</label></div>`
-    : `<label class="book-choice" data-element="book-row-${part}">${text}${slot}${box}</label>`;
+    ? `<div class="book-choice" data-element="book-row-${part}"><button class="book-choice-open" data-pick="${part}" type="button">${text}<span class="book-choice-more">${slot}<span class="book-choice-pill">${bookPickerTexts.choose}</span></span></button><label class="book-choice-hold field-label">${box}</label></div>`
+    : `<label class="book-choice field-label" data-element="book-row-${part}">${text}${slot}${box}</label>`;
 }
