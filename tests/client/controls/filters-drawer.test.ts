@@ -132,9 +132,10 @@ test('changes the reach and restores every filter', () => {
   expect(FakeElement.focused).toBe(controlOf('filters-close'));
 });
 
-test('adds the probable to the confirmation and takes them out again', () => {
+test('adds the levels without proof to the confirmation and takes them out again', () => {
   startSampleControls();
   viewState.confirmations = openingConfirmations;
+  controlOf('confirmation-very-probable').click();
   controlOf('confirmation-probable').click();
   expect(viewState.confirmations).toStrictEqual(firmestFirst);
   expect(controlOf('confirmation-text').textContent).toBe(controlsCopy.allBranches);

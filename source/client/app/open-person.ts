@@ -2,12 +2,12 @@ import type { ViewState } from '#source/client/app/view-state';
 import { pageAction } from '#source/client/app/page-actions';
 import { storeStartPerson } from '#source/client/app/start-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { confirmationsWith } from '#source/client/controls/confirmation-filter';
 import { isOutsideBranches, isOutsideFilters } from '#source/client/controls/person-filters';
 import { isKeptByFilters, isMatch } from '#source/client/controls/tree-matches';
 import { allBranchIds } from '#source/client/family/branches';
 import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
-import { firmestFirst } from '#source/client/family/path-level';
 import { anyTrait } from '#source/client/family/person-traits';
 import { isCanopyView, isReadingView, readingPane } from '#source/client/page/areas';
 import { selectPerson } from '#source/client/panel/person-panel';
@@ -60,6 +60,10 @@ export function setRootPerson(id: string): void {
   pageAction('render')(true);
   pageAction('renderPanel')();
   enterView(faces);
+}
+
+function isListed(id: string): boolean {
+  return isReadingView() ? isMatch(id) : isKeptByFilters(id);
 }
 
 function isShown(id: string): boolean {
@@ -190,9 +194,10 @@ function showWithFilters(id: string): void {
 }
 
 function widenFilters(id: string): void {
-  const isListed = isReadingView() ? isMatch(id) : isKeptByFilters(id);
-  if (!isListed) {
-    viewState.confirmations = firmestFirst;
+  if (!isListed(id)) {
+    viewState.confirmations = confirmationsWith(id);
+  }
+  if (!isListed(id)) {
     viewState.traits = anyTrait;
   }
 }
