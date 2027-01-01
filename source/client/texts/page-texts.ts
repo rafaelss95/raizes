@@ -1,4 +1,4 @@
-import { FEWEST_MEETING_LINES } from '#source/client/family/ancestor-numbers';
+import { FEWEST_MEETING_LINES, ROOT_NUMBER } from '#source/client/family/ancestor-numbers';
 import { LinkLevel } from '#source/client/family/link-level';
 import { ancestorNumberTexts } from '#source/client/texts/ancestor-number-texts';
 import { calendarTexts } from '#source/client/texts/calendar-texts';
@@ -6,6 +6,7 @@ import { cardCopy } from '#source/client/texts/card-texts';
 import { compareTexts } from '#source/client/texts/compare-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { adminMenuTexts, noticeTexts } from '#source/client/texts/controls-texts';
+import { filiationTexts } from '#source/client/texts/filiation-texts';
 import { windowTitles } from '#source/client/texts/window-titles';
 
 const { full } = cardCopy;
@@ -85,6 +86,7 @@ export const pageCopy = {
   familyView: 'Família',
   fanLegend: 'Pais ainda por provar',
   fanView: 'Leque',
+  filiationHelp: filiationTexts.explanation,
   filters: 'Filtros',
   frameTree: 'Enquadrar a árvore na tela',
   fullScreen: 'Tela cheia',
@@ -146,6 +148,9 @@ export const pageCopy = {
   legendSourceNote: 'pela cor do ponto',
   legendTwins: 'Gêmeos, linhas em V',
   legendUnmarried: 'Sem casamento registrado',
+  linesHelp: ancestorNumberTexts.repeatedExplanation(
+    ancestorNumberTexts.badge(FEWEST_MEETING_LINES),
+  ),
   linesView: 'Linhas',
   maintenance: adminMenuTexts.maintenance,
   mapBack: 'Voltar',
@@ -166,6 +171,7 @@ export const pageCopy = {
   nextSheet: 'Próxima folha',
   noFilters: 'Não há filtros nesta visualização.',
   notifications: 'Notificações',
+  numberHelp: ancestorNumberTexts.explanation(ROOT_NUMBER),
   opening: 'Abertura',
   partialText: 'Aqui está só uma parte do documento.',
   people: 'Pessoas',

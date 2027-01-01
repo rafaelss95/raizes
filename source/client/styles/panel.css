@@ -95,6 +95,16 @@
   overflow-wrap: anywhere;
 }
 
+.detail-line .help-button {
+  position: relative;
+}
+
+.detail-line .help-button::after {
+  content: '';
+  inset: -0.875rem;
+  position: absolute;
+}
+
 .dossier-opener {
   display: grid;
   padding-top: var(--dossier-opener-top, var(--space-16));

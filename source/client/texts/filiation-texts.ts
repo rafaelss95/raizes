@@ -21,12 +21,9 @@ const words = {
   },
 } satisfies Record<Filiation, GenderWords>;
 export const filiationTexts = {
+  explanation:
+    'Filho natural ou ilegítimo era o de pais que não eram casados. Se eles se casavam depois, passava a ser legítimo. Por isso os papéis podem discordar.',
   heading: 'Filiação',
-  reasons: {
-    [FiliationState.DISPUTED]:
-      'Filho ilegítimo ou natural era o de pais que não eram casados. Se eles se casavam depois, passava a ser legítimo. Pode ser por isso que os papéis discordam.',
-    [FiliationState.NATURAL]: 'Assim se chamava o filho de pais que não eram casados.',
-  },
   spoken: {
     [FiliationState.DISPUTED]: 'filiação: os papéis discordam',
     [FiliationState.NATURAL]: 'filho de pais que não eram casados',

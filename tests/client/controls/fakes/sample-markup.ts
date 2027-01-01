@@ -72,9 +72,9 @@ export const SAMPLE_MARKUP = `
     </div>
   </div>
   <button data-element="help-reach" class="help-button" data-tooltip="reach"></button>
-  <div data-element="tooltip-reach" hidden></div>
+  <div class="rich-tooltip" data-element="tooltip-reach" hidden></div>
   <button data-element="help-branches" class="help-button" data-tooltip="branches"></button>
-  <div data-element="tooltip-branches" hidden></div>
+  <div class="rich-tooltip" data-element="tooltip-branches" hidden></div>
   <button data-element="filters-reset"></button>
   <button data-element="filters-close"></button>
 </aside>

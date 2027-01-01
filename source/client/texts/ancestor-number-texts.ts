@@ -11,8 +11,8 @@ const ofViewer: GenderWords = { feminine: 'Sua', masculine: 'Seu', unknownSex: '
 export const ancestorNumberTexts = {
   ancestorWords,
   badge: (count: number): string => `${count}×`,
-  explanation: (rootName: string, rootNumber: number): string =>
-    `Cada antepassado tem um número, e ${rootName} é o ${rootNumber}. O do pai é sempre o dobro do número do filho, e o da mãe, o dobro mais um.`,
+  explanation: (rootNumber: number): string =>
+    `Cada antepassado tem um número. Quem está na base da árvore é o ${rootNumber}. O pai tem sempre o dobro do número do filho, e a mãe, o dobro mais um.`,
   heading: 'Número',
   linesHeading: 'Linhas',
   moreLines: (count: number): string => `Ver mais ${count}`,
@@ -23,11 +23,10 @@ export const ancestorNumberTexts = {
     `${word.charAt(0).toUpperCase()}${word.slice(1)} de ${rootName} por ${count} linhas`,
   ofViewer: (mine: string, word: string, count: number): string =>
     `${mine} ${word} por ${count} linhas`,
-  otherNumbers: (numbers: ReadonlyArray<number>): string =>
-    `Também ${ancestorNumberTexts.numbers(numbers)}, um para cada linha.`,
   possessive: ofViewer,
   probableLine: 'passa por parentesco provável',
-  repeatedReason: 'Acontece quando dois parentes têm filhos juntos.',
+  repeatedExplanation: (badge: string): string =>
+    `A mesma pessoa é antepassada por mais de um caminho. Acontece quando dois parentes têm filhos juntos. Cada caminho tem o seu número, e o sinal ${badge} no cartão diz quantos são.`,
   spokenLines: (count: number): string => `antepassado por ${count} linhas`,
   steps: (names: ReadonlyArray<string>): string => names.join(', '),
 };

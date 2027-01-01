@@ -293,13 +293,13 @@ function writeIndex(book: Book): void {
   writeColumns(writer, entries);
 }
 
-function writeIntroduction({ rootId, writer }: Book): number {
+function writeIntroduction({ writer }: Book): number {
   writer.startPage();
   writer.write(bookTexts.howToRead, textStyles.heading);
   writer.skip(6);
   writer.write(bookIntroduction(bookPeople().length), textStyles.body);
   writer.skip(6);
-  writer.write(ancestorNumberTexts.explanation(firstName(rootId), ROOT_NUMBER), textStyles.body);
+  writer.write(ancestorNumberTexts.explanation(ROOT_NUMBER), textStyles.body);
   writer.skip(6);
   writer.write(viewCopy.joined(family().surnames), textStyles.caption);
   writeLegend(writer);

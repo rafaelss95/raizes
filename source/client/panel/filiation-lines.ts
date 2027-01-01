@@ -4,22 +4,20 @@ import { filiationState } from '#source/client/family/filiation';
 import { groupedBy } from '#source/client/family/grouped';
 import { byGender } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
-import { detailLineHtml } from '#source/client/panel/detail-line';
+import { explainedLineHtml, HelpTopic } from '#source/client/panel/detail-line';
 import { factSourceHtml } from '#source/client/panel/source-links';
 import { filiationTexts } from '#source/client/texts/filiation-texts';
 import { capitalized } from '#source/client/texts/joined-text';
 
 export function filiationLines(person: Person): ReadonlyArray<string> {
   const { filiations = [], id } = person;
-  const state = filiationState(person);
-  if (state == null) {
+  if (filiationState(person) == null) {
     return [];
   }
   const told = [...groupedBy(filiations, (filiation) => filiation.told)].map(([word, papers]) =>
     toldHtml(id, word, papers),
   );
-  const reason = `<div class="link-reason">${filiationTexts.reasons[state]}</div>`;
-  return [detailLineHtml(filiationTexts.heading, `${told.join('')}${reason}`)];
+  return [explainedLineHtml(HelpTopic.FILIATION, filiationTexts.heading, told.join(''))];
 }
 
 function sourceOf({ documentId, paper }: ToldFiliation): string {

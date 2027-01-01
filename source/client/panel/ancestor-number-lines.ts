@@ -4,13 +4,13 @@ import { isViewer } from '#source/client/app/viewer';
 import {
   ancestorLines,
   isProbableLine,
-  ROOT_NUMBER,
+  meetingLineCount,
   sharedStepCount,
 } from '#source/client/family/ancestor-numbers';
 import { firstName } from '#source/client/family/names';
 import { byGender } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
-import { detailLineHtml } from '#source/client/panel/detail-line';
+import { explainedLineHtml, HelpTopic } from '#source/client/panel/detail-line';
 import { ancestorNumberTexts } from '#source/client/texts/ancestor-number-texts';
 
 const SHOWN_LINE_COUNT = 3;
@@ -18,20 +18,14 @@ const SHOWN_LINE_COUNT = 3;
 export function ancestorNumberLines(id: string): ReadonlyArray<string> {
   const { rootId } = viewState;
   const lines = ancestorLines(rootId, id);
-  const [first, ...others] = lines.map(({ number }) => number);
+  const [first, ...others] = lines;
   if (first == null) {
     return [];
   }
-  const name = escapedHtml(firstName(rootId));
-  const number = detailLineHtml(
+  const number = explainedLineHtml(
+    HelpTopic.NUMBER,
     ancestorNumberTexts.heading,
-    [
-      `<b class="ancestor-number">${ancestorNumberTexts.number(first)}</b>`,
-      others.length === 0 ? [] : reasonHtml(ancestorNumberTexts.otherNumbers(others)),
-      reasonHtml(ancestorNumberTexts.explanation(name, ROOT_NUMBER)),
-    ]
-      .flat()
-      .join(''),
+    `<b class="ancestor-number">${ancestorNumberTexts.number(first.number)}</b>`,
   );
   return others.length === 0 ? [number] : [number, repeatedHtml(id, lines)];
 }
@@ -56,10 +50,6 @@ function listHtml(lines: ReadonlyArray<AncestorLine>, sharedCount: number): stri
   return `<ul class="ancestor-lines">${items.join('')}</ul>`;
 }
 
-function reasonHtml(text: string): string {
-  return `<div class="link-reason">${text}</div>`;
-}
-
 function repeatedHtml(id: string, lines: ReadonlyArray<AncestorLine>): string {
   const sharedCount = sharedStepCount(lines);
   const hidden = lines.slice(SHOWN_LINE_COUNT);
@@ -67,9 +57,16 @@ function repeatedHtml(id: string, lines: ReadonlyArray<AncestorLine>): string {
     hidden.length === 0
       ? ''
       : `<details><summary class="ancestor-lines-more">${ancestorNumberTexts.moreLines(hidden.length)}</summary>${listHtml(hidden, sharedCount)}</details>`;
-  const title = escapedHtml(repeatedText(viewState.rootId, id, lines.length));
-  return detailLineHtml(
+  const { rootId } = viewState;
+  const title = escapedHtml(repeatedText(rootId, id, lines.length));
+  const count = meetingLineCount(rootId, id);
+  const badge =
+    count === 0
+      ? ''
+      : `<span aria-hidden="true" class="repeated-badge">${ancestorNumberTexts.badge(count)}</span>`;
+  return explainedLineHtml(
+    HelpTopic.LINES,
     ancestorNumberTexts.linesHeading,
-    `<b class="link-level-name">${title}</b>${reasonHtml(ancestorNumberTexts.repeatedReason)}${listHtml(lines.slice(0, SHOWN_LINE_COUNT), sharedCount)}${more}`,
+    `<div class="ancestor-lines-title"><b class="link-level-name">${title}</b>${badge}</div>${listHtml(lines.slice(0, SHOWN_LINE_COUNT), sharedCount)}${more}`,
   );
 }

@@ -27,6 +27,7 @@ const CLOSE_MILLISECONDS = 280;
 class FakeElement extends EventTarget {
   readonly classList = { toggle: vi.fn<() => boolean>() };
   readonly dataset: Record<string, string> = {};
+  readonly querySelectorAll = (): ReadonlyArray<FakeElement> => [];
   readonly setAttribute = vi.fn<(name: string, value: string) => void>();
   readonly style = { transform: '' };
   hidden = true;
