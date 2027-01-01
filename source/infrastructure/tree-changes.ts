@@ -11,7 +11,7 @@ import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { linkedPersonId } from '#source/infrastructure/access-emails';
 import { reachesEntry, reachesSuggestion } from '#source/infrastructure/administrators';
-import { lockedIdsFor } from '#source/infrastructure/documents';
+import { withOpenDocuments } from '#source/infrastructure/documents';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { cleanText, valueAt } from '#source/infrastructure/json-values';
 import { noteFrom } from '#source/infrastructure/own-suggestions';
@@ -38,7 +38,7 @@ import {
 const SUGGESTION_ID_LENGTH = 40;
 
 export async function listTreeChanges(environment: Environment, email: string): Promise<Response> {
-  const active = await openEntries(environment, email, await activeTreeChanges(environment));
+  const active = await withOpenDocuments(environment, email, await activeTreeChanges(environment));
   return successResponse({ entries: active.map((entry) => entryFor(entry, email)) });
 }
 
@@ -52,7 +52,7 @@ export async function listTreeHistory(
   administrator: Administrator,
 ): Promise<Response> {
   const stored = await allTreeEntries(environment);
-  const entries = await openEntries(environment, administrator.email, stored);
+  const entries = await withOpenDocuments(environment, administrator.email, stored);
   return successResponse({ entries: historyFor(entries, administrator) });
 }
 
@@ -169,6 +169,9 @@ function requireReach(
   change: TreeEntry['change'],
   suggestion: StoredSuggestion | null,
 ): void {
+  if (change.kind === ChangeKind.DOCUMENT && !administrator.isOwner) {
+    throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.ownerOnly);
+  }
   const isNear =
     peopleOfChange(change).every((personId) => administrator.reaches(personId)) &&
     (suggestion == null || reachesSuggestion(administrator, suggestion));
@@ -177,24 +180,13 @@ function requireReach(
   }
 }
 
-async function openEntries<T extends TreeEntry>(
-  environment: Environment,
-  email: string,
-  entries: ReadonlyArray<T>,
-): Promise<ReadonlyArray<T>> {
-  const lockedIds = await lockedIdsFor(environment, email);
-  return entries.filter(
-    ({ change }) => !('documentId' in change && lockedIds.has(change.documentId)),
-  );
-}
-
 async function savedResponse(
   environment: Environment,
   stored: ReadonlyArray<TreeEntry>,
   administrator: Administrator,
 ): Promise<Response> {
   const { email } = administrator;
-  const entries = await openEntries(environment, email, stored);
+  const entries = await withOpenDocuments(environment, email, stored);
   return successResponse({
     active: activeEntries(entries).map((entry) => entryFor(entry, email)),
     entries: historyFor(entries, administrator),

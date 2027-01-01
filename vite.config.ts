@@ -19,6 +19,7 @@ import { TEXT_SIZE_START } from '#source/client/page/text-size-start';
 import { THEME_START } from '#source/client/page/theme-start';
 import { MANIFEST_FILE, webManifest } from '#source/client/page/web-manifest';
 import { placeholderPage } from '#source/client/placeholder-page';
+import { treeWatchFile } from '#source/client/tree-watch/tree-watch-file';
 import { familyFromFile } from '#source/family-file/computed-family';
 import {
   ACCESS_RULES_FILE,
@@ -26,6 +27,7 @@ import {
   documentTextsFile,
   SITE_VERSION_FILE,
   TREE_NEWS_FILE,
+  TREE_WATCH_FILE,
 } from '#source/infrastructure/access-rules';
 
 const CLIENT_FOLDER = fileURLToPath(new URL('source/client', import.meta.url));
@@ -59,7 +61,13 @@ export default defineConfig({
   },
   css: { lightningcss: { drafts: { customMedia: true } }, transformer: 'lightningcss' },
   logLevel: 'warn',
-  plugins: [familyPage(), siteVersionPlugin(), treeNewsPlugin(), accessRulesPlugin()],
+  plugins: [
+    familyPage(),
+    siteVersionPlugin(),
+    treeNewsPlugin(),
+    treeWatchPlugin(),
+    accessRulesPlugin(),
+  ],
   resolve: {
     alias: [
       { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
@@ -134,6 +142,18 @@ function siteVersionPlugin(): Plugin {
       this.emitFile({ fileName: SITE_VERSION_FILE, source: siteVersion(), type: 'asset' });
     },
     name: 'site-version',
+  };
+}
+
+function treeWatchPlugin(): Plugin {
+  return {
+    generateBundle(): void {
+      const family = storedFamily();
+      if (family != null) {
+        this.emitFile({ fileName: TREE_WATCH_FILE, source: treeWatchFile(family), type: 'asset' });
+      }
+    },
+    name: 'tree-watch',
   };
 }
 

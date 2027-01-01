@@ -2,13 +2,19 @@ import type { WindowName } from '#source/client/app/open-windows';
 import { openWindows, watchWindows } from '#source/client/app/open-windows';
 import { addressState, shownAddress, shownPersonId } from '#source/client/app/page-address';
 
+enum VisitStep {
+  CLOSING = 'closing',
+  READING = 'reading',
+  SETTLED = 'settled',
+}
+
 const PERSON_LAYER = 'person';
-const visit: Visit = { isClosing: false, isReading: false, layers: [] };
+const visit: Visit = { layers: [], step: VisitStep.SETTLED };
 
 export function readAddress(readState: () => void): void {
-  visit.isReading = true;
+  visit.step = VisitStep.READING;
   readState();
-  visit.isReading = false;
+  visit.step = VisitStep.SETTLED;
   replaceAddress();
 }
 
@@ -17,14 +23,15 @@ export function startAddress(readState: () => void): void {
   watchWindows(updateAddress);
   addEventListener('popstate', ({ state }) => {
     visit.layers = layersIn(state);
-    if (visit.isClosing) {
-      visit.isClosing = false;
+    const isClosing = visit.step === VisitStep.CLOSING;
+    if (isClosing) {
+      visit.step = VisitStep.SETTLED;
       updateAddress();
       return;
     }
-    visit.isReading = true;
+    visit.step = VisitStep.READING;
     readState();
-    visit.isReading = false;
+    visit.step = VisitStep.SETTLED;
     if (newWindows().length === 0) {
       replaceAddress();
     } else {
@@ -34,14 +41,15 @@ export function startAddress(readState: () => void): void {
 }
 
 export function updateAddress(): void {
-  if (visit.isReading || visit.isClosing) {
+  const isSettled = visit.step === VisitStep.SETTLED;
+  if (!isSettled) {
     return;
   }
   const lastOpen = visit.layers.findLastIndex((layer) => isLayerOpen(layer));
   const closedCount = visit.layers.length - 1 - lastOpen;
   const windows = newWindows();
   if (closedCount > 0) {
-    visit.isClosing = true;
+    visit.step = VisitStep.CLOSING;
     history.go(-closedCount);
   } else if (windows.length > 0) {
     addWindows(windows);
@@ -97,4 +105,4 @@ function replaceAddress(): void {
   }
 }
 
-type Visit = { isClosing: boolean; isReading: boolean; layers: ReadonlyArray<string> };
+type Visit = { layers: ReadonlyArray<string>; step: VisitStep };

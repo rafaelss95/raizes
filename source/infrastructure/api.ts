@@ -20,7 +20,8 @@ import {
 } from '#source/infrastructure/administrators';
 import { receiveAttachment } from '#source/infrastructure/attachments';
 import { handleBackups } from '#source/infrastructure/backups/backup-routes';
-import { changeCalendarLink, showCalendarLink } from '#source/infrastructure/calendar-routes';
+import { handleCalendarLink } from '#source/infrastructure/calendar-routes';
+import { handleDocumentPictures } from '#source/infrastructure/document-pictures';
 import { changeDocumentLevel, listDocuments } from '#source/infrastructure/documents';
 import {
   chooseEmailNews,
@@ -36,6 +37,10 @@ import { listOwnSuggestions, replyToQuestion } from '#source/infrastructure/own-
 import { isOwner } from '#source/infrastructure/owners';
 import { handlePersonPhotos } from '#source/infrastructure/person-photos';
 import { markAllNotifications, markNotification } from '#source/infrastructure/read-notifications';
+import {
+  listRecollectionReplies,
+  receiveRecollectionReply,
+} from '#source/infrastructure/recollections';
 import { listResearch, receiveFind } from '#source/infrastructure/research';
 import { successResponse } from '#source/infrastructure/responses';
 import { sendReviewedFile } from '#source/infrastructure/reviewed-files';
@@ -47,6 +52,7 @@ import {
   reviewSuggestion,
 } from '#source/infrastructure/suggestions';
 import { hasSeenTour, markTour } from '#source/infrastructure/tour';
+import { listTreeAlerts, settleTreeAlert } from '#source/infrastructure/tree-alerts';
 import {
   listTreeChanges,
   listTreeHistory,
@@ -60,16 +66,19 @@ import {
   ATTACHMENTS_PATH,
   BACKUPS_PATH,
   CALENDAR_LINK_PATH,
+  DOCUMENT_PICTURES_PATH,
   DOCUMENTS_PATH,
   EMAIL_NEWS_PATH,
   NOTIFICATIONS_PATH,
   OWN_SUGGESTIONS_PATH,
   PERSON_PHOTOS_PATH,
+  RECOLLECTIONS_PATH,
   RECORD_PATH_PATTERN,
   RESEARCH_PATH,
   SITE_FAILURES_PATH,
   SUGGESTIONS_PATH,
   TOUR_PATH,
+  TREE_ALERTS_PATH,
   TREE_CHANGES_PATH,
   TREE_HISTORY_PATH,
   UPDATES_PATH,
@@ -102,21 +111,7 @@ export async function handleApiRequest(
       sessionSeconds: guestSessionSeconds(signedInAt),
     });
   }
-  switch (route) {
-    case `GET ${ACCESS_PATH}`:
-      return showRole(environment, person);
-    case `GET ${DOCUMENTS_PATH}`:
-      return listDocuments(environment, email);
-    case `GET ${TREE_CHANGES_PATH}`:
-      return listTreeChanges(environment, email);
-    case `GET ${UPDATES_PATH}`:
-      return listUpdates(environment, email);
-    case `POST ${ATTACHMENTS_PATH}`:
-      return receiveAttachment(environment, request);
-    case `POST ${SUGGESTIONS_PATH}`:
-      return receiveSuggestion(environment, request, email);
-  }
-  return handleMember(environment, request, pathname, email);
+  return handleMemberRoute(environment, request, pathname, person);
 }
 
 function everyoneAnswer(
@@ -195,20 +190,6 @@ async function handleAdministration(
   return handleReview(environment, request, pathname, administrator);
 }
 
-function handleCalendarLink(
-  environment: Environment,
-  request: Request,
-  email: string,
-): Promise<Response> {
-  switch (request.method) {
-    case 'PATCH':
-      return changeCalendarLink(environment, request, email);
-    case 'POST':
-      return showCalendarLink(environment, email);
-  }
-  throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
-}
-
 function handleEmailNews(
   environment: Environment,
   request: Request,
@@ -251,6 +232,9 @@ function handleMember(
   if (pathname === CALENDAR_LINK_PATH) {
     return handleCalendarLink(environment, request, email);
   }
+  if (pathname.startsWith(`${DOCUMENT_PICTURES_PATH}/`)) {
+    return handleDocumentPictures(environment, request, pathname, email);
+  }
   if (pathname.startsWith(EMAIL_NEWS_PATH)) {
     return handleEmailNews(environment, request, pathname, email);
   }
@@ -267,6 +251,34 @@ function handleMember(
     return handleSiteFailures(environment, request, pathname, email);
   }
   return handleAdministration(environment, request, pathname, email);
+}
+
+function handleMemberRoute(
+  environment: Environment,
+  request: Request,
+  pathname: string,
+  person: AllowedPerson,
+): Promise<Response> {
+  const { email } = person;
+  switch (`${request.method} ${pathname}`) {
+    case `GET ${ACCESS_PATH}`:
+      return showRole(environment, person);
+    case `GET ${DOCUMENTS_PATH}`:
+      return listDocuments(environment, email);
+    case `GET ${RECOLLECTIONS_PATH}`:
+      return listRecollectionReplies(environment, email);
+    case `GET ${TREE_CHANGES_PATH}`:
+      return listTreeChanges(environment, email);
+    case `GET ${UPDATES_PATH}`:
+      return listUpdates(environment, email);
+    case `POST ${ATTACHMENTS_PATH}`:
+      return receiveAttachment(environment, request);
+    case `POST ${RECOLLECTIONS_PATH}`:
+      return receiveRecollectionReply(environment, request, email);
+    case `POST ${SUGGESTIONS_PATH}`:
+      return receiveSuggestion(environment, request, email);
+  }
+  return handleMember(environment, request, pathname, email);
 }
 
 async function handleNotifications(
@@ -338,8 +350,12 @@ function handleTree(
   { administrator, id, route }: TreeRoute,
 ): Promise<Response> {
   switch (route) {
+    case `GET ${TREE_ALERTS_PATH} false`:
+      return listTreeAlerts(environment, administrator);
     case `GET ${TREE_HISTORY_PATH} false`:
       return listTreeHistory(environment, administrator);
+    case `PATCH ${TREE_ALERTS_PATH} true`:
+      return settleTreeAlert(environment, request, id, administrator);
     case `PATCH ${TREE_CHANGES_PATH} true`:
       return markTreeChange(environment, request, id, administrator);
     case `POST ${TREE_CHANGES_PATH} false`:

@@ -80,6 +80,12 @@ export function backTitleHtml(): string {
   return `<button class="suggestions-back" data-back type="button">${BACK_ICON}${suggestionsTexts.back}</button>`;
 }
 
+export function askedHtml({ recollectionId, subject }: FamilySuggestion): string {
+  return recollectionId.length === 0
+    ? ''
+    : `<p class="suggestion-asked">${escapedHtml(subject)}</p>`;
+}
+
 export function detailHtml(suggestion: FamilySuggestion, isReviewer: boolean): string {
   const { actionText, authorName, createdAt, documentPart, events, files, message, status } =
     suggestion;
@@ -91,6 +97,7 @@ export function detailHtml(suggestion: FamilySuggestion, isReviewer: boolean): s
   return [
     author,
     action,
+    askedHtml(suggestion),
     documentPart == null ? `<p class="suggestion-text">${escapedHtml(message)}</p>` : '',
     files.length === 0 ? '' : sectionHtml(suggestionsTexts.files, sentFiles.join('')),
     events.length === 0
@@ -176,7 +183,7 @@ export function tabsHtml(
 ): string {
   const buttons = shownTabs.map((tab) => {
     const count = suggestions.filter((suggestion) => tabOf(suggestion) === tab).length;
-    return `<button aria-pressed="${String(tab === chosen)}" data-tab="${tab}" type="button">${tabTexts[tab]} ${String(count)}</button>`;
+    return `<button aria-pressed="${String(tab === chosen)}" class="suggestion-tab" data-tab="${tab}" type="button">${tabTexts[tab]} ${String(count)}</button>`;
   });
   return `<div aria-label="${suggestionsTexts.tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>`;
 }

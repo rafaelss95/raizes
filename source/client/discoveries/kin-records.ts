@@ -19,6 +19,12 @@ const DATE_PART_LENGTH = 2;
 const GRANDPARENT_DEPTH = 2;
 const { kin } = discoveriesTexts;
 
+enum CoupleRelation {
+  DISTANT_COUSINS = 'distant-cousins',
+  FIRST_COUSINS = 'first-cousins',
+  RELATIVES = 'relatives',
+}
+
 export function ageGapCards(): ReadonlyArray<DiscoveryCard> {
   const gaps = deceasedCouples().flatMap((couple) => gapOf(couple) ?? []);
   const [widest] = gaps.toSorted((one, other) => other.years - one.years);
@@ -53,13 +59,14 @@ export function cousinCards(): ReadonlyArray<DiscoveryCard> {
     }
     const { ancestorIds, firstDepth, secondDepth } = ancestry;
     const names = listedText(ancestorIds.map((id) => personOf(id).name));
-    const areCousins = Math.min(firstDepth, secondDepth) >= GRANDPARENT_DEPTH;
-    const areGrandchildren = Math.max(firstDepth, secondDepth) === GRANDPARENT_DEPTH && areCousins;
+    const relation = relationAt([firstDepth, secondDepth]);
+    const areFirstCousins = relation === CoupleRelation.FIRST_COUSINS;
+    const areRelatives = relation === CoupleRelation.RELATIVES;
     const card = {
       documentIds: sharedDocumentIds(ids),
-      label: areCousins ? kin.cousins : kin.relatives,
+      label: areRelatives ? kin.relatives : kin.cousins,
       personIds: ids,
-      text: areGrandchildren ? kin.grandchildren(names) : kin.descendants(names),
+      text: areFirstCousins ? kin.grandchildren(names) : kin.descendants(names),
       title: listedText(couple.map(({ name }) => name)),
       warnings: isWeakAncestry(ids, ancestry) ? [kin.weakAncestry] : [],
     };
@@ -125,6 +132,15 @@ function gapOf(couple: Couple): AgeGap | null {
 
 function orderOf({ day, month, year }: FactDate): number {
   return Date.UTC(year, month, day);
+}
+
+function relationAt(depths: ReadonlyArray<number>): CoupleRelation {
+  if (depths.every((depth) => depth === GRANDPARENT_DEPTH)) {
+    return CoupleRelation.FIRST_COUSINS;
+  }
+  return depths.every((depth) => depth >= GRANDPARENT_DEPTH)
+    ? CoupleRelation.DISTANT_COUSINS
+    : CoupleRelation.RELATIVES;
 }
 
 function sharedDocumentIds(personIds: ReadonlyArray<string>): ReadonlyArray<string> {

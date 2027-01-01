@@ -30,6 +30,12 @@ export async function allTreeEntries(environment: Environment): Promise<Readonly
   return entries;
 }
 
+export async function keptTreeChanges(
+  environment: Environment,
+): Promise<ReadonlyArray<ActiveEntry>> {
+  return activeEntries(await knownTreeEntries(environment));
+}
+
 export async function storeTreeEntry(
   environment: Environment,
   entry: TreeEntry,

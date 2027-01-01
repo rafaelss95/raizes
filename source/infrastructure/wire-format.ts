@@ -12,13 +12,16 @@ export enum KeyPrefix {
   ADMINISTRATOR = 'access-administrator:',
   ATTACHMENT = 'anexo:',
   CALENDAR_LINK = 'calendar-link:',
+  DOCUMENT_PICTURE = 'document-picture:',
   EMAIL_NEWS_CHOICE = 'email-news-choice:',
   EMAIL_NEWS_TOLD = 'email-news-told:',
   GUEST_FAMILY = 'guest-family:',
   NOTIFICATION_MARK = 'notification-mark:',
   PERSON_PHOTO = 'person-photo:',
   RATE = 'rl:',
+  RECOLLECTION_REPLY = 'recollection-reply:',
   RESEARCH_FIND = 'research-find:',
+  SETTLED_TREE_ALERT = 'tree-alert-settled:',
   SITE_FAILURE = 'site-failure:',
   SITE_FAILURE_LIMIT = 'site-failure-limit:',
   SUGGESTION = 'sugestao:',
@@ -40,10 +43,17 @@ export enum NotificationKind {
 
 export enum RateName {
   ATTACHMENT = 'anexo',
+  DOCUMENT_PICTURE = 'document-picture',
   EMAIL_NEWS = 'email-news',
   PERSON_PHOTO = 'person-photo',
   REPLY = 'reply',
   SUGGESTION = 'sugestao',
+}
+
+export enum RecollectionReply {
+  ANSWERED = 'answered',
+  LATER = 'later',
+  UNKNOWN = 'unknown',
 }
 
 export enum SuggestionAction {
@@ -83,6 +93,7 @@ export const BACKUPS_PATH = '/api/backups';
 export const CALENDAR_LINK_PATH = '/api/calendar-link';
 export const CALENDAR_PATH = '/calendar.ics';
 export const CALENDAR_TOKEN_NAME = 'token';
+export const DOCUMENT_PICTURES_PATH = '/api/document-pictures';
 export const DOCUMENTS_PATH = '/api/documents';
 export const EMAIL_NEWS_PATH = '/api/email-news';
 export const FILE_NAME_HEADER = 'x-nome';
@@ -90,14 +101,16 @@ export const NOTIFICATIONS_PATH = '/api/notifications';
 export const OWN_SUGGESTIONS_PATH = '/api/own-suggestions';
 export const PERSON_PHOTOS_PATH = '/api/person-photos';
 export const PHOTO_SIDE_IN_PIXELS = 640;
+export const RECOLLECTIONS_PATH = '/api/recollections';
 export const RECORD_PATH_PATTERN =
-  /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
+  /^(\/api\/(?:anexos|own-suggestions|research|sugestoes|tree-alerts|tree-changes))\/([A-Za-z0-9_-]{1,40})$/u;
 export const RESEARCH_PATH = '/api/research';
 export const SITE_FAILURES_PATH = '/api/site-failures';
 export const START_ANSWERS_ELEMENT = 'start-answers';
 export const START_SCREEN = 'start';
 export const SUGGESTIONS_PATH = '/api/sugestoes';
 export const TOUR_PATH = '/api/tour';
+export const TREE_ALERTS_PATH = '/api/tree-alerts';
 export const TREE_CHANGES_PATH = '/api/tree-changes';
 export const TREE_HISTORY_PATH = '/api/tree-history';
 export const UPDATES_PATH = '/api/updates';
@@ -111,6 +124,9 @@ export const actionTexts = {
 } satisfies Record<SuggestionAction, string>;
 const notificationKinds = new Map<string, NotificationKind>(
   Object.values(NotificationKind).map((kind) => [kind, kind]),
+);
+const recollectionReplies = new Map<string, RecollectionReply>(
+  Object.values(RecollectionReply).map((reply) => [reply, reply]),
 );
 const suggestionActions = new Map<string, SuggestionAction>(
   Object.values(SuggestionAction).map((action) => [action, action]),
@@ -146,6 +162,7 @@ export const wireFields = {
   name: 'nome',
   personId: 'pessoaId',
   personName: 'pessoaNome',
+  recollectionId: 'lembrancaId',
   senderEmail: 'remetente',
   size: 'tamanho',
   status: 'status',
@@ -156,6 +173,10 @@ export const wireFields = {
 
 export function notificationKindOrNull(text: string): NotificationKind | null {
   return notificationKinds.get(text) ?? null;
+}
+
+export function recollectionReplyOrNull(text: string): RecollectionReply | null {
+  return recollectionReplies.get(text) ?? null;
 }
 
 export function suggestionActionOrNull(text: string): SuggestionAction | null {

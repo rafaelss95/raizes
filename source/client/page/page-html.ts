@@ -1,5 +1,6 @@
 import type { Branch, Family } from '#source/client/family/family-types';
 import { FamilySide, Proof } from '#source/client/family/family-types';
+import { crossIconsIn } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { pageJson } from '#source/client/page/page-json';
 import { Country } from '#source/client/texts/origin-texts';
@@ -19,6 +20,7 @@ const collator = new Intl.Collator('pt-BR');
 const exampleOrigin = { country: Country.BRAZIL, isProbable: false, state: 'MG' } as const;
 const MARKUP_PATTERN = /\{markup\.(?<name>[\w-]+)\}/gu;
 const PAGE_ATTRIBUTE_PATTERN = /\sdata-page-(?=[\w-]+=)/gu;
+const PAGE_PREFIX = 'page.';
 const TEXT_PATTERN = /\{(?<key>(?:family|page|wire)\.[\w-]+)\}/gu;
 
 export function pageHtml(
@@ -38,7 +40,9 @@ export function pageHtml(
     .replaceAll(MARKUP_PATTERN, (match, name: string) => markup.get(name) ?? match)
     .replaceAll(PAGE_ATTRIBUTE_PATTERN, ' ')
     .replaceAll(ATTRIBUTE_PATTERN, (match, key: string) => `="${escapedHtml(valueOf(key))}"`)
-    .replaceAll(TEXT_PATTERN, (match, key: string) => valueOf(key));
+    .replaceAll(TEXT_PATTERN, (match, key: string) =>
+      key.startsWith(PAGE_PREFIX) ? crossIconsIn(valueOf(key)) : valueOf(key),
+    );
 }
 
 function branchNames(branches: ReadonlyArray<Branch>, side: FamilySide): string {
@@ -60,7 +64,7 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
     maximumMegabyteCount: MAXIMUM_ATTACHMENT_MEGABYTE_COUNT,
   };
   const texts = Object.entries(pageCopy).map(([key, text]): readonly [string, string] => [
-    `page.${key}`,
+    `${PAGE_PREFIX}${key}`,
     typeof text === 'string' ? text : text(values),
   ]);
   const sorted = branches.toSorted((one, other) => collator.compare(one.name, other.name));

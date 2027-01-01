@@ -83,7 +83,8 @@
   width: 2.25rem;
 }
 
-.notification-link,.notification-title {
+.notification-link,
+.notification-title {
   font-size: var(--font-size-15);
   font-weight: var(--notification-weight, 400);
   line-height: var(--line-height-1-35);

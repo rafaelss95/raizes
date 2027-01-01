@@ -16,7 +16,7 @@ export function showDocumentLevel({ id, isLocked, isReserved = false }: FamilyDo
   element.hidden = isLocked === true;
   element.dataset.shown = id;
   const { everyone, everyoneNote, legend, reserved, reservedNote } = documentLevelTexts;
-  element.innerHTML = `<span class="level-legend">${legend}</span><div aria-label="${legend}" class="level-choices" role="group">${choiceHtml({ isChosen: !isReserved, level: FAMILY_LEVEL, text: everyone })}${choiceHtml({ icon: lockIconHtml('lock-drawing'), isChosen: isReserved, level: RESERVED_LEVEL, text: reserved })}</div><p>${isReserved ? reservedNote : everyoneNote}</p>`;
+  element.innerHTML = `<span class="level-legend">${legend}</span><div aria-label="${legend}" class="level-choices" role="group">${choiceHtml({ isChosen: !isReserved, level: FAMILY_LEVEL, text: everyone })}${choiceHtml({ icon: lockIconHtml('lock-drawing'), isChosen: isReserved, level: RESERVED_LEVEL, text: reserved })}</div><p class="level-note">${isReserved ? reservedNote : everyoneNote}</p>`;
 }
 
 export function startDocumentLevel(): void {
@@ -50,7 +50,7 @@ async function changeLevel(id: string, isReserved: boolean): Promise<void> {
 }
 
 function choiceHtml({ icon = '', isChosen, level, text }: LevelChoice): string {
-  return `<button aria-pressed="${String(isChosen)}" data-level="${level}" type="button">${icon}${text}</button>`;
+  return `<button aria-pressed="${String(isChosen)}" class="level-choice" data-level="${level}" type="button">${icon}${text}</button>`;
 }
 
 function documentOf(id: string): FamilyDocument | null {

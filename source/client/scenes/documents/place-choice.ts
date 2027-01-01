@@ -2,6 +2,7 @@ import type { DocumentElements } from '#source/client/scenes/documents/document-
 import type { DocumentReader } from '#source/client/scenes/documents/document-reader';
 import type { TextTools } from '#source/client/scenes/documents/text-tools';
 import { isShown } from '#source/client/scenes/camera/dialog-motion';
+import { ReadingStage } from '#source/client/scenes/documents/reading-stage';
 import {
   markTexts,
   placesOf,
@@ -19,7 +20,8 @@ export function listenToPointer({ elements, reader }: ShownDocument): void {
     }
     const point = { x: offsetX, y: offsetY };
     reader.pointAt(buttons === 0 ? point : null);
-    pointTexts(text, reader.isFinished && buttons === 0 ? reader.lineAt(point) : null);
+    const isFinished = reader.stage === ReadingStage.FINISHED;
+    pointTexts(text, isFinished && buttons === 0 ? reader.lineAt(point) : null);
   });
   canvas.addEventListener('pointerleave', () => {
     reader.pointAt(null);
@@ -52,4 +54,8 @@ export function showPlacedTexts(
   reader.showPlaces(placesOf(placed));
 }
 
-type ShownDocument = { elements: DocumentElements; reader: DocumentReader; tools: TextTools };
+export type ShownDocument = {
+  elements: DocumentElements;
+  reader: DocumentReader;
+  tools: TextTools;
+};

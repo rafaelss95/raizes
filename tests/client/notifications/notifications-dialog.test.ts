@@ -2,6 +2,7 @@ import type { Mock } from 'vitest';
 import { expect, test, vi } from 'vitest';
 import type { Family, FamilyUpdate } from '#source/client/family/family-types';
 import type { MemoryStore } from '#tests/support/memory-store';
+import { registerWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
@@ -12,6 +13,7 @@ import {
   bellText,
   notificationsTexts,
   notificationTitle,
+  treeAlertsText,
 } from '#source/client/texts/notifications-texts';
 import {
   NotificationKind,
@@ -35,6 +37,7 @@ import { memoryStore } from '#tests/support/memory-store';
 import { sampleFamily } from '#tests/support/sample-family';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendSuggestion } from '#tests/support/worker-calls';
 
+const ALERT_COUNT = 3;
 const CREATED_AT = '2026-03-01T12:00:00Z';
 const FIVE_MINUTES = 300_000;
 const HOUR_IN_MILLISECONDS = 3_600_000;
@@ -108,6 +111,26 @@ function unreadIds(): ReadonlyArray<string> {
     ({ dataset }) => dataset.mark ?? [],
   );
 }
+
+test('tells what the daily check found, and opens the warnings', async () => {
+  const openAlerts = vi.fn<(value: string) => void>();
+  await start({ news: [] });
+  registerWindow(WindowName.ALERTS, { close: vi.fn<() => void>(), open: openAlerts });
+  const treeAlerts = [
+    { count: 1, createdAt: CREATED_AT, id: 'one-day', title: 'Two dates' },
+    { count: ALERT_COUNT, createdAt: CREATED_AT, id: 'other-day', title: 'Many dates' },
+  ];
+  vi.stubGlobal('fetch', () =>
+    Promise.resolve(Response.json({ notifications: [], now: CREATED_AT, readIds: [], treeAlerts })),
+  );
+  open();
+  await settledAnswers();
+  const text = controlOf('notifications-body').textContent;
+  expect(text).toContain('Two dates');
+  expect(text).toContain(treeAlertsText(ALERT_COUNT));
+  press({ data: { openNotification: 'one-day' } });
+  expect(openAlerts).toHaveBeenCalledOnce();
+});
 
 test('counts the news on the bell and lists them, the newest first', async () => {
   await start();

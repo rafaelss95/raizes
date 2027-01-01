@@ -7,6 +7,7 @@ import { viewState } from '#source/client/app/view-state';
 import { Proof } from '#source/client/family/family-types';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { growTo, isPersonInCanopy, renderCanopy, toggleBud } from '#source/client/tree/canopy';
+import { isGrouped } from '#source/client/tree/canopy-items';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { chosenBuds, currentCanopy } from '#source/client/tree/canopy-store';
 import { viewTransform } from '#source/client/tree/layout-store';
@@ -53,7 +54,7 @@ function areOverlapping(one: PlacedPerson, other: PlacedPerson): boolean {
 }
 
 function overlappingPeople(): ReadonlyArray<string> {
-  const people = (currentCanopy()?.placedPeople ?? []).filter(({ isLeaf }) => !isLeaf);
+  const people = (currentCanopy()?.placedPeople ?? []).filter((placed) => !isGrouped(placed));
   return people.flatMap((one, index) =>
     people.slice(index + 1).some((other) => areOverlapping(one, other)) ? [one.id] : [],
   );

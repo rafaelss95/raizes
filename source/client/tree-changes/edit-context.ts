@@ -7,6 +7,7 @@ import {
   toldByText,
   treeChangesTexts,
 } from '#source/client/texts/tree-changes-texts';
+import { toldFactField, toldParent } from '#source/client/tree-changes/told-answer';
 
 const LINE_BREAK_PATTERN = /\s*\n\s*/gu;
 
@@ -23,7 +24,11 @@ export function suggestedHypothesis(suggestion: FamilySuggestion | null): Hypoth
 }
 
 export function suggestedNotes(suggestion: FamilySuggestion | null): ReadonlyArray<string> {
-  if (suggestion == null || suggestedBirthday(suggestion) != null) {
+  const isPlaced =
+    suggestedBirthday(suggestion) != null ||
+    toldFactField(suggestion) != null ||
+    toldParent(suggestion) != null;
+  if (suggestion == null || isPlaced) {
     return [];
   }
   const { authorName, message } = suggestion;

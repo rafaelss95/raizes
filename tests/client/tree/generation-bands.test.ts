@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { viewCopy } from '#source/client/texts/view-texts';
+import { isGrouped } from '#source/client/tree/canopy-items';
 import { currentCanopy } from '#source/client/tree/canopy-store';
 import { generationColumnWidth } from '#source/client/tree/generation-bands';
 import { showView } from '#source/client/tree/viewport';
@@ -15,7 +16,7 @@ function bandTexts(): ReadonlyArray<string> {
 
 function rowLevels(): ReadonlyArray<number> {
   const placedPeople = currentCanopy()?.placedPeople ?? [];
-  return placedPeople.flatMap(({ isLeaf, level }) => (isLeaf ? [] : [level]));
+  return placedPeople.flatMap((placed) => (isGrouped(placed) ? [] : [placed.level]));
 }
 
 test('names each generation with the years of its births', () => {

@@ -1,5 +1,9 @@
+import type { FamilyDocument } from '#source/client/family/family-types';
+import type { DocumentAddition, TreeEntry } from '#source/client/tree-changes/change-types';
 import type { DocumentRule } from '#source/infrastructure/access-rules';
 import type { Environment } from '#source/infrastructure/cloudflare';
+import { lockedDocument } from '#source/client/family/locked-document';
+import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { copy } from '#source/copy';
 import { RefusalError } from '#source/errors/refusal-error';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
@@ -10,9 +14,16 @@ import { isRecord, parsedJson, valueAt } from '#source/infrastructure/json-value
 import { isOwner } from '#source/infrastructure/owners';
 import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
+import { keptTreeChanges } from '#source/infrastructure/stored-tree-changes';
 import { KeyPrefix } from '#source/infrastructure/wire-format';
 
 const DOCUMENT_LEVELS_KEY = 'document-levels';
+
+enum BuildState {
+  ADDED = 'added',
+  LOCKED = 'locked',
+  OPEN = 'open',
+}
 
 export async function changeDocumentLevel(
   environment: Environment,
@@ -21,7 +32,7 @@ export async function changeDocumentLevel(
   email: string,
 ): Promise<Response> {
   const isReserved = valueAt(await sentBody(request), 'isReserved');
-  const { documents } = await accessRules(environment);
+  const documents = await documentRules(environment);
   if (!isOwner(environment, email)) {
     throw new RefusalError(HttpStatus.FORBIDDEN, copy.access.ownerOnly);
   } else if (typeof isReserved !== 'boolean') {
@@ -37,12 +48,19 @@ export async function changeDocumentLevel(
   return successResponse({ id, isReserved });
 }
 
-export async function isDocumentFileOpen(
+export function isDocumentFileOpen(
   environment: Environment,
   pathname: string,
   email: string,
 ): Promise<boolean> {
-  const file = documentFileOf(pathname);
+  return isFileOpen(environment, documentFileOf(pathname), email);
+}
+
+export async function isFileOpen(
+  environment: Environment,
+  file: string | null,
+  email: string,
+): Promise<boolean> {
   if (file == null || isOwner(environment, email)) {
     return true;
   }
@@ -52,7 +70,9 @@ export async function isDocumentFileOpen(
 
 export async function listDocuments(environment: Environment, email: string): Promise<Response> {
   const documents = await documentsFor(environment, email);
-  const opened = documents.filter(({ isBuiltLocked, isLocked }) => isBuiltLocked && !isLocked);
+  const opened = documents.filter(
+    ({ build, isLocked }) => build === BuildState.LOCKED && !isLocked,
+  );
   const texts = await Promise.all(opened.map(({ id }) => documentTexts(environment, id)));
   return successResponse({
     documents: texts.map(({ open }) => parsedJson(open)),
@@ -88,8 +108,39 @@ export async function lockedTexts(
   email: string,
 ): Promise<ReadonlyArray<DocumentTexts>> {
   const documents = await documentsFor(environment, email);
-  const late = documents.filter(({ isBuiltLocked, isLocked }) => isLocked && !isBuiltLocked);
+  const late = documents.filter(({ build, isLocked }) => isLocked && build === BuildState.OPEN);
   return Promise.all(late.map(({ id }) => documentTexts(environment, id)));
+}
+
+export async function withOpenDocuments<T extends TreeEntry>(
+  environment: Environment,
+  email: string,
+  entries: ReadonlyArray<T>,
+): Promise<ReadonlyArray<T>> {
+  const documents = await documentsFor(environment, email);
+  const shown = new Map(documents.map((document) => [document.id, document]));
+  const canOpenAll = isOwner(environment, email);
+  return entries.flatMap((entry) => openEntryOrNull(entry, shown, canOpenAll) ?? []);
+}
+
+function addedRule({
+  id,
+  isReserved = true,
+  ownerIds,
+  people,
+  sheets,
+}: FamilyDocument): KnownDocument {
+  return {
+    build: BuildState.ADDED,
+    files: sheets.map(({ file }) => file),
+    id,
+    isReserved,
+    people: [ownerIds, people].flat(),
+  };
+}
+
+function builtRule(document: DocumentRule): KnownDocument {
+  return { ...document, build: document.isReserved ? BuildState.LOCKED : BuildState.OPEN };
 }
 
 async function chosenLevels(environment: Environment): Promise<ReadonlyMap<string, boolean>> {
@@ -103,8 +154,8 @@ async function documentsFor(
   environment: Environment,
   email: string,
 ): Promise<ReadonlyArray<ShownDocument>> {
-  const [{ documents }, levels, personId] = await Promise.all([
-    accessRules(environment),
+  const [documents, levels, personId] = await Promise.all([
+    documentRules(environment),
     chosenLevels(environment),
     environment.SUGESTOES.get(`${KeyPrefix.ACCESS_PERSON}${email}`),
   ]);
@@ -112,15 +163,23 @@ async function documentsFor(
   return documents.map((document) => {
     const isReserved = levels.get(document.id) ?? document.isReserved;
     const isCited = personId != null && document.people.includes(personId);
-    const { files, id, isReserved: isBuiltLocked } = document;
-    return {
-      files,
-      id,
-      isBuiltLocked,
-      isLocked: isReserved && !canOpenAll && !isCited,
-      isReserved,
-    };
+    const { build, files, id } = document;
+    return { build, files, id, isLocked: isReserved && !canOpenAll && !isCited, isReserved };
   });
+}
+
+async function documentRules(environment: Environment): Promise<ReadonlyArray<KnownDocument>> {
+  const [{ documents }, changes] = await Promise.all([
+    accessRules(environment),
+    keptTreeChanges(environment),
+  ]);
+  const builtIds = new Set(documents.map(({ id }) => id));
+  const added = changes.flatMap(({ change }) =>
+    change.kind === ChangeKind.DOCUMENT && !builtIds.has(change.document.id)
+      ? [addedRule(change.document)]
+      : [],
+  );
+  return [documents.map((document) => builtRule(document)), added].flat();
 }
 
 async function documentTexts(environment: Environment, id: string): Promise<DocumentTexts> {
@@ -133,8 +192,51 @@ async function documentTexts(environment: Environment, id: string): Promise<Docu
   return { locked, open };
 }
 
+function isTextLocked(id: string, shown: ReadonlyMap<string, ShownDocument>): boolean {
+  return shown.get(id)?.isLocked === true;
+}
+
+function openEntryOrNull<T extends TreeEntry>(
+  entry: T,
+  shown: ReadonlyMap<string, ShownDocument>,
+  canOpenAll: boolean,
+): T | null {
+  const { change } = entry;
+  switch (change.kind) {
+    case ChangeKind.ADDITION:
+      return entry;
+    case ChangeKind.DOCUMENT:
+      return {
+        ...entry,
+        change: { ...change, document: shownDocument(change, shown, canOpenAll) },
+      };
+    case ChangeKind.EDIT:
+    case ChangeKind.HYPOTHESIS:
+    case ChangeKind.LINK:
+    case ChangeKind.REDO:
+      return entry;
+    case ChangeKind.TEXT:
+      return isTextLocked(change.documentId, shown) ? null : entry;
+    case ChangeKind.UNDO:
+      return entry;
+  }
+}
+
+function shownDocument(
+  { document }: DocumentAddition,
+  shown: ReadonlyMap<string, ShownDocument>,
+  canOpenAll: boolean,
+): FamilyDocument {
+  const { isLocked = !canOpenAll, isReserved = true } = shown.get(document.id) ?? {};
+  return isLocked ? lockedDocument(document) : { ...document, isReserved };
+}
+
+type BuiltDocument = { build: BuildState };
+
 export type DocumentTexts = { locked: string; open: string };
 
-type LockState = { isBuiltLocked: boolean; isLocked: boolean };
+type KnownDocument = BuiltDocument & DocumentRule;
 
-type ShownDocument = LockState & Omit<DocumentRule, 'people'>;
+type LockState = { isLocked: boolean };
+
+type ShownDocument = LockState & Omit<KnownDocument, 'people'>;

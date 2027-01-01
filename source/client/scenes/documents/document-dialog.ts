@@ -1,5 +1,6 @@
 import type { DocumentOpening } from '#source/client/app/page-actions';
 import type { FamilyDocument } from '#source/client/family/family-types';
+import type { Point } from '#source/client/motion/curves';
 import type { DocumentElements } from '#source/client/scenes/documents/document-page';
 import type { SheetImage } from '#source/client/scenes/documents/sheet-pictures';
 import type { DocumentHit } from '#source/client/search/document-hit';
@@ -33,6 +34,7 @@ import {
 import { documentElements, writeDocument } from '#source/client/scenes/documents/document-page';
 import { DocumentReader } from '#source/client/scenes/documents/document-reader';
 import { showFoundText } from '#source/client/scenes/documents/found-text';
+import { goOnReading } from '#source/client/scenes/documents/go-on-reading';
 import {
   PictureState,
   setPictureState,
@@ -43,6 +45,7 @@ import {
   listenToSelection,
   showPlacedTexts,
 } from '#source/client/scenes/documents/place-choice';
+import { ReadingStage } from '#source/client/scenes/documents/reading-stage';
 import {
   loadedPicture,
   releasePicture,
@@ -52,11 +55,7 @@ import {
   isLockedOnlyForOther,
   shownDocument,
 } from '#source/client/scenes/documents/shown-documents';
-import {
-  clearMarkedTexts,
-  personPassage,
-  selectedElements,
-} from '#source/client/scenes/documents/text-places';
+import { personPassage, selectedElements } from '#source/client/scenes/documents/text-places';
 import { chooseTextTab } from '#source/client/scenes/documents/text-tabs';
 import { TextTools } from '#source/client/scenes/documents/text-tools';
 import { documentHit, FoundPart } from '#source/client/search/document-hit';
@@ -144,12 +143,7 @@ function listenToSheet(dialog: DocumentDialog): void {
     },
     limits: () => reader.limits(),
     tap: (point) => {
-      const personId = reader.isFinished ? reader.personAt(point) : null;
-      if (personId != null) {
-        showPerson(dialog, personId);
-      } else if (reader.isReady && !reader.isFinished) {
-        reader.skip();
-      }
+      tapPicture(dialog, point);
     },
   });
   new ResizeObserver(() => {
@@ -181,13 +175,10 @@ function listenToViewer(
     tools.silence();
     if (reader.familyDocument?.isLocked === true) {
       openAsYourself(dialog, reader.familyDocument.id);
-    } else if (!reader.isReady && reader.familyDocument != null) {
-      open(reader.familyDocument.id, { searchText: dialog.searchText });
-    } else if (reader.isFinished) {
-      clearMarkedTexts(text);
-      reader.readAgain();
     } else {
-      reader.skip();
+      goOnReading(dialog, (id) => {
+        open(id, { searchText: dialog.searchText });
+      });
     }
   });
   text.addEventListener('click', (event) => {
@@ -365,6 +356,24 @@ function showPerson(dialog: DocumentDialog, id: string): void {
       break;
     case ViewId.LINES:
     case ViewId.MAP:
+      break;
+  }
+}
+
+function tapPicture(dialog: DocumentDialog, point: Point): void {
+  const { reader } = dialog;
+  switch (reader.stage) {
+    case ReadingStage.FINISHED: {
+      const personId = reader.personAt(point);
+      if (personId != null) {
+        showPerson(dialog, personId);
+      }
+      break;
+    }
+    case ReadingStage.LOADING:
+      break;
+    case ReadingStage.READING:
+      reader.skip();
       break;
   }
 }

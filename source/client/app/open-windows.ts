@@ -1,5 +1,6 @@
 export enum WindowName {
   ACCESS = 'access',
+  ALERTS = 'alerts',
   APPEARANCE = 'appearance',
   ARCHIVE = 'archive',
   BACKUPS = 'backups',
@@ -23,7 +24,9 @@ export enum WindowName {
   OPENING = 'opening',
   PEOPLE = 'people',
   PHOTO = 'photo',
+  PROPOSAL = 'proposal',
   QUESTIONS = 'questions',
+  RECOLLECTION = 'recollection',
   SEARCH = 'search',
   STORIES = 'stories',
   SUGGESTION = 'suggestion',

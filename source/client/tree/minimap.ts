@@ -2,6 +2,7 @@ import type { CanopyLayout } from '#source/client/tree/canopy-types';
 import { clamp } from '#source/client/motion/easing';
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
+import { isGrouped } from '#source/client/tree/canopy-items';
 import { currentCanopy } from '#source/client/tree/canopy-store';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { followView } from '#source/client/tree/view-followers';
@@ -27,7 +28,7 @@ export function drawMinimap({
   const { style } = minimapElement();
   style.width = `${worldWidth * state.scale}px`;
   style.height = `${worldHeight * state.scale}px`;
-  const root = placedPeople.find((placed) => placed.level === 0 && !placed.isLeaf);
+  const root = placedPeople.find((placed) => placed.level === 0 && !isGrouped(placed));
   const trunk =
     root == null
       ? ''

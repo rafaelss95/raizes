@@ -4,7 +4,7 @@ import { inRem } from '#source/client/page/text-scale';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 
 const PIXELS_ABOVE_CARD = 15;
-const PIXELS_ABOVE_BUD = 45;
+const PIXELS_ABOVE_BUD = 25;
 
 export function linkTagsHtml({ buds, limbs, placedPeople }: CanopyLayout): string {
   const weakChildren = new Set(
@@ -16,8 +16,8 @@ export function linkTagsHtml({ buds, limbs, placedPeople }: CanopyLayout): strin
     if (!weakChildren.has(id)) {
       return [];
     }
-    const hasBudAbove = buds.some((bud) => bud.ownerId === id && bud.y < y);
-    const top = y - (hasBudAbove ? PIXELS_ABOVE_BUD : PIXELS_ABOVE_CARD);
+    const budAbove = buds.find((bud) => bud.ownerId === id && bud.y < y);
+    const top = budAbove == null ? y - PIXELS_ABOVE_CARD : budAbove.y - PIXELS_ABOVE_BUD;
     return [
       `<span aria-hidden="true" class="link-tag" data-level="${LinkLevel.PROBABLE}" data-link-tag="${id}" style="left:${inRem(x)};top:${inRem(top)}">${confidenceTexts.levels[LinkLevel.PROBABLE]}</span>`,
     ];

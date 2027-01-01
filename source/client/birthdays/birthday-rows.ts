@@ -13,7 +13,7 @@ export function missingDateButtonHtml(id: string): string {
   const day = toldDate == null ? birthdaysCopy.unknownDay : String(toldDate.day);
   const note = toldDate == null ? roleInList(id) : toldDateText(toldDate);
   const action = toldDate == null ? birthdaysCopy.add : birthdaysCopy.correct;
-  return `<button class="birthday" type="button" data-by-date="${id}" aria-expanded="false"><span class="day">${day}</span>${monogramHtml(id)}<span class="who"><b>${escapedHtml(nameWithSurname(id))}</b><small>${escapedHtml(note)}</small></span><span class="add-date">${action}</span></button>`;
+  return `<button class="birthday" type="button" data-by-date="${id}" aria-expanded="false"><span class="day">${day}</span>${monogramHtml(id)}<span class="who"><b class="who-name">${escapedHtml(nameWithSurname(id))}</b><small class="who-detail">${escapedHtml(note)}</small></span><span class="add-date">${action}</span></button>`;
 }
 
 export function withoutBirthdayHtml(): string | null {
@@ -28,5 +28,5 @@ export function withoutBirthdayHtml(): string | null {
   const rows = ids.map(
     (id) => `<div class="by-date" data-part="by-date">${missingDateButtonHtml(id)}</div>`,
   );
-  return `<section class="month without-date"><h3>${birthdaysCopy.withoutDate}</h3><p>${birthdaysCopy.withoutDateHint}</p>${rows.join('')}</section>`;
+  return `<section class="month without-date"><h3 class="month-title">${birthdaysCopy.withoutDate}</h3><p class="without-date-hint">${birthdaysCopy.withoutDateHint}</p>${rows.join('')}</section>`;
 }

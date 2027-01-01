@@ -6,7 +6,7 @@ import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
 import { budKey, chosenBuds } from '#source/client/tree/canopy-store';
-import { LimbKind, PersonRole } from '#source/client/tree/canopy-types';
+import { LimbKind, LimbPart, PersonRole } from '#source/client/tree/canopy-types';
 import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
 import {
   familyAcrossUnions,
@@ -33,13 +33,13 @@ function wholeLayout(): CanopyLayout {
 }
 
 function childrenTiedTo(parent: string): ReadonlyArray<string> {
-  return wholeLayout().limbs.flatMap(({ childId, isFork, parentId }) =>
-    isFork && parentId === parent && childId !== parent ? [childId] : [],
+  return wholeLayout().limbs.flatMap(({ childId, parentId, part }) =>
+    part === LimbPart.FORK && parentId === parent && childId !== parent ? [childId] : [],
   );
 }
 
 function forksOf(limbs: ReadonlyArray<Limb>, id: string): ReadonlyArray<Limb> {
-  return limbs.filter(({ childId, isFork }) => isFork && childId === id);
+  return limbs.filter(({ childId, part }) => part === LimbPart.FORK && childId === id);
 }
 
 function overlapsOf(people: ReadonlyArray<PlacedPerson>): ReadonlyArray<PlacedPerson> {

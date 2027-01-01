@@ -3,6 +3,7 @@ import type { Point } from '#source/client/motion/curves';
 import type { CanopyLayout } from '#source/client/tree/canopy-types';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
+import { isFork } from '#source/client/tree/canopy-items';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
 import { chosenBuds } from '#source/client/tree/canopy-store';
 import { twinFamily } from '#tests/support/twin-family';
@@ -18,7 +19,7 @@ beforeEach(() => {
 });
 
 function lastLine({ limbs }: CanopyLayout, id: string): ReadonlyArray<Point> {
-  const limb = limbs.findLast(({ childId, isFork }) => childId === id && !isFork);
+  const limb = limbs.findLast((each) => each.childId === id && !isFork(each));
   return limb?.points.slice(-2) ?? [];
 }
 

@@ -24,14 +24,6 @@
   text-align: start;
 }
 
-.date-details > p {
-  color: var(--text);
-  font-size: var(--font-size-15);
-  font-weight: 600;
-  line-height: var(--line-height-1-4);
-  padding-bottom: var(--space-6);
-}
-
 .date-filters {
   display: grid;
   flex: none;
@@ -72,7 +64,7 @@
   }
 }
 
-.date-kinds button,
+.date-kinds .date-kind,
 .archive-tools .filter-chip {
   background-color: var(--date-kind-background, transparent);
   border: 0.0625rem solid var(--date-kind-border, var(--border));
@@ -84,16 +76,24 @@
   padding: 0 var(--space-8);
 }
 
-.date-kinds button:active,
+.date-kinds .date-kind:active,
 .archive-tools .filter-chip:active {
   transform: scale(0.96);
 }
 
-.date-kinds button[aria-pressed='true'],
+.date-kinds .date-kind[aria-pressed='true'],
 .archive-tools .filter-chip[aria-pressed='true'] {
   --date-kind-background: var(--subtle);
   --date-kind-border: var(--accent);
   --date-kind-color: var(--accent);
+}
+
+.date-sentence {
+  color: var(--text);
+  font-size: var(--font-size-15);
+  font-weight: 600;
+  line-height: var(--line-height-1-4);
+  padding-bottom: var(--space-6);
 }
 
 .date-trust {
@@ -131,17 +131,12 @@
   border-radius: var(--radius-12);
 }
 
-.memory b {
-  display: block;
-  font-family: var(--font-serif);
-  font-size: var(--font-size-17);
-  font-weight: 600;
-  line-height: var(--line-height-1-35);
-  text-wrap: balance;
+.memory-detail {
+  white-space: pre-line;
 }
 
-.memory em,
-.memory small {
+.memory-detail,
+.memory-lead {
   color: var(--text-soft);
   display: block;
   font-size: var(--font-size-14);
@@ -149,8 +144,13 @@
   line-height: var(--line-height-1-4);
 }
 
-.memory small {
-  white-space: pre-line;
+.memory-title {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-17);
+  font-weight: 600;
+  line-height: var(--line-height-1-35);
+  text-wrap: balance;
 }
 
 .memory[data-date]::after {

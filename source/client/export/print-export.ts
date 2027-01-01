@@ -127,7 +127,7 @@ async function nextFrame(): Promise<void> {
 
 function paperHtml(paper: PaperSize, sheet: PrintSheet): string {
   const { across, down } = paperCentimeters(sheet, paper);
-  return `<button aria-pressed="${String(paper === state.paper)}" class="print-paper" data-paper="${paper}" type="button"><b class="print-paper-name">${paperName(paper)}</b><small class="print-paper-detail">${paperDetail(across, down)}</small></button>`;
+  return `<button aria-pressed="${String(paper === state.paper)}" class="suggestion-tab print-paper" data-paper="${paper}" type="button"><b class="print-paper-name">${paperName(paper)}</b><small class="print-paper-detail">${paperDetail(across, down)}</small></button>`;
 }
 
 async function prepareFile(sheet: PrintSheet): Promise<void> {

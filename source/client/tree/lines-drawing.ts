@@ -4,6 +4,7 @@ import type { LineInks } from '#source/client/tree/tree-ink';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { parentIds } from '#source/client/family/relatives';
 import { radiusOf } from '#source/client/tree/avatar-radius';
+import { isFork } from '#source/client/tree/canopy-items';
 import { avatarCenterY } from '#source/client/tree/canopy-measures';
 import { ItemKind } from '#source/client/tree/canopy-types';
 import { coupleOf, isAnyoneBetween } from '#source/client/tree/couples';
@@ -18,7 +19,7 @@ export function linesDrawingHtml(layout: CanopyLayout): string {
   );
   const childrenOfCouples = new Set(
     [
-      layout.limbs.flatMap((limb) => (limb.isFork ? [limb.childId] : [])),
+      layout.limbs.flatMap((limb) => (isFork(limb) ? [limb.childId] : [])),
       layout.vacancies.map((vacancy) => vacancy.childId),
     ].flat(),
   );
@@ -26,10 +27,13 @@ export function linesDrawingHtml(layout: CanopyLayout): string {
     const child = placedById.get(id);
     return child == null ? [] : [parentLinesHtml(child, layout, placedById, lineInks)];
   });
-  const toOthers = layout.limbs.flatMap(({ childId, isFork, parentId, points }) => {
+  const toOthers = layout.limbs.flatMap((limb) => {
+    const { childId, parentId, points } = limb;
     const level = placedById.get(childId)?.level ?? 0;
     const line = points.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ');
-    return isFork ? [] : [strokeHtml({ childId, level, line: `M ${line}`, parentId }, lineInks)];
+    return isFork(limb)
+      ? []
+      : [strokeHtml({ childId, level, line: `M ${line}`, parentId }, lineInks)];
   });
   const unions = layout.unions.map((union) => unionHtml(union, placedById, lineInks));
   return [boxes, toParents, toOthers, unions, kinLinesHtml(layout)].flat().join('');

@@ -3,7 +3,7 @@ import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
 import { limbColor, SceneSide } from '#source/client/scenes/opening/night-colors';
 import { openingDurations } from '#source/client/scenes/opening/opening-durations';
-import { openingNarration } from '#source/client/scenes/opening/opening-narration';
+import { NarrationStage, openingNarration } from '#source/client/scenes/opening/opening-narration';
 import { placedAncestors } from '#source/client/scenes/opening/opening-placement';
 import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
 import {
@@ -107,11 +107,11 @@ test('tells the story from the greeting to the end', () => {
   expect(openingNarration(scene, 0).caption).toBe('');
   const greeting = openingNarration(scene, 0.7);
   expect(greeting.caption).toBe(greetingText('Ana Clara', Greeting.NAME));
-  expect(greeting.isTelling).toBe(false);
+  expect(greeting.stage).toBe(NarrationStage.GREETING);
   const end = openingNarration(scene, scene.arrival + 2);
   expect(end.ancestorCount).toBe(4);
   expect(end.sentence).toBe(ancestorCountText(4, 'Ana Clara'));
-  expect(end.isReady).toBe(true);
+  expect(end.stage).toBe(NarrationStage.READY);
   expect(end.extra).toBe('');
 });
 

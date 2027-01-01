@@ -29,7 +29,7 @@ import {
 import { drawOpeningFrame } from '#source/client/scenes/opening/opening-drawing';
 import { openingElements } from '#source/client/scenes/opening/opening-elements';
 import { measuredFooter } from '#source/client/scenes/opening/opening-measure';
-import { openingNarration } from '#source/client/scenes/opening/opening-narration';
+import { NarrationStage, openingNarration } from '#source/client/scenes/opening/opening-narration';
 import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
 import { openingGlowOpacity } from '#source/client/scenes/opening/opening-view';
 import { openingTexts } from '#source/client/texts/opening-texts';
@@ -171,16 +171,20 @@ function narrate(elements: OpeningElements, scene: OpeningScene, time: number): 
   const { caption, end, extra, number, sentence } = elements;
   const narration = openingNarration(scene, time);
   writeAnimatedText(caption, narration.caption);
-  end.hidden = !narration.isTelling;
-  if (!narration.isTelling) {
+  const { stage } = narration;
+  const isGreeting = stage === NarrationStage.GREETING;
+  end.hidden = isGreeting;
+  if (isGreeting) {
     return;
   }
   writeCount(number, narration.ancestorCount);
   writeAnimatedText(sentence, narration.sentence);
-  number.classList.toggle('lit', narration.isFinished && narration.ancestorCount != null);
-  extra.classList.toggle('countdown', narration.isGrowing);
+  const isReady = stage === NarrationStage.READY;
+  const isOver = isReady || stage === NarrationStage.FINISHED;
+  number.classList.toggle('lit', isOver && narration.ancestorCount != null);
+  extra.classList.toggle('countdown', stage === NarrationStage.COUNTING);
   writeAnimatedText(extra, narration.extra);
-  end.classList.toggle('ready', narration.isReady);
+  end.classList.toggle('ready', isReady);
 }
 
 function openingStage({ canvas, opening }: OpeningElements): OpeningStage {

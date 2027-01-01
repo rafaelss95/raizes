@@ -1,6 +1,12 @@
-import type { CanopyItem, PlacedPerson } from '#source/client/tree/canopy-types';
+import type { CanopyItem, Limb, PlacedPerson } from '#source/client/tree/canopy-types';
 import { cardSize, isMiniLevel, levelTop, miniCardSize } from '#source/client/tree/canopy-measures';
-import { CanopySide, ItemKind, PersonRole } from '#source/client/tree/canopy-types';
+import {
+  CanopySide,
+  CardSetting,
+  ItemKind,
+  LimbPart,
+  PersonRole,
+} from '#source/client/tree/canopy-types';
 
 const COLLISION_TOLERANCE = 0.01;
 const ROW_CLEARANCE = 30;
@@ -46,14 +52,13 @@ export function placedPerson(
 ): PlacedPerson {
   const isMini = isMiniLevel(level);
   return {
-    hasFoliage: true,
     height: isMini ? miniCardSize.height : cardSize.height,
     id,
-    isLeaf: false,
     kind: ItemKind.PERSON,
     level,
     ownerId: null,
     role,
+    setting: CardSetting.LEAFY,
     side: CanopySide.ROOT,
     width: isMini ? miniCardSize.width : cardSize.width,
     x,
@@ -66,13 +71,21 @@ export function isDirectRole(role: PersonRole): boolean {
   return isRootRole(role) || role === PersonRole.FATHER || role === PersonRole.MOTHER;
 }
 
+export function isFork({ part }: Limb): boolean {
+  return part === LimbPart.FORK;
+}
+
+export function isGrouped({ setting }: PlacedPerson): boolean {
+  return setting === CardSetting.GROUPED;
+}
+
 export function isRootRole(role: PersonRole): boolean {
   return role === PersonRole.ROOT;
 }
 
 function isInSameBand(first: CanopyItem, second: CanopyItem): boolean {
-  const isLoose = isPerson(first) && first.isLeaf;
-  const isOtherLoose = isPerson(second) && second.isLeaf;
+  const isLoose = isPerson(first) && isGrouped(first);
+  const isOtherLoose = isPerson(second) && isGrouped(second);
   return (
     !isLoose &&
     !isOtherLoose &&

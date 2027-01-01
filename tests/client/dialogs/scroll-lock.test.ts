@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest';
+import { pageAction } from '#source/client/app/page-actions';
 import { isScrollLocked } from '#source/client/dialogs/scroll-lock';
 import { controlOf, fireOnWindow, pageRoot } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
 test('holds the page while a dialog is open and gives its position back', () => {
   startSampleControls();
-  controlOf('archive-button').click();
+  pageAction('openArchive')();
   expect(isScrollLocked()).toBe(true);
   expect(pageRoot().classList.contains('scroll-locked')).toBe(true);
   expect(document.body.style).toMatchObject({ position: 'fixed', top: '-40px' });

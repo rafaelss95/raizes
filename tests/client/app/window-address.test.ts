@@ -48,6 +48,7 @@ test.each([
   '?book',
   '?edit',
   '?edit=aunt',
+  '?alerts',
   '?export=file',
   '?export=print',
   '?history',

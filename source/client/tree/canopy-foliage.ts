@@ -1,7 +1,8 @@
 import type { CanopyLayout, Limb, PlacedPerson } from '#source/client/tree/canopy-types';
 import type { InkPalette } from '#source/client/tree/tree-ink';
+import { isGrouped } from '#source/client/tree/canopy-items';
 import { cardSize } from '#source/client/tree/canopy-measures';
-import { CanopySide, PersonRole } from '#source/client/tree/canopy-types';
+import { CanopySide, CardSetting, LimbPart, PersonRole } from '#source/client/tree/canopy-types';
 import { mergedLeavesHtml } from '#source/client/tree/leaf-merging';
 import { leafSprayHtml, seededRandom } from '#source/client/tree/leaf-spray';
 
@@ -21,9 +22,7 @@ export function foliageHtml(
   const alongLimbs = layout.limbs.flatMap((limb) => limbSprays(limb, placedById));
   const withParents = new Set(layout.edges.map((edge) => edge.child));
   const crowns = layout.placedPeople.flatMap((placed) =>
-    placed.hasFoliage && !placed.isLeaf
-      ? crownSprays(placed, layout, !withParents.has(placed.id))
-      : [],
+    isLeafy(placed) ? crownSprays(placed, layout, !withParents.has(placed.id)) : [],
   );
   const sprays = [alongLimbs, crowns].flat();
   const before = drawn.seeds;
@@ -58,16 +57,20 @@ function hasNeighbor(
   return placedPeople.some((other) => {
     const distance = other.x - placed.x;
     const isBeside = distance * direction > 0 && Math.abs(distance) < cardSize.width + 40;
-    return !other.isLeaf && isBeside && Math.abs(other.y - placed.y) < 20;
+    return !isGrouped(other) && isBeside && Math.abs(other.y - placed.y) < 20;
   });
 }
 
+function isLeafy({ setting }: PlacedPerson): boolean {
+  return setting === CardSetting.LEAFY;
+}
+
 function limbSprays(
-  { childId, isUnderground, parentId, points }: Limb,
+  { childId, parentId, part, points }: Limb,
   placedById: ReadonlyMap<string, PlacedPerson>,
 ): ReadonlyArray<Spray> {
   const owner = placedById.get(childId);
-  if (owner == null || isUnderground || points.length <= 6) {
+  if (owner == null || part === LimbPart.ROOT || points.length <= 6) {
     return [];
   }
   const seed = `${parentId}${childId}`;
