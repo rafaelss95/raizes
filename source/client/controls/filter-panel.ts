@@ -1,10 +1,12 @@
 import '#source/client/styles/filter-panel.css';
 import type { FilterChoices } from '#source/client/controls/filter-choices';
+import type { Choices } from '#source/client/controls/multiselect';
 import type { ListedOption } from '#source/client/controls/multiselect-markup';
 import { closeOpenMultiselect, Multiselect } from '#source/client/controls/multiselect';
-import { multiselectHtml } from '#source/client/controls/multiselect-markup';
+import { foundOptions, multiselectHtml } from '#source/client/controls/multiselect-markup';
 import { elementOf } from '#source/client/page/dom';
 import { activeFiltersText, chosenText, controlsCopy } from '#source/client/texts/controls-texts';
+import { GrowingList } from '#source/client/windows/growing-list';
 
 const OPEN_FIELD_COUNT = 2;
 const collator = new Intl.Collator('pt-BR');
@@ -78,14 +80,23 @@ export class FilterPanel {
   }
 }
 
+function optionListOf(name: string): HTMLElement {
+  const list = elementOf(`${name}-list`, HTMLElement);
+  return list.querySelector<HTMLElement>('.select-list') ?? list;
+}
+
 function selectOf({ choose, chosen, name, options }: FilterField): Multiselect {
   const values = options.map(({ value }) => value);
-  return new Multiselect(name, {
+  const actions: Choices = {
     all: () => values,
     choose: (choices): void => choose(choices.length === values.length ? null : choices),
     chosen: () => chosen() ?? values,
     text: () => chosenText(options, chosen()),
-  });
+  };
+  const list = new GrowingList(() => optionListOf(name));
+  return new Multiselect(name, actions, (searchText) =>
+    list.draw(foundOptions(options, actions.chosen, searchText)),
+  );
 }
 
 type FieldActions = {

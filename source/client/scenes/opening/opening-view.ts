@@ -4,8 +4,8 @@ import type {
   SceneBox,
   StageSpace,
 } from '#source/client/scenes/opening/opening-types';
-import { clamp, smoothStep } from '#source/client/motion/easing';
-import { openingDurations } from '#source/client/scenes/opening/opening-durations';
+import { smoothStep } from '#source/client/motion/easing';
+import { descentPace, grownLevels } from '#source/client/scenes/opening/opening-pace';
 
 const PHONE_WIDTH_IN_PIXELS = 720;
 const emptyBox: SceneBox = { bottom: 0, left: 0, right: 0, top: 0 };
@@ -19,7 +19,8 @@ export function litnessAt(scene: OpeningScene, level: number, time: number): num
 }
 
 export function descentAt({ depth, light }: OpeningScene, level: number, time: number): number {
-  return (time - light - (depth - level) * openingDurations.descent) / openingDurations.descent;
+  const descent = descentPace(depth);
+  return (time - light - (depth - level) * descent) / descent;
 }
 
 export function openingGlowOpacity(scene: OpeningScene, time: number): number {
@@ -46,8 +47,7 @@ export function openingView(
 }
 
 function visibleBox({ boxes, depth }: OpeningScene, time: number): SceneBox {
-  const grown = (time - openingDurations.beginning + 0.25) / openingDurations.generation;
-  const reach = clamp(grown, 0, depth);
+  const reach = grownLevels(depth, time + 0.25);
   const level = Math.floor(reach);
   const blend = smoothStep(reach - level);
   const box = boxes[level] ?? emptyBox;

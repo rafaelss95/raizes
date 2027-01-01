@@ -1,5 +1,6 @@
-import type { ArchiveItem, ArchiveSection, ItemHits } from '#source/client/archive/archive-items';
+import type { ArchiveItem, ItemHits } from '#source/client/archive/archive-items';
 import type { FamilyDocument, IndexRecord } from '#source/client/family/family-types';
+import type { ListSection } from '#source/client/windows/growing-list';
 import { newDocuments } from '#source/client/family/new-items';
 import { escapedHtml } from '#source/client/page/dom';
 import { documentCardHtml } from '#source/client/scenes/documents/document-cards';
@@ -12,19 +13,24 @@ import { newcomerTexts } from '#source/client/texts/newcomer-texts';
 
 const SHOWN_EXCERPT_COUNT = 3;
 
-export function archiveHtml(sections: ReadonlyArray<ArchiveSection>): string {
-  const htmlParts = sections.map(({ items, title }) => {
-    const entries = items.map(
-      (item) =>
-        `<div data-source>${itemHtml(item)}<div class="source-excerpts" data-excerpts></div></div>`,
-    );
-    return `<section><h3 class="archive-heading">${escapedHtml(title)}</h3><div class="source-entries">${entries.join('')}</div></section>`;
-  });
-  const message = sections.length === 0 ? archiveTexts.nothingYet : archiveTexts.nothingFound;
-  return `${htmlParts.join('')}<p class="archive-empty" data-element="archive-empty">${message}</p>`;
+export function archiveList(sections: ReadonlyArray<FoundSection>): ReadonlyArray<ListSection> {
+  return sections.map(({ items, title }) => ({
+    closing: '</div></section>',
+    opening: `<section><h3 class="archive-heading">${escapedHtml(title)}</h3><div class="source-entries" data-rows>`,
+    rows: items.map(
+      ({ hits, item }) =>
+        (): string =>
+          `<div data-source>${itemHtml(item)}<div class="source-excerpts" data-excerpts>${excerptsHtml(hits)}</div></div>`,
+    ),
+  }));
 }
 
-export function excerptsHtml(hits: ItemHits): string {
+export function emptyArchiveHtml(isWhole: boolean): string {
+  const message = isWhole ? archiveTexts.nothingYet : archiveTexts.nothingFound;
+  return `<p class="archive-empty" data-element="archive-empty">${message}</p>`;
+}
+
+function excerptsHtml(hits: ItemHits): string {
   return hits
     .slice(0, SHOWN_EXCERPT_COUNT)
     .map(
@@ -51,3 +57,7 @@ function setHtml(first: FamilyDocument, documents: ReadonlyArray<FamilyDocument>
   const isNew = documents.some(({ id }) => newDocuments.has(id));
   return documentCardHtml({ ...first, title }, { badge: isNew ? newcomerTexts.badge : null, note });
 }
+
+type FoundItem = { hits: ItemHits; item: ArchiveItem };
+
+export type FoundSection = { items: ReadonlyArray<FoundItem>; title: string };

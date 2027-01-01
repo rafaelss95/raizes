@@ -1,5 +1,6 @@
 import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
 import type { DiscoverySection } from '#source/client/discoveries/discovery-sections';
+import type { ListSection } from '#source/client/windows/growing-list';
 import { personAddress } from '#source/client/app/page-address';
 import { discoverySections } from '#source/client/discoveries/discovery-sections';
 import { discoveryTabs, DiscoveryTab } from '#source/client/discoveries/discovery-tabs';
@@ -8,17 +9,29 @@ import { escapedHtml } from '#source/client/page/dom';
 import { discoveriesValue } from '#source/client/stories/stories-tabs';
 import { topicsHtml } from '#source/client/stories/topics';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
+import { plainSection } from '#source/client/windows/growing-list';
 
-export function discoveriesHtml(tab: DiscoveryTab): string {
+const CARDS_START = '<div class="discoveries" data-rows>';
+
+export function discoveryList(tab: DiscoveryTab): ReadonlyArray<ListSection> {
   const sections = discoverySections(tab);
   switch (tab) {
     case DiscoveryTab.CASES:
     case DiscoveryTab.RECORDS:
-      return sectionsHtml(sections);
+      return sections.map((section) => listSection(section));
     case DiscoveryTab.SLAVERY:
-      return `<p class="discovery-introduction">${discoveriesTexts.slaveryIntroduction}</p>${cardsHtml(sections.flatMap(({ cards }) => cards))}`;
+      return [
+        plainSection(
+          `<p class="discovery-introduction">${discoveriesTexts.slaveryIntroduction}</p>`,
+        ),
+        {
+          closing: '</div>',
+          opening: CARDS_START,
+          rows: rowsOf(sections.flatMap(({ cards }) => cards)),
+        },
+      ];
     case DiscoveryTab.WORK:
-      return sectionsHtml(sections);
+      return sections.map((section) => listSection(section));
   }
 }
 
@@ -35,10 +48,6 @@ export function shownTab(wanted: string): DiscoveryTab {
   const tabs = shownTabs();
   const [first = DiscoveryTab.CASES] = tabs;
   return new Map<string, DiscoveryTab>(tabs.map((tab) => [tab, tab])).get(wanted) ?? first;
-}
-
-function sectionsHtml(sections: ReadonlyArray<DiscoverySection>): string {
-  return sections.map((section) => sectionHtml(section)).join('');
 }
 
 function shownTabs(): ReadonlyArray<DiscoveryTab> {
@@ -67,8 +76,8 @@ function accountHtml(account: string): string {
         .join('');
 }
 
-function cardsHtml(cards: ReadonlyArray<DiscoveryCard>): string {
-  return `<div class="discoveries">${cards.map((card) => cardHtml(card)).join('')}</div>`;
+function rowsOf(cards: ReadonlyArray<DiscoveryCard>): ListSection['rows'] {
+  return cards.map((card) => (): string => cardHtml(card));
 }
 
 function documentRow(ids: ReadonlyArray<string>): LinkRow {
@@ -113,8 +122,12 @@ function personRow(ids: ReadonlyArray<string>): LinkRow {
   return { label: isSingle ? '' : peopleLabel, links };
 }
 
-function sectionHtml({ cards, title }: DiscoverySection): string {
-  return `<section class="discovery-section"><h3 class="discovery-section-title">${escapedHtml(title)}</h3>${cardsHtml(cards)}</section>`;
+function listSection({ cards, title }: DiscoverySection): ListSection {
+  return {
+    closing: '</div></section>',
+    opening: `<section class="discovery-section"><h3 class="discovery-section-title">${escapedHtml(title)}</h3>${CARDS_START}`,
+    rows: rowsOf(cards),
+  };
 }
 
 function warningsHtml({ warnings }: DiscoveryCard): string {

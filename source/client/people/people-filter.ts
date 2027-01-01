@@ -60,16 +60,17 @@ export function isPeopleFilter(value: string): boolean {
 }
 
 export function listedPeople(): ReadonlyArray<Person> {
-  return family()
-    .people.filter(({ isPlaceholder }) => isPlaceholder !== true)
-    .toSorted(comparePeople);
+  return realPeople().toSorted(comparePeople);
+}
+
+export function countMatching(filter: PeopleFilter): number {
+  return unsortedMatches(filter).length;
 }
 
 export function peopleMatching(filter: PeopleFilter, searchText = ''): ReadonlyArray<Person> {
-  const documented = new Set(family().documents.flatMap(({ people }) => people));
-  return listedPeople().filter(
-    (person) => isInFilter(person, filter, documented) && isPersonMatch(person.id, searchText),
-  );
+  return unsortedMatches(filter)
+    .filter(({ id }) => isPersonMatch(id, searchText))
+    .toSorted(comparePeople);
 }
 
 function kinValueOf(id: string): string {
@@ -115,6 +116,15 @@ function missingParts(person: Person, documented: ReadonlySet<string>): Readonly
     hasPhoto(person.id) ? [] : [MissingPart.PHOTO],
   ].flat();
   return parts.length === 0 ? [MissingPart.WHOLE] : parts;
+}
+
+function realPeople(): ReadonlyArray<Person> {
+  return family().people.filter(({ isPlaceholder }) => isPlaceholder !== true);
+}
+
+function unsortedMatches(filter: PeopleFilter): ReadonlyArray<Person> {
+  const documented = new Set(family().documents.flatMap(({ people }) => people));
+  return realPeople().filter((person) => isInFilter(person, filter, documented));
 }
 
 function traitsIn(parts: ReadonlyArray<string>, kind: TraitKind): FilterChoices {

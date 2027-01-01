@@ -1,25 +1,17 @@
 import type { Point } from '#source/client/motion/curves';
 import type {
-  OpeningNode,
   OpeningScene,
   OpeningStage,
-  OpeningView,
   Painting,
 } from '#source/client/scenes/opening/opening-types';
-import { ribbonPath } from '#source/client/motion/curves';
-import { easeOut, easeOutBack, smoothStep } from '#source/client/motion/easing';
+import { easeOut, smoothStep } from '#source/client/motion/easing';
 import { sizedFrame, traceCircle } from '#source/client/scenes/camera/canvas-frame';
 import { drawGlow } from '#source/client/scenes/opening/glow';
-import { leafStamp } from '#source/client/scenes/opening/leaf-stamp';
-import { limbColor, nightColors } from '#source/client/scenes/opening/night-colors';
-import { openingDurations } from '#source/client/scenes/opening/opening-durations';
+import { nightColors } from '#source/client/scenes/opening/night-colors';
+import { drawFoliage } from '#source/client/scenes/opening/opening-foliage';
+import { drawLimbs, grownLimb, growthAt } from '#source/client/scenes/opening/opening-limbs';
 import { drawPeople } from '#source/client/scenes/opening/opening-people';
-import {
-  descentAt,
-  endingAt,
-  litnessAt,
-  openingView,
-} from '#source/client/scenes/opening/opening-view';
+import { descentAt, endingAt, openingView } from '#source/client/scenes/opening/opening-view';
 
 const LIGHT_TRAIL_LENGTH = 9;
 const origin: Point = { x: 0, y: 0 };
@@ -34,7 +26,7 @@ export function drawOpeningFrame(scene: OpeningScene, time: number, stage: Openi
   context.globalCompositeOperation = 'source-over';
   context.globalAlpha = 1;
   drawLimbs(painting);
-  drawLeaves(painting);
+  drawFoliage(painting, stage);
   context.globalCompositeOperation = 'lighter';
   drawGrowingEnds(painting);
   drawDescendingLight(painting);
@@ -43,23 +35,6 @@ export function drawOpeningFrame(scene: OpeningScene, time: number, stage: Openi
   context.globalAlpha = 1;
   drawRing(painting);
   drawPeople(painting);
-}
-
-function grownLimb({ limbPoints }: OpeningNode, growth: number): ReadonlyArray<Point> {
-  const end = growth * (limbPoints.length - 1);
-  const whole = Math.floor(end);
-  const points = limbPoints.slice(0, whole + 1);
-  const point = limbPoints[whole];
-  const nextPoint = limbPoints[whole + 1];
-  if (point == null || nextPoint == null) {
-    return points;
-  }
-  const rest = end - whole;
-  const head = {
-    x: point.x + (nextPoint.x - point.x) * rest,
-    y: point.y + (nextPoint.y - point.y) * rest,
-  };
-  return [...points, head];
 }
 
 function drawDescendingLight({ frame, scene, time, view: { placed, zoom } }: Painting): void {
@@ -100,40 +75,6 @@ function drawGrowingEnds({ frame, scene, time, view: { placed, zoom } }: Paintin
   }
 }
 
-function drawLeaves({ frame, scene, time, view: { placed, zoom } }: Painting): void {
-  const { context, scale } = frame;
-  context.globalAlpha = 0.9;
-  for (const leaf of scene.leaves) {
-    const size = easeOutBack((time - leaf.moment) / 0.75) * leaf.size * zoom;
-    if (time <= leaf.moment || size <= 0) {
-      continue;
-    }
-    const { x, y } = placed(leaf);
-    const angle = leaf.angle + Math.sin(time * 1.5 + leaf.phase) * 0.09;
-    const cosine = scale * size * Math.cos(angle);
-    const sine = scale * size * Math.sin(angle);
-    context.setTransform(cosine, sine, -sine, cosine, scale * x, scale * y);
-    context.drawImage(leafStamp(leaf.color), -1, -6, 18, 12);
-  }
-  context.setTransform(scale, 0, 0, scale, 0, 0);
-  context.globalAlpha = 1;
-}
-
-function drawLimbs({ frame, scene, time, view }: Painting): void {
-  const { context } = frame;
-  context.lineJoin = 'round';
-  for (const node of scene.nodes.toSorted((one, other) => other.level - one.level)) {
-    const growth = growthAt(node, time);
-    if (growth <= 0 || node.limbPoints.length === 0) {
-      continue;
-    }
-    const color = limbColor(litnessAt(scene, node.level, time));
-    context.fillStyle = color;
-    context.strokeStyle = color;
-    context.fill(limbShape(node, growth, view));
-  }
-}
-
 function drawPollen({ frame, scene, time }: Painting): void {
   const { height, width } = frame;
   for (const { phase, size, speed, x, y } of scene.pollenGrains) {
@@ -159,19 +100,4 @@ function drawRing({ frame, scene, time, view: { placed, zoom } }: Painting): voi
   traceCircle(frame, { ...placed(origin), radius: 26 * zoom + easeOut(progress) * 210 });
   context.stroke();
   context.globalAlpha = 1;
-}
-
-function growthAt({ birthTime }: OpeningNode, time: number): number {
-  return easeOut((time - birthTime) / openingDurations.generation);
-}
-
-function limbShape(node: OpeningNode, growth: number, { placed, zoom }: OpeningView): Path2D {
-  const taper = node.startWidth + (node.endWidth - node.startWidth) * growth;
-  return new Path2D(
-    ribbonPath(
-      grownLimb(node, growth).map((point) => placed(point)),
-      node.startWidth * zoom * (0.35 + 0.65 * growth),
-      Math.max(0.8, taper * zoom * (growth < 1 ? 0.5 : 1)),
-    ),
-  );
 }

@@ -52,6 +52,11 @@
   font-weight: 700;
 }
 
+.person-rows {
+  display: flex;
+  flex-direction: column;
+}
+
 .start-modal .list-box {
   width: min(27.5rem, 100%);
 }

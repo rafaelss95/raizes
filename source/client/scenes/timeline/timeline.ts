@@ -13,20 +13,27 @@ import { showPerson } from '#source/client/context-menu/show-person';
 import { SPRING_EASING } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import {
+  drawRoot,
   drawTimeline,
   followTimeline,
   timelineRoot,
   timelineScroll,
   timelineYears,
 } from '#source/client/scenes/timeline/timeline-root';
-import { timelineHtml } from '#source/client/scenes/timeline/timeline-rows';
+import { timelineList } from '#source/client/scenes/timeline/timeline-rows';
+import { GrowingList } from '#source/client/windows/growing-list';
 
 const RESIZE_TOLERANCE = 1;
+const years = new GrowingList(timelineScroll, timelineYears, () => {
+  drawRoot(drawnShare());
+  watchRows();
+});
 const state: TimelineState = {
   closing: null,
   focusBeforeOpening: null,
   observer: null,
   request: null,
+  yearCount: 1,
 };
 
 export function startTimeline(): void {
@@ -63,6 +70,10 @@ function closeTimeline(): void {
   if (state.focusBeforeOpening?.isConnected === true) {
     state.focusBeforeOpening.focus({ preventScroll: true });
   }
+}
+
+function drawnShare(): number {
+  return timelineYears().querySelectorAll('.timeline-year').length / state.yearCount;
 }
 
 function emptyTimeline(): void {
@@ -126,7 +137,7 @@ function leaveTimeline(): void {
   closeWindow(WindowName.DATES);
 }
 
-function observeRows(rows: ReadonlyArray<Element>): void {
+function rowObserver(): IntersectionObserver {
   const observer = new IntersectionObserver(
     (entries) => {
       for (const { isIntersecting, target } of entries) {
@@ -139,10 +150,7 @@ function observeRows(rows: ReadonlyArray<Element>): void {
     },
     { root: timelineScroll(), rootMargin: '0px 0px -18% 0px' },
   );
-  for (const row of rows) {
-    observer.observe(row);
-  }
-  state.observer = observer;
+  return observer;
 }
 
 function onKeyDown(event: KeyboardEvent): void {
@@ -182,23 +190,19 @@ function openTimeline(): void {
   const viewer = timelineViewer();
   state.closing = null;
   state.focusBeforeOpening = visibleOpener();
-  timelineYears().innerHTML = timelineHtml();
   viewer.hidden = false;
+  const sections = timelineList();
+  state.yearCount = sections.length;
+  years.draw(sections);
   openedWindow(WindowName.TIMELINE);
   timelineScroll().scrollTop = 0;
-  drawTimeline();
+  drawTimeline(drawnShare());
   viewer.focus({ preventScroll: true });
-  const rows = [
-    ...timelineYears().querySelectorAll('.fact, .year-label, .years-passed, .timeline-end'),
-  ];
   stopObserving();
+  watchRows();
   if (isMotionReduced()) {
-    for (const row of rows) {
-      row.classList.add('seen');
-    }
     return;
   }
-  observeRows(rows);
   viewer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: 'ease-out' });
   growTree(viewer);
 }
@@ -208,7 +212,7 @@ function redrawResized(): void {
   const { clientWidth } = elementOf('timeline-page', HTMLElement);
   const isDrawn = !isHidden(timelineViewer()) && root.childElementCount > 0;
   if (isDrawn && Math.abs(root.clientWidth - clientWidth) > RESIZE_TOLERANCE) {
-    drawTimeline();
+    drawTimeline(drawnShare());
   }
 }
 
@@ -221,6 +225,18 @@ function stopObserving(): void {
 
 function timelineViewer(): HTMLElement {
   return elementOf('timeline', HTMLElement);
+}
+
+function watchRows(): void {
+  const rows = timelineYears().querySelectorAll('.fact, .year-label, .years-passed, .timeline-end');
+  state.observer ??= rowObserver();
+  for (const row of rows) {
+    if (isMotionReduced()) {
+      row.classList.add('seen');
+    } else if (!row.classList.contains('seen')) {
+      state.observer.observe(row);
+    }
+  }
 }
 
 function visibleOpener(): HTMLElement | null {
@@ -236,4 +252,5 @@ type TimelineState = {
   focusBeforeOpening: HTMLElement | null;
   observer: IntersectionObserver | null;
   request: number | null;
+  yearCount: number;
 };

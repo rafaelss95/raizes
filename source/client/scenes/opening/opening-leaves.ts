@@ -2,7 +2,6 @@ import type { OpeningLeaf, OpeningNode } from '#source/client/scenes/opening/ope
 import { parentIds } from '#source/client/family/relatives';
 import { seededNoise } from '#source/client/motion/seeded-noise';
 import { leafColors, SceneSide } from '#source/client/scenes/opening/night-colors';
-import { openingDurations } from '#source/client/scenes/opening/opening-durations';
 
 const CROWDED_DISTANCE_IN_PIXELS = 20;
 const FULL_TURN = 6.28;
@@ -29,10 +28,13 @@ export function nodeLeaves(node: OpeningNode): ReadonlyArray<OpeningLeaf> {
   if (node.child == null) {
     return [];
   }
-  const isCrowded = node.neighbors.some(({ distance }) => distance < CROWDED_DISTANCE_IN_PIXELS);
-  return isCrowded
+  return isCrowded(node)
     ? crownLeaves(node)
     : [limbLeaves(node, node.child.level), crownLeaves(node)].flat();
+}
+
+export function isCrowded({ neighbors }: OpeningNode): boolean {
+  return neighbors.some(({ distance }) => distance < CROWDED_DISTANCE_IN_PIXELS);
 }
 
 function crownLeaves(node: OpeningNode): ReadonlyArray<OpeningLeaf> {
@@ -46,7 +48,7 @@ function crownLeaves(node: OpeningNode): ReadonlyArray<OpeningLeaf> {
     const reach = 15 + Math.sqrt(seededNoise(seed, 2)) * crown.reach;
     return newLeaf(seed, node.side, {
       angle: angle + (seededNoise(seed, 3) - 0.5) * 0.9,
-      moment: node.birthTime + openingDurations.generation * 0.8 + seededNoise(seed, 4) * 0.8,
+      moment: node.birthTime + node.growthTime * 0.8 + seededNoise(seed, 4) * 0.8,
       size: 0.7 + seededNoise(seed, 5) * 0.55,
       x: node.x + Math.cos(angle) * reach,
       y: node.y + Math.sin(angle) * reach * 0.92,
@@ -66,7 +68,7 @@ function limbLeaves(node: OpeningNode, childLevel: number): ReadonlyArray<Openin
     const direction = Math.atan2(nextPoint.y - point.y, nextPoint.x - point.x);
     const angle = direction + (seededNoise(seed, 9) > 0.5 ? 1 : -1) * turn;
     const reach = 2 + seededNoise(seed, 4) * 13;
-    const growth = openingDurations.generation * (index / 30);
+    const growth = node.growthTime * (index / 30);
     return newLeaf(seed, node.side, {
       angle,
       moment: node.birthTime + growth + 0.15 + seededNoise(seed, 5) * 0.5,

@@ -1,5 +1,6 @@
 import type { Anniversary, UpcomingBirthday } from '#source/client/birthdays/upcoming-birthdays';
 import type { FamilyDates, Memory } from '#source/client/family-dates/family-dates';
+import type { ListSection } from '#source/client/windows/growing-list';
 import { timeUntilDate } from '#source/client/family-dates/date-times';
 import { birthdayKey, DateTrust, memoryKey } from '#source/client/family-dates/family-dates';
 import { groupedBy } from '#source/client/family/grouped';
@@ -25,17 +26,16 @@ export function dateRows({ birthdays, memories }: FamilyDates, now: Date): Reado
     .toSorted((one, other) => one.remainingDayCount - other.remainingDayCount);
 }
 
-export function monthsHtml(rows: ReadonlyArray<DateRow>, now: Date): string {
+export function monthList(rows: ReadonlyArray<DateRow>, now: Date): ReadonlyArray<ListSection> {
   const months = groupedBy(rows, ({ date }) => {
     const year = date.getFullYear();
     return monthTitleText(date.getMonth() + 1, year === now.getFullYear() ? null : year);
   });
-  return [...months]
-    .map(
-      ([title, ofMonth]) =>
-        `<section class="month"><h3 class="month-title">${title}</h3>${ofMonth.map((row) => rowHtml(row)).join('')}</section>`,
-    )
-    .join('');
+  return [...months].map(([title, ofMonth]) => ({
+    closing: '</section>',
+    opening: `<section class="month" data-rows><h3 class="month-title">${title}</h3>`,
+    rows: ofMonth.map((row) => (): string => rowHtml(row)),
+  }));
 }
 
 export function openedDateHtml({ className, content, key, personId, trust }: OpenedDate): string {

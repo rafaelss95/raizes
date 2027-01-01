@@ -17,7 +17,7 @@ import { isHidden } from '#source/client/controls/elements';
 import { brazilianDay } from '#source/client/family-dates/brazilian-day';
 import { dateDetailsHtml } from '#source/client/family-dates/date-details';
 import { dateKindFilter } from '#source/client/family-dates/date-kind-filter';
-import { dateGroupsHtml, datesHtml } from '#source/client/family-dates/dates-html';
+import { dateGroupsHtml, dateList } from '#source/client/family-dates/dates-html';
 import {
   chosenGroup,
   chosenKinds,
@@ -29,12 +29,14 @@ import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { dropLeaves } from '#source/client/motion/falling-leaves';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { todayCountText } from '#source/client/texts/birthdays-texts';
+import { GrowingList } from '#source/client/windows/growing-list';
 import { startDismissal } from '#source/client/windows/window-dismissal';
 
 const LAST_ENTRANCE_IN_MILLISECONDS = 520;
 const LEAF_COUNT = 42;
 const PART_LENGTH = 2;
 const STEP_IN_MILLISECONDS = 45;
+const growing = new GrowingList(datesList);
 const shown: ShownDates = { filter: everyDate };
 const kindPanel = dateKindFilter(
   () => shown.filter.kinds,
@@ -177,7 +179,7 @@ function showDates(filter: DateFilter): void {
   datesGroups().innerHTML = dateGroupsHtml(filter.group);
   elementOf('dates-kinds', HTMLElement).hidden = [DateGroup.BIRTHDAYS].includes(filter.group);
   kindPanel.sync();
-  datesList().innerHTML = datesHtml(now, filter);
+  growing.draw(dateList(now, filter));
   datesList().scrollTop = 0;
 }
 

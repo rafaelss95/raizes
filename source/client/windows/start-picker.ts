@@ -15,14 +15,16 @@ import {
 } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
-import { isHidden } from '#source/client/controls/elements';
+import { closestElement, isHidden } from '#source/client/controls/elements';
 import { family, findPerson, isGuest } from '#source/client/family/family-store';
 import { comparePeople, isPersonMatch, personRowHtml } from '#source/client/family/people-list';
 import { elementOf } from '#source/client/page/dom';
 import { startPickerCopy, viewerText } from '#source/client/texts/windows-texts';
 import { welcomeVisitor } from '#source/client/tour/tour-memory';
+import { GrowingList, plainSection } from '#source/client/windows/growing-list';
 import { focusWindow, returnFocus } from '#source/client/windows/window-focus';
 
+const list = new GrowingList(listElement);
 const picker = { isAskingViewer: false };
 
 function openStartPicker(): void {
@@ -39,6 +41,12 @@ export function startStartPicker(): void {
   const windowElement = startWindow();
   registerWindow(WindowName.VIEW_AS, { close: closeStartPicker, open: openStartPicker });
   searchField().addEventListener('input', drawPeople);
+  listElement().addEventListener('click', (event) => {
+    const id = closestElement(event, '[data-start]')?.dataset.start;
+    if (id != null) {
+      choosePerson(id);
+    }
+  });
   elementOf('start-correction', HTMLElement).addEventListener('click', () => {
     askFor(true);
     windowElement.focus({ preventScroll: true });
@@ -97,14 +105,14 @@ function drawPeople(): void {
       (!picker.isAskingViewer || person.isDeceased !== true) &&
       isPersonMatch(person.id, searchText),
   );
-  const buttons = people.toSorted(comparePeople).map((person) => personButton(person));
-  listElement().replaceChildren(...(buttons.length === 0 ? [emptyMessage()] : buttons));
-}
-
-function emptyMessage(): HTMLElement {
-  const message = document.createElement('p');
-  message.textContent = startPickerCopy.nobodyFound;
-  return message;
+  const rows = people
+    .toSorted(comparePeople)
+    .map((person) => (): string => personButtonHtml(person));
+  list.draw([
+    rows.length === 0
+      ? plainSection(`<p>${startPickerCopy.nobodyFound}</p>`)
+      : { closing: '</div>', opening: '<div class="person-rows" data-rows>', rows },
+  ]);
 }
 
 function hideWindow(): void {
@@ -118,16 +126,9 @@ function listElement(): HTMLElement {
   return elementOf('start-list', HTMLElement);
 }
 
-function personButton({ id }: Person): HTMLElement {
-  const button = document.createElement('button');
-  button.className = 'person-option';
-  button.innerHTML = personRowHtml(id);
-  button.type = 'button';
-  if (hasChosenStart() && currentStartPersonId() === id) {
-    button.setAttribute('aria-current', 'true');
-  }
-  button.addEventListener('click', () => choosePerson(id));
-  return button;
+function personButtonHtml({ id }: Person): string {
+  const isCurrent = hasChosenStart() && currentStartPersonId() === id;
+  return `<button class="person-option" data-start="${id}" type="button"${isCurrent ? ' aria-current="true"' : ''}>${personRowHtml(id)}</button>`;
 }
 
 function searchField(): HTMLInputElement {

@@ -14,7 +14,8 @@ import { descendantDepths } from '#source/client/family/relatives';
 import { bezierPoints } from '#source/client/motion/curves';
 import { seededNoise } from '#source/client/motion/seeded-noise';
 import { openingDurations } from '#source/client/scenes/opening/opening-durations';
-import { lonelyLeaves, nodeLeaves } from '#source/client/scenes/opening/opening-leaves';
+import { isCrowded, lonelyLeaves, nodeLeaves } from '#source/client/scenes/opening/opening-leaves';
+import { birthTimeAt, descentPace, growthPace } from '#source/client/scenes/opening/opening-pace';
 import { placedAncestors, shortName } from '#source/client/scenes/opening/opening-placement';
 import { openingRows } from '#source/client/scenes/opening/opening-rows';
 import { scenePoints, SIDE_MARGIN_IN_PIXELS } from '#source/client/scenes/opening/opening-shape';
@@ -31,25 +32,30 @@ export function buildOpeningScene(id: string, stage: StageSpace): OpeningScene {
   const depth = Math.max(...people.map(({ level }) => level));
   const grownAt = grownTime(depth);
   const light = grownAt + 0.25;
-  const arrival = depth === 0 ? grownAt : light + depth * openingDurations.descent;
-  const nodes = openingNodes(people, scenePoints(people, depth, stage), arrival);
+  const arrival = depth === 0 ? grownAt : light + depth * descentPace(depth);
+  const nodes = openingNodes(people, scenePoints(people, depth, stage), { arrival, depth });
+  const openNodes = nodes.filter((node) => !isCrowded(node));
+  const packedNodes = nodes.filter((node) => isCrowded(node));
+  const levels = [...Array.from({ length: depth + 1 }).keys()];
   return {
     arrival,
-    boxes: [...Array.from({ length: depth + 1 }).keys()].map((level) => levelBox(nodes, level)),
+    boxes: levels.map((level) => levelBox(nodes, level)),
     depth,
     descendantCount: descendantDepths(id).size - 1,
     id,
-    leaves: depth === 0 ? lonelyLeaves(id) : nodes.flatMap((node) => nodeLeaves(node)),
+    leaves: depth === 0 ? lonelyLeaves(id) : openNodes.flatMap((node) => nodeLeaves(node)),
     light,
     nodes,
+    packedLeaves: packedNodes
+      .flatMap((node) => nodeLeaves(node))
+      .toSorted((one, other) => one.moment - other.moment),
     pollenGrains: newPollen(),
+    rows: levels.toReversed().map((level) => nodes.filter((node) => node.level === level)),
   };
 }
 
 function grownTime(depth: number): number {
-  return depth === 0
-    ? 2.6
-    : openingDurations.beginning + (depth - 1) * openingDurations.generation + 1.75;
+  return depth === 0 ? 2.6 : birthTimeAt(depth, depth) + 1.75;
 }
 
 function levelBox(nodes: ReadonlyArray<OpeningNode>, level: number): SceneBox {
@@ -94,16 +100,16 @@ function newPollen(): ReadonlyArray<Pollen> {
 function openingNodes(
   people: ReadonlyArray<PlacedPerson>,
   points: ReadonlyArray<LimbChild>,
-  arrival: number,
+  { arrival, depth }: Span,
 ): ReadonlyArray<OpeningNode> {
   const rowPlaces = openingRows(people, points);
   return people.map(({ childIndex, id, level, side, endCount }, index) => {
     const { x, y } = points[index] ?? { x: 0, y: 0 };
     const child = childIndex == null ? null : (points[childIndex] ?? null);
-    const birthTime =
-      level === 0 ? 0.5 : openingDurations.beginning + (level - 1) * openingDurations.generation;
+    const growthTime = growthPace(depth, level);
+    const birthTime = level === 0 ? 0.5 : birthTimeAt(depth, level);
     const { before, count, neighbors } = rowPlaces[index] ?? emptyPlace;
-    const firstFaceTime = birthTime + openingDurations.generation * 0.66;
+    const firstFaceTime = birthTime + growthTime * 0.66;
     const delay = Math.min(
       FACE_DELAY_IN_SECONDS,
       (arrival - openingDurations.reveal - firstFaceTime) / count,
@@ -115,6 +121,7 @@ function openingNodes(
       child,
       endWidth: limbThickness(endCount) * 0.62,
       givenName: shortName(id),
+      growthTime,
       id,
       initials: initials(personOf(id).name),
       level,
@@ -127,3 +134,5 @@ function openingNodes(
     };
   });
 }
+
+type Span = { arrival: number; depth: number };

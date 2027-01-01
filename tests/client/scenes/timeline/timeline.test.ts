@@ -12,7 +12,7 @@ import {
   FactKind,
   readFactDate,
 } from '#source/client/scenes/timeline/timeline-facts';
-import { timelineHtml } from '#source/client/scenes/timeline/timeline-rows';
+import { timelineList } from '#source/client/scenes/timeline/timeline-rows';
 import { timelineCopy } from '#source/client/texts/timeline-texts';
 import { treeInks } from '#source/client/tree/tree-ink';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
@@ -27,6 +27,7 @@ import {
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { listHtml } from '#tests/support/list-html';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const CLOSING_IN_MILLISECONDS = 280;
@@ -113,7 +114,7 @@ test('does not choose between two partners', () => {
 });
 
 test('writes the years, the long gaps and the undated people', () => {
-  const html = timelineHtml();
+  const html = listHtml(timelineList());
   expect(html).toContain('years-passed');
   expect(html).toContain(timelineCopy.married);
   expect(html).toContain('data-year="now"');
@@ -121,7 +122,7 @@ test('writes the years, the long gaps and the undated people', () => {
 
 test('marks the birth of the viewer', () => {
   setViewer('child');
-  expect(timelineHtml()).toContain('fact birth viewer');
+  expect(listHtml(timelineList())).toContain('fact birth viewer');
 });
 
 test.each([

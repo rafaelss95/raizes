@@ -64,6 +64,14 @@ const traitFields: LazyPart = {
 };
 const windowParts = [
   {
+    actions: ['openAppearance'],
+    load: async (): Promise<StartPart> => {
+      const { startAppearance } = await import('#source/client/controls/appearance-window');
+      return startAppearance;
+    },
+    windowName: WindowName.APPEARANCE,
+  },
+  {
     actions: ['openTour'],
     load: async (): Promise<StartPart> => {
       const { startTour } = await import('#source/client/tour/tour');

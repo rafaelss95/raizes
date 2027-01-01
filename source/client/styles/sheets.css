@@ -72,7 +72,7 @@
 }
 
 .sheet-tabs:not(:empty) ~ .window-body {
-  --window-body-top: 0;
+  --window-body-top: 0rem;
 }
 
 .steady-modal .list-box {

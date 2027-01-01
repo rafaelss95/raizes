@@ -12,10 +12,10 @@ import { newPeople } from '#source/client/family/new-items';
 import { firmestFirst } from '#source/client/family/path-level';
 import { TraitKind } from '#source/client/family/person-traits';
 import {
+  countMatching,
   everyone,
   listedPeople,
   MissingPart,
-  peopleMatching,
 } from '#source/client/people/people-filter';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { kinGroupText } from '#source/client/texts/kin-group-texts';
@@ -73,7 +73,7 @@ function counted(
 ): ReadonlyArray<ListedOption> {
   return options.map((option) => ({
     ...option,
-    count: peopleMatching({ ...everyone, [key]: [option.value] }).length,
+    count: countMatching({ ...everyone, [key]: [option.value] }),
   }));
 }
 

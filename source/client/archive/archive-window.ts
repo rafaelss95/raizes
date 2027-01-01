@@ -1,4 +1,5 @@
 import type { ArchiveFilter } from '#source/client/archive/archive-filter';
+import type { FoundSection } from '#source/client/archive/archive-html';
 import type { ArchiveSection } from '#source/client/archive/archive-items';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
@@ -9,7 +10,7 @@ import {
   isInArchiveFilter,
   wholeArchive,
 } from '#source/client/archive/archive-filter';
-import { archiveHtml, excerptsHtml } from '#source/client/archive/archive-html';
+import { archiveList, emptyArchiveHtml } from '#source/client/archive/archive-html';
 import {
   archiveItems,
   archiveSections,
@@ -22,10 +23,12 @@ import { newDocuments } from '#source/client/family/new-items';
 import { elementOf } from '#source/client/page/dom';
 import { searchedWords } from '#source/client/search/found-words';
 import { sourceCountText } from '#source/client/texts/archive-texts';
+import { GrowingList, plainSection } from '#source/client/windows/growing-list';
 import { showSheet, startSheet } from '#source/client/windows/sheet';
 
 const sheet = { element: 'archive-modal', name: WindowName.ARCHIVE };
 const shown: ShownArchive = { filter: wholeArchive, sections: [] };
+const list = new GrowingList(bodyElement);
 const panel = new FilterPanel('archive-filters', () =>
   archiveFields(
     () => shown.filter,
@@ -65,7 +68,6 @@ function openArchive(value = ''): void {
     sections: archiveSections(archiveItems()),
   });
   searchField().value = '';
-  bodyElement().innerHTML = archiveHtml(shown.sections);
   elementOf('archive-tools', HTMLElement).hidden = shown.sections.length === 0;
   panel.draw();
   showFilter(shown.filter);
@@ -82,33 +84,34 @@ function showFilter(filter: ArchiveFilter): void {
   filterArchive();
 }
 
+function foundSections(query: string): ReadonlyArray<FoundSection> {
+  const { filter, sections } = shown;
+  const searched = searchedWords(query);
+  return sections.flatMap(({ items, title }) => {
+    const found = items.flatMap((item) => {
+      if (!isInArchiveFilter(item, filter)) {
+        return [];
+      }
+      const hits = itemHits(item, searched);
+      return hits.length > 0 || isItemMatch(item, query) ? [{ hits, item }] : [];
+    });
+    return found.length === 0 ? [] : [{ items: found, title }];
+  });
+}
+
 function showMatches(): void {
   const { filter, sections } = shown;
   const query = searchField().value.trim();
-  const searched = searchedWords(query);
-  let total = 0;
-  for (const [index, section] of [...bodyElement().querySelectorAll('section')].entries()) {
-    const items = sections[index]?.items ?? [];
-    const hits = items.map((item) => itemHits(item, searched));
-    const matches = items.map(
-      (item, place) =>
-        isInArchiveFilter(item, filter) &&
-        (isItemMatch(item, query) || (hits[place] ?? []).length > 0),
-    );
-    for (const [place, excerpts] of [...section.querySelectorAll('[data-excerpts]')].entries()) {
-      excerpts.innerHTML = excerptsHtml(hits[place] ?? []);
-    }
-    for (const [place, entry] of [...section.querySelectorAll('[data-source]')].entries()) {
-      entry.toggleAttribute('hidden', matches[place] !== true);
-    }
-    const count = matches.filter(Boolean).length;
-    section.toggleAttribute('hidden', count === 0);
-    total += count;
-  }
+  const found = foundSections(query);
   const isWhole = query.length === 0 && archiveFilterValue(filter).length === 0;
+  const total = found.flatMap(({ items }) => items).length;
+  list.draw(
+    found.length === 0
+      ? [plainSection(emptyArchiveHtml(sections.length === 0))]
+      : archiveList(found),
+  );
   elementOf('archive-clear', HTMLElement).hidden = isWhole && filter.ids == null;
   elementOf('archive-count', HTMLElement).textContent = sourceCountText(total);
-  elementOf('archive-empty', HTMLElement).toggleAttribute('hidden', total > 0);
 }
 
 type ShownArchive = { filter: ArchiveFilter; sections: ReadonlyArray<ArchiveSection> };

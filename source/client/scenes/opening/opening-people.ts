@@ -17,7 +17,7 @@ export function drawPeople(painting: Painting): void {
   const { context } = painting.frame;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  for (const node of painting.scene.nodes.toSorted((one, other) => other.level - one.level)) {
+  for (const node of painting.scene.rows.flat()) {
     const size = easeOutBack((painting.time - node.appearsAt) / openingDurations.reveal);
     if (painting.time < node.appearsAt || size <= 0) {
       continue;

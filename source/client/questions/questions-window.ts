@@ -33,7 +33,7 @@ import {
   questionsAddress,
   questionTabFrom,
   questionHtml,
-  questionListHtml,
+  questionList,
   QuestionTab,
   questionTabsHtml,
   privateHtml,
@@ -49,9 +49,11 @@ import { isReviewerRole, ReviewRole } from '#source/client/questions/review-role
 import { waitingFinds, waitingQuestions } from '#source/client/questions/waiting-finds';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 import { requestTexts } from '#source/client/texts/request-texts';
+import { GrowingList } from '#source/client/windows/growing-list';
 import { isSheetOpen, listenToSheet, showSheet, startSheet } from '#source/client/windows/sheet';
 
 const sheet = { element: 'questions-modal', name: WindowName.QUESTIONS };
+const list = new GrowingList(bodyElement);
 const screen: QuestionsScreen = {
   failure: null,
   finds: [],
@@ -122,22 +124,6 @@ function goBack(): void {
 
 function headElement(): HTMLElement {
   return elementOf('questions-head', HTMLElement);
-}
-
-function listBodyHtml(): string {
-  const { failure, finds, kinds, tab } = screen;
-  switch (tab) {
-    case QuestionTab.INQUIRIES:
-    case QuestionTab.JOURNAL:
-      return journalTabHtml({
-        failure,
-        journal: loadedJournal(),
-        questions: waitingQuestions(finds),
-        tab,
-      });
-    case QuestionTab.OPEN:
-      return questionListHtml(questions(), kinds);
-  }
 }
 
 async function loadReviewer(wanted = ''): Promise<void> {
@@ -321,7 +307,21 @@ function showListFoot(): void {
 }
 
 function showListBody(): void {
-  bodyElement().innerHTML = listBodyHtml();
+  const { failure, finds, kinds, tab } = screen;
+  switch (tab) {
+    case QuestionTab.INQUIRIES:
+    case QuestionTab.JOURNAL:
+      bodyElement().innerHTML = journalTabHtml({
+        failure,
+        journal: loadedJournal(),
+        questions: waitingQuestions(finds),
+        tab,
+      });
+      break;
+    case QuestionTab.OPEN:
+      list.draw(questionList(questions(), kinds));
+      break;
+  }
 }
 
 function showQuestion(id: string): void {

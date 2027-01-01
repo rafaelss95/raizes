@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
-import { datesHtml } from '#source/client/family-dates/dates-html';
+import { dateList } from '#source/client/family-dates/dates-html';
 import {
   chosenGroup,
   chosenKinds,
@@ -17,6 +17,7 @@ import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { absenceText, datesCopy, trustText } from '#source/client/texts/dates-texts';
+import { listHtml } from '#tests/support/list-html';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 const ancestors = chosenGroup(DateGroup.ANCESTORS);
@@ -63,7 +64,7 @@ test('leaves out a date without its day', () => {
     shortDeath: '1990',
   });
   expect(knownKinds(NOW).size).toBe(0);
-  expect(datesHtml(NOW, ancestors)).not.toContain('data-part="memory"');
+  expect(listHtml(dateList(NOW, ancestors))).not.toContain('data-part="memory"');
 });
 
 test('shows only the chosen kinds, and all of them without a choice', () => {
@@ -75,7 +76,7 @@ test('shows only the chosen kinds, and all of them without a choice', () => {
 });
 
 test('writes the memories of today', () => {
-  const html = datesHtml(NOW, ancestors);
+  const html = listHtml(dateList(NOW, ancestors));
   expect(html).toContain('Seu avô foi batizado neste dia, há 95 anos');
   expect(html).toContain('4 de março de 1931, em Vale/VL');
   expect(html).toContain(datesCopy.inMemory);
@@ -85,12 +86,12 @@ test('writes the memories of today', () => {
 
 test('marks a date of today that no document proves', () => {
   setAncestor({ baptism: '04/03/1931, Vale/VL' });
-  const html = datesHtml(NOW, ancestors);
+  const html = listHtml(dateList(NOW, ancestors));
   expect(html).toContain(trustText(DateTrust.PROBABLE));
 });
 
 test('writes the next date once on a day without any', () => {
-  const html = datesHtml(NOW, chosenKinds([FactKind.BIRTH]));
+  const html = listHtml(dateList(NOW, chosenKinds([FactKind.BIRTH])));
   expect(html).toContain(absenceText(DateGroup.ANCESTORS, [FactKind.BIRTH]));
   expect(html).toContain(datesCopy.nextOne);
   expect(html.match(/data-date-person="grandfather"/gu)).toHaveLength(1);
@@ -100,5 +101,5 @@ test('writes a couple with both names', () => {
   setAncestor({ marriage: '10/05/1955', marriageProof: Proof.CERTIFICATE });
   const [wedding] = datesOf(NOW, chosenKinds([FactKind.MARRIAGE])).memories;
   expect(wedding?.people).toStrictEqual(spouses);
-  expect(datesHtml(NOW, everyDate)).toContain('monogram couple');
+  expect(listHtml(dateList(NOW, everyDate))).toContain('monogram couple');
 });

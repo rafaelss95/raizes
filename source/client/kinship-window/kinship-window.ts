@@ -6,7 +6,7 @@ import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { pathBetween } from '#source/client/family/kinship-path';
 import {
   Slot,
-  peopleHtml,
+  peopleToPick,
   resultHtml,
   searchHtml,
   slotHtml,
@@ -18,6 +18,7 @@ import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { textScale } from '#source/client/page/text-scale';
 import { kinshipSheet, peopleSheet } from '#source/client/people/people-sheets';
 import { kinshipWindowCopy } from '#source/client/texts/kinship-window-texts';
+import { GrowingList } from '#source/client/windows/growing-list';
 import {
   closeSheet,
   isSheetOpen,
@@ -46,9 +47,8 @@ export function startKinship(): void {
   registerPageActions({ openKinship, openKinshipPair: openPair });
   startSheet(kinshipSheet, openPair);
   body.addEventListener('input', ({ target }) => {
-    const people = body.querySelector('.person-list');
-    if (target instanceof HTMLInputElement && people != null) {
-      people.innerHTML = peopleToChoose(target.value);
+    if (target instanceof HTMLInputElement) {
+      drawPeople(target.value);
     }
   });
   body.addEventListener('click', onBodyClick);
@@ -237,11 +237,12 @@ function showKinship(first: string, second: string | null): void {
   renderKinship();
 }
 
-function peopleToChoose(search: string): string {
+function drawPeople(search: string): void {
   const { choosing } = pair;
+  const list = new GrowingList(() => elementOf('kinship-people', HTMLElement));
   const isFirst = choosing === Slot.FIRST;
   const other = isFirst ? pair.second : pair.first;
-  return peopleHtml(search, other, choosing == null ? null : pair[choosing]);
+  list.draw(peopleToPick(search, other, choosing == null ? null : pair[choosing]));
 }
 
 function renderKinship(): void {
@@ -252,6 +253,9 @@ function renderKinship(): void {
     slotHtml(slot, pair[slot], pair.choosing === slot),
   );
   body.innerHTML = `<div class="choices">${slots.join('')}</div>${restHtml(body.clientWidth) ?? ''}`;
+  if (pair.choosing != null) {
+    drawPeople('');
+  }
   const result = body.querySelector('.result');
   if (result != null && !isMotionReduced()) {
     animateResult(result);
@@ -260,7 +264,7 @@ function renderKinship(): void {
 
 function restHtml(width: number): string | null {
   if (pair.choosing != null) {
-    return searchHtml(peopleToChoose(''));
+    return searchHtml();
   }
   if (pair.first == null || pair.second == null) {
     return null;
