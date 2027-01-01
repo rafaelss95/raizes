@@ -3,6 +3,7 @@ import type { CitedPeople, ReservedReader } from '#source/client/family/locked-d
 import type { DocumentAddition, TreeEntry } from '#source/client/tree-changes/change-types';
 import type { DocumentRule } from '#source/infrastructure/access-rules';
 import type { Environment } from '#source/infrastructure/cloudflare';
+import type { BranchAdministrator } from '#source/infrastructure/stored-profiles';
 import {
   DocumentAccess,
   isLockedDocument,
@@ -25,7 +26,7 @@ import { successResponse } from '#source/infrastructure/responses';
 import { sentBody } from '#source/infrastructure/sent-body';
 import {
   accessProfiles,
-  administratorPersonIds,
+  branchAdministrators,
   linkedPersonId,
   permissionsOf,
 } from '#source/infrastructure/stored-profiles';
@@ -200,13 +201,13 @@ async function documentRules(environment: Environment): Promise<ReadonlyArray<Kn
 }
 
 async function familyReaders(environment: Environment): Promise<FamilyReaders> {
-  const [administratorIds, { administrator, family }] = await Promise.all([
-    administratorPersonIds(environment),
+  const [administrators, { administrator, family }] = await Promise.all([
+    branchAdministrators(environment),
     accessProfiles(environment),
   ]);
   return {
-    administratorIds,
     administratorReach: administrator.reservedReach,
+    administrators,
     familyReach: family.reservedReach,
   };
 }
@@ -286,8 +287,8 @@ type BuiltDocument = { build: BuildState };
 export type DocumentTexts = { locked: string; open: string };
 
 type FamilyReaders = {
-  administratorIds: ReadonlyArray<string>;
   administratorReach: ReservedReach;
+  administrators: ReadonlyArray<BranchAdministrator>;
   familyReach: ReservedReach;
 };
 

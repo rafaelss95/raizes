@@ -56,6 +56,7 @@ export type PageActions = {
   openHypothesisReview: (id: string, questionId?: string | null) => void;
   openJourney: () => void;
   openKinship: (id: string | null) => void;
+  openKinshipPair: (pair: string) => void;
   openPeople: (value?: string) => void;
   openPerson: (id: string) => void;
   openPersonMenu: (id: string, point: Place) => void;

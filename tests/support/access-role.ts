@@ -3,5 +3,10 @@ import type { AccessProfile } from '#source/infrastructure/access-profile';
 import { permissionsIn, startProfiles } from '#source/infrastructure/profile-permissions';
 
 export function roleAs(profile: AccessProfile, isSoleAdministrator = false): AccessRole {
-  return { isSoleAdministrator, permissions: permissionsIn(startProfiles, profile), profile };
+  return {
+    branches: [],
+    isSoleAdministrator,
+    permissions: permissionsIn(startProfiles, profile),
+    profile,
+  };
 }

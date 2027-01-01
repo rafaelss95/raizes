@@ -17,20 +17,33 @@ export function kinCoupleLines(id: string): ReadonlyArray<string> {
     if (ancestry == null) {
       return [];
     }
-    const ids = [id, partnerId];
-    const words = kinCoupleTexts.sentence({
-      descent: descentText(id, partnerId, ancestry),
-      isPast: ids.some((each) => personOf(each).isDeceased === true),
-      isProbable: isWeakAncestry(ids, ancestry),
-      kinship: kinshipText(id, partnerId, ancestry),
-      names: listedText(ids.map((each) => firstName(each))),
-    });
+    const words = coupleWords(id, partnerId, ancestry);
     return [
       detailLineHtml(
         kinCoupleTexts.label,
         `<div>${escapedHtml(words)}</div>${chipsHtml(ancestry.ancestorIds)}`,
       ),
     ];
+  });
+}
+
+export function kinCoupleSentence(id: string, partnerId: string): string | null {
+  const ancestry = coupleIds(id).includes(partnerId) ? commonAncestry(id, partnerId) : null;
+  if (ancestry == null) {
+    return null;
+  }
+  const ancestors = listedText(ancestry.ancestorIds.map((each) => personOf(each).name));
+  return `${coupleWords(id, partnerId, ancestry)} ${ancestors}`;
+}
+
+function coupleWords(id: string, partnerId: string, ancestry: CommonAncestry): string {
+  const ids = [id, partnerId];
+  return kinCoupleTexts.sentence({
+    descent: descentText(id, partnerId, ancestry),
+    isPast: ids.some((each) => personOf(each).isDeceased === true),
+    isProbable: isWeakAncestry(ids, ancestry),
+    kinship: kinshipText(id, partnerId, ancestry),
+    names: listedText(ids.map((each) => firstName(each))),
   });
 }
 

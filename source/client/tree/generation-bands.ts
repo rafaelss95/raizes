@@ -20,13 +20,17 @@ import { generationName } from '#source/client/views/generation-name';
 
 const PIXELS_UNDER_CARDS = 12;
 const columnWidths = { across: 58, upright: 32 };
+const nameWidths = { letter: 6, margins: 10 };
 const leastBands = { everyName: 12, proof: 44, upright: 112, years: 150 };
 const bandLayers = ['generation-labels', 'generation-stripes'] as const;
-const drawn = { scale: 0, shortestBand: 0 };
+const drawn = { longestWord: 0, scale: 0, shortestBand: 0 };
 
 export function drawGenerationBands(layout: CanopyLayout): void {
   const bands = generationBands(layout);
   const proofs = shownProof(viewState.rootId);
+  drawn.longestWord = Math.max(
+    ...bands.flatMap(({ name }) => name.far.split(' ').map((word) => word.length)),
+  );
   drawn.scale = 0;
   drawn.shortestBand = Math.min(...bands.slice(1).map((band) => band.height));
   elementOf('generation-stripes', HTMLElement).innerHTML = bands
@@ -48,11 +52,15 @@ export function generationColumnWidth(scale: number): number {
   if (currentCanopy() == null) {
     return 0;
   }
-  return (areNamesUpright(scale) ? columnWidths.upright : columnWidths.across) * textScale();
+  return (areNamesUpright(scale) ? columnWidths.upright : acrossWidth()) * textScale();
 }
 
 export function startGenerationBands(): void {
   followView(placeBands);
+}
+
+function acrossWidth(): number {
+  return Math.max(columnWidths.across, drawn.longestWord * nameWidths.letter + nameWidths.margins);
 }
 
 function areNamesUpright(scale: number): boolean {

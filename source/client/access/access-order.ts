@@ -2,7 +2,11 @@ import type { AccessEmail } from '#source/client/access/access-client';
 import type { ReservedReaders } from '#source/client/scenes/documents/reserved-readers';
 import type { Profiles } from '#source/infrastructure/profile-permissions';
 import { nameOf } from '#source/client/access/access-markup';
-import { AccessProfile, isOwnerProfile } from '#source/infrastructure/access-profile';
+import {
+  AccessProfile,
+  isAdministratorProfile,
+  isOwnerProfile,
+} from '#source/infrastructure/access-profile';
 
 const firstProfiles = [AccessProfile.OWNER, AccessProfile.ADMINISTRATOR];
 
@@ -15,10 +19,10 @@ export function readersFrom(
   { administrator, family }: Profiles,
 ): ReservedReaders {
   return {
-    administratorIds: emails.flatMap(({ personId, profile }) =>
-      profile === AccessProfile.ADMINISTRATOR && personId != null ? [personId] : [],
-    ),
     administratorReach: administrator.reservedReach,
+    administrators: emails.flatMap(({ branches, personId, profile }) =>
+      isAdministratorProfile(profile) && personId != null ? [{ branches, personId }] : [],
+    ),
     familyReach: family.reservedReach,
   };
 }
@@ -26,9 +30,7 @@ export function readersFrom(
 export function sortedEmails(emails: ReadonlyMap<string, AccessEmail>): ReadonlyArray<AccessEmail> {
   return [...emails.values()].toSorted(
     (one, other) =>
-      placeOf(one) - placeOf(other) ||
-      Number(other.isOnline) - Number(one.isOnline) ||
-      nameOf(one).localeCompare(nameOf(other), 'pt-BR'),
+      placeOf(one) - placeOf(other) || nameOf(one).localeCompare(nameOf(other), 'pt-BR'),
   );
 }
 

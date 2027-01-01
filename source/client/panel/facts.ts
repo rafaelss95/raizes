@@ -14,17 +14,28 @@ export function birthLabel({ birth = '', shortBirth }: Person): string {
   return birth.length > 0 && isPlace ? panelCopy.birthplace : panelCopy.birth;
 }
 
-export function factHtml({ placesHtml = '', source, sources = [], text }: FactContent): string {
+export function factOf(
+  label: string,
+  { placesHtml = '', source, sources = [], text }: FactContent,
+): Fact {
   if (text.length === 0) {
-    return `${placesHtml}${originsHtml(source, null, sources)}`;
+    return { label, originsHtml: originsHtml(source, null, sources), valueHtml: placesHtml };
   }
   const [, fact, note] = FACT_WITH_NOTE_PATTERN.exec(text) ?? [];
   if (fact == null || note == null || panelCopy.hasLaterNote(note)) {
-    const origins = originsHtml(source, source == null ? null : proofText(source), sources);
-    return `${escapedHtml(text)}${placesHtml}${origins}`;
+    const proof = source == null ? null : proofText(source);
+    return {
+      label,
+      originsHtml: originsHtml(source, proof, sources),
+      valueHtml: `${escapedHtml(text)}${placesHtml}`,
+    };
   }
   const sentence = `${note.charAt(0).toUpperCase()}${note.slice(1)}`;
-  return `${escapedHtml(fact)}${placesHtml}${originsHtml(source, sentence, sources)}`;
+  return {
+    label,
+    originsHtml: originsHtml(source, sentence, sources),
+    valueHtml: `${escapedHtml(fact)}${placesHtml}`,
+  };
 }
 
 export function factSource(person: Person, field: LifeFact.BIRTH | LifeFact.DEATH): Proof | null {
@@ -76,6 +87,8 @@ function originsHtml(
     ...sources.map((source) => originHtml(null, factSourceHtml(source))),
   ].join('');
 }
+
+export type Fact = { label: string; originsHtml: string; valueHtml: string };
 
 type FactContent = {
   placesHtml?: string;

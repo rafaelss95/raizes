@@ -177,6 +177,7 @@ test('skips an entry without an e-mail', async () => {
       {
         addedAt: null,
         addedBy: null,
+        branches: [],
         email: FRIEND_EMAIL,
         expiresAt: null,
         hasCalendarLink: false,

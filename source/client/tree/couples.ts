@@ -6,6 +6,7 @@ import type {
   Union,
   Vacancy,
 } from '#source/client/tree/canopy-types';
+import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { kinLineOf } from '#source/client/family/kin-couples';
 import { nameWithSurname } from '#source/client/family/names';
 import { parentIds } from '#source/client/family/relatives';
@@ -98,7 +99,7 @@ export function unionLinesHtml(layout: CanopyLayout): string {
       }
       const { first, second } = couple;
       return [
-        `<path class="union-line" data-spouse="${Math.abs(first.level)}" d="M ${first.x + first.width / 2} ${avatarCenterY(first)} H ${second.x - second.width / 2}"/>`,
+        `<path class="union-line" data-link="${union.firstId}${VALUE_SEPARATOR}${union.secondId}" data-spouse="${Math.abs(first.level)}" d="M ${first.x + first.width / 2} ${avatarCenterY(first)} H ${second.x - second.width / 2}"/>`,
       ];
     })
     .join('');
@@ -132,7 +133,7 @@ export function unionMarksHtml(layout: CanopyLayout): string {
       const kinLine = kinLineOf(firstId, secondId);
       const names = treeCopy.unionLabels[kind](nameWithSurname(firstId), nameWithSurname(secondId));
       const label = escapedHtml(`${names}${kinCoupleTexts.signNotes[kinLine]}`);
-      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}" data-kin="${kinLine}" data-kind="${kind}" data-spouse="${level}" data-union="${key}" style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 6 24 12">${signs[kind]}</svg></button>`;
+      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}" data-kin="${kinLine}" data-kind="${kind}" data-link="${firstId}${VALUE_SEPARATOR}${secondId}" data-spouse="${level}" data-union="${key}" style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 6 24 12">${signs[kind]}</svg></button>`;
     })
     .join('');
 }

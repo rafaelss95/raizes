@@ -81,8 +81,8 @@ test('tells the side and the branches of a person', () => {
 
 test('sorts and searches the list of people', () => {
   const people = [personOf('half'), personOf('aunt'), personOf('child')];
-  const [first] = people.toSorted(comparePeople);
-  expect(first?.id).toBe('child');
+  const names = people.toSorted(comparePeople).map(({ name }) => name);
+  expect(names).toStrictEqual(people.map(({ name }) => name).toSorted());
   expect(isPersonMatch('companion', ' FÁBIO ')).toBe(true);
   expect(nameWithSurname('child')).toBe('Ana Clara Lago');
   expect(shortPersonName(personOf('grandfather'))).toBe('Gil Filho');

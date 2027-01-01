@@ -5,9 +5,15 @@ export function scopeOf(id: string): ReadonlyArray<string> {
   return branchesOf(id) ?? firstBranches([partnerIds(id), childIds(id)]);
 }
 
-export function sharesBranch(oneId: string, otherId: string): boolean {
-  const own = new Set(scopeOf(oneId));
-  return scopeOf(otherId).some((branch) => own.has(branch));
+export function isOfBranches(id: string, branches: ReadonlyArray<string>): boolean {
+  return scopeOf(id).some((branch) => branches.includes(branch));
+}
+
+export function managedBranches({ branches, personId }: BranchManager): ReadonlyArray<string> {
+  if (branches.length > 0) {
+    return branches;
+  }
+  return personId == null ? [] : scopeOf(personId);
 }
 
 function firstBranches(circles: ReadonlyArray<ReadonlyArray<string>>): ReadonlyArray<string> {
@@ -19,3 +25,5 @@ function firstBranches(circles: ReadonlyArray<ReadonlyArray<string>>): ReadonlyA
   }
   return [];
 }
+
+type BranchManager = { branches: ReadonlyArray<string>; personId: string | null };

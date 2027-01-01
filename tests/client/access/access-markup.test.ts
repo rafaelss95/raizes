@@ -35,6 +35,7 @@ const nobodyTaken: ReadonlySet<string> = new Set();
 const administrator: AccessEmail = {
   addedAt: null,
   addedBy: null,
+  branches: [],
   email: 'owner@example.test',
   expiresAt: null,
   hasCalendarLink: false,

@@ -68,7 +68,7 @@ export function profileOfScreen(shown: string): ConfigurableProfile | null {
 
 export function profilesHtml(profiles: ReadonlyArray<ShownProfile>, guestCount: number): string {
   const rows = profiles.map(({ count, isDraft, name, permissions }) => {
-    const summary = isDraft ? profileTexts.unsaved : profileSummary(permissions);
+    const summary = isDraft ? profileTexts.unsaved : profileSummary(name, permissions);
     return `<li class="access-item"><button class="access-row" data-access-open="${screenOf(name)}" id="access-row-${screenOf(name)}" type="button">${aboutHtml(accessProfileTexts[name], summary)}${countHtml(count)}${FORWARD_ICON}</button></li>`;
   });
   return `<p class="access-note">${profileTexts.note}</p><ul class="access-list">${fixedHtml(accessProfileTexts[AccessProfile.OWNER], profileTexts.ownerNote)}${rows.join('')}${fixedHtml(accessProfileTexts[AccessProfile.GUEST], profileTexts.guestNote, countHtml(guestCount))}</ul>`;

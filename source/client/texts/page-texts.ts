@@ -143,6 +143,7 @@ export const pageCopy = {
   legendFlagNote: 'onde nasceu',
   legendIndexed: 'Registro indexado',
   legendKinCouple: 'Casal de parentes',
+  legendLink: 'Toque em uma ligação para ver a relação entre os dois.',
   legendMarried: 'Casados',
   legendMixed: 'Certidão, com data da família',
   legendNaturalChild: 'Filho de pais não casados. Vazado: os papéis discordam',

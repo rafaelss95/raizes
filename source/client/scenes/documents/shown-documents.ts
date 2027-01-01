@@ -6,7 +6,7 @@ import { currentViewerId, isViewer } from '#source/client/app/viewer';
 import { isReservedDocument } from '#source/client/family/document-access';
 import { family } from '#source/client/family/family-store';
 import { lockedDocument, opensReserved } from '#source/client/family/locked-document';
-import { readerOf } from '#source/client/scenes/documents/reserved-readers';
+import { readerAs, readerOf } from '#source/client/scenes/documents/reserved-readers';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 export function isLockedOnlyForOther(document: FamilyDocument): boolean {
@@ -26,7 +26,8 @@ function otherReader(): ReservedReader | null {
   const { rootId } = viewState;
   const preview = currentPreview();
   if (preview != null) {
-    return readerOf(preview.personId ?? rootId, preview.permissions.reservedReach);
+    const { branches, permissions, personId } = preview;
+    return readerAs({ branches, personId: personId ?? rootId }, permissions.reservedReach);
   }
   const isViewingAs =
     isOwnerProfile(currentProfile()) && currentViewerId() != null && !isViewer(rootId);

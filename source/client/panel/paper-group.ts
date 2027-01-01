@@ -1,6 +1,7 @@
 import type { Person } from '#source/client/family/family-types';
 import { documentLabel } from '#source/client/family/document-label';
 import { escapedHtml } from '#source/client/page/dom';
+import { evidenceHtml } from '#source/client/panel/evidence';
 import { addressesInSources, sourceHtml } from '#source/client/panel/source-links';
 import {
   documentsOf,
@@ -10,15 +11,19 @@ import {
 import { sourceLinkText } from '#source/client/texts/documents-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
-export function paperGroupHtml(person: Person): string {
+export function paperGroupHtml(person: Person): string | null {
   const papers = [
     documentsOf(person.id).map((document) => personDocumentHtml(document)),
     linkHtmls(person),
     sourceHtmls(person),
   ].flat();
-  return papers.length === 0
-    ? ''
-    : `<details class="paper-group"><summary class="paper-group-toggle"><span>${panelCopy.papers}</span><span class="paper-count">${String(papers.length)}</span></summary><div class="paper-list">${papers.join('')}</div></details>`;
+  const evidence = evidenceHtml(person);
+  if (papers.length === 0 && evidence == null) {
+    return null;
+  }
+  const count =
+    papers.length === 0 ? '' : `<span class="paper-count">${String(papers.length)}</span>`;
+  return `<details class="paper-group"><summary class="paper-group-toggle"><span>${panelCopy.papers}</span>${count}</summary><div class="paper-list">${evidence ?? ''}${papers.join('')}</div></details>`;
 }
 
 function linkHtmls(person: Person): ReadonlyArray<string> {

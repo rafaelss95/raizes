@@ -3,6 +3,8 @@ import { isRecord, parsedJson, textsOf, valueAt } from '#source/infrastructure/j
 
 export const ACCESS_RULES_FILE = 'access-rules.json';
 export const CALENDAR_FAMILY_FILE = 'calendar-family.json';
+export const INQUIRIES_FILE = 'research-inquiries.json';
+export const SEARCHES_FILE = 'research-searches.json';
 export const SITE_VERSION_FILE = 'site-version.txt';
 export const TREE_NEWS_FILE = 'email-news.json';
 export const TREE_WATCH_FILE = 'tree-watch.json';
@@ -54,6 +56,8 @@ export function isWorkerFile(pathname: string): boolean {
     [
       ACCESS_RULES_FILE,
       CALENDAR_FAMILY_FILE,
+      INQUIRIES_FILE,
+      SEARCHES_FILE,
       SITE_VERSION_FILE,
       TREE_NEWS_FILE,
       TREE_WATCH_FILE,

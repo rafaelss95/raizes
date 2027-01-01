@@ -5,6 +5,7 @@ import { RefusalError } from '#source/errors/refusal-error';
 import { AccessAction, recordAccessChange } from '#source/infrastructure/access-log';
 import {
   AccessProfile,
+  chosenBranches,
   isAdministratorProfile,
   storedAccess,
 } from '#source/infrastructure/access-profile';
@@ -39,21 +40,22 @@ export async function accessProfileOf(
   return hasEnded ? null : profile;
 }
 
-export async function administratorPersonIds(
+export async function branchAdministrators(
   environment: Environment,
-): Promise<ReadonlyArray<string>> {
+): Promise<ReadonlyArray<BranchAdministrator>> {
   const keys = await storedKeys(environment, KeyPrefix.ACCESS);
-  const personIds = await Promise.all(
+  const administrators = await Promise.all(
     keys.map(async ({ name }) => {
-      const email = name.slice(KeyPrefix.ACCESS.length);
-      const [personId, profile] = await Promise.all([
-        linkedPersonId(environment, email),
-        accessProfileOf(environment, email),
+      const [personId, text] = await Promise.all([
+        linkedPersonId(environment, name.slice(KeyPrefix.ACCESS.length)),
+        environment.SUGESTOES.get(name),
       ]);
-      return isAdministratorProfile(profile) ? personId : null;
+      return personId != null && isAdministratorProfile(storedAccess(text).profile)
+        ? { branches: chosenBranches(text), personId }
+        : null;
     }),
   );
-  return personIds.filter((id) => id != null);
+  return administrators.filter((administrator) => administrator != null);
 }
 
 export async function accessProfiles(environment: Environment): Promise<Profiles> {
@@ -84,6 +86,15 @@ export async function changeProfile(
   return successResponse({ profiles });
 }
 
+export async function chosenBranchesOf(
+  environment: Environment,
+  email: string,
+): Promise<ReadonlyArray<string>> {
+  return isOwner(environment, email)
+    ? []
+    : chosenBranches(await environment.SUGESTOES.get(`${KeyPrefix.ACCESS}${email}`));
+}
+
 export function linkedPersonId(environment: Environment, email: string): Promise<string | null> {
   return environment.SUGESTOES.get(`${KeyPrefix.ACCESS_PERSON}${email}`);
 }
@@ -95,3 +106,5 @@ export async function permissionsOf(environment: Environment, email: string): Pr
   ]);
   return permissionsIn(profiles, profile);
 }
+
+export type BranchAdministrator = { branches: ReadonlyArray<string>; personId: string };

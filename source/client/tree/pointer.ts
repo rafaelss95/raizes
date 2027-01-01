@@ -2,14 +2,15 @@ import type { Point } from '#source/client/motion/curves';
 import type { ViewTransform } from '#source/client/tree/layout-store';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { showToast } from '#source/client/controls/messages';
 import { contribute } from '#source/client/forms/contribution';
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf, isPhone } from '#source/client/page/dom';
+import { kinshipSheet } from '#source/client/people/people-sheets';
 import { toggleBud } from '#source/client/tree/canopy';
 import { isPersonHovered, setHoveredPerson } from '#source/client/tree/highlight';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { showMinimap } from '#source/client/tree/minimap';
+import { touchedLink } from '#source/client/tree/touched-link';
 import { boundedScale, showView, zoomAt, zoomCenter } from '#source/client/tree/viewport';
 
 const DRAG_DISTANCE_IN_PIXELS = 5;
@@ -22,6 +23,7 @@ const SUGGESTION_DELAY_IN_MILLISECONDS = 80;
 const UNION_SELECTOR = '.union-sign';
 const activePointers = new Map<number, Point>();
 const gesture: Gesture = { drag: null, ghostTap: null, hasMoved: false, pinch: null };
+const openedByTap = ['person-panel', kinshipSheet.element];
 const pressKeys = new Set([' ', 'Enter']);
 
 export function cancelDrag(): void {
@@ -148,8 +150,9 @@ function ignoreGhostTap(event: MouseEvent): void {
   const { moment, x, y } = ghostTap;
   const distance = Math.abs(event.clientX - x) + Math.abs(event.clientY - y);
   const isRecent = Date.now() - moment < GHOST_TAP_MILLISECONDS;
-  const isInPanel = elementOf('person-panel', HTMLElement).contains(event.target);
-  if (isRecent && isInPanel && distance < GHOST_TAP_DISTANCE_IN_PIXELS) {
+  const { target } = event;
+  const isOpened = openedByTap.some((name) => elementOf(name, HTMLElement).contains(target));
+  if (isRecent && isOpened && distance < GHOST_TAP_DISTANCE_IN_PIXELS) {
     event.preventDefault();
     event.stopPropagation();
   }
@@ -186,10 +189,10 @@ function pressFocused(event: KeyboardEvent): void {
   const bud = closestElement(event.target, '.bud')?.dataset.bud;
   const vacancy = closestElement(event.target, '.vacancy')?.dataset.suggest;
   const person = closestElement(event.target, PERSON_SELECTOR)?.dataset.id;
-  const union = closestElement(event.target, UNION_SELECTOR)?.ariaLabel;
+  const union = closestElement(event.target, UNION_SELECTOR)?.dataset.link;
   if (union != null) {
     event.preventDefault();
-    showToast(union);
+    pageAction('openKinshipPair')(union);
   } else if (bud != null) {
     event.preventDefault();
     toggleBud(bud, true);
@@ -232,15 +235,6 @@ function hasCapturedPointer(pointerId: number): boolean {
   }
 }
 
-function isUnionTold(element: Element | null): boolean {
-  const union = closestElement(element, UNION_SELECTOR)?.ariaLabel;
-  if (union == null) {
-    return false;
-  }
-  showToast(union);
-  return true;
-}
-
 function stopEvent(event: Event): void {
   if (event.cancelable) {
     event.preventDefault();
@@ -264,18 +258,25 @@ function tapOnTree(element: Element | null, { x, y }: Point): void {
   const bud = closestElement(element, '.bud')?.dataset.bud;
   const suggestion = closestElement(element, '[data-suggest]')?.dataset.suggest;
   const person = closestElement(element, PERSON_SELECTOR)?.dataset.id;
-  if (isUnionTold(element)) {
-    return;
-  }
   if (bud != null) {
     toggleBud(bud);
   } else if (suggestion != null) {
     setTimeout(() => {
       contribute(suggestion);
     }, SUGGESTION_DELAY_IN_MILLISECONDS);
-  } else if (person != null) {
+  } else if (person == null) {
+    tapOnLink({ x, y });
+  } else {
     gesture.ghostTap = { moment: Date.now(), x, y };
     pageAction('selectPerson')(person);
+  }
+}
+
+function tapOnLink(point: Point): void {
+  const link = touchedLink(point);
+  if (link != null) {
+    gesture.ghostTap = { moment: Date.now(), ...point };
+    pageAction('openKinshipPair')(link);
   } else if (viewState.selectedId != null && isPhone()) {
     viewState.selectedId = null;
     pageAction('renderPanel')();

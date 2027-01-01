@@ -18,6 +18,9 @@ export const accessTexts = {
   allowed: 'E-mail adicionado. A pessoa já pode entrar.',
   back: 'Voltar para a lista',
   block: 'Remover acesso',
+  branches: 'Ramos que administra',
+  branchesNote:
+    'No começo, são os ramos da própria pessoa. Se desligar todos, eles voltam a valer.',
   calendar: 'Calendário',
   calendarNote: 'Esta pessoa tem um link secreto que leva as datas da família ao calendário dela.',
   cancel: 'Cancelar',
@@ -60,6 +63,12 @@ export const adminBadgeTexts = {
 
 export function accessChangedText(name: string, profile: AccessProfile): string {
   return `${name} agora entra como ${accessProfileTexts[profile].toLowerCase()}. Vale em cerca de um minuto.`;
+}
+
+export function branchesChangedText(name: string, branches: string | null): string {
+  return branches == null
+    ? `${name} administra os ramos da própria pessoa. Vale em cerca de um minuto.`
+    : `${name} agora administra: ${branches}. Vale em cerca de um minuto.`;
 }
 
 export function blockEmailText(email: string): string {

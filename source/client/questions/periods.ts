@@ -2,6 +2,7 @@ import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Period } from '#source/client/questions/period';
 import { personOf } from '#source/client/family/family-store';
 import { childIds, partnerIds } from '#source/client/family/relatives';
+import { lifeLimits } from '#source/client/questions/life-limits';
 import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 
@@ -23,6 +24,13 @@ export function birthPeriod(id: string): Period | null {
   if (year != null) {
     return aroundYear(numberFrom(year));
   }
+  const { birthYears } = lifeLimits(id);
+  if (birthYears.length > 0) {
+    return {
+      from: Math.min(...birthYears) - APPROXIMATE_YEARS,
+      to: Math.max(...birthYears) + APPROXIMATE_YEARS,
+    };
+  }
   const children = childPeriods(id);
   if (children != null) {
     const to = children.first - FIRST_CHILD_AGE;
@@ -40,18 +48,15 @@ export function deathPeriod(id: string): Period | null {
   if (date != null) {
     return datePeriod(date);
   }
-  const children = childPeriods(id);
-  const [, limit] = questionsTexts.beforePattern.exec(death) ?? [];
-  if (limit != null) {
-    const to = numberFrom(limit);
-    return { from: Math.min(to, children?.last ?? to - YEARS_WITHOUT_START), to };
-  }
+  const { aliveIn, deadBy } = lifeLimits(id);
   const birth = birthPeriod(id);
-  if (birth == null) {
+  const ends = [deadBy ?? [], birth == null ? [] : birth.to + LONGEST_LIFE].flat();
+  if (ends.length === 0) {
     return null;
   }
-  const to = Math.min(new Date().getFullYear(), birth.to + LONGEST_LIFE);
-  return { from: children?.last ?? birth.from, to };
+  const to = Math.min(new Date().getFullYear(), ...ends);
+  const from = lastSignOf(id, aliveIn) ?? birth?.from ?? to - YEARS_WITHOUT_START;
+  return { from: Math.min(from, to), to };
 }
 
 export function marriagePeriod(id: string): Period | null {
@@ -64,7 +69,12 @@ export function marriagePeriod(id: string): Period | null {
     return { from: children.earliest - YEARS_FROM_MARRIAGE_TO_CHILD, to: children.first };
   }
   const birth = birthPeriod(id);
-  return birth == null ? null : { from: birth.from + FIRST_CHILD_AGE, to: birth.to + MARRIAGE_AGE };
+  if (birth == null) {
+    return null;
+  }
+  const from = birth.from + FIRST_CHILD_AGE;
+  const to = Math.min(birth.to + MARRIAGE_AGE, lifeLimits(id).deadBy ?? Infinity);
+  return { from: Math.min(from, to), to };
 }
 
 function aroundYear(year: number): Period {
@@ -84,6 +94,11 @@ function childPeriods(id: string): ChildYears | null {
 
 function datePeriod({ isApproximate, year }: WrittenYear): Period {
   return isApproximate ? aroundYear(year) : { from: year, to: year };
+}
+
+function lastSignOf(id: string, aliveIn: number | null): number | null {
+  const signs = [childPeriods(id)?.last ?? [], aliveIn ?? []].flat();
+  return signs.length === 0 ? null : Math.max(...signs);
 }
 
 function writtenWedding(id: string): Period | null {

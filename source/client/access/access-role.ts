@@ -1,9 +1,11 @@
 import type { Permissions } from '#source/infrastructure/profile-permissions';
 import { currentViewerId } from '#source/client/app/viewer';
+import { managedBranches } from '#source/client/family/person-scope';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { startProfiles } from '#source/infrastructure/profile-permissions';
 
 const state: RoleState = {
+  branches: [],
   isSoleAdministrator: false,
   permissions: startProfiles[AccessProfile.FAMILY],
   preview: null,
@@ -12,6 +14,11 @@ const state: RoleState = {
 
 export function actingPersonId(): string | null {
   return state.preview?.personId ?? currentViewerId();
+}
+
+export function actingScope(): ReadonlyArray<string> {
+  const { branches } = state.preview ?? state;
+  return managedBranches({ branches, personId: actingPersonId() });
 }
 
 export function currentPermissions(): Permissions {
@@ -39,12 +46,14 @@ export function setPreview(preview: ProfilePreview | null): void {
 }
 
 export type AccessRole = {
+  branches: ReadonlyArray<string>;
   isSoleAdministrator: boolean;
   permissions: Permissions;
   profile: AccessProfile;
 };
 
 export type ProfilePreview = {
+  branches: ReadonlyArray<string>;
   permissions: Permissions;
   personId: string | null;
   profile: AccessProfile;

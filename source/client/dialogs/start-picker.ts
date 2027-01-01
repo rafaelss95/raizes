@@ -89,6 +89,14 @@ function closeStartPicker(): void {
   welcomeVisitor();
 }
 
+function compareFromStart(one: Person, other: Person): number {
+  const { startPersonId } = family();
+  return (
+    Number(other.id === startPersonId) - Number(one.id === startPersonId) ||
+    comparePeople(one, other)
+  );
+}
+
 function drawPeople(): void {
   const searchText = searchField().value;
   const people = family().people.filter(
@@ -97,7 +105,7 @@ function drawPeople(): void {
       (!picker.isAskingViewer || person.isDeceased !== true) &&
       isPersonMatch(person.id, searchText),
   );
-  const buttons = people.toSorted(comparePeople).map((person) => personButton(person));
+  const buttons = people.toSorted(compareFromStart).map((person) => personButton(person));
   listElement().replaceChildren(...(buttons.length === 0 ? [emptyMessage()] : buttons));
 }
 

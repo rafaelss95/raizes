@@ -23,19 +23,22 @@ export function placesHtml(places: ReadonlyArray<PersonPlace>, rowLabel: string)
 function groupHtml(label: string, places: ReadonlyArray<PersonPlace>, rowLabel: string): string {
   const [first] = places;
   if (first != null && places.length === 1) {
-    return placeHtml(first, kindHtml(label === rowLabel ? label : kindOf(first), rowLabel));
+    return placeHtml(first, label === rowLabel ? '' : kindHtml(kindOf(first)));
   }
-  const kind = kindHtml(label, rowLabel);
+  const isNamed = label !== rowLabel && !places.some(({ fact }) => fact === LifeFact.BIRTH);
+  const kind = isNamed ? kindHtml(label) : '';
   const items = places.map((place) => `<li>${placeHtml(place)}</li>`).join('');
   return `<div class="place-group">${kind}<ul class="place-list">${items}</ul></div>`;
 }
 
-function kindHtml(label: string, rowLabel: string): string {
-  return label === rowLabel ? '' : `<span class="kind">${escapedHtml(label)}:</span> `;
+function kindHtml(label: string | null): string {
+  return label == null ? '' : `<span class="kind">${escapedHtml(label)}:</span> `;
 }
 
-function kindOf({ fact, label, place }: PersonPlace): string {
-  return fact === LifeFact.BIRTH && stateAloneOrNull(place) != null ? placeCopy.state : label;
+function kindOf({ fact, label, place }: PersonPlace): string | null {
+  const isBirthplace = fact === LifeFact.BIRTH;
+  const birthplaceKind = stateAloneOrNull(place) == null ? null : placeCopy.state;
+  return isBirthplace ? birthplaceKind : label;
 }
 
 function placeHtml({ isProbable, label, place }: PersonPlace, kind = ''): string {

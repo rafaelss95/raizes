@@ -6,13 +6,13 @@ import type {
   ServerNotification,
   WeekNews,
 } from '#source/client/notifications/notifications-client';
-import { currentProfile } from '#source/client/access/access-role';
+import { actingScope, currentProfile } from '#source/client/access/access-role';
 import { WindowName } from '#source/client/app/open-windows';
 import { currentViewerId } from '#source/client/app/viewer';
 import { brazilianDayKey } from '#source/client/family-dates/brazilian-day';
 import { family } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
-import { scopeOf } from '#source/client/family/person-scope';
+import { isOfBranches } from '#source/client/family/person-scope';
 import { updatePeople } from '#source/client/family/update-people';
 import {
   loadNotifications,
@@ -241,9 +241,8 @@ function isNearViewer(people: ReadonlyArray<string>): boolean {
   if (isOwnerProfile(currentProfile())) {
     return true;
   }
-  const viewerId = currentViewerId();
-  const own = new Set(viewerId == null ? [] : scopeOf(viewerId));
-  return people.some((personId) => scopeOf(personId).some((branch) => own.has(branch)));
+  const scope = actingScope();
+  return people.some((personId) => isOfBranches(personId, scope));
 }
 
 function isLatest(id: string, { order }: Mark): boolean {

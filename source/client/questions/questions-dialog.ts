@@ -1,3 +1,4 @@
+import '#source/client/styles/journal.css';
 import type { Find } from '#source/client/questions/finds-client';
 import type { QuestionSection } from '#source/client/questions/question-section';
 import type { Question } from '#source/client/questions/questions';
@@ -9,40 +10,52 @@ import { ignoreFailure } from '#source/client/controls/elements';
 import { enhanceSelect } from '#source/client/controls/select-menu';
 import { isSheetOpen, listenToSheet, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { isGuest } from '#source/client/family/family-store';
-import { fileRefusal } from '#source/client/forms/attachment-rules';
+import { inquiryHtml } from '#source/client/journal/inquiry-markup';
+import {
+  forgetJournal,
+  inquiryFor,
+  loadedJournal,
+  loadJournalOnce,
+  questionPeople,
+  showAttempts,
+} from '#source/client/journal/journal-screen';
+import { journalTabHtml, pendingCount } from '#source/client/journal/journal-tab';
 import { elementOf } from '#source/client/page/dom';
-import { agentPrompt } from '#source/client/questions/agent-prompt';
-import { loadFinds, sendFind } from '#source/client/questions/finds-client';
+import { copyPrompt } from '#source/client/questions/copy-prompt';
+import { chooseFiles, openFindForm, sendFindForm } from '#source/client/questions/find-form';
+import { loadFinds } from '#source/client/questions/finds-client';
 import { questions, questionFor } from '#source/client/questions/questions';
 import {
   backButtonHtml,
-  findFormHtml,
   kindSelectHtml,
   listTitleHtml,
   questionsMessageHtml,
   questionActionsHtml,
+  questionsAddress,
+  questionTabFrom,
   questionHtml,
   questionListHtml,
   QuestionTab,
   questionTabsHtml,
   privateHtml,
-  waitingListHtml,
 } from '#source/client/questions/questions-markup';
+import { openRequestHtml } from '#source/client/questions/request-markup';
+import {
+  askAgain,
+  canRequest,
+  REQUEST_VALUE,
+  showRequest,
+} from '#source/client/questions/request-screen';
+import { isReviewerRole, ReviewRole } from '#source/client/questions/review-role';
 import { waitingFinds, waitingQuestions } from '#source/client/questions/waiting-finds';
 import { questionsTexts } from '#source/client/texts/questions-texts';
-
-enum ReviewRole {
-  MEMBER = 'member',
-  REVIEWER = 'reviewer',
-  UNKNOWN = 'unknown',
-}
+import { requestTexts } from '#source/client/texts/request-texts';
 
 const sheet = { element: 'questions-modal', name: WindowName.QUESTIONS };
 const screen: QuestionsScreen = {
   failure: null,
-  files: [],
   finds: [],
-  isBusy: false,
+  isFromRequest: false,
   kind: null,
   openId: '',
   role: ReviewRole.UNKNOWN,
@@ -50,25 +63,20 @@ const screen: QuestionsScreen = {
 };
 
 function openQuestions(value = ''): void {
-  screen.tab = QuestionTab.OPEN;
+  screen.tab = (isGuest() ? null : questionTabFrom(value)) ?? QuestionTab.OPEN;
   screen.kind = kindFrom(value);
-  showQuestion(value);
-  switch (screen.role) {
-    case ReviewRole.MEMBER:
-      break;
-    case ReviewRole.REVIEWER:
-      refreshFinds().catch(ignoreFailure);
-      break;
-    case ReviewRole.UNKNOWN:
-      if (!isGuest()) {
-        loadReviewer().catch(ignoreFailure);
-      }
+  screen.isFromRequest = false;
+  showAddressed(value);
+  if (!isGuest()) {
+    refreshJournal(value).catch(ignoreFailure);
+    refreshReview(value).catch(ignoreFailure);
   }
 }
 
 export function startQuestions(): void {
   const dialog = elementOf(sheet.element, HTMLElement);
-  Object.assign(screen, { failure: null, files: [], finds: [], role: ReviewRole.UNKNOWN });
+  Object.assign(screen, { failure: null, finds: [], role: ReviewRole.UNKNOWN });
+  forgetJournal();
   registerPageActions({ openQuestions });
   startSheet(sheet, openQuestions);
   listenToSheet(sheet, pressButton, send);
@@ -95,29 +103,16 @@ function bodyElement(): HTMLElement {
   return elementOf('questions-body', HTMLElement);
 }
 
-function chooseFiles(files: ReadonlyArray<File>): void {
-  const refusals = files.flatMap((file, index) => fileRefusal(file, index) ?? []);
-  const [firstRefusal] = refusals;
-  screen.files = refusals.length === 0 ? files : [];
-  elementOf('find-file-names', HTMLElement).textContent =
-    screen.files.length === 0
-      ? questionsTexts.attach
-      : screen.files.map(({ name }) => name).join(', ');
-  showHint(firstRefusal ?? questionsTexts.findHint, refusals.length > 0);
-}
-
-async function copyPrompt(question: Question): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(agentPrompt(question));
-    pageAction('showToast')(questionsTexts.copied);
-  } catch {
-    getSelection()?.selectAllChildren(elementOf('agent-prompt', HTMLElement));
-    pageAction('showToast')(questionsTexts.copyFailed);
-  }
-}
-
 function footElement(): HTMLElement {
   return elementOf('questions-foot', HTMLElement);
+}
+
+function goBack(): void {
+  if (screen.isFromRequest) {
+    openRequest();
+  } else {
+    showList();
+  }
 }
 
 function headElement(): HTMLElement {
@@ -131,57 +126,93 @@ function kindFrom(value: string): QuestionSection | null {
 
 function kindsHtml(): string | null {
   switch (screen.tab) {
+    case QuestionTab.INQUIRIES:
+    case QuestionTab.JOURNAL:
+      return null;
     case QuestionTab.OPEN:
       return kindSelectHtml(questions(), screen.kind);
-    case QuestionTab.WAITING:
-      return null;
   }
 }
 
 function listBodyHtml(): string {
-  const { failure, finds, tab } = screen;
+  const { failure, finds, kind, tab } = screen;
   switch (tab) {
+    case QuestionTab.INQUIRIES:
+    case QuestionTab.JOURNAL:
+      return journalTabHtml({
+        failure,
+        journal: loadedJournal(),
+        questions: waitingQuestions(finds),
+        tab,
+      });
     case QuestionTab.OPEN:
-      return questionListHtml(questions(), screen.kind);
-    case QuestionTab.WAITING:
-      return failure == null
-        ? waitingListHtml(waitingQuestions(finds))
-        : questionsMessageHtml(failure, true);
+      return questionListHtml(questions(), kind);
   }
 }
 
-function isReviewer(): boolean {
-  return screen.role === ReviewRole.REVIEWER;
-}
-
-async function loadReviewer(): Promise<void> {
+async function loadReviewer(wanted = ''): Promise<void> {
   const { failure, permissions } = await loadRole();
   if (failure != null) {
     return;
   }
-  screen.role = permissions.canReview ? ReviewRole.REVIEWER : ReviewRole.MEMBER;
+  screen.role = permissions.canReview ? ReviewRole.REVIEWER : ReviewRole.READER;
+  if (wanted === REQUEST_VALUE && canRequest() && isListShown()) {
+    openRequest();
+  }
   if (permissions.canReview) {
     await refreshFinds();
   }
 }
 
+function openRequest(): void {
+  screen.openId = REQUEST_VALUE;
+  screen.isFromRequest = false;
+  showSheet(sheet, REQUEST_VALUE);
+  headElement().innerHTML = backButtonHtml(questionsTexts.title);
+  tabsElement().replaceChildren();
+  showRequest(isRequestShown).catch(ignoreFailure);
+}
+
+function isListShown(): boolean {
+  return isSheetOpen(sheet) && screen.openId.length === 0;
+}
+
+function isRequestShown(): boolean {
+  return isSheetOpen(sheet) && screen.openId === REQUEST_VALUE;
+}
+
 function pressButton(button: HTMLButtonElement): void {
-  const { back, hypothesisId, questionId, retry, tab } = button.dataset;
-  const chosen = Object.values(QuestionTab).find((each) => each === tab);
+  const { back, hypothesisId, inquiryId, questionId, retry, tab } = button.dataset;
+  const chosen = questionTabFrom(tab ?? '');
   if (chosen != null) {
     screen.tab = chosen;
     showList();
     tabsElement().querySelector<HTMLElement>(`[data-tab="${chosen}"]`)?.focus();
   } else if (questionId != null) {
+    screen.isFromRequest = isRequestShown();
     showQuestion(questionId);
+  } else if (inquiryId != null) {
+    showInquiry(inquiryId);
   } else if (hypothesisId != null) {
     pageAction('openHypothesisReview')(hypothesisId, screen.openId);
   } else if (back != null) {
-    showList();
-  } else if (retry == null) {
-    pressQuestionButton(button);
+    goBack();
+  } else if (retry == null || isRequestShown()) {
+    pressRequestButton(button);
   } else {
     refreshFinds().catch(ignoreFailure);
+    refreshJournal().catch(ignoreFailure);
+  }
+}
+
+function pressRequestButton(button: HTMLButtonElement): void {
+  const { askAgain: askedId, request, retry } = button.dataset;
+  if (askedId != null) {
+    askAgain(askedId, isRequestShown).catch(ignoreFailure);
+  } else if (request == null && retry == null) {
+    pressQuestionButton(button);
+  } else {
+    openRequest();
   }
 }
 
@@ -193,8 +224,7 @@ function pressQuestionButton({ dataset }: HTMLButtonElement): void {
   if (dataset.copy != null) {
     copyPrompt(question).catch(ignoreFailure);
   } else if (dataset.found != null) {
-    screen.files = [];
-    footElement().innerHTML = findFormHtml();
+    openFindForm();
   } else if (dataset.cancel != null) {
     showPrivateParts(question);
   }
@@ -208,63 +238,96 @@ async function refreshFinds(): Promise<void> {
     return;
   }
   if (question == null) {
-    showTabs();
-    refreshWaitingList();
+    refreshList();
   } else {
     showPrivateParts(question);
   }
 }
 
-function refreshWaitingList(): void {
+async function refreshJournal(value = ''): Promise<void> {
+  await loadJournalOnce();
+  const question = questionFor(screen.openId);
+  if (!isSheetOpen(sheet)) {
+    return;
+  }
+  if (question != null) {
+    showAttempts(question);
+  } else if (inquiryFor(value) == null || !isListShown()) {
+    refreshList();
+  } else {
+    showInquiry(value);
+  }
+}
+
+function refreshList(): void {
+  if (!isListShown()) {
+    return;
+  }
+  showTabs();
+  showListFoot();
   switch (screen.tab) {
+    case QuestionTab.INQUIRIES:
+    case QuestionTab.JOURNAL:
+      showListBody();
+      break;
     case QuestionTab.OPEN:
       break;
-    case QuestionTab.WAITING:
-      showListBody();
+  }
+}
+
+async function refreshReview(value: string): Promise<void> {
+  switch (screen.role) {
+    case ReviewRole.READER:
+      break;
+    case ReviewRole.REVIEWER:
+      await refreshFinds();
+      break;
+    case ReviewRole.UNKNOWN:
+      await loadReviewer(value);
   }
 }
 
 async function send(): Promise<void> {
-  const { files, isBusy, openId } = screen;
-  const message = elementOf('find-note', HTMLTextAreaElement).value.trim();
-  if (isBusy) {
-    return;
-  } else if (files.length === 0 && message.length === 0) {
-    showHint(questionsTexts.findMissing, true);
-    return;
-  }
-  screen.isBusy = true;
-  showHint(questionsTexts.sending, false);
-  const failure = await sendFind(openId, files, message);
-  screen.isBusy = false;
-  if (failure == null) {
-    pageAction('showToast')(questionsTexts.sent);
-    if (screen.openId === openId) {
-      footElement().replaceChildren();
-    }
+  const { openId } = screen;
+  if (await sendFindForm(openId, () => screen.openId === openId)) {
     await refreshFinds();
-  } else if (screen.openId === openId) {
-    showHint(failure, true);
-  } else {
-    pageAction('showToast')(failure);
   }
 }
 
-function showHint(text: string, isError: boolean): void {
-  const hint = footElement().querySelector('[data-element="find-hint"]');
-  if (hint != null) {
-    hint.textContent = text;
-    hint.classList.toggle('error', isError);
+function showAddressed(value: string): void {
+  if (inquiryFor(value) == null) {
+    showQuestion(value);
+  } else {
+    showInquiry(value);
   }
+}
+
+function showInquiry(id: string): void {
+  const inquiry = inquiryFor(id);
+  if (inquiry == null) {
+    return;
+  }
+  screen.openId = id;
+  screen.tab = QuestionTab.INQUIRIES;
+  showSheet(sheet, id);
+  headElement().innerHTML = backButtonHtml(questionsTexts.title);
+  tabsElement().replaceChildren();
+  bodyElement().innerHTML = inquiryHtml(inquiry, new Date());
+  footElement().replaceChildren();
 }
 
 function showList(): void {
+  const { kind, tab } = screen;
   screen.openId = '';
-  showSheet(sheet, screen.kind ?? '');
+  showSheet(sheet, questionsAddress(tab, kind));
   headElement().innerHTML = listTitleHtml();
   showTabs();
   showListBody();
-  footElement().replaceChildren();
+  showListFoot();
+}
+
+function showListFoot(): void {
+  footElement().innerHTML = canRequest() ? openRequestHtml() : '';
 }
 
 function showListBody(): void {
@@ -273,22 +336,28 @@ function showListBody(): void {
 
 function showQuestion(id: string): void {
   const question = questionFor(id);
-  if (question == null) {
+  if (question == null && id === REQUEST_VALUE && canRequest()) {
+    openRequest();
+    return;
+  } else if (question == null) {
     showList();
     return;
   }
   screen.openId = question.id;
   showSheet(sheet, question.id);
-  headElement().innerHTML = backButtonHtml(questionsTexts.title);
+  headElement().innerHTML = backButtonHtml(
+    screen.isFromRequest ? requestTexts.title : questionsTexts.title,
+  );
   tabsElement().replaceChildren();
   bodyElement().innerHTML = questionHtml(question);
   footElement().replaceChildren();
+  showAttempts(question);
   showPrivateParts(question);
 }
 
 function showPrivateParts(question: Question): void {
-  const { failure, finds } = screen;
-  if (!isReviewer() || !canReachQuestion(question)) {
+  const { failure, finds, role } = screen;
+  if (!isReviewerRole(role) || !canEditPeople(questionPeople(question))) {
     footElement().replaceChildren();
     return;
   }
@@ -299,20 +368,16 @@ function showPrivateParts(question: Question): void {
   footElement().innerHTML = questionActionsHtml(waiting);
 }
 
-function canReachQuestion({ hypotheses, personId }: Question): boolean {
-  return canEditPeople(
-    personId == null ? hypotheses.flatMap(({ personIds = [] }) => personIds) : [personId],
-  );
-}
-
 function showTabs(): void {
-  const { tab } = screen;
-  const tabs = isReviewer()
-    ? questionTabsHtml(tab, {
-        [QuestionTab.OPEN]: questions().length,
-        [QuestionTab.WAITING]: waitingQuestions(screen.finds).length,
-      })
-    : '';
+  const { finds, tab } = screen;
+  const inquiryCount = pendingCount(loadedJournal()) + waitingQuestions(finds).length;
+  const tabs = isGuest()
+    ? ''
+    : questionTabsHtml(tab, {
+        [QuestionTab.INQUIRIES]: inquiryCount === 0 ? '' : String(inquiryCount),
+        [QuestionTab.JOURNAL]: '',
+        [QuestionTab.OPEN]: String(questions().length),
+      });
   tabsElement().innerHTML = `${tabs}${kindsHtml() ?? ''}`;
   const select = tabsElement().querySelector('select');
   if (select != null) {
@@ -326,9 +391,8 @@ function tabsElement(): HTMLElement {
 
 type QuestionsScreen = {
   failure: string | null;
-  files: ReadonlyArray<File>;
   finds: ReadonlyArray<Find>;
-  isBusy: boolean;
+  isFromRequest: boolean;
   kind: QuestionSection | null;
   openId: string;
   role: ReviewRole;

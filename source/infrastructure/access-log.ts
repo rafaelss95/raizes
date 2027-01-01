@@ -7,6 +7,7 @@ import { KeyPrefix } from '#source/infrastructure/wire-format';
 
 export enum AccessAction {
   ADDED = 'added',
+  BRANCHES = 'branches',
   LINKED = 'linked',
   PERMISSIONS = 'permissions',
   PROFILE = 'profile',

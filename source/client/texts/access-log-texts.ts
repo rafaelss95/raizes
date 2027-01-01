@@ -12,14 +12,16 @@ export const accessLogTexts = {
 };
 export function accessChangeText(
   { action, after, before, value }: AccessChange,
-  personName: string | null,
+  linkedName: string | null,
 ): string {
   const profile = profileText(value);
   switch (action) {
     case AccessAction.ADDED:
       return `Entrou na lista como ${profile}`;
+    case AccessAction.BRANCHES:
+      return branchesText(linkedName);
     case AccessAction.LINKED:
-      return personName == null ? 'Ficou sem pessoa na árvore' : `Ligado a ${personName}`;
+      return linkedName == null ? 'Ficou sem pessoa na árvore' : `Ligado a ${linkedName}`;
     case AccessAction.PERMISSIONS:
       return before == null || after == null ? '' : permissionChanges(before, after).join('. ');
     case AccessAction.PROFILE:
@@ -31,6 +33,12 @@ export function accessChangeText(
 
 export function changedProfileText(name: string): string {
   return `Perfil ${profileText(name)}`;
+}
+
+function branchesText(names: string | null): string {
+  return names == null
+    ? 'Voltou a administrar os ramos da própria pessoa'
+    : `Ramos que administra: ${names}`;
 }
 
 function permissionChanges(before: Permissions, after: Permissions): ReadonlyArray<string> {

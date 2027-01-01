@@ -19,6 +19,16 @@ export enum Evidence {
   PAPERS = 'papers',
 }
 
+export enum InquiryStepKind {
+  ANSWERED = 'answered',
+  FOUND = 'found',
+  NOT_FOUND = 'not-found',
+  RECEIVED = 'received',
+  REFUSED = 'refused',
+  RETURNED = 'returned',
+  SENT = 'sent',
+}
+
 export enum LifeFact {
   BAPTISM = 'baptism',
   BIRTH = 'birth',
@@ -57,6 +67,14 @@ export enum RelationshipKind {
   SPOUSE = 'spouse',
 }
 
+export enum SearchOutcome {
+  ASKED = 'asked',
+  CLUE = 'clue',
+  DISCARDED = 'discarded',
+  EMPTY = 'empty',
+  FOUND = 'found',
+}
+
 export enum Sex {
   FEMALE = 'female',
   MALE = 'male',
@@ -79,6 +97,7 @@ export type Branch = {
   basePeople: ReadonlyArray<string>;
   explanation: string;
   id: string;
+  isSearchPriority?: boolean;
   name: string;
   side: FamilySide;
 };
@@ -123,6 +142,7 @@ export type Family = {
   discoveries?: ReadonlyArray<Discovery>;
   documents: ReadonlyArray<FamilyDocument>;
   hypotheses: ReadonlyArray<Hypothesis>;
+  inquiries?: ReadonlyArray<Inquiry>;
   isGuest?: boolean;
   mapAreas: Readonly<Record<string, ReadonlyArray<string>>>;
   mapReferences: ReadonlyArray<MapReference>;
@@ -131,6 +151,7 @@ export type Family = {
   places: Readonly<Record<string, Place>>;
   recordRemarks?: ReadonlyArray<RecordRemark>;
   reviewerName: string;
+  searches?: ReadonlyArray<Search>;
   sourceGroups: ReadonlyArray<SourceGroup>;
   sourceLinks: ReadonlyArray<SourceLink>;
   sourcePages?: ReadonlyArray<SourcePage>;
@@ -186,6 +207,21 @@ export type Hypothesis = {
   personIds?: ReadonlyArray<string>;
   title: string;
 };
+
+export type Inquiry = {
+  contacts?: ReadonlyArray<InquiryContact>;
+  cost?: string;
+  id: string;
+  institution: string;
+  nextStep: string;
+  personIds: ReadonlyArray<string>;
+  steps: ReadonlyArray<InquiryStep>;
+  topic: string;
+};
+
+type InquiryContact = { email: string; name?: string };
+
+export type InquiryStep = { date: string; kind: InquiryStepKind; text?: string };
 
 type MapReference = { name: string; position: readonly [number, number]; scale: number };
 
@@ -300,6 +336,18 @@ type RelationshipDetails = {
 type RelationshipInTree = PartnerInTree & RelationshipDetails;
 
 export type RelationshipOutsideTree = PartnerOutsideTree & RelationshipDetails;
+
+export type Search = {
+  address?: string;
+  createdAt: string;
+  names?: ReadonlyArray<string>;
+  outcome: SearchOutcome;
+  personIds: ReadonlyArray<string>;
+  place?: string;
+  text: string;
+  title?: string;
+  years?: string;
+};
 
 type SourceGroup = { items: ReadonlyArray<SourceItem>; title: string };
 
