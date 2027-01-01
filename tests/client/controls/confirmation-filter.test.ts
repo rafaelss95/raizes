@@ -3,12 +3,14 @@ import { viewState } from '#source/client/app/view-state';
 import {
   chosenConfirmations,
   confirmationsIn,
+  confirmationsWith,
   hasConfirmationFilter,
   isInConfirmation,
+  isOpeningConfirmation,
   openingConfirmations,
 } from '#source/client/controls/confirmation-filter';
 import { setFamily } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
+import { Evidence, Proof } from '#source/client/family/family-types';
 import { LinkLevel } from '#source/client/family/link-level';
 import { firmestFirst } from '#source/client/family/path-level';
 import { familyWithPerson } from '#tests/support/scene-family';
@@ -33,7 +35,33 @@ test('goes back to every level when the last one is taken out', () => {
   expect(chosenConfirmations([])).toStrictEqual(firmestFirst);
 });
 
-test('opens without the probable, and keeps the living that a guest sees without a level', () => {
+test('opens only with the confirmed', () => {
+  expect(openingConfirmations).toStrictEqual([LinkLevel.DOCUMENT, LinkLevel.FAMILY]);
+  expect(isOpeningConfirmation(openingConfirmations)).toBe(true);
+  expect(isOpeningConfirmation([LinkLevel.DOCUMENT, LinkLevel.PROBABLE])).toBe(false);
+  expect(isOpeningConfirmation(firmestFirst)).toBe(false);
+});
+
+test.each([
+  [Evidence.BOOK, firmestFirst],
+  [Evidence.COPY, [LinkLevel.DOCUMENT, LinkLevel.FAMILY, LinkLevel.VERY_PROBABLE]],
+])('turns on the levels up to who has only a %s', (parentageEvidence, levels) => {
+  setFamily(familyWithPerson('father', { parentageEvidence, parentageProof: Proof.PROBABLE }));
+  viewState.confirmations = openingConfirmations;
+  expect(confirmationsWith('grandfather')).toStrictEqual(levels);
+});
+
+test('keeps what was chosen, and turns on everything for who has no level', () => {
+  viewState.confirmations = [LinkLevel.PROBABLE];
+  expect(confirmationsWith('father')).toStrictEqual([
+    LinkLevel.DOCUMENT,
+    LinkLevel.FAMILY,
+    LinkLevel.PROBABLE,
+  ]);
+  expect(confirmationsWith('stranger')).toStrictEqual(firmestFirst);
+});
+
+test('keeps in the opening the living that a guest sees without a level', () => {
   viewState.confirmations = openingConfirmations;
   expect(isInConfirmation('father')).toBe(true);
   expect(isInConfirmation('grandfather')).toBe(false);

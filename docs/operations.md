@@ -688,7 +688,7 @@ Every filter is a list of several options. All of them are chosen at first, and 
 
 `source/client/controls/filter-panel.ts` draws the filters of a window: two fit side by side, and with more, a phone keeps them behind one button. A list stays of single choice only when the options exclude each other, such as the reach of the tree and the tabs of a window.
 
-The filter `?confirmation` takes one or more of the same levels, as in `?confirmation=document,family`.
+The filter `?confirmation` takes one or more of the same levels, as in `?confirmation=document,very-probable`. Without it, the tree opens only with who is confirmed, by a document or by the family, and the button of the filters counts one. Opening someone who is hidden, by a link, the search, or the bell, turns on the levels up to the one of that person, and the notice offers the way back.
 
 `source/client/family/person-traits.ts` reads the other filters from the data, with no list written by hand. The tree and the list of people share them:
 

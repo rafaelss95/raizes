@@ -68,6 +68,7 @@ export const SAMPLE_MARKUP = `
     <div data-element="confirmation-list" hidden>
       <div class="multiselect-option" data-option="document"></div>
       <div class="multiselect-option" data-option="family"></div>
+      <div class="multiselect-option" data-element="confirmation-very-probable" data-option="very-probable"></div>
       <div class="multiselect-option" data-element="confirmation-probable" data-option="probable"></div>
     </div>
   </div>
