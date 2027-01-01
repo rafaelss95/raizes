@@ -4,7 +4,7 @@ import { family } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { firstCitation } from '#source/client/family/known-year';
 import { lifeEvents, momentOf } from '#source/client/family/life-events';
-import { isNewPerson } from '#source/client/family/new-people';
+import { newPeople } from '#source/client/family/new-items';
 
 const YEARS_PER_CENTURY = 100;
 const SPACES_PATTERN = /\s+/u;
@@ -109,7 +109,7 @@ function knownTraits(): TraitValues {
 
 function newsOf(id: string): ReadonlyArray<NewsState> {
   const isListed = traitValues(TraitKind.LIVES, id).length > 0;
-  const state = isNewPerson(id) ? NewsState.NEW : NewsState.SEEN;
+  const state = newPeople.has(id) ? NewsState.NEW : NewsState.SEEN;
   return isListed ? [state] : [];
 }
 

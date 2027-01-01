@@ -16,19 +16,21 @@ export function reservedIdsOf({ documents, people }: Family): ReadonlySet<string
 
 export function memberFamily(family: Family): Family {
   const reservedIds = reservedIdsOf(family);
-  const { documents, people, sourceLinks } = family;
+  const { documents, indexRecords, people } = family;
   const addresses = new Set(
-    documents.flatMap(({ address, id }) => (reservedIds.has(id) ? [address] : [])),
+    documents.flatMap(({ address, id, sheetAddresses = [] }) =>
+      reservedIds.has(id) ? [address, ...sheetAddresses] : [],
+    ),
   );
   return {
     ...family,
     documents: documents.map((document) =>
       reservedIds.has(document.id) ? lockedDocument(document) : document,
     ),
+    indexRecords: indexRecords.filter(({ address }) => !addresses.has(address)),
     inquiries: [],
     people: people.map((person) => withoutLinks(person, addresses)),
     searches: [],
-    sourceLinks: sourceLinks.filter(({ address }) => !addresses.has(address)),
     updates: [],
   };
 }

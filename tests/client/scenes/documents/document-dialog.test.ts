@@ -103,6 +103,7 @@ afterEach(async () => {
 test('reads the document to the end and reads it again', async () => {
   await openPage();
   expect(pageElement('document-title').textContent).toBe('Sample book');
+  expect(pageElement('document-clue').hidden).toBe(true);
   expect(pageElement('document-skip').textContent).toBe(documentTexts.skip);
   expect(pictureState()).toBe(PictureState.READY);
   await passTime(4000);
@@ -205,7 +206,7 @@ test('tells when a picture does not open and tries again', async () => {
   await openPage();
   expect(pageElement('document-status').textContent).toBe(documentTexts.failure);
   expect(pictureState()).toBe(PictureState.BROKEN);
-  expect(pageElement('document-title').textContent).toContain(documentTexts.clue);
+  expect(pageElement('document-clue').hidden).toBe(false);
   pageElement('document-skip').fire('click');
   expect(pageElement('document-status').textContent).toBe(documentTexts.opening);
   expect(pictureState()).toBe(PictureState.WAITING);
@@ -379,14 +380,6 @@ test('changes the sheet at once for whoever asks for less motion', async () => {
   pageElement('document-next-sheet').fire('click');
   await expect(slideEdges(3)).resolves.toStrictEqual([]);
   expect(lastDrawing('drawImage')?.[SHEET_PLACE_INDEX]).toBe(SECOND_SHEET_START);
-});
-
-test('hides the buttons that turn a single sheet', async () => {
-  const sheets = namedDocument.sheets.slice(0, 1);
-  setFamily({ ...sceneFamily, documents: [{ ...namedDocument, passages: [], sheets }] });
-  await openPage();
-  await passTime(1000);
-  expect(pageElement('document-sheets').hidden).toBe(true);
 });
 
 test('ignores a document that does not exist', async () => {

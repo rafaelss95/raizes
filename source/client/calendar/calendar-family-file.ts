@@ -6,6 +6,7 @@ export function calendarFamilyFile(family: Family): string {
     discoveries: [],
     documents: [],
     hypotheses: [],
+    indexRecords: [],
     mapAreas: {},
     people: family.people.map((person) => ({
       ...person,
@@ -16,8 +17,6 @@ export function calendarFamilyFile(family: Family): string {
       sources: [],
     })),
     recordRemarks: [],
-    sourceGroups: [],
-    sourceLinks: [],
     updates: [],
   } satisfies Family);
 }

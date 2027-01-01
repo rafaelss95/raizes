@@ -21,7 +21,6 @@ export const pageCopy = {
   appearance: 'Aparência',
   approve: 'Aprovar como está',
   archive: 'Acervo',
-  archiveFilter: 'Com imagem',
   archiveSearch: 'Buscar no acervo',
   attach: 'Anexar arquivo',
   attachHint: ({ maximumFileCount, maximumMegabyteCount }: PageValues): string =>
@@ -44,6 +43,9 @@ export const pageCopy = {
   check: '✓',
   clearSearch: 'Limpar',
   close: 'Fechar',
+  clue: 'Pista',
+  clueExplanation: 'O nome combina com alguém da família, mas falta provar que é a mesma pessoa.',
+  clueHelp: 'Ajuda: Pista',
   compareTwo: compareTexts.compare,
   compareWithOther: compareTexts.compareWithOther,
   confirmation: confidenceTexts.filter,

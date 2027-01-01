@@ -4,6 +4,12 @@ import { VoiceState } from '#source/client/scenes/documents/reading-voice';
 import { capitalized } from '#source/client/texts/joined-text';
 import { kinshipInSentence } from '#source/client/texts/kinship-words';
 
+export enum OwnerRelation {
+  CITED = 'cited',
+  FATHER = 'father',
+  MOTHER = 'mother',
+}
+
 const SIGNATURE_PATTERN = /^(?:O )?Vigario/u;
 export const documentTexts = {
   clue: 'Pista',
@@ -63,8 +69,13 @@ const textTabNames = {
   [TextPart.TODAY]: 'Português de hoje',
   [TextPart.TRANSCRIPTION]: 'Português da época',
 } satisfies Record<TextPart, string>;
-export const possessiveWords = { feminine: 'Sua', masculine: 'Seu', unknownSex: 'Seu(sua)' };
-export const possessivePlurals = { feminine: 'Suas', masculine: 'Seus' };
+const relationTexts = {
+  [OwnerRelation.CITED]: 'Cita',
+  [OwnerRelation.FATHER]: 'Pai:',
+  [OwnerRelation.MOTHER]: 'Mãe:',
+} satisfies Record<OwnerRelation, string>;
+export const possessiveWords = { feminine: 'sua', masculine: 'seu', unknownSex: 'seu(sua)' };
+export const possessivePlurals = { feminine: 'suas', masculine: 'seus' };
 
 export function correctText(part: TextPart, isDirect: boolean): string {
   return `${isDirect ? 'Corrigir' : 'Sugerir correção para'} ${partNames[part]}`;
@@ -82,21 +93,29 @@ export function reservedDocumentText(year: string): string {
   return `Documento reservado, de ${year}`;
 }
 
-export function reservedTitleText(title: string): string {
-  return `${title}, ${documentTexts.reserved.toLowerCase()}`;
-}
-
 export function originalBookText(year: string): string {
   return `Ver o livro original, de ${year}`;
 }
 
-export function ownerText({ kinship, ownerName, possessive }: DocumentOwner): string {
-  const text = kinshipInSentence(kinship);
-  return ownerName == null ? `${possessive} ${text}` : `${capitalized(text)} de ${ownerName}`;
+export function ownerText(owner: DocumentOwner): string {
+  return capitalized(ownerInSentence(owner));
 }
 
-export function parentsText(ownerName: string | null): string {
-  return ownerName == null ? 'Seus pais' : `Pais de ${ownerName}`;
+export function ownerInSentence({ kinship, ownerName, possessive }: DocumentOwner): string {
+  const text = kinshipInSentence(kinship);
+  return ownerName == null ? `${possessive} ${text}` : `${text} de ${ownerName}`;
+}
+
+export function parentsInSentence(ownerName: string | null): string {
+  return ownerName == null ? `${possessivePlurals.masculine} pais` : `pais de ${ownerName}`;
+}
+
+export function relativeText(
+  relation: OwnerRelation,
+  name: string,
+  kinship: string | null,
+): string {
+  return [`${relationTexts[relation]} ${name}`, kinship ?? []].flat().join(', ');
 }
 
 export function severalKinship(kinship: Kinship): Kinship {

@@ -12,7 +12,7 @@ export const marriageListTexts = {
   probable: 'provável',
   union: 'União',
   unknownChildren: 'nenhum conhecido',
-  unknownDate: 'Data não informada',
+  unknownDate: 'Data não identificada',
   unknownEnd: 'Não se sabe.',
 } as const;
 

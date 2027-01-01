@@ -120,7 +120,7 @@
         </svg>
       </button>
     </div>
-    <div class="archive-tools" data-element="archive-tools">
+    <div class="people-tools" data-element="archive-tools">
       <input
         aria-labelledby="archive-search-label"
         autocomplete="off"
@@ -129,17 +129,17 @@
         data-page-placeholder="{page.archiveSearch}"
         type="search"
       />
-      <button
-        aria-pressed="false"
-        class="filter-chip"
-        data-element="archive-picture-filter"
-        type="button"
-      >
-        {page.archiveFilter}
-      </button>
-      <p aria-live="polite" data-element="archive-count"></p>
-      <button class="button" data-element="archive-compare" type="button">{page.compareTwo}</button>
       <span hidden id="archive-search-label">{page.archiveSearch}</span>
+      <div class="filter-panel" data-element="archive-filters"></div>
+      <div class="people-count">
+        <p aria-live="polite" class="people-total" data-element="archive-count"></p>
+        <button class="people-clear" data-element="archive-clear" hidden type="button">
+          {page.mapClear}
+        </button>
+        <button class="button" data-element="archive-compare" type="button">
+          {page.compareTwo}
+        </button>
+      </div>
     </div>
     <div class="archive-body dialog-body" data-element="archive-body"></div>
   </div>

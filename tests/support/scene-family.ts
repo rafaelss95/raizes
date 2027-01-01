@@ -1,4 +1,9 @@
-import type { Family, FamilyDocument, Person } from '#source/client/family/family-types';
+import type {
+  Family,
+  FamilyDocument,
+  Person,
+  IndexRecord,
+} from '#source/client/family/family-types';
 import { OriginKind } from '#source/client/family/family-types';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -7,6 +12,16 @@ const origins: Readonly<Record<string, Person['origin']>> = {
   father: { kind: OriginKind.BIRTHPLACE, placeId: 'valley', year: '1970' },
   grandfather: { placeId: 'island' },
   grandmother: { placeId: 'valley' },
+};
+export const sampleIndexRecord: IndexRecord = {
+  address: 'https://example.test/?a=1&b=2',
+  id: 'record',
+  kind: 'Index',
+  location: 'Old shelf',
+  ownerIds: ['grandfather'],
+  people: ['grandfather'],
+  title: 'A <b> title',
+  year: '1930',
 };
 export const sampleDocument: FamilyDocument = {
   address: 'https://www.familysearch.org/sample',

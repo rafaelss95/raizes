@@ -128,6 +128,29 @@
     <div class="document-text" data-element="document-text">
       <h2 class="document-title" data-element="document-title" id="document-title"></h2>
       <p class="document-people" data-element="document-people"></p>
+      <div class="clue-help" data-element="document-clue" hidden>
+        <span class="badge warning">{page.clue}</span>
+        <button
+          aria-describedby="tooltip-clue"
+          aria-expanded="false"
+          class="help-button"
+          data-label="{page.clueHelp}"
+          data-page-aria-label="{page.clueHelp}"
+          data-tooltip="clue"
+          type="button"
+        >
+          {page.questionMark}
+        </button>
+        <div
+          class="rich-tooltip"
+          data-element="tooltip-clue"
+          hidden
+          id="tooltip-clue"
+          role="tooltip"
+        >
+          {page.clueExplanation}
+        </div>
+      </div>
       <p class="locked-note" data-element="locked-note"></p>
       <div class="compare-opener">
         <button class="scene-button" data-element="document-compare" type="button">

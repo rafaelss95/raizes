@@ -134,14 +134,16 @@ function lineWithout(line: DocumentLine, goneIds: ReadonlySet<string>): Document
 }
 
 function listsWithout(before: Family, after: Family): Partial<Family> {
-  const { discoveries, meetings, recordRemarks, sourceLinks, updates } = before;
+  const { discoveries, indexRecords, meetings, recordRemarks, updates } = before;
   const isGone = goneCheck(subjectIds(before), subjectIds(after));
   const isClosed = goneCheck(addressesOf(before), addressesOf(after));
   const isShown = ({ documentIds, personIds }: Discovery): boolean =>
     ![documentIds, personIds].flat().some((id) => isGone(id));
   return {
+    indexRecords: indexRecords.filter(
+      ({ address, ownerIds }) => !isClosed(address) && !ownerIds.some((id) => isGone(id)),
+    ),
     meetings: meetings.filter(({ father, mother }) => !isGone(father) && !isGone(mother)),
-    sourceLinks: sourceLinks.filter(({ address }) => !isClosed(address)),
     ...(discoveries != null && { discoveries: discoveries.filter((each) => isShown(each)) }),
     ...(recordRemarks != null && {
       recordRemarks: recordRemarks.filter(({ subjectId }) => !isGone(subjectId)),

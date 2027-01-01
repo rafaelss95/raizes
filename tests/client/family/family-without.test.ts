@@ -8,6 +8,7 @@ import {
 } from '#source/client/family/family-types';
 import { familyWithout, withoutSiblings } from '#source/client/family/family-without';
 import { sampleRecord } from '#tests/support/sample-document';
+import { sampleIndexRecord } from '#tests/support/scene-family';
 import { familyOfLines, marriedTo } from '#tests/support/unlinked-family';
 
 const gone = new Set(['elder']);
@@ -69,14 +70,13 @@ const family = {
     { ...hypothesis, id: 'both', personIds: ['elder', 'father'] },
     { ...hypothesis, id: 'open' },
   ],
+  indexRecords: [
+    { ...sampleIndexRecord, address: 'https://example.com/own', id: 'own', ownerIds: [] },
+    { ...sampleIndexRecord, id: 'elder', ownerIds: ['elder'] },
+    { ...sampleIndexRecord, id: 'shared', ownerIds: ['father'] },
+  ],
   meetings: [{ father: 'elder', mother: 'mother', placeId: 'place' }],
   recordRemarks: [{ record: RecordName.OLDEST_DOCUMENT, subjectId: 'own' }],
-  sourceLinks: ['own', 'shared'].map((id) => ({
-    address: `https://example.com/${id}`,
-    id,
-    site: '',
-    title: id,
-  })),
   updates: ['elder', 'father'].map((id) => ({
     createdAt: '',
     id,
@@ -96,7 +96,7 @@ test('leaves no trace of who is out in any list of the site', () => {
   expect(idsOf(after.discoveries)).toStrictEqual(['about-father']);
   expect(idsOf(after.documents)).toStrictEqual(['shared']);
   expect(idsOf(after.hypotheses)).toStrictEqual(['both', 'open']);
-  expect(idsOf(after.sourceLinks)).toStrictEqual(['shared']);
+  expect(idsOf(after.indexRecords)).toStrictEqual(['shared']);
   expect(idsOf(after.updates)).toStrictEqual(['father']);
   expect(after.meetings).toStrictEqual([]);
   expect(after.recordRemarks).toStrictEqual([]);

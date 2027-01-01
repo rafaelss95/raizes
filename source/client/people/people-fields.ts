@@ -8,7 +8,7 @@ import { traitLook } from '#source/client/controls/trait-options';
 import { family, isGuest } from '#source/client/family/family-store';
 import { groupedBy } from '#source/client/family/grouped';
 import { compareKinGroups, kinGroupOf, kinGroupValue } from '#source/client/family/kin-groups';
-import { refreshNewPeople } from '#source/client/family/new-people';
+import { newPeople } from '#source/client/family/new-items';
 import { firmestFirst } from '#source/client/family/path-level';
 import { TraitKind } from '#source/client/family/person-traits';
 import {
@@ -30,14 +30,14 @@ export function peopleFields(
   const fieldOf = (key: keyof PeopleFilter, look: FieldLook): FilterField => ({
     ...look,
     choose: (choices): void => {
-      refreshNewPeople();
+      newPeople.refresh();
       change({ [key]: choices });
     },
     chosen: () => current()[key],
     name: `people-${key}`,
   });
   if (current().news == null) {
-    refreshNewPeople();
+    newPeople.refresh();
   }
   const news = traitLook(TraitKind.NEWS);
   const branches = family().branches.map(({ id, name }) => ({ text: name, value: id }));

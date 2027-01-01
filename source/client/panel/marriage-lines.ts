@@ -46,7 +46,7 @@ function dateFact({ label, places, text }: Marriage): Fact {
   return factOf(label, {
     placesHtml: placesHtml(places, panelCopy.marriage),
     source: null,
-    text: written.length === 0 ? marriageListTexts.unknownDate : written,
+    text: written.length + names.length === 0 ? panelCopy.unknownDate : written,
   });
 }
 

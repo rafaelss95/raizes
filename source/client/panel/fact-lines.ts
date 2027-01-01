@@ -96,7 +96,7 @@ function deathFacts(person: Person): ReadonlyArray<Fact> {
     ];
   }
   return isDeceased === true
-    ? [{ label, originsHtml: '', valueHtml: `${unknownDate}${places}` }]
+    ? [{ label, originsHtml: '', valueHtml: places.length === 0 ? unknownDate : places }]
     : [];
 }
 

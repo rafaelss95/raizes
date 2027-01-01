@@ -141,6 +141,7 @@ export type Family = {
   discoveries?: ReadonlyArray<Discovery>;
   documents: ReadonlyArray<FamilyDocument>;
   hypotheses: ReadonlyArray<Hypothesis>;
+  indexRecords: ReadonlyArray<IndexRecord>;
   inquiries?: ReadonlyArray<Inquiry>;
   isGuest?: boolean;
   mapAreas: Readonly<Record<string, ReadonlyArray<string>>>;
@@ -151,8 +152,6 @@ export type Family = {
   recordRemarks?: ReadonlyArray<RecordRemark>;
   reviewerName: string;
   searches?: ReadonlyArray<Search>;
-  sourceGroups: ReadonlyArray<SourceGroup>;
-  sourceLinks: ReadonlyArray<SourceLink>;
   sourcePages?: ReadonlyArray<SourcePage>;
   startPersonId: string;
   surnames: ReadonlyArray<string>;
@@ -172,6 +171,7 @@ export type FamilyDocument = {
   passages: ReadonlyArray<DocumentPassage>;
   people: ReadonlyArray<string>;
   record?: DocumentRecord;
+  sheetAddresses?: ReadonlyArray<string>;
   sheets: ReadonlyArray<DocumentSheet>;
   summaryLinks?: ReadonlyArray<SummaryLink>;
   thumbnail: string;
@@ -205,6 +205,17 @@ export type Hypothesis = {
   isClue: boolean;
   personIds?: ReadonlyArray<string>;
   title: string;
+};
+
+export type IndexRecord = {
+  address: string;
+  id: string;
+  kind: string;
+  location: string;
+  ownerIds: ReadonlyArray<string>;
+  people: ReadonlyArray<string>;
+  title: string;
+  year: string;
 };
 
 export type Inquiry = {
@@ -347,12 +358,6 @@ export type Search = {
   title?: string;
   years?: string;
 };
-
-type SourceGroup = { items: ReadonlyArray<SourceItem>; title: string };
-
-export type SourceItem = { detail?: string; text: string };
-
-export type SourceLink = { address: string; id: string; site: string; title: string };
 
 export type SourcePage = { address: string; text: string };
 

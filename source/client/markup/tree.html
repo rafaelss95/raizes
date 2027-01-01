@@ -134,7 +134,7 @@
       role="dialog"
     >
       <div class="filters-head">
-        <b>{page.filters}</b
+        <b class="filters-title">{page.filters}</b
         ><button class="button filters-reset" data-element="filters-reset" type="button">
           {page.reset}</button
         ><button
@@ -183,14 +183,14 @@
             role="tooltip"
           >
             <p>{page.reachTooltip}</p>
-            <ul>
+            <ul class="tooltip-list">
               <li><b>{page.reachDirectTerm}</b> {page.reachDirectTooltip}</li>
               <li><b>{page.reachSiblingsTerm}</b> {page.reachSiblingsTooltip}</li>
               <li><b>{page.reachGreatUnclesTerm}</b> {page.reachGreatUnclesTooltip}</li>
               <li><b>{page.reachCompleteTerm}</b> {page.reachCompleteTooltip}</li>
             </ul>
           </div>
-          <select aria-labelledby="reach-label" data-element="reach-select">
+          <select aria-labelledby="reach-label" class="ui-select" data-element="reach-select">
             <option data-page-value="direct" selected>{page.reachDirect}</option>
             <option data-page-value="siblings">{page.reachSiblings}</option>
             <option data-page-value="greatUncles">{page.reachGreatUncles}</option>
@@ -220,7 +220,7 @@
             role="tooltip"
           >
             <p>{page.confirmationTooltip}</p>
-            <ul>
+            <ul class="tooltip-list">
               <li><b>{page.confirmationDocumentTerm}</b> {page.confirmationDocumentTooltip}</li>
               <li><b>{page.confirmationFamilyTerm}</b> {page.confirmationFamilyTooltip}</li>
               <li>
@@ -277,7 +277,7 @@
             role="tooltip"
           >
             <p>{page.branchesTooltip}</p>
-            <ul>
+            <ul class="tooltip-list">
               {family.branchTooltips}
             </ul>
             <p class="tooltip-note">{page.branchesSharedTooltip}</p>

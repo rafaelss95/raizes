@@ -10,6 +10,7 @@ import {
 import { guestFamily } from '#source/client/guest/guest-family';
 import { companionOf, formerSpouseOf, spouseOf } from '#tests/support/relationships';
 import { sampleFamily } from '#tests/support/sample-family';
+import { sampleIndexRecord } from '#tests/support/scene-family';
 
 const ALIVE_NAME = 'Eva do Bosque';
 const ANCIENT_GENERATION = 7;
@@ -142,7 +143,7 @@ test.each(documentCases)('shows $count documents $name', ({ count, document }) =
 
 test('hides the way to a closed document', () => {
   const closed = 'https://example.test/ark:/61903/3:1:AAA-1';
-  const { hypotheses, people, sourceLinks } = guestFamily({
+  const { hypotheses, indexRecords, people } = guestFamily({
     ...withPerson('grandfather', {
       links: [
         { address: `${closed}?cc=1`, title: 'Record' },
@@ -151,12 +152,12 @@ test('hides the way to a closed document', () => {
     }),
     documents: [sampleDocument({ address: closed, id: 'closed', ownerIds: ['aunt'] })],
     hypotheses: [{ ...clue, bodyHtml: `Gil. <a class="x" href="${closed}">Record</a>` }],
-    sourceLinks: [{ address: closed, id: 'record', site: 'Site', title: 'Record' }],
+    indexRecords: [{ ...sampleIndexRecord, address: closed }],
   });
   const grandfather = people.find(({ id }) => id === 'grandfather');
   expect(grandfather?.links.map(({ title }) => title)).toStrictEqual(['Page']);
   expect(hypotheses.map(({ bodyHtml }) => bodyHtml)).toStrictEqual(['Gil.']);
-  expect(sourceLinks).toStrictEqual([]);
+  expect(indexRecords).toStrictEqual([]);
 });
 
 test('hides where the dead lived and married while a partner is alive', () => {
@@ -293,16 +294,16 @@ test('leaves out the sources, the updates, and who reviews the tree', () => {
       { ...clue, bodyHtml: 'Gil had a brother', id: 'open' },
       { ...clue, bodyHtml: 'Beto remembers it', id: 'closed' },
     ],
-    sourceGroups: [{ items: [], title: 'Papers' }],
-    sourceLinks: [
-      { address: 'https://example.test', id: 'papers', site: 'Site', title: 'Papers of Beto' },
+    indexRecords: [
+      { ...sampleIndexRecord, id: 'told', title: 'Papers of Beto' },
+      { ...sampleIndexRecord, id: 'living', ownerIds: ['child'] },
+      sampleIndexRecord,
     ],
   });
   expect(family).toMatchObject({
+    indexRecords: [sampleIndexRecord],
     isGuest: true,
     reviewerName: '',
-    sourceGroups: [],
-    sourceLinks: [],
     updateText: '',
   });
   expect(family.hypotheses.map(({ id }) => id)).toStrictEqual(['open']);

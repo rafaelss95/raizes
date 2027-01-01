@@ -1,3 +1,26 @@
+export enum Certainty {
+  CLUE = 'clue',
+  SURE = 'sure',
+}
+
+export enum PaperGroup {
+  BAPTISMS = 'baptisms',
+  BIRTHS = 'births',
+  DEATHS = 'deaths',
+  INHERITANCES = 'inheritances',
+  LANDS = 'lands',
+  LAWSUITS = 'lawsuits',
+  LETTERS = 'letters',
+  LISTS = 'lists',
+  MARRIAGES = 'marriages',
+  OTHERS = 'others',
+}
+
+export enum PictureKind {
+  INDEXED = 'indexed',
+  PICTURED = 'pictured',
+}
+
 const PART_PATTERN =
   /, (?<part>(?:folha|imagem|página|parte) \S+(?:, (?:folha|imagem|página|parte) \S+)*)$/u;
 const kindTitles = new Map([
@@ -8,25 +31,68 @@ const kindTitles = new Map([
   ['Nascimento', 'Nascimentos'],
   ['Óbito', 'Óbitos'],
 ]);
+const groupOfKind = new Map([
+  ['Auto de criação da vila', PaperGroup.LAWSUITS],
+  ['Auto de eleição', PaperGroup.LAWSUITS],
+  ['Autos', PaperGroup.LAWSUITS],
+  ['Batismo', PaperGroup.BAPTISMS],
+  ['Carta de sesmaria', PaperGroup.LANDS],
+  ['Carta do governo', PaperGroup.LETTERS],
+  ['Casamento', PaperGroup.MARRIAGES],
+  ['Codicilo', PaperGroup.INHERITANCES],
+  ['Decisão judicial', PaperGroup.LAWSUITS],
+  ['Depoimento', PaperGroup.LAWSUITS],
+  ['Escritura', PaperGroup.LANDS],
+  ['Habilitação de genere', PaperGroup.LAWSUITS],
+  ['Inventário', PaperGroup.INHERITANCES],
+  ['Lista de eleitores', PaperGroup.LISTS],
+  ['Lista de fazendeiros', PaperGroup.LISTS],
+  ['Lista de passageiros', PaperGroup.LISTS],
+  ['Lista de proprietários', PaperGroup.LISTS],
+  ['Lista nominativa', PaperGroup.LISTS],
+  ['Nascimento', PaperGroup.BIRTHS],
+  ['Nota de falecimento', PaperGroup.DEATHS],
+  ['Petição', PaperGroup.LAWSUITS],
+  ['Proclamas', PaperGroup.MARRIAGES],
+  ['Registro de terras', PaperGroup.LANDS],
+  ['Testamento', PaperGroup.INHERITANCES],
+  ['Índice de processo', PaperGroup.LAWSUITS],
+  ['Óbito', PaperGroup.DEATHS],
+]);
+export const groupTexts = {
+  [PaperGroup.BAPTISMS]: 'Batismos',
+  [PaperGroup.BIRTHS]: 'Nascimentos',
+  [PaperGroup.DEATHS]: 'Óbitos',
+  [PaperGroup.INHERITANCES]: 'Inventários e testamentos',
+  [PaperGroup.LANDS]: 'Terras',
+  [PaperGroup.LAWSUITS]: 'Processos e petições',
+  [PaperGroup.LETTERS]: 'Cartas do governo',
+  [PaperGroup.LISTS]: 'Listas de moradores e outras',
+  [PaperGroup.MARRIAGES]: 'Casamentos',
+  [PaperGroup.OTHERS]: 'Outros documentos',
+} satisfies Record<PaperGroup, string>;
 export const archiveTexts = {
-  introduction: 'Toque em um documento para ver a página original e ler junto.',
-  links: 'Links',
+  certainties: { [Certainty.CLUE]: 'Pista', [Certainty.SURE]: 'Confirmado' },
+  certainty: 'Certeza',
+  group: 'Tipo',
   nothingFound: 'Nada encontrado no acervo. Tente outra palavra ou tire o filtro.',
   nothingYet: 'O acervo ainda está vazio.',
-  withoutPicture: 'Sem imagem',
+  person: 'Pessoa',
+  picture: 'Imagem',
+  pictures: { [PictureKind.INDEXED]: 'Sem imagem', [PictureKind.PICTURED]: 'Com imagem' },
+  recordNote: 'Sem imagem aqui. Abre no FamilySearch ↗',
 };
 
 export function documentCountText(count: number): string {
-  return `${String(count)} ${count === 1 ? 'imagem' : 'imagens'}`;
+  return `${String(count)}\u00A0${count === 1 ? 'imagem' : 'imagens'}`;
 }
 
 export function kindTitle(kind: string): string {
   return kindTitles.get(kind) ?? kind;
 }
 
-export function linkStem(title: string): string {
-  const [stem = title] = title.split(' · ');
-  return stem;
+export function paperGroupOf(kind: string): PaperGroup {
+  return groupOfKind.get(kind) ?? PaperGroup.OTHERS;
 }
 
 export function titleParts(title: string): TitleParts {
@@ -42,7 +108,7 @@ export function titleParts(title: string): TitleParts {
 }
 
 export function sourceCountText(count: number): string {
-  return `${String(count)} ${count === 1 ? 'item' : 'itens'}`;
+  return `${String(count)}\u00A0${count === 1 ? 'item' : 'itens'}`;
 }
 
 export type TitleParts = { part: string | null; stem: string };

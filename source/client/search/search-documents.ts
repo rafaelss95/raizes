@@ -6,11 +6,8 @@ import { closestElement } from '#source/client/controls/elements';
 import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { isLockedDocument } from '#source/client/family/document-access';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
-import {
-  clueBadgeHtml,
-  ownerAndYear,
-  thumbnailHtml,
-} from '#source/client/scenes/documents/document-cards';
+import { clueBadgeHtml, thumbnailHtml } from '#source/client/scenes/documents/document-cards';
+import { ownerAndYear } from '#source/client/scenes/documents/document-owner';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import { documentHit, FoundPart } from '#source/client/search/document-hit';
 import { excerptHtml, markedHtml } from '#source/client/search/excerpt';

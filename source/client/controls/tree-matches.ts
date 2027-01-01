@@ -5,7 +5,7 @@ import {
   isInConfirmation,
 } from '#source/client/controls/confirmation-filter';
 import { family } from '#source/client/family/family-store';
-import { shownNewPeople } from '#source/client/family/new-people';
+import { newPeople } from '#source/client/family/new-items';
 import { hasTraits, TraitKind } from '#source/client/family/person-traits';
 import {
   childIds,
@@ -32,7 +32,7 @@ export function isTreeFiltered(): boolean {
 
 export function treeFilterKey(): string {
   const { confirmations, rootId, traits } = viewState;
-  const news = traits[TraitKind.NEWS] == null ? [] : [...shownNewPeople()];
+  const news = traits[TraitKind.NEWS] == null ? [] : newPeople.shown();
   return JSON.stringify([rootId, confirmations, traits, news]);
 }
 

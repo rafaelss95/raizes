@@ -138,7 +138,7 @@ export function selectHtml({ attributes = '', chosen, label, name, options }: Se
     ([value, text]) =>
       `<option value="${escapedHtml(value)}"${value === chosen ? ' selected' : ''}>${escapedHtml(text)}</option>`,
   );
-  return `<div class="suggestion-field" ${attributes}><span id="${name}-label">${label}</span><select aria-labelledby="${name}-label" data-element="${name}">${rows.join('')}</select></div>`;
+  return `<div class="suggestion-field" ${attributes}><span id="${name}-label">${label}</span><select class="ui-select" aria-labelledby="${name}-label" data-element="${name}">${rows.join('')}</select></div>`;
 }
 
 export function sexFieldHtml(chosen: Sex | null, attributes = ''): string {

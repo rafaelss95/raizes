@@ -21,6 +21,7 @@ import {
   openFiliations,
   openGodparents,
   openPages,
+  openRecords,
 } from '#source/client/guest/open-sources';
 import {
   EARLIEST_PRIVATE_GENERATION,
@@ -71,6 +72,9 @@ export function guestFamily(family: Family): Family {
     description: family.description,
     documents,
     hypotheses: openHypotheses(family.hypotheses, closedAddresses, isPrivate),
+    indexRecords: openRecords(family.indexRecords, living.livingIds, isOpenAddress).filter(
+      ({ title }) => !isPrivate(title),
+    ),
     isGuest: true,
     mapAreas: family.mapAreas,
     mapReferences: family.mapReferences,
@@ -78,10 +82,6 @@ export function guestFamily(family: Family): Family {
     people,
     places: usedPlaces(family.places, shownPlaceIds(family, people, meetings)),
     reviewerName: '',
-    sourceGroups: [],
-    sourceLinks: family.sourceLinks.filter(
-      ({ address, title }) => !closedAddresses.has(pageOf(address)) && !isPrivate(title),
-    ),
     sourcePages: openPages(family, people, isOpenAddress),
     startPersonId: family.startPersonId,
     surnames: family.surnames,
@@ -110,7 +110,9 @@ function closedAddressesOf(
 ): ReadonlySet<string> {
   const openIds = new Set(open.map(({ id }) => id));
   return new Set(
-    documents.flatMap(({ address, id }) => (openIds.has(id) ? [] : [pageOf(address)])),
+    documents.flatMap(({ address, id, sheetAddresses = [] }) =>
+      openIds.has(id) ? [] : [address, ...sheetAddresses].map((each) => pageOf(each)),
+    ),
   );
 }
 

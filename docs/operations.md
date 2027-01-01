@@ -400,12 +400,12 @@ The views that draw the tree with cards or lines share these parts. None of them
 - `source/client/family/union-kind.ts` picks the sign. Joined rings mean married, also after a death. Rings apart mean separated. A plain dash means that the file has no marriage, as for companions and for parents without a relationship. The legend explains each one.
 - A tap on a link, in the canopy or in the lines, opens `?kinship=` with its two people. `touched-link.ts` looks a few pixels around the finger, and a card or a button always wins. The window tells the relation, the way between them with the probable links dashed, and what proves it, from `pair-proof.ts`: how a parent is known, the marriage, and the documents that cite both or that both have as a source.
 - In that window, a couple of relatives gets a purple note from `kin-note.ts`, with the sentence on the license of the Church when a record of both tells of one.
-- The parents of someone are always drawn as a couple, also without a relationship in the file. When they stand apart, the sign stays at their height, on the line between them, or below each card when someone stands between them. It never goes next to the child.
+- The parents of someone are always drawn as a couple, also without a relationship in the file. The sign always stays between the two, at the height of the circles, side by side or apart. Only when someone stands between them does it go below each card. It never goes next to the child.
 - A couple with a common ancestor gets a double line in purple, because red reads as an error, and its sign takes the same color. `source/client/family/kin-couples.ts` computes it from the parents. A probable link on the way to the ancestor dashes the line. The tree draws it up to cousins of the third degree, and the panel tells any kinship, with a link to each common ancestor. A guest sees it only when both have died.
 - Children of one mother with the same whole date of birth are twins. `source/client/family/twins.ts` finds them, and nothing in the file says so. They stand together, their lines open from one point, and the card and the panel have the word, by sex and by how many they are. A twin without a birthplace takes the one of the other as certain, and the panel tells where it came from. A guest sees it only when both have died.
 - A flag on the card tells the state of birth in Brazil, or the country. `source/client/family/birth-origin.ts` reads it from the entries of `places` with the fact `birth`, or with a label that names an origin. Two births in different countries give no flag. A probable birth, or only a baptism, gives a dashed flag.
 - A small badge marks who entered the tree since the last visit of each person. The Worker keeps who someone already knows among the read marks of the bell, as `known-<person>`, so the badge is the same on every device. The first visit marks everyone as known and shows no badge. Opening the sheet of a person takes the badge away, and so does marking all the news as read.
-- A newcomer inside a closed limb puts a dot on the button that leads there by the shortest way, unless the filters hide that person. `known-people.ts` decides who is new, and `newcomers.ts` draws the badge. A guest has no read marks, so no badge.
+- A newcomer inside a closed limb puts a dot on the button that leads there by the shortest way, unless the filters hide that person. `known-items.ts` decides who is new, and `newcomers.ts` draws the badge. A guest has no read marks, so no badge.
 - A new country needs its name in `origin-texts.ts` and its drawing in `card-flag.ts`. A state without a drawing there keeps the flag of Brazil with its code. The legend shows one flag, on its example card.
 - `source/client/tree/camera.ts` moves the tree. The zoom stretches what is already drawn, and the tree is drawn sharp again once the fingers stop. `leaf-merging.ts` joins the leaves of a large tree in a few paths, and only the limbs on the screen grow when every limb opens.
 - The places in the tree are written in `rem`, and the camera divides its zoom by the size of the text of the page, so a larger text keeps every card in proportion and only starts the tree closer.
@@ -770,13 +770,22 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name.
 
-A window with something to say has a value, such as `compare`, `document`, `dossier`, `edit`, `export`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `report`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `archive`, `book`, `calendar`, `dates`, `failures`, `history`, `notifications`, `recollection`, `timeline`, `tour`, and `week-summary`.
+A window with something to say has a value, such as `archive`, `compare`, `document`, `dossier`, `edit`, `export`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `report`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `book`, `calendar`, `dates`, `failures`, `history`, `notifications`, `recollection`, `timeline`, `tour`, and `week-summary`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 
 The map writes what it shows under names of its own: `place` for one place, `route` for the path of one person, and `places` and `off-map` for its two lists. A place needs an entry in `places` of `data/family.json`, with its position, before the map can show it. A city that has none leaves its events off the map.
 
-The old name `mysteries` still opens `questions`, and `documents` and `sources` still open `archive`, which holds the pictures of documents, the references without a picture, and the links.
+The old name `mysteries` still opens `questions`, and `documents` and `sources` still open `archive`.
+
+Every document of the archive has one card of the same shape:
+
+- The pages of one document share a card, which tells how many there are, and the arrows of the reader go through all of them. `source/client/scenes/documents/document-sets.ts` finds them by the title, without a field for it.
+- A record known only from an index goes in `indexRecords` of `data/family.json`. Its card opens the site that has it.
+- `sheetAddresses` of a document gives the address of each page, when they differ. The link of the reader follows the page on the screen.
+- `source/client/scenes/documents/document-owner.ts` writes the line below the title. When the title is about someone else, the line names the relative and says what they are to that person.
+- `source/client/archive/archive-filter.ts` has the filters, and the value of `archive` in the address holds them. What was typed and the chosen people stay out of the address.
+- A document that arrived since the last visit is new until it opens. The Worker keeps it as `paper-<document>`, beside the people.
 
 The page takes an unknown name or value out of the address without a new entry in the history, and opens as if it was not there. A visit to a path that does not exist goes to the first page. A missing picture or API path still answers with an error.
 

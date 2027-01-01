@@ -16,6 +16,7 @@ import { discoveriesValue, isStoriesValue } from '#source/client/stories/stories
 const PAIR_LENGTH = 2;
 const ACCESS_SCREEN_PATTERN =
   /^(?:|log|new|profile-(?:administrator|family)|profiles|[\da-f]{12})$/u;
+const CHOICES_PATTERN = /^[\w,-]{0,400}$/u;
 const DISCOVERIES_KEY = 'discoveries';
 const OLD_PROGRESS_VALUE = 'proof';
 const OPTIONAL_DISTANCE_PATTERN = /^(?:|[1-9]\d?)$/u;
@@ -54,6 +55,7 @@ const names = new Map<string, WindowName>([
   ...Object.values(WindowName).map((name) => [name, name] as const),
 ]);
 const checks = new Map<WindowName, ValueCheck>([
+  [WindowName.ARCHIVE, (value): boolean => CHOICES_PATTERN.test(value)],
   [WindowName.ACCESS, (value): boolean => ACCESS_SCREEN_PATTERN.test(value)],
   [WindowName.BOOK, (value): boolean => value.length === 0 || pickedPartOf(value) != null],
   [WindowName.COMPARE, isDocumentPair],

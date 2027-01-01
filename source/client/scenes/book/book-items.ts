@@ -12,7 +12,7 @@ import { ancestorDepths } from '#source/client/family/relatives';
 import { bookPeople } from '#source/client/scenes/book/book-content';
 import { bookYears } from '#source/client/scenes/book/book-people';
 import { BookPart } from '#source/client/scenes/book/book-types';
-import { ownerAndYear } from '#source/client/scenes/documents/document-cards';
+import { ownerAndYear } from '#source/client/scenes/documents/document-owner';
 import { kindTitle } from '#source/client/texts/archive-texts';
 import { bookPickerTexts } from '#source/client/texts/book-picker-texts';
 import { viewCopy } from '#source/client/texts/view-texts';

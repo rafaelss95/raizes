@@ -2,12 +2,6 @@
   --second-views-row: 3.25rem;
 }
 
-:not([data-text-size='normal']):root .archive-tools .start-search {
-  @media (--phone) {
-    flex: 0 0 100%;
-  }
-}
-
 :not([data-text-size='normal']):root .controls {
   @media (--phone) {
     grid-template-columns: minmax(0, 1fr);

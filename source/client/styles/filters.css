@@ -188,7 +188,7 @@
   visibility: hidden;
 }
 
-.filters-head b {
+.filters-title {
   flex: 1;
 
   @media (--desktop) {
@@ -273,20 +273,20 @@
   width: 18.75rem;
 }
 
-.rich-tooltip p + ul {
-  padding-top: var(--space-6);
-}
-
-.rich-tooltip ul {
-  padding-left: var(--space-18);
-}
-
 .rich-tooltip[hidden] {
   display: none;
 }
 
 .tooltip-field {
   position: relative;
+}
+
+.tooltip-list {
+  padding-left: var(--space-18);
+}
+
+.tooltip-list:not(:first-child) {
+  padding-top: var(--space-6);
 }
 
 .with-filters .page-footer {

@@ -1,24 +1,3 @@
-.archive-tools .filter-chip {
-  background-color: var(--date-kind-background, transparent);
-  border: 0.0625rem solid var(--date-kind-border, var(--border));
-  border-radius: var(--radius-pill);
-  color: var(--date-kind-color, var(--text-soft));
-  cursor: pointer;
-  font-size: var(--font-size-14);
-  min-height: 2.5rem;
-  padding: 0 var(--space-8);
-}
-
-.archive-tools .filter-chip:active {
-  transform: scale(0.96);
-}
-
-.archive-tools .filter-chip[aria-pressed='true'] {
-  --date-kind-background: var(--subtle);
-  --date-kind-border: var(--accent);
-  --date-kind-color: var(--accent);
-}
-
 .birthday .monogram.couple {
   font-size: var(--font-size-11);
 }

@@ -10,16 +10,7 @@ import { sampleFamily } from '#tests/support/sample-family';
 
 const JSON_START = '<script>';
 const JSON_END = '</script>';
-const family: Family = {
-  ...sampleFamily,
-  description: 'The "Lago" & others',
-  sourceGroups: [
-    { items: [{ detail: '1901', text: 'Book' }, { text: 'Letter' }], title: 'Papers' },
-  ],
-  sourceLinks: [
-    { address: 'https://example.test/?a=1&b=2', id: 'link', site: 'Site', title: 'A <b> title' },
-  ],
-};
+const family: Family = { ...sampleFamily, description: 'The "Lago" & others' };
 
 function filled(template: string, markup: ReadonlyMap<string, string> = new Map()): string {
   return pageHtml(template, markup, family);

@@ -1,4 +1,5 @@
 .canopy.far:not(.lines) .union-sign:not(.mini) {
+  --kin-reach: -0.375rem;
   --sign-width: 1.5rem;
 }
 
@@ -52,11 +53,30 @@
   width: 100%;
 }
 
+.union-sign.in-frame:not([data-kin='none']) .union-sign-drawing {
+  background-color: var(--paper);
+  border-radius: var(--radius-pill);
+  position: relative;
+}
+
+.union-sign.in-frame:not([data-kin='none'])::before {
+  border-block: 0.11rem solid var(--kin-ink);
+  content: '';
+  height: 0.42rem;
+  inset: 50% var(--kin-reach, -0.75rem) auto;
+  position: absolute;
+  translate: 0 -50%;
+}
+
+.union-sign.in-frame[data-kin='probable']::before {
+  border-block-style: dashed;
+}
+
 .union-sign.mini {
   --sign-width: 0.875rem;
 }
 
-.union-sign::before {
+.union-sign::after {
   content: '';
   inset: -0.875rem -0.75rem;
   position: absolute;

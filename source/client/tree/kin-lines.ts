@@ -36,11 +36,12 @@ function spansOf(couple: Couple, layout: CanopyLayout): ReadonlyArray<Span> {
       y,
     }));
   }
-  const isUnderCards = areSideBySide(first, second) && !isLinesView();
-  const [afterFirst, beforeSecond] = [first, second].map((placed) => {
-    const edge = isLinesView() ? radiusOf(placed) : placed.width / 2;
-    return isUnderCards ? -edge : edge;
-  });
+  if (areSideBySide(first, second) && !isLinesView()) {
+    return [];
+  }
+  const [afterFirst, beforeSecond] = [first, second].map((placed) =>
+    isLinesView() ? radiusOf(placed) : placed.width / 2,
+  );
   return places.map(({ y }) => ({
     left: first.x + (afterFirst ?? 0),
     right: second.x - (beforeSecond ?? 0),

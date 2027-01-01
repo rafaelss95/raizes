@@ -2,6 +2,7 @@ import type {
   Family,
   FamilyDocument,
   Godparent,
+  IndexRecord,
   Person,
   SourcePage,
 } from '#source/client/family/family-types';
@@ -70,6 +71,16 @@ export function openPages(
     ),
   );
   return sourcePages.filter(({ address, text }) => used.has(text) && isOpenAddress(address));
+}
+
+export function openRecords(
+  records: ReadonlyArray<IndexRecord>,
+  livingIds: ReadonlySet<string>,
+  isOpenAddress: AddressCheck,
+): ReadonlyArray<IndexRecord> {
+  return records.filter(
+    ({ address, ownerIds }) => isOpenAddress(address) && !ownerIds.some((id) => livingIds.has(id)),
+  );
 }
 
 type AddressCheck = (address: string) => boolean;

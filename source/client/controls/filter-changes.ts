@@ -7,7 +7,7 @@ import { isOutsideBranches } from '#source/client/controls/person-filters';
 import { isMatch } from '#source/client/controls/tree-matches';
 import { allBranchIds } from '#source/client/family/branches';
 import { family } from '#source/client/family/family-store';
-import { refreshNewPeople } from '#source/client/family/new-people';
+import { newPeople } from '#source/client/family/new-items';
 import { firmestFirst } from '#source/client/family/path-level';
 import { anyTrait, NewsState, traitCounts, TraitKind } from '#source/client/family/person-traits';
 import { controlsCopy } from '#source/client/texts/controls-texts';
@@ -42,7 +42,7 @@ export function resetFilters(): void {
 
 function applyChange(change: () => void): void {
   change();
-  refreshNewPeople();
+  newPeople.refresh();
   if (viewState.selectedId != null) {
     viewState.selectedId = null;
     pageAction('renderPanel')();
