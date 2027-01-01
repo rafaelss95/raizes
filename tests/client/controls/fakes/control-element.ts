@@ -22,6 +22,7 @@ export class ControlElement extends FakeElement {
   readonly scrollIntoView = vi.fn<() => void>();
   readonly states = new Set<string>();
   readonly #captures: CaptureListener[] = [];
+  readonly #removed = new WeakSet<FakeListener>();
   #className = '';
   #value = '';
 
@@ -142,7 +143,8 @@ export class ControlElement extends FakeElement {
       this.#captures.push({ listener, type });
     } else {
       super.addEventListener(type, (event) => {
-        if (typeof event !== 'object' || event == null || !endedEvents.has(event)) {
+        const isEnded = typeof event === 'object' && event != null && endedEvents.has(event);
+        if (!isEnded && !this.#removed.has(listener)) {
           listener(event);
         }
       });
@@ -264,6 +266,10 @@ export class ControlElement extends FakeElement {
 
   removeAttribute(name: string): void {
     this.attributes.delete(name);
+  }
+
+  removeEventListener(_type: string, listener: FakeListener): void {
+    this.#removed.add(listener);
   }
 
   override replaceChildren(...elements: ReadonlyArray<FakeElement | string>): void {

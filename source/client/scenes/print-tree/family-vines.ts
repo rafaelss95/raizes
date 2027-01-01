@@ -11,6 +11,7 @@ import { family } from '#source/client/family/family-store';
 import { ancestorDepths } from '#source/client/family/relatives';
 import { bezierPoints } from '#source/client/motion/curves';
 import { lanesOf } from '#source/client/scenes/print-tree/family-lanes';
+import { LinkMark } from '#source/client/scenes/print-tree/family-layout';
 import { personOfTile, tileHeight } from '#source/client/scenes/print-tree/family-tiles';
 import {
   leafPath,
@@ -83,7 +84,9 @@ export class FamilyVines {
     }
   }
 
-  #growStem({ childId, isListed, isWeak }: FamilyLink, stem: Stem): void {
+  #growStem({ childId, mark }: FamilyLink, stem: Stem): void {
+    const isListed = mark === LinkMark.LISTED;
+    const isWeak = mark === LinkMark.WEAK;
     const depth = this.#line.get(childId);
     const ink = this.#inkOf(childId);
     const lineWidth = depth != null && depth < 4 ? 1.5 : 1.15;

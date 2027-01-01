@@ -47,7 +47,7 @@ export function compareHtml(): string {
     ({ text, view }) =>
       `<button class="compare-view" data-show-view="${view}" type="button">${text}</button>`,
   );
-  return `<div class="compare-head"><h2 class="compare-title" id="${COMPARE_TITLE_ID}">${title}</h2>${roundButtonHtml('data-dismiss', close, CLOSE_SHAPE)}</div><div class="compare-topics" data-element="compare-topics" data-scroll-area hidden></div><div aria-label="${compareTexts.views}" class="compare-views" role="group">${viewButtons.join('')}</div><div class="compare-sides">${sideHtml(0)}${sideHtml(1)}</div><div class="compare-picker" data-element="compare-picker" hidden></div>`;
+  return `<div class="compare-head"><h2 class="compare-title" id="${COMPARE_TITLE_ID}">${title}</h2>${roundButtonHtml('data-dismiss data-part="close"', close, CLOSE_SHAPE)}</div><div class="compare-topics" data-element="compare-topics" data-scroll-area hidden></div><div aria-label="${compareTexts.views}" class="compare-views" role="group">${viewButtons.join('')}</div><div class="compare-sides">${sideHtml(0)}${sideHtml(1)}</div><div class="compare-picker" data-element="compare-picker" hidden></div>`;
 }
 
 export function linesHtml(familyDocument: FamilyDocument): string {

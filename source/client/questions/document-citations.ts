@@ -18,6 +18,12 @@ const actingRoles = new Set<unknown>([
   'witness',
 ]);
 
+enum CitedState {
+  DECEASED = 'deceased',
+  MENTIONED = 'mentioned',
+  PRESENT = 'present',
+}
+
 export function citationsOf(personId: string): ReadonlyArray<Citation> {
   const documents = family().documents.filter(({ isClue }) => isClue !== true);
   return documents.flatMap((document) => {
@@ -34,16 +40,30 @@ export function citationsOf(personId: string): ReadonlyArray<Citation> {
   });
 }
 
+export function isDeadIn({ state }: Citation): boolean {
+  return state === CitedState.DECEASED;
+}
+
+export function isPresentIn({ state }: Citation): boolean {
+  return state === CitedState.PRESENT;
+}
+
 function citationFrom(cited: unknown, years: ReadonlyArray<number>): Citation {
   const [age] = AGE_PATTERN.exec(String(valueAt(cited, 'age'))) ?? [];
   return {
     age: numberOrNull(age ?? ''),
     firstYear: Math.min(...years),
-    isDeceased: valueAt(cited, 'isDeceased') === true,
-    isPresent: actingRoles.has(valueAt(cited, 'role')) && valueAt(cited, 'isDeceased') !== true,
     lastYear: Math.max(...years),
     name: String(valueAt(cited, 'name')),
+    state: citedState(cited),
   };
+}
+
+function citedState(cited: unknown): CitedState {
+  if (valueAt(cited, 'isDeceased') === true) {
+    return CitedState.DECEASED;
+  }
+  return actingRoles.has(valueAt(cited, 'role')) ? CitedState.PRESENT : CitedState.MENTIONED;
 }
 
 function yearsOf({ year }: FamilyDocument, record: unknown): ReadonlyArray<number> {
@@ -59,8 +79,7 @@ function yearsOf({ year }: FamilyDocument, record: unknown): ReadonlyArray<numbe
 export type Citation = {
   age: number | null;
   firstYear: number;
-  isDeceased: boolean;
-  isPresent: boolean;
   lastYear: number;
   name: string;
+  state: CitedState;
 };

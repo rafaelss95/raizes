@@ -1,7 +1,7 @@
 import type { FactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { personOf } from '#source/client/family/family-store';
 import { partnerIds } from '#source/client/family/relatives';
-import { citationsOf } from '#source/client/questions/document-citations';
+import { citationsOf, isDeadIn, isPresentIn } from '#source/client/questions/document-citations';
 import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { limitTexts } from '#source/client/texts/limit-texts';
 
@@ -12,10 +12,8 @@ export function lifeLimits(id: string): LifeLimits {
   const writtenYears = [baptism, birth, marriage].flatMap(
     (text) => exactYear(readFactDate(text)) ?? [],
   );
-  const deadYears = citations.flatMap(({ isDeceased, lastYear }) => (isDeceased ? [lastYear] : []));
-  const aliveYears = citations.flatMap(({ isPresent, firstYear }) =>
-    isPresent ? [firstYear] : [],
-  );
+  const deadYears = citations.flatMap((each) => (isDeadIn(each) ? [each.lastYear] : []));
+  const aliveYears = citations.flatMap((each) => (isPresentIn(each) ? [each.firstYear] : []));
   const birthYears = citations.flatMap(({ age, firstYear }) =>
     age == null ? [] : [firstYear - age],
   );

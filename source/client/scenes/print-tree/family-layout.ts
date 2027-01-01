@@ -22,6 +22,18 @@ const TITLE_LEFT = 652;
 const nameSizes = { ancestor: [6.2, 6.2, 5.6], other: 4.9, root: 8.2 };
 export const familyPaper = { height: 594, left: 34, right: 824, top: 19, width: 841 };
 
+export enum LinkMark {
+  FIRM = 'firm',
+  LISTED = 'listed',
+  WEAK = 'weak',
+}
+
+enum PlaceKind {
+  LISTED = 'listed',
+  LISTED_BELOW = 'listed-below',
+  TILE = 'tile',
+}
+
 export function familyLayout(rootId: string): FamilyLayout {
   const { startPersonId } = family();
   const plan = familyPlan(startPersonId);
@@ -85,9 +97,26 @@ function fittingRows(
     : fittingRows(plan, topOf, { ...sizes, scale: sizes.scale * SCALE_STEP });
 }
 
+function linkMark(
+  childId: string,
+  { kind }: PersonPlace,
+  parents: ReadonlyArray<NamedPlace>,
+): LinkMark {
+  switch (kind) {
+    case PlaceKind.LISTED:
+    case PlaceKind.LISTED_BELOW:
+      return LinkMark.LISTED;
+    case PlaceKind.TILE:
+      return parents.some(({ id }) => isWeakLinkBetween(id, childId))
+        ? LinkMark.WEAK
+        : LinkMark.FIRM;
+  }
+}
+
 function linksOf(places: ReadonlyMap<string, PersonPlace>): ReadonlyArray<PlannedLink> {
   const links = new Map<string, PlannedLink>();
   for (const [childId, child] of places) {
+    const isBelow = child.kind === PlaceKind.LISTED_BELOW;
     const parents = parentIds(childId).flatMap((id) => {
       const place = places.get(id);
       return place == null ? [] : [{ ...place, id }];
@@ -96,7 +125,7 @@ function linksOf(places: ReadonlyMap<string, PersonPlace>): ReadonlyArray<Planne
     for (const [index, group] of groups.entries()) {
       const aside = (index - (groups.length - 1) / 2) * DOUBLE_LINK_SPACE_IN_MILLIMETERS;
       const [first] = group;
-      if (first == null || child.isBelow) {
+      if (first == null || isBelow) {
         continue;
       }
       const parentKey = group.map(({ id }) => id).join(' ');
@@ -106,8 +135,7 @@ function linksOf(places: ReadonlyMap<string, PersonPlace>): ReadonlyArray<Planne
         childId,
         childLevel: child.level,
         childOffset: child.offset + aside,
-        isListed: child.isListed,
-        isWeak: !child.isListed && group.some(({ id }) => isWeakLinkBetween(id, childId)),
+        mark: linkMark(childId, child, group),
         parentBlock: first.block,
         parentIds: group.map(({ id }) => id),
         parentKey,
@@ -149,14 +177,15 @@ function placesOf(rows: ReadonlyArray<MeasuredRow>): ReadonlyMap<string, PersonP
   );
   for (const { block, level, placed } of tiles) {
     const { middle: offset, tile } = placed;
-    const place = { block, isBelow: false, isListed: false, level, offset, width: tile.width };
+    const place = { block, kind: PlaceKind.TILE, level, offset, width: tile.width };
     const person = personOfTile(tile);
     const list = listOfTile(tile);
     if (person != null) {
       places.set(person.id, place);
     }
+    const kind = person == null ? PlaceKind.LISTED : PlaceKind.LISTED_BELOW;
     for (const { id } of list?.entries ?? []) {
-      places.set(id, { ...place, isBelow: person != null, isListed: true });
+      places.set(id, { ...place, kind });
     }
   }
   return places;
@@ -200,14 +229,7 @@ type NamedPlace = PersonKey & PersonPlace;
 
 type PersonKey = { id: string };
 
-type PersonPlace = {
-  block: string;
-  isBelow: boolean;
-  isListed: boolean;
-  level: number;
-  offset: number;
-  width: number;
-};
+type PersonPlace = { block: string; kind: PlaceKind; level: number; offset: number; width: number };
 
 type PlacedBlock = BlockPlace & TiledBlock;
 
@@ -216,8 +238,7 @@ type PlannedLink = {
   childId: string;
   childLevel: number;
   childOffset: number;
-  isListed: boolean;
-  isWeak: boolean;
+  mark: LinkMark;
   parentBlock: string;
   parentIds: ReadonlyArray<string>;
   parentKey: string;
