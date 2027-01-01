@@ -114,6 +114,7 @@ export const pageCopy = {
   legend: 'Legenda',
   legendBranch: 'Ramo',
   legendBranchNote: 'pela cor do círculo',
+  legendCardEdge: 'A borda do cartão mostra o elo mais fraco até você.',
   legendCardInitials: 'RJ',
   legendCardKinship: 'Bisavó',
   legendCardName: 'Rosa',
@@ -121,7 +122,6 @@ export const pageCopy = {
   legendCardYears: ({ exampleDeathYear, exampleYear }: PageValues): string =>
     full.lifespan(`~${String(exampleYear)}`, String(exampleDeathYear)),
   legendColorsHeading: 'Ponto e ramo',
-  legendDashedCard: 'Só chega até você por um parentesco sem prova',
   legendDateAlive: 'Está vivo',
   legendDateAliveSample: ({ exampleYear }: PageValues): string => full.living(String(exampleYear)),
   legendDateBirth: 'Faleceu, sem data',

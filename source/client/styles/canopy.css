@@ -219,8 +219,8 @@
 }
 
 .plaque {
-  background-color: var(--plaque);
-  border: var(--plaque-line, 0.0625rem solid) var(--plaque-hover-edge, var(--plaque-edge, var(--plaque-border)));
+  background-color: var(--level-fill, var(--plaque));
+  border: var(--level-line, 0.0625rem solid) var(--plaque-hover-edge, var(--plaque-edge, var(--level-edge, var(--plaque-border))));
   border-radius: var(--radius-4);
   box-shadow: var(--plaque-ring, var(--plaque-hover-ring, var(--plaque-frame, none)));
   padding: var(--space-8) var(--space-4) var(--space-6);
@@ -235,6 +235,7 @@
 }
 
 .plaque .given-name {
+  color: var(--level-ink, inherit);
   font-family: var(--font-serif);
   font-weight: 600;
 }

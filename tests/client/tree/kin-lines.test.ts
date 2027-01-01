@@ -7,7 +7,7 @@ import { unionMarksHtml } from '#source/client/tree/couples';
 import { kinLinesHtml } from '#source/client/tree/kin-lines';
 import { familyOfCousins } from '#tests/support/shared-ancestors';
 
-const FRAMED_KIN_SIGN_PATTERN = /in-frame" data-kin="(?:confirmed|probable)"/u;
+const TOUCHING_KIN_SIGN_PATTERN = /between-cards" data-kin="(?:confirmed|probable)"/u;
 const KIN_LINE_PATTERN = /class="kin-line"/gu;
 const KIN_SIGN_PATTERN = /data-kin="(?:confirmed|probable)"/gu;
 
@@ -28,9 +28,9 @@ test.each([ViewId.CANOPY, ViewId.LINES])('draws one double line for the cousins 
   expect(signs).toContain('parentes)');
 });
 
-test('leaves the double line of a couple in a frame to its sign', () => {
+test('leaves the double line of touching cards to its sign', () => {
   viewState.view = ViewId.CANOPY;
   const layout = canopyLayout('father', Reach.DIRECT, viewState.branches);
   expect(kinLinesHtml(layout)).toBe('');
-  expect(unionMarksHtml(layout)).toMatch(FRAMED_KIN_SIGN_PATTERN);
+  expect(unionMarksHtml(layout)).toMatch(TOUCHING_KIN_SIGN_PATTERN);
 });

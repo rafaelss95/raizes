@@ -43,8 +43,10 @@ test.each(['canopy', 'lines'])('gives a dashed edge past a probable link in %s',
   const card = { data: { id: 'grandfather' }, inside: 'world' };
   openWholePage({ family: familyWithPerson('father', { parentageProof: Proof.PROBABLE }), search });
   expect(markedControls('unproven', card)).toHaveLength(1);
+  expect(controlLike(card).dataset.level).toBe('probable');
   openWholePage({ family: familyWithPerson('father', { parentageProof: Proof.FAMILY }), search });
   expect(markedControls('unproven', card)).toHaveLength(0);
+  expect(controlLike(card).dataset.level).toBe('family');
 });
 
 test.each([

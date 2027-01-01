@@ -5,7 +5,7 @@ import { bezierPoints, ribbonPath } from '#source/client/motion/curves';
 import { foliageHtml } from '#source/client/tree/canopy-foliage';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { PersonRole } from '#source/client/tree/canopy-types';
-import { coupleFramesHtml, unionLinesHtml } from '#source/client/tree/couples';
+import { unionLinesHtml } from '#source/client/tree/couples';
 import { kinLinesHtml } from '#source/client/tree/kin-lines';
 import { limbGaps } from '#source/client/tree/level-dashes';
 import { treeInks } from '#source/client/tree/tree-ink';
@@ -36,7 +36,6 @@ export function canopyDrawingHtml(layout: CanopyLayout): string {
     `<g class="leaves">${foliageHtml(layout, placedById, treeInks)}</g>`,
     boxes,
     unionLinesHtml(layout),
-    coupleFramesHtml(layout),
     kinLinesHtml(layout),
     trunkHtml(layout, treeInks),
     layout.limbs.map((limb) => limbHtml(limb, placedById, treeInks)),

@@ -27,7 +27,7 @@
 }
 
 .point .avatar {
-  border: var(--point-edge-width) var(--point-line, solid) var(--color);
+  border: var(--point-edge-width) var(--point-line, solid) var(--point-ink, var(--color));
   font-weight: 600;
   transition: background-color var(--duration-180) ease, color var(--duration-180) ease;
 }
@@ -75,7 +75,12 @@
   padding: var(--space-1) var(--space-2) var(--space-4);
 }
 
-.point.unproven {
+.point.unproven[data-level='probable'] {
+  --point-ink: var(--text-faint);
+  --point-line: dotted;
+}
+
+.point.unproven[data-level='very-probable'] {
   --point-line: dashed;
 }
 
