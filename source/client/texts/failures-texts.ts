@@ -54,6 +54,7 @@ const screenNames = new Map<string, string>([
   [WindowName.KINSHIP, pageCopy.kinship],
   [WindowName.NOTIFICATIONS, pageCopy.notifications],
   [WindowName.OPENING, pageCopy.opening],
+  [WindowName.ORIGINS, pageCopy.origins],
   [WindowName.PEOPLE, pageCopy.people],
   [WindowName.PHOTO, pageCopy.photo],
   [WindowName.PROGRESS, pageCopy.progress],

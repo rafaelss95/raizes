@@ -39,6 +39,7 @@ const openers = new Map<string, () => void>([
   ['failures', (): void => pageAction('openFailures')()],
   ['glossary', (): void => pageAction('openGlossary')()],
   ['history', (): void => pageAction('openHistory')()],
+  ['origins', (): void => pageAction('openOrigins')()],
   ['people', (): void => pageAction('openPeople')()],
   ['presentation', (): void => pageAction('showOpening')(pageAction('openTour'))],
   ['progress', (): void => pageAction('openProgress')()],

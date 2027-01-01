@@ -548,6 +548,18 @@ The window `?progress` tells how much of the tree has proof, for each generation
 
 The column of the generations in the tree shows the same percentage under the name of each generation. A press on it opens the window at that generation, as in `?progress=7`. The number leaves when the tree starts at someone other than the visitor, and a guest sees none for a generation with someone alive. The old address `?questions=proof` still opens the window.
 
+## Origins
+
+The window `?origins` tells where the ancestors of the person at the base of the tree came from, by the places in the data. It is never about genetics or ethnicity, and nothing deduces an origin from a name, a place, or a condition. `source/client/family/ancestor-origins.ts` computes it:
+
+- Each line goes up to the last known person, and each generation halves its weight, so a grandparent is worth 25%. The parts always add up to the whole.
+- A line counts for the birthplace of that last person, or the baptism when no birthplace is known. Without either, it counts for the birthplace of the child on the same line, because the family was already there. It never goes further down: the line is then `Ainda não sabemos`, which has its own slice and its own list.
+- Only links and places that the confirmation filter of the tree allows count. A probable place needs a level without proof.
+- Someone who is an ancestor through two lines counts on both, and appears once in the list with the sum.
+- For a guest, a line that ends in someone alive is only reserved.
+
+The value of `origins` is the place on the screen, as in `?origins=brasil,pernambuco,recife`. A place that is not there opens the whole window. Each country keeps its own color in `tokens.css`, whatever its share, and the countries without one use the color of the others.
+
 ## Questions
 
 The window `?questions` lists what the family still wants to find. Nobody writes that list: `source/client/questions` reads the tree and asks one question for each person who has died and has no parents, date, or place, or whose link has no proof. A question leaves the list when `data/family.json` gets the proof. People who are alive never enter. A hypothesis about nobody in the list is an item of its own.
@@ -806,7 +818,7 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name.
 
-A window with something to say has a value, such as `archive`, `compare`, `document`, `dossier`, `edit`, `export`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `report`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `book`, `calendar`, `dates`, `failures`, `history`, `notifications`, `recollection`, `timeline`, `tour`, and `week-summary`.
+A window with something to say has a value, such as `archive`, `compare`, `document`, `dossier`, `edit`, `export`, `hypothesis`, `kinship`, `origins`, `people`, `photo`, `questions`, `report`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `book`, `calendar`, `dates`, `failures`, `history`, `notifications`, `recollection`, `timeline`, `tour`, and `week-summary`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 

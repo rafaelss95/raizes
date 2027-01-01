@@ -168,6 +168,14 @@ const windowParts = [
     windowName: WindowName.STORIES,
   },
   {
+    actions: ['openOrigins'],
+    load: async (): Promise<StartPart> => {
+      const { startOrigins } = await import('#source/client/origins/origins-window');
+      return startOrigins;
+    },
+    windowName: WindowName.ORIGINS,
+  },
+  {
     actions: ['openProgress'],
     load: async (): Promise<StartPart> => {
       const { startProgress } = await import('#source/client/progress/progress-window');

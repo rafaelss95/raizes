@@ -186,6 +186,7 @@ export const pageCopy = {
   notifications: 'Notificações',
   numberHelp: ancestorNumberTexts.explanation(ROOT_NUMBER),
   opening: 'Abertura',
+  origins: windowTitles.origins,
   partialText: 'Aqui está só uma parte do documento.',
   people: 'Pessoas',
   peopleSearch: 'Buscar por nome ou parentesco',

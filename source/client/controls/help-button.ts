@@ -8,6 +8,7 @@ export enum HelpTopic {
   LEVELS = 'levels',
   LINES = 'lines',
   NUMBER = 'number',
+  ORIGINS = 'origins',
 }
 
 export function helpButtonHtml(topic: HelpTopic, label: string, subjectId = ''): string {
@@ -16,6 +17,6 @@ export function helpButtonHtml(topic: HelpTopic, label: string, subjectId = ''):
   return `<button aria-expanded="false" aria-haspopup="dialog" aria-label="${help}" class="help-button" data-help="${topic}"${subject} type="button">${pageCopy.questionMark}</button>`;
 }
 
-export function withHelpHtml(topic: HelpTopic, label: string): string {
-  return `<span class="label-row"><span>${escapedHtml(label)}</span>${helpButtonHtml(topic, label)}</span>`;
+export function withHelpHtml(topic: HelpTopic, label: string, text = label): string {
+  return `<span class="label-row"><span>${escapedHtml(text)}</span>${helpButtonHtml(topic, label)}</span>`;
 }

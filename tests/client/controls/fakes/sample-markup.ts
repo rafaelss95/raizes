@@ -24,6 +24,7 @@ export const SAMPLE_MARKUP = `
     <button class="menu-item" data-opens="book"></button>
     <button class="menu-item" data-opens="export"></button>
     <button class="menu-item" data-opens="presentation"></button>
+    <button class="menu-item" data-opens="origins"></button>
     <button class="menu-item" data-opens="progress"></button>
     <button class="menu-item" data-opens="questions"></button>
     <button class="menu-item" data-opens="recollection"></button>
@@ -211,6 +212,11 @@ export const SAMPLE_MARKUP = `
   <div data-element="proposal-foot"></div>
 </div>
 <div data-element="photo-modal" class="suggestion-modal" hidden></div>
+<div data-element="origins-modal" class="suggestion-modal" hidden>
+  <div data-element="origins-head"></div>
+  <button data-dismiss data-part="close"></button>
+  <div data-element="origins-body" class="window-body"></div>
+</div>
 <div data-element="progress-modal" class="suggestion-modal" hidden>
   <button data-dismiss data-part="close"></button>
   <div data-element="progress-body" class="window-body"></div>

@@ -18,6 +18,7 @@ test('holds the page while a windowElement is open and gives its position back',
 
 test.each([
   'dates-modal',
+  'origins-modal',
   'people-modal',
   'photo-modal',
   'progress-modal',
