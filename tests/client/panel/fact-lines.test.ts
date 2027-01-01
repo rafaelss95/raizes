@@ -29,7 +29,7 @@ function linesOf(changes: Partial<Person>): ReadonlyArray<string> {
   );
 }
 
-test('writes each fact with its place once, below the date', () => {
+test('writes each fact with its place once, after the date', () => {
   const lines = linesOf({
     baptism: '03/03/1900, Matriz, Vila do Lago/SP, nº 2',
     birth: '02/03/1900, Vila do Lago/SP (livro 1)',
@@ -51,11 +51,11 @@ test('writes each fact with its place once, below the date', () => {
     ],
   });
   expect(lines).toStrictEqual([
-    `${panelCopy.birth}|02/03/1900Vila do Lago/SP`,
-    `${panelCopy.baptism}|03/03/1900, Matriz, nº 2Vila do Lago/SP`,
-    `${panelCopy.marriage}|1925Vila do Lago/SP`,
-    `${panelCopy.laterMarriage}|1950Bosque/SP`,
-    `${panelCopy.death}|04/05/1980Bosque/SP`,
+    `${panelCopy.birth}|02/03/1900, Vila do Lago/SP`,
+    `${panelCopy.baptism}|03/03/1900, Matriz, Vila do Lago/SP, nº 2`,
+    `${panelCopy.marriage}|1925, Vila do Lago/SP`,
+    `${panelCopy.laterMarriage}|1950, Bosque/SP`,
+    `${panelCopy.death}|04/05/1980, Bosque/SP`,
     `${panelCopy.burial}|Cemitério Velho, Vila do Lago/SP`,
   ]);
 });
@@ -67,7 +67,7 @@ test('names a birthplace apart from a known birth date', () => {
   ]);
   expect(linesOf({ places })).toStrictEqual([`${panelCopy.birthplace}|Bahia`]);
   expect(linesOf({ birth: 'Natural da Bahia, nascida em 1896', places })).toStrictEqual([
-    `${panelCopy.birth}|Nascida em 1896${placeCopy.state}: Bahia`,
+    `${panelCopy.birth}|Nascida em 1896, ${placeCopy.state}: Bahia`,
   ]);
 });
 

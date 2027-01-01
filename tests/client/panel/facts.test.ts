@@ -41,12 +41,12 @@ test('shows where a fact comes from', () => {
     valueHtml: '02/03/2001',
   });
   expect(
-    factOf(panelCopy.birth, { placesHtml: '<i></i>', source: Proof.INDEXED, text }),
+    factOf(panelCopy.birth, { placeHtml: '<i></i>', source: Proof.INDEXED, text }),
   ).toStrictEqual({
     label: panelCopy.birth,
     originsHtml:
       '<div class="origin"><span class="fact-dot" style="background:var(--warning)"></span><span>Caderno &lt;1&gt;</span></div>',
-    valueHtml: '02/03/2001<i></i>',
+    valueHtml: '02/03/2001, <i></i>',
   });
   expect(originsOf({ source: null, text: '02/03/2001' })).toBe('');
   expect(originsOf({ source: Proof.FAMILY, text: '1999' })).toContain(panelCopy.proofFamily);

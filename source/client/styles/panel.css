@@ -140,6 +140,19 @@
   font-weight: 600;
 }
 
+.fact-place {
+  --place-display: inline;
+}
+
+.fact-place .place-name::after {
+  content: '\a0';
+}
+
+.fact-place .place-pin {
+  display: inline-block;
+  vertical-align: text-bottom;
+}
+
 .godparents {
   display: grid;
   gap: var(--space-6);
@@ -362,7 +375,7 @@
 .place {
   align-items: center;
   color: inherit;
-  display: inline-flex;
+  display: var(--place-display, inline-flex);
   gap: var(--space-6);
   justify-self: start;
   line-height: var(--line-height-1-45);
@@ -426,11 +439,7 @@
 .places {
   display: grid;
   gap: var(--space-16);
-  padding-bottom: var(--places-end, var(--space-8));
-}
-
-.places:has(+ .twin-reason) {
-  --places-end: 0;
+  padding-bottom: var(--space-8);
 }
 
 .source-link {

@@ -16,25 +16,26 @@ export function birthLabel({ birth = '', shortBirth }: Person): string {
 
 export function factOf(
   label: string,
-  { placesHtml = '', source, sources = [], text }: FactContent,
+  { after = '', placeHtml = '', source, sources = [], text }: FactContent,
 ): Fact {
-  if (text.length === 0) {
-    return { label, originsHtml: originsHtml(source, null, sources), valueHtml: placesHtml };
+  const written = `${text}${after}`;
+  if (written.length === 0) {
+    return { label, originsHtml: originsHtml(source, null, sources), valueHtml: placeHtml };
   }
-  const [, fact, note] = FACT_WITH_NOTE_PATTERN.exec(text) ?? [];
+  const [, fact, note] = FACT_WITH_NOTE_PATTERN.exec(written) ?? [];
   if (fact == null || note == null || panelCopy.hasLaterNote(note)) {
     const proof = source == null ? null : proofText(source);
     return {
       label,
       originsHtml: originsHtml(source, proof, sources),
-      valueHtml: `${escapedHtml(text)}${placesHtml}`,
+      valueHtml: placedHtml(written, text.length, placeHtml),
     };
   }
   const sentence = `${note.charAt(0).toUpperCase()}${note.slice(1)}`;
   return {
     label,
     originsHtml: originsHtml(source, sentence, sources),
-    valueHtml: `${escapedHtml(fact)}${placesHtml}`,
+    valueHtml: placedHtml(fact, text.length, placeHtml),
   };
 }
 
@@ -88,10 +89,17 @@ function originsHtml(
   ].join('');
 }
 
+function placedHtml(fact: string, placeStart: number, placeHtml: string): string {
+  const before = fact.slice(0, placeStart);
+  const comma = before.length === 0 || before.endsWith(' ') || placeHtml.length === 0 ? '' : ', ';
+  return `${escapedHtml(before)}${comma}${placeHtml}${escapedHtml(fact.slice(placeStart))}`;
+}
+
 export type Fact = { label: string; originsHtml: string; valueHtml: string };
 
 type FactContent = {
-  placesHtml?: string;
+  after?: string;
+  placeHtml?: string;
   source: Proof | null;
   sources?: ReadonlyArray<string>;
   text: string;

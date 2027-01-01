@@ -39,7 +39,7 @@ function textsOf(html: string): string {
 test('writes who has no page as plain text, with the record to open', () => {
   const [first = ''] = marriageLines(marriagesOf(personOf('grandfather')));
   expect(textsOf(first)).toBe(
-    '|1º casamento, 1948|Zilda &amp; Lago|02/03/1948|Porto/SP|Como terminou: she died in 1949.|Filhos: nenhum conhecido|The name is hard to read.|',
+    '|1º casamento, 1948|Zilda &amp; Lago|02/03/1948, |Porto/SP|Como terminou: she died in 1949.|Filhos: nenhum conhecido|The name is hard to read.|',
   );
   const [fact] = marriageFacts(marriagesOf(personOf('grandfather')));
   expect(fact?.label).toBe('1º casamento, 1948');

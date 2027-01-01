@@ -4,9 +4,9 @@ import { escapedHtml } from '#source/client/page/dom';
 import { chipsHtml } from '#source/client/panel/chips';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { factOf } from '#source/client/panel/facts';
-import { placesHtml } from '#source/client/panel/place-lines';
+import { factPlaceHtml } from '#source/client/panel/place-lines';
 import { factSourceHtml } from '#source/client/panel/source-links';
-import { textWithoutPlaces } from '#source/client/panel/text-without-places';
+import { placedText } from '#source/client/panel/text-without-places';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import { capitalized } from '#source/client/texts/joined-text';
 import { labeledText } from '#source/client/texts/labeled-text';
@@ -42,11 +42,12 @@ function childrenHtml({ childIds, isChildless, otherChildren }: Marriage): strin
 
 function dateFact({ label, places, text }: Marriage): Fact {
   const names = places.map(({ place }) => place);
-  const written = textWithoutPlaces(text, names);
+  const [place = null] = names;
+  const isEmpty = text.length + names.length === 0;
   return factOf(label, {
-    placesHtml: placesHtml(places, panelCopy.marriage),
+    ...placedText(isEmpty ? panelCopy.unknownDate : text, place, names),
+    placeHtml: factPlaceHtml(places, panelCopy.marriage),
     source: null,
-    text: written.length + names.length === 0 ? panelCopy.unknownDate : written,
   });
 }
 
