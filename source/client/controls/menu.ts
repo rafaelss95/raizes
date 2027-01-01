@@ -55,12 +55,6 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
-    'discoveries',
-    (): void => {
-      pageAction('openDiscoveries')();
-    },
-  ],
-  [
     'export',
     (): void => {
       pageAction('openExport')();
@@ -79,29 +73,15 @@ const openers = new Map<string, () => void>([
     },
   ],
   [
-    'journey',
-    (): void => {
-      pageAction('openJourney')();
-    },
-  ],
-  [
-    'kinship',
-    (): void => {
-      pageAction('openKinship')(null);
-    },
-  ],
-  [
-    'opening',
-    (): void => {
-      pageAction('showOpening')(() => {
-        setMenuOpen(false);
-      });
-    },
-  ],
-  [
     'people',
     (): void => {
       pageAction('openPeople')();
+    },
+  ],
+  [
+    'presentation',
+    (): void => {
+      pageAction('showOpening')(pageAction('openTour'));
     },
   ],
   [
@@ -138,24 +118,6 @@ const openers = new Map<string, () => void>([
     'suggestions',
     (): void => {
       pageAction('openSuggestions')();
-    },
-  ],
-  [
-    'timeline',
-    (): void => {
-      pageAction('openTimeline')();
-    },
-  ],
-  [
-    'tour',
-    (): void => {
-      pageAction('openTour')();
-    },
-  ],
-  [
-    'tree3D',
-    (): void => {
-      pageAction('openTree3D')(null);
     },
   ],
   [

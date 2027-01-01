@@ -1,5 +1,1 @@
-export const windowTitles = {
-  discoveries: 'Descobertas',
-  questions: 'Dúvidas',
-  stories: 'Histórias',
-};
+export const windowTitles = { questions: 'Dúvidas', stories: 'Histórias' };

@@ -218,6 +218,7 @@ test('goes from a fact to its person', () => {
   controlLike({ data: { person: 'grandfather' }, inside: 'timeline-years' }).fire('click');
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
   expect(controlOf('timeline').hidden).toBe(true);
+  expect(controlOf('dates-modal').hidden).toBe(true);
   expect(viewState.selectedId).toBe('grandfather');
 });
 
@@ -239,7 +240,8 @@ test('closes with Escape and returns the focus', () => {
   pressPageKey('Escape');
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
   expect(controlOf('timeline').hidden).toBe(true);
-  expect(FakeElement.focused).toBe(controlOf('menu-button'));
+  expect(controlOf('dates-modal').hidden).toBe(false);
+  expect(FakeElement.focused).toBe(controlOf('timeline-opener'));
   closeWindow(WindowName.TIMELINE);
   controlOf('timeline-scroll').fire('scroll');
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
@@ -270,7 +272,7 @@ test('stays open when it opens again before it closes', () => {
   ).toBeGreaterThan(0);
 });
 
-test('returns the focus to who opened it outside the menu', () => {
+test('returns the focus to who opened it outside the dates', () => {
   openWholePage();
   controlOf('zoom-in').focus();
   pageAction('openTimeline')();
@@ -303,9 +305,9 @@ function familyWith(id: string, changed: Partial<Person>): Family {
 function openTimeline(width: number, isMotionReduced = false): void {
   openWholePage({ family: { ...sampleFamily, people: datedPeople() }, isMotionReduced });
   Object.assign(controlOf('timeline-page'), { clientWidth: width });
-  const button = controlLike({ data: { opens: 'timeline' }, inside: 'menu' });
-  button.focus();
-  button.fire('click');
+  pageAction('openDates')();
+  controlOf('timeline-opener').focus();
+  controlOf('timeline-opener').click();
 }
 
 function datedPeople(): ReadonlyArray<Person> {

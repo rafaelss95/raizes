@@ -19,19 +19,14 @@ export const SAMPLE_MARKUP = `
   <nav data-element="menu"><div data-element="menu-list"></div>
     <button class="menu-item" data-opens="appearance"></button>
     <button class="menu-item" data-opens="dates"></button>
-    <button class="menu-item" data-opens="discoveries"></button>
     <button class="menu-item" data-opens="stories"></button>
     <button class="menu-item" data-opens="book"></button>
     <button class="menu-item" data-opens="export"></button>
-    <button class="menu-item" data-opens="journey"></button>
-    <button class="menu-item" data-opens="kinship"></button>
-    <button class="menu-item" data-opens="opening"></button>
+    <button class="menu-item" data-opens="presentation"></button>
     <button class="menu-item" data-opens="questions"></button>
     <button class="menu-item" data-opens="recollection"></button>
     <button class="menu-item" data-opens="start"></button>
     <button class="menu-item" data-element="sent-suggestions" data-opens="suggestions"><span></span></button>
-    <button class="menu-item" data-opens="timeline"></button>
-    <button class="menu-item" data-opens="tree3D"></button>
     <button class="menu-item" data-opens="archive"></button>
     <button class="menu-item"></button>
   </nav>
@@ -40,6 +35,7 @@ export const SAMPLE_MARKUP = `
   <div data-element="views"><button data-element="tab-tree"></button></div>
   <div data-element="reading-pane"></div>
   <div data-element="family-map"></div>
+  <div data-element="tree-3d"></div>
   <div data-element="viewport">
     <div data-element="world"><div data-element="hit-card" class="card legend-hit" data-part="card"></div></div>
     <button data-element="focus-root-button"></button>
@@ -94,7 +90,7 @@ export const SAMPLE_MARKUP = `
 </div>
 <div data-element="document" hidden></div>
 <div data-element="dates-modal" hidden></div>
-<div data-element="discoveries-modal" hidden></div>
+<div data-element="kinship-modal" hidden></div>
 <div data-element="stories-modal" hidden></div>
 <div data-element="calendar-modal" hidden></div>
 <div data-element="export-modal" hidden></div>

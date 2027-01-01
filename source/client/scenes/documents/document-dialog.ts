@@ -356,6 +356,7 @@ function showPerson(dialog: DocumentDialog, id: string): void {
       break;
     case ViewId.LINES:
     case ViewId.MAP:
+    case ViewId.TREE_3D:
       break;
   }
 }

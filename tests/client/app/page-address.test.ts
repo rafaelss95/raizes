@@ -91,6 +91,15 @@ test.each<ChangedAddress>([
   expect(addressOf({ ...state, view: ViewId.FAN })).toBe('?view=fan');
 });
 
+test.each([
+  { personId: null, search: '?tree-3d' },
+  { personId: 'aunt', search: '?tree-3d=aunt' },
+  { personId: null, search: '?view=fan&tree-3d=stranger' },
+  { personId: 'aunt', search: '?view=3d&person=aunt' },
+])('opens the 3D tree for $search', ({ personId, search }) => {
+  expect(addressState(search)).toStrictEqual({ ...defaults, personId, view: ViewId.TREE_3D });
+});
+
 test('keeps every value in a round trip', () => {
   const state: AddressState = {
     branches: ['bosque'],

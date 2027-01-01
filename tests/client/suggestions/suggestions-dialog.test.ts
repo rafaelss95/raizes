@@ -270,4 +270,17 @@ test('shows the files that came with a suggestion', async () => {
   expect(controlOf('suggestion-note-hint').textContent).toBe(copy.text.failure);
 });
 
+test('offers to suggest to who sends, with or without suggestions', async () => {
+  const openSuggestion = vi.fn<(id: string | null) => void>();
+  for (const store of [memoryStore(), await storeWithSuggestion()]) {
+    await openAs(RELATIVE_EMAIL, store);
+    registerPageActions({ openSuggestion });
+    press({ data: { suggest: anyValue }, inside: 'suggestions-foot' });
+    expect(controlOf('suggestions-modal').hidden).toBe(true);
+    expect(openSuggestion).toHaveBeenLastCalledWith(null);
+  }
+  await openAs(ADMINISTRATOR_EMAIL, memoryStore());
+  expect(controlOf('suggestions-foot').textContent).toBe('');
+});
+
 type ShowText = (text: string) => void;

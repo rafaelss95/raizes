@@ -107,7 +107,7 @@ test.each([
   ['opening', 'opening'],
   ['appearance', 'appearance-modal'],
   ['archive', 'archive-modal'],
-  ['discoveries=cases', 'discoveries-modal'],
+  ['stories=discoveries,cases', 'stories-modal'],
   ['stories=lago', 'stories-modal'],
   ['suggestion=aunt', 'suggestion-modal'],
   ['timeline', 'timeline'],
@@ -171,7 +171,6 @@ test.each([
   { data: { element: 'suggestion-button' } },
   { data: { element: 'email-news' } },
   { data: { opens: 'book' } },
-  { data: { opens: 'suggestion-button' } },
   { data: { opens: 'suggestions' } },
 ])('hides %s from a guest', (look) => {
   openGuestPage();

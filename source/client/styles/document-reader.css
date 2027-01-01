@@ -374,9 +374,6 @@
   right: calc(0.875rem + env(safe-area-inset-right));
   top: calc(0.75rem + env(safe-area-inset-top));
   width: 2.75rem;
-}
-
-.scene-button.round:not(.tree-3d-close) {
   z-index: var(--layer-round);
 }
 

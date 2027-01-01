@@ -326,7 +326,22 @@ The window, the filters, and the list keep their size and place with every filte
 
 `source/client/tour` darkens the page and lights one place at a time: the card of the visitor, a relative, and the button that suggests or edits. A visitor whose tree is not their own starts at the search instead, and a guest gets no step about suggestions. Each step names its element in `tour-steps.ts`, and the light follows that element on every frame, so a change of layout needs no change there.
 
-The tour opens by itself once for each e-mail, after the opening film, and never over an address that opens a window or a person. `POST /api/tour` stores that under `tour-seen:` in Workers KV, and the device remembers it too. The menu opens the tour again, and so does `?tour`. Its script and its style load apart from the first screen.
+The tour opens by itself once for each e-mail, after the opening film, and never over an address that opens a window or a person. `POST /api/tour` stores that under `tour-seen:` in Workers KV, and the device remembers it too. The menu shows the opening film again and then the tour, and skipping the film goes straight to the tour. `?opening` and `?tour` open each one alone. Its script and its style load apart from the first screen.
+
+## Menu
+
+The menu has few items, in groups of more than one, and a window that only complements another opens from inside it:
+
+- The kinship of two people opens from the people window, takes its place, and goes back to the same list.
+- The timeline opens over the dates window, and closing it returns there.
+- The journey opens from the map, because both tell where the family lived.
+- The list of sent suggestions has the button that starts a new one.
+
+Each of them keeps its own address, so an old link still opens it.
+
+## 3D tree
+
+`?view=3d` is a view of the page, beside the fan and the map, and its script loads only when someone opens it. `person` is who the camera is close to, and `details` opens the sheet over the tree. The old `?tree-3d=<person>` still opens it. The filters of branch and confirmation take the faces out and keep the limbs, and the view frees its canvas when another one opens. A device without WebGL 2 goes back to the canopy, with a notice that says why.
 
 ## Calendar
 
@@ -501,7 +516,7 @@ A line follows the father, or the mother when the father is unknown, from the ol
 
 ## Discoveries
 
-The window `?discoveries=<tab>` has the tabs `cases`, `records`, `slavery`, and `work`, and opens on the records. A tab without content does not appear.
+The discoveries are the second tab of the stories window, at `?stories=discoveries,<topic>`. The topics are `cases`, `records`, `slavery`, and `work`, and it opens on the records. A topic without content does not appear. The old `?discoveries=<topic>` still opens it.
 
 The page computes what the fields of `data/family.json` can tell, in `source/client/discoveries`, so a new person or fact appears by itself. The records are the longest life, the longest marriage, the most marriages, the youngest marriage, the most common name, the city with the most people, and the oldest birth and document.
 
@@ -565,7 +580,7 @@ Who came in by marriage takes the weaker of the level of the partner and the pro
 
 For a guest, the living have no level, and the links to them stay out of the count: the level then speaks only of the links that the guest can see.
 
-The canopy, the lines, and the fan dim who does not match, and the canopy opens the limbs on the way to who does. The generations and the map leave them out. The family view has no filters. The list of people filters by the same level.
+The canopy, the lines, and the fan dim who does not match, and the canopy opens the limbs on the way to who does. The generations, the map, and the 3D tree leave them out. The family view has no filters. The list of people filters by the same level.
 
 ## Photos of people
 

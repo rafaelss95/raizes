@@ -1,7 +1,8 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
-import { isMapAddress } from '#source/client/app/page-address';
+import { viewInAddress } from '#source/client/app/page-address';
+import { ViewId } from '#source/client/app/view-state';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const contextMenu: LazyPart = {
@@ -44,6 +45,18 @@ const todayDates: LazyPart = {
   },
   windowName: null,
 };
+const tree3D: LazyPart = {
+  actions: ['openTree3D', 'renderTree3D', 'showInTree3D'],
+  load: async (): Promise<StartPart> => {
+    const { startTree3D } = await import('#source/client/scenes/tree-3d/tree-3d');
+    return startTree3D;
+  },
+  windowName: null,
+};
+const viewParts = new Map<ViewId, LazyPart>([
+  [ViewId.MAP, map],
+  [ViewId.TREE_3D, tree3D],
+]);
 const windowParts = [
   {
     actions: ['openTour'],
@@ -54,7 +67,7 @@ const windowParts = [
     windowName: WindowName.TOUR,
   },
   {
-    actions: ['openPeople'],
+    actions: ['openPeople', 'returnToPeople'],
     load: async (): Promise<StartPart> => {
       const { startPeople } = await import('#source/client/people/people-dialog');
       return startPeople;
@@ -126,14 +139,6 @@ const windowParts = [
     windowName: WindowName.STORIES,
   },
   {
-    actions: ['openDiscoveries'],
-    load: async (): Promise<StartPart> => {
-      const { startDiscoveries } = await import('#source/client/discoveries/discoveries-dialog');
-      return startDiscoveries;
-    },
-    windowName: WindowName.DISCOVERIES,
-  },
-  {
     actions: ['openQuestions'],
     load: async (): Promise<StartPart> => {
       const { startQuestions } = await import('#source/client/questions/questions-dialog');
@@ -157,14 +162,6 @@ const windowParts = [
       return startTimeline;
     },
     windowName: WindowName.TIMELINE,
-  },
-  {
-    actions: ['openTree3D'],
-    load: async (): Promise<StartPart> => {
-      const { startTree3D } = await import('#source/client/scenes/tree-3d/tree-3d');
-      return startTree3D;
-    },
-    windowName: WindowName.TREE_3D,
   },
   {
     actions: ['openJourney'],
@@ -301,6 +298,7 @@ export const pageParts = [
   contextMenu,
   map,
   todayDates,
+  tree3D,
   ...windowParts,
 ] as const;
 
@@ -310,7 +308,8 @@ export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
     names.add(WindowName.OPENING).add(WindowName.EXPORT);
   }
   const windows = windowParts.filter(({ windowName }) => names.has(windowName));
-  return isMapAddress(search) ? [map, ...windows] : windows;
+  const view = viewParts.get(viewInAddress(search));
+  return view == null ? windows : [view, ...windows];
 }
 
 export function guestParts(): ReadonlyArray<LazyPart> {

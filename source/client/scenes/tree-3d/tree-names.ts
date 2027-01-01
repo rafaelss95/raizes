@@ -11,13 +11,15 @@ const NEAREST_DEPTH = 0.3;
 const SMALLEST_NAME_SCALE = 11.5 / 34;
 
 export function personSpots(scene: NamedScene): ReadonlyArray<PersonSpot> {
-  const { camera, screen, tree, view } = scene;
+  const { camera, hiddenIds, screen, tree, view } = scene;
   const cameraDistance = distanceBetween(view.eye, camera.target);
   const fullDistance = wholeDistance(tree, screen);
   const detail = clamp((fullDistance * 0.8 - cameraDistance) / (fullDistance * 0.38));
   return tree.people
     .flatMap((person) => {
-      const spot = spotOf(person, { ...scene, cameraDistance, detail });
+      const spot = hiddenIds.has(person.id)
+        ? null
+        : spotOf(person, { ...scene, cameraDistance, detail });
       return spot == null ? [] : [spot];
     })
     .toSorted((one, other) => other.depth - one.depth);
@@ -146,6 +148,7 @@ type NamedScene = {
   chosen: TreePerson | null;
   clock: number;
   growth: number;
+  hiddenIds: ReadonlySet<string>;
   screen: Size;
   tree: Tree3D;
   view: CameraView;

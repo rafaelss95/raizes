@@ -69,7 +69,6 @@ const emptyLists = {
   },
 } satisfies Record<SuggestionTab, EmptyList>;
 const ownEmptyList = {
-  action: `<button class="button" data-suggest type="button">${suggestionsTexts.suggest}</button>`,
   drawing: EmptyDrawing.LETTER,
   hint: suggestionsTexts.emptyOwnHint,
   title: suggestionsTexts.emptyOwn,
@@ -186,6 +185,10 @@ export function tabsHtml(
     return `<button aria-pressed="${String(tab === chosen)}" class="suggestion-tab" data-tab="${tab}" type="button">${tabTexts[tab]} ${String(count)}</button>`;
   });
   return `<div aria-label="${suggestionsTexts.tabsLabel}" class="suggestion-tabs" role="group">${buttons.join('')}</div>`;
+}
+
+export function suggestButtonHtml(): string {
+  return `<div class="sheet-foot"><button class="button primary" data-suggest type="button">${suggestionsTexts.suggest}</button></div>`;
 }
 
 export function titleHtml(isReviewer: boolean): string {

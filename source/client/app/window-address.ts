@@ -1,7 +1,6 @@
 import type { OpenWindows } from '#source/client/app/open-windows';
 import { WindowName } from '#source/client/app/open-windows';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
-import { isDiscoveryTab } from '#source/client/discoveries/discovery-tabs';
 import {
   ExportScreen,
   exportScreenOrNull,
@@ -10,9 +9,11 @@ import {
 import { textPartOrNull } from '#source/client/family/document-text';
 import { family, isGuest, isKnownPerson } from '#source/client/family/family-store';
 import { isPeopleFilter } from '#source/client/people/people-filter';
+import { discoveriesValue, isStoriesValue } from '#source/client/stories/stories-tabs';
 
 const PAIR_LENGTH = 2;
 const ACCESS_SCREEN_PATTERN = /^(?:|new|[\da-f]{12})$/u;
+const DISCOVERIES_KEY = 'discoveries';
 const OPTIONAL_ID_PATTERN = /^[\w-]{0,40}$/u;
 const SHARE_KEY = 'share';
 const familyWindows = new Set([
@@ -37,6 +38,7 @@ const familyWindows = new Set([
   WindowName.WEEK_SUMMARY,
 ]);
 const names = new Map<string, WindowName>([
+  [DISCOVERIES_KEY, WindowName.STORIES],
   ['documents', WindowName.ARCHIVE],
   ['hypotheses', WindowName.QUESTIONS],
   ['mysteries', WindowName.QUESTIONS],
@@ -49,7 +51,6 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.ACCESS, (value): boolean => ACCESS_SCREEN_PATTERN.test(value)],
   [WindowName.COMPARE, isDocumentPair],
   [WindowName.CORRECTION, isDocumentPart],
-  [WindowName.DISCOVERIES, isDiscoveryTab],
   [WindowName.DOCUMENT, isKnownDocument],
   [WindowName.DOSSIER, isOptionalPerson],
   [WindowName.EDIT, isOptionalPerson],
@@ -59,13 +60,9 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.PHOTO, isKnownPerson],
   [WindowName.QUESTIONS, isOptionalId],
   [WindowName.KINSHIP, (value): boolean => value.length === 0 || isKinshipPair(value)],
-  [
-    WindowName.STORIES,
-    (value): boolean => value.length === 0 || family().branches.some(({ id }) => id === value),
-  ],
+  [WindowName.STORIES, isStoriesValue],
   [WindowName.SUGGESTION, isOptionalPerson],
   [WindowName.SUGGESTIONS, isOptionalId],
-  [WindowName.TREE_3D, isOptionalPerson],
   [WindowName.UNLINK, isKnownPerson],
 ]);
 
@@ -81,13 +78,19 @@ export function windowsIn(parameters: URLSearchParams): OpenWindows {
   const windows = new Map<WindowName, string>();
   for (const key of new Set(parameters.keys())) {
     const name = names.get(key);
-    const written = parameters.get(key) ?? '';
-    const value = key === SHARE_KEY && written.length === 0 ? ExportScreen.IMAGE : written;
+    const value = currentValue(key, parameters.get(key) ?? '');
     if (name != null && isWindowValue(name, value)) {
       windows.set(name, value);
     }
   }
   return windows;
+}
+
+function currentValue(key: string, written: string): string {
+  if (key === DISCOVERIES_KEY) {
+    return discoveriesValue(written);
+  }
+  return key === SHARE_KEY && written.length === 0 ? ExportScreen.IMAGE : written;
 }
 
 function isDocumentPair(value: string): boolean {

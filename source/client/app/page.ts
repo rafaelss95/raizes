@@ -39,7 +39,7 @@ import { setFamilyFocus, startFamilyView } from '#source/client/views/family-vie
 import { clearFanFamily, isFanFamilyChosen } from '#source/client/views/fan-families';
 import { highlightFanFamilies, startFanView } from '#source/client/views/fan-view';
 import { startGenerationsView } from '#source/client/views/generations-view';
-import { isFamilyView, isMapView } from '#source/client/views/shown-view';
+import { isFamilyView, isFocusView, isMapView } from '#source/client/views/shown-view';
 import { applyViewLayout, startViewSwitch, switchView } from '#source/client/views/switch-view';
 import { enterView, redrawWithMotion } from '#source/client/views/view-motion';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
@@ -89,7 +89,7 @@ function openAddressPerson({ hasDetails, personId }: AddressPerson): void {
     return;
   }
   openPerson(personId);
-  if (isMapView() || (hasDetails && isFamilyView())) {
+  if (isMapView() || (hasDetails && isFocusView())) {
     selectPerson(personId);
   }
 }

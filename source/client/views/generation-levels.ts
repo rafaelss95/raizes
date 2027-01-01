@@ -9,11 +9,11 @@ import {
 } from '#source/client/family/relatives';
 
 export function visibleLevels(): ReadonlyMap<string, number> {
-  return new Map(
-    [...generationLevels(viewState.rootId)].filter(
-      ([id]) => isInBranches(id) && isInConfirmation(id),
-    ),
-  );
+  return new Map([...generationLevels(viewState.rootId)].filter(([id]) => isInFilters(id)));
+}
+
+export function isInFilters(id: string): boolean {
+  return isInBranches(id) && isInConfirmation(id);
 }
 
 export function generationLevels(rootId: string): ReadonlyMap<string, number> {

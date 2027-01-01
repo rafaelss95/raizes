@@ -30,6 +30,7 @@ const screenNames = new Map<string, string>([
   [ViewId.GENERATIONS, pageCopy.generationsView],
   [ViewId.LINES, pageCopy.linesView],
   [ViewId.MAP, pageCopy.mapView],
+  [ViewId.TREE_3D, 'Árvore em três dimensões'],
   [WindowName.ACCESS, pageCopy.access],
   [WindowName.ALERTS, pageCopy.treeAlerts],
   [WindowName.APPEARANCE, pageCopy.appearance],
@@ -39,7 +40,6 @@ const screenNames = new Map<string, string>([
   [WindowName.CALENDAR, pageCopy.calendar],
   [WindowName.CORRECTION, pageCopy.correction],
   [WindowName.DATES, pageCopy.dates],
-  [WindowName.DISCOVERIES, pageCopy.discoveries],
   [WindowName.DOCUMENT, 'Documento'],
   [WindowName.EDIT, 'Editar ficha'],
   [WindowName.EXPORT, pageCopy.exportTree],
@@ -61,7 +61,6 @@ const screenNames = new Map<string, string>([
   [WindowName.SUGGESTION, pageCopy.suggest],
   [WindowName.SUGGESTIONS, pageCopy.suggestions],
   [WindowName.TIMELINE, pageCopy.timeline],
-  [WindowName.TREE_3D, 'Árvore em três dimensões'],
   [WindowName.UNLINK, pageCopy.unlink],
   [WindowName.VIEW_AS, pageCopy.viewAs],
 ]);

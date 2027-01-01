@@ -233,6 +233,9 @@ function startFilters(): void {
 }
 
 function startLists(): void {
+  mapElement('map-journey').addEventListener('click', () => {
+    pageAction('openJourney')();
+  });
   mapElement('map-jumps').addEventListener('click', (event) => {
     const jump = chosenValue(event, 'jump');
     if (jump == null) {

@@ -30,6 +30,7 @@ import {
   noteFormHtml,
   retryHtml,
   reviewActionsHtml,
+  suggestButtonHtml,
   SuggestionTab,
   tabOf,
   tabsHtml,
@@ -335,7 +336,7 @@ function showList(): void {
     : suggestions;
   tabsElement().innerHTML = isReviewer ? tabsHtml(suggestions, tab) : '';
   bodyElement().innerHTML = listHtml(shown, isReviewer ? tab : null, new Date());
-  footElement().replaceChildren();
+  footElement().innerHTML = isReviewer ? '' : suggestButtonHtml();
 }
 
 function showReplyForm(canCancel: boolean): void {
