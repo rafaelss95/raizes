@@ -382,7 +382,8 @@
 .access-row:has(.access-badge[data-profile]) {
   @media (--small-phone) {
     --access-row-display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;  }
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
 }
 
 .access-select {
@@ -490,7 +491,7 @@
   --space-16: 1rem;
   background-color: var(--surface);
   border: 0.0625rem solid var(--border);
-  border-radius: var(--radius-14);
+  border-radius: var(--access-corners, var(--radius-14));
   box-shadow: var(--shadow);
   box-sizing: border-box;
   color: var(--text);
@@ -517,14 +518,17 @@
 }
 
 .access-window:not([role='alertdialog']) {
-  width: min(34rem, 100% - 1.5rem);
+  width: var(--access-width, min(34rem, 100% - 1.5rem));
 
   @media (--desktop) {
     height: min(45rem, 100dvh - 1.5rem);
   }
 
   @media (--phone) {
+    --access-corners: var(--radius-14) var(--radius-14) 0 0;
+    --access-width: 100%;
     height: 88dvh;
+    top: auto;
   }
 }
 

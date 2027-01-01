@@ -91,6 +91,10 @@ test('opens a place, one of its people, and goes back', () => {
   expect(text).toContain(mapCopy.familyTold);
   expect(text).toContain(mapCopy.probablePlace);
   expect(text).toContain(mapCopy.probablyHere);
+  const doubt = controlsLike({ inside: 'map-sheet-list', tag: 'small' }).find(
+    ({ textContent }) => textContent === mapCopy.probablyHere,
+  );
+  expect(doubt?.getAttribute('class')).toContain('map-event-place');
   press({ data: { place: 'island' }, inside: 'map-sheet-list' });
   expect(title()).toBe('Ilha');
   press({ data: { element: 'map-back' } });

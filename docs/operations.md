@@ -688,7 +688,7 @@ A line joins the pages of a part above its name and its page count. A touch on a
 
 The documents and the people have a choice of their own, one by one, in `book-picker.ts`. It opens over the first screen, with the addresses `?book=documents` and `?book=people`. The shortcuts come first, then the search and the groups by generation, branch, or kind.
 
-"Principais" has the shortest certain documents that name a person with their parents, which `proof-documents.ts` finds on its own. `book-selection.ts` keeps the choice on the device. It stores the name of a shortcut or the items left out, so a new document enters the book without another choice. The book starts with everything.
+"Principais" has the shortest certain documents that name a person with their parents, which `proof-documents.ts` finds on its own. `book-selection.ts` keeps the choice on the device. It stores the name of a shortcut or the items left out, so a new document enters the book without another choice. The book starts with the tree, the generations, and the stories, because with everything it passes two thousand pages. "Usar tudo" brings the rest.
 
 The page count of each document is measured once, so a choice changes the total at once. The pages of the people are estimated in proportion until the book is measured again, a moment after the last touch.
 
@@ -745,7 +745,7 @@ Who came in by marriage takes the weaker of the level of the partner and the pro
 
 For a guest, the living have no level, and the links to them stay out of the count: the level then speaks only of the links that the guest can see.
 
-The filters hide who does not match. `source/client/controls/tree-matches.ts` keeps, with a lighter look, only who links a match to the start person in the canopy, the lines, the fan, and the 3D tree, and the canopy opens the limbs on the way. The generations and the map list only the matches. The legend explains the signs and has nothing to press. The family view has no filters. The list of people filters by the same level.
+The filters hide who does not match. `source/client/controls/tree-matches.ts` keeps, with a lighter look, only who links a match to the start person in the canopy, the lines, the fan, and the 3D tree, and the canopy opens the limbs on the way. The generations and the map list only the matches. The legend explains the signs and has nothing to press. The family view has no filters, so it hides the button that opens them. The list of people filters by the same level.
 
 ## Photos of people
 

@@ -29,7 +29,7 @@ export const pageCopy = {
   backups: 'Cópias de segurança',
   book: 'Livro',
   branches: 'Ramo',
-  branchesHelp: 'Ajuda: Ramos',
+  branchesHelp: 'Ajuda: Ramo',
   branchesSharedTooltip: 'Quem descende de mais de um ramo aparece em todos eles.',
   branchesTooltip:
     'Cada ramo é uma parte da família. A pessoa entra nele pelos antepassados, não pelo sobrenome:',
@@ -184,7 +184,6 @@ export const pageCopy = {
   nameExample: 'Ex.: Ana Moreira',
   nextPage: 'Próxima página',
   nextSheet: 'Próxima folha',
-  noFilters: 'Não há filtros nesta visualização.',
   notifications: 'Notificações',
   numberHelp: ancestorNumberTexts.explanation(ROOT_NUMBER),
   opening: 'Abertura',

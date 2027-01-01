@@ -1,7 +1,12 @@
 import type { SampledBook } from '#source/client/scenes/book/book-pages';
-import type { PickedPart } from '#source/client/scenes/book/book-types';
+import type { BookChoice, PickedPart } from '#source/client/scenes/book/book-types';
 import { partCounts } from '#source/client/scenes/book-preview/book-count';
-import { chosenIds, chosenParts, keptIds } from '#source/client/scenes/book/book-selection';
+import {
+  chosenIds,
+  chosenParts,
+  fixedParts,
+  keptIds,
+} from '#source/client/scenes/book/book-selection';
 import { bookOrder, BookPart, isPicked } from '#source/client/scenes/book/book-types';
 
 const documentPages = new Map<string, number>();
@@ -66,6 +71,19 @@ export function totalPages(): number | null {
     total += count;
   }
   return total;
+}
+
+export function uncountedChoice(): BookChoice | null {
+  const uncountedParts = bookOrder.filter(
+    (part) => part !== BookPart.DOCUMENTS && countPages(part) == null,
+  );
+  return uncountedParts.length === 0
+    ? null
+    : {
+        documentIds: new Set(),
+        parts: new Set([[...fixedParts], uncountedParts].flat()),
+        personIds: keptIds(BookPart.PEOPLE),
+      };
 }
 
 function peoplePageCount(part: PickedPart): number | null {

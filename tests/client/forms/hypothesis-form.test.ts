@@ -47,6 +47,12 @@ test('opens the review of a hypothesis from its row', () => {
   expect(controlOf('hypothesis-detail-label').textContent).toBe(hypothesisCopy.requiredDetails);
 });
 
+test('closes with the cross of the title', () => {
+  openRow('outside');
+  controlOf('hypothesis-close').click();
+  expect(controlOf('hypothesis-modal').hidden).toBe(true);
+});
+
 test('makes a button of the title of each hypothesis', () => {
   const buttons = controlsLike({ data: { hypothesisId: anyValue } });
   expect(buttons).toHaveLength(HYPOTHESIS_COUNT);

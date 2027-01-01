@@ -122,6 +122,7 @@ export const SAMPLE_MARKUP = `
 <div data-element="hypothesis-modal" class="suggestion-modal" hidden>
   <div class="suggestion-box">
     <form data-element="hypothesis-form">
+      <button data-element="hypothesis-close" data-dismiss data-part="close"></button>
       <p data-element="hypothesis-branch"></p><p data-element="hypothesis-meaning"></p><p data-element="hypothesis-name"></p>
       <div><select data-element="hypothesis-sender"></select></div>
       <div data-element="hypothesis-sender-other-field"><input data-element="hypothesis-sender-other"/></div>

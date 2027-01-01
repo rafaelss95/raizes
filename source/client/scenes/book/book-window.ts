@@ -26,6 +26,7 @@ import {
   hasDocumentPages,
   rememberCounts,
   rememberDocumentPages,
+  uncountedChoice,
 } from '#source/client/scenes/book/book-counts';
 import { showLastPhrase, showPhrase } from '#source/client/scenes/book/book-phrases';
 import {
@@ -284,7 +285,17 @@ function measureAgain(): void {
   measure().catch(ignoreFailure);
 }
 
+async function measureUncountedParts(isWanted: () => boolean): Promise<void> {
+  const choice = uncountedChoice();
+  const book = choice && (await measuredBook(choice, viewState.rootId, { isWanted }));
+  if (choice != null && book != null) {
+    rememberCounts(book, choice.personIds.size);
+    showChosen();
+  }
+}
+
 async function measureOthers(isWanted: () => boolean): Promise<void> {
+  await measureUncountedParts(isWanted);
   const others = readableDocuments().filter(({ id }) => !hasDocumentPages(id));
   const counts = others.length === 0 ? null : await measuredDocuments(others, isWanted);
   if (counts != null) {

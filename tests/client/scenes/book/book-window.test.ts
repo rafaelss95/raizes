@@ -16,6 +16,7 @@ import { MissingFileError } from '#source/errors/missing-file-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
+import { everythingStored } from '#tests/support/stored-book';
 import { tinyJpeg } from '#tests/support/tiny-jpeg';
 
 vi.mock(import('#source/client/scenes/book/book-pages'), { spy: true });
@@ -49,7 +50,7 @@ function noteText(): string {
 }
 
 function open(): void {
-  openWholePage();
+  openWholePage({ stored: everythingStored });
   FakeCanvas.picture = tinyJpeg();
   vi.stubGlobal('setTimeout', (run: () => void) => run());
   pageAction('openBook')();
@@ -220,4 +221,22 @@ test('creates again the book that did not load', async () => {
 test('opens from the address', () => {
   openWholePage({ search: `?${WindowName.BOOK}` });
   expect(controlOf('book-modal').hidden).toBe(false);
+});
+
+test('counts also the parts that the first book leaves out', async () => {
+  openWholePage();
+  FakeCanvas.picture = tinyJpeg();
+  vi.stubGlobal('setTimeout', (run: () => void) => run());
+  pageAction('openBook')();
+  await vi.waitFor(() =>
+    expect(controlOf('book-count-people').textContent).toBe(
+      pageCountText(pageCountOf('people'), false),
+    ),
+  );
+  expect(controlOf('book-count-index').textContent).toBe(
+    pageCountText(pageCountOf('index'), false),
+  );
+  expect(controlOf('book-total').textContent).toBe(
+    pageCountText(pageCountOf('tree') + pageCountOf('stories')),
+  );
 });

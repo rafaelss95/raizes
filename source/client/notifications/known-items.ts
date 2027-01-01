@@ -1,5 +1,10 @@
 import { family } from '#source/client/family/family-store';
-import { hasReadMark, isRead, markListRead } from '#source/client/notifications/notification-store';
+import {
+  earlierNewsIds,
+  hasReadMark,
+  isRead,
+  markListRead,
+} from '#source/client/notifications/notification-store';
 
 export enum ItemList {
   DOCUMENTS = 'documents',
@@ -13,7 +18,11 @@ const prefixes = { [ItemList.DOCUMENTS]: 'paper-', [ItemList.PEOPLE]: 'known-' }
 >;
 
 export async function keepFirstVisit(): Promise<void> {
-  const marks = itemLists.flatMap((list) => (hasReadMark(prefixes[list]) ? [] : marksOf(list)));
+  const isFirst = itemLists.every((list) => !hasReadMark(prefixes[list]));
+  const marks = [
+    itemLists.flatMap((list) => (hasReadMark(prefixes[list]) ? [] : marksOf(list))),
+    isFirst ? earlierNewsIds() : [],
+  ].flat();
   if (marks.length > 0) {
     await markListRead(marks);
   }

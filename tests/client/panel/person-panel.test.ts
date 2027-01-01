@@ -4,7 +4,7 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { personOf, setFamily } from '#source/client/family/family-store';
-import { LifeFact, Proof } from '#source/client/family/family-types';
+import { LifeFact, Proof, Sex } from '#source/client/family/family-types';
 import {
   closePanel,
   panelHtml,
@@ -98,6 +98,10 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
+
+function withChild(person: Person, parents: ReadonlySet<string>, childId: string): Person {
+  return parents.has(person.id) ? { ...person, children: [...person.children, childId] } : person;
+}
 
 test('shows a companion that only the other person names', () => {
   openPage(false);
@@ -278,4 +282,17 @@ test('links each twin to the other', () => {
   setFamily(twinFamily());
   expect(panelHtml(personOf('child'))).toContain('Gêmea de');
   expect(panelHtml(personOf('half'))).toContain('Gêmeo de');
+});
+
+test('tells a full sibling apart from a half sibling', () => {
+  openPage(false);
+  setFamily(sampleFamily);
+  const child = personOf('child');
+  const brother = { ...child, children: [], id: 'brother', name: 'Davi', sex: Sex.MALE };
+  const parents = new Set(['father', 'mother']);
+  const people = sampleFamily.people.map((person) => withChild(person, parents, 'brother'));
+  setFamily({ ...sampleFamily, people: [...people, brother] });
+  const html = panelHtml(personOf('child'));
+  expect(html).toContain('>Irmão</div>');
+  expect(html).toContain('>Meio-irmão</div>');
 });

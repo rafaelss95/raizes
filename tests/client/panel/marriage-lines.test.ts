@@ -4,6 +4,7 @@ import { personOf, setFamily } from '#source/client/family/family-store';
 import { Proof, RelationshipKind } from '#source/client/family/family-types';
 import { marriagesOf } from '#source/client/family/marriages';
 import { marriageFacts, marriageLines } from '#source/client/panel/marriage-lines';
+import { marriageListTexts } from '#source/client/texts/marriage-list-texts';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
 const TAG_PATTERN = /<[^>]*>/gu;
@@ -53,4 +54,18 @@ test('writes a partner of the tree as a way to the page', () => {
   expect(textsOf(second)).toContain(
     '|Data não identificada|Como terminou: com a morte de Gil, em 03/04/1999.|Filhos|?|Beto Lago|Também nos documentos: Yara|',
   );
+});
+
+test('says nothing about an end that nobody knows', () => {
+  const people = sceneFamily.people.map((person) => ({ ...person, isDeceased: true }));
+  const family = { ...sceneFamily, people };
+  setFamily({
+    ...family,
+    people: people.map((person) =>
+      Object.assign(structuredClone(person), changesById[person.id], { death: '' }),
+    ),
+  });
+  const marriages = marriagesOf(personOf('grandfather'));
+  expect(marriages.map(({ end }) => end)).toContain(marriageListTexts.unknownEnd);
+  expect(marriageLines(marriages).join('')).not.toContain('não se sabe');
 });

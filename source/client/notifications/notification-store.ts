@@ -66,6 +66,11 @@ const state: NotificationState = {
   week: null,
 };
 
+export function earlierNewsIds(): ReadonlyArray<string> {
+  const sentIds = new Set(state.fromServer.map(({ id }) => id));
+  return shownNotifications().flatMap(({ id }) => (sentIds.has(id) ? [] : [id]));
+}
+
 export function hasReadMark(prefix: string): boolean {
   return [...state.readIds].some((id) => id.startsWith(prefix));
 }

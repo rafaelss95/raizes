@@ -47,7 +47,6 @@
 
 .filters-button {
   align-items: center;
-  display: inline-flex;
   font-weight: 600;
   gap: var(--space-6);
 }
@@ -142,14 +141,6 @@
   }
 }
 
-.filters-empty {
-  color: var(--text-soft);
-  display: var(--filters-empty-display, none);
-  font-size: var(--font-size-15);
-  grid-column: 1 / -1;
-  padding: var(--space-4) 0 var(--space-8);
-}
-
 .filters-head {
   align-items: center;
   display: flex;
@@ -231,14 +222,6 @@
   }
 }
 
-[data-view='family'] {
-  --filters-empty-display: block;
-}
-
-[data-view='family'] .branches-field,
-[data-view='family'] .confirmation-field,
-[data-view='family'] .reach-field,
-[data-view='family'] .trait-fields .filter-field,
 [data-view='fan'] .reach-field,
 [data-view='generations'] .reach-field,
 [data-view='map'] .reach-field,

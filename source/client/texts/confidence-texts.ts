@@ -48,6 +48,10 @@ export const confidenceTexts = {
   linkBetween: (child: string, word: string, parent: string): string =>
     `${child}, ${word} de ${parent}`,
   missing: 'Falta',
+  otherDegrees: (words: string, count: number): string =>
+    count === 1
+      ? `Também é ${words}, por outro caminho. Na árvore, fica na geração mais antiga.`
+      : `Também é ${words}, por outros caminhos. Na árvore, fica na geração mais antiga.`,
   parentLevel: (side: FamilySide, level: string): string =>
     `${parentWords[side].name}: ${level.toLowerCase()}`,
   parentage: (level: string): string => `parentesco: ${level.toLowerCase()}`,

@@ -64,6 +64,26 @@ test('opens the details of a person in the family view again', () => {
   expect(history.address.search).toBe('?view=family&person=aunt');
 });
 
+test('hides the filters in the family view, which has none, and brings them back', () => {
+  const { history } = openWholePage({ search: '?view=canopy&filters' });
+  const button = controlOf('filters-button');
+  const drawer = controlOf('filters-drawer');
+  expect(button.hidden).toBe(false);
+  expect(drawer.classList.contains('open')).toBe(true);
+  controlLike({ data: { view: 'family' }, inside: 'views' }).fire('click');
+  expect(button.hidden).toBe(true);
+  expect(drawer.classList.contains('open')).toBe(false);
+  expect(history.address.search).not.toContain('filters');
+  controlLike({ data: { view: 'fan' }, inside: 'views' }).fire('click');
+  expect(button.hidden).toBe(false);
+});
+
+test('opens no filters from an address of the family view', () => {
+  const { history } = openWholePage({ search: '?view=family&filters' });
+  expect(controlOf('filters-drawer').classList.contains('open')).toBe(false);
+  expect(history.address.search).not.toContain('filters');
+});
+
 test('asks a new visitor of the published site who they are', () => {
   openWholePage({ hostname: PUBLISHED_HOST });
   expect(controlOf('start-modal').hidden).toBe(false);

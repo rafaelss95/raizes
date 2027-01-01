@@ -18,11 +18,12 @@ import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement as AnyElement } from '#tests/client/scenes/fakes/fake-element';
 import { FakeImage } from '#tests/client/scenes/fakes/fake-image';
+import { everythingStored } from '#tests/support/stored-book';
 
 vi.mock(import('#source/client/scenes/book/book-pages'), { spy: true });
 
 function openViewer(place: number, isMotionReduced = false): FakeElement | undefined {
-  openWholePage({ isMotionReduced });
+  openWholePage({ isMotionReduced, stored: everythingStored });
   vi.stubGlobal('Image', FakeImage);
   vi.stubGlobal('setTimeout', queueMicrotask);
   pageAction('openBook')();

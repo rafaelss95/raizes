@@ -18,21 +18,29 @@ import { BookPart } from '#source/client/scenes/book/book-types';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { baptism, bookFamily } from '#tests/support/book-family';
 
-const { DOCUMENTS, INDEX, TREE } = BookPart;
+const { DOCUMENTS, INDEX, STORIES, TREE } = BookPart;
 
 function restore(stored = ''): void {
   openWholePage({ family: bookFamily, stored: { [StorageKey.BOOK]: stored } });
   restoreSelection();
 }
 
-test('starts with everything and stores nothing', () => {
+test('starts with the tree and the stories, and remembers a book with everything', () => {
   restore();
+  expect([...chosenParts()]).toStrictEqual([TREE, STORIES]);
+  expect(isEverythingChosen()).toBe(false);
+  chooseEverything();
+  restoreSelection();
   expect(isEverythingChosen()).toBe(true);
+});
+
+test('brings everything back after a smaller choice', () => {
+  restore();
+  chooseEverything();
   chooseItems(DOCUMENTS, new Set(['baptism']));
   expect(shareOf(DOCUMENTS)).toBe(ChosenShare.SOME);
   chooseEverything();
   expect(isEverythingChosen()).toBe(true);
-  expect(storedText(StorageKey.BOOK)).toBeNull();
 });
 
 test('remembers the items left out, so a new document enters', () => {
@@ -76,5 +84,5 @@ test('ignores a stored choice that it does not know', () => {
   expect(shareOf(INDEX)).toBe(ChosenShare.NONE);
   expect(shareOf(DOCUMENTS)).toBe(ChosenShare.ALL);
   restore('not json');
-  expect(isEverythingChosen()).toBe(true);
+  expect([...chosenParts()]).toStrictEqual([TREE, STORIES]);
 });

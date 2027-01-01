@@ -18,8 +18,9 @@ export enum ChosenShare {
 
 export const fixedParts: ReadonlySet<BookPart> = new Set([BookPart.TREE]);
 const LEFT_OUT_FIELD = 'leftOut';
+const openingOmissions = [BookPart.DOCUMENTS, BookPart.INDEX, BookPart.PEOPLE] as const;
 const choices = new Map<PickedPart, ItemChoice>();
-const leftOutParts = new Set<BookPart>();
+const leftOutParts = new Set<BookPart>(openingOmissions);
 
 export function bookChoice(): BookChoice {
   return {
@@ -96,7 +97,8 @@ export function restoreSelection(): void {
   choices.clear();
   leftOutParts.clear();
   const stored = parsedJson(storedText(StorageKey.BOOK));
-  const wanted = new Set(textsOf(valueAt(stored, LEFT_OUT_FIELD)));
+  const leftOut = valueAt(stored, LEFT_OUT_FIELD);
+  const wanted = new Set<string>(Array.isArray(leftOut) ? textsOf(leftOut) : openingOmissions);
   for (const part of bookOrder.filter((each) => wanted.has(each) && !fixedParts.has(each))) {
     leftOutParts.add(part);
   }
@@ -143,10 +145,6 @@ function itemChoice(part: PickedPart, ids: ReadonlySet<string>): ItemChoice {
 }
 
 function store(): void {
-  if (isEverythingChosen()) {
-    storeText(StorageKey.BOOK, null);
-    return;
-  }
   const picked = [...choices].map(([part, choice]) => [
     part,
     'shortcut' in choice ? choice.shortcut : [...choice.leftOut],

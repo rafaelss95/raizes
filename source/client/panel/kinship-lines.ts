@@ -1,5 +1,6 @@
 import type { PathLink } from '#source/client/family/proven-path';
 import { isViewer } from '#source/client/app/viewer';
+import { ancestorLevels } from '#source/client/family/ancestor-numbers';
 import { isKnownPerson, personOf } from '#source/client/family/family-store';
 import { kinshipOf } from '#source/client/family/kinship';
 import { linkDoubt } from '#source/client/family/link-doubt';
@@ -14,7 +15,10 @@ import { detailLineHtml } from '#source/client/panel/detail-line';
 import { moreFoldHtml } from '#source/client/panel/more-fold';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { ownerText, possessiveWords } from '#source/client/texts/documents-texts';
+import { ancestorWords } from '#source/client/texts/generation-words';
+import { listedText } from '#source/client/texts/joined-text';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
+import { kinshipInSentence } from '#source/client/texts/kinship-words';
 
 const SHOWN_LINK_COUNT = 2;
 
@@ -25,7 +29,7 @@ export function kinshipLines(id: string): ReadonlyArray<string> {
   if (kinship == null || level == null) {
     return [];
   }
-  const html = `<div>${escapedHtml(kinship)}</div><div class="link-note">${confidenceTexts.levels[level]}</div>${weakLinksHtml(startId, id)}`;
+  const html = `<div>${escapedHtml(kinship)}</div>${otherDegreesHtml(startId, id)}<div class="link-note">${confidenceTexts.levels[level]}</div>${weakLinksHtml(startId, id)}`;
   return [detailLineHtml(confidenceTexts.heading, html)];
 }
 
@@ -41,6 +45,14 @@ function kinshipText(startId: string, id: string): string | null {
   return kinshipCopy.isNamed(kinship)
     ? ownerText({ kinship, ownerName, possessive: byGender(id, possessiveWords) })
     : null;
+}
+
+function otherDegreesHtml(startId: string, id: string): string {
+  const [, ...others] = ancestorLevels(startId, id);
+  const words = others.map((level) => kinshipInSentence(byGender(id, ancestorWords(level))));
+  return words.length === 0
+    ? ''
+    : `<div class="link-reason">${escapedHtml(confidenceTexts.otherDegrees(listedText(words), words.length))}</div>`;
 }
 
 function pathTo(startId: string, id: string): ReadonlyArray<PathLink> {

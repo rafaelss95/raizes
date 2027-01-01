@@ -94,7 +94,7 @@ function serveSlowly(): SlowServer {
 }
 
 async function start(look: StartLook = {}): Promise<void> {
-  const { email = RELATIVE_EMAIL, news = updates, store = memoryStore() } = look;
+  const { email = RELATIVE_EMAIL, news = updates, store = await visitedStore() } = look;
   showControlsPage();
   clock.time += HOUR_IN_MILLISECONDS;
   vi.setSystemTime(clock.time);
@@ -112,6 +112,12 @@ function unreadIds(): ReadonlyArray<string> {
   return controlsLike({ data: { mark: anyValue }, inside: { data: { read: 'false' } } }).flatMap(
     ({ dataset }) => dataset.mark ?? [],
   );
+}
+
+async function visitedStore(): Promise<MemoryStore> {
+  const store = memoryStore();
+  await start({ news: [], store });
+  return store;
 }
 
 test('tells what the daily check found, and opens the warnings', async () => {
@@ -163,7 +169,7 @@ test('drops the panel from the bell and folds it from the bell, outside, or Esca
 });
 
 test('remembers on the server what was read, and unread again', async () => {
-  const store = memoryStore();
+  const store = await visitedStore();
   await start({ store });
   open();
   press({ data: { mark: 'clue' } });
@@ -207,7 +213,7 @@ test('opens the person of a change and marks it as read', async () => {
 });
 
 test('takes the administrator to a new suggestion', async () => {
-  const store = memoryStore();
+  const store = await visitedStore();
   await sendSuggestion(store, {
     acao: 'informacao',
     autor: 'Eva',

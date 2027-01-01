@@ -21,9 +21,10 @@ import {
 } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { bookFamily, inventory } from '#tests/support/book-family';
+import { everythingStored } from '#tests/support/stored-book';
 
 function openPicker(part: BookPart = BookPart.DOCUMENTS): void {
-  openWholePage({ family: bookFamily });
+  openWholePage({ family: bookFamily, stored: everythingStored });
   vi.stubGlobal('setTimeout', () => 0);
   pageAction('openBook')();
   press({ data: { pick: part } });
