@@ -48,7 +48,7 @@ export function copiedKinship(firstId: string, secondId: string): string {
   const steps = pathBetween(firstId, secondId).map(({ id, spouse }) =>
     spouse == null ? nameWithSurname(id) : coupleText(nameWithSurname(id), nameWithSurname(spouse)),
   );
-  return kinshipCopyText(kinshipSentence(secondId, firstId), steps);
+  return kinshipCopyText(kinshipSentence(firstId, secondId), steps);
 }
 
 function personBetween(personId: string, rootId: string, id: string): PersonBetween {

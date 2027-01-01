@@ -37,9 +37,9 @@ export function peopleHtml(
 }
 
 export function resultHtml(firstId: string, secondId: string, path: KinshipPath): string {
-  const sentence = escapedHtml(kinshipSentence(secondId, firstId));
+  const sentence = escapedHtml(kinshipSentence(firstId, secondId));
   const returnSentence = escapedHtml(
-    cousinExplanation(secondId, firstId) ?? kinshipSentence(firstId, secondId),
+    cousinExplanation(firstId, secondId) ?? kinshipSentence(secondId, firstId),
   );
   const explanation =
     kinNoteHtml(firstId, secondId) ?? `<p class="return-kinship">${returnSentence}.</p>`;

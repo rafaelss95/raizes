@@ -56,8 +56,9 @@ beforeEach(() => {
 });
 
 test('says how one person relates to the other', () => {
-  const sentence = kinshipSentence('grandfather', 'child');
-  expect(sentence).toContain('avô');
+  const sentence = kinshipSentence('child', 'grandfather');
+  expect(sentence).toContain('net');
+  expect(kinshipSentence('grandfather', 'child')).toContain('avô');
   expect(copiedKinship('child', 'grandfather')).toContain(sentence);
 });
 
@@ -82,11 +83,11 @@ test('keeps every figure inside the width', () => {
   }
 });
 
-test('writes the result with both sentences', () => {
+test('starts the result with the person of the first card', () => {
   const path = kinshipPath(pathBetween('child', 'aunt'), WIDTH_IN_PIXELS);
   const html = resultHtml('child', 'aunt', path);
+  expect(html).toContain(`data-part="sentence">${kinshipSentence('child', 'aunt')}.`);
   expect(html).toContain(kinshipSentence('aunt', 'child'));
-  expect(html).toContain(kinshipSentence('child', 'aunt'));
 });
 
 test('lists the people that match, except the other side', () => {
@@ -106,7 +107,7 @@ test('asks for the second person and draws the way between them', () => {
   expect(listedPeople()).not.toContain('child');
   press({ data: { person: 'grandfather' } });
   expect(controlLike({ inside: 'kinship-body', part: 'sentence' }).textContent).toBe(
-    `${kinshipSentence('grandfather', 'child')}.`,
+    `${kinshipSentence('child', 'grandfather')}.`,
   );
   expect(controlsLike({ data: { goToPerson: anyValue }, inside: 'kinship-body' })).toHaveLength(
     WAY_LENGTH,
