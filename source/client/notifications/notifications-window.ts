@@ -37,12 +37,18 @@ const PAGE_LENGTH = 30;
 const REFRESH_TIME_IN_MILLISECONDS = 900_000;
 const RETURN_TIME_IN_MILLISECONDS = 60_000;
 const sheet = { element: 'notifications-panel', name: WindowName.NOTIFICATIONS };
-const screen: NotificationsScreen = { observer: null, refreshedAt: 0, shownCount: PAGE_LENGTH };
+const screen: NotificationsScreen = {
+  isAnswered: false,
+  observer: null,
+  refreshedAt: 0,
+  shownCount: PAGE_LENGTH,
+};
 
 export function startNotifications(): void {
   if (isGuest()) {
     return;
   }
+  screen.isAnswered = false;
   registerPageActions({ seeNews, showNews: showChanges, toggleNotifications });
   startSheet(sheet, openNotifications);
   startEmailNews();
@@ -75,7 +81,6 @@ export function startNotifications(): void {
       refresh().catch(ignoreFailure);
     }
   }, REFRESH_TIME_IN_MILLISECONDS);
-  showBell();
   refresh().catch(ignoreFailure);
 }
 
@@ -163,11 +168,14 @@ function pressButton({ dataset }: HTMLButtonElement): void {
 async function refresh(): Promise<void> {
   screen.refreshedAt = Date.now();
   const [isLoaded, isTreeChanged] = await Promise.all([refreshNotifications(), refreshTree()]);
-  if (isLoaded || isTreeChanged) {
+  const keeping = isLoaded ? keepFirstVisit() : null;
+  const isFirstAnswer = !screen.isAnswered;
+  screen.isAnswered = true;
+  if (isLoaded || isTreeChanged || isFirstAnswer) {
     showChanges();
   }
-  if (isLoaded) {
-    await keepFirstVisit();
+  if (keeping != null) {
+    await keeping;
     meetPerson(viewState.selectedId ?? '');
     meetLastDocument();
   }
@@ -186,7 +194,7 @@ function seeNews(name: string): void {
 function showBell(): void {
   setUnreadWindows(unreadTargets());
   showAdminCounts();
-  const count = unreadCount();
+  const count = screen.isAnswered ? unreadCount() : 0;
   const badge = elementOf('notifications-badge', HTMLElement);
   const button = elementOf('notifications-button', HTMLElement);
   badge.hidden = count === 0;
@@ -218,6 +226,7 @@ function toggleNotifications(): void {
 }
 
 type NotificationsScreen = {
+  isAnswered: boolean;
   observer: IntersectionObserver | null;
   refreshedAt: number;
   shownCount: number;

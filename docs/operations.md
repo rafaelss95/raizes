@@ -353,11 +353,17 @@ Each notice carries the kinship of the reader and says when the date is only pro
 
 The window, the filters, and the list keep their size and place with every filter, so nothing moves under the finger.
 
+## The paths of the first visit
+
+The opening film ends on the paths of the visitor: the tree, the best stories, and the documents. Skipping the film, or pressing Escape, stops there too. `opening-paths.ts` opens the stories and the archive, and closing either one brings the paths back, unless the visitor went to a person or to another window. Only the tree ends the first visit, so the tour waits for it.
+
+`Início` in the menu opens the paths again without the film. From the second visit on, the page opens straight on the tree.
+
 ## The tour of the first visit
 
 `source/client/tour` darkens the page and lights one place at a time: the card of the visitor, a relative, and the button that suggests or edits. A visitor whose tree is not their own starts at the search instead, and a guest gets no step about suggestions. Each step names its element in `tour-steps.ts`, and the light follows that element on every frame, so a change of layout needs no change there.
 
-The tour opens by itself once for each e-mail, after the opening film, and never over an address that opens a window or a person. `POST /api/tour` stores that under `tour-seen:` in Workers KV, and the device remembers it too. The menu shows the opening film again and then the tour, and skipping the film goes straight to the tour. `?opening` and `?tour` open each one alone. Its script and its style load apart from the first screen.
+The tour opens by itself once for each e-mail, after the opening film, and never over an address that opens a window or a person. `POST /api/tour` stores that under `tour-seen:` in Workers KV, and the device remembers it too. The menu shows the opening film again and then the tour, which waits until the visitor chooses the tree. `?opening` and `?tour` open each one alone. Its script and its style load apart from the first screen.
 
 ## Menu
 
@@ -572,6 +578,18 @@ The window `?progress` tells how much of the tree has proof, for each generation
 
 The column of the generations in the tree shows the same percentage under the name of each generation. A press on it opens the window at that generation, as in `?progress=7`. The number leaves when the tree starts at someone other than the visitor, and a guest sees none for a generation with someone alive. The old address `?questions=proof` still opens the window.
 
+## Origins
+
+The window `?origins` tells where the ancestors of the person at the base of the tree came from, by the places in the data. It is never about genetics or ethnicity, and nothing deduces an origin from a name, a place, or a condition. `source/client/family/ancestor-origins.ts` computes it:
+
+- Each line goes up to the last known person, and each generation halves its weight, so a grandparent is worth 25%. The parts always add up to the whole.
+- A line counts for the birthplace of that last person, or the baptism when no birthplace is known. Without either, it counts for the birthplace of the child on the same line, because the family was already there. It never goes further down: the line is then `Ainda não sabemos`, which has its own slice and its own list.
+- Only links and places that the confirmation filter of the tree allows count. A probable place needs a level without proof.
+- Someone who is an ancestor through two lines counts on both, and appears once in the list with the sum.
+- For a guest, a line that ends in someone alive is only reserved.
+
+The value of `origins` is the place on the screen, as in `?origins=brasil,pernambuco,recife`. A place that is not there opens the whole window. Each country keeps its own color in `tokens.css`, whatever its share, and the countries without one use the color of the others.
+
 ## Questions
 
 The window `?questions` lists what the family still wants to find. Nobody writes that list: `source/client/questions` reads the tree and asks one question for each person who has died and has no parents, date, or place, or whose link has no proof. A question leaves the list when `data/family.json` gets the proof. People who are alive never enter. A hypothesis about nobody in the list is an item of its own.
@@ -626,9 +644,11 @@ The window `?stories=<branch>` tells each branch in running text. Nobody writes 
 
 A line follows the father, or the mother when the father is unknown, from the oldest name to the person of the branch. A partner whose grandparents are known gets a part of their own.
 
+The window opens on `Melhores`, at `?stories`, and `?stories=branches` opens the branches. `best-discoveries.ts` takes one discovery of each topic that has a document, the one with the fewest doubts first. With fewer than three of them, as for a guest, the topics without a document enter too. Slavery stays in its own topic. A family without any discovery to tell has no such tab.
+
 ## Discoveries
 
-The discoveries are the second tab of the stories window, at `?stories=discoveries,<topic>`. The topics are `cases`, `records`, `slavery`, and `work`, and it opens on the records. A topic without content does not appear. The old `?discoveries=<topic>` still opens it.
+The discoveries are the last tab of the stories window, at `?stories=discoveries,<topic>`. The topics are `cases`, `records`, `slavery`, and `work`, and it opens on the records. A topic without content does not appear. The old `?discoveries=<topic>` still opens it.
 
 The page computes what the fields of `data/family.json` can tell, in `source/client/discoveries`, so a new person or fact appears by itself. The records are the longest life, the longest marriage, the most marriages, the youngest marriage, the most common name, the city with the most people, and the oldest birth and document.
 
@@ -688,7 +708,7 @@ A line joins the pages of a part above its name and its page count. A touch on a
 
 The documents and the people have a choice of their own, one by one, in `book-picker.ts`. It opens over the first screen, with the addresses `?book=documents` and `?book=people`. The shortcuts come first, then the search and the groups by generation, branch, or kind.
 
-"Principais" has the shortest certain documents that name a person with their parents, which `proof-documents.ts` finds on its own. `book-selection.ts` keeps the choice on the device. It stores the name of a shortcut or the items left out, so a new document enters the book without another choice. The book starts with everything.
+"Principais" has the shortest certain documents that name a person with their parents, which `proof-documents.ts` finds on its own. `book-selection.ts` keeps the choice on the device. It stores the name of a shortcut or the items left out, so a new document enters the book without another choice. The book starts with the tree, the generations, and the stories, because with everything it passes two thousand pages. "Usar tudo" brings the rest.
 
 The page count of each document is measured once, so a choice changes the total at once. The pages of the people are estimated in proportion until the book is measured again, a moment after the last touch.
 
@@ -745,7 +765,7 @@ Who came in by marriage takes the weaker of the level of the partner and the pro
 
 For a guest, the living have no level, and the links to them stay out of the count: the level then speaks only of the links that the guest can see.
 
-The filters hide who does not match. `source/client/controls/tree-matches.ts` keeps, with a lighter look, only who links a match to the start person in the canopy, the lines, the fan, and the 3D tree, and the canopy opens the limbs on the way. The generations and the map list only the matches. The legend explains the signs and has nothing to press. The family view has no filters. The list of people filters by the same level.
+The filters hide who does not match. `source/client/controls/tree-matches.ts` keeps, with a lighter look, only who links a match to the start person in the canopy, the lines, the fan, and the 3D tree, and the canopy opens the limbs on the way. The generations and the map list only the matches. The legend explains the signs and has nothing to press. The family view has no filters, so it hides the button that opens them. The list of people filters by the same level.
 
 ## Photos of people
 
@@ -830,7 +850,7 @@ The address of the deployment is the secret `DRIVE_COPY_ADDRESS` of GitHub Actio
 
 The query string holds the whole state of the page: the view, the filters, the person, and each open window by its own name.
 
-A window with something to say has a value, such as `archive`, `compare`, `document`, `dossier`, `edit`, `export`, `hypothesis`, `kinship`, `people`, `photo`, `questions`, `report`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `book`, `calendar`, `dates`, `failures`, `history`, `notifications`, `recollection`, `timeline`, `tour`, and `week-summary`.
+A window with something to say has a value, such as `archive`, `compare`, `document`, `dossier`, `edit`, `export`, `hypothesis`, `kinship`, `origins`, `people`, `photo`, `questions`, `report`, `suggestion`, `suggestions`, and `tree-3d`. The others have none, such as `appearance`, `book`, `calendar`, `dates`, `failures`, `history`, `notifications`, `recollection`, `timeline`, `tour`, and `week-summary`.
 
 `source/client/app/open-windows.ts` lists every name. Nothing that a person types goes into the address.
 

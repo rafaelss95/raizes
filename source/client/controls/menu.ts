@@ -23,6 +23,7 @@ import {
 import { showRole } from '#source/client/controls/shown-role';
 import { elementOf } from '#source/client/page/dom';
 import { menuCopy } from '#source/client/texts/controls-texts';
+import { welcomeVisitor } from '#source/client/tour/tour-memory';
 import { hasManagement } from '#source/infrastructure/profile-permissions';
 
 const DATE_PART_LENGTH = 2;
@@ -39,6 +40,8 @@ const openers = new Map<string, () => void>([
   ['failures', (): void => pageAction('openFailures')()],
   ['glossary', (): void => pageAction('openGlossary')()],
   ['history', (): void => pageAction('openHistory')()],
+  ['origins', (): void => pageAction('openOrigins')()],
+  ['paths', (): void => pageAction('showPaths')(welcomeVisitor)],
   ['people', (): void => pageAction('openPeople')()],
   ['presentation', (): void => pageAction('showOpening')(pageAction('openTour'))],
   ['progress', (): void => pageAction('openProgress')()],

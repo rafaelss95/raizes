@@ -80,6 +80,7 @@ test('counts the people of each profile and saves what one can do', async () => 
 test('says that the log is empty before the first change', async () => {
   await open('log');
   expect(controlOf('access-body').textContent).toContain(accessLogTexts.empty);
+  expect(controlOf('access-body').textContent).toContain(accessLogTexts.emptyHint);
 });
 
 test('shows the site as a profile before saving it, and comes back to the choices', async () => {

@@ -1,14 +1,18 @@
-import { beforeEach, expect, test } from 'vitest';
-import { viewState } from '#source/client/app/view-state';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { Reach, viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
+import { ancestorLevels } from '#source/client/family/ancestor-numbers';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { kinshipLines } from '#source/client/panel/kinship-lines';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
+import { canopyLayout } from '#source/client/tree/canopy-layout';
 import { familyWith } from '#tests/support/linked-family';
 import { sampleFamily } from '#tests/support/sample-family';
+import { familyWithUnevenLines } from '#tests/support/shared-ancestors';
 
+const GRANDPARENT_LEVEL = 2;
 const PARENTS_NOTE = 'Os pais dele são prováveis. O livro <1> cita os dois. Falta o batismo.';
 const probable = { parentageProof: Proof.PROBABLE };
 const proven = { proof: Proof.ORIGINAL };
@@ -87,3 +91,21 @@ test('counts for a guest only the links between who has died', () => {
   expect(html).not.toContain('data-go-to="child"');
   expect(kinshipLines('mother')).toStrictEqual([]);
 });
+
+test('tells the other degrees of who is an ancestor by lines of different lengths', () => {
+  vi.stubGlobal('innerHeight', GRANDPARENT_LEVEL);
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  setFamily(familyWithUnevenLines());
+  const levels = ancestorLevels('child', 'elder');
+  expect(levels).toStrictEqual([GRANDPARENT_LEVEL, GRANDPARENT_LEVEL + 1]);
+  const { placedPeople } = canopyLayout('child', Reach.COMPLETE, []);
+  const placed = placedPeople.find(({ id }) => id === 'elder');
+  expect(placed?.level).toBe(levels.at(-1));
+  expect(linesOf('elder')).toContain(confidenceTexts.otherDegrees('bisavô/bisavó', 1));
+  expect(linesOf('father')).not.toContain('por outro');
+});
+
+test('lists two other degrees together', () =>
+  expect(confidenceTexts.otherDegrees('bisavô e trisavô', GRANDPARENT_LEVEL)).toContain(
+    'por outros caminhos',
+  ));

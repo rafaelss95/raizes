@@ -28,6 +28,11 @@ function familyBefore(newcomer = NEWCOMER): Family {
   return { ...sceneFamily, documents: [], people };
 }
 
+function familyWithNews(...ids: ReadonlyArray<string>): Family {
+  const createdAt = '2026-03-01T12:00:00Z';
+  return { ...sceneFamily, updates: ids.map((id) => ({ createdAt, id, title: 'A record' })) };
+}
+
 function describedIds(): ReadonlyArray<string> {
   return personIdsIn({ part: 'card' }).filter(
     (id) =>
@@ -121,4 +126,18 @@ test('says that nobody is new', async () => {
   controlOf('filters-button').click();
   press({ inside: { data: { option: 'new' }, inside: 'news-trait-list' }, part: 'only' });
   expect(controlOf('toast').textContent).toBe(newcomerTexts.nobody);
+});
+
+test('starts the bell at zero, and counts only what comes later', async () => {
+  const store = memoryStore();
+  await visit(store, familyWithNews('record', 'clue'));
+  expect(controlOf('notifications-badge').hidden).toBe(true);
+  await visit(store, familyWithNews('record', 'clue', 'later'));
+  expect(controlOf('notifications-badge').hidden).toBe(false);
+  expect(controlOf('notifications-badge').textContent).toBe('1');
+});
+
+test('shows no number while the server has not told what was read', () => {
+  openWholePage({ family: familyWithNews('unseen') });
+  expect(controlOf('notifications-badge').hidden).toBe(true);
 });

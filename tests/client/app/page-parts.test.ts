@@ -22,7 +22,7 @@ test.each([
 
 test('brings the opening film to a first visit', () => {
   showControlsPage();
-  expect(actionsOf(firstScreenParts(''))).toStrictEqual(['showOpening', 'openExport']);
+  expect(actionsOf(firstScreenParts(''))).toStrictEqual(['showOpening', 'showPaths', 'openExport']);
 });
 
 test('brings a guest no window of the family', () => {

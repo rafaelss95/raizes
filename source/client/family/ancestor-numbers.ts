@@ -30,6 +30,11 @@ export function ancestorLines(rootId: string, id: string): ReadonlyArray<Ancesto
   return linesFrom(rootId).get(id) ?? [];
 }
 
+export function ancestorLevels(rootId: string, id: string): ReadonlyArray<number> {
+  const levels = ancestorLines(rootId, id).map(({ ids }) => ids.length - 1);
+  return [...new Set(levels)].toSorted((one, other) => one - other);
+}
+
 export function ancestorNumber(rootId: string, id: string): number | null {
   return ancestorLines(rootId, id).at(0)?.number ?? null;
 }

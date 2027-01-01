@@ -8,6 +8,8 @@ export function openingElements(): OpeningElements {
     caption: elementOf('opening-caption', HTMLElement),
     end: elementOf('opening-end', HTMLElement),
     enter: elementOf('opening-enter', HTMLElement),
+    enterHint: elementOf('opening-enter-hint', HTMLElement),
+    enterTitle: elementOf('opening-enter-title', HTMLElement),
     extra: elementOf('opening-extra', HTMLElement),
     glow: elementOf('opening-glow', HTMLElement),
     mark: elementOf('opening-mark', HTMLElement),
@@ -22,6 +24,8 @@ export type OpeningElements = {
   caption: HTMLElement;
   end: HTMLElement;
   enter: HTMLElement;
+  enterHint: HTMLElement;
+  enterTitle: HTMLElement;
   extra: HTMLElement;
   glow: HTMLElement;
   mark: HTMLElement;

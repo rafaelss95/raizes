@@ -5,13 +5,18 @@ import { rememberViewer } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
+import { firstName } from '#source/client/family/names';
 import {
   closeOpening,
   openingPersonId,
   showOpening,
   startOpening,
 } from '#source/client/scenes/opening/opening-film';
-import { ancestorCountText, openingTexts } from '#source/client/texts/opening-texts';
+import {
+  ancestorCountText,
+  openingTexts,
+  treeBeginningText,
+} from '#source/client/texts/opening-texts';
 import { textsOn } from '#tests/client/scenes/fakes/fake-canvas';
 import {
   pageCanvas,
@@ -75,16 +80,32 @@ test('takes the person to the tree from another view', async () => {
   expect(switchView).toHaveBeenCalledWith(ViewId.CANOPY, true);
 });
 
-test('closes once with the button and the key', async () => {
+test('stops at the paths with the key and closes once', async () => {
   openPage();
   pressKey('Enter');
+  pressKey('Escape');
+  expect(pageElement('opening-end').classList.contains('ready')).toBe(true);
+  await passTime(1000);
+  expect(onClose).not.toHaveBeenCalled();
+  pageElement('opening-enter').fire('click');
+  pressKey('Escape');
+  await passTime(1000);
+  expect(onClose).toHaveBeenCalledOnce();
+  pressKey('Escape');
+  await passTime(1000);
+  expect(onClose).toHaveBeenCalledOnce();
+});
+
+test.each([300, 4000, 9000])('skips the film to its end after %i ms', async (time) => {
+  openPage();
+  await passTime(time);
   pageElement('opening-skip').fire('click');
-  pressKey('Escape');
+  expect(pageElement('opening-mark').hidden).toBe(true);
+  expect(pageElement('opening-end').classList.contains('ready')).toBe(true);
   await passTime(1000);
-  expect(onClose).toHaveBeenCalledOnce();
-  pressKey('Escape');
-  await passTime(1000);
-  expect(onClose).toHaveBeenCalledOnce();
+  expect(pageElement('opening').hidden).toBe(false);
+  expect(pageElement('opening-number').textContent).toBe('4');
+  expect(onClose).not.toHaveBeenCalled();
 });
 
 test('shows the end at once when the person prefers less motion', () => {
@@ -130,7 +151,8 @@ test('fits a long sentence on a phone', () => {
   showOpening(onClose);
   expect(pageElement('opening-sentence').style.fontSize).toBe('17px');
   expect(pageElement('opening-sentence').style.whiteSpace).toBe('');
-  expect(pageElement('opening-enter').textContent).toBe(openingTexts.enterOwn);
+  expect(pageElement('opening-enter-title').textContent).toBe(openingTexts.enterOwn);
+  expect(pageElement('opening-enter-hint').textContent).toBe(openingTexts.nearestOwn);
 });
 
 test('surrounds a person without known parents with light', async () => {
@@ -138,6 +160,8 @@ test('surrounds a person without known parents with light', async () => {
   openPage();
   await passTime(12_000);
   expect(pageElement('opening-number').textContent).toBe('');
+  const beginning = treeBeginningText(firstName('grandfather'));
+  expect(pageElement('opening-enter-hint').textContent).toBe(beginning);
   expect(pageElement('opening-end').classList.contains('ready')).toBe(true);
 });
 

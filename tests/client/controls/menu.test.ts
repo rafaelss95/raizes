@@ -45,8 +45,10 @@ test('closes with Escape or a press outside', () => {
 test.each([
   { action: 'openDates', item: 'dates' },
   { action: 'openGlossary', item: 'glossary' },
+  { action: 'openOrigins', item: 'origins' },
   { action: 'openStories', item: 'stories' },
   { action: 'openExport', item: 'export' },
+  { action: 'showPaths', item: 'paths' },
 ] as const)('opens $item from the menu', ({ action, item }) => {
   const actions = startSampleControls();
   controlOf('menu-button').click();

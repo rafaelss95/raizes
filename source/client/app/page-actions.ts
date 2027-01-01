@@ -61,6 +61,7 @@ export type PageActions = {
   openKinship: (id: string | null) => void;
   openKinshipPair: (pair: string) => void;
   openLevelChanges: () => void;
+  openOrigins: (key?: string) => void;
   openPeople: (value?: string) => void;
   openPerson: (id: string) => void;
   openPersonMenu: (id: string, point: Place) => void;
@@ -97,6 +98,7 @@ export type PageActions = {
   showNews: () => void;
   showNotice: (text: string, undo?: NoticeUndo, undoLabel?: string) => void;
   showOpening: (onClose: () => void) => void;
+  showPaths: (onClose: () => void) => void;
   showRoute: (id: string) => void;
   showToast: (text: string) => void;
   switchView: (view: ViewId, isFlightSkipped?: boolean) => void;

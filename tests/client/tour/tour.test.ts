@@ -119,6 +119,9 @@ test('waits for the opening film to end', async () => {
   pageAction('showOpening')(pageAction('openTour'));
   controlOf('opening-skip').click();
   await vi.advanceTimersByTimeAsync(SETTLED_IN_MILLISECONDS);
+  expect(shownTitle()).toBeNull();
+  controlOf('opening-enter').click();
+  await vi.advanceTimersByTimeAsync(SETTLED_IN_MILLISECONDS);
   expect(controlOf('opening').hidden).toBe(true);
   expect(shownTitle()).toBe(tourTexts.own.title);
 });

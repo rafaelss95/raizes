@@ -25,6 +25,7 @@ export enum WindowName {
   LEVEL_CHANGES = 'level-changes',
   NOTIFICATIONS = 'notifications',
   OPENING = 'opening',
+  ORIGINS = 'origins',
   PEOPLE = 'people',
   PHOTO = 'photo',
   PROGRESS = 'progress',

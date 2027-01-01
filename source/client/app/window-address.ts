@@ -67,6 +67,7 @@ const checks = new Map<WindowName, ValueCheck>([
   [WindowName.GLOSSARY, isOptionalId],
   [WindowName.GODPARENT, (value): boolean => CHOICES_PATTERN.test(value)],
   [WindowName.HYPOTHESIS, (value): boolean => family().hypotheses.some(({ id }) => id === value)],
+  [WindowName.ORIGINS, (value): boolean => CHOICES_PATTERN.test(value)],
   [WindowName.PEOPLE, isPeopleFilter],
   [WindowName.PHOTO, isKnownPerson],
   [WindowName.PROGRESS, isOptionalDistance],

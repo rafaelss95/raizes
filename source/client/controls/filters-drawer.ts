@@ -12,6 +12,7 @@ import { changeFilter, resetFilters } from '#source/client/controls/filter-chang
 import { closeOpenMultiselect } from '#source/client/controls/multiselect';
 import { closeSelects } from '#source/client/controls/select-menu';
 import { elementOf, isPhone } from '#source/client/page/dom';
+import { isFamilyView } from '#source/client/views/shown-view';
 
 const OPEN_LIST_SELECTOR = '.floating-popup:not([hidden])';
 const reaches = new Map<string, Reach>(Object.values(Reach).map((reach) => [reach, reach]));
@@ -33,7 +34,7 @@ export function startFiltersDrawer(): void {
   const button = elementOf('filters-button', HTMLElement);
   registerWindow(WindowName.FILTERS, {
     close: () => setDrawerOpen(false),
-    open: () => setDrawerOpen(true),
+    open: () => setDrawerOpen(!isFamilyView()),
   });
   button.addEventListener('click', () => setDrawerOpen(!isDrawerOpen()));
   elementOf('filters-close', HTMLElement).addEventListener('click', () => {

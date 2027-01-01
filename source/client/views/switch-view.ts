@@ -1,5 +1,6 @@
 import { updateAddress } from '#source/client/app/address';
 import { StorageKey, storedText, storeText } from '#source/client/app/browser-storage';
+import { closeWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { MapSheetKind, viewState, ViewId } from '#source/client/app/view-state';
 import { releaseView } from '#source/client/controls/drawer-space';
@@ -43,6 +44,10 @@ export function applyViewLayout(): void {
   const views = elementOf('views', HTMLElement);
   elementOf('tab-tree', HTMLElement).dataset.view = view;
   elementOf('filters-drawer', HTMLElement).dataset.view = view;
+  elementOf('filters-button', HTMLElement).hidden = isFamilyView();
+  if (isFamilyView()) {
+    closeWindow(WindowName.FILTERS);
+  }
   readingPane().hidden = !isReadingView();
   viewportElement().hidden = !isDrawingView();
   elementOf('family-map', HTMLElement).hidden = !isMapView();

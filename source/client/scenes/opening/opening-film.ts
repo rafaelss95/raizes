@@ -11,7 +11,6 @@ import {
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';
-import { isViewer } from '#source/client/app/viewer';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { drawingScale } from '#source/client/scenes/camera/canvas-frame';
 import { adjustedPace, filmSeconds } from '#source/client/scenes/camera/frame-pace';
@@ -29,12 +28,17 @@ import { drawOpeningFrame } from '#source/client/scenes/opening/opening-drawing'
 import { openingElements } from '#source/client/scenes/opening/opening-elements';
 import { measuredFooter } from '#source/client/scenes/opening/opening-measure';
 import { NarrationStage, openingNarration } from '#source/client/scenes/opening/opening-narration';
+import {
+  followPath,
+  nameFirstPath,
+  windowPaths,
+} from '#source/client/scenes/opening/opening-paths';
 import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
 import { openingGlowOpacity } from '#source/client/scenes/opening/opening-view';
-import { openingTexts } from '#source/client/texts/opening-texts';
 import { focusWindow, returnFocus } from '#source/client/windows/window-focus';
 
 const ARRIVAL_DELAY_IN_MILLISECONDS = 260;
+const LARGEST_FOOTER = 0.6;
 const MARK_FADE_IN_MILLISECONDS = 520;
 const MARK_TIME_IN_MILLISECONDS = 3500;
 const PHONE_WIDTH_IN_PIXELS = 720;
@@ -54,6 +58,16 @@ const film: OpeningFilm = {
 };
 
 export function closeOpening(view: ViewId | null = null): void {
+  leaveOpening(() => {
+    if (view != null || !isMotionReduced()) {
+      enterTree(view);
+    }
+    returnFocus(openingElements().opening);
+    film.onClose?.();
+  });
+}
+
+function leaveOpening(arrive: () => void): void {
   const elements = openingElements();
   const { opening } = elements;
   if (!isShown(opening) || film.leaving != null) {
@@ -62,11 +76,7 @@ export function closeOpening(view: ViewId | null = null): void {
   closedWindow(WindowName.OPENING);
   if (isMotionReduced()) {
     finishOpening(elements);
-    if (view != null) {
-      enterTree(view);
-    }
-    returnFocus(opening);
-    film.onClose?.();
+    arrive();
     return;
   }
   const place = `${String(opening.clientWidth / 2)}px ${String(opening.clientHeight * 0.7)}px`;
@@ -82,13 +92,7 @@ export function closeOpening(view: ViewId | null = null): void {
     }
   };
   afterAnimation(animation, finish).catch(finish);
-  film.arrivalTimer = Number(
-    setTimeout(() => {
-      enterTree(view);
-      returnFocus(opening);
-      film.onClose?.();
-    }, ARRIVAL_DELAY_IN_MILLISECONDS),
-  );
+  film.arrivalTimer = Number(setTimeout(arrive, ARRIVAL_DELAY_IN_MILLISECONDS));
 }
 
 export function openingPersonId(): string | null {
@@ -97,26 +101,11 @@ export function openingPersonId(): string | null {
 
 export function showOpening(onClose: () => void): void {
   const elements = openingElements();
-  const { canvas, caption, end, enter, extra, mark, opening, sentence } = elements;
-  const id = currentStartPersonId();
-  stopLeaving();
-  opening.hidden = false;
-  openedWindow(WindowName.OPENING);
-  film.footer = measuredFooter(elements, id);
-  enter.textContent = isViewer(id) ? openingTexts.enterOwn : openingTexts.enter;
-  const scene = buildOpeningScene(id, openingStage(elements));
-  Object.assign(film, { elapsed: 0, lastFrame: performance.now(), onClose, scene });
-  for (const element of [caption, extra, sentence]) {
-    clearAnimatedText(element);
-  }
-  end.hidden = true;
-  end.classList.remove('ready');
-  opening.style.clipPath = '';
-  storeText(StorageKey.OPENING, SEEN_TEXT);
+  const { canvas, mark, opening } = elements;
+  prepareOpening(elements, onClose);
   if (isMotionReduced()) {
-    showFrame(elements, scene, scene.arrival + STILL_TIME_AFTER_ARRIVAL_IN_SECONDS);
+    showEnd(elements);
   } else {
-    opening.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420 });
     canvas.width = canvas.clientWidth;
     mark.hidden = false;
     waitForMark(elements, performance.now());
@@ -124,20 +113,62 @@ export function showOpening(onClose: () => void): void {
   focusWindow(opening);
 }
 
+function showPaths(onClose: () => void): void {
+  const elements = openingElements();
+  prepareOpening(elements, onClose);
+  showEnd(elements);
+  focusWindow(elements.opening);
+}
+
+function prepareOpening(elements: OpeningElements, onClose: () => void): void {
+  const { caption, end, extra, opening, sentence } = elements;
+  const id = currentStartPersonId();
+  stopLeaving();
+  opening.hidden = false;
+  openedWindow(WindowName.OPENING);
+  film.footer = measuredFooter(elements, id);
+  const scene = buildOpeningScene(id, openingStage(elements));
+  Object.assign(film, { elapsed: 0, lastFrame: performance.now(), onClose, scene });
+  nameFirstPath(elements, scene);
+  for (const element of [caption, extra, sentence]) {
+    clearAnimatedText(element);
+  }
+  end.hidden = true;
+  end.classList.remove('ready');
+  opening.style.clipPath = '';
+  storeText(StorageKey.OPENING, SEEN_TEXT);
+  if (!isMotionReduced()) {
+    opening.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420 });
+  }
+}
+
 export function startOpening(): void {
   const elements = openingElements();
-  registerPageActions({ showOpening });
+  registerPageActions({ showOpening, showPaths });
   registerWindow(WindowName.OPENING, {
     close: closeOpening,
     open: () => showOpening(pageAction('showHint')),
   });
-  elementOf('opening-skip', HTMLElement).addEventListener('click', () => closeOpening());
+  elementOf('opening-skip', HTMLElement).addEventListener('click', () => {
+    skipFilm(elements);
+    elements.opening.focus({ preventScroll: true });
+  });
   elements.enter.addEventListener('click', () => closeOpening(ViewId.CANOPY));
+  for (const path of windowPaths) {
+    elementOf(path.buttonId, HTMLElement).addEventListener('click', () =>
+      leaveOpening(() => followPath(path, () => showPaths(film.onClose ?? pageAction('showHint')))),
+    );
+  }
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      closeOpening();
-    } else if (event.key === 'Tab' && isShown(elements.opening) && film.leaving == null) {
+    if (!isShown(elements.opening) || film.leaving != null) {
+      return;
+    }
+    if (event.key === 'Tab') {
       moveFocusInside(elements.opening, event);
+    } else if (event.key === 'Escape' && isAtEnd(elements)) {
+      closeOpening();
+    } else if (event.key === 'Escape') {
+      skipFilm(elements);
     }
   });
   new ResizeObserver(() => rebuildOpening(elements)).observe(elements.opening);
@@ -185,7 +216,7 @@ function openingStage({ canvas, opening }: OpeningElements): OpeningStage {
   const footer = film.footer ?? (width > PHONE_WIDTH_IN_PIXELS ? 226 : 206);
   return {
     canvas,
-    footer: Math.min(footer, height * 0.46),
+    footer: Math.min(footer, height * LARGEST_FOOTER),
     height,
     scale: drawingScale(film.pace.sharpness),
     top: 58,
@@ -224,6 +255,32 @@ function showFrame(elements: OpeningElements, scene: OpeningScene, time: number)
   const { style } = elements.glow;
   style.opacity = openingGlowOpacity(scene, time).toFixed(3);
   narrate(elements, scene, time);
+}
+
+function isAtEnd({ end }: OpeningElements): boolean {
+  return isShown(end) && end.classList.contains('ready');
+}
+
+function showEnd(elements: OpeningElements): void {
+  const { scene } = film;
+  if (scene == null) {
+    return;
+  }
+  cancelAnimationFrame(film.request);
+  clearTimeout(film.markTimer);
+  Object.assign(elements.mark, { hidden: true });
+  film.elapsed = scene.arrival + STILL_TIME_AFTER_ARRIVAL_IN_SECONDS;
+  film.lastFrame = performance.now();
+  showFrame(elements, scene, film.elapsed);
+  if (!isMotionReduced()) {
+    film.request = requestAnimationFrame((now) => runOpening(elements, now));
+  }
+}
+
+function skipFilm(elements: OpeningElements): void {
+  if (film.leaving == null && !isAtEnd(elements)) {
+    showEnd(elements);
+  }
 }
 
 function stopLeaving(): void {

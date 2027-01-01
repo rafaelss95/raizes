@@ -8,6 +8,7 @@ import {
   totalPages,
 } from '#source/client/scenes/book/book-counts';
 import {
+  chooseEverything,
   chooseItems,
   choosePart,
   restoreSelection,
@@ -39,6 +40,7 @@ const measuredBook = {
 function open(): void {
   openWholePage({ family: bookFamily });
   restoreSelection();
+  chooseEverything();
   forgetPageCounts();
 }
 

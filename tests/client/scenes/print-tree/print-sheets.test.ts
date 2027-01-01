@@ -3,6 +3,7 @@ import type { Family } from '#source/client/family/family-types';
 import type { PrintSheet } from '#source/client/scenes/print-tree/print-types';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
+import { ancestorDepths } from '#source/client/family/relatives';
 import { printSheet } from '#source/client/scenes/print-tree/print-sheets';
 import { PrintModel } from '#source/client/scenes/print-tree/print-types';
 import { FakePage } from '#tests/client/scenes/fakes/fake-brand-page';
@@ -80,3 +81,9 @@ test('starts from someone without parents', () => {
   const sheets = models.map((model) => drawn(model, alone));
   expect(sheets.map(({ personCount }) => personCount)).toStrictEqual([1, 1, 1]);
 });
+
+test.each(families)('counts each person of $name once in the rings', ({ family }) =>
+  expect(drawn(PrintModel.RINGS, family).personCount).toBe(
+    ancestorDepths(family.startPersonId).size,
+  ),
+);

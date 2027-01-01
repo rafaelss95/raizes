@@ -17,6 +17,7 @@ export const SAMPLE_MARKUP = `
   <button data-element="filters-button"><span data-element="filters-badge" hidden></span></button>
   <button data-element="menu-button" class="news"></button>
   <nav data-element="menu"><div data-element="menu-list"><div data-element="menu-settings"></div></div>
+    <button class="menu-item" data-opens="paths"></button>
     <button class="menu-item" data-opens="appearance"></button>
     <button class="menu-item" data-opens="dates"></button>
     <button class="menu-item" data-opens="glossary"></button>
@@ -24,6 +25,7 @@ export const SAMPLE_MARKUP = `
     <button class="menu-item" data-opens="book"></button>
     <button class="menu-item" data-opens="export"></button>
     <button class="menu-item" data-opens="presentation"></button>
+    <button class="menu-item" data-opens="origins"></button>
     <button class="menu-item" data-opens="progress"></button>
     <button class="menu-item" data-opens="questions"></button>
     <button class="menu-item" data-opens="recollection"></button>
@@ -122,6 +124,7 @@ export const SAMPLE_MARKUP = `
 <div data-element="hypothesis-modal" class="suggestion-modal" hidden>
   <div class="suggestion-box">
     <form data-element="hypothesis-form">
+      <button data-element="hypothesis-close" data-dismiss data-part="close"></button>
       <p data-element="hypothesis-branch"></p><p data-element="hypothesis-meaning"></p><p data-element="hypothesis-name"></p>
       <div><select data-element="hypothesis-sender"></select></div>
       <div data-element="hypothesis-sender-other-field"><input data-element="hypothesis-sender-other"/></div>
@@ -215,6 +218,11 @@ export const SAMPLE_MARKUP = `
 <div data-element="godparent-modal" class="suggestion-modal" hidden>
   <button data-dismiss data-part="close"></button>
   <div data-element="godparent-body" class="window-body"></div>
+</div>
+<div data-element="origins-modal" class="suggestion-modal" hidden>
+  <div data-element="origins-head"></div>
+  <button data-dismiss data-part="close"></button>
+  <div data-element="origins-body" class="window-body"></div>
 </div>
 <div data-element="progress-modal" class="suggestion-modal" hidden>
   <button data-dismiss data-part="close"></button>

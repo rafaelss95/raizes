@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest';
-import { percentText, shortPercentText } from '#source/client/texts/percent-texts';
+import {
+  percentText,
+  sharePercentText,
+  shortPercentText,
+} from '#source/client/texts/percent-texts';
 
 const GREAT_GREAT_GRANDPARENTS = 4;
 const MANY_PLACES = 512;
@@ -19,3 +23,13 @@ test('shortens the lowest percentage beside the tree', () => {
   expect(shortPercentText(1, GREAT_GREAT_GRANDPARENTS)).toBe('25%');
   expect(shortPercentText(1, MANY_PLACES)).toBe('<1%');
 });
+
+test.each([
+  { share: 0, text: '0%' },
+  { share: 0.0001, text: 'menos de 0,1%' },
+  { share: 0.0625, text: '6,3%' },
+  { share: 0.125, text: '12,5%' },
+  { share: 1, text: '100%' },
+])('writes a share of $share as $text', ({ share, text }) =>
+  expect(sharePercentText(share)).toBe(text),
+);
