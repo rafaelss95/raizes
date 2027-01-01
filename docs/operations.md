@@ -836,7 +836,7 @@ The owner can choose other branches for one administrator, in the screen of that
 
 Without a choice the branches follow the linked person, and a change of profile forgets the choice. More than one administrator can have the same branch.
 
-The list of e-mails has the owner first, then the administrators, then everyone else, each group by name.
+The list of e-mails has the person who is looking first, then the owner, the administrators, and everyone else, each group by name. Every list of people also starts with the person who is looking, and the rest goes by name.
 
 ### Reserved documents
 

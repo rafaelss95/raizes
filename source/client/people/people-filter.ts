@@ -9,7 +9,7 @@ import { family, isGuest } from '#source/client/family/family-store';
 import { kinGroupOf, kinGroupValue } from '#source/client/family/kin-groups';
 import { LinkLevel } from '#source/client/family/link-level';
 import { pathLevel } from '#source/client/family/path-level';
-import { isPersonMatch } from '#source/client/family/people-list';
+import { comparePeople, isPersonMatch } from '#source/client/family/people-list';
 import { hasPhoto } from '#source/client/photos/person-photos';
 
 export enum LifeState {
@@ -24,7 +24,6 @@ export enum MissingPart {
   WHOLE = 'complete',
 }
 
-const collator = new Intl.Collator('pt-BR', { sensitivity: 'base' });
 export const everyone: PeopleFilter = {
   branches: null,
   ids: null,
@@ -59,7 +58,7 @@ export function isPeopleFilter(value: string): boolean {
 export function listedPeople(): ReadonlyArray<Person> {
   return family()
     .people.filter(({ isPlaceholder }) => isPlaceholder !== true)
-    .toSorted((one, other) => collator.compare(one.name, other.name));
+    .toSorted(comparePeople);
 }
 
 export function peopleMatching(filter: PeopleFilter, searchText = ''): ReadonlyArray<Person> {

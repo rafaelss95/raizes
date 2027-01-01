@@ -83,6 +83,9 @@ test('sorts and searches the list of people', () => {
   const people = [personOf('half'), personOf('aunt'), personOf('child')];
   const names = people.toSorted(comparePeople).map(({ name }) => name);
   expect(names).toStrictEqual(people.map(({ name }) => name).toSorted());
+  setViewer('half');
+  expect(people.toSorted(comparePeople).at(0)?.id).toBe('half');
+  setViewer(null);
   expect(isPersonMatch('companion', ' FÁBIO ')).toBe(true);
   expect(nameWithSurname('child')).toBe('Ana Clara Lago');
   expect(shortPersonName(personOf('grandfather'))).toBe('Gil Filho');
