@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { OpeningScene } from '#source/client/scenes/opening/opening-types';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
 import { limbColor, SceneSide } from '#source/client/scenes/opening/night-colors';
@@ -109,6 +110,31 @@ test('keeps the whole tree on the screen', () => {
   }
 });
 
+test('fills the screen with a tree of many generations', () => {
+  setFamily(repeatedAncestors(10));
+  const scene = buildOpeningScene('person-0-0', stage);
+  const { placed } = openingView(scene, scene.arrival, stage);
+  const points = scene.nodes.map((node) => placed(node));
+  const heights = points.map(({ y }) => y);
+  expect(Math.min(...points.map(({ x }) => x))).toBeGreaterThan(0);
+  expect(Math.max(...points.map(({ x }) => x))).toBeLessThan(stage.width);
+  expect(Math.min(...heights)).toBeGreaterThan(stage.top);
+  expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(400);
+});
+
+test('keeps the order of a generation in a crowded tree', () => {
+  setFamily(repeatedAncestors(10));
+  const places = topPositions(buildOpeningScene('person-0-0', stage));
+  expect(places).toHaveLength(512);
+  expect(places).toStrictEqual(places.toSorted((one, other) => one - other));
+});
+
+test('leaves only the crown leaves where people are close together', () => {
+  setFamily(repeatedAncestors(10));
+  const { leaves } = buildOpeningScene('person-0-0', stage);
+  expect(leaves.length).toBeLessThan(1022 * 31);
+});
+
 test('lights the tree at the end', () => {
   const scene = buildOpeningScene('child', stage);
   expect(endingAt(scene, 0)).toBe(0);
@@ -176,4 +202,8 @@ test('counts the descendants of a person without known parents', () => {
 
 function positionsAt(id: string, searchedLevel: number): ReadonlyArray<number> {
   return placedAncestors(id).flatMap(({ level, x }) => (level === searchedLevel ? [x] : []));
+}
+
+function topPositions({ depth, nodes }: OpeningScene): ReadonlyArray<number> {
+  return nodes.flatMap(({ level, x }) => (level === depth ? [x] : []));
 }
