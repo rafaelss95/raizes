@@ -13,9 +13,6 @@ import {
   correctionHeadHtml,
   markedHtml,
 } from '#source/client/corrections/correction-markup';
-import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
-import { rememberFormValues } from '#source/client/dialogs/discard-confirmation';
-import { closeSheet, isSheetOpen, listenToSheet, showSheet } from '#source/client/dialogs/sheet';
 import { documentText, hasSameLines, textPartOrNull } from '#source/client/family/document-text';
 import { family } from '#source/client/family/family-store';
 import { showFormError, showFormStatus } from '#source/client/forms/form-status';
@@ -30,8 +27,11 @@ import {
 import { formCopy } from '#source/client/texts/forms-texts';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { builtFamily } from '#source/client/tree-changes/changes-store';
-import { saveTreeChange } from '#source/client/tree-changes/edit-dialog';
+import { saveTreeChange } from '#source/client/tree-changes/edit-window';
 import { closeFormSheet } from '#source/client/tree-changes/editor-window';
+import { rememberFormValues } from '#source/client/windows/discard-confirmation';
+import { closeSheet, isSheetOpen, listenToSheet, showSheet } from '#source/client/windows/sheet';
+import { startDismissal } from '#source/client/windows/window-dismissal';
 import { SuggestionKind, wireFields } from '#source/infrastructure/wire-format';
 
 const FORM = 'correction';

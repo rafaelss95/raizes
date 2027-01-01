@@ -1,16 +1,16 @@
-import type { Sheet } from '#source/client/dialogs/sheet';
 import type { Person } from '#source/client/family/family-types';
+import type { Sheet } from '#source/client/windows/sheet';
 import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { closestElement } from '#source/client/controls/elements';
 import { searchHits } from '#source/client/controls/search-hits';
-import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { family } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
 import { comparePeople } from '#source/client/family/people-list';
 import { elementOf } from '#source/client/page/dom';
 import { controlsCopy } from '#source/client/texts/controls-texts';
+import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/windows/sheet';
 
 const APPLE_PATTERN = /Mac|iPad|iPhone/u;
 const EDITABLE_SELECTOR = 'input, select, textarea, [contenteditable]';

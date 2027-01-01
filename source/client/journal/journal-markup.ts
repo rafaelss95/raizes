@@ -2,7 +2,6 @@ import type { Inquiry, Search } from '#source/client/family/family-types';
 import type { Journal } from '#source/client/journal/journal-client';
 import type { JournalDay } from '#source/client/journal/journal-days';
 import type { JournalRow } from '#source/client/journal/journal-row';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { SearchOutcome } from '#source/client/family/family-types';
 import { inquiryRow } from '#source/client/journal/inquiry-markup';
 import { isPending } from '#source/client/journal/inquiry-status';
@@ -18,6 +17,7 @@ import {
   sentText,
   untitledTexts,
 } from '#source/client/texts/journal-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 const HINT_PLACE_COUNT = 3;
 const SHOWN_INQUIRY_COUNT = 2;

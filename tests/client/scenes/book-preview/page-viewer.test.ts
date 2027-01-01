@@ -1,10 +1,10 @@
 import { expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { pageAction } from '#source/client/app/page-actions';
-import { LoadingState } from '#source/client/dialogs/loading';
 import { samples } from '#source/client/scenes/book-preview/samples';
 import { sampledBook } from '#source/client/scenes/book/book-pages';
 import { samplePlaceText } from '#source/client/texts/book-texts';
+import { LoadingState } from '#source/client/windows/loading';
 import { MissingElementError } from '#source/errors/missing-element-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {

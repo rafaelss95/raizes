@@ -6,7 +6,6 @@ import { currentProfile } from '#source/client/access/access-role';
 import { pageAction } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { dayKey } from '#source/client/controls/menu';
-import { waitingHtml } from '#source/client/dialogs/loading';
 import { elementOf } from '#source/client/page/dom';
 import { questionsMessageHtml } from '#source/client/questions/questions-markup';
 import { requestZip } from '#source/client/questions/request-files';
@@ -15,6 +14,7 @@ import { requestPlan } from '#source/client/questions/request-plan';
 import { loadResearchLog, markRequests } from '#source/client/questions/research-log';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 import { requestFileName, requestTexts } from '#source/client/texts/request-texts';
+import { waitingHtml } from '#source/client/windows/loading';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 import { RequestState } from '#source/infrastructure/wire-format';
 

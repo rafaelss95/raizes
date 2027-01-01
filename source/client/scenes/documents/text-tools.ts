@@ -11,7 +11,7 @@ import { ignoreFailure } from '#source/client/controls/elements';
 import { TextPart, textPartOrNull } from '#source/client/family/document-text';
 import { isGuest } from '#source/client/family/family-store';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
-import { closestElement } from '#source/client/scenes/camera/dialog-motion';
+import { closestElement } from '#source/client/scenes/camera/window-motion';
 import {
   showChosenSpeed,
   showVoiceState,

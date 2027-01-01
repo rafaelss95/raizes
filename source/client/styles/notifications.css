@@ -4,7 +4,7 @@
   }
 }
 
-.family-dialog .notification-link {
+.family-window .notification-link {
   background-color: transparent;
   border: 0;
   color: var(--accent);
@@ -15,11 +15,11 @@
   text-underline-offset: 0.1875rem;
 }
 
-.family-dialog .notification-link:active {
+.family-window .notification-link:active {
   opacity: 0.7;
 }
 
-.family-dialog .read-all {
+.family-window .read-all {
   background-color: transparent;
   border: 0;
   color: var(--accent);
@@ -39,16 +39,16 @@
   }
 }
 
-.family-dialog .read-all:active {
+.family-window .read-all:active {
   opacity: 0.7;
 }
 
-.family-dialog .read-all:focus-visible {
+.family-window .read-all:focus-visible {
   outline: 0.125rem solid var(--accent);
   outline-offset: 0.125rem;
 }
 
-.family-dialog .read-all[hidden] {
+.family-window .read-all[hidden] {
   display: none;
 }
 
@@ -153,7 +153,7 @@
   }
 }
 
-.notifications-panel .dialog-body {
+.notifications-panel .window-body {
   flex: 1;
 }
 

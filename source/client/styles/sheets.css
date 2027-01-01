@@ -1,4 +1,4 @@
-.maintenance-modal .dialog-body[hidden] {
+.maintenance-modal .window-body[hidden] {
   display: none;
 }
 
@@ -71,8 +71,8 @@
   display: none;
 }
 
-.sheet-tabs:not(:empty) ~ .dialog-body {
-  --dialog-body-top: 0;
+.sheet-tabs:not(:empty) ~ .window-body {
+  --window-body-top: 0;
 }
 
 .steady-modal .list-box {

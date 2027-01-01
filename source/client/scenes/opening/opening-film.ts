@@ -12,15 +12,14 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { currentStartPersonId } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';
 import { isViewer } from '#source/client/app/viewer';
-import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { drawingScale } from '#source/client/scenes/camera/canvas-frame';
+import { adjustedPace, filmSeconds } from '#source/client/scenes/camera/frame-pace';
 import {
   afterAnimation,
   isShown,
   moveFocusInside,
-} from '#source/client/scenes/camera/dialog-motion';
-import { adjustedPace, filmSeconds } from '#source/client/scenes/camera/frame-pace';
+} from '#source/client/scenes/camera/window-motion';
 import {
   clearAnimatedText,
   SMOOTH_EASING,
@@ -33,6 +32,7 @@ import { NarrationStage, openingNarration } from '#source/client/scenes/opening/
 import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
 import { openingGlowOpacity } from '#source/client/scenes/opening/opening-view';
 import { openingTexts } from '#source/client/texts/opening-texts';
+import { focusWindow, returnFocus } from '#source/client/windows/window-focus';
 
 const ARRIVAL_DELAY_IN_MILLISECONDS = 260;
 const MARK_FADE_IN_MILLISECONDS = 520;
@@ -121,7 +121,7 @@ export function showOpening(onClose: () => void): void {
     mark.hidden = false;
     waitForMark(elements, performance.now());
   }
-  focusDialog(opening);
+  focusWindow(opening);
 }
 
 export function startOpening(): void {

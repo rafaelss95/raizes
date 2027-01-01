@@ -1,5 +1,4 @@
 import type { ListedFailure } from '#source/client/site-failures/failures-client';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { escapedHtml } from '#source/client/page/dom';
 import {
   failureLines,
@@ -9,6 +8,7 @@ import {
   screenText,
 } from '#source/client/texts/failures-texts';
 import { shortMomentText } from '#source/client/texts/moment-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 export function failuresHtml(failures: ReadonlyArray<ListedFailure>, now: Date): string {
   if (failures.length === 0) {

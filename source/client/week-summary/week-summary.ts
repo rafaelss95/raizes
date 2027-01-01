@@ -6,8 +6,6 @@ import { loadRole } from '#source/client/access/access-client';
 import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { closestElement, ignoreFailure } from '#source/client/controls/elements';
-import { waitingHtml } from '#source/client/dialogs/loading';
-import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { brazilianDay } from '#source/client/family-dates/brazilian-day';
 import { elementOf } from '#source/client/page/dom';
 import { retryHtml } from '#source/client/suggestions/suggestions-markup';
@@ -17,6 +15,8 @@ import { loadTreeHistory } from '#source/client/tree-changes/changes-client';
 import { weekHtml } from '#source/client/week-summary/week-markup';
 import { addedRows, noticeRows, waitingRows } from '#source/client/week-summary/week-rows';
 import { loadWeekSummary } from '#source/client/week-summary/week-summary-client';
+import { waitingHtml } from '#source/client/windows/loading';
+import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/windows/sheet';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 const alertsTarget = { name: WindowName.ALERTS, value: '' };

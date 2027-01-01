@@ -7,14 +7,6 @@ import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { waitingHtml } from '#source/client/dialogs/loading';
-import {
-  closeSheet,
-  isSheetOpen,
-  listenToSheet,
-  showSheet,
-  startSheet,
-} from '#source/client/dialogs/sheet';
 import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { ChangeState } from '#source/client/proposals/change-state';
@@ -43,6 +35,14 @@ import { retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { approvedText, proposalTexts, savingText } from '#source/client/texts/proposal-texts';
 import { doneText } from '#source/client/texts/tree-changes-texts';
 import { builtFamily, showSavedEntries } from '#source/client/tree-changes/changes-store';
+import { waitingHtml } from '#source/client/windows/loading';
+import {
+  closeSheet,
+  isSheetOpen,
+  listenToSheet,
+  showSheet,
+  startSheet,
+} from '#source/client/windows/sheet';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 enum SendState {

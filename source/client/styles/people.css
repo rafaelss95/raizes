@@ -18,10 +18,10 @@
 }
 
 .people-modal {
-  --dialog-body-top: var(--space-8);
+  --window-body-top: var(--space-8);
 }
 
-.people-modal .dialog-body {
+.people-modal .window-body {
   flex: auto;
 }
 

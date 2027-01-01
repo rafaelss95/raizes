@@ -156,10 +156,6 @@
   text-wrap: balance;
 }
 
-.questions-modal .dialog-body {
-  flex: auto;
-}
-
 .questions-modal .sheet-tabs:not(:empty) {
   display: grid;
   gap: var(--space-8);
@@ -167,6 +163,10 @@
 
 .questions-modal .suggestion-picture {
   max-height: 12rem;
+}
+
+.questions-modal .window-body {
+  flex: auto;
 }
 
 .sheet-foot > .file-choice {

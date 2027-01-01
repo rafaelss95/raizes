@@ -1,10 +1,10 @@
 import type { ShownNotification } from '#source/client/notifications/notification-store';
 import { WindowName } from '#source/client/app/open-windows';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { NotificationTime } from '#source/client/notifications/notification-store';
 import { escapedHtml } from '#source/client/page/dom';
 import { shortMomentText } from '#source/client/texts/moment-texts';
 import { notificationsTexts, readButtonText } from '#source/client/texts/notifications-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 const ALERT_PATH =
   '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.500"/>';

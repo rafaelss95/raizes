@@ -1,5 +1,4 @@
 import type { StoredCopy } from '#source/infrastructure/backups/stored-copies';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { escapedHtml } from '#source/client/page/dom';
 import {
   backupsNoteText,
@@ -8,6 +7,7 @@ import {
   restoreQuestion,
 } from '#source/client/texts/backups-texts';
 import { fullMomentText } from '#source/client/texts/moment-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 import { KEPT_MONTH_COUNT } from '#source/infrastructure/backups/copy-names';
 
 export enum BackupsWork {

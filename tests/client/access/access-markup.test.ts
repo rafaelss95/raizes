@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { AccessEmail } from '#source/client/access/access-client';
 import {
-  accessDialogHtml,
+  accessHtml,
   addFormHtml,
   confirmationHtml,
   emailListHtml,
@@ -76,7 +76,7 @@ function instantIn(hourCount: number): string {
 }
 
 test('lets the body scroll while a panel behind it holds the page', () =>
-  expect(accessDialogHtml()).toContain('data-element="access-body" data-scroll-area'));
+  expect(accessHtml()).toContain('data-element="access-body" data-scroll-area'));
 
 test('shows one row for each person, with the name, the e-mail, and the kind', () => {
   const html = emailListHtml([administrator, friend, guest]);

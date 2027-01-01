@@ -1,13 +1,12 @@
-import type { EmptyList } from '#source/client/dialogs/empty-list';
 import type { Person } from '#source/client/family/family-types';
 import type {
   FamilySuggestion,
   SentFile,
   ShownEvent,
 } from '#source/client/suggestions/suggestions-client';
+import type { EmptyList } from '#source/client/windows/empty-list';
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { comparisonHtml } from '#source/client/corrections/correction-markup';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { documentText } from '#source/client/family/document-text';
 import { family, findPerson, personOf } from '#source/client/family/family-store';
 import { initials } from '#source/client/family/names';
@@ -25,6 +24,7 @@ import {
   suggestionsTexts,
 } from '#source/client/texts/suggestions-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 import { ATTACHMENTS_PATH, SuggestionStatus } from '#source/infrastructure/wire-format';
 
 export enum SuggestionTab {
@@ -190,7 +190,7 @@ export function suggestButtonHtml(): string {
 
 export function titleHtml(isReviewer: boolean): string {
   const text = isReviewer ? suggestionsTexts.received : suggestionsTexts.sent;
-  return `<h2 id="suggestions-title">${text}</h2>${isReviewer ? adminBadgeHtml() : ''}`;
+  return `<h2 class="window-title" id="suggestions-title">${text}</h2>${isReviewer ? adminBadgeHtml() : ''}`;
 }
 
 function actionHtml(status: SuggestionStatus, text: string, isPrimary = false): string {

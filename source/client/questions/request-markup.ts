@@ -1,6 +1,5 @@
 import type { RequestItem, RequestPlan } from '#source/client/questions/request-plan';
 import { adminBadgeHtml, adminLockHtml } from '#source/client/access/admin-badge';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { escapedHtml } from '#source/client/page/dom';
 import { isReadSince } from '#source/client/questions/request-plan';
 import {
@@ -9,6 +8,7 @@ import {
   requestTexts,
   waitingSinceText,
 } from '#source/client/texts/request-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 export function openRequestHtml(): string {
   return `<div class="sheet-foot"><button class="button request-open" data-request type="button">${requestTexts.open}${adminLockHtml(true)}</button></div>`;

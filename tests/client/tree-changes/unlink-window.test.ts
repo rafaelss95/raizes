@@ -1,13 +1,13 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { pageAction } from '#source/client/app/page-actions';
-import { startDiscardConfirmation } from '#source/client/dialogs/discard-confirmation';
 import { findPerson } from '#source/client/family/family-store';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { unlinkTexts } from '#source/client/texts/unlink-texts';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
-import { startHistory } from '#source/client/tree-changes/history-dialog';
+import { startHistory } from '#source/client/tree-changes/history-window';
 import { startUnlink } from '#source/client/tree-changes/unlink-window';
+import { startDiscardConfirmation } from '#source/client/windows/discard-confirmation';
 import { copy } from '#source/copy';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';

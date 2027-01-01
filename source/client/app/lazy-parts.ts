@@ -4,8 +4,8 @@ import { openWindows, registerWindow, showWindow } from '#source/client/app/open
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { shownAddress } from '#source/client/app/page-address';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { confirmOpenForms } from '#source/client/dialogs/discard-confirmation';
 import { lazyPartsTexts } from '#source/client/texts/lazy-parts-texts';
+import { confirmOpenForms } from '#source/client/windows/discard-confirmation';
 import { MissingFileError } from '#source/errors/missing-file-error';
 
 const PAUSE_IN_MILLISECONDS = 50;

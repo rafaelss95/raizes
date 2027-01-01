@@ -6,7 +6,7 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { setViewer } from '#source/client/app/viewer';
 import { TextPart } from '#source/client/family/document-text';
 import { setFamily } from '#source/client/family/family-store';
-import { startDocuments } from '#source/client/scenes/documents/document-dialog';
+import { startDocuments } from '#source/client/scenes/documents/document-window';
 import { ReadingSpeed } from '#source/client/scenes/documents/reading-speed';
 import { VoiceState } from '#source/client/scenes/documents/reading-voice';
 import {

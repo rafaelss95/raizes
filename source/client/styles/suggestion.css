@@ -93,10 +93,6 @@
   }
 }
 
-.modal-head + .hint {
-  padding-top: var(--space-6);
-}
-
 .other-sender[hidden] {
   display: none;
 }
@@ -232,4 +228,8 @@
   @supports (resize: vertical) {
     resize: vertical;
   }
+}
+
+.window-head-bare + .hint {
+  padding-top: var(--space-6);
 }

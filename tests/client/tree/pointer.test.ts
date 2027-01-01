@@ -2,9 +2,9 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
-import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { hasMapMoved } from '#source/client/tree/pointer';
+import { syncScrollLock } from '#source/client/windows/scroll-lock';
 import {
   markedPersonIds,
   openWholePage,
@@ -92,7 +92,7 @@ test('zooms with the buttons and stops at the limits', () => {
   expect(viewTransform.scale).toBe(0.04);
 });
 
-test('stays still under an open dialog', () => {
+test('stays still under an open window', () => {
   const preventDefault = vi.fn<() => void>();
   controlOf('archive-modal').hidden = false;
   syncScrollLock();

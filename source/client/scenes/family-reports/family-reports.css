@@ -1,6 +1,6 @@
 @import '#source/client/styles/breakpoints.css';
 
-.list-dialog.report-modal {
+.list-window.report-modal {
   --list-box-width: min(48rem, 100%);
 }
 

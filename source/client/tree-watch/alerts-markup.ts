@@ -1,11 +1,11 @@
 import type { AlertSide, ShownAlert } from '#source/client/tree-watch/alert-types';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { family, findPerson } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
 import { escapedHtml } from '#source/client/page/dom';
 import { shortMomentText } from '#source/client/texts/moment-texts';
 import { openSideText, sideLabel, treeWatchTexts } from '#source/client/texts/tree-watch-texts';
 import { SideKind } from '#source/client/tree-watch/alert-types';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 const ARROW_ICON =
   '<svg aria-hidden="true" class="alert-arrow" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M9 5l7 7-7 7"/></svg>';

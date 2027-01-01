@@ -4,7 +4,6 @@ import type { Find } from '#source/client/questions/finds-client';
 import type { Question } from '#source/client/questions/questions';
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { familySideColor } from '#source/client/family/family-side';
 import { findPerson, isGuest } from '#source/client/family/family-store';
 import { initials } from '#source/client/family/names';
@@ -21,6 +20,7 @@ import {
   questionsTexts,
   sectionTexts,
 } from '#source/client/texts/questions-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 export enum QuestionTab {
   INQUIRIES = 'inquiries',
@@ -49,7 +49,7 @@ export function findFormHtml(): string {
 }
 
 export function listTitleHtml(): string {
-  return `<h2>${questionsTexts.title}</h2>`;
+  return `<h2 class="window-title">${questionsTexts.title}</h2>`;
 }
 
 export function questionsMessageHtml(text: string): string {

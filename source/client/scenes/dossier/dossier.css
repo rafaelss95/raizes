@@ -15,15 +15,9 @@
   width: 100%;
 }
 
-.dossier .dialog-body {
-  align-content: start;
-  display: grid;
-  gap: var(--space-18);
-}
-
 .dossier .dossier-box {
-  --dialog-body-top: var(--space-16);
   --list-box-width: min(38rem, 100%);
+  --window-body-top: var(--space-16);
 }
 
 .dossier .dossier-reach {
@@ -42,6 +36,12 @@
 
 .dossier .dossier-reach:active {
   filter: brightness(0.96);
+}
+
+.dossier .window-body {
+  align-content: start;
+  display: grid;
+  gap: var(--space-18);
 }
 
 .dossier-format {

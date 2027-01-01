@@ -767,19 +767,19 @@
       </button>
       <div
         aria-labelledby="notifications-title"
-        class="family-dialog notifications-panel"
+        class="family-window notifications-panel"
         data-element="notifications-panel"
         hidden
         role="dialog"
         tabindex="-1"
       >
-        <div class="dialog-head">
-          <h2 id="notifications-title">{page.notifications}</h2>
+        <div class="window-head">
+          <h2 class="window-title" id="notifications-title">{page.notifications}</h2>
           <button class="read-all" data-element="notifications-read-all" hidden type="button">
             {page.markAllRead}
           </button>
           <button
-            class="button button-icon dialog-close"
+            class="button button-icon window-close"
             data-dismiss
             data-label="{page.close}"
             data-page-aria-label="{page.close}"
@@ -800,7 +800,7 @@
             </svg>
           </button>
         </div>
-        <div class="dialog-body" data-element="notifications-body" data-scroll-area></div>
+        <div class="window-body" data-element="notifications-body" data-scroll-area></div>
         <div class="email-news" data-element="email-news" data-family-only hidden>
           <label class="switch-choice">
             <input class="switch" data-element="email-news-choice" role="switch" type="checkbox" />

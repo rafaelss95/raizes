@@ -7,13 +7,6 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { isViewerLinked } from '#source/client/app/start-person';
 import { currentViewerId } from '#source/client/app/viewer';
 import { ignoreFailure } from '#source/client/controls/elements';
-import {
-  closeSheet,
-  isSheetOpen,
-  listenToSheet,
-  showSheet,
-  startSheet,
-} from '#source/client/dialogs/sheet';
 import { family, findPerson, isGuest } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
 import { elementOf } from '#source/client/page/dom';
@@ -34,6 +27,13 @@ import { loadReplies, sendReply } from '#source/client/recollections/replies-cli
 import { sendAnswers } from '#source/client/recollections/send-answers';
 import { retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { recollectionTexts } from '#source/client/texts/recollection-texts';
+import {
+  closeSheet,
+  isSheetOpen,
+  listenToSheet,
+  showSheet,
+  startSheet,
+} from '#source/client/windows/sheet';
 import { RecollectionReply } from '#source/infrastructure/wire-format';
 
 const sheet = { element: 'recollection-modal', name: WindowName.RECOLLECTION };

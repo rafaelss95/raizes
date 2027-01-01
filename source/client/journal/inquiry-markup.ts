@@ -2,7 +2,6 @@ import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { Inquiry, InquiryStep } from '#source/client/family/family-types';
 import type { JournalRow } from '#source/client/journal/journal-row';
 import { adminLockHtml } from '#source/client/access/admin-badge';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { findPerson } from '#source/client/family/family-store';
 import {
   daysSince,
@@ -21,6 +20,7 @@ import {
   stepTexts,
   waitingText,
 } from '#source/client/texts/journal-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 export function inquiryHtml(inquiry: Inquiry, now: Date): string {
   const { contacts = [], cost = '', institution, nextStep, personIds, steps, topic } = inquiry;

@@ -1,11 +1,11 @@
 import { CalendarDevice } from '#source/client/calendar/calendar-device';
-import { waitingHtml } from '#source/client/dialogs/loading';
 import { escapedHtml } from '#source/client/page/dom';
 import {
   calendarDeviceTexts,
   calendarSteps,
   calendarTexts,
 } from '#source/client/texts/calendar-texts';
+import { waitingHtml } from '#source/client/windows/loading';
 import { copy } from '#source/copy';
 
 const GOOGLE_ADDRESS = 'https://calendar.google.com/calendar/render';

@@ -1,9 +1,9 @@
 import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
-import { closeSheet, listenToSheet, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { elementOf } from '#source/client/page/dom';
 import { progressHtml } from '#source/client/progress/progress-markup';
+import { closeSheet, listenToSheet, showSheet, startSheet } from '#source/client/windows/sheet';
 
 const sheet = { element: 'progress-modal', name: WindowName.PROGRESS };
 

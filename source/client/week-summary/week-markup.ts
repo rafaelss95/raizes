@@ -1,8 +1,8 @@
 import type { WeekRow } from '#source/client/week-summary/week-rows';
-import { emptyListHtml, EmptyDrawing } from '#source/client/dialogs/empty-list';
 import { escapedHtml } from '#source/client/page/dom';
 import { shortMomentText } from '#source/client/texts/moment-texts';
 import { otherRowsText, weekSummaryTexts } from '#source/client/texts/week-summary-texts';
+import { emptyListHtml, EmptyDrawing } from '#source/client/windows/empty-list';
 
 const FIRST_ROW_COUNT = 5;
 

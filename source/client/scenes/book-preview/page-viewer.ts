@@ -1,19 +1,19 @@
 import type { PageTile } from '#source/client/scenes/book-preview/page-tile';
 import type { SampledBook } from '#source/client/scenes/book/book-pages';
 import { closestElement, ignoreFailure } from '#source/client/controls/elements';
-import { coverSiblings } from '#source/client/dialogs/covered-siblings';
+import { clamp } from '#source/client/motion/easing';
+import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { samplePageNumber } from '#source/client/scenes/book-preview/samples';
+import { canvasContext, drawingScale, newCanvas } from '#source/client/scenes/camera/canvas-frame';
+import { bookTexts, samplePlaceText } from '#source/client/texts/book-texts';
+import { coverSiblings } from '#source/client/windows/covered-siblings';
 import {
   LoadingDrawing,
   loadingHtml,
   loadingOf,
   LoadingState,
   setLoadingState,
-} from '#source/client/dialogs/loading';
-import { clamp } from '#source/client/motion/easing';
-import { elementOf, isMotionReduced } from '#source/client/page/dom';
-import { samplePageNumber } from '#source/client/scenes/book-preview/samples';
-import { canvasContext, drawingScale, newCanvas } from '#source/client/scenes/camera/canvas-frame';
-import { bookTexts, samplePlaceText } from '#source/client/texts/book-texts';
+} from '#source/client/windows/loading';
 
 const durations = { appear: 220, close: 320, open: 420 };
 const FLY_EASING = 'cubic-bezier(.3,1,.4,1)';

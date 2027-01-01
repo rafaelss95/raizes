@@ -6,7 +6,7 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { setViewer } from '#source/client/app/viewer';
 import { TextPart } from '#source/client/family/document-text';
 import { setFamily } from '#source/client/family/family-store';
-import { startDocuments } from '#source/client/scenes/documents/document-dialog';
+import { startDocuments } from '#source/client/scenes/documents/document-window';
 import { documentTexts, sheetPlaceText } from '#source/client/texts/documents-texts';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import {

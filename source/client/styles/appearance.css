@@ -19,7 +19,7 @@
   --appearance-letter-size: var(--font-size-30);
 }
 
-.appearance-modal .dialog-body {
+.appearance-modal .window-body {
   display: grid;
   gap: var(--space-20);
   padding-top: var(--space-16);

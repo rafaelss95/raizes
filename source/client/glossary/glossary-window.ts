@@ -2,13 +2,13 @@ import type { GlossaryUse } from '#source/client/glossary/glossary-uses';
 import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { closestElement, isHidden } from '#source/client/controls/elements';
-import { closeSheet, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { normalizedText } from '#source/client/family/names';
 import { glossaryEntry } from '#source/client/glossary/glossary-entries';
 import { glossaryListHtml, glossaryPlacesHtml } from '#source/client/glossary/glossary-markup';
 import { glossaryUses } from '#source/client/glossary/glossary-uses';
 import { elementOf } from '#source/client/page/dom';
 import { glossaryCountText } from '#source/client/texts/glossary-texts';
+import { closeSheet, showSheet, startSheet } from '#source/client/windows/sheet';
 
 const CHOSEN_CLASS = 'chosen';
 const OVER_DOCUMENT_CLASS = 'over-document';
@@ -16,11 +16,11 @@ const sheet = { element: 'glossary-modal', name: WindowName.GLOSSARY };
 const shown: ShownGlossary = { uses: [] };
 
 export function startGlossary(): void {
-  const dialog = elementOf(sheet.element, HTMLElement);
+  const windowElement = elementOf(sheet.element, HTMLElement);
   registerPageActions({ openGlossary });
   startSheet(sheet, openGlossary);
   searchField().addEventListener('input', showWords);
-  dialog.addEventListener('click', (event) => {
+  windowElement.addEventListener('click', (event) => {
     const button = closestElement(event, 'button');
     if (button != null) {
       pressButton(button);

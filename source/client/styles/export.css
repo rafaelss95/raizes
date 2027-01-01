@@ -60,10 +60,6 @@
   z-index: var(--layer-export-modal);
 }
 
-.export-modal .dialog-body {
-  flex: auto;
-}
-
 .export-modal .export-option {
   align-items: center;
   background-color: var(--export-option-background, var(--surface));
@@ -89,6 +85,10 @@
 
 .export-modal .export-option:not(:disabled) {
   cursor: pointer;
+}
+
+.export-modal .window-body {
+  flex: auto;
 }
 
 .export-name {

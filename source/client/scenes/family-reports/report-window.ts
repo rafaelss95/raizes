@@ -6,7 +6,6 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { enhanceSelect } from '#source/client/controls/select-menu';
-import { closeSheet, listenToSheet, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
 import { openedDescendants } from '#source/client/scenes/family-reports/descendants-report';
 import { openedFamilySheet } from '#source/client/scenes/family-reports/family-sheet-report';
@@ -17,6 +16,7 @@ import {
   reportFileName,
   reportTexts,
 } from '#source/client/texts/family-reports-texts';
+import { closeSheet, listenToSheet, showSheet, startSheet } from '#source/client/windows/sheet';
 
 const PDF_TYPE = 'application/pdf';
 const sheet = { element: 'report-modal', name: WindowName.REPORT };

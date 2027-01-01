@@ -6,7 +6,7 @@
   box-shadow: -0.625rem 0 0 var(--subtle), 0.625rem 0 0 var(--subtle);
 }
 
-.progress-modal .dialog-body {
+.progress-modal .window-body {
   flex: auto;
 }
 

@@ -1,8 +1,8 @@
 import { pageAction } from '#source/client/app/page-actions';
 import { didDrawerJustMove } from '#source/client/controls/drawer-space';
 import { closestElement } from '#source/client/controls/elements';
-import { isScrollLocked } from '#source/client/dialogs/scroll-lock';
 import { elementOf } from '#source/client/page/dom';
+import { isScrollLocked } from '#source/client/windows/scroll-lock';
 
 const CLOSE_VIEW_SCALE = 1.3;
 const CONTROL_SELECTOR =

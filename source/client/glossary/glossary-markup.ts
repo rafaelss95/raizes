@@ -1,12 +1,12 @@
 import type { GlossaryEntry } from '#source/client/glossary/glossary-entries';
 import type { GlossaryUse } from '#source/client/glossary/glossary-uses';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { documentLabel } from '#source/client/family/document-label';
 import { groupedBy } from '#source/client/family/grouped';
 import { glossaryMatches } from '#source/client/glossary/glossary-matches';
 import { escapedHtml } from '#source/client/page/dom';
 import { plainText, spansInMarkup } from '#source/client/page/markup-text';
 import { glossaryTexts, placesCountText, writtenAsText } from '#source/client/texts/glossary-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 const CLOSED_PATTERN = /<(?<name>a|button|dl|h4)\b.*?<\/\k<name>>/gsu;
 const MARKED_WORD_PATTERN = /data-glossary-word="(?<id>[^"]+)"/gu;

@@ -6,7 +6,7 @@ import { fullScreenCopy } from '#source/client/texts/controls-texts';
 const ENTER_SCALE = 0.94;
 const FULL_SCREEN_CLASS = 'full-screen';
 const LEAVE_SCALE = 1.05;
-const OPEN_DIALOG_SELECTOR =
+const OPEN_WINDOW_SELECTOR =
   '.suggestion-modal:not([hidden]), [data-element="notifications-panel"]:not([hidden]), [data-element="opening"]:not([hidden]), [data-element="document"]:not([hidden]), [data-element="journey"]:not([hidden])';
 const request = { isPending: false };
 
@@ -62,7 +62,7 @@ function isFullScreen(): boolean {
 function isTreeAlone(): boolean {
   return (
     isHidden(elementOf('person-panel', HTMLElement)) &&
-    document.querySelector(OPEN_DIALOG_SELECTOR) == null
+    document.querySelector(OPEN_WINDOW_SELECTOR) == null
   );
 }
 

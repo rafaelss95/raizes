@@ -2,16 +2,12 @@ import { registerWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { closeSelects, enhanceSelect } from '#source/client/controls/select-menu';
-import { startDismissal } from '#source/client/dialogs/dialog-dismissal';
-import { rememberFormValues } from '#source/client/dialogs/discard-confirmation';
-import { waitingHtml } from '#source/client/dialogs/loading';
-import { closeSheet, isSheetOpen, listenToSheet, showSheet } from '#source/client/dialogs/sheet';
 import { family, findPerson, isKnownPerson } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { loadingTexts } from '#source/client/texts/loading-texts';
 import { unlinkTexts } from '#source/client/texts/unlink-texts';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
-import { saveTreeChange } from '#source/client/tree-changes/edit-dialog';
+import { saveTreeChange } from '#source/client/tree-changes/edit-window';
 import { closeFormSheet, drawForEditor } from '#source/client/tree-changes/editor-window';
 import { removableRelatives } from '#source/client/tree-changes/link-removal';
 import {
@@ -21,6 +17,10 @@ import {
   unlinkBodyHtml,
   unlinkFootHtml,
 } from '#source/client/tree-changes/unlink-markup';
+import { rememberFormValues } from '#source/client/windows/discard-confirmation';
+import { waitingHtml } from '#source/client/windows/loading';
+import { closeSheet, isSheetOpen, listenToSheet, showSheet } from '#source/client/windows/sheet';
+import { startDismissal } from '#source/client/windows/window-dismissal';
 
 const CHOICE = 'unlink-choice';
 const FORM = 'unlink';

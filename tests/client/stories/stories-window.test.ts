@@ -1,0 +1,110 @@
+import { expect, test } from 'vitest';
+import type { WholePage, WholePageLook } from '#tests/client/app/fakes/whole-page';
+import { viewState } from '#source/client/app/view-state';
+import { DiscoveryTopic } from '#source/client/family/family-types';
+import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { closingPresses } from '#tests/client/controls/fakes/window-presses';
+import { anyValue } from '#tests/client/scenes/fakes/element-look';
+import { discoveryFamilyWith, discoveryOf } from '#tests/support/discovery-family';
+import { storyFamily } from '#tests/support/story-family';
+
+const discoveries = [
+  discoveryOf(DiscoveryTopic.WORK),
+  discoveryOf(DiscoveryTopic.SLAVERY, {
+    account: 'Written names',
+    documentIds: ['list', 'other-list'],
+  }),
+];
+
+function openDiscoveries(told = discoveries): WholePage {
+  const page = openStories({ family: discoveryFamilyWith({ discoveries: told }) });
+  pressTab('discoveries');
+  return page;
+}
+
+function openStories(look: WholePageLook = {}): WholePage {
+  const page = openWholePage({ family: storyFamily, ...look });
+  controlLike({ data: { opens: 'stories' }, inside: 'menu' }).fire('click');
+  return page;
+}
+
+function pressTab(stories: string): void {
+  controlLike({ data: { stories }, inside: 'stories-tabs' }).fire('click');
+}
+
+function pressedTabs(): ReadonlyArray<string | undefined> {
+  return controlsLike({ inside: 'stories-tabs', role: 'button' }).flatMap((button) =>
+    button.getAttribute('aria-pressed') === 'true' ? [button.dataset.stories] : [],
+  );
+}
+
+test('opens on the first branch and changes to another one', () => {
+  const { history } = openStories();
+  expect(pressedTabs()).toContain('lago');
+  expect(controlOf('stories-body').textContent).toContain('Abel Lago');
+  pressTab('vale');
+  expect(pressedTabs()).toContain('vale');
+  expect(controlOf('stories-body').textContent).not.toContain('Abel Lago');
+  expect(history.address.search).toContain('stories=vale');
+});
+
+test('opens the discoveries on the records and changes to another topic', () => {
+  const { history } = openDiscoveries();
+  expect(controlOf('stories-body').textContent).toContain('Abel Lago, 89 anos');
+  expect(history.address.search).toContain('stories=discoveries');
+  pressTab('discoveries,work');
+  expect(controlOf('stories-body').textContent).toContain('About work');
+  expect(history.address.search).toContain('stories=discoveries,work');
+});
+
+test('shows the written names and each document by its year', () => {
+  openDiscoveries();
+  pressTab('discoveries,slavery');
+  expect(controlOf('stories-body').textContent).toContain('Written names');
+  const links = controlsLike({ data: { document: anyValue }, inside: 'stories-body' });
+  expect(links.map(({ textContent }) => textContent)).toStrictEqual(['1820', '1825']);
+});
+
+test('has no topic without content', () => {
+  openDiscoveries([]);
+  const values = controlsLike({ inside: 'stories-tabs', role: 'button' }).map(
+    ({ dataset }) => dataset.stories,
+  );
+  expect(values).toContain('discoveries,cases');
+  expect(values).not.toContain('discoveries,slavery');
+  const { history } = openWholePage({
+    family: discoveryFamilyWith({ discoveries: [] }),
+    search: '?discoveries=slavery',
+  });
+  expect(history.address.search).not.toContain('slavery');
+});
+
+test('opens the discoveries from their old address', () => {
+  const { history } = openWholePage({
+    family: discoveryFamilyWith({ discoveries }),
+    search: '?view=canopy&discoveries=work',
+  });
+  expect(controlOf('stories-body').textContent).toContain('About work');
+  expect(history.address.search).toBe('?view=canopy&stories=discoveries,work');
+});
+
+test.each([
+  ['a branch', openStories, 'traveler', []],
+  ['a discovery', openDiscoveries, 'founder', ['discoveries,cases']],
+] as const)('opens a person from %s', (_name, open, id, tabs) => {
+  open();
+  for (const tab of tabs) {
+    pressTab(tab);
+  }
+  controlOf('stories-body').click();
+  expect(controlOf('stories-modal').hidden).toBe(false);
+  controlLike({ data: { goToPerson: id }, inside: 'stories-body' }).fire('click');
+  expect(controlOf('stories-modal').hidden).toBe(true);
+  expect(viewState.selectedId).toBe(id);
+});
+
+test('closes like the other windows', () => {
+  openStories();
+  expect(closingPresses('stories-modal')).toStrictEqual([true, true, true]);
+});

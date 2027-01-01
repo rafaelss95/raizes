@@ -1,6 +1,5 @@
 import type { Journal } from '#source/client/journal/journal-client';
 import type { Question } from '#source/client/questions/questions';
-import { waitingHtml } from '#source/client/dialogs/loading';
 import { inquiryListHtml } from '#source/client/journal/inquiry-markup';
 import { isPending } from '#source/client/journal/inquiry-status';
 import { journalHtml } from '#source/client/journal/journal-markup';
@@ -10,6 +9,7 @@ import {
   waitingListHtml,
 } from '#source/client/questions/questions-markup';
 import { journalTexts } from '#source/client/texts/journal-texts';
+import { waitingHtml } from '#source/client/windows/loading';
 
 export function journalTabHtml({ failure, journal, questions, tab }: JournalTab): string {
   if (journal == null) {

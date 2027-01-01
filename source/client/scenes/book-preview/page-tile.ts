@@ -2,18 +2,18 @@ import type { SpringState } from '#source/client/motion/spring';
 import type { PagePlace } from '#source/client/scenes/book-preview/page-places';
 import type { Sample } from '#source/client/scenes/book-preview/samples';
 import type { SamplePage } from '#source/client/scenes/book/sample-page';
+import { springState } from '#source/client/motion/spring';
+import { isMotionReduced } from '#source/client/page/dom';
+import { tilePage } from '#source/client/scenes/book-preview/page-places';
+import { canvasContext, drawingScale, newCanvas } from '#source/client/scenes/camera/canvas-frame';
+import { enlargeText, openAgainText } from '#source/client/texts/book-texts';
 import {
   LoadingDrawing,
   loadingHtml,
   loadingOf,
   LoadingState,
   setLoadingState,
-} from '#source/client/dialogs/loading';
-import { springState } from '#source/client/motion/spring';
-import { isMotionReduced } from '#source/client/page/dom';
-import { tilePage } from '#source/client/scenes/book-preview/page-places';
-import { canvasContext, drawingScale, newCanvas } from '#source/client/scenes/camera/canvas-frame';
-import { enlargeText, openAgainText } from '#source/client/texts/book-texts';
+} from '#source/client/windows/loading';
 
 const LIFT = 'translateY(-14px) scale(1.14) rotate(-3deg)';
 const SHARPNESS = 2;

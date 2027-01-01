@@ -5,7 +5,6 @@ import type { ShownChange } from '#source/client/proposals/proposal-changes';
 import type { Reading, TextRange } from '#source/client/proposals/proposal-reading';
 import type { Proposal, ProposalDoubt } from '#source/client/proposals/read-proposal';
 import type { HistoryLine } from '#source/client/tree-changes/history-rows';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { isReservedDocument } from '#source/client/family/document-access';
 import { initials } from '#source/client/family/names';
 import { escapedHtml } from '#source/client/page/dom';
@@ -18,6 +17,7 @@ import {
   roleText,
   stateTexts,
 } from '#source/client/texts/proposal-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 const ANSWER_LENGTH = 120;
 const CHEVRON =

@@ -2,7 +2,6 @@ import type { TreeEntry } from '#source/client/tree-changes/change-types';
 import type { HistoryLine, HistoryRow } from '#source/client/tree-changes/history-rows';
 import { currentProfile } from '#source/client/access/access-role';
 import { pageAction } from '#source/client/app/page-actions';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { isKnownPerson } from '#source/client/family/family-store';
 import { escapedHtml } from '#source/client/page/dom';
 import { fullMomentText } from '#source/client/texts/moment-texts';
@@ -15,6 +14,7 @@ import {
 import { markTreeChange } from '#source/client/tree-changes/changes-client';
 import { builtFamily, showSavedEntries } from '#source/client/tree-changes/changes-store';
 import { historyRows } from '#source/client/tree-changes/history-rows';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 const work = { isBusy: false };

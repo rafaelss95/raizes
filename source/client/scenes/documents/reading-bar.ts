@@ -1,7 +1,7 @@
 import type { ReadingSpeed } from '#source/client/scenes/documents/reading-speed';
 import type { VoiceState } from '#source/client/scenes/documents/reading-voice';
 import { elementOf } from '#source/client/page/dom';
-import { closestElement } from '#source/client/scenes/camera/dialog-motion';
+import { closestElement } from '#source/client/scenes/camera/window-motion';
 import {
   readingSpeeds,
   speedOrNull,

@@ -12,7 +12,7 @@ import {
   documentsOf,
   personDocumentHtml,
 } from '#source/client/scenes/documents/document-cards';
-import { startDocuments } from '#source/client/scenes/documents/document-dialog';
+import { startDocuments } from '#source/client/scenes/documents/document-window';
 import {
   documentLevelTexts,
   documentTexts,

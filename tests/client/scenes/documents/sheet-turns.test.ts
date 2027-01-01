@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'vitest';
 import type { FamilyDocument } from '#source/client/family/family-types';
 import { pageAction } from '#source/client/app/page-actions';
 import { setFamily } from '#source/client/family/family-store';
-import { startDocuments } from '#source/client/scenes/documents/document-dialog';
+import { startDocuments } from '#source/client/scenes/documents/document-window';
 import { sheetPlaceText } from '#source/client/texts/documents-texts';
 import {
   pageElement,

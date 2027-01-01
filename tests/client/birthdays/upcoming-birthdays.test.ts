@@ -5,8 +5,8 @@ import {
   peopleWithoutBirthday,
   upcomingBirthdays,
 } from '#source/client/birthdays/upcoming-birthdays';
-import { dayKey } from '#source/client/family-dates/dates-dialog';
 import { datesHtml } from '#source/client/family-dates/dates-html';
+import { dayKey } from '#source/client/family-dates/dates-window';
 import { everyDate } from '#source/client/family-dates/family-dates';
 import { setFamily } from '#source/client/family/family-store';
 import { birthdaysCopy } from '#source/client/texts/birthdays-texts';

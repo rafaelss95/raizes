@@ -10,17 +10,17 @@ import {
   restoredHtml,
 } from '#source/client/backups/backups-markup';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { waitingHtml } from '#source/client/dialogs/loading';
+import { elementOf } from '#source/client/page/dom';
+import { retryHtml } from '#source/client/suggestions/suggestions-markup';
+import { backupsTexts, restoredText } from '#source/client/texts/backups-texts';
+import { loadingTexts } from '#source/client/texts/loading-texts';
+import { waitingHtml } from '#source/client/windows/loading';
 import {
   closeMaintenance,
   isMaintenanceOpen,
   showMaintenance,
   startMaintenance,
-} from '#source/client/dialogs/maintenance';
-import { elementOf } from '#source/client/page/dom';
-import { retryHtml } from '#source/client/suggestions/suggestions-markup';
-import { backupsTexts, restoredText } from '#source/client/texts/backups-texts';
-import { loadingTexts } from '#source/client/texts/loading-texts';
+} from '#source/client/windows/maintenance';
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 const screen: BackupsScreen = { askedName: null, copies: [], work: null };

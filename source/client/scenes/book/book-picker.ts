@@ -3,7 +3,6 @@ import type { PickedPart } from '#source/client/scenes/book/book-types';
 import type { ChosenCount } from '#source/client/texts/book-picker-texts';
 import { viewState } from '#source/client/app/view-state';
 import { closestElement } from '#source/client/controls/elements';
-import { coverSiblings } from '#source/client/dialogs/covered-siblings';
 import { elementOf } from '#source/client/page/dom';
 import { showTotal } from '#source/client/scenes/book/book-choices';
 import { documentPageCount } from '#source/client/scenes/book/book-counts';
@@ -30,6 +29,7 @@ import {
 } from '#source/client/texts/book-picker-texts';
 import { pageCountText } from '#source/client/texts/book-texts';
 import { viewCopy } from '#source/client/texts/view-texts';
+import { coverSiblings } from '#source/client/windows/covered-siblings';
 
 const countTexts = {
   [BookPart.DOCUMENTS]: chosenDocumentsText,

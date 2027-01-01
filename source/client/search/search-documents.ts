@@ -3,7 +3,6 @@ import type { DocumentHit } from '#source/client/search/document-hit';
 import type { SearchedWords } from '#source/client/search/found-words';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { closestElement } from '#source/client/controls/elements';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { isLockedDocument } from '#source/client/family/document-access';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
 import { clueBadgeHtml, thumbnailHtml } from '#source/client/scenes/documents/document-cards';
@@ -13,6 +12,7 @@ import { documentHit, FoundPart } from '#source/client/search/document-hit';
 import { excerptHtml, markedHtml } from '#source/client/search/excerpt';
 import { foundWords, searchedWords, wordsOf } from '#source/client/search/found-words';
 import { searchTexts } from '#source/client/texts/search-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 const collator = new Intl.Collator('pt-BR', { numeric: true });
 const jumps = [

@@ -410,7 +410,7 @@ The views that draw the tree with cards or lines share these parts. None of them
 - `source/client/tree/camera.ts` moves the tree. The zoom stretches what is already drawn, and the tree is drawn sharp again once the fingers stop. `leaf-merging.ts` joins the leaves of a large tree in a few paths, and only the limbs on the screen grow when every limb opens.
 - The places in the tree are written in `rem`, and the camera divides its zoom by the size of the text of the page, so a larger text keeps every card in proportion and only starts the tree closer.
 - The inks of the drawing are variables of `tokens.css`, so a change of theme draws nothing again, except the fan. Every transition waits while the theme changes. `theme.ts` stores a theme only when a person chooses one in the appearance window, so the page follows the device until then.
-- A window that draws its list on every opening is emptied shortly after it closes, so a closed list does not slow the page. `closed-dialogs.ts` lists these windows. A window that keeps something between two openings, such as the finished book, never goes there.
+- A window that draws its list on every opening is emptied shortly after it closes, so a closed list does not slow the page. `closed-windows.ts` lists these windows. A window that keeps something between two openings, such as the finished book, never goes there.
 
 A guest receives no place of anyone alive, so no flag either.
 
@@ -475,7 +475,7 @@ A question that deletes or replaces something puts `Cancelar` in that last place
 
 ### While something loads
 
-`waitingHtml` of `source/client/dialogs/loading.ts` draws a branch that grows, with the words of what is coming. Every window that waits for the Worker uses it. The document reader, the book, and the comparison draw a branch or a leaf over the picture. It fades in only after a moment, so a quick answer shows no flash, and it stands still when the device asks for less motion. A failure takes its place, with `Tentar de novo`.
+`waitingHtml` of `source/client/windows/loading.ts` draws a branch that grows, with the words of what is coming. Every window that waits for the Worker uses it. The document reader, the book, and the comparison draw a branch or a leaf over the picture. It fades in only after a moment, so a quick answer shows no flash, and it stands still when the device asks for less motion. A failure takes its place, with `Tentar de novo`.
 
 ## Link confidence
 
@@ -644,7 +644,7 @@ The documents and the people have a choice of their own, one by one, in `book-pi
 
 The page count of each document is measured once, so a choice changes the total at once. The pages of the people are estimated in proportion until the book is measured again, a moment after the last touch.
 
-Each small page has its size from the start and shows a sheet of paper with a leaf until it is drawn, part by part. A page that fails shows an arrow, and a touch tries again. The look comes from `dialogs/loading.ts`, which has one `LoadingState` and serves any part of the page that waits.
+Each small page has its size from the start and shows a sheet of paper with a leaf until it is drawn, part by part. A page that fails shows an arrow, and a touch tries again. The look comes from `windows/loading.ts`, which has one `LoadingState` and serves any part of the page that waits.
 
 The caption of a document takes the room it needs at the foot of the sheet, and the picture takes the rest. A long caption never starts another page.
 

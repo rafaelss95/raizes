@@ -43,11 +43,7 @@
 }
 
 .glossary-modal {
-  --dialog-body-top: var(--space-8);
-}
-
-.glossary-modal .dialog-body {
-  flex: auto;
+  --window-body-top: var(--space-8);
 }
 
 .glossary-modal .glossary-count {
@@ -60,6 +56,10 @@
   border: 0;
   padding: var(--glossary-button-padding, 0);
   text-align: start;
+}
+
+.glossary-modal .window-body {
+  flex: auto;
 }
 
 .glossary-note {
@@ -79,7 +79,7 @@
   z-index: var(--layer-glossary-note);
 
   @media (prefers-reduced-motion: no-preference) {
-    animation: fade-dialog var(--duration-180) ease;
+    animation: fade-window var(--duration-180) ease;
   }
 }
 

@@ -1,7 +1,3 @@
-.dialog-body:has(> .empty-list) {
-  display: grid;
-}
-
 .empty-hint {
   max-width: 24rem;
 }
@@ -53,4 +49,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.3;
+}
+
+.window-body:has(> .empty-list) {
+  display: grid;
 }

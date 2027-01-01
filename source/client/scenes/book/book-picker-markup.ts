@@ -1,6 +1,5 @@
 import type { BookItem, ItemGroup } from '#source/client/scenes/book/book-items';
 import type { PickedPart } from '#source/client/scenes/book/book-types';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { escapedHtml } from '#source/client/page/dom';
 import { partNames } from '#source/client/scenes/book/book-choices';
 import { documentPageCount } from '#source/client/scenes/book/book-counts';
@@ -21,6 +20,7 @@ import {
 } from '#source/client/texts/book-picker-texts';
 import { pageCountText } from '#source/client/texts/book-texts';
 import { ancestorWords } from '#source/client/texts/generation-words';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 const BACK_HTML =
   '<svg aria-hidden="true" class="book-picker-icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -70,7 +70,7 @@ export function pickerHtml(part: PickedPart): string {
       `<button class="suggestion-tab" data-grouping="${each}" type="button">${groupingNames[each]}</button>`,
   );
   const { search } = partTexts[part];
-  return `<div class="dialog-head"><button aria-label="${back}" class="suggestions-back" data-element="book-picker-back" type="button">${BACK_HTML}</button><h2 id="${PICKER_TITLE_ID}">${partNames[part]}</h2><p aria-live="polite" class="book-total" data-element="book-picker-total"></p></div><div class="book-picker-tools"><div aria-label="${shortcuts}" class="book-shortcuts" role="group">${cards.join('')}</div><p aria-live="polite" class="book-picker-hint" data-element="book-picker-hint"></p><input aria-label="${search}" autocomplete="off" class="start-search" data-element="book-picker-search" placeholder="${search}" type="search"/><div aria-label="${grouping}" class="suggestion-tabs" role="group">${groupings.join('')}</div></div><div class="book-picker-list" data-element="book-picker-list" data-scroll-area></div><div class="sheet-foot"><button class="button primary" data-element="book-picker-done" type="button">${done}</button></div>`;
+  return `<div class="window-head"><button aria-label="${back}" class="suggestions-back" data-element="book-picker-back" type="button">${BACK_HTML}</button><h2 class="window-title" id="${PICKER_TITLE_ID}">${partNames[part]}</h2><p aria-live="polite" class="book-total" data-element="book-picker-total"></p></div><div class="book-picker-tools"><div aria-label="${shortcuts}" class="book-shortcuts" role="group">${cards.join('')}</div><p aria-live="polite" class="book-picker-hint" data-element="book-picker-hint"></p><input aria-label="${search}" autocomplete="off" class="start-search" data-element="book-picker-search" placeholder="${search}" type="search"/><div aria-label="${grouping}" class="suggestion-tabs" role="group">${groupings.join('')}</div></div><div class="book-picker-list" data-element="book-picker-list" data-scroll-area></div><div class="sheet-foot"><button class="button primary" data-element="book-picker-done" type="button">${done}</button></div>`;
 }
 
 export function shortcutHint(part: PickedPart, shortcut: ItemShortcut): string {

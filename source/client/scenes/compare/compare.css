@@ -434,6 +434,6 @@
   display: flex;
 
   @media (prefers-reduced-motion: no-preference) {
-    animation: fade-dialog var(--duration-240) ease;
+    animation: fade-window var(--duration-240) ease;
   }
 }

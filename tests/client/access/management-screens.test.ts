@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { changeAccess, linkPerson, loadAccessEmails } from '#source/client/access/access-client';
-import { openAccessDialog, startAccessDialog } from '#source/client/access/access-dialog';
 import { currentProfile, setAccessRole } from '#source/client/access/access-role';
+import { openAccess, startAccess } from '#source/client/access/access-window';
 import { viewState } from '#source/client/app/view-state';
 import { accessLogTexts } from '#source/client/texts/access-log-texts';
 import { accessAnswerTexts, accessProfileTexts } from '#source/client/texts/access-role-texts';
@@ -33,14 +33,14 @@ function turn(name: string, isOn: boolean): void {
 }
 
 async function open(screen: string): Promise<void> {
-  openAccessDialog(screen);
+  openAccess(screen);
   await settledAnswers();
 }
 
 beforeEach(async () => {
   openWholePage();
   await settledAnswers();
-  startAccessDialog();
+  startAccess();
   serveWorker(ADMINISTRATOR_EMAIL);
   setAccessRole(roleAs(AccessProfile.OWNER, true));
 });

@@ -18,8 +18,8 @@
 @import '#source/client/styles/controls.css';
 @import '#source/client/styles/correction.css';
 @import '#source/client/styles/couples.css';
-@import '#source/client/styles/dialog-base.css';
-@import '#source/client/styles/dialogs.css';
+@import '#source/client/styles/covering-window-base.css';
+@import '#source/client/styles/covering-windows.css';
 @import '#source/client/styles/discoveries.css';
 @import '#source/client/styles/document-reader.css';
 @import '#source/client/styles/documents.css';

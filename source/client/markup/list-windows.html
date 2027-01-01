@@ -1,0 +1,1652 @@
+<div
+  aria-modal="true"
+  class="list-window search-modal suggestion-modal"
+  data-element="search-modal"
+  data-page-aria-label="{page.searchFamily}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="search-head">
+      <svg
+        aria-hidden="true"
+        class="search-icon"
+        fill="none"
+        height="19"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-width="1.8"
+        viewBox="0 0 24 24"
+        width="19"
+      >
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M15.3 15.3L20.5 20.5" />
+      </svg>
+      <input
+        aria-autocomplete="list"
+        aria-controls="search-results"
+        aria-expanded="true"
+        aria-labelledby="search-label"
+        autocomplete="off"
+        class="search-field"
+        data-element="search"
+        data-page-enterkeyhint="go"
+        data-page-placeholder="{page.searchFamily}"
+        role="combobox"
+        type="search"
+      />
+      <span hidden id="search-label">{page.searchFamily}</span>
+      <button class="search-clear" data-element="search-clear" hidden type="button">
+        {page.clearSearch}
+      </button>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="search-jumps" data-element="search-jumps" hidden>
+      <button class="search-jump" data-element="search-jump-people" type="button"></button>
+      <button class="search-jump" data-element="search-jump-documents" type="button"></button>
+    </div>
+    <div
+      class="search-results"
+      data-element="search-results"
+      data-page-aria-label="{page.searchResults}"
+      id="search-results"
+      role="listbox"
+    >
+      <div data-element="search-people" role="presentation"></div>
+      <div class="search-documents" data-element="search-documents" role="presentation"></div>
+    </div>
+    <div aria-hidden="true" class="search-foot">
+      <span
+        ><kbd class="search-key">{page.keyUp}</kbd
+        ><kbd class="search-key">{page.keyDown}</kbd> {page.searchHintMove}</span
+      >
+      <span><kbd class="search-key">{page.keyEnter}</kbd> {page.searchHintOpen}</span>
+      <span><kbd class="search-key">{page.keyEscape}</kbd> {page.searchHintClose}</span>
+    </div>
+  </div>
+</div>
+<div
+  aria-labelledby="archive-title"
+  aria-modal="true"
+  class="archive-modal family-window list-window steady-modal suggestion-modal"
+  data-element="archive-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="archive-title">{page.archive}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="people-tools" data-element="archive-tools">
+      <input
+        aria-labelledby="archive-search-label"
+        autocomplete="off"
+        class="start-search"
+        data-element="archive-search"
+        data-page-placeholder="{page.archiveSearch}"
+        type="search"
+      />
+      <span hidden id="archive-search-label">{page.archiveSearch}</span>
+      <div class="filter-panel" data-element="archive-filters"></div>
+      <div class="people-count">
+        <p aria-live="polite" class="people-total" data-element="archive-count"></p>
+        <button class="people-clear" data-element="archive-clear" hidden type="button">
+          {page.mapClear}
+        </button>
+        <button class="button" data-element="archive-compare" type="button">
+          {page.compareTwo}
+        </button>
+      </div>
+    </div>
+    <div class="archive-body window-body" data-element="archive-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="glossary-title"
+  aria-modal="true"
+  class="family-window glossary-modal list-window steady-modal suggestion-modal"
+  data-element="glossary-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="glossary-title">{page.glossary}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="people-tools">
+      <input
+        aria-labelledby="glossary-search-label"
+        autocomplete="off"
+        class="start-search"
+        data-element="glossary-search"
+        data-page-placeholder="{page.glossarySearch}"
+        type="search"
+      />
+      <span hidden id="glossary-search-label">{page.glossarySearch}</span>
+      <div class="people-count">
+        <p aria-live="polite" data-element="glossary-count"></p>
+      </div>
+    </div>
+    <div class="window-body" data-element="glossary-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="people-title"
+  aria-modal="true"
+  class="family-window list-window people-modal steady-modal suggestion-modal"
+  data-element="people-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="people-title">{page.people}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="people-tools">
+      <button class="window-opener" data-element="kinship-opener" type="button">
+        <span aria-hidden="true" class="window-opener-icon"
+          ><svg
+            aria-hidden="true"
+            fill="none"
+            height="22"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.8"
+            viewBox="0 0 24 24"
+            width="22"
+          >
+            <path d="M16 20.500v-1.500a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1.500" />
+            <circle cx="9" cy="7.500" r="3.800" />
+            <path
+              d="M22 20.500v-1.500a4 4 0 0 0-3-3.870M16 3.830a3.800 3.800 0 0 1 0 7.350"
+            /></svg></span
+        ><span class="window-opener-text">{page.kinshipOpener}</span
+        ><svg
+          aria-hidden="true"
+          class="window-opener-arrow"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+      <input
+        aria-labelledby="people-search-label"
+        autocomplete="off"
+        class="start-search"
+        data-element="people-search"
+        data-page-placeholder="{page.peopleSearch}"
+        type="search"
+      />
+      <span hidden id="people-search-label">{page.peopleSearch}</span>
+      <div class="filter-panel" data-element="people-filters"></div>
+      <div class="people-count">
+        <p aria-live="polite" class="people-total" data-element="people-count"></p>
+        <button
+          class="people-clear"
+          data-clear-filters
+          data-element="people-clear"
+          hidden
+          type="button"
+        >
+          {page.mapClear}
+        </button>
+      </div>
+    </div>
+    <div class="people-body window-body" data-element="people-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="photo-title"
+  aria-modal="true"
+  class="family-window list-window photo-modal suggestion-modal"
+  data-element="photo-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="photo-title">{page.photo}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="photo-body window-body" data-element="photo-body"></div>
+    <div data-element="photo-foot"></div>
+  </div>
+</div>
+<div
+  aria-describedby="confirm-text"
+  aria-labelledby="confirm-title"
+  aria-modal="true"
+  class="confirm-modal confirm-window suggestion-modal"
+  data-element="confirm-modal"
+  hidden
+  role="alertdialog"
+>
+  <div class="confirm-box">
+    <h2 class="confirm-title" id="confirm-title">{page.discardTitle}</h2>
+    <p class="confirm-text" id="confirm-text">{page.discardText}</p>
+    <div class="button-row">
+      <button class="button danger" data-element="confirm-discard" type="button">
+        {page.discard}</button
+      ><button class="button" data-element="confirm-keep" type="button">{page.cancel}</button>
+    </div>
+  </div>
+</div>
+<div
+  aria-labelledby="appearance-title"
+  aria-modal="true"
+  class="appearance-modal list-window suggestion-modal"
+  data-element="appearance-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="appearance-title">{page.appearance}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="window-body">
+      <div aria-labelledby="theme-title" class="appearance-setting" role="group">
+        <h3 class="appearance-title" id="theme-title">{page.theme}</h3>
+        <div class="appearance-options">
+          <button
+            aria-pressed="false"
+            class="appearance-option"
+            data-element="theme-device"
+            type="button"
+          >
+            <span aria-hidden="true" class="appearance-icon"
+              ><svg
+                aria-hidden="true"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.7"
+                viewBox="0 0 24 24"
+                width="24"
+              >
+                <rect height="18" rx="2.5" width="11" x="6.5" y="3" />
+                <path d="M11 18h2" /></svg></span
+            ><span>{page.themeDevice}</span>
+          </button>
+          <button
+            aria-pressed="false"
+            class="appearance-option"
+            data-element="theme-light"
+            type="button"
+          >
+            <span aria-hidden="true" class="appearance-icon"
+              ><svg
+                aria-hidden="true"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.7"
+                viewBox="0 0 24 24"
+                width="24"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"
+                /></svg></span
+            ><span>{page.themeLight}</span>
+          </button>
+          <button
+            aria-pressed="false"
+            class="appearance-option"
+            data-element="theme-dark"
+            type="button"
+          >
+            <span aria-hidden="true" class="appearance-icon"
+              ><svg
+                aria-hidden="true"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.7"
+                viewBox="0 0 24 24"
+                width="24"
+              >
+                <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" /></svg></span
+            ><span>{page.themeDark}</span>
+          </button>
+        </div>
+      </div>
+      <div aria-labelledby="text-size-title" class="appearance-setting" role="group">
+        <h3 class="appearance-title" id="text-size-title">{page.textSize}</h3>
+        <div class="appearance-options">
+          <button
+            aria-pressed="false"
+            class="appearance-option"
+            data-element="text-size-normal"
+            type="button"
+          >
+            <span aria-hidden="true" class="appearance-icon"
+              ><span class="appearance-letter" data-size="normal">{page.textSizeLetter}</span></span
+            ><span>{page.textSizeNormal}</span>
+          </button>
+          <button
+            aria-pressed="false"
+            class="appearance-option"
+            data-element="text-size-large"
+            type="button"
+          >
+            <span aria-hidden="true" class="appearance-icon"
+              ><span class="appearance-letter" data-size="large">{page.textSizeLetter}</span></span
+            ><span>{page.textSizeLarge}</span>
+          </button>
+          <button
+            aria-pressed="false"
+            class="appearance-option"
+            data-element="text-size-largest"
+            type="button"
+          >
+            <span aria-hidden="true" class="appearance-icon"
+              ><span class="appearance-letter" data-size="largest"
+                >{page.textSizeLetter}</span
+              ></span
+            ><span>{page.textSizeLargest}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div
+  aria-labelledby="start-title"
+  aria-modal="true"
+  class="list-window start-modal suggestion-modal"
+  data-element="start-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="start-title">{page.viewAs}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="window-body">
+      <p class="start-text" data-element="start-text"></p>
+      <div data-element="start-viewer">
+        <p class="start-text" data-element="start-viewer-text"></p>
+        <button class="change-name" data-element="start-correction" type="button">
+          {page.wrongViewer}
+        </button>
+      </div>
+      <input
+        aria-labelledby="start-search-label"
+        autocomplete="off"
+        class="start-search"
+        data-element="start-search"
+        data-page-placeholder="{page.searchPerson}"
+        type="search"
+      />
+      <div class="person-list start-list" data-element="start-list"></div>
+      <span hidden id="start-search-label">{page.searchPerson}</span>
+    </div>
+  </div>
+</div>
+<div
+  aria-labelledby="dates-title"
+  aria-modal="true"
+  class="dates-modal family-window list-window steady-modal suggestion-modal"
+  data-element="dates-modal"
+  hidden
+  role="dialog"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="dates-title">{page.dates}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="dates-tools">
+      <button class="window-opener" data-element="timeline-opener" type="button">
+        <span aria-hidden="true" class="window-opener-icon"
+          ><svg
+            aria-hidden="true"
+            fill="none"
+            height="22"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.8"
+            viewBox="0 0 24 24"
+            width="22"
+          >
+            <path
+              d="M7 3.500h10M7 20.500h10M8 3.500c0 4.800 8 4.600 8 8.500s-8 3.700-8 8.500M16 3.500c0 4.800-8 4.600-8 8.500s8 3.700 8 8.500"
+            /></svg></span
+        ><span class="window-opener-text">{page.timelineOpener}</span
+        ><svg
+          aria-hidden="true"
+          class="window-opener-arrow"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+    <div class="date-filters">
+      <div data-element="dates-groups"></div>
+      <div class="filter-panel" data-element="dates-kinds"></div>
+    </div>
+    <div class="dates-body window-body" data-element="dates-body"></div>
+    <div class="dates-foot sheet-foot" data-family-only>
+      <button class="button" data-element="dates-calendar" type="button">
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path
+            d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v4M16 3v4"
+          />
+        </svg>
+        <span>{page.addCalendar}</span>
+      </button>
+    </div>
+  </div>
+</div>
+<div
+  aria-labelledby="stories-title"
+  aria-modal="true"
+  class="family-window list-window steady-modal stories-modal suggestion-modal"
+  data-element="stories-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="stories-title">{page.stories}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-tabs stories-tabs" data-element="stories-tabs"></div>
+    <div class="window-body" data-element="stories-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="kinship-title"
+  aria-modal="true"
+  class="family-window kinship-modal list-window steady-modal suggestion-modal"
+  data-element="kinship-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <button
+        class="suggestions-back"
+        data-element="kinship-back"
+        data-label="{page.kinshipBack}"
+        data-page-aria-label="{page.kinshipBack}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="20"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="20"
+        >
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <h2 class="kinship-heading window-title" id="kinship-title">{page.kinship}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="kinship-body window-body" data-element="kinship-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="progress-title"
+  aria-modal="true"
+  class="family-window list-window progress-modal steady-modal suggestion-modal"
+  data-element="progress-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="progress-title">{page.progress}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="window-body" data-element="progress-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="recollection-title"
+  aria-modal="true"
+  class="family-window list-window recollection-modal suggestion-modal"
+  data-element="recollection-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="recollection-title">{page.recollection}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="window-body" data-element="recollection-body"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-window list-window questions-modal steady-modal suggestion-modal"
+  data-element="questions-modal"
+  data-page-aria-label="{page.questions}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <div class="suggestions-head" data-element="questions-head"></div>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-tabs" data-element="questions-tabs"></div>
+    <div aria-live="polite" class="window-body" data-element="questions-body"></div>
+    <div class="suggestions-foot" data-element="questions-foot"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-window list-window steady-modal suggestion-modal suggestions-modal"
+  data-element="suggestions-modal"
+  data-page-aria-label="{page.suggestions}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <div class="suggestions-head" data-element="suggestions-head"></div>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-tabs" data-element="suggestions-tabs"></div>
+    <div aria-live="polite" class="window-body" data-element="suggestions-body"></div>
+    <div class="suggestions-foot" data-element="suggestions-foot"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="correction-modal family-window list-window steady-modal suggestion-modal suggestions-modal"
+  data-element="correction-modal"
+  data-page-aria-label="{page.correction}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <div class="edit-head" data-element="correction-head"></div>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="window-body" data-element="correction-body"></div>
+    <div class="suggestions-foot" data-element="correction-foot"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-window list-window steady-modal suggestion-modal suggestions-modal"
+  data-element="edit-modal"
+  data-page-aria-label="{page.editPerson}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <div class="edit-head" data-element="edit-head"></div>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-tabs" data-element="edit-tabs"></div>
+    <div aria-live="polite" class="window-body" data-element="edit-body"></div>
+    <div class="suggestions-foot" data-element="edit-foot"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-window list-window steady-modal suggestion-modal suggestions-modal"
+  data-element="alerts-modal"
+  data-page-aria-label="{page.treeAlerts}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <div class="marked-head">
+        <h2 class="window-title">{page.treeAlerts}</h2>
+        <span data-admin-mark="badge"></span>
+      </div>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="window-body" data-element="alerts-body"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-window list-window steady-modal suggestion-modal suggestions-modal"
+  data-element="history-modal"
+  data-page-aria-label="{page.treeHistory}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <div class="marked-head">
+        <h2 class="window-title">{page.treeHistory}</h2>
+        <span data-admin-mark="badge"></span>
+      </div>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="window-body" data-element="history-body"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-window list-window proposal-modal steady-modal suggestion-modal suggestions-modal"
+  data-element="proposal-modal"
+  data-page-aria-label="{page.reviewDocument}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <div class="marked-head">
+        <h2 class="window-title">{page.reviewDocument}</h2>
+        <span data-element="proposal-mark"></span>
+      </div>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="proposal-columns">
+      <div class="proposal-picture" data-element="proposal-picture"></div>
+      <div class="proposal-side">
+        <div class="window-body" data-element="proposal-body"></div>
+        <p aria-live="polite" class="hint proposal-status" data-element="proposal-status"></p>
+        <div class="proposal-foot sheet-foot" data-element="proposal-foot"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-window list-window steady-modal suggestion-modal suggestions-modal"
+  data-element="unlink-modal"
+  data-page-aria-label="{page.unlink}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <div class="marked-head">
+        <h2 class="window-title">{page.unlink}</h2>
+        <span data-admin-mark="badge"></span>
+      </div>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="window-body" data-element="unlink-body"></div>
+    <div data-element="unlink-foot"></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-window list-window maintenance-modal steady-modal suggestion-modal suggestions-modal"
+  data-element="maintenance-modal"
+  data-page-aria-label="{page.maintenance}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <div class="marked-head">
+        <h2 class="window-title">{page.maintenance}</h2>
+        <span data-admin-mark="owner-badge"></span>
+      </div>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-tabs">
+      <div
+        class="suggestion-tabs"
+        data-element="maintenance-tabs"
+        data-page-aria-label="{page.maintenance}"
+        role="group"
+      >
+        <button aria-pressed="true" class="suggestion-tab" data-maintenance="backups" type="button">
+          {page.copies}
+        </button>
+        <button
+          aria-pressed="false"
+          class="suggestion-tab"
+          data-maintenance="failures"
+          type="button"
+        >
+          {page.failures}
+        </button>
+      </div>
+    </div>
+    <div aria-live="polite" class="window-body" data-element="backups-body"></div>
+    <div aria-live="polite" class="window-body" data-element="failures-body" hidden></div>
+  </div>
+</div>
+<div
+  aria-modal="true"
+  class="family-window list-window steady-modal suggestion-modal suggestions-modal"
+  data-element="week-summary-modal"
+  data-page-aria-label="{page.weekSummary}"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <div class="marked-head">
+        <h2 class="window-title">{page.weekSummary}</h2>
+        <span data-admin-mark="owner-badge"></span>
+      </div>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div aria-live="polite" class="window-body" data-element="week-summary-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="book-title"
+  aria-modal="true"
+  class="book-modal family-window list-window suggestion-modal"
+  data-element="book-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="book-title">{page.book}</h2>
+      <p aria-live="polite" class="book-total" data-element="book-total"></p>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="window-body" data-element="book-body">
+      <div class="book-choices" data-element="book-choices"></div>
+      <div class="book-stage">
+        <div class="book-tree">
+          <canvas aria-hidden="true" class="book-film" data-element="book-film"></canvas>
+          <div class="book-progress">
+            <i
+              class="book-progress-bar"
+              data-element="book-progress"
+              data-page-aria-label="{page.book}"
+              role="progressbar"
+            ></i>
+          </div>
+        </div>
+        <div class="book-status">
+          <p aria-live="polite" class="book-status-line" data-element="book-status"></p>
+          <p
+            aria-hidden="true"
+            class="book-phrase book-status-line"
+            data-element="book-phrase-first"
+          ></p>
+          <p
+            aria-hidden="true"
+            class="book-phrase book-status-line"
+            data-element="book-phrase-second"
+          ></p>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <button class="book-again button" data-element="book-again" hidden type="button">
+        {page.createAnotherBook}
+      </button>
+      <button class="button primary" data-element="book-create" type="button">
+        {page.createBook}</button
+      ><a class="button primary" data-element="book-save" data-file hidden>{page.saveBook}</a>
+    </div>
+    <section
+      aria-labelledby="book-picker-title"
+      class="book-picker"
+      data-element="book-picker"
+      hidden
+      role="group"
+    >
+      <p data-element="book-picker-total"></p>
+    </section>
+    <section
+      class="page-viewer"
+      data-element="page-viewer"
+      data-page-aria-label="{page.book}"
+      hidden
+      role="group"
+    >
+      <div class="page-viewer-night" data-element="page-viewer-night"></div>
+      <div class="page-viewer-bar">
+        <h3 aria-live="polite" class="page-viewer-title" data-element="page-viewer-title"></h3>
+        <button
+          class="scene-button sheet-turn"
+          data-element="page-viewer-close"
+          data-label="{page.close}"
+          data-page-aria-label="{page.close}"
+          type="button"
+        >
+          <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="page-viewer-strip" data-element="page-viewer-strip"></div>
+      <div class="page-viewer-turns">
+        <button
+          class="scene-button sheet-turn"
+          data-element="page-viewer-previous"
+          data-label="{page.previousPage}"
+          data-page-aria-label="{page.previousPage}"
+          type="button"
+        >
+          <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </button>
+        <span class="page-viewer-place" data-element="page-viewer-place"></span>
+        <button
+          class="scene-button sheet-turn"
+          data-element="page-viewer-next"
+          data-label="{page.nextPage}"
+          data-page-aria-label="{page.nextPage}"
+          type="button"
+        >
+          <svg aria-hidden="true" class="scene-icon" viewBox="0 0 24 24">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </section>
+  </div>
+</div>
+<div
+  aria-labelledby="calendar-title"
+  aria-modal="true"
+  class="calendar-modal family-window list-window steady-modal suggestion-modal"
+  data-element="calendar-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="calendar-title">{page.calendar}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-tabs">
+      <div
+        class="suggestion-tabs"
+        data-element="calendar-tabs"
+        data-page-aria-label="{page.calendarDevices}"
+        role="group"
+      ></div>
+    </div>
+    <div class="window-body" data-element="calendar-body"></div>
+    <div class="calendar-choice">
+      <label class="field-label switch-choice">
+        <input
+          aria-describedby="calendar-memories-hint"
+          class="switch"
+          data-element="calendar-memories"
+          disabled
+          role="switch"
+          type="checkbox"
+        />
+        <span class="switch-text">
+          <b class="switch-title">{page.calendarMemories}</b>
+          <small class="switch-hint" id="calendar-memories-hint">{page.calendarMemoriesHint}</small>
+        </span>
+      </label>
+    </div>
+  </div>
+</div>
+<div
+  aria-labelledby="levels-title"
+  aria-modal="true"
+  class="family-window levels-modal list-window suggestion-modal"
+  data-element="levels-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <h2 class="window-title" id="levels-title">{page.levels}</h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="window-body" data-element="levels-body"></div>
+  </div>
+</div>
+<div
+  aria-labelledby="export-title"
+  aria-modal="true"
+  class="export-modal family-window list-window steady-modal suggestion-modal"
+  data-element="export-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <button
+        class="suggestions-back"
+        data-element="export-back"
+        data-page-aria-label="{page.exportBack}"
+        hidden
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="20"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="20"
+        >
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <h2 class="export-title window-title" data-element="export-title" id="export-title">
+        {page.exportTree}
+      </h2>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="export-home window-body" data-element="export-home"></div>
+    <div class="share-body window-body" data-element="share-body" hidden>
+      <img alt="" class="share-image" data-element="share-image" height="1350" width="1080" />
+      <p class="share-hint">{page.shareHint}</p>
+    </div>
+    <div class="print-body window-body" data-element="print-body" hidden>
+      <div class="print-stage">
+        <div class="print-desk" data-element="print-desk">
+          <canvas
+            class="print-preview"
+            data-element="print-preview"
+            height="0"
+            role="img"
+            width="0"
+          ></canvas>
+        </div>
+        <button class="button print-zoom" data-element="print-zoom" type="button"></button>
+      </div>
+      <div class="print-models" data-element="print-models" role="group"></div>
+      <p class="print-explanation" data-element="print-explanation"></p>
+      <div
+        class="suggestion-tabs"
+        data-element="print-papers"
+        data-page-aria-label="{page.printPaper}"
+        role="group"
+      ></div>
+      <p class="print-note" data-element="print-note"></p>
+    </div>
+    <div class="export-file window-body" data-element="export-file" hidden>
+      <p data-element="export-contents"></p>
+      <p>{page.exportFormat}</p>
+      <p>{page.exportProof}</p>
+      <p>{page.exportLiving}</p>
+    </div>
+    <div class="sheet-foot" data-element="share-foot" hidden>
+      <a class="button share-save" data-element="share-save" data-file>{page.saveImage}</a>
+      <button class="button primary share-send" data-element="share-send" type="button">
+        {page.sendImage}
+      </button>
+    </div>
+    <div class="sheet-foot" data-element="print-foot" hidden>
+      <a class="button primary" data-element="print-save" data-file></a>
+    </div>
+    <div class="sheet-foot" data-element="export-file-foot" hidden>
+      <a class="button primary" data-element="export-save" data-file>{page.saveExport}</a>
+    </div>
+  </div>
+</div>
+<div
+  aria-labelledby="report-title"
+  aria-modal="true"
+  class="family-window list-window report-modal steady-modal suggestion-modal"
+  data-element="report-modal"
+  hidden
+  role="dialog"
+  tabindex="-1"
+>
+  <div class="list-box suggestion-box">
+    <div class="window-head">
+      <button
+        class="suggestions-back"
+        data-element="report-back"
+        data-page-aria-label="{page.reportBack}"
+        hidden
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="20"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="20"
+        >
+          <path d="M15 5l-7 7 7 7" />
+        </svg>
+      </button>
+      <div class="title-with-help">
+        <h2 class="report-title window-title" data-element="report-title" id="report-title"></h2>
+        <button
+          aria-describedby="tooltip-report"
+          aria-expanded="false"
+          class="help-button"
+          data-element="report-help"
+          data-label="{page.reportHelp}"
+          data-page-aria-label="{page.reportHelp}"
+          data-tooltip="report"
+          type="button"
+        >
+          {page.questionMark}
+        </button>
+        <div
+          class="rich-tooltip"
+          data-element="tooltip-report"
+          hidden
+          id="tooltip-report"
+          role="tooltip"
+        ></div>
+      </div>
+      <button
+        class="button button-icon window-close"
+        data-dismiss
+        data-label="{page.close}"
+        data-page-aria-label="{page.close}"
+        data-part="close"
+        type="button"
+      >
+        <svg
+          aria-hidden="true"
+          fill="none"
+          height="18"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="18"
+        >
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+    <div class="report-tools" data-element="report-tools"></div>
+    <div class="report-body window-body" data-element="report-body"></div>
+    <div class="sheet-foot">
+      <button class="button primary" data-element="report-retry" type="button"></button>
+      <a class="button primary" data-element="report-save" data-file hidden>{page.savePdf}</a>
+    </div>
+  </div>
+</div>

@@ -4,11 +4,11 @@ import { personAddress } from '#source/client/app/page-address';
 import { viewState } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { showPerson } from '#source/client/context-menu/show-person';
-import { closeDates } from '#source/client/family-dates/dates-dialog';
+import { closeDates } from '#source/client/family-dates/dates-window';
 import { personOf } from '#source/client/family/family-store';
-import { closeKinship } from '#source/client/kinship-dialog/kinship-dialog';
+import { closeKinship } from '#source/client/kinship-window/kinship-window';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
-import { closeStories } from '#source/client/stories/stories-dialog';
+import { closeStories } from '#source/client/stories/stories-window';
 import { contextMenuCopy, viewingAsText } from '#source/client/texts/context-menu-texts';
 
 export enum PersonAction {
@@ -40,26 +40,26 @@ export function runPersonAction(action: PersonAction, id: string): void {
       openReportOf(ReportKind.FAMILY_SHEET, id);
       break;
     case PersonAction.KINSHIP:
-      closeDialogs();
+      closeWindows();
       pageAction('openKinship')(id);
       break;
     case PersonAction.LINK:
       copyPersonLink(id);
       break;
     case PersonAction.PERSON:
-      closeDialogs();
+      closeWindows();
       showPerson(id);
       break;
     case PersonAction.SUGGEST:
-      closeDialogs();
+      closeWindows();
       pageAction('openSuggestion')(id);
       break;
     case PersonAction.TREE_3D:
-      closeDialogs();
+      closeWindows();
       pageAction('openTree3D')(id);
       break;
     case PersonAction.VIEW_AS:
-      closeDialogs();
+      closeWindows();
       viewAs(id);
       break;
   }
@@ -75,7 +75,7 @@ export function viewAs(id: string): void {
   });
 }
 
-function closeDialogs(): void {
+function closeWindows(): void {
   closeWindow(WindowName.TIMELINE);
   closeKinship();
   closeDates();

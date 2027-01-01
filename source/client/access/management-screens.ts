@@ -104,7 +104,7 @@ export function previewDraft(screen: AccessScreen): void {
   if (profile != null) {
     const entry = peopleWith(screen, profile).find(({ personId }) => personId != null);
     const permissions = draftOf(screen, profile);
-    screen.dialog.close();
+    screen.windowElement.close();
     startPreview({
       branches: entry?.branches ?? [],
       permissions,

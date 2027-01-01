@@ -8,7 +8,7 @@ import {
 } from '#source/client/family/document-access';
 import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
-import { closestElement } from '#source/client/scenes/camera/dialog-motion';
+import { closestElement } from '#source/client/scenes/camera/window-motion';
 import { saveDocumentLevel } from '#source/client/scenes/documents/documents-client';
 import { lockIconHtml } from '#source/client/scenes/documents/lock-look';
 import { documentLevelTexts } from '#source/client/texts/documents-texts';

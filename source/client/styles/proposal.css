@@ -131,17 +131,17 @@
   --list-box-width: min(73.75rem, 100%);
 }
 
-.proposal-modal[data-has-proposal] .dialog-body {
+.proposal-modal[data-has-proposal] .list-box {
+  height: 94dvh;
+  max-height: 94dvh;
+}
+
+.proposal-modal[data-has-proposal] .window-body {
   align-content: start;
   display: grid;
   flex: 1;
   gap: var(--space-18);
   grid-template-columns: minmax(0, 1fr);
-}
-
-.proposal-modal[data-has-proposal] .list-box {
-  height: 94dvh;
-  max-height: 94dvh;
 }
 
 .proposal-note {

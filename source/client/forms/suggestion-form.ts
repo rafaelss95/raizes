@@ -10,8 +10,6 @@ import {
 import { registerPageActions } from '#source/client/app/page-actions';
 import { showToast } from '#source/client/controls/messages';
 import { closeSelects, enhanceSelect, syncSelects } from '#source/client/controls/select-menu';
-import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
-import { confirmDiscard, rememberFormValues } from '#source/client/dialogs/discard-confirmation';
 import { family, findPerson, isKnownPerson } from '#source/client/family/family-store';
 import { comparePeople } from '#source/client/family/people-list';
 import {
@@ -21,8 +19,8 @@ import {
   startAttachments,
   uploadAttachments,
 } from '#source/client/forms/attachments';
-import { listenToFormDialog } from '#source/client/forms/form-dialog';
 import { showFormError, showFormStatus } from '#source/client/forms/form-status';
+import { listenToFormWindow } from '#source/client/forms/form-window';
 import {
   chosenSenderName,
   firstFieldOf,
@@ -32,6 +30,8 @@ import {
 import { postSuggestion, submitForm } from '#source/client/forms/submission';
 import { elementOf } from '#source/client/page/dom';
 import { attachedFilesText, formCopy, suggestionCopy } from '#source/client/texts/forms-texts';
+import { confirmDiscard, rememberFormValues } from '#source/client/windows/discard-confirmation';
+import { focusWindow, returnFocus } from '#source/client/windows/window-focus';
 import { SuggestionKind, wireFields } from '#source/infrastructure/wire-format';
 
 const FORM = 'suggestion';
@@ -53,9 +53,9 @@ function openSuggestion(personId: string | null): void {
   messageField().value = '';
   showFormStatus(FORM, null);
   elementOf('suggestion-send', HTMLButtonElement).disabled = false;
-  suggestionDialog().hidden = false;
+  suggestionWindow().hidden = false;
   openedWindow(WindowName.SUGGESTION, personField().value);
-  focusDialog(suggestionDialog());
+  focusWindow(suggestionWindow());
   firstFieldOf(FORM).focus({ preventScroll: true });
   rememberFormValues(FORM);
 }
@@ -75,14 +75,14 @@ export function startSuggestionForm(): void {
     }
   };
   registerWindow(WindowName.SUGGESTION, { close: closeWithQuestion, open: openSuggestion });
-  listenToFormDialog({ closeWithQuestion, form: FORM, submit: submitSuggestion });
+  listenToFormWindow({ closeWithQuestion, form: FORM, submit: submitSuggestion });
 }
 
 function closeSuggestion(): void {
   closeSelects();
-  suggestionDialog().hidden = true;
+  suggestionWindow().hidden = true;
   closedWindow(WindowName.SUGGESTION);
-  returnFocus(suggestionDialog());
+  returnFocus(suggestionWindow());
 }
 
 function editsDirectly(personId: string | null): boolean {
@@ -149,6 +149,6 @@ async function submitSuggestion(): Promise<void> {
   });
 }
 
-function suggestionDialog(): HTMLElement {
+function suggestionWindow(): HTMLElement {
   return elementOf('suggestion-modal', HTMLElement);
 }

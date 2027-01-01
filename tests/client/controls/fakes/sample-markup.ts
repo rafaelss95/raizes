@@ -7,7 +7,7 @@ export const SAMPLE_MARKUP = `
     <div data-element="notifications-panel" hidden>
       <button data-element="notifications-read-all" hidden></button>
       <button data-element="notifications-close" data-dismiss data-part="close"></button>
-      <div data-element="notifications-body" class="dialog-body"></div>
+      <div data-element="notifications-body" class="window-body"></div>
       <div data-element="email-news" hidden>
         <input data-element="email-news-choice" type="checkbox">
         <button data-element="email-news-test" hidden></button>
@@ -115,7 +115,7 @@ export const SAMPLE_MARKUP = `
 <div data-element="archive-modal" class="suggestion-modal" hidden>
   <button data-element="archive-close" data-dismiss data-part="close"></button>
   <div data-element="archive-tools"><input data-element="archive-search"/><div data-element="archive-filters"></div><button data-element="archive-clear"></button><p data-element="archive-count"></p><button data-element="archive-compare"></button></div>
-  <div data-element="archive-body" class="dialog-body"></div>
+  <div data-element="archive-body" class="window-body"></div>
 </div>
 <div data-element="hypothesis-modal" class="suggestion-modal" hidden>
   <div class="suggestion-box">
@@ -143,7 +143,7 @@ export const SAMPLE_MARKUP = `
 </div>
 <div data-element="appearance-modal" class="suggestion-modal" hidden>
   <button data-element="appearance-close" data-dismiss></button>
-  <div class="dialog-body">
+  <div class="window-body">
     <button data-element="theme-device"></button>
     <button data-element="theme-light"></button>
     <button data-element="theme-dark"></button>
@@ -160,44 +160,44 @@ export const SAMPLE_MARKUP = `
   <div data-element="suggestions-head"></div>
   <button data-element="suggestions-close" data-dismiss data-part="close"></button>
   <div data-element="suggestions-tabs"></div>
-  <div data-element="suggestions-body" class="dialog-body"></div>
+  <div data-element="suggestions-body" class="window-body"></div>
   <div data-element="suggestions-foot"></div>
 </div>
 <div data-element="correction-modal" class="suggestion-modal" hidden>
   <div data-element="correction-head"></div>
   <button data-element="correction-close" data-dismiss data-part="close"></button>
-  <div data-element="correction-body" class="dialog-body"></div>
+  <div data-element="correction-body" class="window-body"></div>
   <div data-element="correction-foot"></div>
 </div>
 <div data-element="edit-modal" class="suggestion-modal" hidden>
   <div data-element="edit-head"></div>
   <button data-element="edit-close" data-dismiss data-part="close"></button>
   <div data-element="edit-tabs"></div>
-  <div data-element="edit-body" class="dialog-body"></div>
+  <div data-element="edit-body" class="window-body"></div>
   <div data-element="edit-foot"></div>
 </div>
 <div data-element="alerts-modal" class="suggestion-modal" hidden>
   <button data-element="alerts-close" data-dismiss data-part="close"></button>
-  <div data-element="alerts-body" class="dialog-body"></div>
+  <div data-element="alerts-body" class="window-body"></div>
 </div>
 <div data-element="unlink-modal" class="suggestion-modal" hidden>
   <button data-element="unlink-close" data-dismiss data-part="close"></button>
-  <div data-element="unlink-body" class="dialog-body"></div>
+  <div data-element="unlink-body" class="window-body"></div>
   <div data-element="unlink-foot"></div>
 </div>
 <div data-element="week-summary-modal" class="suggestion-modal" hidden>
   <button data-element="week-summary-close" data-dismiss></button>
-  <div data-element="week-summary-body" class="dialog-body"></div>
+  <div data-element="week-summary-body" class="window-body"></div>
 </div>
 <div data-element="maintenance-modal" class="suggestion-modal" hidden>
   <button data-element="maintenance-close" data-dismiss data-part="close"></button>
   <div data-element="maintenance-tabs"><button data-maintenance="backups"></button><button data-maintenance="failures"></button></div>
-  <div data-element="backups-body" class="dialog-body"></div>
-  <div data-element="failures-body" class="dialog-body" hidden></div>
+  <div data-element="backups-body" class="window-body"></div>
+  <div data-element="failures-body" class="window-body" hidden></div>
 </div>
 <div data-element="history-modal" class="suggestion-modal" hidden>
   <button data-element="history-close" data-dismiss data-part="close"></button>
-  <div data-element="history-body" class="dialog-body"></div>
+  <div data-element="history-body" class="window-body"></div>
 </div>
 <div data-element="start-failure" hidden></div>
 <div data-element="people-modal" class="suggestion-modal" hidden></div>
@@ -205,31 +205,31 @@ export const SAMPLE_MARKUP = `
   <button data-element="proposal-close" data-dismiss></button>
   <div data-element="proposal-picture"></div>
   <span data-element="proposal-mark"></span>
-  <div data-element="proposal-body" class="dialog-body"></div>
+  <div data-element="proposal-body" class="window-body"></div>
   <p data-element="proposal-status"></p>
   <div data-element="proposal-foot"></div>
 </div>
 <div data-element="photo-modal" class="suggestion-modal" hidden></div>
 <div data-element="levels-modal" class="suggestion-modal" hidden>
   <button data-dismiss data-part="close"></button>
-  <div data-element="levels-body" class="dialog-body"></div>
+  <div data-element="levels-body" class="window-body"></div>
 </div>
 <div data-element="progress-modal" class="suggestion-modal" hidden>
   <button data-dismiss data-part="close"></button>
-  <div data-element="progress-body" class="dialog-body"></div>
+  <div data-element="progress-body" class="window-body"></div>
 </div>
 <div data-element="report-modal" class="suggestion-modal" hidden></div>
 <div data-element="questions-modal" class="suggestion-modal" hidden>
   <div data-element="questions-head"></div>
   <button data-element="questions-close" data-dismiss data-part="close"></button>
   <div data-element="questions-tabs"></div>
-  <div data-element="questions-body" class="dialog-body"></div>
+  <div data-element="questions-body" class="window-body"></div>
   <div data-element="questions-foot"></div>
 </div>
 <aside data-element="recollection-card" hidden></aside>
 <div data-element="recollection-modal" class="suggestion-modal" hidden>
   <button data-element="recollection-close" data-dismiss></button>
-  <div data-element="recollection-body" class="dialog-body"></div>
+  <div data-element="recollection-body" class="window-body"></div>
 </div>
 <div data-element="book-modal" class="suggestion-modal" hidden>
   <button data-element="book-close" data-dismiss data-part="close"></button>

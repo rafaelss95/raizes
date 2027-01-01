@@ -5,7 +5,6 @@ import { FORWARD_ICON, fieldHtml, optionHtml } from '#source/client/access/acces
 import { managementLinksHtml } from '#source/client/access/access-profiles';
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { branchSwitchesHtml } from '#source/client/access/branch-switches';
-import { waitingHtml } from '#source/client/dialogs/loading';
 import { findPerson } from '#source/client/family/family-store';
 import { peopleWithAccess } from '#source/client/family/people-list';
 import { escapedHtml } from '#source/client/page/dom';
@@ -23,6 +22,7 @@ import {
   termText,
 } from '#source/client/texts/access-texts';
 import { profileSummary, profileTexts } from '#source/client/texts/profile-texts';
+import { waitingHtml } from '#source/client/windows/loading';
 import {
   AccessProfile,
   givenProfiles,
@@ -42,7 +42,7 @@ const newProfiles = [AccessProfile.FAMILY, AccessProfile.GUEST] as const;
 const BACK_ICON =
   '<svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M15 5l-7 7 7 7" /></svg>';
 
-export function accessDialogHtml(): string {
+export function accessHtml(): string {
   return `
     <div class="access-content">
       <div class="access-head">

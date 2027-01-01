@@ -48,7 +48,7 @@ export function correctionFootHtml(isDirect: boolean, hasSuggestion: boolean): s
 }
 
 export function correctionHeadHtml(part: TextPart): string {
-  return `<h2>${correctionTitle(part)}</h2>${adminBadgeHtml()}`;
+  return `<h2 class="window-title">${correctionTitle(part)}</h2>${adminBadgeHtml()}`;
 }
 
 export function markedHtml({ changed, end, start }: ChangedPart): string {

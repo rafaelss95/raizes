@@ -4,10 +4,9 @@ import { setAccessRole } from '#source/client/access/access-role';
 import { openedWindow, watchWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { startCorrection } from '#source/client/corrections/correction';
-import { startDiscardConfirmation } from '#source/client/dialogs/discard-confirmation';
 import { TextPart } from '#source/client/family/document-text';
 import { family } from '#source/client/family/family-store';
-import { startSuggestions } from '#source/client/suggestions/suggestions-dialog';
+import { startSuggestions } from '#source/client/suggestions/suggestions-window';
 import {
   correctionSubject,
   correctionTexts,
@@ -16,6 +15,7 @@ import {
 import { formCopy } from '#source/client/texts/forms-texts';
 import { statusText } from '#source/client/texts/suggestions-texts';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
+import { startDiscardConfirmation } from '#source/client/windows/discard-confirmation';
 import { copy } from '#source/copy';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { SuggestionKind, SuggestionStatus } from '#source/infrastructure/wire-format';

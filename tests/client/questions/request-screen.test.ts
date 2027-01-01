@@ -5,7 +5,7 @@ import { registerPageActions, pageAction } from '#source/client/app/page-actions
 import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { SearchOutcome } from '#source/client/family/family-types';
-import { startQuestions } from '#source/client/questions/questions-dialog';
+import { startQuestions } from '#source/client/questions/questions-window';
 import { REQUEST_VALUE } from '#source/client/questions/request-screen';
 import { requestTexts } from '#source/client/texts/request-texts';
 import { isRecord, parsedJson } from '#source/infrastructure/json-values';

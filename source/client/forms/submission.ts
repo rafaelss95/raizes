@@ -1,10 +1,10 @@
 import type { JsonRecord } from '#source/infrastructure/json-values';
 import { StorageKey, storeText } from '#source/client/app/browser-storage';
-import { formValues } from '#source/client/dialogs/discard-confirmation';
 import { showFormError, showFormStatus } from '#source/client/forms/form-status';
 import { rememberSender } from '#source/client/forms/sender';
 import { elementOf } from '#source/client/page/dom';
 import { formCopy } from '#source/client/texts/forms-texts';
+import { formValues } from '#source/client/windows/discard-confirmation';
 import { valueAt } from '#source/infrastructure/json-values';
 import { SUGGESTIONS_PATH, wireFields } from '#source/infrastructure/wire-format';
 

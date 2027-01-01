@@ -29,12 +29,12 @@ import {
 } from '#source/client/controls/select-menu';
 import { startHeaderSize, startTopSearch } from '#source/client/controls/top-search';
 import { startTreeGestures, startViewResize } from '#source/client/controls/tree-gestures';
-import { startDiscardConfirmation } from '#source/client/dialogs/discard-confirmation';
-import { startFitDialogs } from '#source/client/dialogs/fit-dialogs';
-import { startScrollBlocking } from '#source/client/dialogs/scroll-blocking';
-import { startScrollLock } from '#source/client/dialogs/scroll-lock';
-import { startVirtualKeyboard } from '#source/client/dialogs/virtual-keyboard';
 import { elementOf } from '#source/client/page/dom';
+import { startDiscardConfirmation } from '#source/client/windows/discard-confirmation';
+import { startFitWindows } from '#source/client/windows/fit-windows';
+import { startScrollBlocking } from '#source/client/windows/scroll-blocking';
+import { startScrollLock } from '#source/client/windows/scroll-lock';
+import { startVirtualKeyboard } from '#source/client/windows/virtual-keyboard';
 
 export function startControls(): void {
   registerControlActions();
@@ -72,7 +72,7 @@ function startSurfaces(): void {
   startLegendPopup();
   startScrollLock();
   startScrollBlocking();
-  startFitDialogs();
+  startFitWindows();
   startTreeGestures();
   startIconTooltips();
   startVirtualKeyboard();

@@ -52,15 +52,15 @@
   font-weight: 700;
 }
 
-.start-modal .dialog-body {
+.start-modal .list-box {
+  width: min(27.5rem, 100%);
+}
+
+.start-modal .window-body {
   display: flex;
   flex-direction: column;
   gap: var(--space-12);
   padding-top: var(--space-12);
-}
-
-.start-modal .list-box {
-  width: min(27.5rem, 100%);
 }
 
 .start-search {

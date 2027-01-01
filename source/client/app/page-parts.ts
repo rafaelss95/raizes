@@ -33,7 +33,7 @@ const notifications: LazyPart = {
   actions: ['seeNews', 'showNews', 'toggleNotifications'],
   load: async (): Promise<StartPart> => {
     const { startNotifications } =
-      await import('#source/client/notifications/notifications-dialog');
+      await import('#source/client/notifications/notifications-window');
     return startNotifications;
   },
   windowName: WindowName.NOTIFICATIONS,
@@ -74,7 +74,7 @@ const windowParts = [
   {
     actions: ['openPeople', 'returnToPeople'],
     load: async (): Promise<StartPart> => {
-      const { startPeople } = await import('#source/client/people/people-dialog');
+      const { startPeople } = await import('#source/client/people/people-window');
       return startPeople;
     },
     windowName: WindowName.PEOPLE,
@@ -82,15 +82,15 @@ const windowParts = [
   {
     actions: ['openKinship', 'openKinshipPair'],
     load: async (): Promise<StartPart> => {
-      const { startKinshipDialog } = await import('#source/client/kinship-dialog/kinship-dialog');
-      return startKinshipDialog;
+      const { startKinship } = await import('#source/client/kinship-window/kinship-window');
+      return startKinship;
     },
     windowName: WindowName.KINSHIP,
   },
   {
     actions: ['openDocument'],
     load: async (): Promise<StartPart> => {
-      const { startDocuments } = await import('#source/client/scenes/documents/document-dialog');
+      const { startDocuments } = await import('#source/client/scenes/documents/document-window');
       return startDocuments;
     },
     windowName: WindowName.DOCUMENT,
@@ -130,7 +130,7 @@ const windowParts = [
   {
     actions: ['openDates'],
     load: async (): Promise<StartPart> => {
-      const { startDates } = await import('#source/client/family-dates/dates-dialog');
+      const { startDates } = await import('#source/client/family-dates/dates-window');
       return startDates;
     },
     windowName: WindowName.DATES,
@@ -146,7 +146,7 @@ const windowParts = [
   {
     actions: ['openStories'],
     load: async (): Promise<StartPart> => {
-      const { startStories } = await import('#source/client/stories/stories-dialog');
+      const { startStories } = await import('#source/client/stories/stories-window');
       return startStories;
     },
     windowName: WindowName.STORIES,
@@ -178,7 +178,7 @@ const windowParts = [
   {
     actions: ['openQuestions'],
     load: async (): Promise<StartPart> => {
-      const { startQuestions } = await import('#source/client/questions/questions-dialog');
+      const { startQuestions } = await import('#source/client/questions/questions-window');
       return startQuestions;
     },
     windowName: WindowName.QUESTIONS,
@@ -203,7 +203,7 @@ const windowParts = [
   {
     actions: ['openJourney'],
     load: async (): Promise<StartPart> => {
-      const { startJourney } = await import('#source/client/scenes/journey/journey-dialog');
+      const { startJourney } = await import('#source/client/scenes/journey/journey-window');
       return startJourney;
     },
     windowName: WindowName.JOURNEY,
@@ -219,7 +219,7 @@ const windowParts = [
   {
     actions: ['openBook'],
     load: async (): Promise<StartPart> => {
-      const { startBook } = await import('#source/client/scenes/book/book-dialog');
+      const { startBook } = await import('#source/client/scenes/book/book-window');
       return startBook;
     },
     windowName: WindowName.BOOK,
@@ -227,7 +227,7 @@ const windowParts = [
   {
     actions: ['openSuggestions'],
     load: async (): Promise<StartPart> => {
-      const { startSuggestions } = await import('#source/client/suggestions/suggestions-dialog');
+      const { startSuggestions } = await import('#source/client/suggestions/suggestions-window');
       return startSuggestions;
     },
     windowName: WindowName.SUGGESTIONS,
@@ -235,7 +235,7 @@ const windowParts = [
   {
     actions: ['openEdit', 'openRelative'],
     load: async (): Promise<StartPart> => {
-      const { startEdit } = await import('#source/client/tree-changes/edit-dialog');
+      const { startEdit } = await import('#source/client/tree-changes/edit-window');
       return startEdit;
     },
     windowName: WindowName.EDIT,
@@ -251,7 +251,7 @@ const windowParts = [
   {
     actions: ['openHistory'],
     load: async (): Promise<StartPart> => {
-      const { startHistory } = await import('#source/client/tree-changes/history-dialog');
+      const { startHistory } = await import('#source/client/tree-changes/history-window');
       return startHistory;
     },
     windowName: WindowName.HISTORY,
@@ -275,7 +275,7 @@ const windowParts = [
   {
     actions: ['changePhoto', 'openPhoto'],
     load: async (): Promise<StartPart> => {
-      const { startPhoto } = await import('#source/client/photos/photo-dialog');
+      const { startPhoto } = await import('#source/client/photos/photo-window');
       return startPhoto;
     },
     windowName: WindowName.PHOTO,
@@ -307,8 +307,8 @@ const windowParts = [
   {
     actions: ['openAccess'],
     load: async (): Promise<StartPart> => {
-      const { startAccessDialog } = await import('#source/client/access/access-dialog');
-      return startAccessDialog;
+      const { startAccess } = await import('#source/client/access/access-window');
+      return startAccess;
     },
     windowName: WindowName.ACCESS,
   },
@@ -323,7 +323,7 @@ const windowParts = [
   {
     actions: ['openStartPicker'],
     load: async (): Promise<StartPart> => {
-      const { startStartPicker } = await import('#source/client/dialogs/start-picker');
+      const { startStartPicker } = await import('#source/client/windows/start-picker');
       return startStartPicker;
     },
     windowName: WindowName.VIEW_AS,
@@ -347,7 +347,7 @@ const windowParts = [
   {
     actions: ['openFailures'],
     load: async (): Promise<StartPart> => {
-      const { startFailures } = await import('#source/client/site-failures/failures-dialog');
+      const { startFailures } = await import('#source/client/site-failures/failures-window');
       return startFailures;
     },
     windowName: WindowName.FAILURES,

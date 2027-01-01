@@ -1,7 +1,6 @@
 import type { GenerationName } from '#source/client/texts/view-texts';
 import type { FamilyGroup, GroupPerson } from '#source/client/views/generation-groups';
 import { viewState } from '#source/client/app/view-state';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { cardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { monogramHtml } from '#source/client/family/monogram';
@@ -13,6 +12,7 @@ import { viewCopy } from '#source/client/texts/view-texts';
 import { directRelatives, familyGroups } from '#source/client/views/generation-groups';
 import { visibleLevels } from '#source/client/views/generation-levels';
 import { generationName } from '#source/client/views/generation-name';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 const COLUMNS = 4;
 const PHONE_COLUMNS = 2;

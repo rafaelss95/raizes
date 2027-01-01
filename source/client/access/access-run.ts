@@ -15,12 +15,12 @@ async function finishAction(screen: AccessScreen, action: AccessAction): Promise
       showStatus(accessAnswerTexts.failure, StatusTone.FAILURE);
     }
   } finally {
-    screen.dialog.removeAttribute('aria-busy');
+    screen.windowElement.removeAttribute('aria-busy');
   }
 }
 
-export function isBusy({ dialog }: AccessScreen): boolean {
-  return dialog.hasAttribute('aria-busy');
+export function isBusy({ windowElement }: AccessScreen): boolean {
+  return windowElement.hasAttribute('aria-busy');
 }
 
 export function isOpen(screen: AccessScreen): boolean {
@@ -31,7 +31,7 @@ export function run(screen: AccessScreen, text: string, action: AccessAction): v
   if (isBusy(screen)) {
     return;
   }
-  screen.dialog.setAttribute('aria-busy', 'true');
+  screen.windowElement.setAttribute('aria-busy', 'true');
   showStatus(text, StatusTone.NEUTRAL);
   finishAction(screen, action).catch(ignoreFailure);
 }
@@ -40,11 +40,11 @@ type AccessAction = (screen: AccessScreen) => Promise<void>;
 
 export type AccessScreen = {
   changes: ReadonlyArray<AccessChange>;
-  dialog: HTMLDialogElement;
   emails: Map<string, AccessEmail>;
   isLoaded: boolean;
   profiles: Profiles;
   shown: string;
+  windowElement: HTMLDialogElement;
 };
 
 export type ChangeAnswer = { failure: string | null; text: string };

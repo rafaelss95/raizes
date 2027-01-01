@@ -10,10 +10,10 @@ import {
   loadingHtml,
 } from '#source/client/calendar/calendar-markup';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { listenToSheet, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { isGuest } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
 import { calendarTexts } from '#source/client/texts/calendar-texts';
+import { listenToSheet, showSheet, startSheet } from '#source/client/windows/sheet';
 
 const GIVEN_UP = 'AbortError';
 const sheet = { element: 'calendar-modal', name: WindowName.CALENDAR };

@@ -17,8 +17,6 @@ import { setViewer } from '#source/client/app/viewer';
 import { startLongPress } from '#source/client/context-menu/long-press';
 import { hideHelpTooltip } from '#source/client/controls/help-tooltips';
 import { startControls } from '#source/client/controls/start-controls';
-import { startEmptyingDialogs } from '#source/client/dialogs/closed-dialogs';
-import { isScrollLocked } from '#source/client/dialogs/scroll-lock';
 import { familyOrNull } from '#source/client/family/family-file';
 import { isGuest } from '#source/client/family/family-store';
 import { startFallingLeaves } from '#source/client/motion/falling-leaves';
@@ -41,6 +39,8 @@ import { startGenerationsView } from '#source/client/views/generations-view';
 import { isFamilyView, isFocusView, isMapView } from '#source/client/views/shown-view';
 import { applyViewLayout, startViewSwitch, switchView } from '#source/client/views/switch-view';
 import { enterView, redrawWithMotion } from '#source/client/views/view-motion';
+import { startEmptyingWindows } from '#source/client/windows/closed-windows';
+import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 
 const withoutChanges: LoadedEntries = { active: [], entries: [], failure: null };
@@ -155,7 +155,7 @@ function showPlace(): void {
 
 function startFamilyWindows(): void {
   startPersonPanel();
-  startEmptyingDialogs();
+  startEmptyingWindows();
   if (!isGuest()) {
     elementOf('notifications-button', HTMLElement).addEventListener('click', () =>
       pageAction('toggleNotifications')(),

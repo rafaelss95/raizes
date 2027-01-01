@@ -18,11 +18,11 @@ import {
 } from '#source/client/archive/archive-items';
 import { closestElement } from '#source/client/controls/elements';
 import { FilterPanel } from '#source/client/controls/filter-panel';
-import { showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { newDocuments } from '#source/client/family/new-items';
 import { elementOf } from '#source/client/page/dom';
 import { searchedWords } from '#source/client/search/found-words';
 import { sourceCountText } from '#source/client/texts/archive-texts';
+import { showSheet, startSheet } from '#source/client/windows/sheet';
 
 const sheet = { element: 'archive-modal', name: WindowName.ARCHIVE };
 const shown: ShownArchive = { filter: wholeArchive, sections: [] };

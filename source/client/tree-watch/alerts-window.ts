@@ -3,20 +3,20 @@ import { loadRole } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { ignoreFailure } from '#source/client/controls/elements';
-import { waitingHtml } from '#source/client/dialogs/loading';
-import {
-  closeSheet,
-  isSheetOpen,
-  listenToSheet,
-  showSheet,
-  startSheet,
-} from '#source/client/dialogs/sheet';
 import { elementOf } from '#source/client/page/dom';
 import { retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { loadingTexts } from '#source/client/texts/loading-texts';
 import { treeWatchTexts } from '#source/client/texts/tree-watch-texts';
 import { loadTreeAlerts, saveSettledAlert } from '#source/client/tree-watch/alerts-client';
 import { alertsHtml } from '#source/client/tree-watch/alerts-markup';
+import { waitingHtml } from '#source/client/windows/loading';
+import {
+  closeSheet,
+  isSheetOpen,
+  listenToSheet,
+  showSheet,
+  startSheet,
+} from '#source/client/windows/sheet';
 
 const sheet = { element: 'alerts-modal', name: WindowName.ALERTS };
 const work = { isBusy: false };

@@ -82,7 +82,7 @@ export function editTabsHtml(chosen: EditTab): string {
 }
 
 export function editTitleHtml(name: string | null, suggestion: FamilySuggestion | null): string {
-  const title = `<h2 id="edit-title">${escapedHtml(name ?? treeChangesTexts.edit)}</h2>${adminBadgeHtml()}`;
+  const title = `<h2 class="window-title" id="edit-title">${escapedHtml(name ?? treeChangesTexts.edit)}</h2>${adminBadgeHtml()}`;
   return suggestion == null
     ? title
     : `<button aria-label="${suggestionsTexts.back}" class="suggestions-back" data-back type="button">${BACK_ICON}</button>${title}`;

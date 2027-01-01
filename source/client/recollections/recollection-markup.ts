@@ -1,7 +1,5 @@
 import type { AnswerChoice } from '#source/client/recollections/answer-choices';
 import type { Recollection } from '#source/client/recollections/recollections';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
-import { waitingHtml } from '#source/client/dialogs/loading';
 import { monogramHtml } from '#source/client/family/monogram';
 import { escapedHtml } from '#source/client/page/dom';
 import { answerChoices } from '#source/client/recollections/answer-choices';
@@ -9,6 +7,8 @@ import { AnswerShape, answerShapeOf } from '#source/client/recollections/recolle
 import { questionFor } from '#source/client/recollections/recollection-words';
 import { birthdaysCopy } from '#source/client/texts/birthdays-texts';
 import { recollectionTexts } from '#source/client/texts/recollection-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
+import { waitingHtml } from '#source/client/windows/loading';
 
 export enum AnswerField {
   DAY = 'day',

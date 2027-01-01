@@ -2,7 +2,6 @@ import type { UpcomingBirthday } from '#source/client/birthdays/upcoming-birthda
 import type { DateRow } from '#source/client/family-dates/date-rows';
 import type { DateFilter, FamilyDates, Memory } from '#source/client/family-dates/family-dates';
 import { withoutBirthdayHtml } from '#source/client/birthdays/birthday-rows';
-import { emptyListHtml, EmptyDrawing } from '#source/client/dialogs/empty-list';
 import {
   dateRows,
   monthsHtml,
@@ -33,6 +32,7 @@ import {
   memoryLeadText,
   upcomingDayText,
 } from '#source/client/texts/dates-texts';
+import { emptyListHtml, EmptyDrawing } from '#source/client/windows/empty-list';
 
 const LINE_BREAK = '\n';
 const groupOrder = [DateGroup.ALL, DateGroup.BIRTHDAYS, DateGroup.ANCESTORS];

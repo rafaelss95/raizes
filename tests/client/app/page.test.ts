@@ -192,8 +192,8 @@ test.each([
   ['the book', 'openBook', 'book-modal'],
   ['the suggestions', 'openSuggestions', 'suggestions-modal'],
   ['the calendar', 'openCalendar', 'calendar-modal'],
-] as const)('opens nothing when a guest asks for %s', (_name, action, dialog) => {
+] as const)('opens nothing when a guest asks for %s', (_name, action, windowElement) => {
   openGuestPage();
   pageAction(action)();
-  expect(controlOf(dialog).hidden).toBe(true);
+  expect(controlOf(windowElement).hidden).toBe(true);
 });

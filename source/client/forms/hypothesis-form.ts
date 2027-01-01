@@ -11,12 +11,9 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { isHidden } from '#source/client/controls/elements';
 import { showToast } from '#source/client/controls/messages';
 import { closeSelects, enhanceSelect, syncSelects } from '#source/client/controls/select-menu';
-import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
-import { confirmDiscard, rememberFormValues } from '#source/client/dialogs/discard-confirmation';
-import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
 import { family } from '#source/client/family/family-store';
-import { listenToFormDialog } from '#source/client/forms/form-dialog';
 import { showFormError, showFormStatus } from '#source/client/forms/form-status';
+import { listenToFormWindow } from '#source/client/forms/form-window';
 import {
   chosenSenderName,
   firstFieldOf,
@@ -26,6 +23,9 @@ import {
 import { postSuggestion, submitForm } from '#source/client/forms/submission';
 import { elementOf } from '#source/client/page/dom';
 import { formCopy, hypothesisCopy } from '#source/client/texts/forms-texts';
+import { confirmDiscard, rememberFormValues } from '#source/client/windows/discard-confirmation';
+import { syncScrollLock } from '#source/client/windows/scroll-lock';
+import { focusWindow, returnFocus } from '#source/client/windows/window-focus';
 import { SuggestionAction, SuggestionKind, wireFields } from '#source/infrastructure/wire-format';
 
 const APPROVAL: string = SuggestionAction.APPROVE;
@@ -53,8 +53,8 @@ function openHypothesisReview(id: string, questionId: string | null = null): voi
   messageField().value = '';
   showFormStatus(FORM, null);
   elementOf('hypothesis-send', HTMLButtonElement).disabled = false;
-  reviewDialog().hidden = false;
-  focusDialog(reviewDialog());
+  reviewWindow().hidden = false;
+  focusWindow(reviewWindow());
   firstFieldOf(FORM).focus({ preventScroll: true });
   rememberFormValues(FORM);
 }
@@ -74,7 +74,7 @@ export function startHypothesisForm(): void {
     }
   };
   registerWindow(WindowName.HYPOTHESIS, { close: closeForAddress, open: openHypothesisReview });
-  listenToFormDialog({ closeWithQuestion, form: FORM, submit: submitReview });
+  listenToFormWindow({ closeWithQuestion, form: FORM, submit: submitReview });
 }
 
 function actionField(): HTMLSelectElement {
@@ -83,9 +83,9 @@ function actionField(): HTMLSelectElement {
 
 function closeReview(): void {
   closeSelects();
-  reviewDialog().hidden = true;
+  reviewWindow().hidden = true;
   closedWindow(WindowName.HYPOTHESIS);
-  returnFocus(reviewDialog());
+  returnFocus(reviewWindow());
   if (review.questionId != null) {
     showWindow(WindowName.QUESTIONS, review.questionId);
     document
@@ -110,7 +110,7 @@ function messageField(): HTMLTextAreaElement {
   return elementOf('hypothesis-message', HTMLTextAreaElement);
 }
 
-function reviewDialog(): HTMLElement {
+function reviewWindow(): HTMLElement {
   return elementOf('hypothesis-modal', HTMLElement);
 }
 
@@ -131,7 +131,7 @@ async function submitReview(): Promise<void> {
     author,
     form: FORM,
     onSent: (hasNewDraft) => {
-      if (!hasNewDraft && review.hypothesis === hypothesis && !isHidden(reviewDialog())) {
+      if (!hasNewDraft && review.hypothesis === hypothesis && !isHidden(reviewWindow())) {
         closeReview();
       }
       showToast(hypothesisCopy.sent);

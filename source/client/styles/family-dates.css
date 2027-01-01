@@ -73,7 +73,7 @@
   padding: var(--space-12) var(--space-16) 0;
 }
 
-.family-dialog .memory {
+.family-window .memory {
   background-color: transparent;
   border: 0;
   display: block;

@@ -37,7 +37,7 @@
   grid-template-columns: 1fr 1fr;
 }
 
-.family-dialog .choice {
+.family-window .choice {
   align-items: center;
   background-color: var(--plaque);
   border: 0.0625rem solid var(--plaque-border);
@@ -51,12 +51,12 @@
   transition: border-color var(--duration-180) ease, box-shadow var(--duration-180) ease;
 }
 
-.family-dialog .choice.opened {
+.family-window .choice.opened {
   border-color: var(--accent);
   box-shadow: 0 0 0 0.0625rem var(--accent);
 }
 
-.family-dialog .choice:hover:not(.opened) {
+.family-window .choice:hover:not(.opened) {
   @media (hover: hover) {
     border-color: var(--text-soft);
   }

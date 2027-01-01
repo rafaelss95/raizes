@@ -64,7 +64,7 @@ test('shows the opening and then the tour', () => {
   expect(openTour).toHaveBeenCalledOnce();
 });
 
-test('opens the dialogs that belong to this page', () => {
+test('opens the windows that belong to this page', () => {
   startSampleControls();
   openItem('start');
   expect(controlOf('start-modal').hidden).toBe(false);

@@ -1,4 +1,4 @@
-.family-dialog :where([type='button']:not(.button, .select-button)) {
+.family-window :where([type='button']:not(.button, .select-button)) {
   background-color: transparent;
   border: 0;
   color: var(--text);
@@ -6,6 +6,6 @@
   padding: 0;
 }
 
-:where(.family-dialog [type='button']:not(.button)) {
+:where(.family-window [type='button']:not(.button)) {
   cursor: pointer;
 }

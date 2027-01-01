@@ -1,7 +1,7 @@
 import type { DocumentElements } from '#source/client/scenes/documents/document-page';
 import type { DocumentReader } from '#source/client/scenes/documents/document-reader';
 import type { TextTools } from '#source/client/scenes/documents/text-tools';
-import { isShown } from '#source/client/scenes/camera/dialog-motion';
+import { isShown } from '#source/client/scenes/camera/window-motion';
 import { ReadingStage } from '#source/client/scenes/documents/reading-stage';
 import {
   markTexts,

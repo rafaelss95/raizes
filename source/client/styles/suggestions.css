@@ -242,6 +242,6 @@
   display: none;
 }
 
-.suggestions-modal .dialog-body {
+.suggestions-modal .window-body {
   flex: auto;
 }

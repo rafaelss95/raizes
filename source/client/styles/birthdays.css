@@ -65,7 +65,7 @@
   width: 1.875rem;
 }
 
-.family-dialog .birthday {
+.family-window .birthday {
   align-items: center;
   display: flex;
   gap: var(--space-12);

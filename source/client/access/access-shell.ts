@@ -28,28 +28,28 @@ export function showProfileFields({ value }: HTMLSelectElement): void {
     : accessTexts.familyNote;
 }
 
-export function shownDialog(html: string, titleId: string, textId: string): HTMLDialogElement {
-  const dialog = document.createElement('dialog');
-  dialog.className = 'access-dialog';
-  dialog.setAttribute('aria-describedby', textId);
-  dialog.setAttribute('aria-labelledby', titleId);
-  dialog.innerHTML = html;
+export function shownWindow(html: string, titleId: string, textId: string): HTMLDialogElement {
+  const windowElement = document.createElement('dialog');
+  windowElement.className = 'access-window';
+  windowElement.setAttribute('aria-describedby', textId);
+  windowElement.setAttribute('aria-labelledby', titleId);
+  windowElement.innerHTML = html;
   let isBackdropPressed = false;
-  dialog.addEventListener('pointerdown', ({ target }) => {
-    isBackdropPressed = target === dialog;
+  windowElement.addEventListener('pointerdown', ({ target }) => {
+    isBackdropPressed = target === windowElement;
   });
-  dialog.addEventListener('click', ({ target }) => {
+  windowElement.addEventListener('click', ({ target }) => {
     const isCloseButton =
       target instanceof Element && target.closest('[data-access-close]') != null;
-    if (isCloseButton || (isBackdropPressed && target === dialog)) {
-      dialog.close();
+    if (isCloseButton || (isBackdropPressed && target === windowElement)) {
+      windowElement.close();
     }
   });
-  dialog.addEventListener('close', () => dialog.remove());
-  dialog.addEventListener('keydown', (event) => event.stopPropagation());
-  document.body.append(dialog);
-  dialog.showModal();
-  return dialog;
+  windowElement.addEventListener('close', () => windowElement.remove());
+  windowElement.addEventListener('keydown', (event) => event.stopPropagation());
+  document.body.append(windowElement);
+  windowElement.showModal();
+  return windowElement;
 }
 
 export function showStatus(text: string, tone: StatusTone): void {

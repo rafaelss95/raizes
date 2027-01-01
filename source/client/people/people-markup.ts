@@ -1,6 +1,5 @@
 import type { Person } from '#source/client/family/family-types';
 import { currentViewerId } from '#source/client/app/viewer';
-import { EmptyDrawing, emptyListHtml } from '#source/client/dialogs/empty-list';
 import { cardYears } from '#source/client/family/card-dates';
 import { groupedBy } from '#source/client/family/grouped';
 import { monogramHtml } from '#source/client/family/monogram';
@@ -12,6 +11,7 @@ import { hasPhoto, isOwnPhoto } from '#source/client/photos/person-photos';
 import { fileFieldHtml } from '#source/client/photos/photo-markup';
 import { peopleTexts } from '#source/client/texts/people-texts';
 import { photoTexts } from '#source/client/texts/photo-texts';
+import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 export function peopleListHtml(people: ReadonlyArray<Person>, canInvite: boolean): string {
   if (people.length === 0) {

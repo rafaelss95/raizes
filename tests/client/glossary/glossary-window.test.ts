@@ -12,7 +12,7 @@ import {
   press,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
-import { closingPresses } from '#tests/client/controls/fakes/dialog-presses';
+import { closingPresses } from '#tests/client/controls/fakes/window-presses';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 import { glossaryFamily } from '#tests/support/glossary-family';
 

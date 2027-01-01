@@ -2,7 +2,6 @@ import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { closestElement, ignoreFailure } from '#source/client/controls/elements';
-import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/dialogs/sheet';
 import { exportOptionsHtml } from '#source/client/export/export-options';
 import {
   ExportScreen,
@@ -14,10 +13,11 @@ import { forgetImage, showImageExport, startImageExport } from '#source/client/e
 import { forgetPrint, showPrintExport, startPrintExport } from '#source/client/export/print-export';
 import { isGuest } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
-import { moveFocusInside } from '#source/client/scenes/camera/dialog-motion';
+import { moveFocusInside } from '#source/client/scenes/camera/window-motion';
 import { openingPersonId } from '#source/client/scenes/opening/opening-film';
 import { exportOptionTexts } from '#source/client/texts/export-window-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
+import { closeSheet, isSheetOpen, showSheet, startSheet } from '#source/client/windows/sheet';
 
 const sheet = { element: 'export-modal', name: WindowName.EXPORT };
 const keyAnswers = new Map<string, (event: KeyboardEvent) => void>([
@@ -36,11 +36,11 @@ export function startExport(): void {
   startSheet(sheet, openExport);
   startImageExport();
   startPrintExport();
-  const dialog = elementOf(sheet.element, HTMLElement);
-  dialog.addEventListener('close', forgetScreens);
+  const windowElement = elementOf(sheet.element, HTMLElement);
+  windowElement.addEventListener('close', forgetScreens);
   elementOf('export-back', HTMLElement).addEventListener('click', () => {
     openExport();
-    dialog.focus({ preventScroll: true });
+    windowElement.focus({ preventScroll: true });
   });
   elementOf('export-home', HTMLElement).addEventListener('click', (event) => {
     const option = closestElement(event, 'button');

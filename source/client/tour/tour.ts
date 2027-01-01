@@ -13,15 +13,15 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { ViewId, viewState } from '#source/client/app/view-state';
 import { isHidden } from '#source/client/controls/elements';
 import { hideHint } from '#source/client/controls/messages';
-import { focusDialog, returnFocus } from '#source/client/dialogs/dialog-focus';
 import { isCanopyView, viewportElement } from '#source/client/page/areas';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
-import { moveFocusInside } from '#source/client/scenes/camera/dialog-motion';
+import { moveFocusInside } from '#source/client/scenes/camera/window-motion';
 import { tourTexts } from '#source/client/texts/tour-texts';
 import { newTourElements, writeTourText } from '#source/client/tour/tour-markup';
 import { rememberTour } from '#source/client/tour/tour-memory';
 import { approachedBox, lightBox, notePlace, NoteSide } from '#source/client/tour/tour-placement';
 import { tourSteps } from '#source/client/tour/tour-steps';
+import { focusWindow, returnFocus } from '#source/client/windows/window-focus';
 
 const LIT_CLASS = 'lit';
 const READY_CLASS = 'ready';
@@ -169,7 +169,7 @@ function openTour(elements: TourElements): void {
   Object.assign(tour, { lastFrame: performance.now(), light, steps });
   elements.tour.toggleAttribute('hidden', false);
   openedWindow(WindowName.TOUR);
-  focusDialog(elements.note);
+  focusWindow(elements.note);
   showStep(elements, 0);
   keepDrawing(elements);
 }

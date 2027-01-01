@@ -10,7 +10,7 @@ import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { findPerson } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
 import { firstName, hasOnlyFirstName } from '#source/client/family/names';
-import { cousinExplanation } from '#source/client/kinship-dialog/kinship-sentence';
+import { cousinExplanation } from '#source/client/kinship-window/kinship-sentence';
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
 import { paperGroupHtml } from '#source/client/panel/paper-group';
 import { personDetailsHtml } from '#source/client/panel/person-details';

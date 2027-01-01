@@ -183,12 +183,6 @@
   pointer-events: none;
 }
 
-.book-modal .dialog-body {
-  display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .book-modal .list-box {
   @media (--desktop) {
     height: min(50rem, calc(100dvh - 2rem));
@@ -200,7 +194,13 @@
   }
 }
 
-.book-modal.family-dialog {
+.book-modal .window-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.book-modal.family-window {
   @media (--desktop) {
     --list-box-width: min(60rem, 100%);
   }
