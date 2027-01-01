@@ -66,10 +66,11 @@ export function pickerHtml(part: PickedPart): string {
       `<button class="book-shortcut" data-shortcut="${shortcut}" type="button"><b>${shortcutName(part, shortcut)}</b><small data-shortcut-count="${shortcut}"></small></button>`,
   );
   const groupings = groupingsOf[part].map(
-    (each) => `<button data-grouping="${each}" type="button">${groupingNames[each]}</button>`,
+    (each) =>
+      `<button class="suggestion-tab" data-grouping="${each}" type="button">${groupingNames[each]}</button>`,
   );
   const { search } = partTexts[part];
-  return `<div class="dialog-head"><button aria-label="${back}" class="suggestions-back" data-element="book-picker-back" type="button">${BACK_HTML}</button><h2 id="${PICKER_TITLE_ID}">${partNames[part]}</h2><p aria-live="polite" class="book-total" data-element="book-picker-total"></p></div><div class="book-picker-tools"><div aria-label="${shortcuts}" class="book-shortcuts" role="group">${cards.join('')}</div><p aria-live="polite" class="book-picker-hint" data-element="book-picker-hint"></p><input aria-label="${search}" autocomplete="off" class="start-search" data-element="book-picker-search" placeholder="${search}" type="search"/><div aria-label="${grouping}" class="book-groupings suggestion-tabs" data-count="${String(groupings.length)}" role="group">${groupings.join('')}</div></div><div class="book-picker-list" data-element="book-picker-list" data-scroll-area></div><div class="sheet-foot"><button class="button primary" data-element="book-picker-done" type="button">${done}</button></div>`;
+  return `<div class="dialog-head"><button aria-label="${back}" class="suggestions-back" data-element="book-picker-back" type="button">${BACK_HTML}</button><h2 id="${PICKER_TITLE_ID}">${partNames[part]}</h2><p aria-live="polite" class="book-total" data-element="book-picker-total"></p></div><div class="book-picker-tools"><div aria-label="${shortcuts}" class="book-shortcuts" role="group">${cards.join('')}</div><p aria-live="polite" class="book-picker-hint" data-element="book-picker-hint"></p><input aria-label="${search}" autocomplete="off" class="start-search" data-element="book-picker-search" placeholder="${search}" type="search"/><div aria-label="${grouping}" class="suggestion-tabs" role="group">${groupings.join('')}</div></div><div class="book-picker-list" data-element="book-picker-list" data-scroll-area></div><div class="sheet-foot"><button class="button primary" data-element="book-picker-done" type="button">${done}</button></div>`;
 }
 
 export function shortcutHint(part: PickedPart, shortcut: ItemShortcut): string {

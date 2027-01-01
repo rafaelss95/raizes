@@ -1,7 +1,3 @@
-.book-groupings[data-count='2'] {
-  grid-template-columns: repeat(2, 1fr);
-}
-
 .book-modal .book-shortcut {
   background-color: var(--shortcut-background, transparent);
   border: 0.0625rem solid var(--shortcut-border, var(--border));
