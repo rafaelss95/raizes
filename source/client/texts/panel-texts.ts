@@ -34,6 +34,7 @@ export const panelCopy = {
   proofOriginal: 'Imagem original lida',
   proofProbable: 'Provável, por indícios',
   registry: 'Registro',
+  seeMore: (count: number): string => `Ver mais ${String(count)}`,
   severalPartners: (word: string): string => `${word}s`,
   sheetOf: (name: string): string => `Ficha de ${name}`,
   shortSuggest: 'Sugerir',

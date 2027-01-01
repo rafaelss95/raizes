@@ -11,6 +11,7 @@ import { firstName } from '#source/client/family/names';
 import { byGender } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
 import { explainedLineHtml, HelpTopic } from '#source/client/panel/detail-line';
+import { moreFoldHtml } from '#source/client/panel/more-fold';
 import { ancestorNumberTexts } from '#source/client/texts/ancestor-number-texts';
 
 const SHOWN_LINE_COUNT = 3;
@@ -53,10 +54,7 @@ function listHtml(lines: ReadonlyArray<AncestorLine>, sharedCount: number): stri
 function repeatedHtml(id: string, lines: ReadonlyArray<AncestorLine>): string {
   const sharedCount = sharedStepCount(lines);
   const hidden = lines.slice(SHOWN_LINE_COUNT);
-  const more =
-    hidden.length === 0
-      ? ''
-      : `<details><summary class="ancestor-lines-more">${ancestorNumberTexts.moreLines(hidden.length)}</summary>${listHtml(hidden, sharedCount)}</details>`;
+  const more = moreFoldHtml(hidden.length, listHtml(hidden, sharedCount));
   const { rootId } = viewState;
   const title = escapedHtml(repeatedText(rootId, id, lines.length));
   const count = meetingLineCount(rootId, id);

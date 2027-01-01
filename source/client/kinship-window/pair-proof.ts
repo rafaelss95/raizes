@@ -8,9 +8,8 @@ import { coupleIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
 import { pathLinks } from '#source/client/kinship-window/kinship-path';
 import { escapedHtml } from '#source/client/page/dom';
-import { rowsHtml } from '#source/client/panel/chips';
 import { parentageHtml } from '#source/client/panel/confidence-lines';
-import { weakLinkHtml } from '#source/client/panel/kinship-lines';
+import { weakLinkListHtml } from '#source/client/panel/kinship-lines';
 import { sourceHtml } from '#source/client/panel/source-links';
 import { documentCardHtml } from '#source/client/scenes/documents/document-cards';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
@@ -76,6 +75,6 @@ function weakSection(links: ReadonlyArray<PathLink>): string {
     ? ''
     : sectionHtml(
         kinshipWindowCopy.dashedLine,
-        `<p>${kinshipWindowCopy.weakCount(weak.length, links.length)}</p>${rowsHtml(weak.map((link) => weakLinkHtml(link)))}`,
+        `<p>${kinshipWindowCopy.weakCount(weak.length, links.length)}</p>${weakLinkListHtml(weak)}`,
       );
 }

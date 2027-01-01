@@ -15,7 +15,6 @@ export const ancestorNumberTexts = {
     `Cada antepassado tem um número. Quem está na base da árvore é o ${rootNumber}. O pai tem sempre o dobro do número do filho, e a mãe, o dobro mais um.`,
   heading: 'Número',
   linesHeading: 'Linhas',
-  moreLines: (count: number): string => `Ver mais ${count}`,
   number: numberText,
   numbers: (numbers: ReadonlyArray<number>): string =>
     listedText(numbers.map((number) => numberText(number))),

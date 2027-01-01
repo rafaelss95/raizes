@@ -1,7 +1,7 @@
 .ancestor-line {
-  display: grid;
-  gap: var(--space-8);
-  grid-template-columns: 3.25rem 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-8);
   line-height: var(--line-height-17-pixels);
 }
 
@@ -16,6 +16,11 @@
 .ancestor-line-number {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+  min-width: 3.25rem;
+}
+
+.ancestor-line-steps {
+  flex: 1 1 9rem;
 }
 
 .ancestor-lines {
@@ -23,17 +28,6 @@
   gap: var(--space-8);
   list-style: none;
   padding: var(--space-4) 0;
-}
-
-.ancestor-lines-more {
-  color: var(--accent);
-  cursor: pointer;
-  min-height: 2.75rem;
-  padding: var(--space-12) 0;
-}
-
-.ancestor-lines-more:active {
-  opacity: 0.8;
 }
 
 .ancestor-lines-title {
@@ -82,6 +76,17 @@
   display: flex;
   gap: var(--space-12);
   padding: 0 var(--space-4);
+}
+
+.more-toggle {
+  color: var(--accent);
+  cursor: pointer;
+  min-height: 2.75rem;
+  padding: var(--space-12) 0;
+}
+
+.more-toggle:active {
+  opacity: 0.8;
 }
 
 .plaque .repeated-badge {

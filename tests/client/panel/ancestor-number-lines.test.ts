@@ -7,6 +7,7 @@ import { setFamily } from '#source/client/family/family-store';
 import { Proof, Sex } from '#source/client/family/family-types';
 import { ancestorNumberLines } from '#source/client/panel/ancestor-number-lines';
 import { ancestorNumberTexts } from '#source/client/texts/ancestor-number-texts';
+import { panelCopy } from '#source/client/texts/panel-texts';
 import { familyOfCousins } from '#tests/support/shared-ancestors';
 
 const NUMBER_BY_MOTHER = 12;
@@ -66,6 +67,6 @@ test('folds the lines after the third one', () => {
       ['mother', both],
     ]),
   );
-  expect(linesOf('elder')).toContain(ancestorNumberTexts.moreLines(1));
+  expect(linesOf('elder')).toContain(panelCopy.seeMore(1));
   expect(linesOf('elder')).toContain('4 linhas');
 });

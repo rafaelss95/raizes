@@ -1,11 +1,13 @@
 import { beforeEach, expect, test } from 'vitest';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
-import { setFamily } from '#source/client/family/family-store';
+import { personOf, setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { kinshipLines } from '#source/client/panel/kinship-lines';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
+import { panelCopy } from '#source/client/texts/panel-texts';
 import { familyWith } from '#tests/support/linked-family';
+import { sampleFamily } from '#tests/support/sample-family';
 
 const PARENTS_NOTE = 'Os pais dele são prováveis. O livro <1> cita os dois. Falta o batismo.';
 const probable = { parentageProof: Proof.PROBABLE };
@@ -35,6 +37,22 @@ test('lists the probable links on the way, with the reason', () => {
   expect(html).toContain('data-go-to="father"><span>Beto Lago, filho de Gil Lago Filho</span>');
   expect(html).toContain('>Provável: o livro &lt;1&gt; cita os dois.<');
   expect(html).not.toContain('data-go-to="child"');
+});
+
+test('folds the links of a long way after the first two', () => {
+  const family = familyWith({
+    child: probable,
+    father: probable,
+    grandfather: { ...probable, father: 'elder' },
+  });
+  setFamily(sampleFamily);
+  const elder = { ...personOf('grandfather'), id: 'elder' };
+  setFamily({ ...family, people: [...family.people, elder] });
+  const [shown = '', hidden = ''] = linesOf('elder').split(panelCopy.seeMore(1));
+  expect(shown).toContain('data-go-to="child"');
+  expect(shown).toContain('data-go-to="father"');
+  expect(shown).not.toContain('data-go-to="grandfather"');
+  expect(hidden).toContain('data-go-to="grandfather"');
 });
 
 test('leaves to the line of the parents the doubt about the own parents', () => {

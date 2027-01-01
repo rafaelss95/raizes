@@ -505,7 +505,7 @@ Siblings without parents in the file may have `siblingProof`. When it is probabl
 
 The sheet also lists what is still to confirm about a person, one item in each row: what is missing, what has no document, and what is probable. `source/client/panel/to-confirm.ts` reads that from the data, so an item leaves by itself. It does not put the person in doubt.
 
-The sheet opens with one line, `Parentesco`: the kinship with the visitor, the level of the whole way, and the probable links on it. That way follows the fewest links without proof, and then the firmest ones. A line of its own and a small label mark every link without proof. A card has a dashed edge when the way to that person passes a probable link, and the legend explains both. Screen readers hear the level too.
+The sheet opens with one line, `Parentesco`: the kinship with the visitor, the level of the whole way, and the probable links on it, two in sight and the others behind `Ver mais`. That way follows the fewest links without proof, and then the firmest ones. A line of its own and a small label mark every link without proof. A card has a dashed edge when the way to that person passes a probable link, and the legend explains both. Screen readers hear the level too.
 
 A guest does not see the level of a link whose child is alive.
 
