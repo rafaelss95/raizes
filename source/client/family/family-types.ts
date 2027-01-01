@@ -11,6 +11,13 @@ export enum DiscoveryTopic {
   WORK = 'work',
 }
 
+export enum Evidence {
+  BOOK = 'book',
+  COPY = 'copy',
+  NAME = 'name',
+  PAPERS = 'papers',
+}
+
 export enum LifeFact {
   BAPTISM = 'baptism',
   BIRTH = 'birth',
@@ -229,6 +236,7 @@ export type Person = {
   name: string;
   notes: ReadonlyArray<string>;
   origin?: Origin;
+  parentageEvidence?: Evidence;
   parentageProof?: Proof;
   place?: string;
   places?: ReadonlyArray<PersonPlace>;

@@ -134,6 +134,14 @@ const windowParts = [
     windowName: WindowName.DISCOVERIES,
   },
   {
+    actions: ['openEvidence'],
+    load: async (): Promise<StartPart> => {
+      const { startEvidence } = await import('#source/client/evidence/evidence-window');
+      return startEvidence;
+    },
+    windowName: WindowName.EVIDENCE,
+  },
+  {
     actions: ['openProgress'],
     load: async (): Promise<StartPart> => {
       const { startProgress } = await import('#source/client/progress/progress-window');

@@ -53,6 +53,7 @@ export type PageActions = {
   openDocument: (id: string, opening?: DocumentOpening) => void;
   openDossier: (personId?: string) => void;
   openEdit: (personId: string, suggestion?: FamilySuggestion | null) => void;
+  openEvidence: (strength?: string) => void;
   openExport: (screen?: string) => void;
   openFailures: () => void;
   openHistory: () => void;

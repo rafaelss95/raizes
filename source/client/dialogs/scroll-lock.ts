@@ -14,6 +14,7 @@ const lockingDialogIds = [
   'dates-modal',
   'discoveries-modal',
   'edit-modal',
+  'evidence-modal',
   'export-modal',
   'history-modal',
   'hypothesis-modal',

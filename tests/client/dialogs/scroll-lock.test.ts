@@ -18,6 +18,7 @@ test('holds the page while a dialog is open and gives its position back', () => 
 
 test.each([
   'dates-modal',
+  'evidence-modal',
   'people-modal',
   'photo-modal',
   'progress-modal',

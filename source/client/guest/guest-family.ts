@@ -294,14 +294,22 @@ function openOrigin({ kind, placeId, sentence, year }: Origin, isPrivate: TextCh
 }
 
 function openProofs(person: Person, hasMarriage: boolean): Partial<Person> {
-  const { baptismProof, birthProof, deathProof, marriageProof, familyParent, parentageProof } =
-    person;
+  const {
+    baptismProof,
+    birthProof,
+    deathProof,
+    marriageProof,
+    familyParent,
+    parentageEvidence,
+    parentageProof,
+  } = person;
   return {
     ...(baptismProof != null && { baptismProof }),
     ...(birthProof != null && { birthProof }),
     ...(deathProof != null && { deathProof }),
     ...(familyParent != null && { familyParent }),
     ...(hasMarriage && marriageProof != null && { marriageProof }),
+    ...(parentageEvidence != null && { parentageEvidence }),
     ...(parentageProof != null && { parentageProof }),
   };
 }

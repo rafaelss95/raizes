@@ -13,6 +13,7 @@ export enum WindowName {
   DOCUMENT = 'document',
   DOSSIER = 'dossier',
   EDIT = 'edit',
+  EVIDENCE = 'evidence',
   EXPORT = 'export',
   FAILURES = 'failures',
   FILTERS = 'filters',

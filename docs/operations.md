@@ -438,6 +438,14 @@ The person sheet, the tree, and the fan say how sure each link between a person 
 
 The reason is the note that starts with `Os pais`, then the source of the birth or baptism of that person, then the name of the proof. In a probable link, that note tells why and ends with what is missing, in a sentence that starts with `Falta`. A probable place tells its reason in the field `reason`. The build refuses a probable link or place without a reason, and the form asks for it.
 
+In a probable link, `parentageEvidence` says what kind of evidence there is, and the site turns it into a strength. It is never a percentage, because no data supports one:
+
+- Strong: `copy`, a paper of the time names the parents, but it was read only in a published copy or a summary
+- Medium: `papers`, papers of the time point to the parents without saying so
+- Weak: `book`, only a book, a later study, or the tree of someone else says so, or `name`, only the name matches
+
+The parent with the weakest evidence decides. The build refuses a probable link without it. Small bars show the strength on the tree and on the sheet, and a tap opens the window `?evidence` with the explanation. A proof `book` or `indexed` needs no field. The field stays when the link gets a document, without effect.
+
 When the family confirms only one of two parents, `familyParent` has the id of that parent: the link to the other one stays probable, and only that link gets a dashed line.
 
 Siblings without parents in the file may have `siblingProof`. When it is probable, the link between them is dashed, and a note that starts with `O parentesco com` tells why. The build refuses it without that note.

@@ -69,6 +69,7 @@ export const pageCopy = {
   emailNews: 'Resumo por e-mail',
   emailNewsHint: 'Uma vez por semana, só quando há novidade.',
   emailNewsTest: 'Enviar um teste para mim',
+  evidence: windowTitles.evidence,
   exportBack: 'Voltar para as opções',
   exportFormat:
     'O arquivo sai no formato GEDCOM, que os programas de genealogia leem. Serve para abrir a árvore em outro lugar e como cópia de segurança dos dados.',

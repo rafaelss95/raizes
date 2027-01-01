@@ -42,6 +42,7 @@ const screenNames = new Map<string, string>([
   [WindowName.DISCOVERIES, pageCopy.discoveries],
   [WindowName.DOCUMENT, 'Documento'],
   [WindowName.EDIT, 'Editar ficha'],
+  [WindowName.EVIDENCE, pageCopy.evidence],
   [WindowName.EXPORT, pageCopy.exportTree],
   [WindowName.FAILURES, failuresTexts.title],
   [WindowName.FILTERS, pageCopy.filters],

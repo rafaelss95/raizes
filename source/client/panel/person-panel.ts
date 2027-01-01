@@ -122,6 +122,11 @@ function answerClick(target: Element): void {
   if (openPaper(target)) {
     return;
   }
+  const strength = target.closest<HTMLElement>('[data-evidence]')?.dataset.evidence;
+  if (strength != null) {
+    pageAction('openEvidence')(strength);
+    return;
+  }
   const relativeId = target.closest<HTMLElement>('[data-go-to]')?.dataset.goTo;
   if (target.closest('[data-element="close-panel"]') != null) {
     viewState.selectedId = null;

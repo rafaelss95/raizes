@@ -1,0 +1,128 @@
+.evidence-bar {
+  background-color: currentcolor;
+  height: var(--bar-height, 0.25rem);
+  opacity: var(--bar-opacity, 1);
+  width: 0.1875rem;
+}
+
+.evidence-bar:nth-child(2) {
+  --bar-height: 0.4375rem;
+  --bar-opacity: var(--second-bar, 1);
+}
+
+.evidence-bar:nth-child(3) {
+  --bar-height: 0.625rem;
+  --bar-opacity: var(--third-bar, 1);
+}
+
+.evidence-bars {
+  align-items: end;
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.evidence-bars[data-strength='medium'] {
+  --third-bar: 0.3;
+}
+
+.evidence-bars[data-strength='weak'] {
+  --second-bar: 0.3;
+  --third-bar: 0.3;
+}
+
+.evidence-button {
+  align-items: center;
+  background-color: var(--press-color, transparent);
+  border: 0;
+  border-radius: var(--radius-8);
+  color: var(--text-soft);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 1;
+  font-size: var(--font-size-12-5);
+  gap: var(--space-6);
+  min-height: 2rem;
+  padding: 0;
+}
+
+.evidence-button:active {
+  --press-color: var(--subtle);
+}
+
+.evidence-example {
+  color: var(--text-soft);
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-1-45);
+}
+
+.evidence-intro {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-45);
+  padding-bottom: var(--space-14);
+}
+
+.evidence-level {
+  border-top: 0.0625rem solid var(--border-soft);
+  column-gap: var(--space-14);
+  display: grid;
+  grid-template-columns: 1.5rem 1fr;
+  padding: var(--space-14) 0;
+}
+
+.evidence-level .evidence-bars {
+  color: var(--accent);
+  height: 1.25rem;
+  scale: 1.6;
+  transform-origin: left bottom;
+}
+
+.evidence-levels {
+  list-style: none;
+  padding: 0 0 var(--space-8);
+}
+
+.evidence-mark {
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-pill);
+  display: grid;
+  font-size: var(--font-size-11);
+  height: 1.25rem;
+  place-items: center;
+  width: 1.25rem;
+}
+
+.evidence-meaning {
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-45);
+  padding: var(--space-2) 0 var(--space-4);
+}
+
+.evidence-modal .suggestion-box {
+  height: auto;
+}
+
+.evidence-name {
+  font-size: var(--font-size-16);
+  font-weight: 600;
+}
+
+.link-tag .evidence-bars {
+  padding-left: var(--space-4);
+}
+
+.link-tag[data-evidence] {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.link-tag[data-evidence]::before {
+  content: '';
+  inset: -0.75rem -0.5rem 0;
+  position: absolute;
+}
+
+.link-tag[data-evidence]:active {
+  background-color: var(--subtle);
+}
