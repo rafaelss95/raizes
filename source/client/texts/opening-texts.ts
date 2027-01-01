@@ -9,7 +9,12 @@ export enum Greeting {
   NAME = 'name',
   VIEWER = 'viewer',
 }
-export const openingTexts = { enter: 'Ver a árvore', enterOwn: 'Ver minha árvore', you: 'você' };
+export const openingTexts = {
+  enter: 'Ver a família',
+  enterOwn: 'Ver minha família',
+  nearestOwn: 'Você, seus pais e seus avós',
+  you: 'você',
+};
 
 export function ancestorCountText(count: number, who: string): string {
   return `${countForm(count, 'pessoa veio', 'pessoas vieram')} antes de ${who}`;
@@ -44,6 +49,14 @@ export function greetingText(name: string, greeting: Greeting): string {
     case Greeting.VIEWER:
       return `Olá, ${name}`;
   }
+}
+
+export function nearestText(name: string): string {
+  return `${name}, os pais e os avós`;
+}
+
+export function treeBeginningText(who: string): string {
+  return `A árvore começa em ${who}`;
 }
 
 export function unknownAncestorsText(who: string): string {

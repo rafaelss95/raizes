@@ -2,6 +2,7 @@ import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
 import type { DiscoverySection } from '#source/client/discoveries/discovery-sections';
 import type { ListSection } from '#source/client/windows/growing-list';
 import { personAddress } from '#source/client/app/page-address';
+import { bestDiscoveries, subjectKinship } from '#source/client/discoveries/best-discoveries';
 import { discoverySections } from '#source/client/discoveries/discovery-sections';
 import { discoveryTabs, DiscoveryTab } from '#source/client/discoveries/discovery-tabs';
 import { family, personOf } from '#source/client/family/family-store';
@@ -12,6 +13,19 @@ import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { plainSection } from '#source/client/windows/growing-list';
 
 const CARDS_START = '<div class="discoveries" data-rows>';
+
+export function bestList(): ReadonlyArray<ListSection> {
+  const cards = bestDiscoveries();
+  return cards.length === 0
+    ? []
+    : [
+        {
+          closing: '</div>',
+          opening: '<div class="best-discoveries discoveries" data-rows>',
+          rows: cards.map((card) => (): string => cardHtml(card, subjectKinship(card))),
+        },
+      ];
+}
 
 export function discoveryList(tab: DiscoveryTab): ReadonlyArray<ListSection> {
   const sections = discoverySections(tab);
@@ -54,11 +68,12 @@ function shownTabs(): ReadonlyArray<DiscoveryTab> {
   return discoveryTabs.filter((tab) => discoverySections(tab).length > 0);
 }
 
-function cardHtml(card: DiscoveryCard): string {
+function cardHtml(card: DiscoveryCard, kinship: string | null = null): string {
   const { account, label, text, title } = card;
   const html = [
     label.length === 0 ? '' : `<p class="discovery-label">${escapedHtml(label)}</p>`,
     `<h4 class="discovery-title">${escapedHtml(title)}</h4>`,
+    kinship == null ? '' : `<p class="discovery-label">${escapedHtml(kinship)}</p>`,
     text.length === 0 ? '' : `<p class="discovery-text">${escapedHtml(text)}</p>`,
     accountHtml(account),
     warningsHtml(card),

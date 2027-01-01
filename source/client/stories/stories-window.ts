@@ -1,8 +1,11 @@
+import '#source/client/styles/discoveries.css';
+import '#source/client/styles/stories.css';
 import type { ListSection } from '#source/client/windows/growing-list';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { closestElement } from '#source/client/controls/elements';
 import {
+  bestList,
   discoveryList,
   discoveryTopicsHtml,
   shownTab,
@@ -45,6 +48,9 @@ function onClick(event: Event): void {
 function openStories(wanted = ''): void {
   const { subject, tab } = storiesPlace(wanted);
   switch (tab) {
+    case StoriesTab.BEST:
+      showBest();
+      break;
     case StoriesTab.BRANCHES:
       showBranch(subject);
       break;
@@ -54,11 +60,21 @@ function openStories(wanted = ''): void {
   }
 }
 
+function showBest(): void {
+  const sections = bestList();
+  if (sections.length === 0) {
+    showBranch('');
+    return;
+  }
+  showSheet(sheet);
+  showContent(storiesTabsHtml(StoriesTab.BEST), sections);
+}
+
 function showBranch(wanted: string): void {
   const { branches } = family();
   const chosen = branches.find(({ id }) => id === wanted) ?? branches.at(0);
   const branchId = chosen?.id ?? '';
-  showSheet(sheet, wanted);
+  showSheet(sheet, wanted.length === 0 ? StoriesTab.BRANCHES : wanted);
   showContent(storiesTabsHtml(StoriesTab.BRANCHES) + branchesHtml(branchId), storyList(branchId));
 }
 

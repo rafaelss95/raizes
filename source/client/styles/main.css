@@ -20,7 +20,6 @@
 @import '#source/client/styles/couples.css';
 @import '#source/client/styles/covering-window-base.css';
 @import '#source/client/styles/covering-windows.css';
-@import '#source/client/styles/discoveries.css';
 @import '#source/client/styles/document-reader.css';
 @import '#source/client/styles/documents.css';
 @import '#source/client/styles/email-news.css';
@@ -78,7 +77,6 @@
 @import '#source/client/styles/sheets.css';
 @import '#source/client/styles/soft-buttons.css';
 @import '#source/client/styles/start-choice.css';
-@import '#source/client/styles/stories.css';
 @import '#source/client/styles/suggestion.css';
 @import '#source/client/styles/suggestions.css';
 @import '#source/client/styles/switch.css';

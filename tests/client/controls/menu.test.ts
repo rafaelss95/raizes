@@ -47,6 +47,7 @@ test.each([
   { action: 'openGlossary', item: 'glossary' },
   { action: 'openStories', item: 'stories' },
   { action: 'openExport', item: 'export' },
+  { action: 'showPaths', item: 'paths' },
 ] as const)('opens $item from the menu', ({ action, item }) => {
   const actions = startSampleControls();
   controlOf('menu-button').click();

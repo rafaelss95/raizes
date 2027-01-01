@@ -210,7 +210,11 @@ export const storiesTexts = {
   siblingsWord: 'irmãos',
   summary: (name: string, count: number, generationCount: number): string =>
     `A árvore traz ${count} ${count === 1 ? 'antepassado' : 'antepassados'} de ${name}, em ${generationCount} ${generationCount === 1 ? 'geração' : 'gerações'}.`,
-  tabs: { [StoriesTab.BRANCHES]: 'Ramos', [StoriesTab.DISCOVERIES]: 'Descobertas' },
+  tabs: {
+    [StoriesTab.BEST]: 'Melhores',
+    [StoriesTab.BRANCHES]: 'Ramos',
+    [StoriesTab.DISCOVERIES]: 'Descobertas',
+  },
   tabsLabel: 'Partes das histórias',
   title: windowTitles.stories,
   toldAsChild: (name: string, child: string): string =>

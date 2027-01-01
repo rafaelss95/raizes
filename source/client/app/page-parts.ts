@@ -218,7 +218,7 @@ const windowParts = [
     windowName: WindowName.JOURNEY,
   },
   {
-    actions: ['showOpening'],
+    actions: ['showOpening', 'showPaths'],
     load: async (): Promise<StartPart> => {
       const { startOpening } = await import('#source/client/scenes/opening/opening-film');
       return startOpening;

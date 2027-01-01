@@ -27,6 +27,8 @@ test.each([
   ['?access=000000000001', 'access:000000000001'],
   ['?suggestion', 'suggestion:'],
   ['?suggestion=aunt', 'suggestion:aunt'],
+  ['?stories', 'stories:'],
+  ['?stories=branches', 'stories:branches'],
   ['?stories=lago', 'stories:lago'],
   ['?stories=discoveries', 'stories:discoveries'],
   ['?stories=discoveries,cases', 'stories:discoveries,cases'],

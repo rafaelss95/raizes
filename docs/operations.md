@@ -353,11 +353,17 @@ Each notice carries the kinship of the reader and says when the date is only pro
 
 The window, the filters, and the list keep their size and place with every filter, so nothing moves under the finger.
 
+## The paths of the first visit
+
+The opening film ends on the paths of the visitor: the tree, the best stories, and the documents. Skipping the film, or pressing Escape, stops there too. `opening-paths.ts` opens the stories and the archive, and closing either one brings the paths back, unless the visitor went to a person or to another window. Only the tree ends the first visit, so the tour waits for it.
+
+`Início` in the menu opens the paths again without the film. From the second visit on, the page opens straight on the tree.
+
 ## The tour of the first visit
 
 `source/client/tour` darkens the page and lights one place at a time: the card of the visitor, a relative, and the button that suggests or edits. A visitor whose tree is not their own starts at the search instead, and a guest gets no step about suggestions. Each step names its element in `tour-steps.ts`, and the light follows that element on every frame, so a change of layout needs no change there.
 
-The tour opens by itself once for each e-mail, after the opening film, and never over an address that opens a window or a person. `POST /api/tour` stores that under `tour-seen:` in Workers KV, and the device remembers it too. The menu shows the opening film again and then the tour, and skipping the film goes straight to the tour. `?opening` and `?tour` open each one alone. Its script and its style load apart from the first screen.
+The tour opens by itself once for each e-mail, after the opening film, and never over an address that opens a window or a person. `POST /api/tour` stores that under `tour-seen:` in Workers KV, and the device remembers it too. The menu shows the opening film again and then the tour, which waits until the visitor chooses the tree. `?opening` and `?tour` open each one alone. Its script and its style load apart from the first screen.
 
 ## Menu
 
@@ -626,9 +632,11 @@ The window `?stories=<branch>` tells each branch in running text. Nobody writes 
 
 A line follows the father, or the mother when the father is unknown, from the oldest name to the person of the branch. A partner whose grandparents are known gets a part of their own.
 
+The window opens on `Melhores`, at `?stories`, and `?stories=branches` opens the branches. `best-discoveries.ts` takes one discovery of each topic that has a document, the one with the fewest doubts first. With fewer than three of them, as for a guest, the topics without a document enter too. Slavery stays in its own topic. A family without any discovery to tell has no such tab.
+
 ## Discoveries
 
-The discoveries are the second tab of the stories window, at `?stories=discoveries,<topic>`. The topics are `cases`, `records`, `slavery`, and `work`, and it opens on the records. A topic without content does not appear. The old `?discoveries=<topic>` still opens it.
+The discoveries are the last tab of the stories window, at `?stories=discoveries,<topic>`. The topics are `cases`, `records`, `slavery`, and `work`, and it opens on the records. A topic without content does not appear. The old `?discoveries=<topic>` still opens it.
 
 The page computes what the fields of `data/family.json` can tell, in `source/client/discoveries`, so a new person or fact appears by itself. The records are the longest life, the longest marriage, the most marriages, the youngest marriage, the most common name, the city with the most people, and the oldest birth and document.
 

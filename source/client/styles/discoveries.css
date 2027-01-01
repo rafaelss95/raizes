@@ -1,3 +1,13 @@
+.best-discoveries {
+  --discovery-gap: var(--space-8);
+  --discovery-padding: var(--space-20);
+  --discovery-text-color: var(--text);
+  --discovery-text-font: var(--font-serif);
+  --discovery-text-line: var(--line-height-1-5);
+  --discovery-text-size: var(--font-size-17);
+  --discovery-title-size: var(--font-size-20);
+}
+
 .discoveries {
   display: grid;
 }
@@ -26,8 +36,8 @@
 
 .discovery {
   display: grid;
-  gap: var(--space-6);
-  padding-block: var(--space-16);
+  gap: var(--discovery-gap, var(--space-6));
+  padding-block: var(--discovery-padding, var(--space-16));
 }
 
 .discovery + .discovery {
@@ -47,8 +57,7 @@
 }
 
 .discovery-label,
-.discovery-links-label,
-.discovery-text {
+.discovery-links-label {
   color: var(--text-soft);
   font-size: var(--font-size-14);
   line-height: var(--line-height-1-4);
@@ -86,12 +95,16 @@
 }
 
 .discovery-text {
+  color: var(--discovery-text-color, var(--text-soft));
+  font-family: var(--discovery-text-font, inherit);
+  font-size: var(--discovery-text-size, var(--font-size-14));
+  line-height: var(--discovery-text-line, var(--line-height-1-4));
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
 
 .discovery-title {
-  font: 600 var(--font-size-17)/var(--line-height-1-35) var(--font-serif);
+  font: 600 var(--discovery-title-size, var(--font-size-17))/var(--line-height-1-35) var(--font-serif);
   text-wrap: balance;
 }
 

@@ -1,5 +1,7 @@
 .stories-modal .suggestion-tabs {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, auto);
+  grid-auto-flow: column;
+  grid-template-columns: none;
 }
 
 .stories-tabs {

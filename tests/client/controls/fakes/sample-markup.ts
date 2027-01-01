@@ -17,6 +17,7 @@ export const SAMPLE_MARKUP = `
   <button data-element="filters-button"><span data-element="filters-badge" hidden></span></button>
   <button data-element="menu-button" class="news"></button>
   <nav data-element="menu"><div data-element="menu-list"><div data-element="menu-settings"></div></div>
+    <button class="menu-item" data-opens="paths"></button>
     <button class="menu-item" data-opens="appearance"></button>
     <button class="menu-item" data-opens="dates"></button>
     <button class="menu-item" data-opens="glossary"></button>

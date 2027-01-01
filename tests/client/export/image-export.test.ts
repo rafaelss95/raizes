@@ -132,7 +132,8 @@ test('keeps the keyboard in the opening and in the card above it', async () => {
   skip.fire('keydown', { key: 'Tab', shiftKey: true });
   expect(FakeElement.focused).toBe(skip);
   pressPageKey('Tab');
-  expect(FakeElement.focused).toBe(controlOf('opening-share'));
+  expect(FakeElement.focused).toBe(controlOf('opening-enter'));
+  controlOf('opening-share').focus();
   controlOf('opening-share').click();
   await vi.advanceTimersByTimeAsync(1);
   expect(FakeElement.focused).toBe(controlOf('export-modal'));
@@ -144,8 +145,10 @@ test('keeps the keyboard in the opening and in the card above it', async () => {
   pressPageKey('Tab');
   expect(FakeElement.focused).toBe(skip);
   skip.click();
+  expect(FakeElement.focused).toBe(controlOf('opening'));
+  pressPageKey('Escape');
   pressPageKey('Tab');
-  expect(FakeElement.focused).toBe(skip);
+  expect(FakeElement.focused).toBe(controlOf('opening'));
 });
 
 test('shows only the last card that was asked for', async () => {

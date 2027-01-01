@@ -1,6 +1,7 @@
 import type { StoryPart } from '#source/client/stories/branch-story';
 import type { ListSection } from '#source/client/windows/growing-list';
 import { personAddress } from '#source/client/app/page-address';
+import { hasBestDiscoveries } from '#source/client/discoveries/best-discoveries';
 import { family } from '#source/client/family/family-store';
 import { escapedHtml } from '#source/client/page/dom';
 import { branchStory } from '#source/client/stories/branch-story';
@@ -10,7 +11,8 @@ import { topicsHtml } from '#source/client/stories/topics';
 import { storiesTexts } from '#source/client/texts/stories-texts';
 
 const tabValues = {
-  [StoriesTab.BRANCHES]: '',
+  [StoriesTab.BEST]: '',
+  [StoriesTab.BRANCHES]: StoriesTab.BRANCHES,
   [StoriesTab.DISCOVERIES]: discoveriesValue(''),
 } satisfies Record<StoriesTab, string>;
 
@@ -25,7 +27,10 @@ export function branchesHtml(branchId: string): string {
 
 export function storiesTabsHtml(chosen: StoriesTab): string {
   const { tabs, tabsLabel } = storiesTexts;
-  const buttons = Object.values(StoriesTab).map(
+  const shownTabs = Object.values(StoriesTab).filter(
+    (tab) => tab !== StoriesTab.BEST || hasBestDiscoveries(),
+  );
+  const buttons = shownTabs.map(
     (tab) =>
       `<button aria-pressed="${tab === chosen}" class="suggestion-tab" data-stories="${tabValues[tab]}" type="button">${tabs[tab]}</button>`,
   );
