@@ -4,10 +4,11 @@ import { viewState } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
 import { family, findPerson, isGuest, isKnownPerson } from '#source/client/family/family-store';
 import {
-  isWeakLinkBetween,
+  isWeakLevel,
   levelOf,
   LinkLevel,
   parentLevel,
+  weakLevelBetween,
 } from '#source/client/family/link-level';
 import { pathsFrom } from '#source/client/family/proven-path';
 import {
@@ -17,11 +18,16 @@ import {
   siblingsWithoutParents,
 } from '#source/client/family/relatives';
 
-const firmestFirst = [LinkLevel.DOCUMENT, LinkLevel.FAMILY, LinkLevel.PROBABLE];
+export const firmestFirst = [
+  LinkLevel.DOCUMENT,
+  LinkLevel.FAMILY,
+  LinkLevel.VERY_PROBABLE,
+  LinkLevel.PROBABLE,
+] as const;
 let known: KnownLevels | null = null;
 
 export function isUnproven(id: string): boolean {
-  return pathLevel(id) === LinkLevel.PROBABLE;
+  return isWeakLevel(pathLevel(id));
 }
 
 export function pathLevel(id: string): LinkLevel | null {
@@ -35,9 +41,9 @@ export function pathStartId(): string {
 }
 
 export function linkLevel({ childId, parentId }: PathLink): LinkLevel {
-  return isWeakLinkBetween(parentId, childId)
-    ? LinkLevel.PROBABLE
-    : (parentLevel(parentId, childId) ?? LinkLevel.DOCUMENT);
+  return (
+    weakLevelBetween(parentId, childId) ?? parentLevel(parentId, childId) ?? LinkLevel.DOCUMENT
+  );
 }
 
 export function weakestOf(levels: ReadonlyArray<LinkLevel>): LinkLevel {

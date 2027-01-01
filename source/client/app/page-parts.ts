@@ -164,12 +164,12 @@ const windowParts = [
     windowName: WindowName.STORIES,
   },
   {
-    actions: ['openEvidence'],
+    actions: ['openLevels'],
     load: async (): Promise<StartPart> => {
-      const { startEvidence } = await import('#source/client/evidence/evidence-window');
-      return startEvidence;
+      const { startLevels } = await import('#source/client/levels/levels-window');
+      return startLevels;
     },
-    windowName: WindowName.EVIDENCE,
+    windowName: WindowName.LEVELS,
   },
   {
     actions: ['openProgress'],

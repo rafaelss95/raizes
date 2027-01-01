@@ -5,7 +5,7 @@ import { isViewer } from '#source/client/app/viewer';
 import { shortCardYears } from '#source/client/family/card-dates';
 import { personOf } from '#source/client/family/family-store';
 import { kinshipLabel } from '#source/client/family/kinship';
-import { isWeakLinkBetween } from '#source/client/family/link-level';
+import { weakLevelBetween } from '#source/client/family/link-level';
 import { weakLinkWords } from '#source/client/family/link-words';
 import { firstName } from '#source/client/family/names';
 import { escapedHtml } from '#source/client/page/dom';
@@ -19,6 +19,7 @@ import {
 } from '#source/client/tree/fan/fan-colors';
 import { LAST_CURVED_RING, pointAt } from '#source/client/tree/fan/fan-geometry';
 import { curvedTextHtml, straightTextHtml, writtenText } from '#source/client/tree/fan/fan-text';
+import { fanDashes } from '#source/client/tree/level-dashes';
 
 const EMPTY_OPACITY = 0.08;
 const EDGE_GAP_IN_PIXELS = 3;
@@ -111,7 +112,8 @@ function sliceHtml(layout: FanLayout, sector: FanSector): string {
 
 function weakLinkHtml(layout: FanLayout, sector: FanSector): string | null {
   const { childId, endAngle, id, ring, startAngle } = sector;
-  if (id == null || childId == null || !isWeakLinkBetween(id, childId)) {
+  const level = id == null || childId == null ? null : weakLevelBetween(id, childId);
+  if (level == null) {
     return null;
   }
   const distance = (layout.radius[ring - 1] ?? 0) + EDGE_GAP_IN_PIXELS;
@@ -120,5 +122,5 @@ function weakLinkHtml(layout: FanLayout, sector: FanSector): string | null {
     return `${x.toFixed(1)} ${y.toFixed(1)}`;
   });
   const size = distance.toFixed(1);
-  return `<path class="weak-link-arc" data-part="weak-link-arc" d="M ${start} A ${size} ${size} 0 0 1 ${end}" fill="none" stroke="var(--text)" stroke-dasharray="6 5" stroke-width="2"/>`;
+  return `<path class="weak-link-arc" data-part="weak-link-arc" d="M ${start} A ${size} ${size} 0 0 1 ${end}" fill="none" stroke="var(--text)" stroke-dasharray="${fanDashes[level]}" stroke-linecap="round" stroke-width="2"/>`;
 }

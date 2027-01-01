@@ -1,3 +1,4 @@
+import type { WeakLevel } from '#source/client/family/link-level';
 import type { PersonUnion } from '#source/client/family/person-unions';
 import { DescentState } from '#source/client/family/descendants';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
@@ -7,9 +8,9 @@ import { otherMarriageText } from '#source/client/texts/marriage-list-texts';
 
 const HIDDEN_CHARACTERS_PATTERN = /[\\/:*?"<>|]+/gu;
 const stateTexts = {
-  [DescentState.AFTER_PROBABLE]: 'Vem de um parentesco provável',
+  [DescentState.AFTER_PROBABLE]: 'Vem de um parentesco sem prova',
   [DescentState.FIRM]: null,
-  [DescentState.PROBABLE]: 'Pais prováveis',
+  [DescentState.PROBABLE]: 'Pais sem prova',
 } satisfies Record<DescentState, string | null>;
 export const reportTexts = {
   close: 'Fechar',
@@ -22,7 +23,7 @@ export const descendantsTexts = {
   numbers: (sample: string): string =>
     `O número mostra o caminho: ${sample} é o 3º filho do 2º filho da pessoa do começo. Os filhos vão do mais velho ao mais novo, e quem não tem data fica no fim.`,
   person: 'De quem',
-  probable: 'Pais prováveis: há indícios, mas falta um documento que prove o parentesco.',
+  probable: 'Pais prováveis ou muito prováveis: falta um documento que prove o parentesco.',
   title: 'Descendentes',
   union: 'Filhos com',
 };
@@ -80,10 +81,6 @@ export function outsideChildrenText(names: ReadonlyArray<string>): string {
   return `Também nos documentos: ${listedText(names)}`;
 }
 
-export function probableText(reason: string | null): string {
-  return confidenceTexts.weakLink(stateTexts[DescentState.PROBABLE], reason);
-}
-
 export function reportFileName(title: string): string {
   return `${title.replaceAll(HIDDEN_CHARACTERS_PATTERN, ' ').trim()}.pdf`;
 }
@@ -99,4 +96,8 @@ export function otherUnionText({ isProbable, isWedding, name, year }: PersonUnio
 export function unionText({ isProbable, isWedding, name, year }: PersonUnion): string {
   const start = isWedding ? 'Casamento' : 'União';
   return `${start} ${otherMarriageText(name, year, isProbable)}`;
+}
+
+export function weakParentsText(level: WeakLevel, reason: string | null): string {
+  return confidenceTexts.weakLink(confidenceTexts.parentsLevels[level], reason);
 }

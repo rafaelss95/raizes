@@ -1,19 +1,20 @@
-import type { EvidenceStrength } from '#source/client/family/evidence-strength';
 import type { Person } from '#source/client/family/family-types';
 import type { Doubt } from '#source/client/texts/confidence-texts';
 import { adminLockHtml } from '#source/client/access/admin-badge';
-import { evidenceButtonHtml } from '#source/client/evidence/evidence-markup';
-import { parentageStrength } from '#source/client/family/evidence-strength';
 import { linkDoubt, parentsNote, siblingNote } from '#source/client/family/link-doubt';
 import {
+  isWeakLevel,
   isWeakSibling,
   LinkLevel,
   parentageLevel,
   parentLevel,
+  weakSiblingLevel,
 } from '#source/client/family/link-level';
 import { parentSide } from '#source/client/family/link-words';
 import { firstName } from '#source/client/family/names';
+import { weakestOf } from '#source/client/family/path-level';
 import { parentIds, siblingsWithoutParents } from '#source/client/family/relatives';
+import { levelButtonHtml } from '#source/client/levels/levels-markup';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
@@ -43,28 +44,16 @@ function doubtHtml({ missing, reason }: Doubt): string {
   ].join('');
 }
 
-function levelHtml(
-  isProbable: boolean,
-  words: string,
-  strength: EvidenceStrength | null = null,
-): string {
-  const line = isProbable ? '<span class="dashed-line" aria-hidden="true"></span>' : '';
-  const button = isProbable && strength != null ? evidenceButtonHtml(strength) : '';
-  return `<div class="link-level">${line}<b class="link-level-name">${words}</b>${button}</div>`;
-}
-
 function levelsHtml(person: Person, level: LinkLevel): string {
   const { familyParent, id } = person;
-  const strength = parentageStrength(person);
-  if (familyParent == null || level !== LinkLevel.PROBABLE) {
-    return levelHtml(level === LinkLevel.PROBABLE, confidenceTexts.levels[level], strength);
+  if (familyParent == null || !isWeakLevel(level)) {
+    return levelButtonHtml(id, level, confidenceTexts.levels[level]);
   }
   return parentIds(id)
     .map((parentId) => {
       const own = parentLevel(parentId, id) ?? level;
       const words = confidenceTexts.levels[own];
-      const line = confidenceTexts.parentLevel(parentSide(id, parentId), words);
-      return levelHtml(own === LinkLevel.PROBABLE, line, strength);
+      return levelButtonHtml(id, own, confidenceTexts.parentLevel(parentSide(id, parentId), words));
     })
     .join('');
 }
@@ -90,10 +79,14 @@ function siblingLines(person: Person): ReadonlyArray<string> {
     return [];
   }
   const names = listedText(weak.map((id) => firstName(id)));
-  const words = confidenceTexts.siblingLevel(names, confidenceTexts.levels[LinkLevel.PROBABLE]);
+  const level = weakestOf(weak.flatMap((id) => weakSiblingLevel(person.id, id) ?? []));
+  const words = confidenceTexts.siblingLevel(names, confidenceTexts.levels[level]);
   const doubt = doubtHtml(confidenceTexts.doubtIn(note));
   return [
-    detailLineHtml(confidenceTexts.siblings, `${levelHtml(true, words)}${doubt}${unlinkHtml()}`),
+    detailLineHtml(
+      confidenceTexts.siblings,
+      `${levelButtonHtml(person.id, level, words)}${doubt}${unlinkHtml()}`,
+    ),
   ];
 }
 
@@ -112,6 +105,7 @@ function weakerLevel(id: string): LinkLevel | null {
       return null;
     case LinkLevel.FAMILY:
     case LinkLevel.PROBABLE:
+    case LinkLevel.VERY_PROBABLE:
       return level;
     case null:
       return null;

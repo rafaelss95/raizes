@@ -13,6 +13,7 @@ import { usualLevels } from '#source/client/controls/confirmation-filter';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { LinkLevel } from '#source/client/family/link-level';
+import { firmestFirst } from '#source/client/family/path-level';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -65,8 +66,8 @@ test.each<ChangedAddress>([
     search: '?view=canopy&confirmation=probable',
   },
   {
-    changes: { confirmations: Object.values(LinkLevel) },
-    search: '?view=canopy&confirmation=document,family,probable',
+    changes: { confirmations: firmestFirst },
+    search: '?view=canopy&confirmation=document,family,very-probable,probable',
   },
   { changes: { hasDetails: true }, search: '?view=canopy&details' },
   { changes: { legendFilter: 'family' }, search: '?view=canopy&legend=family' },

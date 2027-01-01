@@ -1,4 +1,4 @@
-.evidence-level[data-chosen],
+.level-item[data-chosen],
 .proof-generation[data-chosen] {
   background-color: var(--subtle);
   border-color: transparent;
@@ -157,6 +157,14 @@
 
 .proof-unknown {
   background-color: var(--subtle);
+}
+
+.proof-very-probable {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--warning) 0 0.375rem,
+    transparent 0.375rem 0.5rem
+  );
 }
 
 .question-letters.proof-letters-unproven {

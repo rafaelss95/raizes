@@ -61,7 +61,7 @@ export function fileNoteText({ CLUE, INDEXED, PROVEN, WEAK }: typeof Quality): s
   return [
     'Árvore da família exportada do site Raízes.',
     `Grau de certeza das fontes (QUAY): ${PROVEN} é certidão, documento ou imagem original; ${INDEXED} é registro só indexado; ${WEAK} é livro de genealogia, informação da família ou dado provável; ${CLUE} é pista sem prova.`,
-    'A nota de cada pessoa diz se o parentesco com os pais foi confirmado por documento, confirmado pela família ou é provável.',
+    'A nota de cada pessoa diz se o parentesco com os pais foi confirmado por documento ou pela família, ou se é muito provável ou provável.',
     'O arquivo tem dados de pessoas vivas, marcados como confidenciais.',
   ].join('\n');
 }

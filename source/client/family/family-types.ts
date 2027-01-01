@@ -15,7 +15,6 @@ export enum DiscoveryTopic {
 export enum Evidence {
   BOOK = 'book',
   COPY = 'copy',
-  NAME = 'name',
   PAPERS = 'papers',
 }
 

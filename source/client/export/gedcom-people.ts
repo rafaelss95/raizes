@@ -244,6 +244,7 @@ function statusOf(level: LinkLevel): string | null {
     case LinkLevel.FAMILY:
       return null;
     case LinkLevel.PROBABLE:
+    case LinkLevel.VERY_PROBABLE:
       return 'challenged';
   }
 }

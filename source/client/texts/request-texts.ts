@@ -35,7 +35,7 @@ const reasonTexts = {
   [RequestReason.FACTS]: 'Completa datas e documentos',
   [RequestReason.NEW_GENERATION]: 'Abre uma geração nova',
   [RequestReason.OTHER]: 'Outros parentes e hipóteses',
-  [RequestReason.PROBABLE_LINK]: 'Prova uma ligação provável',
+  [RequestReason.PROBABLE_LINK]: 'Prova uma ligação ainda sem prova',
 } satisfies Record<RequestReason, string>;
 
 export function laterText(count: number): string {

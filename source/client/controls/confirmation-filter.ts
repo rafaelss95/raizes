@@ -1,16 +1,16 @@
+import type { LinkLevel } from '#source/client/family/link-level';
 import { viewState } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
-import { LinkLevel } from '#source/client/family/link-level';
-import { pathLevel } from '#source/client/family/path-level';
+import { isWeakLevel } from '#source/client/family/link-level';
+import { firmestFirst, pathLevel } from '#source/client/family/path-level';
 
-export const everyLevel: ReadonlyArray<LinkLevel> = Object.values(LinkLevel);
-export const usualLevels: ReadonlyArray<LinkLevel> = everyLevel.filter(
-  (level) => level !== LinkLevel.PROBABLE,
+export const usualLevels: ReadonlyArray<LinkLevel> = firmestFirst.filter(
+  (level) => !isWeakLevel(level),
 );
 
 export function confirmationsIn(text: string | null): ReadonlyArray<LinkLevel> {
   const chosen = new Set<string>(text?.split(VALUE_SEPARATOR));
-  const levels = everyLevel.filter((level) => chosen.has(level));
+  const levels = firmestFirst.filter((level) => chosen.has(level));
   return levels.length === 0 ? usualLevels : levels;
 }
 
@@ -19,7 +19,7 @@ export function hasConfirmationFilter(levels = viewState.confirmations): boolean
 }
 
 export function hasEveryLevel(): boolean {
-  return [0, everyLevel.length].includes(viewState.confirmations.length);
+  return [0, firmestFirst.length].includes(viewState.confirmations.length);
 }
 
 export function isInConfirmation(id: string): boolean {
@@ -28,7 +28,7 @@ export function isInConfirmation(id: string): boolean {
   }
   const level = pathLevel(id);
   return areUsual(viewState.confirmations)
-    ? level !== LinkLevel.PROBABLE
+    ? !isWeakLevel(level)
     : level != null && viewState.confirmations.includes(level);
 }
 

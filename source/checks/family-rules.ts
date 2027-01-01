@@ -5,7 +5,7 @@ import { inquiryProblems } from '#source/checks/inquiry-rules';
 import { searchProblems } from '#source/checks/search-rules';
 import { sourceProblems } from '#source/checks/source-rules';
 import { loosePeople } from '#source/client/family/family-reach';
-import { Proof } from '#source/client/family/family-types';
+import { Evidence, Proof } from '#source/client/family/family-types';
 import { unknownTokens } from '#source/client/family/person-tokens';
 import { plainHtml } from '#source/client/page/plain-html';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
@@ -73,7 +73,8 @@ function hasUnexplainedSibling({ notes, siblingProof }: Person): boolean {
 }
 
 function hasUnweighedParents(person: Person): boolean {
-  return hasProbableParents(person) && person.parentageEvidence == null;
+  const kinds = new Set<string | undefined>(Object.values(Evidence));
+  return hasProbableParents(person) && !kinds.has(person.parentageEvidence);
 }
 
 function firstWord(text: string): string {

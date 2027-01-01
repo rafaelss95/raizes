@@ -6,7 +6,7 @@ import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { filiationState } from '#source/client/family/filiation';
 import { godchildrenOf, godparentName } from '#source/client/family/godparents';
-import { isWeakLinkBetween, LinkLevel, parentageLevel } from '#source/client/family/link-level';
+import { isWeakLevel, isWeakLinkBetween, parentageLevel } from '#source/client/family/link-level';
 import {
   childrenOutsideMarriages,
   marriagesOf,
@@ -172,7 +172,7 @@ function namesOf(ids: ReadonlyArray<string>): string {
 function parentsText(id: string): string {
   const names = namesOf(parentIds(id));
   const level = parentageLevel(id);
-  if (level === LinkLevel.PROBABLE && personOf(id).familyParent != null) {
+  if (isWeakLevel(level) && personOf(id).familyParent != null) {
     const words = confidenceTexts.levels[level];
     return parentIds(id)
       .map((parentId) =>

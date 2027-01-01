@@ -1,6 +1,6 @@
 export const windowTitles = {
-  evidence: 'Força do indício',
   glossary: 'Glossário',
+  levels: 'Níveis de confirmação',
   progress: 'Progresso',
   questions: 'Dúvidas',
   stories: 'Histórias',

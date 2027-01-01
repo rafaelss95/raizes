@@ -47,26 +47,31 @@ const adverbs = {
   [LinkLevel.DOCUMENT]: '',
   [LinkLevel.FAMILY]: '',
   [LinkLevel.PROBABLE]: 'provavelmente ',
+  [LinkLevel.VERY_PROBABLE]: 'muito provavelmente ',
 } satisfies Record<LinkLevel, string>;
 const likelyWords = {
   [LinkLevel.DOCUMENT]: '',
   [LinkLevel.FAMILY]: '',
   [LinkLevel.PROBABLE]: 'provável ',
+  [LinkLevel.VERY_PROBABLE]: 'muito provável ',
 } satisfies Record<LinkLevel, string>;
 const linkKinds = {
   [LinkLevel.DOCUMENT]: 'confirmado por documento',
   [LinkLevel.FAMILY]: 'confirmado pela família, ainda sem documento',
   [LinkLevel.PROBABLE]: 'provável, ainda sem prova',
+  [LinkLevel.VERY_PROBABLE]: 'muito provável, ainda sem prova',
 } satisfies Record<LinkLevel, string>;
 const alsoStarts = {
   [LinkLevel.DOCUMENT]: 'Também tiveram',
   [LinkLevel.FAMILY]: 'A família confirma também',
   [LinkLevel.PROBABLE]: 'É provável que também tenham tido',
+  [LinkLevel.VERY_PROBABLE]: 'É muito provável que também tenham tido',
 } satisfies Record<LinkLevel, string>;
 const asides = {
   [LinkLevel.DOCUMENT]: '',
   [LinkLevel.FAMILY]: ', segundo a família',
   [LinkLevel.PROBABLE]: '',
+  [LinkLevel.VERY_PROBABLE]: '',
 } satisfies Record<LinkLevel, string>;
 export const storiesTexts = {
   adverbs,

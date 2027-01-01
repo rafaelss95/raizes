@@ -2,7 +2,6 @@ import { beforeEach, expect, test } from 'vitest';
 import { viewState } from '#source/client/app/view-state';
 import {
   confirmationsIn,
-  everyLevel,
   hasConfirmationFilter,
   hasEveryLevel,
   isConfirmationNarrowed,
@@ -13,11 +12,12 @@ import {
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { LinkLevel } from '#source/client/family/link-level';
+import { firmestFirst } from '#source/client/family/path-level';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 beforeEach(() => {
   setFamily(familyWithPerson('father', { parentageProof: Proof.PROBABLE }));
-  viewState.confirmations = everyLevel;
+  viewState.confirmations = firmestFirst;
   viewState.rootId = 'child';
 });
 
@@ -61,7 +61,7 @@ test.each([
   expect(isInConfirmation(id)).toBe(!isMatch);
 });
 
-test.each(everyLevel)('tells a guest no %s way to the living', (level) => {
+test.each(firmestFirst)('tells a guest no %s way to the living', (level) => {
   setFamily({ ...familyWithPerson('father', { parentageProof: Proof.PROBABLE }), isGuest: true });
   viewState.confirmations = [level];
   expect(isInConfirmation('father')).toBe(false);

@@ -19,13 +19,14 @@ import { childWords } from '#source/client/texts/questions-texts';
 
 const ARROW_ICON =
   '<svg aria-hidden="true" class="proof-arrow" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="m9 5 7 7-7 7"/></svg>';
-const parts = ['document', 'family', 'probable', 'reserved', 'unknown'] as const;
+const parts = ['document', 'family', 'veryProbable', 'probable', 'reserved', 'unknown'] as const;
 const partClasses = {
   document: 'proof-document',
   family: 'proof-family',
   probable: 'proof-probable',
   reserved: 'proof-reserved',
   unknown: 'proof-unknown',
+  veryProbable: 'proof-very-probable',
 } satisfies Record<ProofPart, string>;
 const sideClasses = {
   [FamilySide.FATHER]: 'proof-father',
@@ -104,10 +105,11 @@ function legendHtml(generations: ReadonlyArray<GenerationProof>): string {
 }
 
 function sideHtml(side: FamilySide, counts: PlaceCounts): string {
-  const { counted, probableCount, reservedCount, sideShort } = progressTexts;
-  const { document, probable, reserved, total } = counts;
+  const { counted, unprovenCount, reservedCount, sideShort } = progressTexts;
+  const { document, probable, reserved, total, veryProbable } = counts;
+  const unproven = probable + veryProbable;
   const text = reserved > 0 ? reservedCount : counted(document, total);
-  const doubt = probable === 0 ? '' : ` <i class="proof-doubt">${probableCount(probable)}</i>`;
+  const doubt = unproven === 0 ? '' : ` <i class="proof-doubt">${unprovenCount(unproven)}</i>`;
   return `<div class="proof-half">${barHtml(counts)}<small class="proof-half-text"><b class="${sideClasses[side]}">${sideShort[side]}</b> ${text}${doubt}</small></div>`;
 }
 

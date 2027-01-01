@@ -1,12 +1,11 @@
 import type { Person } from '#source/client/family/family-types';
 import type { Doubt } from '#source/client/texts/confidence-texts';
 import { Proof } from '#source/client/family/family-types';
-import { LinkLevel, parentageLevel } from '#source/client/family/link-level';
+import { isWeakLink } from '#source/client/family/link-level';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 
 export function linkDoubt(person: Person): Doubt | null {
-  const isProbable = parentageLevel(person.id) === LinkLevel.PROBABLE;
-  return isProbable ? toldDoubt(person) : null;
+  return isWeakLink(person.id) ? toldDoubt(person) : null;
 }
 
 export function parentsNote({ notes }: Person): string | null {

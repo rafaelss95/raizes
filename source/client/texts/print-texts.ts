@@ -35,8 +35,7 @@ export const printTexts = {
   fileTitle: (model: PrintModel, firstName: string): string =>
     `Raízes: ${models[model].name}, ${firstName}`,
   peerGeneration: (firstName: string): string => `${firstName} e primos`,
-  probable: 'provável',
-  probableLegend: 'Parentesco provável, ainda sem prova direta',
+  probableLegend: 'Parentesco ainda sem prova direta',
   save: 'Baixar PDF',
   saving: 'Preparando o PDF…',
   siblingsOf: (firstName: string, isEveryoneFemale: boolean): string =>

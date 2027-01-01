@@ -17,7 +17,7 @@ import { sheetRows } from '#source/client/scenes/family-reports/sheet-contents';
 import {
   familySheetTexts,
   nameWithYears,
-  probableText,
+  weakParentsText,
 } from '#source/client/texts/family-reports-texts';
 
 const SECTION_ROOM = 54;
@@ -69,7 +69,7 @@ function scaledStyles(scale: number): SheetStyles {
 
 function writeChild(
   writer: BookWriter,
-  { isProbable, name, unions, years }: SheetChild,
+  { name, unions, weakLevel, years }: SheetChild,
   place: number,
   look: SheetStyles,
 ): void {
@@ -85,7 +85,7 @@ function writeChild(
     {
       blocks: [
         { style: look.name, text: nameWithYears(name, years) },
-        isProbable ? { style: look.warning, text: probableText(null) } : [],
+        weakLevel == null ? [] : { style: look.warning, text: weakParentsText(weakLevel, null) },
       ].flat(),
       place: nameColumn,
     },

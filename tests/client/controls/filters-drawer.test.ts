@@ -3,11 +3,7 @@ import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { usualLevels } from '#source/client/controls/confirmation-filter';
 import { freeTreeHeight, releaseView, treeArea } from '#source/client/controls/drawer-space';
 import { LinkLevel } from '#source/client/family/link-level';
-import {
-  activeFiltersText,
-  confirmationsText,
-  controlsCopy,
-} from '#source/client/texts/controls-texts';
+import { activeFiltersText, confirmationsText } from '#source/client/texts/controls-texts';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import {
   controlOf,
@@ -136,8 +132,9 @@ test('adds the probable to the confirmation and restores it', () => {
   startSampleControls();
   viewState.confirmations = usualLevels;
   controlOf('confirmation-probable').click();
-  expect(viewState.confirmations).toStrictEqual(Object.values(LinkLevel));
-  expect(controlOf('confirmation-text').textContent).toBe(controlsCopy.allBranches);
+  const chosen = [...usualLevels, LinkLevel.PROBABLE];
+  expect(viewState.confirmations).toStrictEqual(chosen);
+  expect(controlOf('confirmation-text').textContent).toBe(confirmationsText(chosen));
   expect(controlOf('filters-badge').textContent).toBe('1');
   controlOf('filters-reset').click();
   expect(viewState.confirmations).toStrictEqual(usualLevels);
