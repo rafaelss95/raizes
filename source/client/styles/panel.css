@@ -138,13 +138,14 @@
   --place-display: inline;
 }
 
-.fact-place .place-pin {
-  display: inline-block;
-  vertical-align: text-bottom;
+.fact-place .place {
+  padding-left: var(--space-22);
 }
 
-.fact-place .place-text::before {
-  content: '\a0';
+.fact-place .place-pin {
+  left: 0;
+  position: absolute;
+  top: 0;
 }
 
 .godparents {
