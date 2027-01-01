@@ -24,6 +24,12 @@ const parentsAcrossUnions = new Map([
   ['half-sibling', ['first-wife', 'second-husband']],
 ]);
 
+export function cousinsWith(changes: Readonly<Record<string, Partial<Person>>>): Family {
+  const family = familyOfCousins();
+  const people = family.people.map((person) => ({ ...person, ...changes[person.id] }));
+  return { ...family, people };
+}
+
 export function familyOfCousins(): Family {
   return familyFrom(parentsByPerson);
 }

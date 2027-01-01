@@ -1,5 +1,7 @@
 import type { PathStep } from '#source/client/family/kinship-path';
+import type { PathLink } from '#source/client/family/proven-path';
 import { Heading } from '#source/client/family/kinship-path';
+import { isWeakLinkBetween } from '#source/client/family/link-level';
 
 const layout = {
   aboveSibling: 46,
@@ -41,6 +43,27 @@ export function kinshipPath(steps: ReadonlyArray<PathStep>, width: number): Kins
   };
 }
 
+export function pathLinks(steps: ReadonlyArray<PathStep>): ReadonlyArray<PathLink> {
+  return steps.slice(1).flatMap((step, index) => {
+    const before = steps[index];
+    return before == null ? [] : (linkOf(before, step) ?? []);
+  });
+}
+
+function linkOf(before: PathStep, { heading, id }: PathStep): PathLink | null {
+  switch (heading) {
+    case Heading.DOWN:
+      return { childId: id, parentId: before.id };
+    case Heading.PARTNER:
+    case Heading.SIBLING:
+      return null;
+    case Heading.UP:
+      return { childId: before.id, parentId: id };
+    case null:
+      return null;
+  }
+}
+
 function pathCells(steps: ReadonlyArray<PathStep>): ReadonlyArray<PathCell> {
   let column = 0;
   let level = 0;
@@ -64,6 +87,7 @@ function coupleStrokes(points: ReadonlyArray<PathPoint>, stepX: number): Readonl
       : [
           {
             isReversed: false,
+            isWeak: false,
             line: `M ${x - stepX * HALF} ${y} H ${x + stepX * HALF}`,
             step: index,
           },
@@ -83,7 +107,7 @@ function levelChange(heading: Heading | null): number {
   return heading == null ? 0 : levelChanges[heading];
 }
 
-function linkStroke(before: PathPoint, point: PathPoint): Omit<Stroke, 'step'> {
+function linkStroke(before: PathPoint, point: PathPoint): LinkShape {
   const { x, y } = point;
   const isSibling = point.step.heading === Heading.SIBLING;
   if (isSibling) {
@@ -104,7 +128,12 @@ function linkStroke(before: PathPoint, point: PathPoint): Omit<Stroke, 'step'> {
 function linkStrokes(points: ReadonlyArray<PathPoint>): ReadonlyArray<Stroke> {
   return points.slice(1).flatMap((point, index) => {
     const before = points[index];
-    return before == null ? [] : [{ ...linkStroke(before, point), step: index }];
+    if (before == null) {
+      return [];
+    }
+    const link = linkOf(before.step, point.step);
+    const isWeak = link != null && isWeakLinkBetween(link.parentId, link.childId);
+    return [{ ...linkStroke(before, point), isWeak, step: index }];
   });
 }
 
@@ -116,8 +145,10 @@ export type KinshipPath = {
   width: number;
 };
 
+type LinkShape = { isReversed: boolean; line: string };
+
 type PathCell = { column: number; lastColumn: number; level: number; step: PathStep };
 
 export type PathPoint = { step: PathStep; x: number; y: number };
 
-type Stroke = { isReversed: boolean; line: string; step: number };
+type Stroke = { isReversed: boolean; isWeak: boolean; line: string; step: number };

@@ -1,6 +1,7 @@
 import type { Avatar } from '#source/client/tree/avatar-radius';
 import type { CanopyLayout, PlacedPerson, Union } from '#source/client/tree/canopy-types';
 import type { LineInks } from '#source/client/tree/tree-ink';
+import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { parentIds } from '#source/client/family/relatives';
 import { radiusOf } from '#source/client/tree/avatar-radius';
@@ -103,7 +104,7 @@ function unionHtml(
     return null;
   }
   const { first, second } = couple;
-  return `<path data-spouse="${Math.abs(first.level)}" d="M ${first.x + radiusOf(first)} ${avatarCenterY(first)} H ${second.x - radiusOf(second)}" stroke="${color}" stroke-width="2"/>`;
+  return `<path data-link="${union.firstId}${VALUE_SEPARATOR}${union.secondId}" data-spouse="${Math.abs(first.level)}" d="M ${first.x + radiusOf(first)} ${avatarCenterY(first)} H ${second.x - radiusOf(second)}" stroke="${color}" stroke-width="2"/>`;
 }
 
 type Stroke = { childId: string; level: number; line: string; parentId: string };

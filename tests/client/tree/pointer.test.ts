@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
 import { syncScrollLock } from '#source/client/dialogs/scroll-lock';
 import { viewTransform } from '#source/client/tree/layout-store';
@@ -215,4 +216,17 @@ test('keeps the panel when a second finger leaves a button over the tree', () =>
 test('keeps the size when the wheel only goes sideways', () => {
   controlOf('viewport').fire('wheel', { clientX: 100, clientY: 50, deltaX: 10, deltaY: 0 });
   expect(viewTransform).toStrictEqual({ scale: 1, ...placeAt(100, 50) });
+});
+
+test('opens the kinship of the two people of a link', () => {
+  const people = { 'data-child': 'child', 'data-parent': 'father' };
+  const limb = new PageElement('path', new Map(Object.entries(people)));
+  pointAt(limb);
+  finger('pointerdown', 1, 200, 200);
+  finger('pointerup', 1, 200, 200);
+  expect(openWindows().get(WindowName.KINSHIP)).toBe('child,father');
+  const preventDefault = vi.fn<() => void>();
+  controlOf('kinship-body').fire('click', { clientX: 201, clientY: 200, preventDefault });
+  expect(preventDefault).toHaveBeenCalledOnce();
+  expect(viewState.selectedId).toBeNull();
 });

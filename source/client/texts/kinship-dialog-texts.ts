@@ -7,9 +7,14 @@ export const kinshipDialogCopy = {
   copied: 'Texto copiado.',
   copyFailure: 'Não foi possível copiar neste dispositivo.',
   copyText: 'Copiar texto',
+  dashedLine: 'Linha tracejada: provável',
   nobodyFound: 'Nenhuma pessoa encontrada.',
   search: 'Buscar pessoa',
+  sharedDocuments: 'Documentos que citam os dois',
   unknownPerson: '?',
+  weakCount: (weakCount: number, count: number): string =>
+    `Falta provar ${weakCount} de ${count} elos:`,
+  withoutDocument: 'Nenhum documento do Acervo cita os dois.',
   you: 'Você',
 };
 
