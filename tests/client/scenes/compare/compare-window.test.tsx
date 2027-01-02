@@ -20,7 +20,11 @@ import { sampleDocument } from '#tests/support/scene-family';
 const CANVAS_WIDTH_IN_PIXELS = 400;
 const FLIGHT_TIME = 600;
 const SHORT_TIME = 50;
-const young = recordedDocument('young', { lines: ['Elisa com 29 anos', 'filha de Gil'] });
+const LINE_STEP_IN_PIXELS = 20;
+const young = {
+  ...recordedDocument('young', { lines: ['Elisa com 29 anos', 'filha de Gil'] }),
+  sheets: sampleDocument.sheets,
+};
 const old = recordedDocument('old', {
   cited: [agedPerson({ age: '70 anos' })],
   lines: ['No dia 18', 'Elisa com 70 anos'],
@@ -139,15 +143,15 @@ test('goes to the sheet of the line that was touched', async () => {
 
 test('marks the line that was touched in the picture', async () => {
   await compare('young', 'silent');
-  await pressLine('filha de Gil');
   await pressLine('Elisa com 29 anos');
   const canvas = partsOf('compare-canvas', 0);
-  tapAt(canvas, CANVAS_WIDTH_IN_PIXELS / 2, 300);
+  const middle = { x: CANVAS_WIDTH_IN_PIXELS / 2, y: 300 };
+  tapAt(canvas, middle.x, middle.y + LINE_STEP_IN_PIXELS * lastScale(0));
   await passTime(FLIGHT_TIME);
-  expect(markedText(0)).toStrictEqual(['Elisa com 29 anos']);
-  tapAt(canvas, 1, 599);
+  expect(markedText(0)).toStrictEqual(['filha de Gil']);
+  tapAt(canvas, 1, 1);
   await passTime(FLIGHT_TIME);
-  expect(markedText(0)).toStrictEqual(['Elisa com 29 anos']);
+  expect(markedText(0)).toStrictEqual(['filha de Gil']);
 });
 
 test('comes closer and goes back', async () => {
