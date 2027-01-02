@@ -120,10 +120,11 @@ function entriesOf(
   recorded: RecordedFamily,
 ): ReadonlyArray<HouseEntry> {
   const { people } = document.record;
+  const peopleById = new Map(people.map((person) => [person.id, person]));
   const texts = matterTextsOf(document.record, MatterKind.SLAVERY);
   const enslaved = people.filter(({ role }) => role === DocumentRole.ENSLAVED);
   const entries = [...groupedBy(enslaved, ({ of }) => of)].flatMap(([of, group]) => {
-    const owner = people.find(({ id }) => id === of);
+    const owner = of == null ? null : peopleById.get(of);
     const owners = owner == null ? [] : coupleOf(owner, document.record);
     const ownerIds = treeIdsOf(owners.slice(0, 1), recorded);
     return ownerIds.length === 0
