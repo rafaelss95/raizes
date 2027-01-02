@@ -85,6 +85,7 @@ export type PageActions = {
   openTree3D: (id: string) => void;
   openUnlink: (personId: string) => void;
   openWeekSummary: () => void;
+  redrawView: () => void;
   redrawWithMotion: (change: () => void) => void;
   render: (shouldRefit: boolean) => void;
   renderMap: () => void;
@@ -98,6 +99,7 @@ export type PageActions = {
   showFoundDocuments: (searchText: string) => void;
   showHint: () => void;
   showInTree3D: (id: string) => void;
+  showMenu: () => void;
   showNews: () => void;
   showNotice: (text: string, undo?: NoticeUndo, undoLabel?: string) => void;
   showOpening: (onClose: () => void) => void;

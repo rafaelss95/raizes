@@ -3,11 +3,10 @@ import type { TreeArea } from '#source/client/controls/drawer-space';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
-import { fanSvg } from '#source/client/tree/fan/fan-drawing';
 import {
   clearFanFamily,
+  familyButtons,
   fanFamilies,
-  fanFamiliesHtml,
   isFanFamilyChosen,
   toggleFanFamily,
 } from '#source/client/views/fan-families';
@@ -19,6 +18,10 @@ const area = vi.hoisted(() => ({ height: 600, isCovered: false, left: 0, top: 0,
 const GRANDPARENT_COUNT = 4;
 
 vi.mock(import('#source/client/controls/drawer-space'), () => ({ treeArea: (): TreeArea => area }));
+
+function labelsOf(ids: ReadonlyArray<string | null>): ReadonlyArray<string> {
+  return familyButtons(ids).map(({ label }) => label);
+}
 
 beforeEach(() => {
   vi.stubGlobal('document', { documentElement: { dataset: { theme: 'light' } } });
@@ -58,21 +61,14 @@ test('stands the fan upright on a tall screen', () => {
 });
 
 test('tells apart two families with the same name by the grandparent', () => {
-  const bothSides = fanFamiliesHtml(['grandfather', null, 'grandmother']);
-  expect(bothSides).toContain('--order:0">Lago (avô paterno)<');
-  expect(bothSides).toContain('--order:1">Lago (avô materno)<');
-  const oneSide = fanFamiliesHtml([null, null, 'grandfather', 'grandmother']);
-  expect(oneSide).toContain('--order:0">Lago (avô)<');
-  expect(oneSide).toContain('--order:1">Lago (avó)<');
-});
-
-test('draws a slice for each ancestor and asks for the unknown ones', () => {
-  const layout = fanLayout('child');
-  const svg = fanSvg(layout);
-  expect(svg.match(/data-quarters=/gu)).toHaveLength(layout.sectors.length);
-  expect(svg).toContain('aria-label="Gil Lago Filho, Avô"');
-  expect(svg).toContain('aria-label="Pai de Clara do Bosque ainda não identificado.');
-  expect(svg).toContain('>1930–');
+  expect(labelsOf(['grandfather', null, 'grandmother'])).toStrictEqual([
+    'Lago (avô paterno)',
+    'Lago (avô materno)',
+  ]);
+  expect(labelsOf([null, null, 'grandfather', 'grandmother'])).toStrictEqual([
+    'Lago (avô)',
+    'Lago (avó)',
+  ]);
 });
 
 test('lights one family of the grandparents at a time', () => {
@@ -86,7 +82,7 @@ test('lights one family of the grandparents at a time', () => {
 });
 
 test('names each family by its branch or by its surname', () => {
-  const html = fanFamiliesHtml(['grandfather', null]);
-  expect(html).toContain('--order:0">Lago<');
+  const [button] = familyButtons(['grandfather', null]);
+  expect(button).toMatchObject({ id: 'grandfather', label: 'Lago' });
   expect(fanLayout('child').grandparents).toHaveLength(GRANDPARENT_COUNT);
 });

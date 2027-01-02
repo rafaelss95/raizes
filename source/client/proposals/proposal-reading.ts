@@ -6,13 +6,6 @@ const LINE_SEPARATOR = ' ';
 const MARK_PATTERN = /\[(?<name>[^|\]]+)\|(?<id>\w+)\]/gu;
 const MATCHED_CHARACTER_PATTERN = /[\p{L}\p{N}?]/gu;
 
-export function lineRange({ pieces }: Reading, lineIndex: number): TextRange | null {
-  const own = pieces.filter((piece) => piece.lineIndex === lineIndex);
-  const [first = null] = own;
-  const last = own.at(-1);
-  return first == null || last == null ? null : { end: last.end, start: first.start };
-}
-
 export function placeOf({ lines, pieces }: Reading, range: TextRange): PicturePlace | null {
   const touched = lineIndexesIn(pieces, range).flatMap((index) => lines[index] ?? []);
   const [first = null] = touched;
@@ -58,6 +51,21 @@ export function readingOf({ passages }: Pick<FamilyDocument, 'passages'>): Readi
     text += isLast || isJoined ? '' : LINE_SEPARATOR;
   }
   return { lines, pieces, text };
+}
+
+export function writtenLines({ pieces }: Reading): ReadonlyArray<WrittenLine> {
+  const lines = [...Map.groupBy(pieces, ({ lineIndex }) => lineIndex)];
+  return lines.flatMap(([lineIndex, own], index) => {
+    const [first] = own;
+    const last = own.at(-1);
+    const [nextIndex = null, [next] = []] = lines[index + 1] ?? [];
+    if (first == null || last == null) {
+      return [];
+    }
+    const isApart = next != null && nextIndex === lineIndex + 1 && next.start !== last.end;
+    const range = { end: last.end, start: first.start };
+    return [{ pieces: own, range, space: isApart ? LINE_SEPARATOR : '' }];
+  });
 }
 
 function doubtPieces(text: string, personId: string | null): ReadonlyArray<OwnPiece> {
@@ -138,3 +146,5 @@ type ReadingPiece = LineNumber & OwnPiece & TextRange;
 type SheetNumber = { sheet: number };
 
 export type TextRange = { end: number; start: number };
+
+type WrittenLine = { pieces: ReadonlyArray<ReadingPiece>; range: TextRange; space: string };

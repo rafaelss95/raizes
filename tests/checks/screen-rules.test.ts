@@ -19,6 +19,7 @@ test.each([
     path: DESIGN_SYSTEM_PATH,
     text: "import { family } from '#source/client/family/family-store';",
   },
+  { path: DESIGN_SYSTEM_PATH, text: "const shown = { opacity: 1, transform: 'none' };" },
   { path: 'source/client/windows/lake.tsx', text: 'const lake = <p>{name}</p>;' },
 ])('refuses "$text" in $path', (file) => expect(screenProblems(file)).toHaveLength(1));
 
@@ -28,5 +29,6 @@ test.each([
   { path: SCREEN_PATH, text: "import { shore } from '#source/client/features/lake/shore';" },
   { path: DESIGN_SYSTEM_PATH, text: 'const lake = <p className="lake">{name}</p>;' },
   { path: DESIGN_SYSTEM_PATH, text: "import { Icon } from '#source/client/design-system/icon';" },
+  { path: DESIGN_SYSTEM_PATH, text: "const shown = { transform: 'scale(1)' };" },
   { path: 'source/client/lake/lake.ts', text: 'export const lake = 1;' },
 ])('takes "$text" in $path', (file) => expect(screenProblems(file)).toStrictEqual([]));

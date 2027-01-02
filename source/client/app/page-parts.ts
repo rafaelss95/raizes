@@ -1,5 +1,6 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { menu, todayDates } from '#source/client/app/header-parts';
 import { WindowName } from '#source/client/app/open-windows';
 import { hasPersonInAddress, viewInAddress } from '#source/client/app/page-address';
 import { personSheet } from '#source/client/app/panel-parts';
@@ -7,10 +8,9 @@ import {
   contextMenu,
   fileExport,
   searchDocuments,
-  todayDates,
   traitFields,
 } from '#source/client/app/tool-parts';
-import { map, tree3D, viewParts } from '#source/client/app/view-parts';
+import { map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const notifications: LazyPart = {
@@ -356,7 +356,9 @@ const windowParts = [
   },
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
+  viewDrawings,
   personSheet,
+  menu,
   notifications,
   searchDocuments,
   contextMenu,
@@ -371,7 +373,7 @@ export const pageParts = [
 export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
   const names = new Set<WindowName>(windowNamesIn(new URLSearchParams(search)));
   if (storedText(StorageKey.OPENING) == null) {
-    names.add(WindowName.OPENING).add(WindowName.EXPORT);
+    names.add(WindowName.OPENING);
   }
   const windows = windowParts.filter(({ windowName }) => names.has(windowName));
   const view = viewParts.get(viewInAddress(search));

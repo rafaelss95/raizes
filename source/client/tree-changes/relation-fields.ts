@@ -1,3 +1,4 @@
+import type { Person } from '#source/client/family/family-types';
 import type { WrittenForm } from '#source/client/forms/written-form';
 import { textIn } from '#source/client/forms/written-form';
 import { Relation } from '#source/client/tree-changes/change-types';
@@ -14,4 +15,17 @@ export const relationsOf = {
 
 export function chosenRelation(form: WrittenForm): Relation | null {
   return relationOrNull(textIn(form, RELATION_FIELD));
+}
+
+export function hasOneParent({ father, mother }: Person): boolean {
+  return (father == null) !== (mother == null);
+}
+
+export function openRelations({ father, mother }: Person): ReadonlyArray<Relation> {
+  return [
+    [Relation.CHILD],
+    father == null ? [Relation.FATHER] : [],
+    mother == null ? [Relation.MOTHER] : [],
+    [Relation.SIBLING, Relation.SPOUSE, Relation.COMPANION],
+  ].flat();
 }

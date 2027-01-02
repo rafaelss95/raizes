@@ -1,12 +1,11 @@
 import type { Point } from '#source/client/motion/curves';
 import type { DrawnLeaf, SprayShape } from '#source/client/tree/leaf-spray';
+import type { ScenePart } from '#source/client/tree/scene-part';
 import { groupedBy } from '#source/client/family/grouped';
-import { laterContents } from '#source/client/tree/later-contents';
 import { drawnSpray } from '#source/client/tree/leaf-spray';
-import { areaAttribute } from '#source/client/tree/world-area';
+import { scenePart } from '#source/client/tree/scene-part';
 
 const TILE_IN_PIXELS = 200;
-const VEIN_WIDTH_IN_PIXELS = 0.58;
 const vein = { end: 13.5, start: 1 };
 const leafCurves = [
   [
@@ -21,17 +20,24 @@ const leafCurves = [
   ],
 ];
 
-export function mergedLeavesHtml(sprays: ReadonlyArray<SprayShape>, stemColor: string): string {
+export function leafTiles(
+  sprays: ReadonlyArray<SprayShape>,
+): ReadonlyArray<ScenePart<LeafTileLook>> {
   const tiles = groupedBy(
     sprays,
     ({ x, y }) => `${Math.floor(x / TILE_IN_PIXELS)} ${Math.floor(y / TILE_IN_PIXELS)}`,
   );
-  return [...tiles]
-    .map(([key, ofTile]) => {
-      const contents = laterContents(`leaves:${key}`, () => leavesHtml(ofTile, stemColor));
-      return `<g ${contents} ${areaAttribute(ofTile)}></g>`;
-    })
-    .join('');
+  return [...tiles].map(([key, ofTile]) => scenePart(`leaves ${key}`, ofTile, { sprays: ofTile }));
+}
+
+export function mergedLeaves(sprays: ReadonlyArray<SprayShape>): MergedLeaves {
+  const tile: LeafTile = { pathsByInk: new Map(), stems: [], veins: [] };
+  for (const spray of sprays) {
+    addSpray(tile, spray);
+  }
+  const { pathsByInk, stems, veins } = tile;
+  const leaves = [...pathsByInk].map(([ink, paths]) => ({ ink, path: paths.join('') }));
+  return { leaves, stems: stems.join(''), veins: veins.join('') };
 }
 
 function addSpray({ pathsByInk, stems, veins }: LeafTile, spray: SprayShape): void {
@@ -54,16 +60,10 @@ function placeOn({ direction, size, x, y }: DrawnLeaf): (point: Point) => string
     `${(x + point.x * across - point.y * down).toFixed(1)} ${(y + point.x * down + point.y * across).toFixed(1)}`;
 }
 
-function leavesHtml(sprays: ReadonlyArray<SprayShape>, stemColor: string): string {
-  const tile: LeafTile = { pathsByInk: new Map(), stems: [], veins: [] };
-  for (const spray of sprays) {
-    addSpray(tile, spray);
-  }
-  const { pathsByInk, stems, veins } = tile;
-  const leaves = [...pathsByInk].map(
-    ([ink, paths]) => `<path d="${paths.join('')}" fill="${ink}"/>`,
-  );
-  return `<path d="${stems.join('')}" fill="none" stroke="${stemColor}" stroke-width="1.1" stroke-linecap="round"/>${leaves.join('')}<path d="${veins.join('')}" fill="none" stroke="var(--paper)" stroke-width="${VEIN_WIDTH_IN_PIXELS}" opacity=".7"/>`;
-}
+type InkPath = { ink: string; path: string };
 
 type LeafTile = { pathsByInk: Map<string, string[]>; stems: string[]; veins: string[] };
+
+export type LeafTileLook = { sprays: ReadonlyArray<SprayShape> };
+
+type MergedLeaves = { leaves: ReadonlyArray<InkPath>; stems: string; veins: string };

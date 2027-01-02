@@ -20,7 +20,6 @@ import { startControls } from '#source/client/controls/start-controls';
 import { isTreeSearched } from '#source/client/controls/tree-matches';
 import { familyOrNull } from '#source/client/family/family-file';
 import { isGuest } from '#source/client/family/family-store';
-import { startFallingLeaves } from '#source/client/motion/falling-leaves';
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import {
@@ -190,7 +189,6 @@ export function startPage(answers: Partial<StartAnswers> = {}): void {
   loadFamily({ documents, linkedPersonId, loaded, updates });
   registerActions();
   const viewport = viewportElement();
-  startFallingLeaves(viewport);
   startCanopy();
   startFamilyView();
   startGenerationsView();

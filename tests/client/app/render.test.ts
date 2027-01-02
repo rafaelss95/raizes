@@ -3,19 +3,36 @@ import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import { highlightView, render } from '#source/client/app/render';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { markedPersonIds, openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
 
 test.each<DrawnView>([
-  { look: { inside: 'world', part: 'card' }, view: ViewId.CANOPY },
-  { look: { inside: 'world', part: 'card' }, view: ViewId.LINES },
-  { look: { inside: 'world', role: 'button' }, view: ViewId.FAN },
-  { look: { inside: 'reading-pane', part: 'portrait' }, view: ViewId.FAMILY },
-  { look: { data: { option: '20' }, inside: 'map-eras-list' }, view: ViewId.MAP },
-  { look: { data: { level: anyValue }, inside: 'reading-pane' }, view: ViewId.GENERATIONS },
-])('draws the view $view and writes it in the address', ({ look, view }) => {
+  { before: ViewId.FAN, look: { inside: 'world', part: 'card' }, view: ViewId.CANOPY },
+  { before: ViewId.FAN, look: { inside: 'world', part: 'card' }, view: ViewId.LINES },
+  {
+    before: ViewId.CANOPY,
+    look: { data: { quarters: anyValue }, inside: 'world' },
+    view: ViewId.FAN,
+  },
+  {
+    before: ViewId.CANOPY,
+    look: { inside: 'reading-pane', part: 'portrait' },
+    view: ViewId.FAMILY,
+  },
+  {
+    before: ViewId.CANOPY,
+    look: { data: { option: '20' }, inside: 'map-eras-list' },
+    view: ViewId.MAP,
+  },
+  {
+    before: ViewId.CANOPY,
+    look: { data: { level: anyValue }, inside: 'reading-pane' },
+    view: ViewId.GENERATIONS,
+  },
+])('draws the view $view and writes it in the address', ({ before, look, view }) => {
   const { history } = openWholePage();
-  controlOf('world').textContent = '';
+  viewState.view = before;
+  render(false);
   viewState.view = view;
   render(false);
   expect(controlsLike(look).length).toBeGreaterThan(0);
@@ -33,4 +50,4 @@ test.each([
   expect(history.address.search).toBe(`${search}&person=father`);
 });
 
-type DrawnView = { look: ElementLook; view: ViewId };
+type DrawnView = { before: ViewId; look: ElementLook; view: ViewId };

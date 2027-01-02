@@ -10,7 +10,7 @@ import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
-const partFiles = ['page-parts', 'panel-parts', 'tool-parts', 'view-parts'].map(
+const partFiles = ['header-parts', 'page-parts', 'panel-parts', 'tool-parts', 'view-parts'].map(
   (name) => `client/app/${name}`,
 );
 const PART_PATTERN = /import\('#source\/(?<file>[^']+)'\)(?<rest>.*?)windowName:/gsu;
@@ -93,9 +93,10 @@ function hastyParts(): ReadonlyArray<string> {
 }
 
 function pathOf(file: string): string {
-  const path = `source/${file}`;
+  const [name = ''] = file.split('?');
+  const path = `source/${name}`;
   const scriptPath = existsSync(`${path}.tsx`) ? `${path}.tsx` : `${path}.ts`;
-  return SCRIPT_END_PATTERN.test(file) ? path : scriptPath;
+  return SCRIPT_END_PATTERN.test(name) ? path : scriptPath;
 }
 
 function readersFrom(first: string, otherParts: ReadonlySet<string>): ReadonlyArray<string> {

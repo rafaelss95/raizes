@@ -25,7 +25,7 @@ const resized: ResizeWatch = { tell: noop };
 const drawings = new WeakMap<HTMLCanvasElement, CanvasCall[]>();
 export const reader = {
   get calls(): CanvasCall[] {
-    return drawings.get(reader.canvas) ?? [];
+    return recordedCalls(reader.canvas);
   },
   get canvas(): HTMLCanvasElement {
     return screen.getByTestId<HTMLCanvasElement>('document-canvas');
@@ -70,6 +70,10 @@ export async function pressKey(key: string): Promise<void> {
 
 export function pressPart(part: string): void {
   fireEvent.click(screen.getByTestId(part));
+}
+
+export function recordedCalls(canvas: HTMLCanvasElement): CanvasCall[] {
+  return drawings.get(canvas) ?? [];
 }
 
 export function resizeCanvas(width: number): void {

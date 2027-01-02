@@ -14,10 +14,6 @@
   width: fit-content;
 }
 
-.admin-item-label {
-  flex: 1;
-}
-
 .admin-lock {
   align-self: center;
   color: var(--text-soft);

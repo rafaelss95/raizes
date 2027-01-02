@@ -16,10 +16,14 @@ function ruleOf(file: string, ...names: ReadonlyArray<string>): string {
 }
 
 test('rests the window of accesses on the bottom of a phone, as wide as the screen', () => {
-  const rule = ruleOf('access/access-window.css', "access-window:not([role='alertdialog'])");
-  const [, onPhone = ''] = rule.split('@media (--phone)');
-  expect(onPhone).toContain('--access-width: 100%;');
-  expect(onPhone).toContain('top: auto;');
+  const file = 'design-system/settings.css';
+  const [, boxOnPhone = ''] = ruleOf(file, "settings-box:not([data-look='question'])").split(
+    '@media (--phone)',
+  );
+  expect(boxOnPhone).toContain('--settings-width: 100%;');
+  expect(ruleOf(file, "settings-window:not([data-look='question'])")).toContain(
+    '--settings-place: end;',
+  );
 });
 
 test('paints the levels of the progress with the colors of the cards', () => {

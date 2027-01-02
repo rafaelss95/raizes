@@ -4,6 +4,7 @@ import { NamedSources } from '#source/client/design-system/fact-parts';
 import { PaperList } from '#source/client/design-system/paper-list';
 import { DocumentCard } from '#source/client/features/common/document-card';
 import { PlainArea } from '#source/client/features/common/glossary-area';
+import { useLinkActions } from '#source/client/features/common/link-actions';
 import { SourceText } from '#source/client/features/common/source-text';
 import { FactOrigins } from '#source/client/features/person-sheet/fact-text';
 import { provenFacts } from '#source/client/panel/evidence';
@@ -12,6 +13,7 @@ import { originalBookText, sourceLinkText } from '#source/client/texts/documents
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 export function PaperGroup({ person }: PaperGroupProps): ReactNode {
+  const { openDocument } = useLinkActions();
   const { documents, links, sources } = papersOf(person);
   const facts = provenFacts(person);
   const count = documents.length + links.length + sources.length;
@@ -30,7 +32,7 @@ export function PaperGroup({ person }: PaperGroupProps): ReactNode {
           height={48}
           key={familyDocument.id}
           note={originalBookText(familyDocument.year)}
-          personId={person.id}
+          onPress={() => openDocument(familyDocument.id)}
         />
       ))}
       {links.map(({ address, title }) => (

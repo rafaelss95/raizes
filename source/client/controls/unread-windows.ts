@@ -1,11 +1,12 @@
-const unread: UnreadWindows = { names: [] };
+import { Store } from '#source/client/app/store';
+
+export const unreadWindows = new Store<ReadonlyArray<string>>([]);
 
 export function setUnreadWindows(names: ReadonlyArray<string>): void {
-  unread.names = names;
+  unreadWindows.change(names);
 }
 
 export function unreadCountFor(names: ReadonlyArray<string>): number {
-  return unread.names.filter((name) => names.includes(name)).length;
+  const wanted = new Set(names);
+  return unreadWindows.current().filter((name) => wanted.has(name)).length;
 }
-
-type UnreadWindows = { names: ReadonlyArray<string> };

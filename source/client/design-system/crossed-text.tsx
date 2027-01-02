@@ -4,6 +4,12 @@ export function CrossedText({ parts }: CrossedTextProps): ReactNode {
   return <PartsWithCrosses cross={<CrossIcon />} parts={parts} />;
 }
 
+export function SerifCrossedText({ cross, parts }: SerifCrossedTextProps): ReactNode {
+  return (
+    <PartsWithCrosses cross={<tspan fontFamily="Georgia, serif">{cross}</tspan>} parts={parts} />
+  );
+}
+
 function CrossIcon(): ReactNode {
   return (
     <svg
@@ -40,3 +46,7 @@ type CrossedTextProps = { parts: ReadonlyArray<string> };
 type PartsWithCrossesDetails = { cross: ReactNode };
 
 type PartsWithCrossesProps = CrossedTextProps & PartsWithCrossesDetails;
+
+type SerifCrossedTextDetails = { cross: string };
+
+type SerifCrossedTextProps = CrossedTextProps & SerifCrossedTextDetails;

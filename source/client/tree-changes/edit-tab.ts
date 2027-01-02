@@ -3,5 +3,3 @@ export enum EditTab {
   HISTORY = 'history',
   RELATIVE = 'relative',
 }
-
-export const editTabs = [EditTab.DATA, EditTab.RELATIVE, EditTab.HISTORY];

@@ -14,12 +14,7 @@ const pageIds = [
   { id: 'journey', parentId: '' },
   { id: 'opening', parentId: '' },
   { id: 'person-panel', parentId: '' },
-  { id: 'journey-close', parentId: 'journey' },
-  { id: 'journey-places', parentId: 'journey' },
-  { id: 'journey-sentence', parentId: 'journey' },
   { id: 'journey-skip', parentId: 'journey' },
-  { id: 'journey-text', parentId: 'journey' },
-  { id: 'journey-title', parentId: 'journey' },
 ] as const;
 const START_TIME = '2026-03-04T12:00:00';
 const root = new FakeElement('html');
@@ -44,10 +39,6 @@ export function pageElement(id: string): FakeElement {
   return element;
 }
 
-export function firePage(type: string): void {
-  root.fire(type);
-}
-
 export function pageElementLike(look: ElementLook): FakeElement {
   const [element] = pageElementsLike(look);
   if (element == null) {
@@ -58,10 +49,6 @@ export function pageElementLike(look: ElementLook): FakeElement {
 
 function pageElementsLike(look: ElementLook): ReadonlyArray<FakeElement> {
   return elementsLike(look, root);
-}
-
-export function pressKey(key: string): void {
-  root.fire('keydown', { key });
 }
 
 export function showFakePage({ isMotionReduced = false, width = 1000 }: FakePageLook = {}): void {
