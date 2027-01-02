@@ -10,6 +10,11 @@ import { useWindowFrame } from '#source/client/design-system/window-frame';
 import { largeScreenMove, smallScreenMove } from '#source/client/design-system/window-motion';
 import '#source/client/design-system/window.css';
 
+export enum WindowFocus {
+  FREE = 'free',
+  HELD = 'held',
+}
+
 export enum WindowLook {
   SEARCH = 'search',
   USUAL = 'usual',
@@ -22,6 +27,10 @@ const drop = {
   start: { opacity: 0, transform: 'translateY(-1.5rem) scale(0.92)' },
 } as const;
 const fade = { duration: 0.24, ease: gentleEasing } as const;
+const focusModes = {
+  [WindowFocus.FREE]: false,
+  [WindowFocus.HELD]: 'trap-focus',
+} as const satisfies Record<WindowFocus, boolean | 'trap-focus'>;
 const lookClasses = {
   [WindowLook.SEARCH]: 'list-window search-modal suggestion-modal',
   [WindowLook.USUAL]: 'family-window list-window suggestion-modal',
@@ -34,7 +43,7 @@ export function WindowShell(props: WindowShellProps): ReactNode {
   return (
     <Dialog.Root
       disablePointerDismissal
-      modal={false}
+      modal={focusModes[props.focus ?? WindowFocus.FREE]}
       onOpenChange={(_isOpen, change) => {
         const isAnswered = change.reason === ESCAPE_REASON && change.event.defaultPrevented;
         change.allowPropagation();
@@ -126,7 +135,7 @@ function returnedFocus(popup: HTMLElement | null, opener: Element | null): HTMLE
 
 type WindowBoxProps = { children: ReactNode; isStill: boolean; look: WindowLook };
 
-type WindowFocus = {
+type WindowPlaces = {
   initialFocus: RefObject<HTMLElement | null>;
   popup: RefObject<HTMLDivElement | null>;
 };
@@ -135,6 +144,7 @@ type WindowPopupProps = { shell: WindowShellProps };
 
 type WindowShellLook = {
   children: ReactNode;
+  focus?: WindowFocus | undefined;
   height?: string | undefined;
   label?: string | undefined;
   layer?: string | undefined;
@@ -142,4 +152,4 @@ type WindowShellLook = {
   width?: string | undefined;
 };
 
-type WindowShellProps = WindowFocus & WindowShellLook;
+type WindowShellProps = WindowPlaces & WindowShellLook;

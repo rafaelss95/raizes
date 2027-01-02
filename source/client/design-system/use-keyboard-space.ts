@@ -12,7 +12,7 @@ export function useKeyboardSpace(popup: RefObject<HTMLElement | null>): void {
   const isSmallScreen = useSmallScreen();
   useEffect(() => {
     const { current: element } = popup;
-    const screen = visualViewport;
+    const screen = document.defaultView?.visualViewport;
     if (element == null || screen == null || !isSmallScreen) {
       return noop;
     }

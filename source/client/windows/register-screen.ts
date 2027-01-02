@@ -8,9 +8,21 @@ import {
   registerWindow,
 } from '#source/client/app/open-windows';
 import { startWindowLayer } from '#source/client/windows/window-layer';
-import { instantWindows, mayCloseWindow, screens } from '#source/client/windows/window-screens';
+import {
+  instantWindows,
+  mayCloseWindow,
+  sceneNames,
+  screens,
+} from '#source/client/windows/window-screens';
 
-export function registerScreen({ canOpen, name, prepare, screen }: RegisteredScreen): void {
+export function registerScene({ close, name, open, screen }: RegisteredScene): void {
+  sceneNames.add(name);
+  screens.change(new Map(screens.current()).set(name, screen));
+  registerWindow(name, { close, open });
+  startWindowLayer();
+}
+
+export function registerScreen({ canOpen, name, screen, shownValue }: RegisteredScreen): void {
   screens.change(new Map(screens.current()).set(name, screen));
   registerWindow(name, {
     close: () => {
@@ -21,7 +33,7 @@ export function registerScreen({ canOpen, name, prepare, screen }: RegisteredScr
     },
     open: (value) => {
       if (canOpen?.(value) !== false) {
-        openedWindow(name, prepare?.(value) ?? value);
+        openedWindow(name, shownValue?.(value) ?? value);
       }
     },
   });
@@ -33,9 +45,16 @@ export function takePlaceOf(name: WindowName, other: WindowName): void {
   instantWindows.change(new Set([name, other]));
 }
 
+type RegisteredScene = {
+  close: () => void;
+  name: WindowName;
+  open: (value: string) => void;
+  screen: WindowScreen;
+};
+
 type RegisteredScreen = {
   canOpen?: (value: string) => boolean;
   name: WindowName;
-  prepare?: (value: string) => string;
   screen: WindowScreen;
+  shownValue?: (value: string) => string;
 };
