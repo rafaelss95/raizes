@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
-import { provenPath } from '#source/client/family/proven-path';
+import { pathsFrom, provenPath } from '#source/client/family/proven-path';
 import { familyWith } from '#tests/support/linked-family';
 import { familyOfCousins, familyWithUnevenLines } from '#tests/support/shared-ancestors';
 
@@ -70,6 +70,9 @@ test('joins cousins at the ancestor they share', () => {
     { childId: 'third-brother', parentId: 'elder' },
   ]);
 });
+
+test('climbs from each person once, however many relatives ask', () =>
+  expect(pathsFrom('child')).toBe(pathsFrom('child')));
 
 test('climbs a very long line without copying the path at each step', () => {
   const model = personOf('companion');

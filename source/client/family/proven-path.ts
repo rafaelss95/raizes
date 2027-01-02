@@ -16,11 +16,10 @@ const stepsAbove = rememberedByPerson((childId): ReadonlyArray<ClimbStep> => {
     return { knownCount, link: { childId, parentId }, weakCount: Number(level != null), weakness };
   });
 });
-
-export function pathsFrom(fromId: string): PathFinder {
+export const pathsFrom = rememberedByPerson((fromId): PathFinder => {
   const fromClimbs = bestClimbs(fromId);
   return (toId) => pathBetween(fromClimbs, toId);
-}
+});
 
 export function provenPath(fromId: string, toId: string): ReadonlyArray<PathLink> | null {
   return pathsFrom(fromId)(toId);
