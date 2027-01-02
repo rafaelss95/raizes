@@ -30,7 +30,12 @@ import {
   showDocumentLevel,
   startDocumentLevel,
 } from '#source/client/scenes/documents/document-level';
-import { documentElements, writeDocument } from '#source/client/scenes/documents/document-page';
+import {
+  documentElements,
+  followText,
+  showSheetPlace,
+  writeDocument,
+} from '#source/client/scenes/documents/document-page';
 import { DocumentReader } from '#source/client/scenes/documents/document-reader';
 import { goOnReading } from '#source/client/scenes/documents/go-on-reading';
 import {
@@ -62,7 +67,12 @@ import { documentTexts, lockedAsText, lockedTexts } from '#source/client/texts/d
 export function startDocuments(): void {
   startPictureDecoder();
   const elements = documentElements();
-  const reader = new DocumentReader(elements);
+  const reader = new DocumentReader(elements.canvas, (progress) => {
+    followText(elements, progress);
+    if (reader.familyDocument != null) {
+      showSheetPlace(elements, reader.familyDocument, progress.sheetIndex);
+    }
+  });
   const tools = new TextTools(elements.text, reader);
   const windowElement: DocumentWindow = {
     elements,

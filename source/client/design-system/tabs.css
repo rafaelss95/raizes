@@ -1,4 +1,14 @@
+.detailed-tab {
+  display: grid;
+  justify-items: center;
+}
+
 .suggestion-tabs.tab-group {
   border: 0;
   min-width: 0;
+}
+
+.tab-detail {
+  font-size: var(--font-size-12);
+  font-weight: 400;
 }

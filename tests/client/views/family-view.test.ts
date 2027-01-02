@@ -45,7 +45,7 @@ test('moves between the siblings with the arrows, the oldest first', () => {
 });
 
 test('leaves the arrows to a text field and to an open panel', () => {
-  controlOf('search').fire('keydown', { key: 'ArrowRight' });
+  controlOf('start-search').fire('keydown', { key: 'ArrowRight' });
   expect(viewState.focusedId).toBe('child');
   selectPerson('child');
   pressPageKey('ArrowRight');

@@ -10,6 +10,7 @@ export function goOnReading(
     case ReadingStage.FINISHED:
       clearMarkedTexts(elements.text);
       reader.readAgain();
+      elements.text.scrollTo({ top: 0 });
       break;
     case ReadingStage.LOADING:
       if (reader.familyDocument != null) {

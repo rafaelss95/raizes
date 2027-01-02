@@ -9,6 +9,10 @@ import { focusWindow, returnFocus } from '#source/client/windows/window-focus';
 const IN_PLACE_CLASS = 'in-place';
 const arriving = new WeakSet<HTMLElement>();
 
+export function arriveInPlace({ element }: Sheet): void {
+  arriving.add(elementOf(element, HTMLElement));
+}
+
 export function closeSheet({ element, name }: Sheet): void {
   const windowElement = elementOf(element, HTMLElement);
   if (isHidden(windowElement)) {
@@ -24,6 +28,11 @@ export function closeSheet({ element, name }: Sheet): void {
 
 export function isSheetOpen({ element }: Sheet): boolean {
   return !isHidden(elementOf(element, HTMLElement));
+}
+
+export function leaveInPlace(sheet: Sheet): void {
+  closeSheet(sheet);
+  elementOf(sheet.element, HTMLElement).classList.add(IN_PLACE_CLASS);
 }
 
 export function listenToSheet(
@@ -61,15 +70,6 @@ export function startSheet(sheet: Sheet, open: (value: string) => void): void {
   const close = (): void => closeSheet(sheet);
   registerWindow(sheet.name, { close, open });
   startDismissal(elementOf(sheet.element, HTMLElement), close);
-}
-
-export function takePlaceOf(sheet: Sheet, other: Sheet): void {
-  if (!isSheetOpen(other)) {
-    return;
-  }
-  closeSheet(other);
-  elementOf(other.element, HTMLElement).classList.add(IN_PLACE_CLASS);
-  arriving.add(elementOf(sheet.element, HTMLElement));
 }
 
 export type Sheet = { element: string; name: WindowName };

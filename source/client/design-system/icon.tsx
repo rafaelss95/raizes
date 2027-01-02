@@ -8,6 +8,8 @@ const PENCIL_WEIGHT = 1.8;
 const CLIP_SIZE_IN_PIXELS = 15;
 const BACK_SIZE_IN_PIXELS = 20;
 const LOCK_SIZE_IN_PIXELS = 13;
+const PEOPLE_SIZE_IN_PIXELS = 22;
+const SEARCH_SIZE_IN_PIXELS = 19;
 
 export function BackIcon(props: IconProps): ReactNode {
   return (
@@ -85,6 +87,16 @@ export function LockIcon(props: IconProps): ReactNode {
   );
 }
 
+export function PeopleIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={iconPaths.people}
+      size={props.size ?? PEOPLE_SIZE_IN_PIXELS}
+      weight={props.weight ?? PENCIL_WEIGHT}
+    />
+  );
+}
+
 export function PencilIcon(props: IconProps): ReactNode {
   return (
     <IconPath path={iconPaths.pencil} size={props.size} weight={props.weight ?? PENCIL_WEIGHT} />
@@ -102,6 +114,16 @@ export function UnreadIcon(props: IconProps): ReactNode {
       path={screenIconPaths.unreadRing}
       size={props.size}
       weight={props.weight}
+    />
+  );
+}
+
+export function SearchIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={iconPaths.search}
+      size={props.size ?? SEARCH_SIZE_IN_PIXELS}
+      weight={props.weight ?? PENCIL_WEIGHT}
     />
   );
 }

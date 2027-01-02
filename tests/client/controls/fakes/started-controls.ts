@@ -15,7 +15,6 @@ import { anyTrait } from '#source/client/family/person-traits';
 import { startHypothesisForm } from '#source/client/forms/hypothesis-form';
 import { startSuggestionForm } from '#source/client/forms/suggestion-form';
 import { startQuestions } from '#source/client/questions/questions-window';
-import { startSearchDocuments } from '#source/client/search/search-documents';
 import { startStartPicker } from '#source/client/windows/start-picker';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -73,7 +72,6 @@ export function startSampleControls({
   startStartPicker();
   startSuggestionForm();
   startQuestions();
-  startSearchDocuments();
   startTraitFields();
   return actions;
 }

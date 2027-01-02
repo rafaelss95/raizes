@@ -1,22 +1,23 @@
 import { expect, test } from 'vitest';
-import { pageAction } from '#source/client/app/page-actions';
 import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import { controlOf, fireOnWindow, pageRoot } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
 test('holds the page while a windowElement is open and gives its position back', () => {
   startSampleControls();
-  pageAction('openArchive')();
+  controlOf('stories-modal').hidden = false;
+  controlOf('stories-modal').fire('mutation');
   expect(isScrollLocked()).toBe(true);
   expect(pageRoot().classList.contains('scroll-locked')).toBe(true);
   expect(document.body.style).toMatchObject({ position: 'fixed', top: '-40px' });
-  controlOf('archive-close').click();
+  controlOf('stories-modal').hidden = true;
+  controlOf('stories-modal').fire('mutation');
   expect(isScrollLocked()).toBe(false);
   expect(document.body.style.position).toBeUndefined();
   expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: 'instant', left: 0, top: 40 });
 });
 
-test.each(['dates-modal', 'origins-modal', 'people-modal', 'photo-modal', 'progress-modal'])(
+test.each(['dates-modal', 'origins-modal', 'photo-modal', 'progress-modal'])(
   'holds the page behind "%s"',
   (name) => {
     startSampleControls();
