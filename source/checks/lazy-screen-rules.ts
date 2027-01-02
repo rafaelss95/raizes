@@ -5,7 +5,11 @@ import { parsedScript } from '#source/checks/syntax-tree';
 const IMPORT_PREFIX = '#';
 const START_FILE = 'source/client/main.ts';
 const extensions = ['.ts', '.tsx'] as const;
-const laterNames = ['@base-ui/', '#source/client/windows/register-screen'] as const;
+const laterNames = [
+  '@base-ui/',
+  '#source/client/texts/page-texts',
+  '#source/client/windows/register-screen',
+] as const;
 
 export function lazyScreenProblems(files: ReadonlyArray<ScriptFile>): ReadonlyArray<string> {
   const fileByPath = new Map(files.map((file) => [file.path, file]));

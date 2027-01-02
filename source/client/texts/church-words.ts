@@ -105,7 +105,7 @@ export const churchWords = [
   {
     forms: ['encomendada', 'encomendei', 'encommendado', 'encommendada', 'encomendação'],
     meaning:
-      'De quem morreu: recebeu as orações do padre pela sua alma, antes do enterro. De um padre: cuidava da paróquia por um tempo, sem ser o titular.',
+      'De quem faleceu: recebeu as orações do padre pela sua alma, antes do enterro. De um padre: cuidava da paróquia por um tempo, sem ser o titular.',
     word: 'Encomendado',
   },
   {
@@ -162,7 +162,7 @@ export const churchWords = [
       'párvula',
       'párvulos',
     ],
-    meaning: 'Criança pequena. Em registros de óbito, avisa que quem morreu era ainda criança.',
+    meaning: 'Criança pequena. Em registros de óbito, avisa que quem faleceu era ainda criança.',
     word: 'Inocente ou párvulo',
   },
   {

@@ -2,6 +2,7 @@ import type { Family, Person } from '#source/client/family/family-types';
 import { discoveryProblems } from '#source/checks/discovery-rules';
 import { documentRecordProblems } from '#source/checks/document-record-rules';
 import { inquiryProblems } from '#source/checks/inquiry-rules';
+import { personNotes } from '#source/checks/person-notes';
 import { searchProblems } from '#source/checks/search-rules';
 import { sourceProblems } from '#source/checks/source-rules';
 import { loosePeople } from '#source/client/family/family-reach';
@@ -118,14 +119,7 @@ function labeledTexts({
     discovery: discoveries.map(({ account = '', text, warning = '' }) => [account, text, warning]),
     document: documents.map(({ modernText }) => [modernText]),
     hypothesis: hypotheses.map(({ bodyHtml }) => [plainHtml(bodyHtml)]),
-    person: people.map(({ notes, places = [], relationships, searchHint = '' }) =>
-      [
-        notes,
-        places.map(({ reason = '' }) => reason),
-        relationships.map(({ note = '' }) => note),
-        searchHint,
-      ].flat(),
-    ),
+    person: people.map((person) => personNotes(person)),
   };
   return Object.entries(texts).flatMap(([subject, all]) =>
     all.flatMap((written, index) =>

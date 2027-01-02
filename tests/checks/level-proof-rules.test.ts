@@ -3,6 +3,7 @@ import type { StoredDocument, StoredPerson } from '#source/family-file/stored-fa
 import { levelProofProblems } from '#source/checks/level-proof-rules';
 import { DocumentRole } from '#source/client/family/document-record';
 import { Evidence, Proof } from '#source/client/family/family-types';
+import { laterKinds } from '#source/client/texts/archive-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { computedFamily } from '#source/family-file/computed-family';
 import { MatchClue } from '#source/family-file/stored-family';
@@ -73,7 +74,9 @@ test('reads the parent in the record of a document', () => {
     problemsWith(confirmed, [paperWith(DocumentRole.DECEASED, DocumentRole.CHILD)]),
   ).toStrictEqual([]);
   expect(problemsWith(confirmed, [{ ...baptism, isClue: true }])).toHaveLength(1);
-  expect(problemsWith(confirmed, [{ ...baptism, kind: 'Livro de genealogia' }])).toHaveLength(1);
+  expect(
+    [...laterKinds].flatMap((kind) => problemsWith(confirmed, [{ ...baptism, kind }])),
+  ).toHaveLength(laterKinds.size);
 });
 
 test('takes two papers that together cite the person and the parent', () => {

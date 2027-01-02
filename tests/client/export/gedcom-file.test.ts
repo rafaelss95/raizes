@@ -154,6 +154,17 @@ test('writes the sources and the links of a person', () => {
   expect(recordOf(records, 'TITL Record')).toContain('1 PUBL https://example.test/record');
 });
 
+test('cites a record of an index for who is in it', () => {
+  const record = { address: 'https://example.test/index', id: 'index', kind: 'Batismo' };
+  const indexRecords = [
+    { ...record, location: '', ownerIds: ['aunt'], people: [], title: 'Index page', year: '1950' },
+  ];
+  const records = recordsWith({}, { indexRecords });
+  const pointer = firstMatch(/@S\d+@/u, recordOf(records, 'TITL Index page'));
+  expect(recordOf(records, 'NAME Eva')).toContain(`1 SOUR ${pointer}`);
+  expect(recordOf(records, 'NAME Gil')).not.toContain(`1 SOUR ${pointer}`);
+});
+
 test('writes each couple once, with the children and the marriage', () => {
   const marriage = '05/06/1950, Porto';
   const told = { marriage, marriageProof: Proof.CERTIFICATE };

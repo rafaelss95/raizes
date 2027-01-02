@@ -20,7 +20,8 @@ export function lanesOf(links: ReadonlyArray<LaneLink>): ReadonlyMap<string, Fam
   for (const { key } of groups) {
     laneFor(key, above, lanes, new Set());
   }
-  const last = Math.max(1, greatest([...lanes.values()]));
+  const highest = greatest([...lanes.values()]);
+  const last = Math.max(1, highest);
   const crowded = new Set<string>();
   for (const keys of above.values()) {
     for (const key of keys) {
@@ -32,7 +33,7 @@ export function lanesOf(links: ReadonlyArray<LaneLink>): ReadonlyMap<string, Fam
       key,
       {
         isFree: above.get(key)?.size === 0 && !crowded.has(key),
-        share: greatest([...lanes.values()]) === 0 ? 0.5 : (lanes.get(key) ?? 0) / last,
+        share: highest === 0 ? 0.5 : (lanes.get(key) ?? 0) / last,
       },
     ]),
   );

@@ -4,6 +4,7 @@ import type { StoredPerson } from '#source/family-file/stored-family';
 import { DocumentRole } from '#source/client/family/document-record';
 import { Evidence, FamilySide } from '#source/client/family/family-types';
 import { isWeakLevel, LinkLevel, writtenParentLevel } from '#source/client/family/link-level';
+import { laterKinds } from '#source/client/texts/archive-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { MatchClue, storedFamilyOrNull } from '#source/family-file/stored-family';
 
@@ -12,12 +13,6 @@ const CLUES_WITH_KINSHIP = 2;
 const CLUES_WITHOUT_KINSHIP = 3;
 const PERSON_MARK = '{person:';
 const kinshipClues = new Set([MatchClue.SIBLING, MatchClue.SPOUSE, MatchClue.TESTIMONY]);
-const laterKinds = new Set([
-  'Estudo',
-  'Livro de família',
-  'Livro de genealogia',
-  'Índice de processo',
-]);
 const parentRoles = {
   [FamilySide.FATHER]: DocumentRole.FATHER,
   [FamilySide.MOTHER]: DocumentRole.MOTHER,
@@ -125,10 +120,14 @@ function problemsOf(
   stored: StoredPerson,
   documents: WrittenLink['documents'],
 ): ReadonlyArray<string> {
+  const sourcesOf = new Map(
+    (stored.parentSources ?? []).map(({ id, sources }) => [id, sources] as const),
+  );
   const links = Object.values(FamilySide).flatMap((key): ReadonlyArray<WrittenLink> => {
     const parentId = person[key];
-    const { sources = [] } = stored.parentSources?.find(({ id }) => id === parentId) ?? {};
-    return parentId == null ? [] : [{ documents, key, parentId, person, sources, stored }];
+    return parentId == null
+      ? []
+      : [{ documents, key, parentId, person, sources: sourcesOf.get(parentId) ?? [], stored }];
   });
   const isWeak = links.some(({ parentId }) => isWeakLevel(writtenParentLevel(person, parentId)));
   const isOpen = person.notes.some(

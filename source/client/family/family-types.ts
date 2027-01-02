@@ -324,7 +324,7 @@ export type Person = {
 
 export type PersonDetail = { fact?: LifeFact; label: string; text: string };
 
-export type PersonLink = { address: string; isInDocuments?: boolean; title: string };
+export type PersonLink = { address: string; title: string };
 
 export type PersonPlace = {
   fact?: LifeFact;

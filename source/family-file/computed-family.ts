@@ -19,6 +19,7 @@ import { familyFileTexts, fromText, inText } from '#source/client/texts/family-f
 import { citationsByPerson } from '#source/family-file/citations';
 import { ancestorIds, childrenByParent, generationsFrom } from '#source/family-file/family-links';
 import { levelUpdates } from '#source/family-file/level-updates';
+import { withOwnedSources } from '#source/family-file/owned-sources';
 import { recordedDiscoveries } from '#source/family-file/recorded-discoveries';
 import { withRecordedFacts } from '#source/family-file/recorded-facts';
 import { citedPeople } from '#source/family-file/recorded-people';
@@ -180,10 +181,19 @@ function peopleBySide({
 
 function recordedPeople({ documents, people, places }: StoredFamily): ReadonlyArray<StoredPerson> {
   const citations = citationsByPerson(documents);
-  return people.map((person) =>
-    withWrittenPlaces(
-      withRecordedFacts(person, { citations: citations.get(person.id) ?? [], places }),
+  const owned = new Map<string, StoredDocument[]>();
+  for (const document of documents) {
+    for (const ownerId of document.ownerIds) {
+      const known = owned.get(ownerId) ?? [];
+      known.push(document);
+      owned.set(ownerId, known);
+    }
+  }
+  return people.map((person) => {
+    const recorded = withRecordedFacts(person, {
+      citations: citations.get(person.id) ?? [],
       places,
-    ),
-  );
+    });
+    return withWrittenPlaces(withOwnedSources(recorded, owned.get(person.id) ?? []), places);
+  });
 }

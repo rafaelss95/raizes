@@ -73,7 +73,7 @@ export const justiceWords = [
   },
   {
     forms: ['inventariantes', 'inventr.te', 'inventariante'],
-    meaning: 'Quem apresenta ao juiz a lista dos bens de quem morreu e cuida deles até a divisão.',
+    meaning: 'Quem apresenta ao juiz a lista dos bens de quem faleceu e cuida deles até a divisão.',
     word: 'Inventariante',
   },
   {
@@ -113,7 +113,7 @@ export const justiceWords = [
   },
   {
     forms: ['legítima paterna', 'legítima materna', 'legítimas paternas', 'legítimas'],
-    meaning: 'A parte da herança que a lei garante aos filhos ou aos pais de quem morreu.',
+    meaning: 'A parte da herança que a lei garante aos filhos ou aos pais de quem faleceu.',
     word: 'Legítima',
   },
   {
@@ -123,7 +123,7 @@ export const justiceWords = [
   },
   {
     forms: ['monte mayor', 'monte partível'],
-    meaning: 'O total dos bens de quem morreu, antes de pagar as dívidas e dividir a herança.',
+    meaning: 'O total dos bens de quem faleceu, antes de pagar as dívidas e dividir a herança.',
     word: 'Monte maior',
   },
   {
@@ -156,7 +156,7 @@ export const justiceWords = [
   },
   {
     forms: ['testamenteira', 'testamenteiros', 'testamenteiras', 'testam.ro', 'testamentr.o'],
-    meaning: 'Pessoa escolhida por quem morreu para cumprir o que está no testamento.',
+    meaning: 'Pessoa escolhida por quem faleceu para cumprir o que está no testamento.',
     word: 'Testamenteiro',
   },
   {
