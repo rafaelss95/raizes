@@ -26,7 +26,7 @@ const allowedPackages = {
     'd3-geo',
     'fflate',
     'motion',
-    'pdf-lib',
+    '@cantoo/pdf-lib',
     'react',
     'react-dom',
     'react-router',

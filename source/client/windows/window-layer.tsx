@@ -17,6 +17,7 @@ import {
   sceneNames,
   screens,
 } from '#source/client/windows/window-screens';
+import { stackWindows } from '#source/client/windows/window-stack';
 
 export function startWindowLayer(): void {
   showIn(elementOf('windows', HTMLElement), <WindowLayer />);
@@ -25,22 +26,23 @@ export function startWindowLayer(): void {
 function WindowLayer(): ReactNode {
   const openWindows = useOpenWindows();
   const registered = useStore(screens);
-  const shown = [...openWindows].flatMap(([name, value]) => {
+  const shown = [...openWindows].flatMap(([name, value], order) => {
     const screen = registered.get(name);
-    return screen == null ? [] : [{ name, screen, value }];
+    return screen == null ? [] : [{ name, order, screen, value }];
   });
   const coverCount = shown.filter(({ name }) => !sceneNames.has(name)).length;
   useLayoutEffect(() => coverPage(coverCount), [coverCount]);
+  useLayoutEffect(() => stackWindows(openWindows), [openWindows]);
   return (
     <MotionScope>
-      {shown.map(({ name, screen, value }) => (
-        <ScreenFrame key={name} name={name} screen={screen} value={value} />
+      {shown.map(({ name, order, screen, value }) => (
+        <ScreenFrame key={name} name={name} order={order} screen={screen} value={value} />
       ))}
     </MotionScope>
   );
 }
 
-function ScreenFrame({ name, screen: Screen, value }: ScreenFrameProps): ReactNode {
+function ScreenFrame({ name, order, screen: Screen, value }: ScreenFrameProps): ReactNode {
   const isInstant = useStoreValue(instantWindows, (names) => names.has(name));
   const frame = useMemo(
     () => ({
@@ -48,9 +50,10 @@ function ScreenFrame({ name, screen: Screen, value }: ScreenFrameProps): ReactNo
       isInstant,
       name,
       onClose: (): void => closeWindow(name),
+      order,
       value,
     }),
-    [isInstant, name, value],
+    [isInstant, name, order, value],
   );
   return (
     <WindowFrameProvider value={frame}>
@@ -59,4 +62,4 @@ function ScreenFrame({ name, screen: Screen, value }: ScreenFrameProps): ReactNo
   );
 }
 
-type ScreenFrameProps = { name: WindowName; screen: WindowScreen; value: string };
+type ScreenFrameProps = { name: WindowName; order: number; screen: WindowScreen; value: string };
