@@ -1,14 +1,16 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { PageActions } from '#source/client/app/page-actions';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
-import { closeWindow, WindowName } from '#source/client/app/open-windows';
+import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { startAppearance } from '#source/client/controls/appearance-window';
 import { ThemeChoice } from '#source/client/controls/theme';
 import { TextSize } from '#source/client/page/text-size';
 import { pageCopy } from '#source/client/texts/page-texts';
+import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
+import { closeWays, focusedElement } from '#tests/client/windows/close-ways';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 
 const render = vi.fn<PageActions['render']>();
@@ -40,6 +42,17 @@ test('starts with the theme of the device and the normal size, and stores nothin
   expect(chosen(pageCopy.textSize)).toStrictEqual([pageCopy.textSizeNormal]);
   expect(storedText(StorageKey.THEME)).toBeNull();
   expect(storedText(StorageKey.TEXT_SIZE)).toBeNull();
+});
+
+test('takes the focus and leaves the page its scroll, so that nothing moves to the side', async () => {
+  const appearance = screen.getByRole('dialog', { name: pageCopy.appearance });
+  await waitFor(() => expect(appearance).toContainElement(focusedElement()));
+  expect(isScrollLocked()).toBe(false);
+});
+
+test.each(closeWays)('closes with $way', async ({ close }) => {
+  await settled(close);
+  expect(openWindows().has(WindowName.APPEARANCE)).toBe(false);
 });
 
 test('changes the theme and remembers it', async () => {
