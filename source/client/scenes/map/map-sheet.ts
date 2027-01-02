@@ -7,6 +7,7 @@ import { personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { kinshipLabel } from '#source/client/family/kinship';
 import { lifeEvents } from '#source/client/family/life-events';
+import { iconHtml } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { placeOf } from '#source/client/scenes/journey/map-geometry';
 import { placeName, placeRegion } from '#source/client/scenes/map/map-groups';
@@ -21,8 +22,7 @@ import {
 import { mapCopy } from '#source/client/texts/map-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
-const ARROW_ICON =
-  '<svg aria-hidden="true" class="map-row-arrow" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24" width="16"><path d="M9 5l7 7-7 7"/></svg>';
+const ARROW_ICON = iconHtml('forward', { className: 'map-row-arrow', size: 16, width: 1.7 });
 const FAMILY_TAG = ` <span class="map-tag map-tag-family">${mapCopy.familyTold}</span>`;
 const NAME_SEPARATOR = ' · ';
 const PROBABLE_PLACE_TAG = ` <span class="map-tag">${mapCopy.probablePlace}</span>`;

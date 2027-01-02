@@ -422,8 +422,9 @@ The views that draw the tree with cards or lines share these parts. None of them
 - A small map of the tree shows which part is on the screen, and a press on it goes there. On a phone it appears while the tree moves and leaves shortly after. It never appears while the whole tree fits on the screen.
 - A change of the filters keeps the limbs and the place of the screen as they were, also when it is undone. Only a search, such as a surname, opens the limbs on the way to who it finds, and a wider reach opens what was closed.
 - One button opens every limb, and closes them once they are all open. Closing stops at the generations that are always open. The button that frames the tree changes only the zoom. On a narrow phone the zoom buttons leave, because two fingers do the same.
-- A couple stands side by side with a sign, and siblings stand apart, joined by the line above them. In the canopy the cards also touch. `itemGaps` in `canopy-measures.ts` keeps siblings further apart than a couple.
-- `source/client/family/union-kind.ts` picks the sign. Joined rings mean married, also after a death. Rings apart mean separated. A plain dash means that the file has no marriage, as for companions and for parents without a relationship. The legend explains each one. Two parents without a relationship get no sign, no frame, and some distance when one of them has a spouse on the tree, so only the married two look like a couple.
+- A couple stands side by side with a sign, and siblings stand apart, joined by the line above them. In the canopy a short line joins their cards, so no couple touches. `couple-gap.ts` tells the distance, and `itemGaps` in `canopy-measures.ts` keeps siblings further apart than a couple.
+- `source/client/family/union-kind.ts` picks the sign. Joined rings mean a marriage, also after a death. A separated couple has the same rings with a word below, and the cards leave room for it. A plain dash means that the file has no marriage, as for companions and for parents without a relationship. The word explains itself, and the legend explains the others.
+- Two parents without a relationship get no sign, no frame, and some distance when one of them has a spouse on the tree, so only the married two look like a couple.
 - A tap on a link, in the canopy or in the lines, opens `?kinship=` with its two people. `touched-link.ts` looks a few pixels around the finger, and a card or a button always wins. The window tells the relation, the way between them with the probable links dashed, and what proves it, from `pair-proof.ts`: how a parent is known, the marriage, and the documents that cite both or that both have as a source.
 - In that window, a couple of relatives gets a purple note from `kin-note.ts`, with of whom both descend, for any degree, and with the sentence on the license of the Church when a record of both tells of one.
 - The parents of someone are always drawn as a couple, also without a relationship in the file. The sign always stays between the two, at the height of the circles, side by side or apart. Only when someone stands between them does it go below each card. It never goes next to the child.
@@ -559,7 +560,7 @@ The sheet also lists what is still to confirm about a person, one in each row, w
 
 The sheet opens with one line, `Parentesco`: the kinship with the visitor, the level of the whole way, and the probable links on it, two in sight and the others behind `Ver mais`. That way follows the fewest links without proof, and then the firmest ones. A line of its own and a small label mark every link without proof.
 
-The edge of a card follows the weakest link on the way to that person: solid green when it is confirmed, dashed green when it is very probable, and dotted gray, on a faded card, when it is probable. In the lines, the circle keeps the color of the side of the family, except for a probable person. The legend explains both. The sign of a couple is gray, so the tree has only two colors for the level.
+The edge of a card follows the weakest link on the way to that person: solid green when it is confirmed, dashed green when it is very probable, and dotted gray, on a faded card, when it is probable. In the lines, the circle keeps the color of the side of the family, except for a probable person. The legend explains both. The line and the rings of a couple take these colors from `union-level.ts`, and stay gray without a marriage in the file.
 
 A guest does not see the level of a link whose child is alive.
 
@@ -816,7 +817,7 @@ On the screen the kinship speaks to who is seeing it, by `source/client/family/k
 
 ### Tree to print
 
-`?export=print` draws the tree of who the page starts from in the model that the person chooses: the nearest ancestors, every ancestor in rings, and the whole family. The person also chooses the paper, from A3 to A1, and receives a PDF with 3 mm to cut off on each side. Whoever is alive appears with the name and no date, because a frame hangs where visitors see it. A probable link is a dashed line, with a legend.
+`?export=print` draws the tree of who the page starts from in the model that the person chooses: the nearest ancestors, every ancestor in rings, and the whole family. The person also chooses the paper, from A3 to A1, and receives a PDF with 3 mm to cut off on each side. Whoever is alive appears with the name and no date, because a frame hangs where visitors see it. A probable link is a dashed line, with a legend. Couples have the same rings, colors, and word for the separated as on the page.
 
 - `source/client/scenes/print-tree/` turns each model into plain shapes. The canvas of the preview and the PDF draw the same shapes, so they never differ.
 - Letters are outlines from `letters.json`, taken from EB Garamond, which has the Open Font License. The print shop needs no font.

@@ -3,6 +3,7 @@ import type { FamilyDocument } from '#source/client/family/family-types';
 import type { MarkedLine } from '#source/client/scenes/compare/compare-lines';
 import { personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
+import { iconShape } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { linesOf, plainText } from '#source/client/scenes/compare/compare-lines';
 import { documentCardHtml } from '#source/client/scenes/documents/document-cards';
@@ -18,10 +19,10 @@ export enum CompareView {
 
 const ENTER_SHAPE = '<path d="M12 5v14M5 12h14"/>';
 const LEAVE_SHAPE = '<path d="M5 12h14"/>';
-const CLOSE_SHAPE = '<path d="M6 6l12 12M18 6L6 18"/>';
-const BACK_SHAPE = '<path d="M15 5l-7 7 7 7"/>';
+const CLOSE_SHAPE = iconShape('close');
+const BACK_SHAPE = iconShape('back');
 const CHANGE_SHAPE = '<path d="M8 9.500l4-4 4 4M8 14.500l4 4 4-4"/>';
-const FORWARD_SHAPE = '<path d="M9 5l7 7-7 7"/>';
+const FORWARD_SHAPE = iconShape('forward');
 export const COMPARE_TITLE_ID = 'compare-title';
 const views = [
   { text: compareTexts.picture, view: CompareView.PICTURE },

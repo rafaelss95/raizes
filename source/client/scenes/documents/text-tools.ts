@@ -10,6 +10,7 @@ import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { TextPart, textPartOrNull } from '#source/client/family/document-text';
 import { isGuest } from '#source/client/family/family-store';
+import { iconShape } from '#source/client/icons/icon';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { closestElement } from '#source/client/scenes/camera/window-motion';
 import {
@@ -44,8 +45,6 @@ import { hasManagement } from '#source/infrastructure/profile-permissions';
 
 const HIGHEST_SHARE = 0.12;
 const LOWEST_SHARE = 0.72;
-const PENCIL_SHAPE =
-  '<path d="M4 20l1.100-4.300L16.300 4.500a2.200 2.200 0 0 1 3.200 3.200L8.300 18.900z"/>';
 const SPOKEN_CLASS = 'read-aloud';
 const readingElements = ['document-modern', 'document-original', 'document-today'] as const;
 const parts = Object.values(TextPart);
@@ -130,7 +129,7 @@ export class TextTools {
         this.#listenHtml(part),
         isGuest() || !(isDirect || currentPermissions().canSend)
           ? ''
-          : toolHtml('correct', part, correctText(part, isDirect), PENCIL_SHAPE),
+          : toolHtml('correct', part, correctText(part, isDirect), iconShape('pencil')),
       ].join('');
     }
   }

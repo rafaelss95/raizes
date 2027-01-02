@@ -2,9 +2,11 @@ import type { Branch, Family } from '#source/client/family/family-types';
 import { optionsHtml } from '#source/client/controls/multiselect-markup';
 import { FamilySide, Proof } from '#source/client/family/family-types';
 import { firmestFirst } from '#source/client/family/path-level';
+import { iconHtml } from '#source/client/icons/icon';
 import { crossIconsIn } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { pageJson } from '#source/client/page/page-json';
+import { withWindows } from '#source/client/page/window-html';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { Country } from '#source/client/texts/origin-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
@@ -24,7 +26,7 @@ const exampleOrigin = { country: Country.BRAZIL, isProbable: false, state: 'MG' 
 const MARKUP_PATTERN = /\{markup\.(?<name>[\w-]+)\}/gu;
 const PAGE_ATTRIBUTE_PATTERN = /\sdata-page-(?=[\w-]+=)/gu;
 const PAGE_PREFIX = 'page.';
-const TEXT_PATTERN = /\{(?<key>(?:family|page|wire)\.[\w-]+)\}/gu;
+const TEXT_PATTERN = /\{(?<key>(?:family|icon|page|wire)\.[\w-]+)\}/gu;
 
 export function pageHtml(
   template: string,
@@ -39,8 +41,11 @@ export function pageHtml(
     }
     return value;
   };
-  return template
-    .replaceAll(MARKUP_PATTERN, (match, name: string) => markup.get(name) ?? match)
+  const html = template.replaceAll(
+    MARKUP_PATTERN,
+    (match, name: string) => markup.get(name) ?? match,
+  );
+  return withWindows(html)
     .replaceAll(PAGE_ATTRIBUTE_PATTERN, ' ')
     .replaceAll(ATTRIBUTE_PATTERN, (match, key: string) => `="${escapedHtml(valueOf(key))}"`)
     .replaceAll(TEXT_PATTERN, (match, key: string) =>
@@ -100,6 +105,8 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
     ['family.motherBranches', branchNames(branches, FamilySide.MOTHER)],
     ['family.reviewerName', family.reviewerName],
     ['family.updateText', family.updateText],
+    ['icon.back', iconHtml('back')],
+    ['icon.close', iconHtml('close')],
     ['wire.adjust', SuggestionAction.ADJUST],
     ['wire.approve', SuggestionAction.APPROVE],
     ['wire.discard', SuggestionAction.DISCARD],

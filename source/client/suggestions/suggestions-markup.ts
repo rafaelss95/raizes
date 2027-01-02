@@ -12,6 +12,7 @@ import { family, findPerson, personOf } from '#source/client/family/family-store
 import { initials } from '#source/client/family/names';
 import { parentIds } from '#source/client/family/relatives';
 import { fileSizeText, isImageKind } from '#source/client/forms/attachment-rules';
+import { iconHtml } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { SuggestionTab, suggestionTabs, tabOf } from '#source/client/suggestions/suggestion-tab';
@@ -29,10 +30,6 @@ import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 import { tabCountHtml } from '#source/client/windows/tab-count';
 import { ATTACHMENTS_PATH, SuggestionStatus } from '#source/infrastructure/wire-format';
 
-export const BACK_ICON =
-  '<svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="20"><path d="M15 5l-7 7 7 7"/></svg>';
-export const CLIP_ICON =
-  '<svg aria-hidden="true" class="clip-icon" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="15"><path d="M20 11.500l-8.300 8.300a5 5 0 0 1-7-7l8.800-8.800a3.300 3.300 0 0 1 4.700 4.700l-8.800 8.700a1.600 1.600 0 0 1-2.300-2.300l8-8"/></svg>';
 const NOTE_LENGTH = 1000;
 const tabTexts = {
   [SuggestionTab.RESOLVED]: suggestionsTexts.tabResolved,
@@ -63,7 +60,7 @@ const ownEmptyList = {
 };
 
 export function backTitleHtml(): string {
-  return `<button class="suggestions-back" data-back type="button">${BACK_ICON}${suggestionsTexts.back}</button>`;
+  return `<button class="suggestions-back" data-back type="button">${iconHtml('back')}${suggestionsTexts.back}</button>`;
 }
 
 export function askedHtml({ recollectionId, subject }: FamilySuggestion): string {
@@ -216,7 +213,7 @@ export function fileHtml(file: SentFile): string {
 
 function fileNameHtml({ byteCount, name }: SentFile): string {
   const size = byteCount === 0 ? '' : `, ${fileSizeText(byteCount)}`;
-  return `<span class="suggestion-clip">${CLIP_ICON}${escapedHtml(name)}${size}</span>`;
+  return `<span class="suggestion-clip">${iconHtml('clip', { className: 'clip-icon' })}${escapedHtml(name)}${size}</span>`;
 }
 
 function footHtml(html: string): string {
@@ -228,7 +225,7 @@ function rowHtml(suggestion: FamilySuggestion, isReviewer: boolean, now: Date): 
   const clip =
     files.length === 0
       ? ''
-      : `<span class="suggestion-clip">${CLIP_ICON}${fileCountText(files.length, files.length === 1)}</span>`;
+      : `<span class="suggestion-clip">${iconHtml('clip', { className: 'clip-icon' })}${fileCountText(files.length, files.length === 1)}</span>`;
   const isStatusShown = !isReviewer || status !== SuggestionStatus.PENDING;
   const state = isStatusShown
     ? `<span class="suggestion-status" data-status="${status}">${statusText(status, isReviewer)}</span>`

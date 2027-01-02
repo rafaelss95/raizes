@@ -22,11 +22,28 @@
 .union-line {
   fill: none;
   stroke: var(--union-ink);
-  stroke-width: 1.5;
+  stroke-width: 2;
+}
+
+.union-line[data-level='probable'] {
+  stroke-dasharray: 2 4;
+}
+
+.union-line[data-level='very-probable'] {
+  stroke-dasharray: 6 4;
+}
+
+.union-line[data-level]:not([data-level='probable']),
+.union-sign[data-level]:not([data-level='probable']) {
+  --union-ink: var(--confirmed-edge);
 }
 
 .union-sign {
-  background-color: var(--paper);
+  background-color: transparent;
+  background-image: linear-gradient(var(--paper), var(--paper));
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 72% 100%;
   border: 0;
   border-radius: var(--radius-pill);
   color: var(--sign-ink, var(--union-ink));
@@ -86,4 +103,19 @@
 
 .union-sign:not([data-kin='none']) {
   --sign-ink: var(--kin-ink);
+}
+
+.union-word {
+  background-color: var(--paper);
+  border-radius: var(--radius-4);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: var(--font-size-9-4);
+  left: 50%;
+  line-height: var(--line-height-1);
+  padding: var(--space-2) var(--space-3);
+  position: absolute;
+  top: calc(100% + 0.0625rem);
+  translate: -50% 0;
+  white-space: nowrap;
 }

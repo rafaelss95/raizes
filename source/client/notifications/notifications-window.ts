@@ -3,7 +3,7 @@ import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { showAdminCounts } from '#source/client/controls/admin-menu';
-import { ignoreFailure, isInside } from '#source/client/controls/elements';
+import { ignoreFailure, isInside, pressedButton } from '#source/client/controls/elements';
 import { setUnreadWindows } from '#source/client/controls/unread-windows';
 import { isGuest } from '#source/client/family/family-store';
 import { listenToMetDocuments, meetLastDocument } from '#source/client/family/met-documents';
@@ -65,8 +65,8 @@ export function startNotifications(): void {
   elementOf('notifications-read-all', HTMLElement).addEventListener('click', () => {
     keep(markAllRead(newMarks())).catch(ignoreFailure);
   });
-  bodyElement().addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+  bodyElement().addEventListener('click', (event) => {
+    const button = pressedButton(event);
     if (button != null) {
       pressButton(button);
     }

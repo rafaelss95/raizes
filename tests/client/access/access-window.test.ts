@@ -101,7 +101,7 @@ beforeEach(() => {
 
 afterEach(() => {
   for (const windowElement of controlsLike({ role: 'dialog' })) {
-    controlLike({ data: { accessClose: anyValue }, inside: windowElement }).fire('click');
+    controlLike({ inside: windowElement, part: 'close' }).fire('click');
   }
 });
 
@@ -281,7 +281,7 @@ test('removes an e-mail only after the confirmation', async () => {
   openEntry(RELATIVE_EMAIL);
   press({ data: { accessRemove: anyValue } });
   expect(controlLike(confirmation).textContent).toContain(blockEmailText(RELATIVE_EMAIL));
-  press({ data: { accessClose: anyValue }, inside: confirmation });
+  press({ inside: confirmation, part: 'cancel' });
   expect(controlsLike(confirmation)).toHaveLength(0);
   expect(bodyText()).toContain(RELATIVE_EMAIL);
   press({ data: { accessRemove: anyValue } });
@@ -321,7 +321,7 @@ test('opens once and leaves the page when it closes', async () => {
   openAccess();
   expect(controlsLike({ role: 'dialog' })).toHaveLength(1);
   controlOf('access-body').click();
-  press({ data: { accessClose: anyValue } });
+  press({ inside: { role: 'dialog' }, part: 'close' });
   expect(controlsLike({ role: 'dialog' })).toHaveLength(0);
 });
 
@@ -351,7 +351,7 @@ test('opens the screen that the address names, and the list for an unknown one',
   openAccess('new');
   await waitForAnswer();
   expect(controlOf('access-title').textContent).toBe(accessTexts.allow);
-  press({ data: { accessClose: anyValue } });
+  press({ inside: { role: 'dialog' }, part: 'close' });
   openAccess('0123456789ab');
   await waitForAnswer();
   expect(controlOf('access-title').textContent).toBe(accessTexts.title);
@@ -360,7 +360,7 @@ test('opens the screen that the address names, and the list for an unknown one',
 test('keeps an answer that comes late out of a window opened again', async () => {
   serveFailure();
   openAccess();
-  press({ data: { accessClose: anyValue } });
+  press({ inside: { role: 'dialog' }, part: 'close' });
   serveWorker(ADMINISTRATOR_EMAIL);
   await openLoadedWindow();
   expect(statusText()).toBe('');

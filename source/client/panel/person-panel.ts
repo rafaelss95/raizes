@@ -10,6 +10,7 @@ import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { findPerson } from '#source/client/family/family-store';
 import { kinshipWithName } from '#source/client/family/kinship';
 import { firstName, hasOnlyFirstName } from '#source/client/family/names';
+import { iconHtml } from '#source/client/icons/icon';
 import { cousinExplanation } from '#source/client/kinship-window/kinship-sentence';
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
 import { paperGroupHtml } from '#source/client/panel/paper-group';
@@ -24,13 +25,9 @@ import { centerAbovePanel, restoreViewAfterPanel } from '#source/client/tree/vie
 
 const BIRTH_YEAR_PATTERN = /\d{2}\/\d{2}\/(?<year>\d{4})/u;
 const CENTER_DELAY_IN_MILLISECONDS = 30;
-const CLOSE_ICON =
-  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const CLOSE_MILLISECONDS = 280;
 const DECEASED_ICON =
   '<svg class="deceased-icon" viewBox="0 0 12 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1.5v15M1.5 6.2h9"/></svg>';
-const EDIT_ICON =
-  '<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18"><path d="M4 20l1.100-4.300L16.300 4.500a2.200 2.200 0 0 1 3.200 3.200L8.300 18.900z" /></svg>';
 const HIDDEN = 'hidden';
 const MENU_GAP_IN_PIXELS = 6;
 const birthdayFlower = { moment: 100, size: 17 };
@@ -172,7 +169,7 @@ function headHtml(person: Person): string {
   const explanation = cousinExplanation(id, viewState.rootId);
   const bridge =
     explanation == null ? '' : `<div class="panel-role">${escapedHtml(explanation)}.</div>`;
-  return `<div class="panel-head">${panelPhotoHtml(person)}<div class="panel-title"><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div>${missingSurname}<div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button edit-panel" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}" data-label="${panelCopy.edit}">${EDIT_ICON}<span data-admin-mark="lock" data-icon>${adminLockHtml()}</span></button><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
+  return `<div class="panel-head">${panelPhotoHtml(person)}<div class="panel-title"><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div>${missingSurname}<div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button edit-panel" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}" data-label="${panelCopy.edit}">${iconHtml('pencil')}<span data-admin-mark="lock" data-icon>${adminLockHtml()}</span></button><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${iconHtml('close')}</button></div>`;
 }
 
 function leavePanel(): void {

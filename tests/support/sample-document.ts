@@ -11,7 +11,7 @@ export function sampleRecord(changes: Partial<FamilyDocument> = {}): FamilyDocum
     passages: [],
     people: [],
     sheets: [],
-    thumbnail: '',
+    thumbnail: 'thumbnail.webp',
     title: 'Baptism of Ana',
     year: '1901',
     ...changes,

@@ -12,14 +12,14 @@ import { FamilySide } from '#source/client/family/family-types';
 import { firstName, initials, nameWithSurname } from '#source/client/family/names';
 import { pathStartId } from '#source/client/family/path-level';
 import { byGender } from '#source/client/family/relatives';
+import { iconHtml } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { percentText } from '#source/client/texts/percent-texts';
 import { progressTexts } from '#source/client/texts/progress-texts';
 import { childWords } from '#source/client/texts/questions-texts';
 
-const ARROW_ICON =
-  '<svg aria-hidden="true" class="proof-arrow" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="m9 5 7 7-7 7"/></svg>';
+const ARROW_ICON = iconHtml('forward', { className: 'proof-arrow' });
 const parts = ['document', 'family', 'veryProbable', 'probable', 'reserved', 'unknown'] as const;
 const partClasses = {
   document: 'proof-document',

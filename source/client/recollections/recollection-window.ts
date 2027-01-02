@@ -6,7 +6,7 @@ import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { isViewerLinked } from '#source/client/app/start-person';
 import { currentViewerId } from '#source/client/app/viewer';
-import { ignoreFailure } from '#source/client/controls/elements';
+import { ignoreFailure, pressedButton } from '#source/client/controls/elements';
 import { family, findPerson, isGuest } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
 import { writtenForm } from '#source/client/forms/written-form';
@@ -48,8 +48,8 @@ export function startRecollections(): void {
   registerPageActions({ offerRecollection, openRecollection });
   startSheet(sheet, openRecollection);
   listenToSheet(sheet, pressButton, sendWritten);
-  cardElement().addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+  cardElement().addEventListener('click', (event) => {
+    const button = pressedButton(event);
     if (button?.dataset.answer != null) {
       openRecollection();
     } else if (button?.dataset.later != null) {

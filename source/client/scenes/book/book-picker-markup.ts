@@ -1,5 +1,6 @@
 import type { BookItem, ItemGroup } from '#source/client/scenes/book/book-items';
 import type { PickedPart } from '#source/client/scenes/book/book-types';
+import { iconShape } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { partNames } from '#source/client/scenes/book/book-choices';
 import { documentPageCount } from '#source/client/scenes/book/book-counts';
@@ -22,10 +23,8 @@ import { pageCountText } from '#source/client/texts/book-texts';
 import { ancestorWords } from '#source/client/texts/generation-words';
 import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
-const BACK_HTML =
-  '<svg aria-hidden="true" class="book-picker-icon" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
-const CHEVRON_HTML =
-  '<svg aria-hidden="true" class="book-picker-icon picked-group-chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const BACK_HTML = `<svg aria-hidden="true" class="book-picker-icon" viewBox="0 0 24 24">${iconShape('back')}</svg>`;
+const CHEVRON_HTML = `<svg aria-hidden="true" class="book-picker-icon picked-group-chevron" viewBox="0 0 24 24">${iconShape('forward')}</svg>`;
 const PICKER_TITLE_ID = 'book-picker-title';
 const THUMBNAIL_HEIGHT_IN_PIXELS = 44;
 const groupingNames = {

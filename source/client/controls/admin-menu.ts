@@ -6,6 +6,7 @@ import { WindowName } from '#source/client/app/open-windows';
 import { shownAdminItems } from '#source/client/controls/admin-items';
 import { isAdministrationShown, MenuPage, showMenuPage } from '#source/client/controls/menu-page';
 import { unreadCountFor } from '#source/client/controls/unread-windows';
+import { drawingHtml, iconHtml, iconShape } from '#source/client/icons/icon';
 import { elementOf } from '#source/client/page/dom';
 import {
   adminMenuTexts,
@@ -19,9 +20,8 @@ enum AdminPart {
   PAGE = 'admin-page',
 }
 
-const BACK_DRAWING = '<path d="M15 5l-7 7 7 7"/>';
-const FORWARD_ICON =
-  '<svg aria-hidden="true" class="menu-item-icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="16"><path d="M9 5l7 7-7 7"/></svg>';
+const BACK_DRAWING = iconShape('back');
+const FORWARD_ICON = iconHtml('forward', { className: 'menu-item-icon', size: 16, width: 1.8 });
 const LOCK_DRAWING = '<path d="M5 11h14v9.500H5zM8 11V8a4 4 0 0 1 8 0v3"/>';
 const SENT_SUGGESTIONS = 'sent-suggestions';
 const partClasses = {
@@ -79,7 +79,7 @@ export function showAdminMenu(): void {
 }
 
 function backHtml(): string {
-  return `<button aria-label="${adminMenuTexts.back}" class="menu-back menu-item" data-element="administration-back" data-menu-page="${MenuPage.MAIN}" type="button">${iconHtml(BACK_DRAWING)}<span class="admin-item-label">${adminMenuTexts.title}</span>${adminLockHtml()}</button>`;
+  return `<button aria-label="${adminMenuTexts.back}" class="menu-back menu-item" data-element="administration-back" data-menu-page="${MenuPage.MAIN}" type="button">${menuIconHtml(BACK_DRAWING)}<span class="admin-item-label">${adminMenuTexts.title}</span>${adminLockHtml()}</button>`;
 }
 
 function countHtml(): string {
@@ -88,15 +88,15 @@ function countHtml(): string {
 
 function entryHtml(items: ReadonlyArray<AdminItem>): string {
   const names = items.flatMap(({ windows }) => windows);
-  return `<button aria-haspopup="true" class="menu-item" data-counts="${names.join(' ')}" data-element="administration" data-menu-page="${MenuPage.ADMINISTRATION}" type="button">${iconHtml(LOCK_DRAWING)}<span class="admin-item-label">${adminMenuTexts.title}</span>${countHtml()}${FORWARD_ICON}</button>`;
+  return `<button aria-haspopup="true" class="menu-item" data-counts="${names.join(' ')}" data-element="administration" data-menu-page="${MenuPage.ADMINISTRATION}" type="button">${menuIconHtml(LOCK_DRAWING)}<span class="admin-item-label">${adminMenuTexts.title}</span>${countHtml()}${FORWARD_ICON}</button>`;
 }
 
-function iconHtml(drawing: string): string {
-  return `<svg aria-hidden="true" class="menu-item-icon" fill="none" height="19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="19">${drawing}</svg>`;
+function menuIconHtml(drawing: string): string {
+  return drawingHtml(drawing, { className: 'menu-item-icon', size: 19, width: 1.8 });
 }
 
 function itemHtml({ drawing, label, windows }: AdminItem, lock = ''): string {
-  return `<button class="menu-item" data-counts="${windows.join(' ')}" data-opens="${windows.at(0) ?? ''}" type="button">${iconHtml(drawing)}<span class="admin-item-label">${label}</span>${countHtml()}${lock}</button>`;
+  return `<button class="menu-item" data-counts="${windows.join(' ')}" data-opens="${windows.at(0) ?? ''}" type="button">${menuIconHtml(drawing)}<span class="admin-item-label">${label}</span>${countHtml()}${lock}</button>`;
 }
 
 function menuList(): HTMLElement {

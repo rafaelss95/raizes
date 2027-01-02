@@ -2,8 +2,9 @@ import type { FamilySuggestion } from '#source/client/suggestions/suggestions-cl
 import { adminBadgeHtml } from '#source/client/access/admin-badge';
 import { family } from '#source/client/family/family-store';
 import { comparePeople } from '#source/client/family/people-list';
+import { iconHtml } from '#source/client/icons/icon';
 import { escapedHtml } from '#source/client/page/dom';
-import { askedHtml, BACK_ICON } from '#source/client/suggestions/suggestions-markup';
+import { askedHtml } from '#source/client/suggestions/suggestions-markup';
 import { shortPlaceText } from '#source/client/texts/place-texts';
 import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
@@ -78,7 +79,7 @@ export function editTitleHtml(name: string | null, suggestion: FamilySuggestion 
   const title = `<h2 class="window-title" id="edit-title">${escapedHtml(name ?? treeChangesTexts.edit)}</h2>${adminBadgeHtml()}`;
   return suggestion == null
     ? title
-    : `<button aria-label="${suggestionsTexts.back}" class="suggestions-back" data-back type="button">${BACK_ICON}</button>${title}`;
+    : `<button aria-label="${suggestionsTexts.back}" class="suggestions-back" data-back type="button">${iconHtml('back')}</button>${title}`;
 }
 
 function suggestionHtml(suggestion: FamilySuggestion | null): string {

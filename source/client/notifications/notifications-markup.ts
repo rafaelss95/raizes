@@ -1,5 +1,6 @@
 import type { ShownNotification } from '#source/client/notifications/notification-store';
 import { WindowName } from '#source/client/app/open-windows';
+import { drawingHtml, iconShape } from '#source/client/icons/icon';
 import { NotificationTime } from '#source/client/notifications/notification-store';
 import { escapedHtml } from '#source/client/page/dom';
 import { shortMomentText } from '#source/client/texts/moment-texts';
@@ -18,8 +19,7 @@ const HYPOTHESIS_PATH =
 const LEVELS_PATH = '<path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/>';
 const PERSON_PATH =
   '<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/>';
-const SUGGESTION_PATH =
-  '<path d="M4 20l1.100-4.300L16.300 4.500a2.200 2.200 0 0 1 3.200 3.200L8.300 18.900z"/><path d="M14.300 6.500l3.200 3.200"/>';
+const SUGGESTION_PATH = `${iconShape('pencil')}<path d="M14.300 6.500l3.200 3.200"/>`;
 const UNREAD_PATH =
   '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3" fill="currentColor"/>';
 const iconPaths = new Map<string, string>([
@@ -54,10 +54,6 @@ export function notificationListHtml(
   return `<ol class="notifications">${items.join('')}</ol>${end}`;
 }
 
-function iconHtml(path: string): string {
-  return `<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="18">${path}</svg>`;
-}
-
 function iconPath({ target }: ShownNotification): string {
   return (target == null ? null : iconPaths.get(target.name)) ?? PERSON_PATH;
 }
@@ -74,7 +70,7 @@ function itemHtml(notification: ShownNotification, now: Date): string {
     detail.length === 0 ? '' : `<p class="notification-detail">${escapedHtml(detail)}</p>`;
   const { moment, path } = momentLook(notification, now);
   const label = escapedHtml(readButtonText(isRead, title));
-  return `<li class="notification" data-read="${String(isRead)}"><span class="notification-icon">${iconHtml(path)}</span><div class="notification-text">${heading}${text}<time class="notification-time" datetime="${escapedHtml(createdAt)}">${moment}</time></div><button aria-label="${label}" class="button button-icon notification-mark" data-mark="${safeId}" type="button">${iconHtml(isRead ? UNREAD_PATH : CHECK_PATH)}</button></li>`;
+  return `<li class="notification" data-read="${String(isRead)}"><span class="notification-icon">${drawingHtml(path, { size: 18, width: 1.8 })}</span><div class="notification-text">${heading}${text}<time class="notification-time" datetime="${escapedHtml(createdAt)}">${moment}</time></div><button aria-label="${label}" class="button button-icon notification-mark" data-mark="${safeId}" type="button">${drawingHtml(isRead ? UNREAD_PATH : CHECK_PATH, { size: 18, width: 1.8 })}</button></li>`;
 }
 
 function momentLook(notification: ShownNotification, now: Date): MomentLook {

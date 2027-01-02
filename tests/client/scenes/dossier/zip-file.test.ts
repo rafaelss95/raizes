@@ -1,29 +1,26 @@
+import { unzipSync } from 'fflate';
 import { expect, test } from 'vitest';
 import { zipFile } from '#source/client/scenes/dossier/zip-file';
 
-const CHECKSUM_PLACE = 14;
-const KNOWN_CHECKSUM = 3_421_780_262;
-const DIRECTORY_COUNT_FROM_END = 12;
+const CONTENT = '123456789';
 
-async function bytesOf(names: ReadonlyArray<string>): Promise<Uint8Array> {
-  const bytes = new TextEncoder().encode('123456789');
+async function writtenFiles(names: ReadonlyArray<string>): Promise<ReadonlyArray<WrittenFile>> {
+  const bytes = new TextEncoder().encode(CONTENT);
   const file = zipFile(
     'papers.zip',
     names.map((name) => ({ bytes, name })),
   );
-  return new Uint8Array(await file.arrayBuffer());
+  const files = unzipSync(new Uint8Array(await file.arrayBuffer()));
+  return Object.entries(files).map(([name, content]) => [name, new TextDecoder().decode(content)]);
 }
 
-test('writes the checksum and the content of each file', async () => {
-  const written = await bytesOf(['a.webp']);
-  const view = new DataView(written.buffer);
-  expect(view.getUint32(CHECKSUM_PLACE, true)).toBe(KNOWN_CHECKSUM);
-  expect(new TextDecoder().decode(written)).toContain('a.webp123456789');
-});
+test('keeps the accents and the content of each file', () =>
+  expect(writtenFiles(['Certidão.webp'])).resolves.toStrictEqual([['Certidão.webp', CONTENT]]));
 
-test('counts the files and gives two equal names different endings', async () => {
-  const written = await bytesOf(['é.webp', 'é.webp']);
-  const view = new DataView(written.buffer);
-  expect(view.getUint16(written.length - DIRECTORY_COUNT_FROM_END, true)).toBe(2);
-  expect(new TextDecoder().decode(written)).toContain('é (2).webp');
-});
+test('gives two equal names different endings', () =>
+  expect(writtenFiles(['é.webp', 'é.webp'])).resolves.toStrictEqual([
+    ['é.webp', CONTENT],
+    ['é (2).webp', CONTENT],
+  ]));
+
+type WrittenFile = readonly [string, string];

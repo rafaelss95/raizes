@@ -2,7 +2,8 @@ import type { ListedFailure } from '#source/client/site-failures/failures-client
 import { loadRole } from '#source/client/access/access-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
-import { ignoreFailure } from '#source/client/controls/elements';
+import { copyText } from '#source/client/controls/clipboard';
+import { ignoreFailure, pressedButton } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
 import { loadFailures, removeFailure } from '#source/client/site-failures/failures-client';
 import { failuresHtml } from '#source/client/site-failures/failures-markup';
@@ -23,8 +24,8 @@ const screen: FailuresScreen = { failures: [] };
 export function startFailures(): void {
   registerPageActions({ openFailures });
   startMaintenance(WindowName.FAILURES, openFailures);
-  bodyElement().addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+  bodyElement().addEventListener('click', (event) => {
+    const button = pressedButton(event);
     if (button != null) {
       pressButton(button);
     }
@@ -37,14 +38,8 @@ function bodyElement(): HTMLElement {
 
 async function copyDetails(id: string): Promise<void> {
   const copied = screen.failures.find((failure) => failure.id === id);
-  if (copied == null) {
-    return;
-  }
-  try {
-    await navigator.clipboard.writeText(agentFailureText(copied));
-    pageAction('showToast')(failuresTexts.copied);
-  } catch {
-    pageAction('showToast')(failuresTexts.copyFailed);
+  if (copied != null) {
+    await copyText(agentFailureText(copied), failuresTexts);
   }
 }
 

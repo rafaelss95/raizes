@@ -1,0 +1,14 @@
+.list {
+  list-style: none;
+  padding: 0;
+}
+
+.list-item {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.list[data-look='divided'] > .list-item {
+  border-top: 0.0625rem solid var(--border-soft);
+  padding: var(--space-14) 0;
+}

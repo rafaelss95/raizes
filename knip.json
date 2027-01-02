@@ -3,5 +3,5 @@
   "entry": ["scripts/*.ts", "source/infrastructure/worker.ts"],
   "ignoreIssues": { "source/infrastructure/worker.ts": ["exports"] },
   "includeEntryExports": true,
-  "project": ["scripts/**/*.ts", "source/**/*.ts", "tests/**/*.ts"]
+  "project": ["scripts/**/*.ts", "source/**/*.{ts,tsx}", "tests/**/*.{ts,tsx}"]
 }

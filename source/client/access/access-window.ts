@@ -44,7 +44,6 @@ import {
   bodyElement,
   show,
   showProfileFields,
-  shownWindow,
   showStatus,
   StatusTone,
 } from '#source/client/access/access-shell';
@@ -65,9 +64,10 @@ import {
   WindowName,
 } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
-import { ignoreFailure } from '#source/client/controls/elements';
+import { ignoreFailure, pressedButton } from '#source/client/controls/elements';
 import { closeSelects, enhanceSelect } from '#source/client/controls/select-menu';
 import { elementOf } from '#source/client/page/dom';
+import { shownDialog } from '#source/client/page/modal-window';
 import { setReservedReaders } from '#source/client/scenes/documents/reserved-readers';
 import { accessAnswerTexts } from '#source/client/texts/access-role-texts';
 import {
@@ -94,7 +94,12 @@ export function openAccess(shown = LIST_SCREEN): void {
   if (opened.screen != null) {
     return;
   }
-  const windowElement = shownWindow(accessHtml(), 'access-title', 'access-status');
+  const windowElement = shownDialog({
+    classNames: ['access-window'],
+    html: accessHtml(),
+    textId: 'access-status',
+    titleId: 'access-title',
+  });
   const screen: AccessScreen = {
     changes: [],
     emails: new Map<string, AccessEmail>(),
@@ -113,8 +118,8 @@ export function openAccess(shown = LIST_SCREEN): void {
     event.preventDefault();
     run(screen, accessTexts.saving, addEmail);
   });
-  windowElement.addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+  windowElement.addEventListener('click', (event) => {
+    const button = pressedButton(event);
     if (button != null) {
       pressButton(screen, button.dataset);
     }

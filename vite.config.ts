@@ -1,4 +1,5 @@
 import type { HtmlTagDescriptor, IndexHtmlTransformContext, Plugin } from 'vite';
+import react from '@vitejs/plugin-react';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
@@ -64,6 +65,7 @@ export default defineConfig({
   css: { lightningcss: { drafts: { customMedia: true } }, transformer: 'lightningcss' },
   logLevel: 'warn',
   plugins: [
+    react(),
     familyPage(),
     siteVersionPlugin(),
     treeNewsPlugin(),

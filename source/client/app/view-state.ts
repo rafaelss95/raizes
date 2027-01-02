@@ -1,5 +1,6 @@
 import type { LinkLevel } from '#source/client/family/link-level';
 import type { TraitFilter } from '#source/client/family/person-traits';
+import { Store } from '#source/client/app/store';
 import { anyTrait } from '#source/client/family/person-traits';
 
 export enum ViewId {
@@ -26,7 +27,8 @@ export enum Reach {
   SIBLINGS = 'siblings',
 }
 
-export const viewState: ViewState = {
+export const viewChanges = new Store(0);
+const startState: ViewState = {
   branches: [],
   confirmations: [],
   focusedId: null,
@@ -37,6 +39,13 @@ export const viewState: ViewState = {
   traits: anyTrait,
   view: ViewId.CANOPY,
 };
+export const viewState = new Proxy(startState, {
+  set: (state, name, value): boolean => {
+    const isSet = Reflect.set(state, name, value);
+    viewChanges.change(viewChanges.current() + 1);
+    return isSet;
+  },
+});
 
 export type MapSheet = { id: string; kind: MapSheetKind };
 
