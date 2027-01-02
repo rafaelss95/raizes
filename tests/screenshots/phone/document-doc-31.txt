@@ -1,0 +1,34 @@
+accessibility problems:
+
+
+- dialog "Nascimento no cartório de Lagoa Mansa":
+  - img "Página original do livro"
+  - heading "Nascimento no cartório de Lagoa Mansa" [level=2]
+  - paragraph: Cita Celina da Serra, sua avó, 1932
+  - text: Pista
+  - 'button "Ajuda: Pista"': "?"
+  - button "Comparar com outro documento"
+  - text: Quem pode abrir
+  - group "Quem pode abrir":
+    - button "Toda a família" [pressed]
+    - button "Reservado"
+  - paragraph: Qualquer pessoa da família abre este documento.
+  - heading "Transcrição" [level=3]
+  - paragraph: Escolha uma frase para ver onde ela está no livro.
+  - button "Ouvir a transcrição"
+  - button "Corrigir a transcrição"
+  - paragraph: Nasceu uma criança do sexo feminino que recebeu o nome de Celina
+  - heading "Resumo" [level=3]
+  - button "Ouvir o resumo"
+  - button "Corrigir o resumo"
+  - paragraph: Nascimento de Celina, sem o nome dos pais.
+  - paragraph: Livro 31, folha 12.
+  - group "Velocidade da leitura":
+    - button "0,5x"
+    - button "1x" [pressed]
+    - button "2x"
+  - button "Ouvir"
+  - link "Ver fonte ↗":
+    - /url: https://registros.example.test/doc-31/1
+  - button "Ler de novo"
+  - button "Fechar"

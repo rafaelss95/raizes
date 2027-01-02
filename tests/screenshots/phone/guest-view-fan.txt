@@ -1,0 +1,99 @@
+accessibility problems:
+
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Filtros, 1 filtro ativo": Filtros 1
+    - button "Buscar pessoa ou documento"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa"
+      - button "Família"
+      - button "Gerações"
+      - button "Leque" [pressed]
+      - button "Linhas"
+      - button "Mapa"
+      - button "3D"
+    - img:
+      - button "Davi Lago, Pai": Davi sem data
+      - button "Gilda Bosque, Mãe": Gilda sem data
+      - button "Fausto Lago, Avô": Fausto 1928–†1999
+      - button "Celina da Serra, Avó": Celina 1932–†1991
+      - button "Otto Bosque, Avô": Otto 1931–†1997
+      - button "Elza do Vale, Avó": Elza 1930–†2003
+      - button "Heitor Lago, Bisavô": Heitor 1900–†1980
+      - button "Iracema Pomar, Bisavó": Iracema 1899–†1955
+      - 'button "Ivo da Serra, Bisavô, parentesco: muito provável"': Ivo 1903–†1966
+      - button "Noêmia Campina, Bisavó": Noêmia 1902–†1972
+      - button "Caio Bosque, Bisavô": Caio 1901–†1978
+      - button "Odete da Ladeira, Bisavó": Odete 1900–†1984
+      - 'button "Nestor do Vale, Bisavô, parentesco: provável"': Nestor 1899–†1959
+      - button "Alma do Outeiro, Bisavó": Alma 1903–†1970
+      - button "Nestor Lago Penedo, Trisavô (3º)": Nestor 1873–†1947
+      - button "Zulmira Capim, Trisavó (3ª)": Zulmira 1872–†1953
+      - button "Davi Pomar, Trisavô (3º)": Davi 1871–†1928
+      - button "Celina Alvorada, Trisavó (3ª)": Celina 1870–†1934
+      - button "Otto Campina, Trisavô (3º)": Otto 1872–†1957
+      - button "Elza Salgueiro, Trisavó (3ª)": Elza 1871–†1932
+      - button "Saul Bosque, Trisavô (3º)": Saul 1870–†1938
+      - button "Iracema das Dunas, Trisavó (3ª)": Iracema 1874–†1949
+      - button "Fausto da Ladeira, Trisavô (3º)": Fausto 1873–†1955
+      - button "Noêmia Cordilheira, Trisavó (3ª)": Noêmia 1872–†1930
+      - button "Ivo do Outeiro, Trisavô (3º)": Ivo 1874–†1953
+      - button "Zulmira Pinhal, Trisavó (3ª)": Zulmira 1873–†1928
+      - button "Saul Lago, Tetravô (4º)": Saul 1843–†1905
+      - button "Odete Penedo, Tetravó (4ª)": Odete 1842–†1911
+      - button "Caio Capim, Tetravô (4º)": Caio 1841–†1917
+      - button "Gilda Alvorada, Tetravó (4ª)": Gilda 1845–†1928
+      - button "Pai de Davi Pomar ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Davi Pomar ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Celina Alvorada ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Celina Alvorada ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Gilda da Fonte ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Gilda da Fonte ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Otto Campina ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Otto Campina ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Elza Salgueiro ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Elza Salgueiro ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Saul Bosque ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Saul Bosque ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Iracema das Dunas ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Iracema das Dunas ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Fausto da Ladeira ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Fausto da Ladeira ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Noêmia Cordilheira ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Noêmia Cordilheira ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Odete do Recife ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Odete do Recife ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Ivo do Outeiro ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Ivo do Outeiro ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Zulmira Pinhal ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Zulmira Pinhal ainda não identificado. Sugerir informação": "?"
+      - button "Otto Lago, Pentavô (5º)": Otto
+      - button "Iracema do Recife, Pentavó (5ª)": Iracema
+      - button "Pai de Odete Penedo ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Odete Penedo ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Caio Capim ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Caio Capim ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Gilda Alvorada ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Gilda Alvorada ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Nestor da Serra ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Nestor da Serra ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Celina da Fonte ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Celina da Fonte ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Davi do Vale ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Davi do Vale ainda não identificado. Sugerir informação": "?"
+      - button "Pai de Elza Cordilheira ainda não identificado. Sugerir informação": "?"
+      - button "Mãe de Elza Cordilheira ainda não identificado. Sugerir informação": "?"
+      - button "Alma Lago": Alma
+    - button "Lago" [pressed]
+    - button "da Serra" [pressed]
+    - button "Bosque" [pressed]
+    - button "do Vale" [pressed]
+    - note: Pais ainda por provar
+    - button "Centralizar a árvore"
+    - button "Enquadrar a árvore na tela"
+    - button "Tela cheia"

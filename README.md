@@ -29,6 +29,7 @@ pnpm run dev
 - [Coding standards](docs/coding-standards.md): These rules apply to every change in this repository, on top of the coding standards of the toolkit
 - [Lint exceptions](docs/lint-exceptions.md): This table lists the lint rules this repository turns off on top of the exceptions of the toolkit
 - [Operations](docs/operations.md): This guide covers local development, the encrypted files, the build, and the Cloudflare Worker that serves the site
+- [Screen tests](docs/screen-tests.md): These tests open the site in a real browser and compare it with pictures, films, and texts saved in `tests/screenshots`
 - [Texts of the documents](docs/reading-texts.md): The transcription, the text in today's words, the summary, and its links are almost half of what the page would weigh, and the tree needs none of them
 
 <!-- /docs -->

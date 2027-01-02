@@ -1,0 +1,45 @@
+accessibility problems:
+aria-prohibited-attr: 1
+color-contrast: 1
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Buscar pessoa ou documento"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa"
+      - button "Família" [pressed]
+      - button "Gerações"
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa"
+      - button "3D"
+    - button "Davi Pai Sem data":
+      - text: Davi
+      - emphasis: Pai
+      - text: Sem data
+    - button "Gilda Mãe Sem data":
+      - text: Gilda
+      - emphasis: Mãe
+      - text: Sem data
+    - button "Dora Sem data"
+    - article:
+      - emphasis: Base da árvore
+      - heading "Alma Lago" [level=2]
+      - text: Sem data
+      - paragraph:
+        - text: Casada com
+        - button "Breno Salina"
+      - button "Ver ficha"
+    - button "Lia Filha Sem data":
+      - text: Lia
+      - emphasis: Filha
+      - text: Sem data
+    - button "Téo Filho Sem data":
+      - text: Téo
+      - emphasis: Filho
+      - text: Sem data
+    - button "Tela cheia"

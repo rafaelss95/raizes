@@ -1,0 +1,83 @@
+name: Screens
+
+on:
+  push:
+    branches-ignore:
+      - main
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  find:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      pull-request: ${{ steps.find.outputs.pull-request }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: find
+        run: scripts/find-pull-request.sh
+
+  compare:
+    if: needs.find.outputs.pull-request != ''
+    needs: find
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm run test:screens --shard ${{ matrix.part }}/4
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ matrix.part }}
+          path: node_modules/.cache/screens/blobs
+          retention-days: 7
+
+  comment:
+    if: always() && needs.find.outputs.pull-request != '' && (needs.compare.result == 'failure' || needs.compare.result == 'success')
+    needs:
+      - compare
+      - find
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      PLAYWRIGHT_HTML_OUTPUT_DIR: node_modules/.cache/screens/report
+      PLAYWRIGHT_JSON_OUTPUT_NAME: node_modules/.cache/screens/report.json
+      PULL_REQUEST: ${{ needs.find.outputs.pull-request }}
+      REPORT_FOLDER: screens-report
+      REPORT_REFERENCE: refs/screens-report/pr-${{ needs.find.outputs.pull-request }}
+      RUN_ADDRESS: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: node_modules/.cache/screens/blobs
+          pattern: screens-*
+      - run: pnpm exec playwright merge-reports --reporter json,html node_modules/.cache/screens/blobs
+      - run: pnpm run report:screens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screens-report
+          path: node_modules/.cache/screens/report
+          retention-days: 14
+      - run: scripts/publish-screens.sh

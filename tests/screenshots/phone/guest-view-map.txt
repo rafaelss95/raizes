@@ -1,0 +1,37 @@
+accessibility problems:
+
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Filtros, 1 filtro ativo": Filtros 1
+    - button "Buscar pessoa ou documento"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa"
+      - button "Família"
+      - button "Gerações"
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa" [pressed]
+      - button "3D"
+    - region "Mapa":
+      - text: Época
+      - button "Época Todos": Todos
+      - text: Ramo
+      - button "Ramo Todos": Todos
+      - button "Lagoa Mansa e mais 2, 33 pessoas": 33 Lagoa Mansa e mais 2
+      - button "Porto das Conchas, 19 pessoas": 19 Porto das Conchas
+      - button "Vila Serena, 6 pessoas": 6 Vila Serena
+      - group "Ir para":
+        - button "Tudo"
+        - button "São Paulo"
+        - button "Bahia"
+        - button "Portugal"
+      - button "5 lugares"
+      - button "0 fora do mapa"
+      - button "Viagem pelos lugares"
+      - button "Aumentar zoom": +
+      - button "Diminuir zoom": −

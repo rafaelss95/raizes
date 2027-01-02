@@ -1,0 +1,29 @@
+accessibility problems:
+
+
+- dialog "Origens":
+  - heading "Origens" [level=2]
+  - button "Fechar"
+  - heading "De onde vieram seus antepassados" [level=3]
+  - img "Parte de cada lugar"
+  - list:
+    - listitem: Brasil 87,5%
+    - listitem: Portugal 12,5%
+  - paragraph:
+    - text: São os lugares mais antigos que os documentos e a família contam, não genética nem etnia. De onde vieram antes, ainda não sabemos.
+    - 'button "Ajuda: como esta conta é feita" [expanded]': "?"
+  - button "Brasil 87,5%"
+  - list:
+    - listitem:
+      - button "Bahia Porto das Conchas 50%"
+    - listitem:
+      - button "São Paulo Campo Claro, Lagoa Mansa + 1 lugar 37,5%"
+  - button "Portugal 12,5%"
+  - list:
+    - listitem:
+      - button "Vila Serena 12,5%"
+  - paragraph: Conta só parentesco confirmado. Para mudar, use os filtros da árvore.
+- 'dialog "Ajuda: como esta conta é feita"':
+  - paragraph: Cada linha de antepassados sobe até a pessoa mais antiga conhecida e conta pelo lugar onde ela nasceu. Sem esse lugar, vale onde nasceu o filho dela.
+  - paragraph: Cada avó ou avô vale 25%, cada bisavó ou bisavô vale 12,5%, e assim por diante. Quem aparece em duas linhas conta nas duas.
+  - paragraph: Se nem o filho tem lugar conhecido, a linha fica em "Ainda não sabemos".

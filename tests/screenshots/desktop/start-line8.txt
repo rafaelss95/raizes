@@ -1,0 +1,78 @@
+accessibility problems:
+
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Buscar pessoa ou documento": Buscar pessoa ou documento Ctrl K
+    - button "Filtros, 1 filtro ativo": Filtros 1
+    - button "Notificações, 5 não lidas"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa" [pressed]
+      - button "Família"
+      - button "Gerações"
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa"
+      - button "3D"
+    - 'button "Saul Lago, Avô, Origem: Portugal"': SL Avô Saul Lago 1843 – 1905
+    - 'button "Odete Penedo, Avó, Origem: Portugal"': OP Avó Odete Penedo 1842 – 1911
+    - 'button "Nestor Lago Penedo, Pai, Origem: São Paulo, Brasil"': NP Pai Nestor Penedo 1873 – 1947
+    - 'button "Caio Capim, Avô, Origem: Portugal"': CC Avô Caio Capim 1841 – 1917
+    - 'button "Gilda Alvorada, Avó, Origem: Portugal"': GA Avó Gilda Alvorada 1845 – 1928
+    - 'button "Zulmira Capim, Mãe, Origem: São Paulo, Brasil"': ZC Mãe Zulmira Capim 1872 – 1953
+    - 'button "Heitor Lago, Base, Origem: São Paulo, Brasil"': HL Base Heitor Lago 1900 – 1980
+    - 'button "Iracema Pomar, Esposa, Origem: São Paulo, Brasil"': IP Esposa Iracema Pomar 1899 – 1955
+    - 'button "Silvio Lago, Filho, Origem: São Paulo, Brasil"': SL Filho Silvio Lago 1921 – 1988
+    - 'button "Selma Lago Pinhal, Neta, Origem: São Paulo, Brasil"': SP Neta Selma Pinhal 1950 –
+    - 'button "Fausto Lago, Filho, Origem: São Paulo, Brasil"': FL Filho Fausto Lago 1928 – 1999
+    - 'button "Celina da Serra, Nora, Origem: São Paulo, Brasil"': CS Nora Celina da Serra 1932 – 1991
+    - 'button "Clóvis Lago, Neto, gêmeo, Origem: Bahia, Brasil"': CL Neto · gêmeo Clóvis Lago 1957 –
+    - 'button "Clara Lago, Neta, gêmea, Origem: São Paulo, Brasil"': CL Neta · gêmea Clara Lago 1957 –
+    - 'button "Jonas Pinhal, Companheiro da neta, Origem: São Paulo, Brasil"': JP Companheiro Jonas Pinhal 1955 –
+    - 'button "Nara Pinhal, Bisneta, Origem: São Paulo, Brasil"': NP Bisneta Nara Pinhal 1984 –
+    - 'button "Ugo Pinhal, Trineto (3º), Origem: Bahia, Brasil"': UP Trineto (3º) Ugo Pinhal 2012 –
+    - button "Tito Pinhal, Trineto(a) (3º)": TP Trineto(a) (3º) Tito Pinhal Sem data
+    - 'button "Davi Lago, Neto, Origem: Bahia, Brasil"': DL Neto Davi Lago 1959 –
+    - 'button "Gilda Bosque, Esposa do neto, Origem: São Paulo, Brasil"': GB Esposa Gilda Bosque 1958 –
+    - 'button "Alma Lago, Bisneta, Origem: São Paulo, Brasil"': AL Bisneta Alma Lago 1990 –
+    - 'button "Breno Salina, Marido da bisneta, Origem: São Paulo, Brasil"': BS Marido Breno Salina 1988 –
+    - 'button "Lia Lago Salina, Trineta (3ª), Origem: São Paulo, Brasil"': LS Trineta (3ª) Lia Salina 2016 –
+    - 'button "Téo Lago Salina, Trineto (3º), Origem: Bahia, Brasil"': TS Trineto (3º) Téo Salina 2019 –
+    - 'button "Dora Lago, Bisneta, Origem: São Paulo, Brasil"': DL Bisneta Dora Lago 1993 –
+    - 'button "Ravi Lago, Bisneto, Origem: São Paulo, Brasil"': RL Bisneto Ravi Lago 1996 –
+    - 'button "Maia Lago, Trineta (3ª), Origem: São Paulo, Brasil"': ML Trineta (3ª) Maia Lago 2021 –
+    - 'button "Odila Lago, Filha, Origem: Bahia, Brasil"': OL Filha Odila Lago 1929 – 1931
+    - 'button "Casados: Saul Lago e Odete Penedo"'
+    - 'button "Casados: Nestor Penedo e Zulmira Capim"'
+    - 'button "Casados: Caio Capim e Gilda Alvorada"'
+    - 'button "Casados: Heitor Lago e Iracema Pomar"'
+    - 'button "Casados: Fausto Lago e Celina da Serra"'
+    - 'button "Sem casamento registrado: Jonas Pinhal e Clara Lago"'
+    - 'button "Casados: Davi Lago e Gilda Bosque"'
+    - 'button "Casados: Alma Lago e Breno Salina"'
+    - button "Abrir pais de Saul": Pais
+    - button "Fechar 3 filhos de Heitor" [expanded]: 3 filhos
+    - button "Fechar 1 filha de Silvio" [expanded]: 1 filha
+    - button "Fechar 3 filhos de Fausto" [expanded]: 3 filhos
+    - button "Fechar 1 filha de Clara" [expanded]: 1 filha
+    - button "Fechar 2 filhos de Nara Pinhal" [expanded]: 2 filhos
+    - button "Fechar 3 filhos de Davi" [expanded]: 3 filhos
+    - button "Fechar 2 filhos de Alma" [expanded]: 2 filhos
+    - button "Fechar 1 filha de Ravi" [expanded]: 1 filha
+    - button "Abrir ramos"
+    - button "Centralizar a árvore"
+    - button "Diminuir zoom": −
+    - button "Aumentar zoom": +
+    - button "Enquadrar a árvore na tela"
+    - button "Tela cheia"
+    - button "Legenda"
+  - contentinfo: Dados atualizados em 18/05/2026, por Alma Lago.
+  - complementary "Você lembra?":
+    - text: Você lembra?
+    - paragraph: Em que ano você e Breno Salina se casaram?
+    - button "Agora não"
+    - button "Responder"

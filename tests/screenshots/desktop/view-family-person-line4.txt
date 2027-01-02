@@ -1,0 +1,61 @@
+accessibility problems:
+aria-prohibited-attr: 1
+color-contrast: 4
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Buscar pessoa ou documento": Buscar pessoa ou documento Ctrl K
+    - button "Notificações, 5 não lidas"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa"
+      - button "Família" [pressed]
+      - button "Gerações"
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa"
+      - button "3D"
+    - navigation "Caminho até aqui":
+      - button "Você"
+      - button "Pai"
+      - text: Avô
+    - button "Heitor Bisavô 1900 – 1980":
+      - text: Heitor
+      - emphasis: Bisavô
+      - text: 1900 – 1980
+    - button "Iracema Bisavó 1899 – 1955":
+      - text: Iracema
+      - emphasis: Bisavó
+      - text: 1899 – 1955
+    - button "Silvio 1921 – 1988"
+    - button "Odila 1929 – 1931"
+    - article:
+      - emphasis: Avô
+      - heading "Fausto Lago" [level=2]
+      - text: 1928 – 1999 · Lagoa Mansa/SP
+      - paragraph:
+        - text: Foi casado com
+        - button "Celina da Serra"
+      - button "Ver ficha"
+    - button "Clóvis Tio 1957 –":
+      - text: Clóvis
+      - emphasis: Tio
+      - text: 1957 –
+    - button "Clara Tia 1957 –":
+      - text: Clara
+      - emphasis: Tia
+      - text: 1957 –
+    - button "Davi Pai 1959 –":
+      - text: Davi
+      - emphasis: Pai
+      - text: 1959 –
+    - button "Tela cheia"
+  - contentinfo: Dados atualizados em 18/05/2026, por Alma Lago.
+  - complementary "Você lembra?":
+    - text: Você lembra?
+    - paragraph: Em que ano você e Breno Salina se casaram?
+    - button "Agora não"
+    - button "Responder"

@@ -1,0 +1,32 @@
+accessibility problems:
+
+
+- dialog "Casamento no cartório de Lagoa Mansa":
+  - img "Página original do livro"
+  - heading "Casamento no cartório de Lagoa Mansa" [level=2]
+  - paragraph: Cita Heitor Lago e Iracema Pomar, seus bisavós, 1927
+  - button "Comparar com outro documento"
+  - text: Quem pode abrir
+  - group "Quem pode abrir":
+    - button "Toda a família" [pressed]
+    - button "Reservado"
+  - paragraph: Qualquer pessoa da família abre este documento.
+  - heading "Transcrição" [level=3]
+  - paragraph: Escolha uma frase para ver onde ela está no livro.
+  - button "Ouvir a transcrição"
+  - button "Corrigir a transcrição"
+  - paragraph: Receberam-se em matrimonio Heitor Lago de vinte e quatro annos lavrador e Iracema Pomar de vinte annos perante as testemunhas que assignaram
+  - heading "Resumo" [level=3]
+  - button "Ouvir o resumo"
+  - button "Corrigir o resumo"
+  - paragraph: Casamento de Heitor Lago, lavrador, com Iracema Pomar, em Lagoa Mansa.
+  - paragraph: Livro 02, folha 12.
+  - group "Velocidade da leitura":
+    - button "0,5x"
+    - button "1x" [pressed]
+    - button "2x"
+  - button "Ouvir"
+  - link "Ver fonte ↗":
+    - /url: https://registros.example.test/doc-02/1
+  - button "Ler de novo"
+  - button "Fechar"

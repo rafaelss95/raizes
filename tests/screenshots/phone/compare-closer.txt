@@ -1,0 +1,20 @@
+accessibility problems:
+
+
+- dialog "Comparar documentos":
+  - heading "Comparar documentos" [level=2]
+  - button "Fechar"
+  - group "O que mostrar":
+    - button "Imagem" [pressed]
+    - button "Texto"
+  - button "Batismo na igreja de Monte Sereno. Trocar documento": Batismo na igreja de Monte Sereno Seu trisavô, 1899
+  - img "Imagem de Batismo na igreja de Monte Sereno"
+  - button "Aproximar"
+  - button "Afastar"
+  - button "Folha anterior" [disabled]
+  - text: Folha 1 de 2
+  - button "Próxima folha"
+  - button "Casamento no cartório de Lagoa Mansa. Trocar documento": Casamento no cartório de Lagoa Mansa Cita Heitor Lago e Iracema Pomar, seus bisavós, 1927
+  - img "Imagem de Casamento no cartório de Lagoa Mansa"
+  - button "Aproximar"
+  - button "Afastar"

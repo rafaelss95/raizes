@@ -1,0 +1,16 @@
+accessibility problems:
+
+
+- dialog "Acesso ao sistema":
+  - heading "Acesso ao sistema" [level=2]
+  - text: Só você vê
+  - button "Fechar"
+  - paragraph: 1 pessoa online agora
+  - paragraph: Online é quem usou o site nos últimos 10 minutos.
+  - button "Perfis de acesso"
+  - button "Registro"
+  - list "E-mails autorizados":
+    - listitem:
+      - button "alma@example.test Online agora Sessão acaba em 1 dia Administrador principal"
+  - button "Atualizar"
+  - button "Adicionar e-mail"

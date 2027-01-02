@@ -1,0 +1,21 @@
+accessibility problems:
+
+
+- dialog "Histórico":
+  - heading "Histórico" [level=2]
+  - text: Só administradores veem
+  - button "Fechar"
+  - list:
+    - listitem:
+      - button "A ficha de Selma Lago mudou"
+      - text: Alma Lago, 14/05/2026, 09:00
+      - list:
+        - listitem:
+          - paragraph: Nome completo
+          - paragraph: "Antes: Selma Lago"
+          - paragraph: "Agora: Selma Lago Pinhal"
+      - 'button "Desfazer: A ficha de Selma Lago mudou"': Desfazer
+    - listitem:
+      - button "Tito Pinhal entrou na árvore"
+      - text: Alma Lago, 14/05/2026, 09:00
+      - 'button "Desfazer: Tito Pinhal entrou na árvore"': Desfazer

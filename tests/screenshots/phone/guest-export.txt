@@ -1,0 +1,12 @@
+accessibility problems:
+
+
+- dialog "Exportar":
+  - heading "Exportar" [level=2]
+  - button "Fechar"
+  - button "Imagem Um cartão da árvore, para guardar ou mandar no WhatsApp"
+  - button "Para imprimir Só para quem é da família" [disabled]
+  - button "Para outros programas Só para quem é da família" [disabled]
+  - button "Descendentes Todos os que vieram de uma pessoa ou de um casal, por geração"
+  - button "Folha de família Uma página por casal, com os pais, os filhos e os documentos"
+  - button "Dossiê de uma pessoa Só para quem é da família" [disabled]

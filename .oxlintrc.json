@@ -6,7 +6,9 @@
       "files": [
         "source/client/main.ts",
         "source/client/scenes/documents/picture-worker.ts",
-        "source/client/scenes/print-tree/print-worker.ts"
+        "source/client/scenes/print-tree/print-worker.ts",
+        "tests/screens/screen-server.ts",
+        "tests/screens/worker-modules.ts"
       ],
       "rules": { "jest/require-hook": "off", "vitest/require-hook": "off" }
     },
@@ -27,6 +29,17 @@
     {
       "files": ["source/client/**/*.ts", "tests/client/scenes/**/*.ts"],
       "rules": { "id-length": ["error", { "exceptions": ["T", "x", "y", "z"] }] }
+    },
+    {
+      "files": ["tests/screens/close-pictures.ts", "tests/screens/open-pictures.ts"],
+      "rules": { "import/no-default-export": "off" }
+    },
+    {
+      "files": ["tests/browser/**/*.ts", "tests/screens/**/*.ts"],
+      "rules": {
+        "id-length": ["error", { "exceptions": ["T", "x", "y"] }],
+        "no-magic-numbers": "off"
+      }
     },
     { "files": ["source/infrastructure/failure-log.ts"], "rules": { "no-console": "off" } }
   ]

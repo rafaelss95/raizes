@@ -1,0 +1,12 @@
+accessibility problems:
+
+
+- dialog "Manutenção":
+  - heading "Manutenção" [level=2]
+  - text: Só você vê
+  - button "Fechar"
+  - group "Manutenção":
+    - button "Cópias"
+    - button "Erros" [pressed]
+  - text: Nenhum erro por aqui
+  - paragraph: Se algo quebrar no dispositivo de alguém, aparece aqui e no sino.

@@ -36,7 +36,8 @@ import {
 
 const CLIENT_FOLDER = fileURLToPath(new URL('source/client', import.meta.url));
 const EMPTY_LIST = '[]';
-const FAMILY_FILE = fileURLToPath(new URL('data/family.json', import.meta.url));
+const FAMILY_FILE =
+  process.env.FAMILY_FILE ?? fileURLToPath(new URL('data/family.json', import.meta.url));
 const GUEST_PAGE = join(CLIENT_FOLDER, 'guest/index.html');
 const HOME_ICON_PATH = '/icons/apple-touch-icon.png';
 const MARKUP_FOLDER = join(CLIENT_FOLDER, 'markup');

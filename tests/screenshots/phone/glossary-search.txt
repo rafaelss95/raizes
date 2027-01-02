@@ -1,0 +1,15 @@
+accessibility problems:
+
+
+- dialog "Glossário":
+  - heading "Glossário" [level=2]
+  - button "Fechar"
+  - searchbox "Buscar palavra": freg
+  - paragraph: 1 palavra
+  - heading "F" [level=3]
+  - term: Freguesia
+  - definition: Paróquia e também o território dela. Quem morava ali era "freguês" da paróquia. Ainda é o nome de uma divisão do município em Portugal.
+  - definition: "Nos papéis também aparece como: freguezia."
+  - definition:
+    - button "1 documento"
+  - paragraph: Significados conferidos no Novo Dicionário da Língua Portuguesa, de Cândido de Figueiredo, e em estudos de história do Brasil e da Igreja.

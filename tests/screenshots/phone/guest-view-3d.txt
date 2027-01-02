@@ -1,0 +1,22 @@
+accessibility problems:
+
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Filtros, 1 filtro ativo": Filtros 1
+    - button "Buscar pessoa ou documento"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa"
+      - button "Família"
+      - button "Gerações"
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa"
+      - button "3D" [pressed]
+    - button "Tela cheia"
+    - region "Árvore em 3D":
+      - paragraph: Arraste para girar. Toque em alguém para voar até lá.

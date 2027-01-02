@@ -1,0 +1,16 @@
+accessibility problems:
+
+
+- dialog "Sugestões":
+  - heading "Sugestões recebidas" [level=2]
+  - text: Só administradores veem
+  - button "Fechar"
+  - group "Situação das sugestões":
+    - button "Novas 1"
+    - button "Esperando 1" [pressed]
+    - button "Resolvidas 1"
+  - list:
+    - listitem:
+      - button "Dora Fausto Lago O clarinete ficou com o tio Clóvis. Ele ainda toca nas festas. Esperando resposta há 4 dias":
+        - text: Dora Fausto Lago O clarinete ficou com o tio Clóvis. Ele ainda toca nas festas. Esperando resposta
+        - time: há 4 dias

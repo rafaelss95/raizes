@@ -1,0 +1,13 @@
+accessibility problems:
+
+
+- dialog "Sugestões":
+  - heading "Sugestões recebidas" [level=2]
+  - text: Só você vê
+  - button "Fechar"
+  - group "Situação das sugestões":
+    - button "Novas" [pressed]
+    - button "Esperando"
+    - button "Resolvidas"
+  - text: Nenhuma sugestão nova
+  - paragraph: O que a família enviar pelo site aparece aqui para você revisar.

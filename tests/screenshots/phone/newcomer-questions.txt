@@ -1,0 +1,70 @@
+accessibility problems:
+
+
+- dialog "Dúvidas":
+  - heading "Dúvidas" [level=2]
+  - button "Fechar"
+  - group "Situação das dúvidas":
+    - button "Em aberto 24" [pressed]
+    - button "Pedidos 1"
+    - button "Diário"
+  - button "Tipo de dúvida Todos": Todos
+  - heading "Quem eram os pais 20" [level=3]
+  - list:
+    - listitem:
+      - button "Quem eram os pais de Davi Pomar?"
+    - listitem:
+      - button "Quem eram os pais de Celina Alvorada?"
+    - listitem:
+      - button "Quem eram os pais de Gilda da Fonte?"
+    - listitem:
+      - button "Quem eram os pais de Otto Campina?"
+    - listitem:
+      - button "Quem eram os pais de Elza Salgueiro?"
+    - listitem:
+      - button "Quem eram os pais de Saul Bosque? 1 hipótese"
+    - listitem:
+      - button "Quem eram os pais de Iracema das Dunas?"
+    - listitem:
+      - button "Quem eram os pais de Fausto da Ladeira?"
+    - listitem:
+      - button "Quem eram os pais de Noêmia Cordilheira?"
+    - listitem:
+      - button "Quem eram os pais de Odete do Recife?"
+    - listitem:
+      - button "Quem eram os pais de Ivo do Outeiro?"
+    - listitem:
+      - button "Quem eram os pais de Zulmira Pinhal?"
+    - listitem:
+      - button "Quem eram os pais de Caio Capim?"
+    - listitem:
+      - button "Quem eram os pais de Gilda Alvorada?"
+    - listitem:
+      - button "Quem eram os pais de Nestor da Serra?"
+    - listitem:
+      - button "Quem eram os pais de Celina da Fonte?"
+    - listitem:
+      - button "Quem eram os pais de Davi do Vale?"
+    - listitem:
+      - button "Quem eram os pais de Elza Cordilheira?"
+    - listitem:
+      - button "Quem eram os pais de Otto Lago?"
+    - listitem:
+      - button "Quem eram os pais de Iracema do Recife?"
+  - heading "Ligações a confirmar 2" [level=3]
+  - list:
+    - listitem:
+      - button "Que documento prova que Ivo da Serra é filho de Saul da Serra e Gilda da Fonte? 1 hipótese"
+    - listitem:
+      - button "Que documento prova que Nestor do Vale é filho de Heitor do Vale e Odete do Recife?"
+  - heading "Outros parentes 1" [level=3]
+  - list:
+    - listitem:
+      - button "Quando e onde foi o casamento de Silvio Lago?"
+  - heading "Ainda sem pista 1" [level=3]
+  - list:
+    - listitem:
+      - button "Quem eram os pais de Odete Penedo?"
+  - button "Montar pedido de pesquisa Só você vê":
+    - text: Montar pedido de pesquisa
+    - img "Só você vê"

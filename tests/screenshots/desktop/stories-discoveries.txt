@@ -1,0 +1,82 @@
+accessibility problems:
+
+
+- dialog "Histórias":
+  - heading "Histórias" [level=2]
+  - button "Fechar"
+  - group "Partes das histórias":
+    - button "Melhores"
+    - button "Ramos"
+    - button "Descobertas" [pressed]
+  - group "Assuntos":
+    - button "Recordes" [pressed]
+    - button "Casos"
+    - button "Trabalho"
+  - heading "Vidas" [level=3]
+  - article:
+    - paragraph: Vida mais longa
+    - heading "Odete da Ladeira e Otto Campina, 84 anos" [level=4]
+    - paragraph: Odete da Ladeira nasceu em 1900 e faleceu em 1984. Otto Campina nasceu em 1872 e faleceu em 1957.
+    - text: "Fichas:"
+    - link "Odete da Ladeira":
+      - /url: http://localhost:4620/?person=line13
+    - link "Otto Campina":
+      - /url: http://localhost:4620/?person=line22
+  - article:
+    - paragraph: Maior número de filhos
+    - heading "Heitor Lago e Iracema Pomar, 3 filhos" [level=4]
+    - text: "Fichas:"
+    - link "Heitor Lago":
+      - /url: http://localhost:4620/?person=line8
+    - link "Iracema Pomar":
+      - /url: http://localhost:4620/?person=line9
+  - article:
+    - paragraph: Partilha
+    - heading "Um relógio para cinco" [level=4]
+    - paragraph: O relógio de parede de Otto Campina foi dividido entre cinco herdeiros.
+    - button "Inventário na comarca de Monte Sereno": Ver o documento
+    - link "Ver a ficha":
+      - /url: http://localhost:4620/?person=line22
+  - article:
+    - paragraph: Casamento mais longo
+    - heading "Caio Bosque e Odete da Ladeira, 50 anos" [level=4]
+    - paragraph: Casaram em 1927. Caio Bosque faleceu em 1978.
+    - text: "Fichas:"
+    - link "Caio Bosque":
+      - /url: http://localhost:4620/?person=line12
+    - link "Odete da Ladeira":
+      - /url: http://localhost:4620/?person=line13
+  - article:
+    - paragraph: Maior número de casamentos
+    - heading "Fausto Lago, 2 casamentos" [level=4]
+    - paragraph: Casou em 1956 e 1971.
+    - link "Ver a ficha":
+      - /url: http://localhost:4620/?person=line4
+  - article:
+    - paragraph: Casamento com menos idade
+    - heading "Celina da Serra, 23 anos" [level=4]
+    - paragraph: Casou em março de 1956 com Fausto Lago, de 27 anos.
+    - link "Ver a ficha":
+      - /url: http://localhost:4620/?person=line5
+  - heading "Nomes e lugares" [level=3]
+  - article:
+    - paragraph: Nome mais comum na família
+    - heading "Celina, Davi, Elza, Gilda, Iracema, Nestor, Odete, Otto e Saul, 3 pessoas" [level=4]
+    - paragraph: Depois vêm Alma, com 2, e Fausto, com 2.
+  - article:
+    - paragraph: Cidade com mais gente da família
+    - heading "Lagoa Mansa e Monte Sereno" [level=4]
+    - paragraph: 33 pessoas da família estão ligadas a cada uma.
+  - heading "Mais antigos" [level=3]
+  - article:
+    - paragraph: Nascimento mais antigo
+    - heading "Otto Lago, 1812" [level=4]
+    - paragraph: Vila Serena, Portugal.
+    - link "Ver a ficha":
+      - /url: http://localhost:4620/?person=line64
+  - article:
+    - paragraph: Documento mais antigo de um antepassado
+    - heading "Carta sobre a estrada do Outeiro, 1866" [level=4]
+    - button "Carta sobre a estrada do Outeiro": Ver o documento
+    - link "Ver a ficha":
+      - /url: http://localhost:4620/?person=line18
