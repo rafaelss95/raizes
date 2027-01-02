@@ -1,4 +1,4 @@
-import type { TextPlace } from '#source/client/family/family-types';
+import type { FamilyDocument, TextPlace } from '#source/client/family/family-types';
 import type { ReadingProgress } from '#source/client/scenes/documents/reading-progress';
 import type { LinePlace } from '#source/client/scenes/documents/reading-script';
 import type { ReadingSpeed } from '#source/client/scenes/documents/reading-speed';
@@ -75,7 +75,10 @@ export function marksOf(view: ReadingView): (item: ReadingItem, line?: number | 
   };
 }
 
-export function skipText({ isFinished, picture }: ReadingView, isLocked: boolean): string {
+export function skipText(
+  { isFinished, picture }: ReadingView,
+  { familyDocument, isLocked }: ReadSession,
+): string | null {
   if (isLocked) {
     return documentTexts.openAsYourself;
   }
@@ -85,6 +88,9 @@ export function skipText({ isFinished, picture }: ReadingView, isLocked: boolean
     case PictureState.LOADING:
     case PictureState.READY:
     case PictureState.WAITING:
+      if (familyDocument.passages.length === 0) {
+        return null;
+      }
       return isFinished ? documentTexts.readAgain : documentTexts.skip;
   }
 }
@@ -96,6 +102,8 @@ export function waitText(picture: PictureState, isLocked: boolean): string | nul
 function isPointedLine(places: ReadonlyArray<TextPlace>, pointed: LinePlace | null): boolean {
   return pointed != null && isMarkedLine(places, pointed.passageIndex, pointed.lineIndex);
 }
+
+type ReadSession = { familyDocument: FamilyDocument; isLocked: boolean };
 
 export type ReadingScroll = { goal: ScrollGoal; id: string | null };
 
