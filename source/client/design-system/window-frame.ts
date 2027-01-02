@@ -7,6 +7,7 @@ const WindowFrameContext = createContext<WindowFrame>({
   isInstant: false,
   name: '',
   onClose: noop,
+  order: 0,
   value: '',
 });
 export const WindowFrameProvider = WindowFrameContext.Provider;
@@ -31,5 +32,6 @@ export type WindowFrame = {
   isInstant: boolean;
   name: string;
   onClose: () => void;
+  order: number;
   value: string;
 };
