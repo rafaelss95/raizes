@@ -23,7 +23,7 @@ test('searches the family once for all the relatives by marriage of a person', (
     ...model,
     id: nameOf(index),
     relationships: [spouseOf(nameOf(index - 1))],
-    get siblings(): string[] {
+    get siblings(): ReadonlyArray<string> {
       read();
       return [];
     },

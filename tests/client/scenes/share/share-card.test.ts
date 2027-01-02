@@ -9,7 +9,7 @@ import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 const ANCESTOR_COUNT = 4;
-const countSentence = ancestorsSentence(ANCESTOR_COUNT, 'Ana Clara');
+const COUNT_SENTENCE = ancestorsSentence(ANCESTOR_COUNT, 'Ana Clara');
 
 function cardTexts(id: string): ReadonlyArray<string> {
   return textsOn(drawnCanvas(id));
@@ -26,9 +26,9 @@ function drawnCanvas(id: string): FakeCanvas {
 test('writes the count and the sentence over the picture', () => {
   openWholePage();
   setViewer(null);
-  expect(cardTexts('child')).toStrictEqual([String(ANCESTOR_COUNT), countSentence]);
+  expect(cardTexts('child')).toStrictEqual([String(ANCESTOR_COUNT), COUNT_SENTENCE]);
   const { sentence } = drawnShareCard('child');
-  expect(sentence).toBe(`${String(ANCESTOR_COUNT)} ${countSentence}`);
+  expect(sentence).toBe(`${String(ANCESTOR_COUNT)} ${COUNT_SENTENCE}`);
 });
 
 test('counts once an ancestor of both sides', () => {

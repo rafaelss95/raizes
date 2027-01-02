@@ -99,7 +99,7 @@ export async function watchTimers(page: Page): Promise<void> {
         pendingTimers.delete(Number(timer));
         clearNative(timer);
       };
-      const set = (run: unknown, wait = 0, ...values: unknown[]): number => {
+      const set = (run: unknown, wait = 0, ...values: ReadonlyArray<unknown>): number => {
         const timerDepth = depth + 1;
         const timer = Number(
           setNative(() => {

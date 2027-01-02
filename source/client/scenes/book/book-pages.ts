@@ -343,7 +343,7 @@ type Book = {
   missingSheets: string[];
   rootId: string;
   showPages: () => void;
-  starts: Map<BookPart, number>;
+  starts: ReadonlyMap<BookPart, number>;
   writer: BookWriter;
 };
 

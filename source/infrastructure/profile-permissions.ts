@@ -90,6 +90,6 @@ export type Permissions = Readonly<Record<SwitchName, boolean>> & ReservedPermis
 
 export type Profiles = Readonly<Record<ConfigurableProfile, Permissions>>;
 
-type ReservedPermission = { readonly reservedReach: ReservedReach };
+type ReservedPermission = { reservedReach: ReservedReach };
 
 export type SwitchName = (typeof switchNames)[number];

@@ -9,7 +9,7 @@ const clock = { idCount: 0, moment: instantFrom(SCREEN_MOMENT).getTime() };
 
 export function freezeClock(): void {
   const frozen = new Proxy(RealDate, {
-    construct: (target, parameters: unknown[]): Date =>
+    construct: (target, parameters: ReadonlyArray<unknown>): Date =>
       parameters.length === 0
         ? new RealDate(clock.moment)
         : Reflect.construct<unknown[], Date>(target, parameters),

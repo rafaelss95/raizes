@@ -76,7 +76,7 @@ function isStateMatch(element: SelectableElement, name: string): boolean {
   return element.states.has(name);
 }
 
-type ElementStates = { readonly states: ReadonlySet<string> };
+type ElementStates = { states: ReadonlySet<string> };
 
 export type SelectableElement = ElementStates & FakeElement;
 
