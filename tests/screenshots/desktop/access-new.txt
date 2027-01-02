@@ -1,0 +1,16 @@
+accessibility problems:
+
+
+- dialog "Adicionar e-mail":
+  - button "Voltar para a lista"
+  - heading "Adicionar e-mail" [level=2]
+  - button "Fechar"
+  - text: E-mail
+  - textbox "E-mail":
+    - /placeholder: pessoa@exemplo.com
+  - text: Perfil de acesso
+  - button "Perfil de acesso Família": Família
+  - text: Quem é na árvore
+  - button "Quem é na árvore Escolher pessoa": Escolher pessoa
+  - paragraph: Use o e-mail da conta do Google. A família vê e envia tudo.
+  - button "Adicionar e-mail"

@@ -1,0 +1,16 @@
+accessibility problems:
+
+
+- dialog "Aparência":
+  - heading "Aparência" [level=2]
+  - button "Fechar"
+  - group "Tema":
+    - heading "Tema" [level=3]
+    - button "Dispositivo" [pressed]
+    - button "Claro"
+    - button "Escuro"
+  - group "Tamanho da letra":
+    - heading "Tamanho da letra" [level=3]
+    - button "Normal" [pressed]
+    - button "Grande"
+    - button "Maior"

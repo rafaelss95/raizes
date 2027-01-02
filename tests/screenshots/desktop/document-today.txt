@@ -1,0 +1,46 @@
+accessibility problems:
+
+
+- dialog "Batismo na igreja de Monte Sereno":
+  - img "Página original do livro"
+  - button "Folha anterior" [disabled]
+  - text: Folha 1 de 2
+  - button "Próxima folha"
+  - heading "Batismo na igreja de Monte Sereno" [level=2]
+  - paragraph: Seu trisavô, 1899
+  - button "Comparar com outro documento"
+  - text: Quem pode abrir
+  - group "Quem pode abrir":
+    - button "Toda a família" [pressed]
+    - button "Reservado"
+  - paragraph: Qualquer pessoa da família abre este documento.
+  - group "Versão do texto":
+    - button "Português da época"
+    - button "Português de hoje" [pressed]
+  - paragraph: Escolha uma frase para ver onde ela está no livro.
+  - button "Ouvir o texto em português de hoje"
+  - button "Corrigir o texto em português de hoje"
+  - paragraph:
+    - text: No dia 10 de janeiro de 1899, batizei Nestor,
+    - button "filho legítimo"
+    - text: de Saul Lago e de Odete Penedo, desta paróquia. Os padrinhos foram Ivo Capim e Quitéria Salgueiro. Assina o padre Bento Alvorada. Declaro também que ele nasceu na casa dos avós.
+  - heading "Palavras antigas" [level=4]
+  - term: "freguezia:"
+  - definition: Área atendida por uma igreja, com o seu padre.
+  - heading "Resumo" [level=3]
+  - button "Ouvir o resumo"
+  - button "Corrigir o resumo"
+  - paragraph:
+    - text: Batismo de Nestor,
+    - button "filho legítimo"
+    - text: de Saul Lago e Odete Penedo, em Monte Sereno. Os padrinhos foram Ivo Capim e Quitéria Salgueiro.
+  - paragraph: Livro 01, folha 12.
+  - group "Velocidade da leitura":
+    - button "0,5x"
+    - button "1x" [pressed]
+    - button "2x"
+  - button "Ouvir"
+  - link "Ver fonte ↗":
+    - /url: https://registros.example.test/doc-01/1
+  - button "Ler de novo"
+  - button "Fechar"

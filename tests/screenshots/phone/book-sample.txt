@@ -1,0 +1,36 @@
+accessibility problems:
+scrollable-region-focusable: 1
+
+- dialog "Livro":
+  - heading "Livro" [level=2]
+  - paragraph: 19 páginas
+  - button "Fechar"
+  - text: Capa, árvore e gerações 12 páginas
+  - emphasis: Sempre entra
+  - text: Histórias 7 páginas
+  - checkbox "Histórias" [checked]
+  - button "Fichas das pessoas 48 páginas fora do livro Escolher"
+  - checkbox "Fichas das pessoas"
+  - button "Documentos originais 18 páginas fora do livro Escolher"
+  - checkbox "Documentos originais"
+  - text: Índice de nomes 1 página fora do livro
+  - checkbox "Índice de nomes"
+  - paragraph: Toque em uma página para ver maior.
+  - button "Usar tudo"
+  - 'button "Ver maior: Capa"'
+  - 'button "Ver maior: Árvore"'
+  - 'button "Ver maior: As gerações em leque"'
+  - 'button "Ver maior: Histórias"'
+  - 'button "Ver maior: Histórias"'
+  - 'button "Ver maior: Fichas das pessoas" [disabled]'
+  - 'button "Ver maior: Fichas das pessoas" [disabled]'
+  - 'button "Ver maior: Documentos originais" [disabled]'
+  - 'button "Ver maior: Documentos originais" [disabled]'
+  - 'button "Ver maior: Índice de nomes" [disabled]'
+  - button "Criar PDF"
+  - group "Livro":
+    - heading "Árvore" [level=3]
+    - button "Fechar"
+    - button "Página anterior"
+    - text: Amostra 2 de 5
+    - button "Próxima página"

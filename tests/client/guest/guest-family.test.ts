@@ -199,6 +199,17 @@ test('keeps the reason of a probable place, unless it tells about someone alive'
   ).toStrictEqual([{ ...place, reason: 'Only a clue.' }, place]);
 });
 
+test('shows a birth in a place that has the name of someone alive', () => {
+  const birth = 'Born in Eva Alta, Northtown, and not at home.';
+  const places = [{ fact: LifeFact.BIRTH, label: 'Birth', place: 'Eva Alta, Northtown' }];
+  const open = guestPerson('grandfather', { birth, places });
+  expect(open).toMatchObject({ birth, places });
+  expect(
+    guestPerson('grandfather', { birth: `${birth} Eva told it.`, places })?.birth,
+  ).toBeUndefined();
+  expect(guestPerson('grandfather', { birth })?.birth).toBeUndefined();
+});
+
 test('hides the marriage of the dead whom only the living partner names', () => {
   const changes = { marriage: '1952', relationships: [] };
   expect(guestPerson('grandfather', changes)).not.toHaveProperty('marriage');

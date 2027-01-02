@@ -1,0 +1,21 @@
+accessibility problems:
+
+
+- dialog "Para imprimir":
+  - button "Voltar para as opções"
+  - heading "Para imprimir" [level=2]
+  - button "Fechar"
+  - img "Família toda"
+  - button "Ver de perto"
+  - group:
+    - button "Copa 31 pessoas"
+    - button "Anéis 41 pessoas"
+    - button "Família toda 52 pessoas" [pressed]
+  - paragraph: Todo mundo, com tios, primos e casamentos. Boa para uma festa da família. Entra só quem aparece na árvore agora. Para levar mais gente, mude os Filtros.
+  - group "Tamanho do papel":
+    - button "A3 42 × 30 cm"
+    - button "A2 59 × 42 cm"
+    - button "A1 84 × 59 cm" [pressed]
+  - paragraph: O PDF já vai com 3 mm de sobra para o corte da gráfica.
+  - link "Baixar PDF":
+    - /url: blob:http://localhost:4620/…

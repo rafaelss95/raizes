@@ -1,0 +1,48 @@
+accessibility problems:
+scrollable-region-focusable: 1
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Filtros, 1 filtro ativo": Filtros 1
+    - button "Buscar pessoa ou documento"
+    - button "Notificações, 5 não lidas"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa" [pressed]
+      - button "Família"
+      - button "Gerações"
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa"
+      - button "3D"
+    - 'button "Fausto Lago, Avô, Origem: São Paulo, Brasil"': FL Avô Fausto Lago 1928 – 1999
+    - 'button "Celina da Serra, Avó, Origem: São Paulo, Brasil"': CS Avó Celina da Serra 1932 – 1991
+    - 'button "Davi Lago, Pai, Origem: Bahia, Brasil"': DL Pai Davi Lago 1959 –
+    - 'button "Elza do Vale, Avó, Origem: São Paulo, Brasil"': EV Avó Elza do Vale 1930 – 2003
+    - 'button "Otto Bosque, Avô, Origem: Bahia, Brasil"': OB Avô Otto Bosque 1931 – 1997
+    - 'button "Gilda Bosque, Mãe, Origem: São Paulo, Brasil"': GB Mãe Gilda Bosque 1958 –
+    - 'button "Alma Lago, Você, Origem: São Paulo, Brasil"': AL Você Alma Lago 1990 –
+    - 'button "Breno Salina, Marido, Origem: São Paulo, Brasil"': BS Marido Breno Salina 1988 –
+    - 'button "Lia Lago Salina, Filha, Origem: São Paulo, Brasil"': LS Filha Lia Salina 2016 –
+    - 'button "Téo Lago Salina, Filho, Origem: Bahia, Brasil"': TS Filho Téo Salina 2019 –
+    - 'button "Casados: Fausto Lago e Celina da Serra"'
+    - 'button "Casados: Davi Lago e Gilda Bosque"'
+    - 'button "Casados: Otto Bosque e Elza do Vale"'
+    - 'button "Casados: Alma Lago e Breno Salina"'
+    - button "Abrir pais de Fausto": Pais
+    - button "Abrir pais de Celina da Serra": Pais
+    - button "Abrir 2 irmãos de Davi": 2 irmãos
+    - button "Abrir pais de Elza do Vale": Pais
+    - button "Abrir pais de Otto": Pais
+    - button "Abrir 1 irmão de Gilda": 1 irmão
+    - button "Abrir 2 irmãos de Alma": 2 irmãos
+    - button "Fechar 2 filhos de Alma" [expanded]: 2 filhos
+    - button "Abrir ramos"
+    - button "Centralizar a árvore"
+    - button "Enquadrar a árvore na tela"
+    - button "Tela cheia"
+    - group "Legenda": "Ramo pela cor do círculo Bandeira onde nasceu Fonte pela cor do ponto Datas ~ é ano aproximado Parentesco Casados Sem casamento registrado Casal de parentes Irmãos, linha por cima Gêmeos, linhas em V Parentesco confirmado Muito provável: lemos uma cópia do papel, ou ele combina em vários pontos Provável: um livro ou outros papéis indicam A borda do cartão mostra o elo mais fraco até você. A linha do casal mostra a certeza do casamento. Filho de pais não casados. Vazado: os papéis discordam 2× Antepassado por mais de uma linha Novo Entrou desde a sua última visita. O ponto no + avisa que há alguém novo no ramo Toque em uma ligação para ver a relação entre os dois. Datas 1915 – Está vivo Faleceu 1915 – Faleceu, sem data 1980 Só a morte tem data Citado em 1915 Papel mais antigo com o nome Ponto e ramo Dados de certidão ou original Certidão, com data da família Informado pela família ou livro Lago / da Serra Bosque / do Vale"
+    - button "Legenda" [expanded]

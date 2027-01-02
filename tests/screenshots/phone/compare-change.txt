@@ -1,0 +1,35 @@
+accessibility problems:
+
+
+- dialog "Comparar documentos":
+  - heading "Comparar documentos" [level=2]
+  - button "Fechar"
+  - group "O que mostrar":
+    - button "Imagem" [pressed]
+    - button "Texto"
+  - button "Batismo na igreja de Monte Sereno. Trocar documento": Batismo na igreja de Monte Sereno Seu trisavô, 1899
+  - img "Imagem de Batismo na igreja de Monte Sereno"
+  - button "Aproximar"
+  - button "Afastar"
+  - button "Folha anterior" [disabled]
+  - text: Folha 1 de 2
+  - button "Próxima folha"
+  - button "Casamento no cartório de Lagoa Mansa. Trocar documento": Casamento no cartório de Lagoa Mansa Cita Heitor Lago e Iracema Pomar, seus bisavós, 1927
+  - img "Imagem de Casamento no cartório de Lagoa Mansa"
+  - button "Aproximar"
+  - button "Afastar"
+  - button "Voltar"
+  - heading "Escolher documento" [level=2]
+  - searchbox "Buscar documento, ano ou pessoa"
+  - status
+  - heading "Citam as mesmas pessoas" [level=3]
+  - button "Óbito no cartório de Campo Claro Cita Heitor Lago, seu bisavô, 1974"
+  - heading "Outros documentos" [level=3]
+  - button "Batismo na igreja de Monte Sereno Seu trisavô, 1899"
+  - button "Inventário na comarca de Monte Sereno Cita Otto Campina, seu trisavô, 1911"
+  - button "Lista do vapor Aurora Cita Saul Lago e Odete Penedo, seus tetravós, 1890"
+  - button "Nascimento no cartório de Lagoa Mansa Pista Cita Celina da Serra, sua avó, 1932"
+  - button "Carta sobre a estrada do Outeiro Cita Davi Pomar, seu trisavô, 1866"
+  - button "Reservado Certidão reservada Cita Alma Lago, 1990":
+    - img "Reservado"
+    - text: Certidão reservada Cita Alma Lago, 1990

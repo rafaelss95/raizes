@@ -1,0 +1,35 @@
+accessibility problems:
+
+
+- dialog "Inventário na comarca de Monte Sereno":
+  - img "Página original do livro"
+  - button "Folha anterior" [disabled]
+  - text: Folha 1 de 2
+  - button "Próxima folha"
+  - heading "Inventário na comarca de Monte Sereno" [level=2]
+  - paragraph: Cita Otto Campina, seu trisavô, 1911
+  - button "Comparar com outro documento"
+  - text: Quem pode abrir
+  - group "Quem pode abrir":
+    - button "Toda a família" [pressed]
+    - button "Reservado"
+  - paragraph: Qualquer pessoa da família abre este documento.
+  - heading "Transcrição" [level=3]
+  - paragraph: Escolha uma frase para ver onde ela está no livro.
+  - button "Ouvir a transcrição"
+  - button "Corrigir a transcrição"
+  - paragraph: Inventario dos bens que ficaram de Otto Campina viuvo de Noemia uma casa coberta de telhas duas vacas e um relogio de parede Coube a cada herdeiro a quinta parte do que se vendeu em praça
+  - heading "Resumo" [level=3]
+  - button "Ouvir o resumo"
+  - button "Corrigir o resumo"
+  - paragraph: Inventário de Otto Campina. Ficaram uma casa coberta de telhas, duas vacas e um relógio de parede, divididos entre cinco herdeiros.
+  - paragraph: Livro 29, folha 12.
+  - group "Velocidade da leitura":
+    - button "0,5x"
+    - button "1x" [pressed]
+    - button "2x"
+  - button "Ouvir"
+  - link "Ver fonte ↗":
+    - /url: https://registros.example.test/doc-29/1
+  - button "Ler de novo"
+  - button "Fechar"

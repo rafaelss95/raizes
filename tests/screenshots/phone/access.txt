@@ -1,0 +1,24 @@
+accessibility problems:
+
+
+- dialog "Acesso ao sistema":
+  - heading "Acesso ao sistema" [level=2]
+  - text: Só você vê
+  - button "Fechar"
+  - paragraph: 2 pessoas online agora
+  - paragraph: Online é quem usou o site nos últimos 10 minutos.
+  - button "Perfis de acesso"
+  - button "Registro"
+  - list "E-mails autorizados":
+    - listitem:
+      - button "Alma Lago alma@example.test Online agora Sessão acaba em 1 dia Administrador principal"
+    - listitem:
+      - button "Davi Lago davi@example.test Online agora Sessão acaba em 1 dia Administrador"
+    - listitem:
+      - button "Dora Lago dora@example.test Convite ainda não aceito Família"
+    - listitem:
+      - button "Levi do Vale Bosque levi@example.test Convite ainda não aceito Família"
+    - listitem:
+      - button "visita@example.test Convite ainda não aceito Convite acaba em 5 dias e 21 h Visitante"
+  - button "Atualizar"
+  - button "Adicionar e-mail"
