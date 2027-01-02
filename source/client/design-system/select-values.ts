@@ -13,7 +13,7 @@ export enum SelectLook {
 
 export const popupPlacement = {
   align: 'start',
-  collisionAvoidance: { align: 'shift' },
+  collisionAvoidance: { align: 'shift', fallbackAxisSide: 'none', side: 'flip' },
   collisionPadding: {
     bottom: SCREEN_EDGE_IN_PIXELS,
     left: SIDE_EDGE_IN_PIXELS,
