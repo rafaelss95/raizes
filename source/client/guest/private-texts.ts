@@ -5,6 +5,8 @@ const ACCENT_PATTERN = /\p{Diacritic}/gu;
 const NAMED_PATTERN = /(?<![.!?:]\s)(?<=\s|\()\p{Uppercase_Letter}[\p{Letter}'-]+/gu;
 const PERSONAL_PATTERN =
   /@|\b(?:bisnet|celular|cep|cpf|genr|identidade|net[ao]s?\b|nora|rg\b|sobrinh|telefone|titulo de eleitor|whatsapp)|\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/u;
+const PLACE_NAME_PATTERN = /^[^,]+/u;
+const UNJOINED_PATTERN = /^\S+ \S+$/u;
 const WORD_PATTERN = /[\p{Letter}'-]+/gu;
 const particles = new Set(['a', 'confirmar', 'da', 'das', 'de', 'do', 'dos', 'e', 'filho', 'nome']);
 
@@ -29,11 +31,15 @@ export function privateTextCheck({ people, reviewerName, surnames }: Family): Te
   const living = livingPeople(people).flatMap((person) => namesOf(person));
   const words = new Set([...living, reviewerName].flatMap((name) => ownWords(name, common)));
   const beginnings = new Set(living.flatMap((name) => fullBeginning(name)));
+  const places = new Set(placeNamesOf(people).filter((name) => !beginnings.has(name)));
   return (text) => {
     const written = wordsOf(text);
+    const isInPlace = (word: string, index: number): boolean =>
+      places.has(`${word} ${written[index + 1] ?? ''}`) ||
+      places.has(`${written[index - 1] ?? ''} ${word}`);
     return (
       PERSONAL_PATTERN.test(plainText(text)) ||
-      written.some((word) => words.has(word)) ||
+      written.some((word, index) => words.has(word) && !isInPlace(word, index)) ||
       written.some((word, index) => beginnings.has(`${word} ${written[index + 1] ?? ''}`))
     );
   };
@@ -70,6 +76,17 @@ function ownWords(name: string, common: ReadonlySet<string>): ReadonlyArray<stri
 
 function plainText(text: string): string {
   return text.normalize('NFD').replaceAll(ACCENT_PATTERN, '').toLowerCase();
+}
+
+function placeNamesOf(people: ReadonlyArray<Person>): ReadonlyArray<string> {
+  return people.flatMap((person) =>
+    isLiving(person)
+      ? []
+      : (person.places ?? []).flatMap(({ place }) => {
+          const [name = ''] = PLACE_NAME_PATTERN.exec(place) ?? [];
+          return UNJOINED_PATTERN.test(name) ? [wordsOf(name).join(' ')] : [];
+        }),
+  );
 }
 
 function wordsOf(text: string): ReadonlyArray<string> {
