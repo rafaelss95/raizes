@@ -1,0 +1,32 @@
+accessibility problems:
+
+
+- dialog "Lista do vapor Aurora":
+  - img "Página original do livro"
+  - heading "Lista do vapor Aurora" [level=2]
+  - paragraph: Cita Saul Lago e Odete Penedo, seus tetravós, 1890
+  - button "Comparar com outro documento"
+  - text: Quem pode abrir
+  - group "Quem pode abrir":
+    - button "Toda a família" [pressed]
+    - button "Reservado"
+  - paragraph: Qualquer pessoa da família abre este documento.
+  - heading "Transcrição" [level=3]
+  - paragraph: Escolha uma frase para ver onde ela está no livro.
+  - button "Ouvir a transcrição"
+  - button "Corrigir a transcrição"
+  - paragraph: Vapor Aurora entrado a quatro Saul Lago carpinteiro casado Odete Penedo sua mulher
+  - heading "Resumo" [level=3]
+  - button "Ouvir o resumo"
+  - button "Corrigir o resumo"
+  - paragraph: Chegada de Saul Lago, carpinteiro, e de Odete Penedo, no vapor Aurora.
+  - paragraph: Livro 30, folha 12.
+  - group "Velocidade da leitura":
+    - button "0,5x"
+    - button "1x" [pressed]
+    - button "2x"
+  - button "Ouvir"
+  - link "Ver fonte ↗":
+    - /url: https://registros.example.test/doc-30/1
+  - button "Ler de novo"
+  - button "Fechar"

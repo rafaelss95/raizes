@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { chooseMenuItem } from '#source/client/controls/menu-items';
 import { messageState } from '#source/client/controls/message-state';
 import { startPickerCopy, viewerText } from '#source/client/texts/windows-texts';
 import {
@@ -102,4 +103,12 @@ test('moves the focus into the windowElement and gives it back', () => {
   expect(FakeElement.focused).toBe(controlOf('start-modal'));
   controlOf('start-dismiss').click();
   expect(FakeElement.focused).toBe(opener);
+});
+
+test('gives the focus back to the menu that opened it', () => {
+  startSampleControls();
+  chooseMenuItem('start');
+  expect(FakeElement.focused).toBe(controlOf('start-modal'));
+  controlOf('start-close').click();
+  expect(FakeElement.focused).toBe(controlOf('menu-button'));
 });

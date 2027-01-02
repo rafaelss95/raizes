@@ -244,17 +244,12 @@ test.each(['access', 'alerts', 'history'])('never offers %s to a guest', async (
   expect(controlsLike({ data: { opens: name } })).toHaveLength(0);
 });
 
-test.each([['the book', 'openBook', 'book-modal']] as const)(
-  'opens nothing when a guest asks for %s',
-  (_name, action, windowElement) => {
-    openGuestPage();
-    pageAction(action)();
-    expect(controlOf(windowElement).hidden).toBe(true);
-  },
-);
-
-test('opens no suggestions when a guest asks for them', () => {
+test.each([
+  ['the book', 'openBook'],
+  ['the calendar', 'openCalendar'],
+  ['the suggestions', 'openSuggestions'],
+] as const)('opens no window when a guest asks for %s', (_name, action) => {
   openGuestPage();
-  pageAction('openSuggestions')();
+  pageAction(action)();
   expect(openWindows().size).toBe(0);
 });

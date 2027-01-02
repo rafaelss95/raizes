@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
-import type { Draw } from '#source/client/design-system/print-desk';
+import type { Draw } from '#source/client/design-system/drawing';
 import type { PaperSize, PrintSheet } from '#source/client/scenes/print-tree/print-types';
 import { useStore } from '#source/client/app/use-store';
 import { isTreeFiltered } from '#source/client/controls/tree-matches';

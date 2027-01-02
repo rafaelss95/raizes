@@ -20,6 +20,7 @@ import { startScrollBlocking } from '#source/client/windows/scroll-blocking';
 import { coverPage } from '#source/client/windows/scroll-lock';
 import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
 import { FakeResizeObserver } from '#tests/client/scenes/fakes/fake-resize-observer';
+import { MotionPreference, preferMotion } from '#tests/client/support/motion-preference';
 import { pageButton } from '#tests/client/support/page-button';
 import { settled, settledAtOnce, showScreenPage } from '#tests/client/windows/screen-page';
 import { datedFamily } from '#tests/support/dated-family';
@@ -137,6 +138,16 @@ test('fills the root and tells the year as the visitor goes down', async () => {
   await scrollTo(8400);
   expect(screen.getByTestId('current-year')).toBeEmptyDOMElement();
   expect(seenMarks()).not.toContain(false);
+});
+
+test('follows the choice of less motion while it is open', async () => {
+  preferMotion(MotionPreference.REDUCED);
+  await openTimeline();
+  await scrollTo(0);
+  expect(seenMarks()).not.toContain(false);
+  await settled(() => preferMotion(MotionPreference.FREE));
+  await scrollTo(0);
+  expect(seenMarks()).toContain(false);
 });
 
 test('draws again when the page changes its width', async () => {

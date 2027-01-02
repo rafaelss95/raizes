@@ -137,6 +137,8 @@ test('leaves alone another review that opened while the last one is sent', async
 });
 
 test('goes back to the page when the review did not come from the list', async () => {
+  await openRow('outside');
+  await answered(() => showWindows(new Map()));
   await answered(() => closeWindow(WindowName.QUESTIONS));
   await answered(() => showWindows(new Map([[WindowName.HYPOTHESIS, 'outside']])));
   expect(isOpen(WindowName.HYPOTHESIS)).toBe(true);

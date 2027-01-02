@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { ScreenProps } from '#source/client/windows/window-screens';
 import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
@@ -9,6 +9,7 @@ import {
   WindowHeight,
   WindowLayer,
   WindowTop,
+  WindowValue,
   WindowWidth,
 } from '#source/client/design-system/window';
 import { useCloseGuard } from '#source/client/design-system/window-frame';
@@ -18,6 +19,8 @@ import { elementOf } from '#source/client/page/dom';
 import { registerScreen } from '#source/client/windows/register-screen';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 
+const COVERING = 'east';
+const SCROLLED_IN_PIXELS = 90;
 const TITLE = 'Lago';
 const parts = { aside: 'Mar', foot: 'Ilha', mark: 'Selo', top: 'Praia' };
 const onTitlePress = vi.fn<() => void>();
@@ -42,6 +45,20 @@ function SampleScreen({ value }: ScreenProps): ReactNode {
       width={WindowWidth.WIDE}
     >
       {value}
+    </PageWindow>
+  );
+}
+
+function CoveredScreen({ value }: ScreenProps): ReactNode {
+  return (
+    <PageWindow
+      cover={value === COVERING ? <p>{COVERING}</p> : null}
+      foot={parts.foot}
+      title={TITLE}
+      top={parts.top}
+      valueUse={WindowValue.COVER}
+    >
+      {parts.aside}
     </PageWindow>
   );
 }
@@ -112,4 +129,23 @@ test('holds the focus and shows the help beside the title when a window asks', a
   expect(element).toHaveTextContent(parts.mark);
   expect(element).toHaveTextContent(parts.top);
   expect(elementOf('page-header', HTMLElement)).toHaveAttribute('aria-hidden', 'true');
+});
+
+test('keeps the place of the list and rests every part under a cover', async () => {
+  await settled(() => registerScreen({ name: WindowName.BOOK, screen: CoveredScreen }));
+  await settled(() => showWindow(WindowName.BOOK, ''));
+  const element = screen.getAllByRole('dialog', { name: TITLE }).at(-1);
+  expect.assert(element != null);
+  const body = within(element).getByTestId('window-body');
+  body.scrollTop = SCROLLED_IN_PIXELS;
+  await settled(() => showWindow(WindowName.BOOK, COVERING));
+  expect(within(element).getByText(COVERING)).not.toHaveAttribute('inert');
+  expect(within(element).getByText(TITLE).parentElement).toHaveAttribute('inert');
+  for (const text of [parts.top, parts.aside, parts.foot]) {
+    expect(within(element).getByText(text)).toHaveAttribute('inert');
+  }
+  await settled(() => showWindow(WindowName.BOOK, ''));
+  expect(body).not.toHaveAttribute('inert');
+  expect(body.scrollTop).toBe(SCROLLED_IN_PIXELS);
+  await settled(() => closeWindow(WindowName.BOOK));
 });

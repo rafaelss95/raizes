@@ -1,3 +1,5 @@
+import type { WrittenLetter } from '#source/client/scenes/print-tree/letter-outlines';
+
 export enum PrintModel {
   CANOPY = 'canopy',
   FAMILY = 'family',
@@ -36,6 +38,6 @@ export type ShapeLook = {
   width?: number;
 };
 
-type ShapePath = { path: string; place?: PrintPlace };
+type ShapePath = { letters?: ReadonlyArray<WrittenLetter>; path?: string; place?: PrintPlace };
 
 export type SheetGrid = { across: number; down: number };

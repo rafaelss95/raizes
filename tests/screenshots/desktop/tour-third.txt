@@ -1,0 +1,8 @@
+accessibility problems:
+
+
+- dialog "Tour":
+  - paragraph: 3 de 3
+  - heading "Sabe algo a mais?" [level=2]
+  - paragraph: Toque no lápis para completar ou corrigir a ficha.
+  - button "Concluir"

@@ -1,0 +1,32 @@
+accessibility problems:
+
+
+- dialog "Óbito no cartório de Campo Claro":
+  - img "Página original do livro"
+  - heading "Óbito no cartório de Campo Claro" [level=2]
+  - paragraph: Cita Heitor Lago, seu bisavô, 1974
+  - button "Comparar com outro documento"
+  - text: Quem pode abrir
+  - group "Quem pode abrir":
+    - button "Toda a família" [pressed]
+    - button "Reservado"
+  - paragraph: Qualquer pessoa da família abre este documento.
+  - heading "Transcrição" [level=3]
+  - paragraph: Escolha uma frase para ver onde ela está no livro.
+  - button "Ouvir a transcrição"
+  - button "Corrigir a transcrição"
+  - paragraph: Faleceu de velhice Heitor Lago casado natural de Campo Claro deixou quatro filhos maiores
+  - heading "Resumo" [level=3]
+  - button "Ouvir o resumo"
+  - button "Corrigir o resumo"
+  - paragraph: Óbito de Heitor Lago, casado, natural de Campo Claro. Deixou quatro filhos.
+  - paragraph: Livro 03, folha 12.
+  - group "Velocidade da leitura":
+    - button "0,5x"
+    - button "1x" [pressed]
+    - button "2x"
+  - button "Ouvir"
+  - link "Ver fonte ↗":
+    - /url: https://registros.example.test/doc-03/1
+  - button "Ler de novo"
+  - button "Fechar"

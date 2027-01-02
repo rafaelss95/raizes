@@ -1,0 +1,42 @@
+accessibility problems:
+
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Buscar pessoa ou documento": Buscar pessoa ou documento Ctrl K
+    - button "Filtros, 1 filtro ativo": Filtros 1
+    - button "Notificações, 5 não lidas"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa" [pressed]
+      - button "Família"
+      - button "Gerações"
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa"
+      - button "3D"
+    - 'button "Fausto Lago, Avô, Origem: São Paulo, Brasil"': FL Fausto Lago
+    - 'button "Celina da Serra, Avó, Origem: São Paulo, Brasil"': CS Celina da Serra
+    - 'button "Davi Lago, Pai, Origem: Bahia, Brasil"': DL Davi Lago
+    - 'button "Elza do Vale, Avó, Origem: São Paulo, Brasil"': EV Elza do Vale
+    - 'button "Otto Bosque, Avô, Origem: Bahia, Brasil"': OB Otto Bosque
+    - 'button "Gilda Bosque, Mãe, Origem: São Paulo, Brasil"': GB Gilda Bosque
+    - 'button "Alma Lago, Você, Origem: São Paulo, Brasil"': AL Alma Lago
+    - 'button "Breno Salina, Marido, Origem: São Paulo, Brasil"': BS Breno Salina
+    - 'button "Lia Lago Salina, Filha, Origem: São Paulo, Brasil"': LS Lia Salina
+    - 'button "Téo Lago Salina, Filho, Origem: Bahia, Brasil"': TS Téo Salina
+    - 'button "Casados: Fausto Lago e Celina da Serra"'
+    - 'button "Casados: Davi Lago e Gilda Bosque"'
+    - 'button "Casados: Otto Bosque e Elza do Vale"'
+    - 'button "Casados: Alma Lago e Breno Salina"'
+    - button "Abrir ramos"
+    - button "Centralizar a árvore"
+    - button "Diminuir zoom": −
+    - button "Aumentar zoom": +
+    - button "Enquadrar a árvore na tela"
+    - button "Tela cheia"
+    - button "Legenda"
+  - contentinfo: Dados atualizados em 18/05/2026, por Alma Lago.

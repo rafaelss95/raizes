@@ -1,0 +1,13 @@
+accessibility problems:
+
+
+- dialog "Registro":
+  - button "Voltar para a lista"
+  - heading "Registro" [level=2]
+  - button "Fechar"
+  - list:
+    - listitem: visita@example.test Entrou na lista como Visitante 19/05/2026, 09:00 · Alma Lago
+    - listitem: Alma Lago Ligado a Alma Lago 01/04/2026, 09:00 · Alma Lago
+    - listitem: Levi do Vale Bosque Entrou na lista como Família 01/04/2026, 09:00 · Alma Lago
+    - listitem: Dora Lago Entrou na lista como Família 01/04/2026, 09:00 · Alma Lago
+    - listitem: Davi Lago Entrou na lista como Administrador 01/04/2026, 09:00 · Alma Lago

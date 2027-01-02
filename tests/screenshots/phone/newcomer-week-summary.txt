@@ -1,0 +1,16 @@
+accessibility problems:
+
+
+- dialog "Resumo da semana":
+  - heading "Resumo da semana" [level=2]
+  - text: Só você vê
+  - button "Fechar"
+  - paragraph: De 10 de maio a 17 de maio
+  - heading "Espera você" [level=3]
+  - paragraph: Ninguém espera a sua resposta.
+  - heading "Quebrou" [level=3]
+  - paragraph: Nada quebrou nesta semana.
+  - heading "Entrou na árvore 1" [level=3]
+  - list:
+    - listitem:
+      - 'button "O parentesco de Nestor do Vale subiu de nível Pai e mãe: de Provável para Muito provável. Os pais estão em duas listas de moradores que combinam na idade e na casa. 12/05/2026"'

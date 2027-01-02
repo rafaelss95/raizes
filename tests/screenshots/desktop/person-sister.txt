@@ -1,0 +1,127 @@
+accessibility problems:
+
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Buscar pessoa ou documento": Buscar pessoa ou documento Ctrl K
+    - button "Filtros, 1 filtro ativo": Filtros 1
+    - button "Notificações, 5 não lidas"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa" [pressed]
+      - button "Família"
+      - button "Gerações"
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa"
+      - button "3D"
+    - 'button "Otto Lago, Pentavô (5º), Origem: Portugal"': OL Pentavô (5º) Otto Lago 1812 – 1881
+    - 'button "Iracema do Recife, Pentavó (5ª), Origem: Portugal"': IR Pentavó (5ª) Iracema do Recife 1816 – 1892
+    - 'button "Saul Lago, Tetravô (4º), Origem: Portugal"': SL Tetravô (4º) Saul Lago 1843 – 1905
+    - 'button "Odete Penedo, Tetravó (4ª), Origem: Portugal"': OP Tetravó (4ª) Odete Penedo 1842 – 1911
+    - 'button "Nestor Lago Penedo, Trisavô (3º), Origem: São Paulo, Brasil"': NP Trisavô (3º) Nestor Penedo 1873 – 1947
+    - 'button "Caio Capim, Tetravô (4º), Origem: Portugal"': CC Tetravô (4º) Caio Capim 1841 – 1917
+    - 'button "Gilda Alvorada, Tetravó (4ª), Origem: Portugal"': GA Tetravó (4ª) Gilda Alvorada 1845 – 1928
+    - 'button "Zulmira Capim, Trisavó (3ª), Origem: São Paulo, Brasil"': ZC Trisavó (3ª) Zulmira Capim 1872 – 1953
+    - 'button "Heitor Lago, Bisavô, Origem: São Paulo, Brasil"': HL Bisavô Heitor Lago 1900 – 1980
+    - 'button "Davi Pomar, Trisavô (3º), Origem: Bahia, Brasil"': DP Trisavô (3º) Davi Pomar 1871 – 1928
+    - 'button "Celina Alvorada, Trisavó (3ª), Origem: São Paulo, Brasil"': CA Trisavó (3ª) Celina Alvorada 1870 – 1934
+    - 'button "Iracema Pomar, Bisavó, Origem: São Paulo, Brasil"': IP Bisavó Iracema Pomar 1899 – 1955
+    - 'button "Fausto Lago, Avô, Origem: São Paulo, Brasil"': FL Avô Fausto Lago 1928 – 1999
+    - 'button "Ivo da Serra, Bisavô, Origem: Bahia, Brasil, parentesco: muito provável"': IS Bisavô Ivo da Serra 1903 – 1966
+    - 'button "Otto Campina, Trisavô (3º), Origem: Bahia, Brasil"': OC Trisavô (3º) Otto Campina 1872 – 1957
+    - 'button "Elza Salgueiro, Trisavó (3ª), Origem: São Paulo, Brasil"': ES Trisavó (3ª) Elza Salgueiro 1871 – 1932
+    - 'button "Noêmia Campina, Bisavó, Origem: São Paulo, Brasil"': NC Bisavó Noêmia Campina 1902 – 1972
+    - 'button "Celina da Serra, Avó, Origem: São Paulo, Brasil"': CS Avó Celina da Serra 1932 – 1991
+    - 'button "Davi Lago, Pai, Origem: Bahia, Brasil"': DL Pai Davi Lago 1959 –
+    - 'button "Nestor do Vale, Bisavô, Origem: Bahia, Brasil, parentesco: provável"': NV Bisavô Nestor do Vale 1899 – 1959
+    - 'button "Ivo do Outeiro, Trisavô (3º), Origem: Bahia, Brasil"': IO Trisavô (3º) Ivo do Outeiro 1874 – 1953
+    - 'button "Zulmira Pinhal, Trisavó (3ª), Origem: São Paulo, Brasil"': ZP Trisavó (3ª) Zulmira Pinhal 1873 – 1928
+    - 'button "Alma do Outeiro, Bisavó, Origem: São Paulo, Brasil"': AO Bisavó Alma do Outeiro 1903 – 1970
+    - 'button "Elza do Vale, Avó, Origem: São Paulo, Brasil"': EV Avó Elza do Vale 1930 – 2003
+    - 'button "Saul Bosque, Trisavô (3º), Origem: São Paulo, Brasil"': SB Trisavô (3º) Saul Bosque 1870 – 1938
+    - 'button "Iracema das Dunas, Trisavó (3ª), Origem: São Paulo, Brasil"': ID Trisavó (3ª) Iracema das Dunas 1874 – 1949
+    - 'button "Caio Bosque, Bisavô, Origem: São Paulo, Brasil"': CB Bisavô Caio Bosque 1901 – 1978
+    - 'button "Fausto da Ladeira, Trisavô (3º), Origem: Bahia, Brasil"': FL Trisavô (3º) Fausto da Ladeira 1873 – 1955
+    - 'button "Noêmia Cordilheira, Trisavó (3ª), Origem: São Paulo, Brasil"': NC Trisavó (3ª) Noêmia Cordilheira 1872 – 1930
+    - 'button "Odete da Ladeira, Bisavó, Origem: São Paulo, Brasil"': OL Bisavó Odete da Ladeira 1900 – 1984
+    - 'button "Otto Bosque, Avô, Origem: Bahia, Brasil"': OB Avô Otto Bosque 1931 – 1997
+    - 'button "Gilda Bosque, Mãe, Origem: São Paulo, Brasil"': GB Mãe Gilda Bosque 1958 –
+    - 'button "Alma Lago, Você, Origem: São Paulo, Brasil"': AL Você Alma Lago 1990 –
+    - 'button "Breno Salina, Marido, Origem: São Paulo, Brasil"': BS Marido Breno Salina 1988 –
+    - 'button "Lia Lago Salina, Filha, Origem: São Paulo, Brasil"': LS Filha Lia Salina 2016 –
+    - 'button "Téo Lago Salina, Filho, Origem: Bahia, Brasil"': TS Filho Téo Salina 2019 –
+    - 'button "Dora Lago, Irmã, Origem: São Paulo, Brasil"': DL Irmã Dora Lago 1993 –
+    - 'button "Ravi Lago, Irmão, Origem: São Paulo, Brasil"': RL Irmão Ravi Lago 1996 –
+    - 'button "Casados: Otto Lago e Iracema do Recife"'
+    - 'button "Casados: Saul Lago e Odete Penedo"'
+    - 'button "Casados: Nestor Penedo e Zulmira Capim"'
+    - 'button "Casados: Caio Capim e Gilda Alvorada"'
+    - 'button "Casados: Heitor Lago e Iracema Pomar"'
+    - 'button "Casados: Davi Pomar e Celina Alvorada"'
+    - 'button "Casados: Fausto Lago e Celina da Serra"'
+    - 'button "Casados: Ivo da Serra e Noêmia Campina"'
+    - 'button "Casados: Otto Campina e Elza Salgueiro"'
+    - 'button "Casados: Davi Lago e Gilda Bosque"'
+    - 'button "Casados: Nestor do Vale e Alma do Outeiro"'
+    - 'button "Casados: Ivo do Outeiro e Zulmira Pinhal"'
+    - 'button "Casados: Saul Bosque e Iracema das Dunas"'
+    - 'button "Casados: Caio Bosque e Odete da Ladeira"'
+    - 'button "Casados: Fausto da Ladeira e Noêmia Cordilheira"'
+    - 'button "Casados: Otto Bosque e Elza do Vale"'
+    - 'button "Casados: Alma Lago e Breno Salina"'
+    - button "Fechar pais de Saul" [expanded]: Pais
+    - button "Fechar pais de Nestor" [expanded]: Pais
+    - button "Fechar pais de Zulmira Capim" [expanded]: Pais
+    - button "Fechar pais de Heitor" [expanded]: Pais
+    - button "Fechar pais de Iracema" [expanded]: Pais
+    - button "Abrir 2 irmãos de Fausto": 2 irmãos
+    - button "Fechar pais de Noêmia" [expanded]: Pais
+    - button "Fechar pais de Celina da Serra" [expanded]: Pais
+    - button "Abrir 2 irmãos de Davi": 2 irmãos
+    - button "Fechar pais de Alma do Outeiro" [expanded]: Pais
+    - button "Fechar pais de Elza do Vale" [expanded]: Pais
+    - button "Fechar pais de Caio" [expanded]: Pais
+    - button "Fechar pais de Odete da Ladeira" [expanded]: Pais
+    - button "Abrir 1 irmão de Otto": 1 irmão
+    - button "Abrir 1 irmão de Gilda": 1 irmão
+    - button "Fechar 2 irmãos de Alma" [expanded]: 2 irmãos
+    - button "Fechar 2 filhos de Alma" [expanded]: 2 filhos
+    - button "Abrir 1 filha de Ravi": 1 filha
+    - button "Abrir ramos"
+    - button "Centralizar a árvore"
+    - button "Diminuir zoom": −
+    - button "Aumentar zoom": +
+    - button "Enquadrar a árvore na tela"
+    - button "Tela cheia"
+    - button "Legenda"
+    - complementary "Ficha de Dora Lago":
+      - button "Ver a foto de Dora Lago"
+      - button "Trocar a foto de Dora Lago"
+      - text: Dora Lago Irmã
+      - button "Editar":
+        - img "Só administradores veem"
+      - button "Fechar"
+      - text: Parentesco Sua irmã Confirmado por documento Nascimento 06/06/1993,
+      - 'link "Naturalidade: Campo Claro/SP. Abrir no mapa"':
+        - /url: https://www.google.com/maps/search/?api=1&query=Campo%20Claro%2C%20SP%2C%20Brasil
+        - text: Campo Claro/SP
+      - text: Pai
+      - button "Davi Lago"
+      - text: Mãe
+      - button "Gilda Bosque"
+      - text: Irmãos
+      - button "Alma Lago"
+      - button "Ravi Lago"
+      - group: Documentos e fontes
+      - button "Mais"
+      - button "Ver como Dora"
+  - contentinfo: Dados atualizados em 18/05/2026, por Alma Lago.
+  - complementary "Você lembra?":
+    - text: Você lembra?
+    - paragraph: Em que ano você e Breno Salina se casaram?
+    - button "Agora não"
+    - button "Responder"

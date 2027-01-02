@@ -1,0 +1,19 @@
+accessibility problems:
+
+
+- dialog "Origens":
+  - button "Origens"
+  - button "Fechar"
+  - heading "Vila Serena 12,5%" [level=3]
+  - paragraph: As linhas param nestas pessoas. De onde a família veio antes, ainda não sabemos.
+  - list:
+    - listitem:
+      - button "Odete Penedo Tetravó (4ª) Nasceu neste lugar 3,1%"
+    - listitem:
+      - button "Caio Capim Tetravô (4º) Nasceu neste lugar 3,1%"
+    - listitem:
+      - button "Gilda Alvorada Tetravó (4ª) Nasceu neste lugar 3,1%"
+    - listitem:
+      - button "Otto Lago Pentavô (5º) Nasceu neste lugar 1,6%"
+    - listitem:
+      - button "Iracema do Recife Pentavó (5ª) Nasceu neste lugar 1,6%"

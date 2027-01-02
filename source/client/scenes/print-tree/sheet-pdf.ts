@@ -1,12 +1,15 @@
 import type { Color, PDFPage } from '@cantoo/pdf-lib';
-import { LineJoinStyle, PDFDocument, rgb, setLineJoin } from '@cantoo/pdf-lib';
+import { LineJoinStyle, PDFDocument, rgb, setFillingColor, setLineJoin } from '@cantoo/pdf-lib';
 import { hexadecimalFrom } from '@rafaelss95/toolkit/parsed-number';
+import type { PageFrame } from '#source/client/scenes/print-tree/letter-stamps';
 import type {
   PrintPaper,
   PrintShape,
   PrintSheet,
 } from '#source/client/scenes/print-tree/print-types';
+import { LetterStamps } from '#source/client/scenes/print-tree/letter-stamps';
 import { CUT_MILLIMETERS } from '#source/client/scenes/print-tree/print-paper';
+import { shapePath } from '#source/client/scenes/print-tree/shape-path';
 
 const OPAQUE = 1;
 const POINTS_PER_MILLIMETER = 72 / 25.4;
@@ -50,8 +53,14 @@ async function wholeDrawing(
     y: 0,
   });
   page.pushOperators(setLineJoin(LineJoinStyle.Round));
+  const frame = { left: bleed, scale, top: page.getHeight() - bleed };
+  const stamps = new LetterStamps(page);
   for (const shape of shapes) {
-    drawShape(page, shape, { left: bleed, scale, top: page.getHeight() - bleed });
+    if (isStamped(shape)) {
+      stampLetters(page, shape, frame, stamps);
+    } else {
+      drawShape(page, shape, frame);
+    }
   }
   return page;
 }
@@ -62,8 +71,9 @@ function colorOf(text: string): Color {
 }
 
 function drawShape(page: PDFPage, shape: PrintShape, { left, scale, top }: PageFrame): void {
-  const { dash = [], fill, opacity = OPAQUE, path, stroke, width = 1 } = shape;
+  const { dash = [], fill, opacity = OPAQUE, stroke, width = 1 } = shape;
   const { place = { scale: 1, x: 0, y: 0 } } = shape;
+  const path = shapePath(shape);
   if (path.length === 0) {
     return;
   }
@@ -78,4 +88,19 @@ function drawShape(page: PDFPage, shape: PrintShape, { left, scale, top }: PageF
   });
 }
 
-type PageFrame = { left: number; scale: number; top: number };
+function isStamped({ fill, letters, opacity = OPAQUE }: PrintShape): boolean {
+  return letters != null && fill != null && opacity === OPAQUE;
+}
+
+function stampLetters(
+  page: PDFPage,
+  { fill = '', letters = [] }: PrintShape,
+  frame: PageFrame,
+  stamps: LetterStamps,
+): void {
+  page.pushOperators(setFillingColor(colorOf(fill)));
+  const inked = letters.filter(({ commands }) => commands.length > 0);
+  for (const letter of inked) {
+    stamps.stamp(letter, frame);
+  }
+}

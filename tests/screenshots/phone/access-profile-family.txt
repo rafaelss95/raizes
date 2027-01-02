@@ -1,0 +1,20 @@
+accessibility problems:
+
+
+- dialog "Família":
+  - button "Voltar para a lista"
+  - heading "Família" [level=2]
+  - button "Fechar"
+  - text: 2 pessoas têm este perfil Dora Lago, Levi do Vale Bosque Enviar sugestões Correções e novidades, para quem aprova.
+  - switch "Enviar sugestões Correções e novidades, para quem aprova." [checked]
+  - text: Editar fichas No próprio ramo. Desfaz só o que a própria pessoa mudou.
+  - switch "Editar fichas No próprio ramo. Desfaz só o que a própria pessoa mudou."
+  - text: Aprovar sugestões Do próprio ramo. A aprovação já edita a ficha.
+  - switch "Aprovar sugestões Do próprio ramo. A aprovação já edita a ficha."
+  - text: Ver o histórico Só as mudanças do próprio ramo.
+  - switch "Ver o histórico Só as mudanças do próprio ramo."
+  - text: Documentos reservados que abre
+  - button "Documentos reservados que abre Só os que citam a pessoa": Só os que citam a pessoa
+  - paragraph: Ao salvar, vale para todas as pessoas com este perfil, em cerca de um minuto. "Ver como" mostra o site com estas escolhas, sem salvar.
+  - button "Ver como"
+  - button "Salvar" [disabled]

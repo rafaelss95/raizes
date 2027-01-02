@@ -1,0 +1,18 @@
+.book-progress {
+  background-color: var(--border);
+  border-radius: var(--radius-pill);
+  height: 0.1875rem;
+  overflow: hidden;
+  width: 10rem;
+}
+
+.book-progress-bar {
+  background-color: var(--accent);
+  display: block;
+  height: 100%;
+  transform-origin: 0 50%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform var(--duration-1200) var(--ease-smooth);
+  }
+}

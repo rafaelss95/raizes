@@ -1,0 +1,17 @@
+accessibility problems:
+
+
+- dialog "Manutenção":
+  - heading "Manutenção" [level=2]
+  - text: Só você vê
+  - button "Fechar"
+  - group "Manutenção":
+    - button "Cópias"
+    - button "Erros" [pressed]
+  - paragraph: Quem estava usando não fica guardado. Cada erro some um mês depois da última vez.
+  - list:
+    - listitem:
+      - text: Mapa Dispositivo não identificado, 1 vez, anteontem
+      - group: Detalhes para corrigir
+      - button "Copiar para o agente"
+      - 'button "Já corrigi: Mapa"': Já corrigi

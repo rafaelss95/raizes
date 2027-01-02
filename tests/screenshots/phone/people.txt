@@ -1,0 +1,115 @@
+accessibility problems:
+
+
+- dialog "Pessoas":
+  - heading "Pessoas" [level=2]
+  - button "Fechar"
+  - button "Descobrir o parentesco entre duas pessoas"
+  - searchbox "Buscar por nome ou parentesco"
+  - button "Filtros"
+  - paragraph: 60 pessoas
+  - list:
+    - listitem:
+      - button "Alma Lago Você 1990 –"
+  - heading "A" [level=3]
+  - list:
+    - listitem:
+      - button "Alma do Outeiro Bisavó 1903 – 1970"
+  - heading "B" [level=3]
+  - list:
+    - listitem:
+      - button "Breno Salina Marido 1988 –"
+  - heading "C" [level=3]
+  - list:
+    - listitem:
+      - button "Caio Bosque Bisavô 1901 – 1978"
+    - listitem:
+      - button "Caio Capim Tetravô (4º) 1841 – 1917"
+    - listitem:
+      - button "Celina Alvorada Trisavó (3ª) 1870 – 1934"
+    - listitem:
+      - button "Celina da Fonte Tetravó (4ª) 1844 – 1907"
+    - listitem:
+      - button "Celina da Serra Avó 1932 – 1991"
+    - listitem:
+      - button "Clara Lago Tia 1957 –"
+    - listitem:
+      - button "Clóvis Lago Tio 1957 –"
+  - heading "D" [level=3]
+  - list:
+    - listitem:
+      - button "Davi do Vale Tetravô (4º) 1844 – 1919"
+    - listitem:
+      - button "Davi Lago Pai 1959 –"
+    - listitem:
+      - button "Davi Pomar Trisavô (3º) 1871 – 1928"
+    - listitem:
+      - button "Dora Lago Irmã 1993 –"
+  - heading "E" [level=3]
+  - list:
+    - listitem:
+      - button "Elza Cordilheira Tetravó (4ª) 1843 – 1925"
+    - listitem:
+      - button "Elza do Vale Avó 1930 – 2003"
+    - listitem:
+      - button "Elza Salgueiro Trisavó (3ª) 1871 – 1932"
+  - heading "F" [level=3]
+  - list:
+    - listitem:
+      - button "Fausto da Ladeira Trisavô (3º) 1873 – 1955"
+    - listitem:
+      - button "Fausto Lago Avô 1928 – 1999"
+  - heading "G" [level=3]
+  - list:
+    - listitem:
+      - button "Gilda Alvorada Tetravó (4ª) 1845 – 1928"
+    - listitem:
+      - button "Gilda Bosque Mãe 1958 –"
+    - listitem:
+      - button "Gilda da Fonte Trisavó (3ª) 1873 – 1951"
+  - heading "H" [level=3]
+  - list:
+    - listitem:
+      - button "Heitor do Vale Trisavô (3º) 1871 – 1936"
+    - listitem:
+      - button "Heitor Lago Bisavô 1900 – 1980"
+  - heading "I" [level=3]
+  - list:
+    - listitem:
+      - button "Iracema das Dunas Trisavó (3ª) 1874 – 1949"
+    - listitem:
+      - button "Iracema do Recife Pentavó (5ª) 1816 – 1892"
+    - listitem:
+      - button "Iracema Pomar Bisavó 1899 – 1955"
+    - listitem:
+      - button "Iris Bosque Prima 1994 –"
+    - listitem:
+      - button "Ivo da Serra Bisavô 1903 – 1966"
+    - listitem:
+      - button "Ivo do Outeiro Trisavô (3º) 1874 – 1953"
+  - heading "J" [level=3]
+  - list:
+    - listitem:
+      - button "Jonas Pinhal Companheiro da tia Clara 1955 –"
+  - heading "L" [level=3]
+  - list:
+    - listitem:
+      - button "Levi do Vale Bosque Tio 1966 –"
+    - listitem:
+      - button "Lia Lago Salina Filha 2016 –"
+  - heading "M" [level=3]
+  - list:
+    - listitem:
+      - button "Maia Lago Sobrinha 2021 –"
+  - heading "N" [level=3]
+  - list:
+    - listitem:
+      - button "Nara Pinhal Prima 1984 –"
+    - listitem:
+      - button "Nestor da Serra Tetravô (4º) 1845 – 1901"
+    - listitem:
+      - button "Nestor do Vale Bisavô 1899 – 1959"
+    - listitem:
+      - button "Nestor Lago Penedo Trisavô (3º) 1873 – 1947"
+    - listitem:
+      - button "Noêmia Campina Bisavó 1902 – 1972"

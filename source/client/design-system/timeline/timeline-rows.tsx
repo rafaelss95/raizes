@@ -10,7 +10,7 @@ import { Pressable } from '#source/client/design-system/button';
 import { gentleEasing, smoothEasing } from '#source/client/design-system/easing';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
 import { Words, WordsTag } from '#source/client/design-system/typography';
-import { useMotionReduced } from '#source/client/design-system/use-screen';
+import { useMotionReducedAtStart } from '#source/client/design-system/use-screen';
 import { WindowBodyContext } from '#source/client/design-system/window-frame';
 
 export enum FactPeople {
@@ -189,7 +189,7 @@ function YearRow({ children, gap }: YearRowProps): ReactNode {
 }
 
 function useRise(): Rise {
-  const isStill = useMotionReduced();
+  const isStill = useMotionReducedAtStart();
   const root = use(WindowBodyContext);
   return {
     animate: isStill ? risen : below,

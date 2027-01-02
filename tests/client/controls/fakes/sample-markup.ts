@@ -64,13 +64,4 @@ export const SAMPLE_MARKUP = `
 <div data-element="windows"></div>
 <div data-element="profile-preview"></div>
 <div data-element="recollection-card"></div>
-<div data-element="book-modal" class="suggestion-modal" hidden>
-  <button data-element="book-close" data-dismiss data-part="close"></button>
-  <div data-element="book-choices"></div>
-  <div data-element="book-tree"></div>
-  <p data-element="book-status"></p>
-  <p data-element="book-phrase-first"></p>
-  <p data-element="book-phrase-second"></p>
-  <button data-element="book-again" hidden></button><button data-element="book-create"></button><a data-element="book-save" hidden></a>
-</div>
 `;

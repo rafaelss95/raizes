@@ -1,0 +1,14 @@
+accessibility problems:
+
+
+- dialog "Sugestões":
+  - button "Sugestões"
+  - button "Fechar"
+  - text: Dora 18/05/2026, 09:00
+  - paragraph: Achei um álbum antigo na casa da tia.
+  - heading "Assunto" [level=3]
+  - paragraph: Alguém novo ou a família toda
+  - paragraph: Nova
+  - button "Recusar"
+  - button "Pedir informação"
+  - button "Aprovar"

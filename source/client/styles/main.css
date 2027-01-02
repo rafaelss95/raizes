@@ -1,8 +1,6 @@
 @import '#source/client/styles/admin-badge.css';
 @import '#source/client/styles/birthdays.css';
-@import '#source/client/styles/book-film.css';
-@import '#source/client/styles/book-picker.css';
-@import '#source/client/styles/book.css';
+@import '#source/client/styles/book-progress.css';
 @import '#source/client/styles/breakpoints.css';
 @import '#source/client/styles/button-row.css';
 @import '#source/client/styles/canopy.css';
@@ -41,8 +39,6 @@
 @import '#source/client/styles/minimap.css';
 @import '#source/client/styles/newcomers.css';
 @import '#source/client/styles/notices.css';
-@import '#source/client/styles/page-tiles.css';
-@import '#source/client/styles/page-viewer.css';
 @import '#source/client/styles/page.css';
 @import '#source/client/styles/panel.css';
 @import '#source/client/styles/people.css';

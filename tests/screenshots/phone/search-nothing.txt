@@ -1,0 +1,10 @@
+accessibility problems:
+aria-required-children: 1
+
+- dialog "Buscar pessoa ou documento":
+  - combobox "Buscar pessoa ou documento" [expanded]: xyz
+  - button "Limpar"
+  - button "Fechar"
+  - listbox "Resultados da busca":
+    - text: Nada encontrado
+    - paragraph: Tente outro nome ou outra palavra.

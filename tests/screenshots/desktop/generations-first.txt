@@ -1,0 +1,135 @@
+accessibility problems:
+
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Buscar pessoa ou documento": Buscar pessoa ou documento Ctrl K
+    - button "Filtros, 1 filtro ativo": Filtros 1
+    - button "Notificações, 5 não lidas"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa"
+      - button "Família"
+      - button "Gerações" [pressed]
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa"
+      - button "3D"
+    - navigation "Gerações":
+      - button "Pentavós (5ºs)"
+      - button "Tetravós (4ºs)"
+      - button "Trisavós (3ºs)"
+      - button "Bisavós"
+      - button "Avós"
+      - button "Pais"
+      - button "Você"
+      - button "Filhos"
+    - heading "Geração dos pentavós (5ºs)" [level=2]
+    - text: 2 pessoas
+    - heading "Pentavô (5º) e pentavó (5ª) pais de Saul" [level=3]
+    - button "Otto 1812 – 1881"
+    - button "Iracema do Recife 1816 – 1892"
+    - heading "Geração dos tetravós (4ºs)" [level=2]
+    - text: 4 pessoas
+    - heading "Tetravô (4º) e tetravó (4ª) Saul é filho de Otto e Iracema do Recife" [level=3]
+    - button "Saul 1843 – 1905"
+    - button "Odete 1842 – 1911 casada com Saul"
+    - heading "Tetravô (4º) e tetravó (4ª) pais de Zulmira Capim" [level=3]
+    - button "Caio Capim 1841 – 1917"
+    - button "Gilda Alvorada 1845 – 1928"
+    - heading "Geração dos trisavós (3ºs)" [level=2]
+    - text: 12 pessoas
+    - heading "Trisavô (3º) e trisavó (3ª) pais de Iracema" [level=3]
+    - button "Davi 1871 – 1928"
+    - button "Celina Alvorada 1870 – 1934"
+    - heading "Trisavô (3º) e trisavó (3ª) pais de Noêmia" [level=3]
+    - button "Otto 1872 – 1957"
+    - button "Elza Salgueiro 1871 – 1932"
+    - heading "Trisavô (3º) filho de Saul e Odete" [level=3]
+    - button "Nestor 1873 – 1947"
+    - heading "Trisavó (3ª) filha de Caio Capim e Gilda Alvorada" [level=3]
+    - button "Zulmira Capim 1872 – 1953"
+    - heading "Trisavô (3º) e trisavó (3ª) pais de Caio" [level=3]
+    - button "Saul 1870 – 1938"
+    - button "Iracema das Dunas 1874 – 1949"
+    - heading "Trisavô (3º) e trisavó (3ª) pais de Odete da Ladeira" [level=3]
+    - button "Fausto da Ladeira 1873 – 1955"
+    - button "Noêmia Cordilheira 1872 – 1930"
+    - heading "Trisavô (3º) e trisavó (3ª) pais de Alma do Outeiro" [level=3]
+    - button "Ivo do Outeiro 1874 – 1953"
+    - button "Zulmira Pinhal 1873 – 1928"
+    - heading "Geração dos bisavós" [level=2]
+    - text: 8 pessoas
+    - heading "Bisavô filho de Nestor e Zulmira Capim" [level=3]
+    - button "Heitor 1900 – 1980"
+    - heading "Bisavó filha de Davi e Celina Alvorada" [level=3]
+    - button "Iracema 1899 – 1955"
+    - heading "Bisavô filho de Saul da Serra e Gilda da Fonte" [level=3]
+    - button "Ivo da Serra 1903 – 1966"
+    - heading "Bisavó filha de Otto e Elza Salgueiro" [level=3]
+    - button "Noêmia 1902 – 1972"
+    - heading "Bisavô filho de Saul e Iracema das Dunas" [level=3]
+    - button "Caio 1901 – 1978"
+    - heading "Bisavó filha de Fausto da Ladeira e Noêmia Cordilheira" [level=3]
+    - button "Odete da Ladeira 1900 – 1984"
+    - heading "Bisavô filho de Heitor do Vale e Odete do Recife" [level=3]
+    - button "Nestor do Vale 1899 – 1959"
+    - heading "Bisavó filha de Ivo do Outeiro e Zulmira Pinhal" [level=3]
+    - button "Alma do Outeiro 1903 – 1970"
+    - heading "Geração dos avós" [level=2]
+    - text: 7 pessoas
+    - heading "Avô e tios-avós filhos de Heitor e Iracema" [level=3]
+    - button "Fausto 1928 – 1999"
+    - button "Silvio 1921 – 1988"
+    - button "Odila 1929 – 1931"
+    - heading "Avó filha de Ivo da Serra e Noêmia" [level=3]
+    - button "Celina da Serra 1932 – 1991"
+    - heading "Avô e tio-avô filhos de Caio e Odete da Ladeira" [level=3]
+    - button "Otto 1931 – 1997"
+    - button "Remo 1899 – 1940"
+    - heading "Avó filha de Nestor do Vale e Alma do Outeiro" [level=3]
+    - button "Elza do Vale 1930 – 2003"
+    - heading "Geração dos pais" [level=2]
+    - text: 8 pessoas
+    - heading "Pai e tios filhos de Fausto e Celina da Serra" [level=3]
+    - button "Davi 1959 –"
+    - button "Clóvis 1957 –"
+    - button "Clara 1957 –"
+    - button "Jonas Pinhal 1955 – com Clara"
+    - heading "Mãe e tio filhos de Otto e Elza do Vale" [level=3]
+    - button "Gilda 1958 –"
+    - button "Levi do Vale 1966 –"
+    - button "Selma das Dunas 1968 – foi casada com Levi do Vale"
+    - heading "Prima de 2º grau filha de Silvio" [level=3]
+    - button "Selma 1950 –"
+    - heading "Sua geração" [level=2]
+    - text: 6 pessoas
+    - heading "Você e irmãos filhos de Davi e Gilda" [level=3]
+    - button "Alma 1990 –"
+    - button "Breno Salina 1988 – casado com Alma"
+    - button "Dora 1993 –"
+    - button "Ravi 1996 –"
+    - heading "Prima filha de Jonas Pinhal e Clara" [level=3]
+    - button "Nara Pinhal 1984 –"
+    - heading "Prima filha de Levi do Vale e Selma das Dunas" [level=3]
+    - button "Iris 1994 –"
+    - heading "Geração dos filhos" [level=2]
+    - text: 5 pessoas
+    - heading "Filha e filho filhos de Breno Salina e Alma" [level=3]
+    - button "Lia 2016 –"
+    - button "Téo 2019 –"
+    - heading "Primos de 2º grau filhos de Nara Pinhal" [level=3]
+    - button "Ugo Pinhal 2012 –"
+    - button "Tito Pinhal Sem data"
+    - heading "Sobrinha filha de Ravi" [level=3]
+    - button "Maia 2021 –"
+    - button "Tela cheia"
+  - contentinfo: Dados atualizados em 18/05/2026, por Alma Lago.
+  - complementary "Você lembra?":
+    - text: Você lembra?
+    - paragraph: Em que ano você e Breno Salina se casaram?
+    - button "Agora não"
+    - button "Responder"

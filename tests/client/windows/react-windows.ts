@@ -28,6 +28,7 @@ import { startProgress } from '#source/client/progress/progress-window';
 import { startProposal } from '#source/client/proposals/proposal-window';
 import { startQuestions } from '#source/client/questions/questions-window';
 import { startRecollections } from '#source/client/recollections/recollection-window';
+import { startBook } from '#source/client/scenes/book/book-window';
 import { startCompare } from '#source/client/scenes/compare/compare-window';
 import { startDossier } from '#source/client/scenes/dossier/dossier-window';
 import { startReports } from '#source/client/scenes/family-reports/report-window';
@@ -44,6 +45,8 @@ import { treeWatchFile } from '#source/client/tree-watch/tree-watch-file';
 import { startWeekSummary } from '#source/client/week-summary/week-summary';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
+import { drawOnFakeCanvases } from '#tests/client/support/drawn-canvases';
+import { FakeSizeObserver } from '#tests/client/support/fake-size-observer';
 import { answered, settled } from '#tests/client/windows/screen-page';
 import { roleAs } from '#tests/support/access-role';
 import { glossaryFamily } from '#tests/support/glossary-family';
@@ -65,6 +68,7 @@ export const reactWindows = [
   servedWindow(WindowName.CALENDAR, startCalendar),
   { family: sceneFamily, name: WindowName.DATES, start: startDatesOfChild, value: '' },
   servedWindow(WindowName.FAILURES, startFailures),
+  { family: sceneFamily, name: WindowName.BOOK, start: startDrawnBook, value: '' },
   { family: sceneFamily, name: WindowName.COMPARE, start: startCompare, value: '' },
   { family: sceneFamily, name: WindowName.DOSSIER, start: startDossier, value: 'father' },
   { family: glossaryFamily(), name: WindowName.GLOSSARY, start: startGlossary, value: 'dito' },
@@ -151,6 +155,13 @@ function servedWindow(name: WindowName, start: () => void): ReactWindow {
     },
     value: '',
   };
+}
+
+function startDrawnBook(): void {
+  viewState.rootId = 'child';
+  drawOnFakeCanvases();
+  vi.stubGlobal('ResizeObserver', FakeSizeObserver);
+  startBook();
 }
 
 function startDatesOfChild(): void {

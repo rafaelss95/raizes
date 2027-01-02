@@ -1,0 +1,10 @@
+accessibility problems:
+
+
+- dialog "Buscar pessoa ou documento":
+  - combobox "Buscar pessoa ou documento" [expanded]: fausto
+  - button "Limpar"
+  - button "Fechar"
+  - listbox "Resultados da busca":
+    - option "Fausto Lago Avô" [selected]
+    - option "Fausto da Ladeira Trisavô (3º)"

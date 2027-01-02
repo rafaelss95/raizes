@@ -1,0 +1,30 @@
+accessibility problems:
+
+
+- dialog "Acervo":
+  - heading "Acervo" [level=2]
+  - button "Fechar"
+  - searchbox "Buscar no acervo": Otto
+  - text: Certeza
+  - button "Certeza Todos": Todos
+  - text: Época
+  - button "Época Todos": Todos
+  - text: Imagem
+  - button "Imagem Todos": Todos
+  - text: Novidade
+  - button "Novidade Todos": Todos
+  - text: Pessoa
+  - button "Pessoa Todos": Todos
+  - text: Ramo
+  - button "Ramo Todos": Todos
+  - text: Tipo
+  - button "Tipo Todos": Todos
+  - paragraph: 1 item
+  - button "Limpar filtros"
+  - button "Comparar"
+  - heading "Inventários e testamentos" [level=3]
+  - button "Inventário na comarca de Monte Sereno Cita Otto Campina, seu trisavô, 1911, 2 imagens"
+  - button "Inventario dos bens que ficaram de Otto Campina viuvo de Noemia uma casa coberta de telhas duas vacas e um relogio de parede Coube a cada herdeiro a…":
+    - text: Inventario dos bens que ficaram de
+    - mark: Otto
+    - text: Campina viuvo de Noemia uma casa coberta de telhas duas vacas e um relogio de parede Coube a cada herdeiro a…

@@ -1,0 +1,32 @@
+accessibility problems:
+
+
+- dialog "Certidão reservada":
+  - img "Página original do livro"
+  - heading "Certidão reservada" [level=2]
+  - paragraph: Cita Alma Lago, 1990
+  - button "Comparar com outro documento"
+  - text: Quem pode abrir
+  - group "Quem pode abrir":
+    - button "Toda a família"
+    - button "Reservado" [pressed]
+  - paragraph: Abrem você, as pessoas citadas nele e quem o perfil de acesso permitir. Os outros veem um cadeado.
+  - heading "Transcrição" [level=3]
+  - paragraph: Escolha uma frase para ver onde ela está no livro.
+  - button "Ouvir a transcrição"
+  - button "Corrigir a transcrição"
+  - paragraph: Certidão reservada da família com os dados de quem vive
+  - heading "Resumo" [level=3]
+  - button "Ouvir o resumo"
+  - button "Corrigir o resumo"
+  - paragraph: Certidão que só a família vê.
+  - paragraph: Livro 91, folha 12.
+  - group "Velocidade da leitura":
+    - button "0,5x"
+    - button "1x" [pressed]
+    - button "2x"
+  - button "Ouvir"
+  - link "Ver fonte ↗":
+    - /url: https://registros.example.test/doc-91/1
+  - button "Ler de novo"
+  - button "Fechar"
