@@ -60,6 +60,12 @@
   }
 }
 
+:is(.drop-panel, .list-box) > :has(~ .window-body),
+.settings-box > :has(~ .settings-body) {
+  background-color: inherit;
+  z-index: var(--layer-window-head);
+}
+
 .list-window {
   outline: 0;
 

@@ -1,14 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { escapeWindows } from '#tests/screens/escape-windows';
 import { openScreen } from '#tests/screens/screen-visit';
-import { expectInFront } from '#tests/screens/window-place';
+import { expectInFront, expectNothingAboveList } from '#tests/screens/window-place';
 
 const BOTH = 2;
+const ROUNDING_IN_PIXELS = 2;
 
 for (const address of escapeWindows) {
-  test(`shows the window ${address} in front after its motion`, async ({ page }) => {
+  test(`shows the window ${address} in front, with its list under the head`, async ({ page }) => {
     await openScreen(page, `?${address}`);
-    await expectInFront(page.getByRole('dialog').last());
+    const opened = page.getByRole('dialog').last();
+    await expectInFront(opened);
+    await expectNothingAboveList(opened, ROUNDING_IN_PIXELS);
   });
 }
 
