@@ -1,5 +1,5 @@
-import type { PDFDocument } from 'pdf-lib';
-import { PDFDocument as PortableDocument } from 'pdf-lib';
+import type { PDFDocument } from '@cantoo/pdf-lib';
+import { PDFDocument as PortableDocument } from '@cantoo/pdf-lib';
 import type { BookPress, BookSurface } from '#source/client/scenes/book/book-press';
 import type { PageSize } from '#source/client/scenes/book/book-types';
 import type { TypeMetrics } from '#source/client/scenes/book/type-metrics';

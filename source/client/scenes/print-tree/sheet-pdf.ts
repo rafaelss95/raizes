@@ -1,6 +1,6 @@
-import type { Color, PDFPage } from 'pdf-lib';
+import type { Color, PDFPage } from '@cantoo/pdf-lib';
+import { LineJoinStyle, PDFDocument, rgb, setLineJoin } from '@cantoo/pdf-lib';
 import { hexadecimalFrom } from '@rafaelss95/toolkit/parsed-number';
-import { LineJoinStyle, PDFDocument, rgb, setLineJoin } from 'pdf-lib';
 import type {
   PrintPaper,
   PrintShape,
@@ -8,6 +8,7 @@ import type {
 } from '#source/client/scenes/print-tree/print-types';
 import { CUT_MILLIMETERS } from '#source/client/scenes/print-tree/print-paper';
 
+const OPAQUE = 1;
 const POINTS_PER_MILLIMETER = 72 / 25.4;
 
 export async function printedSheet(
@@ -44,18 +45,17 @@ function colorOf(text: string): Color {
 }
 
 function drawShape(page: PDFPage, shape: PrintShape, { left, scale, top }: PageFrame): void {
-  const { dash = [], fill, opacity = 1, path, stroke, width = 1 } = shape;
+  const { dash = [], fill, opacity = OPAQUE, path, stroke, width = 1 } = shape;
   const { place = { scale: 1, x: 0, y: 0 } } = shape;
   if (path.length === 0) {
     return;
   }
   page.drawSvgPath(path, {
     borderDashArray: [...dash],
-    borderOpacity: opacity,
-    opacity,
     scale: scale * place.scale,
     x: left + place.x * scale,
     y: top - place.y * scale,
+    ...(opacity < OPAQUE && { borderOpacity: opacity, opacity }),
     ...(fill != null && { color: colorOf(fill) }),
     ...(stroke != null && { borderColor: colorOf(stroke), borderWidth: width }),
   });
