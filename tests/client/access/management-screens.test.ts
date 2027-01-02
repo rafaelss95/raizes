@@ -3,6 +3,7 @@ import { changeAccess, linkPerson, loadAccessEmails } from '#source/client/acces
 import { currentProfile, setAccessRole } from '#source/client/access/access-role';
 import { openAccess, startAccess } from '#source/client/access/access-window';
 import { viewState } from '#source/client/app/view-state';
+import { menuState } from '#source/client/controls/menu-state';
 import { accessLogTexts } from '#source/client/texts/access-log-texts';
 import { accessAnswerTexts, accessProfileTexts } from '#source/client/texts/access-role-texts';
 import { accessTexts, branchesChangedText } from '#source/client/texts/access-texts';
@@ -94,11 +95,10 @@ test('shows the site as a profile before saving it, and comes back to the choice
   expect(bar?.textContent).toContain(previewText(name, 'Eva do Bosque'));
   expect(currentProfile()).toBe(AccessProfile.ADMINISTRATOR);
   expect(viewState.rootId).toBe('aunt');
-  expect(
-    controlsLike({ data: { opens: anyValue }, inside: { part: 'admin-page' } }).map(
-      ({ dataset }) => dataset.opens,
-    ),
-  ).toStrictEqual(['suggestions', 'alerts']);
+  expect(menuState.current().adminItems.flatMap(({ windows }) => windows)).toStrictEqual([
+    'suggestions',
+    'alerts',
+  ]);
   press({ inside: previewBar, role: 'button' });
   await settledAnswers();
   expect(controlsLike(previewBar)).toHaveLength(0);

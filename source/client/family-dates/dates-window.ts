@@ -14,6 +14,7 @@ import {
   sendDate,
 } from '#source/client/birthdays/date-form';
 import { isHidden, pressedButton } from '#source/client/controls/elements';
+import { changeMenu } from '#source/client/controls/menu-state';
 import { brazilianDay } from '#source/client/family-dates/brazilian-day';
 import { dateDetailsHtml } from '#source/client/family-dates/date-details';
 import { dateKindFilter } from '#source/client/family-dates/date-kind-filter';
@@ -87,10 +88,10 @@ function announceToday(now: Date): void {
   if (count === 0) {
     return;
   }
-  elementOf('menu-today', HTMLElement).textContent = todayCountText(count);
-  if (storedText(StorageKey.MENU) !== dayKey(now)) {
-    elementOf('menu-button', HTMLElement).classList.add('news');
-  }
+  changeMenu({
+    hasNews: storedText(StorageKey.MENU) !== dayKey(now),
+    todayNote: todayCountText(count),
+  });
 }
 
 function datesWindow(): HTMLElement {

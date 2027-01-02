@@ -6,6 +6,7 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { startArchive } from '#source/client/archive/archive-window';
 import { startBackups } from '#source/client/backups/backups-window';
+import { startAppearance } from '#source/client/controls/appearance-window';
 import { startExport } from '#source/client/export/export-window';
 import { setFamily } from '#source/client/family/family-store';
 import { startGlossary } from '#source/client/glossary/glossary-window';
@@ -38,6 +39,7 @@ import { ADMINISTRATOR_EMAIL } from '#tests/support/worker-calls';
 const siteFiles = { 'tree-watch.json': treeWatchFile(sampleFamily) };
 const GODPARENT_NAME = 'Ruy de Souza';
 export const reactWindows = [
+  { family: sceneFamily, name: WindowName.APPEARANCE, start: startAppearance, value: '' },
   servedWindow(WindowName.ALERTS, startAlerts),
   servedWindow(WindowName.BACKUPS, startBackups),
   servedWindow(WindowName.FAILURES, startFailures),

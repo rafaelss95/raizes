@@ -16,6 +16,7 @@ export function PageWindow(props: PageWindowProps): ReactNode {
       isLive={props.isLive}
       layer={props.layer}
       listKey={props.listKey}
+      look={props.look}
       mark={props.mark}
       onTitlePress={props.onTitlePress}
       title={props.title}

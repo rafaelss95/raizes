@@ -12,8 +12,6 @@
   "source/client/birthdays/date-form.ts": 14,
   "source/client/calendar/calendar-markup.ts": 21,
   "source/client/calendar/calendar-window.ts": 2,
-  "source/client/controls/admin-items.ts": 7,
-  "source/client/controls/admin-menu.ts": 16,
   "source/client/controls/filter-panel.ts": 6,
   "source/client/controls/help-button.ts": 5,
   "source/client/controls/help-note.ts": 3,

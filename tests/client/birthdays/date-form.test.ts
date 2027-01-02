@@ -4,6 +4,7 @@ import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
 import { readToldDates } from '#source/client/birthdays/told-dates';
+import { chooseMenuItem } from '#source/client/controls/menu-items';
 import {
   birthdayMessageText,
   birthdaysCopy,
@@ -33,7 +34,7 @@ function openForm(look: WholePageLook = {}): Mock<typeof fetch> {
     ...look,
     stored: { [StorageKey.AUTHOR]: 'Ana', ...look.stored },
   });
-  controlLike({ data: { opens: 'dates' }, inside: 'menu' }).fire('click');
+  chooseMenuItem('dates');
   controlLike({ data: { byDate: 'father' } }).fire('click');
   return request;
 }

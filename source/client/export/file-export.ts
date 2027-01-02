@@ -1,5 +1,5 @@
 import { registerPageActions } from '#source/client/app/page-actions';
-import { dayKey } from '#source/client/controls/menu';
+import { dayKey } from '#source/client/controls/day-key';
 import { gedcomFile } from '#source/client/export/gedcom-file';
 import { treeFile } from '#source/client/export/tree-file';
 import { exportFileName } from '#source/client/texts/export-texts';

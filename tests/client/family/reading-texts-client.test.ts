@@ -10,7 +10,7 @@ import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
-const partFiles = ['page-parts', 'panel-parts', 'tool-parts', 'view-parts'].map(
+const partFiles = ['header-parts', 'page-parts', 'panel-parts', 'tool-parts', 'view-parts'].map(
   (name) => `client/app/${name}`,
 );
 const PART_PATTERN = /import\('#source\/(?<file>[^']+)'\)(?<rest>.*?)windowName:/gsu;
