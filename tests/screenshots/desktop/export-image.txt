@@ -1,0 +1,10 @@
+accessibility problems:
+
+
+- dialog "Imagem":
+  - button "Voltar para as opções"
+  - heading "Imagem" [level=2]
+  - button "Fechar"
+  - 'img "Árvore com a frase: 40 pessoas vieram antes de mim"'
+  - link "Salvar imagem":
+    - /url: data:image/png;base64,…

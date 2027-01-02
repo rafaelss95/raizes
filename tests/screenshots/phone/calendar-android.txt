@@ -1,0 +1,21 @@
+accessibility problems:
+
+
+- dialog "Aniversários no calendário":
+  - heading "Aniversários no calendário" [level=2]
+  - button "Fechar"
+  - group "Onde você quer ver os aniversários":
+    - button "iPhone"
+    - button "Android" [pressed]
+    - button "Computador"
+  - list:
+    - listitem: O Google Agenda só aceita calendário novo pelo computador. É uma vez só. Mande esta tela para lá.
+    - listitem: No computador, toque em "Google Agenda" e confirme.
+    - listitem: Os aniversários aparecem no Google Agenda do celular.
+  - button "Mandar para o computador"
+  - list:
+    - listitem: Atualiza sozinho quando alguém entra na árvore ou falece. Pode levar um dia ou mais para aparecer.
+    - listitem: De quem está vivo, aparecem só o nome e o dia.
+    - listitem: O link é só seu. Quem tiver o link vê essas datas sem entrar no site.
+  - switch "Incluir quem já faleceu Mostra o dia em que a pessoa nasceu e o dia em que faleceu."
+  - text: Incluir quem já faleceu Mostra o dia em que a pessoa nasceu e o dia em que faleceu.

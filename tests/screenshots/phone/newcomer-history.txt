@@ -1,0 +1,9 @@
+accessibility problems:
+
+
+- dialog "Histórico":
+  - heading "Histórico" [level=2]
+  - text: Só você vê
+  - button "Fechar"
+  - text: Nenhuma mudança ainda
+  - paragraph: O que você mudar na árvore pelo site aparece aqui, com o botão para desfazer.

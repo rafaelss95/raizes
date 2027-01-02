@@ -1,0 +1,52 @@
+accessibility problems:
+
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Filtros"
+    - button "Buscar pessoa ou documento"
+    - button "Notificações, 5 não lidas"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa" [pressed]
+      - button "Família"
+      - button "Gerações"
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa"
+      - button "3D"
+    - 'button "Fausto Lago, Avô, Origem: São Paulo, Brasil"': FL Avô Fausto Lago 1928 – 1999
+    - 'button "Celina da Serra, Avó, Origem: São Paulo, Brasil"': CS Avó Celina da Serra 1932 – 1991
+    - 'button "Davi Lago, Pai, Origem: Bahia, Brasil"': DL Pai Davi Lago 1959 –
+    - 'button "Elza do Vale, Avó, Origem: São Paulo, Brasil"': EV Avó Elza do Vale 1930 – 2003
+    - 'button "Otto Bosque, Avô, Origem: Bahia, Brasil"': OB Avô Otto Bosque 1931 – 1997
+    - 'button "Gilda Bosque, Mãe, Origem: São Paulo, Brasil"': GB Mãe Gilda Bosque 1958 –
+    - 'button "Alma Lago, Você, Origem: São Paulo, Brasil"': AL Você Alma Lago 1990 –
+    - 'button "Breno Salina, Marido, Origem: São Paulo, Brasil"': BS Marido Breno Salina 1988 –
+    - 'button "Lia Lago Salina, Filha, Origem: São Paulo, Brasil"': LS Filha Lia Salina 2016 –
+    - 'button "Téo Lago Salina, Filho, Origem: Bahia, Brasil"': TS Filho Téo Salina 2019 –
+    - 'button "Casados: Fausto Lago e Celina da Serra"'
+    - 'button "Casados: Davi Lago e Gilda Bosque"'
+    - 'button "Casados: Otto Bosque e Elza do Vale"'
+    - 'button "Casados: Alma Lago e Breno Salina"'
+    - button "Abrir pais de Fausto": Pais
+    - button "Abrir pais de Celina da Serra": Pais
+    - button "Abrir 2 irmãos de Davi": 2 irmãos
+    - button "Abrir pais de Elza do Vale": Pais
+    - button "Abrir pais de Otto": Pais
+    - button "Abrir 1 irmão de Gilda": 1 irmão
+    - button "Abrir 2 irmãos de Alma": 2 irmãos
+    - button "Fechar 2 filhos de Alma" [expanded]: 2 filhos
+    - button "Abrir ramos"
+    - button "Centralizar a árvore"
+    - button "Enquadrar a árvore na tela"
+    - button "Tela cheia"
+    - button "Legenda"
+  - complementary "Você lembra?":
+    - text: Você lembra?
+    - paragraph: Em que ano você e Breno Salina se casaram?
+    - button "Agora não"
+    - button "Responder"

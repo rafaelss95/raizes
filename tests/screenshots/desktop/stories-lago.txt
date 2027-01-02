@@ -1,0 +1,85 @@
+accessibility problems:
+
+
+- dialog "Histórias":
+  - heading "Histórias" [level=2]
+  - button "Fechar"
+  - group "Partes das histórias":
+    - button "Melhores"
+    - button "Ramos" [pressed]
+    - button "Descobertas"
+  - group "Ramos":
+    - button "Lago" [pressed]
+    - button "da Serra"
+    - button "Bosque"
+    - button "do Vale"
+  - paragraph: A árvore traz 12 antepassados de Fausto, em 4 gerações. A data exata mais antiga é de maio de 1812.
+  - paragraph: "Por onde passou: Vila Serena, Lagoa Mansa, Monte Sereno e Porto das Conchas"
+  - paragraph:
+    - text: Esta linha começa com
+    - link "Otto Lago":
+      - /url: http://localhost:4620/?person=line64
+    - text: e
+    - link "Iracema do Recife":
+      - /url: http://localhost:4620/?person=line65
+    - text: . Otto nasceu em maio de 1812 e era natural de Vila Serena, em Portugal. Iracema do Recife nasceu em junho de 1816 e era natural de Vila Serena. Em setembro de 1840, casou-se em Lagoa Mansa, em São Paulo, com Iracema do Recife, de 24 anos. Ele tinha 28. Otto faleceu em Monte Sereno, em São Paulo, em julho de 1881, aos 69 anos. Em agosto de 1892, aos 76 anos, Iracema do Recife faleceu em Porto das Conchas, na Bahia.
+  - paragraph:
+    - link "Saul Lago":
+      - /url: http://localhost:4620/?person=line32
+    - text: ", filho deles, nasceu em setembro de 1843 e era natural de Vila Serena. O casamento com"
+    - link "Odete Penedo":
+      - /url: http://localhost:4620/?person=line33
+    - text: foi em Lagoa Mansa, em maio de 1869, quando ele tinha 25 anos e ela, 26. Odete nasceu em outubro de 1842 e era natural de Vila Serena. Saul faleceu em Monte Sereno em novembro de 1905, aos 62 anos. Em dezembro de 1911, aos 69 anos, Odete faleceu em Porto das Conchas.
+  - paragraph:
+    - text: Filho deles,
+    - link "Nestor Lago Penedo":
+      - /url: http://localhost:4620/?person=line16
+    - text: nasceu em maio de 1873 e era natural de Lagoa Mansa. Aos 25 anos, casou-se com
+    - link "Zulmira Capim":
+      - /url: http://localhost:4620/?person=line17
+    - text: ", de 26 anos, em Lagoa Mansa, em setembro de 1898. Zulmira Capim nasceu em junho de 1872 e era natural de Monte Sereno. Era filha de"
+    - link "Caio Capim":
+      - /url: http://localhost:4620/?person=line34
+    - text: e
+    - link "Gilda Alvorada":
+      - /url: http://localhost:4620/?person=line35
+    - text: . Caio Capim nasceu em novembro de 1841 e era natural de Vila Serena. Gilda Alvorada nasceu em dezembro de 1845 e era natural de Vila Serena. Caio Capim faleceu em Campo Claro, em São Paulo, em janeiro de 1917, aos 75 anos. Em fevereiro de 1928, aos 82 anos, Gilda Alvorada faleceu em Lagoa Mansa. Nestor faleceu em Monte Sereno em julho de 1947, aos 74 anos. Em agosto de 1953, aos 81 anos, Zulmira Capim faleceu em Porto das Conchas.
+  - paragraph:
+    - text: Depois vem
+    - link "Heitor Lago":
+      - /url: http://localhost:4620/?person=line8
+    - text: ", filho deles. Ele nasceu em setembro de 1900 e era natural de Lagoa Mansa. Em maio de 1927, era lavrador, tinha 26 anos e se casou em Lagoa Mansa com"
+    - link "Iracema Pomar":
+      - /url: http://localhost:4620/?person=line9
+    - text: ", de 27 anos. Iracema nasceu em outubro de 1899 e era natural de Monte Sereno. Era filha de"
+    - link "Davi Pomar":
+      - /url: http://localhost:4620/?person=line18
+    - text: e
+    - link "Celina Alvorada":
+      - /url: http://localhost:4620/?person=line19
+    - text: ". Davi nasceu em julho de 1871 e era natural de Porto das Conchas. Celina Alvorada nasceu em agosto de 1870 e era natural de Campo Claro. Davi faleceu em Campo Claro em setembro de 1928, aos 57 anos. Em outubro de 1934, aos 64 anos, Celina Alvorada faleceu em Lagoa Mansa. Tiveram ao menos três filhos:"
+    - link "Silvio":
+      - /url: http://localhost:4620/?person=olduncle
+    - text: ","
+    - link "Fausto":
+      - /url: http://localhost:4620/?person=line4
+    - text: e
+    - link "Odila":
+      - /url: http://localhost:4620/?person=oldaunt
+    - text: . Heitor faleceu em Monte Sereno em novembro de 1980, aos 80 anos. Em dezembro de 1955, aos 56 anos, Iracema faleceu em Porto das Conchas.
+  - paragraph:
+    - link "Fausto Lago":
+      - /url: http://localhost:4620/?person=line4
+    - text: ", filho deles, nasceu em maio de 1928 e era natural de Lagoa Mansa. Era marceneiro da oficina da estação. Em março de 1956, casou-se em Porto das Conchas com"
+    - link "Celina da Serra":
+      - /url: http://localhost:4620/?person=line5
+    - text: ", de 23 anos. Ele tinha 27. A árvore traz três filhos do casal:"
+    - link "Clóvis":
+      - /url: http://localhost:4620/?person=twinbrother
+    - text: ","
+    - link "Clara":
+      - /url: http://localhost:4620/?person=twinsister
+    - text: e
+    - link "Davi":
+      - /url: http://localhost:4620/?person=line2
+    - text: ". Fausto teve outro casamento: com Palmira Capim, em fevereiro de 1971. Fausto casou-se de novo em fevereiro de 1971. Fausto faleceu em Monte Sereno em maio de 1999, aos 71 anos. É aqui que o ramo Lago encontra o ramo da Serra, de Celina da Serra."

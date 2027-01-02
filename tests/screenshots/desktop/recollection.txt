@@ -1,0 +1,15 @@
+accessibility problems:
+
+
+- dialog "Você lembra?":
+  - heading "Você lembra?" [level=2]
+  - button "Fechar"
+  - heading "Em que ano você e Breno Salina se casaram?" [level=3]
+  - button "Anos 2000"
+  - button "Anos 2010"
+  - text: Sabe o ano ou a data? Escreva aqui.
+  - textbox "Sabe o ano ou a data? Escreva aqui.":
+    - /placeholder: "Ex.: 1958, ou só o que você lembra"
+  - button "Não sei"
+  - button "Agora não"
+  - button "Enviar resposta"

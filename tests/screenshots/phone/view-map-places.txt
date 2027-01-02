@@ -1,0 +1,23 @@
+accessibility problems:
+
+
+- dialog "Lugares":
+  - button "Voltar"
+  - heading "Lugares" [level=2]
+  - paragraph: 5 lugares com estes filtros
+  - button "Fechar"
+  - button "Lagoa Mansa São Paulo · 28 pessoas · 1840 a 2003":
+    - strong: Lagoa Mansa
+    - text: São Paulo · 28 pessoas · 1840 a 2003
+  - button "Monte Sereno São Paulo · 27 pessoas · 1869 a 2021":
+    - strong: Monte Sereno
+    - text: São Paulo · 27 pessoas · 1869 a 2021
+  - button "Campo Claro São Paulo · 24 pessoas · 1870 a 1997":
+    - strong: Campo Claro
+    - text: São Paulo · 24 pessoas · 1870 a 1997
+  - button "Porto das Conchas Bahia · 23 pessoas · 1871 a 2019":
+    - strong: Porto das Conchas
+    - text: Bahia · 23 pessoas · 1871 a 2019
+  - button "Vila Serena Portugal · 6 pessoas · 1812 a 1845":
+    - strong: Vila Serena
+    - text: Portugal · 6 pessoas · 1812 a 1845

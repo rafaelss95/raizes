@@ -1,0 +1,21 @@
+accessibility problems:
+
+
+- dialog "Perfis de acesso":
+  - button "Voltar para a lista"
+  - heading "Perfis de acesso" [level=2]
+  - button "Fechar"
+  - paragraph: Cada pessoa tem um perfil. Toque em um para escolher o que ele pode fazer.
+  - list:
+    - listitem: Administrador principal É você. Pode tudo, e só você muda perfis e acessos.
+    - listitem:
+      - button "Administrador Envia sugestões. Nos ramos que administra, edita fichas, aprova sugestões e vê o histórico. Abre os documentos reservados dos mesmos ramos. 1 pessoa tem este perfil":
+        - text: Administrador Envia sugestões. Nos ramos que administra, edita fichas, aprova sugestões e vê o histórico. Abre os documentos reservados dos mesmos ramos.
+        - img "1 pessoa tem este perfil": "1"
+    - listitem:
+      - button "Família Envia sugestões. Dos documentos reservados, abre só os que citam a pessoa. 2 pessoas têm este perfil":
+        - text: Família Envia sugestões. Dos documentos reservados, abre só os que citam a pessoa.
+        - img "2 pessoas têm este perfil": "2"
+    - listitem:
+      - text: Visitante Vê a árvore e as histórias de quem já faleceu. Dados e documentos de quem está vivo ficam sempre fechados.
+      - img "1 pessoa tem este perfil": "1"

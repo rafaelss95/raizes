@@ -1,0 +1,19 @@
+accessibility problems:
+
+
+- dialog "Sugerir informação":
+  - heading "Sugerir informação" [level=2]
+  - button "Fechar"
+  - paragraph: Conte o que você lembra. A sugestão vai para revisão antes de entrar na árvore.
+  - text: Seu nome
+  - button "Seu nome Alma Lago": Alma Lago
+  - text: Sobre quem é
+  - button "Sobre quem é Alguém novo ou a família toda": Alguém novo ou a família toda
+  - text: O que você quer acrescentar ou corrigir?
+  - textbox "O que você quer acrescentar ou corrigir?":
+    - /placeholder: Nomes completos, datas aproximadas, cidades, filhos, histórias...
+  - button "Anexar arquivo"
+  - text: Foto ou PDF, até 5 arquivos de 10 MB cada.
+  - status: Escreva o que você quer acrescentar ou corrigir, ou anexe um arquivo.
+  - button "Cancelar"
+  - button "Enviar"

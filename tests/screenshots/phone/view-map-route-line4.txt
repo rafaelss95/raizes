@@ -1,0 +1,25 @@
+accessibility problems:
+
+
+- dialog "Fausto Lago":
+  - button "Voltar"
+  - heading "Fausto Lago" [level=2]
+  - paragraph: Avô · Lago
+  - button "Ver ficha"
+  - button "Fechar"
+  - button "1 Lagoa Mansa São Paulo Nascimento, 05/05/1928":
+    - text: "1"
+    - strong: Lagoa Mansa
+    - text: São Paulo Nascimento, 05/05/1928
+  - button "2 Porto das Conchas Bahia Casamento, 03/03/1956":
+    - text: "2"
+    - strong: Porto das Conchas
+    - text: Bahia Casamento, 03/03/1956
+  - button "3 Campo Claro São Paulo Nascimento de Clara, 26/02/1957 Provavelmente estava aqui":
+    - text: "3"
+    - strong: Campo Claro
+    - text: São Paulo Nascimento de Clara, 26/02/1957 Provavelmente estava aqui
+  - button "4 Monte Sereno São Paulo Óbito, 20/05/1999":
+    - text: "4"
+    - strong: Monte Sereno
+    - text: São Paulo Óbito, 20/05/1999

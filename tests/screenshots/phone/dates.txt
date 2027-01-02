@@ -1,0 +1,61 @@
+accessibility problems:
+
+
+- dialog "Datas":
+  - heading "Datas" [level=2]
+  - button "Fechar"
+  - button "Ver tudo em uma linha do tempo"
+  - group "Quais datas":
+    - button "Tudo" [pressed]
+    - button "Aniversários"
+    - button "Antepassados"
+  - button "Tipo de data Todos": Todos
+  - heading "Hoje, 20 de maio" [level=3]
+  - article:
+    - button "Em memória Seu avô faleceu neste dia, há 27 anos Fausto Lago 20 de maio de 1999, em Monte Sereno/SP":
+      - emphasis: Em memória
+      - text: Seu avô faleceu neste dia, há 27 anos Fausto Lago 20 de maio de 1999, em Monte Sereno/SP
+  - heading "Junho" [level=3]
+  - button "2 Odete do Recife Nasceu em 1870, Monte Sereno/SP em 13 dias"
+  - button "2 Noêmia Cordilheira Faleceu em 1930, Lagoa Mansa/SP em 13 dias"
+  - button "6 Dora Lago Irmã, faz 33 anos em 17 dias"
+  - button "6 Maia Lago Sobrinha, faz 5 anos em 17 dias"
+  - button "6 Ivo da Serra e Noêmia Campina Se casaram em 1927, Monte Sereno/SP em 17 dias"
+  - button "6 Celina da Serra Nasceu em 1932, Monte Sereno/SP em 17 dias"
+  - button "10 Iracema do Recife Nasceu em 1816 em 21 dias"
+  - button "14 Celina da Fonte Nasceu em 1844 em 25 dias"
+  - button "18 Caio Capim e Gilda Alvorada Se casaram em 1869, Monte Sereno/SP em 29 dias"
+  - button "18 Zulmira Capim Nasceu em 1872, Monte Sereno/SP em 29 dias"
+  - button "18 Silvio Lago Nasceu em 1921, Campo Claro/SP em 29 dias"
+  - button "18 Alma do Outeiro Faleceu em 1970, Lagoa Mansa/SP em 29 dias"
+  - heading "Julho" [level=3]
+  - button "3 Ivo do Outeiro Nasceu em 1874, Porto das Conchas/BA em 1 mês e 13 dias"
+  - button "3 Heitor do Vale Faleceu em 1936, Monte Sereno/SP em 1 mês e 13 dias"
+  - button "7 Iris Bosque Prima, faz 32 anos em 1 mês e 17 dias"
+  - button "7 Levi do Vale Bosque Tio, faz 60 anos em 1 mês e 17 dias"
+  - button "7 Caio Bosque e Odete da Ladeira Se casaram em 1927, Porto das Conchas/BA em 1 mês e 17 dias"
+  - button "7 Otto Bosque Nasceu em 1931, Porto das Conchas/BA em 1 mês e 17 dias"
+  - button "11 Otto Lago Faleceu em 1881, Monte Sereno/SP em 1 mês e 21 dias"
+  - button "15 Nestor da Serra Faleceu em 1901, Monte Sereno/SP em 1 mês e 25 dias"
+  - button "19 Selma Pinhal Prima de 2º grau, faz 76 anos em 1 mês e 29 dias"
+  - button "19 Davi Pomar Nasceu em 1871, Porto das Conchas/BA em 1 mês e 29 dias"
+  - button "19 Nestor Penedo Faleceu em 1947, Monte Sereno/SP em 1 mês e 29 dias"
+  - heading "Agosto" [level=3]
+  - button "4 Zulmira Pinhal Nasceu em 1873, Campo Claro/SP em 2 meses e 15 dias"
+  - button "4 Odete do Recife Faleceu em 1942, Porto das Conchas/BA em 2 meses e 15 dias"
+  - button "8 Nestor do Vale e Alma do Outeiro Se casaram em 1927, Campo Claro/SP em 2 meses e 19 dias"
+  - button "8 Elza do Vale Nasceu em 1930, Campo Claro/SP em 2 meses e 19 dias"
+  - button "8 Remo Bosque Faleceu em 1940, Porto das Conchas/BA em 2 meses e 19 dias"
+  - button "8 Celina da Serra Faleceu em 1991, Porto das Conchas/BA em 2 meses e 19 dias"
+  - button "12 Iracema do Recife Faleceu em 1892, Porto das Conchas/BA em 2 meses e 23 dias"
+  - button "16 Celina da Fonte Faleceu em 1907, Porto das Conchas/BA em 2 meses e 27 dias"
+  - button "20 Celina Alvorada Nasceu em 1870, Campo Claro/SP em 3 meses"
+  - button "20 Zulmira Capim Faleceu em 1953, Porto das Conchas/BA em 3 meses"
+  - heading "Setembro" [level=3]
+  - button "1 Davi do Vale Nasceu em 1844 em 3 meses e 12 dias"
+  - button "3 Odila Lago Faleceu em 1931, Lagoa Mansa/SP em 3 meses e 14 dias"
+  - button "5 Otto Lago e Iracema do Recife Se casaram em 1840, Lagoa Mansa/SP em 3 meses e 16 dias"
+  - button "5 Saul Lago Nasceu em 1843 em 3 meses e 16 dias"
+  - button "5 Ivo do Outeiro Faleceu em 1953, Campo Claro/SP em 3 meses e 16 dias"
+  - button "9 Ravi Lago Irmão, faz 30 anos em 3 meses e 20 dias"
+  - button "Pôr aniversários no meu calendário"

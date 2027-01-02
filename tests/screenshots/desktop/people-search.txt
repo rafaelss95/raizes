@@ -1,0 +1,46 @@
+accessibility problems:
+
+
+- dialog "Pessoas":
+  - heading "Pessoas" [level=2]
+  - button "Fechar"
+  - button "Descobrir o parentesco entre duas pessoas"
+  - searchbox "Buscar por nome ou parentesco": serra
+  - text: Confirmação
+  - button "Confirmação Todos": Todos
+  - text: Época
+  - button "Época Todos": Todos
+  - text: Lugar
+  - button "Lugar Todos": Todos
+  - text: Nome
+  - button "Nome Todos": Todos
+  - text: Novidade
+  - button "Novidade Todos": Todos
+  - text: O que falta
+  - button "O que falta Todos": Todos
+  - text: Parentesco
+  - button "Parentesco Todos": Todos
+  - text: Ramo
+  - button "Ramo Todos": Todos
+  - text: Situação
+  - button "Situação Todos": Todos
+  - text: Sobrenome
+  - button "Sobrenome Todos": Todos
+  - paragraph: 4 pessoas
+  - button "Limpar filtros"
+  - heading "C" [level=3]
+  - list:
+    - listitem:
+      - button "Celina da Serra Avó 1932 – 1991"
+  - heading "I" [level=3]
+  - list:
+    - listitem:
+      - button "Ivo da Serra Bisavô 1903 – 1966"
+  - heading "N" [level=3]
+  - list:
+    - listitem:
+      - button "Nestor da Serra Tetravô (4º) 1845 – 1901"
+  - heading "S" [level=3]
+  - list:
+    - listitem:
+      - button "Saul da Serra Trisavô (3º) 1874 – 1945"

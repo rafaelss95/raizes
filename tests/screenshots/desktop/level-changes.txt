@@ -1,0 +1,10 @@
+accessibility problems:
+
+
+- dialog "O que mudou de nível":
+  - heading "O que mudou de nível" [level=2]
+  - button "Fechar"
+  - heading "12 de maio de 2026 1" [level=3]
+  - list:
+    - listitem:
+      - 'button "Nestor do Vale Bisavô Subiu. Pai e mãe: de Provável para Muito provável Os pais estão em duas listas de moradores que combinam na idade e na casa."'
