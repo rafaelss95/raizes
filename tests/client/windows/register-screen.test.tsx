@@ -1,13 +1,14 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import type { ReactWindow } from '#tests/client/windows/react-windows';
 import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
 import { setFamily } from '#source/client/family/family-store';
 import { commonTexts } from '#source/client/texts/common-texts';
 import { takePlaceOf } from '#source/client/windows/register-screen';
 import { isScrollLocked } from '#source/client/windows/scroll-lock';
+import { startVirtualKeyboard } from '#source/client/windows/virtual-keyboard';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { reactWindows } from '#tests/client/windows/react-windows';
@@ -93,5 +94,24 @@ test('gives the place of a window to another one', async () => {
     await open(shown);
     await settled(() => takePlaceOf(WindowName.PEOPLE, shown.name));
     expect(openWindows().has(shown.name)).toBe(false);
+  }
+});
+
+test('lifts every window above the keyboard of a phone and puts it back', async () => {
+  showScreenPage({ isSmallScreen: true });
+  const visibleArea = Object.assign(new EventTarget(), { height: 320.4, offsetTop: 10 });
+  vi.stubGlobal('visualViewport', visibleArea);
+  startVirtualKeyboard();
+  for (const shown of reactWindows) {
+    const element = await open(shown);
+    Object.assign(visibleArea, { height: 320.4, offsetTop: 10 });
+    visibleArea.dispatchEvent(new Event('resize'));
+    expect(element).toHaveClass('keyboard-open');
+    expect(element.style.getPropertyValue('--visual-height')).toBe('320px');
+    Object.assign(visibleArea, { height: innerHeight, offsetTop: 0 });
+    visibleArea.dispatchEvent(new Event('resize'));
+    expect(element).not.toHaveClass('keyboard-open');
+    expect(element.style.getPropertyValue('--visual-height')).toBe('');
+    await settled(() => closeWindow(shown.name));
   }
 });
