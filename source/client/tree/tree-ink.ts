@@ -12,5 +12,3 @@ function leafInks(side: string): ReadonlyArray<string> {
 }
 
 export type InkPalette = typeof treeInks;
-
-export type LineInks = typeof lineInks;

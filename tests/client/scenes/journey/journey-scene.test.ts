@@ -2,12 +2,11 @@ import { beforeEach, expect, test } from 'vitest';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
 import { journeyCamera, journeyCameras } from '#source/client/scenes/journey/journey-cameras';
-import { areaPlaceIds, placeButtonsHtml } from '#source/client/scenes/journey/journey-page';
 import { originOf } from '#source/client/scenes/journey/journey-people';
 import { buildJourney } from '#source/client/scenes/journey/journey-scene';
+import { areaPlaceIds, personWithoutPlace } from '#source/client/scenes/journey/journey-story';
 import {
   homeSentence,
-  journeyTexts,
   meetingTitle,
   ownMeetingTitle,
   partialEndingSentence,
@@ -84,12 +83,11 @@ test('joins a state to its city on the map', () => {
   expect(areaPlaceIds(scene, 'valley')).toStrictEqual(['shore']);
 });
 
-test('offers the places and asks for what is missing', () => {
-  expect(placeButtonsHtml(buildJourney('child'))).toContain('data-place="harbor"');
-  expect(placeButtonsHtml(buildJourney('child'))).not.toContain(journeyTexts.suggest);
-  expect(placeButtonsHtml(buildJourney('half'))).toContain('data-tell="half"');
+test('finds whose place is missing', () => {
+  expect(personWithoutPlace(buildJourney('child'))).toBeNull();
+  expect(personWithoutPlace(buildJourney('half'))).toBe('half');
   setFamily({ ...sceneFamily, meetings: [] });
-  expect(placeButtonsHtml(buildJourney('child'))).toContain('data-tell="mother"');
+  expect(personWithoutPlace(buildJourney('child'))).toBe('mother');
 });
 
 test('ends with every place on the screen', () => {

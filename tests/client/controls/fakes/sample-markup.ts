@@ -13,6 +13,7 @@ export const SAMPLE_MARKUP = `
   <div data-element="family-map"><div data-element="map-filters"></div><div data-element="map-area"></div></div>
   <div data-element="tree-3d"></div>
   <div data-element="viewport">
+    <div data-element="falling-leaves"></div>
     <div data-element="world"><div data-element="hit-card" class="card filter-hit" data-part="card"></div></div>
     <button data-element="focus-root-button"></button>
     <button data-element="legend-button"></button>
@@ -58,7 +59,6 @@ export const SAMPLE_MARKUP = `
 <div data-element="notice"><span data-element="notice-text"></span><button data-element="notice-undo" hidden></button></div>
 <div data-element="toast" hidden></div>
 <button data-element="suggestion-button"></button>
-</div>
 <div data-element="document" hidden></div>
 <div data-element="dates-modal" hidden></div>
 <div data-element="stories-modal" hidden></div>
@@ -116,13 +116,11 @@ export const SAMPLE_MARKUP = `
   <div data-element="correction-body" class="window-body"></div>
   <div data-element="correction-foot"></div>
 </div>
-</div>
 <div data-element="week-summary-modal" class="suggestion-modal" hidden>
   <button data-element="week-summary-close" data-dismiss></button>
   <div data-element="week-summary-body" class="window-body"></div>
 </div>
 <div data-element="start-failure" hidden></div>
-</div>
 <div data-element="windows"></div>
 <div data-element="profile-preview"></div>
 <div data-element="recollection-card"></div>

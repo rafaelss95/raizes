@@ -1,28 +1,26 @@
-import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { WorldArea } from '#source/client/tree/world-area';
-import { viewportElement, worldElement } from '#source/client/page/areas';
+import { viewportElement } from '#source/client/page/areas';
+import { partsOf } from '#source/client/tree/canopy-scene';
 import { currentCanopy } from '#source/client/tree/canopy-store';
-import { takenContents } from '#source/client/tree/later-contents';
+import { changeMarks, currentScene } from '#source/client/tree/canopy-world';
 import { viewTransform } from '#source/client/tree/layout-store';
+import { Nearness } from '#source/client/tree/scene-part';
 import { followView } from '#source/client/tree/view-followers';
 import { viewSize } from '#source/client/tree/view-size';
 import { MARGIN_IN_PIXELS } from '#source/client/tree/world-area';
 
-const AWAY = 'away';
 const SCREENS_AROUND = 1;
 const MOST_SCREENS = 6;
-const state: NearbyState = { area: null, parts: [], scrolled: { left: 0, top: 0 } };
+const state: NearbyState = {
+  area: null,
+  keptKeys: new Set(),
+  nearnessByKey: new Map(),
+  scrolled: { left: 0, top: 0 },
+};
 
-export function readParts(): void {
-  const elements = worldElement().querySelectorAll<HTMLElement | SVGElement>('[data-area]');
-  state.area = null;
-  state.parts = [...elements].map((element) => ({ area: areaOf(element), element }));
-  showNearbyParts(false);
-}
-
-export function showPart(element: HTMLElement): void {
-  element.classList.remove(AWAY);
-  writeContents(element);
+export function keepNear(keys: ReadonlySet<string>): void {
+  state.keptKeys = keys;
+  writeNearness();
 }
 
 export function startNearbyParts(): void {
@@ -34,17 +32,15 @@ export function startNearbyParts(): void {
   });
 }
 
+export function watchScene(): void {
+  Object.assign(state, { area: null, keptKeys: new Set(), nearnessByKey: new Map() });
+  showNearbyParts(false);
+}
+
 function areaAround({ bottom, left, right, top }: WorldArea): WorldArea {
   const across = (right - left) * SCREENS_AROUND;
   const down = (bottom - top) * SCREENS_AROUND;
   return { bottom: bottom + down, left: left - across, right: right + across, top: top - down };
-}
-
-function areaOf({ dataset }: HTMLElement | SVGElement): WorldArea {
-  const [left = 0, top = 0, right = 0, bottom = 0] = (dataset.area ?? '')
-    .split(' ')
-    .map((side) => numberFrom(side));
-  return { bottom, left, right, top };
 }
 
 function isAround(area: WorldArea, screen: WorldArea): boolean {
@@ -95,7 +91,7 @@ function showNearbyParts(shouldAnimate: boolean): void {
   if (currentCanopy() == null) {
     return;
   }
-  const { area: before, parts } = state;
+  const { area: before } = state;
   const screen = screenArea();
   const isEnough =
     before != null && isAround(before, screen) && (shouldAnimate || !isTooLarge(before, screen));
@@ -105,28 +101,33 @@ function showNearbyParts(shouldAnimate: boolean): void {
   const around = areaAround(screen);
   const area = shouldAnimate && before != null ? joinedArea(before, around) : around;
   state.area = area;
-  for (const part of parts) {
-    const isNear = isTouching(part.area, area);
-    part.element.classList.toggle(AWAY, !isNear);
-    if (isNear) {
-      writeContents(part.element);
-    }
-  }
+  state.keptKeys = new Set();
+  writeNearness();
 }
 
-function writeContents(element: HTMLElement | SVGElement): void {
-  const html = takenContents(element.dataset.contents ?? '');
-  if (html != null) {
-    element.insertAdjacentHTML('afterbegin', html);
+function writeNearness(): void {
+  const { area, keptKeys, nearnessByKey } = state;
+  const scene = currentScene();
+  if (area == null || scene == null) {
+    return;
   }
+  const next = new Map<string, Nearness>();
+  for (const { area: partArea, key } of partsOf(scene)) {
+    if (keptKeys.has(key) || isTouching(partArea, area)) {
+      next.set(key, Nearness.NEAR);
+    } else if (nearnessByKey.has(key)) {
+      next.set(key, Nearness.RESTING);
+    }
+  }
+  state.nearnessByKey = next;
+  changeMarks({ nearnessByKey: next });
 }
 
 type NearbyState = {
   area: WorldArea | null;
-  parts: ReadonlyArray<TreePart>;
+  keptKeys: ReadonlySet<string>;
+  nearnessByKey: ReadonlyMap<string, Nearness>;
   scrolled: ScrolledPlace;
 };
 
 type ScrolledPlace = { left: number; top: number };
-
-type TreePart = { area: WorldArea; element: HTMLElement | SVGElement };

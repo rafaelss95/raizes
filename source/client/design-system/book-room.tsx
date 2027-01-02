@@ -36,7 +36,7 @@ function FootLine(props: BookFootLineProps): ReactNode {
 }
 
 function Progress(props: BookProgressProps): ReactNode {
-  const bar = useStyleProperties({ transform: `scaleX(${String(props.share)})` });
+  const bar = useStyleProperties<HTMLElement>({ transform: `scaleX(${String(props.share)})` });
   return (
     <div className="book-progress">
       <i className="book-progress-bar" ref={bar} />

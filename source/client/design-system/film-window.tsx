@@ -1,3 +1,4 @@
+import type { TargetAndTransition, Transition } from 'motion/react';
 import type { ReactNode, RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { useIsPresent } from 'motion/react';
@@ -7,9 +8,14 @@ import { useMotionReduced } from '#source/client/design-system/use-screen';
 import { WindowPlace } from '#source/client/design-system/window-body';
 import { useWindowFrame } from '#source/client/design-system/window-frame';
 import '#source/client/design-system/film.css';
+import '#source/client/design-system/journey.css';
+
+export enum FilmLook {
+  JOURNEY = 'journey',
+  OPENING = 'opening',
+}
 
 const DIALOG_SELECTOR = '[role="dialog"]';
-const appearing = { duration: 0.42, ease: 'easeInOut' } as const;
 const gone = { opacity: 0, transition: { duration: 0 } } as const;
 const seen = { opacity: 1 } as const;
 const shrunk = {
@@ -17,8 +23,23 @@ const shrunk = {
   transition: { duration: 0.82, ease: closingEasing },
 };
 const transparent = { opacity: 0 } as const;
+const faded = { opacity: 0, transition: { duration: 0.26, ease: 'easeIn' } } as const;
+const looks = {
+  [FilmLook.JOURNEY]: {
+    appearing: { duration: 0.42, ease: 'easeOut' },
+    className: 'journey',
+    leaving: faded,
+  },
+  [FilmLook.OPENING]: {
+    appearing: { duration: 0.42, ease: 'easeInOut' },
+    className: 'film',
+    leaving: shrunk,
+  },
+} as const satisfies Record<FilmLook, FilmMotion>;
 
-export function FilmWindow({ children, label, onEscape, reference }: FilmWindowProps): ReactNode {
+export function FilmWindow(props: FilmWindowProps): ReactNode {
+  const { children, label, look, onEscape, reference } = props;
+  const { appearing, className, leaving } = looks[look];
   const isPresent = useIsPresent();
   const isStill = useMotionReduced();
   const { name } = useWindowFrame();
@@ -37,7 +58,7 @@ export function FilmWindow({ children, label, onEscape, reference }: FilmWindowP
         <Dialog.Popup
           aria-label={label}
           aria-modal
-          className="film"
+          className={className}
           data-element={name}
           finalFocus={false}
           initialFocus={reference}
@@ -45,7 +66,7 @@ export function FilmWindow({ children, label, onEscape, reference }: FilmWindowP
           render={
             <Moving
               animate={seen}
-              exit={isStill ? gone : shrunk}
+              exit={isStill ? gone : leaving}
               initial={transparent}
               transition={appearing}
             />
@@ -63,9 +84,12 @@ function isForWindowAbove({ target }: Event, film: HTMLElement | null): boolean 
   return pressed != null && pressed !== film;
 }
 
+type FilmMotion = { appearing: Transition; className: string; leaving: TargetAndTransition };
+
 type FilmWindowProps = {
   children: ReactNode;
   label: string;
+  look: FilmLook;
   onEscape: () => void;
   reference: RefObject<HTMLDivElement | null>;
 };

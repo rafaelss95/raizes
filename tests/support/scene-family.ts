@@ -87,6 +87,10 @@ export const sceneFamily: Family = {
     },
   },
 };
+export const sceneReferences = [
+  { name: 'Farol', position: [-9, -37], scale: 1 },
+  { name: 'Longe', position: [70, 100], scale: 1 },
+] as const;
 
 export function familyWithPerson(id: string, changes: Partial<Person>): Family {
   const people = sceneFamily.people.map((person) =>

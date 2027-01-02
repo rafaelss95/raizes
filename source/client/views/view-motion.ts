@@ -3,10 +3,10 @@ import type { Face, Faces } from '#source/client/views/faces';
 import { pageAction } from '#source/client/app/page-actions';
 import { releaseView } from '#source/client/controls/drawer-space';
 import { isTreeSearched } from '#source/client/controls/tree-matches';
-import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
+import { leavingEasing, movingEasing, springEasing } from '#source/client/design-system/easing';
+import { playMotion } from '#source/client/design-system/element-motion';
 import { isCanopyView, isDrawingView, readingPane, worldElement } from '#source/client/page/areas';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
-import { animateFromOrigin } from '#source/client/tree/animate-origin';
 import { redrawInPlace } from '#source/client/tree/canopy';
 import { currentCanopy } from '#source/client/tree/canopy-store';
 import { growCanopy } from '#source/client/tree/grow-canopy';
@@ -14,31 +14,27 @@ import { applyViewTransform } from '#source/client/tree/viewport';
 import { centerOf } from '#source/client/views/center';
 import { captureFaces } from '#source/client/views/faces';
 import { flyFaces } from '#source/client/views/flying-faces';
+import { enterPortrait } from '#source/client/views/portrait-pane';
 import { isFamilyView, isFanView } from '#source/client/views/shown-view';
 
 const ENTRANCE_MILLISECONDS = 1300;
 const FLIGHT_MILLISECONDS = 240;
+const UNFOLDED_SHARE = 0.3;
 const appearance = { delay: 180, step: 35 };
 const fanDelays = { button: 90, families: 620, ring: 55 };
 const reveal = { maximum: 420, step: 42 };
 const watched: WatchedGroups = { groups: [], observer: null };
 
 export function animateFamily(before: Faces): void {
-  const monograms = enterPortrait()?.querySelectorAll<HTMLElement>('.monogram[data-monogram]');
-  for (const [index, monogram] of (monograms ?? []).entries()) {
+  enterPortrait(ENTRANCE_MILLISECONDS);
+  const monograms = readingPane().querySelectorAll<HTMLElement>('.monogram[data-monogram]');
+  for (const [index, monogram] of monograms.entries()) {
     const departure = before.get(monogram.dataset.monogram ?? '');
     if (departure == null) {
-      monogram.animate(
-        [
-          { opacity: 0, transform: 'scale(.3)' },
-          { opacity: 1, transform: 'none' },
-        ],
-        {
-          delay: appearance.delay + index * appearance.step,
-          duration: 480,
-          easing: SPRING_EASING,
-          fill: 'backwards',
-        },
+      playMotion(
+        monogram,
+        { opacity: [0, 1], transform: ['scale(.3)', 'none'] },
+        { curve: springEasing, delay: appearance.delay + index * appearance.step, duration: 480 },
       );
     } else {
       moveMonogram(monogram, departure);
@@ -107,64 +103,51 @@ export function revealGenerations(): void {
 function unfoldFan(delayMilliseconds = 0): void {
   for (const slice of worldElement().querySelectorAll<SVGElement>('.fan-slice')) {
     const { angle, ring } = slice.dataset;
-    animateFromOrigin(
+    playMotion(
       slice,
-      [
-        { opacity: 0, transform: `rotate(${-numberFrom(angle)}deg) scale(.7)` },
-        { offset: 0.3, opacity: 1 },
-        { opacity: 1, transform: 'none' },
-      ],
-      { delay: delayMilliseconds + numberFrom(ring) * fanDelays.ring, duration: 1050 },
+      { opacity: [0, 1, 1], transform: [`rotate(${-numberFrom(angle)}deg) scale(.7)`, 'none'] },
+      {
+        delay: delayMilliseconds + numberFrom(ring) * fanDelays.ring,
+        duration: 1050,
+        opacityTimes: [0, UNFOLDED_SHARE, 1],
+      },
     );
   }
-  const buttons = elementOf('fan-families', HTMLElement).querySelectorAll('.fan-family');
+  const buttons = elementOf('fan-families', HTMLElement).querySelectorAll<HTMLElement>(
+    '.fan-family',
+  );
   for (const [index, button] of buttons.entries()) {
-    button.animate(
-      [
-        { opacity: 0, transform: 'translateX(14px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      {
-        delay: delayMilliseconds + fanDelays.families + index * fanDelays.button,
-        duration: 420,
-        easing: SMOOTH_EASING,
-        fill: 'backwards',
-      },
+    playMotion(
+      button,
+      { opacity: [0, 1], transform: ['translateX(14px)', 'none'] },
+      { delay: delayMilliseconds + fanDelays.families + index * fanDelays.button, duration: 420 },
     );
   }
 }
 
 function enterFamily(isFlying: boolean): void {
   if (isFlying) {
-    enterPortrait();
+    enterPortrait(ENTRANCE_MILLISECONDS);
   } else {
     animateFamily(new Map());
   }
-}
-
-function enterPortrait(): Element | null {
-  const portrait = readingPane().querySelector('.portrait');
-  portrait?.classList.add('entering');
-  setTimeout(() => portrait?.classList.remove('entering'), ENTRANCE_MILLISECONDS);
-  return portrait;
 }
 
 function moveMonogram(monogram: HTMLElement, { diameter, x, y }: Face): void {
   const bounds = monogram.getBoundingClientRect();
   const center = centerOf(bounds);
   const move = `translate(${x - center.x}px, ${y - center.y}px)`;
-  monogram.animate(
-    [{ transform: `${move} scale(${diameter / bounds.width})` }, { transform: 'none' }],
-    { duration: 680, easing: 'cubic-bezier(.5,0,.1,1)' },
+  playMotion(
+    monogram,
+    { transform: [`${move} scale(${diameter / bounds.width})`, 'none'] },
+    { curve: movingEasing, duration: 680 },
   );
   if (monogram.classList.contains('larger')) {
     const { backgroundColor, color } = getComputedStyle(monogram);
-    monogram.animate(
-      [
-        { backgroundColor: 'transparent', color: backgroundColor },
-        { backgroundColor, color },
-      ],
-      { duration: 560, easing: 'ease-in' },
+    playMotion(
+      monogram,
+      { backgroundColor: ['transparent', backgroundColor], color: [backgroundColor, color] },
+      { curve: leavingEasing, duration: 560 },
     );
   }
 }
@@ -176,18 +159,12 @@ function settleDrawing(): void {
 }
 
 function revealGroup(group: Element): void {
-  for (const [index, element] of group.querySelectorAll('.family-group-title, .person').entries()) {
-    element.animate(
-      [
-        { opacity: 0, transform: 'translateY(18px)' },
-        { opacity: 1, transform: 'none' },
-      ],
-      {
-        delay: Math.min(index * reveal.step, reveal.maximum),
-        duration: 520,
-        easing: SMOOTH_EASING,
-        fill: 'backwards',
-      },
+  const elements = group.querySelectorAll<HTMLElement>('.family-group-title, .person');
+  for (const [index, element] of elements.entries()) {
+    playMotion(
+      element,
+      { opacity: [0, 1], transform: ['translateY(18px)', 'none'] },
+      { delay: Math.min(index * reveal.step, reveal.maximum), duration: 520 },
     );
   }
 }

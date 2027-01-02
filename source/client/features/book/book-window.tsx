@@ -5,7 +5,7 @@ import { useStore } from '#source/client/app/use-store';
 import { useAreaMap } from '#source/client/design-system/area-map';
 import { BookRoom } from '#source/client/design-system/book-room';
 import { HeadNote } from '#source/client/design-system/cover-panel';
-import { WindowHeight, WindowWidth } from '#source/client/design-system/window';
+import { WindowHeight, WindowValue, WindowWidth } from '#source/client/design-system/window';
 import { BookFoot } from '#source/client/features/book/book-foot';
 import { BookMaking } from '#source/client/features/book/book-making';
 import { BookPages } from '#source/client/features/book/book-pages';
@@ -67,6 +67,7 @@ function VisitedBook({ openPart }: VisitedBookProps): ReactNode {
       foot={<BookFoot />}
       height={WindowHeight.TALL}
       title={pageCopy.book}
+      valueUse={WindowValue.COVER}
       width={WindowWidth.WIDE}
     >
       <BookRoom.Root stage={stage}>

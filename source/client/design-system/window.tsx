@@ -25,6 +25,11 @@ export enum WindowTop {
   TOOLS = 'tools',
 }
 
+export enum WindowValue {
+  BODY = 'body',
+  COVER = 'cover',
+}
+
 export enum WindowWidth {
   LARGE = 'large',
   SMALL = 'small',
@@ -40,11 +45,14 @@ const topClasses = {
 
 export function Window(props: WindowProps): ReactNode {
   const { foot, height = WindowHeight.CONTENT, layer = WindowLayer.USUAL, listKey = '' } = props;
-  const { cover = false, top, topLook = WindowTop.TABS } = props;
+  const { cover, top, topLook = WindowTop.TABS, valueUse = WindowValue.BODY } = props;
   const frame = useWindowFrame();
   const popup = useRef<HTMLDivElement>(null);
-  const isCovered = cover != null && cover !== false;
-  const shownValue = cover === false ? frame.value : '';
+  const isCovered = cover != null;
+  const bodyValues = { [WindowValue.BODY]: frame.value, [WindowValue.COVER]: '' } satisfies Record<
+    WindowValue,
+    string
+  >;
   return (
     <WindowShell
       focus={props.focus}
@@ -56,8 +64,16 @@ export function Window(props: WindowProps): ReactNode {
       width={props.width ?? WindowWidth.USUAL}
     >
       <WindowHead frame={frame} head={props} isCovered={isCovered} />
-      {top == null ? null : <div className={topClasses[topLook]}>{top}</div>}
-      <WindowBody isCovered={isCovered} isLive={props.isLive} value={`${shownValue} ${listKey}`}>
+      {top == null ? null : (
+        <div className={topClasses[topLook]} inert={isCovered}>
+          {top}
+        </div>
+      )}
+      <WindowBody
+        isCovered={isCovered}
+        isLive={props.isLive}
+        value={`${bodyValues[valueUse]} ${listKey}`}
+      >
         {props.children}
       </WindowBody>
       <WindowFoot isCovered={isCovered}>{foot}</WindowFoot>
@@ -88,6 +104,7 @@ type WindowParts = {
   look?: WindowLook | undefined;
   top?: ReactNode;
   topLook?: WindowTop | undefined;
+  valueUse?: WindowValue | undefined;
   width?: WindowWidth | undefined;
 };
 

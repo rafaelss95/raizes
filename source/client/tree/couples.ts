@@ -1,3 +1,5 @@
+import type { LinkLevel } from '#source/client/family/link-level';
+import type { UnionKind } from '#source/client/family/union-kind';
 import type { Point } from '#source/client/motion/curves';
 import type {
   CanopyLayout,
@@ -6,16 +8,9 @@ import type {
   Union,
   Vacancy,
 } from '#source/client/tree/canopy-types';
-import { VALUE_SEPARATOR } from '#source/client/app/window-values';
-import { kinLineOf } from '#source/client/family/kin-couples';
-import { nameWithSurname } from '#source/client/family/names';
+import type { ScenePart } from '#source/client/tree/scene-part';
 import { parentIds } from '#source/client/family/relatives';
-import { UnionKind } from '#source/client/family/union-kind';
 import { unionLevel } from '#source/client/family/union-level';
-import { escapedHtml } from '#source/client/page/dom';
-import { inRem } from '#source/client/page/text-scale';
-import { kinCoupleTexts } from '#source/client/texts/kin-couple-texts';
-import { treeCopy } from '#source/client/texts/tree-texts';
 import {
   avatarCenterY,
   isLinesView,
@@ -24,20 +19,9 @@ import {
 } from '#source/client/tree/canopy-measures';
 import { PersonRole } from '#source/client/tree/canopy-types';
 import { areSideBySide } from '#source/client/tree/couple-gap';
-import { areaAttribute } from '#source/client/tree/world-area';
+import { scenePart } from '#source/client/tree/scene-part';
 
 const SIGN_DROP_IN_PIXELS = 5;
-const RINGS = '<circle cx="8.500" cy="12" r="5"/><circle cx="15.500" cy="12" r="5"/>';
-const signs = {
-  [UnionKind.MARRIED]: RINGS,
-  [UnionKind.SEPARATED]: RINGS,
-  [UnionKind.UNMARRIED]: '<path d="M4 12h16" stroke-width="3"/>',
-} satisfies Record<UnionKind, string>;
-const signWords = {
-  [UnionKind.MARRIED]: '',
-  [UnionKind.SEPARATED]: `<span class="union-word">${treeCopy.separatedSign}</span>`,
-  [UnionKind.UNMARRIED]: '',
-} satisfies Record<UnionKind, string>;
 
 export function childrenStartX(
   placed: PlacedPerson,
@@ -71,20 +55,12 @@ export function isAnyoneBetween(
   });
 }
 
-export function unionLinesHtml(layout: CanopyLayout): string {
+export function unionLines(layout: CanopyLayout): ReadonlyArray<ScenePart<UnionLook>> {
   const placedById = new Map(layout.placedPeople.map((placed) => [placed.id, placed]));
-  return layout.unions
-    .flatMap((union) => {
-      const couple = linkedCouple(union, layout, placedById);
-      if (couple == null) {
-        return [];
-      }
-      const { first, second } = couple;
-      return [
-        `<path class="union-line"${levelAttribute(union.firstId, union.secondId)} ${areaAttribute([first, second])} data-link="${union.firstId}${VALUE_SEPARATOR}${union.secondId}" data-spouse="${Math.abs(first.level)}" d="M ${first.x + first.width / 2} ${signCenterY(first)} H ${second.x - second.width / 2}"/>`,
-      ];
-    })
-    .join('');
+  return layout.unions.flatMap((union) => {
+    const couple = linkedCouple(union, layout, placedById);
+    return couple == null ? [] : [unionPart(union, couple)];
+  });
 }
 
 export function unionMarks(layout: CanopyLayout): ReadonlyArray<UnionMark> {
@@ -110,15 +86,10 @@ export function unionMarks(layout: CanopyLayout): ReadonlyArray<UnionMark> {
   });
 }
 
-export function unionMarksHtml(layout: CanopyLayout): string {
-  return unionMarks(layout)
-    .map(({ firstId, isBetweenCards, isMini, key, kind, level, secondId, x, y }) => {
-      const kinLine = kinLineOf(firstId, secondId);
-      const names = treeCopy.unionLabels[kind](nameWithSurname(firstId), nameWithSurname(secondId));
-      const label = escapedHtml(`${names}${kinCoupleTexts.signNotes[kinLine]}`);
-      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}${isBetweenCards ? ' between-cards' : ''}" data-kin="${kinLine}" data-kind="${kind}"${levelAttribute(firstId, secondId)} data-link="${firstId}${VALUE_SEPARATOR}${secondId}" data-spouse="${level}" data-union="${key}" ${areaAttribute([{ x, y }])} style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 6 24 12">${signs[kind]}</svg>${signWords[kind]}</button>`;
-    })
-    .join('');
+export function unionPart(union: Union, couple: Couple): ScenePart<UnionLook> {
+  const key = `union ${union.firstId} ${union.secondId}`;
+  const level = unionLevel(union.firstId, union.secondId);
+  return scenePart(key, [couple.first, couple.second], { couple, level, union });
 }
 
 function linkedCouple(
@@ -142,11 +113,6 @@ export function markPlaces({ first, second }: Couple, layout: CanopyLayout): Rea
     : [{ x, y: signCenterY(first) }];
 }
 
-function levelAttribute(firstId: string, secondId: string): string {
-  const level = unionLevel(firstId, secondId);
-  return level == null ? '' : ` data-level="${level}"`;
-}
-
 export function rowCouple(
   { firstId, secondId }: Union,
   placedById: ReadonlyMap<string, PlacedPerson>,
@@ -168,7 +134,9 @@ export type RowItems = {
   placedPeople: ReadonlyArray<PlacedPerson>;
 };
 
-type UnionMark = {
+export type UnionLook = { couple: Couple; level: LinkLevel | null; union: Union };
+
+export type UnionMark = {
   firstId: string;
   isBetweenCards: boolean;
   isMini: boolean;

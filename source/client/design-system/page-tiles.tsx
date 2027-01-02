@@ -44,7 +44,7 @@ function Label(props: PageLabelProps): ReactNode {
   const label = useStyleProperties<HTMLDivElement>(
     isShown ? { transform: `translate(${String(x)}px, ${String(y)}px)` } : {},
   );
-  const line = useStyleProperties(
+  const line = useStyleProperties<HTMLElement>(
     isShown ? { transform: `scaleX(${String(width / LINE_WIDTH_IN_PIXELS)})` } : {},
   );
   return (

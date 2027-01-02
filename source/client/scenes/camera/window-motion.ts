@@ -13,12 +13,6 @@ export function closestElement(event: Event, selector: string): HTMLElement | nu
   return event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null;
 }
 
-export function fadeIn(element: Element, duration: number, easing = 'ease-out'): void {
-  if (!isMotionReduced()) {
-    element.animate([{ opacity: 0 }, { opacity: 1 }], { duration, easing });
-  }
-}
-
 export function fadeOut(element: Element, duration: number, onEnd: () => void): void {
   if (isMotionReduced()) {
     onEnd();
@@ -33,10 +27,6 @@ export function fadeOut(element: Element, duration: number, onEnd: () => void): 
 
 export function focusedElement(): HTMLElement | null {
   return document.activeElement instanceof HTMLElement ? document.activeElement : null;
-}
-
-export function isShown(element: HTMLElement): boolean {
-  return element.hidden === false;
 }
 
 export function returnFocus(element: HTMLElement | null): void {

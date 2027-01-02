@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import { useAnimate } from 'motion/react-mini';
 import { useCallback, useRef } from 'react';
 import type { ScreenArea } from '#source/client/design-system/area-map';
-import { flyingEasing } from '#source/client/design-system/easing';
+import { pageEasing } from '#source/client/design-system/easing';
 import { noop } from '#source/client/design-system/noop';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
 
@@ -27,7 +27,7 @@ export function useViewerFlight(homeOf: (place: number) => ScreenArea): ViewerFl
       if (page == null || isStill) {
         return;
       }
-      const timing = { duration: durations[way], ease: flyingEasing };
+      const timing = { duration: durations[way], ease: pageEasing };
       const away = awayTransform(homeOf(place), page.getBoundingClientRect());
       const isOpening = way === FlightWay.OPEN;
       animate(night.current, { opacity: isOpening ? [0, 1] : [1, 0] }, timing);

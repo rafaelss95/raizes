@@ -11,6 +11,7 @@ export function Monogram(props: MonogramProps): ReactNode {
     <Avatar
       color={familySideColor(props.personId)}
       letters={props.letters ?? initials(personOf(props.personId).name)}
+      name={props.personId}
       photo={props.letters == null ? photoAddress(props.personId) : null}
       size={props.size}
     >

@@ -70,6 +70,10 @@ export class FakeElement {
     this.#listeners.set(type, [this.#listeners.get(type) ?? [], listener].flat());
   }
 
+  getRootNode(): Document {
+    return document;
+  }
+
   append(child: FakeElement): void {
     Object.assign(child, { parent: this });
     this.children.push(child);

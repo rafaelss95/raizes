@@ -1,0 +1,59 @@
+.falling-leaf {
+  --delay: 0s;
+  --drift: 0rem;
+  --duration: 20s;
+  --left: 0;
+  left: var(--left);
+  opacity: 0.34;
+  position: absolute;
+  top: -1.25rem;
+  will-change: transform;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: leaf-fall var(--duration) linear var(--delay) infinite;
+  }
+}
+
+.leaf-drawing {
+  display: block;
+  fill: currentcolor;
+}
+
+.leaf-shower {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: var(--layer-leaf-shower);
+}
+
+.night .falling-leaf:nth-child(even) {
+  display: none;
+}
+
+.shower-leaf {
+  position: absolute;
+  top: 0;
+}
+
+@keyframes leaf-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0);
+  }
+
+  25% {
+    transform: translate3d(calc(var(--drift) * 0.6), 25dvh, 0) rotate(130deg);
+  }
+
+  50% {
+    transform: translate3d(calc(var(--drift) * -.2), 50dvh, 0) rotate(210deg);
+  }
+
+  75% {
+    transform: translate3d(var(--drift), 75dvh, 0) rotate(340deg);
+  }
+
+  100% {
+    transform: translate3d(calc(var(--drift) * 0.4), 104dvh, 0) rotate(460deg);
+  }
+}
