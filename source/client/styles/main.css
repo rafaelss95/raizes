@@ -4,9 +4,7 @@
 @import '#source/client/styles/attachments.css';
 @import '#source/client/styles/backups.css';
 @import '#source/client/styles/birthdays.css';
-@import '#source/client/styles/book-film.css';
-@import '#source/client/styles/book-picker.css';
-@import '#source/client/styles/book.css';
+@import '#source/client/styles/book-progress.css';
 @import '#source/client/styles/breakpoints.css';
 @import '#source/client/styles/button-row.css';
 @import '#source/client/styles/calendar.css';
@@ -52,8 +50,6 @@
 @import '#source/client/styles/notifications.css';
 @import '#source/client/styles/opening-strokes.css';
 @import '#source/client/styles/opening.css';
-@import '#source/client/styles/page-tiles.css';
-@import '#source/client/styles/page-viewer.css';
 @import '#source/client/styles/page.css';
 @import '#source/client/styles/panel.css';
 @import '#source/client/styles/people.css';

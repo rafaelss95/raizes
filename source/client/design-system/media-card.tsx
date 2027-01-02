@@ -42,7 +42,7 @@ export function MediaCard(props: MediaCardProps): ReactNode {
   );
 }
 
-function Thumbnail({ picture }: ThumbnailProps): ReactNode {
+export function Thumbnail({ picture }: ThumbnailProps): ReactNode {
   switch (picture.state) {
     case MediaState.LOCKED:
       return <LockedPicture />;
@@ -125,7 +125,12 @@ type MediaCardProps = {
   title: string;
 };
 
-type MediaPicture = { address: string; height: number; reservedLabel: string; state: MediaState };
+export type MediaPicture = {
+  address: string;
+  height: number;
+  reservedLabel: string;
+  state: MediaState;
+};
 
 type PictureProps = { children?: ReactNode; picture: MediaPicture };
 

@@ -6,7 +6,6 @@ const lockProperties = { left: '0', overflow: 'hidden', position: 'fixed' };
 const lockingWindowIds = [
   'alerts-modal',
   'archive-modal',
-  'book-modal',
   'calendar-modal',
   'confirm-modal',
   'correction-modal',

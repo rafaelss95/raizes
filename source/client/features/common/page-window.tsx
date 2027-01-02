@@ -9,6 +9,7 @@ export function PageWindow(props: PageWindowProps): ReactNode {
       aside={props.aside}
       back={props.back}
       closeLabel={commonTexts.close}
+      cover={props.cover}
       focus={props.focus}
       foot={props.foot}
       height={props.height}

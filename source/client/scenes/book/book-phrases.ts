@@ -1,16 +1,19 @@
-import { elementOf } from '#source/client/page/dom';
+import { Store } from '#source/client/app/store';
+
+export enum PhraseLine {
+  FIRST = 'first',
+  SECOND = 'second',
+}
 
 const LONGEST_QUEUE = 3;
 const READING_TIME_IN_MILLISECONDS = 1600;
-const lines = ['book-phrase-first', 'book-phrase-second'];
+export const bookPhrases = new Store<BookPhrases>({ first: '', second: '', shown: null });
 const state: PhraseState = { latest: '', queue: [], shownAt: 0, waiting: null };
 
 export function hidePhrases(): void {
   clearTimeout(state.waiting ?? undefined);
   Object.assign(state, { latest: '', queue: [], shownAt: 0, waiting: null });
-  for (const line of lines) {
-    elementOf(line, HTMLElement).dataset.shown = 'false';
-  }
+  bookPhrases.change({ ...bookPhrases.current(), shown: null });
 }
 
 export function showLastPhrase(text: string): void {
@@ -35,11 +38,10 @@ function changePhrase(): void {
   if (text == null) {
     return;
   }
-  const [current, next] = lines.map((line) => elementOf(line, HTMLElement));
-  Object.assign(next?.dataset ?? {}, { shown: 'true' });
-  Object.assign(next ?? {}, { textContent: text });
-  Object.assign(current?.dataset ?? {}, { shown: 'false' });
-  lines.reverse();
+  const phrases = bookPhrases.current();
+  const isSecondShown = phrases.shown === PhraseLine.SECOND;
+  const line = isSecondShown ? PhraseLine.FIRST : PhraseLine.SECOND;
+  bookPhrases.change({ ...phrases, [line]: text, shown: line });
   state.shownAt = Date.now();
   waitForChange();
 }
@@ -55,6 +57,8 @@ function waitForChange(): void {
     changePhrase();
   }
 }
+
+type BookPhrases = { first: string; second: string; shown: PhraseLine | null };
 
 type PhraseState = {
   latest: string;

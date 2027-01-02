@@ -11,7 +11,6 @@ export enum LoadingDrawing {
 export enum LoadingState {
   FAILED = 'failed',
   LOADING = 'loading',
-  READY = 'ready',
 }
 
 const LEAF = '<use href="#leaf-shape"/>';

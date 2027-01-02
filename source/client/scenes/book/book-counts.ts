@@ -1,5 +1,6 @@
 import type { SampledBook } from '#source/client/scenes/book/book-pages';
 import type { BookChoice, PickedPart } from '#source/client/scenes/book/book-types';
+import { Store } from '#source/client/app/store';
 import { partCounts } from '#source/client/scenes/book-preview/book-count';
 import {
   chosenIds,
@@ -9,16 +10,16 @@ import {
 } from '#source/client/scenes/book/book-selection';
 import { bookOrder, BookPart, isPicked } from '#source/client/scenes/book/book-types';
 
-const documentPages = new Map<string, number>();
-const measured: MeasuredBook = { pages: new Map(), personCount: 0 };
+const nothingCounted = { documentPages: new Map(), pages: new Map(), personCount: 0 };
+export const bookCounts = new Store<BookCounts>(nothingCounted);
 
 function areDocumentsCounted(): boolean {
-  return [...keptIds(BookPart.DOCUMENTS)].every((id) => documentPages.has(id));
+  return [...keptIds(BookPart.DOCUMENTS)].every((id) => hasDocumentPages(id));
 }
 
 export function countPages(part: BookPart): number | null {
   if (!isPicked(part)) {
-    return measured.pages.get(part) ?? null;
+    return bookCounts.current().pages.get(part) ?? null;
   }
   switch (part) {
     case BookPart.DOCUMENTS:
@@ -29,6 +30,7 @@ export function countPages(part: BookPart): number | null {
 }
 
 export function documentPageCount(ids: Iterable<string>): number {
+  const { documentPages } = bookCounts.current();
   let total = 0;
   for (const id of ids) {
     total += documentPages.get(id) ?? 0;
@@ -37,27 +39,29 @@ export function documentPageCount(ids: Iterable<string>): number {
 }
 
 export function forgetPageCounts(): void {
-  documentPages.clear();
-  measured.pages.clear();
-  measured.personCount = 0;
+  bookCounts.change(nothingCounted);
 }
 
 export function hasDocumentPages(id: string): boolean {
-  return documentPages.has(id);
+  return bookCounts.current().documentPages.has(id);
 }
 
 export function rememberCounts(book: SampledBook, personCount: number): void {
-  for (const [part, count] of partCounts(book)) {
-    measured.pages.set(part, count);
-  }
+  const before = bookCounts.current();
+  bookCounts.change({
+    ...before,
+    pages: new Map([[...before.pages], [...partCounts(book)]].flat()),
+    personCount: personCount === 0 ? before.personCount : personCount,
+  });
   rememberDocumentPages(book.documentPages);
-  measured.personCount = personCount === 0 ? measured.personCount : personCount;
 }
 
 export function rememberDocumentPages(counts: ReadonlyMap<string, number>): void {
-  for (const [id, count] of counts) {
-    documentPages.set(id, count);
-  }
+  const before = bookCounts.current();
+  bookCounts.change({
+    ...before,
+    documentPages: new Map([[...before.documentPages], [...counts]].flat()),
+  });
 }
 
 export function totalPages(): number | null {
@@ -87,13 +91,18 @@ export function uncountedChoice(): BookChoice | null {
 }
 
 function peoplePageCount(part: PickedPart): number | null {
-  const pages = measured.pages.get(part);
-  if (pages == null || measured.personCount === 0) {
+  const { pages: measuredPages, personCount } = bookCounts.current();
+  const pages = measuredPages.get(part);
+  if (pages == null || personCount === 0) {
     return null;
   }
   const ids = chosenIds(part);
   const { size } = ids.size === 0 ? keptIds(part) : ids;
-  return Math.max(1, Math.round((pages * size) / measured.personCount));
+  return Math.max(1, Math.round((pages * size) / personCount));
 }
 
-type MeasuredBook = { pages: Map<BookPart, number>; personCount: number };
+type BookCounts = {
+  documentPages: ReadonlyMap<string, number>;
+  pages: ReadonlyMap<BookPart, number>;
+  personCount: number;
+};

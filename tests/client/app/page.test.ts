@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, vi } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
@@ -230,11 +231,16 @@ test.each(['access', 'alerts', 'history'])('never offers %s to a guest', async (
 });
 
 test.each([
-  ['the book', 'openBook', 'book-modal'],
   ['the suggestions', 'openSuggestions', 'suggestions-modal'],
   ['the calendar', 'openCalendar', 'calendar-modal'],
 ] as const)('opens nothing when a guest asks for %s', (_name, action, windowElement) => {
   openGuestPage();
   pageAction(action)();
   expect(controlOf(windowElement).hidden).toBe(true);
+});
+
+test('opens no book when a guest asks for it', () => {
+  openGuestPage();
+  pageAction('openBook')();
+  expect(openWindows().has(WindowName.BOOK)).toBe(false);
 });

@@ -22,6 +22,7 @@ export enum WindowFocus {
 export enum WindowHeight {
   CONTENT = 'content',
   STEADY = 'steady',
+  TALL = 'tall',
 }
 
 export enum WindowLayer {
@@ -116,9 +117,11 @@ function WindowPopup({ frame, window }: FramedWindowProps): ReactNode {
 }
 
 function WindowBox({ frame, isStill, window }: WindowBoxProps): ReactNode {
-  const { foot, listKey = '', top, topLook = WindowTop.TABS } = window;
+  const { cover = false, foot, listKey = '', top, topLook = WindowTop.TABS } = window;
   const move = useSmallScreen() ? smallScreenMove : largeScreenMove;
   const start = { transform: move.start };
+  const isCovered = cover != null && cover !== false;
+  const shownValue = cover === false ? frame.value : '';
   return (
     <Moving
       animate={{ transform: move.rest }}
@@ -127,12 +130,13 @@ function WindowBox({ frame, isStill, window }: WindowBoxProps): ReactNode {
       initial={isStill ? false : start}
       transition={isStill ? stillMove : rise}
     >
-      <WindowHead frame={frame} head={window} />
+      <WindowHead frame={frame} head={window} isCovered={isCovered} />
       {top == null ? null : <div className={topClasses[topLook]}>{top}</div>}
-      <WindowBody isLive={window.isLive} value={`${frame.value} ${listKey}`}>
+      <WindowBody isCovered={isCovered} isLive={window.isLive} value={`${shownValue} ${listKey}`}>
         {window.children}
       </WindowBody>
-      {foot == null ? null : <div className="sheet-foot">{foot}</div>}
+      <WindowFoot isCovered={isCovered}>{foot}</WindowFoot>
+      {cover}
     </Moving>
   );
 }
@@ -144,14 +148,25 @@ function returnedFocus(popup: HTMLElement | null, opener: Element | null): HTMLE
   return isFocusFree && opener instanceof HTMLElement && opener.isConnected ? opener : isFocusFree;
 }
 
+function WindowFoot({ children, isCovered }: WindowFootProps): ReactNode {
+  return children == null ? null : (
+    <div className="sheet-foot" inert={isCovered}>
+      {children}
+    </div>
+  );
+}
+
 type FramedWindowProps = { frame: WindowFrame; window: WindowProps };
 
 type StillProps = { isStill: boolean };
 
 type WindowBoxProps = FramedWindowProps & StillProps;
 
+type WindowFootProps = { children: ReactNode; isCovered: boolean };
+
 type WindowParts = {
   children: ReactNode;
+  cover?: ReactNode;
   focus?: WindowFocus | undefined;
   foot?: ReactNode;
   height?: WindowHeight | undefined;
