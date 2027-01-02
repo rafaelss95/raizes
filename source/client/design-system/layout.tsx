@@ -2,9 +2,11 @@ import type { ReactNode } from 'react';
 import '#source/client/design-system/layout.css';
 
 export enum Space {
+  BROAD = 'broad',
   LARGE = 'large',
   MEDIUM = 'medium',
   SMALL = 'small',
+  TIGHT = 'tight',
 }
 
 export enum Alignment {

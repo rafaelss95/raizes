@@ -11,6 +11,7 @@ import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { reactWindows } from '#tests/client/windows/react-windows';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
+import { answered } from '#tests/client/windows/served-screen';
 
 const CLIENT_FOLDER = join(import.meta.dirname, '../../../source/client');
 const LEAST_TEXT_LENGTH = 30;
@@ -19,7 +20,7 @@ const REGISTRATION = 'registerScreen({';
 async function open({ family, name, start, value }: ReactWindow): Promise<HTMLElement> {
   setFamily(family);
   await settled(start);
-  await settled(() => showWindow(name, value));
+  await answered(() => showWindow(name, value));
   return screen.getByRole('dialog');
 }
 

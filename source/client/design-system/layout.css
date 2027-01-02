@@ -6,6 +6,10 @@
   place-items: start;
 }
 
+.stack[data-gap='broad'] {
+  gap: var(--space-12);
+}
+
 .stack[data-gap='large'] {
   gap: var(--space-14);
 }
@@ -16,4 +20,8 @@
 
 .stack[data-gap='small'] {
   gap: var(--space-4);
+}
+
+.stack[data-gap='tight'] {
+  gap: var(--space-6);
 }

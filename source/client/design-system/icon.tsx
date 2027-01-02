@@ -35,6 +35,10 @@ export function ForwardIcon(props: IconProps): ReactNode {
   return <IconPath path={iconPaths.forward} size={props.size} weight={props.weight} />;
 }
 
+export function LockIcon(props: IconProps): ReactNode {
+  return <IconPath path={iconPaths.lock} size={props.size} weight={props.weight} />;
+}
+
 export function PencilIcon(props: IconProps): ReactNode {
   return (
     <IconPath path={iconPaths.pencil} size={props.size} weight={props.weight ?? PENCIL_WEIGHT} />

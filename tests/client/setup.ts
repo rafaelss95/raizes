@@ -1,8 +1,9 @@
 import { cleanup, configure } from '@testing-library/react';
 import { MotionGlobalConfig } from 'motion/react';
-import { afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 
 const consoleMethods = ['error', 'warn'] as const;
+const LAST_TURN_COUNT = 10;
 const consoleMessages: string[] = [];
 
 beforeAll(() => {
@@ -28,6 +29,14 @@ afterEach(() => {
   sessionStorage.clear();
   if (consoleMessages.length > 0) {
     throw new ConsoleMessageError(`The test wrote to the console:\n${consoleMessages.join('\n')}.`);
+  }
+});
+
+afterAll(async () => {
+  for (let turn = 0; turn < LAST_TURN_COUNT; turn += 1) {
+    await new Promise((resolve) => {
+      setImmediate(resolve);
+    });
   }
 });
 

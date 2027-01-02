@@ -181,10 +181,6 @@ export const SAMPLE_MARKUP = `
   <div data-element="edit-body" class="window-body"></div>
   <div data-element="edit-foot"></div>
 </div>
-<div data-element="alerts-modal" class="suggestion-modal" hidden>
-  <button data-element="alerts-close" data-dismiss data-part="close"></button>
-  <div data-element="alerts-body" class="window-body"></div>
-</div>
 <div data-element="unlink-modal" class="suggestion-modal" hidden>
   <button data-element="unlink-close" data-dismiss data-part="close"></button>
   <div data-element="unlink-body" class="window-body"></div>
@@ -193,12 +189,6 @@ export const SAMPLE_MARKUP = `
 <div data-element="week-summary-modal" class="suggestion-modal" hidden>
   <button data-element="week-summary-close" data-dismiss></button>
   <div data-element="week-summary-body" class="window-body"></div>
-</div>
-<div data-element="maintenance-modal" class="suggestion-modal" hidden>
-  <button data-element="maintenance-close" data-dismiss data-part="close"></button>
-  <div data-element="maintenance-tabs"><button data-maintenance="backups"></button><button data-maintenance="failures"></button></div>
-  <div data-element="backups-body" class="window-body"></div>
-  <div data-element="failures-body" class="window-body" hidden></div>
 </div>
 <div data-element="history-modal" class="suggestion-modal" hidden>
   <button data-element="history-close" data-dismiss data-part="close"></button>
