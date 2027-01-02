@@ -142,7 +142,6 @@ test('follows the back button to the person and the view before', () => {
 });
 
 test.each([
-  ['journey', 'journey'],
   ['suggestion=aunt', 'suggestion-modal'],
   ['view-as', 'start-modal'],
 ])('opens the window of ?%s and leaves it with the back button', async (parameter, id) => {
@@ -167,6 +166,7 @@ test.each([
   { address: 'stories=discoveries,cases', name: WindowName.STORIES },
   { address: 'stories=lago', name: WindowName.STORIES },
   { address: 'timeline', name: WindowName.TIMELINE },
+  { address: 'journey', name: WindowName.JOURNEY },
 ])('opens the $name of the address and leaves it with the back button', ({ address, name }) => {
   const { history } = openWholePage();
   history.pushState({ layers: [name] }, '', `?view=canopy&${address}`);

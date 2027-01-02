@@ -8,9 +8,9 @@ import { useFamily } from '#source/client/app/use-page-state';
 import { choicesIn } from '#source/client/controls/filter-choices';
 import { Button, ButtonRow } from '#source/client/design-system/button';
 import { EntranceScope } from '#source/client/design-system/entrance';
+import { LeafShower } from '#source/client/design-system/falling-leaf';
 import { CalendarPageIcon, HourglassIcon } from '#source/client/design-system/icon';
 import { Stack } from '#source/client/design-system/layout';
-import { LeafShower } from '#source/client/design-system/leaf-shower';
 import { Tabs } from '#source/client/design-system/tabs';
 import { Text, TextWeight } from '#source/client/design-system/typography';
 import { WindowHeight } from '#source/client/design-system/window';
@@ -27,14 +27,15 @@ import { shownDates } from '#source/client/family-dates/shown-dates';
 import { FilterFields } from '#source/client/features/common/filter-fields';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { FamilyDateList } from '#source/client/features/family-dates/date-list';
-import { showerLeaves } from '#source/client/motion/shower-leaves';
+import { showerLeaves } from '#source/client/motion/falling-leaves';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { datesCopy, groupNames, kindNames } from '#source/client/texts/dates-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 
+const LEAF_COUNT = 42;
 const groupOrder = [DateGroup.ALL, DateGroup.BIRTHDAYS, DateGroup.ANCESTORS];
 const kindOrder = [FactKind.BIRTH, FactKind.MARRIAGE, FactKind.BAPTISM, FactKind.DEATH];
-const leaves = showerLeaves();
+const leaves = showerLeaves(LEAF_COUNT);
 
 export function DatesScreen(): ReactNode {
   useFamily();

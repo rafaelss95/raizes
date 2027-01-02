@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
 import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import { openPerson } from '#source/client/app/open-person';
+import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { MapSheetKind, ViewId, viewState } from '#source/client/app/view-state';
 import { resetFilters } from '#source/client/controls/filter-changes';
@@ -99,9 +100,8 @@ test('opens the sheet of the person on the route', () => {
 test('opens the journey over the map', () => {
   openMap('', { isMotionReduced: true });
   pageAction('openJourney')();
-  expect(controlOf('journey').hidden).toBe(false);
-  controlOf('journey-close').click();
-  vi.advanceTimersByTime(LONG_ENOUGH);
-  expect(controlOf('journey').hidden).toBe(true);
+  expect(openWindows().has(WindowName.JOURNEY)).toBe(true);
+  closeWindow(WindowName.JOURNEY);
+  expect(openWindows().has(WindowName.JOURNEY)).toBe(false);
   expect(viewState.view).toBe(ViewId.MAP);
 });

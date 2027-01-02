@@ -20,9 +20,9 @@ test.each([
   expect(actionsOf(firstScreenParts(search))).toStrictEqual(actions),
 );
 
-test('brings the opening film to a first visit', () => {
+test('makes a first visit wait for the opening film alone', () => {
   showControlsPage();
-  expect(actionsOf(firstScreenParts(''))).toStrictEqual(['showOpening', 'showPaths', 'openExport']);
+  expect(actionsOf(firstScreenParts(''))).toStrictEqual(['showOpening', 'showPaths']);
 });
 
 test('brings a guest no window of the family', () => {
