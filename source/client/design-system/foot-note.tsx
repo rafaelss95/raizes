@@ -22,6 +22,7 @@ export function FootNote(props: FootNoteProps): ReactNode {
         props.onSubmit(event.currentTarget);
       }}
     >
+      {props.lead}
       <label className="field-label" htmlFor={id}>
         {props.label}
       </label>
@@ -52,6 +53,7 @@ type NoteField = {
 
 type NoteStatus = {
   children: ReactNode;
+  lead?: ReactNode;
   onSubmit: (form: HTMLFormElement) => void;
   status: string;
   tone: StatusTone;

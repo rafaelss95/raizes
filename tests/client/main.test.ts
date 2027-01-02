@@ -3,6 +3,11 @@ import { expect, test } from 'vitest';
 
 const client = new URL('../../source/client/', import.meta.url);
 
+function fillRule(fill: string): string {
+  const name = `segment-bar-part[data-fill='${fill}'],\n.segment-swatch[data-fill='${fill}']`;
+  return ruleOf('design-system/segment-bar.css', name);
+}
+
 function ruleOf(file: string, ...names: ReadonlyArray<string>): string {
   const selector = names.map((name) => `.${name}`).join(' ');
   const css = readFileSync(new URL(file, client), 'utf8');
@@ -22,8 +27,8 @@ test('rests the window of accesses on the bottom of a phone, as wide as the scre
 });
 
 test('paints the levels of the progress with the colors of the cards', () => {
-  expect(ruleOf('styles/progress.css', 'proof-very-probable')).toContain('var(--accent)');
-  expect(ruleOf('styles/progress.css', 'proof-probable')).toContain('var(--text-soft)');
+  expect(fillRule('dashed')).toContain('var(--accent)');
+  expect(fillRule('hatched')).toContain('var(--text-soft)');
 });
 
 test('keeps the spaces between the years of a card', () =>
