@@ -111,7 +111,6 @@ function Root(props: RootProps): ReactNode {
   const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const popup = useRef<HTMLDivElement>(null);
-  useKeyboardSpace(popup);
   useStartOfList(list, query);
   return (
     <WindowShell initialFocus={field} label={texts.name} look={WindowLook.SEARCH} popup={popup}>
@@ -129,7 +128,7 @@ function Root(props: RootProps): ReactNode {
         open
         value={query}
       >
-        <SearchHead field={field} search={props} />
+        <SearchHead field={field} popup={popup} search={props} />
         {props.jumps == null ? null : <div className="search-jumps">{props.jumps}</div>}
         <WindowBodyContext value={list}>
           <Autocomplete.List aria-label={texts.results} className="search-results" ref={list}>
@@ -144,9 +143,10 @@ function Root(props: RootProps): ReactNode {
   );
 }
 
-function SearchHead({ field, search }: SearchHeadProps): ReactNode {
+function SearchHead({ field, popup, search }: SearchHeadProps): ReactNode {
   const { onSearch, query, texts } = search;
   const { onClose } = useWindowFrame();
+  useKeyboardSpace(popup);
   useLayoutEffect(() => field.current?.focus({ preventScroll: true }), [field]);
   return (
     <div className="search-head">
@@ -208,7 +208,11 @@ type RootProps = RootParts & RootSearch;
 
 type RootSearch = { onSearch: (query: string) => void; query: string; texts: SearchWindowTexts };
 
-type SearchHeadProps = { field: RefObject<HTMLInputElement | null>; search: RootSearch };
+type SearchHeadProps = {
+  field: RefObject<HTMLInputElement | null>;
+  popup: RefObject<HTMLDivElement | null>;
+  search: RootSearch;
+};
 
 type SearchWindowTexts = { clear: string; close: string; name: string; results: string };
 

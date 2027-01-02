@@ -8,7 +8,12 @@ export function WindowBody(props: WindowBodyProps): ReactNode {
   useStartOfList(body, props.value);
   return (
     <WindowBodyContext value={body}>
-      <div className="window-body" data-part="window-body" ref={body}>
+      <div
+        aria-live={props.isLive === true ? 'polite' : undefined}
+        className="window-body"
+        data-part="window-body"
+        ref={body}
+      >
         {props.children}
       </div>
     </WindowBodyContext>
@@ -37,6 +42,6 @@ export function useStartOfList(list: RefObject<HTMLElement | null>, value: strin
   }, [list, value]);
 }
 
-type WindowBodyProps = { children: ReactNode; value: string };
+type WindowBodyProps = { children: ReactNode; isLive?: boolean | undefined; value: string };
 
 type WindowPlaceProps = { children: ReactNode };

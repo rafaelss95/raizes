@@ -46,7 +46,9 @@ export function Window(props: WindowProps): ReactNode {
     >
       <WindowHead frame={frame} window={props} />
       <WindowTopBand window={props} />
-      <WindowBody value={bodyKey(frame, props)}>{props.children}</WindowBody>
+      <WindowBody isLive={props.isLive} value={bodyKey(frame, props)}>
+        {props.children}
+      </WindowBody>
       {props.foot == null ? null : <div className="sheet-foot">{props.foot}</div>}
     </WindowShell>
   );
@@ -101,6 +103,7 @@ export type WindowProps = {
   closeLabel: string;
   foot?: ReactNode;
   height?: WindowHeight | undefined;
+  isLive?: boolean | undefined;
   layer?: WindowLayer | undefined;
   listKey?: string | undefined;
   title: string;

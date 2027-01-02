@@ -2,6 +2,7 @@ import type { MouseEvent, ReactNode, RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { useIsPresent } from 'motion/react';
 import { div as Moving } from 'motion/react-m';
+import { useLayoutEffect, useRef } from 'react';
 import { gentleEasing, smoothEasing } from '#source/client/design-system/easing';
 import { useMotionReduced, useSmallScreen } from '#source/client/design-system/use-screen';
 import { WindowPlace } from '#source/client/design-system/window-body';
@@ -34,8 +35,11 @@ export function WindowShell(props: WindowShellProps): ReactNode {
     <Dialog.Root
       disablePointerDismissal
       modal={false}
-      onOpenChange={(_isOpen, { event, reason }) => {
-        if (reason !== ESCAPE_REASON || !event.defaultPrevented) {
+      onOpenChange={(_isOpen, change) => {
+        const isAnswered = change.reason === ESCAPE_REASON && change.event.defaultPrevented;
+        change.allowPropagation();
+        change.cancel();
+        if (!isAnswered) {
           onClose();
         }
       }}
@@ -49,9 +53,15 @@ export function WindowShell(props: WindowShellProps): ReactNode {
 }
 
 function WindowPopup({ shell }: WindowPopupProps): ReactNode {
-  const { isInstant, name, onClose } = useWindowFrame();
+  const { popup } = shell;
+  const { isInstant, name, onClose, order } = useWindowFrame();
+  const opener = useRef(document.activeElement);
   const isStill = useMotionReduced() || isInstant;
   const look = shell.look ?? WindowLook.USUAL;
+  useLayoutEffect(
+    () => popup.current?.style.setProperty('--window-order', String(order)),
+    [order, popup],
+  );
   return (
     <Dialog.Popup
       aria-label={shell.label}
@@ -62,13 +72,14 @@ function WindowPopup({ shell }: WindowPopupProps): ReactNode {
       data-layer={shell.layer}
       data-screen
       data-width={shell.width}
+      finalFocus={() => returnedFocus(popup.current, opener.current)}
       initialFocus={shell.initialFocus}
       onClick={(event: MouseEvent) => {
         if (event.target === event.currentTarget) {
           onClose();
         }
       }}
-      ref={shell.popup}
+      ref={popup}
       render={
         <Moving
           animate={{ opacity: 1 }}
@@ -104,6 +115,13 @@ function WindowBox({ children, isStill, look }: WindowBoxProps): ReactNode {
       {children}
     </Moving>
   );
+}
+
+function returnedFocus(popup: HTMLElement | null, opener: Element | null): HTMLElement | boolean {
+  const { activeElement, body } = document;
+  const isFocusFree =
+    activeElement == null || activeElement === body || popup?.contains(activeElement) !== false;
+  return isFocusFree && opener instanceof HTMLElement && opener.isConnected ? opener : isFocusFree;
 }
 
 type WindowBoxProps = { children: ReactNode; isStill: boolean; look: WindowLook };
