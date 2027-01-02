@@ -17,7 +17,7 @@ export const SAMPLE_MARKUP = `
     <div data-element="world"><div data-element="hit-card" class="card filter-hit" data-part="card"></div></div>
     <button data-element="focus-root-button"></button>
     <button data-element="legend-button"></button>
-    <div data-element="legend-popup" class="legend-popup"></div>
+    <div data-element="legend-place"></div>
     <button data-element="full-screen-button" data-full-screen data-label="Expand"></button>
   </div>
 </div>

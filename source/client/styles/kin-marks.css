@@ -72,12 +72,6 @@
   background-color: var(--ink-line);
 }
 
-.legend-filiations {
-  display: flex;
-  gap: var(--space-12);
-  padding: 0 var(--space-4);
-}
-
 .more-toggle {
   color: var(--accent);
   cursor: pointer;

@@ -1,22 +1,15 @@
-import type { Branch, Family } from '#source/client/family/family-types';
-import { FamilySide, Proof } from '#source/client/family/family-types';
+import type { Family } from '#source/client/family/family-types';
 import { iconHtml } from '#source/client/icons/icon';
-import { crossIconsIn } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
 import { pageJson } from '#source/client/page/page-json';
+import { pageValues } from '#source/client/page/page-values';
 import { withWindows } from '#source/client/page/window-html';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { MissingTextError } from '#source/errors/missing-text-error';
 import { AccessProfile } from '#source/infrastructure/access-profile';
-import {
-  MAXIMUM_ATTACHMENT_COUNT,
-  MAXIMUM_ATTACHMENT_MEGABYTE_COUNT,
-} from '#source/infrastructure/attachment-limits';
 import { SuggestionAction } from '#source/infrastructure/wire-format';
 
 const ATTRIBUTE_PATTERN = /="?\{(?<key>[\w.-]+)\}"?/gu;
-const BRANCH_SEPARATOR = ' / ';
-const exampleOrigin = { flag: '/tree/flags/minas-gerais.svg', state: 'MG' } as const;
 const MARKUP_PATTERN = /\{markup\.(?<name>[\w-]+)\}/gu;
 const PAGE_ATTRIBUTE_PATTERN = /\sdata-page-(?=[\w-]+=)/gu;
 const PAGE_PREFIX = 'page.';
@@ -27,7 +20,7 @@ export function pageHtml(
   markup: ReadonlyMap<string, string>,
   family: Family,
 ): string {
-  const values = pageValues(family);
+  const values = markupTexts(family);
   const valueOf = (key: string): string => {
     const value = values.get(key);
     if (value == null) {
@@ -42,28 +35,13 @@ export function pageHtml(
   return withWindows(html)
     .replaceAll(PAGE_ATTRIBUTE_PATTERN, ' ')
     .replaceAll(ATTRIBUTE_PATTERN, (match, key: string) => `="${escapedHtml(valueOf(key))}"`)
-    .replaceAll(TEXT_PATTERN, (match, key: string) =>
-      key.startsWith(PAGE_PREFIX) ? crossIconsIn(valueOf(key)) : valueOf(key),
-    );
+    .replaceAll(TEXT_PATTERN, (match, key: string) => valueOf(key));
 }
 
-function branchNames(branches: ReadonlyArray<Branch>, side: FamilySide): string {
-  const names = branches.flatMap((branch) => (branch.side === side ? [branch.name] : []));
-  return escapedHtml(names.join(BRANCH_SEPARATOR));
-}
-
-function pageValues(family: Family): ReadonlyMap<string, string> {
-  const { branches } = family;
-  const values = {
-    dimensionCount: 3,
-    exampleDeathYear: 1980,
-    exampleYear: 1915,
-    maximumFileCount: MAXIMUM_ATTACHMENT_COUNT,
-    maximumMegabyteCount: MAXIMUM_ATTACHMENT_MEGABYTE_COUNT,
-  };
+function markupTexts(family: Family): ReadonlyMap<string, string> {
   const texts = Object.entries(pageCopy).map(([key, text]): readonly [string, string] => [
     `${PAGE_PREFIX}${key}`,
-    typeof text === 'string' ? text : text(values),
+    typeof text === 'string' ? text : text(pageValues),
   ]);
   return new Map([
     ...texts,
@@ -71,14 +49,6 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
     ['family.brandLabel', family.brandLabel],
     ['family.data', pageJson(family)],
     ['family.description', family.description],
-    ['family.exampleFlag', exampleOrigin.flag],
-    ['family.exampleState', exampleOrigin.state],
-    ['family.fatherBranches', branchNames(branches, FamilySide.FATHER)],
-    [
-      'family.hasIndexedPeople',
-      String(family.people.some((person) => person.proof === Proof.INDEXED)),
-    ],
-    ['family.motherBranches', branchNames(branches, FamilySide.MOTHER)],
     ['family.reviewerName', family.reviewerName],
     ['family.updateText', family.updateText],
     ['icon.back', iconHtml('back')],

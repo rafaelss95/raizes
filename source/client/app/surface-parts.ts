@@ -8,6 +8,14 @@ export const filters: LazyPart = {
   },
   windowName: null,
 };
+export const legend: LazyPart = {
+  actions: [],
+  load: async (): Promise<StartPart> => {
+    const { startDrawnLegend } = await import('#source/client/controls/drawn-legend');
+    return startDrawnLegend;
+  },
+  windowName: null,
+};
 export const menu: LazyPart = {
   actions: ['showMenu'],
   load: async (): Promise<StartPart> => {
