@@ -10,6 +10,7 @@ import { familyProblems } from '#source/checks/family-rules';
 import { formatProblems } from '#source/checks/format-rules';
 import { guestProblems } from '#source/checks/guest-rules';
 import { levelProblems } from '#source/checks/level-rules';
+import { portraitProblems } from '#source/checks/portrait-rules';
 import { reportProblems } from '#source/checks/report';
 import { sameDataProblems } from '#source/checks/same-data-rules';
 import { siteFiles } from '#source/checks/site-files';
@@ -35,6 +36,10 @@ const problems = [
         computedFieldProblems(FAMILY_TEXT),
         guestProblems(builtFiles, family),
         familyProblems(family),
+        portraitProblems(
+          builtFiles.map(({ path }) => path),
+          family,
+        ),
         levelProblems(FAMILY_TEXT, family),
         formatProblems(family),
         sameDataProblems(family),
