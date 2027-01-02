@@ -7,7 +7,6 @@ import { textScale } from '#source/client/page/text-scale';
 
 export const NOW_GAP_IN_PIXELS = 44;
 const GROUND_DEPTH = 66;
-const MARK_DROP = 14;
 const NARROW_AXIS = 84;
 const WIDE_PAGE = 760;
 const treeHeights = { narrow: 350, wide: 430 };
@@ -70,7 +69,7 @@ function measuredFacts(
 
 function measuredYear(row: HTMLElement, year: TimelineYear | null, origin: DOMRect): MeasuredYear {
   const top = row.getBoundingClientRect().top - origin.top;
-  const firstTop = top + (year?.gap ?? NOW_GAP_IN_PIXELS) + MARK_DROP * textScale();
+  const firstTop = top + (year?.gap ?? NOW_GAP_IN_PIXELS);
   const label = row.querySelector('[data-part="year-label"]') ?? row;
   return {
     facts: measuredFacts(row, year?.facts ?? [], { x: origin.left, y: firstTop }),

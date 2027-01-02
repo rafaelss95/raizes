@@ -132,6 +132,16 @@ test('filters the dates and keeps the pressed filter', async () => {
   expect(pressedGroups()).toStrictEqual([groupNames[DateGroup.BIRTHDAYS]]);
 });
 
+test('offers the kind of date only where there is more than one kind', async () => {
+  await openDates(familyWithPerson('grandfather', baptized));
+  const kinds = { name: datesCopy.kindsLabel };
+  expect(screen.getByRole('combobox', kinds)).toBeVisible();
+  await pressAndWait(groupNames[DateGroup.BIRTHDAYS]);
+  expect(screen.queryByRole('combobox', kinds)).toBeNull();
+  await pressAndWait(groupNames[DateGroup.ANCESTORS]);
+  expect(screen.getByRole('combobox', kinds)).toBeVisible();
+});
+
 test('shows the next date once on a day without any', async () => {
   await openDates(familyWithPerson('grandfather', { ...baptized, baptism: '06/03/1931' }));
   await pressAndWait(groupNames[DateGroup.ANCESTORS]);

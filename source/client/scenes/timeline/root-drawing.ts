@@ -47,12 +47,7 @@ function drawnStretch(part: StretchPart, line: RootLine, { axis }: RootPage): Dr
   return {
     bottom,
     height: bottom - top,
-    marks: facts.map(({ kind, side, y }) => ({
-      kind,
-      side,
-      x: axis + sway(y - 16),
-      y: y - 18 - top,
-    })),
+    marks: facts.map(({ kind, side, y }) => ({ kind, side, x: axis + sway(y), y: y - top })),
     path: [root, rootlets, endings].flat().join(''),
     top,
   };
@@ -114,12 +109,12 @@ function rootLine(known: GrownRoot, page: RootPage): RootLine {
 
 function rootletPoints({ width, x, y }: MeasuredFact, axis: number): ReadonlyArray<Point> {
   const side = Math.sign(x - axis);
-  const start = axis + sway(y - 16);
+  const start = axis + sway(y);
   return bezierPoints(
     [
-      { x: start, y: y - 18 },
-      { x: start + side * 2, y: y - 4 },
-      { x: start + side * 10, y: y - 1 },
+      { x: start, y },
+      { x: start + side * 10, y: y + 5 },
+      { x: start + side * 18, y: y + 4 },
       { x: x - side * (width / 2 + 3), y },
     ],
     12,
