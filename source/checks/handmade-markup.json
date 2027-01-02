@@ -1,13 +1,5 @@
 {
-  "source/client/access/access-markup.ts": 62,
-  "source/client/access/access-parts.ts": 6,
-  "source/client/access/access-profiles.ts": 28,
-  "source/client/access/access-shell.ts": 3,
-  "source/client/access/access-window.ts": 1,
   "source/client/access/admin-badge.ts": 6,
-  "source/client/access/branch-switches.ts": 7,
-  "source/client/access/management-screens.ts": 6,
-  "source/client/access/profile-preview.ts": 3,
   "source/client/archive/archive-html.ts": 16,
   "source/client/birthdays/birthday-rows.ts": 13,
   "source/client/birthdays/date-form.ts": 14,

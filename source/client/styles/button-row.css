@@ -1,10 +1,10 @@
-.button-row > .access-button,
+.button-row > .settings-button,
 .button-row > .button,
 .sheet-foot > .button {
   flex: auto;
 }
 
-.button-row > :not(.access-button, .button),
+.button-row > :not(.settings-button, .button),
 .sheet-foot > :not(.button) {
   width: 100%;
 }

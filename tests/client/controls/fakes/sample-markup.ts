@@ -191,6 +191,7 @@ export const SAMPLE_MARKUP = `
 </div>
 <div data-element="photo-modal" class="suggestion-modal" hidden></div>
 <div data-element="windows"></div>
+<div data-element="profile-preview"></div>
 <div data-element="origins-modal" class="suggestion-modal" hidden>
   <div data-element="origins-head"></div>
   <button data-dismiss data-part="close"></button>
