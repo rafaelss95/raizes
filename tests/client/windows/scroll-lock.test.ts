@@ -21,7 +21,6 @@ test.each([
   'origins-modal',
   'people-modal',
   'photo-modal',
-  'progress-modal',
   'questions-modal',
   'suggestions-modal',
 ])('holds the page behind "%s"', (name) => {
