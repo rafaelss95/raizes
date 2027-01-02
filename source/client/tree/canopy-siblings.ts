@@ -8,6 +8,7 @@ import { isColliding, isPerson, moveItems, placedPerson } from '#source/client/t
 import { cardSize, itemGaps, levelTop } from '#source/client/tree/canopy-measures';
 import { isWithoutFamily, shownChildren, shownPartners } from '#source/client/tree/canopy-scope';
 import { PersonRole } from '#source/client/tree/canopy-types';
+import { coupleGap } from '#source/client/tree/couple-gap';
 import { claimedPartners } from '#source/client/tree/placed-once';
 
 const LARGEST_SIBLING_ROW = 6;
@@ -108,7 +109,7 @@ function addHalfSibling(
     const place = { id: partner, level: level + 1, role: PersonRole.PARTNER, x: 0 };
     units.push({
       anchorId: anchor == null ? id : common,
-      gap: areParentsApart(common, partner) ? itemGaps.card : itemGaps.couple,
+      gap: areParentsApart(common, partner) ? itemGaps.card : coupleGap(common, partner, level + 1),
       items: [placedPerson(place, { ownerId: common })],
       level: level + 1,
       order: ORDER_BEFORE_SIBLINGS,

@@ -23,14 +23,20 @@ import {
   signCenterY,
 } from '#source/client/tree/canopy-measures';
 import { PersonRole } from '#source/client/tree/canopy-types';
+import { areSideBySide } from '#source/client/tree/couple-gap';
 import { areaAttribute } from '#source/client/tree/world-area';
 
 const SIGN_DROP_IN_PIXELS = 5;
-const WIDEST_COUPLE_GAP_IN_PIXELS = 9;
+const RINGS = '<circle cx="8.500" cy="12" r="5"/><circle cx="15.500" cy="12" r="5"/>';
 const signs = {
-  [UnionKind.MARRIED]: '<circle cx="8.500" cy="12" r="5"/><circle cx="15.500" cy="12" r="5"/>',
-  [UnionKind.SEPARATED]: '<circle cx="6" cy="12" r="4.500"/><circle cx="18" cy="12" r="4.500"/>',
+  [UnionKind.MARRIED]: RINGS,
+  [UnionKind.SEPARATED]: RINGS,
   [UnionKind.UNMARRIED]: '<path d="M4 12h16" stroke-width="3"/>',
+} satisfies Record<UnionKind, string>;
+const signWords = {
+  [UnionKind.MARRIED]: '',
+  [UnionKind.SEPARATED]: `<span class="union-word">${treeCopy.separatedSign}</span>`,
+  [UnionKind.UNMARRIED]: '',
 } satisfies Record<UnionKind, string>;
 
 export function childrenStartX(
@@ -69,7 +75,7 @@ export function unionLinesHtml(layout: CanopyLayout): string {
   const placedById = new Map(layout.placedPeople.map((placed) => [placed.id, placed]));
   return layout.unions
     .flatMap((union) => {
-      const couple = coupleApart(union, layout, placedById);
+      const couple = linkedCouple(union, layout, placedById);
       if (couple == null) {
         return [];
       }
@@ -110,27 +116,19 @@ export function unionMarksHtml(layout: CanopyLayout): string {
       const kinLine = kinLineOf(firstId, secondId);
       const names = treeCopy.unionLabels[kind](nameWithSurname(firstId), nameWithSurname(secondId));
       const label = escapedHtml(`${names}${kinCoupleTexts.signNotes[kinLine]}`);
-      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}${isBetweenCards ? ' between-cards' : ''}" data-kin="${kinLine}" data-kind="${kind}"${levelAttribute(firstId, secondId)} data-link="${firstId}${VALUE_SEPARATOR}${secondId}" data-spouse="${level}" data-union="${key}" ${areaAttribute([{ x, y }])} style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 6 24 12">${signs[kind]}</svg></button>`;
+      return `<button aria-label="${label}" class="union-sign${isMini ? ' mini' : ''}${isBetweenCards ? ' between-cards' : ''}" data-kin="${kinLine}" data-kind="${kind}"${levelAttribute(firstId, secondId)} data-link="${firstId}${VALUE_SEPARATOR}${secondId}" data-spouse="${level}" data-union="${key}" ${areaAttribute([{ x, y }])} style="left:${inRem(x)};top:${inRem(y)}" title="${label}" type="button"><svg aria-hidden="true" class="union-sign-drawing" viewBox="0 6 24 12">${signs[kind]}</svg>${signWords[kind]}</button>`;
     })
     .join('');
 }
 
-function coupleApart(
+function linkedCouple(
   union: Union,
   layout: CanopyLayout,
   placedById: ReadonlyMap<string, PlacedPerson>,
 ): Couple | null {
   const couple = rowCouple(union, placedById);
-  const isApart =
-    couple != null &&
-    !areSideBySide(couple.first, couple.second) &&
-    !isAnyoneBetween(layout, [couple.first, couple.second]);
-  return isApart ? couple : null;
-}
-
-export function areSideBySide(first: PlacedPerson, second: PlacedPerson): boolean {
-  const gap = Math.abs(first.x - second.x) - (first.width + second.width) / 2;
-  return first.y === second.y && gap <= WIDEST_COUPLE_GAP_IN_PIXELS;
+  const isLinked = couple != null && !isAnyoneBetween(layout, [couple.first, couple.second]);
+  return isLinked ? couple : null;
 }
 
 export function markPlaces({ first, second }: Couple, layout: CanopyLayout): ReadonlyArray<Point> {
