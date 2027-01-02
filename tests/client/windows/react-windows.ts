@@ -1,12 +1,25 @@
+import { screen } from '@testing-library/react';
+import { vi } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
-import { WindowName } from '#source/client/app/open-windows';
+import { showWindow, WindowName } from '#source/client/app/open-windows';
+import { registerPageActions } from '#source/client/app/page-actions';
+import { viewState } from '#source/client/app/view-state';
 import { startArchive } from '#source/client/archive/archive-window';
 import { startBackups } from '#source/client/backups/backups-window';
+import { startExport } from '#source/client/export/export-window';
+import { setFamily } from '#source/client/family/family-store';
 import { startGlossary } from '#source/client/glossary/glossary-window';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
+import { startLevelChanges } from '#source/client/levels/level-changes-window';
+import { startOrigins } from '#source/client/origins/origins-window';
+import { startPeople } from '#source/client/people/people-window';
+import { startProgress } from '#source/client/progress/progress-window';
+import { startQuestions } from '#source/client/questions/questions-window';
 import { startRecollections } from '#source/client/recollections/recollection-window';
 import { startCompare } from '#source/client/scenes/compare/compare-window';
+import { startReports } from '#source/client/scenes/family-reports/report-window';
+import { startSearch } from '#source/client/search/search-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
 import { startSuggestions } from '#source/client/suggestions/suggestions-window';
 import { startHistory } from '#source/client/tree-changes/history-window';
@@ -14,8 +27,10 @@ import { startUnlink } from '#source/client/tree-changes/unlink-window';
 import { startAlerts } from '#source/client/tree-watch/alerts-window';
 import { treeWatchFile } from '#source/client/tree-watch/tree-watch-file';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
+import { answered, settled } from '#tests/client/windows/screen-page';
 import { glossaryFamily } from '#tests/support/glossary-family';
 import { memoryStore } from '#tests/support/memory-store';
+import { questionFamily } from '#tests/support/question-family';
 import { sampleFamily } from '#tests/support/sample-family';
 import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
 import { ADMINISTRATOR_EMAIL } from '#tests/support/worker-calls';
@@ -23,12 +38,15 @@ import { ADMINISTRATOR_EMAIL } from '#tests/support/worker-calls';
 const siteFiles = { 'tree-watch.json': treeWatchFile(sampleFamily) };
 const GODPARENT_NAME = 'Ruy de Souza';
 export const reactWindows = [
-  { family: sceneFamily, name: WindowName.ARCHIVE, start: startArchive, value: '' },
-  { family: sceneFamily, name: WindowName.COMPARE, start: startCompare, value: '' },
-  { family: glossaryFamily(), name: WindowName.GLOSSARY, start: startGlossary, value: 'dito' },
   servedWindow(WindowName.ALERTS, startAlerts),
   servedWindow(WindowName.BACKUPS, startBackups),
   servedWindow(WindowName.FAILURES, startFailures),
+  { family: sceneFamily, name: WindowName.ARCHIVE, start: startArchive, value: '' },
+  { family: sceneFamily, name: WindowName.COMPARE, start: startCompare, value: '' },
+  { family: sceneFamily, name: WindowName.EXPORT, start: startExport, value: '' },
+  { family: glossaryFamily(), name: WindowName.GLOSSARY, start: startGlossary, value: 'dito' },
+  { family: sceneFamily, name: WindowName.PEOPLE, start: startPeopleOfChild, value: 'lago' },
+  { family: sceneFamily, name: WindowName.SEARCH, start: startSearch, value: '' },
   {
     family: familyWithPerson('aunt', { godparents: [{ name: GODPARENT_NAME }] }),
     name: WindowName.GODPARENT,
@@ -36,10 +54,35 @@ export const reactWindows = [
     value: godparentKey({ baptismId: 'aunt', name: GODPARENT_NAME }),
   },
   { family: sampleFamily, name: WindowName.HISTORY, start: startHistory, value: '' },
+  servedWindow(WindowName.QUESTIONS, startQuestions),
   { family: sampleFamily, name: WindowName.RECOLLECTION, start: startRecollections, value: '' },
   { family: sampleFamily, name: WindowName.SUGGESTIONS, start: startSuggestions, value: '' },
   { family: sampleFamily, name: WindowName.UNLINK, start: startUnlink, value: 'grandfather' },
+  {
+    family: sceneFamily,
+    name: WindowName.REPORT,
+    start: startReports,
+    value: 'descendants,grandfather',
+  },
+  {
+    family: questionFamily(),
+    name: WindowName.LEVEL_CHANGES,
+    start: (): void => {
+      registerPageActions({ seeNews: vi.fn<(name: string) => void>() });
+      startLevelChanges();
+    },
+    value: '',
+  },
+  { family: questionFamily(), name: WindowName.ORIGINS, start: startOrigins, value: '' },
+  { family: questionFamily(), name: WindowName.PROGRESS, start: startProgress, value: '' },
 ] as const satisfies ReadonlyArray<ReactWindow>;
+
+export async function openReactWindow(shown: ReactWindow): Promise<HTMLElement> {
+  setFamily(shown.family);
+  await settled(shown.start);
+  await answered(() => showWindow(shown.name, shown.value));
+  return screen.getByRole('dialog');
+}
 
 function servedWindow(name: WindowName, start: () => void): ReactWindow {
   return {
@@ -51,6 +94,11 @@ function servedWindow(name: WindowName, start: () => void): ReactWindow {
     },
     value: '',
   };
+}
+
+function startPeopleOfChild(): void {
+  viewState.rootId = 'child';
+  startPeople();
 }
 
 export type ReactWindow = { family: Family; name: WindowName; start: () => void; value: string };

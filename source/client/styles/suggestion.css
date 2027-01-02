@@ -196,19 +196,21 @@
   display: none;
 }
 
-.suggestion-modal.keyboard-open {
+.suggestion-modal.keyboard-open .suggestion-box,
+.suggestion-modal[data-keyboard='open'] .suggestion-box {
+  @media (--phone) {
+    max-height: calc(var(--visual-height, 100dvh) - 0.5rem);
+  }
+}
+
+.suggestion-modal.keyboard-open,
+.suggestion-modal[data-keyboard='open'] {
   @media (--phone) {
     align-items: start;
     bottom: auto;
     height: var(--visual-height, 100%);
     padding-top: var(--space-6);
     top: var(--visual-top, 0);
-  }
-}
-
-.suggestion-modal.keyboard-open .suggestion-box {
-  @media (--phone) {
-    max-height: calc(var(--visual-height, 100dvh) - 0.5rem);
   }
 }
 

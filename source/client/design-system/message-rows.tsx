@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { MessageLetters } from '#source/client/design-system/message';
+import { RowTitle } from '#source/client/design-system/row-title';
 
 export const MessageRows = { Item, Root };
 
@@ -9,10 +10,7 @@ function Item(props: MessageRowProps): ReactNode {
       <button className="suggestion-row" onClick={props.onPress} type="button">
         <MessageLetters letters={props.letters} />
         <span>
-          <b className="suggestion-title">{props.title}</b>
-          {props.detail.length === 0 ? null : (
-            <small className="suggestion-detail">{props.detail}</small>
-          )}
+          <RowTitle detail={props.detail} title={props.title} />
           <span className="suggestion-extract">{props.extract}</span>
           {props.children}
         </span>

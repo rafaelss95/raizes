@@ -18,4 +18,4 @@ export function MarkedText(props: MarkedTextProps): ReactNode {
 
 type MarkedTextProps = { pieces: ReadonlyArray<TextPiece> };
 
-type TextPiece = { isFound: boolean; text: string };
+export type TextPiece = { isFound: boolean; text: string };

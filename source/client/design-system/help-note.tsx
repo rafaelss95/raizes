@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { useEffect, useRef, useState } from 'react';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 import '#source/client/design-system/help-note.css';
 
 const collisionAvoidance = { align: 'shift', fallbackAxisSide: 'none', side: 'flip' } as const;
@@ -39,7 +40,11 @@ function HelpNoteRow({ children, text }: HelpNoteRowProps): ReactNode {
 }
 
 function HelpNoteTitle({ children }: HelpNoteTitleProps): ReactNode {
-  return <b className="glossary-note-word">{children}</b>;
+  return (
+    <Words className="glossary-note-word" tag={WordsTag.NAME}>
+      {children}
+    </Words>
+  );
 }
 
 function HelpNoteWord({ children, label, word }: HelpNoteWordProps): ReactNode {

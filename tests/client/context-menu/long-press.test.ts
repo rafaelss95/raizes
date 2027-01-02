@@ -1,9 +1,16 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { Point } from '#source/client/motion/curves';
+import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
 import type { FakeAnimation } from '#tests/client/scenes/fakes/fake-animation';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { registerPageActions } from '#source/client/app/page-actions';
-import { viewState } from '#source/client/app/view-state';
+import {
+  closeMenu,
+  hideMenu,
+  isMenuOpen,
+  menuStore,
+  showMenu,
+} from '#source/client/context-menu/menu-store';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import {
   controlLike,
@@ -13,16 +20,13 @@ import {
 } from '#tests/client/controls/fakes/controls-page';
 import { placeAt } from '#tests/client/scenes/fakes/place';
 
+const CARD_LEFT_IN_PIXELS = 40;
 const IGNORED_COUNT = 2;
 const HOLD_IN_MILLISECONDS = 460;
 const finger = { clientX: 50, clientY: 60 };
 
 function cardOf(id: string): FakeElement {
   return controlLike({ data: { id }, inside: 'world' });
-}
-
-function isMenuOpen(): boolean {
-  return !controlOf('context-menu').hidden;
 }
 
 function lastAnimation({ animate }: FakeElement): FakeAnimation {
@@ -37,8 +41,17 @@ function press(element: FakeElement, pointerType = 'touch'): void {
   element.fire('pointerdown', { ...finger, button: 0, isPrimary: true, pointerId: 1, pointerType });
 }
 
+function openPage(look: WholePageLook = {}): void {
+  openWholePage(look);
+  hideMenu();
+  registerPageActions({
+    closeContextMenu: closeMenu,
+    openContextMenu: (personId, point) => showMenu({ actions: [], personId, point }),
+  });
+}
+
 beforeEach(() => {
-  openWholePage();
+  openPage();
   press(controlOf('zoom-in'), 'mouse');
 });
 
@@ -52,13 +65,10 @@ test('opens the menu after a long touch and ignores the click that ends it', () 
   expect(isMenuOpen()).toBe(true);
   expect(vibrate).toHaveBeenCalledOnce();
   card.fire('contextmenu', { clientX: 50, clientY: 60, preventDefault });
-  controlLike({ data: { action: 'viewAs' }, inside: 'context-menu-list' }).fire('click', {
-    preventDefault,
-  });
+  controlOf('zoom-in').fire('click', { preventDefault });
   expect(preventDefault).toHaveBeenCalledTimes(IGNORED_COUNT);
-  expect(viewState.rootId).toBe('child');
-  controlLike({ data: { action: 'viewAs' }, inside: 'context-menu-list' }).fire('click');
-  expect(viewState.rootId).toBe('father');
+  controlOf('zoom-in').fire('click', { preventDefault });
+  expect(preventDefault).toHaveBeenCalledTimes(IGNORED_COUNT);
 });
 
 test('waits for a menu that has not loaded', () => {
@@ -85,7 +95,7 @@ test('gives up when the finger moves away, but not when it trembles', () => {
   cardOf('father').fire('pointermove', { clientX: 53, clientY: 62, pointerId: 1 });
   vi.advanceTimersByTime(HOLD_IN_MILLISECONDS);
   expect(isMenuOpen()).toBe(true);
-  controlOf('context-menu').hidden = true;
+  hideMenu();
   press(cardOf('father'));
   cardOf('father').fire('pointermove', { clientX: 80, clientY: 60, pointerId: 1 });
   vi.advanceTimersByTime(HOLD_IN_MILLISECONDS);
@@ -111,11 +121,11 @@ test('undoes the press animation when the touch ends', () => {
 });
 
 test('holds a sector of the fan, and a card without motion', () => {
-  openWholePage({ search: '?view=fan' });
+  openPage({ search: '?view=fan' });
   press(cardOf('father'));
   vi.advanceTimersByTime(HOLD_IN_MILLISECONDS);
   expect(isMenuOpen()).toBe(true);
-  openWholePage({ isMotionReduced: true });
+  openPage({ isMotionReduced: true });
   press(cardOf('father'));
   vi.advanceTimersByTime(HOLD_IN_MILLISECONDS);
   expect(isMenuOpen()).toBe(true);
@@ -124,10 +134,10 @@ test('holds a sector of the fan, and a card without motion', () => {
 
 test('opens with the menu key on the card in focus', () => {
   cardOf('mother').focus();
-  cardOf('mother').bounds = { ...cardOf('mother').bounds, left: 40, top: 80 };
+  cardOf('mother').bounds = { ...cardOf('mother').bounds, left: CARD_LEFT_IN_PIXELS, top: 80 };
   controlOf('viewport').fire('contextmenu', { button: 0, clientX: 0, clientY: 0 });
-  expect(controlOf('context-menu-name').textContent).toBe('Clara do Bosque');
-  expect(controlOf('context-menu-list').style.left).toBe('40px');
+  expect(menuStore.current()).toMatchObject({ isOpen: true, personId: 'mother' });
+  expect(menuStore.current().point.x).toBeGreaterThanOrEqual(CARD_LEFT_IN_PIXELS);
 });
 
 test('leaves the menu of the browser alone outside a person', () => {

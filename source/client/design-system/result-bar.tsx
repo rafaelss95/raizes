@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Pressable } from '#source/client/design-system/button';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum CountTone {
   SOFT = 'soft',
@@ -13,9 +15,14 @@ const toneClasses = { [CountTone.SOFT]: 'people-total', [CountTone.USUAL]: '' } 
 export function ResultBar(props: ResultBarProps): ReactNode {
   return (
     <div className="people-count">
-      <p aria-live="polite" className={toneClasses[props.tone ?? CountTone.SOFT]} data-part="count">
+      <Words
+        className={toneClasses[props.tone ?? CountTone.SOFT]}
+        isLive
+        part="count"
+        tag={WordsTag.PARAGRAPH}
+      >
         {props.count}
-      </p>
+      </Words>
       {props.clear == null ? null : <ClearButton clear={props.clear} />}
       {props.children}
     </div>
@@ -24,9 +31,9 @@ export function ResultBar(props: ResultBarProps): ReactNode {
 
 function ClearButton({ clear: { label, onPress } }: ClearButtonProps): ReactNode {
   return (
-    <button className="people-clear" data-part="clear" onClick={onPress} type="button">
+    <Pressable className="people-clear" onPress={onPress} part="clear">
       {label}
-    </button>
+    </Pressable>
   );
 }
 

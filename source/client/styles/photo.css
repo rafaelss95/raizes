@@ -31,31 +31,6 @@
   min-width: 0;
 }
 
-.people-body .photo-invitation {
-  --monogram-font-size: var(--font-size-15);
-  --monogram-size: 2.75rem;
-  background-color: var(--subtle);
-  border: 0;
-  border-radius: var(--radius-12);
-  color: var(--text);
-  flex: none;
-  gap: var(--space-12);
-  justify-content: start;
-  padding: var(--space-12);
-  text-align: start;
-  width: 100%;
-}
-
-.people-body .photo-invitation:active {
-  transform: scale(0.985);
-}
-
-.people-body:has(> .photo-invitation) {
-  align-content: start;
-  display: grid;
-  gap: var(--space-8);
-}
-
 .person-photo {
   background-position: center;
   background-size: cover;
@@ -228,4 +203,29 @@
   font-size: var(--font-size-14);
   gap: var(--space-12);
   width: 17rem;
+}
+
+.window-body .photo-invitation {
+  --monogram-font-size: var(--font-size-15);
+  --monogram-size: 2.75rem;
+  background-color: var(--subtle);
+  border: 0;
+  border-radius: var(--radius-12);
+  color: var(--text);
+  flex: none;
+  gap: var(--space-12);
+  justify-content: start;
+  padding: var(--space-12);
+  text-align: start;
+  width: 100%;
+}
+
+.window-body .photo-invitation:active {
+  transform: scale(0.985);
+}
+
+.window-body:has(> .photo-invitation) {
+  align-content: start;
+  display: grid;
+  gap: var(--space-8);
 }

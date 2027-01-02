@@ -1,5 +1,14 @@
 import type { Person } from '#source/client/family/family-types';
 import { normalizedText, searchedNames } from '#source/client/family/names';
+import { comparePeople } from '#source/client/family/people-list';
+
+export function foundPeople(
+  people: ReadonlyArray<Person>,
+  searchText: string,
+): ReadonlyArray<Person> {
+  const listed = people.filter(({ isPlaceholder }) => isPlaceholder !== true);
+  return searchText.length === 0 ? listed.toSorted(comparePeople) : searchHits(listed, searchText);
+}
 
 export function searchHits(
   people: ReadonlyArray<Person>,

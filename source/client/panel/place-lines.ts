@@ -19,33 +19,38 @@ export function factPlace(
   const shown = places.map((place, index) => {
     const kind = place.label === rowLabel ? null : kindOf(place);
     const isFirst = index === 0 && textBefore.length === 0 && kind == null;
-    const { name, note } = placeWords(place, isFirst);
-    return {
-      html: `<span class="fact-place">${placeHtml(place, kindHtml(kind), isFirst)}</span>`,
-      text: `${kind == null ? '' : `${kind}: `}${name}${note}`,
-    };
+    return shownPlace(place, kind, isFirst);
   });
-  return {
-    html: shown.map(({ html }) => html).join('; '),
-    text: shown.map(({ text }) => text).join('; '),
-  };
+  return { places: shown, reason: null, text: shown.map((place) => placeText(place)).join('; ') };
+}
+
+function placeGroups(
+  places: ReadonlyArray<PersonPlace>,
+  rowLabel: string,
+): ReadonlyArray<PlaceGroup> {
+  return [...groupedBy(places, ({ label }) => label)].map(([label, group]) => {
+    const [first] = group;
+    if (first != null && group.length === 1) {
+      const kind = label === rowLabel ? null : kindOf(first);
+      return { label: null, places: [shownPlace(first, kind)] };
+    }
+    const isNamed = label !== rowLabel && !group.some(({ fact }) => fact === LifeFact.BIRTH);
+    return { label: isNamed ? label : null, places: group.map((place) => shownPlace(place)) };
+  });
 }
 
 export function placesHtml(places: ReadonlyArray<PersonPlace>, rowLabel: string): string {
-  return places.length === 0
-    ? ''
-    : `<div class="places">${[...groupedBy(places, ({ label }) => label)].map(([label, group]) => groupHtml(label, group, rowLabel)).join('')}</div>`;
+  const groups = placeGroups(places, rowLabel).map((group) => groupHtml(group));
+  return groups.length === 0 ? '' : `<div class="places">${groups.join('')}</div>`;
 }
 
-function groupHtml(label: string, places: ReadonlyArray<PersonPlace>, rowLabel: string): string {
-  const [first] = places;
-  if (first != null && places.length === 1) {
-    return placeHtml(first, label === rowLabel ? '' : kindHtml(kindOf(first)));
+function groupHtml({ label, places }: PlaceGroup): string {
+  const [only] = places;
+  if (only != null && places.length === 1) {
+    return placeHtml(only);
   }
-  const isNamed = label !== rowLabel && !places.some(({ fact }) => fact === LifeFact.BIRTH);
-  const kind = isNamed ? kindHtml(label) : '';
   const items = places.map((place) => `<li>${placeHtml(place)}</li>`).join('');
-  return `<div class="place-group">${kind}<ul class="place-list">${items}</ul></div>`;
+  return `<div class="place-group">${kindHtml(label)}<ul class="place-list">${items}</ul></div>`;
 }
 
 function kindHtml(label: string | null): string {
@@ -61,12 +66,12 @@ function noteOf(words: ReadonlyArray<string>): string {
   return words.length === 0 ? '' : ` (${words.join(', ')})`;
 }
 
-function placeHtml(personPlace: PersonPlace, kind = '', isFirst = true): string {
-  const { label, place } = personPlace;
-  const address = `${MAP_ADDRESS}${encodeURIComponent(place)}`;
-  const { name, note } = placeWords(personPlace, isFirst);
-  const text = `${name}${note}`;
-  return `<a class="place" href="${escapedHtml(address)}" target="_blank" rel="noopener noreferrer" data-label="${panelCopy.openInMap}" aria-label="${escapedHtml(panelCopy.placeWithMap(label, text))}">${MAP_PIN}<span class="place-text">${kind}<span class="place-name">${escapedHtml(name)}</span>${escapedHtml(note)}</span></a>`;
+export function placeHtml({ address, kind, mapLabel, name, note }: ShownPlace): string {
+  return `<a class="place" href="${escapedHtml(address)}" target="_blank" rel="noopener noreferrer" data-label="${panelCopy.openInMap}" aria-label="${escapedHtml(mapLabel)}">${MAP_PIN}<span class="place-text">${kindHtml(kind)}<span class="place-name">${escapedHtml(name)}</span>${escapedHtml(note)}</span></a>`;
+}
+
+function placeText({ kind, name, note }: ShownPlace): string {
+  return `${kind == null ? '' : `${kind}: `}${name}${note}`;
 }
 
 function placeWords({ fact, isProbable, place }: PersonPlace, isFirst: boolean): PlaceWords {
@@ -82,6 +87,24 @@ function placeWords({ fact, isProbable, place }: PersonPlace, isFirst: boolean):
   };
 }
 
-export type FactPlace = { html: string; text: string };
+function shownPlace(
+  personPlace: PersonPlace,
+  kind: string | null = null,
+  isFirst = true,
+): ShownPlace {
+  const { label, place } = personPlace;
+  const address = `${MAP_ADDRESS}${encodeURIComponent(place)}`;
+  const words = placeWords(personPlace, isFirst);
+  const mapLabel = panelCopy.placeWithMap(label, `${words.name}${words.note}`);
+  return { address, kind, mapLabel, ...words };
+}
+
+export type FactPlace = { places: ReadonlyArray<ShownPlace>; reason: string | null; text: string };
+
+type MapPlace = { address: string; kind: string | null; mapLabel: string };
+
+type PlaceGroup = { label: string | null; places: ReadonlyArray<ShownPlace> };
 
 type PlaceWords = { name: string; note: string };
+
+export type ShownPlace = MapPlace & PlaceWords;
