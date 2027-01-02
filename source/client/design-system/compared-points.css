@@ -13,14 +13,6 @@
   text-wrap: balance;
 }
 
-.compared-section {
-  padding-top: var(--space-20);
-}
-
-.compared-section-title {
-  font: 600 var(--font-size-20)/var(--line-height-1-2) var(--font-serif);
-}
-
 .compared-side {
   color: var(--compared-side-color, var(--text-soft));
   display: grid;

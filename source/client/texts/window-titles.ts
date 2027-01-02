@@ -1,5 +1,5 @@
 export const windowTitles = {
-  about: 'Sobre o Raízes',
+  about: 'Sobre',
   archive: 'Acervo',
   glossary: 'Glossário',
   godparent: 'Padrinho ou madrinha',

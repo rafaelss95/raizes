@@ -32,40 +32,43 @@ export const aboutTexts = {
   different: {
     points: ({ freePersonCount }: OtherSites): ReadonlyArray<PointTexts> => [
       {
-        here: 'Cada ligação é confirmada, muito provável ou provável. O traço muda na árvore, e a ficha diz o motivo e o que falta achar.',
+        here: 'O traço de cada ligação mostra o nível, e a ficha diz o motivo e o que falta achar.',
         there:
-          'Os dois guardam as fontes na ficha de cada pessoa. O FamilySearch deixa escrever o motivo de cada mudança, e o MyHeritage, marcar a confiança em cada fonte.',
+          'As fontes ficam na ficha de cada pessoa. No MyHeritage dá para marcar a confiança em cada fonte, e no FamilySearch, escrever o motivo de cada mudança.',
         title: 'A certeza aparece na árvore',
       },
       {
-        here: 'A imagem abre com o texto já lido, e os papéis antigos também em português de hoje. A leitura usa inteligência artificial, e a família pode sugerir correções.',
+        here: 'Cada documento abre com o texto já lido, e os mais antigos também em português de hoje. A leitura é feita com inteligência artificial, e a família pode sugerir correções.',
         there:
           'O FamilySearch também lê manuscritos com inteligência artificial, para ajudar na busca.',
         title: 'O documento vem com a leitura',
       },
       {
-        here: 'As histórias de cada ramo, as descobertas e o glossário saem dos documentos desta família.',
+        here: 'Os ramos da família têm a sua história escrita, com as descobertas e um glossário das palavras antigas.',
         there:
           'O MyHeritage monta linha do tempo e livro com os dados da árvore. O FamilySearch guarda fotos e relatos.',
         title: 'A história já vem contada',
       },
       {
-        here: 'Só entra quem foi convidado, e nada muda na árvore sem a aprovação de quem administra.',
+        here: 'Só entra quem foi convidado. A família sugere, e quem administra aprova.',
         there:
-          'No FamilySearch, a árvore é uma só, e qualquer usuário pode mudar os dados de quem já faleceu. No MyHeritage, cada família tem o próprio site. Os dois escondem os dados de quem está vivo.',
+          'No FamilySearch, a árvore é uma só para todos, e qualquer usuário pode mudar os dados de quem já faleceu. No MyHeritage, cada família tem o próprio site. Os dois escondem os dados de quem está vivo.',
         title: 'A árvore é só da família',
       },
       {
-        here: 'De graça para a família, sem anúncio e sem limite de pessoas.',
+        here: 'É de graça, sem anúncio e sem limite de pessoas.',
         there: `O FamilySearch também é gratuito. No MyHeritage, o plano gratuito vai até ${String(freePersonCount)} pessoas.`,
         title: 'Sem assinatura',
       },
     ],
-    title: 'O que é diferente aqui',
+    title: 'O que é diferente do FamilySearch e do MyHeritage',
   },
   here: 'Aqui',
   introduction:
-    'O FamilySearch e o MyHeritage são ótimos para procurar. O Raízes serve para ver e entender o que já se achou desta família, com a prova ao lado. Um não substitui o outro.',
+    'O Raízes conta a história desta família. Os documentos achados estão aqui para ler, e cada parentesco diz quanta certeza temos.',
+  levelsTitle: 'O quanto temos certeza',
+  purpose:
+    'Eles são ótimos para procurar. O Raízes serve para entender o que já foi achado. Um completa o outro.',
   there: 'Lá',
 };
 

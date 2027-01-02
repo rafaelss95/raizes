@@ -1,39 +1,56 @@
 accessibility problems:
 
 
-- dialog "Sobre o Raízes":
-  - heading "Sobre o Raízes" [level=2]
+- dialog "Sobre":
+  - heading "Sobre" [level=2]
   - button "Fechar"
-  - paragraph: O FamilySearch e o MyHeritage são ótimos para procurar. O Raízes serve para ver e entender o que já se achou desta família, com a prova ao lado. Um não substitui o outro.
-  - heading "O que é diferente aqui" [level=3]
+  - paragraph: O Raízes conta a história desta família. Os documentos achados estão aqui para ler, e cada parentesco diz quanta certeza temos.
+  - heading "O quanto temos certeza" [level=3]
+  - paragraph: Cada parentesco tem um nível, pelo tipo de prova que já temos. Ele sobe quando entra uma prova nova.
+  - list:
+    - listitem:
+      - text: Confirmado por documento
+      - paragraph: Vimos o papel que diz quem são os pais.
+    - listitem:
+      - text: Confirmado pela família
+      - paragraph: Um parente conheceu a pessoa e confirma.
+    - listitem:
+      - text: Muito provável
+      - paragraph: Um papel da época diz quem são os pais, mas só lemos uma cópia, um resumo ou o índice dele. Ou vimos o papel, e, além do nome do pai ou da mãe, outras duas coisas combinam, como a paróquia e o padrinho.
+    - listitem:
+      - text: Provável
+      - paragraph: Um livro afirma, ou papéis da época apontam para os pais sem dizer com todas as letras.
+  - paragraph: Se os pais têm níveis diferentes, a ficha diz o de cada um. No caminho até você, vale o mais fraco.
+  - heading "O que é diferente do FamilySearch e do MyHeritage" [level=3]
+  - paragraph: Eles são ótimos para procurar. O Raízes serve para entender o que já foi achado. Um completa o outro.
   - article "A certeza aparece na árvore":
     - heading "A certeza aparece na árvore" [level=4]
     - term: Aqui
-    - definition: Cada ligação é confirmada, muito provável ou provável. O traço muda na árvore, e a ficha diz o motivo e o que falta achar.
+    - definition: O traço de cada ligação mostra o nível, e a ficha diz o motivo e o que falta achar.
     - term: Lá
-    - definition: Os dois guardam as fontes na ficha de cada pessoa. O FamilySearch deixa escrever o motivo de cada mudança, e o MyHeritage, marcar a confiança em cada fonte.
+    - definition: As fontes ficam na ficha de cada pessoa. No MyHeritage dá para marcar a confiança em cada fonte, e no FamilySearch, escrever o motivo de cada mudança.
   - article "O documento vem com a leitura":
     - heading "O documento vem com a leitura" [level=4]
     - term: Aqui
-    - definition: A imagem abre com o texto já lido, e os papéis antigos também em português de hoje. A leitura usa inteligência artificial, e a família pode sugerir correções.
+    - definition: Cada documento abre com o texto já lido, e os mais antigos também em português de hoje. A leitura é feita com inteligência artificial, e a família pode sugerir correções.
     - term: Lá
     - definition: O FamilySearch também lê manuscritos com inteligência artificial, para ajudar na busca.
   - article "A história já vem contada":
     - heading "A história já vem contada" [level=4]
     - term: Aqui
-    - definition: As histórias de cada ramo, as descobertas e o glossário saem dos documentos desta família.
+    - definition: Os ramos da família têm a sua história escrita, com as descobertas e um glossário das palavras antigas.
     - term: Lá
     - definition: O MyHeritage monta linha do tempo e livro com os dados da árvore. O FamilySearch guarda fotos e relatos.
   - article "A árvore é só da família":
     - heading "A árvore é só da família" [level=4]
     - term: Aqui
-    - definition: Só entra quem foi convidado, e nada muda na árvore sem a aprovação de quem administra.
+    - definition: Só entra quem foi convidado. A família sugere, e quem administra aprova.
     - term: Lá
-    - definition: No FamilySearch, a árvore é uma só, e qualquer usuário pode mudar os dados de quem já faleceu. No MyHeritage, cada família tem o próprio site. Os dois escondem os dados de quem está vivo.
+    - definition: No FamilySearch, a árvore é uma só para todos, e qualquer usuário pode mudar os dados de quem já faleceu. No MyHeritage, cada família tem o próprio site. Os dois escondem os dados de quem está vivo.
   - article "Sem assinatura":
     - heading "Sem assinatura" [level=4]
     - term: Aqui
-    - definition: De graça para a família, sem anúncio e sem limite de pessoas.
+    - definition: É de graça, sem anúncio e sem limite de pessoas.
     - term: Lá
     - definition: O FamilySearch também é gratuito. No MyHeritage, o plano gratuito vai até 250 pessoas.
   - heading "O que eles fazem melhor" [level=3]
