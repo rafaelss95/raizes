@@ -1,15 +1,10 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
-import { menu, todayDates } from '#source/client/app/header-parts';
 import { WindowName } from '#source/client/app/open-windows';
 import { hasPersonInAddress, viewInAddress } from '#source/client/app/page-address';
 import { personSheet } from '#source/client/app/panel-parts';
-import {
-  contextMenu,
-  fileExport,
-  searchDocuments,
-  traitFields,
-} from '#source/client/app/tool-parts';
+import { filters, menu, messages, todayDates } from '#source/client/app/surface-parts';
+import { contextMenu, fileExport, searchDocuments } from '#source/client/app/tool-parts';
 import { fireflies, map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
@@ -356,9 +351,11 @@ const windowParts = [
   },
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
+  filters,
   viewDrawings,
   personSheet,
   menu,
+  messages,
   notifications,
   searchDocuments,
   contextMenu,
@@ -366,7 +363,6 @@ export const pageParts = [
   fileExport,
   todayDates,
   fireflies,
-  traitFields,
   tree3D,
   ...windowParts,
 ] as const;

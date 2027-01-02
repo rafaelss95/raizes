@@ -38,12 +38,24 @@ function HelpNoteLink({ children, onPress }: HelpNoteLinkProps): ReactNode {
   );
 }
 
-function HelpNoteRow({ children, text }: HelpNoteRowProps): ReactNode {
+function HelpNoteRow({ children, text, textId }: HelpNoteRowProps): ReactNode {
   return (
     <span className="label-row">
-      <span>{text}</span>
+      <span id={textId}>{text}</span>
       {children}
     </span>
+  );
+}
+
+function HelpNoteTerms({ terms }: HelpNoteTermsProps): ReactNode {
+  return (
+    <ul className="help-note-list">
+      {terms.map(({ meaning, term }) => (
+        <li key={term}>
+          <b>{term}</b> {meaning}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -151,6 +163,7 @@ export const HelpNote = {
   Button: HelpNoteButton,
   Link: HelpNoteLink,
   Row: HelpNoteRow,
+  Terms: HelpNoteTerms,
   Title: HelpNoteTitle,
   Word: HelpNoteWord,
 } as const;
@@ -163,7 +176,11 @@ type HelpNoteProps = { children: ReactNode; label: string };
 
 type HelpNoteRootProps = { label: string; note: ReactNode; trigger: ReactNode };
 
-type HelpNoteRowProps = { children: ReactNode; text: string };
+type HelpNoteRowProps = { children: ReactNode; text: string; textId?: string | undefined };
+
+type HelpNoteTerm = { meaning: string; term: string };
+
+type HelpNoteTermsProps = { terms: ReadonlyArray<HelpNoteTerm> };
 
 type HelpNoteTitleProps = { children: ReactNode };
 

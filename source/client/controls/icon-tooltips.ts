@@ -91,7 +91,7 @@ function showIconTooltip(button: HTMLElement): void {
     return;
   }
   iconTooltip.button = button;
-  (button.closest('dialog') ?? document.body).append(element);
+  (button.closest('dialog:not([aria-modal="false"])') ?? document.body).append(element);
   element.textContent = button.dataset.label ?? button.ariaLabel ?? '';
   element.hidden = false;
   const placement = button.matches('.place') ? besideTooltipPlacement : iconTooltipPlacement;

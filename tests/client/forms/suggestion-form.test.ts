@@ -3,6 +3,7 @@ import { setAccessRole } from '#source/client/access/access-role';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
+import { messageState } from '#source/client/controls/message-state';
 import { formCopy, suggestionCopy } from '#source/client/texts/forms-texts';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
@@ -52,7 +53,7 @@ test('sends a suggestion about a person', async () => {
   });
   expect(controlOf('suggestion-modal').hidden).toBe(true);
   expect(controlOf('suggestion-message').value).toBe('');
-  expect(controlOf('toast').textContent).toBe(suggestionCopy.sent);
+  expect(messageState.current().toast.text).toBe(suggestionCopy.sent);
   expect(storedText(StorageKey.AUTHOR)).toBe('Ana Clara do Bosque Lago');
 });
 
@@ -130,7 +131,7 @@ test('keeps a message written while the last one is sent', async () => {
   await passTime(0);
   expect(controlOf('suggestion-message').value).toBe('Another story');
   expect(controlOf('suggestion-modal').hidden).toBe(false);
-  expect(controlOf('toast').textContent).toBe(suggestionCopy.sent);
+  expect(messageState.current().toast.text).toBe(suggestionCopy.sent);
 });
 
 test('closes with the cross of the title', () => {

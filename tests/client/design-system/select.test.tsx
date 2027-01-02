@@ -1,7 +1,7 @@
 import type { RenderResult } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import type {
   MultipleSelectProps,
   SelectOption,
@@ -11,6 +11,7 @@ import type {
 import { MultipleSelect, Select } from '#source/client/design-system/select';
 import { controlsCopy } from '#source/client/texts/controls-texts';
 import { shownAfterEscapes } from '#tests/client/support/escape-in-window';
+import { showScreenSize } from '#tests/client/support/screen-size';
 import { listedOptions, openList, pressOption } from '#tests/client/support/select-presses';
 
 const CHOSEN_TEXT = 'Uma escolha';
@@ -38,6 +39,8 @@ const searches = [
   { given: { search }, name: 'with a search' },
 ] as const;
 
+beforeEach(() => showScreenSize());
+
 function manySelect(
   given: SelectSearch | null,
   values: ReadonlyArray<string> | null,
@@ -55,6 +58,30 @@ function manySelect(
       values={values}
     />
   );
+}
+
+function oneSelect(given: SelectSearch | null, choose: SelectProps['onChange']): ReactElement {
+  return (
+    <Select
+      id={names.id}
+      labelId={names.labelId}
+      onChange={choose}
+      options={options}
+      search={given}
+      value="hill"
+    />
+  );
+}
+
+async function openedByMouse(): Promise<HTMLElement> {
+  const trigger = screen.getByRole('combobox');
+  trigger.focus();
+  fireEvent.pointerDown(trigger, { pointerType: 'mouse' });
+  await openList(trigger);
+  await vi.waitFor(() =>
+    expect(screen.getByRole('dialog')).not.toHaveAttribute('data-starting-style'),
+  );
+  return trigger;
 }
 
 async function openedMultiple(
@@ -178,14 +205,41 @@ test.each(searches)(
 
 test('keeps the focus on the button of many options, so the phone shows no keyboard', async () => {
   render(manySelect(search, null));
-  const trigger = screen.getByRole('combobox');
-  trigger.focus();
-  fireEvent.pointerDown(trigger, { pointerType: 'mouse' });
-  await openList(trigger);
-  await vi.waitFor(() =>
-    expect(screen.getByRole('dialog')).not.toHaveAttribute('data-starting-style'),
-  );
+  const trigger = await openedByMouse();
   expect(trigger).toHaveFocus();
+});
+
+test.each(searches)(
+  'keeps the chosen option when someone types on the button $name',
+  ({ given }) => {
+    const choose = vi.fn<SelectProps['onChange']>();
+    render(oneSelect(given.search, choose));
+    const trigger = screen.getByRole('combobox');
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: 'l' });
+    expect(choose).not.toHaveBeenCalled();
+  },
+);
+
+test('sends what is typed on the button of an open list to its search', async () => {
+  const choose = vi.fn<SelectProps['onChange']>();
+  render(oneSelect(search, choose));
+  const trigger = screen.getByRole('combobox');
+  await openList(trigger);
+  trigger.focus();
+  fireEvent.keyDown(trigger, { key: 'l' });
+  expect(screen.getByRole('combobox', { name: search.label })).toHaveFocus();
+  expect(choose).not.toHaveBeenCalled();
+});
+
+test.each([
+  { isSmallScreen: false, name: 'goes to the search of an open list on a computer' },
+  { isSmallScreen: true, name: 'leaves the search of an open list alone on a phone' },
+])('$name', async ({ isSmallScreen }) => {
+  showScreenSize(isSmallScreen);
+  render(oneSelect(search, vi.fn<SelectProps['onChange']>()));
+  const trigger = await openedByMouse();
+  await vi.waitFor(() => expect(document.activeElement === trigger).toBe(isSmallScreen));
 });
 
 type ChooseMany = ReturnType<typeof vi.fn<MultipleSelectProps['onChange']>>;

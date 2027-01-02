@@ -6,6 +6,7 @@ import { Select } from '#source/client/design-system/select';
 import { setFamily } from '#source/client/family/family-store';
 import { personOptions, personSearch } from '#source/client/features/common/person-choices';
 import { controlsCopy } from '#source/client/texts/controls-texts';
+import { showScreenSize } from '#tests/client/support/screen-size';
 import { listedOptions, openList } from '#tests/client/support/select-presses';
 import { familyWithPerson } from '#tests/support/scene-family';
 
@@ -36,6 +37,7 @@ async function openPeople(): Promise<HTMLElement> {
 }
 
 beforeEach(() => {
+  showScreenSize();
   setFamily(familyWithPerson('grandfather', { searchNames: ['Gilberto do Lago'] }));
   storeStartPerson('father');
   viewState.rootId = 'father';

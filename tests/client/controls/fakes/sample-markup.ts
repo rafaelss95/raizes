@@ -21,7 +21,8 @@ export const SAMPLE_MARKUP = `
     <button data-element="full-screen-button" data-full-screen data-label="Expand"></button>
   </div>
 </div>
-<aside data-element="filters-drawer">
+<div data-element="filters-place"></div>
+<aside>
   <div data-element="reach-field">
     <select data-element="reach-select" aria-labelledby="reach-label">
       <option value="direct">Direct</option>
@@ -29,35 +30,21 @@ export const SAMPLE_MARKUP = `
       <option value="complete">Complete</option>
     </select>
   </div>
-  <div data-element="first-trait-fields"></div>
-  <div data-element="last-trait-fields"></div>
   <div data-element="branches-field">
     <button data-element="branches-button"><span data-element="branches-text"></span></button>
     <div data-element="branches-list" hidden>
-      <div data-element="branch-lago" class="multiselect-option" data-option="lago"></div>
       <div data-element="branch-bosque" class="multiselect-option" data-option="bosque"></div>
-    </div>
-  </div>
-  <div data-element="confirmation-field">
-    <button data-element="confirmation-button"><span data-element="confirmation-text"></span></button>
-    <div data-element="confirmation-list" hidden>
-      <div class="multiselect-option" data-option="document"></div>
-      <div class="multiselect-option" data-option="family"></div>
-      <div class="multiselect-option" data-element="confirmation-very-probable" data-option="very-probable"></div>
-      <div class="multiselect-option" data-element="confirmation-probable" data-option="probable"></div>
+      <div data-element="branch-lago" class="multiselect-option" data-option="lago"></div>
     </div>
   </div>
   <button aria-label="Alcance" data-element="help-reach" class="help-button" data-help="reach"></button>
   <div data-element="help-text-reach" hidden>Quem aparece.</div>
   <button data-element="help-branches" class="help-button" data-help="branches"></button>
   <div data-element="help-text-branches" hidden>Cada ramo.</div>
-  <button data-element="filters-reset"></button>
-  <button data-element="filters-close"></button>
 </aside>
 <aside data-element="person-panel" class="panel" hidden></aside>
 <div data-element="hint"></div>
-<div data-element="notice"><span data-element="notice-text"></span><button data-element="notice-undo" hidden></button></div>
-<div data-element="toast" hidden></div>
+<div data-element="messages"></div>
 <button data-element="suggestion-button"></button>
 <div data-element="document" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>

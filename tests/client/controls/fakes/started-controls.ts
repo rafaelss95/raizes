@@ -9,7 +9,6 @@ import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { startArchive } from '#source/client/archive/archive-window';
 import { startAppearance } from '#source/client/controls/appearance-window';
 import { startControls } from '#source/client/controls/start-controls';
-import { startTraitFields } from '#source/client/controls/trait-fields';
 import { setFamily } from '#source/client/family/family-store';
 import { anyTrait } from '#source/client/family/person-traits';
 import { startHypothesisForm } from '#source/client/forms/hypothesis-form';
@@ -48,6 +47,7 @@ enum StubbedName {
   RENDER_PANEL = 'renderPanel',
   SEE_NEWS = 'seeNews',
   SET_ROOT_PERSON = 'setRootPerson',
+  SHOW_FILTERS = 'showFilters',
   SHOW_MENU = 'showMenu',
   SHOW_OPENING = 'showOpening',
   SHOW_PATHS = 'showPaths',
@@ -74,7 +74,6 @@ export function startSampleControls({
   startStartPicker();
   startSuggestionForm();
   startQuestions();
-  startTraitFields();
   return actions;
 }
 
@@ -121,6 +120,7 @@ function stubbedActions(): StubbedActions {
     renderPanel: vi.fn<PageActions['renderPanel']>(),
     seeNews: vi.fn<PageActions['seeNews']>(),
     setRootPerson: vi.fn<PageActions['setRootPerson']>(),
+    showFilters: vi.fn<PageActions['showFilters']>(),
     showMenu: vi.fn<PageActions['showMenu']>(),
     showOpening: vi.fn<PageActions['showOpening']>((onClose) => onClose()),
     showPaths: vi.fn<PageActions['showPaths']>(),

@@ -16,6 +16,7 @@ import {
   SelectLook,
   singleText,
 } from '#source/client/design-system/select-values';
+import { keepTyped } from '#source/client/design-system/typed-key';
 import '#source/client/design-system/select.css';
 
 export function Select(props: SelectProps): ReactNode {
@@ -50,6 +51,7 @@ export function Select(props: SelectProps): ReactNode {
         aria-labelledby={props.labelId}
         className="select-button"
         id={props.id}
+        onKeyDown={keepTyped}
       >
         <SelectFace>{singleText(options, value)}</SelectFace>
       </BaseSelect.Trigger>
