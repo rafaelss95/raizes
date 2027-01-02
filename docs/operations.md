@@ -95,7 +95,7 @@ A failure shows a notice with a button. The button asks for the script again. Wh
 
 `main.ts` waits for those scripts, so no other script may import it. `vite.config.ts` keeps it apart from the rest of the first screen for that reason.
 
-The build fails when the scripts of the first screen, together, pass the limit in `builtSizeLimits` of `toolkit.config.json`. The tree is the first screen and React draws it, so React, close to 64 KB, loads with it. That is why the limit went from 125 to 197 KB. It does not go up again.
+The build fails when the scripts of the first screen, together, pass the limit in `builtSizeLimits` of `toolkit.config.json`. The tree is the first screen and React draws it, so React, close to 64 KB, loads with it. That is why the limit went from 125 to 195 KB. It does not go up again.
 
 ### Pictures of a document
 
