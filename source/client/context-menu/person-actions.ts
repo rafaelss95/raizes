@@ -4,7 +4,6 @@ import { personAddress } from '#source/client/app/page-address';
 import { viewState } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { showPerson } from '#source/client/context-menu/show-person';
-import { closeDates } from '#source/client/family-dates/dates-window';
 import { personOf } from '#source/client/family/family-store';
 import { closeKinship } from '#source/client/kinship-window/kinship-window';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
@@ -77,7 +76,7 @@ export function viewAs(id: string): void {
 function closeWindows(): void {
   closeWindow(WindowName.TIMELINE);
   closeKinship();
-  closeDates();
+  closeWindow(WindowName.DATES);
   closeWindow(WindowName.STORIES);
 }
 

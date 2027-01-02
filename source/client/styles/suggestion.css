@@ -196,6 +196,10 @@
   display: none;
 }
 
+.suggestion-message:not(:empty) {
+  display: block;
+}
+
 .suggestion-modal.keyboard-open {
   @media (--phone) {
     align-items: start;

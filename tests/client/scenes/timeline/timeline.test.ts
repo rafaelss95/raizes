@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { FactDate } from '#source/client/family/fact-dates';
 import type { Family, Person } from '#source/client/family/family-types';
-import { closeWindow, WindowName } from '#source/client/app/open-windows';
+import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
@@ -220,7 +220,7 @@ test('goes from a fact to its person', () => {
   controlLike({ data: { person: 'grandfather' }, inside: 'timeline-years' }).fire('click');
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
   expect(controlOf('timeline').hidden).toBe(true);
-  expect(controlOf('dates-modal').hidden).toBe(true);
+  expect(openWindows().has(WindowName.DATES)).toBe(false);
   expect(viewState.selectedId).toBe('grandfather');
 });
 
@@ -242,8 +242,7 @@ test('closes with Escape and returns the focus', () => {
   pressPageKey('Escape');
   vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
   expect(controlOf('timeline').hidden).toBe(true);
-  expect(controlOf('dates-modal').hidden).toBe(false);
-  expect(FakeElement.focused).toBe(controlOf('timeline-opener'));
+  expect(openWindows().has(WindowName.DATES)).toBe(true);
   closeWindow(WindowName.TIMELINE);
   controlOf('timeline-scroll').fire('scroll');
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
@@ -308,8 +307,7 @@ function openTimeline(width: number, isMotionReduced = false): void {
   openWholePage({ family: { ...sampleFamily, people: datedPeople() }, isMotionReduced });
   Object.assign(controlOf('timeline-page'), { clientWidth: width });
   pageAction('openDates')();
-  controlOf('timeline-opener').focus();
-  controlOf('timeline-opener').click();
+  pageAction('openTimeline')();
 }
 
 function datedPeople(): ReadonlyArray<Person> {

@@ -8,7 +8,6 @@ const OPEN_CLASS = 'keyboard-open';
 const SCREEN_SELECTOR = '[data-screen]';
 const formWindowIds = [
   'correction-modal',
-  'dates-modal',
   'edit-modal',
   'hypothesis-modal',
   'proposal-modal',

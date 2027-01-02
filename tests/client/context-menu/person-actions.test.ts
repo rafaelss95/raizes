@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest';
+import { openedWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
 import { PersonAction, runPersonAction, viewAs } from '#source/client/context-menu/person-actions';
 import { contextMenuCopy, viewingAsText } from '#source/client/texts/context-menu-texts';
@@ -14,10 +15,10 @@ test.each([
   { action: PersonAction.TREE_3D, id: 'tree-3d' },
 ])('opens $id with the action $action', ({ action, id }) => {
   openWholePage();
-  controlOf('dates-modal').hidden = false;
+  openedWindow(WindowName.DATES);
   runPersonAction(action, 'father');
   expect(controlOf(id).hidden).toBe(false);
-  expect(controlOf('dates-modal').hidden).toBe(true);
+  expect(openWindows().has(WindowName.DATES)).toBe(false);
 });
 
 test('selects the person of the generations', () => {

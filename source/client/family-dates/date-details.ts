@@ -165,7 +165,7 @@ function timeText({ date, timeTexts, year }: DetailedFact): string {
     : yearsUntilText(yearCount, timeTexts.join(' '));
 }
 
-export type DateAction = { personId: string; text: string };
+type DateAction = { personId: string; text: string };
 
 export type DateDetails = {
   actions: ReadonlyArray<DateAction>;

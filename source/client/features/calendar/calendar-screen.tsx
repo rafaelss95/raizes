@@ -64,7 +64,7 @@ function Actions({ device, link }: ActionsProps): ReactNode {
           onPress={() => {
             sendToComputer().catch(ignoreFailure);
           }}
-          size={ButtonSize.LARGE}
+          size={ButtonSize.ROOMY}
         >
           {calendarTexts.computerLink}
         </Button>
@@ -76,7 +76,7 @@ function Actions({ device, link }: ActionsProps): ReactNode {
             <LinkButton
               address={page.address}
               key={page.text}
-              size={ButtonSize.LARGE}
+              size={ButtonSize.ROOMY}
               target={page.isNewTab ? LinkTarget.NEW_TAB : LinkTarget.HERE}
             >
               {page.text}
@@ -86,7 +86,7 @@ function Actions({ device, link }: ActionsProps): ReactNode {
             onPress={() => {
               copyAddress(link).catch(ignoreFailure);
             }}
-            size={ButtonSize.LARGE}
+            size={ButtonSize.ROOMY}
           >
             {calendarTexts.copy}
           </Button>
@@ -97,7 +97,7 @@ function Actions({ device, link }: ActionsProps): ReactNode {
         <LinkButton
           address={subscriptionAddress(address)}
           look={ButtonLook.PRIMARY}
-          size={ButtonSize.LARGE}
+          size={ButtonSize.ROOMY}
         >
           {calendarTexts.apple}
         </LinkButton>

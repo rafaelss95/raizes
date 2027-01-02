@@ -28,6 +28,7 @@ type SelectSource = {
 };
 
 type SingleChoice = {
+  description?: string | undefined;
   isDisabled?: boolean | undefined;
   onChange: (value: string) => void;
   value: string;

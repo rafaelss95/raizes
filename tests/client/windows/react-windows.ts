@@ -3,6 +3,7 @@ import { WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
 import { startBackups } from '#source/client/backups/backups-window';
 import { startCalendar } from '#source/client/calendar/calendar-window';
+import { startDates } from '#source/client/family-dates/dates-window';
 import { startGlossary } from '#source/client/glossary/glossary-window';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
@@ -28,6 +29,7 @@ export const reactWindows = [
   servedWindow(WindowName.ALERTS, startAlerts),
   servedWindow(WindowName.BACKUPS, startBackups),
   servedWindow(WindowName.CALENDAR, startCalendar),
+  { family: sceneFamily, name: WindowName.DATES, start: startDatesOfChild, value: '' },
   servedWindow(WindowName.FAILURES, startFailures),
   { family: glossaryFamily(), name: WindowName.GLOSSARY, start: startGlossary, value: 'dito' },
   { family: sceneFamily, name: WindowName.PEOPLE, start: startPeopleOfChild, value: 'lago' },
@@ -53,6 +55,11 @@ function servedWindow(name: WindowName, start: () => void): ReactWindow {
     },
     value: '',
   };
+}
+
+function startDatesOfChild(): void {
+  viewState.rootId = 'child';
+  startDates();
 }
 
 function startPeopleOfChild(): void {

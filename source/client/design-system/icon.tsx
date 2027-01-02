@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { iconPaths } from '#source/client/design-system/icon-paths';
+import { screenIconPaths } from '#source/client/design-system/screen-icon-paths';
 
 const USUAL_SIZE_IN_PIXELS = 18;
 const USUAL_WEIGHT = 2;
@@ -7,6 +8,7 @@ const PENCIL_WEIGHT = 1.8;
 const CLIP_SIZE_IN_PIXELS = 15;
 const BACK_SIZE_IN_PIXELS = 20;
 const LOCK_SIZE_IN_PIXELS = 13;
+const HOURGLASS_SIZE_IN_PIXELS = 22;
 const PEOPLE_SIZE_IN_PIXELS = 22;
 
 export function BackIcon(props: IconProps): ReactNode {
@@ -17,6 +19,10 @@ export function BackIcon(props: IconProps): ReactNode {
       weight={props.weight}
     />
   );
+}
+
+export function CalendarIcon(props: IconProps): ReactNode {
+  return <IconPath path={screenIconPaths.calendarPage} size={props.size} weight={props.weight} />;
 }
 
 export function ClipIcon(props: IconProps): ReactNode {
@@ -51,6 +57,16 @@ export function CrossIcon(): ReactNode {
 
 export function ForwardIcon(props: IconProps): ReactNode {
   return <IconPath path={iconPaths.forward} size={props.size} weight={props.weight} />;
+}
+
+export function HourglassIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={screenIconPaths.hourglass}
+      size={props.size ?? HOURGLASS_SIZE_IN_PIXELS}
+      weight={props.weight ?? PENCIL_WEIGHT}
+    />
+  );
 }
 
 export function LockIcon(props: IconProps): ReactNode {

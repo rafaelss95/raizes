@@ -1,8 +1,7 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { setViewer } from '#source/client/app/viewer';
-import { lifeLength } from '#source/client/family-dates/date-details';
-import { dateDetailsHtml } from '#source/client/family-dates/date-details-html';
+import { dateDetails, lifeLength } from '#source/client/family-dates/date-details';
 import { readFactDate } from '#source/client/family/fact-dates';
 import { setFamily } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
@@ -16,6 +15,20 @@ function ageBetweenDates(first: string, last: string): string | null {
   const [birth, date] = [first, last].map((text) => readFactDate(text));
   const length = date == null ? null : lifeLength(birth ?? null, date);
   return length == null ? null : ageAtText(length);
+}
+
+function toldDetails(key: string): string | null {
+  const details = dateDetails(key, NOW);
+  return details == null
+    ? null
+    : [
+        details.sentence,
+        details.lines.map(({ label, text }) => `${label}: ${text}`),
+        details.sources,
+        details.actions.map(({ personId }) => `open ${personId}`),
+      ]
+        .flat()
+        .join('\n');
 }
 
 function showFamily(changes: Readonly<Record<string, Partial<Person>>>): void {
@@ -35,48 +48,48 @@ test('tells a baptism to come with all that is known about it', () => {
       isDeceased: true,
     },
   });
-  const html = dateDetailsHtml('baptism-father', NOW);
-  expect(html).toContain('Seu pai foi batizado em 5 de março de 1971.');
-  expect(html).toContain('Faz 55 anos amanhã');
-  expect(html).toContain('Vale/VL');
-  expect(html).toContain('1 mês');
-  expect(html).toContain('Ana Moreira');
-  expect(html).toContain(dateDetailsTexts.parents);
-  expect(html).toContain(`data-document="${sampleDocument.id}"`);
-  expect(html).toContain('data-go-to-person="father"');
+  const text = toldDetails('baptism-father');
+  expect(text).toContain('Seu pai foi batizado em 5 de março de 1971.');
+  expect(text).toContain('Faz 55 anos amanhã');
+  expect(text).toContain('Vale/VL');
+  expect(text).toContain('1 mês');
+  expect(text).toContain('Ana Moreira');
+  expect(text).toContain(dateDetailsTexts.parents);
+  expect(text).toContain(sampleDocument.id);
+  expect(text).toContain('open father');
 });
 
 test('leaves out of a date of today what its card already says', () => {
   const marriage = '04/03/1955, Vale/VL';
   const married = { birth: '01/01/1930', isDeceased: true, marriage };
   showFamily({ grandfather: married, grandmother: { ...married, birth: '' } });
-  const html = dateDetailsHtml('marriage-grandfather-grandmother', NOW);
-  expect(html).not.toContain('Vale/VL');
-  expect(html).toContain('Gil, 25 anos');
-  expect(html?.match(/data-go-to-person/gu)).toHaveLength(SPOUSE_COUNT);
+  const text = toldDetails('marriage-grandfather-grandmother');
+  expect(text).not.toContain('Vale/VL');
+  expect(text).toContain('Gil, 25 anos');
+  expect(text?.match(/^open /gmu)).toHaveLength(SPOUSE_COUNT);
 });
 
 test('tells the kinship that does not fit in the sentence', () => {
   setViewer('stepmother');
   showFamily({ companion: { shortBirth: 'n. 06/04/1970' } });
-  const html = dateDetailsHtml('birthday-companion', NOW);
-  expect(html).toContain(dateDetailsTexts.kinship);
-  expect(html).toContain('Fabio Serra nasceu em 6 de abril de 1970.');
+  const text = toldDetails('birthday-companion');
+  expect(text).toContain(dateDetailsTexts.kinship);
+  expect(text).toContain('Fabio Serra nasceu em 6 de abril de 1970.');
 });
 
 test('tells when who has a birthday today was born', () => {
   showFamily({ mother: { shortBirth: 'n. 04/03/1970' } });
-  const html = dateDetailsHtml('birthday-mother', NOW);
-  expect(html).toContain('Sua mãe nasceu em 4 de março de 1970.');
-  expect(html).not.toContain(dateDetailsTexts.time);
+  const text = toldDetails('birthday-mother');
+  expect(text).toContain('Sua mãe nasceu em 4 de março de 1970.');
+  expect(text).not.toContain(dateDetailsTexts.time);
 });
 
 test('tells a birthday without its year', () => {
   showFamily({ mother: { birth: '', shortBirth: 'n. 06/04' } });
-  const html = dateDetailsHtml('birthday-mother', NOW);
-  expect(html).toContain('Sua mãe faz aniversário em 6 de abril.');
-  expect(html).toContain('Em 1 mês e 2 dias');
-  expect(dateDetailsHtml('birthday-stranger', NOW)).toBeNull();
+  const text = toldDetails('birthday-mother');
+  expect(text).toContain('Sua mãe faz aniversário em 6 de abril.');
+  expect(text).toContain('Em 1 mês e 2 dias');
+  expect(toldDetails('birthday-stranger')).toBeNull();
 });
 
 test('counts an age in years, months, or days, and never guesses it', () => {

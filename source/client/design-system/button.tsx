@@ -14,7 +14,7 @@ export enum ButtonKind {
 }
 
 export enum ButtonSize {
-  LARGE = 'large',
+  ROOMY = 'roomy',
   TALL = 'tall',
   USUAL = 'usual',
 }
@@ -36,6 +36,7 @@ export function Button(props: ButtonProps): ReactNode {
       aria-label={props.label}
       aria-pressed={props.isPressed}
       className={lookClasses[props.look ?? ButtonLook.PLAIN]}
+      data-menu-target={props.menuTarget}
       data-part={props.part}
       data-size={props.size ?? ButtonSize.USUAL}
       disabled={props.isDisabled}
@@ -83,7 +84,7 @@ type ButtonContent = {
   size?: ButtonSize | undefined;
 };
 
-type ButtonForm = { formId?: string | undefined };
+type ButtonForm = { formId?: string | undefined; menuTarget?: string | undefined };
 
 type ButtonPress = {
   isDisabled?: boolean | undefined;

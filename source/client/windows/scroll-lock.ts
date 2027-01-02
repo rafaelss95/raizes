@@ -8,7 +8,6 @@ const lockingWindowIds = [
   'book-modal',
   'confirm-modal',
   'correction-modal',
-  'dates-modal',
   'edit-modal',
   'export-modal',
   'hypothesis-modal',

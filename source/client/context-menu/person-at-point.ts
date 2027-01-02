@@ -7,13 +7,8 @@ const personPlaces = [
   { key: 'personRow', selector: '[data-element="reading-pane"] [data-person-row]' },
   { key: 'goTo', selector: '[data-element="person-panel"] [data-go-to]' },
   { key: 'person', selector: '[data-element="timeline"] [data-person]' },
-  { key: 'datePerson', selector: '[data-element="dates-body"] [data-date-person]' },
   { key: 'menuTarget', selector: '[data-menu-target]' },
-  {
-    key: 'goToPerson',
-    selector:
-      '[data-element="dates-body"] [data-go-to-person], [data-element="kinship-body"] [data-go-to-person]',
-  },
+  { key: 'goToPerson', selector: '[data-element="kinship-body"] [data-go-to-person]' },
 ];
 
 export function personAtPoint(

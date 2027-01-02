@@ -1,0 +1,313 @@
+@import '#source/client/styles/breakpoints.css';
+
+.add-date {
+  color: var(--accent);
+  flex: none;
+  font-size: var(--font-size-14);
+  font-weight: 600;
+  transition: opacity var(--duration-180) ease;
+}
+
+.birthday .monogram {
+  font-size: var(--font-size-13);
+  height: 2.375rem;
+  width: 2.375rem;
+}
+
+.birthday:hover .monogram,
+.today .figure:hover .monogram.larger {
+  @media (hover: hover) {
+    background-color: var(--color);
+    color: var(--paper);
+  }
+}
+
+.birthday[data-ring='dashed'] .monogram {
+  border-style: dashed;
+}
+
+.by-date {
+  border-bottom: 0.0625rem solid var(--border-soft);
+}
+
+.by-date:last-child {
+  border-bottom-color: transparent;
+}
+
+.date-actions {
+  padding-top: var(--space-12);
+}
+
+.date-details {
+  padding: 0 var(--date-details-side, 0) var(--space-16);
+  text-align: start;
+}
+
+.date-item > [aria-expanded]::after {
+  border: solid var(--text-soft);
+  border-width: 0 0.125rem 0.125rem 0;
+  content: '';
+  flex: none;
+  height: 0.5rem;
+  rotate: var(--date-arrow-turn, 45deg);
+  translate: 0 var(--date-arrow-shift, -25%);
+  width: 0.5rem;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: rotate var(--duration-180) ease;
+  }
+}
+
+.date-item > [aria-expanded][aria-expanded='true'] {
+  --date-arrow-shift: 25%;
+  --date-arrow-turn: 225deg;
+}
+
+.date-list {
+  padding-top: var(--space-16);
+}
+
+.date-sentence {
+  color: var(--text);
+  font-size: var(--font-size-15);
+  font-weight: 600;
+  line-height: var(--line-height-1-4);
+  padding-bottom: var(--space-6);
+}
+
+.date-trust {
+  color: var(--warning-text);
+  display: block;
+  font-size: var(--font-size-13);
+  font-weight: 600;
+}
+
+.day {
+  flex: none;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-24);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: var(--line-height-1);
+  text-align: end;
+  width: 1.875rem;
+}
+
+.family-window .birthday {
+  align-items: center;
+  display: flex;
+  gap: var(--space-12);
+  min-height: 3.75rem;
+  padding: var(--space-8) 0;
+  text-align: start;
+  width: 100%;
+}
+
+.family-window .memory {
+  background-color: transparent;
+  border: 0;
+  display: block;
+  padding: var(--space-14) var(--space-32) var(--space-14) var(--space-16);
+  position: relative;
+  text-align: start;
+  width: 100%;
+}
+
+.memories {
+  display: grid;
+  gap: var(--space-10);
+}
+
+.memories .date-details {
+  --date-details-side: var(--space-16);
+}
+
+.memories .date-item {
+  background-color: var(--subtle);
+  border-radius: var(--radius-12);
+}
+
+.memory-detail {
+  white-space: pre-line;
+}
+
+.memory-detail,
+.memory-lead {
+  color: var(--text-soft);
+  display: block;
+  font-size: var(--font-size-14);
+  font-style: normal;
+  line-height: var(--line-height-1-4);
+}
+
+.memory-title {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-17);
+  font-weight: 600;
+  line-height: var(--line-height-1-35);
+  text-wrap: balance;
+}
+
+.memory[aria-expanded]::after {
+  position: absolute;
+  right: var(--space-14);
+  top: 1.375rem;
+}
+
+.month + .month:not(.without-date) {
+  padding-top: var(--space-24);
+}
+
+.month > .date-item {
+  border-bottom: 0.0625rem solid var(--border-soft);
+}
+
+.month > .date-item:last-child {
+  border-bottom-color: transparent;
+}
+
+.month-title {
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--font-size-18);
+  font-weight: 600;
+  line-height: var(--line-height-1-2);
+  padding-bottom: var(--space-4);
+}
+
+.month.without-date {
+  padding-top: var(--space-28);
+}
+
+.month.without-date::before {
+  border-top: 0.0625rem solid var(--rule);
+  content: '';
+  display: block;
+  padding-top: var(--space-22);
+}
+
+.remaining-part {
+  white-space: nowrap;
+
+  @media (--desktop) {
+    display: inline-block;
+  }
+
+  @media (--phone) {
+    display: block;
+  }
+}
+
+.remaining-time {
+  color: var(--text-soft);
+  flex: none;
+  font-size: var(--font-size-13);
+  line-height: var(--line-height-1-35);
+  text-align: end;
+}
+
+.row-portrait {
+  display: contents;
+}
+
+.row-portrait[data-count='couple'] .monogram {
+  font-size: var(--font-size-11);
+}
+
+.today {
+  border-bottom: 0.0625rem solid var(--rule);
+  padding-bottom: var(--space-22);
+  text-align: center;
+}
+
+.today + .month:not(.without-date) {
+  padding-top: var(--space-20);
+}
+
+.today .date-item .figure {
+  width: 100%;
+}
+
+.today .figure:hover .monogram.larger {
+  @media (hover: hover) {
+    opacity: 0.86;
+  }
+}
+
+.today .figures .date-item {
+  flex: var(--portrait-flex, 0 1 9.375rem);
+}
+
+.today .figures .date-item:has([aria-expanded='true']) {
+  --portrait-flex: 1 0 100%;
+}
+
+.today .monogram.larger {
+  font-size: var(--font-size-28);
+  height: 5.25rem;
+  position: relative;
+  width: 5.25rem;
+}
+
+.today .monogram.larger::after {
+  border: 0.125rem solid var(--color);
+  border-radius: 50%;
+  content: '';
+  inset: -0.125rem;
+  position: absolute;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: birthday-pulse var(--duration-2400) ease-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+.today > .figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-18) var(--space-12);
+  justify-content: center;
+}
+
+.today > .figures + .memories {
+  padding-top: var(--space-18);
+}
+
+.today-title {
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: var(--font-size-20);
+  font-weight: 600;
+  line-height: var(--line-height-1-2);
+  padding-bottom: var(--space-14);
+}
+
+.without-date .day {
+  color: var(--text-quiet);
+}
+
+.without-date-hint {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-45);
+  padding-bottom: var(--space-6);
+}
+
+[aria-expanded='true'] .add-date {
+  opacity: 0;
+}
+
+@keyframes birthday-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  70%, 100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+}

@@ -6,7 +6,6 @@ import { controlOf } from '#tests/client/controls/fakes/controls-page';
 const EMPTIED_IN_MILLISECONDS = 400;
 const redrawnWindows = [
   { bodyId: 'archive-body', name: WindowName.ARCHIVE, windowId: 'archive-modal' },
-  { bodyId: 'dates-body', name: WindowName.DATES, windowId: 'dates-modal' },
   { bodyId: 'kinship-body', name: WindowName.KINSHIP, windowId: 'kinship-modal' },
   { bodyId: 'origins-body', name: WindowName.ORIGINS, windowId: 'origins-modal' },
   { bodyId: 'progress-body', name: WindowName.PROGRESS, windowId: 'progress-modal' },
