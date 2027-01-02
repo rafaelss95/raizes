@@ -6,6 +6,7 @@ import { gentleEasing, smoothEasing } from '#source/client/design-system/easing'
 import { useMotionReduced, useSmallScreen } from '#source/client/design-system/use-screen';
 import { WindowPlace } from '#source/client/design-system/window-body';
 import { useWindowFrame } from '#source/client/design-system/window-frame';
+import { largeScreenMove, smallScreenMove } from '#source/client/design-system/window-motion';
 import '#source/client/design-system/window.css';
 
 export enum WindowLook {
@@ -15,24 +16,16 @@ export enum WindowLook {
 
 const ESCAPE_REASON = 'escape-key';
 const drop = {
-  end: { transform: 'translateY(0rem) scale(1)' },
   move: { duration: 0.26, ease: smoothEasing },
+  rest: largeScreenMove.rest,
   start: { opacity: 0, transform: 'translateY(-1.5rem) scale(0.92)' },
 } as const;
 const fade = { duration: 0.24, ease: gentleEasing } as const;
-const largeScreenPlace = {
-  end: { transform: 'translateY(0rem) scale(1)' },
-  start: { transform: 'translateY(1.125rem) scale(0.96)' },
-} as const;
 const lookClasses = {
   [WindowLook.SEARCH]: 'list-window search-modal suggestion-modal',
   [WindowLook.USUAL]: 'family-window list-window suggestion-modal',
 } satisfies Record<WindowLook, string>;
 const rise = { duration: 0.32, ease: smoothEasing } as const;
-const smallScreenPlace = {
-  end: { transform: 'translateY(0%)' },
-  start: { transform: 'translateY(100%)' },
-} as const;
 const stillMove = { duration: 0 };
 
 export function WindowShell(props: WindowShellProps): ReactNode {
@@ -68,6 +61,7 @@ function WindowPopup({ shell }: WindowPopupProps): ReactNode {
       data-height={shell.height}
       data-layer={shell.layer}
       data-screen
+      data-width={shell.width}
       initialFocus={shell.initialFocus}
       onClick={(event: MouseEvent) => {
         if (event.target === event.currentTarget) {
@@ -92,17 +86,18 @@ function WindowPopup({ shell }: WindowPopupProps): ReactNode {
 }
 
 function WindowBox({ children, isStill, look }: WindowBoxProps): ReactNode {
-  const below = useSmallScreen() ? smallScreenPlace : largeScreenPlace;
+  const { rest, start } = useSmallScreen() ? smallScreenMove : largeScreenMove;
+  const below = { transform: start };
   const arrivals = {
     [WindowLook.SEARCH]: drop,
-    [WindowLook.USUAL]: { ...below, move: rise },
+    [WindowLook.USUAL]: { move: rise, rest, start: below },
   } satisfies Record<WindowLook, object>;
   const arrival = arrivals[look];
   return (
     <Moving
-      animate={{ ...arrival.end, opacity: 1, transitionEnd: { transform: 'none' } }}
+      animate={{ opacity: 1, transform: arrival.rest }}
       className="list-box suggestion-box"
-      exit={{ ...below.start, transition: isStill ? stillMove : rise }}
+      exit={{ ...below, transition: isStill ? stillMove : rise }}
       initial={isStill ? false : arrival.start}
       transition={isStill ? stillMove : arrival.move}
     >
@@ -126,6 +121,7 @@ type WindowShellLook = {
   label?: string | undefined;
   layer?: string | undefined;
   look?: WindowLook | undefined;
+  width?: string | undefined;
 };
 
 type WindowShellProps = WindowFocus & WindowShellLook;

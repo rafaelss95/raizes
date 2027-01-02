@@ -1,0 +1,7 @@
+.empty-note {
+  color: var(--text-soft);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-1-45);
+  padding: var(--space-32) 0;
+  text-align: center;
+}

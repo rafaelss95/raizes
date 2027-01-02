@@ -1,5 +1,6 @@
 import { cleanup, configure } from '@testing-library/react';
 import { MotionGlobalConfig } from 'motion/react';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import { afterEach, beforeAll, beforeEach, vi } from 'vitest';
 
 const consoleMethods = ['error', 'warn'] as const;
@@ -20,8 +21,9 @@ beforeEach(() => {
   vi.spyOn(globalThis, 'scrollTo').mockReturnValue();
 });
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  await nextTurn();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   localStorage.clear();

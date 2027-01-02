@@ -83,6 +83,7 @@ export const archiveTexts = {
   picture: 'Imagem',
   pictures: { [PictureKind.INDEXED]: 'Sem imagem', [PictureKind.PICTURED]: 'Com imagem' },
   recordNote: 'Sem imagem aqui. Abre no FamilySearch ↗',
+  search: 'Buscar no acervo',
 };
 
 export function documentCountText(count: number): string {

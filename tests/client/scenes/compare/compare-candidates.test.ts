@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { setFamily } from '#source/client/family/family-store';
-import { pickerGroups } from '#source/client/scenes/compare/compare-picker';
+import { pickerGroups } from '#source/client/scenes/compare/compare-candidates';
 import { compareTexts } from '#source/client/texts/compare-texts';
 import { agedPerson, recordedDocument, recordedFamily } from '#tests/support/recorded-family';
 

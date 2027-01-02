@@ -23,6 +23,11 @@ export enum WindowTop {
   TOOLS = 'tools',
 }
 
+export enum WindowWidth {
+  USUAL = 'usual',
+  WIDE = 'wide',
+}
+
 const topClasses = {
   [WindowTop.TABS]: 'sheet-tabs',
   [WindowTop.TOOLS]: 'people-tools',
@@ -37,6 +42,7 @@ export function Window(props: WindowProps): ReactNode {
       initialFocus={popup}
       layer={props.layer}
       popup={popup}
+      width={props.width ?? WindowWidth.USUAL}
     >
       <WindowHead frame={frame} window={props} />
       <WindowTopBand window={props} />
@@ -100,4 +106,5 @@ export type WindowProps = {
   title: string;
   top?: ReactNode;
   topLook?: WindowTop | undefined;
+  width?: WindowWidth | undefined;
 };
