@@ -6,12 +6,8 @@ import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
 import { pathBetween } from '#source/client/family/kinship-path';
-import {
-  Slot,
-  peopleToPick,
-  resultHtml,
-  slotHtml,
-} from '#source/client/kinship-window/kinship-html';
+import { peopleToPick, resultHtml, slotHtml } from '#source/client/kinship-window/kinship-html';
+import { Slot } from '#source/client/kinship-window/kinship-pair';
 import { kinshipPath } from '#source/client/kinship-window/kinship-path';
 import { copiedKinship, kinshipSentence } from '#source/client/kinship-window/kinship-sentence';
 import { kinshipWindowCopy } from '#source/client/texts/kinship-window-texts';
