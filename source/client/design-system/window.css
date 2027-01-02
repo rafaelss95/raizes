@@ -9,3 +9,7 @@
     height: 88dvh;
   }
 }
+
+.suggestion-modal[data-height='steady'] .window-body {
+  flex: auto;
+}

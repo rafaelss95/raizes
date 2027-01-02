@@ -13,7 +13,6 @@ import { retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { loadingTexts } from '#source/client/texts/loading-texts';
 import { doneText } from '#source/client/texts/suggestions-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
-import { changeTitle } from '#source/client/texts/tree-news-texts';
 import { changeStatus } from '#source/client/tree-changes/change-status';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { subjectOf } from '#source/client/tree-changes/changed-family';
@@ -41,6 +40,7 @@ import {
   relativeFormHtml,
   showRelationFields,
 } from '#source/client/tree-changes/relative-form';
+import { forgetSentChange, saveTreeChange } from '#source/client/tree-changes/save-change';
 import { toldParent } from '#source/client/tree-changes/told-answer';
 import { confirmDiscard, rememberFormValues } from '#source/client/windows/discard-confirmation';
 import { waitingHtml } from '#source/client/windows/loading';
@@ -59,7 +59,6 @@ const screen: EditScreen = {
   isBusy: false,
   openNumber: 0,
   personId: '',
-  sent: { id: '', text: '' },
   suggestion: null,
   tab: EditTab.DATA,
 };
@@ -71,10 +70,10 @@ function openEdit(personId: string, suggestion: FamilySuggestion | null = null):
 
 function openAt(tab: EditTab, personId: string, suggestion: FamilySuggestion | null = null): void {
   const isKnown = findPerson(personId) != null;
+  forgetSentChange();
   Object.assign(screen, {
     openNumber: screen.openNumber + 1,
     personId: isKnown ? personId : '',
-    sent: { id: '', text: '' },
     suggestion,
     tab,
   });
@@ -88,29 +87,6 @@ function openAt(tab: EditTab, personId: string, suggestion: FamilySuggestion | n
   } else {
     draw();
   }
-}
-
-export async function saveTreeChange(
-  change: TreeChange,
-  { note, suggestionId }: SavedNote,
-): Promise<string | null> {
-  const text = JSON.stringify(change);
-  if (screen.sent.text !== text) {
-    screen.sent = { id: crypto.randomUUID(), text };
-  }
-  const { id } = screen.sent;
-  const { active, failure } = await sendTreeChange({ change, id, message: note, suggestionId });
-  if (active == null) {
-    return failure;
-  }
-  screen.sent = { id: '', text: '' };
-  showSavedEntries(active);
-  const personId = subjectOf(change);
-  const title = changeTitle(change, findPerson(personId)?.name ?? '');
-  pageAction('showNotice')(title, () => {
-    changeStatus(id, true).catch(ignoreFailure);
-  });
-  return null;
 }
 
 export function startEdit(): void {
@@ -373,11 +349,6 @@ type EditScreen = {
   isBusy: boolean;
   openNumber: number;
   personId: string;
-  sent: SentText;
   suggestion: FamilySuggestion | null;
   tab: EditTab;
 };
-
-type SavedNote = { note: string; suggestionId: string };
-
-type SentText = { id: string; text: string };

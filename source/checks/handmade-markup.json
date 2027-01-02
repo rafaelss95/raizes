@@ -163,8 +163,6 @@
   "source/client/tree-changes/history-list.ts": 24,
   "source/client/tree-changes/person-form.ts": 4,
   "source/client/tree-changes/relative-form.ts": 3,
-  "source/client/tree-changes/unlink-markup.ts": 21,
-  "source/client/tree-changes/unlink-window.ts": 7,
   "source/client/tree-watch/alerts-markup.ts": 18,
   "source/client/tree-watch/alerts-window.ts": 2,
   "source/client/tree/canopy-cards.ts": 29,

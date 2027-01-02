@@ -17,7 +17,6 @@ const formWindowIds = [
   'search-modal',
   'suggestion-modal',
   'suggestions-modal',
-  'unlink-modal',
 ] as const;
 
 export function startVirtualKeyboard(): void {

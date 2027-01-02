@@ -1,11 +1,17 @@
-.list {
+.list:not([data-look='bulleted']) {
   list-style: none;
   padding: 0;
 }
 
-.list:not([data-look='spaced']) > .list-item {
+.list:not([data-look='bulleted'], [data-look='spaced']) > .list-item {
   display: grid;
   gap: var(--space-8);
+}
+
+.list[data-look='bulleted'] {
+  display: grid;
+  gap: var(--space-4);
+  padding: 0 0 0 var(--space-20);
 }
 
 .list[data-look='divided'] > .list-item {

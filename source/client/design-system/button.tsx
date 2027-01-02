@@ -33,6 +33,7 @@ export function Button(props: ButtonProps): ReactNode {
       data-part={props.part}
       data-size={props.size ?? ButtonSize.USUAL}
       disabled={props.isDisabled}
+      form={props.formId}
       onClick={props.onPress}
       type={props.kind ?? ButtonKind.BUTTON}
     >
@@ -72,13 +73,15 @@ type ButtonContent = {
   size?: ButtonSize | undefined;
 };
 
+type ButtonForm = { formId?: string | undefined };
+
 type ButtonPress = {
   isDisabled?: boolean | undefined;
   onPress?: (() => void) | undefined;
   part?: string | undefined;
 };
 
-type ButtonProps = ButtonContent & ButtonPress;
+type ButtonProps = ButtonContent & ButtonForm & ButtonPress;
 
 type ButtonRowProps = { children: ReactNode };
 

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import '#source/client/design-system/list.css';
 
 export enum ListLook {
+  BULLETED = 'bulleted',
   DIVIDED = 'divided',
   PLAIN = 'plain',
   SEPARATED = 'separated',
