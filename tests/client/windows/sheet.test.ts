@@ -1,6 +1,7 @@
 import { beforeEach, expect, test } from 'vitest';
 import { pageAction } from '#source/client/app/page-actions';
-import { controlLike, controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
+import { chooseMenuItem } from '#source/client/controls/menu-items';
+import { controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
@@ -31,9 +32,7 @@ test('closes with a click outside or Escape', () => {
 });
 
 test('moves the focus into the window and gives it back to the menu', () => {
-  const item = controlLike({ data: { opens: 'start' }, inside: 'menu' });
-  item.focus();
-  item.fire('click');
+  chooseMenuItem('start');
   expect(FakeElement.focused).toBe(controlOf('start-modal'));
   controlOf('start-close').click();
   expect(FakeElement.focused).toBe(controlOf('menu-button'));

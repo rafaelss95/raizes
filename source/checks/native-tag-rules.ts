@@ -10,6 +10,7 @@ const nativeTagGroups = [
     files: [
       'button.tsx',
       'chip-button.tsx',
+      'drop-menu.tsx',
       'loading.tsx',
       'media-card.tsx',
       'tabs.tsx',

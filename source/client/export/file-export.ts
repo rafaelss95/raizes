@@ -1,4 +1,4 @@
-import { dayKey } from '#source/client/controls/menu';
+import { dayKey } from '#source/client/controls/day-key';
 import { gedcomFile } from '#source/client/export/gedcom-file';
 import { family } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';

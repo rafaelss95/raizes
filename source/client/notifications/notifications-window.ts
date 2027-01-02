@@ -2,7 +2,6 @@ import type { NotificationTarget } from '#source/client/notifications/notificati
 import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { showAdminCounts } from '#source/client/controls/admin-menu';
 import { ignoreFailure, isInside, pressedButton } from '#source/client/controls/elements';
 import { setUnreadWindows } from '#source/client/controls/unread-windows';
 import { isGuest } from '#source/client/family/family-store';
@@ -193,7 +192,6 @@ function seeNews(name: string): void {
 
 function showBell(): void {
   setUnreadWindows(unreadTargets());
-  showAdminCounts();
   const count = screen.isAnswered ? unreadCount() : 0;
   const badge = elementOf('notifications-badge', HTMLElement);
   const button = elementOf('notifications-button', HTMLElement);

@@ -6,6 +6,7 @@ const usualLooks = {
   close: { size: 18, width: 2 },
   device: { size: 24, width: 1.7 },
   forward: { size: 18, width: 2 },
+  lock: { size: 13, width: 2 },
   moon: { size: 24, width: 1.7 },
   pencil: { size: 18, width: 1.8 },
   people: { size: 22, width: 1.8 },

@@ -1,5 +1,6 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { menu, todayDates } from '#source/client/app/header-parts';
 import { WindowName } from '#source/client/app/open-windows';
 import { viewInAddress } from '#source/client/app/page-address';
 import { doubts, levelMoves, levelNote } from '#source/client/app/panel-parts';
@@ -30,14 +31,6 @@ const notifications: LazyPart = {
     return startNotifications;
   },
   windowName: WindowName.NOTIFICATIONS,
-};
-const todayDates: LazyPart = {
-  actions: [],
-  load: async (): Promise<StartPart> => {
-    const { startTodayDates } = await import('#source/client/notifications/today-dates');
-    return startTodayDates;
-  },
-  windowName: null,
 };
 const traitFields: LazyPart = {
   actions: ['drawTraitFields', 'syncTraitFields'],
@@ -371,6 +364,7 @@ const windowParts = [
   },
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
+  menu,
   notifications,
   doubts,
   levelMoves,

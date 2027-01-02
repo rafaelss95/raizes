@@ -2,6 +2,8 @@ import { expect, test } from 'vitest';
 import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
 import { StorageKey } from '#source/client/app/browser-storage';
 import { viewState } from '#source/client/app/view-state';
+import { chooseMenuItem } from '#source/client/controls/menu-items';
+import { menuState } from '#source/client/controls/menu-state';
 import { dayKey } from '#source/client/family-dates/dates-window';
 import { DateGroup } from '#source/client/family-dates/family-dates';
 import { LifeFact } from '#source/client/family/family-types';
@@ -35,7 +37,7 @@ const wait = { days: 2, months: 1 };
 
 function openDates(look: WholePageLook = {}): void {
   openWholePage(look);
-  controlLike({ data: { opens: 'dates' }, inside: 'menu' }).fire('click');
+  chooseMenuItem('dates');
 }
 
 function pressedFilters(): ReadonlyArray<string | undefined> {
@@ -79,12 +81,12 @@ test('counts how long until a birthday this year', () => {
 
 test('announces a birthday of today once a day', () => {
   openWholePage({ family: familyWithBirthdayToday });
-  expect(controlOf('menu-today').textContent).toBe(todayCountText(1));
-  expect(controlOf('menu-button').classList.contains('news')).toBe(true);
+  expect(menuState.current().todayText).toBe(todayCountText(1));
+  expect(menuState.current().hasNews).toBe(true);
   openWholePage({ family: familyWithBirthdayToday, stored: { [StorageKey.MENU]: TODAY } });
-  expect(controlOf('menu-button').classList.contains('news')).toBe(false);
+  expect(menuState.current().hasNews).toBe(false);
   openWholePage();
-  expect(controlOf('menu-today').textContent).toBe('');
+  expect(menuState.current().todayText).toBe('');
 });
 
 test('writes the key of a day', () => expect(dayKey(new Date(`${TODAY}T23:59`))).toBe(TODAY));

@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
 import type { WholePage } from '#tests/client/app/fakes/whole-page';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
-import { pageAction } from '#source/client/app/page-actions';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { tourTexts } from '#source/client/texts/tour-texts';
 import { TOUR_PATH } from '#source/infrastructure/wire-format';
@@ -77,6 +77,7 @@ test('goes back one step when the back button closes the person', () => {
 test('ends for a guest with the person open', () => {
   openTourPage({ family: { ...sceneFamily, isGuest: true } });
   controlOf('search-button').bounds = button;
+  registerPageActions({ showMenu: vi.fn<() => void>() });
   controlOf('menu-button').click();
   expect(shownTitle()).toBe(tourTexts.sheet.title);
   expect(controlOf('tour-skip').hidden).toBe(true);

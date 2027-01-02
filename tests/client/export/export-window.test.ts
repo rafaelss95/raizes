@@ -1,5 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { pageAction } from '#source/client/app/page-actions';
+import { chooseMenuItem } from '#source/client/controls/menu-items';
 import { ExportScreen } from '#source/client/export/export-screens';
 import { exportOptionTexts, exportWindowTexts } from '#source/client/texts/export-window-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
@@ -28,7 +29,7 @@ function textOf([callValues]: ReadonlyArray<ReadonlyArray<unknown>>): Promise<st
 
 test('offers the ways to take the tree from the menu', () => {
   openWholePage();
-  press({ data: { opens: 'export' } });
+  chooseMenuItem('export');
   expect(controlOf('export-modal').hidden).toBe(false);
   expect(shownScreens()).toStrictEqual(['export-home']);
   expect(controlOf('export-back').hidden).toBe(true);

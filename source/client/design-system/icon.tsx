@@ -6,6 +6,7 @@ const USUAL_WEIGHT = 2;
 const PENCIL_WEIGHT = 1.8;
 const CLIP_SIZE_IN_PIXELS = 15;
 const BACK_SIZE_IN_PIXELS = 20;
+const LOCK_SIZE_IN_PIXELS = 13;
 const PEOPLE_SIZE_IN_PIXELS = 22;
 const SEARCH_SIZE_IN_PIXELS = 19;
 const THEME_SIZE_IN_PIXELS = 24;
@@ -47,6 +48,16 @@ export function DeviceIcon(props: IconProps): ReactNode {
 
 export function ForwardIcon(props: IconProps): ReactNode {
   return <IconPath path={iconPaths.forward} size={props.size} weight={props.weight} />;
+}
+
+export function LockIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={iconPaths.lock}
+      size={props.size ?? LOCK_SIZE_IN_PIXELS}
+      weight={props.weight}
+    />
+  );
 }
 
 export function MoonIcon(props: IconProps): ReactNode {

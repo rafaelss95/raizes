@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { chooseMenuItem } from '#source/client/controls/menu-items';
 import { ExportScreen } from '#source/client/export/export-screens';
 import {
   ancestorCountText,
@@ -10,24 +11,17 @@ import {
   shareFileName,
 } from '#source/client/texts/share-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import {
-  controlLike,
-  controlOf,
-  press,
-  pressPageKey,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlOf, press, pressPageKey } from '#tests/client/controls/fakes/controls-page';
 import { holderLike } from '#tests/client/scenes/fakes/element-look';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
 const ANCESTOR_COUNT = 4;
-const exportItem = { data: { opens: 'export' }, inside: 'menu' };
 const WHOLE_SENTENCE = `${String(ancestorCountText(ANCESTOR_COUNT))} ${ancestorsSentence(ANCESTOR_COUNT, shareCopy.me)}`;
 
 async function openShare(look: WholePageLook = {}): Promise<void> {
   openWholePage(look);
-  controlLike(exportItem).focus();
-  press(exportItem);
+  chooseMenuItem('export');
   press({ data: { screen: 'image' } });
   await vi.advanceTimersByTimeAsync(1);
 }

@@ -227,8 +227,6 @@ test.each([
   { data: { element: 'notifications-button' } },
   { data: { element: 'suggestion-button' } },
   { data: { element: 'email-news' } },
-  { data: { opens: 'book' } },
-  { data: { opens: 'suggestions' } },
 ])('hides %s from a guest', (look) => {
   openGuestPage();
   const control = controlLike(look);

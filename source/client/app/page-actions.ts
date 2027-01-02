@@ -94,6 +94,7 @@ export type PageActions = {
   showHint: () => void;
   showInTree3D: (id: string) => void;
   showLevelMoves: (personId: string) => void;
+  showMenu: () => void;
   showNews: () => void;
   showNotice: (text: string, undo?: NoticeUndo, undoLabel?: string) => void;
   showOpening: (onClose: () => void) => void;
