@@ -14,6 +14,7 @@ import { loadingTexts } from '#source/client/texts/loading-texts';
 import { doneText } from '#source/client/texts/suggestions-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { changeTitle } from '#source/client/texts/tree-news-texts';
+import { changeStatus } from '#source/client/tree-changes/change-status';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { subjectOf } from '#source/client/tree-changes/changed-family';
 import { loadTreeHistory, sendTreeChange } from '#source/client/tree-changes/changes-client';
@@ -33,7 +34,7 @@ import {
   isGodparentField,
   showGodparentFields,
 } from '#source/client/tree-changes/godparent-fields';
-import { changeStatus, historyHtml } from '#source/client/tree-changes/history-list';
+import { historyHtml } from '#source/client/tree-changes/history-list';
 import { personFormHtml, readPersonForm } from '#source/client/tree-changes/person-form';
 import {
   readRelativeForm,

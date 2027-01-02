@@ -5,6 +5,7 @@ const usualLooks = {
   clip: { size: 15, width: 1.8 },
   close: { size: 18, width: 2 },
   forward: { size: 18, width: 2 },
+  lock: { size: 13, width: 2 },
   pencil: { size: 18, width: 1.8 },
 } satisfies Record<IconName, IconLook>;
 

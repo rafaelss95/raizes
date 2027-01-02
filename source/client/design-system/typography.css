@@ -2,6 +2,10 @@
   line-height: var(--line-height-1-45);
 }
 
+.text[data-leading='snug'] {
+  line-height: var(--line-height-1-3);
+}
+
 .text[data-leading='tight'] {
   line-height: var(--line-height-1-25);
 }
@@ -12,6 +16,10 @@
 
 .text[data-size='14'] {
   font-size: var(--font-size-14);
+}
+
+.text[data-size='15'] {
+  font-size: var(--font-size-15);
 }
 
 .text[data-size='16'] {
@@ -28,4 +36,8 @@
 
 .text[data-weight='bold'] {
   font-weight: 700;
+}
+
+.text[data-weight='semibold'] {
+  font-weight: 600;
 }
