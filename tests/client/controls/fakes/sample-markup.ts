@@ -2,18 +2,7 @@ export const SAMPLE_MARKUP = `
 <header data-element="page-header">
   <button data-element="search-trigger"><kbd data-element="search-shortcut"></kbd></button>
   <button data-element="search-button"></button>
-  <div data-element="bell">
-    <button data-element="notifications-button"><span data-element="notifications-badge" hidden></span></button>
-    <div data-element="notifications-panel" hidden>
-      <button data-element="notifications-read-all" hidden></button>
-      <button data-element="notifications-close" data-dismiss data-part="close"></button>
-      <div data-element="notifications-body" class="window-body"></div>
-      <div data-element="email-news" hidden>
-        <input data-element="email-news-choice" type="checkbox">
-        <button data-element="email-news-test" hidden></button>
-      </div>
-    </div>
-  </div>
+  <div data-element="bell"><div><button data-element="notifications-button"></button></div></div>
   <button data-element="filters-button"><span data-element="filters-badge" hidden></span></button>
   <button data-element="menu-button" class="news"></button>
   <nav data-element="menu"><div data-element="menu-list"><div data-element="menu-settings"></div></div>
