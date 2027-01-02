@@ -1,3 +1,4 @@
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { openedWindow, WindowName } from '#source/client/app/open-windows';
 import { ignoreFailure } from '#source/client/controls/elements';
@@ -29,7 +30,8 @@ beforeEach(() => {
   watchFailures();
 });
 
-afterEach(() => {
+afterEach(async () => {
+  await nextTurn();
   vi.unstubAllGlobals();
 });
 

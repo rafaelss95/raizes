@@ -20,12 +20,13 @@ export function linkTags({
     }),
     ({ childId }) => childId,
   );
+  const budsByOwner = groupedBy(buds, ({ ownerId }) => ownerId);
   return placedPeople.flatMap(({ id, x, y }) => {
     const level = weakestLevel((limbLevels.get(id) ?? []).map((limb) => limb.level));
     if (level == null) {
       return [];
     }
-    const budAbove = buds.find((bud) => bud.ownerId === id && bud.y < y);
+    const budAbove = budsByOwner.get(id)?.find((bud) => bud.y < y);
     const top = budAbove == null ? y - PIXELS_ABOVE_CARD : budAbove.y - PIXELS_ABOVE_BUD;
     return [scenePart(tagKey(id), [{ x, y: top }], { id, level, x, y: top })];
   });
