@@ -224,11 +224,7 @@ export const SAMPLE_MARKUP = `
   <div data-element="questions-body" class="window-body"></div>
   <div data-element="questions-foot"></div>
 </div>
-<aside data-element="recollection-card" hidden></aside>
-<div data-element="recollection-modal" class="suggestion-modal" hidden>
-  <button data-element="recollection-close" data-dismiss></button>
-  <div data-element="recollection-body" class="window-body"></div>
-</div>
+<div data-element="recollection-card"></div>
 <div data-element="book-modal" class="suggestion-modal" hidden>
   <button data-element="book-close" data-dismiss data-part="close"></button>
   <div data-element="book-choices"></div>

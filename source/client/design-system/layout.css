@@ -21,6 +21,10 @@
   gap: var(--space-8);
 }
 
+.stack[data-gap='roomy'] {
+  gap: var(--space-12);
+}
+
 .stack[data-gap='small'] {
   gap: var(--space-4);
 }

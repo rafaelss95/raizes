@@ -9,6 +9,7 @@ const consoleMessages: string[] = [];
 beforeAll(() => {
   configure({ testIdAttribute: 'data-part' });
   MotionGlobalConfig.skipAnimations = true;
+  Object.assign(Element.prototype, { scrollIntoView: vi.fn<() => void>() });
 });
 
 beforeEach(() => {

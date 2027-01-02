@@ -4,6 +4,7 @@ import '#source/client/design-system/layout.css';
 export enum Space {
   LARGE = 'large',
   MEDIUM = 'medium',
+  ROOMY = 'roomy',
   SMALL = 'small',
 }
 

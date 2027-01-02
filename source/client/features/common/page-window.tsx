@@ -14,6 +14,7 @@ export function PageWindow(props: PageWindowProps): ReactNode {
       mark={props.mark}
       title={props.title}
       top={props.top}
+      view={props.view}
     >
       {props.children}
     </Window>

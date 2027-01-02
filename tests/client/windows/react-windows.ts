@@ -2,6 +2,7 @@ import type { Family } from '#source/client/family/family-types';
 import { WindowName } from '#source/client/app/open-windows';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
+import { startRecollections } from '#source/client/recollections/recollection-window';
 import { startHistory } from '#source/client/tree-changes/history-window';
 import { startUnlink } from '#source/client/tree-changes/unlink-window';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -16,6 +17,7 @@ export const reactWindows = [
     value: godparentKey({ baptismId: 'aunt', name: GODPARENT_NAME }),
   },
   { family: sampleFamily, name: WindowName.HISTORY, start: startHistory, value: '' },
+  { family: sampleFamily, name: WindowName.RECOLLECTION, start: startRecollections, value: '' },
   { family: sampleFamily, name: WindowName.UNLINK, start: startUnlink, value: 'grandfather' },
 ] as const satisfies ReadonlyArray<ReactWindow>;
 

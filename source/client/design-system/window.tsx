@@ -80,7 +80,7 @@ function WindowPopup({ frame, window }: FramedWindowProps): ReactNode {
       >
         <WindowHead frame={frame} window={window} />
         {window.top == null ? null : <div className="sheet-tabs">{window.top}</div>}
-        <WindowBody value={frame.value}>{window.children}</WindowBody>
+        <WindowBody value={[frame.value, window.view].join(' ')}>{window.children}</WindowBody>
         {window.foot == null ? null : <div className="sheet-foot">{window.foot}</div>}
       </Moving>
     </Dialog.Popup>
@@ -134,4 +134,5 @@ export type WindowProps = {
   mark?: ReactNode;
   title: string;
   top?: ReactNode;
+  view?: string | undefined;
 };

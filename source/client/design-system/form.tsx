@@ -1,4 +1,5 @@
 import type { ReactNode, RefCallback } from 'react';
+import { FormSize } from '#source/client/design-system/form-size';
 import '#source/client/design-system/form.css';
 
 export enum StatusTone {
@@ -7,14 +8,15 @@ export enum StatusTone {
 }
 
 const statusClasses = {
-  [StatusTone.ERROR]: 'hint error',
-  [StatusTone.QUIET]: 'hint',
-} satisfies Record<StatusTone, string>;
+  [FormSize.LARGE]: { [StatusTone.ERROR]: 'form-status', [StatusTone.QUIET]: 'form-status' },
+  [FormSize.USUAL]: { [StatusTone.ERROR]: 'hint error', [StatusTone.QUIET]: 'hint' },
+} satisfies Record<FormSize, Record<StatusTone, string>>;
 
 export function Form(props: FormProps): ReactNode {
   return (
     <form
       className="form-fields"
+      data-size={props.size ?? FormSize.USUAL}
       id={props.id}
       onSubmit={(event) => {
         event.preventDefault();
@@ -29,7 +31,11 @@ export function Form(props: FormProps): ReactNode {
 
 export function FormStatus(props: FormStatusProps): ReactNode {
   return (
-    <p aria-live="polite" className={statusClasses[props.tone]} data-part="status">
+    <p
+      aria-live="polite"
+      className={statusClasses[props.size ?? FormSize.USUAL][props.tone]}
+      data-part="status"
+    >
       {props.text}
     </p>
   );
@@ -45,11 +51,12 @@ export function Hint(props: HintProps): ReactNode {
 
 type FormProps = {
   children: ReactNode;
-  id: string;
+  id?: string | undefined;
   onSubmit: (form: HTMLFormElement) => void;
-  reference: RefCallback<HTMLFormElement>;
+  reference?: RefCallback<HTMLFormElement> | undefined;
+  size?: FormSize | undefined;
 };
 
-type FormStatusProps = { text: string; tone: StatusTone };
+type FormStatusProps = { size?: FormSize | undefined; text: string; tone: StatusTone };
 
 type HintProps = { children: ReactNode; id?: string | undefined };

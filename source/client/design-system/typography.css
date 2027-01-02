@@ -1,3 +1,12 @@
+.text[data-face='story'] {
+  font-family: var(--font-serif);
+  text-wrap: balance;
+}
+
+.text[data-leading='even'] {
+  line-height: var(--line-height-1-4);
+}
+
 .text[data-leading='reading'] {
   line-height: var(--line-height-1-45);
 }
@@ -26,8 +35,16 @@
   font-size: var(--font-size-16);
 }
 
+.text[data-size='19'] {
+  font-size: var(--font-size-19);
+}
+
 .text[data-size='20'] {
   font-size: var(--font-size-20);
+}
+
+.text[data-size='23'] {
+  font-size: var(--font-size-23);
 }
 
 .text[data-tone='soft'] {

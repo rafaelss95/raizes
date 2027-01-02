@@ -7,7 +7,13 @@ export enum TextSize {
   SIZE_14 = '14',
   SIZE_15 = '15',
   SIZE_16 = '16',
+  SIZE_19 = '19',
   SIZE_20 = '20',
+  SIZE_23 = '23',
+}
+
+export enum TextFace {
+  STORY = 'story',
 }
 
 export enum TextTone {
@@ -20,6 +26,7 @@ export enum TextWeight {
 }
 
 export enum Leading {
+  EVEN = 'even',
   READING = 'reading',
   SNUG = 'snug',
   TIGHT = 'tight',
@@ -46,6 +53,7 @@ function TextElement({ element, look }: TextElementProps): ReactNode {
     element,
     {
       className: 'text',
+      'data-face': look.face,
       'data-leading': look.leading,
       'data-part': look.part,
       'data-size': look.size,
@@ -64,6 +72,7 @@ type TextElementProps = { element: string; look: TextProps };
 
 type TextProps = {
   children: ReactNode;
+  face?: TextFace | undefined;
   leading?: Leading | undefined;
   part?: string | undefined;
   size?: TextSize | undefined;

@@ -14,6 +14,7 @@ export enum ButtonKind {
 }
 
 export enum ButtonSize {
+  LARGE = 'large',
   TALL = 'tall',
   USUAL = 'usual',
 }

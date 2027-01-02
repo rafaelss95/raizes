@@ -34,7 +34,7 @@ beforeEach(() => {
 
 test('covers every window that React draws', () => {
   const files = readdirSync(CLIENT_FOLDER, { encoding: 'utf8', recursive: true }).filter((file) =>
-    file.endsWith('.ts'),
+    /\.tsx?$/u.test(file),
   );
   const registrationCount = files.flatMap((file) =>
     readFileSync(join(CLIENT_FOLDER, file), 'utf8').split(REGISTRATION).slice(1),
@@ -101,7 +101,9 @@ test('lifts every window above the keyboard of a phone and puts it back', async 
   showScreenPage({ isSmallScreen: true });
   const visibleArea = Object.assign(new EventTarget(), { height: 320.4, offsetTop: 10 });
   vi.stubGlobal('visualViewport', visibleArea);
+  const listening = vi.spyOn(document, 'addEventListener').mockReturnValue();
   startVirtualKeyboard();
+  listening.mockRestore();
   for (const shown of reactWindows) {
     const element = await open(shown);
     Object.assign(visibleArea, { height: 320.4, offsetTop: 10 });
