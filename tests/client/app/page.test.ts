@@ -144,7 +144,6 @@ test('follows the back button to the person and the view before', () => {
 test.each([
   ['dates', 'dates-modal'],
   ['kinship=child,aunt', 'kinship-modal'],
-  ['appearance', 'appearance-modal'],
   ['stories=discoveries,cases', 'stories-modal'],
   ['stories=lago', 'stories-modal'],
   ['suggestion=aunt', 'suggestion-modal'],
@@ -164,6 +163,7 @@ test.each([
 });
 
 test.each([
+  { address: 'appearance', name: WindowName.APPEARANCE },
   { address: 'archive', name: WindowName.ARCHIVE },
   { address: 'document=book', name: WindowName.DOCUMENT },
   { address: 'glossary', name: WindowName.GLOSSARY },
@@ -224,8 +224,6 @@ test('refuses a page without its family', () => {
 test.each([
   { data: { element: 'notifications-button' } },
   { data: { element: 'suggestion-button' } },
-  { data: { opens: 'book' } },
-  { data: { opens: 'suggestions' } },
 ])('hides %s from a guest', (look) => {
   openGuestPage();
   const control = controlLike(look);

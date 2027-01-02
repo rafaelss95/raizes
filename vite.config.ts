@@ -9,6 +9,7 @@ import type { Family } from '#source/client/family/family-types';
 import { calendarFamilyFile } from '#source/client/calendar/calendar-family-file';
 import { accessRulesFile } from '#source/client/family/access-rules-file';
 import { lockedDocument } from '#source/client/family/locked-document';
+import { readingTextsFile, withoutReadingTexts } from '#source/client/family/reading-texts';
 import { memberFamily } from '#source/client/family/reserved-documents';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { treeNewsFile } from '#source/client/guest/tree-news-file';
@@ -27,6 +28,7 @@ import {
   CALENDAR_FAMILY_FILE,
   documentTextsFile,
   INQUIRIES_FILE,
+  READING_TEXTS_FILE,
   SEARCHES_FILE,
   SITE_VERSION_FILE,
   TREE_NEWS_FILE,
@@ -112,8 +114,16 @@ function accessRulesPlugin(): Plugin {
         source: calendarFamilyFile(family),
         type: 'asset',
       });
+      this.emitFile({
+        fileName: READING_TEXTS_FILE,
+        source: readingTextsFile(family.documents),
+        type: 'asset',
+      });
       for (const document of family.documents) {
-        const texts = { locked: pageJson(lockedDocument(document)), open: pageJson(document) };
+        const texts = {
+          locked: pageJson(lockedDocument(document)),
+          open: pageJson(withoutReadingTexts(document)),
+        };
         this.emitFile({
           fileName: documentTextsFile(document.id),
           source: JSON.stringify(texts),

@@ -124,6 +124,14 @@ export async function lockedIdsFor(
   );
 }
 
+export async function readableIdsFor(
+  environment: Environment,
+  email: string,
+): Promise<ReadonlyArray<string>> {
+  const documents = await documentsFor(environment, email);
+  return documents.flatMap((document) => (isLockedDocument(document) ? [] : [document.id]));
+}
+
 export async function lockedTexts(
   environment: Environment,
   email: string,

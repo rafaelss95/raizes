@@ -5,25 +5,7 @@ export const SAMPLE_MARKUP = `
   <button data-element="search-button"></button>
   <div data-element="bell"><div><button data-element="notifications-button"></button></div></div>
   <button data-element="filters-button"><span data-element="filters-badge" hidden></span></button>
-  <button data-element="menu-button" class="news"></button>
-  <nav data-element="menu"><div data-element="menu-list"><div data-element="menu-settings"></div></div>
-    <button class="menu-item" data-opens="paths"></button>
-    <button class="menu-item" data-opens="appearance"></button>
-    <button class="menu-item" data-opens="dates"></button>
-    <button class="menu-item" data-opens="glossary"></button>
-    <button class="menu-item" data-opens="stories"></button>
-    <button class="menu-item" data-opens="book"></button>
-    <button class="menu-item" data-opens="export"></button>
-    <button class="menu-item" data-opens="presentation"></button>
-    <button class="menu-item" data-opens="origins"></button>
-    <button class="menu-item" data-opens="progress"></button>
-    <button class="menu-item" data-opens="questions"></button>
-    <button class="menu-item" data-opens="recollection"></button>
-    <button class="menu-item" data-opens="start"></button>
-    <button class="menu-item" data-element="sent-suggestions" data-opens="suggestions"><span></span></button>
-    <button class="menu-item" data-opens="archive"></button>
-    <button class="menu-item"></button>
-  </nav>
+  <nav data-element="menu"><button data-element="menu-button"></button></nav>
 </header>
 <div class="stage" data-element="stage">
   <div data-element="views"><button data-element="tab-tree"></button></div>
@@ -125,18 +107,8 @@ export const SAMPLE_MARKUP = `
 <div data-element="confirm-modal" class="suggestion-modal" hidden>
   <button data-element="confirm-keep"></button><button data-element="confirm-discard"></button>
 </div>
-<div data-element="appearance-modal" class="suggestion-modal" hidden>
-  <button data-element="appearance-close" data-dismiss></button>
-  <div class="window-body">
-    <button data-element="theme-device"></button>
-    <button data-element="theme-light"></button>
-    <button data-element="theme-dark"></button>
-    <button data-element="text-size-normal"></button>
-    <button data-element="text-size-large"></button>
-    <button data-element="text-size-largest"></button>
-  </div>
-</div>
 <div data-element="start-modal" hidden>
+  <button data-element="start-close" data-dismiss></button>
   <p data-element="start-text"></p><div data-element="start-viewer"><p data-element="start-viewer-text"></p><button data-element="start-correction"></button></div><input data-element="start-search"/><div data-element="start-list"></div>
   <button data-element="start-dismiss" data-dismiss data-part="close"></button>
 </div>
@@ -168,6 +140,7 @@ export const SAMPLE_MARKUP = `
 </div>
 <div data-element="photo-modal" class="suggestion-modal" hidden></div>
 <div data-element="windows"></div>
+<div data-element="profile-preview"></div>
 <div data-element="recollection-card"></div>
 <div data-element="book-modal" class="suggestion-modal" hidden>
   <button data-element="book-close" data-dismiss data-part="close"></button>

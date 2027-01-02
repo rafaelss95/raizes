@@ -10,6 +10,8 @@ const BACK_SIZE_IN_PIXELS = 20;
 const LOCK_SIZE_IN_PIXELS = 13;
 const PEOPLE_SIZE_IN_PIXELS = 22;
 const SEARCH_SIZE_IN_PIXELS = 19;
+const THEME_SIZE_IN_PIXELS = 24;
+const THEME_WEIGHT = 1.7;
 
 export function BackIcon(props: IconProps): ReactNode {
   return (
@@ -61,6 +63,16 @@ export function CopyIcon(props: IconProps): ReactNode {
   );
 }
 
+export function DeviceIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={iconPaths.device}
+      size={props.size ?? THEME_SIZE_IN_PIXELS}
+      weight={props.weight ?? THEME_WEIGHT}
+    />
+  );
+}
+
 export function DocumentIcon(props: IconProps): ReactNode {
   return <IconPath path={screenIconPaths.document} size={props.size} weight={props.weight} />;
 }
@@ -89,6 +101,20 @@ export function LockIcon(props: IconProps): ReactNode {
       weight={props.weight}
     />
   );
+}
+
+export function MoonIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={iconPaths.moon}
+      size={props.size ?? THEME_SIZE_IN_PIXELS}
+      weight={props.weight ?? THEME_WEIGHT}
+    />
+  );
+}
+
+export function PadlockIcon(props: IconProps): ReactNode {
+  return <IconPath path={screenIconPaths.padlock} size={props.size} weight={props.weight} />;
 }
 
 export function PeopleIcon(props: IconProps): ReactNode {
@@ -128,6 +154,16 @@ export function SearchIcon(props: IconProps): ReactNode {
       path={iconPaths.search}
       size={props.size ?? SEARCH_SIZE_IN_PIXELS}
       weight={props.weight ?? PENCIL_WEIGHT}
+    />
+  );
+}
+
+export function SunIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={iconPaths.sun}
+      size={props.size ?? THEME_SIZE_IN_PIXELS}
+      weight={props.weight ?? THEME_WEIGHT}
     />
   );
 }

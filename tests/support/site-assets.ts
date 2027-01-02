@@ -8,6 +8,10 @@ const OPEN_RECORD = '{"id":"record","passages":[],"title":"Secret"}';
 export const LOCKED_LETTER = '{"access":"locked","id":"letter"}';
 export const OPEN_LETTER = '{"id":"letter","passages":[],"title":"Old letter"}';
 const HOME_PAGE = `<html>${LOCKED_RECORD}${OPEN_LETTER}</html>`;
+const READING_TEXTS = [
+  '{"id":"letter","modernText":"What the letter says","passages":[]}',
+  '{"id":"record","modernText":"What the record says","passages":[]}',
+].join('\n');
 const update = { createdAt: '2026-03-04T12:00:00Z', title: 'News' };
 const rules = {
   branchesByPerson: {
@@ -50,6 +54,7 @@ export function siteAssets(
   const files = new Map([
     ['/', HOME_PAGE],
     ['/access-rules.json', JSON.stringify(rules)],
+    ['/document-texts/all.jsonl', READING_TEXTS],
     ['/document-texts/letter.json', JSON.stringify({ locked: LOCKED_LETTER, open: OPEN_LETTER })],
     ['/document-texts/record.json', JSON.stringify({ locked: LOCKED_RECORD, open: OPEN_RECORD })],
     ['/documents/doc-02.webp', 'letter picture'],

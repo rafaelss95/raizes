@@ -1,7 +1,7 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { Recollection } from '#source/client/recollections/recollections';
 import type { GivenReply, Replies } from '#source/client/recollections/replies-client';
-import { dayKey } from '#source/client/controls/menu';
+import { dayKey } from '#source/client/controls/day-key';
 import { recollectionsFor } from '#source/client/recollections/recollections';
 import { RecollectionReply } from '#source/infrastructure/wire-format';
 

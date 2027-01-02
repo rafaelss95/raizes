@@ -12,6 +12,7 @@ const nativeTagGroups = [
       'card-grid.tsx',
       'chip-button.tsx',
       'choice-pills.tsx',
+      'drop-menu.tsx',
       'filter-group.tsx',
       'loading.tsx',
       'media-card.tsx',

@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import type { Family, Person } from '#source/client/family/family-types';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
@@ -11,6 +11,7 @@ import {
 import { marriageListTexts, withoutChildrenText } from '#source/client/texts/marriage-list-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { companionOf, spouseOf } from '#tests/support/relationships';
+import { sampleRecord } from '#tests/support/sample-document';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const FIRST_PLACE = 'Vila do Lago, SP, Brasil';
@@ -183,6 +184,23 @@ test('finds the record of a couple', () => {
     ['wedding'],
     [],
   ]);
+});
+
+test('looks at the documents of the family once, however many couples ask', () => {
+  const read = vi.fn<() => void>();
+  const wedding = {
+    ...sampleRecord({ kind: panelCopy.marriage }),
+    get ownerIds(): ReadonlyArray<string> {
+      read();
+      return [];
+    },
+  };
+  setFamily(familyWith({ grandfather: withUnlisted }, { documents: [wedding] }));
+  expect(marriagesOf(personOf('grandfather'))).not.toStrictEqual([]);
+  expect(read.mock.calls).not.toStrictEqual([]);
+  read.mockClear();
+  expect(marriagesOf(personOf('grandfather'))).not.toStrictEqual([]);
+  expect(read).not.toHaveBeenCalled();
 });
 
 test('keeps the children of no listed marriage', () => {

@@ -12,7 +12,7 @@ import '#source/client/design-system/drop-panel.css';
 
 const ESCAPE_REASON = 'escape-key';
 const drop = { duration: 0.24, ease: smoothEasing } as const;
-const shown = { opacity: 1, transform: 'none' };
+const shown = { opacity: 1, transform: 'translateY(0rem) scale(1)' };
 const start = { opacity: 0, transform: 'translateY(-0.5rem) scale(0.98)' };
 
 export function DropPanel(props: DropPanelProps): ReactNode {

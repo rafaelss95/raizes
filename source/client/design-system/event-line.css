@@ -39,6 +39,7 @@
   border: 0;
   color: var(--accent);
   cursor: pointer;
+  font: inherit;
   padding: 0;
   text-align: start;
   text-decoration: underline;

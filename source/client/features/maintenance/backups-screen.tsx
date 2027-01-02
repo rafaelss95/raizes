@@ -15,7 +15,7 @@ import {
 import { ignoreFailure } from '#source/client/controls/elements';
 import { Button, ButtonLook, ButtonSize } from '#source/client/design-system/button';
 import { EmptyPicture, EmptyState } from '#source/client/design-system/empty-state';
-import { EndRow, Space, Stack } from '#source/client/design-system/layout';
+import { Band, EndRow } from '#source/client/design-system/layout';
 import { List, ListLook } from '#source/client/design-system/list';
 import { WaitingArea } from '#source/client/design-system/loading';
 import {
@@ -83,20 +83,22 @@ function BackupsBody(): ReactNode {
 function Copies({ copies }: CopiesProps): ReactNode {
   const { askedName, work } = useStore(backupsStore);
   return (
-    <Stack gap={Space.BROAD}>
+    <>
       <Paragraph leading={Leading.ROOMY} size={TextSize.SIZE_13} tone={TextTone.SOFT}>
         {backupsNoteText(KEPT_MONTH_COUNT)}
       </Paragraph>
-      <Button
-        isDisabled={work != null}
-        look={ButtonLook.PRIMARY}
-        onPress={() => {
-          copyNow().catch(ignoreFailure);
-        }}
-        size={ButtonSize.TALL}
-      >
-        {copyButtonText(work)}
-      </Button>
+      <Band>
+        <Button
+          isDisabled={work != null}
+          look={ButtonLook.PRIMARY}
+          onPress={() => {
+            copyNow().catch(ignoreFailure);
+          }}
+          size={ButtonSize.TALL}
+        >
+          {copyButtonText(work)}
+        </Button>
+      </Band>
       {copies.length === 0 ? (
         <EmptyState
           hint={backupsTexts.emptyHint}
@@ -122,7 +124,7 @@ function Copies({ copies }: CopiesProps): ReactNode {
           ))}
         </List.Root>
       )}
-    </Stack>
+    </>
   );
 }
 
