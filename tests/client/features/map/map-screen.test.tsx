@@ -76,10 +76,17 @@ test('opens a place, one of its people, and goes back', async () => {
   expect(title()).toBe('Gil Lago Filho');
   await pressInSheet(pageCopy.mapBack);
   expect(title()).toBe('Porto');
-  await pressInSheet(pageCopy.mapBack);
-  expect(title()).toBe('Porto');
   await pressInSheet(pageCopy.close);
   await sheetGone();
+});
+
+test('offers the way back only when there is a sheet to go back to', async () => {
+  await openMap({ sheet: { id: 'harbor', kind: MapSheetKind.PLACE } });
+  expect(sheet().queryByRole('button', { name: pageCopy.mapBack })).toBeNull();
+  await pressInSheet(/^Gil Lago Filho/u);
+  expect(sheet().getByRole('button', { name: pageCopy.mapBack })).toBeVisible();
+  await pressInSheet(pageCopy.mapBack);
+  expect(sheet().queryByRole('button', { name: pageCopy.mapBack })).toBeNull();
 });
 
 test('stays on the route when the filters leave the person out of a stop', async () => {

@@ -42,7 +42,9 @@ export function MapSheet(props: MapSheetProps): ReactNode {
       transition={isStill ? still : sliding}
     >
       <div className="map-sheet-head">
-        <SheetButton action={props.back} icon={<BackIcon size={18} />} />
+        {props.back == null ? null : (
+          <SheetButton action={props.back} icon={<BackIcon size={18} />} />
+        )}
         <div className="map-sheet-names">
           <h2 className="map-sheet-title" id={titleId} ref={heading} tabIndex={-1}>
             {title}
@@ -80,7 +82,7 @@ function SheetButton({ action, icon }: SheetButtonProps): ReactNode {
 type MapSheetPlaceProps = { children: ReactNode };
 
 type MapSheetProps = {
-  back: SheetAction;
+  back: SheetAction | null;
   children: ReactNode;
   close: SheetAction;
   detail: string;

@@ -22,12 +22,12 @@ import { mapCopy } from '#source/client/texts/map-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 export function MapSheetScreen({ places, sheet }: MapSheetScreenProps): ReactNode {
-  const { openCount } = useStore(sheetTrail);
+  const { earlier, openCount } = useStore(sheetTrail);
   const { content, detail, title } = contentOf(sheet, places);
   const isRoute = sheet.kind === MapSheetKind.ROUTE;
   return (
     <MapSheet
-      back={{ label: pageCopy.mapBack, onPress: showEarlierSheet }}
+      back={earlier.length === 0 ? null : { label: pageCopy.mapBack, onPress: showEarlierSheet }}
       close={{ label: pageCopy.close, onPress: closeSheet }}
       detail={detail}
       extra={
