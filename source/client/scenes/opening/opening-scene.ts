@@ -9,6 +9,7 @@ import type {
   StageSpace,
 } from '#source/client/scenes/opening/opening-types';
 import { personOf } from '#source/client/family/family-store';
+import { groupedBy } from '#source/client/family/grouped';
 import { initials } from '#source/client/family/names';
 import { descendantDepths } from '#source/client/family/relatives';
 import { bezierPoints } from '#source/client/motion/curves';
@@ -36,6 +37,7 @@ export function buildOpeningScene(id: string, stage: StageSpace): OpeningScene {
   const nodes = openingNodes(people, scenePoints(people, depth, stage), { arrival, depth });
   const openNodes = nodes.filter((node) => !isCrowded(node));
   const packedNodes = nodes.filter((node) => isCrowded(node));
+  const nodesByLevel = groupedBy(nodes, ({ level }) => level);
   const levels = [...Array.from({ length: depth + 1 }).keys()];
   return {
     arrival,
@@ -50,7 +52,7 @@ export function buildOpeningScene(id: string, stage: StageSpace): OpeningScene {
       .flatMap((node) => nodeLeaves(node))
       .toSorted((one, other) => one.moment - other.moment),
     pollenGrains: newPollen(),
-    rows: levels.toReversed().map((level) => nodes.filter((node) => node.level === level)),
+    rows: levels.toReversed().map((level) => nodesByLevel.get(level) ?? []),
   };
 }
 

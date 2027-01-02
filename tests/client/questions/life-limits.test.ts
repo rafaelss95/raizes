@@ -9,6 +9,7 @@ import { sampleDocument } from '#tests/support/scene-family';
 
 const WEDDING_BIRTH_YEAR = 1890;
 const BIRTH_YEAR = 1888;
+const OTHER_DEATH_YEAR = 1965;
 const WIDOWHOOD_YEAR = 1920;
 const untold = { aliveIn: null, birthYears: [], deadBy: null };
 
@@ -94,4 +95,12 @@ test('searches the death only between what the papers prove', () => {
   expect(questionFor('grandfather')?.routes).toContainEqual(
     expect.objectContaining({ kind: RecordKind.DEATH, period: { from: 1938, to: 1959 } }),
   );
+});
+
+test('reads the notes of a person once, however many questions ask for the limits', () => {
+  show({ notes: ['Já era falecido em 1962.'] });
+  const first = lifeLimits('grandfather');
+  expect(lifeLimits('grandfather')).toBe(first);
+  show({ notes: ['Já era falecido em 1965.'] });
+  expect(lifeLimits('grandfather').deadBy).toBe(OTHER_DEATH_YEAR);
 });
