@@ -51,12 +51,26 @@ export function CloseIcon(props: IconProps): ReactNode {
   return <IconPath path={iconPaths.close} size={props.size} weight={props.weight} />;
 }
 
+export function CopyIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={screenIconPaths.copy}
+      size={props.size}
+      weight={props.weight ?? PENCIL_WEIGHT}
+    />
+  );
+}
+
 export function DocumentIcon(props: IconProps): ReactNode {
   return <IconPath path={screenIconPaths.document} size={props.size} weight={props.weight} />;
 }
 
 export function EyeIcon(props: IconProps): ReactNode {
   return <IconPath path={screenIconPaths.eye} size={props.size} weight={props.weight} />;
+}
+
+export function DownIcon(props: IconProps): ReactNode {
+  return <IconPath path={iconPaths.down} size={props.size} weight={props.weight} />;
 }
 
 export function ForwardIcon(props: IconProps): ReactNode {
@@ -126,6 +140,10 @@ export function WritingIcon(props: IconProps): ReactNode {
   return <IconPath path={screenIconPaths.writing} size={props.size} weight={props.weight} />;
 }
 
+export function UpIcon(props: IconProps): ReactNode {
+  return <IconPath path={iconPaths.up} size={props.size} weight={props.weight} />;
+}
+
 function IconPath(props: IconPathProps): ReactNode {
   const size = props.size ?? USUAL_SIZE_IN_PIXELS;
   return (
@@ -145,14 +163,11 @@ function IconPath(props: IconPathProps): ReactNode {
     </svg>
   );
 }
-
 export type IconComponent = (props: IconProps) => ReactNode;
-
 type IconPathProps = {
   filledPath?: string;
   path: string;
   size: number | undefined;
   weight: number | undefined;
 };
-
 export type IconProps = { size?: number | undefined; weight?: number | undefined };

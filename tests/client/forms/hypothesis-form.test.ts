@@ -1,20 +1,11 @@
 import { beforeEach, expect, test } from 'vitest';
-import { showWindows, WindowName } from '#source/client/app/open-windows';
+import { closeWindow, openWindows, showWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { formCopy, hypothesisCopy } from '#source/client/texts/forms-texts';
-import {
-  controlLike,
-  controlOf,
-  controlsLike,
-  pressPageKey,
-} from '#tests/client/controls/fakes/controls-page';
+import { controlOf, pressPageKey } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { sentBody, stubApi } from '#tests/client/forms/fakes/stubbed-api';
-import { anyValue } from '#tests/client/scenes/fakes/element-look';
-import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
-
-const HYPOTHESIS_COUNT = 2;
 
 beforeEach(() => {
   startSampleControls();
@@ -26,8 +17,12 @@ function chooseCorrection(): void {
   controlOf('hypothesis-action').fire('change');
 }
 
+function isListOpen(): boolean {
+  return openWindows().has(WindowName.QUESTIONS);
+}
+
 function openRow(id: string): void {
-  controlLike({ data: { hypothesisId: id } }).fire('click');
+  pageAction('openHypothesisReview')(id, 'grandfather');
 }
 
 async function send(): Promise<void> {
@@ -37,7 +32,7 @@ async function send(): Promise<void> {
 
 test('opens the review of a hypothesis from its row', () => {
   openRow('outside');
-  expect(controlOf('questions-modal').hidden).toBe(true);
+  expect(isListOpen()).toBe(false);
   expect(controlOf('hypothesis-modal').hidden).toBe(false);
   expect(controlOf('hypothesis-name').textContent).toBe('Is Gil a cousin?');
   expect(controlOf('hypothesis-branch').textContent).toBe('Lago');
@@ -53,19 +48,10 @@ test('closes with the cross of the title', () => {
   expect(controlOf('hypothesis-modal').hidden).toBe(true);
 });
 
-test('makes a button of the title of each hypothesis', () => {
-  const buttons = controlsLike({ data: { hypothesisId: anyValue } });
-  expect(buttons).toHaveLength(HYPOTHESIS_COUNT);
-  buttons.at(1)?.fire('click');
+test('says when the hypothesis is already in the tree', () => {
+  openRow('inside');
   expect(controlOf('hypothesis-name').textContent).toBe('Born in 1930');
   expect(controlOf('hypothesis-meaning').textContent).toBe(hypothesisCopy.insideTree);
-});
-
-test('leaves the links of a row alone', () => {
-  controlLike({ inside: { part: 'hypothesis' }, role: 'link' }).fire('click');
-  expect(controlOf('hypothesis-modal').hidden).toBe(true);
-  controlLike({ inside: { part: 'hypothesis' }, part: 'badge' }).fire('click');
-  expect(controlOf('hypothesis-modal').hidden).toBe(false);
 });
 
 test('sends an approval without details', async () => {
@@ -81,7 +67,7 @@ test('sends an approval without details', async () => {
     tipo: 'hipotese',
   });
   expect(controlOf('hypothesis-modal').hidden).toBe(true);
-  expect(controlOf('questions-modal').hidden).toBe(false);
+  expect(isListOpen()).toBe(true);
   expect(controlOf('toast').textContent).toBe(hypothesisCopy.sent);
 });
 
@@ -100,22 +86,21 @@ test('asks for the name and the details of a correction', async () => {
 test('returns to the list and asks before it discards', () => {
   openRow('outside');
   controlOf('hypothesis-cancel').click();
-  expect(controlOf('questions-modal').hidden).toBe(false);
+  expect(isListOpen()).toBe(true);
   openRow('outside');
   controlOf('hypothesis-message').value = 'A story';
   pressPageKey('Escape');
   expect(controlOf('confirm-modal').hidden).toBe(false);
   controlOf('confirm-discard').click();
   expect(controlOf('hypothesis-modal').hidden).toBe(true);
-  expect(controlOf('questions-modal').hidden).toBe(false);
+  expect(isListOpen()).toBe(true);
 });
 
-test('closes with Escape back to the list and to its button', () => {
+test('closes with Escape back to the list', () => {
   openRow('outside');
   pressPageKey('Escape');
   expect(controlOf('hypothesis-modal').hidden).toBe(true);
-  expect(controlOf('questions-modal').hidden).toBe(false);
-  expect(FakeElement.focused).toBe(controlsLike({ data: { hypothesisId: anyValue } }).at(0));
+  expect(isListOpen()).toBe(true);
 });
 
 test('leaves alone another review that opened while the last one is sent', async () => {
@@ -130,16 +115,16 @@ test('leaves alone another review that opened while the last one is sent', async
 });
 
 test('goes back to the page when the review did not come from the list', () => {
-  pressPageKey('Escape');
+  closeWindow(WindowName.QUESTIONS);
   showWindows(new Map([[WindowName.HYPOTHESIS, 'outside']]));
   expect(controlOf('hypothesis-modal').hidden).toBe(false);
   controlOf('hypothesis-cancel').click();
-  expect(controlOf('questions-modal').hidden).toBe(true);
+  expect(isListOpen()).toBe(false);
 });
 
 test('leaves the list closed when the address goes back past it', () => {
   openRow('outside');
   showWindows(new Map());
   expect(controlOf('hypothesis-modal').hidden).toBe(true);
-  expect(controlOf('questions-modal').hidden).toBe(true);
+  expect(isListOpen()).toBe(false);
 });

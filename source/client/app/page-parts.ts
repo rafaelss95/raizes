@@ -8,9 +8,9 @@ import { map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-pa
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const contextMenu: LazyPart = {
-  actions: ['openContextMenu', 'openPersonMenu', 'viewAs'],
+  actions: ['closeContextMenu', 'openContextMenu', 'openPersonMenu', 'viewAs'],
   load: async (): Promise<StartPart> => {
-    const { startContextMenu } = await import('#source/client/context-menu/context-menu');
+    const { startContextMenu } = await import('#source/client/context-menu/start-context-menu');
     return startContextMenu;
   },
   windowName: null,

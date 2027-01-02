@@ -3,6 +3,7 @@ import type { Person } from '#source/client/family/family-types';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { Proof, RelationshipKind } from '#source/client/family/family-types';
 import { marriagesOf } from '#source/client/family/marriages';
+import { originsHtml } from '#source/client/panel/fact-markup';
 import { marriageFacts, marriageLines } from '#source/client/panel/marriage-lines';
 import { marriageListTexts } from '#source/client/texts/marriage-list-texts';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
@@ -42,9 +43,9 @@ test('writes who has no page as plain text, with the record to open', () => {
   expect(textsOf(first)).toBe(
     '|1º casamento, 1948|Zilda &amp; Lago|02/03/1948, |Porto/SP|Como terminou: she died in 1949.|Filhos: nenhum conhecido|The name is hard to read.|',
   );
-  const [fact] = marriageFacts(marriagesOf(personOf('grandfather')));
-  expect(fact?.label).toBe('1º casamento, 1948');
-  expect(fact?.originsHtml).toContain('data-document="book"');
+  const facts = marriageFacts(marriagesOf(personOf('grandfather')));
+  expect(facts.at(0)?.label).toBe('1º casamento, 1948');
+  expect(facts.map((fact) => originsHtml(fact)).join('')).toContain('data-document="book"');
   expect(first).not.toContain('data-go-to');
 });
 

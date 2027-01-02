@@ -1,0 +1,19 @@
+.letter-row > :last-child {
+  color: var(--text-soft);
+}
+
+.row-letters[data-line='dashed'] {
+  border-style: dashed;
+}
+
+.row-letters[data-side='first'] {
+  --color: var(--father-side);
+}
+
+.row-letters[data-side='second'] {
+  --color: var(--mother-side);
+}
+
+.suggestion-row .row-note.suggestion-detail {
+  color: var(--text);
+}

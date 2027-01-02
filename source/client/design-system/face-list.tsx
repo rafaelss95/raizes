@@ -26,6 +26,7 @@ function Row(props: RowProps): ReactNode {
             {props.detail}
           </Words>
         </span>
+        {props.aside}
       </Pressable>
     </li>
   );
@@ -34,6 +35,7 @@ function Row(props: RowProps): ReactNode {
 type RootProps = { children: ReactNode };
 
 type RowProps = {
+  aside?: ReactNode;
   detail: ReactNode;
   face: ReactNode;
   name: string;
