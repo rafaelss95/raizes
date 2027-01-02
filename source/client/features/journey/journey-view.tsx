@@ -17,7 +17,7 @@ import {
 } from '#source/client/design-system/journey-text';
 import { SceneClose, SceneSkip } from '#source/client/design-system/scene-buttons';
 import { firstName } from '#source/client/family/names';
-import { Monogram } from '#source/client/features/common/monogram';
+import { FamilyMonogram } from '#source/client/features/common/family-monogram';
 import { useJourneyFilm } from '#source/client/features/journey/use-journey-film';
 import { personWithoutPlace } from '#source/client/scenes/journey/journey-story';
 import { placeOf } from '#source/client/scenes/journey/map-geometry';
@@ -94,7 +94,7 @@ function Told({ onPerson, story }: ToldProps): ReactNode {
     <JourneyPeople>
       {personIds.map((id) => (
         <JourneyPerson key={id} name={firstName(id)} onPress={() => onPerson(id)}>
-          <Monogram personId={id} />
+          <FamilyMonogram personId={id} />
         </JourneyPerson>
       ))}
     </JourneyPeople>

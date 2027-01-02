@@ -1,5 +1,5 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { beforeEach, expect, test, vi } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 import { pageAction } from '#source/client/app/page-actions';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
@@ -35,6 +35,7 @@ vi.mock(import('motion/react'), async (importOriginal) => {
   return { ...(await importOriginal()), useAnimationFrame: useDrawnFrame };
 });
 
+const BIRTHDAY = '2027-05-10T12:00';
 const CORNER_IN_PIXELS = 5;
 const NARROW_WIDTH_IN_PIXELS = 500;
 const seconds = {
@@ -158,6 +159,19 @@ test('chooses a place, leaves it, and opens one of its people', async () => {
   await click(screen.getByRole('button', { name: 'Gil' }));
   expect(journeyActions.openPerson).toHaveBeenCalledWith('grandfather');
   await journeyGone();
+});
+
+test('puts the birthday flower on who has a birthday today', async () => {
+  vi.useFakeTimers({ now: new Date(BIRTHDAY), toFake: ['Date'] });
+  onTestFinished(() => {
+    vi.useRealTimers();
+  });
+  const celebrated = { isDeceased: false, shortBirth: 'n. 10/05/1990' };
+  setFamily({ ...familyWithPerson('grandfather', celebrated), mapReferences: sceneReferences });
+  await openJourney('child', MotionPreference.REDUCED);
+  await choosePlace('Ilha');
+  const person = screen.getByRole('button', { name: 'Gil' });
+  expect(within(person).getByTestId('flower')).toBeInTheDocument();
 });
 
 test('chooses the place under the finger', async () => {
