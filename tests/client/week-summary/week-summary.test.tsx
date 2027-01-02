@@ -1,9 +1,19 @@
-import { expect, test, vi } from 'vitest';
+import { screen } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
-import { registerWindow, WindowName } from '#source/client/app/open-windows';
+import { setAccessRole } from '#source/client/access/access-role';
+import {
+  closeWindow,
+  openWindows,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
+import { noop } from '#source/client/design-system/noop';
 import { family, setFamily } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
+import { adminBadgeTexts } from '#source/client/texts/access-role-texts';
+import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import {
   otherRowsText,
   waitingTitle,
@@ -11,17 +21,24 @@ import {
 } from '#source/client/texts/week-summary-texts';
 import { startWeekSummary } from '#source/client/week-summary/week-summary';
 import { copy } from '#source/copy';
+import { AccessProfile } from '#source/infrastructure/access-profile';
+import { startProfiles } from '#source/infrastructure/profile-permissions';
 import { WEEK_SUMMARY_PATH } from '#source/infrastructure/wire-format';
-import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
-import { controlOf, controlsLike, press } from '#tests/client/controls/fakes/controls-page';
-import { anyValue } from '#tests/client/scenes/fakes/element-look';
-import { showTreePage, treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
+import { answered, settled, settledAtOnce } from '#tests/client/windows/screen-page';
+import {
+  buttonsNamed,
+  pressAndWait,
+  screenActions,
+  serveScreenPage,
+  windowText,
+} from '#tests/client/windows/served-screen';
 import { memoryStore } from '#tests/support/memory-store';
 import { birthEdit, entryOf } from '#tests/support/tree-entries';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendSuggestion } from '#tests/support/worker-calls';
 
 const LAST_WEEK = '2026-12-23T12:00:00.000Z';
 const NEWS_COUNT = 8;
+const NEWS_PATTERN = /^News/u;
 const SHOWN_COUNT = 5;
 
 function answerWith(week: object): void {
@@ -40,48 +57,54 @@ function answerWith(week: object): void {
   );
 }
 
-function bodyText(): string {
-  return controlOf('week-summary-body').textContent;
-}
-
 async function open(): Promise<void> {
-  pageAction('openWeekSummary')();
-  await settledAnswers();
+  await answered(() => pageAction('openWeekSummary')());
 }
 
-function start(email = ADMINISTRATOR_EMAIL, store: MemoryStore = memoryStore()): void {
-  showTreePage(email, store);
-  startWeekSummary();
+async function start(
+  email = ADMINISTRATOR_EMAIL,
+  store: MemoryStore = memoryStore(),
+): Promise<void> {
   vi.setSystemTime(new Date('2026-12-31T12:00:00.000Z'));
+  serveScreenPage(email, store);
+  await settled(startWeekSummary);
 }
+
+afterEach(async () => {
+  await answered(() => closeWindow(WindowName.WEEK_SUMMARY));
+  vi.useRealTimers();
+});
 
 test('says when the week was quiet, and which week', async () => {
-  start();
+  await start();
   await open();
-  expect(bodyText()).toContain('De 20 de dezembro a 27 de dezembro');
-  expect(bodyText()).toContain(weekSummaryTexts.empty);
+  expect(windowText()).toContain('De 20 de dezembro a 27 de dezembro');
+  expect(windowText()).toContain(weekSummaryTexts.empty);
 });
 
 test('opens a suggestion that waits', async () => {
   const store = memoryStore();
   await sendSuggestion(store, { autor: 'Eva', mensagem: 'A photo', pessoaNome: 'Beto' });
-  start(ADMINISTRATOR_EMAIL, store);
+  await start(ADMINISTRATOR_EMAIL, store);
   const showSuggestion = vi.fn<(id: string) => void>();
   registerWindow(WindowName.SUGGESTIONS, { close: vi.fn<() => void>(), open: showSuggestion });
   await open();
-  expect(bodyText()).toContain(waitingTitle('Eva', 'Beto'));
-  expect(bodyText()).toContain(weekSummaryTexts.noneBroken);
-  expect(bodyText()).not.toContain(weekSummaryTexts.strange);
-  press({ data: { target: 'suggestions' } });
+  expect(windowText()).toContain(weekSummaryTexts.noneBroken);
+  expect(windowText()).not.toContain(weekSummaryTexts.strange);
+  await answered(() =>
+    buttonsNamed(new RegExp(waitingTitle('Eva', 'Beto'), 'u'))
+      .at(0)
+      ?.click(),
+  );
   expect(showSuggestion).toHaveBeenCalledOnce();
-  expect(controlOf('week-summary-modal').hidden).toBe(true);
+  expect(openWindows().has(WindowName.WEEK_SUMMARY)).toBe(false);
 });
 
 test('lists what entered, the own changes too, and folds a long list', async () => {
   const store = memoryStore();
   const entry = entryOf(1, birthEdit, { createdAt: LAST_WEEK, email: ADMINISTRATOR_EMAIL });
   store.entries.set('tree-changes', { text: JSON.stringify({ entries: [entry] }) });
-  start(ADMINISTRATOR_EMAIL, store);
+  await start(ADMINISTRATOR_EMAIL, store);
   const updates = Array.from({ length: NEWS_COUNT }, (_each, index) => ({
     createdAt: LAST_WEEK,
     id: `news-${String(index)}`,
@@ -96,31 +119,47 @@ test('lists what entered, the own changes too, and folds a long list', async () 
     waiting: [{ authorName: 'Eva', id: 'one', isApproved: true }],
   });
   await open();
-  expect(bodyText()).toContain('Too young');
-  expect(controlsLike({ data: { target: 'failures' } })).toHaveLength(1);
-  expect(bodyText()).toContain(weekSummaryTexts.approved);
-  expect(bodyText()).toContain(otherRowsText(NEWS_COUNT + 1 - SHOWN_COUNT));
-  expect(controlsLike({ data: { target: 'person' } })).toHaveLength(NEWS_COUNT + 1);
-  press({ data: { targetValue: 'grandfather' } });
-  expect(treePageActions.openPerson).toHaveBeenLastCalledWith('grandfather');
+  expect(windowText()).toContain('Too young');
+  expect(windowText()).toContain(weekSummaryTexts.approved);
+  expect(windowText()).toContain(otherRowsText(NEWS_COUNT + 1 - SHOWN_COUNT));
+  expect(buttonsNamed(/^Map/u)).toHaveLength(1);
+  const news = screen.getAllByText(NEWS_PATTERN);
+  expect(news).toHaveLength(NEWS_COUNT);
+  await answered(() => news.at(0)?.click());
+  expect(screenActions.openPerson).toHaveBeenLastCalledWith('aunt');
+});
+
+test('marks that only the owner sees it, as soon as the role arrives', async () => {
+  await start();
+  await settled(() =>
+    setAccessRole({
+      branches: [],
+      isSoleAdministrator: false,
+      permissions: startProfiles[AccessProfile.FAMILY],
+      profile: AccessProfile.FAMILY,
+    }),
+  );
+  settledAtOnce(() => pageAction('openWeekSummary')());
+  expect(windowText()).not.toContain(adminBadgeTexts.soleAdministrator);
+  await answered(noop);
+  expect(windowText()).toContain(adminBadgeTexts.soleAdministrator);
 });
 
 test('closes for who is not the owner', async () => {
-  start(RELATIVE_EMAIL);
+  await start(RELATIVE_EMAIL);
   await open();
-  expect(controlOf('week-summary-modal').hidden).toBe(true);
+  expect(openWindows().has(WindowName.WEEK_SUMMARY)).toBe(false);
 });
 
 test('tells about a failure and tries again', async () => {
-  start();
+  await start();
   const serve = fetch;
   vi.stubGlobal('fetch', () =>
     Promise.resolve(Response.json({ error: copy.text.failure }, { status: 500 })),
   );
   await open();
-  expect(bodyText()).toContain(copy.text.failure);
+  expect(windowText()).toContain(copy.text.failure);
   vi.stubGlobal('fetch', serve);
-  press({ data: { retry: anyValue } });
-  await settledAnswers();
-  expect(bodyText()).toContain(weekSummaryTexts.empty);
+  await pressAndWait(suggestionsTexts.retry);
+  expect(windowText()).toContain(weekSummaryTexts.empty);
 });

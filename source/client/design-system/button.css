@@ -18,6 +18,12 @@
   justify-content: space-between;
 }
 
+.button[data-size='large'] {
+  font-size: var(--font-size-15);
+  height: auto;
+  min-height: 2.75rem;
+}
+
 .button[data-size='tall'] {
   min-height: 2.75rem;
 }

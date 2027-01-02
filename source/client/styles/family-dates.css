@@ -67,6 +67,10 @@
   flex: 1;
 }
 
+.dates-foot .button {
+  font-weight: 600;
+}
+
 .dates-tools {
   display: grid;
   flex: none;

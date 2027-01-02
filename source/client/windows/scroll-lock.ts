@@ -6,7 +6,6 @@ const lockProperties = { left: '0', overflow: 'hidden', position: 'fixed' };
 const lockingWindowIds = [
   'archive-modal',
   'book-modal',
-  'calendar-modal',
   'confirm-modal',
   'correction-modal',
   'dates-modal',
@@ -27,7 +26,6 @@ const lockingWindowIds = [
   'suggestion-modal',
   'suggestions-modal',
   'unlink-modal',
-  'week-summary-modal',
 ] as const;
 const screens = { openCount: 0 };
 let lockedScrollTop: number | null = null;

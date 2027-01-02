@@ -254,7 +254,6 @@ test.each(['access', 'alerts', 'history'])('never offers %s to a guest', async (
 test.each([
   ['the book', 'openBook', 'book-modal'],
   ['the suggestions', 'openSuggestions', 'suggestions-modal'],
-  ['the calendar', 'openCalendar', 'calendar-modal'],
 ] as const)('opens nothing when a guest asks for %s', (_name, action, windowElement) => {
   openGuestPage();
   pageAction(action)();

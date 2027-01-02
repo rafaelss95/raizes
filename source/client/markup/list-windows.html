@@ -522,19 +522,6 @@
   <div aria-live="polite" class="window-body" data-element="unlink-body"></div>
   <div data-element="unlink-foot"></div>
 </template>
-<template
-  class="family-window steady-modal suggestions-modal"
-  data-window="week-summary"
-  data-window-title="{page.weekSummary}"
->
-  <header data-window-head>
-    <div class="marked-head">
-      <h2 class="window-title">{page.weekSummary}</h2>
-      <span data-admin-mark="owner-badge"></span>
-    </div>
-  </header>
-  <div aria-live="polite" class="window-body" data-element="week-summary-body"></div>
-</template>
 <template class="book-modal family-window" data-window="book" data-window-title="{page.book}">
   <header data-window-head>
     <h2 class="window-title" data-window-name>{page.book}</h2>
@@ -635,37 +622,6 @@
       </button>
     </div>
   </section>
-</template>
-<template
-  class="calendar-modal family-window steady-modal"
-  data-window="calendar"
-  data-window-title="{page.calendar}"
->
-  <div class="sheet-tabs">
-    <div
-      class="suggestion-tabs"
-      data-element="calendar-tabs"
-      data-page-aria-label="{page.calendarDevices}"
-      role="group"
-    ></div>
-  </div>
-  <div class="window-body" data-element="calendar-body"></div>
-  <div class="calendar-choice">
-    <label class="field-label switch-choice">
-      <input
-        aria-describedby="calendar-memories-hint"
-        class="switch"
-        data-element="calendar-memories"
-        disabled
-        role="switch"
-        type="checkbox"
-      />
-      <span class="switch-text">
-        <b class="switch-title">{page.calendarMemories}</b>
-        <small class="switch-hint" id="calendar-memories-hint">{page.calendarMemoriesHint}</small>
-      </span>
-    </label>
-  </div>
 </template>
 <template
   class="family-window level-changes-modal steady-modal"

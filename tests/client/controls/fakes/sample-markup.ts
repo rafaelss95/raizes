@@ -96,7 +96,6 @@ export const SAMPLE_MARKUP = `
 <div data-element="dates-modal" hidden></div>
 <div data-element="glossary-modal" hidden></div>
 <div data-element="kinship-modal" hidden></div>
-<div data-element="calendar-modal" hidden></div>
 <div data-element="export-modal" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>
   <div data-element="suggestion-box" class="suggestion-box">
@@ -184,10 +183,6 @@ export const SAMPLE_MARKUP = `
   <button data-element="unlink-close" data-dismiss data-part="close"></button>
   <div data-element="unlink-body" class="window-body"></div>
   <div data-element="unlink-foot"></div>
-</div>
-<div data-element="week-summary-modal" class="suggestion-modal" hidden>
-  <button data-element="week-summary-close" data-dismiss></button>
-  <div data-element="week-summary-body" class="window-body"></div>
 </div>
 <div data-element="start-failure" hidden></div>
 <div data-element="people-modal" class="suggestion-modal" hidden></div>

@@ -1,39 +1,10 @@
-.calendar-actions .button {
-  font-size: var(--font-size-15);
-  height: auto;
-  min-height: 2.75rem;
-  text-decoration: none;
-}
-
-.calendar-actions .button.primary {
-  font-weight: 600;
-}
-
-.calendar-actions .button:not(.primary) {
-  color: var(--text);
-}
-
-.calendar-choice {
-  border-top: 0.0625rem solid var(--border-soft);
-  flex: none;
-  padding: var(--space-10) var(--space-16) calc(var(--space-10) + env(safe-area-inset-bottom));
-}
-
-.calendar-choice .switch-choice {
-  color: var(--text);
-  flex-direction: row;
-  gap: var(--space-12);
-}
-
-.calendar-modal .window-body {
-  align-content: start;
+.guide {
   color: var(--text);
   display: grid;
-  flex: 1;
   gap: var(--space-20);
 }
 
-.calendar-notes {
+.guide-notes {
   color: var(--text-soft);
   display: grid;
   font-size: var(--font-size-14);
@@ -43,7 +14,7 @@
   padding: 0;
 }
 
-.calendar-step {
+.guide-step {
   counter-increment: step;
   display: grid;
   font-size: var(--font-size-16);
@@ -52,7 +23,7 @@
   line-height: var(--line-height-1-45);
 }
 
-.calendar-step::before {
+.guide-step::before {
   align-items: center;
   background-color: var(--subtle);
   border-radius: 50%;
@@ -65,14 +36,10 @@
   justify-content: center;
 }
 
-.calendar-steps {
+.guide-steps {
   counter-reset: step;
   display: grid;
   gap: var(--space-14);
   list-style: none;
   padding: var(--space-12) 0 0;
-}
-
-.dates-foot .button {
-  font-weight: 600;
 }
