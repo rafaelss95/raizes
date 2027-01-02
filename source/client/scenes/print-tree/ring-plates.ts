@@ -16,14 +16,24 @@ import {
 import { spacedRows, stackedLength } from '#source/client/scenes/print-tree/row-spacing';
 
 const COUPLE_SPACE_IN_MILLIMETERS = 5;
-const DATE_SCALE = 0.7;
+export const DATE_SCALE = 0.7;
+const DATE_LINE_SCALE = DATE_SCALE * 1.12;
 const FEWEST_RINGS = 5;
 const FIRST_RING_BONUS = 3;
 const FULL_TURN = Math.PI * 2;
+const LETTER_ROOM_SCALE = 0.16;
+export const LINE_SCALE = 1.06;
+const PLATE_RIM_IN_MILLIMETERS = 2.3;
 const PLATE_SPACE_IN_MILLIMETERS = 5;
 const nameSizes = [7.4, 7, 6.4, 6, 5.9] as const;
 const USUAL_BAND_IN_MILLIMETERS = 21.2;
 export const ringShape = { heart: 33, outside: 269 };
+
+export function plateReach(ring: number, band: number): PlateReach {
+  const rim = PLATE_RIM_IN_MILLIMETERS * Math.min(1, band / USUAL_BAND_IN_MILLIMETERS);
+  const from = ringStart(ring, band) + rim;
+  return { from, to: from + band - rim * 2 + (ring === 1 ? FIRST_RING_BONUS : 0) };
+}
 
 export function ringPlates(rootId: string): RingPlates {
   const ringCount = Math.max(FEWEST_RINGS, Math.max(...ancestorDepths(rootId).values()) + 1);
@@ -48,6 +58,10 @@ export function ringPlates(rootId: string): RingPlates {
     });
   });
   return { band, plates, ringCount, veins: veinsOf(couples, repeats, plates) };
+}
+
+export function textHeight({ dates, lines, size }: PlateText): number {
+  return size * (lines.length * LINE_SCALE + (dates.length === 0 ? 0 : DATE_LINE_SCALE));
 }
 
 export function ringStart(ring: number, band: number): number {
@@ -143,26 +157,39 @@ function offsetOf(couple: RingCouple, personId: string, band: number): number {
 
 function plateMember(id: string, ring: number, band: number, side: FamilySide | null): RingMember {
   const growth = Math.min(1.7, (band / USUAL_BAND_IN_MILLIMETERS) * 0.97);
-  const size = (nameSizes[ring - 1] ?? 5.9) * growth;
-  const style = { size, style: LetterStyle.REGULAR };
+  const wanted = (nameSizes[ring - 1] ?? 5.9) * growth;
   const dates = posterDates(id);
-  const { lines, width } = wrappedLines(posterName(id), style, {
-    lineCount: 2,
-    width: 24 * growth,
-  });
-  const written = Math.max(
-    width,
-    textWidth(dates, { size: size * DATE_SCALE, style: LetterStyle.ITALIC }),
+  const { lines } = wrappedLines(
+    posterName(id),
+    { size: wanted, style: LetterStyle.REGULAR },
+    { lineCount: 2, width: 24 * growth },
   );
+  const { from, to } = plateReach(ring, band);
+  const tallest = textHeight({ dates, lines, size: 1 }) + LETTER_ROOM_SCALE;
+  const size = Math.min(wanted, (to - from) / tallest);
+  const width = plateWidth({ dates, lines, size }, ring, band);
   const half = Math.PI * middleRadius(1, band);
-  return {
-    dates,
-    id,
-    lines,
-    side,
-    size: ring === 1 ? size * Math.min(1, (half - PLATE_SPACE_IN_MILLIMETERS) / written) : size,
-    width: ring === 1 ? half : written + PLATE_SPACE_IN_MILLIMETERS,
-  };
+  return ring === 1
+    ? {
+        dates,
+        id,
+        lines,
+        side,
+        size: size * Math.min(1, (half - PLATE_SPACE_IN_MILLIMETERS) / width),
+        width: half,
+      }
+    : { dates, id, lines, side, size, width: width + PLATE_SPACE_IN_MILLIMETERS };
+}
+
+function plateWidth(text: PlateText, ring: number, band: number): number {
+  const { from, to } = plateReach(ring, band);
+  const innermost = (from + to - textHeight(text)) / 2;
+  const { dates, lines, size } = text;
+  const widths = [
+    ...lines.map((line) => textWidth(line, { size, style: LetterStyle.REGULAR })),
+    textWidth(dates, { size: size * DATE_SCALE, style: LetterStyle.ITALIC }),
+  ];
+  return (Math.max(...widths) * middleRadius(ring, band)) / innermost;
 }
 
 function spacedRow(couples: ReadonlyArray<RingCouple>, band: number): SpacedRow {
@@ -228,20 +255,19 @@ type CoupleMembers = { members: ReadonlyArray<RingMember>; ring: number };
 
 type DrawnCouples = { couples: ReadonlyArray<RingCouple>; repeats: ReadonlyArray<RepeatedLink> };
 
+type PlateOwner = { id: string; side: FamilySide | null; width: number };
+
 type PlatePlace = { end: number; isFirst: boolean; isLast: boolean; ring: number; start: number };
+
+type PlateReach = { from: number; to: number };
+
+type PlateText = { dates: string; lines: ReadonlyArray<string>; size: number };
 
 type RepeatedLink = { childId: string; key: string };
 
 type RingCouple = CoupleMembers & RepeatedLink;
 
-type RingMember = {
-  dates: string;
-  id: string;
-  lines: ReadonlyArray<string>;
-  side: FamilySide | null;
-  size: number;
-  width: number;
-};
+type RingMember = PlateOwner & PlateText;
 
 export type RingPlate = PlatePlace & RingMember;
 
