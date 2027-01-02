@@ -6,7 +6,7 @@ The transcription, the text in today's words, the summary, and its links are alm
 
 The build writes `dist/document-texts/all.jsonl`, with one document on each line. `isWorkerFile` keeps the whole folder from every visitor. `GET /api/documents/texts` sends only the lines of the documents that the person may read, so a reserved document leaves no trace in the answer. It answers 403 to a guest.
 
-The page of the guests still carries its own few texts. When the tree changes, `guest-page.ts` joins the texts to the family before it decides what a guest may see, and it fails when one is missing. A document without its text would look safe to show.
+The page of the guests still carries the texts of its own documents. When the tree changes, `guest-page.ts` joins the texts to the family before it decides what a guest may see, and it fails when one is missing. A document without its text would look safe to show.
 
 Never write the texts in `/assets`. A guest may read that folder, and the device keeps it for a year.
 

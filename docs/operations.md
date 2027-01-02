@@ -977,11 +977,11 @@ The page adds them only after the server says that the person is an administrato
 
 The build writes two pages: `dist/index.html` for the family and `dist/guest/index.html` for guests, which `source/client/guest/guest-family.ts` reduces before anything is written. With changes in the tree, the Worker reduces the changed family in the same way.
 
-The Worker gives a guest only the second page, the scripts, styles, and icons, and the pictures of documents that `source/client/guest/open-documents.ts` lists. Every other file answers 404, and the API answers 403 to everything but `GET /api/access`, the routes that read photos, and `POST /api/site-failures`.
+The Worker gives a guest only the second page, the scripts, styles, and icons, and the pictures of documents that `source/client/guest/open-documents.ts` opens. Every other file answers 404, and the API answers 403 to everything but `GET /api/access`, the routes that read photos, and `POST /api/site-failures`.
 
 - Someone alive appears with the name, the photo, and the place in the tree, and nothing else.
 - A text about someone who died is left out when it names someone alive, a person outside the tree in a recent generation, or a personal number.
-- A document appears only when its picture was reviewed and listed, and nobody alive is in it. A new document stays hidden from guests until someone reads the whole picture and adds its id to the list.
+- A document opens by itself when it is from before 1927, its text and the place that keeps it have no later year, and nobody alive or personal number is in it. A later year means a recent copy, with data of today in the picture. `reviewedFiles` opens another one after someone reads the whole picture.
 
 The family can open `/guest/` to see the page of the guests. The build stops when that page is missing or shows a private text.
 

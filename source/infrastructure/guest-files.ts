@@ -1,5 +1,5 @@
 import type { Environment } from '#source/infrastructure/cloudflare';
-import { openDocuments } from '#source/client/guest/open-documents';
+import { accessRules } from '#source/infrastructure/access-rules';
 import { documentFileOf } from '#source/infrastructure/document-file';
 import { chosenReservedFiles } from '#source/infrastructure/documents';
 import { guestPage } from '#source/infrastructure/guest-page';
@@ -17,15 +17,24 @@ export async function guestFile(
   if (pathname === HOME_PATH) {
     return guestPage(environment, request);
   }
-  const file = documentFileOf(pathname);
-  const reservedFiles = await chosenReservedFiles(environment);
-  const isClosed = file != null && reservedFiles.has(file);
-  return isOpenToGuests(pathname) && !isClosed
+  return (await isOpenFile(environment, pathname))
     ? environment.ASSETS.fetch(request)
     : new Response(null, { status: HttpStatus.NOT_FOUND });
 }
 
 export function isOpenToGuests(pathname: string): boolean {
-  const documentId = documentFileOf(pathname);
-  return OPEN_FILE_PATTERN.test(pathname) || (documentId != null && openDocuments.has(documentId));
+  return OPEN_FILE_PATTERN.test(pathname);
+}
+
+async function isOpenFile(environment: Environment, pathname: string): Promise<boolean> {
+  const file = documentFileOf(pathname);
+  if (file == null) {
+    return isOpenToGuests(pathname);
+  }
+  const { documents } = await accessRules(environment);
+  const reservedFiles = await chosenReservedFiles(environment);
+  return (
+    !reservedFiles.has(file) &&
+    documents.some(({ files, isOpenToGuests: isOpen }) => isOpen && files.includes(file))
+  );
 }

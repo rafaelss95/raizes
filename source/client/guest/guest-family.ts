@@ -14,7 +14,7 @@ import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-
 import { knownPlace } from '#source/client/family/known-places';
 import { openDocument } from '#source/client/guest/guest-document';
 import { openDiscoveries } from '#source/client/guest/open-discoveries';
-import { openDocuments } from '#source/client/guest/open-documents';
+import { openDocumentIds } from '#source/client/guest/open-documents';
 import { openProofs } from '#source/client/guest/open-proofs';
 import { openSearch } from '#source/client/guest/open-search';
 import {
@@ -33,7 +33,6 @@ import {
 
 const ANCHOR_PATTERN = /\s*<a [^>]*href="([^"]*)"[^>]*>[^<]*<\/a>/gu;
 const ASIDE_PATTERN = /\s*\([^()]*\)/gu;
-const FILE_PATTERN = /\/(?<id>doc-\d+)(?:-thumb)?\.webp$/u;
 const RECORD_PATTERN = /ark:\/61903\/[\w:-]+/u;
 const marriageFacts = new Set<LifeFact | undefined>([LifeFact.LATER_MARRIAGE, LifeFact.MARRIAGE]);
 const ownFacts = new Set<LifeFact | undefined>([
@@ -48,7 +47,10 @@ export function guestFamily(family: Family): Family {
   const namesStranger = strangerCheck(family);
   const isPrivateStory = (text: string): boolean => isPrivate(text) || namesStranger(text);
   const living = livingOf(family);
-  const documents = openDocumentsOf(family, living.livingIds, isPrivate);
+  const openIds = openDocumentIds(family);
+  const documents = family.documents.flatMap((document) =>
+    openIds.has(document.id) ? [openDocument(document)] : [],
+  );
   const closedAddresses = closedAddressesOf(family, documents);
   const isOpenAddress = (address: string): boolean => !closedAddresses.has(pageOf(address));
   const people = family.people.map((person) => {
@@ -168,40 +170,6 @@ function deceasedPerson(
   };
 }
 
-function isOpenDocument(
-  document: FamilyDocument,
-  livingIds: ReadonlySet<string>,
-  isPrivate: TextCheck,
-): boolean {
-  const {
-    kind,
-    location,
-    modernText,
-    ownerIds,
-    passages,
-    people,
-    sheets,
-    thumbnail,
-    title,
-    todayText,
-  } = document;
-  const named = passages.flatMap(({ lines }) =>
-    lines.flatMap(({ names = [] }) => names.map((name) => name.personId)),
-  );
-  const files = [thumbnail, ...sheets.map(({ file }) => file)];
-  const texts = [
-    [kind, location, modernText, title],
-    (todayText?.sentences ?? []).map(({ text }) => text),
-    (todayText?.terms ?? []).map(({ meaning }) => meaning),
-    passages.flatMap(({ lines }) => lines.map(({ text }) => text)),
-  ].flat();
-  return (
-    files.every((file) => openDocuments.has(FILE_PATTERN.exec(file)?.groups?.id ?? '')) &&
-    ![ownerIds, people, named].flat().some((id) => livingIds.has(id)) &&
-    !texts.some((text) => isPrivate(text))
-  );
-}
-
 function livingPerson(person: Person): Person {
   const { children, father, generation, id, isCollateral, isPlaceholder } = person;
   const { mother, name, portrait, relationships, sex, siblings } = person;
@@ -231,21 +199,6 @@ function livingOf({ people }: Family): LivingPeople {
     livingIds: new Set(living.map(({ id }) => id)),
     partnersOfLiving: new Set(living.flatMap((person) => partnersOf(person))),
   };
-}
-
-function openDocumentsOf(
-  { documents }: Family,
-  livingIds: ReadonlySet<string>,
-  isPrivate: TextCheck,
-): ReadonlyArray<FamilyDocument> {
-  const open: FamilyDocument[] = [];
-  for (const document of documents) {
-    if (!isOpenDocument(document, livingIds, isPrivate)) {
-      continue;
-    }
-    open.push(openDocument(document));
-  }
-  return open;
 }
 
 function openHypotheses(

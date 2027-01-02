@@ -25,6 +25,7 @@ const rules = {
     {
       files: ['doc-90'],
       id: 'record',
+      isOpenToGuests: false,
       isReserved: true,
       ownerIds: [],
       people: ['child', 'mother'],
@@ -32,6 +33,7 @@ const rules = {
     {
       files: ['doc-02'],
       id: 'letter',
+      isOpenToGuests: true,
       isReserved: false,
       ownerIds: ['grandfather'],
       people: ['grandfather'],
