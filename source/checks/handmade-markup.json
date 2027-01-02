@@ -153,7 +153,6 @@
   "source/client/texts/place-texts.ts": 1,
   "source/client/texts/timeline-texts.ts": 2,
   "source/client/texts/tree-texts.ts": 1,
-  "source/client/tour/tour-markup.ts": 1,
   "source/client/tree-changes/doubt-fields.ts": 2,
   "source/client/tree-changes/edit-fields.ts": 29,
   "source/client/tree-changes/edit-markup.ts": 27,

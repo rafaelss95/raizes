@@ -1,15 +1,12 @@
 import { expect, test } from 'vitest';
 import {
-  approachedBox,
   isInsideBox,
   lightBox,
   notePlace,
   NoteSide,
-} from '#source/client/tour/tour-placement';
+} from '#source/client/design-system/spotlight-placement';
 
-const FRAME_IN_MILLISECONDS = 16;
 const HALF = 0.5;
-const LONG_TIME_IN_MILLISECONDS = 5000;
 const area = { bottom: 652, left: 12, right: 378, top: 12 };
 const note = { height: 180, width: 320 };
 
@@ -38,15 +35,6 @@ test.each([
 ])('puts the note $where when no side has room', ({ light, top }) => {
   const small = { bottom: 328, left: 12, right: 378, top: 12 };
   expect(notePlace({ area: small, light, note })).toMatchObject({ side: NoteSide.OVER, top });
-});
-
-test('moves the light to its place little by little and stops there', () => {
-  const start = { bottom: 600, left: 0, right: 400, top: 0 };
-  const goal = { bottom: 300, left: 100, right: 200, top: 200 };
-  const next = approachedBox(start, goal, FRAME_IN_MILLISECONDS);
-  expect(next.left).toBeGreaterThan(start.left);
-  expect(next.left).toBeLessThan(goal.left);
-  expect(approachedBox(start, goal, LONG_TIME_IN_MILLISECONDS)).toBe(goal);
 });
 
 test('keeps the light on the screen', () => {

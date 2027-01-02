@@ -1,14 +1,16 @@
-import { expect, test, vi } from 'vitest';
-import { closeOpening, showOpening } from '#source/client/scenes/opening/opening-film';
+import { expect, test } from 'vitest';
+import { elementOf } from '#source/client/page/dom';
+import { focusWindow, returnFocus } from '#source/client/windows/window-focus';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
-test('returns the focus to what was in use before the opening', () => {
+test('returns the focus to what was in use before the window', () => {
   openWholePage({ isMotionReduced: true });
+  const journey = elementOf('journey', HTMLElement);
   controlOf('zoom-in').focus();
-  showOpening(vi.fn<() => void>());
-  expect(FakeElement.focused).toBe(controlOf('opening'));
-  closeOpening();
+  focusWindow(journey);
+  expect(FakeElement.focused).toBe(controlOf('journey'));
+  returnFocus(journey);
   expect(FakeElement.focused).toBe(controlOf('zoom-in'));
 });

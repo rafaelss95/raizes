@@ -1,12 +1,9 @@
-import { clamp } from '#source/client/motion/easing';
-
 const GAP_IN_PIXELS = 16;
 const HALF = 0.5;
 const LIGHT_MARGIN_IN_PIXELS = 6;
 const POINTER_INSET_IN_PIXELS = 24;
 const SAME_PLACE_IN_PIXELS = 0.5;
 const SCREEN_EDGE_IN_PIXELS = 4;
-const SETTLE_TIME_IN_MILLISECONDS = 90;
 
 export enum NoteSide {
   ABOVE = 'above',
@@ -15,40 +12,28 @@ export enum NoteSide {
   OVER = 'over',
 }
 
-export function approachedBox(box: Box, goal: Box, elapsed: number): Box {
-  const share = 1 - Math.exp(-elapsed / SETTLE_TIME_IN_MILLISECONDS);
-  const moved = (from: number, to: number): number => from + (to - from) * share;
-  const next = {
-    bottom: moved(box.bottom, goal.bottom),
-    left: moved(box.left, goal.left),
-    right: moved(box.right, goal.right),
-    top: moved(box.top, goal.top),
-  };
-  return isSamePlace(next, goal) ? goal : next;
-}
-
-export function isInsideBox({ bottom, left, right, top }: Box, outer: Box): boolean {
+export function isInsideBox({ bottom, left, right, top }: ScreenBox, outer: ScreenBox): boolean {
   return left >= outer.left && right <= outer.right && top >= outer.top && bottom <= outer.bottom;
 }
 
-export function lightBox({ bottom, left, right, top }: Box, screen: Size): Box {
+export function lightBox({ bottom, left, right, top }: ScreenBox, screen: Size): ScreenBox {
   const farthest = {
     bottom: screen.height - SCREEN_EDGE_IN_PIXELS,
     right: screen.width - SCREEN_EDGE_IN_PIXELS,
   };
   return {
-    bottom: clamp(bottom + LIGHT_MARGIN_IN_PIXELS, SCREEN_EDGE_IN_PIXELS, farthest.bottom),
-    left: clamp(left - LIGHT_MARGIN_IN_PIXELS, SCREEN_EDGE_IN_PIXELS, farthest.right),
-    right: clamp(right + LIGHT_MARGIN_IN_PIXELS, SCREEN_EDGE_IN_PIXELS, farthest.right),
-    top: clamp(top - LIGHT_MARGIN_IN_PIXELS, SCREEN_EDGE_IN_PIXELS, farthest.bottom),
+    bottom: between(bottom + LIGHT_MARGIN_IN_PIXELS, SCREEN_EDGE_IN_PIXELS, farthest.bottom),
+    left: between(left - LIGHT_MARGIN_IN_PIXELS, SCREEN_EDGE_IN_PIXELS, farthest.right),
+    right: between(right + LIGHT_MARGIN_IN_PIXELS, SCREEN_EDGE_IN_PIXELS, farthest.right),
+    top: between(top - LIGHT_MARGIN_IN_PIXELS, SCREEN_EDGE_IN_PIXELS, farthest.bottom),
   };
 }
 
 export function notePlace({ area, light, note }: NoteSpace): NotePlace {
   const middle = { x: (light.left + light.right) * HALF, y: (light.top + light.bottom) * HALF };
-  const left = clamp(middle.x - note.width * HALF, area.left, area.right - note.width);
-  const top = clamp(middle.y - note.height * HALF, area.top, area.bottom - note.height);
-  const pointer = clamp(
+  const left = between(middle.x - note.width * HALF, area.left, area.right - note.width);
+  const top = between(middle.y - note.height * HALF, area.top, area.bottom - note.height);
+  const pointer = between(
     middle.x - left,
     POINTER_INSET_IN_PIXELS,
     note.width - POINTER_INSET_IN_PIXELS,
@@ -71,7 +56,7 @@ export function notePlace({ area, light, note }: NoteSpace): NotePlace {
   return { left, pointer, side: NoteSide.OVER, top: farTop };
 }
 
-function isSamePlace(one: Box, other: Box): boolean {
+export function isSameBox(one: ScreenBox, other: ScreenBox): boolean {
   return (
     Math.max(
       Math.abs(one.bottom - other.bottom),
@@ -82,10 +67,23 @@ function isSamePlace(one: Box, other: Box): boolean {
   );
 }
 
-export type Box = { bottom: number; left: number; right: number; top: number };
+export function isSameNotePlace(one: NotePlace | null, other: NotePlace): boolean {
+  return (
+    one?.left === other.left &&
+    one.pointer === other.pointer &&
+    one.side === other.side &&
+    one.top === other.top
+  );
+}
+
+function between(value: number, minimum: number, maximum: number): number {
+  return Math.max(minimum, Math.min(maximum, value));
+}
 
 export type NotePlace = { left: number; pointer: number; side: NoteSide; top: number };
 
-type NoteSpace = { area: Box; light: Box; note: Size };
+type NoteSpace = { area: ScreenBox; light: ScreenBox; note: Size };
+
+export type ScreenBox = { bottom: number; left: number; right: number; top: number };
 
 type Size = { height: number; width: number };

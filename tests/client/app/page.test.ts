@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, vi } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
 import { LifeState, anyTrait, TraitKind } from '#source/client/family/person-traits';
+import { openingPersonId } from '#source/client/scenes/opening/opening-film';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
@@ -93,10 +95,9 @@ test('asks a new visitor of the published site who they are', () => {
 
 test('tells the story of the family on the first visit', () => {
   openWholePage({ stored: {} });
-  expect(controlOf('opening').hidden).toBe(false);
+  expect(openingPersonId()).toBe('child');
+  expect(openWindows().has(WindowName.OPENING)).toBe(true);
   expect(controlOf('hint').classList.contains('visible')).toBe(false);
-  controlOf('opening-skip').click();
-  vi.advanceTimersByTime(OPENING_END_IN_MILLISECONDS);
   expect(storedText(StorageKey.OPENING)).not.toBeNull();
 });
 
@@ -105,8 +106,8 @@ test.each(['map', 'family', 'fan'])('keeps a first visit on the linked view %s',
   const { history } = openWholePage({ search: `?view=${view}`, stored: {}, visitor });
   await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
   expect(viewState.view).toBe(view);
-  expect(controlOf('opening').hidden).toBe(true);
-  expect(controlOf('tour').hidden).toBe(true);
+  expect(openWindows().has(WindowName.OPENING)).toBe(false);
+  expect(openWindows().has(WindowName.TOUR)).toBe(false);
   expect(storedText(StorageKey.OPENING)).toBeNull();
   expect(history.address.search).toBe(`?view=${view}`);
 });
@@ -116,7 +117,7 @@ test('keeps the linked view after the visitor says who they are', async () => {
   controlLike({ data: { start: 'child' }, inside: 'start-modal' }).fire('click');
   await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
   expect(viewState.view).toBe(ViewId.MAP);
-  expect(controlOf('opening').hidden).toBe(true);
+  expect(openWindows().has(WindowName.OPENING)).toBe(false);
 });
 
 test('follows the back button to the person and the view before', () => {
@@ -148,7 +149,6 @@ test.each([
   ['origins', 'origins-modal'],
   ['progress=2', 'progress-modal'],
   ['questions', 'questions-modal'],
-  ['opening', 'opening'],
   ['appearance', 'appearance-modal'],
   ['archive', 'archive-modal'],
   ['glossary', 'glossary-modal'],

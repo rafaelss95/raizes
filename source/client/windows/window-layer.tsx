@@ -11,7 +11,12 @@ import { MotionScope } from '#source/client/design-system/motion-scope';
 import { WindowFrameProvider } from '#source/client/design-system/window-frame';
 import { elementOf } from '#source/client/page/dom';
 import { coverPage } from '#source/client/windows/scroll-lock';
-import { guardWindow, instantWindows, screens } from '#source/client/windows/window-screens';
+import {
+  guardWindow,
+  instantWindows,
+  sceneNames,
+  screens,
+} from '#source/client/windows/window-screens';
 
 export function startWindowLayer(): void {
   showIn(elementOf('windows', HTMLElement), <WindowLayer />);
@@ -24,7 +29,8 @@ function WindowLayer(): ReactNode {
     const screen = registered.get(name);
     return screen == null ? [] : [{ name, screen, value }];
   });
-  useLayoutEffect(() => coverPage(shown.length), [shown.length]);
+  const coverCount = shown.filter(({ name }) => !sceneNames.has(name)).length;
+  useLayoutEffect(() => coverPage(coverCount), [coverCount]);
   return (
     <MotionScope>
       {shown.map(({ name, screen, value }) => (

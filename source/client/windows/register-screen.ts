@@ -8,7 +8,19 @@ import {
   registerWindow,
 } from '#source/client/app/open-windows';
 import { startWindowLayer } from '#source/client/windows/window-layer';
-import { instantWindows, mayCloseWindow, screens } from '#source/client/windows/window-screens';
+import {
+  instantWindows,
+  mayCloseWindow,
+  sceneNames,
+  screens,
+} from '#source/client/windows/window-screens';
+
+export function registerScene({ close, name, open, screen }: RegisteredScene): void {
+  sceneNames.add(name);
+  screens.change(new Map(screens.current()).set(name, screen));
+  registerWindow(name, { close, open });
+  startWindowLayer();
+}
 
 export function registerScreen({ canOpen, name, screen }: RegisteredScreen): void {
   screens.change(new Map(screens.current()).set(name, screen));
@@ -32,6 +44,13 @@ export function takePlaceOf(name: WindowName, other: WindowName): void {
   closeWindow(other);
   instantWindows.change(new Set([name, other]));
 }
+
+type RegisteredScene = {
+  close: () => void;
+  name: WindowName;
+  open: () => void;
+  screen: WindowScreen;
+};
 
 type RegisteredScreen = {
   canOpen?: (value: string) => boolean;
