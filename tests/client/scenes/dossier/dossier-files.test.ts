@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument } from '@cantoo/pdf-lib';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { DossierFile } from '#source/client/scenes/dossier/dossier-files';
 import { setViewer } from '#source/client/app/viewer';
