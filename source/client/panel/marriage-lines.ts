@@ -1,14 +1,15 @@
 import type { PersonPlace } from '#source/client/family/family-types';
 import type { Marriage } from '#source/client/family/marriages';
-import type { Fact } from '#source/client/panel/facts';
+import type { Fact, FactOrigin } from '#source/client/panel/facts';
 import { HelpTopic, withHelpHtml } from '#source/client/controls/help-button';
 import { Proof } from '#source/client/family/family-types';
 import { escapedHtml } from '#source/client/page/dom';
 import { chipsHtml } from '#source/client/panel/chips';
 import { detailLineHtml } from '#source/client/panel/detail-line';
-import { factOf, factWithOrigin } from '#source/client/panel/facts';
+import { valueHtml } from '#source/client/panel/fact-markup';
+import { factOf, factWithOrigin, OriginLayout } from '#source/client/panel/facts';
 import { factPlace } from '#source/client/panel/place-lines';
-import { factSourceHtml } from '#source/client/panel/source-links';
+import { factSourceLink } from '#source/client/panel/source-links';
 import { placedText } from '#source/client/panel/text-without-places';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import { capitalized } from '#source/client/texts/joined-text';
@@ -23,7 +24,7 @@ import { panelCopy } from '#source/client/texts/panel-texts';
 export function marriageFacts(marriages: ReadonlyArray<Marriage>): ReadonlyArray<Fact> {
   return marriages.map((marriage) => {
     const fact = weddingFact(marriage);
-    return { ...fact, originsHtml: `${fact.originsHtml}${documentsHtml(marriage)}` };
+    return { ...fact, origins: [fact.origins, documentOrigins(marriage)].flat() };
   });
 }
 
@@ -57,20 +58,20 @@ export function weddingFact({ label, places, proof, text }: Wedding): Fact {
   return factWithOrigin(fact, proof ?? told);
 }
 
-function documentsHtml({ documentIds }: Marriage): string {
+function documentOrigins({ documentIds }: Marriage): ReadonlyArray<FactOrigin> {
   const documents = shownDocuments();
-  const buttons = documentIds.flatMap((documentId) => {
-    const document = documents.find(({ id }) => id === documentId);
-    return document == null ? [] : `<div class="origin">${factSourceHtml(document.id)}</div>`;
-  });
-  return buttons.join('');
+  return documentIds.flatMap((documentId) =>
+    documents.some(({ id }) => id === documentId)
+      ? [{ layout: OriginLayout.PLAIN, proof: null, source: factSourceLink(documentId) }]
+      : [],
+  );
 }
 
 function marriageHtml(marriage: Marriage): string {
   const { end, note } = marriage;
   return [
     partnerHtml(marriage),
-    `<div>${weddingFact(marriage).valueHtml}</div>`,
+    `<div>${valueHtml(weddingFact(marriage).value)}</div>`,
     noteHtml(end == null || end === marriageListTexts.unknownEnd ? null : endLine(end)),
     childrenHtml(marriage),
     noteHtml(note),
