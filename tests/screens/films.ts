@@ -69,8 +69,17 @@ export const films = [
     ...slow,
     address: '?',
     frameCount: 10,
+    hasTrueAges: true,
     name: 'opening',
     pace: 1600,
+    steps: [],
+    storedKeys: [StorageKey.HINT, StorageKey.TOUR],
+  },
+  {
+    ...quick,
+    address: '?',
+    hasTrueAges: true,
+    name: 'opening-appears',
     steps: [],
     storedKeys: [StorageKey.HINT, StorageKey.TOUR],
   },
@@ -113,6 +122,7 @@ export type Film = FilmDescription & ScreenVisit;
 type FilmDescription = {
   address: string;
   frameCount: number;
+  hasTrueAges?: boolean;
   name: string;
   pace: number;
   steps: ReadonlyArray<Step>;

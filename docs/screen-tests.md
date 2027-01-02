@@ -16,7 +16,7 @@ Run one command at a time, because they share the folder of unpacked pictures. W
 ## What is compared
 
 - `tests/browser/screens.spec.ts` compares each scene on a phone, on a desktop, and in the dark theme. It also compares the names and roles that a screen reader hears.
-- `tests/browser/films.spec.ts` stops the clock and compares frames of each motion.
+- `tests/browser/films.spec.ts` stops the clock and compares frames of each motion. A film with `hasTrueAges` moves the clock one drawn frame at a time and gives each animation the age it has on that clock, because the browser runs animations on the real one.
 - `tests/browser/address.spec.ts`, `tests/browser/keyboard.spec.ts`, and `tests/browser/touch.spec.ts` check the address, the back button, the focus, the escape key, and the gestures.
 - `tests/browser/accessibility.spec.ts` looks for accessibility failures.
 - `tests/browser/coverage.spec.ts` fails when a window, a view, or a report has no picture.
