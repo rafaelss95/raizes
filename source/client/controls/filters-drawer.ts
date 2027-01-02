@@ -1,3 +1,4 @@
+import type { PreparationStep } from '#source/client/app/preparation-step';
 import {
   closedWindow,
   openedWindow,
@@ -10,12 +11,16 @@ import { isDrawerOpen } from '#source/client/controls/drawer-space';
 import { isHidden } from '#source/client/controls/elements';
 import { changeFilters, filtersState, newFilters } from '#source/client/controls/filters-state';
 import { newPeople } from '#source/client/family/new-items';
-import { TraitKind } from '#source/client/family/person-traits';
+import { TraitKind, traitSteps } from '#source/client/family/person-traits';
 import { elementOf, isPhone } from '#source/client/page/dom';
 import { isFamilyView } from '#source/client/views/shown-view';
 
 const OPEN_LIST_SELECTOR = '[data-element="filters-drawer"] [aria-expanded="true"]';
 const lastKey = { hadOpenList: false };
+
+export function filterSteps(): ReadonlyArray<PreparationStep> {
+  return [...traitSteps(), (): void => changeFilters({ hasTraits: true })];
+}
 
 export function leaveFilters(): void {
   setDrawerOpen(false);
@@ -57,7 +62,13 @@ function setDrawerOpen(isOpen: boolean): void {
   if (isOpen && !isDrawerOpen() && viewState.traits[TraitKind.NEWS] == null) {
     newPeople.refresh();
   }
-  changeFilters({ isOpen, wasOpened: isOpen || filtersState.current().wasOpened });
+  const { closeCount, hasTraits } = filtersState.current();
+  const isClosing = isDrawerOpen() && !isOpen;
+  changeFilters({
+    closeCount: closeCount + Number(isClosing),
+    hasTraits: isOpen || hasTraits,
+    isOpen,
+  });
   if (isOpen) {
     openedWindow(WindowName.FILTERS);
     pageAction('showFilters')();

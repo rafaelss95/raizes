@@ -1,5 +1,7 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
-import type { Family, Person } from '#source/client/family/family-types';
+import type { PreparationStep } from '#source/client/app/preparation-step';
+import type { Person } from '#source/client/family/family-types';
+import { rememberedByFamily } from '#source/client/family/family-memory';
 import { family } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { firstCitation } from '#source/client/family/known-year';
@@ -8,7 +10,6 @@ import { newPeople } from '#source/client/family/new-items';
 
 const YEARS_PER_CENTURY = 100;
 const SPACES_PATTERN = /\s+/u;
-const valuesByFamily = new WeakMap<Family, TraitValues>();
 
 export enum DocumentState {
   WITH = 'with',
@@ -40,6 +41,21 @@ export enum UnknownTrait {
   SURNAME = 'unnamed',
 }
 
+const documentedIds = rememberedByFamily(
+  () => new Set(family().documents.flatMap(({ people }) => people)),
+);
+const familySurnames = rememberedByFamily(() => new Set(family().surnames));
+const knownTraits = {
+  [TraitKind.DOCUMENTS]: valuesOf(({ id }) => [
+    documentedIds().has(id) ? DocumentState.WITH : DocumentState.WITHOUT,
+  ]),
+  [TraitKind.ERAS]: valuesOf(centuriesOf),
+  [TraitKind.LIVES]: valuesOf(({ isDeceased }) => [
+    isDeceased === true ? LifeState.DECEASED : LifeState.LIVING,
+  ]),
+  [TraitKind.PLACES]: valuesOf(placesOf),
+  [TraitKind.SURNAMES]: valuesOf(surnamesOf),
+} satisfies TraitValues;
 const fixedValues = new Map<TraitKind, ReadonlyArray<string>>([
   [TraitKind.NEWS, Object.values(NewsState)],
 ]);
@@ -73,18 +89,21 @@ export function traitCounts(kind: TraitKind): ReadonlyMap<string, number> {
   return counts;
 }
 
+export function traitSteps(): ReadonlyArray<PreparationStep> {
+  return Object.values(knownTraits);
+}
+
 export function traitValues(kind: TraitKind, id: string): ReadonlyArray<string> {
-  const known = knownTraits();
   switch (kind) {
     case TraitKind.DOCUMENTS:
     case TraitKind.ERAS:
     case TraitKind.LIVES:
-      return known[kind].get(id) ?? [];
+      return knownTraits[kind]().get(id) ?? [];
     case TraitKind.NEWS:
       return newsOf(id);
     case TraitKind.PLACES:
     case TraitKind.SURNAMES:
-      return known[kind].get(id) ?? [];
+      return knownTraits[kind]().get(id) ?? [];
   }
 }
 
@@ -98,13 +117,6 @@ function centuriesOf(person: Person): ReadonlyArray<string> {
   const first = Math.min(...centuries);
   const count = Math.max(...centuries) - first + 1;
   return Array.from({ length: count }, (_value, index) => String(first + index));
-}
-
-function knownTraits(): TraitValues {
-  const loaded = family();
-  const known = valuesByFamily.get(loaded) ?? readTraits(loaded);
-  valuesByFamily.set(loaded, known);
-  return known;
 }
 
 function newsOf(id: string): ReadonlyArray<NewsState> {
@@ -124,30 +136,26 @@ function placesOf({ id }: Person): ReadonlyArray<string> {
   return values.size === 0 ? [UnknownTrait.PLACE] : [...values];
 }
 
-function readTraits({ documents, people, surnames }: Family): TraitValues {
-  const documented = new Set(documents.flatMap((document) => document.people));
-  const known = new Set(surnames);
-  const valuesOf = (read: (person: Person) => ReadonlyArray<string>): PersonValues =>
-    new Map(people.map((person) => [person.id, person.isPlaceholder === true ? [] : read(person)]));
-  return {
-    [TraitKind.DOCUMENTS]: valuesOf(({ id }) => [
-      documented.has(id) ? DocumentState.WITH : DocumentState.WITHOUT,
-    ]),
-    [TraitKind.ERAS]: valuesOf(centuriesOf),
-    [TraitKind.LIVES]: valuesOf(({ isDeceased }) => [
-      isDeceased === true ? LifeState.DECEASED : LifeState.LIVING,
-    ]),
-    [TraitKind.PLACES]: valuesOf(placesOf),
-    [TraitKind.SURNAMES]: valuesOf(({ name }) => {
-      const words = name.split(SPACES_PATTERN).slice(1);
-      const names = new Set(words.filter((word) => known.has(word)));
-      return names.size === 0 ? [UnknownTrait.SURNAME] : [...names];
-    }),
-  };
+function surnamesOf({ name }: Person): ReadonlyArray<string> {
+  const words = name.split(SPACES_PATTERN).slice(1);
+  const names = new Set(words.filter((word) => familySurnames().has(word)));
+  return names.size === 0 ? [UnknownTrait.SURNAME] : [...names];
+}
+
+function valuesOf(read: (person: Person) => ReadonlyArray<string>): () => PersonValues {
+  return rememberedByFamily(
+    () =>
+      new Map(
+        family().people.map((person) => [
+          person.id,
+          person.isPlaceholder === true ? [] : read(person),
+        ]),
+      ),
+  );
 }
 
 type PersonValues = ReadonlyMap<string, ReadonlyArray<string>>;
 
 export type TraitFilter = Readonly<Record<TraitKind, ReadonlyArray<string> | null>>;
 
-type TraitValues = Readonly<Record<Exclude<TraitKind, TraitKind.NEWS>, PersonValues>>;
+type TraitValues = Readonly<Record<Exclude<TraitKind, TraitKind.NEWS>, () => PersonValues>>;
