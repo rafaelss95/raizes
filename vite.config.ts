@@ -1,4 +1,4 @@
-import type { HtmlTagDescriptor, IndexHtmlTransformContext, Plugin } from 'vite';
+import type { HtmlTagDescriptor, IndexHtmlTransformContext, Plugin, Rolldown } from 'vite';
 import react from '@vitejs/plugin-react';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -6,6 +6,7 @@ import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import type { Family } from '#source/client/family/family-types';
+import type { BuiltChunk } from '#source/client/page/opening-files';
 import { calendarFamilyFile } from '#source/client/calendar/calendar-family-file';
 import { accessRulesFile } from '#source/client/family/access-rules-file';
 import { lockedDocument } from '#source/client/family/locked-document';
@@ -15,6 +16,8 @@ import { guestFamily } from '#source/client/guest/guest-family';
 import { treeNewsFile } from '#source/client/guest/tree-news-file';
 import { APP_START } from '#source/client/page/app-start';
 import { FAILURE_START } from '#source/client/page/failure-start';
+import { openingFiles } from '#source/client/page/opening-files';
+import { openingStart } from '#source/client/page/opening-start';
 import { pageHtml } from '#source/client/page/page-html';
 import { pageJson } from '#source/client/page/page-json';
 import { TEXT_SIZE_START } from '#source/client/page/text-size-start';
@@ -39,6 +42,7 @@ const CLIENT_FOLDER = fileURLToPath(new URL('source/client', import.meta.url));
 const EMPTY_LIST = '[]';
 const FAMILY_FILE = fileURLToPath(new URL('data/family.json', import.meta.url));
 const GUEST_PAGE = join(CLIENT_FOLDER, 'guest/index.html');
+const HEAD_END = '</head>';
 const HOME_ICON_PATH = '/icons/apple-touch-icon.png';
 const MARKUP_FOLDER = join(CLIENT_FOLDER, 'markup');
 const BACKGROUND_PATTERN = /--background: (?<color>#\w+);/u;
@@ -69,6 +73,7 @@ export default defineConfig({
   plugins: [
     react(),
     familyPage(),
+    firstVisitPlugin(),
     siteVersionPlugin(),
     treeNewsPlugin(),
     treeWatchPlugin(),
@@ -132,6 +137,48 @@ function accessRulesPlugin(): Plugin {
       }
     },
     name: 'access-rules',
+  };
+}
+
+function builtChunks(bundle: Rolldown.OutputBundle): ReadonlyArray<BuiltChunk> {
+  return Object.values(bundle).flatMap((file) =>
+    file.type === 'chunk'
+      ? [
+          {
+            facadeModuleId: file.facadeModuleId,
+            fileName: file.fileName,
+            imports: file.imports,
+            isEntry: file.isEntry,
+            styles: [...(file.viteMetadata?.importedCss ?? [])],
+          },
+        ]
+      : [],
+  );
+}
+
+function homeIconHtml(): string {
+  const icon = readFileSync(join(CLIENT_FOLDER, 'public', HOME_ICON_PATH), 'base64');
+  return `<link rel="apple-touch-icon" href="data:image/png;base64,${icon}" />`;
+}
+
+function firstVisitPlugin(): Plugin {
+  return {
+    name: 'first-visit',
+    transformIndexHtml: {
+      handler: (html, { bundle }): FilledPage | string => {
+        const files = bundle == null ? [] : openingFiles(builtChunks(bundle));
+        const addresses = files.map((file) => `/${file}`);
+        return addresses.length === 0
+          ? html
+          : {
+              html: html.replace(HEAD_END, `${homeIconHtml()}${HEAD_END}`),
+              tags: [
+                { children: openingStart(addresses), injectTo: 'head-prepend', tag: 'script' },
+              ],
+            };
+      },
+      order: 'post',
+    },
   };
 }
 
@@ -203,15 +250,12 @@ function filledPage(
     basename(file, extname(file)),
     readFileSync(join(MARKUP_FOLDER, file), 'utf8'),
   ]);
-  const homeIcon = readFileSync(join(CLIENT_FOLDER, 'public', HOME_ICON_PATH), 'base64');
   return {
     html: pageHtml(
       readFileSync(PAGE, 'utf8'),
       new Map(markupEntries),
       filename === GUEST_PAGE ? guestFamily(family) : memberFamily(family),
-    )
-      .replace(HOME_ICON_PATH, `data:image/png;base64,${homeIcon}`)
-      .replace(VERSION_MARK, siteVersion()),
+    ).replace(VERSION_MARK, siteVersion()),
     tags: [
       { children: THEME_START, injectTo: 'head', tag: 'script' },
       { children: TEXT_SIZE_START, injectTo: 'head', tag: 'script' },
