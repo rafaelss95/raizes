@@ -1,8 +1,13 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
+import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
+import { startParts } from '#source/client/app/lazy-parts';
+import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
+import { pageParts } from '#source/client/app/page-parts';
+import { ExportScreen } from '#source/client/export/export-screens';
 import { startExport } from '#source/client/export/export-window';
 import { closeOpening, openingPersonId } from '#source/client/scenes/opening/opening-film';
+import { exportOptionTexts } from '#source/client/texts/export-window-texts';
 import { openingTexts } from '#source/client/texts/opening-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import {
@@ -29,9 +34,26 @@ vi.mock(import('motion/react'), async (importOriginal) => {
   };
 });
 
+function exportPartAfter(arrival: Promise<null>): LazyPart {
+  const part = pageParts.find(({ windowName }) => windowName === WindowName.EXPORT);
+  if (part == null) {
+    throw new TypeError('The export window is not a part of the page.');
+  }
+  const load = async (): Promise<StartPart> => {
+    await arrival;
+    return part.load();
+  };
+  return { ...part, load };
+}
+
 beforeEach(() => prepareOpening(MotionPreference.REDUCED));
 
-afterEach(() => settled(() => closeOpening()));
+afterEach(() =>
+  settled(() => {
+    closeWindow(WindowName.EXPORT);
+    closeOpening();
+  }),
+);
 
 test('shows the end at once, still, and closes at once', async () => {
   pageButton().focus();
@@ -70,4 +92,18 @@ test('stays when Escape closes the window above it', async () => {
   expect(onClose).not.toHaveBeenCalled();
   fireEvent.keyDown(openingWindow(), { key: 'Escape' });
   await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+});
+
+test('opens the picture when the tap comes before its window loads', async () => {
+  const arrival = Promise.withResolvers<null>();
+  startParts([exportPartAfter(arrival.promise)], vi.fn<() => void>());
+  openFilm();
+  await waitFor(() => expect(stageOfEnd()).toBe('ready'));
+  await choose(pageCopy.saveImage);
+  expect(openWindows().has(WindowName.EXPORT)).toBe(false);
+  await settled(() => arrival.resolve(null));
+  await waitFor(() => expect(openWindows().get(WindowName.EXPORT)).toBe(ExportScreen.IMAGE));
+  const { name } = exportOptionTexts[ExportScreen.IMAGE];
+  await expect(screen.findByRole('dialog', { name })).resolves.toBeInTheDocument();
+  expect(onClose).not.toHaveBeenCalled();
 });

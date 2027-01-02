@@ -383,7 +383,7 @@ export const pageParts = [
 export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
   const names = new Set<WindowName>(windowNamesIn(new URLSearchParams(search)));
   if (storedText(StorageKey.OPENING) == null) {
-    names.add(WindowName.OPENING).add(WindowName.EXPORT);
+    names.add(WindowName.OPENING);
   }
   const windows = windowParts.filter(({ windowName }) => names.has(windowName));
   const view = viewParts.get(viewInAddress(search));
