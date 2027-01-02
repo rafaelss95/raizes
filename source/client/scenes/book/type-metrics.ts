@@ -1,5 +1,5 @@
-import type { PDFDocument, PDFFont } from 'pdf-lib';
-import { StandardFonts } from 'pdf-lib';
+import type { PDFDocument, PDFFont } from '@cantoo/pdf-lib';
+import { StandardFonts } from '@cantoo/pdf-lib';
 import type { WrittenSize } from '#source/client/scenes/book/book-press';
 import { BookFont } from '#source/client/scenes/book/book-types';
 

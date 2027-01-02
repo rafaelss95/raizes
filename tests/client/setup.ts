@@ -2,6 +2,7 @@ import { cleanup, configure } from '@testing-library/react';
 import { MotionGlobalConfig } from 'motion/react';
 import { setImmediate as nextTurn } from 'node:timers/promises';
 import { afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { noop } from '#source/client/design-system/noop';
 
 const consoleMethods = ['error', 'warn'] as const;
 const consoleMessages: string[] = [];
@@ -9,7 +10,7 @@ const consoleMessages: string[] = [];
 beforeAll(() => {
   configure({ testIdAttribute: 'data-part' });
   MotionGlobalConfig.skipAnimations = true;
-  Object.assign(Element.prototype, { scrollIntoView: vi.fn<() => void>() });
+  Object.assign(Element.prototype, { scrollIntoView: noop, scrollTo: noop });
 });
 
 beforeEach(() => {

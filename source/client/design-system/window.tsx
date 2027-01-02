@@ -7,6 +7,7 @@ import type { WindowFrame } from '#source/client/design-system/window-frame';
 import { IconButton } from '#source/client/design-system/button';
 import { gentleEasing, smoothEasing } from '#source/client/design-system/easing';
 import { BackIcon, CloseIcon } from '#source/client/design-system/icon';
+import { useStyleProperties } from '#source/client/design-system/style-properties';
 import { useMotionReduced, useSmallScreen } from '#source/client/design-system/use-screen';
 import { WindowBody, WindowPlace } from '#source/client/design-system/window-body';
 import { useWindowFrame } from '#source/client/design-system/window-frame';
@@ -29,8 +30,11 @@ export function Window(props: WindowProps): ReactNode {
     <Dialog.Root
       disablePointerDismissal
       modal={false}
-      onOpenChange={(_isOpen, { event, reason }) => {
-        if (reason !== ESCAPE_REASON || !event.defaultPrevented) {
+      onOpenChange={(_isOpen, change) => {
+        const isAnswered = change.reason === ESCAPE_REASON && change.event.defaultPrevented;
+        change.allowPropagation();
+        change.cancel();
+        if (!isAnswered) {
           frame.onClose();
         }
       }}
@@ -44,7 +48,8 @@ export function Window(props: WindowProps): ReactNode {
 }
 
 function WindowPopup({ frame, window }: FramedWindowProps): ReactNode {
-  const popup = useRef<HTMLDivElement>(null);
+  const popup = useStyleProperties<HTMLDivElement>({ '--window-order': String(frame.order) });
+  const opener = useRef(document.activeElement);
   const isStill = useMotionReduced() || frame.isInstant;
   const move = useSmallScreen() ? smallScreenMove : largeScreenMove;
   const start = { transform: move.start };
@@ -55,6 +60,7 @@ function WindowPopup({ frame, window }: FramedWindowProps): ReactNode {
       data-element={`${frame.name}-modal`}
       data-height={window.height ?? WindowHeight.CONTENT}
       data-screen
+      finalFocus={() => returnedFocus(popup.current, opener.current)}
       initialFocus={popup}
       onClick={(event: MouseEvent) => {
         if (event.target === event.currentTarget) {
@@ -80,7 +86,9 @@ function WindowPopup({ frame, window }: FramedWindowProps): ReactNode {
       >
         <WindowHead frame={frame} window={window} />
         {window.top == null ? null : <div className="sheet-tabs">{window.top}</div>}
-        <WindowBody value={[frame.value, window.view].join(' ')}>{window.children}</WindowBody>
+        <WindowBody isLive={window.isLive} value={[frame.value, window.view].join(' ')}>
+          {window.children}
+        </WindowBody>
         {window.foot == null ? null : <div className="sheet-foot">{window.foot}</div>}
       </Moving>
     </Dialog.Popup>
@@ -120,6 +128,13 @@ function WindowHead({ frame, window }: FramedWindowProps): ReactNode {
   );
 }
 
+function returnedFocus(popup: HTMLElement | null, opener: Element | null): HTMLElement | boolean {
+  const { activeElement, body } = document;
+  const isFocusFree =
+    activeElement == null || activeElement === body || popup?.contains(activeElement) !== false;
+  return isFocusFree && opener instanceof HTMLElement && opener.isConnected ? opener : isFocusFree;
+}
+
 type FramedWindowProps = { frame: WindowFrame; window: WindowProps };
 
 type WindowBack = { label: string; onPress: () => void };
@@ -131,6 +146,7 @@ export type WindowProps = {
   closeLabel: string;
   foot?: ReactNode;
   height?: WindowHeight | undefined;
+  isLive?: boolean | undefined;
   mark?: ReactNode;
   title: string;
   top?: ReactNode;

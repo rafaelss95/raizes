@@ -33,7 +33,7 @@ export function RecollectionScreen({ onClose }: ScreenProps): ReactNode {
   const { answer, askAgain } = useAnswer(loadQuestion);
   const view = outcome == null ? question?.id : OUTCOME_VIEW;
   return (
-    <PageWindow title={recollectionTexts.title} view={view}>
+    <PageWindow isLive title={recollectionTexts.title} view={view}>
       {answer == null ? <WaitingArea text={recollectionTexts.loading} /> : null}
       {answer?.failure == null ? null : (
         <WindowMessage

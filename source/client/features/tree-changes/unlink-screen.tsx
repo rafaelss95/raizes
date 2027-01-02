@@ -71,6 +71,7 @@ function UnlinkWindow({ onClose, personId }: UnlinkWindowProps): ReactNode {
     <PageWindow
       foot={subject == null ? null : <UnlinkFoot onCancel={onClose} status={status} />}
       height={WindowHeight.STEADY}
+      isLive
       mark={<AdminBadge />}
       title={pageCopy.unlink}
     >
