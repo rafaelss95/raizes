@@ -5,6 +5,7 @@ import { HttpStatus } from '#source/infrastructure/http-status';
 import { closedPermissions } from '#source/infrastructure/profile-permissions';
 import worker from '#source/infrastructure/worker';
 import { memoryStore } from '#tests/support/memory-store';
+import { siteAssets } from '#tests/support/site-assets';
 import {
   ADMINISTRATOR_EMAIL,
   callWorker,
@@ -49,14 +50,18 @@ async function guestFileStatus(path: string, accept = '*/*'): Promise<string> {
   const environment = {
     ...environmentFor(guestStore(), GUEST_EMAIL),
     ASSETS: {
-      fetch: ({ url }: Request): Promise<Response> => {
-        requested.push(new URL(url).pathname);
+      fetch: (request: Request): Promise<Response> => {
+        const { pathname } = new URL(request.url);
+        if (pathname === '/access-rules.json') {
+          return siteAssets().fetch(request);
+        }
+        requested.push(pathname);
         return Promise.resolve(new Response('site file'));
       },
     },
   };
-  const request = new Request(new URL(path, 'http://localhost'), { headers: { accept } });
-  const { status } = await worker.fetch(request, environment);
+  const visit = new Request(new URL(path, 'http://localhost'), { headers: { accept } });
+  const { status } = await worker.fetch(visit, environment);
   return `${String(status)} ${requested.join(' ')}`.trim();
 }
 
@@ -191,10 +196,12 @@ test.each([
   ['/assets/../index.html', '404'],
   ['/assets/%2e%2e/index.html', '404'],
   ['/assets/..%2findex.html', '404'],
+  ['/documents/doc-90.webp', '404'],
+  ['/documents/doc-90-thumb.webp', '404'],
   ['/documents/doc-13.webp', '404'],
   ['/documents/doc-13-thumb.webp', '404'],
   ['/documents/doc-999.webp', '404'],
-  ['/documents/doc-02.webp/..%2fdoc-13.webp', '404'],
+  ['/documents/doc-02.webp/..%2fdoc-90.webp', '404'],
   ['/documents/', '404'],
   ['/_headers', '404'],
 ])('gives a guest %s as %s', async (path, answer) => {

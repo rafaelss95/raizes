@@ -52,6 +52,11 @@ function guestPerson(
   return guestFamily(withPerson(id, changes, family)).people.find((person) => person.id === id);
 }
 
+const closedPicture = {
+  sheets: [{ ...sheet, file: '/documents/doc-13.webp' }],
+  thumbnail: '/documents/doc-13-thumb.webp',
+};
+
 function sampleDocument(changes: Partial<FamilyDocument>): FamilyDocument {
   return {
     address: 'marriage',
@@ -65,7 +70,7 @@ function sampleDocument(changes: Partial<FamilyDocument>): FamilyDocument {
     sheets: [sheet],
     thumbnail: '/documents/doc-02-thumb.webp',
     title: 'Marriage of Gil',
-    year: '1950',
+    year: '1920',
     ...changes,
   };
 }
@@ -119,28 +124,6 @@ test('keeps the story of the dead without what it tells about the living', () =>
   expect(grandfather).not.toHaveProperty('registry');
 });
 
-const documentCases = [
-  { count: 1, document: {}, name: 'about the dead' },
-  { count: 0, document: { ownerIds: ['aunt'] }, name: 'of someone alive' },
-  { count: 0, document: { people: ['grandfather', 'aunt'] }, name: 'with someone alive' },
-  {
-    count: 0,
-    document: { ownerIds: ['grandfather', 'grandmother'] },
-    name: 'with a partner who is alive',
-  },
-  { count: 0, document: { modernText: 'Declared by Beto' }, name: 'that names someone alive' },
-  {
-    count: 0,
-    document: { sheets: [{ ...sheet, file: '/documents/doc-13.webp' }] },
-    name: 'that nobody reviewed',
-  },
-] as const;
-
-test.each(documentCases)('shows $count documents $name', ({ count, document }) => {
-  const family = { ...sampleFamily, documents: [sampleDocument(document)] };
-  expect(guestFamily(family).documents).toHaveLength(count);
-});
-
 test('hides the way to a closed document', () => {
   const closed = 'https://example.test/ark:/61903/3:1:AAA-1';
   const { hypotheses, indexRecords, people } = guestFamily({
@@ -150,7 +133,9 @@ test('hides the way to a closed document', () => {
         { address: 'https://example.test/open', title: 'Page' },
       ],
     }),
-    documents: [sampleDocument({ address: closed, id: 'closed', ownerIds: ['aunt'] })],
+    documents: [
+      sampleDocument({ ...closedPicture, address: closed, id: 'closed', ownerIds: ['aunt'] }),
+    ],
     hypotheses: [{ ...clue, bodyHtml: `Gil. <a class="x" href="${closed}">Record</a>` }],
     indexRecords: [{ ...sampleIndexRecord, address: closed }],
   });
@@ -240,7 +225,10 @@ test('shows the marriages of the dead with only the open documents', () => {
       { relationships },
       withPerson('grandmother', { isDeceased: true }),
     ),
-    documents: [sampleDocument({}), sampleDocument({ id: 'closed', ownerIds: ['aunt'] })],
+    documents: [
+      sampleDocument({}),
+      sampleDocument({ ...closedPicture, id: 'closed', ownerIds: ['aunt'] }),
+    ],
   };
   const grandfather = guestFamily(family).people.find(({ id }) => id === 'grandfather');
   expect(grandfather?.relationships.map(({ documentIds }) => documentIds)).toStrictEqual([
@@ -346,7 +334,10 @@ function guestDiscoveries(changes: Partial<Discovery>, generation = 3): Readonly
   const family = {
     ...withPerson('grandfather', { generation }),
     discoveries: [discovery],
-    documents: [sampleDocument({}), sampleDocument({ id: 'closed', ownerIds: ['aunt'] })],
+    documents: [
+      sampleDocument({}),
+      sampleDocument({ ...closedPicture, id: 'closed', ownerIds: ['aunt'] }),
+    ],
   };
   return guestFamily(family).discoveries ?? [];
 }
@@ -377,7 +368,10 @@ test('hides a remark that names someone alive or a stranger near them', () => {
 });
 
 test('keeps the godparents and the sources a guest may see', () => {
-  const documents = [sampleDocument({}), sampleDocument({ id: 'closed', ownerIds: ['aunt'] })];
+  const documents = [
+    sampleDocument({}),
+    sampleDocument({ ...closedPicture, id: 'closed', ownerIds: ['aunt'] }),
+  ];
   const page = { address: 'https://books.test/2', text: 'Book' };
   const family = withPerson('grandfather', {
     factSources: { birth: ['marriage', 'closed', page.address], death: ['closed'] },

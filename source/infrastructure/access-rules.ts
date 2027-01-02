@@ -82,6 +82,7 @@ function documentRule(entry: unknown): DocumentRule {
   return {
     files: textsOf(valueAt(entry, 'files')),
     id: String(valueAt(entry, 'id')),
+    isOpenToGuests: valueAt(entry, 'isOpenToGuests') === true,
     isReserved: valueAt(entry, 'isReserved') !== false,
     ownerIds: textsOf(valueAt(entry, 'ownerIds')),
     people: textsOf(valueAt(entry, 'people')),
@@ -110,6 +111,7 @@ export type AccessRules = {
 export type DocumentRule = {
   files: ReadonlyArray<string>;
   id: string;
+  isOpenToGuests: boolean;
   isReserved: boolean;
   ownerIds: ReadonlyArray<string>;
   people: ReadonlyArray<string>;

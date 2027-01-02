@@ -13,6 +13,9 @@ const AUDIENCE = 'guest-session-audience';
 const DAY_IN_SECONDS = 86_400;
 const GUEST_EMAIL = 'guest@example.test';
 const MINUTE_IN_SECONDS = 60;
+const OPEN_LETTER_RULES = JSON.stringify({
+  documents: [{ files: ['doc-02'], id: 'letter', isOpenToGuests: true, isReserved: false }],
+});
 const SECOND_IN_MILLISECONDS = 1000;
 const SESSION_IN_MINUTES = GUEST_SESSION_IN_HOURS * MINUTE_IN_SECONDS;
 const LATER_IN_MINUTES = SESSION_IN_MINUTES + SESSION_IN_MINUTES;
@@ -47,7 +50,7 @@ async function visit(email: string, path: string, minutesAgo: number | null): Pr
   );
   const headers = { 'cf-access-jwt-assertion': token };
   return worker.fetch(new Request(`${SITE}${path}`, { headers }), {
-    ...environmentFor(store, ''),
+    ...environmentFor(store, '', { 'access-rules.json': OPEN_LETTER_RULES }),
     ACCESS_AUDIENCE: AUDIENCE,
     ACCESS_TEAM_DOMAIN: TEAM_DOMAIN,
     AUTHENTICATION_MODE: 'access',

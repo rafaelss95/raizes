@@ -2,7 +2,6 @@ import { expect, test, vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { readingTextsFile, withoutReadingTexts } from '#source/client/family/reading-texts';
 import { guestFamily } from '#source/client/guest/guest-family';
-import { openDocuments } from '#source/client/guest/open-documents';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { guestPage } from '#source/infrastructure/guest-page';
 import { memoryStore } from '#tests/support/memory-store';
@@ -98,15 +97,13 @@ test('fails instead of showing more than it should', async () => {
 });
 
 test('judges a document by its texts, which the page of the family does not have', async () => {
-  const [openId = ''] = openDocuments;
   const open = {
     ...sampleDocument,
-    id: openId,
     ownerIds: [],
     passages: [],
     people: [],
     sheets: [],
-    thumbnail: `/documents/${openId}.webp`,
+    thumbnail: '/documents/doc-02.webp',
   };
   const home = pageWith({ ...sampleFamily, documents: [withoutReadingTexts(open)] });
   const secret = { ...open, modernText: 'CPF 123.456.789-09' };

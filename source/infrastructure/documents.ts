@@ -300,6 +300,6 @@ type FamilyReaders = {
   familyReach: ReservedReach;
 };
 
-type KnownDocument = BuiltDocument & DocumentRule;
+type KnownDocument = BuiltDocument & Omit<DocumentRule, 'isOpenToGuests'>;
 
 type ShownDocument = AccessState & Omit<KnownDocument, 'isReserved' | keyof CitedPeople>;
