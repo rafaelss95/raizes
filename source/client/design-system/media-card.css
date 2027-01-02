@@ -1,0 +1,5 @@
+[data-screen] .document-card {
+  background-color: var(--document-card-fill, var(--plaque));
+  border: 0.0625rem solid var(--document-card-border, var(--border-soft));
+  padding: var(--space-8);
+}

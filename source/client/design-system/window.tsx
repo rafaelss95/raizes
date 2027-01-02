@@ -10,6 +10,7 @@ import { BackIcon, CloseIcon } from '#source/client/design-system/icon';
 import { useMotionReduced, useSmallScreen } from '#source/client/design-system/use-screen';
 import { WindowBody, WindowPlace } from '#source/client/design-system/window-body';
 import { useWindowFrame } from '#source/client/design-system/window-frame';
+import { largeScreenMove, smallScreenMove } from '#source/client/design-system/window-motion';
 import '#source/client/design-system/window.css';
 
 export enum WindowHeight {
@@ -18,8 +19,6 @@ export enum WindowHeight {
 }
 
 const ESCAPE_REASON = 'escape-key';
-const LARGE_SCREEN_START = 'translateY(1.125rem) scale(0.96)';
-const SMALL_SCREEN_START = 'translateY(100%)';
 const stillMove = { duration: 0 };
 const fade = { duration: 0.24, ease: gentleEasing } as const;
 const rise = { duration: 0.32, ease: smoothEasing } as const;
@@ -47,7 +46,8 @@ export function Window(props: WindowProps): ReactNode {
 function WindowPopup({ frame, window }: FramedWindowProps): ReactNode {
   const popup = useRef<HTMLDivElement>(null);
   const isStill = useMotionReduced() || frame.isInstant;
-  const start = { transform: useSmallScreen() ? SMALL_SCREEN_START : LARGE_SCREEN_START };
+  const move = useSmallScreen() ? smallScreenMove : largeScreenMove;
+  const start = { transform: move.start };
   return (
     <Dialog.Popup
       aria-modal="true"
@@ -72,7 +72,7 @@ function WindowPopup({ frame, window }: FramedWindowProps): ReactNode {
       }
     >
       <Moving
-        animate={{ transform: 'none' }}
+        animate={{ transform: move.rest }}
         className="list-box suggestion-box"
         exit={start}
         initial={isStill ? false : start}

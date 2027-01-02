@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
+import '#source/client/design-system/media-card.css';
 
 export enum BadgeTone {
   PLAIN = 'plain',
