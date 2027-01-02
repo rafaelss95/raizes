@@ -4,12 +4,25 @@ const LIGHT_MARGIN_IN_PIXELS = 6;
 const POINTER_INSET_IN_PIXELS = 24;
 const SAME_PLACE_IN_PIXELS = 0.5;
 const SCREEN_EDGE_IN_PIXELS = 4;
+const SETTLE_TIME_IN_MILLISECONDS = 90;
 
 export enum NoteSide {
   ABOVE = 'above',
   BELOW = 'below',
   BESIDE = 'beside',
   OVER = 'over',
+}
+
+export function approachedBox(box: ScreenBox, goal: ScreenBox, elapsed: number): ScreenBox {
+  const share = 1 - Math.exp(-elapsed / SETTLE_TIME_IN_MILLISECONDS);
+  const moved = (from: number, to: number): number => from + (to - from) * share;
+  const next = {
+    bottom: moved(box.bottom, goal.bottom),
+    left: moved(box.left, goal.left),
+    right: moved(box.right, goal.right),
+    top: moved(box.top, goal.top),
+  };
+  return isSameBox(next, goal) ? goal : next;
 }
 
 export function isInsideBox({ bottom, left, right, top }: ScreenBox, outer: ScreenBox): boolean {
@@ -56,7 +69,7 @@ export function notePlace({ area, light, note }: NoteSpace): NotePlace {
   return { left, pointer, side: NoteSide.OVER, top: farTop };
 }
 
-export function isSameBox(one: ScreenBox, other: ScreenBox): boolean {
+function isSameBox(one: ScreenBox, other: ScreenBox): boolean {
   return (
     Math.max(
       Math.abs(one.bottom - other.bottom),

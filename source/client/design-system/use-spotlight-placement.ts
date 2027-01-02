@@ -1,19 +1,22 @@
+import type { MotionValue } from 'motion/react';
 import type { RefObject } from 'react';
-import { useRef, useState } from 'react';
+import { useMotionValue } from 'motion/react';
+import { useState } from 'react';
 import type { ScreenBox, NotePlace } from '#source/client/design-system/spotlight-placement';
 import {
-  isSameBox,
+  approachedBox,
   isSameNotePlace,
   lightBox,
   notePlace,
 } from '#source/client/design-system/spotlight-placement';
+import { useMotionReduced } from '#source/client/design-system/use-screen';
 
 export function useSpotlightPlacement({ area, index, note }: SpotlightParts): SpotlightPlacement {
-  const [light, setLight] = useState<ScreenBox>(wholeScreen);
+  const light = useMotionValue<ScreenBox>(wholeScreen());
+  const isStill = useMotionReduced();
   const [place, setPlace] = useState<NotePlace | null>(null);
   const [readyIndex, setReadyIndex] = useState<number | null>(null);
-  const arrived = useRef<ScreenBox | null>(null);
-  const follow = (target: ScreenBox): void => {
+  const follow = (target: ScreenBox, elapsed: number): void => {
     if (area.current == null || note.current == null) {
       return;
     }
@@ -23,16 +26,13 @@ export function useSpotlightPlacement({ area, index, note }: SpotlightParts): Sp
       light: goal,
       note: { height: note.current.offsetHeight, width: note.current.offsetWidth },
     });
-    setLight((current) => (isSameBox(current, goal) ? current : goal));
+    light.set(isStill ? goal : approachedBox(light.get(), goal, elapsed));
     setPlace((current) => (isSameNotePlace(current, nextPlace) ? current : nextPlace));
-    if (arrived.current != null && isSameBox(arrived.current, goal)) {
+    if (light.get() === goal) {
       setReadyIndex(index);
     }
   };
-  const handleArrival = (): void => {
-    arrived.current = light;
-  };
-  return { follow, handleArrival, isReady: readyIndex === index, light, note: place };
+  return { follow, isReady: readyIndex === index, light, note: place };
 }
 
 function wholeScreen(): ScreenBox {
@@ -46,9 +46,8 @@ type SpotlightParts = {
 };
 
 type SpotlightPlacement = {
-  follow: (target: ScreenBox) => void;
-  handleArrival: () => void;
+  follow: (target: ScreenBox, elapsed: number) => void;
   isReady: boolean;
-  light: ScreenBox;
+  light: MotionValue<ScreenBox>;
   note: NotePlace | null;
 };

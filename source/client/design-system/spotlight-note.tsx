@@ -2,7 +2,7 @@ import type { ReactNode, RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { div as Moving } from 'motion/react-m';
 import type { NotePlace } from '#source/client/design-system/spotlight-placement';
-import { smoothEasing } from '#source/client/design-system/easing';
+import { gentleEasing, smoothEasing } from '#source/client/design-system/easing';
 
 const atOnce = { duration: 0 } as const;
 const hidden = { opacity: 0, y: 8 } as const;
@@ -11,7 +11,7 @@ const moving = { '--pointer': atOnce, left: atOnce, top: atOnce } as const;
 const hiding = { ...moving, opacity: atOnce, y: atOnce } as const;
 const showing = {
   ...moving,
-  opacity: { duration: 0.24 },
+  opacity: { duration: 0.24, ease: gentleEasing },
   y: { duration: 0.34, ease: smoothEasing },
 } as const;
 
