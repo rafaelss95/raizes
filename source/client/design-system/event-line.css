@@ -39,7 +39,9 @@
   border: 0;
   color: var(--accent);
   cursor: pointer;
-  font: inherit;
+  font-size: inherit;
+  font-weight: var(--event-weight, 400);
+  line-height: inherit;
   padding: 0;
   text-align: start;
   text-decoration: underline;
