@@ -81,10 +81,6 @@ export function pointAt(element: FakeElement | null): void {
   page.pointed = element;
 }
 
-export function press(look: ElementLook): void {
-  controlLike(look).fire('click');
-}
-
 export function pressPageKey(key: string): void {
   page.body.fire('keydown', { key });
 }

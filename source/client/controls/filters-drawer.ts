@@ -50,7 +50,7 @@ function canCloseWithEscape(): boolean {
 
 function setDrawerOpen(isOpen: boolean): void {
   if (isOpen && isPhone() && !isHidden(elementOf('person-panel', HTMLElement))) {
-    elementOf('close-panel', HTMLElement).click();
+    pageAction('leavePanel')();
   }
   if (isOpen && !isDrawerOpen() && viewState.traits[TraitKind.NEWS] == null) {
     newPeople.refresh();

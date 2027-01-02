@@ -35,7 +35,9 @@ test('keeps the spaces between the years of a card', () =>
   expect(ruleOf('styles/canopy.css', 'years')).toContain('white-space: pre;'));
 
 test('keeps the pin of a place beside its name when the line breaks', () =>
-  expect(ruleOf('styles/panel.css', 'fact-place', 'place-pin')).toContain('position: absolute;'));
+  expect(ruleOf('design-system/fact-parts.css', 'fact-place', 'place-pin')).toContain(
+    'position: absolute;',
+  ));
 
 test('lets the count of a tab go below its name when both do not fit', () =>
   expect(ruleOf('styles/suggestions.css', 'suggestion-tab')).toContain('flex-wrap: wrap;'));

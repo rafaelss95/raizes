@@ -114,7 +114,7 @@ test('selects a person with a tap and ignores the click that follows it', () => 
   tap(cardOf('father'));
   expect(viewState.selectedId).toBe('father');
   tap(cardOf('mother'));
-  controlOf('close-panel').fire('click', { clientX: 12, clientY: 10, preventDefault });
+  controlOf('person-panel').fire('click', { clientX: 12, clientY: 10, preventDefault });
   expect(preventDefault).not.toHaveBeenCalled();
 });
 
@@ -124,11 +124,11 @@ test('swallows the click that a tap leaves on the panel', () => {
   pointAt(card);
   finger('pointerdown', 1, 10, 10);
   finger('pointerup', 1, 10, 10);
-  controlOf('close-panel').fire('click', { clientX: 12, clientY: 10, preventDefault });
+  controlOf('person-panel').fire('click', { clientX: 12, clientY: 10, preventDefault });
   expect(preventDefault).toHaveBeenCalledOnce();
   expect(viewState.selectedId).toBe('father');
-  controlOf('close-panel').fire('click', { clientX: 12, clientY: 10 });
-  expect(viewState.selectedId).toBeNull();
+  controlOf('person-panel').fire('click', { clientX: 12, clientY: 10, preventDefault });
+  expect(preventDefault).toHaveBeenCalledOnce();
 });
 
 test('opens the siblings with a tap on their bud', () => {
@@ -166,8 +166,10 @@ test.each([
 });
 
 test('goes into the panel with the keyboard and back to the card with Escape', () => {
+  const focusSheet = vi.fn<() => void>();
+  registerPageActions({ focusSheet });
   cardOf('father').fire('keydown', { key: 'Enter' });
-  expect(PageElement.focused).toBe(controlOf('close-panel'));
+  expect(focusSheet).toHaveBeenCalledOnce();
   controlOf('person-panel').fire('keydown', { key: 'a' });
   expect(viewState.selectedId).toBe('father');
   controlOf('person-panel').fire('keydown', { key: 'Escape' });

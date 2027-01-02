@@ -211,6 +211,7 @@ function IconPath(props: IconPathProps): ReactNode {
   return (
     <svg
       aria-hidden="true"
+      className="drawn-icon"
       fill="none"
       height={size}
       stroke="currentColor"

@@ -1,21 +1,13 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
-import { viewInAddress } from '#source/client/app/page-address';
-import { doubts, levelMoves, levelNote } from '#source/client/app/panel-parts';
+import { hasPersonInAddress, viewInAddress } from '#source/client/app/page-address';
+import { personSheet } from '#source/client/app/panel-parts';
 import { filters, legend, menu, messages, todayDates } from '#source/client/app/surface-parts';
 import { contextMenu, fileExport, searchDocuments } from '#source/client/app/tool-parts';
 import { fireflies, map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
-const glossaryWords: LazyPart = {
-  actions: ['markGlossary'],
-  load: async (): Promise<StartPart> => {
-    const { startWordNotes } = await import('#source/client/glossary/word-notes');
-    return startWordNotes;
-  },
-  windowName: null,
-};
 const notifications: LazyPart = {
   actions: ['seeNews', 'showNews', 'toggleNotifications'],
   load: async (): Promise<StartPart> => {
@@ -363,12 +355,9 @@ export const pageParts = [
   filters,
   legend,
   viewDrawings,
+  personSheet,
   menu,
   notifications,
-  doubts,
-  levelMoves,
-  glossaryWords,
-  levelNote,
   searchDocuments,
   contextMenu,
   map,
@@ -386,7 +375,7 @@ export function firstScreenParts(search: string): ReadonlyArray<LazyPart> {
   }
   const windows = windowParts.filter(({ windowName }) => names.has(windowName));
   const view = viewParts.get(viewInAddress(search));
-  return view == null ? windows : [view, ...windows];
+  return [hasPersonInAddress(search) ? [personSheet] : [], view ?? [], windows].flat();
 }
 
 export function guestParts(): ReadonlyArray<LazyPart> {

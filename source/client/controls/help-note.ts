@@ -1,9 +1,8 @@
-import { pageAction } from '#source/client/app/page-actions';
 import { closestElement, isInside } from '#source/client/controls/elements';
 import { helpNotePlacement } from '#source/client/controls/tooltip-placement';
 import { elementOf } from '#source/client/page/dom';
 
-const OPENER_SELECTOR = '[data-help], [data-glossary-word]';
+const OPENER_SELECTOR = '[data-help]';
 const note: HelpNote = { element: null, opener: null };
 
 export function hideHelpNote(): void {
@@ -37,7 +36,7 @@ export function startHelpNote(): void {
   );
 }
 
-export function toggleHelpNote(opener: HTMLElement, { html, label }: Explanation): void {
+function toggleHelpNote(opener: HTMLElement, { html, label }: Explanation): void {
   const { element } = note;
   const wasOpen = opener === note.opener;
   hideHelpNote();
@@ -107,15 +106,10 @@ function pressHelpButton(event: Event): void {
   }
   event.preventDefault();
   event.stopPropagation();
-  const { help = '', subject } = button.dataset;
-  if (subject == null) {
-    toggleHelpNote(button, {
-      html: elementOf(`help-text-${help}`, HTMLElement).innerHTML,
-      label: button.getAttribute('aria-label') ?? '',
-    });
-  } else {
-    pageAction('explainLevels')(button);
-  }
+  toggleHelpNote(button, {
+    html: elementOf(`help-text-${button.dataset.help ?? ''}`, HTMLElement).innerHTML,
+    label: button.getAttribute('aria-label') ?? '',
+  });
 }
 
 type Explanation = { html: string; label: string };

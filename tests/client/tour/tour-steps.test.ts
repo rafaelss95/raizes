@@ -5,7 +5,7 @@ import { tourTexts } from '#source/client/texts/tour-texts';
 import { tourSteps } from '#source/client/tour/tour-steps';
 import { watchSuggestionOpening } from '#tests/client/app/fakes/suggestion-opening';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf } from '#tests/client/controls/fakes/controls-page';
+import { controlLike, controlOf } from '#tests/client/controls/fakes/controls-page';
 import { sceneFamily } from '#tests/support/scene-family';
 
 const button = { bottom: 580, height: 40, left: 20, right: 120, top: 540, width: 100 };
@@ -26,7 +26,8 @@ test('shows the visitor, a relative, and where to suggest', () => {
   expect(suggest?.target()).toBeNull();
   sheet?.onNext?.();
   expect(viewState.selectedId).not.toBeNull();
-  controlOf('suggest-from-panel').bounds = button;
+  controlOf('person-panel').innerHTML = '<button data-part="suggest-from-panel"></button>';
+  controlLike({ part: 'suggest-from-panel' }).bounds = button;
   expect(suggest?.target()).not.toBeNull();
   suggest?.onTouch?.();
   expect(opening).toHaveBeenCalledOnce();

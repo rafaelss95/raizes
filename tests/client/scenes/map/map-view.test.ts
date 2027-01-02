@@ -92,7 +92,7 @@ test('follows a person from another view, also outside the chosen branches', () 
 test('opens the address of a person with the sheet over the map', () => {
   openMap('&person=father');
   expect(viewState.mapSheet).toStrictEqual(routeOf('father'));
-  expect(controlOf('person-panel').textContent).toContain('Beto Lago');
+  expect(controlOf('person-panel').getAttribute('aria-label')).toContain('Beto Lago');
   openPerson('grandfather');
   expect(viewState.selectedId).toBeNull();
 });
@@ -101,7 +101,7 @@ test('opens the sheet of the person on the route', () => {
   openMap('&route=grandfather');
   pageAction('selectPerson')('grandfather');
   vi.advanceTimersByTime(LONG_ENOUGH);
-  expect(controlOf('person-panel').textContent).toContain('Gil Lago Filho');
+  expect(controlOf('person-panel').getAttribute('aria-label')).toContain('Gil Lago Filho');
 });
 
 test('opens the journey over the map', () => {

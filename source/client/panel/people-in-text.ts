@@ -1,6 +1,4 @@
 import { family } from '#source/client/family/family-store';
-import { escapedHtml } from '#source/client/page/dom';
-import { chipHtml } from '#source/client/panel/chips';
 import { tellerPattern } from '#source/client/texts/teller-texts';
 
 const SPECIAL_PATTERN = /[$()*+.?[\\\]^{|}]/gu;
@@ -25,14 +23,6 @@ export function textWithTellers(text: string): ReadonlyArray<TextPart> {
   return [parts, { personId: null, text: text.slice(end) }]
     .flat()
     .filter((part) => part.text.length > 0);
-}
-
-export function textWithTellersHtml(text: string): string {
-  return textWithTellers(text)
-    .map((part) =>
-      part.personId == null ? escapedHtml(part.text) : chipHtml(part.personId, part.text),
-    )
-    .join('');
 }
 
 function tellerIds(text: string): ReadonlyMap<string, string> {

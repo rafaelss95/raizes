@@ -13,4 +13,4 @@ export function LinkReason(props: LinkReasonProps): ReactNode {
   );
 }
 
-type LinkReasonProps = { children: string; label?: string };
+type LinkReasonProps = { children: ReactNode; label?: string | undefined };

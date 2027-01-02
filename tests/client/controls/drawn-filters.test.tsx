@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { openingConfirmations } from '#source/client/controls/confirmation-filter';
 import { isDrawerOpen, treeArea } from '#source/client/controls/drawer-space';
@@ -97,13 +98,11 @@ test('covers the tree from below on a phone, and closes the panel of the person'
     ),
   );
   expect(treeArea().isCovered).toBe(false);
-  const panel = elementOf('person-panel', HTMLElement);
-  panel.hidden = false;
-  elementOf('close-panel', HTMLElement).addEventListener('click', () => {
-    panel.hidden = true;
-  });
+  const leavePanel = vi.fn<() => void>();
+  registerPageActions({ leavePanel });
+  elementOf('person-panel', HTMLElement).hidden = false;
   await pressFiltersButton();
-  expect(panel).not.toBeVisible();
+  expect(leavePanel).toHaveBeenCalledOnce();
   expect(treeArea()).toMatchObject({ height: DRAWER_HEIGHT_IN_PIXELS, isCovered: true });
   expect(rootLength('--filters-height')).toBe('250px');
 });

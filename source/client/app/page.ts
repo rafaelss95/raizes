@@ -21,7 +21,12 @@ import { isTreeSearched } from '#source/client/controls/tree-matches';
 import { familyOrNull } from '#source/client/family/family-file';
 import { isGuest } from '#source/client/family/family-store';
 import { elementOf } from '#source/client/page/dom';
-import { renderPanel, selectPerson, startPersonPanel } from '#source/client/panel/person-panel';
+import {
+  leavePanel,
+  renderPanel,
+  selectPerson,
+  startPersonPanel,
+} from '#source/client/panel/person-panel';
 import { withLoadedDocuments } from '#source/client/scenes/documents/documents-client';
 import { startThumbnails } from '#source/client/scenes/documents/picture-state';
 import { CHANGES_FAILURE_TEXT } from '#source/client/texts/tree-news-texts';
@@ -116,6 +121,7 @@ function registerActions(): void {
     hasMapMoved,
     highlightFanFamilies,
     isFanFamilyChosen,
+    leavePanel,
     moveView,
     openPerson,
     redrawWithMotion,

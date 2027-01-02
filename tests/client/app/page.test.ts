@@ -47,7 +47,7 @@ test('opens on the person and the filters of the address', () => {
     selectedId: 'aunt',
     traits: { ...anyTrait, [TraitKind.LIVES]: [LifeState.LIVING] },
   });
-  expect(controlOf('person-panel').textContent).toContain('Eva do Bosque');
+  expect(controlOf('person-panel').getAttribute('aria-label')).toContain('Eva do Bosque');
   expect(controlOf('filters-badge').hidden).toBe(false);
   expect(controlOf('filters-badge').textContent).toBe('4');
   expect(history.address.search).toBe(search);
@@ -66,7 +66,7 @@ test('opens the details of a person in the family view again', () => {
   expect(viewState).toMatchObject({ focusedId: 'aunt', selectedId: 'aunt' });
   expect(controlOf('person-panel').hidden).toBe(false);
   expect(history.address.search).toBe(search);
-  controlOf('close-panel').click();
+  pageAction('leavePanel')();
   expect(history.address.search).toBe('?view=family&person=aunt');
 });
 

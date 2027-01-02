@@ -5,3 +5,13 @@
   font-weight: 600;
   padding: var(--space-7) var(--space-12);
 }
+
+.chip.weak-link {
+  align-items: start;
+  flex-direction: column;
+}
+
+.weak-link-note[data-tone='quiet'] {
+  color: var(--text-soft);
+  font-size: var(--font-size-11-5);
+}

@@ -35,7 +35,7 @@ export const SAMPLE_MARKUP = `
   <button data-element="help-branches" class="help-button" data-help="branches"></button>
   <div data-element="help-text-branches" hidden>Cada ramo.</div>
 </aside>
-<aside data-element="person-panel" class="panel" hidden><button data-element="close-panel"></button></aside>
+<aside data-element="person-panel" class="panel" hidden></aside>
 <div data-element="hint"></div>
 <div data-element="messages"></div>
 <button data-element="suggestion-button"></button>

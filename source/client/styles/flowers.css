@@ -59,13 +59,6 @@
   position: relative;
 }
 
-.panel-role .flower {
-  box-sizing: content-box;
-  display: inline-block;
-  padding-right: var(--space-5);
-  vertical-align: -0.1875rem;
-}
-
 @keyframes flower-bloom {
   from {
     opacity: 0;

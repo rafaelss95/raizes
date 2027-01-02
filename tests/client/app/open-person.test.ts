@@ -26,7 +26,7 @@ test('grows the branch that hides a person', () => {
   expect(personIdsIn({ inside: 'world', part: 'card' })).not.toContain('half');
   openPerson('half');
   expect(markedPersonIds('selected', { inside: 'world', part: 'card' })).toStrictEqual(['half']);
-  expect(controlOf('person-panel').textContent).toContain('Caio Vale Lago');
+  expect(controlOf('person-panel').getAttribute('aria-label')).toContain('Caio Vale Lago');
   expect(viewState.reach).toBe(Reach.DIRECT);
 });
 
@@ -101,7 +101,7 @@ test('opens a person on the fan, and one that the fan does not draw', () => {
     'grandmother',
   ]);
   openPerson('aunt');
-  expect(controlOf('person-panel').textContent).toContain('Eva do Bosque');
+  expect(controlOf('person-panel').getAttribute('aria-label')).toContain('Eva do Bosque');
   expect(markedPersonIds('selected', { inside: 'world', role: 'button' })).toHaveLength(0);
 });
 
@@ -118,7 +118,7 @@ test('goes to the line of a person in the generations', () => {
   openPerson('grandfather');
   expect(viewState.branches).toStrictEqual(['lago', 'bosque']);
   expect(controlOf('filters-badge').textContent).toBe('1');
-  expect(controlOf('person-panel').textContent).toContain('Gil Lago Filho');
+  expect(controlOf('person-panel').getAttribute('aria-label')).toContain('Gil Lago Filho');
   openPerson('father');
   expect(viewState.selectedId).toBe('father');
 });

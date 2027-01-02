@@ -7,6 +7,7 @@ import { LevelList } from '#source/client/design-system/level-list';
 import { findPerson } from '#source/client/family/family-store';
 import { LinkLevel } from '#source/client/family/link-level';
 import { firmestFirst } from '#source/client/family/path-level';
+import { GlossaryText } from '#source/client/features/common/glossary-area';
 import { levelReason, toldLevel } from '#source/client/levels/level-reason';
 import { shownLevelChanges } from '#source/client/levels/shown-level-changes';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
@@ -23,7 +24,7 @@ const dashes = {
 
 export function ExplainedLevel({ level, personId, words }: ExplainedLevelProps): ReactNode {
   return (
-    <ToldLevel dash={dashes[level]} name={words}>
+    <ToldLevel dash={dashes[level]} name={<GlossaryText>{words}</GlossaryText>}>
       <HelpNote.Button label={panelCopy.helpWith(words)} mark={panelCopy.questionMark}>
         <LevelGuide personId={personId} />
       </HelpNote.Button>
@@ -60,7 +61,7 @@ function LevelGuide({ personId }: LevelGuideProps): ReactNode {
   );
 }
 
-function ToldReason({ person }: ToldReasonProps): ReactNode {
+function ToldReason({ person }: ToldLevelReasonProps): ReactNode {
   const { text, title } = levelReason(person);
   return <LevelList.Reason text={text} title={title} />;
 }
@@ -69,4 +70,4 @@ type ExplainedLevelProps = { level: LinkLevel; personId: string; words: string }
 
 type LevelGuideProps = { personId: string };
 
-type ToldReasonProps = { person: Person };
+type ToldLevelReasonProps = { person: Person };

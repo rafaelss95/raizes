@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import type { Person } from '#source/client/family/family-types';
 import type { LinkLevel } from '#source/client/family/link-level';
 import type { Doubt } from '#source/client/texts/confidence-texts';
-import { LinkReason } from '#source/client/design-system/link-reason';
 import { linkDoubt, parentsNote } from '#source/client/family/link-doubt';
 import { parentageWords } from '#source/client/family/parentage-words';
 import { ExplainedLevel } from '#source/client/features/common/level-guide';
+import { ToldReason } from '#source/client/features/common/told-reason';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 
 export function Parentage({ level, person }: ParentageProps): ReactNode {
@@ -17,17 +17,17 @@ export function Parentage({ level, person }: ParentageProps): ReactNode {
         <ExplainedLevel key={words} level={own} personId={person.id} words={words} />
       ))}
       {doubt == null ? null : <DoubtReasons doubt={doubt} />}
-      {doubt == null && note != null ? <LinkReason>{note}</LinkReason> : null}
+      {doubt == null && note != null ? <ToldReason>{note}</ToldReason> : null}
     </>
   );
 }
 
-function DoubtReasons({ doubt: { missing, reason } }: DoubtReasonsProps): ReactNode {
+export function DoubtReasons({ doubt: { missing, reason } }: DoubtReasonsProps): ReactNode {
   return (
     <>
-      <LinkReason label={confidenceTexts.why}>{reason}</LinkReason>
+      <ToldReason label={confidenceTexts.why}>{reason}</ToldReason>
       {missing.length === 0 ? null : (
-        <LinkReason label={confidenceTexts.missing}>{missing}</LinkReason>
+        <ToldReason label={confidenceTexts.missing}>{missing}</ToldReason>
       )}
     </>
   );

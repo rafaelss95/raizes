@@ -33,6 +33,7 @@ function LinkChips({ links }: WeakLinksProps): ReactNode {
             key={`${link.childId} ${link.parentId}`}
             note={note}
             onPress={() => openPerson(link.childId)}
+            personId={link.childId}
           >
             {text}
           </NotedChip>
