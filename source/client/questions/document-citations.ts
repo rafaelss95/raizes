@@ -1,7 +1,9 @@
 import { numberFrom, numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import type { FamilyDocument } from '#source/client/family/family-types';
 import { listAt } from '#source/client/app/api-client';
+import { rememberedByFamily } from '#source/client/family/family-memory';
 import { family } from '#source/client/family/family-store';
+import { groupedBy } from '#source/client/family/grouped';
 import { valueAt } from '#source/infrastructure/json-values';
 
 const AGE_PATTERN = /\d+(?= anos)/u;
@@ -24,20 +26,16 @@ enum CitedState {
   PRESENT = 'present',
 }
 
-export function citationsOf(personId: string): ReadonlyArray<Citation> {
+const citationsByPerson = rememberedByFamily(() => {
   const documents = family().documents.filter(({ isClue }) => isClue !== true);
-  return documents.flatMap((document) => {
-    const record: unknown = valueAt(document, 'record');
-    const years = yearsOf(document, record);
-    return listAt(record, 'people').flatMap((cited) => {
-      const match = valueAt(cited, 'match');
-      return years.length === 0 ||
-        valueAt(match, 'personId') !== personId ||
-        valueAt(match, 'isProbable') === true
-        ? []
-        : [citationFrom(cited, years)];
-    });
-  });
+  return groupedBy(
+    documents.flatMap((document) => personCitations(document)),
+    ({ personId }) => personId,
+  );
+});
+
+export function citationsOf(personId: string): ReadonlyArray<Citation> {
+  return citationsByPerson().get(personId) ?? [];
 }
 
 export function isDeadIn({ state }: Citation): boolean {
@@ -66,6 +64,20 @@ function citedState(cited: unknown): CitedState {
   return actingRoles.has(valueAt(cited, 'role')) ? CitedState.PRESENT : CitedState.MENTIONED;
 }
 
+function personCitations(document: FamilyDocument): ReadonlyArray<PersonCitation> {
+  const record: unknown = valueAt(document, 'record');
+  const years = yearsOf(document, record);
+  return listAt(record, 'people').flatMap((cited) => {
+    const match = valueAt(cited, 'match');
+    const personId = valueAt(match, 'personId');
+    return years.length === 0 ||
+      typeof personId !== 'string' ||
+      valueAt(match, 'isProbable') === true
+      ? []
+      : [{ ...citationFrom(cited, years), personId }];
+  });
+}
+
 function yearsOf({ year }: FamilyDocument, record: unknown): ReadonlyArray<number> {
   const facts = listAt(record, 'facts');
   const acts = facts.filter((fact) => valueAt(fact, 'kind') !== 'birth');
@@ -83,3 +95,7 @@ export type Citation = {
   name: string;
   state: CitedState;
 };
+
+type CitedPerson = { personId: string };
+
+type PersonCitation = Citation & CitedPerson;

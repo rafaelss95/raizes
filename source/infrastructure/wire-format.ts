@@ -102,6 +102,7 @@ export const CALENDAR_PATH = '/calendar.ics';
 export const CALENDAR_TOKEN_NAME = 'token';
 export const DOCUMENT_PICTURES_PATH = '/api/document-pictures';
 export const DOCUMENTS_PATH = '/api/documents';
+export const READING_TEXTS_PATH = `${DOCUMENTS_PATH}/texts`;
 export const EMAIL_NEWS_PATH = '/api/email-news';
 export const FILE_NAME_HEADER = 'x-nome';
 export const NOTIFICATIONS_PATH = '/api/notifications';

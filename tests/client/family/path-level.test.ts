@@ -1,4 +1,4 @@
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
@@ -121,4 +121,23 @@ test('starts again when the start person changes', () => {
   viewState.rootId = 'grandfather';
   expect(pathLevel('grandfather')).toBe(LinkLevel.DOCUMENT);
   expect(pathLevel('child')).toBe(LinkLevel.PROBABLE);
+});
+
+test('reads the proofs of the family once, whoever the start person is', () => {
+  const read = vi.fn<() => void>();
+  const { people, ...others } = familyWith({});
+  const watched = people.map((person) => ({
+    ...person,
+    get proof(): Proof {
+      read();
+      return person.proof;
+    },
+  }));
+  setFamily({ ...others, people: watched });
+  const levels = people.map(({ id }) => pathLevel(id));
+  expect(read.mock.calls).not.toStrictEqual([]);
+  read.mockClear();
+  viewState.rootId = 'grandfather';
+  expect(people.map(({ id }) => pathLevel(id))).toHaveLength(levels.length);
+  expect(read).not.toHaveBeenCalled();
 });

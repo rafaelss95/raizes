@@ -1,3 +1,4 @@
+import { registerPageActions } from '#source/client/app/page-actions';
 import { dayKey } from '#source/client/controls/menu';
 import { gedcomFile } from '#source/client/export/gedcom-file';
 import { family } from '#source/client/family/family-store';
@@ -7,7 +8,11 @@ import { exportContentsText, exportFileName } from '#source/client/texts/export-
 const GEDCOM_TYPE = 'text/vnd.familysearch.gedcom';
 const state = { address: '' };
 
-export function showFileExport(): void {
+export function startFileExport(): void {
+  registerPageActions({ showFileExport });
+}
+
+function showFileExport(): void {
   const today = new Date();
   const name = exportFileName(dayKey(today));
   const file = new File([gedcomFile(name, today)], name, { type: GEDCOM_TYPE });
