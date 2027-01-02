@@ -30,6 +30,7 @@ pnpm run dev
 - [First visit](docs/first-visit.md): Who opens the site for the first time sees the opening film, and only the mark of the site may come before it
 - [Lint exceptions](docs/lint-exceptions.md): This table lists the lint rules this repository turns off on top of the exceptions of the toolkit
 - [Operations](docs/operations.md): This guide covers local development, the encrypted files, the build, and the Cloudflare Worker that serves the site
+- [Proof of each link](docs/link-proofs.md): The build refuses a link between a person and a parent whose level asks for a proof that `data/family.json` does not have
 - [Screen tests](docs/screen-tests.md): These tests open the site in a real browser and compare it with pictures, films, and texts saved in `tests/screenshots`
 - [Texts of the documents](docs/reading-texts.md): The transcription, the text in today's words, the summary, and its links are almost half of what the page would weigh, and the tree needs none of them
 
