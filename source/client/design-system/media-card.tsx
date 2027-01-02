@@ -42,6 +42,32 @@ export function MediaCard(props: MediaCardProps): ReactNode {
   );
 }
 
+export function MediaLink(props: MediaLinkProps): ReactNode {
+  return (
+    <a
+      className="document-card media-link"
+      data-part={props.part}
+      href={props.address}
+      rel="noopener"
+      target="_blank"
+    >
+      <span className="document-thumbnail" data-picture="broken">
+        <svg aria-hidden="true" className="missing-picture" viewBox="0 0 24 24">
+          <use className="picture-shape" href="#missing-picture-shape" />
+        </svg>
+      </span>
+      <span>
+        <b className="document-name">{props.title}</b>
+        {props.notes.map((note) => (
+          <small className="document-note" key={note}>
+            {note}
+          </small>
+        ))}
+      </span>
+    </a>
+  );
+}
+
 function Thumbnail({ picture }: ThumbnailProps): ReactNode {
   switch (picture.state) {
     case MediaState.LOCKED:
@@ -122,6 +148,13 @@ type MediaCardProps = {
   onPress: () => void;
   part?: string | undefined;
   thumbnail: MediaPicture;
+  title: string;
+};
+
+type MediaLinkProps = {
+  address: string;
+  notes: ReadonlyArray<string>;
+  part?: string | undefined;
   title: string;
 };
 

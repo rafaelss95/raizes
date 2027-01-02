@@ -16,11 +16,7 @@ export function spokenPhrases(
       return sentencePhrases((familyDocument.todayText?.sentences ?? []).map(({ text }) => text));
     case TextPart.TRANSCRIPTION: {
       const places = familyDocument.passages.flatMap(({ lines }, passage) =>
-        lines.map((_line, index) => ({
-          firstLine: index,
-          lastLine: index,
-          passage,
-        })),
+        lines.map((_line, index) => ({ firstLine: index, lastLine: index, passage })),
       );
       return transcribedPhrases(familyDocument, startLine).map(
         ({ firstLine, lineCount, text }) => ({
@@ -35,10 +31,5 @@ export function spokenPhrases(
 }
 
 function sentencePhrases(sentences: ReadonlyArray<string>): ReadonlyArray<SpokenPhrase> {
-  return sentences.map((text, index) => ({
-    firstItem: index,
-    itemCount: 1,
-    places: [],
-    text,
-  }));
+  return sentences.map((text, index) => ({ firstItem: index, itemCount: 1, places: [], text }));
 }

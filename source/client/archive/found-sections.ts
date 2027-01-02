@@ -22,6 +22,6 @@ export function foundSections(
   });
 }
 
-type FoundItem = { hits: ItemHits; item: ArchiveItem };
+export type FoundItem = { hits: ItemHits; item: ArchiveItem };
 
 export type FoundSection = { items: ReadonlyArray<FoundItem>; title: string };

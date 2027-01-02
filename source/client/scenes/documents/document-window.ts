@@ -268,11 +268,7 @@ async function showSheets(
 ): Promise<void> {
   const { elements, images, reader } = windowElement;
   const { searchText } = windowElement;
-  const start = readingStart(familyDocument, {
-    isFromEnd,
-    passageIndex,
-    searchText,
-  });
+  const start = readingStart(familyDocument, { isFromEnd, passageIndex, searchText });
   for (const [index, { file }] of familyDocument.sheets.entries()) {
     const sheetImages = await loadedPicture(file);
     if (!isStillOpen(windowElement, openingNumber)) {
@@ -360,8 +356,4 @@ type Opening = DocumentOpening & OwnView;
 
 type OwnView = { isAsYourself?: boolean; isFromEnd?: boolean };
 
-type SheetsOpening = {
-  isFromEnd: boolean;
-  openingNumber: number;
-  passageIndex: number;
-};
+type SheetsOpening = { isFromEnd: boolean; openingNumber: number; passageIndex: number };

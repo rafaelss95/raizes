@@ -111,11 +111,7 @@ export class ReadingVoice {
     const start = this.#spokenLength ?? 0;
     const turn = this.#turn;
     const utterance = new SpeechSynthesisUtterance(phrase.text.slice(start));
-    Object.assign(utterance, {
-      lang: LANGUAGE,
-      rate: this.#rate,
-      voice: deviceVoice(),
-    });
+    Object.assign(utterance, { lang: LANGUAGE, rate: this.#rate, voice: deviceVoice() });
     const answerLimit = setTimeout(() => {
       if (turn === this.#turn) {
         this.#end(VoiceState.MISSING);

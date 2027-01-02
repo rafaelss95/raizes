@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, vi } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
@@ -150,7 +151,6 @@ test.each([
   ['questions', 'questions-modal'],
   ['opening', 'opening'],
   ['appearance', 'appearance-modal'],
-  ['archive', 'archive-modal'],
   ['stories=discoveries,cases', 'stories-modal'],
   ['stories=lago', 'stories-modal'],
   ['suggestion=aunt', 'suggestion-modal'],
@@ -169,28 +169,43 @@ test.each([
   expect(history.address.search).toBe('?view=canopy');
 });
 
+test.each([WindowName.ARCHIVE, WindowName.GLOSSARY])(
+  'opens the %s of the address and leaves it with the back button',
+  (name) => {
+    const { history } = openWholePage();
+    history.pushState({ layers: [name] }, '', `?view=canopy&${name}`);
+    history.go(0);
+    vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+    expect(openWindows().has(name)).toBe(true);
+    history.go(-1);
+    vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+    expect(openWindows().has(name)).toBe(false);
+    expect(history.address.search).toBe('?view=canopy');
+  },
+);
+
 test('opens a visit on the window of its address, above the person', () => {
   const { history } = openWholePage({ search: '?view=canopy&person=aunt&documents' });
-  expect(controlOf('archive-modal').hidden).toBe(false);
+  expect(openWindows().has(WindowName.ARCHIVE)).toBe(true);
   expect(controlOf('person-panel').hidden).toBe(false);
   expect(history.address.search).toBe('?view=canopy&person=aunt&archive');
-  controlOf('archive-modal').click();
+  closeWindow(WindowName.ARCHIVE);
   expect(history.address.search).toBe('?view=canopy&person=aunt');
   expect(history).toHaveLength(1);
 });
 
 test('returns from a document to the archive that it was opened from', () => {
   const { history } = openWholePage({ search: '?view=canopy&archive' });
-  controlLike({ data: { document: 'book' }, inside: 'archive-body' }).fire('click');
+  pageAction('openDocument')('book');
   expect(history.address.search).toBe('?view=canopy&archive&document=book');
   controlOf('document-close').click();
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(history.address.search).toBe('?view=canopy&archive');
-  expect(controlOf('archive-modal').hidden).toBe(false);
-  controlLike({ data: { document: 'book' }, inside: 'archive-body' }).fire('click');
+  expect(openWindows().has(WindowName.ARCHIVE)).toBe(true);
+  pageAction('openDocument')('book');
   controlLike({ data: { person: anyValue }, inside: 'document-original' }).fire('click');
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
-  expect(controlOf('archive-modal').hidden).toBe(true);
+  expect(openWindows().has(WindowName.ARCHIVE)).toBe(false);
   expect(history.address.search).toBe('?view=canopy&person=grandfather');
 });
 

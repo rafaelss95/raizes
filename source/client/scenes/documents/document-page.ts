@@ -41,10 +41,7 @@ export function followText(
   for (const [index, element] of [...text.querySelectorAll<HTMLElement>('.old-line')].entries()) {
     const isReading = index === readingIndex;
     if (isReading && !element.classList.contains('reading')) {
-      text.scrollTo({
-        behavior,
-        top: element.offsetTop - text.clientHeight * 0.4,
-      });
+      text.scrollTo({ behavior, top: element.offsetTop - text.clientHeight * 0.4 });
     }
     element.classList.toggle('line-read', index < readCount);
     element.classList.toggle('reading', isReading);
@@ -53,9 +50,7 @@ export function followText(
     return;
   }
   viewer.classList.toggle('finished', isFinished);
-  Object.assign(skip, {
-    textContent: isFinished ? documentTexts.readAgain : documentTexts.skip,
-  });
+  Object.assign(skip, { textContent: isFinished ? documentTexts.readAgain : documentTexts.skip });
   if (isFinished && !isBeingUsed(text)) {
     text.scrollTo({ behavior, top: end.offsetTop - 12 });
   }
@@ -84,12 +79,8 @@ export function showSheetPlace(
     return;
   }
   Object.assign(sheetPlace, { textContent: place });
-  Object.assign(nextSheet, {
-    disabled: nextId == null && sheetIndex === ownCount - 1,
-  });
-  Object.assign(previousSheet, {
-    disabled: previousId == null && sheetIndex === 0,
-  });
+  Object.assign(nextSheet, { disabled: nextId == null && sheetIndex === ownCount - 1 });
+  Object.assign(previousSheet, { disabled: previousId == null && sheetIndex === 0 });
   showLink(familyDocument, sheetIndex);
 }
 

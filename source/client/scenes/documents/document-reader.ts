@@ -147,10 +147,7 @@ export class DocumentReader {
     }
     const step = this.#shownStep();
     if (step != null) {
-      this.#restingPlace = {
-        passageIndex: step.passageIndex,
-        sheetIndex: step.targetSheet,
-      };
+      this.#restingPlace = { passageIndex: step.passageIndex, sheetIndex: step.targetSheet };
     }
     if (this.#camera != null) {
       this.#camera = { ...camera, middle: this.#camera.middle };
@@ -383,12 +380,7 @@ export class DocumentReader {
     }
     const departure = { ...this.#drawn, freeCamera: this.#camera };
     const canvas = this.#canvas;
-    return startedSlide(canvas, {
-      departure,
-      earlier: this.#slide,
-      sheetIndex,
-      shownIndex,
-    });
+    return startedSlide(canvas, { departure, earlier: this.#slide, sheetIndex, shownIndex });
   }
 
   #wake(): void {

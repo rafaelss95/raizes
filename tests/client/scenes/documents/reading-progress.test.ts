@@ -16,10 +16,7 @@ test('tells the line being read and the ones already read', () => {
   const second = lineStep(script, { lineIndex: 1, passageIndex: 0 });
   expect.assert(second != null);
   const middle = (second.startTime + second.endTime) / 2;
-  expect(readingProgress(script, middle, 0)).toMatchObject({
-    readCount: 2,
-    readingIndex: 1,
-  });
+  expect(readingProgress(script, middle, 0)).toMatchObject({ readCount: 2, readingIndex: 1 });
   expect(readingProgress(script, script.total, 1)).toStrictEqual({
     isFinished: true,
     readCount: sampleDocument.passages.flatMap(({ lines }) => lines).length,

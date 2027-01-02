@@ -5,9 +5,7 @@ import { compareTexts } from '#source/client/texts/compare-texts';
 import { agedPerson, recordedDocument, recordedFamily } from '#tests/support/recorded-family';
 
 const people = ['aunt'];
-const against = recordedDocument('against', {
-  cited: [agedPerson({ age: '70 anos' })],
-});
+const against = recordedDocument('against', { cited: [agedPerson({ age: '70 anos' })] });
 
 test('puts first the documents that disagree, then the ones about the same people', () => {
   setFamily(

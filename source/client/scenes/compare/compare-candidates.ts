@@ -60,7 +60,4 @@ function isMatch(familyDocument: FamilyDocument, query: string): boolean {
   return query.split(SPACE_PATTERN).every((word) => text.includes(word));
 }
 
-export type PickerGroup = {
-  documents: ReadonlyArray<FamilyDocument>;
-  title: string;
-};
+export type PickerGroup = { documents: ReadonlyArray<FamilyDocument>; title: string };

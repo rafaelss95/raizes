@@ -16,6 +16,7 @@ export function PageWindow(props: PageWindowProps): ReactNode {
       title={props.title}
       top={props.top}
       topLook={props.topLook}
+      width={props.width}
     >
       {props.children}
     </Window>

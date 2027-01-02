@@ -28,6 +28,11 @@ export enum WindowTop {
   TOOLS = 'tools',
 }
 
+export enum WindowWidth {
+  USUAL = 'usual',
+  WIDE = 'wide',
+}
+
 const topClasses = {
   [WindowTop.TABS]: 'sheet-tabs',
   [WindowTop.TOOLS]: 'people-tools',
@@ -70,6 +75,7 @@ function WindowPopup({ frame, window }: FramedWindowProps): ReactNode {
       data-height={window.height ?? WindowHeight.CONTENT}
       data-layer={window.layer}
       data-screen
+      data-width={window.width ?? WindowWidth.USUAL}
       initialFocus={popup}
       onClick={(event: MouseEvent) => {
         if (event.target === event.currentTarget) {
@@ -156,4 +162,5 @@ export type WindowProps = {
   title: string;
   top?: ReactNode;
   topLook?: WindowTop | undefined;
+  width?: WindowWidth | undefined;
 };

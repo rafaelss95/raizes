@@ -49,15 +49,9 @@ const SPOKEN_CLASS = 'read-aloud';
 const readingElements = ['document-modern', 'document-original', 'document-today'] as const;
 const parts = Object.values(TextPart);
 const spokenItems = {
-  [TextPart.SUMMARY]: {
-    element: 'document-modern',
-    selector: '.text-sentence',
-  },
+  [TextPart.SUMMARY]: { element: 'document-modern', selector: '.text-sentence' },
   [TextPart.TODAY]: { element: 'document-today', selector: '.text-sentence' },
-  [TextPart.TRANSCRIPTION]: {
-    element: 'document-original',
-    selector: '.old-line',
-  },
+  [TextPart.TRANSCRIPTION]: { element: 'document-original', selector: '.old-line' },
 } satisfies Record<TextPart, SpokenItems>;
 
 export class TextTools {
@@ -121,10 +115,7 @@ export class TextTools {
       chooseTextTab(part);
       this.#reader.skip();
       const { offsetTop } = elementOf('text-tabs', HTMLElement);
-      this.#text.scrollTo({
-        behavior: isMotionReduced() ? 'auto' : 'smooth',
-        top: offsetTop - 12,
-      });
+      this.#text.scrollTo({ behavior: isMotionReduced() ? 'auto' : 'smooth', top: offsetTop - 12 });
     }
   }
 
@@ -178,11 +169,7 @@ export class TextTools {
     this.#reader.followVoice(
       phrase == null || this.#part !== TextPart.TRANSCRIPTION
         ? null
-        : {
-            isPaused: state === VoiceState.PAUSED,
-            places: phrase.places,
-            spokenShare,
-          },
+        : { isPaused: state === VoiceState.PAUSED, places: phrase.places, spokenShare },
     );
   }
 

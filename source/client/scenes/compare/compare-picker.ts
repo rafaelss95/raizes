@@ -69,10 +69,6 @@ function showMatches(documents: ReadonlyArray<FamilyDocument>, searchText: strin
   elementOf('compare-nothing', HTMLElement).hidden = found.size > 0;
 }
 
-type Picker = {
-  onChoose: (id: string) => void;
-  onClose: () => void;
-  otherId: string | null;
-};
+type Picker = { onChoose: (id: string) => void; onClose: () => void; otherId: string | null };
 
 type PickerState = { answer: ((event: Event) => void) | null };

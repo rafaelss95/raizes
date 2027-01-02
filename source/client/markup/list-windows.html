@@ -67,32 +67,6 @@
   </div>
 </div>
 <template
-  class="archive-modal family-window steady-modal"
-  data-window="archive"
-  data-window-title="{page.archive}"
->
-  <div class="people-tools" data-element="archive-tools">
-    <input
-      aria-labelledby="archive-search-label"
-      autocomplete="off"
-      class="start-search"
-      data-element="archive-search"
-      data-page-placeholder="{page.archiveSearch}"
-      type="search"
-    />
-    <span hidden id="archive-search-label">{page.archiveSearch}</span>
-    <div class="filter-panel" data-element="archive-filters"></div>
-    <div class="people-count">
-      <p aria-live="polite" class="people-total" data-element="archive-count"></p>
-      <button class="people-clear" data-element="archive-clear" hidden type="button">
-        {page.mapClear}
-      </button>
-      <button class="button" data-element="archive-compare" type="button">{page.compareTwo}</button>
-    </div>
-  </div>
-  <div class="archive-body window-body" data-element="archive-body"></div>
-</template>
-<template
   class="family-window people-modal steady-modal"
   data-window="people"
   data-window-title="{page.people}"

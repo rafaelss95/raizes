@@ -16,7 +16,7 @@ export function DocumentCard(props: DocumentCardProps): ReactNode {
     <MediaCard
       badges={badgesOf(props)}
       note={isLockedDocument(familyDocument) ? reservedDocumentText(familyDocument.year) : note}
-      onPress={() => pageAction('openDocument')(familyDocument.id)}
+      onPress={() => openDocument(props)}
       part="document"
       thumbnail={{
         address: familyDocument.thumbnail,
@@ -24,7 +24,7 @@ export function DocumentCard(props: DocumentCardProps): ReactNode {
         reservedLabel: documentTexts.reserved,
         state: mediaState(familyDocument),
       }}
-      title={familyDocument.title}
+      title={props.title ?? familyDocument.title}
     />
   );
 }
@@ -33,6 +33,14 @@ function badgesOf({ badge, familyDocument }: DocumentCardProps): ReadonlyArray<M
   const clues =
     familyDocument.isClue === true ? [{ label: documentTexts.clue, tone: BadgeTone.WARNING }] : [];
   return badge == null ? clues : [...clues, { label: badge, tone: BadgeTone.PLAIN }];
+}
+
+function openDocument({ familyDocument, searchText }: DocumentCardProps): void {
+  if (searchText == null) {
+    pageAction('openDocument')(familyDocument.id);
+  } else {
+    pageAction('openDocument')(familyDocument.id, { searchText });
+  }
 }
 
 function mediaState(familyDocument: FamilyDocument): MediaState {
@@ -47,4 +55,6 @@ type DocumentCardProps = {
   familyDocument: FamilyDocument;
   height?: number | undefined;
   note?: string | undefined;
+  searchText?: string | undefined;
+  title?: string | undefined;
 };
