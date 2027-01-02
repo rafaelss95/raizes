@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
-import { useId, useMemo } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef } from 'react';
 import type { Corrected } from '#source/client/corrections/correction-flow';
 import type { FormWindow } from '#source/client/features/common/form-window';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import type { ScreenProps } from '#source/client/windows/window-screens';
+import { roleStore } from '#source/client/access/access-role';
 import { WindowName } from '#source/client/app/open-windows';
 import { useStore } from '#source/client/app/use-store';
 import { ignoreFailure } from '#source/client/controls/elements';
 import {
   correctedText,
+  isDirectCorrection,
   correctionStore,
   problemWith,
   saveCorrection,
@@ -40,7 +42,17 @@ export function CorrectionScreen({ value }: ScreenProps): ReactNode {
 function CorrectionWindow({ corrected, suggestion }: CorrectionWindowProps): ReactNode {
   const formId = useId();
   const form = useFormWindow(WindowName.CORRECTION);
-  const { isSaving, status } = form;
+  const { isSaving, startAgain, status, written } = form;
+  const { current, isDirect } = corrected;
+  const startText = (suggestion?.message ?? current).trim();
+  const shownRight = useRef(isDirect);
+  useLayoutEffect(() => {
+    const isNew = shownRight.current !== isDirect;
+    shownRight.current = isDirect;
+    if (isNew && textIn(written(), TEXT_FIELD) === startText) {
+      startAgain();
+    }
+  }, [isDirect, startAgain, startText, written]);
   return (
     <PageWindow
       foot={
@@ -56,7 +68,7 @@ function CorrectionWindow({ corrected, suggestion }: CorrectionWindowProps): Rea
       height={WindowHeight.STEADY}
       isLive
       layer={WindowLayer.ABOVE}
-      mark={corrected.isManaged ? <AdminBadge /> : null}
+      mark={<AdminBadge />}
       title={correctionTitle(corrected.part)}
     >
       <Form
@@ -75,9 +87,13 @@ function CorrectionWindow({ corrected, suggestion }: CorrectionWindowProps): Rea
 }
 
 function OpenedCorrection({ suggestion, value }: OpenedCorrectionProps): ReactNode {
-  const corrected = useMemo(() => correctedText(value), [value]);
-  return corrected == null ? null : (
-    <CorrectionWindow corrected={corrected} suggestion={suggestion} />
+  const opened = useMemo(() => correctedText(value), [value]);
+  useStore(roleStore);
+  return opened == null ? null : (
+    <CorrectionWindow
+      corrected={{ ...opened, isDirect: isDirectCorrection(opened.documentId) }}
+      suggestion={suggestion}
+    />
   );
 }
 

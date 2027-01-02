@@ -27,9 +27,11 @@ import { copy } from '#source/copy';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { SuggestionKind, SuggestionStatus } from '#source/infrastructure/wire-format';
 import { failRequests } from '#tests/client/access/fakes/failed-requests';
+import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { choose, isOpen, press, statusText, write } from '#tests/client/forms/fakes/form-page';
 import { treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
 import { showTreeScreen } from '#tests/client/tree-changes/fakes/tree-screen';
+import { answerQuestion } from '#tests/client/windows/discard-answer';
 import { answered } from '#tests/client/windows/screen-page';
 import { roleAs } from '#tests/support/access-role';
 import { memoryStore } from '#tests/support/memory-store';
@@ -106,16 +108,35 @@ test('changes the summary at once for the administrator', async () => {
   expect(openDocument).toHaveBeenCalledExactlyOnceWith('book');
 });
 
-test('shows the mark of the administrators only to who opened it as one of them', async () => {
-  await open(ADMINISTRATOR_EMAIL, 'book,summary');
+test('lets the administrator save when the access arrives after the address', async () => {
+  await open(RELATIVE_EMAIL, 'book,summary');
+  expect(screen.queryByRole('button', { name: correctionTexts.save })).toBeNull();
+  expect(screen.getByRole('button', { name: correctionTexts.send })).toBeVisible();
+  serveWorker(ADMINISTRATOR_EMAIL);
+  await answered(() => setAccessRole(roleAs(AccessProfile.OWNER)));
+  expect(screen.queryByRole('button', { name: correctionTexts.send })).toBeNull();
+  expect(screen.queryByRole('combobox')).toBeNull();
   expect(screen.getByTestId('admin-badge')).toBeVisible();
+  await save('Better text');
+  expect(summaryText()).toBe('Better text');
+});
+
+test('keeps what was written before the access arrives, and asks before it is lost', async () => {
+  await open(RELATIVE_EMAIL, 'book,summary');
+  write(correctionTexts.written, 'Better text');
+  await answered(() => setAccessRole(roleAs(AccessProfile.OWNER)));
+  expect(screen.getByRole('textbox')).toHaveValue('Better text');
   await answered(() => closeWindow(WindowName.CORRECTION));
-  setAccessRole(roleAs(AccessProfile.FAMILY));
-  await answered(() => pageAction('openCorrection')('book,summary'));
-  setAccessRole(roleAs(AccessProfile.OWNER));
-  await save(' ', correctionTexts.send);
-  expect(statusText()).toBe(correctionTexts.textMissing);
-  expect(screen.queryByTestId('admin-badge')).toBeNull();
+  expect(screen.getByRole('alertdialog')).toBeVisible();
+  await answerQuestion(pageCopy.discard);
+  expect(isOpen(WindowName.CORRECTION)).toBe(false);
+});
+
+test('closes without a question when only the access changed', async () => {
+  await open(RELATIVE_EMAIL, 'book,summary');
+  await answered(() => setAccessRole(roleAs(AccessProfile.OWNER)));
+  await answered(() => closeWindow(WindowName.CORRECTION));
+  expect(isOpen(WindowName.CORRECTION)).toBe(false);
 });
 
 test('says what is wrong before it saves', async () => {
