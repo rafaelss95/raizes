@@ -8,6 +8,7 @@ import { messageState } from '#source/client/controls/message-state';
 import { undoFromNotice } from '#source/client/controls/messages';
 import { treeLook } from '#source/client/scenes/tree-3d/open-tree';
 import { contextMenuCopy, viewingAsText } from '#source/client/texts/context-menu-texts';
+import { watchSuggestionOpening } from '#tests/client/app/fakes/suggestion-opening';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
 
@@ -15,13 +16,21 @@ const FATHER_ADDRESS = 'https://tree.example.test/?person=father';
 
 test.each([
   { action: PersonAction.PERSON, id: 'person-panel' },
-  { action: PersonAction.SUGGEST, id: 'suggestion-modal' },
   { action: PersonAction.TREE_3D, id: 'tree-3d' },
 ])('opens $id with the action $action', ({ action, id }) => {
   openWholePage();
   openedWindow(WindowName.DATES);
   runPersonAction(action, 'father');
   expect(controlOf(id).hidden).toBe(false);
+  expect(openWindows().has(WindowName.DATES)).toBe(false);
+});
+
+test('suggests something about the person', () => {
+  openWholePage();
+  const opening = watchSuggestionOpening();
+  openedWindow(WindowName.DATES);
+  runPersonAction(PersonAction.SUGGEST, 'father');
+  expect(opening).toHaveBeenCalledExactlyOnceWith('father');
   expect(openWindows().has(WindowName.DATES)).toBe(false);
 });
 

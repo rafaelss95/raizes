@@ -233,6 +233,3 @@
   }
 }
 
-.window-head-bare + .hint {
-  padding-top: var(--space-6);
-}

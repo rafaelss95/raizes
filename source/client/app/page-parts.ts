@@ -105,7 +105,7 @@ const windowParts = [
   {
     actions: ['openCorrection'],
     load: async (): Promise<StartPart> => {
-      const { startCorrection } = await import('#source/client/corrections/correction');
+      const { startCorrection } = await import('#source/client/corrections/correction-window');
       return startCorrection;
     },
     needsTexts: true,

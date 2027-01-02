@@ -68,7 +68,6 @@ type TextFieldLook = {
   maximumLength: number;
   name: string;
   size?: FormSize | undefined;
-  start?: string | undefined;
 };
 
 type TextFieldProps = TextFieldLook & TextFieldStart;

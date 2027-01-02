@@ -20,17 +20,6 @@ test('holds the page while a windowElement is open and gives its position back',
   expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: 'instant', left: 0, top: 40 });
 });
 
-test('holds the page behind a hypothesis', () => {
-  const name = 'hypothesis-modal';
-  startSampleControls();
-  controlOf(name).hidden = false;
-  controlOf(name).fire('mutation');
-  expect(isScrollLocked()).toBe(true);
-  controlOf(name).hidden = true;
-  controlOf(name).fire('mutation');
-  expect(isScrollLocked()).toBe(false);
-});
-
 test.each([
   { isLocked: true, isPhone: true },
   { isLocked: false, isPhone: false },

@@ -1,43 +1,13 @@
 import type { WindowName } from '#source/client/app/open-windows';
 import { closedWindow, openedWindow, registerWindow } from '#source/client/app/open-windows';
-import { ignoreFailure, isHidden, pressedButton } from '#source/client/controls/elements';
+import { isHidden } from '#source/client/controls/elements';
 import { elementOf } from '#source/client/page/dom';
 import { syncScrollLock } from '#source/client/windows/scroll-lock';
 import { startDismissal } from '#source/client/windows/window-dismissal';
 import { focusWindow, returnFocus } from '#source/client/windows/window-focus';
 
-export function closeSheet({ element, name }: Sheet): void {
-  const windowElement = elementOf(element, HTMLElement);
-  if (isHidden(windowElement)) {
-    return;
-  }
-  windowElement.hidden = true;
-  closedWindow(name);
-  syncScrollLock();
-  returnFocus(windowElement);
-  windowElement.dispatchEvent(new Event('close'));
-}
-
 export function isSheetOpen({ element }: Sheet): boolean {
   return !isHidden(elementOf(element, HTMLElement));
-}
-
-export function listenToSheet(
-  { element }: Sheet,
-  onPress: ((button: HTMLButtonElement) => void) | null,
-  onSubmit: () => Promise<void>,
-): void {
-  const windowElement = elementOf(element, HTMLElement);
-  windowElement.addEventListener('click', (event) => {
-    const button = pressedButton(event);
-    if (button != null && !button.matches('[data-dismiss]')) {
-      onPress?.(button);
-    }
-  });
-  windowElement.addEventListener('submit', (event) => {
-    event.preventDefault();
-    onSubmit().catch(ignoreFailure);
-  });
 }
 
 export function showSheet(sheet: Sheet, value = ''): void {
@@ -56,6 +26,18 @@ export function startSheet(sheet: Sheet, open: (value: string) => void): void {
   const close = (): void => closeSheet(sheet);
   registerWindow(sheet.name, { close, open });
   startDismissal(elementOf(sheet.element, HTMLElement), close);
+}
+
+function closeSheet({ element, name }: Sheet): void {
+  const windowElement = elementOf(element, HTMLElement);
+  if (isHidden(windowElement)) {
+    return;
+  }
+  windowElement.hidden = true;
+  closedWindow(name);
+  syncScrollLock();
+  returnFocus(windowElement);
+  windowElement.dispatchEvent(new Event('close'));
 }
 
 export type Sheet = { element: string; name: WindowName };

@@ -4,7 +4,6 @@ import type { MemoryStore } from '#tests/support/memory-store';
 import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { findPerson } from '#source/client/family/family-store';
-import { elementOf } from '#source/client/page/dom';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
@@ -12,15 +11,13 @@ import { unlinkTexts } from '#source/client/texts/unlink-texts';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
 import { startHistory } from '#source/client/tree-changes/history-window';
 import { startUnlink } from '#source/client/tree-changes/unlink-window';
-import {
-  confirmOpenForms,
-  startDiscardConfirmation,
-} from '#source/client/windows/discard-confirmation';
+import { confirmOpenForms } from '#source/client/windows/discard-confirmation';
 import { copy } from '#source/copy';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { openList, pressOption } from '#tests/client/support/select-presses';
 import { treePageActions } from '#tests/client/tree-changes/fakes/tree-page';
 import { showTreeScreen } from '#tests/client/tree-changes/fakes/tree-screen';
+import { answerQuestion } from '#tests/client/windows/discard-answer';
 import { answered } from '#tests/client/windows/screen-page';
 import { memoryStore } from '#tests/support/memory-store';
 import { familyOfLines, probableParents } from '#tests/support/unlinked-family';
@@ -40,7 +37,7 @@ afterEach(async () => {
 
 async function leave(): Promise<void> {
   await answered(() => closeWindow(WindowName.UNLINK));
-  await pressElement('confirm-discard');
+  await answerQuestion(pageCopy.discard);
 }
 
 async function open(personId: string, email = ADMINISTRATOR_EMAIL): Promise<MemoryStore> {
@@ -53,7 +50,6 @@ async function open(personId: string, email = ADMINISTRATOR_EMAIL): Promise<Memo
   };
   const built = familyOfLines(lines, { father: probableParents, side: probableParents });
   setBuiltFamily(built, { entries: [] });
-  startDiscardConfirmation();
   await answered(startHistory);
   await answered(startUnlink);
   await answered(() => pageAction('openUnlink')(personId));
@@ -66,10 +62,6 @@ function outcome(): HTMLElement {
 
 async function press(name: string): Promise<void> {
   await answered(() => screen.getByRole('button', { name }).click());
-}
-
-async function pressElement(name: string): Promise<void> {
-  await answered(() => elementOf(name, HTMLElement).click());
 }
 
 function reasonField(): HTMLElement {
@@ -141,7 +133,7 @@ test('keeps the window and the reason when the change is not saved', async () =>
   expect(screen.getByTestId('status')).toHaveTextContent(copy.text.failure);
   expect(reasonField()).toHaveValue(REASON);
   await press(unlinkTexts.cancel);
-  await pressElement('confirm-keep');
+  await answerQuestion(pageCopy.cancel);
   expect(openWindows().has(WindowName.UNLINK)).toBe(true);
   await leave();
   expect(openWindows().has(WindowName.UNLINK)).toBe(false);
@@ -168,13 +160,13 @@ test('closes only the question with Escape', async () => {
 test('asks before the page reloads over a written reason', async () => {
   await open('father');
   const reload = vi.fn<() => void>();
-  confirmOpenForms(reload);
+  await answered(() => confirmOpenForms(reload));
   expect(reload).toHaveBeenCalledOnce();
   reload.mockClear();
   fireEvent.change(reasonField(), { target: { value: REASON } });
-  confirmOpenForms(reload);
+  await answered(() => confirmOpenForms(reload));
   expect(reload).not.toHaveBeenCalled();
-  await pressElement('confirm-discard');
+  await answerQuestion(pageCopy.discard);
   expect(reload).toHaveBeenCalledOnce();
 });
 

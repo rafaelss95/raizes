@@ -4,17 +4,6 @@
   color: inherit;
 }
 
-.correction-form {
-  display: grid;
-  gap: var(--space-10);
-}
-
-.correction-form .correction-message {
-  font-size: var(--font-size-16);
-  line-height: var(--line-height-1-5);
-  min-height: 14rem;
-}
-
 .correction-text {
   background-color: var(--subtle);
   border-radius: var(--radius-8);
@@ -42,6 +31,3 @@
   padding-bottom: var(--space-7);
 }
 
-.suggestion-modal.correction-modal {
-  z-index: var(--layer-correction);
-}
