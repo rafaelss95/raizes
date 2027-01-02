@@ -15,6 +15,7 @@ const ENTRY_COUNT = 3;
 const FRAME_IN_MILLISECONDS = 16;
 const OPENING_END_IN_MILLISECONDS = 2000;
 const PUBLISHED_HOST = 'tree.example.test';
+const newVisitor = { isAnswered: true, isNew: true, linkedPersonId: null, sessionSeconds: null };
 const GUEST_STYLES = readFileSync(
   new URL('../../../source/client/styles/guest.css', import.meta.url),
   'utf8',
@@ -97,6 +98,25 @@ test('tells the story of the family on the first visit', () => {
   controlOf('opening-skip').click();
   vi.advanceTimersByTime(OPENING_END_IN_MILLISECONDS);
   expect(storedText(StorageKey.OPENING)).not.toBeNull();
+});
+
+test.each(['map', 'family', 'fan'])('keeps a first visit on the linked view %s', async (view) => {
+  const visitor = Promise.resolve(newVisitor);
+  const { history } = openWholePage({ search: `?view=${view}`, stored: {}, visitor });
+  await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
+  expect(viewState.view).toBe(view);
+  expect(controlOf('opening').hidden).toBe(true);
+  expect(controlOf('tour').hidden).toBe(true);
+  expect(storedText(StorageKey.OPENING)).toBeNull();
+  expect(history.address.search).toBe(`?view=${view}`);
+});
+
+test('keeps the linked view after the visitor says who they are', async () => {
+  openWholePage({ hostname: PUBLISHED_HOST, search: '?view=map', stored: {} });
+  controlLike({ data: { start: 'child' }, inside: 'start-modal' }).fire('click');
+  await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
+  expect(viewState.view).toBe(ViewId.MAP);
+  expect(controlOf('opening').hidden).toBe(true);
 });
 
 test('follows the back button to the person and the view before', () => {

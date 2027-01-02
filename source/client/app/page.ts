@@ -28,7 +28,7 @@ import { withLoadedDocuments } from '#source/client/scenes/documents/documents-c
 import { startThumbnails } from '#source/client/scenes/documents/picture-state';
 import { startFireflies } from '#source/client/scenes/timeline/fireflies';
 import { CHANGES_FAILURE_TEXT } from '#source/client/texts/tree-news-texts';
-import { expectVisitor, welcomeVisitor } from '#source/client/tour/tour-memory';
+import { expectVisitor, isLinkToView, welcomeVisitor } from '#source/client/tour/tour-memory';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
 import { redrawInPlace, startCanopy } from '#source/client/tree/canopy';
 import { currentCanopy } from '#source/client/tree/canopy-store';
@@ -102,7 +102,7 @@ function openFirstScreen(person: AddressPerson): void {
     showWindows(windows);
   } else if (!hasChosenStart() && !isGuest()) {
     pageAction('openStartPicker')();
-  } else if (storedText(StorageKey.OPENING) == null) {
+  } else if (storedText(StorageKey.OPENING) == null && !isLinkToView()) {
     pageAction('showOpening')(welcomeVisitor);
   } else {
     welcomeVisitor();

@@ -20,7 +20,7 @@ import { family, findPerson, isGuest } from '#source/client/family/family-store'
 import { comparePeople, isPersonMatch, personRowHtml } from '#source/client/family/people-list';
 import { elementOf } from '#source/client/page/dom';
 import { startPickerCopy, viewerText } from '#source/client/texts/windows-texts';
-import { welcomeVisitor } from '#source/client/tour/tour-memory';
+import { isLinkToView, welcomeVisitor } from '#source/client/tour/tour-memory';
 import { GrowingList, plainSection } from '#source/client/windows/growing-list';
 import { focusWindow, returnFocus } from '#source/client/windows/window-focus';
 
@@ -89,7 +89,11 @@ function choosePerson(id: string): void {
   pageAction('renderPanel')();
   pageAction('setRootPerson')(id);
   pageAction('updateFiltersBadge')();
-  pageAction('showOpening')(welcomeVisitor);
+  if (isLinkToView()) {
+    welcomeVisitor();
+  } else {
+    pageAction('showOpening')(welcomeVisitor);
+  }
 }
 
 function closeStartPicker(): void {
