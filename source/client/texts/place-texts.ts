@@ -12,10 +12,6 @@ export const placeCopy = {
     '(?:(?:^|, |; )(?:em |hoje |natural d[aeo] (?:Estado d[aeo] )?|sepultad[ao] em )?|(?<=Igreja Paroquial) de )',
 } as const;
 
-export function probablePlaceText(place: string): string {
-  return `${place} (${placeCopy.probable})`;
-}
-
 export function stateAloneOrNull(place: string): string | null {
   const name = place.endsWith(COUNTRY_END) ? place.slice(0, -COUNTRY_END.length) : null;
   return name != null && knownStates.has(name) ? name : null;

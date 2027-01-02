@@ -1,4 +1,3 @@
-import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type {
   FamilyDocument,
   Person,
@@ -7,6 +6,7 @@ import type {
   RelationshipOutsideTree,
 } from '#source/client/family/family-types';
 import type { ToldMarriage } from '#source/client/family/told-marriages';
+import { readFactDate } from '#source/client/family/fact-dates';
 import { family, isGuest, personOf } from '#source/client/family/family-store';
 import { LifeFact, Proof, RelationshipKind } from '#source/client/family/family-types';
 import { partnerKinWord } from '#source/client/family/kinship';
@@ -18,13 +18,12 @@ import {
   partnerIds,
 } from '#source/client/family/relatives';
 import { toldMarriageOf, toldMarriages } from '#source/client/family/told-marriages';
-import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
+import { momentIn, yearOf } from '#source/client/family/written-moment';
 import { marriageListTexts, withYear } from '#source/client/texts/marriage-list-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 
 const DATE_PART_LENGTH = 2;
 const LEAST_COUNT = 2;
-const YEAR_PATTERN = /\b\d{4}\b/u;
 
 export function childrenOutsideMarriages(
   { children }: Person,
@@ -199,8 +198,8 @@ function withLabels(marriages: ReadonlyArray<UnlabeledMarriage>): ReadonlyArray<
 }
 
 function yearIn(text: string): number | null {
-  const [year] = YEAR_PATTERN.exec(text) ?? [];
-  return year == null ? null : numberFrom(year);
+  const moment = momentIn(text);
+  return moment == null ? null : yearOf(moment);
 }
 
 type KnownDeath = { id: string; order: string; text: string };

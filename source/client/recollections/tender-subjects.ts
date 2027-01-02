@@ -1,9 +1,9 @@
 import type { Person } from '#source/client/family/family-types';
+import { readFactDate } from '#source/client/family/fact-dates';
 import { isKnownPerson, personOf } from '#source/client/family/family-store';
 import { RelationshipKind } from '#source/client/family/family-types';
 import { childIds, parentIds, partnerIds } from '#source/client/family/relatives';
 import { birthPeriod, deathPeriod } from '#source/client/questions/periods';
-import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { recollectionPatterns } from '#source/client/texts/recollection-texts';
 
 const ADULT_AGE = 18;

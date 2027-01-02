@@ -1,8 +1,9 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Family, Mention, Person } from '#source/client/family/family-types';
-import { family } from '#source/client/family/family-store';
+import { family, personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { momentOf } from '#source/client/family/life-events';
+import { childIds } from '#source/client/family/relatives';
 
 const YEAR_PATTERN = /\d{4}/u;
 const citationsByFamily = new WeakMap<Family, ReadonlyMap<string, Mention>>();
@@ -18,7 +19,7 @@ export function knownYear(person: Person): string | null {
   if (person.isDeceased !== true) {
     return null;
   }
-  const years = [ownYears(person), firstCitation(person.id)?.year ?? []].flat();
+  const years = [ownYears(person), tellingCitation(person.id)?.year ?? []].flat();
   return years.toSorted((one, other) => numberFrom(one) - numberFrom(other)).at(0) ?? null;
 }
 
@@ -53,6 +54,20 @@ function citationsOf({ documents, people }: Family): ReadonlyMap<string, Mention
   return citations;
 }
 
+function hasOlderChild(id: string, year: string): boolean {
+  return childIds(id).some((childId) => {
+    const child = personOf(childId);
+    return [YEAR_PATTERN.exec(child.shortBirth)?.at(0) ?? [], ownYears(child)]
+      .flat()
+      .some((known) => numberFrom(known) < numberFrom(year));
+  });
+}
+
 function ownYears(person: Person): ReadonlyArray<string> {
   return [LifeFact.BAPTISM, LifeFact.MARRIAGE].flatMap((fact) => momentOf(person, fact).year ?? []);
+}
+
+function tellingCitation(id: string): Mention | null {
+  const citation = firstCitation(id);
+  return citation == null || hasOlderChild(id, citation.year) ? null : citation;
 }

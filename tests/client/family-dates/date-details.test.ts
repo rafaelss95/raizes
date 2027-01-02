@@ -2,9 +2,9 @@ import { beforeEach, expect, test } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { setViewer } from '#source/client/app/viewer';
 import { dateDetailsHtml, lifeLength } from '#source/client/family-dates/date-details';
+import { readFactDate } from '#source/client/family/fact-dates';
 import { setFamily } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
-import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { ageAtText, dateDetailsTexts } from '#source/client/texts/date-sentences-texts';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
 

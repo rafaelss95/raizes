@@ -1,17 +1,18 @@
 import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
 import type { Couple } from '#source/client/discoveries/marriage-records';
+import type { FactDate } from '#source/client/family/fact-dates';
 import type { Person } from '#source/client/family/family-types';
-import type { FactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { cardOf } from '#source/client/discoveries/discovery-card';
 import { deceasedPeople, nearestBirthOf } from '#source/client/discoveries/life-records';
 import { ageAt, deceasedCouples } from '#source/client/discoveries/marriage-records';
+import { ageBetween } from '#source/client/family/ages';
+import { readFactDate } from '#source/client/family/fact-dates';
 import { family, personOf } from '#source/client/family/family-store';
 import { commonAncestry, isWeakAncestry } from '#source/client/family/kin-couples';
 import { isWeakLevel, isWeakLink, levelOf } from '#source/client/family/link-level';
 import { parentIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
 import { twinIds, twinsWord } from '#source/client/family/twins';
-import { ageBetween, readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { listedText } from '#source/client/texts/joined-text';
 

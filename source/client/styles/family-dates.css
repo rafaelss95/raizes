@@ -57,7 +57,7 @@
 }
 
 .date-trust {
-  color: var(--warning);
+  color: var(--warning-text);
   display: block;
   font-size: var(--font-size-13);
   font-weight: 600;

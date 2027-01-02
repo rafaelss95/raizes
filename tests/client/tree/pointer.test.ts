@@ -160,6 +160,17 @@ test.each([
   expect(viewState.selectedId).toBe(selected);
 });
 
+test('goes into the panel with the keyboard and back to the card with Escape', () => {
+  cardOf('father').fire('keydown', { key: 'Enter' });
+  expect(PageElement.focused).toBe(controlOf('close-panel'));
+  controlOf('person-panel').fire('keydown', { key: 'a' });
+  expect(viewState.selectedId).toBe('father');
+  controlOf('person-panel').fire('keydown', { key: 'Escape' });
+  expect(viewState.selectedId).toBeNull();
+  expect(controlOf('person-panel').hidden).toBe(true);
+  expect(PageElement.focused?.dataset.id).toBe('father');
+});
+
 test('opens a bud and an empty place with the keyboard', () => {
   controlLike({ data: { bud: 'siblings:child' }, inside: 'world' }).fire('keydown', {
     key: 'Enter',

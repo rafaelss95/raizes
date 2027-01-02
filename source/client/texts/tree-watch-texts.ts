@@ -82,7 +82,6 @@ export const treeWatchWords = {
   agePattern: /(?<!\p{L}|\d|há )\d{1,3} anos?(?!\p{L})/u,
   datePattern: /(?<day>\d{1,2})º? de (?<month>\p{L}+) de (?<year>\d{4})/gu,
   factOfDocument: (kind: string): SideKind | null => documentKinds.get(kind) ?? null,
-  isBefore: (limit: string): boolean => limit.startsWith('antes'),
 };
 
 export function alertTitle({ amount, kind, personIds, sides }: TreeAlert, names: Names): string {

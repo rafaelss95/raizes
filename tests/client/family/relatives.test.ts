@@ -56,3 +56,11 @@ test('splits a name into the given name and the last surname', () => {
   expect(firstName('mother')).toBe('Clara');
   expect(initials('Eva do Vale')).toBe('EV');
 });
+
+test('gives the children by birth, whatever the order in the file', () => {
+  const family = familyWithPerson('child', { birth: '1999' });
+  setFamily(family);
+  const older = { ...personOf('child'), birth: 'Por volta de 1990', id: 'older' };
+  setFamily({ ...family, people: [...family.people, older] });
+  expect(childIds('father')).toStrictEqual(['older', 'child', 'half']);
+});

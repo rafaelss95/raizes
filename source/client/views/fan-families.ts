@@ -8,6 +8,7 @@ import { grandparentColor } from '#source/client/tree/fan/fan-colors';
 import { drawnFan } from '#source/client/views/fan-store';
 import { isFanView } from '#source/client/views/shown-view';
 
+const GRANDPARENTS_OF_SIDE = 2;
 const lit: LitFamilies = { grandparents: [] };
 
 export function clearFanFamily(): void {
@@ -30,13 +31,14 @@ export function fanFamilies(): FanFamilies {
 }
 
 export function fanFamiliesHtml(grandparents: ReadonlyArray<string | null>): string {
+  const names = grandparents.map((id) => (id == null ? '' : familyName(id)));
   let order = 0;
   return grandparents
     .map((id, index) => {
       if (id == null) {
         return null;
       }
-      const button = `<button class="fan-family" type="button" data-grandparent="${id}" style="--color:${grandparentColor(index)};--order:${order}">${escapedHtml(familyName(id))}<i class="fan-family-mark"></i></button>`;
+      const button = `<button class="fan-family" type="button" data-grandparent="${id}" style="--color:${grandparentColor(index)};--order:${order}">${escapedHtml(labelOf(names, index))}<i class="fan-family-mark"></i></button>`;
       order += 1;
       return button;
     })
@@ -84,6 +86,18 @@ function familyName(id: string): string {
 function isSameBranch(first: string, second: string): boolean {
   const branches = basePersonBranches(second);
   return basePersonBranches(first).some((branch) => branches.includes(branch));
+}
+
+function labelOf(names: ReadonlyArray<string>, index: number): string {
+  const name = names[index] ?? '';
+  const first = names.indexOf(name);
+  const last = names.lastIndexOf(name);
+  if (first === last) {
+    return name;
+  }
+  const isSameSide = last < GRANDPARENTS_OF_SIDE || first >= GRANDPARENTS_OF_SIDE;
+  const words = isSameSide ? viewCopy.grandparentWords : viewCopy.sidedGrandparentWords;
+  return viewCopy.familyOf(name, words[index] ?? '');
 }
 
 export type FanFamilies = {

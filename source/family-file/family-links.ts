@@ -1,8 +1,7 @@
 import type { StoredPerson } from '#source/family-file/stored-family';
+import { inBirthOrder } from '#source/client/family/birth-order';
 import { groupedBy } from '#source/client/family/grouped';
-import { birthCard } from '#source/family-file/written-cards';
 
-const DATE_PATTERN = /(?:(?<day>\d\d)\/)?(?:(?<month>\d\d)\/)?(?<year>\d{4})/u;
 const START_GENERATION = 1;
 
 export function ancestorIds(
@@ -28,7 +27,7 @@ export function childrenByParent(
   return new Map(
     [...groupedBy(links, ({ parentId }) => parentId)].map(([parentId, ofParent]) => [
       parentId,
-      inBirthOrder(ofParent.map(({ child }) => child)),
+      inBirthOrder(ofParent.map(({ child }) => child)).map(({ id }) => id),
     ]),
   );
 }
@@ -51,23 +50,6 @@ export function generationsFrom(
     }
   }
   return generations;
-}
-
-function birthMoment(person: StoredPerson): string | null {
-  const { day = '00', month = '00', year } = DATE_PATTERN.exec(birthCard(person))?.groups ?? {};
-  return year == null ? null : [year, month, day].join('-');
-}
-
-function inBirthOrder(siblings: ReadonlyArray<StoredPerson>): ReadonlyArray<string> {
-  const dated = siblings
-    .flatMap((person) => {
-      const moment = birthMoment(person);
-      return moment == null ? [] : [{ id: person.id, moment }];
-    })
-    .toSorted((one, other) => one.moment.localeCompare(other.moment));
-  return siblings.flatMap((person) =>
-    birthMoment(person) == null ? [person.id] : (dated.shift()?.id ?? []),
-  );
 }
 
 function linksOf(person: StoredPerson): ReadonlyArray<GenerationLink> {

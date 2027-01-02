@@ -11,13 +11,13 @@ import { ageAt, factOf, occupationsOf } from '#source/client/stories/story-facts
 import { fullName, shortName, shortNames, subjectOf } from '#source/client/stories/story-names';
 import { nextOf } from '#source/client/stories/story-voice';
 import { listedText } from '#source/client/texts/joined-text';
+import { marriagePhrases, settledText } from '#source/client/texts/marriage-texts';
+import { storiesTexts, whenText } from '#source/client/texts/stories-texts';
 import {
   otherMarriagesText,
   otherMarriageText,
   unionsText,
-} from '#source/client/texts/marriage-list-texts';
-import { marriagePhrases, settledText } from '#source/client/texts/marriage-texts';
-import { storiesTexts, whenText } from '#source/client/texts/stories-texts';
+} from '#source/client/texts/told-marriage-texts';
 
 const YEAR_LENGTH = 4;
 const childLevels = [

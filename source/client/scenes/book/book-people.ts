@@ -1,9 +1,10 @@
-import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import type { Person } from '#source/client/family/family-types';
 import type { Marriage } from '#source/client/family/marriages';
+import type { LifeFactText } from '#source/client/panel/fact-lines';
 import { cardYears } from '#source/client/family/card-dates';
+import { readFactDate } from '#source/client/family/fact-dates';
 import { personOf } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
+import { LifeFact, Proof } from '#source/client/family/family-types';
 import { filiationState } from '#source/client/family/filiation';
 import { godparentGroups, groupText } from '#source/client/family/godparent-groups';
 import { godchildrenOf, godparentName } from '#source/client/family/godparents';
@@ -23,7 +24,8 @@ import {
   partnerIds,
 } from '#source/client/family/relatives';
 import { detailsOutsideMarriages } from '#source/client/family/told-marriages';
-import { birthLabel } from '#source/client/panel/facts';
+import { firstFacts, isToldInFact, laterFacts } from '#source/client/panel/fact-lines';
+import { weddingFact } from '#source/client/panel/marriage-lines';
 import { bookColors } from '#source/client/scenes/book/book-types';
 import {
   ageText,
@@ -35,10 +37,9 @@ import { cardCopy } from '#source/client/texts/card-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { filiationTexts } from '#source/client/texts/filiation-texts';
 import { godparentTexts, godparentWithRemark } from '#source/client/texts/godparent-texts';
-import { marriageText } from '#source/client/texts/marriage-list-texts';
+import { marriageText } from '#source/client/texts/told-marriage-texts';
 
 const NAME_SEPARATOR = ', ';
-const START_YEAR_PATTERN = /^(?:\d\d\/\d\d\/)?(\d{4})/u;
 const withoutDates = new Set([cardCopy.full.deceasedWithoutDate, cardCopy.full.withoutDate]);
 
 export function bookProofColor(proof: Proof): string {
@@ -65,12 +66,12 @@ export function bookYears(person: Person): string | null {
 }
 
 export function lifeEvents(person: Person): ReadonlyArray<LifeEvent> {
-  const birthYear = startYear(person.shortBirth.replace(cardCopy.birthPrefix, ''));
+  const birthYear = startYear(person.birth, person.shortBirth);
   const events = [
     { text: bookTexts.born, year: birthYear },
     marriageYears(person).map((year) => ({ text: bookTexts.marries, year })),
     childIds(person.id).flatMap((id) => childBirth(id)),
-    { text: bookTexts.dies, year: startYear(person.shortDeath ?? '') },
+    { text: bookTexts.dies, year: startYear(person.death, person.shortDeath) },
   ].flat();
   return events
     .flatMap(({ text, year }) => {
@@ -84,44 +85,43 @@ export function lifeEvents(person: Person): ReadonlyArray<LifeEvent> {
 }
 
 export function personFacts(person: Person): ReadonlyArray<PersonFact> {
-  const { baptism = '', proof } = person;
+  const { proof } = person;
   const marriages = marriagesOf(person);
   const isListed = marriages.length > 0;
-  const { baptismProof, deathProof } = person;
-  const { registry = '', shortDeath = '' } = person;
   const facts = [
-    { label: bookTexts.registry, proof, text: registry },
-    birthFact(person),
+    firstFacts(person).map((fact) => bookFact(person, fact)),
     filiationFact(person),
-    { label: bookTexts.baptism, proof: baptismProof ?? proof, text: baptism },
     {
       label: godparentTexts.godparents,
-      proof: baptismProof ?? proof,
+      note: '',
+      proof: person.baptismProof ?? proof,
       text: godparentGroups(person.godparents ?? [])
         .map((group) => groupText(group))
         .join('; '),
     },
-    isListed ? [] : singleMarriageFact(person),
     marriagesOutsideList(person, marriages).map((told) => ({
       label: bookTexts.marriage,
+      note: '',
       proof: told.proof ?? proof,
       text: told.text,
     })),
-    { label: bookTexts.death, proof: deathProof ?? proof, text: person.death ?? shortDeath },
-    detailsOutsideMarriages(person, isListed).map(({ label, text }) => ({ label, proof, text })),
+    laterFacts(person, !isListed).map((fact) => bookFact(person, fact)),
+    detailsOutsideMarriages(person, isListed).flatMap((detail) =>
+      isToldInFact(person, detail)
+        ? []
+        : [{ label: detail.label, note: '', proof, text: detail.text }],
+    ),
   ].flat();
   return [facts, relativeFacts(person)].flat().filter(({ text }) => text.length > 0);
 }
 
-function birthFact(person: Person): PersonFact {
-  const { birthProof, proof, shortBirth } = person;
-  const text = person.birth ?? shortBirth.replace(cardCopy.birthPrefix, '');
-  return { label: birthLabel(person), proof: birthProof ?? proof, text };
+function bookFact(person: Person, { fact, label, note, text }: LifeFactText): PersonFact {
+  return { label, note, proof: proofOf(person, fact) ?? person.proof, text };
 }
 
 function childBirth(id: string): ReadonlyArray<DatedText> {
-  const { isPlaceholder, shortBirth } = personOf(id);
-  const year = startYear(shortBirth.replace(cardCopy.birthPrefix, ''));
+  const { birth, isPlaceholder, shortBirth } = personOf(id);
+  const year = startYear(birth, shortBirth);
   return isPlaceholder === true ? [] : [{ text: childBornText(firstName(id)), year }];
 }
 
@@ -130,6 +130,7 @@ function filiationFact(person: Person): PersonFact {
   const told = filiationState(person) == null ? [] : filiations;
   return {
     label: filiationTexts.heading,
+    note: '',
     proof: Proof.ORIGINAL,
     text: told
       .map(({ paper, told: word }) =>
@@ -150,15 +151,16 @@ function marriageFact(marriage: Marriage, personProof: Proof): PersonFact {
   const children = namesOf(marriage.childIds);
   return {
     label,
+    note: '',
     proof: proof ?? personProof,
-    text: marriageText(Object.assign(structuredClone(marriage), { children })),
+    text: marriageText({ ...marriage, children, wedding: weddingFact(marriage).text }),
   };
 }
 
 function marriageYears(person: Person): ReadonlyArray<number | null> {
   const marriages = marriagesOf(person);
   return marriages.length === 0
-    ? [startYear(person.marriage ?? '')]
+    ? [startYear(person.marriage)]
     : marriages.flatMap(({ isUnion, proof, year }) =>
         isUnion || proof === Proof.PROBABLE ? [] : [year],
       );
@@ -190,6 +192,16 @@ function parentsText(id: string): string {
     : parentsWithLevel(names, confidenceTexts.levels[level]);
 }
 
+function proofOf(person: Person, fact: LifeFact | null): Proof | null {
+  const proofs: FactProofs = new Map([
+    [LifeFact.BAPTISM, person.baptismProof],
+    [LifeFact.BIRTH, person.birthProof],
+    [LifeFact.DEATH, person.deathProof],
+    [LifeFact.MARRIAGE, person.marriageProof],
+  ]);
+  return proofs.get(fact) ?? null;
+}
+
 function relativeFacts(person: Person): ReadonlyArray<PersonFact> {
   const { id, parentageProof, proof } = person;
   const marriages = marriagesOf(person);
@@ -199,28 +211,31 @@ function relativeFacts(person: Person): ReadonlyArray<PersonFact> {
   const former = partners.filter((partner) => areFormerSpouses(id, partner));
   const current = partners.filter((partner) => !former.includes(partner));
   return [
-    { label: bookTexts.parents, proof: parentageProof ?? proof, text: parentsText(id) },
+    { label: bookTexts.parents, note: '', proof: parentageProof ?? proof, text: parentsText(id) },
     isListed
       ? marriages.map((marriage) => marriageFact(marriage, proof))
       : [current, former].flatMap((group) =>
-          partnerGroups(id, group).map(({ ids, label }) => ({ label, proof, text: namesOf(ids) })),
+          partnerGroups(id, group).map(({ ids, label }) => ({
+            label,
+            note: '',
+            proof,
+            text: namesOf(ids),
+          })),
         ),
-    { label: bookTexts.children, proof, text: namesOf(children) },
-    { label: godparentTexts.godchildren, proof, text: godchildrenText(person) },
+    { label: bookTexts.children, note: '', proof, text: namesOf(children) },
+    { label: godparentTexts.godchildren, note: '', proof, text: godchildrenText(person) },
   ].flat();
 }
 
-function singleMarriageFact({ marriage = '', marriageProof, proof }: Person): PersonFact {
-  return { label: bookTexts.marriage, proof: marriageProof ?? proof, text: marriage };
-}
-
-function startYear(text: string): number | null {
-  const year = START_YEAR_PATTERN.exec(text)?.at(1);
-  return year == null ? null : numberOrNull(year);
+function startYear(text?: string, card?: string): number | null {
+  const date = readFactDate(text, card);
+  return date == null || date.isApproximate ? null : date.year;
 }
 
 type DatedText = { text: string; year: number | null };
 
+type FactProofs = ReadonlyMap<LifeFact | null, Proof | undefined>;
+
 export type LifeEvent = { age: string; text: string; year: number };
 
-export type PersonFact = { label: string; proof: Proof; text: string };
+export type PersonFact = { label: string; note: string; proof: Proof; text: string };

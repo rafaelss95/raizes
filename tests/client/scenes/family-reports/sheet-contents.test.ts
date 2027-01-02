@@ -7,6 +7,7 @@ import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { LinkLevel } from '#source/client/family/link-level';
 import { sheetContents } from '#source/client/scenes/family-reports/sheet-contents';
+import { otherUnionsText } from '#source/client/texts/family-reports-texts';
 import { familyWithPerson, sampleDocument, sceneFamily } from '#tests/support/scene-family';
 
 const ELDERS = 'grandfather,grandmother';
@@ -65,4 +66,19 @@ test('leaves the clues out', () => {
 test('gives a guest no union of who is alive', () => {
   setFamily({ ...sceneFamily, isGuest: true });
   expect(contentsOf('father,stepmother').union).toBeNull();
+});
+
+test('writes the other unions as one sentence', () => {
+  const union = {
+    isProbable: false,
+    isWedding: true,
+    otherChildren: [],
+    partnerId: null,
+    year: '1831',
+  };
+  const unions = [
+    { ...union, name: 'Dora Vale' },
+    { ...union, name: 'Eva Vale' },
+  ];
+  expect(otherUnionsText(unions)).toBe('Com Dora Vale, 1831; com Eva Vale, 1831');
 });

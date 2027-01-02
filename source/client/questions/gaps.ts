@@ -1,9 +1,9 @@
 import type { Person } from '#source/client/family/family-types';
+import { readFactDate } from '#source/client/family/fact-dates';
 import { findPerson, isGuest, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { childIds, partnerIds } from '#source/client/family/relatives';
 import { GapKind } from '#source/client/questions/gap-kind';
-import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 
 const documentProofs: ReadonlySet<Proof> = new Set([
   Proof.CERTIFICATE,

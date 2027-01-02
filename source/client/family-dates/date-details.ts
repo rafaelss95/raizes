@@ -1,6 +1,6 @@
 import type { Anniversary, UpcomingBirthday } from '#source/client/birthdays/upcoming-birthdays';
+import type { FactDate } from '#source/client/family/fact-dates';
 import type { Person } from '#source/client/family/family-types';
-import type { FactDate } from '#source/client/scenes/timeline/timeline-facts';
 import type { LifeLength } from '#source/client/texts/date-sentences-texts';
 import { birthdayOf, monthsAndDaysUntil } from '#source/client/birthdays/upcoming-birthdays';
 import { fullNames, looseKinship, pastSentence } from '#source/client/family-dates/date-sentences';
@@ -12,6 +12,8 @@ import {
   isOfToday,
   memoryKey,
 } from '#source/client/family-dates/family-dates';
+import { ageBetween } from '#source/client/family/ages';
+import { placeIn, readFactDate } from '#source/client/family/fact-dates';
 import { personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { godparentGroups, groupText } from '#source/client/family/godparent-groups';
@@ -20,12 +22,7 @@ import { parentIds } from '#source/client/family/relatives';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { factSourceHtml } from '#source/client/panel/source-links';
-import {
-  ageBetween,
-  FactKind,
-  placeIn,
-  readFactDate,
-} from '#source/client/scenes/timeline/timeline-facts';
+import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import {
   ageAtText,
   dateDetailsTexts,

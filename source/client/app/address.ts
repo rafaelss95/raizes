@@ -1,6 +1,7 @@
 import type { WindowName } from '#source/client/app/open-windows';
 import { openWindows, watchWindows } from '#source/client/app/open-windows';
 import { addressState, shownAddress, shownPersonId } from '#source/client/app/page-address';
+import { viewState } from '#source/client/app/view-state';
 
 enum VisitStep {
   CLOSING = 'closing',
@@ -51,7 +52,12 @@ export function updateAddress(): void {
   if (closedCount > 0) {
     visit.step = VisitStep.CLOSING;
     history.go(-closedCount);
-  } else if (windows.length > 0) {
+    return;
+  }
+  if (viewState.view !== addressState(location.search).view) {
+    addView(windows);
+  }
+  if (windows.length > 0) {
     addWindows(windows);
   } else if (isNewPerson()) {
     addLayer(PERSON_LAYER, shownAddress());
@@ -65,12 +71,20 @@ function addLayer(layer: string, address: string): void {
   history.pushState({ layers: visit.layers }, '', address);
 }
 
+function addView(names: ReadonlyArray<WindowName>): void {
+  visit.layers = [];
+  history.pushState({ layers: visit.layers }, '', addressWithout(names));
+}
+
 function addWindows(names: ReadonlyArray<WindowName>): void {
   for (const [index, name] of names.entries()) {
-    const later = new Set(names.slice(index + 1));
-    const windows = [...openWindows()].filter(([opened]) => !later.has(opened));
-    addLayer(name, shownAddress(new Map(windows)));
+    addLayer(name, addressWithout(names.slice(index + 1)));
   }
+}
+
+function addressWithout(names: ReadonlyArray<WindowName>): string {
+  const windows = [...openWindows()].filter(([opened]) => !names.includes(opened));
+  return shownAddress(new Map(windows));
 }
 
 function isLayerOpen(layer: string): boolean {

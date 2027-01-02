@@ -1,14 +1,15 @@
 import type { Gap } from '#source/client/questions/gaps';
 import type { Period } from '#source/client/questions/period';
+import { placeIn } from '#source/client/family/fact-dates';
 import { family, personOf } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
+import { LifeFact, Proof } from '#source/client/family/family-types';
 import { childIds, partnerIds } from '#source/client/family/relatives';
 import { GapKind } from '#source/client/questions/gap-kind';
 import { deceasedIds } from '#source/client/questions/gaps';
 import { isExact } from '#source/client/questions/period';
 import { birthPeriod, deathPeriod, marriagePeriod } from '#source/client/questions/periods';
 import { RecordKind, RecordOffice } from '#source/client/questions/record-kinds';
-import { placeIn } from '#source/client/scenes/timeline/timeline-facts';
+import { shortPlaceText } from '#source/client/texts/place-texts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 
 const BRAZILIAN_CIVIL_YEAR = 1889;
@@ -55,8 +56,9 @@ export function searchRoutes(id: string, gaps: ReadonlyArray<Gap>): ReadonlyArra
 }
 
 function birthPlace(id: string): string {
-  const { baptism = '', birth = '', place = '' } = personOf(id);
-  return firstPlace([plainPlace(birth), plainPlace(baptism), place]);
+  const { baptism = '', birth = '', place = '', places = [] } = personOf(id);
+  const known = places.find(({ fact }) => fact === LifeFact.BIRTH)?.place ?? '';
+  return firstPlace([plainPlace(birth), shortPlaceText(known), plainPlace(baptism), place]);
 }
 
 function childPlace(id: string): string {

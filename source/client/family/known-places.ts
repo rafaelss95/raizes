@@ -1,5 +1,3 @@
-import type { Place } from '#source/client/family/family-types';
-
 const SEPARATOR = ', ';
 
 export function knownPlace(places: KnownPlaces, text: string): PlaceMatch | null {
@@ -32,6 +30,8 @@ export function knownPlace(places: KnownPlaces, text: string): PlaceMatch | null
   return best == null ? null : { detail: best.detail, placeId: best.placeId };
 }
 
-type KnownPlaces = Readonly<Record<string, Place>>;
+type KnownPlaces = Readonly<Record<string, NamedPlace>>;
+
+type NamedPlace = { area?: string; name: string; state?: string };
 
 export type PlaceMatch = { detail: string; placeId: string };

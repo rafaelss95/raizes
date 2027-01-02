@@ -1,15 +1,16 @@
 import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
+import type { FactDate } from '#source/client/family/fact-dates';
 import type { Person } from '#source/client/family/family-types';
-import type { FactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { cardOf } from '#source/client/discoveries/discovery-card';
 import { deceasedPeople, nearestBirthOf } from '#source/client/discoveries/life-records';
 import { withRemark } from '#source/client/discoveries/record-remarks';
+import { ageBetween } from '#source/client/family/ages';
+import { readFactDate } from '#source/client/family/fact-dates';
 import { family, personOf } from '#source/client/family/family-store';
 import { RecordName } from '#source/client/family/family-types';
 import { marriagesOf } from '#source/client/family/marriages';
 import { areFormerSpouses, partnerIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
-import { ageBetween, readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 import { listedText } from '#source/client/texts/joined-text';
 import { panelCopy } from '#source/client/texts/panel-texts';

@@ -4,8 +4,8 @@ import { Proof, RelationshipKind } from '#source/client/family/family-types';
 import { marriagesOutsideTree } from '#source/client/family/marriages';
 import { areCompanions, partnerIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
-
-const YEAR_PATTERN = /\b\d{4}\b/u;
+import { momentIn } from '#source/client/family/written-moment';
+import { yearText } from '#source/client/texts/written-moment-texts';
 
 export function personUnions(person: Person): ReadonlyArray<PersonUnion> {
   const { id, relationships } = person;
@@ -40,7 +40,8 @@ function outsideUnion(relationship: RelationshipOutsideTree): PersonUnion {
 }
 
 function yearIn(text = ''): string {
-  return YEAR_PATTERN.exec(text)?.at(0) ?? '';
+  const moment = momentIn(text);
+  return moment == null ? '' : yearText(moment);
 }
 
 export type PersonUnion = {

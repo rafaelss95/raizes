@@ -1,8 +1,8 @@
 import type { FactValue } from '#source/client/tree-changes/change-types';
 import type { WrittenDate } from '#source/client/tree-changes/written-date';
+import { placeIn } from '#source/client/family/fact-dates';
 import { Proof } from '#source/client/family/family-types';
 import { textWithoutPlaces } from '#source/client/panel/text-without-places';
-import { placeIn } from '#source/client/scenes/timeline/timeline-facts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { shortPlaceText } from '#source/client/texts/place-texts';
 import { dateWords, fullPlaceText } from '#source/client/texts/written-fact-texts';

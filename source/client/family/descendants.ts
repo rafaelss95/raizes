@@ -1,7 +1,7 @@
 import type { Couple } from '#source/client/family/couples';
-import { childrenOfCouple, couplesOf, inBirthOrder } from '#source/client/family/couples';
+import { childrenOfCouple, couplesOf } from '#source/client/family/couples';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
-import { childIds, parentIds } from '#source/client/family/relatives';
+import { childIds, idsInBirthOrder, parentIds } from '#source/client/family/relatives';
 
 export const ROOT_NUMBER = '1';
 export const SAMPLE_NUMBER = `${ROOT_NUMBER}.2.3`;
@@ -44,7 +44,7 @@ export function descendantCount(generations: ReadonlyArray<Generation>): number 
 }
 
 function sharedChildIds([first = '', ...others]: ReadonlyArray<string>): ReadonlyArray<string> {
-  return inBirthOrder(
+  return idsInBirthOrder(
     childIds(first).filter((id) => others.every((other) => parentIds(id).includes(other))),
   );
 }

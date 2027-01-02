@@ -1,18 +1,17 @@
-import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { GenderWords } from '#source/client/family/relatives';
+import type { WrittenDate, WrittenMoment } from '#source/client/family/written-moment';
 import type { PhraseOptions } from '#source/client/stories/story-voice';
 import { LinkLevel } from '#source/client/family/link-level';
+import { momentIn, MomentLimit } from '#source/client/family/written-moment';
 import { StoriesTab } from '#source/client/stories/stories-tabs';
-import { monthNames } from '#source/client/texts/birthdays-texts';
 import { capitalized, spaced } from '#source/client/texts/joined-text';
 import { windowTitles } from '#source/client/texts/window-titles';
+import { momentText } from '#source/client/texts/written-moment-texts';
 
 const DOUBLE_PUNCTUATION_PATTERN = /,(?=[,.;:])/gu;
 const IN_PATTERN = /^em /u;
 const IN_START = 'em ';
-const LOOSE_PATTERN = /^(?:antes|por volta) de /u;
-const MOMENT_PATTERN =
-  /^(?<start>(?:antes|por volta) de )?(?:(?:\d\d\/(?<month>\d\d)|(?<monthName>\p{L}+))\/)?(?<year>\d{4})$/u;
+const LOOSE_PATTERN = /^(?:(?:antes|depois|por volta) de|entre) /u;
 const NATIVE_PATTERN = /^(?:Naturalidade|Estado de origem)$/u;
 const OCCUPATION_PATTERN = /^Profiss(?:ão|ões)\b/u;
 const RANK_PATTERN = /^Posto\b/u;
@@ -233,11 +232,20 @@ export function tidyText(text: string): string {
   return text.replaceAll(DOUBLE_PUNCTUATION_PATTERN, '');
 }
 
-export function whenText(moment: string): string {
-  const { month, monthName, start, year } = MOMENT_PATTERN.exec(moment)?.groups ?? {};
-  const name = month == null ? monthName?.toLowerCase() : monthNames[numberFrom(month) - 1];
-  const day = name == null ? year : `${name} de ${year ?? ''}`;
-  return year == null ? '' : `${start ?? 'em '}${day ?? ''}`;
+export function whenText(text: string): string {
+  const moment = momentIn(text);
+  return moment == null ? '' : momentWords(moment);
+}
+
+function momentWords({ end, limit, start }: WrittenMoment): string {
+  const withoutDays = { end: { ...end, day: 0 }, limit, start: { ...start, day: 0 } };
+  const isOneMonth = limit === MomentLimit.BETWEEN && isSameMonth(start, end);
+  const told = momentText(isOneMonth ? { ...withoutDays, limit: MomentLimit.EXACT } : withoutDays);
+  return LOOSE_PATTERN.test(told) ? told : `em ${told}`;
+}
+
+function isSameMonth(one: WrittenDate, other: WrittenDate): boolean {
+  return one.year === other.year && one.month === other.month;
 }
 
 type ChildrenDetails = {

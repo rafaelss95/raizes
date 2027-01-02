@@ -1,13 +1,9 @@
-import type { Person } from '#source/client/family/family-types';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { rememberedByFamily } from '#source/client/family/family-memory';
-import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
+import { family, isKnownPerson } from '#source/client/family/family-store';
 import { childIds, isFemale, parentIds, partnerIds } from '#source/client/family/relatives';
-import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 
 const PARENT_COUNT = 2;
-const DAYS_IN_LONGEST_MONTH = 31;
-const DAYS_IN_LONGEST_YEAR = 372;
 const PARTNER_ABSENT = 'none';
 const couplesByPerson = rememberedByFamily(() => {
   const couples = new Map<string, Couple>();
@@ -31,10 +27,9 @@ export function allCouples(): ReadonlyArray<Couple> {
 
 export function childrenOfCouple({ ids }: Couple): ReadonlyArray<string> {
   const [first = '', second = null] = ids;
-  const children = childIds(first).filter((id) =>
+  return childIds(first).filter((id) =>
     second == null ? parentIds(id).length < PARENT_COUNT : parentIds(id).includes(second),
   );
-  return inBirthOrder(children);
 }
 
 export function coupleIn(value: string): Couple | null {
@@ -59,26 +54,9 @@ export function couplesOf(id: string): ReadonlyArray<Couple> {
   return couplesByPerson().get(id) ?? [];
 }
 
-export function inBirthOrder(ids: ReadonlyArray<string>): ReadonlyArray<string> {
-  const births = ids.flatMap((id) => {
-    const moment = birthMoment(personOf(id));
-    return moment == null ? [] : [{ id, moment }];
-  });
-  const sortedIds = births.toSorted((one, other) => one.moment - other.moment).map(({ id }) => id);
-  const datedIds = new Set(sortedIds);
-  return [sortedIds, ids.filter((id) => !datedIds.has(id))].flat();
-}
-
 export function parentsOf(id: string): Couple | null {
   const ids = parentIds(id);
   return ids.length === 0 ? null : coupleOf(ids);
-}
-
-function birthMoment({ baptism, birth, shortBirth }: Person): number | null {
-  const date = readFactDate(birth, shortBirth) ?? readFactDate(baptism);
-  return date == null
-    ? null
-    : date.year * DAYS_IN_LONGEST_YEAR + date.month * DAYS_IN_LONGEST_MONTH + date.day;
 }
 
 function coupleOf(ids: ReadonlyArray<string>): Couple {

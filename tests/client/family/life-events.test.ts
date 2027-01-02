@@ -5,6 +5,7 @@ import { LifeFact, Proof } from '#source/client/family/family-types';
 import { birthPlaceCount, lifeEvents } from '#source/client/family/life-events';
 import { mapFamily } from '#tests/support/map-family';
 import { formerSpouseOf } from '#tests/support/relationships';
+import { familyWithPerson } from '#tests/support/scene-family';
 
 function deducedDoubts(id: string): ReadonlyArray<boolean> {
   return lifeEvents(id).flatMap(({ fact, isProbable }) => (fact == null ? [isProbable] : []));
@@ -79,4 +80,14 @@ test('counts the places of birth', () => {
   expect(birthPlaceCount('child')).toBe(1);
   expect(birthPlaceCount('aunt')).toBe(0);
   expect(lifeEvents('stranger')).toStrictEqual([]);
+});
+
+test('calls a birth without a date by the word that the page of the person uses', () => {
+  const places = [{ fact: LifeFact.BIRTH, label: 'Naturalidade', place: 'Porto' }];
+  const labelOf = (birth: string): string | undefined => {
+    setFamily(familyWithPerson('aunt', { birth, places, shortBirth: '' }));
+    return lifeEvents('aunt').find(({ fact }) => fact === LifeFact.BIRTH)?.label;
+  };
+  expect(labelOf('02/03/1901, Porto')).toBe('Nascimento');
+  expect(labelOf('Natural de Porto')).toBe('Naturalidade');
 });

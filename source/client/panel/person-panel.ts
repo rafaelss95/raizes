@@ -88,6 +88,15 @@ export function startPersonPanel(): void {
       answerClick(target);
     }
   });
+  panelElement().addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && viewState.selectedId != null) {
+      event.stopPropagation();
+      const id = CSS.escape(viewState.selectedId);
+      const card = document.querySelector<HTMLElement>(`.card[data-id="${id}"]`);
+      leavePanel();
+      card?.focus({ preventScroll: true });
+    }
+  });
 }
 
 function actionsHtml(person: Person): string {
@@ -127,9 +136,7 @@ function answerClick(target: Element): void {
   }
   const relativeId = target.closest<HTMLElement>('[data-go-to]')?.dataset.goTo;
   if (target.closest('[data-element="close-panel"]') != null) {
-    viewState.selectedId = null;
-    renderPanel();
-    pageAction('updateHighlight')();
+    leavePanel();
   } else if (relativeId != null) {
     pageAction('openPerson')(relativeId);
   } else if (viewState.selectedId != null) {
@@ -166,6 +173,12 @@ function headHtml(person: Person): string {
   const bridge =
     explanation == null ? '' : `<div class="panel-role">${escapedHtml(explanation)}.</div>`;
   return `<div class="panel-head">${panelPhotoHtml(person)}<div class="panel-title"><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div>${missingSurname}<div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button edit-panel" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}" data-label="${panelCopy.edit}">${EDIT_ICON}<span data-admin-mark="lock" data-icon>${adminLockHtml()}</span></button><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${CLOSE_ICON}</button></div>`;
+}
+
+function leavePanel(): void {
+  viewState.selectedId = null;
+  renderPanel();
+  pageAction('updateHighlight')();
 }
 
 function openGodparent(target: Element): boolean {

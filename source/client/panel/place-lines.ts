@@ -11,18 +11,24 @@ const MAP_ADDRESS = 'https://www.google.com/maps/search/?api=1&query=';
 const MAP_PIN =
   '<svg class="place-pin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.500-5.600 6.500-10.800a6.500 6.500 0 0 0-13 0C5.500 15.400 12 21 12 21z"/><circle cx="12" cy="10.200" r="2.300"/></svg>';
 
-export function factPlaceHtml(
+export function factPlace(
   places: ReadonlyArray<PersonPlace>,
   rowLabel: string,
   textBefore = '',
-): string {
-  return places
-    .map((place, index) => {
-      const kind = place.label === rowLabel ? '' : kindHtml(kindOf(place));
-      const isFirst = index === 0 && textBefore.length === 0 && kind.length === 0;
-      return `<span class="fact-place">${placeHtml(place, kind, isFirst)}</span>`;
-    })
-    .join('; ');
+): FactPlace {
+  const shown = places.map((place, index) => {
+    const kind = place.label === rowLabel ? null : kindOf(place);
+    const isFirst = index === 0 && textBefore.length === 0 && kind == null;
+    const { name, note } = placeWords(place, isFirst);
+    return {
+      html: `<span class="fact-place">${placeHtml(place, kindHtml(kind), isFirst)}</span>`,
+      text: `${kind == null ? '' : `${kind}: `}${name}${note}`,
+    };
+  });
+  return {
+    html: shown.map(({ html }) => html).join('; '),
+    text: shown.map(({ text }) => text).join('; '),
+  };
 }
 
 export function placesHtml(places: ReadonlyArray<PersonPlace>, rowLabel: string): string {
@@ -75,5 +81,7 @@ function placeWords({ fact, isProbable, place }: PersonPlace, isFirst: boolean):
     note: noteOf([...doubts, placeCopy.cityUnknown]),
   };
 }
+
+export type FactPlace = { html: string; text: string };
 
 type PlaceWords = { name: string; note: string };

@@ -59,18 +59,7 @@ export function writePerson(writer: BookWriter, rootId: string, person: Person):
     );
   }
   writer.moveTo(Math.max(writer.top, start + face.radius * 2) + 16);
-  for (const { label, proof, text } of personFacts(person)) {
-    const style = { ...textStyles.body, lineHeight: 14, size: 10.5 };
-    const width = CONTENT_WIDTH_IN_POINTS - facts.label - 16;
-    writer.room(Math.min(3, writer.wrapped(text, style, width).length) * style.lineHeight + 8);
-    writer.rule();
-    writer.skip(4);
-    writer.line(label, writer.top + 10, { ...textStyles.label, size: 9 });
-    const dotX = pageSize.width - pageSize.side - 4;
-    writer.circle(dotX, writer.top + 7, 2.6, { fill: bookProofColor(proof) });
-    writer.write(text, style, { width, x: pageSize.side + facts.label });
-    writer.skip(4);
-  }
+  writeFacts(writer, person);
   writeLife(writer, person);
   writeText(writer, bookTexts.notes, notes);
 }
@@ -91,6 +80,25 @@ export function writeText(writer: BookWriter, title: string, texts: ReadonlyArra
 export function kinshipText(rootId: string, id: string): string {
   const kinship = capitalized(kinshipInSentence(kinshipOf(rootId, id)));
   return id === rootId ? '' : viewCopy.ofPerson(kinship, firstName(rootId));
+}
+
+function writeFacts(writer: BookWriter, person: Person): void {
+  for (const { label, note, proof, text } of personFacts(person)) {
+    const style = { ...textStyles.body, lineHeight: 14, size: 10.5 };
+    const width = CONTENT_WIDTH_IN_POINTS - facts.label - 16;
+    writer.room(Math.min(3, writer.wrapped(text, style, width).length) * style.lineHeight + 8);
+    writer.rule();
+    writer.skip(4);
+    writer.line(label, writer.top + 10, { ...textStyles.label, size: 9 });
+    const dotX = pageSize.width - pageSize.side - 4;
+    writer.circle(dotX, writer.top + 7, 2.6, { fill: bookProofColor(proof) });
+    const column = { width, x: pageSize.side + facts.label };
+    writer.write(text, style, column);
+    if (note.length > 0) {
+      writer.write(note, textStyles.caption, column);
+    }
+    writer.skip(4);
+  }
 }
 
 function writeLife(writer: BookWriter, person: Person): void {

@@ -1,13 +1,14 @@
 import type { Person, PersonPlace } from '#source/client/family/family-types';
+import { readFactDate } from '#source/client/family/fact-dates';
 import { findPerson } from '#source/client/family/family-store';
 import { LifeFact, Proof, RelationshipKind, Sex } from '#source/client/family/family-types';
 import { LinkLevel, parentageLevel } from '#source/client/family/link-level';
 import { normalizedText } from '#source/client/family/names';
+import { momentIn } from '#source/client/family/written-moment';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
 import { GapKind } from '#source/client/questions/gap-kind';
 import { gapsOf } from '#source/client/questions/gaps';
-import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { capitalized, listedText } from '#source/client/texts/joined-text';
 import { GapStatus, toConfirmTexts } from '#source/client/texts/to-confirm-texts';
 
@@ -121,7 +122,8 @@ function missingDateName(person: Person, fact: DateFact): string {
     return toConfirmTexts.yearOfBirth;
   }
   const { date, exactDate } = toConfirmTexts;
-  return readFactDate(text, cards[fact]) == null ? date[fact] : exactDate[fact];
+  const isUnknown = momentIn(text) == null && readFactDate(text, cards[fact]) == null;
+  return isUnknown ? date[fact] : exactDate[fact];
 }
 
 export function toConfirmOf(person: Person): ReadonlyArray<ItemToConfirm> {

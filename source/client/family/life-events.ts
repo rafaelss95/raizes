@@ -5,9 +5,12 @@ import { LifeFact } from '#source/client/family/family-types';
 import { knownPlace } from '#source/client/family/known-places';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { shortPersonName } from '#source/client/family/names';
+import { momentIn, yearOf } from '#source/client/family/written-moment';
+import { cardCopy } from '#source/client/texts/card-texts';
 import { lifeCopy } from '#source/client/texts/life-texts';
+import { panelCopy } from '#source/client/texts/panel-texts';
+import { momentText } from '#source/client/texts/written-moment-texts';
 
-const MOMENT_PATTERN = /(?<![\d.])(?:\d\d\/\d\d\/|\p{L}+\/)?(?<year>1\d{3}|20\d\d)(?![\d.])/u;
 const YEAR_PATTERN = /\b(?:1\d{3}|20\d\d)\b/u;
 const childFacts = [LifeFact.BIRTH, LifeFact.BAPTISM] as const;
 const eventsByFamily = new WeakMap<Family, ReadonlyMap<string, ReadonlyArray<LifeEvent>>>();
@@ -80,7 +83,7 @@ function eventOf(person: Person, personPlace: PersonPlace): ReadonlyArray<LifeEv
   const [labelYear = null] = fact == null ? (YEAR_PATTERN.exec(label) ?? []) : [];
   const { text, year } = fact == null ? { text: '', year: labelYear } : momentOf(person, fact);
   const moment = { date: text, year: year == null ? null : numberFrom(year) };
-  return [{ ...match, ...moment, fact, isProbable, label }];
+  return [{ ...match, ...moment, fact, isProbable, label: shownLabel(personPlace, moment.date) }];
 }
 
 function eventsByPerson({ people }: Family): ReadonlyMap<string, ReadonlyArray<LifeEvent>> {
@@ -125,14 +128,10 @@ function inLifeOrder(one: LifeEvent, other: LifeEvent): number {
 
 export function momentOf(person: Person, fact: LifeFact): Moment {
   for (const text of factTexts(person, fact)) {
-    const [beforeAside = ''] = text?.split('(') ?? [];
-    const found = MOMENT_PATTERN.exec(beforeAside);
-    if (found == null) {
-      continue;
+    const moment = momentIn(text?.replace(cardCopy.birthPrefix, ''));
+    if (moment != null) {
+      return { text: momentText(moment), year: String(yearOf(moment)) };
     }
-    const [date] = found;
-    const before = beforeAside.slice(0, found.index);
-    return { text: lifeCopy.moment(before, date), year: found.groups?.year ?? null };
   }
   const isAfterDeath = fact === LifeFact.BURIAL;
   return { text: '', year: isAfterDeath ? momentOf(person, LifeFact.DEATH).year : null };
@@ -146,6 +145,12 @@ function momentWeight({ fact, year }: LifeEvent): number {
     return Number.MIN_SAFE_INTEGER;
   }
   return lastFacts.has(fact) ? Number.MAX_SAFE_INTEGER : Number.MAX_SAFE_INTEGER - 1;
+}
+
+function shownLabel({ fact, label }: PersonPlace, date: string): string {
+  const isBirth = fact === LifeFact.BIRTH;
+  const birthLabel = date.length === 0 ? panelCopy.birthplace : panelCopy.birth;
+  return isBirth ? birthLabel : label;
 }
 
 export type LifeEvent = {

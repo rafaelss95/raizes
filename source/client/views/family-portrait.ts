@@ -4,7 +4,7 @@ import { viewState } from '#source/client/app/view-state';
 import { cardYears } from '#source/client/family/card-dates';
 import { countWithWord } from '#source/client/family/count-words';
 import { personOf } from '#source/client/family/family-store';
-import { FamilySide } from '#source/client/family/family-types';
+import { FamilySide, LifeFact } from '#source/client/family/family-types';
 import { kinshipLabel } from '#source/client/family/kinship';
 import { isWeakLink, isWeakLinkBetween } from '#source/client/family/link-level';
 import { weakLinkWords } from '#source/client/family/link-words';
@@ -13,9 +13,11 @@ import { nameWithSurname, shortPersonName } from '#source/client/family/names';
 import { areFormerSpouses, childIds, coupleIds } from '#source/client/family/relatives';
 import { withCrossIcon } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
+import { factPlace } from '#source/client/panel/place-lines';
+import { panelCopy } from '#source/client/texts/panel-texts';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { trailTo } from '#source/client/views/family-trail';
-import { halfSiblingLabel, siblingGroup, sortedByAge } from '#source/client/views/siblings';
+import { halfSiblingLabel, siblingGroup } from '#source/client/views/siblings';
 import { unionText } from '#source/client/views/union-words';
 
 const MANY_NEIGHBORS = 3;
@@ -29,14 +31,18 @@ export function portraitHtml(id: string): string {
 }
 
 function centerHtml(person: Person): string {
-  const facts = [cardYears(person), person.place ?? ''].filter((fact) => fact.length > 0);
+  const years = cardYears(person);
+  const birthPlaces = (person.places ?? []).filter(({ fact }) => fact === LifeFact.BIRTH);
+  const facts = [years, factPlace(birthPlaces, panelCopy.birth, years).text].filter(
+    (fact) => fact.length > 0,
+  );
   const words = weakLinkWords(person.id);
   const link = words == null ? '' : `<span class="link-note">${words}</span>`;
   return `<article class="center"><em class="center-kinship">${escapedHtml(kinshipLabel(viewState.rootId, person.id))}</em><h2 class="center-name">${escapedHtml(person.name)}</h2><span class="when">${withCrossIcon(facts.join(' · '))}</span>${link}${partnersHtml(person.id)}<button class="reading-button see-person" type="button" data-person-row="${person.id}">${viewCopy.seePerson}</button></article>`;
 }
 
 function childrenHtml(id: string): string | null {
-  const children = sortedByAge(childIds(id));
+  const children = childIds(id);
   if (children.length === 0) {
     return null;
   }
