@@ -5,21 +5,34 @@ import { tellerPattern } from '#source/client/texts/teller-texts';
 
 const SPECIAL_PATTERN = /[$()*+.?[\\\]^{|}]/gu;
 
-export function textWithTellersHtml(text: string): string {
+export function textWithTellers(text: string): ReadonlyArray<TextPart> {
   const ids = tellerIds(text);
   if (ids.size === 0) {
-    return escapedHtml(text);
+    return [{ personId: null, text }];
   }
   const names = [...ids.keys()]
     .toSorted((one, other) => other.length - one.length)
     .map((name) => name.replaceAll(SPECIAL_PATTERN, String.raw`\$&`));
-  const parts: string[] = [];
+  const parts: TextPart[] = [];
   let end = 0;
   for (const { 0: name, index } of text.matchAll(tellerPattern(names.join('|')))) {
-    parts.push(escapedHtml(text.slice(end, index)), chipHtml(ids.get(name) ?? '', name));
+    parts.push(
+      { personId: null, text: text.slice(end, index) },
+      { personId: ids.get(name) ?? null, text: name },
+    );
     end = index + name.length;
   }
-  return [parts, escapedHtml(text.slice(end))].flat().join('');
+  return [parts, { personId: null, text: text.slice(end) }]
+    .flat()
+    .filter((part) => part.text.length > 0);
+}
+
+export function textWithTellersHtml(text: string): string {
+  return textWithTellers(text)
+    .map((part) =>
+      part.personId == null ? escapedHtml(part.text) : chipHtml(part.personId, part.text),
+    )
+    .join('');
 }
 
 function tellerIds(text: string): ReadonlyMap<string, string> {
@@ -33,3 +46,5 @@ function tellerIds(text: string): ReadonlyMap<string, string> {
   }
   return ids;
 }
+
+export type TextPart = { personId: string | null; text: string };

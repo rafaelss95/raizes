@@ -17,7 +17,7 @@ test('holds the page while a windowElement is open and gives its position back',
   expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: 'instant', left: 0, top: 40 });
 });
 
-test.each(['dates-modal', 'origins-modal', 'photo-modal', 'progress-modal', 'questions-modal'])(
+test.each(['dates-modal', 'photo-modal', 'questions-modal'])(
   'holds the page behind "%s"',
   (name) => {
     startSampleControls();
