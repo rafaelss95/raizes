@@ -1,58 +1,58 @@
-import type { OpeningElements } from '#source/client/scenes/opening/opening-elements';
-import type { OpeningScene } from '#source/client/scenes/opening/opening-types';
-import { openWindows } from '#source/client/app/open-windows';
+import { openWindows, openWindowsStore, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { shownPersonId } from '#source/client/app/page-address';
 import { isViewer } from '#source/client/app/viewer';
 import { firstName } from '#source/client/family/names';
-import { elementOf } from '#source/client/page/dom';
 import { whoText } from '#source/client/scenes/opening/opening-narration';
 import { nearestText, openingTexts, treeBeginningText } from '#source/client/texts/opening-texts';
 
 const GRANDPARENTS_LEVEL = 2;
-export const windowPaths = [
-  {
-    buttonId: 'opening-stories',
-    open: (): void => pageAction('openStories')(),
-    windowId: 'stories-modal',
-  },
-  {
-    buttonId: 'opening-documents',
+
+export enum OpeningPath {
+  DOCUMENTS = 'documents',
+  STORIES = 'stories',
+  TREE = 'tree',
+}
+
+const windowPaths = {
+  [OpeningPath.DOCUMENTS]: {
+    name: WindowName.ARCHIVE,
     open: (): void => pageAction('openArchive')(),
-    windowId: 'archive-modal',
   },
-] as const;
+  [OpeningPath.STORIES]: {
+    name: WindowName.STORIES,
+    open: (): void => pageAction('openStories')(),
+  },
+} as const satisfies Record<WindowPath, PathWindow>;
 
-export function followPath({ open, windowId }: WindowPath, onReturn: () => void): void {
-  const personId = shownPersonId();
-  open();
-  elementOf(windowId, HTMLElement).addEventListener(
-    'close',
-    () => {
-      setTimeout(() => {
-        if (openWindows().size === 0 && shownPersonId() === personId) {
-          onReturn();
-        }
-      }, 0);
-    },
-    { once: true },
-  );
-}
-
-export function nameFirstPath(
-  { enterHint, enterTitle }: OpeningElements,
-  { depth, id }: OpeningScene,
-): void {
-  Object.assign(enterTitle, {
-    textContent: isViewer(id) ? openingTexts.enterOwn : openingTexts.enter,
-  });
-  Object.assign(enterHint, {
-    textContent: depth < GRANDPARENTS_LEVEL ? treeBeginningText(whoText(id)) : nearest(id),
-  });
-}
-
-function nearest(id: string): string {
+export function firstPathHint(id: string, depth: number): string {
+  if (depth < GRANDPARENTS_LEVEL) {
+    return treeBeginningText(whoText(id));
+  }
   return isViewer(id) ? openingTexts.nearestOwn : nearestText(firstName(id));
 }
 
-type WindowPath = { buttonId: string; open: () => void; windowId: string };
+export function firstPathTitle(id: string): string {
+  return isViewer(id) ? openingTexts.enterOwn : openingTexts.enter;
+}
+
+export function followPath(path: WindowPath, onReturn: () => void): void {
+  const { name, open } = windowPaths[path];
+  const personId = shownPersonId();
+  open();
+  const stopWatching = openWindowsStore.subscribe(() => {
+    if (openWindows().has(name)) {
+      return;
+    }
+    stopWatching();
+    setTimeout(() => {
+      if (openWindows().size === 0 && shownPersonId() === personId) {
+        onReturn();
+      }
+    }, 0);
+  });
+}
+
+type PathWindow = { name: WindowName; open: () => void };
+
+type WindowPath = Exclude<OpeningPath, OpeningPath.TREE>;

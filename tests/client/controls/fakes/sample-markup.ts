@@ -27,7 +27,7 @@ export const SAMPLE_MARKUP = `
 <div class="stage" data-element="stage">
   <div data-element="views"><button data-element="tab-tree"></button></div>
   <div data-element="reading-pane"></div>
-  <div data-element="family-map"></div>
+  <div data-element="family-map"><div data-element="map-filters"></div><div data-element="map-area"></div></div>
   <div data-element="tree-3d"></div>
   <div data-element="viewport">
     <div data-element="world"><div data-element="hit-card" class="card filter-hit" data-part="card"></div></div>
