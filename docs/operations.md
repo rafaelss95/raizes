@@ -31,7 +31,7 @@ In CI, the setup action runs `toolkit unlock` with the same secret. A pull reque
 
 ## Build
 
-`pnpm run build` runs Vite, which writes into `dist`, the folder that Wrangler publishes. Vite fills `source/client/index.html` with the markup in `source/client/markup`, the texts in `source/client/texts`, and the family in `data/family.json`, and it copies `source/client/public`. Its `prebuild` step runs `toolkit open`, which opens the encrypted files in a build outside GitHub Actions, such as Workers Builds.
+`pnpm run build` runs Vite, which writes into `dist`, the folder that Wrangler publishes. Vite fills `source/client/index.html` with the body that `source/client/features/page-shell` draws in React, the texts in `source/client/texts`, and the family in `data/family.json`, and it copies `source/client/public`. Its `prebuild` step runs `toolkit open`, which opens the encrypted files in a build outside GitHub Actions, such as Workers Builds.
 
 The build fails, and leaves no `dist` behind, in these cases. `scripts/build.ts` checks the family and then runs `toolkit built-assets`, which checks the rest with the settings of `toolkit.config.json`. A placeholder page skips that second part:
 
@@ -680,7 +680,7 @@ A guest receives only the items whose texts name nobody alive, without the docum
 
 Each ancestor has a number that the page computes: the person at the base of the tree is 1, a father has twice the number of the child, and a mother has one more than that. This is the Sosa-Stradonitz system. The numbers start again when the base of the tree changes, as the kinship words do. The sheet and the book show them, and the cards do not.
 
-In the sheet, the number, the lines, and what the papers call a child show only the data. The `?` beside each label opens the explanation, whose text is in `markup/tree.html`, outside the sheet, because the fade at the end of the sheet would cut it.
+In the sheet, the number, the lines, and what the papers call a child show only the data. The `?` beside each label opens the explanation, whose text is outside the sheet, because the fade at the end of the sheet would cut it.
 
 Someone who is an ancestor by more than one line has one number for each line. `source/client/family/ancestor-numbers.ts` lists the lines, with the smallest number first. The sheet shows each line from the last person that all of them share, and tells which ones pass a probable link. On the tree, only the ancestor where the lines meet has the sign with the count, because everyone above them repeats for the same reason.
 

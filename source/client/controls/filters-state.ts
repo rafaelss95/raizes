@@ -7,7 +7,12 @@ export function changeFilters(changes: Partial<FiltersState>): void {
 }
 
 export function newFilters(): FiltersState {
-  return { isAsOpened: false, isOpen: false, wasOpened: false };
+  return { filterCount: 0, isAsOpened: false, isOpen: false, wasOpened: false };
 }
 
-type FiltersState = { isAsOpened: boolean; isOpen: boolean; wasOpened: boolean };
+type FiltersState = {
+  filterCount: number;
+  isAsOpened: boolean;
+  isOpen: boolean;
+  wasOpened: boolean;
+};

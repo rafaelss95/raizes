@@ -78,6 +78,10 @@
   min-width: 0;
 }
 
+.page-island {
+  display: contents;
+}
+
 .site-title {
   line-height: var(--line-height-none);
 

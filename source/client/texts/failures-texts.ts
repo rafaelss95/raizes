@@ -2,8 +2,9 @@ import { countedText } from '@rafaelss95/toolkit/counted-text';
 import type { ListedFailure } from '#source/client/site-failures/failures-client';
 import { WindowName } from '#source/client/app/open-windows';
 import { ViewId } from '#source/client/app/view-state';
-import { adminMenuTexts } from '#source/client/texts/controls-texts';
+import { adminMenuTexts, controlsCopy } from '#source/client/texts/controls-texts';
 import { fullMomentText } from '#source/client/texts/moment-texts';
+import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { windowTitles } from '#source/client/texts/window-titles';
 import { START_SCREEN } from '#source/infrastructure/wire-format';
@@ -26,12 +27,12 @@ export const failuresTexts = {
 };
 const screenNames = new Map<string, string>([
   [START_SCREEN, 'Não abriu'],
-  [ViewId.CANOPY, pageCopy.canopyView],
-  [ViewId.FAMILY, pageCopy.familyView],
-  [ViewId.FAN, pageCopy.fanView],
-  [ViewId.GENERATIONS, pageCopy.generationsView],
-  [ViewId.LINES, pageCopy.linesView],
-  [ViewId.MAP, pageCopy.mapView],
+  [ViewId.CANOPY, pageShellTexts.canopyView],
+  [ViewId.FAMILY, pageShellTexts.familyView],
+  [ViewId.FAN, pageShellTexts.fanView],
+  [ViewId.GENERATIONS, pageShellTexts.generationsView],
+  [ViewId.LINES, pageShellTexts.linesView],
+  [ViewId.MAP, pageShellTexts.mapView],
   [ViewId.TREE_3D, 'Árvore em três dimensões'],
   [WindowName.ACCESS, pageCopy.access],
   [WindowName.ADMINISTRATION, adminMenuTexts.title],
@@ -47,7 +48,7 @@ const screenNames = new Map<string, string>([
   [WindowName.EDIT, 'Editar ficha'],
   [WindowName.EXPORT, pageCopy.exportTree],
   [WindowName.FAILURES, failuresTexts.title],
-  [WindowName.FILTERS, pageCopy.filters],
+  [WindowName.FILTERS, controlsCopy.filters],
   [WindowName.GLOSSARY, pageCopy.glossary],
   [WindowName.GODPARENT, windowTitles.godparent],
   [WindowName.HISTORY, pageCopy.treeHistory],
@@ -55,7 +56,7 @@ const screenNames = new Map<string, string>([
   [WindowName.JOURNEY, pageCopy.journey],
   [WindowName.KINSHIP, pageCopy.kinship],
   [WindowName.LEVEL_CHANGES, pageCopy.levelChanges],
-  [WindowName.NOTIFICATIONS, pageCopy.notifications],
+  [WindowName.NOTIFICATIONS, pageShellTexts.notifications],
   [WindowName.OPENING, pageCopy.opening],
   [WindowName.ORIGINS, pageCopy.origins],
   [WindowName.PEOPLE, pageCopy.people],
@@ -67,7 +68,7 @@ const screenNames = new Map<string, string>([
   [WindowName.REPORT, 'Descendentes e folha de família'],
   [WindowName.SEARCH, pageCopy.searchPerson],
   [WindowName.STORIES, pageCopy.stories],
-  [WindowName.SUGGESTION, pageCopy.suggest],
+  [WindowName.SUGGESTION, pageShellTexts.suggest],
   [WindowName.SUGGESTIONS, pageCopy.suggestions],
   [WindowName.TIMELINE, pageCopy.timeline],
   [WindowName.UNLINK, pageCopy.unlink],

@@ -9,7 +9,6 @@ import {
   WindowName,
 } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
-import { leaveRoot } from '#source/client/app/react-root';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
@@ -85,7 +84,6 @@ const updates = [
   },
   { createdAt: 'soon', id: 'plain', title: 'A new look' },
 ];
-const places: HTMLElement[] = [];
 
 function familyWith(news: ReadonlyArray<FamilyUpdate>): Family {
   return { ...sampleFamily, updates: news };
@@ -101,7 +99,6 @@ async function open(): Promise<void> {
 
 async function start(look: StartLook = {}): Promise<void> {
   const { email = RELATIVE_EMAIL, news = updates, store = await visitedStore() } = look;
-  leavePlaces();
   showScreenPage();
   clock.time += HOUR_IN_MILLISECONDS;
   vi.setSystemTime(clock.time);
@@ -110,14 +107,7 @@ async function start(look: StartLook = {}): Promise<void> {
   setViewer(null);
   serveWorker(email, store);
   registerPageActions(actions);
-  places.push(elementOf('bell', HTMLElement));
   await answered(startNotifications);
-}
-
-function leavePlaces(): void {
-  for (const place of places.splice(0)) {
-    settledAtOnce(() => leaveRoot(place));
-  }
 }
 
 async function visitedStore(): Promise<MemoryStore> {
@@ -145,7 +135,6 @@ beforeEach(() => {
 
 afterEach(async () => {
   await settled(() => closeWindow(WindowName.NOTIFICATIONS));
-  leavePlaces();
   vi.useRealTimers();
 });
 
@@ -355,11 +344,9 @@ test('hides from the author their own change', async () => {
 
 test('keeps the focus on the bell when its panel arrives', async () => {
   const store = await visitedStore();
-  leavePlaces();
   showScreenPage();
   elementOf('notifications-button', HTMLElement).focus();
   serveWorker(RELATIVE_EMAIL, store);
-  places.push(elementOf('bell', HTMLElement));
   await answered(startNotifications);
   expect(bell()).toHaveFocus();
 });

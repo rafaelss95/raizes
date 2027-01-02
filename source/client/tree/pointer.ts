@@ -4,7 +4,7 @@ import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { contribute } from '#source/client/forms/contribution';
 import { viewportElement } from '#source/client/page/areas';
-import { elementOf, isPhone } from '#source/client/page/dom';
+import { isPhone } from '#source/client/page/dom';
 import { toggleBud } from '#source/client/tree/canopy';
 import { isPersonHovered, setHoveredPerson } from '#source/client/tree/highlight';
 import { viewTransform } from '#source/client/tree/layout-store';
@@ -69,14 +69,16 @@ export function startPointer({ isScrollLocked }: PointerOptions): void {
     }
   });
   document.addEventListener('click', ignoreGhostTap, true);
-  elementOf('zoom-in', HTMLElement).addEventListener('click', () => {
-    zoomCenter(1.25);
-    showMinimap();
-  });
-  elementOf('zoom-out', HTMLElement).addEventListener('click', () => {
-    zoomCenter(0.8);
-    showMinimap();
-  });
+}
+
+export function zoomIn(): void {
+  zoomCenter(1.25);
+  showMinimap();
+}
+
+export function zoomOut(): void {
+  zoomCenter(0.8);
+  showMinimap();
 }
 
 function closestElement(

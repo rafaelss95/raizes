@@ -1,7 +1,5 @@
 import type { Mock } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
-import { basename } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { vi } from 'vitest';
 import type { Visitor } from '#source/client/access/access-client';
 import type { Family } from '#source/client/family/family-types';
@@ -13,6 +11,7 @@ import { StorageKey } from '#source/client/app/browser-storage';
 import { loadParts } from '#source/client/app/lazy-parts';
 import { startPage } from '#source/client/app/page';
 import { pageParts } from '#source/client/app/page-parts';
+import { pageBodyHtml } from '#source/client/page/page-body';
 import { pageHtml } from '#source/client/page/page-html';
 import { forgetTree } from '#source/client/scenes/tree-3d/open-tree';
 import { forgetBuds } from '#source/client/tree/canopy-store';
@@ -102,15 +101,8 @@ function settlePage(): void {
 }
 
 function wholeMarkup(family: Family): string {
-  const folder = new URL('markup/', clientFolder);
-  const markupEntries = readdirSync(fileURLToPath(folder)).map(
-    (file): readonly [string, string] => [
-      basename(file, '.html'),
-      readFileSync(new URL(file, folder), 'utf8'),
-    ],
-  );
   const template = readFileSync(new URL('index.html', clientFolder), 'utf8');
-  const html = pageHtml(template, new Map(markupEntries), family);
+  const html = pageHtml(template, pageBodyHtml(family), family);
   return BODY_PATTERN.exec(html)?.groups?.body ?? '';
 }
 

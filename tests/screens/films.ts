@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import type { Step } from '#tests/screens/scene-steps';
 import type { ScreenVisit } from '#tests/screens/screen-visit';
 import { StorageKey } from '#source/client/app/browser-storage';
+import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { tourTexts } from '#source/client/texts/tour-texts';
 import { holding, pressing, typing } from '#tests/screens/scene-steps';
@@ -55,7 +56,7 @@ export const films = [
     steps: [dragging(DRAG_LEFT_IN_PIXELS, TURN_DOWN_IN_PIXELS)],
   },
   { ...steady, address: '?', name: 'tree-closer', steps: [rolling(ZOOM_IN_PIXELS)] },
-  { ...steady, address: '?', name: 'tree-framed', steps: [pressing(pageCopy.frameTree)] },
+  { ...steady, address: '?', name: 'tree-framed', steps: [pressing(pageShellTexts.frameTree)] },
   { ...steady, address: '?timeline', name: 'timeline-rolls', steps: [rolling(ROLL_IN_PIXELS)] },
   { ...steady, address: '?tour', name: 'tour-moves', steps: [pressing(tourTexts.next)] },
   {

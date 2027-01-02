@@ -85,7 +85,8 @@ export function pins(): ReadonlyArray<HTMLElement> {
 }
 
 export async function press(name: RegExp | string): Promise<void> {
-  await click(screen.getByRole('button', { name }));
+  const map = elementOf('family-map', HTMLElement);
+  await click(within(map).getByRole('button', { name }));
 }
 
 export async function pressInSheet(name: RegExp | string): Promise<void> {

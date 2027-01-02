@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'vitest';
 import type { ControlElement } from '#tests/client/controls/fakes/control-element';
 import { messageState } from '#source/client/controls/message-state';
 import { tooltipState } from '#source/client/controls/tooltip-state';
-import { menuCopy } from '#source/client/texts/controls-texts';
+import { fullScreenCopy, menuCopy } from '#source/client/texts/controls-texts';
 import { controlOf, fireOnWindow } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
@@ -16,7 +16,7 @@ function shownText(): string | null {
 }
 
 function overIcon(): ControlElement {
-  const button = controlOf('full-screen-button');
+  const button = controlOf('reading-full-screen');
   button.fire('pointerover', { pointerType: 'mouse' });
   return button;
 }
@@ -24,9 +24,9 @@ function overIcon(): ControlElement {
 test('names an icon while the pointer is over it', () => {
   const button = overIcon();
   button.fire('pointerover', { pointerType: 'mouse' });
-  expect(shownText()).toBe('Expand');
+  expect(shownText()).toBe(fullScreenCopy.enter);
   button.fire('pointerout', { relatedTarget: button });
-  expect(shownText()).toBe('Expand');
+  expect(shownText()).toBe(fullScreenCopy.enter);
   button.fire('pointerout', { relatedTarget: null });
   expect(shownText()).toBeNull();
 });
@@ -39,19 +39,19 @@ test('shows nothing over an element without a name', () => {
 });
 
 test('names an icon reached with the keyboard', () => {
-  const button = controlOf('full-screen-button');
+  const button = controlOf('reading-full-screen');
   button.fire('focusin');
   expect(shownText()).toBeNull();
   button.states.add('focus-visible');
   button.fire('focusin');
-  expect(shownText()).toBe('Expand');
+  expect(shownText()).toBe(fullScreenCopy.enter);
   button.fire('focusout');
   expect(shownText()).toBeNull();
 });
 
 test('hides the name with a touch or a scroll', () => {
   overIcon().fire('pointerdown', { pointerType: 'mouse' });
-  expect(shownText()).toBe('Expand');
+  expect(shownText()).toBe(fullScreenCopy.enter);
   controlOf('world').fire('pointerdown', { pointerType: 'touch' });
   expect(shownText()).toBeNull();
   overIcon();
@@ -60,7 +60,7 @@ test('hides the name with a touch or a scroll', () => {
 });
 
 test('names nothing for a finger, not even with the focus that it leaves', () => {
-  const button = controlOf('full-screen-button');
+  const button = controlOf('reading-full-screen');
   button.states.add('focus-visible');
   button.fire('pointerover', { pointerType: 'touch' });
   button.fire('pointerdown', { pointerType: 'touch' });
@@ -68,7 +68,7 @@ test('names nothing for a finger, not even with the focus that it leaves', () =>
   expect(shownText()).toBeNull();
   button.fire('keydown', { key: 'Tab' });
   button.fire('focusin');
-  expect(shownText()).toBe('Expand');
+  expect(shownText()).toBe(fullScreenCopy.enter);
 });
 
 test('explains a locked field in a message to who touches it', () => {

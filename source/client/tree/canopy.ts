@@ -12,7 +12,7 @@ import { playMotion } from '#source/client/design-system/element-motion';
 import { family } from '#source/client/family/family-store';
 import { ancestorDepths } from '#source/client/family/relatives';
 import { isCanopyView, worldElement } from '#source/client/page/areas';
-import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { isMotionReduced } from '#source/client/page/dom';
 import { inRem } from '#source/client/page/text-scale';
 import { treeCopy } from '#source/client/texts/tree-texts';
 import { frameWithItems } from '#source/client/tree/canopy-framing';
@@ -37,6 +37,7 @@ import { drawnKeys, growCanopy } from '#source/client/tree/grow-canopy';
 import { updateHighlight } from '#source/client/tree/highlight';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { seededRandom } from '#source/client/tree/leaf-spray';
+import { limbsState } from '#source/client/tree/limbs-state';
 import { tagKey } from '#source/client/tree/link-tags';
 import { drawMinimap, showMinimap, startMinimap } from '#source/client/tree/minimap';
 import { keepNear, startNearbyParts, watchScene } from '#source/client/tree/nearby-parts';
@@ -86,8 +87,6 @@ export function renderCanopy(shouldRefit: boolean): void {
 }
 
 export function startCanopy(): void {
-  elementOf('fit-button', HTMLElement).addEventListener('click', showAll);
-  elementOf('limbs-button', HTMLElement).addEventListener('click', toggleEveryLimb);
   startNearbyParts();
   startGenerationBands();
   startMinimap();
@@ -200,10 +199,10 @@ function drawCanopy(layout: CanopyLayout): void {
   updateHighlight();
   drawGenerationBands(layout);
   drawMinimap(layout);
-  elementOf('limbs-button', HTMLButtonElement).disabled = buds.length === 0;
-  elementOf('limbs-button', HTMLElement).textContent = areLimbsOpen(layout)
-    ? treeCopy.closeLimbs
-    : treeCopy.openLimbs;
+  limbsState.change({
+    areAbsent: buds.length === 0,
+    text: areLimbsOpen(layout) ? treeCopy.closeLimbs : treeCopy.openLimbs,
+  });
 }
 
 function layoutKey(): string {
@@ -332,7 +331,7 @@ function redrawAround(ownerId: string, before: CanopyLayout, shouldFrame = true)
   }
 }
 
-function showAll(): void {
+export function showWholeTree(): void {
   if (isCanopyView()) {
     fitAll();
   } else {
@@ -361,7 +360,7 @@ function startOf(
   return old == null ? place : { x: old.x + shift.x, y: old.y + shift.y };
 }
 
-function toggleEveryLimb(): void {
+export function toggleEveryLimb(): void {
   const layout = currentCanopy();
   if (layout != null && areLimbsOpen(layout)) {
     closeEveryLimb();

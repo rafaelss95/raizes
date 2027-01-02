@@ -18,6 +18,7 @@ import { emailNewsStore } from '#source/client/notifications/email-news';
 import { commonTexts } from '#source/client/texts/common-texts';
 import { unreadBadgeText } from '#source/client/texts/controls-texts';
 import { bellText } from '#source/client/texts/notifications-texts';
+import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 export function Bell(): ReactNode {
@@ -47,7 +48,7 @@ export function Bell(): ReactNode {
       isOpen={isOpen}
       name={WindowName.NOTIFICATIONS}
       onClose={closeNews}
-      title={pageCopy.notifications}
+      title={pageShellTexts.notifications}
     >
       <NewsList />
     </DropPanel>

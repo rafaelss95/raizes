@@ -3,16 +3,7 @@ import { legendState } from '#source/client/controls/legend-state';
 import { elementOf } from '#source/client/page/dom';
 
 export function startLegendPopup(): void {
-  const button = elementOf('legend-button', HTMLElement);
-  const setOpen = (isOpen: boolean): void => {
-    legendState.change({ isOpen });
-    button.setAttribute('aria-expanded', String(isOpen));
-  };
   setOpen(false);
-  button.addEventListener('click', (event) => {
-    event.stopPropagation();
-    setOpen(!legendState.current().isOpen);
-  });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       setOpen(false);
@@ -24,4 +15,12 @@ export function startLegendPopup(): void {
       setOpen(false);
     }
   });
+}
+
+export function toggleLegend(): void {
+  setOpen(!legendState.current().isOpen);
+}
+
+function setOpen(isOpen: boolean): void {
+  legendState.change({ isOpen });
 }

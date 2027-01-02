@@ -10,12 +10,6 @@ import { anyValue } from '#tests/client/scenes/fakes/element-look';
 
 const OPENED_VIEW_COUNT = 2;
 
-function pressedView(): ReadonlyArray<string | undefined> {
-  return controlsLike({ attributes: { 'aria-pressed': 'true' }, inside: 'views' }).map(
-    ({ dataset }) => dataset.view,
-  );
-}
-
 test.each([
   { isReading: false, view: ViewId.FAN },
   { isReading: false, view: ViewId.LINES },
@@ -23,8 +17,8 @@ test.each([
   { isReading: true, view: ViewId.GENERATIONS },
 ])('changes to the view $view and remembers it', ({ isReading, view }) => {
   const { history } = openWholePage();
-  controlLike({ data: { view }, inside: 'views' }).fire('click');
-  expect(pressedView()).toStrictEqual([view]);
+  switchView(view);
+  expect(viewState.view).toBe(view);
   expect(controlOf('reading-pane').hidden).toBe(!isReading);
   expect(controlOf('viewport').hidden).toBe(isReading);
   expect(storedText(StorageKey.VIEW)).toBe(view);
@@ -33,21 +27,9 @@ test.each([
   expect(history).toHaveLength(OPENED_VIEW_COUNT);
 });
 
-test('puts the marker on the chosen view', () => {
-  openWholePage();
-  const button = controlLike({ data: { view: ViewId.FAN }, inside: 'views' });
-  Object.assign(button, { offsetHeight: 50, offsetLeft: 120, offsetTop: 3, offsetWidth: 60 });
-  button.fire('click');
-  expect(controlOf('views').style['--marker-left']).toBe('120px');
-  Object.assign(button, { offsetLeft: 90 });
-  button.fire('resize');
-  expect(controlOf('views').style['--marker-left']).toBe('90px');
-});
-
-test('stays in the same view, and ignores the space between the buttons', () => {
+test('stays in the same view', () => {
   openWholePage();
   switchView(ViewId.CANOPY);
-  controlOf('views').click();
   expect(storedText(StorageKey.VIEW)).toBeNull();
   expect(storedView()).toBe(ViewId.CANOPY);
 });

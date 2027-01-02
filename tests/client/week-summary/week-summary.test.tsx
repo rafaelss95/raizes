@@ -122,7 +122,7 @@ test('lists what entered, the own changes too, and folds a long list', async () 
   expect(windowText()).toContain('Too young');
   expect(windowText()).toContain(weekSummaryTexts.approved);
   expect(windowText()).toContain(otherRowsText(NEWS_COUNT + 1 - SHOWN_COUNT));
-  expect(buttonsNamed(/^Map/u)).toHaveLength(1);
+  expect(buttonsNamed(/^Map\b/u)).toHaveLength(1);
   const news = screen.getAllByText(NEWS_PATTERN);
   expect(news).toHaveLength(NEWS_COUNT);
   await answered(() => news.at(0)?.click());

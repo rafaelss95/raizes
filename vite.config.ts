@@ -1,10 +1,10 @@
 import type { HtmlTagDescriptor, IndexHtmlTransformContext, Plugin, Rolldown } from 'vite';
 import react from '@vitejs/plugin-react';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { basename, extname, join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, runnerImport } from 'vite';
 import type { Family } from '#source/client/family/family-types';
 import type { BuiltChunk } from '#source/client/page/opening-files';
 import { calendarFamilyFile } from '#source/client/calendar/calendar-family-file';
@@ -45,12 +45,15 @@ const FAMILY_FILE =
 const GUEST_PAGE = join(CLIENT_FOLDER, 'guest/index.html');
 const HEAD_END = '</head>';
 const HOME_ICON_PATH = '/icons/apple-touch-icon.png';
-const MARKUP_FOLDER = join(CLIENT_FOLDER, 'markup');
+const BODY_WRITER = join(CLIENT_FOLDER, 'page/page-body.tsx');
 const BACKGROUND_PATTERN = /--background: (?<color>#\w+);/u;
 const PAGE = join(CLIENT_FOLDER, 'index.html');
 const VERSION_MARK = 'site-version';
 const START_FILE = join(CLIENT_FOLDER, 'main.ts');
 const PAGE_PATTERN = /\.(?:css|html)$/u;
+const sourceAliases = [
+  { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
+] as const;
 const firstScreenGroup = {
   name: 'first-screen',
   tags: ['$initial'],
@@ -81,11 +84,7 @@ export default defineConfig({
     accessRulesPlugin(),
     searchesPlugin(),
   ],
-  resolve: {
-    alias: [
-      { find: /^#source\//u, replacement: fileURLToPath(new URL('source/', import.meta.url)) },
-    ],
-  },
+  resolve: { alias: [...sourceAliases] },
   root: CLIENT_FOLDER,
 });
 
@@ -239,24 +238,29 @@ function storedFamily(): Family | null {
   return existsSync(FAMILY_FILE) ? familyFromFile(readFileSync(FAMILY_FILE, 'utf8')) : null;
 }
 
-function filledPage(
+async function writtenBody(family: Family): Promise<string> {
+  const { module } = await runnerImport<PageWriter>(BODY_WRITER, {
+    configFile: false,
+    plugins: [react()],
+    resolve: { alias: [...sourceAliases] },
+  });
+  return module.pageBodyHtml(family);
+}
+
+async function filledPage(
   _template: string,
   { filename }: IndexHtmlTransformContext,
-): FilledPage | string {
+): Promise<FilledPage | string> {
   const family = storedFamily();
   if (family == null) {
     return placeholderPage();
   }
-  const markupEntries = readdirSync(MARKUP_FOLDER).map((file): readonly [string, string] => [
-    basename(file, extname(file)),
-    readFileSync(join(MARKUP_FOLDER, file), 'utf8'),
-  ]);
+  const shownFamily = filename === GUEST_PAGE ? guestFamily(family) : memberFamily(family);
   return {
-    html: pageHtml(
-      readFileSync(PAGE, 'utf8'),
-      new Map(markupEntries),
-      filename === GUEST_PAGE ? guestFamily(family) : memberFamily(family),
-    ).replace(VERSION_MARK, siteVersion()),
+    html: pageHtml(readFileSync(PAGE, 'utf8'), await writtenBody(shownFamily), shownFamily).replace(
+      VERSION_MARK,
+      siteVersion(),
+    ),
     tags: [
       { children: THEME_START, injectTo: 'head', tag: 'script' },
       { children: TEXT_SIZE_START, injectTo: 'head', tag: 'script' },
@@ -272,3 +276,5 @@ function lightBackground(): string {
 }
 
 type FilledPage = { readonly html: string; readonly tags: HtmlTagDescriptor[] };
+
+type PageWriter = { pageBodyHtml: (family: Family) => string };

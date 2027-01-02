@@ -6,6 +6,7 @@ import { TraitKind } from '#source/client/family/person-traits';
 import { mapStage, nameRoom } from '#source/client/scenes/map/map-stage';
 import { controlsCopy } from '#source/client/texts/controls-texts';
 import { mapCopy } from '#source/client/texts/map-texts';
+import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { traitLabels } from '#source/client/texts/trait-texts';
 import {
@@ -233,10 +234,10 @@ test('opens the pin under the finger, and comes closer to a group', async () => 
 test('comes closer with the buttons, with two taps and with the wheel', async () => {
   await openMap();
   const first = zoom();
-  await press(pageCopy.zoomIn);
+  await press(pageShellTexts.zoomIn);
   const closer = zoom();
   expect(closer).toBeGreaterThan(first);
-  await press(pageCopy.zoomOut);
+  await press(pageShellTexts.zoomOut);
   expect(zoom()).toBeCloseTo(first);
   await tapAt({ left: CORNER_IN_PIXELS, top: CORNER_IN_PIXELS });
   await tapAt({ left: CORNER_IN_PIXELS, top: CORNER_IN_PIXELS });

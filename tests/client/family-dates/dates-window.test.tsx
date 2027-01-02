@@ -39,7 +39,9 @@ async function pressDate(personId: string): Promise<HTMLElement> {
 }
 
 function pressedGroups(): ReadonlyArray<string> {
-  return screen.getAllByRole('button', { pressed: true }).map(({ textContent }) => textContent);
+  return within(screen.getByRole('dialog'))
+    .getAllByRole('button', { pressed: true })
+    .map(({ textContent }) => textContent);
 }
 
 beforeEach(() => {

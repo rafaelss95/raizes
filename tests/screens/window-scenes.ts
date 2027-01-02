@@ -2,6 +2,7 @@ import type { Scene } from '#tests/screens/scenes';
 import { archiveTexts } from '#source/client/texts/archive-texts';
 import { bookPickerTexts } from '#source/client/texts/book-picker-texts';
 import { documentTexts } from '#source/client/texts/documents-texts';
+import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { printTexts } from '#source/client/texts/print-texts';
 import { tourTexts } from '#source/client/texts/tour-texts';
@@ -171,17 +172,17 @@ export const windowScenes = [
   {
     address: '?search',
     name: 'search-person',
-    steps: [writing(pageCopy.searchFamily, 'fausto', NamedRole.COMBOBOX)],
+    steps: [writing(pageShellTexts.searchFamily, 'fausto', NamedRole.COMBOBOX)],
   },
   {
     address: '?search',
     name: 'search-document',
-    steps: [writing(pageCopy.searchFamily, 'clarinete', NamedRole.COMBOBOX)],
+    steps: [writing(pageShellTexts.searchFamily, 'clarinete', NamedRole.COMBOBOX)],
   },
   {
     address: '?search',
     name: 'search-nothing',
-    steps: [writing(pageCopy.searchFamily, 'xyz', NamedRole.COMBOBOX)],
+    steps: [writing(pageShellTexts.searchFamily, 'xyz', NamedRole.COMBOBOX)],
   },
   { address: '?stories' },
   { address: '?stories=branches' },

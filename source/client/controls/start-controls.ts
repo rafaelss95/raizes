@@ -1,6 +1,6 @@
 import { watchSession } from '#source/client/app/api-client';
 import { startFileLinks } from '#source/client/app/file-links';
-import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { startDrawerSpace } from '#source/client/controls/drawer-space';
 import { updateFiltersBadge } from '#source/client/controls/filters-badge';
 import { startFiltersDrawer } from '#source/client/controls/filters-drawer';
@@ -18,7 +18,6 @@ import {
 import { startTheme } from '#source/client/controls/theme';
 import { startHeaderSize, startTopSearch } from '#source/client/controls/top-search';
 import { startTreeGestures, startViewResize } from '#source/client/controls/tree-gestures';
-import { elementOf } from '#source/client/page/dom';
 import { measureTextScale } from '#source/client/page/text-scale';
 import { startFitWindows } from '#source/client/windows/fit-windows';
 import { startScrollBlocking } from '#source/client/windows/scroll-blocking';
@@ -59,7 +58,4 @@ function startSurfaces(): void {
   startFileLinks();
   startMessages();
   startMenu();
-  elementOf('suggestion-button', HTMLElement).addEventListener('click', () =>
-    pageAction('openSuggestion')(null),
-  );
 }

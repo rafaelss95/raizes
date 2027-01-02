@@ -56,11 +56,13 @@
 
 .views {
   background-color: var(--subtle);
+  border: 0;
   border-radius: var(--radius-12);
   display: grid;
   gap: var(--space-2);
   grid-template-columns: repeat(7, auto);
   margin-inline: auto;
+  min-width: 0;
   padding: var(--space-3);
   position: relative;
 

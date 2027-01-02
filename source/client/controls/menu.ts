@@ -12,15 +12,15 @@ import { ignoreFailure } from '#source/client/controls/elements';
 import { setMenuOpen, turnMenuTo } from '#source/client/controls/menu-page';
 import { MenuPage, menuState, newMenu } from '#source/client/controls/menu-state';
 import { showRole } from '#source/client/controls/shown-role';
-import { elementOf } from '#source/client/page/dom';
 import { hasManagement } from '#source/infrastructure/profile-permissions';
+
+export function pressMenu(): void {
+  setMenuOpen(true);
+  pageAction('showMenu')();
+}
 
 export function startMenu(): void {
   menuState.change(newMenu());
-  elementOf('menu-button', HTMLElement).addEventListener('click', () => {
-    setMenuOpen(true);
-    pageAction('showMenu')();
-  });
   registerWindow(WindowName.ADMINISTRATION, {
     close: () => turnMenuTo(MenuPage.MAIN),
     open: () => {

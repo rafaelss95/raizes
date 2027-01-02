@@ -10,12 +10,6 @@ function startSearchOpening(): () => void {
   return open;
 }
 
-test.each(['search-button', 'search-trigger'])('opens from %s', (name) => {
-  const open = startSearchOpening();
-  controlOf(name).click();
-  expect(open).toHaveBeenCalledOnce();
-});
-
 test.each([
   { event: { ctrlKey: true, key: 'k' }, openingCount: 1 },
   { event: { key: 'K', metaKey: true }, openingCount: 1 },

@@ -1,8 +1,10 @@
 export class Store<T> {
+  readonly #first: T;
   readonly #listeners = new Set<() => void>();
   #value: T;
 
   constructor(value: T) {
+    this.#first = value;
     this.#value = value;
   }
 
@@ -18,6 +20,10 @@ export class Store<T> {
 
   current(): T {
     return this.#value;
+  }
+
+  first(): T {
+    return this.#first;
   }
 
   subscribe(listener: () => void): () => void {

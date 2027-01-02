@@ -10,7 +10,7 @@ import { lockedDocument } from '#source/client/family/locked-document';
 import { comparePeople } from '#source/client/family/people-list';
 import { startSearchDocuments } from '#source/client/search/search-documents';
 import { startSearch } from '#source/client/search/search-window';
-import { pageCopy } from '#source/client/texts/page-texts';
+import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { searchTexts } from '#source/client/texts/search-texts';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
@@ -44,7 +44,7 @@ function chosenIndex(): number {
 }
 
 function field(): HTMLElement {
-  return screen.getByRole('combobox', { name: pageCopy.searchFamily });
+  return screen.getByRole('combobox', { name: pageShellTexts.searchFamily });
 }
 
 function foundTitles(): ReadonlyArray<string> {

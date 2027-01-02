@@ -16,6 +16,7 @@ import { clueBadges, documentPicture } from '#source/client/features/common/docu
 import { ownerAndYear } from '#source/client/scenes/documents/document-owner';
 import { foundList } from '#source/client/search/found-list';
 import { commonTexts } from '#source/client/texts/common-texts';
+import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { searchTexts } from '#source/client/texts/search-texts';
 
@@ -28,7 +29,7 @@ const nowhere: Jump = { group: null, number: 0 };
 const windowTexts = {
   clear: pageCopy.clearSearch,
   close: commonTexts.close,
-  name: pageCopy.searchFamily,
+  name: pageShellTexts.searchFamily,
   results: pageCopy.searchResults,
 };
 

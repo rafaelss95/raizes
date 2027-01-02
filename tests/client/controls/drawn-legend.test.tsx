@@ -8,13 +8,14 @@ import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { elementOf } from '#source/client/page/dom';
 import { cardCopy } from '#source/client/texts/card-texts';
+import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 import { sceneFamily } from '#tests/support/scene-family';
 
 test('shows the legend with its button and hides it with a press outside', async () => {
   await openLegend(sceneFamily);
-  const popup = screen.getByRole('group', { name: pageCopy.legend });
+  const popup = screen.getByRole('group', { name: pageShellTexts.legend });
   expect(popup).toHaveAttribute('id', 'legend-popup');
   fireEvent.pointerDown(screen.getByText(pageCopy.legendMarried));
   expect(popup).toBeInTheDocument();

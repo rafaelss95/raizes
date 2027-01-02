@@ -25,6 +25,7 @@ import { peopleWithoutDate, peopleWithoutPlace } from '#source/client/scenes/map
 import { closeSheet, showSheet } from '#source/client/scenes/map/map-sheets';
 import { flyTo, zoomBy } from '#source/client/scenes/map/map-stage';
 import { mapCopy } from '#source/client/texts/map-texts';
+import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 const BUTTON_ZOOM = 1.8;
@@ -82,14 +83,14 @@ function ShownMap({ shown }: ShownMapProps): ReactNode {
       <Lists places={places} />
       <MapZoom>
         <MapZoomButton
-          label={pageCopy.zoomIn}
+          label={pageShellTexts.zoomIn}
           onPress={() => zoomBy(BUTTON_ZOOM)}
-          sign={pageCopy.plusSign}
+          sign={pageShellTexts.plusSign}
         />
         <MapZoomButton
-          label={pageCopy.zoomOut}
+          label={pageShellTexts.zoomOut}
           onPress={() => zoomBy(1 / BUTTON_ZOOM)}
-          sign={pageCopy.minusSign}
+          sign={pageShellTexts.minusSign}
         />
       </MapZoom>
       {places.size === 0 ? (

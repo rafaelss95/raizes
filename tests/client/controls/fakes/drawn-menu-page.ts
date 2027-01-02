@@ -1,5 +1,3 @@
-import { onTestFinished } from 'vitest';
-import { leaveRoot } from '#source/client/app/react-root';
 import { startDrawnMenu } from '#source/client/controls/drawn-menu';
 import { startMenu } from '#source/client/controls/menu';
 import { elementOf } from '#source/client/page/dom';
@@ -19,8 +17,6 @@ export async function showDrawnMenu({
   }
   if (isDrawn) {
     await settled(startDrawnMenu);
-    const menu = elementOf('menu', HTMLElement);
-    onTestFinished(() => settled(() => leaveRoot(menu)));
   }
 }
 

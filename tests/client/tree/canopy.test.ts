@@ -9,11 +9,19 @@ import { Proof } from '#source/client/family/family-types';
 import { LinkLevel } from '#source/client/family/link-level';
 import { firmestFirst } from '#source/client/family/path-level';
 import { treeCopy } from '#source/client/texts/tree-texts';
-import { growTo, isPersonInCanopy, renderCanopy, toggleBud } from '#source/client/tree/canopy';
+import {
+  growTo,
+  isPersonInCanopy,
+  renderCanopy,
+  showWholeTree,
+  toggleBud,
+  toggleEveryLimb,
+} from '#source/client/tree/canopy';
 import { isGrouped } from '#source/client/tree/canopy-items';
 import { cardSize } from '#source/client/tree/canopy-measures';
 import { chosenBuds, currentCanopy } from '#source/client/tree/canopy-store';
 import { viewTransform } from '#source/client/tree/layout-store';
+import { limbsState } from '#source/client/tree/limbs-state';
 import { focusOnPerson, revealHits } from '#source/client/tree/viewport';
 import { markedPersonIds, openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
@@ -125,38 +133,36 @@ test('opens a bud without motion for who prefers less of it', () => {
 test('fits what is open without opening the rest', () => {
   chosenBuds().set('parents:father', false);
   renderCanopy(false);
-  controlOf('fit-button').click();
+  showWholeTree();
   expect(isPersonInCanopy('grandfather')).toBe(false);
   openWholePage({ search: '?view=fan' });
   Object.assign(viewTransform, placeAt(9999, 0));
-  controlOf('fit-button').click();
+  showWholeTree();
   expect(viewTransform.x).not.toBe(9999);
 });
 
 test.each(['canopy', 'lines'])('opens and closes every limb of the %s', (view) => {
   openWholePage({ family: wideFamily, search: `?view=${view}` });
   const before = new Set(personIdsIn(cards));
-  const button = controlOf('limbs-button');
-  expect(button.textContent).toBe(treeCopy.openLimbs);
-  button.click();
+  expect(limbsState.current().text).toBe(treeCopy.openLimbs);
+  toggleEveryLimb();
   const opened = personIdsIn(cards);
   expect(opened).toContain('cousin-descendant');
   expect(opened).toContain('line-64');
-  expect(button.textContent).toBe(treeCopy.closeLimbs);
-  button.click();
+  expect(limbsState.current().text).toBe(treeCopy.closeLimbs);
+  toggleEveryLimb();
   const closed = personIdsIn(cards);
   expect(closed.length).toBeLessThanOrEqual(before.size);
   expect(closed).toContain('line-4');
   expect(closed).not.toContain('line-64');
-  expect(button.textContent).toBe(treeCopy.openLimbs);
+  expect(limbsState.current().text).toBe(treeCopy.openLimbs);
 });
 
 test('offers to open the limbs while one of them is closed', () => {
-  const button = controlOf('limbs-button');
-  button.click();
-  expect(button.textContent).toBe(treeCopy.closeLimbs);
+  toggleEveryLimb();
+  expect(limbsState.current().text).toBe(treeCopy.closeLimbs);
   toggleBud(String(controlLike({ data: { bud: anyValue } }).dataset.bud));
-  expect(button.textContent).toBe(treeCopy.openLimbs);
+  expect(limbsState.current().text).toBe(treeCopy.openLimbs);
 });
 
 test('keeps who is in the middle of the screen still while every limb opens', () => {
@@ -165,7 +171,7 @@ test('keeps who is in the middle of the screen still while every limb opens', ()
   focusOnPerson('line-2');
   const { scale } = viewTransform;
   const before = screenLeftOf('line-2');
-  controlOf('limbs-button').click();
+  toggleEveryLimb();
   expect(screenLeftOf('line-2')).toBeCloseTo(before);
   expect(viewTransform.scale).toBe(scale);
   expect(viewState.selectedId).toBeNull();
@@ -174,26 +180,25 @@ test('keeps who is in the middle of the screen still while every limb opens', ()
 test.each(['canopy', 'lines'])('keeps the limbs of the %s when the filters change', (view) => {
   const family = familyWithFarAncestor({ parentageProof: Proof.PROBABLE });
   openWholePage({ family, search: `?view=${view}` });
-  const button = controlOf('limbs-button');
-  button.click();
+  toggleEveryLimb();
   const opened = personIdsIn(cards);
   expect(opened).not.toContain('line-64');
   focusOnPerson('line-2');
   const before = screenLeftOf('line-2');
   chooseConfirmations(firmestFirst);
   expect(personIdsIn(cards)).toContain('line-64');
-  expect(button.textContent).toBe(treeCopy.closeLimbs);
+  expect(limbsState.current().text).toBe(treeCopy.closeLimbs);
   expect(screenLeftOf('line-2')).toBeCloseTo(before);
   resetFilters();
   expect(new Set(personIdsIn(cards))).toStrictEqual(new Set(opened));
-  expect(button.textContent).toBe(treeCopy.closeLimbs);
+  expect(limbsState.current().text).toBe(treeCopy.closeLimbs);
   expect(screenLeftOf('line-2')).toBeCloseTo(before);
 });
 
 test('keeps the limbs when the back button undoes a filter', () => {
   const family = familyWithFarAncestor({ parentageProof: Proof.PROBABLE });
   const { history } = openWholePage({ family });
-  controlOf('limbs-button').click();
+  toggleEveryLimb();
   const opened = personIdsIn(cards);
   history.pushState({ layers: [] }, '', '?view=canopy');
   chooseConfirmations(firmestFirst);
@@ -201,7 +206,7 @@ test('keeps the limbs when the back button undoes a filter', () => {
   history.go(-1);
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(new Set(personIdsIn(cards))).toStrictEqual(new Set(opened));
-  expect(controlOf('limbs-button').textContent).toBe(treeCopy.closeLimbs);
+  expect(limbsState.current().text).toBe(treeCopy.closeLimbs);
 });
 
 test('keeps an open limb when the filters change', () => {
@@ -231,9 +236,8 @@ test('opens a closed limb only while a search leads to someone in it', () => {
 
 test('lets a wider reach open what was closed', () => {
   openWholePage({ family: wideFamily });
-  const button = controlOf('limbs-button');
-  button.click();
-  button.click();
+  toggleEveryLimb();
+  toggleEveryLimb();
   expect(personIdsIn(cards)).not.toContain('line-64');
   changeFilter(() => {
     viewState.reach = Reach.COMPLETE;

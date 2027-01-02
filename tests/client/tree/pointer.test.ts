@@ -3,7 +3,7 @@ import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { viewTransform } from '#source/client/tree/layout-store';
-import { hasMapMoved } from '#source/client/tree/pointer';
+import { hasMapMoved, zoomIn, zoomOut } from '#source/client/tree/pointer';
 import { coverPage } from '#source/client/windows/scroll-lock';
 import { watchSuggestionOpening } from '#tests/client/app/fakes/suggestion-opening';
 import {
@@ -87,12 +87,12 @@ test('zooms with the wheel around the pointer', () => {
 });
 
 test('zooms with the buttons and stops at the limits', () => {
-  controlOf('zoom-in').click();
+  zoomIn();
   expect(viewTransform.scale).toBe(1.25);
-  controlOf('zoom-out').click();
+  zoomOut();
   expect(viewTransform.scale).toBe(1);
   for (let turn = 0; turn < 20; turn += 1) {
-    controlOf('zoom-out').click();
+    zoomOut();
   }
   expect(viewTransform.scale).toBe(0.04);
 });

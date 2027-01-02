@@ -5,19 +5,13 @@ import { pageValues } from '#source/client/page/page-values';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { MissingTextError } from '#source/errors/missing-text-error';
 import { AccessProfile } from '#source/infrastructure/access-profile';
-import { SuggestionAction } from '#source/infrastructure/wire-format';
 
 const ATTRIBUTE_PATTERN = /="?\{(?<key>[\w.-]+)\}"?/gu;
-const MARKUP_PATTERN = /\{markup\.(?<name>[\w-]+)\}/gu;
-const PAGE_ATTRIBUTE_PATTERN = /\sdata-page-(?=[\w-]+=)/gu;
+const BODY_MARK = '{page.body}';
 const PAGE_PREFIX = 'page.';
-const TEXT_PATTERN = /\{(?<key>(?:family|icon|page|wire)\.[\w-]+)\}/gu;
+const TEXT_PATTERN = /\{(?<key>(?:family|page)\.[\w-]+)\}/gu;
 
-export function pageHtml(
-  template: string,
-  markup: ReadonlyMap<string, string>,
-  family: Family,
-): string {
+export function pageHtml(template: string, body: string, family: Family): string {
   const values = markupTexts(family);
   const valueOf = (key: string): string => {
     const value = values.get(key);
@@ -26,14 +20,14 @@ export function pageHtml(
     }
     return value;
   };
-  const html = template.replaceAll(
-    MARKUP_PATTERN,
-    (match, name: string) => markup.get(name) ?? match,
-  );
-  return html
-    .replaceAll(PAGE_ATTRIBUTE_PATTERN, ' ')
-    .replaceAll(ATTRIBUTE_PATTERN, (match, key: string) => `="${escapedHtml(valueOf(key))}"`)
-    .replaceAll(TEXT_PATTERN, (match, key: string) => valueOf(key));
+  return template
+    .split(BODY_MARK)
+    .map((part) =>
+      part
+        .replaceAll(ATTRIBUTE_PATTERN, (match, key: string) => `="${escapedHtml(valueOf(key))}"`)
+        .replaceAll(TEXT_PATTERN, (match, key: string) => valueOf(key)),
+    )
+    .join(body);
 }
 
 function markupTexts(family: Family): ReadonlyMap<string, string> {
@@ -47,10 +41,5 @@ function markupTexts(family: Family): ReadonlyMap<string, string> {
     ['family.brandLabel', family.brandLabel],
     ['family.data', pageJson(family)],
     ['family.description', family.description],
-    ['family.reviewerName', family.reviewerName],
-    ['family.updateText', family.updateText],
-    ['wire.adjust', SuggestionAction.ADJUST],
-    ['wire.approve', SuggestionAction.APPROVE],
-    ['wire.discard', SuggestionAction.DISCARD],
   ]);
 }

@@ -4,6 +4,7 @@ import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { openPerson, setRootPerson } from '#source/client/app/open-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { openingConfirmations } from '#source/client/controls/confirmation-filter';
+import { filtersState } from '#source/client/controls/filters-state';
 import { messageState } from '#source/client/controls/message-state';
 import { undoFromNotice } from '#source/client/controls/messages';
 import { personOf } from '#source/client/family/family-store';
@@ -117,7 +118,7 @@ test('goes to the line of a person in the generations', () => {
   openWholePage({ search: '?view=generations&branches=bosque' });
   openPerson('grandfather');
   expect(viewState.branches).toStrictEqual(['lago', 'bosque']);
-  expect(controlOf('filters-badge').textContent).toBe('1');
+  expect(filtersState.current().filterCount).toBe(1);
   expect(controlOf('person-panel').getAttribute('aria-label')).toContain('Gil Lago Filho');
   openPerson('father');
   expect(viewState.selectedId).toBe('father');

@@ -2,7 +2,6 @@ import { expect, test } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
 import { familyOrNull } from '#source/client/family/family-file';
 import { pageHtml } from '#source/client/page/page-html';
-import { pageCopy } from '#source/client/texts/page-texts';
 import { MissingTextError } from '#source/errors/missing-text-error';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -10,25 +9,18 @@ const JSON_START = '<script>';
 const JSON_END = '</script>';
 const family: Family = { ...sampleFamily, description: 'The "Lago" & others' };
 
-function filled(template: string, markup: ReadonlyMap<string, string> = new Map()): string {
-  return pageHtml(template, markup, family);
+function filled(template: string, body = ''): string {
+  return pageHtml(template, body, family);
 }
 
-test('puts each piece of markup in its place before its texts', () => {
-  const markup = new Map([['header', '<h1>{page.siteName}</h1>']]);
-  expect(filled('{markup.header}{markup.absent}', markup)).toBe(
-    `<h1>${pageCopy.siteName}</h1>{markup.absent}`,
-  );
-});
+test('puts the body in its place as it was drawn', () =>
+  expect(filled('<body>{page.body}</body>', '<h1>{page.siteName}</h1>')).toBe(
+    '<body><h1>{page.siteName}</h1></body>',
+  ));
 
 test('escapes a text only inside an attribute', () =>
   expect(filled('<p title={family.description}>{family.description}</p>')).toBe(
     '<p title="The &quot;Lago&quot; &amp; others">The "Lago" & others</p>',
-  ));
-
-test('gives an element of the page the attributes written for it', () =>
-  expect(filled('<img data-page-alt="{family.description}" data-page-title="Lago" />')).toBe(
-    '<img alt="The &quot;Lago&quot; &amp; others" title="Lago" />',
   ));
 
 test('stops at a text that does not exist', () =>
