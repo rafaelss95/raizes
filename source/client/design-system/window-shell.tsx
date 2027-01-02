@@ -5,6 +5,7 @@ import { useIsPresent } from 'motion/react';
 import { div as Moving } from 'motion/react-m';
 import { useLayoutEffect, useRef } from 'react';
 import { gentleEasing, smoothEasing } from '#source/client/design-system/easing';
+import { useLightExit } from '#source/client/design-system/use-light-exit';
 import { useMotionReduced, useSmallScreen } from '#source/client/design-system/use-screen';
 import { WindowPlace } from '#source/client/design-system/window-body';
 import { useWindowFrame } from '#source/client/design-system/window-frame';
@@ -72,6 +73,7 @@ function WindowPopup({ shell }: WindowPopupProps): ReactNode {
   const opener = useRef(document.activeElement);
   const isStill = useMotionReduced() || isInstant;
   const look = shell.look ?? WindowLook.USUAL;
+  useLightExit(popup);
   useLayoutEffect(
     () => popup.current?.style.setProperty('--window-order', String(order)),
     [order, popup],

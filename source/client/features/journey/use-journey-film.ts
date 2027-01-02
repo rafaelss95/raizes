@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { JourneyFilm } from '#source/client/scenes/journey/journey-film';
 import { WindowName } from '#source/client/app/open-windows';
-import { useOpenWindows } from '#source/client/app/use-page-state';
+import { useIsOpen } from '#source/client/app/use-page-state';
 import { useElementSize } from '#source/client/design-system/use-element-size';
 import { useFrames } from '#source/client/design-system/use-frames';
 import { addCameraGestures } from '#source/client/scenes/camera/camera-gestures';
@@ -10,7 +10,7 @@ import { addCameraGestures } from '#source/client/scenes/camera/camera-gestures'
 export function useJourneyFilm(film: JourneyFilm): JourneyParts {
   const canvas = useRef<HTMLCanvasElement>(null);
   const text = useRef<HTMLDivElement>(null);
-  const isOpen = useOpenWindows().has(WindowName.JOURNEY);
+  const isOpen = useIsOpen(WindowName.JOURNEY);
   const size = useElementSize(canvas);
   useLayoutEffect(() => {
     if (canvas.current == null) {
