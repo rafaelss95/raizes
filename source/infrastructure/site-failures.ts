@@ -15,6 +15,7 @@ import {
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { cleanText, parsedJson, valueAt } from '#source/infrastructure/json-values';
 import { isOwner } from '#source/infrastructure/owners';
+import { lastingStore } from '#source/infrastructure/request-memory';
 import { successResponse } from '#source/infrastructure/responses';
 import {
   forgetFailure,
@@ -105,8 +106,9 @@ export function serverScreen(pathname: string): string {
 }
 
 function isRepeated(environment: Environment, text: string): boolean {
-  const recent = recentFailures.get(environment.SUGESTOES) ?? new Map<string, number>();
-  recentFailures.set(environment.SUGESTOES, recent);
+  const store = lastingStore(environment.SUGESTOES);
+  const recent = recentFailures.get(store) ?? new Map<string, number>();
+  recentFailures.set(store, recent);
   const now = Date.now();
   if (now - (recent.get(text) ?? 0) < REPEAT_WAIT_IN_MILLISECONDS) {
     return true;

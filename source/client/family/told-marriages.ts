@@ -8,7 +8,8 @@ const marriageFacts = [LifeFact.MARRIAGE, LifeFact.LATER_MARRIAGE] as const;
 export function toldMarriageOf(one: string, other: string): ToldMarriage | null {
   const ofOne = toldMarriages(one);
   const ofOther = toldMarriages(other);
-  const shared = ofOne.find(({ text }) => ofOther.some((told) => told.text === text));
+  const textsOfOther = new Set(ofOther.map(({ text }) => text));
+  const shared = ofOne.find(({ text }) => textsOfOther.has(text));
   const [own = null] = [
     partnerIds(one).length === 1 ? ofOne : [],
     partnerIds(other).length === 1 ? ofOther : [],

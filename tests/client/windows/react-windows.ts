@@ -18,6 +18,7 @@ import { startProgress } from '#source/client/progress/progress-window';
 import { startQuestions } from '#source/client/questions/questions-window';
 import { startRecollections } from '#source/client/recollections/recollection-window';
 import { startReports } from '#source/client/scenes/family-reports/report-window';
+import { startSearchDocuments } from '#source/client/search/search-documents';
 import { startSearch } from '#source/client/search/search-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
 import { startSuggestions } from '#source/client/suggestions/suggestions-window';
@@ -44,7 +45,7 @@ export const reactWindows = [
   { family: sceneFamily, name: WindowName.EXPORT, start: startExport, value: '' },
   { family: glossaryFamily(), name: WindowName.GLOSSARY, start: startGlossary, value: 'dito' },
   { family: sceneFamily, name: WindowName.PEOPLE, start: startPeopleOfChild, value: 'lago' },
-  { family: sceneFamily, name: WindowName.SEARCH, start: startSearch, value: '' },
+  { family: sceneFamily, name: WindowName.SEARCH, start: startWholeSearch, value: '' },
   {
     family: familyWithPerson('aunt', { godparents: [{ name: GODPARENT_NAME }] }),
     name: WindowName.GODPARENT,
@@ -97,6 +98,11 @@ function servedWindow(name: WindowName, start: () => void): ReactWindow {
 function startPeopleOfChild(): void {
   viewState.rootId = 'child';
   startPeople();
+}
+
+function startWholeSearch(): void {
+  startSearchDocuments();
+  startSearch();
 }
 
 export type ReactWindow = { family: Family; name: WindowName; start: () => void; value: string };

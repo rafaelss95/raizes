@@ -1,6 +1,7 @@
 import type { Person, RelationshipOutsideTree } from '#source/client/family/family-types';
 import { personOf } from '#source/client/family/family-store';
 import { Proof, RelationshipKind } from '#source/client/family/family-types';
+import { groupedBy } from '#source/client/family/grouped';
 import { marriagesOutsideTree } from '#source/client/family/marriages';
 import { areCompanions, partnerIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
@@ -9,9 +10,10 @@ import { yearText } from '#source/client/texts/written-moment-texts';
 
 export function personUnions(person: Person): ReadonlyArray<PersonUnion> {
   const { id, relationships } = person;
+  const byPartner = groupedBy(relationships, ({ partnerId }) => partnerId);
   const treeUnions = partnerIds(id).map((partnerId) => {
     const told = toldMarriageOf(id, partnerId);
-    const own = relationships.find((relationship) => relationship.partnerId === partnerId);
+    const own = byPartner.get(partnerId)?.at(0);
     return {
       isProbable: told?.proof === Proof.PROBABLE,
       isWedding: !areCompanions(id, partnerId),

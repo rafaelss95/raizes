@@ -10,8 +10,7 @@ import { readerAs, readerOf } from '#source/client/scenes/documents/reserved-rea
 import { isOwnerProfile } from '#source/infrastructure/access-profile';
 
 export function isLockedOnlyForOther(document: FamilyDocument): boolean {
-  const reader = otherReader();
-  return reader != null && isReservedDocument(document) && !opensReserved(document, reader);
+  return isLockedFor(otherReader(), document);
 }
 
 export function shownDocument(document: FamilyDocument): FamilyDocument {
@@ -19,7 +18,17 @@ export function shownDocument(document: FamilyDocument): FamilyDocument {
 }
 
 export function shownDocuments(): ReadonlyArray<FamilyDocument> {
-  return family().documents.map((document) => shownDocument(document));
+  const reader = otherReader();
+  const { documents } = family();
+  return reader == null
+    ? documents
+    : documents.map((document) =>
+        isLockedFor(reader, document) ? lockedDocument(document) : document,
+      );
+}
+
+function isLockedFor(reader: ReservedReader | null, document: FamilyDocument): boolean {
+  return reader != null && isReservedDocument(document) && !opensReserved(document, reader);
 }
 
 function otherReader(): ReservedReader | null {

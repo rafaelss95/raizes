@@ -15,7 +15,8 @@ import { receiveAttachment } from '#source/infrastructure/attachments';
 import { handleBackups } from '#source/infrastructure/backups/backup-routes';
 import { handleCalendarLink } from '#source/infrastructure/calendar-routes';
 import { handleDocumentPictures } from '#source/infrastructure/document-pictures';
-import { changeDocumentLevel, listDocuments } from '#source/infrastructure/documents';
+import { handleDocument } from '#source/infrastructure/document-routes';
+import { listDocuments } from '#source/infrastructure/documents';
 import {
   chooseEmailNews,
   sendTestEmail,
@@ -213,9 +214,8 @@ function handleMember(
   pathname: string,
   email: string,
 ): Promise<Response> {
-  if (request.method === 'PUT' && pathname.startsWith(`${DOCUMENTS_PATH}/`)) {
-    const id = pathname.slice(DOCUMENTS_PATH.length + 1);
-    return changeDocumentLevel(environment, request, id, email);
+  if (pathname.startsWith(`${DOCUMENTS_PATH}/`)) {
+    return handleDocument(environment, request, pathname, email);
   }
   if (pathname === CALENDAR_LINK_PATH) {
     return handleCalendarLink(environment, request, email);
