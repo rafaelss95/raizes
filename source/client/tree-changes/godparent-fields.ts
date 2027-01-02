@@ -1,17 +1,14 @@
 import type { Godparent, Person } from '#source/client/family/family-types';
+import type { WrittenForm } from '#source/client/forms/written-form';
 import type { Option } from '#source/client/tree-changes/edit-fields';
 import type { FormProblem } from '#source/client/tree-changes/form-answer';
 import { family } from '#source/client/family/family-store';
 import { godparentName } from '#source/client/family/godparents';
 import { comparePeople } from '#source/client/family/people-list';
+import { textIn } from '#source/client/forms/written-form';
 import { elementOf } from '#source/client/page/dom';
 import { godparentTexts } from '#source/client/texts/godparent-texts';
-import {
-  detailsHtml,
-  inputHtml,
-  readText,
-  selectHtml,
-} from '#source/client/tree-changes/edit-fields';
+import { detailsHtml, inputHtml, selectHtml } from '#source/client/tree-changes/edit-fields';
 
 const FIELD = 'edit-godparent';
 const NAME_SEPARATOR = ', ';
@@ -40,9 +37,9 @@ export function isGodparentField(name: string): boolean {
   return name.startsWith(FIELD);
 }
 
-export function readGodparents(person: Person): GodparentsAnswer {
+export function readGodparents(form: WrittenForm, person: Person): GodparentsAnswer {
   const { godparents: known = [] } = person;
-  const slots = slotNames(person).map((name, index) => readSlot(name, known[index] ?? null));
+  const slots = slotNames(person).map((name, index) => readSlot(form, name, known[index] ?? null));
   const field = slots.find((slot) => slot.missingField != null)?.missingField;
   const godparents = slots.flatMap(({ godparent }) => godparent ?? []);
   const isSame = JSON.stringify(godparents) === JSON.stringify(known);
@@ -60,8 +57,8 @@ export function showGodparentFields(): void {
   }
 }
 
-function readSlot(name: string, known: Godparent | null): SlotAnswer {
-  const { value } = elementOf(name, HTMLSelectElement);
+function readSlot(form: WrittenForm, name: string, known: Godparent | null): SlotAnswer {
+  const value = textIn(form, name);
   if (value.length === 0) {
     return { godparent: null, missingField: null };
   }
@@ -70,7 +67,7 @@ function readSlot(name: string, known: Godparent | null): SlotAnswer {
     return { godparent: isKept ? known : { personId: value }, missingField: null };
   }
   const nameField = `${name}-name`;
-  const written = readText(nameField);
+  const written = textIn(form, nameField);
   if (written.length === 0) {
     return { godparent: null, missingField: nameField };
   }

@@ -1,9 +1,9 @@
 import type { AccessEmail } from '#source/client/access/access-client';
 import type { AccessScreen, ChangeAnswer } from '#source/client/access/access-run';
 import { changeBranches } from '#source/client/access/access-client';
-import { nameOf } from '#source/client/access/access-markup';
 import { isBusy, run } from '#source/client/access/access-run';
 import { branchesAfterSwitch, branchNamesText } from '#source/client/access/branch-switches';
+import { nameOf } from '#source/client/access/entry-name';
 import { accessTexts, branchesChangedText } from '#source/client/texts/access-texts';
 
 export function switchBranch(

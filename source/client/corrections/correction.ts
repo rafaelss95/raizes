@@ -27,8 +27,8 @@ import {
 import { formCopy } from '#source/client/texts/forms-texts';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { builtFamily } from '#source/client/tree-changes/changes-store';
-import { saveTreeChange } from '#source/client/tree-changes/edit-window';
 import { closeFormSheet } from '#source/client/tree-changes/editor-window';
+import { saveTreeChange } from '#source/client/tree-changes/save-change';
 import { rememberFormValues } from '#source/client/windows/discard-confirmation';
 import { closeSheet, isSheetOpen, listenToSheet, showSheet } from '#source/client/windows/sheet';
 import { startDismissal } from '#source/client/windows/window-dismissal';

@@ -16,10 +16,6 @@ const NAME_LENGTH = 80;
 const NOTE_LENGTH = 1000;
 const TEXT_LENGTH = 6000;
 
-export function comparisonHtml(current: string, suggested: string): string {
-  return `<div class="correction-texts">${textHtml(correctionTexts.current, changedPart(current, suggested))}${textHtml(correctionTexts.suggested, changedPart(suggested, current))}</div>`;
-}
-
 export function correctionBodyHtml(correction: ShownCorrection): string {
   const { current, isDirect, part, suggestion, text, title } = correction;
   const field = `<label class="field-label">${suggestion == null ? correctionTexts.written : correctionTexts.suggested}<textarea class="correction-message ui-textarea" data-element="correction-message" maxlength="${String(TEXT_LENGTH)}">${escapedHtml(text)}</textarea></label>`;

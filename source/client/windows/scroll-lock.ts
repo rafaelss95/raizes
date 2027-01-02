@@ -4,7 +4,6 @@ import { elementOf, isPhone } from '#source/client/page/dom';
 const LOCK_CLASS = 'scroll-locked';
 const lockProperties = { left: '0', overflow: 'hidden', position: 'fixed' };
 const lockingWindowIds = [
-  'alerts-modal',
   'archive-modal',
   'book-modal',
   'calendar-modal',
@@ -14,23 +13,18 @@ const lockingWindowIds = [
   'edit-modal',
   'export-modal',
   'glossary-modal',
-  'history-modal',
   'hypothesis-modal',
   'kinship-modal',
-  'maintenance-modal',
   'origins-modal',
   'people-modal',
   'photo-modal',
   'progress-modal',
   'proposal-modal',
   'questions-modal',
-  'recollection-modal',
   'report-modal',
   'search-modal',
   'stories-modal',
   'suggestion-modal',
-  'suggestions-modal',
-  'unlink-modal',
   'week-summary-modal',
 ] as const;
 const screens = { openCount: 0 };

@@ -1,11 +1,14 @@
 import type { Person } from '#source/client/family/family-types';
+import type { WrittenForm } from '#source/client/forms/written-form';
 import type { FormProblem } from '#source/client/tree-changes/form-answer';
 import { Proof } from '#source/client/family/family-types';
 import { parentsNote } from '#source/client/family/link-doubt';
+import { textIn, writtenForm } from '#source/client/forms/written-form';
 import { elementOf } from '#source/client/page/dom';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
-import { inputHtml, readNotes, readProof, readText } from '#source/client/tree-changes/edit-fields';
+import { inputHtml, readNotes, readProof } from '#source/client/tree-changes/edit-fields';
+import { chosenRelation, relationsOf } from '#source/client/tree-changes/relation-fields';
 
 const MISSING_FIELD = 'edit-doubt-missing';
 export const PARENTAGE_FIELD = 'edit-parentage';
@@ -29,17 +32,17 @@ export function doubtFieldsHtml(person: Person | null): string {
   return `<div class="edit-doubt" data-element="edit-doubt">${reasonField}${missingField}</div>`;
 }
 
-export function readNotesWithDoubt(person: Person | null): NotesAnswer {
-  const notes = readNotes();
-  if (!isDoubtful()) {
+export function readNotesWithDoubt(form: WrittenForm, person: Person | null): NotesAnswer {
+  const notes = readNotes(form);
+  if (!isDoubtful(form)) {
     return { notes, problem: null };
   }
-  const reason = readText(REASON_FIELD);
+  const reason = textIn(form, REASON_FIELD);
   if (reason.length === 0) {
     const problem = treeChangesTexts.doubtReasonMissing;
     return { notes, problem: { change: null, field: REASON_FIELD, problem } };
   }
-  const doubt = { missing: readText(MISSING_FIELD), reason };
+  const doubt = { missing: textIn(form, MISSING_FIELD), reason };
   const known = person == null ? null : parentsNote(person);
   const isSame = JSON.stringify(writtenDoubt(known)) === JSON.stringify(doubt);
   const note = isSame && known != null ? known : confidenceTexts.doubtNote(doubt);
@@ -48,18 +51,17 @@ export function readNotesWithDoubt(person: Person | null): NotesAnswer {
 }
 
 export function showDoubtFields(): void {
-  const fields = elementOf('edit-form', HTMLFormElement).querySelector<HTMLElement>(
-    '[data-element="edit-doubt"]',
-  );
+  const form = elementOf('edit-form', HTMLFormElement);
+  const fields = form.querySelector<HTMLElement>('[data-element="edit-doubt"]');
   if (fields != null) {
-    fields.hidden = !isDoubtful();
+    fields.hidden = !isDoubtful(writtenForm(form));
   }
 }
 
-function isDoubtful(): boolean {
-  const select = elementOf(PARENTAGE_FIELD, HTMLSelectElement);
-  const isClosed = select.closest<HTMLElement>('[data-relations]')?.hidden === true;
-  return !isClosed && readProof(PARENTAGE_FIELD) === Proof.PROBABLE;
+function isDoubtful(form: WrittenForm): boolean {
+  const relation = chosenRelation(form);
+  const hasParentage = relation == null || relationsOf.parentage.includes(relation);
+  return hasParentage && readProof(form, PARENTAGE_FIELD) === Proof.PROBABLE;
 }
 
 function writtenDoubt(note: string | null): ReturnType<typeof confidenceTexts.doubtIn> {

@@ -214,7 +214,6 @@ test('refuses a page without its family', () => {
 test.each([
   { data: { element: 'notifications-button' } },
   { data: { element: 'suggestion-button' } },
-  { data: { element: 'email-news' } },
   { data: { opens: 'book' } },
   { data: { opens: 'suggestions' } },
 ])('hides %s from a guest', (look) => {
@@ -233,10 +232,15 @@ test.each(['access', 'alerts', 'history'])('never offers %s to a guest', async (
 
 test.each([
   ['the book', 'openBook', 'book-modal'],
-  ['the suggestions', 'openSuggestions', 'suggestions-modal'],
   ['the calendar', 'openCalendar', 'calendar-modal'],
 ] as const)('opens nothing when a guest asks for %s', (_name, action, windowElement) => {
   openGuestPage();
   pageAction(action)();
   expect(controlOf(windowElement).hidden).toBe(true);
+});
+
+test('opens no suggestions when a guest asks for them', () => {
+  openGuestPage();
+  pageAction('openSuggestions')();
+  expect(openWindows().size).toBe(0);
 });

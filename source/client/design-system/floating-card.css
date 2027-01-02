@@ -1,0 +1,22 @@
+.floating-card {
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-16);
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: var(--space-14);
+  left: 50%;
+  max-width: 26rem;
+  padding: var(--space-16);
+  position: fixed;
+  transform: translateX(-50%);
+  width: calc(100% - 1.5rem);
+  z-index: var(--layer-recollection-card);
+}
+
+.floating-card-head {
+  align-items: center;
+  display: flex;
+  gap: var(--space-12);
+}

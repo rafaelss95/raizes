@@ -6,7 +6,7 @@ import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { InquiryStepKind, SearchOutcome, SubjectKind } from '#source/client/family/family-types';
 import { QuestionSection } from '#source/client/questions/question-section';
-import { QuestionTab } from '#source/client/questions/questions-markup';
+import { QuestionTab } from '#source/client/questions/question-tab';
 import { startQuestions } from '#source/client/questions/questions-window';
 import { wrongFileKindText } from '#source/client/texts/forms-texts';
 import { journalTexts, statusTexts } from '#source/client/texts/journal-texts';

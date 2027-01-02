@@ -1,0 +1,13 @@
+.foot-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.foot-note > .button {
+  flex: auto;
+}
+
+.foot-note > :not(.button) {
+  width: 100%;
+}
