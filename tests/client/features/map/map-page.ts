@@ -26,12 +26,17 @@ export const mapActions = {
   openJourney: vi.fn<() => void>(),
   redrawWithMotion: vi.fn<(change: () => void) => void>(),
   selectPerson: vi.fn<(id: string) => void>(),
+  syncControls: vi.fn<() => void>(),
 };
 
 export async function click(element: Element): Promise<void> {
   await settled(() => {
     fireEvent.click(element);
   });
+}
+
+export function filters(): ReadonlyArray<HTMLElement> {
+  return within(elementOf('map-filters', HTMLElement)).queryAllByRole('combobox');
 }
 
 export async function openMap(look: MapLook = {}): Promise<void> {
@@ -51,8 +56,14 @@ export async function openMap(look: MapLook = {}): Promise<void> {
     view: ViewId.MAP,
   });
   registerPageActions(mapActions);
-  const area = elementOf('map-area', HTMLElement);
-  onTestFinished(() => settled(() => leaveRoot(area)));
+  const places = ['map-area', 'map-filters'].map((name) => elementOf(name, HTMLElement));
+  onTestFinished(() =>
+    settled(() => {
+      for (const place of places) {
+        leaveRoot(place);
+      }
+    }),
+  );
   await settled(startMap);
   await refreshMap();
 }

@@ -1,9 +1,15 @@
+const PLATFORM_STOP = 'disconnect';
+
 export class FakeResizeObserver {
   #isStopped = false;
   readonly #onResize: () => void;
 
   constructor(onResize: () => void) {
     this.#onResize = onResize;
+  }
+
+  [PLATFORM_STOP](): void {
+    this.#isStopped = true;
   }
 
   observe(element: Resizable): void {

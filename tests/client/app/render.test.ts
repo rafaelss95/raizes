@@ -21,11 +21,6 @@ test.each<DrawnView>([
   },
   {
     before: ViewId.CANOPY,
-    look: { data: { option: '20' }, inside: 'map-eras-list' },
-    view: ViewId.MAP,
-  },
-  {
-    before: ViewId.CANOPY,
     look: { data: { level: anyValue }, inside: 'reading-pane' },
     view: ViewId.GENERATIONS,
   },

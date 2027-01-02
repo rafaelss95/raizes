@@ -1,35 +1,33 @@
 import { expect, test, vi } from 'vitest';
+import type { FilterChoices } from '#source/client/controls/filter-choices';
 import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
-import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import { openPerson } from '#source/client/app/open-person';
 import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { MapSheetKind, ViewId, viewState } from '#source/client/app/view-state';
 import { resetFilters } from '#source/client/controls/filter-changes';
 import { anyTrait } from '#source/client/family/person-traits';
-import { currentPlaces } from '#source/client/scenes/map/map-content';
+import { currentPlaces, forgetMapContent } from '#source/client/scenes/map/map-content';
+import { mapFilterFields } from '#source/client/scenes/map/map-filters';
 import { closeSheet, listRoute, showSheet } from '#source/client/scenes/map/map-sheets';
 import { switchView } from '#source/client/views/switch-view';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlLike, controlOf } from '#tests/client/controls/fakes/controls-page';
+import { controlOf } from '#tests/client/controls/fakes/controls-page';
 import { mapFamily } from '#tests/support/map-family';
 
 const LONG_ENOUGH = 3000;
 
-function chooseOnly(name: string, value: string): void {
-  press({ data: { element: `${name}-button` } });
-  press({ inside: { data: { option: value }, inside: `${name}-list` }, part: 'only' });
+function choose(name: string, choices: FilterChoices): void {
+  const field = mapFilterFields().find((shown) => shown.name === name);
+  expect.assert(field != null);
+  field.choose(choices);
+  vi.advanceTimersByTime(LONG_ENOUGH);
 }
 
 function openMap(search = '', look: WholePageLook = {}): ReturnType<typeof openWholePage> {
   const page = openWholePage({ family: mapFamily, search: `?view=map${search}`, ...look });
   vi.advanceTimersByTime(LONG_ENOUGH);
   return page;
-}
-
-function press(look: ElementLook): void {
-  controlLike(look).fire('click');
-  vi.advanceTimersByTime(LONG_ENOUGH);
 }
 
 function routeOf(id: string): object {
@@ -42,6 +40,15 @@ test('shows the map, and hides the tree', () => {
   expect(controlOf('viewport').hidden).toBe(true);
   switchView(ViewId.FAN);
   expect(controlOf('family-map').hidden).toBe(true);
+});
+
+test('draws the places when the map opens from another view', () => {
+  forgetMapContent();
+  const { history } = openMap('', { search: '?view=canopy' });
+  expect(currentPlaces().size).toBe(0);
+  switchView(ViewId.MAP);
+  expect(currentPlaces().size).toBe(4);
+  expect(history.address.search).toBe('?view=map');
 });
 
 test('writes each sheet in the address', () => {
@@ -57,17 +64,17 @@ test('writes each sheet in the address', () => {
 
 test('filters by branch and by era, and clears both', () => {
   const { history } = openMap();
-  chooseOnly('map-branches', 'bosque');
+  choose('map-branches', ['bosque']);
   expect(viewState.branches).toStrictEqual(['bosque']);
-  chooseOnly('map-eras', '19');
+  choose('map-eras', ['19']);
   expect(history.address.search).toBe('?view=map&branches=bosque&era=19');
   expect(currentPlaces().size).toBe(0);
   resetFilters();
   vi.advanceTimersByTime(LONG_ENOUGH);
   expect(viewState).toMatchObject({ branches: ['lago', 'bosque'], traits: anyTrait });
   expect(currentPlaces().size).toBe(4);
-  chooseOnly('map-branches', 'lago');
-  press({ data: { option: 'lago' }, inside: 'map-branches-list' });
+  choose('map-branches', ['lago']);
+  choose('map-branches', null);
   expect(viewState.branches).toStrictEqual(['lago', 'bosque']);
   expect(history.address.search).toBe('?view=map');
 });
