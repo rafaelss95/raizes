@@ -8,7 +8,6 @@ import { closeDates } from '#source/client/family-dates/dates-window';
 import { personOf } from '#source/client/family/family-store';
 import { closeKinship } from '#source/client/kinship-window/kinship-window';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
-import { closeStories } from '#source/client/stories/stories-window';
 import { contextMenuCopy, viewingAsText } from '#source/client/texts/context-menu-texts';
 
 export enum PersonAction {
@@ -79,7 +78,7 @@ function closeWindows(): void {
   closeWindow(WindowName.TIMELINE);
   closeKinship();
   closeDates();
-  closeStories();
+  closeWindow(WindowName.STORIES);
 }
 
 async function copyAddress(address: string): Promise<void> {

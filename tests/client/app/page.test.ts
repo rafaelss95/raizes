@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, vi } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
@@ -152,8 +153,6 @@ test.each([
   ['appearance', 'appearance-modal'],
   ['archive', 'archive-modal'],
   ['glossary', 'glossary-modal'],
-  ['stories=discoveries,cases', 'stories-modal'],
-  ['stories=lago', 'stories-modal'],
   ['suggestion=aunt', 'suggestion-modal'],
   ['timeline', 'timeline'],
   ['view-as', 'start-modal'],
@@ -168,6 +167,27 @@ test.each([
   await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
   expect(controlOf(id).hidden).toBe(true);
   expect(history.address.search).toBe('?view=canopy');
+});
+
+test.each([
+  ['stories=discoveries,cases', WindowName.STORIES],
+  ['stories=lago', WindowName.STORIES],
+])('opens the screen of ?%s and leaves it with the back button', async (parameter, name) => {
+  const { history } = openWholePage();
+  history.pushState({ layers: [name] }, '', `?view=canopy&${parameter}`);
+  history.go(0);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(openWindows().has(name)).toBe(true);
+  expect(history.address.search).toBe(`?view=canopy&${parameter}`);
+  history.go(-1);
+  await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
+  expect(openWindows().has(name)).toBe(false);
+  expect(history.address.search).toBe('?view=canopy');
+});
+
+test('opens the discoveries from their old address', () => {
+  const { history } = openWholePage({ search: '?view=canopy&discoveries=cases' });
+  expect(history.address.search).toBe('?view=canopy&stories=discoveries,cases');
 });
 
 test('opens a visit on the window of its address, above the person', () => {

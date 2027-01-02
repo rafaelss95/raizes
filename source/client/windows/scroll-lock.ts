@@ -27,7 +27,6 @@ const lockingWindowIds = [
   'recollection-modal',
   'report-modal',
   'search-modal',
-  'stories-modal',
   'suggestion-modal',
   'suggestions-modal',
   'unlink-modal',

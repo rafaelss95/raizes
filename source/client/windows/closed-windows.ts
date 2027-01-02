@@ -12,7 +12,6 @@ const redrawnBodies = [
   { bodyId: 'progress-body', windowId: 'progress-modal' },
   { bodyId: 'report-body', windowId: 'report-modal' },
   { bodyId: 'questions-body', windowId: 'questions-modal' },
-  { bodyId: 'stories-body', windowId: 'stories-modal' },
 ] as const;
 
 export function startEmptyingWindows(): void {

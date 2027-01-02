@@ -20,7 +20,7 @@ export function placedNames(text: string): PlacedNames {
     const [marked, id = '', name = ''] = match;
     const start = match.index - removed;
     removed += marked.length - name.length;
-    return { id, start };
+    return { id, length: name.length, start };
   });
   return { names, plain: replacedNames(text, (_id, name) => name) };
 }
@@ -38,20 +38,19 @@ export function shortNames(ids: ReadonlyArray<string>): string {
 }
 
 export function storyTextParts(text: string): ReadonlyArray<StoryTextPart> {
+  const { names, plain } = placedNames(text);
   const linked = new Set<string>();
   let start = 0;
-  const parts = [...text.matchAll(NAME_PATTERN)].flatMap((match) => {
-    const [marked, id = '', name = ''] = match;
-    const before = text.slice(start, match.index);
-    const personId = linked.has(id) ? null : id;
-    start = match.index + marked.length;
-    linked.add(id);
-    return [
-      { personId: null, text: before },
-      { personId, text: name },
-    ];
+  const parts = names.flatMap((name) => {
+    if (linked.has(name.id)) {
+      return [];
+    }
+    const before = { personId: null, start, text: plain.slice(start, name.start) };
+    linked.add(name.id);
+    start = name.start + name.length;
+    return [before, { personId: name.id, start: name.start, text: plain.slice(name.start, start) }];
   });
-  return [...parts, { personId: null, text: text.slice(start) }].filter(
+  return [...parts, { personId: null, start, text: plain.slice(start) }].filter(
     (part) => part.text.length > 0,
   );
 }
@@ -65,8 +64,8 @@ function named(id: string, name: string): string {
   return `[[${id}|${name}]]`;
 }
 
-export type PlacedName = { id: string; start: number };
+export type PlacedName = { id: string; length: number; start: number };
 
 type PlacedNames = { names: ReadonlyArray<PlacedName>; plain: string };
 
-export type StoryTextPart = { personId: string | null; text: string };
+export type StoryTextPart = { personId: string | null; start: number; text: string };

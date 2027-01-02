@@ -10,7 +10,7 @@ import {
 import { startWindowLayer } from '#source/client/windows/window-layer';
 import { instantWindows, mayCloseWindow, screens } from '#source/client/windows/window-screens';
 
-export function registerScreen({ canOpen, name, screen }: RegisteredScreen): void {
+export function registerScreen({ canOpen, name, screen, shownValue }: RegisteredScreen): void {
   screens.change(new Map(screens.current()).set(name, screen));
   registerWindow(name, {
     close: () => {
@@ -21,7 +21,7 @@ export function registerScreen({ canOpen, name, screen }: RegisteredScreen): voi
     },
     open: (value) => {
       if (canOpen?.(value) !== false) {
-        openedWindow(name, value);
+        openedWindow(name, shownValue?.(value) ?? value);
       }
     },
   });
@@ -37,4 +37,5 @@ type RegisteredScreen = {
   canOpen?: (value: string) => boolean;
   name: WindowName;
   screen: WindowScreen;
+  shownValue?: (value: string) => string;
 };
