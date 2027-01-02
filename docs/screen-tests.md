@@ -35,7 +35,9 @@ Add a scene to `tests/screens/state-scenes.ts`, `tests/screens/view-scenes.ts`, 
 
 The work is split by what it costs, and every part runs at the same time. `scripts/compare-screens.sh` holds the split:
 
-- `motions` has the films and the 3D view. Without a graphics card, 3D takes the whole processor, so this suite runs one test for each processor. With more, other tests fail because they run out of time.
+- `motions` has the films and the 3D view. Without a graphics card, 3D takes the whole processor, so this suite runs one test for each two processors. With more, a 3D test can run out of time before the page is quiet.
 - `pictures`, `safari`, and `visits` spend most of their time waiting for the page to become quiet, so they run two tests for each processor.
 
 To make the run faster, add a part to the slowest suite in the workflow. `scripts/count-screens.sh` fails when the parts together compare fewer or more tests than the project has, so a split never leaves a test out.
+
+`scripts/install-browser.sh` gives the browser two minutes to arrive, because a slow package server once held a part for 20 minutes. Then it tries again with the other servers of Ubuntu.
