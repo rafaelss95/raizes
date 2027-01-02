@@ -4,6 +4,7 @@ import { MotionConfig, useIsPresent } from 'motion/react';
 import { div as Moving } from 'motion/react-m';
 import { useRef } from 'react';
 import type { SpotlightContent } from '#source/client/design-system/spotlight-note';
+import { gentleEasing } from '#source/client/design-system/easing';
 import { SpotlightLight } from '#source/client/design-system/spotlight-light';
 import { SpotlightNote } from '#source/client/design-system/spotlight-note';
 import { useFrames } from '#source/client/design-system/use-frames';
@@ -12,7 +13,7 @@ import { useSpotlightKeys } from '#source/client/design-system/use-spotlight-key
 import { useSpotlightPlacement } from '#source/client/design-system/use-spotlight-placement';
 import '#source/client/design-system/spotlight.css';
 
-const appearing = { duration: 0.3 } as const;
+const appearing = { duration: 0.3, ease: gentleEasing } as const;
 
 export function Spotlight(props: SpotlightProps): ReactNode {
   const { content, isPaused, onLightPress, onMissing, step, target } = props;
@@ -22,7 +23,7 @@ export function Spotlight(props: SpotlightProps): ReactNode {
   const placement = useSpotlightPlacement({ area, index: step, note });
   useSpotlightKeys({ note, onLeave: content.onSkip, onNext: content.onNext });
   useNoteFocus(note);
-  useFrames(() => {
+  useFrames((_now, elapsed) => {
     if (!isPresent || isPaused()) {
       return;
     }
@@ -30,7 +31,7 @@ export function Spotlight(props: SpotlightProps): ReactNode {
     if (element == null) {
       onMissing();
     } else {
-      placement.follow(element.getBoundingClientRect());
+      placement.follow(element.getBoundingClientRect(), elapsed);
     }
   });
   return (
@@ -45,11 +46,7 @@ export function Spotlight(props: SpotlightProps): ReactNode {
             transition={appearing}
           >
             <div className="spotlight-area" ref={area} />
-            <SpotlightLight
-              box={placement.light}
-              onArrive={placement.handleArrival}
-              onPress={onLightPress}
-            />
+            <SpotlightLight box={placement.light} onPress={onLightPress} />
             <SpotlightNote
               content={content}
               isReady={placement.isReady}

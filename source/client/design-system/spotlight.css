@@ -61,6 +61,7 @@
 }
 
 .spotlight-note:not([data-ready]) {
+  filter: opacity(0);
   pointer-events: none;
 }
 

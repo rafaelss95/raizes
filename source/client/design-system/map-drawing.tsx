@@ -21,6 +21,11 @@ const SCALE_TEXT_DROP_IN_PIXELS = 3;
 const SCALE_TEXT_GAP_IN_PIXELS = 6;
 const SCALE_TICK_IN_PIXELS = 5;
 const WORD_DROP_IN_PIXELS = 12;
+const wordMiddles = {
+  [WordLook.PLACE]: '0.301em',
+  [WordLook.SEA]: '0.285em',
+  [WordLook.STATE]: '0.301em',
+} as const satisfies Record<WordLook, string>;
 export const MapShape = memo(ShapePath);
 
 export function MapArea({ color, outline }: MapAreaProps): ReactNode {
@@ -77,7 +82,7 @@ export function MapWordLabel({ look, size, text, x, y }: MapWordLabelProps): Rea
   return (
     <g className="map-word" data-look={look}>
       {isPlace ? <circle cx={x} cy={y} r={2} /> : null}
-      <text fontSize={size} x={x} y={isPlace ? y + WORD_DROP_IN_PIXELS : y}>
+      <text dy={wordMiddles[look]} fontSize={size} x={x} y={isPlace ? y + WORD_DROP_IN_PIXELS : y}>
         {text}
       </text>
     </g>

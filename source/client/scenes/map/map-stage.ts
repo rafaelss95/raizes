@@ -175,10 +175,8 @@ function isAnyPlaceVisible(places: ShownPlaces, camera: Camera): boolean {
 }
 
 function sheetHeight(): number {
-  return Math.min(
-    mapStage.current().size.height * SHEET_SHARE,
-    SHEET_HEIGHT_IN_PIXELS * textScale(),
-  );
+  const { height } = mapStage.current().size;
+  return Math.round(Math.min(height * SHEET_SHARE, SHEET_HEIGHT_IN_PIXELS * textScale()));
 }
 
 type MapMoves = { flight: (() => void) | null; route: (() => void) | null };

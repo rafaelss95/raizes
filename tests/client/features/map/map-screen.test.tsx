@@ -1,9 +1,9 @@
 import { fireEvent, screen, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { MapSheetKind, ViewId, viewState } from '#source/client/app/view-state';
 import { allBranchIds } from '#source/client/family/branches';
 import { TraitKind } from '#source/client/family/person-traits';
-import { mapStage } from '#source/client/scenes/map/map-stage';
+import { mapStage, nameRoom } from '#source/client/scenes/map/map-stage';
 import { controlsCopy } from '#source/client/texts/controls-texts';
 import { mapCopy } from '#source/client/texts/map-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
@@ -36,6 +36,8 @@ const HALF_WIDTH_IN_PIXELS = 500;
 const NAME_LINE_IN_PIXELS = 2;
 const NAME_STEP_IN_PIXELS = 20;
 const PLACE_COUNT = 3;
+const ROOM_OVER_SHEET_IN_PIXELS = 290;
+const TALL_HEIGHT_IN_PIXELS = 631;
 const grandfatherRoute = { id: 'grandfather', kind: MapSheetKind.ROUTE };
 
 function pixelsIn(pin: HTMLElement, name: string): number {
@@ -297,6 +299,15 @@ test('keeps the places when the screen changes size', async () => {
   expect(mapStage.current().size.width).toBe(HALF_WIDTH_IN_PIXELS);
   expect(zoom()).toBeCloseTo(before);
   expect(pins().length).toBeGreaterThan(0);
+});
+
+test('measures the sheet in whole pixels, as the screen draws it', async () => {
+  await openMap({ isSmallScreen: true, sheet: grandfatherRoute });
+  vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(TALL_HEIGHT_IN_PIXELS);
+  await settled(() => {
+    fireEvent(screen.getByTestId('map-surface'), new Event('resize'));
+  });
+  expect(nameRoom().bottom).toBe(ROOM_OVER_SHEET_IN_PIXELS);
 });
 
 test('opens the journey over the map', async () => {

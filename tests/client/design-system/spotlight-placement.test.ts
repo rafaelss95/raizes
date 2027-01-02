@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  approachedBox,
   isInsideBox,
   lightBox,
   notePlace,
@@ -7,6 +8,9 @@ import {
 } from '#source/client/design-system/spotlight-placement';
 
 const HALF = 0.5;
+const LONG_TIME_IN_MILLISECONDS = 5000;
+const SHARE_IN_A_MOMENT = 0.632;
+const SHORT_TIME_IN_MILLISECONDS = 90;
 const area = { bottom: 652, left: 12, right: 378, top: 12 };
 const note = { height: 180, width: 320 };
 
@@ -43,4 +47,12 @@ test('keeps the light on the screen', () => {
   expect(light).toStrictEqual({ bottom: 796, left: 4, right: 66, top: 694 });
   expect(isInsideBox(light, { bottom: 800, left: 0, right: 390, top: 0 })).toBe(true);
   expect(isInsideBox(target, { bottom: 800, left: 0, right: 390, top: 0 })).toBe(false);
+});
+
+test('moves the light most of the way in a moment and stops at its place', () => {
+  const start = { bottom: 600, left: 0, right: 400, top: 0 };
+  const goal = { bottom: 300, left: 100, right: 200, top: 200 };
+  const moved = approachedBox(start, goal, SHORT_TIME_IN_MILLISECONDS).left;
+  expect(moved / goal.left).toBeCloseTo(SHARE_IN_A_MOMENT);
+  expect(approachedBox(start, goal, LONG_TIME_IN_MILLISECONDS)).toBe(goal);
 });

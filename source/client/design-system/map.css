@@ -461,7 +461,6 @@
 }
 
 .map-word {
-  dominant-baseline: central;
   fill: var(--word-ink, var(--map-name));
   font-family: var(--word-font, var(--font-system));
   text-anchor: middle;
