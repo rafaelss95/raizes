@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { useId, useState } from 'react';
+import type { ListFit } from '#source/client/design-system/list-fit';
 import { Pressable } from '#source/client/design-system/button';
+import { ListFitContext } from '#source/client/design-system/list-fit';
 import '#source/client/design-system/filter-group.css';
 
 export enum FilterGroupLook {
+  PAGE = 'page',
   PANEL = 'panel',
   SPREAD = 'spread',
 }
@@ -50,7 +53,9 @@ function FilterGroupField(props: FilterFieldProps): ReactNode {
       <span className="filter-label" id={labelId}>
         {props.label}
       </span>
-      {props.children({ id: `${id}-button`, labelId })}
+      <ListFitContext value={props.listFit}>
+        {props.children({ id: `${id}-button`, labelId })}
+      </ListFitContext>
     </div>
   );
 }
@@ -78,7 +83,11 @@ type FieldNames = { id: string; labelId: string };
 
 type FilterCounts = { fieldCount: number; openFieldCount: number };
 
-type FilterFieldProps = { children: (names: FieldNames) => ReactNode; label: string };
+type FilterFieldProps = {
+  children: (names: FieldNames) => ReactNode;
+  label: string;
+  listFit: ListFit;
+};
 
 type FilterGroupContent = {
   activeCount: number;

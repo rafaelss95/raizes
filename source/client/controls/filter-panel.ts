@@ -1,5 +1,4 @@
 import type { FilterChoices } from '#source/client/controls/filter-choices';
-import type { ListedOption } from '#source/client/controls/multiselect-markup';
 
 type FieldActions = {
   choose: (choices: FilterChoices) => void;
@@ -10,3 +9,10 @@ type FieldActions = {
 export type FieldLook = { hasSearch: boolean; label: string; options: ReadonlyArray<ListedOption> };
 
 export type FilterField = FieldActions & FieldLook;
+
+export type ListedOption = {
+  count?: number;
+  otherNames?: ReadonlyArray<string>;
+  text: string;
+  value: string;
+};

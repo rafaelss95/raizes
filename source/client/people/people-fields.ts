@@ -1,5 +1,4 @@
-import type { FieldLook, FilterField } from '#source/client/controls/filter-panel';
-import type { ListedOption } from '#source/client/controls/multiselect-markup';
+import type { FieldLook, FilterField, ListedOption } from '#source/client/controls/filter-panel';
 import type { PeopleFilter } from '#source/client/people/people-filter';
 import { hasChosenStart } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';

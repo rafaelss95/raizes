@@ -30,13 +30,6 @@ export const SAMPLE_MARKUP = `
       <option value="complete">Complete</option>
     </select>
   </div>
-  <div data-element="branches-field">
-    <button data-element="branches-button"><span data-element="branches-text"></span></button>
-    <div data-element="branches-list" hidden>
-      <div data-element="branch-bosque" class="multiselect-option" data-option="bosque"></div>
-      <div data-element="branch-lago" class="multiselect-option" data-option="lago"></div>
-    </div>
-  </div>
   <button aria-label="Alcance" data-element="help-reach" class="help-button" data-help="reach"></button>
   <div data-element="help-text-reach" hidden>Quem aparece.</div>
   <button data-element="help-branches" class="help-button" data-help="branches"></button>

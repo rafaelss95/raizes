@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import type { FilterField } from '#source/client/controls/filter-panel';
+import { FilterGroupLook } from '#source/client/design-system/filter-group';
+import { ListFit } from '#source/client/design-system/list-fit';
 import { FilterFields } from '#source/client/features/common/filter-fields';
 import { controlsCopy } from '#source/client/texts/controls-texts';
 import { listedOptions, openList, pressOption } from '#tests/client/support/select-presses';
@@ -55,6 +57,16 @@ test('folds many fields behind a button that counts the filters in use', () => {
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(toggle);
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
+});
+
+test.each([
+  { fit: ListFit.WINDOW, label: 'Campo b', look: FilterGroupLook.PANEL },
+  { fit: ListFit.PAGE_START, label: 'Campo a', look: FilterGroupLook.PAGE },
+  { fit: ListFit.PAGE_END, label: 'Campo b', look: FilterGroupLook.PAGE },
+])('fits the list of $label to the place of the filters: $look', async ({ fit, label, look }) => {
+  render(<FilterFields fields={[fieldNamed('Campo a'), fieldNamed('Campo b')]} look={look} />);
+  await openList(screen.getByRole('combobox', { name: new RegExp(label, 'u') }));
+  expect(screen.getByRole('listbox')).toHaveAttribute('data-fit', fit);
 });
 
 test('finds an option by another name of it', async () => {

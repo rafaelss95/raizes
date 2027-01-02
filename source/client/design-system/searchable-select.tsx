@@ -2,13 +2,14 @@ import type { ComboboxPopupProps } from '@base-ui/react/combobox';
 import type { BaseUIEvent } from '@base-ui/react/types';
 import type { KeyboardEvent, ReactNode, RefObject, UIEvent } from 'react';
 import { Combobox } from '@base-ui/react/combobox';
-import { useRef, useState } from 'react';
+import { use, useRef, useState } from 'react';
 import type {
   MultipleSelectProps,
   SelectOption,
   SelectProps,
   SelectSearch,
 } from '#source/client/design-system/select-types';
+import { ListFitContext, listAlignments } from '#source/client/design-system/list-fit';
 import {
   MultipleOptionFace,
   SelectFace,
@@ -168,10 +169,11 @@ function MultipleTrigger(props: MultipleTriggerProps): ReactNode {
 
 function SearchableList(props: SearchableListProps): ReactNode {
   const { search } = props;
+  const fit = use(ListFitContext);
   return (
     <Combobox.Portal>
       <Combobox.Positioner
-        align={popupPlacement.align}
+        align={listAlignments[fit]}
         className="select-place"
         collisionAvoidance={popupPlacement.collisionAvoidance}
         collisionPadding={popupPlacement.collisionPadding}
@@ -181,6 +183,7 @@ function SearchableList(props: SearchableListProps): ReactNode {
         <Combobox.Popup
           aria-labelledby={props.labelId}
           className="select-sheet"
+          data-fit={fit}
           data-look={props.look}
           data-pointing={props.pointing}
           data-scroll-area=""

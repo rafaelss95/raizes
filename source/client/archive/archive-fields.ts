@@ -1,6 +1,5 @@
 import type { ArchiveFilter } from '#source/client/archive/archive-filter';
-import type { FilterField } from '#source/client/controls/filter-panel';
-import type { ListedOption } from '#source/client/controls/multiselect-markup';
+import type { FilterField, ListedOption } from '#source/client/controls/filter-panel';
 import { valueCounts } from '#source/client/archive/archive-filter';
 import { family, findPerson, isGuest } from '#source/client/family/family-store';
 import { searchedNames } from '#source/client/family/names';

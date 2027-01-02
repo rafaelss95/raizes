@@ -12,13 +12,8 @@
 }
 
 .floating-popup,
-.multiselect-list,
 .select-popup {
   z-index: var(--layer-select-popup);
-}
-
-.multiselect {
-  position: relative;
 }
 
 .multiselect-button {
@@ -88,41 +83,6 @@
 
 .multiselect-check {
   font-weight: 700;
-}
-
-.multiselect-list {
-  left: var(--list-left, 0);
-  min-width: var(--list-minimum-width, 10rem);
-  position: absolute;
-  right: 0;
-  top: calc(100% + 0.25rem);
-  transform-origin: top left;
-}
-
-.multiselect-list,
-.select-sheet {
-  background-color: var(--surface);
-  border: 0.0625rem solid var(--border);
-  border-radius: var(--radius-8);
-  box-shadow: 0 0.375rem 1.125rem var(--black-16);
-  padding: var(--space-4);
-}
-
-.multiselect-list.open {
-  @media (prefers-reduced-motion: no-preference) {
-    transition: opacity var(--duration-180) ease, transform var(--duration-200) var(--ease-smooth);
-  }
-}
-
-.multiselect-list:not(.open) {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-0.375rem) scale(0.98);
-  visibility: hidden;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: opacity var(--duration-180) ease, transform var(--duration-200) var(--ease-smooth), visibility var(--duration-0) linear var(--duration-200);
-  }
 }
 
 .multiselect-only {
@@ -330,4 +290,12 @@
   position: relative;
   top: 0.125rem;
   width: 100%;
+}
+
+.select-sheet {
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-8);
+  box-shadow: 0 0.375rem 1.125rem var(--black-16);
+  padding: var(--space-4);
 }

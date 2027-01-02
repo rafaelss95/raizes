@@ -61,14 +61,18 @@
   position: absolute;
 }
 
-.select-sheet:not([data-look='single']) {
-  width: max(var(--anchor-width), min(26.25rem, calc(100vw - 1.5rem)));
+.select-sheet:not([data-look='single'], [data-fit='window']) {
+  width: max(var(--anchor-width), 17rem);
 }
 
 .select-sheet[data-ending-style],
 .select-sheet[data-starting-style] {
   opacity: 0;
   transform: translateY(-0.375rem) scale(0.98);
+}
+
+.select-sheet[data-fit='window']:not([data-look='single']) {
+  width: max(var(--anchor-width), min(26.25rem, calc(100vw - 1.5rem)));
 }
 
 .select-sheet[data-look='searched-single'] {
