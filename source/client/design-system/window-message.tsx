@@ -10,10 +10,11 @@ export function WindowMessage(props: WindowMessageProps): ReactNode {
           {props.retry.label}
         </Button>
       )}
+      {props.children}
     </div>
   );
 }
 
 type Retry = { label: string; onPress: () => void };
 
-type WindowMessageProps = { retry?: Retry | undefined; text: string };
+type WindowMessageProps = { children?: ReactNode; retry?: Retry | undefined; text: string };

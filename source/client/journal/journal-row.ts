@@ -1,13 +1,8 @@
+import type { ChipTone } from '#source/client/design-system/tone-chip';
 import { escapedHtml } from '#source/client/page/dom';
 import { journalTexts, moreText } from '#source/client/texts/journal-texts';
 
-export enum ChipTone {
-  FOUND = 'found',
-  QUIET = 'quiet',
-  WAITING = 'waiting',
-}
-
-export function chipHtml(text: string, tone: ChipTone): string {
+export function chipHtml({ text, tone }: JournalChip): string {
   return `<span class="journal-chip" data-tone="${tone}">${text}</span>`;
 }
 
@@ -27,7 +22,7 @@ export function journalRowHtml(row: JournalRow): string {
     address.length === 0
       ? ''
       : `<a class="journal-link" href="${escapedHtml(address)}" rel="noopener" target="_blank">${journalTexts.seeSource}</a>`;
-  const html = `<span class="journal-head"><b class="journal-name">${escapedHtml(title)}</b>${row.chipHtml}</span><span>${escapedHtml(text)}</span>${words.join('')}`;
+  const html = `<span class="journal-head"><b class="journal-name">${escapedHtml(title)}</b>${row.chip == null ? '' : chipHtml(row.chip)}</span><span>${escapedHtml(text)}</span>${words.join('')}`;
   return inquiryId == null
     ? `<li class="journal-item"><div class="journal-row">${html}${link}</div></li>`
     : `<li class="journal-item"><button class="journal-row" data-inquiry-id="${escapedHtml(inquiryId)}" type="button">${html}</button></li>`;
@@ -43,9 +38,11 @@ export function journalRowsHtml(rows: ReadonlyArray<JournalRow>, shownCount = ro
     : `${shown ?? ''}${foldHtml(moreText(rows.length - shownCount), '', others ?? '')}`;
 }
 
+export type JournalChip = { text: string; tone: ChipTone };
+
 export type JournalRow = {
   address?: string;
-  chipHtml: string;
+  chip: JournalChip | null;
   details: ReadonlyArray<readonly [string, string]>;
   inquiryId?: string;
   text: string;

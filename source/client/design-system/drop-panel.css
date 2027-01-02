@@ -1,0 +1,48 @@
+@import '#source/client/styles/breakpoints.css';
+
+.drop-panel {
+  background-color: var(--paper);
+  border: 0.0625rem solid var(--border);
+  border-radius: var(--radius-14);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  max-height: min(38rem, calc(100dvh - 4.75rem));
+  outline: 0;
+  overflow: hidden;
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  transform-origin: top right;
+  z-index: var(--layer-menu-list);
+
+  @media (--desktop) {
+    right: 0;
+    width: 26rem;
+  }
+
+  @media (--phone) {
+    left: var(--space-8);
+    right: var(--space-8);
+  }
+}
+
+.drop-panel .window-body {
+  flex: 1;
+}
+
+.drop-panel-foot {
+  align-items: center;
+  border-top: 0.0625rem solid var(--border-soft);
+  display: grid;
+  flex: none;
+  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-10) var(--space-16) calc(var(--space-10) + env(safe-area-inset-bottom));
+}
+
+.drop-place {
+  @media (--desktop) {
+    position: relative;
+  }
+}

@@ -1,57 +1,54 @@
 import { pageAction } from '#source/client/app/page-actions';
-import { ignoreFailure } from '#source/client/controls/elements';
+import { Store } from '#source/client/app/store';
 import {
   loadEmailNews,
   saveEmailNews,
   sendTestEmail,
 } from '#source/client/notifications/email-news-client';
-import { elementOf } from '#source/client/page/dom';
 import { notificationsTexts } from '#source/client/texts/notifications-texts';
+
+const startState: EmailNews = {
+  canTest: false,
+  isAvailable: false,
+  isOn: false,
+  isSaving: false,
+  isTesting: false,
+};
+export const emailNewsStore = new Store<EmailNews>(startState);
+
+export async function chooseEmailNews(isOn: boolean): Promise<void> {
+  change({ isOn, isSaving: true });
+  const failure = await saveEmailNews(isOn);
+  change({ isOn: failure == null ? isOn : !isOn, isSaving: false });
+  pageAction('showToast')(
+    failure ?? (isOn ? notificationsTexts.emailOn : notificationsTexts.emailOff),
+  );
+}
 
 export async function refreshEmailNews(): Promise<void> {
   const loaded = await loadEmailNews();
   if (loaded == null) {
     return;
   }
-  const { canTest, isAvailable, isOn } = loaded;
-  elementOf('email-news', HTMLElement).hidden = !isAvailable;
-  elementOf('email-news-test', HTMLElement).hidden = !canTest;
-  if (!choiceElement().disabled) {
-    choiceElement().checked = isOn;
-  }
+  const { isOn, isSaving } = emailNewsStore.current();
+  change({ ...loaded, isOn: isSaving ? isOn : loaded.isOn });
 }
 
-export function startEmailNews(): void {
-  choiceElement().addEventListener('change', () => {
-    saveChoice().catch(ignoreFailure);
-  });
-  elementOf('email-news-test', HTMLButtonElement).addEventListener('click', () => {
-    sendTest().catch(ignoreFailure);
-  });
-}
-
-function choiceElement(): HTMLInputElement {
-  return elementOf('email-news-choice', HTMLInputElement);
-}
-
-async function saveChoice(): Promise<void> {
-  const choice = choiceElement();
-  const isOn = choice.checked;
-  choice.disabled = true;
-  const failure = await saveEmailNews(isOn);
-  choice.disabled = false;
-  if (failure != null) {
-    choice.checked = !isOn;
-  }
-  pageAction('showToast')(
-    failure ?? (isOn ? notificationsTexts.emailOn : notificationsTexts.emailOff),
-  );
-}
-
-async function sendTest(): Promise<void> {
-  const button = elementOf('email-news-test', HTMLButtonElement);
-  button.disabled = true;
+export async function testEmailNews(): Promise<void> {
+  change({ isTesting: true });
   const failure = await sendTestEmail();
-  button.disabled = false;
+  change({ isTesting: false });
   pageAction('showToast')(failure ?? notificationsTexts.emailTested);
 }
+
+function change(part: Partial<EmailNews>): void {
+  emailNewsStore.change({ ...emailNewsStore.current(), ...part });
+}
+
+type EmailNews = {
+  canTest: boolean;
+  isAvailable: boolean;
+  isOn: boolean;
+  isSaving: boolean;
+  isTesting: boolean;
+};

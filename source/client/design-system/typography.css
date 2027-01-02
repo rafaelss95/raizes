@@ -3,12 +3,21 @@
   text-wrap: balance;
 }
 
+.text[data-font='serif'] {
+  font-family: var(--font-serif);
+  overflow-wrap: anywhere;
+}
+
 .text[data-leading='even'] {
   line-height: var(--line-height-1-4);
 }
 
 .text[data-leading='reading'] {
   line-height: var(--line-height-1-45);
+}
+
+.text[data-leading='roomy'] {
+  line-height: var(--line-height-1-4);
 }
 
 .text[data-leading='snug'] {
@@ -23,6 +32,10 @@
   font-size: var(--font-size-13);
 }
 
+.text[data-size='13-5'] {
+  font-size: var(--font-size-13-5);
+}
+
 .text[data-size='14'] {
   font-size: var(--font-size-14);
 }
@@ -33,6 +46,10 @@
 
 .text[data-size='16'] {
   font-size: var(--font-size-16);
+}
+
+.text[data-size='17'] {
+  font-size: var(--font-size-17);
 }
 
 .text[data-size='19'] {

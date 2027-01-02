@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { pageAction } from '#source/client/app/page-actions';
+import { bellStore, readEverything } from '#source/client/notifications/bell-store';
 import { newcomerTexts } from '#source/client/texts/newcomer-texts';
 import { toggleBud } from '#source/client/tree/canopy';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
@@ -80,7 +81,7 @@ test('takes every badge away when all the news are marked as read', async () => 
   const store = memoryStore();
   await visit(store, familyBefore());
   await visit(store);
-  controlOf('notifications-read-all').fire('click');
+  readEverything();
   await settledAnswers();
   await visit(store);
   expect(controlsLike(badge)).toHaveLength(0);
@@ -131,13 +132,12 @@ test('says that nobody is new', async () => {
 test('starts the bell at zero, and counts only what comes later', async () => {
   const store = memoryStore();
   await visit(store, familyWithNews('record', 'clue'));
-  expect(controlOf('notifications-badge').hidden).toBe(true);
+  expect(bellStore.current().unreadCount).toBe(0);
   await visit(store, familyWithNews('record', 'clue', 'later'));
-  expect(controlOf('notifications-badge').hidden).toBe(false);
-  expect(controlOf('notifications-badge').textContent).toBe('1');
+  expect(bellStore.current().unreadCount).toBe(1);
 });
 
 test('shows no number while the server has not told what was read', () => {
   openWholePage({ family: familyWithNews('unseen') });
-  expect(controlOf('notifications-badge').hidden).toBe(true);
+  expect(bellStore.current().unreadCount).toBe(0);
 });

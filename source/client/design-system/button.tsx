@@ -19,6 +19,11 @@ export enum ButtonSize {
   USUAL = 'usual',
 }
 
+export enum ButtonRowLook {
+  EVEN = 'even',
+  SPLIT = 'split',
+}
+
 const lookClasses = {
   [ButtonLook.DANGER]: 'button danger',
   [ButtonLook.PLAIN]: 'button',
@@ -61,7 +66,11 @@ export function IconButton(props: IconButtonProps): ReactNode {
 }
 
 export function ButtonRow(props: ButtonRowProps): ReactNode {
-  return <div className="button-row">{props.children}</div>;
+  return (
+    <div className={props.look == null ? 'button-row' : 'button-line'} data-look={props.look}>
+      {props.children}
+    </div>
+  );
 }
 
 type ButtonContent = {
@@ -84,7 +93,7 @@ type ButtonPress = {
 
 type ButtonProps = ButtonContent & ButtonForm & ButtonPress;
 
-type ButtonRowProps = { children: ReactNode };
+type ButtonRowProps = { children: ReactNode; look?: ButtonRowLook | undefined };
 
 type IconButtonProps = ButtonPress & IconContent;
 

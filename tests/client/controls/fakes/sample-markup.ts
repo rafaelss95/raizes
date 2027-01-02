@@ -2,18 +2,7 @@ export const SAMPLE_MARKUP = `
 <header data-element="page-header">
   <button data-element="search-trigger"><kbd data-element="search-shortcut"></kbd></button>
   <button data-element="search-button"></button>
-  <div data-element="bell">
-    <button data-element="notifications-button"><span data-element="notifications-badge" hidden></span></button>
-    <div data-element="notifications-panel" hidden>
-      <button data-element="notifications-read-all" hidden></button>
-      <button data-element="notifications-close" data-dismiss data-part="close"></button>
-      <div data-element="notifications-body" class="window-body"></div>
-      <div data-element="email-news" hidden>
-        <input data-element="email-news-choice" type="checkbox">
-        <button data-element="email-news-test" hidden></button>
-      </div>
-    </div>
-  </div>
+  <div data-element="bell"><div><button data-element="notifications-button"></button></div></div>
   <button data-element="filters-button"><span data-element="filters-badge" hidden></span></button>
   <button data-element="menu-button" class="news"></button>
   <nav data-element="menu"><div data-element="menu-list"><div data-element="menu-settings"></div></div>
@@ -174,19 +163,9 @@ export const SAMPLE_MARKUP = `
   <div data-element="edit-body" class="window-body"></div>
   <div data-element="edit-foot"></div>
 </div>
-<div data-element="alerts-modal" class="suggestion-modal" hidden>
-  <button data-element="alerts-close" data-dismiss data-part="close"></button>
-  <div data-element="alerts-body" class="window-body"></div>
-</div>
 <div data-element="week-summary-modal" class="suggestion-modal" hidden>
   <button data-element="week-summary-close" data-dismiss></button>
   <div data-element="week-summary-body" class="window-body"></div>
-</div>
-<div data-element="maintenance-modal" class="suggestion-modal" hidden>
-  <button data-element="maintenance-close" data-dismiss data-part="close"></button>
-  <div data-element="maintenance-tabs"><button data-maintenance="backups"></button><button data-maintenance="failures"></button></div>
-  <div data-element="backups-body" class="window-body"></div>
-  <div data-element="failures-body" class="window-body" hidden></div>
 </div>
 <div data-element="start-failure" hidden></div>
 <div data-element="people-modal" class="suggestion-modal" hidden></div>

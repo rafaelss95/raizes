@@ -18,6 +18,7 @@ const withoutWindow = new Set([
   ...reactWindows.map(({ name }) => name),
   WindowName.ADMINISTRATION,
   WindowName.FILTERS,
+  WindowName.NOTIFICATIONS,
   WindowName.SUGGESTION,
 ]);
 const family = { ...familyWithPerson('aunt', {}), hypotheses: sampleHypotheses };
