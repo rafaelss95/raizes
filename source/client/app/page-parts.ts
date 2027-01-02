@@ -1,20 +1,18 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
-import { notifications, todayDates } from '#source/client/app/notification-parts';
+import { menu, todayDates } from '#source/client/app/header-parts';
 import { WindowName } from '#source/client/app/open-windows';
 import { viewInAddress } from '#source/client/app/page-address';
 import { doubts, levelMoves, levelNote } from '#source/client/app/panel-parts';
+import {
+  contextMenu,
+  fileExport,
+  searchDocuments,
+  traitFields,
+} from '#source/client/app/tool-parts';
 import { map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
-const contextMenu: LazyPart = {
-  actions: ['closeContextMenu', 'openContextMenu', 'openPersonMenu', 'viewAs'],
-  load: async (): Promise<StartPart> => {
-    const { startContextMenu } = await import('#source/client/context-menu/start-context-menu');
-    return startContextMenu;
-  },
-  windowName: null,
-};
 const glossaryWords: LazyPart = {
   actions: ['markGlossary'],
   load: async (): Promise<StartPart> => {
@@ -23,13 +21,14 @@ const glossaryWords: LazyPart = {
   },
   windowName: null,
 };
-const traitFields: LazyPart = {
-  actions: ['drawTraitFields', 'syncTraitFields'],
+const notifications: LazyPart = {
+  actions: ['seeNews', 'showNews', 'toggleNotifications'],
   load: async (): Promise<StartPart> => {
-    const { startTraitFields } = await import('#source/client/controls/trait-fields');
-    return startTraitFields;
+    const { startNotifications } =
+      await import('#source/client/notifications/notifications-window');
+    return startNotifications;
   },
-  windowName: null,
+  windowName: WindowName.NOTIFICATIONS,
 };
 const windowParts = [
   {
@@ -70,6 +69,7 @@ const windowParts = [
       const { startKinship } = await import('#source/client/kinship-window/kinship-window');
       return startKinship;
     },
+    needsTexts: true,
     windowName: WindowName.KINSHIP,
   },
   {
@@ -78,6 +78,7 @@ const windowParts = [
       const { startDocuments } = await import('#source/client/scenes/documents/document-window');
       return startDocuments;
     },
+    needsTexts: true,
     windowName: WindowName.DOCUMENT,
   },
   {
@@ -86,6 +87,7 @@ const windowParts = [
       const { startCompare } = await import('#source/client/scenes/compare/compare-window');
       return startCompare;
     },
+    needsTexts: true,
     windowName: WindowName.COMPARE,
   },
   {
@@ -94,6 +96,7 @@ const windowParts = [
       const { startDossier } = await import('#source/client/scenes/dossier/dossier-window');
       return startDossier;
     },
+    needsTexts: true,
     windowName: WindowName.DOSSIER,
   },
   {
@@ -110,6 +113,7 @@ const windowParts = [
       const { startCorrection } = await import('#source/client/corrections/correction');
       return startCorrection;
     },
+    needsTexts: true,
     windowName: WindowName.CORRECTION,
   },
   {
@@ -134,6 +138,7 @@ const windowParts = [
       const { startStories } = await import('#source/client/stories/stories-window');
       return startStories;
     },
+    needsTexts: true,
     windowName: WindowName.STORIES,
   },
   {
@@ -174,6 +179,7 @@ const windowParts = [
       const { startGlossary } = await import('#source/client/glossary/glossary-window');
       return startGlossary;
     },
+    needsTexts: true,
     windowName: WindowName.GLOSSARY,
   },
   {
@@ -223,6 +229,7 @@ const windowParts = [
       const { startBook } = await import('#source/client/scenes/book/book-window');
       return startBook;
     },
+    needsTexts: true,
     windowName: WindowName.BOOK,
   },
   {
@@ -231,6 +238,7 @@ const windowParts = [
       const { startSuggestions } = await import('#source/client/suggestions/suggestions-window');
       return startSuggestions;
     },
+    needsTexts: true,
     windowName: WindowName.SUGGESTIONS,
   },
   {
@@ -295,6 +303,7 @@ const windowParts = [
       const { startArchive } = await import('#source/client/archive/archive-window');
       return startArchive;
     },
+    needsTexts: true,
     windowName: WindowName.ARCHIVE,
   },
   {
@@ -356,13 +365,16 @@ const windowParts = [
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
   viewDrawings,
+  menu,
   notifications,
   doubts,
   levelMoves,
   glossaryWords,
   levelNote,
+  searchDocuments,
   contextMenu,
   map,
+  fileExport,
   todayDates,
   traitFields,
   tree3D,

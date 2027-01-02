@@ -26,3 +26,9 @@ test.each([
 test.each(['Serra, Brasil', 'Vale, Brasil', ''])('finds no place in "%s"', (text) =>
   expect(knownPlace(sceneFamily.places, text)).toBeNull(),
 );
+
+test('reads each place once, and again when the places of the family change', () => {
+  const text = 'Porto, Brasil';
+  expect(knownPlace(places, text)).toBe(knownPlace(places, text));
+  expect(knownPlace({}, text)).toBeNull();
+});

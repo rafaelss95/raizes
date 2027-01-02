@@ -1,14 +1,12 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
-import { WindowName } from '#source/client/app/open-windows';
 
-export const notifications: LazyPart = {
-  actions: ['seeNews', 'showNews', 'toggleNotifications'],
+export const menu: LazyPart = {
+  actions: ['showMenu'],
   load: async (): Promise<StartPart> => {
-    const { startNotifications } =
-      await import('#source/client/notifications/notifications-window');
-    return startNotifications;
+    const { startDrawnMenu } = await import('#source/client/controls/drawn-menu');
+    return startDrawnMenu;
   },
-  windowName: WindowName.NOTIFICATIONS,
+  windowName: null,
 };
 export const todayDates: LazyPart = {
   actions: [],

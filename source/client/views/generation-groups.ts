@@ -60,9 +60,9 @@ function familiesOf(ids: ReadonlyArray<string>): Families {
       const [childId = null] = childIds(id);
       addMember(childId == null ? `single:${id}` : `parents:${childId}`, id, childId);
     } else {
-      const ofPartner = partners.get(partner) ?? [];
-      ofPartner.push(id);
-      partners.set(partner, ofPartner);
+      const known = partners.get(partner) ?? [];
+      known.push(id);
+      partners.set(partner, known);
     }
   }
   return { families, partners };

@@ -34,6 +34,7 @@ export default defineConfig({
           environment: 'node',
           include: ['tests/**/*.test.ts'],
           name: 'site',
+          setupFiles: ['tests/client/site-setup.ts'],
           testTimeout: TIMEOUT_IN_MILLISECONDS,
         },
       },

@@ -14,6 +14,7 @@ import { listenToFailures } from '#source/client/site-failures/failure-listener'
 import { lazyPartsTexts } from '#source/client/texts/lazy-parts-texts';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
+import { leavePage } from '#tests/client/controls/fakes/leave-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -54,9 +55,7 @@ beforeEach(() => {
   setFamily(sampleFamily);
 });
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+afterEach(leavePage);
 
 test('opens a window that loads on the first tap', async () => {
   const { load, openPeople, part, start } = peoplePart();

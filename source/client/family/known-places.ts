@@ -1,6 +1,15 @@
 const SEPARATOR = ', ';
+const readPlaces = new WeakMap<KnownPlaces, Map<string, ReadPlace>>();
 
 export function knownPlace(places: KnownPlaces, text: string): PlaceMatch | null {
+  const known = readPlaces.get(places) ?? new Map<string, ReadPlace>();
+  readPlaces.set(places, known);
+  const read = known.get(text) ?? { match: bestMatch(places, text) };
+  known.set(text, read);
+  return read.match;
+}
+
+function bestMatch(places: KnownPlaces, text: string): PlaceMatch | null {
   const parts = text.split(SEPARATOR);
   const matches = Object.entries(places).flatMap(([placeId, { area, name, state }]) => {
     if (state != null && !parts.includes(state)) {
@@ -34,4 +43,6 @@ type KnownPlaces = Readonly<Record<string, NamedPlace>>;
 
 type NamedPlace = { area?: string; name: string; state?: string };
 
-export type PlaceMatch = { detail: string; placeId: string };
+export type PlaceMatch = { readonly detail: string; readonly placeId: string };
+
+type ReadPlace = { match: PlaceMatch | null };

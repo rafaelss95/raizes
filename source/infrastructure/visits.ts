@@ -6,6 +6,7 @@ import { isGuestProfile } from '#source/infrastructure/access-profile';
 import { guestSessionEnd } from '#source/infrastructure/guest-session';
 import { parsedJson, valueAt } from '#source/infrastructure/json-values';
 import { ONLINE_WINDOW_IN_MINUTES } from '#source/infrastructure/online-window';
+import { lastingStore } from '#source/infrastructure/request-memory';
 import { keepServerFailure } from '#source/infrastructure/site-failures';
 import { ACCESS_PATH, KeyPrefix } from '#source/infrastructure/wire-format';
 
@@ -15,7 +16,7 @@ const WRITE_INTERVAL_IN_MILLISECONDS = 240_000;
 const recentVisits = new WeakMap<KeyValueStore, Map<string, Visit>>();
 
 export async function forgetVisit(environment: Environment, email: string): Promise<void> {
-  recentVisits.get(environment.SUGESTOES)?.delete(email);
+  recentVisits.get(lastingStore(environment.SUGESTOES))?.delete(email);
   await environment.SUGESTOES.delete(visitKey(email));
 }
 
@@ -41,7 +42,7 @@ export async function recordVisit(
   environment: Environment,
   { email, endsAt, signedInAt }: SignedVisitor,
 ): Promise<void> {
-  const visits = visitsIn(environment.SUGESTOES);
+  const visits = visitsIn(lastingStore(environment.SUGESTOES));
   const visit = { endsAt, seenAt: Date.now(), signedInAt };
   const recent = visits.get(email);
   if (recent != null && isCovered(visit, recent)) {

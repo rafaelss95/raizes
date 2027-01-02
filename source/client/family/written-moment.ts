@@ -23,6 +23,7 @@ const readers = [
   { limit: MomentLimit.AROUND, pattern: momentWords.aroundPattern },
   { limit: MomentLimit.EXACT, pattern: momentWords.exactPattern },
 ] as const;
+const readMoments = new Map<string, ReadMoment>();
 
 export function dayText({ day, month, year }: WrittenDate): string {
   const parts = [day, month].flatMap((part) =>
@@ -32,13 +33,9 @@ export function dayText({ day, month, year }: WrittenDate): string {
 }
 
 export function momentIn(text = ''): WrittenMoment | null {
-  const [fact = ''] = text.split(NOTE_START);
-  const written = fact.trim();
-  const [moment = null] = [
-    decadeIn(written),
-    ...readers.map((reader) => momentWith(reader, written)),
-  ].flatMap((found) => found ?? []);
-  return moment;
+  const known = readMoments.get(text) ?? { moment: readMoment(text) };
+  readMoments.set(text, known);
+  return known.moment;
 }
 
 export function yearOf({ end, limit, start }: WrittenMoment): number {
@@ -83,8 +80,24 @@ function monthNumber(name: string): number {
   return Object.values<string>(monthNames).indexOf(name.toLowerCase()) + 1;
 }
 
+function readMoment(text: string): WrittenMoment | null {
+  const [fact = ''] = text.split(NOTE_START);
+  const written = fact.trim();
+  const [moment = null] = [
+    decadeIn(written),
+    ...readers.map((reader) => momentWith(reader, written)),
+  ].flatMap((found) => found ?? []);
+  return moment;
+}
+
 type MomentReader = (typeof readers)[number];
 
-export type WrittenDate = { day: number; month: number; year: number };
+type ReadMoment = { moment: WrittenMoment | null };
 
-export type WrittenMoment = { end: WrittenDate; limit: MomentLimit; start: WrittenDate };
+export type WrittenDate = { readonly day: number; readonly month: number; readonly year: number };
+
+export type WrittenMoment = {
+  readonly end: WrittenDate;
+  readonly limit: MomentLimit;
+  readonly start: WrittenDate;
+};

@@ -35,9 +35,10 @@ export function familyProblems(family: Family): ReadonlyArray<string> {
       repeatsKinship(person, givenNames) ? `${place} has a note that repeats a kinship` : [],
     ].flat();
   });
+  const places = new Map(family.people.map(({ id }, index) => [id, index + 1]));
   const loose = loosePeople(family).map(
     ({ id }) =>
-      `Person ${String(family.people.findIndex((person) => person.id === id) + 1)} of the family data has no link to the start person`,
+      `Person ${String(places.get(id))} of the family data has no link to the start person`,
   );
   return [
     unknown,

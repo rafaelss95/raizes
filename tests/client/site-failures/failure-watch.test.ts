@@ -1,4 +1,3 @@
-import { setImmediate as nextTurn } from 'node:timers/promises';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { openedWindow, WindowName } from '#source/client/app/open-windows';
 import { ignoreFailure } from '#source/client/controls/elements';
@@ -11,6 +10,7 @@ import { failureNoticeTexts } from '#source/client/texts/failure-notice-texts';
 import { parsedJson } from '#source/infrastructure/json-values';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { controlOf, fireOnWindow, pageRoot } from '#tests/client/controls/fakes/controls-page';
+import { leavePage } from '#tests/client/controls/fakes/leave-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
@@ -30,10 +30,7 @@ beforeEach(() => {
   watchFailures();
 });
 
-afterEach(async () => {
-  await nextTurn();
-  vi.unstubAllGlobals();
-});
+afterEach(leavePage);
 
 function brokenAt(line: number): Error {
   const failure = new TypeError(`The page lost ${PRIVATE_NAME}.`);
