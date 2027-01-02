@@ -116,25 +116,12 @@ export const SAMPLE_MARKUP = `
   <div data-element="correction-body" class="window-body"></div>
   <div data-element="correction-foot"></div>
 </div>
-<div data-element="edit-modal" class="suggestion-modal" hidden>
-  <div data-element="edit-head"></div>
-  <button data-element="edit-close" data-dismiss data-part="close"></button>
-  <div data-element="edit-tabs"></div>
-  <div data-element="edit-body" class="window-body"></div>
-  <div data-element="edit-foot"></div>
 </div>
 <div data-element="week-summary-modal" class="suggestion-modal" hidden>
   <button data-element="week-summary-close" data-dismiss></button>
   <div data-element="week-summary-body" class="window-body"></div>
 </div>
 <div data-element="start-failure" hidden></div>
-<div data-element="proposal-modal" class="suggestion-modal" hidden>
-  <button data-element="proposal-close" data-dismiss></button>
-  <div data-element="proposal-picture"></div>
-  <span data-element="proposal-mark"></span>
-  <div data-element="proposal-body" class="window-body"></div>
-  <p data-element="proposal-status"></p>
-  <div data-element="proposal-foot"></div>
 </div>
 <div data-element="windows"></div>
 <div data-element="profile-preview"></div>

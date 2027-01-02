@@ -1,0 +1,3 @@
+.ui-textarea[data-height='tall'] {
+  min-height: 9rem;
+}

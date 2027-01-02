@@ -1,0 +1,37 @@
+.fact-fold {
+  border: 0.0625rem solid var(--border-soft);
+  border-radius: var(--radius-10);
+  padding: 0 var(--space-12);
+}
+
+.fact-fold-chevron {
+  color: var(--text-soft);
+  flex: none;
+}
+
+.fact-fold-title {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-10);
+  justify-content: space-between;
+  min-height: 2.75rem;
+  padding: var(--space-8) 0;
+}
+
+.fact-fold-title:active {
+  opacity: 0.7;
+}
+
+.fact-fold-value {
+  color: var(--text-soft);
+  flex: 1;
+  font-size: var(--font-size-13);
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+.fact-fold[open] .fact-fold-chevron {
+  transform: rotate(180deg);
+}

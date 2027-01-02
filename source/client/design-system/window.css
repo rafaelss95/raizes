@@ -46,6 +46,12 @@
   }
 }
 
+.suggestions-back + .marked-head {
+  flex: 1;
+  left: calc(-1 * var(--space-4));
+  position: relative;
+}
+
 .suggestions-back + .window-title {
   flex: 1;
 }
