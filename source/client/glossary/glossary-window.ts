@@ -9,10 +9,10 @@ export function startGlossary(): void {
   registerPageActions({ openGlossary: (wordId = '') => showWindow(WindowName.GLOSSARY, wordId) });
   registerScreen({
     name: WindowName.GLOSSARY,
-    prepare: (wordId) => {
+    screen: GlossaryScreen,
+    shownValue: (wordId) => {
       startOpening();
       return glossaryEntry(wordId)?.id ?? '';
     },
-    screen: GlossaryScreen,
   });
 }

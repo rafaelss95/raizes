@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test } from 'vitest';
 import {
   closeWindow,
@@ -14,11 +14,37 @@ import { PageWindow } from '#source/client/features/common/page-window';
 import { elementOf } from '#source/client/page/dom';
 import { registerScreen } from '#source/client/windows/register-screen';
 import { showSheet, startSheet } from '#source/client/windows/sheet';
+import {
+  focusWindow,
+  rememberScreenOpener,
+  returnFocus,
+} from '#source/client/windows/window-focus';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 
 const sheet = { element: 'questions-modal', name: WindowName.QUESTIONS };
 const BUTTON = 'Mar';
+const OPENER = 'Ilha';
+const ROW = 'Praia';
+const WINDOW = 'Rio';
 const TITLE = 'Lago';
+
+function shown(name: string): HTMLElement {
+  return screen.getByRole('button', { name });
+}
+
+function SamplePage({ hasScreen }: SamplePageProps): ReactNode {
+  return (
+    <>
+      <button type="button">{OPENER}</button>
+      {hasScreen ? (
+        <div data-element="tour-modal" data-screen>
+          <button type="button">{ROW}</button>
+        </div>
+      ) : null}
+      <button type="button">{WINDOW}</button>
+    </>
+  );
+}
 
 function SampleScreen(): ReactNode {
   return (
@@ -81,3 +107,18 @@ test.each([
   expect(openWindows().size).toBe(0);
   await waitFor(() => expect(elementOf('menu-button', HTMLElement)).toHaveFocus());
 });
+
+test('returns to what opened a React window that already left the page', () => {
+  const { rerender } = render(<SamplePage hasScreen />);
+  const windowElement = shown(WINDOW);
+  rememberScreenOpener('tour-modal', shown(OPENER));
+  shown(ROW).focus();
+  focusWindow(windowElement);
+  returnFocus(windowElement);
+  expect(shown(ROW)).toHaveFocus();
+  rerender(<SamplePage hasScreen={false} />);
+  returnFocus(windowElement);
+  expect(shown(OPENER)).toHaveFocus();
+});
+
+type SamplePageProps = { hasScreen: boolean };

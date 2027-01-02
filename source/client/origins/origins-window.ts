@@ -9,7 +9,7 @@ export function startOrigins(): void {
   registerPageActions({ openOrigins: (key = '') => showWindow(WindowName.ORIGINS, key) });
   registerScreen({
     name: WindowName.ORIGINS,
-    prepare: (key) => findOrigin(ancestorOrigins(viewState.rootId), key)?.key ?? '',
     screen: OriginsScreen,
+    shownValue: (key) => findOrigin(ancestorOrigins(viewState.rootId), key)?.key ?? '',
   });
 }
