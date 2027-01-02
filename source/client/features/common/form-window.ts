@@ -34,6 +34,10 @@ export function useFormWindow(name: WindowName): FormWindow {
     queueMicrotask(startDiscardQuestion);
     return watchScreenForm(name, isChanged);
   }, [isChanged, name]);
+  const written = useCallback(
+    () => (form.current == null ? new Map<string, string>() : submittedForm(form.current)),
+    [],
+  );
   const { isSaving, save } = useSaving({ form, isOpen, leave, setStatus });
   return {
     isSaving,
@@ -44,8 +48,9 @@ export function useFormWindow(name: WindowName): FormWindow {
       setStatus({ text, tone: StatusTone.ERROR });
       focusField(form.current, fieldName);
     },
+    startAgain: remember,
     status,
-    written: () => (form.current == null ? new Map<string, string>() : submittedForm(form.current)),
+    written,
   };
 }
 
@@ -153,6 +158,7 @@ export type FormWindow = {
     draftField?: string | null,
   ) => Promise<boolean>;
   showProblem: (text: string, fieldName: string | null) => void;
+  startAgain: () => void;
   status: ShownStatus;
   written: () => WrittenForm;
 };

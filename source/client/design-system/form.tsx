@@ -8,7 +8,7 @@ export enum StatusTone {
 }
 
 const statusClasses = {
-  [FormSize.LARGE]: { [StatusTone.ERROR]: 'form-status', [StatusTone.QUIET]: 'form-status' },
+  [FormSize.LARGE]: { [StatusTone.ERROR]: 'error form-status', [StatusTone.QUIET]: 'form-status' },
   [FormSize.PLAIN]: { [StatusTone.ERROR]: 'hint error', [StatusTone.QUIET]: 'hint' },
   [FormSize.SMALL]: { [StatusTone.ERROR]: 'hint error', [StatusTone.QUIET]: 'hint' },
   [FormSize.USUAL]: { [StatusTone.ERROR]: 'hint error', [StatusTone.QUIET]: 'hint' },
