@@ -66,10 +66,6 @@ export class CompareSheet {
     this.#size.observe(canvas);
   }
 
-  get sheetIndex(): number {
-    return this.#sheetIndex;
-  }
-
   close(): void {
     this.#forget();
     this.#size.unobserve(this.#canvas);
@@ -80,15 +76,10 @@ export class CompareSheet {
     this.#frame(true);
   }
 
-  async show(
-    familyDocument: FamilyDocument,
-    sheetIndex: number,
-    marked: ReadonlyArray<MarkedLine>,
-  ): Promise<boolean> {
+  async show(familyDocument: FamilyDocument, sheetIndex: number): Promise<boolean> {
     this.#forget();
     this.#familyDocument = familyDocument;
     this.#sheetIndex = sheetIndex;
-    this.#marked = marked;
     const { height, width } = prepareCanvas(this.#canvas, SHARPNESS);
     canvasContext(this.#canvas).clearRect(0, 0, width, height);
     const file = familyDocument.sheets[sheetIndex]?.file;

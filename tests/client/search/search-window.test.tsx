@@ -8,6 +8,7 @@ import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { lockedDocument } from '#source/client/family/locked-document';
 import { comparePeople } from '#source/client/family/people-list';
+import { startSearchDocuments } from '#source/client/search/search-documents';
 import { startSearch } from '#source/client/search/search-window';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { searchTexts } from '#source/client/texts/search-texts';
@@ -75,6 +76,7 @@ beforeEach(async () => {
   viewState.rootId = 'child';
   registerPageActions({ openDocument, openPerson, updateFiltersBadge });
   await settled(startSearch);
+  startSearchDocuments();
   await settled(() => showWindow(WindowName.SEARCH, ''));
 });
 
@@ -157,4 +159,13 @@ test('starts again empty and closes with Escape', async () => {
   expect(openWindows().has(WindowName.SEARCH)).toBe(false);
   await settled(() => showWindow(WindowName.SEARCH, ''));
   expect(field()).toHaveValue('');
+});
+
+test('lists the people while the texts of the documents are on their way', async () => {
+  registerPageActions({ showFoundDocuments: vi.fn<PageActions['showFoundDocuments']>() });
+  await settled(() => {
+    fireEvent.change(field(), { target: { value: 'moinho' } });
+  });
+  expect(foundTitles()).toStrictEqual([]);
+  expect(screen.queryByText(searchTexts.empty)).toBeNull();
 });

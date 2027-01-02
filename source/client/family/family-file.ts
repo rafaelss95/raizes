@@ -8,7 +8,8 @@ export function familyOrNull(text: string): Family | null {
   if (!isFamily(written)) {
     return null;
   }
-  const named = parsedJson(textWithNames(text, written));
+  const namedText = textWithNames(text, written);
+  const named = namedText === text ? written : parsedJson(namedText);
   return isFamily(named)
     ? { ...named, documents: named.documents.map((document) => withAccess(document)) }
     : null;

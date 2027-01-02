@@ -1,30 +1,29 @@
-import type { CanopyLayout } from '#source/client/tree/canopy-types';
+import type { CanopyLayout, Union } from '#source/client/tree/canopy-types';
 import type { Couple } from '#source/client/tree/couples';
-import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { KinLine, kinLineOf } from '#source/client/family/kin-couples';
 import { radiusOf } from '#source/client/tree/avatar-radius';
 import { isLinesView } from '#source/client/tree/canopy-measures';
 import { areSideBySide } from '#source/client/tree/couple-gap';
 import { markPlaces, rowCouple } from '#source/client/tree/couples';
 
-const LINE_DISTANCE_IN_PIXELS = 2.5;
 const SHORT_LINE_IN_PIXELS = 24;
 
-export function kinLinesHtml(layout: CanopyLayout): string {
+export function kinLines(layout: CanopyLayout): ReadonlyArray<KinLineLook> {
   const placedById = new Map(layout.placedPeople.map((placed) => [placed.id, placed]));
-  return layout.unions
-    .flatMap((union) => {
-      const kinLine = kinLineOf(union.firstId, union.secondId);
-      const couple = rowCouple(union, placedById);
-      if (kinLine === KinLine.NONE || couple == null) {
-        return [];
-      }
-      return spansOf(couple, layout).map(
-        ({ left, right, y }) =>
-          `<path class="kin-gap" d="M ${left} ${y} H ${right}"/><path class="kin-line" data-kin="${kinLine}" data-link="${union.firstId}${VALUE_SEPARATOR}${union.secondId}" data-spouse="${Math.abs(couple.first.level)}" d="M ${left} ${y - LINE_DISTANCE_IN_PIXELS} H ${right} M ${left} ${y + LINE_DISTANCE_IN_PIXELS} H ${right}"/>`,
-      );
-    })
-    .join('');
+  return layout.unions.flatMap((union) => {
+    const kinLine = kinLineOf(union.firstId, union.secondId);
+    const couple = rowCouple(union, placedById);
+    return kinLine === KinLine.NONE || couple == null
+      ? []
+      : spansOf(couple, layout).map(({ left, right, y }) => ({
+          kinLine,
+          left,
+          level: Math.abs(couple.first.level),
+          right,
+          union,
+          y,
+        }));
+  });
 }
 
 function spansOf(couple: Couple, layout: CanopyLayout): ReadonlyArray<Span> {
@@ -49,5 +48,9 @@ function spansOf(couple: Couple, layout: CanopyLayout): ReadonlyArray<Span> {
     y,
   }));
 }
+
+type KinCouple = { kinLine: KinLine; level: number; union: Union };
+
+export type KinLineLook = KinCouple & Span;
 
 type Span = { left: number; right: number; y: number };

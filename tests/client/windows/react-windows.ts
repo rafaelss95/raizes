@@ -1,10 +1,13 @@
 import { screen } from '@testing-library/react';
+import { vi } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
 import { setAccessRole } from '#source/client/access/access-role';
 import { showWindow, WindowName } from '#source/client/app/open-windows';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { startArchive } from '#source/client/archive/archive-window';
 import { startBackups } from '#source/client/backups/backups-window';
+import { startAppearance } from '#source/client/controls/appearance-window';
 import { startCorrection } from '#source/client/corrections/correction-window';
 import { startExport } from '#source/client/export/export-window';
 import { setFamily } from '#source/client/family/family-store';
@@ -13,11 +16,19 @@ import { startSuggestionForm } from '#source/client/forms/suggestion-form';
 import { startGlossary } from '#source/client/glossary/glossary-window';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
+import { startKinship } from '#source/client/kinship-window/kinship-window';
+import { startLevelChanges } from '#source/client/levels/level-changes-window';
+import { startOrigins } from '#source/client/origins/origins-window';
 import { startPeople } from '#source/client/people/people-window';
+import { setPhotos } from '#source/client/photos/person-photos';
+import { startPhoto } from '#source/client/photos/photo-window';
+import { startProgress } from '#source/client/progress/progress-window';
 import { startProposal } from '#source/client/proposals/proposal-window';
 import { startQuestions } from '#source/client/questions/questions-window';
 import { startRecollections } from '#source/client/recollections/recollection-window';
+import { startCompare } from '#source/client/scenes/compare/compare-window';
 import { startReports } from '#source/client/scenes/family-reports/report-window';
+import { startSearchDocuments } from '#source/client/search/search-documents';
 import { startSearch } from '#source/client/search/search-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
 import { startSuggestions } from '#source/client/suggestions/suggestions-window';
@@ -32,6 +43,7 @@ import { answered, settled } from '#tests/client/windows/screen-page';
 import { roleAs } from '#tests/support/access-role';
 import { glossaryFamily } from '#tests/support/glossary-family';
 import { memoryStore } from '#tests/support/memory-store';
+import { questionFamily } from '#tests/support/question-family';
 import { sampleFamily } from '#tests/support/sample-family';
 import { sampleHypotheses } from '#tests/support/sample-hypotheses';
 import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
@@ -41,14 +53,16 @@ const siteFiles = { 'tree-watch.json': treeWatchFile(sampleFamily) };
 const familyWithHypotheses = { ...sampleFamily, hypotheses: sampleHypotheses };
 const GODPARENT_NAME = 'Ruy de Souza';
 export const reactWindows = [
+  { family: sceneFamily, name: WindowName.APPEARANCE, start: startAppearance, value: '' },
   servedWindow(WindowName.ALERTS, startAlerts),
   servedWindow(WindowName.BACKUPS, startBackups),
   servedWindow(WindowName.FAILURES, startFailures),
   { family: sceneFamily, name: WindowName.ARCHIVE, start: startArchive, value: '' },
+  { family: sceneFamily, name: WindowName.COMPARE, start: startCompare, value: '' },
   { family: sceneFamily, name: WindowName.EXPORT, start: startExport, value: '' },
   { family: glossaryFamily(), name: WindowName.GLOSSARY, start: startGlossary, value: 'dito' },
   { family: sceneFamily, name: WindowName.PEOPLE, start: startPeopleOfChild, value: 'lago' },
-  { family: sceneFamily, name: WindowName.SEARCH, start: startSearch, value: '' },
+  { family: sceneFamily, name: WindowName.SEARCH, start: startWholeSearch, value: '' },
   {
     family: familyWithPerson('aunt', { godparents: [{ name: GODPARENT_NAME }] }),
     name: WindowName.GODPARENT,
@@ -56,6 +70,7 @@ export const reactWindows = [
     value: godparentKey({ baptismId: 'aunt', name: GODPARENT_NAME }),
   },
   { family: sampleFamily, name: WindowName.HISTORY, start: startHistory, value: '' },
+  { family: sceneFamily, name: WindowName.KINSHIP, start: startKinship, value: 'child,aunt' },
   { family: sampleFamily, name: WindowName.EDIT, start: startEdit, value: 'grandfather' },
   {
     family: sceneFamily,
@@ -86,6 +101,26 @@ export const reactWindows = [
     start: startReports,
     value: 'descendants,grandfather',
   },
+  {
+    family: questionFamily(),
+    name: WindowName.LEVEL_CHANGES,
+    start: (): void => {
+      registerPageActions({ seeNews: vi.fn<(name: string) => void>() });
+      startLevelChanges();
+    },
+    value: '',
+  },
+  { family: questionFamily(), name: WindowName.ORIGINS, start: startOrigins, value: '' },
+  {
+    family: sceneFamily,
+    name: WindowName.PHOTO,
+    start: (): void => {
+      setPhotos([{ personId: 'aunt', version: 'first' }]);
+      startPhoto();
+    },
+    value: 'aunt',
+  },
+  { family: questionFamily(), name: WindowName.PROGRESS, start: startProgress, value: '' },
 ] as const satisfies ReadonlyArray<ReactWindow>;
 
 export async function openReactWindow(shown: ReactWindow): Promise<HTMLElement> {
@@ -115,6 +150,11 @@ function startFamilySuggestion(): void {
 function startPeopleOfChild(): void {
   viewState.rootId = 'child';
   startPeople();
+}
+
+function startWholeSearch(): void {
+  startSearchDocuments();
+  startSearch();
 }
 
 export type ReactWindow = { family: Family; name: WindowName; start: () => void; value: string };

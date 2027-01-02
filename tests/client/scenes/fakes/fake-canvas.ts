@@ -1,14 +1,11 @@
-import type { GraphicsRecord } from '#tests/client/scenes/fakes/fake-graphics';
 import { MissingElementError } from '#source/errors/missing-element-error';
 import { ControlElement } from '#tests/client/controls/fakes/control-element';
-import { fakeGraphics } from '#tests/client/scenes/fakes/fake-graphics';
 
 const LETTER_PIXELS = 8;
 const PICTURE_ADDRESS = 'data:image/png;base64,';
 
 export class FakeCanvas extends ControlElement {
   static failingKind: string | null = null;
-  static graphics: GraphicsRecord = { calls: [], failingCheck: null };
   static readonly #painted = new Set<FakeCanvas>();
   static picture: Blob | null = new Blob(['picture']);
   override bounds = { bottom: 700, height: 200, left: 0, right: 0, top: 500, width: 0 };
@@ -31,7 +28,7 @@ export class FakeCanvas extends ControlElement {
       return null;
     }
     FakeCanvas.#painted.add(this);
-    return kind === '2d' ? this.#context : fakeGraphics(this, FakeCanvas.graphics);
+    return this.#context;
   }
 
   setPointerCapture(pointerId: number): void {

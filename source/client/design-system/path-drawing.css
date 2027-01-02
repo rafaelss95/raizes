@@ -1,0 +1,52 @@
+.path-drawing {
+  box-sizing: content-box;
+  padding-bottom: var(--space-12);
+  position: relative;
+}
+
+.path-drawing-line {
+  fill: none;
+  stroke: var(--rule);
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.path-drawing-line[data-dashed] {
+  stroke-dasharray: 5 4;
+}
+
+.path-drawing-lines {
+  inset: 0;
+  position: absolute;
+}
+
+.path-drawing-note {
+  background-color: var(--paper);
+  color: var(--text-soft);
+  font-size: var(--font-size-12-5);
+  line-height: var(--line-height-1-2);
+}
+
+.path-drawing-person {
+  --path-glow: 1;
+  position: absolute;
+}
+
+.path-drawing-person .figure-name {
+  background-color: var(--paper);
+  font-size: var(--font-size-14);
+  padding: var(--space-5) var(--space-5) var(--space-2);
+}
+
+.path-drawing-person .monogram {
+  box-shadow: 0 0 0 calc(var(--path-glow) * 1.25rem)
+    color-mix(in srgb, var(--color) calc((1 - var(--path-glow)) * 60%), transparent);
+  font-size: var(--font-size-18);
+  height: 3.5rem;
+  width: 3.5rem;
+}
+
+.path-drawing-person[data-end] .monogram {
+  background-color: var(--color);
+  color: var(--paper);
+}

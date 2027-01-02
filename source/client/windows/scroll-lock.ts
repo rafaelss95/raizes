@@ -7,10 +7,6 @@ const lockingWindowIds = [
   'book-modal',
   'calendar-modal',
   'dates-modal',
-  'kinship-modal',
-  'origins-modal',
-  'photo-modal',
-  'progress-modal',
   'stories-modal',
   'week-summary-modal',
 ] as const;

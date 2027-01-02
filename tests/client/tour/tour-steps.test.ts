@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
 import type { TourStep } from '#source/client/tour/tour-steps';
-import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
 import { tourTexts } from '#source/client/texts/tour-texts';
 import { tourSteps } from '#source/client/tour/tour-steps';
+import { watchSuggestionOpening } from '#tests/client/app/fakes/suggestion-opening';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
 import { sceneFamily } from '#tests/support/scene-family';
@@ -17,6 +17,7 @@ function madeSteps(): ReadonlyArray<TourStep> {
 
 test('shows the visitor, a relative, and where to suggest', () => {
   openWholePage();
+  const opening = watchSuggestionOpening();
   const [own, sheet, suggest] = madeSteps();
   expect(own?.title).toBe(tourTexts.own.title);
   expect(own?.target()).not.toBeNull();
@@ -28,7 +29,7 @@ test('shows the visitor, a relative, and where to suggest', () => {
   controlOf('suggest-from-panel').bounds = button;
   expect(suggest?.target()).not.toBeNull();
   suggest?.onTouch?.();
-  expect(openWindows().has(WindowName.SUGGESTION)).toBe(true);
+  expect(opening).toHaveBeenCalledOnce();
 });
 
 test('starts at the search when the tree is not of the visitor', () => {

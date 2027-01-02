@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { MaintenanceTab } from '#source/client/windows/maintenance';
 import { WindowName } from '#source/client/app/open-windows';
-import { LiveRegion } from '#source/client/design-system/live-region';
 import { Tabs } from '#source/client/design-system/tabs';
 import { WindowHeight } from '#source/client/design-system/window';
 import { AdminBadge } from '#source/client/features/common/admin-badge';
@@ -18,6 +17,7 @@ export function MaintenanceWindow({ children, tab }: MaintenanceWindowProps): Re
   return (
     <PageWindow
       height={WindowHeight.STEADY}
+      isLive
       mark={<AdminBadge isOwnerOnly />}
       title={pageCopy.maintenance}
       top={
@@ -29,7 +29,7 @@ export function MaintenanceWindow({ children, tab }: MaintenanceWindowProps): Re
         />
       }
     >
-      <LiveRegion>{children}</LiveRegion>
+      {children}
     </PageWindow>
   );
 }

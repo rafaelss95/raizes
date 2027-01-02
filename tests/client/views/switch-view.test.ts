@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
-import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { selectPerson } from '#source/client/panel/person-panel';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { storedView, switchView } from '#source/client/views/switch-view';
+import { watchSuggestionOpening } from '#tests/client/app/fakes/suggestion-opening';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
@@ -83,10 +83,11 @@ test('grows the tree to the person in focus in the family', () => {
 
 test('answers each kind of link of the reading views', () => {
   openWholePage({ search: '?view=family' });
+  const opening = watchSuggestionOpening();
   controlLike({ data: { focus: 'mother' }, inside: 'reading-pane' }).fire('click');
   expect(viewState.focusedId).toBe('mother');
   controlLike({ data: { suggest: 'mother' }, inside: 'reading-pane' }).fire('click');
-  expect(openWindows().get(WindowName.SUGGESTION)).toBe('mother');
+  expect(opening).toHaveBeenCalledExactlyOnceWith('mother');
   controlLike({ data: { personRow: 'mother' }, inside: 'reading-pane' }).fire('click');
   expect(viewState.selectedId).toBe('mother');
   controlOf('reading-pane').click();

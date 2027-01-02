@@ -11,6 +11,7 @@ import {
   pointOnCurve,
   projected,
 } from '#source/client/scenes/journey/map-geometry';
+import outlines from '#source/client/scenes/journey/outlines.json';
 import {
   areaOutline,
   ringPositions,
@@ -78,4 +79,9 @@ test('chooses the place next to the finger', () => {
   expect(placeAt(groups, { x: 25, y: 8 })).toBe('valley');
   expect(placeAt(groups, { x: 200, y: 8 })).toBeNull();
   expect(placeAt([], { x: 0, y: 0 })).toBeNull();
+});
+
+test('keeps each land in one piece, also at the edge of the map', () => {
+  const starts = worldOutline(WorldOutline.LAND).match(/M/gu);
+  expect(starts).toHaveLength(outlines[WorldOutline.LAND].length);
 });

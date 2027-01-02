@@ -1,4 +1,5 @@
 import type { Family } from '#source/client/family/family-types';
+import type { CanopyScene } from '#source/client/tree/canopy-scene';
 import type { CanopyLayout, PlacedPerson } from '#source/client/tree/canopy-types';
 import type { LayoutPosition } from '#source/client/tree/layout-types';
 import type { WorldArea } from '#source/client/tree/world-area';
@@ -6,18 +7,18 @@ import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { treeArea } from '#source/client/controls/drawer-space';
 import { treeFilterKey } from '#source/client/controls/tree-matches';
+import { springEasing } from '#source/client/design-system/easing';
+import { playMotion } from '#source/client/design-system/element-motion';
 import { family } from '#source/client/family/family-store';
 import { ancestorDepths } from '#source/client/family/relatives';
-import { SMOOTH_EASING, SPRING_EASING } from '#source/client/motion/easing';
 import { isCanopyView, worldElement } from '#source/client/page/areas';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { inRem } from '#source/client/page/text-scale';
 import { treeCopy } from '#source/client/texts/tree-texts';
-import { budHtml, cardHtml, vacancyHtml } from '#source/client/tree/canopy-cards';
-import { canopyDrawingHtml } from '#source/client/tree/canopy-drawing';
 import { frameWithItems } from '#source/client/tree/canopy-framing';
 import { canopyLayout } from '#source/client/tree/canopy-layout';
 import { isLinesView, openGenerationCount } from '#source/client/tree/canopy-measures';
+import { canopyScene, partsOf } from '#source/client/tree/canopy-scene';
 import {
   budKey,
   chosenBuds,
@@ -25,7 +26,8 @@ import {
   setCurrentCanopy,
 } from '#source/client/tree/canopy-store';
 import { LimbKind } from '#source/client/tree/canopy-types';
-import { unionMarks, unionMarksHtml } from '#source/client/tree/couples';
+import { currentScene, drawOnce, setScene } from '#source/client/tree/canopy-world';
+import { unionMarks } from '#source/client/tree/couples';
 import {
   drawGenerationBands,
   generationColumnWidth,
@@ -33,13 +35,11 @@ import {
 } from '#source/client/tree/generation-bands';
 import { drawnKeys, growCanopy } from '#source/client/tree/grow-canopy';
 import { updateHighlight } from '#source/client/tree/highlight';
-import { forgetContents } from '#source/client/tree/later-contents';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { seededRandom } from '#source/client/tree/leaf-spray';
-import { linesDrawingHtml } from '#source/client/tree/lines-drawing';
-import { linkTagsHtml } from '#source/client/tree/link-tags';
+import { tagKey } from '#source/client/tree/link-tags';
 import { drawMinimap, showMinimap, startMinimap } from '#source/client/tree/minimap';
-import { readParts, showPart, startNearbyParts } from '#source/client/tree/nearby-parts';
+import { keepNear, startNearbyParts, watchScene } from '#source/client/tree/nearby-parts';
 import { showNewcomers } from '#source/client/tree/newcomers';
 import { readViewSize } from '#source/client/tree/view-size';
 import {
@@ -53,7 +53,7 @@ import { areaOnScreen, isInArea } from '#source/client/tree/world-area';
 
 const MOST_LIMBS_TO_PERSON = 14;
 let lastLayout: RememberedLayout | null = null;
-const moveTiming = { duration: 460, easing: SMOOTH_EASING };
+const moveTiming = { duration: 460 };
 
 export function growTo(id: string): boolean {
   for (let turn = 0; turn < MOST_LIMBS_TO_PERSON; turn += 1) {
@@ -75,12 +75,14 @@ export function isPersonInCanopy(id: string): boolean {
 }
 
 export function renderCanopy(shouldRefit: boolean): void {
-  drawCanopy();
-  if (shouldRefit) {
-    frameView();
-  } else {
-    applyViewTransform(false);
-  }
+  drawOnce(() => {
+    drawCanopy(layoutOfView());
+    if (shouldRefit) {
+      frameView();
+    } else {
+      applyViewTransform(false);
+    }
+  });
 }
 
 export function startCanopy(): void {
@@ -111,24 +113,24 @@ function animateArrival(element: HTMLElement, place: LayoutPosition, origin: Lay
   const { id } = element.dataset;
   const x = (origin.x - place.x) * 0.35;
   const y = (origin.y - place.y) * 0.35;
-  element.animate(
-    [
-      { opacity: 0, transform: `translate(${inRem(x)}, ${inRem(y)}) scale(.6)` },
-      { opacity: 1, transform: 'none' },
-    ],
+  playMotion(
+    element,
+    { opacity: [0, 1], transform: [`translate(${inRem(x)}, ${inRem(y)}) scale(.6)`, 'none'] },
     {
+      curve: springEasing,
       delay: id == null ? 260 : 140 + seededRandom(id, 3) * 160,
       duration: 560,
-      easing: SPRING_EASING,
-      fill: 'backwards',
     },
   );
 }
 
-function animateChange({ after, area, before, origin, shift }: CanopyChange): void {
-  const screen = areaOnScreen();
+function animateChange(change: CanopyChange): void {
+  const { after, area, before, origin } = change;
   const world = worldElement();
-  world.querySelector('.world-drawing')?.animate([{ opacity: 0.4 }, { opacity: 1 }], moveTiming);
+  const drawing = world.querySelector<SVGElement>('.world-drawing');
+  if (drawing != null) {
+    playMotion(drawing, { opacity: [0.4, 1] }, moveTiming);
+  }
   for (const element of world.querySelectorAll<HTMLElement>(
     '[data-id], [data-bud], [data-link-tag], [data-union]',
   )) {
@@ -137,18 +139,14 @@ function animateChange({ after, area, before, origin, shift }: CanopyChange): vo
     if (place == null) {
       continue;
     }
-    const old = before.get(key);
-    const start = old == null ? place : { x: old.x + shift.x, y: old.y + shift.y };
+    const start = startOf(key, place, change);
     if (!isInArea(area, [place, start])) {
       continue;
     }
-    if (isInArea(screen, [place, start])) {
-      showPart(element);
-    }
-    if (old == null) {
-      animateArrival(element, place, origin);
-    } else {
+    if (before.has(key)) {
       animateMove(element, start, place);
+    } else {
+      animateArrival(element, place, origin);
     }
   }
 }
@@ -157,10 +155,7 @@ function animateMove(element: HTMLElement, start: LayoutPosition, place: LayoutP
   const x = start.x - place.x;
   const y = start.y - place.y;
   if (x !== 0 || y !== 0) {
-    element.animate(
-      [{ transform: `translate(${inRem(x)}, ${inRem(y)})` }, { transform: 'none' }],
-      moveTiming,
-    );
+    playMotion(element, { transform: [`translate(${inRem(x)}, ${inRem(y)})`, 'none'] }, moveTiming);
   }
 }
 
@@ -189,30 +184,18 @@ function closePanel(): void {
   }
 }
 
-function drawCanopy(): CanopyLayout {
+function drawCanopy(layout: CanopyLayout): void {
   readViewSize();
-  const layout = layoutOfView();
   setCurrentCanopy(layout);
-  const { buds, placedPeople, positions, vacancies, worldHeight, worldWidth } = layout;
+  const { buds, worldHeight, worldWidth } = layout;
   const world = worldElement();
   world.style.width = inRem(worldWidth);
   world.style.height = inRem(worldHeight);
   world.classList.add('canopy');
   world.classList.remove('tree-mode');
   world.classList.toggle('lines', isLinesView());
-  forgetContents();
-  const drawing = isLinesView() ? linesDrawingHtml(layout) : canopyDrawingHtml(layout);
-  world.innerHTML = [
-    `<svg class="world-drawing" viewBox="0 0 ${worldWidth} ${worldHeight}" style="width:${inRem(worldWidth)};height:${inRem(worldHeight)}" aria-hidden="true">${drawing}</svg>`,
-    placedPeople.map((placed) => cardHtml(placed)),
-    vacancies.map((vacancy) => vacancyHtml(vacancy)),
-    unionMarksHtml(layout),
-    linkTagsHtml(layout),
-    buds.map((bud) => budHtml(bud, positions)),
-  ]
-    .flat()
-    .join('');
-  readParts();
+  setScene(canopyScene(layout));
+  watchScene();
   showNewcomers();
   updateHighlight();
   drawGenerationBands(layout);
@@ -221,7 +204,6 @@ function drawCanopy(): CanopyLayout {
   elementOf('limbs-button', HTMLElement).textContent = areLimbsOpen(layout)
     ? treeCopy.closeLimbs
     : treeCopy.openLimbs;
-  return layout;
 }
 
 function layoutKey(): string {
@@ -273,6 +255,21 @@ export function redrawInPlace(before: CanopyLayout): void {
   }
 }
 
+function movingKeys(change: CanopyChange, sceneBefore: CanopyScene | null): ReadonlySet<string> {
+  const scene = currentScene();
+  const screen = areaOnScreen();
+  if (scene == null) {
+    return new Set();
+  }
+  const crossing = [...change.after].flatMap(([key, place]) =>
+    isInArea(screen, [place, startOf(key, place, change)]) ? [key, tagKey(key)] : [],
+  );
+  const knownKeys =
+    sceneBefore == null ? null : new Set(partsOf(sceneBefore).map(({ key }) => key));
+  const added = knownKeys == null ? [] : partsOf(scene).filter(({ key }) => !knownKeys.has(key));
+  return new Set([crossing, added.map(({ key }) => key)].flat());
+}
+
 function peopleFromTheMiddle({ placedPeople }: CanopyLayout): ReadonlyArray<PlacedPerson> {
   const { height, width } = treeArea();
   const { scale, x, y } = viewTransform;
@@ -299,22 +296,31 @@ function placesOf(layout: CanopyLayout): ReadonlyMap<string, LayoutPosition> {
 
 function redrawAround(ownerId: string, before: CanopyLayout, shouldFrame = true): void {
   const known = drawnKeys();
-  const layout = drawCanopy();
+  const sceneBefore = currentScene();
+  const layout = layoutOfView();
   const oldPlaces = placesOf(before);
   const places = placesOf(layout);
   const oldOrigin = oldPlaces.get(ownerId);
   const origin = places.get(ownerId);
   const owner = layout.placedPeople.find((placed) => placed.id === ownerId);
   if (oldOrigin == null || origin == null || owner == null) {
+    drawCanopy(layout);
     return;
   }
   const shift = { x: origin.x - oldOrigin.x, y: origin.y - oldOrigin.y };
-  const { scale, x, y } = viewTransform;
-  showView({ scale, x: x - shift.x * scale, y: y - shift.y * scale }, false);
+  const change = { after: places, area: null, before: oldPlaces, origin, shift };
+  drawOnce(() => {
+    drawCanopy(layout);
+    const { scale, x, y } = viewTransform;
+    showView({ scale, x: x - shift.x * scale, y: y - shift.y * scale }, false);
+    if (!isMotionReduced()) {
+      keepNear(movingKeys(change, shouldFrame ? sceneBefore : null));
+    }
+  });
   if (!isMotionReduced()) {
     const area = shouldFrame ? null : areaOnScreen();
     growCanopy(0, known, area);
-    animateChange({ after: places, area, before: oldPlaces, origin, shift });
+    animateChange({ ...change, area });
   }
   const added = layout.placedPeople.filter((placed) => !oldPlaces.has(placed.id));
   if (shouldFrame && added.length > 0) {
@@ -344,6 +350,15 @@ function showItems(added: ReadonlyArray<PlacedPerson>, owner: PlacedPerson): voi
     { ...viewTransform, x: viewTransform.x - column },
   );
   showView({ ...next, x: next.x + column }, true);
+}
+
+function startOf(
+  key: string,
+  place: LayoutPosition,
+  { before, shift }: CanopyChange,
+): LayoutPosition {
+  const old = before.get(key);
+  return old == null ? place : { x: old.x + shift.x, y: old.y + shift.y };
 }
 
 function toggleEveryLimb(): void {

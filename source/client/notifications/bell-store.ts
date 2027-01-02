@@ -10,7 +10,6 @@ import {
 import { pageAction } from '#source/client/app/page-actions';
 import { Store } from '#source/client/app/store';
 import { viewState } from '#source/client/app/view-state';
-import { showAdminCounts } from '#source/client/controls/admin-menu';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { setUnreadWindows } from '#source/client/controls/unread-windows';
 import { meetLastDocument } from '#source/client/family/met-documents';
@@ -98,7 +97,6 @@ export function showNews(): void {
   const isOpen = openWindows().has(WindowName.NOTIFICATIONS);
   const now = new Date();
   setUnreadWindows(unreadTargets());
-  showAdminCounts();
   bellStore.change({
     rows: isOpen ? shownNotifications().map((notification) => newsRow(notification, now)) : [],
     unreadCount: answers.isHere ? unreadCount() : 0,

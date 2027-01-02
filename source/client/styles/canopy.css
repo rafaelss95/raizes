@@ -153,6 +153,10 @@
   }
 }
 
+.card.dimmed {
+  opacity: 0.45;
+}
+
 .card.on-the-way {
   color: var(--text-quiet);
 }

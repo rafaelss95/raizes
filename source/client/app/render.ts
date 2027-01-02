@@ -4,13 +4,13 @@ import { viewState, ViewId } from '#source/client/app/view-state';
 import { renderCanopy } from '#source/client/tree/canopy';
 import { updateHighlight } from '#source/client/tree/highlight';
 import { renderFamily } from '#source/client/views/family-view';
-import { highlightSector, renderFan } from '#source/client/views/fan-view';
+import { highlightFanFamilies, renderFan } from '#source/client/views/fan-view';
 import { renderGenerations } from '#source/client/views/generations-view';
 import { isFanView } from '#source/client/views/shown-view';
 
 export function highlightView(): void {
   if (isFanView()) {
-    highlightSector();
+    highlightFanFamilies();
   } else {
     updateHighlight();
   }

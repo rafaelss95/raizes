@@ -4,7 +4,7 @@ import { FilmCorner } from '#source/client/design-system/film-corner';
 import { FilmStage } from '#source/client/design-system/film-ending';
 import { FilmMark } from '#source/client/design-system/film-mark';
 import { FilmCaption, FilmPicture } from '#source/client/design-system/film-picture';
-import { FilmWindow } from '#source/client/design-system/film-window';
+import { FilmLook, FilmWindow } from '#source/client/design-system/film-window';
 import { useFilmParts } from '#source/client/features/opening/film-parts';
 import { OpeningEnding } from '#source/client/features/opening/opening-ending';
 import { OpeningRehearsal } from '#source/client/features/opening/opening-rehearsal';
@@ -25,6 +25,7 @@ export function OpeningStory({ opening }: OpeningStoryProps): ReactNode {
   return (
     <FilmWindow
       label={pageCopy.opening}
+      look={FilmLook.OPENING}
       onEscape={isAtEnd ? onClose : film.handleSkip}
       reference={parts.opening}
     >

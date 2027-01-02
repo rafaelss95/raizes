@@ -1,14 +1,14 @@
 import type { PathLink } from '#source/client/family/proven-path';
 import { isViewer } from '#source/client/app/viewer';
 import { ancestorLevels } from '#source/client/family/ancestor-numbers';
-import { isKnownPerson, personOf } from '#source/client/family/family-store';
+import { isKnownPerson } from '#source/client/family/family-store';
 import { kinshipOf } from '#source/client/family/kinship';
-import { linkDoubt } from '#source/client/family/link-doubt';
-import { isWeakLinkBetween, LinkLevel, parentageLevel } from '#source/client/family/link-level';
+import { isWeakLinkBetween, parentageLevel } from '#source/client/family/link-level';
 import { firstName } from '#source/client/family/names';
 import { pathLevel, pathStartId } from '#source/client/family/path-level';
 import { provenPath } from '#source/client/family/proven-path';
 import { byGender, partnerIds } from '#source/client/family/relatives';
+import { weakLinkWords } from '#source/client/family/weak-link-words';
 import { escapedHtml } from '#source/client/page/dom';
 import { rowsHtml } from '#source/client/panel/chips';
 import { detailLineHtml } from '#source/client/panel/detail-line';
@@ -33,7 +33,7 @@ export function kinshipLines(id: string): ReadonlyArray<string> {
   return [detailLineHtml(confidenceTexts.heading, html)];
 }
 
-export function weakLinkListHtml(links: ReadonlyArray<PathLink>): string {
+function weakLinkListHtml(links: ReadonlyArray<PathLink>): string {
   const rows = links.map((link) => weakLinkHtml(link));
   const hidden = rows.slice(SHOWN_LINK_COUNT);
   return `${rowsHtml(rows.slice(0, SHOWN_LINK_COUNT))}${moreFoldHtml(hidden.length, rowsHtml(hidden))}`;
@@ -60,16 +60,9 @@ function pathTo(startId: string, id: string): ReadonlyArray<PathLink> {
   return paths.find((path) => path != null) ?? [];
 }
 
-function weakLinkHtml({ childId, parentId }: PathLink): string {
-  const level = parentageLevel(childId) ?? LinkLevel.PROBABLE;
-  const text = confidenceTexts.linkBetween(
-    personOf(childId).name,
-    byGender(childId, confidenceTexts.childOf),
-    personOf(parentId).name,
-  );
-  const reason = linkDoubt(personOf(childId))?.reason ?? null;
-  const words = confidenceTexts.weakLink(confidenceTexts.levels[level], reason);
-  return `<button class="chip weak-link" type="button" data-go-to="${childId}"><span>${escapedHtml(text)}</span><small class="weak-link-level">${escapedHtml(words)}</small></button>`;
+function weakLinkHtml(link: PathLink): string {
+  const { note, text } = weakLinkWords(link);
+  return `<button class="chip weak-link" type="button" data-go-to="${link.childId}"><span>${escapedHtml(text)}</span><small class="weak-link-level">${escapedHtml(note)}</small></button>`;
 }
 
 function weakLinksHtml(startId: string, id: string): string {

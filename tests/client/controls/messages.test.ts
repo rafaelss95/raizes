@@ -5,6 +5,7 @@ import { showHint, showNotice, showToast } from '#source/client/controls/message
 import { apiTexts } from '#source/client/texts/api-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
+import { leavePage } from '#tests/client/controls/fakes/leave-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 
@@ -13,9 +14,7 @@ const LONG_TIME = 60_000;
 const NOTICE_TIME = 2600;
 const TOAST_TIME = 4000;
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+afterEach(leavePage);
 
 test('shows a notice for a moment', async () => {
   startSampleControls();

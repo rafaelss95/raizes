@@ -7,10 +7,10 @@ import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
 test('returns the focus to what was in use before the window', () => {
   openWholePage({ isMotionReduced: true });
-  const journey = elementOf('journey', HTMLElement);
+  const timeline = elementOf('timeline', HTMLElement);
   controlOf('zoom-in').focus();
-  focusWindow(journey);
-  expect(FakeElement.focused).toBe(controlOf('journey'));
-  returnFocus(journey);
+  focusWindow(timeline);
+  expect(FakeElement.focused).toBe(controlOf('timeline'));
+  returnFocus(timeline);
   expect(FakeElement.focused).toBe(controlOf('zoom-in'));
 });

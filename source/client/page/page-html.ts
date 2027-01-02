@@ -8,9 +8,7 @@ import { escapedHtml } from '#source/client/page/dom';
 import { pageJson } from '#source/client/page/page-json';
 import { withWindows } from '#source/client/page/window-html';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
-import { Country } from '#source/client/texts/origin-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
-import { flagPicture } from '#source/client/tree/card-flag';
 import { MissingTextError } from '#source/errors/missing-text-error';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import {
@@ -22,7 +20,7 @@ import { SuggestionAction } from '#source/infrastructure/wire-format';
 const ATTRIBUTE_PATTERN = /="?\{(?<key>[\w.-]+)\}"?/gu;
 const BRANCH_SEPARATOR = ' / ';
 const collator = new Intl.Collator('pt-BR');
-const exampleOrigin = { country: Country.BRAZIL, isProbable: false, state: 'MG' } as const;
+const exampleOrigin = { flag: '/tree/flags/minas-gerais.svg', state: 'MG' } as const;
 const MARKUP_PATTERN = /\{markup\.(?<name>[\w-]+)\}/gu;
 const PAGE_ATTRIBUTE_PATTERN = /\sdata-page-(?=[\w-]+=)/gu;
 const PAGE_PREFIX = 'page.';
@@ -95,7 +93,7 @@ function pageValues(family: Family): ReadonlyMap<string, string> {
     ['family.confirmationOptions', confirmationOptionsHtml()],
     ['family.data', pageJson(family)],
     ['family.description', family.description],
-    ['family.exampleFlag', flagPicture(exampleOrigin)],
+    ['family.exampleFlag', exampleOrigin.flag],
     ['family.exampleState', exampleOrigin.state],
     ['family.fatherBranches', branchNames(branches, FamilySide.FATHER)],
     [

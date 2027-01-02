@@ -257,7 +257,7 @@ export type Meeting = { father: string; mother: string; placeId: string; year?: 
 
 export type Mention = { title: string; year: string };
 
-export type OldWord = { meaning: string; term: string };
+type OldWord = { meaning: string; term: string };
 
 export type Origin = { kind?: OriginKind; placeId: string; sentence?: string; year?: string };
 

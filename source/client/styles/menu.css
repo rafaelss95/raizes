@@ -6,27 +6,6 @@
   font-weight: 600;
 }
 
-.menu-button.news {
-  position: relative;
-}
-
-.menu-button.news::after {
-  background-color: var(--accent);
-  border: 0.125rem solid var(--surface);
-  border-radius: 50%;
-  content: '';
-  height: 0.6875rem;
-  position: absolute;
-  right: -0.1875rem;
-  top: -0.1875rem;
-  width: 0.6875rem;
-}
-
-.menu-button.news::after,
-.row.hypothesis::after {
-  box-sizing: content-box;
-}
-
 .menu-button[aria-expanded='true'] .menu-line:nth-child(1) {
   transform: translateY(20.8333%) rotate(45deg);
 }
@@ -38,6 +17,27 @@
 
 .menu-button[aria-expanded='true'] .menu-line:nth-child(3) {
   transform: translateY(-20.8333%) rotate(-45deg);
+}
+
+.menu-button[data-news] {
+  position: relative;
+}
+
+.menu-button[data-news]::after {
+  background-color: var(--accent);
+  border: 0.125rem solid var(--surface);
+  border-radius: 50%;
+  content: '';
+  height: 0.6875rem;
+  position: absolute;
+  right: -0.1875rem;
+  top: -0.1875rem;
+  width: 0.6875rem;
+}
+
+.menu-button[data-news]::after,
+.row.hypothesis::after {
+  box-sizing: content-box;
 }
 
 .menu-count {
@@ -54,19 +54,17 @@
   text-align: center;
 }
 
-.menu-count[hidden] {
-  display: none;
+.menu-group {
+  border: 0;
+  min-width: 0;
+  padding: 0;
 }
 
-.menu-group:not(.admin-page) + .menu-group:not(.admin-page) {
+.menu-group + .menu-group::before {
   border-top: 0.0625rem solid var(--border-soft);
+  content: '';
+  display: block;
   padding-top: var(--space-6);
-}
-
-.menu-group:not(:has(> .menu-item:not([hidden]))),
-.menu-list:not([data-page='administration']) > .admin-page,
-.menu-list[data-page='administration'] > .menu-group:not(.admin-page) {
-  display: none;
 }
 
 .menu-item {
@@ -115,6 +113,10 @@
   display: none;
 }
 
+.menu-label {
+  flex: 1;
+}
+
 .menu-line {
   transform-box: view-box;
 
@@ -152,26 +154,20 @@
   transform-origin: top right;
   width: 15.625rem;
   z-index: var(--layer-menu-list);
+}
+
+.menu-list:not([data-open]) {
+  visibility: hidden;
 
   @media (prefers-reduced-motion: no-preference) {
-    transition: opacity var(--duration-180) ease, transform var(--duration-180) ease, visibility var(--duration-180);
+    transition: visibility var(--duration-180);
   }
 }
 
 .menu-today {
   color: var(--accent);
-  flex: 1;
+  flex: none;
   font-size: var(--font-size-13);
   font-weight: 600;
   text-align: end;
-}
-
-.menu-today:empty {
-  display: none;
-}
-
-.menu:not(.open-state) .menu-list {
-  opacity: 0;
-  transform: translateY(-0.375rem) scale(0.98);
-  visibility: hidden;
 }

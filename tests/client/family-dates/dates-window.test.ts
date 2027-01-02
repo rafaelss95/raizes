@@ -1,10 +1,14 @@
 import { expect, test } from 'vitest';
 import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
 import { StorageKey } from '#source/client/app/browser-storage';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
+import { chooseMenuItem } from '#source/client/controls/menu-items';
+import { menuState } from '#source/client/controls/menu-state';
 import { dayKey } from '#source/client/family-dates/dates-window';
 import { DateGroup } from '#source/client/family-dates/family-dates';
 import { LifeFact } from '#source/client/family/family-types';
+import { forgetShower, leafShower } from '#source/client/motion/falling-leaves';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import {
   birthdaysCopy,
@@ -34,8 +38,9 @@ const DEATH_MONTH = 4;
 const wait = { days: 2, months: 1 };
 
 function openDates(look: WholePageLook = {}): void {
+  forgetShower();
   openWholePage(look);
-  controlLike({ data: { opens: 'dates' }, inside: 'menu' }).fire('click');
+  chooseMenuItem('dates');
 }
 
 function pressedFilters(): ReadonlyArray<string | undefined> {
@@ -57,7 +62,7 @@ test('lists the birthdays from today on', () => {
     birthdaysCopy.withoutDate,
   ]);
   expect(controlOf('dates-body').textContent).toContain('faz 56 anos hoje');
-  expect(controlsLike({ inside: 'dates-modal', part: 'leaf-shower' })).toHaveLength(1);
+  expect(leafShower.current()?.leaves).not.toHaveLength(0);
 });
 
 test('counts how long until a birthday this year', () => {
@@ -74,17 +79,17 @@ test('counts how long until a birthday this year', () => {
     ({ textContent }) => textContent,
   );
   expect(times).toStrictEqual(timeUntilTexts(wait.months, wait.days));
-  expect(controlsLike({ inside: 'dates-modal', part: 'leaf-shower' })).toHaveLength(0);
+  expect(leafShower.current()).toBeNull();
 });
 
 test('announces a birthday of today once a day', () => {
   openWholePage({ family: familyWithBirthdayToday });
-  expect(controlOf('menu-today').textContent).toBe(todayCountText(1));
-  expect(controlOf('menu-button').classList.contains('news')).toBe(true);
+  expect(menuState.current().todayNote).toBe(todayCountText(1));
+  expect(menuState.current().hasNews).toBe(true);
   openWholePage({ family: familyWithBirthdayToday, stored: { [StorageKey.MENU]: TODAY } });
-  expect(controlOf('menu-button').classList.contains('news')).toBe(false);
+  expect(menuState.current().hasNews).toBe(false);
   openWholePage();
-  expect(controlOf('menu-today').textContent).toBe('');
+  expect(menuState.current().todayNote).toBe('');
 });
 
 test('writes the key of a day', () => expect(dayKey(new Date(`${TODAY}T23:59`))).toBe(TODAY));
@@ -113,7 +118,7 @@ test('opens the document that proves a date', () => {
   openDates({ family: familyWithPerson('grandfather', person) });
   controlLike({ data: { date: 'baptism-grandfather' } }).fire('click');
   controlLike({ data: { document: sampleDocument.id }, inside: 'dates-body' }).fire('click');
-  expect(controlOf('document').hidden).toBe(false);
+  expect(openWindows().has(WindowName.DOCUMENT)).toBe(true);
 });
 
 test('filters the dates and keeps the pressed filter', () => {

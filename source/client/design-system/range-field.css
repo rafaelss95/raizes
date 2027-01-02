@@ -1,0 +1,32 @@
+.range-bar {
+  appearance: none;
+  background-color: transparent;
+  background-image: linear-gradient(var(--border), var(--border));
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 0.25rem;
+  cursor: pointer;
+  flex: 1;
+  height: 2.75rem;
+  min-width: 0;
+}
+
+.range-bar::-webkit-slider-thumb {
+  appearance: none;
+  background-color: var(--accent);
+  border-radius: 50%;
+  height: 1.5rem;
+  width: 1.5rem;
+}
+
+.range-bar:active {
+  opacity: 0.8;
+}
+
+.range-field.field-label {
+  align-items: center;
+  flex-direction: row;
+  font-size: var(--font-size-14);
+  gap: var(--space-12);
+  width: 17rem;
+}

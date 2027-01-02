@@ -1,5 +1,4 @@
 @import '#source/client/styles/admin-badge.css';
-@import '#source/client/styles/appearance.css';
 @import '#source/client/styles/birthdays.css';
 @import '#source/client/styles/book-film.css';
 @import '#source/client/styles/book-picker.css';
@@ -11,7 +10,6 @@
 @import '#source/client/styles/card-flag.css';
 @import '#source/client/styles/card-selection.css';
 @import '#source/client/styles/confidence.css';
-@import '#source/client/styles/context-menu.css';
 @import '#source/client/styles/controls.css';
 @import '#source/client/styles/correction.css';
 @import '#source/client/styles/couples.css';
@@ -35,10 +33,10 @@
 @import '#source/client/styles/help.css';
 @import '#source/client/styles/icon-text.css';
 @import '#source/client/styles/kin-marks.css';
-@import '#source/client/styles/kinship.css';
 @import '#source/client/styles/legend.css';
 @import '#source/client/styles/levels.css';
 @import '#source/client/styles/lines.css';
+@import '#source/client/styles/list-options.css';
 @import '#source/client/styles/loading.css';
 @import '#source/client/styles/locked-documents.css';
 @import '#source/client/styles/menu.css';
@@ -52,7 +50,6 @@
 @import '#source/client/styles/people.css';
 @import '#source/client/styles/photo.css';
 @import '#source/client/styles/picture-loading.css';
-@import '#source/client/styles/progress.css';
 @import '#source/client/styles/questions.css';
 @import '#source/client/styles/reading-bar.css';
 @import '#source/client/styles/reading-button.css';

@@ -1,5 +1,5 @@
 import type { ViewId } from '#source/client/app/view-state';
-import type { Place } from '#source/client/context-menu/menu-position';
+import type { Place } from '#source/client/context-menu/menu-place';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
 import { MissingActionError } from '#source/errors/missing-action-error';
 
@@ -25,6 +25,7 @@ export type PageActions = {
   cancelDrag: () => void;
   changePhoto: (personId: string, file: File) => void;
   clearFanFamily: () => void;
+  closeContextMenu: () => void;
   closeSelects: () => void;
   drawTraitFields: () => void;
   enterView: () => void;
@@ -81,6 +82,7 @@ export type PageActions = {
   openTree3D: (id: string) => void;
   openUnlink: (personId: string) => void;
   openWeekSummary: () => void;
+  redrawView: () => void;
   redrawWithMotion: (change: () => void) => void;
   render: (shouldRefit: boolean) => void;
   renderMap: () => void;
@@ -91,9 +93,12 @@ export type PageActions = {
   selectPerson: (id: string) => void;
   setRootPerson: (id: string) => void;
   showDoubts: (personId: string) => void;
+  showFileExport: () => void;
+  showFoundDocuments: (searchText: string) => void;
   showHint: () => void;
   showInTree3D: (id: string) => void;
   showLevelMoves: (personId: string) => void;
+  showMenu: () => void;
   showNews: () => void;
   showNotice: (text: string, undo?: NoticeUndo, undoLabel?: string) => void;
   showOpening: (onClose: () => void) => void;

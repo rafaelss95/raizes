@@ -6,11 +6,16 @@ export enum LoadingPicture {
   PAPER = 'paper',
 }
 
+export enum BranchLook {
+  SCENE = 'loading-branch',
+  USUAL = 'loading-drawing',
+}
+
 const RETRY_PATH = 'M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500';
 const pictures = {
   [LoadingPicture.BRANCH]: Branch,
   [LoadingPicture.PAPER]: Paper,
-} satisfies Record<LoadingPicture, () => ReactNode>;
+} satisfies Record<LoadingPicture, (props: BranchProps) => ReactNode>;
 
 export function Loading(props: LoadingProps): ReactNode {
   const { failure, picture = LoadingPicture.BRANCH, text } = props;
@@ -40,9 +45,9 @@ export function WaitingArea(props: LoadingProps): ReactNode {
   );
 }
 
-function Branch(): ReactNode {
+export function Branch({ look = BranchLook.USUAL }: BranchProps): ReactNode {
   return (
-    <svg aria-hidden="true" className="loading-drawing" viewBox="0 0 240 180">
+    <svg aria-hidden="true" className={look} viewBox="0 0 240 180">
       <path className="branch-stem" d="M14 132C70 122 120 58 214 52" pathLength="1" />
       {loadingLeaves.map(({ place, shape }, index) => (
         <g key={place} transform={place}>
@@ -87,6 +92,8 @@ function Paper(): ReactNode {
     </svg>
   );
 }
+
+type BranchProps = { look?: BranchLook };
 
 type FailureProps = { failure: LoadingFailure };
 

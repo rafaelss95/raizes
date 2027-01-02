@@ -1,15 +1,17 @@
 import { expect, test, vi } from 'vitest';
-import { openWindows, WindowName } from '#source/client/app/open-windows';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { PersonAction, runPersonAction, viewAs } from '#source/client/context-menu/person-actions';
+import { PersonAction } from '#source/client/context-menu/person-action';
+import { runPersonAction, viewAs } from '#source/client/context-menu/person-actions';
+import { treeLook } from '#source/client/scenes/tree-3d/open-tree';
 import { contextMenuCopy, viewingAsText } from '#source/client/texts/context-menu-texts';
+import { watchSuggestionOpening } from '#tests/client/app/fakes/suggestion-opening';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
 
 const FATHER_ADDRESS = 'https://tree.example.test/?person=father';
 
 test.each([
-  { action: PersonAction.KINSHIP, id: 'kinship-modal' },
   { action: PersonAction.PERSON, id: 'person-panel' },
   { action: PersonAction.TREE_3D, id: 'tree-3d' },
 ])('opens $id with the action $action', ({ action, id }) => {
@@ -22,10 +24,19 @@ test.each([
 
 test('suggests something about the person', () => {
   openWholePage();
+  const opening = watchSuggestionOpening();
   controlOf('dates-modal').hidden = false;
   runPersonAction(PersonAction.SUGGEST, 'father');
-  expect(openWindows().get(WindowName.SUGGESTION)).toBe('father');
+  expect(opening).toHaveBeenCalledExactlyOnceWith('father');
   expect(controlOf('dates-modal').hidden).toBe(true);
+});
+
+test('opens the kinship of the person', () => {
+  const openKinship = vi.fn<(id: string | null) => void>();
+  openWholePage();
+  registerPageActions({ openKinship });
+  runPersonAction(PersonAction.KINSHIP, 'father');
+  expect(openKinship).toHaveBeenCalledExactlyOnceWith('father');
 });
 
 test('selects the person of the generations', () => {
@@ -61,5 +72,5 @@ test('moves inside the 3D tree that is already open', () => {
   openWholePage();
   runPersonAction(PersonAction.TREE_3D, 'father');
   runPersonAction(PersonAction.TREE_3D, 'mother');
-  expect(controlOf('tree-3d-name').textContent).toBe('Clara do Bosque');
+  expect(treeLook.current().captionId).toBe('mother');
 });

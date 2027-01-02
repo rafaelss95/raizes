@@ -10,6 +10,7 @@ import { Quality } from '#source/client/export/source-quality';
 import { documentLabel } from '#source/client/family/document-label';
 import { family } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
+import { groupedBy } from '#source/client/family/grouped';
 import { readableDocuments } from '#source/client/family/readable-documents';
 import { addressesInSources } from '#source/client/panel/source-links';
 import { plainLine } from '#source/client/scenes/book/book-content';
@@ -21,6 +22,9 @@ const PROFILE_PATTERN = /\/tree\/person\//u;
 const TITLED_SOURCE_PATTERN = /[\d(]/u;
 
 export class SourceList {
+  readonly #addresses = new Set(readableDocuments().map(({ address }) => address));
+  readonly #documentsByLabel = groupedBy(readableDocuments(), (each) => documentLabel(each));
+  readonly #documentsByPerson = documentsByPerson();
   readonly #recordByKey = new Map<string, GedcomNode>();
 
   constructor() {
@@ -46,23 +50,21 @@ export class SourceList {
   }
 
   personCitations(person: Person): ReadonlyArray<GedcomNode> {
-    const documents = readableDocuments();
     const { sources = [] } = person;
     const cited = addressesInSources(sources);
-    const addresses = new Set(documents.map(({ address }) => address));
-    const isAbout = ({ ownerIds, people }: FamilyDocument): boolean =>
-      [people, ownerIds].flat().includes(person.id);
+    const citedDocuments = this.#documentsByPerson.get(person.id) ?? [];
+    const idsAbout = new Set(citedDocuments.map(({ id }) => id));
     return [
-      documents.flatMap((document) => (isAbout(document) ? [this.documentCitation(document)] : [])),
+      citedDocuments.map((document) => this.documentCitation(document)),
       sources.flatMap((source) => {
-        const document = documents.find((other) => documentLabel(other) === source);
+        const document = this.#documentsByLabel.get(source)?.at(0);
         if (document == null) {
           return [this.#citation(source, sourceNodes(source))];
         }
-        return isAbout(document) ? [] : [this.documentCitation(document)];
+        return idsAbout.has(document.id) ? [] : [this.documentCitation(document)];
       }),
       person.links.flatMap((link) =>
-        isProfile(link) || addresses.has(link.address) || cited.has(link.address)
+        isProfile(link) || this.#addresses.has(link.address) || cited.has(link.address)
           ? []
           : [this.#citation(link.address, linkNodes(link))],
       ),
@@ -88,6 +90,18 @@ export class SourceList {
 
 export function isProfile({ address }: PersonLink): boolean {
   return PROFILE_PATTERN.test(address);
+}
+
+function documentsByPerson(): ReadonlyMap<string, ReadonlyArray<FamilyDocument>> {
+  const cited = new Map<string, FamilyDocument[]>();
+  for (const document of readableDocuments()) {
+    for (const personId of new Set([document.people, document.ownerIds].flat())) {
+      const known = cited.get(personId) ?? [];
+      known.push(document);
+      cited.set(personId, known);
+    }
+  }
+  return cited;
 }
 
 function documentNodes(document: FamilyDocument): ReadonlyArray<GedcomNode> {

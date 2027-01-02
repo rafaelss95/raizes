@@ -1,10 +1,11 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
-import { openWindows, WindowName } from '#source/client/app/open-windows';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { hasMapMoved } from '#source/client/tree/pointer';
 import { syncScrollLock } from '#source/client/windows/scroll-lock';
+import { watchSuggestionOpening } from '#tests/client/app/fakes/suggestion-opening';
 import {
   markedPersonIds,
   openWholePage,
@@ -22,6 +23,10 @@ function finger(type: string, pointerId: number, left: number, top: number): voi
 
 function cardOf(id: string): FakeElement {
   return controlLike({ data: { id }, inside: 'world', part: 'card' });
+}
+
+function isDimmed(id: string): boolean {
+  return cardOf(id).classList.contains('dimmed');
 }
 
 beforeEach(() => {
@@ -133,10 +138,11 @@ test('opens the siblings with a tap on their bud', () => {
 
 test('asks for the missing parent with a tap on the empty place', () => {
   openWholePage({ search: '?view=lines' });
+  const opening = watchSuggestionOpening();
   tap(controlLike({ data: { suggest: 'mother' }, inside: 'world' }));
-  expect(openWindows().has(WindowName.SUGGESTION)).toBe(false);
+  expect(opening).not.toHaveBeenCalled();
   vi.advanceTimersByTime(100);
-  expect(openWindows().get(WindowName.SUGGESTION)).toBe('mother');
+  expect(opening).toHaveBeenCalledExactlyOnceWith('mother');
 });
 
 test('closes the panel with a tap on the empty tree only on a phone', () => {
@@ -178,17 +184,18 @@ test('opens a bud and an empty place with the keyboard', () => {
   expect(PageElement.focused?.dataset.bud).toBe('siblings:child');
   controlOf('viewport').fire('keydown', { key: 'Enter' });
   openWholePage({ search: '?view=lines' });
+  const opening = watchSuggestionOpening();
   controlLike({ data: { suggest: 'mother' }, inside: 'world' }).fire('keydown', { key: ' ' });
-  expect(openWindows().get(WindowName.SUGGESTION)).toBe('mother');
+  expect(opening).toHaveBeenCalledExactlyOnceWith('mother');
 });
 
 test('lights the family line of the person under the mouse', () => {
   cardOf('grandfather').fire('mouseover');
-  expect(cardOf('mother').style.opacity).toBe('0.45');
-  expect(cardOf('father').style.opacity).toBe('1');
+  expect(isDimmed('mother')).toBe(true);
+  expect(isDimmed('father')).toBe(false);
   controlOf('viewport').fire('mouseleave');
   controlOf('viewport').fire('mouseleave');
-  expect(cardOf('mother').style.opacity).toBe('1');
+  expect(isDimmed('mother')).toBe(false);
   expect(markedPersonIds('selected', { inside: 'world', part: 'card' })).toHaveLength(0);
 });
 
@@ -196,10 +203,10 @@ test('lights the person under the mouse right after a drag', () => {
   finger('pointerdown', 1, 200, 200);
   finger('pointermove', 1, 240, 170);
   cardOf('grandfather').fire('mouseover');
-  expect(cardOf('mother').style.opacity).toBe('1');
+  expect(isDimmed('mother')).toBe(false);
   finger('pointerup', 1, 240, 170);
   cardOf('grandfather').fire('mouseover');
-  expect(cardOf('mother').style.opacity).toBe('0.45');
+  expect(isDimmed('mother')).toBe(true);
 });
 
 test('keeps the size when one of three fingers leaves', () => {
@@ -231,12 +238,16 @@ test('keeps the size when the wheel only goes sideways', () => {
 test('opens the kinship of the two people of a link', () => {
   const people = { 'data-child': 'child', 'data-parent': 'father' };
   const limb = new PageElement('path', new Map(Object.entries(people)));
+  const openKinshipPair = vi.fn<(pair: string) => void>();
+  registerPageActions({ openKinshipPair });
   pointAt(limb);
   finger('pointerdown', 1, 200, 200);
   finger('pointerup', 1, 200, 200);
-  expect(openWindows().get(WindowName.KINSHIP)).toBe('child,father');
+  expect(openKinshipPair).toHaveBeenCalledExactlyOnceWith('child,father');
+  const sheet = controlOf('windows');
+  sheet.attributes.set('data-screen', '');
   const preventDefault = vi.fn<() => void>();
-  controlOf('kinship-body').fire('click', { clientX: 201, clientY: 200, preventDefault });
+  sheet.fire('click', { clientX: 201, clientY: 200, preventDefault });
   expect(preventDefault).toHaveBeenCalledOnce();
   expect(viewState.selectedId).toBeNull();
 });

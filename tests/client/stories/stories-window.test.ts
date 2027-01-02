@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { WholePage, WholePageLook } from '#tests/client/app/fakes/whole-page';
 import { viewState } from '#source/client/app/view-state';
+import { chooseMenuItem } from '#source/client/controls/menu-items';
 import { DiscoveryTopic } from '#source/client/family/family-types';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
@@ -28,7 +29,7 @@ function openDiscoveries(told = discoveries): WholePage {
 
 function openStories(look: WholePageLook = {}): WholePage {
   const page = openWholePage({ family: storyFamily, ...look });
-  controlLike({ data: { opens: 'stories' }, inside: 'menu' }).fire('click');
+  chooseMenuItem('stories');
   return page;
 }
 

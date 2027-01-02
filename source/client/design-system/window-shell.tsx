@@ -1,3 +1,4 @@
+import type { Transition } from 'motion/react';
 import type { MouseEvent, ReactNode, RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { useIsPresent } from 'motion/react';
@@ -16,6 +17,7 @@ export enum WindowFocus {
 }
 
 export enum WindowLook {
+  PLAIN = 'plain',
   SEARCH = 'search',
   USUAL = 'usual',
 }
@@ -32,6 +34,7 @@ const focusModes = {
   [WindowFocus.HELD]: 'trap-focus',
 } as const satisfies Record<WindowFocus, boolean | 'trap-focus'>;
 const lookClasses = {
+  [WindowLook.PLAIN]: 'list-window suggestion-modal',
   [WindowLook.SEARCH]: 'list-window search-modal suggestion-modal',
   [WindowLook.USUAL]: 'family-window list-window suggestion-modal',
 } satisfies Record<WindowLook, string>;
@@ -107,17 +110,13 @@ function WindowPopup({ shell }: WindowPopupProps): ReactNode {
 
 function WindowBox({ children, isStill, look }: WindowBoxProps): ReactNode {
   const { rest, start } = useSmallScreen() ? smallScreenMove : largeScreenMove;
-  const below = { transform: start };
-  const arrivals = {
-    [WindowLook.SEARCH]: drop,
-    [WindowLook.USUAL]: { move: rise, rest, start: below },
-  } satisfies Record<WindowLook, object>;
-  const arrival = arrivals[look];
+  const below = { move: rise, rest, start: { transform: start } };
+  const arrival = arrivalOf(look, below);
   return (
     <Moving
       animate={{ opacity: 1, transform: arrival.rest }}
       className="list-box suggestion-box"
-      exit={{ ...below, transition: isStill ? stillMove : rise }}
+      exit={{ ...below.start, transition: isStill ? stillMove : rise }}
       initial={isStill ? false : arrival.start}
       transition={isStill ? stillMove : arrival.move}
     >
@@ -126,12 +125,28 @@ function WindowBox({ children, isStill, look }: WindowBoxProps): ReactNode {
   );
 }
 
+function arrivalOf(look: WindowLook, below: Arrival): Arrival {
+  switch (look) {
+    case WindowLook.PLAIN:
+      return below;
+    case WindowLook.SEARCH:
+      return drop;
+    case WindowLook.USUAL:
+      return below;
+  }
+}
+
 function returnedFocus(popup: HTMLElement | null, opener: Element | null): HTMLElement | boolean {
   const { activeElement, body } = document;
   const isFocusFree =
     activeElement == null || activeElement === body || popup?.contains(activeElement) !== false;
-  return isFocusFree && opener instanceof HTMLElement && opener.isConnected ? opener : isFocusFree;
+  const hasOpener = opener instanceof HTMLElement && opener !== body && opener.isConnected;
+  return isFocusFree && hasOpener ? opener : false;
 }
+
+type Arrival = { move: Transition; rest: string; start: ArrivalStart };
+
+type ArrivalStart = { opacity?: number; transform: string };
 
 type WindowBoxProps = { children: ReactNode; isStill: boolean; look: WindowLook };
 
