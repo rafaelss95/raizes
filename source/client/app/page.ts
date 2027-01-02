@@ -4,6 +4,7 @@ import type { LoadedDocuments } from '#source/client/scenes/documents/documents-
 import type { LoadedEntries } from '#source/client/tree-changes/changes-client';
 import { readAddress, startAddress } from '#source/client/app/address';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
+import { drawFirstMessage } from '#source/client/app/first-message';
 import { startParts } from '#source/client/app/lazy-parts';
 import { openPerson, setRootPerson } from '#source/client/app/open-person';
 import { showWindows } from '#source/client/app/open-windows';
@@ -196,6 +197,7 @@ export function startPage(answers: Partial<StartAnswers> = {}): void {
   startLongPress();
   startControls();
   startParts(pageParts, closeFamilyActions);
+  drawFirstMessage();
   startAddress(showAddress);
   readAddress(() => {
     applyViewLayout();

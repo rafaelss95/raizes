@@ -4,7 +4,10 @@ import type { PageActions } from '#source/client/app/page-actions';
 import { setAccessRole } from '#source/client/access/access-role';
 import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
+import { leaveRoot } from '#source/client/app/react-root';
 import { showAdminMenu } from '#source/client/controls/admin-menu';
+import { setMenuOpen, turnMenuTo } from '#source/client/controls/menu-page';
+import { MenuPage } from '#source/client/controls/menu-state';
 import { setUnreadWindows } from '#source/client/controls/unread-windows';
 import { elementOf } from '#source/client/page/dom';
 import { adminBadgeTexts } from '#source/client/texts/access-role-texts';
@@ -113,6 +116,14 @@ test('turns to the list inside the menu, and back with the button, Escape or the
   await settled(() => closeWindow(WindowName.ADMINISTRATION));
   expect(openWindows().has(WindowName.ADMINISTRATION)).toBe(false);
   expect(screen.queryByTestId('admin-page')).toBeNull();
+});
+
+test('gives the focus to the way back when the address opened the list before it was drawn', async () => {
+  await settled(() => leaveRoot(elementOf('menu', HTMLElement)));
+  setMenuOpen(true);
+  turnMenuTo(MenuPage.ADMINISTRATION);
+  await showDrawnMenu({ isStarted: true });
+  expect(screen.getByTestId('administration-back')).toHaveFocus();
 });
 
 test('leaves the list when the menu closes or the profile loses it', async () => {
