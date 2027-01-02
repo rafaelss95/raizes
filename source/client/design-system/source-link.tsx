@@ -1,16 +1,17 @@
 import type { ReactNode } from 'react';
+import { Pressable } from '#source/client/design-system/button';
 
 export function SourceButton(props: SourceButtonProps): ReactNode {
   return (
     <div>
-      <button className="source-link" data-part="source-link" onClick={props.onPress} type="button">
+      <Pressable className="source-link" onPress={props.onPress} part="source-link">
         {props.isLocked ? (
           <>
             <LockDrawing />{' '}
           </>
         ) : null}
         {props.children}
-      </button>
+      </Pressable>
     </div>
   );
 }

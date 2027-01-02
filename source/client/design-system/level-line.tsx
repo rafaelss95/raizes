@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum LineDash {
   LONG = 'very-probable',
@@ -18,7 +19,11 @@ export function LevelLine(props: LevelLineProps): ReactNode {
 }
 
 export function LevelName(props: LevelNameProps): ReactNode {
-  return <b className="link-level-name">{props.children}</b>;
+  return (
+    <Words className="link-level-name" tag={WordsTag.NAME}>
+      {props.children}
+    </Words>
+  );
 }
 
 export function ToldLevel(props: ToldLevelProps): ReactNode {

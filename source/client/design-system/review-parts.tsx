@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable } from '#source/client/design-system/button';
 import { ForwardIcon } from '#source/client/design-system/icon';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum FileButtonLook {
   PLAIN = 'plain',
@@ -50,7 +51,9 @@ export function PersonFold(props: PersonFoldProps): ReactNode {
           {props.letters}
         </span>
         <span>
-          <b className="review-line">{props.name}</b>
+          <Words className="review-line" tag={WordsTag.NAME}>
+            {props.name}
+          </Words>
           <ReviewNote>{props.role}</ReviewNote>
         </span>
         <span className="review-state">{props.stateText}</span>
@@ -81,13 +84,21 @@ export function ReviewLine(props: ReviewTextProps): ReactNode {
 }
 
 export function ReviewNote(props: ReviewTextProps): ReactNode {
-  return <small className="review-line review-note">{props.children}</small>;
+  return (
+    <Words className="review-line review-note" tag={WordsTag.NOTE}>
+      {props.children}
+    </Words>
+  );
 }
 
 export function ReviewPart(props: ReviewPartProps): ReactNode {
   return (
     <section className={partClasses[props.look ?? ReviewPartLook.USUAL]} data-part={props.part}>
-      {props.title == null ? null : <h3 className="review-heading">{props.title}</h3>}
+      {props.title == null ? null : (
+        <Words className="review-heading" tag={WordsTag.HEADING_3}>
+          {props.title}
+        </Words>
+      )}
       {props.children}
     </section>
   );
@@ -99,17 +110,21 @@ export function ReviewPeople(props: ReviewChildrenProps): ReactNode {
 
 export function ReviewProblem(props: ReviewTextProps): ReactNode {
   return (
-    <p className="review-problem" role="alert">
+    <Words className="review-problem" role="alert" tag={WordsTag.PARAGRAPH}>
       {props.children}
-    </p>
+    </Words>
   );
 }
 
 export function ReviewTitle(props: ReviewTitleProps): ReactNode {
   return (
     <>
-      <b className="review-document">{props.title}</b>
-      <small className="review-note">{props.note}</small>
+      <Words className="review-document" tag={WordsTag.NAME}>
+        {props.title}
+      </Words>
+      <Words className="review-note" tag={WordsTag.NOTE}>
+        {props.note}
+      </Words>
     </>
   );
 }
@@ -126,7 +141,9 @@ export function TickCard(props: TickCardProps): ReactNode {
           type="checkbox"
         />
         <span>
-          <b className="review-line">{props.title}</b>
+          <Words className="review-line" tag={WordsTag.NAME}>
+            {props.title}
+          </Words>
           {props.children}
         </span>
       </label>

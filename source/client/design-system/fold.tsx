@@ -1,12 +1,17 @@
 import type { ReactNode } from 'react';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function Fold(props: FoldProps): ReactNode {
   return (
     <details className="journal-fold" data-part="fold">
       <summary className="journal-fold-title">
         <span>
-          <b>{props.title}</b>
-          {props.hint == null ? null : <small className="journal-hint">{props.hint}</small>}
+          <Words tag={WordsTag.NAME}>{props.title}</Words>
+          {props.hint == null ? null : (
+            <Words className="journal-hint" tag={WordsTag.NOTE}>
+              {props.hint}
+            </Words>
+          )}
         </span>
       </summary>
       {props.children}

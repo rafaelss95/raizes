@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
+import { Pressable } from '#source/client/design-system/button';
 
 export function FilmCorner({ children, onPress }: FilmCornerProps): ReactNode {
   return (
-    <button className="film-corner" onClick={onPress} type="button">
+    <Pressable className="film-corner" onPress={onPress}>
       {children}
-    </button>
+    </Pressable>
   );
 }
 

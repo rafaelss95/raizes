@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react';
 import type { ShareColor } from '#source/client/design-system/share-color';
-import { ForwardIcon } from '#source/client/design-system/icon';
+import { Pressable } from '#source/client/design-system/button';
 import '#source/client/design-system/share.css';
+import { ForwardIcon } from '#source/client/design-system/icon';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function ShareHeading(props: ShareHeadingProps): ReactNode {
   return (
-    <h3 className="question-title share-heading">
+    <Words className="question-title share-heading" tag={WordsTag.HEADING_3}>
       <span>{props.children}</span>
       <SharePercent>{props.percent}</SharePercent>
-    </h3>
+    </Words>
   );
 }
 
@@ -33,14 +35,18 @@ function Band(props: BandProps): ReactNode {
   if (onPress == null) {
     return (
       <div className="share-band" data-color={color}>
-        <b className="share-band-name">{name}</b>
+        <Words className="share-band-name" tag={WordsTag.NAME}>
+          {name}
+        </Words>
         <SharePercent>{percent}</SharePercent>
       </div>
     );
   }
   return (
     <button className="share-band" data-color={color} onClick={onPress} type="button">
-      <b className="share-band-name">{name}</b>
+      <Words className="share-band-name" tag={WordsTag.NAME}>
+        {name}
+      </Words>
       <SharePercent>{percent}</SharePercent>
       <Arrow />
     </button>
@@ -68,7 +74,9 @@ function LegendItem(props: ShareProps): ReactNode {
     <li className="share-legend-item">
       <Dot color={props.color} />
       <span>{props.name}</span>
-      <b className="share-percent">{props.percent}</b>
+      <Words className="share-percent" tag={WordsTag.NAME}>
+        {props.percent}
+      </Words>
     </li>
   );
 }
@@ -76,17 +84,21 @@ function LegendItem(props: ShareProps): ReactNode {
 function Row(props: RowProps): ReactNode {
   return (
     <li className="suggestion-item">
-      <button className="share-row" onClick={props.onPress} type="button">
+      <Pressable className="share-row" onPress={props.onPress}>
         <Dot color={props.color} />
         <span>
-          <b className="share-row-name">{props.name}</b>
+          <Words className="share-row-name" tag={WordsTag.NAME}>
+            {props.name}
+          </Words>
           {props.detail.length === 0 ? null : (
-            <small className="share-row-detail">{props.detail}</small>
+            <Words className="share-row-detail" tag={WordsTag.NOTE}>
+              {props.detail}
+            </Words>
           )}
         </span>
         <SharePercent>{props.percent}</SharePercent>
         <Arrow />
-      </button>
+      </Pressable>
     </li>
   );
 }

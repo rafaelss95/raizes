@@ -5,6 +5,7 @@ import type { ChosenShare } from '#source/client/design-system/chosen-share';
 import { ChoiceBox, HeldChoiceBox } from '#source/client/design-system/choice-box';
 import { useFocusOnReturn } from '#source/client/design-system/focus';
 import '#source/client/design-system/choice-row.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function LockedRow(props: LockedRowProps): ReactNode {
   return (
@@ -60,7 +61,9 @@ export function RowText(props: RowTextProps): ReactNode {
   return (
     <span className="book-choice-text">
       {props.name}
-      <small className="book-choice-count">{props.detail}</small>
+      <Words className="book-choice-count" tag={WordsTag.NOTE}>
+        {props.detail}
+      </Words>
     </span>
   );
 }

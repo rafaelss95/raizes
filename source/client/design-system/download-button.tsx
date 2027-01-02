@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ButtonLook, lookClasses } from '#source/client/design-system/button';
+import { ButtonLook, lookClasses, Pressable } from '#source/client/design-system/button';
 import '#source/client/design-system/download-button.css';
 
 export enum DownloadStage {
@@ -15,9 +15,9 @@ export function DownloadButton({ file, look, onRetry, texts }: DownloadButtonPro
       return onRetry == null ? (
         <WorkingButton className={className} text={texts.failed} />
       ) : (
-        <button className={className} onClick={onRetry} type="button">
+        <Pressable className={className} onPress={onRetry}>
           {texts.failed}
-        </button>
+        </Pressable>
       );
     case DownloadStage.READY:
       return (

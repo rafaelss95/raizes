@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from 'react';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export const TextCards = { Item: TextCard, Root: TextCardsRoot };
 export const StepDots = { Item: StepDot, Root: StepDotsRoot };
@@ -9,7 +10,11 @@ export function MarkRow(props: PartProps): ReactNode {
 }
 
 export function NoteLine(props: PartProps): ReactNode {
-  return <p className="hint request-note">{props.children}</p>;
+  return (
+    <Words className="hint request-note" tag={WordsTag.PARAGRAPH}>
+      {props.children}
+    </Words>
+  );
 }
 
 export function PromptText(props: PromptTextProps): ReactNode {
@@ -23,7 +28,9 @@ export function PromptText(props: PromptTextProps): ReactNode {
 export function SheetHeading(props: SheetHeadingProps): ReactNode {
   return (
     <div className="question-head">
-      <h3 className="question-title">{props.title}</h3>
+      <Words className="question-title" tag={WordsTag.HEADING_3}>
+        {props.title}
+      </Words>
       {props.children}
     </div>
   );
@@ -32,10 +39,12 @@ export function SheetHeading(props: SheetHeadingProps): ReactNode {
 function Route(props: RouteProps): ReactNode {
   return (
     <li>
-      <b>{props.title}</b>
-      <p>{props.place}</p>
-      {props.shelf.length === 0 ? null : <p>{props.shelf}</p>}
-      <p className="hint">{props.reason}</p>
+      <Words tag={WordsTag.NAME}>{props.title}</Words>
+      <Words tag={WordsTag.PARAGRAPH}>{props.place}</Words>
+      {props.shelf.length === 0 ? null : <Words tag={WordsTag.PARAGRAPH}>{props.shelf}</Words>}
+      <Words className="hint" tag={WordsTag.PARAGRAPH}>
+        {props.reason}
+      </Words>
     </li>
   );
 }
@@ -49,7 +58,11 @@ function StepDot(props: StepDotProps): ReactNode {
     <li className="find-step" data-done={props.isDone}>
       <span>
         {props.label}
-        {props.detail == null ? null : <small className="find-step-detail">{props.detail}</small>}
+        {props.detail == null ? null : (
+          <Words className="find-step-detail" tag={WordsTag.NOTE}>
+            {props.detail}
+          </Words>
+        )}
       </span>
     </li>
   );

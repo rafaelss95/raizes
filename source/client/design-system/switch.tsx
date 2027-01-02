@@ -1,8 +1,13 @@
 import type { ReactNode } from 'react';
+import { Words, WordsTag } from '#source/client/design-system/typography';
+
+export enum SwitchPlace {
+  FOOT = 'foot',
+}
 
 export function Switch(props: SwitchProps): ReactNode {
   return (
-    <label className="switch-choice">
+    <label className="switch-choice" data-place={props.place}>
       <input
         aria-checked={props.isOn}
         checked={props.isOn}
@@ -13,8 +18,14 @@ export function Switch(props: SwitchProps): ReactNode {
         type="checkbox"
       />
       <span className="switch-text">
-        <b className="switch-title">{props.label}</b>
-        {props.hint == null ? null : <small className="switch-hint">{props.hint}</small>}
+        <Words className="switch-title" tag={WordsTag.NAME}>
+          {props.label}
+        </Words>
+        {props.hint == null ? null : (
+          <Words className="switch-hint" tag={WordsTag.NOTE}>
+            {props.hint}
+          </Words>
+        )}
       </span>
     </label>
   );
@@ -26,4 +37,5 @@ type SwitchProps = {
   isOn: boolean;
   label: string;
   onChange: (isOn: boolean) => void;
+  place?: SwitchPlace | undefined;
 };

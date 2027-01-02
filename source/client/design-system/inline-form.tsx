@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/inline-form.css';
+import { Pressable } from '#source/client/design-system/button';
 
 export function FieldPair(props: FieldPairProps): ReactNode {
   return <div className="sender-fields">{props.children}</div>;
@@ -31,9 +32,9 @@ export function InlineForm(props: InlineFormProps): ReactNode {
 
 export function NameChanger(props: NameChangerProps): ReactNode {
   return (
-    <button className="change-name" onClick={props.onPress} type="button">
+    <Pressable className="change-name" onPress={props.onPress}>
       {props.children}
-    </button>
+    </Pressable>
   );
 }
 

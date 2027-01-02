@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/letter-rows.css';
+import { Pressable } from '#source/client/design-system/button';
 import { ForwardIcon } from '#source/client/design-system/icon';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum RingLine {
   DASHED = 'dashed',
@@ -16,12 +18,7 @@ export enum RowSide {
 function LetterRow(props: LetterRowProps): ReactNode {
   return (
     <li className="suggestion-item">
-      <button
-        className="letter-row suggestion-row"
-        data-part="letter-row"
-        onClick={props.onPress}
-        type="button"
-      >
+      <Pressable className="letter-row suggestion-row" onPress={props.onPress} part="letter-row">
         <span
           aria-hidden="true"
           className="question-letters row-letters"
@@ -31,8 +28,12 @@ function LetterRow(props: LetterRowProps): ReactNode {
           {props.letters}
         </span>
         <span>
-          <b className="suggestion-title">{props.title}</b>
-          <small className="suggestion-detail">{props.detail}</small>
+          <Words className="suggestion-title" tag={WordsTag.NAME}>
+            {props.title}
+          </Words>
+          <Words className="suggestion-detail" tag={WordsTag.NOTE}>
+            {props.detail}
+          </Words>
           {props.notes.map((note) => (
             <small className="row-note suggestion-detail" key={note}>
               {note}
@@ -40,7 +41,7 @@ function LetterRow(props: LetterRowProps): ReactNode {
           ))}
         </span>
         <ForwardIcon />
-      </button>
+      </Pressable>
     </li>
   );
 }

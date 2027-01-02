@@ -2,6 +2,7 @@ import type { ReactNode, RefObject } from 'react';
 import { p as MovingParagraph, span as MovingText } from 'motion/react-m';
 import { AnimatedText } from '#source/client/design-system/animated-text';
 import { smoothEasing } from '#source/client/design-system/easing';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
 
 export enum FilmStage {
@@ -42,9 +43,9 @@ export function FilmEnding(props: FilmEndingProps): ReactNode {
       >
         <AnimatedText text={sentence} />
       </MovingParagraph>
-      <p className="film-extra">
+      <Words className="film-extra" tag={WordsTag.PARAGRAPH}>
         <AnimatedText text={extra} />
-      </p>
+      </Words>
       {children}
     </div>
   );

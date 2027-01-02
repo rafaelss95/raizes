@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/note-card.css';
+import { Pressable } from '#source/client/design-system/button';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum NoteCardLook {
   LARGE = 'large',
@@ -13,9 +15,15 @@ export function NoteCard(props: NoteCardProps): ReactNode {
   return (
     <article className="note-card">
       <NoteLabel text={label} />
-      <h4 className="note-card-title">{title}</h4>
+      <Words className="note-card-title" tag={WordsTag.HEADING_4}>
+        {title}
+      </Words>
       <NoteLabel text={subtitle ?? ''} />
-      {text.length === 0 ? null : <p className="note-card-text">{text}</p>}
+      {text.length === 0 ? null : (
+        <Words className="note-card-text" tag={WordsTag.PARAGRAPH}>
+          {text}
+        </Words>
+      )}
       {paragraphs.map((paragraph) => (
         <p className="note-card-account" key={paragraph}>
           {paragraph}
@@ -38,7 +46,11 @@ export function NoteCard(props: NoteCardProps): ReactNode {
 }
 
 function Introduction(props: ChildrenProps): ReactNode {
-  return <p className="note-card-introduction">{props.children}</p>;
+  return (
+    <Words className="note-card-introduction" tag={WordsTag.PARAGRAPH}>
+      {props.children}
+    </Words>
+  );
 }
 
 function LinkRow({ row: { label, links } }: LinkRowProps): ReactNode {
@@ -55,20 +67,19 @@ function LinkRow({ row: { label, links } }: LinkRowProps): ReactNode {
 }
 
 function NoteLabel(props: NoteLabelProps): ReactNode {
-  return props.text.length === 0 ? null : <p className="note-card-label">{props.text}</p>;
+  return props.text.length === 0 ? null : (
+    <Words className="note-card-label" tag={WordsTag.PARAGRAPH}>
+      {props.text}
+    </Words>
+  );
 }
 
 function NoteLink({ link }: NoteLinkProps): ReactNode {
   const { address, label, menuTarget, text } = link;
   return address == null ? (
-    <button
-      aria-label={label}
-      className="note-card-link"
-      onClick={() => link.onPress()}
-      type="button"
-    >
+    <Pressable className="note-card-link" label={label} onPress={() => link.onPress()}>
       {text}
-    </button>
+    </Pressable>
   ) : (
     <a
       className="note-card-link"
@@ -95,7 +106,9 @@ function Root(props: NoteCardsProps): ReactNode {
 function Section(props: NoteSectionProps): ReactNode {
   return (
     <section className="note-card-section">
-      <h3 className="note-card-section-title">{props.title}</h3>
+      <Words className="note-card-section-title" tag={WordsTag.HEADING_3}>
+        {props.title}
+      </Words>
       <Root>{props.children}</Root>
     </section>
   );

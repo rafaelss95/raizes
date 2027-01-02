@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/fact-fold.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function FactFold(props: FactFoldProps): ReactNode {
   return (
     <details className="fact-fold" open={props.isOpen}>
       <summary className="fact-fold-title">
-        <b>{props.title}</b>
-        <small className="fact-fold-value">{props.value}</small>
+        <Words tag={WordsTag.NAME}>{props.title}</Words>
+        <Words className="fact-fold-value" tag={WordsTag.NOTE}>
+          {props.value}
+        </Words>
         <svg
           aria-hidden="true"
           className="fact-fold-chevron"

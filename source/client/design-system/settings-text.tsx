@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 import type { PresenceLook } from '#source/client/design-system/settings-list';
 import '#source/client/design-system/settings.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export const SettingsFacts = { Item, Root };
 
@@ -32,13 +33,17 @@ function Root(props: SettingsFactsProps): ReactNode {
 }
 
 export function SettingsNote(props: SettingsNoteProps): ReactNode {
-  return <p className="settings-note">{props.children}</p>;
+  return (
+    <Words className="settings-note" tag={WordsTag.PARAGRAPH}>
+      {props.children}
+    </Words>
+  );
 }
 
 export function SettingsPeople(props: SettingsPeopleProps): ReactNode {
   return (
     <div className="settings-people">
-      <b>{props.title}</b>
+      <Words tag={WordsTag.NAME}>{props.title}</Words>
       <span className="settings-detail">{props.names}</span>
     </div>
   );

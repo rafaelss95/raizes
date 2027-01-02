@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Pressable } from '#source/client/design-system/button';
 import { MessageLetters } from '#source/client/design-system/message';
 import { RowTitle } from '#source/client/design-system/row-title';
 
@@ -7,7 +8,7 @@ export const MessageRows = { Item, Root };
 function Item(props: MessageRowProps): ReactNode {
   return (
     <li className="suggestion-item">
-      <button className="suggestion-row" onClick={props.onPress} type="button">
+      <Pressable className="suggestion-row" onPress={props.onPress}>
         <MessageLetters letters={props.letters} />
         <span>
           <RowTitle detail={props.detail} title={props.title} />
@@ -17,7 +18,7 @@ function Item(props: MessageRowProps): ReactNode {
         <time className="suggestion-time" dateTime={props.date}>
           {props.moment}
         </time>
-      </button>
+      </Pressable>
     </li>
   );
 }

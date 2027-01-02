@@ -1,3 +1,7 @@
+.sheet-foot:has(> .switch-choice) {
+  padding-block: var(--space-10) calc(var(--space-10) + env(safe-area-inset-bottom));
+}
+
 .switch {
   appearance: none;
   background-color: var(--switch-background, var(--border));

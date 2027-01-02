@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { AnimatePresence, useIsPresent } from 'motion/react';
 import { dialog as MovingDialog } from 'motion/react-m';
 import { useEffect, useId, useRef } from 'react';
+import { Pressable } from '#source/client/design-system/button';
 import { smoothEasing } from '#source/client/design-system/easing';
 import { BackIcon, CloseIcon } from '#source/client/design-system/icon';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 import { useMotionReduced, useSmallScreen } from '#source/client/design-system/use-screen';
 
 const AWAY_DOWN = 'translate(0%, 105%)';
@@ -49,12 +51,14 @@ export function MapSheet(props: MapSheetProps): ReactNode {
           <h2 className="map-sheet-title" id={titleId} ref={heading} tabIndex={-1}>
             {title}
           </h2>
-          <p className="map-sheet-detail">{detail}</p>
+          <Words className="map-sheet-detail" tag={WordsTag.PARAGRAPH}>
+            {detail}
+          </Words>
         </div>
         {props.extra == null ? null : (
-          <button className="map-see-person" onClick={() => props.extra?.onPress()} type="button">
+          <Pressable className="map-see-person" onPress={() => props.extra?.onPress()}>
             {props.extra.label}
-          </button>
+          </Pressable>
         )}
         <SheetButton action={props.close} icon={<CloseIcon />} />
       </div>

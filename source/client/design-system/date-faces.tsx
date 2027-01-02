@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 import '#source/client/design-system/date-item.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum PortraitCount {
   COUPLE = 'couple',
@@ -11,8 +12,12 @@ export function CardFace(props: CardFaceProps): ReactNode {
   return (
     <>
       {props.lead.length === 0 ? null : <em className="memory-lead">{props.lead}</em>}
-      <b className="memory-title">{props.title}</b>
-      <small className="memory-detail">{props.detail}</small>
+      <Words className="memory-title" tag={WordsTag.NAME}>
+        {props.title}
+      </Words>
+      <Words className="memory-detail" tag={WordsTag.NOTE}>
+        {props.detail}
+      </Words>
       <Caution text={props.caution} />
     </>
   );
@@ -22,7 +27,9 @@ export function PortraitFace(props: PortraitFaceProps): ReactNode {
   return (
     <>
       {props.portrait}
-      <b className="figure-name">{props.title}</b>
+      <Words className="figure-name" tag={WordsTag.NAME}>
+        {props.title}
+      </Words>
       <em className="figure-note">{props.note}</em>
     </>
   );
@@ -36,8 +43,12 @@ export function RowFace(props: RowFaceProps): ReactNode {
         {props.portrait}
       </span>
       <span className="who">
-        <b className="who-name">{props.name}</b>
-        <small className="who-detail">{props.note}</small>
+        <Words className="who-name" tag={WordsTag.NAME}>
+          {props.name}
+        </Words>
+        <Words className="who-detail" tag={WordsTag.NOTE}>
+          {props.note}
+        </Words>
         <Caution text={props.caution ?? ''} />
       </span>
       {props.children}

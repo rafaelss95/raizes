@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { use, useLayoutEffect } from 'react';
 import type { AreaMarker } from '#source/client/design-system/area-map';
 import { BookStage } from '#source/client/design-system/book-stage';
+import { Pressable } from '#source/client/design-system/button';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
-import { WindowBodyContext } from '#source/client/design-system/window-frame';
 import '#source/client/design-system/book-room.css';
+import { WindowBodyContext } from '#source/client/design-system/window-frame';
 
 const WHOLE_IN_PERCENT = 100;
 
@@ -27,9 +28,9 @@ function FootLine(props: BookFootLineProps): ReactNode {
         {note.text}
       </p>
       {action == null ? null : (
-        <button className="book-everything" onClick={() => action.onPress()} type="button">
+        <Pressable className="book-everything" onPress={() => action.onPress()}>
           {action.label}
-        </button>
+        </Pressable>
       )}
     </div>
   );

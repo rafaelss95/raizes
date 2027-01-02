@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ClipIcon } from '#source/client/design-system/icon';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum MessageTone {
   ACCENT = 'accent',
@@ -49,8 +50,10 @@ export function MessageAuthor(props: MessageAuthorProps): ReactNode {
     <div className="suggestion-author">
       <MessageLetters letters={props.letters} />
       <div>
-        <b>{props.name}</b>
-        <small className="suggestion-moment">{props.moment}</small>
+        <Words tag={WordsTag.NAME}>{props.name}</Words>
+        <Words className="suggestion-moment" tag={WordsTag.NOTE}>
+          {props.moment}
+        </Words>
       </div>
     </div>
   );
@@ -67,7 +70,9 @@ export function MessageLetters(props: MessageLettersProps): ReactNode {
 export function MessageSection(props: MessageSectionProps): ReactNode {
   return (
     <section className="suggestion-section">
-      <h3 className="suggestion-section-title">{props.title}</h3>
+      <Words className="suggestion-section-title" tag={WordsTag.HEADING_3}>
+        {props.title}
+      </Words>
       {props.children}
     </section>
   );
@@ -82,7 +87,11 @@ export function MessageStatus(props: MessageStatusProps): ReactNode {
 }
 
 export function MessageText(props: MessageTextProps): ReactNode {
-  return <p className={lookClasses[props.look]}>{props.children}</p>;
+  return (
+    <Words className={lookClasses[props.look]} tag={WordsTag.PARAGRAPH}>
+      {props.children}
+    </Words>
+  );
 }
 
 type AttachedFileProps = {

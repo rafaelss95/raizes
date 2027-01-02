@@ -4,6 +4,7 @@ import type { PathFigureMotion, PathLineMotion } from '#source/client/design-sys
 import '#source/client/design-system/path-drawing.css';
 import { figureMotion, lineMotion } from '#source/client/design-system/path-motion';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
 
 const PIXELS_IN_REM = 16;
@@ -94,8 +95,14 @@ function PathPerson({ figure }: PathPersonProps): ReactNode {
       type="button"
     >
       {picture}
-      <b className="figure-name">{name}</b>
-      {note == null ? null : <small className="path-drawing-note">{note}</small>}
+      <Words className="figure-name" tag={WordsTag.NAME}>
+        {name}
+      </Words>
+      {note == null ? null : (
+        <Words className="path-drawing-note" tag={WordsTag.NOTE}>
+          {note}
+        </Words>
+      )}
     </MovingButton>
   );
 }

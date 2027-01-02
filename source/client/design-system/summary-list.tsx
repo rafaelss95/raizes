@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
 import '#source/client/design-system/summary-list.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export const SummaryList = { Row, Rows, Section };
 
 function Row({ notes, onPress, title }: SummaryRowProps): ReactNode {
   const texts = (
     <>
-      <b className="summary-row-title">{title}</b>
+      <Words className="summary-row-title" tag={WordsTag.NAME}>
+        {title}
+      </Words>
       {notes.map((note) => (
         <small className="summary-row-note" key={note}>
           {note}
@@ -32,7 +35,7 @@ function Rows(props: SummaryRowsProps): ReactNode {
 function Section({ children, count, title }: SummarySectionProps): ReactNode {
   return (
     <section className="summary-section">
-      <h3 className="summary-title">
+      <Words className="summary-title" tag={WordsTag.HEADING_3}>
         {title}
         {count === 0 ? null : (
           <>
@@ -40,7 +43,7 @@ function Section({ children, count, title }: SummarySectionProps): ReactNode {
             <span className="summary-count">{count}</span>
           </>
         )}
-      </h3>
+      </Words>
       {children}
     </section>
   );

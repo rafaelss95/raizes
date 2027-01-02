@@ -1,6 +1,7 @@
 import type { ReactNode, RefCallback } from 'react';
 import { FormSize } from '#source/client/design-system/form-size';
 import '#source/client/design-system/form.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum StatusTone {
   ERROR = 'error',
@@ -62,9 +63,9 @@ export function HiddenField(props: HiddenFieldProps): ReactNode {
 
 export function Hint(props: HintProps): ReactNode {
   return (
-    <p className="hint" id={props.id}>
+    <Words className="hint" id={props.id} tag={WordsTag.PARAGRAPH}>
       {props.children}
-    </p>
+    </Words>
   );
 }
 
