@@ -1,7 +1,14 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { WholePage, WholePageLook } from '#tests/client/app/fakes/whole-page';
 import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
-import { pageAction } from '#source/client/app/page-actions';
+import {
+  closedWindow,
+  openedWindow,
+  openWindows,
+  registerWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
+import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { setFamily } from '#source/client/family/family-store';
@@ -203,22 +210,27 @@ test('keeps the focus inside the windowElement until it closes', () => {
 });
 
 test('takes the place of the people and goes back to the same list', () => {
-  const { history } = openWholePage({ search: '?view=canopy&people=lago' });
-  controlOf('kinship-opener').click();
-  expect(controlOf('people-modal').hidden).toBe(true);
+  const returnToPeople = vi.fn<() => void>();
+  openWholePage();
+  registerWindow(WindowName.PEOPLE, {
+    close: () => closedWindow(WindowName.PEOPLE),
+    open: returnToPeople,
+  });
+  registerPageActions({ returnToPeople });
+  openedWindow(WindowName.PEOPLE, 'lago');
+  pageAction('openKinship')(null);
+  expect(openWindows().has(WindowName.PEOPLE)).toBe(false);
   expect(controlOf('kinship-modal').hidden).toBe(false);
   expect(controlOf('kinship-modal').classList.contains('in-place')).toBe(true);
   vi.runOnlyPendingTimers();
   controlOf('kinship-back').click();
-  vi.runOnlyPendingTimers();
-  expect(controlOf('kinship-modal').hidden).toBe(true);
-  expect(controlOf('people-modal').hidden).toBe(false);
-  expect(history.address.search).toBe('?view=canopy&people=lago');
+  expect(returnToPeople).toHaveBeenCalledOnce();
 });
 
 test('goes back to everyone when it was opened elsewhere', () => {
+  const openPeople = vi.fn<(value?: string) => void>();
   openKinship({ search: '?person=aunt' });
+  registerPageActions({ openPeople });
   controlOf('kinship-back').click();
-  expect(controlOf('kinship-modal').hidden).toBe(true);
-  expect(controlOf('people-modal').hidden).toBe(false);
+  expect(openPeople).toHaveBeenCalledOnce();
 });

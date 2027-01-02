@@ -18,7 +18,6 @@ const lockingWindowIds = [
   'kinship-modal',
   'maintenance-modal',
   'origins-modal',
-  'people-modal',
   'photo-modal',
   'progress-modal',
   'proposal-modal',
