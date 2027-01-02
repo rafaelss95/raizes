@@ -6,6 +6,7 @@ import { writeBookTree } from '#source/client/scenes/book/book-tree';
 import { createdWriter } from '#source/client/scenes/book/book-writer';
 import { branchTitle, continuedText } from '#source/client/texts/book-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
+import { quietSampling } from '#tests/client/scenes/fakes/book-choice';
 import { pageTexts } from '#tests/client/scenes/fakes/pdf-pages';
 import { sceneFamily } from '#tests/support/scene-family';
 
@@ -35,7 +36,7 @@ async function writtenTree(people: ReadonlyArray<Person>): Promise<WrittenTree> 
   const writer = await createdWriter();
   const summits = writeBookTree(writer, { rootId: 'elder-0', step: 122, top: 112 });
   writer.startPage();
-  writeBranches(writer, summits);
+  await writeBranches({ rest: quietSampling.rest, writer }, summits);
   const missing = people.filter(({ id }) => writer.pagesOf(id).length === 0);
   const pages = await pageTexts(await writer.finish('Sample'));
   return { missing: missing.map(({ id }) => id), pages };
