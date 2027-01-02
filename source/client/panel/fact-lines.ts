@@ -7,19 +7,15 @@ import { LifeFact } from '#source/client/family/family-types';
 import { oldestMention } from '#source/client/family/known-year';
 import { byGender } from '#source/client/family/relatives';
 import { twinWord } from '#source/client/family/twins';
-import { detailLineHtml } from '#source/client/panel/detail-line';
-import { valueHtml } from '#source/client/panel/fact-markup';
 import {
   birthLabel,
   factOf,
   factSource,
   factWithOrigin,
-  isEmptyValue,
   OriginLayout,
   plainValue,
   valueOfPlace,
 } from '#source/client/panel/facts';
-import { godparentLines } from '#source/client/panel/godparent-lines';
 import { factPlace } from '#source/client/panel/place-lines';
 import { sourceLink } from '#source/client/panel/source-links';
 import { placedText } from '#source/client/panel/text-without-places';
@@ -34,14 +30,6 @@ const toldFacts: ReadonlySet<LifeFact> = new Set([
   LifeFact.LATER_MARRIAGE,
   LifeFact.MARRIAGE,
 ]);
-
-export function factLines(person: Person, hasMarriages = true): ReadonlyArray<string> {
-  return [
-    linesOf(firstFacts(person)),
-    godparentLines(person),
-    linesOf(laterFacts(person, hasMarriages)),
-  ].flat();
-}
 
 export function factsOf(person: Person, hasMarriages = true): ReadonlyArray<LifeFactText> {
   return [firstFacts(person), laterFacts(person, hasMarriages)].flat();
@@ -149,12 +137,6 @@ export function laterFacts(person: Person, hasMarriages: boolean): ReadonlyArray
     deathFacts(person),
     toldFactsOf(person, LifeFact.BURIAL, panelCopy.burial),
   ].flat();
-}
-
-function linesOf(facts: ReadonlyArray<LifeFactText>): ReadonlyArray<string> {
-  return facts.flatMap(({ label, value }) =>
-    isEmptyValue(value) ? [] : [detailLineHtml(label, valueHtml(value))],
-  );
 }
 
 function placeAlone(label: string, place: FactPlace): Fact {

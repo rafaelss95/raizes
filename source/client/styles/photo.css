@@ -3,59 +3,12 @@
   position: relative;
 }
 
-.camera-button {
-  background-color: transparent;
-  border: 0;
-  cursor: pointer;
-  padding: 0;
-}
-
-.camera-button:active {
-  transform: scale(0.96);
-}
-
-.panel-photo {
-  --monogram-font-size: var(--font-size-17);
-  --monogram-size: 3.25rem;
-  background-color: transparent;
-  border: 0;
-  color: var(--text);
-  display: inline-flex;
-  flex: none;
-  padding: 0;
-  position: relative;
-}
-
-.panel-title {
-  flex: 1;
-  min-width: 0;
-}
-
 .person-photo {
   background-position: center;
   background-size: cover;
   border-radius: 50%;
   inset: 0;
   position: absolute;
-}
-
-.photo-camera {
-  --photo-mark-offset: 0.5rem;
-  border-radius: 50%;
-  bottom: -0.75rem;
-  cursor: pointer;
-  height: 2.5rem;
-  position: absolute;
-  right: -0.75rem;
-  width: 2.5rem;
-}
-
-.photo-camera:active {
-  transform: scale(0.94);
-}
-
-.photo-camera:focus-within {
-  outline: 0.125rem solid var(--accent);
 }
 
 .photo-choice {
@@ -91,21 +44,6 @@
 .photo-invitation-hint,
 .photo-invitation-title {
   display: block;
-}
-
-.photo-mark {
-  align-items: center;
-  background-color: var(--accent);
-  border: 0.125rem solid var(--surface);
-  border-radius: 50%;
-  bottom: var(--photo-mark-offset, -0.25rem);
-  color: var(--accent-foreground);
-  display: flex;
-  height: 1.5rem;
-  justify-content: center;
-  position: absolute;
-  right: var(--photo-mark-offset, -0.25rem);
-  width: 1.5rem;
 }
 
 .window-body .photo-invitation {

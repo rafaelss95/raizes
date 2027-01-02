@@ -19,7 +19,3 @@ export function canEditPerson(id: string | null): boolean {
   }
   return currentPermissions().canEdit && id != null && isOfBranches(id, actingScope());
 }
-
-export function showEditRight(id: string | null): void {
-  document.documentElement.toggleAttribute('data-can-edit', canEditPerson(id));
-}

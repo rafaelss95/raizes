@@ -146,8 +146,3 @@
   padding: 0;
   text-align: start;
 }
-
-:root[data-can-edit] [data-element='suggest-from-panel'],
-:not([data-can-edit]):root [data-editor-only] {
-  display: none;
-}

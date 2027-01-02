@@ -7,6 +7,7 @@ export function FileField(props: FileFieldProps): ReactNode {
       aria-label={props.label}
       className="photo-file"
       data-part="file"
+      id={props.id}
       onChange={({ target }) => {
         const [file] = target.files ?? [];
         if (file != null) {
@@ -33,6 +34,8 @@ type ChosenFile = { accept: string; onChoose: (file: File) => void };
 
 type FieldLabel = { label?: string | undefined };
 
+type FieldPlace = { id?: string | undefined };
+
 type FileButtonProps = ButtonText & ChosenFile;
 
-type FileFieldProps = ChosenFile & FieldLabel;
+type FileFieldProps = ChosenFile & FieldLabel & FieldPlace;

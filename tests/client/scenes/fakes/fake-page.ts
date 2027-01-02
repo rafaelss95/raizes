@@ -1,8 +1,6 @@
 import { vi } from 'vitest';
-import type { PageActions } from '#source/client/app/page-actions';
 import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import type { FakeListener } from '#tests/client/scenes/fakes/fake-element';
-import { registerPageActions } from '#source/client/app/page-actions';
 import { MissingElementError } from '#source/errors/missing-element-error';
 import { elementsLike } from '#tests/client/scenes/fakes/element-look';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
@@ -67,7 +65,6 @@ export function pressKey(key: string): void {
 }
 
 export function showFakePage({ isMotionReduced = false, width = 1000 }: FakePageLook = {}): void {
-  registerPageActions({ markGlossary: vi.fn<PageActions['markGlossary']>() });
   fillPage(width);
   const globals = {
     CSS: { escape: (text: string): string => text },

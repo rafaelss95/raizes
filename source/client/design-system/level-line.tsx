@@ -7,14 +7,25 @@ export enum LineDash {
 }
 
 export function LevelLine(props: LevelLineProps): ReactNode {
-  return <span aria-hidden="true" className="level-line" data-level={props.dash} />;
+  return (
+    <span
+      aria-hidden="true"
+      className="level-line"
+      data-level={props.dash}
+      data-part="level-line"
+    />
+  );
+}
+
+export function LevelName(props: LevelNameProps): ReactNode {
+  return <b className="link-level-name">{props.children}</b>;
 }
 
 export function ToldLevel(props: ToldLevelProps): ReactNode {
   return (
     <div className="level-told">
       <LevelLine dash={props.dash} />
-      <b className="link-level-name">{props.name}</b>
+      <LevelName>{props.name}</LevelName>
       {props.children}
     </div>
   );
@@ -22,4 +33,6 @@ export function ToldLevel(props: ToldLevelProps): ReactNode {
 
 type LevelLineProps = { dash: LineDash };
 
-type ToldLevelProps = { children: ReactNode; dash: LineDash; name: string };
+type LevelNameProps = { children: ReactNode };
+
+type ToldLevelProps = { children: ReactNode; dash: LineDash; name: ReactNode };

@@ -29,8 +29,10 @@ function badgesOf({ badge, familyDocument }: DocumentCardProps): ReadonlyArray<M
   return badge == null ? clues : [...clues, { label: badge, tone: BadgeTone.PLAIN }];
 }
 
-function openDocument({ familyDocument, searchText }: DocumentCardProps): void {
-  if (searchText == null) {
+function openDocument({ familyDocument, personId, searchText }: DocumentCardProps): void {
+  if (personId != null) {
+    pageAction('openDocument')(familyDocument.id, { personId });
+  } else if (searchText == null) {
     pageAction('openDocument')(familyDocument.id);
   } else {
     pageAction('openDocument')(familyDocument.id, { searchText });
@@ -43,6 +45,7 @@ type DocumentCardProps = {
   frame?: MediaFrame | undefined;
   height?: number | undefined;
   note?: string | undefined;
+  personId?: string | undefined;
   searchText?: string | undefined;
   title?: string | undefined;
 };

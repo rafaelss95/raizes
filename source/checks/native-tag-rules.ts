@@ -18,6 +18,7 @@ const nativeTagGroups = [
       'result-bar.tsx',
       'scene-button.tsx',
       'select-parts.tsx',
+      'side-sheet.tsx',
       'tabs.tsx',
       'term-list.tsx',
       'window-head.tsx',

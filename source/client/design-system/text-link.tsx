@@ -18,4 +18,4 @@ export function TextLink(props: TextLinkProps): ReactNode {
 
 type OutsideLinkProps = { address: string; children: string };
 
-type TextLinkProps = { children: string; onPress: () => void };
+type TextLinkProps = { children: ReactNode; onPress: () => void };

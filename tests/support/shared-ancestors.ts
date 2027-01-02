@@ -91,20 +91,19 @@ export function familyWithMarriedUncle(): Family {
 function familyFrom(parents: PeopleById, spouses: PeopleById = new Map()): Family {
   const everyone = new Set([[...parents.keys()], [...parents.values()].flat()].flat());
   const people = [...everyone].map((id): Person => {
-    const [father = '', mother = ''] = parents.get(id) ?? [];
-    return {
+    const [father, mother] = parents.get(id) ?? [];
+    const person: Person = {
       children: [...parents].flatMap(([child, ofChild]) => (ofChild.includes(id) ? [child] : [])),
-      father,
       generation: 1,
       id,
       links: [],
-      mother,
       name: 'Ana Lago',
       notes: [],
       proof: id === 'elder' ? Proof.INDEXED : Proof.FAMILY,
       relationships: (spouses.get(id) ?? []).map((spouse) => spouseOf(spouse)),
       shortBirth: '',
     };
+    return Object.assign(person, father != null && { father }, mother != null && { mother });
   });
   return { ...sampleFamily, branches: [], people };
 }

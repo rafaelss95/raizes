@@ -1,0 +1,12 @@
+.godparent-group {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+
+.godparents {
+  display: grid;
+  gap: var(--space-6);
+  list-style: none;
+  padding: 0;
+}

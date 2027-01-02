@@ -59,7 +59,7 @@ function canCloseWithEscape(): boolean {
 
 function setDrawerOpen(isOpen: boolean): void {
   if (isOpen && isPhone() && !isHidden(elementOf('person-panel', HTMLElement))) {
-    elementOf('close-panel', HTMLElement).click();
+    pageAction('leavePanel')();
   }
   const didChange = isOpen !== isDrawerOpen();
   elementOf('filters-drawer', HTMLElement).classList.toggle('open', isOpen);

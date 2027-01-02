@@ -8,9 +8,9 @@ import { areFormerSpouses, childIds, parentIds, partnerIds } from '#source/clien
 import { viewportElement, worldElement } from '#source/client/page/areas';
 import { tourTexts } from '#source/client/texts/tour-texts';
 
-const EDIT_BUTTON = '[data-element="person-panel"] [data-element="edit-from-panel"]';
+const EDIT_BUTTON = '[data-element="person-panel"] [data-part="edit-from-panel"]';
 const SEARCH_BUTTONS = '[data-element="search-trigger"], [data-element="search-button"]';
-const SUGGEST_BUTTON = '[data-element="person-panel"] [data-element="suggest-from-panel"]';
+const SUGGEST_BUTTON = '[data-element="person-panel"] [data-part="suggest-from-panel"]';
 
 export function tourSteps(): ReadonlyArray<StepMaker> {
   const { rootId } = viewState;

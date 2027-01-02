@@ -51,7 +51,7 @@ test('opens beside the tree and closes with its button or Escape', () => {
 });
 
 test('covers the tree from below on a phone', () => {
-  startSampleControls({ isPhone: true });
+  const { leavePanel } = startSampleControls({ isPhone: true });
   const drawer = controlOf('filters-drawer');
   drawer.offsetHeight = 250;
   controlOf('viewport').bounds = {
@@ -70,11 +70,8 @@ test('covers the tree from below on a phone', () => {
     width: 390,
   });
   controlOf('person-panel').hidden = false;
-  controlOf('close-panel').addEventListener('click', () => {
-    controlOf('person-panel').hidden = true;
-  });
   controlOf('filters-button').click();
-  expect(controlOf('person-panel').hidden).toBe(true);
+  expect(leavePanel).toHaveBeenCalledOnce();
   expect(treeArea()).toMatchObject({ height: 250, isCovered: true });
   expect(pageRoot().style['--filters-height']).toBe('250px');
 });

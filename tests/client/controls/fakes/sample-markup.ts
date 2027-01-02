@@ -71,7 +71,7 @@ export const SAMPLE_MARKUP = `
   <button data-element="filters-reset"></button>
   <button data-element="filters-close"></button>
 </aside>
-<aside data-element="person-panel" class="panel" hidden><button data-element="close-panel"></button></aside>
+<aside data-element="person-panel" class="panel" hidden></aside>
 <div data-element="hint"></div>
 <div data-element="notice"><span data-element="notice-text"></span><button data-element="notice-undo" hidden></button></div>
 <div data-element="toast" hidden></div>

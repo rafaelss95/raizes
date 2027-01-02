@@ -23,7 +23,12 @@ import { isGuest } from '#source/client/family/family-store';
 import { startFallingLeaves } from '#source/client/motion/falling-leaves';
 import { viewportElement } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
-import { renderPanel, selectPerson, startPersonPanel } from '#source/client/panel/person-panel';
+import {
+  leavePanel,
+  renderPanel,
+  selectPerson,
+  startPersonPanel,
+} from '#source/client/panel/person-panel';
 import { withLoadedDocuments } from '#source/client/scenes/documents/documents-client';
 import { startThumbnails } from '#source/client/scenes/documents/picture-state';
 import { startFireflies } from '#source/client/scenes/timeline/fireflies';
@@ -120,6 +125,7 @@ function registerActions(): void {
     hasMapMoved,
     highlightFanFamilies,
     isFanFamilyChosen,
+    leavePanel,
     moveView,
     openPerson,
     redrawWithMotion,

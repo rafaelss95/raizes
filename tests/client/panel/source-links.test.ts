@@ -1,7 +1,12 @@
 import { beforeEach, expect, test } from 'vitest';
 import { setFamily } from '#source/client/family/family-store';
-import { addressesInSources, factSourceHtml, sourceHtml } from '#source/client/panel/source-links';
-import { documentTexts } from '#source/client/texts/documents-texts';
+import {
+  addressesInSources,
+  factSourceHtml,
+  factSourceLink,
+  sourceLink,
+  SourceKind,
+} from '#source/client/panel/source-links';
 import { sampleRecord } from '#tests/support/sample-document';
 import { sampleFamily } from '#tests/support/sample-family';
 
@@ -16,20 +21,27 @@ beforeEach(() =>
 );
 
 test('opens the document of a source', () => {
-  expect(sourceHtml('Baptism of Ana, 1901')).toBe(
-    '<button class="source-link" type="button" data-document="baptism">Baptism of Ana, 1901</button>',
-  );
-  expect(sourceHtml('Baptism of Ana')).toContain('data-document="baptism"');
-  expect(sourceHtml('List of 1901')).toContain(documentTexts.clue);
+  const title = 'Baptism of Ana, 1901';
+  expect(sourceLink(title)).toMatchObject({
+    document: { id: 'baptism' },
+    hasClueBadge: true,
+    text: title,
+  });
+  expect(sourceLink('Baptism of Ana')).toMatchObject({ document: { id: 'baptism' } });
+  expect(sourceLink('List of 1901')).toMatchObject({
+    document: { id: 'clue' },
+    hasClueBadge: true,
+  });
 });
 
 test('opens the page of a source outside the site', () =>
-  expect(sourceHtml('Book, page 2')).toContain(`href="${BOOK}" target="_blank"`));
+  expect(sourceLink('Book, page 2')).toMatchObject({ address: BOOK, kind: SourceKind.PAGE }));
 
-test('keeps the text of a source with neither, and links who told it', () => {
-  expect(sourceHtml('Notebook')).toBe('Notebook');
-  expect(sourceHtml('Eva do Bosque')).toContain('data-go-to="aunt"');
-});
+test('keeps the text of a source with neither', () =>
+  expect(sourceLink('Notebook')).toStrictEqual({ kind: SourceKind.TEXT, text: 'Notebook' }));
+
+test('leaves the clue badge out of the source of a fact', () =>
+  expect(factSourceLink('clue')).toMatchObject({ hasClueBadge: false }));
 
 test('writes the source of a fact with its own words', () => {
   expect(factSourceHtml('baptism', 'Read')).toContain('data-document="baptism">Read</button>');

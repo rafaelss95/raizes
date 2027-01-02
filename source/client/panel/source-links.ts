@@ -3,8 +3,6 @@ import { isLockedDocument } from '#source/client/family/document-access';
 import { documentLabel } from '#source/client/family/document-label';
 import { family } from '#source/client/family/family-store';
 import { escapedHtml } from '#source/client/page/dom';
-import { textWithTellersHtml } from '#source/client/panel/people-in-text';
-import { clueBadgeHtml } from '#source/client/scenes/documents/document-cards';
 import { lockIconHtml } from '#source/client/scenes/documents/lock-look';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import { sourceLinkText } from '#source/client/texts/documents-texts';
@@ -40,10 +38,6 @@ export function factSourceHtml(source: string, text: string | null = null): stri
   return link == null ? '' : sourceLinkHtml(link);
 }
 
-export function sourceHtml(source: string): string {
-  return sourceLinkHtml(sourceLink(source));
-}
-
 export function sourceLink(source: string): SourceLink {
   const { sourcePages = [] } = family();
   const document = shownDocuments().find(
@@ -57,14 +51,14 @@ export function sourceLink(source: string): SourceLink {
   return page == null ? { kind: SourceKind.TEXT, text: source } : pageLink(page.address, source);
 }
 
-export function sourceLinkHtml(link: SourceLink): string {
+function sourceLinkHtml(link: SourceLink): string {
   switch (link.kind) {
     case SourceKind.DOCUMENT:
       return documentLinkHtml(link);
     case SourceKind.PAGE:
       return `<a class="source-link" href="${escapedHtml(link.address)}" target="_blank" rel="noopener">${escapedHtml(link.text)}</a>`;
     case SourceKind.TEXT:
-      return textWithTellersHtml(link.text);
+      return escapedHtml(link.text);
   }
 }
 
@@ -72,10 +66,9 @@ function documentLink(document: FamilyDocument, text: string): DocumentLink {
   return { document, hasClueBadge: false, kind: SourceKind.DOCUMENT, text };
 }
 
-function documentLinkHtml({ document, hasClueBadge, text }: DocumentLink): string {
+function documentLinkHtml({ document, text }: DocumentLink): string {
   const lock = isLockedDocument(document) ? `${lockIconHtml('lock-drawing')} ` : '';
-  const badge = hasClueBadge ? clueBadgeHtml(document) : '';
-  return `<button class="source-link" type="button" data-document="${escapedHtml(document.id)}">${lock}${escapedHtml(text)}</button>${badge}`;
+  return `<button class="source-link" type="button" data-document="${escapedHtml(document.id)}">${lock}${escapedHtml(text)}</button>`;
 }
 
 function pageLink(address: string, text: string): PageLink {

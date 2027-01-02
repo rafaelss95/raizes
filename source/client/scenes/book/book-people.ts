@@ -25,7 +25,7 @@ import {
 } from '#source/client/family/relatives';
 import { detailsOutsideMarriages } from '#source/client/family/told-marriages';
 import { firstFacts, isToldInFact, laterFacts } from '#source/client/panel/fact-lines';
-import { weddingFact } from '#source/client/panel/marriage-lines';
+import { weddingFact } from '#source/client/panel/marriage-facts';
 import { bookColors } from '#source/client/scenes/book/book-types';
 import {
   ageText,

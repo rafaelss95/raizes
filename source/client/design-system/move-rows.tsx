@@ -14,7 +14,7 @@ const arrows = { [MoveDirection.DOWN]: DownIcon, [MoveDirection.UP]: UpIcon } sa
   IconComponent
 >;
 
-function MoveArrow({ direction }: MoveArrowProps): ReactNode {
+export function MoveArrow({ direction }: MoveArrowProps): ReactNode {
   const Arrow = arrows[direction];
   return (
     <span aria-hidden="true" className="move-arrow" data-move={direction}>

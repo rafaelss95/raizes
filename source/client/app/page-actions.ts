@@ -23,19 +23,22 @@ export type NoticeUndo = () => void;
 
 export type PageActions = {
   cancelDrag: () => void;
+  centerAboveSheet: (id: string) => void;
   changePhoto: (personId: string, file: File) => void;
   clearFanFamily: () => void;
+  clearSheet: () => void;
   closeContextMenu: () => void;
   closeSelects: () => void;
+  drawSheet: (personId: string) => void;
   drawTraitFields: () => void;
   enterView: () => void;
-  explainLevels: (button: HTMLElement) => void;
   focusRoot: () => void;
+  focusSheet: () => void;
   frameView: () => void;
   hasMapMoved: () => boolean;
   highlightFanFamilies: () => void;
   isFanFamilyChosen: () => boolean;
-  markGlossary: (elements: ReadonlyArray<HTMLElement>) => void;
+  leavePanel: () => void;
   moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
   offerRecollection: () => void;
   openAccess: (shown?: string) => void;
@@ -91,12 +94,10 @@ export type PageActions = {
   seeNews: (name: string) => void;
   selectPerson: (id: string) => void;
   setRootPerson: (id: string) => void;
-  showDoubts: (personId: string) => void;
   showFileExport: () => void;
   showFoundDocuments: (searchText: string) => void;
   showHint: () => void;
   showInTree3D: (id: string) => void;
-  showLevelMoves: (personId: string) => void;
   showNews: () => void;
   showNotice: (text: string, undo?: NoticeUndo, undoLabel?: string) => void;
   showOpening: (onClose: () => void) => void;

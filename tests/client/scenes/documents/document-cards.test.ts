@@ -10,13 +10,8 @@ import {
   documentCardHtml,
   documentsOf,
   linksWithoutDocument,
-  personDocumentHtml,
 } from '#source/client/scenes/documents/document-cards';
-import {
-  documentTexts,
-  originalBookText,
-  reservedDocumentText,
-} from '#source/client/texts/documents-texts';
+import { documentTexts, reservedDocumentText } from '#source/client/texts/documents-texts';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { roleAs } from '#tests/support/access-role';
 import { sampleDocument, sceneFamily } from '#tests/support/scene-family';
@@ -47,9 +42,7 @@ test('puts a lock over the picture of a reserved document that the reader may op
 });
 
 test('shows the documents of a person', () => {
-  expect(documentsOf('grandfather').map((own) => personDocumentHtml(own))).toStrictEqual([
-    expect.stringContaining(originalBookText('1900')),
-  ]);
+  expect(documentsOf('grandfather')).toStrictEqual([sampleDocument]);
   expect(documentsOf('child')).toStrictEqual([]);
 });
 
@@ -71,13 +64,4 @@ test('shows a locked card that says only the kind and the year', () => {
   expect(card).not.toContain(sampleDocument.title);
   expect(card).not.toContain('<img');
   expect(documentCardHtml(reserved)).toContain(documentTexts.reserved);
-});
-
-test('shows the owner the locked card that another person sees', () => {
-  setFamily({ ...sceneFamily, documents: [reserved] });
-  setViewer('child');
-  setAccessRole(roleAs(AccessProfile.OWNER, true));
-  viewState.rootId = 'aunt';
-  const cards = documentsOf('grandfather').map((own) => personDocumentHtml(own));
-  expect(cards.join('')).toContain('locked-thumbnail');
 });
