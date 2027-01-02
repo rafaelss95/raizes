@@ -8,6 +8,7 @@ import { startAppearance } from '#source/client/controls/appearance-window';
 import { ThemeChoice } from '#source/client/controls/theme';
 import { TextSize } from '#source/client/page/text-size';
 import { pageCopy } from '#source/client/texts/page-texts';
+import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 
@@ -40,6 +41,11 @@ test('starts with the theme of the device and the normal size, and stores nothin
   expect(chosen(pageCopy.textSize)).toStrictEqual([pageCopy.textSizeNormal]);
   expect(storedText(StorageKey.THEME)).toBeNull();
   expect(storedText(StorageKey.TEXT_SIZE)).toBeNull();
+});
+
+test('leaves the page its scroll, so that nothing moves to the side', () => {
+  expect(screen.getByRole('dialog', { name: pageCopy.appearance })).toBeVisible();
+  expect(isScrollLocked()).toBe(false);
 });
 
 test('changes the theme and remembers it', async () => {
