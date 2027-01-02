@@ -12,8 +12,8 @@ import { ResultBar } from '#source/client/design-system/result-bar';
 import { SearchField } from '#source/client/design-system/search-field';
 import { WindowHeight, WindowTop } from '#source/client/design-system/window';
 import { WindowOpener } from '#source/client/design-system/window-opener';
+import { FamilyMonogram } from '#source/client/features/common/family-monogram';
 import { FilterFields } from '#source/client/features/common/filter-fields';
-import { Monogram } from '#source/client/features/common/monogram';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { peopleRows } from '#source/client/features/people/people-rows';
 import { peopleMatching } from '#source/client/people/people-filter';
@@ -74,7 +74,7 @@ function PhotoInvitation({ onLeave }: PhotoInvitationProps): ReactNode {
   return id == null || !isOwnPhoto(id) || hasPhoto(id) ? null : (
     <FileInvitation
       accept="image/*"
-      face={<Monogram personId={id} />}
+      face={<FamilyMonogram personId={id} />}
       hint={photoTexts.inviteHint}
       onChoose={(file) => {
         onLeave();

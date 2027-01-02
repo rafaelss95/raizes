@@ -1,18 +1,11 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { Dialog } from '@base-ui/react/dialog';
 import { useLayoutEffect, useRef } from 'react';
 import { WindowBodyContext } from '#source/client/design-system/window-frame';
 
 export function WindowBody(props: WindowBodyProps): ReactNode {
-  const { value } = props;
   const body = useRef<HTMLDivElement>(null);
-  const shownValue = useRef(value);
-  useLayoutEffect(() => {
-    if (shownValue.current !== value && body.current != null) {
-      body.current.scrollTop = 0;
-    }
-    shownValue.current = value;
-  }, [value]);
+  useStartOfList(body, props.value);
   return (
     <WindowBodyContext value={body}>
       <div className="window-body" data-part="window-body" ref={body}>
@@ -32,6 +25,16 @@ export function WindowPlace(props: WindowPlaceProps): ReactNode {
       </Dialog.Portal>
     </>
   );
+}
+
+export function useStartOfList(list: RefObject<HTMLElement | null>, value: string): void {
+  const shownValue = useRef(value);
+  useLayoutEffect(() => {
+    if (shownValue.current !== value) {
+      list.current?.scrollTo(0, 0);
+    }
+    shownValue.current = value;
+  }, [list, value]);
 }
 
 type WindowBodyProps = { children: ReactNode; value: string };
