@@ -3,7 +3,7 @@
   "builtSizeLimits": [
     { "kilobytes": 125, "name": "The script of the first screen", "page": "index.html" },
     { "files": ["assets/main-*.css"], "kilobytes": 40, "name": "The style of the page" },
-    { "files": ["assets/book-pages-*.js"], "kilobytes": 200, "name": "The script of the book" }
+    { "files": ["assets/book-pages-*.js"], "kilobytes": 270, "name": "The script of the book" }
   ],
   "centeredIcons": { "classes": ["admin-lock"], "marks": ["LockHtml()", "data-admin-mark"] },
   "copyFile": "source/copy.ts",
