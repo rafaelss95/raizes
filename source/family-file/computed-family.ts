@@ -129,7 +129,7 @@ function computedPeople(
   const ancestors = ancestorIds(people, startPersonId);
   const children = childrenByParent(people);
   const generations = generationsFrom(people, startPersonId);
-  return people.map((person) => {
+  return people.map(({ matchClues: _clues, parentSources: _sources, ...person }) => {
     const shortDeath = deathCard(person);
     return {
       ...person,

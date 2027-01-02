@@ -1,5 +1,5 @@
 import type { DocumentAccess } from '#source/client/family/document-access';
-import type { DocumentRecord, Filiation } from '#source/client/family/document-record';
+import type { DocumentRecord, Filiation, SourcePage } from '#source/client/family/document-record';
 import type { Portrait } from '#source/client/family/portrait';
 
 export enum DiscoveryTopic {
@@ -16,6 +16,7 @@ export enum DiscoveryTopic {
 export enum Evidence {
   BOOK = 'book',
   COPY = 'copy',
+  DOCUMENT = 'document',
   MATCH = 'match',
   PAPERS = 'papers',
 }
@@ -378,8 +379,6 @@ export type Search = {
   title?: string;
   years?: string;
 };
-
-export type SourcePage = { address: string; text: string };
 
 type StrongerParent = { evidence: Evidence; id: string };
 

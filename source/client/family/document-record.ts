@@ -106,4 +106,6 @@ export type PassageLines = { firstLine: number; lastLine: number; passage: numbe
 
 type PersonMatch = { isProbable?: boolean; personId: string; reason?: string };
 
+export type SourcePage = { address: string; text: string };
+
 export type WrittenPlace = { name: string; placeId?: string };
