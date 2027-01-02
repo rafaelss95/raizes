@@ -24,7 +24,7 @@
 .suggestion-form-window,
 .list-window,
 .suggestion-modal {
-  z-index: var(--layer-suggestion-modal);
+  z-index: calc(var(--layer-suggestion-modal) + var(--window-order, 0));
 }
 
 .legend-popup,

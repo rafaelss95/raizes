@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument } from '@cantoo/pdf-lib';
 import { expect, test } from 'vitest';
 import { documentPdf } from '#source/drive-copy/document-pdf';
 import { tinyJpeg } from '#tests/support/tiny-jpeg';
