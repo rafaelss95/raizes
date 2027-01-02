@@ -27,11 +27,7 @@ import { settled, settledAtOnce } from '#tests/client/windows/screen-page';
 
 vi.mock(import('motion/react'), async (importOriginal) => {
   const { useDrawnFrame } = await import('#tests/client/support/drawn-frames');
-  return {
-    ...(await importOriginal()),
-    useAnimationFrame: useDrawnFrame,
-    useReducedMotion: (): boolean => true,
-  };
+  return { ...(await importOriginal()), useAnimationFrame: useDrawnFrame };
 });
 
 function exportPartAfter(arrival: Promise<null>): LazyPart {

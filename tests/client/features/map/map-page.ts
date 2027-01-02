@@ -15,6 +15,7 @@ import { elementOf } from '#source/client/page/dom';
 import { startMap } from '#source/client/scenes/map/map-view';
 import { recordingContext } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeResizeObserver } from '#tests/client/scenes/fakes/fake-resize-observer';
+import { MotionPreference, preferMotion } from '#tests/client/support/motion-preference';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 import { mapFamily } from '#tests/support/map-family';
 
@@ -37,6 +38,7 @@ export async function click(element: Element): Promise<void> {
 export async function openMap(look: MapLook = {}): Promise<void> {
   vi.clearAllMocks();
   showScreenPage({ isSmallScreen: look.isSmallScreen ?? false });
+  preferMotion(MotionPreference.REDUCED);
   vi.stubGlobal('ResizeObserver', FakeResizeObserver);
   Object.assign(HTMLCanvasElement.prototype, { getContext: () => recordingContext([]) });
   resizeScreen(screenSize.width);
