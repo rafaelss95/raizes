@@ -3,6 +3,12 @@ import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
 import { viewInAddress } from '#source/client/app/page-address';
 import { doubts, levelMoves, levelNote } from '#source/client/app/panel-parts';
+import {
+  fileExport,
+  searchDocuments,
+  todayDates,
+  traitFields,
+} from '#source/client/app/tool-parts';
 import { map, tree3D, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
@@ -30,30 +36,6 @@ const notifications: LazyPart = {
     return startNotifications;
   },
   windowName: WindowName.NOTIFICATIONS,
-};
-const searchDocuments: LazyPart = {
-  actions: ['showFoundDocuments'],
-  load: async (): Promise<StartPart> => {
-    const { startSearchDocuments } = await import('#source/client/search/search-documents');
-    return startSearchDocuments;
-  },
-  windowName: null,
-};
-const todayDates: LazyPart = {
-  actions: [],
-  load: async (): Promise<StartPart> => {
-    const { startTodayDates } = await import('#source/client/notifications/today-dates');
-    return startTodayDates;
-  },
-  windowName: null,
-};
-const traitFields: LazyPart = {
-  actions: ['drawTraitFields', 'syncTraitFields'],
-  load: async (): Promise<StartPart> => {
-    const { startTraitFields } = await import('#source/client/controls/trait-fields');
-    return startTraitFields;
-  },
-  windowName: null,
 };
 const windowParts = [
   {
@@ -86,6 +68,7 @@ const windowParts = [
       const { startKinship } = await import('#source/client/kinship-window/kinship-window');
       return startKinship;
     },
+    needsTexts: true,
     windowName: WindowName.KINSHIP,
   },
   {
@@ -94,6 +77,7 @@ const windowParts = [
       const { startDocuments } = await import('#source/client/scenes/documents/document-window');
       return startDocuments;
     },
+    needsTexts: true,
     windowName: WindowName.DOCUMENT,
   },
   {
@@ -102,6 +86,7 @@ const windowParts = [
       const { startCompare } = await import('#source/client/scenes/compare/compare-window');
       return startCompare;
     },
+    needsTexts: true,
     windowName: WindowName.COMPARE,
   },
   {
@@ -110,6 +95,7 @@ const windowParts = [
       const { startDossier } = await import('#source/client/scenes/dossier/dossier-window');
       return startDossier;
     },
+    needsTexts: true,
     windowName: WindowName.DOSSIER,
   },
   {
@@ -126,6 +112,7 @@ const windowParts = [
       const { startCorrection } = await import('#source/client/corrections/correction');
       return startCorrection;
     },
+    needsTexts: true,
     windowName: WindowName.CORRECTION,
   },
   {
@@ -150,6 +137,7 @@ const windowParts = [
       const { startStories } = await import('#source/client/stories/stories-window');
       return startStories;
     },
+    needsTexts: true,
     windowName: WindowName.STORIES,
   },
   {
@@ -190,6 +178,7 @@ const windowParts = [
       const { startGlossary } = await import('#source/client/glossary/glossary-window');
       return startGlossary;
     },
+    needsTexts: true,
     windowName: WindowName.GLOSSARY,
   },
   {
@@ -239,6 +228,7 @@ const windowParts = [
       const { startBook } = await import('#source/client/scenes/book/book-window');
       return startBook;
     },
+    needsTexts: true,
     windowName: WindowName.BOOK,
   },
   {
@@ -247,6 +237,7 @@ const windowParts = [
       const { startSuggestions } = await import('#source/client/suggestions/suggestions-window');
       return startSuggestions;
     },
+    needsTexts: true,
     windowName: WindowName.SUGGESTIONS,
   },
   {
@@ -311,6 +302,7 @@ const windowParts = [
       const { startArchive } = await import('#source/client/archive/archive-window');
       return startArchive;
     },
+    needsTexts: true,
     windowName: WindowName.ARCHIVE,
   },
   {
@@ -379,6 +371,7 @@ export const pageParts = [
   searchDocuments,
   contextMenu,
   map,
+  fileExport,
   todayDates,
   traitFields,
   tree3D,

@@ -8,7 +8,6 @@ import {
   exportScreenOrNull,
   isFamilyScreen,
 } from '#source/client/export/export-screens';
-import { showFileExport } from '#source/client/export/file-export';
 import { forgetImage, showImageExport, startImageExport } from '#source/client/export/image-export';
 import { forgetPrint, showPrintExport, startPrintExport } from '#source/client/export/print-export';
 import { isGuest } from '#source/client/family/family-store';
@@ -88,7 +87,7 @@ function openExport(value: string = ExportScreen.HOME): void {
   showSheet(sheet, screen);
   switch (screen) {
     case ExportScreen.FILE:
-      showFileExport();
+      pageAction('showFileExport')();
       break;
     case ExportScreen.HOME:
       elementOf('export-home', HTMLElement).innerHTML = exportOptionsHtml();

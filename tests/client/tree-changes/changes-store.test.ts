@@ -2,9 +2,14 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { openedWindow, watchWindows, WindowName } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { TextPart } from '#source/client/family/document-text';
 import { family, findPerson } from '#source/client/family/family-store';
+import { readingTexts, withoutReadingTexts } from '#source/client/family/reading-texts';
+import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { loadFamilyChanges } from '#source/client/tree-changes/changes-client';
 import {
+  builtFamily,
+  keepReadingTexts,
   refreshTree,
   setBuiltFamily,
   showSavedEntries,
@@ -14,6 +19,7 @@ import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { pageRoot, showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { memoryStore } from '#tests/support/memory-store';
 import { sampleFamily } from '#tests/support/sample-family';
+import { sampleDocument } from '#tests/support/scene-family';
 import { addedPerson, birthEdit, childAddition, entryOf } from '#tests/support/tree-entries';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL, sendJson } from '#tests/support/worker-calls';
 
@@ -98,4 +104,29 @@ test('asks nothing for a guest', async () => {
   setBuiltFamily({ ...sampleFamily, isGuest: true }, nothing);
   await expect(refreshTree()).resolves.toBe(false);
   expect(request).not.toHaveBeenCalled();
+});
+
+test('puts late texts in the family, with their corrections, without a new family', () => {
+  const correction = {
+    base: 'Old words',
+    documentId: 'letter',
+    kind: ChangeKind.TEXT,
+    part: TextPart.SUMMARY,
+    text: 'New words',
+    title: 'Letter',
+  } as const;
+  const letter = { ...sampleDocument, id: 'letter', modernText: 'Old words' };
+  const other = { ...sampleDocument, id: 'other' };
+  const documents = [letter, other].map((document) => withoutReadingTexts(document));
+  setBuiltFamily(
+    { ...sampleFamily, documents },
+    { entries: [entryOf(1, correction)], failure: null },
+  );
+  const shown = family();
+  const texts = new Map([letter, other].map((each) => [each.id, readingTexts(each)]));
+  keepReadingTexts(texts);
+  expect(family()).toBe(shown);
+  expect(shown.documents).toStrictEqual([{ ...letter, modernText: 'New words' }, other]);
+  expect(builtFamily().documents).toStrictEqual([letter, other]);
+  keepReadingTexts(new Map());
 });
