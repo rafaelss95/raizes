@@ -10,9 +10,9 @@ export function Flower({ moment, size, x, y }: FlowerProps): ReactNode {
     '--size': size,
   });
   return (
-    <i aria-hidden="true" className="flower" ref={flower}>
+    <span aria-hidden="true" className="flower" ref={flower}>
       <FlowerDrawing />
-    </i>
+    </span>
   );
 }
 
@@ -26,9 +26,9 @@ export function InlineFlower({ moment, size }: InlineFlowerProps): ReactNode {
     '--size': size,
   });
   return (
-    <i aria-hidden="true" className="flower inline" ref={flower}>
+    <span aria-hidden="true" className="flower inline" ref={flower}>
       <FlowerDrawing />
-    </i>
+    </span>
   );
 }
 

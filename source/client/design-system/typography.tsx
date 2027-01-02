@@ -43,6 +43,14 @@ export enum HeadingLevel {
   THREE = 'h3',
 }
 
+export enum WordsTag {
+  HEADING_3 = 'h3',
+  HEADING_4 = 'h4',
+  NAME = 'b',
+  NOTE = 'small',
+  PARAGRAPH = 'p',
+}
+
 export function Heading(props: HeadingProps): ReactNode {
   return <TextElement element={props.level} look={props} />;
 }
@@ -57,6 +65,19 @@ export function Text(props: TextProps): ReactNode {
 
 export function Time(props: TimeProps): ReactNode {
   return <TextElement element="time" look={props} moment={props.moment} />;
+}
+
+export function Words(props: WordsProps): ReactNode {
+  return createElement(
+    props.tag,
+    {
+      'aria-live': props.isLive === true ? 'polite' : undefined,
+      className: props.className,
+      'data-part': props.part,
+      role: props.role,
+    },
+    props.children,
+  );
 }
 
 function TextElement({ element, look, moment }: TextElementProps): ReactNode {
@@ -97,3 +118,12 @@ type TextProps = {
 type TimeMoment = { moment: string };
 
 type TimeProps = TextProps & TimeMoment;
+
+type WordsProps = {
+  children: ReactNode;
+  className: string;
+  isLive?: boolean | undefined;
+  part?: string | undefined;
+  role?: string | undefined;
+  tag: WordsTag;
+};

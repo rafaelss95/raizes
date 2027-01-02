@@ -26,10 +26,10 @@ import {
   VoiceState,
   watchVoices,
 } from '#source/client/scenes/documents/reading-voice';
-import { sentencesOf, transcribedPhrases } from '#source/client/scenes/documents/spoken-phrases';
+import { spokenPhrases } from '#source/client/scenes/documents/spoken-parts';
+import { sentencesOf } from '#source/client/scenes/documents/spoken-phrases';
 import {
   clearMarkedTexts,
-  placesOf,
   sentenceHtml,
   summaryPlaces,
 } from '#source/client/scenes/documents/text-places';
@@ -48,6 +48,11 @@ const LOWEST_SHARE = 0.72;
 const SPOKEN_CLASS = 'read-aloud';
 const readingElements = ['document-modern', 'document-original', 'document-today'] as const;
 const parts = Object.values(TextPart);
+const spokenItems = {
+  [TextPart.SUMMARY]: { element: 'document-modern', selector: '.text-sentence' },
+  [TextPart.TODAY]: { element: 'document-today', selector: '.text-sentence' },
+  [TextPart.TRANSCRIPTION]: { element: 'document-original', selector: '.old-line' },
+} satisfies Record<TextPart, SpokenItems>;
 
 export class TextTools {
   #familyDocument: FamilyDocument | null = null;
@@ -149,10 +154,11 @@ export class TextTools {
       element.classList.remove(SPOKEN_CLASS);
     }
     if (!isGuiding) {
-      for (const element of phrase?.elements ?? []) {
+      const spoken = this.#spokenItems(phrase);
+      for (const element of spoken) {
         element.classList.add(SPOKEN_CLASS);
       }
-      this.#scrollTo(phrase);
+      this.#scrollTo(spoken.at(0));
     }
     showVoiceState(state);
     this.#showListenState();
@@ -163,7 +169,7 @@ export class TextTools {
     this.#reader.followVoice(
       phrase == null || this.#part !== TextPart.TRANSCRIPTION
         ? null
-        : { isPaused: state === VoiceState.PAUSED, places: placesOf(phrase.elements), spokenShare },
+        : { isPaused: state === VoiceState.PAUSED, places: phrase.places, spokenShare },
     );
   }
 
@@ -200,30 +206,17 @@ export class TextTools {
     }
   }
 
-  #phrasesOf(familyDocument: FamilyDocument, part: TextPart): ReadonlyArray<SpokenPhrase> {
-    switch (part) {
-      case TextPart.SUMMARY:
-        return sentencePhrases('document-modern');
-      case TextPart.TODAY:
-        return sentencePhrases('document-today');
-      case TextPart.TRANSCRIPTION: {
-        const lines = [...this.#text.querySelectorAll<HTMLElement>('.old-line')];
-        const { readLineCount, stage } = this.#reader;
-        const startLine =
-          stage === ReadingStage.READING && readLineCount < lines.length ? readLineCount : 0;
-        return transcribedPhrases(familyDocument, startLine).map(
-          ({ firstLine, lineCount, text }) => ({
-            elements: lines.slice(firstLine, firstLine + lineCount),
-            text,
-          }),
-        );
-      }
+  #spokenItems(phrase: SpokenPhrase | null): ReadonlyArray<HTMLElement> {
+    if (phrase == null || this.#part == null) {
+      return [];
     }
+    const { element, selector } = spokenItems[this.#part];
+    const items = [...elementOf(element, HTMLElement).querySelectorAll<HTMLElement>(selector)];
+    return items.slice(phrase.firstItem, phrase.firstItem + phrase.itemCount);
   }
 
-  #scrollTo(phrase: SpokenPhrase | null): void {
-    const [element] = phrase?.elements ?? [];
-    if (!(element instanceof HTMLElement)) {
+  #scrollTo(element: HTMLElement | undefined): void {
+    if (element == null) {
       return;
     }
     const { clientHeight, scrollTop } = this.#text;
@@ -249,12 +242,18 @@ export class TextTools {
   }
 
   #start(familyDocument: FamilyDocument, part: TextPart): void {
-    const phrases = this.#phrasesOf(familyDocument, part);
+    const phrases = spokenPhrases(familyDocument, part, this.#startLine());
     if (canSpeak()) {
       this.#makeRoom(part);
       this.#part = part;
     }
     this.#voice.start(phrases);
+  }
+
+  #startLine(): number {
+    const { readLineCount, stage } = this.#reader;
+    const lineCount = this.#text.querySelectorAll('.old-line').length;
+    return stage === ReadingStage.READING && readLineCount < lineCount ? readLineCount : 0;
   }
 
   #makeRoom(part: TextPart): void {
@@ -267,6 +266,7 @@ export class TextTools {
     ) {
       clearMarkedTexts(this.#text);
       this.#reader.readAgain();
+      this.#text.scrollTo({ top: 0 });
     }
   }
 
@@ -278,11 +278,6 @@ export class TextTools {
   }
 }
 
-function sentencePhrases(name: string): ReadonlyArray<SpokenPhrase> {
-  const sentences = elementOf(name, HTMLElement).querySelectorAll<HTMLElement>('.text-sentence');
-  return [...sentences].map((element) => ({ elements: [element], text: element.textContent }));
-}
-
 function summaryHtml({ modernText, summaryLinks = [] }: FamilyDocument): string {
   return sentencesOf(modernText)
     .map((sentence) => sentenceHtml(sentence, summaryPlaces(sentence, summaryLinks)))
@@ -292,5 +287,7 @@ function summaryHtml({ modernText, summaryLinks = [] }: FamilyDocument): string 
 function toolHtml(action: string, part: TextPart, text: string, shape: string): string {
   return `<button aria-label="${text}" class="scene-button text-tool" data-${action}="${part}" data-label="${text}" type="button">${iconHtml(shape)}</button>`;
 }
+
+type SpokenItems = { element: string; selector: string };
 
 type ToolLook = { shape: string; text: string };

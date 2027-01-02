@@ -1,0 +1,26 @@
+.arriving-picture {
+  -webkit-touch-callout: default;
+  border-radius: var(--radius-12);
+  display: block;
+  height: auto;
+  max-height: min(58dvh, 35rem);
+  max-width: 100%;
+  width: auto;
+}
+
+.picture-card {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-14);
+}
+
+.picture-hint {
+  color: var(--text-soft);
+  font-size: var(--font-size-14-5);
+  text-align: center;
+
+  @media (hover: hover) {
+    display: none;
+  }
+}

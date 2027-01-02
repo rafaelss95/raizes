@@ -10,7 +10,7 @@ const consoleMessages: string[] = [];
 beforeAll(() => {
   configure({ testIdAttribute: 'data-part' });
   MotionGlobalConfig.skipAnimations = true;
-  Object.assign(Element.prototype, { scrollIntoView: noop, scrollTo: noop });
+  Object.assign(Element.prototype, { scrollIntoView: noop, scrollTo: scrollElementTo });
 });
 
 beforeEach(() => {
@@ -34,6 +34,11 @@ afterEach(async () => {
     throw new ConsoleMessageError(`The test wrote to the console:\n${consoleMessages.join('\n')}.`);
   }
 });
+
+function scrollElementTo(this: Element, left: number, top: number): void {
+  this.scrollLeft = left;
+  this.scrollTop = top;
+}
 
 class ConsoleMessageError extends Error {
   override name = 'ConsoleMessageError';

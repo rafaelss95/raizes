@@ -16,15 +16,6 @@ import {
 } from '#source/client/texts/archive-texts';
 
 const YEAR_PATTERN = /\d{4}/u;
-export const wholeArchive: ArchiveFilter = {
-  branches: null,
-  certainties: null,
-  eras: null,
-  groups: null,
-  ids: null,
-  news: null,
-  pictures: null,
-};
 const valueReaders = {
   branches: (item): ReadonlyArray<string> => itemPeople(item).flatMap((id) => branchesOf(id) ?? []),
   certainties: ({ documents }): ReadonlyArray<string> => [

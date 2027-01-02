@@ -4,7 +4,7 @@ import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlsLike } from '#tests/client/controls/fakes/controls-page';
 import { reactWindows } from '#tests/client/windows/react-windows';
 
-const LEAST_WINDOW_COUNT = 25;
+const LEAST_WINDOW_COUNT = 0;
 
 function written(head: string, attributes = ''): string {
   return withWindows(

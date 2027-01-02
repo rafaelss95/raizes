@@ -1,4 +1,5 @@
 export const SAMPLE_MARKUP = `
+<div data-element="opening" hidden></div>
 <header data-element="page-header">
   <button data-element="search-trigger"><kbd data-element="search-shortcut"></kbd></button>
   <button data-element="search-button"></button>
@@ -75,19 +76,12 @@ export const SAMPLE_MARKUP = `
 <div data-element="notice"><span data-element="notice-text"></span><button data-element="notice-undo" hidden></button></div>
 <div data-element="toast" hidden></div>
 <button data-element="suggestion-button"></button>
-<div data-element="search-modal" hidden>
-  <input data-element="search"/><button data-element="search-clear" hidden></button>
-  <button data-element="search-close" data-dismiss data-part="close"></button>
-  <div data-element="search-jumps" hidden><button data-element="search-jump-people"></button><button data-element="search-jump-documents"></button></div>
-  <div data-element="search-results"><div data-element="search-people"></div><div data-element="search-documents"></div></div>
 </div>
 <div data-element="document" hidden></div>
 <div data-element="dates-modal" hidden></div>
-<div data-element="glossary-modal" hidden></div>
 <div data-element="kinship-modal" hidden></div>
 <div data-element="stories-modal" hidden></div>
 <div data-element="calendar-modal" hidden></div>
-<div data-element="export-modal" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>
   <div data-element="suggestion-box" class="suggestion-box">
     <form data-element="suggestion-form">
@@ -104,11 +98,6 @@ export const SAMPLE_MARKUP = `
       <button data-element="suggestion-send"></button>
     </form>
   </div>
-</div>
-<div data-element="archive-modal" class="suggestion-modal" hidden>
-  <button data-element="archive-close" data-dismiss data-part="close"></button>
-  <div data-element="archive-tools"><input data-element="archive-search"/><div data-element="archive-filters"></div><button data-element="archive-clear"></button><p data-element="archive-count"></p><button data-element="archive-compare"></button></div>
-  <div data-element="archive-body" class="window-body"></div>
 </div>
 <div data-element="hypothesis-modal" class="suggestion-modal" hidden>
   <div class="suggestion-box">
@@ -168,7 +157,6 @@ export const SAMPLE_MARKUP = `
   <div data-element="week-summary-body" class="window-body"></div>
 </div>
 <div data-element="start-failure" hidden></div>
-<div data-element="people-modal" class="suggestion-modal" hidden></div>
 <div data-element="proposal-modal" class="suggestion-modal" hidden>
   <button data-element="proposal-close" data-dismiss></button>
   <div data-element="proposal-picture"></div>
@@ -188,7 +176,6 @@ export const SAMPLE_MARKUP = `
   <button data-dismiss data-part="close"></button>
   <div data-element="progress-body" class="window-body"></div>
 </div>
-<div data-element="report-modal" class="suggestion-modal" hidden></div>
 <div data-element="questions-modal" class="suggestion-modal" hidden>
   <div data-element="questions-head"></div>
   <button data-element="questions-close" data-dismiss data-part="close"></button>

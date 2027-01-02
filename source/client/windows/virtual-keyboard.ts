@@ -13,7 +13,6 @@ const formWindowIds = [
   'hypothesis-modal',
   'proposal-modal',
   'questions-modal',
-  'search-modal',
   'suggestion-modal',
 ] as const;
 
