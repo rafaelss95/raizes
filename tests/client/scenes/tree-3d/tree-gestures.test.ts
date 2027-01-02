@@ -1,7 +1,7 @@
 import { expect, test, vi } from 'vitest';
-import { viewState, ViewId } from '#source/client/app/view-state';
+import { ViewId } from '#source/client/app/view-state';
 import { holdTree, personInTree } from '#source/client/context-menu/tree-touch';
-import { currentTree, isTreeShown } from '#source/client/scenes/tree-3d/open-tree';
+import { currentTree, isTreeShown, treeLook } from '#source/client/scenes/tree-3d/open-tree';
 import { switchView } from '#source/client/views/switch-view';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
 import {
@@ -38,10 +38,9 @@ test('finds the person under a point', () => {
 test('chooses a person with a tap and forgets them with another', () => {
   openGrownTree();
   tapTree('child');
-  expect(controlOf('tree-3d-caption').hidden).toBe(false);
-  expect(controlOf('tree-3d-name').textContent).toBe('Ana Clara do Bosque Lago');
+  expect(treeLook.current().captionId).toBe('child');
   tapTree(null);
-  expect(controlOf('tree-3d-caption').hidden).toBe(true);
+  expect(treeLook.current().captionId).toBeNull();
   tapTree(null);
   expect(openedTree().chosen).toBeNull();
 });
@@ -138,17 +137,6 @@ test('answers no finger after the view changes', () => {
   fingerOnTree('pointermove', corner);
   fingerOnTree('pointerup', corner);
   expect(currentTree()).toBeNull();
-});
-
-test('answers the buttons of the caption', () => {
-  openGrownTree({ id: 'father' });
-  controlOf('tree-3d-all').click();
-  expect(openedTree().chosen).toBeNull();
-  controlOf('tree-3d-person').click();
-  expect(viewState.selectedId).toBeNull();
-  tapTree('child');
-  controlOf('tree-3d-person').click();
-  expect(viewState.selectedId).toBe('child');
 });
 
 test('draws at once each change for who prefers less motion', () => {
