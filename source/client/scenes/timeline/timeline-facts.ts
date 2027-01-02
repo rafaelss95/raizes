@@ -4,6 +4,7 @@ import { ageBetween } from '#source/client/family/ages';
 import { readFactDate } from '#source/client/family/fact-dates';
 import { family, personOf } from '#source/client/family/family-store';
 import { isFemale, partnerIds } from '#source/client/family/relatives';
+import { toldMarriageOf } from '#source/client/family/told-marriages';
 
 export enum FactKind {
   BAPTISM = 'baptism',
@@ -17,7 +18,9 @@ const kindOrder = [FactKind.MARRIAGE, FactKind.DEATH, FactKind.BIRTH, FactKind.B
 export function collectFacts(): ReadonlyArray<Fact> {
   const { people } = family();
   return people
-    .flatMap((person) => [personFacts(person), marriageFacts(person)].flat())
+    .flatMap((person) =>
+      [personFacts(person), marriageFacts(person), laterMarriageFacts(person)].flat(),
+    )
     .toSorted(
       (one, other) =>
         one.year - other.year ||
@@ -25,6 +28,10 @@ export function collectFacts(): ReadonlyArray<Fact> {
         one.day - other.day ||
         kindOrder.indexOf(one.kind) - kindOrder.indexOf(other.kind),
     );
+}
+
+function coupleOf(id: string, partner: string): ReadonlyArray<string> {
+  return isFemale(id) ? [partner, id] : [id, partner];
 }
 
 function factOf(
@@ -46,9 +53,8 @@ function marriageFacts(person: Person): ReadonlyArray<Fact> {
   if (isToldByBoth && isLaterInTree(id, partner)) {
     return [];
   }
-  const couple = isFemale(id) ? [partner, id] : [id, partner];
   const ofPartner = isToldByBoth ? personOf(partner).marriage : '';
-  return factOf(FactKind.MARRIAGE, fullestDate([marriage, ofPartner]), couple);
+  return factOf(FactKind.MARRIAGE, fullestDate([marriage, ofPartner]), coupleOf(id, partner));
 }
 
 function marriedPartner({ id, marriage }: Person): string | null {
@@ -86,6 +92,17 @@ function isSameDate(one: FactDate, other: FactDate): boolean {
 
 function isSameOrUnknown(one: number, other: number): boolean {
   return one === other || one === 0 || other === 0;
+}
+
+function laterMarriageFacts({ id, marriage }: Person): ReadonlyArray<Fact> {
+  return partnerIds(id).flatMap((partner) => {
+    const told = toldMarriageOf(id, partner);
+    const isKnown =
+      told == null || told.text === marriage || told.text === personOf(partner).marriage;
+    return isKnown || isLaterInTree(id, partner)
+      ? []
+      : factOf(FactKind.MARRIAGE, readFactDate(told.text), coupleOf(id, partner));
+  });
 }
 
 function personFacts(person: Person): ReadonlyArray<Fact> {

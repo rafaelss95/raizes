@@ -85,7 +85,7 @@ test('writes the filters changed before the way back ends', () => {
 });
 
 test('replaces the entry when only a filter changes', () => {
-  const history = openAddress('?view=canopy');
+  const history = openAddress('?view=fan');
   viewState.view = ViewId.FAN;
   viewState.traits = { ...anyTrait, [TraitKind.LIVES]: [LifeState.DECEASED] };
   updateAddress();
@@ -93,6 +93,40 @@ test('replaces the entry when only a filter changes', () => {
   updateAddress();
   expect(history.replaceState).toHaveBeenCalledOnce();
   expect(history.pushState).not.toHaveBeenCalled();
+});
+
+test('goes back to the mode before the last one', () => {
+  const history = openAddress('?view=canopy');
+  readState.mockImplementation(() => {
+    viewState.view = addressState(history.address.search).view;
+  });
+  select('father');
+  viewState.view = ViewId.FAN;
+  select(null);
+  vi.runAllTimers();
+  viewState.view = ViewId.MAP;
+  updateAddress();
+  expect(history.address.search).toBe('?view=map');
+  history.go(-1);
+  vi.runAllTimers();
+  expect(viewState.view).toBe(ViewId.FAN);
+  history.go(-1);
+  vi.runAllTimers();
+  expect(viewState.view).toBe(ViewId.CANOPY);
+});
+
+test('keeps a window over the mode that opened it', () => {
+  const history = openAddress('?view=canopy');
+  viewState.view = ViewId.FAN;
+  openedWindow(WindowName.PEOPLE);
+  updateAddress();
+  expect(history.pushState).toHaveBeenNthCalledWith(1, { layers: [] }, '', '?view=fan');
+  expect(history.pushState).toHaveBeenLastCalledWith(
+    { layers: [WindowName.PEOPLE] },
+    '',
+    '?view=fan&people',
+  );
+  closedWindow(WindowName.PEOPLE);
 });
 
 test('replaces the entry when a visit that began on a person closes it', () => {

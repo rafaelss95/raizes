@@ -11,7 +11,7 @@ import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fak
 import { anyValue, holderLike } from '#tests/client/scenes/fakes/element-look';
 import { sceneFamily } from '#tests/support/scene-family';
 
-const ENTRY_COUNT = 3;
+const ENTRY_COUNT = 4;
 const FRAME_IN_MILLISECONDS = 16;
 const OPENING_END_IN_MILLISECONDS = 2000;
 const PUBLISHED_HOST = 'tree.example.test';
@@ -133,6 +133,9 @@ test('follows the back button to the person and the view before', () => {
   history.go(-1);
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(viewState.focusedId).toBe('child');
+  history.go(-1);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(viewState.view).toBe(ViewId.CANOPY);
   expect(history).toHaveLength(ENTRY_COUNT);
 });
 
