@@ -2,6 +2,7 @@ import type { PrintSheet } from '#source/client/scenes/print-tree/print-types';
 
 export const sampleSheet: PrintSheet = {
   background: '#ffffff',
+  grid: { across: 1, down: 1 },
   height: 297,
   personCount: 2,
   shapes: [

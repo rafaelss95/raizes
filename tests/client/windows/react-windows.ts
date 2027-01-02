@@ -4,8 +4,8 @@ import { viewState } from '#source/client/app/view-state';
 import { startGlossary } from '#source/client/glossary/glossary-window';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
-import { startReports } from '#source/client/scenes/family-reports/report-window';
 import { startPeople } from '#source/client/people/people-window';
+import { startReports } from '#source/client/scenes/family-reports/report-window';
 import { glossaryFamily } from '#tests/support/glossary-family';
 import { familyWithPerson, sceneFamily } from '#tests/support/scene-family';
 

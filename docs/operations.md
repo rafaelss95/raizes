@@ -706,7 +706,7 @@ In the person sheet and in each text of a document, the first time of each word 
 
 ## Book
 
-The page writes the book as a PDF on the device of the visitor, with `pdf-lib`, which loads only then. The book has the same people, facts, stories, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.
+The page writes the book as a PDF on the device of the visitor, with `@cantoo/pdf-lib`, which loads only then. The book has the same people, facts, stories, notes, and documents as the page, of whoever is alive too, by decision of the family. The PDF leaves the protection of the sign-in, so whoever saves it chooses who receives it.
 
 The first screen shows the pages of the book in order, drawn in `source/client/scenes/book-preview`. The pages of a part that leaves go to its row, and the others come together. The cover, the tree, and the generations always enter, so no book is empty.
 
@@ -819,10 +819,10 @@ On the screen the kinship speaks to who is seeing it, by `source/client/family/k
 
 `?export=print` draws the tree of who the page starts from in the model that the person chooses: the nearest ancestors, every ancestor in rings, and the whole family. The person also chooses the paper, from A3 to A1, and receives a PDF with 3 mm to cut off on each side. Whoever is alive appears with the name and no date, because a frame hangs where visitors see it. A probable link is a dashed line, with a legend. Couples have the same rings, colors, and word for the separated as on the page.
 
+The whole family has only who the filters of the tree keep. Where the names do not fit in one sheet with letters that can be read, the drawing grows over several sheets that are put together, the window says how many, and the PDF has one page for each. A line that crosses a generation has its own place between the names, and no name enters the corner of the title and the legend.
+
 - `source/client/scenes/print-tree/` turns each model into plain shapes. The canvas of the preview and the PDF draw the same shapes, so they never differ.
-- Letters are outlines from `letters.json`, taken from EB Garamond, which has the Open Font License. The print shop needs no font.
-- `print-worker.ts` writes the PDF away from the page.
-- The models and the letters load only when the person asks for them.
+- Letters are outlines from `letters.json`, taken from EB Garamond, which has the Open Font License. The print shop needs no font. The models and the letters load only when the person asks for them, and `print-worker.ts` writes the PDF away from the page.
 
 ### File for other programs
 

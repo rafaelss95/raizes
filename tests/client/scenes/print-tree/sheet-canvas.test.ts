@@ -6,10 +6,10 @@ import { sampleSheet } from '#tests/client/scenes/fakes/sample-sheet';
 
 const WIDTH_IN_PIXELS = 200;
 
-function drawOn(canvas: unknown): void {
+function drawOn(canvas: unknown, sheet = sampleSheet): void {
   vi.stubGlobal('HTMLCanvasElement', FakeCanvas);
   expect.assert(canvas instanceof HTMLCanvasElement);
-  drawSheet(canvas, sampleSheet, WIDTH_IN_PIXELS);
+  drawSheet(canvas, sheet, WIDTH_IN_PIXELS);
 }
 
 test('draws the sheet in the width it is given', () => {
@@ -21,6 +21,13 @@ test('draws the sheet in the width it is given', () => {
   expect(names.filter((name) => name === 'fill')).toHaveLength(2);
   expect(names.filter((name) => name === 'stroke')).toHaveLength(1);
   expect(names).toContain('transform');
+});
+
+test('marks where one sheet ends and the next starts', () => {
+  vi.stubGlobal('Path2D', FakePath);
+  const canvas = new FakeCanvas('canvas');
+  drawOn(canvas, { ...sampleSheet, grid: { across: 2, down: 1 } });
+  expect(canvas.calls.filter(({ name }) => name === 'stroke')).toHaveLength(2);
 });
 
 test('draws nothing where the device has no canvas', () => {
