@@ -11,7 +11,7 @@ import { ShareHeading, SharePercent } from '#source/client/design-system/share-l
 import { UNKNOWN_KEY } from '#source/client/family/ancestor-origins';
 import { bloodKinship } from '#source/client/family/blood-kinship';
 import { personOf } from '#source/client/family/family-store';
-import { Monogram } from '#source/client/features/common/monogram';
+import { FamilyMonogram } from '#source/client/features/common/family-monogram';
 import { clueText, peopleGroups, placeName } from '#source/client/origins/origin-shares';
 import { ancestorOriginTexts } from '#source/client/texts/ancestor-origin-texts';
 import { sharePercentText } from '#source/client/texts/percent-texts';
@@ -38,7 +38,7 @@ function PersonRow({ onLeave, person, rootId }: PersonRowProps): ReactNode {
     <FaceList.Row
       aside={<SharePercent>{sharePercentText(share)}</SharePercent>}
       detail={clueText(person)}
-      face={<Monogram personId={id} />}
+      face={<FamilyMonogram personId={id} />}
       name={personOf(id).name}
       onPress={() => {
         onLeave();
