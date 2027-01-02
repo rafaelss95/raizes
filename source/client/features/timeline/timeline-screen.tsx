@@ -5,7 +5,7 @@ import type { MovingNumber } from '#source/client/design-system/use-number';
 import type { GrownRoot } from '#source/client/scenes/timeline/root-drawing';
 import type { TimelineYear } from '#source/client/scenes/timeline/timeline-years';
 import { WindowName } from '#source/client/app/open-windows';
-import { useOpenWindows } from '#source/client/app/use-page-state';
+import { useIsOpen } from '#source/client/app/use-page-state';
 import { GrowingList } from '#source/client/design-system/growing-list';
 import { MarkShape, TimelineRoot } from '#source/client/design-system/timeline/timeline-root';
 import { TimelineTree } from '#source/client/design-system/timeline/timeline-tree';
@@ -42,7 +42,7 @@ const StillList = memo(GrowingList);
 const StillTree = memo(Tree);
 
 export function TimelineScreen(): ReactNode {
-  const isCovered = useOpenWindows().has(WindowName.DOCUMENT);
+  const isCovered = useIsOpen(WindowName.DOCUMENT);
   return (
     <TimelineWindow focus={isCovered ? TimelineFocus.FREE : TimelineFocus.HELD}>
       <Timeline />

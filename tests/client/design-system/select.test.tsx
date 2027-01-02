@@ -14,9 +14,11 @@ import { shownAfterEscapes } from '#tests/client/support/escape-in-window';
 import { showScreenSize } from '#tests/client/support/screen-size';
 import { listedOptions, openList, pressOption } from '#tests/client/support/select-presses';
 
+const CHOSEN_INDEX = 80;
 const CHOSEN_TEXT = 'Uma escolha';
 const LONG_LIST_LENGTH = 90;
 const PAGE_LENGTH = 40;
+const ROWS_ABOVE_CHOSEN = 20;
 const names = { id: 'places-button', labelId: 'places-label' };
 const options = [
   { count: 3, text: 'Lago', value: 'lake' },
@@ -169,16 +171,32 @@ test('finds an option by what is typed and says when there is none', async () =>
   expect(screen.getByText(search.emptyText)).toBeVisible();
 });
 
-test('draws a long list little by little, up to the chosen one', async () => {
+test('draws a long list little by little, from just above the chosen one', async () => {
   const { unmount } = renderLong('0');
   await openList(screen.getByRole('combobox'));
   expect(listedOptions()).toHaveLength(PAGE_LENGTH);
   fireEvent.scroll(screen.getByRole('listbox'));
   expect(listedOptions()).toHaveLength(PAGE_LENGTH);
   unmount();
-  renderLong('80');
+  renderLong(String(CHOSEN_INDEX));
   await openList(screen.getByRole('combobox'));
+  expect(listedOptions()).toHaveLength(LONG_LIST_LENGTH - CHOSEN_INDEX + ROWS_ABOVE_CHOSEN);
+  const list = screen.getByRole('listbox');
+  Object.defineProperty(list, 'clientHeight', { value: 300 });
+  fireEvent.scroll(list);
+  expect(listedOptions().length).toBeGreaterThanOrEqual(
+    LONG_LIST_LENGTH - CHOSEN_INDEX + ROWS_ABOVE_CHOSEN + PAGE_LENGTH,
+  );
+  fireEvent.scroll(list);
   expect(listedOptions()).toHaveLength(LONG_LIST_LENGTH);
+});
+
+test('finds who comes before the chosen one in a long list', async () => {
+  renderLong(String(CHOSEN_INDEX));
+  await openList(screen.getByRole('combobox'));
+  const field = screen.getByRole('combobox', { name: search.label });
+  fireEvent.change(field, { target: { value: 'lugar 3' } });
+  expect(screen.getByRole('option', { name: /^Lugar 3\b/u })).toBeVisible();
 });
 
 test('does not open while it is off', () => {

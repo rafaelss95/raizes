@@ -4,15 +4,18 @@ import { expect, onTestFinished, test, vi } from 'vitest';
 import { closeWindow, showWindow, watchWindows, WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
 import { noop } from '#source/client/design-system/noop';
+import { LARGEST_INERT_ELEMENT_COUNT } from '#source/client/design-system/use-light-exit';
 import { setFamily } from '#source/client/family/family-store';
+import { PageWindow } from '#source/client/features/common/page-window';
 import { startPeople } from '#source/client/people/people-window';
 import { pageCopy } from '#source/client/texts/page-texts';
+import { registerScreen } from '#source/client/windows/register-screen';
 import { startStartPicker } from '#source/client/windows/start-picker';
 import { startVirtualKeyboard } from '#source/client/windows/virtual-keyboard';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { openReactWindow, reactWindows } from '#tests/client/windows/react-windows';
-import { settled, showScreenPage } from '#tests/client/windows/screen-page';
+import { settled, settledAtOnce, showScreenPage } from '#tests/client/windows/screen-page';
 import { sceneFamily } from '#tests/support/scene-family';
 import { ADMINISTRATOR_EMAIL } from '#tests/support/worker-calls';
 
@@ -62,4 +65,28 @@ test('keeps on top the window that opened last', async () => {
   expect(windowOrders()).toStrictEqual(['1', '0']);
   await settled(() => closeWindow(WindowName.VIEW_AS));
   await settled(() => closeWindow(WindowName.PEOPLE));
+});
+
+test.each([
+  { itemCount: 1, name: 'short', wasMarked: true },
+  { itemCount: LARGEST_INERT_ELEMENT_COUNT, name: 'long', wasMarked: false },
+])('leaves with a $name list without drawing it again', async ({ itemCount, wasMarked }) => {
+  showScreenPage();
+  const drawn = vi.fn<() => void>();
+  const items = Array.from({ length: itemCount }, (_value, index) => <p key={index} />);
+  registerScreen({
+    name: WindowName.PEOPLE,
+    screen: () => {
+      drawn();
+      return <PageWindow title={pageCopy.people}>{items}</PageWindow>;
+    },
+  });
+  await settled(() => showWindow(WindowName.PEOPLE, ''));
+  drawn.mockClear();
+  const popup = screen.getByRole('dialog', { name: pageCopy.people });
+  settledAtOnce(() => closeWindow(WindowName.PEOPLE));
+  expect(popup).toBeInTheDocument();
+  expect(popup.hasAttribute('inert')).toBe(wasMarked);
+  expect('leaving' in popup.dataset).toBe(!wasMarked);
+  expect(drawn).not.toHaveBeenCalled();
 });

@@ -1,9 +1,10 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
+import type { PreparationStep } from '#source/client/app/preparation-step';
 import type { FamilyUpdate, Hypothesis, Person } from '#source/client/family/family-types';
 import type { Gap } from '#source/client/questions/gaps';
 import type { SearchRoute } from '#source/client/questions/search-routes';
-import { rememberedByFamily } from '#source/client/family/family-memory';
-import { family, findPerson } from '#source/client/family/family-store';
+import { rememberedByFamily, rememberedByPerson } from '#source/client/family/family-memory';
+import { family, findPerson, personOf } from '#source/client/family/family-store';
 import { SubjectKind } from '#source/client/family/family-types';
 import { ancestorDepths } from '#source/client/family/relatives';
 import { GapKind } from '#source/client/questions/gap-kind';
@@ -21,13 +22,15 @@ const sectionOfGap = {
   [GapKind.PARENTAGE]: QuestionSection.PARENTAGE,
   [GapKind.PARENTS]: QuestionSection.PARENTS,
 } satisfies Record<GapKind, QuestionSection>;
+const openQuestion = rememberedByPerson((id): Question | null => {
+  const person = personOf(id);
+  return isSearched(person) && gapsOf(person).length > 0 ? questionOf(person) : null;
+});
 export const questions = rememberedByFamily((): ReadonlyArray<Question> => {
   const { hypotheses, people, startPersonId } = family();
   const depths = ancestorDepths(startPersonId);
   const ofPeople = people
-    .flatMap((person) =>
-      isSearched(person) && gapsOf(person).length > 0 ? [questionOf(person)] : [],
-    )
+    .flatMap(({ id }) => openQuestion(id) ?? [])
     .toSorted(
       (one, other) =>
         depthIn(depths, one) - depthIn(depths, other) || gapOrder(one) - gapOrder(other),
@@ -70,6 +73,18 @@ export function questionFor(id: string): Question | null {
     .flat()
     .find((candidate) => isSearched(candidate));
   return person == null ? null : questionOf(person);
+}
+
+export function questionSteps(): ReadonlyArray<PreparationStep> {
+  const ofPeople = family().people.map(({ id }) => (): void => {
+    openQuestion(id);
+  });
+  return [
+    ...ofPeople,
+    (): void => {
+      questions();
+    },
+  ];
 }
 
 function depthIn(depths: ReadonlyMap<string, number>, { id }: Question): number {

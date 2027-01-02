@@ -4,6 +4,7 @@ import { registerPageActions } from '#source/client/app/page-actions';
 import { Reach, ViewId, viewState } from '#source/client/app/view-state';
 import { openingConfirmations } from '#source/client/controls/confirmation-filter';
 import { isDrawerOpen, treeArea } from '#source/client/controls/drawer-space';
+import { filterSteps } from '#source/client/controls/filters-drawer';
 import { firmestFirst } from '#source/client/family/path-level';
 import { anyTrait, TraitKind } from '#source/client/family/person-traits';
 import { elementOf } from '#source/client/page/dom';
@@ -105,6 +106,21 @@ test('covers the tree from below on a phone, and closes the panel of the person'
   expect(leavePanel).toHaveBeenCalledOnce();
   expect(treeArea()).toMatchObject({ height: DRAWER_HEIGHT_IN_PIXELS, isCovered: true });
   expect(rootLength('--filters-height')).toBe('250px');
+});
+
+test('opens with the fields that were drawn before', async () => {
+  await showDrawnFilters({ family: sceneFamily });
+  await settled(() => {
+    for (const step of filterSteps()) {
+      step();
+    }
+  });
+  const [prepared] = within(drawer()).getAllByRole('combobox', { hidden: true });
+  await pressFiltersButton();
+  const [shown] = within(drawer()).getAllByRole('combobox');
+  expect(shown).toBe(prepared);
+  await pressFiltersButton();
+  expect(prepared).not.toBeInTheDocument();
 });
 
 test('keeps a tree that was moved by hand', async () => {

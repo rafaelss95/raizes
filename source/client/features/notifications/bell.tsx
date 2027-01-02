@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { WindowName } from '#source/client/app/open-windows';
-import { useOpenWindows } from '#source/client/app/use-page-state';
+import { useIsOpen } from '#source/client/app/use-page-state';
 import { useStore } from '#source/client/app/use-store';
 import { CountButton } from '#source/client/design-system/count-button';
 import { DropPanel } from '#source/client/design-system/drop-panel';
@@ -22,7 +22,7 @@ import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 export function Bell(): ReactNode {
-  const isOpen = useOpenWindows().has(WindowName.NOTIFICATIONS);
+  const isOpen = useIsOpen(WindowName.NOTIFICATIONS);
   const { unreadCount } = useStore(bellStore);
   const { isAvailable } = useStore(emailNewsStore);
   return (

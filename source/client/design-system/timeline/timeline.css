@@ -148,6 +148,7 @@
   inset: 0;
   outline: 0;
   position: fixed;
+  will-change: opacity;
   z-index: var(--layer-timeline);
 }
 

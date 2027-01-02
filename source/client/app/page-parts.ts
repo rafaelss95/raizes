@@ -1,4 +1,5 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
+import type { PreparationStep } from '#source/client/app/preparation-step';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { WindowName } from '#source/client/app/open-windows';
 import { hasPersonInAddress, viewInAddress } from '#source/client/app/page-address';
@@ -174,6 +175,10 @@ const windowParts = [
     load: async (): Promise<StartPart> => {
       const { startQuestions } = await import('#source/client/questions/questions-window');
       return startQuestions;
+    },
+    prepare: async (): Promise<ReadonlyArray<PreparationStep>> => {
+      const { questionSteps } = await import('#source/client/questions/questions');
+      return questionSteps();
     },
     windowName: WindowName.QUESTIONS,
   },

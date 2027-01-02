@@ -11,7 +11,7 @@ import { controlsCopy } from '#source/client/texts/controls-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 export function FiltersScreen(): ReactNode {
-  const { isAsOpened, isOpen, wasOpened } = useStore(filtersState);
+  const { closeCount, hasTraits, isAsOpened, isOpen } = useStore(filtersState);
   const closeButton = useRef<HTMLButtonElement>(null);
   const placedOpen = useRef(false);
   useLayoutEffect(() => {
@@ -36,7 +36,7 @@ export function FiltersScreen(): ReactNode {
       }}
       isOpen={isOpen}
     >
-      <DrawerFields hasTraits={wasOpened} key={String(isOpen)} />
+      <DrawerFields hasTraits={hasTraits} key={closeCount} />
     </SideDrawer.Root>
   );
 }

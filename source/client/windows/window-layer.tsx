@@ -7,7 +7,7 @@ import { closeWindow } from '#source/client/app/open-windows';
 import { showIn } from '#source/client/app/react-root';
 import { useOpenWindows } from '#source/client/app/use-page-state';
 import { useStore, useStoreValue } from '#source/client/app/use-store';
-import { MotionScope } from '#source/client/design-system/motion-scope';
+import { LeavingParts, MotionFeatures } from '#source/client/design-system/motion-scope';
 import { WindowFrameProvider } from '#source/client/design-system/window-frame';
 import { elementOf } from '#source/client/page/dom';
 import { coverPage } from '#source/client/windows/scroll-lock';
@@ -18,8 +18,14 @@ import {
   screens,
 } from '#source/client/windows/window-screens';
 
+const windowLayer = (
+  <MotionFeatures>
+    <WindowLayer />
+  </MotionFeatures>
+);
+
 export function startWindowLayer(): void {
-  showIn(elementOf('windows', HTMLElement), <WindowLayer />);
+  showIn(elementOf('windows', HTMLElement), windowLayer);
 }
 
 function WindowLayer(): ReactNode {
@@ -32,11 +38,11 @@ function WindowLayer(): ReactNode {
   const coverCount = shown.filter(({ name }) => !sceneNames.has(name)).length;
   useLayoutEffect(() => coverPage(coverCount), [coverCount]);
   return (
-    <MotionScope>
+    <LeavingParts>
       {shown.map(({ name, order, screen, value }) => (
         <ScreenFrame key={name} name={name} order={order} screen={screen} value={value} />
       ))}
-    </MotionScope>
+    </LeavingParts>
   );
 }
 
@@ -53,11 +59,11 @@ function ScreenFrame({ name, order, screen: Screen, value }: ScreenFrameProps): 
     }),
     [isInstant, name, order, value],
   );
-  return (
-    <WindowFrameProvider value={frame}>
-      <Screen onClose={() => closeWindow(name)} value={value} />
-    </WindowFrameProvider>
+  const content = useMemo(
+    () => <Screen onClose={() => closeWindow(name)} value={value} />,
+    [Screen, name, value],
   );
+  return <WindowFrameProvider value={frame}>{content}</WindowFrameProvider>;
 }
 
 type ScreenFrameProps = { name: WindowName; order: number; screen: WindowScreen; value: string };

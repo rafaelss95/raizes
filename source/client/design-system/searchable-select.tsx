@@ -3,6 +3,7 @@ import type { BaseUIEvent } from '@base-ui/react/types';
 import type { KeyboardEvent, ReactNode, RefObject, UIEvent } from 'react';
 import { Combobox } from '@base-ui/react/combobox';
 import { use, useRef, useState } from 'react';
+import type { RowsAbove } from '#source/client/design-system/rows-above';
 import type {
   MultipleSelectProps,
   SelectOption,
@@ -10,6 +11,7 @@ import type {
   SelectSearch,
 } from '#source/client/design-system/select-types';
 import { ListFitContext, listAlignments } from '#source/client/design-system/list-fit';
+import { useGap } from '#source/client/design-system/rows-above';
 import {
   MultipleOptionFace,
   SelectFace,
@@ -22,13 +24,12 @@ import {
   singleText,
 } from '#source/client/design-system/select-values';
 import { isTypedKey, keepTyped } from '#source/client/design-system/typed-key';
+import { useChosenRows, useGrowth } from '#source/client/design-system/use-chosen-rows';
 import { useSmallScreen } from '#source/client/design-system/use-screen';
 import '#source/client/design-system/select.css';
 
 const HALF = 0.5;
 const listStarts: ListStarts = { [SelectLook.SEARCHED_SINGLE]: showChosen };
-const PAGE_LENGTH = 40;
-const SCREENS_AHEAD = 2;
 
 enum PointedBy {
   KEYBOARD = 'keyboard',
@@ -41,7 +42,7 @@ export function SearchableSelect(props: Searchable<SelectProps>): ReactNode {
   const isSmall = useSmallScreen();
   const trigger = useTrigger();
   const pointing = usePointing();
-  const growth = useGrowth(chosenIndex(options, value));
+  const rows = useChosenRows(chosenIndex(options, value));
   return (
     <Combobox.Root
       disabled={props.isDisabled === true}
@@ -50,11 +51,11 @@ export function SearchableSelect(props: Searchable<SelectProps>): ReactNode {
       items={options}
       itemToStringLabel={textOf}
       itemToStringValue={valueOf}
-      limit={growth.length}
-      onInputValueChange={growth.handleRestart}
+      limit={rows.length}
+      onInputValueChange={rows.handleTyping}
       onItemHighlighted={pointing.handleHighlight}
       onOpenChange={trigger.handleOpenChange}
-      onOpenChangeComplete={growth.handleRestart}
+      onOpenChangeComplete={rows.handleOpenChangeComplete}
       onValueChange={(option) => {
         if (option != null) {
           onChange(option.value);
@@ -69,15 +70,11 @@ export function SearchableSelect(props: Searchable<SelectProps>): ReactNode {
         initialFocus={!isSmall}
         labelId={props.labelId}
         look={SelectLook.SEARCHED_SINGLE}
-        onScroll={growth.handleScroll}
+        onScroll={rows.handleScroll}
         pointing={pointing.by}
         search={search}
       >
-        {(option: SelectOption) => (
-          <Combobox.Item className="select-option" key={option.value} value={option}>
-            <SingleOptionFace option={option} />
-          </Combobox.Item>
-        )}
+        <SingleOptions above={rows.above} />
       </SearchableList>
     </Combobox.Root>
   );
@@ -127,6 +124,26 @@ export function SearchableMultipleSelect(props: Searchable<MultipleSelectProps>)
         )}
       </SearchableList>
     </Combobox.Root>
+  );
+}
+
+function SingleOptions({ above }: SingleOptionsProps): ReactNode {
+  const options = Combobox.useFilteredItems<SelectOption>();
+  useGap(above);
+  return (
+    <>
+      <div aria-hidden ref={above.gap} />
+      {options.slice(above.start).map((option, index) => (
+        <Combobox.Item
+          className="select-option"
+          index={above.start + index}
+          key={option.value}
+          value={option}
+        >
+          <SingleOptionFace option={option} />
+        </Combobox.Item>
+      ))}
+    </>
   );
 }
 
@@ -269,20 +286,6 @@ function valueOf({ value }: SelectOption): string {
   return value;
 }
 
-function useGrowth(shownIndex: number): Growth {
-  const shortest = shownIndex + PAGE_LENGTH;
-  const [length, setLength] = useState(shortest);
-  return {
-    handleRestart: (): void => setLength(shortest),
-    handleScroll: ({ currentTarget: { clientHeight, scrollHeight, scrollTop } }): void => {
-      if (scrollHeight - scrollTop - clientHeight < clientHeight * SCREENS_AHEAD) {
-        setLength((current) => current + PAGE_LENGTH);
-      }
-    },
-    length: Math.max(length, shortest),
-  };
-}
-
 function usePointing(): Pointing {
   const [by, setBy] = useState(PointedBy.OTHER);
   return {
@@ -297,12 +300,6 @@ function useTrigger(): TriggerState {
   const [isOpen, setIsOpen] = useState(false);
   return { field, handleOpenChange: setIsOpen, isOpen };
 }
-
-type Growth = {
-  handleRestart: () => void;
-  handleScroll: (event: UIEvent<HTMLElement>) => void;
-  length: number;
-};
 
 type ListStarts = Partial<Record<SelectLook, (list: HTMLElement | null) => void>>;
 
@@ -329,7 +326,7 @@ type SearchGiven = { search: SelectSearch };
 type Searchable<T> = Omit<T, 'search'> & SearchGiven;
 
 type SearchableListProps = {
-  children: (option: SelectOption) => ReactNode;
+  children: ReactNode | ((option: SelectOption) => ReactNode);
   field: RefObject<HTMLInputElement | null>;
   initialFocus: ComboboxPopupProps['initialFocus'];
   labelId: string;
@@ -340,6 +337,8 @@ type SearchableListProps = {
 };
 
 type SingleGiven = { select: SelectProps };
+
+type SingleOptionsProps = { above: RowsAbove };
 
 type SingleTriggerProps = SingleGiven & TriggerGiven;
 

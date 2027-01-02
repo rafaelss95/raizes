@@ -7,6 +7,7 @@ import { IconButton } from '#source/client/design-system/button';
 import { smoothEasing } from '#source/client/design-system/easing';
 import { CloseIcon } from '#source/client/design-system/icon';
 import { useEscape } from '#source/client/design-system/use-escape';
+import { useLightExit } from '#source/client/design-system/use-light-exit';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
 import { WindowPlace } from '#source/client/design-system/window-body';
 import { useWindowFrame, WindowBodyContext } from '#source/client/design-system/window-frame';
@@ -34,6 +35,7 @@ export function TimelineWindow(props: TimelineWindowProps): ReactNode {
   const opener = useRef(document.activeElement);
   const popup = useRef<HTMLDivElement>(null);
   useEscape(isHeld ? onClose : null);
+  useLightExit(popup);
   return (
     <Dialog.Root disablePointerDismissal modal={isHeld ? 'trap-focus' : false} open={isPresent}>
       <WindowPlace>

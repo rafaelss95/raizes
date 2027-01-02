@@ -1,4 +1,5 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
+import { filterSteps } from '#source/client/controls/filters-drawer';
 
 export const filters: LazyPart = {
   actions: ['showFilters'],
@@ -6,6 +7,7 @@ export const filters: LazyPart = {
     const { startDrawnFilters } = await import('#source/client/controls/drawn-filters');
     return startDrawnFilters;
   },
+  prepare: () => Promise.resolve(filterSteps()),
   windowName: null,
 };
 export const legend: LazyPart = {
