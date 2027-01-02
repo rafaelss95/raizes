@@ -1,0 +1,4 @@
+.large-face {
+  --monogram-font-size: var(--font-size-72);
+  --monogram-size: 15rem;
+}

@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import { viewState } from '#source/client/app/view-state';
+import { dayKey } from '#source/client/controls/day-key';
 import { freeTreeHeight } from '#source/client/controls/drawer-space';
 import { chosenBranchesText } from '#source/client/controls/filter-selects';
-import { dayKey } from '#source/client/controls/menu';
 import { choicesAfterToggle } from '#source/client/controls/multiselect';
 import { isDoubleTap } from '#source/client/controls/tree-gestures';
 import { activeFiltersText, controlsCopy } from '#source/client/texts/controls-texts';

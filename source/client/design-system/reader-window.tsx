@@ -5,6 +5,7 @@ import { div as Moving } from 'motion/react-m';
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { SceneIconButton, SceneIconButtonLook } from '#source/client/design-system/scene-button';
 import { SceneShape } from '#source/client/design-system/scene-icon';
+import { useEscapeKey } from '#source/client/design-system/use-escape-key';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
 import { WindowPlace } from '#source/client/design-system/window-body';
 import { useWindowFrame } from '#source/client/design-system/window-frame';
@@ -64,16 +65,13 @@ export function ReaderWindow({ children, isCovered, openingKey }: ReaderWindowPr
     }
     shownKey.current = openingKey;
   }, [openingKey]);
-  useEffect(() => {
-    const closeByEscape = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape' && !event.defaultPrevented && isPresent && !isCovered()) {
-        event.stopImmediatePropagation();
-        onClose();
-      }
-    };
-    document.addEventListener('keydown', closeByEscape, true);
-    return (): void => document.removeEventListener('keydown', closeByEscape, true);
-  }, [isCovered, isPresent, onClose]);
+  useEscapeKey(isPresent, () => {
+    const isFree = !isCovered();
+    if (isFree) {
+      onClose();
+    }
+    return isFree;
+  });
   return (
     <Dialog.Root
       disablePointerDismissal

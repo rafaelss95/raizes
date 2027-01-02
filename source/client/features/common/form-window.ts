@@ -1,6 +1,7 @@
-import type { RefCallback } from 'react';
+import type { RefCallback, RefObject } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { WindowName } from '#source/client/app/open-windows';
+import type { WrittenForm } from '#source/client/forms/written-form';
 import { closeWindow } from '#source/client/app/open-windows';
 import { StatusTone } from '#source/client/design-system/form';
 import { useCloseGuard } from '#source/client/design-system/window-frame';
@@ -11,24 +12,70 @@ const quietStatus: ShownStatus = { text: '', tone: StatusTone.QUIET };
 
 export function useFormWindow(name: WindowName): FormWindow {
   const form = useRef<HTMLFormElement>(null);
-  const startValues = useRef('');
-  const isBusy = useRef(false);
+  const isOpen = useOpenMark();
   const [status, setStatus] = useState(quietStatus);
-  const reference = useCallback((element: HTMLFormElement | null) => {
-    form.current = element;
-    startValues.current = element == null ? '' : valuesOf(element);
-  }, []);
-  const isChanged = useCallback(
-    () => form.current != null && valuesOf(form.current) !== startValues.current,
-    [],
+  const { isChanged, remember } = useStartValues(form);
+  const reference = useCallback(
+    (element: HTMLFormElement | null) => {
+      form.current = element;
+      remember();
+      setStatus(quietStatus);
+    },
+    [remember],
   );
   const leave = useCallback(() => {
     form.current = null;
+    isOpen.current = false;
     closeWindow(name);
-  }, [name]);
+  }, [isOpen, name]);
   useCloseGuard(useCallback(() => !confirmDiscard(name, leave), [leave, name]));
   useEffect(() => watchScreenForm(name, isChanged), [isChanged, name]);
-  const save = async (send: () => Promise<string | null>, savingText: string): Promise<boolean> => {
+  const save = useSaving({ isOpen, leave, setStatus });
+  return {
+    leaveForm: (onLeave) => leaveForm(name, form, onLeave),
+    reference,
+    save,
+    showProblem: (text, fieldName): void => {
+      setStatus({ text, tone: StatusTone.ERROR });
+      focusField(form.current, fieldName);
+    },
+    status,
+    written: () => (form.current == null ? new Map<string, string>() : submittedForm(form.current)),
+  };
+}
+
+function focusField(form: HTMLFormElement | null, name: string | null): void {
+  const field = name == null ? null : form?.elements.namedItem(name);
+  if (field instanceof HTMLElement) {
+    field.closest('details')?.setAttribute('open', '');
+    field.focus();
+  }
+}
+
+function leaveForm(name: WindowName, form: FormReference, onLeave: () => void): void {
+  const discard = (): void => {
+    Object.assign(form, { current: null });
+    onLeave();
+  };
+  if (!confirmDiscard(name, discard)) {
+    discard();
+  }
+}
+
+function useOpenMark(): RefObject<boolean> {
+  const isOpen = useRef(false);
+  useEffect(() => {
+    isOpen.current = true;
+    return (): void => {
+      isOpen.current = false;
+    };
+  }, []);
+  return isOpen;
+}
+
+function useSaving({ isOpen, leave, setStatus }: SavingWindow): FormWindow['save'] {
+  const isBusy = useRef(false);
+  return async (send, savingText) => {
     if (isBusy.current) {
       return false;
     }
@@ -36,7 +83,7 @@ export function useFormWindow(name: WindowName): FormWindow {
     setStatus({ text: savingText, tone: StatusTone.QUIET });
     const failure = await send();
     isBusy.current = false;
-    if (form.current == null) {
+    if (!isOpen.current) {
       return false;
     }
     if (failure == null) {
@@ -46,25 +93,41 @@ export function useFormWindow(name: WindowName): FormWindow {
     setStatus({ text: failure, tone: StatusTone.ERROR });
     return false;
   };
-  const showProblem = (text: string, fieldName: string | null): void => {
-    setStatus({ text, tone: StatusTone.ERROR });
-    const field = fieldName == null ? null : form.current?.elements.namedItem(fieldName);
-    if (field instanceof HTMLElement) {
-      field.focus();
-    }
-  };
-  return { reference, save, showProblem, status };
 }
 
-function valuesOf(form: HTMLFormElement): string {
-  return JSON.stringify([...submittedForm(form)]);
+function useStartValues(form: FormReference): StartValues {
+  const startValues = useRef('');
+  const remember = useCallback(() => {
+    startValues.current = valuesOf(form.current);
+  }, [form]);
+  const isChanged = useCallback(
+    () => form.current != null && valuesOf(form.current) !== startValues.current,
+    [form],
+  );
+  return { isChanged, remember };
 }
 
-type FormWindow = {
+function valuesOf(form: HTMLFormElement | null): string {
+  return form == null ? '' : JSON.stringify([...submittedForm(form)]);
+}
+
+type FormReference = RefObject<HTMLFormElement | null>;
+
+export type FormWindow = {
+  leaveForm: (onLeave: () => void) => void;
   reference: RefCallback<HTMLFormElement>;
   save: (send: () => Promise<string | null>, savingText: string) => Promise<boolean>;
   showProblem: (text: string, fieldName: string | null) => void;
   status: ShownStatus;
+  written: () => WrittenForm;
+};
+
+type SavingWindow = {
+  isOpen: RefObject<boolean>;
+  leave: () => void;
+  setStatus: (status: ShownStatus) => void;
 };
 
 export type ShownStatus = { text: string; tone: StatusTone };
+
+type StartValues = { isChanged: () => boolean; remember: () => void };

@@ -1,5 +1,4 @@
 @import '#source/client/styles/admin-badge.css';
-@import '#source/client/styles/appearance.css';
 @import '#source/client/styles/attachments.css';
 @import '#source/client/styles/birthdays.css';
 @import '#source/client/styles/book-progress.css';
@@ -33,10 +32,10 @@
 @import '#source/client/styles/help.css';
 @import '#source/client/styles/icon-text.css';
 @import '#source/client/styles/kin-marks.css';
-@import '#source/client/styles/kinship.css';
 @import '#source/client/styles/legend.css';
 @import '#source/client/styles/levels.css';
 @import '#source/client/styles/lines.css';
+@import '#source/client/styles/list-options.css';
 @import '#source/client/styles/loading.css';
 @import '#source/client/styles/locked-documents.css';
 @import '#source/client/styles/menu.css';

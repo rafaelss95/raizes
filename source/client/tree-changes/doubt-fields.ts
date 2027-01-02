@@ -3,34 +3,15 @@ import type { WrittenForm } from '#source/client/forms/written-form';
 import type { FormProblem } from '#source/client/tree-changes/form-answer';
 import { Proof } from '#source/client/family/family-types';
 import { parentsNote } from '#source/client/family/link-doubt';
-import { textIn, writtenForm } from '#source/client/forms/written-form';
-import { elementOf } from '#source/client/page/dom';
+import { textIn } from '#source/client/forms/written-form';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
-import { inputHtml, readNotes, readProof } from '#source/client/tree-changes/edit-fields';
+import { readNotes, readProof } from '#source/client/tree-changes/edit-fields';
 import { chosenRelation, relationsOf } from '#source/client/tree-changes/relation-fields';
 
-const MISSING_FIELD = 'edit-doubt-missing';
+export const MISSING_FIELD = 'edit-doubt-missing';
 export const PARENTAGE_FIELD = 'edit-parentage';
-const REASON_FIELD = 'edit-doubt-reason';
-
-export function doubtFieldsHtml(person: Person | null): string {
-  const note = person == null ? null : parentsNote(person);
-  const { missing, reason } = writtenDoubt(note);
-  const reasonField = inputHtml({
-    example: treeChangesTexts.doubtReasonExample,
-    label: treeChangesTexts.doubtReason,
-    name: REASON_FIELD,
-    value: reason,
-  });
-  const missingField = inputHtml({
-    example: treeChangesTexts.doubtMissingExample,
-    label: treeChangesTexts.doubtMissing,
-    name: MISSING_FIELD,
-    value: missing,
-  });
-  return `<div class="edit-doubt" data-element="edit-doubt">${reasonField}${missingField}</div>`;
-}
+export const REASON_FIELD = 'edit-doubt-reason';
 
 export function readNotesWithDoubt(form: WrittenForm, person: Person | null): NotesAnswer {
   const notes = readNotes(form);
@@ -50,21 +31,13 @@ export function readNotesWithDoubt(form: WrittenForm, person: Person | null): No
   return { notes: [note, ...others], problem: null };
 }
 
-export function showDoubtFields(): void {
-  const form = elementOf('edit-form', HTMLFormElement);
-  const fields = form.querySelector<HTMLElement>('[data-element="edit-doubt"]');
-  if (fields != null) {
-    fields.hidden = !isDoubtful(writtenForm(form));
-  }
-}
-
 function isDoubtful(form: WrittenForm): boolean {
   const relation = chosenRelation(form);
   const hasParentage = relation == null || relationsOf.parentage.includes(relation);
   return hasParentage && readProof(form, PARENTAGE_FIELD) === Proof.PROBABLE;
 }
 
-function writtenDoubt(note: string | null): ReturnType<typeof confidenceTexts.doubtIn> {
+export function writtenDoubt(note: string | null): ReturnType<typeof confidenceTexts.doubtIn> {
   return note == null ? { missing: '', reason: '' } : confidenceTexts.doubtIn(note);
 }
 

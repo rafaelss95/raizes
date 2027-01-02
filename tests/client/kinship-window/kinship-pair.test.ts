@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import {
   addressOf,
   otherPerson,
+  pairFrom,
   pairOf,
   Slot,
   withPerson,
@@ -35,4 +36,10 @@ test('closes an open place only when nobody is missing', () => {
 test('writes in the address only who is chosen', () => {
   expect(addressOf(pairOf('ana', null))).toBe('ana');
   expect(addressOf(pairOf('ana', 'beto'))).toBe('ana,beto');
+});
+
+test('reads from the address who is chosen', () => {
+  expect(pairFrom('')).toStrictEqual(pairOf(null, null));
+  expect(pairFrom('ana')).toStrictEqual(pairOf('ana', null));
+  expect(pairFrom('ana,beto')).toStrictEqual(pairOf('ana', 'beto'));
 });

@@ -4,9 +4,11 @@ import { openWindows, registerWindow, showWindow } from '#source/client/app/open
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { shownAddress } from '#source/client/app/page-address';
 import { ignoreFailure } from '#source/client/controls/elements';
+import { loadReadingTexts } from '#source/client/family/reading-texts-client';
 import { lazyPartsTexts } from '#source/client/texts/lazy-parts-texts';
 import { confirmOpenForms } from '#source/client/windows/discard-confirmation';
 import { MissingFileError } from '#source/errors/missing-file-error';
+import { UnreadTextsError } from '#source/errors/unread-texts-error';
 
 const PAUSE_IN_MILLISECONDS = 50;
 const SLOW_LOADING_IN_MILLISECONDS = 400;
@@ -35,7 +37,7 @@ export async function explainMissingFile({ address, onRetry }: MissingFile): Pro
       lazyPartsTexts.update,
     );
   } else {
-    pageAction('showNotice')(lazyPartsTexts.failure, onRetry, lazyPartsTexts.tryAgain);
+    offerRetry(onRetry);
   }
 }
 
@@ -84,7 +86,7 @@ async function loadPart(part: LazyPart): Promise<void> {
   if (loaded.has(part)) {
     return;
   }
-  const start = await part.load();
+  const [start] = await Promise.all([part.load(), part.needsTexts === true && loadReadingTexts()]);
   if (loaded.has(part)) {
     return;
   }
@@ -101,6 +103,10 @@ async function loadPart(part: LazyPart): Promise<void> {
     loaded.delete(part);
     throw error;
   }
+}
+
+function offerRetry(onRetry: () => void): void {
+  pageAction('showNotice')(lazyPartsTexts.failure, onRetry, lazyPartsTexts.tryAgain);
 }
 
 function pause(duration: number): Promise<void> {
@@ -154,12 +160,14 @@ async function runLoaded(part: LazyPart, request: PartRequest): Promise<void> {
     if (tellBrokenPart(part, error)) {
       return;
     }
-    await explainMissingFile({
-      address: () => addressWith(part, request),
-      onRetry: () => {
-        runLoaded(part, request).catch(ignoreFailure);
-      },
-    });
+    const onRetry = (): void => {
+      runLoaded(part, request).catch(ignoreFailure);
+    };
+    if (!(error instanceof UnreadTextsError)) {
+      await explainMissingFile({ address: () => addressWith(part, request), onRetry });
+    } else if (!error.isExplained) {
+      offerRetry(onRetry);
+    }
     return;
   } finally {
     clearTimeout(slowLoading);
@@ -180,6 +188,7 @@ function tellBrokenPart(part: LazyPart, error: unknown): boolean {
 export type LazyPart = {
   readonly actions: ReadonlyArray<keyof PageActions>;
   readonly load: () => Promise<StartPart>;
+  readonly needsTexts?: boolean;
   readonly windowName: WindowName | null;
 };
 

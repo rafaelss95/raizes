@@ -2,50 +2,24 @@ import type { Person } from '#source/client/family/family-types';
 import type { WrittenForm } from '#source/client/forms/written-form';
 import type { AddedPerson, PersonFacts } from '#source/client/tree-changes/change-types';
 import type { EditContext } from '#source/client/tree-changes/edit-context';
-import type { Option } from '#source/client/tree-changes/edit-fields';
 import type { FormAnswer, FormProblem } from '#source/client/tree-changes/form-answer';
-import { isKnownPerson, personOf } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
-import { childIds, partnerIds } from '#source/client/family/relatives';
-import { isMarkedIn, textIn, writtenForm } from '#source/client/forms/written-form';
-import { elementOf } from '#source/client/page/dom';
-import {
-  parentageProofNames,
-  relationNames,
-  treeChangesTexts,
-} from '#source/client/texts/tree-changes-texts';
+import { isKnownPerson } from '#source/client/family/family-store';
+import { childIds } from '#source/client/family/relatives';
+import { isMarkedIn, textIn } from '#source/client/forms/written-form';
+import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { ChangeKind, FactField, Relation } from '#source/client/tree-changes/change-types';
-import {
-  doubtFieldsHtml,
-  PARENTAGE_FIELD,
-  readNotesWithDoubt,
-} from '#source/client/tree-changes/doubt-fields';
-import { suggestedNotes } from '#source/client/tree-changes/edit-context';
-import {
-  checkboxHtml,
-  factFieldsHtml,
-  nameHtml,
-  notesHtml,
-  proofFieldHtml,
-  readProof,
-  readSex,
-  selectHtml,
-  sexFieldHtml,
-} from '#source/client/tree-changes/edit-fields';
+import { PARENTAGE_FIELD, readNotesWithDoubt } from '#source/client/tree-changes/doubt-fields';
+import { readProof, readSex } from '#source/client/tree-changes/edit-fields';
 import { emptyFact } from '#source/client/tree-changes/person-facts';
 import { readNamedFacts } from '#source/client/tree-changes/read-facts';
 import {
   chosenRelation,
   parentRelations,
-  RELATION_FIELD,
   relationsOf,
 } from '#source/client/tree-changes/relation-fields';
-import { toldParent } from '#source/client/tree-changes/told-answer';
-import { readFact } from '#source/client/tree-changes/written-facts';
 
-const ADDED_ID_FIELD = 'edit-added-id';
-const blankRelative = { isDeceased: false, name: '', relation: Relation.CHILD };
-const shownFields = [FactField.BIRTH, FactField.DEATH];
+export const ADDED_ID_FIELD = 'edit-added-id';
+export const relativeFields = [FactField.BIRTH, FactField.DEATH];
 
 export function readRelativeForm(
   form: WrittenForm,
@@ -56,7 +30,12 @@ export function readRelativeForm(
     facts,
     name,
     problem: writtenProblem,
-  } = readNamedFacts(form, { beforeOf: () => emptyFact, fields: shownFields, suggestion, today });
+  } = readNamedFacts(form, {
+    beforeOf: () => emptyFact,
+    fields: relativeFields,
+    suggestion,
+    today,
+  });
   const place = placeInFamily(form);
   const { notes, problem: doubtProblem } = readNotesWithDoubt(form, null);
   const problem = writtenProblem ?? parentProblem(person, place) ?? doubtProblem;
@@ -72,67 +51,6 @@ export function readRelativeForm(
       problem: null,
     }
   );
-}
-
-export function relativeFormHtml({ person, suggestion }: EditContext): string {
-  const partners = partnerIds(person.id).map((id): Option => [id, personOf(id).name]);
-  const [onlyPartner = null] = partners.length === 1 ? partners : [];
-  const [onlyPartnerId = ''] = onlyPartner ?? [];
-  const { isDeceased, name, relation: chosen } = toldParent(suggestion) ?? blankRelative;
-  const facts = shownFields.map((field) => factFieldsHtml(field, readFact(emptyFact), false));
-  return [
-    `<input data-element="${ADDED_ID_FIELD}" type="hidden" value="added-${crypto.randomUUID()}" />`,
-    selectHtml({
-      chosen,
-      label: treeChangesTexts.relation,
-      name: RELATION_FIELD,
-      options: openRelations(person).map((relation) => [relation, relationNames[relation]]),
-    }),
-    nameHtml(name),
-    sexFieldHtml(null, relationAttribute(relationsOf.sex)),
-    selectHtml({
-      attributes: relationAttribute(relationsOf.otherParent),
-      chosen: onlyPartnerId,
-      label: treeChangesTexts.otherParent,
-      name: 'edit-other-parent',
-      options: [...partners, ['', treeChangesTexts.unknown]],
-    }),
-    checkboxHtml(
-      'edit-couple',
-      treeChangesTexts.couple,
-      relationAttribute(hasOneParent(person) ? relationsOf.couple : []),
-    ),
-    checkboxHtml('edit-deceased', treeChangesTexts.dead, '', isDeceased),
-    facts.join(''),
-    `<p class="hint">${treeChangesTexts.placeHint}</p>`,
-    proofFieldHtml(PARENTAGE_FIELD, treeChangesTexts.parentage, Proof.FAMILY, {
-      attributes: relationAttribute(relationsOf.parentage),
-      names: parentageProofNames,
-    }),
-    doubtFieldsHtml(null),
-    notesHtml(suggestedNotes(suggestion), treeChangesTexts.notes),
-  ].join('');
-}
-
-export function showRelationFields(): void {
-  const form = elementOf('edit-form', HTMLFormElement);
-  const relation = chosenRelation(writtenForm(form)) ?? Relation.CHILD;
-  for (const field of form.querySelectorAll<HTMLElement>('[data-relations]')) {
-    field.hidden = !(field.dataset.relations ?? '').split(' ').includes(relation);
-  }
-}
-
-function hasOneParent({ father, mother }: Person): boolean {
-  return (father == null) !== (mother == null);
-}
-
-function openRelations({ father, mother }: Person): ReadonlyArray<Relation> {
-  return [
-    [Relation.CHILD],
-    father == null ? [Relation.FATHER] : [],
-    mother == null ? [Relation.MOTHER] : [],
-    [Relation.SIBLING, Relation.SPOUSE, Relation.COMPANION],
-  ].flat();
 }
 
 function parentProblem(
@@ -171,10 +89,6 @@ function readPerson(
       : null,
     sex: parentRelations.has(relation) ? null : readSex(form),
   };
-}
-
-function relationAttribute(relations: ReadonlyArray<Relation>): string {
-  return `data-relations="${relations.join(' ')}"`;
 }
 
 type FamilyPlace = { isCouple: boolean; otherParentId: string | null; relation: Relation };

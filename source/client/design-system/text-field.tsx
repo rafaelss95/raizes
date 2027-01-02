@@ -19,6 +19,7 @@ export function TextField(props: TextFieldProps): ReactNode {
         autoComplete="off"
         className="ui-input"
         data-size={props.size ?? FormSize.USUAL}
+        defaultValue={props.start}
         inputMode={props.kind ?? InputKind.TEXT}
         maxLength={props.maximumLength}
         name={props.name}
@@ -38,4 +39,5 @@ type TextFieldProps = {
   maximumLength: number;
   name: string;
   size?: FormSize | undefined;
+  start?: string | undefined;
 };

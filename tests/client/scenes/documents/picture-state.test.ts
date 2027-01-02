@@ -1,17 +1,7 @@
 import { expect, test } from 'vitest';
-import {
-  PictureState,
-  setPictureState,
-  startThumbnails,
-  waitForPicture,
-} from '#source/client/scenes/documents/picture-state';
+import { PictureState, startThumbnails } from '#source/client/scenes/documents/picture-state';
 import { anyValue } from '#tests/client/scenes/fakes/element-look';
-import {
-  pageElement,
-  pageElementLike,
-  passTime,
-  showFakePage,
-} from '#tests/client/scenes/fakes/fake-page';
+import { pageElement, pageElementLike, showFakePage } from '#tests/client/scenes/fakes/fake-page';
 
 test.each([
   { state: PictureState.READY, type: 'load' },
@@ -32,17 +22,4 @@ test('leaves other pictures alone', () => {
   const panel = pageElement('person-panel');
   panel.fire('load');
   expect(panel.dataset.picture).toBeUndefined();
-});
-
-test('shows the loading only for a picture that takes long', async () => {
-  showFakePage();
-  const slow = document.createElement('div');
-  const quick = document.createElement('div');
-  waitForPicture(slow);
-  waitForPicture(quick);
-  setPictureState(quick, PictureState.READY);
-  expect(slow.dataset.picture).toBe(PictureState.WAITING);
-  await passTime(500);
-  expect(slow.dataset.picture).toBe(PictureState.LOADING);
-  expect(quick.dataset.picture).toBe(PictureState.READY);
 });

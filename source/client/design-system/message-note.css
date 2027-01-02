@@ -1,0 +1,13 @@
+.message-note {
+  background-color: var(--subtle);
+  border-radius: var(--radius-10);
+  font-size: var(--font-size-15);
+  line-height: var(--line-height-1-45);
+  overflow-wrap: anywhere;
+  padding: var(--space-10) var(--space-12);
+}
+
+.message-note-text {
+  padding-top: var(--space-4);
+  white-space: pre-line;
+}

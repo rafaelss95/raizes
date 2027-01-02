@@ -92,9 +92,12 @@ export type PageActions = {
   selectPerson: (id: string) => void;
   setRootPerson: (id: string) => void;
   showDoubts: (personId: string) => void;
+  showFileExport: () => void;
+  showFoundDocuments: (searchText: string) => void;
   showHint: () => void;
   showInTree3D: (id: string) => void;
   showLevelMoves: (personId: string) => void;
+  showMenu: () => void;
   showNews: () => void;
   showNotice: (text: string, undo?: NoticeUndo, undoLabel?: string) => void;
   showOpening: (onClose: () => void) => void;

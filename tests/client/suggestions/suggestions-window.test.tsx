@@ -22,6 +22,7 @@ import { copy } from '#source/copy';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { SuggestionEventKind, SuggestionStatus } from '#source/infrastructure/wire-format';
+import { failRequests } from '#tests/client/access/fakes/failed-requests';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { showTreeScreen } from '#tests/client/tree-changes/fakes/tree-screen';
 import { answered, settledAtOnce } from '#tests/client/windows/screen-page';
@@ -60,12 +61,6 @@ afterEach(() => answered(() => closeWindow(WindowName.SUGGESTIONS)));
 
 async function ask(id = ''): Promise<void> {
   await answered(() => pageAction('openSuggestions')(id));
-}
-
-function failRequests(): void {
-  vi.stubGlobal('fetch', () =>
-    Promise.resolve(Response.json({ error: copy.text.failure }, { status: HttpStatus.FAILURE })),
-  );
 }
 
 function note(): HTMLElement {

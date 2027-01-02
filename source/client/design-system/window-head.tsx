@@ -81,6 +81,10 @@ export type WindowHeadParts = {
   title: string;
 };
 
-type WindowHeadProps = { frame: WindowFrame; head: WindowHeadParts; isCovered: boolean };
+type WindowHeadProps = {
+  frame: WindowFrame;
+  head: WindowHeadParts;
+  isCovered?: boolean | undefined;
+};
 
 type WindowTitleProps = { head: WindowHeadParts };

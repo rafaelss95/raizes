@@ -1,6 +1,6 @@
 import type { Discovery } from '#source/client/family/family-types';
 import { currentViewerId } from '#source/client/app/viewer';
-import { family } from '#source/client/family/family-store';
+import { family, findPerson } from '#source/client/family/family-store';
 import { isWeakLinkBetween } from '#source/client/family/link-level';
 import { provenPath } from '#source/client/family/proven-path';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
@@ -59,9 +59,7 @@ function kinshipWarning(personIds: ReadonlyArray<string>): string | null {
 }
 
 function namesOf(personIds: ReadonlyArray<string>): string {
-  const { people } = family();
-  const names = personIds.map((id) => people.find((person) => person.id === id)?.name ?? '');
-  return listedText(names);
+  return listedText(personIds.map((id) => findPerson(id)?.name ?? ''));
 }
 
 export type DiscoveryCard = {

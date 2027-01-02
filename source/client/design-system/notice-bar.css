@@ -1,0 +1,24 @@
+.notice-bar {
+  align-items: center;
+  background-color: var(--text);
+  border-radius: var(--radius-12);
+  bottom: calc(var(--space-14) + env(safe-area-inset-bottom));
+  box-shadow: 0 0.25rem 0.75rem var(--black-18);
+  color: var(--background);
+  display: flex;
+  font-size: var(--font-size-13);
+  gap: var(--space-14);
+  left: 50%;
+  line-height: var(--line-height-1-35);
+  max-width: calc(100% - 1.5rem);
+  padding: var(--space-9) var(--space-9) var(--space-9) var(--space-14);
+  position: fixed;
+  transform: translateX(-50%);
+  width: max-content;
+  z-index: var(--layer-notice);
+}
+
+.notice-bar .button {
+  color: var(--text);
+  flex: none;
+}

@@ -6,6 +6,7 @@ const CLIENT_PREFIX = '#source/client/';
 const COMMON_FEATURE = 'common';
 const DESIGN_SYSTEM_FOLDER = 'source/client/design-system/';
 const DESIGN_SYSTEM_PREFIX = '#source/client/design-system/';
+const EMPTY_TRANSFORM_PATTERN = /^transform: 'none'$/u;
 const FEATURE_PREFIX = '#source/client/features/';
 const FEATURES_FOLDER = 'source/client/features/';
 const NATIVE_TAG_PATTERN = /^[a-z][a-z\d]*$/u;
@@ -23,11 +24,18 @@ export function screenProblems(file: ScriptFile): ReadonlyArray<string> {
 }
 
 function designSystemProblems(file: ScriptFile): ReadonlyArray<string> {
-  return importedNames(parsedScript(file)).flatMap((name) =>
+  const source = parsedScript(file);
+  const imports = importedNames(source).flatMap((name) =>
     name.startsWith(CLIENT_PREFIX) && !name.startsWith(DESIGN_SYSTEM_PREFIX)
       ? [`${file.path} imports ${name}; the design system knows nothing of the site`]
       : [],
   );
+  const motions = nodesIn(source).flatMap((node) =>
+    ts.isPropertyAssignment(node) && EMPTY_TRANSFORM_PATTERN.test(node.getText(source))
+      ? [`${file.path} moves to no transform; name the same functions, or a scale ends at zero`]
+      : [],
+  );
+  return [imports, motions].flat();
 }
 
 function featureProblems(file: ScriptFile): ReadonlyArray<string> {

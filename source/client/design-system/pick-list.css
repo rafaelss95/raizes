@@ -1,0 +1,5 @@
+.pick-list.person-list {
+  flex: 1;
+  height: auto;
+  min-height: 7.5rem;
+}

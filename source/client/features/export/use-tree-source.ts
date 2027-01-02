@@ -1,16 +1,16 @@
-import { useMemo } from 'react';
+import { useEffect } from 'react';
 import type { FileSource } from '#source/client/features/common/use-written-file';
-import { dayKey } from '#source/client/controls/menu';
-import { gedcomFile } from '#source/client/export/gedcom-file';
-import { exportFileName } from '#source/client/texts/export-texts';
-
-const GEDCOM_TYPE = 'text/vnd.familysearch.gedcom';
+import { pageAction } from '#source/client/app/page-actions';
+import { useStore } from '#source/client/app/use-store';
+import { treeFile } from '#source/client/export/tree-file';
 
 export function useTreeSource(isShown: boolean): FileSource | null {
-  return useMemo(() => (isShown ? treeSource(new Date()) : null), [isShown]);
-}
-
-function treeSource(today: Date): FileSource {
-  const name = exportFileName(dayKey(today));
-  return { name, type: GEDCOM_TYPE, write: () => Promise.resolve(gedcomFile(name, today)) };
+  const source = useStore(treeFile);
+  useEffect(() => {
+    if (isShown) {
+      pageAction('showFileExport')();
+    }
+    return (): void => treeFile.change(null);
+  }, [isShown]);
+  return isShown ? source : null;
 }
