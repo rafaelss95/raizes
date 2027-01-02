@@ -24,7 +24,7 @@ const sideNames = { [FamilySide.FATHER]: 'Pai', [FamilySide.MOTHER]: 'Mãe' } sa
   string
 >;
 export const levelMoveTexts = {
-  empty: 'Nenhum nível mudou ainda.',
+  empty: 'Nenhum nível mudou ainda',
   emptyHint: 'Quando um parentesco subir ou descer de nível, ele aparece aqui.',
   heading: 'Nível',
   moves: { [LevelMove.DOWN]: 'Desceu', [LevelMove.UP]: 'Subiu' } satisfies Record<
