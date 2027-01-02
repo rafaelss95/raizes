@@ -57,12 +57,14 @@
 .menu-group {
   border: 0;
   min-width: 0;
-  padding: var(--menu-group-space, 0) 0 0;
+  padding: 0;
 }
 
-.menu-group + .menu-group {
-  --menu-group-space: var(--space-6);
+.menu-group + .menu-group::before {
   border-top: 0.0625rem solid var(--border-soft);
+  content: '';
+  display: block;
+  padding-top: var(--space-6);
 }
 
 .menu-item {
