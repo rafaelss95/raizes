@@ -273,6 +273,6 @@ function lightBackground(): string {
 
 type BodyWriter = { pageBodyHtml: (family: Family) => string };
 
-type FilledPage = { readonly html: string; readonly tags: HtmlTagDescriptor[] };
+type FilledPage = { html: string; tags: HtmlTagDescriptor[] };
 
 type PlaceholderWriter = { placeholderPageHtml: () => string };

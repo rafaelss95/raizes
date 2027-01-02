@@ -11,7 +11,7 @@ import {
 
 const firstProfiles = [AccessProfile.OWNER, AccessProfile.ADMINISTRATOR];
 
-export function emailsById(emails: ReadonlyArray<AccessEmail>): Map<string, AccessEmail> {
+export function emailsById(emails: ReadonlyArray<AccessEmail>): ReadonlyMap<string, AccessEmail> {
   return new Map(emails.map((entry) => [entry.id, entry]));
 }
 

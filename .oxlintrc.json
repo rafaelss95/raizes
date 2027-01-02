@@ -15,16 +15,13 @@
     {
       "files": [
         "source/client/design-system/easing.ts",
-        "source/client/design-system/tree/flower-petals.ts",
         "source/client/motion/**/*.{ts,tsx}",
-        "source/client/scenes/**/*.{ts,tsx}",
+        "source/client/scenes/{book,book-film,book-preview,documents,journey,map,opening,print-tree,share,timeline,tree-3d}/**/*.{ts,tsx}",
         "source/client/tree/**/*.{ts,tsx}",
-        "tests/client/scenes/**/*.{ts,tsx}",
+        "tests/client/scenes/{book,book-film,book-preview,camera,documents,journey,map,opening,print-tree,timeline,tree-3d}/**/*.{ts,tsx}",
         "tests/client/tree/**/*.{ts,tsx}",
-        "tests/support/map-family.ts",
-        "tests/support/recorded-family.ts",
-        "tests/support/sample-proposal.ts",
-        "tests/support/scene-family.ts"
+        "tests/screens/{screen-family,screen-people}.ts",
+        "tests/support/{map-family,sample-proposal,scene-family}.ts"
       ],
       "rules": { "no-magic-numbers": "off" }
     },
@@ -62,10 +59,7 @@
     },
     {
       "files": ["tests/browser/**/*.ts", "tests/screens/**/*.ts"],
-      "rules": {
-        "id-length": ["error", { "exceptions": ["T", "x", "y"] }],
-        "no-magic-numbers": "off"
-      }
+      "rules": { "id-length": ["error", { "exceptions": ["T", "x", "y"] }] }
     },
     { "files": ["source/infrastructure/failure-log.ts"], "rules": { "no-console": "off" } }
   ]

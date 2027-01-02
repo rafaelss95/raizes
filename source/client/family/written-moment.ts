@@ -94,10 +94,6 @@ type MomentReader = (typeof readers)[number];
 
 type ReadMoment = { moment: WrittenMoment | null };
 
-export type WrittenDate = { readonly day: number; readonly month: number; readonly year: number };
+export type WrittenDate = { day: number; month: number; year: number };
 
-export type WrittenMoment = {
-  readonly end: WrittenDate;
-  readonly limit: MomentLimit;
-  readonly start: WrittenDate;
-};
+export type WrittenMoment = { end: WrittenDate; limit: MomentLimit; start: WrittenDate };

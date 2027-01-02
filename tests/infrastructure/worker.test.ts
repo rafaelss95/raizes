@@ -61,11 +61,11 @@ test('refuses the API to a person outside the list', async () => {
 
 test('stays closed while the access settings are missing or incomplete', async () => {
   const { ASSETS, SUGESTOES } = environmentFor(memoryStore(), RELATIVE_EMAIL);
-  const environments: Environment[] = [
+  const environments = [
     { ASSETS, SUGESTOES },
     { ACCESS_AUDIENCE: 'audience', ASSETS, SUGESTOES },
     { ACCESS_TEAM_DOMAIN: 'https://team.test', ASSETS, SUGESTOES },
-  ];
+  ] as const satisfies ReadonlyArray<Environment>;
   for (const environment of environments) {
     const response = await worker.fetch(new Request(PAGE_ADDRESS), environment);
     expect(response.status).toBe(HttpStatus.OUT_OF_SERVICE);

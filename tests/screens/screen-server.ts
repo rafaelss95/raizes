@@ -84,7 +84,7 @@ function fail(response: ServerResponse, errors: ReadonlyArray<unknown>): void {
 }
 
 function respond(request: IncomingMessage, response: ServerResponse): void {
-  answer(request, response).catch((...errors: unknown[]) => fail(response, errors));
+  answer(request, response).catch((...errors: ReadonlyArray<unknown>) => fail(response, errors));
 }
 
 async function sentBytes(request: IncomingMessage): Promise<Uint8Array<ArrayBuffer>> {

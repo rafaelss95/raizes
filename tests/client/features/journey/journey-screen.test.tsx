@@ -273,7 +273,7 @@ test('closes with the button and with Escape, and gives the focus back', async (
   await settled(() => pageAction('openJourney')());
   await click(screen.getByRole('button', { name: pageCopy.close }));
   await journeyGone();
-  expect(pageButton()).toHaveFocus();
+  await waitFor(() => expect(pageButton()).toHaveFocus());
 });
 
 test('lights the state of a person', async () => {

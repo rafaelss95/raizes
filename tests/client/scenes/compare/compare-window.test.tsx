@@ -21,6 +21,9 @@ const CANVAS_WIDTH_IN_PIXELS = 400;
 const FLIGHT_TIME = 600;
 const SHORT_TIME = 50;
 const LINE_STEP_IN_PIXELS = 20;
+const HALF = 0.5;
+const SHEET_COUNT = 2;
+const SIDE_COUNT = 2;
 const young = {
   ...recordedDocument('young', { lines: ['Elisa com 29 anos', 'filha de Gil'] }),
   sheets: sampleDocument.sheets,
@@ -99,7 +102,7 @@ test('marks in each document the line that disagrees', async () => {
   await compare('young', 'old');
   expect(markedText(0)).toStrictEqual(['Elisa com 29 anos']);
   expect(markedText(1)).toStrictEqual(['Elisa com 70 anos']);
-  expect(screen.getAllByTestId('compare-says')).toHaveLength(2);
+  expect(screen.getAllByTestId('compare-says')).toHaveLength(SIDE_COUNT);
   const topic = within(screen.getByTestId('compare-topics')).getByRole('button');
   expect(topic).toHaveAttribute('aria-pressed', 'true');
   await pressLine('No dia 18');
@@ -134,22 +137,24 @@ test('asks for the document that is missing', async () => {
 test('turns the sheets of one side', async () => {
   await compare('book');
   const place = screen.getByTestId('compare-place');
-  expect(place).toHaveTextContent(sheetPlaceText(1, 2));
+  expect(place).toHaveTextContent(sheetPlaceText(1, SHEET_COUNT));
   expect(screen.getByTestId('previous-sheet')).toBeDisabled();
   await press('next-sheet');
-  expect(place).toHaveTextContent(sheetPlaceText(2, 2));
+  expect(place).toHaveTextContent(sheetPlaceText(SHEET_COUNT, SHEET_COUNT));
   expect(screen.getByTestId('next-sheet')).toBeDisabled();
   await press('previous-sheet');
-  expect(place).toHaveTextContent(sheetPlaceText(1, 2));
+  expect(place).toHaveTextContent(sheetPlaceText(1, SHEET_COUNT));
 });
 
 test('goes to the sheet of the line that was touched', async () => {
   await compare('book');
   await pressLine('Vigario Sample');
-  expect(screen.getByTestId('compare-place')).toHaveTextContent(sheetPlaceText(2, 2));
+  expect(screen.getByTestId('compare-place')).toHaveTextContent(
+    sheetPlaceText(SHEET_COUNT, SHEET_COUNT),
+  );
   expect(markedText(0)).toStrictEqual(['Vigario Sample']);
   await pressLine('Second line');
-  expect(screen.getByTestId('compare-place')).toHaveTextContent(sheetPlaceText(1, 2));
+  expect(screen.getByTestId('compare-place')).toHaveTextContent(sheetPlaceText(1, SHEET_COUNT));
   expect(markedText(0)).toStrictEqual(['Second line']);
 });
 
@@ -157,7 +162,7 @@ test('marks the line that was touched in the picture', async () => {
   await compare('young', 'silent');
   await pressLine('Elisa com 29 anos');
   const canvas = partsOf('compare-canvas', 0);
-  const middle = { x: CANVAS_WIDTH_IN_PIXELS / 2, y: 300 };
+  const middle = { x: CANVAS_WIDTH_IN_PIXELS * HALF, y: 300 };
   tapAt(canvas, middle.x, middle.y + LINE_STEP_IN_PIXELS * lastScale(0));
   await passTime(FLIGHT_TIME);
   expect(markedText(0)).toStrictEqual(['filha de Gil']);

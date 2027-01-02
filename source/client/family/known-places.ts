@@ -43,6 +43,6 @@ type KnownPlaces = Readonly<Record<string, NamedPlace>>;
 
 type NamedPlace = { area?: string; name: string; state?: string };
 
-export type PlaceMatch = { readonly detail: string; readonly placeId: string };
+export type PlaceMatch = { detail: string; placeId: string };
 
 type ReadPlace = { match: PlaceMatch | null };

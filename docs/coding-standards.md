@@ -69,6 +69,10 @@ New logic starts in its layer, and the old folders move there after the screens.
 
 Every layer may use `source/errors`. `source/checks/layer-rules.ts` lists the packages of each one.
 
+## Types
+
+A property of a type has no `readonly`. What is read only is the collection: a list, a map, or a set that nobody needs to change is a `ReadonlyArray`, a `ReadonlyMap`, or a `ReadonlySet`. Only the collection that the code is still building stays plain.
+
 ## Checks
 
 `pnpm run check` runs the checks of this repository, which are its tests, and then `toolkit check`, which runs every check of the [toolkit](https://github.com/rafaelss95/toolkit), `toolkit encrypted` included. Run it before handing off a change.

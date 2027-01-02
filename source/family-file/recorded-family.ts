@@ -10,7 +10,10 @@ import { nameReaderOf } from '#source/family-file/written-names';
 const parentRoles = new Set([DocumentRole.FATHER, DocumentRole.MOTHER]);
 const YEAR_PATTERN = /\d{4}/u;
 
-export function namesOf(ids: ReadonlyArray<string>, { byId }: RecordedFamily): string[] {
+export function namesOf(
+  ids: ReadonlyArray<string>,
+  { byId }: RecordedFamily,
+): ReadonlyArray<string> {
   return ids.map((id) => byId.get(id)?.name ?? '');
 }
 

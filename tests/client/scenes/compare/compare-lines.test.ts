@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { FamilyDocument } from '#source/client/family/family-types';
+import type { Box, FamilyDocument } from '#source/client/family/family-types';
 import { disagreementsOf } from '#source/client/family/disagreements';
 import { setFamily } from '#source/client/family/family-store';
 import {
@@ -8,7 +8,14 @@ import {
   markedLines,
   plainText,
 } from '#source/client/scenes/compare/compare-lines';
-import { agedPerson, recordedDocument, recordedFamily } from '#tests/support/recorded-family';
+import {
+  agedPerson,
+  LINE_WIDTH_IN_PIXELS,
+  recordedDocument,
+  recordedFamily,
+} from '#tests/support/recorded-family';
+
+const LAST_BOTTOM_IN_PIXELS = 30;
 
 function markedTexts(lines: ReadonlyArray<string>, age = '29 anos'): ReadonlyArray<string> {
   const document = recordedDocument('one', { cited: [agedPerson({ age })], lines });
@@ -37,8 +44,9 @@ test('has no mark without a reading', () =>
   expect(markedLines(recordedDocument('one', { lines: ['Elisa'] }), null)).toStrictEqual([]));
 
 test('joins the boxes of the lines and has none without lines', () => {
+  const expected: Box = [0, 0, LINE_WIDTH_IN_PIXELS, LAST_BOTTOM_IN_PIXELS];
   const document: FamilyDocument = recordedDocument('one', { lines: ['one', 'two'] });
-  expect(boxAround(linesOf(document))).toStrictEqual([0, 0, 100, 30]);
+  expect(boxAround(linesOf(document))).toStrictEqual(expected);
   expect(boxAround([])).toBeNull();
 });
 

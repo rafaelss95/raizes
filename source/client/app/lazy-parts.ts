@@ -209,11 +209,11 @@ function tellBrokenPart(part: LazyPart, error: unknown): boolean {
 }
 
 export type LazyPart = {
-  readonly actions: ReadonlyArray<keyof PageActions>;
-  readonly load: () => Promise<StartPart>;
-  readonly needsTexts?: boolean;
-  readonly prepare?: () => Promise<ReadonlyArray<PreparationStep>>;
-  readonly windowName: WindowName | null;
+  actions: ReadonlyArray<keyof PageActions>;
+  load: () => Promise<StartPart>;
+  needsTexts?: boolean;
+  prepare?: () => Promise<ReadonlyArray<PreparationStep>>;
+  windowName: WindowName | null;
 };
 
 type MissingFile = { address: () => string; onRetry: () => void };

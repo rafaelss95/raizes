@@ -18,6 +18,7 @@ const HEIGHT_IN_PIXELS = 600;
 const USUAL_WIDTH_IN_PIXELS = 1000;
 const LEAVING_TIME = 500;
 const OPENING_TIME = 60;
+const PIXEL_RATIO = 2;
 const PLATFORM_STOP = 'disconnect';
 export const scrollBy = vi.fn<(place: ScrollToOptions) => void>();
 export const scrollTo = vi.fn<(place: ScrollToOptions) => void>();
@@ -97,7 +98,7 @@ export function showReaderPage({
   vi.stubGlobal('Image', FakeImage);
   vi.stubGlobal('Path2D', FakePath);
   vi.stubGlobal('ResizeObserver', WatchedSize);
-  vi.stubGlobal('devicePixelRatio', 2);
+  vi.stubGlobal('devicePixelRatio', PIXEL_RATIO);
   vi.stubGlobal('matchMedia', (query: string) => ({
     addEventListener: noop,
     matches: query.includes('no-preference') && !isMotionReduced,

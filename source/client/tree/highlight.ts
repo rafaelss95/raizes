@@ -39,7 +39,7 @@ function cardMatch(id: string): CardMatch {
 function linkedPeople(
   id: string,
   nextIds: (current: string) => ReadonlyArray<string>,
-): Set<string> {
+): ReadonlySet<string> {
   const reached = new Set([id]);
   for (const current of reached) {
     for (const next of nextIds(current)) {

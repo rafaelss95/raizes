@@ -1,8 +1,11 @@
 import { MissingElementError } from '#source/errors/missing-element-error';
 import { ControlElement } from '#tests/client/controls/fakes/control-element';
 
+const CHANNEL_COUNT = 4;
 const LETTER_PIXELS = 8;
+const OPAQUE = 255;
 const PICTURE_ADDRESS = 'data:image/png;base64,';
+const SIDE_COUNT = 2;
 
 export class FakeCanvas extends ControlElement {
   static failingKind: string | null = null;
@@ -51,8 +54,8 @@ export function textsOn({ calls }: FakeCanvas): ReadonlyArray<string> {
 }
 
 function opaquePixels(values: ReadonlyArray<unknown>): Uint8ClampedArray {
-  const [width = 0, height = 0] = values.slice(-2).map(Number);
-  return new Uint8ClampedArray(width * height * 4).fill(255);
+  const [width = 0, height = 0] = values.slice(-SIDE_COUNT).map(Number);
+  return new Uint8ClampedArray(width * height * CHANNEL_COUNT).fill(OPAQUE);
 }
 
 export function recordingContext(calls: CanvasCall[]): object {

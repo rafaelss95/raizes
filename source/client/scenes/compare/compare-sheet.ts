@@ -28,11 +28,13 @@ import {
 } from '#source/client/scenes/documents/sheet-pictures';
 
 const FLIGHT_IN_MILLISECONDS = 420;
+const HALF = 0.5;
 const LINE_REACH_IN_PIXELS = 12;
 const MARK_COLOR = '#ffdf95';
 const MARK_OPACITY = 0.7;
 const SHARPNESS = 2;
 const TABLE_COLOR = '#040404';
+const WIDEST_ROOM = 1.25;
 
 export class CompareSheet {
   readonly #canvas: HTMLCanvasElement;
@@ -162,7 +164,7 @@ export class CompareSheet {
       ? null
       : {
           box: boxOnSheet(sheet, sheet.page),
-          maximumWidth: fitToScreen(sheet.page, canvasSize(this.#canvas), 1.25).width,
+          maximumWidth: fitToScreen(sheet.page, canvasSize(this.#canvas), WIDEST_ROOM).width,
           minimumWidth: 260,
         };
   }
@@ -174,7 +176,7 @@ export class CompareSheet {
     }
     const { clientWidth } = this.#canvas;
     const scale = clientWidth / this.#camera.width;
-    const x = this.#camera.x + (point.x - clientWidth / 2) / scale - sheet.offset;
+    const x = this.#camera.x + (point.x - clientWidth * HALF) / scale - sheet.offset;
     const y = this.#camera.y + (point.y - this.#camera.middle) / scale;
     const reach = LINE_REACH_IN_PIXELS / scale;
     const lines = linesOf(this.#familyDocument).filter((each) => each.sheet === this.#sheetIndex);
@@ -186,14 +188,14 @@ export class CompareSheet {
     const { context, height, width } = prepareCanvas(canvas, SHARPNESS);
     const source = pictureFor(sheetImages, (sheet.width * canvas.width) / camera.width);
     const scale = width / camera.width;
-    this.#camera = { ...camera, middle: height / 2 };
+    this.#camera = { ...camera, middle: height * HALF };
     Object.assign(context, { fillStyle: TABLE_COLOR });
     context.fillRect(0, 0, width, height);
     if (source == null) {
       return;
     }
     context.save();
-    context.translate(width / 2 - camera.x * scale, height / 2 - camera.y * scale);
+    context.translate(width * HALF - camera.x * scale, height * HALF - camera.y * scale);
     context.scale(scale, scale);
     context.imageSmoothingQuality = 'high';
     drawSheet({ context }, { image: source, index: this.#sheetIndex, sheet });
@@ -211,7 +213,7 @@ export class CompareSheet {
   }
 
   #place(camera: Camera): void {
-    this.#camera = { ...camera, middle: this.#canvas.clientHeight / 2 };
+    this.#camera = { ...camera, middle: this.#canvas.clientHeight * HALF };
     this.#wake();
   }
 

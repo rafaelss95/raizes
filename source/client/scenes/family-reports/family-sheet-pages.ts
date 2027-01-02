@@ -20,11 +20,15 @@ import {
   weakParentsText,
 } from '#source/client/texts/family-reports-texts';
 
+const COLUMN_COUNT = 2;
+const MEDIUM_SCALE = 0.92;
 const SECTION_ROOM = 54;
+const SMALL_SCALE = 0.84;
 const columns = { gap: 16, label: 86, number: 20 };
-const scales = [1, 0.92, 0.84] as const;
+const gaps = { heading: 10, row: 3, rule: 2, section: 4 };
+const scales = [1, MEDIUM_SCALE, SMALL_SCALE] as const;
 const { side } = printedPageSize;
-const CONTENT_WIDTH_IN_POINTS = printedPageSize.width - side * 2;
+const CONTENT_WIDTH_IN_POINTS = printedPageSize.width - side - side;
 const styles = {
   heading: { ...textStyles.heading, lineHeight: 25, size: 20 },
   label: { ...textStyles.label, lineHeight: 14, size: 9.5 },
@@ -73,7 +77,7 @@ function writeChild(
   place: number,
   look: SheetStyles,
 ): void {
-  const [nameColumn, unionColumn] = columnPlaces(2, columns.number);
+  const [nameColumn, unionColumn] = columnPlaces(COLUMN_COUNT, columns.number);
   if (nameColumn == null || unionColumn == null) {
     return;
   }
@@ -91,7 +95,7 @@ function writeChild(
     },
     { blocks: unions.map((text) => ({ style: look.text, text })), place: unionColumn },
   ]);
-  writer.skip(3);
+  writer.skip(gaps.row);
 }
 
 function writeDocuments(
@@ -99,7 +103,7 @@ function writeDocuments(
   documents: ReadonlyArray<SheetDocument>,
   look: SheetStyles,
 ): void {
-  const places = columnPlaces(2, 0);
+  const places = columnPlaces(COLUMN_COUNT, 0);
   for (let start = 0; start < documents.length; start += places.length) {
     const row = documents.slice(start, start + places.length);
     writeCells(
@@ -119,7 +123,7 @@ function writeDocuments(
             ];
       }),
     );
-    writer.skip(4);
+    writer.skip(gaps.section);
   }
 }
 
@@ -141,9 +145,9 @@ function writePeople(writer: BookWriter, { people }: SheetContents, look: SheetS
       { blocks: [{ style: look.label, text: label }], place: { width: columns.label, x: side } },
       ...places.map((place, index) => ({ blocks: [{ style, text: texts[index] ?? '' }], place })),
     ]);
-    writer.skip(2);
+    writer.skip(gaps.rule);
     writer.rule();
-    writer.skip(3);
+    writer.skip(gaps.row);
   }
 }
 
@@ -152,7 +156,7 @@ function writeSection(writer: BookWriter, title: string, look: SheetStyles): voi
   writer.room(SECTION_ROOM);
   writer.write(title, look.section);
   writer.rule();
-  writer.skip(4);
+  writer.skip(gaps.section);
 }
 
 async function writtenSheet(
@@ -165,7 +169,7 @@ async function writtenSheet(
   const writer = await createdWriter(printedPageSize);
   writer.startPage();
   writer.write(title, look.heading);
-  writer.skip(10);
+  writer.skip(gaps.heading);
   writePeople(writer, contents, look);
   if (union != null) {
     writeCells(writer, [
