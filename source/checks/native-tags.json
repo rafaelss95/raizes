@@ -1,1 +1,11 @@
-{}
+{
+  "source/client/design-system/film-choices.tsx": ["b", "small"],
+  "source/client/design-system/film-corner.tsx": ["button"],
+  "source/client/design-system/film-ending.tsx": ["p", "strong"],
+  "source/client/design-system/film-picture.tsx": ["p"],
+  "source/client/design-system/map-controls.tsx": ["button", "p"],
+  "source/client/design-system/map-pin.tsx": ["button"],
+  "source/client/design-system/map-row.tsx": ["button", "h3", "p", "small", "strong"],
+  "source/client/design-system/map-sheet.tsx": ["button", "h2", "p"],
+  "source/client/design-system/spotlight-note.tsx": ["button", "h2", "p"]
+}

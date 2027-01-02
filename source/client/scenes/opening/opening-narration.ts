@@ -1,5 +1,6 @@
 import type { OpeningScene } from '#source/client/scenes/opening/opening-types';
 import { isViewer } from '#source/client/app/viewer';
+import { FilmStage } from '#source/client/design-system/film-ending';
 import { isBirthdayToday } from '#source/client/family/birthday-today';
 import { firstName } from '#source/client/family/names';
 import { isFemale } from '#source/client/family/relatives';
@@ -14,12 +15,22 @@ import {
   unknownAncestorsText,
 } from '#source/client/texts/opening-texts';
 
-export enum NarrationStage {
-  ARRIVED = 'arrived',
-  COUNTING = 'counting',
-  FINISHED = 'finished',
-  GREETING = 'greeting',
-  READY = 'ready',
+export const narrationAtStart: OpeningNarration = {
+  ancestorCount: null,
+  caption: '',
+  extra: '',
+  sentence: '',
+  stage: FilmStage.GREETING,
+};
+
+export function isSameNarration(one: OpeningNarration, other: OpeningNarration): boolean {
+  const isSameStage = one.stage === other.stage && one.ancestorCount === other.ancestorCount;
+  return (
+    isSameStage &&
+    one.caption === other.caption &&
+    one.extra === other.extra &&
+    one.sentence === other.sentence
+  );
 }
 
 export function openingNarration(scene: OpeningScene, time: number): OpeningNarration {
@@ -27,10 +38,10 @@ export function openingNarration(scene: OpeningScene, time: number): OpeningNarr
   const appearedCount = distinctPersonCount(appeared);
   const level = Math.max(0, ...appeared.map((node) => node.level));
   const stage = stageAt(scene, time, level);
-  const isCounting = stage === NarrationStage.COUNTING;
+  const isCounting = stage === FilmStage.COUNTING;
   return {
     ancestorCount: scene.depth === 0 ? null : appearedCount,
-    caption: time > 0.6 && stage === NarrationStage.GREETING ? greetingFor(scene.id) : '',
+    caption: time > 0.6 && stage === FilmStage.GREETING ? greetingFor(scene.id) : '',
     extra: isCounting ? generationText(scene, level) : descendantText(scene, time),
     sentence: sentenceText(scene, appearedCount),
     stage,
@@ -68,15 +79,15 @@ function sentenceText({ depth, id }: OpeningScene, ancestorCount: number): strin
     : ancestorCountText(ancestorCount, whoText(id));
 }
 
-function stageAt({ arrival, depth }: OpeningScene, time: number, level: number): NarrationStage {
+function stageAt({ arrival, depth }: OpeningScene, time: number, level: number): FilmStage {
   if (time > arrival + 1) {
-    return NarrationStage.READY;
+    return FilmStage.READY;
   } else if (time >= arrival + 0.1) {
-    return NarrationStage.FINISHED;
+    return FilmStage.FINISHED;
   } else if (level === 0) {
-    return NarrationStage.GREETING;
+    return FilmStage.GREETING;
   }
-  return depth > 0 && time < arrival ? NarrationStage.COUNTING : NarrationStage.ARRIVED;
+  return depth > 0 && time < arrival ? FilmStage.COUNTING : FilmStage.ARRIVED;
 }
 
 export type OpeningNarration = {
@@ -84,5 +95,5 @@ export type OpeningNarration = {
   caption: string;
   extra: string;
   sentence: string;
-  stage: NarrationStage;
+  stage: FilmStage;
 };
