@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { g as MovingGroup } from 'motion/react-m';
 import { springEasing } from '#source/client/design-system/easing';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
-import { LeafFigure } from '#source/client/design-system/tree/leaf-drawing';
+import { LeafDefinition, LeafStem } from '#source/client/design-system/tree/leaf-drawing';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
 
 const DEGREES_PER_RADIAN = 57.2958;
@@ -22,7 +22,7 @@ export function TimelineTree({ space, tree }: TimelineTreeProps): ReactNode {
   return (
     <div className="timeline-tree" data-part="timeline-tree" ref={ground}>
       <svg aria-hidden="true" className="timeline-tree-drawing" height={height} width={width}>
-        <LeafShape />
+        <LeafDefinition id={LEAF_ID} />
         <g data-part="wood" fill={ink}>
           <path d={trunk} />
           {limbs.map(({ level, path }) => (
@@ -56,7 +56,7 @@ function Foliage({ index, ink, spray }: FoliageProps): ReactNode {
       }}
     >
       <circle cx={x} cy={y} fill="none" r="80" />
-      <path d={stem} fill="none" stroke={ink} strokeLinecap="round" strokeWidth="1.1" />
+      <LeafStem ink={ink} path={stem} />
       {leaves.map((leaf) => (
         <use
           fill={leaf.ink}
@@ -66,16 +66,6 @@ function Foliage({ index, ink, spray }: FoliageProps): ReactNode {
         />
       ))}
     </MovingGroup>
-  );
-}
-
-function LeafShape(): ReactNode {
-  return (
-    <defs>
-      <g id={LEAF_ID}>
-        <LeafFigure />
-      </g>
-    </defs>
   );
 }
 

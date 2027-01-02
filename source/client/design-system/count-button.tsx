@@ -1,16 +1,15 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
+import { IconPressable } from '#source/client/design-system/button';
 import '#source/client/design-system/count-button.css';
 
 export function CountButton(props: CountButtonProps): ReactNode {
   return (
-    <button
-      aria-expanded={props.isExpanded}
-      aria-label={props.label}
+    <IconPressable
       className="button count-button icon-button"
-      data-label={props.label}
-      onClick={props.onPress}
-      type="button"
+      isExpanded={props.isExpanded}
+      label={props.label}
+      onPress={props.onPress}
     >
       <props.icon size={19} weight={1.8} />
       {props.count == null ? null : (
@@ -18,7 +17,7 @@ export function CountButton(props: CountButtonProps): ReactNode {
           {props.count}
         </span>
       )}
-    </button>
+    </IconPressable>
   );
 }
 

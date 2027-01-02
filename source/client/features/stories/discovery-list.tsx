@@ -6,6 +6,7 @@ import type { DiscoveryLink } from '#source/client/discoveries/discovery-links';
 import { pageAction } from '#source/client/app/page-actions';
 import { personAddress } from '#source/client/app/page-address';
 import { NoteCard, NoteCardLook, NoteCards } from '#source/client/design-system/note-card';
+import { Section, SectionLook } from '#source/client/design-system/section';
 import { bestDiscoveries, subjectKinship } from '#source/client/discoveries/best-discoveries';
 import { DiscoveryLinkKind, discoveryLinkRows } from '#source/client/discoveries/discovery-links';
 import { discoverySections } from '#source/client/discoveries/discovery-sections';
@@ -94,7 +95,11 @@ function slaveryList(): ReadonlyArray<GrowingSection> {
 
 function titledList(tab: DiscoveryTab): ReadonlyArray<GrowingSection> {
   return discoverySections(tab).map(({ cards, title }) => ({
-    frame: (rows) => <NoteCards.Section title={title}>{rows}</NoteCards.Section>,
+    frame: (rows) => (
+      <Section look={SectionLook.CARDS} title={title}>
+        <NoteCards.Root>{rows}</NoteCards.Root>
+      </Section>
+    ),
     key: title,
     rows: cards.map((card) => (): ReactNode => discoveryNote(card)),
   }));

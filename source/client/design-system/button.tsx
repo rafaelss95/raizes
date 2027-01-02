@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
 import '#source/client/design-system/button.css';
 
@@ -26,6 +26,7 @@ export enum ButtonRowLook {
   SPLIT = 'split',
 }
 
+export const ICON_BUTTON_CLASS = 'button button-icon';
 export const lookClasses = {
   [ButtonLook.DANGER]: 'button danger',
   [ButtonLook.MARKED]: 'button button-marked',
@@ -55,16 +56,32 @@ export function Button(props: ButtonProps): ReactNode {
 
 export function IconButton(props: IconButtonProps): ReactNode {
   return (
+    <IconPressable
+      className={ICON_BUTTON_CLASS}
+      isDisabled={props.isDisabled}
+      label={props.label}
+      onPress={props.onPress}
+      part={props.part}
+    >
+      <props.icon />
+    </IconPressable>
+  );
+}
+
+export function IconPressable(props: IconPressableProps): ReactNode {
+  return (
     <button
+      aria-expanded={props.isExpanded}
       aria-label={props.label}
-      className="button button-icon"
+      className={props.className}
       data-label={props.label}
       data-part={props.part}
       disabled={props.isDisabled}
       onClick={props.onPress}
+      ref={props.ref}
       type="button"
     >
-      <props.icon />
+      {props.children}
     </button>
   );
 }
@@ -136,6 +153,16 @@ type ButtonRowProps = { children: ReactNode; look?: ButtonRowLook | undefined };
 type IconButtonProps = ButtonPress & IconContent;
 
 type IconContent = { icon: IconComponent; label: string };
+
+type IconPressableParts = {
+  children: ReactNode;
+  className: string;
+  isExpanded?: boolean | undefined;
+  label: string;
+  ref?: Ref<HTMLButtonElement> | undefined;
+};
+
+type IconPressableProps = ButtonPress & IconPressableParts;
 
 type PressableProps = {
   children: ReactNode;

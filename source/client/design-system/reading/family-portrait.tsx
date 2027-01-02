@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { classNames } from '#source/client/design-system/class-names';
+import '#source/client/design-system/spoken-text.css';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
 import { Words, WordsTag } from '#source/client/design-system/typography';
 
@@ -68,7 +69,7 @@ export function Figure(props: FigureProps): ReactNode {
       <Words className="figure-years" tag={WordsTag.NOTE}>
         {props.years}
       </Words>
-      {props.spoken == null ? null : <span className="spoken">{props.spoken}</span>}
+      {props.spoken == null ? null : <span className="spoken-text">{props.spoken}</span>}
     </button>
   );
 }

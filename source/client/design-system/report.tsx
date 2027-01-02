@@ -125,17 +125,6 @@ function Root({ children, look }: RootProps): ReactNode {
   );
 }
 
-function Section({ children, title }: SectionProps): ReactNode {
-  return (
-    <section className="report-section">
-      <Words className="report-heading" tag={WordsTag.HEADING_3}>
-        {title}
-      </Words>
-      {children}
-    </section>
-  );
-}
-
 function Person({ children, name, onOpen }: PersonProps): ReactNode {
   return (
     <section className="sheet-person">
@@ -172,7 +161,6 @@ export const Report = {
   Person,
   Pill,
   Root,
-  Section,
   Summary,
 } as const;
 
@@ -205,7 +193,5 @@ type ReportFact = { label: string; text: string };
 type RootLook = { look: ReportLook };
 
 type RootProps = PartProps & RootLook;
-
-type SectionProps = { children: ReactNode; title: string };
 
 type TextProps = { text: string };

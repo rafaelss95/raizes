@@ -13,6 +13,7 @@ import {
   Report,
   ReportLook,
 } from '#source/client/design-system/report';
+import { Section, SectionLook } from '#source/client/design-system/section';
 import { DescentState } from '#source/client/family/descendants';
 import { sheetRows } from '#source/client/scenes/family-reports/sheet-contents';
 import { familySheetTexts, weakParentsText } from '#source/client/texts/family-reports-texts';
@@ -27,7 +28,7 @@ export function FamilySheetBody({ actions, contents }: FamilySheetBodyProps): Re
         ))}
       </Report.Couple>
       {union != null && <Report.Facts facts={[union]} look={FactsLook.UNION} />}
-      <Report.Section title={familySheetTexts.children}>
+      <Section look={SectionLook.REPORT} title={familySheetTexts.children}>
         {children.length === 0 ? (
           <Report.Notice text={familySheetTexts.childless} />
         ) : (
@@ -37,8 +38,8 @@ export function FamilySheetBody({ actions, contents }: FamilySheetBodyProps): Re
             ))}
           </Report.People>
         )}
-      </Report.Section>
-      <Report.Section title={familySheetTexts.documents}>
+      </Section>
+      <Section look={SectionLook.REPORT} title={familySheetTexts.documents}>
         {documents.length === 0 ? (
           <Report.Notice text={familySheetTexts.undocumented} />
         ) : (
@@ -48,7 +49,7 @@ export function FamilySheetBody({ actions, contents }: FamilySheetBodyProps): Re
             ))}
           </Report.People>
         )}
-      </Report.Section>
+      </Section>
     </Report.Root>
   );
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ScenePart } from '#source/client/tree/scene-part';
 import type { NearnessByKey, WorldLook } from '#source/client/tree/world-look';
-import { LeafDefinition, LeafGroup } from '#source/client/design-system/tree/leaf-drawing';
+import { LEAF_ID, LeafDefinition, LeafGroup } from '#source/client/design-system/tree/leaf-drawing';
 import { GroupFrame } from '#source/client/design-system/tree/tree-drawing';
 import { isLinesView } from '#source/client/tree/canopy-measures';
 import { DirectUnionLine, KinLinePaths, UnionLine } from '#source/client/tree/couple-signs';
@@ -28,7 +28,7 @@ function CanopyDrawing({ look }: TreeDrawingProps): ReactNode {
   }));
   return (
     <>
-      <LeafDefinition />
+      <LeafDefinition id={LEAF_ID} />
       <LeafGroup>
         {drawnParts(scene.tiles, nearnessByKey).map(({ key, look: tile }) => (
           <LeafTile key={key} look={tile} nearness={nearnessOf(nearnessByKey, key)} />

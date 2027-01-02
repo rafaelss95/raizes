@@ -3,6 +3,7 @@ import type { Descendant, DescendantFamily } from '#source/client/family/descend
 import type { ReportActions } from '#source/client/features/family-reports/report-actions';
 import type { DescendantsReport } from '#source/client/scenes/family-reports/report-types';
 import { NoteTone, Report, ReportLook } from '#source/client/design-system/report';
+import { Section, SectionLook } from '#source/client/design-system/section';
 import { DescentState, ROOT_NUMBER } from '#source/client/family/descendants';
 import { personOf } from '#source/client/family/family-store';
 import { kinshipToRoot } from '#source/client/family/kinship-to-root';
@@ -36,7 +37,7 @@ export function DescendantsBody({ actions, report }: DescendantsBodyProps): Reac
       {generations.map(({ families }, index) => {
         const title = generationTitle(index + 1);
         return (
-          <Report.Section key={title} title={title}>
+          <Section key={title} look={SectionLook.REPORT} title={title}>
             {families.map((family) => (
               <FamilyEntry
                 actions={actions}
@@ -44,7 +45,7 @@ export function DescendantsBody({ actions, report }: DescendantsBodyProps): Reac
                 key={`${family.number} ${family.couple.value}`}
               />
             ))}
-          </Report.Section>
+          </Section>
         );
       })}
     </Report.Root>

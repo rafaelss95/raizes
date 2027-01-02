@@ -4,6 +4,7 @@ import type { Reading } from '#source/client/family/disagreements';
 import type { FamilyDocument } from '#source/client/family/family-types';
 import type { MarkedLine } from '#source/client/scenes/compare/compare-lines';
 import { CompareSide } from '#source/client/design-system/compare-side';
+import { SheetTurns, SheetTurnsLook } from '#source/client/design-system/sheet-turns';
 import { useSheetPicture } from '#source/client/features/compare/use-sheet-picture';
 import { linesOf, plainText } from '#source/client/scenes/compare/compare-lines';
 import { readSheet, sheetOfLine, waitTextOf } from '#source/client/scenes/compare/shown-sheet';
@@ -78,7 +79,8 @@ function SheetText({ familyDocument, marked, onLine }: SheetTextProps): ReactNod
 
 function Turns({ count, onTurn, sheetIndex }: TurnsProps): ReactNode {
   return count < FEWEST_SHEETS_TO_TURN ? null : (
-    <CompareSide.Turns
+    <SheetTurns
+      look={SheetTurnsLook.COMPARE}
       next={{
         isDisabled: sheetIndex + 1 >= count,
         label: compareTexts.nextSheet,

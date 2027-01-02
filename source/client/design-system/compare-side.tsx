@@ -77,32 +77,6 @@ function SaidReading({ children, label }: SaidProps): ReactNode {
   );
 }
 
-function SheetTurns({ next, place, previous }: TurnsProps): ReactNode {
-  const { onPress: onNext } = next;
-  const { onPress: onPrevious } = previous;
-  return (
-    <div className="compare-sheets">
-      <CompareButton
-        isDisabled={previous.isDisabled}
-        label={previous.label}
-        onPress={onPrevious}
-        part="previous-sheet"
-        shape={CompareShape.BACK}
-      />
-      <span aria-live="polite" data-part="compare-place">
-        {place}
-      </span>
-      <CompareButton
-        isDisabled={next.isDisabled}
-        label={next.label}
-        onPress={onNext}
-        part="next-sheet"
-        shape={CompareShape.FORWARD}
-      />
-    </div>
-  );
-}
-
 function SideFrame({ children }: PieceProps): ReactNode {
   return <div className="compare-sides">{children}</div>;
 }
@@ -161,7 +135,6 @@ export const CompareSide = {
   Says: SaidReading,
   Table: PictureTable,
   Text: CompareText,
-  Turns: SheetTurns,
   Wait: WaitButton,
   Zoom: ZoomButtons,
 } as const;
@@ -184,8 +157,6 @@ type PieceProps = { children: ReactNode };
 
 type SaidProps = { children: string; label: string };
 
-type SheetTurn = { isDisabled: boolean; label: string; onPress: () => void };
-
 type SideProps = { children: ReactNode; picture: string };
 
 type TextProps = {
@@ -193,8 +164,6 @@ type TextProps = {
   hasMark?: boolean | undefined;
   text?: Ref<HTMLDivElement> | undefined;
 };
-
-type TurnsProps = { next: SheetTurn; place: string; previous: SheetTurn };
 
 type WaitProps = { children: string | null; onPress: () => void };
 

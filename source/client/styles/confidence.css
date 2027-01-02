@@ -75,15 +75,6 @@
   translate: -50% -50%;
 }
 
-.spoken {
-  clip-path: inset(50%);
-  height: 0.0625rem;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-  width: 0.0625rem;
-}
-
 .weak-link-arc {
   pointer-events: none;
 }

@@ -4,16 +4,6 @@ import { useEntrance } from '#source/client/design-system/entrance';
 import '#source/client/design-system/date-item.css';
 import { Words, WordsTag } from '#source/client/design-system/typography';
 
-export enum DayMood {
-  FULL = 'full',
-  QUIET = 'quiet',
-}
-
-const dayClasses = { [DayMood.FULL]: 'today', [DayMood.QUIET]: 'quiet today' } satisfies Record<
-  DayMood,
-  string
->;
-
 export function DateList(props: DayPartProps): ReactNode {
   return <div className="date-list">{props.children}</div>;
 }
@@ -24,17 +14,6 @@ export function DayCards(props: DayPartProps): ReactNode {
 
 export function DayPortraits(props: DayPartProps): ReactNode {
   return <div className="figures">{props.children}</div>;
-}
-
-export function DaySection(props: DaySectionProps): ReactNode {
-  return (
-    <section className={dayClasses[props.mood]}>
-      <Words className="today-title" tag={WordsTag.HEADING_3}>
-        {props.title}
-      </Words>
-      {props.children}
-    </section>
-  );
 }
 
 export function MonthSection(props: MonthSectionProps): ReactNode {
@@ -61,8 +40,6 @@ function MonthTitle({ children, order }: MonthTitleProps): ReactNode {
 }
 
 type DayPartProps = { children: ReactNode };
-
-type DaySectionProps = { children: ReactNode; mood: DayMood; title: string };
 
 type MonthSectionProps = {
   children: ReactNode;
