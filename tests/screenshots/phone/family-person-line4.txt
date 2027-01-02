@@ -78,8 +78,8 @@ accessibility problems:
       - button "Odila Lago"
       - text: Notas Tocava clarinete na banda da cidade e guardava as partituras em uma caixa de charutos. Mudou de casa três vezes na mesma rua. Profissão Marceneiro da oficina da estação.
       - group: Documentos e fontes
-      - button "Sugerir informação": Sugerir
       - button "Mais"
+      - button "Sugerir informação": Sugerir
       - button "Ver como Fausto"
   - complementary "Você lembra?":
     - text: Você lembra?

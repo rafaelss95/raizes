@@ -59,8 +59,8 @@ accessibility problems:
       - button "Alma Lago"
       - button "Ravi Lago"
       - group: Documentos e fontes
-      - button "Sugerir informação": Sugerir
       - button "Mais"
+      - button "Sugerir informação": Sugerir
   - complementary "Você lembra?":
     - text: Você lembra?
     - paragraph: Em que ano Breno Salina e Alma se casaram?

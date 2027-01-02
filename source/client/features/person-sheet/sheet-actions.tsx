@@ -14,6 +14,14 @@ const MENU_GAP_IN_PIXELS = 6;
 export function SheetActions({ personId }: SheetActionsProps): ReactNode {
   return (
     <SideSheet.Actions>
+      <SideSheet.MenuButton
+        onOpen={({ x, y }) =>
+          pageAction('openPersonMenu')(personId, { x, y: y - MENU_GAP_IN_PIXELS })
+        }
+        part="more-from-panel"
+      >
+        {panelCopy.more}
+      </SideSheet.MenuButton>
       {canSuggest(personId) ? (
         <Button
           label={panelCopy.suggest}
@@ -23,14 +31,6 @@ export function SheetActions({ personId }: SheetActionsProps): ReactNode {
           {panelCopy.shortSuggest}
         </Button>
       ) : null}
-      <SideSheet.MenuButton
-        onOpen={({ x, y }) =>
-          pageAction('openPersonMenu')(personId, { x, y: y - MENU_GAP_IN_PIXELS })
-        }
-        part="more-from-panel"
-      >
-        {panelCopy.more}
-      </SideSheet.MenuButton>
       {personId === viewState.rootId ? null : (
         <Button
           look={ButtonLook.PRIMARY}
