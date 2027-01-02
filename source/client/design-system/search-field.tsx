@@ -1,4 +1,10 @@
 import type { ReactNode } from 'react';
+import '#source/client/design-system/search-field.css';
+
+export enum SearchLook {
+  ROOMY = 'roomy',
+  USUAL = 'usual',
+}
 
 export function SearchField(props: SearchFieldProps): ReactNode {
   return (
@@ -6,6 +12,7 @@ export function SearchField(props: SearchFieldProps): ReactNode {
       aria-label={props.label}
       autoComplete="off"
       className="start-search"
+      data-look={props.look ?? SearchLook.USUAL}
       data-part="search"
       onChange={({ target }) => props.onChange(target.value)}
       placeholder={props.label}
@@ -15,4 +22,9 @@ export function SearchField(props: SearchFieldProps): ReactNode {
   );
 }
 
-type SearchFieldProps = { label: string; onChange: (value: string) => void; value: string };
+type SearchFieldProps = {
+  label: string;
+  look?: SearchLook;
+  onChange: (value: string) => void;
+  value: string;
+};

@@ -4,6 +4,7 @@ import { isKnownPerson } from '#source/client/family/family-store';
 const personPlaces = [
   { key: 'id', selector: '[data-element="world"] [data-id]' },
   { key: 'focus', selector: '[data-element="reading-pane"] [data-focus]' },
+  { key: 'menuPerson', selector: '[data-screen] [data-menu-person]' },
   { key: 'personRow', selector: '[data-element="reading-pane"] [data-person-row]' },
   { key: 'goTo', selector: '[data-element="person-panel"] [data-go-to]' },
   { key: 'person', selector: '[data-element="timeline"] [data-person]' },
@@ -11,7 +12,7 @@ const personPlaces = [
   {
     key: 'goToPerson',
     selector:
-      '[data-element="dates-body"] [data-go-to-person], [data-element="kinship-body"] [data-go-to-person], [data-element="stories-body"] [data-go-to-person]',
+      '[data-element="dates-body"] [data-go-to-person], [data-element="stories-body"] [data-go-to-person]',
   },
 ];
 

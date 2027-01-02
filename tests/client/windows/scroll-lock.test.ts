@@ -20,7 +20,7 @@ test('holds the page while a windowElement is open and gives its position back',
   expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: 'instant', left: 0, top: 40 });
 });
 
-test.each(['dates-modal', 'photo-modal'])('holds the page behind "%s"', (name) => {
+test.each(['dates-modal'])('holds the page behind "%s"', (name) => {
   startSampleControls();
   controlOf(name).hidden = false;
   controlOf(name).fire('mutation');

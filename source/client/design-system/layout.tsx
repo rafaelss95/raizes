@@ -18,6 +18,10 @@ export function Band(props: BandProps): ReactNode {
   return <div className="band">{props.children}</div>;
 }
 
+export function Box(props: BoxProps): ReactNode {
+  return <div>{props.children}</div>;
+}
+
 export function EndRow(props: EndRowProps): ReactNode {
   return <div className="end-row">{props.children}</div>;
 }
@@ -36,6 +40,8 @@ export function Stack(props: StackProps): ReactNode {
 }
 
 type BandProps = { children: ReactNode };
+
+type BoxProps = { children: ReactNode };
 
 type EndRowProps = { children: ReactNode };
 

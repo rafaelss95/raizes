@@ -1,6 +1,6 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
-import { openWindows, WindowName } from '#source/client/app/open-windows';
+import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { viewTransform } from '#source/client/tree/layout-store';
 import { hasMapMoved } from '#source/client/tree/pointer';
@@ -232,12 +232,16 @@ test('keeps the size when the wheel only goes sideways', () => {
 test('opens the kinship of the two people of a link', () => {
   const people = { 'data-child': 'child', 'data-parent': 'father' };
   const limb = new PageElement('path', new Map(Object.entries(people)));
+  const openKinshipPair = vi.fn<(pair: string) => void>();
+  registerPageActions({ openKinshipPair });
   pointAt(limb);
   finger('pointerdown', 1, 200, 200);
   finger('pointerup', 1, 200, 200);
-  expect(openWindows().get(WindowName.KINSHIP)).toBe('child,father');
+  expect(openKinshipPair).toHaveBeenCalledExactlyOnceWith('child,father');
+  const sheet = controlOf('windows');
+  sheet.attributes.set('data-screen', '');
   const preventDefault = vi.fn<() => void>();
-  controlOf('kinship-body').fire('click', { clientX: 201, clientY: 200, preventDefault });
+  sheet.fire('click', { clientX: 201, clientY: 200, preventDefault });
   expect(preventDefault).toHaveBeenCalledOnce();
   expect(viewState.selectedId).toBeNull();
 });

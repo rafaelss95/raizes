@@ -61,7 +61,6 @@ export const SAMPLE_MARKUP = `
 </div>
 <div data-element="document" hidden></div>
 <div data-element="dates-modal" hidden></div>
-<div data-element="kinship-modal" hidden></div>
 <div data-element="stories-modal" hidden></div>
 <div data-element="calendar-modal" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>
@@ -137,7 +136,6 @@ export const SAMPLE_MARKUP = `
   <p data-element="proposal-status"></p>
   <div data-element="proposal-foot"></div>
 </div>
-<div data-element="photo-modal" class="suggestion-modal" hidden></div>
 <div data-element="windows"></div>
 <div data-element="profile-preview"></div>
 <div data-element="recollection-card"></div>

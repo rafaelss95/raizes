@@ -30,6 +30,10 @@
   --list-box-width: min(48rem, 100%);
 }
 
+.suggestion-modal[data-width='small'] {
+  --list-box-width: min(26rem, 100%);
+}
+
 .suggestion-modal[data-width='wide'] {
   --list-box-width: min(60rem, 100%);
 }

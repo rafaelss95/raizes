@@ -6,13 +6,12 @@ import {
   isWeakSibling,
   LinkLevel,
   parentageLevel,
-  parentLevel,
   weakSiblingLevel,
 } from '#source/client/family/link-level';
-import { parentSide } from '#source/client/family/link-words';
 import { firstName } from '#source/client/family/names';
+import { parentageWords } from '#source/client/family/parentage-words';
 import { weakestOf } from '#source/client/family/path-level';
-import { parentIds, siblingsWithoutParents } from '#source/client/family/relatives';
+import { siblingsWithoutParents } from '#source/client/family/relatives';
 import { toldLevelHtml } from '#source/client/levels/told-level';
 import { escapedHtml } from '#source/client/page/dom';
 import { detailLineHtml } from '#source/client/panel/detail-line';
@@ -29,7 +28,7 @@ export function notesOutsideParentage(person: Person): ReadonlyArray<string> {
   return person.notes.filter((note) => note !== told && note !== toldOfSiblings);
 }
 
-export function parentageHtml(person: Person, level: LinkLevel): string {
+function parentageHtml(person: Person, level: LinkLevel): string {
   const doubt = linkDoubt(person);
   const note = parentsNote(person);
   const told = note == null ? '' : reasonHtml(null, note);
@@ -44,18 +43,8 @@ function doubtHtml({ missing, reason }: Doubt): string {
 }
 
 function levelsHtml(person: Person, level: LinkLevel): string {
-  const { id } = person;
-  const parents = parentIds(id).map((parentId) => ({
-    own: parentLevel(parentId, id) ?? level,
-    side: parentSide(id, parentId),
-  }));
-  if (new Set(parents.map(({ own }) => own)).size <= 1) {
-    return toldLevelHtml(id, level, confidenceTexts.levels[level]);
-  }
-  return parents
-    .map(({ own, side }) =>
-      toldLevelHtml(id, own, confidenceTexts.parentLevel(side, confidenceTexts.levels[own])),
-    )
+  return parentageWords(person, level)
+    .map(({ level: own, words }) => toldLevelHtml(person.id, own, words))
     .join('');
 }
 

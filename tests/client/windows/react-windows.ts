@@ -12,9 +12,12 @@ import { setFamily } from '#source/client/family/family-store';
 import { startGlossary } from '#source/client/glossary/glossary-window';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
+import { startKinship } from '#source/client/kinship-window/kinship-window';
 import { startLevelChanges } from '#source/client/levels/level-changes-window';
 import { startOrigins } from '#source/client/origins/origins-window';
 import { startPeople } from '#source/client/people/people-window';
+import { setPhotos } from '#source/client/photos/person-photos';
+import { startPhoto } from '#source/client/photos/photo-window';
 import { startProgress } from '#source/client/progress/progress-window';
 import { startQuestions } from '#source/client/questions/questions-window';
 import { startRecollections } from '#source/client/recollections/recollection-window';
@@ -55,6 +58,7 @@ export const reactWindows = [
     value: godparentKey({ baptismId: 'aunt', name: GODPARENT_NAME }),
   },
   { family: sampleFamily, name: WindowName.HISTORY, start: startHistory, value: '' },
+  { family: sceneFamily, name: WindowName.KINSHIP, start: startKinship, value: 'child,aunt' },
   servedWindow(WindowName.QUESTIONS, startQuestions),
   { family: sampleFamily, name: WindowName.RECOLLECTION, start: startRecollections, value: '' },
   { family: sampleFamily, name: WindowName.SUGGESTIONS, start: startSuggestions, value: '' },
@@ -75,6 +79,15 @@ export const reactWindows = [
     value: '',
   },
   { family: questionFamily(), name: WindowName.ORIGINS, start: startOrigins, value: '' },
+  {
+    family: sceneFamily,
+    name: WindowName.PHOTO,
+    start: (): void => {
+      setPhotos([{ personId: 'aunt', version: 'first' }]);
+      startPhoto();
+    },
+    value: 'aunt',
+  },
   { family: questionFamily(), name: WindowName.PROGRESS, start: startProgress, value: '' },
 ] as const satisfies ReadonlyArray<ReactWindow>;
 
