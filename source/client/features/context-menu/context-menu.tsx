@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
+import { useStore } from '#source/client/app/use-store';
 import { viewState } from '#source/client/app/view-state';
 import { closeMenu, menuStore } from '#source/client/context-menu/menu-store';
 import { PersonAction } from '#source/client/context-menu/person-action';
@@ -10,7 +11,6 @@ import { personOf } from '#source/client/family/family-store';
 import { kinshipLabel } from '#source/client/family/kinship';
 import { firstName } from '#source/client/family/names';
 import { actionText } from '#source/client/texts/context-menu-texts';
-import { useStore } from '#source/client/use-store';
 
 const icons = {
   [PersonAction.DESCENDANTS]: ActionIconName.TREE,

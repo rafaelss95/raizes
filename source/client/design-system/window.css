@@ -1,0 +1,11 @@
+@import '#source/client/styles/breakpoints.css';
+
+.suggestion-modal[data-height='steady'] .suggestion-box {
+  @media (--desktop) {
+    height: min(45rem, calc(100dvh - 2rem));
+  }
+
+  @media (--phone) {
+    height: 88dvh;
+  }
+}

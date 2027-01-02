@@ -1,14 +1,14 @@
 import type { TargetAndTransition } from 'motion/react';
-import { useReducedMotion } from 'motion/react';
 import type { ScreenPoint } from '#source/client/design-system/point-menu-place';
-import { springCurve } from '#source/client/motion/easing';
+import { springEasing } from '#source/client/design-system/easing';
+import { useMotionReduced } from '#source/client/design-system/use-screen';
 
-const entering = { duration: 0.3, ease: springCurve } as const;
+const entering = { duration: 0.3, ease: springEasing } as const;
 const leaving = { duration: 0.15, ease: 'easeIn' } as const;
 const still = { duration: 0 } as const;
 
 export function useMenuMovement({ x, y }: ScreenPoint): MenuMovement {
-  const isStill = useReducedMotion() === true;
+  const isStill = useMotionReduced();
   return {
     animate: {
       opacity: 1,

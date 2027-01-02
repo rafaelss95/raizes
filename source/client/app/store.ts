@@ -1,13 +1,9 @@
 export class Store<T> {
-  #value: T;
   readonly #listeners = new Set<() => void>();
+  #value: T;
 
   constructor(value: T) {
     this.#value = value;
-  }
-
-  current(): T {
-    return this.#value;
   }
 
   change(value: T): void {
@@ -18,6 +14,10 @@ export class Store<T> {
     for (const listener of this.#listeners) {
       listener();
     }
+  }
+
+  current(): T {
+    return this.#value;
   }
 
   subscribe(listener: () => void): () => void {

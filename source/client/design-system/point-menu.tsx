@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { Menu } from '@base-ui/react/menu';
-import { AnimatePresence, motion } from 'motion/react';
+import { div as Moving } from 'motion/react-m';
 import { useEffect, useMemo, useState } from 'react';
 import type { ActionIconName } from '#source/client/design-system/action-icon';
 import type { ScreenPoint } from '#source/client/design-system/point-menu-place';
 import { ActionIcon } from '#source/client/design-system/action-icon';
 import { useMenuMovement } from '#source/client/design-system/menu-movement';
+import { MotionScope } from '#source/client/design-system/motion-scope';
 import { pointMenuPlace } from '#source/client/design-system/point-menu-place';
 import '#source/client/design-system/point-menu.css';
 
@@ -24,7 +25,7 @@ function PointMenuRoot(props: PointMenuProps): ReactNode {
       }}
       open={isOpen}
     >
-      <AnimatePresence>
+      <MotionScope>
         {isOpen ? (
           <Menu.Portal keepMounted>
             <Menu.Backdrop className="point-menu-backdrop" />
@@ -33,7 +34,7 @@ function PointMenuRoot(props: PointMenuProps): ReactNode {
             </PlacedMenu>
           </Menu.Portal>
         ) : null}
-      </AnimatePresence>
+      </MotionScope>
     </Menu.Root>
   );
 }
@@ -85,7 +86,7 @@ function PlacedMenu(props: PlacedMenuProps): ReactNode {
             setArea({ height: element.offsetHeight, width: element.offsetWidth });
           }
         }}
-        render={<motion.div animate={animate} exit={exit} initial={initial} />}
+        render={<Moving animate={animate} exit={exit} initial={initial} />}
       >
         <MenuBody detail={props.detail} title={props.title}>
           {props.children}

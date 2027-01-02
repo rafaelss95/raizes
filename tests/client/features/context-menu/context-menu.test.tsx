@@ -2,12 +2,12 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
-import { ContextMenu } from '#source/client/context-menu/context-menu';
 import { panelActions, treeActions } from '#source/client/context-menu/menu-actions';
 import { hideMenu, showMenu } from '#source/client/context-menu/menu-store';
 import { PersonAction } from '#source/client/context-menu/person-action';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
+import { ContextMenu } from '#source/client/features/context-menu/context-menu';
 import { actionText, contextMenuCopy } from '#source/client/texts/context-menu-texts';
 import { placeAt } from '#tests/client/scenes/fakes/place';
 import { sceneFamily } from '#tests/support/scene-family';

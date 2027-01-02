@@ -1,6 +1,6 @@
 import type { Place } from '#source/client/context-menu/menu-place';
 import type { PersonAction } from '#source/client/context-menu/person-action';
-import { Store } from '#source/client/store';
+import { Store } from '#source/client/app/store';
 
 export const menuStore = new Store<ShownMenu>({
   actions: [],

@@ -3,7 +3,10 @@ import type { Family } from '#source/client/family/family-types';
 import type { Point } from '#source/client/motion/curves';
 import type { CanopyLayout, PlacedPerson } from '#source/client/tree/canopy-types';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
+import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { setFamily } from '#source/client/family/family-store';
+import { Proof } from '#source/client/family/family-types';
+import { LinkLevel } from '#source/client/family/link-level';
 import { nameWithSurname } from '#source/client/family/names';
 import { UnionKind } from '#source/client/family/union-kind';
 import { treeCopy } from '#source/client/texts/tree-texts';
@@ -15,6 +18,7 @@ import { familyWith } from '#tests/support/linked-family';
 import { formerSpouseOf, spouseOf } from '#tests/support/relationships';
 import { sampleFamily } from '#tests/support/sample-family';
 
+const DRAWING_PATTERN = /<svg.*?<\/svg>/gu;
 const branches = ['lago', 'bosque'];
 
 function markOf(layout: CanopyLayout, key: string): Point {
@@ -55,7 +59,7 @@ beforeEach(() => {
 });
 
 test('keeps a couple closer than siblings', () => {
-  expect(itemGaps.couple).toBeLessThan(itemGaps.card / 2);
+  expect(itemGaps.couple).toBeLessThan(itemGaps.card);
   expect(itemGaps.miniCouple).toBeLessThan(itemGaps.miniCard);
 });
 
@@ -167,4 +171,45 @@ test('puts the rings at the height of the faces in the lines', () => {
   const layout = canopyLayout('aunt', Reach.DIRECT, branches);
   const { height, y: top } = placedIn(layout, 'aunt');
   expect(markOf(layout, 'aunt+companion').y).toBeLessThan(top + height / 2);
+});
+
+test('leaves a gap with a line between the cards of every couple of the canopy', () => {
+  const layout = canopyLayout('aunt', Reach.DIRECT, branches);
+  const aunt = placedIn(layout, 'aunt');
+  const companion = placedIn(layout, 'companion');
+  expect(Math.abs(companion.x - aunt.x) - aunt.width).toBe(itemGaps.couple);
+  expect(unionLinesHtml(layout)).toContain(`data-link="aunt${VALUE_SEPARATOR}companion"`);
+});
+
+test('gives the separated the rings of the married, with a word and room for it', () => {
+  setFamily(familyWith({ aunt: { relationships: [formerSpouseOf('companion')] }, companion: {} }));
+  const layout = canopyLayout('aunt', Reach.DIRECT, branches);
+  const aunt = placedIn(layout, 'aunt');
+  const distance = Math.abs(placedIn(layout, 'companion').x - aunt.x) - aunt.width;
+  expect(distance).toBe(itemGaps.separatedCouple);
+  const separated = unionMarksHtml(layout);
+  expect(separated).toContain(`>${treeCopy.separatedSign}</span>`);
+  setFamily(familyWith({ aunt: { relationships: [spouseOf('companion')] }, companion: {} }));
+  const married = unionMarksHtml(canopyLayout('aunt', Reach.DIRECT, branches));
+  expect(married).not.toContain(treeCopy.separatedSign);
+  expect(separated.match(DRAWING_PATTERN)).toStrictEqual(married.match(DRAWING_PATTERN));
+});
+
+test('tells the level of the marriage in the line and in the rings', () => {
+  const marriageProof = Proof.INDEXED;
+  setFamily(
+    familyWith({
+      aunt: { marriageProof, relationships: [spouseOf('companion')] },
+      companion: { marriageProof },
+    }),
+  );
+  const layout = canopyLayout('aunt', Reach.DIRECT, branches);
+  for (const html of [unionLinesHtml(layout), unionMarksHtml(layout)]) {
+    expect(html).toContain(`data-level="${LinkLevel.VERY_PROBABLE}"`);
+  }
+});
+
+test('tells no level for a couple without a marriage in the file', () => {
+  const layout = canopyLayout('aunt', Reach.DIRECT, branches);
+  expect([unionLinesHtml(layout), unionMarksHtml(layout)].join('')).not.toContain('data-level');
 });

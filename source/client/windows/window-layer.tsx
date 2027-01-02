@@ -1,0 +1,56 @@
+import type { ReactNode } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
+import type { WindowName } from '#source/client/app/open-windows';
+import type { CloseGuard } from '#source/client/design-system/window-frame';
+import type { WindowScreen } from '#source/client/windows/window-screens';
+import { closeWindow } from '#source/client/app/open-windows';
+import { showIn } from '#source/client/app/react-root';
+import { useOpenWindows } from '#source/client/app/use-page-state';
+import { useStore, useStoreValue } from '#source/client/app/use-store';
+import { MotionScope } from '#source/client/design-system/motion-scope';
+import { WindowFrameProvider } from '#source/client/design-system/window-frame';
+import { elementOf } from '#source/client/page/dom';
+import { coverPage } from '#source/client/windows/scroll-lock';
+import { guardWindow, instantWindows, screens } from '#source/client/windows/window-screens';
+
+export function startWindowLayer(): void {
+  showIn(elementOf('windows', HTMLElement), <WindowLayer />);
+}
+
+function WindowLayer(): ReactNode {
+  const openWindows = useOpenWindows();
+  const registered = useStore(screens);
+  const shown = [...openWindows].flatMap(([name, value]) => {
+    const screen = registered.get(name);
+    return screen == null ? [] : [{ name, screen, value }];
+  });
+  useLayoutEffect(() => coverPage(shown.length), [shown.length]);
+  return (
+    <MotionScope>
+      {shown.map(({ name, screen, value }) => (
+        <ScreenFrame key={name} name={name} screen={screen} value={value} />
+      ))}
+    </MotionScope>
+  );
+}
+
+function ScreenFrame({ name, screen: Screen, value }: ScreenFrameProps): ReactNode {
+  const isInstant = useStoreValue(instantWindows, (names) => names.has(name));
+  const frame = useMemo(
+    () => ({
+      guard: (canClose: CloseGuard): void => guardWindow(name, canClose),
+      isInstant,
+      name,
+      onClose: (): void => closeWindow(name),
+      value,
+    }),
+    [isInstant, name, value],
+  );
+  return (
+    <WindowFrameProvider value={frame}>
+      <Screen onClose={() => closeWindow(name)} value={value} />
+    </WindowFrameProvider>
+  );
+}
+
+type ScreenFrameProps = { name: WindowName; screen: WindowScreen; value: string };
