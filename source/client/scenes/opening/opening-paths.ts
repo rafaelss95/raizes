@@ -1,9 +1,8 @@
-import { openWindows } from '#source/client/app/open-windows';
+import { openWindows, openWindowsStore, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { shownPersonId } from '#source/client/app/page-address';
 import { isViewer } from '#source/client/app/viewer';
 import { firstName } from '#source/client/family/names';
-import { elementOf } from '#source/client/page/dom';
 import { whoText } from '#source/client/scenes/opening/opening-narration';
 import { nearestText, openingTexts, treeBeginningText } from '#source/client/texts/opening-texts';
 
@@ -17,12 +16,12 @@ export enum OpeningPath {
 
 const windowPaths = {
   [OpeningPath.DOCUMENTS]: {
+    name: WindowName.ARCHIVE,
     open: (): void => pageAction('openArchive')(),
-    windowId: 'archive-modal',
   },
   [OpeningPath.STORIES]: {
+    name: WindowName.STORIES,
     open: (): void => pageAction('openStories')(),
-    windowId: 'stories-modal',
   },
 } as const satisfies Record<WindowPath, PathWindow>;
 
@@ -38,22 +37,22 @@ export function firstPathTitle(id: string): string {
 }
 
 export function followPath(path: WindowPath, onReturn: () => void): void {
-  const { open, windowId } = windowPaths[path];
+  const { name, open } = windowPaths[path];
   const personId = shownPersonId();
   open();
-  elementOf(windowId, HTMLElement).addEventListener(
-    'close',
-    () => {
-      setTimeout(() => {
-        if (openWindows().size === 0 && shownPersonId() === personId) {
-          onReturn();
-        }
-      }, 0);
-    },
-    { once: true },
-  );
+  const stopWatching = openWindowsStore.subscribe(() => {
+    if (openWindows().has(name)) {
+      return;
+    }
+    stopWatching();
+    setTimeout(() => {
+      if (openWindows().size === 0 && shownPersonId() === personId) {
+        onReturn();
+      }
+    }, 0);
+  });
 }
 
-type PathWindow = { open: () => void; windowId: string };
+type PathWindow = { name: WindowName; open: () => void };
 
 type WindowPath = Exclude<OpeningPath, OpeningPath.TREE>;

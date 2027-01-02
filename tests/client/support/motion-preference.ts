@@ -12,5 +12,6 @@ export function preferMotion(preference: MotionPreference): void {
   vi.stubGlobal('matchMedia', (query: string) => ({
     addEventListener: vi.fn<() => void>(),
     matches: query === FREE_MOTION_QUERY && isFree,
+    removeEventListener: vi.fn<() => void>(),
   }));
 }

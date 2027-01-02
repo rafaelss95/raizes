@@ -12,6 +12,10 @@
 }
 
 .map-area {
+  --name-left: 0;
+  --name-top: 0;
+  --pin-color: var(--neutral);
+  --pin-diameter: 1.75rem;
   background-color: var(--map-sea);
   border: 0.0625rem solid var(--border);
   border-radius: var(--radius-12);
@@ -24,27 +28,10 @@
   -webkit-user-select: none;
 }
 
-.map-area:has(.map-sheet.open) .map-jumps {
+.map-area:has(.map-sheet[data-open]) .map-jumps {
   @media (--phone) {
     --map-jumps-display: none;
   }
-}
-
-.map-canvas {
-  display: block;
-  height: 100%;
-  inset: 0;
-  position: absolute;
-  touch-action: none;
-  width: 100%;
-}
-
-.map-canvas:active {
-  cursor: grabbing;
-}
-
-.map-canvas:not(:active) {
-  cursor: grab;
 }
 
 .map-clear {
@@ -73,6 +60,10 @@
   width: 0.625rem;
 }
 
+.map-drawing {
+  display: block;
+}
+
 .map-empty {
   background-color: var(--surface);
   border: 0.0625rem solid var(--border);
@@ -96,14 +87,8 @@
   display: block;
 }
 
-.map-journey {
-  --pill-ink: var(--accent);
-  align-items: center;
-  display: flex;
-  gap: var(--space-6);
-}
-
 .map-jumps {
+  border: 0;
   display: var(--map-jumps-display, flex);
   gap: var(--space-6);
   left: 0;
@@ -147,6 +132,13 @@
   white-space: nowrap;
 }
 
+.map-pill[data-icon] {
+  --pill-ink: var(--accent);
+  align-items: center;
+  display: flex;
+  gap: var(--space-6);
+}
+
 .map-pin {
   background-color: transparent;
   border: 0;
@@ -176,20 +168,11 @@
 .map-pin-name {
   color: var(--text);
   font: 600 var(--font-size-13-5)/1.125rem var(--font-serif);
+  left: var(--name-left);
   position: absolute;
   text-shadow: 0 0 0.1875rem var(--map-land), 0 0 0.1875rem var(--map-land), 0 0 0.3125rem var(--map-land), 0 0.0625rem 0.3125rem var(--map-land);
+  top: var(--name-top);
   white-space: nowrap;
-}
-
-.map-pin.chosen {
-  --pin-ring: 0 0 0 0.25rem var(--surface), 0 0 0 0.4375rem var(--pin-color);
-  z-index: var(--layer-map-chosen-pin);
-}
-
-.map-pin.probable {
-  --pin-border: 0.125rem dashed var(--pin-color);
-  --pin-fill: var(--surface);
-  --pin-ink: var(--pin-color);
 }
 
 .map-pin:focus-visible {
@@ -201,11 +184,27 @@
   outline-offset: 0.25rem;
 }
 
+.map-pin[aria-current='true'] {
+  --pin-ring: 0 0 0 0.25rem var(--surface), 0 0 0 0.4375rem var(--pin-color);
+  z-index: var(--layer-map-chosen-pin);
+}
+
+.map-pin[data-look='probable'] {
+  --pin-border: 0.125rem dashed var(--pin-color);
+  --pin-fill: var(--surface);
+  --pin-ink: var(--pin-color);
+}
+
 .map-pins {
   inset: 0;
   overflow: hidden;
   pointer-events: none;
   position: absolute;
+}
+
+.map-route {
+  fill: none;
+  stroke-linejoin: round;
 }
 
 .map-row {
@@ -224,6 +223,7 @@
 
 .map-row-arrow {
   color: var(--text-soft);
+  display: flex;
   flex: none;
 }
 
@@ -252,6 +252,17 @@
   border-bottom: 0.0625rem solid var(--border-soft);
 }
 
+.map-scale {
+  fill: var(--map-name);
+  font: 0.71875rem var(--font-system);
+}
+
+.map-scale-bar {
+  fill: none;
+  stroke: var(--map-name);
+  stroke-width: 1.5;
+}
+
 .map-see-person {
   background-color: transparent;
   border: 0;
@@ -263,18 +274,70 @@
   padding: 0 var(--space-6);
 }
 
+.map-shape {
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-shape:not([data-look='area']) {
+  fill: var(--shape-fill, none);
+  stroke: var(--shape-line, none);
+  stroke-width: var(--shape-width, 0.8);
+}
+
+.map-shape[data-look='area'] {
+  opacity: 0.1;
+}
+
+.map-shape[data-look='border'] {
+  --shape-line: var(--map-state);
+}
+
+.map-shape[data-look='home'] {
+  --shape-fill: var(--map-home);
+}
+
+.map-shape[data-look='home-edge'] {
+  --shape-line: var(--map-edge);
+  --shape-width: 1.1;
+}
+
+.map-shape[data-look='land'] {
+  --shape-fill: var(--map-land);
+}
+
+.map-shape[data-look='land-edge'] {
+  --shape-line: var(--map-edge);
+}
+
+.map-shape[data-look='state'] {
+  --shape-line: var(--map-state);
+}
+
+.map-shape[data-look='state-close'] {
+  --shape-line: var(--map-state);
+  --shape-width: 1.3;
+}
+
 .map-sheet {
   background-color: var(--surface);
-  border-top: 0.0625rem solid var(--border);
+  border: solid var(--border);
+  border-width: 0.0625rem 0 0;
   bottom: 0;
   box-shadow: var(--shadow);
+  color: var(--text);
   display: flex;
   flex-direction: column;
+  max-height: none;
+  max-width: none;
+  padding: 0;
   position: absolute;
   right: 0;
   z-index: var(--layer-map-sheet);
 
   @media (--desktop) {
+    height: auto;
+    left: auto;
     top: 0;
     width: 22.5rem;
   }
@@ -283,10 +346,7 @@
     border-radius: var(--radius-16) var(--radius-16) 0 0;
     height: min(54%, 22.5rem);
     left: 0;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: transform var(--duration-320) var(--ease-smooth), visibility var(--duration-320);
+    width: auto;
   }
 }
 
@@ -297,6 +357,7 @@
   border-radius: var(--radius-10);
   color: var(--text);
   cursor: pointer;
+  display: flex;
   flex: none;
   height: 2.5rem;
   justify-content: center;
@@ -306,10 +367,6 @@
 
 .map-sheet-button:active {
   transform: scale(0.97);
-}
-
-.map-sheet-button:not([hidden]) {
-  display: flex;
 }
 
 .map-sheet-detail {
@@ -358,18 +415,6 @@
   overflow-wrap: anywhere;
 }
 
-.map-sheet:not(.open) {
-  visibility: hidden;
-
-  @media (--desktop) {
-    transform: translateX(105%);
-  }
-
-  @media (--phone) {
-    transform: translateY(105%);
-  }
-}
-
 .map-stop-number {
   background-color: var(--pin-color);
   border-radius: 50%;
@@ -383,10 +428,26 @@
   width: 1.5rem;
 }
 
+.map-surface {
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  touch-action: none;
+  width: 100%;
+}
+
+.map-surface:active {
+  cursor: grabbing;
+}
+
+.map-surface:not(:active) {
+  cursor: grab;
+}
+
 .map-tag {
-  background-color: var(--map-tag);
+  background-color: var(--tag-fill, var(--map-tag));
   border-radius: var(--radius-pill);
-  color: var(--map-tag-ink);
+  color: var(--tag-ink, var(--map-tag-ink));
   display: inline-block;
   font-size: var(--font-size-11-5);
   font-weight: 600;
@@ -394,9 +455,26 @@
   padding: 0 var(--space-7);
 }
 
-.map-tag-family {
-  background-color: var(--subtle);
-  color: var(--text-soft);
+.map-tag[data-look='plain'] {
+  --tag-fill: var(--subtle);
+  --tag-ink: var(--text-soft);
+}
+
+.map-word {
+  dominant-baseline: central;
+  fill: var(--word-ink, var(--map-name));
+  font-family: var(--word-font, var(--font-system));
+  text-anchor: middle;
+}
+
+.map-word[data-look='sea'] {
+  --word-font: var(--font-serif);
+  --word-ink: var(--map-sea-name);
+  font-style: italic;
+}
+
+.map-word[data-look='state'] {
+  font-weight: 600;
 }
 
 .map-zoom {
