@@ -96,7 +96,7 @@ function HelpNoteRoot({ label, note, trigger }: HelpNoteRootProps): ReactNode {
           align="start"
           className="help-place"
           collisionAvoidance={collisionAvoidance}
-          collisionPadding={screenEdges()}
+          collisionPadding={opener == null ? EDGE_IN_PIXELS : screenEdges()}
           positionMethod="fixed"
           sideOffset={6}
         >
