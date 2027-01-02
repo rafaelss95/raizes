@@ -1,3 +1,4 @@
+import type { Portrait } from '#source/client/family/portrait';
 import { canEditPerson } from '#source/client/access/edit-right';
 import { isViewerLinked } from '#source/client/app/start-person';
 import { isViewer } from '#source/client/app/viewer';
@@ -19,15 +20,19 @@ export function hasPhoto(id: string): boolean {
   return versions.has(id);
 }
 
+export function hasPicture(id: string): boolean {
+  return hasPhoto(id) || shownPortrait(id) != null;
+}
+
 export function isOwnPhoto(id: string): boolean {
   return isViewerLinked() && isViewer(id);
 }
 
 export function photoHtml(id: string): string {
-  const version = versions.get(id);
-  return version == null
+  const address = pictureAddress(id);
+  return address == null
     ? ''
-    : `<span class="person-photo" data-part="person-photo" style="background-image:url('${PERSON_PHOTOS_PATH}/${encodeURIComponent(id)}?version=${encodeURIComponent(version)}')"></span>`;
+    : `<span class="person-photo" data-part="person-photo" style="background-image:url('${address}')"></span>`;
 }
 
 export function rememberPhoto({ personId, version }: PersonPhoto): void {
@@ -39,6 +44,17 @@ export function setPhotos(photos: ReadonlyArray<PersonPhoto>): void {
   for (const photo of photos) {
     rememberPhoto(photo);
   }
+}
+
+export function shownPortrait(id: string): Portrait | null {
+  return hasPhoto(id) ? null : (findPerson(id)?.portrait ?? null);
+}
+
+function pictureAddress(id: string): string | null {
+  const version = versions.get(id);
+  return version == null
+    ? (shownPortrait(id)?.file ?? null)
+    : `${PERSON_PHOTOS_PATH}/${encodeURIComponent(id)}?version=${encodeURIComponent(version)}`;
 }
 
 export type PersonPhoto = { personId: string; version: string };
