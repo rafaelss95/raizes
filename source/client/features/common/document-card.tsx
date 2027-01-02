@@ -16,7 +16,7 @@ export function DocumentCard(props: DocumentCardProps): ReactNode {
       badges={badgesOf(props)}
       frame={props.frame}
       note={isLockedDocument(familyDocument) ? reservedDocumentText(familyDocument.year) : note}
-      onPress={() => openDocument(props)}
+      onPress={props.onPress ?? ((): void => openDocument(props))}
       part="document"
       thumbnail={documentPicture(familyDocument, props.height)}
       title={props.title ?? familyDocument.title}
@@ -43,6 +43,7 @@ type DocumentCardProps = {
   frame?: MediaFrame | undefined;
   height?: number | undefined;
   note?: string | undefined;
+  onPress?: (() => void) | undefined;
   searchText?: string | undefined;
   title?: string | undefined;
 };
