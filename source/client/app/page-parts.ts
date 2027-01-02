@@ -8,6 +8,7 @@ import { filters, legend, menu, messages, todayDates } from '#source/client/app/
 import { contextMenu, fileExport, searchDocuments } from '#source/client/app/tool-parts';
 import { fireflies, map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
+import { kinSteps } from '#source/client/people/kin-steps';
 
 const notifications: LazyPart = {
   actions: ['seeNews', 'showNews', 'toggleNotifications'],
@@ -49,6 +50,7 @@ const windowParts = [
       const { startPeople } = await import('#source/client/people/people-window');
       return startPeople;
     },
+    prepare: (): Promise<ReadonlyArray<PreparationStep>> => Promise.resolve(kinSteps()),
     windowName: WindowName.PEOPLE,
   },
   {
@@ -127,6 +129,10 @@ const windowParts = [
       return startStories;
     },
     needsTexts: true,
+    prepare: async (): Promise<ReadonlyArray<PreparationStep>> => {
+      const { discoverySteps } = await import('#source/client/discoveries/discovery-sections');
+      return discoverySteps();
+    },
     windowName: WindowName.STORIES,
   },
   {
@@ -168,6 +174,10 @@ const windowParts = [
       return startGlossary;
     },
     needsTexts: true,
+    prepare: async (): Promise<ReadonlyArray<PreparationStep>> => {
+      const { glossarySteps } = await import('#source/client/glossary/glossary-uses');
+      return glossarySteps();
+    },
     windowName: WindowName.GLOSSARY,
   },
   {

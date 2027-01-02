@@ -1,9 +1,11 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
+import type { PreparationStep } from '#source/client/app/preparation-step';
 import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
+import { currentViewerId } from '#source/client/app/viewer';
 import { birthplaceCards } from '#source/client/discoveries/birthplace-cards';
 import { nicknameCards, workCards } from '#source/client/discoveries/detail-cards';
 import { cardOf, toldCard } from '#source/client/discoveries/discovery-card';
-import { DiscoveryTab } from '#source/client/discoveries/discovery-tabs';
+import { DiscoveryTab, discoveryTabs } from '#source/client/discoveries/discovery-tabs';
 import {
   isOfDeceased,
   otherCaseCards,
@@ -19,6 +21,7 @@ import {
   youngestMarriageCards,
 } from '#source/client/discoveries/marriage-records';
 import { withRemark } from '#source/client/discoveries/record-remarks';
+import { rememberedByPerson } from '#source/client/family/family-memory';
 import { family, isGuest } from '#source/client/family/family-store';
 import { DiscoveryTopic, RecordName } from '#source/client/family/family-types';
 import { readableDocuments } from '#source/client/family/readable-documents';
@@ -32,8 +35,24 @@ const caseTopics = [
   DiscoveryTopic.DISPUTE,
   DiscoveryTopic.CRIME,
 ] as const;
+const sectionsOfViewer = rememberedByPerson(
+  () => new Map<DiscoveryTab, ReadonlyArray<DiscoverySection>>(),
+);
 
 export function discoverySections(tab: DiscoveryTab): ReadonlyArray<DiscoverySection> {
+  const ofTabs = sectionsOfViewer(currentViewerId() ?? '');
+  const sections = ofTabs.get(tab) ?? writtenSections(tab);
+  ofTabs.set(tab, sections);
+  return sections;
+}
+
+export function discoverySteps(): ReadonlyArray<PreparationStep> {
+  return discoveryTabs.map((tab) => (): void => {
+    discoverySections(tab);
+  });
+}
+
+function writtenSections(tab: DiscoveryTab): ReadonlyArray<DiscoverySection> {
   const { topics } = discoveriesTexts;
   switch (tab) {
     case DiscoveryTab.CASES:
