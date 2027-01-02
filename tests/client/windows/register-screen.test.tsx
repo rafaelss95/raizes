@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { beforeEach, expect, onTestFinished, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import type { ReactWindow } from '#tests/client/windows/react-windows';
 import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
 import { setFamily } from '#source/client/family/family-store';
@@ -101,10 +101,6 @@ test('lifts every window above the keyboard of a phone and puts it back', async 
   showScreenPage({ isSmallScreen: true });
   const visibleArea = Object.assign(new EventTarget(), { height: 320.4, offsetTop: 10 });
   vi.stubGlobal('visualViewport', visibleArea);
-  Object.assign(HTMLElement.prototype, { scrollIntoView: vi.fn<() => void>() });
-  onTestFinished(() => {
-    Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
-  });
   startVirtualKeyboard();
   for (const shown of reactWindows) {
     const element = await open(shown);

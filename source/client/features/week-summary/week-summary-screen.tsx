@@ -10,7 +10,6 @@ import { useStore } from '#source/client/app/use-store';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { Disclosure, DisclosureLook } from '#source/client/design-system/disclosure';
 import { EmptyPicture, EmptyState } from '#source/client/design-system/empty-state';
-import { LiveRegion } from '#source/client/design-system/live-region';
 import { WaitingArea } from '#source/client/design-system/loading';
 import { SummaryList } from '#source/client/design-system/summary-list';
 import { Paragraph, TextSize, TextTone } from '#source/client/design-system/typography';
@@ -34,12 +33,11 @@ export function WeekSummaryScreen({ onClose }: ScreenProps): ReactNode {
   return (
     <PageWindow
       height={WindowHeight.STEADY}
+      isLive
       mark={<AdminBadge isOwnerOnly />}
       title={pageCopy.weekSummary}
     >
-      <LiveRegion>
-        <Week onLeave={onClose} />
-      </LiveRegion>
+      <Week onLeave={onClose} />
     </PageWindow>
   );
 }

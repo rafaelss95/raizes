@@ -26,6 +26,7 @@ export function showScreenPage({ isSmallScreen = false }: ScreenPage = {}): void
   document.body.innerHTML = SAMPLE_MARKUP;
   const layer = elementOf('windows', HTMLElement);
   onTestFinished(() => settled(() => leaveRoot(layer)));
+  Object.assign(Element.prototype, { scrollIntoView: vi.fn<() => void>() });
   vi.stubGlobal('IntersectionObserver', FakeAppearanceObserver);
   vi.stubGlobal('matchMedia', (query: string) => ({
     addEventListener: vi.fn<() => void>(),

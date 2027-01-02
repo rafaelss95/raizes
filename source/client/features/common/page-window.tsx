@@ -12,9 +12,12 @@ export function PageWindow(props: PageWindowProps): ReactNode {
       foot={props.foot}
       height={props.height}
       isLive={props.isLive}
+      layer={props.layer}
+      listKey={props.listKey}
       mark={props.mark}
       title={props.title}
       top={props.top}
+      topLook={props.topLook}
     >
       {props.children}
     </Window>

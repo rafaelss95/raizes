@@ -1,5 +1,9 @@
 @import '#source/client/styles/breakpoints.css';
 
+.people-tools ~ .window-body {
+  --window-body-top: 0rem;
+}
+
 .suggestion-modal[data-height='steady'] .suggestion-box {
   @media (--desktop) {
     height: min(45rem, calc(100dvh - 2rem));
@@ -12,4 +16,8 @@
 
 .suggestion-modal[data-height='steady'] .window-body {
   flex: auto;
+}
+
+.suggestion-modal[data-layer='above'] {
+  z-index: var(--layer-correction);
 }
