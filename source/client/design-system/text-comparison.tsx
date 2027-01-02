@@ -1,14 +1,17 @@
 import type { ReactNode } from 'react';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function ComparedText(props: ComparedTextProps): ReactNode {
   return (
     <section>
-      <h3 className="correction-title">{props.title}</h3>
-      <p className="correction-text">
+      <Words className="correction-title" tag={WordsTag.HEADING_3}>
+        {props.title}
+      </Words>
+      <Words className="correction-text" tag={WordsTag.PARAGRAPH}>
         {props.start}
         {props.changed.length === 0 ? null : <mark className="changed-text">{props.changed}</mark>}
         {props.end}
-      </p>
+      </Words>
     </section>
   );
 }

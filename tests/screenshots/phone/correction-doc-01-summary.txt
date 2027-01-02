@@ -3,10 +3,9 @@ accessibility problems:
 
 - dialog "Corrigir o resumo":
   - heading "Corrigir o resumo" [level=2]
+  - text: Só administradores veem
   - button "Fechar"
   - paragraph: Batismo na igreja de Monte Sereno
   - text: Escreva como deveria ser
   - textbox "Escreva como deveria ser": Batismo de Nestor, filho legítimo de Saul Lago e Odete Penedo, em Monte Sereno. Os padrinhos foram Ivo Capim e Quitéria Salgueiro.
-  - text: Seu nome
-  - combobox "Seu nome": Alma Lago
-  - button "Enviar sugestão"
+  - button "Salvar"

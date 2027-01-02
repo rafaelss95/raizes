@@ -1,7 +1,6 @@
 import type { TextPart } from '#source/client/family/document-text';
 import type { FamilyDocument } from '#source/client/family/family-types';
 import type { FamilySuggestion } from '#source/client/suggestions/suggestions-client';
-import { currentPermissions } from '#source/client/access/access-role';
 import { canCorrectDocument } from '#source/client/access/edit-right';
 import { openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
@@ -18,7 +17,6 @@ import {
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { builtFamily } from '#source/client/tree-changes/changes-store';
 import { saveTreeChange } from '#source/client/tree-changes/save-change';
-import { hasManagement } from '#source/infrastructure/profile-permissions';
 import { SuggestionKind, wireFields } from '#source/infrastructure/wire-format';
 
 export const correctionStore = new Store<CorrectionState>({ openNumber: 0, suggestion: null });
@@ -31,7 +29,7 @@ export function beginCorrection(value: string): string {
   return value;
 }
 
-export function correctedText(value: string): Corrected | null {
+export function correctedText(value: string): OpenedText | null {
   const [documentId = '', partText = ''] = value.split(VALUE_SEPARATOR);
   const part = textPartOrNull(partText);
   const familyDocument = documentIn(family().documents, documentId);
@@ -41,11 +39,14 @@ export function correctedText(value: string): Corrected | null {
   return {
     current: documentText(familyDocument, part),
     documentId,
-    isDirect: canCorrectDocument(familyDocument),
-    isManaged: hasManagement(currentPermissions()),
     part,
     title: familyDocument.title,
   };
+}
+
+export function isDirectCorrection(documentId: string): boolean {
+  const familyDocument = documentIn(family().documents, documentId);
+  return familyDocument != null && canCorrectDocument(familyDocument);
 }
 
 export function openCorrection(value: string, suggestion: FamilySuggestion | null = null): void {
@@ -115,16 +116,13 @@ function documentIn(documents: ReadonlyArray<FamilyDocument>, id: string): Famil
   return documents.find((familyDocument) => familyDocument.id === id) ?? null;
 }
 
-export type Corrected = {
-  current: string;
-  documentId: string;
-  isDirect: boolean;
-  isManaged: boolean;
-  part: TextPart;
-  title: string;
-};
+export type Corrected = CorrectionRight & OpenedText;
+
+type CorrectionRight = { isDirect: boolean };
 
 type CorrectionState = { openNumber: number; suggestion: FamilySuggestion | null };
+
+export type OpenedText = { current: string; documentId: string; part: TextPart; title: string };
 
 type SavedCorrection = { note: string; suggestionId: string; text: string };
 

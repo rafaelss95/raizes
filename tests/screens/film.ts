@@ -32,8 +32,10 @@ export async function filmed(page: Page, film: Film): Promise<Buffer> {
   await (film.hasTrueAges === true ? holdAges(page) : holdAnimations(page, 0));
   const frames: Buffer[] = [];
   for (let frame = 0; frame < film.frameCount; frame += 1) {
+    if (frame > 0) {
+      await passFrame(page, film);
+    }
     frames.push(await page.screenshot({ animations: 'allow', caret: 'hide' }));
-    await passFrame(page, film);
   }
   return strip(frames);
 }

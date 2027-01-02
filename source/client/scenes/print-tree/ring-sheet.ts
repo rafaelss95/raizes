@@ -27,15 +27,21 @@ import {
   roundLinePath,
 } from '#source/client/scenes/print-tree/print-shapes';
 import { singleSheet } from '#source/client/scenes/print-tree/print-types';
-import { ringPlates, ringShape, ringStart } from '#source/client/scenes/print-tree/ring-plates';
+import {
+  DATE_SCALE,
+  LINE_SCALE,
+  plateReach,
+  ringPlates,
+  ringShape,
+  ringStart,
+  textHeight,
+} from '#source/client/scenes/print-tree/ring-plates';
 import { printTexts, ringSentence } from '#source/client/texts/print-texts';
 
 const BARK_STROKES = 1500;
-const DATE_SCALE = 0.7;
 const FULL_TURN = Math.PI * 2;
 const GLOW_STEPS = 24;
 const LEGEND_SPACE = 32;
-const LINE_SCALE = 1.06;
 const middle = { x: 297, y: 311 };
 const paper = { height: 841, width: 594 };
 const barkColors = ['#8b6a3a', '#6d5230', '#b08a4c', '#52402a', '#3c3022'] as const;
@@ -205,11 +211,6 @@ function mixedColor(
   return `#${parts.map((part) => part.toString(16).padStart(2, '0')).join('')}`;
 }
 
-function plateReach(ring: number, band: number): PlateReach {
-  const from = ringStart(ring, band) + 2.3;
-  return { from, to: from + band - 4.6 + (ring === 1 ? 3 : 0) };
-}
-
 function plateShape(plate: RingPlate, band: number, isWeak: boolean): PrintShape {
   const { from, to } = plateReach(plate.ring, band);
   const seam = 0.7 / ((from + to) / 2);
@@ -232,7 +233,7 @@ function plateTexts(plate: RingPlate, band: number): ReadonlyArray<PrintShape> {
   const turn = (start + end) / 2;
   const isReadFromOutside = Math.sin(turn) <= 0.02;
   const dateSize = size * DATE_SCALE;
-  const height = lines.length * size * LINE_SCALE + (dates.length === 0 ? 0 : dateSize * 1.12);
+  const height = textHeight(plate);
   const written = (
     text: string,
     style: LetterStyle,
@@ -351,7 +352,7 @@ function veinShape(
   band: number,
 ): PrintShape {
   const start = plateReach(ring, band).to;
-  const end = ringStart(ring + 1, band) + 2.9;
+  const end = plateReach(ring + 1, band).from + 0.6;
   const points = Array.from({ length: 25 }, (_item, index) => {
     const share = index / 24;
     const eased = share * share * (3 - 2 * share);
@@ -380,5 +381,3 @@ function woodShapes(): ReadonlyArray<PrintShape> {
 }
 
 type PlateInks = { date: string; edge: string; fill: string; weak: string };
-
-type PlateReach = { from: number; to: number };

@@ -9,7 +9,6 @@ accessibility problems:
     - button "Tudo"
     - button "Aniversários" [pressed]
     - button "Antepassados"
-  - combobox "Tipo de data": Todos
   - heading "Hoje, 20 de maio" [level=3]
   - text: Nenhum aniversário hoje.
   - paragraph: "A próxima vem aí:"

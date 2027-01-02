@@ -11,8 +11,9 @@ import { useFocusOnReturn } from '#source/client/design-system/focus';
 import { PageFlight } from '#source/client/design-system/page-flight';
 import { PageLoading } from '#source/client/design-system/page-loading';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
-import { useMotionReduced } from '#source/client/design-system/use-screen';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 import '#source/client/design-system/page-tiles.css';
+import { useMotionReduced } from '#source/client/design-system/use-screen';
 
 const LINE_WIDTH_IN_PIXELS = 100;
 const shownCover = { opacity: 1 };
@@ -57,7 +58,9 @@ function Label(props: PageLabelProps): ReactNode {
     >
       <i className="part-label-line" ref={line} />
       <span className="part-label-name">{props.name}</span>
-      <small className="part-label-count">{props.count}</small>
+      <Words className="part-label-count" tag={WordsTag.NOTE}>
+        {props.count}
+      </Words>
     </div>
   );
 }

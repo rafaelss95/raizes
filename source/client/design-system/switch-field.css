@@ -1,9 +1,0 @@
-.sheet-foot:has(> .switch-field) {
-  padding-block: var(--space-10) calc(var(--space-10) + env(safe-area-inset-bottom));
-}
-
-.switch-field.field-label {
-  color: var(--text);
-  flex-direction: row;
-  gap: var(--space-12);
-}

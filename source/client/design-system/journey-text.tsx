@@ -1,6 +1,8 @@
 import type { ReactNode, RefObject } from 'react';
 import { AnimatedText } from '#source/client/design-system/animated-text';
 import '#source/client/design-system/journey.css';
+import { Pressable } from '#source/client/design-system/button';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum JourneyStage {
   ARRIVED = 'arrived',
@@ -24,20 +26,22 @@ export function JourneyPeople({ children }: JourneyPeopleProps): ReactNode {
 
 export function JourneyPerson({ children, name, onPress }: JourneyPersonProps): ReactNode {
   return (
-    <button className="journey-person" onClick={onPress} type="button">
+    <Pressable className="journey-person" onPress={onPress}>
       {children}
       <span>{name}</span>
-    </button>
+    </Pressable>
   );
 }
 
 export function JourneyPlace(props: JourneyPlaceProps): ReactNode {
   const { count, isChosen, name, onPress } = props;
   return (
-    <button aria-pressed={isChosen} className="journey-place" onClick={onPress} type="button">
+    <Pressable className="journey-place" isPressed={isChosen} onPress={onPress}>
       {name}
-      <small className="journey-place-count">{count}</small>
-    </button>
+      <Words className="journey-place-count" tag={WordsTag.NOTE}>
+        {count}
+      </Words>
+    </Pressable>
   );
 }
 

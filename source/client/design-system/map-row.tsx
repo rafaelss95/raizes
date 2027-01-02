@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ForwardIcon } from '#source/client/design-system/icon';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export enum MapTagLook {
   DOUBT = 'doubt',
@@ -8,7 +9,11 @@ export enum MapTagLook {
 }
 
 export function MapHeading({ children }: MapTextProps): ReactNode {
-  return <h3 className="map-sheet-heading">{children}</h3>;
+  return (
+    <Words className="map-sheet-heading" tag={WordsTag.HEADING_3}>
+      {children}
+    </Words>
+  );
 }
 
 export function MapMoment({ children, place }: MapMomentProps): ReactNode {
@@ -16,21 +21,27 @@ export function MapMoment({ children, place }: MapMomentProps): ReactNode {
     <span className="map-event">
       {children}
       {place.length === 0 ? null : (
-        <small className="map-event-place map-row-detail">{place}</small>
+        <Words className="map-event-place map-row-detail" tag={WordsTag.NOTE}>
+          {place}
+        </Words>
       )}
     </span>
   );
 }
 
 export function MapNote({ children }: MapTextProps): ReactNode {
-  return <p className="map-sheet-note">{children}</p>;
+  return (
+    <Words className="map-sheet-note" tag={WordsTag.PARAGRAPH}>
+      {children}
+    </Words>
+  );
 }
 
 export function MapNotice({ children }: MapTextProps): ReactNode {
   return (
-    <small className="map-event-place map-row-detail" data-part="map-notice">
+    <Words className="map-event-place map-row-detail" part="map-notice" tag={WordsTag.NOTE}>
       {children}
-    </small>
+    </Words>
   );
 }
 
@@ -45,7 +56,11 @@ export function MapRow({ children, color, detail, name, number, onPress }: MapRo
       )}
       <span className="map-row-text">
         <strong className="map-row-name">{name}</strong>
-        {detail.length === 0 ? null : <small className="map-row-detail">{detail}</small>}
+        {detail.length === 0 ? null : (
+          <Words className="map-row-detail" tag={WordsTag.NOTE}>
+            {detail}
+          </Words>
+        )}
         {children}
       </span>
       <span className="map-row-arrow">

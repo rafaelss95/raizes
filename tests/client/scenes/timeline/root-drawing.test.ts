@@ -41,6 +41,12 @@ test('closes the root only under the last year', () => {
   expect(isClosed).toStrictEqual([false, false, true]);
 });
 
+test('puts each mark level with the face of its fact', () => {
+  const { stretches } = grownRoot(ungrownRoot, pageWith(0, YEAR_COUNT));
+  const levels = stretches.flatMap(({ marks, top }) => marks.map(({ y }) => top + y));
+  expect(levels).toStrictEqual(years.flatMap(({ facts }) => facts.map(({ y }) => y)));
+});
+
 test('puts each mark inside its stretch', () => {
   const { stretches } = grownRoot(ungrownRoot, pageWith(0, YEAR_COUNT));
   const rooms = stretches.flatMap(({ height, marks }) =>

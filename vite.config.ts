@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, runnerImport } from 'vite';
+import { defineConfig } from 'vite';
 import type { Family } from '#source/client/family/family-types';
 import type { BuiltChunk } from '#source/client/page/opening-files';
 import { calendarFamilyFile } from '#source/client/calendar/calendar-family-file';
@@ -37,6 +37,7 @@ import {
   TREE_NEWS_FILE,
   TREE_WATCH_FILE,
 } from '#source/infrastructure/access-rules';
+import { pageWriter } from '#source/site-build/page-writer';
 
 const CLIENT_FOLDER = fileURLToPath(new URL('source/client', import.meta.url));
 const EMPTY_LIST = '[]';
@@ -237,15 +238,6 @@ function searchesPlugin(): Plugin {
 
 function storedFamily(): Family | null {
   return existsSync(FAMILY_FILE) ? familyFromFile(readFileSync(FAMILY_FILE, 'utf8')) : null;
-}
-
-async function pageWriter<T>(file: string): Promise<T> {
-  const { module } = await runnerImport<T>(file, {
-    configFile: false,
-    plugins: [react()],
-    resolve: { alias: [...sourceAliases] },
-  });
-  return module;
 }
 
 async function filledPage(

@@ -1,26 +1,22 @@
 import type { ReactNode } from 'react';
 import { useId } from 'react';
 import type { ChosenShare } from '#source/client/design-system/chosen-share';
+import { Pressable } from '#source/client/design-system/button';
 import { ChoiceBox, HeldChoiceBox } from '#source/client/design-system/choice-box';
 import { RowText } from '#source/client/design-system/choice-row';
-import { ForwardIcon } from '#source/client/design-system/icon';
 import '#source/client/design-system/picked-list.css';
+import { ForwardIcon } from '#source/client/design-system/icon';
 
 function Group(props: PickedGroupProps): ReactNode {
   return (
     <section className="picked-group" data-part="picked-group">
       <div className="picked-group-head">
-        <button
-          aria-expanded={props.isOpen}
-          className="picked-group-name"
-          onClick={props.onOpen}
-          type="button"
-        >
+        <Pressable className="picked-group-name" isExpanded={props.isOpen} onPress={props.onOpen}>
           <span className="picked-group-chevron">
             <ForwardIcon size={20} />
           </span>
           <RowText detail={props.detail} name={props.name} />
-        </button>
+        </Pressable>
         <HeldChoiceBox label={props.boxLabel} onTurn={props.onTurn} share={props.share} />
       </div>
       <div>{props.children}</div>

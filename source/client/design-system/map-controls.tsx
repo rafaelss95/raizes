@@ -1,5 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import '#source/client/design-system/map.css';
+import { Pressable } from '#source/client/design-system/button';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 const PLAY_ICON = 'M2.500 1.500v9L10.500 6z';
 
@@ -10,10 +12,10 @@ export enum PillIcon {
 export function MapEmpty({ action, onPress, text }: MapEmptyProps): ReactNode {
   return (
     <div className="map-empty">
-      <p>{text}</p>
-      <button className="map-clear" onClick={onPress} type="button">
+      <Words tag={WordsTag.PARAGRAPH}>{text}</Words>
+      <Pressable className="map-clear" onPress={onPress}>
         {action}
-      </button>
+      </Pressable>
     </div>
   );
 }

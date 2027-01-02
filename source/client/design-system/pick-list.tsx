@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import '#source/client/design-system/pick-list.css';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 import { WindowBodyContext } from '#source/client/design-system/window-frame';
 
 export enum PickListHeight {
@@ -22,7 +23,9 @@ function PickListOption(props: PickListOptionProps): ReactNode {
       <span>
         {props.name}
         {props.detail.length === 0 ? null : (
-          <small className="person-option-role">{props.detail}</small>
+          <Words className="person-option-role" tag={WordsTag.NOTE}>
+            {props.detail}
+          </Words>
         )}
       </span>
       <span aria-hidden="true" className="multiselect-check">
