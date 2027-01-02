@@ -138,9 +138,10 @@ function MultipleItem({ isSole, onChooseOnly, onlyText, option }: MultipleItemPr
 }
 
 function SingleTrigger(props: SingleTriggerProps): ReactNode {
-  const { id, labelId, options, value } = props.select;
+  const { description, id, labelId, options, value } = props.select;
   return (
     <Combobox.Trigger
+      aria-description={description}
       aria-labelledby={labelId}
       className="select-button"
       id={id}

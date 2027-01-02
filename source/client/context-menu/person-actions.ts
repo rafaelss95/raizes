@@ -5,11 +5,9 @@ import { viewState } from '#source/client/app/view-state';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { PersonAction } from '#source/client/context-menu/person-action';
 import { showPerson } from '#source/client/context-menu/show-person';
-import { closeDates } from '#source/client/family-dates/dates-window';
 import { personOf } from '#source/client/family/family-store';
 import { closeKinship } from '#source/client/kinship-window/kinship-window';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
-import { closeStories } from '#source/client/stories/stories-window';
 import { contextMenuCopy, viewingAsText } from '#source/client/texts/context-menu-texts';
 
 function copyPersonLink(id: string): void {
@@ -67,8 +65,8 @@ export function viewAs(id: string): void {
 function closeWindows(): void {
   closeWindow(WindowName.TIMELINE);
   closeKinship();
-  closeDates();
-  closeStories();
+  closeWindow(WindowName.DATES);
+  closeWindow(WindowName.STORIES);
 }
 
 async function copyAddress(address: string): Promise<void> {

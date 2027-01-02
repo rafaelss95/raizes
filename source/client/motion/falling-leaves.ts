@@ -1,9 +1,6 @@
-import { Store } from '#source/client/app/store';
 import { seededNoise } from '#source/client/motion/seeded-noise';
-import { isMotionReduced } from '#source/client/page/dom';
 
 const showerColors = ['var(--mother-side)', 'var(--father-side)', '#c9a24b'];
-export const leafShower = new Store<LeafShower | null>(null);
 
 export function backgroundLeaves(): ReadonlyArray<BackgroundLeaf> {
   return [...Array.from({ length: 9 }).keys()].map((index) => ({
@@ -15,18 +12,7 @@ export function backgroundLeaves(): ReadonlyArray<BackgroundLeaf> {
   }));
 }
 
-export function dropLeaves(target: Element, leafCount: number): void {
-  if (!isMotionReduced()) {
-    const number = (leafShower.current()?.number ?? 0) + 1;
-    leafShower.change({ leaves: showerLeaves(leafCount), number, target });
-  }
-}
-
-export function forgetShower(): void {
-  leafShower.change(null);
-}
-
-function showerLeaves(leafCount: number): ReadonlyArray<ShowerLeaf> {
+export function showerLeaves(leafCount: number): ReadonlyArray<ShowerLeaf> {
   return [...Array.from({ length: leafCount }).keys()].map((index) => ({
     angle: 240 + seededNoise('spin', index) * 520,
     color: showerColors[index % showerColors.length] ?? '',
@@ -44,8 +30,6 @@ type BackgroundLeaf = {
   duration: string;
   left: string;
 };
-
-type LeafShower = { leaves: ReadonlyArray<ShowerLeaf>; number: number; target: Element };
 
 type ShowerLeaf = {
   angle: number;

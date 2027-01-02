@@ -24,6 +24,7 @@ export function Select(props: SelectProps): ReactNode {
   if (search != null) {
     return (
       <SearchableSelect
+        description={props.description}
         id={props.id}
         isDisabled={props.isDisabled}
         labelId={props.labelId}
@@ -46,6 +47,7 @@ export function Select(props: SelectProps): ReactNode {
       value={value}
     >
       <BaseSelect.Trigger
+        aria-description={props.description}
         aria-labelledby={props.labelId}
         className="select-button"
         id={props.id}

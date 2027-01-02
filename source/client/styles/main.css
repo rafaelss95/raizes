@@ -6,7 +6,6 @@
 @import '#source/client/styles/book.css';
 @import '#source/client/styles/breakpoints.css';
 @import '#source/client/styles/button-row.css';
-@import '#source/client/styles/calendar.css';
 @import '#source/client/styles/canopy.css';
 @import '#source/client/styles/card-flag.css';
 @import '#source/client/styles/card-selection.css';
@@ -20,7 +19,6 @@
 @import '#source/client/styles/documents.css';
 @import '#source/client/styles/empty-list.css';
 @import '#source/client/styles/failures.css';
-@import '#source/client/styles/family-dates.css';
 @import '#source/client/styles/family.css';
 @import '#source/client/styles/fan.css';
 @import '#source/client/styles/filters.css';
@@ -74,6 +72,5 @@
 @import '#source/client/styles/unlink.css';
 @import '#source/client/styles/viewport.css';
 @import '#source/client/styles/views.css';
-@import '#source/client/styles/week-summary.css';
 @import '#source/client/styles/window-focus.css';
 @import '#source/client/styles/window-opener.css';

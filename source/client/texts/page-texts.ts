@@ -34,9 +34,6 @@ export const pageCopy = {
   branchesTooltip:
     'Cada ramo é uma parte da família. A pessoa entra nele pelos antepassados, não pelo sobrenome:',
   calendar: calendarTexts.title,
-  calendarDevices: calendarTexts.devices,
-  calendarMemories: calendarTexts.memories,
-  calendarMemoriesHint: calendarTexts.memoriesHint,
   cancel: 'Cancelar',
   canopyView: 'Copa',
   centerTree: 'Centralizar a árvore',

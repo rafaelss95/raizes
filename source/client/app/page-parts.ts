@@ -5,7 +5,7 @@ import { viewInAddress } from '#source/client/app/page-address';
 import { doubts, levelMoves, levelNote } from '#source/client/app/panel-parts';
 import { filters, legend, menu, messages, todayDates } from '#source/client/app/surface-parts';
 import { contextMenu, fileExport, searchDocuments } from '#source/client/app/tool-parts';
-import { map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
+import { fireflies, map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const glossaryWords: LazyPart = {
@@ -374,6 +374,7 @@ export const pageParts = [
   map,
   fileExport,
   todayDates,
+  fireflies,
   tree3D,
   ...windowParts,
 ] as const;

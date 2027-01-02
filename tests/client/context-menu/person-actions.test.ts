@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest';
+import { openedWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { PersonAction } from '#source/client/context-menu/person-action';
@@ -18,10 +19,10 @@ test.each([
   { action: PersonAction.TREE_3D, id: 'tree-3d' },
 ])('opens $id with the action $action', ({ action, id }) => {
   openWholePage();
-  controlOf('dates-modal').hidden = false;
+  openedWindow(WindowName.DATES);
   runPersonAction(action, 'father');
   expect(controlOf(id).hidden).toBe(false);
-  expect(controlOf('dates-modal').hidden).toBe(true);
+  expect(openWindows().has(WindowName.DATES)).toBe(false);
 });
 
 test('opens the kinship of the person', () => {

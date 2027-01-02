@@ -24,6 +24,7 @@ const withoutWindow = new Set([
   WindowName.NOTIFICATIONS,
   WindowName.OPENING,
   WindowName.SUGGESTION,
+  WindowName.TIMELINE,
   WindowName.TOUR,
 ]);
 const family = { ...familyWithPerson('aunt', {}), hypotheses: sampleHypotheses };

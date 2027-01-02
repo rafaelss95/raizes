@@ -5,12 +5,8 @@ import {
   peopleWithoutBirthday,
   upcomingBirthdays,
 } from '#source/client/birthdays/upcoming-birthdays';
-import { dateList } from '#source/client/family-dates/dates-html';
-import { dayKey } from '#source/client/family-dates/dates-window';
-import { everyDate } from '#source/client/family-dates/family-dates';
+import { dayKey } from '#source/client/controls/day-key';
 import { setFamily } from '#source/client/family/family-store';
-import { birthdaysCopy } from '#source/client/texts/birthdays-texts';
-import { listHtml } from '#tests/support/list-html';
 import { sampleFamily } from '#tests/support/sample-family';
 
 beforeEach(() => {
@@ -42,18 +38,6 @@ test.each([
 ])('counts months and days from %s to %s', (from, to, expected) => {
   const { dayCount, monthCount } = monthsAndDaysUntil(new Date(from), new Date(to));
   expect(`${monthCount} and ${dayCount}`).toBe(expected);
-});
-
-test('writes who celebrates today and the undated people', () => {
-  const html = listHtml(dateList(new Date('2026-03-02T00:00'), everyDate));
-  expect(html).toContain('data-part="figure"');
-  expect(html).toContain(birthdaysCopy.withoutDate);
-  expect(html).not.toContain('null');
-});
-
-test('writes tomorrow for a birthday one day away', () => {
-  const html = listHtml(dateList(new Date('2026-03-01T00:00'), everyDate));
-  expect(html).toContain(birthdaysCopy.tomorrow);
 });
 
 test('names a day by year, month and day', () =>

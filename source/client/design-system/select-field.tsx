@@ -4,13 +4,19 @@ import type { SelectOption, SelectSearch } from '#source/client/design-system/se
 import { Select } from '#source/client/design-system/select';
 
 export function SelectField(props: SelectFieldProps): ReactNode {
-  const id = useId();
+  const ownId = useId();
+  const id = props.id ?? ownId;
   const labelId = `${id}-label`;
   return (
-    <div className="suggestion-field">
+    <div
+      className={props.lock == null ? 'suggestion-field' : 'stored suggestion-field'}
+      data-label={props.lock}
+    >
       <span id={labelId}>{props.label}</span>
       <Select
+        description={props.lock}
         id={id}
+        isDisabled={props.lock != null}
         labelId={labelId}
         onChange={props.onChange}
         options={props.options}
@@ -29,6 +35,11 @@ type FieldChoice = {
   value: string;
 };
 
-type FieldNames = { label: string; name: string };
+type FieldNames = {
+  id?: string | undefined;
+  label: string;
+  lock?: string | undefined;
+  name: string;
+};
 
 type SelectFieldProps = FieldChoice & FieldNames;

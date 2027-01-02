@@ -1,0 +1,10 @@
+.date-form {
+  padding: 0 var(--space-2) var(--space-16);
+}
+
+.sender-fields {
+  display: grid;
+  gap: var(--space-10);
+  grid-template-columns: 1fr 1fr;
+  padding-top: var(--space-4);
+}

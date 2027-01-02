@@ -143,11 +143,7 @@ test('follows the back button to the person and the view before', () => {
 });
 
 test.each([
-  ['dates', 'dates-modal'],
-  ['stories=discoveries,cases', 'stories-modal'],
-  ['stories=lago', 'stories-modal'],
   ['suggestion=aunt', 'suggestion-modal'],
-  ['timeline', 'timeline'],
   ['view-as', 'start-modal'],
 ])('opens the window of ?%s and leaves it with the back button', async (parameter, id) => {
   const { history } = openWholePage();
@@ -165,8 +161,12 @@ test.each([
 test.each([
   { address: 'appearance', name: WindowName.APPEARANCE },
   { address: 'archive', name: WindowName.ARCHIVE },
+  { address: 'dates', name: WindowName.DATES },
   { address: 'document=book', name: WindowName.DOCUMENT },
   { address: 'glossary', name: WindowName.GLOSSARY },
+  { address: 'stories=discoveries,cases', name: WindowName.STORIES },
+  { address: 'stories=lago', name: WindowName.STORIES },
+  { address: 'timeline', name: WindowName.TIMELINE },
   { address: 'journey', name: WindowName.JOURNEY },
 ])('opens the $name of the address and leaves it with the back button', ({ address, name }) => {
   const { history } = openWholePage();
@@ -178,6 +178,11 @@ test.each([
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(openWindows().has(name)).toBe(false);
   expect(history.address.search).toBe('?view=canopy');
+});
+
+test('opens the discoveries from their old address', () => {
+  const { history } = openWholePage({ search: '?view=canopy&discoveries=cases' });
+  expect(history.address.search).toBe('?view=canopy&stories=discoveries,cases');
 });
 
 test('opens a visit on the window of its address, above the person', () => {
@@ -238,14 +243,14 @@ test.each(['access', 'alerts', 'history'])('never offers %s to a guest', async (
   expect(controlsLike({ data: { opens: name } })).toHaveLength(0);
 });
 
-test.each([
-  ['the book', 'openBook', 'book-modal'],
-  ['the calendar', 'openCalendar', 'calendar-modal'],
-] as const)('opens nothing when a guest asks for %s', (_name, action, windowElement) => {
-  openGuestPage();
-  pageAction(action)();
-  expect(controlOf(windowElement).hidden).toBe(true);
-});
+test.each([['the book', 'openBook', 'book-modal']] as const)(
+  'opens nothing when a guest asks for %s',
+  (_name, action, windowElement) => {
+    openGuestPage();
+    pageAction(action)();
+    expect(controlOf(windowElement).hidden).toBe(true);
+  },
+);
 
 test('opens no suggestions when a guest asks for them', () => {
   openGuestPage();

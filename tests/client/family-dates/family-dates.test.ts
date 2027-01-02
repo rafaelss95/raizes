@@ -2,22 +2,20 @@ import { beforeEach, expect, test } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
-import { dateList } from '#source/client/family-dates/dates-html';
 import {
   chosenGroup,
   chosenKinds,
   DateGroup,
   datesOf,
   DateTrust,
-  everyDate,
   knownKinds,
   todayCount,
 } from '#source/client/family-dates/family-dates';
+import { shownDates } from '#source/client/family-dates/shown-dates';
 import { setFamily } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
-import { absenceText, datesCopy, trustText } from '#source/client/texts/dates-texts';
-import { listHtml } from '#tests/support/list-html';
+import { datesCopy } from '#source/client/texts/dates-texts';
 import { familyWithPerson } from '#tests/support/scene-family';
 
 const ancestors = chosenGroup(DateGroup.ANCESTORS);
@@ -64,7 +62,7 @@ test('leaves out a date without its day', () => {
     shortDeath: '1990',
   });
   expect(knownKinds(NOW).size).toBe(0);
-  expect(listHtml(dateList(NOW, ancestors))).not.toContain('data-part="memory"');
+  expect(shownDates(NOW, ancestors).memories).toStrictEqual([]);
 });
 
 test('shows only the chosen kinds, and all of them without a choice', () => {
@@ -76,30 +74,30 @@ test('shows only the chosen kinds, and all of them without a choice', () => {
 });
 
 test('writes the memories of today', () => {
-  const html = listHtml(dateList(NOW, ancestors));
-  expect(html).toContain('Seu avô foi batizado neste dia, há 95 anos');
-  expect(html).toContain('4 de março de 1931, em Vale/VL');
-  expect(html).toContain(datesCopy.inMemory);
-  expect(html).toContain(trustText(DateTrust.TOLD));
-  expect(html).not.toContain('data-part="figure"');
+  const { birthdays, memories } = shownDates(NOW, ancestors);
+  const texts = memories.flatMap(({ detail, lead, title }) => [lead, title, detail]).join('\n');
+  expect(texts).toContain('Seu avô foi batizado neste dia, há 95 anos');
+  expect(texts).toContain('4 de março de 1931, em Vale/VL');
+  expect(texts).toContain(datesCopy.inMemory);
+  expect(birthdays).toStrictEqual([]);
 });
 
 test('marks a date of today that no document proves', () => {
   setAncestor({ baptism: '04/03/1931, Vale/VL' });
-  const html = listHtml(dateList(NOW, ancestors));
-  expect(html).toContain(trustText(DateTrust.PROBABLE));
+  expect(shownDates(NOW, ancestors).memories.map(({ trust }) => trust)).toStrictEqual([
+    DateTrust.PROBABLE,
+  ]);
 });
 
-test('writes the next date once on a day without any', () => {
-  const html = listHtml(dateList(NOW, chosenKinds([FactKind.BIRTH])));
-  expect(html).toContain(absenceText(DateGroup.ANCESTORS, [FactKind.BIRTH]));
-  expect(html).toContain(datesCopy.nextOne);
-  expect(html.match(/data-date-person="grandfather"/gu)).toHaveLength(1);
+test('takes the next date out of the months on a day without any', () => {
+  const { isQuiet, months, next } = shownDates(NOW, chosenKinds([FactKind.BIRTH]));
+  expect(isQuiet).toBe(true);
+  expect(next?.personId).toBe('grandfather');
+  expect(months).toStrictEqual([]);
 });
 
-test('writes a couple with both names', () => {
+test('names the couple of a wedding', () => {
   setAncestor({ marriage: '10/05/1955', marriageProof: Proof.CERTIFICATE });
   const [wedding] = datesOf(NOW, chosenKinds([FactKind.MARRIAGE])).memories;
   expect(wedding?.people).toStrictEqual(spouses);
-  expect(listHtml(dateList(NOW, everyDate))).toContain('monogram couple');
 });
