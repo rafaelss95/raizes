@@ -23,9 +23,9 @@ const allowedPackages = {
   [Layer.APPLICATION]: ['valibot'],
   [Layer.CLIENT]: [
     '@base-ui/react',
-    '@cantoo/pdf-lib',
     'fflate',
     'motion',
+    '@cantoo/pdf-lib',
     'react',
     'react-dom',
     'react-router',

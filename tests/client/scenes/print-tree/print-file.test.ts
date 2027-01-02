@@ -14,7 +14,10 @@ test('gives the bytes that the worker writes', async () => {
   const bytes = new Uint8Array([1]);
   const written = printFile(sampleSheet, paper);
   const worker = FakePrintWorker.last();
-  expect(worker.postMessage).toHaveBeenCalledWith({ ...paper, sheet: sampleSheet }, { transfer: [] });
+  expect(worker.postMessage).toHaveBeenCalledWith(
+    { ...paper, sheet: sampleSheet },
+    { transfer: [] },
+  );
   worker.answer(bytes);
   await expect(written).resolves.toBe(bytes);
   expect(worker.terminate).toHaveBeenCalledOnce();

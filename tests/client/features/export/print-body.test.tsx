@@ -74,7 +74,9 @@ beforeEach(async () => {
   Object.assign(URL, { createObjectURL: createAddress, revokeObjectURL: revokeAddress });
   Object.assign(Element.prototype, { scrollTo: vi.fn<() => void>() });
   vi.mocked(stopPrinting).mockReset();
-  vi.mocked(printFile).mockReset().mockResolvedValue(new Uint8Array([1]));
+  vi.mocked(printFile)
+    .mockReset()
+    .mockResolvedValue(new Uint8Array([1]));
   await settled(startExport);
   registerPageActions({ showNotice });
 });

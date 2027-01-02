@@ -104,7 +104,11 @@ test.each(Object.values(ReportKind))('opens the %s report', async (kind) => {
 
 test('shows a guest what is only for the family, closed', async () => {
   await openExport('', { ...sceneFamily, isGuest: true });
-  for (const { name } of [exportOptionTexts.print, exportOptionTexts.file, exportWindowTexts.dossier]) {
+  for (const { name } of [
+    exportOptionTexts.print,
+    exportOptionTexts.file,
+    exportWindowTexts.dossier,
+  ]) {
     expect(option(name)).toBeDisabled();
     expect(option(name)).toHaveTextContent(exportWindowTexts.familyOnly);
   }

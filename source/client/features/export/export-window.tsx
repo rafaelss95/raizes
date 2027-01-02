@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { ScreenProps } from '#source/client/windows/window-screens';
 import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { useViewState } from '#source/client/app/use-page-state';
-import { WindowHeight, WindowLayer } from '#source/client/design-system/window';
+import { WindowFocus, WindowHeight, WindowLayer } from '#source/client/design-system/window';
 import { ExportScreen, exportScreenOrNull } from '#source/client/export/export-screens';
 import { PageWindow } from '#source/client/features/common/page-window';
 import { useWrittenFile } from '#source/client/features/common/use-written-file';
@@ -58,6 +58,7 @@ export function ExportWindow({ onClose, value }: ScreenProps): ReactNode {
   return (
     <PageWindow
       back={isFirst ? undefined : back}
+      focus={WindowFocus.HELD}
       foot={parts[screen].foot}
       height={WindowHeight.STEADY}
       layer={WindowLayer.TOP}

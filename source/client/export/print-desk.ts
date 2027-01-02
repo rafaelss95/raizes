@@ -55,9 +55,7 @@ export function preparePrints(): void {
   const { tree } = printDesk.current();
   const filterKey = treeFilterKey();
   const isSameTree =
-    tree?.family === family() &&
-    tree.filterKey === filterKey &&
-    tree.rootId === viewState.rootId;
+    tree?.family === family() && tree.filterKey === filterKey && tree.rootId === viewState.rootId;
   if (!isSameTree) {
     changeDesk({
       sheets: new Map(),

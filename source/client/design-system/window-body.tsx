@@ -15,7 +15,12 @@ export function WindowBody(props: WindowBodyProps): ReactNode {
   }, [value]);
   return (
     <WindowBodyContext value={body}>
-      <div className="window-body" data-part="window-body" ref={body}>
+      <div
+        aria-live={props.isLive === true ? 'polite' : undefined}
+        className="window-body"
+        data-part="window-body"
+        ref={body}
+      >
         {props.children}
       </div>
     </WindowBodyContext>
@@ -34,6 +39,6 @@ export function WindowPlace(props: WindowPlaceProps): ReactNode {
   );
 }
 
-type WindowBodyProps = { children: ReactNode; value: string };
+type WindowBodyProps = { children: ReactNode; isLive?: boolean | undefined; value: string };
 
 type WindowPlaceProps = { children: ReactNode };

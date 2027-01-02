@@ -15,7 +15,7 @@ export function startExport(): void {
   registerPageActions({
     openExport: (screen = ExportScreen.HOME) => showWindow(WindowName.EXPORT, screen),
   });
-  registerScreen({ name: WindowName.EXPORT, prepare: preparedScreen, screen: ExportWindow });
+  registerScreen({ name: WindowName.EXPORT, screen: ExportWindow, shownValue: preparedScreen });
   elementOf('opening-share', HTMLElement).addEventListener('click', () =>
     pageAction('openExport')(ExportScreen.IMAGE),
   );

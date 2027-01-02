@@ -5,10 +5,10 @@ import type { FileSource } from '#source/client/features/common/use-written-file
 import type { ReportActions } from '#source/client/features/family-reports/report-actions';
 import type { Report } from '#source/client/scenes/family-reports/report-types';
 import type { ScreenProps } from '#source/client/windows/window-screens';
+import { neededFile } from '#source/client/app/lazy-parts';
 import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { useFamily } from '#source/client/app/use-page-state';
-import { neededFile } from '#source/client/app/lazy-parts';
 import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { DownloadButton, DownloadStage } from '#source/client/design-system/download-button';
 import { Field } from '#source/client/design-system/field';
@@ -67,7 +67,7 @@ export function ReportScreen({ onClose, value }: ScreenProps): ReactNode {
       title={kindTexts[report.content.kind].title}
       top={<ReportChoices report={report} />}
       topLook={WindowTop.CHOICES}
-      width={WindowWidth.WIDE}
+      width={WindowWidth.LARGE}
     >
       <ReportBody actions={actions} report={report} />
     </PageWindow>

@@ -1,6 +1,6 @@
-import { closedWindow, openedWindow, WindowName } from '#source/client/app/open-windows';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { FakePageLook } from '#tests/client/scenes/fakes/fake-page';
+import { closedWindow, openedWindow, WindowName } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { rememberViewer } from '#source/client/app/start-person';
 import { ViewId, viewState } from '#source/client/app/view-state';

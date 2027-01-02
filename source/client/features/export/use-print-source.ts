@@ -1,6 +1,10 @@
 import { useEffect, useMemo } from 'react';
 import type { FileSource } from '#source/client/features/common/use-written-file';
-import type { PaperSize, PrintModel, PrintSheet } from '#source/client/scenes/print-tree/print-types';
+import type {
+  PaperSize,
+  PrintModel,
+  PrintSheet,
+} from '#source/client/scenes/print-tree/print-types';
 import { useStore } from '#source/client/app/use-store';
 import { viewState } from '#source/client/app/view-state';
 import { ignoreFailure } from '#source/client/controls/elements';
@@ -25,8 +29,7 @@ export function usePrintSource(isShown: boolean): FileSource | null {
     return (): void => drawing.abort();
   }, [attempt, isShown]);
   return useMemo<FileSource | null>(
-    () =>
-      isShown && sheet != null ? printSource({ attempt, model, paper, sheet }) : null,
+    () => (isShown && sheet != null ? printSource({ attempt, model, paper, sheet }) : null),
     [attempt, isShown, model, paper, sheet],
   );
 }

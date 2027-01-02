@@ -13,7 +13,7 @@ export function startReports(): void {
   registerScreen({
     canOpen: canOpenReport,
     name: WindowName.REPORT,
-    prepare: (address) => reportAddress(openedReport(address)),
     screen: ReportScreen,
+    shownValue: (address) => reportAddress(openedReport(address)),
   });
 }

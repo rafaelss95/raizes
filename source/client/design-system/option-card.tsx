@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { ForwardIcon } from '#source/client/design-system/icon';
 import type { OptionSubject } from '#source/client/design-system/option-drawing';
+import { ForwardIcon } from '#source/client/design-system/icon';
 import { OptionDrawing } from '#source/client/design-system/option-drawing';
 import '#source/client/design-system/option-card.css';
 
@@ -10,12 +10,7 @@ export function OptionCards(props: OptionCardsProps): ReactNode {
 
 export function OptionCard(props: OptionCardProps): ReactNode {
   return (
-    <button
-      className="option-card"
-      disabled={props.isLocked}
-      onClick={props.onPress}
-      type="button"
-    >
+    <button className="option-card" disabled={props.isLocked} onClick={props.onPress} type="button">
       <span className="option-icon">
         <OptionDrawing subject={props.subject} />
       </span>
