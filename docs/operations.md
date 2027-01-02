@@ -560,9 +560,7 @@ The sheet also lists what is still to confirm about a person, one in each row, w
 
 The sheet opens with one line, `Parentesco`: the kinship with the visitor, the level of the whole way, and the probable links on it, two in sight and the others behind `Ver mais`. That way follows the fewest links without proof, and then the firmest ones. A line of its own and a small label mark every link without proof.
 
-The edge of a card follows the weakest link on the way to that person: solid green when it is confirmed, dashed green when it is very probable, and dotted gray, on a faded card, when it is probable. In the lines, the circle keeps the color of the side of the family, except for a probable person. The legend explains both.
-
-The line and the rings of a couple take the same colors from `union-level.ts`: the level of the record of the marriage, or the weaker proof of both people without one. They stay gray without a marriage in the file, and for a guest when one of the two is alive.
+The edge of a card follows the weakest link on the way to that person: solid green when it is confirmed, dashed green when it is very probable, and dotted gray, on a faded card, when it is probable. In the lines, the circle keeps the color of the side of the family, except for a probable person. The legend explains both. The line and the rings of a couple take these colors from `union-level.ts`, and stay gray without a marriage in the file.
 
 A guest does not see the level of a link whose child is alive.
 
@@ -819,7 +817,7 @@ On the screen the kinship speaks to who is seeing it, by `source/client/family/k
 
 ### Tree to print
 
-`?export=print` draws the tree of who the page starts from in the model that the person chooses: the nearest ancestors, every ancestor in rings, and the whole family. The person also chooses the paper, from A3 to A1, and receives a PDF with 3 mm to cut off on each side. Whoever is alive appears with the name and no date, because a frame hangs where visitors see it. A probable link is a dashed line, with a legend.
+`?export=print` draws the tree of who the page starts from in the model that the person chooses: the nearest ancestors, every ancestor in rings, and the whole family. The person also chooses the paper, from A3 to A1, and receives a PDF with 3 mm to cut off on each side. Whoever is alive appears with the name and no date, because a frame hangs where visitors see it. A probable link is a dashed line, with a legend. Couples have the same rings, colors, and word for the separated as on the page.
 
 - `source/client/scenes/print-tree/` turns each model into plain shapes. The canvas of the preview and the PDF draw the same shapes, so they never differ.
 - Letters are outlines from `letters.json`, taken from EB Garamond, which has the Open Font License. The print shop needs no font.
