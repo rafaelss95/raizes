@@ -9,32 +9,32 @@ beforeEach(() => {
 });
 
 test('opens a window and returns the focus when it closes', () => {
-  const windowElement = controlOf('appearance-modal');
+  const windowElement = controlOf('start-modal');
   controlOf('search-button').focus();
-  pageAction('openAppearance')();
+  pageAction('openStartPicker')();
   expect(windowElement.hidden).toBe(false);
-  controlOf('text-size-normal').click();
+  controlOf('start-search').click();
   expect(windowElement.hidden).toBe(false);
-  controlOf('appearance-close').click();
+  controlOf('start-close').click();
   expect(windowElement.hidden).toBe(true);
   expect(FakeElement.focused).toBe(controlOf('search-button'));
 });
 
 test('closes with a click outside or Escape', () => {
-  const windowElement = controlOf('appearance-modal');
-  pageAction('openAppearance')();
+  const windowElement = controlOf('start-modal');
+  pageAction('openStartPicker')();
   windowElement.click();
   expect(windowElement.hidden).toBe(true);
-  pageAction('openAppearance')();
+  pageAction('openStartPicker')();
   pressPageKey('Escape');
   expect(windowElement.hidden).toBe(true);
 });
 
 test('moves the focus into the window and gives it back to the menu', () => {
-  const item = controlLike({ data: { opens: 'appearance' }, inside: 'menu' });
+  const item = controlLike({ data: { opens: 'start' }, inside: 'menu' });
   item.focus();
   item.fire('click');
-  expect(FakeElement.focused).toBe(controlOf('appearance-modal'));
-  controlOf('appearance-close').click();
+  expect(FakeElement.focused).toBe(controlOf('start-modal'));
+  controlOf('start-close').click();
   expect(FakeElement.focused).toBe(controlOf('menu-button'));
 });

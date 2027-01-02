@@ -1,19 +1,9 @@
-import type { Sheet } from '#source/client/windows/sheet';
-import { WindowName } from '#source/client/app/open-windows';
+import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
-import { startTextSizeChoice } from '#source/client/controls/text-size-choice';
-import { startThemeChoice } from '#source/client/controls/theme-choice';
-import { showSheet, startSheet } from '#source/client/windows/sheet';
-
-const sheet: Sheet = { element: 'appearance-modal', name: WindowName.APPEARANCE };
-
-function openAppearance(): void {
-  showSheet(sheet);
-}
+import { AppearanceScreen } from '#source/client/features/appearance/appearance-screen';
+import { registerScreen } from '#source/client/windows/register-screen';
 
 export function startAppearance(): void {
-  registerPageActions({ openAppearance });
-  startThemeChoice();
-  startTextSizeChoice();
-  startSheet(sheet, openAppearance);
+  registerPageActions({ openAppearance: () => showWindow(WindowName.APPEARANCE, '') });
+  registerScreen({ name: WindowName.APPEARANCE, screen: AppearanceScreen });
 }

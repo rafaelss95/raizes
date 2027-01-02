@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import type { WindowHeadParts } from '#source/client/design-system/window-head';
-import type { WindowFocus } from '#source/client/design-system/window-shell';
+import type { WindowFocus, WindowLook } from '#source/client/design-system/window-shell';
 import { WindowBody } from '#source/client/design-system/window-body';
 import { useWindowFrame } from '#source/client/design-system/window-frame';
 import { WindowHead } from '#source/client/design-system/window-head';
@@ -46,6 +46,7 @@ export function Window(props: WindowProps): ReactNode {
       height={height}
       initialFocus={popup}
       layer={layer}
+      look={props.look}
       popup={popup}
       width={props.width ?? WindowWidth.USUAL}
     >
@@ -67,6 +68,7 @@ type WindowParts = {
   isLive?: boolean | undefined;
   layer?: WindowLayer | undefined;
   listKey?: string | undefined;
+  look?: WindowLook | undefined;
   top?: ReactNode;
   topLook?: WindowTop | undefined;
   width?: WindowWidth | undefined;

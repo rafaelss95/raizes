@@ -149,7 +149,6 @@ test.each([
   ['progress=2', 'progress-modal'],
   ['questions', 'questions-modal'],
   ['opening', 'opening'],
-  ['appearance', 'appearance-modal'],
   ['stories=discoveries,cases', 'stories-modal'],
   ['stories=lago', 'stories-modal'],
   ['suggestion=aunt', 'suggestion-modal'],
@@ -168,7 +167,7 @@ test.each([
   expect(history.address.search).toBe('?view=canopy');
 });
 
-test.each([WindowName.ARCHIVE, WindowName.GLOSSARY])(
+test.each([WindowName.APPEARANCE, WindowName.ARCHIVE, WindowName.GLOSSARY])(
   'opens the %s of the address and leaves it with the back button',
   (name) => {
     const { history } = openWholePage();

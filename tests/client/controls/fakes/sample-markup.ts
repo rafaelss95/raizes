@@ -135,18 +135,8 @@ export const SAMPLE_MARKUP = `
 <div data-element="confirm-modal" class="suggestion-modal" hidden>
   <button data-element="confirm-keep"></button><button data-element="confirm-discard"></button>
 </div>
-<div data-element="appearance-modal" class="suggestion-modal" hidden>
-  <button data-element="appearance-close" data-dismiss></button>
-  <div class="window-body">
-    <button data-element="theme-device"></button>
-    <button data-element="theme-light"></button>
-    <button data-element="theme-dark"></button>
-    <button data-element="text-size-normal"></button>
-    <button data-element="text-size-large"></button>
-    <button data-element="text-size-largest"></button>
-  </div>
-</div>
 <div data-element="start-modal" hidden>
+  <button data-element="start-close" data-dismiss></button>
   <p data-element="start-text"></p><div data-element="start-viewer"><p data-element="start-viewer-text"></p><button data-element="start-correction"></button></div><input data-element="start-search"/><div data-element="start-list"></div>
   <button data-element="start-dismiss" data-dismiss data-part="close"></button>
 </div>

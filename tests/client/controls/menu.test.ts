@@ -72,7 +72,7 @@ test('opens the windows that belong to this page', () => {
   openItem('start');
   expect(controlOf('start-modal').hidden).toBe(false);
   openItem('appearance');
-  expect(controlOf('appearance-modal').hidden).toBe(false);
+  expect(openWindows().has(WindowName.APPEARANCE)).toBe(true);
   openItem('archive');
   expect(openWindows().has(WindowName.ARCHIVE)).toBe(true);
 });
