@@ -13,8 +13,8 @@ import {
 } from '#source/client/family/ancestor-origins';
 import { isGuest } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
+import { FamilyMonogram } from '#source/client/features/common/family-monogram';
 import { HelpLabel } from '#source/client/features/common/help';
-import { Monogram } from '#source/client/features/common/monogram';
 import {
   CIRCLE_LENGTH,
   countryColor,
@@ -149,7 +149,7 @@ function Ring({ origins, rootId }: RingProps): ReactNode {
   }));
   return (
     <ShareRing arcs={arcs} circleLength={CIRCLE_LENGTH} label={ancestorOriginTexts.chart}>
-      <Monogram personId={rootId} />
+      <FamilyMonogram personId={rootId} />
     </ShareRing>
   );
 }

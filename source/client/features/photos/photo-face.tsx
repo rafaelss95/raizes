@@ -7,7 +7,7 @@ import { LargeFace } from '#source/client/design-system/large-face';
 import { Hint } from '#source/client/design-system/section-heading';
 import { OutsideLink } from '#source/client/design-system/text-link';
 import { Text, TextFont, TextSize, TextWeight } from '#source/client/design-system/typography';
-import { Monogram } from '#source/client/features/common/monogram';
+import { FamilyMonogram } from '#source/client/features/common/family-monogram';
 import { canChangePhoto, shownPortrait } from '#source/client/photos/person-photos';
 import { portraitLine } from '#source/client/photos/portrait-line';
 import { photoTexts } from '#source/client/texts/photo-texts';
@@ -17,7 +17,7 @@ export function PhotoFace({ person: { id, name }, status }: PhotoFaceProps): Rea
   return (
     <CenteredBody>
       <LargeFace>
-        <Monogram personId={id} />
+        <FamilyMonogram personId={id} />
       </LargeFace>
       <Text font={TextFont.SERIF} size={TextSize.SIZE_20} weight={TextWeight.BOLD}>
         {name}

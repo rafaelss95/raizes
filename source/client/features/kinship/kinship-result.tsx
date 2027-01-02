@@ -7,8 +7,8 @@ import { Button } from '#source/client/design-system/button';
 import { Measured } from '#source/client/design-system/measured';
 import { PathDrawing, PathLineLook } from '#source/client/design-system/path-drawing';
 import { pathBetween } from '#source/client/family/kinship-path';
+import { FamilyMonogram } from '#source/client/features/common/family-monogram';
 import { useLinkActions } from '#source/client/features/common/link-actions';
-import { Monogram } from '#source/client/features/common/monogram';
 import { KinNoteBox } from '#source/client/features/kinship/kin-note-box';
 import { PairProofSections } from '#source/client/features/kinship/pair-proof-sections';
 import { kinNote } from '#source/client/kinship-window/kin-note';
@@ -72,7 +72,7 @@ function PathOfPeople({ path }: PathProps): ReactNode {
     name: figure.name,
     note: figure.kinship,
     onPress: (): void => openPerson(figure.id),
-    picture: <Monogram personId={figure.id} />,
+    picture: <FamilyMonogram personId={figure.id} />,
     step: figure.step,
     title: figure.fullName,
     top: figure.top,

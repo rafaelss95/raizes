@@ -3,7 +3,7 @@ import type { KinshipPair } from '#source/client/kinship-window/kinship-pair';
 import { isViewer } from '#source/client/app/viewer';
 import { ChoiceCards } from '#source/client/design-system/choice-cards';
 import { nameWithSurname } from '#source/client/family/names';
-import { Monogram } from '#source/client/features/common/monogram';
+import { FamilyMonogram } from '#source/client/features/common/family-monogram';
 import { Slot } from '#source/client/kinship-window/kinship-pair';
 import { kinshipWindowCopy } from '#source/client/texts/kinship-window-texts';
 
@@ -35,7 +35,7 @@ function PersonCard({ card, onPick, pair, slot }: PersonCardProps): ReactNode {
         id == null ? (
           <ChoiceCards.Empty>{kinshipWindowCopy.unknownPerson}</ChoiceCards.Empty>
         ) : (
-          <Monogram personId={id} />
+          <FamilyMonogram personId={id} />
         )
       }
       ref={card}
