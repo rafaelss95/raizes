@@ -10,10 +10,11 @@ import {
 } from '#source/client/tree/canopy-items';
 import {
   cardSize,
-  coupleDistance,
   isLinesView,
+  isMiniLevel,
   itemGaps,
   levelTop,
+  miniCardSize,
 } from '#source/client/tree/canopy-measures';
 import {
   isLimbOpen,
@@ -22,6 +23,7 @@ import {
   shownPartners,
 } from '#source/client/tree/canopy-scope';
 import { CardSetting, ItemKind, LimbKind, PersonRole } from '#source/client/tree/canopy-types';
+import { coupleGap } from '#source/client/tree/couple-gap';
 import { claimedPartners, claimedRelatives, isFree } from '#source/client/tree/placed-once';
 
 const LARGEST_LOOSE_FAMILY = 4;
@@ -111,8 +113,10 @@ export function personCluster({ ids, ownerId, role, y }: ClusterPlace): Readonly
 }
 
 export function partnerX(id: string, partner: string, { index, level }: PartnerPlace): number {
-  const gap = areParentsApart(id, partner) ? itemGaps.card : 0;
-  const distance = (Math.floor(index / 2) + 1) * coupleDistance(level) + gap;
+  const apart = areParentsApart(id, partner) ? itemGaps.card : 0;
+  const { width } = isMiniLevel(level) ? miniCardSize : cardSize;
+  const step = width + coupleGap(id, partner, level);
+  const distance = (Math.floor(index / 2) + 1) * step + apart;
   return index % 2 === 0 ? distance : -distance;
 }
 

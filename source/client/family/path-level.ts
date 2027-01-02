@@ -57,6 +57,10 @@ export function isUnproven(id: string): boolean {
   return isWeakLevel(pathLevel(id));
 }
 
+export function marriageProofBetween(id: string, partnerId: string): Proof | null {
+  return onlyMarriageProof(findPerson(partnerId)) ?? onlyMarriageProof(findPerson(id));
+}
+
 export function pathLevel(id: string): LinkLevel | null {
   const isClosed = isGuest() && findPerson(id)?.isDeceased !== true;
   return isClosed ? null : (levelsFrom(pathStartId()).get(id) ?? null);
@@ -146,7 +150,7 @@ function spreadLevel(levels: Map<string, LinkLevel>, limit: LinkLevel): void {
 
 function unionLevel(id: string, partnerId: string): LinkLevel {
   const partner = findPerson(partnerId);
-  const marriageProof = onlyMarriageProof(partner) ?? onlyMarriageProof(findPerson(id));
+  const marriageProof = marriageProofBetween(id, partnerId);
   if (marriageProof != null) {
     return levelOf(marriageProof);
   }
