@@ -21,7 +21,7 @@ import {
 } from '#source/client/windows/window-focus';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 
-const sheet = { element: 'questions-modal', name: WindowName.QUESTIONS };
+const sheet = { element: 'stories-modal', name: WindowName.STORIES };
 const BUTTON = 'Mar';
 const OPENER = 'Ilha';
 const ROW = 'Praia';

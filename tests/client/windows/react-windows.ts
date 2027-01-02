@@ -15,6 +15,7 @@ import { startLevelChanges } from '#source/client/levels/level-changes-window';
 import { startOrigins } from '#source/client/origins/origins-window';
 import { startPeople } from '#source/client/people/people-window';
 import { startProgress } from '#source/client/progress/progress-window';
+import { startQuestions } from '#source/client/questions/questions-window';
 import { startRecollections } from '#source/client/recollections/recollection-window';
 import { startReports } from '#source/client/scenes/family-reports/report-window';
 import { startSearch } from '#source/client/search/search-window';
@@ -51,6 +52,7 @@ export const reactWindows = [
     value: godparentKey({ baptismId: 'aunt', name: GODPARENT_NAME }),
   },
   { family: sampleFamily, name: WindowName.HISTORY, start: startHistory, value: '' },
+  servedWindow(WindowName.QUESTIONS, startQuestions),
   { family: sampleFamily, name: WindowName.RECOLLECTION, start: startRecollections, value: '' },
   { family: sampleFamily, name: WindowName.SUGGESTIONS, start: startSuggestions, value: '' },
   { family: sampleFamily, name: WindowName.UNLINK, start: startUnlink, value: 'grandfather' },

@@ -145,7 +145,6 @@ test.each([
   ['document=book', 'document'],
   ['journey', 'journey'],
   ['kinship=child,aunt', 'kinship-modal'],
-  ['questions', 'questions-modal'],
   ['appearance', 'appearance-modal'],
   ['stories=discoveries,cases', 'stories-modal'],
   ['stories=lago', 'stories-modal'],
