@@ -13,6 +13,7 @@ import {
   isEverythingChosen,
   restoreSelection,
   shareOf,
+  turnItems,
 } from '#source/client/scenes/book/book-selection';
 import { BookPart } from '#source/client/scenes/book/book-types';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
@@ -76,6 +77,15 @@ test('takes a part without items out of the book', () => {
   expect(shareOf(DOCUMENTS)).toBe(ChosenShare.NONE);
   choosePart(DOCUMENTS, true);
   expect(shareOf(DOCUMENTS)).toBe(ChosenShare.ALL);
+});
+
+test('adds the missing items of a group first and takes the whole group out next', () => {
+  restore();
+  chooseItems(DOCUMENTS, new Set(['baptism', 'letter']));
+  turnItems(DOCUMENTS, ['inventory', 'letter']);
+  expect(chosenIds(DOCUMENTS)).toStrictEqual(new Set(['baptism', 'inventory', 'letter']));
+  turnItems(DOCUMENTS, ['inventory', 'letter']);
+  expect([...chosenIds(DOCUMENTS)]).toStrictEqual(['baptism']);
 });
 
 test('ignores a stored choice that it does not know', () => {
