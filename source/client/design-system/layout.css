@@ -1,9 +1,20 @@
+.end-row {
+  align-items: center;
+  display: flex;
+  gap: var(--space-12);
+  justify-content: end;
+}
+
 .stack {
   display: grid;
 }
 
 .stack[data-align='start'] {
   place-items: start;
+}
+
+.stack[data-gap='broad'] {
+  gap: var(--space-12);
 }
 
 .stack[data-gap='large'] {
@@ -16,4 +27,8 @@
 
 .stack[data-gap='small'] {
   gap: var(--space-4);
+}
+
+.stack[data-gap='tight'] {
+  gap: var(--space-6);
 }

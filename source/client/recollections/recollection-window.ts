@@ -9,6 +9,7 @@ import { currentViewerId } from '#source/client/app/viewer';
 import { ignoreFailure, pressedButton } from '#source/client/controls/elements';
 import { family, findPerson, isGuest } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
+import { writtenForm } from '#source/client/forms/written-form';
 import { elementOf } from '#source/client/page/dom';
 import { readAnswer } from '#source/client/recollections/read-answer';
 import {
@@ -201,7 +202,7 @@ async function sendWritten(): Promise<void> {
   if (question == null) {
     return;
   }
-  const { answers, problem } = readAnswer(question.kind, new Date());
+  const { answers, problem } = readAnswer(writtenForm(bodyElement()), question.kind, new Date());
   if (problem == null) {
     await answer(answers);
   } else {

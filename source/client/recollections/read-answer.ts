@@ -1,35 +1,36 @@
 import type { TypedDate } from '#source/client/birthdays/birth-date';
+import type { WrittenForm } from '#source/client/forms/written-form';
 import type { RecollectionKind } from '#source/client/recollections/recollection-kind';
 import { birthDateProblem, writtenDate } from '#source/client/birthdays/birth-date';
-import { elementOf } from '#source/client/page/dom';
+import { textIn } from '#source/client/forms/written-form';
+import { AnswerField } from '#source/client/recollections/answer-field';
 import { AnswerShape, answerShapeOf } from '#source/client/recollections/recollection-kind';
-import { AnswerField } from '#source/client/recollections/recollection-markup';
 import { birthdayMessageText } from '#source/client/texts/birthdays-texts';
 import { parentAnswerText, recollectionTexts } from '#source/client/texts/recollection-texts';
 
-export function readAnswer(kind: RecollectionKind, today: Date): WrittenAnswer {
+export function readAnswer(form: WrittenForm, kind: RecollectionKind, today: Date): WrittenAnswer {
   switch (answerShapeOf(kind)) {
     case AnswerShape.CITY:
-      return writtenAnswer([fieldText(AnswerField.TEXT)]);
+      return writtenAnswer([fieldText(form, AnswerField.TEXT)]);
     case AnswerShape.DAY:
-      return birthdayAnswer(today);
+      return birthdayAnswer(form, today);
     case AnswerShape.PARENTS:
       return writtenAnswer(
         [
-          { label: recollectionTexts.mother, name: fieldText(AnswerField.MOTHER) },
-          { label: recollectionTexts.father, name: fieldText(AnswerField.FATHER) },
+          { label: recollectionTexts.mother, name: fieldText(form, AnswerField.MOTHER) },
+          { label: recollectionTexts.father, name: fieldText(form, AnswerField.FATHER) },
         ].map(({ label, name }) => (name.length === 0 ? '' : parentAnswerText(label, name))),
       );
     case AnswerShape.YEAR:
-      return writtenAnswer([fieldText(AnswerField.TEXT)]);
+      return writtenAnswer([fieldText(form, AnswerField.TEXT)]);
   }
 }
 
-function birthdayAnswer(today: Date): WrittenAnswer {
+function birthdayAnswer(form: WrittenForm, today: Date): WrittenAnswer {
   const date: TypedDate = {
-    day: fieldText(AnswerField.DAY),
-    month: fieldText(AnswerField.MONTH),
-    year: fieldText(AnswerField.YEAR),
+    day: fieldText(form, AnswerField.DAY),
+    month: fieldText(form, AnswerField.MONTH),
+    year: fieldText(form, AnswerField.YEAR),
   };
   const problem = birthDateProblem(date, today);
   return problem == null
@@ -37,8 +38,8 @@ function birthdayAnswer(today: Date): WrittenAnswer {
     : { answers: [], problem: problem.text };
 }
 
-function fieldText(field: AnswerField): string {
-  return elementOf(`recollection-${field}`, HTMLInputElement).value.trim();
+function fieldText(form: WrittenForm, field: AnswerField): string {
+  return textIn(form, `recollection-${field}`);
 }
 
 function writtenAnswer(texts: ReadonlyArray<string>): WrittenAnswer {

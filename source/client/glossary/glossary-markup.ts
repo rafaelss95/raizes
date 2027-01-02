@@ -1,8 +1,8 @@
 import type { GlossaryEntry } from '#source/client/glossary/glossary-entries';
 import type { GlossaryUse } from '#source/client/glossary/glossary-uses';
 import { documentLabel } from '#source/client/family/document-label';
-import { groupedBy } from '#source/client/family/grouped';
 import { glossaryMatches } from '#source/client/glossary/glossary-matches';
+import { glossarySections } from '#source/client/glossary/glossary-sections';
 import { escapedHtml } from '#source/client/page/dom';
 import { plainText, spansInMarkup } from '#source/client/page/markup-text';
 import { glossaryTexts, placesCountText, writtenAsText } from '#source/client/texts/glossary-texts';
@@ -19,9 +19,9 @@ export function glossaryListHtml(uses: ReadonlyArray<GlossaryUse>): string {
       title: glossaryTexts.empty,
     });
   }
-  const sections = [...groupedBy(uses, ({ entry }) => entry.id.charAt(0))].map(
-    ([initial, listed]) =>
-      `<section class="question-section"><h3 class="question-section-title">${initial.toUpperCase()}</h3><dl class="glossary-words">${listed.map((use) => useHtml(use)).join('')}</dl></section>`,
+  const sections = glossarySections(uses).map(
+    ({ initial, uses: listed }) =>
+      `<section class="question-section"><h3 class="question-section-title">${initial}</h3><dl class="glossary-words">${listed.map((use) => useHtml(use)).join('')}</dl></section>`,
   );
   return `${sections.join('')}<p class="glossary-sources">${glossaryTexts.sources}</p>`;
 }

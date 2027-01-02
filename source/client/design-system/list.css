@@ -1,14 +1,52 @@
 .list {
   list-style: none;
-  padding: 0;
+  padding: var(--list-padding, 0);
 }
 
-.list-item {
+.list:not([data-look='spaced']) > .list-item {
   display: grid;
-  gap: var(--space-8);
+  gap: var(--list-item-gap, var(--space-8));
+}
+
+.list[data-look='boxed'] {
+  --list-padding: var(--space-10) var(--space-12);
+  background-color: var(--subtle);
+  border-radius: var(--radius-10);
+  overflow-wrap: anywhere;
+}
+
+.list[data-look='cards'] {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.list[data-look='cards'] > .list-item {
+  --list-item-gap: var(--space-12);
+  background-color: var(--surface);
+  border: 0.0625rem solid var(--border-soft);
+  border-radius: var(--radius-12);
+  padding: var(--space-14);
 }
 
 .list[data-look='divided'] > .list-item {
   border-top: 0.0625rem solid var(--border-soft);
   padding: var(--space-14) 0;
+}
+
+.list[data-look='separated'] {
+  overflow-wrap: anywhere;
+}
+
+.list[data-look='separated'] > .list-item {
+  padding: var(--space-14) 0;
+}
+
+.list[data-look='separated'] > .list-item:not(:first-child) {
+  border-top: 0.0625rem solid var(--border-soft);
+}
+
+.list[data-look='spaced'] {
+  display: grid;
+  gap: var(--space-8);
+  overflow-wrap: anywhere;
 }

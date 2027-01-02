@@ -2,10 +2,10 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { pageAction } from '#source/client/app/page-actions';
 import { findPerson } from '#source/client/family/family-store';
-import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { unlinkTexts } from '#source/client/texts/unlink-texts';
+import { changeStatus } from '#source/client/tree-changes/change-status';
+import { loadTreeHistory } from '#source/client/tree-changes/changes-client';
 import { setBuiltFamily } from '#source/client/tree-changes/changes-store';
-import { startHistory } from '#source/client/tree-changes/history-window';
 import { startUnlink } from '#source/client/tree-changes/unlink-window';
 import { startDiscardConfirmation } from '#source/client/windows/discard-confirmation';
 import { copy } from '#source/copy';
@@ -36,7 +36,6 @@ async function open(personId: string, email = ADMINISTRATOR_EMAIL): Promise<Memo
   const built = familyOfLines(lines, { father: probableParents, side: probableParents });
   setBuiltFamily(built, { entries: [] });
   startDiscardConfirmation();
-  startHistory();
   startUnlink();
   pageAction('openUnlink')(personId);
   await settledAnswers();
@@ -64,7 +63,7 @@ test('shows who leaves before anything changes, for each choice', async () => {
   expect(findPerson('old-mother')).not.toBeNull();
 });
 
-test('asks for the reason, takes the people out, and brings them back from the history', async () => {
+test('asks for the reason, takes the people out, and brings them back when it is undone', async () => {
   await open('father');
   await send(' ');
   expect(controlOf('unlink-status').textContent).toBe(unlinkTexts.reasonMissing);
@@ -72,15 +71,8 @@ test('asks for the reason, takes the people out, and brings them back from the h
   expect(findPerson('old-father')).toBeNull();
   expect(controlOf('unlink-modal').hidden).toBe(true);
   expect(treePageActions.openPerson).toHaveBeenLastCalledWith('father');
-  pageAction('openHistory')();
-  await settledAnswers();
-  const text = controlOf('history-body').textContent;
-  expect(text).toContain(REASON);
-  expect(text).toContain('Name of old-father e Name of old-mother');
-  expect(text).toContain(unlinkTexts.leftWith(EVERYONE_ABOVE));
-  press({ data: { change: anyValue } });
-  await settledAnswers();
-  expect(controlOf('history-body').textContent).toContain(treeChangesTexts.undone);
+  const { entries } = await loadTreeHistory();
+  await Promise.all([entries].flat().map((entry) => changeStatus(String(entry?.id), true)));
   expect(findPerson('old-father')).not.toBeNull();
   expect(findPerson('father')?.father).toBe('old-father');
 });

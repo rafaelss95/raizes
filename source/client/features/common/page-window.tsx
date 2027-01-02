@@ -11,6 +11,7 @@ export function PageWindow(props: PageWindowProps): ReactNode {
       closeLabel={commonTexts.close}
       foot={props.foot}
       height={props.height}
+      mark={props.mark}
       title={props.title}
       top={props.top}
     >

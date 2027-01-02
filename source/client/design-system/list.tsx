@@ -2,8 +2,12 @@ import type { ReactNode } from 'react';
 import '#source/client/design-system/list.css';
 
 export enum ListLook {
+  BOXED = 'boxed',
+  CARDS = 'cards',
   DIVIDED = 'divided',
   PLAIN = 'plain',
+  SEPARATED = 'separated',
+  SPACED = 'spaced',
 }
 
 export const List = { Item, Root };

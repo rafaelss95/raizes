@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { IconComponent } from '#source/client/design-system/icon';
+import '#source/client/design-system/button.css';
 
 export enum ButtonLook {
   DANGER = 'danger',
@@ -12,6 +13,16 @@ export enum ButtonKind {
   SUBMIT = 'submit',
 }
 
+export enum ButtonSize {
+  TALL = 'tall',
+  USUAL = 'usual',
+}
+
+export enum ButtonRowLook {
+  EVEN = 'even',
+  SPLIT = 'split',
+}
+
 const lookClasses = {
   [ButtonLook.DANGER]: 'button danger',
   [ButtonLook.PLAIN]: 'button',
@@ -21,9 +32,11 @@ const lookClasses = {
 export function Button(props: ButtonProps): ReactNode {
   return (
     <button
+      aria-label={props.label}
       aria-pressed={props.isPressed}
       className={lookClasses[props.look ?? ButtonLook.PLAIN]}
       data-part={props.part}
+      data-size={props.size ?? ButtonSize.USUAL}
       disabled={props.isDisabled}
       onClick={props.onPress}
       type={props.kind ?? ButtonKind.BUTTON}
@@ -51,7 +64,11 @@ export function IconButton(props: IconButtonProps): ReactNode {
 }
 
 export function ButtonRow(props: ButtonRowProps): ReactNode {
-  return <div className="button-row">{props.children}</div>;
+  return (
+    <div className={props.look == null ? 'button-row' : 'button-line'} data-look={props.look}>
+      {props.children}
+    </div>
+  );
 }
 
 type ButtonContent = {
@@ -59,7 +76,9 @@ type ButtonContent = {
   icon?: IconComponent | undefined;
   isPressed?: boolean | undefined;
   kind?: ButtonKind | undefined;
+  label?: string | undefined;
   look?: ButtonLook | undefined;
+  size?: ButtonSize | undefined;
 };
 
 type ButtonPress = {
@@ -70,7 +89,7 @@ type ButtonPress = {
 
 type ButtonProps = ButtonContent & ButtonPress;
 
-type ButtonRowProps = { children: ReactNode };
+type ButtonRowProps = { children: ReactNode; look?: ButtonRowLook | undefined };
 
 type IconButtonProps = ButtonPress & IconContent;
 

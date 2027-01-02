@@ -1,0 +1,9 @@
+.help-place {
+  --available-height: 100dvh;
+  z-index: var(--layer-help-note);
+}
+
+.help-place .help-note {
+  max-height: max(5rem, var(--available-height));
+  position: static;
+}

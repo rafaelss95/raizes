@@ -101,7 +101,14 @@ function WindowHead({ frame, window }: FramedWindowProps): ReactNode {
           <BackIcon />
         </button>
       )}
-      <Dialog.Title className="window-title">{window.title}</Dialog.Title>
+      {window.mark == null ? (
+        <Dialog.Title className="window-title">{window.title}</Dialog.Title>
+      ) : (
+        <div className="marked-head">
+          <Dialog.Title className="window-title">{window.title}</Dialog.Title>
+          {window.mark}
+        </div>
+      )}
       {window.aside}
       <IconButton
         icon={CloseIcon}
@@ -124,6 +131,7 @@ export type WindowProps = {
   closeLabel: string;
   foot?: ReactNode;
   height?: WindowHeight | undefined;
+  mark?: ReactNode;
   title: string;
   top?: ReactNode;
 };

@@ -1,29 +1,23 @@
 import { instantOrNull } from '@rafaelss95/toolkit/parsed-date';
 import type { Inquiry, InquiryStep } from '#source/client/family/family-types';
-import type { JournalRow } from '#source/client/journal/journal-row';
 import { adminLockHtml } from '#source/client/access/admin-badge';
 import { findPerson } from '#source/client/family/family-store';
-import {
-  daysSince,
-  inquiryStatus,
-  inquiryStatuses,
-  isClosed,
-} from '#source/client/journal/inquiry-status';
-import { ChipTone, chipHtml, journalRowHtml } from '#source/client/journal/journal-row';
+import { inquiryChip, inquiryRow } from '#source/client/journal/inquiry-row';
+import { inquiryStatus, inquiryStatuses } from '#source/client/journal/inquiry-status';
+import { chipHtml, journalRowHtml } from '#source/client/journal/journal-row';
 import { escapedHtml } from '#source/client/page/dom';
 import { questionFor } from '#source/client/questions/questions';
 import {
-  closedTexts,
   journalTexts,
   shortDayText,
   statusTexts,
   stepTexts,
-  waitingText,
 } from '#source/client/texts/journal-texts';
 import { EmptyDrawing, emptyListHtml } from '#source/client/windows/empty-list';
 
 export function inquiryHtml(inquiry: Inquiry, now: Date): string {
   const { contacts = [], cost = '', institution, nextStep, personIds, steps, topic } = inquiry;
+  const chip = inquiryChip(inquiry, now);
   const facts = [
     [journalTexts.nextStep, escapedHtml(nextStep)],
     [journalTexts.cost, escapedHtml(cost)],
@@ -46,7 +40,7 @@ export function inquiryHtml(inquiry: Inquiry, now: Date): string {
   return [
     `<h3 class="question-title">${escapedHtml(institution)}</h3>`,
     `<p class="hint">${escapedHtml(topic)}</p>`,
-    `<p class="journal-status">${statusTexts[inquiryStatus(inquiry)]} ${inquiryChipHtml(inquiry, now) ?? ''}</p>`,
+    `<p class="journal-status">${statusTexts[inquiryStatus(inquiry)]} ${chip == null ? '' : chipHtml(chip)}</p>`,
     `<section class="suggestion-section"><h3 class="suggestion-section-title">${journalTexts.summary}</h3><dl class="question-facts">${rows.join('')}</dl></section>`,
     events.length === 0
       ? ''
@@ -71,27 +65,6 @@ export function inquiryListHtml(inquiries: ReadonlyArray<Inquiry>, now: Date): s
         : `<section class="question-section"><h3 class="question-section-title">${statusTexts[status]} <small class="question-count">${String(listed.length)}</small></h3><ul class="journal-rows">${rows.join('')}</ul></section>`;
     })
     .join('');
-}
-
-export function inquiryRow(inquiry: Inquiry, now: Date): JournalRow {
-  const { id, institution, nextStep, topic } = inquiry;
-  return {
-    chipHtml: inquiryChipHtml(inquiry, now) ?? '',
-    details: isClosed(inquiry) ? [] : [[journalTexts.now, nextStep]],
-    inquiryId: id,
-    text: topic,
-    title: institution,
-  };
-}
-
-function inquiryChipHtml(inquiry: Inquiry, now: Date): string | null {
-  const last = inquiry.steps.at(-1);
-  if (last == null) {
-    return null;
-  }
-  return isClosed(inquiry)
-    ? chipHtml(closedTexts[last.kind], ChipTone.QUIET)
-    : chipHtml(waitingText(daysSince(last.date, now)), ChipTone.WAITING);
 }
 
 function personHtml(id: string): string {

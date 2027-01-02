@@ -1,0 +1,139 @@
+import type { ReactNode } from 'react';
+import { Popover } from '@base-ui/react/popover';
+import { useEffect, useRef, useState } from 'react';
+import '#source/client/design-system/help-note.css';
+
+const collisionAvoidance = { align: 'shift', fallbackAxisSide: 'none', side: 'flip' } as const;
+const screenEdges = { bottom: 12, left: 12, right: 12, top: 12 } as const;
+const wordElement = <span />;
+
+function HelpNoteButton({ children, label, mark }: HelpNoteButtonProps): ReactNode {
+  return (
+    <HelpNoteRoot
+      label={label}
+      note={children}
+      trigger={
+        <Popover.Trigger aria-label={label} className="help-button">
+          {mark}
+        </Popover.Trigger>
+      }
+    />
+  );
+}
+
+function HelpNoteLink({ children, onPress }: HelpNoteLinkProps): ReactNode {
+  return (
+    <Popover.Close className="glossary-note-link" onClick={onPress}>
+      {children}
+    </Popover.Close>
+  );
+}
+
+function HelpNoteRow({ children, text }: HelpNoteRowProps): ReactNode {
+  return (
+    <span className="label-row">
+      <span>{text}</span>
+      {children}
+    </span>
+  );
+}
+
+function HelpNoteTitle({ children }: HelpNoteTitleProps): ReactNode {
+  return <b className="glossary-note-word">{children}</b>;
+}
+
+function HelpNoteWord({ children, label, word }: HelpNoteWordProps): ReactNode {
+  return (
+    <HelpNoteRoot
+      label={label}
+      note={children}
+      trigger={
+        <Popover.Trigger className="glossary-word" nativeButton={false} render={wordElement}>
+          {word}
+        </Popover.Trigger>
+      }
+    />
+  );
+}
+
+function HelpNoteRoot({ label, note, trigger }: HelpNoteRootProps): ReactNode {
+  const [opener, setOpener] = useState<Element | null>(null);
+  const noteElement = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (opener == null) {
+      return;
+    }
+    const leaving = new AbortController();
+    const { signal } = leaving;
+    const close = (): void => setOpener(null);
+    const closeOutside = (): void => {
+      if (isOutside(opener)) {
+        close();
+      }
+    };
+    addEventListener('popstate', close, { signal });
+    addEventListener('resize', closeOutside, { signal });
+    addEventListener('scroll', closeOutside, { capture: true, passive: true, signal });
+    return (): void => leaving.abort();
+  }, [opener]);
+  return (
+    <Popover.Root
+      onOpenChange={(isOpen, { trigger: pressed }) => setOpener(isOpen ? (pressed ?? null) : null)}
+      open={opener != null}
+    >
+      {trigger}
+      <Popover.Portal>
+        <Popover.Positioner
+          align="start"
+          className="help-place"
+          collisionAvoidance={collisionAvoidance}
+          collisionPadding={screenEdges}
+          positionMethod="fixed"
+          sideOffset={6}
+        >
+          <Popover.Popup
+            aria-label={label}
+            className="help-note"
+            data-part="help-note"
+            data-scroll-area=""
+            initialFocus={noteElement}
+            ref={noteElement}
+          >
+            {note}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+function isOutside(opener: Element): boolean {
+  const { bottom, top } = opener.getBoundingClientRect();
+  return !opener.isConnected || bottom < 0 || top > innerHeight;
+}
+
+export const HelpNote = {
+  Button: HelpNoteButton,
+  Link: HelpNoteLink,
+  Row: HelpNoteRow,
+  Title: HelpNoteTitle,
+  Word: HelpNoteWord,
+} as const;
+
+type HelpNoteButtonProps = HelpNoteProps & NoteMark;
+
+type HelpNoteLinkProps = { children: ReactNode; onPress: () => void };
+
+type HelpNoteProps = { children: ReactNode; label: string };
+
+type HelpNoteRootProps = { label: string; note: ReactNode; trigger: ReactNode };
+
+type HelpNoteRowProps = { children: ReactNode; text: string };
+
+type HelpNoteTitleProps = { children: ReactNode };
+
+type HelpNoteWordProps = HelpNoteProps & NotedWord;
+
+type NoteMark = { mark: string };
+
+type NotedWord = { word: string };

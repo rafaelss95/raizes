@@ -2,14 +2,9 @@ import type { DocumentSheet } from '#source/client/family/family-types';
 import type { PicturePlace, TextRange } from '#source/client/proposals/proposal-reading';
 import type { Proposal } from '#source/client/proposals/read-proposal';
 import { clamp } from '#source/client/motion/easing';
+import { PictureView } from '#source/client/proposals/picture-view';
 import { placeOf } from '#source/client/proposals/proposal-reading';
 import { proposalTexts } from '#source/client/texts/proposal-texts';
-
-export enum PictureView {
-  LARGE = 'large',
-  PHRASE = 'phrase',
-  WHOLE = 'whole',
-}
 
 const DECIMAL_COUNT = 2;
 const HALF_SHARE = 0.5;
@@ -32,10 +27,6 @@ export function pictureHtml(
       : '';
   });
   return `<div aria-label="${proposalTexts.picture}" class="proposal-pages" data-view="${view}" role="group" tabindex="0">${pages.join('')}</div><div class="proposal-views">${viewButtons(view)}</div>`;
-}
-
-export function pictureViewOrNull(value: unknown): PictureView | null {
-  return Object.values(PictureView).find((view) => view === value) ?? null;
 }
 
 function buttonHtml(view: PictureView, text: string): string {
