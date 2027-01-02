@@ -6,7 +6,12 @@ import { agentPrompt } from '#source/client/questions/agent-prompt';
 import { GapKind } from '#source/client/questions/gap-kind';
 import { QuestionSection } from '#source/client/questions/question-section';
 import { routeText } from '#source/client/questions/question-title';
-import { isStillWaiting, questions, questionFor } from '#source/client/questions/questions';
+import {
+  isStillWaiting,
+  questions,
+  questionFor,
+  questionSteps,
+} from '#source/client/questions/questions';
 import { RecordKind, RecordOffice } from '#source/client/questions/record-kinds';
 import { questionsTexts, parentageQuestionText } from '#source/client/texts/questions-texts';
 import { questionFamily, questionHypothesis } from '#tests/support/question-family';
@@ -41,6 +46,19 @@ function routesOf(id: string): ReadonlyArray<string> {
 test('asks only about people who have died, the closest ancestors first', () => {
   const ids = questions().map(({ id }) => id);
   expect(ids).toStrictEqual(['grandfather', 'elder', 'cousin', 'alone']);
+});
+
+test('works out one person at a time before the window opens', () => {
+  const steps = questionSteps();
+  const readPeople = questionFamily().people.length;
+  expect(steps.length).toBeGreaterThan(readPeople);
+  for (const step of steps) {
+    step();
+  }
+  const prepared = questions();
+  const [first] = prepared;
+  expect(questionFor('grandfather')).toBe(first);
+  expect(questions()).toBe(prepared);
 });
 
 test('puts each question in its section', () => {

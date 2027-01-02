@@ -1,5 +1,6 @@
 import type { WindowName } from '#source/client/app/open-windows';
 import type { PageActions } from '#source/client/app/page-actions';
+import type { PreparationStep } from '#source/client/app/preparation-step';
 import { openWindows, registerWindow, showWindow } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { shownAddress } from '#source/client/app/page-address';
@@ -10,7 +11,9 @@ import { confirmOpenForms } from '#source/client/windows/discard-confirmation';
 import { MissingFileError } from '#source/errors/missing-file-error';
 import { UnreadTextsError } from '#source/errors/unread-texts-error';
 
+const LONGEST_TURN_IN_MILLISECONDS = 8;
 const PAUSE_IN_MILLISECONDS = 50;
+const REST_IN_MILLISECONDS = 16;
 const SLOW_LOADING_IN_MILLISECONDS = 400;
 const broken = new Set<LazyPart>();
 const loaded = new Map<LazyPart, StartPart>();
@@ -49,6 +52,7 @@ export async function loadPartsInTurn(
   for (const part of parts) {
     await loadParts([part]);
     await pause(PAUSE_IN_MILLISECONDS);
+    await preparePart(part);
   }
 }
 
@@ -115,6 +119,14 @@ function pause(duration: number): Promise<void> {
   });
 }
 
+async function preparePart({ prepare }: LazyPart): Promise<void> {
+  try {
+    await runInTurn((await prepare?.()) ?? []);
+  } catch (error) {
+    ignoreFailure(error);
+  }
+}
+
 function registerPlaceholders(part: LazyPart): void {
   const { actions, windowName } = part;
   const placeholders = actions.map((name): readonly [string, Placeholder] => [
@@ -177,6 +189,17 @@ async function runLoaded(part: LazyPart, request: PartRequest): Promise<void> {
   }
 }
 
+async function runInTurn(steps: ReadonlyArray<PreparationStep>): Promise<void> {
+  let startedAt = performance.now();
+  for (const step of steps) {
+    step();
+    if (performance.now() - startedAt >= LONGEST_TURN_IN_MILLISECONDS) {
+      await pause(REST_IN_MILLISECONDS);
+      startedAt = performance.now();
+    }
+  }
+}
+
 function tellBrokenPart(part: LazyPart, error: unknown): boolean {
   const isBroken = broken.has(part);
   if (isBroken) {
@@ -189,6 +212,7 @@ export type LazyPart = {
   readonly actions: ReadonlyArray<keyof PageActions>;
   readonly load: () => Promise<StartPart>;
   readonly needsTexts?: boolean;
+  readonly prepare?: () => Promise<ReadonlyArray<PreparationStep>>;
   readonly windowName: WindowName | null;
 };
 

@@ -1,6 +1,7 @@
 import type { Mock } from 'vitest';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { LazyPart } from '#source/client/app/lazy-parts';
+import type { PreparationStep } from '#source/client/app/preparation-step';
 import { loadParts, loadPartsInTurn, startParts } from '#source/client/app/lazy-parts';
 import {
   closeWindow,
@@ -20,6 +21,7 @@ import { startSampleControls } from '#tests/client/controls/fakes/started-contro
 import { passTime } from '#tests/client/scenes/fakes/fake-page';
 import { sampleFamily } from '#tests/support/sample-family';
 
+const FIRST_PART_TIME = 51;
 const LONG_TIME = 1000;
 const TWICE = 2;
 const SLOW_TIME = 500;
@@ -122,6 +124,37 @@ test('loads the other parts one after the other', async () => {
   await passTime(LONG_TIME);
   await loading;
   expect(second.start).toHaveBeenCalledOnce();
+});
+
+test('prepares each part a little at a time, before the next one', async () => {
+  const [first, second] = [peoplePart(), peoplePart()];
+  const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+  const longStep = vi.fn<() => void>(() => {
+    now.mockReturnValue(LONG_TIME);
+  });
+  const nextStep = vi.fn<() => void>();
+  const prepare = (): Promise<ReadonlyArray<PreparationStep>> =>
+    Promise.resolve([longStep, nextStep]);
+  const loading = loadPartsInTurn([{ ...first.part, prepare }, second.part], 0);
+  await passTime(FIRST_PART_TIME);
+  expect(longStep).toHaveBeenCalledOnce();
+  expect(nextStep).not.toHaveBeenCalled();
+  await passTime(LONG_TIME);
+  await loading;
+  expect(nextStep).toHaveBeenCalledOnce();
+  expect(second.load).toHaveBeenCalledAfter(nextStep);
+});
+
+test('goes on to the next part when the preparation fails', async () => {
+  const [first, second] = [peoplePart(), peoplePart()];
+  const broken: LazyPart = {
+    ...first.part,
+    prepare: () => Promise.reject(new TypeError('The family is broken.')),
+  };
+  const loading = loadPartsInTurn([broken, second.part], 0);
+  await passTime(LONG_TIME);
+  await loading;
+  expect(second.load).toHaveBeenCalledOnce();
 });
 
 test('tells about a part that breaks when it starts, and tries it again', async () => {
