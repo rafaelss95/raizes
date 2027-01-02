@@ -20,7 +20,6 @@ const lockingWindowIds = [
   'photo-modal',
   'progress-modal',
   'proposal-modal',
-  'questions-modal',
   'report-modal',
   'search-modal',
   'stories-modal',

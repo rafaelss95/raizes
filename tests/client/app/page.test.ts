@@ -148,7 +148,6 @@ test.each([
   ['people=lago', 'people-modal'],
   ['origins', 'origins-modal'],
   ['progress=2', 'progress-modal'],
-  ['questions', 'questions-modal'],
   ['opening', 'opening'],
   ['appearance', 'appearance-modal'],
   ['archive', 'archive-modal'],

@@ -7,16 +7,6 @@
   padding: var(--space-12) 0 var(--space-10);
 }
 
-.request-open {
-  display: flex;
-  gap: var(--space-8);
-  justify-content: center;
-}
-
-.request-order {
-  --color: var(--accent);
-}
-
 .request-since {
   color: var(--text-soft);
   font-size: var(--font-size-13);

@@ -49,6 +49,16 @@ export function CloseIcon(props: IconProps): ReactNode {
   return <IconPath path={iconPaths.close} size={props.size} weight={props.weight} />;
 }
 
+export function CopyIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={screenIconPaths.copy}
+      size={props.size}
+      weight={props.weight ?? PENCIL_WEIGHT}
+    />
+  );
+}
+
 export function DocumentIcon(props: IconProps): ReactNode {
   return <IconPath path={screenIconPaths.document} size={props.size} weight={props.weight} />;
 }

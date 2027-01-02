@@ -3,6 +3,7 @@ import { WindowName } from '#source/client/app/open-windows';
 import { startBackups } from '#source/client/backups/backups-window';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
+import { startQuestions } from '#source/client/questions/questions-window';
 import { startRecollections } from '#source/client/recollections/recollection-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
 import { startSuggestions } from '#source/client/suggestions/suggestions-window';
@@ -29,6 +30,7 @@ export const reactWindows = [
     value: godparentKey({ baptismId: 'aunt', name: GODPARENT_NAME }),
   },
   { family: sampleFamily, name: WindowName.HISTORY, start: startHistory, value: '' },
+  servedWindow(WindowName.QUESTIONS, startQuestions),
   { family: sampleFamily, name: WindowName.RECOLLECTION, start: startRecollections, value: '' },
   { family: sampleFamily, name: WindowName.SUGGESTIONS, start: startSuggestions, value: '' },
   { family: sampleFamily, name: WindowName.UNLINK, start: startUnlink, value: 'grandfather' },

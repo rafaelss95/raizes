@@ -12,7 +12,6 @@ const redrawnWindows = [
   { bodyId: 'origins-body', name: WindowName.ORIGINS, windowId: 'origins-modal' },
   { bodyId: 'people-body', name: WindowName.PEOPLE, windowId: 'people-modal' },
   { bodyId: 'progress-body', name: WindowName.PROGRESS, windowId: 'progress-modal' },
-  { bodyId: 'questions-body', name: WindowName.QUESTIONS, windowId: 'questions-modal' },
   { bodyId: 'stories-body', name: WindowName.STORIES, windowId: 'stories-modal' },
 ];
 

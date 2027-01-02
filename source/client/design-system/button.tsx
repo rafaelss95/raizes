@@ -4,6 +4,7 @@ import '#source/client/design-system/button.css';
 
 export enum ButtonLook {
   DANGER = 'danger',
+  MARKED = 'marked',
   PLAIN = 'plain',
   PRIMARY = 'primary',
 }
@@ -26,6 +27,7 @@ export enum ButtonRowLook {
 
 const lookClasses = {
   [ButtonLook.DANGER]: 'button danger',
+  [ButtonLook.MARKED]: 'button button-marked',
   [ButtonLook.PLAIN]: 'button',
   [ButtonLook.PRIMARY]: 'button primary',
 } satisfies Record<ButtonLook, string>;
