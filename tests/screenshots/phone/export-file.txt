@@ -1,0 +1,13 @@
+accessibility problems:
+
+
+- dialog "Para outros programas":
+  - button "Voltar para as opções"
+  - heading "Para outros programas" [level=2]
+  - button "Fechar"
+  - paragraph: São 60 pessoas, com datas, lugares, notas e fontes. As imagens dos documentos ficam de fora.
+  - paragraph: O arquivo sai no formato GEDCOM, que os programas de genealogia leem. Serve para abrir a árvore em outro lugar e como cópia de segurança dos dados.
+  - paragraph: "Cada parentesco sai marcado como está no site: confirmado por documento, confirmado pela família, muito provável ou provável."
+  - paragraph: Os dados de quem está vivo vão junto. Pense nisso antes de enviar o arquivo a alguém ou a outro site.
+  - link "Baixar arquivo":
+    - /url: blob:http://localhost:4620/…

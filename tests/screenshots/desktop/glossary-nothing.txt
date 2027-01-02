@@ -1,0 +1,10 @@
+accessibility problems:
+
+
+- dialog "Glossário":
+  - heading "Glossário" [level=2]
+  - button "Fechar"
+  - searchbox "Buscar palavra": xyz
+  - paragraph: 0 palavras
+  - text: Nenhuma palavra encontrada
+  - paragraph: Tente outra palavra, ou só o começo dela.

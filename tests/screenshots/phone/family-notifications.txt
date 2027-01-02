@@ -1,0 +1,45 @@
+accessibility problems:
+
+
+- dialog "Notificações":
+  - heading "Notificações" [level=2]
+  - button "Marcar todas como lidas"
+  - button "Fechar"
+  - list:
+    - listitem:
+      - button "Batismo encontrado em Monte Sereno"
+      - paragraph: O batismo diz quem foram os padrinhos.
+      - time: anteontem
+      - 'button "Marcar como não lida: Batismo encontrado em Monte Sereno"'
+    - listitem:
+      - button "Uma pergunta sobre a sua sugestão"
+      - paragraph: "Fausto Lago: Você tem uma foto dele?"
+      - time: há 3 dias
+      - 'button "Marcar como lida: Uma pergunta sobre a sua sugestão"'
+    - listitem:
+      - button "Sua sugestão foi aprovada"
+      - paragraph: Iracema Pomar
+      - time: há 3 dias
+      - 'button "Marcar como lida: Sua sugestão foi aprovada"'
+    - listitem:
+      - button "A ficha de Selma Lago Pinhal mudou"
+      - paragraph: Nome
+      - time: há 6 dias
+      - 'button "Marcar como não lida: A ficha de Selma Lago Pinhal mudou"'
+    - listitem:
+      - button "Tito Pinhal entrou na árvore"
+      - time: há 6 dias
+      - 'button "Marcar como não lida: Tito Pinhal entrou na árvore"'
+    - listitem:
+      - button "O parentesco de Nestor do Vale subiu de nível"
+      - paragraph: "Pai e mãe: de Provável para Muito provável. Os pais estão em duas listas de moradores que combinam na idade e na casa."
+      - time: 12/05/2026
+      - 'button "Marcar como não lida: O parentesco de Nestor do Vale subiu de nível"'
+    - listitem:
+      - button "Uma tia nova na árvore"
+      - time: 02/05/2026
+      - 'button "Marcar como não lida: Uma tia nova na árvore"'
+    - listitem:
+      - text: O site ganhou um mapa
+      - time: 02/03/2026
+      - 'button "Marcar como não lida: O site ganhou um mapa"'

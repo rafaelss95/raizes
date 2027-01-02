@@ -1,10 +1,16 @@
-import { useReducedMotion } from 'motion/react';
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 
+const FREE_MOTION_QUERY = '(prefers-reduced-motion: no-preference)';
 const SMALL_SCREEN_QUERY = '(width <= 45rem)';
 
 export function useMotionReduced(): boolean {
-  return useReducedMotion() === true;
+  return !useMediaQuery(FREE_MOTION_QUERY);
+}
+
+export function useMotionReducedAtStart(): boolean {
+  const isReduced = useMotionReduced();
+  const [isReducedAtStart] = useState(() => isReduced);
+  return isReducedAtStart;
 }
 
 export function useSmallScreen(): boolean {

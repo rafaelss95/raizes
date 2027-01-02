@@ -1,0 +1,24 @@
+accessibility problems:
+
+
+- dialog "Baixar dossiê":
+  - heading "Baixar dossiê" [level=2]
+  - button "Fechar"
+  - text: De quem
+  - button "De quem Fausto Lago": Fausto Lago
+  - text: O que entra
+  - radiogroup "O que entra":
+    - radio "Só Fausto 1 pessoa, 0 documentos" [checked]
+    - text: Só Fausto 1 pessoa, 0 documentos
+    - radio "De Fausto até você 3 pessoas, 1 documento"
+    - text: De Fausto até você 3 pessoas, 1 documento
+    - radio "Fausto e os antepassados 13 pessoas, 5 documentos"
+    - text: Fausto e os antepassados 13 pessoas, 5 documentos
+  - heading "Dossiê em PDF" [level=3]
+  - paragraph: Ficha, parentescos com a prova de cada um e documentos com transcrição.
+  - status
+  - button "Criar PDF"
+  - heading "Imagens em ZIP" [level=3]
+  - paragraph: As imagens dos documentos, do jeito que estão no acervo, e uma lista com a origem de cada uma.
+  - status: Nenhum documento para baixar.
+  - button "Criar ZIP" [disabled]

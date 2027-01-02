@@ -1,0 +1,24 @@
+accessibility problems:
+
+
+- dialog "Acervo":
+  - heading "Acervo" [level=2]
+  - button "Fechar"
+  - searchbox "Buscar no acervo"
+  - button "Filtros"
+  - paragraph: 7 itens
+  - button "Comparar"
+  - heading "Batismos" [level=3]
+  - button "Batismo na igreja de Monte Sereno Cita Nestor Lago Penedo, trisavô de Alma, 1899, 2 imagens"
+  - heading "Casamentos" [level=3]
+  - button "Casamento no cartório de Lagoa Mansa Cita Heitor Lago e Iracema Pomar, bisavós de Alma, 1927"
+  - heading "Inventários e testamentos" [level=3]
+  - button "Inventário na comarca de Monte Sereno Cita Otto Campina, trisavô de Alma, 1911, 2 imagens"
+  - heading "Nascimentos" [level=3]
+  - button "Nascimento no cartório de Lagoa Mansa Pista Cita Celina da Serra, avó de Alma, 1932"
+  - heading "Óbitos" [level=3]
+  - link "Índice de óbitos Cita Caio Bosque, bisavô de Alma, 1961 Sem imagem aqui. Abre no FamilySearch ↗":
+    - /url: https://registros.example.test/index-1
+  - button "Óbito no cartório de Campo Claro Cita Heitor Lago, bisavô de Alma, 1974"
+  - heading "Processos e petições" [level=3]
+  - button "Lista do vapor Aurora Cita Saul Lago e Odete Penedo, tetravós de Alma, 1890"

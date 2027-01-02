@@ -1,0 +1,21 @@
+accessibility problems:
+
+
+- dialog "Avisos":
+  - heading "Avisos" [level=2]
+  - text: Só administradores veem
+  - button "Fechar"
+  - paragraph: Toque em um dos lados para abrir a ficha ou o documento. O site nunca corrige sozinho.
+  - list:
+    - listitem:
+      - heading "Caio Bosque tinha menos de um ano quando Remo Bosque nasceu" [level=3]
+      - 'button "Nascimento: 13/01/1901, Lagoa Mansa/SP. Abrir Caio Bosque"': Nascimento 13/01/1901, Lagoa Mansa/SP Caio Bosque
+      - 'button "Nascimento: 24/12/1899, Monte Sereno/SP. Abrir Remo Bosque"': Nascimento 24/12/1899, Monte Sereno/SP Remo Bosque
+      - time: agora
+      - 'button "Está certo assim: Caio Bosque tinha menos de um ano quando Remo Bosque nasceu"': Está certo assim
+    - listitem:
+      - heading "Odete da Ladeira tinha menos de um ano quando Remo Bosque nasceu" [level=3]
+      - 'button "Nascimento: 14/02/1900, Monte Sereno/SP. Abrir Odete da Ladeira"': Nascimento 14/02/1900, Monte Sereno/SP Odete da Ladeira
+      - 'button "Nascimento: 24/12/1899, Monte Sereno/SP. Abrir Remo Bosque"': Nascimento 24/12/1899, Monte Sereno/SP Remo Bosque
+      - time: agora
+      - 'button "Está certo assim: Odete da Ladeira tinha menos de um ano quando Remo Bosque nasceu"': Está certo assim

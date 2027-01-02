@@ -1,0 +1,14 @@
+accessibility problems:
+
+
+- dialog "Abertura":
+  - paragraph
+  - strong: "40"
+  - paragraph: pessoas vieram antes de você
+  - paragraph: e 2 já vieram depois
+  - paragraph: Por onde você quer começar?
+  - group "Por onde você quer começar?":
+    - button "Ver minha família Você, seus pais e seus avós"
+    - button "Ler as melhores histórias As mais curiosas, em poucos minutos"
+    - button "Ver os documentos Certidões e papéis antigos"
+  - button "Salvar imagem"

@@ -1,0 +1,287 @@
+accessibility problems:
+list: 1
+
+- dialog "Linha do tempo":
+  - heading "Linha do tempo" [level=2]
+  - button "Fechar"
+  - list:
+    - listitem:
+      - heading "1812" [level=3]
+      - list:
+        - listitem:
+          - button "Otto Lago nasceu 9 de maio · Pentavô (5º)"
+    - listitem:
+      - heading "1816" [level=3]
+      - list:
+        - listitem:
+          - button "Iracema do Recife nasceu 10 de junho · Pentavó (5ª)"
+    - listitem:
+      - paragraph: 24 anos depois
+      - heading "1840" [level=3]
+      - list:
+        - listitem:
+          - button "Otto Lago e Iracema do Recife se casaram 5 de setembro · Lagoa Mansa/SP"
+    - listitem:
+      - heading "1841" [level=3]
+      - list:
+        - listitem:
+          - button "Caio Capim nasceu 7 de novembro · Tetravô (4º)"
+    - listitem:
+      - heading "1842" [level=3]
+      - list:
+        - listitem:
+          - button "Odete Penedo nasceu 6 de outubro · Tetravó (4ª)"
+    - listitem:
+      - heading "1843" [level=3]
+      - list:
+        - listitem:
+          - button "Saul Lago nasceu 5 de setembro · Tetravô (4º)"
+        - listitem:
+          - button "Elza Cordilheira nasceu 2 de outubro · Tetravó (4ª)"
+    - listitem:
+      - heading "1844" [level=3]
+      - list:
+        - listitem:
+          - button "Celina da Fonte nasceu 14 de junho · Tetravó (4ª)"
+        - listitem:
+          - button "Davi do Vale nasceu 1º de setembro · Tetravô (4º)"
+    - listitem:
+      - heading "1845" [level=3]
+      - list:
+        - listitem:
+          - button "Nestor da Serra nasceu 13 de maio · Tetravô (4º)"
+        - listitem:
+          - button "Gilda Alvorada nasceu 8 de dezembro · Tetravó (4ª)"
+    - listitem:
+      - paragraph: 24 anos depois
+      - heading "1869" [level=3]
+      - list:
+        - listitem:
+          - button "Davi do Vale e Elza Cordilheira se casaram 1º de maio · Lagoa Mansa/SP"
+        - listitem:
+          - button "Saul Lago e Odete Penedo se casaram 17 de maio · Lagoa Mansa/SP"
+        - listitem:
+          - button "Caio Capim e Gilda Alvorada se casaram 18 de junho · Monte Sereno/SP"
+        - listitem:
+          - button "Nestor da Serra e Celina da Fonte se casaram 21 de setembro · Lagoa Mansa/SP"
+    - listitem:
+      - heading "1870" [level=3]
+      - list:
+        - listitem:
+          - button "Saul Bosque nasceu 25 de janeiro · Lagoa Mansa/SP · Trisavô (3º)"
+        - listitem:
+          - button "Odete do Recife nasceu 2 de junho · Monte Sereno/SP · Trisavó (3ª)"
+        - listitem:
+          - button "Celina Alvorada nasceu 20 de agosto · Campo Claro/SP · Trisavó (3ª)"
+    - listitem:
+      - heading "1871" [level=3]
+      - list:
+        - listitem:
+          - button "Heitor do Vale nasceu 1º de maio · Lagoa Mansa/SP · Trisavô (3º)"
+        - listitem:
+          - button "Davi Pomar nasceu 19 de julho · Porto das Conchas/BA · Trisavô (3º)"
+        - listitem:
+          - button "Elza Salgueiro nasceu 24 de dezembro · Campo Claro/SP · Trisavó (3ª)"
+    - listitem:
+      - heading "1872" [level=3]
+      - list:
+        - listitem:
+          - button "Noêmia Cordilheira nasceu 28 de abril · Campo Claro/SP · Trisavó (3ª)"
+        - listitem:
+          - button "Zulmira Capim nasceu 18 de junho · Monte Sereno/SP · Trisavó (3ª)"
+        - listitem:
+          - button "Otto Campina nasceu 23 de novembro · Porto das Conchas/BA · Trisavô (3º)"
+    - listitem:
+      - heading "1873" [level=3]
+      - list:
+        - listitem:
+          - button "Fausto da Ladeira nasceu 27 de março · Porto das Conchas/BA · Trisavô (3º)"
+        - listitem:
+          - button "Nestor Penedo nasceu 17 de maio · Lagoa Mansa/SP · Trisavô (3º)"
+        - listitem:
+          - button "Zulmira Pinhal nasceu 4 de agosto · Campo Claro/SP · Trisavó (3ª)"
+        - listitem:
+          - button "Gilda da Fonte nasceu 22 de outubro · Monte Sereno/SP · Trisavó (3ª)"
+    - listitem:
+      - heading "1874" [level=3]
+      - list:
+        - listitem:
+          - button "Iracema das Dunas nasceu 26 de fevereiro · Monte Sereno/SP · Trisavó (3ª)"
+        - listitem:
+          - button "Ivo do Outeiro nasceu 3 de julho · Porto das Conchas/BA · Trisavô (3º)"
+        - listitem:
+          - button "Saul da Serra nasceu 21 de setembro · Lagoa Mansa/SP · Trisavô (3º)"
+    - listitem:
+      - heading "1881" [level=3]
+      - list:
+        - listitem:
+          - button "Otto Lago faleceu, aos 69 anos 11 de julho · Monte Sereno/SP · Pentavô (5º)"
+    - listitem:
+      - paragraph: 11 anos depois
+      - heading "1892" [level=3]
+      - list:
+        - listitem:
+          - button "Iracema do Recife faleceu, aos 76 anos 12 de agosto · Porto das Conchas/BA · Pentavó (5ª)"
+    - listitem:
+      - heading "1898" [level=3]
+      - list:
+        - listitem:
+          - button "Saul Bosque e Iracema das Dunas se casaram 13 de janeiro · Lagoa Mansa/SP"
+        - listitem:
+          - button "Fausto da Ladeira e Noêmia Cordilheira se casaram 14 de fevereiro · Monte Sereno/SP"
+        - listitem:
+          - button "Heitor do Vale e Odete do Recife se casaram 15 de março · Porto das Conchas/BA"
+        - listitem:
+          - button "Ivo do Outeiro e Zulmira Pinhal se casaram 16 de abril · Campo Claro/SP"
+        - listitem:
+          - button "Nestor Penedo e Zulmira Capim se casaram 9 de setembro · Lagoa Mansa/SP"
+        - listitem:
+          - button "Davi Pomar e Celina Alvorada se casaram 10 de outubro · Monte Sereno/SP"
+        - listitem:
+          - button "Saul da Serra e Gilda da Fonte se casaram 11 de novembro · Porto das Conchas/BA"
+        - listitem:
+          - button "Otto Campina e Elza Salgueiro se casaram 12 de dezembro · Campo Claro/SP"
+    - listitem:
+      - heading "1899" [level=3]
+      - list:
+        - listitem:
+          - button "Nestor do Vale nasceu 15 de março · Porto das Conchas/BA · Bisavô"
+        - listitem:
+          - button "Iracema Pomar nasceu 10 de outubro · Monte Sereno/SP · Bisavó"
+        - listitem:
+          - button "Remo Bosque nasceu 24 de dezembro · Monte Sereno/SP · Tio-avô"
+    - listitem:
+      - heading "1900" [level=3]
+      - list:
+        - listitem:
+          - button "Odete da Ladeira nasceu 14 de fevereiro · Monte Sereno/SP · Bisavó"
+        - listitem:
+          - button "Heitor Lago nasceu 9 de setembro · Lagoa Mansa/SP · Bisavô"
+    - listitem:
+      - heading "1901" [level=3]
+      - list:
+        - listitem:
+          - button "Caio Bosque nasceu 13 de janeiro · Lagoa Mansa/SP · Bisavô"
+        - listitem:
+          - button "Nestor da Serra faleceu, aos 56 anos 15 de julho · Monte Sereno/SP · Tetravô (4º)"
+    - listitem:
+      - heading "1902" [level=3]
+      - list:
+        - listitem:
+          - button "Noêmia Campina nasceu 12 de dezembro · Campo Claro/SP · Bisavó"
+    - listitem:
+      - heading "1903" [level=3]
+      - list:
+        - listitem:
+          - button "Alma do Outeiro nasceu 16 de abril · Campo Claro/SP · Bisavó"
+        - listitem:
+          - button "Ivo da Serra nasceu 11 de novembro · Porto das Conchas/BA · Bisavô"
+    - listitem:
+      - heading "1905" [level=3]
+      - list:
+        - listitem:
+          - button "Saul Lago faleceu, aos 62 anos 7 de novembro · Monte Sereno/SP · Tetravô (4º)"
+    - listitem:
+      - heading "1907" [level=3]
+      - list:
+        - listitem:
+          - button "Celina da Fonte faleceu, aos 63 anos 16 de agosto · Porto das Conchas/BA · Tetravó (4ª)"
+    - listitem:
+      - heading "1911" [level=3]
+      - list:
+        - listitem:
+          - button "Odete Penedo faleceu, aos 69 anos 8 de dezembro · Porto das Conchas/BA · Tetravó (4ª)"
+    - listitem:
+      - heading "1917" [level=3]
+      - list:
+        - listitem:
+          - button "Caio Capim faleceu, aos 75 anos 9 de janeiro · Campo Claro/SP · Tetravô (4º)"
+    - listitem:
+      - heading "1919" [level=3]
+      - list:
+        - listitem:
+          - button "Davi do Vale faleceu, aos 75 anos 3 de novembro · Monte Sereno/SP · Tetravô (4º)"
+    - listitem:
+      - heading "1921" [level=3]
+      - list:
+        - listitem:
+          - button "Silvio Lago nasceu 18 de junho · Campo Claro/SP · Tio-avô"
+    - listitem:
+      - heading "1925" [level=3]
+      - list:
+        - listitem:
+          - button "Elza Cordilheira faleceu, aos 82 anos 4 de dezembro · Porto das Conchas/BA · Tetravó (4ª)"
+    - listitem:
+      - heading "1927" [level=3]
+      - list:
+        - listitem:
+          - button "Heitor Lago e Iracema Pomar se casaram 5 de maio · Lagoa Mansa/SP"
+          - button "Ver o livro original"
+        - listitem:
+          - button "Ivo da Serra e Noêmia Campina se casaram 6 de junho · Monte Sereno/SP"
+        - listitem:
+          - button "Caio Bosque e Odete da Ladeira se casaram 7 de julho · Porto das Conchas/BA"
+        - listitem:
+          - button "Nestor do Vale e Alma do Outeiro se casaram 8 de agosto · Campo Claro/SP"
+    - listitem:
+      - heading "1928" [level=3]
+      - list:
+        - listitem:
+          - button "Gilda Alvorada faleceu, aos 82 anos 10 de fevereiro · Lagoa Mansa/SP · Tetravó (4ª)"
+        - listitem:
+          - button "Fausto Lago nasceu 5 de maio · Lagoa Mansa/SP · Avô"
+        - listitem:
+          - button "Davi Pomar faleceu, aos 57 anos 21 de setembro · Campo Claro/SP · Trisavô (3º)"
+        - listitem:
+          - button "Zulmira Pinhal faleceu, aos 55 anos 6 de outubro · Lagoa Mansa/SP · Trisavó (3ª)"
+    - listitem:
+      - heading "1929" [level=3]
+      - list:
+        - listitem:
+          - button "Odila Lago nasceu 26 de fevereiro · Porto das Conchas/BA · Tia-avó"
+    - listitem:
+      - heading "1930" [level=3]
+      - list:
+        - listitem:
+          - button "Noêmia Cordilheira faleceu, aos 58 anos 2 de junho · Lagoa Mansa/SP · Trisavó (3ª)"
+        - listitem:
+          - button "Elza do Vale nasceu 8 de agosto · Campo Claro/SP · Avó"
+    - listitem:
+      - heading "1931" [level=3]
+      - list:
+        - listitem:
+          - button "Otto Bosque nasceu 7 de julho · Porto das Conchas/BA · Avô"
+        - listitem:
+          - button "Odila Lago faleceu, aos 2 anos 3 de setembro · Lagoa Mansa/SP · Tia-avó"
+    - listitem:
+      - heading "1932" [level=3]
+      - list:
+        - listitem:
+          - button "Elza Salgueiro faleceu, aos 60 anos 26 de fevereiro · Lagoa Mansa/SP · Trisavó (3ª)"
+        - listitem:
+          - button "Celina da Serra nasceu 6 de junho · Monte Sereno/SP · Avó"
+    - listitem:
+      - heading "1934" [level=3]
+      - list:
+        - listitem:
+          - button "Celina Alvorada faleceu, aos 64 anos 22 de outubro · Lagoa Mansa/SP · Trisavó (3ª)"
+    - listitem:
+      - heading "1936" [level=3]
+      - list:
+        - listitem:
+          - button "Heitor do Vale faleceu, aos 65 anos 3 de julho · Monte Sereno/SP · Trisavô (3º)"
+    - listitem:
+      - heading "1938" [level=3]
+      - list:
+        - listitem:
+          - button "Saul Bosque faleceu, aos 68 anos 27 de março · Monte Sereno/SP · Trisavô (3º)"
+    - listitem:
+      - heading "1940" [level=3]
+      - list:
+        - listitem:
+          - button "Remo Bosque faleceu, aos 40 anos 8 de agosto · Porto das Conchas/BA · Tio-avô"
+    - listitem:
+      - heading "1942" [level=3]
+      - list:
+        - listitem:
+          - button "Odete do Recife faleceu, aos 72 anos 4 de agosto · Porto das Conchas/BA · Trisavó (3ª)"

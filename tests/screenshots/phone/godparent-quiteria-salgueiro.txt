@@ -1,0 +1,14 @@
+accessibility problems:
+
+
+- dialog "Padrinho ou madrinha":
+  - heading "Padrinho ou madrinha" [level=2]
+  - button "Fechar"
+  - heading "Quitéria Salgueiro" [level=3]
+  - paragraph: Este nome aparece em um batismo
+  - list:
+    - listitem:
+      - text: Afilhada
+      - button "Iracema Pomar"
+      - paragraph: Quitéria Salgueiro. Vizinha da fazenda.
+      - paragraph: Ainda sem o documento no site.

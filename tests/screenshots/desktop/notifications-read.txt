@@ -1,0 +1,54 @@
+accessibility problems:
+
+
+- dialog "Notificações":
+  - heading "Notificações" [level=2]
+  - button "Fechar"
+  - list:
+    - listitem:
+      - button "Falta uma cópia de segurança recente"
+      - time: há 3 h
+      - 'button "Marcar como não lida: Falta uma cópia de segurança recente"'
+    - listitem:
+      - button "Batismo encontrado em Monte Sereno"
+      - paragraph: O batismo diz quem foram os padrinhos.
+      - time: anteontem
+      - 'button "Marcar como não lida: Batismo encontrado em Monte Sereno"'
+    - listitem:
+      - button "Algo quebrou"
+      - paragraph: Mapa
+      - time: anteontem
+      - 'button "Marcar como não lida: Algo quebrou"'
+    - listitem:
+      - button "Dora enviou uma sugestão"
+      - paragraph: "Alguém novo ou a família toda: Achei um álbum antigo na casa da tia."
+      - time: anteontem
+      - 'button "Marcar como não lida: Dora enviou uma sugestão"'
+    - listitem:
+      - button "O resumo da semana chegou"
+      - paragraph: O que entrou na árvore e o que espera você.
+      - time: há 3 dias
+      - 'button "Marcar como não lida: O resumo da semana chegou"'
+    - listitem:
+      - button "Dora enviou uma sugestão"
+      - paragraph: "Fausto Lago: O clarinete ficou com o tio Clóvis. Ele ainda toca nas festas."
+      - time: há 4 dias
+      - 'button "Marcar como não lida: Dora enviou uma sugestão"'
+    - listitem:
+      - button "Dora enviou uma sugestão"
+      - paragraph: "Iracema Pomar: A data do casamento está trocada."
+      - time: há 4 dias
+      - 'button "Marcar como não lida: Dora enviou uma sugestão"'
+    - listitem:
+      - button "O parentesco de Nestor do Vale subiu de nível"
+      - paragraph: "Pai e mãe: de Provável para Muito provável. Os pais estão em duas listas de moradores que combinam na idade e na casa."
+      - time: 12/05/2026
+      - 'button "Marcar como não lida: O parentesco de Nestor do Vale subiu de nível"'
+    - listitem:
+      - button "Uma tia nova na árvore"
+      - time: 02/05/2026
+      - 'button "Marcar como não lida: Uma tia nova na árvore"'
+    - listitem:
+      - text: O site ganhou um mapa
+      - time: 02/03/2026
+      - 'button "Marcar como não lida: O site ganhou um mapa"'

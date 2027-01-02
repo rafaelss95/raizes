@@ -8,7 +8,6 @@ import { viewState } from '#source/client/app/view-state';
 import { startArchive } from '#source/client/archive/archive-window';
 import { startBackups } from '#source/client/backups/backups-window';
 import { startCalendar } from '#source/client/calendar/calendar-window';
-import { startAppearance } from '#source/client/controls/appearance-window';
 import { startCorrection } from '#source/client/corrections/correction-window';
 import { startExport } from '#source/client/export/export-window';
 import { startDates } from '#source/client/family-dates/dates-window';
@@ -62,7 +61,6 @@ const siteFiles = { 'tree-watch.json': treeWatchFile(sampleFamily) };
 const familyWithHypotheses = { ...sampleFamily, hypotheses: sampleHypotheses };
 const GODPARENT_NAME = 'Ruy de Souza';
 export const reactWindows = [
-  { family: sceneFamily, name: WindowName.APPEARANCE, start: startAppearance, value: '' },
   servedWindow(WindowName.ALERTS, startAlerts),
   servedWindow(WindowName.BACKUPS, startBackups),
   servedWindow(WindowName.CALENDAR, startCalendar),

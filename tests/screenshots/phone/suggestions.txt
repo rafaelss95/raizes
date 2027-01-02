@@ -1,0 +1,16 @@
+accessibility problems:
+
+
+- dialog "Sugestões":
+  - heading "Sugestões recebidas" [level=2]
+  - text: Só administradores veem
+  - button "Fechar"
+  - group "Situação das sugestões":
+    - button "Novas 1" [pressed]
+    - button "Esperando 1"
+    - button "Resolvidas 1"
+  - list:
+    - listitem:
+      - button "Dora Alguém novo ou a família toda Achei um álbum antigo na casa da tia. anteontem":
+        - text: Dora Alguém novo ou a família toda Achei um álbum antigo na casa da tia.
+        - time: anteontem

@@ -1,0 +1,13 @@
+accessibility problems:
+
+
+- dialog "Pessoas":
+  - heading "Pessoas" [level=2]
+  - button "Fechar"
+  - button "Descobrir o parentesco entre duas pessoas"
+  - searchbox "Buscar por nome ou parentesco": xyz
+  - button "Filtros"
+  - paragraph: Nenhuma pessoa
+  - button "Limpar filtros"
+  - text: Ninguém com estes filtros
+  - paragraph: Tente outro nome ou tire um dos filtros.

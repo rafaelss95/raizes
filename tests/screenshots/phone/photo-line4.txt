@@ -1,0 +1,11 @@
+accessibility problems:
+
+
+- dialog "Foto":
+  - heading "Foto" [level=2]
+  - button "Fechar"
+  - text: Fausto Lago
+  - paragraph: A família e os visitantes veem esta foto.
+  - button "Remover foto"
+  - text: Trocar foto
+  - button "Trocar foto"

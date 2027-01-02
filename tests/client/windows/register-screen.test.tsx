@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { waitFor } from '@testing-library/react';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -10,11 +10,11 @@ import {
   WindowName,
 } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
-import { commonTexts } from '#source/client/texts/common-texts';
 import { registerScene, registerScreen, takePlaceOf } from '#source/client/windows/register-screen';
 import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
+import { closeWays, focusedElement } from '#tests/client/windows/close-ways';
 import { openReactWindow, reactWindows } from '#tests/client/windows/react-windows';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 import { ADMINISTRATOR_EMAIL } from '#tests/support/worker-calls';
@@ -22,11 +22,6 @@ import { ADMINISTRATOR_EMAIL } from '#tests/support/worker-calls';
 const CLIENT_FOLDER = join(import.meta.dirname, '../../../source/client');
 const LEAST_TEXT_LENGTH = 30;
 const REGISTRATION = 'registerScreen({';
-
-function focusedElement(): HTMLElement | null {
-  const { activeElement } = document;
-  return activeElement instanceof HTMLElement ? activeElement : null;
-}
 
 beforeEach(() => {
   viewState.rootId = 'child';
@@ -59,19 +54,7 @@ test.each(reactWindows)(
   },
 );
 
-test.each([
-  {
-    close: (): void => screen.getByRole('button', { name: commonTexts.close }).click(),
-    way: 'its button',
-  },
-  {
-    close: (): void => {
-      fireEvent.keyDown(document.body, { key: 'Escape' });
-    },
-    way: 'Escape',
-  },
-  { close: (): void => screen.getByRole('dialog').click(), way: 'a press outside' },
-])('closes every window with $way', async ({ close }) => {
+test.each(closeWays)('closes every window with $way', async ({ close }) => {
   for (const shown of reactWindows) {
     await openReactWindow(shown);
     await settled(close);

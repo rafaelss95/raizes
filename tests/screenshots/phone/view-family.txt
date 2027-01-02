@@ -1,0 +1,51 @@
+accessibility problems:
+aria-prohibited-attr: 1
+color-contrast: 1
+
+- document:
+  - banner:
+    - 'heading "Raízes: Lago, da Serra, Bosque e do Vale" [level=1]':
+      - 'img "Raízes: Lago, da Serra, Bosque e do Vale"'
+    - button "Buscar pessoa ou documento"
+    - button "Notificações, 5 não lidas"
+    - button "Menu"
+  - main:
+    - group "Visualização":
+      - button "Copa"
+      - button "Família" [pressed]
+      - button "Gerações"
+      - button "Leque"
+      - button "Linhas"
+      - button "Mapa"
+      - button "3D"
+    - button "Davi Pai 1959 –":
+      - text: Davi
+      - emphasis: Pai
+      - text: 1959 –
+    - button "Gilda Mãe 1958 –":
+      - text: Gilda
+      - emphasis: Mãe
+      - text: 1958 –
+    - button "Dora 1993 –"
+    - article:
+      - emphasis: Você
+      - heading "Alma Lago" [level=2]
+      - text: 1990 – · Lagoa Mansa/SP
+      - paragraph:
+        - text: Casada com
+        - button "Breno Salina"
+      - button "Ver ficha"
+    - button "Lia Filha 2016 –":
+      - text: Lia
+      - emphasis: Filha
+      - text: 2016 –
+    - button "Téo Filho 2019 –":
+      - text: Téo
+      - emphasis: Filho
+      - text: 2019 –
+    - button "Tela cheia"
+  - complementary "Você lembra?":
+    - text: Você lembra?
+    - paragraph: Em que ano você e Breno Salina se casaram?
+    - button "Agora não"
+    - button "Responder"

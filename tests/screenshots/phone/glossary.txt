@@ -1,0 +1,29 @@
+accessibility problems:
+
+
+- dialog "Glossário":
+  - heading "Glossário" [level=2]
+  - button "Fechar"
+  - searchbox "Buscar palavra"
+  - paragraph: 4 palavras
+  - heading "C" [level=3]
+  - term: Comarca
+  - definition: Território onde um juiz exerce a justiça. Pode reunir mais de um município.
+  - definition:
+    - button "1 documento"
+  - heading "F" [level=3]
+  - term: Filho legítimo
+  - definition: Filho de pais casados um com o outro.
+  - definition:
+    - button "1 documento"
+  - term: Freguesia
+  - definition: Paróquia e também o território dela. Quem morava ali era "freguês" da paróquia. Ainda é o nome de uma divisão do município em Portugal.
+  - definition: "Nos papéis também aparece como: freguezia."
+  - definition:
+    - button "1 documento"
+  - heading "V" [level=3]
+  - term: Vigário
+  - definition: Padre responsável por uma paróquia.
+  - definition:
+    - button "1 documento"
+  - paragraph: Significados conferidos no Novo Dicionário da Língua Portuguesa, de Cândido de Figueiredo, e em estudos de história do Brasil e da Igreja.

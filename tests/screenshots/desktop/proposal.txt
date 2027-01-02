@@ -1,0 +1,11 @@
+accessibility problems:
+
+
+- dialog "Conferir documento":
+  - heading "Conferir documento" [level=2]
+  - text: Só você vê
+  - button "Fechar"
+  - text: Confira um documento lido
+  - paragraph: Mande a imagem do documento no chat do Claude. Você recebe um arquivo, abre aqui e confere tudo antes de entrar na árvore.
+  - text: Escolher o arquivo
+  - button "Escolher o arquivo"

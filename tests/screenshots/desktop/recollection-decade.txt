@@ -1,0 +1,11 @@
+accessibility problems:
+
+
+- dialog "Você lembra?":
+  - heading "Você lembra?" [level=2]
+  - button "Fechar"
+  - heading "Obrigado, Alma!" [level=3]
+  - paragraph: Você respondeu Década de 2010
+  - paragraph: Alma confere e depois entra na árvore.
+  - button "Fechar"
+  - button "Outra pergunta"

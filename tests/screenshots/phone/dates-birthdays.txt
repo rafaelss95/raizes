@@ -1,0 +1,49 @@
+accessibility problems:
+
+
+- dialog "Datas":
+  - heading "Datas" [level=2]
+  - button "Fechar"
+  - button "Ver tudo em uma linha do tempo"
+  - group "Quais datas":
+    - button "Tudo"
+    - button "Aniversários" [pressed]
+    - button "Antepassados"
+  - button "Tipo de data Todos": Todos
+  - heading "Hoje, 20 de maio" [level=3]
+  - text: Nenhum aniversário hoje.
+  - paragraph: "A próxima vem aí:"
+  - article:
+    - button "6 de junho, em 17 dias Dora Lago Irmã, faz 33 anos":
+      - emphasis: 6 de junho, em 17 dias
+      - text: Dora Lago Irmã, faz 33 anos
+  - heading "Junho" [level=3]
+  - button "6 Maia Lago Sobrinha, faz 5 anos em 17 dias"
+  - heading "Julho" [level=3]
+  - button "7 Iris Bosque Prima, faz 32 anos em 1 mês e 17 dias"
+  - button "7 Levi do Vale Bosque Tio, faz 60 anos em 1 mês e 17 dias"
+  - button "19 Selma Pinhal Prima de 2º grau, faz 76 anos em 1 mês e 29 dias"
+  - heading "Setembro" [level=3]
+  - button "9 Ravi Lago Irmão, faz 30 anos em 3 meses e 20 dias"
+  - button "9 Selma das Dunas Ex-cônjuge do tio Levi do Vale, faz 58 anos em 3 meses e 20 dias"
+  - heading "Dezembro" [level=3]
+  - button "24 Jonas Pinhal Companheiro da tia Clara, faz 71 anos em 7 meses e 4 dias"
+  - heading "Janeiro de 2027" [level=3]
+  - button "1 Breno Salina Marido, faz 39 anos em 7 meses e 12 dias"
+  - button "1 Lia Salina Filha, faz 11 anos em 7 meses e 12 dias"
+  - button "25 Nara Pinhal Prima, faz 43 anos em 8 meses e 5 dias"
+  - button "25 Ugo Pinhal Primo de 2º grau, faz 15 anos em 8 meses e 5 dias"
+  - heading "Fevereiro de 2027" [level=3]
+  - button "26 Clara Lago Tia, faz 70 anos em 9 meses e 6 dias"
+  - button "26 Clóvis Lago Tio, faz 70 anos em 9 meses e 6 dias"
+  - heading "Março de 2027" [level=3]
+  - button "3 Davi Lago Pai, faz 68 anos em 9 meses e 11 dias"
+  - heading "Abril de 2027" [level=3]
+  - button "4 Gilda Bosque Mãe, faz 69 anos em 10 meses e 15 dias"
+  - button "4 Téo Salina Filho, faz 8 anos em 10 meses e 15 dias"
+  - heading "Maio de 2027" [level=3]
+  - button "12 Alma Lago Você, faz 37 anos em 11 meses e 22 dias"
+  - heading "Sem aniversário" [level=3]
+  - paragraph: Sabe o dia de alguém? Toque no nome para sugerir.
+  - button "? Tito Pinhal Primo(a) de 2º grau Adicionar"
+  - button "Pôr aniversários no meu calendário"

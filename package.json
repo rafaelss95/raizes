@@ -10,6 +10,9 @@
   },
   "devDependencies": {
     "@cantoo/pdf-lib": "2.11.1",
+    "@expo-google-fonts/inter": "0.4.3",
+    "@expo-google-fonts/noto-serif": "0.4.2",
+    "@playwright/test": "1.63.0",
     "@rafaelss95/toolkit": "github:rafaelss95/toolkit#a9589125417c3711041cd7d33883f9a0d3117b2e",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
@@ -21,6 +24,7 @@
     "@types/three": "0.188.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
+    "axe-core": "4.14.1",
     "fflate": "0.8.3",
     "jsdom": "31.0.1",
     "playwright-core": "1.66.0",
@@ -62,7 +66,10 @@
     "prebuild": "toolkit open",
     "prepare": "toolkit hooks",
     "record:levels": "tsx scripts/record-levels.ts",
-    "test": "vitest run --coverage"
+    "report:screens": "tsx scripts/report-screens.ts",
+    "save:screens": "playwright test --update-snapshots=changed",
+    "test": "vitest run --coverage",
+    "test:screens": "playwright test"
   },
   "type": "module",
   "version": "0.1.0"

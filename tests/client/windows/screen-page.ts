@@ -5,8 +5,7 @@ import { elementOf } from '#source/client/page/dom';
 import { settledAnswers } from '#tests/client/access/fakes/settled-answers';
 import { SAMPLE_MARKUP } from '#tests/client/controls/fakes/sample-markup';
 import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
-
-const REDUCED_QUERY = '(prefers-reduced-motion)';
+import { FREE_MOTION_QUERY } from '#tests/client/support/motion-preference';
 
 export async function answered(action: () => void): Promise<void> {
   settledAtOnce(action);
@@ -29,7 +28,7 @@ export function showScreenPage({ isSmallScreen = false }: ScreenPage = {}): void
   vi.stubGlobal('IntersectionObserver', FakeAppearanceObserver);
   vi.stubGlobal('matchMedia', (query: string) => ({
     addEventListener: vi.fn<() => void>(),
-    matches: isSmallScreen && query.includes('width') && query !== REDUCED_QUERY,
+    matches: query === FREE_MOTION_QUERY || (isSmallScreen && query.includes('width')),
     removeEventListener: vi.fn<() => void>(),
   }));
 }

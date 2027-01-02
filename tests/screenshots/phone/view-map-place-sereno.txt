@@ -1,0 +1,89 @@
+accessibility problems:
+
+
+- dialog "Monte Sereno":
+  - button "Voltar"
+  - heading "Monte Sereno" [level=2]
+  - paragraph: São Paulo · 27 pessoas · 1869 a 2021
+  - button "Fechar"
+  - button "Caio Capim Tetravô (4º) Casamento, 18/06/1869":
+    - strong: Caio Capim
+    - text: Tetravô (4º) Casamento, 18/06/1869
+  - button "Gilda Alvorada Tetravó (4ª) Casamento, 18/06/1869":
+    - strong: Gilda Alvorada
+    - text: Tetravó (4ª) Casamento, 18/06/1869
+  - button "Zulmira Capim Trisavó (3ª) Nascimento, 18/06/1872":
+    - strong: Zulmira Capim
+    - text: Trisavó (3ª) Nascimento, 18/06/1872
+  - button "Iracema das Dunas Trisavó (3ª) Nascimento, 26/02/1874":
+    - strong: Iracema das Dunas
+    - text: Trisavó (3ª) Nascimento, 26/02/1874
+  - button "Otto Lago Pentavô (5º) Óbito, 11/07/1881":
+    - strong: Otto Lago
+    - text: Pentavô (5º) Óbito, 11/07/1881
+  - button "Celina Alvorada Trisavó (3ª) Casamento, 10/10/1898":
+    - strong: Celina Alvorada
+    - text: Trisavó (3ª) Casamento, 10/10/1898
+  - button "Davi Pomar Trisavô (3º) Casamento, 10/10/1898":
+    - strong: Davi Pomar
+    - text: Trisavô (3º) Casamento, 10/10/1898
+  - button "Fausto da Ladeira Trisavô (3º) Casamento, 14/02/1898":
+    - strong: Fausto da Ladeira
+    - text: Trisavô (3º) Casamento, 14/02/1898
+  - button "Noêmia Cordilheira Trisavó (3ª) Casamento, 14/02/1898":
+    - strong: Noêmia Cordilheira
+    - text: Trisavó (3ª) Casamento, 14/02/1898
+  - button "Iracema Pomar Bisavó Nascimento, 10/10/1899":
+    - strong: Iracema Pomar
+    - text: Bisavó Nascimento, 10/10/1899
+  - button "Remo Bosque Tio-avô Nascimento, 24/12/1899":
+    - strong: Remo Bosque
+    - text: Tio-avô Nascimento, 24/12/1899
+  - button "Odete da Ladeira Bisavó Nascimento, 14/02/1900":
+    - strong: Odete da Ladeira
+    - text: Bisavó Nascimento, 14/02/1900
+  - button "Saul Lago Tetravô (4º) Óbito, 07/11/1905":
+    - strong: Saul Lago
+    - text: Tetravô (4º) Óbito, 07/11/1905
+  - button "Ivo da Serra Bisavô Casamento, 06/06/1927":
+    - strong: Ivo da Serra
+    - text: Bisavô Casamento, 06/06/1927
+  - button "Noêmia Campina Bisavó Casamento, 06/06/1927":
+    - strong: Noêmia Campina
+    - text: Bisavó Casamento, 06/06/1927
+  - button "Celina da Serra Avó Nascimento, 06/06/1932":
+    - strong: Celina da Serra
+    - text: Avó Nascimento, 06/06/1932
+  - button "Saul Bosque Trisavô (3º) Óbito, 27/03/1938":
+    - strong: Saul Bosque
+    - text: Trisavô (3º) Óbito, 27/03/1938
+  - button "Nestor Lago Penedo Trisavô (3º) Óbito, 19/07/1947":
+    - strong: Nestor Lago Penedo
+    - text: Trisavô (3º) Óbito, 19/07/1947
+  - button "Caio Bosque Bisavô Óbito, 15/03/1978":
+    - strong: Caio Bosque
+    - text: Bisavô Óbito, 15/03/1978
+  - button "Heitor Lago Bisavô Óbito, 11/11/1980":
+    - strong: Heitor Lago
+    - text: Bisavô Óbito, 11/11/1980
+  - button "Nara Pinhal Prima Nascimento, 25/01/1984":
+    - strong: Nara Pinhal
+    - text: Prima Nascimento, 25/01/1984
+  - button "Davi Lago Pai Casamento, 02/02/1985":
+    - strong: Davi Lago
+    - text: Pai Casamento, 02/02/1985
+  - button "Gilda Bosque Mãe Casamento, 02/02/1985":
+    - strong: Gilda Bosque
+    - text: Mãe Casamento, 02/02/1985
+  - button "Iris Bosque Prima Nascimento, 07/07/1994":
+    - strong: Iris Bosque
+    - text: Prima Nascimento, 07/07/1994
+  - button "Fausto Lago Avô Óbito, 20/05/1999":
+    - strong: Fausto Lago
+    - text: Avô Óbito, 20/05/1999
+  - button "Lia Lago Salina Filha Nascimento, 01/01/2016":
+    - strong: Lia Lago Salina
+    - text: Filha Nascimento, 01/01/2016
+  - button "Maia Lago Sobrinha Nascimento, 06/06/2021":
+    - strong: Maia Lago
+    - text: Sobrinha Nascimento, 06/06/2021

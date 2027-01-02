@@ -1,0 +1,27 @@
+accessibility problems:
+
+
+- dialog "Aniversários no calendário":
+  - heading "Aniversários no calendário" [level=2]
+  - button "Fechar"
+  - group "Onde você quer ver os aniversários":
+    - button "iPhone"
+    - button "Android"
+    - button "Computador" [pressed]
+  - list:
+    - listitem: Escolha o seu calendário.
+    - listitem: Confirme na página que abrir.
+    - listitem: Os aniversários aparecem no computador e no celular que usam a mesma conta.
+  - link "Google Agenda":
+    - /url: https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Flocalhost%3A4620%2Fcalendar.ics%3Ftoken%3D…
+  - link "Outlook":
+    - /url: https://outlook.live.com/calendar/0/addfromweb?name=Ra%C3%ADzes&url=http%3A%2F%2Flocalhost%3A4620%2Fcalendar.ics%3Ftoken%3D…
+  - link "Calendário do Mac":
+    - /url: webcal://localhost:4620/calendar.ics?token=…
+  - button "Copiar link"
+  - list:
+    - listitem: Atualiza sozinho quando alguém entra na árvore ou falece. Pode levar um dia ou mais para aparecer.
+    - listitem: De quem está vivo, aparecem só o nome e o dia.
+    - listitem: O link é só seu. Quem tiver o link vê essas datas sem entrar no site.
+  - switch "Incluir quem já faleceu Mostra o dia em que a pessoa nasceu e o dia em que faleceu."
+  - text: Incluir quem já faleceu Mostra o dia em que a pessoa nasceu e o dia em que faleceu.
