@@ -143,7 +143,6 @@ test('follows the back button to the person and the view before', () => {
 
 test.each([
   ['journey', 'journey'],
-  ['kinship=child,aunt', 'kinship-modal'],
   ['suggestion=aunt', 'suggestion-modal'],
   ['view-as', 'start-modal'],
 ])('opens the window of ?%s and leaves it with the back button', async (parameter, id) => {

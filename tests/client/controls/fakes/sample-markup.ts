@@ -58,9 +58,7 @@ export const SAMPLE_MARKUP = `
 <div data-element="notice"><span data-element="notice-text"></span><button data-element="notice-undo" hidden></button></div>
 <div data-element="toast" hidden></div>
 <button data-element="suggestion-button"></button>
-</div>
 <div data-element="document" hidden></div>
-<div data-element="kinship-modal" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>
   <div data-element="suggestion-box" class="suggestion-box">
     <form data-element="suggestion-form">
@@ -114,24 +112,10 @@ export const SAMPLE_MARKUP = `
   <div data-element="correction-body" class="window-body"></div>
   <div data-element="correction-foot"></div>
 </div>
-<div data-element="edit-modal" class="suggestion-modal" hidden>
-  <div data-element="edit-head"></div>
-  <button data-element="edit-close" data-dismiss data-part="close"></button>
-  <div data-element="edit-tabs"></div>
-  <div data-element="edit-body" class="window-body"></div>
-  <div data-element="edit-foot"></div>
 </div>
 <div data-element="start-failure" hidden></div>
-<div data-element="proposal-modal" class="suggestion-modal" hidden>
-  <button data-element="proposal-close" data-dismiss></button>
-  <div data-element="proposal-picture"></div>
-  <span data-element="proposal-mark"></span>
-  <div data-element="proposal-body" class="window-body"></div>
-  <p data-element="proposal-status"></p>
-  <div data-element="proposal-foot"></div>
-</div>
-<div data-element="photo-modal" class="suggestion-modal" hidden></div>
 <div data-element="windows"></div>
+<div data-element="profile-preview"></div>
 <div data-element="recollection-card"></div>
 <div data-element="book-modal" class="suggestion-modal" hidden>
   <button data-element="book-close" data-dismiss data-part="close"></button>

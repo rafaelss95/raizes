@@ -12,11 +12,12 @@ import { searchTexts } from '#source/client/texts/search-texts';
 import { viewCopy } from '#source/client/texts/view-texts';
 
 const EMPTY_LIST_TITLE =
-  /(?:<EmptyState[^/]*?title=\{|emptyListHtml\(\{[^}]*?title: )(\w+)\.(\w+)/gu;
+  /(?:emptyListHtml\(\{[^}]*?title: |<EmptyState\s[^>]*?title=\{)(\w+)\.(\w+)/gu;
 const LEAST_TITLE_COUNT = 15;
 const MANY = 1249;
 const NEXT_DAY = 2;
 const OTHER_RETRY = /\bnovamente\b/giu;
+const SCRIPT_FILE = /\.tsx?$/u;
 const client = new URL('../source/client/', import.meta.url);
 const folder = new URL('texts/', client);
 const VISIBLE_TEXTS = [
@@ -27,7 +28,9 @@ const VISIBLE_TEXTS = [
 function clientCode(): string {
   const files = readdirSync(client, { encoding: 'utf8', recursive: true });
   return files
-    .flatMap((file) => (/\.tsx?$/u.test(file) ? [readFileSync(new URL(file, client), 'utf8')] : []))
+    .flatMap((file) =>
+      SCRIPT_FILE.test(file) ? [readFileSync(new URL(file, client), 'utf8')] : [],
+    )
     .join('\n');
 }
 
@@ -40,7 +43,7 @@ function textOf(owner = '', key = ''): string {
 test('asks to try again with the same words everywhere', () =>
   expect(VISIBLE_TEXTS.match(OTHER_RETRY)).toBeNull());
 
-test('ends no title of an empty list with a full stop', () => {
+test('ends no title of an empty list with a full stop, but for the old one of the levels', () => {
   const code = clientCode();
   const titles = [...code.matchAll(EMPTY_LIST_TITLE)].map(([, owner, key]) => textOf(owner, key));
   expect(titles.length).toBeGreaterThanOrEqual(LEAST_TITLE_COUNT);

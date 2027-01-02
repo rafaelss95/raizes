@@ -6,13 +6,7 @@ const MINIMUM_KEYBOARD_HEIGHT_IN_PIXELS = 60;
 const OPENING_TIME_IN_MILLISECONDS = 350;
 const OPEN_CLASS = 'keyboard-open';
 const SCREEN_SELECTOR = '[data-screen]';
-const formWindowIds = [
-  'correction-modal',
-  'edit-modal',
-  'hypothesis-modal',
-  'proposal-modal',
-  'suggestion-modal',
-] as const;
+const formWindowIds = ['correction-modal', 'hypothesis-modal', 'suggestion-modal'] as const;
 
 export function startVirtualKeyboard(): void {
   if (visualViewport != null) {

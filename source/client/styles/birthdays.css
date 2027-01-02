@@ -4,7 +4,7 @@
   grid-template-columns: 1fr 1fr 1.6fr;
 }
 
-.kinship-body [data-go-to-person],
+.list-window [data-menu-person],
 .person-panel [data-go-to],
 .reading-pane [data-focus],
 .reading-pane [data-person-row],

@@ -5,7 +5,7 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { loadStartPerson } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
-import { kinshipSheet } from '#source/client/people/people-sheets';
+import { startKinship } from '#source/client/kinship-window/kinship-window';
 import { startPeople } from '#source/client/people/people-window';
 import { setPhotos } from '#source/client/photos/person-photos';
 import { cardCopy } from '#source/client/texts/card-texts';
@@ -13,8 +13,6 @@ import { controlsCopy } from '#source/client/texts/controls-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { peopleCountText, peopleTexts } from '#source/client/texts/people-texts';
 import { photoTexts } from '#source/client/texts/photo-texts';
-import { takePlaceOfScreen } from '#source/client/windows/mixed-places';
-import { showSheet, startSheet } from '#source/client/windows/sheet';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { openList, pressOption } from '#tests/client/support/select-presses';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
@@ -69,7 +67,7 @@ beforeEach(async () => {
   loadStartPerson(PUBLISHED_HOST);
   viewState.rootId = 'child';
   await settled(startPeople);
-  startSheet(kinshipSheet, vi.fn<() => void>());
+  await settled(startKinship);
   registerPageActions({ changePhoto, openKinship, openPerson, selectPerson });
 });
 
@@ -190,10 +188,7 @@ test('gives its place to the kinship and comes back with the same choices', asyn
   await search('eva');
   await settled(() => screen.getByRole('button', { name: pageCopy.kinshipOpener }).click());
   expect(openKinship).toHaveBeenCalledWith(null);
-  await settled(() => {
-    takePlaceOfScreen(kinshipSheet, WindowName.PEOPLE);
-    showSheet(kinshipSheet);
-  });
+  await settled(() => showWindow(WindowName.KINSHIP, 'child'));
   expect([...openWindows().keys()]).toStrictEqual([WindowName.KINSHIP]);
   await settled(() => pageAction('returnToPeople')());
   expect([...openWindows()]).toStrictEqual([[WindowName.PEOPLE, 'lago']]);

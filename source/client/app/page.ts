@@ -40,7 +40,6 @@ import { startGenerationsView } from '#source/client/views/generations-view';
 import { isFamilyView, isFocusView, isMapView } from '#source/client/views/shown-view';
 import { applyViewLayout, startViewSwitch, switchView } from '#source/client/views/switch-view';
 import { enterView, redrawWithMotion } from '#source/client/views/view-motion';
-import { startEmptyingWindows } from '#source/client/windows/closed-windows';
 import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 
@@ -163,7 +162,6 @@ function showPlace(): void {
 
 function startFamilyWindows(): void {
   startPersonPanel();
-  startEmptyingWindows();
   if (!isGuest()) {
     elementOf('notifications-button', HTMLElement).addEventListener('click', () =>
       pageAction('toggleNotifications')(),

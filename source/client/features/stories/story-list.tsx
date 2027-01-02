@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import type { GrowingSection } from '#source/client/design-system/growing-list';
 import type { StoryPart } from '#source/client/stories/branch-story';
 import { personAddress } from '#source/client/app/page-address';
+import { AddressLink } from '#source/client/design-system/address-link';
 import { Reading, ReadingLook } from '#source/client/design-system/reading';
-import { TextLink } from '#source/client/design-system/text-link';
 import { openPersonFromStories } from '#source/client/features/stories/open-from-stories';
 import { branchStory } from '#source/client/stories/branch-story';
 import { storyTextParts } from '#source/client/stories/story-names';
@@ -43,14 +43,14 @@ function storyText(text: string, look: ReadingLook): ReactNode {
         personId == null ? (
           shownText
         ) : (
-          <TextLink
+          <AddressLink
             address={personAddress(personId)}
             key={start}
             menuTarget={personId}
             onPress={() => openPersonFromStories(personId)}
           >
             {shownText}
-          </TextLink>
+          </AddressLink>
         ),
       )}
     </Reading.Text>

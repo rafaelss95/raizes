@@ -3,25 +3,25 @@ import { isScrollLocked } from '#source/client/windows/scroll-lock';
 import { controlOf, fireOnWindow, pageRoot } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
-function showKinship(isShown: boolean): void {
-  controlOf('kinship-modal').hidden = !isShown;
-  controlOf('kinship-modal').fire('mutation');
+function showBook(isShown: boolean): void {
+  controlOf('book-modal').hidden = !isShown;
+  controlOf('book-modal').fire('mutation');
 }
 
 test('holds the page while a windowElement is open and gives its position back', () => {
   startSampleControls();
-  showKinship(true);
+  showBook(true);
   expect(isScrollLocked()).toBe(true);
   expect(pageRoot().classList.contains('scroll-locked')).toBe(true);
   expect(document.body.style).toMatchObject({ position: 'fixed', top: '-40px' });
-  showKinship(false);
+  showBook(false);
   expect(isScrollLocked()).toBe(false);
   expect(document.body.style.position).toBeUndefined();
   expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: 'instant', left: 0, top: 40 });
 });
 
-test('holds the page behind a photo', () => {
-  const name = 'photo-modal';
+test('holds the page behind a hypothesis', () => {
+  const name = 'hypothesis-modal';
   startSampleControls();
   controlOf(name).hidden = false;
   controlOf(name).fire('mutation');

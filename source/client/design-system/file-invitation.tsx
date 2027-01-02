@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { FileField } from '#source/client/design-system/file-field';
 import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export function FileInvitation(props: FileInvitationProps): ReactNode {
@@ -13,18 +14,7 @@ export function FileInvitation(props: FileInvitationProps): ReactNode {
           {props.hint}
         </Words>
       </span>
-      <input
-        accept={props.accept}
-        className="photo-file"
-        data-part="file"
-        onChange={({ target }) => {
-          const [file] = target.files ?? [];
-          if (file != null) {
-            props.onChoose(file);
-          }
-        }}
-        type="file"
-      />
+      <FileField accept={props.accept} onChoose={props.onChoose} />
     </label>
   );
 }

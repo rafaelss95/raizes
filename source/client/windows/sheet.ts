@@ -6,19 +6,11 @@ import { syncScrollLock } from '#source/client/windows/scroll-lock';
 import { startDismissal } from '#source/client/windows/window-dismissal';
 import { focusWindow, returnFocus } from '#source/client/windows/window-focus';
 
-const IN_PLACE_CLASS = 'in-place';
-const arriving = new WeakSet<HTMLElement>();
-
-export function arriveInPlace({ element }: Sheet): void {
-  arriving.add(elementOf(element, HTMLElement));
-}
-
 export function closeSheet({ element, name }: Sheet): void {
   const windowElement = elementOf(element, HTMLElement);
   if (isHidden(windowElement)) {
     return;
   }
-  windowElement.classList.remove(IN_PLACE_CLASS);
   windowElement.hidden = true;
   closedWindow(name);
   syncScrollLock();
@@ -28,11 +20,6 @@ export function closeSheet({ element, name }: Sheet): void {
 
 export function isSheetOpen({ element }: Sheet): boolean {
   return !isHidden(elementOf(element, HTMLElement));
-}
-
-export function leaveInPlace(sheet: Sheet): void {
-  closeSheet(sheet);
-  elementOf(sheet.element, HTMLElement).classList.add(IN_PLACE_CLASS);
 }
 
 export function listenToSheet(
@@ -60,7 +47,6 @@ export function showSheet(sheet: Sheet, value = ''): void {
   openedWindow(sheet.name, value);
   windowElement.querySelector('.window-body')?.scrollTo(0, 0);
   if (!isOpen) {
-    windowElement.classList.toggle(IN_PLACE_CLASS, arriving.delete(windowElement));
     syncScrollLock();
     focusWindow(windowElement);
   }

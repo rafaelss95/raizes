@@ -1,10 +1,6 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { AccessEmail } from '#source/client/access/access-client';
-import {
-  branchesAfterSwitch,
-  branchNamesText,
-  branchSwitchesHtml,
-} from '#source/client/access/branch-switches';
+import { branchesAfterSwitch, branchNamesText } from '#source/client/access/branch-switches';
 import { setFamily } from '#source/client/family/family-store';
 import { AccessProfile } from '#source/infrastructure/access-profile';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -25,12 +21,6 @@ const administrator: AccessEmail = {
 };
 
 beforeEach(() => setFamily(sampleFamily));
-
-test('starts with the branches of the person turned on', () => {
-  const html = branchSwitchesHtml(administrator);
-  expect(html.match(/ checked/gv)).toHaveLength(1);
-  expect(html).toMatch(/data-branch="lago"[^>]* checked/v);
-});
 
 test('keeps a choice only while it differs from the branches of the person', () => {
   const both = branchesAfterSwitch(administrator, 'bosque', true);

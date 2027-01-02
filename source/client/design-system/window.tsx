@@ -26,6 +26,7 @@ export enum WindowTop {
 
 export enum WindowWidth {
   LARGE = 'large',
+  SMALL = 'small',
   USUAL = 'usual',
   WIDE = 'wide',
 }

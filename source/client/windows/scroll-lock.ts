@@ -7,11 +7,7 @@ const lockingWindowIds = [
   'book-modal',
   'confirm-modal',
   'correction-modal',
-  'edit-modal',
   'hypothesis-modal',
-  'kinship-modal',
-  'photo-modal',
-  'proposal-modal',
   'suggestion-modal',
 ] as const;
 const screens = { openCount: 0 };

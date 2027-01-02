@@ -21,7 +21,7 @@ import {
 } from '#source/client/windows/window-focus';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 
-const sheet = { element: 'kinship-modal', name: WindowName.KINSHIP };
+const sheet = { element: 'hypothesis-modal', name: WindowName.HYPOTHESIS };
 const BUTTON = 'Mar';
 const OPENER = 'Ilha';
 const ROW = 'Praia';

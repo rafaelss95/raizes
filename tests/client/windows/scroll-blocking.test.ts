@@ -82,11 +82,11 @@ test('goes on with the form when a field inside it reached its end', () => {
   expect(didBlock(field, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(true);
 });
 
-test.each(['kinship-body', 'start-list'])('scrolls %s over the open panel of a phone', (id) => {
+test('scrolls a list over the open panel of a phone', () => {
   openWholePage({ isPhone: true });
   selectPerson('father');
   controlOf('person-panel').fire('mutation');
-  const area = controlOf(id);
+  const area = controlOf('start-list');
   Object.assign(area.style, { overflowY: 'auto' });
   Object.assign(area, { clientHeight: 300, scrollHeight: 900 });
   expect(didBlock(area, 'wheel', { deltaX: 0, deltaY: 10 })).toBe(false);

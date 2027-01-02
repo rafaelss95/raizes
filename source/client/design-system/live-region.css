@@ -1,7 +1,0 @@
-.live-region {
-  display: contents;
-}
-
-.window-body:has(> .live-region > .empty-list) {
-  display: grid;
-}

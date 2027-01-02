@@ -4,10 +4,10 @@ import { isKnownPerson } from '#source/client/family/family-store';
 const personPlaces = [
   { key: 'id', selector: '[data-element="world"] [data-id]' },
   { key: 'focus', selector: '[data-element="reading-pane"] [data-focus]' },
+  { key: 'menuPerson', selector: '[data-screen] [data-menu-person]' },
   { key: 'personRow', selector: '[data-element="reading-pane"] [data-person-row]' },
   { key: 'goTo', selector: '[data-element="person-panel"] [data-go-to]' },
   { key: 'menuTarget', selector: '[data-menu-target]' },
-  { key: 'goToPerson', selector: '[data-element="kinship-body"] [data-go-to-person]' },
 ];
 
 export function personAtPoint(

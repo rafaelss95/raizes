@@ -5,20 +5,21 @@ import { personOf } from '#source/client/family/family-store';
 import { commonAncestry, isWeakAncestry } from '#source/client/family/kin-couples';
 import { firstName } from '#source/client/family/names';
 import { byGender, coupleIds, isFemale } from '#source/client/family/relatives';
-import { escapedHtml } from '#source/client/page/dom';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import { descendantWords } from '#source/client/texts/generation-words';
 import { kinCoupleTexts } from '#source/client/texts/kin-couple-texts';
 
-export function kinNoteHtml(firstId: string, secondId: string): string | null {
+export function kinNote(firstId: string, secondId: string): KinNote | null {
   const ancestry = coupleIds(firstId).includes(secondId) ? commonAncestry(firstId, secondId) : null;
   if (ancestry == null) {
     return null;
   }
   const areCousins = Math.min(ancestry.firstDepth, ancestry.secondDepth) > 1;
-  const title = areCousins ? kinCoupleTexts.coupleOfCousins : kinCoupleTexts.coupleOfRelatives;
-  const text = kinSentence(firstId, secondId, ancestry);
-  return `<div class="kin-note-space"><div class="kin-note"><b class="kin-note-title"><svg class="kin-note-sign" viewBox="0 0 24 10" aria-hidden="true"><path d="M0 2.5h24M0 7.5h24"/></svg>${title}</b><p>${escapedHtml(text)}</p>${licenseHtml(firstId, secondId)}</div></div>`;
+  return {
+    licenses: licensesOf(firstId, secondId),
+    text: kinSentence(firstId, secondId, ancestry),
+    title: areCousins ? kinCoupleTexts.coupleOfCousins : kinCoupleTexts.coupleOfRelatives,
+  };
 }
 
 function isCouple([first = '', second = '', ...others]: ReadonlyArray<string>): boolean {
@@ -67,18 +68,19 @@ function closeKinship(
     : kinCoupleTexts.relatives(first, second);
 }
 
-function licenseHtml(firstId: string, secondId: string): string {
-  const licenses = shownDocuments().flatMap((document) => {
-    const isOfBoth = [firstId, secondId].every((id) => document.ownerIds.includes(id));
-    const sentence = isOfBoth ? licenseSentence(document) : null;
-    return sentence == null
-      ? []
-      : `<p>${escapedHtml(sentence)} <button class="kin-note-source" type="button" data-document="${document.id}">${kinCoupleTexts.seeRecord}</button></p>`;
-  });
-  return licenses.join('');
-}
-
 function licenseSentence({ modernText }: FamilyDocument): string | null {
   const [sentence = null] = modernText.match(kinCoupleTexts.licensePattern) ?? [];
   return sentence?.trim() ?? null;
 }
+
+function licensesOf(firstId: string, secondId: string): ReadonlyArray<License> {
+  return shownDocuments().flatMap((document) => {
+    const isOfBoth = [firstId, secondId].every((id) => document.ownerIds.includes(id));
+    const sentence = isOfBoth ? licenseSentence(document) : null;
+    return sentence == null ? [] : [{ documentId: document.id, sentence }];
+  });
+}
+
+export type KinNote = { licenses: ReadonlyArray<License>; text: string; title: string };
+
+type License = { documentId: string; sentence: string };

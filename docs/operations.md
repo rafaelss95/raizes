@@ -439,7 +439,7 @@ The views that draw the tree with cards or lines share these parts. None of them
 - `later-contents.ts` writes the inside of a card and the leaves only when they first come near the screen, so a page that opens does not prepare people whom nobody sees. Code that reads the inside of a card cannot count on a card that is far away.
 - The places in the tree are written in `rem`, and the camera divides its zoom by the size of the text of the page, so a larger text keeps every card in proportion and only starts the tree closer.
 - The inks of the drawing are variables of `tokens.css`, so a change of theme draws nothing again, except the fan. Every transition waits while the theme changes. `theme.ts` stores a theme only when a person chooses one in the appearance window, so the page follows the device until then.
-- A window that draws its list on every opening is emptied shortly after it closes, so a closed list does not slow the page. `closed-windows.ts` lists these windows. A window that keeps something between two openings, such as the finished book, never goes there.
+- A window drawn with React leaves the page when it closes, so a closed list does not slow the page. A window that keeps something between two openings, such as the finished book, keeps it outside its drawing.
 
 A guest receives no place of anyone alive, so no flag either.
 
