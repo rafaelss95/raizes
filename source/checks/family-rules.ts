@@ -6,13 +6,17 @@ import { searchProblems } from '#source/checks/search-rules';
 import { sourceProblems } from '#source/checks/source-rules';
 import { loosePeople } from '#source/client/family/family-reach';
 import { Evidence, Proof } from '#source/client/family/family-types';
-import { evidenceLevel, LinkLevel } from '#source/client/family/link-level';
+import { evidenceLevel, isWeakLevel, LinkLevel } from '#source/client/family/link-level';
 import { unknownTokens } from '#source/client/family/person-tokens';
 import { plainHtml } from '#source/client/page/plain-html';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { notesTexts } from '#source/client/texts/notes-texts';
 
 const MARK_PATTERN = /[^\p{L}]+$/u;
+const levelsByStrength = [LinkLevel.PROBABLE, LinkLevel.VERY_PROBABLE, LinkLevel.DOCUMENT];
+const weakKinds = new Set<string>(
+  Object.values(Evidence).filter((kind) => isWeakLevel(evidenceLevel(kind))),
+);
 
 export function familyProblems(family: Family): ReadonlyArray<string> {
   const unknown = unknownTokens(family).map(
@@ -65,9 +69,7 @@ function hasStrangeStrongerParent(person: Person): boolean {
   const { evidence, id } = strongerParent;
   const isOther = [father, mother].includes(id) && id !== familyParent;
   const isStronger =
-    parentageEvidence != null &&
-    evidenceLevel(parentageEvidence) === LinkLevel.PROBABLE &&
-    evidenceLevel(evidence) === LinkLevel.VERY_PROBABLE;
+    parentageEvidence != null && strengthOf(evidence) > strengthOf(parentageEvidence);
   return !isOther || !isStronger;
 }
 
@@ -92,8 +94,13 @@ function hasUnexplainedSibling({ notes, siblingProof }: Person): boolean {
 }
 
 function hasUnweighedParents(person: Person): boolean {
-  const kinds = new Set<string | undefined>(Object.values(Evidence));
-  return hasProbableParents(person) && !kinds.has(person.parentageEvidence);
+  const { parentageEvidence } = person;
+  const isWeighed = parentageEvidence != null && weakKinds.has(parentageEvidence);
+  return hasProbableParents(person) && !isWeighed;
+}
+
+function strengthOf(evidence: Evidence): number {
+  return levelsByStrength.indexOf(evidenceLevel(evidence));
 }
 
 function firstWord(text: string): string {

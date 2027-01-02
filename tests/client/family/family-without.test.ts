@@ -2,11 +2,17 @@ import { expect, test } from 'vitest';
 import { DocumentRole } from '#source/client/family/document-record';
 import {
   DiscoveryTopic,
+  Evidence,
   FamilySide,
+  Proof,
   RecordName,
   SubjectKind,
 } from '#source/client/family/family-types';
-import { familyWithout, withoutSiblings } from '#source/client/family/family-without';
+import {
+  familyWithout,
+  withoutParents,
+  withoutSiblings,
+} from '#source/client/family/family-without';
 import { sampleRecord } from '#tests/support/sample-document';
 import { sampleIndexRecord } from '#tests/support/scene-family';
 import { familyOfLines, marriedTo } from '#tests/support/unlinked-family';
@@ -124,6 +130,26 @@ test('keeps the other siblings', () => {
   expect(people.map((person) => withoutSiblings(person, new Set(['one'])))).toMatchObject([
     { siblings: ['other'] },
   ]);
+});
+
+test('confirms the parent in a document once the probable one is gone', () => {
+  const child = {
+    notes: ['Os pais são prováveis. Só um indício.', 'Another note'],
+    parentageEvidence: Evidence.PAPERS,
+    parentageProof: Proof.PROBABLE,
+    strongerParent: { evidence: Evidence.DOCUMENT, id: 'father' },
+  };
+  const { people } = familyOfLines({ child: ['father', 'mother'] }, { child });
+  const kept = people
+    .map((person) => withoutParents(person, new Set(['mother'])))
+    .find(({ id }) => id === 'child');
+  expect(kept).toMatchObject({
+    father: 'father',
+    notes: ['Another note'],
+    parentageProof: Proof.DOCUMENT,
+  });
+  expect(kept).not.toHaveProperty('parentageEvidence');
+  expect(kept).not.toHaveProperty('strongerParent');
 });
 
 type Identified = { id: string };

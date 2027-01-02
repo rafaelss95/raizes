@@ -9,6 +9,7 @@ import type {
   Hypothesis,
   Person,
 } from '#source/client/family/family-types';
+import { Evidence, Proof } from '#source/client/family/family-types';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 
 export function familyWithout(family: Family, goneIds: ReadonlySet<string>): Family {
@@ -48,10 +49,12 @@ export function withoutParents(person: Person, parentIds: ReadonlySet<string>): 
   const proofKeys = left.length === 0 ? (['familyParent', 'parentageProof'] as const) : [];
   const strongerKeys = parentIds.has(strongerParent?.id ?? '') ? (['strongerParent'] as const) : [];
   const kept = withoutKeys(person, [goneKeys, proofKeys, strongerKeys].flat());
-  const isSettled = left.every((id) => id === familyParent);
-  return isSettled
-    ? { ...kept, notes: kept.notes.filter((note) => !confidenceTexts.isAboutParents(note)) }
-    : kept;
+  const notes = kept.notes.filter((note) => !confidenceTexts.isAboutParents(note));
+  if (strongerParent?.evidence === Evidence.DOCUMENT && left.includes(strongerParent.id)) {
+    const documented = withoutKeys(kept, ['parentageEvidence', 'strongerParent']);
+    return { ...documented, notes, parentageProof: Proof.DOCUMENT };
+  }
+  return left.every((id) => id === familyParent) ? { ...kept, notes } : kept;
 }
 
 export function withoutSiblings(person: Person, siblingIds: ReadonlySet<string>): Person {

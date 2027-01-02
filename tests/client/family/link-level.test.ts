@@ -78,6 +78,16 @@ test('gives one parent a stronger level and lets the weakest stand for both', ()
   expect(parentLevel('mother', 'child')).toBe(LinkLevel.DOCUMENT);
 });
 
+test('confirms only the parent a document names', () => {
+  const strongerParent = { evidence: Evidence.DOCUMENT, id: 'mother' };
+  const parents = { parentageEvidence: Evidence.MATCH, parentageProof: Proof.PROBABLE };
+  setFamily(familyWith({ child: { ...parents, strongerParent } }));
+  expect(parentLevel('mother', 'child')).toBe(LinkLevel.DOCUMENT);
+  expect(parentLevel('father', 'child')).toBe(LinkLevel.VERY_PROBABLE);
+  expect(parentageLevel('child')).toBe(LinkLevel.VERY_PROBABLE);
+  expect(weakLinkWords('child')).toBe('parentesco com o pai: muito provável');
+});
+
 test('takes a single parent the family confirms as confirmed', () => {
   setFamily(
     familyWith({
