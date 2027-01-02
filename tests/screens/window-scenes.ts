@@ -165,6 +165,7 @@ export const windowScenes = [
     name: 'dots-sides',
     steps: [pressing(dotTexts.ahead), seeing(dotTexts.back)],
   },
+  { address: '?lives' },
   { address: '?lineage' },
   { address: '?lineage', name: 'lineage-name', steps: [pressing(lineageTexts.begin)] },
   {

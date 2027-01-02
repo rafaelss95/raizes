@@ -151,6 +151,7 @@ export const pageCopy = {
   linesHelp: ancestorNumberTexts.repeatedExplanation(
     ancestorNumberTexts.badge(FEWEST_MEETING_LINES),
   ),
+  lives: 'Quem viveu junto',
   maintenance: adminMenuTexts.maintenance,
   mapBack: 'Voltar',
   mapClear: controlsCopy.clearFilters,

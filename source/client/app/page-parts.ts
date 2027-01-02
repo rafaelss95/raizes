@@ -12,6 +12,7 @@ import {
   dots,
   fileExport,
   lineage,
+  lives,
   notifications,
   origins,
   searchDocuments,
@@ -23,6 +24,7 @@ import { kinSteps } from '#source/client/people/kin-steps';
 const windowParts = [
   absence,
   dots,
+  lives,
   origins,
   about,
   {

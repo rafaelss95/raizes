@@ -28,6 +28,7 @@ const storyItems = [
   { icon: 'page', opens: 'stories', text: pageCopy.stories },
   { icon: 'pin', opens: 'origins', text: pageCopy.origins },
   { icon: 'dots', opens: 'dots', text: pageCopy.dots },
+  { icon: 'lifeLines', opens: 'lives', text: pageCopy.lives },
   { icon: 'cake', opens: 'dates', text: pageCopy.dates },
   { icon: 'letters', opens: 'glossary', text: pageCopy.glossary },
   { icon: 'download', opens: 'export', text: pageCopy.exportTree },

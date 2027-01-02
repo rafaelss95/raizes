@@ -50,6 +50,14 @@ export const lineage = {
   },
   windowName: WindowName.LINEAGE,
 } satisfies LazyPart;
+export const lives = {
+  actions: ['openLives'],
+  load: async (): Promise<StartPart> => {
+    const { startLives } = await import('#source/client/scenes/lives/lives-window');
+    return startLives;
+  },
+  windowName: WindowName.LIVES,
+} satisfies LazyPart;
 export const notifications = {
   actions: ['seeNews', 'showNews', 'toggleNotifications'],
   load: async (): Promise<StartPart> => {

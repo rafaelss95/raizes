@@ -33,8 +33,8 @@ export function useDots({ chapters, chosenId, onChoose, personId }: DotsInput): 
       }),
     index,
     onPoint: (point) => onChoose(nearestDot(film, index, point)),
-    onScroll: (position): void => {
-      place.current = clamp(position, 0, last);
+    onScroll: (share): void => {
+      place.current = clamp(share) * last;
       setIndex(Math.round(place.current));
       draw();
     },
@@ -54,7 +54,7 @@ type DotsParts = {
   goTo: (index: number) => void;
   index: number;
   onPoint: (point: ScreenPoint) => void;
-  onScroll: (position: number) => void;
+  onScroll: (share: number) => void;
   scroller: RefObject<HTMLElement | null>;
 };
 

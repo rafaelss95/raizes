@@ -20,6 +20,7 @@ const withoutWindow = new Set([
   ...reactWindows.map(({ name }) => name),
   WindowName.ADMINISTRATION,
   WindowName.DOTS,
+  WindowName.LIVES,
   WindowName.DOCUMENT,
   WindowName.FILTERS,
   WindowName.JOURNEY,

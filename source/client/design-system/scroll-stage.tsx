@@ -1,24 +1,43 @@
 import type { MouseEvent, ReactNode, RefObject } from 'react';
 import '#source/client/design-system/scroll-stage.css';
 
+export enum StagePace {
+  PAGES = 'pages',
+  STEPS = 'steps',
+}
+
+const paceClasses = {
+  [StagePace.PAGES]: 'scroll-stage scroll-stage-paged',
+  [StagePace.STEPS]: 'scroll-stage',
+} satisfies Record<StagePace, string>;
+const stopClasses = {
+  [StagePace.PAGES]: 'scroll-stage-stop',
+  [StagePace.STEPS]: 'scroll-stage-step',
+} satisfies Record<StagePace, string>;
+const voices = { [StagePace.PAGES]: 'polite', [StagePace.STEPS]: 'off' } as const satisfies Record<
+  StagePace,
+  string
+>;
+
 export function ScrollStage(props: ScrollStageProps): ReactNode {
-  const { canvas, children, count, label, onPoint, onScroll, scroller } = props;
+  const { canvas, children, count, label, onPoint, onScroll, pace, scroller } = props;
   const handlePress = ({ nativeEvent }: MouseEvent): void =>
     onPoint({ x: nativeEvent.offsetX, y: nativeEvent.offsetY });
   return (
     <section
       aria-label={label}
-      className="scroll-stage"
+      className={paceClasses[pace]}
       data-part="scroll-stage"
-      onScroll={({ currentTarget }) =>
-        onScroll(currentTarget.scrollTop / Math.max(currentTarget.clientHeight, 1))
+      onScroll={({ currentTarget: { clientHeight, scrollHeight, scrollTop } }) =>
+        onScroll(scrollTop / Math.max(scrollHeight - clientHeight, 1))
       }
       ref={scroller}
     >
       <div aria-hidden="true" className="scroll-stage-stops">
         {[...Array.from({ length: count }).keys()].map((order) => (
-          <div className="scroll-stage-stop" key={order} />
+          <div className={stopClasses[pace]} key={order} />
         ))}
+        <div className="scroll-stage-stop" />
       </div>
       <div className="scroll-stage-view">
         <canvas
@@ -28,7 +47,7 @@ export function ScrollStage(props: ScrollStageProps): ReactNode {
           onClick={handlePress}
           ref={canvas}
         />
-        <div aria-live="polite" className="scroll-stage-text">
+        <div aria-live={voices[pace]} className="scroll-stage-text">
           {children}
         </div>
       </div>
@@ -42,7 +61,8 @@ type ScrollStageProps = {
   count: number;
   label: string;
   onPoint: (point: StagePoint) => void;
-  onScroll: (position: number) => void;
+  onScroll: (share: number) => void;
+  pace: StagePace;
   scroller: RefObject<HTMLElement | null>;
 };
 
