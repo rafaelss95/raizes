@@ -1,4 +1,5 @@
 import type { TextPlace } from '#source/client/family/family-types';
+import { noop } from '#source/client/design-system/noop';
 
 const ANSWER_LIMIT_IN_MILLISECONDS = 6000;
 const APPLE_VENDOR = 'Apple Computer, Inc.';
@@ -154,11 +155,14 @@ export function isVoiceChosenBySystem(): boolean {
   return navigator.vendor === APPLE_VENDOR;
 }
 
-export function watchVoices(onChange: () => void): void {
-  if ('speechSynthesis' in globalThis) {
-    speechSynthesis.addEventListener?.('voiceschanged', onChange);
-    deviceVoice();
+export function watchVoices(onChange: () => void): () => void {
+  if (!('speechSynthesis' in globalThis)) {
+    return noop;
   }
+  const voices = speechSynthesis;
+  voices.addEventListener?.('voiceschanged', onChange);
+  deviceVoice();
+  return (): void => voices.removeEventListener?.('voiceschanged', onChange);
 }
 
 function deviceVoice(): SpeechSynthesisVoice | null {
