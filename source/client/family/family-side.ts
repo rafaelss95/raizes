@@ -7,8 +7,7 @@ import {
   partnerIds,
 } from '#source/client/family/relatives';
 
-export function familySide(id: string): FamilySide | null {
-  const { rootId } = viewState;
+export function familySide(id: string, rootId = viewState.rootId): FamilySide | null {
   if (id === rootId) {
     return null;
   }

@@ -12,6 +12,7 @@ accessibility problems:
       - button "Início"
       - button "Histórias"
       - button "Origens"
+      - button "A família em pontos"
       - button "Datas"
       - button "Glossário"
       - button "Exportar"

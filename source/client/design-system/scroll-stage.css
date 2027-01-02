@@ -1,0 +1,50 @@
+.scroll-stage {
+  align-self: center;
+  container-type: size;
+  display: grid;
+  flex: 1;
+  grid-template-columns: 100%;
+  min-height: 0;
+  outline: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  width: 100vw;
+}
+
+.scroll-stage-canvas {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.scroll-stage-stop {
+  height: 100cqh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.scroll-stage-stops {
+  grid-area: 1 / 1;
+}
+
+.scroll-stage-text {
+  align-content: start;
+  display: grid;
+  gap: var(--space-4);
+  min-height: 6.5rem;
+  padding: var(--space-10) var(--space-20);
+  text-align: center;
+}
+
+.scroll-stage-view {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  height: 100cqh;
+  position: sticky;
+  top: 0;
+}

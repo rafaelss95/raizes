@@ -61,6 +61,7 @@ const screenNames = new Map<string, string>([
   [WindowName.LEVEL_CHANGES, pageCopy.levelChanges],
   [WindowName.NOTIFICATIONS, pageShellTexts.notifications],
   [WindowName.ABSENCE, absenceTexts.title],
+  [WindowName.DOTS, pageCopy.dots],
   [WindowName.LINEAGE, lineageTexts.title],
   [WindowName.OPENING, pageCopy.opening],
   [WindowName.ORIGINS, pageCopy.origins],

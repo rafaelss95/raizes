@@ -3,6 +3,7 @@ import { absenceTexts } from '#source/client/texts/absence-texts';
 import { archiveTexts } from '#source/client/texts/archive-texts';
 import { bookPickerTexts } from '#source/client/texts/book-picker-texts';
 import { documentTexts } from '#source/client/texts/documents-texts';
+import { dotTexts } from '#source/client/texts/family-dots-texts';
 import { lineageTexts } from '#source/client/texts/lineage-texts';
 import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
@@ -158,6 +159,12 @@ export const windowScenes = [
     address: '?absence=line16',
     name: 'absence-lost',
     steps: [pressing(absenceTexts.see), seeing(absenceTexts.bringBack)],
+  },
+  { address: '?dots' },
+  {
+    address: '?dots',
+    name: 'dots-sides',
+    steps: [pressing(dotTexts.ahead), seeing(dotTexts.back)],
   },
   { address: '?lineage' },
   { address: '?lineage', name: 'lineage-name', steps: [pressing(lineageTexts.begin)] },
