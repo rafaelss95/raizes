@@ -23,7 +23,12 @@ import {
   unionWordSizes,
 } from '#source/client/scenes/print-tree/family-tiles';
 import { FamilyVines } from '#source/client/scenes/print-tree/family-vines';
-import { LetterStyle, TextAlign, textPath } from '#source/client/scenes/print-tree/letter-outlines';
+import {
+  LetterStyle,
+  TextAlign,
+  textPath,
+  textWidth,
+} from '#source/client/scenes/print-tree/letter-outlines';
 import {
   leafPath,
   rectanglePath,
@@ -33,6 +38,7 @@ import {
 import { generationRowText, printTexts } from '#source/client/texts/print-texts';
 import { treeCopy } from '#source/client/texts/tree-texts';
 
+const LABEL_ROOM_IN_MILLIMETERS = 3;
 const LEGEND_COLUMN = 36;
 const LEGEND_TOP = 250;
 const UNION_LEGEND_COLUMN = 38;
@@ -45,6 +51,7 @@ const colors = {
   quiet: '#7a6444',
   title: '#7a5120',
 };
+const labelStyle = { size: 6, style: LetterStyle.ITALIC };
 const printedRings = { gap: 0.95, radius: 1.35 };
 const unionInks = { certain: '#2e9150', unsure: '#756f64' };
 const branchInks = ['#2c6a45', '#6d8427', '#a8472a', '#b97a14'] as const;
@@ -81,12 +88,14 @@ function bandShapes(layout: FamilyLayout, rootId: string): ReadonlyArray<PrintSh
   const name = firstName(rootId);
   return rows.flatMap(({ height, level, top }, index) => {
     const start = top - 9;
+    const text = generationRowText(level - rootLevel, name);
+    const share = Math.min(1, (height - LABEL_ROOM_IN_MILLIMETERS) / textWidth(text, labelStyle));
     const label = {
       fill: '#7a5c33',
-      path: textPath(generationRowText(level - rootLevel, name), {
+      path: textPath(text, {
+        ...labelStyle,
         isUpright: true,
-        size: 6,
-        style: LetterStyle.ITALIC,
+        size: labelStyle.size * share,
         x: 19,
         y: start + height / 2,
       }),

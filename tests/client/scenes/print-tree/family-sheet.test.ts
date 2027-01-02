@@ -14,7 +14,9 @@ import { crowdedFamily } from '#tests/support/crowded-family';
 const BAND_INK = '#efe5ca';
 const LETTER_ROOM = 0.4;
 const NAME_INK = '#241a10';
+const ROW_INK = '#7a5c33';
 const TITLE_INK = '#4a3320';
+const letterInks = new Set([NAME_INK, ROW_INK, TITLE_INK]);
 const fewPeople = crowdedFamily(5);
 const manyPeople = crowdedFamily(20);
 
@@ -27,7 +29,7 @@ function drawn(family = manyPeople): PrintSheet {
 function lettersOf({ shapes }: PrintSheet): ReadonlyArray<DrawnBox> {
   return shapes.flatMap((shape) => {
     const { fill, path } = shape;
-    return path.length > 0 && (fill === NAME_INK || fill === TITLE_INK) ? [boxOf(shape)] : [];
+    return path.length > 0 && letterInks.has(fill ?? '') ? [boxOf(shape)] : [];
   });
 }
 
