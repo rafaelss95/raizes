@@ -31,3 +31,12 @@ test.each([
 ])('writes who has died with %o as "%s"', (changes, longText, shortText) =>
   expect(show({ ...deceased, ...changes })).toStrictEqual([longText, shortText]),
 );
+
+test.each([
+  ['Antes de 1919', '1863 – † até 1919', '1863–†'],
+  ['Entre 1901 e 1903', '1863 – † 1901 a 1903', '1863–†'],
+  ['Por volta de 1919', '1863 – † ~1919', '1863–†~1919'],
+])('keeps the limits of the death "%s" out of the short form', (death, longText, shortText) => {
+  const dates = { death, shortBirth: 'n. 1863', shortDeath: '' };
+  expect(show({ ...deceased, ...dates })).toStrictEqual([longText, shortText]);
+});

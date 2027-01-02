@@ -246,7 +246,7 @@
 }
 
 .select-empty {
-  color: var(--text-faint);
+  color: var(--text-quiet);
   font-size: var(--font-size-13);
   padding: var(--space-8) var(--space-10);
 }

@@ -2,7 +2,13 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { personOf, setFamily } from '#source/client/family/family-store';
 import { LifeFact, Proof } from '#source/client/family/family-types';
 import { proofColor } from '#source/client/family/proof-color';
-import { birthLabel, factOf, factSource, proofText } from '#source/client/panel/facts';
+import {
+  birthLabel,
+  factOf,
+  factSource,
+  factWithOrigin,
+  proofText,
+} from '#source/client/panel/facts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { sampleRecord } from '#tests/support/sample-document';
 import { sampleFamily } from '#tests/support/sample-family';
@@ -37,15 +43,23 @@ test('shows where a fact comes from', () => {
   const text = '02/03/2001 (caderno <1>)';
   expect(factOf(panelCopy.birth, { source: null, text })).toStrictEqual({
     label: panelCopy.birth,
+    note: 'Caderno <1>',
     originsHtml: '<div class="origin"><span>Caderno &lt;1&gt;</span></div>',
+    text: '02/03/2001',
     valueHtml: '02/03/2001',
   });
   expect(
-    factOf(panelCopy.birth, { placeHtml: '<i></i>', source: Proof.INDEXED, text }),
+    factOf(panelCopy.birth, {
+      place: { html: '<i></i>', text: 'Porto' },
+      source: Proof.INDEXED,
+      text,
+    }),
   ).toStrictEqual({
     label: panelCopy.birth,
+    note: 'Caderno <1>',
     originsHtml:
       '<div class="origin"><span class="fact-dot" style="background:var(--warning)"></span><span>Caderno &lt;1&gt;</span></div>',
+    text: '02/03/2001, Porto',
     valueHtml: '02/03/2001, <i></i>',
   });
   expect(originsOf({ source: null, text: '02/03/2001' })).toBe('');
@@ -89,4 +103,13 @@ test('opens the record of a fact from the words that tell it', () => {
   expect(html).toContain('<span>Batismo e livro</span>');
   expect(html).toContain(`${link}Baptism of Ana, 1901</button>`);
   expect(html).toContain('href="https://books.test"');
+});
+
+test('joins the origin to the note that the fact already has', () => {
+  const place = { html: '<a>Porto (provável)</a>', text: 'Porto (provável)' };
+  const fact = factOf(panelCopy.birth, { place, source: null, text: '1901' });
+  const { text, valueHtml } = factWithOrigin(fact, Proof.FAMILY);
+  expect(text).toBe('1901, Porto (provável; informado pela família)');
+  expect(valueHtml).toBe('1901, <a>Porto (provável; informado pela família)</a>');
+  expect(factWithOrigin(fact, Proof.PROBABLE)).toStrictEqual(fact);
 });

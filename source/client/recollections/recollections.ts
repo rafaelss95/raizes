@@ -1,4 +1,5 @@
 import type { Person } from '#source/client/family/family-types';
+import { placeIn, readFactDate } from '#source/client/family/fact-dates';
 import { family, isGuest, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { LifeFact } from '#source/client/family/family-types';
 import { ancestorDepths } from '#source/client/family/relatives';
@@ -15,7 +16,6 @@ import {
   isTender,
   onlyMarriage,
 } from '#source/client/recollections/tender-subjects';
-import { placeIn, readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 
 const BIRTHDAY_PATTERN = /\d{2}\/\d{2}/u;
 const BIRTHDAY_STEP_COUNT = 2;

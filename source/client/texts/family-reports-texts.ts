@@ -4,7 +4,7 @@ import { DescentState } from '#source/client/family/descendants';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { descendantWords } from '#source/client/texts/generation-words';
 import { capitalized, listedText } from '#source/client/texts/joined-text';
-import { otherMarriageText } from '#source/client/texts/marriage-list-texts';
+import { otherMarriageText } from '#source/client/texts/told-marriage-texts';
 
 const HIDDEN_CHARACTERS_PATTERN = /[\\/:*?"<>|]+/gu;
 const stateTexts = {
@@ -89,8 +89,12 @@ export function stateText(state: DescentState): string | null {
   return stateTexts[state];
 }
 
-export function otherUnionText({ isProbable, isWedding, name, year }: PersonUnion): string {
-  return capitalized(`${isWedding ? '' : 'união '}${otherMarriageText(name, year, isProbable)}`);
+function otherUnionText({ isProbable, isWedding, name, year }: PersonUnion): string {
+  return `${isWedding ? '' : 'união '}${otherMarriageText(name, year, isProbable)}`;
+}
+
+export function otherUnionsText(unions: ReadonlyArray<PersonUnion>): string {
+  return capitalized(unions.map((union) => otherUnionText(union)).join('; '));
 }
 
 export function unionText({ isProbable, isWedding, name, year }: PersonUnion): string {

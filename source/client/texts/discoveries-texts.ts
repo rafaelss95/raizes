@@ -1,8 +1,8 @@
 import type { Person } from '#source/client/family/family-types';
 import { DiscoveryTab } from '#source/client/discoveries/discovery-tabs';
 import { DiscoveryTopic, Sex } from '#source/client/family/family-types';
-import { monthNames } from '#source/client/texts/birthdays-texts';
 import { listedText } from '#source/client/texts/joined-text';
+import { monthNames } from '#source/client/texts/month-names';
 
 const topics = {
   [DiscoveryTopic.ABROAD]: 'Quem nasceu fora do Brasil',

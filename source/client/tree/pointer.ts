@@ -202,6 +202,7 @@ function pressFocused(event: KeyboardEvent): void {
   } else if (person != null) {
     event.preventDefault();
     pageAction('selectPerson')(person);
+    elementOf('close-panel', HTMLElement).focus({ preventScroll: true });
   }
 }
 

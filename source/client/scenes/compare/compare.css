@@ -147,7 +147,7 @@
 }
 
 .compare-note {
-  color: var(--warning);
+  color: var(--warning-text);
   font-size: var(--font-size-14);
   padding: 0 var(--space-16);
 }

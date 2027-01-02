@@ -3,7 +3,7 @@ import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
 import { countWithWord } from '#source/client/family/count-words';
 import { setFamily } from '#source/client/family/family-store';
-import { Proof } from '#source/client/family/family-types';
+import { LifeFact, Proof } from '#source/client/family/family-types';
 import { viewCopy } from '#source/client/texts/view-texts';
 import { portraitHtml } from '#source/client/views/family-portrait';
 import { trailTo } from '#source/client/views/family-trail';
@@ -76,4 +76,15 @@ test('marks the parents and the children whose link is probable', () => {
   const proven = { proof: Proof.ORIGINAL };
   setFamily(familyWith({ child: proven, father: proven, half: proven }));
   expect(portraitHtml('father')).not.toContain('weak-parentage');
+});
+
+test('shows where the person in focus was born, as the page of the person does', () => {
+  const places = [
+    { label: 'Morava em', place: 'Recife, PE, Brasil' },
+    { fact: LifeFact.BIRTH, label: 'Nascimento', place: 'Porto, SP, Brasil' },
+  ];
+  setFamily(familyWith({ child: { birth: '02/03/2001', places, shortBirth: 'n. 2001' } }));
+  const html = portraitHtml('child');
+  expect(html).toContain(' · Porto/SP</span>');
+  expect(html).not.toContain('Recife');
 });

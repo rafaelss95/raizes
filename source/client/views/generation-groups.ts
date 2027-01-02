@@ -12,11 +12,11 @@ import {
   coupleIds,
   descendantDepths,
   parentIds,
+  idsInBirthOrder,
 } from '#source/client/family/relatives';
 import { kinshipCopy } from '#source/client/texts/kinship-texts';
 import { numberedKinship } from '#source/client/texts/kinship-words';
 import { viewCopy } from '#source/client/texts/view-texts';
-import { sortedByAge } from '#source/client/views/siblings';
 import { partnerNote } from '#source/client/views/union-words';
 
 const WORD_SEPARATOR = ' ';
@@ -73,7 +73,7 @@ function groupOf(
   const { members } = family;
   const sorted = [
     members.filter((id) => direct.has(id)),
-    sortedByAge(members.filter((id) => !direct.has(id))),
+    idsInBirthOrder(members.filter((id) => !direct.has(id))),
   ].flat();
   const partnersOf = (id: string): ReadonlyArray<string> => partners.get(id) ?? [];
   const directPartners = sorted.flatMap((id) =>

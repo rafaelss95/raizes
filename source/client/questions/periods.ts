@@ -1,10 +1,10 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Period } from '#source/client/questions/period';
+import { readFactDate } from '#source/client/family/fact-dates';
 import { rememberedByPerson } from '#source/client/family/family-memory';
 import { personOf } from '#source/client/family/family-store';
 import { childIds, partnerIds } from '#source/client/family/relatives';
 import { lifeLimits } from '#source/client/questions/life-limits';
-import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { questionsTexts } from '#source/client/texts/questions-texts';
 
 const APPROXIMATE_YEARS = 2;

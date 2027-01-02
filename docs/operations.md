@@ -39,6 +39,9 @@ The build fails, and leaves no `dist` behind, in these cases. `scripts/build.ts`
 - `_headers`, `robots.txt`, or the page stops telling search engines to stay away.
 - `data/family.json` is missing or still encrypted. The build can then write a placeholder page from `source/client/placeholder-page.ts`, and that page must never replace the live site. So the build writes it only with `PLACEHOLDER_PAGE=allowed`, which `scripts/dev.ts` and the build job of CI set, and a deploy never does.
 - `data/family.json` writes a field that the site computes, or has someone with no link to the rest of the tree.
+- `data/family.json` writes a date, an hour, a sheet, or the end of a sentence out of the standard. `source/checks/format-rules.ts` names the place and shows how to write it.
+- The card, the panel, the family sheet, and the book do not say the same about someone. `source/checks/same-data-rules.ts` reads every person, so a new reader of a date or a place must use `source/client/family/written-moment.ts` and `source/client/panel/facts.ts`.
+- A text color has too little contrast on its background. `source/checks/contrast-rules.ts` reads the colors of both themes.
 - The script or the style of the page, or the script of the book, passes its compressed size in `builtSizeLimits`.
 
 ### What the site computes

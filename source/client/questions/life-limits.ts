@@ -1,8 +1,8 @@
-import type { FactDate } from '#source/client/scenes/timeline/timeline-facts';
+import type { FactDate } from '#source/client/family/fact-dates';
+import { readFactDate } from '#source/client/family/fact-dates';
 import { personOf } from '#source/client/family/family-store';
 import { partnerIds } from '#source/client/family/relatives';
 import { citationsOf, isDeadIn, isPresentIn } from '#source/client/questions/document-citations';
-import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { limitTexts } from '#source/client/texts/limit-texts';
 
 export function lifeLimits(id: string): LifeLimits {

@@ -10,11 +10,13 @@ const full: CardForm = {
   living: (birthDate) => `${birthDate} –`,
   withoutDate: 'Sem data',
 };
+const YEAR_PATTERN = /^~?\d+$/u;
 const short: CardForm = {
   citation: (_word, year) => `${CROSS} cit. ${year}`,
   deathOnly: (deathYear) => `${CROSS} ${deathYear}`,
   deceasedWithoutDate: `${CROSS} sem data`,
-  lifespan: (birthYear, deathYear) => `${birthYear}–${CROSS}${deathYear}`,
+  lifespan: (birthYear, deathYear) =>
+    `${birthYear}–${CROSS}${YEAR_PATTERN.test(deathYear) ? deathYear : ''}`,
   living: (birthDate) => `${birthDate}–`,
   withoutDate: 'sem data',
 };

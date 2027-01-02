@@ -1,19 +1,6 @@
 import type { ToldDate } from '#source/client/birthdays/told-dates';
+import { monthNames } from '#source/client/texts/month-names';
 
-export const monthNames = [
-  'janeiro',
-  'fevereiro',
-  'março',
-  'abril',
-  'maio',
-  'junho',
-  'julho',
-  'agosto',
-  'setembro',
-  'outubro',
-  'novembro',
-  'dezembro',
-] as const;
 const FIRST_DAY = '1º';
 const TOLD_BIRTHDAY_PATTERN =
   /^Aniversário: (?<date>\d{2}\/\d{2}(?:\/\d{4})?)(?: \(ano não informado\))?\.$/u;

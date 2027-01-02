@@ -4,7 +4,11 @@ import { storiesTexts, whenText } from '#source/client/texts/stories-texts';
 
 test.each([
   { moment: '18/11/1927', text: 'em novembro de 1927' },
-  { moment: '11/1927', text: '' },
+  { moment: '11/1927', text: 'em novembro de 1927' },
+  { moment: 'depois de 11/1927', text: 'depois de novembro de 1927' },
+  { moment: 'entre 11/12/1927 e 1929', text: 'entre dezembro de 1927 e 1929' },
+  { moment: 'entre 11/12/1927 e 12/12/1927', text: 'em dezembro de 1927' },
+  { moment: 'ontem', text: '' },
   { moment: 'Novembro/1927', text: 'em novembro de 1927' },
   { moment: 'por volta de 1900', text: 'por volta de 1900' },
   { moment: '1900', text: 'em 1900' },

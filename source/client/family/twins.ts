@@ -1,7 +1,7 @@
+import { readFactDate } from '#source/client/family/fact-dates';
 import { rememberedByPerson } from '#source/client/family/family-memory';
 import { findPerson, personOf } from '#source/client/family/family-store';
 import { byGender, childIds, isFemale } from '#source/client/family/relatives';
-import { readFactDate } from '#source/client/scenes/timeline/timeline-facts';
 import { twinTexts } from '#source/client/texts/twin-texts';
 
 export const twinIds = rememberedByPerson((id): ReadonlyArray<string> => {

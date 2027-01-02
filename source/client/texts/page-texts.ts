@@ -10,6 +10,7 @@ import { adminMenuTexts, noticeTexts } from '#source/client/texts/controls-texts
 import { filiationTexts } from '#source/client/texts/filiation-texts';
 import { levelTexts } from '#source/client/texts/level-texts';
 import { newcomerTexts } from '#source/client/texts/newcomer-texts';
+import { panelCopy } from '#source/client/texts/panel-texts';
 import { windowTitles } from '#source/client/texts/window-titles';
 
 const { full } = cardCopy;
@@ -200,7 +201,7 @@ export const pageCopy = {
   previousSheet: 'Folha anterior',
   printPaper: 'Tamanho do papel',
   progress: windowTitles.progress,
-  questionMark: '?',
+  questionMark: panelCopy.questionMark,
   questions: windowTitles.questions,
   reach: 'Alcance',
   reachComplete: 'Família completa',

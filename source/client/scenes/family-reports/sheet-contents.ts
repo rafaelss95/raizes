@@ -1,32 +1,29 @@
 import type { Couple } from '#source/client/family/couples';
-import type { FamilyDocument, Person, PersonPlace } from '#source/client/family/family-types';
+import type { FamilyDocument } from '#source/client/family/family-types';
 import type { WeakLevel } from '#source/client/family/link-level';
 import { childrenOfCouple, couplesOf, parentsOf } from '#source/client/family/couples';
 import { isLockedDocument } from '#source/client/family/document-access';
 import { originLines } from '#source/client/family/document-origin';
 import { isGuest, personOf } from '#source/client/family/family-store';
-import { LifeFact, Proof } from '#source/client/family/family-types';
+import { LifeFact } from '#source/client/family/family-types';
 import { linkDoubt } from '#source/client/family/link-doubt';
 import { weakestLevel, weakLevelBetween } from '#source/client/family/link-level';
 import { personUnions } from '#source/client/family/person-unions';
 import { areCompanions, areFormerSpouses, parentIds } from '#source/client/family/relatives';
 import { toldMarriageOf } from '#source/client/family/told-marriages';
+import { factsOf } from '#source/client/panel/fact-lines';
+import { weddingFact } from '#source/client/panel/marriage-lines';
 import { bookYears } from '#source/client/scenes/book/book-people';
 import { shownDocuments } from '#source/client/scenes/documents/shown-documents';
 import { bookTexts, parentsWithLevel } from '#source/client/texts/book-texts';
-import { cardCopy } from '#source/client/texts/card-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
 import { reservedDocumentText } from '#source/client/texts/documents-texts';
 import {
   familySheetTexts,
-  otherUnionText,
+  otherUnionsText,
   unionText,
 } from '#source/client/texts/family-reports-texts';
 import { endLine, marriageListTexts } from '#source/client/texts/marriage-list-texts';
-import { probablePlaceText, shortPlaceText } from '#source/client/texts/place-texts';
-
-const PLACE_END_PATTERN = /[,/(]/u;
-const { probable } = marriageListTexts;
 
 enum SheetRow {
   BAPTISM = 'baptism',
@@ -72,10 +69,6 @@ function childLine(id: string, coupleIds: ReadonlyArray<string>): SheetChild {
   };
 }
 
-function dated(text: string, proof: Proof | undefined): string {
-  return proof === Proof.PROBABLE && text.length > 0 ? parentsWithLevel(text, probable) : text;
-}
-
 function documentLines(ids: ReadonlyArray<string>): ReadonlyArray<SheetDocument> {
   return shownDocuments()
     .filter(
@@ -96,22 +89,8 @@ function documentLine(document: FamilyDocument): SheetDocument {
     : { id, isLocked, sourceLines: originLines(document), title };
 }
 
-function factText({ places = [] }: Person, fact: LifeFact, text: string): string {
-  const placeTexts = places.flatMap((place) => (place.fact === fact ? [placeText(place)] : []));
-  const untoldPlaces = [...new Set(placeTexts)].filter((place) => !isTold(text, place));
-  return [text, untoldPlaces]
-    .flat()
-    .filter((part) => part.length > 0)
-    .join(', ');
-}
-
 function isClosedToGuest(ids: ReadonlyArray<string>): boolean {
   return isGuest() && ids.some((id) => personOf(id).isDeceased !== true);
-}
-
-function isTold(text: string, place: string): boolean {
-  const [name = place] = place.split(PLACE_END_PATTERN);
-  return text.includes(name.trim());
 }
 
 function parentsText(id: string): string {
@@ -126,20 +105,18 @@ function parentsText(id: string): string {
 
 function personColumn(id: string, coupleIds: ReadonlyArray<string>): SheetPerson {
   const person = personOf(id);
-  const { baptism = '', baptismProof, birth, birthProof, death, deathProof } = person;
-  const { details = [], name, shortBirth, shortDeath = '' } = person;
-  const birthText = birth ?? shortBirth.replace(cardCopy.birthPrefix, '');
-  const burial = details.find(({ fact }) => fact === LifeFact.BURIAL)?.text ?? '';
+  const { name } = person;
+  const texts = new Map(factsOf(person).map(({ fact, text }) => [fact, text]));
   const others = personUnions(person).filter(
     ({ partnerId }) => partnerId == null || !coupleIds.includes(partnerId),
   );
   return {
     facts: {
-      [SheetRow.BAPTISM]: dated(factText(person, LifeFact.BAPTISM, baptism), baptismProof),
-      [SheetRow.BIRTH]: dated(factText(person, LifeFact.BIRTH, birthText), birthProof),
-      [SheetRow.BURIAL]: factText(person, LifeFact.BURIAL, burial),
-      [SheetRow.DEATH]: dated(factText(person, LifeFact.DEATH, death ?? shortDeath), deathProof),
-      [SheetRow.OTHER_UNIONS]: others.map((union) => otherUnionText(union)).join('; '),
+      [SheetRow.BAPTISM]: texts.get(LifeFact.BAPTISM) ?? '',
+      [SheetRow.BIRTH]: texts.get(LifeFact.BIRTH) ?? '',
+      [SheetRow.BURIAL]: texts.get(LifeFact.BURIAL) ?? '',
+      [SheetRow.DEATH]: texts.get(LifeFact.DEATH) ?? '',
+      [SheetRow.OTHER_UNIONS]: otherUnionsText(others),
       [SheetRow.PARENTS]: parentsText(id),
     },
     id,
@@ -148,25 +125,24 @@ function personColumn(id: string, coupleIds: ReadonlyArray<string>): SheetPerson
   };
 }
 
-function placeText({ isProbable, place }: PersonPlace): string {
-  const text = shortPlaceText(place);
-  return isProbable === true ? probablePlaceText(text) : text;
-}
-
 function unionLine([first = '', second]: ReadonlyArray<string>): SheetUnion | null {
   if (second == null || isClosedToGuest([first, second])) {
     return null;
   }
   const isCompanion = areCompanions(first, second);
   const told = toldMarriageOf(first, second);
-  const place = told == null ? '' : factText(told.person, told.fact, told.text);
-  const text = dated(place, told?.proof ?? undefined);
+  const label = isCompanion ? marriageListTexts.union : familySheetTexts.unionWith;
+  const written =
+    told == null
+      ? marriageListTexts.unknownDate
+      : weddingFact({
+          label,
+          places: (told.person.places ?? []).filter(({ fact }) => fact === told.fact),
+          proof: told.proof,
+          text: told.text,
+        }).text;
   const end = areFormerSpouses(first, second) ? endLine(marriageListTexts.endedBySeparation) : '';
-  const written = text.length === 0 ? marriageListTexts.unknownDate : text;
-  return {
-    label: isCompanion ? marriageListTexts.union : familySheetTexts.unionWith,
-    text: [`${written}.`, end].filter((part) => part.length > 0).join(' '),
-  };
+  return { label, text: [`${written}.`, end].filter((part) => part.length > 0).join(' ') };
 }
 
 export type SheetChild = {

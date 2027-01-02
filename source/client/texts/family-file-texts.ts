@@ -1,6 +1,5 @@
 import { listedText } from '#source/client/texts/joined-text';
 
-export const cardWords = { month: (month: string, year: string): string => `${month}/${year}` };
 export const familyFileTexts = {
   branch: (branchNames: ReadonlyArray<string>): string => `Ramo ${branchNames.join(' / ')}`,
   branchExplanation: (firstNames: ReadonlyArray<string>): string =>
