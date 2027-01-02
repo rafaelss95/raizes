@@ -41,9 +41,11 @@ export function SearchScreen({ onClose }: ScreenProps): ReactNode {
   const list = useFoundList(searchText);
   const documents = list ?? [];
   const hasBoth = people.length > 0 && documents.length > 0;
+  const isEmpty = people.length === 0 && list?.length === 0;
   return (
     <SearchWindow.Root
       hints={<Hints />}
+      isEmpty={isEmpty}
       jumps={
         hasBoth ? (
           <Jumps
@@ -69,7 +71,7 @@ export function SearchScreen({ onClose }: ScreenProps): ReactNode {
           ))}
         </SearchWindow.Group>
       )}
-      {people.length === 0 && list?.length === 0 ? <NothingFound /> : null}
+      {isEmpty ? <NothingFound /> : null}
     </SearchWindow.Root>
   );
 }

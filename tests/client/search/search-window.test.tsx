@@ -144,6 +144,20 @@ test('chooses with the arrows, around the ends, and opens with Enter', async () 
   expect(openPerson).toHaveBeenCalledExactlyOnceWith(firstPerson?.id);
 });
 
+test('tells the screen reader which result is chosen, and none when nothing is found', async () => {
+  await waitFor(() => expect(chosenIndex()).toBe(0));
+  await pressKey('ArrowDown');
+  await waitFor(() => expect(chosenIndex()).toBe(1));
+  const results = screen.getAllByTestId('search-result');
+  const selected = results.filter((result) => result.ariaSelected === 'true');
+  expect(selected).toStrictEqual([results.at(1)]);
+  expect(results.at(1)).toHaveAttribute('id', field().getAttribute('aria-activedescendant'));
+  await search('zzzz');
+  await waitFor(() => expect(field()).not.toHaveAttribute('aria-activedescendant'));
+  await search('');
+  await waitFor(() => expect(chosenIndex()).toBe(0));
+});
+
 test('opens the document over the search, which keeps its place', async () => {
   await search(' moinho');
   const [row] = screen.getAllByTestId('found-document');

@@ -359,11 +359,11 @@ const windowParts = [
   },
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
+  messages,
   filters,
   legend,
   viewDrawings,
   menu,
-  messages,
   notifications,
   doubts,
   levelMoves,

@@ -26,7 +26,10 @@ test('shows the legend with its button and hides it with a press outside', async
 
 test('shows an example card with its flag and each side of the family', async () => {
   await openLegend(sceneFamily);
-  expect(screen.getByTestId('legend-flag')).toHaveAttribute('src', '/tree/flags/minas-gerais.svg');
+  expect(screen.getByTestId('legend-flag')).toHaveAttribute(
+    'src',
+    expect.stringContaining('data:image/svg+xml'),
+  );
   expect(screen.getByText('Lago')).toBeInTheDocument();
   expect(screen.getByText('Bosque')).toBeInTheDocument();
 });
@@ -51,6 +54,13 @@ test.each([
 ])('explains who is new only to the family: guest $isGuest', async ({ isGuest, isShown }) => {
   await openLegend({ ...sceneFamily, isGuest });
   expect(screen.queryAllByText(pageCopy.legendNewcomer)).toHaveLength(Number(isShown));
+});
+
+test('reads the sample of each badge before what it means', async () => {
+  await openLegend(sceneFamily);
+  const popup = screen.getByTestId('legend-popup');
+  expect(popup).toHaveTextContent(`${pageCopy.legendRepeatedSample} ${pageCopy.legendRepeated}`);
+  expect(popup).toHaveTextContent(`${pageCopy.legendNewcomerSample} ${pageCopy.legendNewcomer}`);
 });
 
 async function openLegend(family: Family): Promise<void> {

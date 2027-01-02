@@ -27,11 +27,17 @@ export function LegendKinship({ isGuest }: LegendKinshipProps): ReactNode {
       <Legend.Row sign={<LegendGlyph name={LegendGlyphName.FILIATIONS} />}>
         {pageCopy.legendNaturalChild}
       </Legend.Row>
-      <Legend.Row sign={<RepeatedBadge>{pageCopy.legendRepeatedSample}</RepeatedBadge>}>
+      <Legend.Row
+        sign={<RepeatedBadge>{pageCopy.legendRepeatedSample}</RepeatedBadge>}
+        spokenSign={pageCopy.legendRepeatedSample}
+      >
         {pageCopy.legendRepeated}
       </Legend.Row>
       {isGuest ? null : (
-        <Legend.Row sign={<NewcomerBadge>{pageCopy.legendNewcomerSample}</NewcomerBadge>}>
+        <Legend.Row
+          sign={<NewcomerBadge>{pageCopy.legendNewcomerSample}</NewcomerBadge>}
+          spokenSign={pageCopy.legendNewcomerSample}
+        >
           {pageCopy.legendNewcomer}
         </Legend.Row>
       )}

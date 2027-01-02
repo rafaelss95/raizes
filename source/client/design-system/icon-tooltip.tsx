@@ -32,7 +32,7 @@ export function IconTooltip(props: IconTooltipProps): ReactNode {
           anchor={button}
           className="icon-tooltip-place"
           collisionAvoidance={avoidances[side]}
-          collisionPadding={SCREEN_EDGE_IN_PIXELS}
+          collisionPadding={screenEdges()}
           positionMethod="fixed"
           side={side}
           sideOffset={BUTTON_GAP_IN_PIXELS}
@@ -49,6 +49,16 @@ export function IconTooltip(props: IconTooltipProps): ReactNode {
       </Tooltip.Portal>
     </Tooltip.Root>
   );
+}
+
+function screenEdges(): ScreenEdges {
+  const scrollbarWidth = document.documentElement.clientWidth - document.body.clientWidth;
+  return {
+    bottom: SCREEN_EDGE_IN_PIXELS,
+    left: SCREEN_EDGE_IN_PIXELS,
+    right: SCREEN_EDGE_IN_PIXELS - scrollbarWidth,
+    top: SCREEN_EDGE_IN_PIXELS,
+  };
 }
 
 function useFreeSide(button: HTMLElement, text: string, wantedSide: TooltipSide): FreeSide {
@@ -73,3 +83,5 @@ type IconTooltipProps = {
   isShown: boolean;
   side: TooltipSide;
 };
+
+type ScreenEdges = { bottom: number; left: number; right: number; top: number };

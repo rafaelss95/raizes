@@ -5,6 +5,7 @@ import { LegendGlyph, LegendGlyphName } from '#source/client/design-system/legen
 import { MotionScope } from '#source/client/design-system/motion-scope';
 import { useMotionReduced } from '#source/client/design-system/use-screen';
 import '#source/client/design-system/legend.css';
+import '#source/client/design-system/spoken-text.css';
 
 const away = { opacity: 0, transform: 'translateY(0.375rem) scale(0.98)' } as const;
 const here = { opacity: 1, transform: 'translateY(0rem) scale(1)' } as const;
@@ -87,16 +88,19 @@ function Popup({ children, id, isOpen, label }: PopupProps): ReactNode {
   ) : null;
 }
 
-function Row({ children, sign }: RowProps): ReactNode {
+function Row({ children, sign, spokenSign }: RowProps): ReactNode {
   return (
     <span className="legend-row">
       <span className="legend-sign">{sign}</span>
-      <span>{children}</span>
+      <span>
+        {spokenSign == null ? null : <span className="spoken-text">{spokenSign} </span>}
+        {children}
+      </span>
     </span>
   );
 }
 
-function Side({ children, sign }: RowProps): ReactNode {
+function Side({ children, sign }: SideProps): ReactNode {
   return (
     <span className="legend-side">
       {sign}
@@ -129,6 +133,10 @@ type GroupProps = { children: ReactNode; column: LegendColumn; title: string };
 
 type PopupProps = { children: ReactNode; id: string; isOpen: boolean; label: string };
 
-type RowProps = { children: string; sign: ReactNode };
+type RowProps = SideProps & SpokenSign;
+
+type SideProps = { children: string; sign: ReactNode };
 
 type SidesProps = { children: ReactNode };
+
+type SpokenSign = { spokenSign?: string };
