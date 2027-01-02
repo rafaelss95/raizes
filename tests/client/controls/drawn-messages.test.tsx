@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { expect, onTestFinished, test, vi } from 'vitest';
 import { leaveRoot } from '#source/client/app/react-root';
 import { ViewId, viewState } from '#source/client/app/view-state';
 import { startDrawnMessages } from '#source/client/controls/drawn-messages';
+import { startIconTooltips } from '#source/client/controls/icon-tooltips';
 import { showHint, showNotice, showToast, startMessages } from '#source/client/controls/messages';
 import { elementOf } from '#source/client/page/dom';
 import { noticeTexts } from '#source/client/texts/controls-texts';
@@ -48,6 +49,38 @@ test('explains the fan with its own hint', async () => {
     viewState.view = ViewId.FAN;
   });
   expect(screen.getByText(viewCopy.fanHint)).toHaveAttribute('data-shown');
+});
+
+test('names an icon while the pointer is over it, and lets Escape reach the page', async () => {
+  await showMessages();
+  await settled(startIconTooltips);
+  const onKey = vi.fn<(isPrevented: boolean) => void>();
+  const listener = (event: KeyboardEvent): void => onKey(event.defaultPrevented);
+  document.addEventListener('keydown', listener);
+  onTestFinished(() => document.removeEventListener('keydown', listener));
+  const button = elementOf('full-screen-button', HTMLElement);
+  fireEvent.pointerOver(button, { pointerType: 'mouse' });
+  const tooltip = await screen.findByRole('tooltip');
+  expect(tooltip).toHaveTextContent('Expand');
+  fireEvent.keyDown(button, { key: 'Escape' });
+  expect(onKey).toHaveBeenCalledExactlyOnceWith(false);
+  expect(tooltip).toBeInTheDocument();
+  fireEvent.pointerOut(button, { relatedTarget: document.body });
+  await vi.waitFor(() => expect(tooltip).not.toBeInTheDocument());
+});
+
+test.each([
+  { buttonRight: 100, side: 'right', where: 'beside a place' },
+  { buttonRight: 1020, side: 'bottom', where: 'below a place at the edge of the screen' },
+])('names an icon $where', async ({ buttonRight, side }) => {
+  await showMessages();
+  await settled(startIconTooltips);
+  const button = elementOf('full-screen-button', HTMLElement);
+  button.classList.add('place');
+  vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, buttonRight, 0));
+  fireEvent.pointerOver(button, { pointerType: 'mouse' });
+  const tooltip = await screen.findByRole('tooltip');
+  await vi.waitFor(() => expect(tooltip).toHaveAttribute('data-side', side));
 });
 
 async function showMessages(): Promise<void> {

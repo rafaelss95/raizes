@@ -1,27 +1,21 @@
 import { closestElement } from '#source/client/controls/elements';
 import { showToast } from '#source/client/controls/messages';
-import {
-  besideTooltipPlacement,
-  iconTooltipPlacement,
-} from '#source/client/controls/tooltip-placement';
+import { changeTooltip, newTooltip } from '#source/client/controls/tooltip-state';
 
+const hoveredButton: HoveredButton = { current: null };
 const LOCKED_FIELD_SELECTOR = '.stored';
 const TOUCH = 'touch';
 const TOOLTIP_SELECTOR = '[data-label]';
-const iconTooltip: IconTooltip = { button: null, element: null, isTouched: false };
+const lastPointer = { isTouch: false };
 
 export function startIconTooltips(): void {
-  const element = document.createElement('div');
-  element.className = 'icon-tooltip';
-  element.dataset.part = 'icon-tooltip';
-  element.hidden = true;
-  element.setAttribute('role', 'tooltip');
-  document.body.append(element);
-  Object.assign(iconTooltip, { button: null, element, isTouched: false });
+  changeTooltip(newTooltip());
+  hoveredButton.current = null;
+  lastPointer.isTouch = false;
   listenToPointer();
   document.addEventListener('focusin', (event) => {
     const button = closestElement(event, TOOLTIP_SELECTOR);
-    if (!iconTooltip.isTouched && button?.matches(':focus-visible') === true) {
+    if (!lastPointer.isTouch && button?.matches(':focus-visible') === true) {
       showIconTooltip(button);
     }
   });
@@ -32,7 +26,7 @@ export function startIconTooltips(): void {
     if (field == null) {
       return;
     }
-    if (iconTooltip.isTouched) {
+    if (lastPointer.isTouch) {
       showToast(field.dataset.label ?? '');
     } else {
       showIconTooltip(field);
@@ -42,11 +36,11 @@ export function startIconTooltips(): void {
 }
 
 function hideIconTooltip(): void {
-  iconTooltip.element?.toggleAttribute('hidden', true);
+  changeTooltip({ isShown: false });
 }
 
 function leaveButton(): void {
-  iconTooltip.button = null;
+  hoveredButton.current = null;
   hideIconTooltip();
 }
 
@@ -54,7 +48,7 @@ function listenToPointer(): void {
   document.addEventListener('pointerover', (event) => {
     const button = closestElement(event, TOOLTIP_SELECTOR);
     const isHovering = event.pointerType !== TOUCH;
-    if (isHovering && button != null && button !== iconTooltip.button) {
+    if (isHovering && button != null && button !== hoveredButton.current) {
       showIconTooltip(button);
     }
   });
@@ -69,8 +63,8 @@ function listenToPointer(): void {
   document.addEventListener(
     'pointerdown',
     (event) => {
-      iconTooltip.isTouched = event.pointerType === TOUCH;
-      if (iconTooltip.isTouched) {
+      lastPointer.isTouch = event.pointerType === TOUCH;
+      if (lastPointer.isTouch) {
         leaveButton();
       }
     },
@@ -79,29 +73,15 @@ function listenToPointer(): void {
   document.addEventListener(
     'keydown',
     () => {
-      iconTooltip.isTouched = false;
+      lastPointer.isTouch = false;
     },
     true,
   );
 }
 
 function showIconTooltip(button: HTMLElement): void {
-  const { element } = iconTooltip;
-  if (element == null) {
-    return;
-  }
-  iconTooltip.button = button;
-  (button.closest('dialog:not([aria-modal="false"])') ?? document.body).append(element);
-  element.textContent = button.dataset.label ?? button.ariaLabel ?? '';
-  element.hidden = false;
-  const placement = button.matches('.place') ? besideTooltipPlacement : iconTooltipPlacement;
-  const { left, top } = placement({
-    button: button.getBoundingClientRect(),
-    screen: { height: innerHeight, width: innerWidth },
-    tooltip: { height: element.offsetHeight, width: element.offsetWidth },
-  });
-  element.style.left = `${String(left)}px`;
-  element.style.top = `${String(top)}px`;
+  hoveredButton.current = button;
+  changeTooltip({ button, isShown: true, text: button.dataset.label ?? button.ariaLabel ?? '' });
 }
 
-type IconTooltip = { button: HTMLElement | null; element: HTMLElement | null; isTouched: boolean };
+type HoveredButton = { current: HTMLElement | null };

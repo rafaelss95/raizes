@@ -1,19 +1,18 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { ControlElement } from '#tests/client/controls/fakes/control-element';
 import { messageState } from '#source/client/controls/message-state';
+import { tooltipState } from '#source/client/controls/tooltip-state';
 import { menuCopy } from '#source/client/texts/controls-texts';
-import { controlOf, controlsLike, fireOnWindow } from '#tests/client/controls/fakes/controls-page';
+import { controlOf, fireOnWindow } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
 
 beforeEach(() => {
   startSampleControls();
 });
 
-function iconTooltipFacts(): ReadonlyArray<IconFacts> {
-  return controlsLike({ part: 'icon-tooltip' }).map(({ hidden, textContent }) => ({
-    isHidden: hidden,
-    text: textContent,
-  }));
+function shownText(): string | null {
+  const { isShown, text } = tooltipState.current();
+  return isShown ? text : null;
 }
 
 function overIcon(): ControlElement {
@@ -25,39 +24,39 @@ function overIcon(): ControlElement {
 test('names an icon while the pointer is over it', () => {
   const button = overIcon();
   button.fire('pointerover', { pointerType: 'mouse' });
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: false, text: 'Expand' }]);
+  expect(shownText()).toBe('Expand');
   button.fire('pointerout', { relatedTarget: button });
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: false, text: 'Expand' }]);
+  expect(shownText()).toBe('Expand');
   button.fire('pointerout', { relatedTarget: null });
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: true, text: 'Expand' }]);
+  expect(shownText()).toBeNull();
 });
 
 test('shows nothing over an element without a name', () => {
   controlOf('world').fire('pointerover', { pointerType: 'mouse' });
   controlOf('world').fire('pointerout', { relatedTarget: null });
   controlOf('world').fire('focusin');
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: true, text: '' }]);
+  expect(shownText()).toBeNull();
 });
 
 test('names an icon reached with the keyboard', () => {
   const button = controlOf('full-screen-button');
   button.fire('focusin');
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: true, text: '' }]);
+  expect(shownText()).toBeNull();
   button.states.add('focus-visible');
   button.fire('focusin');
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: false, text: 'Expand' }]);
+  expect(shownText()).toBe('Expand');
   button.fire('focusout');
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: true, text: 'Expand' }]);
+  expect(shownText()).toBeNull();
 });
 
 test('hides the name with a touch or a scroll', () => {
   overIcon().fire('pointerdown', { pointerType: 'mouse' });
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: false, text: 'Expand' }]);
+  expect(shownText()).toBe('Expand');
   controlOf('world').fire('pointerdown', { pointerType: 'touch' });
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: true, text: 'Expand' }]);
+  expect(shownText()).toBeNull();
   overIcon();
   fireOnWindow('scroll');
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: true, text: 'Expand' }]);
+  expect(shownText()).toBeNull();
 });
 
 test('names nothing for a finger, not even with the focus that it leaves', () => {
@@ -66,10 +65,10 @@ test('names nothing for a finger, not even with the focus that it leaves', () =>
   button.fire('pointerover', { pointerType: 'touch' });
   button.fire('pointerdown', { pointerType: 'touch' });
   button.fire('focusin');
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: true, text: '' }]);
+  expect(shownText()).toBeNull();
   button.fire('keydown', { key: 'Tab' });
   button.fire('focusin');
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: false, text: 'Expand' }]);
+  expect(shownText()).toBe('Expand');
 });
 
 test('explains a locked field in a message to who touches it', () => {
@@ -78,7 +77,7 @@ test('explains a locked field in a message to who touches it', () => {
   Object.assign(field.dataset, { label: 'Kept' });
   field.fire('pointerdown', { pointerType: 'touch' });
   field.click();
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: true, text: '' }]);
+  expect(shownText()).toBeNull();
   expect(messageState.current().toast.text).toBe('Kept');
 });
 
@@ -87,7 +86,5 @@ test('explains a locked field with a click', () => {
   field.classList.add('stored');
   field.setAttribute('aria-label', menuCopy.open);
   field.click();
-  expect(iconTooltipFacts()).toStrictEqual([{ isHidden: false, text: menuCopy.open }]);
+  expect(shownText()).toBe(menuCopy.open);
 });
-
-type IconFacts = { isHidden: boolean; text: string };
