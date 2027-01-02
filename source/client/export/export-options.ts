@@ -1,6 +1,7 @@
 import type { ExportOptionText } from '#source/client/texts/export-window-texts';
 import { ExportScreen, isFamilyScreen } from '#source/client/export/export-screens';
 import { isGuest } from '#source/client/family/family-store';
+import { iconShape } from '#source/client/icons/icon';
 import { lockIconHtml } from '#source/client/scenes/documents/lock-look';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
 import {
@@ -9,8 +10,7 @@ import {
   exportWindowTexts,
 } from '#source/client/texts/export-window-texts';
 
-const ARROW =
-  '<svg aria-hidden="true" class="export-arrow" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const ARROW = `<svg aria-hidden="true" class="export-arrow" viewBox="0 0 24 24">${iconShape('forward')}</svg>`;
 const options = [
   {
     drawing:

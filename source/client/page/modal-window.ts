@@ -1,30 +1,45 @@
-export function shownModal({ classNames, html, onClose, titleId }: ModalWindow): HTMLDialogElement {
-  const modal = document.createElement('dialog');
-  modal.className = 'modal-window';
-  modal.classList.add(...classNames);
-  modal.setAttribute('aria-labelledby', titleId);
-  modal.setAttribute('tabindex', '-1');
-  modal.innerHTML = html;
+export function shownDialog({
+  classNames,
+  html,
+  onClose,
+  textId,
+  titleId,
+}: ShownDialog): HTMLDialogElement {
+  const dialog = document.createElement('dialog');
+  dialog.classList.add(...classNames);
+  dialog.setAttribute('aria-labelledby', titleId);
+  if (textId != null) {
+    dialog.setAttribute('aria-describedby', textId);
+  }
+  dialog.innerHTML = html;
   let isBackdropPressed = false;
-  modal.addEventListener('pointerdown', ({ target }) => {
-    isBackdropPressed = target === modal;
+  dialog.addEventListener('pointerdown', ({ target }) => {
+    isBackdropPressed = target === dialog;
   });
-  modal.addEventListener('click', ({ target }) => {
+  dialog.addEventListener('click', ({ target }) => {
     const isCloseButton = target instanceof Element && target.closest('[data-dismiss]') != null;
-    if (isCloseButton || (isBackdropPressed && target === modal)) {
-      modal.close();
+    if (isCloseButton || (isBackdropPressed && target === dialog)) {
+      dialog.close();
     }
   });
-  modal.addEventListener('close', () => {
-    modal.remove();
-    onClose();
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    onClose?.();
   });
-  modal.addEventListener('keydown', (event) => event.stopPropagation());
-  document.body.append(modal);
-  modal.showModal();
+  dialog.addEventListener('keydown', (event) => event.stopPropagation());
+  document.body.append(dialog);
+  dialog.showModal();
+  return dialog;
+}
+
+export function shownModal({ classNames, ...modalWindow }: ModalWindow): HTMLDialogElement {
+  const modal = shownDialog({ ...modalWindow, classNames: ['modal-window', ...classNames] });
+  modal.setAttribute('tabindex', '-1');
   modal.focus({ preventScroll: true });
   return modal;
 }
+
+type DialogText = { textId?: string };
 
 type ModalWindow = {
   classNames: ReadonlyArray<string>;
@@ -32,3 +47,7 @@ type ModalWindow = {
   onClose: () => void;
   titleId: string;
 };
+
+type ShownDialog = DialogText &
+  Omit<ModalWindow, 'onClose'> &
+  Partial<Pick<ModalWindow, 'onClose'>>;

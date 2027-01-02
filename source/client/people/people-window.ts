@@ -1,6 +1,7 @@
 import type { PeopleFilter } from '#source/client/people/people-filter';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { currentViewerId } from '#source/client/app/viewer';
+import { pressedButton } from '#source/client/controls/elements';
 import { FilterPanel } from '#source/client/controls/filter-panel';
 import { elementOf } from '#source/client/page/dom';
 import { peopleFields } from '#source/client/people/people-fields';
@@ -41,8 +42,8 @@ export function startPeople(): void {
       pageAction('changePhoto')(id, file);
     }
   });
-  windowElement.addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+  windowElement.addEventListener('click', (event) => {
+    const button = pressedButton(event);
     if (button != null) {
       pressButton(button);
     }

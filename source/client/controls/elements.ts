@@ -18,3 +18,7 @@ export function isHidden(element: Element): boolean {
 export function isInside(container: Node, event: Event): boolean {
   return event.target instanceof Node && container.contains(event.target);
 }
+
+export function pressedButton({ target }: Event): HTMLButtonElement | null {
+  return target instanceof Element ? target.closest('button') : null;
+}

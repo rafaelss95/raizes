@@ -1,6 +1,7 @@
 import '#source/client/godparents/godparent-window.css';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { pressedButton } from '#source/client/controls/elements';
 import { baptismsWithGodparent } from '#source/client/godparents/godparent-baptisms';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { godparentHtml } from '#source/client/godparents/godparent-markup';
@@ -14,8 +15,8 @@ export function startGodparent(): void {
     openGodparent: (name, childId) => openKey(godparentKey({ baptismId: childId, name })),
   });
   startSheet(sheet, openKey);
-  elementOf(sheet.element, HTMLElement).addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('button') : null;
+  elementOf(sheet.element, HTMLElement).addEventListener('click', (event) => {
+    const button = pressedButton(event);
     followLink(button?.dataset ?? {});
   });
 }

@@ -13,7 +13,7 @@ import {
   openDateForm,
   sendDate,
 } from '#source/client/birthdays/date-form';
-import { isHidden } from '#source/client/controls/elements';
+import { isHidden, pressedButton } from '#source/client/controls/elements';
 import { brazilianDay } from '#source/client/family-dates/brazilian-day';
 import { dateDetailsHtml } from '#source/client/family-dates/date-details';
 import { dateKindFilter } from '#source/client/family-dates/date-kind-filter';
@@ -105,8 +105,8 @@ function datesList(): HTMLElement {
   return elementOf('dates-body', HTMLElement);
 }
 
-function onGroupClick({ target }: Event): void {
-  const button = target instanceof Element ? target.closest('button') : null;
+function onGroupClick(event: Event): void {
+  const button = pressedButton(event);
   const group = Object.values(DateGroup).find((each) => each === button?.dataset.dateGroup);
   if (group != null) {
     showDates(chosenGroup(group));
@@ -114,8 +114,8 @@ function onGroupClick({ target }: Event): void {
   }
 }
 
-function onListClick({ target }: Event): void {
-  const button = target instanceof Element ? target.closest('button') : null;
+function onListClick(event: Event): void {
+  const button = pressedButton(event);
   if (button == null) {
     return;
   }
