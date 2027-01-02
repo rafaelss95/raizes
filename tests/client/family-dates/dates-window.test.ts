@@ -6,6 +6,7 @@ import { viewState } from '#source/client/app/view-state';
 import { dayKey } from '#source/client/family-dates/dates-window';
 import { DateGroup } from '#source/client/family-dates/family-dates';
 import { LifeFact } from '#source/client/family/family-types';
+import { forgetShower, leafShower } from '#source/client/motion/falling-leaves';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import {
   birthdaysCopy,
@@ -35,6 +36,7 @@ const DEATH_MONTH = 4;
 const wait = { days: 2, months: 1 };
 
 function openDates(look: WholePageLook = {}): void {
+  forgetShower();
   openWholePage(look);
   controlLike({ data: { opens: 'dates' }, inside: 'menu' }).fire('click');
 }
@@ -58,7 +60,7 @@ test('lists the birthdays from today on', () => {
     birthdaysCopy.withoutDate,
   ]);
   expect(controlOf('dates-body').textContent).toContain('faz 56 anos hoje');
-  expect(controlsLike({ inside: 'dates-modal', part: 'leaf-shower' })).toHaveLength(1);
+  expect(leafShower.current()?.leaves).not.toHaveLength(0);
 });
 
 test('counts how long until a birthday this year', () => {
@@ -75,7 +77,7 @@ test('counts how long until a birthday this year', () => {
     ({ textContent }) => textContent,
   );
   expect(times).toStrictEqual(timeUntilTexts(wait.months, wait.days));
-  expect(controlsLike({ inside: 'dates-modal', part: 'leaf-shower' })).toHaveLength(0);
+  expect(leafShower.current()).toBeNull();
 });
 
 test('announces a birthday of today once a day', () => {
