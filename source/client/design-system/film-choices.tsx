@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { button as MovingButton, p as MovingParagraph } from 'motion/react-m';
 import { useId } from 'react';
-import { smoothEasing } from '#source/client/design-system/easing';
+import { gentleEasing, smoothEasing } from '#source/client/design-system/easing';
 
 export enum ChoiceIcon {
   BOOK = 'book',
@@ -15,11 +15,11 @@ export enum ChoiceLook {
 }
 
 const atOnce = { duration: 0 } as const;
-const asking = { opacity: { duration: 0.5, ease: 'easeInOut' } } as const;
+const asking = { opacity: { duration: 0.5, ease: gentleEasing } } as const;
 const offered = { opacity: 1, visibility: 'visible', y: 0 } as const;
 const waiting = { opacity: 0, visibility: 'hidden', y: 12 } as const;
 const offering = {
-  opacity: { duration: 0.5, ease: 'easeInOut' },
+  opacity: { duration: 0.5, ease: gentleEasing },
   visibility: atOnce,
   y: { duration: 0.5, ease: smoothEasing },
 } as const;

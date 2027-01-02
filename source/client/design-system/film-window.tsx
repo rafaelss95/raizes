@@ -31,7 +31,7 @@ const looks = {
     leaving: faded,
   },
   [FilmLook.OPENING]: {
-    appearing: { duration: 0.42, ease: 'easeInOut' },
+    appearing: { duration: 0.42, ease: 'linear' },
     className: 'film',
     leaving: shrunk,
   },

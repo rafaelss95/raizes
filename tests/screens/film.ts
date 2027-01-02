@@ -8,12 +8,16 @@ import { prepareVisit, settledScreen, watchTimers } from '#tests/screens/screen-
 
 const FILM_MOMENT = '2026-05-20T15:02:00.000Z';
 const START_MOMENT = '2026-05-20T15:00:01.000Z';
+const DRAWN_FRAME_IN_MILLISECONDS = 16;
 const FRAME_GAP_IN_PIXELS = 4;
 const FRAME_HEIGHT_IN_PIXELS = 422;
 const LATE_PARTS_IN_MILLISECONDS = 1000;
 
 export async function filmed(page: Page, film: Film): Promise<Buffer> {
   await prepareVisit(page, film);
+  if (film.hasTrueAges === true) {
+    await keepAges(page);
+  }
   await page.clock.install({ time: instantFrom(SCREEN_MOMENT) });
   await (film.steps.length === 0
     ? page.clock.pauseAt(instantFrom(START_MOMENT))
@@ -31,15 +35,82 @@ export async function filmed(page: Page, film: Film): Promise<Buffer> {
   for (const step of film.steps) {
     await step(page);
   }
-  await holdAnimations(page, 0);
+  await (film.hasTrueAges === true ? holdAges(page) : holdAnimations(page, 0));
   const frames: Buffer[] = [];
   for (let frame = 0; frame < film.frameCount; frame += 1) {
     frames.push(await page.screenshot({ animations: 'allow', caret: 'hide' }));
-    await page.clock.runFor(film.pace);
-    await settledScreen(page, 0);
-    await holdAnimations(page, film.pace);
+    await passFrame(page, film);
   }
   return strip(frames);
+}
+
+async function passFrame(page: Page, { hasTrueAges, pace }: Film): Promise<void> {
+  if (hasTrueAges !== true) {
+    await page.clock.runFor(pace);
+    await settledScreen(page, 0);
+    await holdAnimations(page, pace);
+    return;
+  }
+  for (let passed = 0; passed < pace; passed += DRAWN_FRAME_IN_MILLISECONDS) {
+    await page.clock.runFor(DRAWN_FRAME_IN_MILLISECONDS);
+    await holdAges(page);
+  }
+  await settledScreen(page, 0);
+}
+
+async function holdAges(page: Page): Promise<void> {
+  await page.evaluate('globalThis.holdAges()');
+}
+
+async function keepAges(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const births = new WeakMap<Animation, number>();
+    const nativeFrame = requestAnimationFrame.bind(globalThis);
+    const loading = { isOver: false };
+    const keepBirth = (animation: Animation): void => {
+      births.set(animation, performance.now());
+      Object.defineProperty(animation, 'startTime', { value: null, writable: true });
+    };
+    const hold = (): void => {
+      for (const animation of document.getAnimations()) {
+        if (!births.has(animation)) {
+          keepBirth(animation);
+        } else if (animation.playState === 'finished') {
+          continue;
+        }
+        const age = performance.now() - (births.get(animation) ?? 0);
+        animation.pause();
+        if (age < Number(animation.effect?.getComputedTiming().endTime)) {
+          animation.currentTime = age;
+        } else {
+          animation.finish();
+        }
+      }
+    };
+    const holdWhileLoading = (): void => {
+      if (!loading.isOver) {
+        hold();
+        nativeFrame(holdWhileLoading);
+      }
+    };
+    Object.assign(Element.prototype, {
+      animate: new Proxy<Animate>(Reflect.get(Element.prototype, 'animate'), {
+        apply: (animate: Animate, element: Element, looks: Parameters<Animate>): Animation => {
+          const animation = Reflect.apply(animate, element, looks);
+          keepBirth(animation);
+          animation.pause();
+          return animation;
+        },
+      }),
+    });
+    Object.assign(globalThis, {
+      holdAges: (): void => {
+        loading.isOver = true;
+        hold();
+      },
+    });
+    nativeFrame(holdWhileLoading);
+  });
 }
 
 async function finishAnimations(page: Page): Promise<void> {
@@ -91,3 +162,5 @@ async function strip(frames: ReadonlyArray<Buffer>): Promise<Buffer> {
     .png()
     .toBuffer();
 }
+
+type Animate = Element['animate'];
