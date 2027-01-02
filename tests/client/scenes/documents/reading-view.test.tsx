@@ -1,9 +1,12 @@
 import { fireEvent, screen, within } from '@testing-library/react';
+import { globSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { FamilyDocument } from '#source/client/family/family-types';
 import { registerPageActions } from '#source/client/app/page-actions';
 import { setViewer } from '#source/client/app/viewer';
 import { TextPart } from '#source/client/family/document-text';
+import { ReadingMark } from '#source/client/scenes/documents/reading-view';
 import { documentTexts, sheetPlaceText, textTabName } from '#source/client/texts/documents-texts';
 import { glossaryTexts } from '#source/client/texts/glossary-texts';
 import {
@@ -151,7 +154,7 @@ test('starts at the passage of the person whose sheet opened the document', asyn
   const read = new Set<number>();
   for (let step = 0; step < 30; step += 1) {
     await passTime(200);
-    for (const line of linesWith('reading')) {
+    for (const line of linesWith('line-reading')) {
       read.add(line);
     }
   }
@@ -185,3 +188,16 @@ test('explains an old word without choosing its sentence and closes only the not
   fireEvent.click(screen.getByText(glossaryTexts.openGlossary));
   expect(openGlossary).toHaveBeenCalledOnce();
 });
+
+test.each(Object.values(ReadingMark))(
+  'leaves the mark "%s" of a line to the styles of the reader',
+  (mark) => {
+    const styleFiles = globSync('source/client/**/*.css').filter(
+      (file) => basename(file) !== 'document-reader.css',
+    );
+    const ownRule = new RegExp(String.raw`(?:^|[\s,>+~])\.${mark}(?![\w-])`, 'mu');
+    const others = styleFiles.filter((file) => ownRule.test(readFileSync(file, 'utf8')));
+    expect(styleFiles).not.toHaveLength(0);
+    expect(others).toStrictEqual([]);
+  },
+);

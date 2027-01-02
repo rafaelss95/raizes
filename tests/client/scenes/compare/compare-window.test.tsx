@@ -60,6 +60,10 @@ function partsOf(part: string, side: number): HTMLElement {
   return found;
 }
 
+function pictureNames(): ReadonlyArray<string | null> {
+  return screen.getAllByRole('img').map((picture) => picture.getAttribute('aria-label'));
+}
+
 function pickerCards(): ReadonlyArray<HTMLElement> {
   return within(screen.getByTestId('compare-picker')).queryAllByTestId('document');
 }
@@ -108,6 +112,14 @@ test('has no topic when one of the documents is silent', async () => {
   await compare('young', 'silent');
   expect(screen.queryByTestId('compare-topics')).not.toBeInTheDocument();
   expect(partsOf('compare-text', 1)).toHaveTextContent(compareTexts.withoutTranscription);
+});
+
+test('names each picture for a screen reader, also after the change of a document', async () => {
+  await compare('young', 'silent');
+  expect(pictureNames()).toStrictEqual([pictureOfText(young.title), pictureOfText(silent.title)]);
+  await press('compare-choice', 1);
+  await pickCard(old.title);
+  expect(pictureNames()).toStrictEqual([pictureOfText(young.title), pictureOfText(old.title)]);
 });
 
 test('asks for the document that is missing', async () => {

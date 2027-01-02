@@ -246,11 +246,11 @@
   }
 }
 
-.old-line.line-read:not(.reading) {
+.old-line.line-read:not(.line-reading) {
   --line-opacity: 0.82;
 }
 
-.old-line.reading {
+.old-line.line-reading {
   --line-opacity: 1;
   background-color: var(--gold-16);
   border-radius: var(--radius-3);
@@ -267,7 +267,7 @@
   }
 }
 
-.old-line:not(.line-read, .reading, .marked) {
+.old-line:not(.line-read, .line-reading, .marked) {
   --line-opacity: 0.34;
 }
 

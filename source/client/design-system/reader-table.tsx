@@ -18,6 +18,7 @@ export function ReaderTable(props: ReaderTableProps): ReactNode {
           }
         }}
         ref={props.onReady}
+        role="img"
       />
       <div className="document-wait">
         <Branch look={BranchLook.SCENE} />

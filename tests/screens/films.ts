@@ -64,7 +64,14 @@ export const films = [
     name: 'compare-closer',
     steps: [pressing('Aproximar')],
   },
-  { ...slow, address: '?document=doc-01', name: 'document-read', steps: [], tolerance: 0.02 },
+  {
+    ...slow,
+    address: '?document=doc-01',
+    hasTrueAges: true,
+    name: 'document-read',
+    steps: [],
+    tolerance: 0.02,
+  },
   {
     ...slow,
     address: '?',

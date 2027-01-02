@@ -61,11 +61,12 @@ test('takes the focus, leaves the page free to scroll, and gives the focus back'
 test('reads the document to the end and reads it again', async () => {
   await openReader(sampleDocument);
   expect(screen.getByTestId('document-title')).toHaveTextContent('Sample book');
+  expect(screen.getByRole('img', { name: documentTexts.documentPage })).toBe(reader.canvas);
   expect(screen.queryByTestId('document-clue')).not.toBeInTheDocument();
   expect(screen.getByTestId('go-on')).toHaveTextContent(documentTexts.skip);
   expect(reader.layer).toHaveAttribute('data-picture', PictureState.READY);
   await passTime(4000);
-  expect(linesWith('reading')).toStrictEqual([0]);
+  expect(linesWith('line-reading')).toStrictEqual([0]);
   expect(scrollTo).toHaveBeenCalledOnce();
   await passTime(30_000);
   expect(linesWith('line-read')).toStrictEqual([0, 1, 2]);

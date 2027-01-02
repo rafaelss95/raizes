@@ -60,6 +60,7 @@ function PicturePage({ label, onReady }: PictureProps): ReactNode {
       className="compare-canvas"
       data-part="compare-canvas"
       ref={onReady}
+      role="img"
     />
   );
 }
