@@ -1,3 +1,14 @@
+.option-arrow {
+  fill: none;
+  flex: none;
+  height: 1.125rem;
+  stroke: var(--text-soft);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  width: 1.125rem;
+}
+
 .option-card {
   align-items: center;
   background-color: var(--option-card-background, var(--surface));

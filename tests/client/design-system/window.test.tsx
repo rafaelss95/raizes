@@ -147,4 +147,5 @@ test('keeps the place of the list and rests every part under a cover', async () 
   await settled(() => showWindow(WindowName.BOOK, ''));
   expect(body).not.toHaveAttribute('inert');
   expect(body.scrollTop).toBe(SCROLLED_IN_PIXELS);
+  await settled(() => closeWindow(WindowName.BOOK));
 });
