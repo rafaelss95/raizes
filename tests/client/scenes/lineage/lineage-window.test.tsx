@@ -77,6 +77,9 @@ test.each([
 ])('closes with the $way and gives the focus back', async ({ close }) => {
   pageButton().focus();
   await open();
+  await waitFor(() =>
+    expect(screen.getByRole('dialog', { name: lineageTexts.title })).toHaveFocus(),
+  );
   await settled(close);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await waitFor(() => expect(pageButton()).toHaveFocus());

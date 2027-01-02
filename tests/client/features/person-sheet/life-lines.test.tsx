@@ -121,6 +121,6 @@ test('tells where a fact without a document comes from', () => {
   expect(lines).toStrictEqual([
     `${panelCopy.birth}|02/03/1900 (informado pela família)`,
     `${panelCopy.marriage}|04/05/1925`,
-    `${panelCopy.death}|1980, Bosque/SP (segundo livro de genealogia)`,
+    `${panelCopy.death}|1980, Bosque/SP (segundo livro ou cópia publicada)`,
   ]);
 });
