@@ -5,6 +5,7 @@ import { LinkLevel } from '#source/client/family/link-level';
 
 const DOUBT_PATTERN = /^(?<reason>.*?)(?:\s*\bFalta:? (?<missing>.+))?$/su;
 const END_PATTERN = /[.!?]$/u;
+const MISSING_PATTERN = /(?:^|\s)Falta\s\S/u;
 const PARENTS_NOTE_PATTERN = /^Os pais\b/u;
 const REPEATED_LEVEL_PATTERN =
   /^(?:Os pais(?: del[ae])? são (?:muito prováveis|prováveis)|O parentesco com [^.]+ é (?:muito provável|provável))\. /u;
@@ -70,6 +71,7 @@ export const confidenceTexts = {
   },
   siblingLevel: (names: string, level: string): string => `Com ${names}: ${level.toLowerCase()}`,
   siblings: 'Irmãos',
+  tellsWhatIsMissing: (note: string): boolean => MISSING_PATTERN.test(note),
   unexplainedDoubt: { missing: '', reason: 'Há indícios, mas nenhum papel fecha a prova.' },
   unlink: 'Descartar parentesco',
   weakLink: (level: string, reason: string | null): string =>

@@ -10,6 +10,7 @@ import { familyProblems } from '#source/checks/family-rules';
 import { firstVisitProblems } from '#source/checks/first-visit-rules';
 import { formatProblems } from '#source/checks/format-rules';
 import { guestProblems } from '#source/checks/guest-rules';
+import { levelProofProblems } from '#source/checks/level-proof-rules';
 import { levelProblems } from '#source/checks/level-rules';
 import { portraitProblems } from '#source/checks/portrait-rules';
 import { reportProblems } from '#source/checks/report';
@@ -43,6 +44,7 @@ const problems = [
           family,
         ),
         levelProblems(FAMILY_TEXT, family),
+        levelProofProblems(FAMILY_TEXT, family),
         formatProblems(family),
         sameDataProblems(family),
       ].flat(),
