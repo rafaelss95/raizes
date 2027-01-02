@@ -1,7 +1,12 @@
 import type { FamilyDocument } from '#source/client/family/family-types';
 import type { Environment } from '#source/infrastructure/cloudflare';
 import { isLockedDocument } from '#source/client/family/document-access';
-import { keptLines, readTextsOrNull, withReadingTexts } from '#source/client/family/reading-texts';
+import {
+  keptLines,
+  readingTextsAnswer,
+  readTextsOrNull,
+  withReadingTexts,
+} from '#source/client/family/reading-texts';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { digestOf } from '#source/infrastructure/access';
 import { builtFile, builtText, READING_TEXTS_FILE } from '#source/infrastructure/access-rules';
@@ -33,7 +38,7 @@ export async function sendReadingTexts(
     return new Response(null, { headers, status: HttpStatus.SAME_AS_BEFORE });
   }
   const lines = keptLines(await built.text(), new Set(ids));
-  return new Response(`{"documents":[${lines.join(',')}]}`, { headers });
+  return new Response(readingTextsAnswer(lines), { headers });
 }
 
 export async function wholeDocuments(

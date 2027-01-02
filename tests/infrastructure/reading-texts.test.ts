@@ -4,19 +4,20 @@ import type { MemoryStore } from '#tests/support/memory-store';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import worker from '#source/infrastructure/worker';
 import { memoryStore } from '#tests/support/memory-store';
-import { siteAssets } from '#tests/support/site-assets';
+import { GUEST_TEXTS, siteAssets } from '#tests/support/site-assets';
 import { ADMINISTRATOR_EMAIL, environmentFor, RELATIVE_EMAIL } from '#tests/support/worker-calls';
 
 const ADDRESS = 'http://localhost/api/documents/texts';
+const GUEST_ADDRESS = 'http://localhost/api/documents/guest-texts';
 const GUEST_EMAIL = 'guest@example.test';
 const LETTER = 'What the letter says';
 const RECORD = 'What the record says';
 
 function ask(
   store: MemoryStore,
-  { assets = siteAssets(), email, tag = '' }: Ask,
+  { address = ADDRESS, assets = siteAssets(), email, tag = '' }: Ask,
 ): Promise<Response> {
-  const request = new Request(ADDRESS, { headers: { 'if-none-match': tag } });
+  const request = new Request(address, { headers: { 'if-none-match': tag } });
   return worker.fetch(request, { ...environmentFor(store, email), ASSETS: assets });
 }
 
@@ -58,6 +59,18 @@ test('refuses a guest', async () => {
   await expect(response.text()).resolves.not.toContain(LETTER);
 });
 
+test('sends a guest and the family the texts of the guests, and nothing else', async () => {
+  const store = memoryStore();
+  store.entries.set(`acesso:${GUEST_EMAIL}`, { text: '{"expiresAt":null,"kind":"guest"}' });
+  const answers = await Promise.all(
+    [GUEST_EMAIL, RELATIVE_EMAIL].map(async (email) => {
+      const response = await ask(store, { address: GUEST_ADDRESS, email });
+      return response.text();
+    }),
+  );
+  expect(new Set(answers)).toStrictEqual(new Set([GUEST_TEXTS]));
+});
+
 test('sends the texts again only when they or the locks change', async () => {
   const store = memoryStore();
   const first = await ask(store, { email: RELATIVE_EMAIL });
@@ -81,4 +94,4 @@ test('fails when the texts are not in the site, instead of sending none', async 
   expect(response.status).toBe(HttpStatus.FAILURE);
 });
 
-type Ask = { assets?: Environment['ASSETS']; email: string; tag?: string };
+type Ask = { address?: string; assets?: Environment['ASSETS']; email: string; tag?: string };

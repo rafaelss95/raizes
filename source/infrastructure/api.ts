@@ -23,6 +23,7 @@ import {
   showEmailNews,
 } from '#source/infrastructure/email-news/email-news-routes';
 import { listUpdates } from '#source/infrastructure/family-updates';
+import { guestTexts } from '#source/infrastructure/guest-page';
 import { guestSessionSeconds } from '#source/infrastructure/guest-session';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { listNotifications } from '#source/infrastructure/notifications';
@@ -69,6 +70,7 @@ import {
   CALENDAR_LINK_PATH,
   DOCUMENT_PICTURES_PATH,
   DOCUMENTS_PATH,
+  GUEST_TEXTS_PATH,
   EMAIL_NEWS_PATH,
   NOTIFICATIONS_PATH,
   OWN_SUGGESTIONS_PATH,
@@ -131,6 +133,8 @@ function everyoneAnswer(
   email: string,
 ): Promise<Response> | null {
   switch (route) {
+    case `GET ${GUEST_TEXTS_PATH}`:
+      return guestTexts(environment, request);
     case `POST ${SITE_FAILURES_PATH}`:
       return receiveFailure(environment, request);
     case `POST ${TOUR_PATH}`:

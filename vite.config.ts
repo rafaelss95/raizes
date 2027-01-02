@@ -10,7 +10,12 @@ import type { BuiltChunk } from '#source/client/page/opening-files';
 import { calendarFamilyFile } from '#source/client/calendar/calendar-family-file';
 import { accessRulesFile } from '#source/client/family/access-rules-file';
 import { lockedDocument } from '#source/client/family/locked-document';
-import { readingTextsFile, withoutReadingTexts } from '#source/client/family/reading-texts';
+import {
+  familyWithoutTexts,
+  guestTextsFile,
+  readingTextsFile,
+  withoutReadingTexts,
+} from '#source/client/family/reading-texts';
 import { memberFamily } from '#source/client/family/reserved-documents';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { treeNewsFile } from '#source/client/guest/tree-news-file';
@@ -30,6 +35,7 @@ import {
   ACCESS_RULES_FILE,
   CALENDAR_FAMILY_FILE,
   documentTextsFile,
+  GUEST_TEXTS_FILE,
   INQUIRIES_FILE,
   READING_TEXTS_FILE,
   SEARCHES_FILE,
@@ -124,6 +130,11 @@ function accessRulesPlugin(): Plugin {
       this.emitFile({
         fileName: READING_TEXTS_FILE,
         source: readingTextsFile(family.documents),
+        type: 'asset',
+      });
+      this.emitFile({
+        fileName: GUEST_TEXTS_FILE,
+        source: guestTextsFile(guestFamily(family)),
         type: 'asset',
       });
       for (const document of family.documents) {
@@ -249,7 +260,8 @@ async function filledPage(
     const { placeholderPageHtml } = await pageWriter<PlaceholderWriter>(PLACEHOLDER_WRITER);
     return placeholderPageHtml();
   }
-  const shownFamily = filename === GUEST_PAGE ? guestFamily(family) : memberFamily(family);
+  const shownFamily =
+    filename === GUEST_PAGE ? familyWithoutTexts(guestFamily(family)) : memberFamily(family);
   const { pageBodyHtml } = await pageWriter<BodyWriter>(BODY_WRITER);
   return {
     html: pageHtml(readFileSync(PAGE, 'utf8'), pageBodyHtml(shownFamily), shownFamily).replace(

@@ -204,6 +204,7 @@ test.each([
   ['/documents/doc-02.webp/..%2fdoc-90.webp', '404'],
   ['/documents/', '404'],
   ['/_headers', '404'],
+  ['/document-texts/guests.json', '404'],
 ])('gives a guest %s as %s', async (path, answer) => {
   await expect(guestFileStatus(path)).resolves.toBe(answer);
 });

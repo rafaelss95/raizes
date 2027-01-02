@@ -1,9 +1,11 @@
 import { expect, test, vi } from 'vitest';
+import type { Environment } from '#source/infrastructure/cloudflare';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { readingTextsFile, withoutReadingTexts } from '#source/client/family/reading-texts';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
-import { guestPage } from '#source/infrastructure/guest-page';
+import { guestPage, guestTexts } from '#source/infrastructure/guest-page';
+import { HttpStatus } from '#source/infrastructure/http-status';
 import { memoryStore } from '#tests/support/memory-store';
 import { sampleFamily } from '#tests/support/sample-family';
 import { sampleDocument } from '#tests/support/scene-family';
@@ -30,12 +32,17 @@ function pageWith(family: object): string {
   return `<html><script data-element="family-data" type="application/json">${text}</script></html>`;
 }
 
+function answering(status: HttpStatus): Environment['ASSETS'] {
+  return { fetch: () => Promise.resolve(new Response(null, { status })) };
+}
+
 async function openedPage(
   store: MemoryStore,
   home = pageWith(sampleFamily),
   texts = '',
+  open = guestPage,
 ): Promise<OpenedPage> {
-  const request = vi.fn<(asked: Request) => Promise<Response>>(({ url }) => {
+  const fetchFile = vi.fn<(asked: Request) => Promise<Response>>(({ url }) => {
     const { pathname } = new URL(url);
     if (pathname.startsWith('/document-texts/')) {
       return Promise.resolve(new Response(texts));
@@ -45,9 +52,13 @@ async function openedPage(
     const headers = { 'content-type': 'text/html', etag: isGuestPage ? '"guest"' : '"home"' };
     return Promise.resolve(new Response(html, { headers }));
   });
-  const environment = { ...environmentFor(store, RELATIVE_EMAIL), ASSETS: { fetch: request } };
-  const response = await guestPage(environment, new Request('http://localhost/'));
-  return { requestCount: request.mock.calls.length, response, text: await response.text() };
+  const environment = { ...environmentFor(store, RELATIVE_EMAIL), ASSETS: { fetch: fetchFile } };
+  const response = await open(environment, request());
+  return { requestCount: fetchFile.mock.calls.length, response, text: await response.text() };
+}
+
+function request(): Request {
+  return new Request('http://localhost/');
 }
 
 async function save(store: MemoryStore, id: string, change: object): Promise<void> {
@@ -114,7 +125,47 @@ test('judges a document by its texts, which the page of the family does not have
   expect(closed.text).not.toContain(open.title);
   await save(store, '00000002', childAddition);
   const shown = await openedPage(store, home, readingTextsFile([open]));
-  expect(shown.text).toContain(open.modernText);
+  expect(shown.text).toContain(open.title);
+  expect(shown.text).not.toContain(open.modernText);
+  const texts = await openedPage(store, 'broken', '', guestTexts);
+  expect(texts.text).toContain(open.modernText);
+});
+
+test('sends the built texts while nothing changed, and says when they are the same', async () => {
+  const { requestCount, response, text } = await openedPage(
+    memoryStore(),
+    'broken',
+    'built texts',
+    guestTexts,
+  );
+  expect(requestCount).toBe(1);
+  expect(response.headers.get('cache-control')).toBe('private, no-cache');
+  expect(text).toBe('built texts');
+  const same = {
+    ...environmentFor(memoryStore(), RELATIVE_EMAIL),
+    ASSETS: answering(HttpStatus.SAME_AS_BEFORE),
+  };
+  await expect(guestTexts(same, request())).resolves.toMatchObject({
+    status: HttpStatus.SAME_AS_BEFORE,
+  });
+  const lost = { ...same, ASSETS: answering(HttpStatus.NOT_FOUND) };
+  await expect(guestTexts(lost, request())).rejects.toThrow(UnreadableFamilyError);
+});
+
+test('takes the text of a document reserved later out of the page and out of the texts', async () => {
+  const letter = {
+    ...sampleDocument,
+    sheets: [],
+    thumbnail: '/documents/doc-02.webp',
+    year: '1900',
+  };
+  const home = pageWith({ ...sampleFamily, documents: [withoutReadingTexts(letter)] });
+  const store = memoryStore();
+  await store.put('document-levels', JSON.stringify({ [letter.id]: true }));
+  const page = await openedPage(store, home, readingTextsFile([letter]));
+  const texts = await openedPage(store, home, readingTextsFile([letter]), guestTexts);
+  expect(page.text).not.toContain(letter.title);
+  expect(texts.text).toBe('{"documents":[]}');
 });
 
 type OpenedPage = { requestCount: number; response: Response; text: string };

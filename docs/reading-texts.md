@@ -1,12 +1,14 @@
 # Texts of the documents
 
-The transcription, the text in today's words, the summary, and its links are almost half of what the page would weigh, and the tree needs none of them. The page of the family brings each document without them, and asks for them right after the first screen.
+The transcription, the text in today's words, the summary, and its links are almost half of what the page would weigh, and the tree needs none of them. Both pages, of the family and of the guests, bring each document without them, and ask for them right after the first screen.
 
 ## Where the texts are
 
 The build writes `dist/document-texts/all.jsonl`, with one document on each line. `isWorkerFile` keeps the whole folder from every visitor. `GET /api/documents/texts` sends only the lines of the documents that the person may read, so a reserved document leaves no trace in the answer. It answers 403 to a guest.
 
-The page of the guests still carries the texts of its own documents. When the tree changes, `guest-page.ts` joins the texts to the family before it decides what a guest may see, and it fails when one is missing. A document without its text would look safe to show.
+A guest has a file and an address of their own: `dist/document-texts/guests.json`, with the texts that `guest-family.ts` leaves, and `GET /api/documents/guest-texts`. The family asks there too when it opens `/guest/`, so it sees what a guest sees.
+
+When the tree changes, `guest-page.ts` joins the texts to the family before it decides what a guest may see, and it fails when one is missing. It keeps the page and its texts together, from the same reduced family. A document without its text would look safe to show.
 
 Never write the texts in `/assets`. A guest may read that folder, and the device keeps it for a year.
 
