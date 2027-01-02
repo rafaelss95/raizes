@@ -26,7 +26,7 @@ function isListUnderHead(opened: Locator, rounding: number): Promise<boolean> {
       if (head == null) {
         return true;
       }
-      list.style.marginTop = `${-raised}px`;
+      list.style.setProperty('margin-top', `${-raised}px`);
       const { bottom, left, width } = head.getBoundingClientRect();
       const seen = document.elementFromPoint(left + width * half, bottom - raised * half);
       list.style.removeProperty('margin-top');
