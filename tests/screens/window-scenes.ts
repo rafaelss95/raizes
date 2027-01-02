@@ -5,6 +5,7 @@ import { documentTexts } from '#source/client/texts/documents-texts';
 import { pageShellTexts } from '#source/client/texts/page-shell-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { printTexts } from '#source/client/texts/print-texts';
+import { recollectionTexts } from '#source/client/texts/recollection-texts';
 import { tourTexts } from '#source/client/texts/tour-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import {
@@ -166,6 +167,11 @@ export const windowScenes = [
   { address: '?questions=lostbaptism' },
   { address: '?recollection' },
   { address: '?recollection', name: 'recollection-decade', steps: [pressing('Anos 2010')] },
+  {
+    address: '?recollection',
+    name: 'recollection-problem',
+    steps: [pressing(recollectionTexts.send)],
+  },
   { address: '?report=descendants,line4' },
   { address: '?report=family-sheet,line4' },
   { address: '?search' },

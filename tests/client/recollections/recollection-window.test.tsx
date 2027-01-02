@@ -146,6 +146,7 @@ test('checks the date of a birthday', async () => {
   write(birthdaysCopy.monthLabel, '12');
   await press(recollectionTexts.send);
   expect(status()).not.toBeEmptyDOMElement();
+  expect(status()).toHaveClass('error');
   write(birthdaysCopy.dayLabel, '19');
   await press(recollectionTexts.send);
   expect(storedRecord(store, '19/12')).toMatchObject({ lembrancaId: 'birthday:mother' });

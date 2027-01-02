@@ -60,7 +60,7 @@ export function DatesScreen(): ReactNode {
             onChoose={(group) => setFilter(chosenGroup(group))}
             tabs={groupOrder.map((group) => ({ label: groupNames[group], value: group }))}
           />
-          <FilterFields fields={[kindField(now, filter, setFilter)]} />
+          <KindFields filter={filter} now={now} onChange={setFilter} />
           {hasLeaves ? <LeafShower leaves={leaves} /> : null}
         </Stack>
       }
@@ -82,6 +82,16 @@ function CalendarOpener(): ReactNode {
   );
 }
 
+function KindFields({ filter, now, onChange }: KindFieldsProps): ReactNode {
+  switch (filter.group) {
+    case DateGroup.ALL:
+    case DateGroup.ANCESTORS:
+      return <FilterFields fields={[kindField(now, filter, onChange)]} />;
+    case DateGroup.BIRTHDAYS:
+      return null;
+  }
+}
+
 function kindField(
   now: Date,
   { kinds: chosen }: DateFilter,
@@ -98,3 +108,5 @@ function kindField(
     options: kinds.map((kind) => ({ text: kindNames[kind], value: kind })),
   };
 }
+
+type KindFieldsProps = { filter: DateFilter; now: Date; onChange: (filter: DateFilter) => void };

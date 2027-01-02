@@ -19,6 +19,7 @@ Run one command at a time, because they share the folder of unpacked pictures. W
 - A picture turns `will-change` off from the start of the visit (`tests/screens/fresh-paint.ts`), because Chromium otherwise keeps letters painted during the opening zoom, and the order of loading would change the picture. Films keep `will-change` as visitors have it.
 - `tests/browser/films.spec.ts` stops the clock and compares frames of each motion. A film with `hasTrueAges` moves the clock one drawn frame at a time and gives each animation the age it has on that clock, because the browser runs animations on the real one.
 - `tests/browser/address.spec.ts`, `tests/browser/keyboard.spec.ts`, and `tests/browser/touch.spec.ts` check the address, the back button, the focus, the escape key, and the gestures.
+- `tests/browser/filters.spec.ts` brings parts of the page late, and checks that an open list stays open and that the tree stays in place.
 - `tests/browser/accessibility.spec.ts` looks for accessibility failures.
 - `tests/browser/coverage.spec.ts` fails when a window, a view, or a report has no picture.
 

@@ -229,6 +229,8 @@
   --layer-recollection-card: 34;
   --layer-round: 2;
   --layer-select-popup: 400;
+  --layer-sheet-face: 1;
+  --layer-sheet-face-camera: 2;
   --layer-suggestion-modal: 200;
   --layer-timeline: 300;
   --layer-toast: 460;
