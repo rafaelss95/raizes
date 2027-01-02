@@ -32,18 +32,3 @@
 .question-mark {
   padding-top: var(--space-16);
 }
-
-[data-admin-mark='lock'] {
-  display: contents;
-}
-
-[data-admin-mark]:empty {
-  display: none;
-}
-
-[data-element='suggestions-head'] {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-8);
-}

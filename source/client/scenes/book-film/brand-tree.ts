@@ -1,4 +1,5 @@
 import type { SapMap } from '#source/client/scenes/book-film/sap-map';
+import { brandDrawing } from '#source/client/design-system/brand-drawing';
 import { clamp } from '#source/client/motion/easing';
 import { outlinePoints } from '#source/client/scenes/book-film/outline-points';
 import { createdSapMap, MAP_SIDE, TREE_SIDE } from '#source/client/scenes/book-film/sap-map';
@@ -18,15 +19,10 @@ export function fillEmblem(context: CanvasRenderingContext2D, { leaves, limbs }:
   }
 }
 
-function brandPaths(part: string): ReadonlyArray<string> {
-  const paths = document.querySelectorAll(`#brand-tree ${part} path`);
-  return [...paths].map((path) => path.getAttribute('d') ?? '');
-}
-
 function createdTree(): BrandTree {
-  const limbs = new Path2D(brandPaths('.trunk').join(''));
+  const limbs = new Path2D(brandDrawing.trunk.join(''));
   const map = createdSapMap(limbs);
-  const leaves = brandPaths('.foliage').map((path, index) => leafOf(path, index, map));
+  const leaves = brandDrawing.foliage.map((path, index) => leafOf(path, index, map));
   return { leaves, limbs, map };
 }
 

@@ -4,7 +4,7 @@ import { nodesIn, parsedScript } from '#source/checks/syntax-tree';
 
 const CANVAS_TAG = 'canvas';
 const CLIENT_FOLDER = 'source/client/';
-const TAG_PATTERN = /<\/?[a-z][\w-]*(?=[\s/>]|$)/u;
+const TAG_PATTERN = /(?<![$?])<\/?[a-z][\w-]*(?=[\s/>]|$)/u;
 const creationNames = new Set(['createElement', 'createElementNS', 'insertAdjacentHTML']);
 const markupNames = new Set(['innerHTML', 'outerHTML']);
 
@@ -13,26 +13,13 @@ export function handmadeMarkupCount(file: ScriptFile): number {
   return nodesIn(source).filter((node) => isHandmade(node)).length;
 }
 
-export function handmadeMarkupProblems(
-  files: ReadonlyArray<ScriptFile>,
-  known: KnownMarkup,
-): ReadonlyArray<string> {
-  const counts = new Map(
-    files.flatMap((file) =>
-      file.path.startsWith(CLIENT_FOLDER) ? [[file.path, handmadeMarkupCount(file)] as const] : [],
-    ),
-  );
-  const added = [...counts].flatMap(([path, count]) =>
-    count > (known[path] ?? 0)
-      ? [`${path} writes markup by hand ${String(count)} times; draw it with React`]
-      : [],
-  );
-  const finished = Object.keys(known).flatMap((path) =>
-    (counts.get(path) ?? 0) === 0
-      ? [`${path} writes no markup by hand any more; take it out of handmade-markup.json`]
-      : [],
-  );
-  return [added, finished].flat();
+export function handmadeMarkupProblems(files: ReadonlyArray<ScriptFile>): ReadonlyArray<string> {
+  return files.flatMap((file) => {
+    const count = file.path.startsWith(CLIENT_FOLDER) ? handmadeMarkupCount(file) : 0;
+    return count === 0
+      ? []
+      : [`${file.path} writes markup by hand ${String(count)} times; draw it with React`];
+  });
 }
 
 function isCreation({ arguments: values, expression }: ts.CallExpression): boolean {
@@ -59,5 +46,3 @@ function isTemplatePart(
 ): node is ts.TemplateHead | ts.TemplateMiddle | ts.TemplateTail {
   return ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node);
 }
-
-export type KnownMarkup = Readonly<Record<string, number>>;

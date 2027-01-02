@@ -24,7 +24,6 @@ import { pageJson } from '#source/client/page/page-json';
 import { TEXT_SIZE_START } from '#source/client/page/text-size-start';
 import { THEME_START } from '#source/client/page/theme-start';
 import { MANIFEST_FILE, webManifest } from '#source/client/page/web-manifest';
-import { placeholderPage } from '#source/client/placeholder-page';
 import { treeWatchFile } from '#source/client/tree-watch/tree-watch-file';
 import { familyFromFile } from '#source/family-file/computed-family';
 import {
@@ -47,6 +46,7 @@ const GUEST_PAGE = join(CLIENT_FOLDER, 'guest/index.html');
 const HEAD_END = '</head>';
 const HOME_ICON_PATH = '/icons/apple-touch-icon.png';
 const BODY_WRITER = join(CLIENT_FOLDER, 'page/page-body.tsx');
+const PLACEHOLDER_WRITER = join(CLIENT_FOLDER, 'page/placeholder-page.tsx');
 const BACKGROUND_PATTERN = /--background: (?<color>#\w+);/u;
 const PAGE = join(CLIENT_FOLDER, 'index.html');
 const VERSION_MARK = 'site-version';
@@ -239,13 +239,13 @@ function storedFamily(): Family | null {
   return existsSync(FAMILY_FILE) ? familyFromFile(readFileSync(FAMILY_FILE, 'utf8')) : null;
 }
 
-async function writtenBody(family: Family): Promise<string> {
-  const { module } = await runnerImport<PageWriter>(BODY_WRITER, {
+async function pageWriter<T>(file: string): Promise<T> {
+  const { module } = await runnerImport<T>(file, {
     configFile: false,
     plugins: [react()],
     resolve: { alias: [...sourceAliases] },
   });
-  return module.pageBodyHtml(family);
+  return module;
 }
 
 async function filledPage(
@@ -254,11 +254,13 @@ async function filledPage(
 ): Promise<FilledPage | string> {
   const family = storedFamily();
   if (family == null) {
-    return placeholderPage();
+    const { placeholderPageHtml } = await pageWriter<PlaceholderWriter>(PLACEHOLDER_WRITER);
+    return placeholderPageHtml();
   }
   const shownFamily = filename === GUEST_PAGE ? guestFamily(family) : memberFamily(family);
+  const { pageBodyHtml } = await pageWriter<BodyWriter>(BODY_WRITER);
   return {
-    html: pageHtml(readFileSync(PAGE, 'utf8'), await writtenBody(shownFamily), shownFamily).replace(
+    html: pageHtml(readFileSync(PAGE, 'utf8'), pageBodyHtml(shownFamily), shownFamily).replace(
       VERSION_MARK,
       siteVersion(),
     ),
@@ -277,6 +279,8 @@ function lightBackground(): string {
   return BACKGROUND_PATTERN.exec(tokens)?.groups?.color ?? '';
 }
 
+type BodyWriter = { pageBodyHtml: (family: Family) => string };
+
 type FilledPage = { readonly html: string; readonly tags: HtmlTagDescriptor[] };
 
-type PageWriter = { pageBodyHtml: (family: Family) => string };
+type PlaceholderWriter = { placeholderPageHtml: () => string };
