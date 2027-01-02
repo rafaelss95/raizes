@@ -19,10 +19,10 @@ export async function filmed(page: Page, film: Film): Promise<Buffer> {
     await keepAges(page);
   }
   await page.clock.install({ time: instantFrom(SCREEN_MOMENT) });
-  await (film.steps.length === 0
+  await (film.steps.length === 0 || film.movesFromStart === true
     ? page.clock.pauseAt(instantFrom(START_MOMENT))
     : watchTimers(page));
-  const isPlayed = film.steps.length > 0;
+  const isPlayed = film.steps.length > 0 && film.movesFromStart !== true;
   await page.emulateMedia({ reducedMotion: isPlayed ? 'reduce' : 'no-preference' });
   await page.route(`**${RECOLLECTIONS_PATH}`, (route) => route.abort());
   await page.goto(`/${film.address}`);
