@@ -39,6 +39,7 @@ export type PageActions = {
   leavePanel: () => void;
   moveView: (deltaX: number, deltaY: number, shouldAnimate: boolean) => void;
   offerRecollection: () => void;
+  openAbout: () => void;
   openAccess: (shown?: string) => void;
   openAlerts: () => void;
   openAppearance: () => void;

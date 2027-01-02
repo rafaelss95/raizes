@@ -20,6 +20,7 @@ const settingItems = [
   { icon: 'wideEye', opens: 'start', text: pageCopy.viewAs },
   { icon: 'halfCircle', opens: 'appearance', text: pageCopy.appearance },
   { icon: 'play', opens: 'presentation', text: pageCopy.presentation },
+  { icon: 'information', opens: 'about', text: pageCopy.about },
 ] as const;
 const storyItems = [
   { icon: 'house', opens: 'paths', text: pageCopy.beginning },

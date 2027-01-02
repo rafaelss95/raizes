@@ -5,7 +5,7 @@ import { WindowName } from '#source/client/app/open-windows';
 import { hasPersonInAddress, viewInAddress } from '#source/client/app/page-address';
 import { personSheet } from '#source/client/app/panel-parts';
 import { filters, legend, menu, messages, todayDates } from '#source/client/app/surface-parts';
-import { contextMenu, fileExport, searchDocuments } from '#source/client/app/tool-parts';
+import { about, contextMenu, fileExport, searchDocuments } from '#source/client/app/tool-parts';
 import { fireflies, map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 import { kinSteps } from '#source/client/people/kin-steps';
@@ -20,6 +20,7 @@ const notifications: LazyPart = {
   windowName: WindowName.NOTIFICATIONS,
 };
 const windowParts = [
+  about,
   {
     actions: [],
     load: async (): Promise<StartPart> => {

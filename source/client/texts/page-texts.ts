@@ -15,6 +15,7 @@ import { windowTitles } from '#source/client/texts/window-titles';
 
 const { full } = cardCopy;
 export const pageCopy = {
+  about: windowTitles.about,
   aboutWhom: 'Sobre quem é',
   access: adminMenuTexts.access,
   addCalendar: calendarTexts.add,

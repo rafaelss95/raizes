@@ -15,6 +15,7 @@ export const menuIconPaths = {
   eye: 'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM9.500 12a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0',
   halfCircle: 'M12 3a9 9 0 0 1 0 18z',
   house: 'M3.500 11.500L12 4l8.500 7.500M6 9.500V20h12V9.500M10 20v-5.500h4V20',
+  information: 'M12 11.300v5M12 7.800v0.100',
   key: 'M3.500 15.500a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0-9 0M11.200 12.300L20 3.500M16.200 7.300l3 3',
   letters: 'M2.500 18.500L7.500 5.500l5 13M4.300 14h6.400M21 11.500v7',
   lock: 'M5 11h14v9.500H5zM8 11V8a4 4 0 0 1 8 0v3',
@@ -33,6 +34,7 @@ export const menuIconPaths = {
 export const filledMenuIcons = new Set<MenuIconName>(['halfCircle']);
 export const menuIconCircles = new Map<MenuIconName, IconCircle>([
   ['halfCircle', { radius: 9, x: 12, y: 12 }],
+  ['information', { radius: 9.2, x: 12, y: 12 }],
   ['letters', { radius: 3.5, x: 17.5, y: 15 }],
   ['peopleList', { radius: 3.3, x: 7.5, y: 8 }],
   ['pin', { radius: 2.3, x: 12, y: 10 }],

@@ -10,6 +10,7 @@ function openIn(search: string): ReadonlyArray<string> {
 beforeEach(() => setFamily(sceneFamily));
 
 test.each([
+  ['?about', 'about:'],
   ['?archive', 'archive:'],
   ['?documents', 'archive:'],
   ['?documents&sources', 'archive:'],

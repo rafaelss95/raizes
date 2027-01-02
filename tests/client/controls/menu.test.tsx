@@ -13,6 +13,7 @@ import { openDrawnMenu, showDrawnMenu } from '#tests/client/controls/fakes/drawn
 import { answered, settled } from '#tests/client/windows/screen-page';
 
 const actions = {
+  openAbout: vi.fn<PageActions['openAbout']>(),
   openDates: vi.fn<PageActions['openDates']>(),
   openGlossary: vi.fn<PageActions['openGlossary']>(),
   openOrigins: vi.fn<PageActions['openOrigins']>(),
@@ -71,6 +72,7 @@ test('closes with Escape or a press outside', async () => {
 });
 
 test.each([
+  { action: 'openAbout', text: pageCopy.about },
   { action: 'openDates', text: pageCopy.dates },
   { action: 'openGlossary', text: pageCopy.glossary },
   { action: 'openOrigins', text: pageCopy.origins },

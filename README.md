@@ -4,6 +4,26 @@ Raizes is the family tree site of one family. A Cloudflare Worker serves the pag
 
 This repository is public and the family data is private. Every file with family data is encrypted with [git-crypt](https://github.com/AGWA/git-crypt), and [docs/operations.md](docs/operations.md#encrypted-files) says how that works. Read [AGENTS.md](AGENTS.md) before changing the code.
 
+## How it differs from FamilySearch and MyHeritage
+
+Those sites are where a family is searched. Raizes is where one family reads what was already found, with the proof beside it. It does not replace them.
+
+| Subject           | Raizes                                                                                  | FamilySearch                                                        | MyHeritage                                                 |
+| ----------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Certainty         | The tree draws how sure each link is, and the person panel says why and what is missing | Sources, and a reason for each change                               | Sources, each with a level of confidence                   |
+| Documents         | The picture opens with its text, and old papers also in the Portuguese of today         | Artificial intelligence reads manuscripts, and the search uses them | Records to search and to attach to a person                |
+| Who edits         | Relatives suggest, and the administrator approves                                       | Any user edits the deceased in one tree shared by everyone          | The members of each family site                            |
+| Who sees          | Only who was invited                                                                    | The deceased are public, and the living stay private                | Guests do not see the details of the living                |
+| Price             | Free for the family                                                                     | Free                                                                | Free up to 250 people, and paid plans                      |
+| Records to search | None, only the documents of this family                                                 | More than 13 billion names                                          | More than 40 billion records, part of them for subscribers |
+| New relatives     | None arrive by themselves                                                               | Distant relatives complete the same tree                            | Compares the tree with the trees of other users            |
+| DNA test          | No                                                                                      | No                                                                  | Yes                                                        |
+| Who can start one | Nobody else: the site shows one family                                                  | Anyone                                                              | Anyone                                                     |
+
+They do better in records, in new relatives, in DNA, and in letting anyone start a tree. The official pages of [FamilySearch](https://www.familysearch.org/en/about/is-it-really-free/) and [MyHeritage](https://www.myheritage.com/help/en/articles/12852341-is-myheritage-free) were read on January 2, 2027, and they may have changed since.
+
+The site tells the same in the window `?about`, whose numbers are in `source/client/about/other-sites.ts` and whose words are in `source/client/texts/about-texts.ts`. Change them all together.
+
 ## Stack
 
 - One Cloudflare Worker, `raizes`, serves the static site and the routes under `/api`.

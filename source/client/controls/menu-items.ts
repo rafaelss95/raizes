@@ -4,6 +4,7 @@ import { elementOf } from '#source/client/page/dom';
 import { welcomeVisitor } from '#source/client/tour/tour-memory';
 
 const openers = new Map<string, () => void>([
+  ['about', (): void => pageAction('openAbout')()],
   ['access', (): void => pageAction('openAccess')()],
   ['alerts', (): void => pageAction('openAlerts')()],
   ['appearance', (): void => pageAction('openAppearance')()],

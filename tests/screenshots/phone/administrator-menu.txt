@@ -27,6 +27,7 @@ accessibility problems:
       - button "Ver como"
       - button "Aparência"
       - button "Rever apresentação"
+      - button "Sobre o Raízes"
       - group "Só administradores veem":
         - button "Administração 2 avisos novos"
   - main:

@@ -1,5 +1,14 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
+import { WindowName } from '#source/client/app/open-windows';
 
+export const about = {
+  actions: ['openAbout'],
+  load: async (): Promise<StartPart> => {
+    const { startAbout } = await import('#source/client/about/about-window');
+    return startAbout;
+  },
+  windowName: WindowName.ABOUT,
+} satisfies LazyPart;
 export const contextMenu: LazyPart = {
   actions: ['closeContextMenu', 'openContextMenu', 'openPersonMenu', 'viewAs'],
   load: async (): Promise<StartPart> => {

@@ -34,6 +34,7 @@ const screenNames = new Map<string, string>([
   [ViewId.LINES, pageShellTexts.linesView],
   [ViewId.MAP, pageShellTexts.mapView],
   [ViewId.TREE_3D, 'Árvore em três dimensões'],
+  [WindowName.ABOUT, pageCopy.about],
   [WindowName.ACCESS, pageCopy.access],
   [WindowName.ADMINISTRATION, adminMenuTexts.title],
   [WindowName.ALERTS, pageCopy.treeAlerts],

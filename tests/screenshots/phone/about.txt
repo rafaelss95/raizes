@@ -1,0 +1,71 @@
+accessibility problems:
+
+
+- dialog "Sobre o Raízes":
+  - heading "Sobre o Raízes" [level=2]
+  - button "Fechar"
+  - paragraph: O FamilySearch e o MyHeritage são ótimos para procurar. O Raízes serve para ver e entender o que já se achou desta família, com a prova ao lado. Um não substitui o outro.
+  - heading "O que é diferente aqui" [level=3]
+  - article "A certeza aparece na árvore":
+    - heading "A certeza aparece na árvore" [level=4]
+    - term: Aqui
+    - definition: Cada ligação é confirmada, muito provável ou provável. O traço muda na árvore, e a ficha diz o motivo e o que falta achar.
+    - term: Lá
+    - definition: Os dois guardam as fontes na ficha de cada pessoa. O FamilySearch deixa escrever o motivo de cada mudança, e o MyHeritage, marcar a confiança em cada fonte.
+  - article "O documento vem com a leitura":
+    - heading "O documento vem com a leitura" [level=4]
+    - term: Aqui
+    - definition: A imagem abre com o texto já lido, e os papéis antigos também em português de hoje. A leitura usa inteligência artificial, e a família pode sugerir correções.
+    - term: Lá
+    - definition: O FamilySearch também lê manuscritos com inteligência artificial, para ajudar na busca.
+  - article "A história já vem contada":
+    - heading "A história já vem contada" [level=4]
+    - term: Aqui
+    - definition: As histórias de cada ramo, as descobertas e o glossário saem dos documentos desta família.
+    - term: Lá
+    - definition: O MyHeritage monta linha do tempo e livro com os dados da árvore. O FamilySearch guarda fotos e relatos.
+  - article "A árvore é só da família":
+    - heading "A árvore é só da família" [level=4]
+    - term: Aqui
+    - definition: Só entra quem foi convidado, e nada muda na árvore sem a aprovação de quem administra.
+    - term: Lá
+    - definition: No FamilySearch, a árvore é uma só, e qualquer usuário pode mudar os dados de quem já faleceu. No MyHeritage, cada família tem o próprio site. Os dois escondem os dados de quem está vivo.
+  - article "Sem assinatura":
+    - heading "Sem assinatura" [level=4]
+    - term: Aqui
+    - definition: De graça para a família, sem anúncio e sem limite de pessoas.
+    - term: Lá
+    - definition: O FamilySearch também é gratuito. No MyHeritage, o plano gratuito vai até 250 pessoas.
+  - heading "O que eles fazem melhor" [level=3]
+  - article "Procurar registros":
+    - heading "Procurar registros" [level=4]
+    - term: Lá
+    - definition: O FamilySearch tem mais de 13 bilhões de nomes para pesquisar, de graça. O MyHeritage tem mais de 40 bilhões de registros, e para ver parte deles é preciso assinar.
+    - term: Aqui
+    - definition: Só os documentos já achados desta família. Vários deles vieram do FamilySearch.
+  - article "Achar parentes novos":
+    - heading "Achar parentes novos" [level=4]
+    - term: Lá
+    - definition: O MyHeritage compara a sua árvore com a de outros usuários. No FamilySearch, parentes distantes completam a mesma árvore.
+    - term: Aqui
+    - definition: "Nada chega sozinho: cada pessoa entra depois de uma pesquisa."
+  - article "Teste de DNA":
+    - heading "Teste de DNA" [level=4]
+    - term: Lá
+    - definition: O MyHeritage vende o teste, que mostra origens e parentes em comum.
+    - term: Aqui
+    - definition: Não tem. O FamilySearch também não.
+  - article "Começar uma árvore":
+    - heading "Começar uma árvore" [level=4]
+    - term: Lá
+    - definition: Qualquer pessoa cria a própria árvore, de graça.
+    - term: Aqui
+    - definition: O Raízes mostra só esta família.
+  - paragraph: Conferido nos sites oficiais em 02/01/2027. Eles podem ter mudado depois.
+  - list:
+    - listitem:
+      - link "FamilySearch":
+        - /url: https://www.familysearch.org/en/about/is-it-really-free/
+    - listitem:
+      - link "MyHeritage":
+        - /url: https://www.myheritage.com/help/en/articles/12852341-is-myheritage-free

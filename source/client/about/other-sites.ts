@@ -1,0 +1,20 @@
+export const otherSites: OtherSites = {
+  billionNameCount: 13,
+  billionRecordCount: 40,
+  checkedOn: '02/01/2027',
+  freePersonCount: 250,
+};
+export const otherSiteSources = [
+  { address: 'https://www.familysearch.org/en/about/is-it-really-free/', name: 'FamilySearch' },
+  {
+    address: 'https://www.myheritage.com/help/en/articles/12852341-is-myheritage-free',
+    name: 'MyHeritage',
+  },
+] as const;
+
+export type OtherSites = {
+  billionNameCount: number;
+  billionRecordCount: number;
+  checkedOn: string;
+  freePersonCount: number;
+};

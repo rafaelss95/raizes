@@ -18,6 +18,7 @@ const menuWindows = [
   [pageCopy.recollection, 'recollection'],
   [pageCopy.viewAs, 'view-as'],
   ['Aparência', 'appearance'],
+  [pageCopy.about, 'about'],
 ] as const;
 const views = [
   ['Família', 'family'],

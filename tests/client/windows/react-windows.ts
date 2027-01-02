@@ -1,6 +1,7 @@
 import { screen } from '@testing-library/react';
 import { vi } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
+import { startAbout } from '#source/client/about/about-window';
 import { setAccessRole } from '#source/client/access/access-role';
 import { showWindow, WindowName } from '#source/client/app/open-windows';
 import { registerPageActions } from '#source/client/app/page-actions';
@@ -62,6 +63,7 @@ const siteFiles = { 'tree-watch.json': treeWatchFile(sampleFamily) };
 const familyWithHypotheses = { ...sampleFamily, hypotheses: sampleHypotheses };
 const GODPARENT_NAME = 'Ruy de Souza';
 export const reactWindows = [
+  { family: sampleFamily, name: WindowName.ABOUT, start: startAbout, value: '' },
   servedWindow(WindowName.ALERTS, startAlerts),
   servedWindow(WindowName.BACKUPS, startBackups),
   servedWindow(WindowName.CALENDAR, startCalendar),
