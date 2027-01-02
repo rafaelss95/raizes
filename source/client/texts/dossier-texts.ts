@@ -2,7 +2,6 @@ import { countedText } from '@rafaelss95/toolkit/counted-text';
 
 const HIDDEN_CHARACTERS_PATTERN = /[\\/:*?"<>|]+/gu;
 export const dossierTexts = {
-  close: 'Fechar',
   documents: 'Documentos',
   failure: 'Não deu certo agora. Toque para tentar de novo.',
   path: 'O caminho, elo por elo',
