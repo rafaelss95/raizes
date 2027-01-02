@@ -32,13 +32,6 @@ export function shownDialog({
   return dialog;
 }
 
-export function shownModal({ classNames, ...modalWindow }: ModalWindow): HTMLDialogElement {
-  const modal = shownDialog({ ...modalWindow, classNames: ['modal-window', ...classNames] });
-  modal.setAttribute('tabindex', '-1');
-  modal.focus({ preventScroll: true });
-  return modal;
-}
-
 type DialogText = { textId?: string };
 
 type ModalWindow = {

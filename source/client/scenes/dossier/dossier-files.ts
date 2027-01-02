@@ -81,6 +81,6 @@ async function pictureEntries(
 
 export type DossierFile = { file: File; missingCount: number };
 
-type DossierOrder = { choice: DossierChoice; name: string };
+export type DossierOrder = { choice: DossierChoice; name: string };
 
 type PictureEntries = { entries: ReadonlyArray<ZipEntry>; missingCount: number };

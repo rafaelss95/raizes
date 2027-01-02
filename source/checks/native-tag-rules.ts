@@ -29,7 +29,7 @@ const nativeTagGroups = [
   },
   {
     advice: 'use the fields of the design system',
-    files: ['file-invitation.tsx', 'search-field.tsx'],
+    files: ['file-invitation.tsx', 'radio-cards.tsx', 'search-field.tsx'],
     tags: ['input', 'select', 'textarea'],
   },
   {

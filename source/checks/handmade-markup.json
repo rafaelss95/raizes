@@ -82,8 +82,6 @@
   "source/client/scenes/book/book-window.ts": 1,
   "source/client/scenes/documents/document-cards.ts": 12,
   "source/client/scenes/documents/lock-look.ts": 7,
-  "source/client/scenes/dossier/dossier-markup.ts": 21,
-  "source/client/scenes/dossier/dossier-window.ts": 1,
   "source/client/scenes/journey/journey-page.ts": 10,
   "source/client/scenes/journey/journey-window.ts": 1,
   "source/client/scenes/share/share-card.ts": 3,

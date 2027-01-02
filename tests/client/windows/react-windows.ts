@@ -18,6 +18,7 @@ import { startProgress } from '#source/client/progress/progress-window';
 import { startQuestions } from '#source/client/questions/questions-window';
 import { startRecollections } from '#source/client/recollections/recollection-window';
 import { startCompare } from '#source/client/scenes/compare/compare-window';
+import { startDossier } from '#source/client/scenes/dossier/dossier-window';
 import { startReports } from '#source/client/scenes/family-reports/report-window';
 import { startSearch } from '#source/client/search/search-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
@@ -43,6 +44,7 @@ export const reactWindows = [
   servedWindow(WindowName.FAILURES, startFailures),
   { family: sceneFamily, name: WindowName.ARCHIVE, start: startArchive, value: '' },
   { family: sceneFamily, name: WindowName.COMPARE, start: startCompare, value: '' },
+  { family: sceneFamily, name: WindowName.DOSSIER, start: startDossier, value: 'father' },
   { family: sceneFamily, name: WindowName.EXPORT, start: startExport, value: '' },
   { family: glossaryFamily(), name: WindowName.GLOSSARY, start: startGlossary, value: 'dito' },
   { family: sceneFamily, name: WindowName.PEOPLE, start: startPeopleOfChild, value: 'lago' },
