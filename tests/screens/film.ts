@@ -15,13 +15,7 @@ const LATE_PARTS_IN_MILLISECONDS = 1000;
 
 export async function filmed(page: Page, film: Film): Promise<Buffer> {
   await prepareVisit(page, film);
-  if (film.hasTrueAges === true) {
-    await keepAges(page);
-  }
-  await page.clock.install({ time: instantFrom(SCREEN_MOMENT) });
-  await (film.steps.length === 0 || film.movesFromStart === true
-    ? page.clock.pauseAt(instantFrom(START_MOMENT))
-    : watchTimers(page));
+  await startClock(page, film);
   const isPlayed = film.steps.length > 0 && film.movesFromStart !== true;
   await page.emulateMedia({ reducedMotion: isPlayed ? 'reduce' : 'no-preference' });
   await page.route(`**${RECOLLECTIONS_PATH}`, (route) => route.abort());
@@ -111,6 +105,34 @@ async function keepAges(page: Page): Promise<void> {
     });
     nativeFrame(holdWhileLoading);
   });
+}
+
+async function startClock(page: Page, film: Film): Promise<void> {
+  if (film.hasTrueAges === true) {
+    await keepAges(page);
+  }
+  await page.clock.install({ time: instantFrom(SCREEN_MOMENT) });
+  await (film.steps.length === 0 || film.movesFromStart === true
+    ? page.clock.pauseAt(instantFrom(START_MOMENT))
+    : watchTimers(page));
+  if (film.movesFromStart === true) {
+    await keepEvenFrames(page);
+  }
+}
+
+async function keepEvenFrames(page: Page): Promise<void> {
+  await page.addInitScript(
+    ({ frame, start }) => {
+      const nativeFrame = requestAnimationFrame;
+      const now = (): number => Math.ceil((Date.now() - start) / frame) * frame;
+      Object.assign(performance, { now });
+      Object.assign(globalThis, {
+        requestAnimationFrame: (draw: FrameRequestCallback): number =>
+          nativeFrame(() => draw(now())),
+      });
+    },
+    { frame: DRAWN_FRAME_IN_MILLISECONDS, start: instantFrom(START_MOMENT).getTime() },
+  );
 }
 
 async function finishAnimations(page: Page): Promise<void> {
