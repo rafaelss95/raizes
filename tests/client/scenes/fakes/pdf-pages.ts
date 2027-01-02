@@ -1,5 +1,5 @@
+import { PDFDocument, PDFRawStream } from '@cantoo/pdf-lib';
 import { inflateSync } from 'node:zlib';
-import { PDFDocument, PDFRawStream } from 'pdf-lib';
 
 const HEXADECIMAL = 'hex';
 const SHOWN_TEXT_PATTERN = /<([\dA-F]+)> Tj/gu;

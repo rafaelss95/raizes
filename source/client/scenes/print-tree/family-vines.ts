@@ -29,7 +29,7 @@ const STRAIGHT_REACH = 34;
 export class FamilyVines {
   readonly #inkOf: (id: string) => string;
   readonly #leafPlaces = new Set<string>();
-  readonly #leaves: PrintShape[] = [];
+  readonly #leaves = new Map<string, LeafGroup>();
   readonly #line = ancestorDepths(family().startPersonId);
   readonly #noise: Noise = noiseFrom('vines');
   readonly #stems: PrintShape[] = [];
@@ -69,7 +69,12 @@ export class FamilyVines {
   }
 
   shapes(): ReadonlyArray<PrintShape> {
-    return [this.#stems, this.#leaves].flat();
+    const leaves = [...this.#leaves.values()].map(({ fill, opacity, paths }) => ({
+      fill,
+      opacity,
+      path: paths.join(''),
+    }));
+    return [this.#stems, leaves].flat();
   }
 
   #growLeaves(points: ReadonlyArray<Point>, ink: string): void {
@@ -86,15 +91,17 @@ export class FamilyVines {
       this.#leafPlaces.add(place);
       turn = -turn;
       const angle = Math.atan2(point.y - before.y, point.x - before.x);
-      this.#leaves.push({
-        fill: ink,
-        opacity: this.#noise.pick([0.55, 0.7, 0.85]),
-        path: leafPath(
+      const opacity = this.#noise.pick([0.55, 0.7, 0.85]);
+      const key = `${ink} ${opacity}`;
+      const group = this.#leaves.get(key) ?? { fill: ink, opacity, paths: [] };
+      group.paths.push(
+        leafPath(
           point,
           angle + turn * 0.84 + this.#noise.spread(0.3),
           this.#noise.between(3.2, 4.6),
         ),
-      });
+      );
+      this.#leaves.set(key, group);
     }
   }
 
@@ -219,6 +226,8 @@ function startHeight({ parentIds }: FamilyLink, { blocks }: FamilyRow): number {
 type LanePlaces = { lanes: ReadonlyArray<Point> };
 
 type LaneStem = LanePlaces & StemEnds;
+
+type LeafGroup = { fill: string; opacity: number; paths: string[] };
 
 type Stem = { isStraight: boolean; points: ReadonlyArray<Point> };
 

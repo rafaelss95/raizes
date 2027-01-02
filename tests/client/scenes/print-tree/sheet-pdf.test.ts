@@ -1,4 +1,4 @@
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument } from '@cantoo/pdf-lib';
 import { expect, test } from 'vitest';
 import { printedSheet } from '#source/client/scenes/print-tree/sheet-pdf';
 import { sampleSheet } from '#tests/client/scenes/fakes/sample-sheet';
@@ -28,4 +28,12 @@ test('writes one page for each sheet and the drawing only once', async () => {
     Array.from({ length: 6 }, () => Math.round(420 * POINTS_PER_MILLIMETER)),
   );
   expect(bytes.length).toBeLessThan(single.length * 3);
+});
+
+test('stores a transparency only for the shape that has one', async () => {
+  const bytes = await printedSheet(sampleSheet, { paperWidth: 420, title: 'Sample tree' });
+  const file = await PDFDocument.load(bytes);
+  const entries = file.context.enumerateIndirectObjects().map(([, entry]) => String(entry));
+  const transparencies = entries.join('\n').match(/\/GS-/gu);
+  expect(transparencies).toHaveLength(1);
 });

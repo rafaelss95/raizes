@@ -1,6 +1,6 @@
-import type { Color, PDFPage } from 'pdf-lib';
+import type { Color, PDFPage } from '@cantoo/pdf-lib';
+import { LineJoinStyle, PDFDocument, rgb, setLineJoin } from '@cantoo/pdf-lib';
 import { hexadecimalFrom } from '@rafaelss95/toolkit/parsed-number';
-import { LineJoinStyle, PDFDocument as PortableDocument, rgb, setLineJoin } from 'pdf-lib';
 import type {
   PrintPaper,
   PrintShape,
@@ -15,7 +15,7 @@ export async function printedSheet(
   sheet: PrintSheet,
   { paperWidth, title }: PrintPaper,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  const document = await PortableDocument.create();
+  const document = await PDFDocument.create();
   const { across, down } = sheet.grid;
   const bleed = CUT_MILLIMETERS * POINTS_PER_MILLIMETER;
   const width = paperWidth * POINTS_PER_MILLIMETER;
@@ -38,7 +38,7 @@ async function wholeDrawing(
   { background, height, shapes, width }: PrintSheet,
   drawnWidth: number,
 ): Promise<PDFPage> {
-  const document = await PortableDocument.create();
+  const document = await PDFDocument.create();
   const bleed = CUT_MILLIMETERS * POINTS_PER_MILLIMETER;
   const scale = drawnWidth / width;
   const page = document.addPage([drawnWidth + bleed * 2, height * scale + bleed * 2]);
