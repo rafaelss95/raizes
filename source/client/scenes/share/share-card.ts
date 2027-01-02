@@ -1,6 +1,7 @@
 import { numberOrNull } from '@rafaelss95/toolkit/parsed-number';
 import { isViewer } from '#source/client/app/viewer';
 import { firstName } from '#source/client/family/names';
+import { newCanvas } from '#source/client/scenes/camera/canvas-frame';
 import { drawOpeningFrame } from '#source/client/scenes/opening/opening-drawing';
 import { distinctPersonCount } from '#source/client/scenes/opening/opening-placement';
 import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
@@ -29,9 +30,7 @@ const glowColors = [
 
 export async function drawnShareCard(id: string): Promise<ShareCard> {
   const { height, scale, width } = card;
-  const canvas = document.createElement('canvas');
-  canvas.width = width * scale;
-  canvas.height = height * scale;
+  const canvas = newCanvas({ height: height * scale, width: width * scale });
   const { ancestorCount, picture } = openingPicture(id);
   const who = isViewer(id) ? shareCopy.me : firstName(id);
   const count = ancestorCountText(ancestorCount);
@@ -82,7 +81,7 @@ function loadedLogo(): Promise<HTMLImageElement | null> {
 }
 
 function openingPicture(id: string): OpeningPicture {
-  const picture = document.createElement('canvas');
+  const picture = newCanvas(card);
   const stage = { ...card, canvas: picture };
   const scene = buildOpeningScene(id, stage);
   drawOpeningFrame(scene, scene.arrival + SETTLED_TIME, stage);

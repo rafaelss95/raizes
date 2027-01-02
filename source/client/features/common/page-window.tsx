@@ -9,6 +9,7 @@ export function PageWindow(props: PageWindowProps): ReactNode {
       aside={props.aside}
       back={props.back}
       closeLabel={commonTexts.close}
+      cover={props.cover}
       focus={props.focus}
       foot={props.foot}
       height={props.height}
@@ -22,6 +23,7 @@ export function PageWindow(props: PageWindowProps): ReactNode {
       title={props.title}
       top={props.top}
       topLook={props.topLook}
+      valueUse={props.valueUse}
       width={props.width}
     >
       {props.children}

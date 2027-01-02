@@ -2,12 +2,14 @@ import { expect, test } from 'vitest';
 import type { HeldFrames } from '#tests/client/scenes/fakes/held-frames';
 import { elementOf } from '#source/client/page/dom';
 import { BookFilm } from '#source/client/scenes/book-film/book-film';
+import { blankSheet } from '#source/client/scenes/book-film/sheets';
 import { showControlsPage } from '#tests/client/controls/fakes/controls-page';
 import { FakeCanvas, textsOn } from '#tests/client/scenes/fakes/fake-canvas';
 import { holdFrames } from '#tests/client/scenes/fakes/held-frames';
 
 const FRAME_IN_MILLISECONDS = 100;
 const LONGEST_FILM_IN_FRAMES = 600;
+const BLANK = 10;
 const MARKUP = `<svg><g id="brand-tree"><g class="trunk"><path d="M1 2l2 2"/></g><g class="foliage">${'<path d="M300 200l40 60"/>'.repeat(6)}</g></g></svg><canvas data-element="book-film"></canvas>`;
 const look = {
   names: [
@@ -21,11 +23,11 @@ function drawnCount(): number {
   return FakeCanvas.paintedCanvases().flatMap(({ calls }) => calls).length;
 }
 
-function openFilm(isMotionReduced: boolean): Projector {
+function openFilm(isMotionReduced: boolean, isFinished = false): Projector {
   showControlsPage({ isMotionReduced, markup: MARKUP });
   FakeCanvas.forgetPainted();
   const frames = holdFrames();
-  const film = new BookFilm(elementOf('book-film', HTMLCanvasElement), look);
+  const film = new BookFilm(elementOf('book-film', HTMLCanvasElement), { ...look, isFinished });
   return { ...frames, film };
 }
 
@@ -79,6 +81,24 @@ test('stops when the window starts over', () => {
   const { cancel, film } = openFilm(false);
   film.stop();
   expect(cancel).toHaveBeenCalledOnce();
+});
+
+test('goes on in the canvas of a window that opened again', () => {
+  const projector = openFilm(false);
+  play(projector, 100);
+  const { canvas } = blankSheet({ height: BLANK, width: BLANK });
+  projector.film.showOn(canvas);
+  const first = drawnCount();
+  expect(canvas.width).not.toBe(BLANK);
+  projector.film.showOn(canvas);
+  expect(drawnCount()).toBe(first);
+});
+
+test('shows the closed book at once when it is already written', () => {
+  const projector = openFilm(false, true);
+  projector.film.tell(1);
+  expect(projector.waiting).toHaveLength(0);
+  expect(writtenTexts()).toContain('of Ana');
 });
 
 type Projected = { film: BookFilm };

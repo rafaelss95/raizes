@@ -14,7 +14,7 @@ export enum BranchLook {
 const RETRY_PATH = 'M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500';
 const pictures = {
   [LoadingPicture.BRANCH]: Branch,
-  [LoadingPicture.PAPER]: Paper,
+  [LoadingPicture.PAPER]: PaperLeaf,
 } satisfies Record<LoadingPicture, (props: BranchProps) => ReactNode>;
 
 export function Loading(props: LoadingProps): ReactNode {
@@ -69,9 +69,7 @@ export function Branch({ look = BranchLook.USUAL }: BranchProps): ReactNode {
 function Failure(props: FailureProps): ReactNode {
   return (
     <>
-      <svg aria-hidden="true" className="loading-retry" viewBox="0 0 24 24">
-        <path d={RETRY_PATH} />
-      </svg>
+      <RetryDrawing />
       <span className="loading-failure">{props.failure.text}</span>
       <button
         className="button loading-again"
@@ -85,10 +83,18 @@ function Failure(props: FailureProps): ReactNode {
   );
 }
 
-function Paper(): ReactNode {
+export function PaperLeaf(): ReactNode {
   return (
     <svg aria-hidden="true" className="loading-leaf" viewBox="0 -6 16 12">
       <use href="#leaf-shape" />
+    </svg>
+  );
+}
+
+export function RetryDrawing(): ReactNode {
+  return (
+    <svg aria-hidden="true" className="loading-retry" viewBox="0 0 24 24">
+      <path d={RETRY_PATH} />
     </svg>
   );
 }

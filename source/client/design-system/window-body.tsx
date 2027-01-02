@@ -12,6 +12,7 @@ export function WindowBody(props: WindowBodyProps): ReactNode {
         aria-live={props.isLive === true ? 'polite' : undefined}
         className="window-body"
         data-part="window-body"
+        inert={props.isCovered}
         ref={body}
       >
         {props.children}
@@ -42,6 +43,11 @@ export function useStartOfList(list: RefObject<HTMLElement | null>, value: strin
   }, [list, value]);
 }
 
-type WindowBodyProps = { children: ReactNode; isLive?: boolean | undefined; value: string };
+type WindowBodyProps = {
+  children: ReactNode;
+  isCovered?: boolean | undefined;
+  isLive?: boolean | undefined;
+  value: string;
+};
 
 type WindowPlaceProps = { children: ReactNode };
