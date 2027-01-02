@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { ScreenProps } from '#source/client/windows/window-screens';
 import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
+import { MotionScope } from '#source/client/design-system/motion-scope';
 import {
+  Window,
+  WindowFocus,
   WindowHeight,
   WindowLayer,
   WindowTop,
@@ -11,6 +14,7 @@ import {
 } from '#source/client/design-system/window';
 import { useCloseGuard } from '#source/client/design-system/window-frame';
 import { PageWindow } from '#source/client/features/common/page-window';
+import { elementOf } from '#source/client/page/dom';
 import { registerScreen } from '#source/client/windows/register-screen';
 import { settled, showScreenPage } from '#tests/client/windows/screen-page';
 
@@ -84,4 +88,28 @@ test('stays open while its screen does not let it close', async () => {
   canClose.mockReturnValue(true);
   await settled(() => closeWindow(WindowName.TOUR));
   expect(openWindows().has(WindowName.TOUR)).toBe(false);
+});
+
+test('holds the focus and shows the help beside the title when a window asks', async () => {
+  await settled(() => closeWindow(WindowName.TOUR));
+  render(
+    <MotionScope>
+      <Window
+        closeLabel="Rio"
+        focus={WindowFocus.HELD}
+        help={parts.mark}
+        title={TITLE}
+        top={parts.top}
+        topLook={WindowTop.CHOICES}
+        width={WindowWidth.LARGE}
+      >
+        {parts.aside}
+      </Window>
+    </MotionScope>,
+  );
+  const element = screen.getByRole('dialog', { name: TITLE });
+  expect(element).toHaveAttribute('data-width', WindowWidth.LARGE);
+  expect(element).toHaveTextContent(parts.mark);
+  expect(element).toHaveTextContent(parts.top);
+  expect(elementOf('page-header', HTMLElement)).toHaveAttribute('aria-hidden', 'true');
 });

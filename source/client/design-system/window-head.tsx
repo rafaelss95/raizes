@@ -7,8 +7,7 @@ import { BackIcon, CloseIcon } from '#source/client/design-system/icon';
 const pressedTitle = <span />;
 
 export function WindowHead({ frame, head }: WindowHeadProps): ReactNode {
-  const { back, mark } = head;
-  const title = <WindowTitle head={head} />;
+  const { back } = head;
   return (
     <div className="window-head">
       {back == null ? null : (
@@ -22,14 +21,7 @@ export function WindowHead({ frame, head }: WindowHeadProps): ReactNode {
           <BackIcon />
         </button>
       )}
-      {mark == null ? (
-        title
-      ) : (
-        <div className="marked-head">
-          {title}
-          {mark}
-        </div>
-      )}
+      <TitleRow head={head} />
       {head.aside}
       <IconButton
         icon={CloseIcon}
@@ -37,6 +29,26 @@ export function WindowHead({ frame, head }: WindowHeadProps): ReactNode {
         onPress={() => frame.onClose()}
         part="close"
       />
+    </div>
+  );
+}
+
+function TitleRow({ head }: WindowTitleProps): ReactNode {
+  const title = <WindowTitle head={head} />;
+  if (head.mark != null) {
+    return (
+      <div className="marked-head">
+        {title}
+        {head.mark}
+      </div>
+    );
+  }
+  return head.help == null ? (
+    title
+  ) : (
+    <div className="label-row">
+      {title}
+      {head.help}
     </div>
   );
 }
@@ -63,6 +75,7 @@ export type WindowHeadParts = {
   aside?: ReactNode;
   back?: WindowBack | undefined;
   closeLabel: string;
+  help?: ReactNode;
   mark?: ReactNode;
   onTitlePress?: (() => void) | undefined;
   title: string;

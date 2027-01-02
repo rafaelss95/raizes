@@ -14,6 +14,11 @@ import { WindowHead } from '#source/client/design-system/window-head';
 import { largeScreenMove, smallScreenMove } from '#source/client/design-system/window-motion';
 import '#source/client/design-system/window.css';
 
+export enum WindowFocus {
+  FREE = 'free',
+  HELD = 'held',
+}
+
 export enum WindowHeight {
   CONTENT = 'content',
   STEADY = 'steady',
@@ -25,16 +30,23 @@ export enum WindowLayer {
 }
 
 export enum WindowTop {
+  CHOICES = 'choices',
   TABS = 'tabs',
   TOOLS = 'tools',
 }
 
 export enum WindowWidth {
+  LARGE = 'large',
   USUAL = 'usual',
   WIDE = 'wide',
 }
 
+const focusModes = {
+  [WindowFocus.FREE]: false,
+  [WindowFocus.HELD]: 'trap-focus',
+} as const satisfies Record<WindowFocus, boolean | 'trap-focus'>;
 const topClasses = {
+  [WindowTop.CHOICES]: 'window-choices',
   [WindowTop.TABS]: 'sheet-tabs',
   [WindowTop.TOOLS]: 'people-tools',
 } satisfies Record<WindowTop, string>;
@@ -48,7 +60,7 @@ export function Window(props: WindowProps): ReactNode {
   return (
     <Dialog.Root
       disablePointerDismissal
-      modal={false}
+      modal={focusModes[props.focus ?? WindowFocus.FREE]}
       onOpenChange={(_isOpen, change) => {
         const isAnswered = change.reason === ESCAPE_REASON && change.event.defaultPrevented;
         change.allowPropagation();
@@ -139,6 +151,7 @@ type WindowBoxProps = FramedWindowProps & StillProps;
 
 type WindowParts = {
   children: ReactNode;
+  focus?: WindowFocus | undefined;
   foot?: ReactNode;
   height?: WindowHeight | undefined;
   isLive?: boolean | undefined;
