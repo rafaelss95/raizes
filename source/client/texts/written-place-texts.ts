@@ -4,5 +4,5 @@ export const writtenPlaceTexts = {
   countryPattern: /^(?:Argentina|Bélgica|Espanha|França|Itália|Portugal)$/u,
   islandPattern: /^ilha (?=d[aeo] )/u,
   islandWord: 'Ilha ',
-  startPattern: /^(?:em |natural d[aeo] |d[ao] )/iu,
+  startPattern: /^(?:em |hoje |natural d[aeo] |d[ao] )/iu,
 } as const;

@@ -21,6 +21,7 @@ test.each([
   ['1751, Lago/SP (com 73 anos)', 'Lago, SP, Brasil'],
   ['Por volta de 1596, em Lago/SP', 'Lago, SP, Brasil'],
   ['15/10/1691, Igreja Velha, Lago/SP', 'Lago, SP, Brasil'],
+  ['1774, Lagoa Velha, hoje Lago/SP', 'Lago, SP, Brasil'],
   ['04/05/1611, Ribeira, Porto, Portugal', 'Ribeira, Porto, Portugal'],
   ['Natural da ilha da Garça, Portugal', 'Ilha da Garça, Portugal'],
   ['Do Porto, Portugal', 'Porto, Portugal'],
