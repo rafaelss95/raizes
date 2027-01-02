@@ -9,6 +9,7 @@ The build refuses `data/family.json` when it breaks one of these rules, so nobod
 | `paper-rules.ts`         | A link of a person that opens a document the sheet already shows, and an item of `sourcePages` that is written twice or that no source uses                                                             |
 | `life-rules.ts`          | A death without `isDeceased`, `isDeceased` of someone without a death who was born less than 100 years ago, a date proven by a paper that is not named, and a city that the map does not have           |
 | `word-rules.ts`          | Outside quotation marks, a word of the old papers, a form of "morrer", or an em dash, a teller written as text instead of `{person:<id>}`, and a discovery that does not give the full name of everyone |
+| `mistake-rules.ts`       | A mistake of a paper about nobody of the tree, without how we know it, or with quoted words that the transcription does not have                                                                        |
 | `private-name-rules.ts`  | The full name of someone of the family in a public file of the repository                                                                                                                               |
 
 A new word of the old papers goes in `source/client/texts/word-rule-texts.ts`.

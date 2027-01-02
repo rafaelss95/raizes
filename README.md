@@ -49,6 +49,7 @@ pnpm run dev
 - [Coding standards](docs/coding-standards.md): These rules apply to every change in this repository, on top of the coding standards of the toolkit
 - [First visit](docs/first-visit.md): Who opens the site for the first time sees the opening film, and only the mark of the site may come before it
 - [Lint exceptions](docs/lint-exceptions.md): This table lists the lint rules this repository turns off on top of the exceptions of the toolkit
+- [Mistakes of the papers](docs/paper-mistakes.md): `?stories=discoveries,mistakes` lists what a paper says wrong, what is right, and how we know it
 - [Operations](docs/operations.md): This guide covers local development, the encrypted files, the build, and the Cloudflare Worker that serves the site
 - [Proof of each link](docs/link-proofs.md): The build refuses a link between a person and a parent whose level asks for a proof that `data/family.json` does not have
 - [Rules of the family file](docs/family-file-rules.md): The build refuses `data/family.json` when it breaks one of these rules, so nobody has to remember them

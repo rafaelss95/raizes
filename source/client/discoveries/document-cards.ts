@@ -2,6 +2,7 @@ import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
 import type { FamilyDocument } from '#source/client/family/family-types';
 import { cardOf } from '#source/client/discoveries/discovery-card';
 import { family, findPerson } from '#source/client/family/family-store';
+import { DiscoveryTopic } from '#source/client/family/family-types';
 import { discoveriesTexts } from '#source/client/texts/discoveries-texts';
 
 const { otherDocuments } = discoveriesTexts;
@@ -30,7 +31,8 @@ function cardAbout(
   isAbout: (document: FamilyDocument) => boolean,
 ): ReadonlyArray<DiscoveryCard> {
   const { discoveries = [], documents } = family();
-  const told = new Set(discoveries.flatMap(({ documentIds }) => documentIds));
+  const stories = discoveries.filter(({ topic }) => topic !== DiscoveryTopic.MISTAKE);
+  const told = new Set(stories.flatMap(({ documentIds }) => documentIds));
   const others = documents.filter(
     (document) => !told.has(document.id) && isOfDeceased(document) && isAbout(document),
   );

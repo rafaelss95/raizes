@@ -63,7 +63,7 @@ Siblings without a date of birth keep the order of the list of people. `source/c
 - `facts`: what happened, with the date and the place.
 - `people`: everyone the paper cites, with the role, the name as written, and the age, occupation, birthplace, residence, and marital status when the paper says them. `of` is the `id` of the cited person that the role is about: the father of the groom has the `id` of the groom.
 - `filiation` of a cited person: `illegitimate`, `legitimate`, or `natural`, as the paper calls the child. Nothing when the paper does not say it.
-- `matters`: the cases that the paper tells, for the discoveries.
+- `matters`: the cases that the paper tells, for the discoveries. `mistakes`: what it says wrong, in [paper mistakes](paper-mistakes.md).
 - `places`: the lines of the transcription that say it.
 - `unread`: what the paper has and nobody could read. Never fill it in.
 
@@ -654,7 +654,7 @@ The window opens on `Melhores`, at `?stories`, and `?stories=branches` opens the
 
 ## Discoveries
 
-The discoveries are the last tab of the stories window, at `?stories=discoveries,<topic>`. The topics are `cases`, `records`, `slavery`, and `work`, and it opens on the records. A topic without content does not appear. The old `?discoveries=<topic>` still opens it.
+The discoveries are the last tab of the stories window, at `?stories=discoveries,<topic>`. The topics are `cases`, `mistakes`, `records`, `slavery`, and `work`, and it opens on the records. A topic without content does not appear. The old `?discoveries=<topic>` still opens it.
 
 The page computes what the fields of `data/family.json` can tell, in `source/client/discoveries`, so a new person or fact appears by itself. The records are the longest life, the longest marriage, the most marriages, the youngest marriage, the most common name, the city with the most people, and the oldest birth and document.
 

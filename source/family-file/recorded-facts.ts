@@ -46,7 +46,7 @@ function documentText({ document }: Citation): string {
   return recordedFactsTexts.fromDocument(document.kind, document.year);
 }
 
-function paperDate({ document, record }: Citation): string {
+export function paperDate({ document, record }: Citation): string {
   const dates = record.facts.flatMap(({ date = '' }) =>
     FULL_DATE_PATTERN.test(date) && date.endsWith(document.year) ? [date] : [],
   );

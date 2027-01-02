@@ -12,6 +12,7 @@ accessibility problems:
     - button "Recordes"
     - button "Casos" [pressed]
     - button "Trabalho"
+    - button "Enganos"
   - heading "Quem nasceu fora do Brasil" [level=3]
   - article:
     - paragraph: Vila Serena, Portugal
