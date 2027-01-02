@@ -25,7 +25,7 @@ export function placedNames(text: string): PlacedNames {
   return { names, plain: replacedNames(text, (_id, name) => name) };
 }
 
-export function replacedNames(text: string, replace: (id: string, name: string) => string): string {
+function replacedNames(text: string, replace: (id: string, name: string) => string): string {
   return text.replaceAll(NAME_PATTERN, (_match, id: string, name: string) => replace(id, name));
 }
 
@@ -35,6 +35,25 @@ export function shortName(id: string): string {
 
 export function shortNames(ids: ReadonlyArray<string>): string {
   return listedText(ids.map((id) => shortName(id)));
+}
+
+export function storyTextParts(text: string): ReadonlyArray<StoryTextPart> {
+  const linked = new Set<string>();
+  let start = 0;
+  const parts = [...text.matchAll(NAME_PATTERN)].flatMap((match) => {
+    const [marked, id = '', name = ''] = match;
+    const before = text.slice(start, match.index);
+    const personId = linked.has(id) ? null : id;
+    start = match.index + marked.length;
+    linked.add(id);
+    return [
+      { personId: null, text: before },
+      { personId, text: name },
+    ];
+  });
+  return [...parts, { personId: null, text: text.slice(start) }].filter(
+    (part) => part.text.length > 0,
+  );
 }
 
 export function subjectOf(id: string): string {
@@ -49,3 +68,5 @@ function named(id: string, name: string): string {
 export type PlacedName = { id: string; start: number };
 
 type PlacedNames = { names: ReadonlyArray<PlacedName>; plain: string };
+
+export type StoryTextPart = { personId: string | null; text: string };

@@ -1,7 +1,8 @@
 import type { Point } from '#source/client/motion/curves';
+import type { LeafSpray } from '#source/client/tree/leaf-spray';
 import type { InkPalette } from '#source/client/tree/tree-ink';
 import { bezierPoints, ribbonPath } from '#source/client/motion/curves';
-import { leafSprayHtml, seededRandom } from '#source/client/tree/leaf-spray';
+import { seededRandom } from '#source/client/tree/leaf-spray';
 
 const DRAWN_GROUND = 318;
 const LAST_LEVEL = 5;
@@ -14,18 +15,16 @@ const groundRoots = [
   { depth: 60, reach: -46, thickness: 7 },
   { depth: 58, reach: 50, thickness: 7 },
 ];
-const LEAF_SYMBOL =
-  '<defs><g id="engraving-leaf"><path d="M0 0 C 3.500 -4.600 10 -5.200 16 0 C 10 5.200 3.500 4.600 0 0 Z"/><path d="M1 0 H 13.500" fill="none" stroke="var(--paper)" stroke-width=".7" opacity=".7"/></g></defs>';
 
-export function timelineTreeHtml(width: number, ground: number, inks: InkPalette): string {
+export function timelineTree(width: number, ground: number, inks: InkPalette): TimelineTree {
   const canopy: Canopy = {
     inks,
-    leaves: [],
     limbs: [],
     middle: width / 2,
     scale: ground / DRAWN_GROUND,
+    sprays: [],
   };
-  const { leaves, limbs, middle, scale } = canopy;
+  const { limbs, middle, scale, sprays } = canopy;
   growLimb(canopy, {
     angle: -Math.PI / 2,
     length: 44 * scale,
@@ -35,27 +34,34 @@ export function timelineTreeHtml(width: number, ground: number, inks: InkPalette
     x: middle,
     y: ground - 34 * scale,
   });
-  const roots = groundRoots.map((root) => groundRootHtml(root, { ground, middle, scale }));
-  return `${LEAF_SYMBOL}<g class="timeline-canopy"><g fill="${inks.limb}" class="wood" data-part="wood">${trunkHtml(middle, ground, scale)}${limbs.join('')}${roots.join('')}</g>${leaves.join('')}</g>`;
+  return {
+    limbs,
+    rootPaths: groundRoots.flatMap((root) => groundRootPaths(root, { ground, middle, scale })),
+    sprays,
+    trunkPath: trunkPath(middle, ground, scale),
+  };
 }
 
-function foliageHtml({ inks, middle, scale }: Canopy, limb: GrowingLimb, end: Point): string {
+function foliageOf({ inks, middle, scale }: Canopy, limb: GrowingLimb, end: Point): Foliage {
   const { angle, level, seed } = limb;
-  const spray = leafSprayHtml({
-    angle: angle + (seededRandom(seed, 5) - 0.5) * 0.5,
-    color: inks.limb,
-    inks: end.x < middle ? inks.fatherLeaves : inks.motherLeaves,
-    length: (level === LAST_LEVEL ? 26 : 20) * scale * (0.85 + 0.4 * seededRandom(seed, 6)),
-    seed,
-    ...end,
-  });
-  return `<g class="foliage" data-origin="${end.x.toFixed(0)} ${end.y.toFixed(0)}" data-level="${level}">${spray}</g>`;
+  return {
+    level,
+    origin: end,
+    spray: {
+      angle: angle + (seededRandom(seed, 5) - 0.5) * 0.5,
+      color: inks.limb,
+      inks: end.x < middle ? inks.fatherLeaves : inks.motherLeaves,
+      length: (level === LAST_LEVEL ? 26 : 20) * scale * (0.85 + 0.4 * seededRandom(seed, 6)),
+      seed,
+      ...end,
+    },
+  };
 }
 
-function groundRootHtml(
+function groundRootPaths(
   { depth, reach, thickness }: (typeof groundRoots)[number],
   { ground, middle, scale }: Ground,
-): string {
+): ReadonlyArray<string> {
   const side = Math.sign(reach);
   const end = { x: middle + reach * scale, y: ground + depth * scale };
   const points = bezierPoints(
@@ -78,9 +84,9 @@ function groundRootHtml(
       ],
       8,
     );
-    return `<path d="${ribbonPath(curvePoints, 2.6 * scale, 0.6)}"/>`;
+    return ribbonPath(curvePoints, 2.6 * scale, 0.6);
   });
-  return `<path d="${ribbonPath(points, thickness * scale, 0.8)}"/>${rootlets.join('')}`;
+  return [ribbonPath(points, thickness * scale, 0.8), ...rootlets];
 }
 
 function growLimb(canopy: Canopy, limb: GrowingLimb): void {
@@ -92,11 +98,9 @@ function growLimb(canopy: Canopy, limb: GrowingLimb): void {
   });
   const end = along(0, 1);
   const points = bezierPoints([{ x, y }, along(-bend, 0.35), along(bend * 0.4, 0.7), end], 10);
-  canopy.limbs.push(
-    `<path data-level="${level}" d="${ribbonPath(points, thickness, thickness * 0.66)}"/>`,
-  );
+  canopy.limbs.push({ level, path: ribbonPath(points, thickness, thickness * 0.66) });
   if (level >= LEAF_LEVEL) {
-    canopy.leaves.push(foliageHtml(canopy, limb, end));
+    canopy.sprays.push(foliageOf(canopy, limb, end));
   }
   if (level === LAST_LEVEL) {
     return;
@@ -115,9 +119,9 @@ function growLimb(canopy: Canopy, limb: GrowingLimb): void {
   }
 }
 
-function trunkHtml(middle: number, ground: number, scale: number): string {
+function trunkPath(middle: number, ground: number, scale: number): string {
   const at = (x: number, y: number): string => `${middle + x * scale} ${ground - y * scale}`;
-  return `<path d="M ${at(-17, 0)} C ${at(-11, 14)} ${at(-10.5, 26)} ${at(-9.5, 52)} L ${at(9.5, 52)} C ${at(10.5, 26)} ${at(11, 14)} ${at(17, 0)} Z"/>`;
+  return `M ${at(-17, 0)} C ${at(-11, 14)} ${at(-10.5, 26)} ${at(-9.5, 52)} L ${at(9.5, 52)} C ${at(10.5, 26)} ${at(11, 14)} ${at(17, 0)} Z`;
 }
 
 function twigTurns(level: number, seed: string): ReadonlyArray<number> {
@@ -128,11 +132,13 @@ function twigTurns(level: number, seed: string): ReadonlyArray<number> {
 
 type Canopy = {
   inks: InkPalette;
-  leaves: string[];
-  limbs: string[];
+  limbs: TreeLimb[];
   middle: number;
   scale: number;
+  sprays: Foliage[];
 };
+
+export type Foliage = { level: number; origin: Point; spray: LeafSpray };
 
 type Ground = { ground: number; middle: number; scale: number };
 
@@ -145,3 +151,12 @@ type GrowingLimb = {
   x: number;
   y: number;
 };
+
+export type TimelineTree = {
+  limbs: ReadonlyArray<TreeLimb>;
+  rootPaths: ReadonlyArray<string>;
+  sprays: ReadonlyArray<Foliage>;
+  trunkPath: string;
+};
+
+type TreeLimb = { level: number; path: string };

@@ -1,11 +1,12 @@
 import type { DiscoveryCard } from '#source/client/discoveries/discovery-card';
+import type { DiscoveryLink, DiscoveryLinkRow } from '#source/client/discoveries/discovery-links';
 import type { DiscoverySection } from '#source/client/discoveries/discovery-sections';
 import type { ListSection } from '#source/client/windows/growing-list';
 import { personAddress } from '#source/client/app/page-address';
 import { bestDiscoveries, subjectKinship } from '#source/client/discoveries/best-discoveries';
+import { DiscoveryLinkKind, discoveryLinkRows } from '#source/client/discoveries/discovery-links';
 import { discoverySections } from '#source/client/discoveries/discovery-sections';
 import { discoveryTabs, DiscoveryTab } from '#source/client/discoveries/discovery-tabs';
-import { family, personOf } from '#source/client/family/family-store';
 import { escapedHtml } from '#source/client/page/dom';
 import { discoveriesValue } from '#source/client/stories/stories-tabs';
 import { topicsHtml } from '#source/client/stories/topics';
@@ -95,46 +96,24 @@ function rowsOf(cards: ReadonlyArray<DiscoveryCard>): ListSection['rows'] {
   return cards.map((card) => (): string => cardHtml(card));
 }
 
-function documentRow(ids: ReadonlyArray<string>): LinkRow {
-  const documents = family().documents.filter(({ id }) => ids.includes(id));
-  const { documentLabel, documentsLabel } = discoveriesTexts;
-  const isSingle = documents.length === 1;
-  const hasOwnYears = new Set(documents.map(({ year }) => year)).size === documents.length;
-  const links = documents
-    .toSorted((one, other) => one.year.localeCompare(other.year))
-    .map(
-      ({ id, title, year }) =>
-        `<button aria-label="${escapedHtml(title)}" class="discovery-link" data-document="${escapedHtml(id)}" type="button">${isSingle ? documentLabel : escapedHtml(hasOwnYears ? year : title)}</button>`,
-    );
-  return { label: isSingle ? '' : documentsLabel, links };
+function linkHtml({ id, kind, text, title }: DiscoveryLink): string {
+  const shownId = escapedHtml(id);
+  switch (kind) {
+    case DiscoveryLinkKind.DOCUMENT:
+      return `<button aria-label="${escapedHtml(title)}" class="discovery-link" data-document="${shownId}" type="button">${escapedHtml(text)}</button>`;
+    case DiscoveryLinkKind.PERSON:
+      return `<a class="discovery-link" href="${escapedHtml(personAddress(id))}" data-go-to-person="${shownId}">${escapedHtml(text)}</a>`;
+  }
 }
 
-function linkRowHtml({ label, links }: LinkRow): string {
+function linkRowHtml({ label, links }: DiscoveryLinkRow): string {
   const labelHtml = label.length === 0 ? '' : `<span class="discovery-links-label">${label}</span>`;
-  return links.length === 0
-    ? ''
-    : `${labelHtml}<div class="discovery-links-list">${links.join('')}</div>`;
+  return `${labelHtml}<div class="discovery-links-list">${links.map((link) => linkHtml(link)).join('')}</div>`;
 }
 
-function linksHtml({ documentIds, personIds }: DiscoveryCard): string {
-  const rows = [documentRow(documentIds), personRow(personIds)];
-  const unlabeled = rows.flatMap(({ label, links }) => (label.length === 0 ? links : []));
-  const labeled = rows.filter(({ label }) => label.length > 0);
-  const rowsHtmlParts = [{ label: '', links: unlabeled }, labeled]
-    .flat()
-    .map((row) => linkRowHtml(row));
-  const rowsHtml = rowsHtmlParts.join('');
-  return rowsHtml.length === 0 ? '' : `<div class="discovery-links">${rowsHtml}</div>`;
-}
-
-function personRow(ids: ReadonlyArray<string>): LinkRow {
-  const { peopleLabel, personLabel } = discoveriesTexts;
-  const isSingle = ids.length === 1;
-  const links = ids.map((id) => {
-    const { name } = personOf(id);
-    return `<a class="discovery-link" href="${escapedHtml(personAddress(id))}" data-go-to-person="${escapedHtml(id)}">${isSingle ? personLabel : escapedHtml(name)}</a>`;
-  });
-  return { label: isSingle ? '' : peopleLabel, links };
+function linksHtml(card: DiscoveryCard): string {
+  const rows = discoveryLinkRows(card).map((row) => linkRowHtml(row));
+  return rows.length === 0 ? '' : `<div class="discovery-links">${rows.join('')}</div>`;
 }
 
 function listSection({ cards, title }: DiscoverySection): ListSection {
@@ -150,5 +129,3 @@ function warningsHtml({ warnings }: DiscoveryCard): string {
     .map((warning) => `<p class="discovery-warning">${escapedHtml(warning)}</p>`)
     .join('');
 }
-
-type LinkRow = { label: string; links: ReadonlyArray<string> };

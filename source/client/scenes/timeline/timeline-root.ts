@@ -1,18 +1,18 @@
 import { numberFrom } from '@rafaelss95/toolkit/parsed-number';
 import type { Point } from '#source/client/motion/curves';
-import { bezierPoints, ribbonPath } from '#source/client/motion/curves';
+import type { MeasuredFact, RootMark } from '#source/client/scenes/timeline/root-drawing';
 import { SMOOTH_EASING } from '#source/client/motion/easing';
 import { elementOf, isMotionReduced } from '#source/client/page/dom';
 import { textScale } from '#source/client/page/text-scale';
+import { rootDrawing } from '#source/client/scenes/timeline/root-drawing';
 import { FactKind } from '#source/client/scenes/timeline/timeline-facts';
 import { NOW } from '#source/client/scenes/timeline/timeline-rows';
-import { timelineTreeHtml } from '#source/client/scenes/timeline/timeline-tree';
+import { timelineTree } from '#source/client/scenes/timeline/timeline-tree';
+import { timelineTreeHtml } from '#source/client/scenes/timeline/timeline-tree-html';
 import { treeInks } from '#source/client/tree/tree-ink';
 
-const END_THICKNESS_IN_PIXELS = 2;
 const NARROW_AXIS = 84;
 const WIDE_PAGE = 760;
-const ROOT_STEP = 16;
 const factMarks = {
   [FactKind.BAPTISM]:
     '<path d="M0 -6.500C3.500 -2 4.800 .3 4.800 2.400A4.800 4.800 0 0 1 -4.800 2.400C-4.800 .3 -3.500 -2 0 -6.500Z"/>',
@@ -32,7 +32,7 @@ export function drawTimeline(drawnShare: number): void {
   const treeSpace = elementOf('timeline-tree', HTMLElement);
   const { ground, treeHeight } = pageMeasures(page);
   drawRoot(drawnShare);
-  treeSpace.innerHTML = `<svg class="timeline-tree-drawing" width="${page.clientWidth}" height="${treeHeight + 60}" aria-hidden="true">${timelineTreeHtml(page.clientWidth, ground, treeInks)}</svg>`;
+  treeSpace.innerHTML = `<svg class="timeline-tree-drawing" width="${page.clientWidth}" height="${treeHeight + 60}" aria-hidden="true">${timelineTreeHtml(timelineTree(page.clientWidth, ground, treeInks), treeInks.limb)}</svg>`;
 }
 
 export function drawRoot(drawnShare: number): void {
@@ -46,19 +46,25 @@ export function drawRoot(drawnShare: number): void {
   const axis = isWide ? width / 2 : NARROW_AXIS * textScale();
   const lastYear = [...timelineYears().querySelectorAll('.year-label')].at(-1);
   const last = lastYear == null ? treeHeight : middleOf(lastYear, page).y;
-  const points = rootPoints({ axis, ground, last, middle: width / 2, start: treeHeight + 34 });
   const facts = [...timelineYears().querySelectorAll<HTMLElement>('.fact')].map((fact) =>
-    factDrawing(fact, axis, page),
+    measuredFact(fact, page),
   );
-  const ending = `<path d="M ${(axis + sway(last)).toFixed(1)} ${last - 9} l 6 9 l -6 9 l -6 -9 Z"/>`;
-  const rootlets = facts.map(({ rootlet }) => rootlet).join('');
-  const thickness = isWide ? 13 : 11;
-  const endThickness = thickness + (END_THICKNESS_IN_PIXELS - thickness) * drawnShare;
-  const drawing = `<path d="${ribbonPath(points, thickness, endThickness)}"/>${rootlets}${ending}`;
+  const { endingPath, marks, rootPath, rootletPaths } = rootDrawing({
+    axis,
+    drawnShare,
+    facts,
+    ground,
+    isWide,
+    last,
+    middle: width / 2,
+    treeHeight,
+  });
+  const paths = [rootPath, ...rootletPaths, endingPath].map((path) => `<path d="${path}"/>`);
+  const drawing = paths.join('');
   root.setAttribute('viewBox', `0 0 ${width} ${height}`);
   root.setAttribute('width', String(width));
   root.setAttribute('height', String(height));
-  root.innerHTML = `<clipPath id="until-the-end"><rect width="${width}" height="0"/></clipPath><g fill="${treeInks.limb}" opacity=".2">${drawing}</g><g clip-path="url(#until-the-end)" fill="${treeInks.limb}">${drawing}</g>${facts.map(({ mark }) => mark).join('')}`;
+  root.innerHTML = `<clipPath id="until-the-end"><rect width="${width}" height="0"/></clipPath><g fill="${treeInks.limb}" opacity=".2">${drawing}</g><g clip-path="url(#until-the-end)" fill="${treeInks.limb}">${drawing}</g>${marks.map((mark) => markHtml(mark)).join('')}`;
   followTimeline();
 }
 
@@ -98,26 +104,18 @@ function currentYearText(scroll: HTMLElement): string {
   return year == null || year === NOW ? '' : year;
 }
 
-function factDrawing(fact: HTMLElement, axis: number, page: HTMLElement): FactDrawing {
+function markHtml({ kind, side, top, x, y }: RootMark): string {
+  const color = sideColors.get(side) ?? 'var(--text)';
+  return `<g class="mark" data-top="${top.toFixed(0)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" style="color:${color}"><circle class="mark-ground" r="11" fill="var(--paper)"/><g class="mark-drawing" fill="currentColor">${kind == null ? '' : factMarks[kind]}</g></g>`;
+}
+
+function measuredFact(fact: HTMLElement, page: HTMLElement): MeasuredFact {
   const portraits = fact.querySelector<HTMLElement>('.portraits') ?? fact;
-  const target = middleOf(portraits, page);
-  const side = Math.sign(target.x - axis);
-  const { y } = target;
-  const x = axis + sway(y - 16);
-  const points = bezierPoints(
-    [
-      { x, y: y - 18 },
-      { x: x + side * 2, y: y - 4 },
-      { x: x + side * 10, y: y - 1 },
-      { x: target.x - side * (portraits.offsetWidth / 2 + 3), y },
-    ],
-    12,
-  );
-  const kind = Object.values(FactKind).find((name) => fact.classList.contains(name));
-  const color = sideColors.get(fact.dataset.familySide ?? '') ?? 'var(--text)';
   return {
-    mark: `<g class="mark" data-top="${y.toFixed(0)}" transform="translate(${x.toFixed(1)} ${(y - 18).toFixed(1)})" style="color:${color}"><circle class="mark-ground" r="11" fill="var(--paper)"/><g class="mark-drawing" fill="currentColor">${kind == null ? '' : factMarks[kind]}</g></g>`,
-    rootlet: `<path d="${ribbonPath(points, 4, 1.2)}"/>`,
+    ...middleOf(portraits, page),
+    kind: Object.values(FactKind).find((name) => fact.classList.contains(name)) ?? null,
+    side: fact.dataset.familySide ?? '',
+    width: portraits.offsetWidth,
   };
 }
 
@@ -134,25 +132,6 @@ function pageMeasures({ clientWidth }: HTMLElement): PageMeasures {
   const isWide = clientWidth >= WIDE_PAGE;
   const treeHeight = isWide ? 430 : 350;
   return { ground: treeHeight - 66, isWide, treeHeight };
-}
-
-function rootPoints({ axis, ground, last, middle, start }: RootLine): ReadonlyArray<Point> {
-  const at = (y: number): Point => ({ x: axis + sway(y), y });
-  const points = [
-    ...bezierPoints(
-      [
-        { x: middle, y: ground - 26 },
-        { x: middle, y: ground + 46 },
-        { x: axis + sway(start), y: ground + 18 },
-        at(start),
-      ],
-      24,
-    ),
-  ];
-  for (let y = start + ROOT_STEP; y < last; y += ROOT_STEP) {
-    points.push(at(y));
-  }
-  return [...points, at(last)];
 }
 
 function showYear(text: string): void {
@@ -172,12 +151,4 @@ function showYear(text: string): void {
   }
 }
 
-function sway(y: number): number {
-  return Math.sin(y / 97) * 3.2 + Math.sin(y / 41 + 1.3) * 1.5;
-}
-
-type FactDrawing = { mark: string; rootlet: string };
-
 type PageMeasures = { ground: number; isWide: boolean; treeHeight: number };
-
-type RootLine = { axis: number; ground: number; last: number; middle: number; start: number };

@@ -1,4 +1,6 @@
+import type { CalendarPage } from '#source/client/calendar/calendar-pages';
 import { CalendarDevice } from '#source/client/calendar/calendar-device';
+import { calendarPages, subscriptionAddress } from '#source/client/calendar/calendar-pages';
 import { escapedHtml } from '#source/client/page/dom';
 import {
   calendarDeviceTexts,
@@ -6,11 +8,7 @@ import {
   calendarTexts,
 } from '#source/client/texts/calendar-texts';
 import { waitingHtml } from '#source/client/windows/loading';
-import { copy } from '#source/copy';
 
-const GOOGLE_ADDRESS = 'https://calendar.google.com/calendar/render';
-const OUTLOOK_ADDRESS = 'https://outlook.live.com/calendar/0/addfromweb';
-const PROTOCOL_PATTERN = /^https?:/u;
 const deviceOrder = [CalendarDevice.IPHONE, CalendarDevice.ANDROID, CalendarDevice.COMPUTER];
 
 export function calendarHtml(device: CalendarDevice, address: string): string {
@@ -39,31 +37,20 @@ export function loadingHtml(): string {
 }
 
 function actionsHtml(device: CalendarDevice, address: string): string {
-  const subscription = address.replace(PROTOCOL_PATTERN, 'webcal:');
   switch (device) {
     case CalendarDevice.ANDROID:
       return `<button class="button primary" type="button" data-calendar-send>${calendarTexts.computerLink}</button>`;
     case CalendarDevice.COMPUTER:
       return [
-        linkHtml(withParameters(GOOGLE_ADDRESS, { cid: subscription }), calendarTexts.google, true),
-        linkHtml(
-          withParameters(OUTLOOK_ADDRESS, { name: copy.calendar.name, url: address }),
-          calendarTexts.outlook,
-          true,
-        ),
-        linkHtml(subscription, calendarTexts.mac, false),
+        ...calendarPages(address).map((page) => linkHtml(page)),
         `<button class="button" type="button" data-calendar-copy>${calendarTexts.copy}</button>`,
       ].join('');
     case CalendarDevice.IPHONE:
-      return `<a class="button primary" href="${escapedHtml(subscription)}">${calendarTexts.apple}</a>`;
+      return `<a class="button primary" href="${escapedHtml(subscriptionAddress(address))}">${calendarTexts.apple}</a>`;
   }
 }
 
-function linkHtml(address: string, text: string, isPage: boolean): string {
-  const target = isPage ? ' rel="noopener noreferrer" target="_blank"' : '';
+function linkHtml({ address, isNewTab, text }: CalendarPage): string {
+  const target = isNewTab ? ' rel="noopener noreferrer" target="_blank"' : '';
   return `<a class="button" href="${escapedHtml(address)}"${target}>${text}</a>`;
-}
-
-function withParameters(address: string, parameters: Readonly<Record<string, string>>): string {
-  return `${address}?${String(new URLSearchParams(parameters))}`;
 }
