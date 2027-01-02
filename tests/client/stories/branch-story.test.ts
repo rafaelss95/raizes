@@ -4,14 +4,14 @@ import { setFamily } from '#source/client/family/family-store';
 import { Proof, RelationshipKind } from '#source/client/family/family-types';
 import { guestFamily } from '#source/client/guest/guest-family';
 import { branchStory } from '#source/client/stories/branch-story';
-import { replacedNames } from '#source/client/stories/story-names';
+import { placedNames } from '#source/client/stories/story-names';
 import { spouseOf } from '#tests/support/relationships';
 import { storyFamily, storyFamilyWith } from '#tests/support/story-family';
 
 beforeEach(() => setFamily(storyFamily));
 
 function plain(text: string): string {
-  return replacedNames(text, (_id, name) => name);
+  return placedNames(text).plain;
 }
 
 function partsOf(branchId: string): ReadonlyArray<StoryPart> {

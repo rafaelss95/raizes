@@ -1,7 +1,6 @@
 import { expect, test } from 'vitest';
 import type { ElementLook } from '#tests/client/scenes/fakes/element-look';
 import { personAtPoint } from '#source/client/context-menu/person-at-point';
-import { chooseMenuItem } from '#source/client/controls/menu-items';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlLike, controlOf } from '#tests/client/controls/fakes/controls-page';
 
@@ -22,8 +21,8 @@ test('finds the person of each part of the page', () => {
   );
   controlOf('person-panel').innerHTML = '<button data-go-to="grandfather"></button>';
   expect(personAt({ data: { goTo: 'grandfather' }, inside: 'person-panel' })).toBe('grandfather');
-  chooseMenuItem('dates');
-  expect(personAt({ data: { datePerson: 'child' }, inside: 'dates-body' })).toBe('child');
+  controlOf('reading-pane').innerHTML = '<button data-menu-target="child"></button>';
+  expect(personAt({ data: { menuTarget: 'child' } })).toBe('child');
   openWholePage({ search: '?view=family' });
   expect(personAt({ data: { focus: 'mother' }, inside: 'reading-pane' })).toBe('mother');
   expect(personAt({ data: { personRow: 'child' }, inside: 'reading-pane' })).toBe('child');

@@ -6,7 +6,7 @@
   pointer-events: none;
 }
 
-:root[data-edits-directly] :is([data-element='suggestion-button'], [data-element='timeline-tell'], [data-opens='suggestion-button'], .empty-list [data-suggest]),
-:root[data-no-suggestions] :is([data-action='suggest'], [data-element='suggestion-button'], [data-element='timeline-tell'], [data-opens='recollection'], [data-opens='suggestion-button'], .vacancy) {
+:root[data-edits-directly] :is([data-element='suggestion-button'], [data-part='timeline-tell'], [data-opens='suggestion-button'], .empty-list [data-suggest]),
+:root[data-no-suggestions] :is([data-action='suggest'], [data-element='suggestion-button'], [data-part='timeline-tell'], [data-opens='recollection'], [data-opens='suggestion-button'], .vacancy) {
   display: none;
 }

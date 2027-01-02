@@ -375,7 +375,7 @@ An address of another view skips the opening film too, and the next visit to the
 The menu has few items, in groups of more than one, and a window that only complements another opens from inside it:
 
 - The kinship of two people opens from the people window, takes its place, and goes back to the same list.
-- The timeline opens over the dates window, and closing it returns there.
+- The timeline opens over the dates window, and closing it returns there. `root-drawing.ts` draws its root in stretches of ten years, and a list that grows only adds stretches.
 - The journey opens from the map, because both tell where the family lived. It starts over each time it opens, and when the visitor leaves the page at its end with no place chosen. With less motion it opens at the end, and `Ver de novo` shows each stop as a still picture.
 - The list of sent suggestions has the button that starts a new one.
 
@@ -439,7 +439,7 @@ The views that draw the tree with cards or lines share these parts. None of them
 - `canopy-world.tsx` draws the inside of a card and the leaves only when they first come near the screen, so a page that opens does not prepare people whom nobody sees. Code that reads the inside of a card cannot count on a card that is far away.
 - The places in the tree are written in `rem`, and the camera divides its zoom by the size of the text of the page, so a larger text keeps every card in proportion and only starts the tree closer.
 - The inks of the drawing are variables of `tokens.css`, so a change of theme draws nothing again, except the fan. Every transition waits while the theme changes. `theme.ts` stores a theme only when a person chooses one in the appearance window, so the page follows the device until then.
-- A window that draws its list on every opening is emptied shortly after it closes, so a closed list does not slow the page. `closed-windows.ts` lists these windows. A window that keeps something between two openings, such as the finished book, never goes there.
+- A window drawn with React leaves the page when it closes, so a closed list does not slow the page. A window that keeps something between two openings, such as the finished book, keeps it outside its drawing.
 
 A guest receives no place of anyone alive, so no flag either.
 

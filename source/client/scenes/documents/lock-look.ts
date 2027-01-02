@@ -5,7 +5,7 @@ import { documentTexts } from '#source/client/texts/documents-texts';
 const LOCK_DRAWING =
   '<path d="M7.500 10.500V7.500a4.500 4.500 0 0 1 9 0v3"/><rect height="9.500" rx="2.200" width="13" x="5.500" y="10.500"/><path d="M12 14.300v2"/>';
 
-export function lockIconHtml(className: string): string {
+function lockIconHtml(className: string): string {
   return `<svg aria-hidden="true" class="${className}" viewBox="0 0 24 24">${LOCK_DRAWING}</svg>`;
 }
 

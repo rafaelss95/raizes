@@ -193,6 +193,10 @@
   display: none;
 }
 
+.suggestion-message:not(:empty) {
+  display: block;
+}
+
 .suggestion-modal.keyboard-open .suggestion-box,
 .suggestion-modal[data-keyboard='open'] .suggestion-box {
   @media (--phone) {

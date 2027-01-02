@@ -2,7 +2,6 @@ import { beforeEach, expect, test } from 'vitest';
 import { setFamily } from '#source/client/family/family-store';
 import {
   addressesInSources,
-  factSourceHtml,
   factSourceLink,
   sourceLink,
   SourceKind,
@@ -44,10 +43,10 @@ test('leaves the clue badge out of the source of a fact', () =>
   expect(factSourceLink('clue')).toMatchObject({ hasClueBadge: false }));
 
 test('writes the source of a fact with its own words', () => {
-  expect(factSourceHtml('baptism', 'Read')).toContain('data-document="baptism">Read</button>');
-  expect(factSourceHtml('baptism')).toContain('>Baptism of Ana, 1901</button>');
-  expect(factSourceHtml(BOOK)).toContain(`href="${BOOK}"`);
-  expect(factSourceHtml('nowhere')).toBe('');
+  expect(factSourceLink('baptism', 'Read')).toMatchObject({ text: 'Read' });
+  expect(factSourceLink('baptism')).toMatchObject({ text: 'Baptism of Ana, 1901' });
+  expect(factSourceLink(BOOK)).toMatchObject({ address: BOOK, kind: SourceKind.PAGE });
+  expect(factSourceLink('nowhere')).toBeNull();
 });
 
 test('knows the addresses the sources already open', () => {

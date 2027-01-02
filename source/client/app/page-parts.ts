@@ -10,7 +10,7 @@ import {
   searchDocuments,
   traitFields,
 } from '#source/client/app/tool-parts';
-import { map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
+import { fireflies, map, tree3D, viewDrawings, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
 const notifications: LazyPart = {
@@ -365,6 +365,7 @@ export const pageParts = [
   map,
   fileExport,
   todayDates,
+  fireflies,
   traitFields,
   tree3D,
   ...windowParts,

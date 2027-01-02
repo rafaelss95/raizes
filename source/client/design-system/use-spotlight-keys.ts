@@ -1,8 +1,8 @@
 import type { RefObject } from 'react';
-import { useEffect, useEffectEvent } from 'react';
+import { useKeyCapture } from '#source/client/design-system/use-key-capture';
 
 export function useSpotlightKeys({ note, onLeave, onNext }: SpotlightKeys): void {
-  const answerKey = useEffectEvent((event: KeyboardEvent): void => {
+  useKeyCapture((event) => {
     event.stopPropagation();
     if (event.key === 'Escape') {
       onLeave();
@@ -10,12 +10,6 @@ export function useSpotlightKeys({ note, onLeave, onNext }: SpotlightKeys): void
       onNext();
     }
   });
-  useEffect(() => {
-    const listening = new AbortController();
-    const options = { capture: true, signal: listening.signal };
-    document.addEventListener('keydown', (event) => answerKey(event), options);
-    return (): void => listening.abort();
-  }, []);
 }
 
 type SpotlightKeys = {

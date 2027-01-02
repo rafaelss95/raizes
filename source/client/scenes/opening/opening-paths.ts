@@ -39,9 +39,11 @@ export function firstPathTitle(id: string): string {
 export function followPath(path: WindowPath, onReturn: () => void): void {
   const { name, open } = windowPaths[path];
   const personId = shownPersonId();
-  open();
+  const progress = { wasOpen: false };
   const stopWatching = openWindowsStore.subscribe(() => {
-    if (openWindows().has(name)) {
+    const isOpen = openWindows().has(name);
+    if (isOpen || !progress.wasOpen) {
+      progress.wasOpen = isOpen;
       return;
     }
     stopWatching();
@@ -51,6 +53,7 @@ export function followPath(path: WindowPath, onReturn: () => void): void {
       }
     }, 0);
   });
+  open();
 }
 
 type PathWindow = { name: WindowName; open: () => void };

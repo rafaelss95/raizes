@@ -17,6 +17,14 @@
   padding: var(--space-10) 0;
 }
 
+.disclosure[data-look='more'] > .disclosure-title {
+  align-items: center;
+  color: var(--accent);
+  display: flex;
+  font-size: var(--font-size-14);
+  font-weight: 600;
+}
+
 .disclosure[data-look='quiet'] {
   padding-top: var(--space-14);
 }

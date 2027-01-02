@@ -8,6 +8,7 @@ const PENCIL_WEIGHT = 1.8;
 const CLIP_SIZE_IN_PIXELS = 15;
 const BACK_SIZE_IN_PIXELS = 20;
 const LOCK_SIZE_IN_PIXELS = 13;
+const HOURGLASS_SIZE_IN_PIXELS = 22;
 const PEOPLE_SIZE_IN_PIXELS = 22;
 const SEARCH_SIZE_IN_PIXELS = 19;
 const THEME_SIZE_IN_PIXELS = 24;
@@ -37,6 +38,10 @@ export function CalendarIcon(props: IconProps): ReactNode {
 
 export function CheckIcon(props: IconProps): ReactNode {
   return <IconPath path={screenIconPaths.check} size={props.size} weight={props.weight} />;
+}
+
+export function CalendarPageIcon(props: IconProps): ReactNode {
+  return <IconPath path={screenIconPaths.calendarPage} size={props.size} weight={props.weight} />;
 }
 
 export function ClipIcon(props: IconProps): ReactNode {
@@ -87,6 +92,16 @@ export function DownIcon(props: IconProps): ReactNode {
 
 export function ForwardIcon(props: IconProps): ReactNode {
   return <IconPath path={iconPaths.forward} size={props.size} weight={props.weight} />;
+}
+
+export function HourglassIcon(props: IconProps): ReactNode {
+  return (
+    <IconPath
+      path={screenIconPaths.hourglass}
+      size={props.size ?? HOURGLASS_SIZE_IN_PIXELS}
+      weight={props.weight ?? PENCIL_WEIGHT}
+    />
+  );
 }
 
 export function LevelsIcon(props: IconProps): ReactNode {

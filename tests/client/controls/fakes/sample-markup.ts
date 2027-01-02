@@ -60,9 +60,6 @@ export const SAMPLE_MARKUP = `
 <div data-element="toast" hidden></div>
 <button data-element="suggestion-button"></button>
 <div data-element="document" hidden></div>
-<div data-element="dates-modal" hidden></div>
-<div data-element="stories-modal" hidden></div>
-<div data-element="calendar-modal" hidden></div>
 <div data-element="suggestion-modal" class="suggestion-modal" hidden>
   <div data-element="suggestion-box" class="suggestion-box">
     <form data-element="suggestion-form">
@@ -116,9 +113,6 @@ export const SAMPLE_MARKUP = `
   <div data-element="correction-body" class="window-body"></div>
   <div data-element="correction-foot"></div>
 </div>
-<div data-element="week-summary-modal" class="suggestion-modal" hidden>
-  <button data-element="week-summary-close" data-dismiss></button>
-  <div data-element="week-summary-body" class="window-body"></div>
 </div>
 <div data-element="start-failure" hidden></div>
 <div data-element="windows"></div>

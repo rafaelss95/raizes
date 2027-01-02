@@ -1,0 +1,45 @@
+.guide {
+  color: var(--text);
+  display: grid;
+  gap: var(--space-20);
+}
+
+.guide-notes {
+  color: var(--text-soft);
+  display: grid;
+  font-size: var(--font-size-14);
+  gap: var(--space-10);
+  line-height: var(--line-height-1-45);
+  list-style: none;
+  padding: 0;
+}
+
+.guide-step {
+  counter-increment: step;
+  display: grid;
+  font-size: var(--font-size-16);
+  gap: var(--space-12);
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  line-height: var(--line-height-1-45);
+}
+
+.guide-step::before {
+  align-items: center;
+  background-color: var(--subtle);
+  border-radius: 50%;
+  color: var(--accent);
+  content: counter(step);
+  display: flex;
+  font-size: var(--font-size-14);
+  font-weight: 700;
+  height: 1.75rem;
+  justify-content: center;
+}
+
+.guide-steps {
+  counter-reset: step;
+  display: grid;
+  gap: var(--space-14);
+  list-style: none;
+  padding: var(--space-12) 0 0;
+}

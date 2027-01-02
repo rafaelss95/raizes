@@ -11,7 +11,6 @@ import {
 } from '#source/client/scenes/opening/opening-paths';
 import { nearestText, openingTexts, treeBeginningText } from '#source/client/texts/opening-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf } from '#tests/client/controls/fakes/controls-page';
 
 const SETTLED_IN_MILLISECONDS = 1500;
 const onReturn = vi.fn<() => void>();
@@ -49,7 +48,7 @@ test('comes back with the back button and less motion', async () => {
   await settle();
   history.go(-1);
   await settle();
-  expect(controlOf('stories-modal').hidden).toBe(true);
+  expect(openWindows().has(WindowName.STORIES)).toBe(false);
   expect(onReturn).toHaveBeenCalledOnce();
 });
 
