@@ -276,6 +276,18 @@ test('closes with the button and with Escape, and gives the focus back', async (
   await waitFor(() => expect(pageButton()).toHaveFocus());
 });
 
+test('gives the focus back when the window takes it again while it closes', async () => {
+  await openJourney('child');
+  await click(screen.getByRole('button', { name: pageCopy.close }));
+  await journeyGone();
+  pageButton().focus();
+  await settled(() => pageAction('openJourney')());
+  fireEvent.click(screen.getByRole('button', { name: pageCopy.close }));
+  journeyWindow().focus();
+  await journeyGone();
+  expect(pageButton()).toHaveFocus();
+});
+
 test('lights the state of a person', async () => {
   const family = familyWithPerson('grandfather', { origin: { placeId: 'shore' } });
   setFamily({ ...family, mapReferences: [] });

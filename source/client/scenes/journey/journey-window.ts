@@ -30,6 +30,13 @@ function closeJourney(): void {
   returnFocus(visit.opener);
 }
 
+function finishClosing(): void {
+  const isFocusLost = focusedElement() === document.body;
+  if (!visit.isOpen && isFocusLost) {
+    returnFocus(visit.opener);
+  }
+}
+
 function openJourney(): void {
   Object.assign(visit, {
     count: visit.count + 1,
@@ -40,6 +47,7 @@ function openJourney(): void {
     film: new JourneyFilm(buildJourney(viewState.rootId)),
     number: visit.count,
     onClose: closeJourney,
+    onGone: finishClosing,
     onPerson: (id) => {
       closeJourney();
       pageAction('openPerson')(id);

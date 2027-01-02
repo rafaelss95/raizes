@@ -5,6 +5,7 @@ export const shownJourney = new Store<ShownJourney | null>(null);
 
 type JourneyActions = {
   onClose: () => void;
+  onGone: () => void;
   onPerson: (id: string) => void;
   onTell: (id: string) => void;
 };

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { JourneyStory } from '#source/client/scenes/journey/journey-story';
 import type { ShownJourney } from '#source/client/scenes/journey/shown-journey';
 import { canEditPerson } from '#source/client/access/edit-right';
@@ -27,8 +27,9 @@ import { journeyTexts } from '#source/client/texts/journey-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 
 export function JourneyView({ journey }: JourneyViewProps): ReactNode {
-  const { onClose } = journey;
+  const { onClose, onGone } = journey;
   const reference = useRef<HTMLDivElement>(null);
+  useEffect(() => onGone, [onGone]);
   return (
     <FilmWindow
       label={pageCopy.journey}
