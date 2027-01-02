@@ -16,7 +16,6 @@ import {
   press,
   pressPageKey,
 } from '#tests/client/controls/fakes/controls-page';
-import { holderLike } from '#tests/client/scenes/fakes/element-look';
 import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 import { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 
@@ -123,32 +122,6 @@ test('keeps the keyboard inside the card', async () => {
   expect(FakeElement.focused).toBe(controlOf('export-back'));
   save.fire('keydown', { key: 'Tab', shiftKey: true });
   expect(FakeElement.focused).toBe(save);
-});
-
-test('keeps the keyboard in the opening and in the card above it', async () => {
-  openWholePage({ isMotionReduced: true });
-  pageAction('showOpening')(vi.fn<() => void>());
-  const skip = controlOf('opening-skip');
-  skip.fire('keydown', { key: 'Tab', shiftKey: true });
-  expect(FakeElement.focused).toBe(skip);
-  pressPageKey('Tab');
-  expect(FakeElement.focused).toBe(controlOf('opening-enter'));
-  controlOf('opening-share').focus();
-  controlOf('opening-share').click();
-  await vi.advanceTimersByTimeAsync(1);
-  expect(FakeElement.focused).toBe(controlOf('export-modal'));
-  pressPageKey('Tab');
-  expect(holderLike({ data: { element: 'export-modal' } }, FakeElement.focused)).not.toBeNull();
-  pressPageKey('Escape');
-  expect(FakeElement.focused).toBe(controlOf('opening-share'));
-  controlOf('opening-end').hidden = true;
-  pressPageKey('Tab');
-  expect(FakeElement.focused).toBe(skip);
-  skip.click();
-  expect(FakeElement.focused).toBe(controlOf('opening'));
-  pressPageKey('Escape');
-  pressPageKey('Tab');
-  expect(FakeElement.focused).toBe(controlOf('opening'));
 });
 
 test('shows only the last card that was asked for', async () => {

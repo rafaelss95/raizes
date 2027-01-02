@@ -2,7 +2,7 @@ import { isMotionReduced } from '#source/client/page/dom';
 
 const CONTROL_SELECTOR = 'a, button';
 
-export async function afterAnimation(animation: Animation, onEnd: () => void): Promise<void> {
+async function afterAnimation(animation: Animation, onEnd: () => void): Promise<void> {
   try {
     await animation.finished;
   } catch {

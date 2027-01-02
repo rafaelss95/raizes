@@ -5,6 +5,7 @@ export enum Space {
   BROAD = 'broad',
   LARGE = 'large',
   MEDIUM = 'medium',
+  ROOMY = 'roomy',
   SMALL = 'small',
   TIGHT = 'tight',
 }

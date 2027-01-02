@@ -58,9 +58,6 @@ export function startExport(): void {
       pageAction('openReport')(report);
     }
   });
-  elementOf('opening-share', HTMLElement).addEventListener('click', () =>
-    openExport(ExportScreen.IMAGE),
-  );
   document.addEventListener('keydown', answerKey, true);
 }
 

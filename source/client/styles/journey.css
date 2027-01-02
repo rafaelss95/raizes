@@ -206,6 +206,6 @@
   visibility: hidden;
 }
 
-html:has(.opening:not([hidden]), .document:not([hidden]), .journey:not([hidden])) {
+html:has(.film, .document:not([hidden]), .journey:not([hidden])) {
   overflow: hidden;
 }

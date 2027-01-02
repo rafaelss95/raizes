@@ -19,7 +19,9 @@ const withoutWindow = new Set([
   WindowName.ADMINISTRATION,
   WindowName.FILTERS,
   WindowName.NOTIFICATIONS,
+  WindowName.OPENING,
   WindowName.SUGGESTION,
+  WindowName.TOUR,
 ]);
 const family = { ...familyWithPerson('aunt', {}), hypotheses: sampleHypotheses };
 const names = Object.values(WindowName).filter((name) => !withoutWindow.has(name));

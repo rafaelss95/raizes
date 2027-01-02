@@ -21,13 +21,10 @@ const lockingWindowIds = [
   'progress-modal',
   'proposal-modal',
   'questions-modal',
-  'recollection-modal',
   'report-modal',
   'search-modal',
   'stories-modal',
   'suggestion-modal',
-  'suggestions-modal',
-  'unlink-modal',
   'week-summary-modal',
 ] as const;
 const screens = { openCount: 0 };

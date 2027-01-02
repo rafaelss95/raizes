@@ -1,9 +1,7 @@
-import type { FamilyLink } from '#source/client/scenes/print-tree/family-layout';
-
 const NEAR = 2;
 const TOLERANCE = 0.3;
 
-export function lanesOf(links: ReadonlyArray<FamilyLink>): ReadonlyMap<string, FamilyLane> {
+export function lanesOf(links: ReadonlyArray<LaneLink>): ReadonlyMap<string, FamilyLane> {
   const groups = linkGroups(links);
   const above = new Map(groups.map((group) => [group.key, new Set<string>()]));
   for (const [index, one] of groups.entries()) {
@@ -63,7 +61,7 @@ function laneFor(
   return lane;
 }
 
-function linkGroups(links: ReadonlyArray<FamilyLink>): ReadonlyArray<LinkGroup> {
+function linkGroups(links: ReadonlyArray<LaneLink>): ReadonlyArray<LinkGroup> {
   const groups = new Map<string, LinkGroup>();
   for (const { fromX, parentKey, toX } of links) {
     const group = groups.get(parentKey) ?? {
@@ -82,5 +80,7 @@ function linkGroups(links: ReadonlyArray<FamilyLink>): ReadonlyArray<LinkGroup> 
 }
 
 export type FamilyLane = { isFree: boolean; share: number };
+
+export type LaneLink = { fromX: number; parentKey: string; toX: number };
 
 type LinkGroup = { ends: number[]; high: number; key: string; low: number; start: number };

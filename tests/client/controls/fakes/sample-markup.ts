@@ -27,7 +27,7 @@ export const SAMPLE_MARKUP = `
 <div class="stage" data-element="stage">
   <div data-element="views"><button data-element="tab-tree"></button></div>
   <div data-element="reading-pane"></div>
-  <div data-element="family-map"></div>
+  <div data-element="family-map"><div data-element="map-filters"></div><div data-element="map-area"></div></div>
   <div data-element="tree-3d"></div>
   <div data-element="viewport">
     <div data-element="world"><div data-element="hit-card" class="card filter-hit" data-part="card"></div></div>
@@ -150,13 +150,6 @@ export const SAMPLE_MARKUP = `
   <p data-element="start-text"></p><div data-element="start-viewer"><p data-element="start-viewer-text"></p><button data-element="start-correction"></button></div><input data-element="start-search"/><div data-element="start-list"></div>
   <button data-element="start-dismiss" data-dismiss data-part="close"></button>
 </div>
-<div data-element="suggestions-modal" class="suggestion-modal" hidden>
-  <div data-element="suggestions-head"></div>
-  <button data-element="suggestions-close" data-dismiss data-part="close"></button>
-  <div data-element="suggestions-tabs"></div>
-  <div data-element="suggestions-body" class="window-body"></div>
-  <div data-element="suggestions-foot"></div>
-</div>
 <div data-element="correction-modal" class="suggestion-modal" hidden>
   <div data-element="correction-head"></div>
   <button data-element="correction-close" data-dismiss data-part="close"></button>
@@ -169,11 +162,6 @@ export const SAMPLE_MARKUP = `
   <div data-element="edit-tabs"></div>
   <div data-element="edit-body" class="window-body"></div>
   <div data-element="edit-foot"></div>
-</div>
-<div data-element="unlink-modal" class="suggestion-modal" hidden>
-  <button data-element="unlink-close" data-dismiss data-part="close"></button>
-  <div data-element="unlink-body" class="window-body"></div>
-  <div data-element="unlink-foot"></div>
 </div>
 <div data-element="week-summary-modal" class="suggestion-modal" hidden>
   <button data-element="week-summary-close" data-dismiss></button>
@@ -209,11 +197,7 @@ export const SAMPLE_MARKUP = `
   <div data-element="questions-body" class="window-body"></div>
   <div data-element="questions-foot"></div>
 </div>
-<aside data-element="recollection-card" hidden></aside>
-<div data-element="recollection-modal" class="suggestion-modal" hidden>
-  <button data-element="recollection-close" data-dismiss></button>
-  <div data-element="recollection-body" class="window-body"></div>
-</div>
+<div data-element="recollection-card"></div>
 <div data-element="book-modal" class="suggestion-modal" hidden>
   <button data-element="book-close" data-dismiss data-part="close"></button>
   <div data-element="book-choices"></div>

@@ -1,0 +1,23 @@
+.form-fields {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.form-fields[data-size='large'] {
+  gap: var(--space-14);
+  padding-bottom: var(--space-8);
+}
+
+.form-fields[data-size='usual'] {
+  gap: var(--space-12);
+}
+
+.form-status {
+  color: var(--text-soft);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-1-4);
+}
+
+.form-status:empty {
+  display: none;
+}

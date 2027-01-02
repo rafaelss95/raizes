@@ -3,7 +3,7 @@ import type { WrittenForm } from '#source/client/forms/written-form';
 import type { RecollectionKind } from '#source/client/recollections/recollection-kind';
 import { birthDateProblem, writtenDate } from '#source/client/birthdays/birth-date';
 import { textIn } from '#source/client/forms/written-form';
-import { AnswerField } from '#source/client/recollections/answer-field';
+import { AnswerField, fieldName } from '#source/client/recollections/answer-field';
 import { AnswerShape, answerShapeOf } from '#source/client/recollections/recollection-kind';
 import { birthdayMessageText } from '#source/client/texts/birthdays-texts';
 import { parentAnswerText, recollectionTexts } from '#source/client/texts/recollection-texts';
@@ -39,7 +39,7 @@ function birthdayAnswer(form: WrittenForm, today: Date): WrittenAnswer {
 }
 
 function fieldText(form: WrittenForm, field: AnswerField): string {
-  return textIn(form, `recollection-${field}`);
+  return textIn(form, fieldName(field));
 }
 
 function writtenAnswer(texts: ReadonlyArray<string>): WrittenAnswer {
