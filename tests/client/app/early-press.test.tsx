@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { repeatEarlyPress } from '#source/client/app/early-press';
 import {
-  closeWindow,
+  closedWindow,
   openedWindow,
   registerWindow,
   WindowName,
@@ -59,7 +59,7 @@ test('leaves the press aside when a window already covers the page', async () =>
   openedWindow(WindowName.ARCHIVE);
   await wake();
   expect(open).not.toHaveBeenCalled();
-  closeWindow(WindowName.ARCHIVE);
+  closedWindow(WindowName.ARCHIVE);
 });
 
 test('leaves to the page itself what is pressed after it starts', () => {

@@ -48,6 +48,7 @@ test('lifts every window above the keyboard of a phone and puts it back', async 
 });
 
 test('keeps on top the window that opened last', async () => {
+  viewState.rootId = 'child';
   showScreenPage();
   setFamily(sceneFamily);
   watchWindows(noop);
@@ -59,5 +60,6 @@ test('keeps on top the window that opened last', async () => {
   await settled(() => closeWindow(WindowName.PEOPLE));
   await settled(() => showWindow(WindowName.PEOPLE, ''));
   expect(windowOrders()).toStrictEqual(['1', '0']);
-  watchWindows(noop);
+  await settled(() => closeWindow(WindowName.VIEW_AS));
+  await settled(() => closeWindow(WindowName.PEOPLE));
 });
