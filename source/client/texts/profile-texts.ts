@@ -28,8 +28,12 @@ export const reservedReachTexts = {
   [ReservedReach.CITED]: 'Só os que citam a pessoa',
 } satisfies Record<ReservedReach, string>;
 const scopeTexts = {
-  [AccessProfile.ADMINISTRATOR]: { inside: 'Nos ramos que administra', of: 'dos mesmos ramos' },
-  [AccessProfile.FAMILY]: { inside: 'No próprio ramo', of: 'do próprio ramo' },
+  [AccessProfile.ADMINISTRATOR]: {
+    always: 'Adiciona visitantes.',
+    inside: 'Nos ramos que administra',
+    of: 'dos mesmos ramos',
+  },
+  [AccessProfile.FAMILY]: { always: null, inside: 'No próprio ramo', of: 'do próprio ramo' },
 } satisfies Record<ConfigurableProfile, ScopeText>;
 export const switchTexts = {
   canEdit: {
@@ -55,7 +59,7 @@ export function profileSummary(
   profile: ConfigurableProfile,
   { canEdit, canReview, canSeeHistory, canSend, reservedReach }: Permissions,
 ): string {
-  const { inside, of } = scopeTexts[profile];
+  const { always, inside, of } = scopeTexts[profile];
   const managed = [
     canEdit ? 'edita fichas' : [],
     canReview ? 'aprova sugestões' : [],
@@ -64,6 +68,7 @@ export function profileSummary(
   const listed = new Intl.ListFormat('pt-BR').format(managed);
   return [
     canSend ? 'Envia sugestões.' : [],
+    always ?? [],
     managed.length === 0 ? [] : `${inside}, ${listed}.`,
     reservedSummary(reservedReach, of),
   ]
@@ -82,6 +87,6 @@ function reservedSummary(reach: ReservedReach, scope: string): string {
   }
 }
 
-type ScopeText = { inside: string; of: string };
+type ScopeText = { always: string | null; inside: string; of: string };
 
 type SwitchText = { hint: string; label: string };

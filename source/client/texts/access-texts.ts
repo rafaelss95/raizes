@@ -10,6 +10,7 @@ export const accessTexts = {
   addedAt: 'Adicionado em',
   addedBy: 'por',
   allow: 'Adicionar e-mail',
+  allowGuest: 'Adicionar visitante',
   allowed: 'E-mail adicionado. A pessoa já pode entrar.',
   back: 'Voltar para a lista',
   block: 'Remover acesso',

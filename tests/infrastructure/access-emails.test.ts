@@ -161,6 +161,63 @@ test('refuses an e-mail that is wrong, repeated, or sent by a form', async () =>
   expect(wrongMethod.response.status).toBe(HttpStatus.NOT_FOUND);
 });
 
+test('lets an administrator add a guest, and nothing else', async () => {
+  const store = memoryStore();
+  store.entries.set(`acesso:${RELATIVE_EMAIL}`, {
+    text: JSON.stringify({ profile: AccessProfile.ADMINISTRATOR }),
+  });
+  const ask = async (method: string, path: string, sent: unknown): Promise<number> => {
+    const options = { body: JSON.stringify(sent), headers };
+    const { response } = await callWorker(store, method, path, options);
+    return response.status;
+  };
+  const path = `${EMAILS_PATH}/${NEW_EMAIL}`;
+  const guest = { dayCount: 1, email: NEW_EMAIL, profile: AccessProfile.GUEST };
+  const family = { email: NEW_EMAIL, personId: 'aunt', profile: AccessProfile.FAMILY };
+  const manager = { ...family, profile: AccessProfile.ADMINISTRATOR };
+  await expect(ask('POST', EMAILS_PATH, family)).resolves.toBe(HttpStatus.FORBIDDEN);
+  await expect(ask('POST', EMAILS_PATH, manager)).resolves.toBe(HttpStatus.FORBIDDEN);
+  expect([...store.entries.keys()].some((key) => key.includes(NEW_EMAIL))).toBe(false);
+  await expect(ask('POST', EMAILS_PATH, { ...guest, personId: 'aunt' })).resolves.toBe(
+    HttpStatus.SUCCESS,
+  );
+  const reading = await callWorker(store, 'GET', EMAILS_PATH);
+  const removal = await callWorker(store, 'DELETE', path);
+  const refused = [
+    reading.response.status,
+    removal.response.status,
+    await ask('PATCH', path, { dayCount: 7, profile: AccessProfile.GUEST }),
+    await ask('PATCH', path, { profile: AccessProfile.FAMILY }),
+    await ask('PATCH', path, { personId: 'aunt' }),
+    await ask('PUT', '/api/access-profiles/administrator', startProfiles.administrator),
+  ];
+  expect(new Set(refused)).toStrictEqual(new Set([HttpStatus.UNAUTHORIZED]));
+  const list = await callWorker(store, 'GET', EMAILS_PATH, administrator);
+  expect(list.body).toMatchObject({
+    emails: [
+      { email: ADMINISTRATOR_EMAIL },
+      { addedBy: RELATIVE_EMAIL, email: NEW_EMAIL, personId: null, profile: AccessProfile.GUEST },
+      { email: RELATIVE_EMAIL },
+    ],
+    log: [{ action: 'added', by: RELATIVE_EMAIL, email: NEW_EMAIL, value: AccessProfile.GUEST }],
+  });
+});
+
+test('adds again only an e-mail whose invitation ended', async () => {
+  const store = memoryStore();
+  const body = JSON.stringify({ dayCount: 1, email: NEW_EMAIL, profile: AccessProfile.GUEST });
+  const add = async (): Promise<number> => {
+    const options = { ...administrator, body, headers };
+    const { response } = await callWorker(store, 'POST', EMAILS_PATH, options);
+    return response.status;
+  };
+  store.entries.set(`acesso:${NEW_EMAIL}`, {
+    text: JSON.stringify({ expiresAt: '2020-01-01T00:00:00.000Z', profile: AccessProfile.GUEST }),
+  });
+  await expect(add()).resolves.toBe(HttpStatus.SUCCESS);
+  await expect(add()).resolves.toBe(HttpStatus.BAD_REQUEST);
+});
+
 test('hides the list from everyone else', async () => {
   const store = memoryStore();
   const list = await callWorker(store, 'GET', EMAILS_PATH);

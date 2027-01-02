@@ -7,26 +7,36 @@ import {
   changeEmail,
   listAccessEmails,
 } from '#source/infrastructure/access-emails';
+import {
+  AccessProfile,
+  givenProfiles,
+  isAdministratorProfile,
+} from '#source/infrastructure/access-profile';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { decodedText } from '#source/infrastructure/json-values';
 import { isOwner } from '#source/infrastructure/owners';
-import { changeProfile } from '#source/infrastructure/stored-profiles';
+import { accessProfileOf, changeProfile } from '#source/infrastructure/stored-profiles';
 import { ACCESS_PROFILES_PATH } from '#source/infrastructure/wire-format';
 
 export const ACCESS_EMAILS_PATH = '/api/access-emails';
+const guestProfiles = [AccessProfile.GUEST] as const;
 
-export function handleAccess(
+export async function handleAccess(
   environment: Environment,
   request: Request,
   pathname: string,
   email: string,
 ): Promise<Response> {
-  if (!isOwner(environment, email)) {
-    throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
+  if (isOwner(environment, email)) {
+    return pathname.startsWith(ACCESS_PROFILES_PATH)
+      ? handleProfiles(environment, request, pathname, email)
+      : handleAccessEmails(environment, request, pathname, email);
   }
-  return pathname.startsWith(ACCESS_PROFILES_PATH)
-    ? handleProfiles(environment, request, pathname, email)
-    : handleAccessEmails(environment, request, pathname, email);
+  const isAddition = `${request.method} ${pathname}` === `POST ${ACCESS_EMAILS_PATH}`;
+  if (isAddition && isAdministratorProfile(await accessProfileOf(environment, email))) {
+    return allowEmail(environment, request, { email, profiles: guestProfiles });
+  }
+  throw new RefusalError(HttpStatus.UNAUTHORIZED, copy.text.unauthorized);
 }
 
 export function isAccessPath(pathname: string): boolean {
@@ -48,7 +58,7 @@ function handleAccessEmails(
     case 'PATCH true':
       return changeEmail(environment, request, listed, owner);
     case 'POST false':
-      return allowEmail(environment, request, owner);
+      return allowEmail(environment, request, { email: owner, profiles: givenProfiles });
   }
   throw new RefusalError(HttpStatus.NOT_FOUND, copy.text.notFound);
 }

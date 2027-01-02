@@ -891,11 +891,11 @@ The owner opens the menu of the page and chooses the access item to add or remov
 
 The window opens on the list. `?access=new` shows the form for a new e-mail, and `?access=<id>` shows one person, where the id is the start of the digest of the e-mail, so the address never holds an e-mail. The person of an administrator is chosen once, and the Worker refuses to link it to another e-mail.
 
-Each e-mail has one access profile, `AccessProfile` in `source/infrastructure/access-profile.ts`: guest, family, administrator, or owner. The owner comes only from `ACCESS_ADMINISTRATORS`.
+Each e-mail has one access profile, `AccessProfile` in `source/infrastructure/access-profile.ts`: guest, family, administrator, or owner. The owner comes only from `ACCESS_ADMINISTRATORS`. An administrator gets `Adicionar visitante` in the menu, with only the form of a new guest. The Worker accepts that addition alone: an administrator never reads the list, and never changes or removes an access.
 
 The entry of any other e-mail in Workers KV holds its `profile`. An older entry holds it in `kind`, and one with neither is family. A guest entry may hold `expiresAt`, and the Worker refuses the guest from that instant on. A guest entry with an end that cannot be read is refused too, and so is an entry that is not a JSON object.
 
-A new invitation lasts 1, 3, or 7 days, and the Worker refuses a longer one or one without an end. An older entry keeps its term until an administrator changes it.
+A new invitation lasts 1, 3, or 7 days, and the Worker refuses a longer one or one without an end. An older entry keeps its term until the owner changes it. An e-mail whose invitation ended can be added again.
 
 ### The session of a guest
 
@@ -933,7 +933,7 @@ A permission belongs to a profile, never to a person. `source/infrastructure/pro
 | `canSeeHistory`: see the history of the tree | All   | Own branches                      | No                   |
 | `reservedReach`: open reserved documents     | All   | Own branches, and what cites them | Only what cites them |
 
-`canReview` needs `canEdit`, because an approval edits the tree. The owner can do everything, and a guest nothing beyond the page of the guests, so neither can change. Only the owner reaches the accesses, the levels, who is online, and the deletion of suggestions. An administrator needs a linked person, because the person gives the branches at the start.
+`canReview` needs `canEdit`, because an approval edits the tree. The owner can do everything, and a guest nothing beyond the page of the guests, so neither can change. Every administrator can add a guest, which is not a permission that the owner turns off. Apart from that, only the owner reaches the accesses, the levels, who is online, and the deletion of suggestions. An administrator needs a linked person, because the person gives the branches at the start.
 
 The owner can see the site as a profile before saving it. The preview changes only the page: the requests still go out as the owner, so the lists of suggestions and of history show everything.
 

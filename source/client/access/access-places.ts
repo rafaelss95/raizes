@@ -2,10 +2,12 @@ import type { AccessEmail } from '#source/client/access/access-client';
 import type { AccessState } from '#source/client/access/access-state';
 import type { AccessProfile } from '#source/infrastructure/access-profile';
 import type { ConfigurableProfile } from '#source/infrastructure/profile-permissions';
+import { AccessReach } from '#source/client/access/access-state';
 import { configurableProfileOrNull } from '#source/infrastructure/profile-permissions';
 
 export enum PlaceKind {
   ENTRY = 'entry',
+  GUEST = 'guest',
   LIST = 'list',
   LOG = 'log',
   NEW = 'new',
@@ -34,6 +36,7 @@ export function placeBefore({ kind }: AccessPlace): string | null {
   switch (kind) {
     case PlaceKind.ENTRY:
       return LIST_SCREEN;
+    case PlaceKind.GUEST:
     case PlaceKind.LIST:
       return null;
     case PlaceKind.LOG:
@@ -46,9 +49,11 @@ export function placeBefore({ kind }: AccessPlace): string | null {
   }
 }
 
-export function placeIn({ emails, isLoaded }: AccessState, shown: string): AccessPlace {
+export function placeIn({ emails, isLoaded, reach }: AccessState, shown: string): AccessPlace {
   if (!isLoaded) {
     return listPlace;
+  } else if (reach === AccessReach.GUESTS) {
+    return { kind: PlaceKind.GUEST };
   }
   const entry = emails.get(shown);
   const profile = profileOfScreen(shown);
@@ -58,6 +63,11 @@ export function placeIn({ emails, isLoaded }: AccessState, shown: string): Acces
   return profile == null
     ? (fixedPlaces.get(shown) ?? listPlace)
     : { kind: PlaceKind.PROFILE, profile };
+}
+
+export function screenIn(state: AccessState, value: string): string {
+  const isFirst = state.reach === AccessReach.GUESTS || isListIn(state, value);
+  return state.isLoaded && isFirst ? LIST_SCREEN : value;
 }
 
 export function screenOf(name: AccessProfile): string {
@@ -73,6 +83,8 @@ export type AccessPlace = EntryPlace | PlainPlace | ProfilePlace;
 
 type EntryPlace = { entry: AccessEmail; kind: PlaceKind.ENTRY };
 
-type PlainPlace = { kind: PlaceKind.LIST | PlaceKind.LOG | PlaceKind.NEW | PlaceKind.PROFILES };
+type PlainPlace = {
+  kind: PlaceKind.GUEST | PlaceKind.LIST | PlaceKind.LOG | PlaceKind.NEW | PlaceKind.PROFILES;
+};
 
 type ProfilePlace = { kind: PlaceKind.PROFILE; profile: ConfigurableProfile };

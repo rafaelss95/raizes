@@ -1,12 +1,16 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { changeAccess, loadAccessEmails } from '#source/client/access/access-client';
+import { changeAccess, linkPerson, loadAccessEmails } from '#source/client/access/access-client';
 import { setAccessRole } from '#source/client/access/access-role';
 import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { noop } from '#source/client/design-system/noop';
 import { accessLogTexts } from '#source/client/texts/access-log-texts';
-import { accessAnswerTexts, accessProfileTexts } from '#source/client/texts/access-role-texts';
+import {
+  accessAnswerTexts,
+  accessProfileTexts,
+  adminBadgeTexts,
+} from '#source/client/texts/access-role-texts';
 import { accessTexts, guestNoteText } from '#source/client/texts/access-texts';
 import { profileTexts } from '#source/client/texts/profile-texts';
 import { isScrollLocked } from '#source/client/windows/scroll-lock';
@@ -30,6 +34,7 @@ import { listedOptions } from '#tests/client/support/select-presses';
 import { answered, settled, settledAtOnce } from '#tests/client/windows/screen-page';
 import { buttonNamed, pressAndWait, windowText } from '#tests/client/windows/served-screen';
 import { roleAs } from '#tests/support/access-role';
+import { memoryStore } from '#tests/support/memory-store';
 import { ADMINISTRATOR_EMAIL, RELATIVE_EMAIL } from '#tests/support/worker-calls';
 
 const FRIEND_EMAIL = 'friend@example.test';
@@ -45,6 +50,15 @@ function typeEmail(email: string): void {
 
 function pressAllow(): void {
   buttonNamed(accessTexts.allow).click();
+}
+
+async function enterAsAdministrator(): Promise<void> {
+  const store = memoryStore();
+  serveWorker(ADMINISTRATOR_EMAIL, store);
+  await linkPerson(RELATIVE_EMAIL, 'aunt');
+  await changeAccess(RELATIVE_EMAIL, { dayCount: null, profile: AccessProfile.ADMINISTRATOR });
+  serveWorker(RELATIVE_EMAIL, store);
+  setAccessRole(roleAs(AccessProfile.ADMINISTRATOR));
 }
 
 beforeEach(() => startAccessPage());
@@ -240,6 +254,36 @@ test('opens for the owner that the server knows before the page does', async () 
   setAccessRole(roleAs(AccessProfile.FAMILY));
   await openAccess();
   expect(windowText()).toContain(ADMINISTRATOR_EMAIL);
+});
+
+test.each(['', 'new', 'log', 'profiles', 'profile-family'])(
+  'gives an administrator only the form of a guest at "%s"',
+  async (shown) => {
+    await enterAsAdministrator();
+    await openAccess(shown);
+    expect(titleText()).toBe(accessTexts.allowGuest);
+    expect(openWindows().get(WindowName.ACCESS)).toBe('');
+    expect(screen.getAllByRole('combobox')).toStrictEqual([
+      screen.getByRole('combobox', { name: accessTexts.term }),
+    ]);
+    expect(screen.queryByRole('button', { name: accessTexts.back })).not.toBeInTheDocument();
+    expect(windowText()).not.toContain(ADMINISTRATOR_EMAIL);
+    expect(windowText()).toContain(adminBadgeTexts.administrators);
+  },
+);
+
+test('lets an administrator add one guest after another', async () => {
+  await enterAsAdministrator();
+  await openAccess();
+  typeEmail(FRIEND_EMAIL);
+  await answered(() => buttonNamed(accessTexts.allowGuest).click());
+  expect(statusText()).toBe(accessTexts.allowed);
+  expect(titleText()).toBe(accessTexts.allowGuest);
+  expect(emailField()).toHaveValue('');
+  typeEmail(FRIEND_EMAIL);
+  await answered(() => buttonNamed(accessTexts.allowGuest).click());
+  expect(statusText()).toBe(copy.access.alreadyAllowed);
+  expect(emailField()).toHaveValue(FRIEND_EMAIL);
 });
 
 test('offers only the living people to an e-mail', async () => {

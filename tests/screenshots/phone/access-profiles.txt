@@ -9,7 +9,7 @@ accessibility problems:
   - list:
     - listitem: Administrador principal É você. Pode tudo, e só você muda perfis e acessos.
     - listitem:
-      - button "Administrador Envia sugestões. Nos ramos que administra, edita fichas, aprova sugestões e vê o histórico. Abre os documentos reservados dos mesmos ramos. 1 pessoa tem este perfil"
+      - button "Administrador Envia sugestões. Adiciona visitantes. Nos ramos que administra, edita fichas, aprova sugestões e vê o histórico. Abre os documentos reservados dos mesmos ramos. 1 pessoa tem este perfil"
     - listitem:
       - button "Família Envia sugestões. Dos documentos reservados, abre só os que citam a pessoa. 2 pessoas têm este perfil"
     - listitem: Visitante Vê a árvore e as histórias de quem já faleceu. Dados e documentos de quem está vivo ficam sempre fechados. 1 pessoa tem este perfil

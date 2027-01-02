@@ -36,19 +36,26 @@ import {
   isGuestProfile,
 } from '#source/infrastructure/access-profile';
 
+export enum EmailAnswer {
+  ADDED = 'added',
+  REFUSED = 'refused',
+  WAITING = 'waiting',
+}
+
 export function addEmail(
   visit: AccessVisit,
   { access, email }: SentEmail,
-  onAnswer: (isRefused: boolean) => void,
+  onAnswer: (answer: EmailAnswer) => void,
 ): void {
   run(visit, accessTexts.saving, async () => {
-    onAnswer(false);
+    onAnswer(EmailAnswer.WAITING);
     const { entry, failure } = await allowEmail(email, access);
     if (failure != null || entry == null) {
-      onAnswer(true);
+      onAnswer(EmailAnswer.REFUSED);
       showStatus(visit, failure ?? accessAnswerTexts.failure, StatusTone.FAILURE);
       return;
     }
+    onAnswer(EmailAnswer.ADDED);
     keepEntry(visit, { ...entry, addedAt: new Date().toISOString() });
     if (shownScreen() === NEW_SCREEN) {
       goTo(visit, LIST_SCREEN);
