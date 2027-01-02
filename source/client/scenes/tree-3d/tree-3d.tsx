@@ -1,12 +1,14 @@
-import type { TreeGraphics } from '#source/client/scenes/tree-3d/graphics';
 import type { Tree3D } from '#source/client/scenes/tree-3d/tree-types';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { showIn } from '#source/client/app/react-root';
 import { ViewId, viewState } from '#source/client/app/view-state';
-import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { MotionScope } from '#source/client/design-system/motion-scope';
+import { TreeScreen } from '#source/client/features/tree-3d/tree-screen';
+import { isMotionReduced } from '#source/client/page/dom';
 import { wholeView } from '#source/client/scenes/tree-3d/camera';
 import { drawTree } from '#source/client/scenes/tree-3d/draw-tree';
-import { preparedGraphics, releaseGraphics } from '#source/client/scenes/tree-3d/graphics';
 import {
+  changeLook,
   currentTree,
   forgetTree,
   isTreeShown,
@@ -15,8 +17,9 @@ import {
   treeViewer,
 } from '#source/client/scenes/tree-3d/open-tree';
 import { skies, skyAt } from '#source/client/scenes/tree-3d/sky';
-import { chooseInTree, flyTo, hideHint, runTree } from '#source/client/scenes/tree-3d/tree-flight';
+import { chooseInTree, flyTo } from '#source/client/scenes/tree-3d/tree-flight';
 import { redrawStill, startTreeGestures } from '#source/client/scenes/tree-3d/tree-gestures';
+import { treeParts } from '#source/client/scenes/tree-3d/tree-parts';
 import { buildTree3D } from '#source/client/scenes/tree-3d/tree-shape';
 import { deviceLimitText } from '#source/client/texts/tree-3d-texts';
 import { isInFilters } from '#source/client/views/generation-levels';
@@ -30,6 +33,12 @@ const growing = { hintTimer: 0 };
 export function startTree3D(): void {
   registerPageActions({ openTree3D, renderTree3D, showInTree3D });
   startTreeGestures();
+  showIn(
+    treeViewer(),
+    <MotionScope>
+      <TreeScreen onFail={giveUpTree} />
+    </MotionScope>,
+  );
   new ResizeObserver(followSize).observe(treeViewer());
 }
 
@@ -41,32 +50,22 @@ function followSize(): void {
   }
 }
 
-function graphicsFor(tree: Tree3D): TreeGraphics | null {
-  const canvas = treeViewer().querySelector<HTMLCanvasElement>('.tree-scene');
-  try {
-    return canvas == null ? null : preparedGraphics(canvas, tree);
-  } catch {
-    return null;
-  }
+export function giveUpTree(): void {
+  releaseTree();
+  pageAction('switchView')(ViewId.CANOPY, true);
+  pageAction('showNotice')(deviceLimitText(DIMENSION_COUNT));
 }
 
 function growTree(): void {
   const { focusedId, rootId } = viewState;
   releaseTree();
   const tree = buildTree3D(rootId);
-  const graphics = graphicsFor(tree);
-  if (graphics == null) {
-    pageAction('switchView')(ViewId.CANOPY, true);
-    pageAction('showNotice')(deviceLimitText(DIMENSION_COUNT));
-    return;
-  }
-  rememberTree({ graphics, rootId, tree });
+  rememberTree({ parts: treeParts(tree), rootId, tree });
   hideFilteredPeople();
-  treeViewer().classList.toggle('daytime', skyAt(new Date()) === skies.day);
-  elementOf('tree-3d-caption', HTMLElement).hidden = true;
-  hideHint();
+  changeLook({ captionId: null, isDaytime: skyAt(new Date()) === skies.day, isHintShown: false });
   const chosenId = tree.people.find(({ id }) => id === focusedId)?.id ?? null;
   viewState.focusedId = chosenId;
+  drawTree();
   if (isMotionReduced()) {
     showStill(tree, chosenId);
   } else if (chosenId == null) {
@@ -93,16 +92,8 @@ function openTree3D(id: string): void {
 }
 
 function releaseTree(): void {
-  const opened = currentTree();
   clearTimeout(growing.hintTimer);
-  if (opened == null) {
-    return;
-  }
-  cancelAnimationFrame(opened.request);
-  releaseGraphics(opened.graphics);
   forgetTree();
-  const canvas = treeViewer().querySelector('.tree-scene');
-  canvas?.replaceWith(canvas.cloneNode());
 }
 
 function renderTree3D(): void {
@@ -118,11 +109,7 @@ function renderTree3D(): void {
   if ((opened.chosen?.id ?? null) !== viewState.focusedId) {
     chooseInTree(viewState.focusedId);
   }
-  if (isMotionReduced()) {
-    drawTree();
-  } else {
-    startFrames();
-  }
+  drawTree();
 }
 
 function showGrowing(tree: Tree3D): void {
@@ -130,7 +117,6 @@ function showGrowing(tree: Tree3D): void {
   growing.hintTimer = Number(
     setTimeout(showHint, (tree.growthEnd - HINT_LEAD_IN_SECONDS) * SECOND_IN_MILLISECONDS),
   );
-  startFrames();
 }
 
 function showGrown(tree: Tree3D, id: string): void {
@@ -140,11 +126,10 @@ function showGrown(tree: Tree3D, id: string): void {
     opened.camera = { ...wholeView(tree, treeScreen()), turn: -0.9 };
   }
   chooseInTree(id);
-  startFrames();
 }
 
 function showHint(): void {
-  elementOf('tree-3d-hint', HTMLElement).classList.add('visible');
+  changeLook({ isHintShown: true });
 }
 
 function showInTree3D(id: string): void {
@@ -173,13 +158,5 @@ function showStill(tree: Tree3D, id: string | null): void {
     drawTree();
   } else {
     chooseInTree(id);
-  }
-}
-
-function startFrames(): void {
-  const opened = currentTree();
-  if (opened != null) {
-    cancelAnimationFrame(opened.request);
-    opened.request = requestAnimationFrame(runTree);
   }
 }

@@ -9,113 +9,11 @@
   position: relative;
 }
 
-.tree-3d .scene-button:focus-visible {
-  outline: 0.125rem solid var(--cream);
-  outline-offset: 0.1875rem;
-}
-
-.tree-3d .tree-names {
-  -webkit-user-select: none;
-  touch-action: none;
-  user-select: none;
-}
-
-.tree-3d .tree-names:active {
-  cursor: grabbing;
-}
-
-.tree-3d .tree-names:not(:active) {
-  cursor: grab;
-}
-
-.tree-3d-actions {
-  display: flex;
-  gap: var(--space-10);
-  justify-content: center;
-}
-
-.tree-3d-canvas {
-  display: block;
-  height: 100%;
-  inset: 0;
-  position: absolute;
-  width: 100%;
-}
-
-.tree-3d-caption {
-  background-color: var(--dusk-panel-82);
-  border: 0.0625rem solid var(--cream-20);
-  border-radius: var(--radius-18);
-  bottom: 0.75rem;
-  left: 50%;
-  max-width: 26.25rem;
-  padding: var(--space-14) var(--space-16) var(--space-16);
-  position: absolute;
-  text-align: center;
-  translate: -50% 0;
-  width: calc(100% - 2rem);
-}
-
-.tree-3d-caption .scene-button {
-  flex: 1;
-}
-
-.tree-3d-caption[hidden] {
-  display: none;
-}
-
-.tree-3d-hint {
-  bottom: 1.25rem;
-  font-size: var(--font-size-17);
-  left: 1.25rem;
-  line-height: var(--line-height-1-35);
-  pointer-events: none;
-  position: absolute;
-  right: 1.25rem;
-  text-align: center;
-  text-wrap: balance;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: opacity var(--duration-600) ease, transform var(--duration-600) var(--ease-smooth);
-  }
-}
-
-.tree-3d-hint:not(.visible) {
-  opacity: 0;
-  transform: translateY(0.5rem);
-}
-
-.tree-3d-name {
-  display: block;
-  font-size: var(--font-size-22);
-  font-weight: 600;
-  line-height: var(--line-height-1-18);
-  text-wrap: balance;
-}
-
-.tree-3d-role {
-  display: block;
-  font-size: var(--font-size-16);
-  font-style: italic;
-  opacity: 0.84;
-  padding: var(--space-3) 0 var(--space-12);
-}
-
-.tree-3d.daytime .tree-3d-hint {
-  color: var(--moss);
-  text-shadow: 0 0.0625rem 0.625rem var(--daylight-80);
-}
-
 .tree-3d:focus-visible {
   outline: 0.125rem solid var(--accent);
   outline-offset: 0.125rem;
 }
 
-.tree-3d:not(.daytime) .tree-3d-hint {
-  text-shadow: 0 0.0625rem 0.625rem var(--dusk-shadow-70);
-}
-
 .tree-3d[hidden] {
   display: none;
 }
-

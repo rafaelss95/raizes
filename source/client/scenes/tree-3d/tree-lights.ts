@@ -2,11 +2,12 @@ import type { Limb, Tree3D, TreePerson } from '#source/client/scenes/tree-3d/tre
 import type { Vector } from '#source/client/scenes/tree-3d/vectors';
 import { clamp, smoothStep } from '#source/client/motion/easing';
 import { seededNoise } from '#source/client/motion/seeded-noise';
-import { GLOW_LIMIT } from '#source/client/scenes/tree-3d/graphics';
 import { flexibilityAt } from '#source/client/scenes/tree-3d/tree-leaves';
 import { FULL_TURN } from '#source/client/scenes/tree-3d/tree-limbs';
 import { curvePoint, valuesOf } from '#source/client/scenes/tree-3d/vectors';
 
+export const GLOW_LIMIT = 700;
+export const GLOW_VALUE_COUNT = 8;
 const FAINTEST = 0.003;
 const FIREFLY_WARMTH = 0.3;
 const SAP_STEP_COUNT = 7;

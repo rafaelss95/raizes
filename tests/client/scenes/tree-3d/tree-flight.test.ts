@@ -1,8 +1,13 @@
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
+import { forgetTree, treeLook } from '#source/client/scenes/tree-3d/open-tree';
 import { chooseInTree, flyTo, runTree } from '#source/client/scenes/tree-3d/tree-flight';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf } from '#tests/client/controls/fakes/controls-page';
-import { openedTree, openGrownTree, openTree } from '#tests/client/scenes/fakes/opened-tree';
+import {
+  openedTree,
+  openGrownTree,
+  openTree,
+  passFrames,
+} from '#tests/client/scenes/fakes/opened-tree';
 
 const FLIGHT_IN_MILLISECONDS = 2000;
 const REST_IN_MILLISECONDS = 5500;
@@ -12,12 +17,11 @@ test('flies to the chosen person and back to the whole tree', () => {
   openGrownTree();
   const whole = openedTree().camera;
   chooseInTree('grandfather');
-  vi.advanceTimersByTime(FLIGHT_IN_MILLISECONDS);
+  passFrames(FLIGHT_IN_MILLISECONDS);
   expect(openedTree().flight).toBeNull();
   expect(openedTree().camera.distance).toBeLessThan(whole.distance);
-  expect(controlOf('tree-3d-role').textContent).toContain('1930');
   chooseInTree(null);
-  vi.advanceTimersByTime(FLIGHT_IN_MILLISECONDS);
+  passFrames(FLIGHT_IN_MILLISECONDS);
   expect(openedTree().camera.distance).toBeCloseTo(whole.distance);
 });
 
@@ -39,7 +43,7 @@ test('arrives at once for who prefers less motion', () => {
 test('turns slowly when nobody touches it', () => {
   openGrownTree();
   const { turn } = openedTree().camera;
-  vi.advanceTimersByTime(REST_IN_MILLISECONDS);
+  passFrames(REST_IN_MILLISECONDS);
   expect(openedTree().camera.turn).toBeGreaterThan(turn);
 });
 
@@ -57,8 +61,10 @@ test('draws with fewer pixels when the frames are slow', () => {
 
 test('does nothing while the tree is closed', () => {
   openWholePage();
+  forgetTree();
+  const look = treeLook.current();
   flyTo({ turn: 1 }, 1);
   chooseInTree('father');
   runTree(0);
-  expect(controlOf('tree-3d-name').textContent).toBe('');
+  expect(treeLook.current()).toBe(look);
 });

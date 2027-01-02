@@ -1,21 +1,25 @@
-import { vi } from 'vitest';
+import { expect, vi } from 'vitest';
 import type { OpenTree } from '#source/client/scenes/tree-3d/open-tree';
 import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
 import type { FakeElement } from '#tests/client/scenes/fakes/fake-element';
 import { pageAction } from '#source/client/app/page-actions';
 import { ViewId } from '#source/client/app/view-state';
 import { wholeView } from '#source/client/scenes/tree-3d/camera';
-import { currentTree, treeScreen } from '#source/client/scenes/tree-3d/open-tree';
+import { currentTree, namesCanvas, treeScreen } from '#source/client/scenes/tree-3d/open-tree';
+import { runTree } from '#source/client/scenes/tree-3d/tree-flight';
+import { addTreeGestures } from '#source/client/scenes/tree-3d/tree-gestures';
 import { MissingElementError } from '#source/errors/missing-element-error';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlLike } from '#tests/client/controls/fakes/controls-page';
+import { FakeCanvas } from '#tests/client/scenes/fakes/fake-canvas';
 
 const FRAME_IN_MILLISECONDS = 16;
 const SPARE_GROWTH_IN_SECONDS = 2;
 
-export function drawOneFrame(): void {
-  vi.stubGlobal('requestAnimationFrame', vi.fn<() => number>());
-  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+export function passFrames(duration: number): void {
+  for (let passed = 0; passed < duration; passed += FRAME_IN_MILLISECONDS) {
+    vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+    runTree(performance.now());
+  }
 }
 
 export function fingerOnTree(
@@ -42,6 +46,9 @@ export function openTree({ id = null, ...look }: OpenTreeLook = {}): OpenTree {
   } else {
     pageAction('openTree3D')(id);
   }
+  const canvas = document.createElement('canvas');
+  addTreeGestures(canvas);
+  passFrames(1);
   return openedTree();
 }
 
@@ -53,7 +60,7 @@ export function openGrownTree(look: OpenTreeLook = {}): OpenTree {
     opened.camera = { ...wholeView(tree, treeScreen()), turn: 0 };
     opened.flight = null;
   }
-  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  passFrames(1);
   return opened;
 }
 
@@ -64,7 +71,9 @@ export function placeOnTree(id: string): TreePlace {
 }
 
 export function treeNames(): FakeElement {
-  return controlLike({ data: { element: 'tree-names' }, inside: 'tree-3d' });
+  const canvas = namesCanvas();
+  expect.assert(canvas instanceof FakeCanvas);
+  return canvas;
 }
 
 type ChosenPerson = { id?: string | null };
