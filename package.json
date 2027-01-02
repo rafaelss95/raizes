@@ -1,9 +1,12 @@
 {
   "dependencies": {
     "@base-ui/react": "1.9.0",
+    "@react-three/fiber": "9.8.2",
+    "d3-geo": "3.1.2",
     "motion": "15.0.2",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@cantoo/pdf-lib": "2.11.1",
@@ -11,9 +14,11 @@
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
+    "@types/d3-geo": "3.1.1",
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
     "fflate": "0.8.3",

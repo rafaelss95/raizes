@@ -17,14 +17,17 @@ const TIMEOUT_IN_MILLISECONDS = 60_000;
 const withoutWindow = new Set([
   ...reactWindows.map(({ name }) => name),
   WindowName.ADMINISTRATION,
+  WindowName.DOCUMENT,
   WindowName.FILTERS,
+  WindowName.NOTIFICATIONS,
+  WindowName.OPENING,
   WindowName.SUGGESTION,
+  WindowName.TOUR,
 ]);
 const family = { ...familyWithPerson('aunt', {}), hypotheses: sampleHypotheses };
 const names = Object.values(WindowName).filter((name) => !withoutWindow.has(name));
 const values = new Map([
   [WindowName.CORRECTION, `book,${TextPart.TRANSCRIPTION}`],
-  [WindowName.DOCUMENT, 'book'],
   [WindowName.DOSSIER, 'aunt'],
   [WindowName.EDIT, 'aunt'],
   [WindowName.EXPORT, 'file'],

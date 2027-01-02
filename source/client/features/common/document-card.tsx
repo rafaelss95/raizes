@@ -4,11 +4,9 @@ import type { FamilyDocument } from '#source/client/family/family-types';
 import { pageAction } from '#source/client/app/page-actions';
 import { BadgeTone, MediaCard } from '#source/client/design-system/media-card';
 import { isLockedDocument } from '#source/client/family/document-access';
-import { documentPicture } from '#source/client/features/common/document-picture';
+import { clueBadges, documentPicture } from '#source/client/features/common/document-picture';
 import { ownerAndYear } from '#source/client/scenes/documents/document-owner';
-import { documentTexts, reservedDocumentText } from '#source/client/texts/documents-texts';
-
-const USUAL_HEIGHT_IN_PIXELS = 60;
+import { reservedDocumentText } from '#source/client/texts/documents-texts';
 
 export function DocumentCard(props: DocumentCardProps): ReactNode {
   const { familyDocument } = props;
@@ -17,18 +15,25 @@ export function DocumentCard(props: DocumentCardProps): ReactNode {
     <MediaCard
       badges={badgesOf(props)}
       note={isLockedDocument(familyDocument) ? reservedDocumentText(familyDocument.year) : note}
-      onPress={() => pageAction('openDocument')(familyDocument.id)}
+      onPress={() => openDocument(props)}
       part="document"
-      thumbnail={documentPicture(familyDocument, props.height ?? USUAL_HEIGHT_IN_PIXELS)}
-      title={familyDocument.title}
+      thumbnail={documentPicture(familyDocument, props.height)}
+      title={props.title ?? familyDocument.title}
     />
   );
 }
 
 function badgesOf({ badge, familyDocument }: DocumentCardProps): ReadonlyArray<MediaBadge> {
-  const clues =
-    familyDocument.isClue === true ? [{ label: documentTexts.clue, tone: BadgeTone.WARNING }] : [];
+  const clues = clueBadges(familyDocument);
   return badge == null ? clues : [...clues, { label: badge, tone: BadgeTone.PLAIN }];
+}
+
+function openDocument({ familyDocument, searchText }: DocumentCardProps): void {
+  if (searchText == null) {
+    pageAction('openDocument')(familyDocument.id);
+  } else {
+    pageAction('openDocument')(familyDocument.id, { searchText });
+  }
 }
 
 type DocumentCardProps = {
@@ -36,4 +41,6 @@ type DocumentCardProps = {
   familyDocument: FamilyDocument;
   height?: number | undefined;
   note?: string | undefined;
+  searchText?: string | undefined;
+  title?: string | undefined;
 };

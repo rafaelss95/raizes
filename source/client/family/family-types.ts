@@ -1,5 +1,6 @@
 import type { DocumentAccess } from '#source/client/family/document-access';
 import type { DocumentRecord, Filiation } from '#source/client/family/document-record';
+import type { Portrait } from '#source/client/family/portrait';
 
 export enum DiscoveryTopic {
   ABROAD = 'abroad',
@@ -256,7 +257,7 @@ export type Meeting = { father: string; mother: string; placeId: string; year?: 
 
 export type Mention = { title: string; year: string };
 
-export type OldWord = { meaning: string; term: string };
+type OldWord = { meaning: string; term: string };
 
 export type Origin = { kind?: OriginKind; placeId: string; sentence?: string; year?: string };
 
@@ -304,6 +305,7 @@ export type Person = {
   parentageProof?: Proof;
   place?: string;
   places?: ReadonlyArray<PersonPlace>;
+  portrait?: Portrait;
   proof: Proof;
   registry?: string;
   relationships: ReadonlyArray<Relationship>;
@@ -381,13 +383,13 @@ export type SourcePage = { address: string; text: string };
 
 type StrongerParent = { evidence: Evidence; id: string };
 
-export type SummaryLink = TextPlace & WrittenText;
+export type SummaryLink = TextPlace & Pick<DocumentLine, 'text'>;
 
 export type TextPlace = { firstLine: number; lastLine: number; passage: number };
 
 export type TodaySentence = { places: ReadonlyArray<TextPlace>; text: string };
 
-export type TodayText = {
+type TodayText = {
   isPartial?: boolean;
   sentences: ReadonlyArray<TodaySentence>;
   terms?: ReadonlyArray<OldWord>;
@@ -396,5 +398,3 @@ export type TodayText = {
 export type ToldFiliation = { documentId?: string; paper: string; told: Filiation };
 
 export type UpdateSubject = { id: string; kind: SubjectKind };
-
-type WrittenText = { text: string };

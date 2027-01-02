@@ -321,109 +321,7 @@
         hidden
       >
         <div class="filter-panel map-filters" data-element="map-filters"></div>
-        <div class="map-area" data-element="map-area">
-          <canvas aria-hidden="true" class="map-canvas" data-element="map-canvas"></canvas>
-          <div class="map-pins" data-element="map-pins"></div>
-          <div
-            class="map-jumps"
-            data-element="map-jumps"
-            data-page-aria-label="{page.mapJumps}"
-            role="group"
-          ></div>
-          <div class="map-lists">
-            <button class="map-pill" data-element="map-places" type="button"></button>
-            <button class="map-pill" data-element="map-off" type="button"></button>
-            <button class="map-journey map-pill" data-element="map-journey" type="button">
-              <svg
-                aria-hidden="true"
-                fill="currentColor"
-                height="12"
-                viewBox="0 0 12 12"
-                width="12"
-              >
-                <path d="M2.500 1.500v9L10.500 6z" /></svg
-              ><span>{page.mapJourney}</span>
-            </button>
-          </div>
-          <div class="map-zoom">
-            <button
-              class="button button-icon"
-              data-element="map-zoom-in"
-              data-label="{page.zoomIn}"
-              data-page-aria-label="{page.zoomIn}"
-              type="button"
-            >
-              {page.plusSign}
-            </button>
-            <button
-              class="button button-icon"
-              data-element="map-zoom-out"
-              data-label="{page.zoomOut}"
-              data-page-aria-label="{page.zoomOut}"
-              type="button"
-            >
-              {page.minusSign}
-            </button>
-          </div>
-          <div class="map-empty" data-element="map-empty" hidden>
-            <p>{page.mapEmpty}</p>
-            <button class="map-clear" data-element="map-clear" type="button">
-              {page.mapClear}
-            </button>
-          </div>
-          <section
-            aria-labelledby="map-sheet-title"
-            class="map-sheet"
-            data-element="map-sheet"
-            role="dialog"
-          >
-            <div class="map-sheet-head">
-              <button
-                class="map-sheet-button"
-                data-element="map-back"
-                data-label="{page.mapBack}"
-                data-page-aria-label="{page.mapBack}"
-                type="button"
-              >
-                <svg
-                  aria-hidden="true"
-                  fill="none"
-                  height="18"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  viewBox="0 0 24 24"
-                  width="18"
-                >
-                  <path d="M15 5l-7 7 7 7" />
-                </svg>
-              </button>
-              <div class="map-sheet-names">
-                <h2
-                  class="map-sheet-title"
-                  data-element="map-sheet-title"
-                  id="map-sheet-title"
-                  tabindex="-1"
-                ></h2>
-                <p class="map-sheet-detail" data-element="map-sheet-detail"></p>
-              </div>
-              <button class="map-see-person" data-element="map-see-person" type="button">
-                {page.mapSeePerson}
-              </button>
-              <button
-                class="map-sheet-button"
-                data-element="map-close"
-                data-label="{page.close}"
-                data-page-aria-label="{page.close}"
-                type="button"
-              >
-                {icon.close}
-              </button>
-            </div>
-            <div class="map-sheet-list" data-element="map-sheet-list"></div>
-          </section>
-        </div>
+        <div class="map-area" data-element="map-area"></div>
       </section>
       <section
         class="tree-3d"
@@ -431,30 +329,7 @@
         data-page-aria-label="{page.tree3D}"
         hidden
         tabindex="0"
-      >
-        <canvas
-          aria-hidden="true"
-          class="tree-3d-canvas tree-scene"
-          data-element="tree-scene"
-        ></canvas
-        ><canvas
-          aria-hidden="true"
-          class="tree-3d-canvas tree-names"
-          data-element="tree-names"
-        ></canvas>
-        <p class="tree-3d-hint" data-element="tree-3d-hint">{page.tree3DHint}</p>
-        <div class="tree-3d-caption" data-element="tree-3d-caption" hidden>
-          <b class="tree-3d-name" data-element="tree-3d-name"></b
-          ><span class="tree-3d-role" data-element="tree-3d-role"></span>
-          <div class="tree-3d-actions">
-            <button class="scene-button" data-element="tree-3d-all" type="button">
-              {page.showAll}</button
-            ><button class="main-action scene-button" data-element="tree-3d-person" type="button">
-              {page.showPerson}
-            </button>
-          </div>
-        </div>
-      </section>
+      ></section>
       <div class="viewport" data-element="viewport">
         <div aria-hidden="true" class="generation-stripes" data-element="generation-stripes"></div>
         <div class="camera" data-element="camera">

@@ -2,11 +2,12 @@ import '#source/client/access/access-window.css';
 import '#source/client/styles/main.css';
 import { loadVisitor } from '#source/client/access/access-client';
 import { startPresence } from '#source/client/access/presence';
+import { backgroundParts } from '#source/client/app/background-parts';
 import { isGuestPage } from '#source/client/app/guest-page';
 import { loadParts, loadPartsInTurn } from '#source/client/app/lazy-parts';
 import { startPage } from '#source/client/app/page';
 import { pageAction } from '#source/client/app/page-actions';
-import { firstScreenParts, guestParts, pageParts } from '#source/client/app/page-parts';
+import { firstScreenParts } from '#source/client/app/page-parts';
 import { watchSessionEnd } from '#source/client/app/session-end';
 import { readStartAnswers } from '#source/client/app/start-answers';
 import { loadUpdates } from '#source/client/notifications/updates-client';
@@ -29,7 +30,7 @@ try {
 } catch (error) {
   tellStartFailure(error);
 }
-await loadPartsInTurn(isGuestPage() ? guestParts() : pageParts, OTHER_PARTS_DELAY_IN_MILLISECONDS);
+await loadPartsInTurn(backgroundParts(), OTHER_PARTS_DELAY_IN_MILLISECONDS);
 if (!isGuestPage()) {
   pageAction('offerRecollection')();
 }

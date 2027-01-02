@@ -1,7 +1,12 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { FactDate } from '#source/client/family/fact-dates';
 import type { Family, Person } from '#source/client/family/family-types';
-import { closeWindow, WindowName } from '#source/client/app/open-windows';
+import {
+  closeWindow,
+  openWindows,
+  openWindowsStore,
+  WindowName,
+} from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
@@ -234,9 +239,6 @@ test('goes from the end of the line to a suggestion', () => {
 
 test('closes with Escape and returns the focus', () => {
   openTimeline(NARROW_WIDTH_IN_PIXELS);
-  controlOf('document').hidden = false;
-  pressPageKey('Escape');
-  controlOf('document').hidden = true;
   pressPageKey('Enter');
   expect(FakeElement.focused).toBe(controlOf('timeline'));
   pressPageKey('Escape');
@@ -248,6 +250,14 @@ test('closes with Escape and returns the focus', () => {
   controlOf('timeline-scroll').fire('scroll');
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(controlOf('timeline-root').textContent).toBe('');
+});
+
+test('leaves the keys to the document that is open over it', () => {
+  openTimeline(NARROW_WIDTH_IN_PIXELS);
+  openWindowsStore.change(new Map(openWindows()).set(WindowName.DOCUMENT, 'book'));
+  pressPageKey('Escape');
+  vi.advanceTimersByTime(CLOSING_IN_MILLISECONDS);
+  expect(controlOf('timeline').hidden).toBe(false);
 });
 
 test('uses an ink that follows the theme and lights the fireflies at night', () => {

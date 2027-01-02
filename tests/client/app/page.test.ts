@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, vi } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
-import { openWindows, WindowName } from '#source/client/app/open-windows';
+import { closeWindow, openWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
 import { LifeState, anyTrait, TraitKind } from '#source/client/family/person-traits';
+import { openPersonOf } from '#source/client/scenes/documents/read-person';
+import { openingPersonId } from '#source/client/scenes/opening/opening-film';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
 import { openWholePage, personIdsIn } from '#tests/client/app/fakes/whole-page';
 import { controlLike, controlOf, controlsLike } from '#tests/client/controls/fakes/controls-page';
@@ -94,10 +96,9 @@ test('asks a new visitor of the published site who they are', () => {
 
 test('tells the story of the family on the first visit', () => {
   openWholePage({ stored: {} });
-  expect(controlOf('opening').hidden).toBe(false);
+  expect(openingPersonId()).toBe('child');
+  expect(openWindows().has(WindowName.OPENING)).toBe(true);
   expect(controlOf('hint').classList.contains('visible')).toBe(false);
-  controlOf('opening-skip').click();
-  vi.advanceTimersByTime(OPENING_END_IN_MILLISECONDS);
   expect(storedText(StorageKey.OPENING)).not.toBeNull();
 });
 
@@ -106,8 +107,8 @@ test.each(['map', 'family', 'fan'])('keeps a first visit on the linked view %s',
   const { history } = openWholePage({ search: `?view=${view}`, stored: {}, visitor });
   await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
   expect(viewState.view).toBe(view);
-  expect(controlOf('opening').hidden).toBe(true);
-  expect(controlOf('tour').hidden).toBe(true);
+  expect(openWindows().has(WindowName.OPENING)).toBe(false);
+  expect(openWindows().has(WindowName.TOUR)).toBe(false);
   expect(storedText(StorageKey.OPENING)).toBeNull();
   expect(history.address.search).toBe(`?view=${view}`);
 });
@@ -117,7 +118,7 @@ test('keeps the linked view after the visitor says who they are', async () => {
   controlLike({ data: { start: 'child' }, inside: 'start-modal' }).fire('click');
   await vi.advanceTimersByTimeAsync(OPENING_END_IN_MILLISECONDS);
   expect(viewState.view).toBe(ViewId.MAP);
-  expect(controlOf('opening').hidden).toBe(true);
+  expect(openWindows().has(WindowName.OPENING)).toBe(false);
 });
 
 test('follows the back button to the person and the view before', () => {
@@ -142,15 +143,9 @@ test('follows the back button to the person and the view before', () => {
 
 test.each([
   ['dates', 'dates-modal'],
-  ['document=book', 'document'],
   ['journey', 'journey'],
   ['kinship=child,aunt', 'kinship-modal'],
-  ['origins', 'origins-modal'],
-  ['progress=2', 'progress-modal'],
-  ['questions', 'questions-modal'],
-  ['opening', 'opening'],
   ['appearance', 'appearance-modal'],
-  ['archive', 'archive-modal'],
   ['stories=discoveries,cases', 'stories-modal'],
   ['stories=lago', 'stories-modal'],
   ['suggestion=aunt', 'suggestion-modal'],
@@ -169,28 +164,44 @@ test.each([
   expect(history.address.search).toBe('?view=canopy');
 });
 
+test.each([
+  { address: 'archive', name: WindowName.ARCHIVE },
+  { address: 'document=book', name: WindowName.DOCUMENT },
+  { address: 'glossary', name: WindowName.GLOSSARY },
+])('opens the $name of the address and leaves it with the back button', ({ address, name }) => {
+  const { history } = openWholePage();
+  history.pushState({ layers: [name] }, '', `?view=canopy&${address}`);
+  history.go(0);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(openWindows().has(name)).toBe(true);
+  history.go(-1);
+  vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
+  expect(openWindows().has(name)).toBe(false);
+  expect(history.address.search).toBe('?view=canopy');
+});
+
 test('opens a visit on the window of its address, above the person', () => {
   const { history } = openWholePage({ search: '?view=canopy&person=aunt&documents' });
-  expect(controlOf('archive-modal').hidden).toBe(false);
+  expect(openWindows().has(WindowName.ARCHIVE)).toBe(true);
   expect(controlOf('person-panel').hidden).toBe(false);
   expect(history.address.search).toBe('?view=canopy&person=aunt&archive');
-  controlOf('archive-modal').click();
+  closeWindow(WindowName.ARCHIVE);
   expect(history.address.search).toBe('?view=canopy&person=aunt');
   expect(history).toHaveLength(1);
 });
 
 test('returns from a document to the archive that it was opened from', () => {
   const { history } = openWholePage({ search: '?view=canopy&archive' });
-  controlLike({ data: { document: 'book' }, inside: 'archive-body' }).fire('click');
+  pageAction('openDocument')('book');
   expect(history.address.search).toBe('?view=canopy&archive&document=book');
-  controlOf('document-close').click();
+  closeWindow(WindowName.DOCUMENT);
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
   expect(history.address.search).toBe('?view=canopy&archive');
-  expect(controlOf('archive-modal').hidden).toBe(false);
-  controlLike({ data: { document: 'book' }, inside: 'archive-body' }).fire('click');
-  controlLike({ data: { person: anyValue }, inside: 'document-original' }).fire('click');
+  expect(openWindows().has(WindowName.ARCHIVE)).toBe(true);
+  pageAction('openDocument')('book');
+  openPersonOf('grandfather');
   vi.advanceTimersByTime(FRAME_IN_MILLISECONDS);
-  expect(controlOf('archive-modal').hidden).toBe(true);
+  expect(openWindows().has(WindowName.ARCHIVE)).toBe(false);
   expect(history.address.search).toBe('?view=canopy&person=grandfather');
 });
 
@@ -200,7 +211,7 @@ test('starts as usual for an address with wrong values and corrects it', () => {
   expect(history.address.search).toBe('?view=fan');
   expect(history).toHaveLength(1);
   expect(controlOf('person-panel').hidden).toBe(true);
-  expect(controlOf('document').hidden).toBe(true);
+  expect(openWindows().has(WindowName.DOCUMENT)).toBe(false);
 });
 
 test('refuses a page without its family', () => {
@@ -213,7 +224,6 @@ test('refuses a page without its family', () => {
 test.each([
   { data: { element: 'notifications-button' } },
   { data: { element: 'suggestion-button' } },
-  { data: { element: 'email-news' } },
   { data: { opens: 'book' } },
   { data: { opens: 'suggestions' } },
 ])('hides %s from a guest', (look) => {
@@ -230,17 +240,20 @@ test.each(['access', 'alerts', 'history'])('never offers %s to a guest', async (
   expect(controlsLike({ data: { opens: name } })).toHaveLength(0);
 });
 
+test.each([['the calendar', 'openCalendar', 'calendar-modal']] as const)(
+  'opens nothing when a guest asks for %s',
+  (_name, action, windowElement) => {
+    openGuestPage();
+    pageAction(action)();
+    expect(controlOf(windowElement).hidden).toBe(true);
+  },
+);
+
 test.each([
-  ['the suggestions', 'openSuggestions', 'suggestions-modal'],
-  ['the calendar', 'openCalendar', 'calendar-modal'],
-] as const)('opens nothing when a guest asks for %s', (_name, action, windowElement) => {
+  ['the book', 'openBook'],
+  ['the suggestions', 'openSuggestions'],
+] as const)('opens no window when a guest asks for %s', (_name, action) => {
   openGuestPage();
   pageAction(action)();
-  expect(controlOf(windowElement).hidden).toBe(true);
-});
-
-test('opens no book when a guest asks for it', () => {
-  openGuestPage();
-  pageAction('openBook')();
-  expect(openWindows().has(WindowName.BOOK)).toBe(false);
+  expect(openWindows().size).toBe(0);
 });

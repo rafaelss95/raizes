@@ -10,21 +10,14 @@ import { suggestionsTexts } from '#source/client/texts/suggestions-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
 import { suggestedHypothesis } from '#source/client/tree-changes/edit-context';
 import { checkboxHtml, placesListHtml, selectHtml } from '#source/client/tree-changes/edit-fields';
+import { EditTab, editTabs } from '#source/client/tree-changes/edit-tab';
 import { SuggestionAction, SuggestionStatus } from '#source/infrastructure/wire-format';
 
-export enum EditTab {
-  DATA = 'data',
-  HISTORY = 'history',
-  RELATIVE = 'relative',
-}
-
-export const editTabs = Object.values(EditTab);
 const tabTexts = {
   [EditTab.DATA]: treeChangesTexts.tabData,
   [EditTab.HISTORY]: treeChangesTexts.tabHistory,
   [EditTab.RELATIVE]: treeChangesTexts.tabRelative,
 } satisfies Record<EditTab, string>;
-const shownTabs = [EditTab.DATA, EditTab.RELATIVE, EditTab.HISTORY];
 
 export function chooserHtml(suggestion: FamilySuggestion | null): string {
   const people = family()
@@ -75,7 +68,7 @@ export function editFormHtml(suggestion: FamilySuggestion | null, fields: string
 }
 
 export function editTabsHtml(chosen: EditTab): string {
-  const buttons = shownTabs.map(
+  const buttons = editTabs.map(
     (tab) =>
       `<button aria-pressed="${String(tab === chosen)}" class="suggestion-tab" data-tab="${tab}" type="button">${tabTexts[tab]}</button>`,
   );

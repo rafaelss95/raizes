@@ -9,32 +9,32 @@ beforeEach(() => {
 });
 
 test('opens a window and returns the focus when it closes', () => {
-  const windowElement = controlOf('archive-modal');
+  const windowElement = controlOf('appearance-modal');
   controlOf('search-button').focus();
-  pageAction('openArchive')();
+  pageAction('openAppearance')();
   expect(windowElement.hidden).toBe(false);
-  controlOf('archive-search').click();
+  controlOf('text-size-normal').click();
   expect(windowElement.hidden).toBe(false);
-  controlOf('archive-close').click();
+  controlOf('appearance-close').click();
   expect(windowElement.hidden).toBe(true);
   expect(FakeElement.focused).toBe(controlOf('search-button'));
 });
 
 test('closes with a click outside or Escape', () => {
-  const windowElement = controlOf('archive-modal');
-  pageAction('openArchive')();
+  const windowElement = controlOf('appearance-modal');
+  pageAction('openAppearance')();
   windowElement.click();
   expect(windowElement.hidden).toBe(true);
-  pageAction('openArchive')();
+  pageAction('openAppearance')();
   pressPageKey('Escape');
   expect(windowElement.hidden).toBe(true);
 });
 
 test('moves the focus into the window and gives it back to the menu', () => {
-  const item = controlLike({ data: { opens: 'archive' }, inside: 'menu' });
+  const item = controlLike({ data: { opens: 'appearance' }, inside: 'menu' });
   item.focus();
   item.fire('click');
-  expect(FakeElement.focused).toBe(controlOf('archive-modal'));
-  controlOf('archive-close').click();
+  expect(FakeElement.focused).toBe(controlOf('appearance-modal'));
+  controlOf('appearance-close').click();
   expect(FakeElement.focused).toBe(controlOf('menu-button'));
 });

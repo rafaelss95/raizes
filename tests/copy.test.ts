@@ -11,7 +11,7 @@ import { searchTexts } from '#source/client/texts/search-texts';
 import { viewCopy } from '#source/client/texts/view-texts';
 
 const EMPTY_LIST_TITLE = /emptyListHtml\(\{[^}]*?title: (\w+)\.(\w+)/gu;
-const LEAST_TITLE_COUNT = 5;
+const LEAST_TITLE_COUNT = 4;
 const MANY = 1249;
 const NEXT_DAY = 2;
 const OTHER_RETRY = /\bnovamente\b/giu;

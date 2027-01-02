@@ -1,0 +1,10 @@
+.note-box {
+  background-color: var(--subtle);
+  border-radius: var(--radius-10);
+  display: grid;
+  font-size: var(--font-size-14);
+  gap: var(--space-8);
+  line-height: var(--line-height-1-45);
+  overflow-wrap: anywhere;
+  padding: var(--space-12);
+}

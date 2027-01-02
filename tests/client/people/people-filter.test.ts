@@ -4,6 +4,7 @@ import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { LinkLevel } from '#source/client/family/link-level';
 import { LifeState } from '#source/client/family/person-traits';
+import { PortraitKind } from '#source/client/family/portrait';
 import {
   everyone,
   filterFrom,
@@ -13,6 +14,7 @@ import {
   peopleMatching,
 } from '#source/client/people/people-filter';
 import { setPhotos } from '#source/client/photos/person-photos';
+import { withPortrait } from '#tests/support/portrait-people';
 import { sampleFamily } from '#tests/support/sample-family';
 
 const FULL_VALUE = 'lago,living,family,no-photo';
@@ -51,6 +53,14 @@ test('filters by branch, life and what is missing', () => {
   expect(idsWith({ missing: [MissingPart.DATE] })).not.toContain('grandfather');
   expect(idsWith({ missing: [MissingPart.DATE] })).toContain('aunt');
   expect(idsWith({ missing: [MissingPart.DOCUMENT] })).toHaveLength(sampleFamily.people.length);
+});
+
+test('does not miss the photo of who has a portrait', () => {
+  const portrait = { file: 'documents/portrait-1.webp', kind: PortraitKind.PHOTO };
+  setFamily({ ...sampleFamily, people: withPortrait('aunt', portrait) });
+  const missing = idsWith({ missing: [MissingPart.PHOTO] });
+  expect(missing).not.toContain('aunt');
+  expect(missing).toContain('mother');
 });
 
 test('filters by how the way to each one is known and by the name', () => {

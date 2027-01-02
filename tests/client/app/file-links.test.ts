@@ -18,7 +18,7 @@ async function pressLink(look: LinkLook = {}): Promise<Pressed> {
   }
   vi.stubGlobal('navigator', { canShare: () => canShare, share });
   vi.stubGlobal('fetch', () => Promise.resolve(answer));
-  controlOf('archive-body').innerHTML = '<a data-element="file-link"></a>';
+  controlOf('windows').innerHTML = '<a data-element="file-link"></a>';
   const link = controlOf('file-link');
   Object.assign(link, { download: name, href: 'blob:letter' });
   link.dataset.file = FILE_NAME;

@@ -1,0 +1,9 @@
+.text-button.text {
+  color: var(--accent);
+  cursor: pointer;
+  text-align: start;
+}
+
+.text-button.text:active {
+  opacity: 0.7;
+}

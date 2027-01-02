@@ -1,10 +1,10 @@
-import type { Place } from '#source/client/context-menu/menu-position';
+import type { Place } from '#source/client/context-menu/menu-place';
 import type { FoundPerson } from '#source/client/context-menu/person-at-point';
 import { pageAction } from '#source/client/app/page-actions';
-import { isHidden } from '#source/client/context-menu/hidden';
+import { isMenuOpen } from '#source/client/context-menu/menu-store';
 import { personAtPoint } from '#source/client/context-menu/person-at-point';
 import { holdTree } from '#source/client/context-menu/tree-touch';
-import { elementOf, isMotionReduced } from '#source/client/page/dom';
+import { isMotionReduced } from '#source/client/page/dom';
 
 const HALF = 0.5;
 const HOLD_IN_MILLISECONDS = 460;
@@ -65,7 +65,9 @@ function onContextMenu(event: MouseEvent): void {
   const { clientX, clientY } = event;
   const isByKey = (clientX === 0 && clientY === 0) || event.button === -1;
   const wasOpen = isMenuOpen();
-  menuElement().hidden = true;
+  if (wasOpen) {
+    pageAction('closeContextMenu')();
+  }
   const target = isByKey ? document.activeElement : document.elementFromPoint(clientX, clientY);
   const person = personAtPoint(target, clientX, clientY);
   if (wasOpen || person != null) {
@@ -78,14 +80,6 @@ function onContextMenu(event: MouseEvent): void {
       isByKey ? middleOf(target) : { x: clientX, y: clientY },
     );
   }
-}
-
-function isMenuOpen(): boolean {
-  return !isHidden(menuElement());
-}
-
-function menuElement(): HTMLElement {
-  return elementOf('context-menu', HTMLElement);
 }
 
 function middleOf(target: Element | null): Place {

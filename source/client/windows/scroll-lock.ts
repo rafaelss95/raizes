@@ -4,28 +4,17 @@ import { elementOf, isPhone } from '#source/client/page/dom';
 const LOCK_CLASS = 'scroll-locked';
 const lockProperties = { left: '0', overflow: 'hidden', position: 'fixed' };
 const lockingWindowIds = [
-  'alerts-modal',
-  'archive-modal',
   'calendar-modal',
   'confirm-modal',
   'correction-modal',
   'dates-modal',
   'edit-modal',
-  'history-modal',
   'hypothesis-modal',
   'kinship-modal',
-  'maintenance-modal',
-  'origins-modal',
   'photo-modal',
-  'progress-modal',
   'proposal-modal',
-  'questions-modal',
-  'recollection-modal',
-  'search-modal',
   'stories-modal',
   'suggestion-modal',
-  'suggestions-modal',
-  'unlink-modal',
   'week-summary-modal',
 ] as const;
 const screens = { openCount: 0 };

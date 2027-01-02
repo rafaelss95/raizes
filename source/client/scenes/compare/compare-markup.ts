@@ -1,5 +1,6 @@
 import type { Disagreement } from '#source/client/family/disagreements';
 import type { FamilyDocument } from '#source/client/family/family-types';
+import type { PickerGroup } from '#source/client/scenes/compare/compare-candidates';
 import type { MarkedLine } from '#source/client/scenes/compare/compare-lines';
 import { personOf } from '#source/client/family/family-store';
 import { firstName } from '#source/client/family/names';
@@ -103,5 +104,3 @@ function sideHtml(side: number): string {
   const wait = `<button class="compare-wait" ${part('wait')} type="button"><svg aria-hidden="true" class="thumbnail-leaf" viewBox="0 -6 16 12"><use href="#leaf-shape"/></svg><span ${part('status')} role="status"></span></button>`;
   return `<section class="compare-side" ${part('side')}><button class="compare-choice" ${part('choice')} type="button"></button><p class="compare-says" ${part('says')} hidden><span>${says}</span> <b class="compare-reading" ${part('reading')}></b></p><div class="compare-table"><canvas class="compare-canvas" ${part('canvas')} role="img"></canvas>${wait}${zoom}${sheets}</div><div class="compare-text" ${part('text')} data-scroll-area lang="pt"></div></section>`;
 }
-
-export type PickerGroup = { documents: ReadonlyArray<FamilyDocument>; title: string };

@@ -4,10 +4,10 @@ import type { Camera, CameraFlight, PlacedCamera } from '#source/client/scenes/c
 import type { CameraLimits } from '#source/client/scenes/camera/camera-gestures';
 import type { FramePace } from '#source/client/scenes/camera/frame-pace';
 import type { DocumentReading } from '#source/client/scenes/documents/document-drawing';
-import type { DocumentElements } from '#source/client/scenes/documents/document-page';
 import type { PlaceMark } from '#source/client/scenes/documents/place-mark';
 import type { RestingPlace } from '#source/client/scenes/documents/place-view';
 import type { HeardPlace } from '#source/client/scenes/documents/reading-pace';
+import type { ReadingProgress } from '#source/client/scenes/documents/reading-progress';
 import type {
   LinePlace,
   ReadingScript,
@@ -20,11 +20,11 @@ import { advancedFlight } from '#source/client/scenes/camera/camera-flight';
 import { canvasSize, clearCanvas } from '#source/client/scenes/camera/canvas-frame';
 import { adjustedPace, filmSeconds } from '#source/client/scenes/camera/frame-pace';
 import { drawDocument } from '#source/client/scenes/documents/document-drawing';
-import { followText, showSheetPlace } from '#source/client/scenes/documents/document-page';
 import { advancedMark } from '#source/client/scenes/documents/place-mark';
 import { placeView } from '#source/client/scenes/documents/place-view';
 import { drawReadingLens } from '#source/client/scenes/documents/reading-lens';
 import { ReadingPace } from '#source/client/scenes/documents/reading-pace';
+import { ProgressNews, readingProgress } from '#source/client/scenes/documents/reading-progress';
 import {
   buildReadingScript,
   passageStart,
@@ -45,8 +45,8 @@ const FLIGHT_IN_MILLISECONDS = 650;
 
 export class DocumentReader {
   readonly pace = new ReadingPace();
-  readonly #elements: DocumentElements;
   #camera: PlacedCamera | null = null;
+  readonly #canvas: HTMLCanvasElement;
   #drawn: DocumentReading | null = null;
   #elapsed = 0;
   #familyDocument: FamilyDocument | null = null;
@@ -55,6 +55,7 @@ export class DocumentReader {
   #images: ReadonlyArray<SheetImage> | null = null;
   #lastFrame = 0;
   #mark: PlaceMark | null = null;
+  readonly #news: ProgressNews;
   #pace: FramePace = { sharpness: 2, slowFrameCount: 0 };
   #pointer: Point | null = null;
   #request = 0;
@@ -62,8 +63,9 @@ export class DocumentReader {
   #script: ReadingScript | null = null;
   #slide: ReaderSlide | null = null;
 
-  constructor(elements: DocumentElements) {
-    this.#elements = elements;
+  constructor(canvas: HTMLCanvasElement, onProgress: (progress: ReadingProgress) => void) {
+    this.#canvas = canvas;
+    this.#news = new ProgressNews(onProgress);
   }
 
   get camera(): PlacedCamera | null {
@@ -123,18 +125,18 @@ export class DocumentReader {
     this.#restingPlace = { passageIndex, sheetIndex };
     this.#elapsed = Math.max(this.#elapsed, this.#script.total);
     this.#flight = null;
-    this.#freeCamera = sheetCamera(sheet, canvasSize(this.#elements.canvas));
+    this.#freeCamera = sheetCamera(sheet, canvasSize(this.#canvas));
     this.#wake();
   }
 
   limits(): CameraLimits | null {
     const sheet = this.#shownSheet();
-    return sheet == null ? null : sheetLimits(sheet, canvasSize(this.#elements.canvas));
+    return sheet == null ? null : sheetLimits(sheet, canvasSize(this.#canvas));
   }
 
   measure(): void {
     if (this.#familyDocument != null && this.#images != null) {
-      this.#script = buildReadingScript(this.#familyDocument, canvasSize(this.#elements.canvas));
+      this.#script = buildReadingScript(this.#familyDocument, canvasSize(this.#canvas));
       this.#wake();
     }
   }
@@ -159,9 +161,10 @@ export class DocumentReader {
 
   open(familyDocument: FamilyDocument): void {
     this.#familyDocument = familyDocument;
+    this.#news.forget();
     this.#script = null;
     this.#rewind();
-    clearCanvas(this.#elements.canvas, this.#pace.sharpness);
+    clearCanvas(this.#canvas, this.#pace.sharpness);
   }
 
   lineAt(point: Point): LinePlace | null {
@@ -187,13 +190,12 @@ export class DocumentReader {
 
   readAgain(): void {
     this.#rewind();
-    this.#elements.text.scrollTo({ top: 0 });
     this.#wake();
   }
 
   showPlaces(places: ReadonlyArray<TextPlace>): void {
     const familyDocument = this.#familyDocument;
-    const screen = canvasSize(this.#elements.canvas);
+    const screen = canvasSize(this.#canvas);
     const view = familyDocument == null ? null : placeView(familyDocument, places, screen);
     if (this.#script == null || view == null) {
       return;
@@ -281,8 +283,7 @@ export class DocumentReader {
       time: this.#elapsed,
     });
     this.#drawLens();
-    followText(this.#elements, script, this.#elapsed);
-    showSheetPlace(this.#elements, familyDocument, this.shownSheetIndex);
+    this.#news.tell(readingProgress(script, this.#elapsed, this.shownSheetIndex));
     if ((this.#isReading() && !this.pace.isPaused) || this.#isMoving()) {
       this.#requestFrame();
     }
@@ -291,7 +292,7 @@ export class DocumentReader {
   #drawLens(): void {
     const isResting = this.#isFinished() && !this.#isMoving();
     if (isResting && this.#pointer != null && this.#camera != null && this.#drawn != null) {
-      drawReadingLens(this.#elements.canvas, {
+      drawReadingLens(this.#canvas, {
         camera: this.#camera,
         point: this.#pointer,
         reading: this.#drawn,
@@ -301,7 +302,7 @@ export class DocumentReader {
   }
 
   #drawReading(reading: DocumentReading): PlacedCamera {
-    const { canvas } = this.#elements;
+    const canvas = this.#canvas;
     const { sharpness } = this.#pace;
     const { freeCamera } = reading;
     if (this.#slide == null || freeCamera == null) {
@@ -340,7 +341,7 @@ export class DocumentReader {
     if (camera == null || sheet == null) {
       return null;
     }
-    const { clientWidth: screenWidth } = this.#elements.canvas;
+    const { clientWidth: screenWidth } = this.#canvas;
     return pointOnSheet(point, { camera, offset: sheet.offset, screenWidth });
   }
 
@@ -358,8 +359,7 @@ export class DocumentReader {
   }
 
   #shownSheet(): DocumentSheet | null {
-    const sheets = this.#familyDocument?.sheets ?? [];
-    return sheets[this.shownSheetIndex] ?? null;
+    return this.#familyDocument?.sheets[this.shownSheetIndex] ?? null;
   }
 
   #shownStep(): ReadingStep | null {
@@ -367,8 +367,7 @@ export class DocumentReader {
     if (step == null || this.#restingPlace == null) {
       return step;
     }
-    const { passageIndex, sheetIndex } = this.#restingPlace;
-    return { ...step, passageIndex, sheetIndex, targetSheet: sheetIndex };
+    return { ...step, ...this.#restingPlace, targetSheet: this.#restingPlace.sheetIndex };
   }
 
   #slideTo(sheetIndex: number): ReaderSlide | null {
@@ -380,7 +379,7 @@ export class DocumentReader {
       return this.#slide;
     }
     const departure = { ...this.#drawn, freeCamera: this.#camera };
-    const { canvas } = this.#elements;
+    const canvas = this.#canvas;
     return startedSlide(canvas, { departure, earlier: this.#slide, sheetIndex, shownIndex });
   }
 

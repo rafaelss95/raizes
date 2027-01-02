@@ -8,7 +8,6 @@ import { viewState } from '#source/client/app/view-state';
 import { ExportScreen } from '#source/client/export/export-screens';
 import { startExport } from '#source/client/export/export-window';
 import { setFamily } from '#source/client/family/family-store';
-import { elementOf } from '#source/client/page/dom';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
 import {
   exportOptionTexts,
@@ -132,10 +131,4 @@ test('closes with Escape', async () => {
     fireEvent.keyDown(document.body, { key: 'Escape' });
   });
   expect(openWindows().has(WindowName.EXPORT)).toBe(false);
-});
-
-test('opens the picture from the end of the opening', async () => {
-  await openExport();
-  await settled(() => elementOf('opening-share', HTMLElement).click());
-  expect(openWindows().get(WindowName.EXPORT)).toBe(ExportScreen.IMAGE);
 });

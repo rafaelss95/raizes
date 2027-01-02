@@ -63,6 +63,7 @@
   display: none;
 }
 
+.journal-event[data-dot='filled'],
 .journal-event[data-found] {
   --line-dot: var(--accent);
   --line-ring: var(--accent);
@@ -172,11 +173,13 @@
   font-size: var(--font-size-14);
 }
 
-.journal-row[data-inquiry-id] {
+.journal-row[data-inquiry-id],
+.journal-row[data-pressable] {
   cursor: pointer;
 }
 
-.journal-row[data-inquiry-id]:active {
+.journal-row[data-inquiry-id]:active,
+.journal-row[data-pressable]:active {
   opacity: 0.7;
 }
 

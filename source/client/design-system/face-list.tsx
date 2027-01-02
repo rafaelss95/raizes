@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { Pressable } from '#source/client/design-system/button';
+import { Words, WordsTag } from '#source/client/design-system/typography';
 
 export const FaceList = { Root, Row };
 
@@ -9,23 +11,23 @@ function Root(props: RootProps): ReactNode {
 function Row(props: RowProps): ReactNode {
   return (
     <li className="suggestion-item">
-      <button
-        className="people-row suggestion-row"
-        data-part="face-row"
-        onClick={props.onPress}
-        type="button"
-      >
+      <Pressable className="people-row suggestion-row" onPress={props.onPress} part="face-row">
         {props.face}
         <span className="who">
-          <b className="suggestion-title who-name" data-part="face-name">
+          <Words className="suggestion-title who-name" part="face-name" tag={WordsTag.NAME}>
             {props.name}
-          </b>
+          </Words>
           {props.role.length === 0 ? null : (
-            <small className="suggestion-detail">{props.role}</small>
+            <Words className="suggestion-detail" tag={WordsTag.NOTE}>
+              {props.role}
+            </Words>
           )}
-          <small className="suggestion-detail">{props.detail}</small>
+          <Words className="suggestion-detail" tag={WordsTag.NOTE}>
+            {props.detail}
+          </Words>
         </span>
-      </button>
+        {props.aside}
+      </Pressable>
     </li>
   );
 }
@@ -33,6 +35,7 @@ function Row(props: RowProps): ReactNode {
 type RootProps = { children: ReactNode };
 
 type RowProps = {
+  aside?: ReactNode;
   detail: ReactNode;
   face: ReactNode;
   name: string;

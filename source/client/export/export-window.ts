@@ -1,5 +1,5 @@
 import { showWindow, WindowName } from '#source/client/app/open-windows';
-import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { registerPageActions } from '#source/client/app/page-actions';
 import {
   ExportScreen,
   exportScreenOrNull,
@@ -8,7 +8,6 @@ import {
 import { preparePrints } from '#source/client/export/print-desk';
 import { isGuest } from '#source/client/family/family-store';
 import { ExportWindow } from '#source/client/features/export/export-window';
-import { elementOf } from '#source/client/page/dom';
 import { registerScreen } from '#source/client/windows/register-screen';
 
 export function startExport(): void {
@@ -16,9 +15,6 @@ export function startExport(): void {
     openExport: (screen = ExportScreen.HOME) => showWindow(WindowName.EXPORT, screen),
   });
   registerScreen({ name: WindowName.EXPORT, screen: ExportWindow, shownValue: preparedScreen });
-  elementOf('opening-share', HTMLElement).addEventListener('click', () =>
-    pageAction('openExport')(ExportScreen.IMAGE),
-  );
 }
 
 function preparedScreen(value: string): ExportScreen {
