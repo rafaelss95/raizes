@@ -6,41 +6,41 @@ import { pageAction, registerPageActions } from '#source/client/app/page-actions
 import { ignoreFailure } from '#source/client/controls/elements';
 import { closeSelects, enhanceSelect } from '#source/client/controls/select-menu';
 import { family, findPerson } from '#source/client/family/family-store';
+import { isMarkedIn, writtenForm } from '#source/client/forms/written-form';
 import { elementOf } from '#source/client/page/dom';
 import { answerSuggestion } from '#source/client/suggestions/suggestions-client';
 import { retryHtml } from '#source/client/suggestions/suggestions-markup';
 import { loadingTexts } from '#source/client/texts/loading-texts';
 import { doneText } from '#source/client/texts/suggestions-texts';
 import { treeChangesTexts } from '#source/client/texts/tree-changes-texts';
-import { changeTitle } from '#source/client/texts/tree-news-texts';
+import { changeStatus } from '#source/client/tree-changes/change-status';
 import { ChangeKind } from '#source/client/tree-changes/change-types';
 import { subjectOf } from '#source/client/tree-changes/changed-family';
 import { loadTreeHistory, sendTreeChange } from '#source/client/tree-changes/changes-client';
 import { showSavedEntries } from '#source/client/tree-changes/changes-store';
 import { PARENTAGE_FIELD, showDoubtFields } from '#source/client/tree-changes/doubt-fields';
 import { suggestedHypothesis } from '#source/client/tree-changes/edit-context';
-import { readChecked } from '#source/client/tree-changes/edit-fields';
 import {
   chooserHtml,
   editFootHtml,
   editFormHtml,
-  EditTab,
-  editTabs,
   editTabsHtml,
   editTitleHtml,
 } from '#source/client/tree-changes/edit-markup';
+import { EditTab, editTabs } from '#source/client/tree-changes/edit-tab';
 import { drawForEditor } from '#source/client/tree-changes/editor-window';
 import {
   isGodparentField,
   showGodparentFields,
 } from '#source/client/tree-changes/godparent-fields';
-import { changeStatus, historyHtml } from '#source/client/tree-changes/history-list';
+import { historyHtml } from '#source/client/tree-changes/history-list';
 import { personFormHtml, readPersonForm } from '#source/client/tree-changes/person-form';
 import {
   readRelativeForm,
   relativeFormHtml,
   showRelationFields,
 } from '#source/client/tree-changes/relative-form';
+import { forgetSentChange, saveTreeChange } from '#source/client/tree-changes/save-change';
 import { toldParent } from '#source/client/tree-changes/told-answer';
 import { confirmDiscard, rememberFormValues } from '#source/client/windows/discard-confirmation';
 import { waitingHtml } from '#source/client/windows/loading';
@@ -59,7 +59,6 @@ const screen: EditScreen = {
   isBusy: false,
   openNumber: 0,
   personId: '',
-  sent: { id: '', text: '' },
   suggestion: null,
   tab: EditTab.DATA,
 };
@@ -71,10 +70,10 @@ function openEdit(personId: string, suggestion: FamilySuggestion | null = null):
 
 function openAt(tab: EditTab, personId: string, suggestion: FamilySuggestion | null = null): void {
   const isKnown = findPerson(personId) != null;
+  forgetSentChange();
   Object.assign(screen, {
     openNumber: screen.openNumber + 1,
     personId: isKnown ? personId : '',
-    sent: { id: '', text: '' },
     suggestion,
     tab,
   });
@@ -88,29 +87,6 @@ function openAt(tab: EditTab, personId: string, suggestion: FamilySuggestion | n
   } else {
     draw();
   }
-}
-
-export async function saveTreeChange(
-  change: TreeChange,
-  { note, suggestionId }: SavedNote,
-): Promise<string | null> {
-  const text = JSON.stringify(change);
-  if (screen.sent.text !== text) {
-    screen.sent = { id: crypto.randomUUID(), text };
-  }
-  const { id } = screen.sent;
-  const { active, failure } = await sendTreeChange({ change, id, message: note, suggestionId });
-  if (active == null) {
-    return failure;
-  }
-  screen.sent = { id: '', text: '' };
-  showSavedEntries(active);
-  const personId = subjectOf(change);
-  const title = changeTitle(change, findPerson(personId)?.name ?? '');
-  pageAction('showNotice')(title, () => {
-    changeStatus(id, true).catch(ignoreFailure);
-  });
-  return null;
 }
 
 export function startEdit(): void {
@@ -313,7 +289,7 @@ async function pressHistory(id: string, isUndone: boolean): Promise<void> {
 async function save(change: TreeChange): Promise<void> {
   const { personId, suggestion } = screen;
   const hypothesis = suggestedHypothesis(suggestion);
-  const isClosing = hypothesis != null && readChecked('edit-hypothesis');
+  const isClosing = hypothesis != null && isMarkedIn(writtenForm(bodyElement()), 'edit-hypothesis');
   showStatus(treeChangesTexts.saving, false);
   const saved = { note: message(), suggestionId: suggestion?.id ?? '' };
   const failure = await saveTreeChange(change, saved);
@@ -335,7 +311,11 @@ async function send(): Promise<void> {
   if (screen.isBusy || person == null || read == null) {
     return;
   }
-  const { change, field, problem } = read({ person, suggestion }, new Date());
+  const { change, field, problem } = read(
+    writtenForm(bodyElement()),
+    { person, suggestion },
+    new Date(),
+  );
   if (change == null) {
     showStatus(problem, true);
     showProblemField(field);
@@ -369,11 +349,6 @@ type EditScreen = {
   isBusy: boolean;
   openNumber: number;
   personId: string;
-  sent: SentText;
   suggestion: FamilySuggestion | null;
   tab: EditTab;
 };
-
-type SavedNote = { note: string; suggestionId: string };
-
-type SentText = { id: string; text: string };

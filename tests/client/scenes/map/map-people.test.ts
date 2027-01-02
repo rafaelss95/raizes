@@ -119,5 +119,5 @@ test('colors a place by the side of its people', () => {
   expect(sideOf(['father', 'mother'])).toBeNull();
   expect(sideOf([])).toBeNull();
   const colors = [FamilySide.FATHER, FamilySide.MOTHER, null].map((side) => sideColor(side));
-  expect(colors).toStrictEqual(['--father-side', '--mother-side', '--neutral']);
+  expect(colors).toStrictEqual(['var(--father-side)', 'var(--mother-side)', 'var(--neutral)']);
 });

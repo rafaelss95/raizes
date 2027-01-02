@@ -5,7 +5,8 @@ import { fillCircle } from '#source/client/scenes/camera/canvas-frame';
 import { sansFont, serifFont } from '#source/client/scenes/camera/canvas-text';
 import { originPlaceId } from '#source/client/scenes/journey/journey-people';
 import { placeOf, projected } from '#source/client/scenes/journey/map-geometry';
-import { areaPath, WorldOutline, worldPath } from '#source/client/scenes/journey/outline-paths';
+import { areaPath, worldPath } from '#source/client/scenes/journey/outline-paths';
+import { WorldOutline } from '#source/client/scenes/journey/world-outlines';
 import { nightColors } from '#source/client/scenes/opening/night-colors';
 import { journeyTexts } from '#source/client/texts/journey-texts';
 

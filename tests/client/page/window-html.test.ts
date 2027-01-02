@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { withWindows } from '#source/client/page/window-html';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlsLike } from '#tests/client/controls/fakes/controls-page';
+import { reactWindows } from '#tests/client/windows/react-windows';
 
 const LEAST_WINDOW_COUNT = 25;
 
@@ -23,7 +24,7 @@ test('lets every window of the page take the focus, say its name and close', () 
     ['aria-label', 'aria-labelledby'].map((name) => element.getAttribute(name)).join(''),
   );
   const tabIndexes = windowElements.map((element) => element.getAttribute('tabindex'));
-  expect(windowElements.length).toBeGreaterThan(LEAST_WINDOW_COUNT);
+  expect(windowElements.length + reactWindows.length).toBeGreaterThan(LEAST_WINDOW_COUNT);
   expect(closeButtons).not.toContain(0);
   expect(names).not.toContain('');
   expect(new Set(tabIndexes)).toStrictEqual(new Set(['-1']));

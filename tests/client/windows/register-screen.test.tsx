@@ -1,16 +1,26 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { beforeEach, expect, test } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import type { ReactWindow } from '#tests/client/windows/react-windows';
-import { closeWindow, openWindows, showWindow, WindowName } from '#source/client/app/open-windows';
+import {
+  closeWindow,
+  openedWindow,
+  openWindows,
+  showWindow,
+  WindowName,
+} from '#source/client/app/open-windows';
+import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
 import { commonTexts } from '#source/client/texts/common-texts';
-import { takePlaceOf } from '#source/client/windows/register-screen';
+import { registerScene, registerScreen, takePlaceOf } from '#source/client/windows/register-screen';
 import { isScrollLocked } from '#source/client/windows/scroll-lock';
+import { startVirtualKeyboard } from '#source/client/windows/virtual-keyboard';
+import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
 import { reactWindows } from '#tests/client/windows/react-windows';
-import { settled, showScreenPage } from '#tests/client/windows/screen-page';
+import { answered, settled, showScreenPage } from '#tests/client/windows/screen-page';
+import { ADMINISTRATOR_EMAIL } from '#tests/support/worker-calls';
 
 const CLIENT_FOLDER = join(import.meta.dirname, '../../../source/client');
 const LEAST_TEXT_LENGTH = 30;
@@ -19,13 +29,15 @@ const REGISTRATION = 'registerScreen({';
 async function open({ family, name, start, value }: ReactWindow): Promise<HTMLElement> {
   setFamily(family);
   await settled(start);
-  await settled(() => showWindow(name, value));
+  await answered(() => showWindow(name, value));
   return screen.getByRole('dialog');
 }
 
 beforeEach(() => {
+  viewState.rootId = 'child';
   showScreenPage();
   showAddress('/');
+  serveWorker(ADMINISTRATOR_EMAIL);
 });
 
 test('covers every window that React draws', () => {
@@ -91,4 +103,49 @@ test('gives the place of a window to another one', async () => {
     await settled(() => takePlaceOf(WindowName.PEOPLE, shown.name));
     expect(openWindows().has(shown.name)).toBe(false);
   }
+});
+
+test('lifts every window above the keyboard of a phone and puts it back', async () => {
+  showScreenPage({ isSmallScreen: true });
+  const visibleArea = Object.assign(new EventTarget(), { height: 320.4, offsetTop: 10 });
+  vi.stubGlobal('visualViewport', visibleArea);
+  startVirtualKeyboard();
+  for (const shown of reactWindows) {
+    const element = await open(shown);
+    Object.assign(visibleArea, { height: 320.4, offsetTop: 10 });
+    visibleArea.dispatchEvent(new Event('resize'));
+    expect(element).toHaveClass('keyboard-open');
+    expect(element.style.getPropertyValue('--visual-height')).toBe('320px');
+    Object.assign(visibleArea, { height: innerHeight, offsetTop: 0 });
+    visibleArea.dispatchEvent(new Event('resize'));
+    expect(element).not.toHaveClass('keyboard-open');
+    expect(element.style.getPropertyValue('--visual-height')).toBe('');
+    await settled(() => closeWindow(shown.name));
+  }
+});
+
+test('writes in the address the value that a window really shows', async () => {
+  await settled(() =>
+    registerScreen({ name: WindowName.TOUR, screen: () => null, shownValue: () => 'north' }),
+  );
+  await settled(() => showWindow(WindowName.TOUR, 'lost'));
+  expect(openWindows().get(WindowName.TOUR)).toBe('north');
+  await settled(() => closeWindow(WindowName.TOUR));
+});
+
+test('lets the page scroll under a scene', async () => {
+  const close = vi.fn<() => void>();
+  await settled(() =>
+    registerScene({
+      close,
+      name: WindowName.OPENING,
+      open: (value) => openedWindow(WindowName.OPENING, value),
+      screen: () => null,
+    }),
+  );
+  await settled(() => showWindow(WindowName.OPENING, ''));
+  expect(openWindows().has(WindowName.OPENING)).toBe(true);
+  expect(isScrollLocked()).toBe(false);
+  closeWindow(WindowName.OPENING);
+  expect(close).toHaveBeenCalledOnce();
 });

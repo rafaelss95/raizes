@@ -3,11 +3,8 @@ import type { Question } from '#source/client/questions/questions';
 import { inquiryListHtml } from '#source/client/journal/inquiry-markup';
 import { isPending } from '#source/client/journal/inquiry-status';
 import { journalHtml } from '#source/client/journal/journal-markup';
-import {
-  questionsMessageHtml,
-  QuestionTab,
-  waitingListHtml,
-} from '#source/client/questions/questions-markup';
+import { QuestionTab } from '#source/client/questions/question-tab';
+import { questionsMessageHtml, waitingListHtml } from '#source/client/questions/questions-markup';
 import { journalTexts } from '#source/client/texts/journal-texts';
 import { waitingHtml } from '#source/client/windows/loading';
 

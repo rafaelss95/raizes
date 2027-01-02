@@ -2,12 +2,11 @@ import type { Person } from '#source/client/family/family-types';
 import type { ListSection } from '#source/client/windows/growing-list';
 import { currentViewerId } from '#source/client/app/viewer';
 import { cardYears } from '#source/client/family/card-dates';
-import { groupedBy } from '#source/client/family/grouped';
 import { monogramHtml } from '#source/client/family/monogram';
-import { normalizedText } from '#source/client/family/names';
 import { roleInList } from '#source/client/family/people-list';
 import { withCrossIcon } from '#source/client/page/cross-icon';
 import { escapedHtml } from '#source/client/page/dom';
+import { peopleSections } from '#source/client/people/people-sections';
 import { hasPhoto, isOwnPhoto } from '#source/client/photos/person-photos';
 import { fileFieldHtml } from '#source/client/photos/photo-markup';
 import { peopleTexts } from '#source/client/texts/people-texts';
@@ -32,25 +31,17 @@ export function peopleList(
       ),
     ];
   }
-  const viewerId = currentViewerId();
-  const others = people.filter(({ id }) => id !== viewerId);
-  const viewerPeople = people.filter(({ id }) => id === viewerId);
-  const sections = [...groupedBy(others, ({ name }) => initialOf(name))].map(
-    ([initial, listed]) => ({
-      closing: '</ul></section>',
-      opening: `<section class="question-section"><h3 class="question-section-title">${escapedHtml(initial)}</h3>${ROWS_START}`,
-      rows: rowsOf(listed),
-    }),
-  );
+  const { byInitial, viewerPeople } = peopleSections(people, currentViewerId());
+  const sections = byInitial.map(({ initial, people: listed }) => ({
+    closing: '</ul></section>',
+    opening: `<section class="question-section"><h3 class="question-section-title">${escapedHtml(initial)}</h3>${ROWS_START}`,
+    rows: rowsOf(listed),
+  }));
   return [
     plainSection(canInvite ? invitationHtml() : ''),
     { closing: '</ul>', opening: ROWS_START, rows: rowsOf(viewerPeople) },
     sections,
   ].flat();
-}
-
-function initialOf(name: string): string {
-  return normalizedText(name).charAt(0).toUpperCase();
 }
 
 function invitationHtml(): string {

@@ -1,5 +1,5 @@
 import type { ListSection } from '#source/client/windows/growing-list';
-import { normalizedText } from '#source/client/family/names';
+import { matchingOptions } from '#source/client/controls/matching-options';
 import { escapedHtml } from '#source/client/page/dom';
 import { controlsCopy } from '#source/client/texts/controls-texts';
 import { plainSection } from '#source/client/windows/growing-list';
@@ -16,17 +16,12 @@ export function foundOptions(
   chosenValues: () => ReadonlyArray<string>,
   searchText: string,
 ): ReadonlyArray<ListSection> {
-  const wanted = normalizedText(searchText);
   const rowOf = (option: ListedOption) => (): string => {
     const chosen = chosenValues();
     const isChosen = chosen.includes(option.value);
     return optionHtml(option, { isChosen, isSole: isChosen && chosen.length === 1 });
   };
-  const rows = options.flatMap((option) => {
-    const { otherNames = [], text } = option;
-    const names = normalizedText([text, otherNames].flat().join(' '));
-    return names.includes(wanted) ? [rowOf(option)] : [];
-  });
+  const rows = matchingOptions(options, searchText).map((option) => rowOf(option));
   return [
     rows.length === 0
       ? plainSection(`<p class="select-empty">${controlsCopy.nothingFound}</p>`)

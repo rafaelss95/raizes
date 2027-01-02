@@ -1,4 +1,5 @@
 import type { Person } from '#source/client/family/family-types';
+import type { WrittenForm } from '#source/client/forms/written-form';
 import type { AddedPerson, PersonFacts } from '#source/client/tree-changes/change-types';
 import type { EditContext } from '#source/client/tree-changes/edit-context';
 import type { Option } from '#source/client/tree-changes/edit-fields';
@@ -6,6 +7,7 @@ import type { FormAnswer, FormProblem } from '#source/client/tree-changes/form-a
 import { isKnownPerson, personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { childIds, partnerIds } from '#source/client/family/relatives';
+import { isMarkedIn, textIn, writtenForm } from '#source/client/forms/written-form';
 import { elementOf } from '#source/client/page/dom';
 import {
   parentageProofNames,
@@ -25,48 +27,45 @@ import {
   nameHtml,
   notesHtml,
   proofFieldHtml,
-  readChecked,
   readProof,
   readSex,
-  readText,
   selectHtml,
   sexFieldHtml,
 } from '#source/client/tree-changes/edit-fields';
 import { emptyFact } from '#source/client/tree-changes/person-facts';
-import { relationOrNull } from '#source/client/tree-changes/read-change';
-import { readFacts, readName } from '#source/client/tree-changes/read-facts';
+import { readNamedFacts } from '#source/client/tree-changes/read-facts';
+import {
+  chosenRelation,
+  parentRelations,
+  RELATION_FIELD,
+  relationsOf,
+} from '#source/client/tree-changes/relation-fields';
 import { toldParent } from '#source/client/tree-changes/told-answer';
 import { readFact } from '#source/client/tree-changes/written-facts';
 
 const ADDED_ID_FIELD = 'edit-added-id';
 const blankRelative = { isDeceased: false, name: '', relation: Relation.CHILD };
-const parentRelations = new Set([Relation.FATHER, Relation.MOTHER]);
-const RELATION_FIELD = 'edit-relation';
 const shownFields = [FactField.BIRTH, FactField.DEATH];
-const relationsOf = {
-  couple: [Relation.FATHER, Relation.MOTHER],
-  otherParent: [Relation.CHILD],
-  parentage: [Relation.CHILD, Relation.FATHER, Relation.MOTHER, Relation.SIBLING],
-  sex: [Relation.CHILD, Relation.COMPANION, Relation.SIBLING, Relation.SPOUSE],
-};
 
-export function readRelativeForm({ person, suggestion }: EditContext, today: Date): FormAnswer {
-  const { name, problem: nameProblem } = readName();
-  const { facts, problem: factProblem } = readFacts({
-    beforeOf: () => emptyFact,
-    fields: shownFields,
-    suggestion,
-    today,
-  });
-  const place = placeInFamily();
-  const { notes, problem: doubtProblem } = readNotesWithDoubt(null);
-  const problem = nameProblem ?? factProblem ?? parentProblem(person, place) ?? doubtProblem;
+export function readRelativeForm(
+  form: WrittenForm,
+  { person, suggestion }: EditContext,
+  today: Date,
+): FormAnswer {
+  const {
+    facts,
+    name,
+    problem: writtenProblem,
+  } = readNamedFacts(form, { beforeOf: () => emptyFact, fields: shownFields, suggestion, today });
+  const place = placeInFamily(form);
+  const { notes, problem: doubtProblem } = readNotesWithDoubt(form, null);
+  const problem = writtenProblem ?? parentProblem(person, place) ?? doubtProblem;
   return (
     problem ?? {
       change: {
         ...place,
         kind: ChangeKind.ADDITION,
-        person: readPerson(name, facts, notes),
+        person: readPerson(form, place.relation, { facts, name, notes }),
         relativeId: person.id,
       },
       field: null,
@@ -117,14 +116,10 @@ export function relativeFormHtml({ person, suggestion }: EditContext): string {
 
 export function showRelationFields(): void {
   const form = elementOf('edit-form', HTMLFormElement);
-  const relation = chosenRelation();
+  const relation = chosenRelation(writtenForm(form)) ?? Relation.CHILD;
   for (const field of form.querySelectorAll<HTMLElement>('[data-relations]')) {
     field.hidden = !(field.dataset.relations ?? '').split(' ').includes(relation);
   }
-}
-
-function chosenRelation(): Relation {
-  return relationOrNull(elementOf(RELATION_FIELD, HTMLSelectElement).value) ?? Relation.CHILD;
 }
 
 function hasOneParent({ father, mother }: Person): boolean {
@@ -150,26 +145,31 @@ function parentProblem(
     : { change: null, field: null, problem: treeChangesTexts.parentSexMissing };
 }
 
-function placeInFamily(): FamilyPlace {
-  const relation = chosenRelation();
-  const { value } = elementOf('edit-other-parent', HTMLSelectElement);
+function placeInFamily(form: WrittenForm): FamilyPlace {
+  const relation = chosenRelation(form) ?? Relation.CHILD;
+  const value = textIn(form, 'edit-other-parent');
   return {
-    isCouple: parentRelations.has(relation) && readChecked('edit-couple'),
+    isCouple: parentRelations.has(relation) && isMarkedIn(form, 'edit-couple'),
     otherParentId: relation === Relation.CHILD && isKnownPerson(value) ? value : null,
     relation,
   };
 }
 
-function readPerson(name: string, facts: PersonFacts, notes: ReadonlyArray<string>): AddedPerson {
-  const relation = chosenRelation();
+function readPerson(
+  form: WrittenForm,
+  relation: Relation,
+  { facts, name, notes }: ReadDetails,
+): AddedPerson {
   return {
     facts,
-    id: readText(ADDED_ID_FIELD),
-    isDeceased: readChecked('edit-deceased') || (facts.death?.text ?? '').length > 0,
+    id: textIn(form, ADDED_ID_FIELD),
+    isDeceased: isMarkedIn(form, 'edit-deceased') || (facts.death?.text ?? '').length > 0,
     name,
     notes,
-    parentageProof: relationsOf.parentage.includes(relation) ? readProof(PARENTAGE_FIELD) : null,
-    sex: parentRelations.has(relation) ? null : readSex(),
+    parentageProof: relationsOf.parentage.includes(relation)
+      ? readProof(form, PARENTAGE_FIELD)
+      : null,
+    sex: parentRelations.has(relation) ? null : readSex(form),
   };
 }
 
@@ -178,3 +178,5 @@ function relationAttribute(relations: ReadonlyArray<Relation>): string {
 }
 
 type FamilyPlace = { isCouple: boolean; otherParentId: string | null; relation: Relation };
+
+type ReadDetails = { facts: PersonFacts; name: string; notes: ReadonlyArray<string> };

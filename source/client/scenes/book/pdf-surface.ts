@@ -1,5 +1,5 @@
-import type { PDFDocument, PDFPage } from 'pdf-lib';
-import { degrees, rgb } from 'pdf-lib';
+import type { PDFDocument, PDFPage } from '@cantoo/pdf-lib';
+import { degrees, rgb } from '@cantoo/pdf-lib';
 import type { Point } from '#source/client/motion/curves';
 import type {
   BookSurface,
@@ -14,6 +14,7 @@ import { jpegOf, loadedSource, photoJpeg } from '#source/client/scenes/book/book
 const CHANNEL_PATTERN = /([\da-f])([\da-f])/gu;
 const HEXADECIMAL_DIGITS = '0123456789abcdef';
 const MAXIMUM_CHANNEL = 255;
+const OPAQUE = 1;
 
 export class PdfSurface implements BookSurface {
   readonly #document: PDFDocument;
@@ -110,10 +111,15 @@ function colorOf(text: string): ReturnType<typeof rgb> {
   return rgb(red, green, blue);
 }
 
-function shapeOptions({ border, borderWidth = 0.8, fill, opacity = 1 }: ShapeLook): ShapeOptions {
+function shapeOptions({
+  border,
+  borderWidth = 0.8,
+  fill,
+  opacity = OPAQUE,
+}: ShapeLook): ShapeOptions {
   return {
     ...(border != null && { borderColor: colorOf(border), borderWidth }),
-    ...(fill != null && { color: colorOf(fill), opacity }),
+    ...(fill != null && { color: colorOf(fill), ...(opacity < OPAQUE && { opacity }) }),
   };
 }
 

@@ -123,6 +123,7 @@ export function showControlsPage(look: ControlsPageLook = {}): void {
       addEventListener: (type: string, listener: () => void): void =>
         page.surface.addEventListener(`${type} ${query}`, listener),
       matches: isQueryMatch(query, look),
+      removeEventListener: (): void => {},
     }),
     scrollTo: vi.fn<() => void>(),
     scrollY: 40,
@@ -173,6 +174,7 @@ function fakeDocument(): object {
     nodeType: NodeKind.DOCUMENT,
     querySelector: (selector: string): FakeElement | null => root.firstMatch(selector),
     querySelectorAll: (selector: string): ReadonlyArray<FakeElement> => root.allMatches(selector),
+    removeEventListener: (): void => {},
   };
 }
 

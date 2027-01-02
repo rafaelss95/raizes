@@ -28,11 +28,14 @@ export function closeView(model: PrintModel): PaperShare {
 }
 
 export function isLegible(sheet: PrintSheet, paper: PaperSize): boolean {
-  return (sheet.smallestText * paperWidth(sheet, paper)) / sheet.width >= LEGIBLE_MILLIMETERS;
+  return (
+    (sheet.smallestText * paperWidth(sheet, paper)) / (sheet.width / sheet.grid.across) >=
+    LEGIBLE_MILLIMETERS
+  );
 }
 
-export function isWide({ height, width }: PrintSheet): boolean {
-  return width > height;
+export function isWide({ grid, height, width }: PrintSheet): boolean {
+  return width / grid.across > height / grid.down;
 }
 
 export function paperCentimeters(sheet: PrintSheet, paper: PaperSize): PaperCentimeters {
@@ -47,6 +50,10 @@ export function paperCentimeters(sheet: PrintSheet, paper: PaperSize): PaperCent
 export function paperWidth(sheet: PrintSheet, paper: PaperSize): number {
   const { long, short } = papers[paper];
   return isWide(sheet) ? long : short;
+}
+
+export function sheetCount({ grid }: PrintSheet): number {
+  return grid.across * grid.down;
 }
 
 export function shouldShowFamily(canopy: PrintSheet): boolean {

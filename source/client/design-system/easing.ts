@@ -1,4 +1,5 @@
 export const arrivingEasing = [0, 0, 0.58, 1] as const;
+export const closingEasing = [0.6, 0, 0.2, 1] as const;
 export const flyingEasing = [0.6, 0, 0.12, 1] as const;
 export const gentleEasing = [0.25, 0.1, 0.25, 1] as const;
 export const leavingEasing = [0.42, 0, 1, 1] as const;

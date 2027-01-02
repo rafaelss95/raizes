@@ -18,6 +18,10 @@ export function byName(one: string, other: string): number {
   return collator.compare(personOf(one).name, personOf(other).name);
 }
 
+export function peopleColor(personIds: Iterable<string>): string {
+  return sideColor(sideOf(personIds));
+}
+
 function peopleInFilters(): ReadonlyArray<string> {
   const traits = withoutEra(viewState.traits);
   return family().people.flatMap(({ id }) => {
@@ -61,11 +65,11 @@ export function sideOf(personIds: Iterable<string>): FamilySide | null {
 export function sideColor(side: FamilySide | null): string {
   switch (side) {
     case FamilySide.FATHER:
-      return '--father-side';
+      return 'var(--father-side)';
     case FamilySide.MOTHER:
-      return '--mother-side';
+      return 'var(--mother-side)';
     case null:
-      return '--neutral';
+      return 'var(--neutral)';
   }
 }
 
