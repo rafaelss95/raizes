@@ -70,7 +70,7 @@ export async function settledScreen(page: Page, quietTime = QUIET_IN_MILLISECOND
     .poll(
       async () => {
         const timerCount = await page.evaluate<number>('globalThis.pendingTimers?.size ?? 0');
-        const addresses = [...(waiting.get(page) ?? [])].map((request) => request.url());
+        const addresses = await awaitedAddresses(page);
         const isQuiet = (quietTime === 0 || timerCount === 0) && addresses.length === 0;
         remaining = `${String(timerCount)} timers and the requests [${addresses.join(', ')}]`;
         const now = performance.now();
@@ -86,6 +86,20 @@ export async function settledScreen(page: Page, quietTime = QUIET_IN_MILLISECOND
     throw new BusyPageError(remaining, error);
   }
   await expect(page.getByRole('main')).not.toHaveAttribute('aria-busy', 'true');
+}
+
+async function awaitedAddresses(page: Page): Promise<ReadonlyArray<string>> {
+  const addresses = [...(waiting.get(page) ?? [])].map((request) => request.url());
+  const arrived = await page.evaluate(
+    (awaited) =>
+      awaited.filter(
+        (address) =>
+          address.includes('/assets/') && performance.getEntriesByName(address).length > 0,
+      ),
+    addresses,
+  );
+  const arrivedAddresses = new Set(arrived);
+  return addresses.filter((address) => !arrivedAddresses.has(address));
 }
 
 export async function watchTimers(page: Page): Promise<void> {
