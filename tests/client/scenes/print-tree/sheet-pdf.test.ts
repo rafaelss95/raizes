@@ -15,3 +15,17 @@ test('writes one page with the paper and what is cut off', async () => {
   expect(page?.getTrimBox().height).toBeCloseTo(210 * POINTS_PER_MILLIMETER);
   expect(page?.getWidth()).toBeCloseTo(426 * POINTS_PER_MILLIMETER);
 });
+
+test('writes one page for each sheet and the drawing only once', async () => {
+  const paper = { paperWidth: 420, title: 'Sample tree' };
+  const grid = { across: 2, down: 3 };
+  const size = { height: sampleSheet.height * 3, width: sampleSheet.width * 2 };
+  const single = await printedSheet(sampleSheet, paper);
+  const bytes = await printedSheet({ ...sampleSheet, ...size, grid }, paper);
+  const file = await PDFDocument.load(bytes);
+  const widths = file.getPages().map((page) => Math.round(page.getTrimBox().width));
+  expect(widths).toStrictEqual(
+    Array.from({ length: 6 }, () => Math.round(420 * POINTS_PER_MILLIMETER)),
+  );
+  expect(bytes.length).toBeLessThan(single.length * 3);
+});

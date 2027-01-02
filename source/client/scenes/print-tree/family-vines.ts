@@ -1,17 +1,16 @@
 import type { Point } from '#source/client/motion/curves';
 import type { FamilyLane } from '#source/client/scenes/print-tree/family-lanes';
-import type {
-  FamilyLayout,
-  FamilyLink,
-  FamilyRow,
-} from '#source/client/scenes/print-tree/family-layout';
+import type { FamilyLayout, FamilyRow } from '#source/client/scenes/print-tree/family-layout';
+import type { FamilyLink } from '#source/client/scenes/print-tree/family-links';
+import type { RoutePart } from '#source/client/scenes/print-tree/family-routes';
 import type { Noise } from '#source/client/scenes/print-tree/print-shapes';
 import type { PrintShape } from '#source/client/scenes/print-tree/print-types';
 import { family } from '#source/client/family/family-store';
+import { groupedBy } from '#source/client/family/grouped';
 import { ancestorDepths } from '#source/client/family/relatives';
 import { bezierPoints } from '#source/client/motion/curves';
-import { lanesOf } from '#source/client/scenes/print-tree/family-lanes';
-import { LinkMark } from '#source/client/scenes/print-tree/family-layout';
+import { laneSpace } from '#source/client/scenes/print-tree/family-layout';
+import { LinkMark } from '#source/client/scenes/print-tree/family-links';
 import { personOfTile, tileHeight } from '#source/client/scenes/print-tree/family-tiles';
 import {
   leafPath,
@@ -20,8 +19,11 @@ import {
   roundLinePath,
 } from '#source/client/scenes/print-tree/print-shapes';
 
+const HALF = 0.5;
+const LARGEST_TURN = 3.4;
 const LEAF_SPACE = 5;
 const LEAF_STEP = 7;
+const SHORTEST_SIDE = 0.01;
 const STRAIGHT_REACH = 34;
 
 export class FamilyVines {
@@ -36,21 +38,33 @@ export class FamilyVines {
     this.#inkOf = inkOf;
   }
 
-  grow(row: FamilyRow, { highest, links, rowHeight, rows }: FamilyLayout): void {
-    const own = links.filter(({ parentLevel }) => parentLevel === row.level);
-    const lanes = lanesOf(own);
-    const last = rowHeight - 5.6;
-    const first = Math.min(row.bottom + 3, last - 5);
-    for (const link of own) {
-      const lane = lanes.get(link.parentKey) ?? { isFree: true, share: 0.5 };
-      const childTop = rows.find(({ level }) => level === link.childLevel)?.top;
-      const siblings = own.filter(({ parentKey }) => parentKey === link.parentKey);
-      this.#growStem(link, {
-        end: { x: link.toX, y: (childTop ?? row.top + highest) - 2.2 },
-        isStraight: isStraight(link, lane, siblings.length),
-        laneY: row.top + first + (last - first) * lane.share,
-        start: { x: link.fromX, y: row.top + startHeight(link, row) },
-      });
+  grow(layout: FamilyLayout): void {
+    const { routes, rows, scale } = layout;
+    const rowOf = new Map(rows.map((row) => [row.level, row]));
+    const siblings = groupedBy(routes.routes, ({ link }) => link.parentKey);
+    const placedLanes = lanePlacesOf(layout);
+    const ordered = routes.routes.toSorted(
+      (one, other) => one.link.parentLevel - other.link.parentLevel,
+    );
+    for (const { fromX, link, parts } of ordered) {
+      const row = rowOf.get(link.parentLevel);
+      const childRow = rowOf.get(link.childLevel);
+      if (row == null || childRow == null) {
+        continue;
+      }
+      const lanes = placedLanes(parts);
+      const ends = {
+        end: { x: lanes.at(-1)?.x ?? fromX, y: childRow.top - 2.2 },
+        start: { x: fromX, y: row.top + startHeight(link, row) },
+      };
+      const isStraight =
+        lanes.length === 1 &&
+        isStraightLink(
+          Math.abs(ends.end.x - fromX),
+          routes.lanes.get(link.parentLevel)?.get(link.parentKey),
+          siblings.get(link.parentKey)?.length,
+        );
+      this.#growStem(link, stemOf({ ...ends, lanes }, isStraight), scale);
     }
   }
 
@@ -84,26 +98,25 @@ export class FamilyVines {
     }
   }
 
-  #growStem({ childId, mark }: FamilyLink, stem: Stem): void {
+  #growStem({ childId, mark }: FamilyLink, { isStraight, points }: Stem, scale: number): void {
     const isListed = mark === LinkMark.LISTED;
     const isWeak = mark === LinkMark.WEAK;
     const depth = this.#line.get(childId);
     const ink = this.#inkOf(childId);
     const lineWidth = depth != null && depth < 4 ? 1.5 : 1.15;
-    const points = stem.isStraight ? curvedPoints(stem) : lanePoints(stem);
     this.#stems.push({
       ...(isWeak && { dash: [2, 1.6] }),
       path: isWeak ? linePath(points) : roundLinePath(points),
       stroke: ink,
-      width: depth == null || isListed ? 0.8 : lineWidth,
+      width: (depth == null || isListed ? 0.8 : lineWidth) * scale,
     });
     if (!isWeak) {
-      this.#growLeaves(stem.isStraight ? points : points.slice(8, -8), ink);
+      this.#growLeaves(isStraight ? points : points.slice(8, -8), ink);
     }
   }
 }
 
-function curvedPoints({ end, start }: Stem): ReadonlyArray<Point> {
+function curvedPoints({ end, start }: StemEnds): ReadonlyArray<Point> {
   const bend = { x: start.x, y: Math.min(start.y + 9, end.y - 4) };
   const reach = (end.y - bend.y) * 0.55;
   const curvePoints = bezierPoints(
@@ -113,32 +126,82 @@ function curvedPoints({ end, start }: Stem): ReadonlyArray<Point> {
   return [start, ...curvePoints];
 }
 
-function isStraight({ fromX, toX }: FamilyLink, { isFree }: FamilyLane, count: number): boolean {
-  const reach = Math.abs(toX - fromX);
-  return reach < 1.2 || (isFree && count === 1 && reach < STRAIGHT_REACH);
+function isStraightLink(reach: number, lane: FamilyLane | undefined, count = 1): boolean {
+  return reach < 1.2 || (lane?.isFree !== false && count === 1 && reach < STRAIGHT_REACH);
 }
 
 function cornerPoints(from: Point, middle: Point, to: Point): ReadonlyArray<Point> {
   return bezierPoints([from, middle, middle, to], 6);
 }
 
-function lanePoints({ end, laneY, start }: Stem): ReadonlyArray<Point> {
-  const direction = Math.sign(end.x - start.x);
-  const radius = Math.min(3.4, Math.abs(end.x - start.x) / 2);
-  const first = { x: start.x + direction * radius, y: laneY };
-  const last = { x: end.x - direction * radius, y: laneY };
-  const count = Math.max(1, Math.round(Math.abs(last.x - first.x) / 2));
-  const middlePoints = Array.from({ length: count }, (_item, index) => ({
-    x: first.x + ((last.x - first.x) * index) / count,
-    y: laneY,
-  }));
-  return [
-    start,
-    cornerPoints({ x: start.x, y: laneY - radius }, { x: start.x, y: laneY }, first),
-    middlePoints.slice(1),
-    cornerPoints(last, { x: end.x, y: laneY }, { x: end.x, y: laneY + radius }),
-    end,
-  ].flat();
+function lanePlacesOf({
+  paper,
+  routes,
+  rows,
+}: FamilyLayout): (parts: ReadonlyArray<RoutePart>) => ReadonlyArray<Point> {
+  const [oldest] = rows;
+  const rooms = new Map(
+    rows.map(({ bottom, height, level, top }) => [
+      level,
+      { end: top + height, start: top + bottom },
+    ]),
+  );
+  const above = { end: oldest?.top ?? 0, start: paper.top - laneSpace.below };
+  return (parts) =>
+    parts.map(({ key, level, toX }) => {
+      const { end, start } = rooms.get(level) ?? above;
+      const share = routes.lanes.get(level)?.get(key)?.share ?? HALF;
+      const last = end - laneSpace.below;
+      const first = Math.min(start + laneSpace.above, last - laneSpace.shortest);
+      return { x: toX, y: first + (last - first) * share };
+    });
+}
+
+function lanePoints({ end, lanes, start }: LaneStem): ReadonlyArray<Point> {
+  const corners = lanes.flatMap(({ x, y }, index) => [
+    { x: lanes[index - 1]?.x ?? start.x, y },
+    { x, y },
+  ]);
+  const stops = [start, corners, end].flat();
+  const turned = corners.map((corner, index) => {
+    const before = stops[index] ?? corner;
+    const after = stops[index + 2] ?? corner;
+    const radius = Math.min(
+      LARGEST_TURN,
+      distance(before, corner) / 2,
+      distance(corner, after) / 2,
+    );
+    return cornerPoints(toward(corner, before, radius), corner, toward(corner, after, radius));
+  });
+  const middles = turned.map((points, index) => {
+    const [next] = turned[index + 1] ?? [];
+    const last = points.at(-1);
+    return next == null || last == null || index % 2 === 1
+      ? points
+      : [points, stepsBetween(last, next)].flat();
+  });
+  return [start, middles, end].flat(2);
+}
+
+function distance(one: Point, other: Point): number {
+  return Math.hypot(one.x - other.x, one.y - other.y);
+}
+
+function stemOf(stem: LaneStem, isStraight: boolean): Stem {
+  return { isStraight, points: isStraight ? curvedPoints(stem) : lanePoints(stem) };
+}
+
+function stepsBetween(from: Point, to: Point): ReadonlyArray<Point> {
+  const count = Math.max(1, Math.round(distance(from, to) / 2));
+  return Array.from({ length: count - 1 }, (_step, index) => {
+    const share = (index + 1) / count;
+    return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };
+  });
+}
+
+function toward(from: Point, to: Point, length: number): Point {
+  const share = length / Math.max(length, distance(from, to), SHORTEST_SIDE);
+  return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };
 }
 
 function startHeight({ parentIds }: FamilyLink, { blocks }: FamilyRow): number {
@@ -153,4 +216,10 @@ function startHeight({ parentIds }: FamilyLink, { blocks }: FamilyRow): number {
   return own == null ? 6.4 : tileHeight(own) + 1.5;
 }
 
-type Stem = { end: Point; isStraight: boolean; laneY: number; start: Point };
+type LanePlaces = { lanes: ReadonlyArray<Point> };
+
+type LaneStem = LanePlaces & StemEnds;
+
+type Stem = { isStraight: boolean; points: ReadonlyArray<Point> };
+
+type StemEnds = { end: Point; start: Point };

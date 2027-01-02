@@ -1,5 +1,5 @@
 import type { FamilySide } from '#source/client/family/family-types';
-import type { PaperSize } from '#source/client/scenes/print-tree/print-types';
+import type { PaperSize, SheetGrid } from '#source/client/scenes/print-tree/print-types';
 import { UnionKind } from '#source/client/family/union-kind';
 import { PrintModel } from '#source/client/scenes/print-tree/print-types';
 import { ancestorWords } from '#source/client/texts/generation-words';
@@ -34,10 +34,15 @@ export const printTexts = {
   failure: 'Não deu para desenhar a árvore agora. Tente de novo.',
   fileTitle: (model: PrintModel, firstName: string): string =>
     `Raízes: ${models[model].name}, ${firstName}`,
+  onlyShown: 'Entra só quem aparece na árvore agora. Para levar mais gente, mude os Filtros.',
   peerGeneration: (firstName: string): string => `${firstName} e primos`,
   probableLegend: 'Parentesco ainda sem prova direta',
   save: 'Baixar PDF',
   saving: 'Preparando o PDF…',
+  severalSheets: ({ across, down }: SheetGrid): string => {
+    const rows = down === 1 ? 'em uma fileira' : `em ${down} fileiras de ${across}`;
+    return `São ${across * down} folhas deste papel, ${rows}. Junte na ordem do PDF, da esquerda para a direita e de cima para baixo.`;
+  },
   siblingsOf: (firstName: string, isEveryoneFemale: boolean): string =>
     `${isEveryoneFemale ? 'Irmãs' : 'Irmãos'} de ${firstName}`,
   sides: { father: 'Família do pai', mother: 'Família da mãe' } satisfies Record<
