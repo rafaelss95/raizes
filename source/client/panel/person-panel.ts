@@ -15,8 +15,10 @@ import { cousinExplanation } from '#source/client/kinship-window/kinship-sentenc
 import { elementOf, escapedHtml, isPhone } from '#source/client/page/dom';
 import { paperGroupHtml } from '#source/client/panel/paper-group';
 import { personDetailsHtml } from '#source/client/panel/person-details';
+import { shownPortrait } from '#source/client/photos/person-photos';
 import { listenToPhotoFile } from '#source/client/photos/photo-file';
 import { panelPhotoHtml } from '#source/client/photos/photo-markup';
+import { portraitLine } from '#source/client/photos/portrait-line';
 import { cardCopy } from '#source/client/texts/card-texts';
 import { panelCopy } from '#source/client/texts/panel-texts';
 import { inlineFlowerHtml } from '#source/client/tree/flower';
@@ -169,7 +171,7 @@ function headHtml(person: Person): string {
   const explanation = cousinExplanation(id, viewState.rootId);
   const bridge =
     explanation == null ? '' : `<div class="panel-role">${escapedHtml(explanation)}.</div>`;
-  return `<div class="panel-head">${panelPhotoHtml(person)}<div class="panel-title"><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div>${missingSurname}<div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}</div><button class="button edit-panel" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}" data-label="${panelCopy.edit}">${iconHtml('pencil')}<span data-admin-mark="lock" data-icon>${adminLockHtml()}</span></button><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${iconHtml('close')}</button></div>`;
+  return `<div class="panel-head">${panelPhotoHtml(person)}<div class="panel-title"><div class="panel-name">${mark}<span>${escapedHtml(name)}</span></div>${missingSurname}<div class="panel-role">${flower}${escapedHtml(role)}${birthday}</div>${bridge}${portraitHtml(id) ?? ''}</div><button class="button edit-panel" type="button" data-element="edit-from-panel" data-editor-only aria-label="${panelCopy.edit}" data-label="${panelCopy.edit}">${iconHtml('pencil')}<span data-admin-mark="lock" data-icon>${adminLockHtml()}</span></button><button class="button close-panel" type="button" data-element="close-panel" aria-label="${panelCopy.close}" data-label="${panelCopy.close}">${iconHtml('close')}</button></div>`;
 }
 
 function leavePanel(): void {
@@ -204,4 +206,12 @@ function openPaper(target: Element): boolean {
 
 function panelElement(): HTMLElement {
   return elementOf('person-panel', HTMLElement);
+}
+
+function portraitHtml(id: string): string | null {
+  const portrait = shownPortrait(id);
+  const line = portrait == null ? null : portraitLine(portrait);
+  return line == null
+    ? null
+    : `<div class="panel-role" data-part="portrait-credit">${escapedHtml(line)}</div>`;
 }

@@ -5,12 +5,18 @@ import {
   curveBetween,
   isSamePlaceOrState,
   kilometersBetween,
+  latitudeAt,
   placeOf,
   placePoint,
   pointOnCurve,
   projected,
 } from '#source/client/scenes/journey/map-geometry';
-import { ringPoints } from '#source/client/scenes/journey/outline-paths';
+import {
+  areaOutline,
+  ringPositions,
+  worldOutline,
+  WorldOutline,
+} from '#source/client/scenes/journey/world-outlines';
 import { MissingFamilyError } from '#source/errors/missing-family-error';
 import { sceneFamily } from '#tests/support/scene-family';
 
@@ -24,7 +30,8 @@ test('measures the distance between two positions', () => {
 test('draws the north at the top', () => {
   expect(projected([0, 30]).y).toBeCloseTo(0);
   expect(projected([10, 30]).y).toBeLessThan(0);
-  expect(placePoint('harbor').x).toBe(-38);
+  expect(placePoint('harbor').x).toBeCloseTo(-38);
+  expect(latitudeAt(projected([-23, 10]).y)).toBeCloseTo(-23);
 });
 
 test('bends the way between two places', () => {
@@ -44,9 +51,23 @@ test('knows a city inside its state', () => {
 });
 
 test('reads the steps of an outline', () => {
-  expect(ringPoints('100,0 50,0').map(({ x }) => x)).toStrictEqual([1, 1.5]);
-  const [bounded] = ringPoints('0,9000');
-  expect(bounded).toStrictEqual(projected([80, 0]));
+  expect(ringPositions('100,0 50,0')).toStrictEqual([
+    [0, 1],
+    [0, 1.5],
+  ]);
+  expect(ringPositions('0,9000')).toStrictEqual([[80, 0]]);
+});
+
+test('closes the outline of a land, and leaves a border open', () => {
+  const [firstRing = ''] = worldOutline(WorldOutline.PORTUGAL).split('M').slice(1);
+  const points = firstRing.split('L');
+  const [start] = points;
+  expect(points.at(-1)).toBe(start);
+  const [border = ''] = worldOutline(WorldOutline.STATES).split('M').slice(1);
+  const borderPoints = border.split('L');
+  const [borderStart] = borderPoints;
+  expect(borderPoints.at(-1)).not.toBe(borderStart);
+  expect(areaOutline('nowhere')).toBe('');
 });
 
 test('chooses the place next to the finger', () => {

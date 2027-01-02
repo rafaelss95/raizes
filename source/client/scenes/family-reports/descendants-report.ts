@@ -14,7 +14,6 @@ import {
 } from '#source/client/family/descendants';
 import { family, isKnownPerson, personOf } from '#source/client/family/family-store';
 import { ancestorDepths, childIds, descendantDepths } from '#source/client/family/relatives';
-import { descendantsHtml } from '#source/client/scenes/family-reports/descendants-markup';
 import { ReportKind } from '#source/client/scenes/family-reports/report-kind';
 import {
   descendantsCountText,
@@ -43,14 +42,13 @@ export function openedDescendants(value: string): Report {
   const partnerId = unions.find((union) => union.value === second)?.value ?? null;
   const report = descendantsReport([personId, partnerId ?? []].flat());
   return {
-    bodyHtml: descendantsHtml(report),
     chosen: personId,
     chosenUnion: partnerId ?? '',
+    content: { kind: ReportKind.DESCENDANTS, report },
     helpTexts: [
       descendantsTexts.numbers(SAMPLE_NUMBER),
       report.hasProbable ? descendantsTexts.probable : [],
     ].flat(),
-    kind: ReportKind.DESCENDANTS,
     options: descendantsOptions(),
     title: report.title,
     unions,

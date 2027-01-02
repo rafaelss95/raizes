@@ -1,10 +1,15 @@
+import { geoDistance, geoMercator } from 'd3-geo';
 import type { Place } from '#source/client/family/family-types';
 import type { Point } from '#source/client/motion/curves';
 import { family } from '#source/client/family/family-store';
 import { MissingFamilyError } from '#source/errors/missing-family-error';
 
-const EARTH_DIAMETER_IN_KILOMETERS = 12_742;
-const RADIANS_PER_DEGREE = Math.PI / 180;
+const DEGREES_PER_RADIAN = 180 / Math.PI;
+const EARTH_IN_KILOMETERS = 6371;
+export const worldProjection = geoMercator()
+  .scale(DEGREES_PER_RADIAN)
+  .translate([0, 0])
+  .precision(0);
 
 export function curveBetween(start: Point, end: Point): MapCurve {
   const deltaX = end.x - start.x;
@@ -29,14 +34,13 @@ export function kilometersBetween(
   [firstLatitude, firstLongitude]: Position,
   [secondLatitude, secondLongitude]: Position,
 ): number {
-  const halfLatitude = ((secondLatitude - firstLatitude) * RADIANS_PER_DEGREE) / 2;
-  const halfLongitude = ((secondLongitude - firstLongitude) * RADIANS_PER_DEGREE) / 2;
-  const height =
-    Math.sin(halfLatitude) ** 2 +
-    Math.cos(firstLatitude * RADIANS_PER_DEGREE) *
-      Math.cos(secondLatitude * RADIANS_PER_DEGREE) *
-      Math.sin(halfLongitude) ** 2;
-  return EARTH_DIAMETER_IN_KILOMETERS * Math.asin(Math.sqrt(height));
+  const radians = geoDistance([firstLongitude, firstLatitude], [secondLongitude, secondLatitude]);
+  return radians * EARTH_IN_KILOMETERS;
+}
+
+export function latitudeAt(y: number): number {
+  const [, latitude = 0] = worldProjection.invert?.([0, y]) ?? [];
+  return latitude;
 }
 
 export function placeOf(placeId: string): Place {
@@ -59,8 +63,8 @@ export function pointOnCurve({ control, end, start }: Curve, share: number): Poi
 }
 
 export function projected([latitude, longitude]: Position): Point {
-  const height = Math.log(Math.tan(Math.PI / 4 + (latitude * Math.PI) / 360));
-  return { x: longitude, y: (-height * 180) / Math.PI };
+  const [x = 0, y = 0] = worldProjection([longitude, latitude]) ?? [];
+  return { x, y };
 }
 
 export type Curve = { control: Point; end: Point; start: Point };

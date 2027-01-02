@@ -6,5 +6,5 @@ import { registerScreen } from '#source/client/windows/register-screen';
 
 export function startStories(): void {
   registerPageActions({ openStories: (value = '') => showWindow(WindowName.STORIES, value) });
-  registerScreen({ name: WindowName.STORIES, prepare: storiesValue, screen: StoriesScreen });
+  registerScreen({ name: WindowName.STORIES, screen: StoriesScreen, shownValue: storiesValue });
 }

@@ -20,7 +20,12 @@ import { loadTreeHistory } from '#source/client/tree-changes/changes-client';
 export function HistoryScreen({ onClose }: ScreenProps): ReactNode {
   const { answer, askAgain, setAnswer } = useAnswer(loadAllowedHistory);
   return (
-    <PageWindow height={WindowHeight.STEADY} mark={<AdminBadge />} title={pageCopy.treeHistory}>
+    <PageWindow
+      height={WindowHeight.STEADY}
+      isLive
+      mark={<AdminBadge />}
+      title={pageCopy.treeHistory}
+    >
       <HistoryBody
         answer={answer}
         onChange={(entries) => setAnswer({ active: entries, entries, failure: null })}

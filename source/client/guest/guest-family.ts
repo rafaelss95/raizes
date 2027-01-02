@@ -143,6 +143,7 @@ function deceasedPerson(
     ...(marriage != null && { marriage }),
     ...openProofs(person, marriage != null),
     ...openRelatives(person, livingIds),
+    ...openPortrait(person, isPrivate),
     ...(origin != null && { origin: openOrigin(origin, isPrivate) }),
     details: details.filter(
       ({ fact, label, text }) =>
@@ -205,7 +206,7 @@ function isOpenDocument(
 
 function livingPerson(person: Person): Person {
   const { children, father, generation, id, isCollateral, isPlaceholder } = person;
-  const { mother, name, relationships, sex, siblings } = person;
+  const { mother, name, portrait, relationships, sex, siblings } = person;
   return {
     children,
     generation,
@@ -220,6 +221,7 @@ function livingPerson(person: Person): Person {
     ...(isCollateral != null && { isCollateral }),
     ...(isPlaceholder != null && { isPlaceholder }),
     ...(mother != null && { mother }),
+    ...(portrait != null && { portrait: { file: portrait.file, kind: portrait.kind } }),
     ...(sex != null && { sex }),
     ...(siblings != null && { siblings }),
   };
@@ -260,6 +262,17 @@ function openHypotheses(
     );
     return isPrivate(bodyHtml) || isPrivate(title) ? [] : [{ ...hypothesis, bodyHtml: openHtml }];
   });
+}
+
+function openPortrait({ portrait }: Person, isPrivate: TextCheck): Partial<Person> {
+  if (portrait == null) {
+    return {};
+  }
+  const { address, credit, detail, file, kind } = portrait;
+  const isCreditOpen = ![credit, detail].some((text) => text != null && isPrivate(text));
+  return {
+    portrait: isCreditOpen ? portrait : { file, kind, ...(address != null && { address }) },
+  };
 }
 
 function openRelatives(

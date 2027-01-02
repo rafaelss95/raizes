@@ -8,7 +8,7 @@ import { useFamily } from '#source/client/app/use-page-state';
 import { choicesIn } from '#source/client/controls/filter-choices';
 import { Button, ButtonRow } from '#source/client/design-system/button';
 import { EntranceScope } from '#source/client/design-system/entrance';
-import { CalendarIcon, HourglassIcon } from '#source/client/design-system/icon';
+import { CalendarPageIcon, HourglassIcon } from '#source/client/design-system/icon';
 import { Stack } from '#source/client/design-system/layout';
 import { LeafShower } from '#source/client/design-system/leaf-shower';
 import { Tabs } from '#source/client/design-system/tabs';
@@ -74,7 +74,7 @@ export function DatesScreen(): ReactNode {
 function CalendarOpener(): ReactNode {
   return (
     <ButtonRow>
-      <Button icon={CalendarIcon} onPress={() => pageAction('openCalendar')()}>
+      <Button icon={CalendarPageIcon} onPress={() => pageAction('openCalendar')()}>
         <Text weight={TextWeight.SEMIBOLD}>{pageCopy.addCalendar}</Text>
       </Button>
     </ButtonRow>

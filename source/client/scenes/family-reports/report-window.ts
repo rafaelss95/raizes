@@ -1,5 +1,9 @@
 import '#source/client/scenes/family-reports/family-reports.css';
-import type { Report, ReportOption } from '#source/client/scenes/family-reports/report-types';
+import type {
+  Report,
+  ReportContent,
+  ReportOption,
+} from '#source/client/scenes/family-reports/report-types';
 import { neededFile } from '#source/client/app/lazy-parts';
 import { WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
@@ -7,7 +11,9 @@ import { VALUE_SEPARATOR } from '#source/client/app/window-values';
 import { ignoreFailure } from '#source/client/controls/elements';
 import { enhanceSelect } from '#source/client/controls/select-menu';
 import { elementOf, escapedHtml } from '#source/client/page/dom';
+import { descendantsHtml } from '#source/client/scenes/family-reports/descendants-markup';
 import { openedDescendants } from '#source/client/scenes/family-reports/descendants-report';
+import { familySheetHtml } from '#source/client/scenes/family-reports/family-sheet-markup';
 import { openedFamilySheet } from '#source/client/scenes/family-reports/family-sheet-report';
 import { ReportKind, reportKindOrNull } from '#source/client/scenes/family-reports/report-kind';
 import {
@@ -56,12 +62,22 @@ export function startReports(): void {
   });
 }
 
-function addressOf({ kind, value }: Report): string {
-  return [kind, value].join(VALUE_SEPARATOR);
+function addressOf({ content, value }: Report): string {
+  return [content.kind, value].join(VALUE_SEPARATOR);
+}
+
+function contentHtml(content: ReportContent): string {
+  switch (content.kind) {
+    case ReportKind.DESCENDANTS:
+      return descendantsHtml(content.report);
+    case ReportKind.FAMILY_SHEET:
+      return familySheetHtml(content.contents);
+  }
 }
 
 function draw(report: Report): void {
-  const { bodyHtml, chosen, chosenUnion, helpTexts, kind, options, unions } = report;
+  const { chosen, chosenUnion, content, helpTexts, options, unions } = report;
+  const { kind } = content;
   state.report = report;
   elementOf('report-title', HTMLElement).textContent = kindTexts[kind].title;
   elementOf('help-text-report', HTMLElement).innerHTML = helpTexts
@@ -75,7 +91,7 @@ function draw(report: Report): void {
   enhanceSelect(elementOf('report-subject', HTMLSelectElement), true);
   enhanceSelect(elementOf('report-union', HTMLSelectElement), false);
   const body = elementOf('report-body', HTMLElement);
-  body.innerHTML = bodyHtml;
+  body.innerHTML = contentHtml(content);
   body.dataset.kind = kind;
   showSheet(sheet, addressOf(report));
   writeFile(report).catch(ignoreFailure);
@@ -92,7 +108,7 @@ function fieldHtml(name: string, label: string, { chosen, options }: Choices): s
 
 function follow(ids: ReadonlyArray<string>): void {
   if (state.report != null) {
-    openReport([state.report.kind, ...ids].join(VALUE_SEPARATOR));
+    openReport([state.report.content.kind, ...ids].join(VALUE_SEPARATOR));
   }
 }
 

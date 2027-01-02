@@ -1,7 +1,7 @@
 import type { Inquiry } from '#source/client/family/family-types';
 import type { JournalChip, JournalRow } from '#source/client/journal/journal-row';
+import { ChipTone } from '#source/client/design-system/tone-chip';
 import { daysSince, isClosed } from '#source/client/journal/inquiry-status';
-import { ChipTone } from '#source/client/journal/journal-row';
 import { closedTexts, journalTexts, waitingText } from '#source/client/texts/journal-texts';
 
 export function inquiryChip(inquiry: Inquiry, now: Date): JournalChip | null {

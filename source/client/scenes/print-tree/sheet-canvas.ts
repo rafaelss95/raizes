@@ -1,4 +1,6 @@
-import type { PrintShape, PrintSheet } from '#source/client/scenes/print-tree/print-types';
+import type { PrintSheet, ShapeLook } from '#source/client/scenes/print-tree/print-types';
+
+const seamLook: ShapeLook = { dash: [14, 9], opacity: 0.75, stroke: '#7a6444', width: 2.4 };
 
 export function drawSheet(canvas: HTMLCanvasElement, sheet: PrintSheet, width: number): void {
   const scale = width / sheet.width;
@@ -17,12 +19,17 @@ export function drawSheet(canvas: HTMLCanvasElement, sheet: PrintSheet, width: n
     }
     drawPath(context, new Path2D(shape.path), shape);
   }
+  const seams = seamsPath(sheet);
+  if (seams.length > 0) {
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+    drawPath(context, new Path2D(seams), seamLook);
+  }
 }
 
 function drawPath(
   context: CanvasRenderingContext2D,
   path: Path2D,
-  { dash, fill, opacity = 1, stroke, width = 1 }: PrintShape,
+  { dash, fill, opacity = 1, stroke, width = 1 }: ShapeLook,
 ): void {
   context.setLineDash([...(dash ?? [])]);
   Object.assign(context, { globalAlpha: opacity, lineJoin: 'round', lineWidth: width });
@@ -34,4 +41,16 @@ function drawPath(
     Object.assign(context, { strokeStyle: stroke });
     context.stroke(path);
   }
+}
+
+function seamsPath({ grid: { across, down }, height, width }: PrintSheet): string {
+  const columns = Array.from(
+    { length: across - 1 },
+    (_seam, index) => `M${(width * (index + 1)) / across} 0V${height}`,
+  );
+  const lines = Array.from(
+    { length: down - 1 },
+    (_seam, index) => `M0 ${(height * (index + 1)) / down}H${width}`,
+  );
+  return [columns, lines].flat().join('');
 }

@@ -58,7 +58,7 @@ function opaquePixels(values: ReadonlyArray<unknown>): Uint8ClampedArray {
   return new Uint8ClampedArray(width * height * 4).fill(255);
 }
 
-function recordingContext(calls: CanvasCall[]): object {
+export function recordingContext(calls: CanvasCall[]): object {
   const state = new Map<string | symbol, unknown>();
   return new Proxy(
     {},

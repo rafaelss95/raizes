@@ -1,103 +1,69 @@
 import type { Point } from '#source/client/motion/curves';
-import type { CanvasFrame } from '#source/client/scenes/camera/canvas-frame';
+import type { NameRoom } from '#source/client/scenes/map/map-stage';
 import type { PlaceGroup } from '#source/client/scenes/map/map-types';
-import { elementOf } from '#source/client/page/dom';
 import { textScale } from '#source/client/page/text-scale';
+import { canvasContext, newCanvas } from '#source/client/scenes/camera/canvas-frame';
 import { boldSerifFont } from '#source/client/scenes/camera/canvas-text';
-import { sideColor } from '#source/client/scenes/map/map-people';
-import { mapCopy } from '#source/client/texts/map-texts';
 
 const EDGE_IN_PIXELS = 4;
 const NAME_HEIGHT_IN_PIXELS = 18;
-const nameBounds = new Map<string, Bounds>();
-const pins = new Map<string, HTMLButtonElement>();
+const NAME_SIZE_IN_PIXELS = 13.5;
+const TAP_REACH_IN_PIXELS = 22;
+const widths = new Map<string, number>();
 
-export function pinWithNameAt({ x, y }: Point): string | null {
-  const [found = null] =
-    [...nameBounds].find(
-      ([, { bottom, left, right, top }]) => x >= left && x <= right && y >= top && y <= bottom,
-    ) ?? [];
-  return found;
+export function pinAt(pins: ReadonlyArray<MapPin>, { x, y }: Point): PlaceGroup | null {
+  const named = pins.find(({ name }) => name != null && isWithin(name.bounds, { x, y }));
+  if (named != null) {
+    return named.group;
+  }
+  const distanceTo = ({ group }: MapPin): number => Math.hypot(group.x - x, group.y - y);
+  const [nearest] = pins.toSorted((one, other) => distanceTo(one) - distanceTo(other));
+  return nearest != null &&
+    distanceTo(nearest) <= Math.max(TAP_REACH_IN_PIXELS, nearest.group.diameter / 2 + 4)
+    ? nearest.group
+    : null;
 }
 
-export function placePins(
-  frame: CanvasFrame,
+export function placedPins(
   groups: ReadonlyArray<PlaceGroup>,
-  look: PinLook,
-): void {
-  const layer = elementOf('map-pins', HTMLElement);
+  room: PinRoom,
+): ReadonlyArray<MapPin> {
   const taken: Bounds[] = groups.map(({ diameter, x, y }) => ({
     bottom: y + diameter / 2,
     left: x - diameter / 2,
     right: x + diameter / 2,
     top: y - diameter / 2,
   }));
-  const { context } = frame;
-  context.font = boldSerifFont(13.5 * textScale());
-  nameBounds.clear();
-  for (const group of groups) {
-    const pin = pins.get(group.key) ?? newPin(group.key);
-    if (pin.parentElement !== layer) {
-      layer.append(pin);
-    }
-    const name = namePlace(frame, group, { ...look, taken });
+  return groups.map((group) => {
+    const isChosen = room.litPlaceId != null && group.placeIds.includes(room.litPlaceId);
+    const name = namePlace(group, { ...room, isChosen, taken });
     if (name != null) {
       taken.push(name.bounds);
-      nameBounds.set(group.key, name.bounds);
     }
-    dressPin(pin, group, { name, ...look });
-  }
-  const shownKeys = new Set(groups.map(({ key }) => key));
-  for (const [key, pin] of pins) {
-    if (shownKeys.has(key)) {
-      continue;
-    }
-    pin.remove();
-    pins.delete(key);
-  }
+    return { group, isChosen, name };
+  });
 }
 
-function dressPin(
-  pin: HTMLButtonElement,
-  group: PlaceGroup,
-  { litPlaceId, name, stops }: PinDress,
-): void {
-  const { diameter, isProbable, names, personIds, placeIds, side, x, y } = group;
-  const [fullName = ''] = names;
-  const numbers = placeIds
-    .flatMap((placeId) => stops.get(placeId) ?? [])
-    .toSorted((one, other) => one - other);
-  pin.classList.toggle('probable', isProbable);
-  pin.classList.toggle('chosen', litPlaceId != null && placeIds.includes(litPlaceId));
-  pin.setAttribute('aria-label', `${fullName}, ${mapCopy.people(personIds.size)}`);
-  pin.style.setProperty('--pin-color', `var(${sideColor(side)})`);
-  pin.style.setProperty('--pin-diameter', `${diameter}px`);
-  pin.style.setProperty('transform', `translate(${x}px, ${y}px)`);
-  const count = pin.querySelector<HTMLElement>('.map-pin-count');
-  const label = pin.querySelector<HTMLElement>('.map-pin-name');
-  count?.replaceChildren(numbers.length === 0 ? String(personIds.size) : stopNumbers(numbers));
-  if (label != null) {
-    dressName(label, group, name);
-  }
+function areCrossing(one: Bounds, other: Bounds): boolean {
+  return (
+    one.left < other.right + 1 &&
+    one.right > other.left - 1 &&
+    one.top < other.bottom &&
+    one.bottom > other.top
+  );
 }
 
-function dressName(label: HTMLElement, { x, y }: PlaceGroup, name: PlacedName | null): void {
-  const { bounds = { left: x, top: y }, text = '' } = name ?? {};
-  label.replaceChildren(text);
-  label.toggleAttribute('hidden', name == null);
-  label.style.setProperty('left', `${bounds.left - x}px`);
-  label.style.setProperty('top', `${bounds.top - y}px`);
+function isWithin({ bottom, left, right, top }: Bounds, { x, y }: Point): boolean {
+  return x >= left && x <= right && y >= top && y <= bottom;
 }
 
 function namePlace(
-  { context, width }: CanvasFrame,
-  { diameter, names, placeIds, x, y }: PlaceGroup,
-  { bottom, litPlaceId, taken, top }: NameSpace,
+  { diameter, names, x, y }: PlaceGroup,
+  { bottom, isChosen, taken, top, width }: NameSpace,
 ): PlacedName | null {
-  const isChosen = litPlaceId != null && placeIds.includes(litPlaceId);
   const reach = diameter / 2 + (isChosen ? 11 : 6);
   for (const text of names) {
-    const nameWidth = context.measureText(text).width + EDGE_IN_PIXELS;
+    const nameWidth = textWidth(text) + EDGE_IN_PIXELS;
     const corners = [
       [reach, -9],
       [-nameWidth / 2, reach - 2],
@@ -128,51 +94,30 @@ function namePlace(
   return null;
 }
 
-function areCrossing(one: Bounds, other: Bounds): boolean {
-  return (
-    one.left < other.right + 1 &&
-    one.right > other.left - 1 &&
-    one.top < other.bottom &&
-    one.bottom > other.top
-  );
-}
-
-function newPin(key: string): HTMLButtonElement {
-  const pin = document.createElement('button');
-  pin.classList.add('map-pin');
-  pin.setAttribute('type', 'button');
-  pin.dataset.group = key;
-  pin.innerHTML =
-    '<span class="map-pin-count" data-part="map-pin-count"></span><span class="map-pin-name" data-part="map-pin-name"></span>';
-  pins.set(key, pin);
-  return pin;
-}
-
-function stopNumbers(numbers: ReadonlyArray<number>): string {
-  const [first = 0] = numbers;
-  return numbers.length > 3 ? `${first}…` : numbers.join('·');
+function textWidth(text: string): number {
+  const font = boldSerifFont(NAME_SIZE_IN_PIXELS * textScale());
+  const key = `${font} ${text}`;
+  const known = widths.get(key);
+  if (known != null) {
+    return known;
+  }
+  const context = canvasContext(newCanvas({ height: 1, width: 1 }));
+  Object.assign(context, { font });
+  const { width } = context.measureText(text);
+  widths.set(key, width);
+  return width;
 }
 
 type Bounds = { bottom: number; left: number; right: number; top: number };
 
-type NameSpace = {
-  bottom: number;
-  litPlaceId: string | null;
-  taken: ReadonlyArray<Bounds>;
-  top: number;
-};
+export type MapPin = { group: PlaceGroup; isChosen: boolean; name: PlacedName | null };
 
-type PinDress = {
-  litPlaceId: string | null;
-  name: PlacedName | null;
-  stops: ReadonlyMap<string, ReadonlyArray<number>>;
-};
+type NamePlace = { isChosen: boolean; taken: ReadonlyArray<Bounds> };
 
-export type PinLook = {
-  bottom: number;
-  litPlaceId: string | null;
-  stops: ReadonlyMap<string, ReadonlyArray<number>>;
-  top: number;
-};
+type NameSpace = NamePlace & PinRoom;
+
+type PinPlace = { litPlaceId: string | null; width: number };
+
+type PinRoom = NameRoom & PinPlace;
 
 type PlacedName = { bounds: Bounds; text: string };

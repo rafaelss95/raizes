@@ -110,6 +110,13 @@ test.each(['', 'guest', '{', 'null', '[]'])('keeps out an entry that says %s', a
   expect(response.status).toBe(HttpStatus.FORBIDDEN);
 });
 
+test('opens the portraits to a guest', async () => {
+  await expect(guestFileStatus('/documents/portrait-1.webp')).resolves.toBe(
+    '200 /documents/portrait-1.webp',
+  );
+  await expect(guestFileStatus('/documents/portrait-x.webp')).resolves.toBe('404');
+});
+
 test('treats a kind that nobody knows as a guest', async () => {
   const store = memoryStore();
   store.entries.set(`acesso:${GUEST_EMAIL}`, { text: '{"profile":"friend"}' });

@@ -16,11 +16,11 @@ export function startPeople(): void {
   });
   registerScreen({
     name: WindowName.PEOPLE,
-    prepare: (value) => {
+    screen: PeopleScreen,
+    shownValue: (value) => {
       takeKinshipPlace();
       return startOpening(value);
     },
-    screen: PeopleScreen,
   });
 }
 

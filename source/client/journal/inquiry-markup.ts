@@ -3,7 +3,8 @@ import type { Inquiry, InquiryStep } from '#source/client/family/family-types';
 import { adminLockHtml } from '#source/client/access/admin-badge';
 import { findPerson } from '#source/client/family/family-store';
 import { inquiryChip, inquiryRow } from '#source/client/journal/inquiry-row';
-import { inquiryStatus, inquiryStatuses } from '#source/client/journal/inquiry-status';
+import { inquirySections } from '#source/client/journal/inquiry-sections';
+import { inquiryStatus } from '#source/client/journal/inquiry-status';
 import { chipHtml, journalRowHtml } from '#source/client/journal/journal-row';
 import { escapedHtml } from '#source/client/page/dom';
 import { questionFor } from '#source/client/questions/questions';
@@ -56,13 +57,10 @@ export function inquiryListHtml(inquiries: ReadonlyArray<Inquiry>, now: Date): s
       title: journalTexts.emptyInquiries,
     });
   }
-  return inquiryStatuses
-    .map((status) => {
-      const listed = inquiries.filter((inquiry) => inquiryStatus(inquiry) === status);
+  return inquirySections(inquiries)
+    .map(({ inquiries: listed, status }) => {
       const rows = listed.map((inquiry) => journalRowHtml(inquiryRow(inquiry, now)));
-      return listed.length === 0
-        ? ''
-        : `<section class="question-section"><h3 class="question-section-title">${statusTexts[status]} <small class="question-count">${String(listed.length)}</small></h3><ul class="journal-rows">${rows.join('')}</ul></section>`;
+      return `<section class="question-section"><h3 class="question-section-title">${statusTexts[status]} <small class="question-count">${String(listed.length)}</small></h3><ul class="journal-rows">${rows.join('')}</ul></section>`;
     })
     .join('');
 }

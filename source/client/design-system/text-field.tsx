@@ -3,6 +3,11 @@ import { useId } from 'react';
 import { FormSize } from '#source/client/design-system/form-size';
 import '#source/client/design-system/text-field.css';
 
+export enum InputKind {
+  NUMBER = 'numeric',
+  TEXT = 'text',
+}
+
 enum FieldState {
   LOCKED = 'locked',
   OPEN = 'open',
@@ -35,6 +40,7 @@ export function TextField(props: TextFieldProps): ReactNode {
           defaultValue={props.start}
           disabled={props.lock != null}
           id={props.id}
+          inputMode={props.kind ?? InputKind.TEXT}
           maxLength={props.maximumLength}
           name={props.name}
           placeholder={props.example}
@@ -57,6 +63,7 @@ type DateRowProps = { children: ReactNode };
 
 type TextFieldLook = {
   example?: string | undefined;
+  kind?: InputKind | undefined;
   label: string;
   maximumLength: number;
   name: string;

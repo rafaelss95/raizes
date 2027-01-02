@@ -8,8 +8,10 @@ import { startGlossary } from '#source/client/glossary/glossary-window';
 import { godparentKey } from '#source/client/godparents/godparent-key';
 import { startGodparent } from '#source/client/godparents/godparent-window';
 import { startPeople } from '#source/client/people/people-window';
+import { startRecollections } from '#source/client/recollections/recollection-window';
 import { startFailures } from '#source/client/site-failures/failures-window';
 import { startStories } from '#source/client/stories/stories-window';
+import { startSuggestions } from '#source/client/suggestions/suggestions-window';
 import { startHistory } from '#source/client/tree-changes/history-window';
 import { startUnlink } from '#source/client/tree-changes/unlink-window';
 import { startAlerts } from '#source/client/tree-watch/alerts-window';
@@ -42,6 +44,8 @@ export const reactWindows = [
   { family: sampleFamily, name: WindowName.HISTORY, start: startHistory, value: '' },
   servedWindow(WindowName.WEEK_SUMMARY, startWeekSummary),
   { family: storyFamily, name: WindowName.STORIES, start: startStories, value: 'lago' },
+  { family: sampleFamily, name: WindowName.RECOLLECTION, start: startRecollections, value: '' },
+  { family: sampleFamily, name: WindowName.SUGGESTIONS, start: startSuggestions, value: '' },
   { family: sampleFamily, name: WindowName.UNLINK, start: startUnlink, value: 'grandfather' },
 ] as const satisfies ReadonlyArray<ReactWindow>;
 

@@ -6,3 +6,7 @@ export enum AnswerField {
   TEXT = 'text',
   YEAR = 'year',
 }
+
+export function fieldName(field: AnswerField): string {
+  return `recollection-${field}`;
+}

@@ -128,6 +128,19 @@ export function shareOf(part: BookPart): ChosenShare {
   return size === 0 ? ChosenShare.NONE : ChosenShare.SOME;
 }
 
+export function turnItems(part: PickedPart, turned: ReadonlyArray<string>): void {
+  const ids = new Set(chosenIds(part));
+  const isWhole = turned.every((id) => ids.has(id));
+  for (const id of turned) {
+    if (isWhole) {
+      ids.delete(id);
+    } else {
+      ids.add(id);
+    }
+  }
+  chooseItems(part, ids);
+}
+
 function isSameSet(one: ReadonlySet<string>, other: ReadonlySet<string>): boolean {
   return one.size === other.size && [...one].every((id) => other.has(id));
 }

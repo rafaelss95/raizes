@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { OpeningScene } from '#source/client/scenes/opening/opening-types';
 import { setViewer } from '#source/client/app/viewer';
+import { FilmStage } from '#source/client/design-system/film-ending';
 import { setFamily } from '#source/client/family/family-store';
 import { limbColor, SceneSide } from '#source/client/scenes/opening/night-colors';
 import { openingDurations } from '#source/client/scenes/opening/opening-durations';
-import { NarrationStage, openingNarration } from '#source/client/scenes/opening/opening-narration';
+import { openingNarration } from '#source/client/scenes/opening/opening-narration';
 import { birthTimeAt, grownLevels } from '#source/client/scenes/opening/opening-pace';
 import { placedAncestors, shortName } from '#source/client/scenes/opening/opening-placement';
 import { buildOpeningScene } from '#source/client/scenes/opening/opening-scene';
@@ -176,11 +177,11 @@ test('tells the story from the greeting to the end', () => {
   expect(openingNarration(scene, 0).caption).toBe('');
   const greeting = openingNarration(scene, 0.7);
   expect(greeting.caption).toBe(greetingText('Ana Clara', Greeting.NAME));
-  expect(greeting.stage).toBe(NarrationStage.GREETING);
+  expect(greeting.stage).toBe(FilmStage.GREETING);
   const end = openingNarration(scene, scene.arrival + 2);
   expect(end.ancestorCount).toBe(4);
   expect(end.sentence).toBe(ancestorCountText(4, 'Ana Clara'));
-  expect(end.stage).toBe(NarrationStage.READY);
+  expect(end.stage).toBe(FilmStage.READY);
   expect(end.extra).toBe('');
 });
 

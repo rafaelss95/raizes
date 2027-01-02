@@ -1,5 +1,3 @@
-import type { OpeningElements } from '#source/client/scenes/opening/opening-elements';
-import type { OpeningScene } from '#source/client/scenes/opening/opening-types';
 import { openWindows, openWindowsStore, WindowName } from '#source/client/app/open-windows';
 import { pageAction } from '#source/client/app/page-actions';
 import { shownPersonId } from '#source/client/app/page-address';
@@ -9,20 +7,37 @@ import { whoText } from '#source/client/scenes/opening/opening-narration';
 import { nearestText, openingTexts, treeBeginningText } from '#source/client/texts/opening-texts';
 
 const GRANDPARENTS_LEVEL = 2;
-export const windowPaths = [
-  {
-    buttonId: 'opening-stories',
-    name: WindowName.STORIES,
-    open: (): void => pageAction('openStories')(),
-  },
-  {
-    buttonId: 'opening-documents',
+
+export enum OpeningPath {
+  DOCUMENTS = 'documents',
+  STORIES = 'stories',
+  TREE = 'tree',
+}
+
+const windowPaths = {
+  [OpeningPath.DOCUMENTS]: {
     name: WindowName.ARCHIVE,
     open: (): void => pageAction('openArchive')(),
   },
-] as const;
+  [OpeningPath.STORIES]: {
+    name: WindowName.STORIES,
+    open: (): void => pageAction('openStories')(),
+  },
+} as const satisfies Record<WindowPath, PathWindow>;
 
-export function followPath({ name, open }: WindowPath, onReturn: () => void): void {
+export function firstPathHint(id: string, depth: number): string {
+  if (depth < GRANDPARENTS_LEVEL) {
+    return treeBeginningText(whoText(id));
+  }
+  return isViewer(id) ? openingTexts.nearestOwn : nearestText(firstName(id));
+}
+
+export function firstPathTitle(id: string): string {
+  return isViewer(id) ? openingTexts.enterOwn : openingTexts.enter;
+}
+
+export function followPath(path: WindowPath, onReturn: () => void): void {
+  const { name, open } = windowPaths[path];
   const personId = shownPersonId();
   const progress = { wasOpen: false };
   const stopWatching = openWindowsStore.subscribe(() => {
@@ -41,20 +56,6 @@ export function followPath({ name, open }: WindowPath, onReturn: () => void): vo
   open();
 }
 
-export function nameFirstPath(
-  { enterHint, enterTitle }: OpeningElements,
-  { depth, id }: OpeningScene,
-): void {
-  Object.assign(enterTitle, {
-    textContent: isViewer(id) ? openingTexts.enterOwn : openingTexts.enter,
-  });
-  Object.assign(enterHint, {
-    textContent: depth < GRANDPARENTS_LEVEL ? treeBeginningText(whoText(id)) : nearest(id),
-  });
-}
+type PathWindow = { name: WindowName; open: () => void };
 
-function nearest(id: string): string {
-  return isViewer(id) ? openingTexts.nearestOwn : nearestText(firstName(id));
-}
-
-type WindowPath = { buttonId: string; name: WindowName; open: () => void };
+type WindowPath = Exclude<OpeningPath, OpeningPath.TREE>;

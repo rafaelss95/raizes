@@ -8,48 +8,48 @@ const LONGEST_WHEEL_STEP = 120;
 const TAP_REACH_IN_PIXELS = 6;
 const WHEEL_SPEED = 0.0022;
 
-export function addCameraGestures(canvas: HTMLCanvasElement, scene: GestureScene): void {
+export function addCameraGestures(surface: HTMLElement, scene: GestureScene): void {
   const fingers = new Map<number, Point>();
   let isMoving = false;
-  canvas.addEventListener('pointerdown', (event) => {
+  surface.addEventListener('pointerdown', (event) => {
     if (fingers.size === 0) {
       isMoving = false;
     }
-    fingers.set(event.pointerId, pointOf(canvas, event));
-    capturePointer(canvas, event.pointerId);
+    fingers.set(event.pointerId, pointOf(surface, event));
+    capturePointer(surface, event.pointerId);
   });
-  canvas.addEventListener('pointermove', (event) => {
+  surface.addEventListener('pointermove', (event) => {
     const before = fingers.get(event.pointerId);
     if (before == null) {
       return;
     }
-    const now = pointOf(canvas, event);
+    const now = pointOf(surface, event);
     isMoving ||= distanceBetween(now, before) >= TAP_REACH_IN_PIXELS;
     if (!isMoving) {
       return;
     }
     const other = otherFinger(fingers, event.pointerId);
-    moveCamera(canvas, scene, { before, now, other });
+    moveCamera(surface, scene, { before, now, other });
     fingers.set(event.pointerId, now);
   });
-  canvas.addEventListener('pointerup', (event) => {
+  surface.addEventListener('pointerup', (event) => {
     const point = fingers.get(event.pointerId);
     fingers.delete(event.pointerId);
     if (point != null && !isMoving && fingers.size === 0) {
       scene.tap(point);
     }
   });
-  canvas.addEventListener('pointercancel', (event) => {
+  surface.addEventListener('pointercancel', (event) => {
     fingers.delete(event.pointerId);
   });
-  canvas.addEventListener(
+  surface.addEventListener(
     'wheel',
     (event) => {
       event.preventDefault();
       const step = clamp(event.deltaY, -LONGEST_WHEEL_STEP, LONGEST_WHEEL_STEP);
-      enlarge(canvas, scene, {
+      enlarge(surface, scene, {
         factor: Math.exp(step * WHEEL_SPEED),
-        point: pointOf(canvas, event),
+        point: pointOf(surface, event),
       });
     },
     { passive: false },
@@ -92,9 +92,9 @@ export function enlargedCamera(
   };
 }
 
-function capturePointer(canvas: HTMLCanvasElement, pointerId: number): boolean {
+function capturePointer(surface: HTMLElement, pointerId: number): boolean {
   try {
-    canvas.setPointerCapture(pointerId);
+    surface.setPointerCapture(pointerId);
     return true;
   } catch {
     return false;
@@ -105,17 +105,17 @@ function distanceBetween(first: Point, second: Point): number {
   return Math.hypot(first.x - second.x, first.y - second.y);
 }
 
-function enlarge(canvas: HTMLCanvasElement, scene: GestureScene, { factor, point }: Zoom): void {
+function enlarge(surface: HTMLElement, scene: GestureScene, { factor, point }: Zoom): void {
   const camera = scene.camera();
   const limits = scene.limits();
   if (camera != null && limits != null) {
-    const enlargement = { factor, limits, point, screenWidth: canvas.clientWidth };
+    const enlargement = { factor, limits, point, screenWidth: surface.clientWidth };
     scene.change(boundedCamera(enlargedCamera(camera, enlargement), limits));
   }
 }
 
 function moveCamera(
-  canvas: HTMLCanvasElement,
+  surface: HTMLElement,
   scene: GestureScene,
   { before, now, other }: FingerMove,
 ): void {
@@ -123,14 +123,14 @@ function moveCamera(
     const distance = distanceBetween(now, other);
     if (distance > CLOSEST_FINGERS_IN_PIXELS) {
       const factor = distanceBetween(before, other) / distance;
-      enlarge(canvas, scene, { factor, point: other });
+      enlarge(surface, scene, { factor, point: other });
     }
     return;
   }
   const camera = scene.camera();
   const limits = scene.limits();
   if (camera != null && limits != null) {
-    const dragged = draggedCamera(camera, { before, now, screenWidth: canvas.clientWidth });
+    const dragged = draggedCamera(camera, { before, now, screenWidth: surface.clientWidth });
     scene.change(boundedCamera(dragged, limits));
   }
 }
@@ -144,8 +144,8 @@ function otherFinger(fingers: ReadonlyMap<number, Point>, pointerId: number): Po
   return null;
 }
 
-function pointOf(canvas: HTMLCanvasElement, event: MouseEvent): Point {
-  const bounds = canvas.getBoundingClientRect();
+function pointOf(surface: HTMLElement, event: MouseEvent): Point {
+  const bounds = surface.getBoundingClientRect();
   return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
 }
 

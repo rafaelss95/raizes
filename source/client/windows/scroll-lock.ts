@@ -17,11 +17,9 @@ const lockingWindowIds = [
   'progress-modal',
   'proposal-modal',
   'questions-modal',
-  'recollection-modal',
   'report-modal',
   'search-modal',
   'suggestion-modal',
-  'suggestions-modal',
 ] as const;
 const screens = { openCount: 0 };
 let lockedScrollTop: number | null = null;

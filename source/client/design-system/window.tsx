@@ -4,15 +4,20 @@ import { useIsPresent } from 'motion/react';
 import { div as Moving } from 'motion/react-m';
 import { useRef } from 'react';
 import type { WindowFrame } from '#source/client/design-system/window-frame';
-import { IconButton } from '#source/client/design-system/button';
+import type { WindowHeadParts } from '#source/client/design-system/window-head';
 import { gentleEasing, smoothEasing } from '#source/client/design-system/easing';
-import { BackIcon, CloseIcon } from '#source/client/design-system/icon';
 import { useStyleProperties } from '#source/client/design-system/style-properties';
 import { useMotionReduced, useSmallScreen } from '#source/client/design-system/use-screen';
 import { WindowBody, WindowPlace } from '#source/client/design-system/window-body';
 import { useWindowFrame } from '#source/client/design-system/window-frame';
+import { WindowHead } from '#source/client/design-system/window-head';
 import { largeScreenMove, smallScreenMove } from '#source/client/design-system/window-motion';
 import '#source/client/design-system/window.css';
+
+export enum WindowFocus {
+  FREE = 'free',
+  HELD = 'held',
+}
 
 export enum WindowHeight {
   CONTENT = 'content',
@@ -25,11 +30,23 @@ export enum WindowLayer {
 }
 
 export enum WindowTop {
+  CHOICES = 'choices',
   TABS = 'tabs',
   TOOLS = 'tools',
 }
 
+export enum WindowWidth {
+  LARGE = 'large',
+  USUAL = 'usual',
+  WIDE = 'wide',
+}
+
+const focusModes = {
+  [WindowFocus.FREE]: false,
+  [WindowFocus.HELD]: 'trap-focus',
+} as const satisfies Record<WindowFocus, boolean | 'trap-focus'>;
 const topClasses = {
+  [WindowTop.CHOICES]: 'window-choices',
   [WindowTop.TABS]: 'sheet-tabs',
   [WindowTop.TOOLS]: 'people-tools',
 } satisfies Record<WindowTop, string>;
@@ -43,7 +60,7 @@ export function Window(props: WindowProps): ReactNode {
   return (
     <Dialog.Root
       disablePointerDismissal
-      modal={false}
+      modal={focusModes[props.focus ?? WindowFocus.FREE]}
       onOpenChange={(_isOpen, change) => {
         const isAnswered = change.reason === ESCAPE_REASON && change.event.defaultPrevented;
         change.allowPropagation();
@@ -62,19 +79,19 @@ export function Window(props: WindowProps): ReactNode {
 }
 
 function WindowPopup({ frame, window }: FramedWindowProps): ReactNode {
+  const { height = WindowHeight.CONTENT, layer = WindowLayer.USUAL } = window;
   const popup = useStyleProperties<HTMLDivElement>({ '--window-order': String(frame.order) });
   const opener = useRef(document.activeElement);
   const isStill = useMotionReduced() || frame.isInstant;
-  const move = useSmallScreen() ? smallScreenMove : largeScreenMove;
-  const start = { transform: move.start };
   return (
     <Dialog.Popup
       aria-modal="true"
       className="family-window list-window suggestion-modal"
       data-element={`${frame.name}-modal`}
-      data-height={window.height ?? WindowHeight.CONTENT}
-      data-layer={window.layer}
+      data-height={height}
+      data-layer={layer}
       data-screen
+      data-width={window.width ?? WindowWidth.USUAL}
       finalFocus={() => returnedFocus(popup.current, opener.current)}
       initialFocus={popup}
       onClick={(event: MouseEvent) => {
@@ -92,64 +109,30 @@ function WindowPopup({ frame, window }: FramedWindowProps): ReactNode {
         />
       }
     >
-      <Moving
-        animate={{ transform: move.rest }}
-        className="list-box suggestion-box"
-        exit={start}
-        initial={isStill ? false : start}
-        transition={isStill ? stillMove : rise}
-      >
-        <WindowHead frame={frame} window={window} />
-        <WindowTopBand window={window} />
-        <WindowBody isLive={window.isLive} value={bodyKey(frame, window)}>
-          {window.children}
-        </WindowBody>
-        {window.foot == null ? null : <div className="sheet-foot">{window.foot}</div>}
-      </Moving>
+      <WindowBox frame={frame} isStill={isStill} window={window} />
     </Dialog.Popup>
   );
 }
 
-function bodyKey({ value }: WindowFrame, { listKey = '' }: WindowProps): string {
-  return `${value} ${listKey}`;
-}
-
-function WindowTopBand({ window }: TopBandProps): ReactNode {
-  return window.top == null ? null : (
-    <div className={topClasses[window.topLook ?? WindowTop.TABS]}>{window.top}</div>
-  );
-}
-
-function WindowHead({ frame, window }: FramedWindowProps): ReactNode {
+function WindowBox({ frame, isStill, window }: WindowBoxProps): ReactNode {
+  const { foot, listKey = '', top, topLook = WindowTop.TABS } = window;
+  const move = useSmallScreen() ? smallScreenMove : largeScreenMove;
+  const start = { transform: move.start };
   return (
-    <div className="window-head">
-      {window.back == null ? null : (
-        <button
-          aria-label={window.back.label}
-          className="suggestions-back"
-          data-part="back"
-          onClick={() => window.back?.onPress()}
-          type="button"
-        >
-          <BackIcon />
-        </button>
-      )}
-      {window.mark == null ? (
-        <Dialog.Title className="window-title">{window.title}</Dialog.Title>
-      ) : (
-        <div className="marked-head">
-          <Dialog.Title className="window-title">{window.title}</Dialog.Title>
-          {window.mark}
-        </div>
-      )}
-      {window.aside}
-      <IconButton
-        icon={CloseIcon}
-        label={window.closeLabel}
-        onPress={() => frame.onClose()}
-        part="close"
-      />
-    </div>
+    <Moving
+      animate={{ transform: move.rest }}
+      className="list-box suggestion-box"
+      exit={start}
+      initial={isStill ? false : start}
+      transition={isStill ? stillMove : rise}
+    >
+      <WindowHead frame={frame} head={window} />
+      {top == null ? null : <div className={topClasses[topLook]}>{top}</div>}
+      <WindowBody isLive={window.isLive} value={`${frame.value} ${listKey}`}>
+        {window.children}
+      </WindowBody>
+      {foot == null ? null : <div className="sheet-foot">{foot}</div>}
+    </Moving>
   );
 }
 
@@ -162,22 +145,21 @@ function returnedFocus(popup: HTMLElement | null, opener: Element | null): HTMLE
 
 type FramedWindowProps = { frame: WindowFrame; window: WindowProps };
 
-type TopBandProps = { window: WindowProps };
+type StillProps = { isStill: boolean };
 
-type WindowBack = { label: string; onPress: () => void };
+type WindowBoxProps = FramedWindowProps & StillProps;
 
-export type WindowProps = {
-  aside?: ReactNode;
-  back?: WindowBack | undefined;
+type WindowParts = {
   children: ReactNode;
-  closeLabel: string;
+  focus?: WindowFocus | undefined;
   foot?: ReactNode;
   height?: WindowHeight | undefined;
   isLive?: boolean | undefined;
   layer?: WindowLayer | undefined;
   listKey?: string | undefined;
-  mark?: ReactNode;
-  title: string;
   top?: ReactNode;
   topLook?: WindowTop | undefined;
+  width?: WindowWidth | undefined;
 };
+
+export type WindowProps = WindowHeadParts & WindowParts;
