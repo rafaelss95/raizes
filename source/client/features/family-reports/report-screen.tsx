@@ -14,8 +14,8 @@ import { HelpNote } from '#source/client/design-system/help-note';
 import { Select } from '#source/client/design-system/select';
 import { Paragraph } from '#source/client/design-system/typography';
 import { WindowHeight, WindowTop, WindowWidth } from '#source/client/design-system/window';
-import { optionSearch } from '#source/client/features/common/option-search';
 import { PageWindow } from '#source/client/features/common/page-window';
+import { personOptions, personSearch } from '#source/client/features/common/person-choices';
 import { DescendantsBody } from '#source/client/features/family-reports/descendants-body';
 import { FamilySheetBody } from '#source/client/features/family-reports/family-sheet-body';
 import { useTrail } from '#source/client/features/family-reports/use-trail';
@@ -91,6 +91,7 @@ function ReportBody({ actions, report: { content } }: ReportBodyProps): ReactNod
 
 function ReportChoices({ report }: ReportChoicesProps): ReactNode {
   const { chosen, chosenUnion, content, options, unions } = report;
+  const people = useMemo(() => personOptions(options), [options]);
   const follow = (ids: ReadonlyArray<string>): void =>
     showWindow(WindowName.REPORT, [content.kind, ...ids].join(VALUE_SEPARATOR));
   return (
@@ -101,8 +102,8 @@ function ReportChoices({ report }: ReportChoicesProps): ReactNode {
             id={id}
             labelId={labelId}
             onChange={(value) => follow([value])}
-            options={options}
-            search={optionSearch}
+            options={people}
+            search={personSearch}
             value={chosen}
           />
         )}
