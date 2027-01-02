@@ -1,11 +1,13 @@
 import { fireEvent, screen } from '@testing-library/react';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest';
 import type { Person } from '#source/client/family/family-types';
 import { closeWindow, watchWindows, WindowName } from '#source/client/app/open-windows';
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
+import { leaveRoot } from '#source/client/app/react-root';
 import { loadStartPerson } from '#source/client/app/start-person';
 import { viewState } from '#source/client/app/view-state';
 import { setFamily } from '#source/client/family/family-store';
+import { elementOf } from '#source/client/page/dom';
 import { startRecollections } from '#source/client/recollections/recollection-window';
 import { birthdaysCopy } from '#source/client/texts/birthdays-texts';
 import { recollectionTexts } from '#source/client/texts/recollection-texts';
@@ -13,7 +15,7 @@ import { copy } from '#source/copy';
 import { HttpStatus } from '#source/infrastructure/http-status';
 import { serveWorker } from '#tests/client/access/fakes/served-worker';
 import { showAddress } from '#tests/client/app/fakes/fake-history';
-import { answered, showScreenPage } from '#tests/client/windows/screen-page';
+import { answered, settled, showScreenPage } from '#tests/client/windows/screen-page';
 import { memoryStore } from '#tests/support/memory-store';
 import { recollectionFamily } from '#tests/support/recollection-family';
 import { RELATIVE_EMAIL, storedRecord } from '#tests/support/worker-calls';
@@ -61,6 +63,8 @@ async function start(
 ): Promise<ReturnType<typeof memoryStore>> {
   const store = memoryStore();
   showScreenPage();
+  const place = elementOf('recollection-card', HTMLElement);
+  onTestFinished(() => settled(() => leaveRoot(place)));
   showAddress('');
   setFamily(recollectionFamily(changes));
   viewState.rootId = 'viewer';

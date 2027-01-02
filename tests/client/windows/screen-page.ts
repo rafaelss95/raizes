@@ -7,7 +7,6 @@ import { SAMPLE_MARKUP } from '#tests/client/controls/fakes/sample-markup';
 import { FakeAppearanceObserver } from '#tests/client/scenes/fakes/fake-appearance-observer';
 
 const REDUCED_QUERY = '(prefers-reduced-motion)';
-const reactHosts = ['recollection-card', 'windows'] as const;
 
 export async function answered(action: () => void): Promise<void> {
   settledAtOnce(action);
@@ -25,12 +24,8 @@ export function settledAtOnce(action: () => void): void {
 
 export function showScreenPage({ isSmallScreen = false }: ScreenPage = {}): void {
   document.body.innerHTML = SAMPLE_MARKUP;
-  const hosts = reactHosts.map((name) => elementOf(name, HTMLElement));
-  onTestFinished(async () => {
-    for (const host of hosts) {
-      await settled(() => leaveRoot(host));
-    }
-  });
+  const layer = elementOf('windows', HTMLElement);
+  onTestFinished(() => settled(() => leaveRoot(layer)));
   vi.stubGlobal('IntersectionObserver', FakeAppearanceObserver);
   vi.stubGlobal('matchMedia', (query: string) => ({
     addEventListener: vi.fn<() => void>(),

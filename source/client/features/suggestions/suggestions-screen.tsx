@@ -43,11 +43,11 @@ export function SuggestionsScreen({ onClose, value }: ScreenProps): ReactNode {
       foot={isReady ? footOf(opened, isReviewer, onClose) : null}
       height={WindowHeight.STEADY}
       isLive
+      listKey={tab}
       mark={isReceived ? <AdminBadge /> : null}
       onTitlePress={value.length === 0 ? undefined : (): void => showSuggestion('')}
       title={isReceived ? suggestionsTexts.received : suggestionsTexts.sent}
       top={isReady && opened == null ? topOf(review) : null}
-      view={tab}
     >
       <ReviewBody onClose={onClose} opened={opened} openId={value} review={review} />
     </PageWindow>
