@@ -1,119 +1,50 @@
-import type { OtherSites } from '#source/client/about/other-sites';
-import { ComparedSite } from '#source/client/about/other-sites';
+import { ComparedSite, SiteAnswer } from '#source/client/about/other-sites';
 
 const { FAMILY_SEARCH, MY_HERITAGE, RAIZES } = ComparedSite;
-const readingRows = [
+const { ABSENT, PARTLY, YES } = SiteAnswer;
+export const comparedSubjects = [
   {
-    cells: {
-      [FAMILY_SEARCH]: 'Pesquisar em uma árvore do mundo todo',
-      [MY_HERITAGE]: 'Montar a sua árvore',
-      [RAIZES]: 'Conhecer esta família',
-    },
-    title: 'Para que serve',
-    winners: [],
+    answers: { [FAMILY_SEARCH]: PARTLY, [MY_HERITAGE]: PARTLY, [RAIZES]: YES },
+    title: 'Certeza do parentesco',
   },
   {
-    cells: {
-      [FAMILY_SEARCH]: 'Motivo de cada mudança',
-      [MY_HERITAGE]: 'Nota em cada fonte',
-      [RAIZES]: 'No traço da árvore e na ficha',
-    },
-    title: 'Certeza de cada parentesco',
-    winners: [RAIZES],
+    answers: { [FAMILY_SEARCH]: PARTLY, [MY_HERITAGE]: PARTLY, [RAIZES]: YES },
+    title: 'Documentos já lidos',
   },
   {
-    cells: {
-      [FAMILY_SEARCH]: 'Automática, para a busca',
-      [MY_HERITAGE]: 'Automática, quando você pede',
-      [RAIZES]: 'Já pronta, e em português de hoje',
-    },
-    title: 'Leitura dos documentos',
-    winners: [RAIZES],
-  },
-  {
-    cells: {
-      [FAMILY_SEARCH]: 'Fotos e relatos enviados',
-      [MY_HERITAGE]: 'Livro automático',
-      [RAIZES]: 'Escritas com os documentos',
-    },
+    answers: { [FAMILY_SEARCH]: PARTLY, [MY_HERITAGE]: PARTLY, [RAIZES]: YES },
     title: 'Histórias da família',
-    winners: [RAIZES],
   },
   {
-    cells: {
-      [FAMILY_SEARCH]: 'Todos, menos os vivos',
-      [MY_HERITAGE]: 'Quem o dono do site deixar',
-      [RAIZES]: 'Só quem foi convidado',
-    },
-    title: 'Quem vê',
-    winners: [],
+    answers: { [FAMILY_SEARCH]: ABSENT, [MY_HERITAGE]: PARTLY, [RAIZES]: YES },
+    title: 'Só por convite',
+  },
+  { answers: { [FAMILY_SEARCH]: YES, [MY_HERITAGE]: PARTLY, [RAIZES]: YES }, title: 'Grátis' },
+  {
+    answers: { [FAMILY_SEARCH]: YES, [MY_HERITAGE]: YES, [RAIZES]: ABSENT },
+    title: 'Bilhões de registros',
   },
   {
-    cells: {
-      [FAMILY_SEARCH]: 'Qualquer usuário',
-      [MY_HERITAGE]: 'Quem o dono do site escolher',
-      [RAIZES]: 'A família sugere, e alguém aprova',
-    },
-    title: 'Quem muda a árvore',
-    winners: [],
-  },
-] as const satisfies ReadonlyArray<ComparedRow>;
-const toolRows = [
-  {
-    cells: {
-      [FAMILY_SEARCH]: 'Sim, de registros',
-      [MY_HERITAGE]: 'Sim, e de outras árvores',
-      [RAIZES]: 'Não',
-    },
+    answers: { [FAMILY_SEARCH]: YES, [MY_HERITAGE]: YES, [RAIZES]: ABSENT },
     title: 'Pistas automáticas',
-    winners: [FAMILY_SEARCH, MY_HERITAGE],
   },
   {
-    cells: { [FAMILY_SEARCH]: 'Não', [MY_HERITAGE]: 'Sim, pago', [RAIZES]: 'Não' },
+    answers: { [FAMILY_SEARCH]: ABSENT, [MY_HERITAGE]: YES, [RAIZES]: ABSENT },
     title: 'Teste de DNA',
-    winners: [MY_HERITAGE],
   },
   {
-    cells: { [FAMILY_SEARCH]: 'Sim', [MY_HERITAGE]: 'Sim', [RAIZES]: 'Não' },
-    title: 'Criar a sua própria árvore',
-    winners: [FAMILY_SEARCH, MY_HERITAGE],
+    answers: { [FAMILY_SEARCH]: YES, [MY_HERITAGE]: YES, [RAIZES]: ABSENT },
+    title: 'Criar a sua árvore',
   },
-] as const satisfies ReadonlyArray<ComparedRow>;
+] as const satisfies ReadonlyArray<ComparedSubject>;
+export const answerNames = { [ABSENT]: 'Não', [PARTLY]: 'Em parte', [YES]: 'Sim' } satisfies Record<
+  SiteAnswer,
+  string
+>;
 export const siteNames = {
   [FAMILY_SEARCH]: 'FamilySearch',
   [MY_HERITAGE]: 'MyHeritage',
   [RAIZES]: 'Raízes',
 } satisfies Record<ComparedSite, string>;
 
-export function comparedRows(sites: OtherSites): ReadonlyArray<ComparedRow> {
-  return [readingRows, countedRows(sites), toolRows].flat();
-}
-
-function countedRows(sites: OtherSites): ReadonlyArray<ComparedRow> {
-  return [
-    {
-      cells: {
-        [FAMILY_SEARCH]: 'Grátis',
-        [MY_HERITAGE]: `Grátis até ${String(sites.freePersonCount)} pessoas`,
-        [RAIZES]: 'Grátis',
-      },
-      title: 'Preço',
-      winners: [RAIZES, FAMILY_SEARCH],
-    },
-    {
-      cells: {
-        [FAMILY_SEARCH]: `Mais de ${String(sites.billionNameCount)} bilhões de nomes`,
-        [MY_HERITAGE]: `Mais de ${String(sites.billionRecordCount)} bilhões, parte paga`,
-        [RAIZES]: 'Só os documentos desta família',
-      },
-      title: 'Registros para pesquisar',
-      winners: [FAMILY_SEARCH, MY_HERITAGE],
-    },
-  ];
-}
-
-type ComparedRow = {
-  cells: Record<ComparedSite, string>;
-  title: string;
-  winners: ReadonlyArray<ComparedSite>;
-};
+type ComparedSubject = { answers: Record<ComparedSite, SiteAnswer>; title: string };

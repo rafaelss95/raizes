@@ -3,8 +3,10 @@ import type { TableLevel } from '#source/client/texts/level-texts';
 import { PairTable } from '#source/client/design-system/data-table';
 import { Space, Stack } from '#source/client/design-system/layout';
 import { LevelLine, LineDash } from '#source/client/design-system/level-line';
+import { List, ListLook } from '#source/client/design-system/list';
 import { NoteCard, NoteCards } from '#source/client/design-system/note-card';
 import { TitledSection } from '#source/client/design-system/titled-section';
+import { Text, TextWeight } from '#source/client/design-system/typography';
 import { LinkLevel } from '#source/client/family/link-level';
 import { aboutTexts } from '#source/client/texts/about-texts';
 import { levelTexts } from '#source/client/texts/level-texts';
@@ -15,6 +17,14 @@ const dashes = {
   [LinkLevel.VERY_PROBABLE]: LineDash.LONG,
 } satisfies Record<TableLevel, LineDash>;
 const levels = [LinkLevel.DOCUMENT, LinkLevel.VERY_PROBABLE, LinkLevel.PROBABLE] as const;
+const rows = [
+  ...levels.map((level) => ({
+    key: level,
+    text: <LevelMeaning level={level} />,
+    title: <LevelSign level={level} />,
+  })),
+  { key: aboutTexts.outOfTree, text: aboutTexts.outOfTreeReason, title: aboutTexts.outOfTree },
+];
 
 export function LevelsTab(): ReactNode {
   return (
@@ -24,22 +34,7 @@ export function LevelsTab(): ReactNode {
         <PairTable
           columns={aboutTexts.certaintyColumns}
           label={aboutTexts.levelsTitle}
-          rows={levels.map((level) => ({
-            key: level,
-            text: levelTexts.certainty[level],
-            title: <LevelSign level={level} />,
-          }))}
-        />
-      </TitledSection>
-      <TitledSection title={aboutTexts.evidenceTitle}>
-        <PairTable
-          columns={aboutTexts.evidenceColumns}
-          label={aboutTexts.evidenceTitle}
-          rows={levelTexts.evidence.map(({ level, text }) => ({
-            key: text,
-            text,
-            title: level == null ? aboutTexts.outOfTree : <LevelSign level={level} />,
-          }))}
+          rows={rows}
         />
       </TitledSection>
       <TitledSection title={aboutTexts.questionsTitle}>
@@ -57,6 +52,19 @@ export function LevelsTab(): ReactNode {
         </NoteCards.Root>
       </TitledSection>
     </>
+  );
+}
+
+function LevelMeaning({ level }: LevelSignProps): ReactNode {
+  return (
+    <Stack gap={Space.SMALL}>
+      <Text weight={TextWeight.SEMIBOLD}>{levelTexts.certainty[level]}</Text>
+      <List.Root look={ListLook.BULLETED}>
+        {levelTexts.evidences[level].map((evidence) => (
+          <List.Item key={evidence}>{evidence}</List.Item>
+        ))}
+      </List.Root>
+    </Stack>
   );
 }
 
