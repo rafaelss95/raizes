@@ -6,7 +6,7 @@ import { cardCopy } from '#source/client/texts/card-texts';
 import { childrenTexts } from '#source/client/texts/children-texts';
 import { compareTexts } from '#source/client/texts/compare-texts';
 import { confidenceTexts } from '#source/client/texts/confidence-texts';
-import { adminMenuTexts, controlsCopy, noticeTexts } from '#source/client/texts/controls-texts';
+import { adminMenuTexts, controlsCopy } from '#source/client/texts/controls-texts';
 import { filiationTexts } from '#source/client/texts/filiation-texts';
 import { levelTexts } from '#source/client/texts/level-texts';
 import { newcomerTexts } from '#source/client/texts/newcomer-texts';
@@ -179,7 +179,6 @@ export const pageCopy = {
   markAllRead: 'Marcar todas como lidas',
   menu: 'Menu',
   minusSign: '−',
-  mouseHint: 'Clique com o botão direito para mais opções.',
   nameExample: 'Ex.: Ana Moreira',
   nextPage: 'Próxima página',
   nextSheet: 'Próxima folha',
@@ -273,16 +272,13 @@ export const pageCopy = {
   themeLight: 'Claro',
   timeline: 'Linha do tempo',
   timelineOpener: 'Ver tudo em uma linha do tempo',
-  touchHint: 'Segure o cartão para mais opções.',
   transcription: 'Transcrição',
   tree3D: ({ dimensionCount }: PageValues): string => `Árvore em ${String(dimensionCount)}D`,
   tree3DHint: 'Arraste para girar. Toque em alguém para voar até lá.',
   tree3DView: ({ dimensionCount }: PageValues): string => `${String(dimensionCount)}D`,
   treeAlerts: adminMenuTexts.alerts,
-  treeHint: 'Toque em + para abrir um galho e num cartão para ver a pessoa.',
   treeHistory: adminMenuTexts.history,
   tryAgain: 'Tentar de novo',
-  undo: noticeTexts.undo,
   unlink: 'Descartar parentesco',
   view: 'Visualização',
   viewAs: 'Ver como',

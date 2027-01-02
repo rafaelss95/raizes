@@ -55,8 +55,7 @@ export const SAMPLE_MARKUP = `
 </aside>
 <aside data-element="person-panel" class="panel" hidden><button data-element="close-panel"></button></aside>
 <div data-element="hint"></div>
-<div data-element="notice"><span data-element="notice-text"></span><button data-element="notice-undo" hidden></button></div>
-<div data-element="toast" hidden></div>
+<div data-element="messages"></div>
 <button data-element="suggestion-button"></button>
 </div>
 <div data-element="document" hidden></div>

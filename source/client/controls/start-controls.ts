@@ -16,9 +16,7 @@ import {
   showNotice,
   showSessionEnded,
   showToast,
-  startHint,
-  startNotice,
-  startToast,
+  startMessages,
 } from '#source/client/controls/messages';
 import {
   closeSelects,
@@ -67,7 +65,6 @@ function startFilters(): void {
 }
 
 function startSurfaces(): void {
-  startToast();
   startFullScreen();
   startDrawerSpace();
   startFiltersDrawer();
@@ -81,10 +78,9 @@ function startSurfaces(): void {
   startDiscardConfirmation();
   startTopSearch();
   startHeaderSize();
-  startNotice();
   watchSession(showSessionEnded);
   startFileLinks();
-  startHint();
+  startMessages();
   startMenu();
   elementOf('suggestion-button', HTMLElement).addEventListener('click', () =>
     pageAction('openSuggestion')(null),

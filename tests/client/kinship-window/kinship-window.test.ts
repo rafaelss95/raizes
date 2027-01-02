@@ -11,6 +11,7 @@ import {
 import { pageAction, registerPageActions } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
 import { setViewer } from '#source/client/app/viewer';
+import { messageState } from '#source/client/controls/message-state';
 import { setFamily } from '#source/client/family/family-store';
 import { pathBetween } from '#source/client/family/kinship-path';
 import { peopleToPick, resultHtml, slotHtml } from '#source/client/kinship-window/kinship-html';
@@ -160,11 +161,11 @@ test('copies the sentence, or says that it cannot', async () => {
   press({ data: { element: 'copy-kinship' } });
   await vi.advanceTimersByTimeAsync(1);
   expect(copyText).toHaveBeenCalledExactlyOnceWith(copiedKinship('child', 'aunt'));
-  expect(controlOf('notice-text').textContent).toBe(kinshipWindowCopy.copied);
+  expect(messageState.current().notice.text).toBe(kinshipWindowCopy.copied);
   copyText.mockRejectedValueOnce(new TypeError('The browser refused the copy.'));
   press({ data: { element: 'copy-kinship' } });
   await vi.advanceTimersByTimeAsync(1);
-  expect(controlOf('notice-text').textContent).toBe(kinshipWindowCopy.copyFailure);
+  expect(messageState.current().notice.text).toBe(kinshipWindowCopy.copyFailure);
 });
 
 test('opens a person of the way', () => {

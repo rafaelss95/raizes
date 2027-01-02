@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from 'vitest';
 import type { ControlElement } from '#tests/client/controls/fakes/control-element';
-import { showToast } from '#source/client/controls/messages';
+import { messageState } from '#source/client/controls/message-state';
 import { menuCopy } from '#source/client/texts/controls-texts';
 import { controlOf, controlsLike, fireOnWindow } from '#tests/client/controls/fakes/controls-page';
 import { startSampleControls } from '#tests/client/controls/fakes/started-controls';
@@ -79,12 +79,11 @@ test('explains a locked field in a message to who touches it', () => {
   field.fire('pointerdown', { pointerType: 'touch' });
   field.click();
   expect(iconTooltipFacts()).toStrictEqual([{ isHidden: true, text: '' }]);
-  expect(controlOf('toast').textContent).toBe('Kept');
+  expect(messageState.current().toast.text).toBe('Kept');
 });
 
 test('explains a locked field with a click', () => {
-  const field = controlOf('toast');
-  showToast('Sent');
+  const field = controlOf('world');
   field.classList.add('stored');
   field.setAttribute('aria-label', menuCopy.open);
   field.click();

@@ -5,6 +5,7 @@ import { closeWindow, openWindows, WindowName } from '#source/client/app/open-wi
 import { pageAction } from '#source/client/app/page-actions';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { currentViewerId } from '#source/client/app/viewer';
+import { messageState } from '#source/client/controls/message-state';
 import { LifeState, anyTrait, TraitKind } from '#source/client/family/person-traits';
 import { openingPersonId } from '#source/client/scenes/opening/opening-film';
 import { UnreadableFamilyError } from '#source/errors/unreadable-family-error';
@@ -97,7 +98,7 @@ test('tells the story of the family on the first visit', () => {
   openWholePage({ stored: {} });
   expect(openingPersonId()).toBe('child');
   expect(openWindows().has(WindowName.OPENING)).toBe(true);
-  expect(controlOf('hint').classList.contains('visible')).toBe(false);
+  expect(messageState.current().isHintShown).toBe(false);
   expect(storedText(StorageKey.OPENING)).not.toBeNull();
 });
 

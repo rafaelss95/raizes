@@ -2,6 +2,7 @@ import { expect, test, vi } from 'vitest';
 import type { Family } from '#source/client/family/family-types';
 import type { MemoryStore } from '#tests/support/memory-store';
 import { pageAction } from '#source/client/app/page-actions';
+import { messageState } from '#source/client/controls/message-state';
 import { bellStore, readEverything } from '#source/client/notifications/bell-store';
 import { newcomerTexts } from '#source/client/texts/newcomer-texts';
 import { toggleBud } from '#source/client/tree/canopy';
@@ -126,7 +127,7 @@ test('says that nobody is new', async () => {
   await visit(memoryStore());
   controlOf('filters-button').click();
   press({ inside: { data: { option: 'new' }, inside: 'news-trait-list' }, part: 'only' });
-  expect(controlOf('toast').textContent).toBe(newcomerTexts.nobody);
+  expect(messageState.current().toast.text).toBe(newcomerTexts.nobody);
 });
 
 test('starts the bell at zero, and counts only what comes later', async () => {

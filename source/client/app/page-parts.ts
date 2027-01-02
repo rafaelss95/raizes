@@ -1,9 +1,9 @@
 import type { LazyPart, StartPart } from '#source/client/app/lazy-parts';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
-import { menu, todayDates } from '#source/client/app/header-parts';
 import { WindowName } from '#source/client/app/open-windows';
 import { viewInAddress } from '#source/client/app/page-address';
 import { doubts, levelMoves, levelNote } from '#source/client/app/panel-parts';
+import { menu, messages, todayDates } from '#source/client/app/surface-parts';
 import { map, tree3D, viewParts } from '#source/client/app/view-parts';
 import { isFamilyWindow, windowNamesIn } from '#source/client/app/window-address';
 
@@ -365,6 +365,7 @@ const windowParts = [
 ] as const satisfies ReadonlyArray<LazyPart>;
 export const pageParts = [
   menu,
+  messages,
   notifications,
   doubts,
   levelMoves,

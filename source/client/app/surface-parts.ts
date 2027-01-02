@@ -8,6 +8,14 @@ export const menu: LazyPart = {
   },
   windowName: null,
 };
+export const messages: LazyPart = {
+  actions: [],
+  load: async (): Promise<StartPart> => {
+    const { startDrawnMessages } = await import('#source/client/controls/drawn-messages');
+    return startDrawnMessages;
+  },
+  windowName: null,
+};
 export const todayDates: LazyPart = {
   actions: [],
   load: async (): Promise<StartPart> => {

@@ -8,3 +8,7 @@ vi.mock(import('#source/client/app/react-root'), () => ({
 vi.mock(import('#source/client/controls/drawn-menu'), () => ({
   startDrawnMenu: vi.fn<() => void>(),
 }));
+
+vi.mock(import('#source/client/controls/drawn-messages'), () => ({
+  startDrawnMessages: vi.fn<() => void>(),
+}));

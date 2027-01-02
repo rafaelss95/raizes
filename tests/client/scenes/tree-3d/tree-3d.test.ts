@@ -3,6 +3,7 @@ import { setRootPerson } from '#source/client/app/open-person';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState, ViewId } from '#source/client/app/view-state';
 import { changeFilter } from '#source/client/controls/filter-changes';
+import { messageState } from '#source/client/controls/message-state';
 import { setFamily } from '#source/client/family/family-store';
 import {
   cameraBetween,
@@ -217,14 +218,14 @@ test.each(Object.values(GraphicsCheck))('says when the device fails to %s', (fai
   switchView(ViewId.TREE_3D, true);
   expect(isTreeShown()).toBe(false);
   expect(viewState.view).toBe(ViewId.CANOPY);
-  expect(controlOf('notice-text').textContent).toBe(deviceLimitText(DIMENSION_COUNT));
+  expect(messageState.current().notice.text).toBe(deviceLimitText(DIMENSION_COUNT));
 });
 
 test('says when the device has no 3D graphics', () => {
   openWholePage();
   FakeCanvas.failingKind = 'webgl2';
   switchView(ViewId.TREE_3D, true);
-  expect(controlOf('notice-text').textContent).toBe(deviceLimitText(DIMENSION_COUNT));
+  expect(messageState.current().notice.text).toBe(deviceLimitText(DIMENSION_COUNT));
 });
 
 type GrownScene = Parameters<typeof personSpots>[0];

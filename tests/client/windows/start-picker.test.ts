@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { pageAction } from '#source/client/app/page-actions';
 import { viewState } from '#source/client/app/view-state';
+import { messageState } from '#source/client/controls/message-state';
 import { startPickerCopy, viewerText } from '#source/client/texts/windows-texts';
 import {
   controlLike,
@@ -84,7 +85,7 @@ test('closes without a choice and shows the hint', () => {
   expect(windowElement.hidden).toBe(false);
   windowElement.click();
   expect(windowElement.hidden).toBe(true);
-  expect(controlOf('hint').classList.contains('visible')).toBe(true);
+  expect(messageState.current().isHintShown).toBe(true);
   pageAction('openStartPicker')();
   controlOf('start-dismiss').click();
   expect(windowElement.hidden).toBe(true);

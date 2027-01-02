@@ -14,14 +14,12 @@ import {
 } from '#source/client/page/areas';
 import { elementOf } from '#source/client/page/dom';
 import { chosenPersonId } from '#source/client/scenes/map/map-choice';
-import { viewCopy } from '#source/client/texts/view-texts';
 import { growTo } from '#source/client/tree/canopy';
 import { captureFaces } from '#source/client/views/faces';
 import { focusFamily, setFamilyFocus } from '#source/client/views/family-view';
 import { setGenerationsPerson } from '#source/client/views/generations-view';
 import {
   isFamilyView,
-  isFanView,
   isFocusView,
   isGenerationsView,
   isMapView,
@@ -57,7 +55,6 @@ export function applyViewLayout(): void {
     button.setAttribute('aria-pressed', String(button.dataset.view === view));
   }
   placeViewMarker();
-  elementOf('hint', HTMLElement).textContent = isFanView() ? viewCopy.fanHint : viewCopy.treeHint;
 }
 
 export function startViewSwitch(): void {

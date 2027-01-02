@@ -1,8 +1,8 @@
 import { expect, test, vi } from 'vitest';
 import { StorageKey } from '#source/client/app/browser-storage';
 import { registerPageActions } from '#source/client/app/page-actions';
+import { messageState } from '#source/client/controls/message-state';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
-import { controlOf } from '#tests/client/controls/fakes/controls-page';
 
 const SETTLED_IN_MILLISECONDS = 100;
 const visitor = { isAnswered: true, isNew: true, linkedPersonId: null, sessionSeconds: null };
@@ -29,5 +29,5 @@ test('keeps the tour closed on a device that saw it', async () => {
   registerPageActions({ openTour });
   await vi.advanceTimersByTimeAsync(SETTLED_IN_MILLISECONDS);
   expect(openTour).not.toHaveBeenCalled();
-  expect(controlOf('hint').hidden).toBe(false);
+  expect(messageState.current().isHintShown).toBe(true);
 });

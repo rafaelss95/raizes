@@ -4,6 +4,8 @@ import { StorageKey, storedText } from '#source/client/app/browser-storage';
 import { openPerson, setRootPerson } from '#source/client/app/open-person';
 import { Reach, viewState, ViewId } from '#source/client/app/view-state';
 import { openingConfirmations } from '#source/client/controls/confirmation-filter';
+import { messageState } from '#source/client/controls/message-state';
+import { undoFromNotice } from '#source/client/controls/messages';
 import { personOf } from '#source/client/family/family-store';
 import { Proof } from '#source/client/family/family-types';
 import { firmestFirst } from '#source/client/family/path-level';
@@ -35,8 +37,8 @@ test('shows again the branches that hide a person and offers the way back', () =
   expect(markedPersonIds('selected', { inside: 'world', part: 'card' })).toStrictEqual([
     'grandfather',
   ]);
-  expect(controlOf('notice-text').textContent).toBe(reachTexts.widened('Gil Lago Filho'));
-  controlOf('notice-undo').click();
+  expect(messageState.current().notice.text).toBe(reachTexts.widened('Gil Lago Filho'));
+  undoFromNotice();
   expect(viewState).toMatchObject({ branches: ['bosque'], selectedId: null });
   expect(personIdsIn({ inside: 'world', part: 'card' })).not.toContain('grandfather');
 });
@@ -61,7 +63,7 @@ test('shows a probable person from a link, and goes back to the opening', () => 
     'grandfather',
   ]);
   expect(viewState.reach).toBe(Reach.DIRECT);
-  controlOf('notice-undo').click();
+  undoFromNotice();
   expect(viewState.confirmations).toStrictEqual(openingConfirmations);
   expect(personIdsIn({ inside: 'world', part: 'card' })).not.toContain('grandfather');
 });
@@ -71,8 +73,8 @@ test('changes the start person to reach someone from another family', () => {
   openWholePage({ family, search: '?start=companion' });
   openPerson('father');
   expect(viewState.rootId).toBe('child');
-  expect(controlOf('notice-text').textContent).toBe(reachTexts.viewingAs('Ana Clara', 'Beto Lago'));
-  controlOf('notice-undo').click();
+  expect(messageState.current().notice.text).toBe(reachTexts.viewingAs('Ana Clara', 'Beto Lago'));
+  undoFromNotice();
   expect(viewState.rootId).toBe('companion');
 });
 
@@ -89,9 +91,7 @@ test('keeps the filters when a person has no card on the tree', () => {
     selectedId: 'companion',
   });
   expect(controlOf('person-panel').hidden).toBe(false);
-  expect(controlOf('notice-text').textContent).toBe(
-    reachTexts.unplaced(personOf('companion').name),
-  );
+  expect(messageState.current().notice.text).toBe(reachTexts.unplaced(personOf('companion').name));
 });
 
 test('opens a person on the fan, and one that the fan does not draw', () => {

@@ -2,6 +2,8 @@ import { expect, test, vi } from 'vitest';
 import { viewState } from '#source/client/app/view-state';
 import { PersonAction } from '#source/client/context-menu/person-action';
 import { runPersonAction, viewAs } from '#source/client/context-menu/person-actions';
+import { messageState } from '#source/client/controls/message-state';
+import { undoFromNotice } from '#source/client/controls/messages';
 import { contextMenuCopy, viewingAsText } from '#source/client/texts/context-menu-texts';
 import { openWholePage } from '#tests/client/app/fakes/whole-page';
 import { controlOf } from '#tests/client/controls/fakes/controls-page';
@@ -32,19 +34,19 @@ test('copies the address of a person, or shows it when the browser refuses', asy
   runPersonAction(PersonAction.LINK, 'father');
   await vi.advanceTimersByTimeAsync(1);
   expect(copyText).toHaveBeenCalledExactlyOnceWith(FATHER_ADDRESS);
-  expect(controlOf('notice-text').textContent).toBe(contextMenuCopy.linkCopied);
+  expect(messageState.current().notice.text).toBe(contextMenuCopy.linkCopied);
   copyText.mockRejectedValueOnce(new TypeError('The browser refused the copy.'));
   runPersonAction(PersonAction.LINK, 'father');
   await vi.advanceTimersByTimeAsync(1);
-  expect(controlOf('notice-text').textContent).toBe(FATHER_ADDRESS);
+  expect(messageState.current().notice.text).toBe(FATHER_ADDRESS);
 });
 
 test('sees the tree as someone else and undoes it', () => {
   openWholePage();
   runPersonAction(PersonAction.VIEW_AS, 'mother');
   expect(viewState.rootId).toBe('mother');
-  expect(controlOf('notice-text').textContent).toBe(viewingAsText('Clara do Bosque'));
-  controlOf('notice-undo').click();
+  expect(messageState.current().notice.text).toBe(viewingAsText('Clara do Bosque'));
+  undoFromNotice();
   expect(viewState.rootId).toBe('child');
   viewAs('father');
   expect(viewState.rootId).toBe('father');
