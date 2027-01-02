@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Words, WordsTag } from '#source/client/design-system/typography';
 import '#source/client/design-system/help-note.css';
 
+const EDGE_IN_PIXELS = 12;
 const collisionAvoidance = { align: 'shift', fallbackAxisSide: 'none', side: 'flip' } as const;
-const screenEdges = { bottom: 12, left: 12, right: 12, top: 12 } as const;
 const wordElement = <span />;
 
 function HelpNoteAction({ children, onPress }: HelpNoteLinkProps): ReactNode {
@@ -84,7 +84,7 @@ function HelpNoteRoot({ label, note, trigger }: HelpNoteRootProps): ReactNode {
           align="start"
           className="help-place"
           collisionAvoidance={collisionAvoidance}
-          collisionPadding={screenEdges}
+          collisionPadding={screenEdges()}
           positionMethod="fixed"
           sideOffset={6}
         >
@@ -107,6 +107,16 @@ function HelpNoteRoot({ label, note, trigger }: HelpNoteRootProps): ReactNode {
 function isOutside(opener: Element): boolean {
   const { bottom, top } = opener.getBoundingClientRect();
   return !opener.isConnected || bottom < 0 || top > innerHeight;
+}
+
+function screenEdges(): ScreenEdges {
+  const scrollbarWidth = innerWidth - document.documentElement.offsetWidth;
+  return {
+    bottom: EDGE_IN_PIXELS,
+    left: EDGE_IN_PIXELS,
+    right: EDGE_IN_PIXELS - scrollbarWidth,
+    top: EDGE_IN_PIXELS,
+  };
 }
 
 function useNoteClosing(opener: Element | null, onClose: (opener: null) => void): void {
@@ -162,3 +172,5 @@ type HelpNoteWordProps = HelpNoteProps & NotedWord;
 type NoteMark = { mark: string };
 
 type NotedWord = { word: ReactNode };
+
+type ScreenEdges = { bottom: number; left: number; right: number; top: number };
