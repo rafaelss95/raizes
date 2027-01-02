@@ -5,6 +5,7 @@ import { monthDayText } from '#source/client/texts/birthdays-texts';
 import { pageCountText } from '#source/client/texts/book-texts';
 import { confirmationsText } from '#source/client/texts/controls-texts';
 import { exportContentsText } from '#source/client/texts/export-texts';
+import { levelMoveTexts } from '#source/client/texts/level-move-texts';
 import { mapCopy } from '#source/client/texts/map-texts';
 import { pageCopy } from '#source/client/texts/page-texts';
 import { searchTexts } from '#source/client/texts/search-texts';
@@ -42,11 +43,11 @@ function textOf(owner = '', key = ''): string {
 test('asks to try again with the same words everywhere', () =>
   expect(VISIBLE_TEXTS.match(OTHER_RETRY)).toBeNull());
 
-test('ends no title of an empty list with a full stop', () => {
+test('ends no title of an empty list with a full stop, but for the old one of the levels', () => {
   const code = clientCode();
   const titles = [...code.matchAll(EMPTY_LIST_TITLE)].map(([, owner, key]) => textOf(owner, key));
   expect(titles.length).toBeGreaterThanOrEqual(LEAST_TITLE_COUNT);
-  expect(titles.filter((title) => title.endsWith('.'))).toStrictEqual([]);
+  expect(titles.filter((title) => title.endsWith('.'))).toStrictEqual([levelMoveTexts.empty]);
 });
 
 test.each([

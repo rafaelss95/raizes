@@ -18,6 +18,7 @@ const withoutWindow = new Set([
   WindowName.ACCESS,
   ...reactWindows.map(({ name }) => name),
   WindowName.ADMINISTRATION,
+  WindowName.DOCUMENT,
   WindowName.FILTERS,
   WindowName.NOTIFICATIONS,
   WindowName.OPENING,
@@ -28,7 +29,6 @@ const family = { ...familyWithPerson('aunt', {}), hypotheses: sampleHypotheses }
 const names = Object.values(WindowName).filter((name) => !withoutWindow.has(name));
 const values = new Map([
   [WindowName.CORRECTION, `book,${TextPart.TRANSCRIPTION}`],
-  [WindowName.DOCUMENT, 'book'],
   [WindowName.DOSSIER, 'aunt'],
   [WindowName.EDIT, 'aunt'],
   [WindowName.EXPORT, 'file'],

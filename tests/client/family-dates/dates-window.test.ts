@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import type { WholePageLook } from '#tests/client/app/fakes/whole-page';
 import { StorageKey } from '#source/client/app/browser-storage';
+import { openWindows, WindowName } from '#source/client/app/open-windows';
 import { viewState } from '#source/client/app/view-state';
 import { dayKey } from '#source/client/family-dates/dates-window';
 import { DateGroup } from '#source/client/family-dates/family-dates';
@@ -113,7 +114,7 @@ test('opens the document that proves a date', () => {
   openDates({ family: familyWithPerson('grandfather', person) });
   controlLike({ data: { date: 'baptism-grandfather' } }).fire('click');
   controlLike({ data: { document: sampleDocument.id }, inside: 'dates-body' }).fire('click');
-  expect(controlOf('document').hidden).toBe(false);
+  expect(openWindows().has(WindowName.DOCUMENT)).toBe(true);
 });
 
 test('filters the dates and keeps the pressed filter', () => {

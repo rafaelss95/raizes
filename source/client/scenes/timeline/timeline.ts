@@ -4,6 +4,7 @@ import {
   closedWindow,
   closeWindow,
   openedWindow,
+  openWindows,
   registerWindow,
   WindowName,
 } from '#source/client/app/open-windows';
@@ -154,7 +155,7 @@ function rowObserver(): IntersectionObserver {
 }
 
 function onKeyDown(event: KeyboardEvent): void {
-  const isDocumentOpen = !isHidden(elementOf('document', HTMLElement));
+  const isDocumentOpen = openWindows().has(WindowName.DOCUMENT);
   if (isHidden(timelineViewer()) || isDocumentOpen) {
     return;
   }

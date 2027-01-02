@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
-import { screenIconPaths } from '#source/client/design-system/screen-icon-paths';
+import { LockDrawing, LockedSeal } from '#source/client/design-system/lock-drawing';
 import '#source/client/design-system/media-card.css';
 
 export enum BadgeTone {
@@ -99,9 +99,7 @@ function LockedPicture(): ReactNode {
       >
         <use href="#locked-page-drawing" />
       </svg>
-      <span className="locked-seal">
-        <LockDrawing />
-      </span>
+      <LockedSeal />
     </span>
   );
 }
@@ -127,21 +125,6 @@ function Picture({ children, picture }: PictureProps): ReactNode {
     </span>
   );
 }
-
-function LockDrawing({ label }: LockDrawingProps): ReactNode {
-  return (
-    <svg
-      aria-hidden={label == null}
-      aria-label={label}
-      className="lock-drawing"
-      viewBox="0 0 24 24"
-    >
-      <path d={screenIconPaths.padlock} />
-    </svg>
-  );
-}
-
-type LockDrawingProps = { label?: string | undefined };
 
 export type MediaBadge = { label: string; tone: BadgeTone };
 

@@ -16,7 +16,7 @@ export function chosenSpeed(): ReadingSpeed {
   return speedOrNull(storedText(StorageKey.READING_SPEED)) ?? ReadingSpeed.NORMAL;
 }
 
-export function speedOrNull(text: unknown): ReadingSpeed | null {
+function speedOrNull(text: unknown): ReadingSpeed | null {
   return readingSpeeds.find((speed) => speed === text) ?? null;
 }
 
